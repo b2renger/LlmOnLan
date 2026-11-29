@@ -129,8 +129,8 @@ export const THINK = [
     what: 'Asks the farm ONE multiple-choice question about every item of a list, with a confidence: Laya, its fast decision model, answers, or its own model when its vLLM serves Qwen3.6 or Qwen3.8 (the box says which). One quick pass per item: not a generation, no seat.',
     inputs: [
       ['items', 'a list, an object holding a list, or lines of text (200 at most)'],
-      ['options', 'the choices, one per line, 2 to 20 (or type them in the box)'],
       ['question', 'optional: a question a model wrote (Write a Laya question)'],
+      ['options', 'the choices, one per line, 2 to 20 (or type them in the box)'],
     ],
     output: 'JSON: a label and a confidence per item, the unsure ones, and under check the unsure items\' text.',
     howto: [

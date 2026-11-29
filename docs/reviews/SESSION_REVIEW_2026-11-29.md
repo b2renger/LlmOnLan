@@ -126,6 +126,12 @@ or running a graph (the fence refuses every Computer tool while planning, readin
 `net/governor.mjs`'s header said nothing uses the background lane (every graph run does, since K1, as its `freeSeat`
 says). *Fixed tonight.*
 
+**L12 · `shell/renderer/chat/computer/examples/think.mjs` · Classify's **?** listed its inputs as *items, options,
+question*; since COMPUTER_DOTS the box shows *Items, Question, Options*.** *Proof (02:42):* every box example's inputs
+against its box's ports (a scratch script over `EXAMPLES` and `specMap()`): the help's names are reader labels, but of
+the three boxes with several inputs, Filter and Code are in their box's order and Classify is not. *Fixed tonight* (in
+the client build below); `box-examples` and the `k17` scenarios pass.
+
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
 
