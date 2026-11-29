@@ -2337,6 +2337,31 @@ export default (test) => {
     assert.equal(setAsideUnfinishedDb(d, 'again'), path.join(d, 'interrupted-again'), 'a marker newer than the last ready is a start that never finished');
   });
 
+  // Review 2026-11-29 H1: with no login (WEBUI_AUTH=false) and Open WebUI's default CORS (`*`), a page of any other
+  // origin (a project's Preview, a page in the system browser) was answered as Open WebUI's admin. Only Open WebUI's own
+  // origin, the one the webview loads, may be answered.
+  test('H1: Open WebUI starts answering only its own origin, the address the webview loads, never `*`', async () => {
+    const util = require(path.join(BUILD, 'util.js'));
+    const cp = require('node:child_process');
+    const { EventEmitter } = require('node:events');
+    const realWait = util.waitForHttp;
+    const realSpawn = cp.spawn;
+    /** @type {any} */ let env = null;
+    // A stand-in child with no pid: stop() kills nothing real.
+    cp.spawn = (/** @type {string} */ _c, /** @type {string[]} */ _a, /** @type {any} */ o) => { env = o.env; return Object.assign(new EventEmitter(), { stdout: new EventEmitter(), stderr: new EventEmitter() }); };
+    util.waitForHttp = async () => true;
+    const sup = new SidecarSupervisor();
+    sup.on('state', () => {});
+    try {
+      await withEnv({ LOL_SIDECAR_CMD: process.execPath }, () => sup.start({ endpoint: null, dataDir: tempDir('cors') }));
+      const url = sup.getState().url;
+      assert.match(String(url), /^http:\/\/127\.0\.0\.1:\d+$/, 'ready at its loopback address');
+      const port = new URL(url).port;
+      assert.equal(env.CORS_ALLOW_ORIGIN, `${url};http://localhost:${port}`, 'its own origin (and its localhost twin), nothing else');
+      assert.ok(!String(env.CORS_ALLOW_ORIGIN).split(';').includes('*'), 'never Open WebUI\'s default *');
+    } finally { cp.spawn = realSpawn; util.waitForHttp = realWait; await sup.stop(); }
+  });
+
   test('a start whose Open WebUI exited for good keeps saying so: the wait running out does not say "not healthy in time"', async () => {
     const util = require(path.join(BUILD, 'util.js'));
     const real = util.waitForHttp;

@@ -277,6 +277,11 @@ export class SidecarSupervisor extends EventEmitter {
             // Windows cp1252 console (same class of bug as LiteLLM's banner).
             PYTHONUTF8: '1',
             PYTHONIOENCODING: 'utf-8',
+            // Only Open WebUI's own page may call its API (review 2026-11-29 H1): with no login (WEBUI_AUTH=false) and
+            // Open WebUI's default CORS (`*`), a page of any other origin (a project's Preview, a page in the system
+            // browser) was answered as its admin. Its own origin is the address the webview loads (`url`); every call
+            // the shell makes runs inside that page (app.js executeJavaScript) or from main, which sends no Origin.
+            CORS_ALLOW_ORIGIN: `${url};http://localhost:${this.port}`,
         };
         this.launchedTools = built.TOOL_SERVER_CONNECTIONS;
 

@@ -102,6 +102,13 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   OWUI. Admin-only (no `access_grants`), which the one local user is. Checked on a real 0.13.3 with a stand-in mcpo
   (DEVLOG 2026-11-27 02:35): listed once it answers, and a chat's tool call run by OWUI against it, the bearer sent.
 - The supervisor adds `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and otherwise inherits the shell's environment.
+  It also sets **`CORS_ALLOW_ORIGIN`** = `http://127.0.0.1:<its port>;http://localhost:<its port>` (`sidecar.ts`, from
+  the same `url` the webview loads, at each start; review 2026-11-29 H1): only Open WebUI's own page may call its API
+  from a browser. Its default is `*`, and with `WEBUI_AUTH=false` that let a page of any other origin act as its admin.
+  Every call the shell makes runs inside that page (`app.js` `executeJavaScript`) or from main, which sends no Origin;
+  socket.io takes the same list (`socket/main.py`). Checked on the released 0.13.3: a page of another origin is refused,
+  and a chat streams in Open WebUI's own page (DEVLOG 2026-11-29 02:17). **Re-check on every pin bump** that
+  `CORS_ALLOW_ORIGIN` still governs both.
 
 - **Gotcha #1 — persisted URLs beat env.** Connection URLs saved via the admin UI go to OWUI's DB
   and **take precedence over env on later starts.** The shipped strategy: `ENABLE_PERSISTENT_CONFIG=false`

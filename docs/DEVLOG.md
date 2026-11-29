@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-29 (02:18) — Review n° 20, H1: Open WebUI now answers only its own page (`CORS_ALLOW_ORIGIN`)
+
+Night n° 20 is the fifth-session review ([SESSION_REVIEW_2026-11-29](reviews/SESSION_REVIEW_2026-11-29.md)). Its first
+finding, high and in every client since the first: Open WebUI runs with no login (`WEBUI_AUTH=false`) and the client
+never set `CORS_ALLOW_ORIGIN`, so Open WebUI 0.13.3 kept its default `*`. A page of any other origin could then act as
+the person's Open WebUI admin.
+- **Proof, scratch only** (v0.2.21's released sidecar in `scratchpad/n19/sidecar`, the client's own compiled
+  `buildSidecarEnv` with a stubbed `electron`, a scratch DATA_DIR, port 18181): from three foreign origins over HTTP,
+  then from a page on `127.0.0.1:5555` in a headless Edge 158 on a scratch profile (as `studio.ts` serves a project's
+  Preview): admin access, a chat's text read, and code run by Open WebUI on the computer (a marker file in the scratch
+  folder). The steps stay in the scratch scripts until the fix is released.
+- **Fix:** `sidecar.ts` puts `CORS_ALLOW_ORIGIN=<url>;http://localhost:<port>` in the spawn's env, `url` being the
+  address the webview loads. The shell's own calls into Open WebUI are all inside that page (`app.js`, four
+  `executeJavaScript` calls with relative URLs) or from main (no `Origin`). Test first: `shell-main` *H1* failed on the
+  old build (`undefined`), passes now (104/104 in the file).
+- **Checked after** (02:15–02:17, the same rig with the fixed value): each foreign preflight 400 with no CORS header;
+  the browser page's first request fails (*Failed to fetch*), no marker; **a real chat in Open WebUI's own page**
+  (`uichat.cjs`: Edge over CDP, a mock model streaming `PONG-n20-streamed`) shows the answer, socket.io's WebSocket
+  handshake 101, the mock served 2 completions. Open WebUI starts with the value (it validates it).
+- Docs: `owui-contract.md` (the supervisor's env line, *re-check on every pin bump*).
+
 ## 2026-11-28 (05:13) — The morning path read once more: the live farm sees pictures, a plugin toggle restarts no engine
 
 - **A31's screenshot reaches a model that sees it:** LiteLLM drops a picture unless the model's entry says `vision`
