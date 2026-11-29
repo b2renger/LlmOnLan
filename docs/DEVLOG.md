@@ -17,6 +17,8 @@ commit so the history records that a feature was tested + documented before it w
   - `node test/litellm-cancel.js` with fake engines: **PASS**, the same 32 checks as 1.106.9 and 1.108.19.
   - With the real llama.cpp (b12774's `llama-server`, the checkout's Qwen3.8 UD-IQ2_S, beside the live farm, the card
     79,452 → 79,504 MiB with the harness's Electron running): **PASS**, six paths, each released 16–990 ms after the abort.
+  - **The whole lifecycle suite on it** (`LOL_VLLM_FAKE=1 LOL_LITELLM=… node test/vllm-lifecycle.js`, 04:57–05:12):
+    **184/184**, every other vLLM on this computer as it was. So 1.108.21 has all three of 1.108.19's checks.
 - **The p2 flake** (n° 19's instrumented report, queue item): `p2-groups-pin-rename` failed in tonight's third full run
   (03:30–03:46, 427/428): *wanted 2 rows, the sidebar held: [] | stored: [], mode: idb, writeFailed: null*. Its two chats
   were created and flushed, then gone from IndexedDB: a delete landing after the seed. `h.fresh()` cleared storage with
