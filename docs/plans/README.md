@@ -44,6 +44,11 @@ file stays the whole list.
 
 ## 1. Now
 
+- **Review 2026-11-29 L5 (a review finding, approved in advance): Document search's first install from the panel as a
+  job** ([SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md) L5). PLUGIN_PROGRESS named it among the
+  plugins that report, but its descriptor has no `installed`, so `pluginToggle` takes the quick path. The fix:
+  `installed: (c) => embed.ready(c)` in `registry.js`, with a `run.js` case. With the first Farm app build after the
+  owner's J22 (left out tonight so J22's build stays the one tested). **S**. Farm.
 - **The farm keeps its panel and beacon ports when its own boot starts WSL** ([WSL_PORTS_PLAN](WSL_PORTS_PLAN.md), night n° 17, 2026-11-26): on the PRO 6000 (WSL in mirrored networking) a cold WSL boot reserves 40525–44620, which holds the farm's 41997 and 41998, and `lol up` starts WSL before it binds them; reproduced by the lifecycle suite and two cold boots, not seen in production's three boots. **Approved by the owner 2026-11-26** (summary n° 17, question 1: "yes"). **Built night n° 18 (2026-11-27), unreleased:** measured cold before and after; HUMAN_TESTS J20 says what to look for. **S**.
 **The next releases wait for these three** (the owner, 2026-11-27 14:23: "We should do all that before releasing new
 farm and new client"; "all that" is these three, confirmed 16:04). Farm-v0.0.56 and client v0.2.22 are built and

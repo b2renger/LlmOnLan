@@ -39,6 +39,85 @@ Open WebUI 0.13.3 kept its default `*` (`open_webui/config.py:2202`, which itsel
   WebUI starts with the value (it validates it at start). A program the person runs can still call it, as before: CORS
   binds browsers only. `owui-contract.md` says so, with *re-check on every pin bump*.
 
-## Questions (suspicions not proved)
+### Low
+
+**L1 · `docs/context/owui-contract.md:96` · Blender's tool-server address without `/blender`.** The entry said
+`url:"http://127.0.0.1:<mcpo's port>"`; since BLENDER_LAB_MCP (2026-11-28) mcpo's config mounts Lab's server at
+`/blender`, and the env carries that path (`mcpoSupervisor.ts:197` `plannedConnection`, `:263`; `configBridge.ts:269`
+passes it unchanged). *Proof:* the two lines read side by side (an explorer's claim, re-read here). *Fixed tonight.*
+
+**L2 · `owui-contract.md` ▸ Webview · the renderer's Blender selection was not in the row that lists its reads and
+writes.** The row named the web-search undo and the date line; `app.js` `maybeSeedBlender` (`:694-720`) also reads and
+writes the person's settings once a session, to put `server:lol-blender` in `ui.tools` once mcpo answers or take it out
+while the switch is off (the Config row did list it among the three writes). *Fixed tonight.*
+
+**L3 · `docs/context/farm.md:25` · *LiteLLM's `supports_vision`, without which it strips a picture*.** Measured false on
+2026-11-26 (night n° 17: LiteLLM 1.106.9 passes the picture either way; `litellm.js:17-21` was corrected then, farm.md
+was not). The flag matters because LOL Vibe and the Computer refuse a picture to a model flagged blind. *Fixed tonight.*
+
+**L4 · `farm/README.md` ▸ Classify · the section did not say that the farm's vLLM answers instead of Laya** while it
+serves Qwen3.6 or Qwen3.8 (CLASSIFY_VLLM_PLAN, built 2026-11-27; `classify_server.py:46-52`, farm.md:283-286 says it).
+*Fixed tonight* (one sentence: the decision endpoint on this computer, not through the seat gate, 8 items at a time).
+
+**L5 · `farm/src/plugins/registry.js:129-152` (unreleased, PLUGIN_PROGRESS) · turning **Document search** on from the
+panel when it is not installed is not a job: no bar, the request open for the whole download**, as before the plan,
+which named Document search among the plugins that report (*Document search passes it to its existing
+`onProgress`*). Its descriptor has no `installed`, so `FarmService.installed` answers `true` whatever is on disk
+(`registry.js:230`), and `up.js` `pluginToggle` takes the quick path. *Proof (02:22):* `pluginToggle` called with the
+real descriptor and a stand-in `jobs`: it took `serialize`, never `runJob`. *Reach:* small. On a GPU farm Document
+search is `'auto'` and installs at boot; the panel path meets it only on a farm where it was off before its first
+install. *Fix (filed, plans ▸ Now, with the next Farm app build after J22):* `installed: (c) => embed.ready(c)` with a
+`run.js` case. Not tonight: it changes the Farm app build the owner's J22 installs, and the finding is not high.
+
+**L6 · `shell/test/chat-harness` `c1-landing-one-document` · a flake.** 427/428 in tonight's full run (02:03–02:20),
+then 2 of 3 alone (02:21), with nothing rebuilt between those three; seen once before (DEVLOG 2026-10-07 10:23: *a load
+flake*, under 0.5 s). *(being looked at)*
+
+**Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
+`projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
+
+## Questions (suspicions not proved, or the owner's to decide)
+
+1. **`privacy.md` does not list the Computer's Classify box.** Its items' text goes to the farm's Classify service
+   (Laya since 2026-09-27; since 2026-11-27, unreleased, the farm's own vLLM when it serves Qwen3.6 or Qwen3.8), and
+   no line of *Over the network* says so (searched: no *Classify*, *Laya* or *decision*). Nothing is kept or logged
+   there (`classify_server.py` has no log call; uvicorn runs `--no-access-log`, `classify.js:125`). The boundary is the
+   owner's to word: proposed *a Computer Classify box's items (their text) and its question, to the farm's Classify
+   service, answered by Laya or by the farm's own vLLM (nothing kept, no item logged)*.
 
 ## Checked and found sound
+
+- **The Blender helper, adversarially** (`mcpoSupervisor.ts`): a switch turned off during the first install supersedes
+  the waiting start (`gen`), and the shared install ends without spawning anything; a port change during the install
+  waits for it (n° 19's fix); a crash during the health wait restarts within the three tries and the superseded wait
+  returns; `removeOtherVenvs` keeps any folder still in use. Its known limit stands as n° 19 wrote it: an installer run
+  over a running client leaves the old helper running until the computer restarts (harmless: another port, another
+  key, nothing calls it). The Open WebUI side (`index.ts` `syncBlenderTools`, `sidecar.ts` `reloadToolServers`): the
+  switch sets `enabled` before its first `await`, so the env Open WebUI restarts with is the new one.
+- **The screenshot tools and their privacy line:** the line the owner made a condition is in `privacy.md:28-31`, worded
+  to what n° 19 saw. The wheel has two tools that send pixels (`get_screenshot_of_window_as_image`,
+  `get_screenshot_of_area_as_image`); a third, `get_screenshot_of_window_as_json`, sends a text description of the
+  layout (areas, active object, selection), not a picture (read in the shipped wheel, unpacked in scratch).
+- **`holdPort`** (`net.js:90-99`, `up.js:2044-2045`): released and then listened on with no step between; a WSL VM
+  cannot boot into that gap in practice.
+- **PLUGIN_PROGRESS's pip:** the venv's own pip upgrade runs quiet (`progress.js:49`), the installs after it read
+  `--progress-bar raw`; an unknown plugin id still reaches `setPlugin`'s *Unknown plugin*.
+- **CLASSIFY_VLLM:** no item text in any farm log (no log call in `classify_server.py`, uvicorn `--no-access-log`); at
+  most 8 items at once to vLLM, one request per client, 4 waiting, then 429 (`classify_server.py:39-58, 206-210`).
+- **COMPUTER_DOTS:** wires name their port (`types.mjs:295` `port: string`), so Classify's inputs reordered (*items,
+  question, options*) leave a saved graph's wires where they were.
+- **LOL Vibe's pages, where model-written code runs:** the chat's html and SVG Previews run in the opaque runner
+  (`sandbox="allow-scripts"`, `connect-src 'none'`, `runner.html:14`) or as an `<img>` (SVG: no scripts); the
+  preload exposes nothing to a subframe (`preload/index.ts:17-19`); a subframe may navigate only to the runner or a
+  served origin (`pageWindow.ts:81-86`); `openExternal` takes http(s) only.
+- **The coding agent's fence** (`studio.ts` `FENCE_JS`): dsh boots in *native* tool mode (`dsh-base` sets none, the
+  default `native`), so the model is never offered `run_code`; the file tools the base config loads are `read`,
+  `write`, `edit`, `read_image` (`tool-fs`) and `glob`, `grep` (`tool-fs-search`), all in the fence's matcher; the
+  runtime's `str_replace_editor` package is not loaded by that config, and `tool-plugin-manager` is disabled in it. A
+  Windows junction is a link to Node (`lstat` `isSymbolicLink() === true`, made and read in scratch), so `projects.ts`
+  `noLinks` refuses it, and the fence's `realpathSync.native` resolves it.
+- **`pruneSessions`** deletes only under `<DATA_DIR>/lol-studio/dsh/sessions/<project>/<session>`, real folders older
+  than 30 days.
+- **The Computer's MCP server** (`mcp.ts:96-98`): a Host check and a bearer token, and no CORS headers, so a page of
+  another origin can neither read it nor send it a token.
+- **The project LAN share** (bound to `0.0.0.0`, no login, read-only, the project's files only) is in `privacy.md:67`.

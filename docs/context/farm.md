@@ -22,7 +22,8 @@
     `OLLAMA_CONTEXT_LENGTH` seed). `kvCacheType` q8_0 and `numParallel` 2 only apply to an Ollama the farm
     starts; otherwise the panel flags capacity as unverified. Routed `keep_alive` MUST be a number — the
     string `'-1'` is refused by Ollama (`time: missing unit in duration`), hence `keepAliveValue()`.
-    A model takes images (LiteLLM's `supports_vision`, without which it strips a picture) when its entry says
+    A model takes images (LiteLLM's `supports_vision`, which LOL Vibe and the Computer read: they refuse to send a
+    picture to a model flagged blind; LiteLLM 1.106.9 itself passes the picture either way, measured 2026-11-26) when its entry says
     `vision`, else when the farm's Ollama says so (`/api/show` `capabilities`, learned before each routing write that
     starts LiteLLM: `up.js` `learnVision`, since 2026-11-26, D-F4), else by its name (`litellm.js` `VISION_MODEL_RX`).
   - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b12377** (official
