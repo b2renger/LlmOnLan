@@ -83,7 +83,7 @@ registerStrings('project', {
   noChanges: 'The agent\'s last reply changed nothing.',
   newFile: 'New file: {path}',
   modelGood: '{model} is good at editing code.',
-  modelWeak: '{model} is weak at editing code: it often runs out of room before it finishes. If the farm serves qwen3.8 or nemotron, pick one in the model menu at the top of the chat.',
+  modelWeak: '{model} is weak at editing code: it often runs out of room before it finishes. If the farm serves Gemma 4 26B, qwen3.8 or nemotron, pick one in the model menu at the top of the chat.',
   modelUnknown: 'Nobody has tried {model} on code edits yet: it may do well, or not.',
   modelTried: '{model}, tried on code: {tried}. Ask for one change at a time.',
   notInstalled: 'The coding agent is not installed on this computer yet.',

@@ -13,7 +13,7 @@ model**. Your project is a folder on this computer; nothing is kept on the farm.
 1. Open **LOL Vibe** (the topbar: Open WebUI · **LOL Vibe** · Computer) and a chat.
 2. Press **Project** (beside *System prompt*, or **Ctrl+1**). A panel opens on the right; **Chat · Split · Panel**
    at its top set how much room it takes (**Ctrl+\\** goes round them), and its left edge drags.
-3. The first time, press **Install the coding agent**: about 120 MB from GitHub, once. It stays installed.
+3. The first time, press **Install the coding agent (about 120 MB)**: it comes from GitHub, once, and stays installed.
 4. Type a name and press **New project**. The chat is now tied to that project folder:
    `<your data folder>/LOL Studio Projects/<name>…`.
 
@@ -62,7 +62,7 @@ and its steps say so: *planning: nothing is changed until the person approves th
 Good for a class: a student reads what will change before it changes, and catches a wrong direction early. The switch
 is per chat (another chat of the same project has its own), off by default, and **off again when LlmOnLan closes**. A message while it is on is always planned,
 even with **Keep going until done** on; with both on, **Go ahead** carries the plan out as a loop. With **Use the Computer**
-on, the agent cannot build or run a graph while it plans either. The two buttons show under the newest plan without
+on, the agent cannot use the Computer at all while it plans, not even to read a graph: it plans from the project's files. The two buttons show under the newest plan without
 moving the pointer, **Go ahead** in the Send button's colour; an older plan shows neither (since v0.2.20).
 
 ### Keep going until done
@@ -146,8 +146,9 @@ file opens in the Computer's **Graph** box.
 
 ## 4. Share on the LAN
 
-**Share on the LAN** lets anyone on your network open the project in their browser: the panel shows the address
-(`http://<this computer>:<port>/`). It is **read-only** (nobody can change your files through it), for this project
+**Share on the LAN** lets anyone on your network open the project in their browser: the panel shows the address,
+with this computer's number on the network (such as `http://192.168.1.20:52144/`). Give that address exactly: one
+with the computer's name in it is refused. It is **read-only** (nobody can change your files through it), for this project
 only, and it **stops** when you press **Stop sharing** or close LlmOnLan. The first time, Windows may ask whether
 LlmOnLan may accept connections: allow it on private networks.
 
@@ -182,7 +183,7 @@ A Gitea on your LAN works the same way (an `https://` address).
 
 | You see | Do |
 |---|---|
-| *The coding agent is not installed on this computer yet* | Press **Install the coding agent** (the panel). |
+| *The coding agent is not installed on this computer yet* | Press **Install the coding agent (about 120 MB)** (the panel). |
 | *No farm is connected* | The pill at the top: pick a farm. |
 | *The model ran out of room before it finished* | Ask for a smaller change, or pick a model the Project panel calls *good at editing code* in the model menu (Gemma 4 26B, qwen3.8 or nemotron, when the farm serves one). |
 | *The coding agent cannot work in this folder …* | Windows only: the data folder is on a second drive, a USB stick or a network folder. Move it into your user folder (Preferences ▸ Data location), then send again. |
@@ -191,6 +192,6 @@ A Gitea on your LAN works the same way (an `https://` address).
 | *The coding agent finished without a word, and changed no file* | It only read the project. Ask again, saying what to change. |
 | *The coding agent stopped before it did anything* | The model only thought, then stopped (seen with Gemma 4 26B on Ollama, about 1 time in 30). Nothing changed: send your message again, or press **Regenerate**. |
 | *… refused the token* | Make a new token with *Contents: read and write* on that repository, and save it again. |
-| *… both have changes the other lacks* | Your work is safe (committed). Push is refused too: bring the other side's work another way, or keep this copy. |
+| *… both have changes the other lacks* (Pull), *… has changes this copy does not have: pull first* (Push) | Your work is safe (committed). Pull brings the other side's work only when this copy has nothing new; otherwise bring it another way, or keep this copy. |
 | *This project's folder is not there any more* | It was moved or deleted outside LlmOnLan: put it back in `LOL Studio Projects`, or press **Other project**. |
 | The Preview is blank | Open **Code**: is there an `index.html`? Ask the agent to make one, or pick another page in the list. |

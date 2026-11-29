@@ -14,9 +14,9 @@
 // — that is the seat-wait finally getting its seat and turning its own hold into the stream.
 // Anything else is refused with null and the caller shows "A reply is already running."
 //
-// `background` (title generation, tag generation, a future summariser) is the P2 half of the policy
-// (plan §4 P2-U1). Nothing in this release USES it — it is API readiness with the rule already
-// enforced, so the first background caller cannot invent a friendlier one:
+// `background` is the P2 half of the policy (plan §4 P2-U1). Its caller since K1 (COMPUTER_PLAN §3.5) is every
+// Computer graph run (`graph/runner.mjs`, `priority: 'background'`); the rule was enforced before it had one, so no
+// caller could invent a friendlier one:
 //   - background is allowed ONLY when the farm actually advertises a free seat
 //     (`caps.seats && used < slots`), the foreground is idle, and NOTHING ELSE IS ALREADY IN THE
 //     BACKGROUND LANE (one at a time — see BACKGROUND_LIMIT). Seats UNKNOWN allow the one slot

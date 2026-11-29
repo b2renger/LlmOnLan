@@ -104,6 +104,28 @@ other Computer scenario waits on `docId()`. A person cannot meet the gap (millis
 appearing). *Fixed tonight:* the scenario waits for the opened document. **33 of 33 alone** after (02:28–02:30), and
 the `c1` family 21/21.
 
+**L8 · `docs/LOLVIBE_IDE_GUIDE.md` ▸ 4 · the LAN share's address as `http://<this computer>:<port>/`.** The panel shows
+the computer's IPv4 addresses (`studio.ts` `lanAddresses`), and the share answers only a request that names one of them
+or loopback (`fileServer`'s Host check, a DNS-rebinding guard): a teacher who types the computer's name gets 403.
+*Proof:* `studio.ts:722-723` and the Host check read side by side (an explorer's claim, re-read here). *Fixed tonight:*
+the guide gives a number address as the example and says a name is refused.
+
+**L9 · `shell/renderer/chat/strings/project.en.mjs` `modelWeak` · the panel's advice for a weak coding model names
+*qwen3.8 or nemotron*, not Gemma 4 26B,** the farm's coding model since 2026-11-09 (`projects/models.mjs:15`, *good*,
+12/15 agent tasks; the guide's own row already names it). A person on `gemma4` (12b, the only *weak* entry) on a farm
+serving Gemma 4 26B was pointed at models that farm may not serve. *Fixed tonight* (in the client build below).
+
+**L10 · `docs/context/client.md:47` · *9 file tools*.** The studio test that runs the real dsh pins what it offers:
+`edit`, `glob`, `grep`, `read`, `read_image`, `skill`, `todo_write`, `write` (`studio.test.mjs:778-782`;
+`exit_plan_mode` asserted absent): 8 tools, 6 of them file tools. *Fixed tonight.*
+
+**L11 · small things a reader meets:** the guide named the install button *Install the coding agent* (it reads *Install
+the coding agent (about 120 MB)*, `project.en.mjs:90`); its git row gave the Pull refusal's sentence for Push too (Push
+says *… has changes this copy does not have: pull first*, `studio.ts:468`); it said Plan first stops the agent building
+or running a graph (the fence refuses every Computer tool while planning, reading ones too, `studio.ts:851`);
+`net/governor.mjs`'s header said nothing uses the background lane (every graph run does, since K1, as its `freeSeat`
+says). *Fixed tonight.*
+
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
 
