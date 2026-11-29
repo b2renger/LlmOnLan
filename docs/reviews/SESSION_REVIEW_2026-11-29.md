@@ -140,6 +140,10 @@ against its box's ports (a scratch script over `EXAMPLES` and `specMap()`): the 
 the three boxes with several inputs, Filter and Code are in their box's order and Classify is not. *Fixed tonight* (in
 the client build below); `box-examples` and the `k17` scenarios pass.
 
+**L13 · `docs/context/farm.md:304` · *one job at a time (Classify and speech to text answer 429 + Retry-After …)*.**
+Both keep up to 4 requests waiting and one per laptop before the 429 (`MAX_WAITING`, `per_client`:
+`classify_server.py:39, 206-210`, `stt_server.py:48, 170-172`). *Fixed tonight.*
+
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
 

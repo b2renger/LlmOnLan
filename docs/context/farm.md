@@ -302,7 +302,8 @@
     memory keeps 1.5 GB for it while it is on but not running; Ollama's context verdict is keyed on it; outside the
     seat gate, no seat). They bind to `proxy.host`; the Python ones share one
     shape (own venv, a Bearer key that stays the same across runs — an HMAC of `farm/.lol-secret` and the farm
-    password — one job at a time (Classify and speech to text answer 429 + Retry-After; OCR's vision pages wait their
+    password — one job at a time (Classify and speech to text keep up to 4 waiting, one per laptop, then answer 429 +
+    Retry-After: `MAX_WAITING`, `per_client` in `classify_server.py` and `stt_server.py`; OCR's vision pages wait their
     turn, and a PDF stops at the next page once its client has gone: 499, `server.py` `process`; OCR reads at most 200 pages of
     a PDF, then a last page says the rest was not read, and refuses an upload over 100 MB with 413: `OCR_MAX_PAGES`,
     `OCR_MAX_MB`, the owner's numbers of 2026-11-13, farm-v0.0.54), no body ever logged). **Plugin keys are
