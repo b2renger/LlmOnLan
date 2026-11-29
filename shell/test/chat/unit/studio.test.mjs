@@ -461,6 +461,25 @@ export default (test) => {
     } finally { await r.studio.dispose(); }
   });
 
+  // Review 2026-11-29 M1's follow-up: Send, Stop, Send again at once (the Stop frees Send). The two starts overlapped:
+  // two runtimes, one of them never heard, so one Send waited 60 s for its `initialize` and failed, or killed the other's.
+  test('studio: Send, Stop and Send again at once: the second Send runs, on one runtime, without waiting a minute', async () => {
+    const r = rig();
+    try {
+      const t0 = Date.now();
+      const p1 = r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'write index.html: <h1>first</h1>' });
+      const stopped = r.studio.stop();
+      const p2 = r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'write index.html: <h1>second</h1>' });
+      const within = (/** @type {Promise<any>} */ p) => Promise.race([p, sleep(15000).then(() => ({ ok: false, code: 'TIMEOUT' }))]);
+      const [a, , b] = await Promise.all([within(p1), stopped, within(p2)]);
+      assert.equal(a.code, 'E_STOPPED', `the stopped Send ends at once (${JSON.stringify(a)})`);
+      assert.equal(b.ok, true, `the second Send starts its turn (${JSON.stringify(b)})`);
+      assert.deepEqual(await r.done(b.turnId), { reason: 'completed' });
+      assert.equal(fs.readFileSync(path.join(r.dir, 'index.html'), 'utf8'), '<h1>second</h1>');
+      assert.ok(Date.now() - t0 < 15000, `no minute-long wait (${Date.now() - t0} ms)`);
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 90000 });
+
   test('studio: a runtime that dies mid-turn ends the turn with an error, and the next prompt starts again', async () => {
     const r = rig();
     try {

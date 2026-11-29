@@ -404,6 +404,7 @@ export function createStudio(deps: StudioDeps) {
     // Each Stop counts (review 2026-11-29 M1): a prompt that was still starting the runtime when it came (the old
     // runtime's kill, the sandbox check: no turn and no runtime to stop yet) starts no turn once its runtime is up.
     let stops = 0;
+    let starting: Promise<void> | null = null;   // a runtime start in flight (prompt: one at a time)
     const servers = new Map<string, { server: http.Server; url: string }>();
     const shared = new Map<string, { server: http.Server; urls: () => string[] }>();
 
@@ -621,6 +622,12 @@ export function createStudio(deps: StudioDeps) {
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             const stopsAtSend = stops;
+            // One runtime start at a time (review 2026-11-29, M1's follow-up): a Send during another's start (Send, Stop,
+            // Send again: the Stop frees Send at once) waits for that start to settle and goes on from what it left (its
+            // runtime, idle), instead of starting a second one: one of the two was never heard, and its `initialize` timed
+            // out a minute later, failing that Send or killing the other's runtime. A Stop during the wait still counts.
+            while (starting) await starting;
+            if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
             // "Keep going until done": a turn cut on max-tokens disarms the goal, and 8192 cut real goal work (P5-L spike)
             // — 16384, unless the window is too small to compact around it (agentMaxTokens).
             const goals = o.goal === true;
@@ -632,8 +639,10 @@ export function createStudio(deps: StudioDeps) {
                 if (goals && maxTokens < GOAL_MAX_TOKENS) {
                     console.info(`[studio] keep going on a ${agentWindow(farm.ctxPerSlot)}-token window: each reply may write ${maxTokens} tokens, not ${GOAL_MAX_TOKENS}, so the agent can still compact`);
                 }
-                await stopRuntime();
-                const started = await startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer });
+                const go = (async () => { await stopRuntime(); return startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer }); })();
+                starting = go.then(() => undefined, () => undefined);
+                let started: Rt | StudioErr;
+                try { started = await go; } finally { starting = null; }
                 if ('ok' in started) return started;
             }
             // Stopped while it started: the person's Stop wins (the runtime, if it came up, stays idle for the next Send).

@@ -13,7 +13,7 @@ RUNTIME_UPDATE and the tokens on `safeStorage`'s async API) for what could fail:
 (below), the rest by their own tests, which pass. A first `git log` took `3acbd79` for the last review's commit (it
 only edited that file); the gap was found at 02:44 and read then.
 
-**In numbers:** 1 high (H1, fixed), 1 medium (M1, fixed), 14 low (L1–L4, L6, L8–L14 fixed; L5 and L7, and two small
+**In numbers:** 1 high (H1, fixed), 2 medium (M1, M2, fixed), 14 low (L1–L4, L6, L8–L14 fixed; L5 and L7, and two small
 code items of L14, filed for after the release), 1 question for the owner. The client build of the morning list was
 rebuilt with the fixes (`0.2.21+n20`, 02:44, `796d638`); the Farm app's (`0.0.55+n19`) is unchanged. After the builds
 only docs and tests changed, so a release cut from `main` is the build the owner tests.
@@ -70,6 +70,20 @@ project's History holds the commit), but the Stop button did not do what it says
 failed on the old code on every platform, with no slow check needed):* each Stop counts, and a prompt whose runtime
 came up after a Stop returns `E_STOPPED` and starts no turn (the runtime stays idle for the next Send). The scratch
 proof again: `E_STOPPED`, nothing written, no event. `test:chat` 2008 (1 skipped), lint 0. client.md says so.
+
+**M2 · `studio.ts` `prompt` (released since the IDE; found testing M1's fix, at the advisor's ask) · Send, Stop and Send
+again at once: two runtime starts overlapped, and the second Send failed after a minute.** The Stop frees Send at once
+(the governor), and a Send during another's start started a second runtime; `rt` then named one of them, so the other's
+`initialize` was never heard (`onLine` serves only `rt`), and its 60 s timeout ran `stopRuntime()`, killing the runtime
+`rt` named. *Proof (03:19–03:23, scratch, the compiled studio, nothing awaited between the three calls):* with the test's
+mock dsh, the first Send took 60 s to fail (*no answer to initialize in 60 s*) while the second ran; with a 1.5 s
+stand-in sandbox check (Windows' shape), M1's fix made the first answer `E_STOPPED` and **the second Send failed after
+60 s**, nothing written. Before M1 the same overlap existed (the Stop then stopped nothing). *Fixed tonight (test
+first; it failed, the stopped Send hanging):* one runtime start at a time; a Send during another's start waits for it
+and goes on from the runtime it left, and a Stop during that wait still counts (`stopsAtSend` is read before it). After:
+both variants, the first `E_STOPPED`, the second completes, 4 s in all, **one** runtime process while it works, none
+after a last Stop. `test:chat` 2009 (1 skipped), lint 0; the harness's IDE family (`k24`, which runs the compiled studio)
+6/6.
 
 ### Low
 
