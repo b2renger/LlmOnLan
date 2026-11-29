@@ -28,11 +28,14 @@ export default [
 
             // A brand-new client: nothing in the library, no last-opened marker.
             await h.view('computer');
+            // The OPENED document (docId), as every other Computer scenario waits: the session holds a placeholder
+            // with an id of its own before the library opens one (host.mjs `createDoc` at its start), and `place`
+            // refuses until then. Waiting on `doc().id` passed on the placeholder (review 2026-11-29 L6: 2 of 3 alone).
             const doc = await h.waitFor(() => {
                 const dbg = window.LolComputer && window.LolComputer.debug && window.LolComputer.debug.computer;
-                if (!dbg) return null;
+                if (!dbg || !dbg.docId()) return null;
                 const d = dbg.doc();
-                return d && d.id ? d : null;
+                return d && d.id === dbg.docId() ? d : null;
             }, { timeout: 15000 });
             h.eq(doc.threadId, null, 'a library document belongs to no conversation');
             h.eq(doc.parts.length, 0, 'a fresh client opens an empty document');

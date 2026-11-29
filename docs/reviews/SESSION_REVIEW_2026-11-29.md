@@ -71,7 +71,12 @@ install. *Fix (filed, plans ▸ Now, with the next Farm app build after J22):* `
 
 **L6 · `shell/test/chat-harness` `c1-landing-one-document` · a flake.** 427/428 in tonight's full run (02:03–02:20),
 then 2 of 3 alone (02:21), with nothing rebuilt between those three; seen once before (DEVLOG 2026-10-07 10:23: *a load
-flake*, under 0.5 s). *(being looked at)*
+flake*, under 0.5 s). *The cause, a test race:* the Computer's session holds a placeholder document with an id of its
+own before the library opens one (`computer/host.mjs:114`; `docIdOpen` is set at `:347`), and `place` refuses until
+then (`graph/canvas.mjs:473, 1289`). The scenario waited on `doc().id`, which the placeholder satisfies at once; every
+other Computer scenario waits on `docId()`. A person cannot meet the gap (milliseconds of IndexedDB, behind the surface
+appearing). *Fixed tonight:* the scenario waits for the opened document. **33 of 33 alone** after (02:28–02:30), and
+the `c1` family 21/21.
 
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
