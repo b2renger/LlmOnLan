@@ -463,7 +463,7 @@ Measured without you (DEVLOG 2026-11-28):
 - *Test connection*'s probe said *lab*.
 
 *Needs:*
-- the local build `shell\dist\LlmOnLan-Setup-0.2.21+n19-windows-x64.exe` (night n° 19, 05:08, from `2707705`: the dots, Blender Lab with its screenshots);
+- the local build `shell\dist\LlmOnLan-Setup-0.2.21+n20-windows-x64.exe` (night n° 20, 02:38, from `096422b`: the dots, Blender Lab with its screenshots, and review n° 20's two fixes: Open WebUI answers only its own page, a Stop while the coding agent starts);
 - Blender **5.1** with Blender Lab's **MCP** extension (*Edit ▸ Preferences ▸ Get Extensions*, search MCP), and
   *System ▸ Network ▸ Allow Online Access* on;
 - a farm with a model that calls tools (Qwen3.6 on the PRO 6000);
@@ -501,14 +501,15 @@ Measured without you (DEVLOG 2026-11-28):
 *Proves:* [COMPUTER_DOTS_PLAN](plans/COMPUTER_DOTS_PLAN.md) (2026-11-28): the owner's J21 graph can be built from
 nothing without being told which dot is which. The harness checks the positions within 4 px (`k19-dots`), but only a
 person can say whether it reads clearly.
-*Needs:* the local build `shell\dist\LlmOnLan-Setup-0.2.21+n19-windows-x64.exe` (night n° 19, 05:08, from `2707705`: the dots, Blender Lab with its screenshots),
-any farm (Classify answers with the farm's model, or marks every item *unsure* without one), 5 minutes. *Was:* new (2026-11-28), after J21 step 2 (2026-11-27).
+*Needs:* the local build `shell\dist\LlmOnLan-Setup-0.2.21+n20-windows-x64.exe` (night n° 20, 02:38, from `096422b`: the dots, Blender Lab with its screenshots, and review n° 20's two fixes: Open WebUI answers only its own page, a Stop while the coding agent starts),
+any farm (Classify answers with the farm's model, or marks every item *unsure* without one), 5 minutes. *Was:* new (2026-11-28), after J21 step 2 (2026-11-27); step 5 added 2026-11-29 (review n° 20 H1).
 1. The Computer, a new graph. ＋ → a **Text** box; type five lines, one sentence each, mixing sports, politics and
    business. ＋ → a **Classify** box. Type a question in it, and the options `sports, politics, business`.
 2. Look at the Classify box's left edge before wiring. Hover each dot, then the Text box's right dot.
 3. Wire the Text box into Classify, the way that seems right to you. Press ▶ Run all.
 4. Wire a second Text box (`sports` and `politics` on two lines) into the dot beside **Options**. Then unplug it:
    drag its wire's end off the dot.
+5. The Open WebUI tab: open one of your chats, then send a new message in it.
 
 *Expect:*
 - Step 2: three dots, each level with a row that starts with its name: **Items** (*Wire a list, or lines of text,
@@ -518,6 +519,8 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
   "Text"*, and five labels.
 - Step 4: the Options field dims and reads *From the wire: "Text"*, and typing in it does nothing. Unplugged, your
   three typed options are back.
+- Step 5: your chats are there, and the answer appears word by word, as before. This build tells Open WebUI to answer
+  only its own page (review n° 20 H1); a chat that stays empty, or a spinner that never ends, is a failure: say so.
 - Note anything that still reads unclear, in your words.
 
 ### A10 Code, pictures and files
