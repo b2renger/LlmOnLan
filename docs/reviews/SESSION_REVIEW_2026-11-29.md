@@ -13,9 +13,15 @@ RUNTIME_UPDATE and the tokens on `safeStorage`'s async API) for what could fail:
 (below), the rest by their own tests, which pass. A first `git log` took `3acbd79` for the last review's commit (it
 only edited that file); the gap was found at 02:44 and read then.
 
-**In numbers:** 1 high (H1, fixed), 1 medium (M1, fixed), 12 low (L1–L4, L6, L8–L12 fixed; L5 and L7 filed), 1 question
-for the owner. The client build of the morning list was rebuilt with the fixes (`0.2.21+n20`, below); the Farm app's
-(`0.0.55+n19`) is unchanged.
+**In numbers:** 1 high (H1, fixed), 1 medium (M1, fixed), 14 low (L1–L4, L6, L8–L14 fixed; L5 and L7, and two small
+code items of L14, filed for after the release), 1 question for the owner. The client build of the morning list was
+rebuilt with the fixes (`0.2.21+n20`, 02:44, `796d638`); the Farm app's (`0.0.55+n19`) is unchanged. After the builds
+only docs and tests changed, so a release cut from `main` is the build the owner tests.
+
+**Suites:** farm `node test/run.js` **305/305** (02:01, 02:26, 03:03); `npm run test:chat` **2008 passed, 0 failed, 1
+skipped**, lint 0 in 296 files (02:35); the client harness, full: 427/428 at 02:03–02:20 (the one: L6), then
+**428/428** at 02:50–03:07 with every change of the night; the class rehearsal twice (below). Not run: `e2e.js` (it
+cannot run on this computer).
 
 ## Findings, by severity
 
