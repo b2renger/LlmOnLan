@@ -492,6 +492,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     the gate's counts after real classes show refusals.
 - **LAN model sharing between farms** (multi-user 4.1). **L**.
 - **LOL Vibe polish:**
+  - one Preview server per project even when two `serve()` overlap (review 2026-11-29 L7: the first is left open and
+    the remembered port flips; keep the pending promise per project, as `mcpoSupervisor` `ensureInstalled` does);
   - publish the farm on every change in the Open WebUI build (D-C3);
   - a notification click brings the window forward (D-C7);
   - a cached thread path (D-V1);

@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-29 (02:36) — Review n° 20, M1: a Stop while the coding agent starts now wins; L6, the c1 flake, fixed
+
+- **M1** ([the review](reviews/SESSION_REVIEW_2026-11-29.md)): `studio.ts` `prompt` checked busy, then awaited the old
+  runtime's kill and `startRuntime` (the sandbox check runs dsh's ACL runner, ~125 ms here), and set `turn` after. A Stop
+  in between found nothing to stop, and the turn ran unseen. Proved in scratch (the compiled studio, the mock dsh, a
+  1.5 s stand-in check): Stop at 312 ms, the file written after it, the turn `completed`. Fix: a Stop counter; a prompt
+  whose runtime came up after a Stop returns `E_STOPPED`. Its studio test failed on the old code (it needs no slow
+  check: the awaits alone leave the gap), passes now; the scratch proof gives `E_STOPPED`, nothing written.
+  `test:chat` 2008 (1 skipped), lint 0.
+- **L6:** `c1-landing-one-document` waited on the Computer session's placeholder document (`host.mjs:114` has an id
+  before the library opens one), so `place` sometimes refused. It waits on `docId()` now, like its siblings: 33/33 alone,
+  the `c1` family 21/21.
+- **L7, filed:** two `serve()` of one project at once leave a second listener open (proved in scratch, ports 49646 and
+  49647 both answering).
+
 ## 2026-11-29 (02:18) — Review n° 20, H1: Open WebUI now answers only its own page (`CORS_ALLOW_ORIGIN`)
 
 Night n° 20 is the fifth-session review ([SESSION_REVIEW_2026-11-29](reviews/SESSION_REVIEW_2026-11-29.md)). Its first

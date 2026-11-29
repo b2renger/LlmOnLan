@@ -25,7 +25,7 @@ import {
 /** The pinned upstream (the runtime download fetches exactly this; see docs/plans/IDE_PLAN.md §3.5). */
 export const DSH_VERSION = '0.1.7-rc.2';
 
-export type StudioErrCode = 'E_ARGS' | 'E_FARM' | 'E_RUNTIME' | 'E_PROJECT' | 'E_BUSY' | 'E_START';
+export type StudioErrCode = 'E_ARGS' | 'E_FARM' | 'E_RUNTIME' | 'E_PROJECT' | 'E_BUSY' | 'E_START' | 'E_STOPPED';
 export type StudioErr = { ok: false; code: StudioErrCode; message: string };
 const err = (code: StudioErrCode, message: string): StudioErr => ({ ok: false, code, message });
 
@@ -401,6 +401,9 @@ export interface StudioDeps {
 export function createStudio(deps: StudioDeps) {
     let rt: Rt | null = null;
     let turn: Turn | null = null;
+    // Each Stop counts (review 2026-11-29 M1): a prompt that was still starting the runtime when it came (the old
+    // runtime's kill, the sandbox check: no turn and no runtime to stop yet) starts no turn once its runtime is up.
+    let stops = 0;
     const servers = new Map<string, { server: http.Server; url: string }>();
     const shared = new Map<string, { server: http.Server; urls: () => string[] }>();
 
@@ -617,6 +620,7 @@ export function createStudio(deps: StudioDeps) {
             const runtime = deps.runtime();
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
+            const stopsAtSend = stops;
             // "Keep going until done": a turn cut on max-tokens disarms the goal, and 8192 cut real goal work (P5-L spike)
             // — 16384, unless the window is too small to compact around it (agentMaxTokens).
             const goals = o.goal === true;
@@ -632,6 +636,8 @@ export function createStudio(deps: StudioDeps) {
                 const started = await startRuntime({ key, dir, model: o.model, maxTokens, farm, runtime, goals, computer });
                 if ('ok' in started) return started;
             }
+            // Stopped while it started: the person's Stop wins (the runtime, if it came up, stays idle for the next Send).
+            if (stops !== stopsAtSend) return err('E_STOPPED', 'Stopped before the coding agent began.');
             const r = rt!;
             let sessionId = r.sessions.get(o.threadId);
             const fresh = !sessionId;
@@ -666,6 +672,7 @@ export function createStudio(deps: StudioDeps) {
 
         /** Stop the turn: the process goes (the SDK cannot cancel), the next prompt starts a fresh one. */
         async stop(): Promise<{ ok: true }> {
+            stops++;
             finish('stopped');
             await stopRuntime();
             return { ok: true };

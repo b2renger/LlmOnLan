@@ -39,7 +39,33 @@ Open WebUI 0.13.3 kept its default `*` (`open_webui/config.py:2202`, which itsel
   WebUI starts with the value (it validates it at start). A program the person runs can still call it, as before: CORS
   binds browsers only. `owui-contract.md` says so, with *re-check on every pin bump*.
 
+### Medium
+
+**M1 · `shell/src/main/studio.ts` `prompt` (released since the IDE, 2026-09) · a Stop pressed while a Send is still
+starting the coding agent is lost: the turn runs anyway, unseen, and writes into the project.** `prompt` checks `turn`
+(busy) first, then awaits the old runtime's kill and `startRuntime` (whose `sandboxBlocked` runs dsh's ACL runner as
+a process), and sets `turn` only after. A Stop in that gap finds no turn to finish and no runtime to kill
+(`stopRuntime`: `rt` is still null); the start goes on, the turn runs and is committed (*Agent: …*). The page has
+already shown *stopped* and dropped the turn's events, and a next Send answers *The coding agent is already working.
+Stop it first.* *Proof (02:31):* the studio's own code (`build/main/studio.js`), the test's mock dsh, a stand-in sandbox
+check of 1.5 s, all in scratch: Stop at 312 ms; `prompt()` answered `ok`, `index.html` was written after the Stop, the
+turn ended `completed`. The real check takes ~125 ms here (dsh's runner, three runs: 132, 123, 124 ms), longer when a
+runtime of another project or model must be killed first. *Reach:* a person who presses Stop within a fraction of a
+second of Send, on the first Send of a runtime (a new project, another model, the app's first). Recoverable (the
+project's History holds the commit), but the Stop button did not do what it says. *Fixed tonight (test first; it
+failed on the old code on every platform, with no slow check needed):* each Stop counts, and a prompt whose runtime
+came up after a Stop returns `E_STOPPED` and starts no turn (the runtime stays idle for the next Send). The scratch
+proof again: `E_STOPPED`, nothing written, no event. `test:chat` 2008 (1 skipped), lint 0. client.md says so.
+
 ### Low
+
+**L7 · `studio.ts` `serve` · two `serve()` of one project at once start two servers; the first is never closed, and the
+remembered port flips.** `serve` checks its cache, then awaits `fileServer`, and caches after. The panel asks at every
+refresh (`project-panel.mjs:857`). *Proof (02:30, scratch, the compiled studio):* `Promise.all` of two `serve(PID)`:
+ports 49646 and 49647 both answer 200, `preview-ports.json` keeps 49647, a third call returns 49647; 49646 stays open
+until the app quits. *Reach:* only the first serve of a project in an app run, two refreshes within its few
+milliseconds; the cost, a loopback listener and, once, a page's stored data (its origin changed). *Fix (filed, plans ▸
+Later):* keep the pending promise per project (as `ensureInstalled` does). Not tonight: low.
 
 **L1 · `docs/context/owui-contract.md:96` · Blender's tool-server address without `/blender`.** The entry said
 `url:"http://127.0.0.1:<mcpo's port>"`; since BLENDER_LAB_MCP (2026-11-28) mcpo's config mounts Lab's server at

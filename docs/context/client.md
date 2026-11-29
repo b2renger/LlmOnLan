@@ -58,6 +58,9 @@
   JavaScript (a .js/.mjs or each inline `<script>` of an .html) with `node:vm`, never running it, and on a SyntaxError
   exits 2 so the model reads the line and fixes it in the same reply. dsh's hook sandbox forbids writing outside the
   project AND starting a process (EPERM): a temp file or `node --check` would pass silently.
+  **Stop** kills the runtime (its SDK cannot cancel a turn); a Stop that lands while a Send is still starting it (the
+  old runtime's kill, the sandbox check: no turn yet) wins too, and that Send starts no turn (`studio.ts` `stops`,
+  review 2026-11-29 M1; before, the turn ran after the Stop, unseen).
   A reply that ends without a word says what happened (`projects/agent.mjs` `resultOf`): with a file changed or made,
   *The Changes tab shows what it did*; with tools called and no file changed, *… changed no file. Ask again, saying what
   to change*; with no tool call at all (Gemma 4 on Ollama sometimes only thinks), *… stopped before it did anything*.

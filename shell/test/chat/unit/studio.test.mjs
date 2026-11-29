@@ -441,6 +441,26 @@ export default (test) => {
     } finally { await r.studio.dispose(); }
   });
 
+  // Review 2026-11-29 M1: a Stop while the runtime starts (before the turn exists: the old runtime's kill, the sandbox
+  // check) found nothing to stop, and the turn ran after it, writing files the person never saw being written.
+  test('studio: a Stop while the coding agent starts wins: no turn runs, nothing is written', async () => {
+    const r = rig();
+    try {
+      const p = r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'write index.html: <h1>after stop</h1>' });
+      await r.studio.stop();   // the person changed their mind at once
+      const a = await p;
+      assert.equal(a.ok, false, `the stopped prompt starts no turn (${JSON.stringify(a)})`);
+      assert.equal(a.code, 'E_STOPPED');
+      await sleep(1500);   // a turn that slipped through would have written by now (the mock writes at once)
+      assert.equal(fs.existsSync(path.join(r.dir, 'index.html')), false, 'no file written after the Stop');
+      assert.equal(r.studio.status().running, false);
+      const b = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'write index.html: <h1>again</h1>' });
+      assert.equal(b.ok, true, 'the next Send works');
+      await r.done(b.turnId);
+      assert.equal(fs.readFileSync(path.join(r.dir, 'index.html'), 'utf8'), '<h1>again</h1>');
+    } finally { await r.studio.dispose(); }
+  });
+
   test('studio: a runtime that dies mid-turn ends the turn with an error, and the next prompt starts again', async () => {
     const r = rig();
     try {
