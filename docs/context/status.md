@@ -55,7 +55,14 @@ shorter (FARM_START step 3); the built-ins read their weights with `prefetch`, ~
 start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open WebUI stays at 0.13.3:** 0.13.4 would drop the Blender tools
 ([BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md), approved by the owner 2026-11-26, not built yet).
 
-**On `main`, not released yet (night n° 19, 2026-11-28; the local builds `0.0.55+n19` and `0.2.21+n19`):** the three
+**On `main`, not released yet (night n° 20, 2026-11-29, the review; the local client build `0.2.21+n20`, 03:29,
+`1a1713b`; the Farm app's stays `0.0.55+n19`):** [SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md).
+- **Client:** Open WebUI answers only its own page (`CORS_ALLOW_ORIGIN`, H1: a page of another origin could act as its
+  admin, in every released client); a Stop pressed while the coding agent starts stops it (M1), and a Send right after
+  it runs on one runtime (M2); Classify's help in its box's order and the weak-model advice naming Gemma 4 26B.
+- Only docs and tests changed after these builds.
+
+**Before that, night n° 19 (2026-11-28; the local builds `0.0.55+n19` and `0.2.21+n19`):** the three
 fixes the owner held the releases for (2026-11-27 14:23).
 - **Farm:** a plugin's first install runs as a panel job, with each step, pip's bytes and the weights a service
   downloads at its first start (PLUGIN_PROGRESS_PLAN, J22). Classify counts as installed only with Laya's weights.
