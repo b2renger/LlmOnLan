@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-29 (02:50) — The class rehearsal, night n° 20, on H1's Open WebUI env
+
+- `REH_SIDECAR=<v0.2.21's sidecar> node test/rehearsal/run.js --clients 2 --minutes 3` from `shell/` (tonight's build,
+  `796d638`, so both Open WebUIs ran with `CORS_ALLOW_ORIGIN`), TEMP in the session's scratch: **0 farm moves, no
+  *keeps exiting*, `sealHeard` []**; ready **36.6 / 19.1 s**, first chats **22.5 / 19.7 s** (n° 19: 35.1 / 18.2 and
+  22.6 / 19.7). Client 0 started Open WebUI before it heard a farm and restarted it on farm A once that start ended, by
+  design. Report: `docs/spike/results/rehearsal-2026-11-290150-2c.json`. Nothing of it left running.
+- Also read: vLLM on PyPI is still 0.34.0 (02:47, `pip index versions vllm`), so Inkling on vLLM waits; Open WebUI's
+  latest is still 0.13.5 (the pin stays 0.13.3).
+
 ## 2026-11-29 (02:36) — Review n° 20, M1: a Stop while the coding agent starts now wins; L6, the c1 flake, fixed
 
 - **M1** ([the review](reviews/SESSION_REVIEW_2026-11-29.md)): `studio.ts` `prompt` checked busy, then awaited the old
