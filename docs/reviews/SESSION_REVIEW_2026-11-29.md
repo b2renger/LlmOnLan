@@ -231,5 +231,11 @@ not).
   or a rename failing inside the rollback, too narrow to rate. n° 17 ran a swap and a rollback for real.
 - **The IDE's git tokens:** sealed by the OS (`safeStorage`), in `<userData>/git-tokens.json`, never in the data folder
   (`index.ts:844-863`); none kept where the OS cannot encrypt.
+- **The chat's Markdown links and images** (`render/md-inline.mjs`, `render/dom.mjs`; at the advisor's ask, 03:29: the
+  map had not opened them): only `http:` and `https:` become links (`safeHref`, after decoding; an over-encoded href is
+  refused and stays text), each with `target="_blank"`, which the window-open handler sends to the system browser
+  (`index.ts:695-698`); a Markdown image never loads (it becomes a link chip, `dom.mjs:202-206`), behind the page's
+  `img-src 'self' data:`; the main frame itself may never leave the app's page (`will-frame-navigate` → `frameAllowed`,
+  `pageWindow.ts:81-86`, for the main frame too).
 - **The Computer's MCP listener's two doors** (`/mcp` and Open WebUI's `/web/search`): both need the Host check and the
   bearer before any route (`mcp.ts:90-98`).
