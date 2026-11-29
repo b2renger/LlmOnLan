@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-29 (03:52) — LiteLLM 1.108.21, the LTS line's newest, given 1.108.19's checks; the p2 flake caught, `fresh()` fixed by it
+
+- **LiteLLM** ([TOOL_UPDATES_2026-11-29](research/TOOL_UPDATES_2026-11-29.md): 1.108.21 is the newest LTS; the pin's
+  two new advisories answer 404 at the seat gate): a scratch venv with `litellm[proxy]==1.108.21` and the farm's
+  `fastapi>=0.136.3,<0.140.7` (pip gave 0.140.6; `pip check` clean), no farm code.
+  - `node test/litellm-cancel.js` with fake engines: **PASS**, the same 32 checks as 1.106.9 and 1.108.19.
+  - With the real llama.cpp (b12774's `llama-server`, the checkout's Qwen3.8 UD-IQ2_S, beside the live farm, the card
+    79,452 → 79,504 MiB with the harness's Electron running): **PASS**, six paths, each released 16–990 ms after the abort.
+- **The p2 flake** (n° 19's instrumented report, queue item): `p2-groups-pin-rename` failed in tonight's third full run
+  (03:30–03:46, 427/428): *wanted 2 rows, the sidebar held: [] | stored: [], mode: idb, writeFailed: null*. Its two chats
+  were created and flushed, then gone from IndexedDB: a delete landing after the seed. `h.fresh()` cleared storage with
+  CDP `Storage.clearDataForOrigin`, whose answer need not wait for IndexedDB's delete. Now `fresh()` also opens
+  `chat-harness/blank.html` (the app's own `file://` origin, nothing on it), deletes `lol-chat` and every listed database
+  there, and waits for each `deleteDatabase`'s success, which fires only once its delete is done (requests on one name
+  run in order). The `p2` family 32/32 and `h0` 13/13 after. A flake of 1 to 2 runs in 4 needs several full runs to
+  call gone: below.
+
 ## 2026-11-29 (03:17) — The class rehearsal checks H1 at every run (`corsOf`)
 
 - `test/rehearsal/run.js` `corsOf`: on each client's Open WebUI, a browser preflight from `https://example.com` must get

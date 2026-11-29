@@ -153,6 +153,35 @@ function createHelpers(ctx) {
         return built.opts;
     }
 
+    // The app's IndexedDB, deleted from a page of its own origin, each delete waited for (review 2026-11-29, the p2 flake):
+    // CDP's clear can answer before IndexedDB has finished its delete, which then landed on the next scenario's data
+    // (p2-groups-pin-rename: its two seeded chats flushed, then gone from the store 15 s later, mode idb, no write
+    // failure; full runs only, 1 to 2 runs in 4). A deleteDatabase's success fires only once its delete is done, and
+    // requests on one name run in order, so `lol-chat` is deleted by name even when the list no longer shows it.
+    const BLANK_URL = pathToFileURL(path.join(harnessDir, 'blank.html')).href;
+    async function dropDatabases() {
+        await cdp.send('Page.navigate', { url: BLANK_URL });
+        const deadline = Date.now() + 15000;
+        for (;;) {
+            try { if (await evalFn((u) => location.href === u && document.readyState === 'complete', BLANK_URL)) break; } catch (e) { /* context swap */ }
+            if (Date.now() > deadline) { ctx.notes.push('fresh: blank.html never loaded'); return; }
+            await sleep(40);
+        }
+        const out = await evalFn(async () => {
+            const listed = indexedDB.databases ? (await indexedDB.databases()).map((d) => d.name).filter(Boolean) : [];
+            const names = [...new Set(['lol-chat', ...listed])];
+            const one = (n) => new Promise((resolve) => {
+                const r = indexedDB.deleteDatabase(n);
+                r.onsuccess = () => resolve(null);
+                r.onerror = () => resolve(`${n}: ${r.error && r.error.message}`);
+            });
+            const done = await Promise.race([Promise.all(names.map(one)), new Promise((r) => setTimeout(() => r(['timed out after 10 s']), 10000))]);
+            try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* none here */ }
+            return { names, errors: done.filter(Boolean) };
+        });
+        if (out && out.errors && out.errors.length) ctx.notes.push('fresh: ' + out.errors.join('; '));
+    }
+
     async function fresh(opts = {}) {
         await cdp.send('Page.navigate', { url: 'about:blank' });
         await sleep(60);
@@ -161,6 +190,7 @@ function createHelpers(ctx) {
         } catch (e) {
             ctx.notes.push('clearDataForOrigin failed: ' + e.message);
         }
+        await dropDatabases();
         if (ctx.hasMock) {
             try { await req('POST', services + '/mock/reset', {}); } catch (e) { /* mock optional */ }
         }

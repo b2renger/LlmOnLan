@@ -20,7 +20,8 @@ pages (its quotes are a fetch tool's summaries, not verbatim text). Where it sai
   farm's seat gate:** both answer 404 there (`farm/test/run.js:1913`, in the 305 that pass), as night n° 17 checked
   for the advisories after the pin. <https://github.com/BerriAI/litellm/security/advisories>
 - **For the bump's build:** target the LTS line's newest at that moment (1.108.21 today) rather than 1.108.19, with the
-  same checks n° 18 gave 1.108.19 (the cancel test, the lifecycle suite). The owner approved "1.108.19"; a later patch
+  same checks n° 18 gave 1.108.19 (the cancel test, the lifecycle suite). **Given tonight in scratch** (DEVLOG
+  2026-11-29 03:52): the cancel test PASS with fake engines (32 checks) and with the real llama.cpp (six paths). The owner approved "1.108.19"; a later patch
   of the same LTS line is the session's to propose in that build's summary.
 
 ## llama.cpp

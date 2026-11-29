@@ -175,6 +175,13 @@ tonight*, docs only. *Filed with L7 (after the release):* the box's cap from the
 `net/governor.mjs:72-73`'s comment that a graph run goes through `app.ask.queue` (`graph/runner.mjs:46-47`: deliberately
 not).
 
+**L15 · `shell/test/chat-harness/helpers.js` `fresh()` · the p2 flake (n° 19's, instrumented then), caught.** Tonight's
+third full run (03:30–03:46): `p2-groups-pin-rename`, *wanted 2 rows, the sidebar held: [] | stored: [], mode: idb,
+writeFailed: null*: two chats created and flushed, then gone from IndexedDB, a delete landing after the seed. `fresh()`
+cleared storage with CDP `Storage.clearDataForOrigin`, whose answer need not wait for IndexedDB's delete. *Fixed
+tonight (test code only):* `fresh()` also deletes the app's databases from a page of its own origin (`blank.html`) and
+waits for each delete's success. *(the full runs after it: below)*
+
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
 
