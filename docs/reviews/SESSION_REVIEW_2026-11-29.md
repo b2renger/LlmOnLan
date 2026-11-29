@@ -1,13 +1,21 @@
 # Session review of 2026-11-29 (night n° 20)
 
 *The fourth adversarial review (the skill `lol-review`). Named for the night it started (summary n° 19 called it
-`SESSION_REVIEW_2026-11-28`). Scope: the 82 commits since the last review's (`3acbd79`,
-[SESSION_REVIEW_2026-11-24](SESSION_REVIEW_2026-11-24.md)), sessions n° 16 to n° 19, **unreleased work first** (60
-commits beyond `origin/main`: the three fixes the owner's morning list installs, BLENDER_LAB_MCP, PLUGIN_PROGRESS,
-COMPUTER_DOTS, BLENDER_TOOLS_ENV, CLASSIFY_VLLM, WSL_PORTS). The area in depth, in rotation after the client shell:
-**LOL Vibe and the IDE**, safety first: where a page or code another party wrote runs.*
+`SESSION_REVIEW_2026-11-28`). Scope: the work since the last review ([SESSION_REVIEW_2026-11-24](SESSION_REVIEW_2026-11-24.md),
+night n° 15, whose summary's last commit is `2d6fc11`), sessions n° 16 to n° 19, **unreleased work first** (60 commits
+beyond `origin/main`: the three fixes the owner's morning list installs, BLENDER_LAB_MCP, PLUGIN_PROGRESS,
+COMPUTER_DOTS, BLENDER_TOOLS_ENV, CLASSIFY_VLLM, WSL_PORTS, RUNTIME_UPDATE). The area in depth, in rotation after the
+client shell: **LOL Vibe and the IDE**, safety first: where a page or code another party wrote runs.*
 
-*(in progress)*
+*How the scope was read:* the code diff from `3acbd79` (n° 17's first commit, 2026-11-26 01:48) to HEAD line by line;
+the 80 commits before it (n° 16 and the day of 2026-11-25: FARM_START, PLAN_FIRST_NEW_CHAT, Electron 45, n° 17's
+RUNTIME_UPDATE and the tokens on `safeStorage`'s async API) for what could fail: RUNTIME_UPDATE's swap read in full
+(below), the rest by their own tests, which pass. A first `git log` took `3acbd79` for the last review's commit (it
+only edited that file); the gap was found at 02:44 and read then.
+
+**In numbers:** 1 high (H1, fixed), 1 medium (M1, fixed), 12 low (L1–L4, L6, L8–L12 fixed; L5 and L7 filed), 1 question
+for the owner. The client build of the morning list was rebuilt with the fixes (`0.2.21+n20`, below); the Farm app's
+(`0.0.55+n19`) is unchanged.
 
 ## Findings, by severity
 
@@ -180,3 +188,12 @@ the client build below); `box-examples` and the `k17` scenarios pass.
 - **The Computer's MCP server** (`mcp.ts:96-98`): a Host check and a bearer token, and no CORS headers, so a page of
   another origin can neither read it nor send it a token.
 - **The project LAN share** (bound to `0.0.0.0`, no login, read-only, the project's files only) is in `privacy.md:67`.
+- **RUNTIME_UPDATE's swap** (`farm-app/src/main/runtimeManager.ts` `updateBundledPython`, unreleased): the new build
+  is unpacked beside the old one and must run as the same CPython before any rename; a failed download, a failed
+  first or second rename, or a venv that does not run on it each put the old Python back and leave `farmCodeVersion`
+  for the next start; only a venv built on the bundled Python is checked. Two gaps need a crash between the two renames
+  or a rename failing inside the rollback, too narrow to rate. n° 17 ran a swap and a rollback for real.
+- **The IDE's git tokens:** sealed by the OS (`safeStorage`), in `<userData>/git-tokens.json`, never in the data folder
+  (`index.ts:844-863`); none kept where the OS cannot encrypt.
+- **The Computer's MCP listener's two doors** (`/mcp` and Open WebUI's `/web/search`): both need the Host check and the
+  bearer before any route (`mcp.ts:90-98`).
