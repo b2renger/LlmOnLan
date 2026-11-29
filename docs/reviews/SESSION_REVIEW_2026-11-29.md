@@ -13,7 +13,7 @@ RUNTIME_UPDATE and the tokens on `safeStorage`'s async API) for what could fail:
 (below), the rest by their own tests, which pass. A first `git log` took `3acbd79` for the last review's commit (it
 only edited that file); the gap was found at 02:44 and read then.
 
-**In numbers:** 1 high (H1, fixed), 2 medium (M1, M2, fixed), 14 low (L1–L4, L6, L8–L14 fixed; L5 and L7, and two small
+**In numbers:** 1 high (H1, fixed), 2 medium (M1, M2, fixed), 15 low (L1–L4, L6, L8–L15 fixed; L5 and L7, and two small
 code items of L14, filed for after the release), 1 question for the owner. The client build of the morning list was
 rebuilt with the fixes (`0.2.21+n20`, 02:44, `796d638`); the Farm app's (`0.0.55+n19`) is unchanged. After the builds
 only docs and tests changed, so a release cut from `main` is the build the owner tests.
