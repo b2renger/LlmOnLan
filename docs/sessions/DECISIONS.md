@@ -11,6 +11,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Default taken, 2026-11-29** (n° 19's question 3, no answer by 02:00): a second reading of a night's code before
+  its build goes to the owner is **done when time allows**, as n° 19 did; the `lol-session` skill is unchanged.
 - **2026-11-25, the chat (08:51).** "Do the commiting, pushing an cut a release for testing": the go for **Farm app
   farm-v0.0.55 and client v0.2.21**, both RELEASE READY in summary n° 16, tagged before the owner's tests of n° 16's
   builds; the owner tests on the released installers.
@@ -205,6 +207,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## Open WebUI, privacy, cloud
 
+- **Default taken, 2026-11-29** (n° 19's question 1, no answer by 02:00): Blender Lab's two **screenshot tools stay
+  on**. What the check showed: the picture goes to the farm's model with the request as an attached picture would, the
+  farm keeps nothing, and Open WebUI keeps its copy in the person's data folder with the chat.
+- **Default taken, 2026-11-29** (n° 19's question 2, no answer by 02:00): `privacy.md`'s PyPI line for the Blender
+  tools is **unchanged** (it says pip installs "mcpo and blender-mcp"; Lab's server now ships with the client).
 - **2026-11-27, the chat (16:04).** [BLENDER_LAB_MCP_PLAN](../plans/BLENDER_LAB_MCP_PLAN.md)'s two questions
   ("1 wheel, 2 yes"):
   - **The install route: the wheel.** Lab's server reaches a laptop as a wheel built once from Lab's commit `dbbf836`,
