@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-29 (03:17) — The class rehearsal checks H1 at every run (`corsOf`)
+
+- `test/rehearsal/run.js` `corsOf`: on each client's Open WebUI, a browser preflight from `https://example.com` must get
+  no CORS header and one from Open WebUI's own origin its own; the report's `owuiSignIn.cors`. A test of behaviour that
+  exists since tonight's H1, on the released sidecar, so a pin bump that changes it shows (owui-contract.md says so).
+- Its first form ran only in `--bursts` (the sign-in is there): the nightly run (03:07–03:12) reported `cors: null`. I
+  deleted that run's report, written by my run minutes before and never committed, and moved the check into the
+  nightly path too. The run after (03:13–03:17): both clients **`foreignRefused: true, ownAllowed: true`**, 0 farm
+  moves, no *keeps exiting*, `sealHeard` []; ready 36.3 / 20.4 s, first chats 23.0 / 21.6 s
+  (`results/rehearsal-2026-11-290217-2c.json`). The same preflight against the env before H1 got its origin echoed
+  (`check.cjs`, 02:06), so the check fails on the old setup.
+- The full client harness after every change of the night: **428/428** (02:50–03:07).
+
 ## 2026-11-29 (02:50) — The class rehearsal, night n° 20, on H1's Open WebUI env
 
 - `REH_SIDECAR=<v0.2.21's sidecar> node test/rehearsal/run.js --clients 2 --minutes 3` from `shell/` (tonight's build,

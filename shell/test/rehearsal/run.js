@@ -365,8 +365,14 @@ async function main() {
     const memTimer = setInterval(sampleMemory, 30_000); sampleMemory();
 
     const bursts = [];
-    if (!BURSTS) await sleep(MINUTES * 60_000);
-    else {
+    if (!BURSTS) {
+        await sleep(MINUTES * 60_000);
+        // H1's check (corsOf) on each client's Open WebUI as it runs at the end, as the bursts' sign-in does it.
+        for (const r of results) {
+            const ready = [...r.events].reverse().find((e) => e.kind === 'owui' && e.status === 'ready' && e.url);
+            if (ready) { const url = ready.url.replace(/\/+$/, ''); r.owui = { url, cors: await corsOf(url) }; }
+        }
+    } else {
         // Step 3: wait for every client (first chat answered, and its Open WebUI ready NOW: a client that started on no
         // farm restarts it once on its farm, after its first chat), then the rounds.
         const until = Date.now() + MINUTES * 60_000;
