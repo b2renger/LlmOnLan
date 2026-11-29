@@ -117,8 +117,19 @@ async function signIn(r) {
         if (!token) return { url, error: `sign-in ${s.status}` };
         const m = await (await fetch(`${url}/api/models`, { headers: { authorization: `Bearer ${token}` } })).json();
         const ids = (m.data || []).map((x) => x.id);
-        return { url, token, model: ids.includes(MODEL) ? MODEL : ids[0], models: ids };
+        return { url, token, model: ids.includes(MODEL) ? MODEL : ids[0], models: ids, cors: await corsOf(url) };
     } catch (e) { return { url, error: String(e && e.message || e) }; }
+}
+// Review 2026-11-29 H1: Open WebUI answers only its own page (sidecar.ts `CORS_ALLOW_ORIGIN`). A browser's preflight from
+// another origin must get no CORS header back, and one from Open WebUI's own origin must: checked at every rehearsal, on
+// the released Open WebUI, so a pin bump that changes either shows here.
+async function corsOf(url) {
+    const pre = async (origin) => {
+        const r = await fetch(`${url}/api/v1/auths/signin`, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
+        return r.headers.get('access-control-allow-origin');
+    };
+    try { return { foreignRefused: !(await pre('https://example.com')), ownAllowed: (await pre(url)) === url }; }
+    catch (e) { return { error: String(e && e.message || e) }; }
 }
 // One streamed answer: ms to the first token (thinking or answer), to the first word of the answer, and words a second
 // after the first token (thinking and answer words alike: what a person watches arrive).
@@ -431,14 +442,14 @@ async function main() {
                 starts: states.filter((s) => s.status === 'starting').length,
                 chatError: r.chatAt ? null : (r.chatError || null), launchedS: (r.launchAt - t0) / 1000, firstChatS: r.chatAt ? r.chatAt / 1000 : null, chatFarm: r.chatFarm || null,
                 aimedAtS: r.aimedAt != null ? r.aimedAt / 1000 : null,
-                owuiSignIn: r.owui ? { url: r.owui.url, model: r.owui.model || null, models: r.owui.models || null, error: r.owui.error || null } : null,
+                owuiSignIn: r.owui ? { url: r.owui.url, model: r.owui.model || null, models: r.owui.models || null, cors: r.owui.cors || null, error: r.owui.error || null } : null,
             };
         }),
     };
     const out = path.join(REPO, 'docs', 'spike', 'results', `rehearsal-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '')}-${CLIENTS}c.json`);
     fs.writeFileSync(out, JSON.stringify(report, null, 1));
     console.log(JSON.stringify({ bursts: bursts.map((b) => ({ round: b.round, mode: b.mode, people: b.people, ...b.summary })), firstStartRecords: report.firstStartRecords }, null, 1));
-    console.log(JSON.stringify({ sealHeard: heard.length, memoryPeakMiB: Math.max(...memory.map((m) => m.totalMiB)), memoryLast: memory[memory.length - 1], connections: conns, perClient: report.perClient.map((p) => ({ client: p.client, farmMoves: p.farmMoves, keepsExiting: p.keepsExiting, readyS: p.readyS, firstChatS: p.firstChatS, chatError: p.chatError })) }, null, 1));
+    console.log(JSON.stringify({ sealHeard: heard.length, memoryPeakMiB: Math.max(...memory.map((m) => m.totalMiB)), memoryLast: memory[memory.length - 1], connections: conns, perClient: report.perClient.map((p) => ({ client: p.client, farmMoves: p.farmMoves, keepsExiting: p.keepsExiting, readyS: p.readyS, firstChatS: p.firstChatS, chatError: p.chatError, cors: p.owuiSignIn && p.owuiSignIn.cors })) }, null, 1));
     log('report:', out, '· scratch:', ROOT);
     process.exit(0);
 }

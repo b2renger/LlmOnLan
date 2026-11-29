@@ -1540,7 +1540,8 @@ build for Blackwell cards (16 GB+); replace it freely.
   counts pages, never a file's name.
 - **Classify — Laya (OFF by default, 2026-09-27):** the Laya decision model (convaiinnovations/laya,
   Apache-2.0) for the Computer's **Classify** box: one multiple-choice question answered for every item of
-  a list, with a confidence. `"classify": { "enabled": true, "port": 8891, "threads": 4, "maxItems": 200 }`.
+  a list, with a confidence. `"classify": { "enabled": true, "port": 8891, "threads": 4, "maxItems": 200 }`
+  (`maxItems` up to 1000; the Computer's Classify box itself sends at most 200 a run, whatever it says).
   `lol up` builds its own venv under `farm/.classify` (torch from the **CPU** index, ~0.9 GB, and
   `laya==0.3.20`); the service downloads ~0.8 GB of weights at its first start and warms the model before
   `/health` answers, so clients only ever see a service that answers quickly. It is ours

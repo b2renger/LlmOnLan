@@ -144,6 +144,17 @@ the client build below); `box-examples` and the `k17` scenarios pass.
 Both keep up to 4 requests waiting and one per laptop before the 429 (`MAX_WAITING`, `per_client`:
 `classify_server.py:39, 206-210`, `stt_server.py:48, 170-172`). *Fixed tonight.*
 
+**L14 · `docs/context/computer.md`, HUMAN_TESTS A32, `farm/README.md` · the Computer's module and A32 against the code**
+(an explorer's check of computer.md's dots, Classify and the background lane, and of every text A32 expects; each re-read
+here). The dots' paragraph holds. Behind it: computer.md did not say Classify's *Sure above* is a setting (0.3–0.95,
+`classify.mjs:170-173`), nor that the box sends at most 200 items a run whatever the farm's `classify.maxItems` (up to
+1000, `config.js:571`; the box's refusal then says *the farm takes at most 200*, which such a farm does not); it gave
+`runner.mjs` `meteredAsk` as where JSON's thinking goes off (that is `app/ask.mjs`'s JSON lane; `meteredAsk` does it for a
+code answer); A32 quoted the screen's curly quotes (*From the wire: “Text”*, `fields.mjs:38`) as straight ones. *Fixed
+tonight*, docs only. *Filed with L7 (after the release):* the box's cap from the farm's own `maxItems`, and
+`net/governor.mjs:72-73`'s comment that a graph run goes through `app.ask.queue` (`graph/runner.mjs:46-47`: deliberately
+not).
+
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.
 
@@ -153,8 +164,9 @@ Both keep up to 4 requests waiting and one per laptop before the 429 (`MAX_WAITI
    (Laya since 2026-09-27; since 2026-11-27, unreleased, the farm's own vLLM when it serves Qwen3.6 or Qwen3.8), and
    no line of *Over the network* says so (searched: no *Classify*, *Laya* or *decision*). Nothing is kept or logged
    there (`classify_server.py` has no log call; uvicorn runs `--no-access-log`, `classify.js:125`). The boundary is the
-   owner's to word: proposed *a Computer Classify box's items (their text) and its question, to the farm's Classify
-   service, answered by Laya or by the farm's own vLLM (nothing kept, no item logged)*.
+   owner's to word: proposed *a Computer Classify box's items (their text, or an item as JSON when it has no text of
+   its own), with its question and options, to the farm's Classify service, answered by Laya or by the farm's own vLLM
+   on the farm's computer (nothing kept, no item logged)* (`net/classify.mjs:57-60`, `classify.mjs:73-80`).
 
 ## Checked and found sound
 

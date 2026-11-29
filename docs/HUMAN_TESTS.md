@@ -515,9 +515,9 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
 - Step 2: three dots, each level with a row that starts with its name: **Items** (*Wire a list, or lines of text,
   here*), **Question**, **Options**. Hovering a dot shows its name beside it at once. The Text box's dot reads
   *output: text*.
-- Step 3: the wire goes to **Items**, whose row then reads *From the wire: "Text"*. After the run: *5 items, from
-  "Text"*, and five labels.
-- Step 4: the Options field dims and reads *From the wire: "Text"*, and typing in it does nothing. Unplugged, your
+- Step 3: the wire goes to **Items**, whose row then reads *From the wire: “Text”*. After the run: *5 items, from
+  “Text”*, and five labels.
+- Step 4: the Options field dims and reads *From the wire: “Text”*, and typing in it does nothing. Unplugged, your
   three typed options are back.
 - Step 5: your chats are there, and the answer appears word by word, as before. This build tells Open WebUI to answer
   only its own page (review n° 20 H1); a chat that stays empty, or a spinner that never ends, is a failure: say so.

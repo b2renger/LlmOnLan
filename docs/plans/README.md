@@ -494,6 +494,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **LOL Vibe polish:**
   - one Preview server per project even when two `serve()` overlap (review 2026-11-29 L7: the first is left open and
     the remembered port flips; keep the pending promise per project, as `mcpoSupervisor` `ensureInstalled` does);
+  - the Classify box's item cap from the farm's own `classify.maxItems` (review 2026-11-29 L14: 200 in the client
+    whatever the farm says), and `net/governor.mjs:72-73`'s stale comment on `app.ask.queue`;
   - publish the farm on every change in the Open WebUI build (D-C3);
   - a notification click brings the window forward (D-C7);
   - a cached thread path (D-V1);

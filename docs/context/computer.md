@@ -23,7 +23,8 @@
   port — and "Write a Laya question" — a model writes Classify's question + options into its **question**
   port), **Classify** (the farm's Laya, or its vLLM's model when it serves Qwen3.6 or Qwen3.8, the status line naming
   which, 2026-11-27: one multiple-choice question per item,
-  with a confidence; unsure below 0.6; no Laya → every item passed on unsure; the unsure items' text rides a `check` list for a
+  with a confidence; unsure below its *Sure above* (0.6 by default, 0.3–0.95); at most 200 items a run, refused before
+  anything is sent (`classify.mjs` `MAX_ITEMS`, even on a farm whose `classify.maxItems` is higher); no Laya → every item passed on unsure; the unsure items' text rides a `check` list for a
   second opinion), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
   (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, one generation per step on
@@ -65,8 +66,8 @@
   v0.2.16). Thinking boxes ask the farm **directly** (never through OWUI) on the background lane: one
   request in flight, they yield to a person's chat, and a hidden window sends nothing. The toolbar's **Think all**
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
-  p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off from
-  `runner.mjs` `meteredAsk`; yes/no decisions and prose keep the model's default. Every run is bounded by
+  p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off (`runner.mjs`
+  `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default. Every run is bounded by
   `RUN_LIMITS` (`core/types.mjs`): 8 passes per box, 50 generations (the toolbar **Cap**), 10 min of wall
   clock including waits, 2000 activations; a loop is legal only through a gate box (`topo.mjs`
   `GATE_TYPES`). Code/p5/three/HTML run in ONE opaque-origin sandbox iframe (`sandbox/runner.html`,

@@ -109,7 +109,9 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   Every call the shell makes runs inside that page (`app.js` `executeJavaScript`) or from main, which sends no Origin;
   socket.io takes the same list (`socket/main.py`). Checked on the released 0.13.3: a page of another origin is refused,
   and a chat streams in Open WebUI's own page (DEVLOG 2026-11-29 02:17). **Re-check on every pin bump** that
-  `CORS_ALLOW_ORIGIN` still governs both.
+  `CORS_ALLOW_ORIGIN` still governs both: the class rehearsal does it at each run on the released sidecar
+  (`test/rehearsal/run.js` `corsOf`: a foreign origin's preflight gets no CORS header, Open WebUI's own gets its own;
+  the report's `owuiSignIn.cors`).
 
 - **Gotcha #1 — persisted URLs beat env.** Connection URLs saved via the admin UI go to OWUI's DB
   and **take precedence over env on later starts.** The shipped strategy: `ENABLE_PERSISTENT_CONFIG=false`
