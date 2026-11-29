@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-29 (03:29) — Review n° 20, M2: Send, Stop and Send again at once; the Markdown links read; the client rebuilt
+
+- **M2** (at the advisor's ask, testing M1's fix's follow-up; [the review](reviews/SESSION_REVIEW_2026-11-29.md)): with
+  the Stop freeing Send at once, a second Send during the first's runtime start started a second runtime; `rt` named
+  one, the other's `initialize` was never heard (`onLine` serves only `rt`), and its 60 s timeout killed the runtime
+  `rt` named. Proved in scratch (`scratchpad/n20/stop/again.cjs`, the compiled studio, nothing awaited between the three
+  calls): with the mock dsh the first Send failed after 60 s; with a 1.5 s stand-in sandbox check the first was
+  `E_STOPPED` and the second failed after 60 s. Fix: one runtime start at a time (`starting`); a Send during another's
+  start waits and reuses its runtime; `stopsAtSend` is read before the wait, so a Stop during it counts. Its studio test
+  failed first (the stopped Send hung), passes now; after: both variants, the first `E_STOPPED`, the second completes,
+  4 s, one runtime process while it works, none after a last Stop. `test:chat` 2009 (1 skipped), lint 0; harness `k24`
+  6/6 (it runs the compiled studio).
+- **The chat's Markdown links and images** (the map had not opened them): `http(s)` links only, all `target="_blank"`
+  to the system browser; images never load (a link chip); the main frame cannot leave the app's page. Sound.
+- **The client build rebuilt** (`0.2.21+n20`, 03:29, from `1a1713b`): H1, M1, M2, L9, L12 inside (each found in
+  `app.asar`), the wheel's sha `c3045185…`, no config or venv file, Electron 45.5.0. HUMAN_TESTS A31 and A32 name it.
+
 ## 2026-11-29 (03:52) — LiteLLM 1.108.21, the LTS line's newest, given 1.108.19's checks; the p2 flake caught, `fresh()` fixed by it
 
 - **LiteLLM** ([TOOL_UPDATES_2026-11-29](research/TOOL_UPDATES_2026-11-29.md): 1.108.21 is the newest LTS; the pin's
