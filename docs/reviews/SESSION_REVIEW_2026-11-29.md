@@ -179,8 +179,15 @@ not).
 third full run (03:30–03:46): `p2-groups-pin-rename`, *wanted 2 rows, the sidebar held: [] | stored: [], mode: idb,
 writeFailed: null*: two chats created and flushed, then gone from IndexedDB, a delete landing after the seed. `fresh()`
 cleared storage with CDP `Storage.clearDataForOrigin`, whose answer need not wait for IndexedDB's delete. *Fixed
-tonight (test code only):* `fresh()` also deletes the app's databases from a page of its own origin (`blank.html`) and
-waits for each delete's success. *(the full runs after it: below)*
+tonight (test code only):* CDP clears everything but IndexedDB and localStorage, and `fresh()` clears those two from a
+page of the app's own origin (`blank.html`), waiting for each `deleteDatabase`'s success. The first form kept CDP's
+IndexedDB clear and added the page's: in its family's run the scenario then failed **1 in 3**, which it never had
+alone, so the late clear was CDP's (it works below the API's request queue: nothing can wait behind it). With CDP's
+IndexedDB clear gone: **0 in 12** family runs (04:19–04:40). Its pair from n° 19, `p2-notify`, failed once in those
+(a third Send right after a Stop, through `requestSubmit`, while the stopped reply still held the slot: its first Stop
+waits for *aborted*, its second did not); the scenario now waits for the slot to be idle, and says what it saw on a
+timeout: **0 in 6** after. A first slip of mine on the way: `blank.html`'s load check compared `file:///c:/` with
+Chromium's `file:///C:/`, so every `fresh()` waited 15 s; found from the run's notes, the run stopped, fixed.
 
 **Still open from the last review:** its L3 (LOL Vibe code no person reaches: the batch queue and its chip,
 `projects/bridge.mjs` `explain()`, `graph.wireCycle`), plans ▸ Later.

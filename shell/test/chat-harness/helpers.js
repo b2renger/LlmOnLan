@@ -153,17 +153,17 @@ function createHelpers(ctx) {
         return built.opts;
     }
 
-    // The app's IndexedDB, deleted from a page of its own origin, each delete waited for (review 2026-11-29, the p2 flake):
-    // CDP's clear can answer before IndexedDB has finished its delete, which then landed on the next scenario's data
-    // (p2-groups-pin-rename: its two seeded chats flushed, then gone from the store 15 s later, mode idb, no write
-    // failure; full runs only, 1 to 2 runs in 4). A deleteDatabase's success fires only once its delete is done, and
-    // requests on one name run in order, so `lol-chat` is deleted by name even when the list no longer shows it.
+    // The app's IndexedDB and localStorage, cleared from a page of its own origin, each delete waited for (review
+    // 2026-11-29 L15, the p2 flake): CDP's clear could land after the next scenario's seed (p2-groups-pin-rename: its two
+    // seeded chats flushed, then gone from the store 15 s later, mode idb, no write failure). A deleteDatabase's success
+    // fires only once its delete is done; `lol-chat` is deleted by name even when the list does not show it.
     const BLANK_URL = pathToFileURL(path.join(harnessDir, 'blank.html')).href;
     async function dropDatabases() {
         await cdp.send('Page.navigate', { url: BLANK_URL });
         const deadline = Date.now() + 15000;
         for (;;) {
-            try { if (await evalFn((u) => location.href === u && document.readyState === 'complete', BLANK_URL)) break; } catch (e) { /* context swap */ }
+            // By its path, case-folded: pathToFileURL gives file:///c:/… where Chromium says file:///C:/… (main.cjs's note).
+            try { if (await evalFn(() => location.protocol === 'file:' && location.pathname.toLowerCase().endsWith('/chat-harness/blank.html') && document.readyState === 'complete')) break; } catch (e) { /* context swap */ }
             if (Date.now() > deadline) { ctx.notes.push('fresh: blank.html never loaded'); return; }
             await sleep(40);
         }
@@ -185,8 +185,11 @@ function createHelpers(ctx) {
     async function fresh(opts = {}) {
         await cdp.send('Page.navigate', { url: 'about:blank' });
         await sleep(60);
+        // Everything but IndexedDB and localStorage, which dropDatabases clears from the page, waiting for each delete:
+        // CDP's IndexedDB clear works below the API's request queue, so nothing could wait for it, and it landed on the
+        // next scenario's seeded chats (the p2 flake; review 2026-11-29 L15).
         try {
-            await cdp.send('Storage.clearDataForOrigin', { origin: 'file://', storageTypes: 'all' });
+            await cdp.send('Storage.clearDataForOrigin', { origin: 'file://', storageTypes: 'cookies,file_systems,shader_cache,websql,service_workers,cache_storage' });
         } catch (e) {
             ctx.notes.push('clearDataForOrigin failed: ' + e.message);
         }

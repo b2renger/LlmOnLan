@@ -692,8 +692,21 @@ export default [
                 return true;
             });
             await notifications.clear();
+            // The stopped reply settled first, as the first Stop above waits for (review 2026-11-29: this send timed out
+            // once in 6 runs of the p2 family). `requestSubmit` skips the Send button, which a person would see still
+            // reading Stop; a send while the slot is still held is refused ("A reply is already running").
+            await h.waitFor(() => (window.LolChat.app.gov.state().foreground === 'idle' ? true : null));
             await sendHere(h, 'again please');
-            await h.waitFor(() => (document.querySelector('.chat-msg.assistant[data-status="streaming"]') ? true : null));
+            try {
+                await h.waitFor(() => (document.querySelector('.chat-msg.assistant[data-status="streaming"]') ? true : null));
+            } catch (err) {
+                const st = await h.eval(() => ({
+                    replies: [...document.querySelectorAll('.chat-msg.assistant')].map((m) => `${m.getAttribute('data-status')}:${(m.textContent || '').trim().length}`),
+                    gov: window.LolChat.app.gov.state(),
+                    toast: [...document.querySelectorAll('.chat-toast, [role="status"], [role="alert"]')].map((t) => (t.textContent || '').trim()).filter(Boolean).slice(-3),
+                })).catch(() => null);
+                throw new Error(`${/** @type {any} */ (err).message} | after the third send: ${JSON.stringify(st)}`);
+            }
             await h.sleep(1500);
             await h.click('#chat-stop');
             // Night n° 19: this wait timed out in 2 of 4 full runs, never alone. On a timeout, say what the replies were.
