@@ -26,6 +26,16 @@ server).
   and dsh takes a declared model as text-only (`dsh-llm-pi-ai` `DEFAULT_INPUT = ["text"]`) unless its `input` is
   declared, which LOL Vibe's patch does not (`studio.ts` `buildPatch`: only `id` and `contextWindow`). Step 2 declares
   `input: [text, image]` when the farm says its model sees pictures.
+- **Read again 2026-11-30 (night n° 21, dsh 0.1.7-rc.2 as installed by the client; read, not run):** the declaration
+  is the whole gate. `dsh-llm-pi-ai/lib/index.js:683` takes a model's `input` from the patch's entry
+  (`declaredInput(entry.input) ?? base?.input ?? defaultInput`), `dsh-tool-fs/lib/index.js:898-906`
+  (`assertImageCapableRoute`) then passes, and the provider's check (`dsh-llm-pi-ai:1855`) too. pi-ai's
+  `openai-completions` sends a tool result that holds a picture as a `tool` message reading *(see attached image)*,
+  then a `user` message *Attached image(s) from tool result:* with the picture as an `image_url` data URL
+  (`@earendil-works/pi-ai/dist/api/openai-completions.js:1063-1124`), and only when the model's `input` has `image`:
+  the same `image_url` part the farm already takes from Open WebUI's pictures. So step 2's patch line is one more key
+  under `models:` in `buildPatch` (`studio.ts:201-203`), `input: [text, image]`, written only when the farm's model
+  sees pictures. Not checked: a picture's size against the farm's request limits on the agent's path.
 - three.js r160 ships in the client for the Computer's sandbox (`renderer/chat/sandbox/libs.mjs`): a project page can
   use a local copy, with no network and no new dependency.
 
