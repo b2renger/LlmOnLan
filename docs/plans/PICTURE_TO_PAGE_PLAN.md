@@ -54,7 +54,13 @@ server).
      page is known.
    - **Figma:** the same frame exported as **PNG and as SVG** (an SVG is text: positions, sizes, colours and text the
      model reads exactly). Needs two or three frames from the owner (a school Figma account), or made on Figma's free
-     plan. Not checked: whether Figma's SVG keeps text as text or as outlines.
+     plan. **Figma's help, read 2026-11-30** (night n° 21, through the `docs` explorer; its quotes are a fetch summary, not
+     verbatim): an SVG export turns text into outlines by default (*"Text is exported as glyphs by default"*), through
+     the setting **Outline text**, on by default, in the Export section's settings; SVG and PNG export on all plans,
+     the free one included (<https://help.figma.com/hc/en-us/articles/13402894554519-Export-formats-and-settings>,
+     <https://help.figma.com/hc/en-us/articles/360040028114-Export-from-Figma-Design>). So step 3's help says to turn
+     *Outline text* off for an SVG the model should read. Not documented there: that the text then comes out as SVG
+     `<text>` (likely, to check with a real export), and how fonts are named in the file.
    - **Scenes:** three pictures rendered with three.js here (known objects, lights, camera), so what the model
      rebuilt can be compared with the scene that made the picture.
    Scored by eye on a fixed grid (layout, colours, text, objects), side by side, the pages and the scores in
