@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Default taken, 2026-11-30** (n° 20's question 2, no answer by 02:00): if a morning test fails on something other
+  than Open WebUI, **the release waits for all four tests**, as before; H1 does not ship alone from a branch of the
+  v0.2.21 tag.
 - **Default taken, 2026-11-29** (n° 19's question 3, no answer by 02:00): a second reading of a night's code before
   its build goes to the owner is **done when time allows**, as n° 19 did; the `lol-session` skill is unchanged.
 - **2026-11-25, the chat (08:51).** "Do the commiting, pushing an cut a release for testing": the go for **Farm app
@@ -32,6 +35,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **Default taken, 2026-11-30** (n° 20's question 3, no answer by 02:00): the approved LiteLLM bump stays at
+  **1.108.19**, as approved 2026-11-27 (1.108.21 passed the same three checks in scratch on 2026-11-29, but is not taken).
 - **2026-11-27, the chat (16:04).** Day question 3 ("3 yes"): **"all that" is the three fixes**. The Computer's dots,
   Blender Lab's MCP and the panel's plugin download progress hold farm-v0.0.56 and client v0.2.22. LOL Vibe's
   annotate mode does not: it comes after the release (*LOL Vibe and the Computer*, below).
@@ -207,6 +212,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## Open WebUI, privacy, cloud
 
+- **Default taken, 2026-11-30** (n° 20's question 1, no answer by 02:00): `privacy.md` is **unchanged**; the
+  Computer's Classify box (its items' text, question and options to the farm's Classify service) gets no line of its
+  own yet.
 - **Default taken, 2026-11-29** (n° 19's question 1, no answer by 02:00): Blender Lab's two **screenshot tools stay
   on**. What the check showed: the picture goes to the farm's model with the request as an attached picture would, the
   farm keeps nothing, and Open WebUI keeps its copy in the person's data folder with the chat.
