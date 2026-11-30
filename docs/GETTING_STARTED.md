@@ -142,7 +142,7 @@ The defaults already give you a working farm (model + web search). Change them i
 }
 ```
 
-**Web search and document OCR are on by default** on the farm, and **document search** too when it has an NVIDIA GPU (each chat still starts with web search off; the globe button turns it on) — turn any of them on or off in the panel's *Plugins* card (**Enable** / **Disable**); the farm keeps that choice, across restarts too. **Voice (TTS) is off by default** because its install is multi-GB; turn it on the same way. So are **Speech to text** (Open WebUI's microphone and Voice mode, and the Computer's Listen and Converse), **Classify** and the **Message bus**. See the full reference in [`farm/README.md`](../farm/README.md).
+**Web search and document OCR are on by default** on the farm, and **document search** too when it has an NVIDIA GPU (each chat still starts with web search off; the globe button turns it on) — turn any of them on or off in the panel's *Plugins* card (**Enable** / **Disable**); the farm keeps that choice, across restarts too. **Voice (TTS) is off by default** because its install is multi-GB; turn it on the same way. So are **Speech to text** (Open WebUI's microphone and Voice mode, and the Computer's Listen and Converse), **Classify** and the **Message bus**. Turning on web search, voice, OCR, Classify or speech to text when it is not installed yet installs it as a panel job: the bar at the top of the panel names each step and counts what it downloads, its row reads *installing*, and chats go on meanwhile. See the full reference in [`farm/README.md`](../farm/README.md).
 
 ### Run it
 
