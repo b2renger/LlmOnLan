@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-30 (02:57) — Night n° 21: every suite on the tree as it stands; PICTURE_TO_PAGE step 2's mechanism run
+
+- **The suites again, at the advisor's ask** (the guard test of 02:16 came after the full `test:chat` of 02:06, and two
+  standard suites had not run): `shell` `test:chat` **2010 passed, 0 failed, 1 skipped**, lint 296 files, 0 violations
+  (02:53:57–02:55:11); `shell` `test:unit` **35 passed** (02:55:12); `farm-app` `npm test` **13 + 3 passed**
+  (supervisor and copytree, 02:54:14–02:54:16; the supervisor test stubs every spawn and kill, read first, and ran with
+  TEMP in scratch).
+- **PICTURE_TO_PAGE step 2's mechanism, run** (scratch; v0.2.21's `dsh-runtime-win32-x64` asset, dsh 0.1.7-rc.2 like
+  the installed one, downloaded into an empty folder; the built `studio.js` driven by `scratchpad/n21/pic/drive.cjs`;
+  a fake farm on 47311 that logs each request, answers the first with a `read_image` call on a 48×32 PNG, the next with
+  text):
+  - **A, the patch as LOL Vibe writes it:** request 2's `tool` message is *Error: cannot read "refs/shot.png" as an
+    image: model "fake-vision" does not declare image input*.
+  - **B, with `input: [text, image]` under the model's `contextWindow`:** request 2 holds the `tool` message (the file's
+    full path) and then a `user` message *Attached image(s) from tool result:* with the PNG as an `image_url`
+    (`data:image/png;base64,…`); the fence let the read through; the eight tools offered as always.
+  - Both runs ended `completed`; no process left. Written into the plan. Not run: a real model reading it.
+
 ## 2026-11-30 (02:29) — Night n° 21: the harness; the docs a teacher reads, to the unreleased code; two plans made ready
 
 - **The client harness 428/428** (02:11:15–02:28:41: the client code as built in `1a1713b`, the harness as n° 20 left it; the p2 family passed, as in n° 20's two
