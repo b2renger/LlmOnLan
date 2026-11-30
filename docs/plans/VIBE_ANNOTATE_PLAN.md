@@ -42,8 +42,9 @@ Size **M** for steps 1–2. The client only.
   - What exists: the wire format (`net/request.mjs:153-155`).
   - What is missing: the explorer found no attach, paste or drop path (`ATTACH_HANDLERS` is declared but has no
     handler, and `ui/layout.mjs:124-125` cancels drops).
-  - PICTURE_TO_PAGE says the plain chat "sends a picture with a message". That is to be checked before step 1, and its
-    text corrected if the explorer is right.
+  - ~~PICTURE_TO_PAGE says the plain chat "sends a picture with a message". That is to be checked before step 1, and its
+    text corrected if the explorer is right.~~ Checked 2026-11-30 (night n° 21): the explorer is right, and
+    PICTURE_TO_PAGE's line is corrected (only the Computer's boxes send a picture, `app/ask.mjs:254`).
 - **The farm's models see pictures:** Qwen3.6 on the PRO 6000's vLLM (`vision: true`, `farm/src/config.js:454`). The
   client learns it from LiteLLM's `supports_vision` (`app/caps.mjs:194-224`).
 

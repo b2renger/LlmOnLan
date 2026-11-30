@@ -18,7 +18,12 @@ server).
 ## What exists (read 2026-11-21)
 
 - The farm's models see pictures: Qwen3.6, Qwen3.8 and Gemma 4 26B (`vision: true`, `farm/src/config.js`).
-- LOL Vibe's plain chat sends a picture with a message (`renderer/chat/net/request.mjs`, `image_url`).
+- ~~LOL Vibe's plain chat sends a picture with a message~~ (corrected 2026-11-30, night n° 21, as VIBE_ANNOTATE's
+  explorer said): the request layer carries a picture (`renderer/chat/net/request.mjs:148-156`, an image block becomes
+  an `image_url` part) and the Computer's boxes send one (`app/ask.mjs:254`), but **nothing in a LOL Vibe chat's
+  window attaches one today**: `ATTACH_HANDLERS` (`core/registry.mjs:29`) has no handler registered, a drop on the page
+  is cancelled (`ui/layout.mjs:124-125`), and the only file picker imports JSON (`ui/transfer.mjs:276-279`). Step 2
+  builds the drop and paste in a project chat, not only the hand-over.
 - **A chat bound to a project drops it.** Its turn goes to the coding agent with the message's text only
   (`app/controller.mjs:594-599`, `text: askedText`): an attached picture never reaches the agent.
 - The agent has a `read_image` tool, inside the fence like `read` (`shell/src/main/studio.ts`, the matcher), **but it
@@ -64,7 +69,8 @@ server).
    16 of 18, level with Qwen3.6, slower on interfaces; by eye its dashboard's chart is empty in all three samples (bars
    in the code at a height that resolves to nothing), which the check, reading texts and colours, does not see. Still
    to run: Figma frames (question 2).
-2. **Step 2, the hand-over (after the owner's yes):** a picture or an SVG dropped in a project chat is saved into the
+2. **Step 2, the hand-over (after the owner's yes):** a picture or an SVG dropped or pasted in a project chat (both
+   new, above) is saved into the
    project (`refs/<name>`, through main's projects API, inside the fence), and the message the agent gets names it
    ("The picture is refs/x.png; read it with read_image"). One code path for the three kinds.
 3. **Step 3, the help:** the Project panel's empty state and the IDE guide say how (drop a screenshot, a Figma frame
