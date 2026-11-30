@@ -45,9 +45,10 @@ own code: Blender Lab's server as we ship it (`shell/assets/blender-mcp`), `mcpo
 
 ## Found while reading: our install hint may be wrong
 
-- **The claim.** Three places tell a teacher to install the extension from *Edit ▸ Preferences ▸ Get Extensions*,
+- **The claim.** Four places tell a teacher to install the extension from *Edit ▸ Preferences ▸ Get Extensions*,
   searching **MCP**:
-  - the client's message (`shell/renderer/app.js:305`);
+  - the Preferences hint (`shell/renderer/index.html:146`), the first a teacher reads;
+  - the client's *Test connection* message (`shell/renderer/app.js:305`);
   - GETTING_STARTED (line 317);
   - HUMAN_TESTS A31.
 - **The evidence against it.** Blender's official list (`https://extensions.blender.org/api/v1/extensions/`, 1,719
@@ -58,9 +59,13 @@ own code: Blender Lab's server as we ship it (`shell/assets/blender-mcp`), `mcpo
   (`extension install-file`, DEVLOG 2026-11-28), so it never tried *Get Extensions*.
 - **Not checked.** The search on a fresh Blender 5.1 profile. Blender Lab's page refused an automated read (a
   Cloudflare challenge).
-- **The check:** `blender --factory-startup -b --command extension repo-list` with a scratch `BLENDER_USER_RESOURCES`.
-  If no Blender Lab repository is listed, the three texts get the repository step. That is a docs fix to the code
-  (approved in advance).
+- **The check.** The owner's A31 run answers it: its step 0, added 2026-11-30, asks what *Get Extensions* finds.
+  Without a person: `blender --factory-startup -b --command extension repo-list` with a scratch
+  `BLENDER_USER_RESOURCES`.
+- **If no Blender Lab repository is listed:**
+  - GETTING_STARTED and A31 get the repository step at once (docs);
+  - the two in-app texts (`index.html`, `app.js`) are in the builds under test (`0.2.21+n20`), so they change only
+    after the release.
 - **The bridge.** Unsloth's page also names the add-on's own button, *Edit ▸ Preferences ▸ Add-ons ▸ MCP ▸ Start MCP
   Bridge Server*, and the words to look for, *Server is running*. Our "nothing listening on port 9876" message could
   name both.
