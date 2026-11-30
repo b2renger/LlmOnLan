@@ -11,7 +11,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ## 2026-11-30 (02:29) — Night n° 21: the harness; the docs a teacher reads, to the unreleased code; two plans made ready
 
-- **The client harness 428/428** (02:11:15–02:28:41, on `a560474`'s test code; the p2 family passed, as in n° 20's two
+- **The client harness 428/428** (02:11:15–02:28:41: the client code as built in `1a1713b`, the harness as n° 20 left it; the p2 family passed, as in n° 20's two
   runs after its flake fixes).
 - **The Computer tutorial's Classify** (`LOLCHAT_COMPUTER_TUTORIAL.md`, not packaged with the client): it said only
   Laya answers. Since CLASSIFY_VLLM (unreleased) the farm's own model answers while its vLLM serves Qwen3.6 or Qwen3.8
