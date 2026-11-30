@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-30 (02:29) — Night n° 21: the harness; the docs a teacher reads, to the unreleased code; two plans made ready
+
+- **The client harness 428/428** (02:11:15–02:28:41, on `a560474`'s test code; the p2 family passed, as in n° 20's two
+  runs after its flake fixes).
+- **The Computer tutorial's Classify** (`LOLCHAT_COMPUTER_TUTORIAL.md`, not packaged with the client): it said only
+  Laya answers. Since CLASSIFY_VLLM (unreleased) the farm's own model answers while its vLLM serves Qwen3.6 or Qwen3.8
+  (`classify_server.py:47, 220-222`), the status line naming which (`parts-classify.en.mjs:22-23`), and the plugin
+  must still be on (the relay is inside its service). Now said, with the plan's numbers (Qwen3.6 73 % against Laya's
+  59 % on 194 headlines, 31 ms an item; Qwen3.8 70 %); the Agent's `laya` tool too (`agent.mjs:25`, the same
+  `classifyItems`). The in-app strings that call it *Laya* are in the build: left for after the release.
+- **GETTING_STARTED's plugins:** a first install from the panel is a job (PLUGIN_PROGRESS, unreleased); now said, naming
+  the five plugins whose descriptor reports it (`registry.js:55, 71, 93, 162, 189`; not the Message bus, nothing to
+  install, nor Document search, review L5).
+- **The pinned tools** ([TOOL_UPDATES_2026-11-30](research/TOOL_UPDATES_2026-11-30.md)): nothing new changes a plan.
+- **PICTURE_TO_PAGE step 2, read in dsh's code** (dsh 0.1.7-rc.2 as the client installs it; read, not run): the model's
+  declared `input` is the whole gate (`dsh-llm-pi-ai:683, 1855`, `dsh-tool-fs:898-906`), and pi-ai sends a tool's picture
+  as a `user` message's `image_url` after the `tool` message (`pi-ai/dist/api/openai-completions.js:1063-1124`).
+- **PICTURE_TO_PAGE corrected:** nothing in a LOL Vibe chat attaches a picture today (no `ATTACH_HANDLERS` handler,
+  drops cancelled `ui/layout.mjs:124-125`, the only picker imports JSON); only the Computer's boxes send one
+  (`app/ask.mjs:254`). Step 2 builds the drop and paste. VIBE_ANNOTATE's open check closed with it.
+- **Figma's SVG export** (the `docs` explorer on Figma's help, a fetch summary): text becomes outlines by default
+  (*Outline text*, on); export on all plans. Step 3's help will say to turn it off. Whether the text then comes out as
+  `<text>`: not documented.
+
 ## 2026-11-30 (02:12) — Night n° 21: the suites; H1's fix against requests sent without a preflight
 
 - **The suites, on `dbf499a`** (no code changed since n° 20's builds): farm **305/305** (02:05:58–02:06:40);
