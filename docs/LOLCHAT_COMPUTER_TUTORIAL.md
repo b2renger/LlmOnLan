@@ -663,7 +663,8 @@ press ▶. Each **step** the model picks ONE tool and sees what came back:
   result. This is how numbers get computed: the agent is told to compute, never to guess.
 - **fetch** — ONE web address, only on the hosts **you** list in *Web hosts it may read* (exact names, e.g.
   `tabular-api.data.gouv.fr`). Empty: no web at all. The same checks as the Fetch box apply.
-- **laya** — the farm's Classify, over a list an earlier step made (when the farm has Laya).
+- **laya** — the farm's Classify, over a list an earlier step made (when the farm has its Classify plugin on;
+  Laya answers, or the farm's own model while its vLLM serves Qwen3.6 or Qwen3.8, as for the Classify box below).
 - **answer** — the end.
 
 The box's face says what it is doing (*Step 2 of 6: reading the web…*). Its answer comes with **How it got there**:
@@ -682,22 +683,26 @@ example *Page size exceeds allowed maximum: 200*), and the agent reads it too.
 
 ### Sorting many items fast: the Classify box
 
-**＋ → Think → Classify** asks **Laya**, a small decision model on the farm, ONE multiple-choice question
-about every item of a list: *what is this about?* with the options you list (or wire a Text box into
-**options**). A model can write the question for you: **＋ → Think → Write a Laya question** reads your
-topics (and a look at the data) and answers with the question and its options; wire it into Classify's
-**question** port. Classify then says what it asked. Its answers list the items Laya was unsure of under **check**, with
-their words, so a model can give a second opinion from Classify's answers alone — and never re-reads an
-item Laya was sure of. It answers all of them in one call, in about a fifth of a second per item, with a
-**confidence**. It is not a generation and takes no seat. Laya is a fast *first pass*: on 104 real story
+**＋ → Think → Classify** asks the farm ONE multiple-choice question about every item of a list: *what is
+this about?* with the options you list (or wire a Text box into **options**). Who answers depends on the farm:
+**Laya**, a small decision model on the farm's CPU, or, while the farm's vLLM serves **Qwen3.6 or Qwen3.8**, that
+model itself, one item at a time in one step with thinking off. The box's status line ends with which one answered
+(*Laya*, or *qwen3.6-35b-a3b, the farm's model*). On 194 English and French headlines Qwen3.6 got 73 % right against
+Laya's 59 %, in about 31 ms an item (Qwen3.8: 70 %). A model can write the question for you: **＋ → Think → Write a Laya
+question** reads your topics (and a look at the data) and answers with the question and its options; wire it into
+Classify's **question** port. Classify then says what it asked. Its answers list the items it was unsure of under
+**check**, with their words, so a model can give a second opinion from Classify's answers alone — and never re-reads
+an item it was sure of. It answers all of them in one call, with a **confidence** for each (Laya in about a fifth of
+a second per item). It is not a generation and takes no seat. Laya is a fast *first pass*: on 104 real story
 titles it got about 3 in 4 right; two thirds of them came above **Sure above** (0.6 by default), and 4 in 5
 of those were right. Every answer below the threshold is passed on as **unsure** for a thinking model or a
 person to check — but about one item in eight is confidently wrong (it likes to say *ai* about anything
 technical), so glance at the result. Its confidence is only a rough guide, and the hint on **Sure above** says so.
 
 Classify needs the farm's **Classify (Laya)** plugin, which is **off by default** (the operator turns it on
-in the farm panel). On a farm without it, nothing is sent: every item comes out unsure, and a graph built
-for Laya still runs — the model behind it labels everything.
+in the farm panel), also when the farm's own model answers: the plugin hands it the items. On a farm without it,
+nothing is sent: every item comes out unsure, and a graph built for Laya still runs — the model behind it labels
+everything.
 
 The **Read the news** template shows the pattern to copy, with no code to write: **no model ever writes a
 number**. The **Website**, your **Topics** and **Your question** are three separate boxes. A model reads
