@@ -13,6 +13,11 @@ commit so the history records that a feature was tested + documented before it w
 
 - **The client harness 428/428** (02:11:15–02:28:41: the client code as built in `1a1713b`, the harness as n° 20 left it; the p2 family passed, as in n° 20's two
   runs after its flake fixes).
+- **The class rehearsal** (02:29–02:33, v0.2.21's sidecar, this checkout's client code, 2 clients, 3 minutes;
+  [the report](spike/results/rehearsal-2026-11-300133-2c.json)): 0 farm moves, no *keeps exiting*, `sealHeard` [];
+  ready 32.3 / 17.8 s, first chats 20.6 / 18.7 s (n° 20's third run: 36.3 / 20.4 and 23.0 / 21.6); `cors` true on both.
+  After it: no scratch process left, the live farm as at 02:00 (`0.0.55+n18`, vLLM, Qwen3.6, 1 client), the card at
+  79,415 MiB (79,422 at 02:00).
 - **The Computer tutorial's Classify** (`LOLCHAT_COMPUTER_TUTORIAL.md`, not packaged with the client): it said only
   Laya answers. Since CLASSIFY_VLLM (unreleased) the farm's own model answers while its vLLM serves Qwen3.6 or Qwen3.8
   (`classify_server.py:47, 220-222`), the status line naming which (`parts-classify.en.mjs:22-23`), and the plugin
