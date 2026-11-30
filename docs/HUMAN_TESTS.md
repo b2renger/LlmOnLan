@@ -463,7 +463,7 @@ Measured without you (DEVLOG 2026-11-28):
 - *Test connection*'s probe said *lab*.
 
 *Needs:*
-- the local build `shell\dist\LlmOnLan-Setup-0.2.21+n20-windows-x64.exe` (night n° 20, 03:29, from `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes: Open WebUI answers only its own page, a Stop while the coding agent starts and a Send right after it, two sentences of help);
+- client **v0.2.22** (released 2026-11-30; the same client code as the local build `0.2.21+n20`, `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes), by its update or its installer;
 - Blender **5.1** with Blender Lab's **MCP** extension (*Edit ▸ Preferences ▸ Get Extensions*, search MCP), and
   *System ▸ Network ▸ Allow Online Access* on;
 - a farm with a model that calls tools (Qwen3.6 on the PRO 6000);
@@ -520,7 +520,7 @@ Measured without you (DEVLOG 2026-11-28):
 *Proves:* [COMPUTER_DOTS_PLAN](plans/COMPUTER_DOTS_PLAN.md) (2026-11-28): the owner's J21 graph can be built from
 nothing without being told which dot is which. The harness checks the positions within 4 px (`k19-dots`), but only a
 person can say whether it reads clearly.
-*Needs:* the local build `shell\dist\LlmOnLan-Setup-0.2.21+n20-windows-x64.exe` (night n° 20, 03:29, from `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes: Open WebUI answers only its own page, a Stop while the coding agent starts and a Send right after it, two sentences of help),
+*Needs:* client **v0.2.22** (released 2026-11-30; the same client code as the local build `0.2.21+n20`, `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes), by its update or its installer,
 any farm (Classify answers with the farm's model, or marks every item *unsure* without one), 5 minutes. *Was:* new (2026-11-28), after J21 step 2 (2026-11-27); step 5 added 2026-11-29 (review n° 20 H1).
 1. The Computer, a new graph. ＋ → a **Text** box; type five lines, one sentence each, mixing sports, politics and
    business. ＋ → a **Classify** box. Type a question in it, and the options `sports, politics, business`.
@@ -2181,8 +2181,8 @@ was using WSL.
 *Proves:* [CLASSIFY_VLLM_PLAN](plans/CLASSIFY_VLLM_PLAN.md) (2026-11-27): while the PRO 6000's vLLM serves Qwen3.6, the
 Classify box's items are read by it (73 % right against Laya's 59 % on 194 headlines, French included), and the box says
 who answered. Measured without you: the service against a real vLLM serving Qwen3.6 under the farm's name, six headlines
-in English and French all right, 0.6 s (DEVLOG 2026-11-27 02:52). *Needs:* J20's build installed (it carries the farm
-side), the client build of A31 (it carries the box's words), the panel's **Classify (Laya)** plugin on (the first time
+in English and French all right, 0.6 s (DEVLOG 2026-11-27 02:52). *Needs:* Farm app **farm-v0.0.56** (it carries the farm
+side), client **v0.2.22** (it carries the box's words), the panel's **Classify (Laya)** plugin on (the first time
 it installs Laya, about 1.7 GB, a few minutes), 5 minutes. *Was:* new (2026-11-27).
 1. In the farm panel, Plugins: turn **Classify (Laya)** on if it is off; wait for it to say it is up. The first time,
    that fetches about 1.7 GB on the live farm (torch for the CPU, 0.9 GB, then Laya's weights, 0.8 GB, at its first
@@ -2216,8 +2216,8 @@ write it on *Found*, with the vLLM version the panel shows.
 *Proves:* [PLUGIN_PROGRESS_PLAN](plans/PLUGIN_PROGRESS_PLAN.md) (2026-11-28), the owner's J21 request ("feedback about
 what is happening in the download … including the download progress"). Measured without you: Classify installed from
 nothing in a scratch copy of the farm, its steps, pip's bytes and Laya's weights reported as the bar would show them
-(DEVLOG 2026-11-28). *Needs:* the local Farm app build `farm-app\dist\LlmOnLan-Farm-Setup-0.0.55+n19.exe` (night n° 19, 04:57, from
-`74a751f`) installed over 0.0.55+n18 (it carries the farm side), the PRO 6000 at a quiet moment, about 5 minutes plus the download. *Was:* new (2026-11-28).
+(DEVLOG 2026-11-28). *Needs:* Farm app **farm-v0.0.56** (released 2026-11-30: the local build `0.0.55+n19`'s farm code, `74a751f`, plus the
+countdown fix `e40f1ec`) installed over what the PRO 6000 runs (it carries the farm side), the PRO 6000 at a quiet moment, about 5 minutes plus the download. *Was:* new (2026-11-28).
 1. In the farm panel, Plugins: turn **Speech to text** on. It has never been installed there (off today).
 2. Watch the bar at the top, and the plugin's row.
 3. Meanwhile, send a chat from a laptop.
