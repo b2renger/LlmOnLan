@@ -519,6 +519,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Unity, Unreal, Godot or Figma beside Blender in Preferences ▸ Assistant tools**
+  ([UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md) A, the owner's question 2026-11-30).
+  - Their MCP servers speak HTTP on the person's computer, so each app would be one more `TOOL_SERVER_CONNECTIONS`
+    entry by env: no mcpo, no new Open WebUI call.
+  - A plan first, and a `privacy.md` line per app for its screenshots.
+  - Before any of it, as approved work: check on a fresh Blender 5.1 whether *Get Extensions ▸ MCP* finds Blender
+    Lab's extension (same file, *Found while reading*). If not, the client's hint, GETTING_STARTED and A31 get the
+    repository step.
+
 - **LOL Vibe: DOM inspection, fonts and design variations** ([VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md) steps 3–4,
   the owner's ideas from Google AI Studio). The plan's steps 1–2 are approved (2 ▸ *First after the release*). Step 3
   (the same on a plain chat's page) and step 4 (a plan of its own) are asked once Annotate is in people's hands.
