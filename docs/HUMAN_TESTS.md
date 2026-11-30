@@ -492,6 +492,20 @@ Measured without you (DEVLOG 2026-11-28):
   and the lamp among it. This needs a model that sees pictures, which Qwen3.6 does. The picture went to the farm with
   the request, and stays with the chat in your data folder (`privacy.md`).
 - **Step 5:** nothing of Blender.
+- [x] **Run 2026-11-30 by the session** (the owner, 12:32). The rig:
+  - A32's client build from `main` and its scratch farm;
+  - a portable Blender 5.1.2 (checksum matching) on a scratch profile, with Blender Lab's add-on at the shipped commit
+    `dbbf836`, its bridge moved to 19876.
+  - **Step 0:** the fresh Blender's *Get Extensions* has no MCP extension (see step 0).
+  - **Steps 1–3 passed:**
+    - the switch's set-up ran in ~25 s: pip installed `blender-mcp-1.0.2` from the wheel inside `app.asar`, and
+      mcpo, into the profile's `mcp-tools`;
+    - *Ready — now start the MCP server in Blender.*, then *Test connection*: **helper ✓ (20 tools) · Blender's MCP
+      extension ✓ on port 19876**;
+    - a new chat had `server:lol-blender` selected; qwen3:8b called `execute_blender_code` twice;
+    - Blender's own scene, read through mcpo, held `RedCube`, `RedCube.001` and `SunLamp`.
+  - **Step 4:** not run. qwen3:8b sees no pictures; night n° 19 proved the picture reaches the farm.
+  - **Step 5 passed:** the switch off, a new chat has no Blender tool (`ui.tools` empty), and mcpo stopped.
 - [x] **Run 2026-11-27, of the env route (the owner, `0.2.21+n18`, Blender 5.1.1, on the PRO 6000):**
   - **This plan's part works:** Blender was in the chat's tools and selected, *Test connection* read *helper ✓ (22
     tools) · Blender ✓ on port 9876*, and the model's calls reached the helper.
@@ -527,6 +541,22 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
 - Step 5: your chats are there, and the answer appears word by word, as before. This build tells Open WebUI to answer
   only its own page (review n° 20 H1); a chat that stays empty, or a spinner that never ends, is a failure: say so.
 - Note anything that still reads unclear, in your words.
+- [x] **Run 2026-11-30 by the session** (the owner, 12:32). The rig:
+  - the client built from `main` (`electron-builder --dir`, Electron 45.5.0; no client code since `1a1713b`);
+  - run with a scratch profile, its only farm a scratch one serving qwen3:8b.
+  - **First start:** Open WebUI's bundle downloaded (776 MB) and unpacked; the farm chosen on its own; signed in.
+  - **Steps 2–3 passed** with real mouse input:
+    - three dots in the order *Items*, *Question*, *Options*, each named;
+    - hovering read *T output: text* and *{} Items*;
+    - a drag landed on Items, whose row read *From the wire: “Text”*;
+    - *Run all* ended with *5 items, from “Text”*. Every item was *unsure*: that farm had no Classify service.
+  - **Step 4:** not repeated; the harness's `k19-dots` passed it in four full runs.
+  - **Step 5 passed:** a new chat in the real webview, *"explain why the sky is blue"*. The reply grew 188 → 442 → 691
+    → 806 characters over a second: it streamed.
+    - **What the first try showed:** with the window covered (VS Code in front), the page counts as hidden and Open
+      WebUI draws no text. The reply was complete on the server (833 characters), and its events arrived.
+    - Run again with Chromium's occlusion tracking off.
+  - **Not judged:** whether the dots *read clearly*; that is yours.
 
 ### A10 Code, pictures and files
 *Proves:* the sandbox and the File box on a real disk. *Was:* 3.1, 3.5, 3.6, 3.9; LOLCHAT_RIG §15, §15b, §18 (a paused
@@ -2215,6 +2245,22 @@ nothing in a scratch copy of the farm, its steps, pip's bytes and Laya's weights
   - So turn plugins on outside a lesson.
 - **If it fails:** the bar turns red, naming the step that failed, and Speech to text stays off. Write the step on
   *Found*.
+- [x] **Run 2026-11-30 by the session** (the owner, 12:32: "you can run most of the tests by yourself"). The rig:
+  - a scratch copy of `farm/` from `main` with nothing installed, on its own ports, a scratch Ollama serving qwen3:8b;
+  - the panel in a headless Edge, *Enable* pressed on Speech to text, the bar read every second.
+  - **Steps 1–2 passed, 12:50:46:**
+    - *Installing Speech to text: the bar at the top shows each step.*;
+    - then *Creating speech to text's Python environment (Python 3.12.10)*, *Updating pip in it*, and *Installing
+      faster-whisper 1.2.1*, each wheel named with its MB, speed and time left (cublas 553 MB at 10–12 MB/s);
+    - *Downloading the Whisper model "large-v3-turbo"*;
+    - green at 242.7 s: *Speech to text up (faster-whisper large-v3-turbo, GPU) …*, toast *Enabled Speech to text*.
+  - **Found and fixed the same day:** the model's bytes stood at 4 MB for ~140 s (Hugging Face's Xet writes late),
+    and the time left climbed to *about 15341071h 18m left*. Fixed in `e40f1ec` (no speed or time left after 5 s
+    without a byte; *running for* instead).
+    - Run again on the fix, 13:24: the same stall. The bar read *running for …* with no countdown, and was green at
+      143.1 s.
+  - **Step 3:** the client's Open WebUI restarted once when the service came up, which cut a chat (see above).
+  - **Not run:** the Farm app installer over 0.0.55+n18, and the live PRO 6000 (it was off; the session left it off).
 
 ## K. A Windows test box with an RTX card (not production)
 

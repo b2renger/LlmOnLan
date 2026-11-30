@@ -9,6 +9,58 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-30 (13:31) — By day: the morning tests passed on the session's rig; one defect found and fixed (J22's countdown); release cut
+
+Against the criteria written at 12:38 (entry below). Every one holds.
+1. **The packaged client** (built from `main` into scratch, `0.2.21+day1130`, Electron 45.5.0) started on a fresh
+   profile, downloaded Open WebUI's bundle (776 MB), unpacked it, chose the scratch farm by itself
+   (*LOL scratch day · 2/2 free*) and signed in.
+2. **An Open WebUI chat streamed in the real webview:** 188 → 442 → 691 → 806 characters over 1 s (`owui-stream.mjs`,
+   read over CDP from outside the page).
+   - **The first try drew no text.** The window sat under VS Code, so Chromium counted it hidden (occlusion
+     tracking), and Open WebUI draws a reply's text on animation frames, which a hidden page does not get.
+   - The server had the whole reply (833 characters, `done`), and the page had its events, so socket.io worked under
+     H1's `CORS_ALLOW_ORIGIN`.
+   - Run again with `--disable-features=CalculateNativeWinOcclusion`.
+3. **The Blender tools from the packaged app:**
+   - the switch set up `mcp-tools` in ~25 s: pip installed `blender-mcp-1.0.2` from the wheel inside `app.asar`, and
+     mcpo;
+   - *Test connection*: *helper ✓ (20 tools) · Blender's MCP extension ✓ on port 19876*;
+   - a new chat had `server:lol-blender` selected, and qwen3:8b called `execute_blender_code` twice;
+   - the scratch Blender 5.1.2's scene (read through mcpo with its key) held `RedCube`, `RedCube.001` and `SunLamp`;
+   - off: `ui.tools` empty and mcpo stopped.
+4. **J22:** the bar walked every step and ended green, with *Speech to text up (faster-whisper large-v3-turbo, GPU)*,
+   at 242.7 s.
+   - **The defect:** the Whisper model's bytes stood at 4 MB for ~140 s (Hugging Face's Xet writes late), and the
+     smoothed rate decayed until the bar read *about 15341071h 18m left*.
+   - **Fixed in `e40f1ec`:** `makeRateMeter` gives no rate after 5 s without a byte, and `barOf` shows *running for*.
+     Two tests, failing first (a rate of 0.32 B/s).
+   - **Run again on the fix, 13:24,** after deleting the model: the same stall. The bar read *running for …* with no
+     countdown, then green at 143.1 s.
+5. **The suites on `main`:** farm 305 → **307** with the fix, `test:chat` 2010 + 1 skipped with lint 0, the Farm app
+   **13 + 3**.
+
+**Also found:**
+- When a farm service Open WebUI is given comes up, every client restarts its Open WebUI once (~13 s, port re-picked),
+  and a reply streaming then is cut. It cut the session's own first chat at 12:54:53. This predates the release; J22
+  step 3 now says so.
+- A fresh Blender 5.1.2's *Get Extensions* has no MCP extension (`39c43d8`).
+- Open WebUI shows its *What's new* dialog once to a new user, after the first restart.
+
+**Rig, all scratch, all stopped:**
+- the client (`--user-data-dir`, `PIP_CACHE_DIR` and `TMP` in scratch, a private beacon group, the scratch farm its
+  only farm);
+- a scratch copy of `farm/` (junctions to the repo's `node_modules` and `.venv`, removed with `rmdir`);
+- Ollama 0.40.16 on 11599 with its own models folder;
+- the panel in a headless Edge with its own profile;
+- Blender 5.1.2 portable with `BLENDER_USER_RESOURCES` in scratch.
+
+**After:** the card at 2,198 MiB (2,153 at 12:33). The live farm still off, as found at 12:33. The owner's client
+profile untouched (`shell-settings.json` still 2026-11-29 22:01).
+
+**Not run:** the installers over the n18 builds; the live PRO 6000; the vision step (qwen3:8b sees no pictures); A32
+step 4 (the harness runs it); whether the dots read clearly (the owner's judgement).
+
 ## 2026-11-30 (12:38) — By day: the morning tests run by the session (the owner, 12:32), pass criteria set before running
 
 The owner, 12:32: "I think you can run most of the tests by yourself … If everything is ok we shall cut a release"

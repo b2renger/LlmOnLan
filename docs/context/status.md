@@ -3,11 +3,11 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-11-25) — released: client `v0.2.21` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.55`
+## Build status (2026-11-30) — released: client `v0.2.22` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.56`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.21 and Farm app farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (client v0.2.22 and Farm app farm-v0.0.56, 2026-11-30, cut by day by the session on the owner's go; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
@@ -55,8 +55,26 @@ shorter (FARM_START step 3); the built-ins read their weights with `prefetch`, ~
 start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open WebUI stays at 0.13.3:** 0.13.4 would drop the Blender tools
 ([BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md), approved by the owner 2026-11-26, not built yet).
 
-**On `main`, not released yet (night n° 20, 2026-11-29, the review; the local client build `0.2.21+n20`, 03:29,
-`1a1713b`; the Farm app's stays `0.0.55+n19`):** [SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md).
+**Client v0.2.22 and Farm app farm-v0.0.56** (2026-11-30, by day, cut by the session on the owner's go of 12:32: "you
+can run most of the tests by yourself … If everything is ok we shall cut a release"; DECISIONS).
+- **What they bring:** nights n° 17 to 20 below.
+  - The client closes review H1: Open WebUI answers only its own page. It also brings the Computer's dots beside
+    their fields, and the Blender tools on Blender Lab's MCP extension through Open WebUI's env.
+  - The farm brings Classify answered by its vLLM, a plugin's first install on the panel's bar, and the panel's port
+    held before WSL starts.
+  - Plus, by day: the bar's time left no longer climbs to *about 15341071h* while Hugging Face writes a model late
+    (`e40f1ec`).
+- **Tested by the session before the tags** (HUMAN_TESTS A32, A31 and J22, *Run 2026-11-30*):
+  - the client built from `main`, on a fresh profile and a scratch farm: first start, an Open WebUI chat streaming in
+    the real webview, the dots by real drags, and the Blender tools set up from the packaged app with a call landing
+    in a scratch Blender 5.1.2;
+  - J22 in the panel on a scratch copy of the farm, before and after the fix;
+  - farm 307/307, client 2010 + lint, the Farm app 13 + 3.
+  - Not run: the installers over the n18 builds, the live PRO 6000 (it was off), the vision step, and whether the
+    dots read clearly to a person.
+
+**Released in them, night n° 20 (2026-11-29, the review; the local client build `0.2.21+n20`, 03:29, `1a1713b`; the
+Farm app's stays `0.0.55+n19`):** [SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md).
 - **Client:** Open WebUI answers only its own page (`CORS_ALLOW_ORIGIN`, H1: a page of another origin could act as its
   admin, in every released client); a Stop pressed while the coding agent starts stops it (M1), and a Send right after
   it runs on one runtime (M2); Classify's help in its box's order and the weak-model advice naming Gemma 4 26B.
