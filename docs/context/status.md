@@ -72,6 +72,13 @@ can run most of the tests by yourself … If everything is ok we shall cut a rel
   - farm 307/307, client 2010 + lint, the Farm app 13 + 3.
   - Not run: the installers over the n18 builds, the live PRO 6000 (it was off), the vision step, and whether the
     dots read clearly to a person.
+- **Released:**
+  - tags 13:31 (`e7c611d`, `c0480cb`);
+  - CI green by 14:07: the client's six jobs, the Farm app's four;
+  - v0.2.22 has 27 files, `/releases/latest` is v0.2.22, and `latest.yml` reads 0.2.22;
+  - Open WebUI 0.13.3, bundle rev 2, unchanged, so an update downloads no Open WebUI;
+  - farm-v0.0.56 is a prerelease, as every Farm app release; `farm.yml` reads 0.0.56.
+- **Next:** the PRO 6000's Farm app updated at a quiet moment, then HUMAN_TESTS J21 step 2 on its vLLM.
 
 **Released in them, night n° 20 (2026-11-29, the review; the local client build `0.2.21+n20`, 03:29, `1a1713b`; the
 Farm app's stays `0.0.55+n19`):** [SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md).

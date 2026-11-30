@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-30 (14:08) — Release client v0.2.22 and Farm app farm-v0.0.56 (by day, the session, on the owner's go of 12:32)
+
+- **The tags,** 13:31, from `main` with `scripts/release.mjs` in `shell/` and `farm-app/`:
+  - `v0.2.22` (`e7c611d`) and `farm-v0.0.56` (`c0480cb`);
+  - `origin/main` fast-forwarded from `547a45a` (v0.2.21) over 112 commits;
+  - no local-only tag rode along: `git tag` compared with `git ls-remote --tags`.
+- **CI green by 14:07:**
+  - `release` run 46419435927: six jobs (create-release, Windows, macOS arm64, macOS Intel, Linux x64, Linux arm64);
+  - `release-farm` run 46419469614: four jobs.
+- **Published:**
+  - v0.2.22 is a full release with 27 files, as v0.2.21: four update feeds, installers, Open WebUI bundles with their
+    manifest, the coding-agent runtimes. `/releases/latest` is v0.2.22, and `latest.yml` reads `version: 0.2.22`.
+  - `owui-sidecar-manifest.json` reads `{"owuiVersion":"0.13.3","bundleRev":"2"}`, as v0.2.21's, so an update
+    downloads no Open WebUI.
+  - farm-v0.0.56 is a prerelease, as farm-v0.0.55 was, with 10 files; `farm.yml` reads `version: 0.0.56`.
+- **What they bring:** status.md, *Client v0.2.22 and Farm app farm-v0.0.56*.
+- **Before the tags:** the scratch client stopped (the updater's cache is shared with the installed client).
+
 ## 2026-11-30 (13:31) — By day: the morning tests passed on the session's rig; one defect found and fixed (J22's countdown); release cut
 
 Against the criteria written at 12:38 (entry below). Every one holds.
