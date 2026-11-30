@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-11-30 (12:45) — By day: the morning tests run by the session (the owner, 12:32), pass criteria set before running
+## 2026-11-30 (12:38) — By day: the morning tests run by the session (the owner, 12:32), pass criteria set before running
 
 The owner, 12:32: "I think you can run most of the tests by yourself … If everything is ok we shall cut a release"
 (DECISIONS). The live farm was **off** at 12:33, stopped after the night; the session leaves it off. The owner's
