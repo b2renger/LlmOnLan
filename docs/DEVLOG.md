@@ -13,6 +13,8 @@ commit so the history records that a feature was tested + documented before it w
 
 - **The client harness 428/428** (02:11:15–02:28:41: the client code as built in `1a1713b`, the harness as n° 20 left it; the p2 family passed, as in n° 20's two
   runs after its flake fixes).
+- **The client harness again, 428/428** (02:34:52–02:52:17): with n° 20's two runs after its flake fixes, four full runs
+  in a row. At 02:52 nothing of the session running, the live farm as at 02:00, the card at 79,415 MiB.
 - **The class rehearsal** (02:29–02:33, v0.2.21's sidecar, this checkout's client code, 2 clients, 3 minutes;
   [the report](spike/results/rehearsal-2026-11-300133-2c.json)): 0 farm moves, no *keeps exiting*, `sealHeard` [];
   ready 32.3 / 17.8 s, first chats 20.6 / 18.7 s (n° 20's third run: 36.3 / 20.4 and 23.0 / 21.6); `cors` true on both.
