@@ -1729,6 +1729,55 @@ test('makeRateMeter: samples at most once a second, smooths, never goes negative
     }
 });
 
+test('makeRateMeter: bytes that stop moving give no rate (no "about 15341071h left"), and a rate comes back when they move', () => {
+    // J22 run by the session, 2026-11-30: Hugging Face's Xet wrote the Whisper model late, the bytes sat at 4 MB of
+    // 1.6 GB for ~140 s, and the smoothed rate decayed towards 0 so the panel read "about 15341071h 18m left".
+    const m = upMod.makeRateMeter();
+    let t = 2_000_000;
+    const realNow = Date.now;
+    Date.now = () => t;
+    try {
+        let b = 0;
+        m.sample(b);
+        for (let i = 0; i < 10; i++) { t += 1000; b += 10e6; m.sample(b); }   // 10 MB/s for 10 s
+        let r = null;
+        for (let i = 0; i < 60; i++) { t += 1000; r = m.sample(b).bytesPerSec; } // then a minute without a byte
+        assert.equal(r, null, `a stalled download has no rate, got ${r}`);
+        t += 1000; b += 1.5e9;                                                   // then the file lands at once
+        const back = m.sample(b).bytesPerSec;
+        assert.ok(back > 0, `a rate comes back once bytes move, got ${back}`);
+    } finally {
+        Date.now = realNow;
+    }
+});
+
+test('a download job shows no speed or countdown while its bytes stand still (the panel then shows "running for")', async () => {
+    const quiet = { ok() {}, err() {}, info() {}, warn() {}, step() {} };
+    const jobs = upMod.makeJobs({ logger: quiet });
+    let progress = null;
+    const realNow = Date.now;
+    let t = 3_000_000;
+    Date.now = () => t;
+    try {
+        const r = jobs.runDownload('model', 'Downloading a model', (p) => { progress = p; return new Promise(() => {}); });
+        assert.equal(r.ok, true);
+        await Promise.resolve(); await Promise.resolve();
+        assert.equal(typeof progress, 'function', 'the body got its progress callback');
+        let b = 0;
+        progress('downloading', 0, { bytes: b, total: 1.6e9 });
+        for (let i = 0; i < 10; i++) { t += 1000; b += 10e6; progress('downloading', 6, { bytes: b, total: 1.6e9 }); }
+        const moving = jobs.downloadView();
+        assert.ok(moving.bytesPerSec > 0 && moving.etaSec > 0, `a moving download has a speed and a countdown: ${JSON.stringify(moving)}`);
+        for (let i = 0; i < 60; i++) { t += 1000; progress('downloading', 6, { bytes: b, total: 1.6e9 }); }
+        const still = jobs.downloadView();
+        assert.equal(still.bytesPerSec, null, `no speed while the bytes stand still, got ${still.bytesPerSec}`);
+        assert.equal(still.etaSec, null, `no countdown while the bytes stand still, got ${still.etaSec}`);
+        assert.equal(still.bytes, 100e6, 'the bytes so far stay shown');
+    } finally {
+        Date.now = realNow;
+    }
+});
+
 test('panel formats download numbers for a person, not a debugger', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
     const start = html.indexOf('function sizeOf');

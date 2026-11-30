@@ -2200,11 +2200,19 @@ nothing in a scratch copy of the farm, its steps, pip's bytes and Laya's weights
   - *Installing faster-whisper 1.2.1: downloading <file>* with its bytes (MB of MB, speed, time left);
   - *Starting Speech to text*;
   - *Downloading the Whisper model "large-v3-turbo"*, its bytes growing towards 1.6 GB.
+    - Hugging Face may write it late: the bytes can stand still at a few MB for about two minutes, the bar reading
+      *running for …* with no time left, then jump to 99 %.
+    - A time left in hours is a failure; write it on *Found*.
 
   Once the model is down, the bar stays at *99 %* while the service loads it (seconds on the CPU, longer on the GPU): it
   is not stuck. It ends green with *Speech to text up (faster-whisper large-v3-turbo, GPU) — …* and a toast *Enabled
   Speech to text*. On the CPU the model is *small*, 486 MB. Note which the row says.
-- **Step 3:** the chat is answered as usual.
+- **Step 3:** the chat is answered as usual. **But** when Speech to text comes up, every connected laptop restarts its
+  Open WebUI once (about 13 s) to take the new service.
+  - A reply streaming at that moment is cut; send it again.
+  - This happens with each service Open WebUI is given (web search, voice, OCR, document search, speech to text; not
+    Classify), and predates this release. Seen by the session, 2026-11-30 12:54.
+  - So turn plugins on outside a lesson.
 - **If it fails:** the bar turns red, naming the step that failed, and Speech to text stays off. Write the step on
   *Found*.
 

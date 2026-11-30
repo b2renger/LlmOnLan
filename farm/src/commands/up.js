@@ -249,14 +249,15 @@ function makePerfSampler(config, health, llamacppUp, vllmReady = () => false) {
 // Smoothed over a short window (EWMA over ~5 s of samples) because raw
 // instantaneous rates from a chunked HTTP stream swing wildly and a number that
 // flickers between 3 and 400 MB/s reads as broken, not informative.
-function makeRateMeter(smoothing = 0.25) {
+function makeRateMeter(smoothing = 0.25, stallMs = 5000) {
     let lastAt = 0;
     let lastBytes = 0;
     let bps = null;
+    let movedAt = 0;
     return {
         sample(bytes) {
             const now = Date.now();
-            if (!lastAt) { lastAt = now; lastBytes = bytes; return { bytesPerSec: null }; }
+            if (!lastAt) { lastAt = now; lastBytes = bytes; movedAt = now; return { bytesPerSec: null }; }
             const dt = (now - lastAt) / 1000;
             if (dt < 1) return { bytesPerSec: bps };   // sample at most once a second
             const db = bytes - lastBytes;
@@ -264,6 +265,11 @@ function makeRateMeter(smoothing = 0.25) {
             // A restart (new host, layer re-count) can make bytes go backwards;
             // don't emit a negative rate, just wait for the next sample.
             if (db < 0) return { bytesPerSec: bps };
+            // Bytes that stand still are not a speed falling to zero: Hugging Face's Xet writes a file late, in one go,
+            // and smoothing those zeros in made the countdown read "about 15341071h left" (J22, 2026-11-30). After
+            // stallMs without a byte there is no rate until bytes move again; the panel shows "running for" meanwhile.
+            if (db > 0) movedAt = now;
+            else if (now - movedAt >= stallMs) { bps = null; return { bytesPerSec: null }; }
             const inst = db / dt;
             bps = (bps == null) ? inst : (bps * (1 - smoothing) + inst * smoothing);
             return { bytesPerSec: bps };

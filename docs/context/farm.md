@@ -204,6 +204,10 @@
         which may predate `raw` (pip 24.1; Ubuntu 24.04's 24.0 exits 2 on it).
       - **Weights downloaded at the first start** (Laya 846 MB, Whisper *small* 486 MB or *large-v3-turbo* 1.62 GB) show
         as their folder's growth, capped at 99 % until the service answers.
+        - Hugging Face's Xet can write a file late, in one go: the bytes stand still for minutes, then jump.
+        - After 5 s with no new byte, the job's meter (`up.js` `makeRateMeter`) reports no speed and no time left, and
+          the bar shows *running for …* until bytes move again (2026-11-30). It used to decay towards 0 and read
+          *about 15341071h left*.
       - **The panel:** the plugin's button reads *Installing…*. The job ends with the plugin's own sentence, or with
         the step that failed. A toast says so on the page that started it.
       - **Unchanged:** an installed plugin, turning one off, and the boot (`-q`, the farm log). It has no Stop.
