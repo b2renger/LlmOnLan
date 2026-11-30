@@ -57,15 +57,14 @@ own code: Blender Lab's server as we ship it (`shell/assets/blender-mcp`), `mcpo
 - **Where the claim came from.** It is the owner's own install (BLENDER_LAB_MCP_PLAN line 21), on a Blender that may
   already have held that repository. Night n° 19 installed the extension from a zip
   (`extension install-file`, DEVLOG 2026-11-28), so it never tried *Get Extensions*.
-- **Not checked.** The search on a fresh Blender 5.1 profile. Blender Lab's page refused an automated read (a
-  Cloudflare challenge).
-- **The check.** The owner's A31 run answers it: its step 0, added 2026-11-30, asks what *Get Extensions* finds.
-  Without a person: `blender --factory-startup -b --command extension repo-list` with a scratch
-  `BLENDER_USER_RESOURCES`.
-- **If no Blender Lab repository is listed:**
-  - GETTING_STARTED and A31 get the repository step at once (docs);
-  - the two in-app texts (`index.html`, `app.js`) are in the builds under test (`0.2.21+n20`), so they change only
-    after the release.
+- **Checked, 12:48: the claim is wrong on a fresh Blender.**
+  - A fresh Blender 5.1.2 (portable, checksum matching the published one, a scratch `BLENDER_USER_RESOURCES`)
+    knows one online repository, extensions.blender.org (`--command extension repo-list`).
+  - After `extension sync`, `extension list` gives 1,435 lines and no MCP extension.
+  - Blender Lab's page itself refused an automated read (a Cloudflare challenge), so its repository's URL is not
+    written here.
+- **Fixed at once (docs):** GETTING_STARTED and A31 now give the page's two drags.
+- **After the release:** the two in-app texts (`index.html`, `app.js`), which are in the builds under test.
 - **The bridge.** Unsloth's page also names the add-on's own button, *Edit ▸ Preferences ▸ Add-ons ▸ MCP ▸ Start MCP
   Bridge Server*, and the words to look for, *Server is running*. Our "nothing listening on port 9876" message could
   name both.

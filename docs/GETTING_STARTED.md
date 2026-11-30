@@ -314,9 +314,13 @@ registers it with Open WebUI for you. (A farm admin can also **recommend** it to
 admin panel; clients that never made an explicit choice then enable it automatically.)
 
 **In Blender (your side, once):**
-1. Use **Blender 5.1 or later**. In Blender: *Edit ▸ Preferences ▸ Get Extensions*, search **MCP** (by Blender Lab)
-   and install it. Since 2026-11-28 LlmOnLan speaks to this extension, Blender's own; it no longer speaks to the
-   community BlenderMCP add-on (turn that one off if you had it).
+1. Use **Blender 5.1 or later**. Install Blender Lab's **MCP** extension from its page,
+   <https://www.blender.org/lab/mcp-server/>. Drag its install button into Blender **twice**: once for the **Blender
+   Lab repository**, once for the extension.
+   - *Get Extensions* alone does not find it on a fresh Blender, since it is not on extensions.blender.org (checked on
+     Blender 5.1.2, 2026-11-30).
+   - Since 2026-11-28 LlmOnLan speaks to this extension, Blender's own. It no longer speaks to the community
+     BlenderMCP add-on; turn that one off if you had it.
 2. In the same Preferences, *System ▸ Network*: turn on **Allow Online Access**. The extension asks for it, and its
    server then starts by itself each time Blender opens (*Auto Start*, on by default).
 3. In the chat, ask something like *“add a red cube and a sun lamp.”*

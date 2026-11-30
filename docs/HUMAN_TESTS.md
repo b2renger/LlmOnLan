@@ -471,12 +471,11 @@ Measured without you (DEVLOG 2026-11-28):
 
 *Was:* the 2026-11-27 test of the env route, rewritten 2026-11-28.
 
-0. (Added 2026-11-30.) In Blender: *Edit ▸ Preferences ▸ Get Extensions*, search **MCP**.
-   - Note whether Blender Lab's **MCP** appears. Blender's official list has none
-     ([UNSLOTH_MCP_ENGINES](research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
-   - If it is not there: open <https://www.blender.org/lab/mcp-server/> and drag its install button into Blender
-     twice, once for the **Blender Lab repository** and once for the add-on.
-   - Write which way it took on *Found*.
+0. (Added 2026-11-30.) If Blender has no **MCP** extension yet: open <https://www.blender.org/lab/mcp-server/> and drag
+   its install button into Blender twice, once for the **Blender Lab repository** and once for the extension.
+   - A fresh Blender 5.1.2's *Get Extensions* does not list it: after a sync, extensions.blender.org has no MCP
+     extension (checked 2026-11-30, [UNSLOTH_MCP_ENGINES](research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
+   - The client's own hint still says *Get Extensions ▸ MCP* until the next client build after v0.2.22.
 1. Install the build over the n18 build. The first time the Blender tools come on, they set themselves up again
    (about a minute: Lab's server replaces the community one).
 2. Open Blender. Preferences ▸ Assistant tools: **Test connection**.

@@ -205,10 +205,11 @@ be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_
 - Its step 0 runs each app's server for real first.
 - Godot needs its token (its server listens on the whole network).
 - The picture tools wait for the owner's yes to its `privacy.md` line. **Approved 2026-11-30**. **M**. Client.
-- **Also after the release:** does *Get Extensions ▸ MCP* find Blender Lab's extension on a fresh Blender 5.1?
-  ([UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md), *Found while reading*.) If not:
-  - GETTING_STARTED and A31 get the repository step at once;
-  - `renderer/index.html:146` and `renderer/app.js:305` change after the release.
+- **Also after the release:** the client's Blender hint (`renderer/index.html:146`, `renderer/app.js:305`).
+  - It says *Get Extensions ▸ MCP*, which finds nothing on a fresh Blender 5.1.2 (checked 2026-11-30,
+    [UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
+  - It should give Blender Lab's page and its two drags, as GETTING_STARTED and A31 already do. Docs to the code,
+    approved in advance.
 
 **New models, measured 2026-11-06** ([RESULTS](../spike/RESULTS.md#model-trials-rtx-pro-6000-2026-11-06)): nothing beats Qwen3.6 for a class,
 and it serves more than we said. Gemma 4 26B is LOL Vibe's coding model since 2026-11-09 (owner), in Flint's place. Nanbeige4.3 and Apex-35B are not for this farm.
