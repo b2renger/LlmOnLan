@@ -2362,6 +2362,32 @@ export default (test) => {
     } finally { cp.spawn = realSpawn; util.waitForHttp = realWait; await sup.stop(); }
   });
 
+  // CORS stops a page from reading Open WebUI's answers, not a browser from sending a form or an upload with the cookies
+  // it holds, and cookies ignore ports. Open WebUI's `token` cookie lives in the webview's partition; with no cookie,
+  // every request a page can send without asking was refused (night n° 21, SESSION_REVIEW_2026-11-29 ▸ sound). So no
+  // window, frame or script of ours may load a project page there.
+  test('H1, the partition: Open WebUI\'s cookie stays in its own webview; no window, frame or script shares it', () => {
+    /** @type {{file: string, line: string}[]} */ const hits = [];
+    const walk = (/** @type {string} */ dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) { if (e.name !== 'node_modules' && e.name !== 'lib') walk(p); continue; }
+        if (!/\.(ts|js|mjs|html)$/.test(e.name)) continue;
+        fs.readFileSync(p, 'utf8').split('\n').forEach((line) => {
+          if (/persist:owui|partition\s*[:=]|fromPartition|createElement\(\s*['"]webview|webviewTag/.test(line)) hits.push({ file: path.relative(SHELL, p).split(path.sep).join('/'), line: line.trim() });
+        });
+      }
+    };
+    walk(path.join(SHELL, 'src'));
+    walk(path.join(SHELL, 'renderer'));
+    const code = hits.filter((h) => !h.line.startsWith('//') && !h.line.startsWith('*'));
+    assert.deepEqual(code.map((h) => h.file + ': ' + h.line).sort(), [
+      'renderer/index.html: <webview id="owui" class="hidden" partition="persist:owui" allowpopups></webview>',
+      'src/main/index.ts: const ses = session.fromPartition(\'persist:owui\');',
+      'src/main/index.ts: webviewTag: true, // the main area embeds OWUI in a <webview>',
+    ], 'one webview on persist:owui (the main window\'s), its permissions read from main, and no other window or frame given a partition');
+  });
+
   test('a start whose Open WebUI exited for good keeps saying so: the wait running out does not say "not healthy in time"', async () => {
     const util = require(path.join(BUILD, 'util.js'));
     const real = util.waitForHttp;

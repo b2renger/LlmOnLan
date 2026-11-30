@@ -28,6 +28,16 @@ commit so the history records that a feature was tested + documented before it w
     `/content/html` (an admin's uploaded HTML as its own type) is shown by Open WebUI's page in an iframe without
     `allow-same-origin` by default; opened directly, not tried.
   - Written into the review's *Checked and found sound*; no code change, nothing filed.
+- **A guard for it** (test only, 02:16): `shell-main`'s *H1, the partition* lists every line of `shell/src` and
+  `shell/renderer` that names `persist:owui`, a `partition`, `fromPartition`, a scripted `<webview>` or `webviewTag`,
+  and expects exactly three (the main window's webview, its permission handler, `webviewTag`). Mutation check: a
+  `partition: 'persist:owui'` added to the pop-out window's `webPreferences` fails it (104/1), the file restored after.
+  `shell-main` 105/105. Slip: the mutation's backup copy went to the shared `%TEMP%` (`index.ts.n21bak`, 92 KB, a copy
+  of public source) instead of scratch; left there, not deleted.
+- **The morning tests against the code** (J21 and J22, which n° 20 did not reread): J22's every expected line is in
+  the farm's code (`stt.js:155-163`, `progress.js:59-62`, `registry.js:192-201, 266`, `admin/index.html:536-538,
+  1809-1810, 1875`; the model sizes `stt.js:59`); J21's status line is `parts-classify.en.mjs:22-23`. Neither build is
+  behind `main`: no farm or Farm app code since `74a751f`, no client code since `1a1713b`.
 
 ## 2026-11-29 (03:29) — Review n° 20, M2: Send, Stop and Send again at once; the Markdown links read; the client rebuilt
 
