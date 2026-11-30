@@ -27,6 +27,14 @@ commit so the history records that a feature was tested + documented before it w
 - **GETTING_STARTED's plugins:** a first install from the panel is a job (PLUGIN_PROGRESS, unreleased); now said, naming
   the five plugins whose descriptor reports it (`registry.js:55, 71, 93, 162, 189`; not the Message bus, nothing to
   install, nor Document search, review L5).
+- **`shell/README.md`'s second user-settings exception** said the Blender tool server is written into
+  `ui.toolServers`; since BLENDER_TOOLS_ENV (unreleased) the server is a `TOOL_SERVER_CONNECTIONS` entry and the write
+  only selects `server:lol-blender` in `ui.tools` (`app.js:636-684`), as `owui-contract.md:11` already said. Corrected.
+- **Read and found true to the code** (the rest of the pass over the unreleased batch): the Farm app's README (pbs
+  20261124, Ollama v0.40.16, the Python swap; `runtimeManager.ts:85-88`), `farm/README.md`'s Bonsai and plugin-job
+  lines (`:933-938`, `:1393`), the farm module's WSL port hold and Ollama `/api/show` vision (`farm.md:27, 313-314`),
+  GETTING_STARTED's Blender section (Lab's extension, Test connection, screenshots), the class sheets (nothing of the
+  batch), HUMAN_TESTS' release list (J20 passed 2026-11-27; A30 step 4 cannot run without a saved token).
 - **The pinned tools** ([TOOL_UPDATES_2026-11-30](research/TOOL_UPDATES_2026-11-30.md)): nothing new changes a plan.
 - **PICTURE_TO_PAGE step 2, read in dsh's code** (dsh 0.1.7-rc.2 as the client installs it; read, not run): the model's
   declared `input` is the whole gate (`dsh-llm-pi-ai:683, 1855`, `dsh-tool-fs:898-906`), and pi-ai sends a tool's picture
