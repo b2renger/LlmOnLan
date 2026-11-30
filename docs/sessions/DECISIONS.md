@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-11-30, the chat (12:32).** "I think you can run most of the tests by yourself, because I do not really have
+  time right now for it. If everything is ok we shall cut a release": the session runs what it can of the four morning
+  tests (A32, A31, J22, J21 step 2) itself. If they hold, it cuts **client v0.2.22 and farm-v0.0.56** from `main`.
 - **Default taken, 2026-11-30** (n° 20's question 2, no answer by 02:00): if a morning test fails on something other
   than Open WebUI, **the release waits for all four tests**, as before; H1 does not ship alone from a branch of the
   v0.2.21 tag.
@@ -212,6 +215,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## Open WebUI, privacy, cloud
 
+- **2026-11-30, the chat (12:32).** The question after [UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md),
+  "which apps do your classes open": **"Blender, Unreal, figma and godot write the plan to be implemented in future
+  sessions"**. A plan puts Unreal, Godot and Figma beside Blender in Preferences ▸ Assistant tools. Future sessions
+  build it. Each app's `privacy.md` line still needs the owner's yes (CLAUDE.md).
 - **Default taken, 2026-11-30** (n° 20's question 1, no answer by 02:00): `privacy.md` is **unchanged**; the
   Computer's Classify box (its items' text, question and options to the farm's Classify service) gets no line of its
   own yet.
