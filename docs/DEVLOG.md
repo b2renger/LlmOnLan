@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-30 (12:45) — By day: the morning tests run by the session (the owner, 12:32), pass criteria set before running
+
+The owner, 12:32: "I think you can run most of the tests by yourself … If everything is ok we shall cut a release"
+(DECISIONS). The live farm was **off** at 12:33, stopped after the night; the session leaves it off. The owner's
+client is installed on this computer, so nothing is installed over it.
+
+- **How:**
+  - the client is built from `main` with `electron-builder --dir` into scratch, and run with
+    `--user-data-dir=<scratch>`, its farm pinned (`LOL_ENDPOINT`) and its beacons on a private group;
+  - the farm side runs on a scratch copy of `farm/`;
+  - no client code has changed since `1a1713b`, the n20 build (`git diff --stat` empty).
+- **Pass criteria, written before running:**
+  1. The packaged client starts on a fresh profile and downloads its Open WebUI bundle.
+  2. An Open WebUI chat in the real webview streams: the reply's text grows across several samples.
+  3. The Blender tools set up from the packaged app (the wheel out of `app.asar`, mcpo). *Test connection* reports
+     the helper's tools and Blender Lab's extension. One tool call lands in a scratch Blender.
+  4. J22: Speech to text turned on in a farm with nothing installed. The panel's job walks its steps (environment,
+     pip, faster-whisper's bytes, start, the Whisper model's bytes) and ends ok.
+  5. The suites are green on `main`.
+- **Not run, whatever happens:**
+  - the installers' upgrade over n18;
+  - J21 step 2 on the PRO 6000's vLLM (it answered on 2026-11-27; only the wiring failed, which the dots fix);
+  - whether the dots *read clearly* (the owner's judgement).
+
 ## 2026-11-30 (02:57) — Night n° 21: every suite on the tree as it stands; PICTURE_TO_PAGE step 2's mechanism run
 
 - **The suites again, at the advisor's ask** (the guard test of 02:16 came after the full `test:chat` of 02:06, and two
