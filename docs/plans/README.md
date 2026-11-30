@@ -198,6 +198,18 @@ sees a picture, then draws on the preview.**
   saved in the project, its privacy line.
 - Both are **approved 2026-11-27**. **M**. Client.
 
+**Then, the owner's classes' apps** (the owner, 2026-11-30 12:32: "Blender, Unreal, figma and godot write the plan to
+be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md).
+- Unreal Engine, Godot and Figma beside Blender in Preferences ▸ Assistant tools: one Open WebUI MCP entry each, by
+  env.
+- Its step 0 runs each app's server for real first.
+- Godot needs its token (its server listens on the whole network).
+- The picture tools wait for the owner's yes to its `privacy.md` line. **Approved 2026-11-30**. **M**. Client.
+- **Also after the release:** does *Get Extensions ▸ MCP* find Blender Lab's extension on a fresh Blender 5.1?
+  ([UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md), *Found while reading*.) If not:
+  - GETTING_STARTED and A31 get the repository step at once;
+  - `renderer/index.html:146` and `renderer/app.js:305` change after the release.
+
 **New models, measured 2026-11-06** ([RESULTS](../spike/RESULTS.md#model-trials-rtx-pro-6000-2026-11-06)): nothing beats Qwen3.6 for a class,
 and it serves more than we said. Gemma 4 26B is LOL Vibe's coding model since 2026-11-09 (owner), in Flint's place. Nanbeige4.3 and Apex-35B are not for this farm.
 **Measured again 2026-11-13** ([the research](../research/MODELS_2026-11-13.md), [RESULTS](../spike/RESULTS.md#new-models-for-a-class-rtx-pro-6000-2026-11-1213)):
@@ -519,16 +531,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **Unity, Unreal, Godot or Figma beside Blender in Preferences ▸ Assistant tools**
-  ([UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md) A, the owner's question 2026-11-30).
-  - Their MCP servers speak HTTP on the person's computer, so each app would be one more `TOOL_SERVER_CONNECTIONS`
-    entry by env: no mcpo, no new Open WebUI call.
-  - A plan first, and a `privacy.md` line per app for its screenshots.
-  - Apart from this question: does *Get Extensions ▸ MCP* find Blender Lab's extension on a fresh Blender 5.1?
-    Blender's official list has none (same file, *Found while reading*). The owner's A31 step 0 answers it.
-    - If it does not, GETTING_STARTED and A31 get the repository step at once.
-    - The two in-app texts (`renderer/index.html:146`, `renderer/app.js:305`) change only after the release, since
-      they are in the builds under test.
+- **The pictures of Unreal, Godot and Figma** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) § Privacy): its
+  `privacy.md` line. Until the owner says yes, those apps' picture tools stay filtered and Unreal stays hidden.
 
 - **LOL Vibe: DOM inspection, fonts and design variations** ([VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md) steps 3–4,
   the owner's ideas from Google AI Studio). The plan's steps 1–2 are approved (2 ▸ *First after the release*). Step 3
