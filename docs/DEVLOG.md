@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-11-30 (02:12) — Night n° 21: the suites; H1's fix against requests sent without a preflight
+
+- **The suites, on `dbf499a`** (no code changed since n° 20's builds): farm **305/305** (02:05:58–02:06:40);
+  `test:chat` **2009 passed, 0 failed, 1 skipped**, lint 296 files, 0 violations (02:06:22–02:07:44).
+- **H1's residual** (the advisor's ask: CORS binds what a page *reads*, not what a browser *sends*). On v0.2.21's
+  sidecar (n° 19's scratch unpack) started with the fixed env on port 18182, a scratch data folder
+  (`scratchpad/n21/cors/simple.cjs`, its output `simple.out`):
+  - with no token, `/api/v1/auths/`, `/chats/`, `/functions/` → 401;
+  - from `Origin: http://127.0.0.1:5555`, no cookie: sign-in as `text/plain`, form-urlencoded and multipart → 422, no
+    `Set-Cookie`; a function, a chat, a file upload → 401;
+  - the same with the person's `token` cookie: sign-in, function, chat → 422; a multipart upload → **200** (one file
+    added; the counts before and after: chats 1 → 1, functions 0 → 0, files 0 → 1); the function's Python did not run;
+  - socket.io from a foreign origin: WebSocket upgrade 403; its own origin 101.
+  - In code: Open WebUI's cookie lives only in the webview's `persist:owui` partition; LOL Vibe's Preview and its
+    pop-out window run in the client's session (`index.ts:237-247, 546-563`), so no project page carries it. The upload
+    residual needs a browser where the person opened Open WebUI's address by hand: not reachable from the app.
+    `/content/html` (an admin's uploaded HTML as its own type) is shown by Open WebUI's page in an iframe without
+    `allow-same-origin` by default; opened directly, not tried.
+  - Written into the review's *Checked and found sound*; no code change, nothing filed.
+
 ## 2026-11-29 (03:29) — Review n° 20, M2: Send, Stop and Send again at once; the Markdown links read; the client rebuilt
 
 - **M2** (at the advisor's ask, testing M1's fix's follow-up; [the review](reviews/SESSION_REVIEW_2026-11-29.md)): with

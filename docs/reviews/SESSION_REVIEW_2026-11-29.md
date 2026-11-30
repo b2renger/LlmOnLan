@@ -253,3 +253,29 @@ Chromium's `file:///C:/`, so every `fresh()` waited 15 s; found from the run's n
   `pageWindow.ts:81-86`, for the main frame too).
 - **The Computer's MCP listener's two doors** (`/mcp` and Open WebUI's `/web/search`): both need the Host check and the
   bearer before any route (`mcp.ts:90-98`).
+- **H1's fix, against the requests a browser sends without asking first** (night n° 21, 2026-11-30, at the advisor's
+  ask; `scratchpad/n21/cors/simple.cjs` on v0.2.21's sidecar started with the fixed env, port 18182, scratch data).
+  CORS stops a foreign page from *reading* an answer, but a browser still *sends* a `text/plain`, form or multipart
+  POST with no preflight, carrying the cookies it holds for the host (and cookies ignore ports, so `127.0.0.1:5555` is
+  same-site with Open WebUI's port: SameSite does not separate them).
+  - Open WebUI takes a token from the `Authorization` header or its `token` cookie (`utils/auth.py:398-415`, 0.13.3);
+    with neither, `/api/v1/auths/`, `/chats/` and `/functions/` answer **401**.
+  - **No cookie** (a project page: LOL Vibe's Preview and its pop-out window run in the client's own session,
+    `index.ts:237-247, 546-563`; Open WebUI's cookie lives only in the webview's `persist:owui` partition, where only
+    Open WebUI's own pages load, `index.ts:711-730`): sign-in as `text/plain`, form and multipart **422** with no
+    cookie set (FastAPI 0.136.3's `strict_content_type`); a function, a chat and a file upload **401**.
+  - **With the cookie** (the worst case: a browser in which the person opened Open WebUI's address by hand): sign-in,
+    a function and a chat **422**; nothing ran. **One residual:** a multipart file upload is accepted (200, one file
+    added to the person's Open WebUI; nothing read back, no code run). Not reachable from the app, since no project page
+    shares the webview's partition; rated below low, not filed.
+  - **socket.io:** a foreign origin's WebSocket upgrade **403** (`https://example.com` and another local port), its
+    own origin's **101**; the polling handshake 400 for every origin (0.13.3 serves the WebSocket transport only,
+    `socket/main.py:126`).
+  - **An uploaded HTML file:** `/api/v1/files/<id>/content` serves inline only PDF and plain text, anything else as an
+    attachment (`routers/files.py:855-862`). `/content/html` serves an admin's file as its own type
+    (`files.py:887-915`), and in the client every person is their Open WebUI's admin. Open WebUI's page shows it only in
+    an iframe sandboxed **without** `allow-same-origin` unless the person turns that setting on
+    (`iframeSandboxAllowSameOrigin ?? false`, the 0.13.3 frontend), so its scripts run in an opaque origin, which the
+    fixed CORS list refuses (`null` is not in it). Opened directly in an app window (a link to it inside a chat,
+    `index.ts:711-716` lets Open WebUI's own addresses through), it would run in Open WebUI's origin: a file the person
+    uploaded, and a link to its id. **Not tried**; Open WebUI's own design, the same for any admin.
