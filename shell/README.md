@@ -151,11 +151,13 @@ user‑settings API writes (and the auth token/settings reads they need) listed 
      Web search v2 (2026‑10‑06: the client's `/web/search` and the date line) costs about the same
      as off (2.33 vs 2.4 generations per message) and got 17/18 fresh facts; it stays off until a
      check with a whole class searching from one school network.
-  2. **The opt‑in Blender tool server** — appended to `ui.toolServers` and selected via a
-     `direct_server:<idx>` entry in `ui.tools` (an env-configured tool server was unreliable upstream for this local
-     helper, issue #18140; the Computer's MCP server, by contrast, is set through `TOOL_SERVER_CONNECTIONS`, above).
-     Disabling it also renumbers the other `direct_server:<n>` selections, so a user's own OWUI tool
-     servers keep pointing at the right entries.
+  2. **The opt‑in Blender tools' selection for new chats** — `ui.tools` gets `server:lol-blender`, and loses it when
+     the switch is off (`app.js` `seedBlenderToolServer`). Since 2026-11-27 (BLENDER_TOOLS_ENV_PLAN, unreleased) the
+     server itself reaches OWUI by env, a second `TOOL_SERVER_CONNECTIONS` entry beside the Computer's (above;
+     [owui-contract.md](../docs/context/owui-contract.md)), because Open WebUI 0.13.4 drops a person's own tool
+     servers. The entry clients up to v0.2.21 wrote in `ui.toolServers`, with its `direct_server:<idx>` selection, is
+     removed once, and a higher `direct_server:<n>` shifts down by one, so a user's own tool servers keep pointing at
+     the right entries.
   3. **The date line** — without it the model believes it is 2025 (it searches for "2025" and calls a
      2026 fact "the future"). `seedDateLine` writes `ui.system` = `Today is {{CURRENT_WEEKDAY}}
      {{CURRENT_DATE}}.` once per profile, only when the person's system prompt is empty, and marks
