@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (05:14) — Night n° 23: PICTURE_TO_PAGE step 1's six agent tasks, through the farm, on Qwen3.6 and Qwen3.8
+
+(The advisor, 04:23: step 1 left the agent's picture tasks for once step 2 lets it see, and RESULTS still said they
+fail; running them closes step 1 and changes neither build.)
+- **The runner:** `docs/spike/ide/run.js` takes `IDE_VISION=1` (it passes `vision` to `studio.prompt`). t8–t11 had no
+  agent prompt (made for step 1's chat-API runner; the first run stopped on the missing file): they got prompts in t6's
+  and t7's words, and t11 already had its three.js copy.
+- **The rig:**
+  - the scratch farm copy on the vLLM engine from the trial root (Qwen3.6, then Qwen3.8; LiteLLM 1.108.19; 64k; a
+    20 GiB pool), every listener on 127.0.0.1 (checked each start);
+  - `TMP`, `TEMP` and `IDE_DATA` in scratch; 32,768 reply tokens.
+- **Qwen3.6, 3 samples** (04:26–04:34): **15/18**, median 20 s. Misses: one sign-in purple, the desk's cone twice. The
+  three dashboards looked at by eye: all draw their bars; one sets the day labels beside them.
+- **Qwen3.8, 2 samples** (04:40–05:13): pages 6/6. **Scenes 1/6**: five ended on *max-tokens* while thinking (~77,000
+  characters, 32,936 tokens, no page), median 214 s. A third round would have taken 20 more minutes for the same
+  pattern: stopped there (the runner by TaskStop, its children checked gone).
+- **What it means for the product:** LOL Vibe gives Qwen3.8 8,192 reply tokens (`projects/models.mjs`), so a scene on
+  it would end the same way, sooner. The help already recommends Qwen3.6. Qwen3.8's profile is plans ▸ Next 8's open
+  question for the owner; a line added there.
+- `lol down` stopped vLLM; the card at 1,845 MiB. RESULTS, the plan's step 1 status, the records in
+  `docs/spike/results/n23-picture-tasks-*.jsonl`.
+
 ## 2026-12-01 (04:20) — Night n° 23: the vLLM lifecycle suite on tonight's farm
 
 - `LOL_VLLM_FAKE=1 LOL_LITELLM=<the scratch 1.108.19 venv> LOL_UP_ELECTRON=<Electron 45.5.0> node test/vllm-lifecycle.js`,

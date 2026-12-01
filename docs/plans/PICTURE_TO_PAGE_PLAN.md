@@ -12,6 +12,9 @@
   - a sentence in the box naming the file and the tool that reads it;
   - a picture refused in words for a model the farm does not mark as seeing, an SVG taken from any;
   - the help in the chat's and the Project panel's empty states and in the IDE guide.
+- **Step 1's agent tasks, run the same night** (RESULTS ▸ *The six picture tasks through the coding agent and the
+  farm*): through the farm on Qwen3.6, **15/18**; on Qwen3.8 the pages pass and the scenes run out of room while
+  thinking. Step 1 is closed but for Figma's frames (question 2).
 
 Size **M**.
 

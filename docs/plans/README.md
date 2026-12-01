@@ -256,7 +256,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 7. **A plugin's first install shows its progress** (Voice takes about 10 minutes behind a "…"). The owner picks: in
    the download slot, or as a job that tells the laptops the farm is busy. **M**.
 8. **The IDE's model line agrees with the farm's proven list** (`projects/models.mjs` calls Qwen3.6 untried; Gemma 4 26B
-   is good there since 2026-11-09). The owner: does Qwen3.6's 7–11/15 count as good at edits? **S**.
+   is good there since 2026-11-09). The owner: does Qwen3.6's 7–11/15 count as good at edits? **S**. *Night n° 23
+   adds:* on the picture tasks through the agent, Qwen3.6 15/18 at ~20 s; Qwen3.8 ran five of six scenes past 32,768
+   tokens while thinking, and its profile gives it 8,192 (RESULTS ▸ *The six picture tasks through the coding agent
+   and the farm*).
 9. **The client says when a farm is older than it expects.** Farm updates are manual, and older farms refuse newer
    settings. The owner: the minimum version. **S**.
 10. ~~**Prune old coding-agent session logs**~~ *built 2026-11-21 (night n° 12, unreleased):* `studio.ts`

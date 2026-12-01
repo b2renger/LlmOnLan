@@ -1612,7 +1612,8 @@ shapes, their four hues); the look by eye from the renders (`results/lc1121-v034
 | Qwen3.8 | 2/3 (one orange off), 8.4–10.1 s | 3/3, ~5.5 s | the same, the scene smaller and darker |
 
 Through the coding agent the two picture tasks fail: dsh's `read_image` refuses, *model "qwen36" does not declare image
-input* (LOL Vibe declares no input for its model; PICTURE_TO_PAGE_PLAN step 2). Gemma 4 26B: run later the same night
+input* (LOL Vibe declares no input for its model; PICTURE_TO_PAGE_PLAN step 2). *(Since step 2, night n° 23: they run;
+the six tasks' scores through the agent are below, "The six picture tasks through the coding agent and the farm".)* Gemma 4 26B: run later the same night
 (below, *the third model*). Figma frames: none yet (the plan's question 2).
 
 **vLLM 0.34.0's KV offload to system memory, tried the same night** (`--kv-offloading-size 40`, the native
@@ -1682,6 +1683,31 @@ what is drawn. A check that measures the rendered bars, or a look by eye, is wha
   Annotate. That path, the client picturing its own Preview, was run the same night in the packaged client: DEVLOG,
   A34's run.
 - One sample each, one model: what it shows is that the hand-over works on the model a class uses. It is not a score.
+
+**The six picture tasks through the coding agent and the farm** (night n° 23, 04:26–05:13; PICTURE_TO_PAGE step 1's
+tasks, closed by step 2):
+- **Rig:** `docs/spike/ide/run.js` with `IDE_VISION=1`, the built `studio.js`, v0.2.22's agent runtime.
+  - A scratch farm running vLLM 0.33.0 from the trial root `~/lol-vllm-033`: the seat gate, LiteLLM 1.108.19, the
+    model asked as `assistant`, 64k, a 20 GiB pool. The class's path.
+  - 32,768 reply tokens: what LOL Vibe sends for a model it has no profile for.
+  - The picture is the task's raw PNG in the project; the product saves the intake's JPEG.
+  - t8–t11 got agent prompts that night, worded as t6's and t7's.
+  - Files: `results/n23-picture-tasks-qwen36.jsonl`, `…-qwen38.jsonl`.
+
+| Model | Pages (t6 ui, t8 dashboard, t9 sign-in) | Scenes (t7, t10 desk, t11 rings) | All | Time a task (median, max) |
+|---|---|---|---|---|
+| **Qwen3.6**, 3 samples | 8/9 (one sign-in purple off) | 7/9 (the desk's cone missing twice) | **15/18** | 20 s, 79 s |
+| **Qwen3.8**, 2 samples (stopped after two: the pattern was plain) | 6/6 | **1/6**: five wrote no page, ending on *max-tokens* while thinking (~77,000 characters of reasoning, 32,936 tokens out) | 7/12 | 214 s, 358 s |
+
+- **By eye** (the check cannot see an empty chart, which is how Gemma's dashboards passed): Qwen3.6's three
+  dashboards all draw their bars. Two are near identical to the picture; one puts the day labels beside the bars
+  instead of under them.
+- **Through the agent, Qwen3.6 is as good as through the chat API** (16/18 there, step 1) and about ten times faster
+  than Qwen3.8 on these tasks.
+- **Qwen3.8 thinks a scene out past its reply limit.** LOL Vibe gives Qwen3.8 an 8,192-token limit
+  (`projects/models.mjs`), a quarter of what it had here, so in the client a scene from a picture on Qwen3.8 would
+  end the same way, sooner. The help recommends Qwen3.6 (LOLVIBE_IDE_GUIDE ▸ *From a picture*). The model line's
+  profile for Qwen3.8 (`edits: good`, 8192, measured on edits in September) is plans ▸ Next 8's question.
 
 # Ollama 0.40.17 against 0.40.16 (RTX PRO 6000, 2026-11-22)
 
