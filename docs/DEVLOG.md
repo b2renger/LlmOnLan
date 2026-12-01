@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (04:20) — Night n° 23: the vLLM lifecycle suite on tonight's farm
+
+- `LOL_VLLM_FAKE=1 LOL_LITELLM=<the scratch 1.108.19 venv> LOL_UP_ELECTRON=<Electron 45.5.0> node test/vllm-lifecycle.js`,
+  `TMP`/`TEMP` in scratch this time, 04:03:57–04:19:38: **184 passed, 0 failed**. It runs the real `lol up` of this
+  tree (L5's `installed`, the snapshot's Classify cap, the llama.cpp and LiteLLM pins) under the Farm app's Electron,
+  with a fake vLLM in WSL; *no other folder got the farm's marker* (production's `~/lol-vllm` keeps its one).
+- Its stopped-503 checks pass, so plans ▸ Later's *vllm-lifecycle's stopped-503 assertions follow the new code* was
+  stale: struck.
+
 ## 2026-12-01 (04:02) — Night n° 23: the class rehearsal
 
 - `REH_SIDECAR=<v0.2.22's sidecar, unpacked in scratch> node test/rehearsal/run.js --clients 2 --minutes 3`, after
