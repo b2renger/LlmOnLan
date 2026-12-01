@@ -30,7 +30,7 @@ commit so the history records that a feature was tested + documented before it w
   sockets within seconds.
 - **Afterwards (03:24–03:26, the advisor's checks):**
   - no process had any of the four Godot PIDs as its parent;
-  - Godot wrote outside scratch: **`%APPDATA%\Godotpp_userdata\lolmcp\`** (`mcp_server.log`, `mcp_settings.cfg`,
+  - Godot wrote outside scratch: **`%APPDATA%\Godot\app_userdata\lolmcp\`** (`mcp_server.log`, `mcp_settings.cfg`,
     `mcp_tool_state.cfg`, `objectdb_snapshots`), 03:17–03:20. That is why my file was ignored: a project's `user://`
     is there even for a self-contained Godot. Left in place; the owner may delete the folder;
   - the plugin's own log covers only the second start (03:20–03:21, overwritten): *Server started on port 9080*, and
