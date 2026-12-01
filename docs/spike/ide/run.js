@@ -60,7 +60,9 @@ async function runTask(task) {
             if (m.done) resolve(m.done);
         };
     });
-    const r = await studio.prompt({ projectId: id, threadId: `${task}-${rep}-${Date.now()}`, model, text: prompt, maxTokens: Number(maxTokArg) });
+    // IDE_VISION=1: the model is declared as seeing pictures, as LOL Vibe declares it when the farm says so
+    // (PICTURE_TO_PAGE step 2, 2026-12-01); without it the agent's read_image refuses, as before that step.
+    const r = await studio.prompt({ projectId: id, threadId: `${task}-${rep}-${Date.now()}`, model, text: prompt, maxTokens: Number(maxTokArg), vision: process.env.IDE_VISION === '1' });
     if (!r.ok) return { task, rep, error: r.message };
     const timeout = new Promise((resolve) => setTimeout(() => resolve({ reason: 'harness-timeout' }), 20 * 60000));
     const end = await Promise.race([done, timeout]);
