@@ -4480,6 +4480,10 @@ test('vLLM launch: the farm\'s whole argv, its environment, and how a script run
     p = V.planFor(c, { ...st, gpu: { name: 'NVIDIA GB10', totalGib: null, freeGib: null, cap: 12.1 } }, { unified: true, totalGib: 119.2, memAvailableGib: 110 });
     // The pool is 59 GiB uncapped (poolGib, §6), then capped at what 32 requests at once can hold at 64k, plus 10 %.
     assert.deepEqual([p.env.LOL_VLLM_MIN_FREE_GB, p.env.MAX_JOBS, p.seats, p.maxNumSeqs, p.kvGib, p.kvWhy.capped], ['8', '4', 8, 32, 27, true]);
+    // vLLM's start gate (DEVLOG 2026-12-01): its default 0.92 of the Spark's memory free refused every start there, so
+    // the farm passes a fraction that always passes, before the operator's own flags (which still win).
+    assert.deepEqual(p.argv.slice(-3), ['--gpu-memory-utilization', '0.01', '--enforce-eager']);
+    assert.ok(!V.planFor(c, st, mem).argv.includes('--gpu-memory-utilization'), 'a discrete GPU keeps vLLM\'s own gate');
     // A model the list does not have, and an explicit pool under one person: refused with the reason.
     c.vllm.model = 'nope';
     assert.match(V.planFor(c, st, mem).reason, /is not in the vLLM list/);
@@ -4636,6 +4640,9 @@ test('vLLM flags compare as a map: order, --uds, repeats, JSON (§11.1-9)', () =
     assert.deepEqual(V.flagMap(['--c', 'z', '--override-generation-config', '{"max_new_tokens":32768}', '--b', '--a', '1']), a, 'whatever the order and the JSON spacing');
     assert.equal(V.flagMap(['--kv', '1', '--kv', '2'])['--kv'], '2', 'the last value wins, as in vLLM');
     assert.equal(V.flagMap(['--n', '-1'])['--n'], '-1');
+    // Beside a pool in bytes, --gpu-memory-utilization only gates the start: a server started with or without it is kept.
+    assert.deepEqual(V.flagMap(['--kv-cache-memory-bytes', '8', '--gpu-memory-utilization', '0.01']), { '--kv-cache-memory-bytes': '8' });
+    assert.equal(V.flagMap(['--gpu-memory-utilization', '0.5'])['--gpu-memory-utilization'], '0.5', 'without one it sizes the pool');
 });
 
 test('vLLM decisions: at boot, when it stops answering, and an orphan left by a crash (§11.1-10)', () => {
@@ -4788,6 +4795,13 @@ test('vLLM start failures, in plain words (§11.1-12, §7.5)', () => {
         'vLLM stopped while starting. Its last error: RuntimeError: CUDA error: no kernel image is available');
     assert.equal(say(1, ['(EngineCore pid=6) ERROR 10-07 17:46:07 [core.py:12] EngineCore failed to start.']), 'vLLM stopped while starting. Its last error: EngineCore failed to start.');
     assert.equal(say(1, ['INFO nothing useful']), 'vLLM stopped while starting (status 1). Show the log for details.');
+    // vLLM's start gate, as the Spark's log said it on 2026-12-01 (UNIFIED_UTIL): said in plain words, not the
+    // "See root cause above" line printed after it.
+    const gate = 'ValueError: Free memory on device cuda:0 (99.0/121.69 GiB) on startup is less than desired GPU memory utilization (0.92, 111.95 GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes.';
+    assert.equal(say(1, [`(EngineCore pid=1857482) ERROR 12-01 11:30:29 [core.py:1584] ${gate}`, gate, 'RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}']),
+        'vLLM refused to start: it wants 112 GB of the GPU\'s 122 GB free before it begins (--gpu-memory-utilization 0.92), and 99 GB were. Close other programs using the GPU (they use 45 GB now), then press Start vLLM.');
+    assert.equal(say(1, ['RuntimeError: CUDA error: no kernel image is available', 'RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}']),
+        'vLLM stopped while starting. Its last error: RuntimeError: CUDA error: no kernel image is available');
 });
 
 test('vLLM on this computer: the checklist, every blocking sentence, and the disk that counts (§11.1-13, §7.2)', () => {

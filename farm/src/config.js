@@ -515,8 +515,9 @@ const VllmSchema = z.object({
     // vLLM's own cap on requests at once (--max-num-seqs); auto = min(512, max(32, the power of 2 at or above 2 x seats)).
     maxNumSeqs: z.union([z.literal('auto'), z.number().int().min(1).max(1024)]).default('auto'),
     // GPU memory for conversations (--kv-cache-memory-bytes = GiB x 2^30); auto = what is free at the start, less
-    // the model, ocrReserveGib and a margin (vllm.js poolGib). Never --gpu-memory-utilization: a fraction of the
-    // TOTAL memory, and its start-up profiler aborts when Ollama loads beside it.
+    // the model, ocrReserveGib and a margin (vllm.js poolGib). Never --gpu-memory-utilization to size it: a fraction of
+    // the TOTAL memory, and its start-up profiler aborts when Ollama loads beside it (unified memory gets one as a
+    // start gate only: vllm.js UNIFIED_UTIL).
     kvCacheGib: z.union([z.literal('auto'), z.number().min(1)]).default('auto'),
     ocrReserveGib: z.number().min(0).default(9),      // kept for document reading (Ollama) when OCR is on
     marginPct: z.number().min(0).max(30).default(8),  // of the GPU's memory, kept free

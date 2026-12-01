@@ -416,7 +416,8 @@ function settingsOf(config, root = config.vllm.root) {
 // llama-server's.
 // A model's own sampling (its --override-generation-config, Qwen3-Omni's) and the reply cap go in ONE flag: vLLM keeps
 // a repeated flag's last value, so a second one would drop the first.
-function argvFor(entry, s, kvGib, maxNumSeqs) {
+// On unified memory (DGX Spark) it also passes --gpu-memory-utilization UNIFIED_UTIL, vLLM's start gate (below).
+function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false } = {}) {
     const own = [...(entry.args || [])];
     let gen = {};
     const i = own.indexOf('--override-generation-config');
@@ -431,9 +432,19 @@ function argvFor(entry, s, kvGib, maxNumSeqs) {
         '--kv-cache-memory-bytes', String(Math.round(kvGib * GIB)),
         ...own,
         ...(Object.keys(gen).length ? ['--override-generation-config', JSON.stringify(gen)] : []),
+        ...(unified ? ['--gpu-memory-utilization', String(UNIFIED_UTIL)] : []),
         ...s.extraArgs,
     ];
 }
+
+// vLLM's start gate where the GPU shares the system memory. Whatever --kv-cache-memory-bytes says, vLLM (0.30 to 0.33,
+// v1/worker/utils.py request_memory) refuses to start unless the GPU's free memory is at least --gpu-memory-utilization
+// x its total: 0.92 by default, 112 of a Spark's 121.7 GiB. There the GPU's free memory is the system's MemFree, which
+// leaves out the page cache Linux gives back on demand (2026-12-01: 85.9 GiB free to CUDA, 111.3 GiB MemAvailable), so
+// every start on a Spark not just booted failed (DEVLOG 2026-12-01). With the pool in bytes, the fraction gates the
+// start and sizes nothing (gpu_worker.py determine_available_memory): the farm passes one that always passes, and its
+// own sizing (poolGib, against MemAvailable) and serve.sh's memory guard decide instead. A discrete GPU keeps vLLM's.
+const UNIFIED_UTIL = 0.01;
 
 const minFreeOf = (v, unified) => (v === 'auto' ? (unified ? 8 : null) : v || null);
 
@@ -472,7 +483,7 @@ function planFor(config, st, mem = memOf(st), { ocrEnabled = !!(config.ocr && co
     } else if (pb && kvGib * GIB < pb) {
         return { ok: false, reason: `${kvGib} GB of GPU memory for conversations is less than one person's conversation needs at this context (${r1(pb / GIB)} GB): give vLLM more, or lower the context per person.`, entry };
     }
-    const argv = argvFor(entry, s, kvGib, maxNumSeqs);
+    const argv = argvFor(entry, s, kvGib, maxNumSeqs, { unified: mem.unified });
     const env = {
         LOL_VLLM_DAEMON: '1',
         LOL_VLLM_ROOT: root,
@@ -490,8 +501,9 @@ function planFor(config, st, mem = memOf(st), { ocrEnabled = !!(config.ocr && co
 
 // `vllm serve` flags as a map, so two launches compare whatever their order: --uds dropped (serve.sh adds it), and
 // --safetensors-load-strategy (how the weights were read: a running server serves the same either way, so a vLLM
-// started without the built-ins' `prefetch` is kept, not restarted; FARM_START step 4), a repeated flag keeps its
-// last value (as vLLM does), a flag with no value is true, and the generation override is compared as JSON.
+// started without the built-ins' `prefetch` is kept, not restarted; FARM_START step 4), --gpu-memory-utilization beside
+// --kv-cache-memory-bytes (only a start gate then: UNIFIED_UTIL), a repeated flag keeps its last value (as vLLM does), a
+// flag with no value is true, and the generation override is compared as JSON.
 function flagMap(argv) {
     const out = {};
     for (let i = 0; i < argv.length; i++) {
@@ -506,6 +518,7 @@ function flagMap(argv) {
         if (a === '--override-generation-config' && typeof val === 'string') { try { val = JSON.parse(val); } catch { /* compared as text */ } }
         out[a] = val;
     }
+    if ('--kv-cache-memory-bytes' in out) delete out['--gpu-memory-utilization'];
     return out;
 }
 
@@ -786,7 +799,13 @@ function explainFailure(code, lines, ctx = {}) {
         return `vLLM ran out of GPU memory while starting. Lower GPU memory for conversations or the context, or close other programs using the GPU${ctx.otherGpuGb != null ? ` (they use ${r1(ctx.otherGpuGb)} GB now)` : ''}.`;
     }
     if (has(/not a supported model architecture|failed to be inspected/)) return `This vLLM version cannot load ${ctx.label || 'this model'}. Pick another model.`;
-    const last = text.split(/\r\n|\r|\n/).reverse().find((l) => /\bERROR\b|\w(Error|Exception)\b:/.test(l));
+    // vLLM's start gate (UNIFIED_UTIL): it wanted a share of the whole GPU free before it began.
+    const gate = /Free memory on device \S+ \(([\d.]+)\/([\d.]+) GiB\) on startup is less than desired GPU memory utilization \(([\d.]+), ([\d.]+) GiB\)/.exec(text);
+    if (gate) {
+        return `vLLM refused to start: it wants ${r1(Number(gate[4]))} GB of the GPU's ${r1(Number(gate[2]))} GB free before it begins (--gpu-memory-utilization ${gate[3]}), and ${r1(Number(gate[1]))} GB were. Close other programs using the GPU${ctx.otherGpuGb != null ? ` (they use ${r1(ctx.otherGpuGb)} GB now)` : ''}, then press Start vLLM.`;
+    }
+    // "Engine core initialization failed. See root cause above." only points at the line that says why.
+    const last = text.split(/\r\n|\r|\n/).reverse().find((l) => /\bERROR\b|\w(Error|Exception)\b:/.test(l) && !/See root cause above/.test(l));
     if (!last) return `vLLM stopped while starting${typeof code === 'number' ? ` (status ${code})` : ''}. Show the log for details.`;
     const clean = last.replace(/^\(\w+ pid=\d+\)\s*/, '').replace(/^ERROR \d\d-\d\d [\d:]+ \[[^\]]*\]\s*/, '').trim().slice(0, 300);
     return `vLLM stopped while starting. Its last error: ${clean}`;

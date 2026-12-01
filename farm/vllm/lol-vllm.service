@@ -26,7 +26,9 @@ Environment=MAX_JOBS=4
 # The Spark's sizing (docs/spike/RESULTS.md, DGX Spark) goes after serve.sh's defaults, which stay the PRO 6000's:
 # serve.sh's model, Qwen3.6-35B-A3B NVFP4, at 64k (8 people at once, as at 32k), the spike's 58 GiB KV pool, and
 # 32 requests at once. Nemotron 3.5 Lightning (16 people at 32k): the README.
-ExecStart=/bin/bash /home/<you>/LlmOnLan/farm/vllm/serve.sh --kv-cache-memory-bytes 62277025792 --max-num-seqs 32
+# --gpu-memory-utilization 0.01: vLLM refuses to start unless 0.92 of the memory is free to CUDA, which on a Spark
+# leaves out Linux's page cache; beside the pool in bytes it sizes nothing (farm/src/vllm.js UNIFIED_UTIL).
+ExecStart=/bin/bash /home/<you>/LlmOnLan/farm/vllm/serve.sh --kv-cache-memory-bytes 62277025792 --max-num-seqs 32 --gpu-memory-utilization 0.01
 # (systemd waits for this line even when serve.sh has stopped, hence the kill -0)
 ExecStartPost=/bin/sh -c 'until curl -s -o /dev/null -m 5 http://127.0.0.1:${LOL_VLLM_PORT}/v1/models; do kill -0 "$MAINPID" 2>/dev/null || exit 0; sleep 5; done'
 TimeoutStartSec=30min

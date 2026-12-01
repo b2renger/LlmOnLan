@@ -112,7 +112,8 @@
     a Qwen3.8 the operator adds gets neither drafting nor the 16-bit state (`familyArgs`);
     and sets people at once, context per person and GPU memory for conversations
     (Automatic: measured seats capped by what the pool holds; the pool from free memory less the model, ~4 GB,
-    9 GB for OCR, document search's 1.5 GB while it is not running yet and an 8 % margin, never `--gpu-memory-utilization`) under the one Apply, which dry-runs and
+    9 GB for OCR, document search's 1.5 GB while it is not running yet and an 8 % margin, never sized by `--gpu-memory-utilization`;
+    on unified memory `--gpu-memory-utilization 0.01` beside it only so vLLM's start gate passes, `UNIFIED_UTIL`, DEVLOG 2026-12-01) under the one Apply, which dry-runs and
     confirms only a restart. The boot never waits for it, and starts it **before** LiteLLM, the other plugins and the
     panel (FARM_START step 1, 2026-11-25: `up.js` `vllmEarly`, once Ollama, document search and speech to text are up,
     so the GPU holds what it will; on 2026-11-23's boot that is 30.5 s from the launch instead of 44.5 s): the job's

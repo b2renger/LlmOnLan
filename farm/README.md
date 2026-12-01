@@ -355,8 +355,9 @@ when vLLM would restart):
   running yet (once it runs, its memory is no longer free); on a DGX Spark, from what the system has available,
   less the memory guard's 8 GB. Capped at what vLLM's request cap can use, so a small model does not take the
   card. On the PRO 6000 alone that is 52 GB; beside ComfyUI's ~45 GB, about 8 GB (then 10 people at 64k, which
-  the Automatic people follow). Never `--gpu-memory-utilization`: a fraction of the card's total, and its start-up
-  profiler aborts when Ollama loads a model beside it.
+  the Automatic people follow). Never `--gpu-memory-utilization` to size it: a fraction of the card's total, and its
+  start-up profiler aborts when Ollama loads a model beside it. On a DGX Spark the farm passes
+  `--gpu-memory-utilization 0.01` beside the pool, only so vLLM starts ([On Linux (DGX Spark)](#on-linux-dgx-spark)).
 - vLLM's own request cap (`--max-num-seqs`) is Automatic: twice the people, as a power of 2, from 32 to 512
   (48 → 128). A new model, context, memory or request cap restarts vLLM (about 2 minutes); people at once inside
   the cap, the name and the password apply in seconds. So 48 → 40 people keeps it running, 48 → 80 restarts it
@@ -771,6 +772,13 @@ stand-in for vLLM, not yet on the Spark itself. Below, `<repo>` is your checkout
      the seats runs slower instead of waiting.
    - **Speed.** One person's reply streams at 69–76 tok/s. A cold 32k prompt takes 6 s alone and a cold 128k
      document 30–39 s, so long documents belong on a PRO 6000.
+   - **`--gpu-memory-utilization 0.01`** (in the unit as shipped; the farm's own vLLM passes it by itself). Whatever
+     the pool, vLLM 0.30–0.33 refuses to start unless `--gpu-memory-utilization` × the memory is free (default 0.92:
+     112 of the Spark's 121.7 GiB). On the Spark the GPU's free memory is Linux's `MemFree`, which leaves out the page
+     cache Linux hands back on demand (2026-12-01: 85.9 GiB free to CUDA, 111.3 GiB `MemAvailable`), so without it
+     every start failed, `ValueError: Free memory on device cuda:0 (99.0/121.69 GiB) on startup is less than desired
+     GPU memory utilization (0.92, 111.95 GiB)`, unless the box had just booted. Beside `--kv-cache-memory-bytes` the
+     fraction only gates the start; the pool in bytes and the memory guard keep the box safe.
 4. **Start the farm after vLLM.** The farm probes vLLM only when it starts: if vLLM is not answering then, the
    farm serves its built-in engine for that whole run.
    - **From a terminal:**

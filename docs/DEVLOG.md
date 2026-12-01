@@ -9,6 +9,55 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (12:20) — The Spark's farm could not start vLLM: vLLM's start gate, not the farm's sizing
+
+- **Seen:** on spark-59f9 the Farm app (farm-v0.0.57) failed every "Switching to vLLM" today (09:03, 09:21 Nemotron;
+  10:12, 11:30 Qwen3.6) with *vLLM stopped while starting. Its last error: RuntimeError: Engine core initialization
+  failed. See root cause above.* and fell back to Ollama. `~/lol-spike/logs/vllm.log`: the last start that worked was
+  2026-10-08 (vLLM 0.30.0); every start since, 10-12 (0.30.0) and 11-16 (0.33.0) included, failed the same way.
+- **The cause** (the root cause, two lines above the one the farm showed): `ValueError: Free memory on device cuda:0
+  (99.0/121.69 GiB) on startup is less than desired GPU memory utilization (0.92, 111.95 GiB)`.
+  - vLLM 0.30–0.33 runs this check at every start, `--kv-cache-memory-bytes` or not (`v1/worker/utils.py`
+    `request_memory`, from `gpu_worker.py` `init_device`). The farm never passes `--gpu-memory-utilization`, so it
+    is vLLM's default, 0.92 of the total.
+  - On the GB10 the total is the system's 121.69 GiB, and CUDA's free memory is exactly `MemFree`: measured 85.85
+    GiB to `torch.cuda.mem_get_info`, `MemFree` 85.85, `MemAvailable` 111.28, page cache 23.7. The page cache
+    (Linux gives it back on demand) counts as used, so the start needs ~112 GiB truly free: only right after a boot.
+    The farm's own sizing (`poolGib`) reads `MemAvailable` and was right; only vLLM's gate refused.
+  - With the pool in bytes the fraction sizes nothing (`determine_available_memory` returns the bytes and skips the
+    profiling); it only gates the start.
+- **Reproduced** on a scratch farm (the `lol-scratch-farm` recipe on Linux: `vllm.root` `~/lol-vllm-scratch`, its
+  `.venv` and `hf` linked to `~/lol-spike`'s, port 8190, gate 4290, panel 41990, a scratch Ollama 0.32.14 on 11500 with
+  its own models folder, `kvCacheGib: 8`, 2 people at 32k): the same `ValueError` with 107.73 GiB free. A scratch root
+  under `/tmp/claude-…` failed first with `OSError: AF_UNIX path too long` (serve.sh's `--uds` socket): keep a scratch
+  root's path short.
+- **Fixed** (`farm/src/vllm.js`):
+  - `UNIFIED_UTIL`: on unified memory `argvFor` adds `--gpu-memory-utilization 0.01`, before the operator's
+    `extraArgs` (which still win). A discrete GPU's argv is unchanged, so no PRO 6000 vLLM restarts after the update.
+  - `flagMap` drops `--gpu-memory-utilization` beside `--kv-cache-memory-bytes`, so a take-over keeps a server
+    started with or without it.
+  - `explainFailure` says the gate in plain words, and the generic sentence no longer quotes *See root cause above*.
+  - `lol-vllm.service` (the operator-run Spark recipe) passes the same flag; farm/README "On Linux (DGX Spark)",
+    `config.js`, `context/farm.md` say why.
+- **Checked on the Spark, scratch farm, the fix in place:**
+  - A boot start: ready in 9½ min, the first start of a new root (weights 153 s, then FlashInfer's kernels built
+    in that root's own folder); *Initial free memory 107.37 GiB, reserved 8.0 GiB*. A chat through the gate: 0.65 s.
+  - The panel's path that failed: `POST /lol/admin/backend` Ollama, then vLLM: *vLLM is now serving* in 3 min 13 s
+    (weights 145 s), 107.5 GiB free at the start.
+  - The coding agent's five tasks through that vLLM (`docs/spike/ide/run.js`, 32k, 8192, `dsh-runtime` built for
+    linux-arm64 by `build-runtime.mjs --no-tar`): t1, t2, t4, t5 pass; t3 fails on its own tests, Qwen3.6's known miss
+    (RESULTS.md, LOL Vibe trial). No engine or transport error.
+- **The suites on the Spark** (linux-arm64, Node 25.2.1):
+  - The farm: 301 passed, 4 skipped, 3 failed, the same 3 before and after the fix. *llamacpp.supported()* (written for
+    win-x64 only; linux-arm64 has a build now), *vLLM config* (it expects Flint's `measured` null; config.js has `'flint'`),
+    and *storage move* (this box runs Ollama as a systemd service, not an app). `vllm/test_scripts.sh` 139/139.
+  - The client: `test/unit.js` 36/36; `chat-unit` 2026 passed, 3 failed, 2 skipped (*studio … app.asar*: Electron
+    not yet downloaded when it ran; *repairMiniLm*; *io.fetchText* windows-1252 under Node 25); the chat harness
+    428 passed, 2 failed (*k1-runbar-escape-stops-from-the-bar*, *k2-shots-dark*). Not looked into: none of them
+    touches the farm. `npm test` (e2e) not run (it uses the owner's real data folder).
+- **Not done:** the live Farm app is still farm-v0.0.57 without the fix; it needs a farm release. Its farm was the
+  same before and after (Ollama, qwen3.8, 0 clients); every scratch process and download is gone.
+
 ## 2026-12-01 (10:52) — Release client v0.2.23 and Farm app farm-v0.0.57 (by day, the session, on the owner's go of 10:13)
 
 - **The go:** "go, cut the release" (DECISIONS). Before the tags, the session's own leftover from night n° 23 was
