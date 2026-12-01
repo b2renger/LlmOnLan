@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (05:25) — Night n° 23: the end state
+
+- **Stopped:**
+  - the scratch farm (its vLLM with it);
+  - the scratch Ollama, PID 34724, checked to be the 127.0.0.1:11500 listener first; no Ollama left.
+- **The scratch profile's `sidecar` junction** removed as a link (`rmdir`, no `/s`), its target intact; then the
+  scratch downloads and rigs deleted (11 GB → 5.5 MB of scripts and logs).
+- **The trial root's marker:** my scratch farm (vLLM engine, `vllm.root ~/lol-vllm-033`) had written
+  `~/lol-vllm-033/run/managed-by-farm` (`serve.sh` as *managed*). While it is there, `serve.sh:48` makes
+  `trial_serve.sh` do nothing; my own 03:47 trial start proves it was not there before. Moved aside to
+  `managed-by-farm.n23-moved-aside`, as earlier sessions moved their leftovers in that root aside. `~/lol-vllm-034/run/`
+  holds one from before tonight, left alone. Memory note updated.
+- **WSL:** off at 02:00; my 03:46 query started it. `wsl --shutdown` was refused by the session's permission check,
+  so it is left running with only system services. No reserved port block covers the farm's ports (`netsh … show
+  excludedportrange`: 5357, 13508, 50000–50059 only).
+- **Left outside scratch** (not mine to delete): `%APPDATA%\Godotpp_userdata\lolmcp\` (03:17–03:20) and
+  `%TEMP%\lol-rehearsal-mEVISZ` (666 MB).
+- **The live farm** off, as at 02:00; the card at 1,840 MiB (1,834 at 02:00); no scratch port listening; tree clean;
+  the cron `e224c36c` next at Dec 2 02:00.
+- **Both builds against HEAD, re-checked:** nothing under `shell/src`, `shell/renderer`, `shell/assets` or
+  `shell/package.json` since `a5acd60`, and nothing under `farm`, `farm-app` or `.github` since `aa55d8b`.
+
 ## 2026-12-01 (05:14) — Night n° 23: PICTURE_TO_PAGE step 1's six agent tasks, through the farm, on Qwen3.6 and Qwen3.8
 
 (The advisor, 04:23: step 1 left the agent's picture tasks for once step 2 lets it see, and RESULTS still said they
