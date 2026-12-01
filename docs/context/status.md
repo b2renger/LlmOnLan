@@ -62,8 +62,8 @@ start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open
   lesson, after the Spark's `llamacpp-b12774` CI build.
 - **Client:**
   - the Blender hint (Blender Lab's page), one Preview and LAN-share call at a time (L7), the Classify cap (L14);
-  - **a picture pasted in a project chat reaches the coding agent** (PICTURE_TO_PAGE), which needs the owner's yes to
-    its `privacy.md` line before it ships;
+  - **a picture pasted in a project chat reaches the coding agent** (PICTURE_TO_PAGE; its `privacy.md` line is in, the
+    owner's yes 2026-12-01);
   - **Annotate on the Preview** (VIBE_ANNOTATE; its line is in).
   - HUMAN_TESTS **A33**, **A34**, each run once by the session on the packaged build and, for the model's work, on
     Qwen3.6 through a scratch farm.

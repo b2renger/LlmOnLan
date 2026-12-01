@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (09:07) — By day: the owner's answers to n° 23's questions; the pasted pictures' privacy line
+
+The owner, in the chat at 09:05: "1 yes, 2 default, 3 later, 4 yes". Copied into DECISIONS (three sections).
+- **1, yes:** `privacy.md` gets the line as it was asked, beside Annotate's. A new test in `handover.test.mjs` keeps it
+  there (last night's `privacy.md` has no such line: 0 matches, so the test fails on it). `test:chat` **2030 passed**,
+  1 skipped, lint 0. No shipped code changed: the client build `0.2.22+n23` stays the one to release.
+- **2, default:** the firewall stays as it is.
+- **3, later:** CREATIVE_APPS step 0's Unreal and Figma parts wait for the owner's time (plans ▸ that item).
+- **4, yes:** mcpo 0.0.21 is approved for after the release (plans ▸ after the release).
+- status, HUMAN_TESTS row 8, PICTURE_TO_PAGE_PLAN's status and summary n° 23 no longer say the pictures wait.
+
 ## 2026-12-01 (05:19) — Night n° 23: the end state
 
 - **Stopped:**

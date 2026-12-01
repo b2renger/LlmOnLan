@@ -38,6 +38,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **2026-12-01, the chat (09:05).** n° 23's question 2, this computer's Windows firewall (off on every profile):
+  **"2 default"**. It stays as it is; sessions keep their test servers on 127.0.0.1 and check a started server's real
+  sockets within seconds.
 - **Default taken, 2026-12-01** (n° 22's question 2, no answer by 02:00): **no plan** to make the laptops wait for a
   quiet moment before Open WebUI restarts for a new farm service. Operators turn web search, voice, OCR, document
   search and speech to text on outside a lesson (HUMAN_TESTS J22 step 3 says so).
@@ -157,6 +160,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-01, the chat (09:05).** n° 23's question 1, a picture pasted in a project chat: **"1 yes"**. A picture or
+  an SVG a person pastes or drops in a chat tied to a project goes to the farm's model when the coding agent reads it;
+  `privacy.md` carries the line as it was asked (PICTURE_TO_PAGE steps 2–4). Client v0.2.23 ships it as built.
+- **2026-12-01, the chat (09:05).** n° 23's question 4, mcpo 0.0.20 → 0.0.21: **"4 yes"**. After the release, as one
+  client change tested with A31 (0.0.21 no longer passes `ssl_certfile` to FastAPI, the reason for the FastAPI pin).
 - **2026-11-27, the chat (16:04).** Day question 4 ("4 yes"): **after the release**, LOL Vibe gets:
   - first, reference screenshots: [PICTURE_TO_PAGE_PLAN](../plans/PICTURE_TO_PAGE_PLAN.md) steps 2–4 (a picture dropped
     in a project chat is saved in the project and the coding agent reads it). This answers that plan's question 1;
@@ -218,6 +226,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## Open WebUI, privacy, cloud
 
+- **2026-12-01, the chat (09:05).** n° 23's question 3, CREATIVE_APPS step 0's parts that need the owner (Unreal 5.8+
+  through the Epic launcher, a Figma moment with the owner's account, Godot only on a laptop whose firewall is on):
+  **"3 later"**. Step 0 waits for the owner's time, and nothing of
+  [CREATIVE_APPS_MCP_PLAN](../plans/CREATIVE_APPS_MCP_PLAN.md) is built until it has run.
 - **Default taken, 2026-12-01** (n° 22's question 1, no answer by 02:00): **no picture from Unreal, Godot or Figma
   goes to the farm** yet. [CREATIVE_APPS_MCP_PLAN](../plans/CREATIVE_APPS_MCP_PLAN.md) builds those apps with their
   picture tools filtered, and Unreal stays hidden; `privacy.md` is unchanged.

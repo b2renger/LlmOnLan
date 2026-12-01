@@ -199,7 +199,7 @@ sees a picture, then draws on the preview.**
   project, and the agent reads it (item 18 below). **Built night n° 23 (2026-12-01), unreleased:** the hand-over, the
   picture input declared from the farm's verdict, the help (the chat's and the panel's empty states, the IDE guide),
   unit tests, a harness scenario, and a real run through dsh and a scratch farm; HUMAN_TESTS A33 (Qwen3.6 on the PRO
-  6000).
+  6000). Its `privacy.md` line is in (the owner's yes 2026-12-01, summary n° 23 question 1).
 - Then [VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md) step 2: marks and a comment on the project's Preview, one screenshot
   saved in the project, its privacy line. **Built night n° 23 (2026-12-01), unreleased:** HUMAN_TESTS A34.
 - Both are **approved 2026-11-27**. **M**. Client.
@@ -208,7 +208,8 @@ sees a picture, then draws on the preview.**
 be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md).
 - Unreal Engine, Godot and Figma beside Blender in Preferences ▸ Assistant tools: one Open WebUI MCP entry each, by
   env.
-- Its step 0 runs each app's server for real first.
+- Its step 0 runs each app's server for real first. Its Unreal (5.8+) and Figma parts wait for the owner's time
+  (2026-12-01, summary n° 23 question 3: "later"); Godot runs only on a laptop whose firewall is on.
 - Godot needs its token (its server listens on the whole network).
 - The picture tools wait for the owner's yes to its `privacy.md` line. **Approved 2026-11-30**. **M**. Client.
 - **Also after the release:** the client's Blender hint (`renderer/index.html:146`, `renderer/app.js:305`).
@@ -217,6 +218,11 @@ be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_
   - It should give Blender Lab's page and its two drags, as GETTING_STARTED and A31 already do. Docs to the code,
     approved in advance. **Done night n° 23 (2026-12-01), unreleased:** the Preferences hint, *Test connection*'s
     message about the community add-on, `mcpoSupervisor.ts`'s header and the README's Blender step, with a test.
+- **Also after the release: mcpo 0.0.20 → 0.0.21** (**approved by the owner 2026-12-01**, summary n° 23 question 4).
+  - `shell/src/main/mcpoSupervisor.ts` `MCPO_PIN`. 0.0.21 no longer passes `ssl_certfile` to FastAPI, the reason for
+    the FastAPI 0.139.0 pin beside it ([BLENDER_LAB_MCP_PLAN](BLENDER_LAB_MCP_PLAN.md)); whether that pin can go is
+    checked with it.
+  - One client change, tested with A31 (the Blender tools through Open WebUI). **S**. Client.
 
 **New models, measured 2026-11-06** ([RESULTS](../spike/RESULTS.md#model-trials-rtx-pro-6000-2026-11-06)): nothing beats Qwen3.6 for a class,
 and it serves more than we said. Gemma 4 26B is LOL Vibe's coding model since 2026-11-09 (owner), in Flint's place. Nanbeige4.3 and Apex-35B are not for this farm.

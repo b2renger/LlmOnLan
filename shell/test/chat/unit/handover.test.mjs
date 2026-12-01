@@ -2,6 +2,7 @@
 // PICTURE_TO_PAGE step 2 (projects/handover.mjs): a picture or an SVG pasted or dropped in a project chat becomes a file
 // in the project's refs/ folder and a sentence in the message; a picture only for a model that sees pictures.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { refName, sentenceFor, seesPictures, chatModel, filesIn, handOver, handled, SVG_MAX } from '../../../renderer/chat/projects/handover.mjs';
 import { startAgentTurn } from '../../../renderer/chat/projects/agent.mjs';
 
@@ -112,5 +113,11 @@ export default (/** @type {any} */ test) => {
     startAgentTurn({ projectId: 'p-abcd1234', threadId: 't2', model: 'm', text: 'hi', door: fake });
     await new Promise((r) => setTimeout(r, 0));
     assert.deepEqual(asks.map((a) => a.vision), [true, undefined]);
+  });
+
+  // What the hand-over sends to the farm is in the privacy boundary: the owner's yes, 2026-12-01 09:05 (summary n° 23).
+  test('handover: privacy.md has the line for a picture or an SVG pasted in a project chat', () => {
+    const privacy = fs.readFileSync(new URL('../../../../docs/context/privacy.md', import.meta.url), 'utf8');
+    assert.match(privacy, /a picture or an SVG a person pastes or drops in a chat tied to a project/);
   });
 };

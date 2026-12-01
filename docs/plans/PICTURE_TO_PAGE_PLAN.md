@@ -5,7 +5,8 @@
 - The plan: night n° 12, 2026-11-21; plans ▸ Next 18, the owner's ask of 2026-11-20.
 - Step 1, the measurement, is done (below). Steps 2–4 come once farm-v0.0.56 and client v0.2.22 are out.
 - Annotate on the project's Preview (VIBE_ANNOTATE step 2) builds on step 2.
-- **Steps 2–4 built night n° 23, 2026-12-01, unreleased** (DEVLOG of that date; HUMAN_TESTS A33). As built:
+- **Steps 2–4 built night n° 23, 2026-12-01, unreleased** (DEVLOG of that date; HUMAN_TESTS A33). Its `privacy.md`
+  line: the owner's yes, 2026-12-01 09:05 (summary n° 23 question 1). As built:
   - a paste in the message box or a drop on the chat, in a chat bound to a project;
   - the picture through the Computer's intake (a JPEG, long side at most 1536), an SVG as text;
   - `refs/<name>` never over an existing file;

@@ -27,6 +27,9 @@
   completion (from OWUI, LOL Vibe, or a Computer Instruction — with an Image box's or a Preview's rendered pixels when wired);
   LOL Vibe: a marked screenshot of the person's own project page, sent with a request to the coding agent (kept only in
   the project's `refs/annotations/`; the owner's yes 2026-11-27 16:04, VIBE_ANNOTATE_PLAN step 2);
+  LOL Vibe: a picture or an SVG a person pastes or drops in a chat tied to a project, saved in the project's `refs/`
+  and sent with a request to the coding agent when it reads it (the owner's yes 2026-12-01 09:05,
+  PICTURE_TO_PAGE_PLAN steps 2–4);
   with the Blender tools on, a screenshot of the person's own Blender window or one of its areas, taken when the model
   calls that tool, goes to the farm's model as a picture in the next request (Open WebUI keeps its copy in DATA_DIR's
   `uploads` with the chat; the farm keeps nothing; no log holds its pixels) — the owner's yes 2026-11-27 16:04, once
