@@ -2268,7 +2268,9 @@ countdown fix `e40f1ec`) installed over what the PRO 6000 runs (it carries the f
 search runs on the farm's llama.cpp build even on a vLLM farm, so the PRO 6000 downloads b12774 once. Checked without
 you (DEVLOG 2026-12-01): b12774's flags, `/metrics` and its MTP error line against the farm's code; Document search's
 vectors the same as b12377's (cosine ≥ 0.99998, the same rankings, so the laptops' indexes stay valid); LiteLLM
-1.108.19 with the farm's FastAPI bound (`pip check` clean, the proxy imports). *Needs:* the Farm app release after
+1.108.19 with the farm's FastAPI bound (`pip check` clean, the proxy imports), and its cancel test on fake engines and
+on b12774; on a scratch copy of the farm, the panel's job downloading b12774 (227 MB in ~20 s, the CUDA zip reused) and
+a boot that serves first, then brings Document search up. *Needs:* the Farm app release after
 farm-v0.0.56 that carries `PINNED_BUILD = 'b12774'`. **Before releasing it:** the push to `main` starts
 `build-llamacpp-arm64.yml`, which builds the Spark's `llamacpp-b12774` tarball; release the Farm app once that run is
 green, or a Spark that updates first falls back to Ollama until it is. The PRO 6000 **outside a lesson**; about 10

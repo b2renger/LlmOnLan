@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (02:39) — Night n° 23: L5 and the b12774 first install on a real farm (a scratch copy); the harness
+
+- **The rig:** a copy of `farm/` (code and `node_modules` only) in scratch, so its `.llamacpp` and `.models` are its
+  own; the embed model and the CUDA 13.5 runtime zip copied in, as the PRO 6000 has them; a scratch Ollama 0.40.16 on
+  11500 (`qwen3:0.6b`); LiteLLM **1.108.19** from the scratch venv (`litellm.command`); the skill's scratch ports;
+  beacon off. Up in ~12 s.
+- **L5 for real** (02:37, `embed-job-watch.mjs`): `POST /lol/admin/plugin/embed/enable` with nothing of llama.cpp
+  installed answered **at once**, `{"started":true,"job":{"label":"Turning on Document search",…}}`. The bar then read
+  *fetching llama-b12774-bin-win-cuda-13.5-x64.zip*, the zip with its percent (**227 MB in ~20 s**), *fetching
+  cudart-llama-bin-win-cuda-13.5-x64.zip* (2 s: the same-named zip on disk was reused, only unpacked), *Starting
+  Document search …*, and green at **25.5 s**: *Document search up (embeddinggemma-2, 768 numbers per text) …*.
+  `/lol/self` then advertised it (contract `embeddinggemma-2/768/v1`, its key) and a search through it gave 768
+  numbers. `.installed-build` reads b12774.
+- **J23's boot path** (02:38): the copy's `.llamacpp` removed, Document search on in its config, `lol up` again: the
+  gate listed the model at **16 s**, the log said *is up*, then *Document search: preparing … a first start downloads
+  llama.cpp and the model …*, then *Document search up*; `/lol/self` advertised it at **23 s**. The b12774 zip stayed in
+  the models folder from the run before, so this boot only unpacked it. So: the farm serves first, Document search
+  after, as J23 expects. Old build zips stay in the models folder (the repo's own holds b10516's from August): a few
+  hundred MB per bump, not cleaned; noted, not filed.
+- **The client harness** (02:20–02:38, the tree at `78f5728`): **428/428**.
+- **The Farm app's `npm test`** 13 + 3 and the shell's `test:unit` 35 (02:21).
+
 ## 2026-12-01 (02:31) — Night n° 23: llama.cpp b12377 → b12774 and LiteLLM 1.106.9 → 1.108.19 (approved 2026-11-26/27)
 
 **Found before the pin moved:** the plan said *a llama.cpp farm only (the class farm runs vLLM)*. Not so: Document
