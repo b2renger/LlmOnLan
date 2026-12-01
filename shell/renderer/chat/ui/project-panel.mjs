@@ -14,6 +14,7 @@ import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } fr
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
+import { handOver, filesIn, seesPictures, chatModel, sentenceFor } from '../projects/handover.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
@@ -162,6 +163,53 @@ export function install(app) {
   if (app.bus) {
     app.bus.on(EV.THREAD_SELECTED, () => void follow());
     app.bus.on(EV.THREADS_CHANGED, () => void follow());
+  }
+  installHandOver(app, () => planThread);
+}
+
+/**
+ * PICTURE_TO_PAGE step 2: a picture or an SVG pasted in the message box, or dropped on the chat, of a chat bound to a
+ * project goes into the project's refs/ folder and the message box gets the sentence naming it (projects/handover.mjs).
+ * Anywhere else nothing changes: the page-wide drop guard (ui/layout.mjs) still swallows a drop.
+ * @param {any} app @param {() => string} boundThread the open chat's id when it is bound to a project, else ''
+ */
+function installHandOver(app, boundThread) {
+  const els = app.els || {};
+  /** @param {any[]} files */
+  const take = async (files) => {
+    const id = boundThread();
+    if (!id || !app.projects || !app.repo) return;
+    const th = await app.repo.getThread(id);
+    const projectId = th && th.studio && th.studio.projectId ? String(th.studio.projectId) : '';
+    if (!projectId) return;
+    const caps = app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null;
+    const sees = seesPictures(app.farm, chatModel(th, caps));
+    const out = await handOver(app.projects, projectId, files, { sees });
+    if (out.rels.length && app.composer && typeof app.composer.insertText === 'function') {
+      const input = els.input;
+      const lead = input && input.value && !/\s$/.test(input.value) ? ' ' : '';
+      app.composer.insertText(lead + out.rels.map(sentenceFor).join(' ') + ' ');
+      if (typeof app.composer.focus === 'function') app.composer.focus();
+    }
+    for (const e of out.errors) if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(e, { kind: 'error' });
+  };
+  /** @param {any} dt @returns {any[]} */
+  const ours = (dt) => (boundThread() ? filesIn(dt) : []);
+  if (els.input) {
+    els.input.addEventListener('paste', (/** @type {any} */ e) => {
+      const files = e && e.clipboardData ? ours(e.clipboardData) : [];
+      if (!files.length) return;   // text: the box's own paste
+      e.preventDefault();
+      void take(files);
+    });
+  }
+  if (els.main) {
+    els.main.addEventListener('drop', (/** @type {any} */ e) => {
+      const files = e && e.dataTransfer ? ours(e.dataTransfer) : [];
+      if (!files.length) return;
+      e.preventDefault();
+      void take(files);
+    });
   }
 }
 

@@ -61,6 +61,15 @@ export default (test) => {
     assert.match(p, /- id: compaction-basic\n {2}config:\n {4}headroomTokens: 4096\n {4}maxTokens: 4096/);
   });
 
+  test('studio: the model is declared as seeing pictures only when the farm says it does (PICTURE_TO_PAGE step 2)', () => {
+    const base = { baseUrl: 'http://10.0.0.5:4000/v1', model: 'qwen3.6', contextWindow: 65536, skillsDir: 'C:\\s' };
+    // dsh reads `input` from the model's entry (dsh-llm-pi-ai declaredInput); without it read_image refuses the model.
+    // The exact text run against dsh 0.1.7-rc.2 on night n° 21 (scratchpad n21/pic): the picture reached the request.
+    assert.match(S.buildPatch({ ...base, vision: true }), /- id: "qwen3\.6"\n {12}contextWindow: 65536\n {12}input: \[text, image\]\n/);
+    assert.ok(!S.buildPatch(base).includes('input:'), 'a model the farm does not call seeing is text-only, as before');
+    assert.ok(!S.buildPatch({ ...base, vision: false }).includes('input:'));
+  });
+
   test('studio: dsh\'s goal loop is in the patch only when a person switched on "keep going"', () => {
     const base = { baseUrl: 'http://x/v1', model: 'm', contextWindow: 32768, skillsDir: '/s' };
     const off = S.buildPatch(base);

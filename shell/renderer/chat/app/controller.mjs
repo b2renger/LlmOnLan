@@ -606,6 +606,8 @@ export function createController(app) {
             // "Use the Computer": the same kind of switch, for the Computer's MCP tools.
             computer: agentMod.useComputer(projectId),
             plan: planned,
+            // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
+            vision: agentMod.seesPictures(app.farm, model || ''),
             onTail, onCheckpoint,
           });
         } else {

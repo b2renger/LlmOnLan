@@ -9,6 +9,55 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (02:57) — Night n° 23: PICTURE_TO_PAGE step 2, a picture pasted in a project chat reaches the coding agent
+
+The plan, approved by the owner 2026-11-27 (steps 2–4, after the release, which came out 2026-11-30).
+- **What it does:**
+  - in a chat bound to a project, a picture pasted in the message box or dropped on the chat goes into the project's
+    `refs/` folder, and the box gets a sentence naming it (*The picture is refs/x.jpg: read it with read_image.*);
+  - an SVG goes in as text, and its sentence says to read it with `read`;
+  - one path for a screenshot, a Figma export and a picture of a scene.
+- **The picture takes the Computer's intake** (`computer/intake.mjs` `readImage`, imported, not copied): long side
+  1536, white matte, JPEG 0.85, EXIF stripped, at most 1 MB.
+- **Names:** `refs/<the file's own name made safe>.jpg`, `-2`, `-3` … never over a file there (case folded, as
+  Windows does).
+- **Writing:** main's `projects.writeBinary` / `write` (`refs/` made by `writeBuffer`).
+- **Only for a model the farm says sees pictures** (`projects/agent.mjs` `seesPictures`): the chat's name and the model
+  behind it, as the Computer asks (`instruction.mjs`); a *no* for either is blind, nothing known does not see. A
+  picture for a blind model is refused in words (*This chat's model does not see pictures …*). An SVG works with any.
+- **The same verdict, at each Send,** rides the agent turn (`controller.mjs` → `startAgentTurn` → `lol:studio:prompt`,
+  validated there) to `studio.ts` `buildPatch`, which declares `input: [text, image]` under the model only then. It
+  is in the runtime key, so a model whose verdict changes gets a fresh runtime.
+- **Where:** `projects/handover.mjs` (new: names, sentences, `filesIn`, `handOver`); the paste and drop listeners in
+  `ui/project-panel.mjs` `installHandOver` (only while the open chat is bound; elsewhere the page-wide drop guard
+  still swallows a drop); strings in `project.en.mjs`. The chat's empty state in a project chat says how (step 3's
+  first half).
+- **Unit tests** (`handover.test.mjs`, 8): names, sentences, the vision rule (alias, model behind it, a *no*,
+  nothing known), what a paste or drop carries, a picture and an SVG written and named, a blind model's refusal with
+  the SVG still saved, a project's refusal and an SVG over 2 MB as sentences, the turn's `vision`. `studio.test.mjs`:
+  the patch declares input only with `vision` (59/59).
+- **Run for real** (02:53–02:57, scratch only), the agent on a real farm:
+  - **Rig:** the built `studio.js`; v0.2.22's `dsh-runtime-win32-x64` asset; the scratch farm copy (gate :4290,
+    LiteLLM 1.108.19); `qwen3-vl:2b` on the scratch Ollama (vision, tools), which the farm's `/model_group/info` marks
+    `supports_vision: true`, the signal LOL Vibe reads; a logging pass-through in front of the gate (`pic-real.cjs`).
+  - **A real screenshot** (n° 22's J22 panel shot, 1376×1008 PNG, 98 KB) in `refs/shot.png`. The agent called
+    `read_image`, and the farm's second request carried the picture (`images: 1`, ~150 KB, 200): the tool message,
+    then a `user` message *Attached image(s) from tool result:* with the `image_url`. Asked which model the picture
+    shows under SERVING, **it answered `qwen3:8b` twice**, which only the picture says.
+    - An open question got a vague answer from this 2B model, which described the same picture correctly when asked
+      directly.
+    - One run looped repeating its answer: a small model's habit, not the path's.
+  - **Size:** a 1 MB picture (the intake's most) gave a 1.42 MB request, 200. The model re-read it until one request
+    carried 4 pictures (5.6 MB), still 200. Each `read_image` adds the picture to the conversation again.
+  - **Control:** with `vision` off, the patch declares nothing and dsh refuses: *cannot read "refs/shot.png" as an
+    image: model "qwen3-vl:2b" does not declare image input*.
+  - **Not run:** Qwen3.6 or Qwen3.8 on vLLM (the live farm is off and is not mine to start); the paste and drop in the
+    real window (the harness scenario, next).
+- **privacy.md:** unchanged. It sends *the chat context per completion (from OWUI, LOL Vibe, …)* to the farm's model,
+  and the coding agent talks only to the farm's `/v1`. A picture a person pastes into their own project chat for the
+  model to read is that context, and sending pictures to the model is the owner's own ask. An explicit line is
+  offered as a question.
+
 ## 2026-12-01 (02:39) — Night n° 23: L5 and the b12774 first install on a real farm (a scratch copy); the harness
 
 - **The rig:** a copy of `farm/` (code and `node_modules` only) in scratch, so its `.llamacpp` and `.models` are its

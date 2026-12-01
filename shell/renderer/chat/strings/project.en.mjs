@@ -23,7 +23,13 @@ registerStrings('project', {
   planFirstNeedsProject: 'Plan first works in a project: pick one below, or make a new one. This chat plans first once it is in one.',
   // The chat's empty state in a chat bound to a project (core.emptyTitle / emptyDetail elsewhere).
   chatEmptyTitle: 'Ask the coding agent.',
-  chatEmptyDetail: 'This chat is tied to a project: the coding agent answers it, and changes the project’s files on this computer.',
+  chatEmptyDetail: 'This chat is tied to a project: the coding agent answers it, and changes the project’s files on this computer. To build from a picture, paste or drop it here: a screenshot of a page, a Figma frame exported as PNG or SVG (turn Outline text off), or a picture of a scene for three.js. It goes into the project’s refs folder, and the agent reads it.',
+  // PICTURE_TO_PAGE step 2 (projects/handover.mjs): the sentence a pasted or dropped file adds to the message.
+  refPicture: 'The picture is {path}: read it with read_image.',
+  refSvg: 'The design is {path}, an SVG: read it with read.',
+  refBlind: 'This chat’s model does not see pictures. Choose one that does in the model menu, then paste the picture again. (An SVG works with any model.)',
+  refFailed: 'The picture was not added to the project: {why}.',
+  refTooBig: '{name} is over 2 MB, more than a project file may be.',
   planFirstNote:'On: for each message the agent first reads the project and answers with a plan — the files it would make or change, and why — and changes nothing. Under the plan, Go ahead lets it carry the plan out; Change the plan lets you say what to change. It switches off when LlmOnLan closes.',
   useComputer: 'Use the Computer',
   useComputerOn: 'Use the Computer: on',

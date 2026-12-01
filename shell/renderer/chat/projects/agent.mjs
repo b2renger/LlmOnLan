@@ -181,8 +181,22 @@ export function onInstall(fn) {
 }
 
 /**
+ * PURE: does this chat's model see pictures (PICTURE_TO_PAGE)? The turn declares picture input to the agent from it, and
+ * projects/handover.mjs takes a pasted picture on it. Asked for the name the chat uses and the model behind it, as the
+ * Computer asks (graph/parts/instruction.mjs): a 'no' for either is blind, a 'yes' sees, nothing known does not.
+ * @param {any} farm app.farm @param {string} model @returns {boolean}
+ */
+export function seesPictures(farm, model) {
+  if (!farm || typeof farm.cap !== 'function' || !model) return false;
+  const info = typeof farm.modelInfo === 'function' ? farm.modelInfo(model) : null;
+  const ids = [model, info && info.underlying].filter(Boolean);
+  const verdicts = ids.map((id) => farm.cap(id, 'vision'));
+  return !verdicts.includes('no') && verdicts.includes('yes');
+}
+
+/**
  * One agent turn, shaped like a generation.
- * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean,
+ * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean, vision?: boolean,
  *   onTail?: (state: any) => void, onCheckpoint?: (state: any) => void, now?: () => number, door?: any}} o
  * @returns {{done: Promise<any>, abort: (reason?: string) => void, state: ReturnType<typeof emptyTurn>}}
  */
@@ -222,7 +236,7 @@ export function startAgentTurn(o) {
     }
     if (m.done) finish(m.done);
   });
-  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.plan ? { plan: true } : {}) };
+  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}) };
   Promise.resolve(d.prompt(ask)).then((r) => { if (!r || r.ok !== true) finish({ reason: 'refused', error: (r && r.message) || t('agent.endedEarly', { reason: 'error' }) }); });
   return {
     done,
