@@ -27,7 +27,7 @@
     `vision`, else when the farm's Ollama says so (`/api/show` `capabilities`, learned before each routing write that
     starts LiteLLM: `up.js` `learnVision`, since 2026-11-26, D-F4), else by its name (`litellm.js` `VISION_MODEL_RX`).
   - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b12774** (official
-    ggml-org, v1.1.0, Windows zips on CUDA 13.5; b12774 since 2026-12-01, unreleased, b12377 from 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
+    ggml-org, v1.1.0, Windows zips on CUDA 13.5; b12774 since 2026-12-01 (farm-v0.0.57), b12377 from 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
     non-streaming cancel fix, ≥ b11803 for Flint, not served by default; it refuses `--mlock`,
     `--mmap`, `--direct-io`, `--tensor-read-lazy` in `extraArgs`) serves ONE
     `.gguf` (`llamacpp.model`, default Unsloth Qwen3.8-27B-UD-IQ2_S) as `llamacpp.alias` (`assistant`).
@@ -40,7 +40,9 @@
     split, `--ctx-size 16384 --parallel 2` → 8192 each). `mtp` defaults false (Unsloth strips the MTP head
     below UD-Q2_K_XL and llama-server then refuses to start). Prebuilts: win-x64 (ggml-org, CUDA) and
     linux-arm64/DGX Spark (our `build-llamacpp-arm64.yml` → the `llamacpp-<build>` prerelease, fetched by
-    `assetsFor()`); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
+    `assetsFor()`; it runs on a push to `main` that changes the pin, so at a bump run it first on the `night` branch,
+    `gh workflow run build-llamacpp-arm64.yml --ref night`: b12774's first build failed at release time, on a header
+    ggml-cuda now includes, `nvml.h`, 2026-12-01); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
     or load) `lol up` **falls back to Ollama for that run with the reason on the panel** instead of exiting;
     a crash mid-run gets one restart, a second within 5 min falls back too. While llama.cpp serves, NO local
     Ollama deployment is routed or advertised — the catalog is standby inventory (and the OCR vision model,
@@ -198,7 +200,7 @@
     - **A plugin's first install is such a job** (PLUGIN_PROGRESS_PLAN, 2026-11-28, in farm-v0.0.56):
       - **When:** turning on a plugin that is not installed (its venv, and for Classify Laya's weights:
         `classify.ready()`; for Document search llama.cpp's build and its model, `embed.ready()`, since review
-        2026-11-29 L5, unreleased). `up.js` `pluginToggle` decides outside `serialize`, which `runJob` takes itself.
+        2026-11-29 L5, farm-v0.0.57). `up.js` `pluginToggle` decides outside `serialize`, which `runJob` takes itself.
         The message bus installs nothing, so it never needs a job.
       - **What the bar shows:** each step the install takes (`FarmService.start` passes the job's `progress` into the
         plugin's ensure), and pip's bytes per file (`plugins/progress.js` `pipInstall`, pip's `--progress-bar raw`).

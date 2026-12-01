@@ -3,11 +3,11 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-11-30) — released: client `v0.2.22` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.56`
+## Build status (2026-12-01) — released: client `v0.2.23` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.57`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.22 and Farm app farm-v0.0.56, 2026-11-30, cut by day by the session on the owner's go; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
@@ -55,11 +55,13 @@ shorter (FARM_START step 3); the built-ins read their weights with `prefetch`, ~
 start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open WebUI stays at 0.13.3:** 0.13.4 would drop the Blender tools
 ([BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md), approved by the owner 2026-11-26, not built yet).
 
-**Not released yet, night n° 23 (2026-12-01; the local builds `0.2.22+n23`, 03:34, `a5acd60`, and `0.0.56+n23`, 03:44,
-`aa55d8b`; [summary](../sessions/2026-12-01-n23.md)):**
+**Client v0.2.23 and Farm app farm-v0.0.57** (2026-12-01, by day, cut by the session on the owner's go of 10:13: "go,
+cut the release"; DECISIONS). Night n° 23's work ([summary](../sessions/2026-12-01-n23.md); its local builds
+`0.2.22+n23`, 03:34, `a5acd60`, and `0.0.56+n23`, 03:44, `aa55d8b`, the same code):
 - **Farm app:** llama.cpp b12774 (Document search too: every GPU farm downloads it once), LiteLLM 1.108.19, Document
   search's first install as a job (review L5), the Classify cap advertised (L14). HUMAN_TESTS **J23** first, outside a
-  lesson, after the Spark's `llamacpp-b12774` CI build.
+  lesson. The Spark's `llamacpp-b12774` binary failed its first CI build (`nvml.h`), fixed by day (`b22081e`) and
+  published before the Farm app's tag.
 - **Client:**
   - the Blender hint (Blender Lab's page), one Preview and LAN-share call at a time (L7), the Classify cap (L14);
   - **a picture pasted in a project chat reaches the coding agent** (PICTURE_TO_PAGE; its `privacy.md` line is in, the
@@ -71,7 +73,7 @@ start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open
   - farm 308/308, the lifecycle suite 184/184, the Farm app 13 + 3;
   - `test:chat` 2029 + lint, `test:unit` 36;
   - the harness 429 passed, 1 failed in its full run (`h0-no-real-lol`, its pinned preload shape lacked `capture`:
-    updated, passed alone);
+    updated, passed alone); by day, 415 + the 15 project scenarios re-run under the default `TMP` (DEVLOG 2026-12-01);
   - the rehearsal clean.
 
 **Client v0.2.22 and Farm app farm-v0.0.56** (2026-11-30, by day, cut by the session on the owner's go of 12:32: "you

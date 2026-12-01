@@ -47,7 +47,7 @@
   with a profile patch written from the current farm: 8 tools (the 6 file tools `read`, `write`, `edit`, `read_image`,
   `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them; `read_image` reads a
   picture only when the patch declares the model `input: [text, image]`, which it does when the farm says the chat's
-  model sees pictures, `projects/agent.mjs` `seesPictures`, PICTURE_TO_PAGE step 2, night n° 23, unreleased: a picture or
+  model sees pictures, `projects/agent.mjs` `seesPictures`, PICTURE_TO_PAGE step 2, night n° 23, in v0.2.23: a picture or
   an SVG pasted or dropped in a project chat goes into the project's `refs/` through the Computer's intake and the
   message names it, `projects/handover.mjs`; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
@@ -118,7 +118,7 @@
   origin in), on the same port as last time (`DATA_DIR/lol-studio/preview-ports.json`; a taken port moves and is
   remembered), so what a page keeps in the browser survives a restart (review 2026-11-15 M2, fixed 2026-11-21). A
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
-  2026-11-29 L7, night n° 23, unreleased): two refreshes start one server, and a share turned off while it was starting
+  2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting
   ends off. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 110–133 MB, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
   into `<userData>/dsh-runtime`; in dev, `LOL_DSH_DIR` (+ `LOL_DSH_NODE` when that folder has no Node of its own)); and
@@ -232,7 +232,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
 - **Assistant tools** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,
   `TOOL_SERVER_CONNECTIONS`, since 2026-11-27), a "Test connection" button (the local helper, and what answers on the
   Blender port: Lab's MCP extension, the community add-on, something else or nothing: `util.ts` `probeBlender`), and the
-  extension's socket port. Since 2026-11-28 (BLENDER_LAB_MCP_PLAN, not released yet) the helper is Blender Lab's MCP
+  extension's socket port. Since 2026-11-28 (BLENDER_LAB_MCP_PLAN, in v0.2.22) the helper is Blender Lab's MCP
   server, shipped as a wheel (`assets/blender-mcp`, sha256 checked, unpacked from `app.asar`), behind `mcpo==0.0.20` (with
   `fastapi==0.139.0`: FastAPI 0.165 stops it) in config mode (`/blender`, `disabledTools`: the six `_for_cli` tools; `BLENDER_PATH` names
   a path that never exists). Its two screenshot tools are on: their picture reaches the farm as an image part

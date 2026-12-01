@@ -49,7 +49,7 @@ file stays the whole list.
   plugins that report, but its descriptor has no `installed`, so `pluginToggle` takes the quick path. The fix:
   `installed: (c) => embed.ready(c)` in `registry.js`, with a `run.js` case. With the first Farm app build after the
   owner's J22 (left out tonight so J22's build stays the one tested). **S**. Farm. **Built night n° 23 (2026-12-01),
-  unreleased:** the line and its test (the real descriptor, an empty llama.cpp folder: a job, its first step on the bar;
+  released in farm-v0.0.57:** the line and its test (the real descriptor, an empty llama.cpp folder: a job, its first step on the bar;
   mutation-checked). GETTING_STARTED names Document search among the job installs and says to turn plugins on outside
   a lesson.
 - **The farm keeps its panel and beacon ports when its own boot starts WSL** ([WSL_PORTS_PLAN](WSL_PORTS_PLAN.md), night n° 17, 2026-11-26): on the PRO 6000 (WSL in mirrored networking) a cold WSL boot reserves 40525–44620, which holds the farm's 41997 and 41998, and `lol up` starts WSL before it binds them; reproduced by the lifecycle suite and two cold boots, not seen in production's three boots. **Approved by the owner 2026-11-26** (summary n° 17, question 1: "yes"). **Built night n° 18 (2026-11-27), unreleased:** measured cold before and after; HUMAN_TESTS J20 says what to look for. **S**.
@@ -95,8 +95,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 - **The Blender tools through Open WebUI's env** ([BLENDER_TOOLS_ENV_PLAN](BLENDER_TOOLS_ENV_PLAN.md), **approved by the owner 2026-11-26**, summary n° 17 question 2): `TOOL_SERVER_CONNECTIONS` (env, as the Computer's), so Open WebUI can move to 0.13.5 without losing them; then the bump (the Open WebUI entry below). **S**. Client. **Built night n° 18 (2026-11-27), steps 1–3 and 5, unreleased:** run on a real 0.13.3 with a stand-in mcpo; HUMAN_TESTS A31. Step 4, the bump, blocked (0.13.5 does not start on Windows, below).
 - **Ternary Bonsai 2.5 27B as the llama.cpp default** ([BONSAI_DEFAULT_PLAN](BONSAI_DEFAULT_PLAN.md), night n° 17, **approved by the owner 2026-11-26**, question 3): measured against UD-IQ2_S on the farm's llama.cpp: the quality check 28 (three passes) against 24, one person 183 tok/s with its draft head against 110, the same size; a 12 GB card (the 4070) first. **S**. Farm only. **Built night n° 18 (2026-11-27), unreleased:** the draft's memory in the farm's sizing (measured), Bonsai in the library; the default (step 2) waits on HUMAN_TESTS **K18**, the 4070.
 - **The Classify box answered by the farm's vLLM** ([CLASSIFY_VLLM_PLAN](CLASSIFY_VLLM_PLAN.md), night n° 17, **approved by the owner 2026-11-26**, question 4): 73 % right against Laya's 59 % on 194 English and French headlines, 31 ms an item on the GPU, Laya kept for Ollama and llama.cpp. **S–M**. **Built night n° 18 (2026-11-27), unreleased:** steps 1–4, run against a real vLLM serving Qwen3.6; HUMAN_TESTS J21.
-- **llama.cpp b12377 → b12774** (the official v1.1.0; **the owner, 2026-11-27, summary n° 18 question 2: b12774 instead of b12751**; [TOOL_UPDATES_2026-11-27](../research/TOOL_UPDATES_2026-11-27.md): within noise of b12751 on quality, speed and memory, the cancel test PASS; first [TOOL_UPDATES_2026-11-26](../research/TOOL_UPDATES_2026-11-26.md), night n° 17, **approved by the owner 2026-11-26**, question 5, in the Farm app after farm-v0.0.56): two llama-server faults one request can reach (a malformed grammar hangs it, #32551; a bad `grammar_triggers` aborted it, #31478), Qwen3.8's recurrent state ~10× smaller (#31669); the same asset names. The pin and the Spark's CI build together, with the farm's suites. **Tried in scratch the same night:** UD-IQ2_S the same speed and quality, the cancel test passing on every path. **S**. Not a llama.cpp farm only: Document search runs `llama-server` from this pin on every GPU farm, the PRO 6000's vLLM farm included (corrected 2026-12-01). **Built night n° 23 (2026-12-01), unreleased**, with the Spark workflow's pin: flags, `/metrics`, the MTP error line and Document search's vectors checked on b12774 (DEVLOG); HUMAN_TESTS J23.
-- **LiteLLM 1.106.9 → 1.108.19, the LTS line** ([TOOL_UPDATES_2026-11-27](../research/TOOL_UPDATES_2026-11-27.md), night n° 18, **approved by the owner 2026-11-27**, summary n° 18 question 3, in the Farm app after farm-v0.0.56, the same build as the llama.cpp bump above): fixes on our `ollama_chat/` and vLLM routes; tried in scratch the same night: the cancel test PASS (fake and real llama.cpp), the lifecycle suite 184/184. `install.js` and the Farm app's `LITELLM_PIN` together. **S**. **Built night n° 23 (2026-12-01), unreleased:** both pins, a farm test that keeps them in lockstep; the FastAPI bound re-derived (0.140.6, `pip check` clean, the proxy imports); HUMAN_TESTS J23.
+- **llama.cpp b12377 → b12774** (the official v1.1.0; **the owner, 2026-11-27, summary n° 18 question 2: b12774 instead of b12751**; [TOOL_UPDATES_2026-11-27](../research/TOOL_UPDATES_2026-11-27.md): within noise of b12751 on quality, speed and memory, the cancel test PASS; first [TOOL_UPDATES_2026-11-26](../research/TOOL_UPDATES_2026-11-26.md), night n° 17, **approved by the owner 2026-11-26**, question 5, in the Farm app after farm-v0.0.56): two llama-server faults one request can reach (a malformed grammar hangs it, #32551; a bad `grammar_triggers` aborted it, #31478), Qwen3.8's recurrent state ~10× smaller (#31669); the same asset names. The pin and the Spark's CI build together, with the farm's suites. **Tried in scratch the same night:** UD-IQ2_S the same speed and quality, the cancel test passing on every path. **S**. Not a llama.cpp farm only: Document search runs `llama-server` from this pin on every GPU farm, the PRO 6000's vLLM farm included (corrected 2026-12-01). **Built night n° 23 (2026-12-01), released in farm-v0.0.57**, with the Spark workflow's pin: flags, `/metrics`, the MTP error line and Document search's vectors checked on b12774 (DEVLOG); HUMAN_TESTS J23.
+- **LiteLLM 1.106.9 → 1.108.19, the LTS line** ([TOOL_UPDATES_2026-11-27](../research/TOOL_UPDATES_2026-11-27.md), night n° 18, **approved by the owner 2026-11-27**, summary n° 18 question 3, in the Farm app after farm-v0.0.56, the same build as the llama.cpp bump above): fixes on our `ollama_chat/` and vLLM routes; tried in scratch the same night: the cancel test PASS (fake and real llama.cpp), the lifecycle suite 184/184. `install.js` and the Farm app's `LITELLM_PIN` together. **S**. **Built night n° 23 (2026-12-01), released in farm-v0.0.57:** both pins, a farm test that keeps them in lockstep; the FastAPI bound re-derived (0.140.6, `pip check` clean, the proxy imports); HUMAN_TESTS J23.
 - **A farm that is ready sooner** ([FARM_START_PLAN](FARM_START_PLAN.md), approved by the owner 2026-11-23 12:11, "yes on
   all those"): measured, ~2 min 30 s from the Farm app's launch, ~5 min 30 s when FlashInfer rebuilds; the trial-root
   rebuilds fixed the same day. Steps: vLLM alongside the other services (−29 s), the panel's elapsed time and the
@@ -196,12 +196,12 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 **First after the release** (the owner, 2026-11-27 16:04, once farm-v0.0.56 and client v0.2.22 are out): **LOL Vibe
 sees a picture, then draws on the preview.**
 - First [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md) steps 2–4: a picture dropped in a project chat is saved in the
-  project, and the agent reads it (item 18 below). **Built night n° 23 (2026-12-01), unreleased:** the hand-over, the
+  project, and the agent reads it (item 18 below). **Built night n° 23 (2026-12-01), released in v0.2.23:** the hand-over, the
   picture input declared from the farm's verdict, the help (the chat's and the panel's empty states, the IDE guide),
   unit tests, a harness scenario, and a real run through dsh and a scratch farm; HUMAN_TESTS A33 (Qwen3.6 on the PRO
   6000). Its `privacy.md` line is in (the owner's yes 2026-12-01, summary n° 23 question 1).
 - Then [VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md) step 2: marks and a comment on the project's Preview, one screenshot
-  saved in the project, its privacy line. **Built night n° 23 (2026-12-01), unreleased:** HUMAN_TESTS A34.
+  saved in the project, its privacy line. **Built night n° 23 (2026-12-01), released in v0.2.23:** HUMAN_TESTS A34.
 - Both are **approved 2026-11-27**. **M**. Client.
 
 **Then, the owner's classes' apps** (the owner, 2026-11-30 12:32: "Blender, Unreal, figma and godot write the plan to
@@ -216,7 +216,7 @@ be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_
   - It says *Get Extensions ▸ MCP*, which finds nothing on a fresh Blender 5.1.2 (checked 2026-11-30,
     [UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
   - It should give Blender Lab's page and its two drags, as GETTING_STARTED and A31 already do. Docs to the code,
-    approved in advance. **Done night n° 23 (2026-12-01), unreleased:** the Preferences hint, *Test connection*'s
+    approved in advance. **Done night n° 23 (2026-12-01), released in v0.2.23:** the Preferences hint, *Test connection*'s
     message about the community add-on, `mcpoSupervisor.ts`'s header and the README's Blender step, with a test.
 - **Also after the release: mcpo 0.0.20 → 0.0.21** (**approved by the owner 2026-12-01**, summary n° 23 question 4).
   - `shell/src/main/mcpoSupervisor.ts` `MCPO_PIN`. 0.0.21 no longer passes `ssl_certfile` to FastAPI, the reason for
@@ -408,7 +408,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 18. **LOL Vibe builds from a picture** (owner, 2026-11-20: "upload images of interfaces to be able to reproduce them
     with html css js - and even figma files, or images of scenes to be able to reproduce them with threejs"). Three
     asks: **a screenshot of an interface → a page in HTML, CSS and JS**; **a Figma design → the same**; **a picture of a
-    scene → a three.js scene**. **The plan: [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md)** (steps 2–4 **approved 2026-11-27**, first after the release, above; **built night n° 23, 2026-12-01, unreleased**; night n° 12:
+    scene → a three.js scene**. **The plan: [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md)** (steps 2–4 **approved 2026-11-27**, first after the release, above; **built night n° 23, 2026-12-01, released in v0.2.23**; night n° 12:
     step 1 measures three models on screenshots, Figma exports and rendered scenes; found: a picture dropped in a chat
     bound to a project never reaches the agent today, `controller.mjs:594-599`). What exists
     (checked 2026-11-20 in the code, not yet run end to end):
@@ -523,12 +523,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **LOL Vibe polish:**
   - ~~one Preview server per project even when two `serve()` overlap (review 2026-11-29 L7: the first is left open and
     the remembered port flips; keep the pending promise per project, as `mcpoSupervisor` `ensureInstalled` does);~~
-    **built night n° 23 (2026-12-01), unreleased:** one chain per project for `serve` and `share`, which had the same
+    **built night n° 23 (2026-12-01), released in v0.2.23:** one chain per project for `serve` and `share`, which had the same
     race and a worse one (a LAN share turned off while it was starting stayed on, reproduced); `dispose` waits for a
     start in flight. Two tests, each mutation-checked;
   - ~~the Classify box's item cap from the farm's own `classify.maxItems` (review 2026-11-29 L14: 200 in the client
     whatever the farm says), and `net/governor.mjs:72-73`'s stale comment on `app.ask.queue`;~~ **built night n° 23
-    (2026-12-01), unreleased:** the farm advertises `maxItems` with the service (the contract schema too), both
+    (2026-12-01), released in v0.2.23 and farm-v0.0.57:** the farm advertises `maxItems` with the service (the contract schema too), both
     renderer hops carry it (they rebuilt the entry from url and key), the Classify box and the Agent box's `laya` tool
     refuse at the farm's number (200 from a farm that does not say), a call's timeout grows with its items; the comment
     corrected;

@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (10:52) — Release client v0.2.23 and Farm app farm-v0.0.57 (by day, the session, on the owner's go of 10:13)
+
+- **The go:** "go, cut the release" (DECISIONS). Before the tags, the session's own leftover from night n° 23 was
+  stopped: a picture-render Electron started 04:34 (`docs/spike/ide/pictures/render.js`, 4 processes and its `env.exe`,
+  by explicit PID); the end-of-night check had missed it. No local-only tag existed (`git tag` against `ls-remote`).
+- **The client first,** 10:14, `scripts/release.mjs` in `shell/`: `v0.2.23` (`5384bdc`); `origin/main` from `c0480cb`
+  (v0.2.22) over 41 commits. Its push of `main` started the Spark's `build-llamacpp-arm64` (the pin changed).
+- **The Spark's build failed** (run 46614495402, 2½ min): `ggml-cuda.cu:102: fatal error: nvml.h: No such file or
+  directory`. b12774 includes NVML's header and `dlopen`s `libnvidia-ml.so.1` from the driver at run time (read in
+  ggml-org's source at the tag; its CMake links nothing new). Night n° 23 had checked b12774 on ggml-org's Windows
+  zips only; this repo's own arm64 build first ran at the release.
+  - **Fixed** (`b22081e`): `cuda-nvml-dev-13-0` on the install line (it is in NVIDIA's sbsa repository); the farm suite
+    308/308 (it reads the workflow's pin); pushed to `main` as part of the release.
+  - Run 46615354035 green at 10:37: `llamacpp-b12774`, a prerelease, `llama-b12774-bin-linux-cuda-arm64.tar.gz`
+    605,814,294 bytes (b12377's: 599,586,031), the name and URL `farm/src/llamacpp.js` asks for.
+  - `farm.md` now says to run that workflow on `night` at a bump (`gh workflow run … --ref night`).
+- **Then the Farm app,** 10:38, `scripts/release.mjs` in `farm-app/`: `farm-v0.0.57` (`e6f8d65`).
+- **CI green:**
+  - `release` run 46614494471 at 10:48, six jobs (create-release, Windows, macOS arm64, macOS Intel, Linux x64, Linux arm64);
+  - `release-farm` run 46618557699 at 10:42, four jobs.
+- **Published:**
+  - v0.2.23 is a full release with 27 files, the same names as v0.2.22's. `/releases/latest` is v0.2.23, and the
+    four feeds read `version: 0.2.23`.
+  - `owui-sidecar-manifest.json` is `{"owuiVersion":"0.13.3","bundleRev":"2"}`, as before, so an update downloads no
+    Open WebUI.
+  - farm-v0.0.57 is a prerelease with 10 files, as farm-v0.0.56; its three feeds read `version: 0.0.57`.
+- **Docs:** status.md and CLAUDE.md name the two releases. Every *unreleased* marker of night n° 23's work now names
+  its release, in the modules, the plans, GETTING_STARTED and HUMAN_TESTS. So do five older ones that shipped in
+  v0.2.22 and farm-v0.0.56 on 2026-11-30: Blender Lab, the Computer's dots, the Farm app's Electron 45,
+  RUNTIME_UPDATE, Classify on vLLM. The plans' older history markers (nights 10 to 19) are left as they are.
+- **Not checked:** the published installers' insides (the local builds `0.2.22+n23` and `0.0.56+n23` were checked last
+  night, from the same code); the Spark binary on a Spark.
+
 ## 2026-12-01 (09:07) — By day: the owner's answers to n° 23's questions; the pasted pictures' privacy line
 
 The owner, in the chat at 09:05: "1 yes, 2 default, 3 later, 4 yes". Copied into DECISIONS (three sections).

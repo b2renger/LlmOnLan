@@ -283,7 +283,7 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   LAN, or pushed to GitHub. The agent is a one-time ~120 MB install from the panel; it only touches files inside its
   project. **Ctrl+1** opens or closes the panel. To build from a picture, paste or drop a screenshot, a Figma export
   or a picture of a scene in the chat; to show what to change, press **Annotate** on the Preview and draw on the page
-  (both need a model that sees pictures; not yet released). See [LOLVIBE_IDE_GUIDE.md](LOLVIBE_IDE_GUIDE.md).
+  (both need a model that sees pictures; since v0.2.23). See [LOLVIBE_IDE_GUIDE.md](LOLVIBE_IDE_GUIDE.md).
 - **The Computer's tool in Open WebUI** — turn on the **LlmOnLan Computer** tool for a chat (**Integrations ▸
   Tools**, under the message box). Then ask it to build or run a Computer graph, or to write a prompt for one of
   ComfyQ's image, video or audio workflows (it only writes the text: you paste it into ComfyQ;

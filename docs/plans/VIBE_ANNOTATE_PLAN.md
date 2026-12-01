@@ -8,7 +8,7 @@ DECISIONS).
 - When: once farm-v0.0.56 and client v0.2.22 are out. The three fixes that hold them come first.
 - Not approved: steps 3 and 4. Step 3 is a question once step 2 is in people's hands, and step 4 needs a plan of its
   own.
-- **Step 2 built night n° 23, 2026-12-01, unreleased** (DEVLOG; HUMAN_TESTS A34), with its `privacy.md` line. As
+- **Step 2 built night n° 23, 2026-12-01, released in v0.2.23** (DEVLOG; HUMAN_TESTS A34), with its `privacy.md` line. As
   built: the picture is a `.jpg` through the Computer's intake (long side at most 1536), not a `.png`; main pictures
   only the asking renderer (`src/main/capture.ts`); the message goes through the composer's own Send; a model the farm
   does not mark as seeing gets a sentence and no layer. Not run: the three marked screenshots on Qwen3.6 (the live

@@ -26,7 +26,7 @@
   with a confidence; unsure below its *Sure above* (0.6 by default, 0.3–0.95); at most the farm's
   `classify.maxItems` a run (200 by default, and from a farm of farm-v0.0.56 or older, which does not advertise it), refused before
   anything is sent (`net/classify.mjs` `itemCap`, the Agent box's `laya` tool too; a call may take 0.6 s an item, at
-  least 2 minutes, `timeoutFor`; review 2026-11-29 L14, night n° 23, unreleased); no Laya → every item passed on unsure; the unsure items' text rides a `check` list for a
+  least 2 minutes, `timeoutFor`; review 2026-11-29 L14, night n° 23, in v0.2.23); no Laya → every item passed on unsure; the unsure items' text rides a `check` list for a
   second opinion), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
   (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, one generation per step on
@@ -143,7 +143,7 @@
   plans, archived: [plan](../../docs/archive/plans/COMPUTER_PLAN.md), [live plan](../../docs/archive/plans/COMPUTER_LIVE_PLAN.md),
   [voice plan](../../docs/archive/plans/COMPUTER_VOICE_PLAN.md), [ecosystem plan](../../docs/archive/plans/ECOSYSTEM_PLAN.md); a dated
   [status report](../../docs/archive/COMPUTER_STATUS.md) to 12 Oct; their leftovers go to [docs/plans/README.md](../../docs/plans/README.md).
-- **A box's input dots** (COMPUTER_DOTS_PLAN, 2026-11-28, not released yet):
+- **A box's input dots** (COMPUTER_DOTS_PLAN, 2026-11-28, in v0.2.22):
   - **Even spacing by default.** A box's input dots sit evenly down its left edge, in the order of its spec's
     `inputs`.
   - **Rows instead, on three boxes.** On Classify (*Items*, *Question*, *Options*), Filter (*Items*, *Criterion*) and

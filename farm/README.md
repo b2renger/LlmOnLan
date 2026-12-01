@@ -1551,7 +1551,7 @@ build for Blackwell cards (16 GB+); replace it freely.
   flight per client, then 429 + `Retry-After`; `choice` questions only (2–20 options); no request body is
   ever logged. Measured on the dev box's CPU: 13.7 s cold, then ~0.2 s per item. It shares the CPU with
   everything else, so run `lol bench` with it busy before turning it on for a class. **While the farm's own vLLM
-  serves Qwen3.6 or Qwen3.8** (CLASSIFY_VLLM_PLAN, 2026-11-27, not released yet), the service asks that vLLM's
+  serves Qwen3.6 or Qwen3.8** (CLASSIFY_VLLM_PLAN, 2026-11-27, farm-v0.0.56), the service asks that vLLM's
   decision endpoint (`/v1/systemone`, on this computer, not through the seat gate) instead of Laya, 8 items at a
   time, on the GPU (Qwen3.6 73 % right on 194 headlines against Laya's 59 %); the answer names the model, and the
   box says who answered. Any other engine or model, or a vLLM that does not answer, and Laya answers as before. The panel's Plugins
