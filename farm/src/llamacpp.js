@@ -43,7 +43,8 @@ const { downloadGguf, ggufPathFor } = require('./ollama');
 // llama-server faults one request can reach (#32551, #31478). Checked the same way that night (DEVLOG 2026-12-01):
 // the 23 flags argsFor() and embed.js pass are in its --help, `draft-mtp` still a --spec-type; the 7 /metrics names
 // perf.js reads (kv_cache_usage_ratio was already gone); the MTP line explainEngineFailure() quotes; Document search's
-// vectors the same as b12377's (cosine >= 0.99998, the same rankings), so a laptop's index stays valid. A farm that
+// vectors the same as b12377's (cosine >= 0.99998, the same rankings), so a laptop's index stays valid. The next bump runs
+// docs/spike/runs/embed_compare.mjs and llamacpp_engine_check.mjs again (llama.cpp #33280 touches Sentence Transformers models). A farm that
 // updates downloads it once: Document search then starts late, after the farm is public.
 const PINNED_BUILD = 'b12774';
 const CUDA_TAG = 'cuda-13.5';   // sm_120/Blackwell needs CUDA >= 12.8; 13.5 covers 40-series too (b12774 ships 12.4 and 13.5 only)
