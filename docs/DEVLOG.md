@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (03:34) — Night n° 23: the full suites on the final client tree; Open WebUI's pin checked
+
+- **`test:chat`** (03:14): **2029 passed, 0 failed, 1 skipped**, lint 0 (2015 at 02:18; the 14 new unit tests).
+- **The full harness** (03:15:50–03:33:30): **429 passed, 1 failed**. Both new scenarios passed in the run. The one
+  failure was `h0-no-real-lol`, which pins the real preload's `studio` method list: `capture` is a deliberate addition
+  (VIBE_ANNOTATE), so the pinned list gained it, in the preload's order. Run again alone: passed.
+- **The Farm app's `npm test`** again after `installer.ts`'s LiteLLM pin: 13 + 3. Nothing under `farm`, `farm-app` or
+  `.github` changed since `8524de5`, so `LlmOnLan-Farm-Setup-0.0.56+n23.exe` (02:40) is still the tree.
+- **Open WebUI:** no release after 0.13.5 (2026-11-25). Upstream `main`'s `utils/machines/managed.py:48` still reads
+  `mkdtemp(prefix='open-webui-', dir='/tmp')` (last changed 2026-11-24), so 0.13.5 still would not start on Windows.
+  The pin stays 0.13.3.
+
 ## 2026-12-01 (03:22) — Night n° 23: CREATIVE_APPS step 0, Godot, stopped after it opened an unauthenticated server to the LAN
 
 - **What was run:** Godot 4.7.2 portable (sha256 `731980f9…e953` = GitHub's digest), self-contained (`_sc_`), in
