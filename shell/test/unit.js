@@ -141,12 +141,22 @@ test('capacity: singular/plural reads correctly on a one-seat farm', () => {
 // (settings.webSearch ?? false) === 'always'. `slow` answers each request on a later turn, as over
 // HTTP, so two scripts can interleave; `onRead` is called as a settings read arrives.
 const APP_JS = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
-function appFunction(name) {
-    const start = APP_JS.indexOf(`async function ${name}(`);
-    const end = APP_JS.indexOf('\n}\n', start);
+// Read with LF line endings: a checkout or an editor that writes CRLF (Python's write_text on Windows did, DEVLOG
+// 2026-11-26) would hide every function's closing `\n}\n` (plans ▸ Later ▸ Test hygiene, the CRLF fixture).
+function functionIn(src, name) {
+    const text = src.replace(/\r\n/g, '\n');
+    const start = text.indexOf(`async function ${name}(`);
+    const end = text.indexOf('\n}\n', start);
     assert.ok(start > 0 && end > start, `${name} moved — update the extraction anchors`);
-    return APP_JS.slice(start, end + 2);
+    return text.slice(start, end + 2);
 }
+// One argument only: it is also used as `names.map(appFunction)`.
+const appFunction = (name) => functionIn(APP_JS, name);
+
+test('the function extractor reads a CRLF copy of app.js as the LF one', () => {
+    const name = 'seedDateLine';
+    assert.equal(functionIn(APP_JS.replace(/\r?\n/g, '\r\n'), name), appFunction(name));
+});
 
 function fakeOwui(version, ui, { token = 't', readFails = false, readNotJson = false, writeOk = true, slow = false } = {}) {
     const clone = (o) => JSON.parse(JSON.stringify(o));
