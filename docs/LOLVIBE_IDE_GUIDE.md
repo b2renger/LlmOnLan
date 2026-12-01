@@ -56,7 +56,7 @@ exported as **PNG or SVG**, or a picture of a scene to rebuild with three.js.
   a picture the Computer sends).
 - **A model that sees pictures:** the farm says which ones do. With one that does not, the chat says so and keeps
   nothing; choose another in the model menu. On the school's farm, **Qwen3.6** did best on pages and scenes, and was
-  the fastest (Qwen3.8 close behind; measured 2026-11-21).
+  the fastest, about 20 s a page; Qwen3.8 rebuilt pages but often ran out of room on a 3D scene (measured 2026-12-01).
 - **From Figma:** an SVG is text, so the agent reads its exact positions, colours and words, and any model can read
   it. In Figma's export settings, turn **Outline text** off, or the words arrive as shapes.
 
