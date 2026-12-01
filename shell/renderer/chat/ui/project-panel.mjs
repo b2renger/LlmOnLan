@@ -15,6 +15,8 @@ import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
 import { handOver, filesIn, seesPictures, chatModel, sentenceFor } from '../projects/handover.mjs';
+import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
+import { readImage } from '../computer/intake.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
@@ -392,12 +394,25 @@ function createPanel(host, app) {
   const previewNote = make('p', 'chat-proj-note');
   const reload = button(t('project.reload'), 'chat-proj-reload', () => { reloads += 1; mountFrame(true); }, t('project.tipReload'));
   /** @type {HTMLIFrameElement|null} */ let frame = null;
+  // VIBE_ANNOTATE step 2: marks drawn over the Preview, a comment, and the marked picture to the agent. The frame sits in
+  // its own box so the layer covers exactly it; the layer's bar sits above, outside the picture.
+  const annotate = button(t('project.annotate'), 'chat-proj-annotate', () => { void toggleAnnotate(); }, t('project.tipAnnotate'));
+  annotate.setAttribute('aria-pressed', 'false');
+  annotate.hidden = true;
+  const previewHead = make('div', 'chat-proj-preview-head');
+  previewHead.append(reload, annotate);
+  const annotHost = make('div', 'chat-proj-annot-host');
+  const frameWrap = make('div', 'chat-proj-frame-wrap');
+  frameWrap.hidden = true;
+  /** @type {any} */ let layer = null;
+  /** The marks of each project, kept until Clear (or the panel goes). @type {Map<string, any[]>} */
+  const annotMarks = new Map();
   // The graph view's own sandbox (made on first use) and its live guest.
   const graphMount = make('div', 'chat-proj-graph');
   graphMount.hidden = true;
   /** @type {any} */ let sandbox = null;
   /** @type {any} */ let graphLive = null;
-  panePreview.append(reload, previewNote, graphMount);
+  panePreview.append(previewHead, annotHost, previewNote, frameWrap, graphMount);
   // Code
   const paneCode = make('div', 'chat-proj-pane chat-proj-pane-code');
   const codeHead = make('div', 'chat-proj-code-head');
@@ -671,6 +686,9 @@ function createPanel(host, app) {
   const pagePath = () => (/\.html?$/i.test(openFile) || MEDIA_RE.test(openFile) ? openFile : 'index.html');
 
   function unmountFrame() {
+    closeAnnotate();
+    annotate.hidden = true;
+    frameWrap.hidden = true;
     if (frame) { frame.remove(); frame = null; }
     if (graphLive) { graphLive.stop(); graphLive = null; }
     graphMount.hidden = true;
@@ -723,7 +741,66 @@ function createPanel(host, app) {
     unmountFrame();
     frame = servedFrame(doc, src, t('project.tabPreview'));   // host.mjs: the one module that makes iframes
     frame.className = 'chat-proj-frame';
-    panePreview.append(frame);
+    frameWrap.prepend(frame);
+    frameWrap.hidden = false;
+    annotate.hidden = false;
+  }
+
+  function closeAnnotate() {
+    if (layer) { layer.destroy(); layer = null; }
+    annotate.setAttribute('aria-pressed', 'false');
+  }
+  /** @param {string} text */
+  const toastOf = (text) => { if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(text, { kind: 'error' }); };
+
+  async function toggleAnnotate() {
+    if (layer) { closeAnnotate(); return; }
+    if (!frame || !projectId) return;
+    // A picture goes to the model: only one the farm says sees pictures (the same rule as a pasted picture).
+    const caps = app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null;
+    // The chat as stored now: the model menu may have changed since the panel loaded it.
+    const th = thread && app.repo ? await app.repo.getThread(thread.id) : thread;
+    if (layer || !frame) return;
+    if (!seesPictures(app.farm, chatModel(th, caps))) { toastOf(t('project.annotBlind')); return; }
+    const marks = annotMarks.get(projectId) || [];
+    annotMarks.set(projectId, marks);
+    layer = createLayer(doc, frameWrap, annotHost, { marks, onSend: (c) => { void sendAnnotation(c); }, onClose: closeAnnotate });
+    annotate.setAttribute('aria-pressed', 'true');
+  }
+
+  /** Picture the Preview with its marks (main, capture.ts), save it in refs/annotations/, send comment + sentence. */
+  async function sendAnnotation(/** @type {string} */ comment) {
+    if (!layer || !frame || !app.projects) return;
+    const pid = projectId;
+    const tid = thread && thread.id;
+    const page = pagePath();
+    layer.busy(true);
+    try {
+      await layer.painted();
+      const box = frameWrap.getBoundingClientRect();
+      const cap = door && typeof door.capture === 'function'
+        ? await door.capture({ x: box.left, y: box.top, width: box.width, height: box.height })
+        : { ok: false, message: t('project.noApp') };
+      if (!cap || !cap.ok) throw new Error((cap && cap.message) || 'no picture');
+      const bytes = Uint8Array.from(atob(cap.base64), (ch) => ch.charCodeAt(0));
+      const img = await readImage(new File([bytes], 'annotation.png', { type: 'image/png' }));
+      if ('error' in img) throw new Error(String(img.error));
+      const listed = await app.projects.listFiles(pid);
+      const rel = annotationName(new Date(), listed && listed.ok ? listed.files.map((/** @type {any} */ f) => f.path) : []);
+      const w = await app.projects.writeBinary(pid, rel, String(img.dataUrl).replace(/^data:[^,]*,/, ''));
+      if (!w || !w.ok) throw new Error((w && w.message) || 'not saved');
+      doc.dispatchEvent(new CustomEvent('lolchat:project-files', { detail: { projectId: pid } }));
+      // Another project or chat opened meanwhile: the picture is saved, the message is not sent there.
+      if (projectId !== pid || !thread || thread.id !== tid) return;
+      closeAnnotate();
+      // Through the composer's own Send: a farm already busy keeps the draft, as any message.
+      if (app.composer && typeof app.composer.setText === 'function') app.composer.setText(annotationMessage(comment, rel, page));
+      const form = app.els && app.els.form;
+      if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+    } catch (e) {
+      toastOf(t('project.annotFailed', { why: String(/** @type {any} */ (e).message || e).replace(/\.+$/, '') }));
+      if (layer) layer.busy(false);
+    }
   }
 
   function paintFiles() {
@@ -961,6 +1038,7 @@ function createPanel(host, app) {
       offSchedules();
       doc.removeEventListener('lolchat:model', onModel);
       doc.removeEventListener('lolchat:project-files', onRefs);
+      closeAnnotate();
       host.replaceChildren();
     },
     debug: {

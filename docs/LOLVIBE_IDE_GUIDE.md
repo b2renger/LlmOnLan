@@ -60,6 +60,15 @@ exported as **PNG or SVG**, or a picture of a scene to rebuild with three.js.
 - **From Figma:** an SVG is text, so the agent reads its exact positions, colours and words, and any model can read
   it. In Figma's export settings, turn **Outline text** off, or the words arrive as shapes.
 
+### Show what to change: Annotate
+
+On the panel's **Preview**, press **Annotate**. Draw on the page (**Rectangle**, **Arrow**, **Circle** or **Draw**, in
+red; **Undo**, **Clear**), write what to change (*"make this a button, and move this under the title"*), and press
+**Send to the agent**. LlmOnLan takes a picture of the page with your marks, saves it in the project's
+**refs/annotations** folder, and sends your words with a sentence naming it; the agent reads the picture and changes
+the code. The marks stay until you clear them, so a next request can point at the same place. Like a pasted picture,
+it needs a model that sees pictures.
+
 ### Plan first
 
 To see what the agent will do before it does it, press **Plan first** beside the message box (it turns to *Plan first: on*, and
@@ -185,7 +194,8 @@ A Gitea on your LAN works the same way (an `https://` address).
 ## 6. What leaves this computer
 
 - Your requests and the files the agent reads go to **the farm's model** (on your LAN), like any chat: a picture you
-  pasted too, when the agent reads it. The farm keeps nothing.
+  pasted, or the picture Annotate takes of your page with your marks, too, when the agent reads it. The farm keeps
+  nothing.
 - **Push** sends the project to the git server you typed, only when you press it. **Share on the LAN** serves it
   on your network until you stop it.
 - The agent's own telemetry and cloud features are switched off; it talks to nothing else — except, with **Use the

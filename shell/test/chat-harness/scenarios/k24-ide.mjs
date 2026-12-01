@@ -720,4 +720,86 @@ export default [
             h.eq(await box(), '', 'the new chat\'s box holds nothing of the other chat\'s picture');
         },
     },
+    {
+        // VIBE_ANNOTATE step 2 (night n° 23): a rectangle drawn over the Preview with real pointer events, a comment, Send.
+        // The picture main took (src/main/capture.ts, the same module the client runs) is decoded here and its PIXELS
+        // checked: red on the rectangle's stroke, the page's own colour inside it — a blank or stale capture fails.
+        name: 'k24-annotate-the-preview-and-the-agent-gets-the-marked-picture',
+        needsMock: true,
+        timeoutMs: 150000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+            await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+            await h.eval(() => {
+                /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = 'marks';
+                /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+                return true;
+            });
+            await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId && s.serveUrl ? s : null; }, { timeout: 15000 });
+            // A page with a known colour: a pale green body.
+            await send(h, 'write index.html: <body style="margin:0;background:#c8f0d0"><h1>Shop</h1></body>');
+            await settled(h, 1);
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-frame-wrap:not([hidden]) .chat-proj-frame') ? true : null), { timeout: 15000 });
+            const annotateShown = await h.eval(() => !(/** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-proj-annotate'))).hidden);
+            h.eq(annotateShown, true, 'Annotate is on the Preview\'s bar once a page shows');
+            // The default model here is not marked as seeing: Annotate says so and opens nothing.
+            await h.click('#lolchat .chat-proj-annotate');
+            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /does not see pictures.*press Annotate again/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
+            h.eq(await h.eval(() => !!document.querySelector('#lolchat .chat-proj-annot-layer')), false, 'no layer for a blind model');
+            await h.eval(() => {
+                const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model'));
+                s.value = 'gemma4:12b'; s.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            });
+            await h.waitFor(async () => { const app = window.LolChat.app; const th = await app.repo.getThread(app.state.threadId); return th && th.model === 'gemma4:12b' ? true : null; }, { timeout: 10000 });
+            await new Promise((res) => setTimeout(res, 2500));   // the page's paint, before it is pictured
+            await h.click('#lolchat .chat-proj-annotate');
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-annot-layer') ? true : null), { timeout: 5000 });
+            // A rectangle from (40, 60) to (200, 140) in the layer, by pointer events as a mouse sends them.
+            await h.eval(() => {
+                const c = /** @type {HTMLCanvasElement} */ (document.querySelector('#lolchat .chat-proj-annot-layer'));
+                const r = c.getBoundingClientRect();
+                const ev = (/** @type {string} */ type, /** @type {number} */ x, /** @type {number} */ y) => c.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + x, clientY: r.top + y, pointerId: 1, isPrimary: true, buttons: type === 'pointerup' ? 0 : 1 }));
+                ev('pointerdown', 40, 60); ev('pointermove', 120, 100); ev('pointermove', 200, 140); ev('pointerup', 200, 140);
+                const t = /** @type {HTMLTextAreaElement} */ (document.querySelector('#lolchat .chat-proj-annot-comment'));
+                t.value = 'make this a button';
+                return true;
+            });
+            h.eq(await h.eval(() => /** @type {HTMLButtonElement} */ (document.querySelector('#lolchat .chat-proj-annot-undo')).disabled), false, 'a mark to undo');
+            await h.screenshot('k24-annotate-drawn');
+            await h.click('#lolchat .chat-proj-annot-send');
+            const pid = (await panel(h)).projectId;
+            const rel = await h.waitFor(async (p) => { const l = await window.lol.projects.listFiles(p); const f = l && l.ok ? l.files.find((x) => /^refs\/annotations\/\d{8}-\d{6}\.jpg$/.test(x.path)) : null; return f ? f.path : null; }, { timeout: 20000, args: [pid] });
+            // The pixels: decode the saved JPEG, scale the layer's coordinates to it.
+            const px = await h.eval(async (p, f) => {
+                const b = await window.lol.projects.readBinary(p, f);
+                const bytes = Uint8Array.from(atob(b.base64 || b.data || ''), (ch) => ch.charCodeAt(0));
+                const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+                const box = /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-proj-frame-wrap')).getBoundingClientRect();
+                const k = bmp.width / box.width;
+                const cv = new OffscreenCanvas(bmp.width, bmp.height);
+                const g = /** @type {OffscreenCanvasRenderingContext2D} */ (cv.getContext('2d'));
+                g.drawImage(bmp, 0, 0);
+                const redAround = (/** @type {number} */ x, /** @type {number} */ y) => {
+                    let best = 0;
+                    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
+                        const d = g.getImageData(Math.round(x * k) + dx, Math.round(y * k) + dy, 1, 1).data;
+                        best = Math.max(best, d[0] - Math.max(d[1], d[2]));
+                    }
+                    return best;
+                };
+                const at = (/** @type {number} */ x, /** @type {number} */ y) => Array.from(g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data.slice(0, 3));
+                return { w: bmp.width, h: bmp.height, top: redAround(120, 60), left: redAround(40, 100), inside: at(120, 120), insideRed: redAround(120, 120) };
+            }, pid, rel);
+            h.assert(px.top > 100 && px.left > 100, `red on the rectangle's top and left edges: ${JSON.stringify(px)}`);
+            h.assert(px.insideRed < 40 && px.inside[1] > px.inside[0], `the page's pale green inside it, not red: ${JSON.stringify(px)}`);
+            // The agent got the comment and the sentence naming the picture and the page (the mock quotes its prompt).
+            const r = await settled(h, 2);
+            h.assert(/make this a button/.test(r.text) && r.text.includes(`The marked screenshot of the page is ${rel}`) && /The page is index\.html/.test(r.text), `the agent was told: ${r.text.slice(0, 300)}`);
+            h.eq(await h.eval(() => !!document.querySelector('#lolchat .chat-proj-annot-layer')), false, 'the layer closed with the send');
+        },
+    },
 ];

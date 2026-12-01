@@ -23,6 +23,7 @@ import { OWUI_ENABLED } from './clientMode';
 import { fetchText } from './io';
 import { searchAndRead } from './webSearch';
 import { createStudio, resolveRuntime, Studio } from './studio';
+import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
 import { configureSerial, registerSerialIpc, grantRequest } from './serial';
 import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH } from './mcp';
@@ -878,6 +879,12 @@ function registerIpc(): void {
         if (o.computer !== undefined && typeof o.computer !== 'boolean') return badStudio;
         if (o.vision !== undefined && typeof o.vision !== 'boolean') return badStudio;
         return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, plan: o.plan === true, vision: o.vision === true });
+    });
+    // VIBE_ANNOTATE: the Preview with a person's marks, pictured by main; a renderer pictures only itself (capture.ts).
+    ipcMain.handle('lol:studio:capture', (e, rect: unknown) => {
+        const owner = BrowserWindow.fromWebContents(e.sender);
+        const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
+        return captureSelf(e.sender, rect, { width, height });
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
     ipcMain.handle('lol:studio:status', () => studio().status());

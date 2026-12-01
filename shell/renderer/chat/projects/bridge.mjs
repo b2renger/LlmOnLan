@@ -184,7 +184,7 @@ export function serialDoor() {
  *   history(projectId: string): Promise<any>, changes(projectId: string, oid: string): Promise<any>,
  *   commit(projectId: string, message: string): Promise<any>, restore(projectId: string, oid: string): Promise<any>,
  *   remote(projectId: string, url?: string): Promise<any>, token(projectId: string, token: string|null): Promise<any>,
- *   push(projectId: string): Promise<any>, pull(projectId: string): Promise<any>,
+ *   push(projectId: string): Promise<any>, pull(projectId: string): Promise<any>, capture(rect: any): Promise<any>,
  *   onEvent(fn: (msg: any) => void): void}}
  */
 export function studioDoor() {
@@ -217,6 +217,9 @@ export function studioDoor() {
     token: (projectId, token) => opt('token', [String(projectId), token == null ? null : String(token)]),
     push: (projectId) => opt('push', [String(projectId)]),
     pull: (projectId) => opt('pull', [String(projectId)]),
+    // VIBE_ANNOTATE: the window's own pixels in a rectangle (src/main/capture.ts). Optional: an older shell has none.
+    capture: (rect) => (typeof api.capture === 'function' ? call('capture', [rect])
+      : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot picture the page' })),
     // Optional: a shell from before the runtime download has no install.
     install: () => (typeof api.install === 'function' ? call('install', [])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot install the coding agent' })),

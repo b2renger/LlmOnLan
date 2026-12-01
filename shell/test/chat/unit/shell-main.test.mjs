@@ -2075,6 +2075,23 @@ export default (test) => {
     for (const env of [none, farmEnv]) assert.equal(env.WEBUI_NAME, undefined, 'Open WebUI keeps its own name (invariant #2)');
   });
 
+  test('VIBE_ANNOTATE: a renderer pictures only a real rectangle of its own content, scaled by its zoom; main pictures only the asking renderer', () => {
+    const { captureRect } = require(path.join(BUILD, 'capture.js'));
+    const content = { width: 1200, height: 800 };
+    assert.deepEqual(captureRect({ x: 600.4, y: 100, width: 400, height: 300.6 }, 1, content), { x: 600, y: 100, width: 400, height: 301 });
+    assert.deepEqual(captureRect({ x: 300, y: 50, width: 200, height: 100 }, 1.25, content), { x: 375, y: 63, width: 250, height: 125 }, 'a zoomed page: CSS pixels times the zoom');
+    assert.deepEqual(captureRect({ x: 1000, y: 700, width: 500, height: 500 }, 1, content), { x: 1000, y: 700, width: 200, height: 100 }, 'cut to the content');
+    assert.deepEqual(captureRect({ x: -50, y: 0, width: 100, height: 100 }, 1, content), { x: 0, y: 0, width: 50, height: 100 });
+    for (const bad of [null, 'x', {}, { x: 0, y: 0, width: '10', height: 10 }, { x: 0, y: 0, width: Infinity, height: 10 }, { x: 0, y: 0, width: 4, height: 100 }, { x: 5000, y: 0, width: 100, height: 100 }]) {
+      assert.equal(captureRect(bad, 1, content), null, JSON.stringify(bad));
+    }
+    // index.ts: the handler pictures e.sender (the asking renderer), never a window it names.
+    const src = indexSrc();
+    const at = src.indexOf("ipcMain.handle('lol:studio:capture'");
+    assert.ok(at > 0 && /return captureSelf\(e\.sender, rect, \{ width, height \}\);/.test(src.slice(at, at + 500)), 'the sender, and only it');
+    assert.ok(fs.readFileSync(path.join(SHELL, 'test', 'chat-harness', 'main.cjs'), 'utf8').includes("require(path.join(__dirname, '..', '..', 'build', 'main', 'capture.js'))"), 'the harness runs the same module');
+  });
+
   test('the Blender install hint sends a person to Blender Lab\'s page: Get Extensions does not list the MCP extension (2026-11-30)', () => {
     const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
     const app = fs.readFileSync(path.join(SHELL, 'renderer', 'app.js'), 'utf8');

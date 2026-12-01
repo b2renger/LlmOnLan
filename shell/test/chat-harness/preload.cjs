@@ -50,6 +50,7 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     status: () => ipcRenderer.invoke('lol:studio:status'),
     serve: (projectId) => ipcRenderer.invoke('lol:studio:serve', projectId),
     share: (projectId, on) => ipcRenderer.invoke('lol:studio:share', projectId, on),
+    capture: (rect) => ipcRenderer.invoke('lol:studio:capture', rect),
     history: (projectId) => ipcRenderer.invoke('lol:studio:history', projectId),
     changes: (projectId, oid) => ipcRenderer.invoke('lol:studio:changes', projectId, oid),
     commit: (projectId, message) => ipcRenderer.invoke('lol:studio:commit', projectId, message),

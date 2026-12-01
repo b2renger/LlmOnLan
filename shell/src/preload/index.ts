@@ -160,6 +160,7 @@ expose('lol', {
         status: () => ipcRenderer.invoke('lol:studio:status'),
         serve: (projectId: string) => ipcRenderer.invoke('lol:studio:serve', projectId),
         share: (projectId: string, on: boolean) => ipcRenderer.invoke('lol:studio:share', projectId, on),
+        capture: (rect: { x: number; y: number; width: number; height: number }) => ipcRenderer.invoke('lol:studio:capture', rect),
         history: (projectId: string) => ipcRenderer.invoke('lol:studio:history', projectId),
         changes: (projectId: string, oid: string) => ipcRenderer.invoke('lol:studio:changes', projectId, oid),
         commit: (projectId: string, message: string) => ipcRenderer.invoke('lol:studio:commit', projectId, message),

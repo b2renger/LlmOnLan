@@ -201,7 +201,7 @@ sees a picture, then draws on the preview.**
   unit tests, a harness scenario, and a real run through dsh and a scratch farm; HUMAN_TESTS A33 (Qwen3.6 on the PRO
   6000).
 - Then [VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md) step 2: marks and a comment on the project's Preview, one screenshot
-  saved in the project, its privacy line.
+  saved in the project, its privacy line. **Built night n° 23 (2026-12-01), unreleased:** HUMAN_TESTS A34.
 - Both are **approved 2026-11-27**. **M**. Client.
 
 **Then, the owner's classes' apps** (the owner, 2026-11-30 12:32: "Blender, Unreal, figma and godot write the plan to

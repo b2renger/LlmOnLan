@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (03:13) — Night n° 23: VIBE_ANNOTATE step 2, Annotate on the project's Preview (with its privacy line)
+
+Approved by the owner 2026-11-27 (step 2 and its `privacy.md` line), after the release.
+- **The UI:** **Annotate** on the Preview's bar (beside Reload, shown when a page is) opens a layer over exactly the
+  frame (the frame now sits in a box of its own). The tools are Rectangle, Arrow, Circle and Draw in one red, with
+  Undo and Clear. Above it sit a comment box, **Send to the agent** and **Cancel**. The bar is outside the frame's
+  box, so it is not in the picture. The marks are kept per project until Clear.
+- **The picture:** `src/main/capture.ts` (new).
+  - The handler pictures `e.sender`, the asking renderer and only it.
+  - `captureRect` validates the rectangle, scales CSS pixels by the page's zoom, cuts it to the content, and refuses
+    one under 8 or over 4096 pixels a side.
+  - A blank picture is refused in words (*bring LlmOnLan to the front*), never saved.
+  - `index.ts` and the chat harness's `main.cjs` both import it; the preloads and `bridge.mjs` `studioDoor` pass
+    `capture` through (an older shell answers that it cannot).
+- **Then the same path as a pasted picture:**
+  - the Computer's intake (JPEG, at most 1536);
+  - `refs/annotations/<date>-<time>.jpg` (local time, `-2` within a second);
+  - the comment and the sentence *The marked screenshot of the page is … ; the red marks show what to change; read
+    it with read_image. The page is index.html.* through the **composer's own Send**, so a busy farm keeps the draft
+    as for any message.
+  - A model the farm does not mark as seeing gets a sentence and no layer. The chat is read fresh from the store (the
+    panel's copy predates a model change; the harness caught it).
+- **privacy.md:** the approved line, word for word: *LOL Vibe: a marked screenshot of the person's own project page,
+  sent with a request to the coding agent* (kept only in `refs/annotations/`).
+- **Tests:**
+  - `annotate.test.mjs` (4): each tool's shape, a click is no mark, the name, the message.
+  - `shell-main`: `captureRect` (zoom, cut, refusals), the handler on `e.sender`, the harness on the same module
+    (107/107).
+  - **The harness scenario** `k24-annotate-the-preview-and-the-agent-gets-the-marked-picture`:
+    - the mock agent writes a pale-green page; Annotate refuses the blind default model, then opens for `gemma4:12b`;
+    - a rectangle is drawn by pointer events, then a comment and Send;
+    - the saved JPEG is decoded in the page and its **pixels** read: red on the rectangle's edges, the page's
+      `[200, 239, 208]` inside;
+    - the agent's prompt has the comment, the picture's path and *The page is index.html*; the layer closed.
+    - **Passed** (3.9 s). **Mutation-checked:** marks drawn blue fail it (no red on the edges, the page's green
+      inside), so it checks real pixels, not a file's existence.
+  - Found on the way and fixed: the studio door did not pass `capture`; a doubled full stop in the failure sentence;
+    the blind sentence said *paste the picture again* (Annotate has its own now).
+- **Not run:** a real model changing a page from marks (the plan's three marked screenshots on Qwen3.6: the live farm
+  is off). A toast over the Preview at Send would be in the picture: noted, not handled.
+- **Docs:** the IDE guide's *Show what to change: Annotate* and its *What leaves this computer*, `client.md`, the
+  plan's status, plans ▸ Next, HUMAN_TESTS A34.
+
 ## 2026-12-01 (03:03) — Night n° 23: PICTURE_TO_PAGE steps 3–4, the help, the harness scenario, A33
 
 - **Found by the harness, fixed:** the Project panel refreshed its Files list only when a reply ended, so a pasted

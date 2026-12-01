@@ -283,6 +283,14 @@ function wireStudio() {
     // on the same data folder. The scenario reloads the page after it (k24-preview-keeps-its-page-data).
     ipcMain.handle('harness:studio-restart', async () => { await studio.dispose(); studio = make(); return true; });
     ipcMain.handle('lol:studio:prompt', (_e, o) => (o && typeof o === 'object' ? studio.prompt(o) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
+    // The client's own capture (build/main/capture.js), not a copy: VIBE_ANNOTATE's picture of the Preview.
+    const { captureSelf } = require(path.join(__dirname, '..', '..', 'build', 'main', 'capture.js'));
+    ipcMain.handle('lol:studio:capture', (e, rect) => {
+        const { BrowserWindow } = require('electron');
+        const owner = BrowserWindow.fromWebContents(e.sender);
+        const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
+        return captureSelf(e.sender, rect, { width, height });
+    });
     ipcMain.handle('lol:studio:stop', () => studio.stop());
     ipcMain.handle('lol:studio:status', () => studio.status());
     ipcMain.handle('lol:studio:serve', (_e, id) => (typeof id === 'string' ? studio.serve(id) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));

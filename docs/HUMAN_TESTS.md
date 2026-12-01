@@ -585,6 +585,24 @@ names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing picture
 - **Step 5:** the chat says the model does not see pictures; nothing is added to the project.
 - [ ] Done · Found:
 
+### A34 ★ Annotate the page, and the agent changes it (VIBE_ANNOTATE)
+*Proves:* [VIBE_ANNOTATE_PLAN](plans/VIBE_ANNOTATE_PLAN.md) step 2 (built night n° 23) on the farm's real model.
+Checked without you (DEVLOG 2026-12-01): the marks' drawing and the message (unit); the harness drawing a rectangle on
+a real Preview, the picture main took decoded and its pixels checked (red on the stroke, the page's colour inside),
+and the agent's prompt naming it. Not yet: a real model changing a page from marks. *Needs:* the same build and farm
+as A33 (Qwen3.6), A33's project with its page, 5 minutes. *Was:* new (2026-12-01).
+1. The Project panel ▸ **Preview** ▸ **Annotate**. Draw a **Rectangle** around a button or a title, an **Arrow** to
+   another part, and a **Circle** somewhere; **Undo** once, draw it again.
+2. Write *"make the boxed part blue, and move the part the arrow points at under the title"*. **Send to the agent**.
+3. When it ends: the Preview again (it reloads); then **Annotate** once more.
+
+*Expect:*
+- **Step 1:** the bar shows the tools above the page; the marks draw in red where you drag.
+- **Step 2:** the bar closes; the chat shows your words with *The marked screenshot of the page is
+  refs/annotations/<date>-<time>.jpg …*; the Files list shows that file; the step log shows *read_image* on it.
+- **Step 3:** the page changed as asked (write down what it got right). The marks are still there, until **Clear**.
+- [ ] Done · Found:
+
 ### A10 Code, pictures and files
 *Proves:* the sandbox and the File box on a real disk. *Was:* 3.1, 3.5, 3.6, 3.9; LOLCHAT_RIG §15, §15b, §18 (a paused
 sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
