@@ -63,7 +63,8 @@ every switch to vLLM failed with *Engine core initialization failed* unless the 
 `0.01` on unified memory beside its pool in bytes (`vllm.js` `UNIFIED_UTIL`); a discrete GPU's command line is
 unchanged, so the PRO 6000's vLLM keeps running through the update; the panel names that cause in plain words.
 HUMAN_TESTS **L5** first, on spark-59f9. Farm suite 308/308 on Windows; on the Spark 301 with the same 3
-platform-only failures before and after the fix (DEVLOG 2026-12-01 12:20).
+platform-only failures before and after the fix (DEVLOG 2026-12-01 12:20). Released: run 46646766696 green, 10 files,
+the three feeds at 0.0.58 (DEVLOG 2026-12-01 13:28).
 
 **Client v0.2.23 and Farm app farm-v0.0.57** (2026-12-01, by day, cut by the session on the owner's go of 10:13: "go,
 cut the release"; DECISIONS). Night n° 23's work ([summary](../sessions/2026-12-01-n23.md); its local builds

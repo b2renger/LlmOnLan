@@ -24,6 +24,11 @@ commit so the history records that a feature was tested + documented before it w
 - **Not checked here:** the fix on a real Spark from the released AppImage (L5); the PRO 6000's vLLM through the update
   (kept by the take-over's flag comparison: its command line is unchanged on a discrete GPU, the farm test of
   `planFor`). spark-2cb5 is still on farm-v0.0.52 and gets the fix when it updates.
+- **Released (13:33):** `release: farm-v0.0.58` (`06cb602`) pushed with its tag by `farm-app/scripts/release.mjs`,
+  `night` backed up. release-farm run 46646766696: create-release and the three builds (ubuntu-24.04-arm, macos,
+  windows) green. The release: a prerelease of 10 files like farm-v0.0.57's (AppImage, dmg, zip, Setup.exe, their
+  blockmaps, three feeds), `farm.yml`, `farm-mac.yml` and `farm-linux-arm64.yml` at `version: 0.0.58`; the
+  `llamacpp-b12774` asset untouched (09:37Z).
 
 ## 2026-12-01 (12:20) — The Spark's farm could not start vLLM: vLLM's start gate, not the farm's sizing
 
