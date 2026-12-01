@@ -185,6 +185,7 @@ function installHandOver(app, boundThread) {
     const caps = app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null;
     const sees = seesPictures(app.farm, chatModel(th, caps));
     const out = await handOver(app.projects, projectId, files, { sees });
+    if (out.rels.length && typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('lolchat:project-files', { detail: { projectId } }));
     if (out.rels.length && app.composer && typeof app.composer.insertText === 'function') {
       const input = els.input;
       const lead = input && input.value && !/\s$/.test(input.value) ? ' ' : '';
@@ -940,6 +941,9 @@ function createPanel(host, app) {
   // The picker announces every change of the effective model on #chat-model (ui/model-picker.mjs announce()).
   const onModel = () => paintModel();
   doc.addEventListener('lolchat:model', onModel);
+  // A picture or an SVG handed over (installHandOver): the Files list shows it at once, not at the next reply's end.
+  const onRefs = (/** @type {any} */ e) => { if (projectId && e && e.detail && e.detail.projectId === projectId) void refreshFiles(); };
+  doc.addEventListener('lolchat:project-files', onRefs);
 
   return {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
@@ -954,6 +958,7 @@ function createPanel(host, app) {
       offInstall();
       offSchedules();
       doc.removeEventListener('lolchat:model', onModel);
+      doc.removeEventListener('lolchat:project-files', onRefs);
       host.replaceChildren();
     },
     debug: {

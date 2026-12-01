@@ -196,7 +196,10 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 **First after the release** (the owner, 2026-11-27 16:04, once farm-v0.0.56 and client v0.2.22 are out): **LOL Vibe
 sees a picture, then draws on the preview.**
 - First [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md) steps 2–4: a picture dropped in a project chat is saved in the
-  project, and the agent reads it (item 18 below).
+  project, and the agent reads it (item 18 below). **Built night n° 23 (2026-12-01), unreleased:** the hand-over, the
+  picture input declared from the farm's verdict, the help (the chat's and the panel's empty states, the IDE guide),
+  unit tests, a harness scenario, and a real run through dsh and a scratch farm; HUMAN_TESTS A33 (Qwen3.6 on the PRO
+  6000).
 - Then [VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md) step 2: marks and a comment on the project's Preview, one screenshot
   saved in the project, its privacy line.
 - Both are **approved 2026-11-27**. **M**. Client.
@@ -396,7 +399,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 18. **LOL Vibe builds from a picture** (owner, 2026-11-20: "upload images of interfaces to be able to reproduce them
     with html css js - and even figma files, or images of scenes to be able to reproduce them with threejs"). Three
     asks: **a screenshot of an interface → a page in HTML, CSS and JS**; **a Figma design → the same**; **a picture of a
-    scene → a three.js scene**. **The plan: [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md)** (steps 2–4 **approved 2026-11-27**, first after the release, above; night n° 12:
+    scene → a three.js scene**. **The plan: [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md)** (steps 2–4 **approved 2026-11-27**, first after the release, above; **built night n° 23, 2026-12-01, unreleased**; night n° 12:
     step 1 measures three models on screenshots, Figma exports and rendered scenes; found: a picture dropped in a chat
     bound to a project never reaches the agent today, `controller.mjs:594-599`). What exists
     (checked 2026-11-20 in the code, not yet run end to end):

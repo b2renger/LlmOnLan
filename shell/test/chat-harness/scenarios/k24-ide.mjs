@@ -638,4 +638,71 @@ export default [
             await h.screenshot('k24-agent-did-nothing');
         },
     },
+    {
+        // PICTURE_TO_PAGE step 2 (night n° 23): a picture pasted in a project chat goes into the project's refs/ folder,
+        // and the message box gets the sentence naming it; for a model the farm does not mark as seeing, a picture is
+        // refused in words and an SVG still goes in; the agent's prompt carries the sentence. A plain chat is untouched.
+        name: 'k24-a-picture-pasted-in-a-project-chat-goes-into-refs-and-the-agent-is-told',
+        needsMock: true,
+        timeoutMs: 150000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+            // A real paste: a PNG drawn on a canvas, or an SVG, in a DataTransfer, on the message box.
+            const paste = (/** @type {string} */ kind, /** @type {string} */ name) => h.eval(async (k, n) => {
+                const input = /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input'));
+                let file;
+                if (k === 'svg') file = new File(['<svg xmlns="http://www.w3.org/2000/svg" width="80" height="20"><text x="2" y="15">Hello</text></svg>'], n, { type: 'image/svg+xml' });
+                else {
+                    const c = document.createElement('canvas'); c.width = 64; c.height = 40;
+                    const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); x.fillStyle = '#c0392b'; x.fillRect(0, 0, 64, 40);
+                    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+                    file = new File([/** @type {Blob} */ (blob)], n, { type: 'image/png' });
+                }
+                const dt = new DataTransfer(); dt.items.add(file);
+                const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+                input.dispatchEvent(ev);
+                return ev.defaultPrevented;
+            }, kind, name);
+            const box = () => h.eval(() => /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value);
+
+            h.eq(await paste('png', 'image.png'), false, 'a plain chat: the paste is the box\'s own, as before');
+
+            await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+            await h.eval(() => {
+                /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = 'shots';
+                /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+                return true;
+            });
+            await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId ? s : null; }, { timeout: 15000 });
+            h.assert(/paste or drop it here/.test(await h.eval(() => (document.querySelector('#lolchat .chat-empty') || {}).textContent || '')), 'the chat\'s empty state says how');
+
+            // 1. The default model here (assistant, with Qwen3.8 behind it) is not marked as seeing pictures.
+            h.eq(await paste('png', 'image.png'), true, 'a project chat takes the paste');
+            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /does not see pictures/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
+            h.eq(await box(), '', 'nothing promised in the box');
+            await paste('svg', 'Frame 1.svg');
+            await h.waitFor(() => (/The design is refs\/frame-1\.svg, an SVG: read it with read\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+
+            // 2. A model the farm marks as seeing: the picture goes in, named after the SVG's sentence.
+            await h.eval(() => {
+                const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model'));
+                s.value = 'gemma4:12b'; s.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            });
+            await h.waitFor(async () => { const app = window.LolChat.app; const th = await app.repo.getThread(app.state.threadId); return th && th.modelSource === 'user' && th.model === 'gemma4:12b' ? true : null; }, { timeout: 10000 });
+            await paste('png', 'image.png');
+            await h.waitFor(() => (/read\.\s+The picture is refs\/image\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+            const files = await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return s.files.includes('refs/image.jpg') && s.files.includes('refs/frame-1.svg') ? s.files : null; }, { timeout: 15000 });
+            h.assert(!files.includes('image.png'), `saved under refs/ only: ${files.join(', ')}`);
+            await h.screenshot('k24-picture-pasted');
+
+            // 3. Sent as it stands: the agent's prompt carries both sentences (the mock dsh quotes its prompt).
+            await h.eval(() => { /** @type {HTMLFormElement} */ (document.getElementById('chat-form')).requestSubmit(); return true; });
+            const r = await settled(h, 1);
+            h.assert(/refs\/frame-1\.svg/.test(r.text) && /refs\/image\.jpg: read it with read_image/.test(r.text), `the agent was told: ${r.text.slice(0, 300)}`);
+        },
+    },
 ];

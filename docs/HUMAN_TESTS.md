@@ -559,6 +559,32 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
     - Run again with Chromium's occlusion tracking off.
   - **Not judged:** whether the dots *read clearly*; that is yours.
 
+### A33 ★ A page from a student's screenshot (PICTURE_TO_PAGE)
+*Proves:* [PICTURE_TO_PAGE_PLAN](plans/PICTURE_TO_PAGE_PLAN.md) steps 2–4 (built night n° 23): a picture pasted in a
+project chat reaches the coding agent, which reads it and builds from it, on the farm's real model. Checked without
+you (DEVLOG 2026-12-01): the hand-over's unit tests; the harness walking a paste in the real window
+(`k24-a-picture-pasted-in-a-project-chat-goes-into-refs-and-the-agent-is-told`); the agent reading a real screenshot
+through dsh, LiteLLM 1.108.19 and a scratch farm with `qwen3-vl:2b`, answering what only the picture said. Not yet:
+Qwen3.6 on the PRO 6000, and a page built from the picture. *Needs:* the next client build after v0.2.22 (the summary
+names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing pictures); a screenshot of any simple web page
+(a school site's page, a form); 5 minutes. *Was:* new (2026-12-01).
+1. LOL Vibe ▸ a new chat ▸ **Project** ▸ a new project, *from-picture*. Read the chat's empty state.
+2. Copy the screenshot (or press Win+Shift+S on a page) and paste it in the message box. Look at the Project panel's
+   Files.
+3. After the sentence, write *"Make index.html look like this picture: the same layout, colours and texts."* Send.
+4. When it ends: the panel's **Preview**.
+5. Choose a model the farm does not mark as seeing pictures (if the menu has one), paste again.
+
+*Expect:*
+- **Step 1:** the empty state says to paste or drop a picture, and where it goes.
+- **Step 2:** the box reads *The picture is refs/<name>.jpg: read it with read_image.* and the Files list shows
+  `refs/<name>.jpg` at once.
+- **Step 3:** the step log shows *read_image* on that file, then a write of `index.html`.
+- **Step 4:** the page has the screenshot's parts, colours and texts. Night n° 12 measured Qwen3.6 near identical on a
+  simple page, looser on a dense one.
+- **Step 5:** the chat says the model does not see pictures; nothing is added to the project.
+- [ ] Done · Found:
+
 ### A10 Code, pictures and files
 *Proves:* the sandbox and the File box on a real disk. *Was:* 3.1, 3.5, 3.6, 3.9; LOLCHAT_RIG §15, §15b, §18 (a paused
 sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.

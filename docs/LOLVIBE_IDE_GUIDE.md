@@ -44,6 +44,22 @@ The agent works with **files**: it reads, searches, writes and edits them — **
 writes, LlmOnLan checks that its JavaScript parses (a script that does not parse makes a page do nothing at all, without
 a word); if not, the agent is told the line and the error at once, and fixes it in the same reply.
 
+### From a picture
+
+To build a page like one you have, **paste or drop the picture in the chat**: a screenshot of a page, a Figma frame
+exported as **PNG or SVG**, or a picture of a scene to rebuild with three.js.
+
+- **Where it goes:** into the project's **refs** folder. The message box gets a sentence naming the file, like
+  *"The picture is refs/image.jpg: read it with read_image."* Add what you want after it, e.g. *"make index.html look
+  like this picture"*, and send.
+- **The picture:** saved as a JPEG of at most 1536 pixels on its long side, without the camera's details (the same as
+  a picture the Computer sends).
+- **A model that sees pictures:** the farm says which ones do. With one that does not, the chat says so and keeps
+  nothing; choose another in the model menu. On the school's farm, **Qwen3.6** did best on pages and scenes, and was
+  the fastest (Qwen3.8 close behind; measured 2026-11-21).
+- **From Figma:** an SVG is text, so the agent reads its exact positions, colours and words, and any model can read
+  it. In Figma's export settings, turn **Outline text** off, or the words arrive as shapes.
+
 ### Plan first
 
 To see what the agent will do before it does it, press **Plan first** beside the message box (it turns to *Plan first: on*, and
@@ -168,8 +184,8 @@ A Gitea on your LAN works the same way (an `https://` address).
 
 ## 6. What leaves this computer
 
-- Your requests and the files the agent reads go to **the farm's model** (on your LAN), like any chat. The farm
-  keeps nothing.
+- Your requests and the files the agent reads go to **the farm's model** (on your LAN), like any chat: a picture you
+  pasted too, when the agent reads it. The farm keeps nothing.
 - **Push** sends the project to the git server you typed, only when you press it. **Share on the LAN** serves it
   on your network until you stop it.
 - The agent's own telemetry and cloud features are switched off; it talks to nothing else — except, with **Use the

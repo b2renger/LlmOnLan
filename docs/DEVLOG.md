@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (03:03) — Night n° 23: PICTURE_TO_PAGE steps 3–4, the help, the harness scenario, A33
+
+- **Found by the harness, fixed:** the Project panel refreshed its Files list only when a reply ended, so a pasted
+  picture did not show there until then. The hand-over now announces `lolchat:project-files` (with the project id) and
+  the panel refreshes its list at once (the model picker's `lolchat:model` pattern; the listener goes with the panel).
+- **The harness scenario** `k24-a-picture-pasted-in-a-project-chat-goes-into-refs-and-the-agent-is-told` (the real
+  window, the real runner over the mock dsh; real paste events with a canvas-drawn PNG and an SVG):
+  - a plain chat's paste stays the box's own;
+  - the project chat's empty state says how;
+  - with the default model (not marked as seeing on the mock), the picture is refused by a toast and nothing is
+    promised in the box, while the SVG goes in with its sentence;
+  - with `gemma4:12b` (marked as seeing), the picture goes in as `refs/image.jpg` after the SVG's sentence, and the
+    Files list shows both at once;
+  - sent as it stands, the agent's prompt carries both sentences.
+  - **Passed** (1.3 s); it failed on the Files list before the fix above. Screenshot `k24-picture-pasted`.
+- **The help (step 3):** the project chat's empty state, the Project panel's empty state, and the IDE guide's new
+  *From a picture* (where it goes, which models, Qwen3.6 best and fastest from step 1's measures, Figma's *Outline
+  text* off for an SVG). Its *What leaves this computer* now says a pasted picture goes to the farm's model when the
+  agent reads it.
+- **HUMAN_TESTS A33:** a student's screenshot to a page, 5 minutes, on Qwen3.6.
+- `client.md`, the plan's status, plans ▸ Next. Unit tests 118/118 on the touched files, lint 0.
+
 ## 2026-12-01 (02:57) — Night n° 23: PICTURE_TO_PAGE step 2, a picture pasted in a project chat reaches the coding agent
 
 The plan, approved by the owner 2026-11-27 (steps 2–4, after the release, which came out 2026-11-30).

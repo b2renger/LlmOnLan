@@ -45,7 +45,11 @@
   (dsh 0.1.7-rc.2) run by main (`src/main/studio.ts`) over its SDK on its OWN Node (its addon refuses Electron's own Node: seen on 42; the client runs Electron 45.5.0 since
   2026-11-25),
   with a profile patch written from the current farm: 8 tools (the 6 file tools `read`, `write`, `edit`, `read_image`,
-  `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them), no shell/web/subagents, no DeepSeek cloud row,
+  `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them; `read_image` reads a
+  picture only when the patch declares the model `input: [text, image]`, which it does when the farm says the chat's
+  model sees pictures, `projects/agent.mjs` `seesPictures`, PICTURE_TO_PAGE step 2, night n° 23, unreleased: a picture or
+  an SVG pasted or dropped in a project chat goes into the project's `refs/` through the Computer's intake and the
+  message names it, `projects/handover.mjs`), no shell/web/subagents, no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook
