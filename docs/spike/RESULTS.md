@@ -1689,7 +1689,8 @@ tasks, closed by step 2):
 - **Rig:** `docs/spike/ide/run.js` with `IDE_VISION=1`, the built `studio.js`, v0.2.22's agent runtime.
   - A scratch farm running vLLM 0.33.0 from the trial root `~/lol-vllm-033`: the seat gate, LiteLLM 1.108.19, the
     model asked as `assistant`, 64k, a 20 GiB pool. The class's path.
-  - 32,768 reply tokens: what LOL Vibe sends for a model it has no profile for.
+  - 32,768 reply tokens a step. LOL Vibe sends less: the farm names its vLLM model by label (*Qwen3.6 35B-A3B ·
+    NVFP4*), and `projects/models.mjs` gives both Qwen3.6 and Qwen3.8 **8,192**.
   - The picture is the task's raw PNG in the project; the product saves the intake's JPEG.
   - t8–t11 got agent prompts that night, worded as t6's and t7's.
   - Files: `results/n23-picture-tasks-qwen36.jsonl`, `…-qwen38.jsonl`.
@@ -1704,10 +1705,12 @@ tasks, closed by step 2):
   instead of under them.
 - **Through the agent, Qwen3.6 is as good as through the chat API** (16/18 there, step 1) and about ten times faster
   than Qwen3.8 on these tasks.
-- **Qwen3.8 thinks a scene out past its reply limit.** LOL Vibe gives Qwen3.8 an 8,192-token limit
-  (`projects/models.mjs`), a quarter of what it had here, so in the client a scene from a picture on Qwen3.8 would
-  end the same way, sooner. The help recommends Qwen3.6 (LOLVIBE_IDE_GUIDE ▸ *From a picture*). The model line's
-  profile for Qwen3.8 (`edits: good`, 8192, measured on edits in September) is plans ▸ Next 8's question.
+- **Under LOL Vibe's 8,192:** 17 of Qwen3.6's 18 turns wrote under 8,192 tokens *in all*, so no step of theirs
+  could have been cut, and its 15/18 holds. The one over (18,310 tokens in 3 steps) is a failed desk anyway.
+- **Qwen3.8 thinks a scene out past its reply limit:** it went past 8,192 tokens in 9 of its 12 turns, so in the
+  client it would be cut more often, scenes and maybe pages. The help recommends Qwen3.6 (LOLVIBE_IDE_GUIDE ▸ *From a
+  picture*). The model line's profiles (Qwen3.8 `edits: good`, 8192, measured on edits in September) are plans ▸
+  Next 8's question.
 
 # Ollama 0.40.17 against 0.40.16 (RTX PRO 6000, 2026-11-22)
 

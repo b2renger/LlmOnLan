@@ -25,9 +25,12 @@ fail; running them closes step 1 and changes neither build.)
 - **Qwen3.8, 2 samples** (04:40–05:13): pages 6/6. **Scenes 1/6**: five ended on *max-tokens* while thinking (~77,000
   characters, 32,936 tokens, no page), median 214 s. A third round would have taken 20 more minutes for the same
   pattern: stopped there (the runner by TaskStop, its children checked gone).
-- **What it means for the product:** LOL Vibe gives Qwen3.8 8,192 reply tokens (`projects/models.mjs`), so a scene on
-  it would end the same way, sooner. The help already recommends Qwen3.6. Qwen3.8's profile is plans ▸ Next 8's open
-  question for the owner; a line added there.
+- **What it means for the product** (checked after the first wording, 05:15): the farm names its vLLM model by label,
+  and `projects/models.mjs` gives **both** Qwen3.6 and Qwen3.8 8,192 reply tokens a step, not the 32,768 these runs
+  had.
+  - 17 of Qwen3.6's 18 turns wrote under 8,192 tokens in all, so its 15/18 holds under that limit.
+  - Qwen3.8 went past 8,192 in 9 of 12, so in the client it would be cut more often.
+  - The help already recommends Qwen3.6. The profiles are plans ▸ Next 8's open question; a line added there.
 - `lol down` stopped vLLM; the card at 1,845 MiB. RESULTS, the plan's step 1 status, the records in
   `docs/spike/results/n23-picture-tasks-*.jsonl`.
 
