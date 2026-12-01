@@ -46,6 +46,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **2026-12-01, the chat (18:44).** "you can start and stop the farm and or clients to do the tests you need on this
+  machine", answering the session's note that this computer's Farm app was off at 18:39 (installed again at 14:03,
+  likely farm-v0.0.58, and not reopened). For night n° 24: the session may start and stop the Farm app and the
+  clients on this computer for its tests. Read as start and stop only: the farm's settings and the owner's data stay as
+  they are. The session leaves the Farm app running at its end, as on any weekday morning, and writes what it started
+  and stopped in the summary.
 - **2026-12-01, the chat (09:05).** n° 23's question 2, this computer's Windows firewall (off on every profile):
   **"2 default"**. It stays as it is; sessions keep their test servers on 127.0.0.1 and check a started server's real
   sockets within seconds.
