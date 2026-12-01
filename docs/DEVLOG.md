@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (04:02) — Night n° 23: the class rehearsal
+
+- `REH_SIDECAR=<v0.2.22's sidecar, unpacked in scratch> node test/rehearsal/run.js --clients 2 --minutes 3`, after
+  `npm run build` (the client tree of `a5acd60`), the scratch Ollama on 11500 (`qwen3:0.6b`), 03:56:56–04:00:53
+  (237 s). Report `docs/spike/results/rehearsal-2026-12-010300-2c.json`.
+- **Client 0:** 0 farm moves, no *keeps exiting*, ready 36.4 s, first chat 22.7 s. **Client 1:** 0 moves, no *keeps
+  exiting*, ready 18.8 s, first chat 19.7 s. **`sealHeard` empty (0).** CORS refused a foreign page and allowed its own,
+  both. Close to n° 21's (ready 32.3 / 17.8 s, first chats 20.6 / 18.7 s).
+- **My slip:** the rehearsal makes its folder with `os.tmpdir()`, and I did not point `TMP` at scratch as n° 21 did:
+  it left **666 MB in `%TEMP%\lol-rehearsal-mEVISZ`**, outside my scratch, so not mine to delete (the owner may).
+  The memory note now says how to run it.
+
 ## 2026-12-01 (03:52) — Night n° 23: the two picture paths on Qwen3.6 (a trial vLLM), and what my scratch model held
 
 - **Found first, mine:** the GPU read 39 GB at 03:46. The scratch Ollama held `qwen3-vl:2b` with a 262,144-token
