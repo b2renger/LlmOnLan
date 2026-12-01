@@ -590,7 +590,8 @@ names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing picture
   SERVING it answered *qwen3:8b*, which only the picture says. Not run there: a page built from it (a 2B model).
   **On Qwen3.6** (03:49, a trial vLLM, the agent's path without the farm's LiteLLM; RESULTS ▸ *Through the coding
   agent*): from step 1's sign-in picture a page that passes its check (texts 10/10, colours 2/2), near identical by eye,
-  in 12.5 s. Yours: a page of your own choosing, through the farm.
+  in 12.5 s; and **through a scratch farm** (the gate, LiteLLM 1.108.19, the same vLLM): the check passes again, in
+  19.6 s. Yours: a page of your own choosing, on the PRO 6000.
 - [ ] Done · Found:
 
 ### A34 ★ Annotate the page, and the agent changes it (VIBE_ANNOTATE)

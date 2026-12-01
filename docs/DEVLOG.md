@@ -25,6 +25,13 @@ commit so the history records that a feature was tested + documented before it w
   - RESULTS ▸ *Through the coding agent, once it could see*; files in `docs/spike/results/n23-picture-agent-q36/`.
   - The path skipped the farm's LiteLLM and gate, and the marked pictures were rendered, not captured. Both are said
     there and in A33/A34.
+- **Then through the farm** (03:53–03:56): the scratch farm copy reconfigured for the vLLM engine from the same trial
+  root (`vllm.root` `~/lol-vllm-033`, never production's; Qwen3.6, 64k, a 20 GiB pool, 2 people), LiteLLM 1.108.19.
+  - Answering after ~105 s.
+  - The sign-in picture sent straight through the gate: 200, 668 prompt tokens, *"This is the Studio Club login page,
+    and the purple button says "Sign in"."*, 1.3 s. So tonight's LiteLLM bump carries a picture on the vLLM route.
+  - Turn 1 through the gate as `assistant`: the check **passes** (10/10, 2/2), near identical, 19.6 s.
+  - `lol down` stopped vLLM too; the card at 1,824 MiB (1,834 at 02:00).
 
 ## 2026-12-01 (03:41) — Night n° 23: A33 and A34 run by the session on the packaged client `0.2.22+n23`
 

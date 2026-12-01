@@ -1665,8 +1665,8 @@ what is drawn. A check that measures the rendered bars, or a look by eye, is wha
 - **Rig:** PICTURE_TO_PAGE step 2 and VIBE_ANNOTATE step 2, as LOL Vibe runs them: the built `studio.js` declaring the
   model `input: [text, image]`; v0.2.22's coding-agent runtime (dsh 0.1.7-rc.2); a trial vLLM 0.33.0 from
   `~/lol-vllm-033`, Qwen3.6 NVFP4, the farm's flags, 64k, a 20 GiB pool, loopback.
-- **The path differs from a class's:** dsh spoke to vLLM directly, not through the farm's LiteLLM and gate, so thinking
-  was the model's default.
+- **Turns 1–4's path differs from a class's:** dsh spoke to vLLM directly, not through the farm's LiteLLM and gate, so
+  thinking was the model's default. Turn 5 is the class's path.
 - One project and one chat; each page rendered with `ide/pictures/render.js`. Files:
   `results/n23-picture-agent-q36/` (the pages, their renders, the marked pictures).
 
@@ -1676,6 +1676,7 @@ what is drawn. A check that measures the rendered bars, or a look by eye, is wha
 | 2 | a red box on the page's *Sign in* button, *"Make the boxed part blue."* | `read_image`, `read`, `edit` | 6.1 s | the button `#7c3aed` → `#3b82f6`, its hover too; nothing else |
 | 3 | a red box on *New here? Create an account*, *"Remove the boxed part."* | `read_image`, `read`, `edit` | 5.6 s | that paragraph removed; nothing else |
 | 4 | a red box on the left title, *"Make the boxed text bigger."* | `read_image`, `read`, `edit` | 5.7 s | `.left h1` 2.4 → 2.75 rem; nothing else |
+| 5 | turn 1 again, **through the farm** (a scratch farm running the same vLLM from the trial root: the seat gate, LiteLLM **1.108.19**, its vLLM route; the model asked as `assistant`), a new project | `read_image`, `glob`, `read` (refused: binary), `write` | 19.6 s | check **pass**, texts 10/10, colours 2/2; near identical by eye (`5-from-picture-via-farm.png`). Before it, the picture sent straight through the gate: 668 prompt tokens, *"the Studio Club login page … Sign in"*, 1.3 s |
 
 - The marked pictures were made by rendering the page's picture with a red box over it, not by the client's
   Annotate. That path, the client picturing its own Preview, was run the same night in the packaged client: DEVLOG,
