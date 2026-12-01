@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (03:22) — Night n° 23: CREATIVE_APPS step 0, Godot, stopped after it opened an unauthenticated server to the LAN
+
+- **What was run:** Godot 4.7.2 portable (sha256 `731980f9…e953` = GitHub's digest), self-contained (`_sc_`), in
+  scratch; Godot-MCP-Native at `eef4807` in a scratch project; a hand-written `mcp_settings.cfg` with
+  `auth_enabled=true`, a random token, port 19080, `allow_remote=false`; started `--headless --editor … --mcp-server`
+  twice (the first start imported the project).
+- **What it did:** `Get-NetTCPConnection` on its PID showed **`::` port 9080** (and 127.0.0.1 6005, 6006). The settings
+  file was ignored (not 19080, no token) and left unchanged. The wait loop checked only 19080, so the 9080 listener ran
+  from about 03:17 to 03:21 before I read the PID's sockets and stopped both Godot processes. Port 9080 then closed.
+- **This computer's Windows firewall is off on every profile** (`Get-NetFirewallProfile`, 03:21; the network is
+  Private): no prompt, nothing blocked. So an `execute-script` MCP server with no token was reachable from the school
+  network for about 4 minutes in the night. Its stdout records no requests, so whether anyone connected is unknown. No
+  other server of tonight's listened beyond 127.0.0.1 (checked: the scratch farm, its plugins, the scratch Ollama, the
+  harness's mock farm).
+- **Read in its code:** `allow_remote` guards only `/cli/v1` (`mcp_http_server.gd:30`); `/mcp` binds every
+  interface (`mcp_http_server_legacy.gd:107`) with the token off by default.
+- **The plan is corrected** (step 0's record): the token the plan relies on is not proven, and the firewall prompt
+  does not exist on a computer whose firewall is off. A memory note for later sessions: check a started server's real
+  sockets within seconds.
+- Not done: Open WebUI pointed at it, the tool names, the six Open WebUI points.
+
 ## 2026-12-01 (03:13) — Night n° 23: VIBE_ANNOTATE step 2, Annotate on the project's Preview (with its privacy line)
 
 Approved by the owner 2026-11-27 (step 2 and its `privacy.md` line), after the release.

@@ -63,6 +63,19 @@ Sources:
      - whether Unreal accepts a request with no `Origin` header, as Open WebUI's backend sends.
    - Check the six Open WebUI points above in the bundle's own source.
    - Anything that differs from this plan comes back to the plan before step 1.
+   - **Run in part, night n° 23 (2026-12-01 03:15–03:21), Godot only, then stopped** (DEVLOG of that date):
+     - Godot 4.7.2 (the current stable) headless, the plugin at `eef4807`, `--mcp-server`: it listened on **`::` port
+       9080, every interface**, as the code says.
+     - The plugin's `allow_remote` setting (off by default) guards only its `/cli/v1` API
+       (`native_mcp/mcp_http_server.gd:30`); `/mcp` has no such check.
+     - A hand-written `mcp_settings.cfg` (token on, port 19080) in the self-contained user folder **was not applied**:
+       port 9080, no token. Whether the token set from the plugin's own panel holds is not tested. Step 3's no-token
+       probe is the check that must say so on a person's computer.
+     - **A computer whose Windows firewall is off** (this one, every profile) shows no prompt and blocks nothing, so
+       step 4's *Cancel* does not protect it; the Preferences warning must not rely on it.
+     - Stopped there: the server was open, without a token, to the school network for about 4 minutes (the session's
+       mistake). Not done: Open WebUI pointed at it, the tool names, the six Open WebUI points. A next try runs Godot
+       where nothing else can reach it, or only with its token proven on first.
 1. **One table, not three code paths** (ponytail).
    - A list of apps in `configBridge.ts` holds, for each app: `id`, name, default port, path, auth, the tools to hide,
      and its probe.
