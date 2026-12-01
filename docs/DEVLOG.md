@@ -28,7 +28,12 @@ commit so the history records that a feature was tested + documented before it w
 - **The plan is corrected** (step 0's record): the token the plan relies on is not proven, and the firewall prompt
   does not exist on a computer whose firewall is off. A memory note for later sessions: check a started server's real
   sockets within seconds.
-- Not done: Open WebUI pointed at it, the tool names, the six Open WebUI points.
+- Not done: Open WebUI pointed at it, the tool names.
+- **The six Open WebUI points, read in the 0.13.3 bundle's source instead** (no server started): five hold as the plan
+  says. **Point 3 does not:** `function_name_filter_list` is an allow-list unless an entry starts with `!`, and it
+  matches by the name's end (`utils/misc.py` `is_string_allowed`). The plan's step 5, *the tools kept out*, with bare
+  names would have left the screenshot tools as the only ones. The plan now says `!` (step 0's record, the summary of
+  the MCP client, step 5).
 
 ## 2026-12-01 (03:13) — Night n° 23: VIBE_ANNOTATE step 2, Annotate on the project's Preview (with its privacy line)
 

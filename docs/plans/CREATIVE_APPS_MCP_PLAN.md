@@ -26,8 +26,9 @@ a village square in Unreal, a Pong game in Godot.
   each point in the bundle's own source:
   - it speaks **streamable HTTP only** (`utils/mcp/client.py`);
   - `auth_type` is `bearer` (with `key`), `none`, `session` or OAuth;
-  - a connection's `config.function_name_filter_list` (a comma-separated string) hides tools by name
-    (`utils/tools.py` `connect_mcp_server`);
+  - a connection's `config.function_name_filter_list` (a comma-separated string) filters tools by name
+    (`utils/tools.py` `connect_mcp_server`): an allow-list, unless an entry starts with `!` (corrected night n° 23,
+    step 0 point 3);
   - an image a tool returns goes to the model as an image input (`utils/middleware.py` `process_tool_result`);
   - a server that does not answer is skipped, with an error line in the chat, and the chat goes on;
   - the rounds of tool calls in one reply are capped at 1024 (`CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS`).
@@ -74,8 +75,21 @@ Sources:
      - **A computer whose Windows firewall is off** (this one, every profile) shows no prompt and blocks nothing, so
        step 4's *Cancel* does not protect it; the Preferences warning must not rely on it.
      - Stopped there: the server was open, without a token, to the school network for about 4 minutes (the session's
-       mistake). Not done: Open WebUI pointed at it, the tool names, the six Open WebUI points. A next try runs Godot
-       where nothing else can reach it, or only with its token proven on first.
+       mistake). Not done: Open WebUI pointed at it, the tool names. A next try runs Godot where nothing else can
+       reach it, or only with its token proven on first.
+   - **The six Open WebUI points, read in the 0.13.3 bundle's own source** (the release's `owui-sidecar-win32-x64`,
+     night n° 23):
+     1. Streamable HTTP only: `utils/mcp/client.py:12, 140` (`streamable_http_client`). Holds.
+     2. `auth_type`: `none`, `bearer`, `session`, `system_oauth`, `oauth_2.1`, `oauth_2.1_static`. Holds.
+     3. **`function_name_filter_list` is an allow-list unless an entry starts with `!`**
+        (`utils/tools.py:254-260`, `utils/misc.py` `is_string_allowed`). A bare name keeps ONLY the tools it names, and
+        a match is by the name's end (`endswith`). So step 5 writes `!get-editor-screenshot,!get-runtime-screenshot`
+        (or `!screenshot`, which blocks every tool whose name ends so), never the bare names: those would leave the
+        screenshot tools as the only ones. **This corrects step 5.**
+     4. An image in a tool's result is attached so the model sees it: `utils/middleware.py:833-899`. Holds.
+     5. A server that fails to connect is logged, an error event goes to the chat, and the chat goes on:
+        `utils/middleware.py` (`except Exception`, `event_emitter(… 'error': True …)`, `continue`). Holds.
+     6. `CHAT_RESPONSE_MAX_TOOL_CALL_ITERATIONS` defaults to 1024: `env.py:1085-1090`. Holds.
 1. **One table, not three code paths** (ponytail).
    - A list of apps in `configBridge.ts` holds, for each app: `id`, name, default port, path, auth, the tools to hide,
      and its probe.
@@ -100,7 +114,8 @@ Sources:
    - The switch works only once Godot asks for that token.
    - Windows asks whether Godot may use the network, since it listens on every interface. *Cancel* is the right
      answer: LlmOnLan reaches it on this computer.
-5. **The tools kept out** (`function_name_filter_list`), until the owner's yes in § Privacy:
+5. **The tools kept out** (`function_name_filter_list`, each entry with a leading `!`: without it the list keeps only
+   what it names, step 0's point 3), until the owner's yes in § Privacy:
    - Godot's two screenshot tools;
    - Figma's `get_screenshot` and its image downloads;
    - Unreal's switch is not shown, since its pictures come through `call_tool` and cannot be named.
