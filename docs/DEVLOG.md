@@ -19,6 +19,13 @@ The owner, in the chat at 09:05: "1 yes, 2 default, 3 later, 4 yes". Copied into
 - **3, later:** CREATIVE_APPS step 0's Unreal and Figma parts wait for the owner's time (plans ▸ that item).
 - **4, yes:** mcpo 0.0.21 is approved for after the release (plans ▸ after the release).
 - status, HUMAN_TESTS row 8, PICTURE_TO_PAGE_PLAN's status and summary n° 23 no longer say the pictures wait.
+- **The harness again, in full** (n° 23's last full run was 429 + 1 failed, the one passed alone): 09:10–09:29,
+  **415 passed, 15 failed**, every failure a project scenario refused with *the data folder path is too long for
+  project files*. My doing: I had pointed `TMP` at the session's scratch folder, whose path (~110 characters) takes the
+  harness's data folder past `MAX_ROOT_LEN = 150` (`shell/src/main/projects.ts:62`), a limit working as designed.
+  Those 15 again under the default `TMP` (09:30, `--only`): **15 passed, 0 failed**; the harness deletes its own
+  folder, and `%TEMP%` held 15 `lolchat-harness-*` folders before and after. Green in two runs, not one.
+- Summary n° 23 gains tonight's objective without a release go: no shipped code changes; mcpo 0.0.21 run in scratch.
 
 ## 2026-12-01 (05:19) — Night n° 23: the end state
 
