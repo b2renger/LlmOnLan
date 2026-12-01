@@ -30,6 +30,14 @@ commit so the history records that a feature was tested + documented before it w
   agent reads it.
 - **HUMAN_TESTS A33:** a student's screenshot to a page, 5 minutes, on Qwen3.6.
 - `client.md`, the plan's status, plans ▸ Next. Unit tests 118/118 on the touched files, lint 0.
+- **03:06, a defect in it, found by the advisor's reading and reproduced:** the sentence was inserted after the
+  hand-over's awaits without checking the open chat. A paste, then at once *New chat*, put *The picture is
+  refs/late.jpg …* in the new chat's box. Now `installHandOver` inserts only while the same chat is open; the file is
+  saved either way. The scenario's step 4 does exactly that: it fails without the check (the sentence in the new box),
+  passes with it (1.7 s).
+- **Not yet in `privacy.md`, and it holds the client release:** the file names each kind of picture the app sends, and
+  the owner made the annotate screenshot wait for a line of its own. So a pasted picture is a new kind, read that way,
+  and needs the owner's yes (the summary's RELEASE READY and question 1).
 
 ## 2026-12-01 (02:57) — Night n° 23: PICTURE_TO_PAGE step 2, a picture pasted in a project chat reaches the coding agent
 

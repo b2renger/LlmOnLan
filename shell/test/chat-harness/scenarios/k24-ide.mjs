@@ -703,6 +703,21 @@ export default [
             await h.eval(() => { /** @type {HTMLFormElement} */ (document.getElementById('chat-form')).requestSubmit(); return true; });
             const r = await settled(h, 1);
             h.assert(/refs\/frame-1\.svg/.test(r.text) && /refs\/image\.jpg: read it with read_image/.test(r.text), `the agent was told: ${r.text.slice(0, 300)}`);
+
+            // 4. A paste, then at once another chat (review of night n° 23): the file is saved, the sentence is not the
+            //    other chat's draft.
+            const pid = (await panel(h)).projectId;
+            await h.eval(async () => {
+                const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+                const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+                const dt = new DataTransfer(); dt.items.add(new File([/** @type {Blob} */ (blob)], 'late.png', { type: 'image/png' }));
+                document.getElementById('chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+                /** @type {HTMLButtonElement} */ (document.getElementById('chat-new')).click();
+                return true;
+            });
+            await h.waitFor(async (p) => { const l = await window.lol.projects.listFiles(p); return l && l.ok && l.files.some((f) => f.path === 'refs/late.jpg') ? true : null; }, { timeout: 15000, args: [pid] });
+            await new Promise((res) => setTimeout(res, 300));
+            h.eq(await box(), '', 'the new chat\'s box holds nothing of the other chat\'s picture');
         },
     },
 ];

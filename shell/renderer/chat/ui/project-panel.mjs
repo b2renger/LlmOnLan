@@ -186,6 +186,8 @@ function installHandOver(app, boundThread) {
     const sees = seesPictures(app.farm, chatModel(th, caps));
     const out = await handOver(app.projects, projectId, files, { sees });
     if (out.rels.length && typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('lolchat:project-files', { detail: { projectId } }));
+    // Another chat opened during the save: the files are in the project, but the sentence is not this chat's draft.
+    if (boundThread() !== id) return;
     if (out.rels.length && app.composer && typeof app.composer.insertText === 'function') {
       const input = els.input;
       const lead = input && input.value && !/\s$/.test(input.value) ? ' ' : '';
