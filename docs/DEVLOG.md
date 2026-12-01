@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-01 (05:25) — Night n° 23: the end state
+## 2026-12-01 (05:19) — Night n° 23: the end state
 
 - **Stopped:**
   - the scratch farm (its vLLM with it);
