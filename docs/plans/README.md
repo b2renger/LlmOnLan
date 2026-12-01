@@ -212,7 +212,8 @@ be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_
   - It says *Get Extensions ▸ MCP*, which finds nothing on a fresh Blender 5.1.2 (checked 2026-11-30,
     [UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
   - It should give Blender Lab's page and its two drags, as GETTING_STARTED and A31 already do. Docs to the code,
-    approved in advance.
+    approved in advance. **Done night n° 23 (2026-12-01), unreleased:** the Preferences hint, *Test connection*'s
+    message about the community add-on, `mcpoSupervisor.ts`'s header and the README's Blender step, with a test.
 
 **New models, measured 2026-11-06** ([RESULTS](../spike/RESULTS.md#model-trials-rtx-pro-6000-2026-11-06)): nothing beats Qwen3.6 for a class,
 and it serves more than we said. Gemma 4 26B is LOL Vibe's coding model since 2026-11-09 (owner), in Flint's place. Nanbeige4.3 and Apex-35B are not for this farm.
@@ -513,8 +514,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     **built night n° 23 (2026-12-01), unreleased:** one chain per project for `serve` and `share`, which had the same
     race and a worse one (a LAN share turned off while it was starting stayed on, reproduced); `dispose` waits for a
     start in flight. Two tests, each mutation-checked;
-  - the Classify box's item cap from the farm's own `classify.maxItems` (review 2026-11-29 L14: 200 in the client
-    whatever the farm says), and `net/governor.mjs:72-73`'s stale comment on `app.ask.queue`;
+  - ~~the Classify box's item cap from the farm's own `classify.maxItems` (review 2026-11-29 L14: 200 in the client
+    whatever the farm says), and `net/governor.mjs:72-73`'s stale comment on `app.ask.queue`;~~ **built night n° 23
+    (2026-12-01), unreleased:** the farm advertises `maxItems` with the service (the contract schema too), both
+    renderer hops carry it (they rebuilt the entry from url and key), the Classify box and the Agent box's `laya` tool
+    refuse at the farm's number (200 from a farm that does not say), a call's timeout grows with its items; the comment
+    corrected;
   - publish the farm on every change in the Open WebUI build (D-C3);
   - a notification click brings the window forward (D-C7);
   - a cached thread path (D-V1);

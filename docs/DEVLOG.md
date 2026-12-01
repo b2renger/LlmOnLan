@@ -9,6 +9,44 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (02:18) — Night n° 23: review 2026-11-29 L14, the Classify cap from the farm's own `maxItems`; the client's Blender hint
+
+**L14's two code items.**
+- **What was wrong:** a farm may take up to 1000 items a call (`config.js:571`, the service's 413 above it), but the
+  Classify box refused at a fixed 200 and said *the farm takes at most 200*, untrue on such a farm. The Agent box's
+  `laya` tool had its own fixed 200 (`agent.mjs:38`), the same defect.
+- **The path, mapped** (a `search` explorer, each hop re-read here): the snapshot's `classify` entry travels whole
+  through the beacon and `/lol/self`, discovery (`pinAddresses` spreads it), the plugin-key fill on a passworded farm
+  (`applyPluginKeys` spreads it, fills only `key`), the `farms` IPC and the preload; then it is **rebuilt from `url`
+  and `key` twice** in the renderer: `app.js` `publishFarm` (`window.__lolFarm`) and `net/farm.mjs` `capsFromBridge`.
+  A new field dies at either.
+- **The fix:**
+  - the farm puts `maxItems` (its `classify.maxItems`) in the entry (`snapshot.js`), declared in
+    `contract/snapshot.schema.json` (the contract test refuses an undeclared field, as designed);
+  - both renderer hops carry it; `capsFromBridge` takes only an integer 1–1000 (a beacon is anyone's packet), else
+    null;
+  - `net/classify.mjs` `itemCap(svc)`: the farm's number, 200 when it does not say (farm-v0.0.56 and older). The
+    Classify box checks it after reading the service (it checked before, against the constant); the Agent box's tool
+    uses the same;
+  - `timeoutFor(n)`: a call may take 0.6 s an item, at least 2 minutes. The old 2 minutes was sized for 200 items
+    (Laya at the farm's pin: 166 ms an item on the dev box's CPU, RESULTS 2026-11-26); 1000 items would have been cut.
+  - `net/governor.mjs`'s comment said a graph run goes through `app.ask.queue`; the runner says deliberately not.
+- **Tests:** the farm's snapshot carries 200 and a configured 600 (**308/308**, the contract tests included); the
+  box sends 300 items to a farm set to 500, refuses 501 there and 201 on a farm that does not say, naming each
+  number, and sends nothing when it refuses; `itemCap` and `timeoutFor`'s values; the Agent tool and the door read by
+  source; `capsFromBridge` keeps 600 and turns 0, 1001, 2.5, `'600'`, -1 and null into null. **Mutation-checked:** the
+  box's cap back at 200 fails the 300-item case; the farm model dropping the field fails its test.
+- **Not run:** a real Classify call above 200 items (no farm with a higher `maxItems` tonight; the farm side is
+  unchanged, its 413 tested before).
+- **Docs:** `computer.md` (the box's cap and the timeout), `farm/README.md` ▸ Classify, plans ▸ Later.
+
+**The side task, the client's Blender hint** (plans ▸ Next, n° 22's finding: *Get Extensions* lists no MCP extension
+on a fresh Blender 5.1.2). The Preferences hint now gives Blender Lab's page and its two drags (once for the
+repository, once for the extension), then *Allow Online Access*; *Test connection*'s message about the community
+add-on names the page; `mcpoSupervisor.ts`'s header and the README's Blender step too. HUMAN_TESTS A31's *Needs* now
+points at its step 0. Plain text, no link added (a link in Preferences needs a handler: not a docs change). A test
+reads `index.html` and `app.js`; with the old text it fails (checked by stashing the two files).
+
 ## 2026-12-01 (02:12) — Night n° 23: review 2026-11-29 L7, a project's Preview and LAN share one call at a time
 
 - **L7 as filed:** `studio.ts` `serve` read its map, awaited `fileServer`, then wrote the map, so two refreshes of

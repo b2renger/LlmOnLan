@@ -37,7 +37,18 @@
     "ttsVoice": { "type": ["string", "null"], "description": "Kokoro's voice. Open WebUI's AUDIO_TTS_VOICE (af_heart when null)." },
     "ttsModel": { "type": ["string", "null"], "description": "Kokoro's model. Open WebUI's AUDIO_TTS_MODEL (kokoro when null)." },
     "extract": { "$ref": "#/$defs/service", "description": "The OCR loader. Open WebUI's EXTERNAL_DOCUMENT_LOADER_* and the Computer's Document box." },
-    "classify": { "$ref": "#/$defs/service", "description": "The Laya service. The Computer's Classify box." },
+    "classify": {
+      "type": ["object", "null"],
+      "description": "The Laya service (or the farm's vLLM model answering through it), null when off or down. The Computer's Classify box and the Agent box's laya tool. On a farm with a password key is null and keyId names the key fetched from /lol/plugin-keys.",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "description": "The service's base URL." },
+        "key": { "type": ["string", "null"], "description": "Its Bearer key; null on a farm with a password." },
+        "keyId": { "type": "string", "description": "The start of the key's sha256, so a client knows when to fetch again." },
+        "maxItems": { "type": "integer", "description": "How many items one call takes (config classify.maxItems, 1-1000); the service refuses more with 413, and the boxes refuse the same number before sending (net/classify.mjs itemCap). farm-v0.0.56 and older leave it out: a client assumes 200." }
+      }
+    },
     "stt": {
       "type": ["object", "null"],
       "description": "Speech to text, null when off or down: POST {url}/v1/audio/transcriptions, the OpenAI contract. The Computer's Sound box in Listen mode, and (clients after v0.2.10) Open WebUI's AUDIO_STT_OPENAI_* (configBridge.ts): the farm decides which server and model transcribe. On a farm with a password key is null and keyId names the key fetched from /lol/plugin-keys.",

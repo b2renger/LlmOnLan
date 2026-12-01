@@ -2,6 +2,7 @@
 // The bridge fixtures mirror what shell/renderer/app.js publishFarm() really writes (pinned field
 // for field by bridge.test.mjs) — including its FALLBACK branch, which carries no key at all.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { capsFromBridge, createFarmModel } from '../../../renderer/chat/net/farm.mjs';
 import { createBus, EV } from '../../../renderer/chat/core/events.mjs';
 
@@ -79,6 +80,16 @@ export default (test) => {
     assert.equal(c.search, null);
     assert.equal(c.tts, null);
     assert.equal(c.ocr, null);
+  });
+
+  test('review 2026-11-29 L14: the farm\'s Classify cap reaches the boxes, within the farm\'s own range; a farm that does not say gives null', () => {
+    const cls = (classify) => capsFromBridge(fullBridge({ classify })).classify;
+    assert.deepEqual(cls({ url: 'http://f:8891', key: 'k', maxItems: 600 }), { url: 'http://f:8891', key: 'k', maxItems: 600 });
+    assert.equal(cls({ url: 'http://f:8891', key: 'k' }).maxItems, null, 'farm-v0.0.56 or older');
+    for (const bad of [0, 1001, 2.5, '600', -1, null]) assert.equal(cls({ url: 'http://f:8891', key: 'k', maxItems: bad }).maxItems, null, `a beacon is anyone's packet: ${bad}`);
+    // The first hop (app.js publishFarm) rebuilt the entry from url and key alone: it carries the cap now.
+    const app = fs.readFileSync(new URL('../../../renderer/app.js', import.meta.url), 'utf8');
+    assert.ok(app.includes('classify: f.classify && f.classify.url && f.classify.key ? { url: f.classify.url, key: f.classify.key, maxItems: f.classify.maxItems ?? null } : null,'));
   });
 
   test('multi-user 1.6: capacity.mine (unicast /lol/self) reaches the seats; only a literal true counts', () => {

@@ -25,15 +25,13 @@
 import { toPlain, valueOf } from '../values.mjs';
 import { partFail } from './common.mjs';
 import { portRow, wiredNames, wireField, fromWireText, quoteNames } from './fields.mjs';
-import { classifyItems } from '../../net/classify.mjs';
+import { classifyItems, itemCap } from '../../net/classify.mjs';
 import { t } from '../../core/i18n.mjs';
 import '../../strings/parts-classify.en.mjs';
 
 /** @typedef {import('../../core/types.mjs').PartSpec} PartSpec */
 
 export const DEFAULT_THRESHOLD = 0.6;
-/** The farm's own ceiling (classify.maxItems default) — refused here before anything is sent. */
-export const MAX_ITEMS = 200;
 
 /** A literal map, so lint rule 5 can see every key a person may read. */
 const ERR_KEY = {
@@ -227,7 +225,6 @@ export const classifyPart = /** @type {any} */ ({
     const itemsIn = (inputs.items || [])[0];
     const rows = itemsOf(itemsIn ? toPlain(itemsIn) : null);
     if (!rows.length) throw partFail(t('parts.classifyNoItems'), 'empty');
-    if (rows.length > MAX_ITEMS) throw partFail(t('parts.classifyTooMany', { n: rows.length, max: MAX_ITEMS }), 'part');
     const optsIn = (inputs.options || [])[0];
     const options = optsIn ? optionsOf(toPlain(optsIn)) : wired.options || optionsOf(s.options);
     itemsRead.set(id, rows.length);
@@ -243,6 +240,9 @@ export const classifyPart = /** @type {any} */ ({
       notes.set(id, t('parts.classifyNoLaya'));
       return valueOf('json', labelsFrom(rows, null, threshold, 0));
     }
+    // Refused here, before anything is sent, at the number this farm takes (review 2026-11-29 L14).
+    const cap = itemCap(svc);
+    if (rows.length > cap) throw partFail(t('parts.classifyTooMany', { n: rows.length, max: cap }), 'part');
     const out = await classifyItems({
       url: svc.url, key: svc.key, items: rows.map((r) => stateOf(r.item)), instructions: question, options, signal: input.signal,
     });

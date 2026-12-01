@@ -21,6 +21,16 @@
 
 /** One call may classify up to 200 items at ~0.2 s each on a CPU farm. */
 export const CLASSIFY_TIMEOUT_MS = 2 * 60 * 1000;
+/** What one call takes when the farm does not say (farm-v0.0.56 or older; the farm's `classify.maxItems` default). */
+export const DEFAULT_MAX_ITEMS = 200;
+/** Laya at the farm's pin read 166 ms an item on the dev box's CPU (RESULTS, 2026-11-26): 2 minutes for 200 items is
+ *  0.6 s an item, and a farm that takes more items gets as long per item (review 2026-11-29 L14). */
+const MS_PER_ITEM = CLASSIFY_TIMEOUT_MS / DEFAULT_MAX_ITEMS;
+
+/** PURE: how many items one call to this farm's service takes (`farm.get().classify`, or null). @param {any} svc */
+export const itemCap = (svc) => (svc && Number.isInteger(svc.maxItems) && svc.maxItems > 0 ? svc.maxItems : DEFAULT_MAX_ITEMS);
+/** PURE: how long a call of `n` items may take before it is given up. @param {number} n */
+export const timeoutFor = (n) => Math.max(CLASSIFY_TIMEOUT_MS, Math.ceil(Number(n) || 0) * MS_PER_ITEM);
 
 /**
  * PURE: the service's body → one answer per item, in order; null when it is not the contract.
@@ -50,7 +60,7 @@ export async function classifyItems(o) {
   const onAbort = () => { try { ac.abort(); } catch { /* already */ } };
   if (outer) { if (outer.aborted) return { error: 'aborted', code: 'aborted' }; outer.addEventListener('abort', onAbort, { once: true }); }
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; onAbort(); }, Number(o.timeoutMs) || CLASSIFY_TIMEOUT_MS);
+  const timer = setTimeout(() => { timedOut = true; onAbort(); }, Number(o.timeoutMs) || timeoutFor(Array.isArray(o.items) ? o.items.length : 0));
   try {
     /** @type {Record<string, string>} */ const headers = { 'Content-Type': 'application/json' };
     if (o.key) headers.Authorization = `Bearer ${o.key}`;

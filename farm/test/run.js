@@ -2805,8 +2805,12 @@ test('classify plugin: pinned CPU install, bound like the others, key in env, ad
     const on = defaultConfig(); on.classify.enabled = true;
     assert.equal(buildSnapshot(on, { proxyUp: true, hostsUp: 1 }).classify, null, 'not advertised until it is up');
     const snap = buildSnapshot(on, { proxyUp: true, hostsUp: 1, classifyUp: true, classifyKey: 'kk' });
-    assert.deepEqual(Object.keys(snap.classify).sort(), ['key', 'url']);
+    assert.deepEqual(Object.keys(snap.classify).sort(), ['key', 'maxItems', 'url']);
     assert.match(snap.classify.url, /:8891$/);
+    // Review 2026-11-29 L14: what one call takes rides the entry, so a box refuses the farm's own number.
+    assert.equal(snap.classify.maxItems, 200, 'the default');
+    on.classify.maxItems = 600;
+    assert.equal(buildSnapshot(on, { proxyUp: true, hostsUp: 1, classifyUp: true, classifyKey: 'kk' }).classify.maxItems, 600, 'a farm set higher says so');
     assert.equal(buildSnapshot(defaultConfig(), { proxyUp: true, hostsUp: 1, classifyUp: true, classifyKey: 'kk' }).classify, null, 'off in the config: never advertised');
 });
 

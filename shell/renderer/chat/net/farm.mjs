@@ -89,7 +89,12 @@ export function capsFromBridge(bridge) {
     tts: b && b.ttsUrl ? { url: b.ttsUrl, voice: b.ttsVoice || null, model: b.ttsModel || null } : null,
     ocr: b && b.extract && b.extract.url ? { url: b.extract.url, key: b.extract.key || null } : null,
     // Ecosystem plan v2 §3.2: the farm's Laya service for the Computer's Classify box.
-    classify: b && b.classify && b.classify.url ? { url: b.classify.url, key: b.classify.key || null } : null,
+    // `maxItems`: what one call takes (review 2026-11-29 L14); null from a farm that does not say (farm-v0.0.56 or
+    // older), and the boxes then assume 200 (net/classify.mjs `itemCap`).
+    classify: b && b.classify && b.classify.url ? {
+      url: b.classify.url, key: b.classify.key || null,
+      maxItems: Number.isInteger(b.classify.maxItems) && b.classify.maxItems >= 1 && b.classify.maxItems <= 1000 ? b.classify.maxItems : null,
+    } : null,
     // Ecosystem plan v2 §3.3: the farm's speech-to-text service for the Sound box's Listen mode.
     stt: b && b.stt && b.stt.url ? { url: b.stt.url, key: b.stt.key || null } : null,
     // P3b: the farm's message bus (MQTT · WebSocket · OSC); the Computer talks to its WebSocket hub.

@@ -464,7 +464,7 @@ Measured without you (DEVLOG 2026-11-28):
 
 *Needs:*
 - client **v0.2.22** (released 2026-11-30; the same client code as the local build `0.2.21+n20`, `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes), by its update or its installer;
-- Blender **5.1** with Blender Lab's **MCP** extension (*Edit ▸ Preferences ▸ Get Extensions*, search MCP), and
+- Blender **5.1** with Blender Lab's **MCP** extension (from its page, step 0), and
   *System ▸ Network ▸ Allow Online Access* on;
 - a farm with a model that calls tools (Qwen3.6 on the PRO 6000);
 - 10 minutes.
@@ -475,7 +475,8 @@ Measured without you (DEVLOG 2026-11-28):
    its install button into Blender twice, once for the **Blender Lab repository** and once for the extension.
    - A fresh Blender 5.1.2's *Get Extensions* does not list it: after a sync, extensions.blender.org has no MCP
      extension (checked 2026-11-30, [UNSLOTH_MCP_ENGINES](research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
-   - The client's own hint still says *Get Extensions ▸ MCP* until the next client build after v0.2.22.
+   - v0.2.22's own hint still says *Get Extensions ▸ MCP*; the next client says Blender Lab's page (night n° 23,
+     unreleased).
 1. Install the build over the n18 build. The first time the Blender tools come on, they set themselves up again
    (about a minute: Lab's server replaces the community one).
 2. Open Blender. Preferences ▸ Assistant tools: **Test connection**.

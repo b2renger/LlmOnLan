@@ -302,7 +302,7 @@ prefs.blenderTest.addEventListener('click', async () => {
   const blender = r.blender === 'lab'
     ? `Blender’s MCP extension ✓ on port ${r.port}`
     : r.blender === 'community'
-    ? `Blender ✗ — the community BlenderMCP add-on is on port ${r.port}: LlmOnLan now uses Blender’s own MCP extension (Edit ▸ Preferences ▸ Get Extensions ▸ MCP). Turn the add-on off.`
+    ? `Blender ✗ — the community BlenderMCP add-on is on port ${r.port}: LlmOnLan now uses Blender’s own MCP extension (from blender.org/lab/mcp-server). Turn the add-on off.`
     : r.blender === 'other'
     ? `Blender ✗ — something else answers on port ${r.port} (another program, or the wrong port)`
     : `Blender ✗ — nothing listening on port ${r.port} (in Blender 5.1: install the MCP extension and allow online access, or fix the port)`;
@@ -1146,7 +1146,7 @@ function publishFarm() {
       searxngUrl: f.searxngUrl || null,
       ttsUrl: f.ttsUrl || null, ttsVoice: f.ttsVoice || 'af_heart', ttsModel: f.ttsModel || 'kokoro',
       extract: f.extract && f.extract.url && f.extract.key ? { url: f.extract.url, key: f.extract.key } : null,
-      classify: f.classify && f.classify.url && f.classify.key ? { url: f.classify.url, key: f.classify.key } : null,
+      classify: f.classify && f.classify.url && f.classify.key ? { url: f.classify.url, key: f.classify.key, maxItems: f.classify.maxItems ?? null } : null,
       stt: f.stt && f.stt.url && f.stt.key ? { url: f.stt.url, key: f.stt.key } : null,
       bus: f.bus && f.bus.ws ? { ws: f.bus.ws, mqtt: f.bus.mqtt || null, osc: f.bus.osc || null, auth: !!f.bus.auth } : null,
     }

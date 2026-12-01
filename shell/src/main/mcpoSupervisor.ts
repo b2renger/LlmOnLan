@@ -3,7 +3,7 @@
 // (`mcpo`) wrapping Blender Lab's MCP server (`blender-mcp`, BLENDER_LAB_MCP_PLAN,
 // the owner 2026-11-27: "use the 'official' blender lab MCP"), and OWUI consumes it
 // as an OpenAPI tool server, by env (configBridge.ts, BLENDER_TOOLS_ENV_PLAN). The
-// person owns the Blender side (Blender 5.1+, Get Extensions ▸ MCP, Allow Online
+// person owns the Blender side (Blender 5.1+, the MCP extension from blender.org/lab/mcp-server, Allow Online
 // Access: the extension starts its server itself); we own making OWUI turnkey —
 // flip the toggle and the Blender tools appear.
 //

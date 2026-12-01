@@ -4,7 +4,7 @@
 // farm/test/run.js and was measured against the real Laya (docs/research/ECOSYSTEM_RESEARCH_2026-09-27.md).
 import assert from 'node:assert/strict';
 import { classifyPart, itemsOf, stateOf, optionsOf, labelsFrom } from '../../../renderer/chat/graph/parts/classify.mjs';
-import { classifyItems, readAnswers } from '../../../renderer/chat/net/classify.mjs';
+import { classifyItems, readAnswers, itemCap, timeoutFor } from '../../../renderer/chat/net/classify.mjs';
 
 const listValue = (items) => ({ kind: 'json', data: { stories: items } });
 const app = (classify) => ({ farm: { get: () => ({ classify }) } });
@@ -203,6 +203,31 @@ export default (test) => {
     const base = { app: app({ url: 'http://farm:8891', key: 'kk' }), signal: new AbortController().signal };
     await assert.rejects(classifyPart.run(/** @type {any} */ ({ ...base, part: part({ options: 'only' }), inputs: { items: [listValue([{ title: 'x' }])] } })), /2 and 20/);
     await assert.rejects(classifyPart.run(/** @type {any} */ ({ ...base, part: part(), inputs: {} })), /Nothing to classify/);
+  });
+
+  test('classify: the cap is the farm\'s own (review 2026-11-29 L14): 300 items go to a farm that takes 500; past its cap, or 200 on a farm that does not say, refused before anything is sent', async () => {
+    const rows = (n) => listValue(Array.from({ length: n }, (_, i) => ({ id: i + 1, title: `t${i}` })));
+    let sent = 0;
+    const answer = async (_url, init) => {
+      const n = JSON.parse(init.body).items.length; sent += n;
+      return new Response(JSON.stringify({ answers: Array.from({ length: n }, () => ({ choice: 'ai', confidence: 0.9 })), ms: 1 }),
+        { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const run = (n, svc) => withFetch(answer, () => classifyPart.run(/** @type {any} */ ({
+      part: part(), inputs: { items: [rows(n)] }, app: app(svc), signal: new AbortController().signal,
+    })));
+    const v = await run(300, { url: 'http://farm:8891', key: 'kk', maxItems: 500 });
+    assert.deepEqual([sent, v.data.labels.length], [300, 300], 'a farm set to 500 takes 300');
+    await assert.rejects(run(501, { url: 'http://farm:8891', key: 'kk', maxItems: 500 }), /at most 500/);
+    await assert.rejects(run(201, { url: 'http://farm:8891', key: 'kk' }), /at most 200/, 'a farm of farm-v0.0.56 or older: 200, as it takes');
+    assert.equal(sent, 300, 'the refusals sent nothing');
+    assert.deepEqual([itemCap(null), itemCap({ maxItems: 0 }), itemCap({ maxItems: '900' }), itemCap({ maxItems: 900 })], [200, 200, 200, 900]);
+    // As long per item as 2 minutes gave 200: 1000 items on a CPU farm (166 ms each, measured) are not cut at 2 minutes.
+    assert.deepEqual([timeoutFor(1), timeoutFor(200), timeoutFor(1000)], [120000, 120000, 600000]);
+    const door = (await import('node:fs')).readFileSync(new URL('../../../renderer/chat/net/classify.mjs', import.meta.url), 'utf8');
+    assert.ok(door.includes('Number(o.timeoutMs) || timeoutFor(Array.isArray(o.items) ? o.items.length : 0)'), 'the door gives a call that long');
+    const agent = (await import('node:fs')).readFileSync(new URL('../../../renderer/chat/graph/parts/agent.mjs', import.meta.url), 'utf8');
+    assert.ok(agent.includes("if (items.length > itemCap(svc)) return { ok: false, error: t('parts.classifyTooMany', { n: items.length, max: itemCap(svc) }) };"), 'the Agent box\'s laya tool takes the same cap');
   });
 
   test('classify door: the contract is checked, a wrong count is not an answer', async () => {

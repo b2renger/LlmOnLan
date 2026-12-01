@@ -69,8 +69,8 @@ export function createGovernor(app) {
    * TICK snapshot, which does not move between two calls in the same frame, so five asks fired in
    * one `Promise.all` all saw the same free seat and all went out — five generations from one
    * client on a two-seat farm. The seat count is the FARM's arithmetic, not ours: a seat the
-   * snapshot still calls free may already be ours. So the lane is a single file, and a fan-out
-   * (the Computer panel's graph run) goes through `app.ask.queue`, which is serial by construction.
+   * snapshot still calls free may already be ours. So the lane is a single file. The Computer panel's
+   * graph run is serial by its own runner (`graph/runner.mjs`: deliberately not `app.ask.queue`).
    */
   const BACKGROUND_LIMIT = 1;
   const backgroundRoom = () => background.size < BACKGROUND_LIMIT;

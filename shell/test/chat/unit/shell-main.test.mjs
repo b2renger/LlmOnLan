@@ -2075,6 +2075,16 @@ export default (test) => {
     for (const env of [none, farmEnv]) assert.equal(env.WEBUI_NAME, undefined, 'Open WebUI keeps its own name (invariant #2)');
   });
 
+  test('the Blender install hint sends a person to Blender Lab\'s page: Get Extensions does not list the MCP extension (2026-11-30)', () => {
+    const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
+    const app = fs.readFileSync(path.join(SHELL, 'renderer', 'app.js'), 'utf8');
+    const hint = html.slice(html.indexOf('You only need to set up <strong>Blender</strong>'));
+    assert.ok(hint.length > 0 && hint.slice(0, 600).includes('blender.org/lab/mcp-server'), 'the Preferences hint names the page');
+    assert.ok(/drag its install button into Blender <strong>twice<\/strong>/.test(hint.slice(0, 600)), 'and its two drags');
+    assert.ok(!/Get Extensions<\/em>, search/.test(html) && !app.includes('Get Extensions ▸ MCP'), 'never the route that finds nothing');
+    assert.ok(app.includes('Blender’s own MCP extension (from blender.org/lab/mcp-server)'), 'Test connection says where it comes from');
+  });
+
   test('TST-15: the Blender tools listen on this computer only, with blender-mcp\'s telemetry off', () => {
     const src = fs.readFileSync(path.join(SRC, 'mcpoSupervisor.ts'), 'utf8');
     assert.ok(src.includes("const HOST = '127.0.0.1';"), 'mcpo defaults to 0.0.0.0, and execute_blender_code runs any code');

@@ -22,7 +22,7 @@ import { partFail, pickerRow, setPicked, failFromAsk } from './common.mjs';
 import { numberField, textField } from './fields.mjs';
 import { modelOptions, optionSig, modelFor, capsOf } from './instruction.mjs';
 import { fetchError, valueFromAnswer } from './fetch.mjs';
-import { classifyItems } from '../../net/classify.mjs';
+import { classifyItems, itemCap } from '../../net/classify.mjs';
 import { clampMaxTokens, promptTokensOf, MAX_TOKENS_CODE } from '../bind.mjs';
 import { trustedBudget } from '../../ctx/budget.mjs';
 import { ioDoor } from '../../projects/bridge.mjs';
@@ -35,7 +35,6 @@ export const DEFAULT_STEPS = 6;
 export const MAX_STEPS = 12;
 const CODE_TIMEOUT_MS = 10000;
 const PREVIEW = 4000;        // what the model sees of one input or one result (its sketch)
-const MAX_LAYA_ITEMS = 200;
 
 /** chat-lint rule 5: a literal map — what the face says a step is doing, per tool. */
 const DOING = {
@@ -260,7 +259,7 @@ async function runTool(/** @type {any} */ step, /** @type {any} */ c) {
       const from = c.steps[k - 1];
       const items = from && from.result && from.result.ok ? textsOf(from.result.value) : null;
       if (!items || !items.length) return { ok: false, error: t('parts.agentLayaFrom', { from: step.from }) };
-      if (items.length > MAX_LAYA_ITEMS) return { ok: false, error: t('parts.classifyTooMany', { n: items.length, max: MAX_LAYA_ITEMS }) };
+      if (items.length > itemCap(svc)) return { ok: false, error: t('parts.classifyTooMany', { n: items.length, max: itemCap(svc) }) };
       const options = (Array.isArray(step.options) ? step.options : []).map(String).filter(Boolean);
       if (options.length < 2 || options.length > 20) return { ok: false, error: t('parts.classifyBadOptions') };
       const out = await classifyItems({ url: svc.url, key: svc.key, items, instructions: String(step.question || ''), options, signal: c.input.signal });

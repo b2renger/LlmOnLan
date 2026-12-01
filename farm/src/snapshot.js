@@ -278,9 +278,11 @@ function buildSnapshot(config, health = {}, callerIp = null) {
         extract: (config.ocr?.enabled && health.extractUp && health.extractKey)
             ? plug(`http://${svcHost}:${config.ocr.port}`, health.extractKey)
             : null,
-        // The Laya decision service for the Computer's Classify box (null when off/down).
+        // The Laya decision service for the Computer's Classify box (null when off/down). `maxItems`: what one call
+        // takes (the service refuses more with 413), so a box refuses the same number before sending (review
+        // 2026-11-29 L14; a client of farm-v0.0.56 or older assumes 200).
         classify: (config.classify?.enabled && health.classifyUp && health.classifyKey)
-            ? plug(`http://${svcHost}:${config.classify.port}`, health.classifyKey)
+            ? { ...plug(`http://${svcHost}:${config.classify.port}`, health.classifyKey), maxItems: config.classify.maxItems }
             : null,
         // Speech to text (null when off/down): POST {url}/v1/audio/transcriptions, the OpenAI contract. The Computer's
         // Sound box, and Open WebUI's microphone and Call mode on the laptops (their AUDIO_STT_* follow these fields, so

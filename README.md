@@ -230,7 +230,7 @@ each person controls their own Blender.
 
 ### Set up Blender (your side, once)
 
-Three steps — enable the toggle, install Blender's own **MCP** extension (Blender 5.1+, *Get Extensions*), allow
+Three steps — enable the toggle, install Blender Lab's **MCP** extension (Blender 5.1+, from <https://www.blender.org/lab/mcp-server/>), allow
 online access — then ask the chat
 for a red cube. The **step‑by‑step walkthrough, the port setting, and the troubleshooting live in one
 place**: [`docs/GETTING_STARTED.md` ▸ Control Blender from the chat](docs/GETTING_STARTED.md#control-blender-from-the-chat-opt-in).
