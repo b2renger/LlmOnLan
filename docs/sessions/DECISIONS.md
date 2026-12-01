@@ -38,6 +38,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **Default taken, 2026-12-01** (n° 22's question 2, no answer by 02:00): **no plan** to make the laptops wait for a
+  quiet moment before Open WebUI restarts for a new farm service. Operators turn web search, voice, OCR, document
+  search and speech to text on outside a lesson (HUMAN_TESTS J22 step 3 says so).
 - **Default taken, 2026-11-30** (n° 20's question 3, no answer by 02:00): the approved LiteLLM bump stays at
   **1.108.19**, as approved 2026-11-27 (1.108.21 passed the same three checks in scratch on 2026-11-29, but is not taken).
 - **2026-11-27, the chat (16:04).** Day question 3 ("3 yes"): **"all that" is the three fixes**. The Computer's dots,
@@ -215,6 +218,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## Open WebUI, privacy, cloud
 
+- **Default taken, 2026-12-01** (n° 22's question 1, no answer by 02:00): **no picture from Unreal, Godot or Figma
+  goes to the farm** yet. [CREATIVE_APPS_MCP_PLAN](../plans/CREATIVE_APPS_MCP_PLAN.md) builds those apps with their
+  picture tools filtered, and Unreal stays hidden; `privacy.md` is unchanged.
+- **Default taken, 2026-12-01** (n° 22's question 3, no answer by 02:00): H1's step-by-step chain stays out of the
+  public repository **until 2026-12-07** at the earliest; the review keeps naming H1 and its fix only.
 - **2026-11-30, the chat (12:32).** The question after [UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md),
   "which apps do your classes open": **"Blender, Unreal, figma and godot write the plan to be implemented in future
   sessions"**. A plan puts Unreal, Godot and Figma beside Blender in Preferences ▸ Assistant tools. Future sessions
