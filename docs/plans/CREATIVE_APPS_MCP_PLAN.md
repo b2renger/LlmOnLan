@@ -40,7 +40,7 @@ a village square in Unreal, a Pong game in Godot.
 | **What the person turns on** | *Edit ▸ Plugins*: **Unreal MCP** and **All Toolsets**; *Editor Preferences ▸ Model Context Protocol ▸ Auto Start Server*; restart | the plugin from the AssetLib (Godot 4.5+), *Project Settings ▸ Plugins*; the **MCP** tab ▸ *Start Server* (*Auto Start*) | a design file in the desktop app, **Dev Mode** ▸ *Enable desktop MCP server*; a Dev or Full seat (Education plans included) |
 | **Address** | `http://127.0.0.1:8000/mcp`, streamable HTTP (and SSE) | `http://localhost:9080/mcp` | `http://127.0.0.1:3845/mcp`, streamable HTTP |
 | **Who can reach it** | loopback by default; requests whose `Origin` is not loopback are refused; no key | **every network interface** (`TCPServer.listen(_port)`, no address); `Access-Control-Allow-Origin: *`; a Bearer token only if turned on, off by default | 127.0.0.1; the docs say nothing on keys or origins |
-| **Tools** | a few search tools (`list_toolsets`, `describe_toolset(s)`, `call_tool`) in front of every toolset; results may hold images | 155, including `get-editor-screenshot`, `get-runtime-screenshot`, `execute-script`, `execute-editor-script`, and many writers | read tools, `get_screenshot` among them; "doesn't support writing to the canvas" |
+| **Tools** | a few search tools (`list_toolsets`, `describe_toolset(s)`, `call_tool`) in front of every toolset; results may hold images | 155, including `get_editor_screenshot`, `get_runtime_screenshot`, `compare_render_screenshots`, `execute_script`, `execute_editor_script` (read from its log, night n° 23), and many writers | read tools, `get_screenshot` among them; "doesn't support writing to the canvas" |
 
 Sources:
 - Unreal: Epic's *Unreal MCP in Unreal Editor*, the 5.8 and 5.9 pages.
@@ -75,17 +75,23 @@ Sources:
      - **A computer whose Windows firewall is off** (this one, every profile) shows no prompt and blocks nothing, so
        step 4's *Cancel* does not protect it; the Preferences warning must not rely on it.
      - Stopped there: the server was open, without a token, to the school network for about 4 minutes (the session's
-       mistake). Not done: Open WebUI pointed at it, the tool names. A next try runs Godot where nothing else can
-       reach it, or only with its token proven on first.
+       mistake). Not done: Open WebUI pointed at it. A next try runs Godot where nothing else can reach it, or only
+       with its token proven on first.
+     - **Why the settings file was ignored:** a project's `user://` is `%APPDATA%\Godot\app_userdata\<project>` even
+       for a self-contained Godot; the plugin wrote its own defaults there (`auth_enabled=false`, port 9080).
+     - **The tool names**, from the plugin's own log (`mcp_server.log`, *Tool registered*): **155**, with underscores,
+       not the hyphens this plan wrote. Pictures: `get_editor_screenshot`, `get_runtime_screenshot`,
+       `compare_render_screenshots`. Code: `execute_script`, `execute_editor_script`. Step 5's list is therefore
+       `!get_editor_screenshot,!get_runtime_screenshot,!compare_render_screenshots` (a bare `!screenshot` would miss
+       the last, which ends in *screenshots*).
    - **The six Open WebUI points, read in the 0.13.3 bundle's own source** (the release's `owui-sidecar-win32-x64`,
      night n° 23):
      1. Streamable HTTP only: `utils/mcp/client.py:12, 140` (`streamable_http_client`). Holds.
      2. `auth_type`: `none`, `bearer`, `session`, `system_oauth`, `oauth_2.1`, `oauth_2.1_static`. Holds.
      3. **`function_name_filter_list` is an allow-list unless an entry starts with `!`**
         (`utils/tools.py:254-260`, `utils/misc.py` `is_string_allowed`). A bare name keeps ONLY the tools it names, and
-        a match is by the name's end (`endswith`). So step 5 writes `!get-editor-screenshot,!get-runtime-screenshot`
-        (or `!screenshot`, which blocks every tool whose name ends so), never the bare names: those would leave the
-        screenshot tools as the only ones. **This corrects step 5.**
+        a match is by the name's end (`endswith`). So step 5 writes each with a leading `!` (the names: below),
+        never the bare names: those would leave the screenshot tools as the only ones. **This corrects step 5.**
      4. An image in a tool's result is attached so the model sees it: `utils/middleware.py:833-899`. Holds.
      5. A server that fails to connect is logged, an error event goes to the chat, and the chat goes on:
         `utils/middleware.py` (`except Exception`, `event_emitter(… 'error': True …)`, `continue`). Holds.

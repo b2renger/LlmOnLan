@@ -28,7 +28,17 @@ commit so the history records that a feature was tested + documented before it w
 - **The plan is corrected** (step 0's record): the token the plan relies on is not proven, and the firewall prompt
   does not exist on a computer whose firewall is off. A memory note for later sessions: check a started server's real
   sockets within seconds.
-- Not done: Open WebUI pointed at it, the tool names.
+- **Afterwards (03:24–03:26, the advisor's checks):**
+  - no process had any of the four Godot PIDs as its parent;
+  - Godot wrote outside scratch: **`%APPDATA%\Godotpp_userdata\lolmcp\`** (`mcp_server.log`, `mcp_settings.cfg`,
+    `mcp_tool_state.cfg`, `objectdb_snapshots`), 03:17–03:20. That is why my file was ignored: a project's `user://`
+    is there even for a self-contained Godot. Left in place; the owner may delete the folder;
+  - the plugin's own log covers only the second start (03:20–03:21, overwritten): *Server started on port 9080*, and
+    no request line after it. Whether it logs requests at its default level is not known, so the first start's
+    minutes stay unknown;
+  - its 155 tool names (underscores, not the plan's hyphens; the plan corrected): pictures `get_editor_screenshot`,
+    `get_runtime_screenshot`, `compare_render_screenshots`; code `execute_script`, `execute_editor_script`.
+- Not done: Open WebUI pointed at it.
 - **The six Open WebUI points, read in the 0.13.3 bundle's source instead** (no server started): five hold as the plan
   says. **Point 3 does not:** `function_name_filter_list` is an allow-list unless an entry starts with `!`, and it
   matches by the name's end (`utils/misc.py` `is_string_allowed`). The plan's step 5, *the tools kept out*, with bare
