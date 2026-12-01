@@ -584,6 +584,11 @@ names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing picture
 - **Step 4:** the page has the screenshot's parts, colours and texts. Night n° 12 measured Qwen3.6 near identical on a
   simple page, looser on a dense one.
 - **Step 5:** the chat says the model does not see pictures; nothing is added to the project.
+- **Run 2026-12-01 by the session** (03:35, the packaged `0.2.22+n23` on a scratch profile, the scratch farm with
+  `qwen3-vl:2b`, the coding agent's v0.2.22 runtime; DEVLOG): steps 1–2 as expected (`refs/panel.jpg`, the sentence,
+  the empty state); step 3's step log *→ read_image refs/panel.jpg ✓*, and asked which model the picture shows under
+  SERVING it answered *qwen3:8b*, which only the picture says. Not run: a page built from it (a 2B model; yours on
+  Qwen3.6).
 - [ ] Done · Found:
 
 ### A34 ★ Annotate the page, and the agent changes it (VIBE_ANNOTATE)
@@ -602,6 +607,10 @@ as A33 (Qwen3.6), A33's project with its page, 5 minutes. *Was:* new (2026-12-01
 - **Step 2:** the bar closes; the chat shows your words with *The marked screenshot of the page is
   refs/annotations/<date>-<time>.jpg …*; the Files list shows that file; the step log shows *read_image* on it.
 - **Step 3:** the page changed as asked (write down what it got right). The marks are still there, until **Clear**.
+- **Run 2026-12-01 by the session** (03:37, the same rig as A33's run): one rectangle on a known page, Send: the
+  picture `refs/annotations/20261201-033748.jpg` (406×300) read back with red on the rectangle's edges and the page's
+  green inside, the layer closed, the message sent; the step log *→ read_image refs/annotations/… ✓*. Then the 2B
+  model ran out of room (*The answer stopped early …*): the page change is yours to judge, on Qwen3.6.
 - [ ] Done · Found:
 
 ### A10 Code, pictures and files

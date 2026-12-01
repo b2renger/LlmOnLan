@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (03:41) — Night n° 23: A33 and A34 run by the session on the packaged client `0.2.22+n23`
+
+- **The build:** `LlmOnLan-Setup-0.2.22+n23-windows-x64.exe` (03:34, from `a5acd60`); its `app.asar` holds
+  `captureSelf`, the hand-over, *annotSentence*, the Blender hint and `lol:studio:capture`; Electron 45.5.0.
+- **The rig:** `win-unpacked` on a scratch profile (`--user-data-dir`), its `sidecar` a junction to v0.2.22's sidecar
+  in scratch (no download), seeded settings (a scratch data folder, `manualPeers` the scratch farm, no scan, no
+  auto-update), a private discovery group, `LOL_DSH_DIR` the v0.2.22 agent runtime in scratch, CDP on 9377, n° 22's
+  occlusion flags. The scratch farm copy on `qwen3-vl:2b` (LiteLLM 1.108.19).
+- **Preferences:** the Blender hint reads *open Blender Lab's page blender.org/lab/mcp-server and drag its install
+  button into Blender twice …*.
+- **A33:** a project, n° 22's J22 panel screenshot pasted: `refs/panel.jpg`, the sentence, the empty state's help.
+  Sent with *which model name does it show under SERVING?*: the step log *→ read_image refs/panel.jpg ✓* (twice; the
+  model also tried `read`, refused as binary), and the answer **qwen3:8b**, in 65 s.
+- **A34**, through the real preload and `index.ts` handler (the harness has its own):
+  - a known page written into the project, Annotate, a rectangle by pointer events, a comment, Send;
+  - `refs/annotations/20261201-033748.jpg`, 406×300: red on the edges (113 and 119 above the other channels), the
+    page's `[200, 239, 208]` inside; the layer closed, the message sent;
+  - *→ read_image refs/annotations/… ✓*, then the 2B model ran out of room (*The answer stopped early — The model ran
+    out of room …*): a small model's limit; the change itself is the owner's A34 on Qwen3.6.
+  - My first try mounted nothing: the script reloaded the Preview before the panel's file list had the page (*There is
+    no index.html yet*), a rig-timing slip, not the product's; run again with the frame up.
+- **Stopped:** the window's close left the app running (it keeps running in the background); its 8 processes (the
+  app, its Open WebUI, the agent) stopped by PID, none left.
+
 ## 2026-12-01 (03:34) — Night n° 23: the full suites on the final client tree; Open WebUI's pin checked
 
 - **`test:chat`** (03:14): **2029 passed, 0 failed, 1 skipped**, lint 0 (2015 at 02:18; the 14 new unit tests).
