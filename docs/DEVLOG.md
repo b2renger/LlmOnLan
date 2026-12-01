@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (02:07) — Night n° 23: review 2026-11-29 L5, Document search's first install from the panel as a job
+
+- **The defect (review L5):** Document search's descriptor had no `installed`, so `FarmService.installed` answered
+  `true` whatever was on disk and `up.js` `pluginToggle` took the quick path: turned on from the panel before its
+  first install, the request stayed open for the whole llama.cpp and model download, with no bar.
+- **The fix:** `installed: (c) => embed.ready(c)` (`farm/src/plugins/registry.js`), the check its `early` and `late`
+  flags already use. The presets' dry run does not list Document search, so `pluginToggle` is its only reader.
+- **The test** (`run.js`, *Review 2026-11-29 L5*): the real descriptor, with `llamacpp.binDir` an empty temp folder
+  (nothing of the farm's own build or models touched; `ensureEmbed` finds no `llama-server` and declines, so nothing
+  downloads). `pluginToggle` opens a job for `embed`, the bar's first step is *Document search: preparing …*, the job
+  ends red. **Mutation-checked:** without the line, it fails (307 passed, the L5 case FAIL); with it, **308/308**.
+- **What the bar shows past that step:** llama.cpp's own messages (`fetching <asset>`, then the asset with its percent),
+  then *document search model* with its percent: the same `onProgress` the llama.cpp engine's switch already shows.
+  No bytes (`downloadGguf` reports a percent). Not run on a real download tonight.
+- **Docs:** `farm.md` (the *When* of a plugin's first install, now in farm-v0.0.56 with this addition unreleased),
+  GETTING_STARTED (Document search among the job installs, and one sentence the operator reads: turn plugins on outside
+  a lesson, since each of five makes every laptop restart Open WebUI once, about 13 s; n° 22's finding, until now only
+  in HUMAN_TESTS J22), plans ▸ Now.
+
 ## 2026-11-30 (14:08) — Release client v0.2.22 and Farm app farm-v0.0.56 (by day, the session, on the owner's go of 12:32)
 
 - **The tags,** 13:31, from `main` with `scripts/release.mjs` in `shell/` and `farm-app/`:

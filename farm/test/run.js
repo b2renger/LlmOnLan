@@ -4988,6 +4988,31 @@ test('PLUGIN_PROGRESS: an installed plugin turns on, and any plugin turns off, a
     assert.equal(jobs.jobView(), null, 'no job opened');
 });
 
+test('Review 2026-11-29 L5: Document search not on disk turns on from the panel as a job, its first step on the bar', async () => {
+    const { makeJobs, pluginToggle } = require('../src/commands/up');
+    const { DESCRIPTORS } = require('../src/plugins/registry');
+    // The real descriptor. An empty llama.cpp folder makes it "not on disk" without touching the farm's own build or
+    // models: ensureEmbed finds no llama-server there and declines, so nothing is downloaded.
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-l5-'));
+    try {
+        const config = { llamacpp: { binDir: empty }, embed: { enabled: true, port: 8994 }, proxy: { host: '127.0.0.1' } };
+        const svc = new FarmService(DESCRIPTORS.find((d) => d.id === 'embed'));
+        assert.equal(svc.installed(config), false, 'nothing on disk: not installed');
+        const jobs = makeJobs({ logger: { ok() {}, err() {}, step() {}, warn() {} } });
+        const runtime = { log: { step() {}, warn() {}, ok() {}, err() {}, childPrefix: () => () => {} }, pluginKey: () => 'k' };
+        const seen = [];
+        const r = pluginToggle(jobs, svc, true, config, async (on, progress) => {
+            const res = await svc.start(config, runtime, (m, p, b) => { seen.push(m); progress(m, p, b); });
+            return res.ok ? { ok: true, enabled: true, message: res.message } : { ok: false, error: 'Document search did not come up.' };
+        });
+        assert.equal(r.started, true, `a job, not the quick path that holds the request for the whole download: ${JSON.stringify(r)}`);
+        assert.equal(r.job.plugin, 'embed');
+        await new Promise((res) => setTimeout(res, 20));
+        assert.ok(seen.length && /^Document search: preparing /.test(seen[0]), `the bar's first step is the plugin's own: ${seen[0]}`);
+        assert.deepEqual([jobs.jobView().done, jobs.jobView().ok], [true, false], 'no llama-server there: it ends red');
+    } finally { fs.rmSync(empty, { recursive: true, force: true }); }
+});
+
 test('PLUGIN_PROGRESS: a failed install ends the job red, naming the step that failed', async () => {
     const { makeJobs, pluginToggle } = require('../src/commands/up');
     const jobs = makeJobs({ logger: { ok() {}, err() {}, step() {}, warn() {} } });

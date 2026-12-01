@@ -195,9 +195,11 @@
     1–60 min, the workshop setting — alone it applies live, no restart); Ollama download/offer/stop/delete/Make default;
     the plugin switches and the Blender fleet recommendation; and the clients with their seats. Long operations run as one
     job whose progress the panel polls.
-    - **A plugin's first install is such a job** (PLUGIN_PROGRESS_PLAN, 2026-11-28, not released yet):
+    - **A plugin's first install is such a job** (PLUGIN_PROGRESS_PLAN, 2026-11-28, in farm-v0.0.56):
       - **When:** turning on a plugin that is not installed (its venv, and for Classify Laya's weights:
-        `classify.ready()`). `up.js` `pluginToggle` decides outside `serialize`, which `runJob` takes itself.
+        `classify.ready()`; for Document search llama.cpp's build and its model, `embed.ready()`, since review
+        2026-11-29 L5, unreleased). `up.js` `pluginToggle` decides outside `serialize`, which `runJob` takes itself.
+        The message bus installs nothing, so it never needs a job.
       - **What the bar shows:** each step the install takes (`FarmService.start` passes the job's `progress` into the
         plugin's ensure), and pip's bytes per file (`plugins/progress.js` `pipInstall`, pip's `--progress-bar raw`).
         An install that lists pip itself (each plugin's first, `-U pip`) runs quiet: it runs on the venv's own pip,

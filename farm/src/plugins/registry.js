@@ -136,6 +136,8 @@ const DESCRIPTORS = [
         logSkip: / slot +(get_availabl|launch_slot_|release): /,
         early: (c) => embed.ready(c),
         late: (c) => !embed.ready(c),
+        // Not on disk: turned on from the panel, it installs as a job with its bar (review 2026-11-29 L5).
+        installed: (c) => embed.ready(c),
         enabled: (c) => !!(c.embed && c.embed.enabled === true),
         port: (c) => c.embed.port,
         makeCtx: (c, rt) => ({ key: rt.pluginKey('embed', farmPassword(c)) }),
