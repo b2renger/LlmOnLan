@@ -17,6 +17,12 @@ commit so the history records that a feature was tested + documented before it w
   with a fake vLLM in WSL; *no other folder got the farm's marker* (production's `~/lol-vllm` keeps its one).
 - Its stopped-503 checks pass, so plans ▸ Later's *vllm-lifecycle's stopped-503 assertions follow the new code* was
   stale: struck.
+- **Test hygiene, the CRLF fixture** (plans ▸ Later; `shell/test/unit.js`, not packaged): its function extractor looks
+  for `
+}
+`, which a CRLF copy of `app.js` hides (DEVLOG 2026-11-26). It now reads the text with LF endings first;
+  a check cuts `seedDateLine` from a CRLF copy and compares. **36 passed**; mutation-checked (without the line, the
+  check fails). Neither build changes: `shell/test` is not in `app.asar`.
 
 ## 2026-12-01 (04:02) — Night n° 23: the class rehearsal
 
