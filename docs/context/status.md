@@ -55,6 +55,25 @@ shorter (FARM_START step 3); the built-ins read their weights with `prefetch`, ~
 start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open WebUI stays at 0.13.3:** 0.13.4 would drop the Blender tools
 ([BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md), approved by the owner 2026-11-26, not built yet).
 
+**Not released yet, night n° 23 (2026-12-01; the local builds `0.2.22+n23`, 03:34, `a5acd60`, and `0.0.56+n23`, 03:44,
+`aa55d8b`; [summary](../sessions/2026-12-01-n23.md)):**
+- **Farm app:** llama.cpp b12774 (Document search too: every GPU farm downloads it once), LiteLLM 1.108.19, Document
+  search's first install as a job (review L5), the Classify cap advertised (L14). HUMAN_TESTS **J23** first, outside a
+  lesson, after the Spark's `llamacpp-b12774` CI build.
+- **Client:**
+  - the Blender hint (Blender Lab's page), one Preview and LAN-share call at a time (L7), the Classify cap (L14);
+  - **a picture pasted in a project chat reaches the coding agent** (PICTURE_TO_PAGE), which needs the owner's yes to
+    its `privacy.md` line before it ships;
+  - **Annotate on the Preview** (VIBE_ANNOTATE; its line is in).
+  - HUMAN_TESTS **A33**, **A34**, each run once by the session on the packaged build and, for the model's work, on
+    Qwen3.6 through a scratch farm.
+- **Tested:**
+  - farm 308/308, the lifecycle suite 184/184, the Farm app 13 + 3;
+  - `test:chat` 2029 + lint, `test:unit` 36;
+  - the harness 429 passed, 1 failed in its full run (`h0-no-real-lol`, its pinned preload shape lacked `capture`:
+    updated, passed alone);
+  - the rehearsal clean.
+
 **Client v0.2.22 and Farm app farm-v0.0.56** (2026-11-30, by day, cut by the session on the owner's go of 12:32: "you
 can run most of the tests by yourself … If everything is ok we shall cut a release"; DECISIONS).
 - **What they bring:** nights n° 17 to 20 below.
