@@ -945,6 +945,52 @@ export default (test) => {
     } finally { await studio.dispose(); }
   });
 
+  test('studio: two Previews asked at once start one server, the remembered port its own (review 2026-11-29 L7)', async () => {
+    const r = rig();
+    try {
+      fs.writeFileSync(path.join(r.dir, 'index.html'), '<h1>page</h1>');
+      // The panel asks at every refresh: two refreshes inside the first start's few milliseconds.
+      const [a, b] = await Promise.all([r.studio.serve(PID), r.studio.serve(PID)]);
+      assert.equal(a.ok, true, JSON.stringify(a));
+      assert.equal(b.url, a.url, `one server, not two (the first left open): ${a.url} ${b.url}`);
+      const kept = JSON.parse(fs.readFileSync(path.join(r.data, 'lol-studio', 'preview-ports.json'), 'utf8'));
+      assert.equal(kept[PID], Number(new URL(a.url).port), 'the port remembered is the one the page has');
+      assert.equal((await r.studio.serve(PID)).url, a.url);
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: a LAN share turned on then off at once ends off, its port closed; on twice keeps one listener (review 2026-11-29 L7)', async () => {
+    const data = tmp('share-race');
+    const root = path.join(data, 'LOL Studio Projects');
+    fs.mkdirSync(path.join(root, PID), { recursive: true });
+    fs.writeFileSync(path.join(root, PID, 'index.html'), '<h1>shared</h1>');
+    const studio = S.createStudio({
+      dataDir: () => data, projectsRoot: () => root, farm: () => null, runtime: () => null, emit: () => {},
+      lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] },
+    });
+    try {
+      const [on, off] = await Promise.all([studio.share(PID, true), studio.share(PID, false)]);
+      assert.equal(on.ok, true);
+      assert.deepEqual(off.urls, []);
+      assert.deepEqual((await studio.serve(PID)).lan, [], 'the person turned it off last: not shared');
+      const port = new URL(on.urls[0]).port;
+      await sleep(50);
+      await assert.rejects(get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}` }), 'nothing listens on the LAN');
+      const [x, y] = await Promise.all([studio.share(PID, true), studio.share(PID, true)]);
+      assert.deepEqual(y.urls, x.urls, 'one listener');
+      // A start still in flight when the window goes is closed with the rest, not left behind.
+      await studio.share(PID, false);
+      const late = studio.share(PID, true);
+      await studio.dispose();
+      const last = await late;
+      assert.equal(last.ok, true);
+      const lp = new URL(last.urls[0]).port;
+      await sleep(50);
+      await assert.rejects(get(`http://127.0.0.1:${lp}/`, { host: `192.0.2.10:${lp}` }), 'closed by dispose');
+      assert.deepEqual((await studio.serve(PID)).lan, [], 'and forgotten');
+    } finally { await studio.dispose(); }
+  });
+
   test('studio: a bundled skill nobody edited is refreshed when the app brings a newer one; an edited one, or a person\'s own, is left', () => {
     const bundled = tmp('bundled');
     const dir = tmp('skills');

@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (02:12) — Night n° 23: review 2026-11-29 L7, a project's Preview and LAN share one call at a time
+
+- **L7 as filed:** `studio.ts` `serve` read its map, awaited `fileServer`, then wrote the map, so two refreshes of
+  the panel inside the first start's milliseconds started two servers (the first never closed) and flipped the
+  remembered port. **Reproduced** by a new test (02:08): ports 55618 and 55619 for one project.
+- **The same shape in `share`, and worse** (the advisor's pointer, 02:03): `share(id, true)` then `share(id, false)`
+  while the first listen was pending: the off found nothing to close, then the on landed. **Reproduced** (02:08): the
+  project stayed shared on the LAN after the off. *Reach today:* the panel disables its Share button while its call is
+  pending (`project-panel.mjs:530-532`), so a person's double click does not get there; the fix is the API's own
+  guard.
+- **The fix:** `inTurn(id, fn)`, one promise chain per project that `serve` and `share` both take, in the order they
+  came (the farm's `serialize`, per project). `dispose` waits for a start in flight before closing everything, so a
+  listener that lands after the window went is not left open. One failed start does not block the next (its tail
+  swallows the rejection; the caller still gets it).
+- **Tests** (`studio.test.mjs`, two new): two `serve` at once give one URL and the remembered port is that one; on and
+  off at once end off with the port closed, on twice keeps one listener, a start in flight at `dispose` is closed.
+  **Mutation-checked** (02:10): without `dispose`'s wait, the second fails (*closed by dispose*); with `inTurn` not
+  chaining, both fail. Studio file **58/58**.
+- **Docs:** `client.md` (the Preview paragraph), plans ▸ Later ▸ LOL Vibe polish.
+
 ## 2026-12-01 (02:07) — Night n° 23: review 2026-11-29 L5, Document search's first install from the panel as a job
 
 - **The defect (review L5):** Document search's descriptor had no `installed`, so `FarmService.installed` answered

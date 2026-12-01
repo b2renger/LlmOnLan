@@ -508,8 +508,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     the gate's counts after real classes show refusals.
 - **LAN model sharing between farms** (multi-user 4.1). **L**.
 - **LOL Vibe polish:**
-  - one Preview server per project even when two `serve()` overlap (review 2026-11-29 L7: the first is left open and
-    the remembered port flips; keep the pending promise per project, as `mcpoSupervisor` `ensureInstalled` does);
+  - ~~one Preview server per project even when two `serve()` overlap (review 2026-11-29 L7: the first is left open and
+    the remembered port flips; keep the pending promise per project, as `mcpoSupervisor` `ensureInstalled` does);~~
+    **built night n° 23 (2026-12-01), unreleased:** one chain per project for `serve` and `share`, which had the same
+    race and a worse one (a LAN share turned off while it was starting stayed on, reproduced); `dispose` waits for a
+    start in flight. Two tests, each mutation-checked;
   - the Classify box's item cap from the farm's own `classify.maxItems` (review 2026-11-29 L14: 200 in the client
     whatever the farm says), and `net/governor.mjs:72-73`'s stale comment on `app.ask.queue`;
   - publish the farm on every change in the Open WebUI build (D-C3);

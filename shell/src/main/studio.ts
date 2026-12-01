@@ -407,6 +407,17 @@ export function createStudio(deps: StudioDeps) {
     let starting: Promise<void> | null = null;   // a runtime start in flight (prompt: one at a time)
     const servers = new Map<string, { server: http.Server; url: string }>();
     const shared = new Map<string, { server: http.Server; urls: () => string[] }>();
+    // A project's listeners start and stop one at a time (review 2026-11-29 L7). Each call read its map, awaited a
+    // listen, then wrote the map: two Previews at once left the first server open, and a LAN share turned off while it
+    // was starting stayed on. `inTurn` chains the calls per project, in the order they came.
+    const turns = new Map<string, Promise<void>>();
+    const inTurn = <T>(id: string, fn: () => Promise<T>): Promise<T> => {
+        const p = (turns.get(id) || Promise.resolve()).then(fn);
+        const tail = p.then(() => undefined, () => undefined);
+        turns.set(id, tail);
+        void tail.then(() => { if (turns.get(id) === tail) turns.delete(id); });
+        return p;
+    };
 
     const homeOf = () => path.join(deps.dataDir(), 'lol-studio', 'dsh');
     let pruned = false;   // the old session logs, once per start (pruneSessions)
@@ -696,26 +707,28 @@ export function createStudio(deps: StudioDeps) {
         async serve(projectId: string): Promise<{ ok: true; url: string; lan: string[] } | StudioErr> {
             const idv = validateId(projectId);
             if (!idv.ok) return err('E_ARGS', 'bad arguments');
-            const root = deps.projectsRoot();
-            if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
-            const lan = shared.has(idv.id) ? shared.get(idv.id)!.urls() : [];
-            const had = servers.get(idv.id);
-            if (had) return { ok: true, url: had.url, lan };
-            // The same port as last time (review 2026-11-15 M2): a page's localStorage is per origin, and a new port at
-            // each start lost what a student's page had kept. Remembered per project in DATA_DIR/lol-studio.
-            const portsFile = path.join(deps.dataDir(), 'lol-studio', 'preview-ports.json');
-            const readPorts = (): Record<string, number> => {
-                try { const o = JSON.parse(fs.readFileSync(portsFile, 'utf8')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; }
-            };
-            const want = readPorts()[idv.id];
-            const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], agentPageExtras, want);
-            if (want !== port) {
-                // Read again after the await: another project's Preview may have written its own port meanwhile.
-                try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
-            }
-            const url = `http://127.0.0.1:${port}/`;
-            servers.set(idv.id, { server, url });
-            return { ok: true, url, lan };
+            return inTurn(idv.id, async () => {
+                const root = deps.projectsRoot();
+                if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
+                const lan = shared.has(idv.id) ? shared.get(idv.id)!.urls() : [];
+                const had = servers.get(idv.id);
+                if (had) return { ok: true, url: had.url, lan };
+                // The same port as last time (review 2026-11-15 M2): a page's localStorage is per origin, and a new port at
+                // each start lost what a student's page had kept. Remembered per project in DATA_DIR/lol-studio.
+                const portsFile = path.join(deps.dataDir(), 'lol-studio', 'preview-ports.json');
+                const readPorts = (): Record<string, number> => {
+                    try { const o = JSON.parse(fs.readFileSync(portsFile, 'utf8')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; }
+                };
+                const want = readPorts()[idv.id];
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], agentPageExtras, want);
+                if (want !== port) {
+                    // Read again after the await: another project's Preview may have written its own port meanwhile.
+                    try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
+                }
+                const url = `http://127.0.0.1:${port}/`;
+                servers.set(idv.id, { server, url });
+                return { ok: true as const, url, lan };
+            });
         },
 
         /**
@@ -726,19 +739,21 @@ export function createStudio(deps: StudioDeps) {
         async share(projectId: string, on: boolean): Promise<{ ok: true; urls: string[] } | StudioErr> {
             const idv = validateId(projectId);
             if (!idv.ok) return err('E_ARGS', 'bad arguments');
-            const had = shared.get(idv.id);
-            if (!on) {
-                if (had) { shared.delete(idv.id); had.server.close(); }
-                return { ok: true, urls: [] };
-            }
-            const root = deps.projectsRoot();
-            if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
-            if (had) return { ok: true, urls: had.urls() };
-            const addresses = deps.lan?.addresses || lanAddresses;
-            const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses);
-            const urls = () => addresses().map((a) => `http://${a}:${port}/`);
-            shared.set(idv.id, { server, urls });
-            return { ok: true, urls: urls() };
+            return inTurn(idv.id, async () => {
+                const had = shared.get(idv.id);
+                if (!on) {
+                    if (had) { shared.delete(idv.id); had.server.close(); }
+                    return { ok: true as const, urls: [] as string[] };
+                }
+                const root = deps.projectsRoot();
+                if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
+                if (had) return { ok: true as const, urls: had.urls() };
+                const addresses = deps.lan?.addresses || lanAddresses;
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses);
+                const urls = () => addresses().map((a) => `http://${a}:${port}/`);
+                shared.set(idv.id, { server, urls });
+                return { ok: true as const, urls: urls() };
+            });
         },
 
 
@@ -809,6 +824,7 @@ export function createStudio(deps: StudioDeps) {
         async dispose(): Promise<void> {
             finish('stopped');
             await stopRuntime();
+            await Promise.all(turns.values());   // a listener still starting lands first, then goes with the rest
             for (const s of servers.values()) s.server.close();
             servers.clear();
             for (const s of shared.values()) s.server.close();
