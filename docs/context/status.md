@@ -3,11 +3,11 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-01) — released: client `v0.2.23` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.57`
+## Build status (2026-12-01) — released: client `v0.2.23` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.58`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
@@ -54,6 +54,16 @@ cleaned it); Install and Update vLLM put in FlashInfer's precompiled kernels on 
 shorter (FARM_START step 3); the built-ins read their weights with `prefetch`, ~16 s off a cold start (step 4); vLLM's
 start begins before LiteLLM and the other plugins, ~10 s sooner (step 1). **Open WebUI stays at 0.13.3:** 0.13.4 would drop the Blender tools
 ([BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md), approved by the owner 2026-11-26, not built yet).
+
+**Farm app farm-v0.0.58** (2026-12-01, by day, cut by the session on the owner's go of 13:25: "pushed the fix, pull and
+adjust to cut a new release for testing"; DECISIONS). One fix, `ec4027b`, found and checked on spark-59f9 by the owner's
+Claude there: **vLLM starts on a DGX Spark again.** vLLM wants `--gpu-memory-utilization` (0.92 by default) of the
+memory free before it starts, and on unified memory CUDA's free memory leaves out Linux's page cache, so on farm-v0.0.57
+every switch to vLLM failed with *Engine core initialization failed* unless the box had just booted. The farm passes
+`0.01` on unified memory beside its pool in bytes (`vllm.js` `UNIFIED_UTIL`); a discrete GPU's command line is
+unchanged, so the PRO 6000's vLLM keeps running through the update; the panel names that cause in plain words.
+HUMAN_TESTS **L5** first, on spark-59f9. Farm suite 308/308 on Windows; on the Spark 301 with the same 3
+platform-only failures before and after the fix (DEVLOG 2026-12-01 12:20).
 
 **Client v0.2.23 and Farm app farm-v0.0.57** (2026-12-01, by day, cut by the session on the owner's go of 10:13: "go,
 cut the release"; DECISIONS). Night n° 23's work ([summary](../sessions/2026-12-01-n23.md); its local builds

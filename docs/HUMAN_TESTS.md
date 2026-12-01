@@ -56,6 +56,7 @@ The owner released these builds for a phase of human testing (2026-11-09): ★ m
 | 6 | The next release (2026-11-13's batch) | **A24** (client), **K16** (Farm app) | about 25 min | the usage report, the panel's token delay, the wizard's timeouts, the OCR stop and its caps (200 pages, 100 MB), none run in an app yet |
 | 7 | The next releases, farm-v0.0.56 and client v0.2.22 (nights n° 17–19) | **A32**, **A31**, **J22**, **J21** step 2 again; done: **J20** (passed), **A30** (but step 4) | about 35 min, + the download | the three fixes the owner held them for (2026-11-27): the Computer's dots, Blender Lab's MCP with its screenshots, a plugin's first install on the panel's bar |
 | 8 | Released 2026-12-01: client v0.2.23 and farm-v0.0.57 (night n° 23) | client: **A33**, **A34**, and A31's step 0 hint (Preferences ▸ Assistant tools: Blender Lab's page and its two drags, 1 min); Farm app: **J23** (after the Spark workflow's run; Document search's first install as a job was run on a scratch farm, DEVLOG 2026-12-01) | about 25 min, + the downloads | a picture to a page and Annotate, the coding agent's two picture paths (both `privacy.md` lines in, the owner's yes 2026-11-27 and 2026-12-01); llama.cpp b12774 and LiteLLM 1.108.19; Document search's first install as a job; the Classify cap from the farm |
+| 9 | Released 2026-12-01: farm-v0.0.58 (the Spark's vLLM fix) | Farm app on spark-59f9: **L5** | about 10 min, + the update | every switch to vLLM on the Spark failed on farm-v0.0.57; fixed and checked on the Spark with a scratch farm, never from the released app. The PRO 6000's vLLM keeps running through this update (its command line is unchanged on a discrete GPU, a farm test) |
 
 **Proposed off the ★:** I5 (the MiniLM path is the fallback of a folder that never met document search); J1 (vLLM has
 been installed on the PRO 6000 since about 2026-10-12, how is not recorded: the owner's question 12); J2–J4
@@ -2656,7 +2657,7 @@ fills, write it on *Found*: the library entry then says *draft on 16 GB and up*.
 ## L. The DGX Spark
 
 **Machine:** a DGX Spark, with a screen. **Build:** the Farm app's Linux arm64 AppImage of the release under test (L3
-needs farm-v0.0.49+, L4 farm-v0.0.51). L1–L3 never ran on a Spark.
+needs farm-v0.0.49+, L4 farm-v0.0.51, L5 farm-v0.0.58). L1–L3 never ran on a Spark.
 
 ### L1 The AppImage runs and serves
 *Proves:* the Spark can be a farm from the app. *Was:* RIG_CHECKLIST "DGX Spark".
@@ -2715,6 +2716,29 @@ Move here's question says it will copy. *Was:* new (review 2026-11-05).
 Balanced says *not your 30*, LOL Vibe *not your 10*, Computer *not your 20*; Documents covers your 5. Step 3:
 `<root>/hf` is a link to `<folder>/vllm/hf`, vLLM serves again from there, the old copy is gone, `.lol-storage` is in
 the folder. Write down the times.
+- [ ] Done · Found:
+
+### L5 ★ vLLM starts on a Spark that has been up a while (farm-v0.0.58)
+*Proves:* the fix for vLLM's start gate (DEVLOG 2026-12-01 12:20). On farm-v0.0.57 every switch to vLLM on
+spark-59f9 failed with *Engine core initialization failed* and fell back to Ollama: vLLM wants 0.92 of the memory free
+to CUDA before it starts, and on a Spark that leaves out Linux's page cache, so only a box just booted passed. The farm
+now passes `--gpu-memory-utilization 0.01` on unified memory (beside its pool in bytes, the fraction only gates the
+start). Checked without you on spark-59f9, with a scratch farm and the fix: a first start in a new folder (9½ min),
+the panel's switch Ollama → vLLM (3 min 13 s), the coding agent's five tasks. *Needs:* farm-v0.0.58's arm64 AppImage;
+the Spark up for a while, not just booted (`free -g` shows several GB in *buff/cache*). About 10 minutes. *Was:* new
+(2026-12-01).
+1. Update the Farm app on spark-59f9 to farm-v0.0.58. Before switching: `free -g`, write down *free* and *available*.
+2. Panel ▸ vLLM section: switch to vLLM, on the model that failed (Qwen3.6 or Nemotron).
+3. A chat from a laptop. Then `pgrep -af "vllm serve"`.
+
+*Expect:*
+- **Step 2:** *vLLM is now serving* in about 3 minutes (longer the first time a model starts in that folder), no
+  *Engine core initialization failed*. The vLLM log (on spark-59f9 `~/lol-spike/logs/vllm.log`) has no *Free memory
+  on device … is less than desired GPU memory utilization*.
+- **Step 3:** the reply streams; the command line lists `--gpu-memory-utilization 0.01` after
+  `--kv-cache-memory-bytes`.
+- **If it still fails:** the panel now says the cause in plain words. Copy that sentence and the vLLM log's last 40
+  lines into Found.
 - [ ] Done · Found:
 
 ## M. Reboot tests, at a quiet moment

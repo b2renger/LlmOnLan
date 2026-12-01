@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-01, the chat (13:25).** "pushed the fix, pull and adjust to cut a new release for testing": the go for
+  **Farm app farm-v0.0.58**, the owner's fix for vLLM on the Spark (`ec4027b`, made with a Claude on spark-59f9), the
+  docs and HUMAN_TESTS L5 adjusted by the session first. The client is not released again (nothing of it changed).
+  Before it: "ok push everything to main, I'll pull on the spark", and `main` was pushed with no tag (11:37, the
+  push's time in the reflog).
 - **2026-12-01, the chat (10:13).** "go, cut the release": the go for **client v0.2.23 and Farm app farm-v0.0.57**,
   RELEASE READY in summary n° 23, the client with the pasted pictures (question 1's yes). The client is tagged first;
   its push of `main` starts the Spark's llama.cpp b12774 build, and the Farm app is tagged once that build is green.

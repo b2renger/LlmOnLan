@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (13:28) — Release Farm app farm-v0.0.58: the Spark's vLLM fix (by day, the session, on the owner's go of 13:25)
+
+- **The go:** "pushed the fix, pull and adjust to cut a new release for testing" (DECISIONS). `main` fast-forwarded to
+  the owner's `ec4027b` (the entry below); the client is not released again, nothing of it changed.
+- **Checked here before the tag:** the farm suite on Windows **308 passed, 0 failed** (the Spark's three failures are
+  its platform's, as that entry says); the Farm app's `npm test` 13 + 3 passed. Every other place that names
+  `--gpu-memory-utilization` read (`grep`): the code, `config.js`, `serve.sh`'s own default (the PRO 6000's, no
+  `--gpu-memory-utilization`, unchanged) and the unit file agree.
+- **Adjusted:** farm/README's `serve.sh`-from-a-terminal line for the Spark lacked the flag, so an operator following it
+  hit the same refusal: it has it now, with why. `context/farm.md` names the release. HUMAN_TESTS **L5** (the switch
+  to vLLM on spark-59f9 after an uptime, the command line, what to copy if it still fails) and ★ row 9. status.md,
+  CLAUDE.md.
+- **Not checked here:** the fix on a real Spark from the released AppImage (L5); the PRO 6000's vLLM through the update
+  (kept by the take-over's flag comparison: its command line is unchanged on a discrete GPU, the farm test of
+  `planFor`). spark-2cb5 is still on farm-v0.0.52 and gets the fix when it updates.
+
 ## 2026-12-01 (12:20) — The Spark's farm could not start vLLM: vLLM's start gate, not the farm's sizing
 
 - **Seen:** on spark-59f9 the Farm app (farm-v0.0.57) failed every "Switching to vLLM" today (09:03, 09:21 Nemotron;

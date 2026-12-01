@@ -819,7 +819,8 @@ stand-in for vLLM, not yet on the Spark itself. Below, `<repo>` is your checkout
    wall, hold the power button for 30 s, wait, then boot.
 
 `serve.sh` from a terminal works on a Spark too, with the same settings:
-`LOL_VLLM_MIN_FREE_GB=8 MAX_JOBS=4 bash <repo>/farm/vllm/serve.sh --kv-cache-memory-bytes 62277025792 --max-num-seqs 32`.
+`LOL_VLLM_MIN_FREE_GB=8 MAX_JOBS=4 bash <repo>/farm/vllm/serve.sh --kv-cache-memory-bytes 62277025792 --max-num-seqs 32 --gpu-memory-utilization 0.01`
+(the last flag: step 3, or vLLM refuses to start once the box has been up a while).
 
 ## Where the models are on disk (Model storage)
 
