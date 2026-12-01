@@ -24,7 +24,7 @@ commit so the history records that a feature was tested + documented before it w
 - **WSL:** off at 02:00; my 03:46 query started it. `wsl --shutdown` was refused by the session's permission check,
   so it is left running with only system services. No reserved port block covers the farm's ports (`netsh … show
   excludedportrange`: 5357, 13508, 50000–50059 only).
-- **Left outside scratch** (not mine to delete): `%APPDATA%\Godotpp_userdata\lolmcp\` (03:17–03:20) and
+- **Left outside scratch** (not mine to delete): `%APPDATA%\Godot\app_userdata\lolmcp\` (03:17–03:20) and
   `%TEMP%\lol-rehearsal-mEVISZ` (666 MB).
 - **The live farm** off, as at 02:00; the card at 1,840 MiB (1,834 at 02:00); no scratch port listening; tree clean;
   the cron `e224c36c` next at Dec 2 02:00.
