@@ -1049,6 +1049,15 @@ test('the pinned llama.cpp knows EmbeddingGemma 2 and Flint, stops an abandoned 
     assert.equal(wfBuild, llamacpp.PINNED_BUILD, 'build-llamacpp-arm64.yml LLAMACPP_BUILD in lockstep with PINNED_BUILD');
     assert.ok(wf.includes('"llama-${LLAMACPP_BUILD}-bin-linux-cuda-arm64.tar.gz"'), 'the workflow uploads the name the farm fetches');
     assert.deepEqual(spark.files, [`llama-${wfBuild}-bin-linux-cuda-arm64.tar.gz`]);
+    // LiteLLM's two pins: `lol install` builds the venv with one, the Farm app brings an existing venv to the other on
+    // an update. Apart, a fresh farm and an updated one would run different LiteLLMs.
+    const pinsIn = (file) => {
+        const src = fs.readFileSync(file, 'utf8');
+        return ['LITELLM_PIN', 'FASTAPI_PIN'].map((k) => (src.match(new RegExp(`const ${k} = '([^']+)'`)) || [])[1]);
+    };
+    const cli = pinsIn(path.join(__dirname, '..', 'src', 'commands', 'install.js'));
+    assert.ok(cli[0] && cli[1], 'install.js names both pins');
+    assert.deepEqual(pinsIn(path.join(__dirname, '..', '..', 'farm-app', 'src', 'main', 'installer.ts')), cli, 'the Farm app\'s LiteLLM and FastAPI pins in lockstep with install.js');
     assert.equal(llamacpp.assetsFor('darwin', 'arm64'), null, 'no prebuilt: llamacpp.binDir or the Ollama fallback');
 });
 

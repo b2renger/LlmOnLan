@@ -151,7 +151,10 @@ const FASTAPI_PIN = 'fastapi>=0.136.3,<0.140.7';
 // It refuses to start with no master key unless told so (litellm.js sets that for a farm with
 // no password). An existing venv is brought to this pin too (here, and by the Farm app on an
 // update: farm-app/src/main/installer.ts LITELLM_PIN, kept in lockstep).
-const LITELLM_PIN = 'litellm[proxy]==1.106.9';
+// 1.108.19, the LTS line, since 2026-12-01 (owner 2026-11-27; TOOL_UPDATES_2026-11-27): fixes on the ollama_chat/
+// and vLLM routes; test/litellm-cancel.js and the vLLM lifecycle suite passed on it (night n° 18). The FastAPI bound
+// re-derived that night (DEVLOG 2026-12-01): it resolves to 0.140.6 with it.
+const LITELLM_PIN = 'litellm[proxy]==1.108.19';
 
 function ensureLitellm() {
     if (venvLitellmPath()) {

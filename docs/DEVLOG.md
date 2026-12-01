@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (02:31) — Night n° 23: llama.cpp b12377 → b12774 and LiteLLM 1.106.9 → 1.108.19 (approved 2026-11-26/27)
+
+**Found before the pin moved:** the plan said *a llama.cpp farm only (the class farm runs vLLM)*. Not so: Document
+search runs `llama-server` from `PINNED_BUILD` on every GPU farm (`embed.js` reuses the engine's build), so the PRO
+6000 downloads b12774 at its first boot after the update, Document search starts once the farm is public, and every
+laptop's Open WebUI restarts once when it comes up. `embed.ready()` compares the installed build to the pin. Corrected
+in the plan and `farm.md`; HUMAN_TESTS J23 says to update outside a lesson.
+
+**llama.cpp b12774** (`llama-b12774-bin-win-cuda-13.5-x64.zip`, 226,955,179 bytes, sha256 `28ebbb62…638f` = GitHub's
+published digest; unpacked in scratch with the same CUDA runtime zip, which keeps its name, so a farm downloads only
+the 227 MB; the repo's own `farm/.llamacpp` and `farm/.models` only read):
+- **Flags:** the 23 that `llamacpp.argsFor` (MTP on and off) and `embed.argsFor` pass are all in b12774's `--help`, as
+  in b12377's; `draft-mtp` is still a `--spec-type` value (b12774 split DFlash into four new ones).
+- **Document search's vectors** (`embed-compare.mjs` in scratch, both builds side by side with the farm's own flags on
+  ports 18994/18995, the model read in place): 10 texts (queries and documents, English, French, Japanese, code, a
+  long one), **worst cosine 0.9999888**, the largest single difference 5.7e-4, and each of 4 queries ranks the 6
+  documents identically. `checkContract` checks only the 768 numbers, so this is what says a laptop's index stays
+  valid. 143 ms for the 10 against 152 ms.
+- **The engine** (`engine-check.mjs`, the farm's engine argv, Qwen3.8-27B UD-IQ2_S from `farm/.models`, port 18191):
+  ready in 3.6 s, a chat answers (*bonjour*); `/metrics` has the 7 names perf.js reads (`kv_cache_usage_ratio` gone
+  since b10670, perf.js already treats it as unknown); with `mtp` on this stripped quant it exits with *model doesn't
+  contain MTP layers*, the line `explainEngineFailure` quotes. (My first try passed no `host`: *couldn't bind*, a
+  test-rig error, rerun.)
+- **Not run:** a model with its MTP head drafting on b12774 (Bonsai, K18: not on disk here); the Spark build, which
+  only a push to `main` starts (`build-llamacpp-arm64.yml`, `branches: [main]`): the Farm app release waits for that
+  run (J23 says so).
+
+**LiteLLM 1.108.19:**
+- the resolution with the farm's bound, a dry run then a scratch venv: FastAPI **0.140.6**, Starlette 1.10.0,
+  `pip check` *No broken requirements found*, `import litellm.proxy.proxy_server` ok (02:26–02:28); the bound stays
+  (a farm whose update fails keeps 1.106.9, which works on either side of it);
+- `test/litellm-cancel.js` on it: fake engines **PASS, 32 checks** (cancels, thinking off and the reply limit on
+  `openai/`, `hosted_vllm/`, `ollama_chat/`); **real llama.cpp b12774 PASS**, 8 paths (direct, through LiteLLM, through
+  the seat gate; stream and not), released 10–992 ms after the abort, `requests_processing` 0 after each;
+- the Farm app brings an existing venv to the pin at every app update (`installer.ts` `repairLitellmVenv`), so the
+  PRO 6000 gets it.
+
+**The change:** `PINNED_BUILD` and the Spark workflow's `LLAMACPP_BUILD` (the farm test keeps them in lockstep);
+`LITELLM_PIN` in `install.js` and the Farm app's `installer.ts`, with a **new farm assertion** that the two files'
+LiteLLM and FastAPI pins are equal (mutation-checked: the Farm app's back at 1.106.9 fails it). Farm **308/308**.
+Docs: `farm.md` (the build, Document search's dependence on it, LiteLLM's picture measurement named as 1.106.9's),
+`farm/README.md` (three pins), plans ▸ Next, HUMAN_TESTS J23.
+
 ## 2026-12-01 (02:18) — Night n° 23: review 2026-11-29 L14, the Classify cap from the farm's own `maxItems`; the client's Blender hint
 
 **L14's two code items.**

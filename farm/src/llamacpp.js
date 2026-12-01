@@ -39,8 +39,14 @@ const { downloadGguf, ggufPathFor } = require('./ollama');
 // --tensor-read-lazy (now --lazy-mode). ggml-org's Windows CUDA 13 zips are 13.4 since
 // 2026-09-15. A bump here must ride with LLAMACPP_BUILD in
 // .github/workflows/build-llamacpp-arm64.yml (the Spark tarball).
-const PINNED_BUILD = 'b12377';
-const CUDA_TAG = 'cuda-13.5';   // sm_120/Blackwell needs CUDA >= 12.8; 13.5 covers 40-series too (b12377 ships 12.4 and 13.5 only)
+// b12774 (v1.1.0, 2026-11-26) since 2026-12-01 (owner 2026-11-26/27; TOOL_UPDATES_2026-11-26 and -27): two
+// llama-server faults one request can reach (#32551, #31478). Checked the same way that night (DEVLOG 2026-12-01):
+// the 23 flags argsFor() and embed.js pass are in its --help, `draft-mtp` still a --spec-type; the 7 /metrics names
+// perf.js reads (kv_cache_usage_ratio was already gone); the MTP line explainEngineFailure() quotes; Document search's
+// vectors the same as b12377's (cosine >= 0.99998, the same rankings), so a laptop's index stays valid. A farm that
+// updates downloads it once: Document search then starts late, after the farm is public.
+const PINNED_BUILD = 'b12774';
+const CUDA_TAG = 'cuda-13.5';   // sm_120/Blackwell needs CUDA >= 12.8; 13.5 covers 40-series too (b12774 ships 12.4 and 13.5 only)
 
 const ROOT = path.join(__dirname, '..', '.llamacpp');
 const BIN_DIR = path.join(ROOT, 'bin');

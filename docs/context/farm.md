@@ -23,11 +23,11 @@
     starts; otherwise the panel flags capacity as unverified. Routed `keep_alive` MUST be a number — the
     string `'-1'` is refused by Ollama (`time: missing unit in duration`), hence `keepAliveValue()`.
     A model takes images (LiteLLM's `supports_vision`, which LOL Vibe and the Computer read: they refuse to send a
-    picture to a model flagged blind; LiteLLM 1.106.9 itself passes the picture either way, measured 2026-11-26) when its entry says
+    picture to a model flagged blind; LiteLLM 1.106.9 itself passes the picture either way, measured 2026-11-26; the pin is 1.108.19 since 2026-12-01, not re-measured) when its entry says
     `vision`, else when the farm's Ollama says so (`/api/show` `capabilities`, learned before each routing write that
     starts LiteLLM: `up.js` `learnVision`, since 2026-11-26, D-F4), else by its name (`litellm.js` `VISION_MODEL_RX`).
-  - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b12377** (official
-    ggml-org, Windows zips on CUDA 13.5; b12377 since 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
+  - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b12774** (official
+    ggml-org, v1.1.0, Windows zips on CUDA 13.5; b12774 since 2026-12-01, unreleased, b12377 from 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
     non-streaming cancel fix, ≥ b11803 for Flint, not served by default; it refuses `--mlock`,
     `--mmap`, `--direct-io`, `--tensor-read-lazy` in `extraArgs`) serves ONE
     `.gguf` (`llamacpp.model`, default Unsloth Qwen3.8-27B-UD-IQ2_S) as `llamacpp.alias` (`assistant`).
@@ -303,7 +303,11 @@
     BF16 conversion of google/embeddinggemma-2, pinned by revision and sha256 — 768 numbers, contract
     `embeddinggemma-2/768/v1`; port 8894, 8 slots of 2048 tokens, ~1.2 GB of GPU memory; its key in `LLAMA_API_KEY`,
     never in the argv; `--no-slots`, `--cache-ram 0`, no prompt log, LLAMA_* variables dropped; it reuses the llama.cpp
-    engine's build — llama.cpp >= b11454 — or `llamacpp.binDir`; `enabled: 'auto'` = on with an NVIDIA GPU it can run
+    engine's build — llama.cpp >= b11454 — or `llamacpp.binDir`, so **a llama.cpp pin bump reaches every GPU farm,
+    vLLM ones too**: the first boot after it downloads the build (b12774: 227 MB on Windows; the CUDA runtime zip keeps its name and is
+    reused), Document search starts once the
+    farm is public, and every laptop restarts its Open WebUI once when it comes up; b12377 → b12774 gives the same
+    vectors, cosine >= 0.99998, 2026-12-01; `enabled: 'auto'` = on with an NVIDIA GPU it can run
     on; started BEFORE the engine sizes its memory when it is on disk, else once the farm is public; vLLM's Automatic
     memory keeps 1.5 GB for it while it is on but not running; Ollama's context verdict is keyed on it; outside the
     seat gate, no seat). They bind to `proxy.host`; the Python ones share one

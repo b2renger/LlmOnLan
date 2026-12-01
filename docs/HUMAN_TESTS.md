@@ -2263,6 +2263,31 @@ countdown fix `e40f1ec`) installed over what the PRO 6000 runs (it carries the f
   - **Step 3:** the client's Open WebUI restarted once when the service came up, which cut a chat (see above).
   - **Not run:** the Farm app installer over 0.0.55+n18, and the live PRO 6000 (it was off; the session left it off).
 
+### J23 ★ The first boot after llama.cpp b12774 and LiteLLM 1.108.19
+*Proves:* the two approved bumps (plans ▸ Next, owner 2026-11-26 and 2026-11-27) on the farm people use. Document
+search runs on the farm's llama.cpp build even on a vLLM farm, so the PRO 6000 downloads b12774 once. Checked without
+you (DEVLOG 2026-12-01): b12774's flags, `/metrics` and its MTP error line against the farm's code; Document search's
+vectors the same as b12377's (cosine ≥ 0.99998, the same rankings, so the laptops' indexes stay valid); LiteLLM
+1.108.19 with the farm's FastAPI bound (`pip check` clean, the proxy imports). *Needs:* the Farm app release after
+farm-v0.0.56 that carries `PINNED_BUILD = 'b12774'`. **Before releasing it:** the push to `main` starts
+`build-llamacpp-arm64.yml`, which builds the Spark's `llamacpp-b12774` tarball; release the Farm app once that run is
+green, or a Spark that updates first falls back to Ollama until it is. The PRO 6000 **outside a lesson**; about 10
+minutes plus a 227 MB download. *Was:* new (2026-12-01).
+1. Before: note the panel (model, preset, password, Plugins) and that a laptop's document search answers (a chat with
+   a document already in a knowledge base).
+2. Install the release over farm-v0.0.56 and open it. Watch the panel until Document search is up.
+3. On the laptop: the same document question again.
+4. A chat in LOL Vibe, stopped with **Stop** halfway.
+
+*Expect:*
+- **Step 2:** the farm serves first (vLLM as before); then Document search comes up a few minutes later, once
+  llama.cpp b12774 is downloaded (the farm log: *Document search: preparing embeddinggemma-2 on llama-server … a first
+  start downloads llama.cpp and the model …*, then *Document search up*). Every laptop's Open
+  WebUI restarts once when it does (about 13 s). Model, preset, password and plugins as in step 1 (K1's lines).
+- **Step 3:** the answer cites the same document as before, with nothing indexed again.
+- **Step 4:** the reply stops at once and the next message answers (LiteLLM's cancel on the vLLM route).
+- [ ] Done · Found:
+
 ## K. A Windows test box with an RTX card (not production)
 
 **Machine:** a Windows PC with an NVIDIA RTX card that is not the production farm; ideally also the studio's 4070

@@ -198,7 +198,7 @@ export function farmVenvPythons(root = farmRoot()): string[] {
 // (litellm 1.97.0's proxy needs fastapi's `get_flat_dependant`, removed in 0.140.7; 1.106.9
 // works on either side of it). pip answers in seconds when both are satisfied. Asynchronous: a
 // LiteLLM download on a school network takes a minute or two, and execFileSync froze the window.
-const LITELLM_PIN = 'litellm[proxy]==1.106.9';
+const LITELLM_PIN = 'litellm[proxy]==1.108.19';   // 2026-12-01 (owner 2026-11-27): farm/src/commands/install.js says why
 const FASTAPI_PIN = 'fastapi>=0.136.3,<0.140.7';
 
 function repairLitellmVenv(): Promise<string | null> {
