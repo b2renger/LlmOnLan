@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-01, the chat (10:13).** "go, cut the release": the go for **client v0.2.23 and Farm app farm-v0.0.57**,
+  RELEASE READY in summary n° 23, the client with the pasted pictures (question 1's yes). The client is tagged first;
+  its push of `main` starts the Spark's llama.cpp b12774 build, and the Farm app is tagged once that build is green.
 - **2026-11-30, the chat (12:32).** "I think you can run most of the tests by yourself, because I do not really have
   time right now for it. If everything is ok we shall cut a release": the session runs what it can of the four morning
   tests (A32, A31, J22, J21 step 2) itself. If they hold, it cuts **client v0.2.22 and farm-v0.0.56** from `main`.
