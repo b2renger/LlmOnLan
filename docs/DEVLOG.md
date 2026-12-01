@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-01 (03:52) — Night n° 23: the two picture paths on Qwen3.6 (a trial vLLM), and what my scratch model held
+
+- **Found first, mine:** the GPU read 39 GB at 03:46. The scratch Ollama held `qwen3-vl:2b` with a 262,144-token
+  context (the scratch farm's 128k × 2 people) kept indefinitely, as the farm asks of Ollama: 33.7 GiB. Unloaded
+  (`keep_alive: 0`), back to 2.9 GB (the scratch farm's Document search being the rest). The live farm stayed off
+  throughout.
+- **The trial:** `docs/spike/runs/trial_serve.sh` from `~/lol-vllm-033` (never production's), Qwen3.6 NVFP4 from its
+  own `hf` folder, the farm's flags, 64k, a 20 GiB pool, port 8190; ready by 03:49; `ss -ltnp` in WSL: `127.0.0.1:8190`
+  only (tonight's lesson). Stopped with `stop.sh` at 03:51, nothing left, the card at 2.9 GB.
+- **Four turns through the coding agent** (`studio.js` with `vision`, v0.2.22's dsh):
+  - turn 1, the sign-in picture to a page: check **pass** (10/10, 2/2), near identical, in 12.5 s;
+  - then three marked pictures of that page, each one `read_image`, `read`, one exact `edit` in about 6 s: blue,
+    removed, bigger.
+  - RESULTS ▸ *Through the coding agent, once it could see*; files in `docs/spike/results/n23-picture-agent-q36/`.
+  - The path skipped the farm's LiteLLM and gate, and the marked pictures were rendered, not captured. Both are said
+    there and in A33/A34.
+
 ## 2026-12-01 (03:41) — Night n° 23: A33 and A34 run by the session on the packaged client `0.2.22+n23`
 
 - **The build:** `LlmOnLan-Setup-0.2.22+n23-windows-x64.exe` (03:34, from `a5acd60`); its `app.asar` holds

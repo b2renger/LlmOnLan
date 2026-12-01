@@ -587,8 +587,10 @@ names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing picture
 - **Run 2026-12-01 by the session** (03:35, the packaged `0.2.22+n23` on a scratch profile, the scratch farm with
   `qwen3-vl:2b`, the coding agent's v0.2.22 runtime; DEVLOG): steps 1–2 as expected (`refs/panel.jpg`, the sentence,
   the empty state); step 3's step log *→ read_image refs/panel.jpg ✓*, and asked which model the picture shows under
-  SERVING it answered *qwen3:8b*, which only the picture says. Not run: a page built from it (a 2B model; yours on
-  Qwen3.6).
+  SERVING it answered *qwen3:8b*, which only the picture says. Not run there: a page built from it (a 2B model).
+  **On Qwen3.6** (03:49, a trial vLLM, the agent's path without the farm's LiteLLM; RESULTS ▸ *Through the coding
+  agent*): from step 1's sign-in picture a page that passes its check (texts 10/10, colours 2/2), near identical by eye,
+  in 12.5 s. Yours: a page of your own choosing, through the farm.
 - [ ] Done · Found:
 
 ### A34 ★ Annotate the page, and the agent changes it (VIBE_ANNOTATE)
@@ -610,7 +612,10 @@ as A33 (Qwen3.6), A33's project with its page, 5 minutes. *Was:* new (2026-12-01
 - **Run 2026-12-01 by the session** (03:37, the same rig as A33's run): one rectangle on a known page, Send: the
   picture `refs/annotations/20261201-033748.jpg` (406×300) read back with red on the rectangle's edges and the page's
   green inside, the layer closed, the message sent; the step log *→ read_image refs/annotations/… ✓*. Then the 2B
-  model ran out of room (*The answer stopped early …*): the page change is yours to judge, on Qwen3.6.
+  model ran out of room (*The answer stopped early …*). **On Qwen3.6** (03:50, the same trial as A33's): three marked
+  pictures (*make the boxed part blue*, *remove the boxed part*, *make the boxed text bigger*), three exact edits, about
+  6 s each; their pictures were made by rendering, not by Annotate. Yours: Annotate itself, on your page, through the
+  farm.
 - [ ] Done · Found:
 
 ### A10 Code, pictures and files

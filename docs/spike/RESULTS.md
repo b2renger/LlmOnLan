@@ -1661,6 +1661,27 @@ at a percentage height inside a box with no height of its own, so none shows. Ev
 its bars (the six shots looked at again at 06:09). The check passes two of Gemma's: it reads texts and colours, not
 what is drawn. A check that measures the rendered bars, or a look by eye, is what catches it.
 
+**Through the coding agent, once it could see (night n° 23, 2026-12-01 03:49–03:51)**:
+- **Rig:** PICTURE_TO_PAGE step 2 and VIBE_ANNOTATE step 2, as LOL Vibe runs them: the built `studio.js` declaring the
+  model `input: [text, image]`; v0.2.22's coding-agent runtime (dsh 0.1.7-rc.2); a trial vLLM 0.33.0 from
+  `~/lol-vllm-033`, Qwen3.6 NVFP4, the farm's flags, 64k, a 20 GiB pool, loopback.
+- **The path differs from a class's:** dsh spoke to vLLM directly, not through the farm's LiteLLM and gate, so thinking
+  was the model's default.
+- One project and one chat; each page rendered with `ide/pictures/render.js`. Files:
+  `results/n23-picture-agent-q36/` (the pages, their renders, the marked pictures).
+
+| Turn | What the agent was given | Steps | Time | Result |
+|---|---|---|---|---|
+| 1 | `refs/shot.png` = `signin.png`, *"make index.html look like this picture"* | `read_image`, `glob`, `write` | 12.5 s | `t9-ui-signin/check.js`: **pass**, texts 10/10, colours 2/2. By eye near identical (the left title centred vertically instead of near the top) |
+| 2 | a red box on the page's *Sign in* button, *"Make the boxed part blue."* | `read_image`, `read`, `edit` | 6.1 s | the button `#7c3aed` → `#3b82f6`, its hover too; nothing else |
+| 3 | a red box on *New here? Create an account*, *"Remove the boxed part."* | `read_image`, `read`, `edit` | 5.6 s | that paragraph removed; nothing else |
+| 4 | a red box on the left title, *"Make the boxed text bigger."* | `read_image`, `read`, `edit` | 5.7 s | `.left h1` 2.4 → 2.75 rem; nothing else |
+
+- The marked pictures were made by rendering the page's picture with a red box over it, not by the client's
+  Annotate. That path, the client picturing its own Preview, was run the same night in the packaged client: DEVLOG,
+  A34's run.
+- One sample each, one model: what it shows is that the hand-over works on the model a class uses. It is not a score.
+
 # Ollama 0.40.17 against 0.40.16 (RTX PRO 6000, 2026-11-22)
 
 **Why:** the farm pins Ollama v0.40.16 (`farm-app/src/main/runtimeManager.ts` `RUNTIME_PINS`); v0.40.17 lists two fixes
