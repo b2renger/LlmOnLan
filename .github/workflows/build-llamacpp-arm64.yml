@@ -47,10 +47,13 @@ jobs:
           sudo dpkg -i cuda-keyring_1.1-1_all.deb
           sudo apt-get update -qq
           # Minimal CUDA pieces, not the full ~9 GB toolkit: compiler, cudart,
-          # cublas (ggml links it), driver stubs (ggml's VMM pool links libcuda).
+          # cublas (ggml links it), driver stubs (ggml's VMM pool links libcuda), and
+          # nvml.h: since b12774 ggml-cuda.cu includes it and dlopens libnvidia-ml.so.1
+          # from the box's driver at run time (header only, nothing linked; without it
+          # the build stops at `nvml.h: No such file`, run 46614495402, 2026-12-01).
           sudo apt-get install -y -qq cmake build-essential patchelf \
             cuda-compiler-13-0 cuda-cudart-dev-13-0 libcublas-dev-13-0 \
-            cuda-driver-dev-13-0 cuda-profiler-api-13-0
+            cuda-driver-dev-13-0 cuda-profiler-api-13-0 cuda-nvml-dev-13-0
           echo "/usr/local/cuda/bin" >> "$GITHUB_PATH"
           df -h /
 
