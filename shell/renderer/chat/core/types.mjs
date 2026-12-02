@@ -698,14 +698,6 @@ export const THINKING_TASKS = Object.freeze(['graph:condition', 'graph:filter'])
  *           was missing instead of "the model answered the wrong shape".
  */
 
-/** app.ask.queue / app.queue.state() — the running batch, as the chip renders it.
- * `refused` = a second batch was asked for while one was running (one batch at a time, per window);
- * `stalled` = 5 EV.FARM_TICK retries exhausted, the farm stayed busy. Both are S0-landing additive.
- * `truncated` = items dropped because the batch was longer than `pref:queueMax` — 0 normally, and
- * never silent: a caller that fans out 10 nodes must be able to tell 10 done from 6 dropped.
- * @typedef {{ label: string, i: number, n: number, running: boolean, cancelled: boolean,
- *   truncated: number, refused?: boolean, stalled?: boolean }} QueueState */
-
 /** A workbench panel instance (studio plan §3.5.2). The workbench owns els.workBody; a panel owns
  * only the element it is handed.
  * @typedef {{ show(ctx: {thread: Thread|null, studio: StudioState}): void, hide(): void,
@@ -840,7 +832,6 @@ export const KV_KEYS = Object.freeze({
   // Studio (S0 kickoff; studio plan §3.6.4). `pref:mapLayout` is NOT here — S1 was cancelled.
   workWidth: 'ui:workWidth',               // the split width, as a fraction string (S0-U1)
   workPanel: 'ui:workPanel',               // the last panel opened, for a brand-new thread (S0-U1)
-  prefQueueMax: 'pref:queueMax',           // batch size cap, default 4 (S0-U3)
   prefComputeMaxItems: 'pref:computeMaxItems', // the Computer's generation cap, default 50 (C2)
   prefComputeThink: 'pref:computeThink',       // the Computer's "Think all" box, default DEFAULT_THINK
   // K3 (COMPUTER_PLAN §7.3): the run journal, one row per graph, last 5 runs, pruned on write.
@@ -884,8 +875,7 @@ export const API_KEYS = Object.freeze({
   // S0 features, published on `app` by their own install() (§2.6 AQ). Checked by each unit's own
   // test, not by core.test.mjs: features have fake:null.
   work: Object.freeze(['open', 'close', 'current', 'width', 'panels', 'request', 'on']),
-  ask: Object.freeze(['json', 'text', 'queue', 'mode', 'vision']),
-  queue: Object.freeze(['state', 'cancel', 'on']),
+  ask: Object.freeze(['json', 'text', 'mode', 'vision']),
   projects: Object.freeze([
     'kind', 'root', 'list', 'create', 'meta', 'update', 'forget', 'listFiles', 'read', 'readBinary',
     'write', 'writeBinary', 'remove', 'reveal', 'open', 'path',

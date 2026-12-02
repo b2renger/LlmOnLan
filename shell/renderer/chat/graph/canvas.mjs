@@ -130,7 +130,6 @@ const STATE_LABEL = {
 /** addWire() reason code → the ONE string that explains it (BG-4 / BG-11). */
 const WIRE_REASON = {
   self: 'graph.wireSelf',
-  cycle: 'graph.wireCycle',
   duplicate: 'graph.wireDuplicate',
   'no-output': 'graph.wireNoOutput',
   'unknown-port': 'graph.wireUnknownPort',

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createMemoryProjects, validateRel as memValidateRel } from '../../../renderer/chat/projects/memory.mjs';
-import { createProjects, explain, renderNotice, install, windowDoor } from '../../../renderer/chat/projects/bridge.mjs';
+import { createProjects, renderNotice, install, windowDoor } from '../../../renderer/chat/projects/bridge.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { ACCEPTED, REJECTED, WRONG_LIST } from '../fixtures/project-paths.mjs';
 
@@ -194,11 +194,13 @@ export default (test) => {
     assert.equal(createProjects(null).kind(), 'memory');
   });
 
-  test('explain() turns a code into a sentence, never a raw E_*', () => {
-    assert.equal(explain({ code: 'E_LOCKED' }), 'The file is open in another program.');
-    assert.equal(explain({ code: 'E_CONFLICT' }), t('projects.err_E_CONFLICT'));
-    assert.equal(explain({ code: 'WAT' }), t('projects.err_unknown'));
-    assert.equal(explain(null), t('projects.err_unknown'));
+  test("an answer with no message gets its code's sentence, never a raw E_* (the err_* strings' one path, review 2026-11-24 L3)", async () => {
+    const answer = (r) => createProjects(fakeDoor(() => r).api).read('p', 'a.txt');
+    assert.deepEqual(await answer({ ok: false, code: 'E_LOCKED' }), { ok: false, code: 'E_LOCKED', message: 'The file is open in another program.' });
+    assert.equal((await answer({ ok: false, code: 'E_CONFLICT', message: '' })).message, t('projects.err_E_CONFLICT'), 'an empty message too');
+    assert.deepEqual(await answer({ ok: false, code: 'WAT' }), { ok: false, code: 'E_IO', message: t('projects.err_E_IO') }, 'a code nobody knows is E_IO');
+    assert.deepEqual(await answer(null), { ok: false, code: 'E_IO', message: t('projects.err_E_IO') }, 'and so is no answer');
+    assert.equal((await answer({ ok: false, code: 'E_LOCKED', message: 'main says why' })).message, 'main says why', "main's own words first");
   });
 
   test('renderNotice shows the sentence only when there is no folder', () => {

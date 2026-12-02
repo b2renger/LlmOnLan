@@ -57,7 +57,6 @@
 // an answer cut off at max_tokens is `ok:true` with `finishReason:'length'`, and it is the CALLER
 // that decides whether a cut answer is still an answer (prose) or a failure (code).
 
-import { EV } from '../core/events.mjs';
 import { KV_KEYS, DEFAULT_THINK, THINKING_TASKS } from '../core/types.mjs';
 import { draftFromPath, toOpenAIBody } from '../net/request.mjs';
 import { startGeneration } from '../net/run.mjs';
@@ -66,29 +65,15 @@ import { extractJson, validate, coerce, promptFor, stableStringify, hashKey } fr
 import '../strings/ask.en.mjs';
 
 /** @typedef {import('../core/types.mjs').AskResult} AskResult */
-/** @typedef {import('../core/types.mjs').QueueState} QueueState */
 
 /** The floor of §3.4.1: no ask ever asks for less than this, whatever the caller passed. */
 export const MIN_MAX_TOKENS = 512;
 /** Two consecutive schema disappointments and we stop sending `response_format` to this model. */
 export const SCHEMA_STRIKES = 2;
-/** A queue item refused by the governor is retried on this many FARM_TICKs, then the batch stops. */
-export const QUEUE_RETRIES = 5;
-/** Default `pref:queueMax` (studio plan §3.5.4). */
-export const DEFAULT_QUEUE_MAX = 4;
 const LOG_CAP = 100;
 const CACHE_CAP = 32;
 /** The bus name a vision refusal travels on; app/caps.mjs listens and downgrades its verdict. */
 export const NO_VISION_EVENT = 'caps:no-vision';
-/** The bus name ui/queue.mjs renders the running batch from (studio plan §3.5.4). */
-export const QUEUE_EVENT = 'ask:queue';
-/**
- * The one door that stops a running batch from OUTSIDE the caller that started it. The chip in
- * ui/queue.mjs (S0-U3) owns the CANCEL_HANDLERS registration (§2.6 BB-3: one cancel door) and
- * reaches the batch by emitting this, because `app.ask.queue` is a function, not a handle anyone
- * else holds. The starter's own `cancel()` does exactly the same thing.
- */
-export const QUEUE_CANCEL_EVENT = 'ask:queue:cancel';
 
 /** @param {any} v */
 const str = (v) => (typeof v === 'string' ? v : '');
@@ -98,7 +83,7 @@ const str = (v) => (typeof v === 'string' ? v : '');
  * @param {string} message
  * @param {{mode?: 'schema'|'prompt'|'text', raw?: string, ms?: number, hidden?: boolean}} [o]
  *   `hidden` (critic S1-1): a `busy` that is really "this window is in the background". The kind
- *   stays `busy`, so every control path (the queue's retry, the runner's yield) is unchanged; the
+ *   stays `busy`, so every control path (the runner's yield) is unchanged; the
  *   flag is what lets the Computer say WHY nothing was sent.
  * @returns {AskResult}
  */
@@ -150,8 +135,8 @@ function cutThinking(mode, ms, maxTokens) {
 
 /**
  * @param {any} app
- * @returns {{api: {json: Function, text: Function, queue: Function, mode: Function, vision: Function},
- *   debug: any}}  the API is EXACTLY the five keys of API_KEYS.ask; `debug` is published separately
+ * @returns {{api: {json: Function, text: Function, mode: Function, vision: Function},
+ *   debug: any}}  the API is EXACTLY the four keys of API_KEYS.ask; `debug` is published separately
  *   on `window.LolChat.debug.ask` so the harness door never widens the API itself.
  */
 export function createAsk(app) {
@@ -286,7 +271,7 @@ export function createAsk(app) {
     if (!c || !c.present || !c.baseUrl) return refuse(fail('no_farm', t('ask.noFarm')));
     if (c.keyMissing) return refuse(fail('no_farm', t('ask.keyMissing')));
     // Hidden means idle (§3.9): a window nobody is looking at does not spend one of the farm's
-    // seats, and the queue's FARM_TICK retry is what picks the work up again when it comes back.
+    // seats; the caller asks again when it comes back (the Computer's run pauses and says why).
     // Critic S1-1: still `busy` (every control path is unchanged), flagged `hidden` so the run
     // report can say "this window was in the background" instead of "every box is up to date".
     if (!(app.state.visible && app.state.pageVisible)) return refuse(fail('busy', t('ask.hidden'), { hidden: true }));
@@ -669,166 +654,16 @@ export function createAsk(app) {
     return record(o.task, result, out.model);
   }
 
-  // ---- the batch queue -------------------------------------------------------------------------
-
-  /**
-   * The batch is per-window and serial, so its state is module-level — but a HANDLE is not: a
-   * finished batch's `cancel()` used to kill the NEXT batch, and its `state()` used to report the
-   * next batch's progress as its own (S0 review, finding 4). Every batch gets an EPOCH; a handle
-   * carries the epoch it was minted for and both of its methods compare before acting. A stale
-   * cancel() is a no-op; a stale state() answers with the frozen final state of ITS batch.
-   */
-  /** @type {{label: string, i: number, n: number, running: boolean, cancelled: boolean, truncated: number}} */
-  let qState = { label: '', i: 0, n: 0, running: false, cancelled: false, truncated: 0 };
-  /** @type {AbortController|null} */ let qAbort = null;
-  let qEpoch = 0;
-
-  const queueState = () => ({ ...qState });
-
-  /** @param {number} epoch @param {{state: any}} frozen */
-  const handleState = (epoch, frozen) => () => (epoch === qEpoch ? { ...qState } : { ...frozen.state });
-
-  /** @param {string} phase */
-  function emitQueue(phase) {
-    app.bus.emit(QUEUE_EVENT, { ...qState, phase });
-  }
-
-  /** One FARM_TICK, or the batch being cancelled — whichever comes first. No timers (§3.9). */
-  function nextTick() {
-    return new Promise((resolve) => {
-      /** @type {Function[]} */ const offs = [];
-      const done = () => { for (const off of offs) off(); resolve(undefined); };
-      offs.push(app.bus.on(EV.FARM_TICK, done));
-      offs.push(app.bus.on(QUEUE_EVENT, () => { if (qState.cancelled) done(); }));
-      if (qState.cancelled) done();
-    });
-  }
-
-  /** @param {any} res */
-  const refusedByGovernor = (res) => !!(res && res.ok === false && res.error && res.error.kind === 'busy');
-
-  /**
-   * @param {{label?: string, items?: any[], run?: Function, onProgress?: Function, max?: number}} opts
-   * @returns {{promise: Promise<{done: number, results: any[], cancelled: boolean, refused?: boolean, stalled?: boolean}>,
-   *   cancel: () => void, state: () => QueueState}}
-   */
-  function queue(opts) {
-    const o = opts || {};
-    const items = Array.isArray(o.items) ? o.items.slice() : [];
-    const label = str(o.label);
-    const run = typeof o.run === 'function' ? o.run : null;
-
-    // One batch at a time, per window (§3.4.1). A second caller is told so; it is never silently
-    // interleaved, because two batches on a one-slot farm is just a slower single batch.
-    if (qState.running || !run) {
-      const refusedState = { label, i: 0, n: items.length, running: false, cancelled: true, truncated: 0 };
-      return {
-        promise: Promise.resolve({ done: 0, results: [], cancelled: true, refused: true, truncated: 0 }),
-        cancel: () => {},
-        state: () => ({ ...refusedState }),
-      };
-    }
-
-    const ac = new AbortController();
-    qAbort = ac;
-    const epoch = ++qEpoch;
-    /** The last state THIS batch ever had, handed to a stale handle instead of the next batch's. */
-    const frozen = { state: { label, i: 0, n: items.length, running: true, cancelled: false, truncated: 0 } };
-    qState = { ...frozen.state };
-
-    const promise = (async () => {
-      /** @type {any[]} */ const results = [];
-      let stalled = false;
-      try {
-        // The cap. `pref:queueMax` is the READER's ceiling for the batches the app starts on its
-        // own; a caller that knows how many items it means to run (C2's Computer, whose own cap is
-        // `pref:computeMaxItems`) passes `max` and is capped by THAT instead — the preference is a
-        // default, not a silent ceiling on someone else's explicit number (§2.6 BH-5).
-        let max = DEFAULT_QUEUE_MAX;
-        if (Number(o.max) > 0) {
-          max = Math.floor(Number(o.max));
-        } else {
-          const r = repo();
-          if (r && typeof r.kvGet === 'function') {
-            try {
-              const v = await r.kvGet(KV_KEYS.prefQueueMax, DEFAULT_QUEUE_MAX);
-              if (Number(v) > 0) max = Math.floor(Number(v));
-            } catch { /* the store speaks through its own banner */ }
-          }
-        }
-        // A cap the caller cannot see is a silent loss (S0 review, finding 6): `truncated` says how
-        // many items never ran, and rides in the QueueState, the bus event and the result.
-        const list = items.slice(0, max);
-        qState.n = list.length;
-        qState.truncated = items.length - list.length;
-        emitQueue('start');
-
-        for (let i = 0; i < list.length; i++) {
-          if (qState.cancelled) break;
-          qState.i = i;
-          emitQueue('progress');
-          let attempts = 0;
-          for (;;) {
-            if (qState.cancelled) break;
-            let res;
-            try {
-              res = await run(list[i], i, ac.signal);
-            } catch (err) {
-              res = fail('farm', t('ask.farmError', { message: str(err && /** @type {any} */ (err).message) }));
-            }
-            if (refusedByGovernor(res) && !qState.cancelled) {
-              if (attempts >= QUEUE_RETRIES) { stalled = true; break; }
-              attempts++;
-              await nextTick();                 // the farm snapshot is the only clock
-              continue;
-            }
-            results.push(res);
-            break;
-          }
-          if (stalled) break;
-          qState.i = i + 1;
-          if (typeof o.onProgress === 'function') {
-            try { o.onProgress({ ...qState }, results[results.length - 1]); } catch (err) { console.error('[lolchat] queue onProgress threw', err); }
-          }
-          emitQueue('progress');
-        }
-        return { done: results.length, results, cancelled: qState.cancelled, stalled, truncated: qState.truncated };
-      } finally {
-        qState = { ...qState, running: false };
-        frozen.state = { ...qState };
-        qAbort = null;
-        emitQueue('end');
-      }
-    })();
-
-    return {
-      promise,
-      cancel: () => { if (epoch === qEpoch) cancelCurrent(); },
-      state: handleState(epoch, frozen),
-    };
-  }
-
-  /** Stop the running batch: the starter's own cancel(), and the QUEUE_CANCEL_EVENT door. */
-  function cancelCurrent() {
-    if (!qState.running || qState.cancelled) return;
-    qState.cancelled = true;
-    if (qAbort) { try { qAbort.abort(); } catch { /* already gone */ } }
-    emitQueue('cancel');
-  }
-  app.bus.on(QUEUE_CANCEL_EVENT, cancelCurrent);
-
   /** The harness door (BD-9): `window.LolChat.debug.ask.log()`. */
   const debug = {
     log: () => log.map((e) => ({ ...e })),
     stats: () => ({ ...totals }),
-    queue: queueState,
-    cancelQueue: () => { cancelCurrent(); return queueState(); },
     verdicts: () => Object.fromEntries(verdicts),
     cacheSize: () => cache.size,
     clearCache: () => { cache.clear(); return true; },
   };
 
-  return { api: { json, text, queue, mode, vision }, debug };
+  return { api: { json, text, mode, vision }, debug };
 }
 
 /** @param {any} app */

@@ -33,6 +33,4 @@ registerStrings('ask', {
   // Anything net/errors.mjs classified: the panel shows this line and the classified message below.
   farmError: 'The farm could not answer: {message}',
   retry: 'Try again',
-
-  // ---- the batch queue (app.ask.queue; ui/queue.mjs renders the chip) -------------------------
 });

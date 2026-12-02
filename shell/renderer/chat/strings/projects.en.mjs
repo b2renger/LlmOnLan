@@ -22,5 +22,4 @@ registerStrings('projects', {
   err_E_LOCKED: 'The file is open in another program.',
   err_E_CONFLICT: 'The file changed on disk — reload it before saving.',
   err_E_IO: 'The file could not be saved.',
-  err_unknown: 'Something went wrong with the projects folder.',
 });

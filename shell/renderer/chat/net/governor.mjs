@@ -70,7 +70,7 @@ export function createGovernor(app) {
    * one `Promise.all` all saw the same free seat and all went out — five generations from one
    * client on a two-seat farm. The seat count is the FARM's arithmetic, not ours: a seat the
    * snapshot still calls free may already be ours. So the lane is a single file. The Computer panel's
-   * graph run is serial by its own runner (`graph/runner.mjs`: deliberately not `app.ask.queue`).
+   * graph run is serial by its own runner (`graph/runner.mjs`).
    */
   const BACKGROUND_LIMIT = 1;
   const backgroundRoom = () => background.size < BACKGROUND_LIMIT;

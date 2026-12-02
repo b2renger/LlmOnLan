@@ -43,8 +43,8 @@
 // that is what makes the loop restartable, mergeable, loop-safe and editable-during-a-run with no
 // cursor. A LATER OPTIMISER MUST NOT REINTRODUCE A CURSOR.
 //
-// THE QUEUE IS DELIBERATELY NOT `app.ask.queue` (BG-6 stands, restated in BH-5): the runner is
-// serial, owns its own progress, and has its own cap.
+// THE RUNNER IS ITS OWN QUEUE (BG-6, BH-5): serial, with its own progress and its own cap. (The ask spine's
+// batch queue it was kept apart from had no caller and went, review 2026-11-24 L3.)
 
 import {
   order, forwardEdges, backEdges, cycleFor, activeSet, isBack, runPlan,

@@ -49,13 +49,13 @@ export const STATES = Object.freeze(['idle', 'stale', 'queued', 'running', 'wait
 /** Why `addWire` refused. FROZEN (plan §2.6 BG-4): each maps to exactly one `graph.wire*` string,
  * and the engine never returns a sentence.
  * K3-U2 (COMPUTER_PLAN §4.6): a wire that merely closes a loop is no longer refused — it is
- * created with `back:true`. `cycle` stays in the frozen list, and stays in the canvas's sentence
- * table, because a document written by a client that refuses loops can still carry the code and a
- * reader must still get a sentence; nothing in this file returns it any more. `loop-ungated` is
+ * created with `back:true`. `cycle`, which nothing returned any more, left the list and the canvas's sentence
+ * table (review 2026-11-24 L3): a reason is what `addWire` answers at the gesture, never a field of a stored
+ * document, and a reason with no sentence says `graph.wireRefused`. `loop-ungated` is
  * what took its place, and it is the strongest safety property in the build: a cycle containing
  * nothing that can stop it is a gesture the canvas will not complete. */
 export const WIRE_REASONS = Object.freeze([
-  'self', 'cycle', 'duplicate', 'no-output', 'unknown-port', 'type', 'unknown-part', 'loop-ungated',
+  'self', 'duplicate', 'no-output', 'unknown-port', 'type', 'unknown-part', 'loop-ungated',
 ]);
 
 /** @param {{id: string, threadId: string|null, title?: string, now?: () => number}} o @returns {GraphDoc} */

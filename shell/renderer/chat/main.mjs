@@ -97,14 +97,9 @@ const MODULES = [
   // LAZILY at run time (§2.6 AA), never during its own install.
   //   work     → app.work      (studio plan §3.5, hosts SLOTS.WORKBENCH_PANELS)
   //   ask      → app.ask       (studio plan §3.4, the one-shot typed model call)
-  //   queue    → the batch chip (studio plan §3.5.4). Landed with the S0 fix pass: `app.ask.queue`
-  //              was callable with nothing rendering it and Escape unable to reach it, which
-  //              §3.5.4 forbids outright. It installs AFTER ask so the QUEUE_EVENT emitter exists,
-  //              though the coupling is the bus, not the module.
   //   projects → app.projects  (studio plan §3.8, the only window.lol consumer)
   { key: 'work',       path: './ui/workbench.mjs',      role: 'feature',   fake: null,         phase: 'S0' },
   { key: 'ask',        path: './app/ask.mjs',           role: 'feature',   fake: null,         phase: 'S0' },
-  { key: 'queue',      path: './ui/queue.mjs',          role: 'feature',   fake: null,         phase: 'S0' },
   { key: 'caps',       path: './app/caps.mjs',          role: 'feature',   fake: null,         phase: 'S0' },
   { key: 'projects',   path: './projects/bridge.mjs',   role: 'feature',   fake: null,         phase: 'S0' },
   // P5 (docs/plans/IDE_PLAN.md): the IDE's Project panel — the workbench's first tenant since K1. A project thread's

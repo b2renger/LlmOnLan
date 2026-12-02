@@ -9,7 +9,7 @@
 //   - degradation: with no `window.lol.projects` (an older shell binary, or the harness without the
 //     compiled main output) the SAME interface is served from projects/memory.mjs, `kind()` says
 //     'memory', and `notice()` hands every surface the one sentence it should show;
-//   - explain(): a plain sentence per error code, so no panel prints a raw E_* at a person.
+//   - a plain sentence per error code when main's answer has none (normalise), so no panel prints a raw E_*.
 import { createMemoryProjects } from './memory.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/projects.en.mjs';
@@ -247,12 +247,6 @@ function normalise(r) {
   return { ok: false, code, message };
 }
 
-/** A plain sentence for a person. @param {any} err */
-export function explain(err) {
-  const code = err && typeof err.code === 'string' ? err.code : '';
-  return t(ERR_KEY[code] || 'projects.err_unknown');
-}
-
 /**
  * Build the façade. Exported for the unit tests, which drive it with an injected door instead of
  * the real `window.lol` (the rule-10 token appears exactly once, in door() above).
@@ -279,7 +273,6 @@ export function createProjects(api, fallback) {
     kind: () => (real ? 'real' : 'memory'),
     /** The one sentence a project surface shows when nothing is saved to disk (null when it is). */
     notice: () => (real ? null : t('projects.memoryNotice')),
-    explain,
   };
   for (const op of OPS) out[op] = call(op);
   return out;

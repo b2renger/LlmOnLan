@@ -53,11 +53,11 @@ export default (test) => {
 
   test('the frozen vocabularies are exactly the ones the canvas draws', () => {
     // K3 kickoff (COMPUTER_PLAN §4.1): `waiting` is an activation parked on a human or a clock,
-    // and `loop-ungated` is what refuses a cycle that nothing can stop (§4.6). `cycle` stays:
-    // a self-wire still reports it, and so does a hand-edited file.
+    // and `loop-ungated` is what refuses a cycle that nothing can stop (§4.6). `cycle` went (review
+    // 2026-11-24 L3): nothing returned it, a self-wire says `self` (model.mjs wireRefusal).
     assert.deepEqual([...STATES], ['idle', 'stale', 'queued', 'running', 'waiting', 'done', 'error']);
     assert.deepEqual([...WIRE_REASONS].sort(),
-      ['cycle', 'duplicate', 'loop-ungated', 'no-output', 'self', 'type', 'unknown-part', 'unknown-port']);
+      ['duplicate', 'loop-ungated', 'no-output', 'self', 'type', 'unknown-part', 'unknown-port']);
   });
 
   // ------------------------------------------------------------------- parts

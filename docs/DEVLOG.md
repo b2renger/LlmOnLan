@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (02:43) — Night n° 24, queue item 2: what no person reaches, removed (review 2026-11-24 L3)
+
+- **Checked first, each claim of the review again:**
+  - The batch queue (`app.ask.queue`): no caller in the app, and no plan wants it (`grep` of `docs/plans`); the graph
+    runner keeps its own (`graph/runner.mjs:46`). **Removed:** `ask.mjs`'s queue section (its state, epochs, retry on
+    `FARM_TICK`, cancel door, `QUEUE_EVENT`, `QUEUE_CANCEL_EVENT`, `QUEUE_RETRIES`, `DEFAULT_QUEUE_MAX`, the debug
+    door's `queue`/`cancelQueue`), `api.queue`, `types.mjs`'s `QueueState`, `KV_KEYS.prefQueueMax`, `API_KEYS.ask`'s
+    `'queue'` and `API_KEYS.queue`; `ui/queue.mjs`, `strings/queue.en.mjs`, `css/queue.css` and its `@import`;
+    `main.mjs`'s row; the ten queue tests of `ask.test.mjs` (the two about the background lane and `cacheSalt`
+    stay); the harness's `s0-queue-chip.mjs` and `s0-ask-queue` (its hidden-window half is the unit test *a hidden
+    window spends no seat*). A person's stored `pref:queueMax`, if any, is now read by nothing.
+  - `explain()`: no caller. **But `projects.err_*` do reach people:** `normalise` (`bridge.mjs:245-246`) says them when
+    main's answer has no message, and for no answer at all. Removed: `explain()`, its façade key, `projects.err_unknown`
+    (its one user). Its test now drives that path through `createProjects` (a code with no message, an empty one, an
+    unknown code, no answer, main's own words first).
+  - `cycle`: `wireRefusal` never returns it (a self-wire says `self`, `model.mjs:176`). `model.mjs`'s comment kept
+    it for "a document written by a client that refuses loops"; a reason is what `addWire` answers at the gesture,
+    never a field of a stored document, and a reason with no sentence says `graph.wireRefused` (`canvas.mjs:1402`).
+    Removed from `WIRE_REASONS`, the canvas's table and `graph.en.mjs`, the comments and `graph-model.test.mjs`
+    corrected.
+- **Tests:** `test:chat` 2022 passed, 0 failed, 1 skipped (10 fewer: the queue's); the lint 295 files, 0 violations.
+  The harness: the full run below.
+
 ## 2026-12-02 (02:27) — Night n° 24: the farm suite strict, so the Spark and this box agree (two of its three failures)
 
 - **The Spark's three failures** (DEVLOG 2026-12-01 12:20, the owner's Claude there, Node 25.2.1), read here:

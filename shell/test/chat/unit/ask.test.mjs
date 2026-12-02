@@ -1,10 +1,10 @@
 // app/ask.mjs (S0-U2, studio plan §3.4): the one-shot typed call, its fallback ladder, its
-// etiquette and its batch queue. The farm here is a fake `fetch` returning real SSE bytes through
+// etiquette. The farm here is a fake `fetch` returning real SSE bytes through
 // the real net/run.mjs + net/delta.mjs, and the governor is the REAL one — the two things this
 // module is most likely to get wrong are "how many requests actually left" and "who was allowed to
 // send them", and a stubbed governor or a stubbed stream would hide both.
 import assert from 'node:assert/strict';
-import { createAsk, install, MIN_MAX_TOKENS, QUEUE_EVENT, NO_VISION_EVENT } from '../../../renderer/chat/app/ask.mjs';
+import { createAsk, install, MIN_MAX_TOKENS, NO_VISION_EVENT } from '../../../renderer/chat/app/ask.mjs';
 import { createGovernor } from '../../../renderer/chat/net/governor.mjs';
 import { createBus, EV } from '../../../renderer/chat/core/events.mjs';
 import { API_KEYS, KV_KEYS, DEFAULT_THINK, THINKING_TASKS } from '../../../renderer/chat/core/types.mjs';
@@ -587,40 +587,7 @@ export default (test) => {
     assert.equal(n, 4, 'two asks, two rungs each — nothing was served from the cache');
   });
 
-  // ---- the queue -----------------------------------------------------------------------------------
-
-  test('a batch runs strictly serially and reports progress', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    let inFlight = 0;
-    let maxInFlight = 0;
-    /** @type {any[]} */ const events = [];
-    app.bus.on(QUEUE_EVENT, (p) => events.push(p));
-
-    const farm = fakeFarm(() => JSON.stringify({ name: 'a', count: 1 }));
-    const batch = await withFarm(farm, () => {
-      const q = api.queue({
-        label: 'Naming 4 sketches',
-        items: ['a', 'b', 'c', 'd'],
-        run: async (item) => {
-          inFlight++;
-          maxInFlight = Math.max(maxInFlight, inFlight);
-          try { return await api.json({ task: 'name', schema: SCHEMA, prompt: item }); } finally { inFlight--; }
-        },
-      });
-      return q.promise;
-    });
-
-    assert.equal(batch.done, 4);
-    assert.equal(batch.cancelled, false);
-    assert.equal(maxInFlight, 1, 'never two items in flight');
-    assert.equal(farm.stats().maxInFlight, 1, 'and never two requests on the wire');
-    assert.equal(farm.posts.length, 4, 'exactly one request per item');
-    assert.equal(events[0].phase, 'start');
-    assert.equal(events[0].n, 4);
-    assert.equal(events[events.length - 1].phase, 'end');
-    assert.equal(events[events.length - 1].running, false);
-  });
+  // ---- the lanes and the cache (the batch queue that sat here went, review 2026-11-24 L3) ---------
 
   test('five concurrent BACKGROUND asks put exactly ONE request on the wire', async () => {
     // S0 review, finding 1. The governor's freeSeat() reads the FARM_TICK snapshot, which does not
@@ -643,73 +610,6 @@ export default (test) => {
     for (const r of refused) assert.equal(r.error.kind, 'busy', 'and the other four are told so, never silent');
   });
 
-  test('a second batch is refused while one runs', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    let resolveFirst = () => {};
-    const gate = new Promise((r) => { resolveFirst = r; });
-    const first = api.queue({ label: 'one', items: [1], run: () => gate });
-    const second = api.queue({ label: 'two', items: [1], run: async () => 'nope' });
-    const secondOut = await second.promise;
-    assert.equal(secondOut.refused, true);
-    assert.equal(secondOut.done, 0);
-    resolveFirst('ok');
-    await first.promise;
-    assert.equal(api.queue({ label: 'three', items: [1], run: async () => 'ok' }).state().running, true, 'and the lane frees up again');
-  });
-
-  test('cancel stops the batch after the in-flight item, and says so', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    /** @type {any[]} */ const ran = [];
-    /** @type {any} */ let handle = null;
-    handle = api.queue({
-      label: 'four',
-      items: [1, 2, 3, 4],
-      run: async (item) => { ran.push(item); if (item === 2) handle.cancel(); return { ok: true }; },
-    });
-    const out = await handle.promise;
-    assert.deepEqual(ran, [1, 2], 'the third never started');
-    assert.equal(out.cancelled, true);
-    assert.equal(handle.state().running, false);
-  });
-
-  test('pref:queueMax caps the batch, and SAYS how many it dropped', async () => {
-    const { app, kv } = stubApp();
-    kv.set(KV_KEYS.prefQueueMax, 2);
-    const { api } = createAsk(app);
-    /** @type {any[]} */ const ran = [];
-    const handle = api.queue({ label: 'six', items: [1, 2, 3, 4, 5, 6], run: async (i) => { ran.push(i); return { ok: true }; } });
-    const out = await handle.promise;
-    assert.deepEqual(ran, [1, 2]);
-    assert.equal(out.done, 2);
-    // S0 review, finding 6: `done: 2` alone cannot be told apart from a batch of two that finished.
-    assert.equal(out.truncated, 4, 'four items never ran, and the caller is told');
-    assert.equal(handle.state().truncated, 4, 'the chip can read it too');
-  });
-
-  test("a caller's own max beats pref:queueMax (C2 kickoff, plan BH-5)", async () => {
-    // The Computer's cap is `pref:computeMaxItems`, not the reader's queue chip ceiling: a
-    // fan-out of 40 that the person asked for must not be silently cut to four.
-    const { app, kv } = stubApp();
-    kv.set(KV_KEYS.prefQueueMax, 2);
-    const { api } = createAsk(app);
-    /** @type {any[]} */ const ran = [];
-    const handle = api.queue({ label: 'six', max: 6, items: [1, 2, 3, 4, 5, 6], run: async (i) => { ran.push(i); return { ok: true }; } });
-    const out = await handle.promise;
-    assert.deepEqual(ran, [1, 2, 3, 4, 5, 6], 'all six ran');
-    assert.equal(out.truncated, 0);
-  });
-
-  test('an explicit max still caps, and still says how many it dropped', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    /** @type {any[]} */ const ran = [];
-    const out = await api.queue({ label: 'three', max: 3, items: [1, 2, 3, 4, 5], run: async (i) => { ran.push(i); return { ok: true }; } }).promise;
-    assert.deepEqual(ran, [1, 2, 3]);
-    assert.equal(out.truncated, 2, 'a cap the caller set is still a cap the caller is told about');
-  });
-
   test('cacheSalt makes the SAME prompt a second real generation (C2 kickoff, plan BH-5)', async () => {
     const { app } = stubApp();
     const { api } = createAsk(app);
@@ -725,73 +625,6 @@ export default (test) => {
       await api.text({ task: 't', prompt: 'same', cacheSalt: 1 });
       assert.equal(farm.posts.length, 2, 'and the salted answer is itself cached');
     });
-  });
-
-  test('a batch inside the cap reports truncated: 0', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    const out = await api.queue({ label: 'two', items: [1, 2], run: async () => ({ ok: true }) }).promise;
-    assert.equal(out.truncated, 0);
-  });
-
-  test("a finished batch's handle cannot cancel the NEXT batch", async () => {
-    // S0 review, finding 4: both methods closed over module-level state with no batch identity, so
-    // a stale handle aborted the run the reader had just started and reported its progress as its
-    // own. The Computer panel holds one handle per graph run; this is exactly that shape.
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    const first = api.queue({ label: 'A', items: [1, 2], run: async () => ({ ok: true }) });
-    const firstOut = await first.promise;
-    assert.equal(firstOut.done, 2);
-
-    /** @type {any[]} */ const ran = [];
-    let release = () => {};
-    const gate = new Promise((r) => { release = r; });
-    const second = api.queue({
-      label: 'B',
-      items: [1, 2],
-      run: async (item) => { ran.push(item); if (item === 1) await gate; return { ok: true }; },
-    });
-    first.cancel();                                   // the stale handle
-    release();
-    const secondOut = await second.promise;
-    assert.equal(secondOut.cancelled, false, "batch A's cancel() must not touch batch B");
-    assert.deepEqual(ran, [1, 2], 'B ran to the end');
-    // And a stale state() answers with A's frozen final state, never B's progress.
-    assert.equal(first.state().label, 'A');
-    assert.equal(first.state().running, false);
-    assert.equal(second.state().label, 'B');
-  });
-
-  test('an item the governor refused waits for a FARM_TICK, then gives up saying the farm is busy', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    let attempts = 0;
-    const busy = { ok: false, error: { kind: 'busy', message: 'busy' } };
-    const handle = api.queue({
-      label: 'retry',
-      items: [1],
-      run: async () => { attempts++; return attempts < 3 ? busy : { ok: true }; },
-    });
-    // The farm snapshot is the only clock (§3.9): nothing moves until a tick arrives.
-    for (let i = 0; i < 6; i++) {
-      await new Promise((r) => setTimeout(r, 0));
-      app.bus.emit(EV.FARM_TICK, { caps: null, now: i });
-    }
-    const out = await handle.promise;
-    assert.equal(attempts, 3);
-    assert.equal(out.done, 1);
-    assert.equal(out.stalled, false, 'it succeeded before the retry budget ran out');
-    assert.equal(out.results[0].ok, true);
-  });
-
-  test('state() is the QueueState the chip renders, and is idle between batches', async () => {
-    const { app } = stubApp();
-    const { api } = createAsk(app);
-    const idle = api.queue({ label: '', items: [], run: async () => ({}) });
-    assert.deepEqual(Object.keys(idle.state()).sort(), ['cancelled', 'i', 'label', 'n', 'running', 'truncated']);
-    await idle.promise;
-    assert.equal(idle.state().running, false);
   });
 
   // ---- the debug door -------------------------------------------------------------------------------

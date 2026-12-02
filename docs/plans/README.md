@@ -544,9 +544,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     chats*, the strings' own `{one, other}` pair.
   - ~~Qwen3.8's 64k and 128k labels from 2026-11-24's runs with drafting (21, 11; review 2026-11-24 L7), in
     `measured-extra.json`, so the panel's *Measured …* sentence names today's flags;~~ **done night n° 17 (2026-11-26).**
-  - remove what no person reaches (review 2026-11-24 L3): the batch queue and its chip (`app.ask.queue`, `ui/queue.mjs`,
+  - ~~remove what no person reaches (review 2026-11-24 L3): the batch queue and its chip (`app.ask.queue`, `ui/queue.mjs`,
     `queue.*`), `projects/bridge.mjs` `explain()` and `projects.err_*`, `graph.wireCycle`, with the tests that only
-    exercise them; or wire the batch where a plan wants it.
+    exercise them; or wire the batch where a plan wants it.~~ **Done night n° 24 (2026-12-02), unreleased:** the batch
+    queue (no plan wants it), `explain()` with `projects.err_unknown`, and `cycle` with `graph.wireCycle`. The other
+    `projects.err_*` stay: `normalise` says them when main's answer has no message (the review missed that path).
 - ~~**Qwen3.8 above 32k** (review 2026-11-24 Q1)~~ *measured the same night: Automatic's 21 at 64k and 11 at 128k pass
   everyone deep, appended turns (review L5); nothing to build.*
 - **Test hygiene:**

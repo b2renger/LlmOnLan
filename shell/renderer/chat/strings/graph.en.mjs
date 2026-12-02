@@ -27,9 +27,7 @@ registerStrings('graph', {
   // wire refusals — one per reason code returned by graph/model.mjs addWire() (frozen, §2.6 BG-4).
   // Review 2026-09-28: each says WHY and what to do instead, in box/wire/loop words.
   wireSelf: 'A box cannot feed itself. To run it again on its own result, make a loop through a Toggle or a Condition, which can stop it.',
-  // K3 kickoff (COMPUTER_PLAN §4.6): a loop is now LEGAL and declared — `wireCycle` survives for
-  // a self-wire and for an old file. What a loop may not be is unstoppable.
-  wireCycle: 'That would make a loop with nothing in it that can stop it. Put a Toggle or a Condition inside the loop first.',
+  // K3 kickoff (COMPUTER_PLAN §4.6): a loop is now LEGAL and declared. What a loop may not be is unstoppable.
   wireLoopUngated: 'That would make a loop with nothing in it that can stop it. Put a Toggle, Condition, Button, Confirm, Dialog or Timer inside the loop, then draw this wire again.',
   // `duplicate` is also what a one-wire input that is already taken answers (graph/model.mjs).
   wireDuplicate: 'That input already has this wire, or it takes only one. To swap it, unplug the old wire first (its ✕).',
