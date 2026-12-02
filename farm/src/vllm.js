@@ -20,6 +20,7 @@ const MEASURED = require('./capacity/measured.json');
 const { VLLM_LIBRARY, ConfigSchema } = require('./config');
 const { RESERVE_GIB: EMBED_RESERVE_GIB } = require('./embed');
 const { reserveGib: sttReserveOf } = require('./stt');
+const { reserveGib: svgReserveOf } = require('./svg');
 const { vllmRootFor } = require('./storage');
 
 const GIB = 2 ** 30;
@@ -373,18 +374,18 @@ function maxNumSeqsAuto(seats) {
 // they are on but not running yet (embed.js, stt.js: once one runs, its memory is no longer free); on unified memory, from what the system has available, less
 // the memory guard's floor too. `cap` (GiB) keeps a small model from taking the whole card. `personGib` = one
 // person's conversation at the chosen context, when known.
-function poolGib({ totalGib, freeGib, unified = false, memAvailableGib = null, weightsGib = 0, ocrReserveGib = 0, embedReserveGib = 0, sttReserveGib = 0, marginPct = 8, minFreeGb = 0, cap = null, personGib = null }) {
+function poolGib({ totalGib, freeGib, unified = false, memAvailableGib = null, weightsGib = 0, ocrReserveGib = 0, embedReserveGib = 0, sttReserveGib = 0, svgReserveGib = 0, marginPct = 8, minFreeGb = 0, cap = null, personGib = null }) {
     const marginGib = (marginPct / 100) * (totalGib || 0);
     const base = unified ? memAvailableGib : freeGib;
-    const raw = (base || 0) - marginGib - (unified ? minFreeGb || 0 : 0) - weightsGib - RUNTIME_GIB - ocrReserveGib - embedReserveGib - sttReserveGib;
+    const raw = (base || 0) - marginGib - (unified ? minFreeGb || 0 : 0) - weightsGib - RUNTIME_GIB - ocrReserveGib - embedReserveGib - sttReserveGib - svgReserveGib;
     let gib = Math.floor(raw);
     const capped = cap != null && gib > cap;
     if (capped) gib = cap;
-    const why = { freeGib: base, weightsGib, ocrReserveGib, embedReserveGib, sttReserveGib, marginGib, runtimeGib: RUNTIME_GIB, minFreeGb: unified ? minFreeGb || 0 : 0, unified, capped };
+    const why = { freeGib: base, weightsGib, ocrReserveGib, embedReserveGib, sttReserveGib, svgReserveGib, marginGib, runtimeGib: RUNTIME_GIB, minFreeGb: unified ? minFreeGb || 0 : 0, unified, capped };
     const ok = gib >= 1 && (personGib == null || gib >= personGib);
     if (ok) return { gib, why, ok, reason: null };
     const where = unified ? `This computer has ${r1(base || 0)} GB of memory available` : `The GPU has ${r1(base || 0)} GB free`;
-    const after = `the model (${r1(weightsGib)} GB)${ocrReserveGib ? `, document reading (${r1(ocrReserveGib)} GB)` : ''}${embedReserveGib ? `, document search (${r1(embedReserveGib)} GB)` : ''}${sttReserveGib ? `, speech to text (${r1(sttReserveGib)} GB)` : ''}${unified && minFreeGb ? `, the ${minFreeGb} GB kept so the computer cannot run out` : ''} and a safety margin`;
+    const after = `the model (${r1(weightsGib)} GB)${ocrReserveGib ? `, document reading (${r1(ocrReserveGib)} GB)` : ''}${embedReserveGib ? `, document search (${r1(embedReserveGib)} GB)` : ''}${sttReserveGib ? `, speech to text (${r1(sttReserveGib)} GB)` : ''}${svgReserveGib ? `, the SVG tracer (${r1(svgReserveGib)} GB)` : ''}${unified && minFreeGb ? `, the ${minFreeGb} GB kept so the computer cannot run out` : ''} and a safety margin`;
     const need = personGib != null ? `less than one person's conversation needs (${r1(personGib)} GB)` : 'not enough for anyone';
     return {
         gib: Math.max(0, gib), why, ok,
@@ -450,9 +451,9 @@ const minFreeOf = (v, unified) => (v === 'auto' ? (unified ? 8 : null) : v || nu
 
 // Everything a start needs, or why it cannot start. `st` = parseStatus; `mem` = memOf(st) measured just before the
 // start (after Ollama's models were evicted).
-// `embedReserveGib` / `sttReserveGib`: up.js passes embed.RESERVE_GIB / stt.reserveGib while document search / speech to
+// `embedReserveGib` / `sttReserveGib` / `svgReserveGib`: up.js passes embed.RESERVE_GIB / stt.reserveGib / svg.reserveGib while document search / speech to
 // text on the GPU is on and not running yet (each starts before the engine at a boot, so then its memory is taken).
-function planFor(config, st, mem = memOf(st), { ocrEnabled = !!(config.ocr && config.ocr.enabled), embedReserveGib = 0, sttReserveGib = 0 } = {}) {
+function planFor(config, st, mem = memOf(st), { ocrEnabled = !!(config.ocr && config.ocr.enabled), embedReserveGib = 0, sttReserveGib = 0, svgReserveGib = 0 } = {}) {
     const v = config.vllm; const entry = vllmEntry(config);
     if (!entry) return { ok: false, reason: `The model "${v.model}" is not in the vLLM list: pick one there.`, entry: null };
     const root = resolveRoot(config, st);
@@ -467,7 +468,7 @@ function planFor(config, st, mem = memOf(st), { ocrEnabled = !!(config.ocr && co
     const minFreeGb = minFreeOf(v.minFreeGb, mem.unified);
     const poolIn = {
         totalGib: mem.totalGib, freeGib: mem.freeGib, unified: mem.unified, memAvailableGib: mem.memAvailableGib, weightsGib,
-        ocrReserveGib: ocrEnabled ? v.ocrReserveGib : 0, embedReserveGib, sttReserveGib, marginPct: v.marginPct, minFreeGb: minFreeGb || 0, personGib: pb ? pb / GIB : null,
+        ocrReserveGib: ocrEnabled ? v.ocrReserveGib : 0, embedReserveGib, sttReserveGib, svgReserveGib, marginPct: v.marginPct, minFreeGb: minFreeGb || 0, personGib: pb ? pb / GIB : null,
     };
     const autoKv = v.kvCacheGib === 'auto';
     // The seats need a pool to count people in; the pool's cap needs the seats: uncapped first, then capped.
@@ -857,8 +858,9 @@ function gpuFit(config, gib, { unified = false } = {}) {
     const ocrGib = config.ocr && config.ocr.enabled ? v.ocrReserveGib : 0;
     const embedGib = config.embed && config.embed.enabled === true ? EMBED_RESERVE_GIB : 0;   // document search, beside it
     const sttGib = sttReserveOf(config);   // speech to text on the GPU, beside it
+    const svgGib = svgReserveOf(config);   // the SVG tracer's own vLLM, beside it
     const floor = unified ? minFreeOf(v.minFreeGb, true) || 0 : 0;
-    const need = (ocr) => (weights + RUNTIME_GIB + 1 + ocr + embedGib + sttGib + floor) / (1 - v.marginPct / 100);
+    const need = (ocr) => (weights + RUNTIME_GIB + 1 + ocr + embedGib + sttGib + svgGib + floor) / (1 - v.marginPct / 100);
     return { fits: gib >= need(ocrGib), needGib: need(ocrGib), ocrGib, fitsWithoutOcr: gib >= need(0) };
 }
 // The sentence for a GPU no model of the list fits, or null when one does (or its size is unknown).
@@ -1506,7 +1508,7 @@ module.exports = {
     familyArgs, isGeneric, repoOf, newLibraryEntry, syncFolderEntries, applyChange, ocrFit,
     settingsOf, argvFor, planFor, flagMap, adoptable,
     bootDecision, unanswered, keepRunning, gpuFit, hostGpuOf, downDecision, isOrphan, takeOverPlan, startPhase, logOffset, explainFailure, installStepText, downloadFailure, problemsFrom, tooOld, diskCheck, baseUrl,
-    answers, runCmd, spawnScript, wslDistros, wslAnswer, lxssBasePath, hostDiskFree, status, probe, targetOf, logFile, readLog,
+    answers, runCmd, linuxCmd, spawnScript, wslDistros, wslAnswer, lxssBasePath, hostDiskFree, status, probe, targetOf, logFile, readLog,
     start, waitReady, stop, stopInstall, folderBytes, install, removeFolder, takeOverProbe, setMarker,
     lxssEntries, wslDisk, moveAnswer, moveWsl, parseWslNames, wslRunning, wslCanMove,
 };

@@ -767,10 +767,11 @@ test('registry: speech to text counts as installed on the CPU too, for the prese
     } finally { Object.assign(sttM, was); }
 });
 
-test('registry: seven farm services, config-gated (websearch+ocr on, tts+classify+stt+bus off, document search automatic)', () => {
+test('registry: eight farm services, config-gated (websearch+ocr on, tts+classify+stt+svg+bus off, document search automatic)', () => {
     const c = defaultConfig();
     const svcs = makeServices();
-    assert.deepEqual(svcs.map((s) => s.id), ['websearch', 'tts', 'ocr', 'bus', 'embed', 'classify', 'stt']);
+    assert.deepEqual(svcs.map((s) => s.id), ['websearch', 'tts', 'ocr', 'bus', 'embed', 'classify', 'stt', 'svg']);
+    assert.equal(svcs.find((s) => s.id === 'svg').enabled(c), false, 'the SVG tracer off by default (~10 GB of the GPU)');
     assert.equal(c.embed.enabled, 'auto', 'document search: automatic until the boot looks at the GPU');
     assert.equal(svcs.find((s) => s.id === 'embed').enabled(c), false, 'automatic is not on until resolved');
     assert.equal(svcs.find((s) => s.id === 'bus').enabled(c), false, 'the message bus is off by default (three more LAN ports)');
@@ -3019,7 +3020,7 @@ test('document search: started before the engine sizes its memory, and kept out 
     assert.ok(V.poolGib({ totalGib: 95.59, freeGib: 20, weightsGib: 20.37, ocrReserveGib: 9, embedReserveGib: 1.5, marginPct: 8 }).reason
         .startsWith('The GPU has 20 GB free. After the model (20 GB), document reading (9 GB), document search (1.5 GB) and a safety margin'));
     assert.equal((up.match(/vllmMod\.planFor\(/g) || []).length, (up.match(/vllmMod\.planFor\([^\n]*pluginReserves\(\)\)/g) || []).length, 'every plan gets both shares');
-    assert.ok(up.includes('const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib() });') && up.includes('            embedReserveGib: embedReserveGib(),'), 'each its own share; the panel shows them');
+    assert.ok(up.includes('const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib(), svgReserveGib: svgReserveGib() });') && up.includes('            embedReserveGib: embedReserveGib(),'), 'each its own share; the panel shows them');
     assert.ok(up.includes('svcById.embed.enabled(config) && !svcById.embed.up ? embedMod.RESERVE_GIB : 0'), 'only while it is not running: then its memory is already taken');
     const fitOff = V.gpuFit(v, 24).needGib;
     v.embed.enabled = true;
@@ -3113,8 +3114,8 @@ test('classify + stt start AFTER the farm is public, and their installs never bl
     // "Its first download is ahead", whatever this machine downloaded before: an empty llama.cpp folder (a run of
     // vllm-lifecycle.js leaves document search's model in farm/.models, which made this test fail).
     c.llamacpp.binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-nobin-'));
-    assert.deepEqual(svcs.filter((s) => s.desc.late === true).map((s) => s.id), ['bus', 'classify'], 'the heavy first start is late, and the quick bus before it');
-    assert.deepEqual(svcs.filter((s) => s.isLate(c)).map((s) => s.id), ['bus', 'embed', 'classify', 'stt'], 'document search too while its first download is ahead');
+    assert.deepEqual(svcs.filter((s) => s.desc.late === true).map((s) => s.id), ['bus', 'classify', 'svg'], 'the heavy first start is late, and the quick bus before it');
+    assert.deepEqual(svcs.filter((s) => s.isLate(c)).map((s) => s.id), ['bus', 'embed', 'classify', 'stt', 'svg'], 'document search too while its first download is ahead');
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     const boot = upSrc.indexOf('if (!svc.enabled(config) || svc.isLate(config) || svc.isEarly(config)) continue;');
     const late = upSrc.indexOf('if (!svc.isLate(config) || !svc.enabled(config)) continue;');
@@ -3165,6 +3166,194 @@ test('classify + stt waits: end early when the child exits or the model failed t
             assert.ok(Date.now() - t0 < 2000);
         } finally { srv.close(); }
     }
+});
+
+test('svg plugin (SVG_TRACE_PLAN): off, its ports; its share of the GPU only while on; its vLLM without remote code, as an instance with the hook; weights outside hf/', () => {
+    const svgMod = require('../src/svg');
+    const V = require('../src/vllm');
+    const c = defaultConfig();
+    assert.deepEqual([c.svg.enabled, c.svg.port, c.svg.vllmPort], [false, 8895, 8101]);
+    assert.throws(() => ConfigSchema.parse({ svg: { enabeld: true } }), /enabeld|Unrecognized/, 'a typo is said, not dropped');
+    assert.equal(svgMod.reserveGib(c), 0, 'off: nothing kept');
+    c.svg.enabled = true;
+    assert.equal(svgMod.reserveGib(c), 10, 'on: ~10 GiB (step 0: 9.8 after two at once)');
+    // The engine's pool and the fit keep that share while it is not running yet.
+    assert.equal(V.poolGib({ totalGib: 95.6, freeGib: 70, weightsGib: 20, ocrReserveGib: 9 }).gib - V.poolGib({ totalGib: 95.6, freeGib: 70, weightsGib: 20, ocrReserveGib: 9, svgReserveGib: 10 }).gib, 10);
+    assert.match(V.poolGib({ totalGib: 95.6, freeGib: 40, weightsGib: 20, ocrReserveGib: 9, svgReserveGib: 10, personGib: 2 }).reason, /the SVG tracer \(10 GB\)/);
+    const off = defaultConfig();
+    assert.ok(V.gpuFit(c, 96).needGib - V.gpuFit(off, 96).needGib > 10, 'gpuFit counts it (over the margin)');
+    // Its vLLM: the step-0 flags, never --trust-remote-code (none of the repository's Python runs), as an instance.
+    const a = svgMod.ARGV;
+    assert.ok(!a.includes('--trust-remote-code'));
+    for (const [flag, v] of [['--max-model-len', '32768'], ['--max-num-seqs', '2'], ['--max-num-batched-tokens', '2048'], ['--kv-cache-memory-bytes', String(Math.round(1.9 * 2 ** 30))]]) assert.equal(a[a.indexOf(flag) + 1], v, flag);
+    assert.deepEqual([svgMod.ENV.LOL_VLLM_INSTANCE, svgMod.ENV.LOL_VLLM_HOOK], ['svg', 'svg_hook']);
+    assert.ok(fs.existsSync(path.join(__dirname, '..', 'vllm', 'svg_hook', 'sitecustomize.py')), 'the hook beside serve.sh');
+    assert.equal(svgMod.weightsDir('/home/x/lol-vllm'), '/home/x/lol-vllm/plugins/svg/Unlimited-SVG');
+    assert.ok(!svgMod.weightsDir('/r').includes('/hf/'), 'status.sh lists <root>/hf/* as the engine\'s models');
+    assert.deepEqual([svgMod.supported('win32', 'x64'), svgMod.supported('linux', 'x64'), svgMod.supported('linux', 'arm64')], [true, false, false], 'where it was measured only');
+    // The weights' check: every file's size and sha256 at the pinned revision.
+    const sizes = Object.fromEntries(Object.entries(svgMod.FILES).map(([f, [b]]) => [f, b]));
+    const sums = Object.fromEntries(Object.entries(svgMod.FILES).map(([f, [, h]]) => [f, h]));
+    assert.equal(svgMod.checkFiles(sizes, sums), null);
+    assert.match(svgMod.checkFiles({ ...sizes, 'config.json': 1 }, sums), /config\.json: 1 bytes/);
+    assert.match(svgMod.checkFiles(sizes, { ...sums, 'tokenizer.json': '0'.repeat(64) }), /tokenizer\.json: its checksum/);
+    assert.match(svgMod.checkFiles({ ...sizes, 'config.json': undefined }, sums), /config\.json: missing/);
+    assert.deepEqual(svgMod.parseSums(`${'a'.repeat(64)}  config.json\n${'b'.repeat(64)} */x/tokenizer.json\nnoise`), { 'config.json': 'a'.repeat(64), 'tokenizer.json': 'b'.repeat(64) });
+    // The gate's env: bound where the plugins bind, its key and ports, document reading's share kept free beside it.
+    for (const [proxyHost, want] of [['127.0.0.1', '127.0.0.1'], ['0.0.0.0', '0.0.0.0']]) {
+        c.proxy.host = proxyHost;
+        let env = null;
+        svgMod.spawnSvg(c, { key: 'kk' }, (file, args, opts) => { env = opts.env; assert.equal(file, require.resolve('../src/svg')); return { pid: null, on() {} }; });
+        assert.deepEqual([env.LOL_SVG_HOST, env.LOL_SVG_KEY, env.LOL_SVG_PORT, env.LOL_SVG_VLLM_PORT, env.LOL_SVG_KEEP_GIB], [want, 'kk', '8895', '8101', '9']);
+    }
+    // Advertised only while up, with its key (or only a keyId with a farm password); never when off.
+    const on = defaultConfig(); on.svg.enabled = true;
+    assert.equal(buildSnapshot(on, { proxyUp: true, hostsUp: 1 }).svg, null, 'not until it is up');
+    assert.deepEqual(buildSnapshot(on, { proxyUp: true, hostsUp: 1, svgUp: true, svgKey: 'kk' }).svg, { url: buildSnapshot(on, { proxyUp: true, hostsUp: 1, svgUp: true, svgKey: 'kk' }).svg.url, key: 'kk' });
+    assert.match(buildSnapshot(on, { proxyUp: true, hostsUp: 1, svgUp: true, svgKey: 'kk' }).svg.url, /:8895$/);
+    on.proxy.masterKey = 'pw';
+    const keyed = buildSnapshot(on, { proxyUp: true, hostsUp: 1, svgUp: true, svgKey: 'kk' }).svg;
+    assert.equal(keyed.key, null); assert.match(keyed.keyId, /^[0-9a-f]{8}$/);
+    assert.equal(buildSnapshot(defaultConfig(), { proxyUp: true, hostsUp: 1, svgUp: true, svgKey: 'kk' }).svg, null, 'off in the config: never');
+    // lol down stops its vLLM in WSL by its files, and the gate's own stop does too.
+    const down = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'down.js'), 'utf8');
+    assert.ok(down.includes("rt.svgPid, 'the SVG tracer'") && down.includes("require('../svg').stopInstance()"));
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(up.includes('svgPid: svcById.svg.pid,') && up.includes('svg: liveHealth.svgKey || null'), 'its pid for lol down; its key on /lol/plugin-keys');
+});
+
+test('svg plugin: stopInstance runs stop.sh for the instance only, by its root; nothing without one', async () => {
+    const svgMod = require('../src/svg');
+    const calls = [];
+    const vllm = {
+        scriptCommand: (cfg, script, env, opts) => { calls.push({ script, env, distro: opts.distro }); return { cmd: 'x', args: [], env: {} }; },
+        runCmd: async () => ({ code: 0 }),
+    };
+    await svgMod.stopInstance({ root: '/home/x/lol-vllm', distro: 'Ubuntu' }, { vllm });
+    assert.deepEqual(calls, [{ script: 'stop.sh', env: { LOL_VLLM_ROOT: '/home/x/lol-vllm', LOL_VLLM_INSTANCE: 'svg' }, distro: 'Ubuntu' }]);
+    calls.length = 0;
+    assert.deepEqual(await svgMod.stopInstance({ root: '' }, { vllm }), { code: 0 }); assert.equal(calls.length, 0);
+});
+
+test('registry: a start that fails cleans up as a stop does (afterStop: the SVG tracer\'s vLLM outlives its gate)', async () => {
+    const { EventEmitter } = require('events');
+    let cleaned = 0;
+    const desc = {
+        id: 'fake', label: 'Fake', logPrefix: 'fake', configKey: 'fake', healthKey: 'fakeUp', runsOn: 'farm',
+        enabled: () => true, port: () => 1, ensure: async () => true,
+        spawn: () => Object.assign(new EventEmitter(), { pid: null }),
+        waitReady: async () => ({ ok: false, level: 'warn', message: 'no' }),
+        alive: async () => false, afterStop: async () => { cleaned++; },
+    };
+    const svc = new FarmService(desc);
+    const log = { step() {}, warn() {}, childPrefix: () => () => {} };
+    const r = await svc.start({}, { log });
+    assert.equal(r.ok, false); assert.equal(cleaned, 1, 'a failed start');
+    await svc.stop(); assert.equal(cleaned, 2, 'a stop');
+});
+
+test('svg gate: the key, a picture\'s type and size, the kind picks the sampling, NDJSON to the SVG; a loop or a cut reply said; busy past 2 + 8; a client gone cancels upstream; no picture or SVG in its log', async () => {
+    const svgMod = require('../src/svg');
+    const http = require('http');
+    const seen = []; let closedEarly = 0; let mode = 'ok';
+    const fake = http.createServer(async (req, res) => {
+        let b = ''; for await (const ch of req) b += ch;
+        seen.push(JSON.parse(b));
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.on('close', () => { if (!res.writableFinished) closedEarly++; });
+        const send = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
+        const m = mode;
+        if (m === 'ok' || m === 'cut') {
+            for (const piece of ['Here: <svg xmlns="http://www.w3.org/2000/svg">', '<rect width="1"/>', m === 'ok' ? '</svg>' : '<g>']) send({ choices: [{ delta: { content: piece } }] });
+            send({ choices: [{ delta: {}, finish_reason: m === 'ok' ? 'stop' : 'length' }] });
+            send({ choices: [], usage: { completion_tokens: 3 } });
+            res.end('data: [DONE]\n\n');
+        } else if (m === 'loop') {
+            send({ choices: [{ delta: { content: '<svg><path d="' } }] });
+            const t = setInterval(() => send({ choices: [{ delta: { content: '433 433 433 433 433 ' } }] }), 1);
+            res.on('close', () => clearInterval(t));
+        }   // 'slow': nothing until the gate lets go
+    });
+    await new Promise((r) => fake.listen(0, '127.0.0.1', r));
+    const state = { up: true, error: null };
+    const lines = [];
+    const gate = svgMod.createGate({ key: 'k', vllmUrl: `http://127.0.0.1:${fake.address().port}`, state, log: (l) => lines.push(l), tickMs: 20 });
+    await new Promise((r) => gate.listen(0, '127.0.0.1', r));
+    const base = `http://127.0.0.1:${gate.address().port}`;
+    const post = (q = '', { key = 'k', type = 'image/png', body = Buffer.from('png!'), signal } = {}) =>
+        fetch(`${base}/trace${q}`, { method: 'POST', headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), 'content-type': type }, body, signal });
+    const ndjson = async (r) => (await r.text()).trim().split('\n').map((l) => JSON.parse(l));
+    const settle = () => new Promise((r) => setTimeout(r, 150));
+    try {
+        assert.equal((await fetch(`${base}/health`)).status, 200);
+        state.up = false;
+        assert.deepEqual(await (await fetch(`${base}/health`)).json(), { loading: true });
+        assert.equal((await post()).status, 503, 'not ready: 503');
+        state.error = 'the GPU has 2 GB free';
+        assert.deepEqual(await (await fetch(`${base}/health`)).json(), { error: 'the GPU has 2 GB free' });
+        state.up = true; state.error = null;
+        assert.equal((await post('', { key: 'nope' })).status, 401);
+        assert.equal((await post('', { key: null })).status, 401);
+        assert.equal((await post('', { type: 'text/plain' })).status, 415);
+        assert.equal((await post('', { body: Buffer.alloc(0) })).status, 415, 'no picture');
+        assert.equal((await post('', { body: Buffer.alloc(svgMod.MAX_BYTES + 1) })).status, 413);
+        assert.equal(seen.length, 0, 'none of these reached vLLM');
+        // A drawing: temperature 0, the fixed prompt, the picture as a data URL; the SVG out of the reply.
+        let out = await ndjson(await post());
+        const last = out[out.length - 1];
+        assert.deepEqual([last.svg, last.tokens, last.kind], ['<svg xmlns="http://www.w3.org/2000/svg"><rect width="1"/></svg>', 3, 'drawing']);
+        const sent = seen[0];
+        assert.deepEqual([sent.temperature, sent.max_tokens, sent.messages[0].content[1].text], [0, 30000, '<image> SVG:']);
+        assert.equal(sent.messages[0].content[0].image_url.url, `data:image/png;base64,${Buffer.from('png!').toString('base64')}`);
+        out = await ndjson(await post('?kind=photo', { type: 'image/jpeg' }));
+        assert.equal(seen[1].temperature, 0.5, 'a photo: 0.5 (at 0, photos looped)');
+        assert.equal(out[out.length - 1].kind, 'photo');
+        mode = 'cut';
+        out = await ndjson(await post());
+        assert.equal(out[out.length - 1].code, 'long', 'cut at the cap: said, no broken SVG');
+        mode = 'loop';
+        out = await ndjson(await post());
+        assert.equal(out[out.length - 1].code, 'loop', 'a reply repeating itself is stopped');
+        await settle();
+        assert.ok(closedEarly >= 1, 'and vLLM is let go');
+        // Busy: 2 at once and 8 waiting, the 11th refused; everyone gone, the slots come back.
+        mode = 'slow';
+        const acs = []; const held = [];
+        for (let i = 0; i < 10; i++) { const ac = new AbortController(); acs.push(ac); held.push(await post('', { signal: ac.signal })); }
+        assert.equal((await post()).status, 429, 'past 2 + 8: busy');
+        const firstWaiting = await held[2].body.getReader().read();
+        assert.match(Buffer.from(firstWaiting.value).toString(), /"waiting":1/);
+        const before = closedEarly;
+        for (const ac of acs) ac.abort();
+        await settle();
+        assert.ok(closedEarly - before >= 2, 'the two running were cancelled at vLLM');
+        mode = 'ok';
+        out = await ndjson(await post());
+        assert.ok(out[out.length - 1].svg, 'the slots are free again');
+        assert.ok(lines.length > 0 && lines.every((l) => !/png!|cG5nIQ|<svg|<rect/.test(l)), 'its log: counts and seconds only');
+        // The pieces.
+        assert.equal(svgMod.looping('ab'.repeat(600)), true);
+        assert.equal(svgMod.looping(Array.from({ length: 300 }, (_, i) => `<rect x="${i}"/>`).join('')), false);
+        assert.equal(svgMod.svgOf('x<svg a="1">y</svg>z'), '<svg a="1">y</svg>');
+        assert.equal(svgMod.svgOf('<svg>cut'), null);
+    } finally { gate.close(); fake.close(); gate.closeAllConnections && gate.closeAllConnections(); fake.closeAllConnections && fake.closeAllConnections(); }
+});
+
+test('svg hook (farm/vllm/svg_hook): vLLM\'s three size constants rewritten in memory, each found once or the start fails', () => {
+    const { spawnSync } = require('child_process');
+    const hook = path.join(__dirname, '..', 'vllm', 'svg_hook', 'sitecustomize.py');
+    const py = ['python3', 'python', 'py'].find((p) => spawnSync(p, ['-c', 'import sys; assert sys.version_info >= (3, 8)']).status === 0);
+    if (!py) { console.log('       (skipped: no Python 3)'); return 'skip'; }
+    const run = (src) => spawnSync(py, ['-I', '-c', `import importlib.util, sys
+spec = importlib.util.spec_from_file_location('svg_hook', sys.argv[1]); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+print(m.rewrite(sys.argv[2]), end='')`, hook, src], { encoding: 'utf8' });
+    // vLLM 0.33's lines (transformers_utils/processors/deepseek_ocr.py:21-23).
+    const ok = run('x = 1\nBASE_SIZE = 1024\nIMAGE_SIZE = 640\nCROP_MODE = True\nMIN_CROPS = 2\n');
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.equal(ok.stdout.replace(/\r\n/g, '\n'), 'x = 1\nBASE_SIZE = 2048\nIMAGE_SIZE = 2048\nCROP_MODE = False\nMIN_CROPS = 2\n');
+    const gone = run('BASE_SIZE = 1024\nIMAGE_SIZE = 640\n');
+    assert.notEqual(gone.status, 0); assert.match(gone.stderr, /CROP_MODE found 0 times/);
+    assert.match(fs.readFileSync(hook, 'utf8'), /_TARGET = "vllm\.transformers_utils\.processors\.deepseek_ocr"/);
 });
 
 test('classify + stt services: refusals and bookkeeping; OCR vision calls take turns (plan 0.4) — stub models (farm/src/pysvc/check_services.py)', () => {

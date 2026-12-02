@@ -33,6 +33,7 @@ const { selectModels } = require('../modelPicker');
 const { makeServices, pluginsSummary } = require('../plugins/registry');
 const embedMod = require('../embed');
 const sttMod = require('../stt');
+const svgMod = require('../svg');
 const storageMod = require('../storage');
 const presetsMod = require('../presets');
 const { sendKey: sendBusKey } = require('../bus');
@@ -933,7 +934,9 @@ async function run(args) {
     const embedReserveGib = () => (svcById.embed.enabled(config) && !svcById.embed.up ? embedMod.RESERVE_GIB : 0);
     // The same for speech to text on the GPU (stt.js reserveGib).
     const sttReserveGib = () => (!svcById.stt.up ? sttMod.reserveGib(config) : 0);
-    const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib() });
+    // And the SVG tracer's vLLM (svg.js reserveGib): it starts once the farm is public, into the room left here.
+    const svgReserveGib = () => (!svcById.svg.up ? svgMod.reserveGib(config) : 0);
+    const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib(), svgReserveGib: svgReserveGib() });
     // Plugins started before the farm is public go down with a boot that gives up.
     // And a vLLM the boot started early (FARM_START step 1): stopped, its job let go (it returns, nothing else).
     const stopServices = async () => {
@@ -1094,7 +1097,7 @@ async function run(args) {
         // daemon that runs it.
         // Document search running beside it holds ~1.2 GB of the GPU: a verdict measured without it would not fit with it.
         // Speech to text on the GPU too (~1.5 GB with large-v3-turbo).
-        const cacheKey = `${def}|${vram ?? '?'}|${oll.numParallel}|${config.ollama.kvCacheType || 'f16'}${svcById.embed.up ? '|embed' : ''}${svcById.stt.up && svcById.stt.ctx.device === 'cuda' ? '|stt' : ''}`;
+        const cacheKey = `${def}|${vram ?? '?'}|${oll.numParallel}|${config.ollama.kvCacheType || 'f16'}${svcById.embed.up ? '|embed' : ''}${svcById.stt.up && svcById.stt.ctx.device === 'cuda' ? '|stt' : ''}${svcById.svg.up ? '|svg' : ''}`;
         let cache = {};
         try { cache = JSON.parse(fsMod.readFileSync(cacheFile, 'utf8')) || {}; } catch { /* first probe */ }
         if (typeof cache[cacheKey] === 'number') {
@@ -1865,6 +1868,8 @@ async function run(args) {
         sttUp: svcById.stt.up,                // advertise stt{} so the Computer's Sound box can listen
         sttKey: svcById.stt.up ? svcById.stt.ctx.key : null,
         sttModel: svcById.stt.up ? svcById.stt.ctx.model || null : null,
+        svgUp: svcById.svg.up,                // advertise svg{} so the Computer's Trace box can trace
+        svgKey: svcById.svg.up ? svcById.svg.ctx.key : null,
         busUp: svcById.bus.up,                // advertise bus{} so boards and Computers meet here
         embedUp: svcById.embed.up,            // advertise embed{} so laptops index their documents here
         embedKey: svcById.embed.up ? svcById.embed.ctx.key : null,
@@ -2045,7 +2050,7 @@ async function run(args) {
     // Plugin keys are tied to the farm password: with one set, a client fetches them here with it.
     const getPluginKeys = () => ({
         password: config.proxy.masterKey || null,
-        keys: { extract: liveHealth.extractKey || null, classify: liveHealth.classifyKey || null, stt: liveHealth.sttKey || null, embed: liveHealth.embedKey || null },
+        keys: { extract: liveHealth.extractKey || null, classify: liveHealth.classifyKey || null, stt: liveHealth.sttKey || null, embed: liveHealth.embedKey || null, svg: liveHealth.svgKey || null },
     });
     await panelHold.release();   // then the panel listens at once on the port the hold kept (no other step between)
     const selfServer = startSelfServer({ httpPort: config.beacon.httpPort, getSnapshot, host: config.proxy.host, control, adminToken, onClientPing, getPluginKeys });
@@ -2065,6 +2070,7 @@ async function run(args) {
         if (svc.id === 'classify') liveHealth.classifyKey = svc.up ? svc.ctx.key : null;
         if (svc.id === 'stt') { liveHealth.sttKey = svc.up ? svc.ctx.key : null; liveHealth.sttModel = svc.up ? svc.ctx.model || null : null; }
         if (svc.id === 'embed') liveHealth.embedKey = svc.up ? svc.ctx.key : null;
+        if (svc.id === 'svg') liveHealth.svgKey = svc.up ? svc.ctx.key : null;
         refreshPluginHealth();
     };
     for (const svc of services) {
@@ -2197,6 +2203,7 @@ async function run(args) {
         extractPid: svcById.ocr.pid,
         classifyPid: svcById.classify.pid,
         sttPid: svcById.stt.pid,
+        svgPid: svcById.svg.pid,
         busPid: svcById.bus.pid,
         embedPid: svcById.embed.pid,
         ollamaPids: oll.spawnedPids,
@@ -3079,6 +3086,7 @@ async function run(args) {
             ocrReserveGib: config.ocr.enabled ? v.ocrReserveGib : 0,
             embedReserveGib: embedReserveGib(),
             sttReserveGib: sttReserveGib(),
+            svgReserveGib: svgReserveGib(),
             minFreeGb: v.minFreeGb === 'auto' ? (mem && mem.unified ? 8 : null) : (v.minFreeGb || null),
             // Install is offered once the check sees a GPU this vLLM can use, big enough for a model of the list, and
             // the tools a start needs; Update when another version is there.

@@ -25,6 +25,7 @@
  *   seats: {used, slots, clients, idleSec, mine}|null, busy: {label, percent}|null, perf, gpuUtil,
  *   search: {url}|null, tts: {url, voice, model}|null, ocr: {url, key}|null,
  *   classify?: {url: string, key: string|null}|null, stt?: {url: string, key: string|null}|null,
+ *   trace?: {url: string, key: string|null}|null,
  *   bus?: {ws: string, mqtt: string|null, osc: string|null, auth: boolean}|null }} FarmCaps
  */
 

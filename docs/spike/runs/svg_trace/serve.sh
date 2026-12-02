@@ -13,7 +13,7 @@ WEIGHTS=$1; CACHE_GIB=$2; SEQS=$3; MODE=${4:-2048}; shift $(( $# < 4 ? $# : 4 ))
 export VLLM_USE_V2_MODEL_RUNNER=0 TRITON_ALLOW_NON_CONSTEXPR_GLOBALS=1
 CUDNN=$(ls -d "$ROOT"/.venv/lib/python3*/site-packages/nvidia/cudnn/lib | head -1)
 export LD_LIBRARY_PATH="$CUDNN${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-[ "$MODE" = default ] || export PYTHONPATH="$HERE/hook${PYTHONPATH:+:$PYTHONPATH}"
+[ "$MODE" = default ] || export PYTHONPATH="$HERE/../../../../farm/vllm/svg_hook${PYTHONPATH:+:$PYTHONPATH}"
 export LOL_VLLM_ROOT="$ROOT" LOL_VLLM_PORT=8190
 # --max-num-batched-tokens 2048: a request is ~1,070 prompt tokens (1,057 for the picture), then one token a step. vLLM's
 # default 8192 sized its start-up warm-up and FlashInfer's MoE autotune to 8192 tokens, and the start took ~11.2 GiB

@@ -43,6 +43,7 @@ function snapshot(store, { proxyPort, httpPort, host = '127.0.0.1' } = {}) {
         extract: s.extract,
         classify: s.classify,
         stt: s.stt,
+        svg: s.svg,
         bus: s.bus,
         plugins: s.plugins,
         recommendedClientPlugins: s.recommendedClientPlugins,
@@ -105,6 +106,25 @@ async function sttMock(req, res, store) {
     const m = /filename="([^"]*)"/.exec(text);
     if (!m) return json(res, 400, { detail: 'no file' });
     return json(res, 200, { text: 'Mock transcript of ' + m[1] + ' (' + body.length + ' bytes).', language: 'en', duration: 1, ms: 5 });
+}
+
+/**
+ * SVG_TRACE_PLAN: the farm's SVG tracer by its gate's contract (farm/src/svg.js) — POST /trace?kind=drawing|photo,
+ * Bearer key, the picture's bytes → NDJSON ({tokens} then {svg}). Deterministic: the SVG names the kind and the
+ * picture's byte count, so a scenario can tell WHICH picture was traced, and how.
+ */
+async function svgMock(req, res, store, url) {
+    const s = store.state;
+    if (s.svgDown) return json(res, 503, { loading: true });
+    const key = (s.svg && s.svg.key) || 'mock-svg-key';
+    if ((req.headers.authorization || '') !== 'Bearer ' + key) return json(res, 401, { error: 'bad key', code: 'key' });
+    if (!/^image\/(png|jpeg|webp|gif|bmp)$/.test(String(req.headers['content-type'] || '').split(';')[0])) return json(res, 415, { error: 'not a picture', code: 'type' });
+    const body = await readBytes(req);
+    const kind = /[?&]kind=photo(&|$)/.test(String(url || '')) ? 'photo' : 'drawing';
+    res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+    res.write(JSON.stringify({ tokens: 7 }) + '\n');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#2e75b6"/><text x="4" y="26" fill="#fff">mock ${kind} ${body.length} bytes</text></svg>`;
+    res.end(JSON.stringify({ svg, tokens: 42, seconds: 0.1, kind }) + '\n');
 }
 
 /**
@@ -266,6 +286,7 @@ function createServicesHandler({ store, snapshotFn, role }) {
         if (pathOnly === '/ocr/process' && method === 'PUT') return ocrProcess(req, res, store);
         if (pathOnly === '/classify/classify' && method === 'POST') return classifyMock(req, res, store);
         if (pathOnly === '/stt/v1/audio/transcriptions' && method === 'POST') return sttMock(req, res, store);
+        if (pathOnly === '/svg/trace' && method === 'POST') return svgMock(req, res, store, url);
         if (pathOnly === '/tts/v1/audio/speech' && method === 'POST') return ttsMock(req, res, store, logged);
         if (pathOnly === '/tts/v1/audio/voices' && method === 'GET') return ttsVoicesMock(res);
 

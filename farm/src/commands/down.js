@@ -59,12 +59,14 @@ async function run() {
             killed++;
         }
         require('../extract').clearWork();   // a kill skips the service's own cleanup: no document stays (LOG-2)
-        for (const [pid, label] of [[rt.classifyPid, 'Classify'], [rt.sttPid, 'speech to text'], [rt.busPid, 'the message bus'], [rt.embedPid, 'document search']]) {
+        for (const [pid, label] of [[rt.classifyPid, 'Classify'], [rt.sttPid, 'speech to text'], [rt.busPid, 'the message bus'], [rt.embedPid, 'document search'], [rt.svgPid, 'the SVG tracer']]) {
             if (pid && isAlive(pid)) {
                 log.step(`Stopping ${label} (pid ${pid}) …`);
                 await killTree(pid);
             }
         }
+        // The SVG tracer's vLLM in WSL outlives its killed gate: stopped by its own files (svg.js stopInstance).
+        if (rt.svgPid) await require('../svg').stopInstance();
         if (rt.llamacppPid && isAlive(rt.llamacppPid)) {
             log.step(`Stopping llama.cpp backend (pid ${rt.llamacppPid}) …`);
             await killTree(rt.llamacppPid);

@@ -56,6 +56,8 @@ export interface FarmSnapshot {
     // Speech to text on the farm: POST {url}/v1/audio/transcriptions → Open WebUI's AUDIO_STT_* (configBridge). `model`
     // is absent on farm-v0.0.44 and older; `key` as for extract.
     stt?: { url: string; key: string | null; keyId?: string; model?: string } | null;
+    // The SVG tracer (farms after farm-v0.0.58, SVG_TRACE_PLAN): POST {url}/trace → the Computer's Trace box; `key` as for extract.
+    svg?: { url: string; key: string | null; keyId?: string } | null;
     // Serving engine + context geometry (absent on farms older than farm-v0.0.22).
     // contextPerSlot is what ONE chat can actually hold — the client picks
     // whole-document vs top-k RAG from it (configBridge FULL_CONTEXT_MIN_CTX).

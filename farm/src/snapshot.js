@@ -290,6 +290,11 @@ function buildSnapshot(config, health = {}, callerIp = null) {
         stt: (config.stt?.enabled && health.sttUp && health.sttKey)
             ? { ...plug(`http://${svcHost}:${config.stt.port}`, health.sttKey), model: health.sttModel || config.stt.model }
             : null,
+        // The SVG tracer (null when off/down): POST {url}/trace?kind=drawing|photo with a picture's bytes → NDJSON
+        // (src/svg.js). The Computer's Trace box.
+        svg: (config.svg?.enabled && health.svgUp && health.svgKey)
+            ? plug(`http://${svcHost}:${config.svg.port}`, health.svgKey)
+            : null,
         // Document search (null when off/down): Open WebUI's embedding engine, POST {url}/v1/embeddings. `contract`
         // names the vectors (model, 768 numbers, the prefixes): a laptop uses it only when it knows that contract, and
         // never mixes it with another model's vectors in one data folder (shell configBridge.ts).

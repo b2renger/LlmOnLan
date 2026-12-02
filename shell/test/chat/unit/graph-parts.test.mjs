@@ -105,14 +105,14 @@ export default (test) => {
     // K6 kickoff (LOLCHAT_PLAN 2.6 KF-4): Document (a PDF) and Sound (an audio file) join "bring
     // in", right after Image — twenty-one in the palette, twenty-four loadable.
     assert.deepEqual(partSpecs().map((s) => s.type),
-      ['note', 'ask', 'classify', 'agent', 'converse', 'split', 'repeat', 'filter', 'code', 'collect', 'preview', 'speak', 'send', 'receive', 'trigger', 'file', 'image',
+      ['note', 'ask', 'classify', 'trace', 'agent', 'converse', 'split', 'repeat', 'filter', 'code', 'collect', 'preview', 'speak', 'send', 'receive', 'trigger', 'file', 'image',
         'document', 'audio', 'fetch', 'opendata', 'home', 'home-command',
         'button', 'condition', 'confirm', 'dialog', 'toggle', 'timer',
         'sticky', 'section', 'title']);
     assert.deepEqual([...specMap().keys()].sort(),
       ['agent', 'ask', 'audio', 'button', 'classify', 'code', 'collect', 'condition', 'confirm', 'converse', 'dialog', 'document', 'fetch', 'file', 'filter',
         'from-thread', 'home', 'home-command', 'image', 'note', 'opendata', 'preview', 'receive', 'render', 'repeat', 'section', 'send', 'speak', 'split',
-        'sticky', 'timer', 'title', 'to-thread', 'toggle', 'trigger'],
+        'sticky', 'timer', 'title', 'to-thread', 'toggle', 'trace', 'trigger'],
       'a legacy part left specMap() too — a migrated graph would trip part:unknown-type');
     for (const spec of [...specMap().values()]) {
       assert.equal(typeof spec.label, 'string', `${spec.type} has a resolved label`);

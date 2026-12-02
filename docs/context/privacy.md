@@ -44,7 +44,9 @@
   mode, written down the same way (Open WebUI's own copy and transcript stay in `DATA_DIR/cache/audio`); and — with the default‑on farm OCR — an uploaded file's (or a Computer Document
   box's) raw bytes, for text **extraction** (nothing kept); with the farm's **document search**, the text of each
   piece of a document and of each search, turned into vectors that come back and are kept on this computer (the
-  farm keeps no text and no vector, and its log holds token counts only); presence heartbeats
+  farm keeps no text and no vector, and its log holds token counts only); a Computer **Trace** box's picture, to be
+  redrawn as an SVG by the farm's SVG tracer when the farm offers it (owner, 2026-12-02, SVG_TRACE_PLAN step 3: the farm
+  keeps no picture and no SVG, and its log holds counts and seconds only); presence heartbeats
   (`POST /lol/client-ping` every 10 s: hostname, platform, version, idle seconds).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person

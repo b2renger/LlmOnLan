@@ -38,6 +38,7 @@ farm/.kokoro/
 farm/.extract/
 farm/.classify/
 farm/.stt/
+farm/.svg/
 farm/.models/
 farm/.llamacpp/
 lol.config.json

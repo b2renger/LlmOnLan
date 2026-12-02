@@ -60,7 +60,7 @@ export function onHost(url: unknown, host: string): string | undefined {
 export function pinAddresses(snap: FarmSnapshot, host: string): FarmSnapshot {
     const out = { ...snap } as unknown as Record<string, any>;
     for (const k of ['searxngUrl', 'ttsUrl']) if (out[k]) out[k] = onHost(out[k], host);
-    for (const k of ['extract', 'classify', 'stt', 'embed']) if (out[k] && out[k].url) out[k] = { ...out[k], url: onHost(out[k].url, host) };
+    for (const k of ['extract', 'classify', 'stt', 'embed', 'svg']) if (out[k] && out[k].url) out[k] = { ...out[k], url: onHost(out[k].url, host) };
     if (out.bus && typeof out.bus === 'object') {
         out.bus = { ...out.bus };
         for (const k of ['ws', 'mqtt', 'osc']) if (out.bus[k]) out.bus[k] = onHost(out.bus[k], host);

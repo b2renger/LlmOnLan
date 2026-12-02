@@ -61,6 +61,17 @@
         "model": { "type": "string", "description": "The model a request names (Open WebUI's AUDIO_STT_MODEL); farm-v0.0.44 and older leave it out." }
       }
     },
+    "svg": {
+      "type": ["object", "null"],
+      "description": "The SVG tracer, null when off or down (farms after farm-v0.0.58): POST {url}/trace?kind=drawing|photo with a picture's bytes, answered in NDJSON (farm/src/svg.js). The Computer's Trace box. On a farm with a password key is null and keyId names the key fetched from /lol/plugin-keys.",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "description": "The gate's base URL." },
+        "key": { "type": ["string", "null"], "description": "Its Bearer key; null on a farm with a password." },
+        "keyId": { "type": "string", "description": "The start of the key's sha256, so a client knows when to fetch again." }
+      }
+    },
     "embed": {
       "type": ["object", "null"],
       "description": "Document search, null when off or down (farms after farm-v0.0.43): POST {url}/v1/embeddings. Open WebUI's RAG_EMBEDDING_* and RAG_OPENAI_* (configBridge.ts), only when the client knows `contract`; on a farm with a password key is null and keyId names the key fetched from /lol/plugin-keys.",

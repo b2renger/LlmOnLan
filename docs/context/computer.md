@@ -27,7 +27,12 @@
   `classify.maxItems` a run (200 by default, and from a farm of farm-v0.0.56 or older, which does not advertise it), refused before
   anything is sent (`net/classify.mjs` `itemCap`, the Agent box's `laya` tool too; a call may take 0.6 s an item, at
   least 2 minutes, `timeoutFor`; review 2026-11-29 L14, night n° 23, in v0.2.23); no Laya → every item passed on unsure; the unsure items' text rides a `check` list for a
-  second opinion), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
+  second opinion), **Trace** (2026-12-02, `graph/parts/trace.mjs`, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md): an
+  Image in, the same picture redrawn as an editable SVG out by the farm's SVG tracer (`net/trace.mjs`, the one door,
+  lint rule 11; `farm.trace` from the snapshot's `svg`); the person says *A drawing* (temperature 0, 1–3 s) or *A photo*
+  (0.5, up to two minutes); a live line (waiting, the tokens) and Stop; what comes back has its open groups closed and
+  is rewritten by `design/svg-sanitize.mjs` before it leaves the box, as text with the `svg` format — a Preview draws it,
+  a File saves it; busy and starting are the runner's wait-and-ask-again), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
   (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, one generation per step on
   the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back; a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
@@ -81,7 +86,8 @@
   camera control); a Preview box's **Edit code** opens a drawer editor. View tools: Select (V) · Hand (H) · − % + Fit,
   answering from anywhere on the Computer, never while typing. What leaves the machine: prompt text and an
   Image's (or a Preview's rendered) pixels inside the Instruction's chat completion to the farm; a Document's PDF bytes to the farm
-  OCR for text only; a Classify box's items (text) to the farm's Classify service for one read each (Laya, or the farm's own vLLM on the farm's loopback); a Sound
+  OCR for text only; a Classify box's items (text) to the farm's Classify service for one read each (Laya, or the farm's own vLLM on the farm's loopback); a Trace box's picture (its
+  bytes) to the farm's SVG tracer, which keeps no picture and no SVG; a Sound
   box's recording ONLY when a person turns on its **Listen** switch (an imported graph always opens with it off) — to the farm's speech-to-text, written down
   and dropped (never logged or kept); a **Converse** box's turns ONLY after a person's ● Start on it and ONLY while the
   Computer is on screen — each turn's sound (the speech plus 250 ms before and 150 ms after, a 16 kHz WAV) to the farm's

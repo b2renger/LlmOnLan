@@ -28,6 +28,11 @@
 # types in: LOL_VLLM_DAEMON=1 drops the watchdog and the copy of the log on stdout. A SIGTERM to the process group
 # (systemctl stop) or stop.sh then stops it, and it exits 143.
 #
+# An INSTANCE (LOL_VLLM_INSTANCE=<name>, a farm plugin's own server beside the engine: the SVG tracer) runs from the same
+# root and venv with its own run/<name>.pgid, run/<name>.sock, logs/<name>.log and FlashInfer workspace
+# (instances/<name>), never writes managed-by-farm, and is told apart from the engine by that variable in its leader's
+# environment (status.sh leaves it out of found=). LOL_VLLM_HOOK=<a folder beside this script> goes on its PYTHONPATH.
+#
 # Env: LOL_VLLM_ROOT (default ~/lol-vllm: venv, weights, logs), LOL_VLLM_PORT (8100), LOL_VLLM_MODEL (a checkpoint
 # folder or a Hugging Face repo id), LOL_VLLM_DAEMON (1 = no watchdog), LOL_VLLM_MIN_FREE_GB (unset = off: the
 # memory guard for a box whose GPU shares the system memory, the DGX Spark; when MemAvailable falls under this many
@@ -41,10 +46,14 @@ MODEL="${LOL_VLLM_MODEL:-$ROOT/hf/Qwen3.6-35B-A3B-NVFP4}"
 DAEMON="${LOL_VLLM_DAEMON:-0}"
 MIN_FREE="${LOL_VLLM_MIN_FREE_GB:-}"
 MANAGED="${LOL_VLLM_ARGS_B64:-}"
-LOG="$ROOT/logs/vllm.log"
+INST="${LOL_VLLM_INSTANCE:-}"
+case "$INST" in *[!a-z0-9-]*) echo "LOL_VLLM_INSTANCE must be lowercase letters, digits and dashes, not '$INST'."; exit 1;; esac
+NAME="${INST:-vllm}"   # the engine's files keep their names: vllm.pgid, vllm.sock, vllm.log
+LOG="$ROOT/logs/$NAME.log"
 mkdir -p "$ROOT/logs" 2>/dev/null
 # A refusal goes to the log too: started by the farm or by a scheduled task, nobody reads this script's output.
 say() { echo "$1"; echo "[serve] $(date -Is) $1" >> "$LOG" 2>/dev/null; }
+if [ -n "$INST" ] && [ -z "$MANAGED" ]; then say "An instance starts only with LOL_VLLM_ARGS_B64 (its whole argv)."; exit 1; fi
 if [ -z "$MANAGED" ] && [ -e "$ROOT/run/managed-by-farm" ]; then
   say "The LlmOnLan farm runs this vLLM now (its panel starts and stops it): this start does nothing."; exit 0
 fi
@@ -60,22 +69,24 @@ if [ -n "$MANAGED" ]; then
   mapfile -d '' -t X < <(printf %s "$MANAGED" | base64 -d 2>/dev/null)
   [ "${#X[@]}" -gt 0 ] || { say "LOL_VLLM_ARGS_B64 holds no arguments."; exit 1; }
 fi
-SOCK="$ROOT/run/vllm.sock"
-PGF="$ROOT/run/vllm.pgid"
-GUARDF="$ROOT/run/vllm.guard"   # the memory guard stopped this run
+SOCK="$ROOT/run/$NAME.sock"
+PGF="$ROOT/run/$NAME.pgid"
+GUARDF="$ROOT/run/$NAME.guard"   # the memory guard stopped this run
 # A recorded group counts as a running server only if its leader is a serve.sh from this root and not this one:
 # after a power cut, a hard reset or a WSL shutdown the file survives, and at the next boot its number can name an
 # unrelated process, another root's server (WSL hands out the same low pids at every boot) or this very script,
 # which would block every autostart. A leader's root is its LOL_VLLM_ROOT (default ~/lol-vllm).
 rootof() { local r; [ -r "/proc/$1/environ" ] || return; r=$(tr '\0' '\n' < "/proc/$1/environ" | sed -n 's/^LOL_VLLM_ROOT=//p' | head -1); r="${r:-$HOME/lol-vllm}"; r="${r/#\~/$HOME}"; echo "${r%/}"; }
+# And its instance ('' = the engine): a stale svg.pgid whose number is now the engine's serve.sh is not this server.
+instof() { tr '\0' '\n' < "/proc/$1/environ" 2>/dev/null | sed -n 's/^LOL_VLLM_INSTANCE=//p' | head -1; }
 G=$(cat "$PGF" 2>/dev/null)
-if [ -n "$G" ] && [ "$G" != "$$" ] && grep -qa 'serve\.sh' "/proc/$G/cmdline" 2>/dev/null && [ "$(rootof "$G")" = "${ROOT%/}" ]; then
+if [ -n "$G" ] && [ "$G" != "$$" ] && grep -qa 'serve\.sh' "/proc/$G/cmdline" 2>/dev/null && [ "$(rootof "$G")" = "${ROOT%/}" ] && [ "$(instof "$G")" = "$INST" ]; then
   say "A server from $ROOT is already running (process group $G): stop it first with stop.sh."; exit 1
 fi
 # No server writes the log now (checked just above), so it can move aside: this one plus vllm.log.1 stay under 100 MB.
 [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 52428800 ] && mv -f "$LOG" "$LOG.1"
 echo "$PGID" > "$PGF"
-[ -n "$MANAGED" ] && : > "$ROOT/run/managed-by-farm"   # the farm owns this root from now on (header)
+[ -n "$MANAGED" ] && [ -z "$INST" ] && : > "$ROOT/run/managed-by-farm"   # the farm owns this root from now on (header)
 rm -f "$SOCK" "$GUARDF"   # a socket file left by the last server makes the next bind fail (EADDRINUSE)
 {
   echo "[serve] $(date -Is) host=$(hostname) pgid=$PGID port=$PORT model=$MODEL daemon=$DAEMON min_free_gb=${MIN_FREE:-off}"
@@ -113,7 +124,13 @@ export FLASHINFER_EXTRA_LDFLAGS="-L$SHIM"
 # second root with production's FlashInfer (a trial root) rewrote them, and production's next start rebuilt every kernel,
 # about 3 minutes more (2026-11-14, 11-19, 11-23: DEVLOG 2026-11-23). Every other root builds in its own folder;
 # production's (~/lol-vllm) keeps the one it has, so no farm rebuilds anything for this.
-[ "${ROOT%/}" = "$HOME/lol-vllm" ] || export FLASHINFER_WORKSPACE_BASE="$ROOT"
+if [ -n "$INST" ]; then export FLASHINFER_WORKSPACE_BASE="$ROOT/instances/$INST"; mkdir -p "$FLASHINFER_WORKSPACE_BASE"   # never the engine's
+elif [ "${ROOT%/}" != "$HOME/lol-vllm" ]; then export FLASHINFER_WORKSPACE_BASE="$ROOT"; fi
+if [ -n "${LOL_VLLM_HOOK:-}" ]; then   # a folder beside this script, on vLLM's PYTHONPATH (header)
+  case "$LOL_VLLM_HOOK" in *[!a-z0-9_-]*|'') say "LOL_VLLM_HOOK must name a folder beside serve.sh, not '$LOL_VLLM_HOOK'."; kill -KILL "$WATCHDOG" 2>/dev/null; rm -f "$PGF"; exit 1;; esac
+  [ -d "$HERE/$LOL_VLLM_HOOK" ] || { say "No folder $HERE/$LOL_VLLM_HOOK."; kill -KILL "$WATCHDOG" 2>/dev/null; rm -f "$PGF"; exit 1; }
+  export PYTHONPATH="$HERE/$LOL_VLLM_HOOK"
+fi
 [ -e "$MODEL" ] && export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"   # local weights (a folder, or one GGUF file): never ask huggingface.co
 
 "$ROOT/.venv/bin/python" "$HERE/relay.py" 127.0.0.1 "$PORT" "$SOCK" >> "$LOG" 2>&1 < /dev/null 3<&- &

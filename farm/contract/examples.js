@@ -39,7 +39,7 @@ function examples() {
     const llama = defaultConfig();
     Object.assign(llama.llamacpp, { enabled: true, parallel: 2, contextResolved: 65536 });
     llama.proxy.masterKey = 'farm-password';
-    for (const k of ['tts', 'classify', 'stt', 'bus', 'embed']) llama[k].enabled = true;
+    for (const k of ['tts', 'classify', 'stt', 'svg', 'bus', 'embed']) llama[k].enabled = true;
     const llamaHealth = {
         proxyUp: true, hostsUp: 1, hostsTotal: 1, loaded: [], engineUp: true,
         host: { gpu: 'NVIDIA RTX A6000', vramGb: 48, ramGb: 128, cpuCores: 32 },
@@ -47,7 +47,7 @@ function examples() {
         clientsConnected: 4, getSeats: () => seatsOf('10.0.0.21', '10.0.0.22'),
         searxngUp: true, ttsUp: true, busUp: true,
         extractUp: true, extractKey: 'ocr-key', classifyUp: true, classifyKey: 'laya-key', sttUp: true, sttKey: 'stt-key',
-        embedUp: true, embedKey: 'embed-key',
+        embedUp: true, embedKey: 'embed-key', svgUp: true, svgKey: 'svg-key',
         deployments: 1,
         // up.js's whole job view; buildSnapshot keeps what clients read.
         getJob: () => ({

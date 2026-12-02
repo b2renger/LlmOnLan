@@ -6,7 +6,7 @@
 #   Windows: wsl -d Ubuntu --cd <repo>\farm\vllm -e bash ./test_scripts.sh
 D="$(cd "$(dirname "$0")" && pwd)"
 FAKE="$(cd "$D/../test/fake-vllm" && pwd)"
-TESTS="${*:-daemon stopsh interactive devnull guard badfloor crash rewrite managed marker refusals rotation tilde flashinfer status install update stopscope foreign timelimit}"
+TESTS="${*:-daemon stopsh interactive devnull guard badfloor crash rewrite managed marker refusals rotation tilde flashinfer status install update stopscope instance foreign timelimit}"
 ROOT=/tmp/lol-as-root; ROOT2=/tmp/lol-as-root2; LINK=/tmp/lol-as-link; EMPTY=/tmp/lol-as-empty; TH=/tmp/lol-as-home
 mkroot() {   # a root whose vllm and hf are the fakes, with the dist-info folder an install of vLLM 0.30.0 has
   pkill -KILL -f "$1/" 2>/dev/null
@@ -345,6 +345,40 @@ t_stopscope() {
   check "stops (143)" exits $P 50 143
   LOL_VLLM_ROOT="$ROOT2" bash "$D/stop.sh" > /dev/null
   check "the other one stops when asked (143)" exits $P2 50 143
+}
+t_instance() {
+  echo "a plugin's instance (LOL_VLLM_INSTANCE=svg) beside the engine, from the same root"
+  daemon &
+  local P=$!
+  LOL_VLLM_INSTANCE=svg LOL_VLLM_HOOK=svg_hook LOL_VLLM_PORT="$PORT2" LOL_VLLM_ARGS_B64="$(b64 --served-model-name trace)" daemon &
+  local I=$!
+  check "both answer" bash -c "$(declare -f answers wait_answers); wait_answers 30 $PORT && wait_answers 30 $PORT2"
+  check "its own files: run/svg.pgid, run/svg.sock, logs/svg.log" bash -c "[ \"\$(cat '$ROOT/run/svg.pgid')\" = $I ] && [ -S '$ROOT/run/svg.sock' ] && [ -s '$ROOT/logs/svg.log' ]"
+  check "the engine's are the engine's" [ "$(cat "$ROOT/run/vllm.pgid")" = "$P" ]
+  check "no managed-by-farm from an instance" [ ! -e "$ROOT/run/managed-by-farm" ]
+  local V; V=$(pgrep -g "$I" -f fake_vllm | head -1)
+  check "its vLLM has the hook on PYTHONPATH" bash -c "tr '\0' '\n' < /proc/$V/environ | grep -qx 'PYTHONPATH=$D/svg_hook'"
+  check "...and a FlashInfer workspace of its own" bash -c "tr '\0' '\n' < /proc/$V/environ | grep -qx 'FLASHINFER_WORKSPACE_BASE=$ROOT/instances/svg'"
+  st
+  check "status.sh: running= is the engine" grep -qx "running=$P" "$ST"
+  check "...and found= leaves the instance out" lacks "^found=.* $I\$" "$ST"
+  LOL_VLLM_INSTANCE=svg bash "$D/stop.sh" > "$ROOT/stop.out" 2>&1
+  check "stop.sh for the instance stops it (143)" exits $I 50 143
+  check "...and the engine still answers" answers "$PORT"
+  echo "$P" > "$ROOT/run/svg.pgid"   # a stale svg.pgid that names the ENGINE's serve.sh (pids reused after a reboot)
+  LOL_VLLM_INSTANCE=svg bash "$D/stop.sh" > "$ROOT/stop.out" 2>&1
+  check "a stale svg.pgid naming the engine: stop.sh stops nothing" bash -c "$(declare -f alive answers); grep -qF 'not a running serve.sh' '$ROOT/stop.out' && alive $P && answers $PORT"
+  echo "$P" > "$ROOT/run/svg.pgid"
+  LOL_VLLM_INSTANCE=svg LOL_VLLM_PORT="$PORT2" LOL_VLLM_ARGS_B64="$(b64 --served-model-name trace)" daemon &
+  I=$!
+  check "...and serve.sh starts the instance anyway (the engine is not it)" wait_answers 30 "$PORT2"
+  LOL_VLLM_INSTANCE=svg bash "$D/stop.sh" > /dev/null 2>&1
+  check "...stopped again (143)" exits $I 50 143
+  check "an instance without LOL_VLLM_ARGS_B64 is refused (1)" bash -c "LOL_VLLM_INSTANCE=svg LOL_VLLM_DAEMON=1 bash '$D/serve.sh' < /dev/null > /dev/null 2>&1; [ \$? = 1 ]"
+  check "a bad instance name is refused (1)" bash -c "LOL_VLLM_INSTANCE='../x' bash '$D/stop.sh' > /dev/null 2>&1; [ \$? = 1 ]"
+  check "a hook that is not a folder beside serve.sh is refused" bash -c "LOL_VLLM_INSTANCE=svg LOL_VLLM_HOOK=../x LOL_VLLM_PORT=$PORT2 LOL_VLLM_ARGS_B64=\$(python3 -c 'import base64; print(base64.b64encode(b\"x\").decode())') LOL_VLLM_DAEMON=1 bash '$D/serve.sh' < /dev/null > /dev/null 2>&1; [ \$? = 1 ]"
+  bash "$D/stop.sh" > /dev/null
+  check "the engine stops (143)" exits $P 50 143
 }
 t_foreign() {
   echo "a pid file left in one root that names ANOTHER root's live server (WSL reuses low pids after a reboot)"

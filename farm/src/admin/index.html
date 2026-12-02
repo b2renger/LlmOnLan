@@ -1238,7 +1238,7 @@ function vllmKvRow(v) {
   const opts = [16, 24, 32, 40, 50, 60, 70, 80].filter((g) => !v.cardGib || g < v.cardGib);
   if (typeof cur === 'number' && !opts.includes(cur)) { opts.push(cur); opts.sort((a, b) => a - b); }
   const auto = `Automatic — ${v.unified ? 'from what the computer has free' : 'what the GPU has free'}, less the model`
-    + `${v.ocrReserveGib ? `, ${v.ocrReserveGib} GB for document reading` : ''}${v.embedReserveGib ? `, ${v.embedReserveGib} GB for document search` : ''}${v.sttReserveGib ? `, ${v.sttReserveGib} GB for speech to text` : ''} and a safety margin`
+    + `${v.ocrReserveGib ? `, ${v.ocrReserveGib} GB for document reading` : ''}${v.embedReserveGib ? `, ${v.embedReserveGib} GB for document search` : ''}${v.sttReserveGib ? `, ${v.sttReserveGib} GB for speech to text` : ''}${v.svgReserveGib ? `, ${v.svgReserveGib} GB for the SVG tracer` : ''} and a safety margin`
     + `${v.unified && v.minFreeGb ? `, keeping ${v.minFreeGb} GB so it cannot run out` : ''}`
     + `${v.autoKvGib != null ? ` (now ${v.autoKvGib} GB)` : ''}`;
   return `<div class="row"><span></span><span><div class="mname">GPU memory for conversations</div>`

@@ -584,6 +584,14 @@ const SttSchema = z.object({
     maxMb: z.number().int().min(1).max(100).default(25),   // the Sound box's own cap
 }).strict();
 
+// The SVG tracer (docs/plans/SVG_TRACE_PLAN.md; src/svg.js): Unlimited-SVG on its own vLLM instance in WSL, for the
+// Computer's Trace box. OFF by default; ~10 GB of GPU memory while on.
+const SvgSchema = z.object({
+    enabled: z.boolean().default(false),
+    port: z.number().int().positive().max(65535).default(8895),       // the gate, where the plugins bind (plugin key)
+    vllmPort: z.number().int().positive().max(65535).default(8101),   // its vLLM's relay, on 127.0.0.1 only
+}).strict();
+
 // Document search (owner, 2026-10-08; src/embed.js): the laptops' Open WebUI sends document text here to be turned
 // into vectors (EmbeddingGemma 2 on llama-server) and keeps the vectors; the farm keeps nothing. 'auto' (the default)
 // = on when this computer has an NVIDIA GPU and can run it (it holds ~1.2 GB of the GPU), else off.
@@ -711,6 +719,7 @@ const ConfigSchema = z.object({
     tts: TtsSchema.default({}),
     classify: ClassifySchema.default({}),
     stt: SttSchema.default({}),
+    svg: SvgSchema.default({}),
     bus: BusSchema.default({}),
     ocr: OcrSchema.default({}),
     embed: EmbedSchema.default({}),

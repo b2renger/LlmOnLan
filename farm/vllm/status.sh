@@ -21,7 +21,9 @@ leader() { [ -n "$1" ] && grep -qa "$2" "/proc/$1/cmdline" 2>/dev/null; }
 rootof() { local r; [ -r "/proc/$1/environ" ] || return; r=$(tr '\0' '\n' < "/proc/$1/environ" 2>/dev/null | sed -n 's/^LOL_VLLM_ROOT=//p' | head -1); r=$(ex "${r:-$HOME/lol-vllm}"); echo "${r%/}"; }
 # A pid file names this root's own script only when that leader runs from this root: WSL hands out the same low pids
 # at every boot, so a file left in one root can name another root's live server.
-ours() { leader "$1" "$2" && [ "$(rootof "$1")" = "${ROOT%/}" ]; }
+# And never a plugin's instance (serve.sh's LOL_VLLM_INSTANCE): this report is the engine's.
+instof() { tr '\0' '\n' < "/proc/$1/environ" 2>/dev/null | sed -n 's/^LOL_VLLM_INSTANCE=//p' | head -1; }
+ours() { leader "$1" "$2" && [ "$(rootof "$1")" = "${ROOT%/}" ] && [ -z "$(instof "$1")" ]; }
 ROOT=$(ex "${LOL_VLLM_ROOT:-$HOME/lol-vllm}")
 echo "home=$HOME"; echo "arch=$(uname -m)"; echo "root=$ROOT"; echo "distro=${WSL_DISTRO_NAME:-}"
 echo "uv=$(command -v uv || { [ -x "$HOME/.local/bin/uv" ] && echo "$HOME/.local/bin/uv"; })"
@@ -85,6 +87,7 @@ if ours "$G" 'serve\.sh'; then
 fi
 for p in $(pgrep -f 'serve\.sh'); do
   [ "$(cut -d' ' -f5 "/proc/$p/stat" 2>/dev/null)" = "$p" ] && leader "$p" 'serve\.sh' || continue   # a group leader
+  [ -z "$(instof "$p")" ] || continue   # a plugin's instance is no engine to take over
   pt=$(tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | sed -n 's/^LOL_VLLM_PORT=//p')
   echo "found=$(rootof "$p") ${pt:-8100} $p"
 done

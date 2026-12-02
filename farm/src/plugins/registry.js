@@ -18,6 +18,7 @@ const kokoro = require('../kokoro');
 const extract = require('../extract');
 const classify = require('../classify');
 const stt = require('../stt');
+const svg = require('../svg');
 const bus = require('../bus');
 const embed = require('../embed');
 const { serviceHosts } = require('../net');
@@ -205,6 +206,28 @@ const DESCRIPTORS = [
         },
         alive: (c) => stt.sttAlive(c.stt.port, probeHost(c)),
     },
+    {
+        // SVG_TRACE_PLAN: Unlimited-SVG for the Computer's Trace box, on its own vLLM instance in WSL (src/svg.js). Off by
+        // default; started once the farm is public, into the room the engine's pool left for it (svg.reserveGib).
+        id: 'svg', label: 'SVG tracer', logPrefix: 'svg', configKey: 'svg', healthKey: 'svgUp', runsOn: 'farm',
+        late: true,
+        enabled: (c) => !!(c.svg && c.svg.enabled),
+        port: (c) => c.svg.port,
+        makeCtx: (c, rt) => ({ key: rt.pluginKey('svg', farmPassword(c)) }),
+        installed: (c) => svg.installed(c),
+        ensure: (c, ctx, progress) => svg.ensureSvg(c, progress),
+        spawn: (c, ctx) => svg.spawnSvg(c, ctx),
+        stepMessage: (c) => `SVG tracer: preparing Unlimited-SVG on its own vLLM (port ${c.svg.port}) — a first start downloads 6.7 GB …`,
+        waitReady: async (c, ctx, isDead) => {
+            const r = await svg.waitForSvg(c.svg.port, undefined, probeHost(c), isDead);
+            if (r.error) return { ok: false, level: 'warn', message: `The SVG tracer did not start: ${r.error}` };
+            if (r.up) return { ok: true, level: 'ok', message: `SVG tracer up (Unlimited-SVG, ~${svg.RESERVE_GIB} GB of the GPU) — the Computer's Trace box works on this farm${firewallNote(c)}.` };
+            return { ok: false, level: 'warn', message: `The SVG tracer did not become ready on port ${c.svg.port} (see the [svg] log). Continuing without it.` };
+        },
+        alive: (c) => svg.svgAlive(c.svg.port, probeHost(c)),
+        // A killed gate cannot stop its vLLM in WSL, and wsl.exe's end does not stop Linux processes: stop it by its files.
+        afterStop: () => svg.stopInstance(),
+    },
 ];
 
 class FarmService {
@@ -279,7 +302,9 @@ class FarmService {
         try { res = await this.desc.waitReady(config, this.ctx, () => exited); }
         catch { res = { ok: false, level: 'warn', message: `${this.label} health check failed — continuing without it.` }; }
         finally { if (watch) watch.stop(); }
-        if (exited) { this.up = false; return { ok: false, level: 'warn', message: `${this.label} exited during startup (port ${this.port(config)} already in use? see the [${this.desc.logPrefix}] log above). Continuing without it.` }; }
+        // A start that failed cleans up as a stop does (afterStop: the SVG tracer's vLLM in WSL outlives its gate).
+        const cleanup = async () => { if (this.desc.afterStop) { try { await this.desc.afterStop(); } catch { /* best effort */ } } };
+        if (exited) { this.up = false; await cleanup(); return { ok: false, level: 'warn', message: `${this.label} exited during startup (port ${this.port(config)} already in use? see the [${this.desc.logPrefix}] log above). Continuing without it.` }; }
         this.up = !!res.ok;
         this.wasUp = this.up;
         // Not ready (a model that failed to load, a timeout): stop it, so it gives back its port and RAM
@@ -287,6 +312,7 @@ class FarmService {
         if (!res.ok && this.child === child) {
             this.child = null;
             try { await killTree(child.pid); } catch { /* already gone */ }
+            await cleanup();
         }
         return res;
     }
@@ -297,7 +323,7 @@ class FarmService {
         this.up = false;
         this.wasUp = false;
         if (c) await killTree(c.pid);
-        if (this.desc.afterStop) this.desc.afterStop();
+        if (this.desc.afterStop) { try { await this.desc.afterStop(); } catch { /* best effort */ } }
     }
 
     // Health-timer re-probe: only advertise while it actually answers (and it came up).

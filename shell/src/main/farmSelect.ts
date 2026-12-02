@@ -201,7 +201,7 @@ export function connectPlan(next: FarmContext, running: FarmContext | null, save
 // Plugin keys are tied to the farm password (owner, 2026-09-27): a farm with a password leaves its
 // plugins' keys out of the beacon, and a client holding the password fetches them from the farm's
 // /lol/plugin-keys (index.ts). These are the pure rules; `hit` is the cached answer for this farm.
-export const PLUGIN_KEYS = ['extract', 'classify', 'stt', 'embed'] as const;
+export const PLUGIN_KEYS = ['extract', 'classify', 'stt', 'embed', 'svg'] as const;
 export interface PluginKeyEntry { sig: string; keys: Record<string, string | null>; retryAt: number }
 
 /** The farm with its plugin keys filled in from `hit`, and `fetchSig` when they must be fetched

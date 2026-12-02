@@ -70,6 +70,9 @@ function defaults() {
         // Ecosystem plan v2 §3.3: speech to text at POST /stt/v1/audio/transcriptions (h.computer.stt(true)).
         stt: null,
         sttDown: false,
+        // SVG_TRACE_PLAN: the SVG tracer at POST /svg/trace (a scenario sets `svg`); `svgDown` answers 503 (starting).
+        svg: null,
+        svgDown: false,
         ocrPages: null,              // force the page count of every PDF
         ocrDelayMs: null,            // per-page delay override (default 200 ms, capped at 3 s)
     };

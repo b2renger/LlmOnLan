@@ -1591,6 +1591,22 @@ build for Blackwell cards (16 GB+); replace it freely.
   `maxMb`), transcribed and dropped — never logged or kept. Turning it on or off restarts the clients' Open WebUI
   once (its speech-to-text settings change). Confucius4-R2T2 (streaming, GPU, Linux/vLLM) is not installed: read
   its weight licence first, then run it yourself. `rm -rf farm/.stt` uninstalls it, the model included.
+- **SVG tracer (OFF by default, 2026-12-02; [SVG_TRACE_PLAN](../docs/plans/SVG_TRACE_PLAN.md)):** for the
+  Computer's **Trace** box: a picture in, an editable SVG out (real text, groups named by meaning). Baidu's
+  **Unlimited-SVG** (MIT, 3.3 B parameters, 0.5 B active) on a second vLLM in WSL, beside the engine.
+  `"svg": { "enabled": true, "port": 8895, "vllmPort": 8101 }`. It needs **vLLM installed** from the panel (it uses
+  the engine's venv) and an NVIDIA GPU with **~10 GB free beside everything else**: turning it on downloads the
+  weights (6.7 GB, pinned by revision and checked by sha256) into `<vLLM root>/plugins/svg/`, checks the GPU's free
+  memory (its share and document reading's), starts its vLLM and warms it up (about a minute; a first start compiles
+  for longer). Started at a boot once the farm is public; vLLM's Automatic memory keeps 10 GB for it while it is on
+  but not running yet, so turned on live beside a running engine it may refuse for lack of room: restart the farm
+  and the engine's memory is sized with its share (on the RTX PRO 6000 with Qwen3.6: the pool 50 → 40 GB, still 48
+  people at once). Its gate (`src/svg.js`, port 8895, the plugin key) answers `POST /trace?kind=drawing|photo` with
+  the picture's bytes, in NDJSON (the tokens about once a second, then the SVG): a drawing (chart, diagram, plan,
+  logo, worksheet) in 1–3 s, a photo in 17–110 s (docs/spike/RESULTS.md, *Unlimited-SVG*); two at once, 8 waiting,
+  then 429. The farm keeps no picture and no SVG; its log holds counts and seconds. Its vLLM runs **none of the model
+  repository's Python** (no `--trust-remote-code`: vLLM has the model itself). Windows with WSL on x86-64 only for
+  now. To uninstall: turn it off, then `rm -rf <vLLM root>/plugins/svg` in WSL and `farm/.svg` here.
 - **Document search (ON with an NVIDIA GPU, 2026-10-08):** turns the text of the laptops' documents into vectors,
   so Open WebUI can search them in any language (a question in English finds the French document). The laptop's
   Open WebUI sends the text of each piece of a document (about 1000 characters) and of each search; the vectors go

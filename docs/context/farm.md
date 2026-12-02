@@ -314,7 +314,19 @@
     vectors, cosine >= 0.99998, 2026-12-01; `enabled: 'auto'` = on with an NVIDIA GPU it can run
     on; started BEFORE the engine sizes its memory when it is on disk, else once the farm is public; vLLM's Automatic
     memory keeps 1.5 GB for it while it is on but not running; Ollama's context verdict is keyed on it; outside the
-    seat gate, no seat). They bind to `proxy.host`; the Python ones share one
+    seat gate, no seat), and since 2026-12-02 the **SVG tracer** (`svg.js`, OFF, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md):
+    Baidu's Unlimited-SVG, pinned by revision and sha256, 6.7 GB in `<vLLM root>/plugins/svg/` — never `hf/`, which the
+    engine lists as its models — on a second vLLM, an **instance** of `serve.sh` (`LOL_VLLM_INSTANCE=svg`: its own
+    `run/svg.*`, `logs/svg.log` and FlashInfer workspace; `status.sh` leaves it out of `running=` and `found=`, and
+    `stop.sh` stops an instance only by its own files and leader), with no `--trust-remote-code` and
+    `vllm/svg_hook/sitecustomize.py` setting the picture to 2048 x 2048; the plugin's child is a Node **gate** (`svg.js`
+    forked as `bus.js` is) on port 8895 with the plugin key: it checks the GPU's free memory first (its ~10 GB and
+    document reading's share, or a sentence that says a farm restart makes room), starts and warms its vLLM (relay
+    8101, loopback), and answers `POST /trace?kind=drawing|photo` in NDJSON, two at once, 8 waiting, then 429; a drawing
+    at temperature 0, a photo at 0.5, a reply that repeats itself stopped as a loop; its log holds counts and seconds;
+    started once the farm is public, 10 GB kept out of vLLM's Automatic memory while it is on but not running; a stop,
+    a failed start and `lol down` stop its vLLM by `stop.sh`, since a killed gate and wsl.exe's end leave Linux processes
+    running; Windows with WSL on x86-64 only). They bind to `proxy.host`; the Python ones share one
     shape (own venv, a Bearer key that stays the same across runs — an HMAC of `farm/.lol-secret` and the farm
     password — one job at a time (Classify and speech to text keep up to 4 waiting, one per laptop, then answer 429 +
     Retry-After: `MAX_WAITING`, `per_client` in `classify_server.py` and `stt_server.py`; OCR's vision pages wait their
@@ -391,7 +403,7 @@ CLI commands:
 | `lol up` / `serve` | Probe an external engine; ensure Ollama (start a local one if down); pick the Ollama models (prompt / `--model` / `--no-pick`); pull what's missing; start llama-server if enabled (fall back to Ollama on failure); check vLLM if it is the engine (keep a matching one, else queue its start); size the Ollama context; generate `litellm/config.generated.yaml`; start LiteLLM on loopback + the seat gate on `proxy.port`; start the plugins; start the beacon, `/lol/self` and the admin panel; print the admin token; start vLLM as the job "Starting vLLM". Foreground. |
 | `lol models ls` / `add <id>` / `rm <id>` / `pull` | Manage the Ollama catalog in `models` (then `lol up --no-pick`). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. |
-| `lol down` / `stop` | Stop the proxy, `llama-server`, every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). |
+| `lol down` / `stop` | Stop the proxy, `llama-server`, every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). |
 | `lol install` / `setup` | One-time, idempotent bootstrap: Ollama, the LiteLLM venv, every `models` + `preinstall` entry, the SearXNG + OCR venvs, document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and (only when `llamacpp.enabled`) the llama.cpp build + weights. Never vLLM: the panel's vLLM section installs it. |
 | `lol fleet` / `lol bench` | Every farm on the LAN; load-test N concurrent chats before a workshop. |
 

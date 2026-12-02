@@ -9,6 +9,42 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (16:48) — By day: SVG_TRACE steps 1–4 built (the farm's `svg` plugin, the Trace box, privacy.md)
+
+Approved 15:59 ("1 yes"). The advisor before code: three reads of the engine's code first, and they moved things.
+
+- **Read first:** `status.sh:47` lists `<root>/hf/*/` as the engine's models (`syncFolderEntries` adds them to the
+  list), so the weights go to `<root>/plugins/svg/`; `found=` is matched by port only (`vllm.js:674`, `:1482`) and
+  `running=` comes from `vllm.pgid`; vLLM's log holds access lines, no prompt (`grep` of the trial's 73,880 lines:
+  `"POST /v1/chat/completions" 200` only); the contract says readers skip unknown fields and the shell parses the
+  snapshot with plain `JSON.parse`, so the farm can ship before the client.
+- **`serve.sh`/`stop.sh`/`status.sh`: instances.** `LOL_VLLM_INSTANCE=<name>`: `run/<name>.pgid|.sock`,
+  `logs/<name>.log`, `instances/<name>` as FlashInfer's workspace (never the engine's: DEVLOG 2026-11-23), no
+  `managed-by-farm`, `LOL_VLLM_HOOK` on PYTHONPATH; a leader's instance is checked beside its root in all three, so a
+  stale `svg.pgid` naming the ENGINE's `serve.sh` after a reboot stops nothing, and `status.sh` reports the engine
+  only. `test_scripts.sh instance`: 17 checks; the whole file **156 passed, 0 failed**.
+- **`farm/src/svg.js`** (one file, as `bus.js`): the weights pinned (7 files, sizes and sha256 at `b639846`; the
+  safetensors' hash is Hugging Face's own), the install job (`hf download` by file names in the vLLM venv, `du` for
+  the bar, `sha256sum`, a marker in `farm/.svg`), the reserve (10 GiB), and the **gate** forked with
+  `process.execPath`: nvidia-smi first (its 10 GiB and document reading's share, or a sentence), `stop.sh` for a
+  leftover, `serve.sh` as instance `svg` with stdin a pipe, `/health`, a warm-up picture, then `POST /trace`
+  (key, type, 20 MB, 2 at once + 8 waiting then 429, a slot handed straight to the next, a client gone aborts
+  upstream, drawing 0 / photo 0.5, a loop stopped at 600 repeated characters, NDJSON). `registry.js`: the
+  descriptor (`late`), and `afterStop` now awaited and also run after a failed start (the tracer's vLLM outlives a
+  killed gate). `config.js` `SvgSchema` (8895, 8101), `up.js` (reserve, health, key, pid), `down.js`, `snapshot.js`,
+  the contract, `vllm.js` (`poolGib`/`planFor`/`gpuFit` take `svgReserveGib`; `linuxCmd` exported), the panel's
+  sentence. **Farm suite 313 passed, 0 failed** (5 new tests: the plugin, `stopInstance`, the registry's cleanup, the
+  gate against a fake vLLM, the hook's rewrite in Python; 3 lists updated: eight services, the reserves, the late ones).
+- **The client:** `PLUGIN_KEYS` and `pinAddresses` carry `svg`; `publishFarm` → `farm.trace`; `net/trace.mjs` (lint
+  rule 11), `graph/parts/trace.mjs` (A drawing / A photo, a live line, Stop; `closeGroups` then `sanitizeSvg`, so a
+  File never saves the model's raw bytes), its strings, the palette (Think, after Classify), the `?` example, the
+  mock farm's `/svg/trace`. **`npm run test:chat`: 2032 passed, 0 failed, 1 skipped; lint 0** (the menu's own keyword
+  map was a second copy to update, and a `t()` of a ternary was rule 5).
+- **`privacy.md`:** the step-3 line, worded as document search's ("the farm keeps no picture and no SVG, and its log
+  holds counts and seconds only"): the gate logs one line a picture.
+- Not yet: a real run on the PRO 6000 (ComfyUI holds the card: 94.8 GB used at 16:47); `vllm-lifecycle.js` still
+  running; no harness scenario yet.
+
 ## 2026-12-02 (16:23) — By day: SVG_TRACE real pictures; steps 1–4 approved, their design
 
 The owner (15:59): steps 1–4 "1 yes"; the weights kept, "2 yes I'll send photos you have images here you can use :

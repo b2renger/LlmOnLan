@@ -69,6 +69,8 @@ import { fetchPart } from './fetch.mjs';
 import { openDataPart } from './opendata.mjs';
 // Ecosystem plan v2 §3.2: Laya on the farm, one multiple-choice question per item.
 import { classifyPart } from './classify.mjs';
+// SVG_TRACE_PLAN step 2: a picture redrawn as an SVG by the farm's SVG tracer.
+import { tracePart } from './trace.mjs';
 // Ecosystem plan v2 P4 (the spike passed): a model in short steps with a few tools, never an output.
 import { agentPart } from './agent.mjs';
 // Ecosystem plan v2 §3.3: says what arrives, with the farm's voice or this computer's.
@@ -112,7 +114,7 @@ const LEGACY = [fromThread, toThread, render];
  * `spec.order`, so this array is the reading order and `order` is the drawn one.
  * @returns {PartSpec[]} */
 export function partSpecs() {
-  return [textPart, instruction, classifyPart, agentPart, conversePart, splitPart, repeat, filter, code, collect, preview, speakPart, sendPart, receivePart, triggerPart, file, image,
+  return [textPart, instruction, classifyPart, tracePart, agentPart, conversePart, splitPart, repeat, filter, code, collect, preview, speakPart, sendPart, receivePart, triggerPart, file, image,
     documentPart, audioPart, fetchPart, openDataPart, homeReadPart, homeCommandPart,
     button, condition, confirm, dialog, toggle, timer,
     sticky, section, title];
@@ -174,6 +176,7 @@ function partMeta() {
     file: { group: 'bring', order: 30, glyph: '⎘', desc: t('palette.descFile') },
     ask: { group: 'think', order: 100, glyph: '✦', desc: t('palette.descAsk') },
     classify: { group: 'think', order: 250, glyph: 'A|B', desc: t('palette.descClassify') },
+    trace: { group: 'think', order: 255, glyph: '▣→', desc: t('palette.descTrace') },
     agent: { group: 'think', order: 260, glyph: '⟳', desc: t('palette.descAgent') },
     converse: { group: 'think', order: 270, glyph: '◖))', desc: t('palette.descConverse') },
     split: { group: 'think', order: 300, glyph: '⋔', desc: t('palette.descSplit') },
@@ -208,7 +211,7 @@ function kwOf(type) {
 /** Each plain part's search-words key (strings/palette.en.mjs). */
 const KW = {
   note: 'palette.kwNote', image: 'palette.kwImage', file: 'palette.kwFile',
-  document: 'palette.kwDocument', audio: 'palette.kwAudio', fetch: 'palette.kwFetch', opendata: 'palette.kwOpenData', classify: 'palette.kwClassify', agent: 'palette.kwAgent', converse: 'palette.kwConverse', speak: 'palette.kwSpeak', send: 'palette.kwSend', receive: 'palette.kwReceive', trigger: 'palette.kwTrigger',
+  document: 'palette.kwDocument', audio: 'palette.kwAudio', fetch: 'palette.kwFetch', opendata: 'palette.kwOpenData', classify: 'palette.kwClassify', trace: 'palette.kwTrace', agent: 'palette.kwAgent', converse: 'palette.kwConverse', speak: 'palette.kwSpeak', send: 'palette.kwSend', receive: 'palette.kwReceive', trigger: 'palette.kwTrigger',
   home: 'palette.kwHome', 'home-command': 'palette.kwHomeCommand',
   ask: 'palette.kwAsk', split: 'palette.kwSplit', filter: 'palette.kwFilter',
   collect: 'palette.kwCollect', repeat: 'palette.kwRepeat',
