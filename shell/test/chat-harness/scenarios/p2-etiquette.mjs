@@ -728,6 +728,7 @@ export default [
     {
         name: 'p2-notify-forward',
         needsMock: true,
+        last: true,   // it shows and hides the window: Chromium paints none of the scenarios after it (run.js)
         timeoutMs: 60000,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {

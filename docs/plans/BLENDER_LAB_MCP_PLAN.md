@@ -160,6 +160,15 @@ and the plan's built section names the build the owner tests.
   - Found: mcpo 0.0.20 passes `ssl_certfile` to `FastAPI()`, and FastAPI 0.165.0 (2026-11-18) refuses it, so mcpo
     could not start at all in a fresh venv.
   - mcpo 0.0.21 (2026-11-25) dropped that argument; it is the upgrade path, once it has run here.
+  - **mcpo 0.0.21, run and pinned alone, night n° 24 (2026-12-02), unreleased** (the owner's yes 2026-12-01): a tools
+    venv as the client makes it (the sidecar's Python 3.12, Lab's shipped wheel, `helperConfig`'s file, `helperEnv`'s
+    `BLENDER_*`): fresh, it gets FastAPI 0.165.0; a 0.0.20 venv upgraded keeps 0.139.0; both start in 2 s with Lab's 20
+    tools, the same list as 0.0.20, no `_for_cli`, a hidden one answering 404, `search_manual_docs` answered (the same
+    10,690 bytes as 0.0.20), 401 without the key, and with no Blender a plain *Cannot connect to Blender at …* where
+    0.0.20 wrapped it in *Unexpected error*. `pip check` clean. `MCPO_PIN` alone, `FASTAPI_PIN` gone; the new marker
+    makes a new venv at the first switch-on after the update (about a minute, online). Also new in 0.0.21: a dropped
+    server connection is reopened, and audio and embedded-resource results are passed on (none of Lab's tools return
+    them).
   - A venv from the community helper is rebuilt from nothing (the marker changed).
 - **Step 2:** `BLENDER_MCP_HOST`/`BLENDER_MCP_PORT`. `BLENDER_PATH` names `<mcp-tools>/no-background-blender/blender`,
   which never exists.

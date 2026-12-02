@@ -2166,7 +2166,9 @@ export default (test) => {
     assert.ok(!hidden.includes('execute_blender_code') && !hidden.includes('get_screenshot_of_window_as_json'), 'the rest stay');
     const privacy = fs.readFileSync(path.join(SHELL, '..', 'docs', 'context', 'privacy.md'), 'utf8');
     assert.ok(/a screenshot of the person's own Blender window/.test(privacy), 'and the privacy boundary has their line');
-    assert.deepEqual([SUP.MCPO_PIN, SUP.FASTAPI_PIN], ['mcpo==0.0.20', 'fastapi==0.139.0'], 'mcpo pinned, with the FastAPI it starts on (0.165 refuses its ssl_certfile)');
+    // mcpo 0.0.21 (night n° 24): no FastAPI pin beside it any more (0.0.20's ssl_certfile is gone); it ran on FastAPI 0.165.0.
+    assert.equal(SUP.MCPO_PIN, 'mcpo==0.0.21', 'mcpo pinned');
+    assert.equal(SUP.FASTAPI_PIN, undefined, 'and FastAPI from PyPI, like its other dependencies');
   });
 
   test('BLENDER_LAB_MCP: the shipped wheel is the one built from Lab\'s dbbf836, unpacked from app.asar for pip', () => {

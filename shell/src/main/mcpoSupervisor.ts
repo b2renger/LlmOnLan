@@ -10,7 +10,7 @@
 // Blender Lab's server (2026-11-28): not on PyPI, so it ships as a wheel in assets/blender-mcp (GPL-3.0-or-later,
 // its LICENSE and SOURCE.md beside it), built from its repository at dbbf836, checked by its sha256 and installed
 // from that file; its dependencies (docutils, mcp[cli] < 2, pyyaml) and mcpo come from PyPI. mcpo runs it from a
-// config file (`--config`), which mounts it at /blender and drops the tools in `disabledTools` (mcpo 0.0.20
+// config file (`--config`), which mounts it at /blender and drops the tools in `disabledTools` (mcpo 0.0.21
 // main.py: never listed, never callable):
 //   • its `_for_cli` twins run Python in a background Blender the person never opened (BLENDER_PATH, else
 //     `blender` on the PATH): off, and BLENDER_PATH names a path that never exists, as a second layer.
@@ -45,16 +45,16 @@ import { McpoState } from './types';
 const HOST = '127.0.0.1';
 const IS_WIN = process.platform === 'win32';
 const MAX_CRASH_RESTARTS = 3;
-// Installed into the tools venv: mcpo (OWUI's proxy) and FastAPI as they ran here together on 2026-11-27, and Blender
-// Lab's server from the shipped wheel. A different set (the community helper's, before 2026-11-28) installs into a
-// venv of its own (VENV_NAME). FastAPI is pinned because mcpo 0.0.20 passes `ssl_certfile` to FastAPI(), which FastAPI 0.165.0
-// (2026-11-18) refuses: mcpo then cannot start at all (seen 2026-11-28 in scratch). ponytail: upgrade path, mcpo 0.0.21
-// (2026-11-25) dropped that argument and keeps `disabledTools`; pin it alone once it has run here.
-export const MCPO_PIN = 'mcpo==0.0.20';
-export const FASTAPI_PIN = 'fastapi==0.139.0';
+// Installed into the tools venv: mcpo (OWUI's proxy), pinned, and Blender Lab's server from the shipped wheel. A different
+// set (the community helper's, before 2026-11-28) installs into a venv of its own (VENV_NAME). mcpo 0.0.20 needed
+// fastapi==0.139.0 beside it (it passed `ssl_certfile` to FastAPI(), which FastAPI 0.165.0 refuses); 0.0.21 dropped
+// that argument, so FastAPI comes from PyPI like mcpo's other dependencies. Run 2026-12-02 (night n° 24, DEVLOG): 0.0.21
+// on FastAPI 0.165.0 (a fresh venv) and on 0.139.0 (a 0.0.20 venv upgraded, which keeps it), Lab's 20 tools without the
+// six `_for_cli`, a hidden one 404, a call answered, none without the key.
+export const MCPO_PIN = 'mcpo==0.0.21';
 export const LAB_WHEEL = 'blender_mcp-1.0.2-py3-none-any.whl';
 export const LAB_WHEEL_SHA256 = 'c304518555427a29eb1be08f63601f94e4db0a0a4f4b43caaf76e8c14d93a7ff';
-const MARKER_TAG = `${MCPO_PIN},${FASTAPI_PIN},blender-mcp-lab@dbbf836`;
+const MARKER_TAG = `${MCPO_PIN},blender-mcp-lab@dbbf836`;
 // The server's name in mcpo's config: its tools are served under /blender.
 export const SERVER_NAME = 'blender';
 // The tools mcpo keeps out of the chat (see the header), by their names in Lab's server at dbbf836.
@@ -240,7 +240,7 @@ export class McpoSupervisor extends EventEmitter {
         }
         // pip self-upgrade is best-effort (old pip still installs fine).
         await run(venvPython(), ['-m', 'pip', 'install', '--disable-pip-version-check', '--upgrade', 'pip']);
-        const r2 = await run(venvPython(), ['-m', 'pip', 'install', '--disable-pip-version-check', MCPO_PIN, FASTAPI_PIN, wheel]);
+        const r2 = await run(venvPython(), ['-m', 'pip', 'install', '--disable-pip-version-check', MCPO_PIN, wheel]);
         if (r2 !== 0 || !fs.existsSync(venvBin('mcpo')) || !fs.existsSync(venvBin('blender-mcp'))) {
             return 'Could not install the Blender tools (mcpo + Blender Lab’s MCP server). Check the internet connection and try again.';
         }

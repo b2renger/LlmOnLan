@@ -218,7 +218,7 @@ be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_
   - It should give Blender Lab's page and its two drags, as GETTING_STARTED and A31 already do. Docs to the code,
     approved in advance. **Done night n° 23 (2026-12-01), released in v0.2.23:** the Preferences hint, *Test connection*'s
     message about the community add-on, `mcpoSupervisor.ts`'s header and the README's Blender step, with a test.
-- **Also after the release: mcpo 0.0.20 → 0.0.21** (**approved by the owner 2026-12-01**, summary n° 23 question 4).
+- ~~**Also after the release: mcpo 0.0.20 → 0.0.21**~~ (**approved by the owner 2026-12-01**, summary n° 23 question 4). **Built night n° 24 (2026-12-02), unreleased:** `MCPO_PIN` alone, the FastAPI pin gone; run in scratch on FastAPI 0.165.0 and 0.139.0 (BLENDER_LAB_MCP_PLAN ▸ Built). HUMAN_TESTS A31 on the next client release.
   - `shell/src/main/mcpoSupervisor.ts` `MCPO_PIN`. 0.0.21 no longer passes `ssl_certfile` to FastAPI, the reason for
     the FastAPI 0.139.0 pin beside it ([BLENDER_LAB_MCP_PLAN](BLENDER_LAB_MCP_PLAN.md)); whether that pin can go is
     checked with it.

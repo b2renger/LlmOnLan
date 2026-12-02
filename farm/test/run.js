@@ -2,7 +2,9 @@
 // (config validation, LiteLLM generation, snapshot, ollama helpers). Run with
 // `npm test` in farm/. Network-touching commands are smoke-tested separately.
 
-const assert = require('assert');
+// Strict, so a test means the same on every Node (night n° 24): the legacy loose deepEqual takes [null] as equal to
+// ['flint'] on Node 24 and 26 and not on 25, so the Spark's Node failed a test this box passed.
+const assert = require('assert').strict;
 const yaml = require('js-yaml');
 const fs = require('fs');
 const os = require('os');
@@ -1543,8 +1545,12 @@ test('KV cache-reuse rides the argv — except under MTP, which conflicts', () =
 });
 
 test('llamacpp.supported() answers whether a prebuilt exists for THIS platform', () => {
-    const expect = process.platform === 'win32' && process.arch === 'x64';
-    assert.equal(llamacpp.supported(), expect, 'only win-x64 has an auto-fetchable build today — everything else must fall back to Ollama, not die');
+    // win-x64: ggml-org's zips; linux-arm64 (a DGX Spark): our CI's tarball (build-llamacpp-arm64.yml). Every other platform
+    // falls back to Ollama, not dies. Asked for each platform, so the test means the same on any machine (it read win-x64
+    // only, and failed on the Spark once linux-arm64 had a build: night n° 24).
+    const has = (p, a) => llamacpp.assetsFor(p, a) !== null;
+    assert.deepEqual(['win32 x64', 'linux arm64', 'linux x64', 'darwin arm64', 'win32 arm64'].map((k) => has(...k.split(' '))), [true, true, false, false, false]);
+    assert.equal(llamacpp.supported(), has(process.platform, process.arch), 'supported() answers for this platform');
 });
 
 test('engine failure explains the REAL error, not a canned MTP guess', () => {
@@ -1598,7 +1604,8 @@ test('keep-warm rides the generated routing (engine-correct on every host)', () 
     const c = defaultConfig();
     c.llamacpp.enabled = false;
     const dep = buildLitellmConfig(c).model_list[0];
-    assert.equal(dep.litellm_params.keep_alive, c.ollama.keepAlive,
+    // '-1' in the config goes out as the NUMBER -1: Ollama reads a JSON number as seconds (litellm.js keepAliveValue).
+    assert.equal(dep.litellm_params.keep_alive, -1,
         'without this, any user request reset expiry to the server default — after a fallback that was 5m and every pause cost a model reload');
 });
 
@@ -4299,7 +4306,7 @@ test('vLLM config: its defaults, the three measured models, and what it refuses 
         ['qwen3.8-27b-nvfp4', 'nvidia/Qwen3.8-27B-NVFP4', true, null, 'qwen38'],
         ['gemma-4-12b', 'unsloth/gemma-4-12b-it-NVFP4', true, null, 'gemma4'],
         ['qwen3-omni-30b-a3b', 'Qwen/Qwen3-Omni-30B-A3B-Instruct', true, null, 'omni'],
-        ['flint', 'RecursiveSI/flint-nvfp4-gguf', false, null, null],
+        ['flint', 'RecursiveSI/flint-nvfp4-gguf', false, null, 'flint'],   // measured since 2026-11-02 (5c4844d)
         ['gemma-4-26b', 'nvidia/Gemma-4-26B-A4B-NVFP4', true, null, 'gemma426'],
     ]);
     assert.equal(v.library[0].args.join(' '), '--kv-cache-dtype fp8 --enable-prefix-caching --mamba-cache-mode align --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_xml --safetensors-load-strategy prefetch', 'the spike\'s flags, as serve.sh runs them');

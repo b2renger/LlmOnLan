@@ -150,7 +150,10 @@ async function loadScenarios() {
             all.push({ file: f, ...s });
         }
     }
-    return all;
+    // `last: true` runs after every other scenario: one that shows, minimizes and hides the window leaves the page
+    // hidden (a window made hidden never was), and Chromium stops painting it, so screenshots and waits after it
+    // fail (p2-notify-forward, night n° 24: 10 failures after it in a full run, none alone).
+    return all.filter((s) => !s.last).concat(all.filter((s) => s.last));
 }
 
 function selectScenarios(all, args) {

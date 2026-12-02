@@ -464,6 +464,10 @@ Measured without you (DEVLOG 2026-11-28):
 - a screenshot of a windowed scratch Blender reaching the farm as a picture;
 - *Test connection*'s probe said *lab*.
 
+**Again on the client release after v0.2.23** (mcpo 0.0.21, night n° 24): the first switch-on after that update sets
+the tools up again in a new folder, about a minute, online (*Setting up the Blender tools…*); then the same steps.
+Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG 2026-12-02); not with a Blender.
+
 *Needs:*
 - client **v0.2.22** (released 2026-11-30; the same client code as the local build `0.2.21+n20`, `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes), by its update or its installer;
 - Blender **5.1** with Blender Lab's **MCP** extension (from its page, step 0), and

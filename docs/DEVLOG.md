@@ -9,6 +9,48 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (02:27) — Night n° 24: the farm suite strict, so the Spark and this box agree (two of its three failures)
+
+- **The Spark's three failures** (DEVLOG 2026-12-01 12:20, the owner's Claude there, Node 25.2.1), read here:
+  - *vLLM config* expected Flint's `measured` to be `null`; it has been `'flint'` since `5c4844d` (2026-11-02). It
+    passed here because the suite uses the legacy loose `assert`: Node 26.13 (this box) and 24.22 (Electron 45's) take
+    `deepEqual(['a'], [null])`, `([1], [null])`, `([0], [null])` as equal; Node 25.2.1 does not.
+    A preload that re-checked every passing `deepEqual` with `deepStrictEqual` found this one alone in the suite.
+    Every loose method made strict: 2 failures, this one and *keep-warm*, which compared `-1` (the number
+    `keepAliveValue` sends on purpose, Ollama reading a JSON number as seconds) with the config's `'-1'`.
+  - *`llamacpp.supported()`* expected win-x64 only; linux-arm64 has had our CI's build since b11836.
+  - *storage move*: not reproduced. The rig fakes Ollama whole; with `OLLAMA_MODELS` set here, still 308 passed.
+    Needs the Spark's failing line.
+- **Fixed** (`farm/test/run.js`): `require('assert').strict`, with a comment saying why; Flint's row expects
+  `'flint'`; *keep-warm* expects the number `-1`; *supported()* asks `assetsFor` for five platforms (win-x64 and
+  linux-arm64 yes; linux-x64, darwin-arm64, win-arm64 no) and checks `supported()` against this one, so it reads the
+  same on any machine. Farm suite **308 passed** here. Not run on the Spark (Node 25.2.1).
+
+## 2026-12-02 (02:19) — Night n° 24, side task: mcpo 0.0.20 → 0.0.21, pinned alone (the owner's yes of 2026-12-01)
+
+- **Read first** (both wheels from PyPI, unpacked in the session's scratch folder): 0.0.21's only requirement change is
+  `mcp<2`; `ssl_certfile` is gone from it (0.0.20 passed it to `FastAPI()`, `main.py:818`, the reason for our
+  `fastapi==0.139.0`); `disabledTools` reads the same (`main.py:243-252`). Also new: the MCP connection runs in a task
+  of its own and is reopened when it drops, a `cwd` per server, audio and embedded-resource results passed on.
+- **Run** (`scratchpad/n24/mcpo/drive.py`): a tools venv as the client makes it (the repo's sidecar Python 3.12, Lab's
+  shipped wheel, `helperConfig`'s file with the six `_for_cli` in `disabledTools`, `helperEnv`'s `BLENDER_*` on a
+  port with no Blender), mcpo started with the supervisor's arguments:
+
+  | | mcpo | FastAPI | ready | tools | `_for_cli` | hidden call | `search_manual_docs` | no key | `execute_blender_code`, no Blender |
+  |---|---|---|---|---|---|---|---|---|---|
+  | a fresh venv | 0.0.21 | 0.165.0 | 2.0 s | 20 | none | 404 | 200, 10,690 B | 401 | 500, *Cannot connect to Blender at 127.0.0.1:19899 …* |
+  | 0.0.20's venv upgraded | 0.0.21 | 0.139.0 (kept) | 2.0 s | 20 | none | 404 | 200, the same | 401 | the same |
+  | today's pins | 0.0.20 | 0.139.0 | 2.0 s | 20 | none | 404 | 200, the same | 401 | 500, the same inside *Unexpected error* |
+
+  The tool list is the same in all three; `pip check` clean in each; no mcpo or `blender-mcp` left running.
+- **Changed:** `mcpoSupervisor.ts` `MCPO_PIN = 'mcpo==0.0.21'` alone (the plan's "pin it alone once it has run here");
+  `FASTAPI_PIN` and its place in the install and the marker are gone, so FastAPI comes from PyPI like mcpo's other
+  dependencies. The new marker means a new venv (`venv-<8 hex>`) at the first switch-on after the update, about a
+  minute, online. `shell-main.test.mjs` pins it; client.md, BLENDER_LAB_MCP_PLAN ▸ Built, the plans line, HUMAN_TESTS
+  A31 (again on the next release).
+- **Not run:** 0.0.21 against a real Blender (Lab's server and its socket are unchanged; A31 does it), the
+  installed client's own install of it.
+
 ## 2026-12-02 (02:13) — Night n° 24: D-C7, a click on "your reply is ready" brings LlmOnLan forward
 
 - **The cause, shown before the fix:** the notification's click (`renderer/chat/ui/notify.mjs`) ran `window.focus()`
@@ -42,6 +84,12 @@ commit so the history records that a feature was tested + documented before it w
   02:10 (no toast window in UI Automation; likely Windows' "Do not disturb" hours), and Win+N sent as keys opened no
   notification centre. A click fired from a script carries no user activation, so Windows' foreground rules on a real
   click are HUMAN_TESTS **A35** (new), with A6's line rewritten.
+- **The whole harness, 02:13–02:33: 421 passed, 10 failed**, every failure after `p2-notify-forward` (the screenshot
+  scenarios: *screenshot unavailable (hidden window)*; three `p2-tree` waits). The ten alone: 10 passed. After it:
+  failed again. A window made with `show: false` is painted while hidden; once shown and hidden again, Chromium
+  takes the page as hidden and stops painting it, and Electron 45 has no `incrementCapturerCount` any more. Fixed in
+  the runner: a scenario marked `last: true` runs after all the others (`run.js` `loadScenarios`); the three again:
+  3 passed, `p2-notify-forward` last.
 - **Found, not fixed (filed):** `render/page-panel.mjs:46` and `chat/page-window.mjs:13` reach the preload as
   `(window).lol`, which lint rule 10's `/window\s*\.\s*lol\b/` does not see: a second way to main outside the bridge.
 
