@@ -214,4 +214,37 @@ export default (test) => {
         }
         assert.ok(!/require\(|import /.test(wrapper), 'the wrapper must stay a classic script');
     });
+
+    test('D-C3: a farms event publishes at once when the farm LOL Vibe talks to changes; with Open WebUI, only then', () => {
+        // The REAL handler, cut out of app.js from its key to its end, run with stand-ins for the page.
+        const src = fs.readFileSync(APP_JS, 'utf8').replace(/\r\n/g, '\n');
+        const a = src.indexOf('let publishedFarmKey = null;');
+        const b = src.indexOf('\n});', src.indexOf('window.lol.onFarms(', a));
+        assert.ok(a >= 0 && b > a, 'the onFarms handler moved');
+        const run = (noOwui) => {
+            const ctx = {
+                NO_OWUI: noOwui, farmState: null, sidecarState: { endpoint: 'http://10.0.0.5:4000/v1' }, published: 0,
+                els: { popover: { classList: { contains: () => true } } },
+                renderPill: () => {}, renderPopover: () => {}, reloadIfFarmBack: () => {}, setTimeout: () => {},
+                farmEndpoint: (f) => `http://${f._host}:4000/v1`,
+                window: { lol: {} },
+            };
+            ctx.activeFarm = () => (ctx.farmState.farms.find((f) => ctx.farmEndpoint(f) === ctx.sidecarState.endpoint) || null);
+            ctx.publishFarm = () => { ctx.published++; };
+            ctx.window.lol.onFarms = (cb) => { ctx.onFarms = cb; };
+            vm.runInContext(src.slice(a, b + 4), vm.createContext(ctx));
+            const farm = (key, host = '10.0.0.5') => ({ id: 'A', _host: host, _key: key });
+            ctx.onFarms({ farms: [farm('k1')] });
+            ctx.onFarms({ farms: [farm('k1')] });
+            ctx.onFarms({ farms: [farm('k1')] });
+            const steady = ctx.published;
+            ctx.onFarms({ farms: [farm('k2')] });                    // the password changed
+            const afterKey = ctx.published;
+            ctx.sidecarState.endpoint = 'http://10.0.0.7:4000/v1';   // Open WebUI moved to another farm
+            ctx.onFarms({ farms: [farm('k2'), { id: 'B', _host: '10.0.0.7', _key: null }] });
+            return { steady, afterKey, afterSwitch: ctx.published };
+        };
+        assert.deepEqual(run(false), { steady: 1, afterKey: 2, afterSwitch: 3 }, 'with Open WebUI: once, then at each change');
+        assert.deepEqual(run(true), { steady: 3, afterKey: 4, afterSwitch: 5 }, 'without it: every event, as before');
+    });
 };

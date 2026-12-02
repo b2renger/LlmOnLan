@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (03:52) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
+
+- **Read first** (plans ▸ Later, D-C3): with Open WebUI, `publishFarm` ran on a 4 s interval and on a view change only;
+  `onFarms` published only without Open WebUI (`renderer/app.js`). Measured in a dev client (the Open WebUI build, a
+  scratch profile, the LAN's three farms heard): **82 farms events in 20 s**, so publishing on each one (what the
+  archived proposal said) would feed that build's LOL Vibe 16 times more updates than it ever had.
+- **Built:** `onFarms` publishes at once when the farm LOL Vibe talks to changes (its id, address or password, or the
+  bare endpoint when no farm matches), and the interval keeps the rest of the snapshot; without Open WebUI, every
+  event, as before.
+- **Checked:** a behaviour test in `bridge.test.mjs` runs the real handler cut out of `app.js` (with Open WebUI: one
+  publish for three identical events, one more for a new password, one more for a switch; without it, every event),
+  and fails with the condition put back. `test:chat` 2026 passed, 0 failed, 1 skipped; lint 0. In the dev client: 5
+  hook calls in 20 s (the interval's rate); a farm switch, the time from Open WebUI's new address to LOL Vibe's:
+  **0.2 s and 0.5 s** (and 0 ms in a first sample), against **3.6 s and 3.0 s** on the old `app.js`. Only the dev
+  client moved between farms; stopped by PID with its sidecar.
+- **Not built, the second half** (the fallback branch carries no `apiKey`): it matters only for a farm no longer in the
+  list (a pinned `LOL_ENDPOINT`), whose password the renderer never had; that needs main to hand it over, a change
+  for a plan. The harness does not load `app.js` beyond `publishFarm` (unchanged), so it was not run again.
+
 ## 2026-12-02 (03:30) — Night n° 24: three unit test files remove the folders they make
 
 - **Seen:** tonight's runs left 448 items in `%TEMP%` (about 1.5 MB, 02:00–03:07): `lol-studio-*`, `lol-git-*`,

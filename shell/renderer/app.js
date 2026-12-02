@@ -1104,7 +1104,17 @@ window.lol.onSidecarState((s) => {
   if (s.status === 'ready' && s.notice && s.notice !== toldNotice) { toldNotice = s.notice; toast(s.notice, Math.min(45000, Math.max(16000, s.notice.length * 70))); }
   renderSidecar(); if (!els.popover.classList.contains('hidden')) renderPopover();
 });
-window.lol.onFarms((data) => { farmState = data; if (NO_OWUI) publishFarm(); renderPill(); setTimeout(reloadIfFarmBack, 500); if (!els.popover.classList.contains('hidden')) renderPopover(); });
+// D-C3: with Open WebUI, the farm LOL Vibe talks to (its id, address, password) is published the moment it changes, not
+// at the next 4 s tick; the rest of the snapshot keeps the tick. Farms events come several times a second (82 in 20 s
+// with three farms on the LAN, night n° 24), more than that build's LOL Vibe was ever fed. Without Open WebUI, every event.
+let publishedFarmKey = null;
+window.lol.onFarms((data) => {
+  farmState = data;
+  const f = activeFarm();
+  const key = f ? `${f.id}|${farmEndpoint(f)}|${f._key || ''}` : (sidecarState && sidecarState.endpoint) || null;
+  if (NO_OWUI || key !== publishedFarmKey) { publishedFarmKey = key; publishFarm(); }
+  renderPill(); setTimeout(reloadIfFarmBack, 500); if (!els.popover.classList.contains('hidden')) renderPopover();
+});
 window.lol.getSidecarState().then((s) => { sidecarState = s; renderSidecar(); });
 window.lol.getFarms().then((data) => { farmState = data; renderPill(); });
 initTheme();
