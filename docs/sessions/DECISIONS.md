@@ -192,6 +192,11 @@ its date, before anything else, and commits it. An unanswered question's default
   Baidu's Unlimited-SVG on the PRO 6000, its 6.7 GB download from Hugging Face): **"1 yes by day if no clients"**, and
   "you can work now for instance no use of the farm scheduled today". Step 0 runs by day while the farm has no
   clients, beside the live farm. Steps 1–4 wait for its results and the owner's yes.
+- **2026-12-02, the chat (18:01).** After steps 1–4 were built: ComfyUI closed for the plugin's real run (**"1 comfy
+  closed"**); the `privacy.md` line as written ("the farm keeps no picture and no SVG, and its log holds counts and
+  seconds only") (**"2 yes"**); the gate's start check keeps the farm's safety margin (`vllm.marginPct`, 8 %) beside its
+  10 GiB and document reading's 9 GiB, so a live switch beside an engine sized without the tracer needs a farm restart
+  (**"3 yes"**). A trial beside the farm keeps the 14:54 rule (the margin may be used, never reading's 9 GiB).
 - **2026-12-02, the chat (15:59).** SVG_TRACE_PLAN's question 3, build steps 1–4 (the farm's `svg` plugin, off by
   default, ~10 GiB kept when on: Qwen3.6's pool 50 → 40 GiB, seats 48; the Computer's Trace box; the `privacy.md` line):
   **"1 yes"**. Question 4, the weights kept for real pictures: **"2 yes I'll send photos you have images here you can

@@ -1597,9 +1597,9 @@ build for Blackwell cards (16 GB+); replace it freely.
   `"svg": { "enabled": true, "port": 8895, "vllmPort": 8101 }`. It needs **vLLM installed** from the panel (it uses
   the engine's venv) and an NVIDIA GPU with **~10 GB free beside everything else**: turning it on downloads the
   weights (6.7 GB, pinned by revision and checked by sha256) into `<vLLM root>/plugins/svg/`, checks the GPU's free
-  memory (its share and document reading's), starts its vLLM and warms it up (about a minute; a first start compiles
+  memory (its share, document reading's and the farm's safety margin, `vllm.marginPct`), starts its vLLM and warms it up (about a minute; a first start compiles
   for longer). Started at a boot once the farm is public; vLLM's Automatic memory keeps 10 GB for it while it is on
-  but not running yet, so turned on live beside a running engine it may refuse for lack of room: restart the farm
+  but not running yet, so turned on live beside a running engine sized without it, it usually refuses for lack of room: restart the farm
   and the engine's memory is sized with its share (on the RTX PRO 6000 with Qwen3.6: the pool 50 → 40 GB, still 48
   people at once). Its gate (`src/svg.js`, port 8895, the plugin key) answers `POST /trace?kind=drawing|photo` with
   the picture's bytes, in NDJSON (the tokens about once a second, then the SVG): a drawing (chart, diagram, plan,

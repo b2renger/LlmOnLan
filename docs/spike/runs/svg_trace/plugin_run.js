@@ -17,6 +17,9 @@ const c = defaultConfig();
 Object.assign(c.svg, { enabled: true });
 c.vllm.root = root;
 c.proxy.host = '127.0.0.1';
+// A trial beside the live farm may take its safety margin, never document reading's 9 GiB (owner, 2026-12-02 14:54);
+// guard.sh stops it on a client. The farm's own gate keeps the margin (the owner, 18:01).
+c.vllm.marginPct = 0;
 const svc = makeServices().find((s) => s.id === 'svg');
 const at = () => new Date().toTimeString().slice(0, 8);
 const log = { step: (m) => console.log(`${at()} [step] ${m}`), warn: (m) => console.log(`${at()} [warn] ${m}`),

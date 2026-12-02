@@ -3204,8 +3204,17 @@ test('svg plugin (SVG_TRACE_PLAN): off, its ports; its share of the GPU only whi
         c.proxy.host = proxyHost;
         let env = null;
         svgMod.spawnSvg(c, { key: 'kk' }, (file, args, opts) => { env = opts.env; assert.equal(file, require.resolve('../src/svg')); return { pid: null, on() {} }; });
-        assert.deepEqual([env.LOL_SVG_HOST, env.LOL_SVG_KEY, env.LOL_SVG_PORT, env.LOL_SVG_VLLM_PORT, env.LOL_SVG_KEEP_GIB], [want, 'kk', '8895', '8101', '9']);
+        assert.deepEqual([env.LOL_SVG_HOST, env.LOL_SVG_KEY, env.LOL_SVG_PORT, env.LOL_SVG_VLLM_PORT, env.LOL_SVG_KEEP_GIB, env.LOL_SVG_MARGIN_PCT], [want, 'kk', '8895', '8101', '9', '8']);
     }
+    // Its start check keeps the farm's safety margin too (owner, 2026-12-02). The PRO 6000: 97,887 MiB, so 8 % is 7.6 GiB.
+    const T = 97887, freeMiB = (gib) => T - Math.round(gib * 1024);
+    assert.equal(svgMod.noRoom(freeMiB(26.7), T, 9, 8), null, 'a farm sized with the tracer: its 10, reading\'s 9 and the margin are free');
+    const live = svgMod.noRoom(freeMiB(20), T, 9, 8);
+    assert.match(live, /20\.0 GB free; the SVG tracer needs about 10 GB, beside document reading's 9 GB and the farm's safety margin \(7\.6 GB\)\. Restart the farm/, 'a live switch beside an engine sized without it: refused, saying why (the old check let it take the margin)');
+    assert.equal(svgMod.noRoom(freeMiB(20), T, 9, 0), null, 'margin 0 (a trial beside the farm, owner 14:54): reading\'s 9 GiB still kept');
+    assert.match(svgMod.noRoom(freeMiB(8), T, 0, 0), /8\.0 GB free; the SVG tracer needs about 10 GB\. Restart/, 'its own share alone: said without the others');
+    assert.match(svgMod.noRoom(NaN, T), /nvidia-smi did not answer/, 'a garbled reading refuses (NaN once slipped past `<`)');
+    assert.match(svgMod.noRoom(0, 0), /nvidia-smi did not answer/);
     // Advertised only while up, with its key (or only a keyId with a farm password); never when off.
     const on = defaultConfig(); on.svg.enabled = true;
     assert.equal(buildSnapshot(on, { proxyUp: true, hostsUp: 1 }).svg, null, 'not until it is up');

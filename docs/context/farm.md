@@ -320,8 +320,9 @@
     `run/svg.*`, `logs/svg.log` and FlashInfer workspace; `status.sh` leaves it out of `running=` and `found=`, and
     `stop.sh` stops an instance only by its own files and leader), with no `--trust-remote-code` and
     `vllm/svg_hook/sitecustomize.py` setting the picture to 2048 x 2048; the plugin's child is a Node **gate** (`svg.js`
-    forked as `bus.js` is) on port 8895 with the plugin key: it checks the GPU's free memory first (its ~10 GB and
-    document reading's share, or a sentence that says a farm restart makes room), starts and warms its vLLM (relay
+    forked as `bus.js` is) on port 8895 with the plugin key: it checks the GPU's free memory first (its ~10 GB, document
+    reading's share and the farm's safety margin, `vllm.marginPct`, owner 2026-12-02; or a sentence that says a farm
+    restart makes room), starts and warms its vLLM (relay
     8101, loopback), and answers `POST /trace?kind=drawing|photo` in NDJSON, two at once, 8 waiting, then 429; a drawing
     at temperature 0, a photo at 0.5, a reply that repeats itself stopped as a loop; its log holds counts and seconds;
     started once the farm is public, 10 GB kept out of vLLM's Automatic memory while it is on but not running; a stop,

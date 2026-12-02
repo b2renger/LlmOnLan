@@ -154,6 +154,8 @@ function spawnSvg(config, ctx, forkFn = fork) {
             LOL_SVG_DISTRO: m.distro || config.vllm.distro || '',
             // Document reading's share stays free beside it (the engine's pool keeps it too).
             LOL_SVG_KEEP_GIB: String(config.ocr && config.ocr.enabled ? config.vllm.ocrReserveGib : 0),
+            // And the farm's safety margin (owner, 2026-12-02).
+            LOL_SVG_MARGIN_PCT: String(config.vllm.marginPct),
         },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     });
@@ -298,6 +300,19 @@ function createGate({ key, vllmUrl, state, log = () => {}, fetchFn = fetch, tick
     return server;
 }
 
+// Why the tracer cannot start on this card now, or null: its share, document reading's and the farm's safety margin
+// must all be free (owner, 2026-12-02: the margin too, so a live switch beside an engine sized without the tracer
+// needs a farm restart). nvidia-smi's MiB in; GiB out, as poolGib counts them.
+function noRoom(usedMiB, totalMiB, keepGib = 0, marginPct = 8) {
+    if (!(totalMiB > 0) || !Number.isFinite(usedMiB)) return 'nvidia-smi did not answer: is there an NVIDIA GPU?';
+    const freeGib = (totalMiB - usedMiB) / 1024;
+    const marginGib = (marginPct / 100) * (totalMiB / 1024);
+    if (freeGib >= RESERVE_GIB + keepGib + marginGib) return null;
+    const beside = [keepGib ? `document reading's ${keepGib} GB` : '', marginGib ? `the farm's safety margin (${marginGib.toFixed(1)} GB)` : ''].filter(Boolean).join(' and ');
+    return `the GPU has ${freeGib.toFixed(1)} GB free; the SVG tracer needs about ${RESERVE_GIB} GB${beside ? `, beside ${beside}` : ''}. `
+        + 'Restart the farm to make room (its chat memory is then sized with the tracer’s share), or close what else uses the GPU.';
+}
+
 // A 1 x 1 white PNG: the warm-up's picture (the first request after a start compiles for ~20 s).
 const WARM_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC';
 
@@ -316,13 +331,9 @@ async function gateMain() {
     await stopInstance(target);   // a server a killed gate left
     const smi = await runCmd('nvidia-smi', ['--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], { timeoutMs: 20000 });
     const [used, total] = String(smi.out || '').split(/\r?\n/)[0].split(',').map((x) => Number(x));
-    const keep = Number(env.LOL_SVG_KEEP_GIB) || 0;
-    const freeGib = total > 0 ? (total - used) / 1024 : null;
-    if (freeGib == null) return failStart('nvidia-smi did not answer: is there an NVIDIA GPU?');
-    if (freeGib < RESERVE_GIB + keep) {
-        return failStart(`the GPU has ${freeGib.toFixed(1)} GB free; the SVG tracer needs about ${RESERVE_GIB} GB${keep ? ` and document reading keeps ${keep} GB` : ''}. `
-            + 'Restart the farm to make room (its chat memory is then sized with the tracer’s share), or close what else uses the GPU.');
-    }
+    const pct = env.LOL_SVG_MARGIN_PCT === undefined ? 8 : Number(env.LOL_SVG_MARGIN_PCT);
+    const why = noRoom(used, total, Number(env.LOL_SVG_KEEP_GIB) || 0, Number.isFinite(pct) ? pct : 8);
+    if (why) return failStart(why);
     const c = scriptCommand({ vllm: { distro: target.distro } }, 'serve.sh', {
         ...ENV, LOL_VLLM_ROOT: target.root, LOL_VLLM_PORT: env.LOL_SVG_VLLM_PORT, LOL_VLLM_MODEL: weightsDir(target.root),
         LOL_VLLM_ARGS_B64: Buffer.from(ARGV.join('\0'), 'utf8').toString('base64'),
@@ -355,7 +366,7 @@ async function gateMain() {
 }
 
 module.exports = {
-    REPO, REVISION, FILES, RESERVE_GIB, AT_ONCE, MAX_WAITING, MAX_BYTES, MAX_TOKENS, SAMPLING, ARGV, ENV, MARKER,
+    REPO, REVISION, FILES, RESERVE_GIB, AT_ONCE, MAX_WAITING, MAX_BYTES, MAX_TOKENS, SAMPLING, ARGV, ENV, MARKER, noRoom,
     supported, weightsDir, installed, reserveGib, parseSums, checkFiles, ensureSvg,
     spawnSvg, waitForSvg, svgAlive, stopInstance, looping, svgOf, sameKey, createGate,
 };

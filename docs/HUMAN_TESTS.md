@@ -652,8 +652,8 @@ root) and a whole farm restart with it on. *Needs:* the Farm app release after f
 after v0.2.24, the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
 picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 minutes. *Was:* new (2026-12-02).
 1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable**. A job: *Downloading Unlimited-SVG* (6.7 GB, about 8 min on
-   the school's network), *checking the weights*, then *SVG tracer up*. If it says the GPU lacks room instead: restart
-   the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
+   the school's network), *checking the weights*, then *SVG tracer up*. On the PRO 6000 it says the GPU lacks room
+   instead (the farm's safety margin stays free, your yes of 2026-12-02 18:01): restart the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
    the farm is public (about a minute more).
 2. A laptop: Computer ▸ ＋ *Think* ▸ **Trace**, then its **?**: the example opens (an Image, the Trace box, a Preview).
    Drop the chart screenshot on the Image box, **Run all**.
