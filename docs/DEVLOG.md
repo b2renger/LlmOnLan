@@ -28,8 +28,12 @@ outside the farm's reserves (it needed ~10–11 GB of 20.2 GB free; document rea
   the defaults and `model_executor/models/deepseek_ocr.py`; then by the prompt, 1,060 tokens against 696.
 - **First start (14:54):** the guard (`runs/svg_trace/guard.sh`) stopped it at 14:55:22, 8,699 MiB free < 9,216: the
   start took 11.2 GiB during FlashInfer's MoE autotune, sized to vLLM's default 8,192-token batches. Second start with
-  `--max-num-batched-tokens 2048` and a 1.9 GiB cache: ready at 14:57:12, 9.45 GB at its peak, 9.3 GB ready, 10.0 GB
-  after the requests.
+  `--max-num-batched-tokens 2048` and a 1.9 GiB cache: ready at 14:57:12, 9,453 MiB at its peak, 9,295 MiB ready,
+  10,020 MiB (9.8 GiB) after the requests. What a 10 GiB `svg` reserve costs the chat, with `planFor`'s functions on the
+  live config (read-only): Qwen3.6's pool 50 → 40 GiB, full 64k conversations 67 → 53, seats 48 either way.
+- **Advisor before done:** the chat's cost in the question; MiB/GiB, not MiB ÷ 1000; temperature 0 as a default from
+  one sample each, not a rule; a throwaway picture after a start (the first took 22.5 s); the quality column marked
+  as the session's own reading; the weights kept against a real-photo test (a question).
 - **Eight pictures** (`runs/svg_trace/make_pictures.py`, all drawn for the test, plus the app's icon and the IDE spike's
   desk render; the phone photo and the scan simulated), `bench.py`, rendered by headless Chrome through an `<img>`
   (`render.sh`), side by side (`compose.py`). Drawn and printed pictures in 1.3–2.6 s at ~650 tok/s, good with small

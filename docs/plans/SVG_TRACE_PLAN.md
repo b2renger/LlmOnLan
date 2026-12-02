@@ -113,10 +113,13 @@ the sheets: `docs/spike/results/svg-trace-2026-12-02/`; the scripts: `docs/spike
   0.15–0.33 s); a photographed drawing in 5.5 s. Two at once: about 1,050 tok/s together.
 - **Good on drawn and printed pictures**, with small faults in about half of them (a lost colour, an abbreviated month,
   loose arrowheads, broken pie charts). Real `<text>`, groups named by meaning.
-- **Temperature 0 for everything tried:** the card's 0.5 for photos broke the photographed drawing, and that answer left
-  a `<g>` open.
-- **Memory:** 9.3 GB once ready, 10.0 GB after requests, with `--max-num-batched-tokens 2048` and a 1.9 GiB cache. vLLM's
-  default 8,192-token batches took 11.2 GiB at the start.
+- **Temperature 0 by default:** the photographed drawing broke at the card's 0.5 for photos and that answer left a `<g>`
+  open; at 0 it came out right but its roof (one sample each). The desk render ran only at 0.5 and came out fine. Real
+  photos, where the card warns of loops at 0, are untested.
+- **Memory:** 9.1 GiB once ready, 9.8 GiB after requests (9,295 and 10,020 MiB), with `--max-num-batched-tokens 2048` and a
+  1.9 GiB cache. vLLM's default 8,192-token batches took 11.2 GiB at the start.
+- **The first picture after the first start took 22.5 s,** every later one 0.15–0.33 s; the restart answered its first in
+  0.46 s, apparently a compile cached on disk (not checked).
 - **Not tried:** real phone photos and scans (simulated here), photos of objects (a render here), more than two at
   once, the Spark.
 
@@ -128,9 +131,12 @@ the sheets: `docs/spike/results/svg-trace-2026-12-02/`; the scripts: `docs/spike
    - Step 0's flags: no `--trust-remote-code`, `--max-model-len 32768`, `--max-num-batched-tokens 2048`, a 1.9 GiB
      cache, the card's CUDA graphs; the size hook (`docs/spike/runs/svg_trace/hook/sitecustomize.py`) moves to
      `farm/vllm/` and goes on this server's `PYTHONPATH` only.
-   - Its memory, **about 10 GiB**, kept out of vLLM's *Automatic* memory, as speech to text's is (`stt.reserveGib`).
+   - Its memory, **about 10 GiB** (9.8 GiB measured after two at once), kept out of vLLM's *Automatic* memory, as speech
+     to text's is (`stt.reserveGib`). On this farm (2026-12-02, `planFor`'s functions on the live config): Qwen3.6's pool
+     50 → 40 GiB, full 64k conversations 67 → 53, **the seats stay 48** (the measured figure for this card).
    - Two pictures at a time (step 0 measured two; more is a measurement first); the next ones wait (`MAX_WAITING`).
-     Temperature 0. No picture or SVG is ever logged.
+     Temperature 0 by default. One throwaway picture once the server is ready, so the first person does not wait the
+     first start's ~20 s. No picture or SVG is ever logged.
    - The panel's switch, with its install as a job. The farm's snapshot says when it is there.
    - A farm without vLLM (Ollama, a Mac) shows it as unavailable.
 2. **The Computer's Trace box.**
@@ -162,6 +168,10 @@ Open WebUI's model (§ *Where it fits*, 2) only if the owner asks for it after s
 
 1. ~~Run step 0?~~ Answered 2026-12-02: "1 yes by day if no clients"; run the same day.
 2. ~~Its home?~~ Answered 2026-12-02: "2 computer".
-3. **Build steps 1–4** (the farm's `svg` plugin, off by default, about 10 GiB kept for it when on; the Computer's Trace
-   box; the `privacy.md` line, worded for the owner's yes)? Size **M**, about two sessions. Recommended: yes, after the
-   owner has looked at the sheets in `docs/spike/results/svg-trace-2026-12-02/`. *Default if no answer:* not built.
+3. **Build steps 1–4** (the farm's `svg` plugin, off by default; the Computer's Trace box; the `privacy.md` line, worded
+   for the owner's yes)? When an operator turns it on, it keeps about 10 GiB: on this farm Qwen3.6's pool 50 → 40 GiB,
+   full 64k conversations 67 → 53, the seats stay 48. Size **M**, about two sessions. Recommended: yes, after the owner
+   has looked at the sheets in `docs/spike/results/svg-trace-2026-12-02/`. *Default if no answer:* not built.
+4. **Real pictures:** may the weights stay in `~/lol-scratch/usvg` (6.3 GiB, WSL) for a run on two or three real phone
+   photos the owner provides (a hand drawing, a page, an object; no person)? *Default if no answer:* the next session
+   deletes `~/lol-scratch/usvg`.

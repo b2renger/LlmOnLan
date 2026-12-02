@@ -583,7 +583,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   only as a second step, with nothing changed in Open WebUI. Step 0 is a trial on the PRO 6000 (a 6.7 GB download,
   outside the farm's memory reserves); then **M**. **Step 0 approved and done 2026-12-02** (by day, beside the farm with
   no clients, in its safety margin): no remote code runs; a chart, a diagram, a map, a plan or a worksheet in 1.3–2.6 s,
-  good with small faults; a photographed drawing at temperature 0 only; about 10 GiB. The home: the Computer. Steps 1–4
+  good with small faults; temperature 0 by default; about 10 GiB (on this farm Qwen3.6's pool 50 → 40 GiB, the seats
+  stay 48). The home: the Computer. Steps 1–4
   (**M**) wait for the owner's yes, after the sheets in `docs/spike/results/svg-trace-2026-12-02/`.
 - **The pictures of Unreal, Godot and Figma** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) § Privacy): its
   `privacy.md` line. Until the owner says yes, those apps' picture tools stay filtered and Unreal stays hidden.

@@ -1950,12 +1950,12 @@ and by the prompt: **1,060 tokens** with the hook (1,057 for the picture), **696
 
 **Memory** (`nvidia-smi`, Windows): 6.24 GiB of weights (vLLM's log). The first start, with vLLM's default 8,192-token
 batches, took **11.2 GiB** during FlashInfer's MoE autotune and the guard stopped it (8,699 MiB free at 14:55:22). With
-`--max-num-batched-tokens 2048`: **9.45 GB at the start's peak, 9.3 GB once ready, 10.0 GB after the requests** (two at
-once included), the farm's 9 GiB for document reading left free all along.
+`--max-num-batched-tokens 2048`: **9,453 MiB (9.2 GiB) at the start's peak, 9,295 MiB (9.1 GiB) once ready, 10,020 MiB
+(9.8 GiB) after the requests** (two at once included), the farm's 9 GiB for document reading left free all along.
 
 **Speed and output, one picture at a time** (2048 without tiles). tok/s = reply tokens / (end − first token).
 
-| Picture | Temp. | Reply tokens | First token | Total | tok/s | SVG | What came back |
+| Picture | Temp. | Reply tokens | First token | Total | tok/s | SVG | What came back (as read by the session) |
 |---|---|---|---|---|---|---|---|
 | Bar chart | 0 | 737 | 22.46 s ¹ | 23.6 s | 655 | parses, 42 elements | every value and label; January's orange lost; "Févr." → "Fév." |
 | Flow diagram | 0 | 881 | 0.19 s | 1.55 s | 648 | parses, 36 | right: boxes, colours, arrows, every label |
@@ -1980,8 +1980,11 @@ kept its arrowheads and centre lines but wrote "Équre". **The card's 2048 is wh
 
 **Reading.** On pictures a teacher draws or prints (charts, diagrams, maps, plans, worksheets, a logo) it gives an
 editable SVG with real `<text>` and groups named by meaning (`chart-bars`, `count-labels`, `house`, `tree`) in **1.3–2.6
-seconds**, small faults in about half of them. A photographed drawing needs **temperature 0**: the card's 0.5 for photos
-broke it, and one answer left a group open, so a Trace box needs a repair that closes open groups (or says it failed).
+seconds**, small faults in about half of them. **Temperature 0 by default:** the photographed drawing broke at the
+card's 0.5 for photos (one sample each, 0 / 0.2 / 0.5) and that answer left a group open, so a Trace box needs a repair
+that closes open groups (or says it failed); real photos, where the card warns of loops at 0, are untested. The first
+picture after the first start took 22.5 s and every later one 0.15–0.33 s; the restart answered its first in 0.46 s,
+apparently a compile cached on disk after the first start (not checked).
 A class of 25 pictures of ~1,300 tokens at ~1,050 tok/s is about 30 s of work in all, measured at two at once only.
 Not measured: real phone photos, real scans and photos of objects (the photo and the scan here are simulated, the
 object a render); more than two at once; the Spark (arm64); Ollama farms (no vLLM, no service). Files:
