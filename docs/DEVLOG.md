@@ -43,7 +43,8 @@ commit so the history records that a feature was tested + documented before it w
     Removed from `WIRE_REASONS`, the canvas's table and `graph.en.mjs`, the comments and `graph-model.test.mjs`
     corrected.
 - **Tests:** `test:chat` 2022 passed, 0 failed, 1 skipped (10 fewer: the queue's); the lint 295 files, 0 violations.
-  The harness: the full run below.
+- **The whole harness after tonight's four commits** (D-C7, mcpo, L3, rule 10), 02:47–03:03: **429 passed, 0 failed**
+  (2 fewer than the 431 of 02:13: `s0-queue-chip` and `s0-ask-queue`), `p2-notify-forward` last.
 
 ## 2026-12-02 (02:27) — Night n° 24: the farm suite strict, so the Spark and this box agree (two of its three failures)
 
