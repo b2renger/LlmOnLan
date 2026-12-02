@@ -34,6 +34,11 @@ commit so the history records that a feature was tested + documented before it w
   `configBridge.ts`/`sidecar.ts` or named there on purpose as unset (`WEB_LOADER_ENGINE`, the JSON `*_API_CONFIGS`),
   and every env name the code gives Open WebUI is in the contract or INTEGRATION_BRIEF (a script both ways); the 47
   paths of `repo-layout.md`'s tree exist.
+- **`overview.md` and `client.md`** (04:32), no change needed: the Farm app names `overview.md` cites (`choose-folder`,
+  `ollamaModelsEnv`, `farmConfigFor`, `keepEngine`, `reapStaleFarm`, `updateBundledPython`, `releases.atom`,
+  `copyTree.ts`, its tests) exist, and it already says Quit stops the farm's vLLM; the 62 code names `client.md`
+  quotes are all in the code (one pass over the tracked sources). The farm's new start-gate message says *press Start
+  vLLM*: the panel's vLLM section has that button (`admin/index.html:1426`).
 
 ## 2026-12-02 (03:49) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
 
