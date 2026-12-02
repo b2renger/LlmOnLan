@@ -15,7 +15,7 @@ Read at 02:20 from GitHub's releases and PyPI (`gh`, `curl`), after
 | Electron | 45.5.0 | 45.5.0 on the 45 line; 46.0.0-alpha.15 (2026-11-30) | Nothing to take. |
 | **dsh** (LOL Vibe's coding agent, `shell/dsh/package.json`) | 0.1.7-rc.2 | `latest` **0.2.2-rc.5** (2026-11-18); `alpha` 0.2.3-alpha.3 (2026-11-28) | **Not a pin edit** (below). Not read by a note since the pin. |
 
-## dsh 0.1.7-rc.2 → 0.2.2-rc.5 (read 03:57–04:02, the `docs` explorer and the session)
+## dsh 0.1.7-rc.2 → 0.2.2-rc.5 (read by the `docs` explorer and the session, finished before 04:02)
 
 - **Checked by the session in the npm registry:** `@deepseek-ai/dsh-hooks-claude-code`, the plugin LOL Vibe's file
   fence rides on (`studio.ts` profile patch), is a dependency of dsh 0.1.7-rc.2 and only a **dev-dependency** of
