@@ -16,6 +16,14 @@ The owner, in the chat at 09:47: "1 yes, 2 will update to latest nodejs first to
 copied into DECISIONS (`3806395`); ELECTRON_NODE_TESTS_PLAN is approved and moved to the plans' *Later*.
 - **Client v0.2.24,** 09:49, `scripts/release.mjs patch` in `shell/` (`4a24edd`): `origin/main` from `2729cf1` over
   39 commits, the release's own included. No local tag was missing from the remote before the push. Release run 46844947369.
+  - **Green at 10:26:** all six jobs.
+  - **What is published:** a full release with 27 files, the same names as v0.2.23's. `/releases/latest` is v0.2.24,
+    and the four feeds read `version: 0.2.24`.
+  - **Open WebUI:** `owui-sidecar-manifest.json` is `{"owuiVersion":"0.13.3","bundleRev":"2"}`, so an update downloads
+    no Open WebUI.
+  - **Docs:** status.md, CLAUDE.md, client.md, the plans, BLENDER_LAB_MCP_PLAN and HUMAN_TESTS (row 10, A31, A35) now
+    name v0.2.24.
+  - **Not checked:** the published installers' insides.
 - **The `%TEMP%` sweep** (question 5):
   - **The list:** 25,181 `lol-*` and `dsh-*` folders older than a day (`find -maxdepth 1 -mtime +0`), the largest
     prefixes `lol-studio-seed` and `lol-studio-data` (7,050 each).

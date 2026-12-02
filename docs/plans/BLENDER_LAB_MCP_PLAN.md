@@ -160,7 +160,7 @@ and the plan's built section names the build the owner tests.
   - Found: mcpo 0.0.20 passes `ssl_certfile` to `FastAPI()`, and FastAPI 0.165.0 (2026-11-18) refuses it, so mcpo
     could not start at all in a fresh venv.
   - mcpo 0.0.21 (2026-11-25) dropped that argument; it is the upgrade path, once it has run here.
-  - **mcpo 0.0.21, run and pinned alone, night n° 24 (2026-12-02), unreleased** (the owner's yes 2026-12-01): a tools
+  - **mcpo 0.0.21, run and pinned alone, night n° 24 (2026-12-02), released in v0.2.24** (the owner's yes 2026-12-01): a tools
     venv as the client makes it (the sidecar's Python 3.12, Lab's shipped wheel, `helperConfig`'s file, `helperEnv`'s
     `BLENDER_*`): fresh, it gets FastAPI 0.165.0; a 0.0.20 venv upgraded keeps 0.139.0; both start in 2 s with Lab's 20
     tools, the same list as 0.0.20, no `_for_cli`, a hidden one answering 404, `search_manual_docs` answered (the same

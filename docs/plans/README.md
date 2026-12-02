@@ -218,7 +218,7 @@ be implemented in future sessions"): [CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_
   - It should give Blender Lab's page and its two drags, as GETTING_STARTED and A31 already do. Docs to the code,
     approved in advance. **Done night n° 23 (2026-12-01), released in v0.2.23:** the Preferences hint, *Test connection*'s
     message about the community add-on, `mcpoSupervisor.ts`'s header and the README's Blender step, with a test.
-- ~~**Also after the release: mcpo 0.0.20 → 0.0.21**~~ (**approved by the owner 2026-12-01**, summary n° 23 question 4). **Built night n° 24 (2026-12-02), unreleased:** `MCPO_PIN` alone, the FastAPI pin gone; run in scratch on FastAPI 0.165.0 and 0.139.0 (BLENDER_LAB_MCP_PLAN ▸ Built). HUMAN_TESTS A31 on the next client release.
+- ~~**Also after the release: mcpo 0.0.20 → 0.0.21**~~ (**approved by the owner 2026-12-01**, summary n° 23 question 4). **Built night n° 24 (2026-12-02), released in v0.2.24:** `MCPO_PIN` alone, the FastAPI pin gone; run in scratch on FastAPI 0.165.0 and 0.139.0 (BLENDER_LAB_MCP_PLAN ▸ Built). HUMAN_TESTS A31 on v0.2.24.
   - `shell/src/main/mcpoSupervisor.ts` `MCPO_PIN`. 0.0.21 no longer passes `ssl_certfile` to FastAPI, the reason for
     the FastAPI 0.139.0 pin beside it ([BLENDER_LAB_MCP_PLAN](BLENDER_LAB_MCP_PLAN.md)); whether that pin can go is
     checked with it.
@@ -533,11 +533,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     refuse at the farm's number (200 from a farm that does not say), a call's timeout grows with its items; the comment
     corrected;
   - publish the farm on every change in the Open WebUI build (D-C3): **its first half built night n° 24 (2026-12-02),
-    unreleased:** with Open WebUI, `onFarms` publishes the moment the farm LOL Vibe talks to changes (a switch reaches it
+    released in v0.2.24:** with Open WebUI, `onFarms` publishes the moment the farm LOL Vibe talks to changes (a switch reaches it
     in 0.2–0.5 s instead of 3–3.6 s); not on every event, which comes 4 times a second. *Left:* the fallback with no
     `apiKey` (a farm no longer listed, a pinned `LOL_ENDPOINT`), which needs main to hand the password over:
     [FARM_KEY_FALLBACK_PLAN](FARM_KEY_FALLBACK_PLAN.md), waiting for the owner;
-  - ~~a notification click brings the window forward (D-C7);~~ **built night n° 24 (2026-12-02), unreleased:** main's
+  - ~~a notification click brings the window forward (D-C7);~~ **built night n° 24 (2026-12-02), released in v0.2.24:** main's
     `bringForward` (out of the taskbar, shown, focused; a second launch, the dock and the page window use it too),
     the preload's `appWindow.forward`, the chat's `windowDoor` in `projects/bridge.mjs`; the harness proves the old
     click left a minimized window where it was. The proposal's other half, `setAppUserModelId('com.llmonlan.client')`,
@@ -550,7 +550,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     `measured-extra.json`, so the panel's *Measured …* sentence names today's flags;~~ **done night n° 17 (2026-11-26).**
   - ~~remove what no person reaches (review 2026-11-24 L3): the batch queue and its chip (`app.ask.queue`, `ui/queue.mjs`,
     `queue.*`), `projects/bridge.mjs` `explain()` and `projects.err_*`, `graph.wireCycle`, with the tests that only
-    exercise them; or wire the batch where a plan wants it.~~ **Done night n° 24 (2026-12-02), unreleased:** the batch
+    exercise them; or wire the batch where a plan wants it.~~ **Done night n° 24 (2026-12-02), released in v0.2.24:** the batch
     queue (no plan wants it), `explain()` with `projects.err_unknown`, and `cycle` with `graph.wireCycle`. The other
     `projects.err_*` stay: `normalise` says them when main's answer has no message (the review missed that path).
 - ~~**Qwen3.8 above 32k** (review 2026-11-24 Q1)~~ *measured the same night: Automatic's 21 at 64k and 11 at 128k pass

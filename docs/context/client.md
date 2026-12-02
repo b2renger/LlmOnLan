@@ -234,7 +234,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   Blender port: Lab's MCP extension, the community add-on, something else or nothing: `util.ts` `probeBlender`), and the
   extension's socket port. Since 2026-11-28 (BLENDER_LAB_MCP_PLAN, in v0.2.22) the helper is Blender Lab's MCP
   server, shipped as a wheel (`assets/blender-mcp`, sha256 checked, unpacked from `app.asar`), behind `mcpo==0.0.21` (since
-  night n° 24, 2026-12-02, not released yet; v0.2.22 and v0.2.23 ship 0.0.20 with `fastapi==0.139.0`, which 0.0.20 needed)
+  night n° 24, 2026-12-02, released in v0.2.24; v0.2.22 and v0.2.23 ship 0.0.20 with `fastapi==0.139.0`, which 0.0.20 needed)
   in config mode (`/blender`, `disabledTools`: the six `_for_cli` tools; `BLENDER_PATH` names
   a path that never exists). Its two screenshot tools are on: their picture reaches the farm as an image part
   (checked on a real Open WebUI 0.13.3, 2026-11-28; `privacy.md`). Each set of packages has a venv of its own
