@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-02 (03:52) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
+## 2026-12-02 (03:49) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
 
 - **Read first** (plans ▸ Later, D-C3): with Open WebUI, `publishFarm` ran on a 4 s interval and on a view change only;
   `onFarms` published only without Open WebUI (`renderer/app.js`). Measured in a dev client (the Open WebUI build, a
