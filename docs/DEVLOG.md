@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-02 (03:31) — Night n° 24: three unit test files remove the folders they make
+## 2026-12-02 (03:30) — Night n° 24: three unit test files remove the folders they make
 
 - **Seen:** tonight's runs left 448 items in `%TEMP%` (about 1.5 MB, 02:00–03:07): `lol-studio-*`, `lol-git-*`,
   `lol-remote-*` and kin, about 74 per run of `test/chat-unit.js`, and two Chromium `scoped_dir*` (the dev client's
