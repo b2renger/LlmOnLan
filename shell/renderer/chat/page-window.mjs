@@ -8,9 +8,10 @@
 import { createPanel } from './render/page-panel.mjs';
 import { createDialogs } from './ui/dialogs.mjs';
 import { t } from './core/i18n.mjs';
+import { pageWindowDoor } from './projects/bridge.mjs';
 import './strings/render.en.mjs';
 
-const door = /** @type {any} */ (window).lol;
+const door = /** @type {any} */ (pageWindowDoor());
 const root = /** @type {HTMLElement} */ (document.getElementById('lolchat'));
 document.title = t('render.pageWindowTitle');
 

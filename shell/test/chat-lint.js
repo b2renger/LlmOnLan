@@ -211,7 +211,8 @@ const DOORS = [
         rule: 10,
         what: 'the main process',
         allow: ['projects/bridge.mjs'],
-        patterns: [/window\s*\.\s*lol\b/g, /\blol\s*\.\s*projects\b/g, /\bipcRenderer\b/g],
+        // `(window).lol` and `window['lol']` too: a JSDoc cast wraps `window` in parentheses (night n° 24: two files had it).
+        patterns: [/window\s*\.\s*lol\b/g, /\bwindow\s*\)\s*\.\s*lol\b/g, /\bwindow\s*\)?\s*\[\s*['"`]lol['"`]\s*\]/g, /\blol\s*\.\s*projects\b/g, /\bipcRenderer\b/g],
     },
     {
         rule: 11,
@@ -849,6 +850,11 @@ const CASES = [
         name: 'window.lol outside the bridge',
         rule: 10,
         plant: (root) => plantInModule(path.join(root, 'core', 'app.mjs'), 'export const plantedDoor = () => window.lol;'),
+    },
+    {
+        name: '(window).lol, cast, outside the bridge',
+        rule: 10,
+        plant: (root) => plantInModule(path.join(root, 'core', 'app.mjs'), 'export const plantedDoor2 = () => /** @type {any} */ (window).lol;'),
     },
     {
         name: 'fetch outside net/',

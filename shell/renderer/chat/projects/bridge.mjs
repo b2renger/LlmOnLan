@@ -36,14 +36,23 @@ const ERR_KEY = {
 };
 const CODES = new Set(Object.keys(ERR_KEY));
 
+/** The preload's `lol` object, or null outside the app. The ONLY place the rule-10 token is read. */
+function preloadRoot() {
+  try {
+    return typeof window !== 'undefined' && window.lol ? /** @type {any} */ (window.lol) : null;
+  } catch {
+    return null;   // a preload that throws on property access is a preload we do not have
+  }
+}
+
 /**
- * One property of the preload's `lol` object, or null on a build that predates it or lacks any of
- * `ops`. The ONLY place the rule-10 token is read.
+ * One property of the preload's `lol` object, or null on a build that predates it or lacks any of `ops`.
  * @param {string} name @param {readonly string[]} ops
  */
 function preloadProp(name, ops) {
   try {
-    const api = typeof window !== 'undefined' && window.lol ? /** @type {any} */ (window.lol)[name] : null;
+    const root = preloadRoot();
+    const api = root ? root[name] : null;
     if (!api || typeof api !== 'object') return null;
     for (const op of ops) if (typeof api[op] !== 'function') return null;
     return api;
@@ -173,6 +182,24 @@ export function serialDoor() {
     onChoose: (fn) => { try { api.onChoose(fn); } catch { /* no main: nothing to choose */ } },
     chosen: (portId) => Promise.resolve().then(() => api.chosen(String(portId || ''))).catch(() => false),
   };
+}
+
+/**
+ * The page's own window (VIBE_PAGE_PLAN step 2, src/main/pageWindow.ts): for render/page-panel.mjs beside the chat and
+ * chat/page-window.mjs in that window, the preload's page-window calls and the theme's `getSettings`, each present only
+ * when the preload has it. null outside the app. (They read `(window).lol` themselves until night n° 24, which lint rule
+ * 10's pattern did not see.)
+ * @returns {null | {pageWindowOpen?: Function, onPageWindow?: Function, pageWindowReady?: Function,
+ *   pageWindowEdits?: Function, getSettings?: Function}}
+ */
+export function pageWindowDoor() {
+  const root = preloadRoot();
+  if (!root) return null;
+  /** @type {any} */ const out = {};
+  for (const k of ['pageWindowOpen', 'onPageWindow', 'pageWindowReady', 'pageWindowEdits', 'getSettings']) {
+    if (typeof root[k] === 'function') out[k] = (/** @type {any[]} */ ...a) => root[k](...a);
+  }
+  return out;
 }
 
 /**

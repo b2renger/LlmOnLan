@@ -15,6 +15,7 @@ import { createCodeEditor } from '../computer/code-editor.mjs';
 import { pageOf, blockOf, pageBlocks, withEdits } from './page.mjs';
 import { pageSandbox, readEdits, writeEdits } from './page-run.mjs';
 import { blockName, PAGE_BASE_CSS } from './code.mjs';
+import { pageWindowDoor } from '../projects/bridge.mjs';
 import '../strings/render.en.mjs';
 
 /** How long the page waits after the editor heard the typing (itself 250 ms after the last key) before it runs. */
@@ -41,7 +42,7 @@ export function install(app) {
   /** The page each thread had open beside it, for this launch. @type {Map<string, PageTarget>} */
   const targets = new Map();
   /** @type {any} */ let live = null;
-  const door = typeof window !== 'undefined' ? /** @type {any} */ (window).lol : null;
+  const door = /** @type {any} */ (pageWindowDoor());
   /** @type {PageIo} */
   const io = {
     readEdits: (tg) => readEdits(app, tg.threadId, tg.msgId),

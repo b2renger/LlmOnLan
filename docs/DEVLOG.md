@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (02:46) — Night n° 24: lint rule 10 sees `(window).lol`, and the page window goes through the bridge
+
+- **Found while building D-C7:** rule 10 (one door to the main process: `window.lol` only in `projects/bridge.mjs`)
+  matched `/window\s*\.\s*lol\b/`, and `render/page-panel.mjs:44` and `chat/page-window.mjs:13` read the preload as
+  `/** @type {any} */ (window).lol`, which it does not see once comments are stripped.
+- **Fixed:** `bridge.mjs` `preloadRoot()` (now the one place the token is read) and `pageWindowDoor()`, the preload's
+  page-window calls and `getSettings`, each present only when the preload has it; both files take their `door` from
+  it, the rest of their code unchanged. Rule 10 also matches `window).lol` and `window['lol']`; a planted
+  `(window).lol` in the lint's self-test.
+- **Checked:** with the two files put back as they were, the lint names exactly those two lines; as fixed, 0
+  violations in 295 files; `--self-test` 27 of 27; `test:chat` 2022 passed; `test/page-window-e2e.cjs` (the real app,
+  both windows, its own profile) `"ok": true`, nothing left running.
+
 ## 2026-12-02 (02:43) — Night n° 24, queue item 2: what no person reaches, removed (review 2026-11-24 L3)
 
 - **Checked first, each claim of the review again:**
@@ -113,7 +126,7 @@ commit so the history records that a feature was tested + documented before it w
   takes the page as hidden and stops painting it, and Electron 45 has no `incrementCapturerCount` any more. Fixed in
   the runner: a scenario marked `last: true` runs after all the others (`run.js` `loadScenarios`); the three again:
   3 passed, `p2-notify-forward` last.
-- **Found, not fixed (filed):** `render/page-panel.mjs:46` and `chat/page-window.mjs:13` reach the preload as
+- **Found, fixed the same night (DEVLOG 02:46):** `render/page-panel.mjs:46` and `chat/page-window.mjs:13` reach the preload as
   `(window).lol`, which lint rule 10's `/window\s*\.\s*lol\b/` does not see: a second way to main outside the bridge.
 
 ## 2026-12-01 (13:28) — Release Farm app farm-v0.0.58: the Spark's vLLM fix (by day, the session, on the owner's go of 13:25)

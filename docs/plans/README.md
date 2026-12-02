@@ -555,9 +555,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - ~~`sidecar/.venv` made again at the pin (review 2026-11-24 L2)~~ *done 2026-11-25 at the owner's yes (night n° 16):
     deleted and made again with `sidecar/README.md`'s two commands, `open-webui 0.13.3` read back from the venv;*
   - retire the old chat-scope gate;
-  - lint rule 10 (one door to main) misses `(window).lol`: `render/page-panel.mjs:46` and `chat/page-window.mjs:13`
+  - ~~lint rule 10 (one door to main) misses `(window).lol`: `render/page-panel.mjs:46` and `chat/page-window.mjs:13`
     reach the preload that way. Route both through `projects/bridge.mjs` and plant `(window).lol` in the lint's own
-    check (found night n° 24, 2026-12-02);
+    check (found night n° 24, 2026-12-02);~~ **done the same night:** `bridge.mjs` `pageWindowDoor()`, the pattern and
+    its plant (DEVLOG 02:46);
   - `npm test` runs the chat suites;
   - ~~vllm-lifecycle's stopped-503 assertions follow the new code (needs WSL);~~ *they do: the whole suite passed
     184/184 on 2026-11-27, 2026-11-29 and night n° 23 (2026-12-01), its `…a chat gets 503 "stopped"` checks included;*
