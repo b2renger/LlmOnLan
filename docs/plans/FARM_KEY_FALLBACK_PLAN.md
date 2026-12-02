@@ -32,5 +32,7 @@ Not reproduced yet: the plan's first step does it (a dev client pinned to a scra
 
 ## Question for the owner
 
-1. **Build it?** Recommended: yes, small; it matters for a school that pins its farm's address. *Default if no
-   answer:* it waits in plans ▸ Later.
+1. **Build it?** Recommended: not before other work. `LOL_ENDPOINT` is a developer's switch (`docs/context/discovery.md`:
+   "(dev)"); a person's farm added by address (Preferences ▸ Connection) is in the list, so it has its password. What
+   is left for people is a farm that has just left the list, whose requests fail anyway. *Default if no answer:* it
+   waits in plans ▸ Later.
