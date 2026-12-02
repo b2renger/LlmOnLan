@@ -188,6 +188,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-02, the chat (12:10).** [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md)'s question 1, step 0 (a trial of
+  Baidu's Unlimited-SVG on the PRO 6000, its 6.7 GB download from Hugging Face): **"1 yes by day if no clients"**, and
+  "you can work now for instance no use of the farm scheduled today". Step 0 runs by day while the farm has no
+  clients, beside the live farm. Steps 1–4 wait for its results and the owner's yes.
+- **2026-12-02, the chat (12:10).** SVG_TRACE_PLAN's question 2, its home: **"2 computer"**. A Trace box in the
+  Computer; Open WebUI only if the owner asks later.
 - **2026-12-01, the chat (09:05).** n° 23's question 1, a picture pasted in a project chat: **"1 yes"**. A picture or
   an SVG a person pastes or drops in a chat tied to a project goes to the farm's model when the coding agent reads it;
   `privacy.md` carries the line as it was asked (PICTURE_TO_PAGE steps 2–4). Client v0.2.23 ships it as built.

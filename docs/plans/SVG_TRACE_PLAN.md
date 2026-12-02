@@ -1,6 +1,7 @@
 # SVG_TRACE_PLAN: a picture redrawn as an editable SVG, on the farm (Baidu's Unlimited-SVG)
 
-**Status: proposed, 2026-12-02 (by day); waiting for the owner.** From the owner's question in the chat (09:47): "Could
+**Status: step 0 approved by the owner, 2026-12-02** ("1 yes by day if no clients"; its home: "2 computer"). Steps 1–4
+wait for step 0's results and the owner's yes. Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
 we include https://huggingface.co/baidu/Unlimited-SVG somewhere as a tool to owui or computer ?". Size: step 0 **S**
 (a trial, no product change); steps 1–4 **M** (a farm plugin and a Computer box).
 
