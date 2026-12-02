@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (03:23) — Night n° 24: the class rehearsal, and the Farm app (farm-v0.0.58) started for the morning
+
+- **The rehearsal**, `TMP`/`TEMP` in the session's scratch folder this time (n° 23 left 666 MB in `%TEMP%`), the
+  v0.2.23 sidecar unpacked there, `qwen3:0.6b` on the rehearsal's own Ollama on 11500:
+  - 03:06:32–03:11:21 (`rehearsal-2026-12-020211-2c.json`): 0 farm moves, no *keeps exiting*, `sealHeard` empty;
+    ready **49.6 / 33.8 s**, first chats 36.1 / 34.8 s, slower than n° 23's (36.4 / 18.8, 22.7 / 19.7).
+  - Again at once, 03:11:39–03:16:26 (`rehearsal-2026-12-020216-2c.json`): 0 moves, no *keeps exiting*, `sealHeard`
+    empty; ready **36.1 / 20.1 s**, first chats 22.2 / 20.6 s, as n° 23. So the first run's time was this sidecar's
+    first start after it was unpacked (Windows reading new files; not measured further).
+  - Its Ollama gone after each (11500 free).
+- **The Farm app**, off since the owner's install of 0.0.58 the afternoon before (14:03), started at 03:16:36 through
+  Explorer (as a person would; not a child of the session, so none of its environment), on the owner's permission
+  of 18:44. Its settings untouched. At 03:22: `/lol/self` 0.0.58, vLLM, Qwen3.6 35B-A3B NVFP4, 48 seats at 64k,
+  75.9 GB of the 96 in use, 0 clients. **vLLM's command line** (`pgrep -af "vllm serve"` in WSL):
+  `--max-model-len`, `--max-num-seqs`, `--kv-cache-memory-bytes`, **no `--gpu-memory-utilization`**, as
+  farm-v0.0.58 means for a discrete GPU. One chat through the gate (`assistant`, thinking off): "OK". A cold start,
+  not an update over a running vLLM (HUMAN_TESTS row 9's claim about keeping a running vLLM is still unseen). Left
+  running for the morning.
+
 ## 2026-12-02 (02:46) — Night n° 24: lint rule 10 sees `(window).lol`, and the page window goes through the bridge
 
 - **Found while building D-C7:** rule 10 (one door to the main process: `window.lol` only in `projects/bridge.mjs`)
