@@ -44,6 +44,15 @@ Approved 15:59 ("1 yes"). The advisor before code: three reads of the engine's c
   holds counts and seconds only"): the gate logs one line a picture.
 - Not yet: a real run on the PRO 6000 (ComfyUI holds the card: 94.8 GB used at 16:47); `vllm-lifecycle.js` still
   running; no harness scenario yet.
+- **After (16:49–17:00):** `plugin_run.js` drives the svg FarmService from the trial root (`MSYS_NO_PATHCONV=1`: Git
+  Bash had rewritten `/home/…` into `C:/Program Files/Git/home/…`, and the install saw no vLLM). With ComfyUI on the
+  card: the gate refused, "the GPU has 3.0 GB free; the SVG tracer needs about 10 GB and document reading keeps 9 GB.
+  Restart the farm …", then the registry stopped it and ran the cleanup; nothing in WSL or on 8895/8101. Its first run
+  showed the gate started before `module.exports` (vLLM.js got an empty object back through the circular require):
+  moved after them. Harness **k31-trace** 1 passed; k17 (every box's `?`) 2 passed. `vllm-lifecycle.js` (fake vLLM,
+  its own ports): **180 passed, 4 failed**, all four in step 24 (a preset's vLLM restart), refused by the farm's own
+  sizing — "The GPU has 1.7 GB free … 0 GB are left for conversations" — the card held by ComfyUI, not this change
+  (`presets.js` switches six named plugins, never `svg`). To run again on a free card, with the plugin's whole run.
 
 ## 2026-12-02 (16:23) — By day: SVG_TRACE real pictures; steps 1–4 approved, their design
 
