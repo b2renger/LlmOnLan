@@ -145,7 +145,7 @@
     day; Automatic memory waits until freed memory stops rising (`systemInfo.untilSteady`); the runtime file `lol
     down` removed is never written back and a vLLM stopping after it is not restarted; an install's time limit stops
     its whole process group (on Linux `hf` kept downloading). A DGX Spark checklist: HUMAN_TESTS L2 and M2. Tests:
-    `farm/test/vllm-lifecycle.js` (`LOL_VLLM_FAKE=1`, `test/fake-vllm` inside WSL, 24 steps).
+    `farm/test/vllm-lifecycle.js` (`LOL_VLLM_FAKE=1`, `test/fake-vllm` inside WSL, 27 steps; 184 checks passed on 2026-12-01).
   - **external — config file only, for servers the farm cannot run** (SGLang/TensorRT-LLM/another machine/a vLLM
     run by hand; 2026-09-07). The farm never installs/starts/stops it. Its panel section shows only while the file
     holds an `external` block (a developer wrote it); switching away from it works from the panel. Health = `GET
@@ -167,8 +167,9 @@
     the soonest a seat can free.
   - `proxy.masterKey` = the shared **farm password** (LiteLLM `master_key`; panel-settable; clients prompt
     once, verify, remember per farm). Discovery, `/health/liveliness` and the admin token stay separate. With no
-    password, the generated config sets `dangerously_permit_weak_or_unset_master_key` (LiteLLM 1.106, the pin since
-    2026-11-14, refuses to start keyless otherwise; ours listens on loopback behind the gate). An installed farm is
+    password, the generated config sets `dangerously_permit_weak_or_unset_master_key` (LiteLLM refuses to start keyless
+    otherwise since 1.106, pinned 2026-11-14; the pin is 1.108.19 since 2026-12-01, farm-v0.0.57, `install.js`
+    `LITELLM_PIN`; ours listens on loopback behind the gate). An installed farm is
     brought to the LiteLLM pin by `lol install` and by the Farm app on an update (before the farm starts, the window
     showing it as a start; pip `--retries 1 --timeout 10`, so offline it gives up in 5–20 s and the farm starts on the
     LiteLLM it has, trying again at the next launch; farm-v0.0.54).

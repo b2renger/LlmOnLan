@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (04:24) — Night n° 24: `docs/context/farm.md` read against the code, whole
+
+- **How:** each bullet's concrete claims checked in the code: the defaults with `defaultConfig()` (the example
+  `lol.config.json` value by value, the plugins' switches, the seat gate, the Ollama and llama.cpp blocks, vLLM's seven
+  models with their sizes, `minVllm`, `gguf`, `configRepo`, `openThink`, `alwaysThinks`), and every function, constant,
+  file and environment name it cites (about 40: `engineOf`'s order, `resolveOllamaContext`, `learnVision`,
+  `OCR_BESIDE`, `DRAFT_*`, `DRAFT_RUNTIME_GIB`, `withoutDraft`, `LOL_VLLM_ARGS_B64`, `FLASHINFER_WORKSPACE_BASE`,
+  `.venv-next`, `gpu-kernels`, `vllmEarly`, `bootPublic`, the take-over's functions, `pluginToggle`, `makeRateMeter`,
+  `shownBar`, the presets' and storage's names, `VLLM_AT_ONCE` 8, `MAX_WAITING` 4, the OCR limits, the bus's ports,
+  Document search's 8 slots of 2048, the routing's numbers, the panel's 1–60 min idle choices).
+- **Behind the code, fixed:** `vllm-lifecycle.js` has **27** steps, not 24; the LiteLLM line named 1.106 "the pin" (the
+  pin is 1.108.19 since farm-v0.0.57). Everything else holds. Not run: the panel's look, the farm's behaviour itself.
+- `llamacpp.js:39`'s comment says Windows' CUDA 13 zips "are 13.4 since 2026-09-15": history; `CUDA_TAG` two lines
+  below says 13.5. Left (a farm code change for a comment).
+
 ## 2026-12-02 (03:49) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
 
 - **Read first** (plans ▸ Later, D-C3): with Open WebUI, `publishFarm` ran on a 4 s interval and on a view change only;
