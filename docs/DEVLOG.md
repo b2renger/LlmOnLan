@@ -23,6 +23,13 @@ commit so the history records that a feature was tested + documented before it w
   pin is 1.108.19 since farm-v0.0.57). Everything else holds. Not run: the panel's look, the farm's behaviour itself.
 - `llamacpp.js:39`'s comment says Windows' CUDA 13 zips "are 13.4 since 2026-09-15": history; `CUDA_TAG` two lines
   below says 13.5. Left (a farm code change for a comment).
+- **Then `discovery.md` and `release.md`** (04:25): every number of discovery's client side held (`ACTIVE_POLL_MS` 2 s,
+  `STALE_MS` 12 s, `DROP_MS` 120 s, the sweep's 60 s / 48 / 1.5 s / 4,096, `QUIET_GRACE_MS`, `LOAD_BAND` 15, the
+  beacon's TTL 4); "What a farm says is not taken on trust (2026-11-06, *not released yet*)" was stale: `ec67ceb`
+  (`onHost`, `knownFarms`, `storedFarmKey`, `farmKeyHosts`) is in every release from v0.2.16, now said. `release.md`'s
+  stack (Electron ^45.5.0, electron-builder ^26, electron-updater ^6, CI on Node 22, Open WebUI 0.13.3, bundle rev 2)
+  and CI matrix held; its "real file" excerpt of `electron-builder.yml` lacked `asarUnpack: [assets/blender-mcp/**]`
+  (since `20989bb`, v0.2.22), now in.
 
 ## 2026-12-02 (03:49) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
 

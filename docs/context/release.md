@@ -36,6 +36,7 @@ Release flow (in `shell/`):
 appId: com.llmonlan.client
 productName: LlmOnLan
 files: [build/**/*, renderer/**/*, assets/**/*, package.json]   # NO sidecar bundled — downloaded on first run
+asarUnpack: [assets/blender-mcp/**]       # Blender Lab's wheel: pip reads it from disk (BLENDER_LAB_MCP_PLAN, v0.2.22)
 directories: { output: dist, buildResources: assets }
 afterPack: scripts/afterPack.cjs          # ad-hoc code-signs the macOS .app (no Apple cert)
 publish:

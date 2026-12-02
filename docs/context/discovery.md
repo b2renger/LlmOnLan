@@ -34,8 +34,8 @@ mDNS because ComfyQ proved multicast alone is flaky across consumer APs, and thi
   without a verified stored password (re-checked ≤1/min); a pinned, current or last-session farm is used
   anyway, and after a rotated password main drops the stale key and the farm card asks again. A 502–504 (the farm's
   gate while LiteLLM restarts) says nothing about the password, so the stored one is kept (`farmSelect.ts`
-  `passwordVerdict`; 2026-11-05, v0.2.16). What a farm says is not taken on trust (2026-11-06, not released
-  yet): every plugin address takes the host the farm was reached at (`discovery.ts` `onHost` in `getFarms`); a beacon that
+  `passwordVerdict`; 2026-11-05, v0.2.16). What a farm says is not taken on trust (2026-11-06, released in
+  v0.2.16): every plugin address takes the host the farm was reached at (`discovery.ts` `onHost` in `getFarms`); a beacon that
   crossed the network is filed under its source address; another host repeating an id changes nothing while the recorded
   host answers; a password stays at the address it was typed for (`storedFarmKey`, `farmKeyHosts`), and a farm this client
   trusts (`knownFarms`: the first it used, or one a person clicked or typed a password for) comes before any stranger.
