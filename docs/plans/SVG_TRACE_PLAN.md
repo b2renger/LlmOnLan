@@ -2,7 +2,9 @@
 
 **Status: step 0 approved by the owner, 2026-12-02** ("1 yes by day if no clients"; its home: "2 computer"), **and done
 the same day** (14:55–15:03, [RESULTS](../spike/RESULTS.md#unlimited-svg-a-picture-redrawn-as-svg-rtx-pro-6000-beside-the-live-farm-2026-12-02)).
-Steps 1–4, resized from it below, wait for the owner's yes. Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
+**Steps 1–4 approved 2026-12-02 (15:59, "1 yes") and built the same day** (DEVLOG 16:48; HUMAN_TESTS A36), on `main`,
+not released. Not done yet: a whole run of the plugin on the PRO 6000 (ComfyUI held the card; its refusal path ran),
+and a lesson step (a lesson cannot rely on a plugin that is off by default; the box's `?` example teaches it). Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
 we include https://huggingface.co/baidu/Unlimited-SVG somewhere as a tool to owui or computer ?". Size: step 0 **S**
 (a trial, no product change); steps 1–4 **M** (a farm plugin and a Computer box).
 

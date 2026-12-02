@@ -27,7 +27,7 @@
   `classify.maxItems` a run (200 by default, and from a farm of farm-v0.0.56 or older, which does not advertise it), refused before
   anything is sent (`net/classify.mjs` `itemCap`, the Agent box's `laya` tool too; a call may take 0.6 s an item, at
   least 2 minutes, `timeoutFor`; review 2026-11-29 L14, night n° 23, in v0.2.23); no Laya → every item passed on unsure; the unsure items' text rides a `check` list for a
-  second opinion), **Trace** (2026-12-02, `graph/parts/trace.mjs`, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md): an
+  second opinion), **Trace** (2026-12-02, on `main`, not released, `graph/parts/trace.mjs`, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md): an
   Image in, the same picture redrawn as an editable SVG out by the farm's SVG tracer (`net/trace.mjs`, the one door,
   lint rule 11; `farm.trace` from the snapshot's `svg`); the person says *A drawing* (temperature 0, 1–3 s) or *A photo*
   (0.5, up to two minutes); a live line (waiting, the tokens) and Stop; what comes back has its open groups closed and

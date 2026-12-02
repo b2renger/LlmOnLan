@@ -14,6 +14,10 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
+**On `main`, not released (2026-12-02, by day):** the SVG tracer and the Computer's Trace box
+([SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md) steps 1–4, approved 15:59; HUMAN_TESTS A36). Farm and client together:
+the farm ships the plugin (off by default), the client the box; either alone changes nothing a person sees.
+
 **Deployed (owner, 2026-11-16 morning):** farm-v0.0.54 on the PRO 6000 (vLLM, Qwen3.6; it reads 0.0.54 at 10:31) and on
 one of the two Sparks; client v0.2.18 on the PRO 6000 and a Windows laptop. The owner: "everything looks good". The
 second Spark is not updated yet.

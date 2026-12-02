@@ -314,7 +314,7 @@
     vectors, cosine >= 0.99998, 2026-12-01; `enabled: 'auto'` = on with an NVIDIA GPU it can run
     on; started BEFORE the engine sizes its memory when it is on disk, else once the farm is public; vLLM's Automatic
     memory keeps 1.5 GB for it while it is on but not running; Ollama's context verdict is keyed on it; outside the
-    seat gate, no seat), and since 2026-12-02 the **SVG tracer** (`svg.js`, OFF, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md):
+    seat gate, no seat), and since 2026-12-02 (on `main`, not released) the **SVG tracer** (`svg.js`, OFF, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md):
     Baidu's Unlimited-SVG, pinned by revision and sha256, 6.7 GB in `<vLLM root>/plugins/svg/` — never `hf/`, which the
     engine lists as its models — on a second vLLM, an **instance** of `serve.sh` (`LOL_VLLM_INSTANCE=svg`: its own
     `run/svg.*`, `logs/svg.log` and FlashInfer workspace; `status.sh` leaves it out of `running=` and `found=`, and

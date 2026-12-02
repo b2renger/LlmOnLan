@@ -641,6 +641,31 @@ v0.2.23, a farm, 3 minutes, outside "Do not disturb" hours. *Was:* new (2026-12-
 *Expect:* each click brings LlmOnLan out of the taskbar, in front, on that chat, with no taskbar flash instead.
 - [ ] Done · Found:
 
+### A36 ★ The Trace box: a picture redrawn as an SVG (SVG_TRACE_PLAN)
+*Proves:* SVG_TRACE_PLAN steps 1–4 (built by day 2026-12-02, not released): the farm's **SVG tracer** plugin and the
+Computer's **Trace** box. Checked without you (DEVLOG 2026-12-02): Unlimited-SVG on the PRO 6000 beside the live farm
+(RESULTS, *Unlimited-SVG*: drawings in 1.3–2.6 s, photos in 17–110 s at the photo setting); the plugin driven for real
+from a trial root (`docs/spike/runs/svg_trace/plugin_run.js`): with ComfyUI holding the card it refused with its
+sentence and left nothing in WSL; the gate against a fake vLLM (farm suite); the box in a real client against the mock
+farm (harness `k31-trace`). **Not checked:** the panel's switch on the live farm (its download into production's vLLM
+root) and a whole farm restart with it on. *Needs:* the Farm app release after farm-v0.0.58 and the client release
+after v0.2.24, the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
+picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 minutes. *Was:* new (2026-12-02).
+1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable**. A job: *Downloading Unlimited-SVG* (6.7 GB, about 8 min on
+   the school's network), *checking the weights*, then *SVG tracer up*. If it says the GPU lacks room instead: restart
+   the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
+   the farm is public (about a minute more).
+2. A laptop: Computer ▸ ＋ *Think* ▸ **Trace**, then its **?**: the example opens (an Image, the Trace box, a Preview).
+   Drop the chart screenshot on the Image box, **Run all**.
+3. On the box, choose *A photo*; drop the phone photo; **Run all**. The box's line says the tokens as they come.
+4. Wire the Trace box into a **File** box; run; open the `.svg` in a browser and in Inkscape (or Illustrator).
+5. Run the photo again and press **Stop** while it draws.
+
+*Expect:* step 1 ends with the tracer up (or the sentence, then up after the restart); step 2 draws the chart in a few
+seconds, its text real text; step 3 in up to two minutes, a recognisable drawing; step 4 a file whose shapes and words
+can be selected and edited one by one; step 5 the box stopped at once, *Stopped.*, and the next run starts at once.
+- [ ] Done · Found:
+
 ### A10 Code, pictures and files
 *Proves:* the sandbox and the File box on a real disk. *Was:* 3.1, 3.5, 3.6, 3.9; LOLCHAT_RIG §15, §15b, §18 (a paused
 sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
