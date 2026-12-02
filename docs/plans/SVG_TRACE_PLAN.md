@@ -135,12 +135,16 @@ the sheets: `docs/spike/results/svg-trace-2026-12-02/`; the scripts: `docs/spike
      to text's is (`stt.reserveGib`). On this farm (2026-12-02, `planFor`'s functions on the live config): Qwen3.6's pool
      50 → 40 GiB, full 64k conversations 67 → 53, **the seats stay 48** (the measured figure for this card).
    - Two pictures at a time (step 0 measured two; more is a measurement first); the next ones wait (`MAX_WAITING`).
-     Temperature 0 by default. One throwaway picture once the server is ready, so the first person does not wait the
-     first start's ~20 s. No picture or SVG is ever logged.
+     **The sampling follows the kind of picture** the box says (the real pictures, RESULTS): a drawing at temperature
+     0, a photo at 0.5 (at 0, four photos of five looped to the cap). The farm owns that mapping, so a better one (vLLM's
+     n-gram blocker, not measured yet) changes no client. A reply that repeats itself exactly is stopped as a loop. One
+     throwaway picture once the server is ready, so the first person does not wait the first start's ~20 s. No picture
+     or SVG is ever logged.
    - The panel's switch, with its install as a job. The farm's snapshot says when it is there.
    - A farm without vLLM (Ollama, a Mac) shows it as unavailable.
 2. **The Computer's Trace box.**
-   - An Image in, the SVG's text out.
+   - An Image in, the SVG's text out. A choice, *A drawing* (the default: charts, diagrams, plans, logos, worksheets,
+     1–3 s) or *A photo* (a phone photo, a picture with light and texture: up to two minutes).
    - A status line (waiting, drawing, *N* tokens) and Stop.
    - A complete SVG, or an error. An SVG that does not parse because a group was left open (step 0 saw one) gets its
      groups closed and is checked again; anything else is an error, never a broken file passed on.
@@ -153,6 +157,44 @@ the sheets: `docs/spike/results/svg-trace-2026-12-02/`; the scripts: `docs/spike
    - a harness scenario with a mock farm.
 
 Open WebUI's model (§ *Where it fits*, 2) only if the owner asks for it after steps 1–4.
+
+### How it is built (2026-12-02, approved "1 yes" at 15:59)
+
+The farm runs every plugin as **one child** it supervises (`plugins/registry.js` `FarmService`), and every plugin today
+is a native process; vLLM's relay listens on the farm's loopback only. So:
+
+- **`farm/src/svg.js`, one file as `bus.js` is** (its helpers for the farm, and the child it forks with
+  `process.execPath`): the **gate**. No new dependency, no venv.
+  - At start it checks the GPU's free memory (`nvidia-smi`): the SVG server's ~10 GiB **and** document reading's
+    reserve when OCR is on, or it refuses with the reason (a farm restart makes room: the engine's pool is sized
+    without it then). Then it starts the WSL vLLM through `vllm.js`'s `scriptCommand` and `serve.sh`, as an
+    **instance** (`LOL_VLLM_INSTANCE=svg`), with stdin kept open: if the gate dies, serve.sh's watchdog stops vLLM.
+    One throwaway picture once vLLM is ready, then `/health` says ready.
+  - It listens where the farm's plugins bind, with the plugin key (Bearer), and answers `POST /trace`: the picture's
+    bytes (an image type, at most 20 MB) and the kind of picture. It sends vLLM the fixed prompt with the settings for
+    that kind (`drawing`: temperature 0; `photo`: 0.5; at most 30,000 tokens; a reply whose last 600 characters repeat
+    exactly is stopped, code `loop`) and streams back NDJSON: `{tokens}` about once a second, then `{svg}` or
+    `{error, code}`. Two at once
+    (vLLM's `--max-num-seqs 2`), up to 8 waiting, a 429 beyond. A client that goes away cancels its request upstream.
+    It logs counts and seconds, never a picture or an SVG.
+- **`farm/vllm/serve.sh` and `stop.sh`: an instance name.** With `LOL_VLLM_INSTANCE` set, a server keeps its own
+  `run/<name>.pgid`, `run/<name>.sock` and `logs/<name>.log`, never writes `managed-by-farm`, and `stop.sh` finds it by
+  them. Unset, every path is as today (the engine's tests and the farm's adoption unchanged).
+- **`farm/vllm/svg_hook/sitecustomize.py`** (step 0's hook), on the instance's `PYTHONPATH` only.
+- **The weights:** `<the vLLM root>/hf/Unlimited-SVG` at the pinned revision, downloaded by the plugin's install job
+  with the venv's `hf` (through `scriptCommand`), and checked by size and sha256 before the first start.
+- **The farm's wiring,** as `stt`'s (the explorer's map): `SvgSchema` (off, its port, the vLLM port 8101), a registry
+  descriptor (`late`: it starts once the farm is public, into room the engine's pool left for it), `reserveGib` in
+  `poolGib`/`planFor`/`gpuFit` while it is on and not up, the snapshot's `svg` (url + key, only when up),
+  `/lol/plugin-keys`, the contract schema, `lol down`'s pid. Unavailable (the panel says why) without a vLLM install.
+- **The client:** `farmSelect.ts`/`discovery.ts` carry `svg` as `stt` is carried; `net/farm.mjs` and
+  `core/types.mjs` gain the field; `net/trace.mjs` is the one door (lint rule 11); `graph/parts/trace.mjs` is the box
+  (an `image` in, `text` with the `svg` format out; the kind of picture; a status line with the tokens; Stop; groups
+  left open closed and the result parsed with `DOMParser`, or an error); its strings, palette row, a `?` example; the
+  mock farm's route.
+- **Tests:** the farm suite (config, descriptor, gate: key, size, type, queue, cancel, the NDJSON with a fake vLLM;
+  serve.sh's instance paths; the hook against vLLM's file); the client's unit tests (the one door's error table, the
+  repair) and a harness scenario with the mock farm. A real run on the PRO 6000 before it is called done.
 
 ## Risks
 

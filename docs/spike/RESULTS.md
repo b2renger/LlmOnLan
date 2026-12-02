@@ -1990,3 +1990,26 @@ Not measured: real phone photos, real scans and photos of objects (the photo and
 object a render); more than two at once; the Spark (arm64); Ollama farms (no vLLM, no service). Files:
 `results/svg-trace-2026-12-02/` (a sheet per picture: what the model saw beside its SVG drawn; `run-*.jsonl`), the
 scripts `runs/svg_trace/`.
+
+**Real pictures (16:01–16:21, the owner's folder; owner 15:59).** The same server, one at a time at temperature 0, then
+the five that failed at 0.5, two at once. Sheets are published only for pictures with no person and no brand: the
+owner's phone photos of a red-pen sketch and of a scale model, and two AI images. The ship (its AI containers carry a
+shipping company's logo), the line art and the clip art: numbers only.
+
+| Picture | At 0 | At 0.5 (two at once) | What came back (as read by the session) |
+|---|---|---|---|
+| Phone photo, red-pen sketch | 30,000 tokens, **no end** (a loop: "433 433 …"), 144 s | 6,347 tokens, 16.6 s, parses | stroke for stroke |
+| Phone photo, scale model | 30,000, **no end** (one path repeated), 144 s | 16,415, 56.7 s, parses | a good flat version |
+| AI photo, a tree | 30,000, **no end**, 144 s | 24,815, 110 s, parses | stylised, fair |
+| AI photo, a road | 17,204, 57.4 s, parses | — | a clean illustration |
+| AI photo, a ship | 30,000, **no end**, 144 s | 9,084, 26.4 s, parses | good (not published) |
+| Dense line art | 30,000, **no end**, 145 s | 16,978, 57.0 s, parses | poor: the lines and the text lost |
+| Clip art, a stick figure | 1,796, 3.1 s, parses | — | near-identical |
+
+**Reading.** On photos, the card is right: **0 loops** (four of five photos ran to the 30,000-token cap, 144 s of the
+GPU each) and **0.5 finishes** (all five, 17–110 s). On drawings, 0 is right (the first table) and 0.5 broke the
+simulated photographed drawing. So the Trace box asks what the picture is (a drawing or a photo) and the farm picks
+the sampling; a photo is slow (17–110 s here, against 1.3–2.6 s for a drawing). A run at 0 with vLLM's n-gram
+blocker (`NGramPerReqLogitsProcessor`, 35 tokens in a window of 128), which might make one setting fit both, was
+stopped by the guard at 16:21:23 before any result: ComfyUI had started beside the farm and the card's free memory fell
+to 8,436 MiB. Not measured yet. Files: `results/svg-trace-2026-12-02/r*-*.jpg`, `run-real.jsonl`.

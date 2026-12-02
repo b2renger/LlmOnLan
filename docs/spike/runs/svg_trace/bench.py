@@ -27,6 +27,8 @@ ap.add_argument("--at-once", type=int, default=1)
 ap.add_argument("--temp", type=float, default=None)
 ap.add_argument("--label", default="")
 ap.add_argument("--max-tokens", type=int, default=30000)
+ap.add_argument("--ngram", type=int, default=None, help="vLLM's NGramPerReqLogitsProcessor: ban an n-gram seen in the window")
+ap.add_argument("--window", type=int, default=128)
 args = ap.parse_args()
 out = Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
@@ -65,7 +67,8 @@ def run(path, results):
         ]}],
         temperature=temp, top_p=1, max_tokens=args.max_tokens, stream=True,
         stream_options={"include_usage": True},
-        extra_body={"top_k": 0, "repetition_penalty": 1},
+        extra_body={"top_k": 0, "repetition_penalty": 1,
+                    **({"vllm_xargs": {"ngram_size": args.ngram, "window_size": args.window}} if args.ngram else {})},
     )
     for chunk in stream:
         if chunk.usage:
@@ -93,6 +96,7 @@ def run(path, results):
             parses = f"no: {e}"
     gen = (usage.completion_tokens if usage else None)
     r = {"picture": Path(path).name, "name": name, "temperature": temp, "at_once": args.at_once,
+         "ngram": [args.ngram, args.window] if args.ngram else None,
          "prompt_tokens": usage.prompt_tokens if usage else None, "reply_tokens": gen,
          "first_token_s": round(first, 2) if first is not None else None, "total_s": round(total, 2),
          "tok_per_s": round(gen / (total - (first or 0)), 1) if gen and total > (first or 0) else None,

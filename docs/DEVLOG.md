@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (16:23) — By day: SVG_TRACE real pictures; steps 1–4 approved, their design
+
+The owner (15:59): steps 1–4 "1 yes"; the weights kept, "2 yes I'll send photos you have images here you can use :
+E:\_assets". From that folder, seven pictures with no person (the portraits, a celebrity photo and the people in other
+pictures left out), copied to scratch: two of the owner's phone photos (a red-pen sketch, a scale model), three AI
+photos, a dense line art, a clip art.
+
+- **At temperature 0 (16:01–16:13):** four photos and the line art ran to the 30,000-token cap, 144 s each, in exact
+  loops ("433 433 …", one path repeated); the AI road finished (17,204 tokens, 57 s), the clip art in 3.1 s.
+- **At 0.5, two at once (16:14–16:18):** all five finished and parse, 17–110 s; the sketch stroke for stroke, the line
+  art poor. RESULTS, *Real pictures*. Published sheets: the owner's two photos and two AI images; the ship (its AI
+  containers carry a shipping company's logo), the line art and the clip art: numbers only.
+- **The n-gram blocker at 0** (`--logits-processors vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor`,
+  `vllm_xargs` 35/128; `serve.sh` passes extra flags, `bench.py --ngram`): the guard stopped it at 16:21:23, 8,436 MiB
+  free: **ComfyUI** (E:\ComfyUI_windows_portable…, pid 7132) had started beside the farm, the card at 96 GB. Left
+  alone; no result. To measure when the card is free.
+- **The design** (SVG_TRACE_PLAN *How it is built*): two explorers mapped `stt` end to end and the Computer's farm
+  boxes. Every plugin is one supervised child and a native process; the vLLM relay is loopback-only; `bus.js` forks a
+  Node child. So: `farm/src/svg.js` is the gate (a Node child: memory check, the WSL vLLM as a `serve.sh` instance with
+  stdin as its watchdog, `POST /trace` → NDJSON, the kind → the sampling, a loop stop), `serve.sh`/`stop.sh` gain an
+  instance name, the client's Trace box asks *a drawing* or *a photo*.
+
 ## 2026-12-02 (15:05) — By day: SVG_TRACE_PLAN step 0, Unlimited-SVG on the PRO 6000 beside the live farm
 
 The owner's answers (12:10): step 0 "1 yes by day if no clients", its home "2 computer". At 14:54, the trial not fitting
