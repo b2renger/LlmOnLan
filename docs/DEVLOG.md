@@ -45,6 +45,13 @@ commit so the history records that a feature was tested + documented before it w
   (DEVLOG 2026-12-01 02:31); the flags are refused since b11512 (`llamacpp.js`'s comment); the clients line says it
   was read on 0.11.4 and not again on 0.13.3. The speech-to-text pins' "what Open WebUI 0.11.4 runs" stays: it is
   why they were chosen (`stt.js:39` says the same). `shell/README.md`, `farm-app/README.md`, GETTING_STARTED: no old pin.
+- **The READMEs' names and HUMAN_TESTS' labels** (04:34): the code names `shell/README.md` (56), `farm/README.md` (96)
+  and `farm-app/README.md` (7) quote are all in the code (one miss, LiteLLM's own `CustomStreamWrapper.__anext__`).
+  Of the 175 label-like bold phrases in HUMAN_TESTS' steps, the 28 not found as written are emphasis, dates, Open
+  WebUI's own settings, or labels built from parts (*Apply <preset>*, *Serve with <engine>*) or written with a curly
+  or escaped apostrophe (*Back to the model’s code*, *Repair Open WebUI's database*, `app.js:892`): no renamed control.
+  A35 itself said *your reply is ready* for the toast: it is titled with the chat's name, the fallback only for a chat
+  with no title (`notify.mjs`); corrected.
 
 ## 2026-12-02 (03:49) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
 
