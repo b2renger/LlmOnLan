@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (03:31) — Night n° 24: three unit test files remove the folders they make
+
+- **Seen:** tonight's runs left 448 items in `%TEMP%` (about 1.5 MB, 02:00–03:07): `lol-studio-*`, `lol-git-*`,
+  `lol-remote-*` and kin, about 74 per run of `test/chat-unit.js`, and two Chromium `scoped_dir*` (the dev client's
+  and the page-window test's Electron). **`%TEMP%` holds 25,781 `lol-*`/`dsh-*` folders**, the oldest from
+  2026-08-26: weeks of runs. Not deleted (outside the session's scratch folder; the owner may).
+- **Fixed:** `studio.test.mjs`, `project-git.test.mjs`, `project-git-remote.test.mjs` keep the folders their `tmp()`
+  makes and remove them in a last test, as `projects-api` and `shell-main` already did. One run: `chat-unit` 2025
+  passed, 0 failed, 1 skipped (+3, the cleanups); `lol-*`/`dsh-*` folders 25,781 → 25,782. What one run still leaves:
+  `dsh-subprocess-*` and `dsh-spill-*`, made by the coding agent's runtime itself (the studio test that runs the real
+  dsh), not by our code.
+
 ## 2026-12-02 (03:23) — Night n° 24: the class rehearsal, and the Farm app (farm-v0.0.58) started for the morning
 
 - **The rehearsal**, `TMP`/`TEMP` in the session's scratch folder this time (n° 23 left 666 MB in `%TEMP%`), the

@@ -13,7 +13,9 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const BUILD = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main');
-const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `lol-remote-${name}-`));
+/** Every folder this file makes, removed by its last test (night n° 24: six runs had left hundreds in the temp folder). */
+const tmpMade = [];
+const tmp = (name) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), `lol-remote-${name}-`)); tmpMade.push(d); return d; };
 const HAS_GIT = spawnSync('git', ['--version']).status === 0;
 const CRLF2 = Buffer.from([13, 10, 13, 10]);
 const LF2 = Buffer.from([10, 10]);
@@ -100,5 +102,9 @@ export default (test) => {
     } finally {
       server.close();
     }
+  });
+
+  test('cleanup: the folders this file made', () => {
+    for (const d of tmpMade.splice(0)) { try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch { /* a file still held: left */ } }
   });
 };

@@ -20,7 +20,9 @@ const MOCK = path.join(SHELL, 'test', 'mock-dsh.mjs');
 const FIXTURE = path.join(SHELL, 'test', 'chat', 'fixtures', 'dsh', 'write-edit-error.jsonl');
 const PID = 'demo-abcd1234';
 
-const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `lol-studio-${name}-`));
+/** Every folder this file makes, removed by its last test (night n° 24: six runs had left hundreds in the temp folder). */
+const tmpMade = [];
+const tmp = (name) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), `lol-studio-${name}-`)); tmpMade.push(d); return d; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** GET with a chosen Host header. @returns {Promise<{status: number, type: string, body: string}>} */
@@ -1038,5 +1040,9 @@ export default (test) => {
     const real = path.join(SHELL, 'assets', 'skills');
     S.seedSkills(real, legacy, path.join(tmp('home'), 'skills-seeded.json'));
     assert.equal(fs.readFileSync(path.join(legacy, 'agent-page', 'SKILL.md'), 'utf8'), fs.readFileSync(path.join(real, 'agent-page', 'SKILL.md'), 'utf8'));
+  });
+
+  test('cleanup: the folders this file made', () => {
+    for (const d of tmpMade.splice(0)) { try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch { /* a file still held: left */ } }
   });
 };

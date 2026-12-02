@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const BUILD = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main');
-const tmp = (name) => fs.mkdtempSync(path.join(os.tmpdir(), `lol-git-${name}-`));
+/** Every folder this file makes, removed by its last test (night n° 24: six runs had left hundreds in the temp folder). */
+const tmpMade = [];
+const tmp = (name) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), `lol-git-${name}-`)); tmpMade.push(d); return d; };
 
 export default (test) => {
   /** @type {any} */ const G = require(path.join(BUILD, 'projectGit.js'));
@@ -87,5 +89,9 @@ export default (test) => {
     assert.equal(listed.ok, true);
     assert.equal(listed.files.some((f) => f.path.startsWith('.git')), false, 'no .git entry');
     assert.ok(listed.files.some((f) => f.path === 'index.html'));
+  });
+
+  test('cleanup: the folders this file made', () => {
+    for (const d of tmpMade.splice(0)) { try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch { /* a file still held: left */ } }
   });
 };
