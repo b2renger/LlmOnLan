@@ -13,6 +13,28 @@ Read at 02:20 from GitHub's releases and PyPI (`gh`, `curl`), after
 | Open WebUI | 0.13.3 | 0.13.5 (2026-11-25) | Unchanged since n° 23. |
 | Ollama | v0.40.16 | v0.40.19 (2026-11-26); v0.40.20-rc0 (2026-11-28) | Unchanged since n° 21. |
 | Electron | 45.5.0 | 45.5.0 on the 45 line; 46.0.0-alpha.15 (2026-11-30) | Nothing to take. |
+| **dsh** (LOL Vibe's coding agent, `shell/dsh/package.json`) | 0.1.7-rc.2 | `latest` **0.2.2-rc.5** (2026-11-18); `alpha` 0.2.3-alpha.3 (2026-11-28) | **Not a pin edit** (below). Not read by a note since the pin. |
+
+## dsh 0.1.7-rc.2 → 0.2.2-rc.5 (read 03:57–04:02, the `docs` explorer and the session)
+
+- **Checked by the session in the npm registry:** `@deepseek-ai/dsh-hooks-claude-code`, the plugin LOL Vibe's file
+  fence rides on (`studio.ts` profile patch), is a dependency of dsh 0.1.7-rc.2 and only a **dev-dependency** of
+  0.2.2-rc.5 (its repository path is now `packages/experimental/`): a plain bump would not install it. `engines` goes
+  from none to Node `>=24.9.0` (the runtime's bundled Node is 24.14.0, `build-runtime.mjs:21`; 0.2.3-alpha wants
+  `^24.22.3 || >=26.13.1`). The Windows sandbox reaches dsh the same way in both versions
+  (`dsh-sandbox-local` → `dsh-sandbox-windows-acl`), so the explorer's "sandbox package gone" did not hold.
+- **From the release notes** (https://github.com/deepseek-ai/deepseek-harness/releases, read through a summary that
+  translated the Chinese; not verbatim): 0.2.2-rc.1 adds an `apply_patch` tool off by default, raises the minimum Node
+  to 24.9, moves `tools.mode`/`DSH_TOOLS_MODE` to a config overlay, and says plugin and SDK integrations change;
+  0.2.2-rc.2, Windows' extra-directory grants for file tools only; 0.2.3-alpha.3 makes file editing `apply_patch` and
+  adds experimental plugins, one of them voice input by **DeepSeek's cloud transcription** (not loaded by LOL Vibe's
+  plugin list; outside the local-only rule if ever enabled). The repository's README: a developer preview with
+  "COMPATIBILITY-BREAKING CHANGES".
+- **Not verified for 0.2.x:** `--profile sdk` and the SDK protocol, the `DSH_*` variables LOL Vibe sets, the profile
+  patch's model fields (`contextWindow`, `input` for pictures), the plugin ids LOL Vibe turns off, the eight tools.
+- **For us:** worth a test only as a plan that changes `studio.ts` (the hooks plugin installed beside dsh, the tool
+  list, the patch), run in scratch with the coding agent's five tasks and the fence's tests. No line in the plans yet:
+  a question for the owner.
 
 Sources: `https://pypi.org/pypi/{vllm,open-webui,litellm,mcpo}/json`; `gh release view v1.108.22 -R BerriAI/litellm`;
 `gh api repos/ggml-org/llama.cpp/compare/b12870...b12910` (commit titles only); the GitHub releases of ollama/ollama,
