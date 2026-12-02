@@ -51,7 +51,9 @@ commit so the history records that a feature was tested + documented before it w
 - **The Spark's three failures** (DEVLOG 2026-12-01 12:20, the owner's Claude there, Node 25.2.1), read here:
   - *vLLM config* expected Flint's `measured` to be `null`; it has been `'flint'` since `5c4844d` (2026-11-02). It
     passed here because the suite uses the legacy loose `assert`: Node 26.13 (this box) and 24.22 (Electron 45's) take
-    `deepEqual(['a'], [null])`, `([1], [null])`, `([0], [null])` as equal; Node 25.2.1 does not.
+    `deepEqual(['a'], [null])`, `([1], [null])`, `([0], [null])` as equal. That Node 25.2.1 does not is **inferred**
+    from the Spark's failure, not run: a download of Node 25.2.1 into scratch was refused by the permission check
+    (after the 02:46 commit; noted at 03:06; the commit message of `a60e988` states it as fact).
     A preload that re-checked every passing `deepEqual` with `deepStrictEqual` found this one alone in the suite.
     Every loose method made strict: 2 failures, this one and *keep-warm*, which compared `-1` (the number
     `keepAliveValue` sends on purpose, Ollama reading a JSON number as seconds) with the config's `'-1'`.
@@ -61,7 +63,7 @@ commit so the history records that a feature was tested + documented before it w
 - **Fixed** (`farm/test/run.js`): `require('assert').strict`, with a comment saying why; Flint's row expects
   `'flint'`; *keep-warm* expects the number `-1`; *supported()* asks `assetsFor` for five platforms (win-x64 and
   linux-arm64 yes; linux-x64, darwin-arm64, win-arm64 no) and checks `supported()` against this one, so it reads the
-  same on any machine. Farm suite **308 passed** here. Not run on the Spark (Node 25.2.1).
+  same on any machine. Farm suite **308 passed** here. Not run on the Spark (Node 25.2.1), nor on any Node 25 here.
 
 ## 2026-12-02 (02:19) — Night n° 24, side task: mcpo 0.0.20 → 0.0.21, pinned alone (the owner's yes of 2026-12-01)
 
