@@ -42,6 +42,7 @@ extraResources:
       - "!.kokoro/**"
       - "!.classify/**"
       - "!.stt/**"
+      - "!.svg/**"
       - "!.models/**"
       - "!.llamacpp/**"
       - "!**/__pycache__/**"

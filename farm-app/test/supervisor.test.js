@@ -256,10 +256,10 @@ test('a dev box\'s models, venvs, config backups and move journal stay out of th
     const ships = new FileMatcher(root, 'farm', (s) => s, patterns).createFilter();
     const both = (rel) => { const r = path.join(...rel.split('/')); return [farmCopyKeeps(r), ships(path.join(root, r), { isDirectory: () => false })]; };
     for (const rel of ['.venv/pyvenv.cfg', '.searxng/venv/x', '.extract/venv/x', '.kokoro/x', '.classify/venv/pyvenv.cfg',
-        '.stt/venv/pyvenv.cfg', '.models/x.gguf', '.llamacpp/b11836/llama-server.exe', 'src/pysvc/__pycache__/x.pyc',
+        '.stt/venv/pyvenv.cfg', '.svg/installed.json', '.models/x.gguf', '.llamacpp/b11836/llama-server.exe', 'src/pysvc/__pycache__/x.pyc',
         '.lol-runtime.json', '.lol-id', '.lol-secret', '.lol-storage-move.json', 'lol.config.json',
         'lol.config.json.before-managed-vllm', 'litellm/config.generated.yaml']) assert.deepEqual(both(rel), [false, false], rel);
-    for (const rel of ['src/commands/up.js', 'vllm/serve.sh', 'bin/lol.js', 'lol.config.example.json', 'contract/snapshot.schema.json'])
+    for (const rel of ['src/commands/up.js', 'vllm/serve.sh', 'vllm/svg_hook/sitecustomize.py', 'bin/lol.js', 'lol.config.example.json', 'contract/snapshot.schema.json'])
         assert.deepEqual(both(rel), [true, true], rel);
 });
 
