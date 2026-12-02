@@ -499,8 +499,8 @@ reply, and the table gives the median time to the whole reply (p95 in brackets).
   - **What `hosted_vllm/` changes in a request:** it strips `strict` and `additionalProperties: false` from
     tool schemas, so a tool parameter literally named `strict` disappears. It also forwards
     `reasoning_effort` and `stream_options`, which `openai/` dropped, and vLLM refuses `stream_options` on a
-    non-streaming call. No first-party client (Open WebUI 0.11.4's built-in tools, LOL Vibe, the Computer, the
-    coding agent, Home Assistant) sends any of those; a third-party tool server might.
+    non-streaming call. No first-party client (read 2026-10-05: Open WebUI 0.11.4's built-in tools, LOL Vibe, the
+    Computer, the coding agent, Home Assistant; not read again on Open WebUI 0.13.3) sends any of those; a third-party tool server might.
   - **llama.cpp keeps `openai/`:** it serves a handful of people at once.
   - **Coordinator peers keep `openai/` too, unmeasured.** Once a coordinator fronts a second big box (plan
     Phase 3.0), half a class streams through that peer deployment: move the vLLM route's peers to
@@ -1439,7 +1439,7 @@ nothing. Shape:
                 "library": [ /* … */ ],        // the .gguf choices the panel offers (see below)
                 "host": "127.0.0.1",           // LiteLLM is the only thing that talks to it
                 "port": 8081, "binDir": null,
-                "extraArgs": [] },             // llama-server flags, appended last. b11836 refuses --mlock,
+                "extraArgs": [] },             // llama-server flags, appended last. Since b11512 it refuses --mlock,
                                                //   --mmap/--no-mmap, --direct-io, --tensor-read-lazy
   "preinstall": [ /* … */ ],                   // models DOWNLOADED but never served (staged for the
                                                //   admin panel). Ships gemma4:12b (~8 GB, reads documents beside vLLM)
@@ -1909,7 +1909,8 @@ Measured 2026-10-04:
   streams runs to its end**. This was an upstream bug: the disconnect check sat on a 1 s wait that every
   other request's result restarted. It was still there in b11406 (2026-10-05) and in b11512 (2026-10-08:
   released 19.6 s after the abort, 2071 tokens; the other 7 paths stop). PR
-  [#29707](https://github.com/ggml-org/llama.cpp/pull/29707) fixed it in b11769. On the pinned **b11836**
-  (2026-10-23, Qwen3.8 UD-IQ2_S) **all 8 paths stop**: streams 17 ms after the abort, non-streaming calls
-  0.95–0.99 s after it, the one beside a stream included. The reproduction is in
+  [#29707](https://github.com/ggml-org/llama.cpp/pull/29707) fixed it in b11769. On **b11836**, then the pin
+  (2026-10-23, Qwen3.8 UD-IQ2_S), **all 8 paths stop**: streams 17 ms after the abort, non-streaming calls
+  0.95–0.99 s after it, the one beside a stream included; on **b12774**, the pin since 2026-12-01, the farm's cancel
+  test passes the same 8 paths, released 10–992 ms after the abort (DEVLOG 2026-12-01 02:31). The reproduction is in
   `docs/archive/LLAMACPP_NONSTREAM_CANCEL.md`.

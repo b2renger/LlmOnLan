@@ -39,6 +39,12 @@ commit so the history records that a feature was tested + documented before it w
   `copyTree.ts`, its tests) exist, and it already says Quit stops the farm's vLLM; the 62 code names `client.md`
   quotes are all in the code (one pass over the tracked sources). The farm's new start-gate message says *press Start
   vLLM*: the panel's vLLM section has that button (`admin/index.html:1426`).
+- **The READMEs, old pins** (04:33): `farm/README.md` named b11836 as "the pinned" build in the cancel section and the
+  `extraArgs` comment, and Open WebUI 0.11.4 for what clients send on `hosted_vllm/`, all written when they were
+  current (2026-10-05, 10-23, `git blame`). Now dated, with today's fact: b12774 passes the same 8 cancel paths
+  (DEVLOG 2026-12-01 02:31); the flags are refused since b11512 (`llamacpp.js`'s comment); the clients line says it
+  was read on 0.11.4 and not again on 0.13.3. The speech-to-text pins' "what Open WebUI 0.11.4 runs" stays: it is
+  why they were chosen (`stt.js:39` says the same). `shell/README.md`, `farm-app/README.md`, GETTING_STARTED: no old pin.
 
 ## 2026-12-02 (03:49) — Night n° 24: D-C3's first half, LOL Vibe follows a farm switch at once in the Open WebUI build
 
