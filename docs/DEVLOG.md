@@ -36,9 +36,14 @@ commit so the history records that a feature was tested + documented before it w
   of 18:44. Its settings untouched. At 03:22: `/lol/self` 0.0.58, vLLM, Qwen3.6 35B-A3B NVFP4, 48 seats at 64k,
   75.9 GB of the 96 in use, 0 clients. **vLLM's command line** (`pgrep -af "vllm serve"` in WSL):
   `--max-model-len`, `--max-num-seqs`, `--kv-cache-memory-bytes`, **no `--gpu-memory-utilization`**, as
-  farm-v0.0.58 means for a discrete GPU. One chat through the gate (`assistant`, thinking off): "OK". A cold start,
-  not an update over a running vLLM (HUMAN_TESTS row 9's claim about keeping a running vLLM is still unseen). Left
-  running for the morning.
+  farm-v0.0.58 means for a discrete GPU. One chat through the gate (`assistant`, thinking off): "OK". A cold start.
+  Left running for the morning.
+- **Corrected (03:38):** this session wrote on 2026-12-01 (13:28 entry, status.md, HUMAN_TESTS row 9, the reply to the
+  owner) that the PRO 6000's vLLM "keeps running through the update". It does not: the Farm app's quit stops the farm,
+  vLLM included (`farm-app/src/main/index.ts:308`, "Quit: the farm stops first (`lol down`, vLLM included)"), so an
+  install that closes the app stops vLLM, and the new farm starts it again (~2 min); after the owner's install of
+  14:03 the GPU held 1.3 GB at 18:39, no vLLM. What the unchanged command line gives is narrower: a vLLM still
+  running when a farm starts is kept, not restarted. status.md and row 9 now say so.
 
 ## 2026-12-02 (02:46) — Night n° 24: lint rule 10 sees `(window).lol`, and the page window goes through the bridge
 

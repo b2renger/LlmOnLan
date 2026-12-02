@@ -61,7 +61,9 @@ Claude there: **vLLM starts on a DGX Spark again.** vLLM wants `--gpu-memory-uti
 memory free before it starts, and on unified memory CUDA's free memory leaves out Linux's page cache, so on farm-v0.0.57
 every switch to vLLM failed with *Engine core initialization failed* unless the box had just booted. The farm passes
 `0.01` on unified memory beside its pool in bytes (`vllm.js` `UNIFIED_UTIL`); a discrete GPU's command line is
-unchanged, so the PRO 6000's vLLM keeps running through the update; the panel names that cause in plain words.
+unchanged, so a vLLM still running when the farm starts is kept, not restarted (an install that closes the Farm app
+stops vLLM like any quit, `farm-app/src/main/index.ts:308`; corrected night n° 24); the panel names that cause in plain
+words. Started on the PRO 6000 by night n° 24 (03:22): vLLM's command line has no `--gpu-memory-utilization`.
 HUMAN_TESTS **L5** first, on spark-59f9. Farm suite 308/308 on Windows; on the Spark 301 with the same 3
 platform-only failures before and after the fix (DEVLOG 2026-12-01 12:20). Released: run 46646766696 green, 10 files,
 the three feeds at 0.0.58 (DEVLOG 2026-12-01 13:28).
