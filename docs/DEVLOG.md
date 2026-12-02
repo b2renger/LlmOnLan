@@ -30,7 +30,7 @@ commit so the history records that a feature was tested + documented before it w
   stack (Electron ^45.5.0, electron-builder ^26, electron-updater ^6, CI on Node 22, Open WebUI 0.13.3, bundle rev 2)
   and CI matrix held; its "real file" excerpt of `electron-builder.yml` lacked `asarUnpack: [assets/blender-mcp/**]`
   (since `20989bb`, v0.2.22), now in.
-- **`owui-contract.md` and `repo-layout.md`** (04:28), no change needed: every env name the contract mentions is set in
+- **`owui-contract.md` and `repo-layout.md`** (04:26), no change needed: every env name the contract mentions is set in
   `configBridge.ts`/`sidecar.ts` or named there on purpose as unset (`WEB_LOADER_ENGINE`, the JSON `*_API_CONFIGS`),
   and every env name the code gives Open WebUI is in the contract or INTEGRATION_BRIEF (a script both ways); the 47
   paths of `repo-layout.md`'s tree exist.
