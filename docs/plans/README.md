@@ -532,7 +532,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     renderer hops carry it (they rebuilt the entry from url and key), the Classify box and the Agent box's `laya` tool
     refuse at the farm's number (200 from a farm that does not say), a call's timeout grows with its items; the comment
     corrected;
-  - publish the farm on every change in the Open WebUI build (D-C3);
+  - publish the farm on every change in the Open WebUI build (D-C3; *both halves still true, read night n° 24:
+    `renderer/app.js:1107` publishes on `onFarms` only without Open WebUI, the 4 s interval otherwise (`:1198`), and the
+    fallback at `:1153` carries no `apiKey`. Not built at night: it changes how often LOL Vibe refreshes in the Open
+    WebUI build, which the harness does not drive*);
   - ~~a notification click brings the window forward (D-C7);~~ **built night n° 24 (2026-12-02), unreleased:** main's
     `bringForward` (out of the taskbar, shown, focused; a second launch, the dock and the page window use it too),
     the preload's `appWindow.forward`, the chat's `windowDoor` in `projects/bridge.mjs`; the harness proves the old
