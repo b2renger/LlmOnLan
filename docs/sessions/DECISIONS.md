@@ -192,6 +192,10 @@ its date, before anything else, and commits it. An unanswered question's default
   Baidu's Unlimited-SVG on the PRO 6000, its 6.7 GB download from Hugging Face): **"1 yes by day if no clients"**, and
   "you can work now for instance no use of the farm scheduled today". Step 0 runs by day while the farm has no
   clients, beside the live farm. Steps 1–4 wait for its results and the owner's yes.
+- **2026-12-02, the chat (14:54).** Step 0 does not fit outside the farm's reserves (it needs about 10–11 GB; 20.2 GB
+  free, of which 9 GB for document reading and 7.8 GB the safety margin): **"Now, beside the farm"**. The trial may take
+  the safety margin, never document reading's 9 GiB; a guard stops it when a client connects, the farm stops
+  answering, or less than 9 GiB stays free.
 - **2026-12-02, the chat (12:10).** SVG_TRACE_PLAN's question 2, its home: **"2 computer"**. A Trace box in the
   Computer; Open WebUI only if the owner asks later.
 - **2026-12-01, the chat (09:05).** n° 23's question 1, a picture pasted in a project chat: **"1 yes"**. A picture or
