@@ -354,10 +354,12 @@ async function gateMain() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye); process.on('disconnect', bye);
 }
 
-if (require.main === module) gateMain().catch((e) => { process.stderr.write(`${e && e.stack || e}\n`); process.exit(1); });
-
 module.exports = {
     REPO, REVISION, FILES, RESERVE_GIB, AT_ONCE, MAX_WAITING, MAX_BYTES, MAX_TOKENS, SAMPLING, ARGV, ENV, MARKER,
     supported, weightsDir, installed, reserveGib, parseSums, checkFiles, ensureSvg,
     spawnSvg, waitForSvg, svgAlive, stopInstance, looping, svgOf, sameKey, createGate,
 };
+
+// After the exports: the gate requires vllm.js, which requires this file back for reserveGib (2026-12-02: started
+// above them, vllm.js got an empty object, "non-existent property inside circular dependency").
+if (require.main === module) gateMain().catch((e) => { process.stderr.write(`${e && e.stack || e}\n`); process.exit(1); });

@@ -774,6 +774,12 @@ function createHelpers(ctx) {
                 await h.eval(() => window.__harness.refresh());
                 return on ? services + '/stt' : null;
             },
+            /** Advertise (or withdraw) the mock farm's SVG tracer (SVG_TRACE_PLAN). */
+            trace: async (on) => {
+                await h.mock.state({ svg: on ? { url: services + '/svg', key: 'mock-svg-key' } : null });
+                await h.eval(() => window.__harness.refresh());
+                return on ? services + '/svg' : null;
+            },
             /** Advertise (or withdraw) a message bus the scenario started (P3b): {ws, mqtt, osc, auth} or null. */
             bus: async (bus) => {
                 await h.mock.state({ bus: bus || null });
