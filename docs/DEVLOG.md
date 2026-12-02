@@ -9,6 +9,42 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (02:13) — Night n° 24: D-C7, a click on "your reply is ready" brings LlmOnLan forward
+
+- **The cause, shown before the fix:** the notification's click (`renderer/chat/ui/notify.mjs`) ran `window.focus()`
+  from the page. A new harness scenario, `p2-notify-forward`, minimizes the window, fires the notification's own
+  `onclick` and waits 5 s for the window to come back: on the old code it failed, `{"visible":false,"minimized":true}`.
+- **Built:**
+  - `src/main/util.ts` `bringForward(win)`: restore if minimized, show, focus; false for a window that is gone.
+    Typed by shape, so `util.ts` stays free of Electron. The second launch, the dock's `activate` (which now also
+    restores a minimized window) and the page window's pop-out (`pageWindow.ts`) use it: one way for all four.
+  - `index.ts` `ipcMain.handle('window-forward')`: the window that asked (`BrowserWindow.fromWebContents(e.sender)`),
+    nothing else; on macOS `app.focus({steal: true})` too (not run: no Mac here).
+  - The preload's `appWindow: { forward }`; `projects/bridge.mjs` `windowDoor()`, the one door to main (lint rule 10),
+    always resolving, true only when main says so; `notify.mjs` looks it up at click time and falls back to
+    `window.focus()` outside the app.
+  - **Not built:** the archived proposal's `app.setAppUserModelId('com.llmonlan.client')`. `Get-StartApps` here: the
+    installed client's shortcut is `electron.app.LlmOnLan` (Electron's own ID for the name `LlmOnLan`), the Farm app's
+    `com.llmonlan.farm`. Setting the client's would part its toasts from its shortcut. That the installed client's
+    toasts show is inferred from that ID, not seen tonight.
+- **Tests:** `shell-main.test.mjs` (the order restore, show, focus; a window behind others; a closed one; the handler,
+  the second launch, the page window and the preload read from the source); `projects-bridge.test.mjs` (the door:
+  null outside the app and on an older shell, true, false, a throwing main, a non-true answer); the harness's preload
+  and main grow `appWindow` behind `--lol-window=1`, wired to the real `build/main/util.js`, and `h0-no-real-lol` pins
+  its key. `test:chat` 2032 passed, 0 failed, 1 skipped, the lint 0 violations; harness `p2-notify-forward`,
+  `p2-notify`, `h0-no-real-lol` pass, the new one now `{"visible":true,"minimized":false,"focused":true}`.
+- **The real app** (a dev client, `electron .` with `--user-data-dir` in the session's scratch folder, the repo's
+  Open WebUI venv; the owner's `shell-settings.json` unchanged; stopped by PID with its sidecar): notify's own
+  notification (the real constructor) on a minimized window, its `onclick` fired over CDP. The old click (`window.focus()`):
+  still minimized, not in front, the page hidden. The new one: restored, in front (`GetForegroundWindow`), the page
+  visible and focused.
+- **Not checked: the real toast's click.** `onshow` fired and the permission is granted, but no banner was drawn at
+  02:10 (no toast window in UI Automation; likely Windows' "Do not disturb" hours), and Win+N sent as keys opened no
+  notification centre. A click fired from a script carries no user activation, so Windows' foreground rules on a real
+  click are HUMAN_TESTS **A35** (new), with A6's line rewritten.
+- **Found, not fixed (filed):** `render/page-panel.mjs:46` and `chat/page-window.mjs:13` reach the preload as
+  `(window).lol`, which lint rule 10's `/window\s*\.\s*lol\b/` does not see: a second way to main outside the bridge.
+
 ## 2026-12-01 (13:28) — Release Farm app farm-v0.0.58: the Spark's vLLM fix (by day, the session, on the owner's go of 13:25)
 
 - **The go:** "pushed the fix, pull and adjust to cut a new release for testing" (DECISIONS). `main` fast-forwarded to

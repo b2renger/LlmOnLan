@@ -62,11 +62,20 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     install: () => ipcRenderer.invoke('lol:studio:install'),
     onEvent: (fn) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
 };
+// D-C7: the additive `appWindow` property (the notification's click brings the window forward), the SAME shape as
+// shell/src/preload/index.ts, present only when main.cjs wired the real bringForward (build/main/util.js has it).
+if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward') };
 // As shell/src/preload/index.ts: every frame runs this file, the door goes to the main frame alone, and any other frame loses WebRTC.
 if (process.isMainFrame === true) {
     contextBridge.exposeInMainWorld('lol', api);
     // The harness's own door, apart from window.lol (whose keys h0 holds to the shell's): a studio restart in place.
-    contextBridge.exposeInMainWorld('lolHarness', { restartStudio: () => ipcRenderer.invoke('harness:studio-restart') });
+    contextBridge.exposeInMainWorld('lolHarness', {
+        restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
+        // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.
+        windowState: () => ipcRenderer.invoke('harness:window', 'state'),
+        windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),
+        windowHide: () => ipcRenderer.invoke('harness:window', 'hide'),
+    });
 } else {
     contextBridge.executeInMainWorld({
         func: () => { for (const name of Object.getOwnPropertyNames(window)) if (/^(webkit)?RTC/.test(name)) delete window[name]; },

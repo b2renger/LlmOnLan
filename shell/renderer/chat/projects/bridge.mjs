@@ -176,6 +176,17 @@ export function serialDoor() {
 }
 
 /**
+ * The window this page is in, brought forward by main (D-C7, src/main/util.ts bringForward): out of the taskbar, shown,
+ * focused. Always resolves, true when main did it. null outside the app (the caller falls back to window.focus()).
+ * @returns {{forward: () => Promise<boolean>}|null}
+ */
+export function windowDoor() {
+  const api = preloadProp('appWindow', ['forward']);
+  if (!api) return null;
+  return { forward: () => Promise.resolve().then(() => api.forward()).then((r) => r === true, () => false) };
+}
+
+/**
  * The IDE's coding agent (src/main/studio.ts, docs/plans/IDE_PLAN.md): a prompt names a project id, a thread, a model and
  * the turn's own id — never a path, a URL or a password (the farm is main's). A turn's records arrive on onEvent,
  * tagged with that id. Every answer is {ok:true,...} or {ok:false, code, message}. null outside the app.

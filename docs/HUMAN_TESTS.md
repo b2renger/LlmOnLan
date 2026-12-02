@@ -209,8 +209,8 @@ S-R17.
 - [ ] Japanese IME: Enter confirms the conversion and does not send; French dead keys (`^` + `e`) work.
 - [ ] Esc stops a reply; ↑ in an empty composer edits the last question; Alt+←/→ switches branches; Ctrl+Shift+O
   opens a new chat; none fire while Open WebUI is visible.
-- [ ] A long reply, switch to another app: one Windows notification when it ends (installed build); record whether a
-  click brings the window to the front (a flash of the taskbar is a known limit).
+- [ ] A long reply, switch to another app: one Windows notification when it ends (installed build); a click brings
+  the window to the front, minimized or not (D-C7 since night n° 24; A35 checks it alone).
 - [ ] Narrator announces *Reply finished* once; the buttons have names. Keyboard only, Narrator on, over LOL Vibe,
   the Project panel and the Computer: every control reachable and announced, Escape closes what it opened.
 - [ ] 150 % scaling, window 1024×700: no horizontal page scroll; tables and code scroll in their boxes.
@@ -617,6 +617,22 @@ as A33 (Qwen3.6), A33's project with its page, 5 minutes. *Was:* new (2026-12-01
   pictures (*make the boxed part blue*, *remove the boxed part*, *make the boxed text bigger*), three exact edits, about
   6 s each; their pictures were made by rendering, not by Annotate. Yours: Annotate itself, on your page, through the
   farm.
+- [ ] Done · Found:
+
+### A35 ★ A click on "your reply is ready" brings LlmOnLan forward (D-C7)
+*Proves:* D-C7 (plans ▸ Later, built night n° 24): until now the click ran `window.focus()` from the page, which left
+a minimized window in the taskbar. Checked without you (DEVLOG 2026-12-02): the harness (`p2-notify-forward`: the
+old click leaves the window minimized, the new one brings it back); a dev client on a scratch profile, its own
+notification's click fired from a script: the old click left it minimized and behind, the new one restored it and put
+it in front. **Not checked:** clicking the real Windows toast. At 02:00 this computer drew no toast banner (its "Do not
+disturb" hours, likely) and the notification centre did not open to a script. *Needs:* the client release after
+v0.2.23, a farm, 3 minutes, outside "Do not disturb" hours. *Was:* new (2026-12-02).
+1. LOL Vibe: ask for something long (a 600-word story), then **minimize** LlmOnLan before the reply ends.
+2. When the Windows notification *your reply is ready* shows, click it.
+3. Again with LlmOnLan behind another window (not minimized), and once from the notification centre (Win+N) after the
+   banner has gone.
+
+*Expect:* each click brings LlmOnLan out of the taskbar, in front, on that chat, with no taskbar flash instead.
 - [ ] Done · Found:
 
 ### A10 Code, pictures and files

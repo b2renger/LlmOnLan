@@ -19,6 +19,7 @@
 import { t } from '../core/i18n.mjs';
 import { SLOTS } from '../core/registry.mjs';
 import { KV_KEYS } from '../core/types.mjs';
+import { windowDoor } from '../projects/bridge.mjs';
 import '../strings/etiquette.en.mjs';
 
 /** Default "long enough to have walked away" (flags.notifyAfterMs overrides). */
@@ -92,7 +93,11 @@ export function install(app) {
       try {
         const n = new Ctor(title || t('etiquette.notifyFallbackTitle'), { body: teaser(msg.content) });
         n.onclick = () => {
-          try { window.focus(); } catch { /* the OS decides; best effort (DISCUSS D-C7) */ }
+          // Main brings the window forward (D-C7): from here, window.focus() leaves a minimized window in the taskbar.
+          // The door is looked up at click time, like the globals above; outside the app, the page's own best effort.
+          const door = windowDoor();
+          if (door) void door.forward();
+          else { try { window.focus(); } catch { /* the OS decides */ } }
           try { if (app.controller && msg.threadId) app.controller.selectThread(msg.threadId); } catch { /* gone */ }
           try { n.close(); } catch { /* already closed */ }
         };

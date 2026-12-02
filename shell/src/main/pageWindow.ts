@@ -10,7 +10,7 @@
 // Every message is checked: who sent it (only that window may), and its shape and size, before it is passed on.
 
 import type { BrowserWindow, IpcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
-import { sameFileUrl } from './util';
+import { bringForward, sameFileUrl } from './util';
 
 /** The most a page may carry: blocks, and bytes of code (a model's answer is far smaller). */
 export const PAGE_LIMITS = { fences: 64, bytes: 2 * 1024 * 1024, id: 128, lang: 32 };
@@ -135,9 +135,7 @@ export function installPageWindow(d: Deps): { close: () => void; current: () => 
         }
         pending = target;
         deliver();
-        if (pageWin.isMinimized()) pageWin.restore();
-        pageWin.show();
-        pageWin.focus();
+        bringForward(pageWin);
         return { ok: true };
     });
     d.ipc.on('page-window-ready', (e) => {

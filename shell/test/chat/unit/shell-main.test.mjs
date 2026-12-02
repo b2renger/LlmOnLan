@@ -1873,6 +1873,41 @@ export default (test) => {
     assert.ok(src.includes("if (!frameAllowed(String(e.url || ''), e.isMainFrame, pageUrl, runnerUrl())) e.preventDefault();"), 'the page window too, with no IDE preview');
   });
 
+  test('D-C7: a window is brought forward out of the taskbar, shown and focused, by the one function main uses for it', () => {
+    const U = require(path.join(BUILD, 'util.js'));
+    /** A window stub that records what was asked of it, in order. */
+    const stub = (/** @type {{minimized?: boolean, destroyed?: boolean}} */ o) => {
+      const calls = /** @type {string[]} */ ([]);
+      return {
+        calls,
+        isDestroyed: () => !!o.destroyed,
+        isMinimized: () => !!o.minimized,
+        restore: () => { calls.push('restore'); },
+        show: () => { calls.push('show'); },
+        focus: () => { calls.push('focus'); },
+      };
+    };
+    const min = stub({ minimized: true });
+    assert.equal(U.bringForward(min), true);
+    assert.deepEqual(min.calls, ['restore', 'show', 'focus'], 'a minimized window comes out of the taskbar first');
+    const behind = stub({});
+    assert.equal(U.bringForward(behind), true);
+    assert.deepEqual(behind.calls, ['show', 'focus'], 'one behind others is shown and focused');
+    const gone = stub({ destroyed: true });
+    assert.equal(U.bringForward(gone), false);
+    assert.deepEqual(gone.calls, [], 'a closed window is left alone');
+    assert.equal(U.bringForward(null), false, 'no window, nothing');
+    // The notification's door: the window that asked, through this function (the harness's p2-notify-forward runs it).
+    const h = handlerSrc('window-forward');
+    assert.ok(h.includes('bringForward(BrowserWindow.fromWebContents(e.sender))'), 'only the asking window comes forward');
+    const src = indexSrc();
+    const second = src.slice(src.indexOf("app.on('second-instance'"), src.indexOf("app.on('second-instance'") + 200);
+    assert.ok(second.includes('bringForward(win)'), 'a second launch surfaces the window the same way');
+    assert.ok(fs.readFileSync(path.join(SRC, 'pageWindow.ts'), 'utf8').includes('bringForward(pageWin)'), 'and so does the page window');
+    assert.ok(fs.readFileSync(path.join(SHELL, 'src', 'preload', 'index.ts'), 'utf8')
+      .includes("appWindow: { forward: () => ipcRenderer.invoke('window-forward') }"), 'the preload door is the one the chat looks for');
+  });
+
   test('SHM-1: a new window Open WebUI opens goes to the system browser (its own pages excepted), and its microphone, camera and clipboard are only for its own origin', () => {
     const U = require(path.join(BUILD, 'util.js'));
     const owui = 'http://127.0.0.1:8080';

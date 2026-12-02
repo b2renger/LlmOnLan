@@ -323,11 +323,13 @@ function createHelpers(ctx) {
     async function installNotificationSpy() {
         await evalFn(() => {
             window.__spyNotifications = [];
+            window.__spyNotificationObjs = [];   // the objects themselves, so a scenario can click one (p2-notify-forward)
             class FakeNotification {
                 constructor(title, options) {
                     this.title = title;
                     this.options = options || {};
                     window.__spyNotifications.push({ title: String(title), options: JSON.parse(JSON.stringify(options || {})), ts: Date.now() });
+                    window.__spyNotificationObjs.push(this);
                 }
                 close() { this.closed = true; }
                 addEventListener() { }

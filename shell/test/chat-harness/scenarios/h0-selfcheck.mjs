@@ -74,10 +74,13 @@ export default [
                 debugLog: window.lol && window.lol.debugLog ? Object.keys(window.lol.debugLog) : null,
                 studio: window.lol && window.lol.studio ? Object.keys(window.lol.studio) : null,
                 home: window.lol && window.lol.home ? Object.keys(window.lol.home) : null,
+                appWindow: window.lol && window.lol.appWindow ? Object.keys(window.lol.appWindow) : null,
             }));
             // P5 (docs/plans/IDE_PLAN.md): ONE more additive property, `studio` (the IDE's coding agent) — a prompt names a
             // project, a thread and a model, never a path, a URL or a password.
-            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'home', 'studio'], 'window.lol exposes more than the real preload');
+            // D-C7 (2026-12-02): ONE more, `appWindow` — `forward()`, the asking window brought forward, nothing read back.
+            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'home', 'studio', 'appWindow'], 'window.lol exposes more than the real preload');
+            h.eq(shape.appWindow, ['forward'], 'window.lol.appWindow is not the real preload method set');
             // The Home boxes (docs/HOME_ASSISTANT.md, 2026-10-09): the four of the real preload's `home` methods the Computer uses.
             h.eq(shape.home, ['read', 'entities', 'actions', 'command'], 'window.lol.home is not the method set the Computer uses');
             // `capture` (VIBE_ANNOTATE, 2026-12-01): the Preview with its marks, pictured by main (src/main/capture.ts).

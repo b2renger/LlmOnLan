@@ -31,6 +31,9 @@ expose('lol', {
     pageWindowEdits: (data: unknown) => ipcRenderer.send('page-window-edits', data),
     onPageWindow: (cb: (ev: unknown) => void) => ipcRenderer.on('page-window', (_e, ev) => cb(ev)),
 
+    // D-C7: the window that asks comes forward (LOL Vibe's notification click, through chat/projects/bridge.mjs windowDoor).
+    appWindow: { forward: () => ipcRenderer.invoke('window-forward') },
+
     // Shell settings.
     getSettings: () => ipcRenderer.invoke('get-settings'),
     setTheme: (theme: 'dark' | 'light' | 'system') => ipcRenderer.invoke('set-theme', theme),

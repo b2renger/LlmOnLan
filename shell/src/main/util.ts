@@ -116,6 +116,18 @@ export function sameFileUrl(a: string | null | undefined, b: string | null | und
     return platform === 'win32' ? x.toLowerCase() === y.toLowerCase() : x === y;
 }
 
+// Bring a window forward: out of the taskbar, shown, focused. A second launch, the dock, the page window, and a click on
+// LOL Vibe's notification (D-C7: from the page, `window.focus()` leaves a minimized window where it is). Typed by
+// shape, so this file stays free of Electron and the test drives it with a stub. False for a window that is gone.
+type Forwardable = { isDestroyed(): boolean; isMinimized(): boolean; restore(): void; show(): void; focus(): void };
+export function bringForward(w: Forwardable | null | undefined): boolean {
+    if (!w || w.isDestroyed()) return false;
+    if (w.isMinimized()) w.restore();
+    w.show();
+    w.focus();
+    return true;
+}
+
 // Poll a URL until it returns 2xx or we time out. Resolves true/false.
 export async function waitForHttp(url: string, { timeoutMs = 120000, intervalMs = 750 } = {}): Promise<boolean> {
     const deadline = Date.now() + timeoutMs;

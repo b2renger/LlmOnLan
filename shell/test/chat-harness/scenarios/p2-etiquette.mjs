@@ -720,4 +720,49 @@ export default [
             h.eq((await notifications()).length, 0, 'pref:notify false means silence');
         },
     },
+
+    // ------------------------------------------------------------------------------------------
+    // D-C7 (plans ▸ Later): a click on the notification brings a minimized window back. Fired from here, the click
+    // carries no user activation, so this proves the window is restored and shown, not Windows' foreground rules
+    // (HUMAN_TESTS A35 clicks a real toast). Focus is noted, not asserted.
+    {
+        name: 'p2-notify-forward',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await h.fresh({ refreshMs: 500, flags: { notifyAfterMs: 500 } });
+            await requireReal(h, ['notify']);
+            await waitForModels(h);
+            await h.spy.notifications();
+            await h.eval(() => { document.hasFocus = () => false; return true; });
+
+            await newChat(h);
+            await pickModel(h, 'mock-slow');
+            await sendHere(h, 'take your time');
+            await h.waitFor(() => (document.querySelector('.chat-msg.assistant[data-status="streaming"]') ? true : null));
+            await h.sleep(1500);
+            await h.click('#chat-stop');
+            await h.waitFor(() => ((window.__spyNotificationObjs || []).length ? true : null));
+
+            const before = await h.eval(() => window.lolHarness.windowMinimize());
+            const down = await h.waitFor(async () => {
+                const s = await window.lolHarness.windowState();
+                return s && s.minimized ? s : null;
+            });
+            h.note(`after minimize: ${JSON.stringify(down)} (asked: ${JSON.stringify(before)})`);
+            try {
+                await h.eval(() => { window.__spyNotificationObjs[0].onclick(); return true; });
+                const up = await h.waitFor(async () => {
+                    const s = await window.lolHarness.windowState();
+                    return s && !s.minimized && s.visible ? s : null;
+                }, { timeout: 5000 }).catch(() => null);
+                const last = up || await h.eval(() => window.lolHarness.windowState());
+                h.note(`after the click: ${JSON.stringify(last)}, document.hasFocus ${await h.eval(() => Document.prototype.hasFocus.call(document))}`);
+                h.assert(!!up, `the click brings the window back from the taskbar: ${JSON.stringify(last)}`);
+            } finally {
+                await h.eval(() => window.lolHarness.windowHide()).catch(() => null);   // the harness runs hidden
+            }
+        },
+    },
 ];

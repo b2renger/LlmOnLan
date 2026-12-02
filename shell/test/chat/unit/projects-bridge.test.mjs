@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createMemoryProjects, validateRel as memValidateRel } from '../../../renderer/chat/projects/memory.mjs';
-import { createProjects, explain, renderNotice, install } from '../../../renderer/chat/projects/bridge.mjs';
+import { createProjects, explain, renderNotice, install, windowDoor } from '../../../renderer/chat/projects/bridge.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 import { ACCEPTED, REJECTED, WRONG_LIST } from '../fixtures/project-paths.mjs';
 
@@ -223,5 +223,25 @@ export default (test) => {
     assert.equal(app.projects.kind(), 'memory', 'in Node there is no window.lol at all');
     assert.equal(typeof app.projects.renderNotice, 'function');
     for (const op of OPS) assert.equal(typeof app.projects[op], 'function', `app.projects.${op}`);
+  });
+  test('windowDoor (D-C7): the asking window brought forward by main; true only when main says so, null outside the app', async () => {
+    const saved = globalThis.window;
+    try {
+      assert.equal(windowDoor(), null, 'in Node there is no window.lol at all');
+      globalThis.window = /** @type {any} */ ({ lol: {} });
+      assert.equal(windowDoor(), null, 'a shell from before D-C7 has no appWindow: the click falls back to window.focus()');
+      let asked = 0;
+      globalThis.window = /** @type {any} */ ({ lol: { appWindow: { forward: async () => { asked++; return true; } } } });
+      assert.equal(await windowDoor().forward(), true);
+      assert.equal(asked, 1, 'one call to main per click');
+      globalThis.window = /** @type {any} */ ({ lol: { appWindow: { forward: async () => false } } });
+      assert.equal(await windowDoor().forward(), false, 'a window that is gone');
+      globalThis.window = /** @type {any} */ ({ lol: { appWindow: { forward: () => { throw new Error('no handler'); } } } });
+      assert.equal(await windowDoor().forward(), false, 'a main with no handler is false, never a throw in the click');
+      globalThis.window = /** @type {any} */ ({ lol: { appWindow: { forward: async () => 'yes' } } });
+      assert.equal(await windowDoor().forward(), false, 'anything but true is false');
+    } finally {
+      if (saved === undefined) delete globalThis.window; else globalThis.window = saved;
+    }
   });
 };

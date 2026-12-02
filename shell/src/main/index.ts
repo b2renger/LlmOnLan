@@ -14,7 +14,7 @@ import { loadSettings, updateSettings } from './store';
 import { defaultDataDir, bundledOwuiVersion, sidecarRoot } from './paths';
 import { SidecarSupervisor } from './sidecar';
 import { McpoSupervisor } from './mcpoSupervisor';
-import { httpGet, probeBlender, sameOrigin } from './util';
+import { bringForward, httpGet, probeBlender, sameOrigin } from './util';
 import { Discovery } from './discovery';
 import { moveDataDir, dirHasData, NOT_EMPTY } from './dataMigration';
 import { clientDataDir, prepareClientData, isInside, CLIENT_DIR_NAME, ClientDataNotice } from './clientData';
@@ -760,6 +760,13 @@ function registerIpc(): void {
     pageWindows = installPageWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildPageWindow });
     ipcMain.handle('get-sidecar-state', () => sidecar.getState());
     ipcMain.handle('get-settings', () => loadSettings());
+    // D-C7: a click on LOL Vibe's notification brings the window that raised it forward; from the page, window.focus()
+    // leaves a minimized window in the taskbar (harness p2-notify-forward). Only the asking window, nothing else.
+    ipcMain.handle('window-forward', (e) => {
+        const ok = bringForward(BrowserWindow.fromWebContents(e.sender));
+        if (ok && process.platform === 'darwin') app.focus({ steal: true });
+        return ok;
+    });
 
     ipcMain.handle('set-theme', (_e, theme: ShellSettings['theme']) => {
         const s = updateSettings({ theme });
@@ -1357,7 +1364,7 @@ function maybeSmokeShot(): void {
 // --- lifecycle --------------------------------------------------------------
 app.on('second-instance', () => {
     // Second launch: surface the existing window instead of a second process.
-    if (win) { win.show(); if (win.isMinimized()) win.restore(); win.focus(); }
+    bringForward(win);
 });
 
 app.whenReady().then(async () => {
@@ -1491,7 +1498,7 @@ app.whenReady().then(async () => {
 
     app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) createWindow();
-        else if (win) { win.show(); win.focus(); }
+        else bringForward(win);
     });
 });
 

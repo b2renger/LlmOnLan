@@ -533,7 +533,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     refuse at the farm's number (200 from a farm that does not say), a call's timeout grows with its items; the comment
     corrected;
   - publish the farm on every change in the Open WebUI build (D-C3);
-  - a notification click brings the window forward (D-C7);
+  - ~~a notification click brings the window forward (D-C7);~~ **built night n° 24 (2026-12-02), unreleased:** main's
+    `bringForward` (out of the taskbar, shown, focused; a second launch, the dock and the page window use it too),
+    the preload's `appWindow.forward`, the chat's `windowDoor` in `projects/bridge.mjs`; the harness proves the old
+    click left a minimized window where it was. The proposal's other half, `setAppUserModelId('com.llmonlan.client')`,
+    is dropped: the installed shortcut's ID is `electron.app.LlmOnLan` (`Get-StartApps`), Electron's own, so setting
+    another would part the toasts from it. HUMAN_TESTS A35 (the real toast);
   - a cached thread path (D-V1);
   - ~~the plural string (D-U2)~~ **done night n° 17 (2026-11-26):** *Bring over 1 remaining chat first* / *N remaining
     chats*, the strings' own `{one, other}` pair.
@@ -548,6 +553,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - ~~`sidecar/.venv` made again at the pin (review 2026-11-24 L2)~~ *done 2026-11-25 at the owner's yes (night n° 16):
     deleted and made again with `sidecar/README.md`'s two commands, `open-webui 0.13.3` read back from the venv;*
   - retire the old chat-scope gate;
+  - lint rule 10 (one door to main) misses `(window).lol`: `render/page-panel.mjs:46` and `chat/page-window.mjs:13`
+    reach the preload that way. Route both through `projects/bridge.mjs` and plant `(window).lol` in the lint's own
+    check (found night n° 24, 2026-12-02);
   - `npm test` runs the chat suites;
   - ~~vllm-lifecycle's stopped-503 assertions follow the new code (needs WSL);~~ *they do: the whole suite passed
     184/184 on 2026-11-27, 2026-11-29 and night n° 23 (2026-12-01), its `…a chat gets 503 "stopped"` checks included;*

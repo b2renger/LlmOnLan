@@ -309,7 +309,22 @@ function wireStudio() {
     return true;
 }
 
-function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome) {
+// D-C7: the notification's click brings the window forward through the REAL bringForward (build/main/util.js), as
+// shell/src/main/index.ts's 'window-forward' does. Absent from an older build: the page falls back to window.focus().
+const UTIL_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'util.js');
+function wireWindow() {
+    let forward = null;
+    try {
+        if (fs.existsSync(UTIL_BUILD)) forward = require(UTIL_BUILD).bringForward;
+    } catch (e) {
+        console.error('[harness-main] util build present but unloadable:', e && e.message);
+    }
+    if (typeof forward !== 'function') return false;
+    ipcMain.handle('lol:window:forward', (e) => forward(BrowserWindow.fromWebContents(e.sender)));
+    return true;
+}
+
+function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWindow) {
     // The same session the shell gives its main window (see the client-session block above).
     const chatSession = clientDir ? session.fromPath(clientDir, { cache: false }) : session.defaultSession;
     clientFacts.sessionPath = chatSession.getStoragePath();
@@ -325,7 +340,7 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome) {
             preload: path.join(__dirname, 'preload.cjs'),
             nodeIntegrationInSubFrames: true,   // as the app's window: the preload strips WebRTC from every other frame
             session: chatSession,
-            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1'].filter(Boolean),
+            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1'].filter(Boolean),
         },
     });
     // As the app's window (src/main/index.ts): no WebRTC route out of this page or any frame in it.
@@ -407,11 +422,20 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome) {
     return win;
 }
 
+// The window itself, for p2-notify-forward (D-C7): its state, and a minimize or hide a person would do.
+ipcMain.handle('harness:window', (_e, op) => {
+    const w = harnessWin;
+    if (!w || w.isDestroyed()) return null;
+    if (op === 'minimize') w.minimize();
+    else if (op === 'hide') w.hide();
+    return { visible: w.isVisible(), minimized: w.isMinimized(), focused: w.isFocused() };
+});
+
 app.whenReady().then(() => {
     writeJson(path.join(tmpDir(), 'window-opens.json'), windowOpens);
     writeJson(path.join(tmpDir(), 'downloads.json'), downloads);
     writeJson(path.join(tmpDir(), 'shell-calls.json'), shellCalls);
-    createWindow(wireProjects(), wireDebugLog(), wireIo(), wireStudio(), wireHome());
+    createWindow(wireProjects(), wireDebugLog(), wireIo(), wireStudio(), wireHome(), wireWindow());
 });
 
 // Nothing here should ever reach the system browser.
