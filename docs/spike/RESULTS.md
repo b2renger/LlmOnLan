@@ -1926,3 +1926,64 @@ on loopback. **Verdict: worth a plan** (the owner's question: Classify answered 
 the CPU for the other engines). Files: `results/n17-classify-*.json` (the scores per item, the headline texts left out); the scripts
 `runs/classify_headlines.py` (the set, from the feeds), `classify_laya.py`, `classify_vllm.py`, `classify_score.py`.
 
+
+# Unlimited-SVG: a picture redrawn as SVG (RTX PRO 6000, beside the live farm, 2026-12-02)
+
+[SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md) step 0, by day while the farm had no clients (owner, 2026-12-02 12:10 and
+14:54). **Model:** `baidu/Unlimited-SVG` at revision `b639846504cd82058351bd2db65da17c4a848b6c` (6,672,547,088 bytes of
+BF16 weights, sha256 checked against Hugging Face). **Engine:** vLLM 0.33.0 from the trial root `~/lol-vllm-033`, through
+`runs/svg_trace/serve.sh` (`trial_serve.sh`, `farm/vllm/serve.sh`): port 8190, `--max-model-len 32768`,
+`--max-num-seqs 2`, `--max-num-batched-tokens 2048`, a 1.9 GiB cache (34,944 tokens: one 30k answer), the card's
+`FULL_DECODE_ONLY` CUDA graphs, **no `--trust-remote-code`**. **Beside it:** farm-v0.0.58's vLLM serving Qwen3.6, 0
+clients throughout; `runs/svg_trace/guard.sh` stopped the trial if a client came, the farm went quiet, or less than
+9,216 MiB (document reading's reserve) stayed free.
+
+**What runs.** vLLM resolves the architecture to its own `DeepseekOCRForCausalLM` (the checkpoint's first,
+`UnlimitedSVGForCausalLM`, is unknown to it) and its own `deepseek_vl_v2` config, so **none of the repository's Python
+runs**. That Python (`modeling_unlimitedsvg.py`) calls `eval()` on the model's output text in its Transformers
+`infer()` (lines 65 and 1000–1029, DeepSeek-OCR's geometry mode); the vLLM path never imports it.
+
+**The picture size.** vLLM hard-codes DeepSeek-OCR's 1024 + 640 tiles. `runs/svg_trace/hook/sitecustomize.py` rewrites
+the three constants in memory when the module loads (on the SVG server's `PYTHONPATH` only; vLLM's files unchanged).
+Checked in the trial venv (1024/640/True → 2048/2048/False, the `__init__` defaults and the model module's copies too),
+and by the prompt: **1,060 tokens** with the hook (1,057 for the picture), **696** without.
+
+**Memory** (`nvidia-smi`, Windows): 6.24 GiB of weights (vLLM's log). The first start, with vLLM's default 8,192-token
+batches, took **11.2 GiB** during FlashInfer's MoE autotune and the guard stopped it (8,699 MiB free at 14:55:22). With
+`--max-num-batched-tokens 2048`: **9.45 GB at the start's peak, 9.3 GB once ready, 10.0 GB after the requests** (two at
+once included), the farm's 9 GiB for document reading left free all along.
+
+**Speed and output, one picture at a time** (2048 without tiles). tok/s = reply tokens / (end − first token).
+
+| Picture | Temp. | Reply tokens | First token | Total | tok/s | SVG | What came back |
+|---|---|---|---|---|---|---|---|
+| Bar chart | 0 | 737 | 22.46 s ¹ | 23.6 s | 655 | parses, 42 elements | every value and label; January's orange lost; "Févr." → "Fév." |
+| Flow diagram | 0 | 881 | 0.19 s | 1.55 s | 648 | parses, 36 | right: boxes, colours, arrows, every label |
+| Technical drawing | 0 | 913 | 0.16 s | 1.56 s | 652 | parses, 54 | outline, views, every number and the title block; arrowheads loose, red centre lines lost |
+| Map | 0 | 998 | 0.18 s | 1.72 s | 647 | parses, 45 | right, the river's label moved clear of the road |
+| Logo (the app's icon) | 0 | 766 | 0.15 s | 1.32 s | 656 | parses, 22 | right, gradient included |
+| Worksheet scan | 0 | 1,507 | 0.21 s | 2.62 s | 625 | parses, 65 | all text but one typo ("déclimal"), the table; the pie charts broken, the 4-box rectangle missing |
+| Hand drawing, photo | 0.5 ² | 8,990 | 0.20 s | 22.0 s | 412 | **one `<g>` never closed** | wild loops, "Ma maison" → "hnm2ss", the tree lost |
+| Hand drawing, photo | **0** | 2,947 | 0.33 s | 5.49 s | 571 | parses, 59 | **all but the red roof**, "Ma maison" right |
+| Hand drawing, photo | 0.2 | 3,624 | 0.23 s | 7.03 s | 533 | parses, 73 | the drawing right but the roof; the title garbled |
+| Desk (three.js render) | 0.5 ² | 1,390 | 0.18 s | 2.47 s | 606 | parses, 62 | faithful, the light flatter |
+
+¹ The first request after the start (warm-up); the next ones took 0.15–0.33 s. ² The card's advice for photos (0.5–0.8).
+
+**Two at once** (temperature 0): 510–548 tok/s each, about **1,050 tok/s together**; a pair takes its slower picture's
+time (worksheet + photo 5.95 s, flow + technical 2.04 s).
+
+**vLLM's default size** (1024 + 640 tiles, 696 prompt tokens, temperature 0; restarted without the hook): 1.4–2.2 s, 670–700
+tok/s. The bar chart's bars all came out the same height; the photographed drawing lost the drawing (only the sheet and
+"Ma maison", twice); the worksheet invented a "25 %" and laid the rectangle over its question; the technical drawing
+kept its arrowheads and centre lines but wrote "Équre". **The card's 2048 is what keeps the content.**
+
+**Reading.** On pictures a teacher draws or prints (charts, diagrams, maps, plans, worksheets, a logo) it gives an
+editable SVG with real `<text>` and groups named by meaning (`chart-bars`, `count-labels`, `house`, `tree`) in **1.3–2.6
+seconds**, small faults in about half of them. A photographed drawing needs **temperature 0**: the card's 0.5 for photos
+broke it, and one answer left a group open, so a Trace box needs a repair that closes open groups (or says it failed).
+A class of 25 pictures of ~1,300 tokens at ~1,050 tok/s is about 30 s of work in all, measured at two at once only.
+Not measured: real phone photos, real scans and photos of objects (the photo and the scan here are simulated, the
+object a render); more than two at once; the Spark (arm64); Ollama farms (no vLLM, no service). Files:
+`results/svg-trace-2026-12-02/` (a sheet per picture: what the model saw beside its SVG drawn; `run-*.jsonl`), the
+scripts `runs/svg_trace/`.

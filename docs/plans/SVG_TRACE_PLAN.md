@@ -1,13 +1,15 @@
 # SVG_TRACE_PLAN: a picture redrawn as an editable SVG, on the farm (Baidu's Unlimited-SVG)
 
-**Status: step 0 approved by the owner, 2026-12-02** ("1 yes by day if no clients"; its home: "2 computer"). Steps 1–4
-wait for step 0's results and the owner's yes. Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
+**Status: step 0 approved by the owner, 2026-12-02** ("1 yes by day if no clients"; its home: "2 computer"), **and done
+the same day** (14:55–15:03, [RESULTS](../spike/RESULTS.md#unlimited-svg-a-picture-redrawn-as-svg-rtx-pro-6000-beside-the-live-farm-2026-12-02)).
+Steps 1–4, resized from it below, wait for the owner's yes. Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
 we include https://huggingface.co/baidu/Unlimited-SVG somewhere as a tool to owui or computer ?". Size: step 0 **S**
 (a trial, no product change); steps 1–4 **M** (a farm plugin and a Computer box).
 
 ## What it is
 
-Read on 2026-12-02 from the model card and Hugging Face's API (`/api/models/baidu/Unlimited-SVG`); **not run yet**.
+Read on 2026-12-02 from the model card and Hugging Face's API (`/api/models/baidu/Unlimited-SVG`); run the same day
+(step 0, below).
 
 - **A picture in, an SVG out.** It redraws one picture (a drawing, a logo, a chart, a diagram, a photo) as one
   structured, editable SVG. The prompt is fixed (`<image> SVG:`). It does not draw from a description: the Computer's
@@ -98,18 +100,44 @@ Read on 2026-12-02 from the model card and Hugging Face's API (`/api/models/baid
 - **Done when:** the table is in [RESULTS](../spike/RESULTS.md), the renders are in `docs/spike/results/`, and the
   plan's steps below are sized from them.
 
+**Done, 2026-12-02 (14:55–15:03), beside the live farm with 0 clients** (owner, 14:54: in the safety margin, never
+document reading's 9 GiB, with a guard). The detail: [RESULTS](../spike/RESULTS.md#unlimited-svg-a-picture-redrawn-as-svg-rtx-pro-6000-beside-the-live-farm-2026-12-02);
+the sheets: `docs/spike/results/svg-trace-2026-12-02/`; the scripts: `docs/spike/runs/svg_trace/`.
+
+- **No remote code runs.** vLLM serves it with its own `DeepseekOCRForCausalLM` and `deepseek_vl_v2` config, without
+  `--trust-remote-code`. The repository's `modeling_unlimitedsvg.py` (which calls `eval()` on the model's output) is
+  never imported.
+- **The size override works** as a `sitecustomize.py` on the server's own `PYTHONPATH`: the prompt is 1,060 tokens with
+  it, 696 without. Without it a chart's bars all came out the same height and a photographed drawing was lost.
+- **Fast:** a chart, a diagram, a map, a plan, a logo or a worksheet in **1.3–2.6 s** (about 650 tok/s, first token
+  0.15–0.33 s); a photographed drawing in 5.5 s. Two at once: about 1,050 tok/s together.
+- **Good on drawn and printed pictures**, with small faults in about half of them (a lost colour, an abbreviated month,
+  loose arrowheads, broken pie charts). Real `<text>`, groups named by meaning.
+- **Temperature 0 for everything tried:** the card's 0.5 for photos broke the photographed drawing, and that answer left
+  a `<g>` open.
+- **Memory:** 9.3 GB once ready, 10.0 GB after requests, with `--max-num-batched-tokens 2048` and a 1.9 GiB cache. vLLM's
+  default 8,192-token batches took 11.2 GiB at the start.
+- **Not tried:** real phone photos and scans (simulated here), photos of objects (a render here), more than two at
+  once, the Spark.
+
 ## Steps 1–4, after step 0 and the owner's yes
 
 1. **The farm's plugin `svg`, off by default.**
-   - A second vLLM server from the farm's own vLLM venv: one more process; the weights in the farm's model folder.
-   - Its memory kept out of vLLM's *Automatic* memory, as speech to text's is (`stt.reserveGib`).
-   - One picture at a time; the next ones wait (`MAX_WAITING`). No picture or SVG is ever logged.
+   - A second vLLM server from the farm's own vLLM venv: one more process; the weights in the farm's model folder,
+     downloaded at a pinned revision and checked by sha256.
+   - Step 0's flags: no `--trust-remote-code`, `--max-model-len 32768`, `--max-num-batched-tokens 2048`, a 1.9 GiB
+     cache, the card's CUDA graphs; the size hook (`docs/spike/runs/svg_trace/hook/sitecustomize.py`) moves to
+     `farm/vllm/` and goes on this server's `PYTHONPATH` only.
+   - Its memory, **about 10 GiB**, kept out of vLLM's *Automatic* memory, as speech to text's is (`stt.reserveGib`).
+   - Two pictures at a time (step 0 measured two; more is a measurement first); the next ones wait (`MAX_WAITING`).
+     Temperature 0. No picture or SVG is ever logged.
    - The panel's switch, with its install as a job. The farm's snapshot says when it is there.
    - A farm without vLLM (Ollama, a Mac) shows it as unavailable.
 2. **The Computer's Trace box.**
    - An Image in, the SVG's text out.
    - A status line (waiting, drawing, *N* tokens) and Stop.
-   - A complete SVG, or an error.
+   - A complete SVG, or an error. An SVG that does not parse because a group was left open (step 0 saw one) gets its
+     groups closed and is checked again; anything else is an error, never a broken file passed on.
    - The box's help, and one step in a lesson.
 3. **`privacy.md`, with the owner's yes:** the Trace box sends an Image box's pixels to the farm's SVG service, which
    keeps nothing and logs nothing.
@@ -122,17 +150,18 @@ Open WebUI's model (§ *Where it fits*, 2) only if the owner asks for it after s
 
 ## Risks
 
-- **`trust_remote_code`:** the repository's Python runs on the farm. Pin the revision, and read the files at each bump.
-- **Long answers:** one picture may hold the service for a minute or more (step 0 measures it). A class of 25 means a
-  queue.
+- **Remote code:** step 0 served it without `--trust-remote-code`, so none of the repository's Python runs. Pin the
+  revision, and check at each bump that vLLM still resolves it to its own classes.
+- **Long answers:** a drawn picture took 1.3–2.6 s and a photographed drawing 5.5 s, but a bad answer can run long
+  (8,990 tokens, 22 s, at temperature 0.5). A class of 25 is about 30 s of work at two at once.
 - **A model one day old:** its vLLM recipe sets `VLLM_USE_V2_MODEL_RUNNER=0`, `TRITON_ALLOW_NON_CONSTEXPR_GLOBALS=1`
   and a cuDNN library path; a vLLM bump may break it.
 - **Where it runs:** not on Ollama farms. The Spark (arm64) is untested.
 
 ## Questions for the owner
 
-1. **Run step 0,** with a 6.7 GB download from Hugging Face into a scratch folder, beside the live farm? Recommended:
-   yes, on night n° 26 (n° 25 is the review), or earlier by day while the farm has no clients. *Default if no answer:*
-   not run.
-2. **Its home:** the Computer's Trace box first, Open WebUI only if asked later? Recommended: the Computer.
-   *Default if no answer:* the Computer.
+1. ~~Run step 0?~~ Answered 2026-12-02: "1 yes by day if no clients"; run the same day.
+2. ~~Its home?~~ Answered 2026-12-02: "2 computer".
+3. **Build steps 1–4** (the farm's `svg` plugin, off by default, about 10 GiB kept for it when on; the Computer's Trace
+   box; the `privacy.md` line, worded for the owner's yes)? Size **M**, about two sessions. Recommended: yes, after the
+   owner has looked at the sheets in `docs/spike/results/svg-trace-2026-12-02/`. *Default if no answer:* not built.

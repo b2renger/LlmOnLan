@@ -25,7 +25,8 @@ for line in (RUN / "results.jsonl").read_text(encoding="utf-8").splitlines():
     sheet.paste(left, (10, 10)); sheet.paste(right, (S + 20, 10))
     d = ImageDraw.Draw(sheet)
     d.text((10, S + 18), f"{r['picture']}  →  SVG ({r['name']})", font=B, fill=(20, 20, 20))
-    ok = "parses" if r["parses"] is True else ("INCOMPLETE" if not r["whole_svg"] else f"does not parse")
+    ok = "parses" if r["parses"] is True else ("INCOMPLETE" if not r["whole_svg"] else
+                                               "did not parse; drawn after closing its open group by hand" if png.exists() else "does not parse")
     d.text((10, S + 52), f"{r['total_s']} s, {r['reply_tokens']} tokens, {r['tok_per_s']} tok/s, first token {r['first_token_s']} s, "
                          f"temperature {r['temperature']}, {r['finish']}, {ok}, {r['svg_elements']} elements, {r['svg_bytes'] // 1024} KB",
            font=F, fill=(60, 60, 60))

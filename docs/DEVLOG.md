@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (15:05) — By day: SVG_TRACE_PLAN step 0, Unlimited-SVG on the PRO 6000 beside the live farm
+
+The owner's answers (12:10): step 0 "1 yes by day if no clients", its home "2 computer". At 14:54, the trial not fitting
+outside the farm's reserves (it needed ~10–11 GB of 20.2 GB free; document reading keeps 9 GiB, the margin 7.8 GB):
+"Now, beside the farm" in the safety margin, with a guard. All in DECISIONS.
+
+- **Before anything ran:** the weights at revision `b639846…` into `~/lol-scratch/usvg` (WSL; 6.67 GB in 8 min 20 s,
+  sha256 checked with `runs/verify_sha.py`). The repository's Python read first: at import it only registers configs and
+  templates; `modeling_unlimitedsvg.py` calls `eval()` on the model's output in its Transformers `infer()` (lines 65,
+  1000–1029) and imports `requests`. vLLM 0.33 never imports it: `deepseek_vl_v2` is in its `_CONFIG_REGISTRY`
+  (`transformers_utils/config.py:426-442` sets `trust_remote_code = False` for it) and the architecture loop
+  (`registry.py:1401`) falls to its own `DeepseekOCRForCausalLM`. Served **without `--trust-remote-code`**: it started.
+- **The size hook** (`docs/spike/runs/svg_trace/hook/sitecustomize.py`): an import hook that rewrites
+  `BASE_SIZE`/`IMAGE_SIZE`/`CROP_MODE` in the source of `vllm.transformers_utils.processors.deepseek_ocr` before it runs
+  (the `__init__` defaults at `:161-162` are bound then, and the model files copy the names at import), and raises unless
+  each line is found once. Checked in the trial venv without/with it: `1024 640 True` → `2048 2048 False` in the module,
+  the defaults and `model_executor/models/deepseek_ocr.py`; then by the prompt, 1,060 tokens against 696.
+- **First start (14:54):** the guard (`runs/svg_trace/guard.sh`) stopped it at 14:55:22, 8,699 MiB free < 9,216: the
+  start took 11.2 GiB during FlashInfer's MoE autotune, sized to vLLM's default 8,192-token batches. Second start with
+  `--max-num-batched-tokens 2048` and a 1.9 GiB cache: ready at 14:57:12, 9.45 GB at its peak, 9.3 GB ready, 10.0 GB
+  after the requests.
+- **Eight pictures** (`runs/svg_trace/make_pictures.py`, all drawn for the test, plus the app's icon and the IDE spike's
+  desk render; the phone photo and the scan simulated), `bench.py`, rendered by headless Chrome through an `<img>`
+  (`render.sh`), side by side (`compose.py`). Drawn and printed pictures in 1.3–2.6 s at ~650 tok/s, good with small
+  faults; the photographed drawing broke at the card's temperature 0.5 (8,990 tokens, one `<g>` never closed, closed by
+  hand to draw it) and came out right but its roof at 0. Two at once ~1,050 tok/s together. vLLM's default size: the
+  chart's bars flattened, the drawing lost. The table: RESULTS, *Unlimited-SVG*.
+- **After:** both servers stopped with `stop.sh` ("No process left"); no process of the trial in WSL or Windows; the
+  trial root's `run/managed-by-farm` (written by the managed start) moved aside as `…svg-trial-moved-aside`;
+  production's root untouched; the live farm as at the start (0.0.58, vLLM Qwen3.6, 0 clients, healthy; 77,749 MiB
+  against 77,753). The weights stay in `~/lol-scratch/usvg` (6.3 GiB) until the owner says (a question).
+- Not checked: real photos and scans; more than two at once; the Spark; the sheets judged by anyone but this session.
+
 ## 2026-12-02 (10:08) — By day: the owner's answers to n° 24, client v0.2.24 cut, `%TEMP%` swept, SVG_TRACE_PLAN
 
 The owner, in the chat at 09:47: "1 yes, 2 will update to latest nodejs first to see what happens, 3 yes, 4 yes,

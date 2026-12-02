@@ -15,7 +15,10 @@ CUDNN=$(ls -d "$ROOT"/.venv/lib/python3*/site-packages/nvidia/cudnn/lib | head -
 export LD_LIBRARY_PATH="$CUDNN${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 [ "$MODE" = default ] || export PYTHONPATH="$HERE/hook${PYTHONPATH:+:$PYTHONPATH}"
 export LOL_VLLM_ROOT="$ROOT" LOL_VLLM_PORT=8190
+# --max-num-batched-tokens 2048: a request is ~1,070 prompt tokens (1,057 for the picture), then one token a step. vLLM's
+# default 8192 sized its start-up warm-up and FlashInfer's MoE autotune to 8192 tokens, and the start took ~11.2 GiB
+# (2026-12-02 14:55: the guard stopped it at 8,699 MiB free).
 exec bash "$HERE/../trial_serve.sh" "$WEIGHTS" unlimited-svg 32768 "$CACHE_GIB" \
-  --max-num-seqs "$SEQS" --no-enable-prefix-caching --mm-processor-cache-gb 0 \
+  --max-num-seqs "$SEQS" --max-num-batched-tokens 2048 --no-enable-prefix-caching --mm-processor-cache-gb 0 \
   --limit-mm-per-prompt '{"image":1}' \
   --compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1,2,4,8]}'
