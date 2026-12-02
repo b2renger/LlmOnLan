@@ -38,7 +38,7 @@ commit so the history records that a feature was tested + documented before it w
   `--max-model-len`, `--max-num-seqs`, `--kv-cache-memory-bytes`, **no `--gpu-memory-utilization`**, as
   farm-v0.0.58 means for a discrete GPU. One chat through the gate (`assistant`, thinking off): "OK". A cold start.
   Left running for the morning.
-- **Corrected (03:38):** this session wrote on 2026-12-01 (13:28 entry, status.md, HUMAN_TESTS row 9, the reply to the
+- **Corrected (03:36):** this session wrote on 2026-12-01 (13:28 entry, status.md, HUMAN_TESTS row 9, the reply to the
   owner) that the PRO 6000's vLLM "keeps running through the update". It does not: the Farm app's quit stops the farm,
   vLLM included (`farm-app/src/main/index.ts:308`, "Quit: the farm stops first (`lol down`, vLLM included)"), so an
   install that closes the app stops vLLM, and the new farm starts it again (~2 min); after the owner's install of
