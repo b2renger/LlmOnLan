@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (10:08) — By day: the owner's answers to n° 24, client v0.2.24 cut, `%TEMP%` swept, SVG_TRACE_PLAN
+
+The owner, in the chat at 09:47: "1 yes, 2 will update to latest nodejs first to see what happens, 3 yes, 4 yes,
+5 yes", "I will probably not have time to test today", and a question about Baidu's Unlimited-SVG. The answers are
+copied into DECISIONS (`3806395`); ELECTRON_NODE_TESTS_PLAN is approved and moved to the plans' *Later*.
+- **Client v0.2.24,** 09:49, `scripts/release.mjs patch` in `shell/` (`4a24edd`): `origin/main` from `2729cf1` over
+  39 commits, the release's own included. No local tag was missing from the remote before the push. Release run 46844947369.
+- **The `%TEMP%` sweep** (question 5):
+  - **The list:** 25,181 `lol-*` and `dsh-*` folders older than a day (`find -maxdepth 1 -mtime +0`), the largest
+    prefixes `lol-studio-seed` and `lol-studio-data` (7,050 each).
+  - **The links inside, read first:** 860, all pointing into their own folder except 14 junctions in
+    `lol-rehearsal-*`, which pointed at old scratch sidecars (already gone). Those 14 were removed alone with
+    `rmdir`.
+  - **The delete:** `rm -rf` from 10:02:39 to 10:03:54, 0 errors. 607 younger folders stay.
+- **Unlimited-SVG** ([SVG_TRACE_PLAN](plans/SVG_TRACE_PLAN.md), proposed, waiting for the owner):
+  - **The model, from its card and Hugging Face's API:** a picture traced into an SVG, 3.34 B parameters in BF16,
+    MIT; its vLLM recipe pins vLLM 0.33.0 and torch 2.14.0, the farm's own (`~/lol-vllm/.venv`, read in WSL).
+  - **vLLM 0.33's catch:** DeepSeek-OCR's picture size is three module constants (`deepseek_ocr.py:21-23`), which the
+    card edits in place; the plan sets them from a `sitecustomize.py` instead.
+  - **Open WebUI 0.13.3** (`sidecar/.venv`, by its `METADATA`) shows Preview for `svg` blocks unless `UI_VISIBILITY`
+    hides it (`{}` by default; the shell does not set it), and opens Artifacts on them.
+  - **The GPU:** 77.7 of 97.9 GB in use, with the live farm serving Qwen3.6 to 0 clients, so the trial must stay out
+    of the farm's reserves.
+  - Nothing downloaded or run.
+
 ## 2026-12-02 (04:24) — Night n° 24: `docs/context/farm.md` read against the code, whole
 
 - **How:** each bullet's concrete claims checked in the code: the defaults with `defaultConfig()` (the example

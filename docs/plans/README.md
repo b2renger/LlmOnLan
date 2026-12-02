@@ -577,6 +577,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **A picture redrawn as an editable SVG** ([SVG_TRACE_PLAN](SVG_TRACE_PLAN.md), 2026-12-02, from the owner's
+  question about Baidu's Unlimited-SVG): 3.3 B parameters (0.5 B active), MIT, served by the farm's own vLLM 0.33.
+  It traces a picture; it does not draw from a description. Its home: a **Trace** box in the Computer; Open WebUI
+  only as a second step, with nothing changed in Open WebUI. Step 0 is a trial on the PRO 6000 (a 6.7 GB download,
+  outside the farm's memory reserves); then **M**.
 - **The pictures of Unreal, Godot and Figma** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) § Privacy): its
   `privacy.md` line. Until the owner says yes, those apps' picture tools stay filtered and Unreal stays hidden.
 
