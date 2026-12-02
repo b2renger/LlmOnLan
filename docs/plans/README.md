@@ -569,13 +569,14 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - ~~the CRLF fixture~~ *done night n° 23 (2026-12-01): `test/unit.js` reads `app.js` with LF endings before cutting
     a function out, and a check runs it on a CRLF copy (mutation-checked).*
 - ~~**Split DEVLOG.md** at 2026-10-01 into the archive.~~ *Done 2026-11-13: [archive/DEVLOG_2026-06_to_09.md](../archive/DEVLOG_2026-06_to_09.md).*
+- **The main-process tests on the Node the apps run** ([ELECTRON_NODE_TESTS_PLAN](ELECTRON_NODE_TESTS_PLAN.md),
+  **approved by the owner 2026-12-02**, summary n° 24 question 3): the suites run on the machine's `node` (26.13 here,
+  25.2.1 on the Spark), the apps on Electron 45's 24.22.3; two tests already answered differently. The farm suite
+  passes on the Farm app's Node; the client's unit suite fails 11 `studio` tests there (their stand-in agent runs on
+  `process.execPath`). **S**, tests only.
 
 ## 4. Waiting on the owner
 
-- **The main-process tests on the Node the apps run** ([ELECTRON_NODE_TESTS_PLAN](ELECTRON_NODE_TESTS_PLAN.md), night n° 24,
-  2026-12-02): the suites run on the machine's `node` (26.13 here, 25.2.1 on the Spark), the apps on Electron 45's
-  24.22.3; two tests already answered differently. The farm suite passes on the Farm app's Node; the client's unit
-  suite fails 11 `studio` tests there (their stand-in agent runs on `process.execPath`). **S**, tests only.
 - **The pictures of Unreal, Godot and Figma** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) § Privacy): its
   `privacy.md` line. Until the owner says yes, those apps' picture tools stay filtered and Unreal stays hidden.
 

@@ -1,6 +1,7 @@
 # ELECTRON_NODE_TESTS_PLAN: the main-process tests on the Node the apps run
 
-**Status: proposed, night n° 24 (2026-12-02); waiting for the owner.** Size **S**. No product change.
+**Status: approved by the owner, 2026-12-02** (summary n° 24, question 3: "3 yes"). Proposed night n° 24. Size **S**.
+No product change.
 
 ## Why
 

@@ -11,6 +11,16 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-02, the chat (09:47).** n° 24's question 1, the client release: **"1 yes"**, "I will probably not have
+  time to test today". The go for **client v0.2.24** from `main` (D-C7, mcpo 0.0.21, the L3 removals, one door to
+  main, D-C3's first half); HUMAN_TESTS row 10 (A35, A31) runs on the release when the owner has time.
+- **2026-12-02, the chat (09:47).** n° 24's question 5, the test suites' leftover folders in `%TEMP%` (25,781
+  `lol-*` and `dsh-*` on 2026-12-02): **"5 yes"**. A session may delete the `lol-*` and `dsh-*` folders of `%TEMP%`
+  older than a day, by those two patterns only.
+- **2026-12-02, the chat (09:47).** n° 24's question 3, [ELECTRON_NODE_TESTS_PLAN](../plans/ELECTRON_NODE_TESTS_PLAN.md):
+  **"3 yes"**. The main-process tests run on the Node the apps run; the plan is approved.
+- **2026-12-02, the chat (09:47).** n° 24's question 2, the Spark's unexplained failures: "2 will update to latest
+  nodejs first to see what happens". The owner updates the Spark's Node first; no Node is downloaded here.
 - **2026-12-01, the chat (13:25).** "pushed the fix, pull and adjust to cut a new release for testing": the go for
   **Farm app farm-v0.0.58**, the owner's fix for vLLM on the Spark (`ec4027b`, made with a Claude on spark-59f9), the
   docs and HUMAN_TESTS L5 adjusted by the session first. The client is not released again (nothing of it changed).
@@ -46,6 +56,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **2026-12-02, the chat (09:47).** n° 24's question 4: **"4 yes"**. The 2026-12-01 permission below holds **every
+  night**: a night session may start and stop the Farm app and the clients on this computer for its tests, start and
+  stop only (settings and data unchanged), the Farm app left running by morning, and the summary says what it started
+  and stopped.
 - **2026-12-01, the chat (18:44).** "you can start and stop the farm and or clients to do the tests you need on this
   machine", answering the session's note that this computer's Farm app was off at 18:39 (installed again at 14:03,
   likely farm-v0.0.58, and not reopened). For night n° 24: the session may start and stop the Farm app and the
