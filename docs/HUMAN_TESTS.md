@@ -702,7 +702,7 @@ Files list a new picture. If the text arrives as text, write *text kept*: questi
   picture is taken, text pasted with pictures is kept, and a picture that is only a web address, or a dropped PDF,
   Word or Excel file, is said. The owner also asked to include files of various types, clearly
   ([FILES_IN_PROJECT_CHAT_PLAN](plans/FILES_IN_PROJECT_CHAT_PLAN.md), for the owner's yes).
-- **Again, on the next client build:** in a project chat on a model that sees pictures (Qwen3.6 does), paste (1) a
+- **Again, on `shelldistlmonlan-setup-0.2.24+day1203b-windows-x64.exe`:** in a project chat on a model that sees pictures (Qwen3.6 does), paste (1) a
   picture cell of the Sheet alone, (2) a row with text and pictures, (3) a screenshot (Win+Shift+S). *Expect:* (1) a
   sentence naming `refs/pasted-1.jpg`, the picture in Files; (2) the row's text and a sentence per picture; (3) a
   sentence naming `refs/image.jpg`. Drop a PDF on the chat: a short message says what works.
