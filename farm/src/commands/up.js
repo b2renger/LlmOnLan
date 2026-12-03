@@ -435,6 +435,9 @@ function pluginToggle(jobs, svc, on, config, set) {
         const r = await set(true, told);
         if (r && r.ok) return { ok: true, message: r.message || `${svc.label} is on.` };
         const step = String(last).replace(/\s*…\s*$/, '');
+        // A whole sentence is the plugin's own reason (the SVG tracer's "it needs vLLM, …"), said as one, not as a step
+        // (review 2026-12-03: the panel read "…section first.: SVG tracer did not come up — see the farm log.").
+        if (/[.!?]$/.test(step)) return { ok: false, error: `${svc.label} did not come up: ${step}` };
         return { ok: false, error: `${step ? `${step}: ` : ''}${svc.label} did not come up — see the farm log.` };
     }, { plugin: svc.id });
 }

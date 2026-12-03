@@ -5295,6 +5295,14 @@ test('PLUGIN_PROGRESS: a failed install ends the job red, naming the step that f
     const end = jobs.jobView();
     assert.deepEqual([end.done, end.ok], [true, false]);
     assert.equal(end.error, 'Installing Laya 0.3.20: Classify (Laya) did not come up — see the farm log.', `the step that failed, then the farm log: ${end.error}`);
+    // A plugin that says WHY (a whole sentence: the SVG tracer's install) ends on that reason (review 2026-12-03).
+    const jobs2 = makeJobs({ logger: { ok() {}, err() {}, step() {}, warn() {} } });
+    pluginToggle(jobs2, { id: 'svg', label: 'SVG tracer', pid: null, installed: () => false }, true, {}, async (on, progress) => {
+        progress('it needs vLLM, installed from the panel’s vLLM section first.', null);
+        return { ok: false, error: 'SVG tracer did not come up — see the farm log.' };
+    });
+    await new Promise((res) => setTimeout(res, 10));
+    assert.equal(jobs2.jobView().error, 'SVG tracer did not come up: it needs vLLM, installed from the panel’s vLLM section first.');
 });
 
 test('PLUGIN_PROGRESS: pip’s raw progress lines become a file, its bytes, and the install phase; pipInstall passes them on', async () => {

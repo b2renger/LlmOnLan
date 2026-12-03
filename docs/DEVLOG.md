@@ -48,6 +48,19 @@ commit so the history records that a feature was tested + documented before it w
 - **L8, fixed (02:37):** the tracer's gate told a waiting picture its place once, on arrival; now each waiter hears its
   new place when the queue moves. The gate test checks it, its read raced with a timer (on the old gate it failed in 3 s;
   the first version, a bare read, waited 5 minutes for the server's own timeout). Farm 314 passed, exit 0.
+- **The class rehearsal (02:41–02:52):** a first try stopped at `mklink /J` (the sidecar path given with forward
+  slashes; a Windows path works). Then twice, 2 clients, 3 min, the GPU held by ComfyUI (89.9–94.9 GB of 97.9 used):
+  0 farm moves, no *keeps exiting*, `sealHeard` 0 both times; the first ready at 52.4 / 36.6 s, first chats 39.2 /
+  37.9 s (a first start, as n° 24's first, 49.6 / 33.8 s); the second ready at 35.5 / 17.3 s, first chats 21.8 / 18.2 s
+  (n° 24's second: 36.1 / 20.1, 22.2 / 20.6). `docs/spike/results/rehearsal-2026-12-030147-2c.json` and `-030152-`.
+  n° 24's unpacked sidecar reused: Open WebUI 0.13.3, bundle rev 2, no commit under `sidecar/` between v0.2.23 and
+  v0.2.24.
+- **L9, fixed (02:55), found walking a scratch farm** (`n25/farm`, beacon off, ports 4290/41990, vLLM root
+  `lol-vllm-scratch-none`, an Ollama on 11500 with no model): the tracer's Enable on a farm without vLLM ended "it needs
+  vLLM, installed from the panel’s vLLM section first.: SVG tracer did not come up — see the farm log."; `pluginToggle`
+  now says a whole sentence as the reason ("SVG tracer did not come up: it needs vLLM, …"), read back from the restarted
+  scratch farm. Its file kept `svg.enabled: false`. The scratch farm and its Ollama stopped (02:55), nothing on their
+  ports; the live farm's Ollama (pid 41872) untouched. Farm 314 passed, exit 0.
 
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 

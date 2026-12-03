@@ -6,8 +6,8 @@
 (`f5937af` to `5d1a172`, built by day and never reviewed). The area in depth, in rotation after LOL Vibe and the IDE:
 **the Computer**, safety first.*
 
-**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 6 low (L1, L2, L5, L6, L7, L8 fixed;
-L3, L4 filed in the plans), 7 questions. Started 02:00, written at 02:31.
+**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 7 low (L1, L2, L5, L6, L7, L8, L9
+fixed; L3, L4 filed in the plans), 7 questions. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
 fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
@@ -84,6 +84,13 @@ are served to the network · open, the owner's decision.**
   to ~110 s, two at once). Now each waiter hears its new place when one ahead starts or leaves (`moved()`); the Trace
   box already repaints on every such line. The gate test: the second waiting hears "waiting":1 once a running one
   gives up; on the old gate it fails in 3 s (its read raced with a timer: a bare read waited 5 minutes).
+- **L9 · the panel's sentence when the SVG tracer cannot install · fixed (02:55, found walking a scratch farm).** On a
+  farm without vLLM, *Plugins ▸ SVG tracer ▸ Enable* ended its job red with "it needs vLLM, installed from the panel’s
+  vLLM section first.: SVG tracer did not come up — see the farm log.": `ensureSvg` alone reports its reason through
+  `progress`, and `pluginToggle` (`commands/up.js`) wraps the last message as a step. A whole sentence is now said as
+  the reason: "SVG tracer did not come up: it needs vLLM, installed from the panel’s vLLM section first." (read back
+  from the restarted scratch farm's panel); a step keeps "<step>: X did not come up — see the farm log." Test: the
+  PLUGIN_PROGRESS failed-install test, both forms. The file keeps `svg.enabled: false` after a failed Enable (checked).
 - **L7 · `context/farm.md:115`, what vLLM's Automatic memory keeps · fixed.** It named OCR's and document search's
   shares, not speech to text's 2 GB on the GPU nor the tracer's 10 GB (up.js `pluginReserves`).
 
@@ -142,8 +149,9 @@ are served to the network · open, the owner's decision.**
 
 ## Not done
 
-- **Pass 3 on a scratch farm:** the panel's Plugins row for the tracer was read in code and through the panel test's
-  render, not walked in a running panel.
+- **Pass 3 on a scratch farm, in part:** a scratch farm (beacon off, its own ports, a vLLM root that does not exist)
+  was walked through its panel API for the tracer's Enable on a farm without vLLM (L9); the panel page itself was not
+  looked at in a browser, and no farm with vLLM was walked (the GPU held).
 - **The tracer's whole run, the lifecycle suite's step 24:** the GPU held by ComfyUI (the session watched for it).
 - **The `%TEMP%` sweep the owner allowed** (DECISIONS 2026-12-02 09:47): auto mode refused the delete; not worked
   around (the summary asks).
