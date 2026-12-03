@@ -219,7 +219,7 @@ function createGate({ key, vllmUrl, state, log = () => {}, fetchFn = fetch, tick
     let running = 0; const waiting = [];
     const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
     const release = () => { const next = waiting.shift(); if (next) next(); else running--; };
-    const server = http.createServer(async (req, res) => {
+    const handle = async (req, res) => {
         const url = new URL(req.url, 'http://gate');
         if (req.method === 'GET' && url.pathname === '/health') {
             return state.up ? json(res, 200, { ok: true }) : json(res, 503, state.error ? { error: state.error } : { loading: true });
@@ -296,8 +296,12 @@ function createGate({ key, vllmUrl, state, log = () => {}, fetchFn = fetch, tick
             if (!res.writableEnded) res.end();
             log(`trace ${kind}: ${outcome}, ${tokens} tokens, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
         }
-    });
-    return server;
+    };
+    // A throw would end the gate for everyone (review 2026-12-03 H1: a bad URL with no key, or a client hanging up
+    // mid-upload, did): answered when it still can be, else closed. A slot is only held inside the try above.
+    return http.createServer((req, res) => handle(req, res).catch(() => {
+        if (!res.headersSent) json(res, 400, { error: 'bad request', code: 'request' }); else res.end();
+    }));
 }
 
 // Why the tracer cannot start on this card now, or null: its share, document reading's and the farm's safety margin

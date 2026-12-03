@@ -3340,6 +3340,18 @@ test('svg gate: the key, a picture\'s type and size, the kind picks the sampling
         out = await ndjson(await post());
         assert.ok(out[out.length - 1].svg, 'the slots are free again');
         assert.ok(lines.length > 0 && lines.every((l) => !/png!|cG5nIQ|<svg|<rect/.test(l)), 'its log: counts and seconds only');
+        // A bad request line (no key needed) and a client hanging up mid-upload: answered or closed, never the gate's
+        // end (review 2026-12-03 H1: each one ended the process, so its vLLM restarted for everyone).
+        const raw = (text, then = () => {}) => new Promise((resolve) => {
+            const s = require('net').connect(gate.address().port, '127.0.0.1', () => { s.write(text); then(s); });
+            let got = ''; s.on('data', (d) => { got += d; }); s.on('close', () => resolve(got)); s.on('error', () => resolve(got));
+        });
+        assert.match(await raw('GET //[ HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'), /^HTTP\/1\.1 400/, 'a bad URL: 400');
+        await raw('POST /trace HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer k\r\nContent-Type: image/png\r\nContent-Length: 100000\r\n\r\n' + 'x'.repeat(500), (s) => setTimeout(() => s.destroy(), 50));
+        await settle();
+        assert.equal((await fetch(`${base}/health`)).status, 200, 'the gate is still there');
+        out = await ndjson(await post());
+        assert.ok(out[out.length - 1].svg, 'and still traces');
         // The pieces.
         assert.equal(svgMod.looping('ab'.repeat(600)), true);
         assert.equal(svgMod.looping(Array.from({ length: 300 }, (_, i) => `<rect x="${i}"/>`).join('')), false);

@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
+
+- **H1, fixed (02:03):** the SVG gate's request handler was `async` with nothing catching it. Two requests ended the
+  process (so its vLLM restarted for everyone): `GET //[ HTTP/1.1` with **no key** (`new URL` throws "Invalid URL")
+  and a client hanging up mid-upload (`for await (… of req)` throws "aborted", ECONNRESET). Proved with two probes
+  on Node 26.13 and on Electron 45's Node 24.22.3 (the Farm app's), both exit 1. Now `createServer` catches the
+  handler: a 400 when it can still answer, else the request closes; a slot is only held inside the handler's own
+  try/finally. The farm's other servers already guard both (`bus.js:390`, `selfServer.js` `readJson`). The svg gate
+  test sends both over a raw socket and checks the gate answers and traces after: it ended the suite before the fix,
+  313 passed after.
+
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 
 The owner (18:01): "1 comfy closed, 2 yes, 3 yes" (DECISIONS). Built (106b6e1): `svg.noRoom()`, the gate's start
