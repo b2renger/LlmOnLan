@@ -58,6 +58,7 @@ The owner released these builds for a phase of human testing (2026-11-09): ★ m
 | 8 | Released 2026-12-01: client v0.2.23 and farm-v0.0.57 (night n° 23) | client: **A33**, **A34**, and A31's step 0 hint (Preferences ▸ Assistant tools: Blender Lab's page and its two drags, 1 min); Farm app: **J23** (after the Spark workflow's run; Document search's first install as a job was run on a scratch farm, DEVLOG 2026-12-01) | about 25 min, + the downloads | a picture to a page and Annotate, the coding agent's two picture paths (both `privacy.md` lines in, the owner's yes 2026-11-27 and 2026-12-01); llama.cpp b12774 and LiteLLM 1.108.19; Document search's first install as a job; the Classify cap from the farm |
 | 9 | Released 2026-12-01: farm-v0.0.58 (the Spark's vLLM fix) | Farm app on spark-59f9: **L5** | about 10 min, + the update | every switch to vLLM on the Spark failed on farm-v0.0.57; fixed and checked on the Spark with a scratch farm, never from the released app. On the PRO 6000 the update stops vLLM like any quit (`lol down`, vLLM included: `farm-app/src/main/index.ts:308`), and it starts again (~2 min); its command line is unchanged on a discrete GPU, so a vLLM still running when the farm starts is kept, not restarted. Seen by the session 2026-12-02 03:22: 0.0.58 started, vLLM without `--gpu-memory-utilization` |
 | 10 | Released 2026-12-02: client v0.2.24 (night n° 24) | **A35** (a click on LOL Vibe's reply notification: minimized, behind another window, from the notification centre), **A31** again (mcpo 0.0.21: the Blender tools set themselves up once more at the first switch-on, then the same steps) | about 15 min, outside "Do not disturb" hours, with Blender for A31 | D-C7 checked by the session on a dev client, not with a real toast click (none was drawn at 02:10); mcpo 0.0.21 run in scratch, never with a Blender; LOL Vibe now follows a farm switch at once with Open WebUI (D-C3's first half: 0.2–0.5 s instead of 3–3.6 s, measured by the session in a dev client; nothing a person is asked to check); the rest of the night (the batch queue, `explain()` and `cycle` removed, one door to main) has nothing a person sees |
+| 11 | Not released: the SVG tracer and night n° 25's review fixes (`main`) | **A36** (the Trace box on the PRO 6000: the panel switch, a farm restart, a drawing, a photo, a saved .svg, Stop), **A37** (a paste from Word or Excel in a project chat, on the installed client) | about 25 min; A36 needs the GPU free (ComfyUI's server ended) | A36: the tracer has never run whole on the PRO 6000, its sessions found ComfyUI on the card; A37: settles the review's question 7 (is a pasted text lost?) |
 
 **Proposed off the ★:** I5 (the MiniLM path is the fallback of a folder that never met document search); J1 (vLLM has
 been installed on the PRO 6000 since about 2026-10-12, how is not recorded: the owner's question 12); J2–J4
@@ -666,6 +667,20 @@ picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 
 *Expect:* step 1 ends with the tracer up (or the sentence, then up after the restart); step 2 draws the chart in a few
 seconds, its text real text; step 3 in up to two minutes, a recognisable drawing; step 4 a file whose shapes and words
 can be selected and edited one by one; step 5 the box stopped at once, *Stopped.*, and the next run starts at once.
+- [ ] Done · Found:
+
+### A37 A paste of text that also carries a picture, in a project chat (review 2026-12-03, question 7)
+*Proves:* whether text copied from Word or Excel and pasted in a chat tied to a project arrives as text. Checked
+without you (DEVLOG 2026-12-03): the code takes any picture on the clipboard and cancels the paste
+(`ui/project-panel.mjs:204-209`): a clipboard with text and a picture keeps only the picture. Not known: whether Word
+and Excel put a picture beside the text on this computer (they are known to; pasting Excel cells into a GitHub comment
+uploads an image). *Needs:* the installed client (v0.2.23 or later), Word or Excel, 2 minutes. *Was:* new (2026-12-03).
+1. LOL Vibe ▸ a chat tied to a project (or **Project** ▸ a new project).
+2. In Word, select a sentence, Ctrl+C; in the chat's message box, Ctrl+V.
+3. The same with two cells copied from Excel.
+
+*Expect (what the code suggests):* the text does not appear; a sentence naming `refs/….jpg` does, and the project's
+Files list a new picture. If the text arrives as text, write *text kept*: question 7 closes with no change.
 - [ ] Done · Found:
 
 ### A10 Code, pictures and files
