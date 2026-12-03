@@ -72,6 +72,32 @@ export default [
             live = await parts(h);
             h.eq(live[tr].state, 'done', `traced as a photo: ${live[tr].error}`);
             h.assert(/mock photo \d+ bytes/.test(String(live[tr].value.data)), 'the farm was told it is a photo');
+
+            // Stop while the farm draws (HUMAN_TESTS A36 step 5; COMPUTER_STOP_PLAN): the run ends at once, cancelled,
+            // and the next Run all traces again.
+            await h.mock.state({ svgSlowMs: 20000 });
+            await h.computer.set(tr, { kind: 'drawing' });   // a change, so Run all has a box to run
+            await h.eval(() => {
+                window.__k31 = null;
+                Promise.resolve(window.LolComputer.debug.computer.run({})).then((r) => { window.__k31 = r; }, (e) => { window.__k31 = { error: String((e && e.message) || e) }; });
+                return true;
+            });
+            // The box's live line says the farm is drawing: the picture went, the farm holds the request.
+            await h.waitFor(() => {
+                const el = document.querySelector('#lolcomputer .graph-part[data-type="trace"] .graph-trace-note');
+                return el && /drawing/.test(el.textContent || '') ? true : null;
+            }, { timeout: 10000 });
+            const stopAt = Date.now();
+            await h.computer.stop();
+            const stopped = await h.waitFor(() => (window.__k31 === null ? null : window.__k31), { timeout: 10000 });
+            const took = Date.now() - stopAt;
+            h.eq(stopped.cancelled, true, `Stop ended the run: ${JSON.stringify(stopped).slice(0, 200)}`);
+            h.assert(took < 1000, `at once: ${took} ms after Stop, not after the farm's 20 s`);
+            await h.mock.state({ svgSlowMs: 0 });
+            await h.computer.run({});
+            await settled(h);
+            live = await parts(h);
+            h.eq(live[tr].state, 'done', `and the next Run all traces: ${live[tr].error}`);
         },
     },
 ];

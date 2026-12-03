@@ -101,6 +101,13 @@ commit so the history records that a feature was tested + documented before it w
   synchronously on Stop, the sandbox guest resolves on abort and `withGuest` is a FIFO chain, the ask lane releases
   its slot in a `finally` as its fetch aborts. **M3's first line** carries its condition: web search is off by default,
   the globe button turns it on for a chat (`owui-contract.md`).
+- **The next human tests made sure (04:31–04:35):** A35 checked against `ui/notify.mjs` (title, body, the click opening
+  that chat) and now says when a notification comes (over 8 s, not in front, the toggle on); A31's client is v0.2.24
+  and its step 1 the set-up after that update (its expected *Test connection* sentence matches `app.js:300-303`);
+  A36's step 2 path (*＋ Think ▸ Trace*, *Run all*) holds, step 5 now quotes the run bar's *Stopped. Finished boxes kept
+  their answers.*, and the harness plays it: the mock tracer takes `svgSlowMs` (a pause cut short when the client
+  hangs up) and `k31-trace` presses Stop while the farm draws: cancelled, under a second, the next Run all traces
+  (1 passed; a first try ran nothing, the box was up to date). A37 was written tonight from the code.
 - **`discovery.md` and `design.md` checked whole (04:20–04:26):** a `search` explorer; `discovery.md` 44 claims, 42
   matched: the least-busy pick skips a locked farm with no *stored* password, and the chosen farm's is verified after
   (`index.ts` `farmUsable`, was "a verified stored password"); the 192.168.1 fallback of a machine with no IPv4 is an

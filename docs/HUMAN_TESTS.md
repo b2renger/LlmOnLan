@@ -651,7 +651,7 @@ Computer's **Trace** box. Checked without you (DEVLOG 2026-12-02): Unlimited-SVG
 (RESULTS, *Unlimited-SVG*: drawings in 1.3–2.6 s, photos in 17–110 s at the photo setting); the plugin driven for real
 from a trial root (`docs/spike/runs/svg_trace/plugin_run.js`): with ComfyUI holding the card it refused with its
 sentence and left nothing in WSL; the gate against a fake vLLM (farm suite); the box in a real client against the mock
-farm (harness `k31-trace`). **Not checked:** the panel's switch on the live farm (its download into production's vLLM
+farm (harness `k31-trace`: steps 2, 3 and, since 2026-12-03, 5, a Stop while the farm draws ending the run at once). **Not checked:** the panel's switch on the live farm (its download into production's vLLM
 root) and a whole farm restart with it on. *Needs:* the Farm app release after farm-v0.0.58 and the client release
 after v0.2.24, the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
 picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 minutes. *Was:* new (2026-12-02).
@@ -670,7 +670,8 @@ picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 
 
 *Expect:* step 1 ends with the tracer up (or the sentence, then up after the restart); step 2 draws the chart in a few
 seconds, its text real text; step 3 in up to two minutes, a recognisable drawing; step 4 a file whose shapes and words
-can be selected and edited one by one; step 5 the box stopped at once, *Stopped.*, and the next run starts at once.
+can be selected and edited one by one; step 5 the run ends at once (within a tenth of a second), the run bar says *Stopped. Finished boxes kept their
+answers.*, and the next **Run all** starts at once.
 - [ ] Done · Found:
 
 ### A37 A paste of text that also carries a picture, in a project chat (review 2026-12-03, question 7)

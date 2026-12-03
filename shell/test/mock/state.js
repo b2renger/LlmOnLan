@@ -73,6 +73,7 @@ function defaults() {
         // SVG_TRACE_PLAN: the SVG tracer at POST /svg/trace (a scenario sets `svg`); `svgDown` answers 503 (starting).
         svg: null,
         svgDown: false,
+        svgSlowMs: 0,   // > 0: the tracer pauses that long before its SVG, cut short when the client hangs up (a Stop mid-trace)
         ocrPages: null,              // force the page count of every PDF
         ocrDelayMs: null,            // per-page delay override (default 200 ms, capped at 3 s)
     };

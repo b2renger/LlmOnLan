@@ -123,6 +123,13 @@ async function svgMock(req, res, store, url) {
     const kind = /[?&]kind=photo(&|$)/.test(String(url || '')) ? 'photo' : 'drawing';
     res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
     res.write(JSON.stringify({ tokens: 7 }) + '\n');
+    if (Number(s.svgSlowMs) > 0) {
+        const gone = await new Promise((resolve) => {
+            const t = setTimeout(() => resolve(false), Number(s.svgSlowMs));
+            res.on('close', () => { clearTimeout(t); resolve(true); });
+        });
+        if (gone) return;
+    }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40"><rect width="120" height="40" fill="#2e75b6"/><text x="4" y="26" fill="#fff">mock ${kind} ${body.length} bytes</text></svg>`;
     res.end(JSON.stringify({ svg, tokens: 42, seconds: 0.1, kind }) + '\n');
 }
