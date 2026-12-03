@@ -45,6 +45,9 @@ commit so the history records that a feature was tested + documented before it w
 - **Refused:** the `%TEMP%` sweep the owner allowed (80 `lol-*`/`dsh-*` folders older than a day): auto mode's
   classifier refused `Remove-Item`; not worked around.
 - The review: [SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md).
+- **L8, fixed (02:37):** the tracer's gate told a waiting picture its place once, on arrival; now each waiter hears its
+  new place when the queue moves. The gate test checks it, its read raced with a timer (on the old gate it failed in 3 s;
+  the first version, a bare read, waited 5 minutes for the server's own timeout). Farm 314 passed, exit 0.
 
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 

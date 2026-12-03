@@ -215,10 +215,12 @@ function sameKey(given, key) {
 // The gate's HTTP server. `state` = {up, error} (the start's), `vllmUrl` = http://127.0.0.1:<relay>. Testable alone,
 // against a fake vLLM. `log(line)`: counts and seconds only.
 function createGate({ key, vllmUrl, state, log = () => {}, fetchFn = fetch, tickMs = 1000 }) {
-    // Slots: a request that ends hands its slot straight to the first one waiting (no gap a newcomer could take).
-    let running = 0; const waiting = [];
+    // Slots: a request that ends hands its slot straight to the first one waiting (no gap a newcomer could take), and
+    // each one still waiting hears its new place (review 2026-12-03: "8 ahead" stayed frozen while the queue moved).
+    let running = 0; const waiting = [];   // {go, tell}
     const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
-    const release = () => { const next = waiting.shift(); if (next) next(); else running--; };
+    const moved = () => waiting.forEach((w, i) => w.tell(i + 1));
+    const release = () => { const next = waiting.shift(); if (next) { next.go(); moved(); } else running--; };
     const handle = async (req, res) => {
         const url = new URL(req.url, 'http://gate');
         if (req.method === 'GET' && url.pathname === '/health') {
@@ -243,9 +245,9 @@ function createGate({ key, vllmUrl, state, log = () => {}, fetchFn = fetch, tick
         if (running >= AT_ONCE) {
             send({ waiting: waiting.length + 1 });
             const turn = await new Promise((resolve) => {
-                const go = () => resolve(true);
-                waiting.push(go);
-                ac.signal.addEventListener('abort', () => { const i = waiting.indexOf(go); if (i >= 0) { waiting.splice(i, 1); resolve(false); } }, { once: true });
+                const w = { go: () => resolve(true), tell: (n) => send({ waiting: n }) };
+                waiting.push(w);
+                ac.signal.addEventListener('abort', () => { const i = waiting.indexOf(w); if (i >= 0) { waiting.splice(i, 1); moved(); resolve(false); } }, { once: true });
             });
             if (!turn) { log('trace: gone while waiting'); return; }
         } else running++;

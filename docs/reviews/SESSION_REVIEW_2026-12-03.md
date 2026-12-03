@@ -6,8 +6,8 @@
 (`f5937af` to `5d1a172`, built by day and never reviewed). The area in depth, in rotation after LOL Vibe and the IDE:
 **the Computer**, safety first.*
 
-**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 5 low (L1, L2, L5, L6, L7 fixed; L3, L4
-filed in the plans), 6 questions. Started 02:00, written at 02:31.
+**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 6 low (L1, L2, L5, L6, L7, L8 fixed;
+L3, L4 filed in the plans), 6 questions. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
 fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
@@ -79,6 +79,11 @@ are served to the network · open, the owner's decision.**
 - **L6 · the farm suite's last line hid a failure · fixed.** "313 passed" printed over a FAIL (exit 1), and this review
   read it as all well once. It ends "…, N FAILED" now (a forced failure printed "0 passed, 1 FAILED"). The harness and
   the unit runner already counted failures. *Not checked:* whether a count an earlier session quoted hid one.
+- **L8 · the tracer's queue told a waiting picture its place once · fixed (02:37).** `createGate` sent `{waiting: n}` on
+  arrival only, so a box read "Waiting for the farm: 8 ahead of this one" for minutes while the queue moved (photos up
+  to ~110 s, two at once). Now each waiter hears its new place when one ahead starts or leaves (`moved()`); the Trace
+  box already repaints on every such line. The gate test: the second waiting hears "waiting":1 once a running one
+  gives up; on the old gate it fails in 3 s (its read raced with a timer: a bare read waited 5 minutes).
 - **L7 · `context/farm.md:115`, what vLLM's Automatic memory keeps · fixed.** It named OCR's and document search's
   shares, not speech to text's 2 GB on the GPU nor the tracer's 10 GB (up.js `pluginReserves`).
 

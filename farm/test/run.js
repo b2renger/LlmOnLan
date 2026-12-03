@@ -3332,6 +3332,18 @@ test('svg gate: the key, a picture\'s type and size, the kind picks the sampling
         assert.equal((await post()).status, 429, 'past 2 + 8: busy');
         const firstWaiting = await held[2].body.getReader().read();
         assert.match(Buffer.from(firstWaiting.value).toString(), /"waiting":1/);
+        // The queue moves (one running gives up): the second waiting hears it is first now (review 2026-12-03).
+        const r3 = held[3].body.getReader();
+        let heard = Buffer.from((await r3.read()).value).toString();
+        assert.match(heard, /"waiting":2/);
+        acs[0].abort();
+        for (const until = Date.now() + 2000; !/"waiting":1/.test(heard) && Date.now() < until;) {
+            // Raced with a timer: on a gate that never tells, a bare read waits for the server's own timeout (5 min).
+            const { value, done } = await Promise.race([r3.read(), new Promise((r) => setTimeout(() => r({ done: true }), Math.max(1, until - Date.now())))]);
+            if (done) break;
+            heard += Buffer.from(value).toString();
+        }
+        assert.match(heard, /"waiting":1/, 'a waiting picture hears its new place');
         const before = closedEarly;
         for (const ac of acs) ac.abort();
         await settle();
