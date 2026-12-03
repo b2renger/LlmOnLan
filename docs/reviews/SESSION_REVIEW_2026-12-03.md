@@ -6,8 +6,8 @@
 (`f5937af` to `5d1a172`, built by day and never reviewed). The area in depth, in rotation after LOL Vibe and the IDE:
 **the Computer**, safety first.*
 
-**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 9 low (L1, L2, L5, L6, L7, L8, L9
-fixed in the review; L4 fixed after it from its plan; L3 filed, the next night's objective), 7 questions. Started 02:00, written at 02:31.
+**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 10 low (L1, L2, L5–L10 fixed; L4
+fixed after the review from its plan; L3 filed, the next night's objective), 7 questions. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
 fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
@@ -93,6 +93,10 @@ are served to the network · open, the owner's decision.**
   the reason: "SVG tracer did not come up: it needs vLLM, installed from the panel’s vLLM section first." (read back
   from the restarted scratch farm's panel); a step keeps "<step>: X did not come up — see the farm log." Test: the
   PLUGIN_PROGRESS failed-install test, both forms. The file keeps `svg.enabled: false` after a failed Enable (checked).
+- **L10 · the Trace box's example said "a File box saves it as .svg" · fixed (03:36).** A File box saves to
+  `out/value.md` until a person names the file (`graph/parts/file.mjs:24` `DEFAULT_PATH`); the example's output line and
+  its second tip (`computer/examples/think.mjs:159, 162`) and HUMAN_TESTS A36 step 4 now say to name it
+  `out/trace.svg`. Lint 0; the examples' tests pass.
 - **L7 · `context/farm.md:115`, what vLLM's Automatic memory keeps · fixed.** It named OCR's and document search's
   shares, not speech to text's 2 GB on the GPU nor the tracer's 10 GB (up.js `pluginReserves`).
 

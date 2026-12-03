@@ -156,10 +156,10 @@ export const THINK = [
     needsFarm: 'one with the SVG tracer plugin, off by default (about 10 GB of the farm’s GPU): its operator turns it on in the farm panel.',
     what: 'Redraws a picture as an SVG you can edit: shapes, colours and real text, in groups named by what they are. The farm’s SVG tracer (Baidu’s Unlimited-SVG) draws it; the farm keeps neither the picture nor the SVG.',
     inputs: [['picture', 'an Image box: a drawing, a chart, a diagram, a plan, a logo, a worksheet — or a photo']],
-    output: 'Text: the SVG. An SVG Preview draws it; a File box saves it as .svg.',
+    output: 'Text: the SVG. An SVG Preview draws it; a File box saves it, under a name ending in .svg.',
     howto: [
       'Drop a picture on the Image box and press Run all. A drawing comes back in a few seconds. For a photo, choose “A photo” on the Trace box: it takes up to two minutes.',
-      'Wire it to a File box to keep the .svg — for a laser cutter, a plotter or a slide.',
+      'Wire it to a File box and name the file out/trace.svg (it says out/value.md until you do) to keep the .svg — for a laser cutter, a plotter or a slide.',
       'An SVG is text a model can change: wire it into an Instruction, “Make the bars green”, and on into the Preview.',
     ],
     parts: [

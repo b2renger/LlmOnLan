@@ -91,6 +91,8 @@ commit so the history records that a feature was tested + documented before it w
   passed, 0 failed, lint 0; the whole harness **430 passed, 0 failed** (03:16–03:33). computer.md says how Stop works.
 - **`context/computer.md` fact-checked whole (03:16–03:27):** a `search` explorer, 92 claims, 88 matched; one wrong (a
   template's name, corrected), three flagged but true (measured timings; the farm's Classify routing).
+- **L10, fixed (03:36):** the Trace box's example told people "a File box saves it as .svg", and A36 step 4 to "open the
+  `.svg`"; a File box writes `out/value.md` until it is given a name. Both now say to name it `out/trace.svg`.
 - **Tools (03:08):** [TOOL_UPDATES_2026-12-03](research/TOOL_UPDATES_2026-12-03.md): Electron 45.6.0 and
   python-build-standalone 20261201 (OpenSSL 3.5.10, a security patch, Low) worth their apps' next releases.
 

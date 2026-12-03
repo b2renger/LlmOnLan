@@ -661,7 +661,8 @@ picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 
 2. A laptop: Computer ▸ ＋ *Think* ▸ **Trace**, then its **?**: the example opens (an Image, the Trace box, a Preview).
    Drop the chart screenshot on the Image box, **Run all**.
 3. On the box, choose *A photo*; drop the phone photo; **Run all**. The box's line says the tokens as they come.
-4. Wire the Trace box into a **File** box; run; open the `.svg` in a browser and in Inkscape (or Illustrator).
+4. Wire the Trace box into a **File** box and name its file `out/trace.svg` (it says `out/value.md` until you do); run;
+   open the `.svg` in a browser and in Inkscape (or Illustrator).
 5. Run the photo again and press **Stop** while it draws.
 
 *Expect:* step 1 ends with the tracer up (or the sentence, then up after the restart); step 2 draws the chart in a few
