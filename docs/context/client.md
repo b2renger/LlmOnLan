@@ -17,7 +17,7 @@
   `http://127.0.0.1:0/v1`, so an upload fails, nothing is indexed with another model, and a toast says why); a folder
   MiniLM had indexed is told once to press Reindex (Admin Panel ▸ Settings ▸ Documents) — the app never calls the
   admin API; presence heartbeats to the farm (`POST
-  /lol/client-ping` every 10 s: id/hostname/platform/version/idleSec); Blender/mcpo assistant tools are
+  /lol/client-ping` every 10 s: id, name (the hostname), platform, version, idleSec); Blender/mcpo assistant tools are
   **opt-in** (off by default since v0.1.24; a farm recommendation can enable them for non-explicit users).
   **Three surfaces**, picked by the topbar's segmented control (Open WebUI · LOL Vibe · Computer; the last
   choice is remembered in `localStorage['lol:view']`): OWUI; **LOL Vibe** (`renderer/chat/main.mjs` + modules
@@ -192,7 +192,7 @@
   legacy `npm test` = `e2e.js` drives the real app against a beaconing mock — a spare box only (Electron's
   single-instance lock and the owner's real DATA_DIR make it unsafe on a box with a client open). **The class rehearsal**
   (CLASS_REHEARSAL_PLAN step 1, 2026-11-19): `REH_SIDECAR=<a released Open WebUI sidecar> node test/rehearsal/run.js
-  [--clients 2] [--minutes 5] [--outage 20/40]` runs two scratch farms (beacons off) and N windowless clients
+  [--clients 2] [--minutes 6] [--outage 20/40]` runs two scratch farms (beacons off) and N windowless clients
   (`test/rehearsal/client.cjs`: the compiled discovery, `farmSelect` and Open WebUI supervisor, Electron stubbed; the
   wiring of `index.ts` mirrored), with a relay that sends the beacons by unicast to 127.0.0.1 and a lossy `/lol/self`
   proxy that silences one farm; `REH_BUILD` drives another release's build (a worktree). Sealed on 127.0.0.1: the office
@@ -254,7 +254,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   frozen lists, never copied from storage; the box types it may name come from the Computer's parts registry, read when
   the button is pressed, so counts stored before a restart still show), saved through `ui/transfer.mjs` `download`. Nothing is sent.
 - **About** — the app and Open WebUI versions, "Check for chat-engine update" (a staged sidecar update,
-  applied on relaunch), and explicit "Powered by Open WebUI" attribution + link.
+  applied on relaunch), and explicit "powered by Open WebUI" attribution + link (Preferences ▸ About).
 
 Model selection is intentionally **not** here — the served catalog lives farm‑side (lol.config.json, the
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat

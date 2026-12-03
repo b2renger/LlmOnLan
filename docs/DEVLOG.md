@@ -101,6 +101,13 @@ commit so the history records that a feature was tested + documented before it w
   synchronously on Stop, the sandbox guest resolves on abort and `withGuest` is a FIFO chain, the ask lane releases
   its slot in a `finally` as its fetch aborts. **M3's first line** carries its condition: web search is off by default,
   the globe button turns it on for a chat (`owui-contract.md`).
+- **`client.md` and `owui-contract.md` checked whole (04:08–04:15):** a `search` explorer each, every point checked by
+  hand. `client.md`: about 130 claims, about 120 matched; fixed: the heartbeat's key is `name` (the hostname), the
+  rehearsal's default 6 minutes, "powered by Open WebUI" (Preferences ▸ About); not wrong: "≈ 700 ms" (the editor's
+  250 ms plus the page's 450), the CSP's "must carry" (a minimum). `owui-contract.md`: about 70 claims; fixed: "No DB
+  poking" now says the database is copied or moved as a whole file and never opened (`keepDbBeforeEngine`, the repair;
+  no SQLite in `shell/src`), the 0.11.4 note in the past tense, and openwebui.com's *Community* share among the pages
+  that open in an app window (`index.ts:712-715`).
 - **`privacy.md` checked whole (03:35–03:42):** a `search` explorer, 40 claims (26 matched, 4 flagged, 10 not traced)
   and the senders it does not name; each point checked by hand. **L11 fixed:** `lol install` started `ollama serve`
   (detached, so `lol up` serves from it) without `OLLAMA_NO_CLOUD`; now set, and a farm test holds every `ollama serve`
