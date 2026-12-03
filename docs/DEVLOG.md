@@ -108,6 +108,12 @@ commit so the history records that a feature was tested + documented before it w
   their answers.*, and the harness plays it: the mock tracer takes `svgSlowMs` (a pause cut short when the client
   hangs up) and `k31-trace` presses Stop while the farm draws: cancelled, under a second, the next Run all traces
   (1 passed; a first try ran nothing, the box was up to date). A37 was written tonight from the code.
+- **n° 26's panel walk tried (05:13–05:15), not done:** a scratch farm up, the tracer's Enable failed on purpose, then
+  an offscreen Electron script (`scratchpad/n25/panelshot.cjs`, the token in `localStorage` `lolAdminToken`) to
+  photograph the panel: the Farm app's `electron.exe` started from Git Bash exits 127, from PowerShell's
+  `Start-Process` -1, with nothing on stdout or stderr even with `ELECTRON_ENABLE_LOGGING`; not chased further. The
+  harness starts the same Electron through its own launcher (`test/chat-harness/run.js`): the route for n° 26. The
+  scratch farm and its Ollama stopped; nothing on their ports; no electron.exe left.
 - **The last never-run ★ tests (05:05–05:10):** K14, K15, A24, K16, A28, J17, J23 by a `search` explorer, checked by
   hand: K15 had Q6's two traps (*Apply Balanced* is inside the open review; the card shows an *in use* badge, not
   "· in use"), fixed. Not wrong: A28's `owui-data/broken-…` (the default data folder is `owui-data`, `paths.ts`),
