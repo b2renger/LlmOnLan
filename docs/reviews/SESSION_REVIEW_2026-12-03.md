@@ -7,7 +7,7 @@
 **the Computer**, safety first.*
 
 **In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 6 low (L1, L2, L5, L6, L7, L8 fixed;
-L3, L4 filed in the plans), 6 questions. Started 02:00, written at 02:31.
+L3, L4 filed in the plans), 7 questions. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
 fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
@@ -102,6 +102,13 @@ are served to the network · open, the owner's decision.**
    line drawing as clean? At the real run, the same chart both ways.
 6. **The instance's own log** (`logs/svg.log`): the privacy claim was checked on the trial's `logs/vllm.log` only (below);
    scan the instance's at the real run.
+7. **A paste of text that also carries a picture**, in a chat tied to a project (`ui/project-panel.mjs:204-209`): the
+   hand-over takes the picture and `preventDefault()` drops the text (proved on the code path: `n25/paste-both.mjs`,
+   `filesIn` takes 1 file from text/plain + text/html + image/png; no test covers both together). Excel, Word and
+   PowerPoint are known to put a picture of the selection beside its text (pasting Excel cells into a GitHub comment
+   uploads an image): not tried here, it would need the owner's clipboard. Check: paste a Word paragraph into a
+   project chat. If the text is lost, let a paste with `text/plain` keep its text (a screenshot and a browser's Copy
+   image carry none).
 
 ## Checked and found sound (not to redo)
 

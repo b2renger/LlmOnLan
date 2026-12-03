@@ -562,6 +562,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - L4: Stop waits for a box whose request ignores the signal: Fetch up to 15 s (`io.ts` `FETCH_TIMEOUT_MS`), a Home
     read 8 s, a Send 5 s (the runner awaits each part, `graph/runner.mjs:911`; a probe ended 1,450 ms after Stop on a
     1.5 s part). Either the runner races a part against the abort, or the IPC doors take a cancel id.
+- **LOL Vibe, a paste of text with a picture** (review 2026-12-03 question 7): in a chat tied to a project, a paste
+  that carries text and a picture keeps only the picture (`ui/project-panel.mjs:204-209`; proved on the code path).
+  First check that Word or Excel does that (a two-minute human test), then let a paste with `text/plain` keep its text.
 - **Test hygiene:**
   - ~~`sidecar/.venv` made again at the pin (review 2026-11-24 L2)~~ *done 2026-11-25 at the owner's yes (night n° 16):
     deleted and made again with `sidecar/README.md`'s two commands, `open-webui 0.13.3` read back from the venv;*
