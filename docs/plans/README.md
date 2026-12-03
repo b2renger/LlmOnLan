@@ -561,7 +561,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     shown nowhere. Show the yielding box's sentence in the run bar (`computer/runbar.mjs` `outcomeOf`);
   - L4: Stop waits for a box whose request ignores the signal: Fetch up to 15 s (`io.ts` `FETCH_TIMEOUT_MS`), a Home
     read 8 s, a Send 5 s (the runner awaits each part, `graph/runner.mjs:911`; a probe ended 1,450 ms after Stop on a
-    1.5 s part). Either the runner races a part against the abort, or the IPC doors take a cancel id.
+    1.5 s part). The way chosen: [COMPUTER_STOP_PLAN](COMPUTER_STOP_PLAN.md) (night n° 25): the runner races a part
+    against the abort; nothing changes in main. **S**.
 - **LOL Vibe, a paste of text with a picture** (review 2026-12-03 question 7): in a chat tied to a project, a paste
   that carries text and a picture keeps only the picture (`ui/project-panel.mjs:204-209`; proved on the code path).
   First check that Word or Excel does that (a two-minute human test), then let a paste with `text/plain` keep its text.
