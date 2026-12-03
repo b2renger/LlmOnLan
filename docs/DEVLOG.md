@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
+
+The owner (18:01): "1 comfy closed, 2 yes, 3 yes" (DECISIONS). Built (106b6e1): `svg.noRoom()`, the gate's start
+check, now needs its 10 GiB, document reading's 9 and `vllm.marginPct` of the card (7.6 GiB on the PRO 6000) free; a
+garbled `nvidia-smi` reading refuses (a NaN once passed `<`). farm 313 passed (the svg test gains six asserts: sized
+with the tracer passes, a live switch at 20 GiB free is refused with its sentence, margin 0 passes, NaN and 0 refuse).
+`plugin_run.js` sets the margin to 0 (the 14:54 trial rule) and gains `stop:` (hangs up after 8 s, reads vLLM's
+`num_requests_running`), `HOLD=1` (for a hard kill of the tree from outside) and prompt tokens per picture
+(`prompt_tokens_total`: ~1,060 each shows the size hook in the instance) (99f1b63).
+- **Not run:** ComfyUI's server, `python.exe` pid 7132 (`ComfyUI\main.py --listen 0.0.0.0 --port 8188`, started
+  15:59, its parent gone, no window), still held the card from 18:01 to 01:00 (94.9 GB used); a watcher waited for it
+  to exit, untouched. The whole run (the 16:48 entry's *To do on a free card*, with `stop:` and `HOLD=1`) and
+  `vllm-lifecycle.js 24` wait for the owner to end pid 7132. Pictures: scratch `usvg/pics` and `usvg/real/pics`.
+
 ## 2026-12-02 (16:48) — By day: SVG_TRACE steps 1–4 built (the farm's `svg` plugin, the Trace box, privacy.md)
 
 Approved 15:59 ("1 yes"). The advisor before code: three reads of the engine's code first, and they moved things.
