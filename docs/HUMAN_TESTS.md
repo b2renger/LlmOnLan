@@ -656,8 +656,10 @@ farm (harness `k31-trace`: steps 2, 3 and, since 2026-12-03, 5, a Stop while the
 and on 2026-12-03 (10:28–10:31, the Farm app closed) the whole plugin from a trial root (`real_run.sh`): ready in 61 s,
 six drawings in 1.5–1.8 s, your sketch photo in 17 s, a Stop mid-photo freeing vLLM's slot within 2 s, the instance's
 log holding no picture or SVG, nothing left in WSL after a hard kill. **Not checked:** the panel's switch on the live farm (its download into production's vLLM
-root) and a whole farm restart with it on. *Needs:* the Farm app release after farm-v0.0.58 and the client release
-after v0.2.24, the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
+root) and a whole farm restart with it on. *Needs:* the local test builds of 2026-12-03, checked inside
+(`farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+day1203.exe` on the PRO 6000, `shell\dist\LlmOnLan-Setup-0.2.24+day1203-windows-x64.exe`
+on the laptop; each installs over the release it names, and the next release installs over it), or the releases
+after farm-v0.0.58 and v0.2.24; the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
 picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 minutes. *Was:* new (2026-12-02).
 1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable**. A job: *Downloading Unlimited-SVG* (6.7 GB, about 8 min on
    the school's network), *checking the weights*, then *SVG tracer up*. On the PRO 6000 it says the GPU lacks room
