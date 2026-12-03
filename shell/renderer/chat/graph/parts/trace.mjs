@@ -128,7 +128,8 @@ export const tracePart = /** @type {any} */ ({
       if (out.code === 'aborted') throw partFail(t('parts.traceStopped'), 'aborted');
       if (out.code === 'no-trace') throw partFail(t('parts.traceNoTracer'), 'part');
       const message = t(/** @type {any} */ (TRACE_ERR)[out.code] || TRACE_ERR.farm, { message: out.error });
-      // Busy and still starting: the runner waits and asks again, as for the Sound box (graph/runner.mjs).
+      // Busy and still starting: a yield, as the Sound box's: the run pauses here and Run all carries on (graph/runner.mjs;
+      // review 2026-12-03: nothing asks again by itself).
       throw partFail(message, out.code === 'busy' || out.code === 'warming' ? 'busy' : 'part');
     }
     const clean = cleanTrace(out.svg);

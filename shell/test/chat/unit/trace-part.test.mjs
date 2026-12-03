@@ -125,7 +125,7 @@ export default (test) => {
     assert.match(out.data, /^<svg[^>]*>/); assert.match(out.data, /Sept\./);
     assert.equal(f.calls[0].url, 'http://farm:8895/trace?kind=photo');
     assert.equal(f.calls[0].init.headers['Content-Type'], 'image/png');
-    // Refusals, each with its reason (the runner waits on busy and asks again).
+    // Refusals, each with its reason (busy yields: the run pauses and Run all carries on).
     const fails = async (/** @type {any} */ o) => { try { await run(o); } catch (e) { return /** @type {any} */ (e); } assert.fail('expected a refusal'); };
     let e = await fails({ inputs: [], app: app({ present: true, trace: { url: 'http://f', key: 'k' } }) });
     assert.deepEqual([e.message, e.reason], [t('parts.traceEmpty'), 'empty']);

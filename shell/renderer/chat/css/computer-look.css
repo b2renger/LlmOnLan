@@ -195,6 +195,7 @@
 #lolcomputer .graph-part[data-type='send'] .graph-port[data-dir='out'],
 #lolcomputer .graph-part[data-type='send'] .graph-port[data-port='in'],
 #lolcomputer .graph-part[data-type='agent'] .graph-port[data-dir='out'],
+#lolcomputer .graph-part[data-type='trace'] .graph-port[data-dir='out'],
 #lolcomputer .graph-part[data-type='home-command'] .graph-port[data-dir='out'],
 #lolcomputer .graph-part[data-type='home-command'] .graph-port[data-port='in'],
 #lolcomputer .graph-part[data-type='agent'] .graph-port[data-port='in'],
@@ -231,7 +232,8 @@
 /* image */
 #lolcomputer .graph-part[data-type='image'] .graph-port[data-dir='out'],
 #lolcomputer .graph-part[data-type='render'] .graph-port[data-dir='out'],
-#lolcomputer .graph-part[data-type='preview'] .graph-port[data-dir='out'] {
+#lolcomputer .graph-part[data-type='preview'] .graph-port[data-dir='out'],
+#lolcomputer .graph-part[data-type='trace'] .graph-port[data-port='in'] {
   --k: var(--k-image);
   --kg: var(--kg-image);
 }

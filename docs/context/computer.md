@@ -32,7 +32,7 @@
   lint rule 11; `farm.trace` from the snapshot's `svg`); the person says *A drawing* (temperature 0, 1–3 s) or *A photo*
   (0.5, up to two minutes); a live line (waiting, the tokens) and Stop; what comes back has its open groups closed and
   is rewritten by `design/svg-sanitize.mjs` before it leaves the box, as text with the `svg` format — a Preview draws it,
-  a File saves it; busy and starting are the runner's wait-and-ask-again), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
+  a File saves it; busy and starting pause the run, as the Sound box's do, and Run all carries on), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
   (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, one generation per step on
   the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back; a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries

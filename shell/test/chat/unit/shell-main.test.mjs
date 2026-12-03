@@ -1207,6 +1207,7 @@ export default (test) => {
     assert.equal(code('http://example.org:8892/'), 'E_FARM', 'the speech-to-text port is a farm port too');
     assert.equal(code('http://10.10.16.58:8894/v1/embeddings'), 'E_FARM', 'document search');
     assert.equal(code('http://example.org:8100/v1/models'), 'E_FARM', "the farm's vLLM");
+    assert.equal(code('http://10.10.16.58:8895/health'), 'E_FARM', 'the SVG tracer (review 2026-12-03)');
     assert.equal(code('http://example.org:1883/'), 'ok', "MQTT's standard port: a person's own broker");
     const own = Object.values(os.networkInterfaces()).flat().find((a) => a && a.family === 'IPv4' && !a.internal);
     if (own) assert.equal(IO.blockedAddress(own.address), true, `this machine's own LAN address (${own.address})`);

@@ -3100,11 +3100,11 @@ test('panel: the password row says what it protects — the plugins too — and 
     const render = loadPanel();
     const set = render(adminState({ requiresKey: true }));
     // OSC senders may still write under osc/… on a keyed farm (bus.js): the row says so (review 2026-11-05).
-    assert.ok(set.includes('Protects chat (everything on /v1), document reading, document search, Classify, speech to text and the message bus (OSC tools may still send to osc/… topics without it).'), 'what it protects');
+    assert.ok(set.includes('Protects chat (everything on /v1), document reading, document search, Classify, speech to text, the SVG tracer and the message bus (OSC tools may still send to osc/… topics without it).'), 'what it protects');
     assert.ok(set.includes('Web search, voice and discovery stay open on the LAN.'), 'what stays open');
-    assert.ok(set.includes('When the password is set or changed, a device that could already use document reading, document search, Classify or speech to text keeps them until the farm restarts.'), 'a device that had the plugins keeps them until then');
+    assert.ok(set.includes('When the password is set or changed, a device that could already use document reading, document search, Classify, speech to text or the SVG tracer keeps them until the farm restarts.'), 'a device that had the plugins keeps them until then');
     const open = render(adminState({ requiresKey: false }));
-    assert.ok(open.includes('protects chat, document reading, document search, Classify, speech to text and the message bus, though OSC tools may still send to osc/… topics; web search, voice and discovery stay open'));
+    assert.ok(open.includes('protects chat, document reading, document search, Classify, speech to text, the SVG tracer and the message bus, though OSC tools may still send to osc/… topics; web search, voice and discovery stay open'));
     for (const html of [set, open]) assert.ok(!/document reading( and|,) discovery stay open|document reading \/ discovery/.test(html), 'no longer says document reading stays open');
 });
 
@@ -3358,6 +3358,20 @@ test('svg gate: the key, a picture\'s type and size, the kind picks the sampling
         assert.equal(svgMod.svgOf('x<svg a="1">y</svg>z'), '<svg a="1">y</svg>');
         assert.equal(svgMod.svgOf('<svg>cut'), null);
     } finally { gate.close(); fake.close(); gate.closeAllConnections && gate.closeAllConnections(); fake.closeAllConnections && fake.closeAllConnections(); }
+});
+
+test('the client\'s FARM_PORTS (shell io.ts: a Fetch or Send box never aims at the farm) names every port the farm listens on', () => {
+    const file = path.join(__dirname, '..', '..', 'shell', 'src', 'main', 'io.ts');
+    if (!fs.existsSync(file)) return 'skip';   // a farm-only copy (the Farm app ships farm/ alone)
+    const src = fs.readFileSync(file, 'utf8');
+    const listed = new Set(/FARM_PORTS[^=]*=\s*new Set\(\[([\d,\s]+)\]\)/.exec(src)[1].split(',').map((x) => Number(x.trim())));
+    // Left out on purpose (io.ts says why): the bus's MQTT and OSC (standard ports a person's own devices use) and its
+    // WebSocket (the Computer's own door to it), the beacon's UDP (on the laptops), the tracer's vLLM (loopback only).
+    const by = { 'bus.mqttPort': 1, 'bus.oscPort': 1, 'bus.wsPort': 1, 'beacon.port': 1, 'svg.vllmPort': 1 };
+    const c = defaultConfig(); const missing = [];
+    const walk = (o, p) => { for (const [k, v] of Object.entries(o || {})) { if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, `${p}${k}.`); else if (/port/i.test(k) && Number.isInteger(v) && !by[p + k] && !listed.has(v)) missing.push(`${p}${k} ${v}`); } };
+    walk(c, '');
+    assert.deepEqual(missing, [], 'a new plugin\'s port goes into FARM_PORTS (review 2026-12-03: the SVG tracer\'s 8895 was not)');
 });
 
 test('svg hook (farm/vllm/svg_hook): vLLM\'s three size constants rewritten in memory, each found once or the start fails', () => {
@@ -8319,6 +8333,8 @@ test('presets: the config keeps the preset (its ids are presets.js\'s), the plug
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted
 // apart, so "N passed" never counts a check that did not run (review 2026-11-05).
 let skipped = 0;
+// And failures in the last line too: "313 passed" over a FAIL read as all well (review 2026-12-03).
+let failed = 0;
 (async () => {
     for (const { name, fn } of tests) {
         if (process.env.LOL_TEST_ONLY && !name.includes(process.env.LOL_TEST_ONLY)) continue;   // one group at a time
@@ -8326,8 +8342,8 @@ let skipped = 0;
             if ((await fn()) === 'skip') { console.log(`  skip ${name}`); skipped++; }
             else { console.log(`  ok  ${name}`); passed++; }
         }
-        catch (e) { console.error(`  FAIL ${name}\n       ${process.env.LOL_TEST_ONLY ? e.stack : e.message}`); process.exitCode = 1; }
+        catch (e) { console.error(`  FAIL ${name}\n       ${process.env.LOL_TEST_ONLY ? e.stack : e.message}`); process.exitCode = 1; failed++; }
     }
-    console.log(`\n${passed} passed${skipped ? `, ${skipped} skipped` : ''}`);
+    console.log(`\n${passed} passed${skipped ? `, ${skipped} skipped` : ''}${failed ? `, ${failed} FAILED` : ''}`);
 })();
 

@@ -19,6 +19,20 @@ commit so the history records that a feature was tested + documented before it w
   try/finally. The farm's other servers already guard both (`bus.js:390`, `selfServer.js` `readJson`). The svg gate
   test sends both over a raw socket and checks the gate answers and traces after: it ended the suite before the fix,
   313 passed after.
+- **M1, fixed (02:24): the Trace box broke two harness scenarios**, unseen on 12-02 (only k31 was run, not the whole
+  harness): the full run at 02:06–02:23 gave **428 passed, 2 failed**. `k4-shots-kinds`: the port sheet
+  (`css/computer-look.css`) had no Trace rows, so its picture input was painted grey with no glyph, unlike every other
+  image port; added to the image and text groups. `c3-landing-catalogue-and-loader`: its palette list of 32 lacked
+  Trace (33 now). Both pass alone after; k31 and k17 pass alone too.
+- **Low, fixed:** `FARM_PORTS` (`shell/src/main/io.ts`, "never the farm's ports" for Fetch and Send boxes) lacked the
+  tracer's 8895; a farm test now holds the list against every port the farm's config defaults to (the bus's three and
+  the beacon's by name, as io.ts says why; it skips in a farm-only copy); against the old io.ts it names `svg.port
+  8895`. The Trace box's busy and starting sentences, its comment, its test and computer.md said "waits and asks
+  again": a yield pauses the run and Run all carries on (`graph/runner.mjs:954`). The panel's password sentences now
+  name the SVG tracer (its key is the password's, as the others': the snapshot gives `keyId` only, checked with
+  `proxy.masterKey` set). The farm suite's last line said "313 passed" over a FAIL (exit 1): it now ends "…, N FAILED"
+  (a forced failure printed "0 passed, 1 FAILED"); the harness and unit runners already counted failures.
+- Suites at 02:24: farm 314 passed (exit 0); `test:chat` 2032 passed, 0 failed, 1 skipped, lint 0 in 298 files.
 
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 

@@ -654,7 +654,9 @@ picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 
 1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable**. A job: *Downloading Unlimited-SVG* (6.7 GB, about 8 min on
    the school's network), *checking the weights*, then *SVG tracer up*. On the PRO 6000 it says the GPU lacks room
    instead (the farm's safety margin stays free, your yes of 2026-12-02 18:01): restart the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
-   the farm is public (about a minute more).
+   the farm is public (about a minute more). If it still says the GPU lacks room after the restart, write down the GB
+   free it names: the farm's sizing leaves it about 2–3 GB to spare, estimated from 2026-12-02's 19.7 GB, not measured
+   (review 2026-12-03).
 2. A laptop: Computer ▸ ＋ *Think* ▸ **Trace**, then its **?**: the example opens (an Image, the Trace box, a Preview).
    Drop the chart screenshot on the Image box, **Run all**.
 3. On the box, choose *A photo*; drop the phone photo; **Run all**. The box's line says the tokens as they come.
