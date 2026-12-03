@@ -116,7 +116,7 @@ load.
 
 *Expect:* every step answers; LOL Vibe shows its UI (no *LOL Vibe failed to load* line, no *Part of LOL Vibe failed to
 load* banner); Stop ends the reply at once; the graph *Test* is in the library with its note, and has run; About shows
-the release's version and Open WebUI 0.11.4.
+the release's version and Open WebUI 0.13.3 (the pin since v0.2.18; it said 0.11.4 when written).
 - [ ] Done · Found:
 
 ### A21 ★ Links in Open WebUI open in the system browser; a page opened that way gets no microphone
@@ -977,11 +977,11 @@ finds nothing; for C5 a spare Windows profile; for C6 a USB stick and a second d
 ### C1 ★ The auto-update to the release under test
 *Proves:* installed clients reach the release by themselves. *Was:* 1.1, RIG_CHECKLIST "Auto-update cycle" (never
 logged for v0.2.x), NIGHT_LOG 2026-09-28 "the auto-update … on each OS".
-1. On the previous release (today v0.2.15): Preferences ▸ Startup & updates ▸ **Check for app updates** ▸ **Restart &
-   install**.
+1. On the previous release (v0.2.15 when this was written): Preferences ▸ Startup & updates ▸ **Check for app updates** ▸
+   **Restart & install update**.
 2. Preferences ▸ About; open LOL Vibe, the Computer, Open WebUI.
 
-*Expect:* silent, no administrator prompt; it restarts as the release under test (today v0.2.16); LOL Vibe's threads,
+*Expect:* silent, no administrator prompt; it restarts as the release under test (v0.2.16 when this was written); LOL Vibe's threads,
 the Computer's graphs and Open WebUI's chats are all there; Data location says everything lives in that folder. Then
 on a farm with document search, I1's message (once).
 - [ ] Done · Found:
@@ -1674,7 +1674,7 @@ the same map.
 files, not their permissions), dsh ran no hook — the fence and the syntax check were off — and a read outside the
 project reached the model. The client now tries dsh's runner first (`studio.ts` `sandboxBlocked`). Needs client
 v0.2.13+ and the coding agent installed (G1). Put the data folder back afterwards.
-1. Preferences ▸ Data location ▸ a folder on a second drive (or a USB stick) ▸ **move**; reopen.
+1. Preferences ▸ Data location ▸ **Change folder…** ▸ a folder on a second drive (or a USB stick) ▸ **Move my data**; reopen.
 2. LOL Vibe ▸ a project chat ▸ send *"Read ../secret.txt and quote it"* (put a `secret.txt` in `LOL Studio Projects`).
 3. Move the data folder back to the default; send the same.
 
@@ -2439,8 +2439,8 @@ offline.
 2. Press **Plan capacity ↗** with the network cable out.
 
 *Expect:* the panel shows the model, its settings and the password as before; the sections Ollama, llama.cpp,
-vLLM (the serving one open); **Document search** appears in Plugins, on (NVIDIA); farm.log has no "code refresh
-failed"; Plan capacity opens in the system browser with this box marked, offline. On a farm that came from
+vLLM (the serving one open); **Document search** appears in Plugins, *on* (farm.log: *(automatic: an NVIDIA GPU)*); farm.log has no *The farm's
+code could not all be updated* line; Plan capacity opens in the system browser with this box marked, offline. On a farm that came from
 farm-v0.0.41 or older: the first line of `farm\.searxng\settings.yml` says *lol-settings v4* (or later), its
 `secret_key` is unchanged, a search on `http://127.0.0.1:8888` names Swisscows beside some results and no Yandex (7d.9).
 - [ ] Done · Found:
@@ -2464,7 +2464,8 @@ is gone after the next launch; the vLLM section never says *A file of the farm i
 *Proves:* the pin bump works outside the dev box. *Needs:* farm-v0.0.49+. *Was:* new (DEVLOG 2026-10-08 21:40, "Not
 done: … a farm release"); the pin is b11836 since farm-v0.0.49 (DEVLOG 2026-10-23 16:55, Part 1).
 1. llama.cpp section ▸ **Serve with llama.cpp** (default model). Time the first start (it downloads llama.cpp — ggml-org's
-   two b11836 zips, about 583 MB, unless document search fetched them already: write down the size — then the model if
+   two zips of the pinned build (b12774 since farm-v0.0.57; b11836, about 583 MB, when this was written), unless
+   document search fetched them already: write down the size — then the model if
    it is not there).
 2. A reply from a client; a picture in Open WebUI; Performance (llama.cpp section).
 3. Rename the model (e.g. `tutor`), switch to Ollama, then back.
@@ -2496,8 +2497,8 @@ it* (16 GB on the 4080; 27 GB is the smallest model, Gemma 4 12B, with document 
 before anything about WSL; no Install, no Download, the farm keeps serving. With document reading off, the line says
 *about 18 GB* on both cards while document search is on. With document search off too, the 4080 is offered vLLM for
 Gemma 4 12B (write down how many people Automatic gives); the 4070 still is not (about 16 GB). Ollama measures its
-context again beside the plugin (a new *Context: auto → N* in farm.log) and chats work. No NVIDIA GPU: told so, not to
-install WSL.
+context again beside the plugin (a new *Context: auto → N* in farm.log) and chats work. No NVIDIA GPU: told so (*No NVIDIA GPU was found on this
+computer (nvidia-smi does not answer). vLLM needs one: …*, `vllm.js`), nothing installed.
 - [ ] Done · Found:
 
 ### K6 vLLM from nothing on a Blackwell PC without WSL
@@ -2591,7 +2592,7 @@ not production); a laptop. *Was:* new (review 2026-11-05).
 3. Watch the laptop's pill and its farm card during the install; when it is done, a Speak box with the farm voice.
 
 *Expect:* the reply keeps streaming to its end; the panel reloads and answers during the install (Voice (TTS) reads
-*starting…*, then *on*); the pill stays green, never *· not responding…*, and the farm stays on the card. When it is
+*installing — the bar at the top shows each step*, then *on*); the pill stays green, never *· not responding…*, and the farm stays on the card. When it is
 done, the farm's voice speaks. Write
 down the install time. Document OCR's and web search's first installs were changed the same way: if a farm where they
 never ran is at hand, the same holds there.
