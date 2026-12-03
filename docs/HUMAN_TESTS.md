@@ -471,7 +471,8 @@ the tools up again in a new folder, about a minute, online (*Setting up the Blen
 Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG 2026-12-02); not with a Blender.
 
 *Needs:*
-- client **v0.2.22** (released 2026-11-30; the same client code as the local build `0.2.21+n20`, `1a1713b`: the dots, Blender Lab with its screenshots, and review n° 20's fixes), by its update or its installer;
+- client **v0.2.24** now (★ row 10: mcpo 0.0.21), by its update or its installer; the first run was on v0.2.22
+  (released 2026-11-30, the same client code as the local build `0.2.21+n20`, `1a1713b`);
 - Blender **5.1** with Blender Lab's **MCP** extension (from its page, step 0), and
   *System ▸ Network ▸ Allow Online Access* on;
 - a farm with a model that calls tools (Qwen3.6 on the PRO 6000);
@@ -484,8 +485,8 @@ Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG
    - A fresh Blender 5.1.2's *Get Extensions* does not list it: after a sync, extensions.blender.org has no MCP
      extension (checked 2026-11-30, [UNSLOTH_MCP_ENGINES](research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
    - v0.2.22's own hint still says *Get Extensions ▸ MCP*; v0.2.23 says Blender Lab's page (night n° 23).
-1. Install the build over the n18 build. The first time the Blender tools come on, they set themselves up again
-   (about a minute: Lab's server replaces the community one).
+1. Update to v0.2.24 (or install it). The first time the Blender tools come on after it, they set themselves up again
+   (about a minute, online: *Setting up the Blender tools (first time only, ~1 min)…*, mcpo 0.0.21 in a new folder).
 2. Open Blender. Preferences ▸ Assistant tools: **Test connection**.
 3. A new chat: Blender among the chat's tools, selected. Ask "add a red cube and a sun lamp".
 4. Ask "what do you see in the viewport?"
@@ -632,7 +633,9 @@ old click leaves the window minimized, the new one brings it back); a dev client
 notification's click fired from a script: the old click left it minimized and behind, the new one restored it and put
 it in front. **Not checked:** clicking the real Windows toast. At 02:00 this computer drew no toast banner (its "Do not
 disturb" hours, likely) and the notification centre did not open to a script. *Needs:* the client release after
-v0.2.23, a farm, 3 minutes, outside "Do not disturb" hours. *Was:* new (2026-12-02).
+v0.2.23, a farm, 3 minutes, outside "Do not disturb" hours. *Was:* new (2026-12-02). A notification comes only for a
+reply that took over 8 s while LlmOnLan was not in front, with *Tell me when a long reply is done* on (it is, unless
+someone turned it off: `ui/notify.mjs` `shouldNotify`).
 1. LOL Vibe: ask for something long (a 600-word story), then **minimize** LlmOnLan before the reply ends.
 2. When the Windows notification shows (titled with the chat's name, or *LOL Vibe — your reply is ready* for a chat
    with no title yet; the first words of the reply below), click it.
