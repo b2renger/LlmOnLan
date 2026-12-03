@@ -534,7 +534,7 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
 1. The Computer, a new graph. ＋ → a **Text** box; type five lines, one sentence each, mixing sports, politics and
    business. ＋ → a **Classify** box. Type a question in it, and the options `sports, politics, business`.
 2. Look at the Classify box's left edge before wiring. Hover each dot, then the Text box's right dot.
-3. Wire the Text box into Classify, the way that seems right to you. Press ▶ Run all.
+3. Wire the Text box into Classify, the way that seems right to you. Press **Run all**.
 4. Wire a second Text box (`sports` and `politics` on two lines) into the dot beside **Options**. Then unplug it:
    drag its wire's end off the dot.
 5. The Open WebUI tab: open one of your chats, then send a new message in it.
@@ -590,7 +590,8 @@ names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing picture
 - **Step 3:** the step log shows *read_image* on that file, then a write of `index.html`.
 - **Step 4:** the page has the screenshot's parts, colours and texts. Night n° 12 measured Qwen3.6 near identical on a
   simple page, looser on a dense one.
-- **Step 5:** the chat says the model does not see pictures; nothing is added to the project.
+- **Step 5:** a toast says *This chat’s model does not see pictures. Choose one that does in the model menu, …*;
+  nothing is added to the project.
 - **Run 2026-12-01 by the session** (03:35, the packaged `0.2.22+n23` on a scratch profile, the scratch farm with
   `qwen3-vl:2b`, the coding agent's v0.2.22 runtime; DEVLOG): steps 1–2 as expected (`refs/panel.jpg`, the sentence,
   the empty state); step 3's step log *→ read_image refs/panel.jpg ✓*, and asked which model the picture shows under

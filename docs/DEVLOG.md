@@ -108,6 +108,10 @@ commit so the history records that a feature was tested + documented before it w
   their answers.*, and the harness plays it: the mock tracer takes `svgSlowMs` (a pause cut short when the client
   hangs up) and `k31-trace` presses Stop while the farm draws: cancelled, under a second, the next Run all traces
   (1 passed; a first try ran nothing, the box was up to date). A37 was written tonight from the code.
+- **★ rows 7–9 made sure too (04:36–04:41):** a `search` explorer over A32, J22, J21, A33, A34 and L5, each point
+  checked by hand: A32 step 3 said "▶ Run all" (the run bar's button reads *Run all*; ▶ is a box's own button), A33's
+  step 5 expects a toast (`project.refBlind`, `project-panel.mjs:199`), not a line in the chat; both fixed. Not
+  wrong: J21's apostrophe, J22's "about 13 s" (a measured time), the versions named as minimums.
 - **`discovery.md` and `design.md` checked whole (04:20–04:26):** a `search` explorer; `discovery.md` 44 claims, 42
   matched: the least-busy pick skips a locked farm with no *stored* password, and the chosen farm's is verified after
   (`index.ts` `farmUsable`, was "a verified stored password"); the 192.168.1 fallback of a machine with no IPv4 is an
