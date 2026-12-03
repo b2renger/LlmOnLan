@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-03, the chat (10:08).** A day session: "You can work now, no use of the farm is scheduled for today." Its
+  first task is the owner's: [fal-ai/flashpack](https://github.com/fal-ai/flashpack), "can we use this ? it looks like
+  a win. Be thorough in this investigation, read the whole readme and the code do not just skim through summaries."
+- **2026-12-03, the chat (10:08).** n° 25's question 3, the bumps: **"3 yes"**. Electron 45.5.0 → 45.6.0 (both apps)
+  and python-build-standalone 20261124 → 20261201 (the Farm app) at their next releases, each tried with the suites
+  first, and Electron with `safe-storage.js`.
+- **2026-12-03, the chat (10:08).** n° 25's question 4, the `%TEMP%` sweep: **"4 done"**. The owner ran it.
 - **2026-12-02, the chat (09:47).** n° 24's question 1, the client release: **"1 yes"**, "I will probably not have
   time to test today". The go for **client v0.2.24** from `main` (D-C7, mcpo 0.0.21, the L3 removals, one door to
   main, D-C3's first half); HUMAN_TESTS row 10 (A35, A31) runs on the release when the owner has time.
@@ -56,6 +63,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **2026-12-03, the chat (10:08).** n° 25's question 1, end ComfyUI's server: **"1 comfy closed and it was closed,
+  the farm was up (i just closed it) you didn't check ... when you should have"**. At night the card held the live
+  farm's vLLM as well as ComfyUI, and the rule below let the session stop the Farm app for the tracer's run. A session
+  that needs the card finds out what holds it (the farm's `/lol/self`, WSL's processes, `Win32_Process`), and uses
+  that rule, before it waits. Seen at 10:09: pid 7132 (ComfyUI's `main.py`, started 2026-12-02 15:59) still listens on
+  `0.0.0.0:8188` and holds 48 GB of RAM; with the farm closed the card has 18.5 of 97.9 GB in use.
 - **2026-12-02, the chat (09:47).** n° 24's question 4: **"4 yes"**. The 2026-12-01 permission below holds **every
   night**: a night session may start and stop the Farm app and the clients on this computer for its tests, start and
   stop only (settings and data unchanged), the Farm app left running by morning, and the summary says what it started
@@ -273,6 +286,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## Open WebUI, privacy, cloud
 
+- **2026-12-03, the chat (10:08).** n° 25's question 2, "Share on the LAN" serves a project's `refs/` (review M2):
+  **"2 yes"**. The LAN share refuses `refs/` (the local Preview keeps it), and `privacy.md` says what the share serves.
+- **2026-12-03, the chat (10:08).** n° 25's question 5 (review M3): **"5 yes"**. `privacy.md` says three things the
+  code already does, worded as the code does: web search, when a person turns it on for a chat, sends that chat's
+  search words from the farm's address to seven public engines (DuckDuckGo, Bing, Seznam, Mojeek, Qwant, Swisscows,
+  Wikipedia); a Computer Classify box's items go to the farm's Classify; the heartbeat carries a stable random id.
 - **2026-12-01, the chat (09:05).** n° 23's question 3, CREATIVE_APPS step 0's parts that need the owner (Unreal 5.8+
   through the Epic launcher, a Figma moment with the owner's account, Godot only on a laptop whose firewall is on):
   **"3 later"**. Step 0 waits for the owner's time, and nothing of
