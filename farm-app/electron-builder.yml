@@ -88,8 +88,8 @@ nsis:
   artifactName: LlmOnLan-Farm-Setup-${version}.${ext}
 
 # arm64 ONLY (Apple Silicon, M1+). The runtime is downloaded per-arch at first run,
-# so there's no arch-specific payload in the installer, but gemma4:12b wants ≥16 GB
-# unified memory — the wizard warns below that. dmg + zip downloads. Ad-hoc signed
+# so there's no arch-specific payload in the installer, but gemma4:26b (the default) wants ≥32 GB
+# unified memory — the wizard warns below that (renderer/app.js renderWelcome). dmg + zip downloads. Ad-hoc signed
 # (identity:null + afterPack).
 mac:
   category: public.app-category.developer-tools

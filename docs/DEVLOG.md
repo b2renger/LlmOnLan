@@ -101,6 +101,12 @@ commit so the history records that a feature was tested + documented before it w
   synchronously on Stop, the sandbox guest resolves on abort and `withGuest` is a FIFO chain, the ask lane releases
   its slot in a `finally` as its fetch aborts. **M3's first line** carries its condition: web search is off by default,
   the globe button turns it on for a chat (`owui-contract.md`).
+- **`release.md` and `farm-app/README.md` checked whole (04:14–04:20):** a `search` explorer, about 64 claims, about 56
+  matched; fixed: the supervisor also gives up after 2 hours in all (README), and `electron-builder.yml`'s comment on the
+  Mac memory warning (it is gemma4:26b under 32 GB, `renderer/app.js`). Not wrong: the README's six rows (the reader
+  model is "the same step"), the wizard's ~8.6 GB (document search's 0.6 GB and the 8 GB model), `linux-x64` (a
+  platform name). Not checked: "macOS 13 Ventura and later" (Electron's own floor, not set in the repo). Farm app
+  `npm test` exit 0.
 - **`client.md` and `owui-contract.md` checked whole (04:08–04:15):** a `search` explorer each, every point checked by
   hand. `client.md`: about 130 claims, about 120 matched; fixed: the heartbeat's key is `name` (the hostname), the
   rehearsal's default 6 minutes, "powered by Open WebUI" (Preferences ▸ About); not wrong: "≈ 700 ms" (the editor's

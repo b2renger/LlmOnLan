@@ -37,7 +37,7 @@ running screen (and auto-starts the farm).
 > what `lol up` is doing — step lines ("Starting LiteLLM …") and live download
 > progress ("llama.cpp: model weights — 43%") — so a working bootstrap is
 > distinguishable from a hang. The supervisor waits as long as the farm keeps making
-> progress and only errors after **5 silent minutes**. The screen then clears itself if the farm comes up later
+> progress and only errors after **5 silent minutes** (or 2 hours in all, `farmSupervisor.ts`). The screen then clears itself if the farm comes up later
 > (`farm.log`, from Settings ▸ **Open data & logs folder**, shows whether it still works). **Start the farm**, the
 > top bar's **Start** or the wizard's **Retry** at that moment kill the run, and a model file it was downloading (a
 > `.gguf`) starts over from zero.
