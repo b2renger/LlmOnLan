@@ -2637,13 +2637,13 @@ Qwen3.6 instead: Q1.) *Was:* new (DEVLOG 2026-11-10 12:08: run on a scratch farm
 1. Panel ▸ Presets ▸ Balanced ▸ **Review…**.
 2. If it lists *Download gemma4:26b in the Ollama section first.*: download it there (people keep chatting), then Review
    again.
-3. **Apply**; chat from the laptop during it and after.
+3. **Apply Balanced** (in the review); chat from the laptop during it and after.
 
 *Expect:* before, the card read *No preset applied yet: the farm runs with settings of its own.*; Review says *The farm's
 Ollama default is gemma4:12b: Balanced makes gemma4:26b the default…* and *Model: gemma4:12b → gemma4:26b* (from llama.cpp:
 *Engine: llama.cpp → Ollama*), and that a model loads for about a minute. After Apply: the Ollama section serves gemma4:26b
 alone (gemma4:12b no longer offered), under the name people saw before (a renamed model keeps its name; from llama.cpp,
-`assistant`); the card reads *Balanced · in use*; the laptop's chat answers after a short pause. With document reading on,
+`assistant`); Balanced carries the *in use* badge; the laptop's chat answers after a short pause. With document reading on,
 a scanned PDF still reads.
 - [ ] Done · Found:
 
