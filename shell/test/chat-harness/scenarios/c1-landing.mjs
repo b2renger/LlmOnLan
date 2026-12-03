@@ -70,6 +70,7 @@ export default [
                 return {
                     // The run bar's own sentences (computer/runbar.mjs); graph.runBusy/runCapped were retired unused.
                     busy: t('computer.runOutcomeBusy'),
+                    paused: t('computer.runOutcomePaused', { message: 'x' }),
                     capped: t('computer.runOutcomeCapped', { cap: 50, n: 3 }),
                     nothing: t('graph.runNothing'),
                 };

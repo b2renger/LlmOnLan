@@ -36,6 +36,7 @@ import { t, allKeys } from '../../../renderer/chat/core/i18n.mjs';
 import '../../../renderer/chat/strings/ask.en.mjs';
 import '../../../renderer/chat/strings/parts.en.mjs';
 import '../../../renderer/chat/strings/computer.en.mjs';
+import '../../../renderer/chat/strings/parts-trace.en.mjs';
 import '../../../renderer/chat/strings/computer-gen.en.mjs';
 import '../../../renderer/chat/strings/graph.en.mjs';
 import '../../../renderer/chat/strings/parts-image.en.mjs';
@@ -350,8 +351,15 @@ export default (test) => {
     assert.equal(outcomeOf(null), null);
     assert.equal(outcomeText(null), '');
     assert.equal(id({ ran: 0, yielded: true, yieldedBy: { partId: 'a', message: 'm', hidden: true } }), 'hidden');
-    assert.equal(id({ ran: 0, yielded: true, yieldedBy: { partId: 'a', message: 'm', hidden: false } }), 'busy');
+    assert.equal(id({ ran: 0, yielded: true, yieldedBy: { partId: 'a', message: 'm', hidden: false } }), 'paused', 'a box that said why: its sentence (review 2026-12-03 L3)');
     assert.equal(id({ ran: 1, yielded: true }), 'busy', 'a yield with no reason recorded: the seat was taken');
+    assert.equal(id({ ran: 1, yielded: true, yieldedBy: { partId: 'a', message: '  ', hidden: false } }), 'busy', 'nor with an empty one');
+    // Review 2026-12-03 L3: the bar said "the farm was busy with someone else" for a tracer still starting and for this
+    // laptop's own request slot; it quotes the box now.
+    const yieldWith = (message) => ({ ran: 0, yielded: true, yieldedBy: { partId: 'tr', message, hidden: false } });
+    assert.equal(outcomeText(yieldWith(t('parts.traceErrWarming'))), `Paused: ${t('parts.traceErrWarming')}`);
+    assert.equal(outcomeText(yieldWith(t('ask.busy'))), `Paused: ${t('ask.busy')}`);
+    assert.ok(!/someone else/.test(outcomeText(yieldWith(t('parts.traceErrWarming')))), 'never "someone else" for a tracer still starting');
     assert.equal(id({ ran: 0, errors: [{ partId: 'a', message: 'x' }] }), 'errorsOne', 'errors with ran 0');
     assert.equal(outcomeText({ ran: 2, errors: [{}, {}] }), t('computer.runOutcomeErrors', { n: 2 }));
     assert.equal(id({ ran: 0, cancelled: true }), 'stopped');

@@ -137,6 +137,9 @@ registerStrings('computer', {
   // (computer/runbar.mjs outcomeOf). A yield is not "up to date": it says why nothing was sent.
   runOutcomeHidden: 'Paused: this window was in the background, so nothing was sent to the farm. Press Run all to carry on.',
   runOutcomeBusy: 'Paused: the farm was busy with someone else. Press Run all to carry on.',
+  // Review 2026-12-03 L3: a box that said why it yields (the SVG tracer still starting, this laptop's one request
+  // already answering) is quoted, not covered by the line above, which was untrue for both.
+  runOutcomePaused: 'Paused: {message}',
   runOutcomeAlready: 'A run is already going. Wait for it, or press Stop.',
   runOutcomeStopped: 'Stopped. Finished boxes kept their answers.',
   runOutcomeCycle: 'This graph has a loop with nothing to stop it, so it cannot run. Put a Toggle, a Condition or a Button in the loop.',

@@ -7,7 +7,7 @@
 **the Computer**, safety first.*
 
 **In numbers:** 1 high (H1, fixed), 3 medium (M1 fixed; M2 and M3 open, the owner's), 11 low (L1, L2, L5–L11 fixed;
-L4 fixed after the review from its plan; L3 filed, the next night's objective), 7 questions. M3 and L11 came from
+L3 and L4 fixed after the review, L4 from its plan), 7 questions. M3 and L11 came from
 `privacy.md` checked whole after the review. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
@@ -89,12 +89,22 @@ whole file, each point checked by hand).**
 - **L2 · the Trace box said "this box waits and asks again" · fixed.** Its busy and starting sentences, its code comment,
   its unit test's comment and `computer.md` promised a retry; a yield pauses the run and Run all carries on
   (`graph/runner.mjs:954`, `computer/runbar.mjs:175`).
-- **L3 · the run bar's sentence for a yield · filed (plans ▸ 3).** A tracer still starting yields as `busy`, and the run
+- **L3 · the run bar's sentence for a yield · fixed after the review (03:48):** the bar now quotes the box that said why
+  ("Paused: The farm’s SVG tracer is still starting: press Run all again in a minute."; `runbar.mjs` `outcomeOf`
+  `paused`), keeps its hidden-window line, and falls back to "the farm was busy" only for a yield with no sentence. It
+  also corrects the ask lane's own case: "The model is answering something else right now" (this laptop's one request),
+  which the bar had called someone else's. Test: `computer-s1` (on the old bar, 'busy' !== 'paused').
+  *Before (as found):* A tracer still starting yields as `busy`, and the run
   bar says "Paused: the farm was busy with someone else"; the box's own sentence is kept in `report.yieldedBy.message`
   and shown nowhere (the Sound box has the same shape).
 - **L4 · Stop waits for a box that does not take the signal · fixed after the review (03:13, [COMPUTER_STOP_PLAN](../plans/COMPUTER_STOP_PLAN.md)):**
   the runner races a box against the abort, with a 100 ms grace; the first version, without it, dropped an item that
-  answered as Stop landed, which the fan-out Stop test caught. The runner awaits each part
+  answered as Stop landed, which the fan-out Stop test caught. What a stopped box may still hold when the next run
+  starts, read for each: Converse closes its microphone synchronously on Stop (`converse.mjs:687`, `257`; one still
+  being granted closes as it opens, `:709-711`; a new conversation needs its own ● Start); the sandbox guest resolves
+  synchronously on abort (`sandbox/host.mjs:148-161`) and the Preview's `withGuest` is a FIFO chain; the ask lane
+  releases its slot in a `finally` once its fetch aborts (`app/ask.mjs:306-353`), so a run started within those
+  milliseconds would pause as busy, nothing worse. The runner awaits each part
   (`runner.mjs:911`); Fetch (`fetch.mjs:124`, `door.get` takes no signal), a Home read and a Send go through IPC with
   none, so Stop holds up to 15 s, 8 s and 5 s. *Proof:* `n25/runner-stop.mjs` (the runner test's own rig, one box that
   ignores the signal and ends after 1.5 s, Stop at 50 ms): the run ended **1,450 ms after Stop**.

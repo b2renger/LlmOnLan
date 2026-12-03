@@ -117,6 +117,7 @@ const OUTCOME = {
   doneOne: 'computer.runOutcomeDoneOne',
   hidden: 'computer.runOutcomeHidden',
   busy: 'computer.runOutcomeBusy',
+  paused: 'computer.runOutcomePaused',
   already: 'computer.runOutcomeAlready',
   stopped: 'computer.runOutcomeStopped',
   cycle: 'computer.runOutcomeCycle',
@@ -146,7 +147,8 @@ const bit = (id, vars) => ({ id, key: OUTCOME[id], vars: vars || {} });
  *   cycle     a loop nothing can stop
  *   stopped   Stop (or a switch) ended it
  *   hidden    it YIELDED because this window was in the background — nothing was sent
- *   busy      it yielded because someone else took the seat
+ *   paused    it yielded, and the box that yielded said why (its own sentence, quoted: review 2026-12-03 L3)
+ *   busy      it yielded with no sentence of its own: someone else took the seat
  *   capped    the generation cap (or one fan over it)
  *   planned   a Timer plan refused before it started · limited — another ceiling
  *   held      boxes wait behind a Button nobody pressed (critic S2-2): the one thing to do next is
@@ -172,7 +174,11 @@ export function outcomeOf(out, o) {
   if (out.busy) return said(bit('already'));
   if (out.cycle) return said(bit('cycle'));
   if (out.cancelled) return said(bit('stopped'));
-  if (out.yielded) return said(bit(out.yieldedBy && out.yieldedBy.hidden ? 'hidden' : 'busy'));
+  if (out.yielded) {
+    const y = out.yieldedBy;
+    if (y && y.hidden) return said(bit('hidden'));
+    return said(y && typeof y.message === 'string' && y.message.trim() ? bit('paused', { message: y.message.trim() }) : bit('busy'));
+  }
   if (out.capped) {
     const c = out.capped;
     return said(c.items

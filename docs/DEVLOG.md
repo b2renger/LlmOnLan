@@ -93,6 +93,14 @@ commit so the history records that a feature was tested + documented before it w
   template's name, corrected), three flagged but true (measured timings; the farm's Classify routing).
 - **L10, fixed (03:36):** the Trace box's example told people "a File box saves it as .svg", and A36 step 4 to "open the
   `.svg`"; a File box writes `out/value.md` until it is given a name. Both now say to name it `out/trace.svg`.
+- **L3 built (03:48), after the advisor's turn (03:44): use the whole time, L3 is unblocked.** The run bar quotes the
+  box that yielded ("Paused: …", a new `paused` outcome; the hidden-window line kept; the generic "busy with someone
+  else" only for a yield with no sentence). It was untrue for a tracer still starting and for the ask lane's own busy
+  ("The model is answering something else right now", this laptop's request). `computer-s1`: on the old bar 'busy' !==
+  'paused'. `npm run test:chat` 2033 passed, lint 0; the whole harness 430 passed, 0 failed (03:49–04:07). **L4's shared resources read:** Converse's microphone closes
+  synchronously on Stop, the sandbox guest resolves on abort and `withGuest` is a FIFO chain, the ask lane releases
+  its slot in a `finally` as its fetch aborts. **M3's first line** carries its condition: web search is off by default,
+  the globe button turns it on for a chat (`owui-contract.md`).
 - **`privacy.md` checked whole (03:35–03:42):** a `search` explorer, 40 claims (26 matched, 4 flagged, 10 not traced)
   and the senders it does not name; each point checked by hand. **L11 fixed:** `lol install` started `ollama serve`
   (detached, so `lol up` serves from it) without `OLLAMA_NO_CLOUD`; now set, and a farm test holds every `ollama serve`

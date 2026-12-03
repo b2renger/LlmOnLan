@@ -558,7 +558,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **The Computer (review 2026-12-03, [SESSION_REVIEW_2026-12-03](../reviews/SESSION_REVIEW_2026-12-03.md)):**
   - L3: a box that yields (busy, or the SVG tracer still starting) has the run bar say "the farm was busy with someone
     else"; its own sentence (`parts.traceErrWarming`, the Sound box's) is recorded in `report.yieldedBy.message` and
-    shown nowhere. Show the yielding box's sentence in the run bar (`computer/runbar.mjs` `outcomeOf`);
+    shown nowhere. Show the yielding box's sentence in the run bar (`computer/runbar.mjs` `outcomeOf`); **built night
+    n° 25 (2026-12-03), unreleased:** "Paused: <the box's sentence>", the generic line only for a yield with none;
   - L4: Stop waits for a box whose request ignores the signal: Fetch up to 15 s (`io.ts` `FETCH_TIMEOUT_MS`), a Home
     read 8 s, a Send 5 s (the runner awaits each part, `graph/runner.mjs:911`; a probe ended 1,450 ms after Stop on a
     1.5 s part). The way chosen: [COMPUTER_STOP_PLAN](COMPUTER_STOP_PLAN.md) (night n° 25): the runner races a part
