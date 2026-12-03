@@ -598,7 +598,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   serves "one project read-only". Recommended: the LAN share refuses `refs/` (the local Preview keeps it), and a page
   that shows one of those pictures gets a copy beside it. A `privacy.md` change: the owner's yes first.
 - **`privacy.md` says less than the code sends** (review 2026-12-03 M3): web search's seven public engines (the farm's
-  SearXNG: DuckDuckGo, Bing, Seznam, Mojeek, Qwant, Swisscows, Wikipedia), a Computer Classify box's items to the
+  SearXNG: DuckDuckGo, Bing, Seznam, Mojeek, Qwant, Swisscows, Wikipedia, in a chat whose person turned web search on), a Computer Classify box's items to the
   farm, and the heartbeat's random id. Recommended: the three lines, as the code does today. The owner's yes first.
 - **A picture redrawn as an editable SVG** ([SVG_TRACE_PLAN](SVG_TRACE_PLAN.md), 2026-12-02, from the owner's
   question about Baidu's Unlimited-SVG): 3.3 B parameters (0.5 B active), MIT, served by the farm's own vLLM 0.33.

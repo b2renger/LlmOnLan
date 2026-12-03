@@ -61,7 +61,8 @@ are served to the network · open, the owner's decision.**
 owner's (a `privacy.md` line is the owner's yes), found after the review (03:35–03:42, a `search` explorer over the
 whole file, each point checked by hand).**
 - *Web search's engines:* the farm's SearXNG asks **DuckDuckGo, Bing, Seznam, Mojeek, Qwant, Swisscows and Wikipedia**
-  (`farm/src/searxng.js:129-145`), so a person's search words leave the LAN, from the farm's address. `privacy.md:37-40`
+  (`farm/src/searxng.js:129-145`), so a person's search words leave the LAN, from the farm's address, in a chat where
+  that person turned web search on (off by default, the globe button: `owui-contract.md`). `privacy.md:37-40`
   names only "the farm's SearXNG" and the client's page reads.
 - *A Computer Classify box's items* (text) go to the farm's Classify service (`net/classify.mjs`, POST `/classify`):
   `computer.md:89` says so, `privacy.md` does not.
