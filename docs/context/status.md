@@ -16,7 +16,12 @@
 
 **On `main`, not released (2026-12-02, by day):** the SVG tracer and the Computer's Trace box
 ([SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md) steps 1–4, approved 15:59; HUMAN_TESTS A36). Farm and client together:
-the farm ships the plugin (off by default), the client the box; either alone changes nothing a person sees.
+the farm ships the plugin (off by default), the client the box; either alone changes nothing a person sees. Since
+night n° 25 (2026-12-03) also: the review's fixes ([SESSION_REVIEW_2026-12-03](../reviews/SESSION_REVIEW_2026-12-03.md):
+the tracer's gate survives a bad request and a hang-up, the Trace box's port colours, `FARM_PORTS` 8895, the panel's
+sentences, the queue's place), the Computer's Stop within 100 ms ([COMPUTER_STOP_PLAN](../plans/COMPUTER_STOP_PLAN.md)),
+and the tests on the apps' Electron Node (tests only). Not released until the tracer has run whole on the PRO 6000
+(HUMAN_TESTS ★ row 11).
 
 **Deployed (owner, 2026-11-16 morning):** farm-v0.0.54 on the PRO 6000 (vLLM, Qwen3.6; it reads 0.0.54 at 10:31) and on
 one of the two Sparks; client v0.2.18 on the PRO 6000 and a Windows laptop. The owner: "everything looks good". The
