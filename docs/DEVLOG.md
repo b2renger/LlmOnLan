@@ -101,6 +101,11 @@ commit so the history records that a feature was tested + documented before it w
   synchronously on Stop, the sandbox guest resolves on abort and `withGuest` is a FIFO chain, the ask lane releases
   its slot in a `finally` as its fetch aborts. **M3's first line** carries its condition: web search is off by default,
   the globe button turns it on for a chat (`owui-contract.md`).
+- **`discovery.md` and `design.md` checked whole (04:20–04:26):** a `search` explorer; `discovery.md` 44 claims, 42
+  matched: the least-busy pick skips a locked farm with no *stored* password, and the chosen farm's is verified after
+  (`index.ts` `farmUsable`, was "a verified stored password"); the 192.168.1 fallback of a machine with no IPv4 is an
+  edge, left. `design.md` about 18, 12 matched: its radii line was ComfyQ's, not the shell's (now `styles.css`'s:
+  12/9/8/7/5–6/999 px), the borders' two exceptions, and amber for a password is the top bar's pill only.
 - **`release.md` and `farm-app/README.md` checked whole (04:14–04:20):** a `search` explorer, about 64 claims, about 56
   matched; fixed: the supervisor also gives up after 2 hours in all (README), and `electron-builder.yml`'s comment on the
   Mac memory warning (it is gemma4:26b under 32 GB, `renderer/app.js`). Not wrong: the README's six rows (the reader

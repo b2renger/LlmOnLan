@@ -27,9 +27,10 @@ Ship `shell/renderer/tokens.css` mirroring ComfyQ exactly:
   color-scheme: light;
 }
 ```
-Conventions: **Inter** (system‑ui fallback), 14px base, antialiased. Radii: cards 12px, panels 10px,
-buttons/inputs 8px, chips 7px, pills 999px. 1px `--border` everywhere. Accent buttons use
+Conventions: **Inter** (system‑ui fallback), 14px base, antialiased. Radii (`styles.css`): the panel, popover and dialogs 12px,
+farm cards and sub-panels 9px, buttons and inputs 8px (the address fields 7px), tags 5–6px, pills and chips 999px.
+1px `--border`, except an accent button's edge (`--accent`) and the active farm card's (`--green`). Accent buttons use
 `filter: brightness(1.08)` on hover; secondary = ghost buttons on `--surface-2`. Status dots use
 `color-mix` glow (green = ready, amber = waiting — connecting, seats full, a queue at the engine, not responding,
-password needed — red = error, grey = idle). The theme toggle shows the **current** mode's icon (moon in dark, sun
+password needed (the top bar's pill; a farm card's dot shows its health) — red = error, grey = idle). The theme toggle shows the **current** mode's icon (moon in dark, sun
 in light), as ComfyQ does. Icons: inline Lucide‑style SVG (moon/sun, gear), no icon font.

@@ -186,6 +186,9 @@ whole file, each point checked by hand).**
   template's name: "Research → problematic", corrected) and three were not (the Trace box's 1–3 s and two minutes are
   measured timings, RESULTS; Classify on Qwen3.6/3.8 is routed by the farm, not the client). Behaviour claims (the
   handed gate's Cancel, the Resume banner, the presets) were not part of it.
+- **The Computer's lessons can be followed to their end:** `computer-lessons.test.mjs` walks the Tour and lessons 1–14
+  through the real model and checker, each twice (the farm answering; the farm absent, on the saved answers), and
+  passes; the harness adds the Tour by hand, lessons 2–4's gestures and every lesson opening framed (`k5-*`, `k10-*`).
 - **The docs:** CLAUDE.md's versions (Open WebUI 0.13.3, `sidecar/OPENWEBUI_VERSION`; Electron 45; v0.2.24 and
   farm-v0.0.58 tagged); the LiteLLM and llama.cpp pins and the Spark's start gate in farm.md and the farm README;
   privacy.md has the marked screenshot (line 28) and the pasted picture (line 30); A36's labels against the panel

@@ -31,7 +31,7 @@ mDNS because ComfyQ proved multicast alone is flaky across consumer APs, and thi
   it; the popover's "Automatic — least busy farm" row removes the pin; entering a password does not pin. A
   farm seen under two addresses keeps the one it was first reached at while that one answers (it moves
   only after 12 s of silence). The least-busy pick skips a password-protected farm
-  without a verified stored password (re-checked ≤1/min); a pinned, current or last-session farm is used
+  with no stored password (`index.ts` `farmUsable`); the chosen farm's stored one is then verified (re-checked ≤1/min); a pinned, current or last-session farm is used
   anyway, and after a rotated password main drops the stale key and the farm card asks again. A 502–504 (the farm's
   gate while LiteLLM restarts) says nothing about the password, so the stored one is kept (`farmSelect.ts`
   `passwordVerdict`; 2026-11-05, v0.2.16). What a farm says is not taken on trust (2026-11-06, released in
