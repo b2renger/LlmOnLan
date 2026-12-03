@@ -108,7 +108,7 @@ commit so the history records that a feature was tested + documented before it w
   their answers.*, and the harness plays it: the mock tracer takes `svgSlowMs` (a pause cut short when the client
   hangs up) and `k31-trace` presses Stop while the farm draws: cancelled, under a second, the next Run all traces
   (1 passed; a first try ran nothing, the box was up to date). A37 was written tonight from the code.
-- **★ rows 2 and 3 too (04:59–05:07):** two `search` explorers over K1–K5, K11, K12 and A1, B1, C1, C2, G11, I1–I4,
+- **★ rows 2 and 3 too (04:59–05:04):** two `search` explorers over K1–K5, K11, K12 and A1, B1, C1, C2, G11, I1–I4,
   each point checked by hand. Fixed: A1's About shows Open WebUI 0.13.3 (the pin since v0.2.18, checked with `git tag
   --contains`; a first guess, v0.2.17, was wrong); C1's button is *Restart & install update* and its versions are
   "when this was written"; G11's path goes through *Change folder…* to *Move my data*; K1's card reads *on* (the
