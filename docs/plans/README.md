@@ -590,14 +590,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   test:chat` run on their app's Electron Node (24.22.3 on 45.5.0) through `test/on-electron.js`, the studio tests'
   agent on the launcher's own Node; farm 314 passed, client 2,032 passed, 0 failed. The Spark's Claude runs them the
   same way (step 3): not done, it needs the owner to ask it.
+- **"Share on the LAN" no longer serves `refs/`** (review 2026-12-03 M2; the owner's "2 yes", 2026-12-03 10:08; built
+  the same day by day, not released). The share's listener refuses `refs/`, judged on the real path; the local Preview
+  keeps it; `privacy.md` says what the share serves. Not built, because it was not asked: a page that shows one of
+  those pictures getting a copy beside it (such a picture shows on this computer only).
 
 ## 4. Waiting on the owner
 
-- **"Share on the LAN" serves `refs/` too** (review 2026-12-03 M2, proved with a probe): a project's pasted pictures
-  (`refs/<name>.jpg`, PICTURE_TO_PAGE) and its marked screenshots (`refs/annotations/<date>-<time>.jpg`, VIBE_ANNOTATE)
-  answer 200 to anyone on the network while the page is shared, at names easy to guess. `privacy.md` says the share
-  serves "one project read-only". Recommended: the LAN share refuses `refs/` (the local Preview keeps it), and a page
-  that shows one of those pictures gets a copy beside it. A `privacy.md` change: the owner's yes first.
 - **A lighter reader for scanned pages: IBM's granite-vision-5.0-4b** ([MODELS_2026-12-03](../research/MODELS_2026-12-03.md)):
   4.0 B, Apache-2.0, built for documents, charts and tables, French among its languages, a GGUF from IBM since
   2026-12-01. Measured against gemma4:12b (~8 GB) on the spike's OCR check, if our llama.cpp or Ollama loads it (not

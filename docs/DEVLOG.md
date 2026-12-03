@@ -47,6 +47,14 @@ commit so the history records that a feature was tested + documented before it w
 
   The card went back to 18,582 MiB (18,534 before). No process was left, and ports 8895, 8101 and 8190 were free. The
   pictures stay in scratch, never committed.
+- **Review M2, built (the owner's "2 yes"):** "Share on the LAN" no longer serves a project's `refs/`. `fileServer`
+  gains a `lan` flag, set by `share()` only. The check runs on the real path relative to the project's real folder
+  (case folded on Windows), after the link guard, so no way of writing the URL gets around it. The test came first, in
+  the studio test's share case: 7 paths, among them `/REFS/image.jpg`, `/refs%2Fimage.jpg`,
+  `/x%2F..%2Frefs%2Fimage.jpg` and `/./refs/image.jpg`. It failed on the old code (`/refs/image.jpg` 200, not 404); with
+  the fix, those paths answer 404, the Preview still serves `refs/image.jpg` (200, its body) and the page is still
+  shared. Studio tests 60 passed, 0 failed. `privacy.md` now says what the share serves (the owner's yes);
+  `client.md`, status and plans updated.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 

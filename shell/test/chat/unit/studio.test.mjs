@@ -949,6 +949,20 @@ export default (test) => {
         assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, path: p })).status, 404, `${p} is not served on the LAN`);
       }
       if (!linked) console.log('     (no symlink permission on this machine: the link case is checked where links can be made)');
+      // The share serves the page, not what a person gave the coding agent (review 2026-12-03 M2, the owner's "2 yes"):
+      // refs/ holds pasted pictures and marked screenshots, at names easy to guess. However the path is written. The
+      // Preview, on this computer only, keeps serving them.
+      fs.mkdirSync(path.join(root, PID, 'refs', 'annotations'), { recursive: true });
+      fs.writeFileSync(path.join(root, PID, 'refs', 'image.jpg'), 'a pasted screenshot');
+      fs.writeFileSync(path.join(root, PID, 'refs', 'annotations', '20261203-021500.jpg'), 'a marked screenshot');
+      for (const p of ['/refs/image.jpg', '/refs/annotations/20261203-021500.jpg', '/REFS/image.jpg', '/refs%2Fimage.jpg',
+        '/x%2F..%2Frefs%2Fimage.jpg', '/./refs/image.jpg', '/refs/']) {
+        assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, path: p })).status, 404, `${p} is not served on the LAN`);
+      }
+      const local = await get(first.url, { host: `127.0.0.1:${new URL(first.url).port}`, path: '/refs/image.jpg' });
+      assert.equal(local.status, 200, 'the Preview keeps serving refs/');
+      assert.equal(local.body, 'a pasted screenshot');
+      assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}` })).status, 200, 'and the page itself is still shared');
       assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, method: 'PUT' })).status, 405, 'read-only');
       assert.deepEqual((await studio.serve(PID)).lan, on.urls, 'the panel learns the share state from serve()');
       assert.deepEqual((await studio.share(PID, true)).urls, on.urls, 'turning it on twice keeps one listener');

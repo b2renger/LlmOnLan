@@ -755,7 +755,7 @@ export function createStudio(deps: StudioDeps) {
                 if (!fs.existsSync(projectDir(root, idv.id))) return err('E_PROJECT', 'That project folder is gone.');
                 if (had) return { ok: true as const, urls: had.urls() };
                 const addresses = deps.lan?.addresses || lanAddresses;
-                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses);
+                const { server, port } = await fileServer(root, idv.id, deps.lan?.host || '0.0.0.0', addresses, undefined, undefined, true);
                 const urls = () => addresses().map((a) => `http://${a}:${port}/`);
                 shared.set(idv.id, { server, urls });
                 return { ok: true as const, urls: urls() };
@@ -1110,10 +1110,11 @@ export function lanAddresses(): string[] {
 
 /**
  * One project's files over HTTP: GET/HEAD only, the project folder only (resolveIn), no listing, no-store. A request
- * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard).
+ * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard). `lan`: the share's
+ * listener, which never serves refs/ (what a person gave the coding agent).
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
-    extras?: (rel: string) => { type: string; body: string } | null, preferred?: number): Promise<{ server: http.Server; port: number }> {
+    extras?: (rel: string) => { type: string; body: string } | null, preferred?: number, lan = false): Promise<{ server: http.Server; port: number }> {
     let port = 0;
     const server = http.createServer((req, res) => {
         const named = String(req.headers.host || '');
@@ -1135,12 +1136,18 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
         // resolveIn judges the path as written; a link in the project (a pulled repository can carry one) would still
         // be followed out of it — to any file of this account, served to the LAN. So the REAL path must be inside too.
         let real = '';
+        let inside = '';   // the real path from the project's real folder, case folded on Windows
         try {
             const fold = (p: string) => (process.platform === 'win32' ? p.toLowerCase() : p);
             real = fs.realpathSync.native(r.abs);
-            if (!fold(real).startsWith(fold(fs.realpathSync.native(projectDir(root, id))) + path.sep)) real = '';
+            const top = fs.realpathSync.native(projectDir(root, id));
+            if (!fold(real).startsWith(fold(top) + path.sep)) real = '';
+            else inside = fold(path.relative(top, real));
         } catch { real = ''; }
         if (!real) { res.writeHead(404).end(); return; }
+        // The share serves the page, never what a person gave the coding agent (review 2026-12-03 M2, the owner's
+        // "2 yes"): refs/ holds pasted pictures and marked screenshots. Judged on the real path, however the URL wrote it.
+        if (lan && inside.split(path.sep)[0] === 'refs') { res.writeHead(404).end(); return; }
         fs.stat(real, (e, st) => {
             if (e || !st.isFile()) { res.writeHead(404).end(); return; }
             res.writeHead(200, {

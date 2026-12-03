@@ -119,7 +119,9 @@
   remembered), so what a page keeps in the browser survives a restart (review 2026-11-15 M2, fixed 2026-11-21). A
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
   2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting
-  ends off. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
+  ends off. The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
+  the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2, not released): a page that shows one of those
+  pictures shows it on this computer only. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 110–133 MB, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
   into `<userData>/dsh-runtime`; in dev, `LOL_DSH_DIR` (+ `LOL_DSH_NODE` when that folder has no Node of its own)); and
   the **Computer** (next bullet). **LOL Vibe was named LOL Chat until 2026-09-27** (owner): only what a person
