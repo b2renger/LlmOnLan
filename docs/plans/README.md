@@ -598,6 +598,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   answer 200 to anyone on the network while the page is shared, at names easy to guess. `privacy.md` says the share
   serves "one project read-only". Recommended: the LAN share refuses `refs/` (the local Preview keeps it), and a page
   that shows one of those pictures gets a copy beside it. A `privacy.md` change: the owner's yes first.
+- **A lighter reader for scanned pages: IBM's granite-vision-5.0-4b** ([MODELS_2026-12-03](../research/MODELS_2026-12-03.md)):
+  4.0 B, Apache-2.0, built for documents, charts and tables, French among its languages, a GGUF from IBM since
+  2026-12-01. Measured against gemma4:12b (~8 GB) on the spike's OCR check, if our llama.cpp or Ollama loads it (not
+  checked). A download of a few GB: the owner's yes for the trial.
 - **`privacy.md` says less than the code sends** (review 2026-12-03 M3): web search's seven public engines (the farm's
   SearXNG: DuckDuckGo, Bing, Seznam, Mojeek, Qwant, Swisscows, Wikipedia, in a chat whose person turned web search on), a Computer Classify box's items to the
   farm, and the heartbeat's random id. Recommended: the three lines, as the code does today. The owner's yes first.
