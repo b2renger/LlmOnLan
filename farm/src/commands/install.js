@@ -200,7 +200,9 @@ async function ensureLocalOllamaUp(config) {
     }
     try {
         // Its models go where the farm keeps them (storage.js: the folder chosen in the panel), else Ollama's own place.
-        const child = spawn('ollama', ['serve'], { shell: true, detached: !IS_WIN, windowsHide: true, stdio: 'ignore', env: { ...process.env, ...require('../storage').ollamaEnv(config.storage) } });
+        // Its cloud off, as up.js starts it (privacy.md: every Ollama the farm starts; this one outlives `lol install`, and
+        // `lol up` then serves from it: review 2026-12-03).
+        const child = spawn('ollama', ['serve'], { shell: true, detached: !IS_WIN, windowsHide: true, stdio: 'ignore', env: { ...process.env, ...require('../storage').ollamaEnv(config.storage), OLLAMA_NO_CLOUD: '1' } });
         child.unref();
     } catch { /* CLI not on this process's PATH yet (fresh install) */ }
     for (let i = 0; i < 12; i++) {

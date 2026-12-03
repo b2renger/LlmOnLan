@@ -93,6 +93,11 @@ commit so the history records that a feature was tested + documented before it w
   template's name, corrected), three flagged but true (measured timings; the farm's Classify routing).
 - **L10, fixed (03:36):** the Trace box's example told people "a File box saves it as .svg", and A36 step 4 to "open the
   `.svg`"; a File box writes `out/value.md` until it is given a name. Both now say to name it `out/trace.svg`.
+- **`privacy.md` checked whole (03:35–03:42):** a `search` explorer, 40 claims (26 matched, 4 flagged, 10 not traced)
+  and the senders it does not name; each point checked by hand. **L11 fixed:** `lol install` started `ollama serve`
+  (detached, so `lol up` serves from it) without `OLLAMA_NO_CLOUD`; now set, and a farm test holds every `ollama serve`
+  in `farm/src` to it (it named `install.js` before; farm `npm test` 315 passed). **M3, the owner's:** the doc does not
+  say web search's SearXNG asks seven public engines, nor a Classify box's items, nor the heartbeat's random id.
 - **Tools (03:08):** [TOOL_UPDATES_2026-12-03](research/TOOL_UPDATES_2026-12-03.md): Electron 45.6.0 and
   python-build-standalone 20261201 (OpenSSL 3.5.10, a security patch, Low) worth their apps' next releases.
 

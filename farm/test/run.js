@@ -3372,6 +3372,15 @@ test('svg gate: the key, a picture\'s type and size, the kind picks the sampling
     } finally { gate.close(); fake.close(); gate.closeAllConnections && gate.closeAllConnections(); fake.closeAllConnections && fake.closeAllConnections(); }
 });
 
+test('every `ollama serve` the farm starts has Ollama\'s cloud off (privacy.md: OLLAMA_NO_CLOUD; review 2026-12-03: lol install\'s did not)', () => {
+    const files = [];
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (p.endsWith('.js')) files.push(p); } };
+    walk(path.join(__dirname, '..', 'src'));
+    const starters = files.filter((f) => /spawn\(\s*'ollama'\s*,\s*\['serve'\]/.test(fs.readFileSync(f, 'utf8')));
+    assert.ok(starters.length >= 2, `up.js and install.js start one: ${starters.map((f) => path.basename(f))}`);
+    for (const f of starters) assert.ok(fs.readFileSync(f, 'utf8').includes("OLLAMA_NO_CLOUD: '1'"), `${path.relative(path.join(__dirname, '..'), f)} starts ollama serve without OLLAMA_NO_CLOUD`);
+});
+
 test('the client\'s FARM_PORTS (shell io.ts: a Fetch or Send box never aims at the farm) names every port the farm listens on', () => {
     const file = path.join(__dirname, '..', '..', 'shell', 'src', 'main', 'io.ts');
     if (!fs.existsSync(file)) return 'skip';   // a farm-only copy (the Farm app ships farm/ alone)

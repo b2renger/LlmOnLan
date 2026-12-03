@@ -6,8 +6,9 @@
 (`f5937af` to `5d1a172`, built by day and never reviewed). The area in depth, in rotation after LOL Vibe and the IDE:
 **the Computer**, safety first.*
 
-**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 10 low (L1, L2, L5–L10 fixed; L4
-fixed after the review from its plan; L3 filed, the next night's objective), 7 questions. Started 02:00, written at 02:31.
+**In numbers:** 1 high (H1, fixed), 3 medium (M1 fixed; M2 and M3 open, the owner's), 11 low (L1, L2, L5–L11 fixed;
+L4 fixed after the review from its plan; L3 filed, the next night's objective), 7 questions. M3 and L11 came from
+`privacy.md` checked whole after the review. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
 fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
@@ -56,7 +57,28 @@ are served to the network · open, the owner's decision.**
   pictures gets a copy beside it. It changes what leaves the computer: `privacy.md` and the owner's yes first. Filed in
   plans ▸ 4.
 
+**M3 · `docs/context/privacy.md` · three things the code sends that the privacy boundary does not say · open, the
+owner's (a `privacy.md` line is the owner's yes), found after the review (03:35–03:42, a `search` explorer over the
+whole file, each point checked by hand).**
+- *Web search's engines:* the farm's SearXNG asks **DuckDuckGo, Bing, Seznam, Mojeek, Qwant, Swisscows and Wikipedia**
+  (`farm/src/searxng.js:129-145`), so a person's search words leave the LAN, from the farm's address. `privacy.md:37-40`
+  names only "the farm's SearXNG" and the client's page reads.
+- *A Computer Classify box's items* (text) go to the farm's Classify service (`net/classify.mjs`, POST `/classify`):
+  `computer.md:89` says so, `privacy.md` does not.
+- *The heartbeat's id:* `POST /lol/client-ping` carries a stable random id beside the four fields `privacy.md:50` lists
+  (`src/main/index.ts:285`).
+- *Proposed:* the three lines in `privacy.md`, as the code does today (no code change). Checked and not findings: the
+  farm's `.lol-id` and `.lol-secret` are its configuration, not a person's data; `owui.log` keeps a start whole before
+  `/health` answers (its comment says why: nothing a person wrote is open yet); `HF_HUB_OFFLINE` set without MiniLM
+  where the farm offers document search (MiniLM is not used then); the OCR and voice services' access lines hold a
+  path and a status, no text.
+
 ### Low
+
+- **L11 · `lol install` started Ollama with its cloud on · fixed (03:42).** `privacy.md:68`: off "for every Ollama the farm
+  or the Farm app starts". `farm/src/commands/install.js:203` spawned `ollama serve` (detached, outliving the command,
+  so `lol up` then serves from it) without `OLLAMA_NO_CLOUD`; `up.js` and the Farm app's installer set it. Now set; a
+  farm test holds every `ollama serve` in `farm/src` to it (it named `install.js` before the fix). Farm 315 passed.
 
 - **L1 · `shell/src/main/io.ts:34` `FARM_PORTS` lacked the tracer's 8895 · fixed.** The rule "never the farm's ports"
   (Fetch and Send boxes, `computer.md`) was untrue for the new plugin; nothing tied the list to the farm. A farm test now
