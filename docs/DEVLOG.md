@@ -82,6 +82,15 @@ commit so the history records that a feature was tested + documented before it w
   hands its words to a Linux shell, which emptied `$1` inside a `bash -c` (seen) and would have split
   `pkill -f "bash <guard path>"` into `pkill -f bash`, every bash in WSL, the live farm's `serve.sh` included: every
   call there is `wsl.exe --exec`.
+- **L4 built (03:13), [COMPUTER_STOP_PLAN](plans/COMPUTER_STOP_PLAN.md):** `runner.mjs` `untilStopped` races a box
+  against the run's abort, with a 100 ms grace (`STOP_GRACE_MS`). The first version rejected at once and the old
+  fan-out Stop test failed (1 item kept, not 2): a Stop raised inside a box's own run aborted the signal before the race
+  began, and an item answering as Stop landed was dropped; a probe (`n25/runner-fan.mjs`) showed the run ending at 6 ms
+  with done 1, then done 2 with the grace. The new runner test: 568 ms after Stop on the old runner, under 300 ms now,
+  the late answer not written (the box `stale`, its value null). Runner tests 32 passed; `npm run test:chat` 2033
+  passed, 0 failed, lint 0; the whole harness **430 passed, 0 failed** (03:16–03:33). computer.md says how Stop works.
+- **`context/computer.md` fact-checked whole (03:16–03:27):** a `search` explorer, 92 claims, 88 matched; one wrong (a
+  template's name, corrected), three flagged but true (measured timings; the farm's Classify routing).
 - **Tools (03:08):** [TOOL_UPDATES_2026-12-03](research/TOOL_UPDATES_2026-12-03.md): Electron 45.6.0 and
   python-build-standalone 20261201 (OpenSSL 3.5.10, a security patch, Low) worth their apps' next releases.
 

@@ -215,6 +215,27 @@ export default (test) => {
     assert.equal(report.skipped, 1, 'the part that never ran is counted');
   });
 
+  test('Stop ends the run at once while a box ignores the signal (a Fetch through IPC), and its late answer is dropped (COMPUTER_STOP_PLAN)', async () => {
+    let stopAt = 0;
+    /** @type {any} */ let runner = null;
+    const specs = runnableSpecs({
+      ask: () => {
+        setTimeout(() => { stopAt = Date.now(); runner.stop(); }, 30);
+        return new Promise((resolve) => setTimeout(() => resolve(text('late')), 600));
+      },
+    });
+    const session = fakeSession(specs);
+    const a = session.add('ask');
+    runner = createRunner({ session, app: fakeApp() });
+    const report = await runner.run({});
+    const after = Date.now() - stopAt;
+    assert.ok(after < 300, `the run ended ${after} ms after Stop (it waited for the box: about 570 ms, review 2026-12-03 L4)`);
+    assert.equal(report.cancelled, true, 'our own Stop');
+    assert.equal(session.state(a), 'stale');
+    await new Promise((r) => setTimeout(r, 700));
+    assert.deepEqual([session.state(a), session.value(a)], ['stale', null], 'the late answer is not written');
+  });
+
   test("the governor saying 'busy' is a YIELD: nothing is wrong and Run resumes here", async () => {
     const specs = runnableSpecs({ ask: () => Promise.reject(fail('the farm is busy', 'busy')) });
     const session = fakeSession(specs);

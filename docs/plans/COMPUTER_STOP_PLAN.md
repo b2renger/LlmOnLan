@@ -2,7 +2,11 @@
 
 **Status: proposed night n° 25 (2026-12-03), from the review's finding L4** ([SESSION_REVIEW_2026-12-03](../reviews/SESSION_REVIEW_2026-12-03.md)).
 A review's findings are work the owner approved in advance (CLAUDE.md); this plan only chooses how. Size **S**. No
-change to what a box does or sends.
+change to what a box does or sends. **Built the same night** (unreleased): `runner.mjs` `untilStopped`, with a grace of
+100 ms (`STOP_GRACE_MS`) that the first version lacked: an item answering as Stop lands keeps its answer (the existing
+fan-out Stop test caught it, and a Stop raised from inside the box's own run came before the race began). The runner
+test: on the old runner the run ended 568 ms after Stop, now under 300 ms, the late answer not written. The harness
+part of *Done when* is not done: a slow test server would be on this machine, which `io.ts` refuses (loopback).
 
 ## Why
 

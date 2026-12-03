@@ -6,8 +6,8 @@
 (`f5937af` to `5d1a172`, built by day and never reviewed). The area in depth, in rotation after LOL Vibe and the IDE:
 **the Computer**, safety first.*
 
-**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 7 low (L1, L2, L5, L6, L7, L8, L9
-fixed; L3, L4 filed in the plans), 7 questions. Started 02:00, written at 02:31.
+**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 9 low (L1, L2, L5, L6, L7, L8, L9
+fixed in the review; L4 fixed after it from its plan; L3 filed, the next night's objective), 7 questions. Started 02:00, written at 02:31.
 
 **Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
 fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
@@ -69,7 +69,9 @@ are served to the network · open, the owner's decision.**
 - **L3 · the run bar's sentence for a yield · filed (plans ▸ 3).** A tracer still starting yields as `busy`, and the run
   bar says "Paused: the farm was busy with someone else"; the box's own sentence is kept in `report.yieldedBy.message`
   and shown nowhere (the Sound box has the same shape).
-- **L4 · Stop waits for a box that does not take the signal · filed (plans ▸ 3).** The runner awaits each part
+- **L4 · Stop waits for a box that does not take the signal · fixed after the review (03:13, [COMPUTER_STOP_PLAN](../plans/COMPUTER_STOP_PLAN.md)):**
+  the runner races a box against the abort, with a 100 ms grace; the first version, without it, dropped an item that
+  answered as Stop landed, which the fan-out Stop test caught. The runner awaits each part
   (`runner.mjs:911`); Fetch (`fetch.mjs:124`, `door.get` takes no signal), a Home read and a Send go through IPC with
   none, so Stop holds up to 15 s, 8 s and 5 s. *Proof:* `n25/runner-stop.mjs` (the runner test's own rig, one box that
   ignores the signal and ends after 1.5 s, Stop at 50 ms): the run ended **1,450 ms after Stop**.
@@ -142,6 +144,11 @@ are served to the network · open, the owner's decision.**
   hosts checked on every hop before a request (`io.ts:240`, tested); the Send box's target from its settings only;
   `person-only.mjs` (network targets are covered by the arming question instead); pasted names in `refs/` reduced to
   `[a-z0-9_-]`.
+- **`context/computer.md`, whole, after the review (03:16–03:27):** a `search` explorer checked 92 claims against the code
+  (limits, rates, defaults, file and function names, counts), 88 matched; of the four it flagged, one was wrong (a
+  template's name: "Research → problematic", corrected) and three were not (the Trace box's 1–3 s and two minutes are
+  measured timings, RESULTS; Classify on Qwen3.6/3.8 is routed by the farm, not the client). Behaviour claims (the
+  handed gate's Cancel, the Resume banner, the presets) were not part of it.
 - **The docs:** CLAUDE.md's versions (Open WebUI 0.13.3, `sidecar/OPENWEBUI_VERSION`; Electron 45; v0.2.24 and
   farm-v0.0.58 tagged); the LiteLLM and llama.cpp pins and the Spark's start gate in farm.md and the farm README;
   privacy.md has the marked screenshot (line 28) and the pasted picture (line 30); A36's labels against the panel

@@ -175,6 +175,27 @@ function bothSignals(a, b) {
   return ac.signal;
 }
 
+/** A part's run, or the run's Stop, whichever comes first (docs/plans/COMPUTER_STOP_PLAN.md, review 2026-12-03 L4): a
+ * box whose request takes no signal (Fetch, a Home read, a Send: IPC doors) no longer holds Stop until that request ends.
+ * Its late result is dropped and a late failure never goes unhandled; what main already sent still ends there.
+ * @param {any} out what `spec.run` returned (a value or a promise) @param {AbortSignal} signal @returns {Promise<any>} */
+const STOP_GRACE_MS = 100;
+function untilStopped(out, signal) {
+  const run = Promise.resolve(out);
+  run.catch(() => {});
+  if (!signal) return run;
+  return new Promise((resolve, reject) => {
+    // A grace of STOP_GRACE_MS: a box answering as Stop lands keeps its answer (an item that finished is kept, the
+    // fan-out's Stop test), even when the Stop came from inside its own run, before this was called; one still
+    // waiting after it is let go.
+    /** @type {any} */ let timer = null;
+    const stopped = () => { timer = setTimeout(() => reject(new Error('aborted')), STOP_GRACE_MS); };
+    const settled = () => { signal.removeEventListener('abort', stopped); clearTimeout(timer); };
+    if (signal.aborted) stopped(); else signal.addEventListener('abort', stopped, { once: true });
+    run.then((v) => { settled(); resolve(v); }, (e) => { settled(); reject(e); });
+  });
+}
+
 /** A run's nonce: 32 random bits from the platform's CSPRNG (a Math.random floor where there is
  * none). Only its DIFFERENCE from the last run matters — it is what makes ▶ twice two seeds. */
 function mintNonce() {
@@ -908,7 +929,7 @@ export function createRunner(o) {
           const salt = iteration > 1
             ? (fanSalt === null || fanSalt === undefined ? iteration : `${iteration}#${fanSalt}`)
             : fanSalt;
-          let out = await spec.run({
+          let out = await untilStopped(spec.run({
             part,
             inputs: fanning ? /** @type {any} */ (plan).inputsFor(k) : inputs,
             labels,
@@ -927,7 +948,7 @@ export function createRunner(o) {
             // A part that never asks never pays for an iframe; there is at most one in the
             // process, which is what keeps a 500-part canvas at 60 fps.
             sandbox: typeof session.sandbox === 'function' ? () => session.sandbox() : null,
-          });
+          }), signal);
           if (isPark(out)) {
             if (!fanning) {
               // THE SUSPENSION (§4.3). The part is `waiting`, the journal says so and is flushed
