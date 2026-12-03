@@ -70,7 +70,9 @@ folder, with the farm's settings:
 ## vLLM and WSL
 
 - A trial vLLM serves from `~/lol-vllm-033` through `docs/spike/runs/trial_serve.sh`, which refuses production's root.
-- Run WSL scripts through PowerShell (`wsl.exe -d Ubuntu -- bash /mnt/c/...`): Git Bash rewrites `/mnt/...` paths
+- Run WSL commands with `--exec`, never `--` (`wsl.exe -d Ubuntu --exec bash /mnt/c/...`): `--` hands the words to a
+  Linux shell, which empties `$1` inside a `bash -c` and splits a `pkill -f "bash <path>"` into `pkill -f bash`, every
+  bash in WSL, the live farm's `serve.sh` included (night n° 25). Run them through PowerShell, or: Git Bash rewrites `/mnt/...` paths
   (or set `MSYS_NO_PATHCONV=1`). PowerShell 5.1 mangles double quotes inside an argument to `wsl.exe`: use none.
 - A detached `nohup … &` in WSL dies when the session closes: run long jobs as a tracked background command.
 - The GPU is shared with the live farm. You may load models beside it, with clients connected or not (owner
