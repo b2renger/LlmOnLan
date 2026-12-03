@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the tracer's real run made possible with the farm closed
+
+- **The owner's answers to n° 25** (10:08) are in DECISIONS. Question 1 corrects n° 25: overnight, the card held the
+  live farm's vLLM as well as ComfyUI, and the night rule allowed stopping the Farm app; the session never checked what
+  held the memory. Seen at 10:09: pid 7132 (ComfyUI's `main.py`, started 2026-12-02 15:59) still listens on
+  `0.0.0.0:8188` with 48 GB of RAM; with the farm closed and nothing of it left in WSL, 18,517 MiB of the card were in
+  use. A feedback memory now says to account for every tenant before waiting.
+- **[FLASHPACK_2026-12-03](research/FLASHPACK_2026-12-03.md):** the README, all of `src/`, every test and the benchmark
+  scripts, at `b1058b4`. **Not usable as it is, and not worth a plugin.** On Qwen3.6 (23.42 GB, 124,468 tensors), its
+  unchanged `parallel_read_into_storage` brings the bytes to the GPU in 3.89 s cold (6.0 GB/s) and 3.24 s warm. vLLM's
+  readers that make the tensors took: `lazy` 40.3 s cold and 15.5 s warm; `prefetch` 20.0 s and 15.9 s; fastsafetensors
+  13.2 s and 12.5 s. Making the tensors costs 12.5–15.9 s even warm, so a faster reader could save only the
+  cold-minus-warm gap, about 3–4 s of an 80–122 s start. No plan line. The bench:
+  `docs/spike/runs/flashpack_read_bench.py`.
+- **`real_run.sh` and `guard.sh`:** `LOL_FARM_CLOSED=1` for a day the owner has closed the Farm app. Then "no answer" is
+  the expected state, the run refuses if the Farm app is running, and the guard still stops the trial if the farm
+  answers with a client. `bash -n` on both, and the `tasklist` filter tried. `trial_serve.sh`'s usage comment now says
+  `--exec`.
+
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 
 - **H1, fixed (02:03):** the SVG gate's request handler was `async` with nothing catching it. Two requests ended the

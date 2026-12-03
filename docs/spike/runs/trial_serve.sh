@@ -2,7 +2,8 @@
 # Serve a model on trial through the farm's own serve.sh, from a root that is NOT production's (2026-11-06):
 #   trial_serve.sh <checkpoint folder> <served name> <context> <pool GiB> [the model's vLLM flags...]
 # Keep a pipe open on stdin, or the watchdog stops the server when the launcher goes. From Git Bash on Windows:
-#   ( while :; do sleep 5; echo || exit; done ) | MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu -- bash /mnt/c/.../trial_serve.sh ...
+#   ( while :; do sleep 5; echo || exit; done ) | MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu --exec bash /mnt/c/.../trial_serve.sh ...
+# (--exec, never `--`: `--` hands the words to a Linux shell, which re-splits them; 2026-12-03.)
 # Stop it with: LOL_VLLM_ROOT=<the root> bash farm/vllm/stop.sh
 set -u
 ROOT="${LOL_VLLM_ROOT:-$HOME/lol-vllm-033}"

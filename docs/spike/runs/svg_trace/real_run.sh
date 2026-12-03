@@ -7,6 +7,8 @@
 # box's intake: intake_like.py beside this file, run in the trial venv), r1-sketch-photo.jpg and r2-model-photo.jpg
 # (the owner's photos: never committed). The trial root only (plugin_run.js refuses production's); the live farm is
 # only read. It stops before starting anything unless the farm has 0 clients and 19 GiB are free (exit 2).
+# LOL_FARM_CLOSED=1 when the owner has closed the Farm app for the day: then no answer is expected, the Farm app must
+# not be running at the start, and the guard still stops the trial if the farm answers again with a client.
 set -u
 PICS=${1:?pictures folder}; OUT=${2:?out folder}
 mkdir -p "$OUT"
@@ -25,7 +27,7 @@ left() {
     for p in $(pgrep -f serve\\.sh); do tr "\0" "\n" < /proc/$p/environ 2>/dev/null | grep -qx LOL_VLLM_INSTANCE=svg && echo "serve.sh of the instance: $p"; done;
     ss -ltn 2>/dev/null | grep -q ":8101 " && echo "port 8101 listening"; true' left "$LROOT"
 }
-guard() { inwsl env LOL_VLLM_INSTANCE=svg bash "$GUARD" >> "$OUT/guard.log" 2>&1 & }
+guard() { inwsl env LOL_VLLM_INSTANCE=svg LOL_FARM_CLOSED="${LOL_FARM_CLOSED:-}" bash "$GUARD" >> "$OUT/guard.log" 2>&1 & }
 unguard() { inwsl pkill -f "bash $GUARD" 2>/dev/null; true; }
 
 # 0. Only on a quiet, free card.
@@ -33,7 +35,12 @@ clients=$(curl -s -m 5 http://127.0.0.1:41997/lol/self | python -c 'import json,
 read -r used total < <(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits | tr -d ',\r' | head -1)
 free=$((total - used))
 say "live farm clients: ${clients:-no answer}; GPU free ${free} MiB"
-[ "${clients:-x}" = 0 ] || { say "stop: the live farm has clients or does not answer"; exit 2; }
+if [ "${LOL_FARM_CLOSED:-}" = 1 ] && [ -z "$clients" ]; then
+  tasklist //FI "IMAGENAME eq LlmOnLan Farm.exe" 2>/dev/null | grep -qi "LlmOnLan Farm" && { say "stop: LOL_FARM_CLOSED, but the Farm app is running"; exit 2; }
+  say "the Farm app is closed (LOL_FARM_CLOSED): no one to disturb"
+else
+  [ "${clients:-x}" = 0 ] || { say "stop: the live farm has clients or does not answer"; exit 2; }
+fi
 [ "$free" -ge 19456 ] || { say "stop: under 19 GiB free (the tracer's 10 and document reading's 9): is ComfyUI still on the card?"; exit 2; }
 [ -z "$(left)" ] || { say "stop: something of the instance is already there:"; left | tee -a "$OUT/run.log"; exit 2; }
 
