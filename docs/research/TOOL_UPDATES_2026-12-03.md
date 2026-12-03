@@ -1,6 +1,6 @@
 # The pinned tools, 2026-12-03 (night n° 25)
 
-The day since [TOOL_UPDATES_2026-12-02](TOOL_UPDATES_2026-12-02.md), read at 03:08–03:12 from the release pages (`gh release
+The day since [TOOL_UPDATES_2026-12-02](TOOL_UPDATES_2026-12-02.md), read before 03:08 (the clock at the commit) from the release pages (`gh release
 list/view`, PyPI's JSON, `npm view`).
 
 | Tool | Pinned | Newest | For us |
