@@ -112,6 +112,13 @@ the chat. The release waits for the owner's go: A37 first, A36 on the release.
   client: Chrome puts a Sheet cell's picture on the clipboard only *inside* HTML (`<img src="data:image/png;base64,…">`,
   1.7 MB, no image file, empty text). The hand-over takes files only (`handover.mjs` `filesIn`), so nothing happens.
   Fix next (the client).
+- **The coding agent's Node, 24.14.0 → 24.23.0** (the owner's "yes bump it", 11:08): `shell/dsh/build-runtime.mjs`
+  `NODE_VERSION`. `node shell/dsh/build-runtime.mjs --no-tar` (11:23:00–11:23:24): `node-v24.23.0-win-x64.zip, sha256
+  ok`, then *boots on its own Node (initialize answered in 5267 ms)*, so dsh's addon loads on 24.23.0 (ABI 137 as
+  before). Here npm 11's install-script policy skipped five packages' install scripts (`node-pty`, `koffi`, …), and the
+  boot did not need them; CI's Node 22 npm runs them, and CI's own boot check runs on every release job.
+  The runtime is not in the installer: it ships at the next release's tarball. The agent's Node now sits in the session
+  skill's list of pinned tools. `client.md` and `IDE_PLAN` name it.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 

@@ -18,7 +18,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const NODE_VERSION = '24.14.0';
+export const NODE_VERSION = '24.23.0';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, 'build', 'dsh-runtime');
 const WIN = process.platform === 'win32';

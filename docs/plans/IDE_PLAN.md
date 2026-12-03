@@ -60,7 +60,7 @@ controller.generate()  ── project thread? ──┐
 over `test/mock-dsh.mjs` and a recorded session, plus one run of the REAL dsh through it: a three.js page in 7 s on
 qwen3.8); the agent reply (`projects/agent.mjs` + the one branch in `app/controller.mjs`, 6 unit tests); the Project
 panel (`ui/project-panel.mjs`); the harness scenario **k24**. Slice 5 is built too: `shell/dsh/` pins dsh with its
-lockfile (594 packages, each hashed), `build-runtime.mjs` makes `dsh-runtime-<platform>-<arch>.tar.gz` (Node 24.14.0
+lockfile (594 packages, each hashed), `build-runtime.mjs` makes `dsh-runtime-<platform>-<arch>.tar.gz` (Node 24.23.0 since 2026-12-03, 24.14.0 before
 checked against nodejs.org's SHASUMS256 + `npm ci`, minus the unused 188 MB LibreOffice build: **110 MB**, 424 MB
 unpacked; the built runtime ran a turn on its own Node), the release job builds and uploads it, and the Project panel
 offers **Install the coding agent** (main downloads it from this version's release into `<userData>/dsh-runtime`

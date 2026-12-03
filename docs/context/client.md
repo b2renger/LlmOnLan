@@ -42,7 +42,7 @@
   (docs/archive/plans/LOLCHAT_STUDIO_PLAN.md §6: Open WebUI does documents and search); and
   since 2026-09-28 the **IDE** (P5 v1, [docs/plans/IDE_PLAN.md](../../docs/plans/IDE_PLAN.md)): the workbench's **Project** panel binds a
   thread to a folder in `DATA_DIR/LOL Studio Projects/`, and that thread's replies come from **DeepSeek Harness**
-  (dsh 0.1.7-rc.2) run by main (`src/main/studio.ts`) over its SDK on its OWN Node (its addon refuses Electron's own Node: seen on 42; the client runs Electron 45 since
+  (dsh 0.1.7-rc.2) run by main (`src/main/studio.ts`) over its SDK on its OWN Node (Node 24.23.0 since 2026-12-03, `shell/dsh/build-runtime.mjs` `NODE_VERSION`; its addon refuses Electron's own Node: seen on 42; the client runs Electron 45 since
   2026-11-25, 45.6.0 on `main` since 2026-12-03),
   with a profile patch written from the current farm: 8 tools (the 6 file tools `read`, `write`, `edit`, `read_image`,
   `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them; `read_image` reads a
