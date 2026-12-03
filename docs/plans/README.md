@@ -555,6 +555,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     `projects.err_*` stay: `normalise` says them when main's answer has no message (the review missed that path).
 - ~~**Qwen3.8 above 32k** (review 2026-11-24 Q1)~~ *measured the same night: Automatic's 21 at 64k and 11 at 128k pass
   everyone deep, appended turns (review L5); nothing to build.*
+- **The Computer (review 2026-12-03, [SESSION_REVIEW_2026-12-03](../reviews/SESSION_REVIEW_2026-12-03.md)):**
+  - L3: a box that yields (busy, or the SVG tracer still starting) has the run bar say "the farm was busy with someone
+    else"; its own sentence (`parts.traceErrWarming`, the Sound box's) is recorded in `report.yieldedBy.message` and
+    shown nowhere. Show the yielding box's sentence in the run bar (`computer/runbar.mjs` `outcomeOf`);
+  - L4: Stop waits for a box whose request ignores the signal: Fetch up to 15 s (`io.ts` `FETCH_TIMEOUT_MS`), a Home
+    read 8 s, a Send 5 s (the runner awaits each part, `graph/runner.mjs:911`; a probe ended 1,450 ms after Stop on a
+    1.5 s part). Either the runner races a part against the abort, or the IPC doors take a cancel id.
 - **Test hygiene:**
   - ~~`sidecar/.venv` made again at the pin (review 2026-11-24 L2)~~ *done 2026-11-25 at the owner's yes (night n° 16):
     deleted and made again with `sidecar/README.md`'s two commands, `open-webui 0.13.3` read back from the venv;*
@@ -577,6 +584,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **"Share on the LAN" serves `refs/` too** (review 2026-12-03 M2, proved with a probe): a project's pasted pictures
+  (`refs/<name>.jpg`, PICTURE_TO_PAGE) and its marked screenshots (`refs/annotations/<date>-<time>.jpg`, VIBE_ANNOTATE)
+  answer 200 to anyone on the network while the page is shared, at names easy to guess. `privacy.md` says the share
+  serves "one project read-only". Recommended: the LAN share refuses `refs/` (the local Preview keeps it), and a page
+  that shows one of those pictures gets a copy beside it. A `privacy.md` change: the owner's yes first.
 - **A picture redrawn as an editable SVG** ([SVG_TRACE_PLAN](SVG_TRACE_PLAN.md), 2026-12-02, from the owner's
   question about Baidu's Unlimited-SVG): 3.3 B parameters (0.5 B active), MIT, served by the farm's own vLLM 0.33.
   It traces a picture; it does not draw from a description. Its home: a **Trace** box in the Computer; Open WebUI

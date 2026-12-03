@@ -33,6 +33,18 @@ commit so the history records that a feature was tested + documented before it w
   `proxy.masterKey` set). The farm suite's last line said "313 passed" over a FAIL (exit 1): it now ends "…, N FAILED"
   (a forced failure printed "0 passed, 1 FAILED"); the harness and unit runners already counted failures.
 - Suites at 02:24: farm 314 passed (exit 0); `test:chat` 2032 passed, 0 failed, 1 skipped, lint 0 in 298 files.
+- **M2, open (02:28), the owner's:** "Share on the LAN" serves `refs/`, so a project's pasted pictures and marked
+  screenshots answer 200 to the network (`n25/share-refs.cjs`, the studio test's rig, through the LAN name). Plans ▸ 4.
+- **L3, L4 filed** (plans ▸ 3, the Computer): the run bar's "busy with someone else" for a tracer still starting; Stop
+  waits for a box whose IPC request takes no signal (a runner probe: the run ended 1,450 ms after Stop on a 1.5 s part).
+  **L7 fixed:** farm.md's Automatic-memory sentence names speech to text's and the tracer's shares.
+- **Added to the tracer's real run:** scan the instance's `logs/svg.log` for request content (the trial's `vllm.log` had
+  none in 73,880 lines); the same chart through the Image box's intake (1536 px, white matte) and as the original; after
+  `HOLD=1` and a tree kill, what WSL keeps, and whether a boot with the plugin off should stop it; HUMAN_TESTS A36 asks
+  for the GB free if the tracer still refuses after a restart (the slack is estimated at 1.7–3 GiB).
+- **Refused:** the `%TEMP%` sweep the owner allowed (80 `lol-*`/`dsh-*` folders older than a day): auto mode's
+  classifier refused `Remove-Item`; not worked around.
+- The review: [SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md).
 
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 

@@ -1,0 +1,137 @@
+# Session review of 2026-12-03 (night n° 25)
+
+*The fifth adversarial review (the skill `lol-review`). Scope: the work since [SESSION_REVIEW_2026-11-29](SESSION_REVIEW_2026-11-29.md)
+(its commit `66f0edd`), 130 commits: nights n° 21 to n° 24 (released in client v0.2.24 and farm-v0.0.58) and the day of
+2026-12-02, **unreleased work first**: SVG_TRACE_PLAN steps 1–4, the farm's `svg` plugin and the Computer's Trace box
+(`f5937af` to `5d1a172`, built by day and never reviewed). The area in depth, in rotation after LOL Vibe and the IDE:
+**the Computer**, safety first.*
+
+**In numbers:** 1 high (H1, fixed), 2 medium (M1 fixed; M2 open, the owner's), 5 low (L1, L2, L5, L6, L7 fixed; L3, L4
+filed in the plans), 6 questions. Started 02:00, written at 02:31.
+
+**Suites** (each judged by its exit code; see L6): farm `node test/run.js` **314 passed**, exit 0 (02:24, and after each
+fix); `npm run test:chat` **2032 passed, 0 failed, 1 skipped**, lint 0 violations in 298 files (02:24); the whole client
+harness at 02:06–02:23 **428 passed, 2 failed** (M1), then the two alone, k31 (the Trace box) and k17 (every box's `?`)
+alone: all passed; the Farm app `npm test` 13 + 3, exit 0. Not run: `e2e.js` (it cannot run on this computer); the
+vLLM lifecycle suite and the tracer's whole run (the GPU held by ComfyUI, pid 7132, all night: 94.9 of 97.9 GB used).
+
+## Findings, by severity
+
+### High
+
+**H1 · `farm/src/svg.js` `createGate` · one request with no key, or a client hanging up mid-upload, ended the SVG tracer
+for everyone · fixed (`648e300`).**
+- *What:* the gate's request handler was `async` and nothing caught it. `GET //[ HTTP/1.1` makes `new URL(req.url,
+  'http://gate')` throw "Invalid URL" before the key is read; a client that hangs up during the upload makes
+  `for await (const c of req)` throw "aborted" (ECONNRESET). Either is an unhandled rejection, and the process exits:
+  its vLLM in WSL stops, and the farm restarts it (a minute or more). The gate binds where the plugins bind: the LAN.
+- *Proof:* two probes in the session's scratch (`n25/gate-abort.js`, `n25/gate-url.js`) against `createGate`: both exit 1
+  on Node 26.13, and on Electron 45's Node 24.22.3 (the Farm app's); "gate process still alive" after the fix, the bad
+  URL answered 400.
+- *Fix:* `createServer` catches the handler: a 400 while it can still answer, else the request closes; a slot is held
+  only inside the handler's own try/finally, so none leaks. The farm's other servers already guard both (`bus.js:390`,
+  `selfServer.js` `readJson`). The svg gate test sends both over a raw socket and checks the gate still answers and
+  traces: before the fix it ended the whole suite.
+
+### Medium
+
+**M1 · the Trace box, `css/computer-look.css` and `c3-landing.mjs` · two harness failures nobody saw · fixed (`8e97451`).**
+- *What:* the port sheet had no Trace rows, so the box's picture input was painted grey with no glyph where every other
+  image port is red with "▣"; and the palette scenario still listed 32 boxes. The session that built the Trace box ran
+  k31 alone, never the whole harness.
+- *Proof:* the full harness, 02:06–02:23: `k4-shots-kinds` ("trace.in is "image" and is painted rgb(31, 31, 35)") and
+  `c3-landing-catalogue-and-loader`.
+- *Fix:* Trace's `in` in the image group, its output in the text group; Trace in c3's list after Classify. Both pass.
+
+**M2 · `shell/src/main/studio.ts` `fileServer` (Share on the LAN) · a project's pasted pictures and marked screenshots
+are served to the network · open, the owner's decision.**
+- *What:* `resolveIn` refuses dotfiles, not `refs/`. Since VIBE_ANNOTATE (11-27) and PICTURE_TO_PAGE (12-01), `refs/`
+  holds what a person gave the coding agent: a pasted screenshot (`refs/image.jpg`: a pasted file's own name, often
+  `image.png`) and the marked screenshots (`refs/annotations/<date>-<time>.jpg`). Both are fetchable by anyone on the
+  network while the page is shared, at names easy to guess. `privacy.md:74` says the share serves "one project
+  read-only"; the person sees "anyone on this network can open it" and thinks of the page.
+- *Proof:* `n25/share-refs.cjs` against the built `studio.js` (the studio test's own rig): `/` 200, `/refs/image.jpg` 200,
+  `/refs/annotations/20261203-021500.jpg` 200, through the LAN name.
+- *Proposed:* the LAN share refuses `refs/` (the local Preview keeps serving it), and a page that shows one of those
+  pictures gets a copy beside it. It changes what leaves the computer: `privacy.md` and the owner's yes first. Filed in
+  plans ▸ 4.
+
+### Low
+
+- **L1 · `shell/src/main/io.ts:34` `FARM_PORTS` lacked the tracer's 8895 · fixed.** The rule "never the farm's ports"
+  (Fetch and Send boxes, `computer.md`) was untrue for the new plugin; nothing tied the list to the farm. A farm test now
+  holds it against every port `defaultConfig()` names, the bus's three, the beacon's UDP and the tracer's loopback vLLM
+  left out by name with io.ts's reasons; run against the old io.ts it names `svg.port 8895`; it skips in a farm-only
+  copy. The practical risk was small (a GET reaches `/health`; a POST without the key gets 401).
+- **L2 · the Trace box said "this box waits and asks again" · fixed.** Its busy and starting sentences, its code comment,
+  its unit test's comment and `computer.md` promised a retry; a yield pauses the run and Run all carries on
+  (`graph/runner.mjs:954`, `computer/runbar.mjs:175`).
+- **L3 · the run bar's sentence for a yield · filed (plans ▸ 3).** A tracer still starting yields as `busy`, and the run
+  bar says "Paused: the farm was busy with someone else"; the box's own sentence is kept in `report.yieldedBy.message`
+  and shown nowhere (the Sound box has the same shape).
+- **L4 · Stop waits for a box that does not take the signal · filed (plans ▸ 3).** The runner awaits each part
+  (`runner.mjs:911`); Fetch (`fetch.mjs:124`, `door.get` takes no signal), a Home read and a Send go through IPC with
+  none, so Stop holds up to 15 s, 8 s and 5 s. *Proof:* `n25/runner-stop.mjs` (the runner test's own rig, one box that
+  ignores the signal and ends after 1.5 s, Stop at 50 ms): the run ended **1,450 ms after Stop**.
+- **L5 · the farm panel's password sentences did not name the SVG tracer · fixed.** Its key is the password's
+  (`registry.js` `pluginKey('svg', farmPassword(c))`): checked with `proxy.masterKey` set, the snapshot gives
+  `{key: null, keyId}`. The panel and its test name it now.
+- **L6 · the farm suite's last line hid a failure · fixed.** "313 passed" printed over a FAIL (exit 1), and this review
+  read it as all well once. It ends "…, N FAILED" now (a forced failure printed "0 passed, 1 FAILED"). The harness and
+  the unit runner already counted failures. *Not checked:* whether a count an earlier session quoted hid one.
+- **L7 · `context/farm.md:115`, what vLLM's Automatic memory keeps · fixed.** It named OCR's and document search's
+  shares, not speech to text's 2 GB on the GPU nor the tracer's 10 GB (up.js `pluginReserves`).
+
+## Questions (not findings: unproved, or not the review's to decide)
+
+1. **M2's choice** (the owner): the summary asks it.
+2. **Arming the outputs** is asked in the page (`runbar.mjs:382-388`, an in-page confirm listing every target); main arms
+   on any `lol:io:arm` (`index.ts:963`). Home's allow is a native dialog in main (`index.ts:993-1002`). Equal today (the
+   page that calls is the app's own; model code runs only in the sandbox, which reaches no preload), but asymmetric if
+   the app's page were ever subverted. A design question for a later plan, not the owner's.
+3. **The margin's slack after a restart** (the owner's 18:01 yes): estimated 1.7–3 GiB on the PRO 6000 from 12-02's
+   19.7 GB free, not measured. A36 now asks the tester to note the figure if the tracer still refuses after a restart.
+4. **A hard-killed gate** leaves its vLLM in WSL (by design the next gate, `lol down` and a failed start stop it); a boot
+   with the plugin turned off does not. Measure at the real run (`plugin_run.js` `HOLD=1`, then a tree kill).
+5. **The Image box's intake** hands the tracer a 1536-px picture on a white matte, not the original step 0 measured: is a
+   line drawing as clean? At the real run, the same chart both ways.
+6. **The instance's own log** (`logs/svg.log`): the privacy claim was checked on the trial's `logs/vllm.log` only (below);
+   scan the instance's at the real run.
+
+## Checked and found sound (not to redo)
+
+- **The tracer's scripts:** an instance's stale pid file never stops the engine and the engine's never stops an instance
+  (`instof` on both sides of serve.sh, stop.sh, status.sh); no farm path kills `serve.sh` by pattern (only the tests).
+- **The tracer's farm wiring:** `lol down` stops the instance after the gate; a failed start runs the same cleanup
+  (`registry.js` `afterStop`); the snapshot names the tracer only when on, up and keyed, and hides its key behind the
+  password; the client's key lists (`PLUGIN_KEYS`, `pinAddresses`, `publishFarm`) carry it; `keepPending` needs it not
+  (only the sidecar's plugins).
+- **The tracer and privacy:** no picture, no SVG and no request line in the trial's vLLM log (73,880 lines, every step-0
+  and real-photo run of 12-02: 0 `image_url`, 0 base64, 0 `<svg`, 0 "Received request"); the gate logs counts and
+  seconds (its test greps them).
+- **The Trace box:** it sanitizes before it hands anything on (`cleanTrace`, a second try through `closeGroups`); every
+  door code has a sentence; Stop reaches the request (`input.signal`). The Preview and the legacy Render save the
+  sanitized SVG; a File box writes what arrives, by design. The example's third tip holds (the Preview unwraps a fence).
+- **The client's main process since n° 21:** `capture.ts` pictures only the asking renderer, inside its content, never
+  blank; `bringForward` only the asking window; `studio.ts` `inTurn` chains a project's starts and never rejects into
+  `dispose`; the mcpo change is the pin alone; the page window is the app's own page (model HTML only in the runner).
+- **The Computer:** the MCP server (Host check, timing-safe token, `handleRpc` refuses non-objects, a tool's throw is an
+  MCP error; every tool that changes or runs a graph refused while the outputs are armed); Home commands (the entity
+  checked before it reaches a URL, the action one HA lists and on the allowlist, dry run and refusals spend no budget,
+  1/s per device and 30/min before sending); the Trigger (`mayFire`: armed from main, on screen, budget, gap); Converse
+  opens the microphone only on its own Start; the camera and microphone only on a press (`capture.mjs`); the Agent's
+  hosts checked on every hop before a request (`io.ts:240`, tested); the Send box's target from its settings only;
+  `person-only.mjs` (network targets are covered by the arming question instead); pasted names in `refs/` reduced to
+  `[a-z0-9_-]`.
+- **The docs:** CLAUDE.md's versions (Open WebUI 0.13.3, `sidecar/OPENWEBUI_VERSION`; Electron 45; v0.2.24 and
+  farm-v0.0.58 tagged); the LiteLLM and llama.cpp pins and the Spark's start gate in farm.md and the farm README;
+  privacy.md has the marked screenshot (line 28) and the pasted picture (line 30); A36's labels against the panel
+  ("Enable") and the job's words.
+
+## Not done
+
+- **Pass 3 on a scratch farm:** the panel's Plugins row for the tracer was read in code and through the panel test's
+  render, not walked in a running panel.
+- **The tracer's whole run, the lifecycle suite's step 24:** the GPU held by ComfyUI (the session watched for it).
+- **The `%TEMP%` sweep the owner allowed** (DECISIONS 2026-12-02 09:47): auto mode refused the delete; not worked
+  around (the summary asks).
