@@ -72,6 +72,18 @@ commit so the history records that a feature was tested + documented before it w
   passed, 0 failed, 1 skipped**, lint 0, both exit 0; forced failures came through (exit 3; "0 passed, 1 FAILED", exit
   1); the 60 studio tests still pass on plain node. The session skill's test line, client.md and release.md say which
   Node runs what. Step 3 (the Spark's Claude) needs the owner.
+- **The tracer's real run in one command (03:10):** `docs/spike/runs/svg_trace/real_run.sh <pictures> <out>`: the
+  checks (0 clients, 19 GiB free, nothing of the instance left), the guard, the pictures with each drawing beside its
+  Image-box copy (`intake_like.py`: 1536 px, white matte, JPEG 0.85, Pillow in the trial venv; the three drawings are
+  under 1536 px, so only the JPEG differs; copies in scratch `usvg/intake/`), Stop mid-photo, the stop and what WSL
+  keeps, the `svg.log` scan, a held start killed as a tree (`taskkill /T` on the node pid it prints) and WSL after,
+  stop.sh, lifecycle step 24. Tried on its refusal (7,974 MiB free: exit 2, nothing started) and its WSL check alone
+  (nothing of the instance; the live farm's serve.sh 767 seen and ruled out). **Found writing it:** `wsl.exe -- …`
+  hands its words to a Linux shell, which emptied `$1` inside a `bash -c` (seen) and would have split
+  `pkill -f "bash <guard path>"` into `pkill -f bash`, every bash in WSL, the live farm's `serve.sh` included: every
+  call there is `wsl.exe --exec`.
+- **Tools (03:08):** [TOOL_UPDATES_2026-12-03](research/TOOL_UPDATES_2026-12-03.md): Electron 45.6.0 and
+  python-build-standalone 20261201 (OpenSSL 3.5.10, a security patch, Low) worth their apps' next releases.
 
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 
