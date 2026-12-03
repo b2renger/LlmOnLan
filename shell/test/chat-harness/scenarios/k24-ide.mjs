@@ -699,6 +699,37 @@ export default [
             h.assert(!files.includes('image.png'), `saved under refs/ only: ${files.join(', ')}`);
             await h.screenshot('k24-picture-pasted');
 
+            // 2b. The owner's A37 run (2026-12-03): Chrome copies a Google Sheet's picture cell as HTML only, the picture a
+            //     data URL inside it, no image file, an empty text. It is taken; text pasted with pictures is kept; a
+            //     picture that is only a web address is said, not silently dropped.
+            const pasteHtml = (/** @type {string} */ html, /** @type {string} */ text) => h.eval(async (hh, tt) => {
+                const c = document.createElement('canvas'); c.width = 48; c.height = 32;
+                const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); x.fillStyle = '#2e75b6'; x.fillRect(0, 0, 48, 32);
+                const dt = new DataTransfer();
+                dt.setData('text/html', hh.replace('DATA_URL', c.toDataURL('image/png')));
+                dt.setData('text/plain', tt);
+                const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+                document.getElementById('chat-input').dispatchEvent(ev);
+                return ev.defaultPrevented;
+            }, html, text);
+            h.eq(await pasteHtml('<span data-sheets-root="1"><img src="DATA_URL" width="120"></span>', ''), true, 'the Sheet\'s picture cell is taken');
+            await h.waitFor(() => (/The picture is refs\/pasted-1\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+            h.eq(await pasteHtml('<table><tr><td>cinematic still</td><td><img src="DATA_URL"></td></tr></table>', 'cinematic still\t'), true);
+            // Its picture is pasted-1.png within its own paste too: saved beside the first, never over it.
+            await h.waitFor(() => { const v = /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value; return /cinematic still/.test(v) && /refs\/pasted-1-2\.jpg/.test(v) ? true : null; }, { timeout: 10000 });
+            h.eq(await pasteHtml('<img src="https://example.com/cat.png">', ''), true, 'a picture only as a web address: not the box\'s silent paste');
+            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /only a link to a web page/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
+            const sheet = await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return s.files.includes('refs/pasted-1.jpg') && s.files.includes('refs/pasted-1-2.jpg') ? s.files : null; }, { timeout: 15000 });
+            h.assert(!sheet.some((f) => /cat/.test(f)), `nothing fetched from the web address: ${sheet.join(', ')}`);
+            // A file it does not take (a PDF): said, not silently swallowed by the page's drop guard.
+            await h.eval(() => {
+                const dt = new DataTransfer(); dt.items.add(new File(['%PDF-1.4'], 'report.pdf', { type: 'application/pdf' }));
+                window.LolChat.app.els.main.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+                return true;
+            });
+            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /Only pictures .* PDF, Word and Excel files are not read yet/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
+            h.assert(!(await panel(h)).files.some((/** @type {string} */ f) => /report/.test(f)), 'and nothing written');
+
             // 3. Sent as it stands: the agent's prompt carries both sentences (the mock dsh quotes its prompt).
             await h.eval(() => { /** @type {HTMLFormElement} */ (document.getElementById('chat-form')).requestSubmit(); return true; });
             const r = await settled(h, 1);

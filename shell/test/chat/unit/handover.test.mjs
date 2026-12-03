@@ -3,7 +3,7 @@
 // in the project's refs/ folder and a sentence in the message; a picture only for a model that sees pictures.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { refName, sentenceFor, seesPictures, chatModel, filesIn, handOver, handled, SVG_MAX } from '../../../renderer/chat/projects/handover.mjs';
+import { refName, sentenceFor, seesPictures, chatModel, filesIn, handOver, handled, SVG_MAX, picturesInHtml, pasteParts, HTML_PICTURES_MAX } from '../../../renderer/chat/projects/handover.mjs';
 import { startAgentTurn } from '../../../renderer/chat/projects/agent.mjs';
 
 const PREFIX = 'data:image/jpeg;base64,';
@@ -116,6 +116,50 @@ export default (/** @type {any} */ test) => {
   });
 
   // What the hand-over sends to the farm is in the privacy boundary: the owner's yes, 2026-12-01 09:05 (summary n° 23).
+  // The owner's A37 run (2026-12-03): a picture copied from a Google Sheet in Chrome pasted nothing. Chrome puts it only
+  // inside the HTML, as a data URL, with no image file and an empty text (read from this computer's clipboard).
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const sheetCell = `<span data-sheets-root="1"><img src="data:image/png;base64,${PNG}" width="120"></span>`;
+  /** A clipboard as the paste event hands it over. @param {Record<string, string>} data @param {any[]} [files] */
+  const clip = (data, files = []) => ({
+    getData: (/** @type {string} */ type) => data[type] || '',
+    items: files.map((f) => ({ kind: 'file', getAsFile: () => f })),
+    files,
+  });
+
+  test('handover: a picture inside a paste\'s HTML (a Google Sheet cell, a web page) becomes a file; a web address never', async () => {
+    const one = picturesInHtml(sheetCell);
+    assert.equal(one.files.length, 1);
+    assert.deepEqual([one.files[0].name, one.files[0].type], ['pasted-1.png', 'image/png']);
+    assert.equal(Buffer.from(await one.files[0].arrayBuffer()).toString('base64'), PNG, 'the very bytes');
+    assert.ok(handled(one.files[0]), 'a picture the hand-over takes');
+    const mixed = picturesInHtml(`<img src='https://lh3.example.com/a.png'><img src="data:image/jpeg;base64,${PNG}"><img src="data:text/html;base64,PGI+">`);
+    assert.deepEqual([mixed.files.map((f) => f.name), mixed.remote], [['pasted-1.jpg'], 1], 'a web address is counted, never fetched; only pictures');
+    const svgIn = picturesInHtml(`<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E">`);
+    assert.deepEqual([svgIn.files[0].name, svgIn.files[0].type], ['pasted-1.svg', 'image/svg+xml'], 'an SVG data URL, not base64');
+    const many = picturesInHtml(Array.from({ length: HTML_PICTURES_MAX + 3 }, () => `<img src="data:image/png;base64,${PNG}">`).join(''));
+    assert.equal(many.files.length, HTML_PICTURES_MAX, 'capped in number');
+    assert.deepEqual(picturesInHtml('<img src="data:image/png;base64,@@@">').files, [], 'a broken data URL is skipped');
+    assert.deepEqual(picturesInHtml('').files, []);
+  });
+
+  test('handover: a paste keeps its text and takes its real pictures; a picture that is only the copied text drawn is left out', () => {
+    const fromSheet = pasteParts(clip({ 'text/html': sheetCell, 'text/plain': '' }));
+    assert.deepEqual([fromSheet.files.length, fromSheet.text], [1, ''], 'the Sheet\'s picture cell: its picture');
+    const withText = pasteParts(clip({ 'text/html': `<td>cinematic still</td><td>${sheetCell}</td>`, 'text/plain': 'cinematic still\t' }));
+    assert.deepEqual([withText.files.length, withText.text], [1, 'cinematic still\t'], 'pictures and text: both, nothing lost');
+    const office = pasteParts(clip({ 'text/html': '<table><td>A1</td><td>B1</td></table>', 'text/plain': 'A1\tB1' }, [pic('image.png')]));
+    assert.deepEqual([office.files.length, office.text], [0, 'A1\tB1'], 'Office\'s drawing of the copied cells beside the text: the text alone');
+    const shot = pasteParts(clip({}, [pic('image.png')]));
+    assert.equal(shot.files.length, 1, 'a screenshot: a picture');
+    const copied = pasteParts(clip({ 'text/html': '<img src="https://example.com/cat.png">' }, [pic('image.png')]));
+    assert.equal(copied.files.length, 1, 'Chrome\'s Copy image: the file beside an <img> is the picture');
+    const link = pasteParts(clip({ 'text/html': '<img src="https://example.com/cat.png">', 'text/plain': '' }));
+    assert.deepEqual([link.files.length, link.remote], [0, 1], 'a picture only as a web address: counted, to say so');
+    assert.deepEqual(pasteParts(clip({ 'text/plain': 'just text' })), { text: 'just text', files: [], remote: 0 }, 'text: the box\'s own paste');
+    assert.deepEqual(pasteParts(null), { text: '', files: [], remote: 0 });
+  });
+
   test('handover: privacy.md has the line for a picture or an SVG pasted in a project chat', () => {
     const privacy = fs.readFileSync(new URL('../../../../docs/context/privacy.md', import.meta.url), 'utf8');
     assert.match(privacy, /a picture or an SVG a person pastes or drops in a chat tied to a project/);

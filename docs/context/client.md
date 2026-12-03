@@ -49,7 +49,12 @@
   picture only when the patch declares the model `input: [text, image]`, which it does when the farm says the chat's
   model sees pictures, `projects/agent.mjs` `seesPictures`, PICTURE_TO_PAGE step 2, night n° 23, in v0.2.23: a picture or
   an SVG pasted or dropped in a project chat goes into the project's `refs/` through the Computer's intake and the
-  message names it, `projects/handover.mjs`; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
+  message names it, `projects/handover.mjs`. Since 2026-12-03 (the owner's A37 run, not released): a picture that comes
+  only inside the paste's HTML (Chrome copies a Google Sheet's or a web page's picture so: a `data:` URL, no file) is
+  taken too, at most 8 or 40 MB a paste, never a web address (`pasteParts`, `picturesInHtml`). Text pasted with
+  pictures is kept beside their sentences. A lone picture file beside text whose HTML holds no picture is Office's
+  drawing of the copied text, and is left out. A picture that is only a web address, and a dropped file it does not take
+  (a PDF, Word, Excel), get a sentence saying what works; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
   `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`), no shell/web/subagents, no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only

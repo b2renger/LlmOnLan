@@ -686,7 +686,7 @@ answers.*, and the next **Run all** starts at once.
 ### A37 A paste of text that also carries a picture, in a project chat (review 2026-12-03, question 7)
 *Proves:* whether text copied from Word or Excel and pasted in a chat tied to a project arrives as text. Checked
 without you (DEVLOG 2026-12-03): the code takes any picture on the clipboard and cancels the paste
-(`ui/project-panel.mjs:204-209`): a clipboard with text and a picture keeps only the picture. Not known: whether Word
+(`ui/project-panel.mjs:204-209`, before 2026-12-03): a clipboard with text and a picture kept only the picture. Not known: whether Word
 and Excel put a picture beside the text on this computer (they are known to; pasting Excel cells into a GitHub comment
 uploads an image). *Needs:* the installed client (v0.2.23 or later), Word or Excel, 2 minutes. *Was:* new (2026-12-03).
 1. LOL Vibe ▸ a chat tied to a project (or **Project** ▸ a new project).
@@ -695,7 +695,18 @@ uploads an image). *Needs:* the installed client (v0.2.23 or later), Word or Exc
 
 *Expect (what the code suggests):* the text does not appear; a sentence naming `refs/….jpg` does, and the project's
 Files list a new picture. If the text arrives as text, write *text kept*: question 7 closes with no change.
-- [ ] Done · Found:
+- [x] Done · Found (the owner, 2026-12-03 11:08, on `0.2.24+day1203`): from Word the text appears, from Excel (a Google
+  Sheet in Chrome) the text appears: **text kept**, question 7 closed. But **a pasted picture did nothing**. Checked
+  the same day on the owner's screen: Chrome puts a Sheet cell's picture only inside the HTML, as a `data:` URL, with
+  no image file, and the hand-over took files only. Fixed the same day (`pasteParts`, the harness's k24 step 2b): the
+  picture is taken, text pasted with pictures is kept, and a picture that is only a web address, or a dropped PDF,
+  Word or Excel file, is said. The owner also asked to include files of various types, clearly
+  ([FILES_IN_PROJECT_CHAT_PLAN](plans/FILES_IN_PROJECT_CHAT_PLAN.md), for the owner's yes).
+- **Again, on the next client build:** in a project chat on a model that sees pictures (Qwen3.6 does), paste (1) a
+  picture cell of the Sheet alone, (2) a row with text and pictures, (3) a screenshot (Win+Shift+S). *Expect:* (1) a
+  sentence naming `refs/pasted-1.jpg`, the picture in Files; (2) the row's text and a sentence per picture; (3) a
+  sentence naming `refs/image.jpg`. Drop a PDF on the chat: a short message says what works.
+  - [ ] Done · Found:
 
 ### A10 Code, pictures and files
 *Proves:* the sandbox and the File box on a real disk. *Was:* 3.1, 3.5, 3.6, 3.9; LOLCHAT_RIG §15, §15b, §18 (a paused

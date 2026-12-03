@@ -600,6 +600,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Files of various types in a project chat, clearly** ([FILES_IN_PROJECT_CHAT_PLAN](FILES_IN_PROJECT_CHAT_PLAN.md),
+  2026-12-03, from the owner's A37 run): text files saved as they are; PDF, Word, PowerPoint and Excel read as text by
+  the farm's extractor (the Document box's door) into `refs/`; an **Attach** button; the chat saying what it takes.
+  **M**. A `privacy.md` line (a document's bytes to the farm's extraction from LOL Vibe): the owner's yes first.
 - **A lighter reader for scanned pages: IBM's granite-vision-5.0-4b** ([MODELS_2026-12-03](../research/MODELS_2026-12-03.md)):
   4.0 B, Apache-2.0, built for documents, charts and tables, French among its languages, a GGUF from IBM since
   2026-12-01. Measured against gemma4:12b (~8 GB) on the spike's OCR check, if our llama.cpp or Ollama loads it (not

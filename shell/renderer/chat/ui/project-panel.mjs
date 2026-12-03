@@ -14,7 +14,7 @@ import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } fr
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
-import { handOver, filesIn, seesPictures, chatModel, sentenceFor } from '../projects/handover.mjs';
+import { handOver, filesIn, pasteParts, seesPictures, chatModel, sentenceFor } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
@@ -198,22 +198,31 @@ function installHandOver(app, boundThread) {
     }
     for (const e of out.errors) if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(e, { kind: 'error' });
   };
-  /** @param {any} dt @returns {any[]} */
-  const ours = (dt) => (boundThread() ? filesIn(dt) : []);
+  /** @param {string} text */
+  const say = (text) => { if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(text, { kind: 'info' }); };
   if (els.input) {
     els.input.addEventListener('paste', (/** @type {any} */ e) => {
-      const files = e && e.clipboardData ? ours(e.clipboardData) : [];
-      if (!files.length) return;   // text: the box's own paste
-      e.preventDefault();
-      void take(files);
+      if (!boundThread() || !e || !e.clipboardData) return;
+      const p = pasteParts(e.clipboardData);
+      if (p.files.length) {
+        e.preventDefault();
+        // The text comes too: nothing a person copied is lost (the owner's A37 run, 2026-12-03).
+        if (p.text.trim() && app.composer && typeof app.composer.insertText === 'function') app.composer.insertText(p.text);
+        void take(p.files);
+        return;
+      }
+      // A picture that is only a web address, and no text: say what works, rather than nothing at all.
+      if (p.remote && !p.text.trim()) { e.preventDefault(); say(t('project.refRemote')); }
+      // text: the box's own paste
     });
   }
   if (els.main) {
     els.main.addEventListener('drop', (/** @type {any} */ e) => {
-      const files = e && e.dataTransfer ? ours(e.dataTransfer) : [];
-      if (!files.length) return;
-      e.preventDefault();
-      void take(files);
+      if (!boundThread() || !e || !e.dataTransfer) return;
+      const files = filesIn(e.dataTransfer);
+      if (files.length) { e.preventDefault(); void take(files); return; }
+      // A file it does not take (a PDF, a Word or Excel file): the page's drop guard swallows it; say so.
+      if (e.dataTransfer.files && e.dataTransfer.files.length) say(t('project.refOther'));
     });
   }
 }

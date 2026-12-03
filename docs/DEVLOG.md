@@ -119,6 +119,21 @@ the chat. The release waits for the owner's go: A37 first, A36 on the release.
   boot did not need them; CI's Node 22 npm runs them, and CI's own boot check runs on every release job.
   The runtime is not in the installer: it ships at the next release's tarball. The agent's Node now sits in the session
   skill's list of pinned tools. `client.md` and `IDE_PLAN` name it.
+- **A37's paste, fixed (a bug the owner's run reproduced):** `handover.mjs` gains `picturesInHtml` and `pasteParts`;
+  the panel's paste and drop handlers use them.
+  - **Taken:** pictures inside the HTML, `data:` URLs only, at most 8 or 40 MB a paste, never a web address.
+  - **Kept:** text pasted with pictures, beside their sentences.
+  - **Left out:** a lone picture file beside text whose HTML holds no picture (Office's drawing of the copied text).
+  - **Said:** a picture that is only a web address, and a dropped file it doesn't take, now get a sentence each
+    (`project.refRemote`, `refOther`).
+  - **Tests:**
+    - two unit tests in `handover.test.mjs`, the clipboard shapes read today on this computer's screen;
+    - the harness's k24 gains step 2b: the Sheet's cell, a row with text and a picture (saved as `pasted-1-2.jpg`,
+      never over the first), a web address, and a dropped PDF;
+    - on the old code k24 fails at the Sheet's cell (*got false, want true*), and passes with the fix;
+    - `test:chat`: 2,035 passed, 0 failed, 1 skipped; lint 0 (rule 5 asked for a literal key, so `say(t('…'))`).
+  - **Docs:** `client.md`; A37's result written, and a step to run again.
+  - **The owner's wider ask**, files of various types made clear: FILES_IN_PROJECT_CHAT_PLAN, for the owner's yes.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 

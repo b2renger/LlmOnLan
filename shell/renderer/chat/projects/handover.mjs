@@ -60,6 +60,62 @@ export function sentenceFor(rel) {
 /** @param {any} file @returns {boolean} */
 export const handled = (file) => !!file && (isSvg(file) || isImageType(typeOf(file)));
 
+/** How many pictures one paste may carry inside its HTML, and their decoded bytes together (a Google Sheets cell is
+ * one data URL of about 1.7 MB; a copied range can carry tens of MB). The intake downscales each one it takes. */
+export const HTML_PICTURES_MAX = 8;
+export const HTML_BYTES_MAX = 40 * 1024 * 1024;
+
+/**
+ * PURE: the pictures a paste carries inside its HTML, as files. Chrome copies a picture from a web page's cells this
+ * way (a Google Sheet, the owner's A37 run of 2026-12-03): `<img src="data:image/png;base64,…">` in the HTML, no image
+ * file on the clipboard. Only data URLs: a picture that is a web address is counted in `remote`, never fetched (that
+ * would be a request to any host). Capped by HTML_PICTURES_MAX and HTML_BYTES_MAX.
+ * @param {string} html @returns {{ files: File[], remote: number }}
+ */
+export function picturesInHtml(html) {
+  /** @type {File[]} */ const files = [];
+  let remote = 0;
+  let total = 0;
+  const s = String(html || '');
+  const re = /<img\b[^>]*?\bsrc\s*=\s*(["'])([\s\S]*?)\1/gi;
+  for (let m = re.exec(s); m; m = re.exec(s)) {
+    const src = m[2].replace(/&amp;/g, '&').trim();
+    const d = /^data:(image\/(?:png|jpeg|gif|webp|svg\+xml))(;base64)?,([\s\S]*)$/i.exec(src);
+    if (!d) { if (/^https?:/i.test(src)) remote++; continue; }
+    if (files.length >= HTML_PICTURES_MAX) break;
+    /** @type {Uint8Array} */ let bytes;
+    try {
+      if (d[2]) { const bin = atob(d[3].replace(/\s+/g, '')); bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0)); }
+      else bytes = new TextEncoder().encode(decodeURIComponent(d[3]));
+    } catch { continue; }
+    if (!bytes.length || total + bytes.length > HTML_BYTES_MAX) break;
+    total += bytes.length;
+    const type = d[1].toLowerCase();
+    const ext = type === 'image/svg+xml' ? 'svg' : type === 'image/jpeg' ? 'jpg' : type.slice(6);
+    files.push(new File([bytes], `pasted-${files.length + 1}.${ext}`, { type }));
+  }
+  return { files, remote };
+}
+
+/**
+ * PURE: what a paste in a project chat brings: its text, the pictures to save, and how many pictures were only web
+ * addresses. A picture inside the HTML is taken (data URLs only). A bare picture file beside text, when the HTML holds
+ * no picture, is the copied text drawn as an image (Office puts one beside the text), not a picture of its own: the
+ * text alone is kept. A screenshot (a file, no text) and Chrome's Copy image (a file, its HTML an <img>) are pictures.
+ * @param {any} dt a DataTransfer @returns {{ text: string, files: any[], remote: number }}
+ */
+export function pasteParts(dt) {
+  if (!dt) return { text: '', files: [], remote: 0 };
+  const get = (/** @type {string} */ type) => { try { return typeof dt.getData === 'function' ? String(dt.getData(type) || '') : ''; } catch { return ''; } };
+  const text = get('text/plain');
+  const html = get('text/html');
+  const inHtml = html ? picturesInHtml(html) : { files: [], remote: 0 };
+  if (inHtml.files.length) return { text, files: inHtml.files, remote: inHtml.remote };
+  const files = filesIn(dt);
+  const drawnText = files.length > 0 && !!text.trim() && !!html && !/<img\b/i.test(html);
+  return { text, files: drawnText ? [] : files, remote: inHtml.remote };
+}
+
 /** The files a paste or a drop carries that the hand-over takes (pictures and SVGs), in order, once each. The
  * intake's own `filesOf` keeps only what it decodes, which an SVG is not. @param {any} dt @returns {any[]} */
 export function filesIn(dt) {

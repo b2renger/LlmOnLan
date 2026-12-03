@@ -30,6 +30,9 @@ registerStrings('project', {
   refBlind: 'This chat’s model does not see pictures. Choose one that does in the model menu, then paste the picture again. (An SVG works with any model.)',
   refFailed: 'The picture was not added to the project: {why}.',
   refTooBig: '{name} is over 2 MB, more than a project file may be.',
+  // 2026-12-03 (the owner's A37 run): a paste whose picture is only a web address, and a drop of a file it cannot take.
+  refRemote: 'This picture is only a link to a web page, so it cannot be pasted here. Right-click the picture ▸ Copy image, then paste again, or save it and drop the file here.',
+  refOther: 'Only pictures (PNG, JPEG, GIF, WebP) and SVG files go to the coding agent from here. A text file (.txt, .csv, .md, .json, .html) can go in the project’s folder (Open folder), and the agent reads it there; PDF, Word and Excel files are not read yet.',
   // VIBE_ANNOTATE step 2 (projects/annotate.mjs): marks on the Preview, a comment, the marked picture to the agent.
   annotate: 'Annotate',
   tipAnnotate: 'Draw on the page and say what to change: the agent gets the marked picture',
