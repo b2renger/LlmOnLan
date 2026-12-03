@@ -108,11 +108,11 @@ commit so the history records that a feature was tested + documented before it w
   their answers.*, and the harness plays it: the mock tracer takes `svgSlowMs` (a pause cut short when the client
   hangs up) and `k31-trace` presses Stop while the farm draws: cancelled, under a second, the next Run all traces
   (1 passed; a first try ran nothing, the box was up to date). A37 was written tonight from the code.
-- **The last never-run ★ tests (05:05–05:11):** K14, K15, A24, K16, A28, J17, J23 by a `search` explorer, checked by
+- **The last never-run ★ tests (05:05–05:10):** K14, K15, A24, K16, A28, J17, J23 by a `search` explorer, checked by
   hand: K15 had Q6's two traps (*Apply Balanced* is inside the open review; the card shows an *in use* badge, not
   "· in use"), fixed. Not wrong: A28's `owui-data/broken-…` (the default data folder is `owui-data`, `paths.ts`),
   J17's *Update vLLM* (shown when the farm's tested version differs: the test's own condition), the measured sizes
-  and times. All 34 never-run ★ tests are now checked against the code (three nights' worth of drift fixed tonight).
+  and times. All 34 never-run ★ tests are now checked against the code.
 - **★ rows 2 and 3 too (04:59–05:04):** two `search` explorers over K1–K5, K11, K12 and A1, B1, C1, C2, G11, I1–I4,
   each point checked by hand. Fixed: A1's About shows Open WebUI 0.13.3 (the pin since v0.2.18, checked with `git tag
   --contains`; a first guess, v0.2.17, was wrong); C1's button is *Restart & install update* and its versions are
