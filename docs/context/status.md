@@ -20,8 +20,8 @@ the farm ships the plugin (off by default), the client the box; either alone cha
 night n° 25 (2026-12-03) also: the review's fixes ([SESSION_REVIEW_2026-12-03](../reviews/SESSION_REVIEW_2026-12-03.md):
 the tracer's gate survives a bad request and a hang-up, the Trace box's port colours, `FARM_PORTS` 8895, the panel's
 sentences, the queue's place), the Computer's Stop within 100 ms ([COMPUTER_STOP_PLAN](../plans/COMPUTER_STOP_PLAN.md)),
-and the tests on the apps' Electron Node (tests only). Not released until the tracer has run whole on the PRO 6000
-(HUMAN_TESTS ★ row 11).
+and the tests on the apps' Electron Node (tests only). The tracer ran whole on the PRO 6000 on 2026-12-03 (10:28–10:31,
+from a trial root, the Farm app closed; DEVLOG): what is left is the owner's HUMAN_TESTS ★ row 11 (A36, A37).
 
 **Deployed (owner, 2026-11-16 morning):** farm-v0.0.54 on the PRO 6000 (vLLM, Qwen3.6; it reads 0.0.54 at 10:31) and on
 one of the two Sparks; client v0.2.18 on the PRO 6000 and a Windows laptop. The owner: "everything looks good". The

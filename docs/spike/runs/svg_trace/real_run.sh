@@ -21,6 +21,10 @@ LROOT=/home/$(inwsl whoami | tr -d '\r')/lol-vllm-033
 wslpath_of() { cygpath -m "$1" | sed 's#^\([A-Za-z]\):#/mnt/\L\1#'; }
 GUARD=$(wslpath_of "$HERE/guard.sh"); STOP=$(wslpath_of "$REPO/farm/vllm/stop.sh")
 say() { echo "[real-run] $(date +%T) $*" | tee -a "$OUT/run.log"; }
+# Windows' Node reads the script, the pictures and the out folder, and MSYS_NO_PATHCONV=1 (which keeps $LROOT a WSL
+# path) also stops Git Bash converting them: hand them over in Windows form (2026-12-03 10:26, the first real run: Node
+# looked for c:\c\Users\...\plugin_run.js).
+RUN=$(cygpath -m "$HERE/plugin_run.js"); WOUT=$(cygpath -m "$OUT"); WPICS=$(cygpath -m "$PICS")
 # What of the instance is left in WSL: its pid file, a serve.sh leader with LOL_VLLM_INSTANCE=svg, its relay's port.
 left() {
   inwsl bash -c 'R=$1; [ -f "$R/run/svg.pgid" ] && echo "pid file: $(cat "$R/run/svg.pgid")";
@@ -47,11 +51,12 @@ fi
 # 1. A whole run: start, pictures (each drawing beside its intake copy), Stop during a photo, a drawing after it, stop.
 guard
 say "run 1: start, pictures, Stop, stop"
-MSYS_NO_PATHCONV=1 node "$HERE/plugin_run.js" "$LROOT" "$OUT/run1" \
-  "drawing:$PICS/3-bar-chart.png" "drawing:$PICS/3-bar-chart-intake.jpg" \
-  "drawing:$PICS/4-flow-diagram.png" "drawing:$PICS/4-flow-diagram-intake.jpg" \
-  "drawing:$PICS/8-technical-drawing.png" "drawing:$PICS/8-technical-drawing-intake.jpg" \
-  "photo:$PICS/r1-sketch-photo.jpg" "stop:$PICS/r2-model-photo.jpg" "drawing:$PICS/3-bar-chart.png" 2>&1 | tee -a "$OUT/run1.log"
+MSYS_NO_PATHCONV=1 node "$RUN" "$LROOT" "$WOUT/run1" \
+  "drawing:$WPICS/3-bar-chart.png" "drawing:$WPICS/3-bar-chart-intake.jpg" \
+  "drawing:$WPICS/4-flow-diagram.png" "drawing:$WPICS/4-flow-diagram-intake.jpg" \
+  "drawing:$WPICS/8-technical-drawing.png" "drawing:$WPICS/8-technical-drawing-intake.jpg" \
+  "photo:$WPICS/r1-sketch-photo.jpg" "stop:$WPICS/r2-model-photo.jpg" "drawing:$WPICS/3-bar-chart.png" 2>&1 | tee -a "$OUT/run1.log"
+grep -q "MODULE_NOT_FOUND\|Cannot find module" "$OUT/run1.log" && { say "stop: run 1 did not start (see run1.log)"; unguard; exit 3; }
 sleep 5
 say "after run 1's stop, left in WSL: $(left | tr '\n' ';')"
 unguard
@@ -61,8 +66,10 @@ say "svg.log: $(inwsl bash -c 'f=$1/logs/svg.log; for p in image_url base64 "<sv
 
 # 3. A held start, then the whole tree killed hard (a Farm app that dies): what does WSL keep?
 guard
-HOLD=1 MSYS_NO_PATHCONV=1 node "$HERE/plugin_run.js" "$LROOT" "$OUT/run2" > "$OUT/run2.log" 2>&1 &
-for i in $(seq 1 240); do grep -q "holding: this node" "$OUT/run2.log" && break; grep -q "start: {\"ok\":false" "$OUT/run2.log" && break; sleep 5; done
+HOLD=1 MSYS_NO_PATHCONV=1 node "$RUN" "$LROOT" "$WOUT/run2" > "$OUT/run2.log" 2>&1 &
+RUN2=$!
+# Waits for the hold, a refused start, or the node gone (a crash prints neither line).
+for i in $(seq 1 240); do grep -q "holding: this node" "$OUT/run2.log" && break; grep -q "start: {\"ok\":false" "$OUT/run2.log" && break; kill -0 "$RUN2" 2>/dev/null || break; sleep 5; done
 NODE=$(sed -n 's/.*holding: this node \([0-9]*\),.*/\1/p' "$OUT/run2.log" | head -1)
 if [ -n "$NODE" ]; then
   say "run 2: up; killing the tree of node $NODE"

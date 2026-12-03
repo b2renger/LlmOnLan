@@ -4,8 +4,10 @@
 the same day** (14:55–15:03, [RESULTS](../spike/RESULTS.md#unlimited-svg-a-picture-redrawn-as-svg-rtx-pro-6000-beside-the-live-farm-2026-12-02)).
 **Steps 1–4 approved 2026-12-02 (15:59, "1 yes") and built the same day** (DEVLOG 16:48; HUMAN_TESTS A36), on `main`,
 not released. The `privacy.md` line approved as written, and the gate's start check keeps the farm's safety margin too
-(both 18:01, "2 yes", "3 yes"). Not done yet: a whole run of the plugin on the PRO 6000 (ComfyUI held the card; its refusal path ran),
-and a lesson step (a lesson cannot rely on a plugin that is off by default; the box's `?` example teaches it). Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
+(both 18:01, "2 yes", "3 yes"). **The whole run on the PRO 6000, 2026-12-03** (10:28–10:31, by day, a trial root, the
+Farm app closed; DEVLOG): ready in 61 s, six drawings in 1.5–1.8 s, a photo in 17 s, a Stop mid-photo freeing vLLM's
+slot within 2 s, the instance's log free of pictures and SVGs, nothing left in WSL after a hard kill. Not done yet: a
+lesson step (a lesson cannot rely on a plugin that is off by default; the box's `?` example teaches it). Proposed 2026-12-02 (by day), from the owner's question in the chat (09:47): "Could
 we include https://huggingface.co/baidu/Unlimited-SVG somewhere as a tool to owui or computer ?". Size: step 0 **S**
 (a trial, no product change); steps 1–4 **M** (a farm plugin and a Computer box).
 

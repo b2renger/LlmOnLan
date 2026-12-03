@@ -613,8 +613,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   no clients, in its safety margin): no remote code runs; a chart, a diagram, a map, a plan or a worksheet in 1.3–2.6 s,
   good with small faults; temperature 0 by default; about 10 GiB (on this farm Qwen3.6's pool 50 → 40 GiB, the seats
   stay 48). The home: the Computer. Steps 1–4
-  (**M**) **approved 15:59 and built the same day** (on `main`, not released; HUMAN_TESTS A36): a whole run on the PRO 6000
-  waits for a free card.
+  (**M**) **approved 15:59 and built the same day** (on `main`, not released; HUMAN_TESTS A36); a whole run on the PRO
+  6000 passed 2026-12-03 (DEVLOG). A36 is the owner's.
 - **The pictures of Unreal, Godot and Figma** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) § Privacy): its
   `privacy.md` line. Until the owner says yes, those apps' picture tools stay filtered and Unreal stays hidden.
 

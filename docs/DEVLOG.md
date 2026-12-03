@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the tracer's real run made possible with the farm closed
+## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 
 - **The owner's answers to n° 25** (10:08) are in DECISIONS. Question 1 corrects n° 25: overnight, the card held the
   live farm's vLLM as well as ComfyUI, and the night rule allowed stopping the Farm app; the session never checked what
@@ -27,6 +27,26 @@ commit so the history records that a feature was tested + documented before it w
   the expected state, the run refuses if the Farm app is running, and the guard still stops the trial if the farm
   answers with a client. `bash -n` on both, and the `tasklist` filter tried. `trial_serve.sh`'s usage comment now says
   `--exec`.
+- **The tracer's whole run (SVG_TRACE queue 1), 10:27:54–10:31:23**, the Farm app closed, `LOL_FARM_CLOSED=1`, from
+  the trial root `~/lol-vllm-033`. Its first launch (10:26) found a bug no earlier run had reached: `MSYS_NO_PATHCONV=1`,
+  set to keep `$LROOT` a WSL path, also kept the script, the pictures and the out folder in Git Bash's `/c/...` form,
+  and Windows' Node looked for `c:\c\Users\...\plugin_run.js`. Run 2's wait would then have looped 20 min on a crash
+  that prints neither of its lines. The session stopped it by explicit PIDs (`TaskStop` left the children, as the
+  memory says) and checked no guard was left in WSL. Fixed: those paths go over in Windows form (`cygpath -m`), run 1
+  stops at once on a missing module, and run 2's wait ends when its node is gone. Proved by `node <path>` refusing with
+  its own sentence instead of *Cannot find module*. The run, from its log:
+  - ready in 61 s (*SVG tracer up … ~10 GB of the GPU*);
+  - the three drawings and their Image-box intake copies: 1.5–1.8 s each, 880–1,059 tokens, HTTP 200;
+  - the owner's sketch photo: 17.0 s, 7,473 tokens;
+  - Stop during the model photo: hung up after 9 s, vLLM's running count 1, then 0 two seconds later; the next drawing
+    traced in 1.7 s;
+  - after the stop, nothing left in WSL;
+  - `svg.log`: `image_url`, `base64`, `<svg`, `Received request` and `data:image` all 0;
+  - run 2, held, then the whole node tree killed hard: 20 s later, nothing left in WSL, and `stop.sh` found nothing;
+  - lifecycle step 24: 13 passed, 0 failed.
+
+  The card went back to 18,582 MiB (18,534 before). No process was left, and ports 8895, 8101 and 8190 were free. The
+  pictures stay in scratch, never committed.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 
