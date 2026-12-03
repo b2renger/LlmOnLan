@@ -434,12 +434,25 @@ function pluginToggle(jobs, svc, on, config, set) {
         const told = (message, percent, detail) => { last = message; progress(message, percent, detail); };
         const r = await set(true, told);
         if (r && r.ok) return { ok: true, message: r.message || `${svc.label} is on.` };
+        if (r && r.reason) return { ok: false, error: r.error };   // the plugin's own sentence (startFailure)
         const step = String(last).replace(/\s*…\s*$/, '');
         // A whole sentence is the plugin's own reason (the SVG tracer's "it needs vLLM, …"), said as one, not as a step
         // (review 2026-12-03: the panel read "…section first.: SVG tracer did not come up — see the farm log.").
         if (/[.!?]$/.test(step)) return { ok: false, error: `${svc.label} did not come up: ${step}` };
         return { ok: false, error: `${step ? `${step}: ` : ''}${svc.label} did not come up — see the farm log.` };
     }, { plugin: svc.id });
+}
+
+// A plugin that did not come up: whether its switch stays on, and what the panel says. Its own sentence when its start
+// gave one (`svc.lastStart`, registry.js), else the farm log. The one start that keeps the switch on is the SVG tracer's
+// "too little room": a farm restart makes the room, but sizes the chat memory with the tracer's share only while its
+// switch is on (2026-12-03, the owner's A36 run: the switch went off, so no restart could help).
+function startFailure(svc) {
+    const ls = svc.lastStart || null;
+    const why = ls && typeof ls.message === 'string' && /[.!?]$/.test(ls.message.trim()) ? ls.message.trim() : '';
+    const keep = !!(ls && ls.keepOn);
+    if (!why) return { keep, reason: null, error: `${svc.label} did not come up — see the farm log.` };
+    return { keep, reason: why, error: keep ? `${why} Its switch stays on for that restart.` : why };
 }
 
 // Ollama /api/pull status -> something worth showing a person. Its raw statuses
@@ -2800,11 +2813,14 @@ async function run(args) {
             if (!svc.up) {
                 // Came up unhealthy (e.g. SearXNG's JSON API off / Kokoro synth failed) but the
                 // child may still be ALIVE — tear it down so we don't leak an unmanaged process,
-                // then roll back the intent.
-                config[svc.configKey].enabled = false;
+                // then roll back the intent, unless the start asked for a restart (startFailure).
+                const f = startFailure(svc);
+                config[svc.configKey].enabled = f.keep;
                 await bringDown(svc);
+                const warn = f.keep ? persist(svc.configKey, { enabled: true }) : null;
                 writeRuntimeState();
-                return { ok: false, error: `${svc.label} did not come up — see the farm log.` };
+                if (f.keep && beacon) beacon.kick();
+                return { ok: false, error: f.error, reason: f.reason, kept: f.keep, warning: warn || null };
             }
         } else {
             await bringDown(svc);
@@ -5479,4 +5495,4 @@ function makeStorage(ctx) {
 // the tests: each encodes judgements that are easy to break silently (a negative rate after a
 // restart, a raw digest leaking into the UI, a non-vLLM read as one, a seat hold out
 // of range, a "nothing fits" read as "unknown") and none is reachable through `run`.
-module.exports = { run, resolveOcrModel, makeRateMeter, makeJobs, pluginToggle, makeStorage, makePresets, pullPhase, makePerfSampler, seatIdleChange, autoLlamacppContext };
+module.exports = { run, resolveOcrModel, makeRateMeter, makeJobs, pluginToggle, startFailure, makeStorage, makePresets, pullPhase, makePerfSampler, seatIdleChange, autoLlamacppContext };

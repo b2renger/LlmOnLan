@@ -217,7 +217,13 @@
           *about 15341071h left*.
       - **The panel:** the plugin's button reads *Installing…*. The job ends with the plugin's own sentence, or with
         the step that failed, or (a plugin that says why: the SVG tracer) *"<plugin> did not come up: <its reason>"*
-        (`up.js` `pluginToggle`, review 2026-12-03 L9). A toast says so on the page that started it.
+        (`up.js` `pluginToggle`, review 2026-12-03 L9). A toast says so on the page that started it. A start that
+        failed with a reason of its own gives that reason on the quick path too (`startFailure`, 2026-12-03, the
+        owner's A36 run), and every failed start turns the switch off again, but one. When the SVG tracer finds too little
+        room (its gate's `code: 'room'`), the switch **stays on**, because a farm restart sizes the chat memory with
+        the tracer's share only while it is on. The panel adds *"Its switch stays on for that restart."*. The tracer's
+        download says *still receiving* when its bytes stand still between two looks: Xet writes the file late and in
+        bursts, and the owner read a bare 0% as a hang.
       - **Unchanged:** an installed plugin, turning one off, and the boot (`-q`, the farm log). It has no Stop.
 
     Beside the job, vLLM's install and model downloads run in a second slot, the download slot, with their own bar and Stop. A bar that

@@ -657,14 +657,17 @@ and on 2026-12-03 (10:28–10:31, the Farm app closed) the whole plugin from a t
 six drawings in 1.5–1.8 s, your sketch photo in 17 s, a Stop mid-photo freeing vLLM's slot within 2 s, the instance's
 log holding no picture or SVG, nothing left in WSL after a hard kill. **Not checked:** the panel's switch on the live farm (its download into production's vLLM
 root) and a whole farm restart with it on. *Needs:* the local test builds of 2026-12-03, checked inside
-(`farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+day1203.exe` on the PRO 6000, `shell\dist\LlmOnLan-Setup-0.2.24+day1203-windows-x64.exe`
+(`farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+day1203b.exe` on the PRO 6000, `shell\dist\LlmOnLan-Setup-0.2.24+day1203-windows-x64.exe`
 on the laptop; each installs over the release it names, and the next release installs over it), or the releases
 after farm-v0.0.58 and v0.2.24; the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
 picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 minutes. *Was:* new (2026-12-02).
 1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable**. A job: *Downloading Unlimited-SVG* (6.7 GB, about 8 min on
-   the school's network), *checking the weights*, then *SVG tracer up*. On the PRO 6000 it says the GPU lacks room
-   instead (the farm's safety margin stays free, your yes of 2026-12-02 18:01): restart the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
-   the farm is public (about a minute more). If it still says the GPU lacks room after the restart, write down the GB
+   the school's network; the bar can stand still for minutes, and then says *still receiving*: Hugging Face writes in
+   bursts), *checking the weights*, then *SVG tracer up*. On the PRO 6000 it says the GPU lacks room instead (the
+   farm's safety margin stays free, your yes of 2026-12-02 18:01), ending *"Its switch stays on for that restart."*:
+   restart the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
+   the farm is public (about a minute more). (On `0.0.58+day1203` the switch went off instead, so the restart could
+   not help: fixed 2026-12-03, `0.0.58+day1203b`.) If it still says the GPU lacks room after the restart, write down the GB
    free it names: the farm's sizing leaves it about 2–3 GB to spare, estimated from 2026-12-02's 19.7 GB, not measured
    (review 2026-12-03).
 2. A laptop: Computer ▸ ＋ *Think* ▸ **Trace**, then its **?**: the example opens (an Image, the Trace box, a Preview).

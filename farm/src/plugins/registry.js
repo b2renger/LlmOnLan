@@ -220,7 +220,8 @@ const DESCRIPTORS = [
         stepMessage: (c) => `SVG tracer: preparing Unlimited-SVG on its own vLLM (port ${c.svg.port}) — a first start downloads 6.7 GB …`,
         waitReady: async (c, ctx, isDead) => {
             const r = await svg.waitForSvg(c.svg.port, undefined, probeHost(c), isDead);
-            if (r.error) return { ok: false, level: 'warn', message: `The SVG tracer did not start: ${r.error}` };
+            // keepOn: too little room, which a farm restart makes only while the switch is on (2026-12-03, A36).
+            if (r.error) return { ok: false, level: 'warn', message: `The SVG tracer did not start: ${r.error}`, keepOn: r.code === 'room' };
             if (r.up) return { ok: true, level: 'ok', message: `SVG tracer up (Unlimited-SVG, ~${svg.RESERVE_GIB} GB of the GPU) — the Computer's Trace box works on this farm${firewallNote(c)}.` };
             return { ok: false, level: 'warn', message: `The SVG tracer did not become ready on port ${c.svg.port} (see the [svg] log). Continuing without it.` };
         },

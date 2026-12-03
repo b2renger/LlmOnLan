@@ -90,6 +90,28 @@ the chat. The release waits for the owner's go: A37 first, A36 on the release.
   Node 24 has had five security releases since (24.14.1, 24.17.0, 24.18.1, 24.22.1, 24.22.3), and 24.23.0 keeps its
   ABI (137); no watch of the pinned tools listed it. No stable Electron carries Node 26, today's active LTS; Electron
   46 is alpha, on 26.14.0. Asked in the chat.
+- **The owner's A36 on `0.0.58+day1203` (11:03–11:12), two farm bugs, fixed:**
+  - **The download "hung at 0%".** It did not: `hf download` ran, and Xet's own log showed range requests at 30 at
+    once, 12 MB/s and 4.79 GB received. But Xet writes the file late and in order, so the meter's `du` stood still,
+    at 0% for the first minutes, then 3.69 GB from 11:08 on. It finished at 11:11:52. Now, when the bytes stand
+    still between two looks (5 s, the rate meter's own), the bar says *still receiving* (`svg.js` `ensureSvg`).
+  - **Then "lacks room", and no way out.** The gate refused (19.7 GB free; it needs 10 + document reading's 9 + the
+    7.6 GB margin), as A36 foresaw. But `setPlugin` turned the switch off again, and the tracer's share counts in
+    the sizing only while it is on (`svg.reserveGib`), so the restart its sentence asks for could never make the
+    room. The panel also said only *"Starting SVG tracer: SVG tracer did not come up — see the farm log."*
+    Fixed: the gate's `/health` carries `code: 'room'`; `waitForSvg` and the descriptor turn it into
+    `keepOn`; `up.js` `startFailure` keeps that one switch on in the file (every other failure still turns it off)
+    and gives the plugin's own sentence on both the job path and the quick path, plus *"Its switch stays on for
+    that restart."*
+  - Two farm tests: the code through the real gate, `waitForSvg` and `waitReady`; the switch and the sentence on both
+    paths; and the meter's note with a fake `linuxCmd`. Farm suite: 317 passed. The `/health` body is unchanged when
+    there is no code (the old gate test kept as it was).
+  - Rebuilt: `farm-app/dist/LlmOnLan-Farm-Setup-0.0.58+day1203b.exe`, checked inside.
+- **The owner's A37 (Word, a Google Sheet in Chrome):** Word's and the Sheet's text arrive as text, so question 7
+  closes. A picture pasted in a project chat does nothing. Reproduced here, with the owner's leave, in the owner's
+  client: Chrome puts a Sheet cell's picture on the clipboard only *inside* HTML (`<img src="data:image/png;base64,…">`,
+  1.7 MB, no image file, empty text). The hand-over takes files only (`handover.mjs` `filesIn`), so nothing happens.
+  Fix next (the client).
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 

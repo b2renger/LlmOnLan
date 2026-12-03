@@ -91,6 +91,7 @@ function checkFiles(sizes, sums) {
 
 // The plugin's install job: find vLLM's install (the engine's check), download the weights at REVISION with the
 // venv's hf, check every file, write the marker. → true, or false with the reason told on the job bar and the log.
+const STILL = 'Downloading Unlimited-SVG: still receiving. Hugging Face writes the file in bursts, so the number can stand still for a few minutes';
 async function ensureSvg(config, progress = null, deps = {}) {
     const log = deps.log || require('./log');
     const vllm = deps.vllm || require('./vllm');
@@ -114,12 +115,17 @@ async function ensureSvg(config, progress = null, deps = {}) {
         say(`SVG tracer: downloading Unlimited-SVG (${(TOTAL_BYTES / 1e9).toFixed(1)} GB) …`, 0);
         let done = false;
         const meter = (async () => {
+            let before = -1;
             while (!done) {
-                await new Promise((r) => setTimeout(r, 5000));
+                await new Promise((r) => setTimeout(r, deps.meterMs || 5000));
                 if (done) break;
                 const du = await vllm.linuxCmd(t, ['du', '-sb', dir], 30000);
                 const bytes = Number(String(du.out || '').split(/\s/)[0]) || 0;
-                if (progress) progress('Downloading Unlimited-SVG', Math.min(99, (bytes / TOTAL_BYTES) * 100), { bytes, total: TOTAL_BYTES });
+                // Bytes that stand still between two looks (the rate meter's own 5 s) are Hugging Face's Xet writing the
+                // file late and in bursts, not a stop: the owner read a 0% bar as a hang (2026-12-03, A36), so it says so.
+                const still = bytes === before;
+                before = bytes;
+                if (progress) progress(still ? STILL : 'Downloading Unlimited-SVG', Math.min(99, (bytes / TOTAL_BYTES) * 100), { bytes, total: TOTAL_BYTES });
             }
         })();
         // The files by name (hf's --include took only part of a list, 2026-12-02), at the pinned revision.
@@ -177,7 +183,7 @@ async function waitForSvg(port, timeoutMs = 25 * 60e3, host = '127.0.0.1', isDea
         if (isDead()) return { up: false };
         const r = await get(`http://${host}:${port}/health`);
         if (r && r.status === 200) return { up: true };
-        if (r && r.status === 503) { try { const b = JSON.parse(r.body); if (b.error) return { up: false, error: b.error }; } catch { /* loading */ } }
+        if (r && r.status === 503) { try { const b = JSON.parse(r.body); if (b.error) return { up: false, error: b.error, code: b.code || null }; } catch { /* loading */ } }
         await new Promise((res) => setTimeout(res, 2000));
     }
     return { up: false };
@@ -224,7 +230,7 @@ function createGate({ key, vllmUrl, state, log = () => {}, fetchFn = fetch, tick
     const handle = async (req, res) => {
         const url = new URL(req.url, 'http://gate');
         if (req.method === 'GET' && url.pathname === '/health') {
-            return state.up ? json(res, 200, { ok: true }) : json(res, 503, state.error ? { error: state.error } : { loading: true });
+            return state.up ? json(res, 200, { ok: true }) : json(res, 503, state.error ? { error: state.error, ...(state.code ? { code: state.code } : {}) } : { loading: true });
         }
         if (req.method !== 'POST' || url.pathname !== '/trace') return json(res, 404, { error: 'not found' });
         if (!sameKey(String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''), key)) return json(res, 401, { error: 'bad key', code: 'key' });
@@ -332,14 +338,15 @@ async function gateMain() {
     const server = createGate({ key: env.LOL_SVG_KEY, vllmUrl, state, log: say });
     server.listen(Number(env.LOL_SVG_PORT), env.LOL_SVG_HOST || '127.0.0.1');
     const target = { root: env.LOL_SVG_ROOT, distro: env.LOL_SVG_DISTRO || null };
-    const failStart = (m) => { state.error = m; say(`not started: ${m}`); };
+    // `code` 'room': the card lacks room, which a farm restart makes (the farm keeps the switch on for it).
+    const failStart = (m, code = null) => { state.error = m; state.code = code; say(`not started: ${m}`); };
     if (!target.root) return failStart('it is not installed: turn it on from the panel.');
     await stopInstance(target);   // a server a killed gate left
     const smi = await runCmd('nvidia-smi', ['--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], { timeoutMs: 20000 });
     const [used, total] = String(smi.out || '').split(/\r?\n/)[0].split(',').map((x) => Number(x));
     const pct = env.LOL_SVG_MARGIN_PCT === undefined ? 8 : Number(env.LOL_SVG_MARGIN_PCT);
     const why = noRoom(used, total, Number(env.LOL_SVG_KEEP_GIB) || 0, Number.isFinite(pct) ? pct : 8);
-    if (why) return failStart(why);
+    if (why) return failStart(why, total > 0 && Number.isFinite(used) ? 'room' : null);   // a reading, then too little room
     const c = scriptCommand({ vllm: { distro: target.distro } }, 'serve.sh', {
         ...ENV, LOL_VLLM_ROOT: target.root, LOL_VLLM_PORT: env.LOL_SVG_VLLM_PORT, LOL_VLLM_MODEL: weightsDir(target.root),
         LOL_VLLM_ARGS_B64: Buffer.from(ARGV.join('\0'), 'utf8').toString('base64'),

@@ -3244,6 +3244,69 @@ test('svg plugin: stopInstance runs stop.sh for the instance only, by its root; 
     assert.deepEqual(await svgMod.stopInstance({ root: '' }, { vllm }), { code: 0 }); assert.equal(calls.length, 0);
 });
 
+test('svg plugin (the owner\'s A36 run, 2026-12-03): too little room keeps the switch on for the restart that makes it; any other failure turns it off; the panel says why on both paths', async () => {
+    const { startFailure, makeJobs, pluginToggle } = require('../src/commands/up');
+    const quiet = { ok() {}, err() {}, step() {}, warn() {} };
+    const room = 'The SVG tracer did not start: the GPU has 19.7 GB free; the SVG tracer needs about 10 GB, beside document reading\'s 9 GB and the farm\'s safety margin (7.6 GB). Restart the farm to make room (its chat memory is then sized with the tracer’s share), or close what else uses the GPU.';
+    const kept = startFailure({ label: 'SVG tracer', lastStart: { ok: false, message: room, keepOn: true } });
+    assert.deepEqual([kept.keep, kept.reason], [true, room]);
+    assert.equal(kept.error, `${room} Its switch stays on for that restart.`);
+    const other = startFailure({ label: 'Speech to text', lastStart: { ok: false, message: 'Speech to text did not become ready on port 8996 (see the [stt] log). Continuing without it.' } });
+    assert.equal(other.keep, false, 'any other failure turns the switch off');
+    assert.match(other.error, /^Speech to text did not become ready/, 'and says its own reason');
+    assert.deepEqual(startFailure({ label: 'Classify (Laya)', lastStart: { ok: false, level: null, message: null } }),
+        { keep: false, reason: null, error: 'Classify (Laya) did not come up — see the farm log.' }, 'an install that failed: its step is the job\'s to say (L9)');
+    assert.equal(startFailure({ label: 'X' }).keep, false);
+    // The job path (a first install) ends on the reason, not on the last step ("Starting SVG tracer").
+    const jobs = makeJobs({ logger: quiet });
+    pluginToggle(jobs, { id: 'svg', label: 'SVG tracer', pid: null, installed: () => false }, true, {}, async (on, progress) => {
+        progress('Starting SVG tracer …', null);
+        return { ok: false, error: kept.error, reason: kept.reason, kept: kept.keep };   // setPlugin's answer
+    });
+    await new Promise((res) => setTimeout(res, 10));
+    assert.equal(jobs.jobView().error, kept.error, `the job ends on the tracer's own sentence: ${jobs.jobView().error}`);
+    // The quick path (the weights on disk, the next Enable): setPlugin's answer reaches the panel as it is.
+    const quick = await pluginToggle(makeJobs({ logger: quiet }), { id: 'svg', label: 'SVG tracer', pid: null, installed: () => true }, true, {},
+        async () => ({ ok: false, error: kept.error, reason: kept.reason, kept: true }));
+    assert.equal(quick.error, kept.error);
+    // The gate's /health carries the code; waitForSvg and the descriptor's waitReady pass it on as keepOn.
+    const svgMod = require('../src/svg');
+    const desc = require('../src/plugins/registry').DESCRIPTORS.find((d) => d.id === 'svg');
+    for (const [code, keepOn] of [['room', true], [null, false]]) {
+        const state = { up: false, error: 'the GPU has 8.0 GB free; the SVG tracer needs about 10 GB.', code };
+        const gate = svgMod.createGate({ key: 'k', vllmUrl: 'http://127.0.0.1:9', state, log: () => {} });
+        await new Promise((r) => gate.listen(0, '127.0.0.1', r));
+        const port = gate.address().port;
+        try {
+            assert.deepEqual(await svgMod.waitForSvg(port, 3000), { up: false, error: state.error, code });
+            const r = await desc.waitReady({ svg: { port }, proxy: { host: '127.0.0.1' } }, {}, () => false);
+            assert.deepEqual([r.ok, r.keepOn], [false, keepOn], `code ${code}`);
+        } finally { gate.close(); }
+    }
+});
+
+test('svg plugin (A36): a download whose bytes stand still says it is still receiving, not a bare 0%', async () => {
+    const svgMod = require('../src/svg');
+    if (!svgMod.supported()) { console.log('     (the tracer installs on Windows x64 only: skipped here)'); return; }
+    const seen = [];
+    let looks = 0;
+    const vllm = {
+        probe: async () => ({ st: { installs: [{ root: '/fake/root' }] } }),
+        targetOf: () => ({ root: '/fake/root' }),
+        linuxCmd: async (t, argv) => {
+            if (argv[0] === 'du') { looks++; return { code: 0, out: `${looks < 3 ? 0 : 1000}\t/fake` }; }   // 0, then 0 again, then moving
+            if (/\/hf$/.test(argv[0])) { await new Promise((r) => setTimeout(r, 150)); return { code: 1, err: 'stopped by the test' }; }
+            return { code: 0, out: '' };   // stat: no file yet
+        },
+    };
+    const ok = await svgMod.ensureSvg({}, (m) => seen.push(m), { vllm, log: { step() {}, warn() {} }, meterMs: 10 });
+    assert.equal(ok, false, 'the test stops the download: no marker written');
+    const looked = seen.filter((m) => /^Downloading Unlimited-SVG/.test(m));
+    assert.equal(looked[0], 'Downloading Unlimited-SVG', 'the first look: no earlier one to compare');
+    assert.match(looked[1], /^Downloading Unlimited-SVG: still receiving\. Hugging Face writes the file in bursts/, `bytes that stood still say so: ${looked[1]}`);
+    assert.ok(looked.slice(2).includes('Downloading Unlimited-SVG'), 'and bytes that move again drop the note');
+});
+
 test('registry: a start that fails cleans up as a stop does (afterStop: the SVG tracer\'s vLLM outlives its gate)', async () => {
     const { EventEmitter } = require('events');
     let cleaned = 0;
