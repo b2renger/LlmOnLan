@@ -61,6 +61,17 @@ commit so the history records that a feature was tested + documented before it w
   now says a whole sentence as the reason ("SVG tracer did not come up: it needs vLLM, …"), read back from the restarted
   scratch farm. Its file kept `svg.enabled: false`. The scratch farm and its Ollama stopped (02:55), nothing on their
   ports; the live farm's Ollama (pid 41872) untouched. Farm 314 passed, exit 0.
+- **After the review (03:00–03:05): ELECTRON_NODE_TESTS_PLAN** (approved 2026-12-02, the queue's next item; tests only).
+  Why the 11 studio tests failed on Electron's Node: `studio.ts` `runtimeEnv` hands the agent only an allow-list of
+  variables, so `process.execPath` (electron.exe) started as an app; the app runs the agent on a Node of its own
+  (`resolveRuntime`: `dsh-runtime/node`, `LOL_DSH_NODE`). `shell/test/on-electron.js` runs a script on the client's
+  Electron (ELECTRON_RUN_AS_NODE) and hands its own Node as `LOL_TEST_NODE`, which the studio tests use for the agent
+  and its hooks; `farm/test/on-electron.js` runs `test/run.js` on the Farm app's Electron, or on this machine's node
+  saying so. Each prints the Node first and passes the exit status (a signal fails). `npm test` (farm) and `npm run
+  test:chat` (shell) use them. **Farm 314 passed** ("the Farm app's Node 24.22.3 on Electron 45.5.0"), **client 2032
+  passed, 0 failed, 1 skipped**, lint 0, both exit 0; forced failures came through (exit 3; "0 passed, 1 FAILED", exit
+  1); the 60 studio tests still pass on plain node. The session skill's test line, client.md and release.md say which
+  Node runs what. Step 3 (the Spark's Claude) needs the owner.
 
 ## 2026-12-02 (18:01) to 12-03 (01:00) — By day: the owner's three answers; the gate keeps the margin; the real run waits
 

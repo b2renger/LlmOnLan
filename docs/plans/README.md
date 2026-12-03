@@ -583,7 +583,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   **approved by the owner 2026-12-02**, summary n° 24 question 3): the suites run on the machine's `node` (26.13 here,
   25.2.1 on the Spark), the apps on Electron 45's 24.22.3; two tests already answered differently. The farm suite
   passes on the Farm app's Node; the client's unit suite fails 11 `studio` tests there (their stand-in agent runs on
-  `process.execPath`). **S**, tests only.
+  `process.execPath`). **S**, tests only. **Built night n° 25 (2026-12-03):** `farm` `npm test` and `shell` `npm run
+  test:chat` run on their app's Electron Node (24.22.3 on 45.5.0) through `test/on-electron.js`, the studio tests'
+  agent on the launcher's own Node; farm 314 passed, client 2,032 passed, 0 failed. The Spark's Claude runs them the
+  same way (step 3): not done, it needs the owner to ask it.
 
 ## 4. Waiting on the owner
 

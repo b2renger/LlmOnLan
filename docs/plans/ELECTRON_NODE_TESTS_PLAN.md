@@ -1,7 +1,9 @@
 # ELECTRON_NODE_TESTS_PLAN: the main-process tests on the Node the apps run
 
 **Status: approved by the owner, 2026-12-02** (summary n° 24, question 3: "3 yes"). Proposed night n° 24. Size **S**.
-No product change.
+No product change. **Built night n° 25 (2026-12-03)**, steps 1 and 2 (the second option of step 1: the whole unit
+suite moves, the studio tests' agent on the launcher's own Node, as the app runs it on one of its own); step 3, the
+Spark's Claude, waits for the owner. DEVLOG 2026-12-03.
 
 ## Why
 

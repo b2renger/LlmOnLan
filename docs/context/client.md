@@ -183,7 +183,9 @@
   **Tests** (`shell/test/`, see `test/chat/README.md`): `npm run test:unit` (app.js: the capacity pill and cards, the
   web-search undo, the date line, the first authed load, the one reload when the farm answers again); `npm run
   test:chat` (2026-11-05) = `npm run build`, then `node test/chat-unit.js` (LOL Vibe, the Computer and the main-process suites,
-  against build/main: build first) and `chat-lint.js` (the static gate); `chat-scope.js` was LOL Chat vNext's phase
+  against build/main: build first) on the client's Electron Node since 2026-12-03 (`test/on-electron.js`, ELECTRON_RUN_AS_NODE;
+  it hands its own Node to the studio tests' stand-in coding agent as `LOL_TEST_NODE`, as the app runs that agent on a
+  Node of its own; ELECTRON_NODE_TESTS_PLAN) and `chat-lint.js` (the static gate, on this machine's node); `chat-scope.js` was LOL Chat vNext's phase
   gate (2026-09): it flags every change outside that phase's allowlist — the farm, CLAUDE.md, most of main — so it is
   not a gate today; `asar-probe.js`; `node test/chat-harness/run.js [--slot n] [--phase p]` (a chat-only
   Electron driven over CDP against a NON-beaconing `mock-farm.js`; `--phase perf` = the perf budgets). The

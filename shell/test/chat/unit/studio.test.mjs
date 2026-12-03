@@ -16,6 +16,10 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SHELL = path.join(HERE, '..', '..', '..');
 const BUILD = path.join(SHELL, 'build', 'main');
+// The Node the coding agent's runtime runs on: the app gives it one of its own (studio.ts resolveRuntime), never
+// Electron. On Electron's Node (test/on-electron.js) process.execPath is electron.exe, which runtimeEnv's allow-list starts
+// as an app, not as Node: the launcher hands its own Node in LOL_TEST_NODE (ELECTRON_NODE_TESTS_PLAN).
+const NODE = process.env.LOL_TEST_NODE || process.execPath;
 const MOCK = path.join(SHELL, 'test', 'mock-dsh.mjs');
 const FIXTURE = path.join(SHELL, 'test', 'chat', 'fixtures', 'dsh', 'write-edit-error.jsonl');
 const PID = 'demo-abcd1234';
@@ -242,7 +246,7 @@ export default (test) => {
       dataDir: () => data,
       projectsRoot: () => root,
       farm: () => ('farm' in o ? o.farm : { endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: null }),
-      runtime: () => ('runtime' in o ? o.runtime : { node: process.execPath, bin: MOCK }),
+      runtime: () => ('runtime' in o ? o.runtime : { node: NODE, bin: MOCK }),
       emit: (m) => got.push(m),
       seedSkills: seed,
       ...(o.roundWaitMs ? { roundWaitMs: o.roundWaitMs } : {}),
@@ -511,7 +515,7 @@ export default (test) => {
     assert.equal((await rig().studio.prompt({ projectId: '../x', threadId: 't', model: 'm', text: 'x' })).code, 'E_ARGS');
     const bad = path.join(tmp('bad'), 'bad.mjs');
     fs.writeFileSync(bad, "process.stderr.write('dsh: fatal uncaught exception: Error: cannot load\\n'); process.exit(1);\n");
-    const r = rig({ runtime: { node: process.execPath, bin: bad } });
+    const r = rig({ runtime: { node: NODE, bin: bad } });
     const res = await r.studio.prompt({ projectId: PID, threadId: 't', model: 'm', text: 'x' });
     assert.equal(res.code, 'E_START');
     assert.match(res.message, /cannot load/, 'the runtime\'s own reason');
@@ -551,7 +555,7 @@ export default (test) => {
   test('studio: a project\'s Preview keeps its port across a restart, so what its page kept in the browser stays; a taken port moves (review 2026-11-15 M2)', async () => {
     const r = rig();
     const again = () => S.createStudio({ dataDir: () => r.data, projectsRoot: () => r.root, farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: null }),
-      runtime: () => ({ node: process.execPath, bin: MOCK }), emit: () => {} });
+      runtime: () => ({ node: NODE, bin: MOCK }), emit: () => {} });
     /** @type {any} */ let s2 = null; /** @type {any} */ let s3 = null; /** @type {any} */ let holder = null;
     try {
       fs.writeFileSync(path.join(r.dir, 'index.html'), '<h1>page</h1>');
@@ -612,7 +616,7 @@ export default (test) => {
     const fence = path.join(dir, 'lol-fence.mjs');
     fs.writeFileSync(fence, S.FENCE_JS);
     const run = (/** @type {any} */ input, raw) => {
-      const r = spawnSync(process.execPath, [fence], { input: raw !== undefined ? raw : JSON.stringify(input), env: { ...process.env, CLAUDE_PROJECT_DIR: project }, encoding: 'utf8' });
+      const r = spawnSync(NODE, [fence], { input: raw !== undefined ? raw : JSON.stringify(input), env: { ...process.env, CLAUDE_PROJECT_DIR: project }, encoding: 'utf8' });
       return { code: r.status, why: r.stderr };
     };
     const call = (tool, args) => run({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: args, cwd: project });
@@ -676,7 +680,7 @@ export default (test) => {
     fs.mkdirSync(project);
     const fence = path.join(dir, 'lol fence.mjs');   // a space in the path, like a real user folder
     fs.writeFileSync(fence, S.FENCE_JS);
-    const command = JSON.parse(S.fenceHooks(process.execPath, fence)).hooks.PreToolUse[0].hooks[0].command;
+    const command = JSON.parse(S.fenceHooks(NODE, fence)).hooks.PreToolUse[0].hooks[0].command;
     const shell = process.platform === 'win32' ? ['powershell', ['-NoProfile', '-NonInteractive', '-Command', command]] : ['bash', ['-c', command]];
     const via = (/** @type {any} */ input) => spawnSync(shell[0], shell[1], { input: JSON.stringify(input), env: { ...process.env, CLAUDE_PROJECT_DIR: project }, encoding: 'utf8' });
     const out = via({ tool_name: 'read', tool_input: { file_path: path.join(dir, 'elsewhere.txt') }, cwd: project });
@@ -859,7 +863,7 @@ export default (test) => {
     fs.writeFileSync(check, S.CHECK_JS);
     const run = (file, content) => {
       fs.writeFileSync(path.join(dir, file), content);
-      return spawnSync(process.execPath, ['--no-warnings', '--experimental-vm-modules', check], { input: JSON.stringify({ tool_name: 'write', tool_input: { file_path: file }, cwd: dir }), encoding: 'utf8' });
+      return spawnSync(NODE, ['--no-warnings', '--experimental-vm-modules', check], { input: JSON.stringify({ tool_name: 'write', tool_input: { file_path: file }, cwd: dir }), encoding: 'utf8' });
     };
     // What the real agent page had (2026-09-30): `throw` is not an expression, so the whole module did not parse.
     const bad = run('index.html', '<!doctype html>\n<p>x</p>\n<script type="module">\nimport { a } from "/lol-agent.mjs";\nconst f = (n) => n\n  ? 1\n  : throw new Error("x");\n</script>\n');

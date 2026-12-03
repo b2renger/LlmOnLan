@@ -49,7 +49,8 @@ If the objective is blocked, say why in the summary and take the next item of th
 The objective is one of these kinds of work; stay on it until its *Done when* holds, then the side task:
 
 - **Look:** read what changed since the last session; fact-check a doc against the code it describes.
-- **Test:** the suites (`farm`: `node test/run.js`; `farm-app`: `npm test`; `shell`: `npm run test:chat`, and
+- **Test:** the suites, each on the Node its app runs, Electron's (ELECTRON_NODE_TESTS_PLAN; the first line says
+  which; judge by the exit code) (`farm`: `npm test`, its `node test/run.js` is this machine's node; `farm-app`: `npm test`; `shell`: `npm run test:chat`, and
   `node test/chat-harness/run.js` for the client driven for real). Run a farm and a client yourself with the skill
   `lol-scratch-farm`. Measure with `docs/spike/spike_bench.py`.
 - **Research:** new models, engines and harnesses that matter here (the `docs` explorer reads the references). A

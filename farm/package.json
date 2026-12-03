@@ -13,7 +13,7 @@
   },
   "scripts": {
     "lol": "node bin/lol.js",
-    "test": "node test/run.js"
+    "test": "node test/on-electron.js"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",
