@@ -2953,7 +2953,8 @@ engine").
 *Expect:* step 1: Ollama open, its line *serving · N models · <default> default*; the others closed, each line with its
 state (*standby · <model> chosen*, *not for this GPU …*, *cannot run on this computer*). Step 2: both stay open through
 the refreshes; opening vLLM checks this computer once (*Checked at …*); the keyboard focus stays on the line. Step 3:
-*Applied at once, no restart*. Step 4: the same question as the old engine buttons asked; Cancel changes nothing. Step
+*Applied at once, no restart*. Step 4: a question that says what the switch costs (*Switch to vLLM? …* / *Chat stops for about 2 minutes while vLLM
+loads the model …*, `admin/index.html` `switchConfirm`); Cancel changes nothing. Step
 5: the llama.cpp section still open after the reload. After a real switch (J2), the new engine's section opens by itself.
 - [ ] Done · Found:
 
@@ -2971,12 +2972,13 @@ new (stub farm + offscreen screenshots, DEVLOG 2026-10-27).
 1. Open the panel. Read the Presets card at the top: which preset it says is in use.
 2. Press **Review…** on each of the four, read *Why these*, *What Apply changes* and *Restarts*, then **Close**.
 
-*Expect:* Balanced = vLLM · Qwen3.6 35B-A3B · 128k · people at once Automatic (24, measured; 64k and about 48 before
+*Expect* (the panel's wording, checked 2026-12-03: `Qwen3.6 35B-A3B · NVFP4 · 128k each · people at once Automatic
+(about 24, measured)`): Balanced = vLLM · Qwen3.6 35B-A3B · 128k · people at once Automatic (24, measured; 64k and about 48 before
 the Farm app build named in J16, CONTEXT_128K_PLAN); Documents = Qwen3.6
 · 64k (about 63, measured; *a lead of under 10 % is a tie, which the better model wins*; *when everyone asks at the same
 moment, about 48*); LOL Vibe = Qwen3.6 · 64k (about 64; *Picked for the most people among the models proven with the
-IDE's coding agent: 11/15 on its five tasks, on vLLM. Also proven: Gemma 4 26B-A4B (12/15 on its five tasks, on vLLM
-0.33.0).*); Computer = Qwen3.6 · 32k (about 104); nothing to download. The engine, model and plugins in the sections
+IDE's coding agent: 11/15 on its five tasks, on vLLM. Also proven: Gemma 4 26B-A4B (12/15 on its five tasks on vLLM
+0.33.0, 14/15 on Ollama 0.33.0).*); Computer = Qwen3.6 · 32k (about 104); nothing to download. The engine, model and plugins in the sections
 did not move; vLLM kept running.
 - [ ] Done · Found:
 
@@ -3017,13 +3019,14 @@ vLLM section shows the conversations' memory larger than under Computer; the car
 - [ ] Done · Found:
 
 ### Q6 ★ Kept across a farm restart; a change by hand marks it
-1. **Apply Balanced**. In the Farm app: Stop the farm, Start it.
-2. In the Plugins card, Disable web search. Stop and Start the farm again.
-3. Enable web search again.
+1. Presets ▸ Balanced ▸ **Review…**, then **Apply Balanced** (in the review). In the Farm app: **Stop**, then **Start**.
+2. Plugins ▸ Web search ▸ **Disable**. Stop and Start the farm again.
+3. Plugins ▸ Web search ▸ **Enable**.
 
-*Expect:* step 1: after the restart the card still says *Balanced · in use*, the plugins as they were. Step 2: web
-search still off after the restart (kept), the card *Balanced · in use · changed* with *Web search: on → off*. Step 3:
-*in use* again, without *changed*.
+*Expect:* step 1: after the restart the card still shows Balanced with its *in use* badge, the plugins as they were.
+Step 2: web search still off after the restart (kept), Balanced's badge reads *in use · changed*, and the card's first
+line *Set up as Balanced, changed by hand since: Web search: on → off.* Step 3: *in use* again, without *changed*.
+(Wording checked against `admin/index.html` 2026-12-03.)
 - [ ] Done · Found:
 
 ### Q7 Back as it was

@@ -108,6 +108,14 @@ commit so the history records that a feature was tested + documented before it w
   their answers.*, and the harness plays it: the mock tracer takes `svgSlowMs` (a pause cut short when the client
   hangs up) and `k31-trace` presses Stop while the farm draws: cancelled, under a second, the next Run all traces
   (1 passed; a first try ran nothing, the box was up to date). A37 was written tonight from the code.
+- **The older ★ tests begun (04:53–05:00):** rows 1 and 4's never-run tests by two `search` explorers, each point checked
+  by hand. C7, D17, G13 match; A21's Windows Settings path is Windows' own (not checkable here); D16's label is
+  *People served at once, per box* on Ollama (left: the base words find it). **Q6 step 1 could not be followed:** *Apply
+  Balanced* is inside the preset's open review, so it now says *Review…* first; its step 2 button is *Disable* in the
+  Web search row, and its expectations quote the badge (*in use*, *in use · changed*) and the card's *Set up as …,
+  changed by hand since: …* line. Q1 quotes the panel's current wording (· NVFP4, *each*, *about*; Gemma's 14/15 on
+  Ollama). P1 step 4 names the switch's real question (`switchConfirm`), not "the old engine buttons'". Left for n° 26:
+  rows 2, 3, 5 and 6 (K1–K5, K11, K12, A1, B1, C1, C2, G11, I1–I4, K14, K15) and A28, J17, J23.
 - **★ rows 7–9 made sure too (04:36–04:41):** a `search` explorer over A32, J22, J21, A33, A34 and L5, each point
   checked by hand: A32 step 3 said "▶ Run all" (the run bar's button reads *Run all*; ▶ is a box's own button), A33's
   step 5 expects a toast (`project.refBlind`, `project-panel.mjs:199`), not a line in the chat; both fixed. Not
