@@ -154,6 +154,11 @@ are served to the network · open, the owner's decision.**
   privacy.md has the marked screenshot (line 28) and the pasted picture (line 30); A36's labels against the panel
   ("Enable") and the job's words.
 
+## The next review
+
+Night n° 30. Its area in depth, in rotation after the Computer: **the Farm app and the releases** (the installer and
+its copy of `farm/`, the wizard's text, the update path, the release workflow and its assets).
+
 ## Not done
 
 - **Pass 3 on a scratch farm, in part:** a scratch farm (beacon off, its own ports, a vLLM root that does not exist)

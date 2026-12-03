@@ -216,7 +216,8 @@
           the bar shows *running for …* until bytes move again (2026-11-30). It used to decay towards 0 and read
           *about 15341071h left*.
       - **The panel:** the plugin's button reads *Installing…*. The job ends with the plugin's own sentence, or with
-        the step that failed. A toast says so on the page that started it.
+        the step that failed, or (a plugin that says why: the SVG tracer) *"<plugin> did not come up: <its reason>"*
+        (`up.js` `pluginToggle`, review 2026-12-03 L9). A toast says so on the page that started it.
       - **Unchanged:** an installed plugin, turning one off, and the boot (`-q`, the farm log). It has no Stop.
 
     Beside the job, vLLM's install and model downloads run in a second slot, the download slot, with their own bar and Stop. A bar that
