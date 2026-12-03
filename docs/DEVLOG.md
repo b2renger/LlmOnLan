@@ -11,6 +11,10 @@ commit so the history records that a feature was tested + documented before it w
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 
+**For night n° 26:** n° 25's queue items 1 (the tracer's whole run), 2 (M2 built, M3 written) and 4 (both bumps)
+were done by day, below. Its objective stands: the farm panel seen as an operator sees it. RELEASE READY was raised in
+the chat. The release waits for the owner's go: A37 first, A36 on the release.
+
 - **The owner's answers to n° 25** (10:08) are in DECISIONS. Question 1 corrects n° 25: overnight, the card held the
   live farm's vLLM as well as ComfyUI, and the night rule allowed stopping the Farm app; the session never checked what
   held the memory. Seen at 10:09: pid 7132 (ComfyUI's `main.py`, started 2026-12-02 15:59) still listens on
@@ -69,6 +73,23 @@ commit so the history records that a feature was tested + documented before it w
   - the heartbeat's id, `randomUUID()` made once and kept in the settings (`shell/src/main/index.ts:260-266`).
 
   No code changed.
+- **Electron 45.5.0 → 45.6.0 in both apps** (the owner's "3 yes"): `npm install -D electron@^45.6.0`. npm's
+  install-script policy skipped the binary, as `release.md` says, so `node install.js` fetched it. The Farm app's empty
+  `dependencies` that npm dropped was put back: the diff is the pin and the lock's three lines. Before the bump, the
+  45.5.0 binary was kept aside, then `node test/safe-storage.js <45.5.0>`: 2 passed (sync → async, and back). On
+  45.6.0:
+  - `npm run test:chat`: 2,033 passed, 0 failed, 1 skipped;
+  - the farm's `npm test` on the Farm app's Node, now 24.23.0: 315 passed;
+  - the Farm app: 13 + 3;
+  - the whole harness: 430 passed, 0 failed (10:40–10:57).
+
+  `client.md` and `release.md` name 45.6.0; HUMAN_TESTS ★ row 11 says what the release carries and what to run. A
+  local test build, `farm-app/dist/LlmOnLan-Farm-Setup-0.0.58+day1203.exe`, checked inside: the svg plugin with H1,
+  `OLLAMA_NO_CLOUD`, `vllm/svg_hook`, no config, `.venv` or runtime file, `Electron/45.6.0`, the 20261201 pin.
+- **Found, for the owner:** the coding agent's own Node (`shell/dsh/build-runtime.mjs:21`) is pinned at 24.14.0.
+  Node 24 has had five security releases since (24.14.1, 24.17.0, 24.18.1, 24.22.1, 24.22.3), and 24.23.0 keeps its
+  ABI (137); no watch of the pinned tools listed it. No stable Electron carries Node 26, today's active LTS; Electron
+  46 is alpha, on 26.14.0. Asked in the chat.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 
