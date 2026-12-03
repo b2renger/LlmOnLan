@@ -83,9 +83,11 @@ function httpGet(url: string, redirects = 0): Promise<{ status: number; body: st
 // loud log rather than dead-ending the installer.
 const RUNTIME_PINS: Record<string, string> = {
     'ollama/ollama': 'v0.40.16',
-    // 20261124: expat 2.11.0's three security fixes on Linux and macOS (TOOL_UPDATES_2026-11-25), still CPython 3.12.16;
-    // on Windows CPython builds its own expat (2.9.0 in 20261110 and 20261124 alike, measured 2026-11-26).
-    'astral-sh/python-build-standalone': '20261124',
+    // 20261201 (the owner's yes, 2026-12-03): OpenSSL 3.5.9 → 3.5.10, a security patch release (its worst CVE Low), and
+    // libffi 3.8.2 (TOOL_UPDATES_2026-12-03), still CPython 3.12.16 (its assets read 2026-12-03). 20261124 brought expat
+    // 2.11.0's three security fixes on Linux and macOS (TOOL_UPDATES_2026-11-25); on Windows CPython builds its own expat
+    // (2.9.0 in 20261110 and 20261124 alike, measured 2026-11-26).
+    'astral-sh/python-build-standalone': '20261201',
 };
 
 async function ghLatestAssets(repo: string): Promise<{ tag: string; assets: { name: string; url: string }[] }> {

@@ -55,6 +55,10 @@ commit so the history records that a feature was tested + documented before it w
   the fix, those paths answer 404, the Preview still serves `refs/image.jpg` (200, its body) and the page is still
   shared. Studio tests 60 passed, 0 failed. `privacy.md` now says what the share serves (the owner's yes);
   `client.md`, status and plans updated.
+- **python-build-standalone 20261124 → 20261201** (the owner's "3 yes"; `RUNTIME_PINS`): its assets, read through
+  `gh`, still ship CPython 3.12.16 for all five of our triples, so `PY_PINNED` stands and installed farms get the
+  same-CPython swap (RUNTIME_UPDATE_PLAN). The Windows archive: its sha256 matches the release's `SHA256SUMS`, and it
+  answers `3.12.16 | OpenSSL 3.5.10 1 Dec 2026 | expat_2.9.0`. The Farm app suite: 13 + 3 passed.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 
