@@ -59,6 +59,16 @@ commit so the history records that a feature was tested + documented before it w
   `gh`, still ship CPython 3.12.16 for all five of our triples, so `PY_PINNED` stands and installed farms get the
   same-CPython swap (RUNTIME_UPDATE_PLAN). The Windows archive: its sha256 matches the release's `SHA256SUMS`, and it
   answers `3.12.16 | OpenSSL 3.5.10 1 Dec 2026 | expat_2.9.0`. The Farm app suite: 13 + 3 passed.
+- **Review M3, written (the owner's "5 yes"):** `privacy.md` now says three things the code already did. Each was read
+  at its source just before writing:
+  - web search's seven engines, asked from the farm's address (`farm/src/searxng.js:99-105`, `keep_only`), only in a
+    chat whose person turned it on (off by default, the globe; `shell/src/main/configBridge.ts:364-366`);
+  - a Classify box's items, question and options going to the farm's Classify
+    (`shell/renderer/chat/graph/parts/classify.mjs:246-248`). That service never logs a request body
+    (`farm/src/pysvc/classify_server.py:14`), and answers with Laya on the CPU or with the farm's own vLLM (`:4-6`);
+  - the heartbeat's id, `randomUUID()` made once and kept in the settings (`shell/src/main/index.ts:260-266`).
+
+  No code changed.
 
 ## 2026-12-03 (02:00) — Night n° 25: the review (the work since 2026-11-29; the Computer in depth)
 

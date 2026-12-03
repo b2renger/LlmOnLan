@@ -34,7 +34,10 @@
   calls that tool, goes to the farm's model as a picture in the next request (Open WebUI keeps its copy in DATA_DIR's
   `uploads` with the chat; the farm keeps nothing; no log holds its pixels) — the owner's yes 2026-11-27 16:04, once
   checked on a real Open WebUI 0.13.3 on 2026-11-28 (BLENDER_LAB_MCP_PLAN);
-  web‑search queries to the farm's SearXNG — since web search v2 sent by this app's main, which then itself
+  web‑search queries, only in a chat whose person turned web search on (off by default: the globe button), to the
+  farm's SearXNG, which asks seven public engines from the farm's address (DuckDuckGo, Bing, Seznam, Mojeek, Qwant,
+  Swisscows and Wikipedia: `farm/src/searxng.js` `keep_only`), so that chat's search words leave the LAN (the owner's
+  yes 2026-12-03, review M3) — since web search v2 sent by this app's main, which then itself
   reads the top pages of each search (up to 6 GETs, to the public internet only, never the LAN; nothing kept),
   while a page the model picks is fetched by OWUI as before (main's page reads are for OWUI's native tool calling,
   its default; a chat set to Legacy function calling still has OWUI load the result pages itself); TTS requests when
@@ -46,8 +49,11 @@
   piece of a document and of each search, turned into vectors that come back and are kept on this computer (the
   farm keeps no text and no vector, and its log holds token counts only); a Computer **Trace** box's picture, to be
   redrawn as an SVG by the farm's SVG tracer when the farm offers it (owner, 2026-12-02, SVG_TRACE_PLAN step 3: the farm
-  keeps no picture and no SVG, and its log holds counts and seconds only); presence heartbeats
-  (`POST /lol/client-ping` every 10 s: hostname, platform, version, idle seconds).
+  keeps no picture and no SVG, and its log holds counts and seconds only); a Computer **Classify** box's items, question
+  and options, to the farm's Classify (Laya on its CPU, or the farm's own vLLM when it serves Qwen3.6 or Qwen3.8; it
+  never logs a request body, `farm/src/pysvc/classify_server.py`); presence heartbeats (`POST /lol/client-ping` every
+  10 s: a random id made once per install and kept in the app's settings, hostname, platform, version, idle seconds;
+  `shell/src/main/index.ts` `getClientId`). The last two lines: the owner's yes 2026-12-03 (review M3).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person
   armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs — and what a model read can leave with its other
