@@ -200,6 +200,16 @@ commit so the history records that a feature was tested + documented before it w
     `open_cover_tilt` on that garage: refused by LlmOnLan, the garage unmoved. With the rule undone it fails: the
     command reached Home Assistant, which refused it only because this demo garage has no tilt (400). Passed with the
     rule; the file put back and rebuilt.
+- **HUMAN_TESTS Part 2's open tests (the farm, J to Q) checked against the code (04:29–04:34),** four explorers (40
+  tests neither ★ nor ticked), every finding checked here: about 20 steps corrected. The Farm app has **no tray and no
+  Quit control**: closing its window quits it, stopping the farm first (J5, J16, J19, N3, and the J19 script's own
+  message); its Settings has **Open data & logs folder**, not a logs view, and vLLM's log is in the panel (J16);
+  the llama.cpp pin is **b12774** (L3 named b11836's tarballs); the Spark's farm model is gemma4:26b (L1); LiteLLM's
+  pin 1.108.19 (J19); OCR's farm.log line never names the file (N1); the store's Ollama seed is Automatic, not 16384
+  (N2); the Plugins row is *Document OCR* (K6); a llama.cpp entry's *Use this* downloads it, no *Download* first
+  (K18); the presets card's *changed by hand* wording (Q5); speech to text's first install ~1 GB (J9). Not
+  findings: J2 already marks its wording an open question; Q5's Gemma 4 12B on vLLM has no IDE profile, so the
+  client does ask the farm's 32,768 (the explorer read Ollama's name). Part 1 and Part 2 together: about 45 steps.
 - **CLASS_SHEETS, COMPUTER_DEBUG_LOG, BEFORE_TUESDAY, docs/README (03:53–03:57),** one explorer: the class sheet's
   panel label *Automatic — 24, measured on this card* and its farm version (its *1. hello, farm* was right: the shelf
   row reads `{n}. {title}`, *Lesson N — title* is an open lesson's head; changed at 03:57 on a misread, put back 04:22); the debug log's

@@ -1994,7 +1994,7 @@ upload times and whether chat slows.
 
 ### J5 Stop, Start, Quit, Share
 *Proves:* the Farm app's own buttons do what they say to vLLM. *Was:* 7e.6.
-1. **Stop vLLM**; watch a client. 2. **Start vLLM**. 3. The Farm app's **Quit**; then `nvidia-smi`. 4. Open the app
+1. **Stop vLLM**; watch a client. 2. **Start vLLM**. 3. Quit the Farm app (close its window); then `nvidia-smi`. 4. Open the app
 again. 5. Settings ▸ **Share compute with the network** off, then on.
 
 *Expect:* Stop: the farm goes unhealthy and clients move to another farm. Start: back in about 2 min, the pill reading
@@ -2041,7 +2041,7 @@ request's own limit wins on Ollama and llama.cpp); vLLM's log names `max_new_tok
 *Proves:* the farm's speech to text installs and runs on the PRO 6000's GPU from the installed Farm app, and vLLM's
 Automatic memory leaves it room. *Needs:* farm-v0.0.45+, a quiet moment, vLLM serving, a client laptop. *Was:* new
 (2026-10-09).
-1. Panel ▸ Plugins ▸ **Speech to text** on (the first start installs ~1.2 GB and downloads Whisper large-v3-turbo,
+1. Panel ▸ Plugins ▸ **Speech to text** on (the first start installs ~1 GB and downloads Whisper large-v3-turbo,
    ~1.6 GB). Read farm.log. On the PRO 6000, Whisper large-v3-turbo was already in the Farm app's folder by 2026-10-12
    (DEVLOG 2026-10-12 16:20; O1 moved its 1.6 GB): the first start's time can no longer be measured there; steps 2–3
    are still to do.
@@ -2142,21 +2142,21 @@ and its decision 4's class-size check, which must pass before web search can be 
 state, the panel's start bar and its words, and FARM_START steps 1, 3 and 4: vLLM's start begins before LiteLLM, Install
 and Update vLLM put in FlashInfer's precompiled kernels, and the built-ins read their weights with `prefetch`; checked
 inside: no config, password, venv or LiteLLM file; `+n15` of 2026-11-24 is the same without steps 1, 3 and 4: either
-serves J16, J17 and J19, and what is run on one stands for the other). Quit the Farm app (tray ▸
-Quit), run it: it installs over farm-v0.0.54 and keeps the settings (K1). Its version reads 0.0.54 to the update check,
+serves J16, J17 and J19, and what is run on one stands for the other). Quit the Farm app (close its
+window), run it: it installs over farm-v0.0.54 and keeps the settings (K1). Its version reads 0.0.54 to the update check,
 so the next release (farm-v0.0.55) installs over it; do not go back to an older installer. The client: v0.2.20.
 **Released 2026-11-25 as farm-v0.0.55** (the same farm code as `+n16`: since `04030e5` only tests and one comment in
 `install.sh`): the Windows installer of the GitHub release `farm-v0.0.55` (a prerelease, as every Farm app release)
 serves J16, J17 and J19 as well, and its version reads 0.0.55.
 **What `+n16` adds, checked in 10 minutes** (FARM_START steps 1, 3 and 4; the PRO 6000, nobody on it): first, note the
 time you start the Farm app after installing and the time the panel says vLLM is *ready* (step 1: about 10 s sooner on a
-scratch farm; speech output is off on this farm, so it applies); in Settings ▸ logs ▸ `farm.log`, *vLLM: starting now,
+scratch farm; speech output is off on this farm, so it applies); in Settings ▸ **Open data & logs folder** ▸ `farm.log`, *vLLM: starting now,
 beside the farm's other services* comes before *Starting LiteLLM proxy*. Then vLLM section ▸
 **Stop vLLM**, then **Update vLLM** (J17 step 1 does it): at the same version it is a repair, about a minute, and its bar
 reads *downloading precompiled GPU kernels (about 200 MB), so vLLM's first start takes minutes less* (measured on a trial
 root: 186 MiB in 17 s, 39 s in all). Then **Start vLLM** and note the time from Start to *ready* (production's kernels
 are built already, so expect about 2 minutes as before; the gain is on a first start, measured 331 → 122 s on a trial
-root). In the vLLM log (Settings ▸ logs ▸ `vllm.log`): *Loading weights took* about 15 s or less.
+root). In vLLM's log (the panel's vLLM section ▸ **Show the log**): *Loading weights took* about 15 s or less.
 *Needs:* the next Farm app (after farm-v0.0.54) and the next client (after v0.2.19; for step 6
 the local build named in G14 will do); J14 done
 (vLLM 0.33.0); a quiet hour with nobody on the farm, and no client open on the farm box itself (it would hold a seat
@@ -2225,7 +2225,7 @@ password. *Needs:* the next Farm app (after farm-v0.0.53) on the PRO 6000, a lap
    two…*, and the top button reads **Stop**, greyed out (review 2026-11-15, H4; before, it said *Idle* and offered an
    active **Start**).
 2. When the panel says ready, chat from a laptop.
-3. Settings ▸ logs ▸ `farm.log`: no line *pip install litellm[proxy]==1.106.9 ended with code*.
+3. Settings ▸ **Open data & logs folder** ▸ `farm.log`: no line *pip install litellm[proxy]==1.106.9 ended with code*.
 
 *Expect:* step 2 answers. In PowerShell, `& "$env:APPDATA\LlmOnLan Farm\farm\.venv\Scripts\python.exe" -m pip show litellm`
 says `Version: 1.106.9`. If the update could not download (offline), the farm starts on 1.97.0 and the next start tries
@@ -2250,12 +2250,13 @@ does not have it: a **test farm from this checkout** stands in for it, and the F
 production's vLLM stay untouched. Like every farm it starts an Ollama beside its engine: the `ollama` on PATH (the
 Ollama app's) on port 11500, with the Ollama app's models folder, where it needs `gemma4:12b`; night n° 10 pulled it
 there (8 GB): `ollama rm gemma4:12b` after the test if you do not want it. Its LiteLLM is the checkout's
-(`farm\.venv`), which `lol up` never upgrades: night n° 10 brought it to the release's pin, 1.106.9
-(`farm\.venv\Scripts\python.exe -m pip show litellm` says so; if not, `farm\.venv\Scripts\python.exe -m pip install
-"litellm[proxy]==1.106.9" "fastapi>=0.136.3,<0.140.7"`, the pins of `farm/src/commands/install.js`). *Was:* new
+(`farm\.venv`), which `lol up` never upgrades: night n° 10 brought it to the release's pin then, 1.106.9;
+the pin is 1.108.19 since 2026-12-01 (`farm\.venv\Scripts\python.exe -m pip show litellm` says which; to bring it
+there, `farm\.venv\Scripts\python.exe -m pip install
+"litellm[proxy]==1.108.19" "fastapi>=0.136.3,<0.140.7"`, the pins of `farm/src/commands/install.js`). *Was:* new
 (2026-11-19).
 
-1. Quit the Farm app (its tray icon ▸ Quit). In a terminal at the checkout: `node docs/spike/runs/draft_test_farm.mjs start`.
+1. Quit the Farm app (close its window: it stops the farm first). In a terminal at the checkout: `node docs/spike/runs/draft_test_farm.mjs start`.
    The first time, it writes `%USERPROFILE%\lol-test-farm\lol.config.json` (your farm's name with *(test: drafting)*,
    the same ports and beacon, Qwen3.8 at 32k, web search and the other plugins off) and starts that farm in the
    window. Wait for *vLLM is ready … 32 people at once* (10 to 15 minutes: the rehearsal took 12; a checkout from
@@ -2526,7 +2527,7 @@ computer (nvidia-smi does not answer). vLLM needs one: …*, `vllm.js`), nothing
 1. Open the **vLLM** section: follow the checklist (an administrator PowerShell, a restart, Ubuntu opened once). **Check again**.
 2. Install the C compiler with the line it gives. **Check again**.
 3. **Install vLLM** (about 45 min) while a client chats. **Download** the model, **Stop** it half-way, Download again.
-4. An RTX 5090 (32 GB) with Qwen3.6 (the default model): turn Document reading (OCR) off in Plugins first (with it on,
+4. An RTX 5090 (32 GB) with Qwen3.6 (the default model): turn **Document OCR** off in Plugins first (with it on,
    the 9 GB kept for document reading leave Qwen3.6 no room on 32 GB). After a farm restart, check that OCR is still
    off and vLLM still serves (the switch is kept since farm-v0.0.50, DEVLOG 2026-10-27). Write down how many people
    Automatic gives.
@@ -2732,7 +2733,7 @@ Bonsai becomes the llama.cpp engine's default. Measured without you on the PRO 6
 84 GB back: `auto` gave a 4,096-token context with the draft on, 8.6 GB on the card inside a 9.1 GB budget (DEVLOG
 2026-11-27 03:25). *Needs:* the K test box with its RTX 4070, J20's Farm app build (its farm counts the draft's memory and
 lists Bonsai), its farm on the llama.cpp engine, 30 minutes (an 8.5 GB download). *Was:* new (2026-11-27).
-1. Panel ▸ llama.cpp ▸ the library: **Ternary Bonsai 2.5 27B · Q2_0** ▸ **Download**, then **Use this**.
+1. Panel ▸ llama.cpp ▸ the library: **Ternary Bonsai 2.5 27B · Q2_0** ▸ **Use this** (it downloads it; Ollama keeps serving).
 2. From a laptop, a chat of a few lines; the panel's speed for it.
 3. Its draft head on: the Farm app's drawer ▸ *Open data & logs folder* ▸ `farm\lol.config.json`, in `"llamacpp"` set
    `"mtp": true`; close the Farm app's window and open it again (the panel has no switch for it yet: it comes with the
@@ -2754,7 +2755,7 @@ needs farm-v0.0.49+, L4 farm-v0.0.51, L5 farm-v0.0.58). L1–L3 never ran on a S
 *Proves:* the Spark can be a farm from the app. *Was:* RIG_CHECKLIST "DGX Spark".
 1. Run the AppImage (FUSE, or `--appimage-extract-and-run`); go through the wizard.
 
-*Expect:* the plain `ollama-linux-arm64` loads gemma4:12b on the GB10; a client chats.
+*Expect:* the plain `ollama-linux-arm64` loads gemma4:26b, the farm's model, on the GB10 (and gemma4:12b for document reading); a client chats.
 - [ ] Done · Found:
 
 ### L2 vLLM run by the farm on the Spark
@@ -2783,11 +2784,11 @@ needs farm-v0.0.49+, L4 farm-v0.0.51, L5 farm-v0.0.58). L1–L3 never ran on a S
 ### L3 llama.cpp and document search on the Spark
 *Proves:* the arm64 llama.cpp of the pin, and ggml-org's own build as a replacement (owner, 2026-10-09). *Needs:*
 farm-v0.0.49+. *Was:* RIG_CHECKLIST "llama.cpp on the DGX Spark"; DEVLOG 2026-10-08 21:57 "the DGX Spark (our arm64
-build of the new pin)"; the pin is b11836 since farm-v0.0.49.
-1. llama.cpp section ▸ Serve with llama.cpp: the farm downloads the `llamacpp-b11836` tarball (our CI build, published
-   2026-10-23: `llama-b11836-bin-linux-cuda-arm64.tar.gz`, about 594 MB). A reply.
+build of the new pin)"; the pin is b12774 since farm-v0.0.57 (b11836 when this was written).
+1. llama.cpp section ▸ Serve with llama.cpp: the farm downloads the `llamacpp-b12774` tarball (our CI build:
+   `llama-b12774-bin-linux-cuda-arm64.tar.gz`; b11836's was about 594 MB). A reply.
 2. Plugins ▸ Document search: on; a client uploads a document (I3).
-3. ggml-org's `llama-b11836-bin-ubuntu-cuda-13.4-arm64.tar.gz` + its `cudart-llama-b11836-bin-ubuntu-cuda-13.4-arm64.tar.gz`,
+3. ggml-org's own arm64 CUDA build of the pin (`llama-b12774-bin-ubuntu-cuda-…-arm64.tar.gz` + its `cudart-…` tarball),
    set as `llamacpp.binDir` (a developer step): the GB10 seen, a reply, EmbeddingGemma 2 at 768.
 
 *Expect:* steps 1–2 work; step 3 decides whether `build-llamacpp-arm64.yml` goes (DEVLOG 2026-10-09).
@@ -2866,7 +2867,7 @@ box", "OCR on a fresh box".
 
 *Expect:* all phases complete — runtime download (Python + Ollama), farm copy, gemma4:26b pull (about 19 GB, a real %
 bar; gemma4:12b, about 8 GB, before farm-v0.0.53), `lol install`'s venvs (`.extract` among them) and gemma4:12b, launch — then `/lol/self` healthy and the panel opens unlocked
-(token seeded). The PDF and photo are transcribed; farm.log has one `[extract] <file>: N page(s) → …` line each.
+(token seeded). The PDF and photo are transcribed; farm.log has one `[extract] document: N page(s) → …` line each (never the file's name).
 Document search starts too (K4).
 - [ ] Done · Found:
 
@@ -2877,12 +2878,12 @@ determinism", "Ollama lifecycle", "`lol up` starting a local Ollama".
 2. Read farm.log of the first launch.
 
 *Expect:* every venv points at the bundled Python. The wizard's Ollama is stopped before launch; `lol up` starts its
-own (`OLLAMA_CONTEXT_LENGTH` seed 16384) and logs *Context: auto → N*.
+own (its context seeded Automatic) and logs *Context: auto → N*.
 - [ ] Done · Found:
 
 ### N3 Stop, Start, a crash, Quit
 *Proves:* the supervisor. *Was:* RIG_CHECKLIST "Start/Stop + crash-restart" (Quit's `lol down` seen 2026-10-08).
-1. **Stop**, **Start**. 2. `taskkill /F /T` the `lol up` tree. 3. **Quit**; Task Manager.
+1. **Stop**, **Start**. 2. `taskkill /F /T` the `lol up` tree. 3. Quit (close the window); Task Manager.
 
 *Expect:* Stop/Start toggle the farm; after the kill a bounded automatic restart; after Quit no LiteLLM, Ollama or
 plugin process left.
@@ -3035,8 +3036,8 @@ reading); voice, Classify, speech to text and the bus off.
    profile of), ask the agent again; then Use this on Qwen3.6 again.
 
 *Expect:* the agent finishes; with Gemma 4 no reply ends cut at 8,192 tokens (the client asks the farm's 32,768); the
-vLLM section shows the conversations' memory larger than under Computer; the card: *LOL Vibe · in use · changed: Model:
-… → …* after step 4, and back to *in use* once Qwen3.6 serves again.
+vLLM section shows the conversations' memory larger than under Computer; the card reads *Set up as LOL Vibe, changed by hand since: Model …* with *in use · changed* on its row
+after step 4, and back to *in use* once Qwen3.6 serves again.
 - [ ] Done · Found:
 
 ### Q6 ★ Kept across a farm restart; a change by hand marks it

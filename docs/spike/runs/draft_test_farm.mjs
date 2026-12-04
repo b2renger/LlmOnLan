@@ -31,7 +31,7 @@ if (what !== 'start') { console.log('usage: node docs/spike/runs/draft_test_farm
 
 const httpPort = SCRATCH ? 41990 : 41997;
 if (await answers(httpPort)) {
-    console.log(`A farm already answers on port ${httpPort}: quit the Farm app first (its tray icon, Quit), then run this again.`);
+    console.log(`A farm already answers on port ${httpPort}: quit the Farm app first (close its window: it stops the farm), then run this again.`);
     process.exit(1);
 }
 // Quitting the Farm app runs `lol down`, which stops its vLLM; a vLLM still on the GPU (a quit that did not finish)
