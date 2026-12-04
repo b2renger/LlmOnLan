@@ -550,7 +550,7 @@ Work down this list — the first two causes account for most reports.
    VRAM, or a bigger model swapped in. Look at the panel's **This box** card: if VRAM is full and the GPU
    is *not* busy, that's the signature. Fix: lower the **Context window** (or set it back to Automatic), or pick a smaller model.
 3. **Something else is on the GPU.** While vLLM or llama.cpp serves, farm OCR loads a *second* (vision) model on
-   Ollama (`gemma4:12b`) whenever someone uploads an image or scanned PDF (on Ollama it reads with the served model
+   Ollama (usually `gemma4:12b`, which the install downloads) whenever someone uploads an image or scanned PDF (on Ollama it reads with the served model
    when that one sees pictures), and a browser or a game will take VRAM too. Watch it during
    a slow moment: `lol status` and the admin panel both show what's loaded.
 4. **Web search is on in that chat.** It is off by default; the globe button turns it on for a chat,
