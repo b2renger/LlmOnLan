@@ -8196,6 +8196,9 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     }
     small.ollama.vision = true;   // Ollama said it takes images
     assert.ok(PR.pickFor('computer', small).reasons.includes('qwen3:0.6b on Ollama: one model for chat and for reading scanned pages and pictures.'));
+    // The farm gives the presets its own answer for Ollama's default (up.js presetBox: litellm.js modelSupportsVision).
+    const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(/ollama: \{ model: def \? def\.id : null,[^}]*vision: def \? modelSupportsVision\(def\) : null \}/.test(upSrc), 'presetBox passes vision');
     small.ollama.vision = null;   // nobody knows: no claim either way
     assert.ok(PR.pickFor('computer', small).reasons.includes('qwen3:0.6b on Ollama: one model for chat.'));
     assert.ok(!PR.pickFor('computer', small).reasons.some((r) => /does not read images/.test(r)));
