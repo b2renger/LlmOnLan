@@ -154,7 +154,7 @@ WebUI's own page may call its API):
      as off (2.33 vs 2.4 generations per message) and got 17/18 fresh facts; it stays off until a
      check with a whole class searching from one school network.
   2. **The opt‑in Blender tools' selection for new chats** — `ui.tools` gets `server:lol-blender`, and loses it when
-     the switch is off (`app.js` `seedBlenderToolServer`). Since 2026-11-27 (BLENDER_TOOLS_ENV_PLAN, unreleased) the
+     the switch is off (`app.js` `seedBlenderToolServer`). Since v0.2.22 (BLENDER_TOOLS_ENV_PLAN, 2026-11-27) the
      server itself reaches OWUI by env, a second `TOOL_SERVER_CONNECTIONS` entry beside the Computer's (above;
      [owui-contract.md](../docs/context/owui-contract.md)), because Open WebUI 0.13.4 drops a person's own tool
      servers. The entry clients up to v0.2.21 wrote in `ui.toolServers`, with its `direct_server:<idx>` selection, is

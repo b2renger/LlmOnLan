@@ -9,7 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-04 (16:57–17:10) — The owner's go: client v0.2.25 released; the Farm app moves a broken `manifests-v2` entry aside itself (by day)
+## 2026-12-04 (17:08–17:25) — farm-v0.0.59 released; HUMAN_TESTS brought up to date (by day, the owner's ask)
+
+- **farm-v0.0.59**: the farm suite first (319 passed, on the Farm app's Electron), then `npm run release:patch` in
+  `farm-app/` at 17:08 (no local tag missing from origin). CI green on its three builds by 17:14, a prerelease of 10
+  files; the Windows job's log says `electron=45.6.1`; the tag holds the pin and `moveAsideStaleV2`. The installer
+  (`LlmOnLan-Farm-Setup-0.0.59.exe`, sha256 `9afd6d4d…c447`) downloaded into scratch; not opened (no 7-Zip here).
+- **The live farm was stopped at 16:57:34 by the owner** (`farm.log`: *Farm stopped (via `lol down`)*, the Farm app
+  closed), before this session's first command (16:57:40): J24's step 2. F: untouched, no install; the owner installs
+  farm-v0.0.59, which moves the broken entry itself.
+- **HUMAN_TESTS** (the owner: "there is a lot of outdated information in it"). The front matter rewritten: the releases
+  under test (v0.2.25, farm-v0.0.59; how each updates, read in `shell/src/main/updater.ts`); *★ Run first* (J24, C1 with
+  a chat, LOL Vibe and a kept token, A36, A37, A35 and A31, L5); *Still to run* (every ★ test with an open box, by
+  setup, 41, counted by a script from the headings); the counts of *Sessions at a glance* recounted (168 tests). Gone:
+  the class of 17 November, the ★ list of 2026-11-09 (rows 1–12), "proposed, to be agreed". Three `docs` and `search`
+  explorers read Part 1 A–C, D–I and Part 2 onwards against the code; each finding was checked before an edit (two of
+  theirs were wrong and not taken: K18 needs farm-v0.0.56, not 0.0.55, since Bonsai enters `config.js` and `perf.js`
+  only there; J24's `[farm]` prefix is right, `installer.ts:170`). In all 159 lines in and 210 out: *Needs* lines naming local
+  builds (`+n13`, `+n16`, `+day1203b`, `+d1204`) or "the next release" now name the release that carries the work;
+  A30's sync `safeStorage` (async since 2026-11-26), K3's b11836 (b12774), N4's API check (the feed first since
+  farm-v0.0.53), J18's LiteLLM wording (`installer.ts:153`), the J header's state (vLLM 0.33.0 read in
+  `~/lol-vllm/.venv`), the RIG line's Open WebUI pin (0.13.3). A session's own run is now a note with an open box for
+  the person (A31, A32, J22; J14, J21 got a box for their open steps). Questions 11, 13 and 14 moved to *Answered*.
+- Context modules: "not released" removed where these releases carry the work (client.md, computer.md, farm.md,
+  release.md, status.md, `shell/README.md`'s Blender line); plans ▸ 2 holds the owner's three approvals (b12973 trial,
+  dsh 0.2.x plan, the lone `justification` plan, the last moved from *4*).
+
+## 2026-12-04 (16:57–17:07) — The owner's go: client v0.2.25 released; the Farm app moves a broken `manifests-v2` entry aside itself (by day)
 
 The owner, 16:57: "1 yes 2 yes 3 yes 4 yes / push new releases for farm and client, update the human_tests.md"
 (DECISIONS, the same time).

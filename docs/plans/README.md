@@ -216,6 +216,22 @@ Qwen3.6's thinking), **the coding agent 15/15** (Qwen3.6 10/15 the same morning)
 tasks against Qwen3.6, as every default model was chosen. Before that, a few people on Qwen4 through the Ollama trial
 on v0.40.21 (approved the same day). **M**. Farm.
 
+**Approved by the owner, 2026-12-04 16:57** ("1 yes 2 yes 3 yes 4 yes"; DECISIONS), for the sessions to come:
+- **A trial of llama.cpp b12973** against the pin b12774 ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md):
+  daily builds; #33280, Sentence Transformers' dense projections, merged 2026-11-30): in scratch, as b12774's was
+  (TOOL_UPDATES_2026-11-27): Document search's vectors the same on both, the cancel test, flags and `/metrics`, quality
+  and speed within the noise. A bump only after the trial and the owner's yes. **S**. Farm.
+- **The coding agent's 0.2.x releases read, and a plan written, no code** (dsh; the pin is 0.1.7-rc.2, `latest`
+  0.2.2-rc.5: [TOOL_UPDATES_2026-12-02](../research/TOOL_UPDATES_2026-12-02.md) ▸ *dsh 0.1.7-rc.2 → 0.2.2-rc.5*: the
+  package moved, so a plain bump would not install it; the minimum Node rises; `apply_patch`). The plan says what
+  changes for LOL Vibe, the fence and the studio, and how to test it. **S**. LOL Vibe.
+- **A plan for the coding agent's refused lone `justification` on Gemma 4**, the plan only (moved here from *4*; the
+  trial of 2026-12-04: dsh refuses `justification` without `sandbox_permissions`, 24–26 failed calls in 45 tasks on
+  every Ollama version, `@deepseek-ai/dsh-sandbox` `validateEscalationArgs`; the agent recovers, at the price of steps):
+  whether LlmOnLan's studio drops a lone `justification` before dsh sees it (compare the fence's fix for Flint's
+  `sandbox_permissions` naming the mode it already runs in, RESULTS ▸ *The coding agent: five tasks, Flint vs Qwen3.6*).
+  **S**. LOL Vibe.
+
 **First after the release** (the owner, 2026-11-27 16:04, once farm-v0.0.56 and client v0.2.22 are out): **LOL Vibe
 sees a picture, then draws on the preview.**
 - First [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md) steps 2–4: a picture dropped in a project chat is saved in the
@@ -632,11 +648,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   then meets. Removing it at the end (a `--keep` to inspect) has to unlink the client's `sidecar` junction first
   (`test/rehearsal/run.js:298`, `mklink /J` to the released sidecar outside the folder) and prove the sidecar survives.
   **S**. Client tests. Until then, the summary names the night's folder.
-- **LOL Vibe on Gemma 4: dsh refuses its `justification` without `sandbox_permissions`** (the trial of 2026-12-04,
-  24–26 failed calls in 45 tasks on every Ollama version; `@deepseek-ai/dsh-sandbox` `validateEscalationArgs`): the
-  agent recovers, at the price of steps. Whether LlmOnLan's studio should drop a lone `justification` before dsh sees
-  it (compare the fence's fix for Flint's `sandbox_permissions` naming the mode it already runs in, RESULTS ▸ *The
-  coding agent: five tasks, Flint vs Qwen3.6*) is a plan to write. **S**. LOL Vibe.
 - **The farm panel in the Farm app's Light theme** (review 2026-12-03, pass 3 by night n° 26, L15): the panel
   (`farm/src/admin/index.html`) has one theme, dark; the Farm app's frame has Light and Dark, so in Light a dark panel
   sits in a light frame. A light palette for the panel, following the app's setting (and a browser's), is new work.

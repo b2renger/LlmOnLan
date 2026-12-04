@@ -1,35 +1,31 @@
 # Human tests — the one list
 
-Every check a **person** still has to do with LlmOnLan, gathered on 2026-10-09 from eleven older lists and the DEVLOG's
-"not done, the owner's" lines, and set again on 2026-11-05 on the releases out then (client v0.2.15 with Open WebUI
-0.11.4, Farm app farm-v0.0.51) and that day's review. Each test says what it proves, what it needs, the steps, and what
-you should see. Tick the box when it holds; write what you saw on the *Found* line when it does not (or when the test
-asks you to note a number). Where a test came from is on its *Was:* line, so an old reference can be followed here.
+Every check a **person** still has to do with LlmOnLan: what it proves, what it needs, the steps, and what you should
+see. Tick the box when it holds; write what you saw on the *Found* line when it does not (or when the test asks for a
+number). Where a test came from is on its *Was:* line, so an old reference can be followed here.
 
-**What is already tested without you** (and so is not here): the unit tests, the chat harness on a mock farm, the
-farm's vLLM lifecycle against a stand-in vLLM, and the agents' runs on a real farm recorded in
-[DEVLOG.md](DEVLOG.md) and the night logs. What is left is what needs a person's hands, eyes, devices, a second
-machine, an installer or a reboot.
+**What is tested without you** (and so is not here): the unit suites, the chat harness on a mock farm, the farm's vLLM
+lifecycle against a stand-in vLLM, and the sessions' runs on a real farm, recorded in the [DEVLOG](DEVLOG.md). What is
+left needs a person's hands, eyes, devices, a second machine, an installer or a reboot.
 
-**The parts.** Part 1 is the client (sessions A–I), Part 2 the farm (J–Q), grouped by setup so one sitting needs one
-set of machines; inside a session the most valuable or riskiest test comes first. Part 3: measurements an agent can
-run once the owner closes the farm. Part 4: what was done on a real machine, dated, with its evidence. Part 5: what was
-dropped, and why.
+**The parts.** Part 1 is the client (A–I), Part 2 the farm (J–Q), grouped by setup so one sitting needs one set of
+machines; inside a group the most valuable or riskiest test comes first. Part 3: measurements an agent runs once the
+owner closes the farm. Part 4: what was done on a real machine, dated. Part 5: what was dropped, and why.
 
 ## How to use it
 
-- **★ = must pass before the next release is cut.** The ★ list below is **proposed (2026-11-05), to be agreed with the
-  owner**, with the order to run it; the ★ in the test titles follow it. The ★ of 2026-10-09 were set for client
-  v0.2.10 + Farm app farm-v0.0.44. That release and every one since, up to v0.2.15 and farm-v0.0.51, went out before
-  them (the owner asked for a release to start the tests on, DEVLOG 2026-10-09 14:36), and none of them is ticked yet.
-  So most ★ tests now check what people already run; the last group checks the fixes of 2026-11-05 on the build that
-  brings them.
-- **"The release under test"** in a Build line is the newest release (today client v0.2.16, Farm app farm-v0.0.52), or
-  a candidate of the next one. Write its version on each test you tick. An update test needs the release before it
-  installed first (today client v0.2.15, Farm app farm-v0.0.51).
-- **A "Needs:" line names the oldest build a test needs** when the feature came after client v0.2.10 / farm-v0.0.44,
-  the builds this list was gathered on. A test without one runs on any release since then.
-- **A test that fails** goes in the [DEVLOG](DEVLOG.md), with its id.
+- **The releases under test: client v0.2.25 and Farm app farm-v0.0.59** (2026-12-04). The client updates itself:
+  it downloads a new release at its start and installs it when it is closed (Preferences ▸ Startup & updates ▸
+  *Install app updates automatically*, on unless someone turned it off), or at once from **Check for app updates** ▸
+  **Restart & install update**; Preferences ▸ About says the version. The Farm app does not: download `LlmOnLan-Farm-Setup-0.0.59.exe` (or the AppImage, on a Spark) from
+  [its release](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.59), close the Farm app's window, and run
+  it. Write the version on each test you tick.
+- **★ = run first** when its machines are at hand: what the releases bring that no person has run, or what matters
+  most for a class. The table below gives the order for now; a ★ test already ticked keeps its star and its result.
+- **A "Needs:" line** names what a test needs. A test that names an older build runs on the releases above unless it
+  says otherwise.
+- **A test that fails** goes in the [DEVLOG](DEVLOG.md) with its id; the session that fixes it writes the fix under
+  the test.
 - **Never run a dev build on a real profile:** [shell/test/chat/README.md](../shell/test/chat/README.md) §0 says why,
   and how to run one apart.
 
@@ -38,38 +34,40 @@ dropped, and why.
 laptops (one fresh); an Apple Silicon Mac, an Intel Mac, a Linux x64 PC; the office's Home Assistant Green. Never run
 a test that sets one seat, kills an engine or restarts the farm on production while people use it.
 
-## Before the class of Tuesday 17 November
+## ★ Run first, on v0.2.25 and farm-v0.0.59
 
-The owner's tests until the class are in **[BEFORE_TUESDAY.md](BEFORE_TUESDAY.md)**: seven short tests, plain steps, a box to tick and a line for notes (the owner asked for it short, 2026-11-13). They come first until then.
-
-## The ★ list, in the order to run it (2026-11-09: the testing phase after client v0.2.16 and Farm app farm-v0.0.52)
-
-The owner released these builds for a phase of human testing (2026-11-09): ★ means *run first*, in this order.
-
-| # | Where | Tests | Time | Why ★ |
+| # | Where | Tests | Time | Why first |
 |---|---|---|---|---|
-| 1 | The PRO 6000, at a quiet moment | install farm-v0.0.52 (J's Build line), **J14**, **J15**, **J16**, **P1**, **Q1**, **Q6** | about 4 h | its last recorded Farm app is farm-v0.0.48 with vLLM 0.30.0 (32 people at 64k every turn, against 48 on 0.33.0); the panel by engine (farm-v0.0.46), the presets and the kept plugin switches (farm-v0.0.50) shipped without a person's look |
-| 2 | The K test box | **K1**, **K2** (farm-v0.0.51 → farm-v0.0.52), **K3**, **K4**, **K5**, **K11**, **K12** | about 4 h | every operator's update path, over a held file (`serve.sh` changed in farm-v0.0.51); llama.cpp b11836 and document search's first start were never run from an installed Farm app; small cards are told the truth |
-| 3 | A laptop on client v0.2.15, and a fresh one | **A1**, **B1**, **C1** (from v0.2.15), **C2**, **G11**, **I1**–**I4** | about 5 h | day one and the update; G11: the coding agent's fence fails closed (security); I1–I4: the document privacy rule of 2026-10-08 on real laptops |
-| 4 | The fixes v0.2.16 brings | **A21**, **A22**, **A23**, **A18** step 5, **C7**, **D16**, **D17**, **G13** | about 3 h, + 3 h of waiting for G13 | each checks one fix that build brings: Open WebUI's links and the microphone, a move into a folder that holds data, the password through a farm restart, a schedule above an hour, a first plugin install that froze the farm |
-| 5 | The default model (farm-v0.0.53) | **K14**, **K15** | about 3 h (mostly downloads: 27 GB) | the owner's ask of 2026-11-10: a farm that starts as Balanced on a model that reads documents, sees pictures and codes a little, on 24 GB and above; measured only on a scratch farm |
-| 6 | The next release (2026-11-13's batch) | **A24** (client), **K16** (Farm app) | about 25 min | the usage report, the panel's token delay, the wizard's timeouts, the OCR stop and its caps (200 pages, 100 MB), none run in an app yet |
-| 7 | The next releases, farm-v0.0.56 and client v0.2.22 (nights n° 17–19) | **A32**, **A31**, **J22**, **J21** step 2 again; done: **J20** (passed), **A30** (but step 4) | about 35 min, + the download | the three fixes the owner held them for (2026-11-27): the Computer's dots, Blender Lab's MCP with its screenshots, a plugin's first install on the panel's bar |
-| 8 | Released 2026-12-01: client v0.2.23 and farm-v0.0.57 (night n° 23) | client: **A33**, **A34**, and A31's step 0 hint (Preferences ▸ Assistant tools: Blender Lab's page and its two drags, 1 min); Farm app: **J23** (after the Spark workflow's run; Document search's first install as a job was run on a scratch farm, DEVLOG 2026-12-01) | about 25 min, + the downloads | a picture to a page and Annotate, the coding agent's two picture paths (both `privacy.md` lines in, the owner's yes 2026-11-27 and 2026-12-01); llama.cpp b12774 and LiteLLM 1.108.19; Document search's first install as a job; the Classify cap from the farm |
-| 9 | Released 2026-12-01: farm-v0.0.58 (the Spark's vLLM fix) | Farm app on spark-59f9: **L5** | about 10 min, + the update | every switch to vLLM on the Spark failed on farm-v0.0.57; fixed and checked on the Spark with a scratch farm, never from the released app. On the PRO 6000 the update stops vLLM like any quit (`lol down`, vLLM included: `farm-app/src/main/index.ts:308`), and it starts again (~2 min); its command line is unchanged on a discrete GPU, so a vLLM still running when the farm starts is kept, not restarted. Seen by the session 2026-12-02 03:22: 0.0.58 started, vLLM without `--gpu-memory-utilization` |
-| 10 | Released 2026-12-02: client v0.2.24 (night n° 24) | **A35** (a click on LOL Vibe's reply notification: minimized, behind another window, from the notification centre), **A31** again (mcpo 0.0.21: the Blender tools set themselves up once more at the first switch-on, then the same steps) | about 15 min, outside "Do not disturb" hours, with Blender for A31 | D-C7 checked by the session on a dev client, not with a real toast click (none was drawn at 02:10); mcpo 0.0.21 run in scratch, never with a Blender; LOL Vibe now follows a farm switch at once with Open WebUI (D-C3's first half: 0.2–0.5 s instead of 3–3.6 s, measured by the session in a dev client; nothing a person is asked to check); the rest of the night (the batch queue, `explain()` and `cycle` removed, one door to main) has nothing a person sees |
-| 11 | Not released (`main`): the SVG tracer, night n° 25's review fixes, and 2026-12-03's by day (the LAN share without `refs/`, `privacy.md`'s lines, Electron 45.6.0 in both apps, python-build-standalone 20261201), and night n° 26's farm panel text (the presets no longer say an Ollama model reads pictures when it does not, three model notes corrected and refreshed in a saved list, the tracer's row says what it needs before Enable; the Farm app's error screen and top bar say *Restart*; about 110 in-app sentences of the client, the panel and the Farm app corrected to the code (the Record log's redaction, a chat's pictures, Preferences' Data location); a model's Home command can no longer open, set or stop a door's or garage's tilt; in the suites and the harness only, not in the `day1203b` builds) | **A37** now, on the installed v0.2.24 (a paste from Word or Excel in a project chat); then, on the release: **A36** (the Trace box on the PRO 6000: the panel switch, a farm restart, a drawing, a photo, a saved .svg, Stop), and after the client's update, a token it keeps still working, if you have one: Preferences' Home Assistant link, or a GitHub push from a project (the two sealed by the OS; Electron 45.6.0: `safe-storage.js` passed both ways; 1 min) | about 25 min; A36 needs the GPU free (ComfyUI's server ended) | A36: the tracer ran whole from a trial root on 2026-12-03 (DEVLOG); the panel's switch and a farm restart are yours; A37: settles the review's question 7 (is a pasted text lost?) |
-| 12 | Not released (`main`): 2026-12-04 by day, the stack's updates (the owner's yes, 14:10) | Farm app on the PRO 6000: **J24** (the update with the Ollama swap, steps 1–8; step 9, Qwen4, optional). Client: install `shell\dist\LlmOnLan-Setup-0.2.24+d1204-windows-x64.exe` (sha256 `84d44174…`) over yours, then a chat, LOL Vibe with a project open (one reply from the coding agent), and the token check of row 11 (Preferences ▸ Home Assistant still linked, or a GitHub push from a project): about 5 min | about 20 min, + 6 min of the farm down, outside a lesson | Electron 45.6.0 → 45.6.1 in both apps (a security patch: Chromium 156.0.8078.129; the suites, 430/430 in the harness and `safe-storage.js` checked by the session); the Farm app's Ollama pin v0.40.16 → v0.40.21 and the swap that brings it to an installed farm, never run in an installed app |
+| 1 | The PRO 6000, outside a lesson | **J24**: install farm-v0.0.59 over the farm's `0.0.58+day1203b` | about 15 min; the farm down about 6 | the update swaps the farm's Ollama 0.33.0 for v0.40.21 and moves its one broken store entry aside first: run by the sessions on copies of this farm's Ollama and store, never in an installed app; Electron 45.6.1 |
+| 2 | A Windows laptop on v0.2.24 (or a `0.2.24+…` test build) | **C1** (the update to v0.2.25), then a chat, one reply from LOL Vibe's coding agent in a project, and a token the client keeps: Preferences ▸ Home Assistant still linked, or a GitHub push from a project | about 10 min | two Electron bumps since v0.2.24 (45.5.0 → 45.6.1, a security patch); the tokens are sealed by the OS and must still open (`safe-storage.js` passed both ways, run by the session) |
+| 3 | The PRO 6000 and a laptop | **A36**: the Trace box and the farm's SVG tracer | about 20 min; ComfyUI closed, 6.7 GB to download | the panel's switch on the live farm and a farm restart with it on, never run by a person; fixed after your run of 2026-12-03 |
+| 4 | A laptop, a Google Sheet or Excel | **A37**, its second part (*Again, on …*) | 3 min | the paste fix of 2026-12-03 (a picture inside pasted HTML) |
+| 5 | A laptop, outside "Do not disturb" hours; Blender 5.1+ | **A35**, **A31** | about 15 min | from v0.2.24 (2026-12-02), not run yet |
+| 6 | The Spark spark-59f9 | **L5** | about 10 min, + the update | the fix for vLLM's start on a Spark (farm-v0.0.58), checked only with a scratch farm |
 
-**Proposed off the ★:** I5 (the MiniLM path is the fallback of a folder that never met document search); J1 (vLLM has
-been installed on the PRO 6000 since about 2026-10-12, how is not recorded: the owner's question 12); J2–J4
-(production has served vLLM since then). K4 keeps its ★: nothing records document search's first start on a real box.
+## Still to run: the ★ tests from earlier releases
+
+Every ★ test with a box still open (a session's own run is a note, not a tick), by setup; each runs on the releases
+above. Night n° 25 (2026-12-03) read each against the code; this list was read again on 2026-12-04.
+
+| Setup | ★ tests | Time |
+|---|---|---|
+| The PRO 6000 at a quiet moment, a laptop | **J14** (steps 1 and 4), **J17**, **J21** (step 2), **J22**, **J23**, **P1**, **Q1**, **Q6** | about 3 h 30 |
+| One laptop and the PRO 6000 | **A1**, **A21**, **A28**, **A32**, **A33**, **A34**, **G11**, **G13** (+3 h of waiting) | about 4 h |
+| A fresh laptop; a laptop with old documents | **B1**, **I1**–**I4** | about 3 h |
+| A laptop on the release before, a spare profile, a USB stick | **C2**, **C7** | about 45 min |
+| Two laptops, a second farm | **D16**, **D17** | about 1 h |
+| The K test box (and the 4070/4080) | **K1**, **K2**, **K3**, **K4**, **K5**, **K11**, **K12**, **K14**, **K15** | about 7 h, mostly downloads |
+
+Not ★, from the batches of November and still to run: **A18** step 5, **A22**, **A23** (client fixes of v0.2.16),
+**A24** (the usage report), **K16** (the panel's token delay, the wizard's timeouts, the OCR caps), **J16** (a class at
+once: 24 people at 128k).
 
 ## Sessions at a glance
 
-| Session | Setup | Tests | ★ | Time |
+| Session | Setup | Tests | ★ still to run | Time |
 |---|---|---|---|---|
-| A. One laptop + the PRO 6000, installed builds | 1 laptop, the production farm (A20: a ComfyQ box) | 32 | A1, A21, A25–A28, A30–A32 | A1 1 h; the rest 7–8 h in several sittings |
+| A. One laptop + the PRO 6000, installed builds | 1 laptop, the production farm (A20: a ComfyQ box) | 37 | A1, A21, A28, A30–A36 | A1 1 h; the rest 7–8 h in several sittings |
 | B. A fresh laptop, first install, no internet | a laptop never used, a blocked network, a proxy network, a farm without document search | 6 | B1 | 2 h |
 | C. Upgrades and the data folder | a laptop on the previous release, an old client (the owner's, or v0.1.45 on a spare profile), a spare profile, a USB stick | 8 | C1, C2, C7 | 2 h 45 |
 | D. Two machines, two farms, other subnets | 2 laptops, a second farm, a guest Wi-Fi | 17 | D16, D17 | 4 h 15 |
@@ -78,18 +76,18 @@ been installed on the PRO 6000 since about 2026-10-12, how is not recorded: the 
 | G. LOL Vibe's IDE | 1 laptop, a password farm, a GitHub account, a second drive or USB stick (G11) | 14 | G11, G13 | 3 h (+3 h of waiting for G13) |
 | H. Home Assistant on a real home | the office's Home Assistant Green | 4 | — | 2.5 h |
 | I. Document search on the farm | the farm, 2 laptops (one with old documents) | 6 | I1–I4 | 2 h |
-| J. The PRO 6000 (production, vLLM) | the PRO 6000 at a quiet moment, a client; J16: 10 laptops | 24 | J14, J17, J18, J20–J22 | about 8 h in several quiet moments (J16 2 h; +45 min if J1's install still runs here) |
+| J. The PRO 6000 (production, vLLM) | the PRO 6000 at a quiet moment, a client; J16: 10 laptops | 21 | J14, J17, J21–J24 | about 8 h in several quiet moments (J16 2 h) |
 | K. A Windows test box with an RTX card | a non-production RTX PC, the 4070/4080, a PC with no NVIDIA GPU | 18 | K1–K5, K11, K12, K14, K15 | 5 h (+45 min K6) |
-| L. The DGX Spark | a Spark with a screen; L4: a second disk | 4 | — | 4 h (+45 min) |
+| L. The DGX Spark | a Spark with a screen; L4: a second disk | 5 | L5 | 4 h (+45 min) |
 | M. Reboot tests | the PRO 6000, the Spark | 2 | — | 1 h each |
-| N. The Farm app on a clean box | a PC with no Ollama or Python, a Mac | 5 | — | 2 h + downloads |
-| O. Model storage on the PRO 6000 | the PRO 6000 at a quiet moment, a client | 6 | — | 1 h 15 |
+| N. The Farm app on a clean box (plus downloads) | a PC with no Ollama or Python, a Mac | 5 | — | 2 h + downloads |
+| O. Model storage on the PRO 6000 | the PRO 6000 at a quiet moment, a client | 3 | — | 1 h 15 |
 | P. The panel's engine sections | any farm, the Farm app | 1 | P1 | 15 min |
-| Q. Presets on the PRO 6000 | the PRO 6000 at a quiet moment, a laptop (client v0.2.14+ for Q5) | 8 | Q1, Q6 | 2 h 30 |
-| **Total** | | **170** | **39** | about 60–66 h |
+| Q. Presets on the PRO 6000 | the PRO 6000 at a quiet moment, a laptop | 6 | Q1, Q6 | 2 h 30 |
+| **Total** | | **168** | **41** | about 60 h |
 
-Part 3's measurements (Q4, Q5 step 3, J12–J13 on llama.cpp) are not in these counts: an agent runs them. J16 is
-counted in J, though an agent can run its steps 1–4.
+Counted 2026-12-04 from the test headings (tests in Part 4 not counted). Part 3's measurements (Q4, Q5 step 3, J12–J13
+on llama.cpp) are not in these counts: an agent runs them.
 
 ---
 
@@ -124,7 +122,7 @@ the release's version and Open WebUI 0.13.3 (the pin since v0.2.18; it said 0.11
 *Proves:* a link Open WebUI opens in a new window (a reply's link, a web search's source) goes to the system browser,
 never to a window of the app, and a page from anywhere but Open WebUI's own address never gets the microphone, the
 camera or the clipboard (before the fix of 2026-11-05 such a link opened a window of the app on Open WebUI's
-partition, which granted those to any page). *Needs:* the first client release after v0.2.15 (or a candidate of it).
+partition, which granted those to any page). *Needs:* client v0.2.16 or later.
 *Was:* new (review 2026-11-05).
 1. In Open WebUI ask *"give me a link to https://docs.blender.org"* and click it.
 2. Turn on web search (the globe), ask something current, open a source and click its address.
@@ -300,7 +298,7 @@ sensor for step 2. *Was:* new (review 2026-11-05).
 
 ### A24 The usage report holds counts, never words
 *Proves:* Preferences ▸ Usage report saves a file through the system's save dialog, and the surface switch counts (the
-harness covers the rest: `k29-usage`). *Needs:* a client after the next release (not released yet), 5 minutes.
+harness covers the rest: `k29-usage`). *Needs:* client v0.2.18 or later, 5 minutes.
 *Was:* new (2026-11-12, INSIGHTS_PLAN §6.5).
 
 1. Open Open WebUI, then LOL Vibe, then the Computer. In LOL Vibe ask one question; in the Computer run one template.
@@ -369,7 +367,7 @@ need it). Step 3: the answer comes from the file, with its source under it (on t
 ### A28 ★ Open WebUI survives its first start in a room with two farms
 *Proves:* the fix of the class's failure (2026-11-17, [OWUI_START_PLAN](plans/OWUI_START_PLAN.md)): a farm change during
 Open WebUI's first start waits instead of killing it; a quit during the first start leaves no broken database; Open
-WebUI's output is kept in a file; a laptop the class broke repairs itself from one button. *Needs:* the next client release (v0.2.19) on a laptop (a Mac if you have one: the
+WebUI's output is kept in a file; a laptop the class broke repairs itself from one button. *Needs:* client v0.2.19 or later on a laptop (a Mac if you have one: the
 class's failing laptop was a Mac), the PRO 6000 farm **and** one Spark farm running, both open, 15 minutes. *Was:* new
 (2026-11-17; checked on this computer with the real Open WebUI 0.13.3 driven by the fixed supervisor, not in the app).
 
@@ -400,8 +398,7 @@ another cause: send its `logs/owui.log`.
 
 ### A29 A page from an answer, its code beside it, edited live
 *Proves:* [VIBE_PAGE_PLAN](plans/VIBE_PAGE_PLAN.md) on a real model's page: an error says its block and line, the page
-and its code are side by side, a change runs as you type and stays with the chat, and the page pops out to a window. **Released in client v0.2.20** (2026-11-23); the local build `0.2.19+n13` it was first tested on was deleted 2026-11-25 (the owner's yes). *Needs:* the next client release
-(v0.2.20), or that build on Windows, and any farm, 10 minutes (a Mac too if you can, on the release). *Was:* new (2026-11-18; the harness scenarios `k30-page-*`
+and its code are side by side, a change runs as you type and stays with the chat, and the page pops out to a window. **Released in client v0.2.20** (2026-11-23); the local build `0.2.19+n13` it was first tested on was deleted 2026-11-25 (the owner's yes). *Needs:* client v0.2.20 or later, and any farm, 10 minutes (a Mac too if you can, on the release). *Was:* new (2026-11-18; the harness scenarios `k30-page-*`
 and `shell/test/page-window-e2e.cjs` run it on a scripted answer, not on a model's, on Windows).
 
 1. In LOL Vibe, a new chat: *"Make a small web page with a button that counts clicks: give me index.html, style.css and
@@ -427,31 +424,23 @@ Step 8: the model's code is back, *edited* is gone.
 
 ### A30 ★ The client on Electron 45: ten minutes of an ordinary day, on the owner's own data
 *Proves:* the Electron bump of 2026-11-25 (42.5.1 → 45.5.0, plans ▸ Next 14) on an installed client with real data,
-which the harness (424/424 on both, a scratch profile) cannot: the saved tokens (Electron 45 deprecates the sync
-`safeStorage` calls we use; they still work until 46), the Open WebUI webview, the page pop-out. *Needs:* the build named
-in G14 (`0.2.20+n16`, Electron 45.5.0), a farm. *Was:* new (2026-11-25). Do it with G14 steps 6 and 7, same sitting.
-1. Install the build over v0.2.20 (it keeps the data folder). Open it; Settings ▸ About.
+which the harness (424/424 on both, a scratch profile) cannot: the saved tokens (sealed by the OS through
+`safeStorage`'s async calls since 2026-11-26, `shell/src/main/index.ts` `seal`/`unseal`), the Open WebUI webview, the
+page pop-out. *Needs:* client v0.2.21 or later (Electron 45.6.1 since v0.2.25), a farm. *Was:* new (2026-11-25).
+1. Update to the release under test (it keeps the data folder). Open it; Preferences ▸ About.
 2. Open WebUI: a chat with an earlier conversation still there; one new question.
 3. LOL Vibe: an answer with a page, **Preview**, then the page's pop-out window (A29's step).
 4. If a GitHub (or Gitea) token or a Home Assistant link was saved before: the IDE's **Push** or the Home box still
    connected without typing it again.
 5. Quit, open again.
 
-**Released 2026-11-25 as client v0.2.21** (the same `shell/` code as `0.2.20+n16`): the release's installer, or the
-update arriving on v0.2.20, serves as well; on it, About reads 0.2.21.
-**Again on the local build `0.2.21+n17`** (`shell\dist\LlmOnLan-Setup-0.2.21+n17-windows-x64.exe`, 2026-11-26 02:19,
-`4aca681`; it also carries Preferences' *Bring over 1 remaining chat first*, D-U2): the kept tokens moved to `safeStorage`'s async API (the sync one goes in Electron 46). Install it over
-v0.2.21 and do **step 4** (and 5): a GitHub token or Home Assistant link saved on v0.2.21 still connects without typing it
-again; About reads 0.2.21+n17. Measured without a person on Windows, both ways (DEVLOG 2026-11-26 00:21); not on a Mac.
-**For the morning of 2026-11-27, the local build `0.2.21+n18`** (`shell\dist\LlmOnLan-Setup-0.2.21+n18-windows-x64.exe`,
-04:32, `a762d60`) replaces `+n17`. It carries n° 17's client work and the night's: the Blender tools by Open WebUI's
-env (A31), the Classify box naming who answered (J21), and the boot's crash recovery leaving a first message alone. Do
-**step 4** (and 5) on it; About reads 0.2.21+n18.
-*Expect:* About reads 0.2.20+n16 on the local build (the build's own stamp, `app.getVersion()`; the updater reads 0.2.20), 0.2.21 on the release; everything as on v0.2.20: the old chats, an answer,
-the Preview and its window, the saved tokens read; the second start as quick as before. Note anything that differs.
+*Expect:* About reads the release's version; everything as before the update: the old chats, an answer, the Preview
+and its window, the saved tokens read; the second start as quick as before. Note anything that differs. The tokens'
+move to the async calls, and Electron 45.6.0 and 45.6.1, were measured without a person both ways on Windows
+(`shell/test/safe-storage.js`, DEVLOG 2026-11-26 00:21 and 2026-12-04); not on a Mac.
 - [x] **Done in part, 2026-11-27 (the owner, `0.2.21+n18`):** the first start's time is acceptable. Step 4 was not
-  run: no GitHub token or Home Assistant link was saved yet (Home Assistant is not set up). The tokens' move stays
-  measured without a person (DEVLOG 2026-11-26 00:21).
+  run: no GitHub token or Home Assistant link was saved yet (Home Assistant is not set up).
+- [ ] Step 4 on v0.2.25 (★ run-first row 2 does it) · Found:
 
 ### A31 ★ The Blender tools speak to Blender Lab's MCP extension (rewritten 2026-11-28)
 *Proves:*
@@ -472,7 +461,7 @@ the tools up again in a new folder, about a minute, online (*Setting up the Blen
 Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG 2026-12-02); not with a Blender.
 
 *Needs:*
-- client **v0.2.24** now (★ row 10: mcpo 0.0.21), by its update or its installer; the first run was on v0.2.22
+- client **v0.2.24** or later (mcpo 0.0.21), by its update or its installer; the first run was on v0.2.22
   (released 2026-11-30, the same client code as the local build `0.2.21+n20`, `1a1713b`);
 - Blender **5.1** with Blender Lab's **MCP** extension (from its page, step 0), and
   *System ▸ Network ▸ Allow Online Access* on;
@@ -486,7 +475,7 @@ Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG
    - A fresh Blender 5.1.2's *Get Extensions* does not list it: after a sync, extensions.blender.org has no MCP
      extension (checked 2026-11-30, [UNSLOTH_MCP_ENGINES](research/UNSLOTH_MCP_ENGINES_2026-11-30.md)).
    - v0.2.22's own hint still says *Get Extensions ▸ MCP*; v0.2.23 says Blender Lab's page (night n° 23).
-1. Update to v0.2.24 (or install it). The first time the Blender tools come on after it, they set themselves up again
+1. Update to v0.2.24 or later (or install it). The first time the Blender tools come on after it, they set themselves up again
    (about a minute, online: *Setting up the Blender tools (first time only, ~1 min)…*, mcpo 0.0.21 in a new folder).
 2. Open Blender. Preferences ▸ Assistant tools: **Test connection**.
 3. A new chat: Blender among the chat's tools, selected. Ask "add a red cube and a sun lamp".
@@ -502,7 +491,7 @@ Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG
   and the lamp among it. This needs a model that sees pictures, which Qwen3.6 does. The picture went to the farm with
   the request, and stays with the chat in your data folder (`privacy.md`).
 - **Step 5:** nothing of Blender.
-- [x] **Run 2026-11-30 by the session** (the owner, 12:32). The rig:
+- **Run 2026-11-30 by the session, not a person** (on the owner's leave, 12:32). The rig:
   - A32's client build from `main` and its scratch farm;
   - a portable Blender 5.1.2 (checksum matching) on a scratch profile, with Blender Lab's add-on at the shipped commit
     `dbbf836`, its bridge moved to 19876.
@@ -516,15 +505,15 @@ Measured without you: 0.0.21 serves the same 20 tools on FastAPI 0.165.0 (DEVLOG
     - Blender's own scene, read through mcpo, held `RedCube`, `RedCube.001` and `SunLamp`.
   - **Step 4:** not run. qwen3:8b sees no pictures; night n° 19 proved the picture reaches the farm.
   - **Step 5 passed:** the switch off, a new chat has no Blender tool (`ui.tools` empty), and mcpo stopped.
-- [x] **Run 2026-11-27, of the env route (the owner, `0.2.21+n18`, Blender 5.1.1, on the PRO 6000):**
+- **Run 2026-11-27, of the env route (the owner, `0.2.21+n18`, Blender 5.1.1, on the PRO 6000; the route since replaced):**
   - **This plan's part works:** Blender was in the chat's tools and selected, *Test connection* read *helper ✓ (22
     tools) · Blender ✓ on port 9876*, and the model's calls reached the helper.
   - **Step 4 failed:** every call came back *Communication error with Blender: Incomplete JSON response received*.
   - **Why:** the add-on was Blender Lab's own **MCP** extension (1.0.3, Blender 5.1+), not the **BlenderMCP** add-on
     that the helper (`blender-mcp` 1.6.4) speaks to. The two speak different messages on the same port 9876.
   - **Test connection** only checks that something listens there, so it said ✓.
-  - Which add-on the client supports is a question for the owner (DEVLOG 2026-11-27 14:10).
-  - → 2026-11-27 16:04, the owner: Blender Lab's, from a shipped wheel. Built 2026-11-28, night n° 19: the test above.
+  - Which add-on the client supports is a question for the owner (DEVLOG 2026-11-27 14:10).  - → 2026-11-27 16:04, the owner: Blender Lab's, from a shipped wheel. Built 2026-11-28, night n° 19: the test above.
+- [ ] Done (a person, steps 1–5) · Found:
 
 ### A32 ★ The Computer's dots sit beside the fields they fill, and say their names
 *Proves:* [COMPUTER_DOTS_PLAN](plans/COMPUTER_DOTS_PLAN.md) (2026-11-28): the owner's J21 graph can be built from
@@ -551,7 +540,7 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
 - Step 5: your chats are there, and the answer appears word by word, as before. This build tells Open WebUI to answer
   only its own page (review n° 20 H1); a chat that stays empty, or a spinner that never ends, is a failure: say so.
 - Note anything that still reads unclear, in your words.
-- [x] **Run 2026-11-30 by the session** (the owner, 12:32). The rig:
+- **Run 2026-11-30 by the session, not a person** (on the owner's leave, 12:32). The rig:
   - the client built from `main` (`electron-builder --dir`, Electron 45.5.0; no client code since `1a1713b`);
   - run with a scratch profile, its only farm a scratch one serving qwen3:8b.
   - **First start:** Open WebUI's bundle downloaded (776 MB) and unpacked; the farm chosen on its own; signed in.
@@ -565,8 +554,8 @@ any farm (Classify answers with the farm's model, or marks every item *unsure* w
     → 806 characters over a second: it streamed.
     - **What the first try showed:** with the window covered (VS Code in front), the page counts as hidden and Open
       WebUI draws no text. The reply was complete on the server (833 characters), and its events arrived.
-    - Run again with Chromium's occlusion tracking off.
-  - **Not judged:** whether the dots *read clearly*; that is yours.
+    - Run again with Chromium's occlusion tracking off.  - **Not judged:** whether the dots *read clearly*; that is yours.
+- [ ] Done (a person) · Found:
 
 ### A33 ★ A page from a student's screenshot (PICTURE_TO_PAGE)
 *Proves:* [PICTURE_TO_PAGE_PLAN](plans/PICTURE_TO_PAGE_PLAN.md) steps 2–4 (built night n° 23): a picture pasted in a
@@ -574,8 +563,7 @@ project chat reaches the coding agent, which reads it and builds from it, on the
 you (DEVLOG 2026-12-01): the hand-over's unit tests; the harness walking a paste in the real window
 (`k24-a-picture-pasted-in-a-project-chat-goes-into-refs-and-the-agent-is-told`); the agent reading a real screenshot
 through dsh, LiteLLM 1.108.19 and a scratch farm with `qwen3-vl:2b`, answering what only the picture said. Not yet:
-Qwen3.6 on the PRO 6000, and a page built from the picture. *Needs:* the next client build after v0.2.22 (the summary
-names it); the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing pictures); a screenshot of any simple web page
+Qwen3.6 on the PRO 6000, and a page built from the picture. *Needs:* client v0.2.23 or later; the PRO 6000 serving **Qwen3.6** (the farm marks it as seeing pictures); a screenshot of any simple web page
 (a school site's page, a form); 5 minutes. *Was:* new (2026-12-01).
 1. LOL Vibe ▸ a new chat ▸ **Project** ▸ a new project, *from-picture*. Read the chat's empty state.
 2. Copy the screenshot (or press Win+Shift+S on a page) and paste it in the message box. Look at the Project panel's
@@ -648,7 +636,7 @@ someone turned it off: `ui/notify.mjs` `shouldNotify`).
 - [ ] Done · Found:
 
 ### A36 ★ The Trace box: a picture redrawn as an SVG (SVG_TRACE_PLAN)
-*Proves:* SVG_TRACE_PLAN steps 1–4 (built by day 2026-12-02, not released): the farm's **SVG tracer** plugin and the
+*Proves:* SVG_TRACE_PLAN steps 1–4 (built by day 2026-12-02, released in farm-v0.0.59 and v0.2.25): the farm's **SVG tracer** plugin and the
 Computer's **Trace** box. Checked without you (DEVLOG 2026-12-02): Unlimited-SVG on the PRO 6000 beside the live farm
 (RESULTS, *Unlimited-SVG*: drawings in 1.3–2.6 s, photos in 17–110 s at the photo setting); the plugin driven for real
 from a trial root (`docs/spike/runs/svg_trace/plugin_run.js`): with ComfyUI holding the card it refused with its
@@ -657,18 +645,16 @@ farm (harness `k31-trace`: steps 2, 3 and, since 2026-12-03, 5, a Stop while the
 and on 2026-12-03 (10:28–10:31, the Farm app closed) the whole plugin from a trial root (`real_run.sh`): ready in 61 s,
 six drawings in 1.5–1.8 s, your sketch photo in 17 s, a Stop mid-photo freeing vLLM's slot within 2 s, the instance's
 log holding no picture or SVG, nothing left in WSL after a hard kill. **Not checked:** the panel's switch on the live farm (its download into production's vLLM
-root) and a whole farm restart with it on. *Needs:* the local test builds of 2026-12-03, checked inside
-(`farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+day1203b.exe` on the PRO 6000, `shell\dist\LlmOnLan-Setup-0.2.24+day1203b-windows-x64.exe`
-on the laptop; each installs over the release it names, and the next release installs over it), or the releases
-after farm-v0.0.58 and v0.2.24; the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
+root) and a whole farm restart with it on. *Needs:* farm-v0.0.59 on the PRO 6000 (J24 installs it) and client
+v0.2.25 on the laptop; the PRO 6000 with vLLM, 6.7 GB to download, ~10 GB of the GPU free beside the rest (close ComfyUI), a
 picture or two of your own (a chart screenshot, a phone photo of a drawing), 20 minutes. *Was:* new (2026-12-02).
 1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable**. A job: *Downloading Unlimited-SVG* (6.7 GB, about 8 min on
    the school's network; the bar can stand still for minutes, and then says *still receiving*: Hugging Face writes in
    bursts), *checking the weights*, then *SVG tracer up*. On the PRO 6000 it says the GPU lacks room instead (the
    farm's safety margin stays free, your yes of 2026-12-02 18:01), ending *"Its switch stays on for that restart."*:
    restart the farm (the chat memory is then sized with the tracer's share; Qwen3.6 keeps its 48 seats), and it comes up once
-   the farm is public (about a minute more). (On `0.0.58+day1203` the switch went off instead, so the restart could
-   not help: fixed 2026-12-03, `0.0.58+day1203b`.) If it still says the GPU lacks room after the restart, write down the GB
+   the farm is public (about a minute more). (In your run of 2026-12-03 the switch went off instead, so the restart
+   could not help: fixed the same day.) If it still says the GPU lacks room after the restart, write down the GB
    free it names: the farm's sizing leaves it about 2–3 GB to spare, estimated from 2026-12-02's 19.7 GB, not measured
    (review 2026-12-03).
 2. A laptop: Computer ▸ ＋ *Think* ▸ **Trace**, then its **?**: the example opens (an Image, the Trace box, a Preview).
@@ -703,7 +689,7 @@ Files list a new picture. If the text arrives as text, write *text kept*: questi
   picture is taken, text pasted with pictures is kept, and a picture that is only a web address, or a dropped PDF,
   Word or Excel file, is said. The owner also asked to include files of various types, clearly
   ([FILES_IN_PROJECT_CHAT_PLAN](plans/FILES_IN_PROJECT_CHAT_PLAN.md), for the owner's yes).
-- **Again, on `shell\dist\LlmOnLan-Setup-0.2.24+day1203b-windows-x64.exe`:** in a project chat on a model that sees pictures (Qwen3.6 does), paste (1) a
+- **Again, on v0.2.25** (the fix of 2026-12-03): in a project chat on a model that sees pictures (Qwen3.6 does), paste (1) a
   picture cell of the Sheet alone, (2) a row with text and pictures, (3) a screenshot (Win+Shift+S). *Expect:* (1) a
   sentence naming `refs/pasted-1.jpg`, the picture in Files; (2) the row's text and a sentence per picture; (3) a
   sentence naming `refs/image.jpg`. Drop a PDF on the chat: a short message says what works.
@@ -987,7 +973,7 @@ one `starting` and one `ready`. Step 3: no message (the model is on disk now).
 
 ## C. Upgrades from an older client, and the data folder
 
-**Machines:** a Windows laptop on the previous release (today v0.2.14: the update C1 tests); an old client for C3: the
+**Machines:** a Windows laptop on the previous release (v0.2.24, for v0.2.25: the update C1 tests); an old client for C3: the
 owner's, if Preferences ▸ About still says v0.2.7 and Open WebUI 0.10.2 (the app updates itself by default; the engine
 only from About, DEVLOG 2026-10-07 18:18), else a spare Windows profile with v0.1.45, whose engine is Open WebUI 0.10.2
 (C5's profile, before its update, will do) — not a fresh v0.2.7: its own engine is already 0.11.4, so C3's step 4
@@ -997,11 +983,11 @@ finds nothing; for C5 a spare Windows profile; for C6 a USB stick and a second d
 ### C1 ★ The auto-update to the release under test
 *Proves:* installed clients reach the release by themselves. *Was:* 1.1, RIG_CHECKLIST "Auto-update cycle" (never
 logged for v0.2.x), NIGHT_LOG 2026-09-28 "the auto-update … on each OS".
-1. On the previous release (v0.2.15 when this was written): Preferences ▸ Startup & updates ▸ **Check for app updates** ▸
+1. On the release before (v0.2.24, for v0.2.25): Preferences ▸ Startup & updates ▸ **Check for app updates** ▸
    **Restart & install update**.
 2. Preferences ▸ About; open LOL Vibe, the Computer, Open WebUI.
 
-*Expect:* silent, no administrator prompt; it restarts as the release under test (v0.2.16 when this was written); LOL Vibe's threads,
+*Expect:* silent, no administrator prompt; it restarts as the release under test (v0.2.25); LOL Vibe's threads,
 the Computer's graphs and Open WebUI's chats are all there; Data location says everything lives in that folder. Then
 on a farm with document search, I1's message (once).
 - [ ] Done · Found:
@@ -1089,8 +1075,7 @@ old folder untouched. 3: a warning toast and a red line in Data location; LOL Vi
 
 ### C7 ★ Move my data into a folder that already holds data
 *Proves:* a move never writes over another data folder (before the fix of 2026-11-05 it merged into it: that folder's
-Open WebUI chats, uploads and vectors were overwritten, and two search models could end up in one folder). *Needs:* the
-first client release after v0.2.15 (or a candidate of it). *Was:* new (review 2026-11-05; first written as a step 4 of
+Open WebUI chats, uploads and vectors were overwritten, and two search models could end up in one folder). *Needs:* client v0.2.16 or later. *Was:* new (review 2026-11-05; first written as a step 4 of
 C6, kept apart for its build).
 1. Preferences ▸ Data location ▸ **Change folder…** ▸ an empty folder ▸ **Start fresh**; send one chat in Open WebUI
    there.
@@ -1103,8 +1088,7 @@ folder is untouched: go back to it the same way, and everything is there.
 - [ ] Done · Found:
 
 ### C8 The review's smaller client fixes
-*Proves:* what the review of 2026-11-05 changed in the client, beyond its own tests. *Needs:* the first client release
-after v0.2.15 (or a candidate of it). *Was:* new (2026-11-06).
+*Proves:* what the review of 2026-11-05 changed in the client, beyond its own tests. *Needs:* client v0.2.16 or later. *Was:* new (2026-11-06).
 1. With *Install app updates automatically* off, press **Check for app updates**, wait for the download, then Quit and
    reopen.
 2. With the coding agent in the middle of a reply, move the data folder (Preferences ▸ Data location).
@@ -1232,7 +1216,7 @@ stop of a model; the panel changed since), "Plugins live-toggle", "Client presen
 *Expect:* a wrong token is refused; the model appears in a client's picker about 5 s later and disappears after;
 `lol status` stays healthy through the context change; web search leaves and comes back on clients (their Open WebUI
 restarts once); B leaves the list within about 30 s; the farm card says *N of M seats free* (and *K connected* when that
-differs); the version is the Farm app's (e.g. `farm v0.0.51`), not `0.1.0`.
+differs); the version is the Farm app's (e.g. `farm v0.0.59`), not `0.1.0`.
 - [ ] Done · Found:
 
 ### D10 Private by default
@@ -1321,8 +1305,7 @@ aborts the graph's call at once and starts the answer. A's chat is not refused a
 ### D16 ★ The password survives the farm's restarts
 *Proves:* a laptop keeps the farm password while the farm restarts LiteLLM for another setting (before the fix of
 2026-11-05, a laptop whose once-a-minute check met such a restart took the farm's 502 for a wrong password: it forgot
-the right one, restarted its Open WebUI and asked for it again). *Needs:* the first client release after v0.2.15 (or a
-candidate of it) on both laptops; the second farm on Ollama with a password, never production. *Was:* new (review
+the right one, restarted its Open WebUI and asked for it again). *Needs:* client v0.2.16 or later on both laptops; the second farm on Ollama with a password, never production. *Was:* new (review
 2026-11-05).
 1. Both laptops connected with the password; note the time.
 2. Panel ▸ *People served at once* ▸ **Apply changes**, ten times, about 30 s apart (switch between 2 and 3). Each
@@ -1338,8 +1321,7 @@ applies after a farm restart).
 
 ### D17 ★ A device on the network cannot steer the client
 *Proves:* the client stays with the farm it trusts, and a password stays at its address (before the fixes of 2026-11-06,
-one packet from any device could point a client's chats and documents anywhere). *Needs:* the first client release after
-v0.2.15 (or a candidate of it); two farms, F1 with a password and F2 open, never production; a laptop that has used F1.
+one packet from any device could point a client's chats and documents anywhere). *Needs:* client v0.2.16 or later; two farms, F1 with a password and F2 open, never production; a laptop that has used F1.
 *Was:* new (review 2026-11-05).
 1. With the laptop on F1, start F2 so its card shows it free. Quit and reopen the client, twice.
 2. Stop F1, and watch the pill. Start F1 again.
@@ -1359,10 +1341,9 @@ the update.
 
 ### E1 macOS: install, first run, update
 *Proves:* the ad-hoc signed app installs, runs and updates itself. *Was:* RIG_CHECKLIST "Auto-update cycle" (the mac
-retest after the keep-warm fix was never logged, 2026-09-02), "Intel Mac", 1.1. **From the first client on Electron 45
-(`main` since 2026-11-25): macOS 13 Ventura or later** (Electron 42 ran on 12 Monterey): note each Mac's macOS version, and
+retest after the keep-warm fix was never logged, 2026-09-02), "Intel Mac", 1.1. **From client v0.2.21 on (2026-11-25, Electron 45): macOS 13 Ventura or later** (Electron 42 ran on 12 Monterey): note each Mac's macOS version, and
 try the update on the oldest one.
-1. Install the previous release (today v0.2.15) from the dmg (right-click ▸ Open the first time). First run: the
+1. Install the previous release (v0.2.24) from the dmg (right-click ▸ Open the first time). First run: the
    engine download, a chat.
 2. Check for app updates ▸ Restart & install update.
 3. The same first run on the Intel Mac: attach a document in Open WebUI (on a farm without document search, the
@@ -1718,8 +1699,7 @@ not; the address in History is unchanged and the Push lands in your repository.
 
 ### G13 ★ A schedule of more than an hour
 *Proves:* an *every N minutes* schedule above 60 sends on time (before the fix of 2026-11-05 each hourly re-check
-pushed the next run back by N minutes, so it never sent). *Needs:* the first client release after v0.2.15 (or a
-candidate of it); a project chat; about 3 h with LlmOnLan open and the laptop awake (a schedule runs only while the app
+pushed the next run back by N minutes, so it never sent). *Needs:* client v0.2.16 or later; a project chat; about 3 h with LlmOnLan open and the laptop awake (a schedule runs only while the app
 is open). *Was:* new (review 2026-11-05).
 1. A project ▸ **Schedule…** ▸ every **90** minutes ▸ *"Add ONE line at the end of log.md with the time"* ▸ **Start**;
    note the time and the schedule's line. Work in other apps or chats meanwhile, but have no LOL Vibe reply running at
@@ -1733,18 +1713,18 @@ min and one at about +180 min (*1 sent*, then *2 sent*), each with its reply; lo
 ### G14 Plan first: the agent proposes, the student approves (five minutes, a student's laptop)
 *Proves:* with **Plan first** on, the coding agent reads the project and answers with a plan, and changes nothing until
 **Go ahead** (STUDENT_PLAN_MODE_PLAN; the fence that refuses its writes is tested on the real agent runtime and in the
-harness, the plan's wording on a real model is not). **A build is ready (2026-11-25), for steps 6 and 7 and A30:** `shell/dist/LlmOnLan-Setup-0.2.20+n16-windows-x64.exe` in the owner's checkout (built 03:41 from `main` at `2005458`, local and unsigned, version `0.2.20+n16`, **Electron 45.5.0**: the updater reads it as 0.2.20, so the next release installs over it). It installs over v0.2.20 and keeps its data. Steps 1 to 5 passed on `0.2.19+n13` and `+n14` (below; those builds were deleted 2026-11-25, the owner's yes). *Needs:* a client build with Plan first (after v0.2.19); a farm
+harness, the plan's wording on a real model is not). Steps 6 and 7 are in every release since v0.2.21 (2026-11-25). Steps 1 to 5 passed on the local builds `0.2.19+n13` and `+n14` (below), the code of v0.2.20. *Needs:* client v0.2.21 or later; a farm
 with Qwen3.6 or qwen3.8; a project with an index.html (any page the agent made). *Was:* new (2026-11-20); the switch
 moved from the Project panel's bar to beside the message box, one per chat, on 2026-11-21 (as the plan was approved).
 1. In the project's chat, **Plan first** beside the message box (it turns to *Plan first: on*, and a line above the
    message box says what it does). Note the History tab's newest entry. Another chat of the same project has its own
    switch, off. (A new chat tied to the project, still empty, says *Ask the coding agent.*, not *press Project at the
-   top*: since `0.2.19+n13`.) A chat with no project shows the switch too since 2026-11-25: G14's last two steps.
+   top*: since client v0.2.20.) A chat with no project shows the switch too since 2026-11-25: G14's last two steps.
 2. Ask: *"Add a footer with today's date to the page, in a separate footer.css."*
 3. Read the reply; under it, **Change the plan**, then ask: *"Make the footer text grey."*
 4. Under the new plan, **Go ahead**.
 5. **Plan first** again (it goes off), and ask for one more small change.
-6. *(Since 2026-11-25, the build named below.)* Still in that project's chat, **New chat** (top left). Then **Plan first**
+6. *(Since client v0.2.21.)* Still in that project's chat, **New chat** (top left). Then **Plan first**
    in the new chat, and ask: *"Add a header with the project's name."*
 7. **New chat** again from a chat with no project (open one from the list, or a temporary chat), and press **Plan
    first** there. Make a project in the panel that opens (*New project*, any name), then ask for a small page.
@@ -1754,7 +1734,7 @@ unchanged (no new entry); if the agent tried to write, its step log says *planni
 person approves the plan*. After 3, the cursor is in the message box and the next answer is a new plan with grey
 text. After 4, a message *Carry out the plan above.* and a reply that writes both files (History: one *Agent:* entry);
 the Preview shows the footer. After 5, the change is made at once, with no plan. Note whether the plans were clear
-enough for a student to follow. **And whether a student finds the two buttons:** until `0.2.19+n13` they showed only
+enough for a student to follow. **And whether a student finds the two buttons:** until client v0.2.19 they showed only
 while the pointer was over the reply, small and grey (the owner's run below). **Since 2026-11-23** the newest plan shows
 them without a hover, as buttons, *Go ahead* in the accent colour (the Send button's), *Change the plan* beside it; an
 older plan shows neither; after *Change the plan* the message box's hint reads *Say what to change in the plan, then send
@@ -1932,15 +1912,10 @@ the client first; the ★ ones are as urgent.
 
 ## J. The studio's PRO 6000 (production, vLLM run by the farm), at a quiet moment
 
-**Machine:** the RTX PRO 6000 box. **Last recorded state:** Farm app farm-v0.0.48 (DEVLOG 2026-10-23 16:55; installing
-farm-v0.0.49–0.0.51 is not recorded) serving Qwen3.6 on vLLM 0.30.0 from `~/lol-vllm` (since about 2026-10-12: DEVLOG
-2026-10-12 16:20); the models in `F:\LlmOnLan` and Ubuntu's disk in `F:\LlmOnLan\wsl\Ubuntu` (2026-10-13: O1 and O3 in
-Part 4); Gemma 4 12B, Qwen3-Omni and Flint already downloaded in vLLM's `hf/` (DEVLOG 2026-11-02 18:09). **Build:**
-farm-v0.0.52 (the release under test). Install it first (the Farm app's Quit, so `lol down` stops vLLM, then the
-installer) and write what the update did here:
-- [ ] Installed · Found:
+**Machine:** the RTX PRO 6000 box. **Last recorded state (2026-12-04):** Farm app `0.0.58+day1203b` (a session's test build: farm-v0.0.58 and the fixes of 2026-12-03) serving Qwen3.6 on vLLM 0.33.0 from `~/lol-vllm` (J14 updated it, 2026-11-14), its Ollama 0.33.0 with 10 models; the models in `F:\LlmOnLan` and Ubuntu's disk in `F:\LlmOnLan\wsl\Ubuntu` (2026-10-13: O1 and O3 in
+Part 4); Gemma 4 12B, Qwen3-Omni and Flint already downloaded in vLLM's `hf/` (DEVLOG 2026-11-02 18:09). **Build:** farm-v0.0.59, which J24 installs (close the Farm app's window first, so `lol down` stops vLLM).
 
-**Also:** one client laptop on the release under test beside it. Put back every setting a test changes.
+**Also:** one client laptop on v0.2.25 beside it. Put back every setting a test changes.
 
 ### J1 The vLLM section opens, and installs from nothing
 *Proves:* an operator can install vLLM from the panel alone (the owner's "I cannot click the vLLM button").
@@ -2098,7 +2073,8 @@ has vLLM 0.30.0: press Update vLLM first.*; vLLM keeps serving Qwen3.6. Step 2: 
 answers as before (the panel still says 0.30.0). Step 3: the checklist says 0.33.0 is installed, the warning is gone;
 the first start takes longer (kernels compile, up to ~6 min). Step 4: everything works; Automatic still says 48 people
 at 64k. Write down the times.
-- [x] Done by session n° 4, 2026-11-14 12:01–12:17, through the panel's API (DEVLOG 2026-11-14 12:29) · Found: step 2 not testable (the update took ~1 min from uv's cache, before the cancel); Automatic 48 at 64k, first start 382 s. **Two bugs, fixed for the next Farm app:** Update refused after Stop until Check; and Stop → Use this → Start left LiteLLM routing to the old model (every chat a 404). Steps 1 and 4 by a person (the panel's words, a picture and a PDF from a laptop) are still yours.
+- [x] Done by session n° 4, 2026-11-14 12:01–12:17, through the panel's API (DEVLOG 2026-11-14 12:29) · Found: step 2 not testable (the update took ~1 min from uv's cache, before the cancel); Automatic 48 at 64k, first start 382 s. **Two bugs, fixed in farm-v0.0.54:** Update refused after Stop until Check; and Stop → Use this → Start left LiteLLM routing to the old model (every chat a 404). Steps 1 and 4 by a person (the panel's words, a picture and a PDF from a laptop) are still yours.
+- [ ] Steps 1 and 4 (a person) · Found:
 
 ### J15 Gemma 4 26B from the panel, for coding
 *Proves:* LOL Vibe's coding model (owner 2026-11-09) downloads, serves and behaves in Open WebUI and LOL Vibe through
@@ -2138,18 +2114,10 @@ and 30 missed the 5 s by 0.4 and 0.9 s). 64k (48 people, Automatic) is step 5's.
 *Proves:* the multi-user plan's acceptance through the real seat gate (its §12, docs/archive/plans/multiuser_implementation_plan.md),
 at the new default; that Open WebUI reads an attached document once per chat (`RAG_SYSTEM_CONTEXT`, the plan's step 3);
 and its decision 4's class-size check, which must pass before web search can be on by default again (DEVLOG
-2026-10-06 10:51). **A build is ready (2026-11-25):** `farm-app\dist\LlmOnLan-Farm-Setup-0.0.54+n16.exe` in the owner's checkout
-(103 MB, built 03:03 from `main` at `04030e5`, local and unsigned; it carries 128k by default, Qwen3.8's drafting and 16-bit
+2026-10-06 10:51). **Released 2026-11-25 in farm-v0.0.55** (first tried as the local build `0.0.54+n16`): 128k by default, Qwen3.8's drafting and 16-bit
 state, the panel's start bar and its words, and FARM_START steps 1, 3 and 4: vLLM's start begins before LiteLLM, Install
-and Update vLLM put in FlashInfer's precompiled kernels, and the built-ins read their weights with `prefetch`; checked
-inside: no config, password, venv or LiteLLM file; `+n15` of 2026-11-24 is the same without steps 1, 3 and 4: either
-serves J16, J17 and J19, and what is run on one stands for the other). Quit the Farm app (close its
-window), run it: it installs over farm-v0.0.54 and keeps the settings (K1). Its version reads 0.0.54 to the update check,
-so the next release (farm-v0.0.55) installs over it; do not go back to an older installer. The client: v0.2.20.
-**Released 2026-11-25 as farm-v0.0.55** (the same farm code as `+n16`: since `04030e5` only tests and one comment in
-`install.sh`): the Windows installer of the GitHub release `farm-v0.0.55` (a prerelease, as every Farm app release)
-serves J16, J17 and J19 as well, and its version reads 0.0.55.
-**What `+n16` adds, checked in 10 minutes** (FARM_START steps 1, 3 and 4; the PRO 6000, nobody on it): first, note the
+and Update vLLM put in FlashInfer's precompiled kernels, and the built-ins read their weights with `prefetch`. Any later Farm app serves J16, J17 and J19.
+**What farm-v0.0.55 added, checked in 10 minutes** (FARM_START steps 1, 3 and 4; the PRO 6000, nobody on it): first, note the
 time you start the Farm app after installing and the time the panel says vLLM is *ready* (step 1: about 10 s sooner on a
 scratch farm; speech output is off on this farm, so it applies); in Settings ▸ **Open data & logs folder** ▸ `farm.log`, *vLLM: starting now,
 beside the farm's other services* comes before *Starting LiteLLM proxy*. Then vLLM section ▸
@@ -2158,8 +2126,7 @@ reads *downloading precompiled GPU kernels (about 200 MB), so vLLM's first start
 root: 186 MiB in 17 s, 39 s in all). Then **Start vLLM** and note the time from Start to *ready* (production's kernels
 are built already, so expect about 2 minutes as before; the gain is on a first start, measured 331 → 122 s on a trial
 root). In vLLM's log (the panel's vLLM section ▸ **Show the log**): *Loading weights took* about 15 s or less.
-*Needs:* the next Farm app (after farm-v0.0.54) and the next client (after v0.2.19; for step 6
-the local build named in G14 will do); J14 done
+*Needs:* farm-v0.0.55 or later and client v0.2.20 or later; J14 done
 (vLLM 0.33.0); a quiet hour with nobody on the farm, and no client open on the farm box itself (it would hold a seat
 from 127.0.0.1); `$PY` = `farm\.venv\Scripts\python.exe` and `docs\spike` from a checkout (as in J12, Part 3); for step 6
 a PDF of text of 150–250 pages (a manual, a report; not scanned); 10 laptops for step 7. *Was:* 48 people at 64k (review
@@ -2198,8 +2165,7 @@ note which search engines answered; the owner decides from them whether web sear
 
 ### J17 ★ Stop, Update and Use this from the panel, in any order
 *Proves:* the two farm bugs found by session n° 4 are fixed in the Farm app after farm-v0.0.53: Update vLLM after Stop
-without pressing Check, and a model chosen while vLLM is stopped serves after Start. *Needs:* the next Farm app
-installed (the build named in J16 will do: farm-v0.0.54 and after carry both fixes), a laptop, a quiet 20 minutes (Qwen3.8 27B downloaded, or any second model of the vLLM list). *Was:* new
+without pressing Check, and a model chosen while vLLM is stopped serves after Start. *Needs:* farm-v0.0.54 or later installed (both fixes are in it), a laptop, a quiet 20 minutes (Qwen3.8 27B downloaded, or any second model of the vLLM list). *Was:* new
 (2026-11-14; automated in `farm/test/vllm-lifecycle.js` step 12 with a fake vLLM).
 
 1. vLLM section: **Stop vLLM**. Without pressing Check, press **Update vLLM**.
@@ -2207,7 +2173,7 @@ installed (the build named in J16 will do: farm-v0.0.54 and after carry both fix
 3. Stop vLLM, Use this on **Qwen3.6 35B-A3B** with People at once Automatic, Start vLLM; chat again.
 
 *Expect:* step 1: Update starts, never *vLLM is running from this folder*; at the same version it reinstalls in place
-(a repair, a minute or two; with the build named in J16 it also downloads ~200 MB of precompiled GPU kernels). No
+(a repair, a minute or two; from farm-v0.0.55 on it also downloads ~200 MB of precompiled GPU kernels). No
 message says *already installed*: that wording, written here before, is in no code (corrected 2026-11-25).
 Step 2: the laptop gets an answer from Qwen3.8 (with farm-v0.0.53 it got *The model … does not exist*). Step 3: the same
 with Qwen3.6, and the panel shows 48 people at once at 64k, or 24 at 128k (128k is the default from the build named
@@ -2218,12 +2184,11 @@ step 1). Leave the farm on the class's setting.
 ### J18 ★ The Farm app update brings LiteLLM 1.106.9, with or without a farm password
 *Proves:* the security bump of 2026-11-14 reaches an installed farm (before, the Farm app never changed the LiteLLM a
 farm was set up with), and LiteLLM 1.106, which refuses to start with no master key, starts on a farm with no
-password. *Needs:* the next Farm app (after farm-v0.0.53) on the PRO 6000, a laptop, 10 minutes. *Was:* new
+password. *Needs:* farm-v0.0.54 or later on the PRO 6000, a laptop, 10 minutes. *Was:* new
 (2026-11-14; the exact pip command run on a scratch 1.97.0 venv, 26 s; the cancel test passes on 1.106.9).
 
-1. Install the next Farm app over farm-v0.0.53. Its first start takes up to a minute or two longer (LiteLLM downloads):
-   the status says *Starting…*, a spinner turns beside *Updating the farm after the app update (LiteLLM): a minute or
-   two…*, and the top button reads **Stop**, greyed out (review 2026-11-15, H4; before, it said *Idle* and offered an
+1. Install the Farm app release over the one before. Its first start takes up to a minute or two longer (LiteLLM downloads):
+   the status says *Starting…*, a spinner turns beside *Updating the farm after the app update (LiteLLM, Python): a minute or two…*, and the top button reads **Stop**, greyed out (review 2026-11-15, H4; before, it said *Idle* and offered an
    active **Start**).
 2. When the panel says ready, chat from a laptop.
 3. Settings ▸ **Open data & logs folder** ▸ `farm.log`: no line *pip install litellm[proxy]==1.106.9 ended with code*.
@@ -2232,7 +2197,7 @@ password. *Needs:* the next Farm app (after farm-v0.0.53) on the PRO 6000, a lap
 says `Version: 1.106.9`. If the update could not download (offline), the farm starts on 1.97.0 and the next start tries
 again (farm.log says so). **The way back** if chats fail on 1.106.9: quit the Farm app, run the same `python.exe -m pip
 install "litellm[proxy]==1.97.0" "fastapi>=0.136.3,<0.140.7"` (1.97.0 runs on the new config: checked), start it again.
-It costs each person about 6 % of speed at 30 (RESULTS ▸ *LiteLLM 1.106.9 against 1.97.0*).
+It costs each person about 6 % of speed at 30 (RESULTS ▸ *LiteLLM 1.106.9 against 1.97.0*). *(Passed 2026-11-16 on farm-v0.0.54, when the pin was 1.106.9; the pin is 1.108.19 since farm-v0.0.57, J23: a rerun reads that version.)*
 - [x] Done (owner, 2026-11-16, the PRO 6000 updated to farm-v0.0.54 that morning, no farm password: `requiresKey`
   false at 10:31 and after; so LiteLLM 1.106.9 starts with no master key, the case at risk): chats from a
   laptop answer; `pip show litellm` reads 1.106.9; `farm.log` has no failed pip line · Found: nothing
@@ -2244,10 +2209,8 @@ Vibe (the coding agent too) on Qwen3.8 drafting with its MTP layer. Measured wit
 **Since 2026-11-21 its recurrent state is kept in 16 bits** ([QWEN38_FP16_STATE_PLAN](plans/QWEN38_FP16_STATE_PLAN.md)):
 measured without a person on 2026-11-20, 124 tok/s each for 30 at once, and 30 people ~28k deep pass where they failed;
 Automatic now seats **32** at 32k, not 16.
-*Needs:* the PRO 6000 with nobody on it, this checkout, a laptop with the client, 20 minutes. **Since 2026-11-24 the
-Farm app build named in J16 has it:** installed, panel ▸ vLLM ▸ **Use this** on Qwen3.8 27B, *Context per person* 32768,
-Apply, then steps 2 to 4 with the Farm app's own card. Without that build, the installed Farm app
-does not have it: a **test farm from this checkout** stands in for it, and the Farm app, its settings and
+*Needs:* the PRO 6000 with nobody on it, this checkout, a laptop with the client, 20 minutes. **farm-v0.0.55 and later have it:** installed, panel ▸ vLLM ▸ **Use this** on Qwen3.8 27B, *Context per person* 32768,
+Apply, then steps 2 to 4 with the Farm app's own card. Before farm-v0.0.55 the installed Farm app did not have it, and a **test farm from this checkout** stood in for it, and the Farm app, its settings and
 production's vLLM stay untouched. Like every farm it starts an Ollama beside its engine: the `ollama` on PATH (the
 Ollama app's) on port 11500, with the Ollama app's models folder, where it needs `gemma4:12b`; night n° 10 pulled it
 there (8 GB): `ollama rm gemma4:12b` after the test if you do not want it. Its LiteLLM is the checkout's
@@ -2362,8 +2325,8 @@ write it on *Found*, with the vLLM version the panel shows.
     right.
   - Step 2 now names the top dot. Showing the dots' names on the box is a question for the owner
     (DEVLOG 2026-11-27 14:10).
-  - → 2026-11-28 (night n° 19): built, [COMPUTER_DOTS_PLAN](plans/COMPUTER_DOTS_PLAN.md). Run step 2 again with A32's
-    build: the owner's wiring is A32 itself.
+  - → 2026-11-28 (night n° 19): built, [COMPUTER_DOTS_PLAN](plans/COMPUTER_DOTS_PLAN.md). Run step 2 again with A32's build: the owner's wiring is A32 itself.
+- [ ] Step 2 again, on v0.2.25 · Found:
 
 ### J22 ★ A plugin's first install on the panel's job bar
 *Proves:* [PLUGIN_PROGRESS_PLAN](plans/PLUGIN_PROGRESS_PLAN.md) (2026-11-28), the owner's J21 request ("feedback about
@@ -2398,7 +2361,7 @@ countdown fix `e40f1ec`) installed over what the PRO 6000 runs (it carries the f
   - So turn plugins on outside a lesson.
 - **If it fails:** the bar turns red, naming the step that failed, and Speech to text stays off. Write the step on
   *Found*.
-- [x] **Run 2026-11-30 by the session** (the owner, 12:32: "you can run most of the tests by yourself"). The rig:
+- **Run 2026-11-30 by the session, not a person** (the owner, 12:32: "you can run most of the tests by yourself"). The rig:
   - a scratch copy of `farm/` from `main` with nothing installed, on its own ports, a scratch Ollama serving qwen3:8b;
   - the panel in a headless Edge, *Enable* pressed on Speech to text, the bar read every second.
   - **Steps 1–2 passed, 12:50:46:**
@@ -2412,8 +2375,8 @@ countdown fix `e40f1ec`) installed over what the PRO 6000 runs (it carries the f
     without a byte; *running for* instead).
     - Run again on the fix, 13:24: the same stall. The bar read *running for …* with no countdown, and was green at
       143.1 s.
-  - **Step 3:** the client's Open WebUI restarted once when the service came up, which cut a chat (see above).
-  - **Not run:** the Farm app installer over 0.0.55+n18, and the live PRO 6000 (it was off; the session left it off).
+  - **Step 3:** the client's Open WebUI restarted once when the service came up, which cut a chat (see above).  - **Not run:** the Farm app installer over 0.0.55+n18, and the live PRO 6000 (it was off; the session left it off).
+- [ ] Done (a person, the installed Farm app on the PRO 6000) · Found:
 
 ### J23 ★ The first boot after llama.cpp b12774 and LiteLLM 1.108.19
 *Proves:* the two approved bumps (plans ▸ Next, owner 2026-11-26 and 2026-11-27) on the farm people use. Document
@@ -2422,10 +2385,7 @@ you (DEVLOG 2026-12-01): b12774's flags, `/metrics` and its MTP error line again
 vectors the same as b12377's (cosine ≥ 0.99998, the same rankings, so the laptops' indexes stay valid); LiteLLM
 1.108.19 with the farm's FastAPI bound (`pip check` clean, the proxy imports), and its cancel test on fake engines and
 on b12774; on a scratch copy of the farm, the panel's job downloading b12774 (227 MB in ~20 s, the CUDA zip reused) and
-a boot that serves first, then brings Document search up. *Needs:* the Farm app release after
-farm-v0.0.56 that carries `PINNED_BUILD = 'b12774'`. **Before releasing it:** the push to `main` starts
-`build-llamacpp-arm64.yml`, which builds the Spark's `llamacpp-b12774` tarball; release the Farm app once that run is
-green, or a Spark that updates first falls back to Ollama until it is. The PRO 6000 **outside a lesson**; about 10
+a boot that serves first, then brings Document search up. *Needs:* farm-v0.0.57 or later (b12774; the Spark's build is the release `llamacpp-b12774`, 2026-12-01). The PRO 6000 **outside a lesson**; about 10
 minutes plus a 227 MB download. *Was:* new (2026-12-01).
 1. Before: note the panel (model, preset, password, Plugins) and that a laptop's document search answers (a chat with
    a document already in a knowledge base).
@@ -2512,9 +2472,8 @@ does it.
 ## K. A Windows test box with an RTX card (not production)
 
 **Machine:** a Windows PC with an NVIDIA RTX card that is not the production farm; ideally also the studio's 4070
-(12 GB) and 4080 (16 GB), and one PC with no NVIDIA GPU. **Build:** the previous Farm app (today farm-v0.0.51)
-installed first, then the release under test (farm-v0.0.52), which K11 and K12 need.
-**Also:** a client laptop on the release under test.
+(12 GB) and 4080 (16 GB), and one PC with no NVIDIA GPU. **Build:** an earlier Farm app installed first (farm-v0.0.58 for K2), then farm-v0.0.59.
+**Also:** a client laptop on v0.2.25.
 
 ### K1 ★ The Farm app update keeps everything
 *Proves:* an update over the previous Farm app keeps the model, its settings and the password. *Was:* 7e.1 (and 7d.9,
@@ -2537,21 +2496,19 @@ farm-v0.0.41 or older: the first line of `farm\.searxng\settings.yml` says *lol-
 ### K2 ★ The update copies over a file something holds
 *Proves:* the file-by-file copy (farm-v0.0.43's update stopped half-way on the PRO 6000). *Was:* DEVLOG 2026-10-08
 12:02 ("Not done yet: the release"). Not covered by the PRO 6000's updates of 2026-10-13: serve.sh and stop.sh did not
-change between farm-v0.0.45 and v0.0.48, so no held file was replaced. `serve.sh` changed in farm-v0.0.51 and again in farm-v0.0.52
-(`git diff farm-v0.0.51 farm-v0.0.52 -- farm/vllm`, checked 2026-11-09), so this pair replaces it.
-1. With the previous Farm app (farm-v0.0.51) installed and the Farm app quit, hold serve.sh open from WSL:
+change between farm-v0.0.45 and v0.0.48, so no held file was replaced. `serve.sh` changed between farm-v0.0.58 and farm-v0.0.59 (`git diff farm-v0.0.58 farm-v0.0.59 -- farm/vllm`, checked 2026-12-04), so this pair replaces it.
+1. With farm-v0.0.58 installed and the Farm app quit, hold serve.sh open from WSL:
    `wsl -e bash -c 'exec 3< "/mnt/c/Users/<you>/AppData/Roaming/LlmOnLan Farm/farm/vllm/serve.sh"; sleep 900'`
    (leave that window open).
-2. Install the release under test and open it. Then close the WSL window and quit and reopen the Farm app.
+2. Install farm-v0.0.59 and open it. Then close the WSL window and quit and reopen the Farm app.
 
-*Expect:* the new panel opens; farm.log names no failed file; every `farm\vllm` script is the new one (`serve.sh`,
-`status.sh` and `install.sh` changed in farm-v0.0.51); the old serve.sh sits in `farm\.replaced` (as `N-serve.sh`) and
+*Expect:* the new panel opens; farm.log names no failed file; every `farm\vllm` script is the new one (`serve.sh`, `status.sh` and `stop.sh` changed in farm-v0.0.59); the old serve.sh sits in `farm\.replaced` (as `N-serve.sh`) and
 is gone after the next launch; the vLLM section never says *A file of the farm is missing*.
 - [ ] Done · Found:
 
-### K3 ★ llama.cpp b11836 from the installed Farm app
+### K3 ★ llama.cpp b12774 from the installed Farm app
 *Proves:* the pin bump works outside the dev box. *Needs:* farm-v0.0.49+. *Was:* new (DEVLOG 2026-10-08 21:40, "Not
-done: … a farm release"); the pin is b11836 since farm-v0.0.49 (DEVLOG 2026-10-23 16:55, Part 1).
+done: … a farm release"); the pin is b12774 since farm-v0.0.57 (b11836 from farm-v0.0.49).
 1. llama.cpp section ▸ **Serve with llama.cpp** (default model). Time the first start (it downloads llama.cpp — ggml-org's
    two zips of the pinned build (b12774 since farm-v0.0.57; b11836, about 583 MB, when this was written), unless
    document search fetched them already: write down the size — then the model if
@@ -2673,8 +2630,7 @@ that folder as chosen.
 ### K11 ★ Turning on Voice for the first time does not freeze the farm
 *Proves:* a plugin's first install (Kokoro: several GB of Python packages, then its ~312 MB voice) runs beside the farm,
 which keeps streaming, beaconing and answering the panel (before the fix of 2026-11-05 it froze everything for the whole
-install: streams stalled, the panel stopped answering, and clients dropped the farm after 120 s). *Needs:* the first
-Farm app release after farm-v0.0.51 (or a candidate of it); a farm where Kokoro never ran (no `farm\.kokoro`: this box,
+install: streams stalled, the panel stopped answering, and clients dropped the farm after 120 s). *Needs:* farm-v0.0.52 or later (or a candidate of it); a farm where Kokoro never ran (no `farm\.kokoro`: this box,
 not production); a laptop. *Was:* new (review 2026-11-05).
 1. On the laptop, ask LOL Vibe for a long answer (*"list 300 numbered items"*).
 2. While it streams: panel ▸ Plugins ▸ **Voice (TTS)** ▸ Enable. Keep the panel open; reload it once during the install.
@@ -2688,8 +2644,7 @@ never ran is at hand, the same holds there.
 - [ ] Done · Found:
 
 ### K12 ★ A document and a search leave nothing on the farm
-*Proves:* no document stays on the farm when OCR is stopped mid-way, and no search reaches its log. *Needs:* the first
-Farm app release after farm-v0.0.51. *Was:* new (review 2026-11-05).
+*Proves:* no document stays on the farm when OCR is stopped mid-way, and no search reaches its log. *Needs:* farm-v0.0.52 or later. *Was:* new (review 2026-11-05).
 1. From a laptop, upload a long scanned PDF. While its pages are read, turn Document OCR off in the panel's Plugins.
    Turn it on, upload again, and this time Stop the farm.
 2. Look in the farm's `.extract\work` folder and in the temp folder for `lolocr_*`.
@@ -2738,7 +2693,7 @@ a scanned PDF still reads.
 
 ### K16 A wrong panel token is slow; the wizard gives up on a silent server; an abandoned PDF stops; the caps
 *Proves:* plans ▸ Next 5, 6 and 2 (2026-11-13): a guessed admin token costs time; the wizard no longer hangs for ever; an abandoned PDF frees the GPU; one document cannot hold it for long (200 pages, 100 MB).
-*Needs:* the first Farm app release after farm-v0.0.53; another computer's browser on the LAN; a scanned PDF of 30+ pages; a PDF of more than 200 pages (any long born-digital one: a manual) and a file over 100 MB; 20 minutes.
+*Needs:* farm-v0.0.54 or later; another computer's browser on the LAN; a scanned PDF of 30+ pages; a PDF of more than 200 pages (any long born-digital one: a manual) and a file over 100 MB; 20 minutes.
 *Was:* new (2026-11-13; the farm's suite asserts the delay, a scratch script the timeout; never run in the app).
 1. On another computer, open `http://<the farm>:41997/lol/admin` and enter a wrong token; then the right one (Farm app ▸
    Settings ▸ Panel access token ▸ Copy).
@@ -2760,8 +2715,7 @@ farm reads at most 200 pages of one PDF. …]* and `farm.log` says *document: N 
 - [ ] Done · Found:
 
 ### K13 The review's smaller farm fixes
-*Proves:* what the review changed on the farm, beyond its own tests. *Needs:* the first Farm app release after
-farm-v0.0.51. *Was:* new (2026-11-06).
+*Proves:* what the review changed on the farm, beyond its own tests. *Needs:* farm-v0.0.52 or later. *Was:* new (2026-11-06).
 1. With vLLM serving, press **Stop** in its section, then send a chat. Start it and send one while it starts.
 2. In the llama.cpp section, add by link a `.gguf` from another repo with the same file name as one in the list.
 3. On a CPU-only farm with speech to text installed, press **Review…** on the Computer preset.
@@ -2782,7 +2736,7 @@ new box has no `.models`, `.stt`, `.classify`, `__pycache__` or `lol.config.json
 
 ### K17 A fresh Farm app install gets Ollama v0.40.21, with its cloud off
 *Proves:* the pin on a box that never had the Farm app (v0.40.16 from 2026-11-14, v0.40.21 from 2026-12-04; an installed
-farm gets it at its update: J24), and the cloud switch. *Needs:* the next Farm app, the K test box with its Farm app
+farm gets it at its update: J24), and the cloud switch. *Needs:* farm-v0.0.59 or later, the K test box with its Farm app
 uninstalled and `%APPDATA%\LlmOnLan Farm` moved aside (not deleted), 30 minutes (a 1.74 GB download, then the model).
 *Was:* new (2026-11-14; an A/B of 0.33.0 and 0.40.16 on the PRO 6000, DEVLOG 19:20; the trial of v0.40.21, RESULTS ▸
 *The Ollama trial*).
@@ -2800,8 +2754,7 @@ uninstalled and `%APPDATA%\LlmOnLan Farm` moved aside (not deleted), 30 minutes 
 *Proves:* [BONSAI_DEFAULT_PLAN](plans/BONSAI_DEFAULT_PLAN.md) step 3 on a real 12 GB card, the test that decides whether
 Bonsai becomes the llama.cpp engine's default. Measured without you on the PRO 6000, a 12 GB card previewed by keeping
 84 GB back: `auto` gave a 4,096-token context with the draft on, 8.6 GB on the card inside a 9.1 GB budget (DEVLOG
-2026-11-27 03:25). *Needs:* the K test box with its RTX 4070, J20's Farm app build (its farm counts the draft's memory and
-lists Bonsai), its farm on the llama.cpp engine, 30 minutes (an 8.5 GB download). *Was:* new (2026-11-27).
+2026-11-27 03:25). *Needs:* the K test box with its RTX 4070, farm-v0.0.56 or later (its farm counts the draft's memory and lists Bonsai), its farm on the llama.cpp engine, 30 minutes (an 8.5 GB download). *Was:* new (2026-11-27).
 1. Panel ▸ llama.cpp ▸ the library: **Ternary Bonsai 2.5 27B · Q2_0** ▸ **Use this** (it downloads it; Ollama keeps serving).
 2. From a laptop, a chat of a few lines; the panel's speed for it.
 3. Its draft head on: the Farm app's drawer ▸ *Open data & logs folder* ▸ `farm\lol.config.json`, in `"llamacpp"` set
@@ -2885,10 +2838,10 @@ spark-59f9 failed with *Engine core initialization failed* and fell back to Olla
 to CUDA before it starts, and on a Spark that leaves out Linux's page cache, so only a box just booted passed. The farm
 now passes `--gpu-memory-utilization 0.01` on unified memory (beside its pool in bytes, the fraction only gates the
 start). Checked without you on spark-59f9, with a scratch farm and the fix: a first start in a new folder (9½ min),
-the panel's switch Ollama → vLLM (3 min 13 s), the coding agent's five tasks. *Needs:* farm-v0.0.58's arm64 AppImage;
+the panel's switch Ollama → vLLM (3 min 13 s), the coding agent's five tasks. *Needs:* farm-v0.0.58 or later (farm-v0.0.59's arm64 AppImage);
 the Spark up for a while, not just booted (`free -g` shows several GB in *buff/cache*). About 10 minutes. *Was:* new
 (2026-12-01).
-1. Update the Farm app on spark-59f9 to farm-v0.0.58. Before switching: `free -g`, write down *free* and *available*.
+1. Update the Farm app on spark-59f9 to farm-v0.0.59. Before switching: `free -g`, write down *free* and *available*.
 2. Panel ▸ vLLM section: switch to vLLM, on the model that failed (Qwen3.6 or Nemotron).
 3. A chat from a laptop. Then `pgrep -af "vllm serve"`.
 
@@ -2960,13 +2913,10 @@ plugin process left.
 
 ### N4 The manual update check
 *Proves:* an operator learns of a new Farm app. *Was:* RIG_CHECKLIST "★ Manual update check".
-1. With the previous Farm app (today farm-v0.0.51) installed and *Notify* on, open the app (farm-v0.0.52 is the newest
-   release).
+1. With an earlier Farm app installed (farm-v0.0.58) and *Notify* on, open the app (farm-v0.0.59 is the newest release).
 
 *Expect:* *Version … is available*; Download opens the release page; a client's own update is unaffected.
-*Known on farm-v0.0.52:* on the school's network the check can say *Couldn't check: GitHub API 403*. That version asks
-GitHub's API, which allows 60 requests an hour for the whole network (seen 2026-11-10); try again after the hour. The next
-Farm app reads the releases feed instead.
+*Known on farm-v0.0.52:* on the school's network the check could say *Couldn't check: GitHub API 403* (GitHub's API allows 60 requests an hour for the whole network, seen 2026-11-10). Since then the check reads the releases feed first and the API only when the feed holds no farm release (`farm-app/src/main/updater.ts`).
 - [ ] Done · Found:
 
 ### N5 A Mac farm, and a low-RAM Mac
@@ -3058,14 +3008,13 @@ they are in Part 3.
 
 ### Q1 ★ Review each preset: the picks for this box, in plain words
 *Proves:* the four picks are the capacity page's for an RTX PRO 6000 with vLLM, Documents and LOL Vibe for the most
-people (owner 2026-10-27: "more users"), and Review changes nothing. *Needs:* farm-v0.0.51 for the Flint line. *Was:*
+people (owner 2026-10-27: "more users"), and Review changes nothing. *Needs:* farm-v0.0.55 or later (128k by default). *Was:*
 new (stub farm + offscreen screenshots, DEVLOG 2026-10-27).
 1. Open the panel. Read the Presets card at the top: which preset it says is in use.
 2. Press **Review…** on each of the four, read *Why these*, *What Apply changes* and *Restarts*, then **Close**.
 
 *Expect* (the panel's wording, checked 2026-12-03: `Qwen3.6 35B-A3B · NVFP4 · 128k each · people at once Automatic
-(about 24, measured)`): Balanced = vLLM · Qwen3.6 35B-A3B · 128k · people at once Automatic (24, measured; 64k and about 48 before
-the Farm app build named in J16, CONTEXT_128K_PLAN); Documents = Qwen3.6
+(about 24, measured)`): Balanced = vLLM · Qwen3.6 35B-A3B · 128k · people at once Automatic (24, measured; 64k and about 48 before farm-v0.0.55, CONTEXT_128K_PLAN); Documents = Qwen3.6
 · 64k (about 63, measured; *a lead of under 10 % is a tie, which the better model wins*; *when everyone asks at the same
 moment, about 48*); LOL Vibe = Qwen3.6 · 64k (about 64; *Picked for the most people among the models proven with the
 IDE's coding agent: 11/15 on its five tasks, on vLLM. Also proven: Gemma 4 26B-A4B (12/15 on its five tasks on vLLM
@@ -3191,7 +3140,7 @@ when everyone asks together; they go into `measured.json` (the presets and the c
 2026-10-23 evaluation could not measure beside the farm's vLLM (docs/spike/RESULTS.md, *Flint*). Flint is in no
 llama.cpp list of the farm: this runs from a checkout, not the panel. *Needs:* a quiet moment of about 2 h 30 with vLLM
 stopped; a checkout of `main` (the `flint` branch was merged on 2026-10-23) with `shell` built (`npm --prefix shell run
-build`) and `farm/.llamacpp` at b11836 (`node -e "require('./farm/src/llamacpp').ensureLlamacpp().then(console.log)"`
+build`) and `farm/.llamacpp` at b12774 (`node -e "require('./farm/src/llamacpp').ensureLlamacpp().then(console.log)"`
 from the checkout); ~70 GB free on F:. `$PY` = `farm\.venv\Scripts\python.exe` (it has aiohttp). Run everything from
 `docs\spike`.
 1. The two files, checked (skip a file that is there and whose hash matches):
@@ -3201,9 +3150,9 @@ from the checkout); ~70 GB free on F:. `$PY` = `farm\.venv\Scripts\python.exe` (
 2. Nobody on the farm: the panel's *Clients* shows no seat in use, `capacity.busy` is 0 in `http://127.0.0.1:41997/lol/self`.
    Panel ▸ **vLLM** section ▸ **Stop**. `nvidia-smi`: about 3 GB used (the desktop and document search).
 3. Start Flint with the farm's argv, 16 people × 64k in one shared pool:
-   `powershell -File serve_llamacpp.ps1 -Model F:\lol-flint\flint-UD-Q4_K_XL.gguf -Parallel 16 -Ctx 1048576 -KvType q8_0 -Bin <checkout>\farm\.llamacpp\bin\llama-server.exe -Log results\logs\pro6000-llamacpp-b11836-flint-q4kxl-p16.log`
+   `powershell -File serve_llamacpp.ps1 -Model F:\lol-flint\flint-UD-Q4_K_XL.gguf -Parallel 16 -Ctx 1048576 -KvType q8_0 -Bin <checkout>\farm\.llamacpp\bin\llama-server.exe -Log results\logs\pro6000-llamacpp-b12774-flint-q4kxl-p16.log`
    (a second PowerShell; it stays in the foreground). Write down `nvidia-smi`'s memory once it answers on :8190.
-4. The suite (label `pro6000-llamacpp-b11836-flint-q4kxl-p16`; Flint has no thinking switch, so no `--thinking`):
+4. The suite (label `pro6000-llamacpp-b12774-flint-q4kxl-p16`; Flint has no thinking switch, so no `--thinking`):
    `$PY spike_bench.py quality --base-url http://127.0.0.1:8190/v1 --label <label> --temperature 1.0 --top-p 0.95 --top-k 20 --max-tokens 32768 --concurrency 4`
    `$PY spike_bench.py bench --base-url http://127.0.0.1:8190/v1 --label <label> --profile chat --levels 1,4,8,16 --extend ""`
    `$PY spike_bench.py bench --base-url http://127.0.0.1:8190/v1 --label <label> --profile agent --levels 1,4,8,16 --extend ""`
@@ -3212,7 +3161,7 @@ from the checkout); ~70 GB free on F:. `$PY` = `farm\.venv\Scripts\python.exe` (
 5. Stop it: `Stop-Process -Id (Get-Content $env:TEMP\lol-spike-llama.pid)`. Steps 3–5 again with `flint-Q8_0.gguf` and the label `…-flint-q8-p16`.
 6. Panel ▸ **vLLM** section ▸ **Start**; once it is ready, a chat from a laptop answers.
 
-*Expect:* `$PY spike_bench.py summarize results/pro6000-llamacpp-b11836-flint-*` gives people at once (TTFT p95 < 5 s,
+*Expect:* `$PY spike_bench.py summarize results/pro6000-llamacpp-b12774-flint-*` gives people at once (TTFT p95 < 5 s,
 decode p10 ≥ 15 tok/s) for chat, agent, 32k and 64k. Write them beside Qwen3.6 on vLLM (spike: 96 / 48 at 32k / 64k
 on every turn) and the spike's llama.cpp ceiling (~600 tok/s aggregate, `--parallel` admits the rest to a queue).
 One person, for comparison with the shared-GPU run: 53–55 tok/s with 12 of 47 expert layers on the GPU (9 GB),
@@ -3281,8 +3230,7 @@ vLLM's relay, outside the farm's gate: a developer's check rather than a person'
 *Proves:* whether Flint is the IDE agent's model on this box (the main question of 2026-10-23).
 - [x] Done on vLLM 2026-11-02 (branch `vllm-033`) · Found: the five tasks × 3 at 32,768 through a scratch farm: **Flint
   13/15** (39 s a task, the farm's open-think template; 12/15 with Flint's own), **Qwen3.6 7/15 on vLLM 0.33.0 and
-  9/15 on 0.30.0** the same day (15–16 s); no `max-tokens` end. The owner then added Flint to LOL Vibe's proven list
-  (DEVLOG 2026-11-03 09:23). Still for a person: J15. Flint on llama.cpp: Part 3.
+  9/15 on 0.30.0** the same day (15–16 s); no `max-tokens` end. The owner then added Flint to LOL Vibe's proven list (DEVLOG 2026-11-03 09:23); since 2026-11-09 Gemma 4 26B holds that place (`farm/src/presets.js`). Still for a person: J15. Flint on llama.cpp: Part 3.
 
 ## Seen on a real machine, not a test of this list
 
@@ -3328,7 +3276,7 @@ date in brackets is when git last wrote the line (`git blame`); a date inside a 
 
 *Open WebUI integration (re-verify per pin — see INTEGRATION_BRIEF §7)*
 - [x] OWUI boots with the privacy env; `/health` true; **local** MiniLM embeddings load in-process.
-      *(Verified at 0.10.1; the pin is 0.11.4 since 2026-09-27; re-verify pin-sensitive checks at each bump.)* *(2026-07-05;
+      *(Verified at 0.10.1; the pin is 0.13.3 since 2026-11-14; re-verify pin-sensitive checks at each bump.)* *(2026-07-05;
       the pin note 2026-11-05)*
 - [x] All user data (webui.db, `vector_db/chroma.sqlite3`, uploads) lands under the local `DATA_DIR`. *(2026-06-29)*
 - [x] Auto-admin under `WEBUI_AUTH=false`; `get_all_models()` runs against the farm endpoint. *(2026-06-29)*
@@ -3425,13 +3373,8 @@ Open (they keep their numbers; the next-work list, [plans/README.md](plans/READM
 - **5.** **The coding agent's model line rates Qwen3.6 *unknown*** (Gemma 4 26B is *good* since 2026-11-09), though the farm's
    LOL Vibe preset calls it proven (7 to 11 of 15 agent tasks). Mark it good at edits in `projects/models.mjs`? And should
    the weak-model sentence name what the farm serves instead of *qwen3.8 or nemotron*?
-- **11.** **The build for the fixes of 2026-11-05** (A21, C7, D16, D17, G13, K11, K12): a local build (`npm run dist`) or a
-    pre-release tag on GitHub?
 - **12.** **J1:** how did vLLM get into `~/lol-vllm` on the PRO 6000, between DEVLOG 2026-10-09 19:01 and 2026-10-12 16:20?
     If it was the panel's **Install vLLM**, J1 is ticked with the date; if not, "install from nothing" goes to K6.
-- **13.** **Which Farm app runs on the PRO 6000 now?** The last one recorded is farm-v0.0.48 (DEVLOG 2026-10-23 16:55).
-- **14.** **C3:** what does your own client's Preferences ▸ About show? With Open WebUI still 0.10.2, C3 runs on it;
-    otherwise on v0.1.45 on a spare profile.
 - **15.** **J12–J13 on llama.cpp (Part 3):** still wanted, now that vLLM serves Flint to 5–10× more people on this card?
 - **16.** **Open in the DEVLOG:** speech to text on by default on NVIDIA; Qwen3-Omni as the transcriber; how many seats for
     Omni; vLLM on a 16 GB card for Gemma 4 (K5: offered only with document reading and document search off) (2026-10-10
@@ -3441,6 +3384,12 @@ Open (they keep their numbers; the next-work list, [plans/README.md](plans/READM
 
 Answered:
 
+- **11.** ~~**The build for the fixes of 2026-11-05**~~ — **moot since 2026-11-09**: they were released in client v0.2.16
+  and farm-v0.0.52, and every release since carries them.
+- **13.** ~~**Which Farm app runs on the PRO 6000 now?**~~ — **answered by the record**: farm-v0.0.54 (J18, 2026-11-16),
+  `0.0.55+n18` (J20, 2026-11-27), `0.0.58+day1203b` on 2026-12-04 (its `/lol/self`); J24 installs farm-v0.0.59.
+- **14.** ~~**C3: what does your own client's About show?**~~ — **moot**: Open WebUI is 0.13.3 since 2026-11-14 and the
+  owner's client follows the releases, so C3 runs on v0.1.45 on a spare profile.
 - **2.** ~~**The Plugins switches do not last across a farm restart**~~ — **answered 2026-10-27** (DEVLOG 10:08): a switch is
    written to the config once the plugin came up or stopped, and kept (farm-v0.0.50). Q6 checks it.
 - **6.** ~~**`project.json` may not be protected from the coding agent**~~ — **fixed 2026-10-09** (DEVLOG 10:59): it was

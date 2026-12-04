@@ -43,13 +43,13 @@
   since 2026-09-28 the **IDE** (P5 v1, [docs/plans/IDE_PLAN.md](../../docs/plans/IDE_PLAN.md)): the workbench's **Project** panel binds a
   thread to a folder in `DATA_DIR/LOL Studio Projects/`, and that thread's replies come from **DeepSeek Harness**
   (dsh 0.1.7-rc.2) run by main (`src/main/studio.ts`) over its SDK on its OWN Node (Node 24.23.0 since 2026-12-03, `shell/dsh/build-runtime.mjs` `NODE_VERSION`; its addon refuses Electron's own Node: seen on 42; the client runs Electron 45 since
-  2026-11-25, 45.6.0 on `main` since 2026-12-03, 45.6.1 since 2026-12-04),
+  2026-11-25, 45.6.1 since v0.2.25, 2026-12-04),
   with a profile patch written from the current farm: 8 tools (the 6 file tools `read`, `write`, `edit`, `read_image`,
   `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them; `read_image` reads a
   picture only when the patch declares the model `input: [text, image]`, which it does when the farm says the chat's
   model sees pictures, `projects/agent.mjs` `seesPictures`, PICTURE_TO_PAGE step 2, night n° 23, in v0.2.23: a picture or
   an SVG pasted or dropped in a project chat goes into the project's `refs/` through the Computer's intake and the
-  message names it, `projects/handover.mjs`. Since 2026-12-03 (the owner's A37 run, not released): a picture that comes
+  message names it, `projects/handover.mjs`. Since 2026-12-03 (the owner's A37 run; v0.2.25): a picture that comes
   only inside the paste's HTML (Chrome copies a Google Sheet's or a web page's picture so: a `data:` URL, no file) is
   taken too, at most 8 or 40 MB a paste, never a web address (`pasteParts`, `picturesInHtml`). Text pasted with
   pictures is kept beside their sentences. A lone picture file beside text whose HTML holds no picture is Office's
@@ -125,7 +125,7 @@
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
   2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting
   ends off. The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
-  the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2, not released): a page that shows one of those
+  the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2; v0.2.25): a page that shows one of those
   pictures shows it on this computer only. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
   a pinned Node + `npm ci` of a committed lockfile, 110–133 MB, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
   into `<userData>/dsh-runtime`; in dev, `LOL_DSH_DIR` (+ `LOL_DSH_NODE` when that folder has no Node of its own)); and
