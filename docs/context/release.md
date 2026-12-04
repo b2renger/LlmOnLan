@@ -19,7 +19,7 @@
 
 Stack: **electron‑builder** (^26) + **electron‑updater** (^6) + Electron ^45 (the client since v0.2.21, the Farm app
 since farm-v0.0.56: macOS 13 Ventura and later; the Farm app runs the farm on its Electron's Node,
-24.22 on 45.5.0, 24.23 on 45.6.0, both apps' pin on `main` since 2026-12-03), Node ≥20 (CI: Node 22). The tests run on those Nodes too (2026-12-03, ELECTRON_NODE_TESTS_PLAN): the
+24.22 on 45.5.0, 24.23 on 45.6.0 and 45.6.1, both apps' pin on `main` since 2026-12-04), Node ≥20 (CI: Node 22). The tests run on those Nodes too (2026-12-03, ELECTRON_NODE_TESTS_PLAN): the
 farm's `npm test` on the Farm app's Electron (`farm/test/on-electron.js`; this machine's node, said so, where
 `farm-app/node_modules` is missing), the client's `npm run test:chat` unit suite on the client's
 (`shell/test/on-electron.js`); each prints the Node it runs on first. At each Electron bump of the client, keep the older binary aside and run
