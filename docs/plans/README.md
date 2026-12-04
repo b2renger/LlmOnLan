@@ -198,6 +198,12 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 
 ## 2. Next — the most value for the office
 
+**Qwen4-35B-A3B, the likely successor of Qwen3.6** (the owner, 2026-12-04 08:56: "this model will probably replace 3.6
+in a very near future"; [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). Watched every session (the `lol-session`
+skill's *Qwen4 watch*). Its first test on Ollama v0.40.21 was run by day on 2026-12-04. The replacement waits on vLLM
+serving it on the PRO 6000 (a release, or the owner's choice of the Docker image), then the farm's capacity
+measurements and the coding agent's tasks against Qwen3.6, as every default model was chosen. **M**. Farm.
+
 **First after the release** (the owner, 2026-11-27 16:04, once farm-v0.0.56 and client v0.2.22 are out): **LOL Vibe
 sees a picture, then draws on the preview.**
 - First [PICTURE_TO_PAGE_PLAN](PICTURE_TO_PAGE_PLAN.md) steps 2–4: a picture dropped in a project chat is saved in the

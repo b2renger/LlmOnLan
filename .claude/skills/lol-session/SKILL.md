@@ -60,6 +60,13 @@ The objective is one of these kinds of work; stay on it until its *Done when* ho
   and the coding agent's own Node (`shell/dsh/build-runtime.mjs` `NODE_VERSION`: Node 24's newest release, same ABI;
   it missed five security releases before 2026-12-03): their new releases, what changed for us, and whether a bump is
   worth a test. Read the release pages, never memory.
+  **The Qwen4 watch** (owner, 2026-12-04: "we will need to probe regularly for support and optimisations of the qwen4
+  class of models … this model will probably replace 3.6 in a very near future"): every session looks, and writes what
+  changed in that day's TOOL_UPDATES. vLLM (PR #71659 *Add Qwen4 MoE*, its SM120 PRs, the first release that serves
+  `Qwen4MoeForConditionalGeneration`, the `vllm-openai:qwen4` image), SGLang (PR #55182, a release), Ollama and
+  llama.cpp releases (support landed in Ollama v0.40.21 and llama.cpp #33626), and new checkpoints on the Hub (NVFP4
+  from nvidia or RadixArk, FP8, GGUFs, draft models such as DFlash2, other Qwen4 sizes). State and measurements:
+  [docs/research/QWEN4_2026-12-04.md](../../../docs/research/QWEN4_2026-12-04.md) and RESULTS.
 - **Plan:** a new feature gets a plan in `docs/plans/` before code. A plan that needs the owner's decision stops there.
 - **Build:** a plan that is ready. Smallest change that works (the ponytail ladder in `CLAUDE.md`), with one runnable
   check for any logic that is not trivial.

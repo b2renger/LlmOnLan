@@ -21,6 +21,11 @@ its date, before anything else, and commits it. An unanswered question's default
 - **2026-12-04, the chat (08:45).** "I saw that a new qwen moe is out: https://huggingface.co/Qwen/Qwen4-35B-A3B. I want
   to test it as soon as possible. We have no class or no charge right now, so lets do it now!" A day session tests
   Qwen4-35B-A3B at once; the farm may be stopped for it (no class, no load).
+- **2026-12-04, the chat (08:56).** "ok go ahead, we will need to probe regularly for support and optimisations of the
+  qwen4 class of models. It is just out, so the community will kick in and support will improve, quantized and optimize
+  versions will also be out. So we need to be on edge, this model will probably replace 3.6 in a very near future."
+  Every session watches Qwen4's support and checkpoints (the `lol-session` skill's *Qwen4 watch*); Qwen4 is the likely
+  successor of Qwen3.6 as the farm's model, once vLLM serves it on the PRO 6000.
 - **Default taken, 2026-12-04** (the day session's release question of 2026-12-03, no answer by 02:00): **nothing is
   released**. Client `0.2.24+day1203b` and Farm app `0.0.58+day1203b` wait on the owner's A36 and A37 runs.
 - **2026-12-03, the chat (11:08).** The coding agent's own Node, 24.14.0 → 24.23.0 in the next client release:
