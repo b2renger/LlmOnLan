@@ -1,6 +1,7 @@
 # OLLAMA_UPDATE_PLAN: an installed farm gets the pinned Ollama after an app update
 
-**Status: proposed 2026-12-04 (by day, during the Ollama trial), waiting on the owner.** Size **S–M**. Farm app only.
+**Status: approved by the owner, 2026-12-04 (14:10, "1 yes 2 yes": the pin to v0.40.21 and this plan). Built the same
+day, on `main`, not released (*Built*, below).** Size **S–M**. Farm app only.
 
 ## Why
 
@@ -41,8 +42,55 @@ v0.40.21, and an old models folder opened by the new Ollama (the trial's folder 
 4. **Docs:** `docs/context/farm.md` (the Farm app section: an installed farm now follows the pin), `docs/context/release.md`,
    the comment above `RUNTIME_PINS`.
 
-**What an operator sees:** the first start after the update takes the download longer (1.6 GB on Windows: about 3 min
-at 9 MB/s, 5 at the school's 6 MB/s), with a line in the window's progress as the Python's swap has. Nothing to do.
+**What an operator sees:** the first start after the update takes the download longer (v0.40.21: 1.74 GB on Windows,
+1.67–1.73 GB on Linux, 0.19 GB on macOS; about 2.5 min at the 11 MB/s measured here on 2026-12-04, 5 at the school's
+6 MB/s), with a line in the window's progress as the Python's swap has. Nothing to do.
+
+## Built (2026-12-04, by day)
+
+- **The code:** `farm-app/src/main/runtimeManager.ts` `updateBundledOllama`, `ollamaUpdateDue`, `ollamaSwap`,
+  `parseOllamaVersion`, `cmpVersion`; called in `installer.ts` `refreshFarmCodeIfUpdated` after LiteLLM's pip, on the
+  farm's own models folder (`ollamaModelsEnv()`). The window's one message says the download when one is due
+  (`ollamaUpdateDue` runs before it: the supervisor shows only the first message). The pin `v0.40.21` in the same
+  change.
+- **Changed from step 2, and why:** the old Ollama is not kept until a first chat. The check runs at the swap instead:
+  the old binary serves the farm's models folder for a moment (a free loopback port, `OLLAMA_NOPRUNE`, no model
+  loaded), then the new one, which must say the pin's version and list every model the old one listed, by name; else
+  the old one is renamed back, and `farm.log` names the model it would lose. Tracking a first chat would need state across the farm's start in two processes. This check needs none,
+  and it reads the same thing a start would (the binary runs and reads the store). Also added, from the scratch run: a
+  pinned build that fails its check stays in `ollama.next`. The failure is tried again at every start (as the Python's
+  is), and a 1.7 GB download each time would hold every start for minutes. The next try reuses it. A failed download or
+  unpack leaves nothing (the `.dl-ollama-*` archive and the staging folder are removed).
+- **Tests:** `farm-app/test/supervisor.test.js` (the decision: older → swap, same or newer → nothing, never back to an
+  older one, an unreadable version → swap; both forms of `--version`; the source order in the refresh). On this
+  Windows box, on the compiled code with a scratch `userData` holding a copy of the PRO 6000's Ollama 0.33.0 and a copy
+  of `~/.ollama/models` (gemma4:12b, with its `manifests-v2` and `metadata`): GitHub's v0.40.21 zip downloaded
+  (1,742,541,101 bytes, ~2.5 min); the swap 0.33.0 → 0.40.21 in 14 s after it; a second start does nothing (0.0 s);
+  a new Ollama that lists fewer models is renamed back, keeps `ollama.next`, and the next try reuses it without a
+  download; a download that holds another version renames nothing and leaves nothing; a failed unpack leaves nothing.
+  The store's files (names, sizes, times) were the same after v0.40.21 and 0.33.0 had both served it and loaded
+  gemma4:12b: nothing converted, so the way back to 0.33.0 stays open (0.33.0 read it after). The page reader: the
+  farm's `OCRProcessor` on a page of five facts, 5/5 on every run on both versions (one cold, three warm; 4.8–12.7 s on
+  v0.40.21, 6.6–29 s on 0.33.0, the GPU shared with the live farm's vLLM).
+- **The PRO 6000's own store** (`storage.dir` `F:\LlmOnLan`, so `F:\LlmOnLan\ollama`: 10 models, 127 GB), copied
+  whole into scratch (the same names and sizes as F:): **the swap refuses it as it is.** v0.40.21 lists 9 of its 10
+  models: `qwen3.8-27b-iq2xxs:latest` (made on the farm, with a draft layer) has an entry in `manifests-v2/` (dated
+  2026-10-13) whose config blob `sha256-f38483d8…` is not in `blobs/`, on F: as well. v0.40.21 reads that entry first
+  and skips the model (*could not load model to describe it … file not found*); 0.33.0 reads the older `manifests/`
+  entry, which is whole. How the blob went is not proven: likely an Ollama ≥ 0.40 wrote the v2 entry, then the farm's
+  0.33.0, which knows nothing of `manifests-v2` and runs without `OLLAMA_NOPRUNE` on a `storage.dir` farm
+  (`installer.ts` `ollamaModelsEnv`), pruned the blob only that entry used. **With that one `manifests-v2` folder moved
+  aside** (the v1 entry left as it is): both versions list 10; the swap passes (5.1 s with the build kept from the try
+  before); every one of the 10 models loads and answers on v0.40.21 (the two with a draft layer and the two Hugging
+  Face GGUFs included), then again on 0.33.0 from the same folder; the store's files unchanged throughout (nothing
+  converted, nothing written). The check was changed from a count to names on this finding, so `farm.log` says
+  *it does not list qwen3.8-27b-iq2xxs:latest, which the old one did*.
+- **Not done, the owner's call:** the Farm app moving such an entry aside by itself (it would touch the models folder,
+  which this plan leaves alone): for now a step in HUMAN_TESTS J24. A question in the chat, 2026-12-04.
+- **Not checked:** the Farm app's window during the swap (a person: HUMAN_TESTS J24); macOS and Linux (the same code
+  path, `OLLAMA_FILES`; v0.40.21 is unmeasured on the Spark's linux-arm64); a store that v0.40.21 converts (a legacy
+  GGUF that needs Ollama's patches: 0.40 converts it on first run and an Ollama below 0.40 cannot read it, DEVLOG
+  2026-11-14). None of the PRO 6000's 10 models was converted.
 
 ## Not in this plan
 

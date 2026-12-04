@@ -9,6 +9,50 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-04 (14:10–14:48) — The stack's updates: Electron 45.6.1, Ollama v0.40.21, and the swap that brings it to an installed farm (by day, the owner's yes)
+
+The owner, 14:10: "1 yes 2 yes … we should build everything that has to do with updating the stack and tools. And let
+me know the details steps I need to test" (DECISIONS). Built: Electron 45.6.1 (approved 08:45), the Ollama pin, and
+[OLLAMA_UPDATE_PLAN](plans/OLLAMA_UPDATE_PLAN.md). Not buildable today: Open WebUI (0.13.5 does not start on Windows,
+nothing newer), vLLM 0.34.0 (measured, no gain), LiteLLM, pbs and Node (current), llama.cpp and dsh (no plan yet).
+
+- **Electron 45.6.0 → 45.6.1, both apps.** npm skipped the binary again (`node install.js` in `node_modules/electron`);
+  in the Farm app it also dropped the empty `dependencies`, put back. Client: `test:chat` 2,036 passed / 0 failed / 1
+  skipped, `safe-storage.js` against 45.6.0's binary both ways, the chat harness **430 passed, 0 failed**. Farm app:
+  14 + 3 (copyTree under Electron 45.6.1, Node 24.23.0). Both test installers carry `Electron/45.6.1` and not 45.6.0.
+- **The pin v0.40.16 → v0.40.21** (`RUNTIME_PINS`): the four asset names unchanged; Windows' zip is 1,742,541,101 bytes.
+- **The swap** (`runtimeManager.ts` `updateBundledOllama` and friends; `installer.ts` after LiteLLM's pip; the plan's
+  *Built*). Run on the compiled code with `electron` stubbed to a scratch `userData` holding a copy of this farm's
+  Ollama 0.33.0: GitHub's zip downloaded in ~2.5 min (11 MB/s), the swap 14 s after it, a second start 0.0 s; the
+  rollback paths each run (a new Ollama listing fewer models renamed back; a wrong version renames nothing; a failed
+  unpack and a failed download leave nothing). **Three changes came out of those runs:**
+  1. The first run failed on `tar` (Git Bash's GNU tar first on PATH; the app gets Windows' bsdtar, which
+     `ensureRuntime` has always used) and left the 1.7 GB archive and a staging folder behind: now removed on failure.
+  2. A failure throws, so the whole refresh is retried at every start, as the Python's is; a check that keeps failing
+     would have downloaded 1.7 GB before every start. The pinned build is now kept in `ollama.next` and reused (seen:
+     the retry swapped in 3.3 s with no download).
+  3. The refresh ran before `startFarm`'s `reapStaleFarm`: after an installer that force-closes the app (`lol down`
+     skipped), the old Ollama would still run from the folder the swap renames. `index.ts` now reaps first (the
+     second reap finds nothing); a test checks the order.
+- **On a copy of this farm's whole store** (`storage.dir` `F:\LlmOnLan`: 10 models, 127 GB, copied in 100 s, names and
+  sizes equal): **the swap refused it.** v0.40.21 listed 9: `qwen3.8-27b-iq2xxs:latest` has a `manifests-v2` entry
+  (2026-10-13) whose config blob is missing (on F: too), which v0.40.21 reads first (*could not load model to describe
+  it … file not found*); 0.33.0 reads the whole v1 entry. With that one folder moved aside: 10 and 10, the swap passes,
+  all 10 models load and answer on v0.40.21 and then on 0.33.0, the store unchanged (nothing converted or written).
+  The check now compares names, so `farm.log` says which model it would lose. Moving such an entry aside is the
+  owner's call (the plan leaves the models folder alone): a step in HUMAN_TESTS J24 meanwhile.
+- **The page reader on v0.40.21:** the farm's `OCRProcessor` on a page of five facts, 5/5 on every run on both versions
+  (cold 7.8 s vs 8.9 s; warm 4.8–12.7 s vs 6.6–29 s, the GPU shared with the live vLLM). A small screenshot of the
+  panel was misread by both versions alike (model names, a word or two): gemma4:12b's limit on small text, not the
+  version's.
+- **Test builds** (not released): `farm-app/dist/LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (14:46, sha256 `d4978bfd…`: the
+  pin, the swap, the kept build, the name check, the reap order; `resources/farm` without config, venv or runtime
+  files) and `shell/dist/LlmOnLan-Setup-0.2.24+d1204-windows-x64.exe` (14:18, sha256 `84d44174…`). HUMAN_TESTS ★ row
+  12, **J24** (written step by step, with the way back), K17 on v0.40.21.
+- **Not run:** the swap inside an installed Farm app's window (J24); macOS and Linux (the same code path); a store that
+  v0.40.21 converts (none of this farm's 10). The live farm answered as before throughout (0.0.58+day1203b, vLLM, Qwen3.6,
+  healthy, 0 clients at 14:49); every Ollama the session started was stopped by its PID; only the farm's own (PID 38804) runs.
+
 ## 2026-12-04 (11:24) — The Ollama trial: 0.33.0, v0.40.16 and v0.40.21 on gemma4:26b (by day, the owner's go)
 
 The owner, 11:24: "ok go ahead with the ollama trial now" (approved 08:45, item 2; aimed at v0.40.21 at 11:16). The

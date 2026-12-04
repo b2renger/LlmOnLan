@@ -59,6 +59,7 @@ The owner released these builds for a phase of human testing (2026-11-09): ★ m
 | 9 | Released 2026-12-01: farm-v0.0.58 (the Spark's vLLM fix) | Farm app on spark-59f9: **L5** | about 10 min, + the update | every switch to vLLM on the Spark failed on farm-v0.0.57; fixed and checked on the Spark with a scratch farm, never from the released app. On the PRO 6000 the update stops vLLM like any quit (`lol down`, vLLM included: `farm-app/src/main/index.ts:308`), and it starts again (~2 min); its command line is unchanged on a discrete GPU, so a vLLM still running when the farm starts is kept, not restarted. Seen by the session 2026-12-02 03:22: 0.0.58 started, vLLM without `--gpu-memory-utilization` |
 | 10 | Released 2026-12-02: client v0.2.24 (night n° 24) | **A35** (a click on LOL Vibe's reply notification: minimized, behind another window, from the notification centre), **A31** again (mcpo 0.0.21: the Blender tools set themselves up once more at the first switch-on, then the same steps) | about 15 min, outside "Do not disturb" hours, with Blender for A31 | D-C7 checked by the session on a dev client, not with a real toast click (none was drawn at 02:10); mcpo 0.0.21 run in scratch, never with a Blender; LOL Vibe now follows a farm switch at once with Open WebUI (D-C3's first half: 0.2–0.5 s instead of 3–3.6 s, measured by the session in a dev client; nothing a person is asked to check); the rest of the night (the batch queue, `explain()` and `cycle` removed, one door to main) has nothing a person sees |
 | 11 | Not released (`main`): the SVG tracer, night n° 25's review fixes, and 2026-12-03's by day (the LAN share without `refs/`, `privacy.md`'s lines, Electron 45.6.0 in both apps, python-build-standalone 20261201), and night n° 26's farm panel text (the presets no longer say an Ollama model reads pictures when it does not, three model notes corrected and refreshed in a saved list, the tracer's row says what it needs before Enable; the Farm app's error screen and top bar say *Restart*; about 110 in-app sentences of the client, the panel and the Farm app corrected to the code (the Record log's redaction, a chat's pictures, Preferences' Data location); a model's Home command can no longer open, set or stop a door's or garage's tilt; in the suites and the harness only, not in the `day1203b` builds) | **A37** now, on the installed v0.2.24 (a paste from Word or Excel in a project chat); then, on the release: **A36** (the Trace box on the PRO 6000: the panel switch, a farm restart, a drawing, a photo, a saved .svg, Stop), and after the client's update, a token it keeps still working, if you have one: Preferences' Home Assistant link, or a GitHub push from a project (the two sealed by the OS; Electron 45.6.0: `safe-storage.js` passed both ways; 1 min) | about 25 min; A36 needs the GPU free (ComfyUI's server ended) | A36: the tracer ran whole from a trial root on 2026-12-03 (DEVLOG); the panel's switch and a farm restart are yours; A37: settles the review's question 7 (is a pasted text lost?) |
+| 12 | Not released (`main`): 2026-12-04 by day, the stack's updates (the owner's yes, 14:10) | Farm app on the PRO 6000: **J24** (the update with the Ollama swap, steps 1–8; step 9, Qwen4, optional). Client: install `shell\dist\LlmOnLan-Setup-0.2.24+d1204-windows-x64.exe` (sha256 `84d44174…`) over yours, then a chat, LOL Vibe with a project open (one reply from the coding agent), and the token check of row 11 (Preferences ▸ Home Assistant still linked, or a GitHub push from a project): about 5 min | about 20 min, + 6 min of the farm down, outside a lesson | Electron 45.6.0 → 45.6.1 in both apps (a security patch: Chromium 156.0.8078.129; the suites, 430/430 in the harness and `safe-storage.js` checked by the session); the Farm app's Ollama pin v0.40.16 → v0.40.21 and the swap that brings it to an installed farm, never run in an installed app |
 
 **Proposed off the ★:** I5 (the MiniLM path is the fallback of a folder that never met document search); J1 (vLLM has
 been installed on the PRO 6000 since about 2026-10-12, how is not recorded: the owner's question 12); J2–J4
@@ -2441,6 +2442,69 @@ minutes plus a 227 MB download. *Was:* new (2026-12-01).
 - **Step 4:** the reply stops at once and the next message answers (LiteLLM's cancel on the vLLM route).
 - [ ] Done · Found:
 
+### J24 ★ The Farm app update swaps this farm's Ollama 0.33.0 for v0.40.21, every model kept
+*Proves:* [OLLAMA_UPDATE_PLAN](plans/OLLAMA_UPDATE_PLAN.md) on the farm people use: after an app update the farm's own
+Ollama (0.33.0, from its first install) is replaced by the pinned v0.40.21, checked on the farm's models folder first;
+and the Farm app on Electron 45.6.1. Checked without you (DEVLOG 2026-12-04 by day): the swap on the compiled code, on
+a copy of this farm's Ollama and a copy of `F:\LlmOnLan\ollama` (10 models, 127 GB); all 10 load and answer on
+v0.40.21 and then again on 0.33.0; the page reader 5/5 on both; a failed swap leaves 0.33.0 and keeps the download.
+**Found on that copy, hence step 1:** v0.40.21 cannot see `qwen3.8-27b-iq2xxs:latest` because of one stale entry in
+`manifests-v2` (its file in `blobs` is gone), so without step 1 the update keeps 0.33.0 and says so in `farm.log`.
+*Needs:* the test build `farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (114 MB, 2026-12-04 14:46, sha256
+`d4978bfd50b64d52ef5f2002f525840ed17d8d7d5d4e43561941930d1023c315`; it carries everything farm-v0.0.58+day1203b had),
+the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop and start, about 2 minutes, plus the
+1.74 GB download, about 2.5 minutes at the 11 MB/s measured that day, and the check, under a minute). *Was:* new
+(2026-12-04).
+1. **Before (3 min).** Open the panel and note the engine and model (vLLM, Qwen3.6), the preset, the password, the
+   plugins that are on, and the Ollama section's models (10 on 2026-12-04: gemma4:12b, granite4.2:8b and :30b,
+   nemotron-3.5-lightning:30b, ornith:35b, ornith-1.5:35b, qwen3.8:latest, qwen3.8-27b-iq2xxs:latest and the two
+   `hf.co/unsloth/Qwen3.8-27B-GGUF` ones). If the **Ollama app** runs (the llama in the tray), quit it from its icon:
+   the farm uses any Ollama that already answers on port 11434, and you would be testing that one.
+2. **Quit the Farm app** (its menu ▸ **Quit**) and wait for its window to close (it stops vLLM: up to a minute).
+3. **Move the stale entry aside** (it is one 1.2 kB file; the model keeps its other, whole entry). In PowerShell:
+   ```
+   New-Item -ItemType Directory -Force F:\LlmOnLan\ollama-aside | Out-Null
+   Move-Item F:\LlmOnLan\ollama\manifests-v2\ollama.com\library\qwen3.8-27b-iq2xxs F:\LlmOnLan\ollama-aside\
+   ```
+4. **Install:** run `LlmOnLan-Farm-Setup-0.0.58+d1204.exe`; it opens the Farm app when done.
+5. **Watch the window:** *Updating the farm after the app update (LiteLLM, Python, and Ollama 0.40.21, a download of
+   up to 1.7 GB): a few minutes…*, then the farm's usual start (vLLM's two minutes).
+6. **Check, in PowerShell** once the panel says the farm is ready:
+   ```
+   curl.exe -s http://127.0.0.1:11434/api/version
+   Select-String -Path "$env:APPDATA\LlmOnLan Farm\farm.log" -Pattern "farm's Ollama" | Select-Object -Last 1
+   Get-ChildItem "$env:APPDATA\LlmOnLan Farm\farm-runtime" | Select-Object Name
+   ```
+7. **The panel:** the same engine, model, preset, password and plugins as in step 1; the Ollama section lists the same
+   10 models.
+8. **From a laptop:** a chat (Qwen3.6 on vLLM answers); then a scanned page or a photo of a printed page attached to
+   a chat, and a question about it (document reading runs gemma4:12b on the new Ollama).
+9. *Optional, at a quiet moment (it changes what the farm serves for everyone, about 1 hour with the download):*
+   Qwen4 for a few people, as the owner asked on 2026-12-04 (11:16). In the panel's Ollama section type
+   `qwen4:35b-a3b` in the download field ▸ **Download** (about 36 GB; vLLM keeps serving meanwhile). Then
+   **Serve with Ollama** (vLLM stops), and on the qwen4:35b-a3b row **Make default**. A chat and LOL Vibe's coding
+   agent from a laptop. On Ollama it served 2 people at once on 2026-12-04 (RESULTS ▸ *Qwen4-35B-A3B on Ollama
+   v0.40.21*), not a class. Back: the vLLM section ▸ **Serve with vLLM**. The session did not run this from the panel.
+
+*Expect:*
+- **Step 6:** `{"version":"0.40.21"}`; the log line *[farm] The farm's Ollama is now 0.40.21 (it was 0.33.0); it lists
+  the 10 model(s) of the farm's folder.*; the folder holds `ollama`, `python` and `runtime.json`, and no `ollama.next`
+  or `ollama.prev`.
+- **Steps 7–8:** as before the update; the scan is read.
+- **If step 6 shows 0.33.0:** the farm runs on 0.33.0 as before (nothing is lost), and `farm.log` has *The farm's Ollama
+  could not be updated to 0.40.21 (…); the farm keeps 0.33.0.* with the reason: copy that line into *Found*. The update
+  is tried again at each start of the Farm app, without a second download (the new Ollama waits in
+  `farm-runtime\ollama.next`). *it does not list X, which the old one did* names a model whose store entry v0.40.21
+  cannot read, as step 3's was.
+- **To go back to 0.33.0** (only if something is wrong): quit the Farm app; in PowerShell
+  `Rename-Item "$env:APPDATA\LlmOnLan Farm\farm-runtime\ollama" ollama-0.40.21`; put 0.33.0 in its place: unzip
+  `ollama-windows-amd64.zip` from https://github.com/ollama/ollama/releases/tag/v0.33.0 into
+  `%APPDATA%\LlmOnLan Farm\farm-runtime\ollama` (`ollama.exe` and `lib` directly inside), or copy the session's copy of
+  this farm's own (the chat message of 2026-12-04 gives its path; a scratch folder, so it may be gone). Start the Farm
+  app. 0.33.0 read and ran all 10 models after v0.40.21 had (on the session's copy). The app does not swap again until
+  its next update.
+- [ ] Done · Found:
+
 ## K. A Windows test box with an RTX card (not production)
 
 **Machine:** a Windows PC with an NVIDIA RTX card that is not the production farm; ideally also the studio's 4070
@@ -2712,17 +2776,18 @@ offers room with document reading off; 16 GB offers nothing while document searc
 new box has no `.models`, `.stt`, `.classify`, `__pycache__` or `lol.config.json.before-*`; the updated box keeps its own.
 - [ ] Done · Found:
 
-### K17 A fresh Farm app install gets Ollama 0.40.16, with its cloud off
-*Proves:* the pin of 2026-11-14 on a box that never had the Farm app (an installed farm keeps its Ollama), and the cloud
-switch. *Needs:* the next Farm app, the K test box with its Farm app uninstalled and `%APPDATA%\LlmOnLan Farm` moved
-aside (not deleted), 30 minutes (a 1.6 GB download, then the model). *Was:* new (2026-11-14; an A/B of 0.33.0 and
-0.40.16 on the PRO 6000, DEVLOG 19:20).
+### K17 A fresh Farm app install gets Ollama v0.40.21, with its cloud off
+*Proves:* the pin on a box that never had the Farm app (v0.40.16 from 2026-11-14, v0.40.21 from 2026-12-04; an installed
+farm gets it at its update: J24), and the cloud switch. *Needs:* the next Farm app, the K test box with its Farm app
+uninstalled and `%APPDATA%\LlmOnLan Farm` moved aside (not deleted), 30 minutes (a 1.74 GB download, then the model).
+*Was:* new (2026-11-14; an A/B of 0.33.0 and 0.40.16 on the PRO 6000, DEVLOG 19:20; the trial of v0.40.21, RESULTS ▸
+*The Ollama trial*).
 
 1. Install the Farm app and run its wizard to the end.
 2. In PowerShell: `& "$env:APPDATA\LlmOnLan Farm\farm-runtime\ollama\ollama.exe" --version`.
 3. From a laptop: a chat, then a PDF scan attached (document reading).
 
-*Expect:* step 2 says 0.40.16. Step 3 answers, and the scan is read. Settings ▸ logs: Ollama's server line shows
+*Expect:* step 2 says 0.40.21. Step 3 answers, and the scan is read. Settings ▸ logs: Ollama's server line shows
 `OLLAMA_NO_CLOUD:true` if its log is kept (else, the PRO 6000's Ollama after its next restart, `/api/show` of a
 `-cloud` model says "ollama cloud is disabled").
 - [ ] Done · Found:

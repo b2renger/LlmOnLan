@@ -312,6 +312,32 @@ test('after an app update the bundled Python is swapped only for a newer pin of 
         'the Python is swapped before pip runs on it');
 });
 
+test('after an app update the bundled Ollama is swapped for the pinned one when older, never for an older one (OLLAMA_UPDATE_PLAN)', () => {
+    const { parseOllamaVersion, cmpVersion, ollamaSwap } = fresh('runtimeManager');
+    // What `ollama --version` printed on 2026-12-04, with no server on its OLLAMA_HOST (0.33.0) and the two-line form.
+    assert.equal(parseOllamaVersion('Warning: could not connect to a running Ollama instance\nWarning: client version is 0.33.0\n'), '0.33.0');
+    assert.equal(parseOllamaVersion('ollama version is 0.40.21\nWarning: client version is 0.33.0\n'), '0.33.0', 'the binary asked about, not the server that answered');
+    assert.equal(parseOllamaVersion('ollama version is 0.40.21\n'), '0.40.21');
+    assert.equal(parseOllamaVersion('something else'), null);
+    assert.ok(cmpVersion('0.40.21', 'v0.40.16') > 0 && cmpVersion('0.33.0', 'v0.40.21') < 0 && cmpVersion('v0.40.21', '0.40.21') === 0);
+    assert.ok(cmpVersion('0.40.3', '0.40.21') < 0, 'numbers, not strings');
+    assert.equal(ollamaSwap('0.33.0', 'v0.40.21'), 'swap', "the PRO 6000's, 2026-12-04");
+    assert.equal(ollamaSwap('0.40.21', 'v0.40.21'), 'current');
+    assert.equal(ollamaSwap('0.41.0', 'v0.40.21'), 'current', 'never back to an older one');
+    assert.equal(ollamaSwap(null, 'v0.40.21'), 'swap', 'one that does not say its version is replaced');
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'installer.ts'), 'utf8');
+    assert.ok(src.indexOf('await repairLitellmVenv()') < src.indexOf('await updateBundledOllama(ollamaModelsEnv())')
+        && src.indexOf('await updateBundledOllama(ollamaModelsEnv())') < src.indexOf('updateSettings({ farmCodeVersion: appVersion })'),
+        "the Ollama is swapped in the refresh, on the farm's own models folder, before the refresh counts as done (a failed one is tried again)");
+    const idx = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'index.ts'), 'utf8');
+    const refresh = idx.indexOf('await refreshFarmCodeIfUpdated(');
+    assert.ok(refresh > 0 && idx.lastIndexOf('await reapStaleFarm();', refresh) > idx.lastIndexOf('if (settings.installed', refresh),
+        "the last run's leftovers are reaped before the refresh: a running Ollama holds the folder the swap renames");
+    const rm = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'runtimeManager.ts'), 'utf8');
+    assert.ok(rm.includes("OLLAMA_HOST: '127.0.0.1:1'"), 'the version is the binary\'s own: no running Ollama answers for it');
+    assert.ok(rm.includes("OLLAMA_NOPRUNE: '1'"), 'the check that serves the farm\'s models folder never prunes it');
+});
+
 (async () => {
     try {
         for (const { name, fn } of tests) {

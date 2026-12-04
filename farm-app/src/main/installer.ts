@@ -24,7 +24,7 @@ import {
     bundledPython, bundledOllamaBin, pythonDir, ollamaDir,
 } from './paths';
 import { loadSettings, updateSettings } from './store';
-import { ensureRuntime, updateBundledPython } from './runtimeManager';
+import { ensureRuntime, updateBundledPython, updateBundledOllama, ollamaUpdateDue } from './runtimeManager';
 import { killTree, findFreePort } from './util';
 import { appendFarmLog } from './farmLog';
 import { copyTree } from './copyTree';
@@ -145,8 +145,12 @@ function writeFarmConfig(adminToken: string, share: boolean, contextLength: numb
 export async function refreshFarmCodeIfUpdated(appVersion: string, onWork?: (message: string) => void): Promise<void> {
     if (!fs.existsSync(lolEntry())) return; // not installed yet — setup will copy it
     if (loadSettings().farmCodeVersion === appVersion) return;
-    // The window says what the wait is (index.ts: the supervisor's announce), only when there is one.
-    if (onWork) onWork('Updating the farm after the app update (LiteLLM, Python): a minute or two…');
+    // The window says what the wait is (index.ts: the supervisor's announce, which takes one message), only when there is
+    // one; the Ollama download, when one is due, is the longest part.
+    const ollamaDue = await ollamaUpdateDue();
+    if (onWork) onWork(ollamaDue
+        ? `Updating the farm after the app update (LiteLLM, Python, and Ollama ${ollamaDue}, a download of up to 1.7 GB): a few minutes…`
+        : 'Updating the farm after the app update (LiteLLM, Python): a minute or two…');
     try {
         copyFarm();
         // The bundled Python's security fixes (RUNTIME_UPDATE_PLAN): a newer build of the same CPython, swapped in while
@@ -159,6 +163,11 @@ export async function refreshFarmCodeIfUpdated(appVersion: string, onWork?: (mes
         // farmCodeVersion as it was, so the next start tries again (the farm starts on the LiteLLM it has).
         const err = await repairLitellmVenv();
         if (err) throw new Error(err);
+        // The pinned Ollama (OLLAMA_UPDATE_PLAN): an installed farm keeps the first one it downloaded otherwise. Checked on
+        // the farm's own models folder before it stays; a failed one leaves the old one and is tried at the next start.
+        const ol = await updateBundledOllama(ollamaModelsEnv());
+        if (!ol.ok) throw new Error(ol.message);
+        if (ol.message) appendFarmLog(`[farm] ${ol.message}\n`);
         updateSettings({ farmCodeVersion: appVersion });
         console.log(`[farm] refreshed farm code to app v${appVersion}`);
     } catch (e) {

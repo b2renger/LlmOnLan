@@ -163,6 +163,15 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   people use it, a seat per client. Open WebUI and the gate cost nothing measurable. The wait is the thinking: half
   the answers' first word at 11–18 s with 10 people, 18–22 s with 20, against 0.2–0.3 s with thinking off (Waiting on
   the owner, 6). Next: *keeps exiting* itself, step 4.
+- **The stack's updates of 2026-12-04** (the owner's yes, 14:10: "1 yes 2 yes … build everything that has to do with
+  updating the stack and tools"): **Electron 45.6.0 → 45.6.1** in both apps (approved 08:45; a security patch);
+  **Ollama v0.40.16 → v0.40.21** for new Farm app installs (the trial: RESULTS ▸ *The Ollama trial*); and
+  **[OLLAMA_UPDATE_PLAN](OLLAMA_UPDATE_PLAN.md)**, an installed farm's Ollama swapped for the pin after an app update.
+  **Built by day 2026-12-04, unreleased:** the suites (farm-app 14 + 3 on Electron 45.6.1, the client's `test:chat`
+  2,036 and the harness 430/430, `safe-storage.js` both ways); the swap run on the compiled code against copies of the
+  PRO 6000's Ollama and of its whole store (its *Built* section), which found one stale `manifests-v2` entry there
+  that hides a model from v0.40.21: a manual step in HUMAN_TESTS **J24** until the owner says whether the app should
+  move such an entry aside itself. Test builds `0.0.58+d1204` and `0.2.24+d1204`; HUMAN_TESTS ★ row 12. **S–M**.
 0. **The class of Tuesday 17 November** ([its plan](CLASS_TEST_2026-11-17.md), owner 2026-11-13): until then, only what
    the 30 students touch and the farm that serves them; no new feature. After the class, the order below resumes.
    *Night n° 5's review* ([SESSION_REVIEW_2026-11-15](../reviews/SESSION_REVIEW_2026-11-15.md)) fixed the sandbox that
@@ -623,22 +632,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   then meets. Removing it at the end (a `--keep` to inspect) has to unlink the client's `sidecar` junction first
   (`test/rehearsal/run.js:298`, `mklink /J` to the released sidecar outside the folder) and prove the sidecar survives.
   **S**. Client tests. Until then, the summary names the night's folder.
-- **Ollama v0.40.16 → v0.40.21** ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md)): Gemma 4's
-  malformed tool calls repaired (#20049) or answered with an error instead of a silent empty turn (#20046), the path
-  of LOL Vibe's agent on an Ollama farm serving gemma4:26b; Qwen4-35B-A3B (v0.40.21). The trial (the owner's yes,
-  2026-12-04 08:45, aimed at v0.40.21 at 11:16, run 11:58–13:35; RESULTS ▸ *The Ollama trial*): the agent 45/45,
-  44/45, 45/45 (v0.40.16's one miss the silent empty turn after a Gemma 4 tool-call parse failure, the fixes' case;
-  none on v0.40.21), the gate, speed and memory within the noise. **The bump is ready by the rules; it waits on the
-  owner's yes** and reaches installed farms only with OLLAMA_UPDATE_PLAN. **S**. Farm app.
 - **LOL Vibe on Gemma 4: dsh refuses its `justification` without `sandbox_permissions`** (the trial of 2026-12-04,
   24–26 failed calls in 45 tasks on every Ollama version; `@deepseek-ai/dsh-sandbox` `validateEscalationArgs`): the
   agent recovers, at the price of steps. Whether LlmOnLan's studio should drop a lone `justification` before dsh sees
   it (compare the fence's fix for Flint's `sandbox_permissions` naming the mode it already runs in, RESULTS ▸ *The
   coding agent: five tasks, Flint vs Qwen3.6*) is a plan to write. **S**. LOL Vibe.
-- **[OLLAMA_UPDATE_PLAN](OLLAMA_UPDATE_PLAN.md): an installed farm gets the pinned Ollama after an app update**
-  (2026-12-04). A pin bump reaches new installs only: the PRO 6000's Farm app still serves Ollama 0.33.0. As the
-  Python's swap: the pinned Ollama unpacked beside, checked, renamed in before the farm starts; the models folder
-  untouched. What Qwen4 on an installed farm's Ollama waits on. **S–M**. Farm app.
 - **The farm panel in the Farm app's Light theme** (review 2026-12-03, pass 3 by night n° 26, L15): the panel
   (`farm/src/admin/index.html`) has one theme, dark; the Farm app's frame has Light and Dark, so in Light a dark panel
   sits in a light frame. A light palette for the panel, following the app's setting (and a browser's), is new work.

@@ -16,7 +16,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as https from 'https';
-import { execFile } from 'child_process';
+import * as http from 'http';
+import * as net from 'net';
+import { execFile, spawn } from 'child_process';
 import { promisify } from 'util';
 import { runtimeRoot, bundledPython, bundledOllamaBin, runtimeInstalled, readRuntimeManifest } from './paths';
 import { DownloadProgress } from './types';
@@ -74,15 +76,17 @@ function httpGet(url: string, redirects = 0): Promise<{ status: number; body: st
 
 // Runtime pins — fleet installs must be REPRODUCIBLE. 'Latest' meant an upstream
 // release day could break every new farm install at once (and did make installs
-// unpredictable across the fleet). ensureRuntime fetches a piece only when it is missing,
-// so an installed farm keeps the Ollama it first downloaded (a box set up before these
-// pins, 2026-08-26, keeps the 'latest' of its day). The Python is the exception: a newer
-// pbs pin of the same CPython reaches installed farms after an app update
+// unpredictable across the fleet). ensureRuntime fetches a piece only when it is missing; after
+// an app update an installed farm's pieces follow the pins: the Ollama is swapped for the
+// pinned release when it is older (updateBundledOllama, OLLAMA_UPDATE_PLAN, 2026-12-04: the
+// PRO 6000's was still 0.33.0), and the Python for a newer pbs build of the same CPython
 // (updateBundledPython, below: its security fixes, RUNTIME_UPDATE_PLAN).
 // If a pinned release disappears (repos do prune), we fall back to latest with a
 // loud log rather than dead-ending the installer.
 const RUNTIME_PINS: Record<string, string> = {
-    'ollama/ollama': 'v0.40.16',
+    // v0.40.21 (the owner's yes, 2026-12-04 14:10): Gemma 4's tool calls repaired (v0.40.20) and Qwen4-35B-A3B; the trial
+    // on gemma4:26b against v0.40.16 and 0.33.0 in RESULTS ▸ *The Ollama trial*.
+    'ollama/ollama': 'v0.40.21',
     // 20261201 (the owner's yes, 2026-12-03): OpenSSL 3.5.9 → 3.5.10, a security patch release (its worst CVE Low), and
     // libffi 3.8.2 (TOOL_UPDATES_2026-12-03), still CPython 3.12.16 (its assets read 2026-12-03). 20261124 brought expat
     // 2.11.0's three security fixes on Linux and macOS (TOOL_UPDATES_2026-11-25); on Windows CPython builds its own expat
@@ -381,5 +385,149 @@ export async function updateBundledPython(venvPythons: string[]): Promise<{ ok: 
         if (!fs.existsSync(cur) && fs.existsSync(prev)) fs.renameSync(prev, cur);
         fs.rmSync(next, { recursive: true, force: true });
         return { ok: false, message: `The bundled Python could not be updated to python-build-standalone ${pin} (${e?.message || e}); the farm keeps the one it has.` };
+    }
+}
+
+// --- the pinned Ollama on an installed farm (OLLAMA_UPDATE_PLAN, owner 2026-12-04) ------------------------------------
+
+const OLLAMA_REPO = 'ollama/ollama';
+
+/** "0.40.21" from `ollama --version`: with no server to ask it prints "Warning: client version is 0.40.21", with one
+ * "ollama version is …" (the server's) and, when they differ, the client line. The client line wins: the binary is what
+ * is asked about. null if neither. */
+export function parseOllamaVersion(out: string): string | null {
+    const m = /client version is\s+v?(\d+(?:\.\d+)+)/i.exec(out) || /ollama version is\s+v?(\d+(?:\.\d+)+)/i.exec(out);
+    return m ? m[1] : null;
+}
+
+/** Dotted versions compared as numbers ("0.40.21" against "v0.33.0"): below 0, 0, above 0. */
+export function cmpVersion(a: string, b: string): number {
+    const pa = a.replace(/^v/, '').split('.').map(Number), pb = b.replace(/^v/, '').split('.').map(Number);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
+    return 0;
+}
+
+/** Swap the bundled Ollama for the pinned release? Never back to an older one; one that does not say its version is. */
+export function ollamaSwap(installed: string | null, pin: string): 'current' | 'swap' {
+    return installed && cmpVersion(installed, pin) >= 0 ? 'current' : 'swap';
+}
+
+/** The binary's own version, asked with OLLAMA_HOST on port 1, where nothing listens: a running Ollama (the desktop
+ * app's, the farm's) never answers in its place. `--version` exits 0 and prints on stdout (0.33.0, 2026-12-04). */
+async function ollamaVersionOf(bin: string): Promise<string | null> {
+    try {
+        const r = await execFileP(bin, ['--version'], { windowsHide: true, timeout: 30000, env: { ...process.env, OLLAMA_HOST: '127.0.0.1:1' } });
+        return parseOllamaVersion(`${r.stdout}\n${r.stderr}`);
+    } catch (e: any) { return parseOllamaVersion(`${e?.stdout || ''}\n${e?.stderr || ''}`); }
+}
+
+const getJson = (url: string): Promise<any> => new Promise((resolve) => {
+    const req = http.get(url, { timeout: 5000 }, (res) => {
+        let body = '';
+        res.on('data', (c) => { body += c; });
+        res.on('end', () => { try { resolve(res.statusCode === 200 ? JSON.parse(body) : null); } catch { resolve(null); } });
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+});
+
+const freePort = (): Promise<number> => new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.once('error', reject);
+    s.listen(0, '127.0.0.1', () => { const p = (s.address() as net.AddressInfo).port; s.close(() => resolve(p)); });
+});
+
+/** `ollama serve` from `bin` for a moment, on a free loopback port, over the farm's models folder (`env`, as
+ * installer.ts ollamaModelsEnv gives it; never pruned here): its version and the models it lists, or nulls. It
+ * loads no model. Stopped, and waited for, before returning: Windows keeps a running .exe's folder from being renamed. */
+async function ollamaServes(bin: string, env: Record<string, string>): Promise<{ version: string | null; models: string[] | null }> {
+    const port = await freePort();
+    const child = spawn(bin, ['serve'], {
+        env: { ...process.env, ...env, OLLAMA_HOST: `127.0.0.1:${port}`, OLLAMA_NOPRUNE: '1', OLLAMA_NO_CLOUD: '1' },
+        windowsHide: true, stdio: 'ignore',
+    });
+    const exited = new Promise<void>((r) => { child.once('exit', () => r()); child.once('error', () => r()); });
+    try {
+        for (let i = 0; i < 60; i++) {
+            await new Promise((r) => setTimeout(r, 500));
+            const v = await getJson(`http://127.0.0.1:${port}/api/version`);
+            if (v?.version) {
+                const t = await getJson(`http://127.0.0.1:${port}/api/tags`);
+                return { version: v.version, models: Array.isArray(t?.models) ? t.models.map((m: any) => String(m.name)) : null };
+            }
+        }
+        return { version: null, models: null };
+    } finally {
+        child.kill();
+        await Promise.race([exited, new Promise((r) => setTimeout(r, 10000))]);
+    }
+}
+
+/** The pinned Ollama's version when the bundled one is older (a swap is due), else null: the window says the download
+ * before it starts (index.ts announces once). */
+export async function ollamaUpdateDue(): Promise<string | null> {
+    const bin = bundledOllamaBin();
+    const rel = path.relative(path.join(runtimeRoot(), 'ollama'), bin);
+    if (!fs.existsSync(bin) || rel.startsWith('..') || path.isAbsolute(rel) || !OLLAMA_FILES[key()]) return null;
+    const pin = RUNTIME_PINS[OLLAMA_REPO];
+    return ollamaSwap(await ollamaVersionOf(bin), pin) === 'swap' ? pin.replace(/^v/, '') : null;
+}
+
+/** After an app update, with the farm stopped (installer.ts refreshFarmCodeIfUpdated): an installed farm keeps the first
+ * Ollama it downloaded (ensureRuntime fetches only a missing one), so the pinned release is unpacked beside it, checked,
+ * and renamed into its place; then it must serve the farm's models folder and list at least the models the old one
+ * listed, or the old one goes back. `ok: false` = try again at the next start; `message` = a line for farm.log. */
+export async function updateBundledOllama(modelsEnv: Record<string, string>): Promise<{ ok: boolean; message?: string }> {
+    const bin = bundledOllamaBin();
+    const root = runtimeRoot();
+    const cur = path.join(root, 'ollama'), next = path.join(root, 'ollama.next'), prev = path.join(root, 'ollama.prev');
+    const rel = path.relative(cur, bin);
+    const file = OLLAMA_FILES[key()];
+    if (!fs.existsSync(bin) || rel.startsWith('..') || path.isAbsolute(rel) || !file) return { ok: true };   // none, or not ours
+    const pin = RUNTIME_PINS[OLLAMA_REPO], want = pin.replace(/^v/, '');
+    const installed = await ollamaVersionOf(bin);
+    if (ollamaSwap(installed, pin) === 'current') return { ok: true };
+    const was = installed || 'a version it did not say';
+    const nextBin = () => findBinary(next, process.platform === 'win32' ? ['ollama.exe'] : ['ollama'], 3);
+    // The pinned build a try before unpacked and checked in vain is kept in ollama.next: the failure is tried again at
+    // every start, and a 1.7 GB download each time would hold the farm's start for minutes.
+    const keptNext = async () => { const b = fs.existsSync(next) ? nextBin() : null; return b && (await ollamaVersionOf(b)) === want ? b : null; };
+    fs.rmSync(prev, { recursive: true, force: true });
+    try {
+        let nb = await keptNext();
+        if (!nb) {
+            fs.rmSync(next, { recursive: true, force: true });
+            await fetchAndExtract(OLLAMA_REPO, file, exactly(file), 'ollama', next);
+            nb = nextBin();
+        }
+        if (!nb) throw new Error('the archive holds no Ollama binary');
+        if (process.platform !== 'win32') { try { fs.chmodSync(nb, 0o755); } catch { /* best-effort */ } }
+        const nv = await ollamaVersionOf(nb);
+        if (nv !== want) throw new Error(`the new binary says ${nv || 'nothing'}, not ${want}`);
+        const before = await ollamaServes(bin, modelsEnv);              // what the farm's folder lists today
+        fs.renameSync(cur, prev);
+        fs.renameSync(next, cur);
+        const newBin = path.join(cur, path.relative(next, nb));
+        const after = await ollamaServes(newBin, modelsEnv);
+        // Every model the old one listed, by name: a model the new one cannot read would be lost to the farm (2026-12-04,
+        // the PRO 6000's store: a `manifests-v2` entry whose config blob is gone hides qwen3.8-27b-iq2xxs from v0.40.21).
+        const lost = after.models === null ? null : (before.models || []).filter((n) => !after.models!.includes(n));
+        if (after.version !== want || lost === null || lost.length) {
+            fs.renameSync(cur, next);
+            fs.renameSync(prev, cur);
+            throw new Error(after.version !== want || lost === null
+                ? `it did not serve the farm's models folder (version ${after.version || 'none'})`
+                : `it does not list ${lost.join(', ')}, which the old one did`);
+        }
+        fs.rmSync(prev, { recursive: true, force: true });
+        writeManifest({ ollama: newBin });
+        return { ok: true, message: `The farm's Ollama is now ${want} (it was ${was}); it lists the ${after.models!.length} model(s) of the farm's folder.` };
+    } catch (e: any) {
+        if (!fs.existsSync(cur) && fs.existsSync(prev)) fs.renameSync(prev, cur);
+        if (!(await keptNext())) fs.rmSync(next, { recursive: true, force: true });
+        // What a failed download or unpack leaves (fetchAndExtract): the archive and the staging folder.
+        fs.rmSync(next + '.stage', { recursive: true, force: true });
+        for (const f of fs.readdirSync(root)) if (f.startsWith('.dl-ollama-')) fs.rmSync(path.join(root, f), { force: true });
+        return { ok: false, message: `The farm's Ollama could not be updated to ${want} (${e?.message || e}); the farm keeps ${was}.` };
     }
 }

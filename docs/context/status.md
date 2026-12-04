@@ -31,7 +31,10 @@ before Enable (review 2026-12-03 pass 3, L12–L14); the Farm app's 5-minute err
 (pressing them starts a still-running farm over); and about 110 in-app sentences of the client, the panel and the
 Farm app corrected to the code (DEVLOG 2026-12-04); a model's Home command can no longer open, set or stop the tilt
 of a cover that does not say it is a blind (a garage door; client). The tracer ran whole on the PRO 6000 on 2026-12-03 (10:28–10:31,
-from a trial root, the Farm app closed; DEVLOG): what is left is the owner's HUMAN_TESTS ★ row 11 (A36, A37).
+from a trial root, the Farm app closed; DEVLOG): what is left is the owner's HUMAN_TESTS ★ row 11 (A36, A37). By day
+on 2026-12-04 (the owner's yes, 14:10): Electron 45.6.1 in both apps (a security patch); the Farm app's Ollama pin
+v0.40.16 → v0.40.21 (the trial: RESULTS ▸ *The Ollama trial*), and an installed farm's Ollama swapped for the pin after
+an app update ([OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md); the PRO 6000's is 0.33.0): HUMAN_TESTS ★ row 12.
 
 **Deployed (owner, 2026-11-16 morning):** farm-v0.0.54 on the PRO 6000 (vLLM, Qwen3.6; it reads 0.0.54 at 10:31) and on
 one of the two Sparks; client v0.2.18 on the PRO 6000 and a Windows laptop. The owner: "everything looks good". The
