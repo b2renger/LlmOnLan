@@ -2445,16 +2445,18 @@ minutes plus a 227 MB download. *Was:* new (2026-12-01).
 ### J24 ★ The Farm app update swaps this farm's Ollama 0.33.0 for v0.40.21, every model kept
 *Proves:* [OLLAMA_UPDATE_PLAN](plans/OLLAMA_UPDATE_PLAN.md) on the farm people use: after an app update the farm's own
 Ollama (0.33.0, from its first install) is replaced by the pinned v0.40.21, checked on the farm's models folder first;
+the broken `manifests-v2` entry this farm's folder holds is moved aside by the app (the owner's yes, 2026-12-04 16:57);
 and the Farm app on Electron 45.6.1. Checked without you (DEVLOG 2026-12-04 by day): the swap on the compiled code, on
 a copy of this farm's Ollama and a copy of `F:\LlmOnLan\ollama` (10 models, 127 GB); all 10 load and answer on
-v0.40.21 and then again on 0.33.0; the page reader 5/5 on both; a failed swap leaves 0.33.0 and keeps the download.
-**Found on that copy, hence step 1:** v0.40.21 cannot see `qwen3.8-27b-iq2xxs:latest` because of one stale entry in
-`manifests-v2` (its file in `blobs` is gone), so without step 3 the update keeps 0.33.0 and says so in `farm.log`.
-*Needs:* the test build `farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (114 MB, 2026-12-04 14:57, sha256
-`cabd49a13ad142a545c424a36880fcd15bb03fb757bafaf3c6595be44886889f`; it carries everything farm-v0.0.58+day1203b had),
-the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop and start, about 2 minutes, plus the
-1.74 GB download, about 2.5 minutes at the 11 MB/s measured that day, and the check, under a minute). *Was:* new
-(2026-12-04).
+v0.40.21 and then again on 0.33.0; the page reader 5/5 on both; a failed swap leaves 0.33.0 and keeps the download;
+the move-aside on a copy of the broken entry itself (qwen3.8-27b-iq2xxs: v0.40.21 cannot see the model while its
+`manifests-v2` entry names a file that is gone from `blobs`).
+*Needs:* `LlmOnLan-Farm-Setup-0.0.59.exe` from the release
+[farm-v0.0.59](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.59) (the Farm app does not update itself:
+its window's **Check for updates** points there); the PRO 6000 **outside a lesson**: the farm is down about 6 minutes
+(vLLM's stop and start, about 2 minutes, plus the 1.74 GB download, about 2.5 minutes at the 11 MB/s measured that
+day, and the check, under a minute). *Was:* new (2026-12-04); step 3 (a move by hand) removed the same day, the app
+does it.
 1. **Before (3 min).** Open the panel and note the engine and model (vLLM, Qwen3.6), the preset, the password, the
    plugins that are on, and the Ollama section's models (10 on 2026-12-04: gemma4:12b, granite4.2:8b and :30b,
    nemotron-3.5-lightning:30b, ornith:35b, ornith-1.5:35b, qwen3.8:latest, qwen3.8-27b-iq2xxs:latest and the two
@@ -2462,25 +2464,21 @@ the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop
    the farm uses any Ollama that already answers on port 11434, and you would be testing that one.
 2. **Quit the Farm app:** close its window (on Windows that quits it, `index.ts:114`), and wait until it is gone from
    the taskbar (it stops the farm and vLLM first: up to a minute).
-3. **Move the stale entry aside** (it is one 1.2 kB file; the model keeps its other, whole entry). In PowerShell:
-   ```
-   New-Item -ItemType Directory -Force F:\LlmOnLan\ollama-aside | Out-Null
-   Move-Item F:\LlmOnLan\ollama\manifests-v2\ollama.com\library\qwen3.8-27b-iq2xxs F:\LlmOnLan\ollama-aside\
-   ```
-4. **Install:** run `LlmOnLan-Farm-Setup-0.0.58+d1204.exe`; it opens the Farm app when done.
-5. **Watch the window:** *Updating the farm after the app update (LiteLLM, Python, and Ollama 0.40.21, a download of
+3. **Install:** run `LlmOnLan-Farm-Setup-0.0.59.exe`; it opens the Farm app when done.
+4. **Watch the window:** *Updating the farm after the app update (LiteLLM, Python, and Ollama 0.40.21, a download of
    up to 1.7 GB): a few minutes…*, then the farm's usual start (vLLM's two minutes).
-6. **Check, in PowerShell** once the panel says the farm is ready:
+5. **Check, in PowerShell** once the panel says the farm is ready:
    ```
    curl.exe -s http://127.0.0.1:11434/api/version
    Select-String -Path "$env:APPDATA\LlmOnLan Farm\farm.log" -Pattern "farm's Ollama" | Select-Object -Last 1
    Get-ChildItem "$env:APPDATA\LlmOnLan Farm\farm-runtime" | Select-Object Name
+   Get-ChildItem -Recurse -File F:\LlmOnLan\ollama-aside | Select-Object FullName
    ```
-7. **The panel:** the same engine, model, preset, password and plugins as in step 1; the Ollama section lists the same
+6. **The panel:** the same engine, model, preset, password and plugins as in step 1; the Ollama section lists the same
    10 models.
-8. **From a laptop:** a chat (Qwen3.6 on vLLM answers); then a scanned page or a photo of a printed page attached to
+7. **From a laptop:** a chat (Qwen3.6 on vLLM answers); then a scanned page or a photo of a printed page attached to
    a chat, and a question about it (document reading runs gemma4:12b on the new Ollama).
-9. *Optional, at a quiet moment (it changes what the farm serves for everyone, about 1 hour with the download):*
+8. *Optional, at a quiet moment (it changes what the farm serves for everyone, about 1 hour with the download):*
    Qwen4 for a few people, as the owner asked on 2026-12-04 (11:16). In the panel's Ollama section type
    `qwen4:35b-a3b` in the download field ▸ **Download** (about 36 GB; vLLM keeps serving meanwhile). Then
    **Serve with Ollama** (vLLM stops; the farm's Ollama default, gemma4:12b, serves until the next click), and on the
@@ -2489,24 +2487,26 @@ the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop
    v0.40.21*), not a class. Back: the vLLM section ▸ **Serve with vLLM**. The session did not run this from the panel.
 
 *Expect:*
-- **Step 6:** `{"version":"0.40.21"}`; the log line *[farm] The farm's Ollama is now 0.40.21 (it was 0.33.0); it lists
-  the 10 model(s) of the farm's folder.*; the folder holds `ollama`, `python` and `runtime.json`, and no `ollama.next`
-  or `ollama.prev`.
-- **Steps 7–8:** as before the update; the scan is read.
-- **If step 6 shows 0.33.0:** the farm runs on 0.33.0 as before (nothing is lost), and `farm.log` has *The farm's Ollama
+- **Step 5:** `{"version":"0.40.21"}`; the log line *[farm] The farm's Ollama is now 0.40.21 (it was 0.33.0); it lists
+  the 10 model(s) of the farm's folder. Moved aside into F:\LlmOnLan\ollama-aside, as Ollama 0.40.21 would read them
+  and skip their model (…): manifests-v2/ollama.com/library/qwen3.8-27b-iq2xxs/latest.*; the runtime folder holds
+  `ollama`, `python` and `runtime.json`, and no `ollama.next` or `ollama.prev`; the aside folder holds one file,
+  `F:\LlmOnLan\ollama-aside\manifests-v2\ollama.com\library\qwen3.8-27b-iq2xxs\latest` (1.2 kB).
+- **Steps 6–7:** as before the update; the scan is read.
+- **If step 5 shows 0.33.0:** the farm runs on 0.33.0 as before (nothing is lost), and `farm.log` has *The farm's Ollama
   could not be updated to 0.40.21 (…); the farm runs 0.33.0.* with the reason: copy that line into *Found*. The update
   is tried again at each start of the Farm app, without a second download (the new Ollama waits in
   `farm-runtime\ollama.next`). *it does not list X, which the old one did* names a model whose store entry v0.40.21
-  cannot read, as step 3's was.
+  cannot read and the app did not move (it moves only an entry whose model has a whole `manifests/` entry).
 - **To go back to 0.33.0** (only if something is wrong): quit the Farm app; in PowerShell
   `Rename-Item "$env:APPDATA\LlmOnLan Farm\farm-runtime\ollama" ollama-0.40.21`; put 0.33.0 in its place: unzip
   `ollama-windows-amd64.zip` from https://github.com/ollama/ollama/releases/tag/v0.33.0 into
   `%APPDATA%\LlmOnLan Farm\farm-runtime\ollama` (`ollama.exe` and `lib` directly inside), or copy the session's copy of
   this farm's own (the chat message of 2026-12-04 gives its path; a scratch folder, so it may be gone). Start the Farm
   app. 0.33.0 read and ran all 10 models after v0.40.21 had (on the session's copy, pruning on as the farm runs). A
-  model downloaded on v0.40.21 (step 9's qwen4) is still listed by 0.33.0 but needs v0.40.21 to run; a model made on
-  v0.40.21 with `ollama create` is not listed by 0.33.0 (its files stay). The app does not swap again until its next
-  update.
+  model downloaded on v0.40.21 (step 8's qwen4) is still listed by 0.33.0 but needs v0.40.21 to run; a model made on
+  v0.40.21 with `ollama create` is not listed by 0.33.0 (its files stay). The moved entry can stay where it is (0.33.0
+  never reads `manifests-v2`). The app does not swap again until its next update.
 - [ ] Done · Found:
 
 ## K. A Windows test box with an RTX card (not production)

@@ -1,7 +1,7 @@
 # OLLAMA_UPDATE_PLAN: an installed farm gets the pinned Ollama after an app update
 
-**Status: approved by the owner, 2026-12-04 (14:10, "1 yes 2 yes": the pin to v0.40.21 and this plan). Built the same
-day, on `main`, not released (*Built*, below).** Size **S–M**. Farm app only.
+**Status: approved by the owner, 2026-12-04 (14:10, "1 yes 2 yes": the pin to v0.40.21 and this plan; 16:57, the
+broken entry moved aside by the app). Built the same day; released in farm-v0.0.59 (*Built*, below).** Size **S–M**. Farm app only.
 
 ## Why
 
@@ -95,8 +95,22 @@ v0.40.21, and an old models folder opened by the new Ollama (the trial's folder 
   checked), so 0.33.0 still lists it (to run it is another matter: qwen4 came in v0.40.21). A model **made** on
   v0.40.21 (`ollama create`) gets a `manifests-v2` entry only, so 0.33.0 does not list it; its files stay, and
   v0.40.21 lists it again.
-- **Not done, the owner's call:** the Farm app moving such an entry aside by itself (it would touch the models folder,
-  which this plan leaves alone): for now a step in HUMAN_TESTS J24. A question in the chat, 2026-12-04.
+- **The broken entry moved aside by the app** (the owner's yes, 2026-12-04 16:57; built the same evening):
+  `staleV2Entries` and `moveAsideStaleV2` in `runtimeManager.ts`, run in the swap once the new binary has said its
+  version, before the old one's listing, and **only in the farm's own models folder** (`storage.dir`'s: not a
+  `storage.ollama` folder the farm did not make, nor Ollama's own, which the desktop app shares; there the check still
+  names the model and the swap waits). An entry is moved when it is a plain manifest (config and layers, as
+  `ollama create` writes) naming a blob that is missing, its `manifests/` twin names blobs that are all there at
+  their sizes, and every blob the entry names is missing or named by the twin, so the prune (on, in a `storage.dir`
+  folder) has nothing to delete after it. A manifest list (what a download writes) is never judged: it names builds for
+  other runners that are not downloaded (`mlx`). The twin: the same path, or `ollama.com/…` as
+  `registry.ollama.ai/…`. It goes to `<store>-aside/manifests-v2/…` (`F:LlmOnLanollama-aside` here), never
+  deleted, and `farm.log`'s line names it. Tests: `supervisor.test.js` (eight entries: the PRO 6000's case and an
+  `hf.co` one moved; a list with a missing `mlx` child, one with no twin, a twin missing a layer, a twin cut short, an
+  entry naming a blob only it names, a whole one: left), and the compiled swap on a scratch store holding a copy of the
+  broken entry itself with its blobs (9.6 GB, from F:) and qwen4's list (2026-12-04 17:05): moved, swap 0.33.0 →
+  0.40.21 in 13.8 s, both models listed, qwen4's list left. Not checked: how v0.40.21 names an `hf.co` model in
+  `manifests-v2` (none on F:; a naming not seen finds no twin, and the entry stays).
 - **Not checked:** the Farm app's window during the swap (a person: HUMAN_TESTS J24); macOS and Linux (the same code
   path, `OLLAMA_FILES`; v0.40.21 is unmeasured on the Spark's linux-arm64); a store that v0.40.21 converts (a legacy
   GGUF that needs Ollama's patches: 0.40 converts it on first run and an Ollama below 0.40 cannot read it, DEVLOG

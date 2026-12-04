@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-04 (16:57–17:10) — The owner's go: client v0.2.25 released; the Farm app moves a broken `manifests-v2` entry aside itself (by day)
+
+The owner, 16:57: "1 yes 2 yes 3 yes 4 yes / push new releases for farm and client, update the human_tests.md"
+(DECISIONS, the same time).
+
+- **Client v0.2.25**: `npm run release:patch` in `shell/` at 17:02, after `git ls-remote --tags` showed no local tag
+  missing from origin (the script pushes `--follow-tags`). It carries the 20 client commits since v0.2.24 (the SVG
+  tracer, night n° 25's review fixes, the text corrections, Electron 45.6.0 then 45.6.1), each tested on `main` before.
+- **The move-aside (question 1):** `staleV2Entries` + `moveAsideStaleV2` (`farm-app/src/main/runtimeManager.ts`), in
+  `updateBundledOllama` after the new binary's version check and before the old one's listing, in the farm's own
+  models folder only (`OLLAMA_MODELS` without `OLLAMA_NOPRUNE`, i.e. `storage.dir`'s). The advisor's conditions, all
+  read from the stores: a plain v2 manifest only (a download's v2 entry is a *list* naming an `mlx` build that is never
+  downloaded: qwen4's and gemma4:12b's both reference a digest absent from `blobs/`, so "a blob is missing" alone would
+  have moved every downloaded model's entry); the twin under `manifests/` whole (sizes too); and every blob the entry
+  names either missing or named by the twin (a `storage.dir` farm runs Ollama with the prune on, so an entry naming a
+  blob of its own would cost that blob). Host mapping `ollama.com` ↔ `registry.ollama.ai` (both seen on F: and in
+  `~/.ollama/models`); `hf.co` assumed the same path on both sides (not seen in v2; a different naming finds no twin and
+  leaves the entry). `supervisor.test.js`: 15 + 3 passed. The compiled swap on `store-q1` (scratch): the real broken
+  entry and its 6 blobs copied from F: by `store-subset.js` (read-only there), qwen4's v1 entry and list hard-linked
+  from the scratch store; the farm's 0.33.0 from the scratch backup, GitHub's v0.40.21 zip served locally: *The farm's
+  Ollama is now 0.40.21 (it was 0.33.0); it lists the 2 model(s) … Moved aside into …store-q1-aside …:
+  manifests-v2/ollama.com/library/qwen3.8-27b-iq2xxs/latest.* in 13.8 s (17:05); qwen4's list stayed.
+- HUMAN_TESTS J24 rewritten for farm-v0.0.59: its step 3 (the move by hand) is gone, step 5 expects the moved file.
+
 ## 2026-12-04 (14:10–14:48) — The stack's updates: Electron 45.6.1, Ollama v0.40.21, and the swap that brings it to an installed farm (by day, the owner's yes)
 
 The owner, 14:10: "1 yes 2 yes … we should build everything that has to do with updating the stack and tools. And let

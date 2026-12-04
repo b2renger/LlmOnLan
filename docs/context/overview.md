@@ -42,7 +42,7 @@
    After the copy, still before the farm starts: the bundled Python swapped for a newer pin's build of the same CPython
    (`updateBundledPython`, RUNTIME_UPDATE_PLAN, farm-v0.0.56), then LiteLLM's pins by pip (J18), then the bundled
    Ollama swapped for the pinned one when older, checked on the farm's models folder or put back (`updateBundledOllama`,
-   OLLAMA_UPDATE_PLAN, on `main` since 2026-12-04). Before it, a farm kept the Ollama it first downloaded.
+   OLLAMA_UPDATE_PLAN, farm-v0.0.59), a broken `manifests-v2` entry of the farm's own folder moved aside first. Before it, a farm kept the Ollama it first downloaded.
    Released on `farm-v*` tags as GitHub prereleases (Windows x64, macOS arm64, Linux arm64 AppImage). No
    electron-updater: the app looks for a newer `farm-v*` release (at launch when enabled, or on demand) and
    opens its download page; **installing is manual**. **No GitHub API in the hot paths** (2026-11-10, v0.2.17 and farm-v0.0.53):

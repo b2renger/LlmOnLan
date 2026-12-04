@@ -463,6 +463,56 @@ async function ollamaServes(bin: string, env: Record<string, string>): Promise<{
     }
 }
 
+/** The `manifests-v2` entries of a models folder that hide their model from Ollama 0.40+ although the model's
+ * `manifests/` entry is whole (the PRO 6000's store, 2026-12-04: qwen3.8-27b-iq2xxs, made on the farm; v0.40.21 reads the
+ * v2 entry first, finds its config blob gone, and skips the model). An entry is one when: it is a plain manifest (a
+ * config and layers, as `ollama create` writes), a blob it names is missing, its twin in `manifests/` names blobs that
+ * are all there at their sizes, and every blob it names is missing or named by the twin too, so that moving it leaves no
+ * blob for Ollama's prune to delete. ponytail: a manifest list (what a download writes) is never judged: it names
+ * builds for other runners that are not downloaded (mlx), so a missing one is normal. The twin is looked for at the same
+ * path, and `ollama.com/…` in v2 as `registry.ollama.ai/…` in v1 (both seen, 2026-12-04); a naming not seen finds no
+ * twin, and its entry stays. Paths relative to `manifests-v2`, with `/`. */
+export function staleV2Entries(store: string): string[] {
+    const v2 = path.join(store, 'manifests-v2');
+    if (!fs.existsSync(v2)) return [];
+    const blob = (d: unknown) => (typeof d === 'string' && /^sha256:[0-9a-f]{64}$/.test(d) ? path.join(store, 'blobs', d.replace(':', '-')) : null);
+    const exists = (p: any) => { const b = blob(p?.digest); return !!b && fs.existsSync(b); };
+    const whole = (p: any) => { const b = blob(p?.digest); try { return !!b && (typeof p.size !== 'number' || fs.statSync(b).size === p.size); } catch { return false; } };
+    const parts = (f: string): any[] | null => {
+        try { const m = JSON.parse(fs.readFileSync(f, 'utf8')); return m?.config && Array.isArray(m.layers) ? [m.config, ...m.layers] : null; } catch { return null; }
+    };
+    const out: string[] = [];
+    for (const rel of fs.readdirSync(v2, { recursive: true }) as string[]) {
+        const f = path.join(v2, rel);
+        if (!fs.statSync(f).isFile()) continue;
+        const own = parts(f);
+        if (!own || own.every(whole)) continue;                     // a list, unreadable, or whole: left as it is
+        const r = rel.split(path.sep).join('/');
+        const [host, ...rest] = r.split('/');
+        const twin = [r, ...(host === 'ollama.com' ? [['registry.ollama.ai', ...rest].join('/')] : [])]
+            .map((t) => parts(path.join(store, 'manifests', ...t.split('/')))).find(Boolean);
+        if (!twin || !twin.every(whole)) continue;
+        const named = new Set(twin.map((p) => p.digest));
+        if (own.every((p) => !exists(p) || named.has(p.digest))) out.push(r);
+    }
+    return out;
+}
+
+/** staleV2Entries' entries moved to `<store>-aside/manifests-v2/…`, beside the store on its own disk (a rename), never
+ * deleted; a name already there gets the time after it. */
+export function moveAsideStaleV2(store: string): { moved: string[]; to: string } {
+    const to = store.replace(/[\\/]+$/, '') + '-aside';
+    const moved: string[] = [];
+    for (const r of staleV2Entries(store)) {
+        let dst = path.join(to, 'manifests-v2', ...r.split('/'));
+        if (fs.existsSync(dst)) dst += `.${Date.now()}`;
+        fs.mkdirSync(path.dirname(dst), { recursive: true });
+        fs.renameSync(path.join(store, 'manifests-v2', ...r.split('/')), dst);
+        moved.push(r);
+    }
+    return { moved, to };
+}
+
 /** The pinned Ollama's version when the bundled one is older (a swap is due), else null: the window says the download
  * before it starts (index.ts announces once). */
 export async function ollamaUpdateDue(): Promise<string | null> {
@@ -496,6 +546,11 @@ export async function updateBundledOllama(modelsEnv: Record<string, string>): Pr
     // The pinned build a try before unpacked and checked in vain is kept in ollama.next: the failure is tried again at
     // every start, and a 1.7 GB download each time would hold the farm's start for minutes.
     const keptNext = async () => { const b = fs.existsSync(next) ? nextBin() : null; return b && (await ollamaVersionOf(b)) === want ? b : null; };
+    // A broken `manifests-v2` entry is moved aside in the farm's own models folder only (storage.dir's; the owner's yes,
+    // 2026-12-04 16:57). ollamaModelsEnv gives NOPRUNE exactly to a folder the farm did not make, and nothing for
+    // Ollama's own (the desktop app's too): there the check below names the model the new one would lose, as before.
+    const own = modelsEnv.OLLAMA_MODELS && !modelsEnv.OLLAMA_NOPRUNE ? modelsEnv.OLLAMA_MODELS : null;
+    let aside = '';
     fs.rmSync(prev, { recursive: true, force: true });
     try {
         let nb = await keptNext();
@@ -508,6 +563,10 @@ export async function updateBundledOllama(modelsEnv: Record<string, string>): Pr
         if (process.platform !== 'win32') { try { fs.chmodSync(nb, 0o755); } catch { /* best-effort */ } }
         const nv = await ollamaVersionOf(nb);
         if (nv !== want) throw new Error(`the new binary says ${nv || 'nothing'}, not ${want}`);
+        if (own) {
+            const a = moveAsideStaleV2(own);
+            if (a.moved.length) aside = ` Moved aside into ${a.to}, as Ollama ${want} would read them and skip their model (a blob they name is missing; each model's manifests/ entry is whole): ${a.moved.map((r) => `manifests-v2/${r}`).join(', ')}.`;
+        }
         const before = await ollamaServes(bin, modelsEnv);              // what the farm's folder lists today
         fs.renameSync(cur, prev);
         fs.renameSync(next, cur);
@@ -525,7 +584,7 @@ export async function updateBundledOllama(modelsEnv: Record<string, string>): Pr
         }
         fs.rmSync(prev, { recursive: true, force: true });
         writeManifest({ ollama: newBin });
-        return { ok: true, message: `The farm's Ollama is now ${want} (it was ${was}); it lists the ${after.models!.length} model(s) of the farm's folder.` };
+        return { ok: true, message: `The farm's Ollama is now ${want} (it was ${was}); it lists the ${after.models!.length} model(s) of the farm's folder.${aside}` };
     } catch (e: any) {
         if (!fs.existsSync(cur) && fs.existsSync(prev)) fs.renameSync(prev, cur);
         if (!(await keptNext())) fs.rmSync(next, { recursive: true, force: true });
@@ -534,6 +593,6 @@ export async function updateBundledOllama(modelsEnv: Record<string, string>): Pr
         for (const f of fs.readdirSync(root)) if (f.startsWith('.dl-ollama-')) fs.rmSync(path.join(root, f), { force: true });
         // Said from what is in place now, not assumed: a rename back that failed leaves the new one there.
         const now = (await ollamaVersionOf(bin)) || 'a version it did not say';
-        return { ok: false, message: `The farm's Ollama could not be updated to ${want} (${e?.message || e}); the farm runs ${now}.` };
+        return { ok: false, message: `The farm's Ollama could not be updated to ${want} (${e?.message || e}); the farm runs ${now}.${aside}` };
     }
 }

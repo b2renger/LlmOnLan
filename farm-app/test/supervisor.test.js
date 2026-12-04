@@ -338,6 +338,62 @@ test('after an app update the bundled Ollama is swapped for the pinned one when 
     assert.ok(rm.includes("OLLAMA_NOPRUNE: '1'"), 'the check that serves the farm\'s models folder never prunes it');
 });
 
+test("a broken manifests-v2 entry is moved aside only when its manifests/ twin is whole and nothing is left to prune (the owner's yes, 2026-12-04 16:57)", () => {
+    const { staleV2Entries, moveAsideStaleV2 } = fresh('runtimeManager');
+    const store = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-olstore-'));
+    try {
+        const d = (c) => `sha256:${c.repeat(64)}`;
+        const put = (rel, obj) => { const f = path.join(store, ...rel.split('/')); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(obj)); };
+        const blob = (c, size) => { fs.mkdirSync(path.join(store, 'blobs'), { recursive: true }); fs.writeFileSync(path.join(store, 'blobs', `sha256-${c.repeat(64)}`), 'x'.repeat(size)); };
+        const man = (cfg, ...layers) => ({ schemaVersion: 2, config: { digest: d(cfg), size: 3 }, layers: layers.map((l) => ({ digest: d(l), size: 5 })) });
+        blob('1', 3); blob('2', 5); blob('3', 5); blob('4', 5); blob('6', 3);
+        // a: the PRO 6000's case. v2 names a config that is gone and the layer its v1 twin names; v1 is whole.
+        put('manifests-v2/ollama.com/library/a/latest', man('9', '2'));
+        put('manifests/registry.ollama.ai/library/a/latest', man('1', '2'));
+        // b: a manifest list (a download), one child never downloaded (mlx): normal, left alone.
+        put('manifests-v2/ollama.com/library/b/latest', { schemaVersion: 2, mediaType: 'application/vnd.ollama.manifest.list.v2+json', manifests: [{ digest: d('6') }, { digest: d('8') }] });
+        put('manifests/registry.ollama.ai/library/b/latest', man('6', '2'));
+        // c: broken, no twin in manifests/ (made on 0.40+): left, the swap's check names it.
+        put('manifests-v2/ollama.com/library/c/latest', man('9', '2'));
+        // d: broken, its twin misses a layer: left.
+        put('manifests-v2/ollama.com/library/d/latest', man('9', '2'));
+        put('manifests/registry.ollama.ai/library/d/latest', man('1', '2', '7'));
+        // e: broken, but it names a blob that is there and its twin does not (4): moving it would let the prune delete it. Left.
+        put('manifests-v2/ollama.com/library/e/latest', man('9', '2', '4'));
+        put('manifests/registry.ollama.ai/library/e/latest', man('1', '2'));
+        // f: whole, both sides: left.
+        put('manifests-v2/ollama.com/library/f/latest', man('1', '3'));
+        put('manifests/registry.ollama.ai/library/f/latest', man('1', '3'));
+        // g: a twin whose layer is there at another size (cut short): not whole, left.
+        put('manifests-v2/ollama.com/library/g/latest', man('9', '2'));
+        put('manifests/registry.ollama.ai/library/g/latest', { ...man('1'), layers: [{ digest: d('2'), size: 6 }] });
+        // h: another host, the same path on both sides (hf.co): moved like a.
+        put('manifests-v2/hf.co/u/m/q4', man('9', '3'));
+        put('manifests/hf.co/u/m/q4', man('1', '3'));
+        assert.deepEqual(staleV2Entries(store).sort(), ['hf.co/u/m/q4', 'ollama.com/library/a/latest']);
+        const r = moveAsideStaleV2(store);
+        assert.equal(r.to, `${store}-aside`);
+        assert.deepEqual(r.moved.sort(), ['hf.co/u/m/q4', 'ollama.com/library/a/latest']);
+        assert.ok(!fs.existsSync(path.join(store, 'manifests-v2', 'ollama.com', 'library', 'a', 'latest')));
+        assert.ok(fs.existsSync(path.join(`${store}-aside`, 'manifests-v2', 'ollama.com', 'library', 'a', 'latest')), 'moved, never deleted');
+        assert.ok(fs.existsSync(path.join(store, 'manifests', 'registry.ollama.ai', 'library', 'a', 'latest')), 'the twin stays');
+        assert.equal(fs.readdirSync(path.join(store, 'blobs')).length, 5, 'no blob touched');
+        assert.deepEqual(staleV2Entries(store), [], 'a second run finds nothing');
+        assert.deepEqual(staleV2Entries(path.join(store, 'none')), [], 'a folder with no manifests-v2');
+        // A second entry of the same name, moved later, is kept beside the first.
+        put('manifests-v2/ollama.com/library/a/latest', man('9', '2'));
+        assert.deepEqual(moveAsideStaleV2(store).moved, ['ollama.com/library/a/latest']);
+        assert.equal(fs.readdirSync(path.join(`${store}-aside`, 'manifests-v2', 'ollama.com', 'library', 'a')).length, 2);
+        const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'runtimeManager.ts'), 'utf8');
+        assert.ok(/const own = modelsEnv\.OLLAMA_MODELS && !modelsEnv\.OLLAMA_NOPRUNE/.test(src)
+            && src.indexOf('moveAsideStaleV2(own)') < src.indexOf('const before = await ollamaServes('),
+            "only in the farm's own folder (storage.dir's: not storage.ollama, not Ollama's own), before the old one's listing");
+    } finally {
+        fs.rmSync(store, { recursive: true, force: true });
+        fs.rmSync(`${store}-aside`, { recursive: true, force: true });
+    }
+});
+
 (async () => {
     try {
         for (const { name, fn } of tests) {

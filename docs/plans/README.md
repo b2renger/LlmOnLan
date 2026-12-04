@@ -170,8 +170,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   **Built by day 2026-12-04, unreleased:** the suites (farm-app 14 + 3 on Electron 45.6.1, the client's `test:chat`
   2,036 and the harness 430/430, `safe-storage.js` both ways); the swap run on the compiled code against copies of the
   PRO 6000's Ollama and of its whole store (its *Built* section), which found one stale `manifests-v2` entry there
-  that hides a model from v0.40.21: a manual step in HUMAN_TESTS **J24** until the owner says whether the app should
-  move such an entry aside itself. Test builds `0.0.58+d1204` and `0.2.24+d1204`; HUMAN_TESTS ★ row 12. **S–M**.
+  that hides a model from v0.40.21; the app moves such an entry aside itself (the owner's yes, 16:57; the plan's
+  *Built*). Released the same day: client v0.2.25 and farm-v0.0.59 (the owner's go, 16:57); HUMAN_TESTS **J24**. **S–M**.
 0. **The class of Tuesday 17 November** ([its plan](CLASS_TEST_2026-11-17.md), owner 2026-11-13): until then, only what
    the 30 students touch and the farm that serves them; no new feature. After the class, the order below resumes.
    *Night n° 5's review* ([SESSION_REVIEW_2026-11-15](../reviews/SESSION_REVIEW_2026-11-15.md)) fixed the sandbox that
