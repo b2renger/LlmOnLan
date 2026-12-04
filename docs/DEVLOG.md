@@ -68,6 +68,12 @@ commit so the history records that a feature was tested + documented before it w
   Not findings, checked: the 227 MB download is a measured size the code does not hold; the pip flags sit in the
   sentence about the Farm app, the only path that passes them; `lol down` stops the beacon through the `lol up` it
   ends. Not checked by anyone: measurements and dates, `serve.sh`'s and `status.sh`'s internals, the shell's side.
+  `farm/README.md`'s tracer paragraph now says the switch stays on for the restart (2026-12-03's fix).
+- **The class rehearsal (02:37–02:41),** 2 clients, 3 min, the scratch Ollama on 11500 (qwen3:0.6b), n° 24's unpacked
+  v0.2.23 sidecar (Open WebUI 0.13.3; nothing under `sidecar/` changed since): **0 farm moves, no *keeps exiting*,
+  `sealHeard` empty**; ready at 54.4 / 36.8 s, first chats at 39.8 / 37.7 s, level with n° 25's first run (52.4 / 36.6,
+  39.2 / 37.9). `docs/spike/results/rehearsal-2026-12-040141-2c.json`. One run only: each leaves its folder in `%TEMP%`
+  (`lol-rehearsal-B3ylqm`, 666 MB; plans ▸ 4).
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

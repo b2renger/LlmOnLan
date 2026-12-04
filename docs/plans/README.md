@@ -604,6 +604,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **The class rehearsal cleans up after itself** (night n° 26): each run leaves its `lol-rehearsal-*` folder in
+  `%TEMP%` (666 MB on 2026-12-04: two farms' copies, two clients' data), one a night, which the owner's `%TEMP%` sweep
+  then meets. Removing it at the end (a `--keep` to inspect) has to unlink the client's `sidecar` junction first
+  (`test/rehearsal/run.js:298`, `mklink /J` to the released sidecar outside the folder) and prove the sidecar survives.
+  **S**. Client tests. Until then, the summary names the night's folder.
 - **Ollama v0.40.16 → v0.40.20** ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md)): Gemma 4's
   malformed tool calls repaired (#20049) or answered with an error instead of a silent empty turn (#20046), the path
   of LOL Vibe's agent on an Ollama farm serving gemma4:26b. First a trial: the agent's tasks (`docs/spike/ide/run.js`)
