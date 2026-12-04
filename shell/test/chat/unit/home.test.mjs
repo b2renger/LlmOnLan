@@ -35,8 +35,9 @@ const STATES = () => [
 const SERVICES = [
   { domain: 'light', services: { turn_on: { fields: { brightness_pct: {}, advanced_fields: { collapsed: true, fields: { transition: {} } } } }, turn_off: { fields: {} }, toggle: { fields: {} } } },
   { domain: 'lock', services: { lock: {}, unlock: {}, open: {} } },
-  { domain: 'cover', services: { open_cover: {}, close_cover: {}, toggle: {}, set_cover_position: {} } },
-  { domain: 'alarm_control_panel', services: { alarm_arm_away: {}, alarm_disarm: {}, alarm_trigger: {} } },
+  // The never-list's domains with every service a real Home Assistant lists for them (the demo home, 2026-12-04).
+  { domain: 'cover', services: { open_cover: {}, close_cover: {}, set_cover_position: {}, stop_cover: {}, toggle: {}, open_cover_tilt: {}, close_cover_tilt: {}, stop_cover_tilt: {}, set_cover_tilt_position: {}, toggle_cover_tilt: {} } },
+  { domain: 'alarm_control_panel', services: { alarm_disarm: {}, alarm_arm_home: {}, alarm_arm_away: {}, alarm_arm_night: {}, alarm_arm_vacation: {}, alarm_arm_custom_bypass: {}, alarm_trigger: {} } },
   { domain: 'update', services: { install: {} } },
   // Home Assistant registers one service PER SCRIPT beside turn_on (the review's blocker, 2026-09-30).
   { domain: 'script', services: { turn_on: {}, turn_off: {}, toggle: {}, reload: {}, unlock_front_door: {} } },
@@ -126,6 +127,27 @@ export default (test) => {
     const siren = { entity_id: 'siren.x', attributes: {} };
     assert.ok(H.neverByModel(siren, 'turn_on'));
     assert.equal(H.neverByModel(siren, 'turn_off'), null, 'a model may silence a siren');
+  });
+
+  test('home: against every service a real Home Assistant lists, a model may only lock, arm, silence, close (2026-12-04)', () => {
+    // The services of the never-list's domains as the demo Home Assistant lists them (its /api/services, 2026-12-04):
+    // the list is per domain, whatever a device supports, so a garage door is offered its tilt too.
+    const REAL = {
+      lock: ['unlock', 'lock', 'open'],
+      alarm_control_panel: ['alarm_disarm', 'alarm_arm_home', 'alarm_arm_away', 'alarm_arm_night', 'alarm_arm_vacation', 'alarm_arm_custom_bypass', 'alarm_trigger'],
+      siren: ['turn_on', 'turn_off', 'toggle'],
+      valve: ['open_valve', 'close_valve', 'set_valve_position', 'stop_valve', 'toggle'],
+      cover: ['open_cover', 'close_cover', 'set_cover_position', 'stop_cover', 'toggle', 'open_cover_tilt', 'close_cover_tilt', 'stop_cover_tilt', 'set_cover_tilt_position', 'toggle_cover_tilt'],
+    };
+    const may = (/** @type {string} */ id, /** @type {any} */ attributes = {}) => REAL[/** @type {keyof typeof REAL} */ (id.split('.')[0])].filter((a) => H.allowedAction({ entity_id: id, attributes }, a));
+    assert.deepEqual(may('lock.front_door'), ['lock']);
+    assert.deepEqual(may('alarm_control_panel.security'), ['alarm_arm_home', 'alarm_arm_away', 'alarm_arm_night', 'alarm_arm_vacation', 'alarm_arm_custom_bypass']);
+    assert.deepEqual(may('siren.hall'), ['turn_off']);
+    assert.deepEqual(may('valve.water'), ['close_valve']);
+    for (const dc of ['garage', 'door', 'gate', undefined]) {
+      assert.deepEqual(may('cover.x', dc ? { device_class: dc } : {}), ['close_cover', 'close_cover_tilt'], `a ${dc || 'cover that does not say what it is'} only closes, its tilt too`);
+    }
+    assert.deepEqual(may('cover.b', { device_class: 'blind' }), REAL.cover, 'a blind does everything');
   });
 
   test('home: only the allowlisted actions — never a per-script service, scene.apply, play_media or an inherited name', () => {

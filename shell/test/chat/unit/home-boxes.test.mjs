@@ -35,9 +35,10 @@ const SERVICES = [
   { domain: 'light', services: { turn_on: { fields: { brightness_pct: {} } }, turn_off: {}, toggle: {} } },
   { domain: 'switch', services: { turn_on: {}, turn_off: {}, toggle: {} } },
   { domain: 'lock', services: { lock: {}, unlock: {}, open: {} } },
-  // A real Home Assistant registers every cover service on the domain, tilt included, whatever a device supports.
-  { domain: 'cover', services: { open_cover: {}, close_cover: {}, toggle: {}, open_cover_tilt: {}, close_cover_tilt: {}, toggle_cover_tilt: {}, set_cover_tilt_position: {}, stop_cover_tilt: {} } },
-  { domain: 'valve', services: { open_valve: {}, close_valve: {} } },
+  // A real Home Assistant registers every cover service on the domain, tilt included, whatever a device supports
+  // (the never-list's domains below list what the demo home lists, 2026-12-04).
+  { domain: 'cover', services: { open_cover: {}, close_cover: {}, set_cover_position: {}, stop_cover: {}, toggle: {}, open_cover_tilt: {}, close_cover_tilt: {}, stop_cover_tilt: {}, set_cover_tilt_position: {}, toggle_cover_tilt: {} } },
+  { domain: 'valve', services: { open_valve: {}, close_valve: {}, set_valve_position: {}, stop_valve: {}, toggle: {} } },
   { domain: 'weather', services: { get_forecasts: {} } },
 ];
 

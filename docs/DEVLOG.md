@@ -200,7 +200,7 @@ commit so the history records that a feature was tested + documented before it w
     `open_cover_tilt` on that garage: refused by LlmOnLan, the garage unmoved. With the rule undone it fails: the
     command reached Home Assistant, which refused it only because this demo garage has no tilt (400). Passed with the
     rule; the file put back and rebuilt.
-- **HUMAN_TESTS Part 2's open tests (the farm, J to Q) checked against the code (04:29–04:34),** four explorers (40
+- **HUMAN_TESTS Part 2's open tests (the farm, J to Q) checked against the code (04:29–04:33),** four explorers (40
   tests neither ★ nor ticked), every finding checked here: about 20 steps corrected. The Farm app has **no tray and no
   Quit control**: closing its window quits it, stopping the farm first (J5, J16, J19, N3, and the J19 script's own
   message); its Settings has **Open data & logs folder**, not a logs view, and vLLM's log is in the panel (J16);
@@ -210,6 +210,13 @@ commit so the history records that a feature was tested + documented before it w
   (K18); the presets card's *changed by hand* wording (Q5); speech to text's first install ~1 GB (J9). Not
   findings: J2 already marks its wording an open question; Q5's Gemma 4 12B on vLLM has no IDE profile, so the
   client does ask the farm's 32,768 (the explorer read Ollama's name). Part 1 and Part 2 together: about 45 steps.
+- **Every never-rule against a real home (04:34–04:37):** with the demo Home Assistant up again, a script ran the
+  client's own `allowedAction` (the build) over every lock, alarm, siren, valve, cover, climate, fan, humidifier,
+  vacuum, switch, button and water heater of the home, against the services the home lists: a lock may only lock, an
+  alarm only arm, a siren only go off, a valve only close, and every cover that does not say it is a blind only
+  close (its tilt too). The two unit fakes listed fewer services than a real home (cover without stop or tilt, alarm
+  without four arms, valve with two of five): they now list the real ones, and a new unit test holds the table against
+  them. Client `npm run test:chat` **2036 passed**, lint 0. The demo home stopped, nothing left in WSL.
 - **CLASS_SHEETS, COMPUTER_DEBUG_LOG, BEFORE_TUESDAY, docs/README (03:53–03:57),** one explorer: the class sheet's
   panel label *Automatic — 24, measured on this card* and its farm version (its *1. hello, farm* was right: the shelf
   row reads `{n}. {title}`, *Lesson N — title* is an open lesson's head; changed at 03:57 on a misread, put back 04:22); the debug log's
