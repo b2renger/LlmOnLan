@@ -41,12 +41,21 @@ nothing newer), vLLM 0.34.0 (measured, no gain), LiteLLM, pbs and Node (current)
   all 10 models load and answer on v0.40.21 and then on 0.33.0, the store unchanged (nothing converted or written).
   The check now compares names, so `farm.log` says which model it would lose. Moving such an entry aside is the
   owner's call (the plan leaves the models folder alone): a step in HUMAN_TESTS J24 meanwhile.
+- **With pruning on, as the farm runs** (the advisor, 14:50: every run above had `OLLAMA_NOPRUNE=1`; `lol up` starts a
+  `storage.dir` farm's Ollama without it, `storage.js` `ollamaEnv`, PID 38804's parent `cmd /c "ollama serve"`): on the
+  copy, a start of v0.40.21 and a start of 0.33.0 each left the store unchanged. `ollama create` on v0.40.21 writes a
+  `manifests-v2` entry only, which 0.33.0 does not list; 0.33.0 deleted none of its blobs, at its start or after an
+  `ollama rm`. So how the stale entry's blob went is **not known** (first written here as 0.33.0's prune: wrong). A
+  download on v0.40.21 writes both entries, the v1 reaching every blob (qwen4's and gemma4:12b's, checked).
+- **Two more changes from the advisor's read:** a failed swap's line says the version that runs after it (asked, not
+  assumed: a rename back that fails would leave the new one), and a start that finds the pin in place removes a left
+  `ollama.next` or `ollama.prev` (run: a leftover `ollama.prev` gone at the second start, 0.0 s).
 - **The page reader on v0.40.21:** the farm's `OCRProcessor` on a page of five facts, 5/5 on every run on both versions
   (cold 7.8 s vs 8.9 s; warm 4.8–12.7 s vs 6.6–29 s, the GPU shared with the live vLLM). A small screenshot of the
   panel was misread by both versions alike (model names, a word or two): gemma4:12b's limit on small text, not the
   version's.
-- **Test builds** (not released): `farm-app/dist/LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (14:46, sha256 `d4978bfd…`: the
-  pin, the swap, the kept build, the name check, the reap order; `resources/farm` without config, venv or runtime
+- **Test builds** (not released): `farm-app/dist/LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (14:57, sha256 `cabd49a1…`: the
+  pin, the swap, the kept build, the name check, the reap order, the line from what runs; `resources/farm` without config, venv or runtime
   files) and `shell/dist/LlmOnLan-Setup-0.2.24+d1204-windows-x64.exe` (14:18, sha256 `84d44174…`). HUMAN_TESTS ★ row
   12, **J24** (written step by step, with the way back), K17 on v0.40.21.
 - **Not run:** the swap inside an installed Farm app's window (J24); macOS and Linux (the same code path); a store that

@@ -60,7 +60,11 @@ v0.40.21, and an old models folder opened by the new Ollama (the trial's folder 
   and it reads the same thing a start would (the binary runs and reads the store). Also added, from the scratch run: a
   pinned build that fails its check stays in `ollama.next`. The failure is tried again at every start (as the Python's
   is), and a 1.7 GB download each time would hold every start for minutes. The next try reuses it. A failed download or
-  unpack leaves nothing (the `.dl-ollama-*` archive and the staging folder are removed).
+  unpack leaves nothing (the `.dl-ollama-*` archive and the staging folder are removed). The failure's line says the
+  version that runs after it, asked, not assumed (a rename back that fails would leave the new one), and a start that
+  finds the pinned version in place removes any `ollama.next` or `ollama.prev` left beside it. The last run's
+  leftovers are reaped before the refresh (`index.ts`): an installer that force-closes the app skips `lol down`, and a
+  running Ollama holds the folder the swap renames.
 - **Tests:** `farm-app/test/supervisor.test.js` (the decision: older → swap, same or newer → nothing, never back to an
   older one, an unreadable version → swap; both forms of `--version`; the source order in the refresh). On this
   Windows box, on the compiled code with a scratch `userData` holding a copy of the PRO 6000's Ollama 0.33.0 and a copy
@@ -77,14 +81,20 @@ v0.40.21, and an old models folder opened by the new Ollama (the trial's folder 
   models: `qwen3.8-27b-iq2xxs:latest` (made on the farm, with a draft layer) has an entry in `manifests-v2/` (dated
   2026-10-13) whose config blob `sha256-f38483d8…` is not in `blobs/`, on F: as well. v0.40.21 reads that entry first
   and skips the model (*could not load model to describe it … file not found*); 0.33.0 reads the older `manifests/`
-  entry, which is whole. How the blob went is not proven: likely an Ollama ≥ 0.40 wrote the v2 entry, then the farm's
-  0.33.0, which knows nothing of `manifests-v2` and runs without `OLLAMA_NOPRUNE` on a `storage.dir` farm
-  (`installer.ts` `ollamaModelsEnv`), pruned the blob only that entry used. **With that one `manifests-v2` folder moved
-  aside** (the v1 entry left as it is): both versions list 10; the swap passes (5.1 s with the build kept from the try
-  before); every one of the 10 models loads and answers on v0.40.21 (the two with a draft layer and the two Hugging
-  Face GGUFs included), then again on 0.33.0 from the same folder; the store's files unchanged throughout (nothing
-  converted, nothing written). The check was changed from a count to names on this finding, so `farm.log` says
-  *it does not list qwen3.8-27b-iq2xxs:latest, which the old one did*.
+  entry, which is whole. How the blob went is not known: 0.33.0 with pruning on (as `lol up` runs it on a
+  `storage.dir` farm, `storage.js` `ollamaEnv`: no `OLLAMA_NOPRUNE`) deleted no blob that only a v2 entry used, at its
+  start or after an `ollama rm` (tested on the copy). **With that one `manifests-v2` folder moved aside** (the v1 entry
+  left as it is): both versions list 10; the swap passes (5.1 s with the build kept from the try before); every one of
+  the 10 models loads and answers on v0.40.21 (the two with a draft layer and the two Hugging Face GGUFs included),
+  then again on 0.33.0 from the same folder; the store's files unchanged throughout (nothing converted, nothing
+  written), and again with pruning on, as the farm runs, for a start of each version. The check was changed from a
+  count to names on this finding, so `farm.log` says *it does not list qwen3.8-27b-iq2xxs:latest, which the old one
+  did*.
+- **The way back to 0.33.0 after v0.40.21 has been used** (the copy, pruning on): a model **downloaded** on v0.40.21
+  gets an entry in both `manifests/` and `manifests-v2/`, the first reaching every blob (qwen4's and gemma4:12b's,
+  checked), so 0.33.0 still lists it (to run it is another matter: qwen4 came in v0.40.21). A model **made** on
+  v0.40.21 (`ollama create`) gets a `manifests-v2` entry only, so 0.33.0 does not list it; its files stay, and
+  v0.40.21 lists it again.
 - **Not done, the owner's call:** the Farm app moving such an entry aside by itself (it would touch the models folder,
   which this plan leaves alone): for now a step in HUMAN_TESTS J24. A question in the chat, 2026-12-04.
 - **Not checked:** the Farm app's window during the swap (a person: HUMAN_TESTS J24); macOS and Linux (the same code

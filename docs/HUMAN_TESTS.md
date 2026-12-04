@@ -2449,9 +2449,9 @@ and the Farm app on Electron 45.6.1. Checked without you (DEVLOG 2026-12-04 by d
 a copy of this farm's Ollama and a copy of `F:\LlmOnLan\ollama` (10 models, 127 GB); all 10 load and answer on
 v0.40.21 and then again on 0.33.0; the page reader 5/5 on both; a failed swap leaves 0.33.0 and keeps the download.
 **Found on that copy, hence step 1:** v0.40.21 cannot see `qwen3.8-27b-iq2xxs:latest` because of one stale entry in
-`manifests-v2` (its file in `blobs` is gone), so without step 1 the update keeps 0.33.0 and says so in `farm.log`.
-*Needs:* the test build `farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (114 MB, 2026-12-04 14:46, sha256
-`d4978bfd50b64d52ef5f2002f525840ed17d8d7d5d4e43561941930d1023c315`; it carries everything farm-v0.0.58+day1203b had),
+`manifests-v2` (its file in `blobs` is gone), so without step 3 the update keeps 0.33.0 and says so in `farm.log`.
+*Needs:* the test build `farm-app\dist\LlmOnLan-Farm-Setup-0.0.58+d1204.exe` (114 MB, 2026-12-04 14:57, sha256
+`cabd49a13ad142a545c424a36880fcd15bb03fb757bafaf3c6595be44886889f`; it carries everything farm-v0.0.58+day1203b had),
 the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop and start, about 2 minutes, plus the
 1.74 GB download, about 2.5 minutes at the 11 MB/s measured that day, and the check, under a minute). *Was:* new
 (2026-12-04).
@@ -2482,7 +2482,8 @@ the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop
 9. *Optional, at a quiet moment (it changes what the farm serves for everyone, about 1 hour with the download):*
    Qwen4 for a few people, as the owner asked on 2026-12-04 (11:16). In the panel's Ollama section type
    `qwen4:35b-a3b` in the download field ▸ **Download** (about 36 GB; vLLM keeps serving meanwhile). Then
-   **Serve with Ollama** (vLLM stops), and on the qwen4:35b-a3b row **Make default**. A chat and LOL Vibe's coding
+   **Serve with Ollama** (vLLM stops; the farm's Ollama default, gemma4:12b, serves until the next click), and on the
+   qwen4:35b-a3b row **Make default**. A chat and LOL Vibe's coding
    agent from a laptop. On Ollama it served 2 people at once on 2026-12-04 (RESULTS ▸ *Qwen4-35B-A3B on Ollama
    v0.40.21*), not a class. Back: the vLLM section ▸ **Serve with vLLM**. The session did not run this from the panel.
 
@@ -2492,7 +2493,7 @@ the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop
   or `ollama.prev`.
 - **Steps 7–8:** as before the update; the scan is read.
 - **If step 6 shows 0.33.0:** the farm runs on 0.33.0 as before (nothing is lost), and `farm.log` has *The farm's Ollama
-  could not be updated to 0.40.21 (…); the farm keeps 0.33.0.* with the reason: copy that line into *Found*. The update
+  could not be updated to 0.40.21 (…); the farm runs 0.33.0.* with the reason: copy that line into *Found*. The update
   is tried again at each start of the Farm app, without a second download (the new Ollama waits in
   `farm-runtime\ollama.next`). *it does not list X, which the old one did* names a model whose store entry v0.40.21
   cannot read, as step 3's was.
@@ -2501,8 +2502,10 @@ the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop
   `ollama-windows-amd64.zip` from https://github.com/ollama/ollama/releases/tag/v0.33.0 into
   `%APPDATA%\LlmOnLan Farm\farm-runtime\ollama` (`ollama.exe` and `lib` directly inside), or copy the session's copy of
   this farm's own (the chat message of 2026-12-04 gives its path; a scratch folder, so it may be gone). Start the Farm
-  app. 0.33.0 read and ran all 10 models after v0.40.21 had (on the session's copy). The app does not swap again until
-  its next update.
+  app. 0.33.0 read and ran all 10 models after v0.40.21 had (on the session's copy, pruning on as the farm runs). A
+  model downloaded on v0.40.21 (step 9's qwen4) is still listed by 0.33.0 but needs v0.40.21 to run; a model made on
+  v0.40.21 with `ollama create` is not listed by 0.33.0 (its files stay). The app does not swap again until its next
+  update.
 - [ ] Done · Found:
 
 ## K. A Windows test box with an RTX card (not production)

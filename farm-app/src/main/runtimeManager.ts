@@ -486,7 +486,11 @@ export async function updateBundledOllama(modelsEnv: Record<string, string>): Pr
     if (!fs.existsSync(bin) || rel.startsWith('..') || path.isAbsolute(rel) || !file) return { ok: true };   // none, or not ours
     const pin = RUNTIME_PINS[OLLAMA_REPO], want = pin.replace(/^v/, '');
     const installed = await ollamaVersionOf(bin);
-    if (ollamaSwap(installed, pin) === 'current') return { ok: true };
+    if (ollamaSwap(installed, pin) === 'current') {
+        // What a swap whose own rename back failed may have left beside it (2 GB each).
+        for (const d of [next, prev]) fs.rmSync(d, { recursive: true, force: true });
+        return { ok: true };
+    }
     const was = installed || 'a version it did not say';
     const nextBin = () => findBinary(next, process.platform === 'win32' ? ['ollama.exe'] : ['ollama'], 3);
     // The pinned build a try before unpacked and checked in vain is kept in ollama.next: the failure is tried again at
@@ -528,6 +532,8 @@ export async function updateBundledOllama(modelsEnv: Record<string, string>): Pr
         // What a failed download or unpack leaves (fetchAndExtract): the archive and the staging folder.
         fs.rmSync(next + '.stage', { recursive: true, force: true });
         for (const f of fs.readdirSync(root)) if (f.startsWith('.dl-ollama-')) fs.rmSync(path.join(root, f), { force: true });
-        return { ok: false, message: `The farm's Ollama could not be updated to ${want} (${e?.message || e}); the farm keeps ${was}.` };
+        // Said from what is in place now, not assumed: a rename back that failed leaves the new one there.
+        const now = (await ollamaVersionOf(bin)) || 'a version it did not say';
+        return { ok: false, message: `The farm's Ollama could not be updated to ${want} (${e?.message || e}); the farm runs ${now}.` };
     }
 }
