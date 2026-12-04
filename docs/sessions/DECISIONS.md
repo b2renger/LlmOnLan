@@ -11,6 +11,18 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-04, the chat (16:57).** The four questions after the stack's updates: **"1 yes 2 yes 3 yes 4 yes"**, then:
+  "push new releases for farm and client, update the human_tests.md there is a lot of outdated information in it."
+  1. **The Farm app moves a broken `manifests-v2` entry aside by itself** during the Ollama swap, when the model's
+     `manifests/` entry is whole: logged in `farm.log`, moved into a folder beside the store, never deleted
+     ([OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md)).
+  2. A night session may **trial llama.cpp b12973** against the pin b12774 (document search's vectors and the stop
+     button checked, as for b12774).
+  3. A night session may **read the coding agent's 0.2.x releases** (dsh; the pin is 0.1.7-rc.2) **and write a plan**,
+     no code.
+  4. A session may **write a plan for the coding agent's refused lone `justification` calls** on Gemma 4, the plan only.
+  5. **The go for a release of both apps**, from `main` (client v0.2.25, Farm app farm-v0.0.59), the same day.
+  6. HUMAN_TESTS is brought up to date: what is outdated in it goes.
 - **2026-12-04, the chat (14:10).** The Ollama trial's two questions: **"1 yes 2 yes"**, then: "We can work now. I will
   probably have time to test, we should build everything that has to do with updating the stack and tools. And let
   me know the details steps I need to test."
