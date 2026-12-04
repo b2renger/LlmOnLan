@@ -83,7 +83,9 @@ v0.40.21, and an old models folder opened by the new Ollama (the trial's folder 
   and skips the model (*could not load model to describe it … file not found*); 0.33.0 reads the older `manifests/`
   entry, which is whole. How the blob went is not known: 0.33.0 with pruning on (as `lol up` runs it on a
   `storage.dir` farm, `storage.js` `ollamaEnv`: no `OLLAMA_NOPRUNE`) deleted no blob that only a v2 entry used, at its
-  start or after an `ollama rm` (tested on the copy). **With that one `manifests-v2` folder moved aside** (the v1 entry
+  start or after an `ollama rm` (tested on the copy). A lead, not checked: the entry is dated 2026-10-13, the day the
+  store moved to F: and the farm pointed the Ollama desktop app's model location at it (HUMAN_TESTS Part 4 ▸ O1), so
+  a newer desktop app may have written it. **With that one `manifests-v2` folder moved aside** (the v1 entry
   left as it is): both versions list 10; the swap passes (5.1 s with the build kept from the try before); every one of
   the 10 models loads and answers on v0.40.21 (the two with a draft layer and the two Hugging Face GGUFs included),
   then again on 0.33.0 from the same folder; the store's files unchanged throughout (nothing converted, nothing
@@ -98,8 +100,10 @@ v0.40.21, and an old models folder opened by the new Ollama (the trial's folder 
 - **The broken entry moved aside by the app** (the owner's yes, 2026-12-04 16:57; built the same evening):
   `staleV2Entries` and `moveAsideStaleV2` in `runtimeManager.ts`, run in the swap once the new binary has said its
   version, before the old one's listing, and **only in the farm's own models folder** (`storage.dir`'s: not a
-  `storage.ollama` folder the farm did not make, nor Ollama's own, which the desktop app shares; there the check still
-  names the model and the swap waits). An entry is moved when it is a plain manifest (config and layers, as
+  `storage.ollama` folder the farm did not make, nor Ollama's default folder; there the check still names the model and
+  the swap waits). The farm's own folder can be the desktop app's too: on the PRO 6000 the farm set the app's model
+  location to it (O1). The move is harmless to that app: 0.33.0 never reads `manifests-v2`, and a newer Ollama reads
+  the whole `manifests/` entry in its place. An entry is moved when it is a plain manifest (config and layers, as
   `ollama create` writes) naming a blob that is missing, its `manifests/` twin names blobs that are all there at
   their sizes, and every blob the entry names is missing or named by the twin, so the prune (on, in a `storage.dir`
   folder) has nothing to delete after it. A manifest list (what a download writes) is never judged: it names builds for

@@ -39,7 +39,7 @@ a test that sets one seat, kills an engine or restarts the farm on production wh
 | # | Where | Tests | Time | Why first |
 |---|---|---|---|---|
 | 1 | The PRO 6000, outside a lesson | **J24**: install farm-v0.0.59 over the farm's `0.0.58+day1203b` | about 15 min; the farm down about 6 | the update swaps the farm's Ollama 0.33.0 for v0.40.21 and moves its one broken store entry aside first: run by the sessions on copies of this farm's Ollama and store, never in an installed app; Electron 45.6.1 |
-| 2 | A Windows laptop on v0.2.24 (or a `0.2.24+…` test build) | **C1** (the update to v0.2.25), then a chat, one reply from LOL Vibe's coding agent in a project, and a token the client keeps: Preferences ▸ Home Assistant still linked, or a GitHub push from a project | about 10 min | two Electron bumps since v0.2.24 (45.5.0 → 45.6.1, a security patch); the tokens are sealed by the OS and must still open (`safe-storage.js` passed both ways, run by the session) |
+| 2 | A Windows laptop on v0.2.24 (or a `0.2.24+…` test build) | **First, on v0.2.24, before you close it:** save a token it seals, if none is saved yet (a GitHub token: a project's **History** tab ▸ *GitHub (or any git server over https)* ▸ **Save token**, then **Push**; or Preferences ▸ Home Assistant ▸ **Link**), and check it works; the client installs v0.2.25 when it closes, so this comes before. Then **C1** (the update to v0.2.25), a chat, one reply from LOL Vibe's coding agent in a project, and the same token without typing it again (the push, or Home Assistant still linked) | about 15 min | two Electron bumps since v0.2.24 (45.5.0 → 45.6.1, a security patch); the tokens are sealed by the OS and must still open (`safe-storage.js` passed both ways, run by the session) |
 | 3 | The PRO 6000 and a laptop | **A36**: the Trace box and the farm's SVG tracer | about 20 min; ComfyUI closed, 6.7 GB to download | the panel's switch on the live farm and a farm restart with it on, never run by a person; fixed after your run of 2026-12-03 |
 | 4 | A laptop, a Google Sheet or Excel | **A37**, its second part (*Again, on …*) | 3 min | the paste fix of 2026-12-03 (a picture inside pasted HTML) |
 | 5 | A laptop, outside "Do not disturb" hours; Blender 5.1+ | **A35**, **A31** | about 15 min | from v0.2.24 (2026-12-02), not run yet |
@@ -440,7 +440,7 @@ move to the async calls, and Electron 45.6.0 and 45.6.1, were measured without a
 (`shell/test/safe-storage.js`, DEVLOG 2026-11-26 00:21 and 2026-12-04); not on a Mac.
 - [x] **Done in part, 2026-11-27 (the owner, `0.2.21+n18`):** the first start's time is acceptable. Step 4 was not
   run: no GitHub token or Home Assistant link was saved yet (Home Assistant is not set up).
-- [ ] Step 4 on v0.2.25 (★ run-first row 2 does it) · Found:
+- [ ] Step 4 on v0.2.25 (★ run-first row 2 does it: the token saved on v0.2.24 before its last close) · Found:
 
 ### A31 ★ The Blender tools speak to Blender Lab's MCP extension (rewritten 2026-11-28)
 *Proves:*
