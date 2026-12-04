@@ -2013,3 +2013,32 @@ the sampling; a photo is slow (17–110 s here, against 1.3–2.6 s for a drawin
 blocker (`NGramPerReqLogitsProcessor`, 35 tokens in a window of 128), which might make one setting fit both, was
 stopped by the guard at 16:21:23 before any result: ComfyUI had started beside the farm and the card's free memory fell
 to 8,436 MiB. Not measured yet. Files: `results/svg-trace-2026-12-02/r*-*.jpg`, `run-real.jsonl`.
+
+# Qwen4-35B-A3B on Ollama v0.40.21 (RTX PRO 6000, by day, 2026-12-04)
+
+The first test of the model the owner expects to replace Qwen3.6 (2026-12-04 08:56). The model, its engines and what
+the results mean: [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md). **Engine:** Ollama v0.40.21 from the session's
+scratch folder on 127.0.0.1:11500 (2 seats, q8_0 KV, flash attention, as the farm sets it), `qwen4:35b-a3b` (Q4_K_M,
+36 GB); every request through a scratch farm's gate and LiteLLM (`main`). The Farm app's farm was down (stopped at
+08:47, before the test); the GPU was the test's alone.
+
+| What | Qwen4-35B-A3B (Ollama, Q4_K_M) | Qwen3.6 35B-A3B (the farm's vLLM, NVFP4) |
+|---|---|---|
+| Context | 1,048,576 a seat, 2 seats, 66 GB of the card | 64k a seat as the farm runs it |
+| One person | 108 tok/s (short chat), 99 tok/s at 3.3k, first token 2.1 s | 187 tok/s |
+| Two at once (chat, 3.3k) | 60 tok/s each, 97 in all, first token ≤ 2.8 s | (serves 64 people at 64k) |
+| The gate (28), thinking off / on | **27/28 / 27/28**, 7,439 / 16,740 tokens | 28/28 / 26–27/28, 10,633 / 76–89k tokens |
+| The coding agent (5 × 3, room 8192, fence on) | **15/15**, 0 of 95 tool calls failed, 42 s a task | 11/15, 21 of 126 failed, 21 s a task |
+| A picture (`dashboard.png`) | right, 10 s | — |
+| French (`fr_probe.py`, thinking on) | 5/5 French, 0 English; tool call right; one slip: *document实物* | not run with this probe |
+
+- **The misses.** Gate off: `math_modpow` (said 12; 7^2026 mod 13 is 4). Gate on: `code_eval_expr` (its parser
+  recurses without end). Coding agent: none; the five checks ran what it left, as for every model.
+- **Thinking:** the gate's off reached it (0 reasoning characters through the farm). `fr_probe.py` asks off only with
+  `chat_template_kwargs`, which the farm's Ollama route drops (LiteLLM maps `think`), so its five answers thought.
+- **Ollama's slots** (its log): a conversation that lands on the other slot reprocesses its whole prompt (*forcing
+  full prompt re-processing … hybrid/recurrent memory*); checkpoints of 71.5 MiB keep the rest.
+- **The download:** the pull stalled at 95 % (under 1 MB/s for ~40 min); a second `ollama pull` resumed at 9 MB/s.
+- Files: `results/qwen4-35b-a3b-ollama-q4km-think-{off,on}__quality__*.json`,
+  `results/qwen4-35b-a3b-ollama-q4km__fr_probe.json`, `results/qwen4-35b-a3b-ollama-q4km__ide-5x3.jsonl`,
+  `results/qwen4-35b-a3b-ollama-q4km__bench__chat__think-off__20261204-102948.json`.

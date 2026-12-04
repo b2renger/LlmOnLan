@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-04 (08:45–10:40) — Qwen4-35B-A3B, first test: Ollama v0.40.21 on the PRO 6000 (by day, the owner's ask)
+
+The owner, 08:45: "I want to test it as soon as possible … We have no class or no charge right now, so lets do it
+now !"; 08:56: probe Qwen4's support regularly, "this model will probably replace 3.6 in a very near future". Written
+down: DECISIONS (both), the `lol-session` skill's *Qwen4 watch*, a line in the plans' *2. Next*,
+[QWEN4_2026-12-04](research/QWEN4_2026-12-04.md) (the model, its engines, the vendor's PRO 6000 numbers, our results).
+
+- **The rig.** Ollama v0.40.21 (released 03:20 UTC that night; our pin is v0.40.16; v0.40.21 is the release that adds the model)
+  unzipped in the session's scratch folder, serving on 127.0.0.1:11500 with its own models folder and the farm's
+  settings; a scratch farm (the `lol-scratch-farm` skill's config, model `qwen4:35b-a3b`) in front. The Farm app's farm
+  was found down at 09:55: its log ends on a clean *Farm stopped* at 08:47, before the test (not the session's doing);
+  it is started again after.
+- **The pull** (36 GB, 08:51–10:07): stuck at 95 % under 1 MB/s for ~40 minutes, bytes on disk not moving; stopping
+  the `ollama pull` client and running it again resumed from the partial file at 9 MB/s.
+- **The results** (RESULTS ▸ *Qwen4-35B-A3B on Ollama v0.40.21*): 1M context for each of 2 seats in 66 GB; 108 tok/s for
+  one person, 60 each for two; the gate 27/28 off and 27/28 on with 16,740 tokens (Qwen3.6: 76–89k); **the coding
+  agent 15/15, 0 failed tool calls of 95** (Qwen3.6 11/15); a picture read right; French 5/5 with one slip into
+  Chinese (*document实物*). Ollama's llama.cpp slots reprocess a whole prompt when a conversation changes slot (hybrid
+  attention).
+- **Found:** `fr_probe.py` asks for thinking off only with `chat_template_kwargs`, which the farm's Ollama route does not
+  pass (LiteLLM maps `think` there; `spike_bench.py` sends both), so its run here thought. Not fixed (a probe, not the
+  product); noted in RESULTS.
+- **The vLLM PR** (#71659) was approved by 10:20, not merged; no vLLM release serves the model. The capacity test that
+  would decide the replacement waits on it.
+
 ## 2026-12-04 (02:00) — Night n° 26: the farm panel seen as an operator sees it (the review's pass 3), three fixes
 
 **The objective** (n° 25's *Next*): a scratch farm's panel, card by card, in
