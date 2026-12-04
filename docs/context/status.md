@@ -3,11 +3,11 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-02) — released: client `v0.2.24` (OWUI `0.13.3`, Electron 45) · Farm app `farm-v0.0.58`
+## Build status (2026-12-04) — released: client `v0.2.25` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.59`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
@@ -16,7 +16,9 @@
 
 **Client v0.2.25 and Farm app farm-v0.0.59** (2026-12-04, by day, cut by the session on the owner's go of 16:57,
 "push new releases for farm and client"; tags 17:02 and 17:08; the Farm app's three builds green by 17:14, a
-prerelease of 10 files, Electron 45.6.1 in its Windows build's log): everything below, which was on `main`, plus the
+prerelease of 10 files; the client's six jobs green by 17:40, 27 files as v0.2.24, `/releases/latest` = v0.2.25,
+the four update feeds at 0.2.25, the sidecar manifest unchanged (Open WebUI 0.13.3, bundle rev 2: an update downloads
+no Open WebUI); Electron 45.6.1 in both Windows builds' logs): everything below, which was on `main`, plus the
 Ollama swap's move-aside (the owner's yes of 16:57: a broken `manifests-v2` entry of the farm's own models folder moved
 to `<folder>-aside` before the check, OLLAMA_UPDATE_PLAN ▸ *Built*). What a person runs first: HUMAN_TESTS ▸ *★ Run
 first* (J24, C1 with a chat, LOL Vibe and a kept token, A36, A37, A35, A31, L5).
