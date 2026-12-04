@@ -246,6 +246,14 @@ export default [
                 h.eq(refused.state, 'error');
                 h.assert(/^Never from LlmOnLan: unlock or open a lock/.test(String(refused.error)), `refused: ${refused.error}`);
                 h.eq((await ha('/api/states/lock.front_door')).state, 'locked', 'the door stays locked');
+                // … nor through a garage's tilt: Home Assistant lists the tilt actions for every cover (2026-12-04).
+                const garageBefore = (await ha('/api/states/cover.garage_door')).state;
+                await h.computer.set(cmd, { entity: 'cover.garage_door', name: 'Garage Door', action: 'open_cover_tilt' });
+                await play(h, go);
+                const tilt = await part(h, cmd);
+                h.eq(tilt.state, 'error');
+                h.assert(/^Never from LlmOnLan: open a door, a gate or a garage/.test(String(tilt.error)), `refused: ${tilt.error}`);
+                h.eq((await ha('/api/states/cover.garage_door')).state, garageBefore, 'the garage did not move');
 
                 // Panic: a dry run again.
                 await h.computer.set(cmd, { entity: 'light.bed_light', name: 'Bed Light', action: 'turn_off' });
