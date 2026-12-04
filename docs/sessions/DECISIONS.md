@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-04, the chat (14:10).** The Ollama trial's two questions: **"1 yes 2 yes"**, then: "We can work now. I will
+  probably have time to test, we should build everything that has to do with updating the stack and tools. And let
+  me know the details steps I need to test."
+  1. The Farm app's Ollama pin moves **v0.40.16 → v0.40.21** (new installs).
+  2. **[OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md) is approved to build**: an installed farm gets the pinned
+     Ollama after an app update.
+  3. By day, the same day: build the approved updates of the stack and its tools, and write the owner's tests step by
+     step (HUMAN_TESTS).
 - **2026-12-04, the chat (11:40).** "yes write the plan": the plan for an Ollama update path in the Farm app (an
   installed farm keeps its first Ollama; the PRO 6000's serves 0.33.0) is written,
   [OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md); building it waits on the owner's yes to the plan.
