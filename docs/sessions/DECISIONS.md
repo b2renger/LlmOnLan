@@ -11,6 +11,16 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-04, the chat (08:45).** n° 26's four questions: **"1 yes 2 yes 3 yes 4 yes"**.
+  1. Electron 45.6.0 → **45.6.1** in both apps for the coming release, tried with the suites and `safe-storage.js` first.
+  2. A night (or day) session may trial **Ollama v0.40.20** (or newer) against v0.40.16: the new Ollama downloaded into
+     the session's scratch folder, the Farm app stopped and started again for it.
+  3. A session may trial the two lighter page readers for document reading (Granite Docling V2 and
+     granite-vision-5.0-4b) against gemma4:12b, French pages first.
+  4. The Farm app's error-screen **Restart the farm** asks first (a confirm, as the top bar's Stop has).
+- **2026-12-04, the chat (08:45).** "I saw that a new qwen moe is out: https://huggingface.co/Qwen/Qwen4-35B-A3B. I want
+  to test it as soon as possible. We have no class or no charge right now, so lets do it now!" A day session tests
+  Qwen4-35B-A3B at once; the farm may be stopped for it (no class, no load).
 - **Default taken, 2026-12-04** (the day session's release question of 2026-12-03, no answer by 02:00): **nothing is
   released**. Client `0.2.24+day1203b` and Farm app `0.0.58+day1203b` wait on the owner's A36 and A37 runs.
 - **2026-12-03, the chat (11:08).** The coding agent's own Node, 24.14.0 → 24.23.0 in the next client release:
