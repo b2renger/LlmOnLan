@@ -13,7 +13,8 @@ LlmOnLan/
                          #   in DATA_DIR/lol-client), updater, mcpoSupervisor,
                          #   farmSelect (pure farm choice), clientMode.ts; projects/projectsPath/debugLog = the Computer's;
                          #   studio + projectGit (the IDE's agent and history), mcp + comfyqPrompts + homeAssistant +
-                         #   webSearch (the MCP listener on 127.0.0.1:41995), io + outputs + serial (the Computer's doors)
+                         #   webSearch (the MCP listener on 127.0.0.1:41995), io + outputs + serial (the Computer's doors),
+                         #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       chat/              #   LOL Vibe + the Computer — ES modules, no build; IndexedDB `lol-chat` (in DATA_DIR/lol-client)
@@ -36,28 +37,32 @@ LlmOnLan/
                          #   (CI's dsh-runtime-<platform>-<arch>.tar.gz)
     electron-builder.yml
   farm-app/              # the operator-facing Farm app (Electron) — installs + supervises `lol`
-    src/main/            #   installer (setup wizard) + copyTree (the update's copy), farmSupervisor + farmProcess (lol down, the reap), runtimeManager, updater
+    src/main/            #   index (window, IPC, the admin webview), installer (setup wizard) + copyTree (the update's copy),
+                         #   farmSupervisor + farmProcess (lol down, the reap), runtimeManager, updater, farmLog (farm.log),
+                         #   store, paths (the farm copy in userData/farm), util, types
     test/                #   supervisor.test.js (npm test: lol down before the kill, keepEngine, the reap, the Linux autostart entry),
                          #   copytree.test.js (the update's copy over a held file, run under Electron's own Node)
-    renderer/            #   status chrome + Settings + the admin panel in a <webview>
+    renderer/            #   status chrome + Settings + the admin panel in a <webview> (webviewPreload.js seeds its token)
     electron-builder.yml #   ships `../farm` as an extraResource, without what a dev checkout's `lol up` wrote there
                          #   (venvs, models, the config and its backups: the list is installer.ts FARM_COPY_SKIP's,
                          #   checked by supervisor.test.js; 2026-11-05, farm-v0.0.52); tags are `farm-v*`
   sidecar/               # packaging of the pinned, UNMODIFIED Open WebUI
     OPENWEBUI_VERSION    #   single source of truth for the pin
-    build-sidecar.*      #   fetches OWUI at the pin + bundles a self-contained executable
+    build-sidecar.*      #   a standalone CPython with OWUI at the pin + launcher.py, a self-contained folder (CI's
+                         #   owui-sidecar-<platform>-<arch>.tar.gz, downloaded by the client on first run); BUNDLE_REV
   farm/                  # the `lol` CLI (Node) + beacon — the backend, NOT shipped to clients
     bin/lol.js           #   CLI entry
     src/                 #   beacon.js, selfServer.js (+ admin/ panel page, capacity/ the Plan capacity page), snapshot.js, seats.js,
                          #   plugins/ (registry), pysvc/ (the OCR, Classify and speech-to-text services), extract.js,
                          #   embed.js (document search), stt.js, classify.js, kokoro.js, searxng.js, bus.js,
-                         #   llamacpp.js/gguf.js, vllm.js, storage.js (where the models are; Move here), ollamaApp.js (the
+                         #   llamacpp.js/gguf.js, vllm.js, svg.js (the SVG tracer), storage.js (where the models are; Move here), ollamaApp.js (the
                          #   Ollama app's Model location), presets.js, proxy.js, systemInfo.js,
-                         #   litellm.js/ollama.js, config.js (every default), configFile.js, commands/ (up/down/install/...)
+                         #   litellm.js/ollama.js, config.js (every default), configFile.js, commands/ (up/down/install/...),
+                         #   identity.js (the farm's id), modelPicker.js, peerListener.js (lol fleet, --coordinator), python.js
     contract/            #   snapshot.schema.json — the beacon / GET /lol/self shape; farm + shell tests check it
     vllm/                #   the vLLM scripts the farm drives (serve/stop/install/status.sh, relay.py, test_scripts.sh) —
                          #   also the operator recipe (start-windows.ps1, lol-vllm.service)
-    test/                #   run.js (npm test: the unit suite), litellm-cancel.js (Stop reaches the engine, a real
+    test/                #   run.js (npm test, through on-electron.js: the unit suite on Electron's Node), litellm-cancel.js (Stop reaches the engine, a real
                          #   LiteLLM), vllm-lifecycle.js (LOL_VLLM_FAKE=1), fake-ollama.js, fake-vllm/ (stands in for
                          #   vLLM), fixtures/
     bench/               #   Ollama Modelfiles of the Qwen3.8-27B quants measured for the preinstall pick (the method

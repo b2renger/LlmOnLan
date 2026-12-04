@@ -17,11 +17,11 @@ so an OWUI-free build is a boolean flip, not a fork.
 ```
 src/main/                       (TypeScript → build/ via tsc; Electron main process)
   index.ts        boot: window + IPC + orchestrates sidecar/discovery; presence heartbeat
-                  (every 10 s POST /lol/client-ping to the active farm: id/host/version/idleSec)
+                  (every 10 s POST /lol/client-ping to the active farm: id, name (the hostname), platform, version, idleSec)
   farmSelect.ts   which farm to use + the context OWUI runs with for it (pure; unit-tested)
   sidecar.ts      SidecarSupervisor — spawn/health-wait/restart/repoint/stop OWUI
-  configBridge.ts the ONLY module that knows OWUI's config surface (env; the renderer's app.js
-                  holds the few user-settings REST writes env cannot do)
+  configBridge.ts the module that knows OWUI's config surface (env; sidecar.ts adds four per launch, and
+                  the renderer's app.js holds the few user-settings REST writes env cannot do)
   discovery.ts    LAN farm discovery — UDP beacon listener + subnet scan + manual peers
   webSearch.ts    OWUI's web search (web search v2): the farm's SearXNG → the top pages, read through io.ts
                   (public internet only) → their best passages; served at POST /web/search on mcp.ts's listener
@@ -80,7 +80,9 @@ upgrade from v0.1.x copies the default session's `IndexedDB`, `Local Storage` an
 
 We touch Open WebUI **only** through its public surface (invariant #4): env vars, plus the three
 user‑settings API writes (and the auth token/settings reads they need) listed at the end.
-`configBridge.buildSidecarEnv()` is the entire env side:
+`configBridge.buildSidecarEnv()` is the env side, and the supervisor adds four at each launch (`sidecar.ts`:
+`HF_HUB_OFFLINE=1` when the hub is out of reach, `PYTHONUTF8`, `PYTHONIOENCODING`, and `CORS_ALLOW_ORIGIN`, so only Open
+WebUI's own page may call its API):
 
 - **Connection** — `OPENAI_API_BASE_URL` (+ a key) point OWUI at the farm's OpenAI‑compatible endpoint.
   `ENABLE_OLLAMA_API=false` so OWUI never talks to Ollama directly.

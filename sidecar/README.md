@@ -12,7 +12,8 @@ then offers it. PyAV is capped below 19 in `build-sidecar.mjs`, and the build de
 breaks the local transcriber fails the build.
 
 [`OPENWEBUI_VERSION`](OPENWEBUI_VERSION) is the **single source of truth** — currently `0.13.3` (since 2026-11-14; `0.11.4` from 2026-09-27)
-(Python 3.11/3.12; launched via the `open-webui serve` console entry, not `python -m`). The shell's
+(Python 3.11/3.12; launched in development by the venv's `open-webui serve`, packaged by `launcher.py serve`: there is
+no `python -m open_webui`). The shell's
 About panel reads this file.
 
 ## What the bundle is
@@ -33,7 +34,7 @@ path‑independent (no pip console‑script shebang that breaks once the install
 node build-sidecar.mjs          # or ./build-sidecar.sh  (mac/linux)  /  ./build-sidecar.ps1 (win)
 ```
 
-Produces `sidecar/build/sidecar/` = `python/` + `launcher.py` + a copied `OPENWEBUI_VERSION`. The
+Produces `sidecar/build/sidecar/` = `python/` + `launcher.py` + copies of `OPENWEBUI_VERSION` and `BUNDLE_REV`. The
 sidecar is **not bundled into the installer**: CI tars that folder into
 `owui-sidecar-<platform>-<arch>.tar.gz` release assets (+ `owui-sidecar-manifest.json`), and the
 packaged shell **downloads and extracts it to `userData/sidecar/` on first run** (with staged

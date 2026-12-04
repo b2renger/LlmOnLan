@@ -116,6 +116,17 @@ commit so the history records that a feature was tested + documented before it w
     or page saved as `refs/pasted-1.jpg`…, eight at most, the text kept; a picture that is only a web address, and a
     dropped PDF or Office file, each answered with its sentence), checked against `handover.mjs` and harness `k24-ide`.
   - Client `npm run test:chat` (Electron's Node): **2035 passed, 0 failed, 1 skipped**, lint clean, exit 0.
+- **After the advisor (03:01–03:08):** the scratch Ollama stopped by its PIDs (no port of the session left; GPU 77,703
+  MiB against 77,728 at the start; the live farm as it was). Farm app `npm test` **13 + 3**, exit 0 (it ships the
+  changed `farm/`). A check of the night's own edits found one too strong (GETTING_STARTED: OCR's second model is
+  *usually* gemma4:12b; fixed); a second check reads the whole diff. The last four docs, checked whole (two explorers,
+  about 260 claims): `overview.md` said the Open WebUI sidecar is *bundled*: it is built at the pin by CI and downloaded
+  on first run (fixed; CLAUDE.md's invariant 1 uses the same word: the owner's to reword, in the summary);
+  `repo-layout.md` named neither the SVG tracer nor eleven other modules, and called the sidecar an executable (fixed);
+  `sidecar/README.md` said the packaged sidecar runs `open-webui serve` (it runs `launcher.py serve`) and left out
+  `BUNDLE_REV`; `shell/README.md` called `buildSidecarEnv` the whole env, but `sidecar.ts` adds `CORS_ALLOW_ORIGIN`,
+  `HF_HUB_OFFLINE` and the two Python ones at each launch (`owui-contract.md` had it right), and the heartbeat sends
+  `name`, not `host`.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 
