@@ -129,7 +129,10 @@ export function neverByModel(s: State, action: string): string | null {
     if (domain === 'siren' && (action === 'turn_on' || action === 'toggle')) return 'sound a siren';
     if (domain === 'valve' && ['open_valve', 'toggle', 'set_valve_position', 'stop_valve'].includes(action)) return 'open a valve (water or gas)';
     const cls = String(s.attributes?.device_class || '');
-    if (domain === 'cover' && !OPENABLE_COVERS.includes(cls) && ['open_cover', 'toggle', 'set_cover_position', 'stop_cover'].includes(action)) {
+    // A cover that does not say it is a blind (or the like) is only closed: its tilt too, since Home Assistant lists the
+    // tilt actions for every cover, whatever the device supports (2026-12-04: open_cover_tilt reached a garage).
+    if (domain === 'cover' && !OPENABLE_COVERS.includes(cls) && ['open_cover', 'toggle', 'set_cover_position', 'stop_cover',
+        'open_cover_tilt', 'toggle_cover_tilt', 'set_cover_tilt_position', 'stop_cover_tilt'].includes(action)) {
         return ['door', 'gate', 'garage'].includes(cls) ? 'open a door, a gate or a garage'
             : 'open a cover that does not say it is a blind, a curtain, a shade, a shutter, an awning or a window (it could be a door, a gate or a garage)';
     }

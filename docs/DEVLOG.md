@@ -180,8 +180,23 @@ commit so the history records that a feature was tested + documented before it w
     *pending* right after a reload (it passed alone twice). A flake: the scenario read the store before it opened, where
     its own siblings wait (`p0-store.mjs:133`, `:142`). It now waits for the mode to settle, which also stops a pending
     store's empty answer from passing *"really gone"*; alone three times and the p0 group 8 of 8.
+- **HUMAN_TESTS Part 1's open tests checked against the code (04:11–04:22),** four explorers (80 tests that are neither
+  ★, checked by n° 25, nor ticked), every finding checked here: about 25 steps corrected (labels such as *Export
+  Markdown*, *Line 3*, *1 box waiting*, *Cancel*/*OK*, *Answer: list*, *Restart & install update*, *Apply changes*,
+  *Rescan now*, *Offer*, *Share compute with the network*, *Messages kept in context*, the Home dry run's words; C3's
+  Open WebUI version; C6's move to an empty folder, not a drive's root; F3's Ctrl+R, which does nothing in a window
+  with no menu, now a restart; G's model line for Qwen3.6). Not findings: A23's *Saving failed* is in Settings ▸
+  Storage (`library.storeFailing`), A13's graph is in your own library. My premise to the explorers about the shelf's
+  lesson label was wrong (it reads `6. a loop that stops`); the two steps that followed it are put back.
+  - **A bug, found by H4's step 5 and fixed with its test:** a model's Home command could **open, set, toggle or
+    stop the tilt of a garage door** (or any cover that does not say it is a blind): `neverByModel` blocked
+    `open_cover` but not `open_cover_tilt`, and Home Assistant lists the tilt actions for every cover. The unit test's
+    fake home listed three cover actions where a real one lists ten: with the real list, `open_cover_tilt` on the
+    garage answered *done* (armed and allowed); now *never*, and the garage's Action list holds only the closing
+    ones. HOME_ASSISTANT, `computer.md` and H4 say so. Client unit tests **2035 passed**.
 - **CLASS_SHEETS, COMPUTER_DEBUG_LOG, BEFORE_TUESDAY, docs/README (03:53–03:57),** one explorer: the class sheet's
-  *Lesson 1 — hello, farm* and the panel's *Automatic — 24, measured on this card*, its farm version; the debug log's
+  panel label *Automatic — 24, measured on this card* and its farm version (its *1. hello, farm* was right: the shelf
+  row reads `{n}. {title}`, *Lesson N — title* is an open lesson's head; changed at 03:57 on a misread, put back 04:22); the debug log's
   main-process lines carry more than `ts` and `k`; BEFORE_TUESDAY now says it is a record of the 2026-11-17 class.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed

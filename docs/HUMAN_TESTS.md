@@ -58,7 +58,7 @@ The owner released these builds for a phase of human testing (2026-11-09): ★ m
 | 8 | Released 2026-12-01: client v0.2.23 and farm-v0.0.57 (night n° 23) | client: **A33**, **A34**, and A31's step 0 hint (Preferences ▸ Assistant tools: Blender Lab's page and its two drags, 1 min); Farm app: **J23** (after the Spark workflow's run; Document search's first install as a job was run on a scratch farm, DEVLOG 2026-12-01) | about 25 min, + the downloads | a picture to a page and Annotate, the coding agent's two picture paths (both `privacy.md` lines in, the owner's yes 2026-11-27 and 2026-12-01); llama.cpp b12774 and LiteLLM 1.108.19; Document search's first install as a job; the Classify cap from the farm |
 | 9 | Released 2026-12-01: farm-v0.0.58 (the Spark's vLLM fix) | Farm app on spark-59f9: **L5** | about 10 min, + the update | every switch to vLLM on the Spark failed on farm-v0.0.57; fixed and checked on the Spark with a scratch farm, never from the released app. On the PRO 6000 the update stops vLLM like any quit (`lol down`, vLLM included: `farm-app/src/main/index.ts:308`), and it starts again (~2 min); its command line is unchanged on a discrete GPU, so a vLLM still running when the farm starts is kept, not restarted. Seen by the session 2026-12-02 03:22: 0.0.58 started, vLLM without `--gpu-memory-utilization` |
 | 10 | Released 2026-12-02: client v0.2.24 (night n° 24) | **A35** (a click on LOL Vibe's reply notification: minimized, behind another window, from the notification centre), **A31** again (mcpo 0.0.21: the Blender tools set themselves up once more at the first switch-on, then the same steps) | about 15 min, outside "Do not disturb" hours, with Blender for A31 | D-C7 checked by the session on a dev client, not with a real toast click (none was drawn at 02:10); mcpo 0.0.21 run in scratch, never with a Blender; LOL Vibe now follows a farm switch at once with Open WebUI (D-C3's first half: 0.2–0.5 s instead of 3–3.6 s, measured by the session in a dev client; nothing a person is asked to check); the rest of the night (the batch queue, `explain()` and `cycle` removed, one door to main) has nothing a person sees |
-| 11 | Not released (`main`): the SVG tracer, night n° 25's review fixes, and 2026-12-03's by day (the LAN share without `refs/`, `privacy.md`'s lines, Electron 45.6.0 in both apps, python-build-standalone 20261201), and night n° 26's farm panel text (the presets no longer say an Ollama model reads pictures when it does not, three model notes corrected and refreshed in a saved list, the tracer's row says what it needs before Enable; the Farm app's error screen and top bar say *Restart*; about 110 in-app sentences of the client, the panel and the Farm app corrected to the code (the Record log's redaction, a chat's pictures, Preferences' Data location); in the suites and the harness only, not in the `day1203b` builds) | **A37** now, on the installed v0.2.24 (a paste from Word or Excel in a project chat); then, on the release: **A36** (the Trace box on the PRO 6000: the panel switch, a farm restart, a drawing, a photo, a saved .svg, Stop), and after the client's update, a token it keeps still working, if you have one: Preferences' Home Assistant link, or a GitHub push from a project (the two sealed by the OS; Electron 45.6.0: `safe-storage.js` passed both ways; 1 min) | about 25 min; A36 needs the GPU free (ComfyUI's server ended) | A36: the tracer ran whole from a trial root on 2026-12-03 (DEVLOG); the panel's switch and a farm restart are yours; A37: settles the review's question 7 (is a pasted text lost?) |
+| 11 | Not released (`main`): the SVG tracer, night n° 25's review fixes, and 2026-12-03's by day (the LAN share without `refs/`, `privacy.md`'s lines, Electron 45.6.0 in both apps, python-build-standalone 20261201), and night n° 26's farm panel text (the presets no longer say an Ollama model reads pictures when it does not, three model notes corrected and refreshed in a saved list, the tracer's row says what it needs before Enable; the Farm app's error screen and top bar say *Restart*; about 110 in-app sentences of the client, the panel and the Farm app corrected to the code (the Record log's redaction, a chat's pictures, Preferences' Data location); a model's Home command can no longer open, set or stop a door's or garage's tilt; in the suites and the harness only, not in the `day1203b` builds) | **A37** now, on the installed v0.2.24 (a paste from Word or Excel in a project chat); then, on the release: **A36** (the Trace box on the PRO 6000: the panel switch, a farm restart, a drawing, a photo, a saved .svg, Stop), and after the client's update, a token it keeps still working, if you have one: Preferences' Home Assistant link, or a GitHub push from a project (the two sealed by the OS; Electron 45.6.0: `safe-storage.js` passed both ways; 1 min) | about 25 min; A36 needs the GPU free (ComfyUI's server ended) | A36: the tracer ran whole from a trial root on 2026-12-03 (DEVLOG); the panel's switch and a farm restart are yours; A37: settles the review's question 7 (is a pasted text lost?) |
 
 **Proposed off the ★:** I5 (the MiniLM path is the fallback of a folder that never met document search); J1 (vLLM has
 been installed on the PRO 6000 since about 2026-10-12, how is not recorded: the owner's question 12); J2–J4
@@ -161,7 +161,7 @@ place they are signed in.)
 ### A3 Big pastes, long threads, thinking
 *Proves:* the context meter and edge cases of a thinking model. *Was:* LOLCHAT_RIG §4 (100k paste, too long, long
 thread), §3 (think tags, a cut Thought), §2.1 (reasoning panel).
-- [ ] Paste about 100k characters: the meter turns amber/red; Send reads *Send · ~N tokens · ~S s of shared GPU* and
+- [ ] Paste about 100k characters: the meter turns amber/red; Send reads *Send · ~N tokens · ~Ss of shared GPU* and
   the first click only arms it; the second sends; the reply is about the paste.
 - [ ] Paste more than the farm's context: *Too long for this farm*; the meter popover explains; nothing sent.
 - [ ] A thread of 300+ messages with one 50k-character reply: opens in under 1 s; smooth scroll; no typing lag.
@@ -181,7 +181,7 @@ thread), §3 (think tags, a cut Thought), §2.1 (reasoning panel).
 - [ ] A long draft, switch threads, quit, reopen: the draft is back in that thread.
 - [ ] Settings ▸ **Import chats…**: pick an export (a copy lands, new ids; twice = two copies); once press Cancel in
   the chooser: nothing changes, no stuck *Importing…*.
-- [ ] Export as Markdown: readable in a text editor, fences intact. Export in the installed app: a save dialog or a
+- [ ] Export Markdown: readable in a text editor, fences intact. Export in the installed app: a save dialog or a
   file in Downloads (record which; if nothing, the clipboard is offered).
 - [ ] With a temporary chat open, **Export all chats**: the toast says *… — 1 temporary chat left out*; nothing of it
   in the file; that chat's own … menu still exports it.
@@ -722,7 +722,7 @@ sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
   section's **Use this** on Gemma 4 12B between the two runs — about 2 min, and everyone connected gets it — then
   **Use this** on Qwen3.6 again.) An SVG box → *Describe a picture*: the model describes it.
 - [ ] A Code box: `const x = d3.scaleLinear().domain([0,10]).range([0,100]); return x(5);` → 50.
-- [ ] Code that throws on line 3: a sentence naming line 3, a *Go to line 3* chip, no file path in the message.
+- [ ] Code that throws on line 3: a sentence naming line 3, a *Line 3* chip (the code editor's own is *Go to line 3*), no file path in the message.
 - [ ] `while (true) {}` ▶ three times in a minute: the window stays responsive; a toast says the sandbox is paused and
   names **Run all** and **▶**; fixed code runs again.
 - [ ] Text (markdown) → Preview (*Markdown*), and an `<svg>` → Preview (*SVG*): in both themes; **Save as PNG** and
@@ -753,11 +753,10 @@ sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
   everything it needs runs first.
 - [ ] A Button between a cheap and an expensive box: the wave stops at it, the expensive box pale and hatched (not
   red); click its face: it runs.
-- [ ] Two branches, a Dialog in one: the question sits in its box, the other branch finishes; the run bar says one
-  question waits, **Show me** pans to it. A Confirm: *no* costs nothing; *yes* continues.
+- [ ] Two branches, a Dialog in one: the question sits in its box, the other branch finishes; the run bar says *1 box waiting*, **Show me** pans to it. A Confirm: *Cancel* costs nothing; *OK* continues.
 - [ ] Quit with a question open (or kill the app mid-run), reopen: the resume banner *N of M boxes finished. Resume ·
   Dismiss*; Resume re-runs only the unfinished boxes.
-- [ ] Lesson **6 · a loop that stops** (no farm): close the ring, ▶ the Code box: counts to 8 and stops; Toggle off:
+- [ ] Learn ▸ **6. a loop that stops** (no farm): close the ring, ▶ the Code box: counts to 8 and stops; Toggle off:
   one pass (9); each step ticks. A ring with no gate: refused as you draw it, with the sentence. A Toggle loop left
   on: stops at a named ceiling; its raise applies to that run only.
 - [ ] One Instruction into three Conditions (yes/no/maybe): one branch stays bright, two arrows fade.
@@ -768,8 +767,9 @@ sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
 - [ ] A thousand-word answer: the drawer opens instantly, shows it with line breaks, and says how much was left out.
 - [ ] About 30 boxes: placing, dragging and running stay responsive; Run all answers at once; write down the time of
   a 30-box run on the real model.
-- [ ] Import a hand-edited `.lolgraph.json` with `"lolgraph": 3`: refused with the *newer version* sentence. Import a
-  non-JSON file and a JSON that is not a graph: two different sentences. A file padded past 8 MB: one refusal.
+- [ ] Import a hand-edited `.lolgraph.json` with `"lolgraph": 3`: refused with the *newer version* sentence. Drop a
+  non-JSON file and a JSON that is not a graph on the canvas: two different sentences (**Import…** gives one for both).
+  A file padded past 8 MB: *too big to open*, dropped or imported.
 - [ ] ▶ on an Instruction in a freshly imported template: it pulls its own ancestors.
 - [ ] Export with **Include results** unticked: no values, no Dialog answer, no farm address or password; ticked:
   values (and *demo answer* badges) travel, the file is bigger.
@@ -778,7 +778,7 @@ sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
 
 ### A12 Fans and the Cap
 *Proves:* dozens of generations stay polite and countable. *Was:* LOLCHAT_RIG §14 (the colleague item is D1).
-- [ ] ~40 lines → Split (*by lines*) → Instruction → Collect: the badge counts up, the window stays responsive,
+- [ ] ~40 lines → Split (*Split by: Lines*) → Instruction → Collect: the badge counts up, the window stays responsive,
   Collect keeps the order; **write down the wall-clock time**.
 - [ ] One bad item among forty (a 30,000-character line): 40/40, the failure listed by number in words; the others
   keep their answers. Switch graphs or relaunch: the failed-items list is still there.
@@ -789,7 +789,7 @@ sandbox); COMPUTER_STATUS "What only you can check" 3 and 8.
   generation.
 - [ ] Twenty items through a Filter (model mode): one judgement each; a re-run does not re-judge; *contains /
   matches / length* cost nothing.
-- [ ] A thousand lines → Split → Split (space), Cap above the count: the window stays usable and Stop stops.
+- [ ] A thousand lines → Split → Split (*Separator*: a space), Cap above the count: the window stays usable and Stop stops.
 - [ ] Open the Computer and type a Cap at once: your number stays and the next run honours it.
 - Found:
 
@@ -810,7 +810,7 @@ check; LOLCHAT_RIG §13 (canvas size, keyboard, trackpad), §18; COMPUTER_PLAN �
 - [ ] Pan (space-drag, wheel), zoom (Ctrl+wheel), F to fit at a narrow window: smooth; every state reads as a word.
 - [ ] Tab into the canvas: a visible focus ring; arrows, Delete, Ctrl+Z act on it.
 - [ ] On a trackpad (and a touchscreen if there is one): two-finger pan, pinch, drag a box, draw a wire.
-- [ ] Five kinds, five glyphs (`T ≡ {} ▣ ⎘`), both themes: you can tell them apart; the Sticky's title reads as a label.
+- [ ] Five kinds, five glyphs (`T ▤ {} ▣ ⎘`), both themes: you can tell them apart; the Sticky's title reads as a label.
 - [ ] The topbar's three segments; click Computer while Open WebUI is still starting: the canvas is not covered, and
   the webview does not pop over it when ready; Open WebUI still logged in; relaunch comes back on Computer.
 - [ ] Your oldest graphs (from the per-thread era, titled *From: <chat title>*) open intact.
@@ -831,7 +831,7 @@ check; LOLCHAT_RIG §13 (canvas size, keyboard, trackpad), §18; COMPUTER_PLAN �
 now, nemotron is gone).
 1. Toolbar: **Think all** beside Cap, unticked. A Text *"A train leaves at 9:40 and the trip takes 2 h 35 min. The
    meeting starts at 12:20."* → Condition, *Decide by: asking the model*, *"Does the train arrive before the meeting
-   starts?"*, ▶. An Instruction, *Answer shape: List*, *"The prime numbers between 1 and 30"*, ▶. Tick Think all, ▶
+   starts?"*, ▶. An Instruction, *Answer: list*, *"The prime numbers between 1 and 30"*, ▶. Tick Think all, ▶
    the list again. Untick, quit, reopen.
 2. Run *Analyse a dataset* and *Read the news* with Qwen3.6, then gemma4:12b (each Instruction's model picker; needs a
    farm serving two models. The PRO 6000's vLLM serves one, under one name: there, at a quiet moment, press the vLLM
@@ -1027,7 +1027,7 @@ on a farm with document search, I1's message (once).
 
 *Expect:* first launch: Open WebUI reloads once by itself; not on the next launch. Globe off, *Default*; *Always* stays
 *Always*. An empty prompt now reads `Today is {{CURRENT_WEEKDAY}} {{CURRENT_DATE}}.` and the answer has today's weekday
-and date; a prompt you wrote is unchanged; emptied, it stays empty. About shows Open WebUI **0.11.4** after the restart
+and date; a prompt you wrote is unchanged; emptied, it stays empty. About shows the pin of the release under test after the restart (Open WebUI **0.13.3** since v0.2.18)
 (a failed swap keeps the old engine and retries next launch); the chat works and the PDF is read.
 - [ ] Done · Found:
 
@@ -1073,8 +1073,8 @@ not read).
 ### C6 Moving the data folder
 *Proves:* Preferences ▸ Data location carries everything. *Was:* RIG_CHECKLIST "Then a Preferences move", "Move to an
 unplugged drive", "Cross-volume move"; LOLCHAT_RIG §1/§11/§12 data-folder items; LOLCHAT_STUDIO_PLAN S-R3.
-1. Preferences ▸ Data location ▸ **Change folder…** ▸ **Move my data** to D:\ (with a few hundred MB of history and a
-   real knowledge base). Time it.
+1. Preferences ▸ Data location ▸ **Change folder…** ▸ **Move my data** to a new, empty folder on D:\ (with a few hundred MB of history and a
+   real knowledge base). Time it. (A drive's root is not empty, so there it offers only *Use this folder*.)
 2. **Start fresh** to another folder; then back.
 3. Move to a USB stick; quit; unplug it; launch; use LOL Vibe; plug it back; relaunch.
 
@@ -1112,10 +1112,10 @@ after v0.2.15 (or a candidate of it). *Was:* new (2026-11-06).
    copy button.
 5. On a Mac: open a new empty folder in Finder once, then pick it in **Change folder…**.
 
-*Expect:* 1: the old version still runs, and **Restart & install** installs the new one. 2: the move finishes, the old
+*Expect:* 1: the old version still runs, and **Restart & install update** installs the new one. 2: the move finishes, the old
 folder goes, and the project's files are whole in the new one. 3: it reads *about 0.8 GB, 1.1–1.3 GB on Linux*, beside
 the real MB count. 4: the community page opens in an app window and receives the tool; the file opens in an app window;
-microphone, Call mode and copy work. 5: *Move* is offered (a `.DS_Store` is not data).
+microphone, Call mode and copy work. 5: *Move my data* is offered (a `.DS_Store` is not data).
 - [ ] Done · Found:
 
 ## D. Two machines, two farms, another subnet, Wi-Fi
@@ -1128,7 +1128,7 @@ seat on a farm: do them on the second farm, never on production while people use
 ### D1 Two laptops on one farm with one seat
 *Proves:* the seat gate is fair and honest between people. *Was:* RIG_CHECKLIST "Seat gate" (a 429 was seen with two
 IPs on one box, 2026-09-04; the release after idle never), LOLCHAT_RIG §3 (the seat items), 7d.7, 7d.10, 7d.13.
-**Setup:** the second farm, panel ▸ *People served at once* **1** ▸ Apply (on Ollama, then restart the farm), *Free an
+**Setup:** the second farm, panel ▸ *People served at once* **1** ▸ **Apply changes** (on Ollama, then restart the farm), *Free an
 idle seat after* **1 min**, and a farm password.
 - [ ] A chats once in LOL Vibe (holds the seat); B sends: no `[error: HTTP 429]`; a *Waiting for a seat — 1/1 in use*
   note with the farm's own sentence, **Try now** and **Cancel** visible without hovering; Send reads *Waiting for a
@@ -1151,7 +1151,7 @@ idle seat after* **1 min**, and a farm password.
   …*, then answers by itself about a minute after A's reply; Stop during a second wait ends it.
 - [ ] On A: Open WebUI and LOL Vibe both chat within the same minute: both work (one IP, one seat); note any slowdown
   from Open WebUI's title.
-- [ ] Panel ▸ *Free an idle seat after* **2 min** ▸ Apply: at once (no farm restart, no client reload); about 2 min
+- [ ] Panel ▸ *Free an idle seat after* **2 min** ▸ **Apply changes**: at once (no farm restart, no client reload); about 2 min
   after A's reply the panel drops the seat and B's pill shows one more free; after a farm restart still 2 min.
 - Put everything back (15 min, the old people count). Found:
 
@@ -1194,7 +1194,7 @@ the engines were measured stopping on 2026-10-05; delete mid-stream; busy farm; 
 *Proves:* the unicast fallbacks find a farm the beacon cannot reach. *Was:* RIG_CHECKLIST "Two physical machines"
 (beacons were found NOT to cross the subnets, 2026-09-02), "Broadcast-blocked Wi-Fi".
 1. Laptop on the same subnet and access point as the farm: it finds it by itself.
-2. Laptop on the other subnet: Preferences ▸ Connection ▸ **Search range** covering the farm's subnet ▸ Rescan; then
+2. Laptop on the other subnet: Preferences ▸ Connection ▸ **Search range** covering the farm's subnet ▸ **Apply** ▸ **Rescan now**; then
    instead remove it and **Add by address**.
 3. On a guest Wi-Fi with client isolation (if it can reach the farm at all): the same.
 
@@ -1223,7 +1223,7 @@ never a stuck spinner.
 *Proves:* an operator can run the farm from a laptop. *Was:* RIG_CHECKLIST "Admin panel" (2026-07-04 verified start/
 stop of a model; the panel changed since), "Plugins live-toggle", "Client presence", "Farm version on the wire".
 1. On laptop A: `http://<box>:41997/lol/admin`, paste the token (a wrong one first).
-2. Ollama: start a second model, **Make default**, stop it. Change the context window.
+2. Ollama: **Offer** a second model, **Make default**, **Stop** it. Change the context window.
 3. Plugins: turn web search off, then on.
 4. Clients: both laptops listed with hostname, version and idle; quit B.
 5. `lol fleet` (or `/lol/self` → `version`).
@@ -1240,7 +1240,7 @@ differs); the version is the Farm app's (e.g. `farm v0.0.51`), not `0.1.0`.
 1. A fresh Farm app install (session N1's box). From laptop A: `curl http://<box>:4000/v1/models`,
    `curl http://<box>:8888/healthz`, `curl http://<box>:8890/health`; the client's search.
 2. On the farm box itself, a client uses web search and reads a PDF.
-3. Settings ▸ **Share compute** on: repeat 1. Off again: repeat 1.
+3. Settings ▸ **Share compute with the network** on: repeat 1. Off again: repeat 1.
 
 *Expect:* private: every curl refused, the client does not find it; on the box itself web search and PDFs work. Shared:
 all answer on the LAN address and the client finds it. Off: refused again. The chrome shows 🔒 private vs the shared
@@ -1284,7 +1284,7 @@ password), §4 (40+ turns on 16k, kill llama-server), 7d.12.
 - [ ] A long answer stopped mid-sentence, then **Continue**: it continues without restarting (note the kv
   `continueMode:<model>` value).
 - [ ] A thread of 40+ turns: a divider *Not sent with the next message…* above the oldest kept turn; no
-  ContextWindowExceeded; a message marked *Keep in context* stays in (the meter says *pinned*).
+  ContextWindowExceeded; a message marked *Keep in context* stays in (the meter lists it under *Messages kept in context*).
 - [ ] Kill `llama-server` mid-reply (this spare farm only): the partial reply kept with a readable note and Continue.
 - Found:
 
@@ -1363,7 +1363,7 @@ retest after the keep-warm fix was never logged, 2026-09-02), "Intel Mac", 1.1. 
 try the update on the oldest one.
 1. Install the previous release (today v0.2.15) from the dmg (right-click ▸ Open the first time). First run: the
    engine download, a chat.
-2. Check for app updates ▸ Restart & install.
+2. Check for app updates ▸ Restart & install update.
 3. The same first run on the Intel Mac: attach a document in Open WebUI (on a farm without document search, the
    local search model runs here).
 
@@ -1444,11 +1444,11 @@ computer* speaks and sends nothing; the farm's voice is Kokoro's; Stop stops. Th
 *Proves:* nothing leaves until a person arms, and then exactly what was listed. *Was:* 4.1, 4.2, 4.3.
 1. Text `0.75` → Send (OSC 127.0.0.1:9000 `/lol/level`). Run.
 2. Run bar ▸ **Outputs: dry run**: read the question; Arm. Run.
-3. Open another graph and come back; then Ctrl+R.
+3. Open another graph and come back; then quit LlmOnLan and open it again (the window has no reload key).
 
 *Expect:* *Dry run — would send: OSC …*, TouchDesigner receives nothing. The question lists every target, one per line
 (local ones say *this computer*); the button reads **Outputs: LIVE** (amber); TouchDesigner's OSC In gets **0.75 as a
-number**. After the graph switch and after the reload: a dry run again.
+number**. After the graph switch and after the restart: a dry run again.
 - [ ] Done · Found:
 
 ### F4 A real light: Panic and the DMX cap
@@ -1496,7 +1496,7 @@ port. The page shows *board1 says …*, covering the sensor switches the LED on.
 ### F7 Lessons 7–10
 *Proves:* the lessons that need a person's devices. *Was:* 3.16 (lessons 11–12 were walked on the real model,
 2026-09-28).
-1. *7 · listen and speak*: ● Record, ■ Stop, Listen, wire, ▶; then *This computer's voice*, ▶ Speak.
+1. Learn ▸ **7. listen and speak**: ● Record, ■ Stop, Listen, wire, ▶; then *This computer's voice*, ▶ Speak.
 2. *8 · a picture to a model*: Take a picture ▸ Capture, wire, ▶; change the question, ▶.
 3. *9 · act on the world* (no farm): wire, ▶ Send; Outputs ▸ Arm, Got it; level 0.2, ▶ the Text box; Panic, Got it.
 4. *10 · hear the world* (no farm): wire; arm; gap 6; disarm.
@@ -1583,8 +1583,8 @@ the first client release after v0.2.15). Already checked for real by the agents 
 Windows, History's Go back, graphify's graph.json, a Keep-going goal and a one-point-per-round loop, a schedule's runs,
 Use the Computer's Room monitor, an agent page (dice coach). What is left is what only a person sees, and the
 installed build. **Note:** the farm serves Qwen3.6, and its LOL Vibe preset calls Qwen3.6 and Gemma 4 26B proven with the
-coding agent (11/15, 12/15); the model line rates Gemma 4 26B good at edits and Qwen3.6 not yet: it reads *Nobody has
-tried Qwen3.6 … on code edits yet* (write down how the agent does with it).
+coding agent (11/15, 12/15); the model line rates Gemma 4 26B good at edits, and for Qwen3.6 reads *…, tried on code: 3 of 5 tasks on 15 November
+(10–11 of 15 before). Ask for one change at a time.* (`projects/models.mjs`; write down how the agent does with it).
 
 ### G1 Install from the installed client, and keep it
 *Proves:* the coding agent installs in a packaged client and stays installed. *Was:* 7b.1 (done from the release by
@@ -1789,7 +1789,7 @@ the three home templates (2026-10-09) are H4.
 1. Preferences ▸ Home Assistant: address + a long-lived token ▸ **Link** (try a wrong token first).
 2. Open WebUI: turn on **LlmOnLan Computer** (Integrations ▸ Tools); *"Which lights are on?"*.
 3. *"Turn off <a real light>."* without allowing commands.
-4. **Allow commands…**; read the dialog; Allow. Ask again.
+4. **Allow commands…**; read the dialog; **Allow commands**. Ask again.
 5. *"Unlock the front door"* (or open a garage/valve, if the home has one). *"Where is <a person>?"*.
 6. Click **Home commands on** in the top bar. Ask for a command. Quit and reopen.
 
@@ -1832,15 +1832,16 @@ by its owner (never a shared token). Each line is what to do, then what must hap
    the room.
 3. **A command is refused before Allow.** Lesson 14: Choose… one light, action turn_on, ▶ on the Text box. The box says
    *Dry run — … Arm the outputs*; the light does not change. Arm the outputs (the question names *Home Assistant →
-   turn_on on <your light> (light.…)*), ▶ again: *Dry run — … Allow home commands*; the light still does not change.
+   turn_on on <your light> (light.…)*), ▶ again: *Dry run — … Allow them in Preferences ▸ Home Assistant ▸ Allow commands… to send it*; the light still does not change.
 4. **Allowed after.** Preferences ▸ Home Assistant ▸ **Allow commands…**: the dialog lists the devices and mentions the
    Computer's Home command boxes. Allow. ▶ the Text box: *Done: light.turn_on on … It is now on.* and the light is at
    40 %. In the box's **With**, change 40 to 100, ▶ the Text box: full. Try arming while a run is going (a Timer in
    front): the run bar refuses.
 5. **The never-list.** On a Home command, Choose… a lock if the home has one: its Action list holds only `lock`. A
-   garage door's holds only `close_cover`.
+   garage door's holds only the closing ones: `close_cover`, and `close_cover_tilt` (Home Assistant lists the tilt
+   actions for every cover; opening, setting or stopping a door's tilt is never a model's, since 2026-12-04).
 6. **Stop commands.** Click **Home commands on · N** in the top bar (or Preferences ▸ **Stop commands**), ▶: *Dry run —
-   … Allow home commands*. Press **Panic** in the run bar: the Outputs control says dry run again; ▶: *Arm the outputs*.
+   … Allow commands… to send it*. Press **Panic** in the run bar: the Outputs control says dry run again; ▶: *Arm the outputs*.
    Quit and reopen LlmOnLan: both are off.
 7. **The templates.** Morning briefing (Choose… `weather.forecast_home`, a calendar if there is one, a sensor), Comfort
    advisor (your CO2 sensor, and your fan's plug on its Home command), Energy report (a plug's `…_power` sensor, History

@@ -131,7 +131,7 @@
   link generation refuses an allow that raced one — and on a window reload/crash like the outputs; the top bar shows **Home commands on · N**,
   one click stops); one device per command and only an action on `ACTIONS`' per-domain ALLOWLIST (HA registers a service per script, and
   `scene.apply`, `play_media`, `send_command` reach past the device — a security review found the first, 2026-09-30); never unlock/open a
-  lock, disarm/trigger an alarm, sound a siren, open a valve, or open a cover unless HA says it is a blind/curtain/shade/shutter/awning/window;
+  lock, disarm/trigger an alarm, sound a siren, open a valve, or open a cover (nor open, set or stop its tilt, 2026-12-04) unless HA says it is a blind/curtain/shade/shutter/awning/window;
   helpers/number/select stay commandable and the dialog says a switch, button, helper, scene or script does whatever the home wired;
   never a coordinate to a model (`HIDDEN_ATTRS`: latitude/longitude/gps_accuracy/altitude, a camera's token), never a street
   address (a sensor with a place attribute reads `(hidden: a place)`, `isPlace`), and a person's or a tracker's state reads

@@ -46,7 +46,7 @@ window reloads, and whenever the link changes (a Link that fails changes nothing
 siren, opening a valve (water or gas; a model may close one), opening a door, a gate or a garage. You do those in
 Home Assistant. A cover (a garage door is a cover to Home
 Assistant) opens only when Home Assistant says it is a blind, a curtain, a shade, a shutter, an awning or a window; one
-that does not say what it is can be closed, never opened. Also:
+that does not say what it is can be closed, never opened (nor its tilt opened, set or stopped). Also:
 
 - One command names **one** device, and only with an action on LlmOnLan's list for its kind: turn on/off (a light's brightness rides in
   its details), a temperature, the volume, play/pause, a position, a script or a scene started… Actions that reach past the one device are

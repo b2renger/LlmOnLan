@@ -41,7 +41,7 @@ address*, then **Add**.
 - **LOL Vibe ▸ Project:** the first time, press **Install the coding agent** (about 120 MB). Then **New project**, give it
   a name, and ask *"Make index.html: a page with a bouncing ball."* After
   about a minute the page appears in **Preview**. Ask for changes.
-- **Computer:** open **Learn ▸ The tour**, then **Lesson 1 — hello, farm**. Then a template such as **Creative coding** and
+- **Computer:** open **Learn ▸ The tour**, then **1. hello, farm**. Then a template such as **Creative coding** and
   **Run all**: the model writes a sketch and the Computer draws it. The toolbar's **Think all** is off, so the model
   writes straight away. Tick it to let the model think first: more careful, but much slower when the whole class does it.
 

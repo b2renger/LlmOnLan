@@ -35,7 +35,8 @@ const SERVICES = [
   { domain: 'light', services: { turn_on: { fields: { brightness_pct: {} } }, turn_off: {}, toggle: {} } },
   { domain: 'switch', services: { turn_on: {}, turn_off: {}, toggle: {} } },
   { domain: 'lock', services: { lock: {}, unlock: {}, open: {} } },
-  { domain: 'cover', services: { open_cover: {}, close_cover: {}, toggle: {} } },
+  // A real Home Assistant registers every cover service on the domain, tilt included, whatever a device supports.
+  { domain: 'cover', services: { open_cover: {}, close_cover: {}, toggle: {}, open_cover_tilt: {}, close_cover_tilt: {}, toggle_cover_tilt: {}, set_cover_tilt_position: {}, stop_cover_tilt: {} } },
   { domain: 'valve', services: { open_valve: {}, close_valve: {} } },
   { domain: 'weather', services: { get_forecasts: {} } },
 ];
@@ -273,7 +274,7 @@ export default (test) => {
       assert.equal(by['sensor.co2'].commandable, false);
       assert.equal(by['sensor.co2'].state, '1180 ppm');
       assert.deepEqual((await home.actionsOf('lock.front_door')).actions, ['lock'], 'never unlock or open');
-      assert.deepEqual((await home.actionsOf('cover.garage')).actions, ['close_cover'], 'a garage only closes');
+      assert.deepEqual((await home.actionsOf('cover.garage')).actions, ['close_cover', 'close_cover_tilt'], 'a garage only closes (its tilt too: a model never opens, toggles, sets or stops it, 2026-12-04)');
       assert.deepEqual((await home.actionsOf('valve.water')).actions, ['close_valve']);
       assert.deepEqual((await home.actionsOf('light.ceiling')).actions, ['toggle', 'turn_off', 'turn_on']);
       assert.deepEqual((await home.actionsOf('sensor.co2')).actions, [], 'a sensor has none');
@@ -312,6 +313,7 @@ export default (test) => {
       assert.equal(never.code, 'never');
       assert.match(never.text, /^Never from LlmOnLan/);
       assert.equal((await home.command({ entity_id: 'cover.garage', action: 'open_cover' }, on)).code, 'never');
+      assert.equal((await home.command({ entity_id: 'cover.garage', action: 'open_cover_tilt' }, on)).code, 'never', 'nor through its tilt');
       assert.equal((await home.command({ entity_id: 'valve.water', action: 'open_valve' }, on)).code, 'never');
       assert.equal((await home.command({ entity_id: 'sensor.co2', action: 'turn_on' }, on)).code, 'readonly');
       assert.equal((await home.command({ entity_id: 'light.ceiling', action: 'light.blink_forever' }, on)).code, 'action');
