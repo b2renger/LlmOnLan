@@ -228,7 +228,7 @@ export default [
                 const ask = await arm(h);
                 h.assert(ask.includes('Home Assistant → turn_on on light.bed_light “Bed Light” with {"brightness_pct": 30}'), `the question names it: ${ask}`);
                 await play(h, go);
-                h.assert(/Allow home commands in Preferences/.test(String((await part(h, cmd)).value.data)), `armed, not allowed: ${(await part(h, cmd)).value.data}`);
+                h.assert(/Allow them in Preferences ▸ Home Assistant ▸ Allow commands…/.test(String((await part(h, cmd)).value.data)), `armed, not allowed: ${(await part(h, cmd)).value.data}`);
                 h.eq((await ha('/api/states/light.bed_light')).state, 'off', 'two dry runs: the light is still off');
 
                 fs.writeFileSync(allowFile, JSON.stringify({ allow: true }));   // stands in for the person's click on main's native dialog

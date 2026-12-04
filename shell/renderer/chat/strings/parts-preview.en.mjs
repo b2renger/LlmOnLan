@@ -13,7 +13,7 @@ registerStrings('parts', {
   previewLabel: 'Preview',
   previewIn: 'Content',
   previewMode: 'Read it as',
-  previewModeHint: 'How to read what arrives. Automatic guesses from the text; pick one to be sure.',
+  previewModeHint: 'How to read what arrives. Automatic follows the kind the box before it says it made (SVG, HTML, a p5 or three.js sketch, else Markdown); pick one to be sure.',
   previewAuto: 'Automatic',
   previewMarkdown: 'Markdown',
   previewSvg: 'SVG',
@@ -77,7 +77,7 @@ registerStrings('parts', {
   // ---- Graph (owner, 2026-09-28): node-link JSON drawn by sandbox/graph-view.mjs --------------
   previewGraph: 'Graph (JSON)',
   previewGraphNotJson: 'That graph is not JSON: {reason}.',
-  previewGraphNoNodes: 'That JSON is not a graph: it needs a "nodes" list, and "links" or "edges" between them (graphify\'s graph.json has both).',
+  previewGraphNoNodes: 'That JSON is not a graph: it needs a "nodes" list, with "links" or "edges" between them if there are any (graphify\'s graph.json has both).',
   previewGraphTooMany: 'This graph has {nodes} nodes and {links} links: more than this box draws ({maxNodes} nodes, {maxLinks} links). Split it, or keep one community.',
   previewGraphEmpty: 'This graph has no nodes yet.',
 });

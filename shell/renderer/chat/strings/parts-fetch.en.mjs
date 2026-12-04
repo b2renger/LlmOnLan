@@ -15,7 +15,7 @@ registerStrings('parts', {
   fetchErr_E_URL: 'That is not a web address.',
   fetchErr_E_SCHEME: 'Only http:// and https:// addresses can be fetched.',
   fetchErr_E_CREDENTIALS: 'The address carries a user name or password. A graph never holds credentials — use an open address.',
-  fetchErr_E_FARM: 'That is one of the farm’s own addresses, and Fetch does not read the farm. The boxes that use the farm (Instruction, Classify, Listen on a Sound box…) reach it by themselves.',
+  fetchErr_E_FARM: 'That port is one of the farm’s own ports, and Fetch does not read the farm. The boxes that use the farm (Instruction, Classify, Listen on a Sound box…) reach it by themselves.',
   fetchErr_E_LOCAL: 'That address points at this computer itself (localhost, 127.0.0.1…) or at a 169.254 address. Fetch reads the web and your network, not this computer.',
   fetchErr_E_DNS: 'The name “{message}” could not be found. Check the address, or the network.',
   fetchErr_E_TIMEOUT: 'The address did not answer within 15 seconds.',

@@ -195,6 +195,9 @@ export default [
             h.eq(await h.eval((k) => localStorage.getItem(k) !== null, V1_KEY), true, 'the v1 history is left alone');
 
             await h.reload({ flags: {} });
+            // The store opens after the page loads: read it once it has (under the whole harness's load it was
+            // still 'pending' here once, 2026-12-04, and a pending store's empty answer proves nothing).
+            await h.waitFor(() => window.LolChat.app.repo.mode !== 'pending', { timeout: 8000 });
             const after = await readThread(h, written.threadId);
             h.eq(after.thread, null, 'a memory-final session really is gone at the next launch');
             h.eq(after.mode, 'idb', 'and the next launch opens the database normally');

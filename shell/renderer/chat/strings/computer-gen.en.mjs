@@ -172,7 +172,7 @@ registerStrings('parts', {
 registerStrings('computer', {
   // ---- the run bar: nothing is stale, so offer the re-run with new seeds (A1) ---------------
   genRunAgain: 'Run everything again',
-  genRunAgainHint: 'Runs every box again. Instructions set to “new each run” get new seeds, so their answers change.',
+  genRunAgainHint: 'Runs every box again, but a Button still waits for its press. Instructions set to “new each run” get new seeds, so their answers change.',
 
   // ---- the transcript's declared call, now with the seed and the real max_tokens (A1, A8) --
   genTxParams: 'model: {model} · response_format: {format} · max_tokens: {maxTokens} · seed: {seed} · priority: {priority}',

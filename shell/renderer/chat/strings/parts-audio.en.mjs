@@ -46,7 +46,7 @@ registerStrings('parts', {
   // Ecosystem plan v2 §3.3: Listen — the farm writes down what is said.
   audioListen: 'Listen: write down what is said',
   audioListenHint: 'On: at each run this sound goes to the farm’s speech to text, which writes down what is said and keeps nothing; the words flow on instead of the sound. Off: the sound never leaves this computer.',
-  audioNoStt: 'This farm cannot listen: its Speech to text plugin is off. The farm’s operator can turn it on in the farm panel.',
+  audioNoStt: 'This farm cannot listen: its Speech to text plugin is off or not running. The farm’s operator can turn it on in the farm panel.',
   audioSttErr_unauthorized: 'The farm refused the speech-to-text key — the farm may have restarted. Run again in a few seconds.',
   audioSttErr_busy: 'The farm is busy writing down a recording (maybe your previous run’s). Run again in a moment — nothing was lost.',
   audioSttErr_warming: 'The farm is still loading its speech-to-text model. Run again in a few seconds.',

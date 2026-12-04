@@ -336,7 +336,7 @@ export function createLibrary(app, els) {
     const picked = await pickImportFile({ maxBytes: MAX_IMPORT_BYTES });
     if (!picked || destroyed) return null;
     if (picked.tooBig) {
-      say(t('computer.libImportFailed'), 'error');
+      say(t('graph.errImportTooBig'), 'error');   // as a dropped file says it (canvas.mjs), not "not a graph" (review of the text, 2026-12-04)
       return null;
     }
     return importText(picked.text, { name: picked.name });

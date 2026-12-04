@@ -41,8 +41,8 @@ registerStrings('parts', {
   docCooling: 'The farm may still be reading {name} from the last try (it keeps going after LOL stops waiting), so nothing was sent. Run again in about {min} min.',
   docCoolingNote: 'The farm may still be reading this PDF from the last try. A new run waits about {min} min, so it is not read twice at once.',
   // Known from the PDF's own bytes, before anything is sent: the farm reads every page it gets.
-  docTooManyPages: '{name} has {pages} pages. A Document box passes on at most {max}, and the farm would read all {pages}, so it was not kept and nothing was sent. Split it into PDFs of {max} pages or fewer.',
-  docTooManyPagesRun: '{name} has {pages} pages. A Document box passes on at most {max}, and the farm would read all {pages}, so nothing was sent. Split it into PDFs of {max} pages or fewer.',
+  docTooManyPages: '{name} has {pages} pages. A Document box passes on at most {max}, and the farm would still read them all (200 at most), so it was not kept and nothing was sent. Split it into PDFs of {max} pages or fewer.',
+  docTooManyPagesRun: '{name} has {pages} pages. A Document box passes on at most {max}, and the farm would still read them all (200 at most), so nothing was sent. Split it into PDFs of {max} pages or fewer.',
   // Several files dropped on one box (the Sound box says the same).
   dropOnlyOne: 'Only {name} went into this box ({n} more dropped with it did not). Drop those on an empty part of the canvas and each gets its own box.',
   docErrNetwork: 'The farm’s document reader could not be reached to read {name}. Check the connection to the farm and run again.',

@@ -155,6 +155,34 @@ commit so the history records that a feature was tested + documented before it w
   finding, so approved in advance, fixed at 03:38: the message names it, and a farm test that refuses one part's delete
   fails without the fix. [SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md) ▸ *Pass 3*. Farm **319
   passed** (one test's pinned words updated with the text).
+- **The Computer's in-app text (03:41–03:52),** four explorers on its 22 string files (about 450 strings that state a
+  fact), every finding checked here against the code; 26 strings corrected (one by a message choice in
+  `library.mjs`), among them two privacy sentences that said
+  less than the code does:
+  - *The library's About:* "a chat sends only the text of the conversation" (it sends its pictures too; `privacy.md`
+    already said so); *the Image box:* the camera's picture goes to the farm "only inside an Instruction" (Trace sends
+    it too); *Record log:* "passwords and keys never" go in the log (a password field and the app's own keys and tokens
+    are redacted, `devlog-format.mjs`; a key typed into an ordinary box is written, as `COMPUTER_DEBUG_LOG.md` said).
+  - *Wrong behaviour stated:* a Timer's next boxes run after each wait, not once; Automatic Preview follows the kind
+    the box before it made, it does not guess from the text; Speak and Converse blamed the farm for a voice that was
+    only not chosen; the Document box's page refusal said the farm reads every page (it stops at 200; the code comment
+    too); Fetch's E_FARM is a farm port, not the farm's address; an SVG's root, not its first characters; Mark bug's
+    screenshot and snapshot go with the mark; Run everything again leaves a Button waiting; the Home dry run names
+    *Allow commands…*; an oversized import now says it is too big (`graph.errImportTooBig`, as a drop does) instead of
+    "not a graph"; Export's Include results keeps answers and typed words, not only pictures; a lesson's reset is
+    undoable only while it is open.
+  - *Smaller:* amber from 80 %, the transcript's first 40,000 characters, Contains matches the text as written, Enter
+    or Ctrl+Enter in a Dialog, a graph's links optional, community colours, "off or not running" for speech to text.
+  - Not changed: an MQTT topic's + and # (advice that holds for MQTT), Classify's two minutes (true up to 200 items),
+    lesson 12's offline sentence (its saved data). Client `npm run test:chat` **2035 passed** after one unit test's and
+    one harness scenario's pinned words moved with the text.
+  - **The whole harness (03:51–04:09): 429 passed, 1 failed:** `p0-store-memory-final` found the store still
+    *pending* right after a reload (it passed alone twice). A flake: the scenario read the store before it opened, where
+    its own siblings wait (`p0-store.mjs:133`, `:142`). It now waits for the mode to settle, which also stops a pending
+    store's empty answer from passing *"really gone"*; alone three times and the p0 group 8 of 8.
+- **CLASS_SHEETS, COMPUTER_DEBUG_LOG, BEFORE_TUESDAY, docs/README (03:53–03:57),** one explorer: the class sheet's
+  *Lesson 1 — hello, farm* and the panel's *Automatic — 24, measured on this card*, its farm version; the debug log's
+  main-process lines carry more than `ts` and `k`; BEFORE_TUESDAY now says it is a record of the 2026-11-17 class.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

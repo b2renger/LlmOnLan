@@ -169,7 +169,7 @@ registerStrings('graph', {
   // words rather than in the engine's reason codes.
   exportMenu: 'Export options',
   exportSave: 'Save the file',
-  exportImages: 'Pictures it has already made are saved inside the file, which makes it bigger.',
+  exportImages: 'What it has already made is saved inside the file (the pictures, the answers, and what someone typed into it), which makes it bigger.',
   exportFailed: 'That file could not be saved.',
   importCancelled: 'Import cancelled — nothing on the canvas changed.',
   importEmpty: 'That file is a graph, but it has no boxes in it.',

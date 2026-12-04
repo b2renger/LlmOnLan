@@ -53,7 +53,8 @@ One JSON object per line. Every line starts with:
 - `k`: the kind.
 
 Lines recorded before you pressed the switch also carry `"pre":1`. The main process's own lines
-(`log.main`, `log.end`, `main.*`) carry only `ts` and `k`. The first line (`log.start`)
+(`log.main`, `log.end`, `main.*`) carry `ts`, `k` and a few fields of their own: `log.main` the date and the app's,
+Electron's, the system's and the memory's facts, `log.end` its `why`, `main.renderer-gone` its `reason` and `exitCode`. The first line (`log.start`)
 carries a `readme` with this same key, so a file explains itself.
 
 | kind | what |

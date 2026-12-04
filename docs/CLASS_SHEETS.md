@@ -41,7 +41,7 @@ address*, then **Add**.
 - **LOL Vibe ▸ Project:** the first time, press **Install the coding agent** (about 120 MB). Then **New project**, give it
   a name, and ask *"Make index.html: a page with a bouncing ball."* After
   about a minute the page appears in **Preview**. Ask for changes.
-- **Computer:** open **Learn ▸ The tour**, then **1. hello, farm**. Then a template such as **Creative coding** and
+- **Computer:** open **Learn ▸ The tour**, then **Lesson 1 — hello, farm**. Then a template such as **Creative coding** and
   **Run all**: the model writes a sketch and the Computer draws it. The toolbar's **Think all** is off, so the model
   writes straight away. Tick it to let the model think first: more careful, but much slower when the whole class does it.
 
@@ -53,8 +53,8 @@ We talk about it together at the end: what worked, what confused you, what you w
 
 ## For the person running the class
 
-**The farm:** the PRO 6000, on vLLM 0.33.0 with Qwen3.6 35B-A3B (farm-v0.0.55), 128k of context per person, people at
-once **Automatic (24)**: measured on 20 November with everyone 120k deep at once, the worst case, 24 pass (first word
+**The farm:** the PRO 6000, on vLLM 0.33.0 with Qwen3.6 35B-A3B (farm-v0.0.55 then; farm-v0.0.58 now), 128k of context per person, people at
+once **Automatic** (the panel reads *Automatic — 24, measured on this card*): measured on 20 November with everyone 120k deep at once, the worst case, 24 pass (first word
 within 4.6 s for 95 %, the slowest 21.6 tokens a second); 30 at once then still had a median first word of 1.3 s and 17
 tokens a second for the slowest. **With more than 24 students active at once,** the 25th waits for a seat: before the
 class, in the Farm app panel, set *People served at once* to the class size (30) and Apply. Before the class: HUMAN_TESTS

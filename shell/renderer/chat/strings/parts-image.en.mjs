@@ -10,7 +10,7 @@ registerStrings('parts', {
   imageReplaceHint: 'Choose another picture for this box',
   imageRemoveHint: 'Take the picture out of this box',
   imageCamera: 'Take a picture',
-  imageCameraHint: 'Shows this computer’s camera in the box; Capture keeps one frame. The picture is kept on this computer; it goes to the farm only inside an Instruction you wire it into.',
+  imageCameraHint: 'Shows this computer’s camera in the box; Capture keeps one frame. The picture is kept on this computer; it goes to the farm only through a box you wire it into: an Instruction, or Trace.',
   imageCameraSnap: 'Capture',
   imageCameraSnapHint: 'Keep this frame and close the camera',
   imageCameraCancel: 'Cancel',

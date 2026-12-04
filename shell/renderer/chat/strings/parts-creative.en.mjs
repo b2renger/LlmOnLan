@@ -29,7 +29,7 @@ registerStrings('parts', {
   creativeMarkdownLabel: 'Markdown view',
   creativeMarkdownDesc: 'Shows markdown as a formatted page: headings, lists, tables.',
   creativeGraphLabel: 'Graph',
-  creativeGraphDesc: 'Draws a graph of dots and lines from JSON (nodes and the links between them, like graphify\'s graph.json), coloured by group. Press ▶ Live to drag the dots and zoom.',
+  creativeGraphDesc: 'Draws a graph of dots and lines from JSON (nodes and the links between them, like graphify\'s graph.json), coloured by community (or group). Press ▶ Live to drag the dots and zoom.',
   // the Think group: an Instruction that answers in code
   writeP5Label: 'Write a p5.js sketch',
   writeP5Desc: 'Ask the model for a p5.js sketch. Wire it into a p5.js sketch box to see it.',

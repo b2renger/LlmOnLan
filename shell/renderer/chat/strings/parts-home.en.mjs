@@ -28,7 +28,7 @@ registerStrings('parts', {
 
   homeCmdLabel: 'Home command',
   homeCmdIn: 'go',
-  homeCmdHint: 'Tells ONE device of your home to do ONE thing you choose here, each time something arrives (what arrives is only the signal to act). A dry run until you arm the outputs in the run bar AND allow home commands in Preferences ▸ Home Assistant. Never unlocks a lock, disarms an alarm, sounds a siren, opens a valve, a door or a garage.',
+  homeCmdHint: 'Tells ONE device of your home to do ONE thing you choose here, each time something arrives (what arrives is only the signal to act). A dry run until you arm the outputs in the run bar AND allow home commands in Preferences ▸ Home Assistant (its Allow commands… button). Never unlocks a lock, disarms an alarm, sounds a siren, opens a valve, a door or a garage.',
   homeCmdDevice: 'Device',
   homeCmdNone: 'No device chosen yet.',
   homeCmdIs: '{name} ({id})',
@@ -43,7 +43,7 @@ registerStrings('parts', {
   homeCmdEmpty: 'Nothing arrived: wire something into this box — it is the signal to act.',
   homeCmdDone: 'Done: {what}. It is now {now}.',
   homeCmdDryOutputs: 'Dry run — would do {what}. Arm the outputs in the run bar to send it.',
-  homeCmdDryHome: 'Dry run — would do {what}. Allow home commands in Preferences ▸ Home Assistant to send it.',
+  homeCmdDryHome: 'Dry run — would do {what}. Allow them in Preferences ▸ Home Assistant ▸ Allow commands… to send it.',
   homeCmdDryNoHome: 'Dry run — no Home Assistant is linked. It would do {action} on {name}.',
   homeCmdErr_missing: 'The device {id} is not in your home: pick one with Choose…',
   homeCmdErr_readonly: 'A {domain} only reports: it cannot be commanded. Choose a light, a switch, a fan…',

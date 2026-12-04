@@ -1,5 +1,8 @@
 # Tests before Tuesday
 
+*A record of the tests before the class of Tuesday 2026-11-17 (client v0.2.18, farm-v0.0.54). The sheets for a
+class now are [CLASS_SHEETS.md](CLASS_SHEETS.md).*
+
 **How to give feedback:** tick `[x]` when it works. When something goes wrong, write what you saw after `Notes:`, in
 your own words (a screenshot path is fine). Save the file. The night session reads it. Or just tell me in the chat.
 

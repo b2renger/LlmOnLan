@@ -16,7 +16,7 @@ registerStrings('parts', {
   speakWithFarm: 'the farm’s voice',
   speakWithLocal: 'this computer’s voice',
   speakEmpty: 'Nothing to say: wire some text into this box.',
-  speakNoVoice: 'This computer has no voice to speak with, and the farm offers none.',
+  speakNoVoice: 'No voice to speak with: this computer has none, and the farm’s is not offered or not chosen in Voice.',
   speakNoFarmVoice: 'The farm offers no voice right now: its operator turns on Voice (TTS) in the farm panel (Plugins). Or pick this computer’s voice.',
   speakTooLong: 'That is too much text to say at once ({n} characters; the most is {max}).',
   speakErr: 'The farm’s voice did not answer ({message}).',

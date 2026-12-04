@@ -71,7 +71,7 @@ export default (test) => {
     await runWith(homeCommandPart, answer({ code: 'dry-outputs', what: 'x' }), { ...part, settings: { ...part.settings, data: '{"brightness_pct": 30}' } }, go);
     assert.deepEqual(sent[1].data, { brightness_pct: 30 }, 'the details are the box\'s own');
     await assert.rejects(runWith(homeCommandPart, answer({ code: 'done' }), { ...part, settings: { ...part.settings, data: '{oops' } }, go), /is not JSON/);
-    assert.match((await runWith(homeCommandPart, answer({ code: 'dry-home', what: 'x' }), part, go)).data, /Allow home commands in Preferences/);
+    assert.match((await runWith(homeCommandPart, answer({ code: 'dry-home', what: 'x' }), part, go)).data, /Allow them in Preferences ▸ Home Assistant ▸ Allow commands… to send it/);
     assert.match((await runWith(homeCommandPart, answer({ code: 'done', what: 'x', now: 'on' }), part, go)).data, /^Done: x\. It is now on\./);
     assert.match((await runWith(homeCommandPart, null, part, go)).data, /^Dry run — no Home Assistant is linked/, 'no door: nothing can leave');
     assert.match((await runWith(homeCommandPart, answer({ code: 'nolink' }), part, go)).data, /no Home Assistant is linked/);

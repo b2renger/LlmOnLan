@@ -20,8 +20,8 @@
 //   4. WHAT FLOWS ON SAYS WHEN IT WAS CUT. Past DOC_MAX_PAGES / DOC_MAX_CHARS the value begins with
 //      the same sentence the box shows, so the model is told too.
 //
-// K6 fix round — the farm's extractor reads EVERY page it is sent and keeps going after we stop
-// waiting (farm/src/pysvc/server.py: no page cap, no cancel on disconnect; DISCUSS D-F13). So:
+// K6 fix round — the farm's extractor reads every page it is sent, up to its own 200 (OCR_MAX_PAGES since
+// farm-v0.0.54, then a last page says the rest was not read; farm/src/pysvc/server.py). So:
 //   5. A PDF WHOSE PAGE COUNT IS KNOWN FROM ITS BYTES AND IS OVER DOC_MAX_PAGES IS NEVER SENT: it is
 //      refused at intake (`pagesRefusal`, through media.put's `check`) and again before an upload.
 //   6. AFTER A TIMEOUT OR A STOP MID-READ, THE SAME BYTES WAIT (`EXTRACT_COOLDOWN_MS`, per sha256):

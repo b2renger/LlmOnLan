@@ -41,7 +41,7 @@ registerStrings('tutorial', {
   pillDone: '{title} · done',
   reset: 'Reset lesson',
   resetHint: 'Put this lesson’s graph back the way it shipped and start again from step 1. It asks first.',
-  resetAsk: 'Put this lesson back the way it shipped and start again from step 1? Your changes go, but one Undo brings them back.',
+  resetAsk: 'Put this lesson back the way it shipped and start again from step 1? Your changes go; while this lesson is open, one Undo brings them back.',
   resetDone: 'The lesson is back the way it shipped.',
   close: 'Hide the steps',
   done: 'Lesson complete.',
