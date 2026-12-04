@@ -11,6 +11,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Default taken, 2026-12-04** (the day session's release question of 2026-12-03, no answer by 02:00): **nothing is
+  released**. Client `0.2.24+day1203b` and Farm app `0.0.58+day1203b` wait on the owner's A36 and A37 runs.
+- **2026-12-03, the chat (11:08).** The coding agent's own Node, 24.14.0 → 24.23.0 in the next client release:
+  **"yes bump it"**. The apps' Node, after "why not the latest lts?" (Node 26 is LTS; only Electron 46, an alpha,
+  carries it): **"ok for the node version inside electron"**. Both apps stay on Electron 45's Node 24 until a stable
+  Electron carries Node 26.
 - **2026-12-03, the chat (10:08).** A day session: "You can work now, no use of the farm is scheduled for today." Its
   first task is the owner's: [fal-ai/flashpack](https://github.com/fal-ai/flashpack), "can we use this ? it looks like
   a win. Be thorough in this investigation, read the whole readme and the code do not just skim through summaries."
@@ -201,6 +207,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **Default taken, 2026-12-04** ([FILES_IN_PROJECT_CHAT_PLAN](../plans/FILES_IN_PROJECT_CHAT_PLAN.md)'s three
+  questions, asked by day 2026-12-03, no answer by 02:00): **nothing of the plan is built**, and `privacy.md` is
+  unchanged. A project chat keeps the day's sentence for a file it does not take. The plan's two other defaults stand
+  for when it is built: text only (no original PDF or Office file in `refs/`), and Excel as Markdown.
+- **2026-12-03, the chat (11:08).** A37 on the owner's screen: text pasted from Word and from Excel appears, a picture
+  pasted from the Google Sheet in Chrome did not. "We need to be able to include files of various types and it should
+  be clear to users." The paste was fixed the same day; the other file types are
+  [FILES_IN_PROJECT_CHAT_PLAN](../plans/FILES_IN_PROJECT_CHAT_PLAN.md), for the owner's yes.
 - **2026-12-02, the chat (12:10).** [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md)'s question 1, step 0 (a trial of
   Baidu's Unlimited-SVG on the PRO 6000, its 6.7 GB download from Hugging Face): **"1 yes by day if no clients"**, and
   "you can work now for instance no use of the farm scheduled today". Step 0 runs by day while the farm has no
