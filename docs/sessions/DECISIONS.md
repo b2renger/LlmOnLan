@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-04, the chat (17:42).** "I launch the new farm and the new client but I have to go. I noticed you didn't
+  clean up the human test document, there are a lot of outdated tests in this. We should focus on a short document,
+  you should automate tests (unit test, test where you actually use the apps, etc) and keep a very short number of
+  human tests for me to do. Right now it is too much and the doc is too verbose. Replan the work for the next sessions
+  you should focus on testing vllm and qwen4 as soon as it is available."
+  1. **HUMAN_TESTS is a short document:** only the few tests that need the owner's hands, each in a few lines. The old
+     list is archived; what it checked is automated by the sessions or dropped.
+  2. **The sessions automate the tests:** unit tests, and runs that drive the real apps (the client, the Farm app, a
+     farm), in place of a person's steps ([TEST_AUTOMATION_PLAN](../plans/TEST_AUTOMATION_PLAN.md)).
+  3. **The next sessions focus on vLLM and Qwen4:** test Qwen4 on the farm's vLLM as soon as a vLLM release serves it
+     (plans ▸ *1. Now*, first).
 - **2026-12-04, the chat (16:57).** The four questions after the stack's updates: **"1 yes 2 yes 3 yes 4 yes"**, then:
   "push new releases for farm and client, update the human_tests.md there is a lot of outdated information in it."
   1. **The Farm app moves a broken `manifests-v2` entry aside by itself** during the Ollama swap, when the model's
