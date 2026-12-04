@@ -132,6 +132,15 @@ commit so the history records that a feature was tested + documented before it w
   `util.ts` `findFreePort`), and the tracer's panel note credited the job bar with "(a farm restart, when vLLM serves)",
   words the job bar does not say: removed, and the plugins shot retaken (a scratch farm and Ollama started and stopped
   again, 03:11–03:12, nothing left). One not: speech to text's 1.7 GB is in `stt.js:60-61`. Farm 318 passed.
+- **The client's in-app text (03:13–03:21):** two explorers on LOL Vibe's and the shell's strings and the Preferences page
+  (about 220 strings that state a fact, each against its code). Fixed: `project.refOther` (mine, of 2026-12-03) left out
+  BMP and AVIF, which the chat takes (`intake.mjs` `ACCEPTED_TYPES`; the plan's list too); `tipUseComputerOff` blamed
+  "another LlmOnLan" for the port, which the code cannot know; Preferences ▸ Assistant tools said Blender is off by
+  default, but a farm that recommends it turns it on until the person chooses (`index.ts` `applyFarmRecommendations`);
+  Preferences ▸ Data location said *everything* lives in the data folder, but the app's own folder keeps the logs (the
+  Record log with its prompts and screenshots: the 2026-11-05 review's OLD-15, never fixed) and the sealed Home
+  Assistant and Git tokens. Left: Send's cost gate asks at the threshold, not above it (one token); `core.deleteThread`
+  is never shown. Client `npm run test:chat` **2035 passed, 0 failed, 1 skipped**, lint 0.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

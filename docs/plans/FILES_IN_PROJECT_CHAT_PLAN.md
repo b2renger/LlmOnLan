@@ -5,7 +5,7 @@ able to include files of various types and it should be clear to users."* Size *
 
 ## Today (read in the code, 2026-12-03)
 
-- A project chat (LOL Vibe) takes **pictures** (PNG, JPEG, GIF, WebP) and **SVG** files, pasted or dropped. They are
+- A project chat (LOL Vibe) takes **pictures** (PNG, JPEG, GIF, WebP, BMP, AVIF: `computer/intake.mjs` `ACCEPTED_TYPES`) and **SVG** files, pasted or dropped. They are
   saved under the project's `refs/`, and the message gets a sentence naming the file
   (`shell/renderer/chat/projects/handover.mjs`, PICTURE_TO_PAGE).
 - **Fixed today:**

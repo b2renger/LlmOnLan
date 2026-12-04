@@ -32,7 +32,7 @@ registerStrings('project', {
   refTooBig: '{name} is over 2 MB, more than a project file may be.',
   // 2026-12-03 (the owner's A37 run): a paste whose picture is only a web address, and a drop of a file it cannot take.
   refRemote: 'This picture is only a link to a web page, so it cannot be pasted here. Right-click the picture ▸ Copy image, then paste again, or save it and drop the file here.',
-  refOther: 'Only pictures (PNG, JPEG, GIF, WebP) and SVG files go to the coding agent from here. A text file (.txt, .csv, .md, .json, .html) can go in the project’s folder (Open folder), and the agent reads it there; PDF, Word and Excel files are not read yet.',
+  refOther: 'Only pictures (PNG, JPEG, GIF, WebP, BMP, AVIF) and SVG files go to the coding agent from here. A text file (.txt, .csv, .md, .json, .html) can go in the project’s folder (Open folder), and the agent reads it there; PDF, Word and Excel files are not read yet.',
   // VIBE_ANNOTATE step 2 (projects/annotate.mjs): marks on the Preview, a comment, the marked picture to the agent.
   annotate: 'Annotate',
   tipAnnotate: 'Draw on the page and say what to change: the agent gets the marked picture',
@@ -136,7 +136,7 @@ registerStrings('project', {
   tipPlanFirstNoProject: 'Plan first works in a project: this opens the Project panel, to pick one or make one',
   tipUseComputer: 'Let the agent build and run graphs on the Computer, and reach your home when Home Assistant is linked, not only files',
   tipUseComputerOn: 'Back to files only',
-  tipUseComputerOff: 'The Computer is not reachable this session (another LlmOnLan holds its port)',
+  tipUseComputerOff: 'The Computer is not reachable this session (another program holds its port)',
   tipSchedule: 'Let the agent start by itself at set times, in this chat, while LlmOnLan is open',
   tipScheduleOn: 'See or stop the schedule',
   tipSchedStart: 'The first run is after the interval (or at the time), then again and again until you stop it or close LlmOnLan',
