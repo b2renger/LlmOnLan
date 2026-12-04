@@ -210,7 +210,7 @@ commit so the history records that a feature was tested + documented before it w
   (K18); the presets card's *changed by hand* wording (Q5); speech to text's first install ~1 GB (J9). Not
   findings: J2 already marks its wording an open question; Q5's Gemma 4 12B on vLLM has no IDE profile, so the
   client does ask the farm's 32,768 (the explorer read Ollama's name). Part 1 and Part 2 together: about 45 steps.
-- **Every never-rule against a real home (04:34–04:37):** with the demo Home Assistant up again, a script ran the
+- **Every never-rule against a real home (04:34–04:39):** with the demo Home Assistant up again, a script ran the
   client's own `allowedAction` (the build) over every lock, alarm, siren, valve, cover, climate, fan, humidifier,
   vacuum, switch, button and water heater of the home, against the services the home lists: a lock may only lock, an
   alarm only arm, a siren only go off, a valve only close, and every cover that does not say it is a blind only
