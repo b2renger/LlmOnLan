@@ -324,6 +324,17 @@ const LlamacppSchema = z.object({
     binDir: z.string().nullable().default(null),
     extraArgs: z.array(z.string()).default([]),
 }).strict();
+// A built-in in a saved library shows this version's note (review 2026-12-04: a list saved by an Add or a Remove kept
+// "Highest quality of the three, and the only one that can use MTP" after the list grew to five). A list saved before
+// a built-in joined (Bonsai, night n° 18) still lacks it: that needs a list of removed built-ins (plans ▸ 4).
+const LLAMACPP_BUILTINS = LlamacppSchema.parse({}).library;
+const LlamacppWithNotes = LlamacppSchema.transform((v) => ({
+    ...v,
+    library: v.library.map((e) => {
+        const b = LLAMACPP_BUILTINS.find((x) => x.id === e.id && x.url === e.url);
+        return b ? { ...e, note: b.note } : e;
+    }),
+}));
 
 // A THIRD engine the farm routes to but does NOT run: any OpenAI-compatible
 // server the operator started themselves — vLLM, SGLang, TensorRT-LLM, an
@@ -710,7 +721,7 @@ const ConfigSchema = z.object({
         { id: 'gemma4:12b' },
     ]),
     ollama: OllamaSchema.default({}),
-    llamacpp: LlamacppSchema.default({}),
+    llamacpp: LlamacppWithNotes.default({}),
     // Route to an OpenAI-compatible server we do NOT run (SGLang, TensorRT-LLM, another machine). Outranks
     // every engine when enabled — see ExternalSchema.
     external: ExternalSchema.default({}),

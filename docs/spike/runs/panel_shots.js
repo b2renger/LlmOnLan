@@ -10,8 +10,9 @@
 // in <label>-confirms.txt. Network addresses and this computer's name are blanked in the pictures and the text: the
 // shots go into a public repository.
 //
-// The panel is named host:port, not http://…: Electron 45 on Windows exits 127, before running any script, when one of
-// its arguments looks like a URL (http://…, and even css:…; seen 2026-12-04; a file path in the same place runs).
+// The panel is named host:port, not http://…: Electron 45 on Windows exits with -1 (Git Bash shows 127, Node's spawnSync
+// 4294967295) before running any script when one of its arguments looks like a URL (http://…, and even css:…). Seen
+// 2026-12-04 from Git Bash, PowerShell and Node alike; a plain word or a file path in the same place runs.
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const os = require('os');
@@ -27,6 +28,9 @@ if (!hostPort || !tokFile || !out) { console.error('usage: panel_shots.js <host:
 const url = `http://${hostPort}/lol/admin`;
 const token = fs.readFileSync(tokFile, 'utf8').trim();
 fs.mkdirSync(out, { recursive: true });
+// Chromium's own files in <out dir>/.electron-profile (shoot into a scratch folder, then copy the pictures), not
+// %APPDATA%\Electron; the page's storage, the token with it, only in memory (a partition without persist:).
+app.setPath('userData', path.join(path.resolve(out), '.electron-profile'));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const slug = (s) => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'card';
@@ -50,7 +54,7 @@ const MASK = (host) => `(() => {
 
 app.whenReady().then(async () => {
   // Offscreen rendering: a hidden window on a locked screen paints no frame, and a capture of it never returns.
-  const win = new BrowserWindow({ width: 940, height: 1000, show: false, webPreferences: { offscreen: true, backgroundThrottling: false } });
+  const win = new BrowserWindow({ width: 940, height: 1000, show: false, webPreferences: { offscreen: true, backgroundThrottling: false, partition: 'panel-shots' } });
   const wc = win.webContents;
   wc.setFrameRate(10);
   setTimeout(() => { console.error('gave up after', 120 + waitS, 's'); app.exit(4); }, (120 + waitS) * 1000).unref();

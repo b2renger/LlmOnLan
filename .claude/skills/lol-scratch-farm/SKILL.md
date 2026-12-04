@@ -43,7 +43,8 @@ and often the owner's client. Everything below was done and checked on 2026-11-1
   and its plugins' defaults when on: 8880 (voice), 8891 (Classify), 8892 (speech to text), 8895 and 8101 (the SVG
   tracer and its vLLM), 1883, 8893 and 9001 (the message bus). The template above gives each its own.
 - **The panel, photographed:** `docs/spike/runs/panel_shots.js <host:port> <token file> <out dir> [label]` in the
-  client's Electron (its header says how; never an `http://` argument: Electron 45 exits 127).
+  client's Electron (its header says how; never an argument that looks like a URL: Electron 45 exits with -1, 127
+  in Git Bash, before running anything).
 - **Not port 4190 for the gate:** it is on the web's blocked-ports list, so Node's `fetch` and the coding agent refuse
   it ("bad port"). Python's client does not, which hides the problem.
 - **`vllm.root` is never production's (`~/lol-vllm`),** and never left null (null resolves to it): a farm that chooses

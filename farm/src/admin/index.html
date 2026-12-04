@@ -528,7 +528,7 @@ function render(s) {
     embed: 'Laptops send the text of their documents here to make them searchable, in many languages, and keep what comes back. Nothing is kept on this farm. Uses about 1.2 GB of GPU memory. Turned off, laptops that use it cannot add documents until it is back.',
     // Review 2026-12-04 (the panel walked as an operator): the switch said nothing of the download, the memory or the
     // restart before a press (svg.js RESERVE_GIB, its 6.7 GB; up.js startFailure keeps the switch on for the restart).
-    svg: 'The Computer’s Trace box sends a picture here to be redrawn as an SVG. Nothing is kept on this farm. Needs vLLM installed; the first Enable downloads 6.7 GB. Uses about 10 GB of GPU memory: when the GPU lacks it, the switch stays on and the job bar says what makes the room (a farm restart, when vLLM serves).',
+    svg: 'The Computer’s Trace box sends a picture here to be redrawn as an SVG. Nothing is kept on this farm. Needs a Windows farm with vLLM installed (in WSL); the first Enable downloads 6.7 GB. Uses about 10 GB of GPU memory: when the GPU lacks it, the switch stays on and the job bar says what makes the room (a farm restart, when vLLM serves).',
   };
   const pluginRows = Object.keys(plugins).map((k) => {
     const p = plugins[k] || {};

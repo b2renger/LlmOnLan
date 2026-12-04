@@ -106,7 +106,8 @@
     empties its prefix cache (as a Regenerate would). A list saved before
     a version added models gets them at the next start, except the ids in `vllm.removed` (a Remove of a built-in), and
     its built-ins run with this version's flags (`config.js`, 2026-11-21: their measured seats were measured with them)
-    and show this version's note (review 2026-12-04: three notes had gone stale);
+    and show this version's note (review 2026-12-04: three notes had gone stale; llama.cpp's saved library too, a
+    built-in matched by id and link, `LlamacppWithNotes`, though a built-in added after its save never joins it);
     the safetensors built-ins under 25 GB read their weights with `--safetensors-load-strategy prefetch` (FARM_START step 4:
     Qwen3.6's 31 s → 15 s from a cold disk; not Qwen3-Omni, 70 GB, nor Flint's GGUF), a flag `flagMap` leaves out of
     every comparison, so a vLLM started without it is kept, not restarted;
@@ -228,7 +229,8 @@
       - **Unchanged:** an installed plugin, turning one off, and the boot (`-q`, the farm log). It has no Stop.
       - **Before a press,** two rows say what to know (`PLUGIN_NOTES`, `admin/index.html`): Document search (what laptops
         send, its 1.2 GB, what turning it off stops) and, since 2026-12-04 (review), the SVG tracer (a picture from the
-        Trace box, nothing kept, vLLM needed, its 6.7 GB download and 10 GB, the switch kept on when the GPU lacks room).
+        Trace box, nothing kept, a Windows farm with vLLM in WSL needed, its 6.7 GB download and 10 GB, the switch kept on
+        when the GPU lacks room; every row shows on every platform, `registry.js` `pluginsSummary`).
 
     Beside the job, vLLM's install and model downloads run in a second slot, the download slot, with their own bar and Stop. A bar that
     finished well leaves the top 5 minutes after its end; a failed one stays until the next job (`shownBar`, 2026-11-23). A running

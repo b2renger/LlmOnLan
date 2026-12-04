@@ -13,7 +13,7 @@ commit so the history records that a feature was tested + documented before it w
 
 **The objective** (n° 25's *Next*): a scratch farm's panel, card by card, in
 [shots-2026-12-04/](reviews/shots-2026-12-04/), each card read against its code, untrue sentences fixed. Write-up:
-[SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md) ▸ *Pass 3* (L12–L16).
+[SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md) ▸ *Pass 3* (L12–L17).
 
 - **The rig (02:01–02:14).** A scratch farm in the session's scratch folder (the `lol-scratch-farm` skill's config, plus
   the tracer on 8995/8196 and the bus on its own ports, which the skill's template predates; `vllm.root`
@@ -21,9 +21,10 @@ commit so the history records that a feature was tested + documented before it w
   `svg.js` `ensureSvg` first); a scratch Ollama on 11500 with qwen3:0.6b. `docs/spike/runs/panel_shots.js` (new) opens
   `/lol/admin` in the client's Electron with the token seeded by CDP, every section open, and writes each card's
   picture and text, with addresses and the computer's name blanked. Three things it took to run, all now in its
-  comments: **Electron 45 on Windows exits 127, before any script runs, when an argument looks like a URL** (`http://…`,
-  and even `css:…`; a file path in the same place runs: tested with a three-line main), which is likely what stopped
-  n° 25's start of the Farm app's Electron (not re-tested); `Page.enable` never answers on a window that has loaded
+  comments: **Electron 45 on Windows exits with -1, before any script runs, when an argument looks like a URL** (`http://…`,
+  and even `css:…`; a plain word or a file path in the same place runs: a three-line main, launched from Git Bash,
+  which shows 127, from PowerShell, -1, and from Node's `spawnSync`, 4294967295). n° 25 saw those same two codes when it
+  started the Farm app's Electron, so this is likely what stopped it (not re-tested); `Page.enable` never answers on a window that has loaded
   nothing (load `about:blank` first); and a hidden window on a locked screen paints no frame, so the shots use
   offscreen rendering.
 - **The cards, read** (the text of each in `panel-text.md` beside the pictures):
@@ -45,6 +46,13 @@ commit so the history records that a feature was tested + documented before it w
 - **Tests:** farm `npm test` (Electron's Node) **317 passed**, exit 0; the two new checks fail on the old code (a
   mutation run: 315 passed, 2 FAILED, the files put back). After a restart of the scratch farm on the fixed code, the
   dry runs and the shots show the new sentences.
+- **After the advisor (02:28–02:32):** the exit code checked from Node and PowerShell too (above); the shots script's
+  Chromium profile now in its out folder and the page's storage in memory (it had used `%APPDATA%\Electron`, a folder
+  there since 2026-06-30, left as it is); the tracer's note says *a Windows farm with vLLM in WSL*, since every plugin row
+  shows on every platform (`registry.js` `pluginsSummary`) and a Spark's Enable refuses; **llama.cpp's saved list** kept
+  the stale note too: proved with `ConfigSchema.parse`, its built-ins now take this version's note (a farm test, failing
+  without the fix); one that joined after the save is still missing (**L17, filed**: a removed list is a new key).
+  Farm **318 passed**, exit 0.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

@@ -568,6 +568,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **LOL Vibe, a paste of text with a picture** (review 2026-12-03 question 7): in a chat tied to a project, a paste
   that carries text and a picture keeps only the picture (`ui/project-panel.mjs:204-209`; proved on the code path).
   First check that Word or Excel does that (a two-minute human test), then let a paste with `text/plain` keep its text.
+  **Built by day 2026-12-03** (`0789993`, from the owner's A37 run: a Google Sheet's picture came only inside the
+  paste's HTML): pictures in the HTML taken, the text kept beside them, Office's drawing of the text dropped
+  (`projects/handover.mjs` `pasteParts`); unit tests and the harness (`k24-ide` step 2b, 430/430). A37's re-run on
+  `0.2.24+day1203b` is the owner's.
 - **Test hygiene:**
   - ~~`sidecar/.venv` made again at the pin (review 2026-11-24 L2)~~ *done 2026-11-25 at the owner's yes (night n° 16):
     deleted and made again with `sidecar/README.md`'s two commands, `open-webui 0.13.3` read back from the venv;*
@@ -604,6 +608,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (`farm/src/admin/index.html`) has one theme, dark; the Farm app's frame has Light and Dark, so in Light a dark panel
   sits in a light frame. A light palette for the panel, following the app's setting (and a browser's), is new work.
   **S–M**. Farm and Farm app. The owner's call.
+- **A saved llama.cpp list gets the built-ins a version adds** (the same pass, L17): a list saved by an Add or a
+  Remove never gets one (Bonsai, night n° 18, is missing from it). vLLM's list does, with `vllm.removed`; the same for
+  llama.cpp is a new key in a strict schema, which an older Farm app refuses. **S**. Farm.
 - **One name for document reading** (the same pass, L16): the panel's Plugins row says *Document OCR*, its Presets
   *Document reading (OCR)*, Access and the vLLM section *document reading*; the client's strings say *Document OCR*.
   One name in both apps (and their tests). **S**.

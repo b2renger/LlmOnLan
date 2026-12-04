@@ -5912,6 +5912,21 @@ test('vLLM list saved before a version changed a built-in\'s flags: the built-in
     assert.ok(!fam.includes('--speculative-config') && !fam.includes('--mamba-ssm-cache-dtype') && fam.includes('--reasoning-parser'), fam.join(' '));
 });
 
+test('llama.cpp library saved by an Add or a Remove: its built-ins show this version\'s note, an added model keeps its own (review 2026-12-04)', () => {
+    const cur = defaultConfig().llamacpp.library;
+    const kxl = cur.find((e) => e.id === 'qwen3.8-27b-ud-q2_k_xl');
+    const mine = { id: 'mine', label: 'Mine', url: 'https://huggingface.co/a/b/resolve/main/x.gguf', note: 'my note' };
+    // Saved before Bonsai joined, with the K_XL note as it read then.
+    const saved = JSON.parse(JSON.stringify(cur.filter((e) => !e.id.startsWith('ternary')).map((e) => (e.id === kxl.id ? { ...e, note: 'Highest quality of the three, and the only one that can use MTP — but it fills a 12 GB card.' } : e)).concat([mine])));
+    const lib = ConfigSchema.parse({ llamacpp: { library: saved } }).llamacpp.library;
+    assert.equal(lib.find((e) => e.id === kxl.id).note, kxl.note);
+    assert.equal(lib.find((e) => e.id === 'mine').note, 'my note');
+    assert.ok(!lib.some((e) => e.id.startsWith('ternary')), 'a built-in that joined after the save is still missing (plans ▸ 4)');
+    // The same id on another file is not the built-in.
+    const moved = ConfigSchema.parse({ llamacpp: { library: [{ ...kxl, url: 'https://huggingface.co/a/b/resolve/main/y.gguf', note: 'kept' }] } }).llamacpp.library;
+    assert.equal(moved[0].note, 'kept');
+});
+
 test('vLLM list, Flint\'s memory (2026-11-03): what vLLM 0.33.0 measured per token, in bf16 only; Automatic never seats more than the pool holds', () => {
     const c = defaultConfig(); c.vllm.model = 'flint';
     const e = V.vllmEntry(c); const f = V.facts(e);

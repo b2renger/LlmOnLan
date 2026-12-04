@@ -219,12 +219,16 @@ to it. The Farm app's own frame has Light and Dark; in Light the dark panel sits
   thinking on and 28/28 off, against Qwen3.6's 27/28 on and 26–28/28 off: no lead either way); the claim is gone, its speeds and seats stay. vLLM's
   Gemma 4 12B: *"the model Ollama serves by default"*: that is gemma4:26b since 2026-11-10; it is the model that reads
   scanned pages on Ollama while vLLM serves (`up.js` `OCR_BESIDE`). A vLLM list saved by an Add or a Remove kept its old
-  notes forever: a built-in's note is now this version's, as its flags already were. Farm test; fails without it.
+  notes forever: a built-in's note is now this version's, as its flags already were; llama.cpp's saved list too (a
+  built-in matched by id and link, `config.js` `LlamacppWithNotes`, no new key). Farm tests, each failing without its fix.
 - **L14 · the SVG tracer's switch said nothing before a press · fixed.** Document search's row says what it costs; the
   tracer's said *"runs on this box · off"*, and its 6.7 GB, its 10 GB and the restart were learnt from a failed job.
   `PLUGIN_NOTES.svg` now says them, and that nothing is kept (privacy.md's line).
 - **L15 · filed: the panel is dark only.** In the Farm app's Light theme the panel stays dark inside a light frame. A
   light panel is new work, not a fix: plans ▸ 4.
+- **L17 · filed: a saved llama.cpp list never gets a new built-in.** Proved: a list saved before Bonsai joined (night
+  n° 18) parses with four of today's five; vLLM's list has `vllm.removed` for this, llama.cpp's has none. A `removed`
+  key is a new key in a strict schema, which an older Farm app refuses (as farm-v0.0.49 refuses `preset`): plans ▸ 4.
 - **L16 · filed: one service, three names.** The Plugins row says *Document OCR*; the Presets' changes say *Document
   reading (OCR)*; Access's password sentence and the vLLM section say *document reading*; the client's strings say
   *Document OCR* (`examples/bring.mjs`, `takes.en.mjs`). One name everywhere is a small change across both apps: plans ▸ 4.
