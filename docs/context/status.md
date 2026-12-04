@@ -21,7 +21,13 @@ night n° 25 (2026-12-03) also: the review's fixes ([SESSION_REVIEW_2026-12-03](
 the tracer's gate survives a bad request and a hang-up, the Trace box's port colours, `FARM_PORTS` 8895, the panel's
 sentences, the queue's place), the Computer's Stop within 100 ms ([COMPUTER_STOP_PLAN](../plans/COMPUTER_STOP_PLAN.md)),
 and the tests on the apps' Electron Node (tests only). By day on 2026-12-03 (the owner's yes): the LAN share no longer
-serves a project's `refs/` (review M2; client). The tracer ran whole on the PRO 6000 on 2026-12-03 (10:28–10:31,
+serves a project's `refs/` (review M2; client); `privacy.md`'s three lines (M3; no code); Electron 45.5.0 → 45.6.0 in
+both apps, python-build-standalone 20261201 (the Farm app) and the coding agent's Node 24.23.0; the tracer's switch
+kept on for the restart that makes its room, and its download's *still receiving* (the owner's A36 run; farm); a
+project chat's paste taking a picture inside HTML and keeping the text beside it (the owner's A37 run; client). Night
+n° 26 (2026-12-04, farm): the panel's presets no longer say an Ollama model reads pictures when it does not, three
+model notes corrected (and a saved list's built-ins take this version's), and the tracer's row says what it needs
+before Enable (review 2026-12-03 pass 3, L12–L14). The tracer ran whole on the PRO 6000 on 2026-12-03 (10:28–10:31,
 from a trial root, the Farm app closed; DEVLOG): what is left is the owner's HUMAN_TESTS ★ row 11 (A36, A37).
 
 **Deployed (owner, 2026-11-16 morning):** farm-v0.0.54 on the PRO 6000 (vLLM, Qwen3.6; it reads 0.0.54 at 10:31) and on
