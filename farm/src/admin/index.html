@@ -370,7 +370,7 @@ function render(s) {
     // asks the farm first (a dry run) and confirms only a restart.
     + `<div class="row"><span></span><span><div class="meta">${isV
         ? 'Changes above apply together. A new context, memory or model restarts vLLM: about 2 minutes during which nobody can chat. The name, the password and people at once apply in a few seconds, up to a point for people: many more can restart vLLM too, and Apply asks first when it would.'
-        : 'Changes above apply together — one restart for all of them.'}</div></span>`
+        : 'Changes above apply together — one restart for all of them (on Ollama, people served at once waits for a farm restart).'}</div></span>`
     + `<span class="badges"><button id="settings-apply"${jobRunning ? ' disabled' : ''}>Apply changes</button></span></div>`
     + `</div>`;
 
@@ -1570,7 +1570,7 @@ function moveConfirm(d) {
   return lines.join('\n');
 }
 function wslConfirm(d, dest) {
-  const rate = d.kind === 'hdd' || d.kind === 'usb' ? 0.1 : 1;   // GB/s: an SSD, a hard disk (56 MB/s measured here)
+  const rate = d.kind === 'hdd' || d.kind === 'usb' ? 0.056 : 1;   // GB/s: an SSD, a hard disk (56 MB/s measured here)
   const min = d.gb ? Math.max(1, Math.round(d.gb / rate / 60)) : null;
   return [`Move ${d.distro}'s Linux disk${d.gb != null ? ` (${gbText(d.gb)})` : ''} from ${d.from} to ${dest}?`, '',
     `EVERYTHING in ${d.distro} moves with it: vLLM and its models, and anything else kept in that Linux (other projects too). Paths inside it do not change.`, '',
@@ -1597,7 +1597,7 @@ function wireStorage(s) {
   on('button[data-stmove]', async (b) => {
     const st = s.storage || {};
     const dir = (st.move && !st.move.switched ? st.move.to : (stDir == null ? (st.dir || '') : stDir)).trim();
-    if (!dir) { toast('Type a folder, or press Browse.'); return; }
+    if (!dir) { toast(canBrowse() ? 'Type a folder, or press Browse.' : 'Type a folder.'); return; }
     let d;
     try { d = await api('/lol/admin/storage/move', { method: 'POST', body: JSON.stringify({ dir, dryRun: true }) }); }
     catch (e) { if (e.unauthorized) { logout('Session expired — re-enter the token.'); return; } toast('Error: ' + (e.message || e)); return; }
@@ -1610,7 +1610,7 @@ function wireStorage(s) {
   on('button[data-stforget]', (b) => { if (confirm('Forget this move? Nothing is deleted: what was not switched stays where it is, and what was already copied stays in the new folder.')) post('/lol/admin/storage/forget', {}, b, 'Forgotten.'); });
   on('button[data-stscan]', async (b) => {
     const dir = stScanDir.trim();
-    if (!dir) { toast('Type a folder, or press Browse.'); return; }
+    if (!dir) { toast(canBrowse() ? 'Type a folder, or press Browse.' : 'Type a folder.'); return; }
     b.disabled = true; b.textContent = '…';
     try {
       const r = await api('/lol/admin/storage/scan', { method: 'POST', body: JSON.stringify({ dir }) });
@@ -1655,7 +1655,7 @@ function wireStorage(s) {
   on('button[data-wslmove]', async (b) => {
     const el = $('#wsl-dest');
     const dest = (wslDest || (el ? el.value : '')).trim();
-    if (!dest) { toast('Type an empty folder on the other drive, or press Browse.'); return; }
+    if (!dest) { toast(canBrowse() ? 'Type an empty folder on the other drive, or press Browse.' : 'Type an empty folder on the other drive.'); return; }
     let d;
     try { d = await api('/lol/admin/vllm/wsl-move', { method: 'POST', body: JSON.stringify({ folder: dest, dryRun: true }) }); }
     catch (e) { if (e.unauthorized) { logout('Session expired — re-enter the token.'); return; } toast('Error: ' + (e.message || e)); return; }
@@ -1881,7 +1881,7 @@ async function refresh(force) {
     }
   } catch (e) {
     if (e.unauthorized) { logout('Wrong token.'); return; }
-    app.innerHTML = '<div class="empty">Could not reach the farm: it may be restarting or stopped. Wait a few seconds; if this stays, start the farm again (in the Farm app: Start the farm). ' + esc(e.message || '') + '</div>';
+    app.innerHTML = '<div class="empty">Could not reach the farm: it may be restarting or stopped. Wait a few seconds; if this stays, start the farm again (in the Farm app: Start the farm, or Restart the farm). ' + esc(e.message || '') + '</div>';
   }
 }
 

@@ -6408,7 +6408,7 @@ test('panel: vLLM\'s rows, its trade line and the Apply text; Apply asks the far
     const nm = render(vllmState({ measured: null }));
     assert.ok(nm.includes('Not measured on this card with this model: start with fewer people and watch Performance, below. <a class="plan" href="/lol/capacity" target="_blank" rel="noopener">Plan capacity ↗</a> estimates it.'));
     assert.ok(html.includes('Changes above apply together. A new context, memory or model restarts vLLM: about 2 minutes during which nobody can chat. The name, the password and people at once apply in a few seconds, up to a point for people: many more can restart vLLM too, and Apply asks first when it would.'), 'never "people in a few seconds" alone: 48 → 80 restarts vLLM (review 2026-10-07)');
-    assert.ok(render(adminState()).includes('Changes above apply together — one restart for all of them.'), 'Ollama keeps its own');
+    assert.ok(render(adminState()).includes('Changes above apply together — one restart for all of them (on Ollama, people served at once waits for a farm restart).'), 'Ollama keeps its own, and says what waits for a farm restart');
 
     // Apply on vLLM: a dry run first; the confirm only when it restarts; nothing sent when the operator says no.
     for (const [restart, answer, sends] of [[true, false, 0], [true, true, 1], [false, false, 1]]) {

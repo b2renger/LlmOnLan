@@ -149,6 +149,10 @@ commit so the history records that a feature was tested + documented before it w
   even for a stopped farm, which only saves the setting (`index.ts` `set-share-network`): now *restarts now if it is
   running*. Three stale comments (gemma4:12b as the first pull, 16384 as the seed). Whether that button should wait or
   ask before killing a run is a design question for n° 30. Farm app `npm test` **13 + 3**, `tsc` clean.
+- **The farm panel's whole page, read statically (03:30–03:36):** five sentences fixed (the WSL move's estimate to its
+  measured 56 MB/s, Browse only where it exists, *Restart the farm*, Ollama's people at once after a farm restart, the
+  Documents preset's search), one filed (L18: a file in use stays behind a Move, unsaid). [SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md)
+  ▸ *Pass 3*. Farm **318 passed** (one test's pinned words updated with the text).
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

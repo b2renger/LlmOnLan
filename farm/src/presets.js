@@ -98,7 +98,7 @@ const PRESETS = [
     },
     {
         id: 'rag', label: 'Documents', card: 'rag', context: 65536, prefer: 'people', pool: (m) => gateWorst(m) >= GATE_FLOOR,
-        what: 'Questions about documents in Open WebUI (RAG) for the most people: whole documents in the prompt, scanned pages read, documents searched.',
+        what: 'Questions about documents in Open WebUI (RAG) for the most people: whole documents in the prompt, scanned pages read, and documents searched where document search is on.',
         plugins: { ...all(false), websearch: true, ocr: true },
     },
     {

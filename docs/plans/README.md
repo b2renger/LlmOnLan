@@ -622,6 +622,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **A saved llama.cpp list gets the built-ins a version adds** (the same pass, L17): a list saved by an Add or a
   Remove never gets one (Bonsai, night n° 18, is missing from it). vLLM's list does, with `vllm.removed`; the same for
   llama.cpp is a new key in a strict schema, which an older Farm app refuses. **S**. Farm.
+- **A Move into the farm's folder says which files stayed** (the same pass, L18): a llama.cpp file in use is kept in
+  its old folder unsaid (`up.js` swallows the delete's failure; the confirm promised DELETED). The message names it;
+  a test holds a file open. **S**. Farm.
 - **One name for document reading** (the same pass, L16): the panel's Plugins row says *Document OCR*, its Presets
   *Document reading (OCR)*, Access and the vLLM section *document reading*; the client's strings say *Document OCR*.
   One name in both apps (and their tests). **S**.
