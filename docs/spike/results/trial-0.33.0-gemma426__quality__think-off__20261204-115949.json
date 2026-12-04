@@ -1,0 +1,478 @@
+{
+ "kind": "quality",
+ "label": "trial-0.33.0-gemma426",
+ "model": "gemma4:26b",
+ "thinking": "off",
+ "sampling": {
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": null,
+  "seed": 1234,
+  "max_tokens": 16384,
+  "template_kwargs": {
+   "enable_thinking": false
+  }
+ },
+ "concurrency": 4,
+ "server": {
+  "models": [
+   {
+    "id": "gemma4:26b",
+    "max_model_len": null,
+    "owned_by": "openai",
+    "root": null
+   }
+  ]
+ },
+ "host": {
+  "hostname": "AN-A6000PRO",
+  "machine": "AMD64",
+  "system": "Windows",
+  "release": "11",
+  "python": "3.12.10"
+ },
+ "notes": "",
+ "wall_s": 30.5,
+ "summary": {
+  "code": "10/10",
+  "exact": "7/7",
+  "tool": "11/11",
+  "total": "28/28"
+ },
+ "completion_tokens_total": 10775,
+ "set_version": 1,
+ "items": [
+  {
+   "id": "code_roman",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 6.27,
+   "completion_tokens": 240,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "  prev_value = 0\n    \n    # Iterate through the string in reverse to easily handle subtractive pairs\n    for char in reversed(s):\n        current_value = roman_map[char]\n        \n        if current_value < prev_value:\n            # If current value is less than the previous (to its right), subtract it\n            total -= current_value\n        else:\n            # Otherwise, add it\n            total += current_value\n            \n        prev_value = current_value\n            \n    return total\n```"
+  },
+  {
+   "id": "code_merge_intervals",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 6.51,
+   "completion_tokens": 256,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "erlap with the previous, append it.\n        # Note: 'interval[0] <= merged[-1][1]' handles both overlapping \n        # and touching intervals (where end == next start).\n        if not merged or interval[0] > merged[-1][1]:\n            merged.append(list(interval))\n        else:\n            # There is overlap or they touch, so merge the current \n            # interval with the previous one by updating the end time.\n            merged[-1][1] = max(merged[-1][1], interval[1])\n\n    return merged\n```"
+  },
+  {
+   "id": "code_parse_duration",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 8.97,
+   "completion_tokens": 568,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "ent_rank = last_unit_index[unit]\n        \n        # Check for repeated units or out of order units\n        if current_rank <= last_unit_rank:\n            raise ValueError(\"Units must be unique and in order (h, m, s)\")\n        \n        if unit == 'h':\n            total_seconds += value * 3600\n        elif unit == 'm':\n            total_seconds += value * 60\n        elif unit == 's':\n            total_seconds += value\n            \n        last_unit_rank = current_rank\n\n    return total_seconds\n```"
+  },
+  {
+   "id": "code_eval_expr",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 8.35,
+   "completion_tokens": 453,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "rse_factor()\n        elif token == '+':\n            consume()\n            return parse_factor()\n        elif token == '(':\n            consume()  # consume '('\n            result = parse_expression()\n            consume()  # consume ')'\n            return result\n        else:\n            # It must be a number\n            val_str = consume()\n            if '.' in val_str:\n                return float(val_str)\n            else:\n                return int(val_str)\n\n    return parse_expression()\n```"
+  },
+  {
+   "id": "code_top_k",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 2.8,
+   "completion_tokens": 156,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "  Returns the k most frequent strings in the list words, ordered by frequency (highest first).\n    Words with the same frequency are ordered alphabetically.\n    \"\"\"\n    # Count the frequency of each word\n    counts = Counter(words)\n    \n    # Sort the unique words:\n    # 1. By frequency descending (-counts[word])\n    # 2. By word ascending (word)\n    sorted_words = sorted(counts.keys(), key=lambda word: (-counts[word], word))\n    \n    # Return the first k elements\n    return sorted_words[:k]\n```"
+  },
+  {
+   "id": "code_topo_sort",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 4.8,
+   "completion_tokens": 513,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "e] == 0]\n    sorted_list = []\n\n    # We use a simple pointer for the queue to avoid O(n) pop(0) operations.\n    head = 0\n    while head < len(queue):\n        u = queue[head]\n        head += 1\n        sorted_list.append(u)\n\n        for v in adj[u]:\n            in_degree[v] -= 1\n            if in_degree[v] == 0:\n                queue.append(v)\n\n    # 4. Check for cycles\n    if len(sorted_list) != len(all_nodes):\n        raise ValueError(\"Cycle detected in dependencies\")\n\n    return sorted_list\n```"
+  },
+  {
+   "id": "code_lru",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 2.01,
+   "completion_tokens": 322,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "e the value of the key if it exists. Otherwise, add the key-value pair.\n        If the capacity is exceeded, evict the least recently used item.\n        \"\"\"\n        if key in self.cache:\n            # Update existing key and move to end\n            self.cache.move_to_end(key)\n        \n        self.cache[key] = value\n        \n        if len(self.cache) > self.capacity:\n            # popitem(last=False) removes the first item (the least recently used)\n            self.cache.popitem(last=False)\n```"
+  },
+  {
+   "id": "code_rle",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 2.89,
+   "completion_tokens": 323,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "\"\".join(encoded)\n\ndef rle_decode(s: str) -> str:\n    \"\"\"\n    Decodes a run-length encoded string back to its original form.\n    \"\"\"\n    if not s:\n        return \"\"\n    \n    # Use regex to find all occurrences of (digits)(character)\n    # \\d+ matches one or more digits\n    # . matches any single character (the letter)\n    pairs = re.findall(r'(\\d+)(.)', s)\n    \n    decoded = []\n    for count_str, char in pairs:\n        decoded.append(char * int(count_str))\n        \n    return \"\".join(decoded)\n```"
+  },
+  {
+   "id": "code_palindrome",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 3.72,
+   "completion_tokens": 328,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "ft to right, \n                # the first one found for a specific length is already the leftmost.\n                if left < start:\n                    start = left\n            left -= 1\n            right += 1\n\n    for i in range(len(s)):\n        # Check odd length palindromes (center is a single character)\n        expand_around_center(i, i)\n        # Check even length palindromes (center is between two characters)\n        expand_around_center(i, i + 1)\n\n    return s[start : start + max_len]\n```"
+  },
+  {
+   "id": "code_business_days",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 2.29,
+   "completion_tokens": 190,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "he number of business days (Monday to Friday) from start (inclusive)\n    to end (exclusive).\n    \"\"\"\n    start_date = datetime.strptime(start, '%Y-%m-%d').date()\n    end_date = datetime.strptime(end, '%Y-%m-%d').date()\n    \n    count = 0\n    current_date = start_date\n    \n    while current_date < end_date:\n        # Monday is 0, Sunday is 6. Business days are 0-4.\n        if current_date.weekday() < 5:\n            count += 1\n        current_date += timedelta(days=1)\n        \n    return count\n```"
+  },
+  {
+   "id": "math_div35",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 400",
+   "latency_s": 4.2,
+   "completion_tokens": 704,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "A \\cup B| = 532 - 66 = 466$.\n\n5. **Calculate the final condition (divisible by 3 or 5, but NOT by 15):**\nThe set we are looking for is $(A \\cup B) \\setminus (A \\cap B)$.\nSince $(A \\cap B) \\subseteq (A \\cup B)$, the size of this set is:\n$|A \\cup B| - |A \\cap B| = 466 - 66 = 400$.\n\nAlternatively, we can think of this as:\n(Number divisible by 3 but not 15) + (Number divisible by 5 but not 15)\n$= (|A| - |A \\cap B|) + (|B| - |A \\cap B|)$\n$= (333 - 66) + (199 - 66)$\n$= 267 + 133$\n$= 400$.\n\nANSWER: 400"
+  },
+  {
+   "id": "math_digits",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 76",
+   "latency_s": 10.88,
+   "completion_tokens": 2464,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "Sum: $1+1+2+5+8+9+9+9+0+6+8+4+2+6+2+4 = 76$.\n\nCheck $2^{50} \\pmod 9$:\n$2^6 = 64 \\equiv 1 \\pmod 9$\n$50 = 6 \\times 8 + 2$\n$2^{50} = (2^6)^8 \\cdot 2^2 \\equiv 1^8 \\cdot 4 \\equiv 4 \\pmod 9$.\nSum of digits of $1125899906842624$:\n$76 \\pmod 9 = 7 + 6 = 13 \\rightarrow 1 + 3 = 4$.\nThe sum matches the modulo.\n\nFinal check of the digits:\n1, 1, 2, 5, 8, 9, 9, 9, 0, 6, 8, 4, 2, 6, 2, 4\n1+1=2\n2+2=4\n4+5=9\n9+8=17\n17+9=26\n26+9=35\n35+9=44\n44+0=44\n44+6=50\n50+8=58\n58+4=62\n62+2=64\n64+6=70\n70+2=72\n72+4=76.\n\nANSWER: 76"
+  },
+  {
+   "id": "math_modpow",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 4",
+   "latency_s": 6.14,
+   "completion_tokens": 824,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "quiv -9 \\pmod{13}$$\n\n**Step 4: Convert the negative remainder to a positive one.**\n$$-9 + 13 = 4$$\nSo, $7^{10} \\equiv 4 \\pmod{13}$.\n\n**Verification:**\n$7^1 \\equiv 7$\n$7^2 \\equiv 10$\n$7^3 \\equiv 70 \\equiv 5$\n$7^4 \\equiv 35 \\equiv 9$\n$7^5 \\equiv 63 \\equiv 11$\n$7^6 \\equiv 77 \\equiv 12 \\equiv -1$\nSince $7^6 \\equiv -1 \\pmod{13}$, then $7^{12} \\equiv (-1)^2 \\equiv 1 \\pmod{13}$ (matches Fermat).\n$7^{10} = 7^6 \\times 7^4 \\equiv (-1) \\times 9 \\equiv -9 \\equiv 4 \\pmod{13}$.\n\nThe remainder is 4.\n\nANSWER: 4"
+  },
+  {
+   "id": "math_strings",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 448",
+   "latency_s": 11.89,
+   "completion_tokens": 1381,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "_{n-1}) = 2a_{n-1}$ (Ends in B or C, previous can be anything)\n$a_n = y_{n-1} + 2a_{n-1}$\nSince $y_{n-1} = 2a_{n-2}$, then $a_n = 2a_{n-2} + 2a_{n-1}$.\nThe logic holds.\n\nCalculation check:\n$a_1 = 3$\n$a_2 = 8$\n$a_3 = 2(8+3) = 22$\n$a_4 = 2(22+8) = 60$\n$a_5 = 2(60+22) = 164$\n$a_6 = 2(164+60) = 2(224) = 448$\n\nWait, $a_3 = 2(8) + 2(3) = 22$.\n$a_4 = 2(22) + 2(8) = 44 + 16 = 60$.\n$a_5 = 2(60) + 2(22) = 120 + 44 = 164$.\n$a_6 = 2(164) + 2(60) = 328 + 120 = 448$.\n\nEverything seems consistent.\n\nANSWER: 448"
+  },
+  {
+   "id": "logic_train",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 18:05",
+   "latency_s": 8.87,
+   "completion_tokens": 362,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "\\times 60 \\text{ minutes} = 30 \\text{ minutes}$.\nSo, the travel time is **3 hours and 30 minutes**.\n\n**3. Add the travel time to the departure time:**\nDeparture time: 14:35\nTravel time: + 03:30\n\nAdd the minutes:\n$35 + 30 = 65 \\text{ minutes}$.\nSince 65 minutes is 1 hour and 5 minutes, we carry over 1 hour to the hours column.\n\nAdd the hours:\n$14 + 3 + 1 \\text{ (carried over)} = 18$.\n\nThe resulting time is 18:05.\n\n**Verification:**\n14:35 + 3 hours = 17:35\n17:35 + 30 minutes = 18:05\n\nANSWER: 18:05"
+  },
+  {
+   "id": "logic_siblings",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 7",
+   "latency_s": 7.47,
+   "completion_tokens": 464,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "tions for $G$:\n1) $G = 2B - 2$\n2) $G = B + 1$\n\nSet them equal to each other:\n$2B - 2 = B + 1$\n$2B - B = 1 + 2$\n$B = 3$\n\nNow, substitute $B = 3$ back into Equation 2 to find $G$:\n$G = 3 + 1$\n$G = 4$\n\n**Step 4: Verify the results.**\nIf there are 3 boys and 4 girls:\n- A boy has 2 brothers (3-1) and 4 sisters. 4 is twice 2. (Correct)\n- A girl has 3 brothers and 3 sisters (4-1). 3 equals 3. (Correct)\n\n**Step 5: Calculate the total number of children.**\nTotal children = $B + G = 3 + 4 = 7$.\n\nANSWER: 7"
+  },
+  {
+   "id": "prob_dice",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 3/4",
+   "latency_s": 4.41,
+   "completion_tokens": 547,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "ac{27}{36}$\n\n6.  **Reduce the fraction:**\n    Both 27 and 36 are divisible by 9:\n    $\\frac{27 \\div 9}{36 \\div 9} = \\frac{3}{4}$\n\nAlternatively, we can look at the individual probabilities:\n$P(\\text{Die 1 is odd}) = \\frac{1}{2}$\n$P(\\text{Die 2 is odd}) = \\frac{1}{2}$\n$P(\\text{Product is odd}) = P(\\text{Die 1 is odd}) \\times P(\\text{Die 2 is odd}) = \\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{4}$\n$P(\\text{Product is even}) = 1 - P(\\text{Product is odd}) = 1 - \\frac{1}{4} = \\frac{3}{4}$\n\nANSWER: 3/4"
+  },
+  {
+   "id": "tool_weather",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 3.08,
+   "completion_tokens": 42,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Lyon",
+      "unit": "celsius"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The current weather in Lyon is 17\u00b0C with light rain.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_currency",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 2.87,
+   "completion_tokens": 53,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": 250,
+      "from_currency": "EUR",
+      "to_currency": "JPY"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "250 euros is equal to 41,250 Japanese yen.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_calendar",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.78,
+   "completion_tokens": 127,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "create_calendar_event",
+     "args": {
+      "attendees": [
+       "alice@example.com",
+       "bob@example.com"
+      ],
+      "date": "2026-10-06",
+      "duration_minutes": 45,
+      "start_time": "14:30",
+      "title": "Spike review"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "OK. I've scheduled the 'Spike review' meeting for October 6, 2026, at 14:30 for 45 minutes, with alice@example.com and bob@example.com.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_parallel_weather",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.35,
+   "completion_tokens": 82,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Paris",
+      "unit": "celsius"
+     }
+    },
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Berlin",
+      "unit": "celsius"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The current temperature in Paris is 14\u00b0C (cloudy), while in Berlin it is 9\u00b0C (windy). Therefore, Paris is warmer.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_search",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.73,
+   "completion_tokens": 94,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "search_files",
+     "args": {
+      "file_glob": "src/**/*.ts",
+      "query": "TODO"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "I found the following TODO comments in the TypeScript files under `src/`:\n\n* **src/main/index.ts** (line 42): `// TODO: handle reconnect`\n* **src/main/store.ts** (line 7): `// TODO: migrate v1 settings`",
+   "malformed": 0
+  },
+  {
+   "id": "tool_read_then_answer",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.16,
+   "completion_tokens": 35,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "path": "config/settings.json"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The server listens on port **8443**.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_light",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.02,
+   "completion_tokens": 35,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "set_light",
+     "args": {
+      "on": false,
+      "room": "kitchen"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "OK. I've turned off the kitchen lights.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_no_call",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 0.41,
+   "completion_tokens": 8,
+   "finish": "stop",
+   "calls": [],
+   "steps": 0,
+   "final_tail": "The capital of Australia is Canberra.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_email",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.33,
+   "completion_tokens": 57,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "send_email",
+     "args": {
+      "body": "The benchmark spike has finished.",
+      "subject": "Weekly report",
+      "to": "dana@example.com"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "OK. I've sent the email to dana@example.com.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_chain_stock",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.44,
+   "completion_tokens": 87,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_stock_price",
+     "args": {
+      "ticker": "NVDA"
+     }
+    },
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": 200,
+      "from_currency": "USD",
+      "to_currency": "EUR"
+     }
+    }
+   ],
+   "steps": 2,
+   "final_tail": "NVDA's current share price is $200.00 USD, which is approximately \u20ac172.40 EUR.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_write_file",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.15,
+   "completion_tokens": 60,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "content": "print('Hello, \"LAN\"!')\n",
+      "path": "hello.py"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "I have created the file `hello.py` with the content: `print('Hello, \"LAN\"!')`.",
+   "malformed": 0
+  }
+ ],
+ "finished": "2026-12-04T11:59:49.050305"
+}

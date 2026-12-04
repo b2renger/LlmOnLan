@@ -19,8 +19,10 @@ Farm app was already closed: its log ends on *Farm stopped (via `lol down`)* at 
 so an installed farm keeps the Ollama it first downloaded, and a pin bump reaches new installs only. Qwen4 on an
 installed farm's Ollama needs an update path the Farm app does not have (a plan; asked in the chat, 11:26). All four
 asset names the Farm app takes (`ollama-windows-amd64.zip`, `ollama-darwin.tgz`, `ollama-linux-{amd64,arm64}.tar.zst`)
-are in v0.40.21's release. `gemma4:26b` in Ollama's library has changed since 2026-11-22: model blob `a8bdd07a49b8`
-(17.07 GB), a projector (1.19 GB) and a **draft** layer (0.46 GB, a speculative-decoding model), 18.73 GB in all.
+are in v0.40.21's release. `gemma4:26b` in Ollama's library: model blob `a8bdd07a49b8` (17.07 GB), a projector
+(1.19 GB) and a **draft** layer (0.46 GB, a speculative-decoding model), 18.73 GB in all. *(Written 11:30 as "has
+changed since 2026-11-22": wrong. The pull, 11:31–11:57, gave the manifest digest `001e5dafc3c7`, night n° 13's: the
+same model, its draft layer included.)*
 
 **The rules, written at 11:30 before any run** (night n° 13's, RESULTS ▸ *Ollama 0.40.17 against 0.40.16*): each
 version in turn on one scratch models folder (`OLLAMA_NOPRUNE=1`) pulled by the oldest, behind a scratch farm (2 seats,
@@ -32,6 +34,25 @@ empty final texts, failed tool calls, and tool-call parse errors in Ollama's own
 on the older versions, the trial is *inconclusive for the fix*, not "no difference". **The pin moves to v0.40.21**
 only if nothing on it is worse than v0.40.16 beyond the noise and the signature does not rise; the draft layer may
 change speed between versions, which is reported, not held against either.
+
+**The runs (11:58–13:35)** (RESULTS ▸ *The Ollama trial*): Ollama v0.40.16 downloaded into scratch and checked against
+its release's `sha256sum.txt`; 0.33.0 a copy of the Farm app's folder; gemma4:26b pulled 11:31–11:57.
+- **A deviation, corrected:** `trial_one.sh` ran each task once a pass, 15 a version, not the 45 of the rules (night
+  n° 13's "five tasks × 3, three passes"); the advisor: run the rest before any verdict. 30 more a version ran
+  12:38–13:35 with the versions' order alternated.
+- **Results:** the gate 28/28 off on all three, on 28, 28 and 27/28 (`math_digits` cut at 16,384 on v0.40.21); one
+  person 256, 260, 266 tok/s, two 165, 173, 192 each; 22.3–22.4 GB; **the agent 45/45, 44/45, 45/45**.
+- **The fixes' signature, once:** v0.40.16 at 12:51:39 logged *gemma4 tool call parsing failed … repair failed to
+  produce valid JSON arguments* (a `todo_write` call in Gemma's `<|"|>` quotes) and that task's turn ended empty after
+  one step: its one miss. None on v0.40.21 or 0.33.0 in 45 each. One event: consistent with the fix, not a proof.
+- **Not by the rules, reported:** v0.40.21 made 20 % more tool calls and took 19 % longer in all than v0.40.16 (as
+  0.33.0 did; 8 % on the median task): no-op edits 22 against 8, two runs ending on max-tokens. dsh's own sandbox
+  check refused Gemma 4's `justification` without `sandbox_permissions` 24–26 times a version (`dsh-sandbox`
+  `validateEscalationArgs`, not LlmOnLan's fence), and Gemma 4 asked for tools the agent lacks (`shell`,
+  `run_command`).
+- **Verdict:** the pin may move to v0.40.21 (the owner's call); it reaches installed farms only with
+  OLLAMA_UPDATE_PLAN. Every process stopped after each block (the GPU at 1.2 GB each time); the Farm app started again
+  at 13:36.
 
 ## 2026-12-04 (08:45–10:45) — Qwen4-35B-A3B, first test: Ollama v0.40.21 on the PRO 6000 (by day, the owner's ask)
 

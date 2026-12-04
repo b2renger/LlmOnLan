@@ -626,8 +626,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **Ollama v0.40.16 → v0.40.21** ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md)): Gemma 4's
   malformed tool calls repaired (#20049) or answered with an error instead of a silent empty turn (#20046), the path
   of LOL Vibe's agent on an Ollama farm serving gemma4:26b; Qwen4-35B-A3B (v0.40.21). The trial (the owner's yes,
-  2026-12-04 08:45, aimed at v0.40.21 at 11:16, run from 11:24): 0.33.0, v0.40.16 and v0.40.21 on gemma4:26b, the
-  rules in the DEVLOG before the runs. **S**. Farm app.
+  2026-12-04 08:45, aimed at v0.40.21 at 11:16, run 11:58–13:35; RESULTS ▸ *The Ollama trial*): the agent 45/45,
+  44/45, 45/45 (v0.40.16's one miss the silent empty turn after a Gemma 4 tool-call parse failure, the fixes' case;
+  none on v0.40.21), the gate, speed and memory equal or better. **The bump is ready by the rules; it waits on the
+  owner's yes** and reaches installed farms only with OLLAMA_UPDATE_PLAN. **S**. Farm app.
+- **LOL Vibe on Gemma 4: dsh refuses its `justification` without `sandbox_permissions`** (the trial of 2026-12-04,
+  24–26 failed calls in 45 tasks on every Ollama version; `@deepseek-ai/dsh-sandbox` `validateEscalationArgs`): the
+  agent recovers, at the price of steps. Whether LlmOnLan's studio should drop a lone `justification` before dsh sees
+  it (compare the fence's fix for Flint's `sandbox_permissions` naming the mode it already runs in, RESULTS ▸ *The
+  coding agent: five tasks, Flint vs Qwen3.6*) is a plan to write. **S**. LOL Vibe.
 - **[OLLAMA_UPDATE_PLAN](OLLAMA_UPDATE_PLAN.md): an installed farm gets the pinned Ollama after an app update**
   (2026-12-04). A pin bump reaches new installs only: the PRO 6000's Farm app still serves Ollama 0.33.0. As the
   Python's swap: the pinned Ollama unpacked beside, checked, renamed in before the farm starts; the models folder

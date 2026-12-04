@@ -2050,3 +2050,55 @@ scratch folder on 127.0.0.1:11500 (2 seats, q8_0 KV, flash attention, as the far
   `results/qwen4-35b-a3b-ollama-q4km__fr_probe.json`, `results/qwen4-35b-a3b-ollama-q4km__ide-5x3.jsonl`,
   `results/qwen36-farm-vllm-nvfp4__ide-5x3__20261204.jsonl`,
   `results/qwen4-35b-a3b-ollama-q4km__bench__chat__think-off__20261204-102948.json`.
+
+# The Ollama trial: 0.33.0, v0.40.16 and v0.40.21 on gemma4:26b (RTX PRO 6000, by day, 2026-12-04)
+
+**Why:** v0.40.20 repairs Gemma 4's malformed tool calls (ollama#20049) and answers one it cannot parse with an error
+instead of a silent empty turn (#20046), the path of LOL Vibe's agent on an Ollama farm serving gemma4:26b; v0.40.21
+adds Qwen4. The owner's go, 2026-12-04 11:24. **The rules were written before any run** (DEVLOG, 11:30): night n° 13's
+(the section *Ollama 0.40.17 against 0.40.16* above). **The three versions:** 0.33.0 (what the PRO 6000's Farm app
+serves: an installed farm keeps its first Ollama), v0.40.16 (the pin since 2026-11-14), v0.40.21.
+
+**How it ran.** `gemma4:26b` (manifest `001e5dafc3c7`, night n° 13's: 17.07 GB model, 1.19 GB projector, 0.46 GB
+draft) pulled once by 0.33.0 into a scratch models folder that every version opened with `OLLAMA_NOPRUNE=1`; each
+version in turn on 127.0.0.1:11500 with the farm's settings (2 seats, q8_0, flash attention, kept loaded), behind a
+scratch farm (`contextLength` 32768); the Farm app was closed (by the owner, 11:19). Coding agent: `ide/run.js`, dsh
+0.1.7-rc.2, 32768 reply tokens, the five tasks, **45 a version** in three blocks of 15. **A deviation, corrected:** the
+first script ran 15 a version (12:05–12:35); the rules said 45, so 30 more ran (12:38–13:35) with the order of versions
+alternated (0.40.21, 0.40.16, 0.33.0, then 0.40.16, 0.33.0, 0.40.21).
+
+| Check | 0.33.0 (this farm's) | v0.40.16 (the pin) | v0.40.21 |
+|---|---|---|---|
+| GPU memory, model loaded (32k, 2 seats) | 22,292 MiB | 22,440 MiB | 22,446 MiB |
+| The gate, thinking off | 28/28, 31 s, 10.8k tokens | 28/28, 22 s, 10.0k | 28/28, 27 s, 10.1k |
+| The gate, thinking on | 28/28, 181 s, 80.2k | 28/28, 177 s, 86.4k | 27/28 (`math_digits` cut at 16,384), 166 s, 80.9k |
+| One person: first word, writing | 0.37 s, 256 tok/s | 0.33 s, 260 tok/s | 0.32 s, 266 tok/s |
+| Two people: first word, writing each | 0.43 s, 165 tok/s | 0.34 s, 173 tok/s | 0.34 s, 192 tok/s |
+| **The coding agent, 45 tasks** | **45/45** (15, 15, 15) | **44/45** (15, 14, 15) | **45/45** (15, 15, 15) |
+| … wall in all, median a task, longest | 1,661 s, 25.9 s, 113 s | 1,384 s, 22.2 s, 95 s | 1,653 s, 23.9 s, 132 s |
+| … tool calls, failed | 387, 47 | 348, 51 | 419, 57 |
+| **The fixes' signature:** a first step with no tool call | **0** | **1** (the miss) | **0** |
+| … Gemma 4 tool-call parse failures in Ollama's log | 0 | **1** | 0 |
+
+- **The signature, seen once.** v0.40.16, 12:51:39, t4-refactor of pass 5: Ollama logged `gemma4.go:329 "gemma4 tool
+  call parsing failed" … "repair failed to produce valid JSON arguments"` on a `todo_write` call written with Gemma's
+  `<|"|>` string quotes; the agent's turn ended after one step, 252 tokens, `stop`, no text and no tool call, and the
+  task failed (no `money.js`). That is the silent empty turn #20046 turns into an error and #20049's repair addresses.
+  v0.40.21 logged no parse failure in 45 tasks, 0.33.0 none either (its log has no `gemma4.go` lines at all; why, not read in
+  its code). **One event:** the mechanism matches the fix; the counts (1 against 0) cannot show it alone. Night n° 13 saw
+  the same empty turn 3 times in 90 (0.40.16 and 0.40.17).
+- **Calls and time.** v0.40.21 made 20 % more tool calls than v0.40.16 and took 19 % longer in all (8 % on the median
+  task), as 0.33.0 did; the difference is no-op edits (*old_string and new_string must differ*: 22 against 8, 0.33.0
+  15) and two long runs that ended on max-tokens (and passed). Night n° 13 read the same shape (0.40.17, +14 % calls)
+  as a lean inside the noise; these rules hold no threshold for it, so it is reported, not counted.
+- **Failed calls that are no version's:** dsh's own sandbox check (`@deepseek-ai/dsh-sandbox` `validateEscalationArgs`)
+  refuses a `justification` sent without `sandbox_permissions`, 24–26 times in 45 tasks on every version (Gemma 4 adds
+  one to its writes); Gemma 4 also asks for tools the agent does not have (`shell`, `run_command`, `execute`,
+  `python`: 3, 9 and 4 times). The agent recovers from both; both cost steps.
+- **Speed:** within 5 % for one person; for two, v0.40.21 writes 11 % faster each than v0.40.16 (192 against 173).
+  Memory within 0.2 GiB.
+
+**Verdict by the rules:** nothing on v0.40.21 is worse than v0.40.16 beyond the noise (the gate's one item is a cut at
+16,384, the same item v0.40.16 lost on 2026-11-22; the agent 45 against 44); the signature does not rise (0 against 1).
+**The pin may move to v0.40.21** for new installs, the owner's call; it reaches installed farms only with
+[OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md). Results: `results/trial-{0.33.0,0.40.16,0.40.21}-gemma426__*`.
