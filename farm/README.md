@@ -133,7 +133,7 @@ The panel says the same on each engine's section line, in plain words.
 | | **llama.cpp** (`llama-server`) | **Ollama** |
 |---|---|---|
 | On by default | no — opt-in (`llamacpp.enabled: true`) | **yes — the default engine** (gemma4:26b, its context measured on each box) |
-| Serves | **exactly one** model — `llamacpp.model`, a `.gguf` URL | every entry in `models` — **only while it is the selected engine** |
+| Serves | **exactly one** model — `llamacpp.model`, a `.gguf` URL or the path of a `.gguf` already on this computer (served where it is) | every entry in `models` — **only while it is the selected engine** |
 | Client-facing name | `llamacpp.alias` (default `assistant`) | each model's `alias`, else its raw id |
 | Visible to clients? | **yes** — the only model, while it is the engine | only when Ollama is the engine — otherwise **standby** (not routed, not advertised) |
 | Why it exists | explicit KV-cache quantization + flash attention, so a good quant stays fully GPU-resident on a 12 GB card (Ollama spills there) | multi-model catalog, load balancing across boxes, the OCR vision model |
@@ -211,7 +211,8 @@ default model is named by its own `alias` (the panel's **Rename**), else the glo
 
 On a big NVIDIA card, vLLM serves far more people than llama.cpp. On the studio's RTX PRO 6000 (96 GB), the spike
 ([docs/spike/RESULTS.md](../docs/spike/RESULTS.md)) measured Qwen3.6-35B-A3B NVFP4 on vLLM at **96–128 people at
-32k of context each, 48–64 at 64k and 32–40 at 128k**, where the best llama.cpp configuration served 4–8 at 32k;
+32k of context each, 48–64 at 64k and 32–40 at 128k** (the table below, measured later on every turn of a
+conversation, gives 24 at 128k), where the best llama.cpp configuration served 4–8 at 32k;
 a DGX Spark serves 8 at 64k. Since 2026-10-07 vLLM is the farm's third built-in engine (the owner: "I want the farm
 operator to be able to do everything from the app. No config file etc."): the farm installs it, starts it, sizes
 it, watches it and stops it, and the operator does all of it from the panel. The design, with its decisions, is
@@ -245,7 +246,7 @@ checks this computer and says what is missing, in plain words:
 
 **Install vLLM** (the vLLM section) runs `install.sh` into the vLLM folder (`vllm.root`, default `~/lol-vllm`; an
 existing install in `~/lol-vllm` or `~/lol-spike` is used as it is): `uv` if missing (user-local, no sudo), a
-Python 3.12 environment of uv's own, vLLM 0.33.0 and its GPU libraries (about 9 GB), the CUDA compiler packages
+Python 3.12 environment of uv's own, vLLM 0.33.0 and its GPU libraries (about 8 GB, as the panel says), the CUDA compiler packages
 FlashInfer's kernel build needs, a GPU check, then the chosen model. About 45 minutes on a typical connection. It
 runs in the farm's **download slot**: the farm keeps serving meanwhile, clients do not see it as busy, and Stop
 keeps what was fetched (Install again continues). An install refuses while vLLM runs from that folder. At its
@@ -275,10 +276,10 @@ tools and see pictures where they can, with gate scores within a point or two of
 |---|---|---|---|
 | Qwen3.6 35B-A3B (the default) | yes | no | 24 people at 128k (vLLM 0.33.0) and 48 at 64k on an RTX PRO 6000, 8 at 64k on a DGX Spark |
 | Nemotron 3.5 Lightning 30B-A3B | no | no | 160 at 32k on an RTX PRO 6000, 16 on a DGX Spark |
-| Qwen3.8 27B | yes | no | 32 at 32k on an RTX PRO 6000 (vLLM 0.33.0, drafting, its state in 16 bits since 2026-11-21); too slow on a Spark. **Drafts ahead** with its own MTP layer (since 2026-11-19, below) |
+| Qwen3.8 27B | yes | no | ≥ 32 at 32k on an RTX PRO 6000 (vLLM 0.33.0, drafting, its state in 16 bits since 2026-11-21); too slow on a Spark. **Drafts ahead** with its own MTP layer (since 2026-11-19, below) |
 | Gemma 4 12B (`unsloth/gemma-4-12b-it-NVFP4`, 9.3 GB) | yes | yes | 16 at 32k, 8 at 64k on an RTX PRO 6000 (≥ 64 / ≥ 48 once the first follow-up is past) |
 | Qwen3-Omni 30B-A3B (`Qwen/Qwen3-Omni-30B-A3B-Instruct`, 70.5 GB, FP8 at load) | yes | yes, and writes down speech | 20 at 32k, 10 at 64k on an RTX PRO 6000 in a 30 GiB pool: its memory binds first (~30 / ~14 on a PRO 6000 of its own) |
-| Flint 40B-A2.5B (`RecursiveSI/flint-nvfp4-gguf` + `RecursiveSI/flint`'s config, 22.9 GB) | no | no | 40 at 32k, 20 at 64k on an RTX PRO 6000, its memory the limit (bf16 context only) |
+| Flint 40B-A2.5B (`RecursiveSI/flint-nvfp4-gguf` + `RecursiveSI/flint`'s config, 22.9 GB) | no | no | ≥ 40 at 32k, ≥ 20 at 64k on an RTX PRO 6000, its memory the limit (bf16 context only) |
 | Gemma 4 26B-A4B (`nvidia/Gemma-4-26B-A4B-NVFP4`, 18.8 GB; since 2026-11-09) | yes | no | 40 at 32k, 20 at 64k on an RTX PRO 6000, its memory the limit; LOL Vibe's coding model (12/15 on its agent tasks) |
 
 **Qwen3.8 drafts ahead** ([VLLM_DRAFT_PLAN](../docs/plans/VLLM_DRAFT_PLAN.md), 2026-11-19): its flags add
@@ -779,8 +780,9 @@ stand-in for vLLM, not yet on the Spark itself. Below, `<repo>` is your checkout
      every start failed, `ValueError: Free memory on device cuda:0 (99.0/121.69 GiB) on startup is less than desired
      GPU memory utilization (0.92, 111.95 GiB)`, unless the box had just booted. Beside `--kv-cache-memory-bytes` the
      fraction only gates the start; the pool in bytes and the memory guard keep the box safe.
-4. **Start the farm after vLLM.** The farm probes vLLM only when it starts: if vLLM is not answering then, the
-   farm serves its built-in engine for that whole run.
+4. **Start the farm after vLLM.** The farm chooses its engine when it starts: if vLLM is not answering then, the
+   farm serves its built-in engine for that whole run. Once it serves vLLM, it checks it at every health tick (10 s
+   by default) and, while vLLM does not answer, says it is unhealthy so the laptops go to another farm.
    - **From a terminal:**
      ```bash
      until curl -s -o /dev/null http://127.0.0.1:8100/v1/models; do sleep 5; done; lol up
@@ -1190,7 +1192,7 @@ math is unreliable for its zoo of architectures (Gemma's sliding-window layers m
 estimate several times too high), so the farm **measures instead** — it loads the default model at 16k
 and 32k, derives the per-token cost from `/api/ps`, aims at min(native max, VRAM − max(1 GB, 8%)) and
 verifies with one more load (one halving, then 16k, if it spills). The verdict is **cached** per (model, VRAM,
-numParallel, kvCacheType, and document search or speech to text on the GPU running beside it), so the loads
+numParallel, kvCacheType, and document search, speech to text on the GPU or the SVG tracer running beside it), so the loads
 are paid once per box, not per boot. If even 16k spills it walks
 down to 8192/4096. Verified: gemma4:12b on a 96 GB box probes straight to its native **262144** (fully
 in VRAM — that sliding window makes its KV tiny). The probe doubles as the warm-up. `Automatic` in the
@@ -1219,7 +1221,7 @@ big window.
 > **⚠ The table assumes llama.cpp is the only tenant on the GPU — and by default it isn't.** Farm OCR
 > runs a **vision model on this box's Ollama** for every uploaded image / scanned PDF, and by default
 > that is `gemma4:12b` (**~7.6 GB**: beside llama.cpp the farm prefers it while the Ollama default is the shipped
-> `gemma4:26b`, else the Ollama default vision model reads). On a **12 GB
+> `gemma4:26b` and `gemma4:12b` is downloaded, as `preinstall` does; else the Ollama default vision model reads). On a **12 GB
 > card there is no shape in the table that also fits it** — even the 9 GB default leaves ~3 GB. Ollama
 > can't help: `maxLoadedModels` has no visibility into llama-server's allocation. So on 12 GB, pick one:
 >
@@ -1404,7 +1406,7 @@ get *"the farm is busy"*).
 
 ## Config — `lol.config.json`
 
-The CLI reads **`farm/lol.config.json`** (or `./lol.config.json` in your CWD) — `lol install` / `lol init`
+The CLI reads **`./lol.config.json`** in your CWD, else **`farm/lol.config.json`** — `lol install` / `lol init`
 scaffold it. [`lol.config.example.json`](lol.config.example.json) is a **template only**: editing it changes
 nothing. Shape:
 
@@ -1499,8 +1501,9 @@ switch weights without hunting for URLs. Each entry is
 a quant that still carries its MTP head; it defaults to `false`, the safe direction, because the farm
 reads it to decide whether it must turn speculative decoding **off** when you switch onto that model.
 The list is only a menu: `llamacpp.model` is what is actually served, and adding an entry downloads
-nothing. It ships with four: the three 12 GB-class Qwen3.8-27B quants measured here, plus an NVFP4+MTP
-build for Blackwell cards (16 GB+); replace it freely.
+nothing. It ships with five: the three 12 GB-class Qwen3.8-27B quants measured here, Ternary Bonsai 2.5 27B (Q2_0, with
+its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP4+MTP build for Blackwell cards
+(16 GB+); replace it freely.
 
 > **`ollama.contextLength` is farm-global but VRAM is per-host.** A mixed fleet is served by whichever
 > single value is set here, and it rides the generated routing (`num_ctx` per deployment), so it applies
@@ -1745,8 +1748,8 @@ build for Blackwell cards (16 GB+); replace it freely.
   `vllm:num_requests_waiting`, and the panel shows **Performance** for it, in the External server section (below). It also
   reads the KV pool vLLM really allocated (`vllm:cache_config_info`: `kv_cache_size_tokens` on
   vLLM ≥ 0.25, else `num_gpu_blocks × block_size`, which over-counts a hybrid model) and **warns** —
-  at `lol up` and in Performance — when `parallel × contextLength` exceeds it: *"the declared seats can't
-  all hold their full window at once"*. The seats stay `parallel` and `slotsVerified` stays `false`:
+  at `lol up` and in Performance — when `parallel × contextLength` exceeds it: *"The server holds context memory for N people at 64k, fewer than the
+  M this farm lets in at once: past N, people wait."* (`perf.js` `poolShortfall`). The seats stay `parallel` and `slotsVerified` stays `false`:
   the metrics can prove a declaration does not fit, never that it does (they carry neither
   `max_num_seqs` nor `max_model_len`), and refusing people on a pessimistic guess is worse than the
   queueing it would avoid (owner, 2026-09-07). Any other server (SGLang, a llama-server) is not read:
@@ -1812,7 +1815,9 @@ build for Blackwell cards (16 GB+); replace it freely.
      stopped: a crash in the middle of a switch must not leave two engines on one GPU.
    - (`vllm.enabled`) Check this computer once (`status.sh`; on Windows through WSL). A vLLM that runs with
      these settings is kept at once; one still starting is waited for, one launched otherwise restarts, and
-     otherwise one starts, both at step 13, once the farm is public. What blocks it (not installed, no model,
+     otherwise one starts. A start or a restart goes once Ollama, document search and speech to text are up, before LiteLLM,
+     the other plugins and the panel (FARM_START step 1; at step 13 instead when voice is on, since nothing reserves
+     Kokoro's memory); a wait is step 13. Either way its outcome waits until the farm is public. What blocks it (not installed, no model,
      WSL) → Ollama for this run, with the reason on the panel.
 2. Ping each Ollama host (start a **local** one if it's down, with the concurrency/keep‑warm env). No
    reachable host → exit: Ollama is required even when another engine serves.
@@ -1838,7 +1843,7 @@ build for Blackwell cards (16 GB+); replace it freely.
     (+ the unicast `/lol/self` endpoint + the admin panel).
 12. Write `.lol-runtime.json` (so `status`/`down` work elsewhere; for vLLM, where it lives, not a pid) and
     supervise until Ctrl‑C (which stops vLLM too).
-13. (vLLM) Start it, or wait for it, as the job "Starting vLLM": the farm stays healthy and says busy, and the
+13. (vLLM) Start it (when voice is on; otherwise it started early, step 1), or wait for it, as the job "Starting vLLM": the farm stays healthy and says busy, and the
     gate answers a chat with "starting" until it is ready. (An external server on this computer) Look for a
     vLLM the farm could run, for the panel's take-over offer.
 

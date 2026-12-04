@@ -51,7 +51,7 @@ Download the newest **`farm-v…`** build from **[the releases page](https://git
 > the big "Latest" box — scroll to the newest entry tagged `farm-v…`.
 
 - **Windows + NVIDIA** — `LlmOnLan-Farm-Setup-<version>.exe`
-- **macOS Apple Silicon** (≥ 16 GB) — `LlmOnLan-Farm-<version>-arm64.dmg`
+- **macOS Apple Silicon** (32 GB or more: the farm's model, Gemma 4 26B, takes about 20 GB; the wizard warns below 32 GB and still installs) — `LlmOnLan-Farm-<version>-arm64.dmg`
 - **NVIDIA DGX Spark / Linux arm64** — `LlmOnLan-Farm-<version>-arm64.AppImage`
 - **Linux x64** — no Farm app build: use Route B (the `lol` CLI).
 
@@ -549,8 +549,9 @@ Work down this list — the first two causes account for most reports.
    Usual causes: the **Context window** raised too far, **People served at once** raised without checking
    VRAM, or a bigger model swapped in. Look at the panel's **This box** card: if VRAM is full and the GPU
    is *not* busy, that's the signature. Fix: lower the **Context window** (or set it back to Automatic), or pick a smaller model.
-3. **Something else is on the GPU.** Farm OCR loads a *second* (vision) model on Ollama whenever
-   someone uploads an image or scanned PDF, and a browser or a game will take VRAM too. Watch it during
+3. **Something else is on the GPU.** While vLLM or llama.cpp serves, farm OCR loads a *second* (vision) model on
+   Ollama (`gemma4:12b`) whenever someone uploads an image or scanned PDF (on Ollama it reads with the served model
+   when that one sees pictures), and a browser or a game will take VRAM too. Watch it during
    a slow moment: `lol status` and the admin panel both show what's loaded.
 4. **Web search is on in that chat.** It is off by default; the globe button turns it on for a chat,
    and then the model may search, read pages and search again before it answers, so the first word
@@ -594,7 +595,7 @@ Terms that show up in the config and in this guide.
 | Term | What it means here |
 |---|---|
 | **GGUF** | The single-file format the chat model ships in (`llamacpp.model` points at one). |
-| **quant**(isation) | A compressed version of a model — smaller and faster, slightly less accurate. `UD-IQ2_S`, `UD-Q2_K_XL` etc. are Unsloth's quants of the same model, listed smallest-first. Which one you use decides both VRAM and whether `mtp` works. |
+| **quant**(isation) | A compressed version of a model — smaller and faster, slightly less accurate. `UD-IQ2_XXS`, `UD-IQ2_S`, `UD-Q2_K_XL` etc. are Unsloth's quants of the same model, from smallest to largest. Which one you use decides both VRAM and whether `mtp` works. |
 | **context window** (`contextLength`, `num_ctx`) | How much text the model can consider at once — your question, the conversation so far, and any attached document. Bigger = longer documents, more VRAM. |
 | **KV cache** | The memory the model uses to hold that context while generating. It's allocated **in full when the model loads**, which is why the context window costs VRAM even on an idle farm. |
 | **slot** (`parallel`) | One generation the server runs at a time. llama.cpp slots share one context pool by default (`kvUnified`). |

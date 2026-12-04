@@ -74,6 +74,26 @@ commit so the history records that a feature was tested + documented before it w
   `sealHeard` empty**; ready at 54.4 / 36.8 s, first chats at 39.8 / 37.7 s, level with n° 25's first run (52.4 / 36.6,
   39.2 / 37.9). `docs/spike/results/rehearsal-2026-12-040141-2c.json`. One run only: each leaves its folder in `%TEMP%`
   (`lol-rehearsal-B3ylqm`, 666 MB; plans ▸ 4).
+- **The pinned tools' neighbours, the models (02:45–02:50):** [MODELS_2026-12-04](research/MODELS_2026-12-04.md): the
+  day brought only Medgemma 2's GGUFs (health, not ours); four trending models no sweep had read, among them IBM's
+  **Granite Docling V2** (2.68 B and 0.58 B, Apache-2.0, a page to Markdown), now beside granite-vision in plans ▸ 4's
+  lighter page reader. `status.md`'s unreleased list brought up to `main`.
+- **`docs/GETTING_STARTED.md` and `farm/README.md` checked whole against the code (02:46–02:52):** six `search`
+  explorers (the guide, and the README in five parts; about 655 claims), each problem checked here by hand.
+  - *The guide (11 reported, 3 real):* a Mac farm wants **32 GB**, not 16 (the wizard warns below 32,
+    `farm-app/renderer/app.js:51`); OCR's *second model* on the GPU is for vLLM and llama.cpp farms, not Ollama's
+    default, which reads with gemma4:26b itself (`up.js:91-98`); Unsloth's quants are not listed smallest-first. Not
+    findings, checked: EmbeddingGemma 2's 0.6 GB (557,950,176 bytes), the 12 GB table's second model (it is
+    llama.cpp's case), `ELECTRON_RUN_AS_NODE` and *since v0.2.23* (true, not code), measured sizes.
+  - *The README (17 reported, 11 real):* the config's search order (the current folder first, `config.js:768`);
+    llama.cpp's model may be a path; its list ships five (Bonsai); vLLM starts early, beside LiteLLM, unless voice is
+    on (FARM_START step 1, `up.js:1767`), its outcome held until the farm is public; the context verdict's key holds
+    the tracer; OCR's gemma4:12b only once downloaded; the pool warning quoted as the code says it (`perf.js`
+    `poolShortfall`); a farm serving an external vLLM checks it every health tick and goes unhealthy when it stops
+    (`up.js:2157`; after a boot fallback it stops looking, `engineFallback` turns it off: no bug); vLLM's download
+    *about 8 GB* as the panel says; the spike's 32–40 at 128k tied to the table's every-turn 24; two *≥* restored.
+    Not findings: the client sends its hostname as `name` (`shell/src/main/index.ts`), release history, facts about
+    Open WebUI's and vLLM's own code. Farm **318 passed**.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 
