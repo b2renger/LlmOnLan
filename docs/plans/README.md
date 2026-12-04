@@ -4,6 +4,11 @@
 of the plans now in [../archive/plans/](../archive/plans/) are here, one line each, so nothing open hides in the
 archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the review's fixes.*
 
+**What *unreleased* means below (checked in git, 2026-12-04):** an item marked *unreleased* and built before night
+n° 25 (2026-12-03) has shipped since: everything committed by client v0.2.24's tag (2026-12-02 09:49) is in client
+v0.2.24 and Farm app farm-v0.0.58 (whose farm code is the same: `git diff farm-v0.0.58 v0.2.24 -- farm/src farm/vllm
+farm-app/src` is empty). On `main` and not released: night n° 25's work and after ([status](../context/status.md)).
+
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
 box serves the class (20–30 people, 50 at most) with vLLM; the operator does everything from the app; nothing is
 processed in a cloud; the code follows the ponytail ladder.
