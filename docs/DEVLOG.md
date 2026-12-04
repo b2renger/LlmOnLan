@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-04 (08:45–10:40) — Qwen4-35B-A3B, first test: Ollama v0.40.21 on the PRO 6000 (by day, the owner's ask)
+## 2026-12-04 (08:45–10:45) — Qwen4-35B-A3B, first test: Ollama v0.40.21 on the PRO 6000 (by day, the owner's ask)
 
 The owner, 08:45: "I want to test it as soon as possible … We have no class or no charge right now, so lets do it
 now !"; 08:56: probe Qwen4's support regularly, "this model will probably replace 3.6 in a very near future". Written
@@ -25,7 +25,7 @@ down: DECISIONS (both), the `lol-session` skill's *Qwen4 watch*, a line in the p
   the `ollama pull` client and running it again resumed from the partial file at 9 MB/s.
 - **The results** (RESULTS ▸ *Qwen4-35B-A3B on Ollama v0.40.21*): 1M context for each of 2 seats in 66 GB; 108 tok/s for
   one person, 60 each for two; the gate 27/28 off and 27/28 on with 16,740 tokens (Qwen3.6: 76–89k); **the coding
-  agent 15/15, 0 failed tool calls of 95** (Qwen3.6 11/15); a picture read right; French 5/5 with one slip into
+  agent 15/15, 0 failed tool calls of 95** (Qwen3.6 10/15, the same harness on the live farm at 0 clients, 10:36–10:40); a picture read right; French 5/5 with one slip into
   Chinese (*document实物*). Ollama's llama.cpp slots reprocess a whole prompt when a conversation changes slot (hybrid
   attention).
 - **Found:** `fr_probe.py` asks for thinking off only with `chat_template_kwargs`, which the farm's Ollama route does not
@@ -33,6 +33,13 @@ down: DECISIONS (both), the `lol-session` skill's *Qwen4 watch*, a line in the p
   product); noted in RESULTS.
 - **The vLLM PR** (#71659) was approved by 10:20, not merged; no vLLM release serves the model. The capacity test that
   would decide the replacement waits on it.
+- **Put back (10:32–10:36).** The scratch farm stopped with `lol down` from its folder; the scratch Ollama's task
+  stopped and its `ollama.exe` (3104) and `llama-server.exe` (25628, the process that held the model) checked gone;
+  the GPU at 1,159 MiB; no scratch port listening; `farm/.lol-runtime.json` absent, the tree clean. The Farm app
+  started (no arguments, `ELECTRON_RUN_AS_NODE` cleared) at 10:33:48; `/lol/self` said *healthy* at once while vLLM
+  loaded and the gate answered 503 (a planned start is healthy and `busy`, farm.md); the first chat answered at
+  10:35:42: 0.0.58+day1203b, vLLM, Qwen3.6, 0 clients, 78.6 GB on the card. Kept in the scratch folder for the approved
+  Ollama trial and the watch: Ollama v0.40.21 unpacked and the 36 GB model (the zip deleted).
 
 ## 2026-12-04 (02:00) — Night n° 26: the farm panel seen as an operator sees it (the review's pass 3), three fixes
 

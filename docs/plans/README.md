@@ -201,7 +201,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 **Qwen4-35B-A3B, the likely successor of Qwen3.6** (the owner, 2026-12-04 08:56: "this model will probably replace 3.6
 in a very near future"; [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). Watched every session (the `lol-session`
 skill's *Qwen4 watch*). Its first test on Ollama v0.40.21, by day on 2026-12-04: the gate 27/28 off and on (a fifth of
-Qwen3.6's thinking), **the coding agent 15/15** (Qwen3.6 11/15), French with one slip into Chinese, 1M context a seat,
+Qwen3.6's thinking), **the coding agent 15/15** (Qwen3.6 10/15 the same morning), French with one slip into Chinese, 1M context a seat,
 108 tok/s for one person and 60 each for two. The replacement waits on vLLM
 serving it on the PRO 6000 (a release, or the owner's choice of the Docker image), then the farm's capacity
 measurements and the coding agent's tasks against Qwen3.6, as every default model was chosen. **M**. Farm.

@@ -2028,7 +2028,7 @@ scratch folder on 127.0.0.1:11500 (2 seats, q8_0 KV, flash attention, as the far
 | One person | 108 tok/s (short chat), 99 tok/s at 3.3k, first token 2.1 s | 187 tok/s |
 | Two at once (chat, 3.3k) | 60 tok/s each, 97 in all, first token ≤ 2.8 s | (serves 64 people at 64k) |
 | The gate (28), thinking off / on | **27/28 / 27/28**, 7,439 / 16,740 tokens | 28/28 / 26–27/28, 10,633 / 76–89k tokens |
-| The coding agent (5 × 3, room 8192, fence on) | **15/15**, 0 of 95 tool calls failed, 42 s a task | 11/15, 21 of 126 failed, 21 s a task |
+| The coding agent (5 × 3, room 8192, fence on) | **15/15**, 0 of 95 tool calls failed, 42 s a task | **10/15** the same morning (the live farm, 0 clients), 10 of 146 failed, 21 s a task |
 | A picture (`dashboard.png`) | right, 10 s | — |
 | French (`fr_probe.py`, thinking on) | 5/5 French, 0 English; tool call right; one slip: *document实物* | not run with this probe |
 
@@ -2038,7 +2038,15 @@ scratch folder on 127.0.0.1:11500 (2 seats, q8_0 KV, flash attention, as the far
   `chat_template_kwargs`, which the farm's Ollama route drops (LiteLLM maps `think`), so its five answers thought.
 - **Ollama's slots** (its log): a conversation that lands on the other slot reprocesses its whole prompt (*forcing
   full prompt re-processing … hybrid/recurrent memory*); checkpoints of 71.5 MiB keep the rest.
+- **The coding agent, both rows from one harness:** today's `shell/build/main/studio.js`, the installed dsh
+  0.1.7-rc.2, `ide/run.js … 65536 <model> 8192 <the five tasks> 1|2|3`. Qwen3.6 ran on the live farm right after the
+  Farm app was started again (10:36–10:40, `usage.clients` 0 before and after): 10/15, its misses wrong expectations
+  in its own tests (t1, t5 twice), a Reset 5 px off centre (t2), tests failing on the real `slugify.js` (t3). The
+  November row's 11/15 had the fence before its fix. **The agent sends no sampling:** Qwen4 had Ollama's
+  (`temperature 1`, `top_p 0.95`, `top_k 20`, the card's thinking values; the model's params also set
+  `draft_num_predict 4`, so Ollama likely drafts with the MTP head, not checked), Qwen3.6 the farm's vLLM's.
 - **The download:** the pull stalled at 95 % (under 1 MB/s for ~40 min); a second `ollama pull` resumed at 9 MB/s.
 - Files: `results/qwen4-35b-a3b-ollama-q4km-think-{off,on}__quality__*.json`,
   `results/qwen4-35b-a3b-ollama-q4km__fr_probe.json`, `results/qwen4-35b-a3b-ollama-q4km__ide-5x3.jsonl`,
+  `results/qwen36-farm-vllm-nvfp4__ide-5x3__20261204.jsonl`,
   `results/qwen4-35b-a3b-ollama-q4km__bench__chat__think-off__20261204-102948.json`.
