@@ -212,7 +212,8 @@ export function withHome(home: HomeApi, pageTools: () => McpTool[], pageCall: (n
 function failed(e: any, url: string, ms: number): Error & { timeout?: boolean } {
     const code = String(e?.cause?.code || e?.code || '');
     const text = `${e?.message || ''} ${e?.cause?.message || ''}`;
-    // `code` tells a Home box whether it may hand on its saved copy: `offline` (no answer) may, `refused` may not.
+    // `code` names the failure for a Home box: `offline` (no answer) and `refused` are errors there; only `nolink` (no
+    // home linked) hands on its saved copy (renderer graph/parts/home.mjs SAVED_OK, the security review of 2026-10-09).
     if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
         return Object.assign(new Error(`Home Assistant at ${url} did not answer within ${Math.round(ms / 1000)} s.`), { timeout: true, code: 'offline' });
     }

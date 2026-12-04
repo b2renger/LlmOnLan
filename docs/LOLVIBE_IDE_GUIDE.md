@@ -52,6 +52,13 @@ exported as **PNG or SVG**, or a picture of a scene to rebuild with three.js.
 - **Where it goes:** into the project's **refs** folder. The message box gets a sentence naming the file, like
   *"The picture is refs/image.jpg: read it with read_image."* Add what you want after it, e.g. *"make index.html look
   like this picture"*, and send.
+- **From a spreadsheet or a web page:** copy cells or a part of a page that hold pictures (a Google Sheet, an article)
+  and paste: each picture inside the copy (eight at most) is saved as `refs/pasted-1.jpg`, `pasted-2.jpg`…, each
+  with its sentence, and the text you copied with them stays in the message box. A picture that the copy holds only
+  as a web address cannot be taken: the chat says to right-click it ▸ **Copy image** and paste again, or to save it and
+  drop the file.
+- **Other files:** a dropped PDF, Word or Excel file is not taken; the chat says what is. A text file (`.txt`, `.csv`,
+  `.md`, `.json`, `.html`) put in the project's folder (**Open folder**) is read by the agent there.
 - **The picture:** saved as a JPEG of at most 1536 pixels on its long side, without the camera's details (the same as
   a picture the Computer sends).
 - **A model that sees pictures:** the farm says which ones do. With one that does not, the chat says so and keeps

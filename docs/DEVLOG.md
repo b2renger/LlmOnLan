@@ -94,6 +94,28 @@ commit so the history records that a feature was tested + documented before it w
     *about 8 GB* as the panel says; the spike's 32–40 at 128k tied to the table's every-turn 24; two *≥* restored.
     Not findings: the client sends its hostname as `name` (`shell/src/main/index.ts`), release history, facts about
     Open WebUI's and vLLM's own code. Farm **318 passed**.
+- **Three guides no review had named, checked whole (02:53–02:59):** five `search` explorers (the Computer's tutorial
+  in three parts, HOME_ASSISTANT, INTEGRATION_BRIEF; about 440 claims), each problem checked here by hand.
+  - *LOLCHAT_COMPUTER_TUTORIAL (7 reported, 3 real):* Read the news costs about **3** generations (its template says 3,
+    the shelf shows it); Classify through the farm's vLLM asks each item on its own, **eight at once**
+    (`classify_server.py` `VLLM_AT_ONCE`), not one at a time; Converse keeps a press **15 s** (`PRESS_TTL_MS`), not "a
+    few seconds". Not findings: the box's own cost line is `1.8s · 412 tokens` (`graph.en.mjs:131`), Record log has
+    its dot (CSS), the lesson table's per-pass counts are the guide's, and the speech timing is the DEVLOG's.
+  - *HOME_ASSISTANT (8 reported, 6 real):* the buttons are **Keep going until done** and **Schedule…**; a light's
+    actions are on/off/toggle, its brightness in the details; a place is judged by `PLACE_ATTRS` (with the address
+    parts), not `HIDDEN_ATTRS`; a read fails only when **none** of the devices answers (some missing are named on the
+    face); the arming question reads *action on device*; lesson 14 has no saved reading (its command stays a dry run).
+    Two code comments said an offline home may hand on its saved copy, which the code refuses (`SAVED_OK`): corrected.
+    Not changed: the Linux keyring and Open WebUI's own fetch tool, which are Electron's and Open WebUI's behaviour.
+  - *INTEGRATION_BRIEF (11 reported):* a dated snapshot of 2026-06-29 whose header names `configBridge.ts` and
+    `owui-contract.md` as authoritative, so the env vars it omits are by design. Its header now also names the
+    snapshot's other out-of-date parts: the 0.10.1 table and its `python -m open_webui` (there is none:
+    `sidecar/launcher.py`), `WEBUI_AUTH` (always false), and §5's LiteLLM beside the client, fixed port and packaging.
+    Its maintained pin-bump notes checked out.
+  - *LOLVIBE_IDE_GUIDE:* its *From a picture* now says what 2026-12-03's paste fix does (pictures inside a copied Sheet
+    or page saved as `refs/pasted-1.jpg`…, eight at most, the text kept; a picture that is only a web address, and a
+    dropped PDF or Office file, each answered with its sentence), checked against `handover.mjs` and harness `k24-ide`.
+  - Client `npm run test:chat` (Electron's Node): **2035 passed, 0 failed, 1 skipped**, lint clean, exit 0.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

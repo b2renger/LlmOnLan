@@ -6,7 +6,7 @@ allow it, switch its devices:
 - **Ask and command** in Open WebUI, typed or spoken: "Is the bed light on? Turn it on at 30 %." Turn on the
   **LlmOnLan Computer** tool for the chat (**Integrations ▸ Tools**, under the message box).
 - **Agents act on the home**: in LOL Vibe, a project's agent with **Use the Computer** on reads the home and acts on
-  it. This works for one reply, **Keep going** or **On a schedule**, e.g. "every 30 minutes, if it is colder than
+  it. This works for one reply, **Keep going until done** or **Schedule…**, e.g. "every 30 minutes, if it is colder than
   18 °C outside and the living room window is open, close it and add a line to log.md".
 - **Graphs on the Computer** (2026-10-09): a **Home** box reads the devices you choose, a **Home command** box switches
   one; lessons 13–14 and the templates *Morning briefing*, *Comfort advisor* and *Energy report* use them (below).
@@ -48,8 +48,8 @@ Home Assistant. A cover (a garage door is a cover to Home
 Assistant) opens only when Home Assistant says it is a blind, a curtain, a shade, a shutter, an awning or a window; one
 that does not say what it is can be closed, never opened. Also:
 
-- One command names **one** device, and only with an action on LlmOnLan's list for its kind: turn on/off, brightness,
-  temperature, volume, play/pause, position, a script or a scene started… Actions that reach past the one device are
+- One command names **one** device, and only with an action on LlmOnLan's list for its kind: turn on/off (a light's brightness rides in
+  its details), a temperature, the volume, play/pause, a position, a script or a scene started… Actions that reach past the one device are
   never used by a model: running another script by name, `scene.apply`/`create`, playing a URL on a speaker, sending a
   remote's raw codes. Area, device or label targets a model adds are dropped.
 - Only devices and the helpers that drive them can be commanded (lights, switches, covers, climate, media players,
@@ -96,7 +96,8 @@ holds unchanged and none is copied into the page:
 - **Home** (*bring*, type `home`): reads the devices and sensors a **person** picked (Choose… lists the home; at most
   30). Its value is JSON: `{ home, at, devices: [{ id, name, state, value, unit, attributes, … }], missing }`, the
   attributes without coordinates or places (`HIDDEN_ATTRS`, compared without case: `latitude`, `Location`,
-  `coordinates`…; a sensor with any of these, or an address, is a place: its state reads `(hidden: a place)`, with no
+  `coordinates`…; a sensor with a place's attribute, `PLACE_ATTRS`: a location, coordinates or a part of an address
+  such as `thoroughfare`, `locality`, `postal_code`, is a place: its state reads `(hidden: a place)`, with no
   attributes and no past). A **weather** entity also brings its forecast for the next days (`weather.get_forecasts`, a
   read-only action main calls with the entity the person picked), a **calendar** its events of the next 24 hours
   (`/api/calendars/<id>`; summary, times and description, not the place), and "History" (1–168 hours) adds each one's
@@ -104,14 +105,14 @@ holds unchanged and none is copied into the page:
   at most 720 device-hours in one read (4 devices × 168 h, 30 × 24 h), one history read every 5 s, an 8 MB answer at
   most: Home Assistant's history query has no limit of its own and a Green has 4 GB. Reading stays free. Only with
   **no home linked** does the box hand on the copy it holds (a lesson's or template's, or its last reading), saying so
-  on its face; a linked home that does not answer, or lacks the devices, is an error, so a template's made-up reading
-  can never drive a real device.
+  on its face; a linked home that does not answer, or has none of the devices, is an error (one that has only some names the
+  missing ones on the box's face), so a template's made-up reading can never drive a real device.
 - **Home command** (*show*, type `home-command`): ONE action on ONE device, both picked by a **person** in the box
   (Choose… then the action list, which holds only what `ACTIONS` and `neverByModel` allow for that device), with the
   details in its own **With** (`{"brightness_pct": 40}`; `entity_id`, `area_id`… dropped, as for a model). What arrives
   on its arrow is ONLY the go signal, never the details. It is a **dry run** unless BOTH:
   1. a person **armed the outputs** in the Computer's run bar — whose question lists every Home command of the graph
-     (the device id first, the action and the details) beside the Send targets; which cannot be done while a run is
+     (*Home Assistant → the action on the device id and its name*, with the details) beside the Send targets; which cannot be done while a run is
      going (a run never turns live half-way); and which a reload, Panic or another graph undoes; and
   2. a person **allowed home commands** in Preferences ▸ Home Assistant (main's native dialog), and the device is on
      that list.
@@ -165,7 +166,8 @@ and similar are local), a power-measuring plug, a light, the weather and a calen
   or plug turned on through a Home command.
 - **Template: Energy report** — a power sensor's last 24 hours → a chart drawn by code → a model says what it shows.
 
-Every one ships a saved reading, so it walks without a home (and without a farm, with the saved answers).
+Every one walks without a home: lesson 13 and the three templates ship a saved reading, and lesson 14's command
+stays a dry run (and without a farm, with the saved answers).
 
 ## Rig checks on the real Green (a person, with the installed client)
 

@@ -79,7 +79,7 @@ for you, and nothing ticks by accident.
 | **14. switch the home** | A **Home command** box does a dry run first; it acts only once you allow home commands in Preferences **and** arm the outputs; **Panic** makes it a dry run again. No home needed to walk it. | not needed |
 | **Research → problematic** (template) | One topic, five angles of research, one problematic, two design concepts. | about 8 |
 | **Creative coding** (template) | A brief becomes a p5.js sketch you can run, read and edit. | about 1 |
-| **Read the news** (template) | The Hacker News front page, labelled by the model from **your** categories, counted by code, charted as an SVG that answers **your** question. A copy of the page ships with it, so it runs offline too. | about 2 |
+| **Read the news** (template) | The Hacker News front page, labelled by the model from **your** categories, counted by code, charted as an SVG that answers **your** question. A copy of the page ships with it, so it runs offline too. | about 3 |
 | **Analyse a dataset**, **Ask a dataset** (templates) | A data.gouv.fr dataset read, explained, charted and questioned — the second through an Agent. See [French open data](#french-open-data-the-open-data-box) below. | about 3 · up to 8 |
 | **Ask out loud** (template) | Lesson 7 as a ready graph. | about 1 |
 | **Talk to a board**, **A board on Wi-Fi** (templates) | An Arduino or ESP32 on the USB cable or the farm's message bus, both ways. | no generation (Wi-Fi: the farm's bus) |
@@ -686,7 +686,7 @@ example *Page size exceeds allowed maximum: 200*), and the agent reads it too.
 **＋ → Think → Classify** asks the farm ONE multiple-choice question about every item of a list: *what is
 this about?* with the options you list (or wire a Text box into **options**). Who answers depends on the farm:
 **Laya**, a small decision model on the farm's CPU, or, while the farm's vLLM serves **Qwen3.6 or Qwen3.8**, that
-model itself, one item at a time in one step with thinking off. The box's status line ends with which one answered
+model itself, each item asked on its own (eight at once), in one step with thinking off. The box's status line ends with which one answered
 (*Laya*, or *qwen3.6-35b-a3b, the farm's model*). On 194 English and French headlines Qwen3.6 got 73 % right against
 Laya's 59 %, in about 31 ms an item (Qwen3.8: 70 %). A model can write the question for you: **＋ → Think → Write a Laya
 question** reads your topics (and a look at the data) and answers with the question and its options; wire it into
@@ -815,7 +815,7 @@ The view keys — **V**, **H**, **F** and the other zoom keys — work anywhere 
 | The pictures stay home | The farm does not list the Instruction's model as able to see pictures. | Pick a model that can in that box's **Model** menu. |
 | A Send box says **Dry run — would send: …** | The outputs are not armed, so nothing left this computer. That is the default for every graph, and after every restart. | Press **Outputs: dry run** in the run bar, read the list of targets, and arm. |
 | A Trigger never starts a run | A Trigger starts runs only while the outputs are armed and the Computer is on screen; its face says which is missing. | Arm the outputs in the run bar and stay on the Computer. |
-| Converse says *Press ● Start on the box* | A conversation is started only by a person's press on its ● Start — not Run all, not the ▶ in the title bar, not a Trigger, and not a press that waited more than a few seconds behind another run. | Press **● Start** on the box itself. |
+| Converse says *Press ● Start on the box* | A conversation is started only by a person's press on its ● Start — not Run all, not the ▶ in the title bar, not a Trigger, and not a press that waited more than 15 seconds behind another run. | Press **● Start** on the box itself. |
 | Converse ends by itself, *you left the Computer* | Switching to LOL Vibe or Open WebUI, or hiding the window, ends the conversation and closes the microphone: it never listens while you are not looking at it. | Come back and press **● Start** again: the transcript so far is the box's value. |
 | The bot stops itself in the middle of its answers | Its own voice, from the loudspeakers, reached the microphone and counted as you talking over it. | Use a headset, lower the volume, lower **Sensitivity**, or turn off **You can talk over it**. |
 | Converse keeps saying it did not understand | Nothing usable was heard: a quiet voice, a noisy room, or the wrong **Language**. | Raise **Sensitivity**, speak closer, or set the **Language** you speak. |

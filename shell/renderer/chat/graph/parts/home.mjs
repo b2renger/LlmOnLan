@@ -26,7 +26,7 @@ export const MAX_DEVICES = 30;
 export const MAX_HOURS = 168;
 const LIST_MAX = 200;
 
-/** Why a reading failed (chat-lint rule 5: literal maps). `nolink` and `offline` may hand on the saved copy. */
+/** Why a reading failed (chat-lint rule 5: literal maps). Only `nolink` hands on the saved copy (SAVED_OK below). */
 const READ_ERR = { empty: 'parts.homeErr_empty', nolink: 'parts.homeErr_nolink', offline: 'parts.homeErr_offline', refused: 'parts.homeErr_refused', toomuch: 'parts.homeErr_refused', busy: 'parts.homeErr_refused' };
 /** The saved copy is handed on ONLY when no home is linked: then a Home command is a dry run too. A linked home that
  * answers without the devices, or does not answer, is an error — a template's made-up reading must never drive a real
