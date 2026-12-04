@@ -632,7 +632,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **A lighter reader for scanned pages: IBM's granite-vision-5.0-4b** ([MODELS_2026-12-03](../research/MODELS_2026-12-03.md)):
   4.0 B, Apache-2.0, built for documents, charts and tables, French among its languages, a GGUF from IBM since
   2026-12-01. Measured against gemma4:12b (~8 GB) on the spike's OCR check, if our llama.cpp or Ollama loads it (not
-  checked). A download of a few GB: the owner's yes for the trial.
+  checked). A download of a few GB: the owner's yes for the trial. **A second candidate** ([MODELS_2026-12-04](../research/MODELS_2026-12-04.md)):
+  IBM's **Granite Docling V2** (2.68 B, and a 0.58 B sibling, Apache-2.0), a page to Markdown by its own markup and
+  `docling-core`, vLLM-ready, French not named among its languages; a new path in document reading if it wins.
 - **A picture redrawn as an editable SVG** ([SVG_TRACE_PLAN](SVG_TRACE_PLAN.md), 2026-12-02, from the owner's
   question about Baidu's Unlimited-SVG): 3.3 B parameters (0.5 B active), MIT, served by the farm's own vLLM 0.33.
   It traces a picture; it does not draw from a description. Its home: a **Trace** box in the Computer; Open WebUI
