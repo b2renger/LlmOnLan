@@ -102,7 +102,7 @@ vLLM is an engine made for serving many people at once on a big NVIDIA GPU. On W
 ✓ 343 GB free for vLLM and its models.
 ✗ vLLM is not installed on this computer yet: press Install vLLM.
 ✗ Qwen3.6 35B-A3B · NVFP4 is not downloaded yet: Install vLLM downloads it too.
-Checked at 02:24.
+Checked at 02:33.
 Check again
 Install vLLM
 Downloads vLLM 0.33.0 (about 8 GB) and Qwen3.6 35B-A3B · NVFP4 (23.4 GB) into Ubuntu, in /home/ateliernum/lol-vllm-scratch-none. About 45 minutes on a typical connection. The farm keeps serving while it downloads; a stopped download keeps the files it finished.
@@ -131,6 +131,9 @@ Remove
 Add a model
 the name of a model on Hugging Face (owner/name), made for vLLM. Adding only remembers it: press Download, then Use this.
 Add
+WSL's Linux disk
+Ubuntu, 735 GB, in F:\LlmOnLan\wsl\Ubuntu. vLLM and its models are inside it, with everything else kept in Ubuntu. To move it to another drive, give an empty folder there.
+Move…
 vLLM's log
 vLLM's own log, for when something goes wrong. It does not record conversations, but an error line can quote a few words of a reply.
 Show the log
@@ -201,7 +204,7 @@ runs on this box · off
 Enable
 SVG tracer farm
 runs on this box · off
-The Computer’s Trace box sends a picture here to be redrawn as an SVG. Nothing is kept on this farm. Needs vLLM installed; the first Enable downloads 6.7 GB. Uses about 10 GB of GPU memory: when the GPU lacks it, the switch stays on and the job bar says what makes the room (a farm restart, when vLLM serves).
+The Computer’s Trace box sends a picture here to be redrawn as an SVG. Nothing is kept on this farm. Needs a Windows farm with vLLM installed (in WSL); the first Enable downloads 6.7 GB. Uses about 10 GB of GPU memory: when the GPU lacks it, the switch stays on and the job bar says what makes the room (a farm restart, when vLLM serves).
 Enable
 Blender tools client
 runs on each user's machine · not recommended
@@ -211,7 +214,7 @@ Recommend
 CLIENTS (0) — 0 OF 2 SEATS IN USE
 No generation seats in use. A seat frees after 15 min without generating; reading old chats never takes one.
 Last hour: 0 generations let in · 0 turned away (all seats in use).
-Since the farm started (02:24): 0 generations let in · 0 turned away (all seats in use).
+Since the farm started (02:33): 0 generations let in · 0 turned away (all seats in use).
 Counts only, kept in the farm's memory and never per person; they reset when the farm restarts.
 Capacity is unverified
 Ollama on http://‹address›:11500 was already running when the farm started, so the farm's concurrency and KV settings never reached it — the 2 seats above are what this farm is set to, not what the engine does. Set OLLAMA_NUM_PARALLEL=2 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 on the Ollama service and restart it, or let the farm start Ollama itself.
