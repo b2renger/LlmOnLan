@@ -217,6 +217,10 @@ commit so the history records that a feature was tested + documented before it w
   close (its tilt too). The two unit fakes listed fewer services than a real home (cover without stop or tilt, alarm
   without four arms, valve with two of five): they now list the real ones, and a new unit test holds the table against
   them. Client `npm run test:chat` **2036 passed**, lint 0. The demo home stopped, nothing left in WSL.
+- **Closing (04:41–04:59):** the whole client harness again after every client change: **430 passed, 0 failed**. n° 27's
+  objective checked startable (the trial root holds vLLM 0.33.0 and Qwen3.6, no live marker). No process of the
+  session left, `farm/.lol-runtime.json` absent, the live farm as at the start (`0.0.58+day1203b`, vLLM, 1 client), the
+  GPU at 77,707 MiB (77,728 at the start). Summary: [2026-12-04-n26](sessions/2026-12-04-n26.md).
 - **CLASS_SHEETS, COMPUTER_DEBUG_LOG, BEFORE_TUESDAY, docs/README (03:53–03:57),** one explorer: the class sheet's
   panel label *Automatic — 24, measured on this card* and its farm version (its *1. hello, farm* was right: the shelf
   row reads `{n}. {title}`, *Lesson N — title* is an open lesson's head; changed at 03:57 on a misread, put back 04:22); the debug log's
