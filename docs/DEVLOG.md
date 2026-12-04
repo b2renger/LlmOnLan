@@ -9,6 +9,43 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-04 (02:00) — Night n° 26: the farm panel seen as an operator sees it (the review's pass 3), three fixes
+
+**The objective** (n° 25's *Next*): a scratch farm's panel, card by card, in
+[shots-2026-12-04/](reviews/shots-2026-12-04/), each card read against its code, untrue sentences fixed. Write-up:
+[SESSION_REVIEW_2026-12-03](reviews/SESSION_REVIEW_2026-12-03.md) ▸ *Pass 3* (L12–L16).
+
+- **The rig (02:01–02:14).** A scratch farm in the session's scratch folder (the `lol-scratch-farm` skill's config, plus
+  the tracer on 8995/8196 and the bus on its own ports, which the skill's template predates; `vllm.root`
+  `/home/ateliernum/lol-vllm-scratch-none`, so the tracer's Enable stops at the vLLM check before any download, read in
+  `svg.js` `ensureSvg` first); a scratch Ollama on 11500 with qwen3:0.6b. `docs/spike/runs/panel_shots.js` (new) opens
+  `/lol/admin` in the client's Electron with the token seeded by CDP, every section open, and writes each card's
+  picture and text, with addresses and the computer's name blanked. Three things it took to run, all now in its
+  comments: **Electron 45 on Windows exits 127, before any script runs, when an argument looks like a URL** (`http://…`,
+  and even `css:…`; a file path in the same place runs: tested with a three-line main), which is likely what stopped
+  n° 25's start of the Farm app's Electron (not re-tested); `Page.enable` never answers on a window that has loaded
+  nothing (load `about:blank` first); and a hidden window on a locked screen paints no frame, so the shots use
+  offscreen rendering.
+- **The cards, read** (the text of each in `panel-text.md` beside the pictures):
+  - *Presets:* the four rows true for this box; each *Review…* read through its dry run. Documents and Computer said
+    qwen3:0.6b reads scanned pages and pictures: **L12, fixed** (`box.ollama.vision`, the farm's own answer).
+  - *Serving:* true (2 at once, 40k each, 0 connected).
+  - *Ollama:* true; *751.63M* is Ollama's parameter count, the same convention as the names' *27B*.
+  - *llama.cpp:* UD-Q2_K_XL's note counted three models and one MTP head where the list has five and three: **L13**.
+  - *vLLM:* the checklist, the Install sentence and the refusal true; Qwen3.8's *"best answers of the three"* (seven
+    listed, not shown by the farm's check) and Gemma 4 12B's *"the model Ollama serves by default"* (gemma4:26b since
+    2026-11-10): **L13, fixed**, and a saved list now takes a built-in's current note.
+  - *Access, Model storage, Clients, This box:* true (Clients' *Capacity is unverified* was right: the session started
+    that Ollama).
+  - *Plugins:* the tracer's row said nothing before a press: **L14, fixed** (`PLUGIN_NOTES.svg`). One service, three
+    names (*Document OCR*, *Document reading (OCR)*, *document reading*): **L16, filed**.
+  - *The job bar,* the tracer's Enable on a farm without vLLM: *"SVG tracer did not come up: it needs vLLM, installed
+    from the panel's vLLM section first."*, the switch off, nothing downloaded.
+  - *Themes:* the panel is dark only; the Farm app's Light frame around it: **L15, filed**.
+- **Tests:** farm `npm test` (Electron's Node) **317 passed**, exit 0; the two new checks fail on the old code (a
+  mutation run: 315 passed, 2 FAILED, the files put back). After a restart of the scratch farm on the fixed code, the
+  dry runs and the shots show the new sentences.
+
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 
 **For night n° 26:** n° 25's queue items 1 (the tracer's whole run), 2 (M2 built, M3 written) and 4 (both bumps)

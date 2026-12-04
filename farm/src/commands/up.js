@@ -18,7 +18,7 @@ const proxyApi = require('../proxy');
 const { loadConfig, ConfigSchema, VLLM_LIBRARY } = require('../config');
 const {
     writeLitellmConfig, buildLitellmConfig, servedEntries, ollamaServes, defaultModelEntry,
-    carryNameAcross, applyNamePlan, engineFallback, engineOf, noteCapabilities,
+    carryNameAcross, applyNamePlan, engineFallback, engineOf, noteCapabilities, modelSupportsVision,
 } = require('../litellm');
 const { buildSnapshot, backendInfo, ggufName } = require('../snapshot');
 const { patchSection, patchConfigFile, readRawConfig, takeOverFile, undoTakeOverFile } = require('../configFile');
@@ -4171,8 +4171,9 @@ async function run(args) {
         return GGUF_EXT_RX.test(String(model).split('?')[0]) ? ggufName(model) : String(model);
     }
     // presets.js's `box`: this GPU, what vLLM's last check found (never a check here: the panel's poll calls it), the
-    // llama.cpp model, Ollama's default and whether it is downloaded (`ollamaNames`: null = unknown), and which plugins a
-    // first start would install.
+    // llama.cpp model, Ollama's default, whether it is downloaded (`ollamaNames`: null = unknown) and whether it reads
+    // pictures (what Ollama said at the last routing write, else its name: litellm.js), and which plugins a first start
+    // would install.
     function presetBox(ollamaNames = null) {
         const st = vllmProbe && vllmProbe.st;
         const inst = !!(st && vllmTarget && st.installs.some((i) => i.root === vllmTarget.root));
@@ -4194,7 +4195,8 @@ async function run(args) {
                 model: lcModel, id: lcEntry ? lcEntry.id : null, label: lcEntry ? lcEntry.label : ggufName(lcModel),
                 sizeGb: lcEntry ? lcEntry.sizeGb : null, downloaded: !!lcModel && llamacpp.onDisk(lcModel),
             },
-            ollama: { model: def ? def.id : null, installed: ollamaNames && def ? ollamaNames.some((n) => norm(n) === norm(def.id)) : null, names: ollamaNames },
+            ollama: { model: def ? def.id : null, installed: ollamaNames && def ? ollamaNames.some((n) => norm(n) === norm(def.id)) : null, names: ollamaNames,
+                vision: def ? modelSupportsVision(def) : null },
             plugins: Object.fromEntries(presetsMod.PLUGINS.map((k) => [k, { installed: svcById[k].installed(config) }])),
         };
     }

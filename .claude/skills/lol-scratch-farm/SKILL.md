@@ -32,13 +32,18 @@ and often the owner's client. Everything below was done and checked on 2026-11-1
   "llamacpp": { "enabled": false, "port": 8191 },
   "vllm": { "enabled": false, "root": "/home/ateliernum/lol-vllm-scratch-none", "port": 8190 },
   "websearch": { "enabled": false, "port": 8988 }, "ocr": { "enabled": false, "port": 8990 },
-  "tts": { "enabled": false }, "classify": { "enabled": false }, "stt": { "enabled": false },
-  "bus": { "enabled": false }, "embed": { "enabled": false, "port": 8994 },
+  "tts": { "enabled": false, "port": 8980 }, "classify": { "enabled": false, "port": 8991 }, "stt": { "enabled": false, "port": 8992 },
+  "svg": { "enabled": false, "port": 8995, "vllmPort": 8196 },
+  "bus": { "enabled": false, "mqttPort": 1983, "wsPort": 8993, "oscPort": 9101 }, "embed": { "enabled": false, "port": 8994 },
   "admin": { "token": "<a token of your own, to call /lol/admin/*>" }
 }
 ```
 
-- **Every port is its own.** The live farm holds 4000, 4001, 41997, 8081, 8100, 8888, 8890, 8894 and Ollama's 11434.
+- **Every port is its own.** The live farm holds 4000, 4001, 41997, 8081, 8100, 8888, 8890, 8894 and Ollama's 11434,
+  and its plugins' defaults when on: 8880 (voice), 8891 (Classify), 8892 (speech to text), 8895 and 8101 (the SVG
+  tracer and its vLLM), 1883, 8893 and 9001 (the message bus). The template above gives each its own.
+- **The panel, photographed:** `docs/spike/runs/panel_shots.js <host:port> <token file> <out dir> [label]` in the
+  client's Electron (its header says how; never an `http://` argument: Electron 45 exits 127).
 - **Not port 4190 for the gate:** it is on the web's blocked-ports list, so Node's `fetch` and the coding agent refuse
   it ("bad port"). Python's client does not, which hides the problem.
 - **`vllm.root` is never production's (`~/lol-vllm`),** and never left null (null resolves to it): a farm that chooses

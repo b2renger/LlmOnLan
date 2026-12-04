@@ -194,6 +194,53 @@ whole file, each point checked by hand).**
   privacy.md has the marked screenshot (line 28) and the pasted picture (line 30); A36's labels against the panel
   ("Enable") and the job's words.
 
+## Pass 3, the panel as an operator sees it (night n° 26, 2026-12-04)
+
+A scratch farm (beacon off, its own ports, `vllm.root` a folder that does not exist, a scratch Ollama on 11500 serving
+qwen3:0.6b), its panel opened by `docs/spike/runs/panel_shots.js` in the client's Electron, every engine section and the
+Clients list open, each card photographed and its text kept: [shots-2026-12-04/](shots-2026-12-04/) (addresses and the
+computer's name blanked; the shots are the fixed panel). Each Presets row's *Review…* read through its dry run
+(`POST /lol/admin/preset`, `dryRun`). The tracer's Enable pressed on that farm.
+
+**The panel has one theme, dark** (`admin/index.html` `:root`, no `prefers-color-scheme`): "both themes" does not apply
+to it. The Farm app's own frame has Light and Dark; in Light the dark panel sits in a light frame (L15, filed).
+
+- **L12 · Presets: an Ollama model the capacity catalog does not know was said to read pictures · fixed.** Documents
+  and Computer on qwen3:0.6b read *"qwen3:0.6b on Ollama: one model for chat and for reading scanned pages and
+  pictures."* (the dry run). `presets.js` wrote that sentence for every Ollama model, and warned *"does not read
+  images"* only for a model the catalog knows (`scenarios.js` `matchModel` returns null for qwen3:0.6b, llama3.2:3b,
+  qwen3.8:14b). The farm already knows (`litellm.js` `modelSupportsVision`: what Ollama answers, else the name): the
+  presets' box now carries it (`box.ollama.vision`), the catalog's answer still first. Seen live after the fix: *"one
+  model for chat."* and the warning. Farm test (vision false, true, unknown, and the catalog winning); fails on the old
+  sentence.
+- **L13 · three model notes had gone stale · fixed.** llama.cpp's UD-Q2_K_XL: *"Highest quality of the three, and the
+  only one that can use MTP"*: the list holds five, and Bonsai and the NVFP4 quant carry an MTP head too. vLLM's Qwen3.8:
+  *"The best answers of the three"*: the list holds seven, and the farm's own check does not show it (RESULTS: 26–27/28
+  thinking on and 28/28 off, against Qwen3.6's 27/28 on and 26–28/28 off: no lead either way); the claim is gone, its speeds and seats stay. vLLM's
+  Gemma 4 12B: *"the model Ollama serves by default"*: that is gemma4:26b since 2026-11-10; it is the model that reads
+  scanned pages on Ollama while vLLM serves (`up.js` `OCR_BESIDE`). A vLLM list saved by an Add or a Remove kept its old
+  notes forever: a built-in's note is now this version's, as its flags already were. Farm test; fails without it.
+- **L14 · the SVG tracer's switch said nothing before a press · fixed.** Document search's row says what it costs; the
+  tracer's said *"runs on this box · off"*, and its 6.7 GB, its 10 GB and the restart were learnt from a failed job.
+  `PLUGIN_NOTES.svg` now says them, and that nothing is kept (privacy.md's line).
+- **L15 · filed: the panel is dark only.** In the Farm app's Light theme the panel stays dark inside a light frame. A
+  light panel is new work, not a fix: plans ▸ 4.
+- **L16 · filed: one service, three names.** The Plugins row says *Document OCR*; the Presets' changes say *Document
+  reading (OCR)*; Access's password sentence and the vLLM section say *document reading*; the client's strings say
+  *Document OCR* (`examples/bring.mjs`, `takes.en.mjs`). One name everywhere is a small change across both apps: plans ▸ 4.
+
+**Checked and sound:** Serving; Ollama (its *Models in a folder the farm could not find*: true, the scratch Ollama's
+folder is the session's); llama.cpp's other notes and *Default* (Bonsai waits on K18); the vLLM checklist, its Install
+sentence (vLLM 0.33.0, 8 GB, the model's 23.4 GB, the scratch root named) and *Serve with vLLM*'s refusal; Access (the
+password sentence names the tracer); Model storage; Clients (*Capacity is unverified*: true, the session started that
+Ollama); This box; the tracer's refusal on a farm without vLLM, on the job bar: *"SVG tracer did not come up: it needs
+vLLM, installed from the panel's vLLM section first."* ([shot](shots-2026-12-04/panel-11-tracer-enable-job.png)), the
+switch off again, nothing downloaded.
+
+**Not reachable here:** the tracer's *too little room* and *"Its switch stays on for that restart."*: a scratch farm
+reaches it only with real weights in a real vLLM root, which this pass did not point at production's. Its text is held
+by the farm test of 2026-12-03 and matches HUMAN_TESTS A36 step 1 word for word (`startFailure`, `svg.js` `noRoom`).
+
 ## The next review
 
 Night n° 30. Its area in depth, in rotation after the Computer: **the Farm app and the releases** (the installer and
@@ -203,7 +250,8 @@ its copy of `farm/`, the wizard's text, the update path, the release workflow an
 
 - **Pass 3 on a scratch farm, in part:** a scratch farm (beacon off, its own ports, a vLLM root that does not exist)
   was walked through its panel API for the tracer's Enable on a farm without vLLM (L9); the panel page itself was not
-  looked at in a browser, and no farm with vLLM was walked (the GPU held).
+  looked at in a browser, and no farm with vLLM was walked (the GPU held). → Night n° 26 (2026-12-04) looked at the
+  page itself, above; a farm with vLLM is still not walked.
 - **The tracer's whole run, the lifecycle suite's step 24:** the GPU held by ComfyUI (the session watched for it).
 - **The `%TEMP%` sweep the owner allowed** (DECISIONS 2026-12-02 09:47): auto mode refused the delete; not worked
   around (the summary asks).

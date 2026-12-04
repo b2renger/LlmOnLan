@@ -5899,6 +5899,13 @@ test('vLLM list saved before a version changed a built-in\'s flags: the built-in
     // A built-in's id on another checkpoint (the built-in removed, a folder of that name added) is not the built-in.
     const other = ConfigSchema.parse({ vllm: { library: [{ ...JSON.parse(JSON.stringify(q38)), repo: null, folder: 'x', args: before }], removed: [q38.id] } });
     assert.deepEqual(other.vllm.library[0].args, before);
+    // Its note is today's too (review 2026-12-04: a saved list kept "the model Ollama serves by default" for Gemma 4 12B
+    // after Ollama's default became gemma4:26b); a model the operator added keeps its own.
+    const g12 = cur.find((e) => e.id === 'gemma-4-12b');
+    const stale = JSON.parse(JSON.stringify(cur.map((e) => (e.id === g12.id ? { ...e, note: 'Google’s Gemma 4 12B, the model Ollama serves by default.' } : e)).concat([{ ...mine, note: 'mine' }])));
+    const fresh = ConfigSchema.parse({ vllm: { library: stale } }).vllm.library;
+    assert.equal(fresh.find((e) => e.id === g12.id).note, g12.note);
+    assert.equal(fresh.find((e) => e.id === 'my-qwen38').note, 'mine');
     // An operator's own Qwen3.8 checkpoint gets the family's flags without drafting (it may have no MTP layer) and
     // without the 16-bit state (measured on NVIDIA's NVFP4 only).
     const fam = V.familyArgs('Qwen3.8-27B-AWQ');
@@ -8163,6 +8170,22 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     assert.ok(PR.pickFor('balanced', PR_BOX.g12()).reasons.includes('This GPU has 12 GB: gemma4:26b is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.'));
     const shipped = PR_BOX.g24(); shipped.ollama.model = 'gemma4:26b';
     assert.ok(!PR.pickFor('balanced', shipped).reasons.some((r) => /The farm's Ollama default is/.test(r)), 'a farm on the shipped model is not told to change');
+    // An Ollama default the capacity catalog does not know (review 2026-12-04, qwen3:0.6b on a scratch farm): the
+    // farm's own answer says whether it reads pictures, and nothing claims it does when it does not.
+    const small = PR_BOX.noVllm(); small.ollama = { model: 'qwen3:0.6b', installed: true, names: ['qwen3:0.6b'], vision: false };
+    for (const id of ['rag', 'computer']) {
+        const rs = PR.pickFor(id, small).reasons;
+        assert.ok(rs.includes('qwen3:0.6b on Ollama: one model for chat.'), `${id}: ${rs.join(' | ')}`);
+        assert.ok(rs.includes('qwen3:0.6b does not read images: make a model that does the default in the Ollama section.'), id);
+        assert.ok(!rs.some((r) => /qwen3:0\.6b.*pictures/.test(r)), id);
+    }
+    small.ollama.vision = true;   // Ollama said it takes images
+    assert.ok(PR.pickFor('computer', small).reasons.includes('qwen3:0.6b on Ollama: one model for chat and for reading scanned pages and pictures.'));
+    small.ollama.vision = null;   // nobody knows: no claim either way
+    assert.ok(PR.pickFor('computer', small).reasons.includes('qwen3:0.6b on Ollama: one model for chat.'));
+    assert.ok(!PR.pickFor('computer', small).reasons.some((r) => /does not read images/.test(r)));
+    // The catalog's answer still wins for the models it knows (gemma4:12b sees, whatever the box says).
+    assert.ok(PR.pickFor('computer', { ...nv, ollama: { ...nv.ollama, vision: false } }).reasons.includes('gemma4:12b on Ollama: one model for chat and for reading scanned pages and pictures.'));
 });
 
 test('presets: document search is never switched — not a preset plugin, never in a change list, never toggled by Apply', async () => {

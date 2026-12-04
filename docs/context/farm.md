@@ -105,7 +105,8 @@
     (2026-11-24, review n° 15); the 2026-11-20 failure of 20 at 64k was the bench's question replaced each turn, which
     empties its prefix cache (as a Regenerate would). A list saved before
     a version added models gets them at the next start, except the ids in `vllm.removed` (a Remove of a built-in), and
-    its built-ins run with this version's flags (`config.js`, 2026-11-21: their measured seats were measured with them);
+    its built-ins run with this version's flags (`config.js`, 2026-11-21: their measured seats were measured with them)
+    and show this version's note (review 2026-12-04: three notes had gone stale);
     the safetensors built-ins under 25 GB read their weights with `--safetensors-load-strategy prefetch` (FARM_START step 4:
     Qwen3.6's 31 s → 15 s from a cold disk; not Qwen3-Omni, 70 GB, nor Flint's GGUF), a flag `flagMap` leaves out of
     every comparison, so a vLLM started without it is kept, not restarted;
@@ -225,6 +226,9 @@
         download says *still receiving* when its bytes stand still between two looks: Xet writes the file late and in
         bursts, and the owner read a bare 0% as a hang.
       - **Unchanged:** an installed plugin, turning one off, and the boot (`-q`, the farm log). It has no Stop.
+      - **Before a press,** two rows say what to know (`PLUGIN_NOTES`, `admin/index.html`): Document search (what laptops
+        send, its 1.2 GB, what turning it off stops) and, since 2026-12-04 (review), the SVG tracer (a picture from the
+        Trace box, nothing kept, vLLM needed, its 6.7 GB download and 10 GB, the switch kept on when the GPU lacks room).
 
     Beside the job, vLLM's install and model downloads run in a second slot, the download slot, with their own bar and Stop. A bar that
     finished well leaves the top 5 minutes after its end; a failed one stays until the next job (`shownBar`, 2026-11-23). A running
@@ -263,7 +267,9 @@
     measures Nemotron past 64, a real lead flips it; on the Max-Q/5500/5000 the estimate gives Nemotron a real lead; on a
     Spark Qwen3.6 for all four), else
     Ollama's default (Automatic context, 2 at once) and, for LOL Vibe, a proven model if llama.cpp or Ollama has one, else
-    llama.cpp's model (said). **Document search is never switched.** Review =
+    llama.cpp's model (said). Its reasons say Ollama's model reads pictures only when the capacity catalog or the farm
+    says so (`box.ollama.vision`: what Ollama answered, else the name, `litellm.js` `modelSupportsVision`), and Documents
+    and Computer ask for one that does when it does not (review 2026-12-04: qwen3:0.6b was said to read them). **Document search is never switched.** Review =
     a dry run (reasons, every change, what restarts and how long, what to download first, offered, never waited for);
     Apply = ONE job through the existing controls (`setBackend`/`applyFarmSettings`/`applyVllmSettings` take an `inJob`
     progress and run inside it): plugins off, the engine with its settings (another engine's written first so the switch

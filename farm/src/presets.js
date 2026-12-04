@@ -168,7 +168,7 @@ const peopleOf = (r) => (r.people.low === r.people.high ? `${r.people.mid}` : `$
 //   host     {gpu, vramGb}
 //   vllm     {supported, checked, installed, current, library: [{id, label, catalog, repo, sizeGb, downloaded}]}
 //   llamacpp {available, model, id, label, sizeGb, downloaded}
-//   ollama   {model, installed (true | false | null = unknown)}
+//   ollama   {model, installed (true | false | null = unknown), names, vision (does `model` read pictures; null = unknown)}
 //   plugins  {websearch: {installed}, …}: installed false = its first start installs it
 // → {id, label, what, engine, model, modelLabel, context, people, memory, plugins, reasons, needs, people estimate}
 function pickFor(id, box) {
@@ -226,14 +226,18 @@ function pickFor(id, box) {
         const vram = box.host && box.host.vramGb;
         if (!llama && p.id === 'balanced' && vram && vram < TARGET_GB) out.reasons.push(`This GPU has ${Math.round(vram)} GB: ${olModel} is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.`);
         const cat = S.matchModel(CATALOG, out.modelLabel || '');
+        // Whether Ollama's model reads pictures: the capacity catalog's answer, else the farm's own for its default
+        // (`box.ollama.vision`); null when neither knows. Review 2026-12-04: a model outside the catalog (qwen3:0.6b) was
+        // said to read scanned pages and pictures.
+        const sees = cat ? !!cat.vision : (sameTag(olModel, ol.model) && typeof ol.vision === 'boolean' ? ol.vision : null);
         const proof = p.id === 'vibe' ? provenOf(out.modelLabel) : null;
         if (proof) out.reasons.push(`${out.modelLabel} on ${ENGINE[engine]}: proven with the IDE's coding agent (${proof}).`);
         else if (llama) {
             const unmet = cat ? S.unmet(cat, sc.need) : null;
             out.reasons.push(`${lc.label} on llama.cpp, the speed pick on one card${!cat ? '' : unmet ? ` (${unmet})` : ': the model has a strong agentic-coding score (measured at full size; a small quant loses some)'}.`);
         } else {
-            out.reasons.push(`${olModel} on Ollama: ${p.id === 'vibe' ? 'llama.cpp cannot run on this computer, so the coding model is Ollama\'s' : 'one model for chat and for reading scanned pages and pictures'}.`);
-            if ((p.id === 'computer' || p.id === 'rag') && cat && !cat.vision) out.reasons.push(`${olModel} does not read images: make a model that does the default in the Ollama section.`);
+            out.reasons.push(`${olModel} on Ollama: ${p.id === 'vibe' ? 'llama.cpp cannot run on this computer, so the coding model is Ollama\'s' : sees ? 'one model for chat and for reading scanned pages and pictures' : 'one model for chat'}.`);
+            if ((p.id === 'computer' || p.id === 'rag') && sees === false) out.reasons.push(`${olModel} does not read images: make a model that does the default in the Ollama section.`);
         }
         if (p.id === 'vibe' && !proof) out.reasons.push(`No model proven with the IDE's coding agent is available here: so far only ${PROVEN_TEXT}.`);
         out.reasons.push(`Context: Automatic, the most this card holds${p.context ? ` (the aim is ${fmtK(p.context)} each)` : ''}.`);

@@ -259,7 +259,7 @@ const LlamacppSchema = z.object({
             url: 'https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/main/Qwen3.8-27B-UD-Q2_K_XL.gguf',
             mmproj: 'https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/main/mmproj-F16.gguf',
             sizeGb: 10.6, mtp: true,
-            note: 'Highest quality of the three, and the only one that can use MTP — but it fills a 12 GB card.',
+            note: 'Highest quality of the three Qwen3.8 27B quants made for a 12 GB card (UD-IQ2_XXS, UD-IQ2_S and this one), and the only one of them that keeps its MTP head, but it fills a 12 GB card.',
         },
         {
             // MEASURED on this fleet 2026-09-07 (RTX PRO 6000 Blackwell, b10670,
@@ -465,13 +465,13 @@ const VLLM_LIBRARY = [
         id: 'qwen3.8-27b-nvfp4', label: 'Qwen3.8 27B · NVFP4', repo: 'nvidia/Qwen3.8-27B-NVFP4',
         sizeGb: 21.9, weightsGib: 20.7, vision: true, presencePenalty: null, args: QWEN38_ARGS,
         catalog: 'qwen3.8-27b', measured: 'qwen38',
-        note: 'The best answers of the three. Drafts ahead and keeps its state in 16 bits: about 155 tok/s alone and 124 each for 30 people on an RTX PRO 6000; with everyone deep in a conversation, 32 people at 32k, 21 at 64k and 11 at 128k passed. Too slow on a DGX Spark.',
+        note: 'Drafts ahead and keeps its state in 16 bits: about 155 tok/s alone and 124 each for 30 people on an RTX PRO 6000; with everyone deep in a conversation, 32 people at 32k, 21 at 64k and 11 at 128k passed. Too slow on a DGX Spark.',
     },
     {
         id: 'gemma-4-12b', label: 'Gemma 4 12B · NVFP4', repo: 'unsloth/gemma-4-12b-it-NVFP4',
         sizeGb: 9.3, weightsGib: 9.25, vision: true, audio: true, presencePenalty: null, args: [...GEMMA4_ARGS, ...MM_LIMIT],
         catalog: 'gemma-4-12b', measured: 'gemma4',
-        note: 'Google’s Gemma 4 12B, the model Ollama serves by default. Sees images and hears sound in a message. Measured: 16 people at 32k, 8 at 64k on an RTX PRO 6000.',
+        note: 'Google’s Gemma 4 12B, the model that reads scanned pages on Ollama while vLLM serves. Sees images and hears sound in a message. Measured: 16 people at 32k, 8 at 64k on an RTX PRO 6000.',
     },
     {
         id: 'qwen3-omni-30b-a3b', label: 'Qwen3-Omni 30B-A3B · FP8', repo: 'Qwen/Qwen3-Omni-30B-A3B-Instruct',
@@ -534,10 +534,11 @@ const VllmSchema = z.object({
     ...v,
     // A built-in in a saved list runs with this version's flags (its id and repo are the built-in's: nothing else sets
     // them, a take-over included): its measured seats were measured with them (2026-11-21: Qwen3.8's 32 at 32k need
-    // its drafting and 16-bit state; a list saved before night n° 10 had neither, and 32 failed there).
+    // its drafting and 16-bit state; a list saved before night n° 10 had neither, and 32 failed there). Its note is this
+    // version's too: the panel says it, and nothing but a release writes it (review 2026-12-04: three notes had gone stale).
     library: [...v.library.map((e) => {
         const b = VLLM_LIBRARY.find((x) => x.id === e.id && x.repo === e.repo);
-        return b ? { ...e, args: [...b.args] } : e;
+        return b ? { ...e, args: [...b.args], note: b.note } : e;
     }), ...VLLM_LIBRARY.filter((e) => !v.removed.includes(e.id) && !v.library.some((x) => x.id === e.id)).map((e) => VllmModelSchema.parse(e))],
 }));
 

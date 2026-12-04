@@ -600,6 +600,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **The farm panel in the Farm app's Light theme** (review 2026-12-03, pass 3 by night n° 26, L15): the panel
+  (`farm/src/admin/index.html`) has one theme, dark; the Farm app's frame has Light and Dark, so in Light a dark panel
+  sits in a light frame. A light palette for the panel, following the app's setting (and a browser's), is new work.
+  **S–M**. Farm and Farm app. The owner's call.
+- **One name for document reading** (the same pass, L16): the panel's Plugins row says *Document OCR*, its Presets
+  *Document reading (OCR)*, Access and the vLLM section *document reading*; the client's strings say *Document OCR*.
+  One name in both apps (and their tests). **S**.
 - **Files of various types in a project chat, clearly** ([FILES_IN_PROJECT_CHAT_PLAN](FILES_IN_PROJECT_CHAT_PLAN.md),
   2026-12-03, from the owner's A37 run): text files saved as they are; PDF, Word, PowerPoint and Excel read as text by
   the farm's extractor (the Document box's door) into `refs/`; an **Attach** button; the chat saying what it takes.
