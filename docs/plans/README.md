@@ -604,6 +604,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Ollama v0.40.16 → v0.40.20** ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md)): Gemma 4's
+  malformed tool calls repaired (#20049) or answered with an error instead of a silent empty turn (#20046), the path
+  of LOL Vibe's agent on an Ollama farm serving gemma4:26b. First a trial: the agent's tasks (`docs/spike/ide/run.js`)
+  on a scratch Ollama of each version with gemma4:26b, which needs the new Ollama downloaded (the owner's yes) and
+  about 19 GB of the card beside the live farm and document reading's 9 GB (a quiet night with the Farm app stopped).
+  **S**. Farm app.
 - **The farm panel in the Farm app's Light theme** (review 2026-12-03, pass 3 by night n° 26, L15): the panel
   (`farm/src/admin/index.html`) has one theme, dark; the Farm app's frame has Light and Dark, so in Light a dark panel
   sits in a light frame. A light palette for the panel, following the app's setting (and a browser's), is new work.
