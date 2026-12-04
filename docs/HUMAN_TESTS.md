@@ -2460,7 +2460,8 @@ the PRO 6000 **outside a lesson**: the farm is down about 6 minutes (vLLM's stop
    nemotron-3.5-lightning:30b, ornith:35b, ornith-1.5:35b, qwen3.8:latest, qwen3.8-27b-iq2xxs:latest and the two
    `hf.co/unsloth/Qwen3.8-27B-GGUF` ones). If the **Ollama app** runs (the llama in the tray), quit it from its icon:
    the farm uses any Ollama that already answers on port 11434, and you would be testing that one.
-2. **Quit the Farm app** (its menu ▸ **Quit**) and wait for its window to close (it stops vLLM: up to a minute).
+2. **Quit the Farm app:** close its window (on Windows that quits it, `index.ts:114`), and wait until it is gone from
+   the taskbar (it stops the farm and vLLM first: up to a minute).
 3. **Move the stale entry aside** (it is one 1.2 kB file; the model keeps its other, whole entry). In PowerShell:
    ```
    New-Item -ItemType Directory -Force F:\LlmOnLan\ollama-aside | Out-Null
