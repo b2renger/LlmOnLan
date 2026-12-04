@@ -623,12 +623,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   then meets. Removing it at the end (a `--keep` to inspect) has to unlink the client's `sidecar` junction first
   (`test/rehearsal/run.js:298`, `mklink /J` to the released sidecar outside the folder) and prove the sidecar survives.
   **S**. Client tests. Until then, the summary names the night's folder.
-- **Ollama v0.40.16 → v0.40.20** ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md)): Gemma 4's
+- **Ollama v0.40.16 → v0.40.21** ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md)): Gemma 4's
   malformed tool calls repaired (#20049) or answered with an error instead of a silent empty turn (#20046), the path
-  of LOL Vibe's agent on an Ollama farm serving gemma4:26b. First a trial: the agent's tasks (`docs/spike/ide/run.js`)
-  on a scratch Ollama of each version with gemma4:26b, which needs the new Ollama downloaded (the owner's yes) and
-  about 19 GB of the card beside the live farm and document reading's 9 GB (a quiet night with the Farm app stopped).
-  **S**. Farm app.
+  of LOL Vibe's agent on an Ollama farm serving gemma4:26b; Qwen4-35B-A3B (v0.40.21). The trial (the owner's yes,
+  2026-12-04 08:45, aimed at v0.40.21 at 11:16, run from 11:24): 0.33.0, v0.40.16 and v0.40.21 on gemma4:26b, the
+  rules in the DEVLOG before the runs. **S**. Farm app.
+- **[OLLAMA_UPDATE_PLAN](OLLAMA_UPDATE_PLAN.md): an installed farm gets the pinned Ollama after an app update**
+  (2026-12-04). A pin bump reaches new installs only: the PRO 6000's Farm app still serves Ollama 0.33.0. As the
+  Python's swap: the pinned Ollama unpacked beside, checked, renamed in before the farm starts; the models folder
+  untouched. What Qwen4 on an installed farm's Ollama waits on. **S–M**. Farm app.
 - **The farm panel in the Farm app's Light theme** (review 2026-12-03, pass 3 by night n° 26, L15): the panel
   (`farm/src/admin/index.html`) has one theme, dark; the Farm app's frame has Light and Dark, so in Light a dark panel
   sits in a light frame. A light palette for the panel, following the app's setting (and a browser's), is new work.
