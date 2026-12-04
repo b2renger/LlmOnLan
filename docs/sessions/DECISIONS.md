@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-04, the chat (11:16).** The Qwen4 test's two questions: **"1 yes 2 no, we wait for vllm support"**.
+  1. The approved Ollama trial (08:45, item 2) targets **Ollama v0.40.21**, so a few people can use Qwen4-35B-A3B on
+     the farm's Ollama engine; a trial in its own session, no release without the owner's go.
+  2. **No Docker in WSL** for vLLM's or SGLang's Qwen4 images: Qwen4 on the farm's vLLM waits for vLLM's support (PR
+     #71659 merged and in a release). The class capacity test waits with it.
 - **2026-12-04, the chat (08:45).** n° 26's four questions: **"1 yes 2 yes 3 yes 4 yes"**.
   1. Electron 45.6.0 → **45.6.1** in both apps for the coming release, tried with the suites and `safe-storage.js` first.
   2. A night (or day) session may trial **Ollama v0.40.20** (or newer) against v0.40.16: the new Ollama downloaded into
