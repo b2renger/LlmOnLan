@@ -194,7 +194,7 @@ commit so the history records that a feature was tested + documented before it w
     fake home listed three cover actions where a real one lists ten: with the real list, `open_cover_tilt` on the
     garage answered *done* (armed and allowed); now *never*, and the garage's Action list holds only the closing
     ones. HOME_ASSISTANT, `computer.md` and H4 say so. Client unit tests **2035 passed**.
-  - **On a real Home Assistant (04:26–04:31):** the demo home in WSL (`~/lol-ha`, loopback, started and stopped by the
+  - **On a real Home Assistant (04:26–04:28):** the demo home in WSL (`~/lol-ha`, loopback, started and stopped by the
     session, nothing left) lists all ten cover services, tilt included, and its `cover.garage_door` is class *garage*.
     Harness `k26-home` (the private-home scenario, which skips without the demo home) now also commands
     `open_cover_tilt` on that garage: refused by LlmOnLan, the garage unmoved. With the rule undone it fails: the
