@@ -27,7 +27,8 @@ kept on for the restart that makes its room, and its download's *still receiving
 project chat's paste taking a picture inside HTML and keeping the text beside it (the owner's A37 run; client). Night
 n° 26 (2026-12-04, farm): the panel's presets no longer say an Ollama model reads pictures when it does not, three
 model notes corrected (and a saved list's built-ins take this version's), and the tracer's row says what it needs
-before Enable (review 2026-12-03 pass 3, L12–L14). The tracer ran whole on the PRO 6000 on 2026-12-03 (10:28–10:31,
+before Enable (review 2026-12-03 pass 3, L12–L14); the Farm app's 5-minute error screen and top bar say *Restart*
+(pressing them starts a still-running farm over). The tracer ran whole on the PRO 6000 on 2026-12-03 (10:28–10:31,
 from a trial root, the Farm app closed; DEVLOG): what is left is the owner's HUMAN_TESTS ★ row 11 (A36, A37).
 
 **Deployed (owner, 2026-11-16 morning):** farm-v0.0.54 on the PRO 6000 (vLLM, Qwen3.6; it reads 0.0.54 at 10:31) and on
