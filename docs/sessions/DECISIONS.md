@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-04, the chat (11:40).** "yes write the plan": the plan for an Ollama update path in the Farm app (an
+  installed farm keeps its first Ollama; the PRO 6000's serves 0.33.0) is written,
+  [OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md); building it waits on the owner's yes to the plan.
 - **2026-12-04, the chat (11:16).** The Qwen4 test's two questions: **"1 yes 2 no, we wait for vllm support"**.
   1. The approved Ollama trial (08:45, item 2) targets **Ollama v0.40.21**, so a few people can use Qwen4-35B-A3B on
      the farm's Ollama engine; a trial in its own session, no release without the owner's go.
