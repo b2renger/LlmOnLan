@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-04 (11:24) — The Ollama trial: 0.33.0, v0.40.16 and v0.40.21 on gemma4:26b (by day, the owner's go)
+
+The owner, 11:24: "ok go ahead with the ollama trial now" (approved 08:45, item 2; aimed at v0.40.21 at 11:16). The
+Farm app was already closed: its log ends on *Farm stopped (via `lol down`)* at 11:19:00, not the session's doing.
+
+**Found before the runs:** the Farm app on this computer serves **Ollama 0.33.0** (a copy of its
+`farm-runtime/ollama` asked `--version`), not the pin: `runtimeManager.ts` fetches a runtime only when it is missing,
+so an installed farm keeps the Ollama it first downloaded, and a pin bump reaches new installs only. Qwen4 on an
+installed farm's Ollama needs an update path the Farm app does not have (a plan; asked in the chat, 11:26). All four
+asset names the Farm app takes (`ollama-windows-amd64.zip`, `ollama-darwin.tgz`, `ollama-linux-{amd64,arm64}.tar.zst`)
+are in v0.40.21's release. `gemma4:26b` in Ollama's library has changed since 2026-11-22: model blob `a8bdd07a49b8`
+(17.07 GB), a projector (1.19 GB) and a **draft** layer (0.46 GB, a speculative-decoding model), 18.73 GB in all.
+
+**The rules, written at 11:30 before any run** (night n° 13's, RESULTS ▸ *Ollama 0.40.17 against 0.40.16*): each
+version in turn on one scratch models folder (`OLLAMA_NOPRUNE=1`) pulled by the oldest, behind a scratch farm (2 seats,
+q8_0, flash attention, `contextLength` 32768); per version the 28-item gate off and on, one and two people
+(`bench --profile chat`), GPU memory loaded, and the coding agent (`ide/run.js`, dsh 0.1.7-rc.2, 32768 reply tokens,
+the five tasks × 3, three passes). Noise: one item of 28, one task of 15 a pass, speed 5 %, first word 20 %, memory
+0.5 GiB. **The fixes' signature**, counted per version: tasks whose first step only thinks (no tool call, no text),
+empty final texts, failed tool calls, and tool-call parse errors in Ollama's own log. If the signature does not appear
+on the older versions, the trial is *inconclusive for the fix*, not "no difference". **The pin moves to v0.40.21**
+only if nothing on it is worse than v0.40.16 beyond the noise and the signature does not rise; the draft layer may
+change speed between versions, which is reported, not held against either.
+
 ## 2026-12-04 (08:45–10:45) — Qwen4-35B-A3B, first test: Ollama v0.40.21 on the PRO 6000 (by day, the owner's ask)
 
 The owner, 08:45: "I want to test it as soon as possible … We have no class or no charge right now, so lets do it
