@@ -2,7 +2,7 @@
 //
 // Two lives:
 //   • First run  → a setup wizard downloads the runtime (Python + Ollama), copies the
-//                  farm code, pulls gemma4:12b, builds the service venvs, and launches
+//                  farm code, pulls gemma4:26b (and gemma4:12b for document reading), builds the service venvs, and launches
 //                  the farm (installer.ts / runtimeManager.ts).
 //   • Steady     → the window IS the farm's admin panel (/lol/admin in a <webview>,
 //                  token auto-seeded), with thin chrome: status dot, Start/Stop, the

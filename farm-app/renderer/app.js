@@ -141,7 +141,9 @@ function renderFarmState(s) {
     $('#status-text').textContent = statusLabel(s.status);
     const running = s.status === 'ready' || s.status === 'starting' || s.status === 'restarting' || s.status === 'stopping';
     const toggle = $('#btn-toggle');
-    toggle.textContent = running ? 'Stop' : 'Start';
+    // In 'error' the farm may still be running behind the screen (farmSupervisor watchForLateRecovery): pressing
+    // starts it over from the beginning, so the button says Restart (review of the app's text, 2026-12-04).
+    toggle.textContent = running ? 'Stop' : s.status === 'error' ? 'Restart' : 'Start';
     toggle.disabled = transient(s.status);
 
     // LAN address / privacy posture (only meaningful once the farm is up).
@@ -186,7 +188,7 @@ function renderFarmState(s) {
         $('#overlay-msg').textContent = msg;
         const action = $('#btn-overlay-action');
         if (s.status === 'stopped' || s.status === 'error') {
-            action.textContent = 'Start the farm';
+            action.textContent = s.status === 'error' ? 'Restart the farm' : 'Start the farm';
             action.classList.remove('hidden');
         } else {
             action.classList.add('hidden');
@@ -227,7 +229,7 @@ function wireSettings(prefs) {
     $('#chk-share').addEventListener('change', async (e) => {
         shareWithNetwork = e.target.checked;
         updateShareHint();
-        toast(shareWithNetwork ? 'Sharing with the network — restarting the farm…' : 'Going private — restarting the farm…');
+        toast(shareWithNetwork ? 'Sharing with the network: the farm restarts now if it is running…' : 'Going private: the farm restarts now if it is running…');
         const r = await window.farm.setShareNetwork(shareWithNetwork);
         if (r && r.farmState) renderFarmState(r.farmState);
     });

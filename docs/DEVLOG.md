@@ -141,6 +141,14 @@ commit so the history records that a feature was tested + documented before it w
   Record log with its prompts and screenshots: the 2026-11-05 review's OLD-15, never fixed) and the sealed Home
   Assistant and Git tokens. Left: Send's cost gate asks at the threshold, not above it (one token); `core.deleteThread`
   is never shown. Client `npm run test:chat` **2035 passed, 0 failed, 1 skipped**, lint 0.
+- **The Farm app's own text (03:23–03:30),** one explorer, static (47 sentences that state a fact; the app not run: n° 30
+  walks it). The 5-minute error screen says the farm *may still recover* and keeps it running behind the screen
+  (`farmSupervisor.ts` `watchForLateRecovery`), but its button and the top bar read **Start**, and `start()` kills that
+  run first: a model download starts over (the README said so; the app did not). They now read **Restart the farm** and
+  **Restart**, and the message adds that Restart starts it over. The share switch's toast said "restarting the farm"
+  even for a stopped farm, which only saves the setting (`index.ts` `set-share-network`): now *restarts now if it is
+  running*. Three stale comments (gemma4:12b as the first pull, 16384 as the seed). Whether that button should wait or
+  ask before killing a run is a design question for n° 30. Farm app `npm test` **13 + 3**, `tsc` clean.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

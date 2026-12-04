@@ -38,8 +38,8 @@ running screen (and auto-starts the farm).
 > progress ("llama.cpp: model weights — 43%") — so a working bootstrap is
 > distinguishable from a hang. The supervisor waits as long as the farm keeps making
 > progress and only errors after **5 silent minutes** (or 2 hours in all, `farmSupervisor.ts`). The screen then clears itself if the farm comes up later
-> (`farm.log`, from Settings ▸ **Open data & logs folder**, shows whether it still works). **Start the farm**, the
-> top bar's **Start** or the wizard's **Retry** at that moment kill the run, and a model file it was downloading (a
+> (`farm.log`, from Settings ▸ **Open data & logs folder**, shows whether it still works). **Restart the farm**, the
+> top bar's **Restart** (both say so since 2026-12-04) or the wizard's **Retry** at that moment kill the run, and a model file it was downloading (a
 > `.gguf`) starts over from zero.
 >
 > An app **update** that changes the served checkpoint re-downloads the new weights on

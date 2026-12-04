@@ -93,7 +93,7 @@ export class FarmSupervisor extends EventEmitter {
         this.setState({ status: 'starting', message: undefined });
 
         const env = this.env();
-        // --no-pick → serve the configured catalog (gemma4:12b) with no prompt. (stdin
+        // --no-pick → serve the configured catalog (gemma4:26b since 2026-11-10) with no prompt. (stdin
         // is already ignored so the picker's TTY check would skip too; --no-pick is
         // belt-and-suspenders.)
         const args = [lolEntry(), 'up', '--no-pick'];
@@ -142,7 +142,7 @@ export class FarmSupervisor extends EventEmitter {
                 status: 'error',
                 message: capped
                     ? 'The farm has been starting for 2 hours — something is wrong. See farm.log in the data folder (Settings ▸ Open data & logs folder).'
-                    : 'The farm stopped making progress for 5 minutes. It may still recover — this screen clears itself if it does. See farm.log in the data folder.',
+                    : 'The farm stopped making progress for 5 minutes. It may still recover — this screen clears itself if it does. See farm.log in the data folder. Restart the farm starts it over from the beginning.',
             });
             // Do NOT abandon the child: a farm that was merely slow used to become
             // healthy BEHIND this error screen, where the only button killed it and
