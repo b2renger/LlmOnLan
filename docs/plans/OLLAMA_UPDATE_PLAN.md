@@ -15,6 +15,11 @@ What waits on it: **Qwen4-35B-A3B on a farm's Ollama engine** (it came in Ollama
 "a few people can use Qwen4 now" (2026-12-04 11:16); and every Ollama fix the farm takes through a pin bump (Gemma 4's
 tool calls in v0.40.20, the trial of 2026-12-04).
 
+**The swap this plan would make here was measured** (RESULTS ▸ *The Ollama trial*, 2026-12-04): 0.33.0 and v0.40.21
+on gemma4:26b, the farm's settings, both 45/45 on the coding agent, the gate and speed within the noise (v0.40.21 a
+little faster for two people), memory within 0.2 GiB. Not covered: the page reader (`gemma4:12b` with pictures) on
+v0.40.21, and an old models folder opened by the new Ollama (the trial's folder was pulled fresh): step 3's work.
+
 ## The steps
 
 1. **The version it has (S).** Read the installed Ollama's version (`ollama --version` against a dead port prints

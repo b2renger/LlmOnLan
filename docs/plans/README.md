@@ -628,7 +628,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   of LOL Vibe's agent on an Ollama farm serving gemma4:26b; Qwen4-35B-A3B (v0.40.21). The trial (the owner's yes,
   2026-12-04 08:45, aimed at v0.40.21 at 11:16, run 11:58–13:35; RESULTS ▸ *The Ollama trial*): the agent 45/45,
   44/45, 45/45 (v0.40.16's one miss the silent empty turn after a Gemma 4 tool-call parse failure, the fixes' case;
-  none on v0.40.21), the gate, speed and memory equal or better. **The bump is ready by the rules; it waits on the
+  none on v0.40.21), the gate, speed and memory within the noise. **The bump is ready by the rules; it waits on the
   owner's yes** and reaches installed farms only with OLLAMA_UPDATE_PLAN. **S**. Farm app.
 - **LOL Vibe on Gemma 4: dsh refuses its `justification` without `sandbox_permissions`** (the trial of 2026-12-04,
   24–26 failed calls in 45 tasks on every Ollama version; `@deepseek-ai/dsh-sandbox` `validateEscalationArgs`): the

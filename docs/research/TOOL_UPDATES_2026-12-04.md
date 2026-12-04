@@ -19,3 +19,9 @@ The day since [TOOL_UPDATES_2026-12-03](TOOL_UPDATES_2026-12-03.md), read at 02:
 
 **For the plans:** Ollama v0.40.20 (plans ▸ 4, a trial of the agent's tasks on gemma4:26b first) and Electron 45.6.1
 (a question tonight: it rides the release that carries 45.6.0).
+
+**Later the same day (by day):** Ollama **v0.40.21** came out (2026-12-04 03:20 UTC: Qwen4-35B-A3B,
+[QWEN4_2026-12-04](QWEN4_2026-12-04.md)). The trial ran on it, 11:58–13:35 (RESULTS ▸ *The Ollama trial*): on
+gemma4:26b the agent 45/45 against v0.40.16's 44/45, whose one miss was the silent empty turn after a Gemma 4
+tool-call parse failure; the gate, speed and memory within the noise. The PRO 6000's Farm app serves Ollama 0.33.0:
+a pin bump reaches new installs only ([OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md)).
