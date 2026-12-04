@@ -14,7 +14,7 @@ v0.2.25 on your laptop (Open WebUI ready in 30 s).
 
 ## Now
 
-### H1 The Trace box draws a picture as an SVG (15 min, a quiet moment)
+### T1 The Trace box draws a picture as an SVG (15 min, a quiet moment)
 *Needs:* the PRO 6000 with ComfyUI closed; a laptop; a chart screenshot and a phone photo of a drawing.
 1. Farm panel ▸ **Plugins** ▸ *SVG tracer* ▸ **Enable** (6.7 GB, about 8 min; the bar may stand still and say *still
    receiving*). If it ends *"Its switch stays on for that restart."*: stop the farm and start it again.
@@ -26,7 +26,7 @@ v0.2.25 on your laptop (Open WebUI ready in 30 s).
 in the browser the SVG's words are text you can select. Turn the switch off after if you do not want it on for a class.
 - [ ] Done · Found:
 
-### H2 "Your reply is ready" brings LlmOnLan forward (2 min)
+### T2 "Your reply is ready" brings LlmOnLan forward (2 min)
 *Needs:* the laptop on v0.2.25, outside Windows' "Do not disturb" hours.
 1. LOL Vibe: ask for a 600-word story, then minimize LlmOnLan before the reply ends.
 2. Click the Windows notification when it shows. Again with LlmOnLan behind another window (not minimized).
@@ -34,7 +34,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 *Expect:* each click brings LlmOnLan to the front, on that chat.
 - [ ] Done · Found:
 
-### H3 Pictures pasted in a project chat (2 min)
+### T3 Pictures pasted in a project chat (2 min)
 *Needs:* the laptop on v0.2.25, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
 1. LOL Vibe ▸ a chat tied to a project. Paste: a Sheet cell holding a picture; a row with text and pictures; a
    screenshot (Win+Shift+S).
@@ -44,7 +44,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message saying what works.
 - [ ] Done · Found:
 
-### H4 The Spark switches to vLLM (10 min)
+### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of
 [farm-v0.0.59](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.59).
 1. Update the Spark's Farm app to farm-v0.0.59.
@@ -61,7 +61,7 @@ One line each; the steps are in the archive, and a session writes the test here,
 - Mac and Linux laptops: install, first start, update (E1–E4).
 - A fresh Windows laptop, offline at its first start, behind a proxy (B1–B6).
 - The Computer's devices: a microphone in a noisy room, a camera, speakers, a DMX light, a board on USB (F1–F10).
-- Home Assistant on the office Green (H1–H4 of the archive).
+- Home Assistant on the office Green (archive H1–H4).
 - Two laptops: a project shared, a farm with a password, two farms in a room (D1–D17).
 - Reboots: launch at login on the PRO 6000 and the Spark (M1, M2).
 - The K test box and the 4070/4080 cards (K1–K18).

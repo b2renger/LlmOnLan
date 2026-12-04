@@ -75,7 +75,8 @@ LlmOnLan/
     plans/               #   open plans only, and README (the next work, in order)
     archive/             #   what is done, not kept up to date: plans/ (executed plans, visions, specs, studies),
                          #   testing/ (the checklists HUMAN_TESTS replaced), logs/ (night logs), dated reports,
-                         #   DEVLOG_2026-06_to_09.md (the DEVLOG's entries before 2026-10-01)
+                         #   DEVLOG_2026-06_to_09.md (the DEVLOG's entries before 2026-10-01),
+                         #   HUMAN_TESTS_2026-12-04.md (the long test list, ids A1–Q7, until 2026-12-04)
     reviews/             #   critic and consistency reports, dated
     research/            #   dated research and spikes (the Computer, the coding agent)
     spike/               #   the capacity measurements the capacity page is built from (paths stay put)

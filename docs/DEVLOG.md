@@ -28,8 +28,8 @@ commit so the history records that a feature was tested + documented before it w
 - **The owner, 17:42** (DECISIONS): the test document too long and too verbose; automate the tests and keep a very
   short number for the owner; replan, focused on vLLM and Qwen4. Done: `git mv` of HUMAN_TESTS to
   `docs/archive/HUMAN_TESTS_2026-12-04.md` (J24's pass written in its box first); a new HUMAN_TESTS of 68 lines, four
-  tests (H1 the Trace box with the live farm's switch, H2 the notification click, H3 pictures pasted in a project
-  chat, H4 the Spark's update and vLLM switch) and a *Later* list of eight lines; A31's step 4 left to a session
+  tests (T1 the Trace box with the live farm's switch, T2 the notification click, T3 pictures pasted in a project
+  chat, T4 the Spark's update and vLLM switch; T, as the archive uses A–Q) and a *Later* list of eight lines; A31's step 4 left to a session
   (Qwen3.6 sees pictures; the portable Blender rig of 2026-11-30). [TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md)
   (approved 17:42, one page: the archive's triage, the harness against a scratch farm, a release check before each tag,
   the Farm app's paths with a scratch `userData`, vLLM on a trial root, updates from a local feed only with a yes).

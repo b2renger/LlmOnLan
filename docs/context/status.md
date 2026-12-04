@@ -21,7 +21,7 @@ the four update feeds at 0.2.25, the sidecar manifest unchanged (Open WebUI 0.13
 no Open WebUI); Electron 45.6.1 in both Windows builds' logs): everything below, which was on `main`, plus the
 Ollama swap's move-aside (the owner's yes of 16:57: a broken `manifests-v2` entry of the farm's own models folder moved
 to `<folder>-aside` before the check, OLLAMA_UPDATE_PLAN ▸ *Built*). J24 passed on the PRO 6000 the same evening (the owner's install at about 17:36, the session's checks:
-the archived HUMAN_TESTS ▸ J24); the client runs on the owner's laptop. What a person runs: [HUMAN_TESTS](../HUMAN_TESTS.md) H1–H4.
+the archived HUMAN_TESTS ▸ J24); the client runs on the owner's laptop. What a person runs: [HUMAN_TESTS](../HUMAN_TESTS.md) T1–T4.
 
 **Was on `main` until then (2026-12-02, by day):** the SVG tracer and the Computer's Trace box
 ([SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md) steps 1–4, approved 15:59; HUMAN_TESTS A36). Farm and client together:

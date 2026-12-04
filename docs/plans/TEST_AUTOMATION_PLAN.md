@@ -31,7 +31,7 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    is moot). The *human* ones feed HUMAN_TESTS ▸ *Later*.
 2. **The harness against a real farm (M).** The same scenarios, run against a scratch farm (a scratch Ollama with a
    small vision model, the farm's real plugins) instead of the mock, where the mock hides behaviour: documents and
-   document search (I1–I5), pictures to the coding agent (A33, A34), the Trace box (A36 without the panel switch),
+   document search (I1–I5), pictures to the coding agent (A33, A34), Blender's "what do you see?" (A31 step 4: Qwen3.6 sees pictures; the portable Blender rig of 2026-11-30), the Trace box (A36 without the panel switch),
    Plan first (G14), the Computer's runs (A10–A16).
 3. **A release check a session runs before each tag (M).** The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
