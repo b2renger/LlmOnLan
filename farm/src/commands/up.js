@@ -5444,6 +5444,7 @@ function makeStorage(ctx) {
         }
         return jobs.runDownload('move', `Moving ${items.length} model${items.length === 1 ? '' : 's'} into ${gdir}`, async (progress, ctl) => {
             const done = [];
+            const kept = [];   // an original another program holds open: its copy serves, the original stays (said below)
             for (const it of items) {
                 const files = (await storageMod.listFiles(it.from)).filter((f) => it.names.includes(f.rel));
                 try {
@@ -5461,12 +5462,13 @@ function makeStorage(ctx) {
                 const saved = patchSection(configPath, 'llamacpp', patch);
                 if (!saved.ok) return { ok: false, error: `The farm could not save the list (${saved.error}), so the originals were not deleted.` };
                 for (const f of files) {
-                    try { await fsMod.promises.unlink(pathMod.join(it.from, f.rel)); } catch { /* in use: kept, said below */ }
+                    try { await fsMod.promises.unlink(pathMod.join(it.from, f.rel)); } catch { kept.push(pathMod.join(it.from, f.rel)); }
                 }
                 done.push(pathMod.basename(it.first));
             }
             await syncFolderModels().catch(() => {});
-            return { ok: true, message: `Moved into ${gdir}: ${done.join(', ')}. They are in the llama.cpp list.` };
+            return { ok: true, message: `Moved into ${gdir}: ${done.join(', ')}. They are in the llama.cpp list.`
+                + (kept.length ? ` Still in use, so not deleted (delete them once nothing uses them): ${kept.join(', ')}.` : '') };
         }, { cancel: () => {}, onSettled: () => refreshStorage(true) });
     }
     // An Ollama model folder used where it is: kept for an Ollama the farm starts (restarted with it now, and never

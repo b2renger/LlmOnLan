@@ -233,17 +233,18 @@ to it. The Farm app's own frame has Light and Dark; in Light the dark panel sits
   reading (OCR)*; Access's password sentence and the vLLM section say *document reading*; the client's strings say
   *Document OCR* (`examples/bring.mjs`, `takes.en.mjs`). One name everywhere is a small change across both apps: plans ▸ 4.
 
-- **L18 · filed: a file in use stays behind a Move into the farm's folder, unsaid.** `up.js` (the llama.cpp folder
+- **L18 · a file in use stays behind a Move into the farm's folder, unsaid · fixed (03:38).** `up.js` (the llama.cpp folder
   move, about line 5464) swallows a failed delete with the comment *"in use: kept, said below"*, but the message below
   only lists what moved; the confirm promised the originals are DELETED. The copy is used and the list points to it;
-  only the space is not freed. A fix names the kept files in the message, with a test that holds one open: plans ▸ 4.
+  only the space is not freed. Now the message names them (*"Still in use, so not deleted (delete them once nothing
+  uses them): …"*); a farm test holds one part open (its delete refused) and fails without the fix.
 
 **The whole page, read statically (03:30–03:36,** two explorers, about 110 sentences, for the states a scratch farm
 does not show: vLLM serving, jobs, moves, take-overs). Fixed: the WSL disk move's estimate used 100 MB/s for a hard disk
 beside its own comment's measured 56 (now 0.056 GB/s); *"or press Browse"* only where the Browse button exists (the Farm
 app); the unreachable-farm sentence names *Restart the farm* too; Access's *"one restart for all of them"* adds that
 Ollama's people at once waits for a farm restart (its test's words updated); the Documents preset searches documents
-*where document search is on* (it never switches it). Not findings: *clients need app ≥ 0.1.23 to report presence* (the
+*where document search is on* (it never switches it); L18 above, fixed. Not findings: *clients need app ≥ 0.1.23 to report presence* (the
 heartbeat came with 0.1.23), the *45 minutes* of an install (the panel's estimate). The shots predate these five.
 
 **Checked and sound:** Serving; Ollama (its *Models in a folder the farm could not find*: true, the scratch Ollama's

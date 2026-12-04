@@ -8012,6 +8012,25 @@ test('storage (owner 2026-10-12): a .gguf found elsewhere moves into the farm\'s
     assert.equal(rig.config.llamacpp.library.filter((x) => x.path && x.path.includes('Mine-00001')).length, 1, 'not listed twice');
 }));
 
+test('storage (review 2026-12-03 L18): a Move into the farm\'s folder names an original it could not delete (in use), and deletes the rest', withStorageRoot('o4c', async (root) => {
+    const D = path.join(root, 'D'); const E = path.join(root, 'elsewhere');
+    writeFile(path.join(E, 'Held-00001-of-00002.gguf'), 'part one'); writeFile(path.join(E, 'Held-00002-of-00002.gguf'), 'part two');
+    const entry = { id: 'held', label: 'Held', url: null, path: path.join(E, 'Held-00001-of-00002.gguf'), mmproj: null, sizeGb: 0, mtp: false, note: '' };
+    const rig = storageRig(root, { storage: { dir: D }, llamacpp: { library: [entry] } });
+    const held = path.join(E, 'Held-00002-of-00002.gguf');
+    const unlink = fs.promises.unlink;   // another program holds part two open (Windows refuses its delete)
+    fs.promises.unlink = async (p) => { if (path.resolve(String(p)) === path.resolve(held)) { const e = new Error('EBUSY: resource busy or locked'); e.code = 'EBUSY'; throw e; } return unlink(p); };
+    try {
+        const r = await rig.ops.storageMoveIn({ gguf: [{ path: entry.path }] });
+        assert.equal(r.ok, true, r.error);
+        const v = await rig.waitDl();
+        assert.equal(v.ok, true, v.error);
+        assert.ok(String(v.message || '').includes(`Still in use, so not deleted (delete them once nothing uses them): ${held}.`), v.message);
+    } finally { fs.promises.unlink = unlink; }
+    assert.ok(fs.existsSync(held) && !fs.existsSync(path.join(E, 'Held-00001-of-00002.gguf')), 'the held part stays, the other is deleted');
+    assert.ok(fs.existsSync(path.join(D, 'gguf', 'Held-00002-of-00002.gguf')), 'its copy is in the folder');
+}));
+
 test('storage (review): the Linux step says Ollama\'s user needs read AND write; shutdown stops only vLLM\'s own install', () => {
     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.ok(up.includes('let its user read and write that folder'));

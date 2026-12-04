@@ -894,7 +894,7 @@ for the whole farm, and that folder is the source of truth: what is in it is wha
   bridge, and the line says so); an Ollama model folder (`manifests/` + `blobs/`) becomes `storage.ollama` (Ollama
   started on it never prunes it, `OLLAMA_NOPRUNE=1`). Nothing is copied, and **Remove** never deletes such a file. With
   a folder chosen, **Move the ticked ones into the farm's folder** moves `.gguf` models in (copied, checked, the list
-  following, then deleted where they were), and the Ollama section's **Move into the farm's folder** moves a lent Ollama
+  following, then deleted where they were; one another program holds open is named and left there), and the Ollama section's **Move into the farm's folder** moves a lent Ollama
   folder into `ollama/`; a plain Move here never moves a lent folder.
 - **WSL's Linux disk** (Windows, the vLLM section): `wsl --manage <distro> --move <folder>` (WSL 2.3+, checked first by
   its help naming `--move`; a rename on the same drive, else a copy then the old file's deletion). The question names
