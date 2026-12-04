@@ -127,6 +127,11 @@ commit so the history records that a feature was tested + documented before it w
   `BUNDLE_REV`; `shell/README.md` called `buildSidecarEnv` the whole env, but `sidecar.ts` adds `CORS_ALLOW_ORIGIN`,
   `HF_HUB_OFFLINE` and the two Python ones at each launch (`owui-contract.md` had it right), and the heartbeat sends
   `name`, not `host`.
+- **The second check of the night's edits (the whole diff, about 55 added sentences, 03:05–03:11):** two real: the brief's
+  header said Open WebUI takes "the first free port from 8080" (it takes 8080 when free, else one the system gives,
+  `util.ts` `findFreePort`), and the tracer's panel note credited the job bar with "(a farm restart, when vLLM serves)",
+  words the job bar does not say: removed, and the plugins shot retaken (a scratch farm and Ollama started and stopped
+  again, 03:11–03:12, nothing left). One not: speech to text's 1.7 GB is in `stt.js:60-61`. Farm 318 passed.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 
