@@ -71,8 +71,9 @@ The objective is one of these kinds of work; stay on it until its *Done when* ho
 - **Build:** a plan that is ready. Smallest change that works (the ponytail ladder in `CLAUDE.md`), with one runnable
   check for any logic that is not trivial.
 - **Document:** the context module, the README, the in-app help and tutorial that the change touches, in the same commit.
-- **Prepare a human test:** the owner's tests are the bottleneck. Write the test in `docs/HUMAN_TESTS.md` so it takes
-  minutes: the exact steps, the files or builds it needs ready, the result expected.
+- **Prepare a human test:** the owner's tests are the bottleneck. Only for what no session can run (devices, other
+  machines, a class, a person's judgement): automate the rest (TEST_AUTOMATION_PLAN). Write it in `docs/HUMAN_TESTS.md`,
+  short, at most five open there (the owner, 2026-12-04): the exact steps, the build it needs, the result expected.
 
 How to work:
 - Explore with the `search`, `grep` and `docs` subagents when a question needs many files; check what they return

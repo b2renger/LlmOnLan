@@ -49,6 +49,24 @@ file stays the whole list.
 
 ## 1. Now
 
+**The order since 2026-12-04 17:42** (the owner: "Replan the work for the next sessions you should focus on testing
+vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS). Every session, in this order:
+
+1. **Qwen4 on the farm's vLLM, as soon as a vLLM release serves it.** First, 5 minutes: vLLM's releases and PR #71659
+   (*[Model] Add Qwen4 MoE*, still open on 2026-12-04 at 16:26; the latest release v0.34.0), and Qwen4's checkpoints
+   for vLLM on the Hub (NVFP4, FP8). **When a release carries it, it is the session's objective:** a trial root (the
+   skill `lol-scratch-farm`; `docs/spike/runs/trial_serve.sh`, never production's `~/lol-vllm`), Qwen4-35B-A3B served
+   beside the live farm, then what every default model was measured on: the gate's 28 items, people at once at 64k and
+   128k through the seat gate, the coding agent's five tasks × 3 against Qwen3.6, French. *Done when:* RESULTS has its
+   section, [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md) its verdict, and a plan for Qwen4 as the PRO 6000's
+   default waits for the owner's yes. Until a release: no Docker (the owner, 11:16); a nightly wheel only with the
+   owner's yes. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
+2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42): step 1, the archive's triage, then
+   step 2, the harness against a scratch farm. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
+   matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
+3. Then *2. Next*'s approvals of 2026-12-04 16:57 (llama.cpp b12973's trial, the dsh 0.2.x plan, the plan for the lone
+   `justification`), then the rest of this list.
+
 - **Review 2026-11-29 L5 (a review finding, approved in advance): Document search's first install from the panel as a
   job** ([SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md) L5). PLUGIN_PROGRESS named it among the
   plugins that report, but its descriptor has no `installed`, so `pluginToggle` takes the quick path. The fix:
@@ -171,7 +189,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   2,036 and the harness 430/430, `safe-storage.js` both ways); the swap run on the compiled code against copies of the
   PRO 6000's Ollama and of its whole store (its *Built* section), which found one stale `manifests-v2` entry there
   that hides a model from v0.40.21; the app moves such an entry aside itself (the owner's yes, 16:57; the plan's
-  *Built*). Released the same day: client v0.2.25 and farm-v0.0.59 (the owner's go, 16:57); HUMAN_TESTS **J24**. **S–M**.
+  *Built*). Released the same day: client v0.2.25 and farm-v0.0.59 (the owner's go, 16:57); J24 passed on the PRO 6000 the same evening (the owner's install, the session's checks). **S–M**.
 0. **The class of Tuesday 17 November** ([its plan](CLASS_TEST_2026-11-17.md), owner 2026-11-13): until then, only what
    the 30 students touch and the farm that serves them; no new feature. After the class, the order below resumes.
    *Night n° 5's review* ([SESSION_REVIEW_2026-11-15](../reviews/SESSION_REVIEW_2026-11-15.md)) fixed the sandbox that
@@ -186,7 +204,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
    `setBoxTypes` before `report()`; the review's script as the test); M5, if time allows, the Tour's new box over the
    Markdown view (`graph/canvas.mjs placeEntry`: step to a free spot). The near-patches are in the review.
 1. **The human testing phase** (owner 2026-11-09): client v0.2.16 and Farm app farm-v0.0.52 carry the review's fixes, the
-   owner's decisions of 2026-11-06 and 09 and Gemma 4 26B. Run the ★ list of [HUMAN_TESTS](../HUMAN_TESTS.md) in its order;
+   owner's decisions of 2026-11-06 and 09 and Gemma 4 26B. Run the ★ list of HUMAN_TESTS (now [archived](../archive/HUMAN_TESTS_2026-12-04.md)) in its order;
    each finding goes back here.
    - *Found 2026-11-10:* the Farm app's **Check for updates** said *Couldn't check: GitHub API 403*. GitHub's API allows 60
      requests an hour to everything behind one public address, and the school's network had used them up. Fixed in

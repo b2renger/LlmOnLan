@@ -9,6 +9,34 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-04 (17:40–17:50) — Client v0.2.25 verified; J24 passed on the PRO 6000; HUMAN_TESTS cut to the owner's few tests; the order: Qwen4 on vLLM, then automated tests (by day)
+
+- **Client v0.2.25:** CI's six jobs green by 17:40; 27 files with the same names as v0.2.24's; `/releases/latest` =
+  v0.2.25; the four feeds (`latest.yml`, `-mac`, `-linux`, `-linux-arm64`) at 0.2.25; `owui-sidecar-manifest.json`
+  byte-identical to v0.2.24's (Open WebUI 0.13.3, bundle rev 2: an update downloads no Open WebUI); `electron=45.6.1` in
+  the Windows job's log.
+- **J24 passed** (the owner installed farm-v0.0.59 at about 17:36, then wrote at 17:42 that the new farm and client
+  were launched; checked by the session, read-only, 17:44–17:50): `farm.log` 17:37:10 *The farm's Ollama is now
+  0.40.21 (it was 0.33.0); it lists the 10 model(s) … Moved aside into F:\LlmOnLan\ollama-aside …
+  qwen3.8-27b-iq2xxs/latest*; `/api/version` 0.40.21, `/api/tags` the 10; one file under `ollama-aside`; no
+  `ollama.next`/`.prev`; `/lol/self` 0.0.59, vLLM, Qwen3.6; a chat through the seat gate on 4000 (model `assistant`,
+  "OK", 1 s; `qwen3.6-35b-a3b` is not a name the gate takes: it serves one model, `assistant`); the five-fact page
+  through the farm's OCR route (`PUT /process` on 8890 with the snapshot's key, not written down), 5/5 in 12 s.
+  The owner's client: `LlmOnLan.exe` 0.2.25 since 17:35:08, `boot.log` ready in 29.9 s, then the Spark's farm while the
+  PRO 6000 restarted, back at 17:37:47 (as designed). No `home-assistant.json` or `git-tokens.json` in its folder: no
+  token to check there; `safe-storage.js` covers it at each Electron bump.
+- **The owner, 17:42** (DECISIONS): the test document too long and too verbose; automate the tests and keep a very
+  short number for the owner; replan, focused on vLLM and Qwen4. Done: `git mv` of HUMAN_TESTS to
+  `docs/archive/HUMAN_TESTS_2026-12-04.md` (J24's pass written in its box first); a new HUMAN_TESTS of 68 lines, four
+  tests (H1 the Trace box with the live farm's switch, H2 the notification click, H3 pictures pasted in a project
+  chat, H4 the Spark's update and vLLM switch) and a *Later* list of eight lines; A31's step 4 left to a session
+  (Qwen3.6 sees pictures; the portable Blender rig of 2026-11-30). [TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md)
+  (approved 17:42, one page: the archive's triage, the harness against a scratch farm, a release check before each tag,
+  the Farm app's paths with a scratch `userData`, vLLM on a trial root, updates from a local feed only with a yes).
+  Plans ▸ *1. Now* opens with the order: Qwen4 on vLLM the moment a release serves it (PR #71659 still open at 16:26,
+  latest v0.34.0), else the plan's steps 1–2. References fixed: status.md, plans README, `docs/README.md`, the
+  `lol-session` skill's *Prepare a human test* (only what no session can run, at most five open).
+
 ## 2026-12-04 (17:08–17:25) — farm-v0.0.59 released; HUMAN_TESTS brought up to date (by day, the owner's ask)
 
 - **farm-v0.0.59**: the farm suite first (319 passed, on the Farm app's Electron), then `npm run release:patch` in

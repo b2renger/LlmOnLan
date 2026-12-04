@@ -20,8 +20,8 @@ prerelease of 10 files; the client's six jobs green by 17:40, 27 files as v0.2.2
 the four update feeds at 0.2.25, the sidecar manifest unchanged (Open WebUI 0.13.3, bundle rev 2: an update downloads
 no Open WebUI); Electron 45.6.1 in both Windows builds' logs): everything below, which was on `main`, plus the
 Ollama swap's move-aside (the owner's yes of 16:57: a broken `manifests-v2` entry of the farm's own models folder moved
-to `<folder>-aside` before the check, OLLAMA_UPDATE_PLAN ▸ *Built*). What a person runs first: HUMAN_TESTS ▸ *★ Run
-first* (J24, C1 with a chat, LOL Vibe and a kept token, A36, A37, A35, A31, L5).
+to `<folder>-aside` before the check, OLLAMA_UPDATE_PLAN ▸ *Built*). J24 passed on the PRO 6000 the same evening (the owner's install at about 17:36, the session's checks:
+the archived HUMAN_TESTS ▸ J24); the client runs on the owner's laptop. What a person runs: [HUMAN_TESTS](../HUMAN_TESTS.md) H1–H4.
 
 **Was on `main` until then (2026-12-02, by day):** the SVG tracer and the Computer's Trace box
 ([SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md) steps 1–4, approved 15:59; HUMAN_TESTS A36). Farm and client together:
@@ -186,8 +186,8 @@ remaining chat first* (D-U2).
 
 The full plan is built, released and in multi-user testing. Where to look: the map of the docs,
 [docs/README.md](../../docs/README.md); the dated build log with how each piece was tested, [docs/DEVLOG.md](../../docs/DEVLOG.md);
-what a person must still check, [docs/HUMAN_TESTS.md](../../docs/HUMAN_TESTS.md) (★ = before the next release; its Part 4
-holds what was verified on real machines, the ticked lines of the archived RIG_CHECKLIST included); the next work in
+what a person must still check, [docs/HUMAN_TESTS.md](../../docs/HUMAN_TESTS.md) (at most five open tests since 2026-12-04;
+the old list, its Part 4 of what was verified on real machines included, in `docs/archive/HUMAN_TESTS_2026-12-04.md`); the next work in
 order, [docs/plans/README.md](../../docs/plans/README.md) (the open plans: [IDE_PLAN](../../docs/plans/IDE_PLAN.md), and
 [CLOUD_SOURCES_PLAN](../../docs/plans/CLOUD_SOURCES_PLAN.md), documents from Microsoft 365, Google and synced folders, nothing
 built); the version‑specific integration facts, [docs/INTEGRATION_BRIEF.md](../../docs/INTEGRATION_BRIEF.md) (a dated
@@ -203,7 +203,7 @@ streamed gemma4 reply); **document‑locality** (a doc embedded into the local C
 with the farm's document search the farm computes the vectors and the laptop keeps them); **load‑balancing + transparent failover** across two Ollama hosts
 (killing one → 10/10 completions still succeed, after tuning the router).
 
-**Still needs a person** (two machines, installers, real devices, reboots): one list, grouped by setup; ★ = must pass
-before the next release (the ★ list proposed 2026-11-05, to be agreed with the owner) —
-[docs/HUMAN_TESTS.md](../../docs/HUMAN_TESTS.md) (gathered 2026-10-09, set again on 2026-11-05; the older lists, archived in
-`docs/archive/testing/`, point into it).
+**Still needs a person** (devices, other machines, a class, reboots): [docs/HUMAN_TESTS.md](../../docs/HUMAN_TESTS.md),
+at most five open tests (the owner, 2026-12-04); the sessions automate the rest
+([TEST_AUTOMATION_PLAN](../plans/TEST_AUTOMATION_PLAN.md)). The list of 2026-10-09 to 2026-12-04 is archived in
+`docs/archive/HUMAN_TESTS_2026-12-04.md`, and the lists before it in `docs/archive/testing/`.

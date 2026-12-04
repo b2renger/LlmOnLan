@@ -24,7 +24,7 @@
 | [context/](context/) | **The context modules**: one file per area (the farm, the client, the Computer, the Open WebUI contract, discovery, privacy, design, releases, the repo's layout, the status), read when a task touches it. Split out of CLAUDE.md on 2026-11-12 |
 | [sessions/](sessions/README.md) | **The thread the owner and Claude share**: one dated summary per work session; a session reads the five last and writes one |
 | [DEVLOG.md](DEVLOG.md) | The dated build log: what changed, why, how it was tested, every release |
-| [HUMAN_TESTS.md](HUMAN_TESTS.md) | What a person must still check on real machines; ★ = before the next release |
+| [HUMAN_TESTS.md](HUMAN_TESTS.md) | The few tests only the owner can run, at most five open (since 2026-12-04; the old list: [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md)) |
 | [plans/](plans/) | **Open plans only**, and [plans/README.md](plans/README.md): the next work, in order |
 | [INTEGRATION_BRIEF.md](INTEGRATION_BRIEF.md) | Open WebUI's version-specific facts (a dated snapshot, plus the notes of each pin bump) |
 | [../shell/README.md](../shell/README.md), [../sidecar/README.md](../sidecar/README.md) | The client and the Open WebUI bundle |
