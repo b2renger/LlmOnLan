@@ -135,8 +135,8 @@ const OllamaSchema = z.object({
     // verifies with one more load (one halving, then 16k). If even 16k spills it
     // tries 8192, then 4096. With no VRAM figure it aims at the model's max and
     // lets the verify-load decide. The verdict is CACHED per (model, VRAM,
-    // parallel, KV type, and whether document search, and speech to text on the
-    // GPU, run beside it) — measuring beats modeling here because per-arch KV
+    // parallel, KV type, and whether document search, speech to text on the GPU
+    // and the SVG tracer run beside it) — measuring beats modeling here because per-arch KV
     // math is unreliable (Gemma's sliding-window layers make the naive estimate
     // several times too high). A number pins it exactly as before.
     //
@@ -697,7 +697,7 @@ const ConfigSchema = z.object({
     // models kept ready but deliberately NOT served, see `preinstall` below.
     //
     // The default (owner 2026-11-10: "documents, describe an image, code a little; GPUs of 24 GB and above"; the
-    // presets' Balanced): Gemma 4 26B-A4B, Ollama's Q4_K_M. Measured on Ollama 0.33.0 (the Farm app's pin) behind a
+    // presets' Balanced): Gemma 4 26B-A4B, Ollama's Q4_K_M. Measured on Ollama 0.33.0 (the Farm app's pin then) behind a
     // farm, 2026-11-10 (docs/spike/RESULTS.md "Ollama's default"): 28/28 on the spike's check with thinking on AND off
     // (Gemma 4 12B, the default until then: 22 and 26), a picture read right, answers out of a 39k-token document sent
     // whole; GPU memory with its two seats 20.6 GiB at 32k each, 22.0 at 64k, 24.8 at 128k (its long-range layers

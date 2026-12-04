@@ -53,6 +53,21 @@ commit so the history records that a feature was tested + documented before it w
   the stale note too: proved with `ConfigSchema.parse`, its built-ins now take this version's note (a farm test, failing
   without the fix); one that joined after the save is still missing (**L17, filed**: a removed list is a new key).
   Farm **318 passed**, exit 0.
+- **The pinned tools (02:34–02:35):** [TOOL_UPDATES_2026-12-04](research/TOOL_UPDATES_2026-12-04.md). Electron 45.6.1
+  (security backports, Chromium 156.0.8078.129): a question. Ollama v0.40.20 (Gemma 4's malformed tool calls repaired
+  or answered with an error, the path of LOL Vibe's agent on gemma4:26b): plans ▸ 4. LiteLLM 1.108.24: nothing of ours.
+  Inkling still waits on every engine.
+- **`docs/context/farm.md` checked whole against the code (02:37–02:41),** the one module n° 25 did not: four `search`
+  explorers, a quarter each (about 395 claims), every reported problem checked here by hand. Fixed, in the doc: the
+  Ollama context verdict's cache key also holds the SVG tracer (`up.js:1116`); the Spark's llama.cpp build runs on any
+  push to `main` that changes `llamacpp.js` or its workflow, not only the pin; vLLM's Update is also refused when a
+  fresh check finds any vLLM running from its folder (`up.js:3298`); people at once restart vLLM only when they move
+  the request cap (`vllm.js:607`, the code's own comment); the vLLM list's *Add a model*; speech to text's 1.7 GB is
+  the GPU at its peak; and tonight's own presets sentence (a reason that advises, not a block). In the code's comments:
+  the same cache key (`config.js:137`), and *"the Farm app's pin then"* for Ollama 0.33.0 (v0.40.16 since 2026-11-14).
+  Not findings, checked: the 227 MB download is a measured size the code does not hold; the pip flags sit in the
+  sentence about the Farm app, the only path that passes them; `lol down` stops the beacon through the `lol up` it
+  ends. Not checked by anyone: measurements and dates, `serve.sh`'s and `status.sh`'s internals, the shell's side.
 
 ## 2026-12-03 (10:08) — By day: fal's FlashPack read whole and measured (no); the SVG tracer's whole run on the PRO 6000 passed
 

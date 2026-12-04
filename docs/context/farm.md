@@ -17,7 +17,7 @@
     the per-token slope from `/api/ps`, aims at min(model native max, VRAM − max(1 GB, 8%)) and verifies with one more
     load (one halving then 16k if that spills; 8k/4k if even 16k spills). A 32k that spills keeps 16k; an aim of exactly
     32k needs no third load; with the VRAM unknown it skips 32k and verifies the native max (`up.js` `resolveOllamaContext`). The verdict caches per (model, VRAM,
-    numParallel, kvCacheType, and whether document search and speech to text on the GPU run beside it). Per-arch KV math is deliberately NOT used (Gemma's sliding window makes it
+    numParallel, kvCacheType, and whether document search, speech to text on the GPU and the SVG tracer run beside it). Per-arch KV math is deliberately NOT used (Gemma's sliding window makes it
     wildly over-estimate). It is applied as per-deployment `num_ctx` in the generated routing (+ the
     `OLLAMA_CONTEXT_LENGTH` seed). `kvCacheType` q8_0 and `numParallel` 2 only apply to an Ollama the farm
     starts; otherwise the panel flags capacity as unverified. Routed `keep_alive` MUST be a number — the
@@ -40,7 +40,7 @@
     split, `--ctx-size 16384 --parallel 2` → 8192 each). `mtp` defaults false (Unsloth strips the MTP head
     below UD-Q2_K_XL and llama-server then refuses to start). Prebuilts: win-x64 (ggml-org, CUDA) and
     linux-arm64/DGX Spark (our `build-llamacpp-arm64.yml` → the `llamacpp-<build>` prerelease, fetched by
-    `assetsFor()`; it runs on a push to `main` that changes the pin, so at a bump run it first on the `night` branch,
+    `assetsFor()`; it runs on a push to `main` that changes `farm/src/llamacpp.js` or the workflow, as a pin bump does, so at a bump run it first on the `night` branch,
     `gh workflow run build-llamacpp-arm64.yml --ref night`: b12774's first build failed at release time, on a header
     ggml-cuda now includes, `nvml.h`, 2026-12-01); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
     or load) `lol up` **falls back to Ollama for that run with the reason on the panel** instead of exiting;
@@ -64,15 +64,16 @@
     never `busy`, resumable), installs **vLLM 0.33.0** (`vllm.version`; branch `vllm-033`, 2026-11-02: the five models
     below checked on it, Qwen3.6 48 people at 64k every turn against 0.30.0's 32 the same day; an install of another
     version is offered **Update vLLM**, never run by itself, which builds the new version in `.venv-next` and swaps it in
-    only once its check passed, so a stopped or failed update leaves the old one serving; it is refused only while the
-    farm's own vLLM runs, and the probe's "running" is read after a fresh check, 2026-11-14; Update at the same version
+    only once its check passed, so a stopped or failed update leaves the old one serving; it is refused while the
+    farm's own vLLM runs, or while a fresh check finds a vLLM running from that folder (the last check's "running" is
+    not trusted, 2026-11-14); Update at the same version
     reinstalls into `.venv` itself, a repair). Each install and Update also puts in **FlashInfer's precompiled kernels**
     for a compute-capability 12.x card (`install.sh` step `gpu-kernels`, FARM_START step 3, 2026-11-25): the shim
     `flashinfer-jit-cache` and the provider `flashinfer-jit-cache-sm120f`, `--no-deps`, at FlashInfer's own version and
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM
     builds its kernels at the first start as before; another card gets nothing (only sm120f was measured, on the PRO
     6000; FlashInfer says it covers a Spark's 12.1 too, not measured there). A farm
-    installed before gets them at its next Update vLLM. It keeps a list of seven models (Download / Use this / Remove / Add by Hugging Face name; a Use this while
+    installed before gets them at its next Update vLLM. It keeps a list of seven models (Download / Use this / Remove, and *Add a model* by its Hugging Face name; a Use this while
     vLLM is stopped is saved for the next start, and Start vLLM reloads LiteLLM's routing when it changed, 2026-11-14):
     the spike's three NVFP4 models and, since 2026-10-09 (branch `vllm-models`), two that hear sound in a
     chat message (`audio`, the snapshot's `backend.audio`; vLLM's sound extras, `vllm[audio]` in `install.sh`, an
@@ -198,7 +199,8 @@
     **Rename** (Ollama); people served at once, the context window (Automatic on Ollama and llama.cpp; on vLLM the
     context is a number, and people at once and GPU memory for conversations are Automatic) and the farm
     password under ONE **Apply changes** (one restart; on vLLM a dry run first, and vLLM restarts only for a new
-    model, context, memory, people at once, reply cap or extra flags: `vllm.js` `restart`), and **Free an idle seat after** (`proxy.seatIdleSec`,
+    model, context, memory, reply cap or extra flags, or people at once that move the request cap, `--max-num-seqs`
+    (48 → 80 does, through 128 → 256; inside the cap not): `vllm.js` `restart`), and **Free an idle seat after** (`proxy.seatIdleSec`,
     1–60 min, the workshop setting — alone it applies live, no restart); Ollama download/offer/stop/delete/Make default;
     the plugin switches and the Blender fleet recommendation; and the clients with their seats. Long operations run as one
     job whose progress the panel polls.
@@ -270,8 +272,9 @@
     Spark Qwen3.6 for all four), else
     Ollama's default (Automatic context, 2 at once) and, for LOL Vibe, a proven model if llama.cpp or Ollama has one, else
     llama.cpp's model (said). Its reasons say Ollama's model reads pictures only when the capacity catalog or the farm
-    says so (`box.ollama.vision`: what Ollama answered, else the name, `litellm.js` `modelSupportsVision`), and Documents
-    and Computer ask for one that does when it does not (review 2026-12-04: qwen3:0.6b was said to read them). **Document search is never switched.** Review =
+    says so (`box.ollama.vision`: what Ollama answered, else the name, `litellm.js` `modelSupportsVision`); when it does
+    not, Documents and Computer add a reason saying to make one that does the default (advice, not a block; review
+    2026-12-04: qwen3:0.6b was said to read them). **Document search is never switched.** Review =
     a dry run (reasons, every change, what restarts and how long, what to download first, offered, never waited for);
     Apply = ONE job through the existing controls (`setBackend`/`applyFarmSettings`/`applyVllmSettings` take an `inJob`
     progress and run inside it): plugins off, the engine with its settings (another engine's written first so the switch
@@ -312,7 +315,7 @@
     seat gate, 8 items at a time, thinking off, the reply's `model` naming it; any other model, or a vLLM that does not
     answer, and Laya answers: [CLASSIFY_VLLM_PLAN](../plans/CLASSIFY_VLLM_PLAN.md)) and **speech to text** (faster-whisper,
     `stt.js` + `pysvc/stt_server.py`, OFF; since 2026-10-09 `device: 'auto'` = Whisper large-v3-turbo on the NVIDIA
-    GPU, int8_float16, 1.7 GB, cuBLAS as a pip wheel in its venv, else `small` on the CPU, and a GPU that does not
+    GPU, int8_float16, 1.7 GB of the GPU at its peak, cuBLAS as a pip wheel in its venv, else `small` on the CPU, and a GPU that does not
     load falls back to the CPU by itself; 2 GB kept out of vLLM's Automatic memory while it is on but not running
     yet; advertised as `stt {url, key, model}`, read by the Computer's Sound box AND by Open WebUI's microphone and
     Call mode on the laptops — the farm decides which server and model transcribe; it accepts the chunked uploads
