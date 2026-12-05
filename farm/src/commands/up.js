@@ -884,7 +884,7 @@ async function run(args) {
                 }
             } else if (d.action === 'adopt') {
                 adoptVllm(adopt.resolved);
-                log.ok(`vLLM is already running from ${vllmTarget.root} with these settings: kept running (${config.vllm.parallelResolved} people at once).`);
+                log.ok(`vLLM is already running from ${vllmTarget.root} with these settings: kept running (${vllmMod.peopleAtOnce(config.vllm.parallelResolved)}).`);
             } else {
                 if (running && !adopt.ok) log.info(`vLLM runs from ${vllmTarget.root} with other settings (${adopt.diff.join(', ')}): it restarts with this farm's.`);
                 if (noAnswer) log.info('vLLM: this computer did not answer the check yet (WSL may still be starting): the start checks again once the farm is up.');
@@ -1465,7 +1465,7 @@ async function run(args) {
                     vllmBootError = null;
                     if (liveReady) liveHealth.engineFallbackReason = null;
                     setEngineUp(true);
-                    log.ok(`vLLM is already running from ${vllmTarget.root} with these settings: kept running (${config.vllm.parallelResolved} people at once).`);
+                    log.ok(`vLLM is already running from ${vllmTarget.root} with these settings: kept running (${vllmMod.peopleAtOnce(config.vllm.parallelResolved)}).`);
                     return { ok: true };
                 }
                 say('stopping the vLLM that runs now, to start it again');
@@ -1496,7 +1496,7 @@ async function run(args) {
             }
             if (!config.vllm.root) { config.vllm.root = plan.root; persist('vllm', { root: plan.root }); }   // used once: remembered
             if (quitting()) return quitting();
-            log.step(`vLLM: starting ${plan.entry.label} from ${plan.root} — ${plan.seats} people at once, ${plan.kvGib} GB for conversations …`);
+            log.step(`vLLM: starting ${plan.entry.label} from ${plan.root} — ${vllmMod.peopleAtOnce(plan.seats)}, ${plan.kvGib} GB for conversations …`);
             say('starting vLLM');
             ({ child, fromByte } = await vllmMod.start(vllmTarget, plan));
             vllmChild = child;
@@ -1557,7 +1557,7 @@ async function run(args) {
         vllmBootError = null;
         if (liveReady) liveHealth.engineFallbackReason = null;
         setEngineUp(true);
-        log.ok(`vLLM is ready on :${config.vllm.port} — ${config.vllm.parallelResolved} people at once${vllmState.peopleFit != null ? `, room for ${vllmState.peopleFit} whole conversations` : ''}.`);
+        log.ok(`vLLM is ready on :${config.vllm.port} — ${vllmMod.peopleAtOnce(config.vllm.parallelResolved)}${vllmState.peopleFit != null ? `, room for ${vllmState.peopleFit} whole conversations` : ''}.`);
         return { ok: true };
     }
 

@@ -61,7 +61,10 @@ and often the owner's client. Everything below was done and checked on 2026-11-1
 **Start it before `lol up`.** Every farm runs an Ollama beside its engine, vLLM included, and pulls the config's
 `models` into it. If nothing answers on `ollama.hosts`, `lol up` starts the `ollama` on PATH, which is **the owner's
 Ollama app's binary, with the owner's models folder** (`~/.ollama/models`), and pulls there: night n° 10 (2026-11-18)
-added `gemma4:12b` (8 GB) to it that way.
+added `gemma4:12b` (8 GB) to it that way. **Keep it running until the last `lol down`**, between two scratch farms
+too: n° 27 (2026-12-05) stopped it between an Ollama farm and a vLLM one, and the second `lol up` started the app's
+0.40.16 on `~/.ollama/models` with pruning on (it removed 0 blobs and pulled nothing, the model being there since
+n° 10; stopped within a minute).
 
 Never the owner's Ollama app, never the Farm app's own. Download the version the Farm app pins
 (`farm-app/src/main/runtimeManager.ts` `RUNTIME_PINS`) into the scratch folder and run it on its own port and models

@@ -79,8 +79,12 @@
   // The spike's own 28-item check (10 code, 7 exact answers, 11 tool round-trips), best of thinking on/off, any box.
   function spikeGate(m) {
     const sq = m.spike_quality; if (!sq) return null;
-    const all = [sq.pro6000_think_on_off, sq.spark_think_on_off].join(' ').match(/\d+(?=\/28)/g) || [];
-    return all.length ? Math.max(...all.map(Number)) : null;
+    const all = ([sq.pro6000_think_on_off, sq.spark_think_on_off].join(' ').match(/\d+(?=\/28)/g) || []).map(Number);
+    if (!all.length) return null;
+    // Every run, as the presets' floor reads them (presets.js GATE_FLOOR): the best alone said 28/28 for Qwen3.6,
+    // whose four runs are 26 to 28 (review 2026-12-05).
+    const lo = Math.min(...all), hi = Math.max(...all);
+    return lo === hi ? String(hi) : lo + '–' + hi;
   }
   // null when the model meets the needs, else the first reason it does not, in plain words.
   function unmet(m, need) {

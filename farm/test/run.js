@@ -5737,6 +5737,8 @@ test('vLLM Apply: what restarts it is decided against what it runs with — 48 �
     assert.equal(ch({ context: 32768 }).restart, true, 'a context restarts');
     assert.equal(ch({ name: 'Studio' }).restart, false, 'a name does not');
     assert.deepEqual(ch({ name: 'Studio' }).changes, ['name "Studio"']);
+    assert.deepEqual(ch({ slots: 1 }).changes, ['1 person at once'], 'one seat, said right (Apply\'s dry run on a scratch farm, 2026-12-05)');
+    assert.deepEqual(ch({ slots: 40 }).changes, ['40 people at once']);
     assert.deepEqual(ch({ kvCacheGib: 'auto' }), { patch: {}, restart: false, seats: 48, changes: [] }, 'Automatic → Automatic: nothing (D9: never worked out again while it runs)');
     assert.equal(ch({ kvCacheGib: 40 }).restart, true, 'a set amount other than what it runs with');
     assert.equal(ch({ kvCacheGib: 50 }).restart, false, 'the amount it runs with, now set: the same launch');
@@ -6402,6 +6404,11 @@ test('panel: vLLM\'s rows, its trade line and the Apply text; Apply asks the far
     assert.ok(e80.includes('<div class="warnline">The memory holds only 67 people at 64k: past that, vLLM makes people wait. Lower the people or the context, or give it more memory.</div>'));
     assert.ok(!edit('auto', 131072, 'auto').includes('warnline">More people'), 'Automatic never goes past what was measured');
     assert.ok(edit('auto', 131072, 'auto').includes('Measured on this card with this model: 24 at 128k when everyone writes at once, 32 in normal use.'), 'another context: its own measurement (vLLM 0.33.0, 2026-11-20)');
+    // One fits: one person, as perf.js says it, never "1 people" (seen on a scratch farm, 2026-12-05).
+    const one = render(vllmState({ parallel: 2, contextLength: 16384, peopleFit: 1 }));
+    assert.ok(one.includes('The memory for conversations holds <b>one person</b> at that size.'), one.slice(one.indexOf('id="trade"'), one.indexOf('id="trade"') + 400));
+    assert.ok(one.includes('The memory holds only one person at 16k: past that, vLLM makes people wait.'));
+    assert.ok(!/\b1 people\b|<b>1<\/b> people/.test(one));
     const e16 = edit(4, 16384, 16);
     assert.ok(e16.includes('<b>16k</b>') && e16.includes('the 8 most relevant passages') && e16.includes('Every connected Open WebUI restarts once'), e16);
     // A card and model nobody measured: said, with the estimator (the owner's question (c)).
@@ -8098,6 +8105,8 @@ test('presets: the picks for an RTX PRO 6000 with vLLM — the capacity page\'s 
     assert.equal(picks.rag.estimate.confidence, 'measured');
     assert.match(picks.rag.reasons[1], /^Picked for the most people at 64k among the models that scored 25\/28 or more on every run of the spike's quality check \(a lead of under 10 % is a tie, which the better model wins\); when everyone asks at the same moment, about 48 \(48–\d+\), measured\.$/);
     assert.ok(!picks.rag.reasons.some((r) => /does not read images/.test(r)), 'Qwen3.6 reads images');
+    // The quality check says every run, as the floor reads them, not the best one alone (review 2026-12-05).
+    assert.match(picks.balanced.reasons[0], /; 26–28\/28 on the spike's coding and reasoning check\.?$/, picks.balanced.reasons[0]);
     assert.deepEqual(picks.rag.plugins, { websearch: true, ocr: true, tts: false, classify: false, stt: false, bus: false }, 'document reading stays on for scanned pages');
     // A model without images (Nemotron, alone in the list) says documents reach it as text.
     const nemOnly = PR_BOX.pro6000(); nemOnly.vllm.library = prLib(['nemotron-3.5-lightning']).filter((e) => e.id === 'nemotron-3.5-lightning');

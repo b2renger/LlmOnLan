@@ -254,7 +254,7 @@ function render(s) {
     : '';
   const perSlot = be.contextPerSlot || be.contextLength || 0;
   const slotLine = isV
-    ? `${be.slots} people at once · ${fmtK(be.contextLength)} of context each`
+    ? `${be.slots} ${be.slots === 1 ? 'person' : 'people'} at once · ${fmtK(be.contextLength)} of context each`
     : be.slots > 1
     ? (be.kvUnified
         ? `${be.slots} people at once · up to ${fmtK(be.contextLength)} of context (shared pool, ${fmtK(perSlot)} guaranteed)`
@@ -1284,9 +1284,10 @@ function vllmTrade(s, slots, ctx, kv) {
   const meas = measuredAt(v.measured, ctx);
   const plan = '<a class="plan" href="/lol/capacity" target="_blank" rel="noopener">Plan capacity ↗</a>';
   const { whole, docs, agent } = clientSay(ctx);
+  const fitSay = (b) => (fit === 1 ? (b ? '<b>one person</b>' : 'one person') : `${b ? `<b>${fit}</b>` : fit} people`);   // as perf.js says it
   const lines = [
     `${edited ? 'After Apply, each' : 'Each'} person gets <b>${fmtK(ctx)}</b> of context.`,
-    fit != null ? ` The memory for conversations holds <b>${fit}</b> people at that size.` : '',
+    fit != null ? ` The memory for conversations holds ${fitSay(true)} at that size.` : '',
     meas ? ` Measured on this card with this model: ${esc(meas.every)} at ${fmtK(meas.ctx)} when everyone writes at once${meas.steady ? `, ${esc(meas.steady)} in normal use` : ''}.`
       : ` Not measured on this card with this model: start with fewer people and watch Performance, below. ${plan} estimates it.`,
   ].join('');
@@ -1295,7 +1296,7 @@ function vllmTrade(s, slots, ctx, kv) {
   const warns = [];
   const measN = meas ? labelSeats(meas.every) : null;
   if (n != null && measN != null && n > measN) warns.push('More people than measured on this card: when everyone writes at once, replies may slow below a comfortable reading speed.');
-  if (n != null && fit != null && n > fit) warns.push(`The memory holds only ${fit} people at ${fmtK(ctx)}: past that, vLLM makes people wait. Lower the people or the context, or give it more memory.`);
+  if (n != null && fit != null && n > fit) warns.push(`The memory holds only ${fitSay(false)} at ${fmtK(ctx)}: past that, vLLM makes people wait. Lower the people or the context, or give it more memory.`);
   const wholeNow = be.contextPerSlot == null || be.contextPerSlot >= CLIENT.fullDocs;
   if (edited && whole !== wholeNow) warns.push('Every connected Open WebUI restarts once to make that switch.');
   return `<div class="hint">${lines}<br>${docs}${agent}</div>` + warns.map((w) => `<div class="warnline">${w}</div>`).join('');

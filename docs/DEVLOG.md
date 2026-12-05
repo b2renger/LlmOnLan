@@ -9,6 +9,53 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (02:36–02:53) — vLLM on a trial root beside production: the real-farm scenarios, Apply and Stop/Start through the panel's API, the panel photographed serving; three text fixes (night n° 27)
+
+TEST_AUTOMATION_PLAN step 5, the owner's focus on vLLM (DECISIONS 2026-12-04 17:42), without stopping production: a
+scratch farm (the slot-0 ports, beacon off) with `vllm.root` the trial root `~/lol-vllm-033` (vLLM 0.33.0, no live
+marker), **Gemma 4 12B NVFP4**, 2 seats at 16k, `kvCacheGib: 3`, document reading off: the ~20 GB free beside
+production (which include its 9 GiB reserve for document reading) hold it, and a pool set in bytes passes vLLM's start
+on this card (the SVG trial of 2026-12-02 started the same way). Ready in 1.6 min, 13.7 GB.
+- **A slip, mine:** I had stopped my scratch Ollama between the two farms, against the skill's rule (*start it before
+  `lol up`*), and the first start ran the `ollama` on PATH: the Ollama app's 0.40.16 on `~/.ollama/models`, pruning
+  on. Its log: `total unused blobs removed: 0`; nothing pulled (gemma4:12b is there since night n° 10); the folder's
+  newest file still 2026-11-24. Stopped by `lol down` within a minute, the scratch Ollama started again, then the farm.
+  The skill now says to keep it running until the last `lol down`.
+- **The real-farm scenarios on vLLM: 4 of 4, twice** (before and after the Applies below): a chat (2 tokens, first
+  token 0.03 s), Stop then the next answer (0.1 s), the red | blue picture read, a person's chat cutting a running
+  program (572–587 words after). Left out, each for a stated reason: the PDF (document reading off) and Think all:
+  **Gemma 4 on vLLM does not think unless asked** (by hand: 2 tokens with nothing sent, 897 with `enable_thinking`),
+  so the scenario now checks that premise first and says so (it fails with *does not think by default … run this
+  scenario on a model that does*); Qwen3.6, production's model, thinks by default. The final file then ran whole on
+  the Ollama farm again (its Ollama started first this time): **6 of 6** (Think all 121 against 243 tokens).
+- **Apply through the API (J3):** dry runs: fewer people and a name, no restart; a context, or 64 people (past vLLM's
+  request cap), a restart. Applied: name and 1 seat in 6.1 s with vLLM's process group unchanged (5656), the name live
+  in `/v1/models` and the snapshot; 8k of context in one restart, 95.1 s (new group 6596), fit 2. **Stop and Start
+  (J17):** Stop 4.1 s, the card back to 78,022 MiB; a chat meanwhile gets HTTP 503 `lol_engine_stopped` *This farm's
+  model is stopped for now. Try again later.* (the client's *upstream down* by status); Start 52.6 s. Use this with
+  another model: dry run only (each other model is bigger than the free memory; see *Found*). Update, Remove and the
+  tracer's Enable never pressed.
+- **The panel photographed serving** (`docs/spike/runs/panel_shots.js`, 11 cards, and Balanced's Review):
+  [shots-2026-12-05/](reviews/shots-2026-12-05/). Each card read against its code. Fixed, each with a farm test that
+  fails without it (farm suite 319 passed after each): (1) **"holds 1 people"** twice in *People and context*
+  (`admin/index.html`; `perf.js` already said *one person*); (2) **"1 people at once"** in Apply's list of changes
+  and its job line, and in four vLLM log lines (`vllm.js` `peopleAtOnce`, used by `up.js`; the panel's vLLM serving
+  line too); (3) **a preset's *Why these* gave the best quality run alone** ("28/28" for Qwen3.6, whose four runs are
+  26–28; `capacity/scenarios.js` `spikeGate` now says the range, as the presets' floor reads every run).
+- **Found, not changed:** with a *set* memory for conversations, nothing checks before a model switch that the new
+  model and the pool fit the free memory (`vllm.js` `planFor` checks only that the pool holds one person; Automatic
+  does refuse): read in the code, not run, as running it could spill the trial into system memory beside production.
+  The Ollama folder line names the Ollama app's folder for any Ollama the farm did not start (true for an operator,
+  not for a scratch Ollama). The Clients card's *0 connected* beside *1 of 2 seats* is the harness client, which does
+  not report presence (the card says so).
+- **After:** `lol down`; the trial root's marker moved aside as `managed-by-farm.n27-moved-aside`; production's `run/`
+  still its 2026-12-04 17:37 files, only its vLLM running (up 9 h 15 min); the scratch Ollama stopped; no process or
+  port of mine left; the live farm `0.0.59`, vLLM, Qwen3.6, 1 client, healthy; the card 78,017 MiB (78,615 at 02:01).
+- **Not done:** n° 26's walk with **Qwen3.6** serving (production's cards, measured seats): it needs the whole card, so
+  a night's stop and start of the Farm app.
+
+---
+
 ## 2026-12-05 (02:00–02:30) — The archive's 178 tests triaged; the harness against a real farm (`--real-farm`, 6 scenarios pass); the Qwen4 watch (night n° 27)
 
 **Qwen4 first (plans ▸ 1. Now):** vLLM's PR #71659 merged 2026-12-04 17:23 UTC, but v0.35.0rc1 (17:25, branch

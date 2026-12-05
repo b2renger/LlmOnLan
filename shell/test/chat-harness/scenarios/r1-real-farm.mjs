@@ -334,6 +334,15 @@ export default [
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {
             const model = (await self(h)).backend.alias;
+            // The premise: this farm's model thinks when nothing is said about thinking (Qwen3.6 on vLLM and gemma4 on
+            // Ollama do; Gemma 4 on vLLM does not: 2 tokens, measured 2026-12-05). Without it Think all has nothing to show.
+            const probe = await (await fetch(`http://127.0.0.1:${h.ports.proxy}/v1/chat/completions`, {
+                method: 'POST', headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ model, messages: [{ role: 'user', content: 'How many r are in strawberry? Answer with the number.' }], max_tokens: 1500 }),
+            })).json();
+            const msg = (probe.choices && probe.choices[0] && probe.choices[0].message) || {};
+            const reasoning = msg.reasoning_content || msg.reasoning || (msg.provider_specific_fields && msg.provider_specific_fields.reasoning) || '';
+            h.assert(reasoning.length > 0, `this farm's model does not think by default (${probe.usage && probe.usage.completion_tokens} tokens, no reasoning): Think all cannot be shown on it; run this scenario on a model that does`);
             await openGraph(h, model);
             const note = await h.graph.place('note', 40, 40);
             const ask = await h.graph.place('ask', 320, 40);

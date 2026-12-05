@@ -608,7 +608,7 @@ function applyChange(config, body = {}, { st = null, launch = null, root = confi
         || maxNumSeqs !== launch.maxNumSeqs || s.maxReply !== launch.maxReply || JSON.stringify(s.extraArgs) !== JSON.stringify(launch.extraArgs));
     const changes = [];
     if ('alias' in patch) changes.push(`name "${patch.alias}"`);
-    if ('parallel' in patch) changes.push(patch.parallel === 'auto' ? `people at once automatic (${seats})` : `${patch.parallel} people at once`);
+    if ('parallel' in patch) changes.push(patch.parallel === 'auto' ? `people at once automatic (${seats})` : peopleAtOnce(patch.parallel));
     if ('contextLength' in patch) changes.push(`${Math.round(patch.contextLength / 1024)}k of context each`);
     if ('kvCacheGib' in patch) changes.push(patch.kvCacheGib === 'auto' ? 'GPU memory for conversations automatic' : `${patch.kvCacheGib} GB for conversations`);
     if ('model' in patch) changes.push(entry.label);
@@ -1501,8 +1501,11 @@ async function setMarker(t, on) {
     return { ok: true, error: null };
 }
 
+/** "1 person at once", "48 people at once": a farm with one seat says it right (seen in Apply's dry run, 2026-12-05). */
+function peopleAtOnce(n) { return `${n} ${Number(n) === 1 ? 'person' : 'people'} at once`; }
+
 module.exports = {
-    GIB, VLLM_DIR, UNSUPPORTED, CANDIDATE_ROOTS,
+    GIB, peopleAtOnce, VLLM_DIR, UNSUPPORTED, CANDIDATE_ROOTS,
     supported, decodeWsl, parseWslList, defaultDistro, scriptCommand,
     parseStatus, memOf, vllmEntry, folderOf, modelDir, configDir, diskOf, resolveRoot, facts, draftOf, peopleFit, measuredFor, seatsAuto, maxNumSeqsAuto, poolGib,
     familyArgs, isGeneric, repoOf, newLibraryEntry, syncFolderEntries, applyChange, ocrFit,

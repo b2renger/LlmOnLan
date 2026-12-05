@@ -41,8 +41,9 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    think (A15, A26), a PDF read from its text layer and a scanned one read by the model. **What the harness cannot reach:** it is the chat-only client (LOL
    Vibe and the Computer) with a mock coding agent and no Open WebUI, so documents in Open WebUI (I1–I5) go to step 3,
    and the coding agent on a real model (A33, A34, G2) needs the packaged client (step 3) or a real dsh.
-   Next: the same set against vLLM on a trial root (step 5), fans and the Cap (A12), a farm with a password (D13, D16:
-   the bridge passes no key to a real farm yet).
+   Against vLLM on a trial root (2026-12-05, Gemma 4 12B beside production): 4 of the 6 pass; the PDF needs document
+   reading on, and Think all a model that thinks by default (the scenario checks it first and says so). Next: fans and
+   the Cap (A12), a farm with a password (D13, D16: the bridge passes no key to a real farm yet).
 
 3. **A release check a session runs before each tag (M).** The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
@@ -51,8 +52,10 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 4. **The Farm app's paths with a scratch `userData` (M).** The session scripts named under *What exists* moved into `farm-app/test/`:
    an update over the previous release's files (K1, the held file of K2), the Python and Ollama swaps, LiteLLM's pip
    (J18), the update check (N4); the window over CDP for its wizard and its words (N1, J20).
-5. **vLLM on a trial root (M).** The panel's vLLM jobs and switches through its API on a scratch farm whose
-   `vllm.root` is a trial root (J14, J17, J19, J21, J23), never production's.
+5. **vLLM on a trial root (M). Started 2026-12-05** beside production (Gemma 4 12B, a 3 GiB pool): Apply's dry runs,
+   a change without restart and one with, Stop and Start through the API (J3, J17 but Update and Use this), the panel
+   photographed serving (`docs/reviews/shots-2026-12-05/`). Production's model, Qwen3.6, needs the whole card: a
+   night's stop and start of the Farm app (J14, J19, J21, J23, and n° 26's walk).
 6. **Updates from a local feed (S–M, needs the owner's yes for any hook).** The client's update from v(N−1) to vN, its
    kept tokens and Open WebUI's first start after it (C1, C2, A30), if electron-updater can be pointed at a local
    server without a change to the app; else a question.
