@@ -241,11 +241,11 @@ on v0.40.21 (approved the same day). **M**. Farm.
   daily builds; #33280, Sentence Transformers' dense projections, merged 2026-11-30): in scratch, as b12774's was
   (TOOL_UPDATES_2026-11-27): Document search's vectors the same on both, the cancel test, flags and `/metrics`, quality
   and speed within the noise. A bump only after the trial and the owner's yes. **S**. Farm.
-- **The coding agent's 0.2.x releases read, and a plan written, no code** (dsh; the pin is 0.1.7-rc.2, `latest`
+- **Done 2026-12-05 (n° 27): [DSH_02_PLAN](DSH_02_PLAN.md), proposed** (plans ▸ 4). ~~The coding agent's 0.2.x releases read, and a plan written, no code~~ (dsh; the pin is 0.1.7-rc.2, `latest`
   0.2.2-rc.5: [TOOL_UPDATES_2026-12-02](../research/TOOL_UPDATES_2026-12-02.md) ▸ *dsh 0.1.7-rc.2 → 0.2.2-rc.5*: the
   package moved, so a plain bump would not install it; the minimum Node rises; `apply_patch`). The plan says what
   changes for LOL Vibe, the fence and the studio, and how to test it. **S**. LOL Vibe.
-- **A plan for the coding agent's refused lone `justification` on Gemma 4**, the plan only (moved here from *4*; the
+- **Done 2026-12-05 (n° 27): [JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md), proposed** (plans ▸ 4). ~~A plan for the coding agent's refused lone `justification` on Gemma 4~~, the plan only (moved here from *4*; the
   trial of 2026-12-04: dsh refuses `justification` without `sandbox_permissions`, 24–26 failed calls in 45 tasks on
   every Ollama version, `@deepseek-ai/dsh-sandbox` `validateEscalationArgs`; the agent recovers, at the price of steps):
   whether LlmOnLan's studio drops a lone `justification` before dsh sees it (compare the fence's fix for Flint's
@@ -663,6 +663,14 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
+  provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
+  plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
+  project** (off, and `projectDir` named); a test that the patch turns off every new id. Recommended: wait for 0.2.2's
+  release, then one session. **S–M**. LOL Vibe.
+- **[JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md): Gemma 4's refused lone `justification`** (2026-12-05): one sentence
+  to the agent, measured on gemma4:26b's five tasks × 3; dsh's rule is the same in 0.2.2 and the fence cannot change a
+  call. **S**. LOL Vibe.
 - **The class rehearsal cleans up after itself** (night n° 26): each run leaves its `lol-rehearsal-*` folder in
   `%TEMP%` (666 MB on 2026-12-04: two farms' copies, two clients' data), one a night, which the owner's `%TEMP%` sweep
   then meets. Removing it at the end (a `--keep` to inspect) has to unlink the client's `sidecar` junction first

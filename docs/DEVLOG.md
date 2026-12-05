@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (03:20–03:33) — Two plans, no code: dsh 0.2.2-rc.5 for the coding agent, and Gemma 4's lone `justification` (night n° 27)
+
+The owner's yes of 2026-12-04 16:57 (items 3 and 4). dsh's source at both tags (`deepseek-ai/deepseek-harness`,
+`dsh-v0.1.7-rc.2` and `dsh-v0.2.2-rc.5`, shallow clones in scratch, checked out with `core.longpaths`: a first
+checkout stopped on Windows' path length) read against every point where `studio.ts` touches dsh.
+- [DSH_02_PLAN](plans/DSH_02_PLAN.md): the SDK's method names, the provider schema, the file tools, the four `DSH_*`
+  variables and the Windows sandbox are the same; `initialize` gains two optional fields that LOL Vibe can leave out.
+  The fence's plugin is no longer a dependency of dsh (a dev-dependency, `packages/experimental/`), published apart.
+  Of the 25 ids the patch turns off, 23 remain; **21 plugins are new in the base and SDK bundles, 20 of them on by
+  default**, among them `working_directory`, whose `cd` takes any folder while the 0.2.2 hooks bridge sets
+  `CLAUDE_PROJECT_DIR` from the session's *current* folder: after a `cd` the fence's root would leave the project. The
+  plan turns it off and names `projectDir`, with a test that the patch turns off every new id. Recommended: wait for
+  0.2.2's release.
+- [JUSTIFICATION_PLAN](plans/JUSTIFICATION_PLAN.md): dsh's rule is the same in 0.2.2; the escalation fields are offered
+  whenever the sandbox confines (no setting); the hooks plugin ignores `updatedInput`, so the fence cannot repair a
+  call. One sentence to the agent, measured on gemma4:26b's five tasks × 3; an upstream issue only with the owner's yes.
+- Both are in plans ▸ 4, waiting on the owner.
+
+---
+
 ## 2026-12-05 (02:55–03:19) — llama.cpp b12973 tried against the pin b12774: the same vectors, the cancel test passes, the quality check lower: no bump (night n° 27)
 
 The owner's yes of 2026-12-04 16:57 (plans ▸ *2. Next*). b12973's zip into scratch, checked against the release's
