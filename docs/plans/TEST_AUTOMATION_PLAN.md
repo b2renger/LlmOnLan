@@ -47,9 +47,9 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    the gate refuses no password and a wrong one, the client says so and recovers (D13, G7). Next: step 3.
 
 3. **A release check a session runs before each tag (M). Started 2026-12-05:** `shell/test/release-check/run.js` (the
-   packaged client, a sealed scratch profile, a scratch farm: Open WebUI ready, a LOL Vibe answer, a Computer run;
-   `docs/context/release.md`). Left: a chat inside Open WebUI, a document, one coding-agent task (its runtime), A28's
-   farm switch, and the farm from the Farm app's own `resources/farm`. The packaged client unpacked (`electron-builder --dir`)
+   packaged client, a sealed scratch profile, a scratch farm: Open WebUI ready, a chat in it and a PDF it hands to the
+   farm's reader, a LOL Vibe answer, a Computer run; `docs/context/release.md`). Left: one coding-agent task (its
+   runtime), A28's farm switch, and the farm from the Farm app's own `resources/farm`. The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
    document, one coding-agent task, a Computer graph, a farm switch while Open WebUI starts (A28). Its result goes in
    the release's DEVLOG entry, in place of a person's first look.

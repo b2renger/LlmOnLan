@@ -33,6 +33,14 @@ intact, no `lol-release-check-*` left in `%TEMP%`; the owner's client's processe
 production 1 client, healthy. `release.md` names it as the step before a tag. Left for step 3: a chat inside Open
 WebUI, a document, one coding-agent task, A28's farm switch, the farm from the Farm app's own `resources/farm`.
 
+**Then (04:33–04:37), inside Open WebUI:** with no login (`WEBUI_AUTH=false`) its own sign-in with no password gives
+the token its page uses; through its API from Node (no `Origin`, so its CORS rule does not apply): its model list is the
+farm's, a chat answers *Yellow*, and a PDF uploaded to it is read by the farm's reader (the farm's log: one `PUT
+/process`, 68 characters by text layer) and a question about it answers *7351* with a citation. In the script: **the
+check passes in 27 s** with all five (04:35), nothing left. `--keep` fixed: a kept client died with the script (its
+output was piped to it), and left its profile, cleaned by hand (the junction unlinked first, the sidecar intact); it
+is now detached. Left for step 3: one coding-agent task, A28's farm switch, the Farm app's own `resources/farm`.
+
 ---
 
 ## 2026-12-05 (04:05–04:15) — A paste longer than the context, on vLLM: the chat appended LiteLLM's whole dump; now the engine's sentence (night n° 27)

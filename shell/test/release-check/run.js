@@ -15,7 +15,8 @@
 //     hears the farm people use, so its presence pings go to the scratch farm only;
 //   - Open WebUI from the released sidecar through a junction (no 771 MB download), on a free port (sidecar.ts);
 //   - the Computer's MCP port (41995) is the owner's client's: a second client does without it (mcp.ts, a failed bind).
-// It reports the times to the window, to Open WebUI ready and to a LOL Vibe answer, and a Computer run on the farm.
+// It reports the times to the window and to Open WebUI ready, a chat in Open WebUI and a PDF it hands to the farm's
+// reader, a LOL Vibe answer, and a Computer run on the farm.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -34,6 +35,22 @@ const t0 = Date.now();
 const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
 const log = (m) => console.log(`[${sec()}s] ${m}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A one-page PDF with a text layer, built here with no dependency. @param {string} text */
+function textPdf(text) {
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+    const content = `BT /F1 14 Tf 72 760 Td (${text.replace(/[()\\]/g, '')}) Tj ET`;
+    objs.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    let out = '%PDF-1.4\n';
+    const off = [];
+    objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const x = out.length;
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}`
+        + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+    return Buffer.from(out, 'latin1');
+}
 
 async function main() {
     if (!FARM) throw new Error('--farm <the scratch farm\'s /lol/self port> is required');
@@ -55,11 +72,15 @@ async function main() {
     const env = { ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199' };
     delete env.ELECTRON_RUN_AS_NODE;
     delete env.LOL_ENDPOINT;
-    const child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    // --keep: the client must outlive this script, so it is detached and its output not piped here (a piped child died
+    // with the script, 2026-12-05).
+    const child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], KEEP
+        ? { env, stdio: 'ignore', detached: true, windowsHide: true }
+        : { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let out = '';
-    child.stdout.on('data', (d) => { out += d; });
-    child.stderr.on('data', (d) => { out += d; });
-    const result = { version: require(path.join(SHELL, 'package.json')).version, windowS: null, owuiReadyS: null, owuiHealth: null, chatS: null, chatText: null, computerS: null, computerOk: null, errors: [] };
+    if (KEEP) child.unref();
+    else { child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; }); }
+    const result = { version: require(path.join(SHELL, 'package.json')).version, windowS: null, owuiReadyS: null, owuiHealth: null, owuiModels: null, owuiChat: null, owuiDocChat: null, chatS: null, chatText: null, computerS: null, computerOk: null, errors: [] };
     let cdp = null;
     try {
         cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
@@ -85,6 +106,35 @@ async function main() {
         const owuiUrl = sc.url || (sc.port ? `http://127.0.0.1:${sc.port}` : null);
         if (owuiUrl) { try { result.owuiHealth = (await fetch(`${owuiUrl}/health`)).status; } catch (e) { result.owuiHealth = String(e.message); } }
         log(`Open WebUI ready (${result.owuiReadyS} s), health ${result.owuiHealth}`);
+        // Inside Open WebUI, through its own API (no login: WEBUI_AUTH=false, so its own sign-in with no password gives the
+        // token its page uses; Node sends no Origin, which its CORS rule is about): the farm's model in its list, a chat,
+        // and a PDF it hands to the farm's document reader, then a question about it.
+        if (!owuiUrl) result.errors.push(`Open WebUI: no address in the shell's state ${JSON.stringify(sc).slice(0, 120)}`);
+        else {
+            const tok = (await (await fetch(`${owuiUrl}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) })).json()).token;
+            const auth = { authorization: `Bearer ${tok}` };
+            const models = await (await fetch(`${owuiUrl}/api/models`, { headers: auth })).json();
+            result.owuiModels = (models.data || models || []).map((m) => m.id);
+            const owuiAsk = async (content, files) => {
+                const r = await fetch(`${owuiUrl}/api/chat/completions`, { method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
+                    body: JSON.stringify({ model: result.owuiModels[0], stream: false, ...(files ? { files } : {}), messages: [{ role: 'user', content }] }) });
+                const j = await r.json();
+                return j.choices ? String(j.choices[0].message.content).trim().slice(0, 80) : `HTTP ${r.status} ${JSON.stringify(j).slice(0, 80)}`;
+            };
+            result.owuiChat = await owuiAsk('Answer with one English word: what colour is a ripe banana?');
+            if (!/yellow/i.test(result.owuiChat)) result.errors.push(`Open WebUI chat: ${result.owuiChat}`);
+            const fd = new FormData();
+            fd.append('file', new Blob([textPdf('The school garden code is 7351, and the bird by the pond is a heron.')], { type: 'application/pdf' }), 'garden.pdf');
+            const file = await (await fetch(`${owuiUrl}/api/v1/files/`, { method: 'POST', headers: auth, body: fd })).json();
+            for (let i = 0; i < 120; i++) {
+                const st = await (await fetch(`${owuiUrl}/api/v1/files/${file.id}/process/status`, { headers: auth })).json().catch(() => ({}));
+                if (!st.status || st.status === 'completed' || st.status === 'failed') break;
+                await sleep(1000);
+            }
+            result.owuiDocChat = await owuiAsk('What is the school garden code in the attached document? Answer with the number only.', [{ type: 'file', id: file.id }]);
+            if (!/7351/.test(result.owuiDocChat)) result.errors.push(`Open WebUI document: ${result.owuiDocChat}`);
+            log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by the farm, then "${result.owuiDocChat}"`);
+        }
         // LOL Vibe: a question, answered by the farm's model.
         await ev(`document.getElementById('view-chat').click(), true`);
         await until('LOL Vibe with the farm\'s model', `(() => { const s = document.getElementById('chat-model'); return !!(window.LolChat && window.LolChat.app && s && s.options.length && window.__lolFarm) || null; })()`, 60000);
