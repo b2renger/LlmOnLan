@@ -1,0 +1,398 @@
+// @ts-check
+// TEST_AUTOMATION_PLAN step 2: the client against a REAL farm, where the mock hides behaviour.
+//
+// Run only with `node test/chat-harness/run.js --real-farm` and a scratch farm already listening on the slot's ports
+// (slot 0: its proxy.port 4009, its beacon.httpPort 41987, beacon off), serving one vision model on Ollama with
+// document reading on: the skill lol-scratch-farm, and docs/plans/TEST_AUTOMATION_PLAN.md for the config used.
+// Every other run leaves these scenarios out (run.js: needsFarm:'real').
+//
+// What a real farm answers and the mock cannot: the seat gate, LiteLLM and Ollama in the path of a streamed reply and
+// of a Stop; a picture made by Chromium's own intake read by a real vision model; and a PDF read by the farm's
+// document reader, through its text layer and through the model when the page is a scan. A model's words vary, so
+// each check asks for something a working model cannot miss (a colour, a number painted on the page).
+
+const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
+const LONG = 240000;   // the first request loads the model into the card
+
+/** The farm's own snapshot, read from Node as the harness bridge reads it. */
+const self = async (/** @type {any} */ h) => (await fetch(`http://127.0.0.1:${h.ports.self}/lol/self`)).json();
+
+/** Fail loudly when a module this file needs was faked. */
+const requireReal = (/** @type {any} */ h, /** @type {string[]} */ keys) => h.eval((want) => {
+    const failed = Object.assign({}, (window.LolChat && window.LolChat.failed) || {}, (window.LolComputer && window.LolComputer.failed) || {});
+    const missing = want.filter((k) => failed[k]);
+    if (missing.length) throw new Error(`needs the REAL modules, but the loader faked: ${missing.map((k) => `${k} (${failed[k].error})`).join('; ')}`);
+    return true;
+}, keys);
+
+/** Wait until the farm reached the page and the picker lists its model. */
+const waitForFarmModel = (/** @type {any} */ h, /** @type {string} */ model) => h.waitFor((m) => {
+    const select = /** @type {HTMLSelectElement|null} */ (document.getElementById('chat-model'));
+    return !!(window.__lolFarm && select && Array.prototype.some.call(select.options, (o) => o.value === m)) || null;
+}, { args: [model], timeout: 30000 });
+
+/** The last assistant row, once it has stopped moving. */
+const waitSettled = (/** @type {any} */ h, /** @type {number} */ timeout) => h.waitFor(() => {
+    const rows = document.querySelectorAll('.chat-msg.assistant');
+    const row = rows[rows.length - 1];
+    if (!row) return null;
+    const status = row.getAttribute('data-status');
+    if (!status || status === 'streaming') return null;
+    const body = row.querySelector('.chat-body');
+    const stats = row.querySelector('.chat-stats');
+    return { status, text: body ? body.textContent : row.textContent, stats: stats ? stats.textContent.trim() : '' };
+}, { timeout });
+
+/** The last assistant record, straight out of the store. */
+const lastRecord = (/** @type {any} */ h) => h.eval(async () => {
+    const app = window.LolChat.app;
+    if (!app.state.threadId) return null;
+    const path = await app.repo.getPath(app.state.threadId);
+    for (let i = path.length - 1; i >= 0; i--) if (path[i].role === 'assistant') return path[i];
+    return null;
+});
+
+/** Send into the current thread, as a person does. */
+const sendHere = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((v) => {
+    const input = /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input'));
+    const form = /** @type {HTMLFormElement} */ (document.getElementById('chat-form'));
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    if (setter && setter.set) setter.set.call(input, v); else input.value = v;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    form.requestSubmit();
+    return true;
+}, text);
+
+/** The Computer, shown, with a document open. */
+async function openComputer(/** @type {any} */ h) {
+    await h.view('computer');
+    await requireReal(h, ['host', 'ask', 'intake', 'media']);
+    await h.waitFor(() => (window.LolComputer.debug.computer.docId() ? true : null), { timeout: 20000 });
+}
+
+/** A thread answered by the farm, then the Computer panel open on it (a panel with no thread refuses to place). */
+async function openGraph(/** @type {any} */ h, /** @type {string} */ model) {
+    await requireReal(h, ['controller', 'composer', 'picker']);
+    await waitForFarmModel(h, model);
+    await h.submit('Answer with one English word: what colour is snow?');
+    h.eq((await waitSettled(h, LONG)).status, 'done', 'a thread to hang a program on');
+    await h.eval(async () => {
+        const app = window.LolChat.app;
+        const rows = await app.repo.listThreads();
+        return app.controller.selectThread(rows[0].id);
+    });
+    await h.graph.open();
+    await h.waitFor(() => (window.LolComputer.debug.computer.docId() ? true : null), { timeout: 20000 });
+}
+
+/** One part's run state. */
+const stateOf = (/** @type {any} */ h, /** @type {string} */ id) => h.eval((pid) => {
+    const p = window.LolComputer.debug.computer.state().parts.find((x) => x.id === pid);
+    return p ? { state: p.state, error: p.error, value: p.value } : null;
+}, id);
+
+/** Wait until no run is going (a real model takes its time). */
+const settled = (/** @type {any} */ h) => h.waitFor(() => (window.LolComputer.debug.computer.running() ? null : true), { timeout: LONG });
+
+/** A JPEG painted in the page, as a data URL: `paint` is 'halves' (red | blue) or a line of text, black on white. */
+const paintJpeg = (/** @type {any} */ h, /** @type {number} */ w, /** @type {number} */ ht, /** @type {string} */ paint) =>
+    h.eval(async (width, tall, what) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = tall;
+        const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+        if (what === 'halves') {
+            ctx.fillStyle = '#e01010';
+            ctx.fillRect(0, 0, width / 2, tall);
+            ctx.fillStyle = '#1030e0';
+            ctx.fillRect(width / 2, 0, width / 2, tall);
+        } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, tall);
+            ctx.fillStyle = '#000000';
+            ctx.font = `bold ${Math.round(tall / 4)}px Arial, sans-serif`;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(what, Math.round(width / 12), Math.round(tall / 2));
+        }
+        const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
+        return new Promise((done) => {
+            const reader = new FileReader();
+            reader.onload = () => done(String(reader.result || ''));
+            reader.readAsDataURL(/** @type {Blob} */ (blob));
+        });
+    }, w, ht, paint);
+
+/** A one-page PDF, built here with no dependency: a text layer (`text`), or one JPEG filling the page (a scan). */
+function makePdf(/** @type {{text?: string, jpeg?: Buffer, w?: number, h?: number}} */ o) {
+    const W = o.w || 595, H = o.h || 842;
+    /** @type {(string|Buffer)[]} */ const objs = [];
+    objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+    objs.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    let content;
+    if (o.jpeg) {
+        objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+        objs.push(Buffer.concat([
+            Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${o.jpeg.length} >>\nstream\n`),
+            o.jpeg, Buffer.from('\nendstream'),
+        ]));
+        content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    } else {
+        objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`);
+        objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+        // Render mode 3: the text layer of an OCR'd PDF, there for a reader and never painted. A page read by the vision
+        // model shows nothing, so the words come back only through the text layer.
+        content = `BT 3 Tr /F1 24 Tf 72 760 Td (${String(o.text).replace(/[()\\]/g, '')}) Tj ET`;
+    }
+    objs.push(`<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`);
+    /** @type {Buffer[]} */ const parts = [Buffer.from('%PDF-1.4\n')];
+    let at = parts[0].length;
+    const offsets = [];
+    objs.forEach((body, i) => {
+        offsets.push(at);
+        const piece = Buffer.concat([Buffer.from(`${i + 1} 0 obj\n`), Buffer.isBuffer(body) ? body : Buffer.from(body), Buffer.from('\nendobj\n')]);
+        parts.push(piece);
+        at += piece.length;
+    });
+    const xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}`;
+    parts.push(Buffer.from(`${xref}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${at}\n%%EOF\n`));
+    return Buffer.concat(parts);
+}
+
+/** Put a PDF in a new Document box (placed from the ＋ menu, the file dropped on it), read it on the farm, return its text. */
+async function readOnFarm(/** @type {any} */ h, /** @type {string} */ name, /** @type {Buffer} */ pdf) {
+    const docId = await h.computer.add('document');
+    h.assert(!!docId, 'clicking "Document" in the ＋ menu placed a box');
+    const out = await h.computer.dropFiles([{ name, mime: 'application/pdf', base64: pdf.toString('base64') }], null,
+        `#lolcomputer .graph-part[data-id="${docId}"] .graph-doc`);
+    h.eq(out.defaultPrevented, true, 'the box took the drop');
+    await h.waitFor((id) => {
+        const p = window.LolComputer.debug.computer.state().parts.find((x) => x.id === id);
+        return p && p.settings && p.settings.fileId ? true : null;
+    }, { args: [docId], timeout: 8000 });
+    await h.computer.runFrom(docId);
+    await settled(h);
+    const doc = await stateOf(h, docId);
+    h.eq(doc && doc.state, 'done', `the Document box finished: ${(doc && doc.error) || ''}`);
+    return String(doc.value && doc.value.data);
+}
+
+export default [
+    {
+        name: 'r1-a-chat-is-answered-by-the-farms-model-through-its-seat-gate',
+        needsFarm: 'real',
+        timeoutMs: LONG + 30000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await requireReal(h, ['controller', 'composer', 'picker']);
+            const before = await self(h);
+            const model = before.backend.alias;
+            await waitForFarmModel(h, model);
+            h.eq(await h.eval(() => document.getElementById('chat-model').value), model, 'the farm\'s default model is picked');
+
+            await h.submit('Answer with one English word: what colour is a ripe banana?');
+            const reply = await waitSettled(h, LONG);
+            h.eq(reply.status, 'done', `the reply finished: ${reply.text.slice(0, 160)}`);
+            h.assert(/yellow/i.test(reply.text), `the farm's model answered the question: "${reply.text.slice(0, 160)}"`);
+            h.assert(/tok · [\d.]+ tok\/s · first token [\d.]+s$/.test(reply.stats), `the stats line: "${reply.stats}"`);
+
+            const record = await lastRecord(h);
+            h.eq(record.status, 'done');
+            h.eq(record.farmId, before.id, 'the record names the farm that answered');
+            h.eq(record.underlying, before.backend.model, 'and the model it really runs');
+
+            const after = await self(h);
+            h.assert(after.capacity.seatsUsed >= 1, `the seat gate gave this client a seat: ${JSON.stringify(after.capacity)}`);
+            h.note(`${model}: ${reply.stats}; seats ${after.capacity.seatsUsed}/${after.capacity.slots}`);
+        },
+    },
+
+    {
+        name: 'r1-stop-ends-a-real-answer-and-the-next-one-is-answered',
+        needsFarm: 'real',
+        timeoutMs: LONG + 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await requireReal(h, ['controller', 'composer', 'picker']);
+            await waitForFarmModel(h, (await self(h)).backend.alias);
+            await h.submit('Write the whole numbers from 1 to 600, one per line, and nothing else.');
+            // Streaming has really begun: a few lines of numbers are on the screen.
+            await h.waitFor(() => {
+                const rows = document.querySelectorAll('.chat-msg.assistant');
+                const body = rows.length ? rows[rows.length - 1].querySelector('.chat-body') : null;
+                return body && /\b12\b/.test(body.textContent || '') ? true : null;
+            }, { timeout: LONG });
+            await h.click('#chat-stop');
+            const stopped = await waitSettled(h, 30000);
+            h.eq(stopped.status, 'aborted', 'Stop ends the answer');
+            const partial = await lastRecord(h);
+            h.assert(!/\b600\b/.test(partial.content), `it stopped before the end: ${partial.content.length} chars kept`);
+            h.assert(/\b12\b/.test(partial.content), 'and what came is kept');
+
+            // The seat is not stuck behind the request the person walked away from.
+            const t0 = Date.now();
+            await sendHere(h, 'Answer with one English word: what colour is grass?');
+            await h.waitFor(() => {
+                const rows = document.querySelectorAll('.chat-msg.assistant');
+                return rows.length >= 2 ? true : null;
+            }, { timeout: 10000 });
+            const next = await waitSettled(h, 120000);
+            h.eq(next.status, 'done', 'the next question is answered');
+            h.assert(/green/i.test(next.text), `by the model: "${next.text.slice(0, 120)}"`);
+            h.note(`stopped after ${partial.content.length} chars; the next answer took ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+        },
+    },
+
+    {
+        name: 'r1-a-picture-made-in-the-computer-is-read-by-the-farms-model',
+        needsFarm: 'real',
+        timeoutMs: LONG + 30000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await openComputer(h);
+            const model = (await self(h)).backend.alias;
+            const dataUrl = await paintJpeg(h, 512, 256, 'halves');
+            const box = await h.computer.place('image', 60, 120);
+            await h.computer.set(box, { dataUrl, name: 'halves.jpg', w: 512, h: 256 });
+            const ins = await h.computer.place('ask', 460, 120);
+            await h.computer.wire(box, ins, 'in');
+            await h.computer.set(ins, {
+                instruction: 'This picture has two halves of one colour each. Name the colour of the left half and of the right half, in English, in one short line.',
+                model,
+            });
+            await h.computer.run({});
+            await settled(h);
+            const pic = await stateOf(h, box);
+            const ask = await stateOf(h, ins);
+            h.eq(pic.state, 'done', `the Image box ran: ${pic.error || ''}`);
+            h.eq(ask.state, 'done', `the Instruction ran on the farm: ${ask.error || ''}`);
+            const said = String(ask.value && ask.value.data);
+            h.assert(/red/i.test(said) && /blue/i.test(said), `the farm's model saw both colours: "${said.slice(0, 200)}"`);
+            h.note(said.slice(0, 120));
+        },
+    },
+
+    {
+        // The owner's question of 2026-11-16 (FIELD_NOTES): a Computer run and a person's chat on one laptop. The
+        // person always wins: the run's request is cut at Send, the person is answered, nothing is lost, and the run
+        // finishes once pressed again. On a real farm the cut goes through the gate, LiteLLM and Ollama.
+        name: 'r1-a-person-s-chat-cuts-a-running-program-and-the-program-finishes-after',
+        needsFarm: 'real',
+        timeoutMs: 2 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            const model = (await self(h)).backend.alias;
+            await openGraph(h, model);
+
+            const note = await h.graph.place('note', 40, 40);
+            const ask = await h.graph.place('ask', 320, 40);
+            const collect = await h.graph.place('collect', 620, 40);
+            await h.graph.set(note, { text: 'Lyon' });
+            await h.graph.set(ask, { instruction: 'Write a story of about 600 words set in this city, in English.', model });
+            await h.graph.set(collect, { mode: 'numbered' });
+            h.eq((await h.graph.wire(note, ask, 'in')).ok, true, 'Note feeds Ask');
+            h.eq((await h.graph.wire(ask, collect, 'items')).ok, true, 'Ask feeds Collect');
+
+            await h.eval(() => { /** @type {any} */ (window).__r1run = window.LolComputer.debug.computer.run(); return true; });
+            // The story is being written: the Ask box runs and its text has begun.
+            await h.waitFor((id) => {
+                const p = window.LolComputer.debug.computer.state().parts.find((x) => x.id === id);
+                return p && p.state === 'running' ? true : null;
+            }, { args: [ask], timeout: LONG });
+            await h.sleep(400);
+            await sendHere(h, 'Answer with one English word: what colour is the sky on a clear day?');
+            await h.waitFor(() => (document.querySelectorAll('.chat-msg.assistant').length >= 2 ? true : null), { timeout: 10000 });
+            const reply = await waitSettled(h, LONG);
+            h.assert(/blue/i.test(reply.text), `the person was answered by the farm's model: "${reply.text.slice(0, 120)}"`);
+
+            const report = await h.eval(() => /** @type {any} */ (window).__r1run);
+            h.eq(report.yielded, true, 'the run gave way to the person');
+            h.eq(report.errors.length, 0, 'a yield is not a failure');
+            h.eq(report.cancelled, false, 'and no one pressed Stop');
+            const mid = (await h.graph.state()).parts.find((/** @type {any} */ p) => p.id === ask);
+            h.eq(mid.state, 'stale', 'the cut box is due for a re-run, not in error');
+
+            await h.waitFor(() => (window.LolChat.app.gov.state().foreground === 'idle' ? true : null), { timeout: 30000 });
+            const t0 = Date.now();
+            const again = await h.graph.run();
+            h.eq(again.yielded, false, 'pressed again, the run is not cut');
+            h.eq(again.errors.length, 0, `and ends without an error: ${JSON.stringify(again.errors).slice(0, 200)}`);
+            const done = (await h.graph.state()).parts.find((/** @type {any} */ p) => p.id === ask);
+            h.eq(done.state, 'done', 'the story was written');
+            const story = String(done.value && done.value.data);
+            h.assert(story.split(/\s+/).length > 200 && /Lyon/i.test(story), `a story of the city: ${story.split(/\s+/).length} words`);
+            h.note(`the run gave way, then wrote ${story.split(/\s+/).length} words in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+        },
+    },
+
+    {
+        // A26 and A15 of the archive: the Computer's structured answers do not think unless the toolbar's Think all is
+        // ticked (owner 2026-11-14). The wire is unit-tested (ask.test.mjs, c1-run-think-first); here a model that
+        // thinks by default (gemma4 on Ollama does) shows it in the tokens it spends, reasoning included.
+        name: 'r1-think-all-makes-a-real-model-think-and-unticked-it-answers-at-once',
+        needsFarm: 'real',
+        timeoutMs: 2 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            const model = (await self(h)).backend.alias;
+            await openGraph(h, model);
+            const note = await h.graph.place('note', 40, 40);
+            const ask = await h.graph.place('ask', 320, 40);
+            await h.graph.set(note, { text: 'France' });
+            await h.graph.set(ask, { instruction: 'Name three cities in this country.', model, shape: 'list' });
+            h.eq((await h.graph.wire(note, ask, 'in')).ok, true, 'Note feeds Ask');
+
+            const think = () => h.eval(() => !!(/** @type {any} */ (document.querySelector('#lolcomputer .graph-think-input'))).checked);
+            /** @type {Record<string, number>} */ const tokens = {};
+            for (const want of [false, true]) {
+                // A fresh profile starts unticked with nothing stored; a click writes the preference.
+                if ((await think()) !== want) {
+                    await h.click('#lolcomputer .graph-think-input');
+                    await h.waitFor((w) => window.LolChat.app.repo.kvGet('pref:computeThink', null).then((v) => (v === w ? true : null)), { args: [want] });
+                }
+                h.eq(await think(), want, `Think all is ${want ? 'ticked' : 'unticked'}`);
+                const report = await h.graph.runFrom(ask);
+                h.eq(report.errors.length, 0, JSON.stringify(report.errors).slice(0, 200));
+                const p = (await h.graph.state()).parts.find((/** @type {any} */ x) => x.id === ask);
+                h.eq(p.state, 'done', `the list was written (Think all ${want ? 'ticked' : 'unticked'})`);
+                h.assert(Array.isArray(p.value && p.value.data) ? p.value.data.length >= 3 : true, 'three cities');
+                tokens[want ? 'ticked' : 'unticked'] = Number(p.stats && p.stats.tokens) || 0;
+                tokens[want ? 'tickedCalls' : 'untickedCalls'] = Number(p.stats && p.stats.calls) || 0;
+            }
+            // stats.tokens is the farm's total_tokens (graph/runner.mjs): the same prompt both times, so what the ticked
+            // run spends above the unticked one is its thinking (measured 2026-12-05: 105 and 181-199; the same request
+            // by hand: 30 answer tokens with the off pair, 139 without).
+            h.eq(tokens.untickedCalls, 1, 'one generation unticked');
+            h.eq(tokens.tickedCalls, 1, 'one generation ticked');
+            h.assert(tokens.ticked > tokens.unticked + 30, `ticked, the model thought first: ${JSON.stringify(tokens)}`);
+            h.note(`total tokens unticked ${tokens.unticked}, ticked ${tokens.ticked}`);
+        },
+    },
+
+    {
+        name: 'r1-a-pdf-is-read-by-the-farms-document-reader-text-layer-and-scan',
+        needsFarm: 'real',
+        timeoutMs: 2 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            const snap = await self(h);
+            h.assert(!!(snap.extract && snap.extract.url), 'this farm reads documents (ocr.enabled)');
+            await openComputer(h);
+            await h.waitFor(() => {
+                const f = window.LolComputer.app.farm.get();
+                return f && f.present && f.ocr && f.ocr.url ? true : null;
+            }, { timeout: 15000 });
+
+            // A page with a text layer (32 characters or more: farm/src/pysvc/server.py PDF_MIN_TEXT_CHARS) is read
+            // from it, not by the model. The layer is invisible, so these words can only come from it.
+            const words = 'Pomegranate harvest 4729 in the school orchard';
+            const typed = await readOnFarm(h, 'typed.pdf', makePdf({ text: words }));
+            h.assert(typed.includes(words), `the text layer came back: "${typed.slice(0, 160)}"`);
+
+            // A scan: a page that is only a picture, read by the farm's vision model.
+            const jpeg = await paintJpeg(h, 1200, 400, 'HERON 3871');
+            const scanned = await readOnFarm(h, 'scan.pdf', makePdf({ jpeg: Buffer.from(jpeg.split(',')[1], 'base64'), w: 1200, h: 400 }));
+            h.assert(/3871/.test(scanned) && /heron/i.test(scanned), `the scanned page was read: "${scanned.slice(0, 160)}"`);
+            h.note(`typed: ${typed.length} chars; scan: "${scanned.replace(/\s+/g, ' ').slice(0, 80)}"`);
+        },
+    },
+];

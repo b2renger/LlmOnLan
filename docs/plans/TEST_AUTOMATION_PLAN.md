@@ -1,7 +1,8 @@
 # TEST_AUTOMATION_PLAN: the sessions test the apps; the owner keeps a handful of tests
 
 **Status: approved by the owner, 2026-12-04** (17:42, in the chat: "you should automate tests (unit test, test where
-you actually use the apps, etc) and keep a very short number of human tests for me to do"). Not started. A new
+you actually use the apps, etc) and keep a very short number of human tests for me to do"). Step 1 done and step 2
+started on 2026-12-05 (n° 27). A new
 dependency, or a test hook in the apps' own code (a feed override in `shell/src/main/updater.ts`, Windows Sandbox,
 which needs an administrator and a reboot), still needs the owner's yes for that step.
 
@@ -26,13 +27,23 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 
 ## Steps
 
-1. **Triage the archive (S).** One table in this plan: each test id → *covered* (a suite or the harness checks it:
-   name it), *automate* (which step below), *human* (why no session can), or *drop* (the feature changed or the test
-   is moot). The *human* ones feed HUMAN_TESTS ▸ *Later*.
-2. **The harness against a real farm (M).** The same scenarios, run against a scratch farm (a scratch Ollama with a
-   small vision model, the farm's real plugins) instead of the mock, where the mock hides behaviour: documents and
-   document search (I1–I5), pictures to the coding agent (A33, A34), Blender's "what do you see?" (A31 step 4: Qwen3.6 sees pictures; the portable Blender rig of 2026-11-30), the Trace box (A36 without the panel switch),
-   Plan first (G14), the Computer's runs (A10–A16).
+1. **Triage the archive (S). Done 2026-12-05** (n° 27): the table below. Each of the archive's 178 test headings
+   once (its 168 tests of *Sessions at a glance*, the 4 measurements of its Part 3, Q4, Q5 step 3 and J12–J13 on
+   llama.cpp, and the 6 done of its Part 4); three explorers read it by section, every *covered* name was checked against the list of real test names
+   (the harness's `--list`, the farm, client and Farm app suites) and its substance read in the test. Where a suite
+   covers part of a test, the row is *automate* or *human* for what is left.
+2. **The harness against a real farm (M). Started 2026-12-05:** `node test/chat-harness/run.js --real-farm` runs the
+   scenarios marked `needsFarm: 'real'` against a scratch farm already listening on the slot's ports (slot 0: its
+   `proxy.port` 4009, its `beacon.httpPort` 41987, beacon off), and no other run includes them. The first set,
+   `r1-real-farm.mjs`, 6 scenarios, passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
+   chat through the seat gate, Stop then the next answer, a picture painted in the Computer read by the model, a
+   person's chat cutting a running program which finishes after (FIELD_NOTES 2026-11-16), Think all making the model
+   think (A15, A26), a PDF read from its text layer and a scanned one read by the model. **What the harness cannot reach:** it is the chat-only client (LOL
+   Vibe and the Computer) with a mock coding agent and no Open WebUI, so documents in Open WebUI (I1–I5) go to step 3,
+   and the coding agent on a real model (A33, A34, G2) needs the packaged client (step 3) or a real dsh.
+   Next: the same set against vLLM on a trial root (step 5), fans and the Cap (A12), a farm with a password (D13, D16:
+   the bridge passes no key to a real farm yet).
+
 3. **A release check a session runs before each tag (M).** The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
    document, one coding-agent task, a Computer graph, a farm switch while Open WebUI starts (A28). Its result goes in
@@ -47,6 +58,20 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    server without a change to the app; else a question.
 7. **From then on:** each feature lands with its automated check; HUMAN_TESTS gets a test only for what no session can
    run (devices, other machines, a class, a person's judgement), written short.
+
+## The triage (2026-12-05)
+
+| Verdict | Tests |
+|---|---|
+| **covered** (6) | A24 (`k29-usage-a-reply-and-a-run-are-counted-and-no-words-reach-the-report`, `usage.test.mjs`); A26 (the Think all wire: `ask.test.mjs` *the think box*, `computer-s2`; passed 2026-11-16); J7 (farm: *seat gate: forwards only the routes the farm serves*); O4 (farm: *storage: the folder is the source of truth*, *a .gguf by path is used where it is*, *a model folder by path anywhere in its Linux*); Q1 (farm: *presets: the picks for an RTX PRO 6000 with vLLM*, *presets: the dry run lists exactly what changes*); Q6 (farm: *presets: a setting changed by hand after Apply marks the preset changed*) |
+| **step 2**, the harness on a scratch farm (32) | A2, A3, A4, A7, A8, A9, A10, A11, A12, A14, A15, A16, A22, A25, A29; D3, D13, D14, D16, D17, F3; G2, G4, G5, G6, G7, G8, G10, G12, G13; I3, I7 (the farm side, by script) |
+| **step 3**, the packaged client and farm (26) | A1, A5, A27, A31; B2; C2, C3, C4, C5, C7; D4, D5, D11; G1, G3, G11; I1, I2, I4, I5; J6, J8; K4, K12, K13; Q3 |
+| **step 4**, the Farm app with a scratch `userData` (19) | J5, J18, J20, J22, J23, J24; K1, K2, K3, K10, K11, K14, K16, K17; N1, N2, N3, N4; O5 |
+| **step 5**, vLLM on a trial root (18) | A33, A34; J1, J2, J3, J9, J10, J14, J15, J17, J21; K8, K9, K15; P1; Q2, Q5, Q5 step 3 (the Q tests on a scratch farm with production's model, not on production) |
+| **step 5 with the whole card**, a night's stop and start of the Farm app (2) | J16 (24 people at 128k; its steps 6–7 need a class), Q4 (Nemotron past 64 people) |
+| **step 6**, the client's update from a local feed (1) | C1 |
+| **human** (65) | A6, A13, A17, A18, A19, A20, A21, A23, A28, A30, A32, A35 (T2), A36 (T1), A37 (T3); B1, B3, B4, B5, B6; C6, C8; D1, D2, D6, D7, D8, D9, D10, D12, D15; E1–E4; F1, F2, F4–F11; G9, G14; H1–H4; J4, J19; K5, K6, K7, K18; L1–L4, L5 (T4); M1, M2; N5; O1b. Grouped by setup in HUMAN_TESTS ▸ *Later* |
+| **done or dropped** (9) | Done: O1, O2, O3, J11, J12, J13 (the archive's *Tests of this list*). Dropped: J12 and J13 on llama.cpp (vLLM serves 5–10× the people on this card; done on vLLM), Q7 (putting production back: moot once the Q tests run on a scratch farm) |
 
 ## Not in this plan
 

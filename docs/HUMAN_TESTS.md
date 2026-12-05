@@ -56,12 +56,21 @@ the panel's sentence here: a session reads the rest over the network.
 
 ## Later: only with people or machines a session does not have
 
-One line each; the steps are in the archive, and a session writes the test here, short, when its time comes.
-- A class at once: 10 or more laptops on one farm (archive J16, F11).
-- Mac and Linux laptops: install, first start, update (E1–E4).
-- A fresh Windows laptop, offline at its first start, behind a proxy (B1–B6).
-- The Computer's devices: a microphone in a noisy room, a camera, speakers, a DMX light, a board on USB (F1–F10).
-- Home Assistant on the office Green (archive H1–H4).
-- Two laptops: a project shared, a farm with a password, two farms in a room (D1–D17).
-- Reboots: launch at login on the PRO 6000 and the Spark (M1, M2).
-- The K test box and the 4070/4080 cards (K1–K18).
+One line each, with the archive's ids; the steps are in the archive, and a session writes the test here, short, when
+its time comes. The rest of the archive is checked by the suites or goes to the sessions
+([TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md) ▸ *The triage*).
+- A class: 10 or more laptops on one farm, students' judgement of Plan first (J4, J16 steps 6–7, F11, G14).
+- Mac and Linux: install, first start, update, the Mac's prompts, a Mac farm (E1–E4, C8, N5).
+- A fresh or second Windows laptop: first start offline, behind a proxy, a download cut, a USB stick pulled (B1,
+  B3–B6, C6, A23).
+- Two laptops or another network: seats between people, a share opened elsewhere, another subnet, Wi-Fi roaming, a
+  room with two farms (D1, D2, D6–D10, D12, D15, A28).
+- Devices: a microphone (quiet and noisy rooms, French), a camera, speakers, a DMX light, a board on USB and on Wi-Fi,
+  the browser's microphone prompt (A18, A19, A21, F1, F2, F4–F10).
+- Home Assistant on the office Green (H1–H4).
+- The Spark: the AppImage, vLLM, llama.cpp, Model storage, a reboot (L1–L4, M2).
+- Other machines: the 4070 and 4080 cards, a PC with no NVIDIA GPU, a fresh Blackwell PC, the oldest office laptop, a
+  ComfyQ box (K5–K7, K18, A17, A20).
+- The PRO 6000 rebooted, launch at login (M1).
+- Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
+  your files on F: (O1b).

@@ -276,6 +276,7 @@ node test/chat-lint.js                   # static rules for renderer/chat/** (ev
 node test/chat-scope.js                  # the LOL Vibe phase's allowlist, not a gate today: it flags any farm, main or root change by design
 node test/asar-probe.js                  # ES modules still load from a packed app.asar under the CSP
 node test/chat-harness/run.js --slot N   # chat-only Electron over CDP against a NON-beaconing mock-farm.js
+node test/chat-harness/run.js --real-farm # the same against a real scratch farm on slot 0's ports (test/chat/README.md)
 ```
 
 ### Legacy E2E (the real app, a spare box only)

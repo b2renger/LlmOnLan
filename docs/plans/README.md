@@ -53,7 +53,8 @@ file stays the whole list.
 vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS). Every session, in this order:
 
 1. **Qwen4 on the farm's vLLM, as soon as a vLLM release serves it.** First, 5 minutes: vLLM's releases and PR #71659
-   (*[Model] Add Qwen4 MoE*, still open on 2026-12-04 at 16:26; the latest release v0.34.0), and Qwen4's checkpoints
+   (*[Model] Add Qwen4 MoE*: **merged 2026-12-04 17:23 UTC, not in v0.35.0rc1**, so likely first in v0.36.0;
+   [TOOL_UPDATES_2026-12-05](../research/TOOL_UPDATES_2026-12-05.md)), and Qwen4's checkpoints
    for vLLM on the Hub (NVFP4, FP8). **When a release carries it, it is the session's objective:** a trial root (the
    skill `lol-scratch-farm`; `docs/spike/runs/trial_serve.sh`, never production's `~/lol-vllm`), Qwen4-35B-A3B served
    beside the live farm, then what every default model was measured on: the gate's 28 items, people at once at 64k and
@@ -61,8 +62,9 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    section, [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md) its verdict, and a plan for Qwen4 as the PRO 6000's
    default waits for the owner's yes. Until a release: no Docker (the owner, 11:16); a nightly wheel only with the
    owner's yes. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
-2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42): step 1, the archive's triage, then
-   step 2, the harness against a scratch farm. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
+2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42): step 1, the archive's triage
+   (**done 2026-12-05**, the plan's table), then step 2, the harness against a scratch farm (**started 2026-12-05**:
+   `run.js --real-farm` and `r1-real-farm.mjs`, 6 scenarios). *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
    matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
 3. Then *2. Next*'s approvals of 2026-12-04 16:57 (llama.cpp b12973's trial, the dsh 0.2.x plan, the plan for the lone
    `justification`), then the rest of this list.

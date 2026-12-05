@@ -9,6 +9,56 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (02:00–02:30) — The archive's 178 tests triaged; the harness against a real farm (`--real-farm`, 6 scenarios pass); the Qwen4 watch (night n° 27)
+
+**Qwen4 first (plans ▸ 1. Now):** vLLM's PR #71659 merged 2026-12-04 17:23 UTC, but v0.35.0rc1 (17:25, branch
+`releases/v0.35.0`) does not carry it: its `registry.py` names no `Qwen4Moe`, `main`'s does. No release serves Qwen4,
+the no-nightly default stands, so the night took the next item: TEST_AUTOMATION_PLAN steps 1–2.
+[TOOL_UPDATES_2026-12-05](research/TOOL_UPDATES_2026-12-05.md) has the rest (SGLang 1.0.0 registers only
+`Qwen4ExpForConditionalGeneration`; no new checkpoint from the publishers we serve).
+
+**Step 1, the triage.** The archive's 178 headings were read by three Haiku explorers (A; B–I; J–Q), and the six done
+tests after line 3196 by the session. Every *covered* name was checked against a list of the real test names (the
+harness's `--list`, `farm/test/run.js`'s titles, the client and Farm app suites: 2,934 lines in the scratch folder),
+all 12 found, and the substance read for the two least obvious (A26: the Think all wire is `ask.test.mjs`'s *the think
+box* tests; J7: the farm test refuses both crafted routes). The session moved some explorer verdicts: a "laptop" that
+is only a client is a session's client (J2, J9, J14, J15, J21 → step 5), the Q tests run on a scratch farm with
+production's model rather than on production (Q7, putting production back, dropped), J16 and Q4 need the whole card (a
+night's stop and start). Result in the plan: covered 6, step 2 32, step 3 26, step 4 19, step 5 18, the whole card 2,
+step 6 1, human 65, done or dropped 9. HUMAN_TESTS ▸ *Later* regrouped to hold exactly the human ids (a script
+expanded both and compared: no id missing, none extra; it cannot read `O1b`, checked by eye). The old Later lines
+named whole sections (K1–K18, D1–D17) where only 4 and 9 tests need people or machines.
+
+**Step 2, the harness against a real farm.** `run.js --real-farm` (no mock; the slot's `/lol/self` must answer and
+name the slot's proxy port, else it aborts; only `needsFarm: 'real'` scenarios run, and no other run includes them:
+the ordinary `--list` is still 430). A scratch farm in the session's scratch folder: beacon off, gate 4009, `/lol/self`
+41987, LiteLLM 4291, OCR 8990 (the dev checkout's `farm/.extract` venv, current, so nothing installed), every port on
+127.0.0.1 (checked with `Get-NetTCPConnection`); a scratch Ollama v0.40.21 on 11500 with gemma4:12b copied, read only,
+from the farm's store (7 blobs, each checked against its digest). `r1-real-farm.mjs`, 4 scenarios, **4 passed** (02:14,
+25 s in all): a chat answered *yellow* through the seat gate (72 tok, 167.8 tok/s, first token 4.68 s; seat 1 of 2);
+Stop after the line *12* of a count to 600 (43 characters kept, status *aborted*), then the next question answered in
+0.9 s; a picture painted in the Computer (red | blue halves) read by the model ("Red and blue"); a PDF read by the
+farm's document reader. **Found while writing it:** the first typed PDF (24 characters) went to the vision model,
+not its text layer (farm log `1 vision · 24 chars`): `server.py` treats a page under `PDF_MIN_TEXT_CHARS = 32` as a
+scan. The scenario now uses 46 characters of **invisible** text (render mode 3, an OCR'd PDF's layer), so only the
+text layer can return them; the log then said `1 text · 46 chars · 0.0s`, and the scanned page `1 vision`, read
+*HERON 3871*.
+
+**Two more (02:22–02:28), then the six together: 6 passed** (`r1-run7`, 26 s). A person's chat cuts a running program
+(the owner's question of 2026-11-16, FIELD_NOTES): a 600-word story in a Computer run, a question sent mid-run and
+answered *blue*, the run reports `yielded`, no error, the Ask box *stale*; pressed again it wrote 619 words in 15.2 s.
+Think all on a model that thinks by default (gemma4 on Ollama: by hand, 139 answer tokens with nothing sent and 30 with
+the client's off pair): one generation each, total tokens 105 unticked and 181–239 ticked. A first run failed on the
+scenario's own wait (a fresh profile stores no Think all preference until a click: `null`, not `false`), fixed in the
+scenario. `stats.tokens` is the farm's `total_tokens` (`graph/runner.mjs:634`), prompt included, which is why 105 and
+not 30. And `--real-farm` on a slot with no farm aborts before Electron starts.
+
+**The suites with the new `run.js`:** the whole ordinary harness on slot 1, **430 passed, 0 failed** (02:18–02:35; the
+default `--list` still 430 of now 445, the r1 set and the perf group left out); client `npm run test:chat` **2036
+passed, 0 failed, 1 skipped**, lint 0 violations. Not run: the farm and Farm app suites (nothing of theirs changed).
+
+---
+
 ## 2026-12-04 (17:40–17:50) — Client v0.2.25 verified; J24 passed on the PRO 6000; HUMAN_TESTS cut to the owner's few tests; the order: Qwen4 on vLLM, then automated tests (by day)
 
 - **Client v0.2.25:** CI's six jobs green by 17:40; 27 files with the same names as v0.2.24's; `/releases/latest` =
