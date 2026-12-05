@@ -41,6 +41,10 @@ new pin's source and on one box:
   loader reads;
 - the pinned dependencies the build substitutes (onnxruntime 1.23.2 for darwin-x64) still install;
 - a `DATA_DIR` of the old pin upgrades (its migrations run, a chat and a user setting survive);
+- `alembic.ini`'s `prepend_sys_path` (`..` at 0.13.3): its migrations put it first on `sys.path`, relative to the
+  working folder, so `sidecar.ts` starts Open WebUI in `<userData>/logs`, whose parent is the client's own. A new
+  relative entry needs that folder again (the release check plants an `h2.py` in the client's working folder's parent
+  and fails if Open WebUI imports it);
 - whether `OPENAI_API_CONFIGS` / `OLLAMA_API_CONFIGS` are parsed from env (the shell sets neither; §2's note);
 - `RAG_SYSTEM_CONTEXT` still keeps an attached document in the system message, the same each turn:
   `bash docs/spike/runs/owui_doc_check.sh <the new pin's open-webui executable> <an empty folder>` prints `PASS` (about

@@ -85,9 +85,17 @@ async function main() {
     delete env.LOL_ENDPOINT;
     // --keep: the client must outlive this script, so it is detached and its output not piped here (a piped child died
     // with the script, 2026-12-05).
+    // Its working folder is <root>/work, and beside it an h2.py that leaves a trace when imported. Open WebUI's
+    // migrations put a relative '..' first on its sys.path (its alembic.ini): an Open WebUI started in the client's own
+    // working folder imported a stray h2.py from that folder's parent and never came up (2026-12-05; sidecar.ts gives it
+    // a folder of its own). The trace only: httpcore takes an h2 that fails to import as no HTTP/2, so Open WebUI goes
+    // on. Whatever lands in work/ was meant for a folder of its own (see the click on the chosen farm below).
+    const work = path.join(root, 'work');
+    fs.mkdirSync(work);
+    fs.writeFileSync(path.join(root, 'h2.py'), 'open(__file__ + ".imported", "w").close()\n');
     const child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], KEEP
-        ? { env, stdio: 'ignore', detached: true, windowsHide: true }
-        : { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+        ? { env, cwd: work, stdio: 'ignore', detached: true, windowsHide: true }
+        : { env, cwd: work, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let out = '';
     if (KEEP) child.unref();
     else { child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; }); }
@@ -111,6 +119,10 @@ async function main() {
             throw new Error(`timed out waiting for ${what}: ${JSON.stringify(last)}`);
         };
         log(`window up (${result.windowS} s)`);
+        // A person clicks the farm already chosen while the window opens, before Open WebUI's first start. Until
+        // 2026-12-05 that started Open WebUI with no data folder (sidecar.ts repoint): its markers landed in the working
+        // folder. Checked at the end, in work/.
+        await ev(`window.lol.selectFarm(${JSON.stringify(snap.id)})`);
         if (snap2) {
             // A28: while Open WebUI makes its first start on farm A, a person chooses farm B. The rule since the class
             // (OWUI_START_PLAN): nothing kills a first start; Open WebUI ends up ready on B, never in error.
@@ -232,6 +244,9 @@ async function main() {
         result.computerOk = comp.state === 'done' && /france/i.test(comp.value || '');
         if (!result.computerOk) result.errors.push(`Computer: ${JSON.stringify(comp)}`);
         log(`Computer: ${comp.state} "${comp.value}" (${result.computerS} s)`);
+        const stray = fs.readdirSync(work);
+        if (stray.length) result.errors.push(`written in the client's working folder (an Open WebUI start with no data folder?): ${stray.join(', ')}`);
+        if (fs.existsSync(path.join(root, 'h2.py.imported'))) result.errors.push('Open WebUI imported h2.py from the parent of the client\'s working folder');
     } catch (e) {
         result.errors.push(String(e && e.message ? e.message : e));
     } finally {

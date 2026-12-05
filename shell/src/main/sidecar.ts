@@ -301,7 +301,15 @@ export class SidecarSupervisor extends EventEmitter {
         console.log(`[sidecar] spawning (${source}): ${command} ${fullArgs.join(' ')}  DATA_DIR=${this.dataDir} endpoint=${this.endpoint}`);
         owuiLog([`--- start: Open WebUI ${bundledOwuiVersion()}, farm ${this.endpoint}${fs.existsSync(marker) ? ', first start on this folder' : ''}`]);
 
+        // Its own working folder. Open WebUI's migrations put a relative '..' first on its sys.path (its alembic.ini:
+        // prepend_sys_path = ..), so every module it imports after them is looked up first in the parent of its working
+        // folder. That was the client's (the install folder, '/', a terminal's): a stray h2.py there kept Open WebUI
+        // from starting (2026-12-05), and a student's random.py would shadow Python's. In <userData>/logs, '..' is
+        // <userData>, the client's own folder, which holds no Python.
+        const cwd = path.join(app.getPath('userData'), 'logs');
+        try { fs.mkdirSync(cwd, { recursive: true }); } catch { /* the spawn says so */ }
         const child = spawn(command, fullArgs, {
+            cwd,
             windowsHide: true,
             detached: process.platform !== 'win32',
             env,
@@ -390,6 +398,10 @@ export class SidecarSupervisor extends EventEmitter {
     // (config-bridge). Model + searxng are in the change check so switching either
     // on the farm (same endpoint) still restarts to re-apply.
     async repoint(endpoint: string | null, apiKey: string | null = null, defaultModel: string | null = null, searxngUrl: string | null = null, tts: { url: string; voice: string; model: string } | null = null, extract: { url: string; key: string } | null = null, contextPerSlot: number | null = null, embed: FarmEmbed | null = null, stt: FarmStt | null = null): Promise<void> {
+        // Never started yet (index.ts's boot is still downloading Open WebUI or waiting for a first farm): nothing to
+        // move, and a start from here has no data folder (DATA_DIR '' is the working folder; a farm clicked 0.4 s after
+        // the window did it, 2026-12-05). The boot's start reads the farm chosen from the settings connectTo saved.
+        if (!this.dataDir) return;
         if (endpoint === this.endpoint && apiKey === this.apiKey && defaultModel === this.defaultModel
             && searxngUrl === this.searxngUrl && JSON.stringify(tts) === JSON.stringify(this.tts)
             && JSON.stringify(extract) === JSON.stringify(this.extract)

@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (04:56–05:21) — Two client bugs the release check found: a farm clicked before Open WebUI's first start, and Open WebUI importing from beside the client's working folder (night n° 27)
+
+- **Found:** after the 04:47 run, `shell/lol-owui-first-start` and `shell/lol-owui-version`: the sidecar's markers, in
+  the folder the client was started from. That run chose a farm 0.4 s after the window, before the boot had started
+  Open WebUI. `select-farm` calls `connectTo` with no `booted` guard (discovery's path has one), and `repoint` on a
+  supervisor never started went to `start({ dataDir: this.dataDir })` with `dataDir ''`: the markers in the working
+  folder, Open WebUI with `DATA_DIR ''` (its working folder too). The boot's start killed it a moment later. A person
+  can do it in the whole first-run download (minutes) or the 4.5 s wait for a first farm.
+  **Fix** (sidecar.ts `repoint`): a supervisor never started starts nothing; the boot's start reads the farm chosen
+  from what `connectTo` saved (`lastEndpoint` during the download; `chooseActive` honours the pin in
+  `waitForFirstFarm`). **Test:** `shell-main` *a farm chosen before Open WebUI ever started starts nothing*, failing
+  before the fix (`dataDir ""`); test:chat 2038 passed, 0 failed.
+- **Found while checking it end to end** (the client started from the scratch root): Open WebUI never came up,
+  `FileNotFoundError` from `%TEMP%\h2.py`, a session's edit script of 2026-09-15 left in `%TEMP%` (not this session's;
+  left there). Open WebUI 0.13.3's `alembic.ini` says `prepend_sys_path = ..`: its migrations put a relative `..` first
+  on `sys.path`, so every module it imports after them is looked up first in the parent of its working folder, which
+  was the client's (an installed client: its install folder, `/` on a Mac, a terminal's folder for an AppImage). Probed
+  with the bundled Python alone (`launcher.py serve` from a scratch folder, an `h2.py` above it recording `sys.path`:
+  `'..'` first). **Fix** (sidecar.ts spawn): Open WebUI's working folder is `<userData>/logs`, whose parent is the
+  client's own folder. Open WebUI writes nothing there (its only file in a working folder is `.webui_secret_key`, and
+  the shell sets `WEBUI_SECRET_KEY`).
+- **The release check** now starts the client in `<root>/work` with an `h2.py` above it that leaves a trace when
+  imported (httpcore takes an `h2` that fails to import as no HTTP/2: a planted file that raised `ImportError` was
+  swallowed, and the first try passed for nothing), clicks the chosen farm as the window opens, and fails on anything
+  written in `work/` or on the trace. **Seen failing for each cause:** the build without the `cwd` fix, *Open WebUI
+  imported h2.py from the parent of the client's working folder* (28 s); the build with the `repoint` guard switched
+  off, *written in the client's working folder: lol-owui-first-start, lol-owui-version*. With both fixes, with
+  `--farm2`: passed, A28 ready on B in 31 s, the two starts as before, nothing left behind.
+- Docs: owui-contract (Lifecycle), INTEGRATION_BRIEF (the pin-bump list: `prepend_sys_path`), release.md. The markers
+  of 04:47 removed from `shell/`.
+
+---
+
 ## 2026-12-05 (04:44–04:55) — The release check chooses a second farm during Open WebUI's first start (archive A28, steps 1–3) (night n° 27)
 
 - **`--farm2 <port>`** in `shell/test/release-check/run.js`: a second scratch farm (`n27/farm-b`, its own copy of

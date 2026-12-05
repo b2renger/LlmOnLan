@@ -2579,6 +2579,21 @@ export default (test) => {
     assert.equal(stops.length, 1, 'once Open WebUI runs, a repoint restarts it as before');
   });
 
+  test('a farm chosen before Open WebUI ever started starts nothing (it had no data folder: the working folder)', async () => {
+    // Seen 2026-12-05 (the release check, a farm clicked 0.4 s after the window): select-farm → connectTo → repoint on a
+    // supervisor the boot had not started yet (the first run's download, the wait for a first farm) started Open WebUI
+    // with dataDir '' — its markers written in the working folder, DATA_DIR '' resolved there by Open WebUI.
+    const sup = new SidecarSupervisor();
+    sup.on('state', () => {});
+    const stops = [], starts = [];
+    sup.stop = async () => { stops.push(1); };
+    sup.start = async (/** @type {any} */ o) => { starts.push(o); };
+    await sup.repoint('http://10.0.0.6:4000/v1', null, 'b', null, null, null, 65536, null, null);
+    assert.equal(starts.length, 0, `a repoint before the first start started Open WebUI with dataDir ${JSON.stringify(starts[0] && starts[0].dataDir)}`);
+    assert.equal(stops.length, 0);
+    assert.equal(sup.getState().status, 'idle', 'nothing to say before the boot starts it');
+  });
+
   test('OWUI_START_PLAN 4: owui.log keeps a whole start, then only what is not INFO', () => {
     const sup = new SidecarSupervisor();
     const file = path.join(USER_DATA, 'logs', 'owui.log');
