@@ -39,7 +39,15 @@ farm's, a chat answers *Yellow*, and a PDF uploaded to it is read by the farm's 
 /process`, 68 characters by text layer) and a question about it answers *7351* with a citation. In the script: **the
 check passes in 27 s** with all five (04:35), nothing left. `--keep` fixed: a kept client died with the script (its
 output was piped to it), and left its profile, cleaned by hand (the junction unlinked first, the sidecar intact); it
-is now detached. Left for step 3: one coding-agent task, A28's farm switch, the Farm app's own `resources/farm`.
+is now detached.
+
+**Then (04:37–04:40), one coding-agent task** (archive G2): a new chat bound to a new project from the panel, *Create the
+file index.html containing exactly: <h1>hello</h1>*, on the farm's gemma4:12b, the agent on the runtime
+`build-runtime.mjs` built (`LOL_DSH_DIR`; skipped with a note where none is built): the served `index.html` is
+`<h1>hello</h1>`, 3.1 s. A first run failed on a race of the script's: at Open WebUI ready its page signs in too, both
+make the one user, and the loser gets a 503 (Open WebUI's log: `insert_new_auth` twice); the script now retries. **All
+six checks passed twice, 25–27 s** (04:38, 04:40), nothing left (no client, no agent runtime process, no profile).
+Left for step 3: A28's farm switch while Open WebUI starts, and the farm from the Farm app's own `resources/farm`.
 
 ---
 

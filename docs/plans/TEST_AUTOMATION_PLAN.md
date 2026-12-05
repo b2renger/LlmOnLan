@@ -48,8 +48,8 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 
 3. **A release check a session runs before each tag (M). Started 2026-12-05:** `shell/test/release-check/run.js` (the
    packaged client, a sealed scratch profile, a scratch farm: Open WebUI ready, a chat in it and a PDF it hands to the
-   farm's reader, a LOL Vibe answer, a Computer run; `docs/context/release.md`). Left: one coding-agent task (its
-   runtime), A28's farm switch, and the farm from the Farm app's own `resources/farm`. The packaged client unpacked (`electron-builder --dir`)
+   farm's reader, a LOL Vibe answer, one coding-agent task (the runtime `build-runtime.mjs` built), a Computer run;
+   `docs/context/release.md`). Left: A28's farm switch, and the farm from the Farm app's own `resources/farm`. The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
    document, one coding-agent task, a Computer graph, a farm switch while Open WebUI starts (A28). Its result goes in
    the release's DEVLOG entry, in place of a person's first look.

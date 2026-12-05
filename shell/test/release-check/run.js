@@ -70,6 +70,11 @@ async function main() {
     execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
 
     const env = { ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199' };
+    // The coding agent's runtime: a person's client downloads it on first use (CI's dsh-runtime asset); here the one
+    // shell/dsh/build-runtime.mjs built, when there is one (studio.ts resolveRuntime reads LOL_DSH_DIR).
+    const runtime = process.env.LOL_DSH_DIR || path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
+    const hasRuntime = fs.existsSync(path.join(runtime, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js'));
+    if (hasRuntime) env.LOL_DSH_DIR = runtime;
     delete env.ELECTRON_RUN_AS_NODE;
     delete env.LOL_ENDPOINT;
     // --keep: the client must outlive this script, so it is detached and its output not piped here (a piped child died
@@ -80,7 +85,7 @@ async function main() {
     let out = '';
     if (KEEP) child.unref();
     else { child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; }); }
-    const result = { version: require(path.join(SHELL, 'package.json')).version, windowS: null, owuiReadyS: null, owuiHealth: null, owuiModels: null, owuiChat: null, owuiDocChat: null, chatS: null, chatText: null, computerS: null, computerOk: null, errors: [] };
+    const result = { version: require(path.join(SHELL, 'package.json')).version, windowS: null, owuiReadyS: null, owuiHealth: null, owuiModels: null, owuiChat: null, owuiDocChat: null, chatS: null, chatText: null, computerS: null, computerOk: null, agentS: null, agentFile: null, errors: [], notes: [] };
     let cdp = null;
     try {
         cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
@@ -111,7 +116,15 @@ async function main() {
         // and a PDF it hands to the farm's document reader, then a question about it.
         if (!owuiUrl) result.errors.push(`Open WebUI: no address in the shell's state ${JSON.stringify(sc).slice(0, 120)}`);
         else {
-            const tok = (await (await fetch(`${owuiUrl}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) })).json()).token;
+            // Its page signs in at the same moment on a first start, both making the one user: the loser gets a 503 (seen
+            // 2026-12-05). A few tries, then a plain error.
+            let tok = null;
+            for (let i = 0; i < 20 && !tok; i++) {
+                const r = await fetch(`${owuiUrl}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) });
+                tok = r.ok ? (await r.json()).token : null;
+                if (!tok) await sleep(1000);
+            }
+            if (!tok) throw new Error('Open WebUI: its sign-in with no password gave no token in 20 s');
             const auth = { authorization: `Bearer ${tok}` };
             const models = await (await fetch(`${owuiUrl}/api/models`, { headers: auth })).json();
             result.owuiModels = (models.data || models || []).map((m) => m.id);
@@ -145,6 +158,23 @@ async function main() {
         result.chatText = reply.text.trim().slice(0, 80);
         if (reply.status !== 'done' || !/yellow/i.test(reply.text)) result.errors.push(`LOL Vibe: ${reply.status} "${result.chatText}"`);
         log(`LOL Vibe answered in ${result.chatS} s: ${result.chatText}`);
+        // The coding agent (archive G2): a new chat bound to a new project, one task on the farm's model, the file served.
+        if (!hasRuntime) result.notes.push(`no coding-agent runtime at ${runtime} (node shell/dsh/build-runtime.mjs): the agent's task not run`);
+        else {
+            await ev(`(() => { document.getElementById('chat-new').click(); window.LolChat.app.work.open('project'); return true; })()`);
+            await until('the new project form', `!!document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') || null`, 20000);
+            await ev(`(() => { const i = document.querySelector('#lolchat .chat-proj-name-in'); i.value = 'releasecheck'; document.querySelector('#lolchat .chat-proj-new').requestSubmit(); return true; })()`);
+            const bound = await until('the project bound to the chat', `(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId && s.serveUrl ? { id: s.projectId, url: s.serveUrl } : null; })()`, 20000);
+            const rows = await ev(`document.querySelectorAll('.chat-msg.assistant').length`);
+            const startedAt = Date.now();
+            await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Create the file index.html containing exactly: <h1>hello</h1>'); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+            const turn = await until('the agent\'s turn', `(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); if (rs.length <= ${rows}) return null; const r = rs[rs.length - 1]; const st = r.getAttribute('data-status'); return st && st !== 'streaming' ? { status: st, text: (r.querySelector('.chat-body') || r).textContent.trim().slice(0, 120) } : null; })()`, 300000);
+            result.agentS = Number(((Date.now() - startedAt) / 1000).toFixed(1));
+            const page = await fetch(`${bound.url}index.html`).then((r) => (r.ok ? r.text() : `HTTP ${r.status}`)).catch((e) => String(e.message));
+            result.agentFile = String(page).trim().slice(0, 80);
+            if (!/<h1>\s*hello\s*<\/h1>/i.test(page)) result.errors.push(`coding agent (${turn.status}, ${result.agentS} s): index.html is "${result.agentFile}"; the turn said "${turn.text}"`);
+            log(`coding agent: ${turn.status} in ${result.agentS} s, index.html "${result.agentFile}"`);
+        }
         // The Computer: a Text box into an Instruction, run on the farm.
         await ev(`document.getElementById('view-computer').click(), true`);
         await until('the Computer', `!!(window.LolComputer && window.LolComputer.debug && window.LolComputer.debug.computer.docId()) || null`, 60000);
