@@ -72,6 +72,18 @@ async function main() {
         manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : [])], selectedFarmId: snap.id,
         knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}) },
     }, null, 2));
+    // The client opened again by its own relaunch (A28's quit, below) is no child of this script: found by its profile
+    // in its command line (its own processes carry --type=), stopped at the end like the first.
+    let relaunched = null;
+    const mainPid = () => {
+        try {
+            return execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-CimInstance Win32_Process -Filter "Name='LlmOnLan.exe'" | Where-Object { $_.CommandLine -like '*${path.basename(root)}*' -and $_.CommandLine -notlike '*--type=*' } | Select-Object -First 1).ProcessId`]).toString().trim() || null;
+        } catch { return null; }
+    };
+    // The client's own log of Open WebUI's starts (sidecar.ts owuiLog): '--- start: Open WebUI <v>, farm <url>[, first
+    // start on this folder]'.
+    const owuiStarts = () => (() => { try { return fs.readFileSync(path.join(ud, 'logs', 'owui.log'), 'utf8'); } catch { return ''; } })()
+        .split('\n').filter((l) => l.includes('--- start:')).map((l) => l.replace(/^\S+ --- start: /, ''));
     const junction = path.join(ud, 'sidecar');
     execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
 
@@ -123,6 +135,24 @@ async function main() {
         // 2026-12-05 that started Open WebUI with no data folder (sidecar.ts repoint): its markers landed in the working
         // folder. Checked at the end, in work/.
         await ev(`window.lol.selectFarm(${JSON.stringify(snap.id)})`);
+        // A28 step 4: the app quit while Open WebUI makes its first start, as soon as its database appears, and opened
+        // again. The quit is the app's own relaunch (quitConfirmed, app.quit, before-quit stops Open WebUI mid-start, then
+        // the same arguments again): a person's Quit asks first in a native dialog CDP cannot answer, and does the same
+        // after it. The next start sets the unfinished database aside (sidecar.ts setAsideUnfinishedDb) and makes a
+        // first start again.
+        const owuiData = path.join(ud, 'owui-data');
+        for (let i = 0; i < 600 && !fs.existsSync(path.join(owuiData, 'webui.db')); i++) await sleep(100);
+        if (!fs.existsSync(path.join(owuiData, 'webui.db'))) throw new Error('A28 quit: no webui.db 60 s into the first start');
+        const quitWhile = await ev('window.lol.getSidecarState().then((s) => s && s.status)');
+        if (quitWhile !== 'starting') result.errors.push(`A28 quit: Open WebUI was already ${quitWhile} when its database appeared`);
+        await ev('window.lol.relaunch()').catch(() => null);   // the page may go before it answers
+        try { cdp.close(); } catch { /* closed by the quit */ }
+        for (let i = 0; i < 120 && child.exitCode === null; i++) await sleep(250);
+        if (child.exitCode === null) throw new Error('A28 quit: the client did not quit in 30 s');
+        cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
+        relaunched = mainPid();
+        result.quit = { whileStatus: quitWhile, reopenedS: Number(sec()), pid: relaunched };
+        log(`A28 quit: quit while Open WebUI was ${quitWhile} and its database there; open again (${result.quit.reopenedS} s, pid ${relaunched})`);
         if (snap2) {
             // A28: while Open WebUI makes its first start on farm A, a person chooses farm B. The rule since the class
             // (OWUI_START_PLAN): nothing kills a first start; Open WebUI ends up ready on B, never in error.
@@ -148,12 +178,12 @@ async function main() {
             // The switch waited for the first start (sidecar.ts applyDeferred), it did not kill it: a first start that
             // ended removed its marker, so the start on B is not "a first start" again (a killed one leaves its database
             // set aside, and the next start is a first start once more). The client's own log of its starts says which.
-            const starts = (() => { try { return fs.readFileSync(path.join(ud, 'logs', 'owui.log'), 'utf8'); } catch { return ''; } })()
-                .split('\n').filter((l) => l.includes('--- start:'));
-            result.switch.starts = starts.map((l) => l.replace(/^\S+ --- start: /, ''));
-            const firstOnA = starts[0] && starts[0].includes(`:${snap.proxyPort}/`) && starts[0].includes('first start on this folder');
-            const thenOnB = starts[1] && starts[1].includes(`:${snap2.proxyPort}/`) && !starts[1].includes('first start on this folder');
-            if (onB && !(starts.length === 2 && firstOnA && thenOnB)) result.errors.push(`A28: the first start did not end before the switch: ${JSON.stringify(result.switch.starts)}`);
+            // (The start the quit cut comes first: these are the two after it.)
+            const starts = owuiStarts();
+            result.switch.starts = starts;
+            const firstOnA = starts[1] && starts[1].includes(`:${snap.proxyPort}/`) && starts[1].includes('first start on this folder');
+            const thenOnB = starts[2] && starts[2].includes(`:${snap2.proxyPort}/`) && !starts[2].includes('first start on this folder');
+            if (onB && !(starts.length === 3 && firstOnA && thenOnB)) result.errors.push(`A28: the first start did not end before the switch: ${JSON.stringify(starts)}`);
             log(`A28: farm B chosen while Open WebUI was ${at}; then ${seen.join(' → ')}${onB ? `; ready on B (${result.switch.readyOnBS} s)` : ''}`);
         }
         // Open WebUI: the shell's own state, then its health on the port it was given.
@@ -162,6 +192,15 @@ async function main() {
         const owuiUrl = sc.url || (sc.port ? `http://127.0.0.1:${sc.port}` : null);
         if (owuiUrl) { try { result.owuiHealth = (await fetch(`${owuiUrl}/health`)).status; } catch (e) { result.owuiHealth = String(e.message); } }
         log(`Open WebUI ready (${result.owuiReadyS} s), health ${result.owuiHealth}`);
+        // A28 step 4's result: the cut database in interrupted-<time>/, the start after the quit a first start again (no
+        // half-built database taken for a finished one), and step 5's: no request line in the log of its starts.
+        const aside = fs.readdirSync(owuiData).filter((n) => n.startsWith('interrupted-'));
+        const starts = owuiStarts();
+        result.quit.aside = aside;
+        if (aside.length !== 1 || !fs.existsSync(path.join(owuiData, aside[0], 'webui.db'))) result.errors.push(`A28 quit: no interrupted-… folder holding the cut webui.db (${JSON.stringify(aside)})`);
+        if (!(starts[0] || '').includes('first start on this folder') || !(starts[1] || '').includes('first start on this folder')) result.errors.push(`A28 quit: the start after the quit is no first start: ${JSON.stringify(starts)}`);
+        if (/POST \/api\//.test(fs.readFileSync(path.join(ud, 'logs', 'owui.log'), 'utf8'))) result.errors.push('owui.log holds a request line (POST /api/)');
+        log(`A28 quit: set aside in ${aside.join(', ') || 'nothing'}; starts ${JSON.stringify(starts)}`);
         // Inside Open WebUI, through its own API (no login: WEBUI_AUTH=false, so its own sign-in with no password gives the
         // token its page uses; Node sends no Origin, which its CORS rule is about): the farm's model in its list, a chat,
         // and a PDF it hands to the farm's document reader, then a question about it.
@@ -256,11 +295,16 @@ async function main() {
             // unlinked BEFORE the profile goes, so the released sidecar it points to is never touched.
             try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }
             for (let i = 0; i < 40 && child.exitCode === null; i++) await sleep(250);
+            const again = relaunched || mainPid();   // the reopened client, also when the quit step failed half-way
+            if (again) {
+                try { execFileSync('taskkill', ['/PID', String(again), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }
+                for (let i = 0; i < 40 && mainPid(); i++) await sleep(250);
+            }
             try { fs.rmdirSync(junction); } catch (e) { result.errors.push(`junction not removed: ${e.message}`); }
             if (!fs.existsSync(path.join(SIDECAR, 'launcher.py'))) result.errors.push('THE RELEASED SIDECAR LOST ITS FILES');
             if (!fs.existsSync(junction)) { try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* a file still held */ } }
         } else {
-            log(`--keep: the client runs (pid ${child.pid}), CDP ${CDP}, profile ${ud}`);
+            log(`--keep: the client runs (pid ${relaunched || child.pid}), CDP ${CDP}, profile ${ud}`);
         }
     }
     console.log(JSON.stringify(result, null, 1));

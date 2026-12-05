@@ -34,9 +34,10 @@ Release flow (in `shell/`):
   task (the runtime `shell/dsh/build-runtime.mjs` built) and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
-  first start (HUMAN_TESTS archive A28, steps 1–3). It also clicks the chosen farm as the window opens, and fails if the
-  client writes in its working folder or Open WebUI imports a module from that folder's parent. Its result goes in the
-  release's DEVLOG entry, before the owner's tests.
+  first start (HUMAN_TESTS archive A28, steps 1–3). It always quits the client (its own relaunch) as Open WebUI's first
+  database appears and checks the next start sets it aside (A28 steps 4–5), clicks the chosen farm as the window opens,
+  and fails if the client writes in its working folder or Open WebUI imports a module from that folder's parent. Its
+  result goes in the release's DEVLOG entry, before the owner's tests.
 - `npm run dist` → unsigned installer for the host OS only (local testing, no upload).
 - `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main` or with any tracked
   change, runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the

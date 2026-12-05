@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:27–05:30) — The release check quits the client during Open WebUI's first start (archive A28 steps 4–5) (night n° 27)
+
+- **Always, after the early click:** wait for `<userData>/owui-data/webui.db` while Open WebUI is `starting`, then
+  `window.lol.relaunch()`: the app's own quit (`quitConfirmed`, `app.quit`, `before-quit` stops Open WebUI mid-start)
+  and the same arguments again. A person's Quit asks first in a native dialog CDP cannot answer, then does the same.
+  The reopened client is no child of the script: found by its profile in its command line, stopped at the end.
+- **Checked:** one `interrupted-<time>/` holding the cut `webui.db`; the start after the quit says *first start on this
+  folder* again; `owui.log` holds no `POST /api/` (A28 step 5). The A28 switch's log check now reads the two starts after
+  the cut one.
+- **Passed** with `--farm2` in 47 s: quit at 3.8 s, open again at 4.2 s, `interrupted-2026-12-05T04-28-49-580Z`, three
+  starts (A first, A first, B), every later check on B, no process or profile left. Not seen failing (no build without
+  `setAsideUnfinishedDb` was made). Left of A28: the repair button (step 7) and a Mac.
+
+---
+
 ## 2026-12-05 (04:56–05:21) — Two client bugs the release check found: a farm clicked before Open WebUI's first start, and Open WebUI importing from beside the client's working folder (night n° 27)
 
 - **Found:** after the 04:47 run, `shell/lol-owui-first-start` and `shell/lol-owui-version`: the sidecar's markers, in

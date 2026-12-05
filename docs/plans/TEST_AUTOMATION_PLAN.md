@@ -52,8 +52,11 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    `docs/context/release.md`). With `--farm2` (a second scratch farm), A28's steps 1–3: a farm chosen while Open WebUI
    makes its first start waits for it, then Open WebUI is ready on the farm chosen, and the client's own `owui.log` shows
    the first start ended (its restart on B is no first start); passed 2026-12-05 in 31 s, the five checks after it on B.
-   Left: A28's quit during a first start (step 4) and its repair button (7), the farm from the Farm app's own
-   `resources/farm`. The packaged client unpacked (`electron-builder --dir`)
+   Always, A28's steps 4–5: the app quits (its own relaunch) as soon as Open WebUI's first database appears, and the
+   next start sets it aside in `interrupted-…` and is a first start again; `owui.log` holds no request line. And it
+   clicks the chosen farm as the window opens, works in a folder with a tracing `h2.py` above it, and fails on anything
+   written there (the two client bugs it found, DEVLOG 2026-12-05 04:56). Left: A28's repair button (7), the farm from
+   the Farm app's own `resources/farm`. The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
    document, one coding-agent task, a Computer graph, a farm switch while Open WebUI starts (A28). Its result goes in
    the release's DEVLOG entry, in place of a person's first look.
