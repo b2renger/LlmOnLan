@@ -54,6 +54,17 @@ sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message s
 the panel's sentence here: a session reads the rest over the network.
 - [ ] Done · Found:
 
+### T5 Client v0.2.26 arrives by itself and opens (3 min, after the release)
+*Needs:* your laptop on v0.2.25, the release v0.2.26 published (night n° 27's RELEASE READY). The packaged client
+itself passed the release check before the tag (Open WebUI, LOL Vibe, the coding agent, the Computer, a farm chosen
+during Open WebUI's first start); only the update is left to you.
+1. Open LlmOnLan, then Preferences ▸ *Startup & updates* ▸ **Check for app updates**, then **Restart & install
+   update** when it shows.
+2. Preferences ▸ *About* ▸ *LlmOnLan (app)*. Then a question in Open WebUI and one in LOL Vibe.
+
+*Expect:* *LlmOnLan (app)* says 0.2.26; Open WebUI ready as before (about 30 s), both answer.
+- [ ] Done · Found:
+
 ## Later: only with people or machines a session does not have
 
 One line each, with the archive's ids; the steps are in the archive, and a session writes the test here, short, when

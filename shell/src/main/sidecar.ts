@@ -304,8 +304,8 @@ export class SidecarSupervisor extends EventEmitter {
         // Its own working folder. Open WebUI's migrations put a relative '..' first on its sys.path (its alembic.ini:
         // prepend_sys_path = ..), so every module it imports after them is looked up first in the parent of its working
         // folder. That was the client's (the install folder, '/', a terminal's): a stray h2.py there kept Open WebUI
-        // from starting (2026-12-05), and a student's random.py would shadow Python's. In <userData>/logs, '..' is
-        // <userData>, the client's own folder, which holds no Python.
+        // from starting (2026-12-05); any module first imported after the migrations can be taken from there. In
+        // <userData>/logs, '..' is <userData>, the client's own folder, which holds no Python.
         const cwd = path.join(app.getPath('userData'), 'logs');
         try { fs.mkdirSync(cwd, { recursive: true }); } catch { /* the spawn says so */ }
         const child = spawn(command, fullArgs, {
