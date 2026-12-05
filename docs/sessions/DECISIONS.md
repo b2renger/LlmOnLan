@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Default taken, 2026-12-05** (the day session's question 1 of 2026-12-04, after the releases; no answer by 02:00):
+  **T1 stays the owner's.** No session turns the SVG tracer on in the live farm's panel to run T1 itself.
+- **Default taken, 2026-12-05** (the day session's question 2 of 2026-12-04; no answer by 02:00): **no vLLM nightly
+  build.** Qwen4 on the farm's vLLM waits for a vLLM *release* that serves it, as the owner said on 2026-12-04 at 11:16.
 - **2026-12-04, the chat (17:42).** "I launch the new farm and the new client but I have to go. I noticed you didn't
   clean up the human test document, there are a lot of outdated tests in this. We should focus on a short document,
   you should automate tests (unit test, test where you actually use the apps, etc) and keep a very short number of
