@@ -183,6 +183,13 @@ async function main() {
         MODEL = (f.snap.models.find((m) => m.default) || f.snap.models[0]).id;
         log(`farm on --farm: ${f.snap.name}, gate ${f.proxy}, model ${MODEL} (${f.snap.backend && f.snap.backend.model}), ${f.snap.backend && f.snap.backend.slots} seats`);
     }
+    // Farm A runs from the repo's own farm/, whose runtime record (farm/.lol-runtime.json) is one per copy of the code: a
+    // farm already up from it (a session's scratch farm) made farm A refuse to start, and the cleanup's `lol down` then
+    // stopped that other farm (2026-12-05). Refused here, before anything starts.
+    if (!EXTERNAL && fs.existsSync(path.join(FARMS[0].code, '.lol-runtime.json'))) {
+        fs.rmSync(ROOT, { recursive: true, force: true });   // still empty: nothing to keep
+        throw new Error(`a farm already runs from ${FARMS[0].code} (its .lol-runtime.json): \`lol down\` it first, or give the rehearsal that farm with --farm <its /lol/self port>`);
+    }
     // 1. The scratch Ollama (its own port and models folder), and the small model.
     if (!EXTERNAL && !(await getJson(`${OLLAMA}/api/version`))) {
         const models = path.join(ROOT, 'ollama-models'); fs.mkdirSync(models);

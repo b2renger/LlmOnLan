@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:40–05:50) — The rehearsal stopped a farm it never started: it refuses now; the class rehearsal again (night n° 27)
+
+- **Found:** run while my scratch farm A ran from the repo's `farm/`, the rehearsal's own farm A (same code) refused
+  (*Farm already running*). Its cleanup then ran `lol down` with that code, which read the shared runtime record
+  (`farm/.lol-runtime.json`, one per copy) and **stopped my farm A**. Nothing else was touched, and the farm was mine.
+  **Fix** (`test/rehearsal/run.js`): with a farm's runtime record in the repo's `farm/`, it refuses before anything
+  starts, names the way out (`lol down`, or `--farm` that farm), and removes its still-empty scratch folder.
+  **Checked** with a stand-in record (removed after): it refuses at once, and `%TEMP%` holds no new `lol-rehearsal-*`.
+- **The class rehearsal** (`--clients 2 --minutes 3`, as at 02:50, my farms stopped, the scratch Ollama on 11500):
+  - **0 farm moves, no *keeps exiting*, `sealHeard` empty**, CORS refused for a foreign origin and allowed for its own;
+  - ready at **38.0 and 21.0 s**, first chats at **23.9 and 21.6 s**, against 56.7 / 35.7 and 54.0 / 49.7 at 02:50;
+  - so tonight's two client changes (the working folder and the `repoint` guard) cost no start time.
+  - Why 02:50 was slower was not looked into. The vLLM trial beside production ran at that hour, so that is a guess,
+    not a finding.
+  - Report: `docs/spike/results/rehearsal-2026-12-050450-2c.json`; scratch `%TEMP%\lol-rehearsal-CXhyw7` left (plans ▸ 4).
+
+---
+
 ## 2026-12-05 (05:38–05:41) — Step 4: the Farm app's own window from a scratch profile (the start of archive N1 and J20) (night n° 27)
 
 - **`farm-app/test/window.real.js`** (opt-in, `LOL_FARMAPP_WINDOW=1`, after an unpacked build): the unpacked Farm app
