@@ -166,7 +166,8 @@
     streaming listener (`seats.js`) with LiteLLM on `127.0.0.1:proxy.internalPort` (default port+1). An IP's
     completions claim/refresh a seat (capacity = the serving engine's slots); a seat idle `proxy.seatIdleSec`
     (900 s) frees; a generation on a full farm gets an explicit 429 `lol_seats_full` instead of queueing
-    behind idlers. The gate checks the farm password BEFORE a seat (401), gates every generation route, forwards
+    behind idlers. The gate checks the farm password BEFORE a seat (401; on the model list too since 2026-12-05, where LiteLLM's own
+    answer was a bare 500 or "No connected db."; the liveness check and preflights stay open), gates every generation route, forwards
     only the routes clients use, and its own 401/429/502 carry CORS headers (agent pages read them); Retry-After =
     the soonest a seat can free.
   - `proxy.masterKey` = the shared **farm password** (LiteLLM `master_key`; panel-settable; clients prompt

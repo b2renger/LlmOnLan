@@ -330,19 +330,21 @@ export default [
         // thinks by default (gemma4 on Ollama does) shows it in the tokens it spends, reasoning included.
         name: 'r1-think-all-makes-a-real-model-think-and-unticked-it-answers-at-once',
         needsFarm: 'real',
+        // The premise: the farm's model thinks when nothing is said about thinking (Qwen3.6 on vLLM and gemma4 on
+        // Ollama do; Gemma 4 on vLLM does not: 2 tokens, measured 2026-12-05). Without it Think all has nothing to show.
+        async skipIf(snap, ports) {
+            const r = await fetch(`http://127.0.0.1:${ports.proxy}/v1/chat/completions`, {
+                method: 'POST', headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ model: snap.backend.alias, messages: [{ role: 'user', content: 'How many r are in strawberry? Answer with the number.' }], max_tokens: 1500 }),
+            });
+            const msg = (((await r.json()).choices || [])[0] || {}).message || {};
+            const reasoning = msg.reasoning_content || msg.reasoning || (msg.provider_specific_fields && msg.provider_specific_fields.reasoning) || '';
+            return reasoning ? null : `${snap.backend.model} does not think unless asked, so Think all has nothing to show`;
+        },
         timeoutMs: 2 * LONG,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {
             const model = (await self(h)).backend.alias;
-            // The premise: this farm's model thinks when nothing is said about thinking (Qwen3.6 on vLLM and gemma4 on
-            // Ollama do; Gemma 4 on vLLM does not: 2 tokens, measured 2026-12-05). Without it Think all has nothing to show.
-            const probe = await (await fetch(`http://127.0.0.1:${h.ports.proxy}/v1/chat/completions`, {
-                method: 'POST', headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ model, messages: [{ role: 'user', content: 'How many r are in strawberry? Answer with the number.' }], max_tokens: 1500 }),
-            })).json();
-            const msg = (probe.choices && probe.choices[0] && probe.choices[0].message) || {};
-            const reasoning = msg.reasoning_content || msg.reasoning || (msg.provider_specific_fields && msg.provider_specific_fields.reasoning) || '';
-            h.assert(reasoning.length > 0, `this farm's model does not think by default (${probe.usage && probe.usage.completion_tokens} tokens, no reasoning): Think all cannot be shown on it; run this scenario on a model that does`);
             await openGraph(h, model);
             const note = await h.graph.place('note', 40, 40);
             const ask = await h.graph.place('ask', 320, 40);
@@ -422,6 +424,7 @@ export default [
         // Laya; the box says who answered.
         name: 'r1-the-classify-box-labels-headlines-and-says-who-answered',
         needsFarm: 'real',
+        skipIf: (/** @type {any} */ snap) => (snap.classify && snap.classify.url ? null : 'no Classify on this farm (classify.enabled)'),
         timeoutMs: 2 * LONG,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {
@@ -468,8 +471,46 @@ export default [
     },
 
     {
+        // A3 of the archive: a paste longer than a person's context. The engine refuses it, and the client must read
+        // that refusal as "too long", not as a password or a network problem (net/errors.mjs CONTEXT_WORDS): the mock
+        // only imitates the words (p1-net-context-overflow). Through the client's own network layer, past the
+        // composer's estimate, as a long paste the estimate under-counts would go.
+        name: 'r1-a-prompt-longer-than-the-farms-context-is-said-as-too-long',
+        needsFarm: 'real',
+        skipIf: (/** @type {any} */ snap) => (snap.backend && snap.backend.engine === 'ollama' ? 'Ollama cuts a prompt longer than its context itself: no refusal to read' : null),
+        timeoutMs: LONG,
+        allowConsoleErrors: [...FARM_ERRORS, /\b400\b/],
+        async run(h) {
+            const snap = await self(h);
+            const ctx = Number(snap.backend.contextPerSlot || snap.backend.contextLength) || 65536;
+            await h.waitFor(() => {
+                const f = window.LolChat && window.LolChat.app && window.LolChat.app.farm.get();
+                return f && f.present ? true : null;
+            }, { timeout: 15000 });
+            const r = await h.eval(async (opt) => {
+                const run = await import('../../renderer/chat/net/run.mjs');
+                const req = await import('../../renderer/chat/net/request.mjs');
+                const app = window.LolChat.app;
+                const caps = app.farm.get();
+                const draft = req.draftFromPath([{ id: 'u1', role: 'user', content: opt.text, status: 'done', parts: [], pinned: false }], { model: opt.model, paramLayers: { call: {} } });
+                draft.params = req.resolveParams(draft.paramLayers);
+                const gen = run.startGeneration({ url: caps.baseUrl + '/chat/completions', headers: app.farm.headers(), requiresKey: caps.requiresKey, body: req.toOpenAIBody(draft, {}) });
+                const res = await gen.done;
+                return { status: res.status, kind: res.error && res.error.kind, farmMessage: res.error && res.error.farmMessage, contentLen: res.content.length };
+            }, { model: snap.backend.alias, text: 'apple '.repeat(ctx * 2) });
+            h.eq(r.status, 'error', `twice the context is refused: ${JSON.stringify(r).slice(0, 200)}`);
+            h.eq(r.kind, 'context_overflow', `and the client reads it as too long: ${r.farmMessage}`);
+            h.eq(r.contentLen, 0, 'nothing was generated');
+            // What the chat appends to its own sentence (app/controller.mjs): the engine's words, not LiteLLM's dump around them.
+            h.assert(/^This model's maximum context length/.test(String(r.farmMessage)) && !/litellm|fallback|Exception/i.test(String(r.farmMessage)), `the farm's sentence a person reads: ${r.farmMessage}`);
+            h.note(`${snap.backend.engine} at ${ctx} tokens a person: "${String(r.farmMessage).slice(0, 110)}"`);
+        },
+    },
+
+    {
         name: 'r1-a-pdf-is-read-by-the-farms-document-reader-text-layer-and-scan',
         needsFarm: 'real',
+        skipIf: (/** @type {any} */ snap) => (snap.extract && snap.extract.url ? null : 'no document reading on this farm (ocr.enabled)'),
         timeoutMs: 2 * LONG,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {

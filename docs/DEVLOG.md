@@ -9,6 +9,67 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (04:05–04:15) — A paste longer than the context, on vLLM: the chat appended LiteLLM's whole dump; now the engine's sentence (night n° 27)
+
+- **`skipIf`** in the harness: a real farm's scenario that needs what the farm at hand has not says so and is skipped
+  with that reason (`run.js`, before the page reloads; the snapshot and the ports). Think all's premise, the PDF
+  (document reading) and Classify use it, so the set is green on any farm with its skips stated: on the Gemma 4
+  trial beside production, **6 passed, 3 skipped** (*does not think unless asked*, *no Classify*, *no document reading*).
+- **`r1-a-prompt-longer-than-the-farms-context-is-said-as-too-long`** (A3): twice a person's context, through the
+  client's own network layer (`net/run.mjs`, past the composer's estimate), skipped on Ollama, which cuts a long
+  prompt itself. On vLLM (8k a person) the client read it as `context_overflow`, but **the farm's text was LiteLLM's
+  whole dump**: `litellm.ContextWindowExceededError: litellm.BadRequestError: ContextWindowExceededError:
+  Hosted_vllmException - {"error":{"message":"This model's maximum context length is 8192 tokens. …"}}` then `model=…
+  context_window_fallbacks=None … Set 'context_window_fallback' - https://docs.litellm.ai/… No fallback was attempted.`,
+  and the chat appends the farm's text after its own sentence (`app/controller.mjs:216`): a student pasting too much
+  read all of it. The mock never showed it (its body is one clean sentence); the unit fixture carried one prefix only.
+- **Fixed** (`net/errors.mjs` `engineSentence`): classification still reads everything the farm said; the text kept for
+  a person is the engine's sentence: LiteLLM's notes cut, the innermost `message` of an embedded engine JSON taken,
+  the leading class names dropped; a farm's own sentence (the gate's) passes as it is; the same for an error inside a
+  stream. A fixture of tonight's real body (`context-overflow-vllm-400.json`) and a unit test (the test file does not
+  load without the fix); the scenario now asserts the sentence a person reads: *This model's maximum context length is
+  8192 tokens. However, your prompt contains at least 8193 input tokens, …* **Client `test:chat` 2037 passed**, lint
+  0; **the whole ordinary harness 430 passed** (04:11–04:30, slot 1, every client change of the night). The final
+  `r1` file ran whole on the Ollama farm (8 passed, the overflow skipped) and on the Gemma trial (6 passed, 3 skipped);
+  on Qwen3.6 it was the eight-scenario version, before `skipIf` and the overflow check. The client's main-process
+  password check reads the model list too (`farmSelect.ts` `passwordVerdict`: 2xx accepted, 502–504 *restarting*,
+  else refused): a wrong key got 400 before the gate fix and gets 401 now, the same verdict; with the right key and
+  LiteLLM restarting the gate still forwards and answers 502, so a stored password is kept, as before.
+- **An effect on production:** with the Gemma trial beside it, production's farm freed its document-reading model from
+  the card at 04:03:32 (*GPU nearly full — freeing gemma4:12b from VRAM (document reading reloads it on demand)*), its
+  designed behaviour; production otherwise unchanged (48 at 64k, healthy). The card 68,143 MiB after.
+
+---
+
+## 2026-12-05 (03:51–04:05) — J21 closed on Qwen3.6 (a second whole-card window); a farm with a password: two scenarios and a gate fix (night n° 27)
+
+- **Production held a seat** from 03:44 (another address, said `/lol/self`'s `mine: false`), so no stop until it was
+  free: a watch saw it free at **03:54:05**, 15 minutes to the second after the restore check's chat on 4000 at 03:39:03,
+  so it was mine after all although `mine` said false (on a scratch farm `mine` is true after a chat from this
+  machine: not explained, not chased).
+- **Second window, 03:54:32–03:59:42 (5 min 10 s):** the same baseline and stop (window closed, every process gone in 6 s);
+  the trial farm on Qwen3.6 with Classify on (port 8993) and document reading: **the real-farm scenarios 8 of 8**,
+  among them **J21's Classify box: 5/5 in 0.5 s, *qwen3.6-35b-a3b, the farm's model*** (Laya took 62 s on the Ollama
+  farm), and the fan (9.2 s). Then: my scratch Ollama stopped **before** the Farm app's start (production's Automatic
+  memory is sized from the card's free memory at its start), the trial marker aside, the Farm app through
+  `explorer.exe` at 03:58:07, a chat on 4000 at 03:59:42, `/lol/self` equal to the baseline, 78,302 MiB, no error in
+  `farm.log`, a picture read by production's reader in 8.9 s.
+- **A farm with a password** (`proxy.masterKey: "harness-pw"`, the harness's own key): `run.js --real-farm` now reads
+  the farm's `/lol/self` before choosing, and on a farm that `requiresKey` runs only `needsFarm: 'real-keyed'`
+  scenarios with the page's keyed mode pointed at the gate. `r2-real-farm-keyed.mjs`: the right key is answered; a
+  wrong one makes the picker say *password refused* and a reply an *auth* note, nothing generated, and the right one
+  recovers. **Found:** without a password the gate refused generations with its own 401, but **the model list went to
+  LiteLLM, which answered a missing password with a bare `500 Internal Server Error` and a wrong one with `400 "No
+  connected db."`**: nothing a client reads as a password problem (Open WebUI fetches that list with the password a
+  person typed). **Fixed** (`seats.js`): the gate answers both with its 401 sentence on every route but the liveness
+  check and a preflight; only refused generations are counted (the panel's "what people met"). The farm test that
+  stated the old rule (*ungated routes are LiteLLM's business*) now states the new one, with the right key, the
+  liveness check and a preflight; the CORS test sends the key to reach its dead upstream. Farm suite **319 passed**
+  (318 + 1 failing without the fix); `r2` 2 of 2 on the fixed gate (the first failed on the old one, HTTP 500). Not
+  checked: Open WebUI's own screen with a wrong password.
+
+---
+
 ## 2026-12-05 (03:41–03:51) — Two more real-farm scenarios (a fan, J21's Classify box); the class rehearsal (night n° 27)
 
 - **`r1-a-fan-of-five-items-on-the-farms-model`** (A12): a Text box split into five fruit, an Ask fanned over them, a

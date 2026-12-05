@@ -2176,7 +2176,23 @@ test('seat gate: on a passworded farm a missing or wrong key gets a 401 and NO s
         }
         assert.equal(seats.view().length, 0, 'no seat was claimed by a refused key');
         assert.equal(upstreamHits, 0, 'nothing reached LiteLLM');
-        assert.equal((await post('/v1/models')).status, 200, 'ungated routes are LiteLLM\'s business, as before');
+        // The model list too (2026-12-05): LiteLLM answered it with a bare 500 or "No connected db.", never a password
+        // problem; the gate says it, and lets the right key through.
+        for (const headers of [{}, { authorization: 'Bearer nope' }]) {
+            const r = await post('/v1/models', headers);
+            assert.equal(r.status, 401, `the model list without the password: ${JSON.stringify(headers)}`);
+            assert.equal(JSON.parse(r.body).error.code, 'invalid_api_key');
+        }
+        assert.equal(upstreamHits, 0, 'nothing reached LiteLLM');
+        assert.equal((await post('/v1/models', { authorization: 'Bearer farm-pw' })).status, 200, 'the right key reads the model list');
+        const open = (method, p) => new Promise((resolve, reject) => {
+            const req = http.request({ host: '127.0.0.1', port: gate.address().port, method, path: p }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+            req.on('error', reject);
+            req.end();
+        });
+        assert.equal(await open('GET', '/health/liveliness'), 200, 'the liveness check needs no password');
+        assert.notEqual(await open('OPTIONS', '/v1/models'), 401, 'a browser\'s preflight carries no key and is not refused');
+        upstreamHits = 0;
         assert.equal((await post('/v1/chat/completions', { authorization: 'Bearer farm-pw' })).status, 200);
         assert.equal((await post('/v1/messages', { 'x-api-key': 'farm-pw' })).status, 200, 'Anthropic-style clients send x-api-key');
         assert.equal(seats.view().length, 1, 'the right key takes the seat');
@@ -4370,7 +4386,7 @@ test('seat gate: its own 401, 429 and 502 are readable from another origin, and 
     try {
         const wrongKey = await ask('POST', '/v1/chat/completions', { authorization: 'Bearer nope' });
         const full = await ask('POST', '/v1/chat/completions', { authorization: 'Bearer pw' });
-        const down = await ask('GET', '/v1/models');
+        const down = await ask('GET', '/v1/models', { authorization: 'Bearer pw' });   // let through (the password is checked on it since 2026-12-05)
         assert.deepEqual([wrongKey.status, full.status, down.status], [401, 429, 502]);
         // An agent page (the Preview, another origin) read only "Failed to fetch" without these.
         for (const r of [wrongKey, full, down]) {

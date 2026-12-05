@@ -274,18 +274,22 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
             }));
         }
         const gated = isGated(req.method || '', req.url);
+        // The farm's own answer to a wrong or missing password: for a generation, and for the model list too, which
+        // LiteLLM answers with a bare 500 (none) or a 400 "No connected db." (a wrong one) that no client reads as a
+        // password problem (2026-12-05). The liveness check and a browser's preflight (it never carries a key) stay open.
+        const open = !gated && (req.method === 'OPTIONS' || /^\/health\/liveliness\/?(\?|$)/.test(String(req.url || '')));
+        if (!open && !keyOk(req, password())) {
+            if (gated) stats.unauthorized();   // what people met: a generation refused, not a polled model list
+            res.writeHead(401, OWN_HEADERS);
+            return res.end(JSON.stringify({
+                error: {
+                    message: 'Wrong or missing farm password. Send it as the API key (Authorization: Bearer <password>).',
+                    type: 'invalid_request_error',
+                    code: 'invalid_api_key',
+                },
+            }));
+        }
         if (gated) {
-            if (!keyOk(req, password())) {
-                stats.unauthorized();
-                res.writeHead(401, OWN_HEADERS);
-                return res.end(JSON.stringify({
-                    error: {
-                        message: 'Wrong or missing farm password. Send it as the API key (Authorization: Bearer <password>).',
-                        type: 'invalid_request_error',
-                        code: 'invalid_api_key',
-                    },
-                }));
-            }
             const down = unavailable();
             if (down) {
                 res.writeHead(503, { ...OWN_HEADERS, 'retry-after': String(down.retryAfter || 60) });

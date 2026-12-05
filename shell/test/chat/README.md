@@ -96,7 +96,8 @@ node shell/test/chat-scope.js                # LOL Chat vNext's phase gate (§2.
 node shell/test/chat-harness/run.js --slot 1
 node shell/test/chat-harness/run.js --slot 1 --phase h0
 # against a REAL scratch farm already on slot 0's ports (proxy.port 4009, beacon.httpPort 41987, beacon off): only the
-# needsFarm:'real' scenarios (r1-real-farm.mjs, TEST_AUTOMATION_PLAN step 2); no other run includes them
+# needsFarm:'real' scenarios (r1-real-farm.mjs, TEST_AUTOMATION_PLAN step 2); on a farm whose password is harness-pw
+# (proxy.masterKey), only the needsFarm:'real-keyed' ones (r2-real-farm-keyed.mjs); no other run includes them
 node shell/test/chat-harness/run.js --real-farm
 
 # the mock alone (it never beacons)
@@ -233,9 +234,10 @@ never sees its own `h.mock.log()`.
 
 **A harness scenario** (files owned by P0-U2): add
 `shell/test/chat-harness/scenarios/<phase>-<area>.mjs` with a default export of
-`[{name, run(h), timeoutMs?, keepStorage?, allowConsoleErrors?, perf?, needsFarm?}]`; `run.js --phase <phase>`
+`[{name, run(h), timeoutMs?, keepStorage?, allowConsoleErrors?, perf?, needsFarm?, skipIf?}]`; `run.js --phase <phase>`
 picks it up by the name prefix. Scenarios with `perf:true` run only under `--phase perf`; those with
-`needsFarm: 'real'` only under `--real-farm`.
+`needsFarm: 'real'` (or `'real-keyed'`, a farm with the harness's password) only under `--real-farm`; a real farm's scenario that needs what this farm has not (document reading, an engine
+that refuses a long prompt) says so in `skipIf(snapshot, ports)` and is skipped with that reason.
 
 **A unit test:** `shell/test/chat/unit/<area>.test.mjs`, default export `(test) => { test('…', fn) }`,
 run with `node shell/test/chat-unit.js <area>`. Start any mock on **port 0**.

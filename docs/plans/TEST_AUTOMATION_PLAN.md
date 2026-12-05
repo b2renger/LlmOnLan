@@ -35,15 +35,16 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 2. **The harness against a real farm (M). Started 2026-12-05:** `node test/chat-harness/run.js --real-farm` runs the
    scenarios marked `needsFarm: 'real'` against a scratch farm already listening on the slot's ports (slot 0: its
    `proxy.port` 4009, its `beacon.httpPort` 41987, beacon off), and no other run includes them. The first set,
-   `r1-real-farm.mjs`, 8 scenarios (a fan, A12, and the Classify box, J21, added the same night), passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
+   `r1-real-farm.mjs`, 9 scenarios (a fan, A12, the Classify box, J21, and a paste longer than the context, A3,
+   added the same night; a scenario the farm cannot serve is skipped with its reason, `skipIf`), passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
    chat through the seat gate, Stop then the next answer, a picture painted in the Computer read by the model, a
    person's chat cutting a running program which finishes after (FIELD_NOTES 2026-11-16), Think all making the model
    think (A15, A26), a PDF read from its text layer and a scanned one read by the model. **What the harness cannot reach:** it is the chat-only client (LOL
    Vibe and the Computer) with a mock coding agent and no Open WebUI, so documents in Open WebUI (I1–I5) go to step 3,
    and the coding agent on a real model (A33, A34, G2) needs the packaged client (step 3) or a real dsh.
    Against vLLM on a trial root (2026-12-05, Gemma 4 12B beside production): 4 of the 6 pass; the PDF needs document
-   reading on, and Think all a model that thinks by default (the scenario checks it first and says so). Next: fans and
-   the Cap (A12), a farm with a password (D13, D16: the bridge passes no key to a real farm yet).
+   reading on, and Think all a model that thinks by default (the scenario checks it first and says so). On a farm whose password is the harness's own, `r2-real-farm-keyed.mjs` (2):
+   the gate refuses no password and a wrong one, the client says so and recovers (D13, G7). Next: step 3.
 
 3. **A release check a session runs before each tag (M).** The packaged client unpacked (`electron-builder --dir`)
    with a scratch profile, and the farm from the Farm app's own `resources/farm` on scratch ports: start, a chat, a
@@ -76,6 +77,11 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 | **step 6**, the client's update from a local feed (1) | C1 |
 | **human** (65) | A6, A13, A17, A18, A19, A20, A21, A23, A28, A30, A32, A35 (T2), A36 (T1), A37 (T3); B1, B3, B4, B5, B6; C6, C8; D1, D2, D6, D7, D8, D9, D10, D12, D15; E1–E4; F1, F2, F4–F11; G9, G14; H1–H4; J4, J19; K5, K6, K7, K18; L1–L4, L5 (T4); M1, M2; N5; O1b. Grouped by setup in HUMAN_TESTS ▸ *Later* |
 | **done or dropped** (9) | Done: O1, O2, O3, J11, J12, J13 (the archive's *Tests of this list*). Dropped: J12 and J13 on llama.cpp (vLLM serves 5–10× the people on this card; done on vLLM), Q7 (putting production back: moot once the Q tests run on a scratch farm) |
+
+**Run against real farms since 2026-12-05** (`r1-*`, `r2-*`, on Ollama and on vLLM with Qwen3.6): a chat through the seat
+gate and Stop (A2), a person's chat cutting a running program (A11, FIELD_NOTES 2026-11-16), a fan (A12), Think all
+(A15, A26), a picture read in the Computer (A10), J21's Classify box answered by the farm's vLLM, a PDF by its text
+layer and by the reader's model, a farm with a password (D13, G7).
 
 ## Not in this plan
 

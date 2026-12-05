@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classifyHttp, classifyStreamError, classifyThrown, describe } from '../../../renderer/chat/net/errors.mjs';
+import { classifyHttp, classifyStreamError, classifyThrown, describe, engineSentence } from '../../../renderer/chat/net/errors.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -67,7 +67,20 @@ export default (test) => {
   test('the context overflow is NOT read as an auth failure, though it says "tokens"', () => {
     const e = classifyHttp({ status: 400, headers: {}, bodyText: body('context-overflow-400.json'), requiresKey: true });
     assert.equal(e.kind, 'context_overflow', 'order matters: the context test runs before the auth test');
-    assert.match(e.farmMessage, /maximum context length is 16384 tokens/);
+    assert.match(e.farmMessage, /^This model's maximum context length is 16384 tokens/, 'the engine\'s sentence, without LiteLLM\'s class names');
+  });
+
+  test('a person reads the engine\'s sentence, not LiteLLM\'s dump around it (vLLM through the real farm, 2026-12-05)', () => {
+    const e = classifyHttp({ status: 400, headers: {}, bodyText: body('context-overflow-vllm-400.json') });
+    assert.equal(e.kind, 'context_overflow', 'classified on everything the farm said');
+    assert.equal(e.farmMessage, "This model's maximum context length is 8192 tokens. However, your prompt contains at least 8193 input tokens, which exceeds this limit even without any output tokens. Please reduce the length of the input prompt. (parameter=input_tokens, value=8193)");
+    assert.ok(!/litellm|fallback|Exception|model=/i.test(e.farmMessage), 'no class names, no notes');
+    // The farm's own sentences pass as they are.
+    for (const own of ['Wrong or missing farm password. Send it as the API key (Authorization: Bearer <password>).',
+      'This farm\'s model is stopped for now. Try again later.', 'Invalid request {not json} here']) {
+      assert.equal(engineSentence(own), own);
+    }
+    assert.equal(classifyStreamError({ error: { message: 'litellm.APIError: APIError: Hosted_vllmException - Connection lost' } }).farmMessage, 'Connection lost');
   });
 
   test('a 400 about images is vision_unsupported', () => {

@@ -23,8 +23,9 @@
 //   --no-mock       do not spawn a mock at all; scenarios declaring needsMock:true are skipped
 //   --real-farm     no mock: a REAL farm already listens on the slot's `self` and `proxy` ports (a scratch farm
 //                   whose beacon.httpPort and proxy.port are those ports, beacon off; the skill lol-scratch-farm).
-//                   Runs only the scenarios marked needsFarm:'real' (TEST_AUTOMATION_PLAN step 2); every other
-//                   run leaves them out, as it does the perf group.
+//                   Runs only the scenarios marked needsFarm:'real' (TEST_AUTOMATION_PLAN step 2), or, when the farm
+//                   says it has a password (it must then be the harness's own, harness-pw: proxy.masterKey), only
+//                   those marked needsFarm:'real-keyed'. Every other run leaves both out, as it does the perf group.
 //   --list          print the scenario names that would run, then exit
 //   --shots <dir>   where h.screenshot() writes (default chat-harness/generated/shots, gitignored;
 //                   it survives teardown, unlike the mkdtemp userData)
@@ -162,8 +163,10 @@ async function loadScenarios() {
 }
 
 function selectScenarios(all, args) {
-    // A real farm's scenarios run only against one, and nothing else does (the mock's would fail there).
-    let list = all.filter((s) => (s.needsFarm === 'real') === !!args.realFarm);
+    // A real farm's scenarios run only against one, and nothing else does (the mock's would fail there): 'real' on a farm
+    // with no password, 'real-keyed' on one whose password is the harness's own key (MOCK_KEY), and no other.
+    const want = args.realFarm ? (args.realFarmKeyed ? 'real-keyed' : 'real') : null;
+    let list = all.filter((s) => (s.needsFarm || null) === want);
     if (args.only) list = list.filter((s) => args.only.includes(s.name));
     else if (args.phase === 'perf') list = list.filter((s) => s.perf === true);
     else if (args.phase) {
@@ -192,6 +195,13 @@ async function main() {
         return 1;
     }
     const all = await loadScenarios();
+    // A real farm says what it is before the scenarios are chosen: with a password (which must be MOCK_KEY), the page's
+    // keyed mode goes to its gate.
+    let realSnap = null;
+    if (args.realFarm) {
+        try { const r = await require('./helpers.js').req('GET', `http://127.0.0.1:${ports.self}/lol/self`); realSnap = r.status === 200 && r.body && typeof r.body === 'object' ? r.body : null; } catch { realSnap = null; }
+        if (realSnap && realSnap.requiresKey) { args.realFarmKeyed = true; ports.keyed = ports.proxy; }
+    }
     const chosen = selectScenarios(all, args);
 
     if (args.list) {
@@ -295,13 +305,11 @@ async function main() {
         } else if (args.realFarm) {
             // The farm is not ours to start: it must already answer, on this slot's ports (never the live farm's,
             // which portsForSlot refuses), and say that its gate is the slot's proxy port.
-            const { req } = require('./helpers.js');
-            let snap = null;
-            try { const r = await req('GET', `http://127.0.0.1:${ports.self}/lol/self`); snap = r.status === 200 ? r.body : null; } catch { snap = null; }
-            if (!snap || typeof snap !== 'object') throw new Error(`--real-farm: nothing answers GET http://127.0.0.1:${ports.self}/lol/self (start a scratch farm on this slot's ports first)`);
+            const snap = realSnap;
+            if (!snap) throw new Error(`--real-farm: nothing answers GET http://127.0.0.1:${ports.self}/lol/self (start a scratch farm on this slot's ports first)`);
             if (Number(snap.proxyPort) !== ports.proxy) throw new Error(`--real-farm: the farm on ${ports.self} says its gate is ${snap.proxyPort}, not this slot's ${ports.proxy}`);
             const backend = snap.backend || {};
-            console.log(`[run] --real-farm: "${snap.name}" on ${ports.proxy}/${ports.self}, ${backend.engine} serving ${backend.model}${snap.extract && snap.extract.url ? ', document reading on' : ''}`);
+            console.log(`[run] --real-farm: "${snap.name}" on ${ports.proxy}/${ports.self}, ${backend.engine} serving ${backend.model}${snap.extract && snap.extract.url ? ', document reading on' : ''}${snap.requiresKey ? `, a password (it must be "${MOCK_KEY}")` : ''}`);
         } else {
             console.log('[run] --no-mock: scenarios that declare needsMock:true will be skipped');
         }
@@ -412,6 +420,17 @@ async function main() {
                 skipped++;
                 console.log(JSON.stringify({ scenario: s.name, ok: true, skipped: true, error: 'needs the mock farm (--no-mock)' }));
                 continue;
+            }
+            // A real farm's scenario may not apply to the farm at hand (no document reading, an engine that cuts a long
+            // prompt itself): it says why, and is skipped rather than failed. `skipIf(snapshot)` → a reason, or nothing.
+            if (typeof s.skipIf === 'function' && realSnap) {
+                let why = null;
+                try { why = await s.skipIf(realSnap, ports); } catch (e) { why = null; }
+                if (why) {
+                    skipped++;
+                    console.log(JSON.stringify({ scenario: s.name, ok: true, skipped: true, error: `not on this farm: ${why}` }));
+                    continue;
+                }
             }
             const started = Date.now();
             notes.length = 0;

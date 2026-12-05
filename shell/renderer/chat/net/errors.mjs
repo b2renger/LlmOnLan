@@ -66,6 +66,28 @@ function make(kind, rest = {}) {
 }
 
 /**
+ * The engine's own sentence inside what LiteLLM relays. Measured 2026-12-05 (vLLM 0.33.0 through LiteLLM 1.106.9, a
+ * paste longer than the context): a chain of class names (`litellm.ContextWindowExceededError: litellm.BadRequestError:
+ * … Hosted_vllmException - `), vLLM's JSON holding the sentence, then LiteLLM's notes (`model=… fallbacks=None …
+ * No fallback was attempted.`), all of which the chat appended after its own sentence. A farm's own sentence (the
+ * gate's) has none of it and comes back as it is. @param {string} raw @returns {string}
+ */
+export function engineSentence(raw) {
+  let s = String(raw).split(/\n\s*model=|\n\nLiteLLM:|\n\nSet '/)[0];
+  const open = s.indexOf('{'), close = s.lastIndexOf('}');
+  if (open >= 0 && close > open) {
+    try {
+      const j = JSON.parse(s.slice(open, close + 1));
+      const m = j && ((j.error && typeof j.error.message === 'string' && j.error.message) || (typeof j.message === 'string' && j.message));
+      if (m) s = m;
+    } catch { /* a sentence with braces in it: kept */ }
+  }
+  for (let prev = ''; prev !== s;) { prev = s; s = s.replace(/^\s*(?:litellm\.)?[A-Za-z_]*(?:Error|Exception)\s*[:-]\s*/, ''); }
+  s = s.trim();
+  return s || String(raw).trim();
+}
+
+/**
  * A non-2xx HTTP answer from the farm's OpenAI endpoint.
  * @param {{status: number, headers?: any, bodyText?: string|null, requiresKey?: boolean}} o
  * @returns {ClassifiedError}
@@ -78,14 +100,15 @@ export function classifyHttp(o) {
   /** @type {any} */ let body = null;
   try { body = bodyText ? JSON.parse(bodyText) : null; } catch { body = null; }
   const e = body && typeof body.error === 'object' && body.error ? body.error : null;
-  const farmMessage = e && typeof e.message === 'string'
+  const raw = e && typeof e.message === 'string'
     ? e.message
     : (body && typeof body.message === 'string' ? body.message : null);
   const code = e && e.code != null ? String(e.code) : null;
   const retryAfter = seconds(header(o && o.headers, 'retry-after')) ?? seconds(e && /** @type {any} */ (e).retry_after);
-  // Search the farm's own sentence when there is one; only fall back to the raw body (a plain-text
-  // 502 from a reverse proxy has no JSON at all).
-  const text = farmMessage || bodyText || '';
+  // Search the farm's own words when there are some (all of them: the classes LiteLLM names are clues); only fall back to
+  // the raw body (a plain-text 502 from a reverse proxy has no JSON at all). What a person reads is the sentence alone.
+  const text = raw || bodyText || '';
+  const farmMessage = raw == null ? null : engineSentence(raw);
   const rest = { status, code, message: farmMessage || `HTTP ${status}`, farmMessage, retryAfter };
 
   // 1. the farm's own codes — unambiguous, and the reason seats.js sets them.
@@ -119,7 +142,7 @@ export function classifyStreamError(obj) {
     status: null,
     code: e && e.code != null ? String(e.code) : null,
     message: msg || 'stream error',
-    farmMessage: msg,
+    farmMessage: msg == null ? null : engineSentence(msg),
   });
 }
 
