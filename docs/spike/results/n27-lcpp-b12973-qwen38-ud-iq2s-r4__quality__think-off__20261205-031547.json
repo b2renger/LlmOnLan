@@ -1,0 +1,479 @@
+{
+ "kind": "quality",
+ "label": "n27-lcpp-b12973-qwen38-ud-iq2s-r4",
+ "model": "assistant",
+ "thinking": "off",
+ "sampling": {
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": null,
+  "seed": 1234,
+  "max_tokens": 16384,
+  "template_kwargs": {
+   "enable_thinking": false
+  }
+ },
+ "concurrency": 4,
+ "server": {
+  "models": [
+   {
+    "id": "assistant",
+    "max_model_len": null,
+    "owned_by": "openai",
+    "root": null
+   }
+  ]
+ },
+ "host": {
+  "hostname": "AN-A6000PRO",
+  "machine": "AMD64",
+  "system": "Windows",
+  "release": "11",
+  "python": "3.12.10"
+ },
+ "notes": "",
+ "wall_s": 52.2,
+ "summary": {
+  "code": "7/10",
+  "exact": "6/7",
+  "tool": "11/11",
+  "total": "24/28"
+ },
+ "completion_tokens_total": 12627,
+ "set_version": 1,
+ "items": [
+  {
+   "id": "code_roman",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 2.43,
+   "completion_tokens": 135,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "```python\ndef roman_to_int(s: str) -> int:\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i, char in enumerate(s):\n        val = values[char]\n        if i + 1 < len(s) and values[s[i + 1]] > val:\n            total -= val\n        else:\n            total += val\n    return total\n```"
+  },
+  {
+   "id": "code_merge_intervals",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 2.48,
+   "completion_tokens": 137,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n    \n    sorted_intervals = sorted(intervals, key=lambda x: x[0])\n    merged = []\n    \n    for start, end in sorted_intervals:\n        if not merged or start > merged[-1][1]:\n            merged.append([start, end])\n        elif end > merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged[-1][1] = max(merged[-1][1], end)\n    \n    return merged\n```"
+  },
+  {
+   "id": "code_parse_duration",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 4.47,
+   "completion_tokens": 254,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": ")\n    \n    if not match:\n        raise ValueError(\"Invalid duration format\")\n    \n    total_seconds = 0\n    for num_str, unit in [(match.group(1), 'h'), (match.group(2), 'm'), (match.group(3), 's')]:\n        if num_str:\n            num = int(num_str[:-1])\n            if unit == 'h':\n                total_seconds += num * 3600\n            elif unit == 'm':\n                total_seconds += num * 60\n            elif unit == 's':\n                total_seconds += num\n    \n    return total_seconds\n```"
+  },
+  {
+   "id": "code_eval_expr",
+   "kind": "code",
+   "pass": false,
+   "reason": "Traceback (most recent call last):\n  File \"C:\\Users\\ATELIE~1\\AppData\\Local\\Temp\\spikeq_c86bskd2\\check.py\", line 147, in <module>\n    assert close(eval_expr('-4 + 10 / 4'), -1.5)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+   "latency_s": 16.83,
+   "completion_tokens": 1103,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "   raise ValueError(\"Expected ')'\")\n            return val\n        if t[0] == 'OP' and t[1] == '-':\n            next_tok()\n            return -parse_factor()\n        if t[0] == 'OP' and t[1] == '+':\n            next_tok()\n            return parse_factor()\n        raise ValueError(\"Unexpected token: \" + repr(t))\n    \n    result = parse_expr()\n    # Ensure all tokens consumed\n    if pos[0] != len(tokens):\n        raise ValueError(\"Unexpected token at position \" + str(pos[0]))\n    return result\n```"
+  },
+  {
+   "id": "code_top_k",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 1.38,
+   "completion_tokens": 84,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "```python\ndef top_k_frequent(words, k):\n    from collections import Counter\n    \n    freq = Counter(words)\n    \n    # Sort by frequency (descending), then alphabetically\n    # For stable ordering, we sort by (-freq, word)\n    sorted_words = sorted(freq.keys(), key=lambda w: (-freq[w], w))\n    \n    return sorted_words[:k]\n```"
+  },
+  {
+   "id": "code_topo_sort",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 4.73,
+   "completion_tokens": 316,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "rt deque\n    queue = deque(node for node in nodes if in_degree[node] == 0)\n    result = []\n\n    while queue:\n        node = queue.popleft()\n        result.append(node)\n        # For each node that depends on the current node\n        for dep_node in dependents[node]:\n            in_degree[dep_node] -= 1\n            if in_degree[dep_node] == 0:\n                queue.append(dep_node)\n\n    if len(result) != len(nodes):\n        raise ValueError(\"Cycle detected in dependencies\")\n\n    return result\n```"
+  },
+  {
+   "id": "code_lru",
+   "kind": "code",
+   "pass": false,
+   "reason": "Traceback (most recent call last):\n  File \"C:\\Users\\ATELIE~1\\AppData\\Local\\Temp\\spikeq_8cahgydq\\check.py\", line 57, in <module>\n    assert c.get(2) == -1\n           ^^^^^^^^^^^^^^\nAssertionError\n",
+   "latency_s": 5.0,
+   "completion_tokens": 330,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "     self._remove(node)\n            self._add(node)\n        else:\n            if len(self.cache) >= self.capacity:\n                lru = self.head.next\n                self._remove(lru)\n                del self.cache[lru.key]\n            new_node = Node(key, value)\n            self._add(new_node)\n            self.cache[key] = new_node\n\n\nclass Node:\n    def __init__(self, key=None, value=None):\n        self.key = key\n        self.value = value\n        self.prev = None\n        self.next = None\n```"
+  },
+  {
+   "id": "code_rle",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 3.29,
+   "completion_tokens": 224,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": ") and s[i + 1] == c:\n            count += 1\n            i += 1\n        result.append(str(count) + c)\n        i += 1\n    return ''.join(result)\n\n\ndef rle_decode(s):\n    if not s:\n        return ''\n    result = []\n    i = 0\n    while i < len(s):\n        count = 0\n        while i < len(s) and s[i].isdigit():\n            count = count * 10 + int(s[i])\n            i += 1\n        if i < len(s) and s[i].isalpha():\n            result.append(s[i] * count)\n            i += 1\n    return ''.join(result)\n```"
+  },
+  {
+   "id": "code_palindrome",
+   "kind": "code",
+   "pass": false,
+   "reason": "Traceback (most recent call last):\n  File \"C:\\Users\\ATELIE~1\\AppData\\Local\\Temp\\spikeq_oqpk6fly\\check.py\", line 24, in <module>\n    assert longest_palindrome('cbbd') == 'bb'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+   "latency_s": 3.03,
+   "completion_tokens": 172,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "    while left >= 0 and right < len(s) and s[left] == s[right]:\n            left -= 1\n            right += 1\n        return left + 1, right - 1  # the palindrome boundaries\n    \n    longest_start = 0\n    longest_end = 0\n    \n    for center in range(len(s)):\n        left, right = expand_around_center(s, center, center)\n        if right - left + 1 > longest_end - longest_start + 1:\n            longest_start = left\n            longest_end = right\n    \n    return s[longest_start:longest_end + 1]\n```"
+  },
+  {
+   "id": "code_business_days",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 1.73,
+   "completion_tokens": 103,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "```python\nfrom datetime import date, timedelta\n\ndef business_days(start, end):\n    start_d = date.fromisoformat(start)\n    end_d = date.fromisoformat(end)\n    \n    total = 0\n    current = start_d\n    while current < end_d:\n        if current.weekday() < 5:  # Monday=0 through Friday=4\n            total += 1\n        current += timedelta(days=1)\n    \n    return total\n```"
+  },
+  {
+   "id": "math_div35",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 400",
+   "latency_s": 18.42,
+   "completion_tokens": 1301,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": " divisible by 5 but not 15: $ |B| - |A \\cap B| = 199 - 66 = 133 $\n- Total: $ 267 + 133 = 400 $\n\nSame result.\n\nLet\u2019s verify the floor divisions.\n\n- $ 999 / 3 = 333 $ \u2192 correct, since $ 3 \\times 333 = 999 $\n- $ 999 / 5 = 199.8 $ \u2192 floor is 199 \u2192 $ 5 \\times 199 = 995 $, correct\n- $ 999 / 15 = 66.6 $ \u2192 floor is 66 \u2192 $ 15 \\times 66 = 990 $, and $ 15 \\times 67 = 1005 > 999 $, so correct\n\nNow, check if 990 is divisible by 15: yes, 15\u00d766=990\n\nSo all counts are correct.\n\nThus, the answer is:\n\nANSWER: 400"
+  },
+  {
+   "id": "math_digits",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 76",
+   "latency_s": 40.63,
+   "completion_tokens": 2784,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "6,000$\n$1,099,511,627,776 \\times 24$:\n$1,099,511,627,776 \\times 20 = 21,990,232,555,520$\n$1,099,511,627,776 \\times 4 = 4,398,046,511,104$\nSum: $21,990,232,555,520 + 4,398,046,511,104 = 26,388,279,066,624$\nTotal $2^{50} = 1,099,511,627,776,000 + 26,388,279,066,624 = 1,125,899,906,842,624$.\n\nThe digits are:\n1, 1, 2, 5, 8, 9, 9, 9, 0, 6, 8, 4, 2, 6, 2, 4\n\nSum:\n1+1=2\n2+2=4\n4+5=9\n9+8=17\n17+9=26\n26+9=35\n35+9=44\n44+0=44\n44+6=50\n50+8=58\n58+4=62\n62+2=64\n64+6=70\n70+2=72\n72+4=76\n\nThe sum is 76.\n\nANSWER: 76"
+  },
+  {
+   "id": "math_modpow",
+   "kind": "exact",
+   "pass": false,
+   "reason": "got 7",
+   "latency_s": 7.86,
+   "completion_tokens": 560,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": " that $7^5 \\equiv 1 \\pmod{13}$. This means the powers of 7 repeat every 5 terms modulo 13.\n\nNow we need to determine the remainder of the exponent $2026$ when divided by the cycle length $5$.\n\n$$ 2026 \\div 5 $$\n\n$2026 = 5 \\times 405 + 1$\n\nSo, $2026 \\equiv 1 \\pmod{5}$.\n\nThis implies that:\n$$ 7^{2026} = 7^{5 \\times 405 + 1} = (7^5)^{405} \\times 7^1 $$\n\nSince $7^5 \\equiv 1 \\pmod{13}$:\n$$ 7^{2026} \\equiv 1^{405} \\times 7^1 \\equiv 1 \\times 7 \\equiv 7 \\pmod{13} $$\n\nThus, the remainder is 7.\n\nANSWER: 7"
+  },
+  {
+   "id": "math_strings",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 448",
+   "latency_s": 35.3,
+   "completion_tokens": 2489,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "= 8$\n$n=3: T_3 = 22$\n$n=4: T_4 = 60$\n$n=5: T_5 = 164$\n$n=6: T_6 = 448$\n\nLet's re-verify $T_4$.\n$a_4 = b_3 = 16$.\n$b_4 = 2 T_3 = 44$.\n$T_4 = 60$. Correct.\n\nLet's re-verify $T_5$.\n$a_5 = b_4 = 44$.\n$b_5 = 2 T_4 = 120$.\n$T_5 = 164$. Correct.\n\nLet's re-verify $T_6$.\n$a_6 = b_5 = 120$.\n$b_6 = 2 T_5 = 328$.\n$T_6 = 120 + 328 = 448$. Correct.\n\nThe calculation holds.\n\n**Final Answer:**\nThe number of strings of length 6 over the alphabet $\\{A, B, C\\}$ containing no two consecutive A's is 448.\n\nANSWER: 448"
+  },
+  {
+   "id": "logic_train",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 18:05",
+   "latency_s": 7.77,
+   "completion_tokens": 574,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "departure time**\n\nDeparture time: **14:35**\nDuration: **3 hours 30 minutes**\n\nFirst, add the hours:\n$14 + 3 = 17$\n\nNext, add the minutes:\n$35 + 30 = 65$\n\nSince 65 minutes is more than 60, we convert:\n$65 \\text{ minutes} = 1 \\text{ hour } 5 \\text{ minutes}$\n\nSo, we add 1 hour to the hour count and keep 5 minutes:\nHour: $17 + 1 = 18$\nMinute: $5$\n\nThe arrival time is **18:05**.\n\n**Verification:**\n- Start: 14:35\n- Add 3 hours: 17:35\n- Add 30 minutes: 18:05\n\nThe calculation is correct.\n\nANSWER: 18:05"
+  },
+  {
+   "id": "logic_siblings",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 7",
+   "latency_s": 6.86,
+   "completion_tokens": 488,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": " (2) into equation (1):\n$$B + 1 = 2B - 2$$\n$$1 + 2 = 2B - B$$\n$$3 = B$$\n\nSo, there are **3 boys**.\n\nNow, substitute $B = 3$ back into equation (2) to find $G$:\n$$G = 3 + 1$$\n$$G = 4$$\n\nSo, there are **4 girls**.\n\n**Verification:**\n- **Boy's perspective:**\n  - Brothers: $3 - 1 = 2$\n  - Sisters: $4$\n  - Is $4 = 2 \\times 2$? Yes.\n- **Sister's perspective:**\n  - Brothers: $3$\n  - Sisters: $4 - 1 = 3$\n  - Is $3 = 3$? Yes.\n\n**Total Number of Children:**\nTotal children = $B + G = 3 + 4 = 7$.\n\nANSWER: 7"
+  },
+  {
+   "id": "prob_dice",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 3/4",
+   "latency_s": 9.8,
+   "completion_tokens": 645,
+   "finish": "stop",
+   "reasoning_chars": 0,
+   "content_tail": "es 3 = 9$.\n\nTotal outcomes where the product is even = Total outcomes - Outcomes where product is odd\n$$ 36 - 9 = 27 $$\n\n**Step 3: Calculate the probability.**\nThe probability is the ratio of favorable outcomes to total outcomes:\n$$ P(\\text{product is even}) = \\frac{27}{36} $$\n\n**Step 4: Reduce the fraction.**\nBoth numbers are divisible by 9.\n$$ \\frac{27 \\div 9}{36 \\div 9} = \\frac{3}{4} $$\n\n**Conclusion:**\nThe probability that the product of the two numbers is even is $\\frac{3}{4}$.\n\nANSWER: 3/4"
+  },
+  {
+   "id": "tool_weather",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.1,
+   "completion_tokens": 54,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Lyon",
+      "unit": "celsius"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "It's currently 17\u00b0C in Lyon with light rain.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_currency",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.42,
+   "completion_tokens": 78,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": 250,
+      "from_currency": "EUR",
+      "to_currency": "JPY"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "250 euros converts to **41,250 Japanese yen** at today's rate.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_calendar",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 2.61,
+   "completion_tokens": 154,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "create_calendar_event",
+     "args": {
+      "title": "Spike review",
+      "date": "2026-10-06",
+      "start_time": "14:30",
+      "duration_minutes": 45,
+      "attendees": [
+       "alice@example.com",
+       "bob@example.com"
+      ]
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The \"Spike review\" meeting has been scheduled for 2026-10-06 at 14:30 for 45 minutes with alice@example.com and bob@example.com (event ID: evt_8812).",
+   "malformed": 0
+  },
+  {
+   "id": "tool_parallel_weather",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 2.38,
+   "completion_tokens": 119,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Paris",
+      "unit": "celsius"
+     }
+    },
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Berlin",
+      "unit": "celsius"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Paris is warmer. Here's the comparison:\n\n- **Paris**: 14\u00b0C, cloudy\n- **Berlin**: 9\u00b0C, windy\n\nParis is 5\u00b0C warmer than Berlin.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_search",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 3.19,
+   "completion_tokens": 147,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "search_files",
+     "args": {
+      "query": "TODO",
+      "path": "src",
+      "file_glob": "*.ts"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Here are the TODO comments found in TypeScript files under `src/`:\n\n1. **`src/main/index.ts`** (line 42)\n   ```\n   // TODO: handle reconnect\n   ```\n\n2. **`src/main/store.ts`** (line 7)\n   ```\n   // TODO: migrate v1 settings\n   ```\n\nWould you like me to look at the surrounding code for either of these, or help you implement them?",
+   "malformed": 0
+  },
+  {
+   "id": "tool_read_then_answer",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.16,
+   "completion_tokens": 52,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "path": "config/settings.json"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The server listens on port **8443** (bound to host `0.0.0.0`).",
+   "malformed": 0
+  },
+  {
+   "id": "tool_light",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.41,
+   "completion_tokens": 49,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "set_light",
+     "args": {
+      "room": "kitchen",
+      "on": false
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Done \u2014 the kitchen lights are now off.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_no_call",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 0.33,
+   "completion_tokens": 8,
+   "finish": "stop",
+   "calls": [],
+   "steps": 0,
+   "final_tail": "The capital of Australia is Canberra.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_email",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.98,
+   "completion_tokens": 85,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "send_email",
+     "args": {
+      "to": "dana@example.com",
+      "subject": "Weekly report",
+      "body": "The benchmark spike has finished."
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The email has been sent to dana@example.com with the subject \"Weekly report\" informing them that the benchmark spike has finished.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_chain_stock",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 2.6,
+   "completion_tokens": 117,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_stock_price",
+     "args": {
+      "ticker": "NVDA"
+     }
+    },
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": 200.0,
+      "from_currency": "USD",
+      "to_currency": "EUR"
+     }
+    }
+   ],
+   "steps": 2,
+   "final_tail": "NVDA's current share price is $200.00 USD, which converts to approximately **\u20ac172.40** in euros.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_write_file",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 1.41,
+   "completion_tokens": 65,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "path": "hello.py",
+      "content": "print('Hello, \"LAN\"!')\n"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Created `hello.py`. It prints:\n\n```\nHello, \"LAN\"!\n```",
+   "malformed": 0
+  }
+ ],
+ "finished": "2026-12-05T03:15:47.434625"
+}

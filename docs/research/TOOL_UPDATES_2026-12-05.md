@@ -35,7 +35,7 @@ JSON, `npm view`, nodejs.org's `dist/index.json`).
 | LiteLLM | 1.108.19 | LTS **1.108.25** (2026-12-04 22:08 UTC); 1.112.2; 1.113.0-rc.2 | The LTS line moved again (1.108.24 yesterday); not read tonight: a bump waits for a reason. |
 | vLLM | 0.33.0 (production) | 0.34.0; **0.35.0rc1** | 0.35.0 not out. When it is, it gets Qwen3.6's trial (plans ▸ *1. Now*), without Qwen4. |
 | Open WebUI | 0.13.3 | 0.13.5 | Unchanged (0.13.5 does not start on Windows; DECISIONS 2026-11-27). |
-| llama.cpp | b12774 | b13002 | Daily builds; the trial of b12973 is approved (plans ▸ *2. Next*). |
+| llama.cpp | b12774 | b13002 | **b12973 tried tonight (approved): no bump.** Document search's vectors bit-identical and the cancel test passes, but Qwen3.8 UD-IQ2_S scored 23–25/28 on 4 runs against b12774's 26–27 (RESULTS ▸ *llama.cpp b12973 against the pin b12774*). |
 | python-build-standalone | 20261201 | 20261201 | Current. |
 | Node (the coding agent's own) | 24.23.0 | 24.23.0 | Current. |
 | mcpo | 0.0.21 | 0.0.22 | Unchanged since its note. |

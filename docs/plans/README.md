@@ -237,7 +237,7 @@ tasks against Qwen3.6, as every default model was chosen. Before that, a few peo
 on v0.40.21 (approved the same day). **M**. Farm.
 
 **Approved by the owner, 2026-12-04 16:57** ("1 yes 2 yes 3 yes 4 yes"; DECISIONS), for the sessions to come:
-- **A trial of llama.cpp b12973** against the pin b12774 ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md):
+- **Done 2026-12-05 (n° 27): no bump** (the same vectors and cancel test, but 23–25/28 against b12774's 26–27 on 4 runs each; RESULTS). ~~A trial of llama.cpp b12973~~ against the pin b12774 ([TOOL_UPDATES_2026-12-04](../research/TOOL_UPDATES_2026-12-04.md):
   daily builds; #33280, Sentence Transformers' dense projections, merged 2026-11-30): in scratch, as b12774's was
   (TOOL_UPDATES_2026-11-27): Document search's vectors the same on both, the cancel test, flags and `/metrics`, quality
   and speed within the noise. A bump only after the trial and the owner's yes. **S**. Farm.

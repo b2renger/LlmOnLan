@@ -2102,3 +2102,34 @@ alternated (0.40.21, 0.40.16, 0.33.0, then 0.40.16, 0.33.0, 0.40.21).
 16,384, the same item v0.40.16 lost on 2026-11-22; the agent 45 against 44); the signature does not rise (0 against 1).
 **The pin may move to v0.40.21** for new installs, the owner's call; it reaches installed farms only with
 [OLLAMA_UPDATE_PLAN](../plans/OLLAMA_UPDATE_PLAN.md). Results: `results/trial-{0.33.0,0.40.16,0.40.21}-gemma426__*`.
+
+# llama.cpp b12973 against the pin b12774 (RTX PRO 6000, beside the live farm, 2026-12-05, night n° 27)
+
+The owner's yes of 2026-12-04 16:57 (DECISIONS): a trial, a bump only after it and the owner's yes. b12973's Windows
+CUDA 13.5 zip checked against the release's published sha256 (`dc5f735d…`); its CUDA runtime is the same file as
+the one cached for b12774 (`c2bf4cc2…`). Both builds the same night, beside production's vLLM (idle, 1 client).
+
+**Document search's vectors: bit-identical.** `embeddinggemma-2-BF16.gguf` served by each build with the farm's own
+argv (`embed.js` `argsFor`), 7 documents and 4 queries in English and French with the farm's prefixes: 768 numbers
+each, the largest difference **0**, the same ranking for every query (`b12774-171527522` against `b12973-59b716523`).
+#33280 (Sentence Transformers' dense projections) changes nothing for this model: indexes in data folders stay valid.
+
+**The farm's cancel test** (`LOL_CANCEL_ENGINE=llamacpp`, b12973's llama-server): **PASS**, all eight paths, the
+generation released 9–992 ms after the abort (b12774 on 2026-11-27: 16–990 ms).
+
+**Qwen3.8 27B UD-IQ2_S, 4 slots sharing 64k** (a scratch farm, `binDir` per build, the running binary checked by path;
+the farm's flags all accepted, `--no-webui` called deprecated for `--no-ui` by both builds and still honoured: `GET /`
+is 404), the 28-item check with thinking off, 4 runs each, and `bench --profile chat --levels 1,4 --rounds 2`:
+
+| | b12774 (the pin) | b12973 |
+|---|---|---|
+| the 28-item check | **27, 27, 26, 26** | **25, 25, 23, 24** |
+| one person | 108.7 tok/s, first token 1.06 s | 113.8 tok/s, first token 1.36 s |
+| four at once, each / in all | 55.0 / 204.7 | 55.5 / 202.4 |
+| the card (beside production's 78 GB) | about 11.7 GB | about 11.7 GB |
+
+Items failed, of 4 runs: `code_lru` 1 → **4**, `math_modpow` 0 → **3** (*got 7*), `code_palindrome` 0 → **2**,
+`code_parse_duration` 4 → 3; wrong answers and code wrapped twice in a fence, none cut short (`finish: stop`). The
+ranges do not overlap. **Verdict: no bump to b12973.** Same speed, same vectors, but this quant answers worse on it
+at temperature 0.6 with thinking off; the cause (a kernel, the q4_0 cache, sampling) is not looked for. The next
+build tried gets the same four runs. Results: `results/n27-lcpp-b12{774,973}-qwen38-ud-iq2s*`.

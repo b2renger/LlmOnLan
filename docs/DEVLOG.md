@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (02:55–03:19) — llama.cpp b12973 tried against the pin b12774: the same vectors, the cancel test passes, the quality check lower: no bump (night n° 27)
+
+The owner's yes of 2026-12-04 16:57 (plans ▸ *2. Next*). b12973's zip into scratch, checked against the release's
+published sha256; the CUDA runtime already cached is the same file. Both builds the same night beside production.
+- **Document search's vectors** (`embeddinggemma-2`, the farm's own argv from `embed.js` `argsFor`, 11 texts in
+  English and French with the farm's prefixes; a script in scratch): **bit-identical**, largest difference 0, the same
+  ranking per query, on `b12774-171527522` and `b12973-59b716523` (read from each server's `/props`: a first run
+  printed no build, so it ran again to prove the two binaries differ).
+- **The cancel test** on b12973: **PASS**, eight paths, released 9–992 ms after the abort.
+- **Qwen3.8 UD-IQ2_S, 4 slots sharing 64k**, through a scratch farm per build (`binDir`, the running binary checked by
+  path; the scratch Ollama started first): the quality check **27, 27, 26, 26** on b12774 against **25, 25, 23, 24** on
+  b12973; one person 108.7 against 113.8 tok/s; four at once 204.7 against 202.4 tok/s in all. b12973's misses are
+  wrong answers (`code_lru` 4 of 4 runs, `math_modpow` 3 of 4), none cut short. A first bench also ran levels 48 and
+  64 (spike_bench's default `--extend`; n° 18 had passed `--extend ""`), which queue on 4 seats and stopped by
+  themselves. **Verdict: no bump** (RESULTS ▸ *llama.cpp b12973 against the pin b12774*).
+- Both builds call the farm's `--no-webui` deprecated (for `--no-ui`); still honoured (`GET /` 404). For the next bump.
+- **Found:** the dev checkout's `farm/.venv` holds **LiteLLM 1.106.9**, not the pinned 1.108.19 (the cancel test's
+  banner): tonight's scratch farms and harness runs went through 1.106.9. Production's Farm app runs its own venv.
+- **After:** every scratch farm down, the scratch Ollama stopped, no process or port of mine; the card at 77,981 MiB.
+
+---
+
 ## 2026-12-05 (02:36–02:53) — vLLM on a trial root beside production: the real-farm scenarios, Apply and Stop/Start through the panel's API, the panel photographed serving; three text fixes (night n° 27)
 
 TEST_AUTOMATION_PLAN step 5, the owner's focus on vLLM (DECISIONS 2026-12-04 17:42), without stopping production: a
