@@ -22,11 +22,15 @@ commit so the history records that a feature was tested + documented before it w
     which is the next session's first run.
   - My first try of that run was mis-shelled (a backgrounded `cd`) and left the fake server listening; found by its
     port and stopped by PID.
-- **Filed:**
-  - `ev()` has no time limit, so a page promise that never settles hangs the script. The session's outer `timeout` then
-    kills Node without its `finally`, leaving the client running and the junction in place.
-  - The spawned clients have no `'error'` handler: a failed spawn would crash the script before its teardown.
-  - The junction is made before the `try` whose `finally` removes it (a throw in between leaves it).
+- **Then fixed too (06:10–06:15), each run on its failure path against the fake farm:**
+  - `ev()` has a time limit (300 s by default): a page promise that never settles no longer hangs the script past its
+    teardown. The failure path is unchanged by it; a hung page was not provoked.
+  - **A failed spawn left the junction:** `--exe package.json` made Windows' `spawn` *throw* `EFTYPE` (not an `'error'`
+    event) before the `try`. The script aborted without its teardown and left a profile in `%TEMP%` holding a junction
+    to the released sidecar. I unlinked it alone (`rmdir` without `/s`; the sidecar intact) and removed the profile.
+  - Now the junction, the spawn and its handlers (`'error'` as well) run inside the `try`. The same run says
+    *FAILED: spawn EFTYPE* and leaves no profile; the failure path also leaves no process and no profile, the sidecar
+    intact.
 
 ---
 

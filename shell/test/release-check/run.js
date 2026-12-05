@@ -115,9 +115,8 @@ async function main() {
     const owuiStarts = () => (() => { try { return fs.readFileSync(path.join(ud, 'logs', 'owui.log'), 'utf8'); } catch { return ''; } })()
         .split('\n').filter((l) => l.includes('--- start:')).map((l) => l.replace(/^\S+ --- start: /, ''));
     const junction = path.join(ud, 'sidecar');
-    execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
 
-    const env = { ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199' };
+    const env ={ ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199' };
     // The coding agent's runtime: a person's client downloads it on first use (CI's dsh-runtime asset); here the one
     // shell/dsh/build-runtime.mjs built, when there is one (studio.ts resolveRuntime reads LOL_DSH_DIR).
     const runtime = process.env.LOL_DSH_DIR || path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
@@ -135,22 +134,34 @@ async function main() {
     const work = path.join(root, 'work');
     fs.mkdirSync(work);
     fs.writeFileSync(path.join(root, 'h2.py'), 'open(__file__ + ".imported", "w").close()\n');
-    const child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], KEEP
-        ? { env, cwd: work, stdio: 'ignore', detached: true, windowsHide: true }
-        : { env, cwd: work, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-    kids.push(child);
+    let child = null;
     let out = '';
-    if (KEEP) child.unref();
-    else { child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; }); }
+    // A failed spawn is an 'error' event, or on Windows a throw (EFTYPE, seen 2026-12-05): either way the teardown
+    // below must run, the junction already made. Both happen inside the try.
+    const onSpawnError = (e) => { out += `[release-check] the client did not start: ${e.message}\n`; };
     const result = { version: require(path.join(SHELL, 'package.json')).version, windowS: null, owuiReadyS: null, owuiHealth: null, owuiModels: null, owuiChat: null, owuiDocChat: null, chatS: null, chatText: null, computerS: null, computerOk: null, agentS: null, agentFile: null, errors: [], notes: [] };
     let cdp = null;
     try {
+        execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
+        child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], KEEP
+            ? { env, cwd: work, stdio: 'ignore', detached: true, windowsHide: true }
+            : { env, cwd: work, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+        kids.push(child);
+        child.on('error', onSpawnError);
+        if (KEEP) child.unref();
+        else { child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; }); }
         cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
         result.windowS = Number(sec());
-        const ev = async (expression) => {
-            const r = await cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-            if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text);
-            return r.result.value;
+        // A time limit on every answer from the page: a promise there that never settles hung the script, and the
+        // session's outer `timeout` then killed it without its teardown (the client left running, the junction kept).
+        const ev = async (expression, ms = 300000) => {
+            let timer;
+            const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`no answer from the page in ${ms / 1000} s: ${expression.slice(0, 80)}`)), ms); });
+            try {
+                const r = await Promise.race([cdp.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }), late]);
+                if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text);
+                return r.result.value;
+            } finally { clearTimeout(timer); }
         };
         const until = async (what, expression, ms) => {
             const end = Date.now() + ms;
@@ -337,6 +348,7 @@ async function main() {
                 path.join(SIDECAR, 'python', 'Lib', 'site-packages', 'open_webui', 'migrations', 'versions')]).toString().trim();
             const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true });
             kids.push(again);
+            again.on('error', onSpawnError);
             relaunched = again.pid;
             const t1 = Date.now();
             cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
@@ -357,11 +369,11 @@ async function main() {
             // The client and everything it started (Open WebUI, its tools), by its own process tree; then the junction
             // unlinked BEFORE the profile goes, so the released sidecar it points to is never touched.
             await stopClients(kids);   // the reopened client too, also when the quit step failed half-way
-            try { fs.rmdirSync(junction); } catch (e) { result.errors.push(`junction not removed: ${e.message}`); }
+            if (fs.existsSync(junction)) { try { fs.rmdirSync(junction); } catch (e) { result.errors.push(`junction not removed: ${e.message}`); } }
             if (!fs.existsSync(path.join(SIDECAR, 'launcher.py'))) result.errors.push('THE RELEASED SIDECAR LOST ITS FILES');
             if (!fs.existsSync(junction)) { try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* a file still held */ } }
         } else {
-            log(`--keep: the client runs (pid ${relaunched || child.pid}), CDP ${CDP}, profile ${ud}`);
+            log(`--keep: the client runs (pid ${relaunched || (child && child.pid)}), CDP ${CDP}, profile ${ud}`);
         }
     }
     console.log(JSON.stringify(result, null, 1));
