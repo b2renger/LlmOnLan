@@ -29,7 +29,8 @@ LlmOnLan/
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff
         design/          #     svg-sanitize.mjs
     test/                #   unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js (not a gate), asar-probe.js,
-                         #   chat-harness/ (chat-only Electron over CDP), mock-farm.js (+mock/), e2e.js (legacy)
+                         #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),
+                         #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal)
     assets/              #   icon.png / icon.svg
     scripts/             #   release.mjs, afterPack.cjs (adapted from ComfyQ), gen-board-templates.cjs,
                          #   gen-comfyq-prompts.cjs (ComfyQ's workflow bundles → src/main/comfyqPrompts.json)
@@ -41,7 +42,8 @@ LlmOnLan/
                          #   farmSupervisor + farmProcess (lol down, the reap), runtimeManager, updater, farmLog (farm.log),
                          #   store, paths (the farm copy in userData/farm), util, types
     test/                #   supervisor.test.js (npm test: lol down before the kill, keepEngine, the reap, the Linux autostart entry),
-                         #   copytree.test.js (the update's copy over a held file, run under Electron's own Node)
+                         #   copytree.test.js (the update's copy over a held file, run under Electron's own Node),
+                         #   ollama-swap.real.js (opt-in: the Ollama swap on real binaries, LOL_SWAP_OLD/ZIP/MODELS)
     renderer/            #   status chrome + Settings + the admin panel in a <webview> (webviewPreload.js seeds its token)
     electron-builder.yml #   ships `../farm` as an extraResource, without what a dev checkout's `lol up` wrote there
                          #   (venvs, models, the config and its backups: the list is installer.ts FARM_COPY_SKIP's,

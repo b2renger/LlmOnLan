@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (04:39–04:44) — Step 4 started: the Ollama swap on real binaries as a Farm app test; `mine` read per address (night n° 27)
+
+- **`farm-app/test/ollama-swap.real.js`** (opt-in, like the farm's cancel test: `LOL_SWAP_OLD`, `LOL_SWAP_ZIP`,
+  `LOL_SWAP_MODELS`; without them it says so and passes): yesterday's hand run kept. A temp `userData` whose
+  `farm-runtime` holds a COPY of an older Ollama and a `runtime.json` naming that copy (the test refuses unless the
+  bundled binary is inside its temp folder: the backup's own `runtime.json` names production's paths), a copy of a small
+  models folder, the compiled `runtimeManager` with `electron` stubbed, the pinned zip served from 127.0.0.1 in place of
+  GitHub. **0.33.0 → 0.40.21 in 16.0 s**, the folder's model still listed, nothing due after, a second start fetches
+  nothing; **a zip of the wrong version makes it fail** (the swap refuses: *the new binary says 0.33.0, not 0.40.21; the
+  farm runs 0.33.0*). The Farm app's suite unchanged, 15 + 3. **Found:** the swap unpacks with the `tar` on the PATH,
+  Windows' own for a Farm app started from Windows; a Git Bash's GNU tar cannot read a zip (the first run failed on it;
+  the test puts System32 first). Not a fault an operator meets with a default PATH; noted for the plan.
+- **`mine` (production's seat):** after a chat through `127.0.0.1:4000`, `/lol/self` says `mine: true` from
+  `127.0.0.1` and `false` from the LAN address: per address, right for a laptop, which uses one. The 03:44 *false*
+  stays unexplained (the seat may have been the local client's, through the LAN address).
+
+---
+
 ## 2026-12-05 (04:15–04:33) — TEST_AUTOMATION_PLAN step 3 started: the packaged client checked before a tag (night n° 27)
 
 The next objective, begun with the time left. Five hazards of a second, packaged client on this computer, each read in
