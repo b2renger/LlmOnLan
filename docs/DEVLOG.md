@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:30–05:34) — The release check against the Farm app's own farm files; its PDF line says which reader (night n° 27)
+
+- **The Farm app unpacked** (`npx electron-builder --win --dir`, `0.0.59+n27`): `resources/farm` holds no `.venv`,
+  `lol.config.json` or runtime file, and its `node_modules` (argparse, js-yaml, zod). Farm B (`lol down`, its code copy
+  retired) started again from a scratch copy of that folder, with the `.venv` moved over from B's copy, the Farm app's
+  way: `ELECTRON_RUN_AS_NODE=1 farm-app/node_modules/electron/dist/electron.exe <copy>/bin/lol.js up --no-pick` from
+  B's folder. Up in about 12 s, bound to 127.0.0.1 only (gate, LiteLLM, panel).
+- **The release check with `--farm2` on it: passed** in 67 s. Every check after the switch ran on the packaged farm:
+  Open WebUI's models, chat and PDF, LOL Vibe, the coding agent, the Computer. Ready on B at 48.1 s and the coding agent
+  in 11.7 s, against 31–34 s and 3–4 s on the repo's copy: one run, not looked into. Nothing left behind.
+- **Corrected:** the check logged *a PDF read by the farm* on farm B, which offers no reader (all its plugins off):
+  Open WebUI read it itself. It now says which, from the farm in use's `extract`; only the answer is checked
+  (release.md says so).
+- The recipe is in release.md, before a Farm app tag. No script: the steps are three commands.
+
+---
+
 ## 2026-12-05 (05:27–05:30) — The release check quits the client during Open WebUI's first start (archive A28 steps 4–5) (night n° 27)
 
 - **Always, after the early click:** wait for `<userData>/owui-data/webui.db` while Open WebUI is `starting`, then

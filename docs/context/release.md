@@ -30,7 +30,8 @@ Release flow (in `shell/`):
 - **Before the tag, the release check** (TEST_AUTOMATION_PLAN step 3, since 2026-12-05): `npm run pack`, then
   `REH_SIDECAR=<the released sidecar, unpacked> node test/release-check/run.js --farm <a scratch farm's /lol/self port>`:
   the packaged client in a sealed scratch profile (its own `--user-data-dir`, no auto-update, beacons on a private
-  group, the farm added by address) reaches Open WebUI ready, a chat in it and a PDF it hands to the farm's reader, a LOL Vibe answer, one coding-agent
+  group, the farm added by address) reaches Open WebUI ready, a chat in it and a PDF it hands to the farm's reader (when
+  the farm in use offers one; the answer is checked, not the reader), a LOL Vibe answer, one coding-agent
   task (the runtime `shell/dsh/build-runtime.mjs` built) and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
@@ -38,6 +39,12 @@ Release flow (in `shell/`):
   database appears and checks the next start sets it aside (A28 steps 4–5), clicks the chosen farm as the window opens,
   and fails if the client writes in its working folder or Open WebUI imports a module from that folder's parent. Its
   result goes in the release's DEVLOG entry, before the owner's tests.
+  **Before a Farm app tag, the second farm is the Farm app's own files** (what operators install): in `farm-app/`,
+  `npx electron-builder --win --dir --publish never`; copy `dist/win-unpacked/resources/farm` into scratch (it holds no
+  `.venv`, `lol.config.json` or runtime file: check), give the copy a `.venv` (a copy of `farm/.venv`), and from a
+  folder holding a scratch `lol.config.json` start it the Farm app's way (`farmSupervisor.ts`):
+  `ELECTRON_RUN_AS_NODE=1 farm-app/node_modules/electron/dist/electron.exe <copy>/bin/lol.js up --no-pick`. Then
+  `--farm2` its `/lol/self` port: every check after the switch runs on it (passed 2026-12-05).
 - `npm run dist` → unsigned installer for the host OS only (local testing, no upload).
 - `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main` or with any tracked
   change, runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the

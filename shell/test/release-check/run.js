@@ -203,7 +203,7 @@ async function main() {
         log(`A28 quit: set aside in ${aside.join(', ') || 'nothing'}; starts ${JSON.stringify(starts)}`);
         // Inside Open WebUI, through its own API (no login: WEBUI_AUTH=false, so its own sign-in with no password gives the
         // token its page uses; Node sends no Origin, which its CORS rule is about): the farm's model in its list, a chat,
-        // and a PDF it hands to the farm's document reader, then a question about it.
+        // and a PDF it hands to the farm's document reader (when the farm in use offers one), then a question about it.
         if (!owuiUrl) result.errors.push(`Open WebUI: no address in the shell's state ${JSON.stringify(sc).slice(0, 120)}`);
         else {
             // Its page signs in at the same moment on a first start, both making the one user: the loser gets a 503 (seen
@@ -236,7 +236,11 @@ async function main() {
             }
             result.owuiDocChat = await owuiAsk('What is the school garden code in the attached document? Answer with the number only.', [{ type: 'file', id: file.id }]);
             if (!/7351/.test(result.owuiDocChat)) result.errors.push(`Open WebUI document: ${result.owuiDocChat}`);
-            log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by the farm, then "${result.owuiDocChat}"`);
+            // Which reader: the farm's when it offers one (the client points Open WebUI's loader at it), else Open WebUI's
+            // own. Only the answer is checked, not which of them read it.
+            const inUse = snap2 && result.switch ? snap2 : snap;
+            result.owuiDocReader = inUse.extract && inUse.extract.url ? 'the farm' : 'Open WebUI itself (the farm offers no reader)';
+            log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
         }
         // LOL Vibe: a question, answered by the farm's model.
         await ev(`document.getElementById('view-chat').click(), true`);
