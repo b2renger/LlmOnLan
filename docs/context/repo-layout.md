@@ -44,7 +44,8 @@ LlmOnLan/
     test/                #   supervisor.test.js (npm test: lol down before the kill, keepEngine, the reap, the Linux autostart entry),
                          #   copytree.test.js (the update's copy over a held file, run under Electron's own Node),
                          #   ollama-swap.real.js (opt-in: the Ollama swap on real binaries, LOL_SWAP_OLD/ZIP/MODELS),
-                         #   farm-refresh.real.js (opt-in: an installed farm's code refreshed from an unpacked build, LOL_REFRESH_OLD)
+                         #   farm-refresh.real.js (opt-in: an installed farm's code refreshed from an unpacked build, LOL_REFRESH_OLD),
+                         #   window.real.js (opt-in: the unpacked app's window from a scratch profile over CDP, LOL_FARMAPP_WINDOW)
     renderer/            #   status chrome + Settings + the admin panel in a <webview> (webviewPreload.js seeds its token)
     electron-builder.yml #   ships `../farm` as an extraResource, without what a dev checkout's `lol up` wrote there
                          #   (venvs, models, the config and its backups: the list is installer.ts FARM_COPY_SKIP's,

@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:38–05:41) — Step 4: the Farm app's own window from a scratch profile (the start of archive N1 and J20) (night n° 27)
+
+- **`farm-app/test/window.real.js`** (opt-in, `LOL_FARMAPP_WINDOW=1`, after an unpacked build): the unpacked Farm app
+  with its own `--user-data-dir` (its own settings and single-instance lock: the Farm app this computer runs is never
+  reached) and `autoUpdate: false` seeded. Over CDP (the client harness's `cdp.js`):
+  - the welcome screen alone, button *Set up this farm*;
+  - its words name Gemma 4 26B, the model the installer pulls first (`MODEL_ID`);
+  - the window runs the Electron the app pins (45.6.1);
+  - no child process but Electron's own, 2 s after;
+  - then stopped by its process tree.
+- **Passed**; no process or profile left; production's Farm app (from its install folder) and `/lol/self` 0.0.59
+  untouched. **Its words checked by hand:**
+  - gemma4:26b is 18.7 GB in the Ollama registry's manifest (*19 GB*);
+  - gemma4:12b is 8.0 GB on this computer (*8 GB*);
+  - so *about 27 GB* holds. *28 with an NVIDIA GPU* (document search's model) was not checked.
+- What it cannot do here: the wizard's phases (downloads, a 19 GB pull) and a set-up app (its farm would take
+  production's ports). Those stay with N1 and J20.
+
+---
+
 ## 2026-12-05 (05:34–05:37) — Step 4: the farm code refresh after an app update, on real trees (archive K1's copy) (night n° 27)
 
 - **`farm-app/test/farm-refresh.real.js`** (opt-in, `LOL_REFRESH_OLD=<an installed farm folder>`; the new code is the
