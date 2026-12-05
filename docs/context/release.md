@@ -36,7 +36,8 @@ Release flow (in `shell/`):
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
   first start (HUMAN_TESTS archive A28, steps 1–3). It always quits the client (its own relaunch) as Open WebUI's first
-  database appears and checks the next start sets it aside (A28 steps 4–5), clicks the chosen farm as the window opens,
+  database appears and checks the next start sets it aside (A28 steps 4–5); at the end it breaks the database one
+  migration back and repairs it from the button's call (A28 step 7); it clicks the chosen farm as the window opens,
   and fails if the client writes in its working folder or Open WebUI imports a module from that folder's parent. Its
   result goes in the release's DEVLOG entry, before the owner's tests.
   **Before a Farm app tag, the second farm is the Farm app's own files** (what operators install): in `farm-app/`,

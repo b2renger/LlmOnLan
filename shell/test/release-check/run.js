@@ -30,6 +30,19 @@ const FARM = Number(arg('--farm', '0'));
 // --farm2: a second scratch farm (its own code copy and ports, beacon off): A28 of the archive, a farm chosen while Open
 // WebUI makes its first start on the first one (the class of 2026-11-17 broke Open WebUI that way).
 const FARM2 = Number(arg('--farm2', '0'));
+// A28 step 7's broken database, run by the released sidecar's own Python (argv: the database, where its good copy goes,
+// Open WebUI's migrations folder): the copy, then the live database one migration back. Prints "<head> -> <previous>".
+const BREAK_DB = String.raw`import os, re, sqlite3, sys
+db, copy, versions = sys.argv[1:4]
+c = sqlite3.connect(db)
+c.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+d = sqlite3.connect(copy); c.backup(d); d.close()
+head = c.execute('select version_num from alembic_version').fetchone()[0]
+src = open(os.path.join(versions, [n for n in os.listdir(versions) if n.startswith(head + '_')][0]), encoding='utf-8').read()
+down = re.search(r'^down_revision[^=]*=[^0-9a-f]*([0-9a-f]{6,})', src, re.M).group(1)
+c.execute('update alembic_version set version_num = ?', (down,)); c.commit(); c.close()
+print(head + ' -> ' + down)
+`;
 const EXE = path.resolve(SHELL, arg('--exe', 'dist/win-unpacked/LlmOnLan.exe'));
 const CDP = Number(arg('--cdp', '9371'));
 const KEEP = process.argv.includes('--keep');
@@ -290,6 +303,34 @@ async function main() {
         const stray = fs.readdirSync(work);
         if (stray.length) result.errors.push(`written in the client's working folder (an Open WebUI start with no data folder?): ${stray.join(', ')}`);
         if (fs.existsSync(path.join(root, 'h2.py.imported'))) result.errors.push('Open WebUI imported h2.py from the parent of the client\'s working folder');
+
+        // A28 step 7: a database a migration left half-built (the class's laptops, 2026-11-17) and the repair button.
+        // The client stopped; Open WebUI's database copied where the repair looks for the copy taken before this
+        // version (webui.db.before-owui-<v>), then set back one migration: the next start runs that migration again
+        // and fails on what it already made ("already exists", MIGRATION_BROKEN), until "keeps exiting" offers the
+        // repair. Its click (window.lol.repairOwuiDb) moves the broken files to broken-<time>/ and puts the copy back.
+        if (!KEEP && !result.errors.length) {
+            cdp.close();
+            for (const pid of [child.pid, relaunched]) if (pid) { try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }
+            for (let n = 0; n < 60 && mainPid(); n++) await sleep(250);
+            const v = fs.readFileSync(path.join(SIDECAR, 'OPENWEBUI_VERSION'), 'utf8').trim();
+            fs.writeFileSync(path.join(root, 'break-db.py'), BREAK_DB);
+            const broke = execFileSync(path.join(SIDECAR, 'python', 'python.exe'), ['-I', path.join(root, 'break-db.py'),
+                path.join(owuiData, 'webui.db'), path.join(owuiData, `webui.db.before-owui-${v}`),
+                path.join(SIDECAR, 'python', 'Lib', 'site-packages', 'open_webui', 'migrations', 'versions')]).toString().trim();
+            const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true });
+            relaunched = again.pid;
+            const t1 = Date.now();
+            cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
+            const broken = await until('Open WebUI keeps exiting, the repair offered', `window.lol.getSidecarState().then((s) => (s && s.status === 'error' && s.repairable ? s.message : null))`, 300000);
+            const repaired = await ev('window.lol.repairOwuiDb()');
+            await until('Open WebUI ready after the repair', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' ? s.status : null))`, 240000);
+            const moved = fs.readdirSync(owuiData).filter((n) => n.startsWith('broken-'));
+            result.repair = { migrationsBack: broke, error: broken, repaired, moved, readyAfterS: Number(((Date.now() - t1) / 1000).toFixed(1)) };
+            if (!repaired || !repaired.ok || !/repaired/.test(repaired.message || '')) result.errors.push(`A28 repair: ${JSON.stringify(repaired)}`);
+            if (moved.length !== 1 || !fs.existsSync(path.join(owuiData, moved[0], 'webui.db'))) result.errors.push(`A28 repair: no broken-… folder holding the database (${JSON.stringify(moved)})`);
+            log(`A28 repair: ${broke}; "${broken}"; repaired: "${repaired && repaired.message}"; ready again ${result.repair.readyAfterS} s after the start`);
+        }
     } catch (e) {
         result.errors.push(String(e && e.message ? e.message : e));
     } finally {

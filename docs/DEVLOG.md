@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:51–05:55) — The release check repairs a half-migrated database (archive A28 step 7): step 3 done (night n° 27)
+
+- **At the end of the check** (when all passed, not with `--keep`):
+  - the client is stopped;
+  - the released sidecar's own Python checkpoints Open WebUI's database and copies it to
+    `webui.db.before-owui-<v>`, where the repair looks for the copy taken before a version's first start;
+  - the live database is set back one migration (the head's `down_revision`, read from Open WebUI's migrations folder);
+  - the client starts again. Open WebUI runs that migration again and fails on what it already made (*already
+    exists*, `MIGRATION_BROKEN`) until *keeps exiting* offers the repair;
+  - `window.lol.repairOwuiDb()` (what the button calls), then ready.
+- **Passed first time** against farm B (the packaged farm): `9f6c2a8d1b43 -> 6a23bd107e54` (the head creates three
+  indexes: *index … already exists*). It said *Open WebUI keeps exiting (code 1). Check logs.* with the repair offered.
+  The repair said *Open WebUI's database was repaired. Your Open WebUI chats from before its update were put back. The
+  broken files were moved to …\broken-2026-12-05T04-53-58-421Z*, and it was ready again 35 s after the client's start.
+  The whole check passed in 66 s; nothing left behind.
+- Step 3 is done: A28 runs whole on Windows in the check, and HUMAN_TESTS keeps it for a Mac only.
+
+---
+
 ## 2026-12-05 (05:40–05:50) — The rehearsal stopped a farm it never started: it refuses now; the class rehearsal again (night n° 27)
 
 - **Found:** run while my scratch farm A ran from the repo's `farm/`, the rehearsal's own farm A (same code) refused
