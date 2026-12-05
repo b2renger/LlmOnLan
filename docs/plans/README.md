@@ -67,8 +67,9 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    `run.js --real-farm` and `r1-real-farm.mjs`, 9 scenarios, and `r2-real-farm-keyed.mjs`, 2, for a farm with a password).
    Night n° 27 also did step 3, the release check of the packaged client (**done**: `shell/test/release-check/run.js`,
    A28 whole on Windows, the Farm app's own farm files as the second farm; release.md), and started steps 4 (three
-   opt-in real tests in `farm-app/test/`) and 5. Next: step 6 as a plan (an update on this computer would install over
-   the owner's own client), then step 4's paths that download, each with the owner's yes. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
+   opt-in real tests in `farm-app/test/`) and 5, and planned step 6 ([UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md), waits on
+   the owner: on this computer an update would install over the owner's own client). Next: the release check in its
+   final form in one run, then step 4's paths that download, each with the owner's yes. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
    matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
 3. Then *2. Next*'s approvals of 2026-12-04 16:57 (llama.cpp b12973's trial, the dsh 0.2.x plan, the plan for the lone
    `justification`), then the rest of this list.
@@ -667,6 +668,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md): the client's update tested by a session** (TEST_AUTOMATION_PLAN step 6,
+  2026-12-05). A local feed needs no change to the app (a build with a generic publish URL). But on the PRO 6000:
+  - an update of the real app id installs over your client (`%LOCALAPPDATA%\Programs\llmonlan-shell`);
+  - a client the installer starts again opens your profile, since the name is fixed in code.
+  
+  Where to run it: Windows Sandbox (off here: an administrator and a restart to turn it on), a laptop, or a second
+  account. Recommended: the sandbox. Until then, T5 at each release.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the

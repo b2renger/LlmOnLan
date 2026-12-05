@@ -1,0 +1,61 @@
+# UPDATE_FEED_PLAN: the client's update from v(N−1) to vN, run by a session
+
+**Status: proposed, 2026-12-05 (night n° 27). Waits for the owner** (the question at the end). It is
+[TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md) step 6: *"if electron-updater can be pointed at a local server without a
+change to the app; else a question"*. Until then the update stays a human test (HUMAN_TESTS T5 at each release).
+
+## What an update does (read in the code: electron-updater 6.8.9, the shell)
+
+- **The feed.** A packaged build reads `app-update.yml` from `process.resourcesPath` (`AppUpdater.js` 155–157,
+  483–486). electron-builder writes it from `publish:` (GitHub, `electron-builder.yml`). An unpacked `--dir` build has
+  none (`shell/dist/win-unpacked/resources/` holds no `app-update.yml`), so its updater has no feed. The shell sets
+  neither `setFeedURL` nor `updateConfigPath` (`src/main/updater.ts`). **A local feed needs no change to the app:** a
+  build made with `-c.publish.provider=generic -c.publish.url=http://127.0.0.1:<port>/` reads that server instead,
+  which serves `latest.yml` and the installer.
+- **The shell.** `initAutoUpdate` runs only in a packaged build with the setting on; `autoDownload` is on.
+  `quitAndInstallUpdate` → `NsisUpdater.doInstall` (`NsisUpdater.js` 101–135) runs the downloaded installer with
+  `--updated` (and `/S` when silent). The one-click per-user installer installs where the app is installed and starts it
+  again, **with none of the arguments it was started with**.
+- **On this computer:**
+  - your client is installed per user in `%LOCALAPPDATA%\Programs\llmonlan-shell` (HKCU's Uninstall list: *LlmOnLan
+    0.2.25*), so an update of the real app id installs over it;
+  - the client sets its own name in code (`app.setName('LlmOnLan')`, `index.ts` 44). A client the installer starts
+    again opens **your** profile (`%APPDATA%\LlmOnLan`) and data folder, and meets your running client's
+    single-instance lock;
+  - the release check's sealing (`--user-data-dir`) does not survive an update.
+
+## So, on this computer, a session cannot run it safely as it stands
+
+Another app id and product name (build config only:
+`-c.appId=com.llmonlan.client.updatetest -c.productName="LlmOnLan Update Test" -c.extraMetadata.name=llmonlan-shell-updatetest`)
+gives the test builds their own install folder and uninstall entry. It still gives them your profile: the name is fixed
+in code. Ways out, each yours to choose:
+
+| | What | Cost | Change to the app |
+|---|---|---|---|
+| a | **Windows Sandbox** on this computer: a throwaway Windows where the real app installs, updates and is discarded | Windows 11 Pro has it as an optional feature, **off here** (no `System32\WindowsSandbox.exe`, 2026-12-05); turning it on needs an administrator and one restart | none |
+| b | **A laptop** that is not yours (one of the class's) | its time, and a session reaching it | none |
+| c | **A second Windows account** on this computer | an account to create | none |
+| d | The name follows the build (`setName` from the product name) | a change to the app for a test | yes: not recommended |
+
+## The run, once a place is chosen (a, b or c)
+
+1. Two builds with the same local feed:
+   - v(N−1) is the last release's tag, built in a `git worktree`;
+   - vN is `main`, with `-c.extraMetadata.version` above it.
+2. A local HTTP server serves vN's `latest.yml` and installer, inside the same Windows (a sandbox's `127.0.0.1` is its
+   own).
+3. Install v(N−1), open it, sign in a farm with a password (a kept token), let it find vN, then **Restart & install**
+   over CDP.
+4. **Checks** (archive C1, C2, A30):
+   - About says vN;
+   - the kept tokens read (safe-storage);
+   - Open WebUI's first start after the update keeps the chats (`webui.db.before-owui-<v>` when the pin moved);
+   - LOL Vibe's history is there.
+5. Discard: the sandbox closes, or the test app is uninstalled from its own entry.
+
+## Question for the owner
+
+Where may step 6 run: (a) Windows Sandbox on the PRO 6000 (turn the feature on once: an administrator and a restart,
+at a quiet hour), (b) a laptop, (c) a second account? Or does the update stay your T5 at each release? Recommended:
+(a). *Default if no answer:* it stays T5.
