@@ -1,8 +1,12 @@
 # UPDATE_FEED_PLAN: the client's update from v(N−1) to vN, run by a session
 
-**Status: proposed, 2026-12-05 (night n° 27). Waits for the owner** (the question at the end). It is
-[TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md) step 6: *"if electron-updater can be pointed at a local server without a
-change to the app; else a question"*. Until then the update stays a human test (HUMAN_TESTS T5 at each release).
+**Status: approved by the owner, 2026-12-05** (the chat, 15:02: "1 a"): the run goes in **(a) Windows Sandbox on the
+PRO 6000**. It waits on one step of the owner's: turning the feature on, in a PowerShell run as administrator,
+`Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All`, then a restart at a quiet hour
+(the restart stops the farm people use). A session may prepare the rest before that: the two builds, the feed, the
+driver. It is [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md) step 6: *"if electron-updater can be pointed at a local
+server without a change to the app; else a question"*. Until its first run passes, the update stays a human test
+(HUMAN_TESTS T5 at each release).
 
 ## What an update does (read in the code: electron-updater 6.8.9, the shell)
 
@@ -59,3 +63,5 @@ in code. Ways out, each yours to choose:
 Where may step 6 run: (a) Windows Sandbox on the PRO 6000 (turn the feature on once: an administrator and a restart,
 at a quiet hour), (b) a laptop, (c) a second account? Or does the update stay your T5 at each release? Recommended:
 (a). *Default if no answer:* it stays T5.
+
+**Answered 2026-12-05, 15:02: (a).**

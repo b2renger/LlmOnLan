@@ -11,6 +11,20 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-05, the chat (15:02).** Night n° 27's five questions: **"1 a 2 yes 3 yes 4 yes 5 yes"**.
+  1. **A session tests the client's update in Windows Sandbox on the PRO 6000**
+     ([UPDATE_FEED_PLAN](../plans/UPDATE_FEED_PLAN.md), approved). The feature is still off (no
+     `System32\WindowsSandbox.exe` at 15:04). Turning it on is the owner's: it needs an administrator, and its restart
+     stops the farm people use. Until it is on, T5 stays at each release.
+  2. **[JUSTIFICATION_PLAN](../plans/JUSTIFICATION_PLAN.md) step 1 is built:** one sentence in the coding agent's
+     first message, measured on gemma4:26b's five tasks × 3 with and without it, and kept only if the refusals fall and
+     no task is lost. Step 3 (an issue on another project) still needs the owner's yes.
+  3. **The dev checkout's LiteLLM goes to the pinned 1.108.19** (`farm/.venv`, pip from PyPI), so the scratch farms
+     test what production runs.
+  4. **A night session may download `Qwen/Qwen4-35B-A3B-FP8`** (about 60 GB, from the Hub) into a trial folder before
+     vLLM's release, so release day starts with the measurements. Never into production's `~/lol-vllm`.
+  5. **A farm with a password refuses every route sent without it** but the liveness check and a browser's preflight
+     (a 401 where LiteLLM answered 500). It ships with the next Farm app release.
 - **Default taken, 2026-12-05** (the day session's question 1 of 2026-12-04, after the releases; no answer by 02:00):
   **T1 stays the owner's.** No session turns the SVG tracer on in the live farm's panel to run T1 itself.
 - **Default taken, 2026-12-05** (the day session's question 2 of 2026-12-04; no answer by 02:00): **no vLLM nightly

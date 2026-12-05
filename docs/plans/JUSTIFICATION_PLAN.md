@@ -1,7 +1,7 @@
 # JUSTIFICATION_PLAN: Gemma 4's refused lone `justification` in the coding agent
 
-**Status: proposed, 2026-12-05 (night n° 27).** Written on the owner's yes of 2026-12-04 16:57 (a plan only).
-Building step 1 needs the owner's yes; step 3 posts to another project and needs it too.
+**Status: approved by the owner, 2026-12-05, step 1** (the chat, 15:02: "2 yes"). Written on the owner's yes of
+2026-12-04 16:57 (a plan only), by night n° 27. Step 3 posts to another project and still needs the owner's yes.
 
 ## What happens
 

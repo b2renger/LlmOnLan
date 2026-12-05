@@ -61,18 +61,20 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    128k through the seat gate, the coding agent's five tasks × 3 against Qwen3.6, French. *Done when:* RESULTS has its
    section, [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md) its verdict, and a plan for Qwen4 as the PRO 6000's
    default waits for the owner's yes. Until a release: no Docker (the owner, 11:16); a nightly wheel only with the
-   owner's yes. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
+   owner's yes. **Before it:** `Qwen/Qwen4-35B-A3B-FP8`, vLLM's recipe's checkpoint for the PRO 6000 (about 60 GB),
+   downloaded into a trial folder (the owner, 2026-12-05: "4 yes"), so release day starts with the measurements. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
 2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42): step 1, the archive's triage
    (**done 2026-12-05**, the plan's table), then step 2, the harness against a scratch farm (**started 2026-12-05**:
    `run.js --real-farm` and `r1-real-farm.mjs`, 9 scenarios, and `r2-real-farm-keyed.mjs`, 2, for a farm with a password).
    Night n° 27 also did step 3, the release check of the packaged client (**done**: `shell/test/release-check/run.js`,
    A28 whole on Windows, the Farm app's own farm files as the second farm; release.md), and started steps 4 (three
-   opt-in real tests in `farm-app/test/`) and 5, and planned step 6 ([UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md), waits on
-   the owner: on this computer an update would install over the owner's own client). Next: the release check in its
-   final form in one run, then step 4's paths that download, each with the owner's yes. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
+   opt-in real tests in `farm-app/test/`) and 5, and planned step 6 ([UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md),
+   **approved 2026-12-05 for Windows Sandbox**; its run waits on the owner turning the feature on). Next: the release
+   check in its final form in one run, then step 6 prepared up to the sandbox, then step 4's paths that download, each
+   with the owner's yes. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
    matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
-3. Then *2. Next*'s approvals of 2026-12-04 16:57 (llama.cpp b12973's trial, the dsh 0.2.x plan, the plan for the lone
-   `justification`), then the rest of this list.
+3. Then *2. Next*'s approvals of 2026-12-05 15:02 (the dev LiteLLM, JUSTIFICATION_PLAN step 1; those of 2026-12-04
+   16:57 are done), then the rest of this list.
 
 - **Review 2026-11-29 L5 (a review finding, approved in advance): Document search's first install from the panel as a
   job** ([SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md) L5). PLUGIN_PROGRESS named it among the
@@ -256,6 +258,19 @@ on v0.40.21 (approved the same day). **M**. Farm.
   whether LlmOnLan's studio drops a lone `justification` before dsh sees it (compare the fence's fix for Flint's
   `sandbox_permissions` naming the mode it already runs in, RESULTS ▸ *The coding agent: five tasks, Flint vs Qwen3.6*).
   **S**. LOL Vibe.
+
+**Approved by the owner, 2026-12-05 15:02** (night n° 27's questions, "1 a 2 yes 3 yes 4 yes 5 yes"; DECISIONS):
+- **[UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md) in Windows Sandbox on the PRO 6000** (TEST_AUTOMATION_PLAN step 6, *1. Now*
+  item 2). The run waits on the owner turning the feature on (an administrator, one restart; the command is in the
+  plan); a session prepares the builds, the feed and the driver before that. **S–M**. Client tests.
+- **[JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md) step 1:** the sentence, measured on gemma4:26b's five tasks × 3 with
+  and without it, and Qwen3.6's once. Step 3 still needs the owner's yes. **S**. LOL Vibe.
+- **The dev checkout's LiteLLM to the pinned 1.108.19** (`farm/.venv`, pip from PyPI; it is at 1.106.9), so the scratch
+  farms test what production runs. **XS**. Farm, dev only.
+- **`Qwen/Qwen4-35B-A3B-FP8` downloaded ahead of vLLM's release** (about 60 GB) into a trial folder, never production's
+  `~/lol-vllm` (*1. Now* item 1). **XS**, a night's download. Farm.
+- **The gate's 401 is kept** on every route sent without the farm's password but liveness and preflight (night n° 27);
+  it ships with the next Farm app release. No work left.
 
 **First after the release** (the owner, 2026-11-27 16:04, once farm-v0.0.56 and client v0.2.22 are out): **LOL Vibe
 sees a picture, then draws on the preview.**
@@ -668,21 +683,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md): the client's update tested by a session** (TEST_AUTOMATION_PLAN step 6,
-  2026-12-05). A local feed needs no change to the app (a build with a generic publish URL). But on the PRO 6000:
-  - an update of the real app id installs over your client (`%LOCALAPPDATA%\Programs\llmonlan-shell`);
-  - a client the installer starts again opens your profile, since the name is fixed in code.
-  
-  Where to run it: Windows Sandbox (off here: an administrator and a restart to turn it on), a laptop, or a second
-  account. Recommended: the sandbox. Until then, T5 at each release.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
   project** (off, and `projectDir` named); a test that the patch turns off every new id. Recommended: wait for 0.2.2's
   release, then one session. **S–M**. LOL Vibe.
-- **[JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md): Gemma 4's refused lone `justification`** (2026-12-05): one sentence
-  to the agent, measured on gemma4:26b's five tasks × 3; dsh's rule is the same in 0.2.2 and the fence cannot change a
-  call. **S**. LOL Vibe.
 - **The class rehearsal cleans up after itself** (night n° 26): each run leaves its `lol-rehearsal-*` folder in
   `%TEMP%` (666 MB on 2026-12-04: two farms' copies, two clients' data), one a night, which the owner's `%TEMP%` sweep
   then meets. Removing it at the end (a `--keep` to inspect) has to unlink the client's `sidecar` junction first
