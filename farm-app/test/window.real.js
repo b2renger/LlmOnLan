@@ -49,6 +49,12 @@ const others = () => {   // processes the app started that are not Electron's ow
         if (seen.screens.length) break;
         await sleep(250);
     }
+    // J20 step 3: the drawer's version and its Check for updates (GitHub's release feed, read only). A build with
+    // +n<session> is the release it was built on: up to date, never "Couldn't check".
+    const version = await ev(`(document.getElementById('app-version') || {}).textContent`);
+    await ev(`document.getElementById('btn-check-update').click()`);
+    let status = '';
+    for (let n = 0; n < 60 && !status; n++) { await sleep(500); status = await ev(`(document.getElementById('update-status') || {}).textContent || ''`); }
     cdp.close();
     await sleep(2000);   // anything it would start on its own, given the time to start
     const started = others();
@@ -62,7 +68,9 @@ const others = () => {   // processes the app started that are not Electron's ow
     const pkgElectron = require(path.join(__dirname, '..', 'node_modules', 'electron', 'package.json')).version;
     assert.equal(seen.electron, pkgElectron, 'the window runs the Electron the app pins');
     assert.deepEqual(started, [], 'nothing started before the button');
-    console.log(`ok   window.real: the welcome screen alone on Electron ${seen.electron}, "${seen.h1}", button "${seen.button}"; nothing started`);
+    assert.match(version || '', /^v\d+\.\d+\.\d+/, `the drawer's version: ${version}`);
+    assert.match(status, /^Up to date \(v[\w.+-]+\)\.$|^Version [\d.]+ is available\.$/, `Check for updates: ${status}`);
+    console.log(`ok   window.real: the welcome screen alone on Electron ${seen.electron}, "${seen.h1}", button "${seen.button}"; nothing started; ${version}: ${status}`);
     for (const l of seen.list) console.log(`       · ${l}`);
 })().catch((e) => { console.error(`FAIL window.real: ${e.message}`); process.exitCode = 1; }).finally(async () => {
     try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }

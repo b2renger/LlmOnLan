@@ -63,6 +63,9 @@ commit so the history records that a feature was tested + documented before it w
   - so *about 27 GB* holds. *28 with an NVIDIA GPU* (document search's model) was not checked.
 - What it cannot do here: the wizard's phases (downloads, a 19 GB pull) and a set-up app (its farm would take
   production's ports). Those stay with N1 and J20.
+- **Added 05:55, J20 step 3:** the drawer's version and its **Check for updates** (GitHub's release feed, read only;
+  `updater.ts` downloads nothing). On the `0.0.59+n27` build it says *Up to date (v0.0.59+n27).*: the `+n27` does
+  not count. The test fails on *Couldn't check*.
 
 ---
 
