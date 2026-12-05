@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (15:07–15:17) — LOL Vibe skills: what exists online and what fits; a plan, nothing built (by day)
+
+The owner asked for skills on five topics: three.js, shaders, devices, export to the Computer, XR on a Quest 3.
+- **Research:** [research/LOLVIBE_SKILLS_2026-12-05.md](research/LOLVIBE_SKILLS_2026-12-05.md) (four `docs` explorers
+  for the web; licences, dates and sizes re-read through GitHub's API; three.js r187's source read).
+- **Plan:** [plans/LOLVIBE_SKILLS_PLAN.md](plans/LOLVIBE_SKILLS_PLAN.md), proposed.
+
+Found:
+- **A skill is a folder;** the mechanism ships (`studio.ts:212-215`, `seedSkills`).
+- **The fence makes each skill one file:** it refuses reads in `DATA_DIR/skills`, where dsh points the model for a
+  skill's references (`studio.ts:896`).
+- **The models load skills by description,** counted in the recorded runs (`callNames`, no prompt names a skill):
+  - Qwen3.6 on the farm: `ponytail` in 10 of 15 runs (2026-12-04);
+  - Qwen4: 13 of 15;
+  - Gemma 4 26B: 0 to 1 in 45.
+- **Pages in the Preview get no Web Serial, camera or microphone** (`serial.ts:28-39`); the LAN share is plain http, so
+  no WebXR on a headset.
+- **three.js r187 occludes with the headset's depth by itself** when the session asks for `depth-sensing` with
+  `gpu-optimized` (`WebXRManager.js:945-957`). r160, the Computer's, has no depth sensing at all.
+- **gokayfem's shader skill (MIT) rests on a Python bundler;** Meta's IWSDK and its skill need npm and Vite. Neither runs
+  as is.
+
+Five questions to the owner in the plan.
+
 ## 2026-12-05 (06:06–06:10) — An adversarial read of the release check: a stale-PID kill fixed, two findings filed (night n° 27)
 
 - **Fixed: the release check killed a PID it no longer owned.**
