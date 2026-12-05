@@ -35,7 +35,7 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 2. **The harness against a real farm (M). Started 2026-12-05:** `node test/chat-harness/run.js --real-farm` runs the
    scenarios marked `needsFarm: 'real'` against a scratch farm already listening on the slot's ports (slot 0: its
    `proxy.port` 4009, its `beacon.httpPort` 41987, beacon off), and no other run includes them. The first set,
-   `r1-real-farm.mjs`, 6 scenarios, passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
+   `r1-real-farm.mjs`, 8 scenarios (a fan, A12, and the Classify box, J21, added the same night), passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
    chat through the seat gate, Stop then the next answer, a picture painted in the Computer read by the model, a
    person's chat cutting a running program which finishes after (FIELD_NOTES 2026-11-16), Think all making the model
    think (A15, A26), a PDF read from its text layer and a scanned one read by the model. **What the harness cannot reach:** it is the chat-only client (LOL

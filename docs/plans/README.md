@@ -64,7 +64,7 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    owner's yes. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
 2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42): step 1, the archive's triage
    (**done 2026-12-05**, the plan's table), then step 2, the harness against a scratch farm (**started 2026-12-05**:
-   `run.js --real-farm` and `r1-real-farm.mjs`, 6 scenarios). *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
+   `run.js --real-farm` and `r1-real-farm.mjs`, 8 scenarios). *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
    matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
 3. Then *2. Next*'s approvals of 2026-12-04 16:57 (llama.cpp b12973's trial, the dsh 0.2.x plan, the plan for the lone
    `justification`), then the rest of this list.

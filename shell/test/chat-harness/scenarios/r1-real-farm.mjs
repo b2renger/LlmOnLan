@@ -378,6 +378,96 @@ export default [
     },
 
     {
+        // A12 of the archive: a fan on a real model. One list split into five, one generation each, in order, and
+        // Collect ends the fan. The mock checks the wiring (c2-fanout-*); here the answers are a model's.
+        name: 'r1-a-fan-of-five-items-on-the-farms-model',
+        needsFarm: 'real',
+        timeoutMs: 2 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            const model = (await self(h)).backend.alias;
+            await openGraph(h, model);
+            const ITEMS = ['apple', 'banana', 'cherry', 'pear', 'plum'];
+            const note = await h.graph.place('note', 40, 40);
+            const split = await h.graph.place('split', 300, 40);
+            const ask = await h.graph.place('ask', 560, 40);
+            const collect = await h.graph.place('collect', 860, 40);
+            await h.graph.set(note, { text: ITEMS.join('\n') });
+            await h.graph.set(split, { mode: 'lines' });
+            await h.graph.set(ask, { instruction: 'Name the usual colour of this fruit when ripe, in one English word.', model });
+            await h.graph.set(collect, { mode: 'numbered' });
+            h.eq((await h.graph.wire(note, split, 'text')).ok, true, 'Note feeds Split');
+            h.eq((await h.graph.wire(split, ask, 'in')).ok, true, 'Split feeds Ask: the fan');
+            h.eq((await h.graph.wire(ask, collect, 'items')).ok, true, 'Ask feeds Collect: its end');
+            const t0 = Date.now();
+            const report = await h.graph.run();
+            const secs = ((Date.now() - t0) / 1000).toFixed(1);
+            h.eq(report.errors.length, 0, `no part failed: ${JSON.stringify(report.errors).slice(0, 200)}`);
+            h.eq(report.generations, 5, 'five generations, one an item');
+            const doc = await h.graph.doc();
+            const a = doc.parts.find((/** @type {any} */ p) => p.id === ask);
+            const c = doc.parts.find((/** @type {any} */ p) => p.id === collect);
+            h.eq(a.fanout && a.fanout.ok, 5, `every item answered: ${JSON.stringify(a.fanout)}`);
+            const answers = a.value.data.map((/** @type {any} */ v) => String(v.data));
+            h.eq(answers.length, 5, 'one answer an item');
+            h.assert(/yellow/i.test(answers[1]), `in order: the second item, banana, is yellow: ${JSON.stringify(answers)}`);
+            h.assert(/^1\. /.test(String(c.value.data)) && /\n5\. /.test(String(c.value.data)), `Collect numbered the five: ${String(c.value.data).slice(0, 160)}`);
+            h.note(`five answers in ${secs} s: ${answers.map((s) => s.trim().slice(0, 14)).join(' | ')}`);
+        },
+    },
+
+    {
+        // J21 of the archive (CLASSIFY_VLLM_PLAN): five headlines, English and French, into a Classify box's Items. The
+        // farm's Classify service asks the farm's vLLM when it serves Qwen3.6 or Qwen3.8 (farm/src/classify.js), else
+        // Laya; the box says who answered.
+        name: 'r1-the-classify-box-labels-headlines-and-says-who-answered',
+        needsFarm: 'real',
+        timeoutMs: 2 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            const snap = await self(h);
+            h.assert(!!(snap.classify && snap.classify.url), 'this farm classifies (classify.enabled)');
+            await openComputer(h);
+            await h.waitFor(() => {
+                const f = window.LolComputer.app.farm.get();
+                return f && f.present && f.classify && f.classify.url ? true : null;
+            }, { timeout: 15000 });
+            const ROWS = [
+                ['Real Madrid win the Champions League final in extra time', 'sport'],
+                ['Le Parlement adopte la réforme des retraites après un long débat', 'politics'],
+                ['Apple quarterly profit rises 12 percent on strong iPhone sales', 'business'],
+                ['Le PSG s\'impose 3-0 face à Lyon au Parc des Princes', 'sport'],
+                ['The central bank holds interest rates steady as inflation slows', 'business'],
+            ];
+            const text = await h.computer.place('note', 40, 60);   // the Text box (graph/parts/text.mjs: type 'note')
+            await h.computer.set(text, { text: ROWS.map((r) => r[0]).join('\n') });
+            const cls = await h.computer.place('classify', 420, 60);
+            await h.computer.set(cls, { question: 'What is this headline about?', options: 'sport\npolitics\nbusiness' });
+            const w = await h.computer.wire(text, cls, 'items');
+            h.eq(w.ok, true, `the headlines go into Items: ${JSON.stringify(w)}`);
+            await h.computer.run({});
+            await settled(h);
+            const box = await stateOf(h, cls);
+            h.eq(box.state, 'done', `the Classify box ran: ${box.error || ''}`);
+            const out = box.value && box.value.data;
+            h.eq(out.labels.length, 5, 'five labels');
+            const got = out.labels.map((/** @type {any} */ l) => l.label);
+            h.assert(got.every((/** @type {string} */ l) => ['sport', 'politics', 'business'].includes(l)), `each label one of the options: ${got}`);
+            const right = got.filter((/** @type {string} */ l, /** @type {number} */ i) => l === ROWS[i][1]).length;
+            h.assert(right >= 4, `at least four of five as a person would label them: ${got} (${right}/5)`);
+            const viaVllm = snap.backend.engine === 'vllm' && /qwen3[.-]?[68]/i.test(`${snap.backend.model} ${(snap.models || []).map((/** @type {any} */ m) => m.id).join(' ')}`);
+            if (viaVllm) h.assert(out.by !== 'laya' && out.by !== 'none', `the farm's vLLM answered, not Laya: by ${out.by}`);
+            else h.eq(out.by, 'laya', 'Laya answers when the farm serves no Qwen3.6 or Qwen3.8 on vLLM');
+            const status = await h.eval((id) => {
+                const el = document.querySelector(`#lolcomputer .graph-part[data-id="${id}"] .graph-classify-status`);
+                return el ? el.textContent : null;
+            }, cls);
+            h.assert(typeof status === 'string' && (viaVllm ? status.endsWith('the farm’s model') : /Laya$/.test(status)), `the box says who answered: ${status}`);
+            h.note(`${got.join(', ')} (${right}/5) · ${status}`);
+        },
+    },
+
+    {
         name: 'r1-a-pdf-is-read-by-the-farms-document-reader-text-layer-and-scan',
         needsFarm: 'real',
         timeoutMs: 2 * LONG,

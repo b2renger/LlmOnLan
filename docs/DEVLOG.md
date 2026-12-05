@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (03:41–03:51) — Two more real-farm scenarios (a fan, J21's Classify box); the class rehearsal (night n° 27)
+
+- **`r1-a-fan-of-five-items-on-the-farms-model`** (A12): a Text box split into five fruit, an Ask fanned over them, a
+  Collect: on the Ollama scratch farm, five generations, every item answered in order (*Red, Yellow, Red, Green,
+  Purple*, 2.7 s), Collect numbered them. **Passed** first time.
+- **`r1-the-classify-box-labels-headlines-and-says-who-answered`** (J21 step 2, the part a person still had): five
+  headlines in English and French into a Classify box's *Items*, options sport, politics and business; the answerer
+  must be the farm's model when it serves Qwen3.6 or Qwen3.8 on vLLM (the service's rule, `classify.js`), Laya
+  otherwise, and the status line says which. A first run failed in the scenario: the UI's *Text box* is the part type
+  `note` (`graph/parts/text.mjs:250`), and `text` placed nothing. Then **passed** on the Ollama farm with Classify on
+  (port 8993, not 8891, the live farm's): *5/5 … 62.0 s · Laya* (Laya's first call loads on the CPU). Its vLLM path
+  waits for a whole-card window (production held a seat from another address at 03:44 and 03:50, so no second stop).
+- **The class rehearsal** (`--clients 2 --minutes 3`, the released sidecar unpacked by n° 24, checked: Open WebUI
+  0.13.3, bundle revision 2, as the repo pins; `qwen3:0.6b` copied into the scratch Ollama from n° 26's, digests
+  checked): **0 farm moves, no *keeps exiting*, `sealHeard` empty**; ready at 56.7 and 35.7 s (n° 26: 54.4, 36.8),
+  first chats at 54.0 and 49.7 s (n° 26: 39.8, 37.7: slower, the cause not looked into)
+  (`docs/spike/results/rehearsal-2026-12-050250-2c.json`). A first try stopped before any client: `REH_SIDECAR` with
+  forward slashes, which `mklink /J` refuses; it cleaned up its farms. It leaves `%TEMP%\lol-rehearsal-7PFNRP` and
+  `-Uzil4A` (plans ▸ 4).
+
+---
+
 ## 2026-12-05 (03:33–03:41) — Qwen3.6 on a trial vLLM root with the whole card: the real-farm scenarios 6 of 6 and the panel serving; the Farm app stopped and started again (night n° 27)
 
 n° 26's objective, the part a scratch farm beside production cannot do: production's model with its measured seats.
