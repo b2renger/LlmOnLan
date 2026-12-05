@@ -14,7 +14,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 
 const OLD = process.env.LOL_REFRESH_OLD;
 const NEW = process.env.LOL_REFRESH_NEW || path.join(__dirname, '..', 'dist', 'win-unpacked', 'resources', 'farm');
@@ -68,8 +68,27 @@ for (const [r, t] of Object.entries(kept)) put(dst, r, null, t);
 
 const newFiles = files(NEW, farmCopyKeeps);
 const changed = newFiles.filter((r) => !same(path.join(NEW, r), path.join(dst, r)));
+// K2: one file the new release changes, held open with no sharing by another process (as WSL's bash holds
+// vllm/serve.sh while vLLM runs): that file fails, every other file still arrives; released, the next start copies it.
+let heldNote = 'no file changed: nothing held';
+if (changed.length) {
+    const held = changed[0];
+    const ready = path.join(root, 'held');
+    const holder = spawn('powershell.exe', ['-NoProfile', '-Command',
+        `$f = [IO.File]::Open('${path.join(dst, held)}', 'Open', 'Read', 'None'); Set-Content -LiteralPath '${ready}' 'held'; Start-Sleep 120`], { stdio: 'ignore' });
+    const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+    for (let n = 0; n < 100 && !fs.existsSync(ready); n++) pause(100);
+    assert.ok(fs.existsSync(ready), 'the holder opened the file');
+    let failedHeld;
+    try { failedHeld = copyTree(NEW, dst, farmCopyKeeps); } finally { spawnSync('taskkill', ['/PID', String(holder.pid), '/T', '/F'], { stdio: 'ignore' }); }
+    assert.equal(failedHeld.length, 1, `only the held file fails: ${JSON.stringify(failedHeld)}`);
+    assert.ok(failedHeld[0].startsWith(held.replace(/\\/g, '/')), `the held file is named: ${failedHeld[0]}`);
+    for (const r of newFiles) if (r !== held) assert.ok(same(path.join(NEW, r), path.join(dst, r)), `${r} arrived beside the held file`);
+    for (let n = 0; n < 50; n++) { try { fs.closeSync(fs.openSync(path.join(dst, held), 'r+')); break; } catch { pause(100); } }
+    heldNote = `${held.replace(/\\/g, '/')} held: ${failedHeld[0]}, the ${newFiles.length - 1} others copied`;
+}
 const t0 = Date.now();
-assert.deepEqual(copyTree(NEW, dst, farmCopyKeeps), [], 'every file of the new code copied');
+assert.deepEqual(copyTree(NEW, dst, farmCopyKeeps), [], 'every file of the new code copied (the held one once released)');
 const took = (Date.now() - t0) / 1000;
 for (const r of newFiles) assert.ok(same(path.join(NEW, r), path.join(dst, r)), `${r} is the new release's`);
 for (const [r, t] of Object.entries(kept)) assert.equal(fs.readFileSync(path.join(dst, r), 'utf8'), t, `${r} kept as it was`);
@@ -83,5 +102,5 @@ assert.equal(help.status, 0, `lol --help: ${help.stderr}`);
 // What the new release no longer ships stays (the refresh only adds and replaces): said, not failed.
 const stale = oldFiles.filter((r) => !newFiles.includes(r));
 console.log(`ok   farm-refresh.real: ${newFiles.length} files, ${changed.length} new or changed, copied in ${took.toFixed(1)} s on Node ${process.versions.node}; `
-    + `config, ids and venv kept; a second refresh replaces nothing; lol --help runs. Left from the old release: ${stale.length}`
+    + `config, ids and venv kept; a second refresh replaces nothing; lol --help runs. K2: ${heldNote}. Left from the old release: ${stale.length}`
     + `${stale.length ? ` (${stale.slice(0, 5).map((r) => r.replace(/\\/g, '/')).join(', ')}${stale.length > 5 ? ', …' : ''})` : ''}`);

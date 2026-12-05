@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:59–06:04) — K2's held file on real trees; the gate change's callers checked; what the final release check has not run (night n° 27)
+
+- **`farm-refresh.real.js`, K2** (the advisor's push to use the time):
+  - one file the new release changes is held open with no sharing by another process (a PowerShell
+    `[IO.File]::Open(…, 'None')`, as WSL's bash holds `vllm/serve.sh` while vLLM runs) during the refresh;
+  - that file alone fails, named with its error, and every other file arrives;
+  - released (the holder killed by PID), the next refresh copies it.
+  
+  **Passed** over farm-v0.0.59's install: *install.ps1 held: install.ps1 (EBUSY), the 735 others copied*, then all
+  736. No holder, no temp folder left.
+- **The gate change (question 5): who calls the gate's other routes without the password?**
+  - `lol status` and `lol up` send `config.proxy.masterKey`, which is the gate's password (`up.js` passes it to
+    `startSeatGate`);
+  - `lol bench` sends the key it is given;
+  - the plugins' `/health` calls go to their own ports, not the gate;
+  - the Farm app's readiness wait polls `/lol/self` on the panel's port.
+  
+  Nothing in the repo relied on the old open routes (read in the code; a farm with a password, run tonight, covered
+  `r2`).
+- **What the release check's final form has not run in one piece:** `--farm2` with a farm that offers a reader. The
+  A28 switch and quit ran with the reader farm (05:29, 05:33) before the repair phase existed; the repair ran
+  (05:53) with one farm that has no reader. A rerun needs gemma4:12b in a scratch Ollama, and none is left in this
+  session's scratch (deleted at 05:57; a pull is a download). First line of the next tag's check.
+
+---
+
 ## 2026-12-05 (05:51–05:55) — The release check repairs a half-migrated database (archive A28 step 7): step 3 done (night n° 27)
 
 - **At the end of the check** (when all passed, not with `--keep`):
