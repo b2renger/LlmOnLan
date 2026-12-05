@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (03:33–03:41) — Qwen3.6 on a trial vLLM root with the whole card: the real-farm scenarios 6 of 6 and the panel serving; the Farm app stopped and started again (night n° 27)
+
+n° 26's objective, the part a scratch farm beside production cannot do: production's model with its measured seats.
+The night rule (start and stop only); the advisor's guardrails, each kept.
+- **Baseline (03:33):** farm-v0.0.59, vLLM, Qwen3.6 NVFP4, 48 seats at **64k**, document reading, web search and
+  document search on, 1 client, 0 seats used, 0 busy, 77,994 MiB. **Stopped** by closing the Farm app's window
+  (`CloseMainWindow`, its handle checked first): every process gone in 6 s, production's vLLM with them, the card at
+  883 MiB. The Python processes left were the owner's client's (its Open WebUI and tools): not touched.
+- **The trial:** the scratch Ollama first, then a scratch farm on the trial root (vLLM 0.33.0), Qwen3.6 at 64k,
+  Automatic seats and memory, document reading through the scratch Ollama's gemma4:12b (LiteLLM 1.106.9, the dev
+  venv's). Ready in 102 s: 48 people at once, room for 62 whole conversations (a 52 GB pool; vLLM's 4,125,571 tokens).
+  **The real-farm scenarios: 6 of 6** on production's model and engine (a chat 247 tok/s, Stop, the picture, a chat
+  cutting a running program, Think all 119 against 665 tokens, the PDF by text layer and by scan). **The panel
+  photographed** (`q36-serving-*` in [shots-2026-12-05](reviews/shots-2026-12-05/)): *People and context* says
+  Automatic 48 *measured on this card*, 62 whole conversations at 64k, measured 48 when everyone writes at once and
+  ≥ 64 in normal use; *Performance* names gemma4:12b beside it. Each line matches the snapshot and vLLM's own count.
+- **Restored:** `lol down`, the trial's marker moved aside, the scratch Ollama stopped, nothing of mine left, the card
+  891 MiB; the Farm app launched through `explorer.exe` (the owner's environment, not a child of the session's tools)
+  at 03:37:22. It started its farm by itself: **a chat on 4000 answered at 03:39:03**, `/lol/self` equal to the
+  baseline field for field (1 client, healthy), 78,296 MiB, no error in `farm.log`, and one picture read by
+  production's document reader in 8.3 s. **Downtime 03:33:39–03:39:03, 5 min 24 s.**
+
+---
+
 ## 2026-12-05 (03:20–03:33) — Two plans, no code: dsh 0.2.2-rc.5 for the coding agent, and Gemma 4's lone `justification` (night n° 27)
 
 The owner's yes of 2026-12-04 16:57 (items 3 and 4). dsh's source at both tags (`deepseek-ai/deepseek-harness`,

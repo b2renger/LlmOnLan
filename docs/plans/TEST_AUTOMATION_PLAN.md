@@ -54,8 +54,9 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    (J18), the update check (N4); the window over CDP for its wizard and its words (N1, J20).
 5. **vLLM on a trial root (M). Started 2026-12-05** beside production (Gemma 4 12B, a 3 GiB pool): Apply's dry runs,
    a change without restart and one with, Stop and Start through the API (J3, J17 but Update and Use this), the panel
-   photographed serving (`docs/reviews/shots-2026-12-05/`). Production's model, Qwen3.6, needs the whole card: a
-   night's stop and start of the Farm app (J14, J19, J21, J23, and n° 26's walk).
+   photographed serving (`docs/reviews/shots-2026-12-05/`). With the whole card the same night (the Farm app
+   stopped and started again, 5 min 24 s): Qwen3.6, production's model, the real-farm scenarios 6 of 6 and the panel
+   photographed serving (n° 26's walk). Left: J14, J19, J21, J23.
 6. **Updates from a local feed (S–M, needs the owner's yes for any hook).** The client's update from v(N−1) to vN, its
    kept tokens and Open WebUI's first start after it (C1, C2, A30), if electron-updater can be pointed at a local
    server without a change to the app; else a question.
