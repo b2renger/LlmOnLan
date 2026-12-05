@@ -25,6 +25,19 @@ JSON, `npm view`, nodejs.org's `dist/index.json`).
 - **The Hub:** from the publishers the farm would serve, the same checkpoints as on day 1: `Qwen/Qwen4-35B-A3B` and
   its `-FP8`, `RadixArk/Qwen4-35B-A3B-NVFP4` and `-Dflash2`, `unsloth/Qwen4-35B-A3B-GGUF`; nothing from nvidia or
   RedHatAI yet. Dozens of community quants since (MLX, GGUF, AutoRound, an NVFP4 by `kenwaylabs`): none is a candidate.
+- **Read again at 05:38: no new vLLM release** (the newest is still v0.34.0). Missed at 02:00: **vLLM's own recipe**,
+  `recipes/models/Qwen/Qwen4-35B-A3B.yaml` on `main` (#71737, 2026-12-04 02:14 UTC; the Spark added by #71760, 16:10
+  UTC). What it says for the farm's boxes:
+  - **`rtx_pro_6000: supported`** and **`dgx_spark_gb10: verified`**;
+  - the checkpoint for both is **`Qwen/Qwen4-35B-A3B-FP8`**: 39.7 GB of model and a 20.5 GB N-gram table that stays
+    in host memory (its `vram_minimum_gb` counts the GPU-resident weights × 1.2); BF16 is 72.7 GB plus 41 GB;
+  - the KV cache in NVFP4 or FP8; *NVFP4 K/V cache is not supported on SM121* (the Spark), so FP8 there;
+  - MTP with 3 draft tokens, the `qwen4` tool and reasoning parsers, `--trust-remote-code`, a 1M-token context;
+  - install: **the Docker image `vllm/vllm-openai:qwen4` only (`pip: false`)**. The farm runs no Docker (DECISIONS),
+    so a pip release is still the gate.
+  
+  So the download question (the summary's question 4) has its answer from vLLM: Qwen's FP8, about 60 GB with the
+  N-gram table, for the PRO 6000 and the Sparks alike.
 
 ## The pinned tools
 
