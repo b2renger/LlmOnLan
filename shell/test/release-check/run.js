@@ -88,6 +88,23 @@ async function main() {
     // The client opened again by its own relaunch (A28's quit, below) is no child of this script: found by its profile
     // in its command line (its own processes carry --type=), stopped at the end like the first.
     let relaunched = null;
+    // Stops this run's clients and only them. A child of this script only while Node says it runs: Windows gives a dead
+    // process's PID to the next program, and `taskkill /T` on it would take that program's whole tree (the first
+    // client exits at A28's quit, minutes before the end). The reopened ones are found again by this run's profile in
+    // their command line at each kill, never from a PID kept from before.
+    const stopClients = async (kids) => {
+        for (const k of kids) {
+            if (k && k.exitCode === null && k.signalCode === null) { try { execFileSync('taskkill', ['/PID', String(k.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }
+            for (let i = 0; i < 40 && k && k.exitCode === null && k.signalCode === null; i++) await sleep(250);
+        }
+        for (let i = 0; i < 60; i++) {
+            const pid = mainPid();
+            if (!pid) return;
+            try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }
+            await sleep(250);
+        }
+    };
+    const kids = [];
     const mainPid = () => {
         try {
             return execFileSync('powershell.exe', ['-NoProfile', '-Command', `(Get-CimInstance Win32_Process -Filter "Name='LlmOnLan.exe'" | Where-Object { $_.CommandLine -like '*${path.basename(root)}*' -and $_.CommandLine -notlike '*--type=*' } | Select-Object -First 1).ProcessId`]).toString().trim() || null;
@@ -121,6 +138,7 @@ async function main() {
     const child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], KEEP
         ? { env, cwd: work, stdio: 'ignore', detached: true, windowsHide: true }
         : { env, cwd: work, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    kids.push(child);
     let out = '';
     if (KEEP) child.unref();
     else { child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { out += d; }); }
@@ -311,14 +329,14 @@ async function main() {
         // repair. Its click (window.lol.repairOwuiDb) moves the broken files to broken-<time>/ and puts the copy back.
         if (!KEEP && !result.errors.length) {
             cdp.close();
-            for (const pid of [child.pid, relaunched]) if (pid) { try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }
-            for (let n = 0; n < 60 && mainPid(); n++) await sleep(250);
+            await stopClients(kids);
             const v = fs.readFileSync(path.join(SIDECAR, 'OPENWEBUI_VERSION'), 'utf8').trim();
             fs.writeFileSync(path.join(root, 'break-db.py'), BREAK_DB);
             const broke = execFileSync(path.join(SIDECAR, 'python', 'python.exe'), ['-I', path.join(root, 'break-db.py'),
                 path.join(owuiData, 'webui.db'), path.join(owuiData, `webui.db.before-owui-${v}`),
                 path.join(SIDECAR, 'python', 'Lib', 'site-packages', 'open_webui', 'migrations', 'versions')]).toString().trim();
             const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true });
+            kids.push(again);
             relaunched = again.pid;
             const t1 = Date.now();
             cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
@@ -338,13 +356,7 @@ async function main() {
         if (!KEEP) {
             // The client and everything it started (Open WebUI, its tools), by its own process tree; then the junction
             // unlinked BEFORE the profile goes, so the released sidecar it points to is never touched.
-            try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }
-            for (let i = 0; i < 40 && child.exitCode === null; i++) await sleep(250);
-            const again = relaunched || mainPid();   // the reopened client, also when the quit step failed half-way
-            if (again) {
-                try { execFileSync('taskkill', ['/PID', String(again), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }
-                for (let i = 0; i < 40 && mainPid(); i++) await sleep(250);
-            }
+            await stopClients(kids);   // the reopened client too, also when the quit step failed half-way
             try { fs.rmdirSync(junction); } catch (e) { result.errors.push(`junction not removed: ${e.message}`); }
             if (!fs.existsSync(path.join(SIDECAR, 'launcher.py'))) result.errors.push('THE RELEASED SIDECAR LOST ITS FILES');
             if (!fs.existsSync(junction)) { try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* a file still held */ } }

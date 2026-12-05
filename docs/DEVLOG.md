@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (06:06–06:10) — An adversarial read of the release check: a stale-PID kill fixed, two findings filed (night n° 27)
+
+- **Fixed: the release check killed a PID it no longer owned.**
+  - The repair phase and the teardown ran `taskkill /PID <the first client> /T /F` minutes after that client exited at
+    A28's quit. Windows gives a dead process's PID to the next program, and `/T` takes that program's whole tree.
+  - Now `stopClients` kills a child of the script only while Node says it runs, and finds the reopened clients again by
+    this run's profile in their command line at each kill, never from a PID kept from before.
+  - **Exercised on its failure path:** a fake farm (a `/lol/self` that answers, no model) took the check through the
+    quit and reopen, Open WebUI ready, then a failure half-way (no model, LOL Vibe's timeout). Afterwards: no client
+    process, no profile, the released sidecar intact. The happy path is not run after the change (no model left here),
+    which is the next session's first run.
+  - My first try of that run was mis-shelled (a backgrounded `cd`) and left the fake server listening; found by its
+    port and stopped by PID.
+- **Filed:**
+  - `ev()` has no time limit, so a page promise that never settles hangs the script. The session's outer `timeout` then
+    kills Node without its `finally`, leaving the client running and the junction in place.
+  - The spawned clients have no `'error'` handler: a failed spawn would crash the script before its teardown.
+  - The junction is made before the `try` whose `finally` removes it (a throw in between leaves it).
+
+---
+
 ## 2026-12-05 (05:59–06:04) — K2's held file on real trees; the gate change's callers checked; what the final release check has not run (night n° 27)
 
 - **`farm-refresh.real.js`, K2** (the advisor's push to use the time):
