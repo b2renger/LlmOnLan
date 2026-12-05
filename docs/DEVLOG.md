@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (04:15–04:33) — TEST_AUTOMATION_PLAN step 3 started: the packaged client checked before a tag (night n° 27)
+
+The next objective, begun with the time left. Five hazards of a second, packaged client on this computer, each read in
+the code before anything was launched (the advisor's list):
+- **Its profile and its lock:** a probe with the client's own name showed `--user-data-dir` moves `userData` (checked
+  before and after `ready`), and night of 2026-09-27 ran the real app as a dev client beside the owner's one that way
+  (memory: *rig the Computer over CDP*): its data folder (`paths.ts` `defaultDataDir`, `<userData>/owui-data`), its
+  settings and its single-instance lock are its own. The probe never took the lock.
+- **Auto-update:** `updater.ts` `initAutoUpdate` runs only with `autoUpdate` on: the profile's `shell-settings.json` is
+  seeded with it off (an unpacked build counts as installed; an update at quit would land on the owner's install).
+- **The MCP port 41995** (the owner's client's): `mcp.ts` resolves a failed bind to no server; the check does without.
+- **Open WebUI:** `sidecar.ts` takes a free port from 8080; the released sidecar through a junction, as the rehearsal.
+- **Discovery:** presence pings go to the *active* farm only (`index.ts` `startClientHeartbeat`); the profile adds the
+  scratch farm by address (`manualPeers`), chooses it, scans nothing, and hears beacons on a private group and port
+  (`LOL_FED_GROUP`/`LOL_FED_PORT`), so it never hears the farm people use.
+
+`shell/test/release-check/run.js`: after `npm run pack` (11 s), the packaged client against the Ollama scratch farm
+(beacon off): **passed twice** (04:31, 04:33): the window in 0.4–0.5 s, **Open WebUI ready in 16.7–17.3 s** (its
+`/health` 200), **LOL Vibe answered** in 1–5.1 s (*Yellow*), **a Computer run** on the farm (*France*, 0.3–0.4 s).
+After each: the client's process tree stopped, the junction unlinked before the profile went, the released sidecar
+intact, no `lol-release-check-*` left in `%TEMP%`; the owner's client's processes unchanged (started 2026-12-04 17:35),
+production 1 client, healthy. `release.md` names it as the step before a tag. Left for step 3: a chat inside Open
+WebUI, a document, one coding-agent task, A28's farm switch, the farm from the Farm app's own `resources/farm`.
+
+---
+
 ## 2026-12-05 (04:05–04:15) — A paste longer than the context, on vLLM: the chat appended LiteLLM's whole dump; now the engine's sentence (night n° 27)
 
 - **`skipIf`** in the harness: a real farm's scenario that needs what the farm at hand has not says so and is skipped

@@ -27,6 +27,11 @@ farm's `npm test` on the Farm app's Electron (`farm/test/on-electron.js`; this m
 mac/win/linux from **GitHub Releases**, no paid certificates (ad‑hoc mac signing).
 
 Release flow (in `shell/`):
+- **Before the tag, the release check** (TEST_AUTOMATION_PLAN step 3, since 2026-12-05): `npm run pack`, then
+  `REH_SIDECAR=<the released sidecar, unpacked> node test/release-check/run.js --farm <a scratch farm's /lol/self port>`:
+  the packaged client in a sealed scratch profile (its own `--user-data-dir`, no auto-update, beacons on a private
+  group, the farm added by address) reaches Open WebUI ready, a LOL Vibe answer and a Computer run on the farm, then
+  everything it started is stopped. Its result goes in the release's DEVLOG entry, before the owner's tests.
 - `npm run dist` → unsigned installer for the host OS only (local testing, no upload).
 - `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main` or with any tracked
   change, runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the
