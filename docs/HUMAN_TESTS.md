@@ -64,7 +64,8 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 - A fresh or second Windows laptop: first start offline, behind a proxy, a download cut, a USB stick pulled (B1,
   B3–B6, C6, A23).
 - Two laptops or another network: seats between people, a share opened elsewhere, another subnet, Wi-Fi roaming, a
-  room with two farms (D1, D2, D6–D10, D12, D15, A28).
+  room with two farms (D1, D2, D6–D10, D12, D15; A28 on a Mac, its quit and its repair: its farm switch on Windows is in
+  the release check).
 - Devices: a microphone (quiet and noisy rooms, French), a camera, speakers, a DMX light, a board on USB and on Wi-Fi,
   the browser's microphone prompt (A18, A19, A21, F1, F2, F4–F10).
 - Home Assistant on the office Green (H1–H4).

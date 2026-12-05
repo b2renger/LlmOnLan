@@ -2,7 +2,7 @@
 //
 //   npm run pack                                         (from shell/: dist/win-unpacked, what the installer holds)
 //   REH_SIDECAR=<the released Open WebUI sidecar, unpacked> node test/release-check/run.js --farm <its /lol/self port>
-//     [--exe dist/win-unpacked/LlmOnLan.exe] [--cdp 9371] [--keep]
+//     [--farm2 <a second scratch farm's /lol/self port>] [--exe dist/win-unpacked/LlmOnLan.exe] [--cdp 9371] [--keep]
 //
 // The farm is a scratch farm already running, beacon off (the skill lol-scratch-farm). The client is the packaged app
 // itself, sealed from the owner's client and farm on this computer (a dev client ran the same way on 2026-09-27):
@@ -27,6 +27,9 @@ const { connect } = require('../chat-harness/cdp.js');
 const SHELL = path.join(__dirname, '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const FARM = Number(arg('--farm', '0'));
+// --farm2: a second scratch farm (its own code copy and ports, beacon off): A28 of the archive, a farm chosen while Open
+// WebUI makes its first start on the first one (the class of 2026-11-17 broke Open WebUI that way).
+const FARM2 = Number(arg('--farm2', '0'));
 const EXE = path.resolve(SHELL, arg('--exe', 'dist/win-unpacked/LlmOnLan.exe'));
 const CDP = Number(arg('--cdp', '9371'));
 const KEEP = process.argv.includes('--keep');
@@ -57,6 +60,8 @@ async function main() {
     if (!SIDECAR || !fs.existsSync(path.join(SIDECAR, 'launcher.py'))) throw new Error('REH_SIDECAR must be the unpacked released sidecar (a folder with launcher.py)');
     if (!fs.existsSync(EXE)) throw new Error(`no packaged client at ${EXE}: run npm run pack first`);
     const snap = await (await fetch(`http://127.0.0.1:${FARM}/lol/self`)).json();
+    const snap2 = FARM2 ? await (await fetch(`http://127.0.0.1:${FARM2}/lol/self`)).json() : null;
+    if (snap2 && snap2.id === snap.id) throw new Error('--farm2 must be another farm (another id: its own code copy)');
     log(`farm "${snap.name}" ${snap.id}: ${snap.backend.engine} serving ${snap.backend.model}, gate ${snap.proxyPort}`);
 
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-release-check-'));
@@ -64,7 +69,8 @@ async function main() {
     fs.mkdirSync(ud, { recursive: true });
     fs.writeFileSync(path.join(ud, 'shell-settings.json'), JSON.stringify({
         autoUpdate: false, launchAtLogin: false, autoScan: false,
-        manualPeers: [`127.0.0.1:${FARM}`], selectedFarmId: snap.id, knownFarms: { [snap.id]: '127.0.0.1' },
+        manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : [])], selectedFarmId: snap.id,
+        knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}) },
     }, null, 2));
     const junction = path.join(ud, 'sidecar');
     execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
@@ -105,6 +111,39 @@ async function main() {
             throw new Error(`timed out waiting for ${what}: ${JSON.stringify(last)}`);
         };
         log(`window up (${result.windowS} s)`);
+        if (snap2) {
+            // A28: while Open WebUI makes its first start on farm A, a person chooses farm B. The rule since the class
+            // (OWUI_START_PLAN): nothing kills a first start; Open WebUI ends up ready on B, never in error.
+            // Its first start under way (not idle before it: a switch then is no switch during it, seen 2026-12-05), a few
+            // seconds in, where its database migrations run.
+            // (The endpoint names the farm's gate, snap.proxyPort, not the /lol/self port --farm gives.)
+            const at = await until('Open WebUI starting on farm A', `window.lol.getSidecarState().then((s) => (s && s.status === 'starting' && String(s.endpoint || '').includes(':${snap.proxyPort}/') ? s.status : null))`, 60000);
+            await sleep(4000);
+            const chosen = await ev(`window.lol.selectFarm(${JSON.stringify(snap2.id)})`);
+            const seen = [];
+            let onB = null;
+            const end = Date.now() + 300000;
+            while (Date.now() < end && !onB) {
+                const s = await ev(`window.lol.getSidecarState()`);
+                if (s && seen[seen.length - 1] !== s.status) seen.push(s.status);
+                if (s && s.status === 'error') { result.errors.push(`A28: Open WebUI in error after the switch: ${s.message || ''}`); break; }
+                if (s && s.status === 'ready' && String(s.endpoint || '').includes(`:${snap2.proxyPort}/`)) onB = s;
+                else await sleep(300);
+            }
+            result.switch = { whileStatus: at, chosen, statuses: seen, readyOnBS: onB ? Number(sec()) : null };
+            if (chosen !== snap2.id) result.errors.push(`A28: choosing farm B answered ${chosen}`);
+            if (!onB && !result.errors.length) result.errors.push(`A28: Open WebUI never ready on farm B (${seen.join(' → ')})`);
+            // The switch waited for the first start (sidecar.ts applyDeferred), it did not kill it: a first start that
+            // ended removed its marker, so the start on B is not "a first start" again (a killed one leaves its database
+            // set aside, and the next start is a first start once more). The client's own log of its starts says which.
+            const starts = (() => { try { return fs.readFileSync(path.join(ud, 'logs', 'owui.log'), 'utf8'); } catch { return ''; } })()
+                .split('\n').filter((l) => l.includes('--- start:'));
+            result.switch.starts = starts.map((l) => l.replace(/^\S+ --- start: /, ''));
+            const firstOnA = starts[0] && starts[0].includes(`:${snap.proxyPort}/`) && starts[0].includes('first start on this folder');
+            const thenOnB = starts[1] && starts[1].includes(`:${snap2.proxyPort}/`) && !starts[1].includes('first start on this folder');
+            if (onB && !(starts.length === 2 && firstOnA && thenOnB)) result.errors.push(`A28: the first start did not end before the switch: ${JSON.stringify(result.switch.starts)}`);
+            log(`A28: farm B chosen while Open WebUI was ${at}; then ${seen.join(' → ')}${onB ? `; ready on B (${result.switch.readyOnBS} s)` : ''}`);
+        }
         // Open WebUI: the shell's own state, then its health on the port it was given.
         const sc = await until('Open WebUI ready', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' ? s : null))`, 240000);
         result.owuiReadyS = Number(sec());

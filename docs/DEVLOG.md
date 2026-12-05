@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (04:44–04:55) — The release check chooses a second farm during Open WebUI's first start (archive A28, steps 1–3) (night n° 27)
+
+- **`--farm2 <port>`** in `shell/test/release-check/run.js`: a second scratch farm (`n27/farm-b`, its own copy of
+  `farm/`, gate 4050, `/lol/self` 41950, beacon off, the same scratch Ollama) is added by address beside the first. The
+  check waits for Open WebUI's first start on farm A (`status: 'starting'`, the endpoint on A's gate), 4 s more (its
+  database migrations), then `window.lol.selectFarm(B)`, and follows the state to `ready` on B's gate; `error` fails it.
+  Then the client's own `<userData>/logs/owui.log`: exactly two starts, the first on A *first start on this folder*,
+  the second on B without it. A start killed half-way leaves its database set aside and the next start is a first start
+  again (sidecar.ts `setAsideUnfinishedDb`); one that ended removed its marker.
+- **Passed twice**, 31.2 s to ready on B each time: `starting → restarting → starting → ready` (the switch waited:
+  `applyDeferred` repoints once the start is over; *ready* on A lasts less than the 300 ms poll), the two starts
+  `…4009/v1, first start on this folder` then `…4050/v1`; the five checks after it (Open WebUI's models, chat and PDF,
+  LOL Vibe, the coding agent, the Computer) pass on B. No `win-unpacked` or `dsh-runtime` process left, no profile.
+- **Two runs that were no test, kept as the reason for the wait:** the first run chose B while Open WebUI was still
+  `idle` (the client had not started it yet), so a plain start on B; the next ones waited on the `/lol/self` port in
+  the endpoint (41987) where it names the gate (4009) and timed out. The log check was not seen failing (the shell
+  never kills a first start now); it would fail on a third start or a second *first start*.
+- Not covered: A28's quit during a first start (step 4, the `interrupted-…` folder), its repair button (7), a Mac, the
+  real beacons (both farms are added by address).
+
+---
+
 ## 2026-12-05 (04:39–04:44) — Step 4 started: the Ollama swap on real binaries as a Farm app test; `mine` read per address (night n° 27)
 
 - **`farm-app/test/ollama-swap.real.js`** (opt-in, like the farm's cancel test: `LOL_SWAP_OLD`, `LOL_SWAP_ZIP`,

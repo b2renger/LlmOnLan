@@ -32,7 +32,9 @@ Release flow (in `shell/`):
   the packaged client in a sealed scratch profile (its own `--user-data-dir`, no auto-update, beacons on a private
   group, the farm added by address) reaches Open WebUI ready, a chat in it and a PDF it hands to the farm's reader, a LOL Vibe answer, one coding-agent
   task (the runtime `shell/dsh/build-runtime.mjs` built) and a Computer run on the farm, then
-  everything it started is stopped. Its result goes in the release's DEVLOG entry, before the owner's tests.
+  everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
+  `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
+  first start (HUMAN_TESTS archive A28, steps 1–3). Its result goes in the release's DEVLOG entry, before the owner's tests.
 - `npm run dist` → unsigned installer for the host OS only (local testing, no upload).
 - `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main` or with any tracked
   change, runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the
