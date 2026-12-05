@@ -62,8 +62,11 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    document, one coding-agent task, a Computer graph, a farm switch while Open WebUI starts (A28). Its result goes in
    the release's DEVLOG entry, in place of a person's first look.
 4. **The Farm app's paths with a scratch `userData` (M). Started 2026-12-05:** `farm-app/test/ollama-swap.real.js` (opt-in,
-   real binaries: the Ollama swap over an older copy, the pinned zip served locally; a wrong zip fails it). The session scripts named under *What exists* moved into `farm-app/test/`:
-   an update over the previous release's files (K1, the held file of K2), the Python and Ollama swaps, LiteLLM's pip
+   real binaries: the Ollama swap over an older copy, the pinned zip served locally; a wrong zip fails it) and
+   `farm-refresh.real.js` (K1's copy: an installed farm's code, read from its folder, refreshed with an unpacked build's
+   `resources/farm` by the app's own `copyTree`; config, ids and venv kept, a second refresh replaces nothing, the CLI
+   loads; passed 2026-12-05 over farm-v0.0.59's install, 10 of 736 files new). The session scripts named under *What exists* moved into `farm-app/test/`:
+   K2's held file on real trees, the Python swap, LiteLLM's pip
    (J18), the update check (N4); the window over CDP for its wizard and its words (N1, J20).
 5. **vLLM on a trial root (M). Started 2026-12-05** beside production (Gemma 4 12B, a 3 GiB pool): Apply's dry runs,
    a change without restart and one with, Stop and Start through the API (J3, J17 but Update and Use this), the panel

@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-05 (05:34–05:37) — Step 4: the farm code refresh after an app update, on real trees (archive K1's copy) (night n° 27)
+
+- **`farm-app/test/farm-refresh.real.js`** (opt-in, `LOL_REFRESH_OLD=<an installed farm folder>`; the new code is the
+  unpacked build's `resources/farm`): the installed farm's code, **read** from its folder through the refresh's own
+  `farmCopyKeeps` (never its config, secrets or venvs: stand-ins are written for those) into a temp `userData/farm`,
+  then the app's `copyTree` with the new code, under Electron's Node. It checks:
+  - every kept file is the new release's;
+  - the stand-in `.venv`, `lol.config.json`, `.lol-id`, `.lol-secret` and the generated LiteLLM config are kept;
+  - a second refresh replaces nothing;
+  - the refreshed `lol --help` runs.
+- **Passed over the PRO 6000's farm-v0.0.59 install** (read only; its `litellm/` holds only the excluded generated
+  config): 736 files, 10 new or changed, 0.1 s on Node 24.23.0, no file of the old release left over. Without the
+  variable it says so and passes; no temp folder left. Not seen failing. The rest of a refresh (the Python swap,
+  LiteLLM's pip, the Ollama swap) downloads: not in it (the Ollama swap has its own test).
+
+---
+
 ## 2026-12-05 (05:30–05:34) — The release check against the Farm app's own farm files; its PDF line says which reader (night n° 27)
 
 - **The Farm app unpacked** (`npx electron-builder --win --dir`, `0.0.59+n27`): `resources/farm` holds no `.venv`,
