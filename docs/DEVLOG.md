@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (04:52) — J16 at 64k, 48 people through production's seat gate: the rules, written before any run (night n° 28)
+
+A Sunday (the weekend rule): production as it stands, **no setting changed** (Balanced, vLLM, Qwen3.6, 64k, Automatic
+48, `seatIdleSec` 900); your client on this computer connected and idle. J16's main step (24 at 128k) needs a preset
+change and two restarts: not tonight.
+1. `seatsUsed` 0 first. `node farm/bin/lol.js bench --url http://127.0.0.1:4000 --people --users 48 --rounds 3
+   --max-tokens 1000 --out docs/spike/results/j16-64k-48people-20261206.json` (each person its own 127.0.0.n).
+   **Holds if:** no 429 at 48; the share of requests at 15 tok/s or more read from each `tps`.
+2. At once, `--users 50 --rounds 1` (the 48 reuse their seats): **holds if** 48 served and 2 `NO SEAT (429)`.
+3. Only once `seatsUsed` is 0 again (15 minutes) and if it can end by 05:55: `spike_bench.py bench --base-url
+   http://127.0.0.1:4000/v1 --label pro6000-gate-qwen36-64k-n28 --profile followup --prompt-tokens 62000 --rounds 3
+   --append --levels 16,32,48 --extend=`. **Holds if:** at 48, first-word p95 under 5 s and decode p10 at 15 tok/s or
+   more. Otherwise dropped, and said.
+- After each step `/lol/self` as before and a chat answers. It confirms 48 at 64k; the capacity page would move only
+  with 64 people (plans ▸ 3 item 1).
+
+---
+
 ## 2026-12-06 (04:48) — What a refused `justification` costs Gemma 4, from dsh's own session logs (night n° 28)
 
 dsh's `session.v4.jsonl.zstd` of each of gemma4:26b's 30 tasks, read in order (Node 24's `zlib.zstdDecompressSync`; a
