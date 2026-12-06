@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (04:52–04:56) — J16's first try spoiled by my own `lol bench --help`; the CLI fixed (night n° 28)
+
+- **The first run (04:52:42–04:53:28): 141 of 144 served, 3 `NO SEAT (429)`**, person #48 each round (*All 48 seats on
+  this server are in use*); `/lol/self` then said `mine: true` for 127.0.0.1, which the bench never uses (its people
+  are 127.0.0.2 up).
+- **The cause was mine:** to read its flags I had run `node farm/bin/lol.js bench --help` at 04:52:34. `bench` does not
+  read `--help`: it ran a bench of its own against the repo's config, i.e. production's gate on 4000 (the farm's log: a
+  model list, then two batches of four chat completions, 04:52:34–35). That held 127.0.0.1's seat for 15 minutes. The
+  run is not counted; its file is kept in the session's scratch, not in `results/`.
+- **Fixed:** `lol <command> --help` (or `-h`) now prints the help and runs nothing (`bin/lol.js`); before, `up --help`
+  would have started a farm and `down --help` stopped one. A farm test runs `bench --help` and `-h` against port 9 and
+  wants the help and no request; mutation-checked (it fails without the line). Farm suite 320 passed.
+- The rerun waits for every seat to free (about 05:08).
+
+---
+
 ## 2026-12-06 (04:52) — J16 at 64k, 48 people through production's seat gate: the rules, written before any run (night n° 28)
 
 A Sunday (the weekend rule): production as it stands, **no setting changed** (Balanced, vLLM, Qwen3.6, 64k, Automatic
