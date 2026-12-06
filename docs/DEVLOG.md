@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-06 (02:36) — JUSTIFICATION_PLAN step 1: the rules, written before any run (night n° 28)
+## 2026-12-06 (02:35) — JUSTIFICATION_PLAN step 1: the rules, written before any run (night n° 28)
 
 The owner's yes of 2026-12-05 ("2 yes"). The sentence, put first in a session's first message (after the recap when
 there is one), `studio.ts` `FIELDS_PROMPT`: *Never add `sandbox_permissions` or `justification` to a tool call: the

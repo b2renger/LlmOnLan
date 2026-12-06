@@ -39,4 +39,5 @@ repositories themselves (`gh api …/releases`, `…/tags`, `gh pr view`, the Hu
 | Open WebUI | 0.13.3 | 0.13.5 | Unchanged (0.13.5 does not start on Windows; DECISIONS 2026-11-27). |
 | llama.cpp | b12774 | b13023 | Unchanged (above). |
 | Node (the coding agent's own) | 24.23.0 | 24.23.0 | Current. |
+| dsh (the coding agent) | 0.1.7-rc.2 | `latest` 0.2.2-rc.5 (unchanged); `alpha` **0.2.3-alpha.4** (2026-12-05 14:21 UTC) | [DSH_02_PLAN](../plans/DSH_02_PLAN.md) waits for 0.2.2's release; an alpha changes nothing. |
 | python-build-standalone | 20261201 | not read (GitHub answered 502) | — |

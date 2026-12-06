@@ -65,3 +65,24 @@ at a quiet hour), (b) a laptop, (c) a second account? Or does the update stay yo
 (a). *Default if no answer:* it stays T5.
 
 **Answered 2026-12-05, 15:02: (a).**
+
+## The run's mechanics, prepared 2026-12-06 (night n° 28; nothing built, the sandbox still off)
+
+What a session does the night the sandbox is on, each piece read in the code tonight:
+- **Builds, that night** (a build made earlier is stale once `main` moves): v(N−1) from the last tag in a `git worktree`
+  (its `shell/package.json`, lockfile and `electron-builder.yml` are the same as `main`'s from v0.2.25 to tonight, so
+  a junction to `shell/node_modules` replaces `npm ci`), vN from `main` with `-c.extraMetadata.version` above it. Both
+  `npx electron-builder --win -c.publish.provider=generic -c.publish.url=http://127.0.0.1:<port>/
+  -c.directories.output=<scratch> --publish never`: the installer, its blockmap and `latest.yml` (vN's is the feed).
+- **Never on this computer, even sealed:** the updater downloads by itself (`updater.ts`: `autoDownload = true`) and
+  installs at quit when the setting is on (`autoInstallOnAppQuit = autoUpdate`). With the real app id, a test client
+  that quits installs over the owner's client (`%LOCALAPPDATA%\Programs\llmonlan-shell`). The sandbox only.
+- **Inside the sandbox** (a `.wsb` mapping one scratch folder read-only, its `LogonCommand` a PowerShell script):
+  - the feed served by PowerShell's own `System.Net.HttpListener` (the sandbox has no Node or Python);
+  - Open WebUI pre-seeded: the client counts its sidecar installed when `%APPDATA%\LlmOnLan\sidecar` holds it
+    (`paths.ts` `sidecarRoot`, `sidecarInstalled`), so the released `owui-sidecar-win32-x64.tar.gz` unpacked there
+    replaces the first run's 771 MB download;
+  - v(N−1)'s installer with `/S`, then the client with `--remote-debugging-port`; the driver over CDP needs a Node,
+    so the host's Node folder is mapped read-only too (the harness's `cdp.js`);
+  - a farm: the sandbox reaches the host through its own network adapter, not `127.0.0.1`. Still open: which host
+    address a scratch farm binds to without exposing it on the office LAN (this computer's firewall is off).
