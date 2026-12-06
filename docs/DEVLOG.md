@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (02:36) — JUSTIFICATION_PLAN step 1: the rules, written before any run (night n° 28)
+
+The owner's yes of 2026-12-05 ("2 yes"). The sentence, put first in a session's first message (after the recap when
+there is one), `studio.ts` `FIELDS_PROMPT`: *Never add `sandbox_permissions` or `justification` to a tool call: the
+project's files need neither.* (The plan's wording, *write and edit the project's files directly*, would contradict
+*Plan first*'s *you cannot change any file* in a planning turn, so this one names only the fields.)
+- **Gemma 4:** `gemma4:26b` on a scratch Ollama v0.40.21 (127.0.0.1:11500, 2 seats, q8_0, flash attention), behind a
+  scratch farm with `ollama.contextLength` 32768, as the Ollama trial of 2026-12-04 ran. `docs/spike/ide/run.js <label>
+  http://127.0.0.1:4009/v1 32768 gemma4:26b 32768 t1-median,t2-p5,t3-tests,t4-refactor,t5-tdd <1|2|3>`, the agent
+  `shell/dsh/build/dsh-runtime` (dsh 0.1.7-rc.2). **Without:** `shell/build` as `npm run pack` built it at 02:17 (`main`,
+  no sentence), 15 tasks. **With:** the same after `npm run build` with the sentence, 15 tasks.
+- **Counted:** the refused calls (`failedResults` holding *justification is only valid together with
+  sandbox_permissions*), the tasks passed, tool calls and failed calls, the wall.
+- **Kept only if:** the refusals with the sentence are **at most half** those without; the tasks passed with it are at
+  least those without **minus one** (one in 15 is the noise seen on 12-04: 44 and 45 of 45), and every failure with it
+  is read for its cause (one caused by the sentence counts against it).
+- **Qwen3.6, once with the sentence:** the live farm (Sunday: the owner's weekend rule), `run.js … 65536 <its id> 8192
+  <the five tasks> 1|2|3`, as on 2026-12-04 (10/15, 0 refused). Kept only if it stays at 0 refused and at least 9 of 15
+  (its two earlier runs: 10 and 11).
+- Not kept: the sentence goes, and the plan's step 2 says so.
+
+---
+
 ## 2026-12-06 (02:00–02:31) — The release check in its final form, in one run: passed; the dev LiteLLM at the pin (night n° 28)
 
 - **The dev checkout's LiteLLM 1.106.9 → 1.108.19** (the owner, 2026-12-05: "3 yes"), the way `lol install` brings an
