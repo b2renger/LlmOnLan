@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (03:39) — The fields sentence on Qwen3.6, 45 against 45: the rules, written before any run (night n° 28)
+
+For the owner's question (every model, Gemma only, none), a measurement of its own; tonight's earlier Qwen3.6 sets are
+not folded in. The advisor's design.
+- Qwen3.6 on the live farm's vLLM (`assistant`, Sunday), alone on the GPU (the scratch farms down, the scratch Ollama
+  empty), `ide/run.js … 65536 assistant 8192 <the five tasks> <rep>`, the agent `shell/dsh/build/dsh-runtime` by an
+  absolute path. 18 sets of the five tasks, in the order W O O W W O O W W O O W W O O W W O (W: `main` plus the
+  sentence, O: `main`), each set on its own build; 45 tasks each way.
+- **Counted:** passed, refused `justification`, calls, failed calls.
+- **Read:** two-sided Fisher's exact test on passed against failed. **A cost** if *with* passes fewer and p < 0.10;
+  **no cost seen** otherwise. Either way the owner decides; this only says what Qwen3.6 shows.
+
+---
+
 ## 2026-12-06 (02:38–03:37) — JUSTIFICATION_PLAN step 1 measured: Gemma's refusals gone, Qwen3.6's rule failed, not kept; a relative LOL_DSH_DIR fixed (night n° 28)
 
 - **The runs** (RESULTS ▸ *The fields sentence*, the plan ▸ *Step 1's result*): gemma4:26b with 14/15 and 0 refused,
