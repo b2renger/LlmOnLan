@@ -97,7 +97,7 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 | **step 3**, the packaged client and farm (26) | A1, A5, A27, A31; B2; C2, C3, C4, C5, C7; D4, D5, D11; G1, G3, G11; I1, I2, I4, I5; J6, J8; K4, K12, K13; Q3 |
 | **step 4**, the Farm app with a scratch `userData` (19) | J5, J18, J20, J22, J23, J24; K1, K2, K3, K10, K11, K14, K16, K17; N1, N2, N3, N4; O5 |
 | **step 5**, vLLM on a trial root (18) | A33, A34; J1, J2, J3, J9, J10, J14, J15, J17, J21; K8, K9, K15; P1; Q2, Q5, Q5 step 3 (the Q tests on a scratch farm with production's model, not on production) |
-| **step 5 with the whole card**, a night's stop and start of the Farm app (2) | J16 (24 people at 128k; its steps 6–7 need a class), Q4 (Nemotron past 64 people) |
+| **step 5 with the whole card**, a night's stop and start of the Farm app (2) | J16 (24 people at 128k; its steps 6–7 need a class; **its 64k step 5 run 2026-12-06** on production as it stands, no stop needed: 48 people pass), Q4 (Nemotron past 64 people) |
 | **step 6**, the client's update from a local feed (1) | C1 |
 | **human** (65) | A6, A13, A17, A18, A19, A20, A21, A23, A28, A30, A32, A35 (T2), A36 (T1), A37 (T3); B1, B3, B4, B5, B6; C6, C8; D1, D2, D6, D7, D8, D9, D10, D12, D15; E1–E4; F1, F2, F4–F11; G9, G14; H1–H4; J4, J19; K5, K6, K7, K18; L1–L4, L5 (T4); M1, M2; N5; O1b. Grouped by setup in HUMAN_TESTS ▸ *Later* |
 | **done or dropped** (9) | Done: O1, O2, O3, J11, J12, J13 (the archive's *Tests of this list*). Dropped: J12 and J13 on llama.cpp (vLLM serves 5–10× the people on this card; done on vLLM), Q7 (putting production back: moot once the Q tests run on a scratch farm) |
