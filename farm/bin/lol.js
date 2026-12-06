@@ -55,7 +55,9 @@ async function main() {
     const cmd = argv[0];
     const rest = argv.slice(1);
 
-    if (!cmd || cmd === '-h' || cmd === '--help' || cmd === 'help') {
+    // `lol <command> --help` too: no command reads the flag, so `lol bench --help` ran a real bench against the farm
+    // on this computer (2026-12-06), and `up` or `down` would have started or stopped one.
+    if (!cmd || cmd === '-h' || cmd === '--help' || cmd === 'help' || rest.includes('-h') || rest.includes('--help')) {
         log.plain(USAGE);
         return 0;
     }

@@ -890,6 +890,19 @@ test('holdPort keeps a port, resets each connection at once, and hands the port 
     assert.equal(r.stdout.trim(), 'true');
 });
 
+test('lol <command> --help shows the help and runs nothing (bench --help ran a real bench, 2026-12-06)', () => {
+    const { spawnSync } = require('child_process');
+    // Port 9 answers nothing: a bench that ran anyway would say so instead of the help.
+    for (const flag of ['--help', '-h']) {
+        const r = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'lol.js'), 'bench', '--url', 'http://127.0.0.1:9', '--users', '1', flag],
+            { timeout: 20000, encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } });
+        const out = (r.stdout || '') + (r.stderr || '');
+        assert.equal(r.status, 0, `bench ${flag} exits 0 (${r.error ? r.error.code : 'exit ' + r.status}): ${out.slice(0, 300)}`);
+        assert.match(out, /the LlmOnLan farm CLI/, `bench ${flag} prints the help`);
+        assert.doesNotMatch(out, /first token|Summary|ECONNREFUSED|NO SEAT/, `bench ${flag} sends no request`);
+    }
+});
+
 test('lol up holds the panel\'s port before any WSL call and lets the panel take it with no wait between (WSL_PORTS_PLAN)', () => {
     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     const run = up.slice(up.indexOf('async function run(args)'));
