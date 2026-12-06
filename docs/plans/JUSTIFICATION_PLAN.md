@@ -40,6 +40,11 @@ mode it already runs in) was fixed in the fence (RESULTS ▸ *Flint for coding*,
 *Plan first*'s or *Keep going*'s sentence: `(fresh && o.recap ? recap : '') + (fresh ? FIELDS_PROMPT : '') + …`):
 *Never add `sandbox_permissions` or `justification` to a tool call: the project's files need neither.* The plan's own
 wording (*write and edit the project's files directly*) would contradict *Plan first*'s *you cannot change any file*.
+With it went two test lines, ready to put back: `studio.test.mjs` (a fresh session's prompt holds the recap, then
+`S.FIELDS_PROMPT`, then the person's words; the next prompt of a live session holds no `sandbox_permissions`), and
+`k24-ide.mjs`'s first answer read as `/Done\. I saw: Never add \W?sandbox_permissions\W? or \W?justification\W?[\s\S]*write index\.html/`
+(the mock agent quotes its whole prompt; the page's text drops the backticks). Neither was run with the sentence in:
+`test:chat` and the harness ran only after it came out.
 
 | Set (tonight) | Passed | Refused `justification` | Tool calls, failed | When |
 |---|---|---|---|---|
