@@ -86,3 +86,16 @@ What a session does the night the sandbox is on, each piece read in the code ton
     so the host's Node folder is mapped read-only too (the harness's `cdp.js`);
   - a farm: the sandbox reaches the host through its own network adapter, not `127.0.0.1`. Still open: which host
     address a scratch farm binds to without exposing it on the office LAN (this computer's firewall is off).
+    **Microsoft's docs, read 2026-12-06 (the `docs` explorer):** networking is on by default, *"The sandbox uses the
+    Hyper-V default switch"*, *"creating a virtual switch on the host and connects the sandbox to it via a virtual NIC"*
+    ([configure with a .wsb](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file));
+    the `.wsb` offers only `Networking` Enable/Disable, no host-only network, port forward or fixed address; the docs
+    name no host address to reach nor a way to keep a host server from the LAN. So the first sandbox night measures it:
+    the host's addresses before and after the sandbox starts (the default switch's own address), `wsb ip --id`
+    (Windows 11 24H2+: `wsb start`, `exec -r ExistingLogin|System`, `share -f -s [-w]`, `stop`;
+    [the CLI](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-cli)),
+    and a scratch farm bound to the default switch's address only, checked from another machine to be unreachable.
+    Read-only mapped folders and a `LogonCommand` running a script from one are documented
+    ([sample](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-sample-configuration)).
+    `wsb exec` returns only an exit code (*"no support for process I/O"*), so the driver writes its results into a
+    folder mapped with write.
