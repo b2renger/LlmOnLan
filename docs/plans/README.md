@@ -69,8 +69,9 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    Night n° 27 also did step 3, the release check of the packaged client (**done**: `shell/test/release-check/run.js`,
    A28 whole on Windows, the Farm app's own farm files as the second farm; release.md), and started steps 4 (three
    opt-in real tests in `farm-app/test/`) and 5, and planned step 6 ([UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md),
-   **approved 2026-12-05 for Windows Sandbox**; its run waits on the owner turning the feature on). Next: the release
-   check in its final form in one run, then step 6 prepared up to the sandbox, then step 4's paths that download, each
+   **approved 2026-12-05 for Windows Sandbox**; its run waits on the owner turning the feature on). The release
+   check in its final form passed in one run (**done 2026-12-06**, night n° 28: A28 steps 1–7, the packaged farm with
+   its reader). Next: step 6 prepared up to the sandbox, then step 4's paths that download, each
    with the owner's yes. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
    matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
 3. Then *2. Next*'s approvals of 2026-12-05 15:02 (the dev LiteLLM, JUSTIFICATION_PLAN step 1; those of 2026-12-04
@@ -266,9 +267,11 @@ on v0.40.21 (approved the same day). **M**. Farm.
 - **[JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md) step 1:** the sentence, measured on gemma4:26b's five tasks × 3 with
   and without it, and Qwen3.6's once. Step 3 still needs the owner's yes. **S**. LOL Vibe.
 - **The dev checkout's LiteLLM to the pinned 1.108.19** (`farm/.venv`, pip from PyPI; it is at 1.106.9), so the scratch
-  farms test what production runs. **XS**. Farm, dev only.
+  farms test what production runs. **XS**. Farm, dev only. **Done night n° 28 (2026-12-06 02:17):** `pip check`
+  clean, the cancel test and the farm suite passed on it (DEVLOG).
 - **`Qwen/Qwen4-35B-A3B-FP8` downloaded ahead of vLLM's release** (about 60 GB) into a trial folder, never production's
-  `~/lol-vllm` (*1. Now* item 1). **XS**, a night's download. Farm.
+  `~/lol-vllm` (*1. Now* item 1). **XS**, a night's download. Farm. **Started night n° 28 (02:03)** into
+  `~/lol-models-scratch/qwen4-35b-a3b-fp8`, each file checked against the Hub's sha256.
 - **The gate's 401 is kept** on every route sent without the farm's password but liveness and preflight (night n° 27);
   it ships with the next Farm app release. No work left.
 

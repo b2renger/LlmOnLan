@@ -42,10 +42,12 @@ Release flow (in `shell/`):
   result goes in the release's DEVLOG entry, before the owner's tests.
   **Before a Farm app tag, the second farm is the Farm app's own files** (what operators install): in `farm-app/`,
   `npx electron-builder --win --dir --publish never`; copy `dist/win-unpacked/resources/farm` into scratch (it holds no
-  `.venv`, `lol.config.json` or runtime file: check), give the copy a `.venv` (a copy of `farm/.venv`), and from a
-  folder holding a scratch `lol.config.json` start it the Farm app's way (`farmSupervisor.ts`):
+  `.venv`, `lol.config.json` or runtime file: check), give the copy a `.venv` and an `.extract` (copies of
+  `farm/.venv` and of the document reader's `farm/.extract`), and from a folder holding a scratch `lol.config.json`
+  with `ocr.enabled` on start it the Farm app's way (`farmSupervisor.ts`):
   `ELECTRON_RUN_AS_NODE=1 farm-app/node_modules/electron/dist/electron.exe <copy>/bin/lol.js up --no-pick`. Then
-  `--farm2` its `/lol/self` port: every check after the switch runs on it (passed 2026-12-05).
+  `--farm2` its `/lol/self` port: every check after the switch runs on it, the PDF included, so the reader goes on this
+  farm (its log shows `PUT /process`). Passed whole in one run on 2026-12-06 (DEVLOG).
 - `npm run dist` → unsigned installer for the host OS only (local testing, no upload).
 - `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main` or with any tracked
   change, runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the

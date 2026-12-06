@@ -9,6 +9,41 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (02:00–02:31) — The release check in its final form, in one run: passed; the dev LiteLLM at the pin (night n° 28)
+
+- **The dev checkout's LiteLLM 1.106.9 → 1.108.19** (the owner, 2026-12-05: "3 yes"), the way `lol install` brings an
+  existing venv to the pin (`install.js` `ensureLitellm`: `pip install "litellm[proxy]==1.108.19"
+  "fastapi>=0.136.3,<0.140.7"`). `pip freeze` before and after: only `litellm`, `litellm-enterprise` (0.1.79.post5) and
+  `litellm-proxy-extras` (0.4.110.post2) changed; `pip check` clean. FastAPI stays 0.138.2: it is inside the bound, so
+  pip keeps it (a fresh install resolves 0.140.6, night n° 18). On it: `test/litellm-cancel.js` **PASS** (32 checks,
+  the three deployment shapes, gate and no gate; 02:17–02:18), the farm suite **319 passed**.
+- **The two scratch farms, from the released and packaged pieces:**
+  - a scratch Ollama v0.40.21 on 127.0.0.1:11500. Its binary is a copy of the Farm app's runtime (`farm-runtime/ollama`,
+    the pin; `--version` 0.40.21), not a download: the 1.74 GB zip came at 0.6 MB/s beside Qwen4's download. gemma4:12b
+    is copied from `~/.ollama/models` (manifest and its 9 blobs, read only; it answered "OK" after a 6.7 s load);
+  - farm A from the repo's `farm/` (reader and Classify on);
+  - farm B from the Farm app's own files: `farm-app` `electron-builder --dir` (`0.0.59`), `resources/farm` copied (no
+    `.venv`, `lol.config.json` or runtime file in it), `farm/.venv` and **`farm/.extract`** copied in, its reader on,
+    started the Farm app's way (`ELECTRON_RUN_AS_NODE=1 … electron.exe <copy>/bin/lol.js up --no-pick`). Every port
+    on 127.0.0.1 only (netstat).
+  - The client: `npm run pack` (v0.2.25 + `main`), the released v0.2.25 sidecar unpacked.
+- **The first run (02:23:54) passed but did not hold the *Done when*:** its PDF said *read by Open WebUI itself (the
+  farm offers no reader)*. Every check after the switch runs on farm B, and B had no reader. So the reader belongs on
+  B, not A, as n° 27's objective had put it. B needs the OCR plugin's folder (`.extract`, 289 MB) beside its `.venv`.
+- **The second run (02:29:57–02:31:26): passed, every phase in one run, `errors` and `notes` empty:**
+  - window up 0.4 s; quit while Open WebUI started, open again at 4.3 s (A28 steps 4–5: set aside in `interrupted-…`);
+  - farm B chosen while Open WebUI was starting, *starting → ready*, ready on B at 36.7 s (A28 steps 1–3); the starts
+    in order: two on farm A (*first start on this folder*), then one on B;
+  - Open WebUI: model, chat *Yellow*, **a PDF read by the farm**, then *7351 [1]*. Farm B's log has the request:
+    `[extract] document: 1 page(s) → 1 text · 68 chars`, `PUT /process 200`;
+  - LOL Vibe 0.5 s, the coding agent 3 s (`<h1>hello</h1>`), the Computer 0.4 s (*France*);
+  - A28 step 7: `9f6c2a8d1b43 -> 6a23bd107e54`, *keeps exiting* with the repair offered, repaired, ready again 39.3 s
+    after the start.
+- **Nothing left behind:** no `lol-release-check-*` in `%TEMP%`, no process from `win-unpacked` or the sidecar
+  (`Win32_Process`). release.md's recipe now says to copy `.extract` too and turn B's reader on.
+
+---
+
 ## 2026-12-05 (15:07–15:17) — LOL Vibe skills: what exists online and what fits; a plan, nothing built (by day)
 
 The owner asked for skills on five topics: three.js, shaders, devices, export to the Computer, XR on a Quest 3.
