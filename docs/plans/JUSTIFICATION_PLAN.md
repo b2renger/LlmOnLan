@@ -43,8 +43,9 @@ wording (*write and edit the project's files directly*) would contradict *Plan f
 With it went two test lines, ready to put back: `studio.test.mjs` (a fresh session's prompt holds the recap, then
 `S.FIELDS_PROMPT`, then the person's words; the next prompt of a live session holds no `sandbox_permissions`), and
 `k24-ide.mjs`'s first answer read as `/Done\. I saw: Never add \W?sandbox_permissions\W? or \W?justification\W?[\s\S]*write index\.html/`
-(the mock agent quotes its whole prompt; the page's text drops the backticks). Neither was run with the sentence in:
-`test:chat` and the harness ran only after it came out.
+(the mock agent quotes its whole prompt; the page's text drops the backticks). **With the sentence and these two lines
+in** (04:22–04:42, then taken out again): the studio tests 60/60, `test:chat` 2038 passed and lint clean, the k24
+scenarios 8/8 (*Plan first*'s two included), the whole ordinary harness **430 passed, 0 failed**. A yes is this restore.
 
 | Set (tonight) | Passed | Refused `justification` | Tool calls, failed | When |
 |---|---|---|---|---|
