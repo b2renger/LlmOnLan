@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (04:45–04:47) — The release check again, on the commit a v0.2.26 tag would take (night n° 28)
+
+`npm run pack` at `098795d` (tonight's `studio.ts` fix in; `farm/` and `farm-app/` unchanged since the 02:19 Farm app
+build, `git diff 72b7420 HEAD`), the same farms A and B (B: the Farm app's `resources/farm`, its reader on). **Passed in
+84 s**, `errors` empty: window 0.7 s; the quit during the first start (4.2 s); farm B chosen during it, this time
+*starting → restarting → starting → ready*, ready on B at 34.4 s (the starts: two first starts on A, then B); a PDF
+read by the farm; LOL Vibe 0.5 s, the coding agent 3.6 s, the Computer 0.3 s; the repair, ready again 35.5 s after the
+start. Nothing left (no `lol-release-check-*`, the farms' ports closed, no runtime file in `farm/`).
+
+---
+
 ## 2026-12-06 (04:14–04:19) — The class rehearsal (night n° 28)
 
 `REH_SIDECAR=<v0.2.25's sidecar> node test/rehearsal/run.js --clients 2 --minutes 3`, from `shell/` on `main`'s build,
