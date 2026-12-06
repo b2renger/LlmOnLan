@@ -2133,3 +2133,40 @@ Items failed, of 4 runs: `code_lru` 1 → **4**, `math_modpow` 0 → **3** (*got
 ranges do not overlap. **Verdict: no bump to b12973.** Same speed, same vectors, but this quant answers worse on it
 at temperature 0.6 with thinking off; the cause (a kernel, the q4_0 cache, sampling) is not looked for. The next
 build tried gets the same four runs. Results: `results/n27-lcpp-b12{774,973}-qwen38-ud-iq2s*`.
+
+# The fields sentence: JUSTIFICATION_PLAN step 1 on gemma4:26b and Qwen3.6 (RTX PRO 6000, 2026-12-06, night n° 28)
+
+**Why:** Gemma 4 adds a `justification` to its writes without `sandbox_permissions`, and dsh refuses the call (26 in
+45 tasks on 2026-12-04, above). One sentence in a session's first message, *Never add `sandbox_permissions` or
+`justification` to a tool call: the project's files need neither.*, measured with the rules written before any run
+(DEVLOG 2026-12-06 02:35): kept only if the refusals halve, no task is lost on Gemma, and Qwen3.6 stays at 0 refused
+and at least 9 of 15.
+
+**How it ran.** `ide/run.js`, dsh 0.1.7-rc.2 (`shell/dsh/build/dsh-runtime`), the five tasks × 3 a set. Gemma:
+`gemma4:26b` (manifest `001e5dafc3c7`, the 12-04 trial's) on a scratch Ollama v0.40.21 (127.0.0.1:11500, 2 seats, q8_0,
+flash attention, 31/31 layers on the GPU) behind a scratch farm at 32,768, 32,768 reply tokens. Qwen3.6: the live
+farm's vLLM (`assistant`, Sunday), 65,536 a seat, 8,192 reply tokens, as on 2026-12-04. With and without are two
+builds of `studio.js`, swapped with `git stash` and checked byte for byte.
+
+| | Passed | Refused | Calls, failed | Median a task |
+|---|---|---|---|---|
+| gemma4:26b with | 14/15 | **0** | 75, 1 | 27.3 s (shared the GPU with Qwen3.6 until 03:17) |
+| gemma4:26b without | 13/15 | 9 | 131, 23 | 24.9 s (alone) |
+| Qwen3.6 with (the rule's set) | **6/15** | 0 | 121, 6 | 19.7 s |
+| Qwen3.6 without, two sets (added after) | 11/15, 11/15 | 0 | 131, 4–9 | 21.8, 25.4 s |
+| Qwen3.6 with, a second set (added after) | 12/15 | 0 | 160, 13 | 37.1 s (shared the GPU) |
+
+- **Gemma 4:** the rule holds (9 → 0 refused, 14 against 13). Its one miss with the sentence is Ollama's parse error
+  on a malformed `todo_write` (farm log 03:19:41), the turn ended at step 0; the misses without are its own (a test
+  changed, a test's wrong expectation). Fewer calls in all (−43 %), and no no-op edit (10 without).
+- **Qwen3.6:** the rule fails on its set (6 of 15). The sets added after seeing it, which do not decide: 18 of 30 with,
+  22 of 30 without; its misses everywhere are its own tests' expectations (t1, t3, t5) and the slider's speed (t2).
+- **Wall times are not comparable** across these sets: two ran beside each other on the GPU.
+- **Verdict by the rules: not kept.** The sentence is not in the code; the owner chooses: every model, Gemma 4 only, or
+  none ([JUSTIFICATION_PLAN](../plans/JUSTIFICATION_PLAN.md) ▸ *Step 1's result*).
+- **Found on the way:** a relative `LOL_DSH_DIR` (`cygpath -w shell/dsh/...`) made every task fail with *no answer to
+  initialize in 60 s*: `resolveRuntime` checked the path from the runner's folder, the spawn ran from the project's.
+  Fixed (`path.resolve`), with a test that fails without it.
+- Files: `results/justification-gemma426-{with,without}__ide-15__20261206.jsonl`,
+  `results/justification-qwen36-{with,without}__ide-30__20261206.jsonl` (each Qwen file is two sets: the first 15 lines
+  are the first set).

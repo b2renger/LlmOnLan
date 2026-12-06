@@ -265,7 +265,10 @@ on v0.40.21 (approved the same day). **M**. Farm.
   item 2). The run waits on the owner turning the feature on (an administrator, one restart; the command is in the
   plan); a session prepares the builds, the feed and the driver before that. **S–M**. Client tests.
 - **[JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md) step 1:** the sentence, measured on gemma4:26b's five tasks × 3 with
-  and without it, and Qwen3.6's once. Step 3 still needs the owner's yes. **S**. LOL Vibe.
+  and without it, and Qwen3.6's once. Step 3 still needs the owner's yes. **S**. LOL Vibe. **Measured night n° 28
+  (2026-12-06), not kept by its rule:** Gemma 4's refusals 9 → 0 (14 against 13 passed), but Qwen3.6 gave 6 of 15 with
+  it on the rule's set (later sets: 18 of 30 with, 22 of 30 without). The owner's question: every model, Gemma only, or
+  none (the plan ▸ *Step 1's result*).
 - **The dev checkout's LiteLLM to the pinned 1.108.19** (`farm/.venv`, pip from PyPI; it is at 1.106.9), so the scratch
   farms test what production runs. **XS**. Farm, dev only. **Done night n° 28 (2026-12-06 02:17):** `pip check`
   clean, the cancel test and the farm suite passed on it (DEVLOG).

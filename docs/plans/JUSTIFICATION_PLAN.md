@@ -29,10 +29,43 @@ mode it already runs in) was fixed in the fence (RESULTS ▸ *Flint for coding*,
    `sandbox_permissions` or `justification`.* Measured as the Ollama trial was: the five tasks × 3 on gemma4:26b
    (Ollama v0.40.21), with and without the sentence, counting the refused calls and the tasks passed; and Qwen3.6's
    five tasks × 3 once, to see it changes nothing there. Kept only if the refusals fall and no task is lost.
-2. **If the sentence does not help:** nothing more in LOL Vibe. The fence refusing earlier, in its own words, saves no
-   step.
+2. **Step 1 measured, 2026-12-06 (night n° 28): it helps Gemma 4, it failed its rule on Qwen3.6, so it is not in the
+   code.** The owner chooses (below). The fence refusing earlier, in its own words, would still save no step.
 3. **Upstream (the owner's call):** dsh could ignore a lone `justification` instead of refusing it (it grants nothing
    by itself). An issue on `deepseek-ai/deepseek-harness`, written by the owner or with the owner's yes.
+
+## Step 1's result (2026-12-06, night n° 28; the rules written before any run: DEVLOG 02:35)
+
+**The sentence measured** (`studio.ts`, a session's first message only, after the recap when there is one, before
+*Plan first*'s or *Keep going*'s sentence: `(fresh && o.recap ? recap : '') + (fresh ? FIELDS_PROMPT : '') + …`):
+*Never add `sandbox_permissions` or `justification` to a tool call: the project's files need neither.* The plan's own
+wording (*write and edit the project's files directly*) would contradict *Plan first*'s *you cannot change any file*.
+
+| Set (tonight) | Passed | Refused `justification` | Tool calls, failed | When |
+|---|---|---|---|---|
+| gemma4:26b, with | **14/15** | **0** | 75, 1 | 03:05–03:22, beside Qwen3.6's second *with* set until 03:17 |
+| gemma4:26b, without | 13/15 | 9 (in 8 tasks) | 131, 23 | 03:22–03:33, alone |
+| Qwen3.6 (the farm's vLLM), with | **6/15** | 0 | 121, 6 | 02:38–02:44, alone (the rule's set) |
+| Qwen3.6, without | 11/15 | 0 | 131, 9 | 02:44–02:50, alone (added after the set above) |
+| Qwen3.6, without, again | 11/15 | 0 | 145, 4 | 02:50–02:57, alone (added) |
+| Qwen3.6, with, again | 12/15 | 0 | 160, 13 | 03:03–03:17, beside gemma (added) |
+
+- **Gemma 4: its rule holds.** The refusals fell from 9 to 0 (the 12-04 trial: 26 in 45), the tasks passed 14 against
+  13. Its one miss (t4, pass 2) ended at step 0 on Ollama's own error, *invalid arguments in call to tool "todo_write"
+  … repair failed to produce valid JSON* (farm log 03:19:41): Gemma's malformed call, which the 12-04 trial saw once in
+  45, not the sentence. It also made 43 % fewer calls, and its no-op edits (*old_string and new_string must differ*)
+  went from 10 to 0 (why, not read: the records keep which calls failed, not where they fell among the others).
+- **Qwen3.6: its rule fails.** The rule was *at least 9 of 15 with the sentence*; its set gave 6. The three sets added
+  after seeing it gave 11, 11 (without) and 12 (with): 18 of 30 with against 22 of 30 without, a gap the noise can
+  hold (its earlier runs: 10 and 11 of 15), and the second *with* set shared the GPU. Its misses in every set are its
+  own tests' wrong expectations (t1, t3, t5) and a speed that does not double (t2), none about the fields.
+- So the sentence is **not in the code**: the rule written before the runs decides. Files:
+  `results/justification-{gemma426,qwen36}-{with,without}__ide-*__20261206.jsonl`; RESULTS ▸ *The fields sentence*.
+
+**The owner's question** (summary n° 28): keep it for every model (Gemma 4's refusals gone, Qwen3.6 inconclusive), for
+Gemma 4 only, or drop it? *For Gemma 4 only* is more than one line: the PRO 6000 serves its model as `assistant`, so a
+test on the model's id in `studio.ts` misses a Gemma served under an alias; the farm's real name (`backend.model`) has
+to come through the renderer. *Default if no answer:* it stays out.
 
 ## Not in this plan
 

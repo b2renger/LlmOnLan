@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (02:38–03:37) — JUSTIFICATION_PLAN step 1 measured: Gemma's refusals gone, Qwen3.6's rule failed, not kept; a relative LOL_DSH_DIR fixed (night n° 28)
+
+- **The runs** (RESULTS ▸ *The fields sentence*, the plan ▸ *Step 1's result*): gemma4:26b with 14/15 and 0 refused,
+  without 13/15 and 9 refused; Qwen3.6 with 6/15 on the rule's set. **Not kept**: the sentence and its two test edits
+  (`studio.test.mjs`, `k24-ide.mjs`) are out; its exact text and place are in the plan, for the owner's choice.
+- **Deviations, each said where the numbers are:**
+  - three Qwen3.6 sets (11, 11 without; 12 with) added after seeing the rule's set: reported, not deciding;
+  - the order: Qwen3.6 with, then without twice, then with again; gemma with, then without. *Without* was a build of
+    `main`'s `studio.ts` (`git stash`), not the 02:17 pack's build the rules named (the same source);
+  - gemma's *with* set and Qwen3.6's second *with* set shared the GPU (03:05–03:17): wall times not compared.
+- **The first Qwen3.6 attempt (02:36) failed every task in 60 s:** *The coding agent did not start: no answer to
+  initialize*. My `LOL_DSH_DIR` was relative (`cygpath -w shell/dsh/build/dsh-runtime`): `resolveRuntime` found
+  `bin.js` from the runner's folder, and the spawn, whose `cwd` is the project, found no Node. **Fixed:** `path.resolve`
+  in `resolveRuntime` (`studio.ts`), the case added to its unit test. Mutation-checked: without the line the test fails
+  (*a relative folder comes back absolute*: `..\..\..\ATELIE~1\…`), with it 60/60.
+- **Downloads:** the school's link fell to 58 KB/s from GitHub and 335 KB/s from the Hub around 03:00; gemma4:26b's
+  pull stalled at 95 % (as on 2026-12-04), so the Qwen4 download was paused at 03:02 (its `hf` process, PID 13583 in
+  WSL; 11 of 33 weight files whole) and the pull, started again, finished at 11 MB/s by 03:04. The Qwen4 download
+  resumed at 03:05.
+
+---
+
 ## 2026-12-06 (02:35) — JUSTIFICATION_PLAN step 1: the rules, written before any run (night n° 28)
 
 The owner's yes of 2026-12-05 ("2 yes"). The sentence, put first in a session's first message (after the recap when
