@@ -331,7 +331,8 @@ export async function sandboxBlocked(runtime: StudioRuntime, dir: string, platfo
 
 /** Where the runtime is: LOL_DSH_DIR (dev) or <userData>/dsh-runtime, with its own Node (or LOL_DSH_NODE). */
 export function resolveRuntime(env: NodeJS.ProcessEnv, userData: string): StudioRuntime | null {
-    const dir = env.LOL_DSH_DIR || path.join(userData, 'dsh-runtime');
+    // Absolute: the check below runs from this process's folder, the spawn from the project's.
+    const dir = path.resolve(env.LOL_DSH_DIR || path.join(userData, 'dsh-runtime'));
     const bin = path.join(dir, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
     if (!fs.existsSync(bin)) return null;
     const own = path.join(dir, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));

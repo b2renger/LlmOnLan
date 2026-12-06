@@ -230,6 +230,11 @@ export default (test) => {
     fs.mkdirSync(path.dirname(own), { recursive: true });
     fs.writeFileSync(own, '');
     assert.deepEqual(S.resolveRuntime({ LOL_DSH_DIR: d }, d), { node: own, bin });
+    // A relative LOL_DSH_DIR (2026-12-06: `cygpath -w shell/dsh/...`) passed the check here, from this process's folder,
+    // and the spawn looked for the Node from the project's folder: "no answer to initialize in 60 s" on every task.
+    const rel = path.relative(process.cwd(), d);
+    assert.ok(!path.isAbsolute(rel), `the test needs a relative path: ${rel}`);
+    assert.deepEqual(S.resolveRuntime({ LOL_DSH_DIR: rel }, d), { node: own, bin }, 'a relative folder comes back absolute');
     assert.deepEqual(S.resolveRuntime({}, d), null, 'the default folder is <userData>/dsh-runtime');
   });
 
