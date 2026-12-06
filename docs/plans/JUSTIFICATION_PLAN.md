@@ -75,9 +75,11 @@ The rule's 6/15 was the model's spread (its five tasks swing from 6 to 12 of 15 
 `results/justification-qwen36-abba-{with,without}__ide-45__20261206.jsonl`.
 
 **The owner's question** (summary n° 28): keep it for every model (Gemma 4's refusals gone, Qwen3.6 unchanged on 45
-against 45), for Gemma 4 only, or drop it? Recommended: every model. *For Gemma 4 only* is more than one line: the PRO 6000 serves its model as `assistant`, so a
-test on the model's id in `studio.ts` misses a Gemma served under an alias; the farm's real name (`backend.model`) has
-to come through the renderer. *Default if no answer:* it stays out.
+against 45), for Gemma 4 only, or drop it? Recommended: every model. *For Gemma 4 only* is more than one line, but no new path: the
+PRO 6000 serves its model as `assistant`, so a test on the model's id in `studio.ts` would miss a Gemma behind an
+alias; the client already resolves the model behind it (`info.underlying`) and picks its profile there
+(`controller.mjs` → `models.mjs` `profileFor`, which sets the reply limit), so a profile flag carried by
+`startAgentTurn` to `studio.prompt` does it (S, with its tests). *Default if no answer:* it stays out.
 
 ## Not in this plan
 
