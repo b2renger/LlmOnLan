@@ -2170,3 +2170,8 @@ builds of `studio.js`, swapped with `git stash` and checked byte for byte.
 - Files: `results/justification-gemma426-{with,without}__ide-15__20261206.jsonl`,
   `results/justification-qwen36-{with,without}__ide-30__20261206.jsonl` (each Qwen file is two sets: the first 15 lines
   are the first set).
+- **Qwen3.6 again, 45 against 45 (03:38–04:10), its own rules written first** (DEVLOG 03:39): 18 sets in ABBA order
+  (W O O W W O O W W O O W W O O W W O), each on its own build, alone on the GPU, the live farm otherwise idle (1
+  client). **32/45 with, 32/45 without**, 0 refused both ways, calls 417 and 437, failed 38 and 33, median 19.1 and
+  18.6 s. Fisher's exact test p = 1.00: **no cost seen**. Per task the two sides match (t2 and t4 9/9 both; t1, t3, t5
+  swing from set to set on both). Files: `results/justification-qwen36-abba-{with,without}__ide-45__20261206.jsonl`.

@@ -62,8 +62,14 @@ wording (*write and edit the project's files directly*) would contradict *Plan f
 - So the sentence is **not in the code**: the rule written before the runs decides. Files:
   `results/justification-{gemma426,qwen36}-{with,without}__ide-*__20261206.jsonl`; RESULTS ▸ *The fields sentence*.
 
-**The owner's question** (summary n° 28): keep it for every model (Gemma 4's refusals gone, Qwen3.6 inconclusive), for
-Gemma 4 only, or drop it? *For Gemma 4 only* is more than one line: the PRO 6000 serves its model as `assistant`, so a
+**Qwen3.6 measured again, for the question (03:38–04:10, its own rules written first: DEVLOG 03:39):** 45 tasks each
+way, 18 sets in the order W O O W W O O W W O O W W O O W W O, each on its own build, alone on the GPU: **32/45 with the
+sentence, 32/45 without**, 0 refused on both sides, 417 and 437 calls. Fisher's exact test p = 1.00: **no cost seen**.
+The rule's 6/15 was the model's spread (its five tasks swing from 6 to 12 of 15 a set). Files:
+`results/justification-qwen36-abba-{with,without}__ide-45__20261206.jsonl`.
+
+**The owner's question** (summary n° 28): keep it for every model (Gemma 4's refusals gone, Qwen3.6 unchanged on 45
+against 45), for Gemma 4 only, or drop it? Recommended: every model. *For Gemma 4 only* is more than one line: the PRO 6000 serves its model as `assistant`, so a
 test on the model's id in `studio.ts` misses a Gemma served under an alias; the farm's real name (`backend.model`) has
 to come through the renderer. *Default if no answer:* it stays out.
 

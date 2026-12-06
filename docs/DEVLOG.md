@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (03:38–04:10) — The fields sentence on Qwen3.6, 45 against 45: no cost seen; Qwen4's FP8 checkpoint downloaded and checked (night n° 28)
+
+- **The run** (`abba.sh` in the session's scratch: per set, the source copied or taken back from git's index, `npm run
+  build`, a check that the build has or lacks `FIELDS_PROMPT`, then `run.js`): 18 sets, 03:38:54–04:09:58, `studio.ts`
+  back to `main` at the end (0 changes, `git status`). **32/45 with, 32/45 without**, 0 refused, Fisher p = 1.00: *no
+  cost seen* by the rules. RESULTS ▸ *The fields sentence*; the plan's question now recommends every model.
+- **Qwen4:** `Qwen/Qwen4-35B-A3B-FP8` in `~/lol-models-scratch/qwen4-35b-a3b-fp8` (WSL), done at 03:59, 57 GiB:
+  `verify_sha.py` *35 large files checked, 0 problem(s)*. Eight `.incomplete` files of the paused first attempt are
+  left in its `.cache/huggingface/download` (576 MB; outside the session's scratch folder, so not deleted).
+
+---
+
 ## 2026-12-06 (03:39) — The fields sentence on Qwen3.6, 45 against 45: the rules, written before any run (night n° 28)
 
 For the owner's question (every model, Gemma only, none), a measurement of its own; tonight's earlier Qwen3.6 sets are

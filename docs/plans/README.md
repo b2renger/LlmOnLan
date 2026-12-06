@@ -62,7 +62,8 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    section, [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md) its verdict, and a plan for Qwen4 as the PRO 6000's
    default waits for the owner's yes. Until a release: no Docker (the owner, 11:16); a nightly wheel only with the
    owner's yes. **Before it:** `Qwen/Qwen4-35B-A3B-FP8`, vLLM's recipe's checkpoint for the PRO 6000 (about 60 GB),
-   downloaded into a trial folder (the owner, 2026-12-05: "4 yes"), so release day starts with the measurements. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
+   downloaded into a trial folder (the owner, 2026-12-05: "4 yes"), so release day starts with the measurements:
+   **done 2026-12-06** (n° 28), `~/lol-models-scratch/qwen4-35b-a3b-fp8`, every large file checked. A vLLM release newer than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
 2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42): step 1, the archive's triage
    (**done 2026-12-05**, the plan's table), then step 2, the harness against a scratch farm (**started 2026-12-05**:
    `run.js --real-farm` and `r1-real-farm.mjs`, 9 scenarios, and `r2-real-farm-keyed.mjs`, 2, for a farm with a password).
@@ -267,8 +268,8 @@ on v0.40.21 (approved the same day). **M**. Farm.
 - **[JUSTIFICATION_PLAN](JUSTIFICATION_PLAN.md) step 1:** the sentence, measured on gemma4:26b's five tasks × 3 with
   and without it, and Qwen3.6's once. Step 3 still needs the owner's yes. **S**. LOL Vibe. **Measured night n° 28
   (2026-12-06), not kept by its rule:** Gemma 4's refusals 9 → 0 (14 against 13 passed), but Qwen3.6 gave 6 of 15 with
-  it on the rule's set (later sets: 18 of 30 with, 22 of 30 without). The owner's question: every model, Gemma only, or
-  none (the plan ▸ *Step 1's result*).
+  it on the rule's set; measured again for the question, 45 against 45 in ABBA order: **32/45 both ways** (p = 1.00).
+  The owner's question: every model (recommended), Gemma only, or none (the plan ▸ *Step 1's result*).
 - **The dev checkout's LiteLLM to the pinned 1.108.19** (`farm/.venv`, pip from PyPI; it is at 1.106.9), so the scratch
   farms test what production runs. **XS**. Farm, dev only. **Done night n° 28 (2026-12-06 02:17):** `pip check`
   clean, the cancel test and the farm suite passed on it (DEVLOG).

@@ -21,9 +21,11 @@ repositories themselves (`gh api …/releases`, `…/tags`, `gh pr view`, the Hu
   and its `-FP8` (unchanged since 2026-12-04 04:11, revision `4d35041`), `RadixArk/Qwen4-35B-A3B-NVFP4` and `-Dflash2`,
   `unsloth/Qwen4-35B-A3B-GGUF`; nothing from nvidia or RedHatAI. The community quants keep coming (dozens a night: GGUF,
   MLX, "uncensored" and merged variants); none is a candidate.
-- **The FP8 checkpoint is downloading tonight** (the owner, 2026-12-05: "4 yes"): `Qwen/Qwen4-35B-A3B-FP8`, 56 files,
+- **The FP8 checkpoint, downloaded tonight** (the owner, 2026-12-05: "4 yes"): `Qwen/Qwen4-35B-A3B-FP8`, 56 files,
   60.2 GB, into `~/lol-models-scratch/qwen4-35b-a3b-fp8` in WSL (never production's `~/lol-vllm`), through
-  `docs/spike/runs/download_verify.sh`, each file then checked against the Hub's sha256. Started 02:03, about 10 MB/s.
+  `docs/spike/runs/download_verify.sh`, each file then checked against the Hub's sha256. Started 02:03; paused 03:02
+  (the school's link fell to 58 KB/s from GitHub, and gemma4:26b's pull needed it), resumed 03:05; **done 03:59, 35
+  large files checked, 0 problems** (57 GiB).
   **Its repository ships Python files** (`processing_qwen4.py`, `tokenization_qwen4.py`, `encoding_qwen4.py`,
   `qwen4_detector.py`): vLLM runs those only with `--trust-remote-code`, and #71879 (a native tokenizer) is the change
   that would make it unnecessary. The trial serves without that flag first, and says so if it cannot.
