@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (04:11–04:13) — The real-farm scenarios whole on Qwen3.6, through production's vLLM as an external server (night n° 28)
+
+- **The farm:** a scratch farm on the harness's slot-0 ports (gate 4009, `/lol/self` 41987, LiteLLM 4291, reader
+  8990, Classify 8993, all on 127.0.0.1), its `external` block pointing at production's vLLM (`baseUrl
+  http://127.0.0.1:8100/v1`, `qwen3.6-35b-a3b`, 65,536, 4 seats, vision). `lol up` said *External engine: assistant
+  via http://127.0.0.1:8100/v1 (operator-run — this farm routes to it, never restarts it)*; its `vllm.root` a scratch
+  one. Production before and after: farm-v0.0.59, vLLM, Qwen3.6, 1 client, 76 GB.
+- **`r1-real-farm.mjs`: 9 passed, 0 failed** (04:11:18–04:12:32), n° 27's *not run whole on Qwen3.6*:
+  - a chat at 241.5 tok/s, first token 0.18 s, seat 1 of 4;
+  - Stop after 44 characters, the next answer in 1.2 s;
+  - the Computer's picture read *red and blue*;
+  - a person's chat cuts a running program, which then wrote 708 words in 20.0 s;
+  - Think all: 119 tokens unticked, 326 ticked;
+  - a fan of five in 8.5 s;
+  - Classify 5 of 5 by Laya (with an external engine the farm keeps Laya);
+  - a prompt over the context said in the engine's words (*This model's maximum context length is 65536 tokens…*:
+    n° 27's fix, on Qwen3.6 now);
+  - the PDF: the typed page by its text layer (46 characters), the scan read *HERON 3871*.
+- **With `proxy.masterKey` `harness-pw`:** the model list 401 without the password, 200 with (n° 27's gate change);
+  `r2-real-farm-keyed.mjs` **2 passed**: the client with the password is answered; a wrong one is said (*The farm
+  refused the password…*) and the right one recovers.
+- Farm D stopped (`lol down`), its ports closed, no runtime file left in `farm/`.
+
+---
+
 ## 2026-12-06 (03:38–04:10) — The fields sentence on Qwen3.6, 45 against 45: no cost seen; Qwen4's FP8 checkpoint downloaded and checked (night n° 28)
 
 - **The run** (`abba.sh` in the session's scratch: per set, the source copied or taken back from git's index, `npm run

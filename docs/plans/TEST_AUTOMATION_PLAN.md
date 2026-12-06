@@ -45,6 +45,10 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    Against vLLM on a trial root (2026-12-05, Gemma 4 12B beside production): 4 of the 6 pass; the PDF needs document
    reading on, and Think all a model that thinks by default (the scenario checks it first and says so). On a farm whose password is the harness's own, `r2-real-farm-keyed.mjs` (2):
    the gate refuses no password and a wrong one, the client says so and recovers (D13, G7). Next: step 3.
+   **Whole on Qwen3.6, 2026-12-06** (night n° 28): a scratch farm whose `external` server is production's vLLM
+   (`127.0.0.1:8100`, *operator-run: this farm routes to it, never restarts it*), its own gate, reader and Classify:
+   `r1` **9 of 9** in 74 s, then with `proxy.masterKey` `harness-pw` `r2` **2 of 2** (DEVLOG). A way to run the real
+   scenarios on production's model without stopping it.
 
 3. **A release check a session runs before each tag (M). Started 2026-12-05:** `shell/test/release-check/run.js` (the
    packaged client, a sealed scratch profile, a scratch farm: Open WebUI ready, a chat in it and a PDF it hands to the
