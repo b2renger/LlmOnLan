@@ -59,8 +59,10 @@ scenarios 8/8 (*Plan first*'s two included), the whole ordinary harness **430 pa
 - **Gemma 4: its rule holds.** The refusals fell from 9 to 0 (the 12-04 trial: 26 in 45), the tasks passed 14 against
   13. Its one miss (t4, pass 2) ended at step 0 on Ollama's own error, *invalid arguments in call to tool "todo_write"
   … repair failed to produce valid JSON* (farm log 03:19:41): Gemma's malformed call, which the 12-04 trial saw once in
-  45, not the sentence. It also made 43 % fewer calls, and its no-op edits (*old_string and new_string must differ*)
-  went from 10 to 0 (why, not read: the records keep which calls failed, not where they fell among the others).
+  45, not the sentence. **What a refusal costs** (dsh's own session logs, read in order, 04:48): after each of the 9,
+  Gemma sent the edit again without the field (5) or read the file first (2), so about one step each. The calls fell
+  from 131 to 75, but most of that is one run's loop without the sentence (t5, pass 1: 23 calls, 7 of the set's 10
+  no-op edits, *old_string and new_string must differ*, and no refusal in it): not the sentence's.
 - **Qwen3.6: its rule fails.** The rule was *at least 9 of 15 with the sentence*; its set gave 6. The three sets added
   after seeing it gave 11, 11 (without) and 12 (with): 18 of 30 with against 22 of 30 without, a gap the noise can
   hold (its earlier runs: 10 and 11 of 15), and the second *with* set shared the GPU. Its misses in every set are its

@@ -2158,7 +2158,9 @@ builds of `studio.js`, swapped with `git stash` and checked byte for byte.
 
 - **Gemma 4:** the rule holds (9 → 0 refused, 14 against 13). Its one miss with the sentence is Ollama's parse error
   on a malformed `todo_write` (farm log 03:19:41), the turn ended at step 0; the misses without are its own (a test
-  changed, a test's wrong expectation). Fewer calls in all (−43 %), and no no-op edit (10 without).
+  changed, a test's wrong expectation). A refusal costs about one step: after it Gemma sends the edit again without
+  the field (5 of 9) or reads first (2), dsh's session logs say. The calls' fall (131 → 75) is mostly one run's loop
+  of no-op edits without the sentence (t5 pass 1: 23 calls, 7 of the 10 no-op edits, no refusal), not the sentence.
 - **Qwen3.6:** the rule fails on its set (6 of 15). The sets added after seeing it, which do not decide: 18 of 30 with,
   22 of 30 without; its misses everywhere are its own tests' expectations (t1, t3, t5) and the slider's speed (t2).
 - **Wall times are not comparable** across these sets: two ran beside each other on the GPU.

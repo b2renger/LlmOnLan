@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (04:48) — What a refused `justification` costs Gemma 4, from dsh's own session logs (night n° 28)
+
+dsh's `session.v4.jsonl.zstd` of each of gemma4:26b's 30 tasks, read in order (Node 24's `zlib.zstdDecompressSync`; a
+reader in the session's scratch, `seq.js`). Without the sentence: 9 refusals; the call after each is the edit sent
+again without the field (5), a read (2), an edit that fails another way (1), an edit with the field that is a no-op
+(1). Of the 10 no-op edits, 7 are one run's loop (t5-tdd pass 1: 23 calls, no refusal), 1 follows a refusal. With the
+sentence: no call carries the field. So a refusal costs about one step, and the calls' fall (131 → 75) is mostly that
+one loop: the *43 % fewer calls* written at 03:36 overstated what the sentence did; the plan and RESULTS now say so
+(the commit message of `83224b2` keeps the old words).
+
+---
+
 ## 2026-12-06 (04:45–04:47) — The release check again, on the commit a v0.2.26 tag would take (night n° 28)
 
 `npm run pack` at `098795d` (tonight's `studio.ts` fix in; `farm/` and `farm-app/` unchanged since the 02:19 Farm app
