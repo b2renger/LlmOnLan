@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (04:14–04:19) — The class rehearsal (night n° 28)
+
+`REH_SIDECAR=<v0.2.25's sidecar> node test/rehearsal/run.js --clients 2 --minutes 3`, from `shell/` on `main`'s build,
+the scratch Ollama on 11500 (it pulled `qwen3:0.6b` into it). **0 farm moves, no *keeps exiting*, `sealHeard` empty**,
+CORS: a foreign origin refused and its own allowed on both. Ready at 50.5 and 34.5 s, first chats at 36.9 and 35.0 s
+(n° 27: 38.0/21.0 and 23.9/21.6 at 05:47; 56.7/35.7 and 54.0/49.7 at 02:50): within the spread seen. 279 s in all.
+Report `docs/spike/results/rehearsal-2026-12-060319-2c.json`. Its folder is left, as every run's is (plans ▸ 4, *The
+class rehearsal cleans up after itself*): `%TEMP%\lol-rehearsal-Kih6CJ`, 671 MB; eleven such folders in `%TEMP%` now.
+
+---
+
 ## 2026-12-06 (04:11–04:13) — The real-farm scenarios whole on Qwen3.6, through production's vLLM as an external server (night n° 28)
 
 - **The farm:** a scratch farm on the harness's slot-0 ports (gate 4009, `/lol/self` 41987, LiteLLM 4291, reader
