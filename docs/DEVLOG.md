@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-06 (05:08–05:10) — J16 at 64k: 48 people through production's seat gate, then 50 (night n° 28)
+
+Production as it stands (vLLM, Qwen3.6 NVFP4, 64k, Automatic 48, Balanced; your client connected and idle), every
+seat free first (`seatsUsed` 0 at 05:08:36), each person from its own 127.0.0.n (`lol bench --people`).
+- **48 people, 3 rounds of 1,000 tokens: 144 of 144 served, no 429.** First word p50 and p95 0.4 s; per person 66.0
+  tok/s median, **144 of 144 at 15 tok/s or more** (the slowest 64.4, p10 64.9); about 3,050 tok/s in all, 15.4–15.8 s
+  a round. `docs/spike/results/j16-64k-48people-20261206.json`.
+- **50 people at once: 48 served, 2 `NO SEAT (429)`** (*All 48 seats on this server are in use…*), as J16 expects.
+- Both rules hold. It confirms the 48 at 64k the capacity page says; it does not move it (that would need 64).
+
+---
+
 ## 2026-12-06 (04:52–04:56) — J16's first try spoiled by my own `lol bench --help`; the CLI fixed (night n° 28)
 
 - **The first run (04:52:42–04:53:28): 141 of 144 served, 3 `NO SEAT (429)`**, person #48 each round (*All 48 seats on
