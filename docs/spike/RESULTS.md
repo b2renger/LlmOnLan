@@ -2177,3 +2177,18 @@ builds of `studio.js`, swapped with `git stash` and checked byte for byte.
   client). **32/45 with, 32/45 without**, 0 refused both ways, calls 417 and 437, failed 38 and 33, median 19.1 and
   18.6 s. Fisher's exact test p = 1.00: **no cost seen**. Per task the two sides match (t2 and t4 9/9 both; t1, t3, t5
   swing from set to set on both). Files: `results/justification-qwen36-abba-{with,without}__ide-45__20261206.jsonl`.
+
+# J16 at 64k: a class of 48 through production's seat gate (RTX PRO 6000, 2026-12-06, night n° 28)
+
+Production as it stands (farm-v0.0.59, vLLM 0.33.0, Qwen3.6 NVFP4, 64k, Automatic 48, Balanced), nothing changed, a
+Sunday night (the weekend rule), the owner's client connected and idle; rules written first (DEVLOG 04:52).
+- **`lol bench --people` (each person its own 127.0.0.n), 1,000-token replies:** 48 people × 3 rounds, **144/144
+  served, no 429**, first word 0.4 s p50 and p95, 66.0 tok/s a person (median; the slowest 64.4), about 3,050 tok/s in
+  all. 50 at once: 48 served, **2 refused** (*All 48 seats on this server are in use*). `results/j16-64k-48people-20261206.json`.
+- **`spike_bench.py --profile followup` through the gate, prompts of about 50,100 tokens** (asked 62,000: the bench's
+  calibration fell back to 1.35 tokens a word): at 48, first word p95 **3.89 s**, writing p10 **21.4 tok/s**, 0 errors
+  (16: 1.40 s / 53.7; 32: 2.71 s / 30.9). The criteria (p95 under 5 s, p10 at 15 tok/s or more) hold at 48.
+  `results/pro6000-gate-qwen36-64k-n28__bench__followup-append__think-default__20261206-052515.json`.
+- **What it says:** the capacity page's 48 at 64k holds through the real gate; 64 people (which would move the page)
+  and J16's main step, 24 at 128k, were not run (a preset change; plans ▸ 3 item 1).
+- **Not counted:** a first try at 04:52, spoiled by my own `lol bench --help` holding a seat (DEVLOG 04:52–04:56).

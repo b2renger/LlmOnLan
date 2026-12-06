@@ -18,6 +18,21 @@ seat free first (`seatsUsed` 0 at 05:08:36), each person from its own 127.0.0.n 
   a round. `docs/spike/results/j16-64k-48people-20261206.json`.
 - **50 people at once: 48 served, 2 `NO SEAT (429)`** (*All 48 seats on this server are in use…*), as J16 expects.
 - Both rules hold. It confirms the 48 at 64k the capacity page says; it does not move it (that would need 64).
+- **Step 3, the long-prompt load through the gate (05:25:15–05:29:06),** once `seatsUsed` read 0 again:
+  `spike_bench.py bench … --profile followup --prompt-tokens 62000 --rounds 3 --append --levels 16,32,48`. **The
+  prompts came to about 50,100 tokens, not 62,000:** the bench found no calibration and fell back to 1.35 tokens a word
+  (its first line; the warm-up's prompt was 49,738). 0 errors at every level:
+
+  | People | First word p50 / p95 | Writing median / p10 | In all |
+  |---|---|---|---|
+  | 16 | 0.48 / 1.40 s | 63.0 / 53.7 tok/s | 952 tok/s |
+  | 32 | 0.61 / 2.71 s | 36.7 / 30.9 tok/s | 1,124 tok/s |
+  | 48 | 0.81 / **3.89 s** | 26.3 / **21.4 tok/s** | 1,202 tok/s |
+
+  **Holds at 48** (p95 under 5 s, p10 at 15 tok/s or more), at about 50k deep, not 62k. A Windows asyncio
+  `ConnectionResetError` traceback at the start is the client's own noise; the run went on. After it: production as
+  before (farm-v0.0.59, vLLM, 65,536 × 48, 1 client), a chat answered *OK*.
+  `results/pro6000-gate-qwen36-64k-n28__bench__followup-append__think-default__20261206-052515.json`.
 
 ---
 

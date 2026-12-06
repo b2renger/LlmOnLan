@@ -318,6 +318,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 1. **The class-size test through the seat gate** (HUMAN_TESTS J16): 24 people at 128k (the default since night n° 12), 48–64 at 64k. It is the only
    proof of "a class of 50", and the purchase table rests on it. The harness measured Qwen3.6 at 64 people on Open WebUI's
    traffic shape (2026-11-06): if J16 agrees, the capacity page goes from 48 and 96 to 64 and 128. After Now 3. **S**.
+   **64k part run night n° 28 (2026-12-06), production as it stands:** 48 people 144/144, no 429, every request at 15
+   tok/s or more; 50 → 2 refused; at 48 with ~50k-token prompts, first word p95 3.89 s, writing p10 21.4 tok/s
+   (RESULTS ▸ *J16 at 64k*). Left: 24 at 128k (a preset change, on a weekend night) and 64 people.
 2. **One PDF must not hold the shared GPU:** a page cap and a stop between pages when the client leaves (OCR's
    `pysvc/server.py` reads every page), and an upload cap like speech to text's 25 MB (the owner: 100 MB?). OCR runs
    outside the seat gate. **S**. *Built 2026-11-13, unreleased (K16): the stop between pages (session 2: `process`
