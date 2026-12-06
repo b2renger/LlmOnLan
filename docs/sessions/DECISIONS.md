@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Default taken, 2026-12-06** (the day's five questions on LOL Vibe's skills, asked 2026-12-05 at 15:17 with
+  [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md); no answer by 02:00). The plan stays *proposed*: nothing of it
+  is built.
+  1. **Where a page gets three.js:** not chosen; the `threejs` and `webxr-quest` skills wait.
+  2. **Devices:** a page reads and shows; every output goes through the Computer's Send box, armed by a person.
+  3. **"Export to Computer node"** means (a): the agent rebuilds a page as Computer boxes through *Use the Computer*.
+  4. **The Quest 3's secure context:** not chosen; `webxr-quest` waits for the owner's headset test.
+  5. **The pilot `shader-art`:** not built.
 - **2026-12-05, the chat (15:02).** Night n° 27's five questions: **"1 a 2 yes 3 yes 4 yes 5 yes"**.
   1. **A session tests the client's update in Windows Sandbox on the PRO 6000**
      ([UPDATE_FEED_PLAN](../plans/UPDATE_FEED_PLAN.md), approved). The feature is still off (no
