@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-07 (12:20–13:04, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
+## 2026-12-07 (12:20–13:26, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
 
 - **The owner (12:20):** "go ahead with the sketch retry, I will update the farm on the sparks."
 - **The setup:** a scratch farm in the session's scratch folder (`external` → production's vLLM 127.0.0.1:8100,
@@ -42,6 +42,16 @@ commit so the history records that a feature was tested + documented before it w
   `drawLeaf`, never written; the second ask carries `drawLeaf is not defined (line 8)` and the code; the box shows
   *asked once more: its first sketch failed (drawLeaf is not defined (line 8))*; the Preview draws; the run bar says
   2; after the brief changes, one generation and no line. 3 passes in 3. `test:chat` 2043, lint 0.
+- **The whole harness again (13:04–13:21): 431 passed, 0 failed** (the new scenario included).
+- **The release check, the packaged client with the change** (`npm run pack`, the app.asar holds `trySketch` and
+  `genFixedChip`, Electron 45.6.1; the v0.2.26 sidecar downloaded, its SHA-256 the release's, unpacked in scratch; a
+  scratch farm on 4360/4369 routing to production's Qwen3.6, the reader and document search on), 13:22–13:25:
+  **passed, `errors` empty**: window 1 s; the A28 quit at 15.7 s; Open WebUI ready at 45.2 s; *Yellow*; the PDF read
+  by the farm, *7351*; I2 (`embeddinggemma-2/768/v1`, MiniLM not written); LOL Vibe; the coding agent and its fence;
+  the Computer *France*; A5's quit (4,290 characters kept) and its temporary chat gone; B2 ready again in 15.1 s, one
+  start; A5's kill (about 0.0 s lost); the A28 repair. The first attempt failed in its own setup (`mklink /J` refuses
+  a target with forward slashes: `REH_SIDECAR` must be a Windows path). Everything stopped after; the live farm 0.0.61,
+  1 client, the GPU 78,859 MiB.
 
 ## 2026-12-07 (09:25–11:38, by day) — Release client v0.2.26, Farm app farm-v0.0.60 and farm-v0.0.61; both farms on the PRO 6000 in turn; K12's web searches find two leaks of people's searches on the farm, both fixed
 

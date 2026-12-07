@@ -17,7 +17,8 @@
 **On `main` since, not released** (`git log origin/main..main`):
 - **The next client:** a p5 sketch an Instruction writes gets one second try when it fails on its own code
   ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once"): Creative coding's sketch ran 89 of
-  90 times with it on Qwen3.6, 84 of 90 before, the median run 4 s both (DEVLOG 2026-12-07 by day). `test:chat` 2043.
+  90 times with it on Qwen3.6, 84 of 90 before, the median run 4 s both (DEVLOG 2026-12-07 by day). `test:chat` 2043,
+  the harness 431; the packaged client's release check passed (13:22–13:25).
 
 **Farm app farm-v0.0.61** (2026-12-07, tag at 11:21, its three builds green at 11:25, a prerelease of 10 files; the client
 stays v0.2.26: only a test file changed under `shell/`; installed on the PRO 6000 by the owner at 11:35, checked by
