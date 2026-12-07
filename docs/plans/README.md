@@ -695,6 +695,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[SKETCH_RETRY_PLAN](SKETCH_RETRY_PLAN.md): a model's sketch that fails on its own code gets one second try**
+  (2026-12-07, night n° 29): Creative coding's sketch failed in 3 of 13 first runs on Qwen3.6, each a name never
+  declared (the instruction already asks for it). Options: the error sent back to the model once (recommended), a
+  sharper instruction, or nothing. Measured 30 against 30 with a rule written first. **S–M**. The Computer.
 - **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (2026-12-05, the owner's
   request): `shader-art` (the pilot, from gokayfem/shader-skills, MIT), `threejs`, `computer-box`, `devices`,
   `webxr-quest`. Each is one `SKILL.md` ≤ 10 KB, since the fence refuses reading the skills folder. Measured with and
