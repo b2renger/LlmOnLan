@@ -2958,6 +2958,8 @@ test('document search: one pinned model, its contract, and llama-server run with
     const sx = makeServices().find((s) => s.id === 'websearch').desc.logSkip;
     assert.ok(sx.test("ERROR:searx.engines.bing: requests exception (search duration : 0.2 s) : Server error '503 Service Unavailable' for url 'https://www.bing.com/search?q=my+salary'"), 'the error line');
     assert.ok(sx.test("httpx.HTTPStatusError: Client error '400 Bad Request' for url 'https://fr.wikipedia.org/api/rest_v1/page/summary/my%20salary'"), 'the traceback\'s last line');
+    // A request that failed before any answer (searx/network/network.py:258), seen by nothing-kept.real.js (2026-12-07).
+    assert.ok(sx.test('2026-12-07 10:31:19,087 WARNING:searx.network.mojeek: HTTP Request failed: GET https://www.mojeek.com/search?q=my+salary&safe=1'), 'the network\'s failed request');
     assert.ok(!sx.test('Traceback (most recent call last):') && !sx.test('ERROR:searx.engines.bing: engine timeout'), 'the lines that name the engine stay');
     // The key rides LLAMA_API_KEY; the box's own LLAMA_* variables (which set llama-server's flags) never reach it.
     const calls = [];

@@ -1879,7 +1879,8 @@ node test/litellm-cancel.js   # does a person's Stop reach the engine? and think
 LOL_VLLM_FAKE=1 node test/vllm-lifecycle.js   # vLLM run by the farm, end to end with a fake vLLM (inside WSL on Windows): a few minutes, no GPU
 LOL_REAL=1 node test/nothing-kept.real.js      # nothing stays on the farm: a made-up word through the gate, the reader, document search
                                                # and Classify, then searched for in every file written since; a scan cut by the reader
-                                               # turned off, then by the farm stopped (a few minutes, ~1 GB of GPU)
+                                               # turned off, then by the farm stopped; where farm/.searxng is installed, twenty web
+                                               # searches holding the word, which go out to SearXNG's public engines (a few minutes, ~1 GB of GPU)
 LOL_REAL=1 node test/password.real.js          # a farm password and its plugins' keys across restarts, and the gate while LiteLLM restarts
                                                # (both: ELECTRON_RUN_AS_NODE=1 <farm-app's electron.exe> test/… runs the farm as the Farm app does)
 bash vllm/test_scripts.sh     # the vLLM scripts with the fake (Linux; Windows: wsl -d Ubuntu --cd <repo>\farm\vllm -e bash ./test_scripts.sh)

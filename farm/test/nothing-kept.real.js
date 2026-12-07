@@ -16,8 +16,10 @@
 // (one UTF-8, one UTF-16) prove the search finds what is there: each search must return exactly those two files.
 // The inputs carry the word as bytes a search can find even in a kept copy: uncompressed PDFs with it in their title,
 // a stored (not deflated) .docx, a PNG with it in a text chunk.
-// K12: a scanned document cut by the reader turned off from the panel, then by the farm stopped: no `lolocr_*` left.
-// Not covered: speech to text (audio), web search (off here: K12's searches), the engine's own log (a fake here).
+// K12: a scanned document cut by the reader turned off from the panel, then by the farm stopped: no `lolocr_*` left;
+// and, when SearXNG is installed in this checkout (farm/.searxng), twenty web searches holding the word, through the
+// farm's SearXNG: they go out to the public engines it asks (the owner's yes, 2026-12-07), and the word stays out of
+// the farm's log and every file. Not covered: speech to text (audio), the engine's own log (a fake here).
 // On the Farm app's Node: ELECTRON_RUN_AS_NODE=1 ../farm-app/node_modules/electron/dist/electron.exe test/nothing-kept.real.js
 
 const fs = require('fs');
@@ -27,6 +29,7 @@ const crypto = require('crypto');
 const { spawn, execFileSync } = require('child_process');
 const { killTree, RUNTIME_FILE } = require('../src/proc');
 const { startFakeOllama } = require('./fake-ollama');
+const WEB = require('../src/searxng').installed();   // K12's searches run only where SearXNG is installed
 
 if (process.env.LOL_REAL !== '1') { console.log('skipped: set LOL_REAL=1 to run it (a real farm from a scratch folder, a few minutes)'); process.exit(0); }
 
@@ -37,7 +40,7 @@ const LOL = path.join(FARM, 'bin', 'lol.js');
 const WORK = path.join(FARM, '.extract', 'work');
 const PY = path.join(FARM, '.extract', 'venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 // Outside the web's blocked ports, the live farm's, the lifecycle test's and the harness's, and below WSL's reserved block.
-const PORTS = { gate: 4320, litellm: 4321, ollama: 4322, panel: 4329, ocr: 8920, classify: 8923, embed: 8924, llamacpp: 8925, vllm: 8926 };
+const PORTS = { gate: 4320, litellm: 4321, ollama: 4322, panel: 4329, ocr: 8920, classify: 8923, embed: 8924, llamacpp: 8925, vllm: 8926, searxng: 8927 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
 const TOKEN = crypto.randomBytes(16).toString('hex');   // the panel's, for K12's switch
@@ -216,7 +219,7 @@ async function main() {
         ollama: { hosts: [`http://127.0.0.1:${PORTS.ollama}`], contextLength: 8192 },
         llamacpp: { enabled: false, port: PORTS.llamacpp },
         vllm: { enabled: false, root: '~/lol-vllm-nothing-kept-none', port: PORTS.vllm },
-        websearch: { enabled: false }, tts: { enabled: false }, stt: { enabled: false }, bus: { enabled: false },
+        websearch: { enabled: WEB, port: PORTS.searxng }, tts: { enabled: false }, stt: { enabled: false }, bus: { enabled: false },
         ocr: { enabled: true, port: PORTS.ocr, model: 'fake-ollama:1b' },
         classify: { enabled: true, port: PORTS.classify },
         embed: { enabled: true, port: PORTS.embed },
@@ -224,8 +227,8 @@ async function main() {
     }, null, 2));
     up();
     try {
-        const snap = await waitFor(async () => { const s = await self(); return s && s.extract && s.extract.key && s.classify && s.embed ? s : null; },
-            420000, 'the farm with its reader, Classify and document search');
+        const snap = await waitFor(async () => { const s = await self(); return s && s.extract && s.extract.key && s.classify && s.embed && (!WEB || s.searxngUrl) ? s : null; },
+            420000, `the farm with its reader, Classify, document search${WEB ? ' and web search' : ''}`);
         console.log(`  ready in ${((Date.now() - t0) / 1000).toFixed(0)} s: ${snap.backend.engine} serving ${snap.backend.model}`);
         const model = snap.backend.alias || 'fake-ollama:1b';
 
@@ -283,6 +286,26 @@ async function main() {
         }, 240000, 'Classify to warm up');
         cj = await c.json().catch(() => ({}));
         check('Classify: both headlines answered', c.status === 200, `${c.status} ${JSON.stringify(cj).slice(0, 200)}`);
+
+        // K12, step 3: twenty web searches holding the word, four at a time, as Open WebUI asks SearXNG.
+        if (!WEB) console.log("  K12's web searches: skipped, SearXNG is not installed in this checkout");
+        else {
+            const topics = ['meeting', 'garden', 'river', 'lesson'];
+            const rs = [];
+            for (let i = 0; i < 20; i += 4) {
+                rs.push(...await Promise.all(topics.map((t) => fetch(`${snap.searxngUrl}/search?q=${WORD}+${t}&format=json`)
+                    .then(async (r) => ({ t, status: r.status, json: await r.json().catch(() => null) }), (err) => ({ t, status: 0, json: String(err) })))));
+            }
+            // SearXNG answers 200 with its query even when every engine fails: the engines are the internet's, not ours.
+            check("K12: twenty web searches holding the word, through the farm's SearXNG: each answered with its query",
+                rs.every((r) => r.status === 200 && r.json && r.json.query === `${WORD} ${r.t}`), rs.map((r) => r.status).join(' '));
+            const engines = rs.reduce((n, r) => n + ((r.json && r.json.results) || []).length, 0);
+            console.log(`  (the engines returned ${engines} results in all; ${(rs[0].json && rs[0].json.unresponsive_engines || []).length} engines did not answer the first)`);
+            await sleep(1000);   // the last line SearXNG wrote, held for its stream to go quiet (log.js childPrefix)
+            const searxLines = fs.readFileSync(farmLog, 'utf8').split(/\r?\n/).filter((l) => l.includes('[searxng]'));
+            check("…the word is not in the farm's log", !fs.readFileSync(farmLog, 'utf8').includes(WORD));
+            check("…nor an engine's address with a query in it", !searxLines.some((l) => /[?&]q=/.test(l)), searxLines.filter((l) => /[?&]q=/.test(l)).length + ' lines');
+        }
 
         // I7: ten uploads and ten searches at once.
         const logLines = () => fs.readFileSync(farmLog, 'utf8').split('\n');

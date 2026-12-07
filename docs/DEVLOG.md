@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (09:25–10:41, by day) — Release client v0.2.26 and Farm app farm-v0.0.60; farm-v0.0.60 on the PRO 6000; K12's web searches find a leak in the farm's log, fixed
+
+- **The owner's go** (the chat, 09:25: "1 it is free we cand do it now, 2 error once 3 yes / We can install and test
+  new versions now"; DECISIONS). Auto mode refused the session's `npm run release:patch` (a push to `main` and a tag),
+  so the owner ran both: `90775c2 release: v0.2.26` and `387e43e release: farm-v0.0.60`, tags pushed at 10:27. No tag
+  that exists only here rode along (`git tag` against `git ls-remote --tags origin`: none).
+- **Farm app farm-v0.0.60:** its three builds green at 10:31 (4 min); `LlmOnLan-Farm-Setup-0.0.60.exe` downloaded,
+  its SHA-256 the release's (`fe1e0568…`).
+- **Installed on the PRO 6000** (a Monday, the owner's leave: "it is free"; 1 client, the owner's):
+  - Before, on 0.0.59 (10:29–10:31): vLLM, Qwen3.6 NVFP4, 65,536, 48 seats verified, fp8 KV, no password; plugins
+    web search, document reading, document search, Classify; the farm's Ollama 0.40.21 with 10 models; no Ollama app
+    running. A chat answered "Blue" in 149 ms; a scanned page (an image-only PDF, 0 characters of text layer, made in
+    memory) read right by the vision model in 7.75 s ("The library opens at nine. / The garden code is 7351.").
+  - The window closed (`CloseMainWindow`, as its ✕): the farm and vLLM stopped in 8 s, the GPU down to 902 MiB.
+  - The installer started through Explorer (so the app gets the desktop's environment, not this session's
+    `ELECTRON_RUN_AS_NODE`): installed in 11 s, the Farm app opened by itself, `LlmOnLan Farm.exe` 0.0.60.0.
+  - The farm up at 10:35:42; vLLM ready at 10:37:13 ("48 people at once, room for 61 whole conversations"). No update
+    step ran (the runtimes are unchanged since 0.0.59).
+  - After: `/lol/self` 0.0.60, the same engine, model, context, 48 seats verified, password and four plugins, all
+    healthy; Ollama's 10 models; the panel page 200; `lol.config.json` byte for byte the same, `farm-settings.json`
+    only its `farmCodeVersion`. The chat "Blue" in 336 ms; the same scanned page read right in 5.28 s. The owner's
+    client back (1 client).
+  - The gate's start line said *4 seat(s)*: logged before vLLM was ready, as since the gate's first commit
+    (`5be46b7`); its capacity is read at each request (`up.js` `capacity: () => backendInfo(…).slots`), 48 now.
+  - The GPU: 88,205 MiB at 10:41 with gemma4:12b loaded by the scanned-page check (Ollama's `/api/ps`, until
+    10:42:26), against 78,987 at 10:29 with nothing loaded in Ollama.
+- **K12's web-search half, by script** (the owner's "3 yes"; SearXNG was in fact installed in this checkout since
+  2026-07-02, at the pin: night n° 29's "not installed" was wrong, corrected in its summary). `nothing-kept.real.js`
+  now enables web search when `farm/.searxng` is installed (port 8927) and sends twenty searches holding the word,
+  four at a time; each must come back with its query, and the word must be in no file.
+  - **First run (10:30): 33 passed, 4 failed.** The word was in the farm's log, in two lines:
+    `WARNING:searx.network.mojeek: HTTP Request failed: GET https://www.mojeek.com/search?q=<the word>+river&safe=1`
+    (`searx/network/network.py:258`, a request that failed before any answer). The farm's filter knew only the other
+    form (`… for url '…'`, LOG-1 of 2026-11-05). A person's search could reach `farm.log` whenever an engine fails
+    this way. Production's log held 5 such lines, all the farm's own probe (`query=searxng`), none a person's.
+  - **The fix:** web search's `logSkip` is `/ for url '|HTTP Request failed: /`; the farm suite's test has the line
+    (it failed before the fix: 320 passed, 1 failed; after: 321). SearXNG's other URL logs are DEBUG
+    (`network.py:164`, `webapp.py:156`), off at its level.
+  - **Second run (10:38): 37 passed, 0 failed**, the twenty searches answered (375 results), the word in no file while
+    the farm ran and after `lol down`.
+  - farm-v0.0.60 ships without the fix (cut before it); the leak is as old as the network's line. It goes to the next
+    Farm app.
+
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 
 - **Corrected (the advisor's read, 04:22):** the quit at 544 characters that kept nothing is **a reproduced bug**

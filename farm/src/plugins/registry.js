@@ -49,8 +49,10 @@ const DESCRIPTORS = [
         id: 'websearch', label: 'Web search', logPrefix: 'searxng', configKey: 'websearch', healthKey: 'searxngUp', runsOn: 'farm',
         // An engine's HTTP error is logged with the URL SearXNG asked it, and that URL holds the person's search
         // ("… for url 'https://www.bing.com/search?q=…'"). The farm keeps no query: the line that says so is dropped,
-        // and the traceback's other lines still name the engine (review 2026-11-05, LOG-1).
-        logSkip: / for url '/,
+        // and the traceback's other lines still name the engine (review 2026-11-05, LOG-1). A request that failed
+        // before any answer is logged the same way ("HTTP Request failed: GET https://www.mojeek.com/search?q=…",
+        // searx/network/network.py; found by nothing-kept.real.js, 2026-12-07).
+        logSkip: / for url '|HTTP Request failed: /,
         enabled: (c) => !!(c.websearch && c.websearch.enabled),
         port: (c) => c.websearch.port,
         installed: () => searxng.installed(),
