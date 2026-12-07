@@ -14,6 +14,17 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
+**On `main` since, not released** (`git log origin/main..main`; RELEASE READY in the summaries of nights n° 27–29):
+- **client v0.2.26:** three fixes, each with its test: a paste longer than the context on vLLM shows the engine's
+  sentence, not LiteLLM's dump; a farm clicked before Open WebUI's first start no longer starts it with no data folder;
+  Open WebUI no longer imports Python modules from beside the client's working folder (night n° 27). The packaged
+  client's release check passed (n° 27, n° 28, and n° 29 with A28, I1, I2, I4, I5 and the coding agent's fence).
+- **Farm app farm-v0.0.60** (`farm/` only; `farm-app/` changed in its tests): a farm with a password answers 401 itself
+  on every route but liveness and preflight (the owner's yes 2026-12-05); three panel texts (*1 people*, the quality
+  range); `lol <command> --help` runs nothing (n° 28); document search's per-text lines kept out of `farm.log` again
+  (llama.cpp b12774 renamed one; `log.childPrefix` joins a stream's lines, n° 29). Its pre-tag check passed (n° 29:
+  the release check with the Farm app's packed farm as farm B, `window.real.js`, `farm-refresh.real.js`).
+
 **Client v0.2.25 and Farm app farm-v0.0.59** (2026-12-04, by day, cut by the session on the owner's go of 16:57,
 "push new releases for farm and client"; tags 17:02 and 17:08; the Farm app's three builds green by 17:14, a
 prerelease of 10 files; the client's six jobs green by 17:40, 27 files as v0.2.24, `/releases/latest` = v0.2.25,
