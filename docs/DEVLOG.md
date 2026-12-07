@@ -47,10 +47,19 @@ commit so the history records that a feature was tested + documented before it w
   - **The fix:** web search's `logSkip` is `/ for url '|HTTP Request failed: /`; the farm suite's test has the line
     (it failed before the fix: 320 passed, 1 failed; after: 321). SearXNG's other URL logs are DEBUG
     (`network.py:164`, `webapp.py:156`), off at its level.
-  - **Second run (10:38): 37 passed, 0 failed**, the twenty searches answered (375 results), the word in no file while
-    the farm ran and after `lol down`.
+  - **Second run (10:38): 37 passed, 0 failed**, the twenty searches answered (375 results). *Corrected 10:45: a false
+    pass.* That run, like the first, listed "2 held open" files outside the farm, which the test notes and does not
+    count: they were SearXNG's cache, below.
   - farm-v0.0.60 ships without the fix (cut before it); the leak is as old as the network's line. It goes to the next
     Farm app.
+- **Third run (10:42, the address check widened to `query=`): 35 passed, 2 failed.** The word was in
+  `%TEMP%\sxng_cache_ENGINES_CACHE.db-wal`, readable this time: SearXNG's engine cache (SQLite, `searx/cache.py`, in
+  `tempfile.gettempdir()` when no `db_url` is set) holds `nextpage_url|<the query>|<page>` rows written by DuckDuckGo's
+  web engine (`duckduckgo_web.py:96`, `expire=7200`), the stored link carrying the query too. **The farm keeps people's
+  search words on disk for up to 2 hours** (deleted rows can stay in the file longer), on every farm with web search
+  on; nothing is sent anywhere. Every SearXNG this Windows account runs shares that one file, the Farm app's
+  included (a test instance's start truncates production's tables: "hash token changed"). Not fixed yet: the owner
+  is told first (web search on or off until the fix, and deleting the file).
 
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 

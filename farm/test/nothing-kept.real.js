@@ -304,7 +304,9 @@ async function main() {
             await sleep(1000);   // the last line SearXNG wrote, held for its stream to go quiet (log.js childPrefix)
             const searxLines = fs.readFileSync(farmLog, 'utf8').split(/\r?\n/).filter((l) => l.includes('[searxng]'));
             check("…the word is not in the farm's log", !fs.readFileSync(farmLog, 'utf8').includes(WORD));
-            check("…nor an engine's address with a query in it", !searxLines.some((l) => /[?&]q=/.test(l)), searxLines.filter((l) => /[?&]q=/.test(l)).length + ' lines');
+            // Mojeek, Bing and DuckDuckGo put it in `q=`, Swisscows in `query=` (the farm's own probe asks "searxng").
+            const asked = /https?:\/\/\S*[?&](q|query)=/;
+            check("…nor an engine's address with a query in it", !searxLines.some((l) => asked.test(l)), searxLines.filter((l) => asked.test(l)).length + ' lines');
         }
 
         // I7: ten uploads and ten searches at once.

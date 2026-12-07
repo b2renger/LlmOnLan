@@ -614,6 +614,56 @@ export default [
     },
 
     {
+        // SKETCH_RETRY_PLAN's measure, kept: Creative coding's FIRST run on the farm's model, again and again, each from
+        // a fresh copy of the template (new seeds). It counts the sketches that ran, those that failed on the model's
+        // own code (said with their line), the generations each run took (the run bar's chip) and its seconds.
+        // LOL_SKETCH_RUNS runs (default 3); the plan's rule is judged on 30: at most 1 failing, none over 2 generations.
+        // A failing sketch is the model's and is counted, not failed; any other box must be done.
+        name: 'r1-creative-coding-first-runs-on-the-farms-model',
+        needsFarm: 'real',
+        timeoutMs: (Number(process.env.LOL_SKETCH_RUNS) || 3) * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await openComputer(h);
+            const N = Number(process.env.LOL_SKETCH_RUNS) || 3;
+            /** @type {{ran: number, failed: string[], gens: Record<string, number>, s: number[]}} */
+            const tally = { ran: 0, failed: [], gens: {}, s: [] };
+            for (let i = 0; i < N; i++) {
+                const before = await h.computer.call('docId');
+                await h.computer.tutorial.openTemplate('creative-coding');
+                await h.waitFor((was) => {
+                    const now = window.LolComputer.debug.computer.docId();
+                    const d = window.LolComputer.debug.computer.doc();
+                    return now && now !== was && d && d.parts.length ? now : null;
+                }, { timeout: 15000, args: [before] });
+                let doc = await h.computer.doc();
+                const ran = doc.parts.filter((/** @type {any} */ p) => !['title', 'sticky', 'note'].includes(p.type)).map((/** @type {any} */ p) => p.id);
+                const t0 = Date.now();
+                await h.click('#lolcomputer .comp-run-all');
+                await h.waitFor((want) => {
+                    const dbg = window.LolComputer.debug.computer;
+                    const d = dbg.doc();
+                    return !dbg.running() && want.every((pid) => { const p = d.parts.find((x) => x.id === pid); return p && (p.state === 'done' || p.state === 'error'); }) ? true : null;
+                }, { timeout: 3 * LONG, args: [ran] });
+                const s = Math.round((Date.now() - t0) / 1000);
+                doc = await h.computer.doc();
+                const sketch = doc.parts.find((/** @type {any} */ p) => p.type === 'preview' && ran.includes(p.id));
+                const own = sketch && sketch.state !== 'done' && /\(line \d+\)/.test(String(sketch.error));
+                const bad = doc.parts.filter((/** @type {any} */ p) => ran.includes(p.id) && p.state !== 'done' && !(own && p === sketch));
+                h.eq(bad.map((/** @type {any} */ p) => `${p.type} ${p.id}: ${p.error}`), [], `run ${i + 1}: every box but a sketch the model got wrong ran to its end`);
+                const gens = await h.eval(() => (document.querySelector('#lolcomputer .comp-run-gens') || {}).textContent || '');
+                const g = (gens.match(/\d+/) || ['?'])[0];
+                tally.gens[g] = (tally.gens[g] || 0) + 1;
+                tally.s.push(s);
+                if (own) tally.failed.push(`run ${i + 1}: ${String(sketch.error).split('\n')[0]}`);
+                else tally.ran++;
+            }
+            const sorted = [...tally.s].sort((a, b) => a - b);
+            h.note(`${tally.ran} of ${N} sketches ran; failed: ${tally.failed.length ? tally.failed.join(' · ') : 'none'}; generations per run ${JSON.stringify(tally.gens)}; seconds median ${sorted[Math.floor(N / 2)]}, max ${sorted[N - 1]}`);
+        },
+    },
+
+    {
         // A3 of the archive: a paste longer than a person's context. The engine refuses it, and the client must read
         // that refusal as "too long", not as a password or a network problem (net/errors.mjs CONTEXT_WORDS): the mock
         // only imitates the words (p1-net-context-overflow). Through the client's own network layer, past the
