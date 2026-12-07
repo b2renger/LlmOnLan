@@ -15,7 +15,8 @@
 //     hears the farm people use, so its presence pings go to the scratch farm only;
 //   - Open WebUI from the released sidecar through a junction (no 771 MB download), on a free port (sidecar.ts);
 //   - the Computer's MCP port (41995) is the owner's client's: a second client does without it (mcp.ts, a failed bind).
-// It reports the times to the window and to Open WebUI ready, a chat in Open WebUI and a PDF it hands to the farm's
+// On a farm with document search it also checks the data folder takes the farm's model and MiniLM is never fetched
+// (archive I2). It reports the times to the window and to Open WebUI ready, a chat in Open WebUI and a PDF it hands to the farm's
 // reader, a LOL Vibe answer, and a Computer run on the farm.
 'use strict';
 const fs = require('fs');
@@ -51,6 +52,27 @@ const t0 = Date.now();
 const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
 const log = (m) => console.log(`[${sec()}s] ${m}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// HUMAN_TESTS archive I2: a client on a farm with document search never fetches MiniLM, Open WebUI's own embedding
+// model, into the machine's Hugging Face cache (where the client leaves it: configBridge.ts hfHubDir).
+const MINILM = path.join(process.env.HF_HUB_CACHE || (process.env.HF_HOME ? path.join(process.env.HF_HOME, 'hub')
+    : path.join(os.homedir(), '.cache', 'huggingface', 'hub')), 'models--sentence-transformers--all-MiniLM-L6-v2');
+/** The newest write under a folder (0 when it is not there). @param {string} dir */
+function newestWrite(dir) {
+    let t = 0;
+    const walk = (d) => {
+        let ents;
+        try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+        for (const e of ents) {
+            const p = path.join(d, e.name);
+            try { t = Math.max(t, fs.lstatSync(p).mtimeMs); } catch { continue; }
+            if (e.isDirectory()) walk(p);
+        }
+    };
+    try { t = fs.lstatSync(dir).mtimeMs; } catch { return 0; }
+    walk(dir);
+    return t;
+}
 
 /** A one-page PDF with a text layer, built here with no dependency. @param {string} text */
 function textPdf(text) {
@@ -282,6 +304,16 @@ async function main() {
             // own. Only the answer is checked, not which of them read it.
             const inUse = snap2 && result.switch ? snap2 : snap;
             result.owuiDocReader = inUse.extract && inUse.extract.url ? 'the farm' : 'Open WebUI itself (the farm offers no reader)';
+            // I2: on a farm with document search, the fresh data folder took the farm's model for good (its marker
+            // names the farm's contract) and MiniLM was never fetched.
+            if (inUse.embed && inUse.embed.contract) {
+                let contract = null;
+                try { contract = JSON.parse(fs.readFileSync(path.join(owuiData, 'lol-embedding.json'), 'utf8')).contract; } catch { /* no marker */ }
+                result.owuiEmbedding = contract;
+                if (contract !== inUse.embed.contract) result.errors.push(`document search: the data folder's lol-embedding.json names ${contract}, the farm offers ${inUse.embed.contract}`);
+                result.miniLmWritten = newestWrite(MINILM) >= t0;
+                if (result.miniLmWritten) result.errors.push(`document search: something was written under ${MINILM} during the run (MiniLM fetched?)`);
+            }
             log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
         }
         // LOL Vibe: a question, answered by the farm's model.

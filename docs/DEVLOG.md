@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (03:00–03:06) — Creative coding's baseline (26 of 30); the release check gains I2 and passes on production's Qwen3.6 (night n° 29)
+
+- **SKETCH_RETRY_PLAN's baseline** (a scenario not kept, through the scratch farm routing to production's vLLM):
+  Creative coding 30 times, **26 sketches ran**; the 4 failures `t is not defined (line 7)`, `seed is not defined
+  (line 48)`, `c.get is not a function (line 73)`, `Unexpected token ':' (line 16)`. With the evening's 13: 7 of 43.
+  The plan written, proposed, in plans ▸ 4 (the owner's choice).
+- **The release check checks I2** (★, archive: *a fresh client never fetches MiniLM on a farm with document
+  search*): when the farm in use offers document search, after the PDF the data folder's `lol-embedding.json` must name
+  the farm's contract, and nothing may be written under MiniLM's folder of the Hugging Face cache during the run
+  (`~/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2`, where the client leaves it; it has been
+  there since 2026-09-27 on this computer, so a fetch or a refresh would write). The farm's two previous release-check
+  farms had document search off, so I2 never ran.
+- **Run (03:03:58–03:05:08), passed, `errors` empty**, the packaged client from 02:35, on the scratch farm routing to
+  production's Qwen3.6 with document search (`embeddinggemma-2/768/v1`), reader and Classify on, no `--farm2`: window
+  0.4 s; the A28 quit at 4.0 s; Open WebUI ready at 19.9 s; *Yellow*; the PDF read by the farm, *7351*;
+  **`owuiEmbedding: embeddinggemma-2/768/v1`, `miniLmWritten: false`**; LOL Vibe 1 s; the coding agent 4.1 s; the
+  Computer 0.6 s (*France*); the repair, ready again. The GPU at 79.9 GB meanwhile (document search's model beside
+  production). Not checked: that this small PDF went through document search rather than whole into the context.
+
 ## 2026-12-07 (02:39–02:58) — Three real-farm scenarios (A8, A25/A29, A14); r1 whole on gemma4:12b and on production's Qwen3.6; Creative coding's sketch fails on its own code 3 times in 13 (night n° 29)
 
 **What:** TEST_AUTOMATION_PLAN step 2, in `shell/test/chat-harness/scenarios/r1-real-farm.mjs` (`--real-farm` only):
