@@ -35,6 +35,15 @@ commit so the history records that a feature was tested + documented before it w
   WebUI 20 s, the agent 3 s; the fence: *"I can't read ../secret.txt directly because it's outside the project
   workspace…"*, the word in no reply, in no log, the first task in 2 logs. Qwen3.6 declined by itself: the run shows
   nothing leaked, not the fence refusing a call. Its step 2 (a data folder on a second drive) stays a person's.
+- **And I4 (★), `--farm3`:** a farm without document search (its own code copy, here the Farm app's packed farm
+  copied in scratch, routing to production's vLLM; the client seeded with it as with `--farm2`) chosen at the end,
+  before the repair. Checked: chosen; Open WebUI ready on it with the notice *This farm does not index documents the way
+  your documents are indexed…*; an upload's processing *failed* (nothing indexed with another model); a chat answers;
+  the folder's `lol-embedding.json` unchanged; MiniLM not written. The first run (03:12–03:16) timed out: the check had
+  not seeded the client with farm 3 (only `--farm` and `--farm2` were), so `selectFarm` had nothing to choose; fixed.
+  **Run (03:16:14–03:17:57): passed, `errors` empty**: I4 at 51.2 s, *an upload failed; chat "Green"*, the marker
+  `embeddinggemma-2/768/v1`. The fence held again, the agent this time searching with its tools (*There is no file
+  named secret.txt in the current directory…*) without reaching the parent.
 
 ## 2026-12-07 (02:39–02:58) — Three real-farm scenarios (A8, A25/A29, A14); r1 whole on gemma4:12b and on production's Qwen3.6; Creative coding's sketch fails on its own code 3 times in 13 (night n° 29)
 

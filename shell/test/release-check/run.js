@@ -31,6 +31,9 @@ const FARM = Number(arg('--farm', '0'));
 // --farm2: a second scratch farm (its own code copy and ports, beacon off): A28 of the archive, a farm chosen while Open
 // WebUI makes its first start on the first one (the class of 2026-11-17 broke Open WebUI that way).
 const FARM2 = Number(arg('--farm2', '0'));
+// --farm3: a farm WITHOUT document search (its own code copy, beacon off), chosen at the end: archive I4, a folder that
+// took a farm's model for good must not index with another (the first farm, or B, offers document search).
+const FARM3 = Number(arg('--farm3', '0'));
 // A28 step 7's broken database, run by the released sidecar's own Python (argv: the database, where its good copy goes,
 // Open WebUI's migrations folder): the copy, then the live database one migration back. Prints "<head> -> <previous>".
 const BREAK_DB = String.raw`import os, re, sqlite3, sys
@@ -97,6 +100,9 @@ async function main() {
     const snap = await (await fetch(`http://127.0.0.1:${FARM}/lol/self`)).json();
     const snap2 = FARM2 ? await (await fetch(`http://127.0.0.1:${FARM2}/lol/self`)).json() : null;
     if (snap2 && snap2.id === snap.id) throw new Error('--farm2 must be another farm (another id: its own code copy)');
+    const snap3 = FARM3 ? await (await fetch(`http://127.0.0.1:${FARM3}/lol/self`)).json() : null;
+    if (snap3 && (snap3.id === snap.id || (snap2 && snap3.id === snap2.id))) throw new Error('--farm3 must be another farm (another id: its own code copy)');
+    if (snap3 && snap3.embed) throw new Error('--farm3 must be a farm without document search (embed off)');
     log(`farm "${snap.name}" ${snap.id}: ${snap.backend.engine} serving ${snap.backend.model}, gate ${snap.proxyPort}`);
 
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-release-check-'));
@@ -104,8 +110,8 @@ async function main() {
     fs.mkdirSync(ud, { recursive: true });
     fs.writeFileSync(path.join(ud, 'shell-settings.json'), JSON.stringify({
         autoUpdate: false, launchAtLogin: false, autoScan: false,
-        manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : [])], selectedFarmId: snap.id,
-        knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}) },
+        manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : []), ...(snap3 ? [`127.0.0.1:${FARM3}`] : [])], selectedFarmId: snap.id,
+        knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}), ...(snap3 ? { [snap3.id]: '127.0.0.1' } : {}) },
     }, null, 2));
     // The client opened again by its own relaunch (A28's quit, below) is no child of this script: found by its profile
     // in its command line (its own processes carry --type=), stopped at the end like the first.
@@ -397,6 +403,47 @@ async function main() {
         const stray = fs.readdirSync(work);
         if (stray.length) result.errors.push(`written in the client's working folder (an Open WebUI start with no data folder?): ${stray.join(', ')}`);
         if (fs.existsSync(path.join(root, 'h2.py.imported'))) result.errors.push('Open WebUI imported h2.py from the parent of the client\'s working folder');
+
+        // Archive I4 (--farm3): the folder indexes with the farm's model now (I2); on a farm without document search it
+        // must not take another. Chosen, Open WebUI is ready with the notice, an upload fails, a chat answers, MiniLM is
+        // still not written and the folder's marker is unchanged.
+        if (snap3) {
+            const chosen3 = await ev(`window.lol.selectFarm(${JSON.stringify(snap3.id)})`);
+            const s3 = await until('Open WebUI ready on the farm without document search', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' && String(s.endpoint || '').includes(':${snap3.proxyPort}/') ? s : null))`, 240000);
+            const url3 = s3.url || (s3.port ? `http://127.0.0.1:${s3.port}` : null);
+            let tok3 = null;
+            for (let i = 0; i < 20 && !tok3; i++) {
+                const r = await fetch(`${url3}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) }).catch(() => null);
+                tok3 = r && r.ok ? (await r.json()).token : null;
+                if (!tok3) await sleep(1000);
+            }
+            const auth3 = { authorization: `Bearer ${tok3}` };
+            const fd3 = new FormData();
+            fd3.append('file', new Blob([textPdf('The library opens at nine.')], { type: 'application/pdf' }), 'library.pdf');
+            const up3 = await fetch(`${url3}/api/v1/files/`, { method: 'POST', headers: auth3, body: fd3 });
+            const file3 = await up3.json().catch(() => ({}));
+            let upload = up3.ok ? 'pending' : `refused (HTTP ${up3.status})`;
+            for (let i = 0; up3.ok && file3.id && i < 120; i++) {
+                const st = await (await fetch(`${url3}/api/v1/files/${file3.id}/process/status`, { headers: auth3 })).json().catch(() => ({}));
+                if (st.status === 'completed' || st.status === 'failed') { upload = st.status; break; }
+                await sleep(1000);
+            }
+            const models3 = await (await fetch(`${url3}/api/models`, { headers: auth3 })).json();
+            const ask3 = await fetch(`${url3}/api/chat/completions`, { method: 'POST', headers: { ...auth3, 'content-type': 'application/json' },
+                body: JSON.stringify({ model: (models3.data || models3 || [])[0].id, stream: false, messages: [{ role: 'user', content: 'Answer with one English word: what colour is grass?' }] }) });
+            const j3 = await ask3.json().catch(() => ({}));
+            const chat3 = j3.choices ? String(j3.choices[0].message.content).trim().slice(0, 80) : `HTTP ${ask3.status}`;
+            let marker3 = null;
+            try { marker3 = JSON.parse(fs.readFileSync(path.join(owuiData, 'lol-embedding.json'), 'utf8')).contract; } catch { /* none */ }
+            result.i4 = { chosen: chosen3 === snap3.id, notice: String(s3.notice || '').slice(0, 90), upload, chat: chat3, marker: marker3, miniLmWritten: newestWrite(MINILM) >= t0 };
+            if (!result.i4.chosen) result.errors.push(`I4: choosing the farm without document search answered ${chosen3}`);
+            if (!/does not index documents/.test(String(s3.notice || ''))) result.errors.push(`I4: no notice that this farm does not index documents: ${JSON.stringify(s3.notice)}`);
+            if (upload === 'completed') result.errors.push('I4: a document was indexed on a farm without document search (another model in the folder)');
+            if (!/green/i.test(chat3)) result.errors.push(`I4: the chat: ${chat3}`);
+            if (result.owuiEmbedding && marker3 !== result.owuiEmbedding) result.errors.push(`I4: the folder's marker changed: ${marker3}`);
+            if (result.i4.miniLmWritten) result.errors.push('I4: something was written under MiniLM\'s folder');
+            log(`I4: farm without document search chosen; ready with the notice "${result.i4.notice}…"; an upload ${upload}; chat "${chat3}"`);
+        }
 
         // A28 step 7: a database a migration left half-built (the class's laptops, 2026-11-17) and the repair button.
         // The client stopped; Open WebUI's database copied where the repair looks for the copy taken before this
