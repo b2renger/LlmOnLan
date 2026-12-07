@@ -5,14 +5,28 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 ([TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md)). The old list (168 tests, ids A1–Q7, cited by the DEVLOG and
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md).
 
-**Releases under test:** client v0.2.25 and Farm app farm-v0.0.59 (2026-12-04). Write what you saw under a test. After
+**Releases under test:** client v0.2.26 and Farm app farm-v0.0.60 (2026-12-07). Write what you saw under a test. After
 a test, put back any farm setting you changed.
+
+**Done 2026-12-07:** the PRO 6000's update to farm-v0.0.60, by the session on your go (a chat, a scanned page, the
+panel's state and the configuration the same as before; DEVLOG 2026-12-07 by day).
 
 **Done 2026-12-04:** the PRO 6000's update to farm-v0.0.59 (Ollama 0.33.0 → 0.40.21, all 10 models kept, the broken
 store entry moved aside; a chat and a scanned page checked by the session after your install: archive ▸ J24); client
 v0.2.25 on your laptop (Open WebUI ready in 30 s).
 
 ## Now
+
+### T5 Client v0.2.26 arrives by itself and opens (3 min, after the release)
+*Needs:* your laptop on v0.2.25; v0.2.26 is published (2026-12-07 10:27, its update feeds checked). The packaged client
+itself passed the release check before the tag (Open WebUI, LOL Vibe, the coding agent, the Computer, a farm chosen
+during Open WebUI's first start); only the update is left to you.
+1. Open LlmOnLan, then Preferences ▸ *Startup & updates* ▸ **Check for app updates**, then **Restart & install
+   update** when it shows.
+2. Preferences ▸ *About* ▸ *LlmOnLan (app)*. Then a question in Open WebUI and one in LOL Vibe.
+
+*Expect:* *LlmOnLan (app)* says 0.2.26; Open WebUI ready as before (about 30 s), both answer.
+- [ ] Done · Found:
 
 ### T1 The Trace box draws a picture as an SVG (15 min, a quiet moment)
 *Needs:* the PRO 6000 with ComfyUI closed; a laptop; a chart screenshot and a phone photo of a drawing.
@@ -52,17 +66,6 @@ sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message s
 
 *Expect:* vLLM serving in about 3 minutes, no *Engine core initialization failed*; the chat answers. If it fails, copy
 the panel's sentence here: a session reads the rest over the network.
-- [ ] Done · Found:
-
-### T5 Client v0.2.26 arrives by itself and opens (3 min, after the release)
-*Needs:* your laptop on v0.2.25, the release v0.2.26 published (night n° 27's RELEASE READY). The packaged client
-itself passed the release check before the tag (Open WebUI, LOL Vibe, the coding agent, the Computer, a farm chosen
-during Open WebUI's first start); only the update is left to you.
-1. Open LlmOnLan, then Preferences ▸ *Startup & updates* ▸ **Check for app updates**, then **Restart & install
-   update** when it shows.
-2. Preferences ▸ *About* ▸ *LlmOnLan (app)*. Then a question in Open WebUI and one in LOL Vibe.
-
-*Expect:* *LlmOnLan (app)* says 0.2.26; Open WebUI ready as before (about 30 s), both answer.
 - [ ] Done · Found:
 
 ## Later: only with people or machines a session does not have

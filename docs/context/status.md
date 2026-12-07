@@ -3,28 +3,41 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-04) — released: client `v0.2.25` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.59`
+## Build status (2026-12-07) — released: client `v0.2.26` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.60`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`; RELEASE READY in the summaries of nights n° 27–29):
+**On `main` since, not released** (`git log origin/main..main`):
+- **The next Farm app** (`farm/` only): no search stays on the farm. SearXNG's caches, where DuckDuckGo's web engine
+  kept `nextpage_url|<the query>|<page>` for 2 hours in `%TEMP%`, are in memory (`src/pysvc/searxng_hook`), and its
+  temp folder is the farm's own; the log drops SearXNG's *HTTP Request failed: GET <url>* line, which carried the
+  query. Both found by `nothing-kept.real.js`'s new K12 searches; 38 of 38 twice, the farm suite 322 (DEVLOG
+  2026-12-07 by day). farm-v0.0.60 and every Farm app before it have both leaks.
+- Tests only: the K12 searches, a kept scenario for SKETCH_RETRY_PLAN's measure (`r1-creative-coding-first-runs-…`).
+
+**Client v0.2.26 and Farm app farm-v0.0.60** (2026-12-07, by day, on the owner's go of 09:25, "We can install and
+test new versions now"; the owner ran both `npm run release:patch`, tags at 10:27): the Farm app's three builds green
+by 10:31; the client's six jobs green at 11:03, 27 files as v0.2.25, `/releases/latest` = v0.2.26, the four update
+feeds at 0.2.26, the sidecar manifest unchanged (Open WebUI 0.13.3, bundle rev 2). What they brought:
 - **client v0.2.26:** three fixes, each with its test: a paste longer than the context on vLLM shows the engine's
   sentence, not LiteLLM's dump; a farm clicked before Open WebUI's first start no longer starts it with no data folder;
   Open WebUI no longer imports Python modules from beside the client's working folder (night n° 27). The packaged
   client's release check passed (n° 27, n° 28, and n° 29 with A28, I1, I2, I4, I5, the coding agent's fence, a farm's
-  password with D4, a relaunch with B2, and A5's quit, kill and temporary chat).
+  password with D4, a relaunch with B2, and A5's quit, kill and temporary chat). What a person runs: HUMAN_TESTS T5.
 - **Farm app farm-v0.0.60** (`farm/` only; `farm-app/` changed in its tests): a farm with a password answers 401 itself
   on every route but liveness and preflight (the owner's yes 2026-12-05); three panel texts (*1 people*, the quality
   range); `lol <command> --help` runs nothing (n° 28); document search's per-text lines kept out of `farm.log` again
   (llama.cpp b12774 renamed one; `log.childPrefix` joins a stream's lines, n° 29). Its pre-tag check passed (n° 29:
-  the release check with the Farm app's packed farm as farm B, `window.real.js`, `farm-refresh.real.js`).
+  the release check with the Farm app's packed farm as farm B, `window.real.js`, `farm-refresh.real.js`). Installed
+  on the PRO 6000 by the session at 10:34–10:37 (the owner's "it is free"): the same engine, model, seats, plugins and
+  configuration, a chat and a scanned page checked.
 
 **Client v0.2.25 and Farm app farm-v0.0.59** (2026-12-04, by day, cut by the session on the owner's go of 16:57,
 "push new releases for farm and client"; tags 17:02 and 17:08; the Farm app's three builds green by 17:14, a
