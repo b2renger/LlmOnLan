@@ -480,6 +480,27 @@ async function drawInGuest(sandbox, mode, code, s, signal, app) {
   return { mode, dataUrl: String(shot.dataUrl), w: Number(shot.w) || s.w, h: Number(shot.h) || s.h };
 }
 
+/**
+ * SKETCH_RETRY_PLAN (the owner, 2026-12-07: "error once"): a p5 sketch a model just wrote, drawn once in the guest
+ * exactly as a Preview draws an arrival (`codeFor`, the guest taken in turn), before the Instruction hands it on.
+ * Returns the code's OWN error, said as the box would say it and with its line, or null: null when it drew, and null
+ * when the guest could not draw it for another reason (no sandbox, no picture, too big), since a second answer would
+ * not help there. A Stop during the draw is thrown, so the runner sees a cancel, not a failure.
+ * @param {(() => Promise<any>)|null|undefined} getSandbox @param {string} code @param {AbortSignal|null|undefined} signal
+ * @returns {Promise<{message: string, line: number}|null>}
+ */
+export async function trySketch(getSandbox, code, signal) {
+  if (typeof getSandbox !== 'function') return null;
+  try {
+    await withGuest(async () => drawInGuest(await getSandbox(), 'p5', codeFor('p5', code), readSettings({}), signal || undefined));
+    return null;
+  } catch (err) {
+    if (signal && signal.aborted) throw err;
+    const line = Number(/** @type {any} */ (err).line) || 0;
+    return line > 0 ? { message: String(/** @type {any} */ (err).message), line } : null;
+  }
+}
+
 /** Is a run going right now? @param {any} app */
 function isRunning(app) {
   const runner = app && app.host && app.host.runner;

@@ -30,7 +30,7 @@ export default {
         id: 'c_change', type: 'sticky', x: 40, y: 450, w: 300, h: 300,
         settings: {
           colour: 'yellow',
-          text: 'What to change first\n\n1. Rewrite the brief above.\n2. Press Run all: one generation. Then ▶ Live on the sketch box to see it move.\n3. Edit the code in the sketch box and it redraws. Press “Keep my code” to keep your version when the model answers again.',
+          text: 'What to change first\n\n1. Rewrite the brief above.\n2. Press Run all: one generation, two when the model’s first sketch fails and it is asked once more. Then ▶ Live on the sketch box to see it move.\n3. Edit the code in the sketch box and it redraws. Press “Keep my code” to keep your version when the model answers again.',
         },
       },
       {

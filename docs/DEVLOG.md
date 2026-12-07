@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (12:20–12:45, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
+
+- **The owner (12:20):** "go ahead with the sketch retry, I will update the farm on the sparks."
+- **The setup:** a scratch farm in the session's scratch folder (`external` → production's vLLM 127.0.0.1:8100,
+  Qwen3.6, never restarted; `test/fake-ollama.js` on 11520 as its host; proxy 4009, panel 41987: the harness's slot
+  0), the kept scenario `r1-creative-coding-first-runs-on-the-farms-model` (`--real-farm`, `LOL_SKETCH_RUNS`). The live
+  farm: 0.0.61, 1 client (the owner's) throughout.
+- **The baseline, the change stashed** (`git stash` of the four renderer files, so the harness ran the released
+  code): 30 of 30 ran (12:21; my edits began at 12:22, after the harness had loaded its modules), then **54 of 60**
+  (12:24–12:28, 60 different sketches, each run its own nonce: `runner.mjs` `mintNonce`, `bind.mjs` `baseSeed`): six
+  failures, each the model's code with a line (`leaf.update is not a function`, `LeafPrototype is not defined`, …).
+  6 of 90 today, 13 of 133 with the night's: one set of 30 swings 0 to 4, so the rule is judged on 90, written and
+  committed before the change ran (`e23201a`): at most 3 failing, no run over 2 generations, the median at most 2 s
+  slower.
+- **Built** (the plan's *Built*): `preview.mjs` `trySketch`, the Instruction's second ask with `genFixP5`, `fixing`
+  through `meteredAsk` to `stats.fixed` (kept by `normaliseStats`, which first dropped it: the runner's new test
+  failed on that, `stats.fixed` undefined, fixed), the box's *asked once more* chip, the template's note. Five new
+  tests; `test:chat` **2043 passed**, lint 0. One run of `test:chat` also failed `studio: the runtime is found with
+  its own Node … a relative folder comes back absolute` (the path came back `c:\Users\ATELIE~1\…`); not reproduced in
+  the next two runs: a flake, noted for the review.
+- **After, 90 runs (12:33–12:40): 89 of 90 ran**; 10 first sketches failed, 9 fixed by the second try, one
+  (`Leaf is not defined (line 55)`) failed twice and said so; generations 1 in 80 runs, 2 in 10; median 4 s, max 10.
+  **Kept.** gemma4:12b's 30 for the record not run (a download of about 8 GB; 30 of 30 before the change).
+- The scratch farm stopped (`lol down`), the fake Ollama stopped, their ports closed, no runtime file left.
+
 ## 2026-12-07 (09:25–11:38, by day) — Release client v0.2.26, Farm app farm-v0.0.60 and farm-v0.0.61; both farms on the PRO 6000 in turn; K12's web searches find two leaks of people's searches on the farm, both fixed
 
 - **The owner's go** (the chat, 09:25: "1 it is free we cand do it now, 2 error once 3 yes / We can install and test

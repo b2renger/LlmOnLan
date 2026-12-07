@@ -837,4 +837,81 @@ export default (test) => {
       m.view.destroy();
     });
   });
+
+  // ------------------------------------------- SKETCH_RETRY_PLAN (the owner, 2026-12-07): "error once"
+  const SKETCH_A = 'function setup() { createCanvas(4, 4); }\nfunction draw() { bad(); }';
+  const SKETCH_B = 'function setup() { createCanvas(4, 4); }\nfunction draw() { background(0); }';
+  const answer = (/** @type {string} */ code) => ({ ok: true, value: `\`\`\`javascript\n${code}\n\`\`\``, mode: 'text', raw: code, usage: { total_tokens: 9 }, ms: 1, error: null });
+  const askFailed = (/** @type {string} */ kind) => ({ ok: false, value: null, mode: 'text', raw: '', usage: null, ms: 1, error: { kind, message: kind } });
+  const BROKEN = { run: { ok: false, ms: 1, error: { message: 'bad is not defined', line: 2 } } };
+  /** A Write-a-sketch box run with a fake farm (its answers in turn; an Error is thrown) and the fake guest. */
+  function writeSketch(/** @type {any[]} */ answers, /** @type {any} */ sandbox, o = /** @type {any} */ ({})) {
+    /** @type {any[]} */ const calls = [];
+    const ask = {
+      text: async (/** @type {any} */ c) => {
+        calls.push(c);
+        const a = answers[Math.min(calls.length - 1, answers.length - 1)];
+        if (a instanceof Error) throw a;
+        return a;
+      },
+      json: async () => { throw new Error('json'); }, mode: () => 'text', vision: () => 'yes',
+    };
+    const part = presetPart(o.preset || 'write-p5');
+    const run = SPECS.get('ask').run({
+      part, inputs: {}, labels: {}, app: null, ask, signal: o.signal || new AbortController().signal,
+      thread: null, cache: true, item: null, sandbox: sandbox ? async () => sandbox : null,
+    });
+    return { run, calls };
+  }
+  const outcome = (/** @type {Promise<any>} */ p) => p.then((v) => ({ value: v }), (err) => ({ reason: err.reason, message: String(err.message) }));
+
+  test('SKETCH_RETRY: a sketch that fails on its own code is asked for once more, with its code and its error', async () => {
+    const sandbox = fakeSandbox(BROKEN);
+    const { run, calls } = writeSketch([answer(SKETCH_A), answer(SKETCH_B)], sandbox);
+    const value = await run;
+    assert.equal(calls.length, 2, 'one more generation');
+    assert.equal(sandbox.calls.run.length, 1, 'the second sketch is handed on as it is: its Preview draws it');
+    assert.match(calls[1].prompt, /bad is not defined \(line 2\)/, 'the error, said as the box says it, with its line');
+    assert.ok(calls[1].prompt.includes(SKETCH_A), 'and the code that threw it');
+    assert.ok(calls[1].prompt.startsWith(calls[0].prompt), 'after the first prompt, unchanged');
+    assert.equal(calls[1].system, calls[0].system, 'the same rules');
+    assert.match(String(calls[1].fixing), /bad is not defined/, 'the box is told why (the runner keeps it from the farm)');
+    assert.equal(value.data, SKETCH_B);
+  });
+
+  test('SKETCH_RETRY: a sketch that draws costs no generation; a three.js answer, or no guest, is never drawn first', async () => {
+    const good = fakeSandbox();
+    const ran = writeSketch([answer(SKETCH_B)], good);
+    assert.equal((await ran.run).data, SKETCH_B);
+    assert.deepEqual([ran.calls.length, good.calls.run.length], [1, 1], 'one answer, one draw');
+    const three = fakeSandbox(BROKEN);
+    const t3 = writeSketch([answer(SKETCH_A)], three, { preset: 'write-three' });
+    await t3.run;
+    assert.deepEqual([t3.calls.length, three.calls.run.length], [1, 0], 'p5 only, as the plan says');
+    const none = writeSketch([answer(SKETCH_A)], null);
+    assert.equal((await none.run).data, SKETCH_A, 'no guest: the answer as before');
+    assert.equal(none.calls.length, 1);
+  });
+
+  test('SKETCH_RETRY: when the second ask fails, is cut off or meets the run’s cap, the first sketch is handed on', async () => {
+    for (const second of [askFailed('farm'), { ...answer(SKETCH_B), finishReason: 'length' }, Object.assign(new Error('cap'), { reason: 'capped' })]) {
+      const { run, calls } = writeSketch([answer(SKETCH_A), second], fakeSandbox(BROKEN));
+      const got = await outcome(run);
+      assert.equal(got.value && got.value.data, SKETCH_A, `its Preview then says its error (${second instanceof Error ? 'capped' : second.error ? 'failed' : 'cut off'})`);
+      assert.equal(calls.length, 2);
+    }
+  });
+
+  test('SKETCH_RETRY: a Stop or a busy farm during the second ask means what it means for any ask', async () => {
+    for (const [kind, reason] of [['aborted', 'aborted'], ['busy', 'busy']]) {
+      const { run } = writeSketch([answer(SKETCH_A), askFailed(kind)], fakeSandbox(BROKEN));
+      assert.equal((await outcome(run)).reason, reason, `${kind}: thrown for the runner (a cancel, a yield)`);
+    }
+    // A Stop while the first sketch is drawn: thrown, never a second ask.
+    const stop = new AbortController();
+    const sandbox = fakeSandbox({ run: () => { stop.abort(); return BROKEN.run; } });
+    const { run, calls } = writeSketch([answer(SKETCH_A), answer(SKETCH_B)], sandbox, { signal: stop.signal });
+    assert.ok((await outcome(run)).message, 'thrown');
+    assert.equal(calls.length, 1, 'and not asked again');
+  });
 };

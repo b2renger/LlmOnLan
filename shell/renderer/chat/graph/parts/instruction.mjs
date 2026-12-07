@@ -33,6 +33,7 @@ import { partFail, pickerRow, setPicked, failFromAsk } from './common.mjs';
 // here — so it lands clean in an SVG box, and a Preview in `auto` knows how to draw it.
 import { codeValue, CODE_KINDS } from '../unfence.mjs';
 import { presetTitle } from './creative.mjs';
+import { trySketch } from './preview.mjs';
 // K6 kickoff (addendum KF-3): the line that says what THIS box's model can take, as far as the
 // farm has said. K6-U1 owns what it says (graph/takes-view.mjs); this file only hosts it.
 import { modelCapsLine } from '../takes-view.mjs';
@@ -341,6 +342,10 @@ export const instruction = /** @type {any} */ ({
     });
     const cutChip = document.createElement('span');
     cutChip.className = 'graph-cost graph-ins-chip graph-ins-cut';
+    // SKETCH_RETRY_PLAN: the last run asked once more, after its first sketch failed on its own code.
+    const fixedChip = document.createElement('span');
+    fixedChip.className = 'graph-cost graph-ins-chip graph-ins-fixed';
+    fixedChip.hidden = true;
     runLine.append(seedUsed, keep);
     seedRow.append(runLine);
     /** @type {any} */ let runPart = part;
@@ -355,7 +360,8 @@ export const instruction = /** @type {any} */ ({
       const seed = s && typeof s.seed === 'number' ? s.seed : null;
       const cut = !!(s && s.cut);
       const pinnedNow = parseSeed(p.settings && p.settings.seed);
-      const next = `${seed}|${s && s.pinned ? 1 : 0}|${cut ? 1 : 0}|${pinnedNow}|${planMax}`;
+      const fixed = s && s.fixed ? String(s.fixed) : '';
+      const next = `${seed}|${s && s.pinned ? 1 : 0}|${cut ? 1 : 0}|${pinnedNow}|${planMax}|${fixed}`;
       if (next === runSig) return;
       runSig = next;
       seedUsed.textContent = seed === null ? ''
@@ -365,6 +371,8 @@ export const instruction = /** @type {any} */ ({
       keep.hidden = seed === null || pinnedNow === seed;
       cutChip.textContent = cut ? t('parts.genCutChip', { n: planMax }) : '';
       cutChip.hidden = !cut;
+      fixedChip.textContent = fixed ? t('parts.genFixedChip', { error: fixed }) : '';
+      fixedChip.hidden = !fixed;
       runLine.hidden = seed === null;
     }
 
@@ -414,7 +422,7 @@ export const instruction = /** @type {any} */ ({
     }
     paintCaps();
 
-    host.replaceChildren(area, fields, cutChip, capsLine, schema, inlineWrap, strip, chips);
+    host.replaceChildren(area, fields, cutChip, fixedChip, capsLine, schema, inlineWrap, strip, chips);
 
     /** @type {string} */ let sig = '';
 
@@ -582,7 +590,28 @@ export const instruction = /** @type {any} */ ({
         if (cutOff(res)) {
           throw partFail(res.thought ? t('parts.errCutOffThinking', { n: maxTokens }) : t('parts.errCutOff', { n: maxTokens }), 'part');
         }
-        return /** @type {any} */ (codeValue(String(res.value), code));
+        const first = /** @type {any} */ (codeValue(String(res.value), code));
+        if (code !== 'p5') return first;
+        // SKETCH_RETRY_PLAN (the owner, 2026-12-07: "error once"): the sketch is drawn once as its Preview will draw
+        // it; when it fails on its own code, the model gets its code and the error and is asked once more. That one
+        // generation is counted like any other (the run bar) and said on this box (`fixing`, the runner's stats).
+        // The second sketch is handed on as it is: if it fails too, its Preview says so. Only on a failure: a sketch
+        // that draws costs one draw, no generation.
+        const problem = await trySketch(input.sandbox, String(first.data), input.signal);
+        if (!problem) return first;
+        let again = null;
+        try {
+          again = kept(await input.ask.text({ ...call, prompt: `${call.prompt}\n\n${t('parts.genFixP5', { code: first.data, error: problem.message })}`, fixing: problem.message }));
+        } catch (err) {
+          // The run's generation cap: the second try is a bonus, never the reason a run stops. Anything else is thrown.
+          if (/** @type {any} */ (err).reason !== 'capped') throw err;
+        }
+        // A Stop or a busy farm means what it means for any ask (a cancel, a yield); any other failure of the second
+        // ask leaves the first sketch, whose Preview says its error.
+        const kind = again && !again.ok && again.error ? String(again.error.kind || '') : '';
+        if (kind === 'aborted' || kind === 'busy') throw failed(again);
+        if (!again || !again.ok || cutOff(again)) return first;
+        return /** @type {any} */ (codeValue(String(again.value), code));
       }
       // Prose that was cut is still worth reading: it is kept, and the box says the end is
       // missing (the runner records `stats.cut`, the box paints the chip).

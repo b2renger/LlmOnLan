@@ -359,6 +359,24 @@ export default (test) => {
     assert.equal(report.yielded, false);
   });
 
+  test('SKETCH_RETRY: an ask made again after a failed sketch is a generation like any other, and the box is told why', async () => {
+    const specs = runnableSpecs({
+      ask: async (/** @type {any} */ input) => {
+        await input.ask.text({ task: 'graph:ask', prompt: 'a sketch' });
+        const again = await input.ask.text({ task: 'graph:ask', prompt: 'a sketch, fixed', fixing: 't is not defined (line 3)\nt was never declared' });
+        return text(String(again.value));
+      },
+    });
+    const session = fakeSession(specs);
+    const a = session.add('ask');
+    const app = fakeApp();
+    const report = await createRunner({ session, app }).run({});
+    assert.equal(report.generations, 2, 'the run bar counts the second answer');
+    assert.equal(session.part(a).stats.fixed, 't is not defined (line 3)', 'the box says why, on one line');
+    assert.equal(app.log().length, 2);
+    assert.ok(app.log().every((/** @type {any} */ g) => !('fixing' in g)), 'and the farm never sees the word');
+  });
+
   test('the cap comes from the stored preference when the run does not raise it', async () => {
     const specs = runnableSpecs();
     const session = fakeSession(specs);

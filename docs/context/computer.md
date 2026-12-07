@@ -76,7 +76,15 @@
   says the farm was busy. The toolbar's **Think all**
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
   p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off (`runner.mjs`
-  `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default. Every run is bounded by
+  `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default.
+  **A p5 sketch gets one second try** ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once",
+  2026-12-07, not released yet): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
+  will (`preview.mjs` `trySketch`, under the same `withGuest` turn); when the sketch fails on its own code (an error with
+  its line), the model gets its code and the error after the first prompt and is asked once more. That generation is
+  counted like any other, the box shows *asked once more* with the first error (`stats.fixed`, kept by `model.mjs`
+  `normaliseStats`), and the second sketch is handed on undrawn: if it fails too, its Preview says so. A Stop or a busy
+  farm on the second ask act as on any ask; another failure of it, or the run's cap, hands on the first sketch. p5 only:
+  the other `write-*` presets and LOL Vibe's page are measured first. Every run is bounded by
   `RUN_LIMITS` (`core/types.mjs`): 8 passes per box, 50 generations (the toolbar **Cap**), 10 min of wall
   clock including waits, 2000 activations; a loop is legal only through a gate box (`topo.mjs`
   `GATE_TYPES`). **Stop** ends a run within 100 ms whatever a box waits for (2026-12-03, v0.2.25,

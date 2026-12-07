@@ -534,6 +534,7 @@ export function createRunner(o) {
       /** @type {any} */ const s = { ms: Math.round(now() - t0), tokens: meter.tokens, calls: meter.calls };
       if (meter.seeded && typeof meter.base === 'number') { s.seed = meter.base; s.pinned = !!meter.pinned; }
       if (meter.cut) s.cut = true;
+      if (meter.fixed) s.fixed = meter.fixed;
       return s;
     };
 
@@ -611,8 +612,11 @@ export function createRunner(o) {
           throw err;
         }
         if (typeof given.seed === 'number') meter.seeded = true;
+        // SKETCH_RETRY_PLAN: an Instruction asking again after its sketch failed says why; the box shows it (stats).
+        const { fixing, ...asked } = given;
+        if (fixing) meter.fixed = String(fixing).split('\n')[0];
         const res = await fn({
-          ...given,
+          ...asked,
           // A part's own signal (Converse's turn: the person spoke over the answer) aborts the ask
           // too; Stop still aborts every one (docs/archive/plans/COMPUTER_VOICE_PLAN.md §15).
           signal: given.signal ? bothSignals(signal, given.signal) : signal,

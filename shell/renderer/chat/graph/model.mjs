@@ -233,9 +233,10 @@ function normaliseFanout(f) {
  * `normalisePart` on the way back from the store (the lesson `normaliseFanout` taught). Critic R1
  * (K-5): `seed` (the whole number the last run's first item was sent, 0..2^31-1) and `pinned`
  * survive, and so does `cut` (an answer hit max_tokens) — each only when really there, so a stats
- * object from before R1 round-trips unchanged.
+ * object from before R1 round-trips unchanged. SKETCH_RETRY_PLAN: `fixed`, the first sketch's error when the box
+ * asked once more (one line, at most 300 characters).
  * @param {any} s @returns {{ms: number, tokens: number, calls: number, seed?: number,
- *   pinned?: boolean, cut?: boolean}|null}
+ *   pinned?: boolean, cut?: boolean, fixed?: string}|null}
  */
 function normaliseStats(s) {
   if (!s || typeof s !== 'object') return null;
@@ -246,6 +247,7 @@ function normaliseStats(s) {
     out.pinned = s.pinned === true;
   }
   if (s.cut === true) out.cut = true;
+  if (typeof s.fixed === 'string' && s.fixed.trim()) out.fixed = s.fixed.split('\n')[0].slice(0, 300);
   return out;
 }
 

@@ -1,7 +1,7 @@
 # SKETCH_RETRY_PLAN: a model's sketch that fails on its own code gets one second try
 
 Status: approved by the owner, 2026-12-07 (the chat, 09:25: "2 error once"): option 1, the error sent back once.
-Proposed night n° 29 (2026-12-07); not built yet.
+Proposed night n° 29 (2026-12-07); **built 2026-12-07 by day, kept by its rule (below); not released yet.**
 
 ## What was found
 
@@ -52,6 +52,29 @@ defined (line 68)`, `LeafPrototype is not defined (line 120)`, `Leaf is not defi
 with the night's 7 of 43, **13 of 133 (about 10 %)**. One set of 30 swings from 0 to 4 failures: the rule is judged
 on 90. **Kept if, on 90 runs after the change: at most 3 fail (1 in 30, as written above), no run takes more than 2
 generations, and the median run is at most 2 s slower.** `clients` was 1 on the live farm (the owner's) throughout.
+
+## Built (2026-12-07 by day)
+
+- `graph/parts/preview.mjs` `trySketch`: the sketch drawn once in the guest exactly as a Preview draws an arrival
+  (`codeFor('p5', …)`, the box's default size, under `withGuest`); its own error with its line, or null (it drew, or
+  the guest could not draw it for another reason). A Stop during the draw is thrown.
+- `graph/parts/instruction.mjs`: for a p5 code answer, `trySketch`; on an error, one more `ask.text` with the first
+  prompt, then the code and the error (`parts.genFixP5`), the same system message and seed, and `fixing`. The second
+  sketch is handed on undrawn. A Stop or a busy farm on that ask are thrown as for any ask; another failure, a cut-off
+  answer or the run's cap hand on the first sketch.
+- `graph/runner.mjs` `meteredAsk`: `fixing` is kept out of the request and noted on the box's meter; `statsOf` and
+  `model.mjs` `normaliseStats` carry `fixed` (one line, ≤ 300 characters); the box paints *asked once more: its first
+  sketch failed (…)* beside the cut-off chip. The template's note says "one generation, two when …".
+- Tests: four in `computer-creative.test.mjs` (the second ask's prompt; no generation for a sketch that draws, none
+  for three.js or with no guest; the first sketch kept when the second ask fails, is cut off or meets the cap; a Stop
+  or busy farm, and a Stop during the draw), one in `graph-runner.test.mjs` (a generation counted, `stats.fixed`, the
+  word never sent). `test:chat` 2043 passed, lint 0.
+
+**Measured against the rule** (12:33–12:40, the same scenario, 90 runs, `clients` 1): **89 of 90 ran**. 10 first
+sketches failed (as the baseline's rate); the second try fixed 9; one, `Leaf is not defined (line 55)`, failed
+twice and its Preview said so. Generations: 1 in 80 runs, 2 in 10, never more. Seconds: median 4 (4 before), max 10.
+**Kept.** Not run: gemma4:12b's 30 "for the record" (the model would be downloaded again, about 8 GB; it ran 30 of 30
+before the change, and the second try acts only on a failure).
 
 ## Not in this plan
 

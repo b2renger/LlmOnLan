@@ -34,6 +34,20 @@ registerStrings('parts', {
   errCutOff: 'The answer was cut off after {n} tokens, so the code is incomplete. Ask for something smaller.',
   errCutOffData: 'The answer was cut off after {n} tokens, so the list or JSON is incomplete. Ask for fewer or shorter items.',
   genCutChip: 'cut off after {n} tokens — the end of the answer is missing',
+  // SKETCH_RETRY_PLAN (the owner, 2026-12-07: "error once"): a p5 sketch that failed on its own code is asked for
+  // again, once, with its error. What the model reads after the first prompt, and what the Instruction box says.
+  genFixP5: [
+    'The sketch you wrote stopped with this error:',
+    '{error}',
+    '',
+    'Your sketch:',
+    '```javascript',
+    '{code}',
+    '```',
+    '',
+    'Reply with the whole corrected sketch, following the same rules: exactly one ```javascript code block.',
+  ].join('\n'),
+  genFixedChip: 'asked once more: its first sketch failed ({error})',
   // Critic S1-3: the tokens went on THINKING (reasoning_content counts toward max_tokens), so
   // "ask for something smaller" would be wrong advice.
   errCutOffThinking: 'The model used all {n} tokens thinking before it finished. Run it again, or pick a model that thinks less in Model.',

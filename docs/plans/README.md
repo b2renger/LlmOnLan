@@ -246,8 +246,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 - **[SKETCH_RETRY_PLAN](SKETCH_RETRY_PLAN.md): a model's sketch that fails on its own code gets one second try**
   (2026-12-07, night n° 29): Creative coding's sketch failed in 7 of 43 first runs on Qwen3.6 (a 30-run baseline: 4),
   mostly names never declared (the instruction already asks for it), also a wrong call and a syntax error;
-  gemma4:12b ran 30 of 30. **Approved 2026-12-07: the error sent back to the model once** (option 1). Measured 30
-  against 30 with a rule written first. **S–M**. The Computer.
+  gemma4:12b ran 30 of 30. **Approved 2026-12-07: the error sent back to the model once** (option 1). **Built the
+  same day, not released yet:** 89 of 90 sketches ran with it (84 of 90 before), median 4 s both. The Computer.
 
 ## 2. Next — the most value for the office
 
