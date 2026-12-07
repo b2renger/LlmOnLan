@@ -243,6 +243,11 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
    covers the updates of the tools we pin (CLAUDE.md ▸ Sessions).
    **J14 done 2026-11-14 by day (session n° 4):** the live farm on vLLM 0.33.0, Qwen3.6 at 64k, 48 seats, measured for
    30 ([the summary](../sessions/2026-11-14-n4.md)); two panel bugs fixed for the next Farm app (J17). J15 open.
+- **[SKETCH_RETRY_PLAN](SKETCH_RETRY_PLAN.md): a model's sketch that fails on its own code gets one second try**
+  (2026-12-07, night n° 29): Creative coding's sketch failed in 7 of 43 first runs on Qwen3.6 (a 30-run baseline: 4),
+  mostly names never declared (the instruction already asks for it), also a wrong call and a syntax error;
+  gemma4:12b ran 30 of 30. **Approved 2026-12-07: the error sent back to the model once** (option 1). Measured 30
+  against 30 with a rule written first. **S–M**. The Computer.
 
 ## 2. Next — the most value for the office
 
@@ -703,11 +708,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[SKETCH_RETRY_PLAN](SKETCH_RETRY_PLAN.md): a model's sketch that fails on its own code gets one second try**
-  (2026-12-07, night n° 29): Creative coding's sketch failed in 7 of 43 first runs on Qwen3.6 (a 30-run baseline: 4),
-  mostly names never declared (the instruction already asks for it), also a wrong call and a syntax error;
-  gemma4:12b ran 30 of 30. Options: the error sent back to the model once (recommended), a
-  sharper instruction, or nothing. Measured 30 against 30 with a rule written first. **S–M**. The Computer.
 - **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (2026-12-05, the owner's
   request): `shader-art` (the pilot, from gokayfem/shader-skills, MIT), `threejs`, `computer-box`, `devices`,
   `webxr-quest`. Each is one `SKILL.md` ≤ 10 KB, since the fence refuses reading the skills folder. Measured with and

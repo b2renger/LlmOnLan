@@ -11,6 +11,15 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-07, the chat (09:25).** Night n° 29's three questions: **"1 it is free we cand do it now, 2 error once
+  3 yes"**, and **"We can install and test new versions now."**
+  1. **Client v0.2.26 and Farm app farm-v0.0.60: go.** The farm on the PRO 6000 is free this morning: the session
+     tags both, then installs farm-v0.0.60 there now (a Monday, by the owner's leave), and checks a chat, a scanned
+     page and the panel.
+  2. **[SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md): the error sent back once** (one more generation, only when
+     the first run fails), measured 30 against 30 with its rule written first.
+  3. **SearXNG may be installed in this checkout** (`farm/.searxng`, as `lol install` does it), for K12's web-search
+     half and web search's own tests; their searches use made-up words.
 - **Default taken, 2026-12-07** (night n° 28's four questions, asked 2026-12-06; no answer by 02:00):
   1. **The coding agent's "fields" sentence** ([JUSTIFICATION_PLAN](../plans/JUSTIFICATION_PLAN.md) step 1): **none**;
      it stays out of the code (its text, place and tests stay in the plan for a later yes).
