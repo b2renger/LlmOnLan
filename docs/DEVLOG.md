@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (04:15–04:20) — The release check's final form, both `--farm3` cases, after the relaunch phase grew (night n° 29)
+
+The relaunch phase (B2, A5) runs before the `--farm3` cases, which had passed before it existed: both run again with
+the check as committed (`e7938b6`), farm C from a fresh copy of the Farm app's packed farm (a new id), farm q36 from
+this checkout, both routing to production's Qwen3.6.
+- **`--farm q36 --farm3 C` (I4), 04:16–04:17:52: passed**, `errors` and `notes` empty: the fence; A5 3,648 characters on
+  screen, 2,885 kept, `interrupted`; B2 15.0 s, 1 start; I4 the notice, the upload failed, *Green*.
+- **`--farm C --farm3 q36` (I1), 04:18–04:20:07: passed**: I5 *MiniLM (no marker)*; the fence; A5 3,731 and 2,419;
+  B2 14.9 s; I1 the notice, Reindex `true`, the passage not found before Reindex and found after.
+- Then everything stopped: the farms by their own `lol down`, the fake Ollama (a tracked task), the farm copy deleted;
+  no test process, listener, runtime file or test folder left; the GPU at 78,920 MiB; production as at 02:00.
+
+---
+
 ## 2026-12-07 (04:07–04:15) — A5's first line in the release check: a quit while a LOL Vibe reply streams (night n° 29)
 
 - **What:** in the relaunch phase, a long LOL Vibe reply asked in the plain chat of the earlier step (a *New chat* after
