@@ -45,7 +45,8 @@ Release flow (in `shell/`):
   WebUI's Reindex, and a vectors-only English search that finds the passage after Reindex and not before (archive I1).
   Before the `--farm3` cases, a relaunch once Open WebUI is ready, a LOL Vibe reply streaming for 3 s at the quit: one
   start, no restart, ready again in a time noted, a chat answers (archive B2), and the cut reply kept with its words,
-  marked interrupted (archive A5's first line). `--key <password>` runs it all on a farm with a password, the client seeded as a person
+  marked interrupted (archive A5's first line; a temporary chat made before the quit is gone after it). Then the
+  client's main process killed while a reply streams, and opened again: the reply kept, interrupted (A5's kill line). `--key <password>` runs it all on a farm with a password, the client seeded as a person
   who typed it once, the relaunch included (archive D4); both since 2026-12-07 and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its

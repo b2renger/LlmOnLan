@@ -424,6 +424,13 @@ async function main() {
             // Archive A5, its first line: the quit comes while a LOL Vibe reply streams. After the reopen its words so far
             // are kept, marked interrupted (which offers Continue: continue.mjs canContinue).
             await ev(`document.getElementById('view-chat').click(), true`);
+            // A5's temporary-chat line: a temporary chat, answered, then the quit: after the reopen it is gone, and no stored
+            // message holds its words.
+            const tempWord = `tempword${require('crypto').randomBytes(4).toString('hex')}`;
+            const tempThread = await ev(`(() => { const th = window.LolChat.app.controller.newThread({ ephemeral: true }); return th && th.id; })()`);
+            const rowsT = await ev(`document.querySelectorAll('.chat-msg.assistant').length`);
+            await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, ${JSON.stringify(`Repeat this word once: ${tempWord}`)}); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+            await until('the temporary chat answered', `(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); if (rs.length <= ${rowsT}) return null; const st = rs[rs.length - 1].getAttribute('data-status'); return st && st !== 'streaming' || null; })()`, 120000);
             await ev(`window.LolChat.app.controller.selectThread(${JSON.stringify(vibeThread)}).then(() => true)`);
             await until('the plain LOL Vibe chat again', `window.LolChat.app.state.threadId === ${JSON.stringify(vibeThread)} || null`, 15000);
             await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Write a story of at least 800 words about a lighthouse keeper and a storm.'); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
@@ -478,6 +485,10 @@ async function main() {
             if (mid.streaming && (!cutReply || cutReply.status !== 'interrupted')) result.errors.push(`A5: the reply the quit cut is ${JSON.stringify(cutReply)}, not interrupted`);
             else if (mid.streaming && !(cutReply.len > 0)) result.errors.push(`A5: the reply the quit cut kept no words (${mid.len} characters on screen at the quit): no Continue offered`);
             log(`A5: a reply streaming at the quit: ${mid.len} characters before, ${cutReply ? `${cutReply.status}, ${cutReply.len} kept` : 'gone'} after the reopen`);
+            const tempLeft = await ev(`(async () => { const repo = window.LolChat.app.repo; const th = await repo.getThread(${JSON.stringify(tempThread)}); const all = await repo.listThreads(); let hits = 0; for (const t of all) { const path = await repo.getPath(t.id); for (const m of path) if (String(m.content || '').includes(${JSON.stringify(tempWord)})) hits++; } return { thread: !!th, listed: all.some((t) => t.id === ${JSON.stringify(tempThread)}), hits, threads: all.length }; })()`);
+            result.relaunch_temporary = tempLeft;
+            if (tempLeft.thread || tempLeft.listed || tempLeft.hits) result.errors.push(`A5: the temporary chat is still there after the reopen: ${JSON.stringify(tempLeft)}`);
+            log(`A5: the temporary chat after the reopen: ${tempLeft.thread || tempLeft.listed || tempLeft.hits ? 'STILL THERE' : 'gone'} (${tempLeft.threads} chats kept, ${tempLeft.hits} message(s) with its word)`);
             const startsD = owuiStarts().slice(startsBefore);
             const tag = KEY ? 'D4' : 'B2';
             result.relaunch = { check: KEY ? 'B2 and D4 (a password)' : 'B2', readyAgainS: readyD4 ? Number(readyAt - quitAt) / 1000 : null, statuses: seen, starts: startsD.length, chat: chatD };
@@ -485,6 +496,43 @@ async function main() {
             if (seen.includes('restarting')) result.errors.push(`${tag}: Open WebUI restarted after the relaunch: ${seen.join(' → ')}`);
             if (!/blue/i.test(chatD)) result.errors.push(`${tag}: the chat after the relaunch: ${chatD}`);
             log(`${tag}: relaunched${KEY ? ' on the farm with a password' : ''}: ready again ${result.relaunch.readyAgainS} s after the quit, ${seen.join(' → ')}, ${startsD.length} start(s); chat "${chatD}"`);
+        }
+
+        // Archive A5, its kill line: the client's main process killed while a reply streams (Task Manager's End task),
+        // then opened again: the reply kept, marked interrupted, about a second of it lost at most (the archive's words).
+        // Only this run's client is killed: mainPid() finds it by this run's own profile folder in its command line.
+        {
+            await ev(`window.LolChat.app.controller.selectThread(${JSON.stringify(vibeThread)}).then(() => true)`);
+            await until('the plain LOL Vibe chat again', `window.LolChat.app.state.threadId === ${JSON.stringify(vibeThread)} || null`, 15000);
+            await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Write another story of at least 800 words, about a lighthouse in the fog.'); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+            await until('a LOL Vibe reply streaming', `(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); const r = rs[rs.length - 1]; return r && r.getAttribute('data-status') === 'streaming' && (r.querySelector('.chat-body') || r).textContent.length > 0 || null; })()`, 120000);
+            const firstAt = Date.now();
+            await sleep(3000);
+            const k = await ev(`(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); const r = rs[rs.length - 1]; return { len: (r.querySelector('.chat-body') || r).textContent.length, streaming: r.getAttribute('data-status') === 'streaming' }; })()`);
+            const rate = k.len / ((Date.now() - firstAt) / 1000);   // characters a second, about
+            const victim = mainPid();
+            let alive = false;
+            try { process.kill(Number(victim), 0); alive = true; } catch { /* gone */ }
+            if (!victim || !alive) result.errors.push(`A5 kill: this run's client was not found running (pid ${victim})`);
+            else {
+                try { execFileSync('taskkill', ['/PID', String(victim), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+                try { cdp.close(); } catch { /* killed */ }
+                for (let i = 0; i < 120 && mainPid(); i++) await sleep(250);
+                const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true });
+                kids.push(again);
+                again.on('error', onSpawnError);
+                relaunched = again.pid;
+                cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
+                await until('Open WebUI ready after the kill', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' ? s.status : null))`, 240000);
+                await ev(`document.getElementById('view-chat').click(), true`);
+                await until('LOL Vibe after the kill', `!!(window.LolChat && window.LolChat.app && window.LolChat.app.repo) || null`, 60000);
+                const killed = await ev(`(async () => { const path = await window.LolChat.app.repo.getPath(${JSON.stringify(vibeThread)}); for (let i = path.length - 1; i >= 0; i--) if (path[i].role === 'assistant') return { status: path[i].status, len: String(path[i].content || '').length }; return null; })()`);
+                const lostS = killed ? Math.max(0, k.len - killed.len) / rate : null;
+                result.kill_a5 = { onScreenAtKill: k.len, streaming: k.streaming, afterReopen: killed, lostS: lostS === null ? null : Number(lostS.toFixed(2)) };
+                if (k.streaming && (!killed || killed.status !== 'interrupted' || !(killed.len > 0))) result.errors.push(`A5 kill: the reply the kill cut is ${JSON.stringify(killed)}`);
+                if (k.streaming && lostS > 1.5) result.notes.push(`A5 kill: about ${lostS.toFixed(1)} s of the reply lost, past the archive's "~1 s"`);
+                log(`A5 kill: ${k.len} characters on screen at the kill, ${killed ? `${killed.status}, ${killed.len} kept` : 'gone'} after the reopen (about ${lostS === null ? '?' : lostS.toFixed(1)} s lost)`);
+            }
         }
 
         // --farm3 checks I4 (the folder on a farm's model, --farm3 without document search) or I1 (the folder on MiniLM,

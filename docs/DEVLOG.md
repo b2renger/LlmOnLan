@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
+
+- **Corrected (the advisor's read, 04:22):** the quit at 544 characters that kept nothing is **a reproduced bug**
+  against A5's first line, not "within ~1 s" (that is A5's kill line). DEVLOG 04:07–04:15, the summary and the plan
+  reworded; filed in plans ▸ 1. Now with why a store flush alone is not enough. Not built.
+- **A5's temporary-chat line:** a temporary chat (`controller.newThread({ ephemeral: true })`), answered, then the quit;
+  after the reopen its thread is not in the store and no stored message holds its word.
+- **A5's kill line:** after the relaunch, another long reply in the plain chat, 3 s of it, then this run's main
+  process killed (`mainPid()`, found by this run's profile folder, checked alive just before `taskkill /T`), the client
+  started again by the check (as the repair step does): the reply kept, `interrupted`. The "seconds lost" it notes
+  compares the screen's rendered text with the record's markdown, so it is approximate (it even read 0 when the
+  markdown's symbols outweighed the loss).
+- **The check's three forms, as committed, all passed:**
+  - `--farm q36 --farm3 C` (04:26–04:28:24): the fence; A5 quit 3,855 on screen, 3,188 kept; the temporary chat gone;
+    B2 14.7 s; A5 kill 3,492 on screen, 2,382 kept (about 1.0 s); I4.
+  - `--farm C --farm3 q36` (04:29–04:31:13): I5; A5 quit and kill kept; the temporary chat gone; B2 14.7 s; I1 with
+    Reindex shown to matter.
+  - `--farm K --key …` (04:32–04:33:59): the PDF through the reader's key; A5 kept; the temporary chat gone; D4 14.6 s,
+    1 start, *Blue*; the kill kept.
+
+---
+
 ## 2026-12-07 (04:15–04:20) — The release check's final form, both `--farm3` cases, after the relaunch phase grew (night n° 29)
 
 The relaunch phase (B2, A5) runs before the `--farm3` cases, which had passed before it existed: both run again with
