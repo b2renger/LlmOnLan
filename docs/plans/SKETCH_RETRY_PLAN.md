@@ -17,7 +17,7 @@ let or const.*). On gemma4:12b the template ran 2 of 2 tonight (too few to say m
 token ':' (line 16)`. Two are undeclared names, one a call on the wrong kind of value, one a syntax error: a sharper
 line about declaring names would reach half of them at most. Tonight in all: **7 of 43 first runs failed (16 %)**.
 
-A teacher's first *Run all* on that template shows a broken sketch about one time in four to ten. The same can happen
+A teacher's first *Run all* on that template shows a broken sketch about one time in six. The same can happen
 to every box whose code a model writes (`write-three`, `write-svg`, `write-html`, LOL Vibe's page): not measured.
 
 ## Options
