@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-07 (09:25–11:05, by day) — Release client v0.2.26 and Farm app farm-v0.0.60; farm-v0.0.60 on the PRO 6000; K12's web searches find two leaks of people's searches on the farm, both fixed
+## 2026-12-07 (09:25–11:11, by day) — Release client v0.2.26 and Farm app farm-v0.0.60; farm-v0.0.60 on the PRO 6000; K12's web searches find two leaks of people's searches on the farm, both fixed
 
 - **The owner's go** (the chat, 09:25: "1 it is free we cand do it now, 2 error once 3 yes / We can install and test
   new versions now"; DECISIONS). Auto mode refused the session's `npm run release:patch` (a push to `main` and a tag),
@@ -81,6 +81,16 @@ commit so the history records that a feature was tested + documented before it w
     not read instead of counting them: each was another program's (Chrome's, Epic Games', the owner's client's Open
     WebUI cookies).
   - Not released: farm-v0.0.60 has both leaks; the next Farm app carries both fixes.
+- **Client v0.2.26 published** (its six jobs green at 11:03): `/releases/latest` = v0.2.26, 27 files as v0.2.25,
+  `latest.yml`, `latest-mac.yml`, `latest-linux.yml`, `latest-linux-arm64.yml` at 0.2.26, the sidecar manifest
+  unchanged (0.13.3, bundle rev 2). status.md, CLAUDE.md and HUMAN_TESTS (T5 first) updated.
+- **The next Farm app's pre-tag check (11:07–11:11), for a change to web search only:** `npx electron-builder --win
+  --dir --publish never` in `farm-app/`: the packed farm holds `src/pysvc/searxng_hook/sitecustomize.py` and the new
+  `searxng.js`, no `.venv`, `.searxng`, `.extract`, runtime file or `lol.config.json`; the binary says Electron/45.6.1.
+  The farm suite on the Farm app's Node (24.23.0 on Electron 45.6.1): 322 passed. `nothing-kept.real.js` on that
+  Node: 38 of 38 (500 results; SearXNG's temp folder empty; the word in no file). Not rerun: the client's release
+  check with the packed farm as farm B (it does not search the web; the farm's other code is unchanged since its
+  n° 29 pass).
 
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 
