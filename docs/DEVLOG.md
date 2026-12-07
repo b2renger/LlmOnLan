@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-07 (09:25–11:26, by day) — Release client v0.2.26, Farm app farm-v0.0.60 and farm-v0.0.61; farm-v0.0.60 on the PRO 6000; K12's web searches find two leaks of people's searches on the farm, both fixed
+## 2026-12-07 (09:25–11:38, by day) — Release client v0.2.26, Farm app farm-v0.0.60 and farm-v0.0.61; both farms on the PRO 6000 in turn; K12's web searches find two leaks of people's searches on the farm, both fixed
 
 - **The owner's go** (the chat, 09:25: "1 it is free we cand do it now, 2 error once 3 yes / We can install and test
   new versions now"; DECISIONS). Auto mode refused the session's `npm run release:patch` (a push to `main` and a tag),
@@ -103,6 +103,16 @@ commit so the history records that a feature was tested + documented before it w
   `sha256:21a2b708…`). The tag holds the hook and the widened filter. No client release: since v0.2.26 only a test file
   changed under `shell/`. The owner installs it on the PRO 6000; the session then deletes SearXNG's six cache files in
   `%TEMP%` (no longer held open: the new SearXNG keeps its caches in memory) and proves the fix on production.
+- **farm-v0.0.61 on the PRO 6000** (the owner's install, the farm up at 11:35:24, vLLM ready at 11:36:48), checked
+  11:36–11:38: `/lol/self` 0.0.61, healthy, vLLM Qwen3.6 NVFP4, 65,536, 48 seats verified, no password, the same four
+  plugins healthy, the owner's client back. The hook was imported (its `__pycache__` beside it); SearXNG's start no
+  longer logs the old cache's *hash token changed*; no hook error. Four searches with a made-up word through
+  production's `searxngUrl` (30 results each): the six `%TEMP%\sxng_cache_*` files unchanged (sizes and times; last
+  written 10:42:43, before the fix), `farm/.searxng/tmp` empty, the word in no SearXNG file and not in `farm.log`.
+  - **The six files deleted** (the owner's yes of 10:48): `sxng_cache_DATA_CACHE.db`, `-shm`, `-wal`,
+    `sxng_cache_ENGINES_CACHE.db`, `-shm`, `-wal` (1.4 MB in all), each first opened exclusively to prove no process
+    held it; none left, and none came back after another search (25 results).
+  - A chat "Blue" in 187 ms; the scanned page read right in 4.6 s.
 
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 

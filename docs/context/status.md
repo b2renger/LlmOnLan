@@ -17,7 +17,8 @@
 **On `main` since, not released** (`git log origin/main..main`): tests and docs only.
 
 **Farm app farm-v0.0.61** (2026-12-07, tag at 11:21, its three builds green at 11:25, a prerelease of 10 files; the client
-stays v0.2.26: only a test file changed under `shell/`): no search stays on the farm. SearXNG's caches, where DuckDuckGo's web engine
+stays v0.2.26: only a test file changed under `shell/`; installed on the PRO 6000 by the owner at 11:35, checked by
+the session, SearXNG's old cache files deleted): no search stays on the farm. SearXNG's caches, where DuckDuckGo's web engine
   kept `nextpage_url|<the query>|<page>` for 2 hours in `%TEMP%`, are in memory (`src/pysvc/searxng_hook`), and its
   temp folder is the farm's own; the log drops SearXNG's *HTTP Request failed: GET <url>* line, which carried the
   query. Both found by `nothing-kept.real.js`'s new K12 searches; 38 of 38 twice, the farm suite 322 (DEVLOG
