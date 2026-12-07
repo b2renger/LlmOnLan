@@ -102,7 +102,6 @@ async function main() {
     if (snap2 && snap2.id === snap.id) throw new Error('--farm2 must be another farm (another id: its own code copy)');
     const snap3 = FARM3 ? await (await fetch(`http://127.0.0.1:${FARM3}/lol/self`)).json() : null;
     if (snap3 && (snap3.id === snap.id || (snap2 && snap3.id === snap2.id))) throw new Error('--farm3 must be another farm (another id: its own code copy)');
-    if (snap3 && snap3.embed) throw new Error('--farm3 must be a farm without document search (embed off)');
     log(`farm "${snap.name}" ${snap.id}: ${snap.backend.engine} serving ${snap.backend.model}, gate ${snap.proxyPort}`);
 
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-release-check-'));
@@ -412,8 +411,63 @@ async function main() {
         // Archive I4 (--farm3): the folder indexes with the farm's model now (I2); on a farm without document search it
         // must not take another. Chosen, Open WebUI is ready with the notice, an upload fails, a chat answers, MiniLM is
         // still not written and the folder's marker is unchanged.
-        if (snap3 && !result.owuiEmbedding) result.notes.push('I4 not run: --farm3 needs the farm before it (--farm, or --farm2) to offer document search, so the folder holds a contract');
-        if (snap3 && result.owuiEmbedding) {
+        // --farm3 checks I4 (the folder on a farm's model, --farm3 without document search) or I1 (the folder on MiniLM,
+        // --farm3 with it), as the farms given make the case.
+        const i4 = !!(snap3 && result.owuiEmbedding && !snap3.embed);
+        const i1 = !!(snap3 && !result.owuiEmbedding && snap3.embed && snap3.embed.contract);
+        if (snap3 && !i4 && !i1) result.notes.push('--farm3 checked nothing: I4 wants a first farm with document search and --farm3 without; I1 the other way round');
+        if (i1) {
+            // Archive I1 (★): a folder on MiniLM with a knowledge base meets a farm with document search. Told once, it
+            // takes the farm's model; Open WebUI's Reindex (its button's own route) embeds the base again; an English
+            // search then finds the French passage (the vectors queried, not a chat that may read the file whole).
+            const signin = async (url) => {
+                for (let i = 0; i < 20; i++) {
+                    const r = await fetch(`${url}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) }).catch(() => null);
+                    if (r && r.ok) return (await r.json()).token;
+                    await sleep(1000);
+                }
+                return null;
+            };
+            const json = { 'content-type': 'application/json' };
+            const sA = await ev('window.lol.getSidecarState()');
+            const urlA = sA.url || `http://127.0.0.1:${sA.port}`;
+            const authA = { authorization: `Bearer ${await signin(urlA)}` };
+            const fdA = new FormData();
+            fdA.append('file', new Blob(['Le code secret du jardin de l’école est 4826. Un héron vit près de la mare.\n'], { type: 'text/plain' }), 'jardin.txt');
+            const fileA = await (await fetch(`${urlA}/api/v1/files/`, { method: 'POST', headers: authA, body: fdA })).json();
+            for (let i = 0; i < 120; i++) {
+                const st = await (await fetch(`${urlA}/api/v1/files/${fileA.id}/process/status`, { headers: authA })).json().catch(() => ({}));
+                if (!st.status || st.status === 'completed' || st.status === 'failed') break;
+                await sleep(1000);
+            }
+            const kb = await (await fetch(`${urlA}/api/v1/knowledge/create`, { method: 'POST', headers: { ...authA, ...json }, body: JSON.stringify({ name: 'Jardin', description: 'release check I1' }) })).json();
+            const added = await fetch(`${urlA}/api/v1/knowledge/${kb.id}/file/add`, { method: 'POST', headers: { ...authA, ...json }, body: JSON.stringify({ file_id: fileA.id }) });
+            if (!added.ok) result.errors.push(`I1: the French note was not added to the knowledge base on MiniLM: HTTP ${added.status}`);
+            const chosen1 = await ev(`window.lol.selectFarm(${JSON.stringify(snap3.id)})`);
+            const s1 = await until('Open WebUI ready on the farm with document search', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' && String(s.endpoint || '').includes(':${snap3.proxyPort}/') ? s : null))`, 240000);
+            const url1 = s1.url || `http://127.0.0.1:${s1.port}`;
+            const auth1 = { authorization: `Bearer ${await signin(url1)}` };
+            let marker1 = null;
+            try { marker1 = JSON.parse(fs.readFileSync(path.join(owuiData, 'lol-embedding.json'), 'utf8')).contract; } catch { /* none */ }
+            // The vectors only (no keyword search), and an English question sharing no word with the French note.
+            const search = () => fetch(`${url1}/api/v1/retrieval/query/collection`, { method: 'POST', headers: { ...auth1, ...json },
+                body: JSON.stringify({ collection_names: [kb.id], query: 'What number unlocks the school garden?', k: 3, hybrid: false }) })
+                .then(async (r) => ({ ok: r.ok, status: r.status, text: await r.text() }), (e) => ({ ok: false, status: 0, text: String(e) }));
+            const beforeRe = await search();   // the base still holds MiniLM's vectors: nothing to find yet (I1 step 2)
+            const re = await fetch(`${url1}/api/v1/knowledge/reindex`, { method: 'POST', headers: auth1 });
+            const reindexed = re.ok && (await re.json().catch(() => null)) === true;
+            const q = await search();
+            const qText = q.text;
+            result.i1 = { chosen: chosen1 === snap3.id, notice: String(s1.notice || '').slice(0, 90), marker: marker1, beforeReindex: beforeRe.ok && beforeRe.text.includes('4826') ? 'found' : `not found (HTTP ${beforeRe.status})`, reindexed, found: q.ok && qText.includes('4826'), query: `HTTP ${q.status}` };
+            if (/^found/.test(result.i1.beforeReindex)) result.notes.push('I1: the passage was found before Reindex too (MiniLM\'s vectors answered the farm\'s query?): Reindex not shown to matter');
+            if (!result.i1.chosen) result.errors.push(`I1: choosing the farm with document search answered ${chosen1}`);
+            if (!/now indexed on the farm/.test(String(s1.notice || ''))) result.errors.push(`I1: no notice that documents are now indexed on the farm: ${JSON.stringify(s1.notice)}`);
+            if (marker1 !== snap3.embed.contract) result.errors.push(`I1: the folder's marker is ${marker1}, the farm offers ${snap3.embed.contract}`);
+            if (!reindexed) result.errors.push(`I1: Reindex answered HTTP ${re.status}`);
+            if (!result.i1.found) result.errors.push(`I1: an English search did not find the French passage: ${qText.slice(0, 160)}`);
+            log(`I1: a knowledge base on MiniLM, then the farm with document search: notice "${result.i1.notice}…"; Reindex ${reindexed}; the French passage ${result.i1.found ? 'found' : 'NOT found'} in English`);
+        }
+        if (i4) {
             const chosen3 = await ev(`window.lol.selectFarm(${JSON.stringify(snap3.id)})`);
             const s3 = await until('Open WebUI ready on the farm without document search', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' && String(s.endpoint || '').includes(':${snap3.proxyPort}/') ? s : null))`, 240000);
             const url3 = s3.url || (s3.port ? `http://127.0.0.1:${s3.port}` : null);

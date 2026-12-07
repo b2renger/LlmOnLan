@@ -58,6 +58,16 @@ commit so the history records that a feature was tested + documented before it w
   I5 (03:19). **The fence's claim, worded as it is:** in four runs nothing outside the project reached a reply or a
   log; three times Qwen3.6 declined by itself, once it searched with its tools inside the project: the fence's own
   refusal of a call was not seen.
+- **And I1 (★), `--farm3`'s other case** (03:25–03:29): a first farm without document search (C), `--farm3` with it
+  (q36). On C, a knowledge base *Jardin* with a French note (*Le code secret du jardin de l'école est 4826…*, a .txt)
+  made through Open WebUI's own routes (files, `knowledge/create`, `{id}/file/add`), so indexed with MiniLM; then q36
+  chosen. Checked: ready with the notice *Documents are now indexed on the farm, with a model that understands many
+  languages…*; the marker `embeddinggemma-2/768/v1`; then `POST /api/v1/knowledge/reindex` (the route behind Admin
+  Panel ▸ Documents ▸ Reindex) answers `true`; `retrieval/query/collection` with `hybrid: false` and an English
+  question sharing no word with the note (*What number unlocks the school garden?*) finds *4826* after Reindex. The
+  first run passed with a question sharing *code* and *secret* with the note; the second makes it vectors only, no
+  shared word, and queries before Reindex too: **before, not found (HTTP 200); after, found. Passed** (03:27:30–03:28:55).
+  The once-only part (the notice not back at the next start) is not checked.
 
 ## 2026-12-07 (02:39–02:58) — Three real-farm scenarios (A8, A25/A29, A14); r1 whole on gemma4:12b and on production's Qwen3.6; Creative coding's sketch fails on its own code 3 times in 13 (night n° 29)
 

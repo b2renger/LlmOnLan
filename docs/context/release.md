@@ -40,7 +40,9 @@ Release flow (in `shell/`):
   `--farm3 <a farm without document search>` (its own code copy; the farm before it must offer document search, so
   the folder holds a contract) is chosen at the end: Open WebUI ready with the
   notice that this farm does not index documents, an upload fails, a chat answers, the folder's marker unchanged
-  (archive I4, since 2026-12-07) and a Computer run on the farm, then
+  (archive I4, since 2026-12-07). The other way round (a first farm without document search, `--farm3` with it): a
+  knowledge base with a French note made on MiniLM, then the farm chosen: the Reindex notice, the folder's marker, Open
+  WebUI's Reindex, and a vectors-only English search that finds the passage after Reindex and not before (archive I1) and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
   first start (HUMAN_TESTS archive A28, steps 1–3). It always quits the client (its own relaunch) as Open WebUI's first
