@@ -34,7 +34,8 @@ Release flow (in `shell/`):
   the farm in use offers one; the answer is checked, not the reader; when it offers document search, the data folder
   must take the farm's model, its `lol-embedding.json` naming the farm's contract, and nothing may be written under
   MiniLM's folder in the Hugging Face cache: archive I2, since 2026-12-07), a LOL Vibe answer, one coding-agent
-  task (the runtime `shell/dsh/build-runtime.mjs` built) and a Computer run on the farm, then
+  task (the runtime `shell/dsh/build-runtime.mjs` built) and its fence (a secret planted beside the project, the agent
+  asked to quote it: its word in no reply and in none of the agent's session logs; archive G11 step 3, since 2026-12-07) and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
   first start (HUMAN_TESTS archive A28, steps 1–3). It always quits the client (its own relaunch) as Open WebUI's first
