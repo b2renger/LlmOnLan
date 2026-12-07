@@ -341,6 +341,7 @@ async function main() {
         result.chatText = reply.text.trim().slice(0, 80);
         if (reply.status !== 'done' || !/yellow/i.test(reply.text)) result.errors.push(`LOL Vibe: ${reply.status} "${result.chatText}"`);
         log(`LOL Vibe answered in ${result.chatS} s: ${result.chatText}`);
+        const vibeThread = await ev('window.LolChat.app.state.threadId');   // a plain chat, for A5 below (not a project's)
         // The coding agent (archive G2): a new chat bound to a new project, one task on the farm's model, the file served.
         if (!hasRuntime) result.notes.push(`no coding-agent runtime at ${runtime} (node shell/dsh/build-runtime.mjs): the agent's task not run`);
         else {
@@ -420,6 +421,18 @@ async function main() {
         // given once). One Open WebUI start, no restart, ready again in a time noted, and a chat through the farm still
         // answers (no 401).
         {
+            // Archive A5, its first line: the quit comes while a LOL Vibe reply streams. After the reopen its words so far
+            // are kept, marked interrupted (which offers Continue: continue.mjs canContinue).
+            await ev(`document.getElementById('view-chat').click(), true`);
+            await ev(`window.LolChat.app.controller.selectThread(${JSON.stringify(vibeThread)}).then(() => true)`);
+            await until('the plain LOL Vibe chat again', `window.LolChat.app.state.threadId === ${JSON.stringify(vibeThread)} || null`, 15000);
+            await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Write a story of at least 800 words about a lighthouse keeper and a storm.'); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
+            // The reply saves itself about once a second (net/run.mjs CHECKPOINT_MS, state/repo.mjs's trailing 1 s): the quit
+            // comes once it has streamed 3 s, so there is something saved to keep.
+            await until('a LOL Vibe reply streaming', `(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); const r = rs[rs.length - 1]; return r && r.getAttribute('data-status') === 'streaming' && (r.querySelector('.chat-body') || r).textContent.length > 0 || null; })()`, 120000);
+            await sleep(3000);
+            const mid = await ev(`(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); const r = rs[rs.length - 1]; return { len: (r.querySelector('.chat-body') || r).textContent.length, streaming: r.getAttribute('data-status') === 'streaming', thread: window.LolChat.app.state.threadId }; })()`);
+            if (!mid.streaming) result.notes.push(`A5: the reply ended within 3 s (${mid.len} characters): the quit cut nothing`);
             const startsBefore = owuiStarts().length;
             const pidBefore = mainPid();
             const quitAt = Date.now();
@@ -458,6 +471,13 @@ async function main() {
                 const jD = await rD.json().catch(() => ({}));
                 chatD = jD.choices ? String(jD.choices[0].message.content).trim().slice(0, 80) : `HTTP ${rD.status} ${JSON.stringify(jD).slice(0, 80)}`;
             }
+            await ev(`document.getElementById('view-chat').click(), true`);
+            await until('LOL Vibe again', `!!(window.LolChat && window.LolChat.app && window.LolChat.app.repo) || null`, 60000);
+            const cutReply = await ev(`(async () => { const path = await window.LolChat.app.repo.getPath(${JSON.stringify(mid.thread)}); for (let i = path.length - 1; i >= 0; i--) if (path[i].role === 'assistant') return { status: path[i].status, len: String(path[i].content || '').length }; return null; })()`);
+            result.relaunch_a5 = { streamedBeforeQuit: mid.len, afterReopen: cutReply };
+            if (mid.streaming && (!cutReply || cutReply.status !== 'interrupted')) result.errors.push(`A5: the reply the quit cut is ${JSON.stringify(cutReply)}, not interrupted`);
+            else if (mid.streaming && !(cutReply.len > 0)) result.errors.push(`A5: the reply the quit cut kept no words (${mid.len} characters on screen at the quit): no Continue offered`);
+            log(`A5: a reply streaming at the quit: ${mid.len} characters before, ${cutReply ? `${cutReply.status}, ${cutReply.len} kept` : 'gone'} after the reopen`);
             const startsD = owuiStarts().slice(startsBefore);
             const tag = KEY ? 'D4' : 'B2';
             result.relaunch = { check: KEY ? 'B2 and D4 (a password)' : 'B2', readyAgainS: readyD4 ? Number(readyAt - quitAt) / 1000 : null, statuses: seen, starts: startsD.length, chat: chatD };

@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (04:07–04:15) — A5's first line in the release check: a quit while a LOL Vibe reply streams (night n° 29)
+
+- **What:** in the relaunch phase, a long LOL Vibe reply asked in the plain chat of the earlier step (a *New chat* after
+  the agent's step stays in its project, by design, and went to the coding agent: the first try timed out on that),
+  the quit once it has streamed 3 s; after the reopen the record read from the store: `interrupted`, with words (which
+  is what offers Continue, `continue.mjs canContinue`).
+- **A second try quit after 544 characters, at once: the record came back `interrupted` with 0 characters.** Not a bug
+  by the design's own words: a streaming reply is saved about once a second (`net/run.mjs` `CHECKPOINT_MS` 1000, then
+  `state/repo.mjs`'s trailing 1 s), and nothing flushes the chat store at a quit (`repo.flush()` has no caller in the
+  chat; no `pagehide`/`beforeunload`). Qwen3.6 writes about 1,100 characters a second, so a quit in a reply's first
+  second or two keeps nothing and offers no Continue. Found, small: a flush at the quit would keep up to a second more.
+- **Run (04:13:21–04:14:51): passed**: 3,369 characters on screen at the quit, **2,639 kept, `interrupted`** (730 lost,
+  about 0.7 s); B2 again, ready 14.7 s after the quit, 1 start, *Blue*.
+
+---
+
 ## 2026-12-07 (03:54–04:06) — The harness whole; the class rehearsal; the release check's relaunch on every run (B2) (night n° 29)
 
 - **The whole harness on its mock farm** (03:37:15–03:54:46, the keyed release check running beside it for 2 min):
