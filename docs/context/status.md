@@ -18,7 +18,8 @@
 - **client v0.2.26:** three fixes, each with its test: a paste longer than the context on vLLM shows the engine's
   sentence, not LiteLLM's dump; a farm clicked before Open WebUI's first start no longer starts it with no data folder;
   Open WebUI no longer imports Python modules from beside the client's working folder (night n° 27). The packaged
-  client's release check passed (n° 27, n° 28, and n° 29 with A28, I1, I2, I4, I5 and the coding agent's fence).
+  client's release check passed (n° 27, n° 28, and n° 29 with A28, I1, I2, I4, I5, the coding agent's fence, a farm's
+  password with D4, a relaunch with B2, and A5's quit, kill and temporary chat).
 - **Farm app farm-v0.0.60** (`farm/` only; `farm-app/` changed in its tests): a farm with a password answers 401 itself
   on every route but liveness and preflight (the owner's yes 2026-12-05); three panel texts (*1 people*, the quality
   range); `lol <command> --help` runs nothing (n° 28); document search's per-text lines kept out of `farm.log` again
