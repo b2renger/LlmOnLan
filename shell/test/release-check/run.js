@@ -34,6 +34,9 @@ const FARM2 = Number(arg('--farm2', '0'));
 // --farm3: a farm WITHOUT document search (its own code copy, beacon off), chosen at the end: archive I4, a folder that
 // took a farm's model for good must not index with another (the first farm, or B, offers document search).
 const FARM3 = Number(arg('--farm3', '0'));
+// --key <password>: the first farm has a password; the client starts with it as a person who typed it once does (its
+// farmKeys, at this address). Every phase then goes through the password, and archive D4 is checked: a relaunch.
+const KEY = arg('--key', '');
 // A28 step 7's broken database, run by the released sidecar's own Python (argv: the database, where its good copy goes,
 // Open WebUI's migrations folder): the copy, then the live database one migration back. Prints "<head> -> <previous>".
 const BREAK_DB = String.raw`import os, re, sqlite3, sys
@@ -100,6 +103,7 @@ async function main() {
     const snap = await (await fetch(`http://127.0.0.1:${FARM}/lol/self`)).json();
     const snap2 = FARM2 ? await (await fetch(`http://127.0.0.1:${FARM2}/lol/self`)).json() : null;
     if (snap2 && snap2.id === snap.id) throw new Error('--farm2 must be another farm (another id: its own code copy)');
+    if (snap.requiresKey && !KEY) throw new Error('the farm has a password: give it with --key');
     const snap3 = FARM3 ? await (await fetch(`http://127.0.0.1:${FARM3}/lol/self`)).json() : null;
     if (snap3 && (snap3.id === snap.id || (snap2 && snap3.id === snap2.id))) throw new Error('--farm3 must be another farm (another id: its own code copy)');
     log(`farm "${snap.name}" ${snap.id}: ${snap.backend.engine} serving ${snap.backend.model}, gate ${snap.proxyPort}`);
@@ -111,6 +115,7 @@ async function main() {
         autoUpdate: false, launchAtLogin: false, autoScan: false,
         manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : []), ...(snap3 ? [`127.0.0.1:${FARM3}`] : [])], selectedFarmId: snap.id,
         knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}), ...(snap3 ? { [snap3.id]: '127.0.0.1' } : {}) },
+        ...(KEY ? { farmKeys: { [snap.id]: KEY }, farmKeyHosts: { [snap.id]: '127.0.0.1' } } : {}),
     }, null, 2));
     // The client opened again by its own relaunch (A28's quit, below) is no child of this script: found by its profile
     // in its command line (its own processes carry --type=), stopped at the end like the first.
@@ -411,6 +416,53 @@ async function main() {
         // Archive I4 (--farm3): the folder indexes with the farm's model now (I2); on a farm without document search it
         // must not take another. Chosen, Open WebUI is ready with the notice, an upload fails, a chat answers, MiniLM is
         // still not written and the folder's marker is unchanged.
+        // Archive D4 (--key): a farm with a password, given once, survives a relaunch: one Open WebUI start, no restart,
+        // and a chat through the farm still answers (no 401).
+        if (KEY) {
+            const startsBefore = owuiStarts().length;
+            const pidBefore = mainPid();
+            await ev('window.lol.relaunch()').catch(() => null);   // the page may go before it answers
+            try { cdp.close(); } catch { /* closed by the quit */ }
+            for (let i = 0; i < 120 && mainPid() === pidBefore; i++) await sleep(250);
+            cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
+            relaunched = mainPid();
+            const seen = [];
+            let readyD4 = null;
+            for (const end = Date.now() + 240000; Date.now() < end && !readyD4;) {
+                const st = await ev('window.lol.getSidecarState()');
+                if (st && seen[seen.length - 1] !== st.status) seen.push(st.status);
+                if (st && st.status === 'ready') readyD4 = st; else await sleep(300);
+            }
+            for (let i = 0; i < 20; i++) {   // and it stays ready (a restart for a refused password would come now)
+                const st = await ev('window.lol.getSidecarState()');
+                if (st && seen[seen.length - 1] !== st.status) seen.push(st.status);
+                await sleep(500);
+            }
+            const urlD = readyD4 ? (readyD4.url || `http://127.0.0.1:${readyD4.port}`) : null;
+            let chatD = 'no Open WebUI';
+            if (urlD) {
+                let tokD = null;
+                for (let i = 0; i < 20 && !tokD; i++) {
+                    const r = await fetch(`${urlD}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) }).catch(() => null);
+                    tokD = r && r.ok ? (await r.json()).token : null;
+                    if (!tokD) await sleep(1000);
+                }
+                const authD = { authorization: `Bearer ${tokD}` };
+                const mD = await (await fetch(`${urlD}/api/models`, { headers: authD })).json().catch(() => ({}));
+                const firstModel = ((mD.data || mD || [])[0] || {}).id;
+                const rD = await fetch(`${urlD}/api/chat/completions`, { method: 'POST', headers: { ...authD, 'content-type': 'application/json' },
+                    body: JSON.stringify({ model: firstModel, stream: false, messages: [{ role: 'user', content: 'Answer with one English word: what colour is the sky on a clear day?' }] }) });
+                const jD = await rD.json().catch(() => ({}));
+                chatD = jD.choices ? String(jD.choices[0].message.content).trim().slice(0, 80) : `HTTP ${rD.status} ${JSON.stringify(jD).slice(0, 80)}`;
+            }
+            const startsD = owuiStarts().slice(startsBefore);
+            result.d4 = { statuses: seen, starts: startsD.length, chat: chatD };
+            if (startsD.length !== 1) result.errors.push(`D4: ${startsD.length} Open WebUI starts after the relaunch: ${JSON.stringify(startsD)}`);
+            if (seen.includes('restarting')) result.errors.push(`D4: Open WebUI restarted after the relaunch: ${seen.join(' → ')}`);
+            if (!/blue/i.test(chatD)) result.errors.push(`D4: the chat after the relaunch: ${chatD}`);
+            log(`D4: relaunched on the farm with a password: ${seen.join(' → ')}, ${startsD.length} start(s); chat "${chatD}"`);
+        }
+
         // --farm3 checks I4 (the folder on a farm's model, --farm3 without document search) or I1 (the folder on MiniLM,
         // --farm3 with it), as the farms given make the case.
         const i4 = !!(snap3 && result.owuiEmbedding && !snap3.embed);

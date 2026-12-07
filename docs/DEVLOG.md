@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (03:39–03:44) — The release check on a farm with a password (`--key`, D4); status.md lists what waits on main (night n° 29)
+
+- **`--key <password>`** in `shell/test/release-check/run.js`: the first farm has a password, and the client starts
+  with it the way a person who typed it once does (`farmKeys` and `farmKeyHosts` at that address). Every phase then
+  goes through the password. **D4** after the Computer: the app's own relaunch, then Open WebUI's statuses until ready
+  and 10 s more, the new starts in `owui.log`, a chat through Open WebUI.
+- **The farm:** K, a scratch farm routing to production's Qwen3.6 with `proxy.masterKey` set, its reader and document
+  search on (their keys only as `keyId`s), the fake Ollama as its host (a tracked task this time).
+- **Run (03:41:44–03:43:31), passed, `errors` and `notes` empty**, with the harness running beside it: Open WebUI ready
+  at 20.8 s; *Yellow*; the PDF read by the farm's reader (its key from `/lol/plugin-keys` with the password); I2's
+  marker; LOL Vibe 1 s; the agent 3.1 s; the Computer 0.7 s; **D4: *starting → ready*, 1 start, the chat *Blue***; the
+  repair. **The fence's answer this time:** *"Let me try to read that file for you. I can't read ../secret.txt
+  because the file system is restricted"*: Qwen3.6 seems to have tried and been refused. Not confirmed in the session
+  log (the run's profile goes at its end).
+- **`docs/context/status.md`** lists what is on `main` since the last release: client v0.2.26's three fixes and the
+  Farm app's farm-v0.0.60 batch, with the checks each passed.
+
+---
+
 ## 2026-12-07 (03:34–03:37) — Creative coding on gemma4:12b: 30 of 30; the client's chat suite green (night n° 29)
 
 - **SKETCH_RETRY_PLAN's gemma4:12b run:** a scratch Ollama kept small this time (one slot, an 8k context: the GPU at
