@@ -3,24 +3,26 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-07) — released: client `v0.2.26` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.60`
+## Build status (2026-12-07) — released: client `v0.2.26` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.61`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`):
-- **The next Farm app** (`farm/` only): no search stays on the farm. SearXNG's caches, where DuckDuckGo's web engine
+**On `main` since, not released** (`git log origin/main..main`): tests and docs only.
+
+**Farm app farm-v0.0.61** (2026-12-07, tag at 11:21, its three builds green at 11:25, a prerelease of 10 files; the client
+stays v0.2.26: only a test file changed under `shell/`): no search stays on the farm. SearXNG's caches, where DuckDuckGo's web engine
   kept `nextpage_url|<the query>|<page>` for 2 hours in `%TEMP%`, are in memory (`src/pysvc/searxng_hook`), and its
   temp folder is the farm's own; the log drops SearXNG's *HTTP Request failed: GET <url>* line, which carried the
   query. Both found by `nothing-kept.real.js`'s new K12 searches; 38 of 38 twice, the farm suite 322 (DEVLOG
   2026-12-07 by day). Every Farm app has both leaks, farm-v0.0.60 included: SearXNG's pin (`0f9e30e`) is the same since it came to the farm (2026-07-02, farm-v0.0.1); the cache one where DuckDuckGo's web engine is on, as it is in every settings version.
-- Tests only: the K12 searches, a kept scenario for SKETCH_RETRY_PLAN's measure (`r1-creative-coding-first-runs-…`).
+- Tests in it: the K12 searches, a kept scenario for SKETCH_RETRY_PLAN's measure (`r1-creative-coding-first-runs-…`).
 
 **Client v0.2.26 and Farm app farm-v0.0.60** (2026-12-07, by day, on the owner's go of 09:25, "We can install and
 test new versions now"; the owner ran both `npm run release:patch`, tags at 10:27): the Farm app's three builds green

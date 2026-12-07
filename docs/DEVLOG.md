@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-07 (09:25–11:11, by day) — Release client v0.2.26 and Farm app farm-v0.0.60; farm-v0.0.60 on the PRO 6000; K12's web searches find two leaks of people's searches on the farm, both fixed
+## 2026-12-07 (09:25–11:26, by day) — Release client v0.2.26, Farm app farm-v0.0.60 and farm-v0.0.61; farm-v0.0.60 on the PRO 6000; K12's web searches find two leaks of people's searches on the farm, both fixed
 
 - **The owner's go** (the chat, 09:25: "1 it is free we cand do it now, 2 error once 3 yes / We can install and test
   new versions now"; DECISIONS). Auto mode refused the session's `npm run release:patch` (a push to `main` and a tag),
@@ -97,6 +97,12 @@ commit so the history records that a feature was tested + documented before it w
     (python-build-standalone 3.12.14, no `._pth` beside it), at the same pin. Its Python, with the hook on
     `PYTHONPATH`, a scratch temp folder and `-B` (nothing written in production's tree): `3.12.14 ExpireCacheMemory
     ExpireCacheMemory True None EUR 0`, the scratch folder empty.
+- **Farm app farm-v0.0.61 cut** (the owner, 11:21: "cut the releases so I can install them"; this time auto mode let the
+  session's `npm run release:patch` in `farm-app/` run): `aa569e4 release: farm-v0.0.61`, tag pushed at 11:21, its
+  three builds green at 11:25 (10 files, a prerelease as every Farm app; `LlmOnLan-Farm-Setup-0.0.61.exe`
+  `sha256:21a2b708…`). The tag holds the hook and the widened filter. No client release: since v0.2.26 only a test file
+  changed under `shell/`. The owner installs it on the PRO 6000; the session then deletes SearXNG's six cache files in
+  `%TEMP%` (no longer held open: the new SearXNG keeps its caches in memory) and proves the fix on production.
 
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 
