@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (03:29–03:34) — I4 again after the I1 change; K12's document half in nothing-kept.real.js (night n° 29)
+
+- **I4 again** (03:29–03:30:45), after `--farm3` learned I1: passed, `errors` and `notes` empty.
+- **K12 (★) by script**, its document half, in `farm/test/nothing-kept.real.js` (an admin token in its config):
+  - the reader **turned off from the panel** (`POST /lol/admin/plugin/ocr/disable`) while it reads a 4-page scan (the
+    fake vision model slowed to 4 s a page): its pages were in the work folder; the reader off, the folder empty (the
+    farm's own `afterStop`, the service's cleanup never ran); turned on again, it reads;
+  - the farm **stopped** (`lol down`) while it reads one: its pages were there; after, no `lolocr_*` in the work folder
+    nor in the temp folder.
+  The first try was refused by the script's own guard (farm q36 ran from this checkout, its runtime file there): q36
+  stopped. **Run (03:32–03:33:26): 34 passed, 0 failed, 86 s**; the word in no file but the planted ones, while running
+  (45 files) and after (60). K12's web-search half needs SearXNG, not installed in this checkout (a download): not run.
+
+---
+
 ## 2026-12-07 (03:00–03:06) — Creative coding's baseline (26 of 30); the release check gains I2 and passes on production's Qwen3.6 (night n° 29)
 
 - **SKETCH_RETRY_PLAN's baseline** (a scenario not kept, through the scratch farm routing to production's vLLM):

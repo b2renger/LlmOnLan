@@ -1,4 +1,4 @@
-// Nothing stays on the farm (HUMAN_TESTS archive I3 ★ and I7, the farm side; TEST_AUTOMATION_PLAN step 2). Opt-in,
+// Nothing stays on the farm (HUMAN_TESTS archive I3 ★, I7 and K12 ★, the farm side; TEST_AUTOMATION_PLAN step 2). Opt-in,
 // a few minutes, about 1 GB of GPU memory (document search):
 //
 //   LOL_REAL=1 [LOL_SCRATCH=<folder>] node test/nothing-kept.real.js
@@ -16,7 +16,8 @@
 // (one UTF-8, one UTF-16) prove the search finds what is there: each search must return exactly those two files.
 // The inputs carry the word as bytes a search can find even in a kept copy: uncompressed PDFs with it in their title,
 // a stored (not deflated) .docx, a PNG with it in a text chunk.
-// Not covered: speech to text (audio), web search (off here), the engine's own log (a fake here).
+// K12: a scanned document cut by the reader turned off from the panel, then by the farm stopped: no `lolocr_*` left.
+// Not covered: speech to text (audio), web search (off here: K12's searches), the engine's own log (a fake here).
 // On the Farm app's Node: ELECTRON_RUN_AS_NODE=1 ../farm-app/node_modules/electron/dist/electron.exe test/nothing-kept.real.js
 
 const fs = require('fs');
@@ -39,6 +40,7 @@ const PY = path.join(FARM, '.extract', 'venv', process.platform === 'win32' ? 'S
 const PORTS = { gate: 4320, litellm: 4321, ollama: 4322, panel: 4329, ocr: 8920, classify: 8923, embed: 8924, llamacpp: 8925, vllm: 8926 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
+const TOKEN = crypto.randomBytes(16).toString('hex');   // the panel's, for K12's switch
 
 // The word: lower-case letters only (JSON and URL escaping leave it as it is), never printed, never written but planted.
 const WORD = `zq${crypto.randomBytes(9).toString('hex').replace(/[0-9]/g, (d) => 'ghijklmnop'[d])}`;
@@ -195,6 +197,7 @@ const embed = (snap, input) => fetch(`${snap.embed.url}/v1/embeddings`, {
     body: JSON.stringify({ model: snap.embed.model, input }),
 });
 
+let images = () => 0;
 async function main() {
     console.log(`nothing-kept: a farm from ${scratch}`);
     if (fs.existsSync(RUNTIME_FILE)) throw new Error(`${RUNTIME_FILE} exists (a farm from this folder runs, or one died): move it aside first`);
@@ -217,6 +220,7 @@ async function main() {
         ocr: { enabled: true, port: PORTS.ocr, model: 'fake-ollama:1b' },
         classify: { enabled: true, port: PORTS.classify },
         embed: { enabled: true, port: PORTS.embed },
+        admin: { token: TOKEN },
     }, null, 2));
     up();
     try {
@@ -236,7 +240,7 @@ async function main() {
         }
 
         // The reader, one document of each kind; the work folder empty after each.
-        const images = () => ollama.requests.filter((l) => l === 'POST /api/generate images').length;
+        images = () => ollama.requests.filter((l) => l === 'POST /api/generate images').length;
         for (const [name, kind] of [['notes.txt', 'text'], ['text.pdf', 'text'], ['minutes.docx', 'text'], ['scanned.pdf', 'vision'], ['picture.png', 'vision']]) {
             const before = images();
             const sent = name === 'minutes.docx' ? `${WORD}-minutes.docx` : name;
@@ -301,13 +305,40 @@ async function main() {
         check('…document search: no log line per piece of text (80 pieces)', of('embed') < 10, `${of('embed')} lines`);
         check('…the work folder empty again', await workEmpty(), workLeft().join(', '));
 
+        // K12: the reader turned off from the panel in the middle of a scanned document. Its process is stopped (its own
+        // cleanup never runs): the farm empties the work folder itself (registry.js afterStop). Then on again.
+        const admin = (route) => fetch(`http://127.0.0.1:${PORTS.panel}/lol/admin/${route}`, { method: 'POST', headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' }, body: '{}' });
+        ollama.knobs.generateMs = 4000;
+        let mark = images();
+        const cut = put(snap, 'long-scan.pdf', files['long-scan.pdf']).then((r) => r.status, () => 'cut');
+        await waitFor(async () => images() > mark, 60000, 'the reader to send a page');
+        check('K12: a scanned document being read when the reader is turned off: its pages in the work folder', workLeft().length > 0);
+        const off = await admin('plugin/ocr/disable');
+        await waitFor(async () => { const s = await self(); return s && !s.extract; }, 60000, 'the reader to be off');
+        await cut;
+        check('…turned off from the panel, the work folder is empty (the farm emptied it)', off.ok && await workEmpty(5000), `${off.status} ${workLeft().join(', ')}`);
+        ollama.knobs.generateMs = 0;
+        await admin('plugin/ocr/enable');
+        const again = await waitFor(async () => { const s = await self(); return s && s.extract && s.extract.key ? s : null; }, 120000, 'the reader to be on again');
+        check('…turned on again, it reads', (await (await put(again, 'notes.txt', files['notes.txt'])).text()).includes(WORD));
+        snap.extract = again.extract;
+
         await sleep(3000);
         plant();
         judge('while the farm runs', search(ROOTS(), scratch, t0 - 5000));
+
+        // K12: the farm stopped in the middle of a scanned document (`lol down` below): nothing of it stays.
+        ollama.knobs.generateMs = 4000;
+        mark = images();
+        put(snap, 'long-scan.pdf', files['long-scan.pdf']).catch(() => null);
+        await waitFor(async () => images() > mark, 60000, 'the reader to send a page');
+        check('K12: a scanned document being read when the farm stops: its pages in the work folder', workLeft().length > 0);
     } finally {
         await down();
         await ollama.close();
     }
+    const tempLeft = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lolocr_'));
+    check('…the farm stopped: no `lolocr_*` in the work folder nor in the temp folder', workLeft().length === 0 && tempLeft.length === 0, [...workLeft(), ...tempLeft].join(', '));
     judge('after `lol down`', search(ROOTS(), scratch, t0 - 5000));
     for (const p of planted) fs.rmSync(p, { force: true });
 }
