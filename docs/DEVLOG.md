@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (02:28–02:31) — Production's vLLM keeps no chat text; the Farm app's suite on tonight's `log.js`; a client log risk for the review (night n° 29)
+
+- **The Farm app's suite** on tonight's farm changes (`log.js` ships inside it): 15 + 3 passed, exit 0.
+- **I3 on production's engine.** `nothing-kept.real.js` runs a fake engine, and production's is vLLM, which writes
+  its own log (`~/lol-vllm/logs/vllm.log`; `serve.sh` also tails it into the Farm app's `farm.log` when not a
+  daemon). Production's `vllm serve` has no logging flag (its 546-character command line read with `pgrep -af`), so
+  vLLM 0.33's default: no request log. Checked by hand (`scratchpad/n29/vllm-log-check.sh`): a scratch farm routing to
+  production's vLLM as an external server (never restarts it; ports 4360–4369, the fake Ollama as its required host),
+  a made-up word in a chat and a streamed chat (HTTP 200 both; the plain reply repeated the word, so it reached the
+  model), then counted, read-only: **0 lines in `vllm.log`, 0 in the Farm app's `farm.log`, 0 in the scratch farm's
+  log.** vLLM wrote only its access lines (`"POST /v1/chat/completions HTTP/1.1" 200 OK`, no address behind the relay)
+  and its throughput counts. Production untouched (the runtime file gone after, its `/lol/self` as before).
+- **A risk for night n° 30's review, not reproduced:** the client's `sidecar.ts` `logChild` cuts Open WebUI's output
+  on newlines per data chunk with no carry, as `log.childPrefix` did. Once Open WebUI has started, it keeps the lines
+  without `INFO` in `owui.log`, which privacy.md says never holds a request line; a request line cut between two
+  chunks would leave a half without `INFO`. And `MIGRATION_BROKEN` (the *keeps exiting* repair's trigger) could miss
+  a cut line. Evidence so far: none. 12 `owui.log`s of the rehearsal's test profiles hold 24 request lines, all
+  whole and inside a start (when everything is kept); request lines reach the client through Python's line-buffered
+  stderr, and only stdout (block-buffered: the banner, prints) can arrive cut. The same fix (a carry) would apply.
+
 ## 2026-12-07 (02:19–02:28) — A farm password and its plugins' keys on a real farm (D14, D16's farm half); both real tests on the Farm app's Node (night n° 29)
 
 **Why:** after I3, the archive's D14 (plugin keys across restarts and a password) and D16 (a laptop keeps the
