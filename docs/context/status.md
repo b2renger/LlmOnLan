@@ -19,7 +19,7 @@
   kept `nextpage_url|<the query>|<page>` for 2 hours in `%TEMP%`, are in memory (`src/pysvc/searxng_hook`), and its
   temp folder is the farm's own; the log drops SearXNG's *HTTP Request failed: GET <url>* line, which carried the
   query. Both found by `nothing-kept.real.js`'s new K12 searches; 38 of 38 twice, the farm suite 322 (DEVLOG
-  2026-12-07 by day). farm-v0.0.60 and every Farm app before it have both leaks.
+  2026-12-07 by day). Every Farm app has both leaks, farm-v0.0.60 included: SearXNG's pin (`0f9e30e`) is the same since it came to the farm (2026-07-02, farm-v0.0.1); the cache one where DuckDuckGo's web engine is on, as it is in every settings version.
 - Tests only: the K12 searches, a kept scenario for SKETCH_RETRY_PLAN's measure (`r1-creative-coding-first-runs-…`).
 
 **Client v0.2.26 and Farm app farm-v0.0.60** (2026-12-07, by day, on the owner's go of 09:25, "We can install and

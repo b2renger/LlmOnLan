@@ -80,7 +80,8 @@ commit so the history records that a feature was tested + documented before it w
     379 and 375 before the fix), SearXNG's temp folder empty, the word in no file. It now names every file it could
     not read instead of counting them: each was another program's (Chrome's, Epic Games', the owner's client's Open
     WebUI cookies).
-  - Not released: farm-v0.0.60 has both leaks; the next Farm app carries both fixes.
+  - Not released: farm-v0.0.60 has both leaks, as every Farm app since SearXNG came to the farm (its pin `0f9e30e`,
+    2026-07-02, farm-v0.0.1); the next Farm app carries both fixes.
 - **Client v0.2.26 published** (its six jobs green at 11:03): `/releases/latest` = v0.2.26, 27 files as v0.2.25,
   `latest.yml`, `latest-mac.yml`, `latest-linux.yml`, `latest-linux-arm64.yml` at 0.2.26, the sidecar manifest
   unchanged (0.13.3, bundle rev 2). status.md, CLAUDE.md and HUMAN_TESTS (T5 first) updated.
@@ -91,6 +92,11 @@ commit so the history records that a feature was tested + documented before it w
   Node: 38 of 38 (500 results; SearXNG's temp folder empty; the word in no file). Not rerun: the client's release
   check with the packed farm as farm B (it does not search the web; the farm's other code is unchanged since its
   n° 29 pass).
+  - **On production's own Python** (11:13, the advisor's catch: every run above started SearXNG from the repo's venv,
+    on this machine's Python 3.12): production's `.searxng/venv` is built on the Farm app's runtime
+    (python-build-standalone 3.12.14, no `._pth` beside it), at the same pin. Its Python, with the hook on
+    `PYTHONPATH`, a scratch temp folder and `-B` (nothing written in production's tree): `3.12.14 ExpireCacheMemory
+    ExpireCacheMemory True None EUR 0`, the scratch folder empty.
 
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 
