@@ -35,7 +35,8 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 2. **The harness against a real farm (M). Started 2026-12-05:** `node test/chat-harness/run.js --real-farm` runs the
    scenarios marked `needsFarm: 'real'` against a scratch farm already listening on the slot's ports (slot 0: its
    `proxy.port` 4009, its `beacon.httpPort` 41987, beacon off), and no other run includes them. The first set,
-   `r1-real-farm.mjs`, 9 scenarios (a fan, A12, the Classify box, J21, and a paste longer than the context, A3,
+   `r1-real-farm.mjs`, 10 scenarios (a fan, A12, the Classify box, J21, a paste longer than the context, A3, and the
+   *Read the news* template with the farm's Laya, A8, added 2026-12-07,
    added the same night; a scenario the farm cannot serve is skipped with its reason, `skipIf`), passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
    chat through the seat gate, Stop then the next answer, a picture painted in the Computer read by the model, a
    person's chat cutting a running program which finishes after (FIELD_NOTES 2026-11-16), Think all making the model
@@ -118,7 +119,10 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 **Run against real farms since 2026-12-05** (`r1-*`, `r2-*`, on Ollama and on vLLM with Qwen3.6): a chat through the seat
 gate and Stop (A2), a person's chat cutting a running program (A11, FIELD_NOTES 2026-11-16), a fan (A12), Think all
 (A15, A26), a picture read in the Computer (A10), J21's Classify box answered by the farm's vLLM, a PDF by its text
-layer and by the reader's model, a farm with a password (D13, G7).
+layer and by the reader's model, a farm with a password (D13, G7), and *Read the news* with the farm's Laya and model
+(A8 but its panel step: Laya labelled 27 and 24 of the 30 stories in two runs, the model the rest, the code counted
+all 30, no digit of the model's in the chart's words; 2026-12-07, Ollama gemma4:12b; r1 whole: 9 passed, A3 skipped
+on Ollama).
 
 ## Not in this plan
 

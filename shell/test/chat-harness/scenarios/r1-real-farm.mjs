@@ -471,6 +471,66 @@ export default [
     },
 
     {
+        // A8 of the archive: the "Read the news" template on a real farm, Laya first (k13's mock run, for real). Its
+        // shipped copy of the front page (the Fetch box's address refused: no web needed), the farm's own model in the
+        // three thinking boxes, the farm's Classify on the 30 stories. Every box runs; Laya labels the stories it is
+        // sure of, the model the rest; the code counts all 30; the chart's words carry no digit the model wrote.
+        name: 'r1-read-the-news-laya-labels-first-the-model-the-rest-the-code-counts',
+        needsFarm: 'real',
+        skipIf: (/** @type {any} */ snap) => (snap.classify && snap.classify.url ? null : 'no Classify on this farm (classify.enabled)'),
+        timeoutMs: 4 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await openComputer(h);
+            await h.waitFor(() => {
+                const f = window.LolComputer.app.farm.get();
+                return f && f.present && f.classify && f.classify.url ? true : null;
+            }, { timeout: 15000 });
+            const before = await h.computer.call('docId');
+            await h.computer.tutorial.openTemplate('read-the-news');
+            await h.waitFor((was) => {
+                const id = window.LolComputer.debug.computer.docId();
+                const doc = window.LolComputer.debug.computer.doc();
+                return id && id !== was && doc && doc.parts.some((p) => p.type === 'classify') ? id : null;
+            }, { timeout: 15000, args: [before] });
+            let doc = await h.computer.doc();
+            const kinds = ['fetch', 'code', 'ask', 'preview', 'classify'];
+            const ids = doc.parts.filter((/** @type {any} */ p) => kinds.includes(p.type)).map((/** @type {any} */ p) => p.id);
+            await h.computer.set(doc.parts.find((/** @type {any} */ p) => p.type === 'fetch').id, { url: 'http://127.0.0.1:9/front_page.json' });
+            await h.click('#lolcomputer .comp-run-all');
+            await h.waitFor((want) => {
+                const dbg = window.LolComputer.debug.computer;
+                const d = dbg.doc();
+                return !dbg.running() && want.every((id) => { const p = d.parts.find((x) => x.id === id); return p && (p.state === 'done' || p.state === 'error'); }) ? true : null;
+            }, { timeout: 3 * LONG, args: [ids] });
+            doc = await h.computer.doc();
+            const bad = doc.parts.filter((/** @type {any} */ p) => kinds.includes(p.type) && p.state !== 'done');
+            h.eq(bad.map((/** @type {any} */ p) => `${p.type} ${p.id}: ${p.error}`), [], 'every box ran on the real farm');
+            const laya = doc.parts.find((/** @type {any} */ p) => p.type === 'classify');
+            h.eq(laya.value.data.by, 'laya', 'Laya answered (a farm not on vLLM with Qwen)');
+            const sure = laya.value.data.labels.filter((/** @type {any} */ l) => l.sure).length;
+            h.assert(sure > 0, `Laya was sure of some stories: ${sure}/30`);
+            const count = doc.parts.find((/** @type {any} */ p) => p.type === 'code' && /labelledBy/.test(p.settings.code) && /counted HERE/.test(p.settings.code));
+            const by = count.value.data.labelledBy || {};
+            h.eq(by.laya, sure, 'the stories Laya was sure of keep its label');
+            h.eq((by.laya || 0) + (by.model || 0), 30, 'the model labelled the rest: every story has one label');
+            h.eq(count.value.data.byTopic.reduce((/** @type {number} */ a, /** @type {any} */ r) => a + r.stories, 0), 30, 'the code counted every story once');
+            const svg = await h.eval((id) => {
+                const img = document.querySelector(`#lolcomputer .graph-part[data-id="${id}"] img[src^="data:image/svg+xml"]`);
+                if (!img) return null;
+                const src = String(img.getAttribute('src'));
+                const text = decodeURIComponent(src.slice(src.indexOf(',') + 1));
+                const texts = [...text.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+                return { rects: (text.match(/<rect/g) || []).length, title: texts[0], subtitle: texts[1], footer: texts[texts.length - 1] };
+            }, doc.parts.find((/** @type {any} */ p) => p.type === 'preview').id);
+            h.assert(svg && svg.rects >= 2, `the Preview draws the chart: ${JSON.stringify(svg)}`);
+            h.assert(new RegExp(`labels: ${by.laya} by Laya, ${by.model || 0} by the model · counts by the code`).test(svg.footer), `the chart says who labelled what: ${svg.footer}`);
+            h.assert(!/[0-9]/.test(`${svg.title} ${svg.subtitle}`), `no digit the model wrote in the chart's title and subtitle: "${svg.title}" / "${svg.subtitle}"`);
+            h.note(`Laya ${by.laya}, the model ${by.model || 0} · "${svg.title}"`);
+        },
+    },
+
+    {
         // A3 of the archive: a paste longer than a person's context. The engine refuses it, and the client must read
         // that refusal as "too long", not as a password or a network problem (net/errors.mjs CONTEXT_WORDS): the mock
         // only imitates the words (p1-net-context-overflow). Through the client's own network layer, past the
