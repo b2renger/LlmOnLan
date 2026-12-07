@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (03:34–03:37) — Creative coding on gemma4:12b: 30 of 30; the client's chat suite green (night n° 29)
+
+- **SKETCH_RETRY_PLAN's gemma4:12b run:** a scratch Ollama kept small this time (one slot, an 8k context: the GPU at
+  88.1 GB, not the 96.3 of 02:50), a farm on the harness's slot with gemma4:12b alone, the same throwaway scenario (30
+  first runs, deleted after): **30 of 30 sketches ran**, 78 s in all. Against Qwen3.6's 26 of 30: the farm's own model
+  is the one that slips. Written in the plan.
+- **`npm run test:chat`** (on Electron's Node, 03:34:45): **2038 passed, 0 failed, 1 skipped**; `chat-lint` 298 files,
+  0 violations; exit 0.
+- Farm G and the scratch Ollama stopped; the fake Ollama started detached at 02:51 (inside a background command, so
+  out of TaskStop's reach) stopped by its PID (37496, `fake-ollama.js 4362`); no scratch process and no listener left
+  on the test ports.
+
+---
+
 ## 2026-12-07 (03:29–03:34) — I4 again after the I1 change; K12's document half in nothing-kept.real.js (night n° 29)
 
 - **I4 again** (03:29–03:30:45), after `--farm3` learned I1: passed, `errors` and `notes` empty.

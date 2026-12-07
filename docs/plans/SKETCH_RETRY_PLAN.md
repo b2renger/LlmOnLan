@@ -17,6 +17,9 @@ let or const.*). On gemma4:12b the template ran 2 of 2 tonight (too few to say m
 token ':' (line 16)`. Two are undeclared names, one a call on the wrong kind of value, one a syntax error: a sharper
 line about declaring names would reach half of them at most. Tonight in all: **7 of 43 first runs failed (16 %)**.
 
+**gemma4:12b, the same 30** (03:35, Ollama, the Ollama farms' default): **30 of 30 ran**. The farm's own model on the
+PRO 6000, Qwen3.6, is the one whose sketches fail.
+
 A teacher's first *Run all* on that template shows a broken sketch about one time in six. The same can happen
 to every box whose code a model writes (`write-three`, `write-svg`, `write-html`, LOL Vibe's page): not measured.
 
@@ -36,7 +39,7 @@ to every box whose code a model writes (`write-three`, `write-svg`, `write-html`
 Written before any run, as JUSTIFICATION_PLAN's were: Creative coding run 30 times on production's model through a
 scratch farm (the harness's `--real-farm`, a scenario kept for it), before and after, alone on the GPU. Kept if the
 first-run failures fall from the baseline (4 in 30) to at most 1 in 30, with no sketch slower than 2
-generations. The same 30 on gemma4:12b, the Ollama default, for the record.
+generations. The same 30 on gemma4:12b, the Ollama default, for the record (30 of 30 before any change).
 
 ## Not in this plan
 
