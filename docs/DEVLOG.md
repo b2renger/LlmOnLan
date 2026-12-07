@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-07 (12:20–12:45, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
+## 2026-12-07 (12:20–13:04, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
 
 - **The owner (12:20):** "go ahead with the sketch retry, I will update the farm on the sparks."
 - **The setup:** a scratch farm in the session's scratch folder (`external` → production's vLLM 127.0.0.1:8100,
@@ -17,7 +17,8 @@ commit so the history records that a feature was tested + documented before it w
   0), the kept scenario `r1-creative-coding-first-runs-on-the-farms-model` (`--real-farm`, `LOL_SKETCH_RUNS`). The live
   farm: 0.0.61, 1 client (the owner's) throughout.
 - **The baseline, the change stashed** (`git stash` of the four renderer files, so the harness ran the released
-  code): 30 of 30 ran (12:21; my edits began at 12:22, after the harness had loaded its modules), then **54 of 60**
+  code): 30 of 30 ran (12:21; my edits landed at 12:22, during that run, but every run took 1 generation, so no
+  second try ran whichever code was loaded), then **54 of 60**
   (12:24–12:28, 60 different sketches, each run its own nonce: `runner.mjs` `mintNonce`, `bind.mjs` `baseSeed`): six
   failures, each the model's code with a line (`leaf.update is not a function`, `LeafPrototype is not defined`, …).
   6 of 90 today, 13 of 133 with the night's: one set of 30 swings 0 to 4, so the rule is judged on 90, written and
@@ -33,6 +34,14 @@ commit so the history records that a feature was tested + documented before it w
   (`Leaf is not defined (line 55)`) failed twice and said so; generations 1 in 80 runs, 2 in 10; median 4 s, max 10.
   **Kept.** gemma4:12b's 30 for the record not run (a download of about 8 GB; 30 of 30 before the change).
 - The scratch farm stopped (`lol down`), the fake Ollama stopped, their ports closed, no runtime file left.
+- **The whole harness (12:43–13:00): 430 passed, 0 failed**, the change in.
+- **After the advisor's read (12:57–13:03):** the second ask's `max_tokens` now the first's less the added text (a
+  test: it shrinks); a second answer cut off no longer paints the "cut off" chip (the runner's test); `fixing` cannot
+  reach the farm (the runner is the only caller of a part's `run`; `app/ask.mjs` `normalise` keeps named fields only).
+  A harness scenario for what a teacher sees, on the mock farm (its new `state.codeReplies`): the first sketch calls
+  `drawLeaf`, never written; the second ask carries `drawLeaf is not defined (line 8)` and the code; the box shows
+  *asked once more: its first sketch failed (drawLeaf is not defined (line 8))*; the Preview draws; the run bar says
+  2; after the brief changes, one generation and no line. 3 passes in 3. `test:chat` 2043, lint 0.
 
 ## 2026-12-07 (09:25–11:38, by day) — Release client v0.2.26, Farm app farm-v0.0.60 and farm-v0.0.61; both farms on the PRO 6000 in turn; K12's web searches find two leaks of people's searches on the farm, both fixed
 

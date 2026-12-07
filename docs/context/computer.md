@@ -80,7 +80,8 @@
   **A p5 sketch gets one second try** ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once",
   2026-12-07, not released yet): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
   will (`preview.mjs` `trySketch`, under the same `withGuest` turn); when the sketch fails on its own code (an error with
-  its line), the model gets its code and the error after the first prompt and is asked once more. That generation is
+  its line), the model gets its code and the error after the first prompt and is asked once more (its `max_tokens` less
+  the added text). That generation is
   counted like any other, the box shows *asked once more* with the first error (`stats.fixed`, kept by `model.mjs`
   `normaliseStats`), and the second sketch is handed on undrawn: if it fails too, its Preview says so. A Stop or a busy
   farm on the second ask act as on any ask; another failure of it, or the run's cap, hands on the first sketch. p5 only:

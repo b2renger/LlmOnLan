@@ -626,7 +626,8 @@ export function createRunner(o) {
             ? salt
             : given.cacheSalt,
         });
-        if (res && /** @type {any} */ (res).finishReason === 'length') meter.cut = true;
+        // A second try cut off is set aside by its box (the first sketch is handed on), so it paints no "cut off" chip.
+        if (res && /** @type {any} */ (res).finishReason === 'length' && !fixing) meter.cut = true;
         if (res && /** @type {any} */ (res).cached) return res;   // free: no generation, no cost
         // A refusal that never reached a seat is not a generation either: a farm that said "busy",
         // an abort, and "there is no farm" must not eat the reader's cap on the way past.

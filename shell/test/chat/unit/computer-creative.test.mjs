@@ -875,6 +875,7 @@ export default (test) => {
     assert.ok(calls[1].prompt.includes(SKETCH_A), 'and the code that threw it');
     assert.ok(calls[1].prompt.startsWith(calls[0].prompt), 'after the first prompt, unchanged');
     assert.equal(calls[1].system, calls[0].system, 'the same rules');
+    assert.ok(calls[1].maxTokens < calls[0].maxTokens, `the answer's room shrinks by what was added (${calls[0].maxTokens} → ${calls[1].maxTokens})`);
     assert.match(String(calls[1].fixing), /bad is not defined/, 'the box is told why (the runner keeps it from the farm)');
     assert.equal(value.data, SKETCH_B);
   });

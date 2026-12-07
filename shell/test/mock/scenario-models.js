@@ -349,6 +349,9 @@ const CODE_REPLIES = {
 const CODE_FENCE_LANG = { svg: 'svg', p5: 'javascript', three: 'javascript', html: 'html' };
 
 function codeReply(body, store) {
+    // SKETCH_RETRY_PLAN: `state.codeReplies`, answered one per request in order, then the usual reply (a first sketch
+    // that throws, then the one that draws).
+    if (store && store.state && Array.isArray(store.state.codeReplies) && store.state.codeReplies.length) return String(store.state.codeReplies.shift());
     if (store && store.state && typeof store.state.codeReply === 'string') return store.state.codeReply;
     const messages = Array.isArray(body && body.messages) ? body.messages : [];
     // Critic R1 A8: a Write-… Instruction now says WHAT to draw in its instruction ("A slow,

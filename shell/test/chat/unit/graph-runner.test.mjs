@@ -369,10 +369,12 @@ export default (test) => {
     });
     const session = fakeSession(specs);
     const a = session.add('ask');
-    const app = fakeApp();
+    // The second answer is cut off: its box hands on the first sketch, so no "cut off" chip.
+    const app = fakeApp({ answer: (/** @type {any} */ g, /** @type {number} */ n) => ({ ok: true, value: `answer:${g.prompt}`, usage: { total_tokens: 7 }, finishReason: n === 2 ? 'length' : 'stop' }) });
     const report = await createRunner({ session, app }).run({});
     assert.equal(report.generations, 2, 'the run bar counts the second answer');
     assert.equal(session.part(a).stats.fixed, 't is not defined (line 3)', 'the box says why, on one line');
+    assert.equal(session.part(a).stats.cut, undefined, 'a second try cut off paints no cut-off chip');
     assert.equal(app.log().length, 2);
     assert.ok(app.log().every((/** @type {any} */ g) => !('fixing' in g)), 'and the farm never sees the word');
   });

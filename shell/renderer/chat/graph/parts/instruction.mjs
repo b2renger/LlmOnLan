@@ -23,7 +23,8 @@
 
 import { valueOf, listOf, isValue, valueStamp } from '../values.mjs';
 import { partById } from '../model.mjs';
-import { bindArrivals, bindInputs, planFor, parseSeed, maxTokensOf, SEED_SPAN } from '../bind.mjs';
+import { bindArrivals, bindInputs, planFor, parseSeed, maxTokensOf, SEED_SPAN, MAX_TOKENS_FLOOR } from '../bind.mjs';
+import { estimateText } from '../../ctx/tokens.mjs';
 import '../../strings/computer-gen.en.mjs';
 import { budgetFor, trustedBudget } from '../../ctx/budget.mjs';
 import { t } from '../../core/i18n.mjs';
@@ -601,7 +602,11 @@ export const instruction = /** @type {any} */ ({
         if (!problem) return first;
         let again = null;
         try {
-          again = kept(await input.ask.text({ ...call, prompt: `${call.prompt}\n\n${t('parts.genFixP5', { code: first.data, error: problem.message })}`, fixing: problem.message }));
+          const added = `\n\n${t('parts.genFixP5', { code: first.data, error: problem.message })}`;
+          // The first answer's room was sized against the first prompt (planFor); the second prompt is longer by the
+          // sketch and its error, so the answer's room is that much smaller, and the window is never overrun.
+          const room = Math.max(MAX_TOKENS_FLOOR, maxTokens - estimateText(added));
+          again = kept(await input.ask.text({ ...call, prompt: `${call.prompt}${added}`, maxTokens: room, fixing: problem.message }));
         } catch (err) {
           // The run's generation cap: the second try is a bonus, never the reason a run stops. Anything else is thrown.
           if (/** @type {any} */ (err).reason !== 'capped') throw err;

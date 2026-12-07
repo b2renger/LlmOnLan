@@ -136,4 +136,58 @@ export default [
             h.eq(essayMax, 8192, 'prose: its whole 8192 ceiling fits the 16k slot');
         },
     },
+    {
+        // SKETCH_RETRY_PLAN (the owner, 2026-12-07: "error once"), what a teacher sees: the model's first sketch calls a
+        // function it never wrote; the box draws it once, asks once more with the error, and says so; the second sketch
+        // draws in the Preview; the run bar counts 2 generations. A run whose first sketch draws shows no such line.
+        name: 'k8-gen-a-sketch-that-fails-on-its-own-code-is-asked-once-more-and-says-so',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await open(h);
+            const broken = ['function setup() {', '  createCanvas(400, 300);', '  noLoop();', '}', '', 'function draw() {',
+                '  background(30, 30, 40);', '  drawLeaf(200, 150);', '}'].join('\n');
+            await h.mock.state({ codeReplies: [`Here it is:\n\n\`\`\`javascript\n${broken}\n\`\`\``] });   // then the mock's own sketch
+            const writer = await h.computer.place('ask', 60, 40);
+            await h.computer.set(writer, { code: 'p5', shape: 'text', instruction: 'Autumn leaves.', model: 'mock-code' });
+            const sketch = await h.computer.place('preview', 520, 40);
+            await h.computer.set(sketch, { mode: 'p5' });
+            h.eq((await h.computer.wire(writer, sketch, 'content')).ok, true, 'the writer feeds the sketch box');
+
+            await markRun(h);
+            await h.input.click('#lolcomputer .comp-run-all');
+            await runEnded(h);
+            const posts = await h.mock.log({ path: COMPLETIONS });
+            h.eq(posts.length, 2, 'two generations: the first sketch, then the one asked again');
+            const lastUser = (/** @type {any} */ p) => {
+                const m = [...p.body.messages].reverse().find((/** @type {any} */ x) => x.role === 'user');
+                return typeof m.content === 'string' ? m.content : JSON.stringify(m.content);
+            };
+            h.assert(/drawLeaf is not defined \(line 8\)/.test(lastUser(posts[1])), `the second ask carries the error and its line: ${lastUser(posts[1]).slice(-400)}`);
+            h.assert(lastUser(posts[1]).includes('drawLeaf(200, 150);'), 'and the code that threw it');
+            const w = await partOf(h, writer);
+            h.eq(w.state, 'done');
+            h.assert(/^drawLeaf is not defined \(line 8\)$/.test(String(w.stats && w.stats.fixed)), `the box keeps why: ${JSON.stringify(w.stats)}`);
+            const chip = await h.eval((sel) => {
+                const el = /** @type {any} */ (document.querySelector(sel));
+                return el && !el.hidden && el.getClientRects().length > 0 ? el.textContent : '';
+            }, inBox(writer, '.graph-ins-fixed'));
+            h.eq(chip, await str(h, 'parts.genFixedChip', { error: w.stats.fixed }), 'and says it on the box');
+            h.eq((await partOf(h, sketch)).state, 'done', 'the second sketch draws in the Preview');
+            const gens = await h.eval(() => (document.querySelector('#lolcomputer .comp-run-gens') || {}).textContent || '');
+            h.assert(/\b2\b/.test(gens), `the run bar counts 2 generations: "${gens.trim()}"`);
+
+            // The brief changed, Run all again: the mock's first answer now draws, so one generation and no such line.
+            // (An unchanged graph has nothing stale: Run all would run nothing.)
+            await h.computer.set(writer, { instruction: 'Autumn leaves, at night.' });
+            await markRun(h);
+            await h.input.click('#lolcomputer .comp-run-all');
+            await runEnded(h);
+            h.eq((await h.mock.log({ path: COMPLETIONS })).length, 3, 'one more generation, not two');
+            const again = await partOf(h, writer);
+            h.eq(again.stats && again.stats.fixed, undefined, 'nothing to say');
+            const gone = await h.eval((sel) => { const el = /** @type {any} */ (document.querySelector(sel)); return !!el && el.hidden; }, inBox(writer, '.graph-ins-fixed'));
+            h.eq(gone, true, 'the line is gone from the box');
+        },
+    },
 ];

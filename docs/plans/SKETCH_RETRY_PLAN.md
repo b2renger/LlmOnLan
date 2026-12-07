@@ -65,6 +65,13 @@ generations, and the median run is at most 2 s slower.** `clients` was 1 on the 
 - `graph/runner.mjs` `meteredAsk`: `fixing` is kept out of the request and noted on the box's meter; `statsOf` and
   `model.mjs` `normaliseStats` carry `fixed` (one line, ≤ 300 characters); the box paints *asked once more: its first
   sketch failed (…)* beside the cut-off chip. The template's note says "one generation, two when …".
+- After the advisor's read (12:57–13:03): the second ask's `max_tokens` is the first's less the added text
+  (`ctx/tokens.mjs` `estimateText`, never under `MAX_TOKENS_FLOOR`), so the window is never overrun; a second answer
+  cut off paints no "cut off" chip (its box hands on the first sketch); `fixing` cannot reach the farm on any path
+  (the runner is the only caller of a part's `run`, and `app/ask.mjs` `normalise` builds the request from named
+  fields). The harness scenario `k8-gen-a-sketch-that-fails-on-its-own-code-is-asked-once-more-and-says-so` (the mock
+  farm's new `codeReplies`): what a teacher sees, the chip with the error and its line, the Preview drawing, 2 on the
+  run bar; and after the brief changes, one generation and no chip.
 - Tests: four in `computer-creative.test.mjs` (the second ask's prompt; no generation for a sketch that draws, none
   for three.js or with no guest; the first sketch kept when the second ask fails, is cut off or meets the cap; a Stop
   or busy farm, and a Stop during the draw), one in `graph-runner.test.mjs` (a generation counted, `stats.fixed`, the
