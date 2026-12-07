@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (03:54–04:06) — The harness whole; the class rehearsal; the release check's relaunch on every run (B2) (night n° 29)
+
+- **The whole harness on its mock farm** (03:37:15–03:54:46, the keyed release check running beside it for 2 min):
+  **430 passed, 0 failed**.
+- **The class rehearsal** (03:55–03:59:43, `--clients 2 --minutes 3`, the released sidecar, a scratch Ollama v0.40.21
+  of my own on 11500 whose qwen3:0.6b pull went into my scratch folder, the GPU at 78.9 GB before): **0 farm moves, no
+  *keeps exiting*, `sealHeard` 0**; ready 35.7 and 20.0 s, first chats 22.5 and 20.7 s (n° 28: 50.5/34.5 and
+  36.9/35.0); 796 and 795 MiB a client. `docs/spike/results/rehearsal-2026-12-070259-2c.json`; its folder
+  `%TEMP%\lol-rehearsal-Qx7rLd` (671 MB) left, the default of 2026-12-07.
+- **The release check's relaunch runs on every check now** (archive B2: *reopen in about 12 s*, one start, no
+  restart), D4 with `--key`. On farm q36 (no password, 04:02–04:04:02): **B2 passed**, ready again **14.7 s** after the
+  quit, *starting → ready*, 1 start, chat *Blue*. On farm K (a password, 04:04–04:05:57): **passed**, 14.7 s, 1 start,
+  *Blue*. The farms, the fake Ollama and the scratch Ollama stopped; the Ollama copy and the pulled model deleted (2.8
+  GB); no test process, runtime file, `lolocr_*` or test folder left; the GPU at 78,877 MiB (78,953 at 02:10);
+  production on vLLM, Qwen3.6, healthy, 1 client, answering *OK*.
+
+---
+
 ## 2026-12-07 (03:39–03:44) — The release check on a farm with a password (`--key`, D4); status.md lists what waits on main (night n° 29)
 
 - **`--key <password>`** in `shell/test/release-check/run.js`: the first farm has a password, and the client starts

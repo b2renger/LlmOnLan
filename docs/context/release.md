@@ -43,8 +43,9 @@ Release flow (in `shell/`):
   (archive I4, since 2026-12-07). The other way round (a first farm without document search, `--farm3` with it): a
   knowledge base with a French note made on MiniLM, then the farm chosen: the Reindex notice, the folder's marker, Open
   WebUI's Reindex, and a vectors-only English search that finds the passage after Reindex and not before (archive I1).
-  `--key <password>` runs it all on a farm with a password, the client seeded as a person who typed it once, and adds
-  a relaunch after ready: one Open WebUI start, no restart, a chat answers (archive D4, since 2026-12-07) and a Computer run on the farm, then
+  Before the `--farm3` cases, a relaunch once Open WebUI is ready: one start, no restart, ready again in a time noted,
+  a chat answers (archive B2). `--key <password>` runs it all on a farm with a password, the client seeded as a person
+  who typed it once, the relaunch included (archive D4); both since 2026-12-07 and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of
   `farm/`: the runtime record `farm/.lol-runtime.json` is one per copy) adds a farm chosen while Open WebUI makes its
   first start (HUMAN_TESTS archive A28, steps 1–3). It always quits the client (its own relaunch) as Open WebUI's first

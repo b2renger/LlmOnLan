@@ -416,11 +416,13 @@ async function main() {
         // Archive I4 (--farm3): the folder indexes with the farm's model now (I2); on a farm without document search it
         // must not take another. Chosen, Open WebUI is ready with the notice, an upload fails, a chat answers, MiniLM is
         // still not written and the folder's marker is unchanged.
-        // Archive D4 (--key): a farm with a password, given once, survives a relaunch: one Open WebUI start, no restart,
-        // and a chat through the farm still answers (no 401).
-        if (KEY) {
+        // Archive B2, and D4 with --key: a relaunch once Open WebUI is ready (a person's Quit and reopen; with a password
+        // given once). One Open WebUI start, no restart, ready again in a time noted, and a chat through the farm still
+        // answers (no 401).
+        {
             const startsBefore = owuiStarts().length;
             const pidBefore = mainPid();
+            const quitAt = Date.now();
             await ev('window.lol.relaunch()').catch(() => null);   // the page may go before it answers
             try { cdp.close(); } catch { /* closed by the quit */ }
             for (let i = 0; i < 120 && mainPid() === pidBefore; i++) await sleep(250);
@@ -433,6 +435,7 @@ async function main() {
                 if (st && seen[seen.length - 1] !== st.status) seen.push(st.status);
                 if (st && st.status === 'ready') readyD4 = st; else await sleep(300);
             }
+            const readyAt = Date.now();
             for (let i = 0; i < 20; i++) {   // and it stays ready (a restart for a refused password would come now)
                 const st = await ev('window.lol.getSidecarState()');
                 if (st && seen[seen.length - 1] !== st.status) seen.push(st.status);
@@ -456,11 +459,12 @@ async function main() {
                 chatD = jD.choices ? String(jD.choices[0].message.content).trim().slice(0, 80) : `HTTP ${rD.status} ${JSON.stringify(jD).slice(0, 80)}`;
             }
             const startsD = owuiStarts().slice(startsBefore);
-            result.d4 = { statuses: seen, starts: startsD.length, chat: chatD };
-            if (startsD.length !== 1) result.errors.push(`D4: ${startsD.length} Open WebUI starts after the relaunch: ${JSON.stringify(startsD)}`);
-            if (seen.includes('restarting')) result.errors.push(`D4: Open WebUI restarted after the relaunch: ${seen.join(' → ')}`);
-            if (!/blue/i.test(chatD)) result.errors.push(`D4: the chat after the relaunch: ${chatD}`);
-            log(`D4: relaunched on the farm with a password: ${seen.join(' → ')}, ${startsD.length} start(s); chat "${chatD}"`);
+            const tag = KEY ? 'D4' : 'B2';
+            result.relaunch = { check: KEY ? 'B2 and D4 (a password)' : 'B2', readyAgainS: readyD4 ? Number(readyAt - quitAt) / 1000 : null, statuses: seen, starts: startsD.length, chat: chatD };
+            if (startsD.length !== 1) result.errors.push(`${tag}: ${startsD.length} Open WebUI starts after the relaunch: ${JSON.stringify(startsD)}`);
+            if (seen.includes('restarting')) result.errors.push(`${tag}: Open WebUI restarted after the relaunch: ${seen.join(' → ')}`);
+            if (!/blue/i.test(chatD)) result.errors.push(`${tag}: the chat after the relaunch: ${chatD}`);
+            log(`${tag}: relaunched${KEY ? ' on the farm with a password' : ''}: ready again ${result.relaunch.readyAgainS} s after the quit, ${seen.join(' → ')}, ${startsD.length} start(s); chat "${chatD}"`);
         }
 
         // --farm3 checks I4 (the folder on a farm's model, --farm3 without document search) or I1 (the folder on MiniLM,
