@@ -9,6 +9,42 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (02:33–02:39) — The Farm app's pre-tag check at `26129de`: the release check with the Farm app's own farm as farm B, its window and its refresh (night n° 29)
+
+**Why:** `farm/` holds work people would get since farm-v0.0.59: the gate's own 401 on a farm with a password (the
+owner's yes 2026-12-05, "ships with the next Farm app release"), three panel texts (*1 people*, the quality range),
+the capacity scenarios, tonight's log fix (document search's per-text lines), `lol <command> --help`. `farm-app/`
+changed in its tests only. release.md: before a Farm app tag, the release check's second farm is the Farm app's own
+files.
+
+- **The pieces, all copies, no download:** a scratch Ollama from the Farm app's own runtime (`farm-runtime/ollama`,
+  v0.40.21) on 127.0.0.1:11500 with gemma4:12b copied from `~/.ollama/models` (its manifest and 9 blobs, read only).
+  `farm-app`: `npm run build` and `electron-builder --win --dir --publish never` (0.0.59, 11 s).
+- **The build checked:** `resources/farm/src` identical to the repo's but `__pycache__` (`diff -rq`); tonight's carry in
+  `log.js`, `select` in `registry.js`, `--help` in `bin/lol.js`, the gate's 401 in `seats.js`; no `.venv`, `.extract`,
+  `lol.config.json`, runtime file, `.lol-secret`, `.lol-id`, `.models`, `.llamacpp`; `LlmOnLan Farm.exe` says
+  `Electron/45.6.1`.
+- **Farm A** the repo's `farm/` (reader and Classify on), **farm B** `resources/farm` copied into scratch with copies
+  of `farm/.venv` and `farm/.extract`, its reader on, run by **the packaged `LlmOnLan Farm.exe` itself as Node**
+  (`ELECTRON_RUN_AS_NODE=1`, as `farmSupervisor.ts` runs it). Every port on 127.0.0.1 (`Get-NetTCPConnection`).
+- **The client:** `npm run pack` again (v0.2.25 + `main`; `shell/src` unchanged since `94efcae`), the released
+  sidecar (Open WebUI 0.13.3) unpacked in scratch.
+- **The release check `--farm2` on B (02:35:31–02:37:48): passed, `errors` and `notes` empty.** Window 0.5 s; the
+  quit during Open WebUI's first start, open again at 5.8 s, set aside in `interrupted-…`; B chosen during it,
+  *starting → restarting → starting → ready*, ready on B at 51.1 s; Open WebUI *Yellow*, **a PDF read by farm B's
+  reader** (its log: `document: 1 page(s) → 1 text · 68 chars`, `PUT /process 200`), *7351*; LOL Vibe 1 s; the coding
+  agent 35.7 s (`<h1>hello</h1>`); the Computer 0.6 s (*France*); the repair, ready again 35.6 s after. Slower than
+  n° 28's 3.6 s and 36.7 s: the scratch Ollama was fresh (its log: the agent's first request, 2,237 tokens of prompt,
+  23.3 s; n° 28's Ollama had served the same prompt in an earlier run). Nothing left in `%TEMP%`.
+- **`farm-app/test/window.real.js` on this build: ok.** The welcome screen alone on Electron 45.6.1, *Run an AI farm on
+  this machine*, *Set up this farm*, nothing started; Check for updates: *Up to date (v0.0.59)*.
+- **`farm-app/test/farm-refresh.real.js` over farm-v0.0.59's installed farm** (read only): ok, 738 files, 17 new or
+  changed, config, ids and venv kept, a second refresh replaces nothing, `lol --help` runs; K2's held file alone
+  fails and the next refresh copies it.
+- **Not run:** `ollama-swap.real.js` (its pinned zip is no longer on disk: a download, the owner's question 2 of
+  n° 28 took its default). Farm B stopped with its own `lol down`; farm A and the scratch Ollama kept for the
+  harness's real-farm set.
+
 ## 2026-12-07 (02:28–02:31) — Production's vLLM keeps no chat text; the Farm app's suite on tonight's `log.js`; a client log risk for the review (night n° 29)
 
 - **The Farm app's suite** on tonight's farm changes (`log.js` ships inside it): 15 + 3 passed, exit 0.
