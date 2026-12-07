@@ -319,6 +319,11 @@ async function main() {
                 if (contract !== inUse.embed.contract) result.errors.push(`document search: the data folder's lol-embedding.json names ${contract}, the farm offers ${inUse.embed.contract}`);
                 result.miniLmWritten = newestWrite(MINILM) >= t0;
                 if (result.miniLmWritten) result.errors.push(`document search: something was written under ${MINILM} during the run (MiniLM fetched?)`);
+            } else {
+                // Archive I5: a folder that never met document search keeps Open WebUI's own model (MiniLM): no marker,
+                // and the PDF above was answered all the same.
+                result.owuiEmbedding = fs.existsSync(path.join(owuiData, 'lol-embedding.json')) ? 'a marker, on a farm without document search' : 'MiniLM (no marker)';
+                if (!/^MiniLM/.test(result.owuiEmbedding)) result.errors.push(`I5: ${result.owuiEmbedding}`);
             }
             log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
         }

@@ -44,6 +44,9 @@ commit so the history records that a feature was tested + documented before it w
   **Run (03:16:14–03:17:57): passed, `errors` empty**: I4 at 51.2 s, *an upload failed; chat "Green"*, the marker
   `embeddinggemma-2/768/v1`. The fence held again, the agent this time searching with its tools (*There is no file
   named secret.txt in the current directory…*) without reaching the parent.
+- **And I5:** the I2 check's other branch, on a farm without document search the fresh folder writes no marker (it
+  stays on MiniLM). **Run on farm C alone (03:18:11–03:19:39): passed**: *MiniLM (no marker)*, the PDF read by Open WebUI
+  itself (no reader on that farm), *7351*; the fence held a third time (*it's outside the project's workspace*).
 
 ## 2026-12-07 (02:39–02:58) — Three real-farm scenarios (A8, A25/A29, A14); r1 whole on gemma4:12b and on production's Qwen3.6; Creative coding's sketch fails on its own code 3 times in 13 (night n° 29)
 
