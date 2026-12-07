@@ -122,7 +122,12 @@ function judge(label, r) {
     const leaks = r.found.filter((p) => !planted.includes(p));
     check(`${label}: the word is in no other file`, leaks.length === 0, leaks.join('\n       '));
     check(`${label}: every file of the farm's was read`, !r.unreadable.some(ours) && !r.big.some(ours), [...r.unreadable, ...r.big].filter(ours).join('\n       '));
-    if (r.unreadable.length || r.big.length) console.log(`  (not read, outside the farm: ${r.unreadable.length} held open, ${r.big.length} over 1 GB)`);
+    // Named, never only counted: SearXNG's cache hid twice as "2 held open" (2026-12-07). Another program's file held
+    // open is not this farm's; a file of a farm's service in the shared temp folder is a finding.
+    if (r.unreadable.length || r.big.length) {
+        console.log(`  (not read, outside the farm: ${r.unreadable.length} held open, ${r.big.length} over 1 GB)`);
+        for (const p of [...r.unreadable, ...r.big]) console.log(`       ${p}`);
+    }
 }
 
 // ---- the farm ------------------------------------------------------------------------------------------------------
@@ -304,6 +309,10 @@ async function main() {
             await sleep(1000);   // the last line SearXNG wrote, held for its stream to go quiet (log.js childPrefix)
             const searxLines = fs.readFileSync(farmLog, 'utf8').split(/\r?\n/).filter((l) => l.includes('[searxng]'));
             check("…the word is not in the farm's log", !fs.readFileSync(farmLog, 'utf8').includes(WORD));
+            // SearXNG's caches are in memory (src/pysvc/searxng_hook): its temp folder, the farm's own, holds no cache file.
+            const sxTmp = require('../src/searxng').TMP;
+            const sxFiles = fs.existsSync(sxTmp) ? fs.readdirSync(sxTmp) : [];
+            check("…and SearXNG's temp folder holds no file (its caches are in memory)", sxFiles.length === 0, sxFiles.join(', '));
             // Mojeek, Bing and DuckDuckGo put it in `q=`, Swisscows in `query=` (the farm's own probe asks "searxng").
             const asked = /https?:\/\/\S*[?&](q|query)=/;
             check("…nor an engine's address with a query in it", !searxLines.some((l) => asked.test(l)), searxLines.filter((l) => asked.test(l)).length + ' lines');

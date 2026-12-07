@@ -2622,6 +2622,32 @@ test('a fallback serves the name chats are bound to, in memory only (FA-3)', () 
     assert.equal(engineFallback.length, 2);
 });
 
+test("web search keeps no search on the farm's disk: with the hook, every SearXNG cache is in memory and its temp folder stays empty (2026-12-07)", () => {
+    const searxngMod = require('../src/searxng');
+    const { execFileSync } = require('child_process');
+    if (!searxngMod.installed()) { console.log('       (skipped: SearXNG is not installed in this checkout)'); return 'skip'; }
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-sx-hook-'));
+    const py = [
+        'import os, time',
+        'from searx.enginelib import ENGINES_CACHE, EngineCache',
+        'from searx.data import core, CURRENCIES',
+        'core.get_cache().connect().close(); ENGINES_CACHE.connect().close()   # as searx/webapp.py init() does first',
+        'e = EngineCache("duckduckgo_web")',
+        'e.set("nextpage_url|my salary|2", "https://duckduckgo.com/d.js?q=my+salary", expire=7200)',
+        'e.set("short", "v", expire=1)',
+        'time.sleep(1.2)',
+        'print(type(ENGINES_CACHE).__name__, type(core.get_cache()).__name__, e.get("nextpage_url|my salary|2") is not None, e.get("short"), CURRENCIES.name_to_iso4217("euro"), len(os.listdir(os.environ["TMP"])))',
+    ].join('\n');
+    try {
+        const out = execFileSync(path.join(searxngMod.TMP, '..', 'venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'), ['-c', py], {
+            cwd: path.join(searxngMod.TMP, '..', 'src'),
+            env: { ...process.env, PYTHONPATH: searxngMod.HOOK, TMP: tmp, TEMP: tmp, TMPDIR: tmp, PYTHONUTF8: '1', SEARXNG_SETTINGS_PATH: path.join(searxngMod.TMP, '..', 'settings.yml') },
+            encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+        }).trim().split('\n').pop();
+        assert.equal(out, 'ExpireCacheMemory ExpireCacheMemory True None EUR 0', 'the caches in memory, an entry kept, one expired, the data tables loaded, no file');
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', () => {
     const { serviceHosts, primaryAddress } = require('../src/net');
     const searxngMod = require('../src/searxng');
@@ -2639,6 +2665,11 @@ test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', (
         c.proxy.host = proxyHost;
         const s1 = spy(); searxngMod.spawnSearxng(c, s1);
         assert.equal(s1.calls[0].opts.env.SEARXNG_BIND_ADDRESS, want, `searxng on proxy.host=${proxyHost}`);
+        // No search on the farm's disk (2026-12-07): SearXNG's caches in memory (the hook), its temp folder the farm's own.
+        const sxEnv = s1.calls[0].opts.env;
+        assert.equal(sxEnv.PYTHONPATH, searxngMod.HOOK, "the hook on SearXNG's PYTHONPATH");
+        assert.ok(fs.existsSync(path.join(searxngMod.HOOK, 'sitecustomize.py')), 'the hook ships');
+        assert.deepEqual([sxEnv.TMP, sxEnv.TEMP, sxEnv.TMPDIR], [searxngMod.TMP, searxngMod.TMP, searxngMod.TMP], "its temp folder the farm's own");
         const s2 = spy(); extractMod.spawnExtract(c, { key: 'k', model: 'm', ollamaUrl: 'http://127.0.0.1:11434/api/generate' }, s2);
         assert.equal(hostArg(s2.calls[0].args), want, `ocr on proxy.host=${proxyHost}`);
         // A kill skips the service's own cleanup, so it works in a folder the farm empties (LOG-2).

@@ -1535,6 +1535,12 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   language, engines cut at 3 s (5 s at most), and a longer back-off (10 min, 1 h for a CAPTCHA) when an engine
   refuses this box's IP. A file `lol up` generated earlier is rewritten to v4 on the next `lol up`, keeping its
   secret; a hand-written one is yours and is left alone.
+  **No search stays on this box** (2026-12-07, not released yet): SearXNG keeps its caches (an engine's tokens,
+  DuckDuckGo's next-page links, which hold the query) in SQLite files in the temp folder; the farm starts it with
+  `src/pysvc/searxng_hook/sitecustomize.py` on its `PYTHONPATH`, which makes every such cache a dictionary in
+  SearXNG's process, each entry with its expiry, gone when SearXNG stops. Its temp folder is the farm's own
+  (`farm/.searxng/tmp`, emptied at each start). The log drops the two kinds of line that carry an engine's address
+  with the query (`… for url '…'`, `HTTP Request failed: GET …`). Checked by `test/nothing-kept.real.js` (K12).
 - **Document OCR (ON by default):** the farm hosts **one shared OCR / document‑extraction service** on this
   box, so clients get scanned‑document + image OCR with zero setup — OWUI uses it as its content‑extraction
   engine, routing images + scanned PDFs to a **vision model on this box's Ollama**

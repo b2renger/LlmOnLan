@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-07, the chat (10:48).** SearXNG's cache kept people's search words on the farm's disk (found 10:42):
+  1. **Web search stays on** on the PRO 6000 until the Farm app with the fix is installed ("Leave it on").
+  2. **SearXNG's cache files in `%TEMP%`** (`sxng_cache_ENGINES_CACHE.db`, `sxng_cache_DATA_CACHE.db`, each with its
+     `-wal` and `-shm`) **are deleted at that install**, the farm stopped ("Yes, at the install").
 - **2026-12-07, the chat (09:25).** Night n° 29's three questions: **"1 it is free we cand do it now, 2 error once
   3 yes"**, and **"We can install and test new versions now."**
   1. **Client v0.2.26 and Farm app farm-v0.0.60: go.** The farm on the PRO 6000 is free this morning: the session

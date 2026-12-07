@@ -49,6 +49,12 @@ const VENV = path.join(ROOT, 'venv');
 const SETTINGS = path.join(ROOT, 'settings.yml');
 const SHA_FILE = path.join(ROOT, '.installed-sha'); // what's actually pip-installed
 const SRC_SHA_FILE = path.join(ROOT, '.src-sha');   // what's actually extracted in src/
+// SearXNG's temp folder, the farm's own: SearXNG's caches are in memory (HOOK), and anything a later SearXNG writes to
+// its temp folder lands here, where `nothing-kept.real.js` reads it, never in the account's shared %TEMP%.
+const TMP = path.join(ROOT, 'tmp');
+// On SearXNG's PYTHONPATH only: every cache SearXNG builds is a dictionary in its process, never a file
+// (src/pysvc/searxng_hook/sitecustomize.py; people's search words were on disk, 2026-12-07).
+const HOOK = path.join(__dirname, 'pysvc', 'searxng_hook');
 
 function venvPython() {
     return IS_WIN ? path.join(VENV, 'Scripts', 'python.exe') : path.join(VENV, 'bin', 'python');
@@ -335,6 +341,9 @@ async function ensureSearxng(progress = null) {
 // says (net.serviceHosts): the LAN on a shared farm, loopback on a private one —
 // SearXNG has no auth, so a 0.0.0.0 bind made "private" a lie. `spawnFn` is for tests.
 function spawnSearxng(config, spawnFn = spawn) {
+    // ponytail: emptied at each start, best-effort (a file a live SearXNG holds stays); it should stay empty anyway.
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch { /* held open: kept */ }
+    fs.mkdirSync(TMP, { recursive: true });
     const child = spawnFn(venvPython(), ['-m', 'searx.webapp'], {
         cwd: SRC,
         windowsHide: true,
@@ -344,6 +353,8 @@ function spawnSearxng(config, spawnFn = spawn) {
             SEARXNG_SETTINGS_PATH: SETTINGS,
             SEARXNG_BIND_ADDRESS: serviceHosts(config.proxy && config.proxy.host).bind,
             SEARXNG_PORT: String(config.websearch.port),
+            PYTHONPATH: HOOK,
+            TMP, TEMP: TMP, TMPDIR: TMP,
             // Same cp1252 crash-guard as the LiteLLM spawn (Windows consoles).
             PYTHONUTF8: '1',
             PYTHONIOENCODING: 'utf-8',
@@ -383,4 +394,4 @@ async function searxngAlive(port, host = '127.0.0.1') {
     return (await get(`http://${host}:${port}/healthz`)) === 200;
 }
 
-module.exports = { ensureSearxng, spawnSearxng, waitForSearxng, searxngAlive, buildSettingsYaml, writeSettingsIfMissing, installed, PINNED_SHA };
+module.exports = { ensureSearxng, spawnSearxng, waitForSearxng, searxngAlive, buildSettingsYaml, writeSettingsIfMissing, installed, PINNED_SHA, TMP, HOOK };

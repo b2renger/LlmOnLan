@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-07 (09:25–10:41, by day) — Release client v0.2.26 and Farm app farm-v0.0.60; farm-v0.0.60 on the PRO 6000; K12's web searches find a leak in the farm's log, fixed
+## 2026-12-07 (09:25–11:05, by day) — Release client v0.2.26 and Farm app farm-v0.0.60; farm-v0.0.60 on the PRO 6000; K12's web searches find two leaks of people's searches on the farm, both fixed
 
 - **The owner's go** (the chat, 09:25: "1 it is free we cand do it now, 2 error once 3 yes / We can install and test
   new versions now"; DECISIONS). Auto mode refused the session's `npm run release:patch` (a push to `main` and a tag),
@@ -25,8 +25,9 @@ commit so the history records that a feature was tested + documented before it w
   - The window closed (`CloseMainWindow`, as its ✕): the farm and vLLM stopped in 8 s, the GPU down to 902 MiB.
   - The installer started through Explorer (so the app gets the desktop's environment, not this session's
     `ELECTRON_RUN_AS_NODE`): installed in 11 s, the Farm app opened by itself, `LlmOnLan Farm.exe` 0.0.60.0.
-  - The farm up at 10:35:42; vLLM ready at 10:37:13 ("48 people at once, room for 61 whole conversations"). No update
-    step ran (the runtimes are unchanged since 0.0.59).
+  - The farm up at 10:35:42; vLLM ready at 10:37:13 ("48 people at once, room for 61 whole conversations"). The farm
+    code's refresh ran (`farmCodeVersion` 0.0.60; `installer.ts` `refreshFarmCodeIfUpdated`, its message in the
+    window, which was not looked at); the farm's first log line at 10:35:18; its Ollama unchanged (0.40.21).
   - After: `/lol/self` 0.0.60, the same engine, model, context, 48 seats verified, password and four plugins, all
     healthy; Ollama's 10 models; the panel page 200; `lol.config.json` byte for byte the same, `farm-settings.json`
     only its `farmCodeVersion`. The chat "Blue" in 336 ms; the same scanned page read right in 5.28 s. The owner's
@@ -60,6 +61,26 @@ commit so the history records that a feature was tested + documented before it w
   on; nothing is sent anywhere. Every SearXNG this Windows account runs shares that one file, the Farm app's
   included (a test instance's start truncates production's tables: "hash token changed"). Not fixed yet: the owner
   is told first (web search on or off until the fix, and deleting the file).
+- **The owner (10:48):** web search stays on until the fix is installed; the cache files are deleted at the install,
+  the farm stopped (DECISIONS).
+- **The fix (10:52–11:05):** every SearXNG cache is built by one factory, `ExpireCache.build_cache` (the engines', the
+  data tables', the weather's; the favicon cache has its own and is never used here: `favicon_resolver: ""`).
+  `farm/src/pysvc/searxng_hook/sitecustomize.py`, on SearXNG's `PYTHONPATH` only, as `vllm/svg_hook` is on the SVG
+  vLLM's: an import hook that, once `searx.cache` has run, makes that factory build `ExpireCacheMemory`, a dictionary
+  in SearXNG's process honouring each entry's expiry and the value-size cap (plus `setmany`, `pairs`, `properties`
+  and `connect`, which the data tables and `webapp.init()` call). It raises at start if `searx.cache` changes. SearXNG
+  also gets a temp folder of the farm's own (`TMP`/`TEMP`/`TMPDIR` = `farm/.searxng/tmp`, emptied at each start).
+  - The first real run with it failed at SearXNG's start: `webapp.init()` opens `get_cache().connect()` to create the
+    tables (420 s of waiting, then the test's timeout; the farm said *Web search exited during startup*). `connect()`
+    added; the farm suite's check now makes those two calls first.
+  - Farm suite **322 passed**: the spawn gives the hook and the folder; on the installed SearXNG, the caches are
+    `ExpireCacheMemory`, an entry kept, one expired, the data tables loaded (euro → EUR), no file in the temp folder
+    (skipped where SearXNG is not installed).
+  - `nothing-kept.real.js` **38 of 38, twice** (11:00–11:04): the twenty searches answered (380 and 398 results;
+    379 and 375 before the fix), SearXNG's temp folder empty, the word in no file. It now names every file it could
+    not read instead of counting them: each was another program's (Chrome's, Epic Games', the owner's client's Open
+    WebUI cookies).
+  - Not released: farm-v0.0.60 has both leaks; the next Farm app carries both fixes.
 
 ## 2026-12-07 (04:21–04:34) — A5's kill and temporary-chat lines; the A5 quit corrected to a reproduced bug; the check's three forms whole (night n° 29)
 

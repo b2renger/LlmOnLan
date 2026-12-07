@@ -309,7 +309,9 @@
     **WSL's Linux disk** row runs `wsl --manage <d> --move` (checked first; vLLM stopped first; `wsl --shutdown` only after
     a second question naming every running Linux, from `wsl -l --running -q`). A hard disk or USB drive is said; network
     folders refused. Two independent reviews of the data-loss paths (2026-10-12) fixed: DEVLOG.
-  - **Plugins** (`plugins/registry.js`): web search (SearXNG, ON), document OCR (`farm/src/pysvc` +
+  - **Plugins** (`plugins/registry.js`): web search (SearXNG, ON; its caches in memory through
+    `pysvc/searxng_hook/sitecustomize.py` and its temp folder `farm/.searxng/tmp`, so no search reaches the disk,
+    since 2026-12-07, not released yet), document OCR (`farm/src/pysvc` +
     `extract.js`, ON — hybrid text/vision PDF extraction), Kokoro TTS (OFF), and since 2026-09-27 **Classify**
     (Laya on the CPU, `classify.js` + `pysvc/classify_server.py`, OFF; since 2026-11-27, while the farm's own vLLM
     serves Qwen3.6 or Qwen3.8, its decision endpoint `/v1/systemone` answers instead, on loopback and not through the
