@@ -29,11 +29,14 @@ this checkout, both routing to production's Qwen3.6.
   the agent's step stays in its project, by design, and went to the coding agent: the first try timed out on that),
   the quit once it has streamed 3 s; after the reopen the record read from the store: `interrupted`, with words (which
   is what offers Continue, `continue.mjs canContinue`).
-- **A second try quit after 544 characters, at once: the record came back `interrupted` with 0 characters.** Not a bug
-  by the design's own words: a streaming reply is saved about once a second (`net/run.mjs` `CHECKPOINT_MS` 1000, then
-  `state/repo.mjs`'s trailing 1 s), and nothing flushes the chat store at a quit (`repo.flush()` has no caller in the
-  chat; no `pagehide`/`beforeunload`). Qwen3.6 writes about 1,100 characters a second, so a quit in a reply's first
-  second or two keeps nothing and offers no Continue. Found, small: a flush at the quit would keep up to a second more.
+- **A second try quit after 544 characters, at once: the record came back `interrupted` with 0 characters, no
+  Continue. That reproduces a failure of A5's first line** (*Quit mid-stream, reopen: the partial reply is there,
+  marked interrupted, with Continue*; the "~1 s" bound is A5's *kill* line, not this one; corrected at 04:22, I first
+  wrote "not a bug"). Why: a streaming reply's text reaches its record only at the controller's checkpoint
+  (`net/run.mjs` `CHECKPOINT_MS` 1000), the store then writes it on a trailing 1 s (`state/repo.mjs`), and nothing
+  flushes at a quit (`repo.flush()` has no caller in the chat; no `pagehide`/`beforeunload`). Qwen3.6 writes about
+  1,100 characters a second, so a quit in a reply's first second or two keeps nothing. Filed in plans ▸ 1. Now as a
+  reproduced bug; not built tonight (cross-process client code, and not a regression: v0.2.26 is not held by it).
 - **Run (04:13:21–04:14:51): passed**: 3,369 characters on screen at the quit, **2,639 kept, `interrupted`** (730 lost,
   about 0.7 s); B2 again, ready 14.7 s after the quit, 1 start, *Blue*.
 

@@ -80,6 +80,14 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
 3. Then *2. Next*'s approvals of 2026-12-05 15:02 (the dev LiteLLM, JUSTIFICATION_PLAN step 1; those of 2026-12-04
    16:57 are done), then the rest of this list.
 
+- **A Quit while a LOL Vibe reply streams keeps nothing of its first second or two (a reproduced bug, approved in
+  advance; night n° 29, 2026-12-07, DEVLOG 04:07–04:15).** The release check quit at 544 characters on screen and the
+  reopened record was `interrupted` with 0 characters and no Continue, where the archive's A5 expects the partial reply
+  back. The text reaches the record only at the controller's checkpoint (`net/run.mjs` `CHECKPOINT_MS` 1000), the store
+  writes it on a trailing 1 s (`state/repo.mjs`), and nothing writes at a quit. A store flush alone is not enough: the
+  quit path (main's `before-quit`) must ask the renderer to copy each streaming reply's current text into its record
+  and flush, and wait for it with a time limit. Its test: the release check's A5 with the quit at once, not after 3 s.
+  **S–M**. Client. Not a regression; v0.2.26 is not held by it.
 - **Review 2026-11-29 L5 (a review finding, approved in advance): Document search's first install from the panel as a
   job** ([SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md) L5). PLUGIN_PROGRESS named it among the
   plugins that report, but its descriptor has no `installed`, so `pluginToggle` takes the quick path. The fix:
