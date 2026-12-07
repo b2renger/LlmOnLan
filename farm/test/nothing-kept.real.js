@@ -17,6 +17,7 @@
 // The inputs carry the word as bytes a search can find even in a kept copy: uncompressed PDFs with it in their title,
 // a stored (not deflated) .docx, a PNG with it in a text chunk.
 // Not covered: speech to text (audio), web search (off here), the engine's own log (a fake here).
+// On the Farm app's Node: ELECTRON_RUN_AS_NODE=1 ../farm-app/node_modules/electron/dist/electron.exe test/nothing-kept.real.js
 
 const fs = require('fs');
 const os = require('os');
@@ -123,18 +124,16 @@ function judge(label, r) {
 const scratch = real(fs.mkdtempSync(path.join(process.env.LOL_SCRATCH || os.tmpdir(), 'lol-nothing-kept-')));
 const farmLog = path.join(scratch, 'farm.log');
 let farm = null;
+// `lol` runs on this script's own runtime: run it as `ELECTRON_RUN_AS_NODE=1 <the Farm app's electron> test/…` and the
+// farm runs on Electron's Node, as the Farm app runs it (the variable is inherited).
 function up() {
-    const env = { ...process.env };
-    delete env.ELECTRON_RUN_AS_NODE;
-    farm = spawn(process.execPath, [LOL, 'up', '--no-pick'], { cwd: scratch, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    farm = spawn(process.execPath, [LOL, 'up', '--no-pick'], { cwd: scratch, env: process.env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     const tap = (d) => fs.appendFileSync(farmLog, d);
     farm.stdout.on('data', tap); farm.stderr.on('data', tap);
 }
 async function down() {
-    const env = { ...process.env };
-    delete env.ELECTRON_RUN_AS_NODE;
-    try { execFileSync(process.execPath, [LOL, 'down'], { cwd: scratch, env, timeout: 240000, windowsHide: true, stdio: 'ignore' }); } catch { /* checked below */ }
-    const gone = await new Promise((r) => { if (farm.exitCode !== null) return r(true); farm.once('exit', () => r(true)); setTimeout(() => r(false), 60000); });
+    try { execFileSync(process.execPath, [LOL, 'down'], { cwd: scratch, env: process.env, timeout: 240000, windowsHide: true, stdio: 'ignore' }); } catch { /* checked below */ }
+    const gone = await new Promise((r) => { if (farm.exitCode !== null) return r(true); farm.once('exit', () => r(true)); setTimeout(() => r(false), 60000).unref(); });
     if (!gone) { check('`lol up` exits after `lol down`', false, `pid ${farm.pid}: killed`); await killTree(farm.pid); }
 }
 const self = async () => { try { return await (await fetch(`http://127.0.0.1:${PORTS.panel}/lol/self`)).json(); } catch { return null; } };

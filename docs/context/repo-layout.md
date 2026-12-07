@@ -67,7 +67,7 @@ LlmOnLan/
     vllm/                #   the vLLM scripts the farm drives (serve/stop/install/status.sh, relay.py, test_scripts.sh) —
                          #   also the operator recipe (start-windows.ps1, lol-vllm.service)
     test/                #   run.js (npm test, through on-electron.js: the unit suite on Electron's Node), litellm-cancel.js (Stop reaches the engine, a real
-                         #   LiteLLM), vllm-lifecycle.js (LOL_VLLM_FAKE=1), nothing-kept.real.js (LOL_REAL=1: nothing stays on the farm), fake-ollama.js, fake-vllm/ (stands in for
+                         #   LiteLLM), vllm-lifecycle.js (LOL_VLLM_FAKE=1), nothing-kept.real.js and password.real.js (LOL_REAL=1: nothing stays on the farm; a password's keys), fake-ollama.js, fake-vllm/ (stands in for
                          #   vLLM), fixtures/
     bench/               #   Ollama Modelfiles of the Qwen3.8-27B quants measured for the preinstall pick (the method
                          #   and data: the bench/quant-ladder branch)

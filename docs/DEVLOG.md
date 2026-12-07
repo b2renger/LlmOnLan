@@ -9,6 +9,36 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (02:19–02:28) — A farm password and its plugins' keys on a real farm (D14, D16's farm half); both real tests on the Farm app's Node (night n° 29)
+
+**Why:** after I3, the archive's D14 (plugin keys across restarts and a password) and D16 (a laptop keeps the
+password while the farm restarts LiteLLM: before 2026-11-05 it took the farm's 502 for a wrong password). D16's
+client half is unit-tested (`shell-main.test.mjs`: `passwordVerdict` reads 502–504 as *the farm is restarting*, and
+only a refusal forgets a password); its farm half, what the gate answers during that restart, was not.
+
+**What:** `farm/test/password.real.js` (opt-in, `LOL_REAL=1`), the same shape as `nothing-kept.real.js` (ports
+4340–4349 and 8940–8946, the fake Ollama, the real gate, LiteLLM, reader and document search), stopped and started
+five times as an operator does, a password set from the panel's API (`/lol/admin/apply`).
+
+**Run (02:19–02:21): 22 passed, 0 failed, 86 s.**
+- D14: an open farm's reader and document search keys in `/lol/self`, the same after a restart; `/lol/plugin-keys`
+  answers 404 there. A password and a restart: `/lol/self` carries `key: null` and an 8-hex `keyId` that is the new
+  key's; `/lol/plugin-keys` gives the keys for the password and 401 without it or with a wrong one; the reader refuses
+  the open farm's key (401) and takes the new one. A restart keeps the keyId; another password and a restart: a new
+  keyId, the old password gets no keys, the reader refuses the old key, the gate the old password.
+- D16, the farm's half: two pollers on `GET /v1/models` every 25 ms while an Apply (people at once 2 → 3, Ollama)
+  bounced LiteLLM (pid 29360 → 7960): the right password got **200 ×78 and 502 ×243** (LiteLLM down about 6 s), never a
+  refusal; a wrong one **401 ×329**. So the client's check reads that restart as *the farm is restarting* and keeps
+  the password.
+
+**Both scripts run `lol` on their own runtime** (they dropped `ELECTRON_RUN_AS_NODE`, copied from the lifecycle test,
+which would have opened Electron as an app): run as `ELECTRON_RUN_AS_NODE=1 farm-app/node_modules/electron/dist/
+electron.exe test/…`, the farm runs on Electron 45.6.1's Node 24.23.0, as the Farm app runs it. **Run that way
+(02:21–02:26): nothing-kept 29 of 29** (I7: 21 lines, 0 document search's; the scan 67 files while running, 85 after),
+**password 22 of 22** (the Apply: the right password 200 ×77 and 502 ×243, a wrong one 401 ×329).
+- Each run's process lived 60 s after its summary: `down()`'s 60 s guard timer was never cleared (harmless, exit 0).
+  It is `unref()`ed now; the password test on Node after it: the result below the summary at once.
+
 ## 2026-12-07 (02:10–02:18) — Nothing stays on the farm, by script (I3, I7); document search's per-text log lines found back and fixed (night n° 29)
 
 **Why:** night n° 28's objective was blocked (no vLLM release serves Qwen4: v0.35.0rc2 lacks
