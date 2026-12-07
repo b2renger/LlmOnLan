@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Default taken, 2026-12-07** (night n° 28's four questions, asked 2026-12-06; no answer by 02:00):
+  1. **The coding agent's "fields" sentence** ([JUSTIFICATION_PLAN](../plans/JUSTIFICATION_PLAN.md) step 1): **none**;
+     it stays out of the code (its text, place and tests stay in the plan for a later yes).
+  2. **The Farm app's last automated paths** (the Python runtime swap, LiteLLM's pip J18, llama.cpp's J23): **no
+     download**; they stay checks a person makes at a Farm app release.
+  3. **Qwen4 and `--trust-remote-code`:** the trial tries **without** the flag, and stops there if vLLM refuses it.
+  4. **The old `%TEMP%\lol-rehearsal-*` folders:** **left as they are**, no cleanup built; each summary names that
+     night's folder.
 - **Default taken, 2026-12-06** (the day's five questions on LOL Vibe's skills, asked 2026-12-05 at 15:17 with
   [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md); no answer by 02:00). The plan stays *proposed*: nothing of it
   is built.
