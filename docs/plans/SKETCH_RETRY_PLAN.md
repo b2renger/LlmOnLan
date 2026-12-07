@@ -42,6 +42,17 @@ scratch farm (the harness's `--real-farm`, a scenario kept for it), before and a
 first-run failures fall from the baseline (4 in 30) to at most 1 in 30, with no sketch slower than 2
 generations. The same 30 on gemma4:12b, the Ollama default, for the record (30 of 30 before any change).
 
+## The baseline again, and the rule for the change (2026-12-07 by day, written before the change ran)
+
+On the kept scenario (`r1-creative-coding-first-runs-on-the-farms-model`, the harness's `--real-farm`, a scratch farm
+routing to production's Qwen3.6, the released client code, the change stashed): **30 of 30 ran** (12:21), then **54
+of 60** (12:24–12:28; 60 different sketches; failed: `leaf.update is not a function (line 28)`,
+`autumnColors.floor is not a function (line 29)`, `leaf.update is not a function (line 21)`, `LeafPrototype is not
+defined (line 68)`, `LeafPrototype is not defined (line 120)`, `Leaf is not defined (line 62)`). Today **6 of 90**;
+with the night's 7 of 43, **13 of 133 (about 10 %)**. One set of 30 swings from 0 to 4 failures: the rule is judged
+on 90. **Kept if, on 90 runs after the change: at most 3 fail (1 in 30, as written above), no run takes more than 2
+generations, and the median run is at most 2 s slower.** `clients` was 1 on the live farm (the owner's) throughout.
+
 ## Not in this plan
 
 The other `write-*` presets and LOL Vibe's page: measured first, the same way, if option 1 is chosen.

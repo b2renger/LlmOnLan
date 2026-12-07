@@ -626,8 +626,8 @@ export default [
         async run(h) {
             await openComputer(h);
             const N = Number(process.env.LOL_SKETCH_RUNS) || 3;
-            /** @type {{ran: number, failed: string[], gens: Record<string, number>, s: number[]}} */
-            const tally = { ran: 0, failed: [], gens: {}, s: [] };
+            /** @type {{ran: number, failed: string[], gens: Record<string, number>, s: number[], sketches: Set<string>}} */
+            const tally = { ran: 0, failed: [], gens: {}, s: [], sketches: new Set() };
             for (let i = 0; i < N; i++) {
                 const before = await h.computer.call('docId');
                 await h.computer.tutorial.openTemplate('creative-coding');
@@ -655,11 +655,14 @@ export default [
                 const g = (gens.match(/\d+/) || ['?'])[0];
                 tally.gens[g] = (tally.gens[g] || 0) + 1;
                 tally.s.push(s);
+                // Each run's own seed (the run's nonce): the sketches differ; counted to prove it.
+                const writer = doc.parts.find((/** @type {any} */ p) => p.type === 'ask' && ran.includes(p.id));
+                if (writer && writer.value) tally.sketches.add(String(writer.value.data));
                 if (own) tally.failed.push(`run ${i + 1}: ${String(sketch.error).split('\n')[0]}`);
                 else tally.ran++;
             }
             const sorted = [...tally.s].sort((a, b) => a - b);
-            h.note(`${tally.ran} of ${N} sketches ran; failed: ${tally.failed.length ? tally.failed.join(' · ') : 'none'}; generations per run ${JSON.stringify(tally.gens)}; seconds median ${sorted[Math.floor(N / 2)]}, max ${sorted[N - 1]}`);
+            h.note(`${tally.ran} of ${N} sketches ran; failed: ${tally.failed.length ? tally.failed.join(' · ') : 'none'}; generations per run ${JSON.stringify(tally.gens)}; ${tally.sketches.size} different sketches; seconds median ${sorted[Math.floor(N / 2)]}, max ${sorted[N - 1]}`);
         },
     },
 
