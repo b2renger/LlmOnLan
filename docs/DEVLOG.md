@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (02:39–02:58) — Three real-farm scenarios (A8, A25/A29, A14); r1 whole on gemma4:12b and on production's Qwen3.6; Creative coding's sketch fails on its own code 3 times in 13 (night n° 29)
+
+**What:** TEST_AUTOMATION_PLAN step 2, in `shell/test/chat-harness/scenarios/r1-real-farm.mjs` (`--real-farm` only):
+- `r1-read-the-news-laya-labels-first-the-model-the-rest-the-code-counts` (A8): the template from its shipped copy
+  (the Fetch address refused), the farm's model and Classify: every box done, Laya's label kept where it was sure, the
+  model's for the rest, the code counts 30, the chart's footer says who labelled what, no digit in its title and
+  subtitle. Laya 27 then 24 of 30 (gemma4:12b runs), 24 (Qwen3.6).
+- `r1-lol-vibe-a-real-models-three-file-page-runs-in-its-preview` (A25, A29): LOL Vibe asked for a page in three
+  files whose script starts with `console.log('ready')`; the answer's Preview, then beside the chat: tabs HTML, CSS,
+  JavaScript, *ready* in the console (the separate script ran), no error. 4 of 4 on gemma4:12b (9–10 s), 1 of 1 on
+  Qwen3.6 (4.7 s). The clicks inside the page (A25 step 2) are not reached: the preview is a sandboxed frame.
+- `r1-three-templates-run-to-their-end-on-the-farms-model` (A14's last line): Research → problematic, Creative coding,
+  and Analyse a dataset offline (data.gouv.fr sent to a dead port, as k21): every box done, the run bar's generation
+  count right. On Qwen3.6: 69 s (8 generations), 4 s, 19 s.
+
+**Runs:** on farm A (Ollama gemma4:12b with reader and Classify, after the Farm app check): r1 whole **9 passed, A3
+skipped** (Ollama cuts a long prompt itself), plus the page and the templates alone. The templates there took 90 s,
+5 s and **213 s**: the card was full (96.3 of 97.9 GB: production's vLLM and the scratch gemma4:12b at 32k context;
+Ollama read 91 GiB "available" under WDDM), and prompts went at 75 tokens/s (4,669 in 62 s). My setup, not the
+product: farm A and the scratch Ollama stopped at once, the GPU back to 78.2 GB, production healthy. Then a scratch
+farm routing to **production's vLLM** (Qwen3.6, never restarted; the fake Ollama as its host; Classify on, the reader
+off): r1 whole **10 passed, 1 failed, 1 skipped** (the PDF: no reader there).
+
+**Found: Creative coding's sketch fails on the model's own code about one first run in four to ten.** The failure was
+the template's Preview: `createLeaf is not defined (line 12)`, the client saying so with the line and a hint. Ten more
+runs of the template alone on Qwen3.6 (a scenario not kept): 9 ran, 1 failed (`t is not defined (line 23)`); the
+scenario again: failed (`z is not defined (line 43)`). **3 of 13 first runs**, each a name the model used and never
+declared. The template has one generation and no second try. The client does its part (the error and its line); a
+teacher's first Run all still shows a broken sketch. A change (a line in the `write-p5` preset, or the error sent back
+once) is a plan for the owner, not tonight's code. The scenario now counts the sketch's own failure, said with its
+line, as the model's and notes it; every other box must be done (passed on Qwen3.6, the sketch failing that run).
+`chat-lint` clean (298 files).
+
 ## 2026-12-07 (02:33–02:39) — The Farm app's pre-tag check at `26129de`: the release check with the Farm app's own farm as farm B, its window and its refresh (night n° 29)
 
 **Why:** `farm/` holds work people would get since farm-v0.0.59: the gate's own 401 on a farm with a password (the

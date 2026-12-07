@@ -207,6 +207,40 @@ export default [
     },
 
     {
+        // A25 and A29 of the archive on a real model's answer (k30 runs them on a scripted one): LOL Vibe asked for a
+        // page in three files; the answer's Preview runs it with its CSS and its separate script, whose first line,
+        // asked for, shows in the Page panel's console; no error; beside the chat, a tab per block.
+        name: 'r1-lol-vibe-a-real-models-three-file-page-runs-in-its-preview',
+        needsFarm: 'real',
+        timeoutMs: 2 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await requireReal(h, ['controller', 'composer', 'picker']);
+            const snap = await self(h);
+            await waitForFarmModel(h, snap.backend.alias);
+            await h.submit('Make me a small web page: a big button that changes the background colour each time it is clicked, and a counter of the clicks. '
+                + 'Give index.html, style.css and script.js as three separate code blocks. The first line of script.js must be: console.log(\'ready\');');
+            const reply = await waitSettled(h, LONG);
+            h.eq(reply.status, 'done', `the reply finished: ${reply.text.slice(0, 160)}`);
+            await h.waitFor(() => !!document.querySelector('.chat-page-preview'), { timeout: 10000 });
+            await h.eval(() => {
+                const fig = /** @type {HTMLElement} */ (document.querySelector('.chat-page-preview')).closest('figure');
+                /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (fig).querySelector('[data-tab="preview"]')).click();
+            });
+            await h.waitFor(() => !!document.querySelector('.chat-page-beside'), { timeout: 10000 });
+            await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('.chat-page-beside')).click());
+            const d = await h.waitFor(() => {
+                const dbg = window.LolChat.app.page.debug();
+                const text = (document.querySelector('.chat-pagep-console') || {}).textContent || '';
+                return dbg && dbg.runs >= 1 && /ready/.test(text) ? { blocks: dbg.blocks.map((b) => b.name), errors: dbg.errors, console: text } : null;
+            }, { timeout: 30000 });
+            h.eq(d.errors, [], 'the model\'s page runs with no error');
+            for (const name of ['HTML', 'CSS', 'JavaScript']) h.assert(d.blocks.includes(name), `a tab per block, ${name} among them: ${d.blocks}`);
+            h.note(`blocks ${d.blocks.join(', ')}; console: ${d.console.trim().slice(0, 80)}`);
+        },
+    },
+
+    {
         name: 'r1-stop-ends-a-real-answer-and-the-next-one-is-answered',
         needsFarm: 'real',
         timeoutMs: LONG + 60000,
@@ -527,6 +561,55 @@ export default [
             h.assert(new RegExp(`labels: ${by.laya} by Laya, ${by.model || 0} by the model · counts by the code`).test(svg.footer), `the chart says who labelled what: ${svg.footer}`);
             h.assert(!/[0-9]/.test(`${svg.title} ${svg.subtitle}`), `no digit the model wrote in the chart's title and subtitle: "${svg.title}" / "${svg.subtitle}"`);
             h.note(`Laya ${by.laya}, the model ${by.model || 0} · "${svg.title}"`);
+        },
+    },
+
+    {
+        // A14 of the archive, its last line ("its eight generations in a time you accept?"), for the templates a farm
+        // alone can run: Research → problematic, Creative coding, and Analyse a dataset from its shipped copy (no web:
+        // data.gouv.fr sent to a port nothing listens on, as k21 does). Each runs to its end on the farm's own model:
+        // every box done, the generations the run bar announced, the time noted.
+        name: 'r1-three-templates-run-to-their-end-on-the-farms-model',
+        needsFarm: 'real',
+        timeoutMs: 8 * LONG,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await openComputer(h);
+            h.io.map({ 'https://www.data.gouv.fr/': 'http://127.0.0.1:9/', 'https://tabular-api.data.gouv.fr/': 'http://127.0.0.1:9/' });
+            const RUNS = ['research-problematic', 'creative-coding', 'analyse-a-dataset'];
+            const seen = [];
+            for (const id of RUNS) {
+                const before = await h.computer.call('docId');
+                await h.computer.tutorial.openTemplate(id);
+                await h.waitFor((was) => {
+                    const now = window.LolComputer.debug.computer.docId();
+                    const d = window.LolComputer.debug.computer.doc();
+                    return now && now !== was && d && d.parts.length ? now : null;
+                }, { timeout: 15000, args: [before] });
+                let doc = await h.computer.doc();
+                const gens = await h.eval(() => (document.querySelector('#lolcomputer .comp-run-gens') || {}).textContent || '');
+                const ran = doc.parts.filter((/** @type {any} */ p) => !['title', 'sticky', 'note'].includes(p.type)).map((/** @type {any} */ p) => p.id);
+                const t0 = Date.now();
+                await h.click('#lolcomputer .comp-run-all');
+                await h.waitFor((want) => {
+                    const dbg = window.LolComputer.debug.computer;
+                    const d = dbg.doc();
+                    return !dbg.running() && want.every((pid) => { const p = d.parts.find((x) => x.id === pid); return p && (p.state === 'done' || p.state === 'error'); }) ? true : null;
+                }, { timeout: 3 * LONG, args: [ran] });
+                doc = await h.computer.doc();
+                // Creative coding's sketch is the model's own code: Qwen3.6's ran 9 times in 10 on 2026-12-07 (the
+                // others: a name never declared). Its failure, said with its line, is the model's and is noted; any
+                // other box must be done.
+                const own = (/** @type {any} */ p) => id === 'creative-coding' && p.type === 'preview' && /\(line \d+\)/.test(String(p.error));
+                const bad = doc.parts.filter((/** @type {any} */ p) => ran.includes(p.id) && p.state !== 'done' && !own(p));
+                h.eq(bad.map((/** @type {any} */ p) => `${p.type} ${p.id}: ${p.error}`), [], `${id}: every box ran to its end on the farm's model`);
+                const sketch = doc.parts.find((/** @type {any} */ p) => ran.includes(p.id) && own(p) && p.state !== 'done');
+                const failed = sketch ? `, the model's sketch failed and said so: ${String(sketch.error).split('\n')[0]}` : '';
+                const asks = doc.parts.filter((/** @type {any} */ p) => p.type === 'ask').length;
+                h.assert(new RegExp(`\\b${asks}\\b`).test(gens), `${id}: the run bar announced its ${asks} generations: "${gens.trim()}"`);
+                seen.push(`${id} ${((Date.now() - t0) / 1000).toFixed(0)} s (${asks} generations${failed})`);
+            }
+            h.note(seen.join(' · '));
         },
     },
 

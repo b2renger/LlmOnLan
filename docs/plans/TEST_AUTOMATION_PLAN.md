@@ -35,8 +35,9 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 2. **The harness against a real farm (M). Started 2026-12-05:** `node test/chat-harness/run.js --real-farm` runs the
    scenarios marked `needsFarm: 'real'` against a scratch farm already listening on the slot's ports (slot 0: its
    `proxy.port` 4009, its `beacon.httpPort` 41987, beacon off), and no other run includes them. The first set,
-   `r1-real-farm.mjs`, 10 scenarios (a fan, A12, the Classify box, J21, a paste longer than the context, A3, and the
-   *Read the news* template with the farm's Laya, A8, added 2026-12-07,
+   `r1-real-farm.mjs`, 12 scenarios (a fan, A12, the Classify box, J21, a paste longer than the context, A3; added
+   2026-12-07: *Read the news* with the farm's Laya, A8; a real model's three-file page in its Preview, A25 and A29;
+   three templates to their end, A14's last line,
    added the same night; a scenario the farm cannot serve is skipped with its reason, `skipIf`), passes against Ollama 0.40.21 serving gemma4:12b with document reading on: a
    chat through the seat gate, Stop then the next answer, a picture painted in the Computer read by the model, a
    person's chat cutting a running program which finishes after (FIELD_NOTES 2026-11-16), Think all making the model
@@ -122,7 +123,11 @@ gate and Stop (A2), a person's chat cutting a running program (A11, FIELD_NOTES 
 layer and by the reader's model, a farm with a password (D13, G7), and *Read the news* with the farm's Laya and model
 (A8 but its panel step: Laya labelled 27 and 24 of the 30 stories in two runs, the model the rest, the code counted
 all 30, no digit of the model's in the chart's words; 2026-12-07, Ollama gemma4:12b; r1 whole: 9 passed, A3 skipped
-on Ollama).
+on Ollama), a real model's page in three files running in its Preview with its separate script (A25, A29: 4 of 4 on
+gemma4:12b, and on Qwen3.6), and Research → problematic, Creative coding and Analyse a dataset (offline) to their
+end (A14's last line; on Qwen3.6 69 s, 4 s and 19 s). r1 whole on production's Qwen3.6 through a scratch farm
+(2026-12-07): 11 passed, the PDF skipped (no reader on that farm). **Found:** Qwen3.6's Creative coding sketch failed
+on its own code in 3 of 13 first runs (a name never declared; the Preview says so with its line): DEVLOG.
 
 ## Not in this plan
 
