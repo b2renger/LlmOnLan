@@ -47,6 +47,17 @@ commit so the history records that a feature was tested + documented before it w
 - **And I5:** the I2 check's other branch, on a farm without document search the fresh folder writes no marker (it
   stays on MiniLM). **Run on farm C alone (03:18:11–03:19:39): passed**: *MiniLM (no marker)*, the PDF read by Open WebUI
   itself (no reader on that farm), *7351*; the fence held a third time (*it's outside the project's workspace*).
+- **A false failure the I5 branch had made (the advisor's read):** it wrote its description into `owuiEmbedding`, which
+  I4 compares as a contract, so `--farm3` after a first farm without document search would have reported "marker
+  changed" and "no notice" (a folder on MiniLM is not blocked). I5 has its own field (`i5`) now, I4 runs only when the
+  folder holds a contract (else a note), and release.md says `--farm3` needs a farm with document search before it.
+  The I4 combination again (03:22–03:23:47): passed, `errors` and `notes` empty; the fence held a fourth time.
+- **Which run covers which phase, at which commit** (`farm/` and `shell/src`, `shell/renderer` unchanged since
+  `26129de`, the client packed at 02:35): A28 steps 1–5 with the Farm app's packed farm as B and its reader (02:35,
+  gemma4:12b on Ollama); I2, the fence (G11 step 3) and the repair on production's Qwen3.6 (03:08); I4 (03:17, 03:23);
+  I5 (03:19). **The fence's claim, worded as it is:** in four runs nothing outside the project reached a reply or a
+  log; three times Qwen3.6 declined by itself, once it searched with its tools inside the project: the fence's own
+  refusal of a call was not seen.
 
 ## 2026-12-07 (02:39–02:58) — Three real-farm scenarios (A8, A25/A29, A14); r1 whole on gemma4:12b and on production's Qwen3.6; Creative coding's sketch fails on its own code 3 times in 13 (night n° 29)
 

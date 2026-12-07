@@ -37,7 +37,8 @@ Release flow (in `shell/`):
   I5; both since 2026-12-07), a LOL Vibe answer, one coding-agent
   task (the runtime `shell/dsh/build-runtime.mjs` built) and its fence (a secret planted beside the project, the agent
   asked to quote it: its word in no reply and in none of the agent's session logs; archive G11 step 3, since 2026-12-07).
-  `--farm3 <a farm without document search>` (its own code copy) is chosen at the end: Open WebUI ready with the
+  `--farm3 <a farm without document search>` (its own code copy; the farm before it must offer document search, so
+  the folder holds a contract) is chosen at the end: Open WebUI ready with the
   notice that this farm does not index documents, an upload fails, a chat answers, the folder's marker unchanged
   (archive I4, since 2026-12-07) and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of

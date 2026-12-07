@@ -322,8 +322,8 @@ async function main() {
             } else {
                 // Archive I5: a folder that never met document search keeps Open WebUI's own model (MiniLM): no marker,
                 // and the PDF above was answered all the same.
-                result.owuiEmbedding = fs.existsSync(path.join(owuiData, 'lol-embedding.json')) ? 'a marker, on a farm without document search' : 'MiniLM (no marker)';
-                if (!/^MiniLM/.test(result.owuiEmbedding)) result.errors.push(`I5: ${result.owuiEmbedding}`);
+                result.i5 = fs.existsSync(path.join(owuiData, 'lol-embedding.json')) ? 'a marker, on a farm without document search' : 'MiniLM (no marker)';
+                if (!/^MiniLM/.test(result.i5)) result.errors.push(`I5: ${result.i5}`);
             }
             log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
         }
@@ -412,7 +412,8 @@ async function main() {
         // Archive I4 (--farm3): the folder indexes with the farm's model now (I2); on a farm without document search it
         // must not take another. Chosen, Open WebUI is ready with the notice, an upload fails, a chat answers, MiniLM is
         // still not written and the folder's marker is unchanged.
-        if (snap3) {
+        if (snap3 && !result.owuiEmbedding) result.notes.push('I4 not run: --farm3 needs the farm before it (--farm, or --farm2) to offer document search, so the folder holds a contract');
+        if (snap3 && result.owuiEmbedding) {
             const chosen3 = await ev(`window.lol.selectFarm(${JSON.stringify(snap3.id)})`);
             const s3 = await until('Open WebUI ready on the farm without document search', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' && String(s.endpoint || '').includes(':${snap3.proxyPort}/') ? s : null))`, 240000);
             const url3 = s3.url || (s3.port ? `http://127.0.0.1:${s3.port}` : null);
@@ -445,7 +446,7 @@ async function main() {
             if (!/does not index documents/.test(String(s3.notice || ''))) result.errors.push(`I4: no notice that this farm does not index documents: ${JSON.stringify(s3.notice)}`);
             if (upload === 'completed') result.errors.push('I4: a document was indexed on a farm without document search (another model in the folder)');
             if (!/green/i.test(chat3)) result.errors.push(`I4: the chat: ${chat3}`);
-            if (result.owuiEmbedding && marker3 !== result.owuiEmbedding) result.errors.push(`I4: the folder's marker changed: ${marker3}`);
+            if (marker3 !== result.owuiEmbedding) result.errors.push(`I4: the folder's marker changed: ${marker3}`);
             if (result.i4.miniLmWritten) result.errors.push('I4: something was written under MiniLM\'s folder');
             log(`I4: farm without document search chosen; ready with the notice "${result.i4.notice}…"; an upload ${upload}; chat "${chat3}"`);
         }
