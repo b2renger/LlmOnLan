@@ -1616,6 +1616,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   Open WebUI sends the text of each piece of a document (about 1000 characters) and of each search; the vectors go
   back and are kept on the laptop, in its data folder. **The farm keeps nothing:** no text, no vector, and its log
   holds token counts only (llama-server's default log level; the farm's log also drops its three lines per text).
+  Checked end to end by `test/nothing-kept.real.js` (below).
   `"embed": { "enabled": "auto", "port": 8894 }` — `"auto"` = on when this computer has an NVIDIA GPU and llama.cpp
   can run here, else off; `true`/`false` decide for good, and the panel's Plugins switch writes one of them.
   - **One model per LOL release**, in the code (`src/embed.js`): **EmbeddingGemma 2**, ggml-org's BF16 conversion of
@@ -1876,6 +1877,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 npm test                      # unit tests for config, LiteLLM generation, snapshot, helpers
 node test/litellm-cancel.js   # does a person's Stop reach the engine? and thinking off? (starts a real LiteLLM, ~30 s)
 LOL_VLLM_FAKE=1 node test/vllm-lifecycle.js   # vLLM run by the farm, end to end with a fake vLLM (inside WSL on Windows): a few minutes, no GPU
+LOL_REAL=1 node test/nothing-kept.real.js      # nothing stays on the farm: a made-up word through the gate, the reader, document search
+                                               # and Classify, then searched for in every file written since (a few minutes, ~1 GB of GPU)
 bash vllm/test_scripts.sh     # the vLLM scripts with the fake (Linux; Windows: wsl -d Ubuntu --cd <repo>\farm\vllm -e bash ./test_scripts.sh)
 ```
 

@@ -9,6 +9,62 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-07 (02:10–02:18) — Nothing stays on the farm, by script (I3, I7); document search's per-text log lines found back and fixed (night n° 29)
+
+**Why:** night n° 28's objective was blocked (no vLLM release serves Qwen4: v0.35.0rc2 lacks
+`Qwen4MoeForConditionalGeneration`; TOOL_UPDATES_2026-12-07), and the answers it waited on took their defaults. So
+plans ▸ 1. Now item 2: TEST_AUTOMATION_PLAN step 2, the two tests its triage marked "the farm side, by script". I3
+(★, privacy) asks whether a farm keeps any trace of a person's text; I7 whether ten uploads at once are each read
+with no log line per piece of text.
+
+**What:** `farm/test/nothing-kept.real.js` (opt-in, `LOL_REAL=1`). A real `lol up` from a scratch folder (ports
+4320–4329 and 8920–8926, beacon off, `vllm.root` a scratch path so production's vLLM is never in reach), the fake
+Ollama as engine and as the reader's vision model (two knobs added to `test/fake-ollama.js`: a delay, and "fake page
+text" for a request with pictures), the real gate, LiteLLM, reader, document search (EmbeddingGemma 2 on b12774) and
+Classify. A word made up at run time (letters only; never printed or written but in the two planted copies) goes
+through:
+- two chats through the gate (one streamed);
+- the reader: a text file, a text-layer PDF, a .docx whose file name carries the word, a two-page scanned PDF, a PNG,
+  and a four-page scanned PDF the client leaves after the first page;
+- document search (a piece and a search), Classify (two headlines);
+- ten uploads and ten searches of 8 pieces at once (I7).
+
+Each input carries the word as bytes a search finds in a kept copy (uncompressed PDFs with it in their title, a
+stored .docx, a PNG text chunk); checked before the run with a throwaway word. After each upload the reader's work
+folder must be empty while the farm still runs (its start and stop empty it too, which would hide a leak). Then every
+file written since the start under the scratch folder, `farm/`, the temp folder, `%APPDATA%`, `%LOCALAPPDATA%` and
+`~/.cache` is searched for the word (UTF-8, UTF-16, upper case), while the farm runs and after `lol down`; two planted
+copies (UTF-8 and UTF-16) must be found, and nothing else.
+
+**Run 1 (02:10–02:13), 25 passed, 3 failed:**
+- **No leak.** The only files with the word were the two planted copies; they were counted twice because the
+  search met them under a short (ATELIE~1) and a long name. The script's fault: every path is now resolved with
+  `fs.realpathSync.native`.
+- **A finding: document search writes a log line per piece of text.** 82 `[embed] … slot select: … selected slot by
+  LRU` lines for 80 pieces (no text in them: slot ids and counts). The farm drops llama-server's three per-text lines
+  with the plugin's `logSkip` (`/ slot +(get_availabl|launch_slot_|release): /`), but llama.cpp b12774 (the pin since
+  farm-v0.0.57) names the first one `select`, and `log.childPrefix` cut each data chunk on newlines with no carry:
+  a line split between two chunks became two half-lines (`0.33.858.712 I ` then `slot launch_slot_: …`) that the
+  pattern could not match. On a class's uploads that is thousands of lines in the Farm app's `farm.log`. Not checked:
+  whether b12377 wrote the same name.
+- **Fixed:** `logSkip` also matches `select`; `childPrefix` joins a stream's Buffer chunks into whole lines (a string
+  is still taken as whole lines, as vllm.js's `onLine` sends them; a last line with no newline is written once its
+  stream is quiet for 250 ms). Two unit tests, each failing without its fix (mutation-checked): b12774's line in the
+  `logSkip` list, and a line cut across chunks skipped whole, a warning kept, a last line flushed, strings at once.
+- I7's check was mine to fix too: it asked for one line per upload, but the reader writes two per document by design
+  (its request line, and `document: N page(s) → … · N chars`, no text). Now as I7 words it: the reader at most two
+  per upload, document search fewer lines than requests (none per piece).
+
+**Run 2 (02:15–02:17): 29 passed, 0 failed, 76 s.** The scan read 57 files written since the start while the farm
+ran and 67 after `lol down` (two held open by other programs, outside the farm, not read); the word only in the two
+planted copies. I7: ten uploads answered in 36 ms at most, the vectors in 221 ms; 21 log lines meanwhile, 20 the
+reader's, 0 document search's. The client left half-way: `the client left; stopped after 1 of 4 page(s)`, the work
+folder empty again. Nothing of the test left running; production's farm (vLLM, its document search on 8894)
+untouched.
+
+**Not covered:** speech to text (audio), web search (off), the engine's own log (a fake here); a laptop's side (Open
+WebUI's upload path) is the release check's. The farm suite passes with the change: 321 (on Electron's Node, exit 0).
+
 ## 2026-12-06 (05:08–05:10) — J16 at 64k: 48 people through production's seat gate, then 50 (night n° 28)
 
 Production as it stands (vLLM, Qwen3.6 NVFP4, 64k, Automatic 48, Balanced; your client connected and idle), every

@@ -134,7 +134,8 @@ const DESCRIPTORS = [
         id: 'embed', label: 'Document search', logPrefix: 'embed', configKey: 'embed', healthKey: 'embedUp', runsOn: 'farm',
         // llama-server writes three lines per text (its slot taking it, a token count, releasing it): 600 lines for a
         // 50-page document. The farm's log keeps its other lines (start, warnings, errors); none of them holds a text.
-        logSkip: / slot +(get_availabl|launch_slot_|release): /,
+        // b12774 names the first one `select` (it was `get_availabl`): test/nothing-kept.real.js counts them.
+        logSkip: / slot +(get_availabl|select|launch_slot_|release): /,
         early: (c) => embed.ready(c),
         late: (c) => !embed.ready(c),
         // Not on disk: turned on from the panel, it installs as a job with its bar (review 2026-11-29 L5).

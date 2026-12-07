@@ -4,6 +4,8 @@
 //   reply, streamed as NDJSON or not: what LiteLLM's ollama_chat/ asks when the farm falls back to Ollama).
 // `requests` keeps one line per call ("POST /api/generate unload fake-ollama:1b"), for the test to read.
 // /api/pull streams a download's progress for `knobs.pullMs` (a test sets it), then succeeds.
+// /api/generate with `images` (the reader's vision OCR, test/nothing-kept.real.js) answers "fake page text" after
+// `knobs.generateMs`, and is recorded as "POST /api/generate images".
 //   node test/fake-ollama.js [port]   (standalone)
 
 const http = require('http');
@@ -11,7 +13,7 @@ const http = require('http');
 function startFakeOllama(port, { models = ['fake-ollama:1b'], loaded = models.slice(0, 1) } = {}) {
     const inVram = new Set(loaded);
     const requests = [];
-    const knobs = { pullMs: 3000 };
+    const knobs = { pullMs: 3000, generateMs: 0 };
     const server = http.createServer((req, res) => {
         let raw = '';
         req.on('data', (c) => { raw += c; });
@@ -20,13 +22,15 @@ function startFakeOllama(port, { models = ['fake-ollama:1b'], loaded = models.sl
             try { j = JSON.parse(raw || '{}'); } catch { /* not JSON */ }
             const p = (req.url || '').split('?')[0];
             const send = (o, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
-            requests.push(`${req.method} ${p}${p === '/api/generate' && j.keep_alive === 0 ? ` unload ${j.model}` : ''}`);
+            const seen = Array.isArray(j.images) && j.images.length > 0;
+            requests.push(`${req.method} ${p}${p === '/api/generate' && j.keep_alive === 0 ? ` unload ${j.model}` : ''}${p === '/api/generate' && seen ? ' images' : ''}`);
             if (p === '/api/version') return send({ version: '0.34.0-fake' });
             if (p === '/api/tags') return send({ models: models.map((name) => ({ name, model: name, size: 1e9, details: { family: 'fake', parameter_size: '1B' } })) });
             if (p === '/api/ps') return send({ models: [...inVram].map((name) => ({ name, model: name, size: 1e9, size_vram: 1e9 })) });
             if (p === '/api/show') return send({ model_info: { 'general.architecture': 'fake', 'fake.context_length': 8192 }, details: { family: 'fake' }, capabilities: ['completion'] });
             if (p === '/api/generate') {
                 if (j.keep_alive === 0) inVram.delete(j.model); else inVram.add(j.model);
+                if (seen) return setTimeout(() => send({ model: j.model, response: 'fake page text', done: true }), knobs.generateMs);
                 return send({ model: j.model, response: '', done: true });
             }
             if (p === '/api/chat') {

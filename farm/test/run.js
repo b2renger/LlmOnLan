@@ -2951,7 +2951,8 @@ test('document search: one pinned model, its contract, and llama-server run with
     assert.ok(!args.some((a) => /api-key|slot-save|log-prompts|metrics|props/.test(a)), 'no key in the process list, no saved slots, no prompt log, no extra endpoints');
     // The farm's log drops llama-server's three lines per text (600 for a 50-page document), keeps the rest.
     const skip = makeServices().find((s) => s.id === 'embed').desc.logSkip;
-    for (const l of ['0.52.781.843 I slot launch_slot_: id  6 | task 2 | processing task, is_child = 0', '0.01.839.068 I slot      release: id  7 | task 0 | stop processing: n_tokens = 19, truncated = 0', '0.52.781.833 I slot get_availabl: id  6 | task -1 | selected slot by LRU, t_last = -1']) assert.ok(skip.test(l), l);
+    for (const l of ['0.52.781.843 I slot launch_slot_: id  6 | task 2 | processing task, is_child = 0', '0.01.839.068 I slot      release: id  7 | task 0 | stop processing: n_tokens = 19, truncated = 0', '0.52.781.833 I slot get_availabl: id  6 | task -1 | selected slot by LRU, t_last = -1',
+        '0.33.885.939 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = 33294569']) assert.ok(skip.test(l), l);   // b12774's name (2026-12-07)
     for (const l of ['0.04.676.281 E srv    send_error: task id = 10, error: input (3209 tokens) is too large to process. increase the physical batch size (current batch size: 2048)', '0.02.164.612 I srv  llama_server: listening on http://127.0.0.1:18894']) assert.ok(!skip.test(l), l);
     // SearXNG logs an engine's HTTP error with the URL it asked, the person's search inside: the farm keeps no query.
     const sx = makeServices().find((s) => s.id === 'websearch').desc.logSkip;
@@ -2971,6 +2972,28 @@ test('document search: one pinned model, its contract, and llama-server run with
     c.llamacpp.binDir = path.join(os.tmpdir(), 'my-llama');
     embedMod.spawnEmbed(c, { key: 'kk' }, (cmd) => { calls.push({ cmd }); return { pid: null, on() {} }; });
     assert.equal(calls[1].cmd, path.join(os.tmpdir(), 'my-llama', process.platform === 'win32' ? 'llama-server.exe' : 'llama-server'), 'or the folder a developer chose');
+});
+
+test('the farm\'s log: a child\'s line cut between two chunks is one line, so its skip pattern sees it whole (2026-12-07)', async () => {
+    // test/nothing-kept.real.js found document search's per-text lines in the log: llama-server's lines arrived cut in
+    // two, and neither half matched the plugin's logSkip.
+    const log = require('../src/log');
+    const out = []; const orig = console.log;
+    console.log = (s) => out.push(String(s).replace(/\x1b\[[0-9;]*m/g, ''));
+    try {
+        const fwd = log.childPrefix('embed', / slot +(select|launch_slot_): /);
+        fwd(Buffer.from('0.33.858.712 I '));
+        fwd(Buffer.from('slot launch_slot_: id  5 | task 7 | processing task\r\n0.33.858.713 I slot       sel'));
+        fwd(Buffer.from('ect: id  6 | task -1 | selected slot by LRU\nW srv load_model: a warning\n'));
+        assert.deepEqual(out, ['[embed] W srv load_model: a warning'], 'the two cut lines skipped whole, the warning kept');
+        fwd(Buffer.from('E a last line with no newline'));
+        assert.equal(out.length, 1, 'a line with no newline yet waits for the rest');
+        await new Promise((r) => setTimeout(r, 400));
+        assert.deepEqual(out.slice(1), ['[embed] E a last line with no newline'], 'and is written once its stream is quiet');
+        const lines = log.childPrefix('vllm');
+        lines('one whole line'); lines('another');
+        assert.deepEqual(out.slice(2), ['[vllm] one whole line', '[vllm] another'], 'a string is whole lines, written at once (vllm.js onLine)');
+    } finally { console.log = orig; }
 });
 
 test('document search: available only from a llama.cpp that knows the model; automatic = on with an NVIDIA GPU', () => {

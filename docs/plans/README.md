@@ -72,7 +72,8 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    opt-in real tests in `farm-app/test/`) and 5, and planned step 6 ([UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md),
    **approved 2026-12-05 for Windows Sandbox**; its run waits on the owner turning the feature on). The release
    check in its final form passed in one run (**done 2026-12-06**, night n° 28: A28 steps 1–7, the packaged farm with
-   its reader). Next: step 6 prepared up to the sandbox, then step 4's paths that download, each
+   its reader). Step 2's farm side by script, I3 and I7 (**done 2026-12-07**, night n° 29: `farm/test/nothing-kept.real.js`;
+   it found document search's per-text log lines back since llama.cpp b12774, fixed). Next: step 6 prepared up to the sandbox, then step 4's paths that download, each
    with the owner's yes. *Done when:* (step 1) the table is in the plan, and HUMAN_TESTS ▸ *Later*
    matches its *human* rows; (step 2) a named set of scenarios passes against a scratch farm, in the harness's own run.
 3. Then *2. Next*'s approvals of 2026-12-05 15:02 (the dev LiteLLM, JUSTIFICATION_PLAN step 1; those of 2026-12-04

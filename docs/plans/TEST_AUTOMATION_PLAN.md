@@ -49,6 +49,13 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    (`127.0.0.1:8100`, *operator-run: this farm routes to it, never restarts it*), its own gate, reader and Classify:
    `r1` **9 of 9** in 74 s, then with `proxy.masterKey` `harness-pw` `r2` **2 of 2** (DEVLOG). A way to run the real
    scenarios on production's model without stopping it.
+   **The farm side by script, 2026-12-07** (night n° 29): `farm/test/nothing-kept.real.js` (`LOL_REAL=1`), a real
+   `lol up` from a scratch folder with the fake Ollama as its engine, the real gate, LiteLLM, reader, document search
+   and Classify. A word made up at run time goes through two chats, six uploads (one the client leaves half-way),
+   document search and Classify, and ten uploads and ten searches at once; then every file written since the start
+   (the scratch folder, `farm/`, the temp folder, `%APPDATA%`, `%LOCALAPPDATA%`, `~/.cache`) is searched for it, while
+   the farm runs and after `lol down`, a planted copy proving the search finds it (I3, I7). It found document
+   search's per-text log lines back in the log since llama.cpp b12774 (82 for 80 pieces): fixed, the same night.
 
 3. **A release check a session runs before each tag (M). Started 2026-12-05:** `shell/test/release-check/run.js` (the
    packaged client, a sealed scratch profile, a scratch farm: Open WebUI ready, a chat in it and a PDF it hands to the
@@ -92,8 +99,8 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 
 | Verdict | Tests |
 |---|---|
-| **covered** (6) | A24 (`k29-usage-a-reply-and-a-run-are-counted-and-no-words-reach-the-report`, `usage.test.mjs`); A26 (the Think all wire: `ask.test.mjs` *the think box*, `computer-s2`; passed 2026-11-16); J7 (farm: *seat gate: forwards only the routes the farm serves*); O4 (farm: *storage: the folder is the source of truth*, *a .gguf by path is used where it is*, *a model folder by path anywhere in its Linux*); Q1 (farm: *presets: the picks for an RTX PRO 6000 with vLLM*, *presets: the dry run lists exactly what changes*); Q6 (farm: *presets: a setting changed by hand after Apply marks the preset changed*) |
-| **step 2**, the harness on a scratch farm (32) | A2, A3, A4, A7, A8, A9, A10, A11, A12, A14, A15, A16, A22, A25, A29; D3, D13, D14, D16, D17, F3; G2, G4, G5, G6, G7, G8, G10, G12, G13; I3, I7 (the farm side, by script) |
+| **covered** (8) | A24 (`k29-usage-a-reply-and-a-run-are-counted-and-no-words-reach-the-report`, `usage.test.mjs`); A26 (the Think all wire: `ask.test.mjs` *the think box*, `computer-s2`; passed 2026-11-16); J7 (farm: *seat gate: forwards only the routes the farm serves*); O4 (farm: *storage: the folder is the source of truth*, *a .gguf by path is used where it is*, *a model folder by path anywhere in its Linux*); Q1 (farm: *presets: the picks for an RTX PRO 6000 with vLLM*, *presets: the dry run lists exactly what changes*); Q6 (farm: *presets: a setting changed by hand after Apply marks the preset changed*); I3 and I7, the farm side (`farm/test/nothing-kept.real.js`, opt-in, a real farm: passed 2026-12-07) |
+| **step 2**, the harness on a scratch farm (30) | A2, A3, A4, A7, A8, A9, A10, A11, A12, A14, A15, A16, A22, A25, A29; D3, D13, D14, D16, D17, F3; G2, G4, G5, G6, G7, G8, G10, G12, G13 |
 | **step 3**, the packaged client and farm (26) | A1, A5, A27, A31; B2; C2, C3, C4, C5, C7; D4, D5, D11; G1, G3, G11; I1, I2, I4, I5; J6, J8; K4, K12, K13; Q3 |
 | **step 4**, the Farm app with a scratch `userData` (19) | J5, J18, J20, J22, J23, J24; K1, K2, K3, K10, K11, K14, K16, K17; N1, N2, N3, N4; O5 |
 | **step 5**, vLLM on a trial root (18) | A33, A34; J1, J2, J3, J9, J10, J14, J15, J17, J21; K8, K9, K15; P1; Q2, Q5, Q5 step 3 (the Q tests on a scratch farm with production's model, not on production) |
