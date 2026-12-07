@@ -12,6 +12,11 @@ does its part: the box says the error, its line, and a hint (*add "let createLea
 model's instruction already says it (`strings/computer-gen.en.mjs` `genSystemP5`, rule 4: *Declare every variable with
 let or const.*). On gemma4:12b the template ran 2 of 2 tonight (too few to say more).
 
+**The baseline, 30 runs** (03:00, the plan's own measure, a scenario not kept): **26 of 30 ran**; the 4 failures were
+`t is not defined (line 7)`, `seed is not defined (line 48)`, `c.get is not a function (line 73)` and `Unexpected
+token ':' (line 16)`. Two are undeclared names, one a call on the wrong kind of value, one a syntax error: a sharper
+line about declaring names would reach half of them at most. Tonight in all: **7 of 43 first runs failed (16 %)**.
+
 A teacher's first *Run all* on that template shows a broken sketch about one time in four to ten. The same can happen
 to every box whose code a model writes (`write-three`, `write-svg`, `write-html`, LOL Vibe's page): not measured.
 
@@ -30,7 +35,7 @@ to every box whose code a model writes (`write-three`, `write-svg`, `write-html`
 
 Written before any run, as JUSTIFICATION_PLAN's were: Creative coding run 30 times on production's model through a
 scratch farm (the harness's `--real-farm`, a scenario kept for it), before and after, alone on the GPU. Kept if the
-first-run failures fall from the baseline (about 3 in 13 tonight) to at most 1 in 30, with no sketch slower than 2
+first-run failures fall from the baseline (4 in 30) to at most 1 in 30, with no sketch slower than 2
 generations. The same 30 on gemma4:12b, the Ollama default, for the record.
 
 ## Not in this plan
