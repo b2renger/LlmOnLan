@@ -322,6 +322,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (11:42).** [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md): **"1 yes 2 Try to fix the
+  errors, build it"**. The plan is approved, its privacy reading included (nothing new leaves the computer;
+  `privacy.md` unchanged); the button reads **Try to fix the errors**.
 - **2026-12-08, the chat (11:28).** A LOL Vibe page's errors after a reply (the session's proposal: a hidden run of the
   page, its errors sent back to the agent once): **"This is good … but the user must be in the loop: 'there were
   errors' and a button 'try to fix error(s)' or something like that to let the user rerun."** Nothing goes back to

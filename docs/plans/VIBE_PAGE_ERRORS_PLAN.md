@@ -1,6 +1,7 @@
 # VIBE_PAGE_ERRORS_PLAN: a LOL Vibe page's errors, shown after a reply, fixed on a click
 
-**Status: proposed, 2026-12-08 (by day). Waits for the owner's approval.** From the owner's direction of 11:28
+**Status: approved by the owner, 2026-12-08** (the chat, 11:42: "1 yes 2 Try to fix the errors, build it";
+DECISIONS). Proposed the same day, from the owner's direction of 11:28
 (DECISIONS): the page is checked after the agent's reply, and **the person stays in the loop**: *"there were errors"*
 and a button to send them to the agent. Nothing goes back to the agent by itself.
 
@@ -31,7 +32,7 @@ single `.html` the turn changed (otherwise nothing is checked; main does not kno
 - **The page has errors, under the reply:**
   - a note: *"The page shows 2 errors when it runs:"*;
   - each error on one line, with its file and line, at most five, then *"and 3 more"*;
-  - a button, **Fix the errors** (question 2).
+  - a button, **Try to fix the errors** (the owner's label).
 - **The page loads code from the internet** (a `<script src>`, a module or a worker from another address, such as
   three.js from jsDelivr): one line, *"This page loads code from the internet (cdn.jsdelivr.net): it was not checked."*
   No error list and no button.
@@ -146,4 +147,4 @@ single `.html` the turn changed (otherwise nothing is checked; main does not kno
 
    Recommended: yes. *Default if no answer:* nothing built; the bench's "draws" check (tests, approved in advance) is
    built anyway, as the shared collector.
-2. **The button's label:** **Fix the errors** (recommended), or one of yours. *Default if no answer:* "Fix the errors".
+2. **The button's label:** **Try to fix the errors** (recommended), or one of yours. *Default if no answer:* "Fix the errors".
