@@ -15,7 +15,9 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`):
+**On `main` since, not released** (`git log origin/main..main`; **since 2026-12-08 10:50:50 `origin/main` is at
+`63f9562`**, moved by a push of `main` from the owner's checkout that was not a session's: no tag, no CI run. Until the
+next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log farm-v0.0.62..main -- farm/ farm-app/`):
 - **The coding agent's `shader-art` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md) step 1, by day
   2026-12-08): built and measured in three rounds on the farm's Qwen3.6; kept by its rule in the third (the owner's
   go): it fires on every shader request and never on a CSS gradient, no failure comes from the skill, and the pages

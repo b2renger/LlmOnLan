@@ -273,7 +273,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   ≤ 10 KB, since the fence refuses reading the skills folder, measured with and without on the agent bench (which
   records `skill` calls). **S** each. LOL Vibe. **Step 1 done by day 2026-12-08:** `shader-art` kept in its third round (the
   owner's go; RESULTS ▸ *LOL Vibe's shader-art skill*). Next: step 2, `threejs`, whose plan first writes how three.js
-  goes with the project's code (the owner's question 1 answer).
+  goes with the project's code (the owner's question 1 answer). A gap seen in round 3, not built: the trimmed library
+  has no `vec2` hash (gokayfem's has `hash22`); one run used `hash12` as one.
 
 ## 2. Next — the most value for the office
 
