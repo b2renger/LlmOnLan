@@ -55,6 +55,14 @@ commit so the history records that a feature was tested + documented before it w
       the farm's.
     - Checked again: the farm suite 323 on Node 26.13 and on the Farm app's, the Farm app 18; the dummy proof (left
       alone, alive); the live record (all six the farm's, `unsure` false).
+  - *H1's sibling inside one boot (02:58, by reading):* `lol up` keeps the numbers of the Ollama it started in
+    `oll.spawnedPids` for its whole run, with no exit listener, and both of its shutdowns (a signal, LiteLLM's exit after
+    `lol down`) killed them by number: an Ollama that died hours before left its number to whatever came next. Both now
+    kill only while `isOllamaProcess` (the command-line rule, M1) says it is still an `ollama … serve`; the live
+    farm's own wrapper reads as one (10268, read only), so a normal stop is unchanged. The services' numbers clear on
+    exit (`registry.js` `get pid()`), llama.cpp's too (`llamacppChild = null`), and the client's children are cleared
+    on exit (`sidecar.ts` `onChildExit`, `mcpoSupervisor.ts`, `studio.ts` `rt = null`): no other kill by a held number.
+    Farm suite 323.
 - **M1, medium: the farm did not recognise its own Ollama on Windows.** It starts `ollama serve` through a shell
   (`up.js` `spawnLocalOllama`, `shell: true`), so the number it records is `cmd.exe /d /s /c "ollama serve"` (the live
   record: pid 10268); `isOllamaProcess` matched the program's *name*: `false` for the live wrapper (read-only check).

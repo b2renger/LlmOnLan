@@ -37,7 +37,10 @@ zip is a download).
   program's command line names the farm's folder (or the config's `llamacpp.binDir`), or says `ollama … serve` for
   `ollamaPids`; read in one PowerShell call told to write UTF-8 (`/proc` on Linux, `ps` on macOS); the live ones left
   alone are named in the log; a reader that fails leaves everything and says so, and `lol up` still refuses over a live
-  LiteLLM number then.
+  LiteLLM number then. Its sibling inside one boot: `lol up` kept the numbers of the Ollama it started for its whole
+  run (no exit listener) and killed them by number at its shutdown; now only while `isOllamaProcess` says the number
+  is still an `ollama … serve` (by reading; the live wrapper reads as one). No other kill by a held number remains:
+  the plugins' and llama.cpp's numbers clear on exit, and so do the client's children.
 - *Checked:* the proof again (the dummy left alone, named); unit tests in both suites (own, a person's editor,
   unreadable, a folder that only begins like the farm's, gone, Ollama through cmd.exe, the Ollama app's tray, an
   operator's llama.cpp folder, a failed reader); an accented farm folder (`C:\Users\Élève\…` came back `�l�ve` before the

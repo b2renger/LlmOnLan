@@ -42,7 +42,7 @@ const { startSelfServer } = require('../selfServer');
 const { holdPort, answers: portAnswers } = require('../net');
 const { createSeats, createGateStats, startSeatGate } = require('../seats');
 const {
-    readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime,
+    readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, isOllamaProcess,
 } = require('../proc');
 
 const LOCAL_RX = /^(127\.0\.0\.1|localhost|::1|0\.0\.0\.0)$/i;
@@ -2264,7 +2264,9 @@ async function run(args) {
         await killTree(child.pid);
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
         if (llamacppChild && llamacppChild.pid) await killTree(llamacppChild.pid);
-        for (const pid of oll.spawnedPids) await killTree(pid);
+        // The Ollama this run started: no exit listener drops its number, so one that died hours ago may name another
+        // program by now (review n° 30, H1's rule): killed only while its command line still says `ollama … serve`.
+        for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);
         // vLLM is stopped on purpose here (Ctrl-C, SIGTERM): only a crash leaves it for the next farm to adopt.
         const vllmDl = () => { const d = jobs.downloading(); return !!(d && (d.kind === 'install' || d.kind === 'download')); };
         if (vllmTarget && (engineOf(config) === 'vllm' || vllmDl())) {
@@ -2301,7 +2303,7 @@ async function run(args) {
         if (intentional) { log.plain(''); log.ok('Farm stopped (via `lol down`).'); }
         else { log.err(`LiteLLM exited unexpectedly (code ${code}). Shutting down the farm.`); clearRuntime(); }
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
-        for (const pid of oll.spawnedPids) await killTree(pid);
+        for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);   // as above (H1's rule)
         process.exit(intentional ? 0 : (code || 1));
     };
     // Bind the exit handler capturing the SPECIFIC child instance (`c`), so onProxyExit's
