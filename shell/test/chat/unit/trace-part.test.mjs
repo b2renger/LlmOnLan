@@ -133,6 +133,9 @@ export default (test) => {
     assert.equal(e.reason, 'invalid');
     e = await fails({ inputs: [image], app: app({ present: true, trace: null }) });
     assert.equal(e.message, t('parts.traceNoTracer'));
+    // Switched on in the panel but not running (no room on the GPU, HUMAN_TESTS T1): said as such, not "not offered".
+    e = await fails({ inputs: [image], app: app({ present: true, trace: null, traceOn: true }) });
+    assert.equal(e.message, t('parts.traceNotRunning'));
     e = await fails({ inputs: [image], app: app({ present: false }) });
     assert.equal(e.message, t('parts.traceNoFarm'));
     const busy = fakeFetch(() => ({ status: 429, json: { error: 'busy' } }));

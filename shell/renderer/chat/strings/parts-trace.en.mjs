@@ -16,6 +16,8 @@ registerStrings('parts', {
   traceUnreadable: 'This picture could not be read.',
   traceNoFarm: 'Tracing needs a farm: connect to one first.',
   traceNoTracer: 'The farm offers no SVG tracer right now: its operator turns on “SVG tracer” in the farm panel (Plugins).',
+  // HUMAN_TESTS T1 (the owner, 2026-12-08): switched on in the panel but not running (most often no room on the GPU).
+  traceNotRunning: 'The farm’s SVG tracer is switched on but not running: most often the GPU had no room for it. Its operator sees why in the farm panel; restarting the farm makes room.',
   traceSending: 'Sending the picture to the farm…',
   traceWaiting: 'Waiting for the farm: {n} ahead of this one.',
   traceDrawing: 'The farm is drawing: {n} tokens so far.',

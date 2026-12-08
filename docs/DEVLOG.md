@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (12:00–12:04, by day) — HUMAN_TESTS T1's finding: the SVG tracer switched on but not started; the Trace box said "not offered"
+
+- **The owner's note** (T1): *"Not OK, even if the svg tracer is on: the farm offers no svg tracer"*. Read only on
+  production: `/lol/self` `plugins.svg` = `{enabled: true, healthy: false}`, `svg: null`; `farm.log` 11:49:15 *"The SVG
+  tracer did not start: the GPU has 17.3 GB free; the SVG tracer needs about 10 GB, beside document reading's 9 GB and
+  the farm's safety margin (7.6 GB). Restart the farm to make room …"* (`farm/src/svg.js:325`). Not the session's doing:
+  the scratch farm was stopped then (it never loads a model), and the page check's windows hold a few hundred MB at most.
+- **The client's part, fixed** (a reproduced misstatement, approved in advance): the farm model keeps `traceOn` from
+  `plugins.svg.enabled` (`net/farm.mjs`), and the Trace box says *"switched on but not running: most often the GPU had no
+  room for it … restarting the farm makes room"* instead of *"offers no SVG tracer"*. Tests: `farm.test.mjs` (the real
+  /lol/self shape), `trace-part.test.mjs`; lint 0. Restarting production is the owner's (HUMAN_TESTS T1).
+- **The owner's other results, 2026-12-08:** T5 (v0.2.27's update) OK, T2 OK, T4 (the Spark on vLLM) OK; **T3 not OK**:
+  *"does not work in lol vibe but works on owui and computer"* (a picture pasted in a project chat).
+
 ## 2026-12-08 (11:42–, by day) — VIBE_PAGE_ERRORS_PLAN built: a LOL Vibe page's errors under the reply, "Try to fix the errors" on a click
 
 The owner at 11:42: "1 yes 2 Try to fix the errors, build it" (DECISIONS).

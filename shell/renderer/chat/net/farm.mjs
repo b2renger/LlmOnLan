@@ -99,6 +99,9 @@ export function capsFromBridge(bridge) {
     stt: b && b.stt && b.stt.url ? { url: b.stt.url, key: b.stt.key || null } : null,
     // SVG_TRACE_PLAN: the farm's SVG tracer (Unlimited-SVG) for the Trace box.
     trace: b && b.svg && b.svg.url ? { url: b.svg.url, key: b.svg.key || null } : null,
+    // Switched on by the farm's operator, whether or not it runs (/lol/self plugins.svg.enabled): the Trace box says
+    // "on but not running" rather than "not offered" (HUMAN_TESTS T1, 2026-12-08).
+    traceOn: !!(b && b.plugins && b.plugins.svg && b.plugins.svg.enabled === true),
     // P3b: the farm's message bus (MQTT · WebSocket · OSC); the Computer talks to its WebSocket hub.
     bus: b && b.bus && b.bus.ws ? { ws: b.bus.ws, mqtt: b.bus.mqtt || null, osc: b.bus.osc || null, auth: !!b.bus.auth } : null,
   });

@@ -116,7 +116,7 @@ export const tracePart = /** @type {any} */ ({
     if (!pic) throw partFail(t('parts.traceUnreadable'), 'invalid');
     const farm = input.app && input.app.farm && typeof input.app.farm.get === 'function' ? input.app.farm.get() : null;
     const svc = farm && farm.trace && farm.trace.url ? farm.trace : null;
-    if (!svc) throw partFail(farm && farm.present ? t('parts.traceNoTracer') : t('parts.traceNoFarm'), 'part');
+    if (!svc) throw partFail(!(farm && farm.present) ? t('parts.traceNoFarm') : farm.traceOn ? t('parts.traceNotRunning') : t('parts.traceNoTracer'), 'part');
     const kind = String((input.part.settings && input.part.settings.kind) || 'drawing') === 'photo' ? 'photo' : 'drawing';
     say(id, t('parts.traceSending'));
     const out = await tracePicture({

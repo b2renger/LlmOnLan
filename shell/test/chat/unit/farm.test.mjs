@@ -92,6 +92,15 @@ export default (test) => {
     assert.ok(app.includes('classify: f.classify && f.classify.url && f.classify.key ? { url: f.classify.url, key: f.classify.key, maxItems: f.classify.maxItems ?? null } : null,'));
   });
 
+  test('HUMAN_TESTS T1: the SVG tracer switched on but not running is known (plugins.svg.enabled), apart from its address', () => {
+    // /lol/self as farm-v0.0.62 says it when the tracer found no room on the GPU (2026-12-08): no svg address.
+    const on = capsFromBridge(fullBridge({ svg: null, plugins: { svg: { label: 'SVG tracer', runsOn: 'farm', enabled: true, healthy: false } } }));
+    assert.equal(on.trace, null, 'no address, so nothing to send to');
+    assert.equal(on.traceOn, true, 'but switched on: the Trace box says "not running", not "not offered"');
+    assert.equal(capsFromBridge(fullBridge({ svg: null, plugins: { svg: { enabled: false } } })).traceOn, false);
+    assert.equal(capsFromBridge(fullBridge({ svg: null })).traceOn, false, 'a farm that says nothing: off');
+  });
+
   test('multi-user 1.6: capacity.mine (unicast /lol/self) reaches the seats; only a literal true counts', () => {
     const cap = { slots: 2, clients: 3, seatsUsed: 2, seatIdleSec: 900 };
     assert.equal(capsFromBridge(fullBridge({ capacity: { ...cap, mine: true } })).seats.mine, true);

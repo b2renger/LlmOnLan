@@ -44,6 +44,11 @@ draws in its Preview (a sketch that failed on its own code is now asked for once
 *Expect:* *SVG tracer up*; the chart redrawn in seconds with real text; the photo in up to two minutes, recognisable;
 in the browser the SVG's words are text you can select. Turn the switch off after if you do not want it on for a class.
 - [X] Done · Found: Not OK, even if the svg tracer is on : "the farm offers no svg tracer in the farm panel."
+  → (session, 12:03) The tracer was switched on at 11:49 but **did not start: no room on the GPU** (farm.log: 17.3 GB
+  free; it needs about 10 GB beside document reading's 9 GB and a 7.6 GB margin). The farm's own way: **restart the
+  farm with the switch on** (its chat memory is then sized with the tracer's share), at a quiet moment. The box's
+  sentence was wrong ("offers no SVG tracer"): the next client says *"switched on but not running … restarting the farm
+  makes room"*. Run T1 again after that restart.
 
 ### T2 "Your reply is ready" brings LlmOnLan forward (2 min)
 *Needs:* the laptop on v0.2.25 or later, outside Windows' "Do not disturb" hours.
@@ -61,7 +66,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 
 *Expect:* the picture cell gives a sentence naming `refs/pasted-1.jpg` and the picture in Files; the row its text and a
 sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message saying what works.
-- [X] Done · Found: does not work
+- [X] Done · Found: NOT OK does not work in lol vibe but works on owui and computer
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of
@@ -72,7 +77,7 @@ this test needs, 0.0.61 also keeps no web search on the Spark's disk, and 0.0.62
 
 *Expect:* vLLM serving in about 3 minutes, no *Engine core initialization failed*; the chat answers. If it fails, copy
 the panel's sentence here: a session reads the rest over the network.
-- [ ] Done · Found:
+- [X] Done · Found: OK
 
 ### T6 A LOL Vibe page's errors, and "Try to fix the errors" (5 min)
 *Needs:* the next client (VIBE_PAGE_ERRORS_PLAN and the `shader-art` skill), or a test build a session makes on your
