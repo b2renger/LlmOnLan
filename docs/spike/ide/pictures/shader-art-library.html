@@ -47,8 +47,9 @@ vec2 map(vec3 p) {
   float g = p.y + 0.8;
   return d < g ? vec2(d, 1.0) : vec2(g, 2.0);
 }
-// == Raymarching: write vec2 map(vec3 p), returning (distance, materialId), between Shapes and this block.
+// == Raymarching, for a 3D object only: you write vec2 map(vec3 p) (distance, materialId) anywhere in the shader.
 // raymarch returns vec3(t, materialId, steps); t is -1.0 on a miss.
+vec2 map(vec3 p);
 vec3 raymarch(vec3 ro, vec3 rd, float tmin, float tmax) {
   float t = tmin;
   for (int i = 0; i < 200; i++) {
