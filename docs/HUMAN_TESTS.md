@@ -59,14 +59,21 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 - [X] Done · Found: OK
 
 ### T3 Pictures pasted in a project chat (2 min)
-*Needs:* the laptop on v0.2.25 or later, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
-1. LOL Vibe ▸ a chat tied to a project. Paste: a Sheet cell holding a picture; a row with text and pictures; a
-   screenshot (Win+Shift+S).
-2. Drop a PDF on the chat.
+*Needs:* a client on v0.2.25 or later, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
+1. LOL Vibe ▸ **New chat**. Open the side panel (the **Project** or **Page** button at the top of the chat), its
+   **Project** tab, type a name, **New project**: the panel shows the project's Files, and the chat is tied to it.
+   A chat with only **Page** is a plain chat, where nothing takes a picture yet (below).
+2. In that chat, paste: a Sheet cell holding a picture; a row with text and pictures; a screenshot (Win+Shift+S).
+3. Drop a PDF on the message box.
 
 *Expect:* the picture cell gives a sentence naming `refs/pasted-1.jpg` and the picture in Files; the row its text and a
 sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message saying what works.
 - [X] Done · Found: NOT OK does not work in lol vibe but works on owui and computer
+  → n30, 2026-12-08 14:44, in your client with your `sample.pdf`, dragged from Explorer onto the message box: nothing,
+  as you saw. The chat ("I want a 600-word story", and "Make a small web page…" too) is a **plain** chat: only project
+  chats take a picture or a file (PICTURE_TO_PAGE ▸ *What exists*), and a plain chat says nothing. Run again from
+  step 1; the same drop on a project chat's message box is `k34` (passes). A plain chat that takes a picture, or says
+  what works, is your question in the chat.
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of

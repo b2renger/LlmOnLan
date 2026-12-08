@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (14:33–14:48, by day) — HUMAN_TESTS T3 found: the owner's chats are plain chats, where nothing takes a picture
+
+- **The owner (14:33):** the cursor was in the message box for the paste, and the PDF went on the message box; then
+  (14:41) "you can try by yourself in the client that is actually running", with `Downloads\sample.pdf`.
+- **Not reproduced in the harness first:** a project chat before its first message, a new chat that keeps the project
+  (the workbench's keep branch), and a REAL drop (CDP `Input.dispatchDragEvent`, Chromium's own drag pipeline, a file
+  from disk) on the message box all give the sentence or the notice, and the notices are seen (`elementFromPoint`).
+- **Reproduced in the owner's client** (v0.2.27, read from its `app.asar`; the owner's go): `sample.pdf` dragged from an
+  Explorer window onto the message box with real mouse input (Windows showed *+ Copier*), and after the drop nothing.
+  The open chat, "I want a 600-word story", and "Make a small web page…" are **plain** chats: the **Page** button, the
+  model's own code blocks, the Project tab never used. Only a project chat takes a picture or a file
+  (`installHandOver`, PICTURE_TO_PAGE ▸ *What exists*: nothing in a plain chat's window attaches one); a plain chat's
+  drop is swallowed by the page's drop guard and a paste of a picture does nothing, by design, and says nothing.
+  The client was put back on the owner's chat; the Explorer window opened for the drag was closed (an Explorer window
+  of the owner's on Downloads was moved to 1000,120 by the script, not closed).
+- **Kept:** `k34` (the real drop of a PDF and a PNG on a project chat's message box: the notice seen, the sentence in the
+  box; a new chat kept in the project is never silent on a paste). 1 pass; `k33` 1 pass; chat lint 0, scope clean.
+  HUMAN_TESTS T3 says how a project chat is made (New chat ▸ the side panel ▸ Project ▸ a name ▸ New project).
+- **The owner's to decide:** what a plain LOL Vibe chat does with a picture or a file (the question in the chat).
+
 ## 2026-12-08 (12:46–12:52, by day) — HUMAN_TESTS T3: "nothing showed" (a screenshot pasted, a PDF dropped); the restart path ruled out
 
 - **The owner:** the screenshot and the PDF drop failed in a LOL Vibe project chat on the PRO 6000 farm, *"nothing
