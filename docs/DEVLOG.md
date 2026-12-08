@@ -9,6 +9,42 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (17:00–17:10, by day) — DROP_TO_MESSAGE_PLAN approved; step 0's probe: no file moved, the agent sees a dropped picture
+
+The owner, 16:59: "1 yes 2 message only, build it", two buttons (*add to message*, *add to project's code*), and the
+model's notice (DECISIONS). Step 0, no product code; scratch files and a scratch farm only.
+
+- **The move check passes.** A small Electron 45.6.1 window (the release's), two zones: the page-wide guard alone
+  (`ui/layout.mjs` installDropGuard: `preventDefault` on `dragover` and `drop`), and the guard plus `dropEffect =
+  'copy'`. Real mouse drags (SendInput) from an Explorer window opened on a scratch folder, Shift pressed after the drag
+  began: **all four files kept** (guard and copy, with and without Shift). The page log says why: Chromium starts every
+  external drag at `dropEffect "copy"` (`effectAllowed "all"`), Shift or not, so the released client never asks
+  Explorer for a move; and the drop's `shiftKey` is `true` on a real Shift-drag, so the page can tell the two drops
+  apart. The control from 14:44 agrees: `Downloads\sample.pdf`, dragged without Shift onto the owner's plain chat, is
+  still there. The new handler still sets `copy`, as a guard on Chromium's default.
+- **The agent sees a dropped picture.** A copy of `shell/build/main` in scratch, its `studio.js` appending an `image`
+  block (`{type, data, mimeType}`) to `session/prompt`'s `contentBlocks`, the only change; dsh 0.1.7-rc.2 through a
+  scratch farm whose `external` block routes to production's Qwen3.6 (gate 4360, production untouched), with a relay
+  counting the pictures in each request. `signin.png`, "describe it": the agent named "Studio Club", the tagline,
+  "Welcome back", the form and the purple-to-magenta gradient, in 12.5 s, with no tool call; the request carried 1
+  picture.
+- **Where dsh keeps it:** the bytes in `DSH_HOME/attachments/v1/objects/<2 hex>/<sha256>` (content-addressed, the file
+  as sent), a reference in the session log (`attachmentId sha256:…`, size, width, height). `pruneSessions` removes
+  `DSH_HOME/sessions/` only, so **nothing deletes these pictures today**: step 2 prunes them at the same 30 days (a dsh
+  session lives as long as its process, so nothing reads an old picture back).
+- **Five pictures, one session:** dsh resends every earlier picture: the requests carried 1, 2, 2, 3, 4, then **5**
+  pictures, and production's vLLM answered all of them (200), each answer right. Production's vLLM has **no**
+  `--limit-mm-per-prompt` (its command line, read in WSL); the farm sets `image: 4` only for the two models that hear
+  sound (`farm/src/config.js` MM_LIMIT: Gemma 4, Qwen3-Omni). So the plan's "4 a request" holds for those two only: on
+  them a project chat's 5th picture would fail the turn (not measured). The plain chat keeps its own requests at 4
+  pictures anyway (its builder is ours, and pictures cost context).
+- **dsh tells the model where the attachment's file is:** in 1 turn of 5 the model called `read_image` on that path;
+  the fence refused it (*"only files inside this project can be read or changed"*, dsh's own log) and the model answered
+  from the picture it already had. One wasted step, nothing read outside the project.
+- **The vision verdict on the owner's farm:** `/model_group/info` (a GET, no seat) says `assistant`
+  `supports_vision: true`, and `/lol/self` names the model behind it, `Qwen3.6 35B-A3B · NVFP4`: the notice can name it.
+- Ctrl+Shift+V is not built (probing it would replace the person's clipboard; the button covers it).
+
 ## 2026-12-08 (14:33–14:48, by day) — HUMAN_TESTS T3 found: the owner's chats are plain chats, where nothing takes a picture
 
 - **The owner (14:33):** the cursor was in the message box for the paste, and the PDF went on the message box; then

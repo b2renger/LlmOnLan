@@ -22,9 +22,10 @@ Size **M**. Client only.
   - `seesPictures`: the farm's verdict for the chat's model.
 - **The coding agent.** dsh 0.1.7-rc.2's `session/prompt` declares an inline picture block, `{type: 'image', data
   (base64), mimeType: png | jpeg | webp | gif}`, "admitted into the runtime's durable attachment store"
-  (`dsh-sdk-protocol/lib/types/types.d.ts`). This is declared, not yet run. `studio.ts` sends a text block only today.
-- **The farm's limit:** vLLM takes at most **4 pictures per request** (`farm/src/config.js:457`
-  `--limit-mm-per-prompt`). That counts the whole conversation sent, not just the new message.
+  (`dsh-sdk-protocol/lib/types/types.d.ts`). Run in step 0 (below): it works. `studio.ts` sends a text block only today.
+- **The farm's limit:** vLLM takes at most **4 pictures per request** for the two models that hear sound
+  (`farm/src/config.js` MM_LIMIT: Gemma 4, Qwen3-Omni), counted over the whole conversation sent. The default,
+  Qwen3.6, runs with vLLM's own default: 5 pictures in one request were answered (step 0).
 - **Missing:** nothing shows a picture in a sent user message. The thread view only renders a markdown picture's alt
   text (`render/dom.mjs:168`). Step 1 builds this.
 - **Where a chat lives:** LOL Vibe's history is in the main window's session, `session.fromPath(<DATA_DIR>/lol-client)`
@@ -48,12 +49,15 @@ Size **M**. Client only.
    - This works only when the farm says the chat's model sees pictures (`seesPictures`: the farm's `supports_vision`
      for the chat's name, `assistant`, and for the model behind it). Otherwise the person is told, and the notice
      names the model behind the alias, since `assistant` alone says nothing (the owner, 16:59): *"This chat's model
-     (assistant: qwen3.6-35b-a3b) does not see pictures…"*. A farm that says nothing gets its own sentence: *"The farm
+     (assistant: Qwen3.6 35B-A3B · NVFP4) does not see pictures…"*, the name the farm gives (`/lol/self`
+     `underlying`). A farm that says nothing gets its own sentence: *"The farm
      does not say whether this chat's model sees pictures…"*. "We could not ask" and "it cannot see" stay apart, as in
      `app/caps.mjs`.
    - At most 4 pictures in one message. In a plain chat, later requests replace the chat's older pictures with the
-     words *[a picture]*, so a request never carries more than 4. In a project chat, the agent (dsh) resends its own
-     history, and its `read_image` adds pictures of its own: there, step 0 checks how dsh keeps a request at 4.
+     words *[a picture]*, so a request never carries more than 4. In a project chat, the agent (dsh) resends every
+     picture of its session (step 0): Qwen3.6 answers with 5 and more; on Gemma 4 or Qwen3-Omni under vLLM, the 5th
+     picture of one agent session fails the turn with the farm's error. A known limit, not built around: those two are
+     not LOL Vibe's measured models, and a new chat starts a new session.
    - **A plain chat:** the picture is an `image` part of the message, the farm's model sees it, and the chat keeps it
      in LOL Vibe's history on this computer.
    - **A project chat:** the picture goes in the agent's prompt as dsh's picture block (step 0 runs it first). The agent
@@ -94,7 +98,10 @@ Size **M**. Client only.
 
 ## Steps
 
-0. **Probe, no product code.** The build waits until each of these passes:
+0. **Probe, no product code. Done 2026-12-08 17:00–17:10 (DEVLOG): all passed.** No file moved (4 real drags, with and
+   without Shift, guard alone and guard + copy: Chromium starts an external drag at `copy`); the agent described a
+   dropped picture right in 12.5 s; dsh keeps it in `DSH_HOME/attachments/v1/objects/` (not pruned today: step 2 prunes
+   it at 30 days); the request carried it; 5 pictures in one session went through on Qwen3.6. What was asked:
    - **The move check:** a scratch file, Shift-dragged from Explorer with real mouse input onto a harness client's
      chat, is still in its folder afterwards. This runs on a harness window and a scratch file, never a person's.
    - dsh 0.1.7-rc.2 takes a picture block through `session/prompt` with Qwen3.6, and the agent describes it right;
@@ -106,7 +113,8 @@ Size **M**. Client only.
      with its run.
 1. **The plain chat:** the chip, the send, the picture shown in the thread, the 4-picture rule, the notice naming the
    model.
-2. **The project chat:** the chip and the agent's picture block; Shift + drop goes to `refs/` (today's path).
+2. **The project chat:** the chip and the agent's picture block; Shift + drop goes to `refs/` (today's path);
+   `pruneSessions` also removes the agent's pictures older than 30 days.
 3. **The two buttons, the drag line, the empty state and the guide; `privacy.md`; HUMAN_TESTS.**
 
 ## Privacy: the owner's yes first
@@ -115,9 +123,9 @@ Two new paths. Each one sends a picture only to the farm the chat goes to, which
 
 - *"LOL Vibe: a picture a person drops or pastes in a chat goes to the farm's model with that message, and is kept in
   LOL Vibe's history on this computer, with the chat (`DATA_DIR/lol-client`); a chat's export carries it."*
-- *"LOL Vibe: in a chat tied to a project, that picture goes with the request to the coding agent, and is kept in the
-  agent's store under `DATA_DIR/lol-studio/dsh`."* Step 0 finds the folder and whether it is pruned with the sessions
-  (30 days); the line is not final until then.
+- *"LOL Vibe: in a chat tied to a project, that picture goes with the request to the coding agent, which sends it to
+  the farm's model with each of that session's requests, and keeps it in its store on this computer
+  (`DATA_DIR/lol-studio/dsh/attachments`) for 30 days, as its session logs."* (Step 0 found the folder.)
 
 The Shift path is the existing `refs/` line (PICTURE_TO_PAGE, the owner's yes of 2026-12-01).
 
