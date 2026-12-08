@@ -496,14 +496,18 @@ export class SidecarSupervisor extends EventEmitter {
     private logChild(d: Buffer): void {
         const text = d.toString();
         const keep: string[] = [];
-        for (const line of text.split(/\r?\n/)) {
+        for (const raw of text.split(/\r?\n/)) {
+            // Its colour codes out first: Open WebUI's loguru colours even into a pipe (`\x1b[1mINFO    \x1b[0m`), where
+            // /\bINFO\b/ found no word boundary before INFO, and every request line after a start was kept (review
+            // n° 30, 2026-12-08: the released sidecar's own bytes, and 54 request lines in a real owui.log).
+            const line = raw.replace(/\x1b\[[0-9;]*m/g, '');
             if (!line.trim()) continue;
             console.log(`[owui] ${line}`);
             if (this.booting && MIGRATION_BROKEN.test(line)) this.migrationBroken = true;
             // Into owui.log: all of a start (Open WebUI has opened nothing a person wrote yet); once it runs, only what is
             // not INFO (warnings, errors, tracebacks), so no request line or chat id is kept (docs/context/privacy.md).
             if (!this.booting && /\bINFO\b/.test(line)) continue;
-            keep.push(line.replace(/\x1b\[[0-9;]*m/g, ''));
+            keep.push(line);
         }
         if (keep.length) owuiLog(keep);
     }

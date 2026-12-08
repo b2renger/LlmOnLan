@@ -2602,10 +2602,14 @@ export default (test) => {
     sup.logChild(Buffer.from('INFO  [alembic.runtime.migration] Running upgrade a -> b\n\x1b[32mstarting\x1b[0m\n'));
     sup.booting = false;
     sup.logChild(Buffer.from('INFO:     127.0.0.1:5000 - "POST /api/chat/completions HTTP/1.1" 200\nERROR | open_webui.main - boom\n'));
+    // Review n° 30: Open WebUI 0.13.3's loguru colours its lines even into a pipe (the released sidecar's own bytes,
+    // 2026-12-08): `\x1b[1mINFO` has no word boundary before INFO, and every request line after the start was kept.
+    sup.logChild(Buffer.from('\x1b[32m2026-12-08 03:05:48.929\x1b[0m | \x1b[1mINFO    \x1b[0m | \x1b[36muvicorn.protocols.http.httptools_impl\x1b[0m:\x1b[36msend\x1b[0m:\x1b[36m482\x1b[0m - \x1b[1m127.0.0.1:61758 - "OPTIONS /api/v1/auths/signin HTTP/1.1" 400\x1b[0m\n'));
     const log = fs.readFileSync(file, 'utf8');
     assert.match(log, /Running upgrade a -> b/, 'the start is kept whole');
     assert.match(log, / starting\n/, 'without colour codes');
     assert.doesNotMatch(log, /POST \/api\/chat/, 'no request line once Open WebUI runs');
+    assert.doesNotMatch(log, /OPTIONS \/api\/v1\/auths/, '…nor one in the colours Open WebUI really writes');
     assert.match(log, /ERROR \| open_webui\.main - boom/);
   });
 

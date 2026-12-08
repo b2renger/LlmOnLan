@@ -119,6 +119,21 @@ commit so the history records that a feature was tested + documented before it w
   *Residual:* when the reader itself fails, the reap leaves every process and deletes the record, so an orphan holding
   a port makes the next start fail to bind rather than refuse with a clear line; rare, and the price of never killing
   a stranger.
+- **H2, a second high: the client's `owui.log` kept every request line after a start** (03:02–03:08), against
+  `privacy.md` ("then only its warnings and errors, never a request line"). Found by reading the rehearsal's two test
+  clients' logs (n° 29 had filed the log filter for this review): both kept *"OPTIONS /api/v1/auths/signin
+  HTTP/1.1" 400* minutes after their start had ended.
+  - *Why:* Open WebUI 0.13.3's loguru colours its lines even into a pipe. `sidecar.ts` `logChild` tested
+    `/\bINFO\b/` on the raw line, `\x1b[1mINFO    \x1b[0m`, where `m` and `I` are both word characters: no boundary, no
+    match, the line kept; the colours were stripped only on the way into the file.
+  - *Proof:* `scratchpad/n30/owui-raw.js` ran the released sidecar (0.13.3) from scratch, with a scratch data folder,
+    offline: its three request lines after the start, each printed raw, each *KEPT* by the client's test. Your own
+    `owui.log` (counted, never printed): 35 starts, 128 INFO lines kept after a start had ended, 54 of them request
+    lines (all page assets, `/_app/immutable/…` and `/static/splash`; no chat path, no search text in an address).
+  - *Fix:* the colour codes out before the tests (the `INFO` filter and `MIGRATION_BROKEN`, which reads the same
+    line). The unit test fed only uvicorn's plain form; it now feeds the coloured line as the sidecar writes it: it
+    failed without the fix (2042/1), passes with it (2043, lint 0).
+  - The chunk cut n° 29 filed (a line split between two chunks, tested in halves) is not fixed: not reproduced.
 - **The class rehearsal** (02:51:39–02:56:16, `--clients 2 --minutes 3`, the released sidecar, a scratch Ollama
   v0.40.21 copied from the Farm app's runtime into scratch, on 11500 with its own models folder, its `qwen3:0.6b` pull
   there; the GPU at 78.9 GB before and after): **0 farm moves, no *keeps exiting*, `sealHeard` 0**; ready 36.3 and
