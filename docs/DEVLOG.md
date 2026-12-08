@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-08 (02:00–02:27) — Review n° 30: the farm and the Farm app tree-killed recorded process numbers that other programs held (fixed); the farm's Ollama on Windows not recognised by the storage move (fixed); K12's web half proved nothing on a night DuckDuckGo refuses
+## 2026-12-08 (02:00–02:50) — Review n° 30: the farm and the Farm app tree-killed recorded process numbers that other programs held (fixed); the farm's Ollama on Windows not recognised by the storage move (fixed); K12's web half proved nothing on a night DuckDuckGo refuses
 
 - **The suites before anything** (02:01–02:21): farm `npm test` 322 (the Farm app's Node), Farm app 15 + 3, client
   `test:chat` 2043 / 1 skipped, lint 0 in 298 files, the whole client harness **431 passed, 0 failed**.
@@ -97,6 +97,16 @@ commit so the history records that a feature was tested + documented before it w
   corrected: the releases under test (farm-v0.0.61, not 0.0.60); T2 and T3 asked for "the laptop on v0.2.25", which
   T5 moves to v0.2.26 (now "v0.2.25 or later"); T4 named farm-v0.0.59 for the Spark, where the owner installs
   farm-v0.0.61.
+- **The Farm app's own reader and reap, run for real** (02:48–02:50, the advisor's catch: its unit test injects the
+  reader, and every run above used the farm's `proc.js`): the compiled `build/main/farmProcess.js` on the Farm app's
+  Electron as Node, stubbed so its folder is a scratch `…\twin\Élève\farm` (the app's real folder never resolved).
+  `commandLines` read two dummies' command lines intact, the accent included, `failed` false; `reapStaleFarm` on a
+  planted record killed the dummy inside the folder, left the one outside alive, deleted the record and wrote *"process(es)
+  13304 it recorded are other programs now: left alone"* to farm.log. Its reader alone, read only, on the live farm's
+  six numbers: all six the farm's (LiteLLM, SearXNG, the reader, Classify, document search, Ollama through cmd.exe).
+  *Residual:* when the reader itself fails, the reap leaves every process and deletes the record, so an orphan holding
+  a port makes the next start fail to bind rather than refuse with a clear line; rare, and the price of never killing
+  a stranger.
 - **The studio "flake" of 2026-12-07 is no flake** (`studio.test.mjs`, *a relative folder comes back absolute*): the
   test makes a relative path from the working folder and compares the resolved path exactly. Started from a folder
   whose drive letter is lower case (`c:\…`, VS Code's terminal, this session's PowerShell), `path.resolve` gives `c:\…`
