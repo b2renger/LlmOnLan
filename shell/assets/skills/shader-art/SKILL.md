@@ -29,7 +29,8 @@ closed network.
 
 ## The page
 
-One `index.html`. Write the art in the `frag` script, ending with `mainImage`; leave the runner as it is.
+One `index.html`. Write the art in the `frag` script, ending with `mainImage`. Leave the runner as it is, the last
+thing in the page, after the `frag` script: it reads that script when it runs.
 
 ```html
 <!doctype html>
@@ -106,8 +107,8 @@ requestAnimationFrame(draw);
 </script>
 ```
 
-As a background behind a page's content: give the canvas `position: fixed; inset: 0; z-index: -1;` and keep the
-content after it, as it was.
+As a background behind a page's content: give the canvas `position: fixed; inset: 0; z-index: -1;`, keep the
+content after it, as it was, and the `frag` script and the runner after the content.
 
 ## Conventions
 
@@ -121,13 +122,17 @@ content after it, as it was.
 
 - Every function you call is written above the line that calls it. Copy a library block whole, in the order below.
 - Types never change by themselves: `floor`, `fract`, `abs`, `mix` of a `vec2` give a `vec2`; a `vec3` never goes
-  into a `vec2` or a `float`. Float literals in float maths (`2.0 * PI`); `int` and `float` never mix (`float(i)`).
+  into a `vec2` or a `float`. Float literals in float maths: `const float N = 6.0;` (never `= 6;`), `2.0 * PI`;
+  `int` and `float` never mix (`float(i)`).
 - No `fract(sin(...) * 43758.5453)` hash: its pattern changes from one GPU to another. Call `hash12(vec2)`.
 - No `#version` in your part (the runner has it), no `gl_FragColor`, `texture2D`, `iGlobalTime`, no textures.
 - Guard NaN: `atan(0.0, 0.0)`, `pow` or `sqrt` of a negative, `normalize(vec3(0.0))`.
 - Loops have a constant bound; `break` inside for a variable count. No `?:` on structs.
 
-## Library: copy each block whole, in this order, above `mainImage`
+## Library: copy only the blocks you need, each one whole, in this order, above `mainImage`
+
+A flat image (a sky, a sea seen from the side, a background) needs Noise, Shapes and Colour; Raymarching is only for a
+3D object, and then only with your own `map`.
 
 ```glsl
 // == Noise. hash12: a random value in [0,1) per integer cell. valueNoise and fbm: smooth, in [0,1].
@@ -165,8 +170,9 @@ float sdSphere(vec3 p, float r) { return length(p) - r; }
 float sdBox(vec3 p, vec3 b) { vec3 q = abs(p) - b; return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0); }
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 
-// == Raymarching: write vec2 map(vec3 p), returning (distance, materialId), between Shapes and this block.
+// == Raymarching, for a 3D object only: you write vec2 map(vec3 p) (distance, materialId) anywhere in the shader.
 // raymarch returns vec3(t, materialId, steps); t is -1.0 on a miss.
+vec2 map(vec3 p);
 vec3 raymarch(vec3 ro, vec3 rd, float tmin, float tmax) {
   float t = tmin;
   for (int i = 0; i < 200; i++) {

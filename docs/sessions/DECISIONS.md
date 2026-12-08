@@ -322,6 +322,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (10:42).** The `shader-art` pilot, not kept by its rule after two rounds: **"a go for the
+  third round"**: the four wording fixes (copy only the blocks you need; `map` declared ahead; the runner stays after
+  the shader; `6.0` never `6`), measured with the same rule.
 - **2026-12-08, the chat (09:58).** [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)'s three open questions
   ("I didn't see the questions on the lolvibe skills"); this overturns the defaults of 2026-12-06 for 1, 4 and 5:
   1. **Where a page gets three.js:** **"served by preview and should be exported with the code"**: r187 from the

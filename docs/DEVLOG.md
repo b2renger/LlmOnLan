@@ -56,6 +56,14 @@ opened or a shell.
   fixes a third round would test: *copy only the blocks you need, each one whole*; `vec2 map(vec3 p);` declared at the
   top of the Raymarching block (gokayfem's own file has it; the condensed copy lost it); *the runner stays after the
   `frag` script*; `const float X = 6.0;` as the float-literal example. RESULTS ▸ *LOL Vibe's shader-art skill*.
+- **Round 3, the owner's go (10:42, "a go for the third round").** The four fixes made (9,793 bytes; both generated
+  pages render with no console error; `skills.test.mjs` passes). Checked first in the client's Electron: with
+  `vec2 map(vec3 p);` declared ahead, a `map` written below the block compiles; a Raymarching block copied with no
+  `map` at all still fails, now with *"Function map() called by raymarch() is undefined"* on the page, so the wording
+  (*only for a 3D object*) is what has to prevent it. **Round 3's rule, written before it runs, the same as round 2's:**
+  6 runs a side of t12 and t13 and 3 of t14, ABBA, fresh `IDE_DATA`, every t12 and t13 page rendered and looked at.
+  Kept if it fires on at least 2 of 3 runs of each shader task and never on t14, no failure is caused by the skill,
+  and the pages that draw with it are at least as many as without.
 
 ## 2026-12-08 (09:46–10:24, by day) — Release client v0.2.27 and Farm app farm-v0.0.62; farm-v0.0.62 installed on the PRO 6000 and checked
 
