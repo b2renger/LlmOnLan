@@ -40,6 +40,20 @@ const studio = S.createStudio({
 });
 
 const rand = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+
+// VIBE_PAGE_ERRORS_PLAN: the client's own page check, in the client's own Electron (pictures/page-check.js loads
+// shell/build/main/pageCheck.js), and the client's own note (projects/agent.mjs pageNote) for what the button sends.
+const ELECTRON = path.join(ROOT, 'shell', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'electron');
+function pageCheck(dir) {
+    const env = { ...process.env };
+    delete env.ELECTRON_RUN_AS_NODE;
+    const c = spawnSync(ELECTRON, [path.join(__dirname, 'pictures', 'page-check.js'), dir], { encoding: 'utf8', timeout: 60000, env });
+    const line = String(c.stdout || '').split('\n').find((l) => l.startsWith('{"dir"'));
+    try { return line ? JSON.parse(line) : null; } catch { return null; }
+}
+const pageNoteOf = process.env.IDE_FIX_ONCE === '1'
+    ? import(require('url').pathToFileURL(path.join(ROOT, 'shell', 'renderer', 'chat', 'projects', 'agent.mjs')).href).then((m) => m.pageNote)
+    : null;
 function copyDir(a, b) { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) fs.copyFileSync(path.join(a, f), path.join(b, f)); }
 
 async function runTask(task) {
@@ -65,14 +79,40 @@ async function runTask(task) {
     });
     // IDE_VISION=1: the model is declared as seeing pictures, as LOL Vibe declares it when the farm says so
     // (PICTURE_TO_PAGE step 2, 2026-12-01); without it the agent's read_image refuses, as before that step.
-    const r = await studio.prompt({ projectId: id, threadId: `${task}-${rep}-${Date.now()}`, model, text: prompt, maxTokens: Number(maxTokArg), vision: process.env.IDE_VISION === '1' });
+    const threadId = `${task}-${rep}-${Date.now()}`;
+    const ask = { projectId: id, threadId, model, maxTokens: Number(maxTokArg), vision: process.env.IDE_VISION === '1' };
+    const r = await studio.prompt({ ...ask, text: prompt });
     if (!r.ok) return { task, rep, error: r.message };
     const timeout = new Promise((resolve) => setTimeout(() => resolve({ reason: 'harness-timeout' }), 20 * 60000));
     const end = await Promise.race([done, timeout]);
     if (end.reason === 'harness-timeout') await studio.stop();
     const wallS = (Date.now() - t0) / 1000;
-    const chk = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
-    let check; try { check = JSON.parse(chk.stdout.trim().split('\n').pop()); } catch { check = { pass: false, raw: chk.stdout + chk.stderr }; }
+    const runCheck = () => {
+        const c = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
+        try { return JSON.parse(c.stdout.trim().split('\n').pop()); } catch { return { pass: false, raw: c.stdout + c.stderr }; }
+    };
+    const check = runCheck();
+    // VIBE_PAGE_ERRORS_PLAN step 3 (IDE_FIX_ONCE=1): the page runs once with the client's own check; with something to
+    // fix, what "Try to fix the errors" sends goes once more in the same thread, and the page is checked again. This
+    // measures the ceiling: the bench always clicks, a person may not.
+    let page = null;
+    if (process.env.IDE_FIX_ONCE === '1') {
+        const before = pageCheck(dir);
+        const note = pageNoteOf ? (await pageNoteOf)(before) : null;
+        page = { before, after: null, check2: null, fixS: null };
+        if (note && note.fix) {
+            const t1 = Date.now();
+            const done2 = new Promise((resolve) => { onEmit = (m) => { if (m.done) resolve(m.done); }; });
+            const r2 = await studio.prompt({ ...ask, text: note.fix });
+            if (r2.ok) {
+                const end2 = await Promise.race([done2, new Promise((resolve) => setTimeout(() => resolve({ reason: 'harness-timeout' }), 20 * 60000))]);
+                if (end2.reason === 'harness-timeout') await studio.stop();
+                page.after = pageCheck(dir);
+                page.check2 = runCheck();
+            } else page.error = r2.message;
+            page.fixS = (Date.now() - t1) / 1000;
+        }
+    }
     const steps = recs.filter((x) => x.kind === 'step');
     // dsh's own token count for the session (input not served from the engine's cache, from it, and output).
     let usage = null;
@@ -96,6 +136,7 @@ async function runTask(task) {
         failedResults: results.filter((x) => !x.ok).map((x) => x.error),
         reasoningChars: steps.reduce((s, x) => s + (x.reasoning || '').length, 0),
         finalText: ((steps.filter((x) => x.text).pop() || {}).text || '').slice(0, 400),
+        ...(page ? { page } : {}),
     };
 }
 

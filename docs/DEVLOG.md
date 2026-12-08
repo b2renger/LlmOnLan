@@ -9,6 +9,37 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (11:42–, by day) — VIBE_PAGE_ERRORS_PLAN built: a LOL Vibe page's errors under the reply, "Try to fix the errors" on a click
+
+The owner at 11:42: "1 yes 2 Try to fix the errors, build it" (DECISIONS).
+- **Main** (`src/main/pageCheck.ts`, given to the studio as `checkPage`, Electron as a parameter): after a turn that
+  changed files (`commitAll` returned a commit; never a plan, never a stopped turn), the studio serves the project as
+  the Preview does and runs `index.html` (else the one `.html` the turn changed) once in a hidden 640 × 400 window on an
+  in-memory partition cleared each run. Every request whose origin (scheme, host, port) is not the project's is
+  cancelled; permissions, device pickers, popups, navigation and downloads refused; audio muted. 4 s after the load
+  (10 s at most) it ends; a page still holding its renderer is ended by `forcefullyCrashRenderer`. It emits `pageCheck`
+  after `done`; a new prompt cancels a running check.
+- **Checked in the client's Electron with the shipped module** (`docs/spike/ide/pictures/page-check.js`, also the
+  bench's "draws" check), six pages: a broken shader (its compile log, one error a line, each with the code it points
+  at); a script that throws (`sketch.js:2: Uncaught ReferenceError …`); a clean page (nothing, no `/favicon.ico`); p5
+  from jsDelivr (*not checked*, no error, no button); a page that fetches a "farm" on 127.0.0.1:47123, the web and a
+  `ws://` socket at load (no error; **the listener counted 0 requests**); `while (true) {}` (ended at the 10 s cap).
+- **The page** (`projects/agent.mjs` `pageNote`, `app/controller.mjs`, `render/thread-view.mjs`, `ui/project-panel.mjs`,
+  `css/thread.css`): the result goes on the reply's record once the reply is saved; the note lists five errors then
+  *"and N more"*; **Try to fix the errors** (the owner's label) sends them as the person's own message, a button on the
+  newest reply only.
+- **Tests:** `page-errors.test.mjs` (summarise, sourceOf, pageNote) and a studio test (a turn that changed files is
+  checked after its end, one that changed nothing is not); the harness's `k32` in the real page with the real studio
+  and the shipped check: the note with its line, the button, the click's message (one error a line, as stored), no
+  note after a reply that changed nothing, the older button gone, a clean page with no note. 6 passes of 7: the first
+  run timed out waiting for the note once and never again (5 passes in a row after); the wait now prints the note it saw.
+- **Step 3's rule, written before it runs:** the `shader-art` bench as it ships (the skill on), `t12` and `t13` six
+  times each on production's Qwen3.6 through a scratch farm, `run.js` with `IDE_FIX_ONCE=1`: each page checked with the
+  shipped check; one with something to fix gets the button's own message once, in the same thread, and is checked
+  again. **A page draws** when the check finds no error and no stall and, by eye on one frame, it shows the picture
+  asked for. **Kept if at least half of the pages that failed draw after one click, and no page that drew before stops
+  drawing.** It measures the ceiling: the bench always clicks.
+
 ## 2026-12-08 (10:03–, by day) — LOLVIBE_SKILLS_PLAN step 1: the shader-art pilot, built and measured in two rounds
 
 The owner approved the plan at 09:58 (DECISIONS). Source: gokayfem/shader-skills at `69352bd` (MIT), its `SKILL.md`
