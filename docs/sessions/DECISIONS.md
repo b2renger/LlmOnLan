@@ -322,6 +322,16 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (09:58).** [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)'s three open questions
+  ("I didn't see the questions on the lolvibe skills"); this overturns the defaults of 2026-12-06 for 1, 4 and 5:
+  1. **Where a page gets three.js:** **"served by preview and should be exported with the code"**: r187 from the
+     Preview (works on a closed LAN), and three.js goes with the project's code wherever the code goes (the LAN share,
+     a GitHub push, a copy). How, in step 2 of the plan before it is built.
+  4. **The Quest 3's secure context:** **"yes a we will need human testing"**: Quest Browser's insecure-origin flag for
+     the laptop's address, tried on the owner's headset (a human test), `adb reverse` after it if it fails.
+  5. **The pilot `shader-art`:** **"yes"**, built and measured as step 1 says.
+  Questions 2 and 3 keep their defaults of 2026-12-06 (devices through the Send box; *export to the Computer* = the
+  agent rebuilds a page as boxes).
 - **Default taken, 2026-12-04** ([FILES_IN_PROJECT_CHAT_PLAN](../plans/FILES_IN_PROJECT_CHAT_PLAN.md)'s three
   questions, asked by day 2026-12-03, no answer by 02:00): **nothing of the plan is built**, and `privacy.md` is
   unchanged. A project chat keeps the day's sentence for a file it does not take. The plan's two other defaults stand

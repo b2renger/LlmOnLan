@@ -1,6 +1,9 @@
 # LOLVIBE_SKILLS_PLAN: skills that specialise LOL Vibe's coding agent
 
-**Status: proposed, 2026-12-05 (by day). Waits for the owner** (the questions at the end). The owner asked at 15:07 for
+**Status: approved by the owner, 2026-12-08** (the chat, 09:58; DECISIONS): the pilot `shader-art` (step 1) now;
+three.js served by the Preview *and* exported with the project's code (question 1: step 2 writes how before it is
+built); the Quest's flag first, with a human test (question 4); questions 2 and 3 by their defaults of 2026-12-06.
+Proposed 2026-12-05 (by day). The owner asked at 15:07 for
 skills on five topics, researched against what exists online:
 [LOLVIBE_SKILLS_2026-12-05](../research/LOLVIBE_SKILLS_2026-12-05.md). This plan rests on that note's facts.
 

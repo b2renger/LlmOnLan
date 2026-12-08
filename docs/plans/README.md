@@ -266,6 +266,12 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   - **L3, `release.mjs` pushes `--follow-tags`:** a local annotated tag on main's history would ride with a release;
     only a person's check (`git tag` against `git ls-remote --tags`) stands in the way. Proposed: both scripts refuse
     while a local tag is missing from origin. **XS**. Releases.
+- **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (approved by the owner
+  2026-12-08 09:58, DECISIONS): `shader-art` first (the pilot, from gokayfem/shader-skills, MIT), then `threejs` (r187
+  served by the Preview and exported with the project's code: step 2 writes how), `computer-box`, `devices`, and
+  `webxr-quest` (the Quest Browser's insecure-origin flag, with the owner's headset test). Each is one `SKILL.md`
+  ≤ 10 KB, since the fence refuses reading the skills folder, measured with and without on the agent bench (which
+  records `skill` calls). **S** each. LOL Vibe.
 
 ## 2. Next — the most value for the office
 
@@ -726,12 +732,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (2026-12-05, the owner's
-  request): `shader-art` (the pilot, from gokayfem/shader-skills, MIT), `threejs`, `computer-box`, `devices`,
-  `webxr-quest`. Each is one `SKILL.md` ≤ 10 KB, since the fence refuses reading the skills folder. Measured with and
-  without on the agent bench, which records `skill` calls (Qwen3.6 loads one by description; Gemma 4 hardly ever).
-  Five questions: where pages get three.js, devices through the Send box, what *export to the Computer* means, the
-  Quest's secure context, the pilot. **S** each. LOL Vibe.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
