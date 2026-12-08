@@ -21,6 +21,7 @@ import { projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
 } from './projectGit';
+import type { PageCheck } from './pageCheck';
 
 /** The pinned upstream (the runtime download fetches exactly this; see docs/plans/IDE_PLAN.md §3.5). */
 export const DSH_VERSION = '0.1.7-rc.2';
@@ -131,7 +132,8 @@ export function agentMaxTokens(asked: unknown, window: number, goals: boolean): 
 }
 
 export interface StudioRuntime { node: string; bin: string }
-export interface StudioEmit { turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string } }
+/** `pageCheck` comes after `done`, a few seconds later, for a turn that changed files (VIBE_PAGE_ERRORS_PLAN). */
+export interface StudioEmit { turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck }
 
 const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not a whole file
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
@@ -374,6 +376,8 @@ interface Rt {
 }
 interface Turn {
     id: string; sessionId: string; running: boolean; end: string | null; error: string | null; dir: string; prompt: string;
+    /** The project (its Preview's server) and whether this turn only planned (nothing to check after it). */
+    projectId: string; plan: boolean;
     /** "Keep going until done": the goal's phase as dsh reports it, the rounds it started, the wait for the next one. */
     goal: string | null; rounds: number; waiting: NodeJS.Timeout | null;
 }
@@ -401,6 +405,9 @@ export interface StudioDeps {
     computer?: () => { url: string; token: string } | null;
     /** assets/agent-page/lol-agent.mjs, served to a project's page on this computer at /lol-agent.mjs. */
     agentLib?: string;
+    /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
+     *  Resolves null when cancelled. Absent (the bench, tests): no check. */
+    checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
 }
 
 export function createStudio(deps: StudioDeps) {
@@ -457,8 +464,38 @@ export function createStudio(deps: StudioDeps) {
         const how = reason === 'completed' ? '' : ` (${reason})`;
         const first = t.prompt.split('\n').map((l) => l.trim()).find(Boolean) || 'a reply';
         void commitAll(t.dir, `Agent${how}: ${first}`, AGENT)
-            .catch((e) => { console.warn('[studio] could not record the reply in the project history:', (e as Error).message); })
-            .finally(() => deps.emit({ turnId: t.id, done: error ? { reason, error } : { reason } }));
+            .catch((e) => { console.warn('[studio] could not record the reply in the project history:', (e as Error).message); return null; })
+            .then((oid) => {
+                deps.emit({ turnId: t.id, done: error ? { reason, error } : { reason } });
+                // VIBE_PAGE_ERRORS_PLAN: a turn that changed files has its page run once, hidden; never a plan (it writes
+                // nothing) nor a turn the person stopped.
+                if (oid && !t.plan && reason !== 'stopped' && deps.checkPage) void checkAfter(t, oid);
+            });
+    }
+
+    let checking: AbortController | null = null;   // one page check at a time; a new turn cancels it
+    /** The page a check runs: the project's index.html, else the one .html the turn changed (main does not know which
+     *  page the Preview has open). */
+    async function pageOf(dir: string, oid: string): Promise<string | null> {
+        if (fs.existsSync(path.join(dir, 'index.html'))) return 'index.html';
+        try {
+            const html = (await changes(dir, oid)).filter((c) => c.after !== null && /\.html?$/i.test(c.path));
+            return html.length === 1 ? html[0].path : null;
+        } catch { return null; }
+    }
+    async function checkAfter(t: Turn, oid: string): Promise<void> {
+        const page = await pageOf(t.dir, oid);
+        if (!page || !deps.checkPage) return;
+        const served = await api.serve(t.projectId);
+        if (!served.ok) return;
+        if (checking) checking.abort();
+        const ctl = new AbortController();
+        checking = ctl;
+        let found: PageCheck | null = null;
+        try { found = await deps.checkPage(new URL(page.split('/').map(encodeURIComponent).join('/'), served.url).href, ctl.signal); }
+        catch (e) { console.warn('[studio] the page check failed:', (e as Error).message); }
+        if (checking === ctl) checking = null;
+        if (found && !ctl.signal.aborted) deps.emit({ turnId: t.id, pageCheck: found });
     }
 
     /** Push or pull, with the sentence a person can act on when it fails. */
@@ -622,7 +659,7 @@ export function createStudio(deps: StudioDeps) {
         return r;
     }
 
-    return {
+    const api = {
         /** Send one prompt; the turn's records and its end arrive through deps.emit. */
         async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; plan?: boolean; vision?: boolean }):
             Promise<{ ok: true; turnId: string; fresh: boolean } | StudioErr> {
@@ -637,6 +674,8 @@ export function createStudio(deps: StudioDeps) {
             const runtime = deps.runtime();
             if (!runtime) return err('E_RUNTIME', 'The coding agent is not installed on this computer yet.');
             if (turn) return err('E_BUSY', 'The coding agent is already working. Stop it first.');
+            // A page still being checked after the last reply: this turn will change it again.
+            if (checking) { checking.abort(); checking = null; }
             const stopsAtSend = stops;
             // One runtime start at a time (review 2026-11-29, M1's follow-up): a Send during another's start (Send, Stop,
             // Send again: the Stop frees Send at once) waits for that start to settle and goes on from what it left (its
@@ -687,7 +726,7 @@ export function createStudio(deps: StudioDeps) {
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, goal: null, rounds: 0, waiting: null };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }] }, 30000);
             if (res.error) {
@@ -829,6 +868,7 @@ export function createStudio(deps: StudioDeps) {
 
         /** The window is going (reload or quit): no agent outlives it, no server either. */
         async dispose(): Promise<void> {
+            if (checking) { checking.abort(); checking = null; }
             finish('stopped');
             await stopRuntime();
             await Promise.all(turns.values());   // a listener still starting lands first, then goes with the rest
@@ -838,6 +878,7 @@ export function createStudio(deps: StudioDeps) {
             shared.clear();
         },
     };
+    return api;
 }
 
 export type Studio = ReturnType<typeof createStudio>;

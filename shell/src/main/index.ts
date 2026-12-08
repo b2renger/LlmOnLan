@@ -23,6 +23,7 @@ import { OWUI_ENABLED } from './clientMode';
 import { fetchText } from './io';
 import { searchAndRead } from './webSearch';
 import { createStudio, resolveRuntime, Studio } from './studio';
+import { checkPage } from './pageCheck';
 import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
 import { configureSerial, registerSerialIpc, grantRequest } from './serial';
@@ -849,6 +850,9 @@ function registerIpc(): void {
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
                 agentLib: path.join(app.getAppPath(), 'assets', 'agent-page', 'lol-agent.mjs'),
+                // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
+                // under the reply, and only the person's click sends them to the agent.
+                checkPage: (url, signal) => checkPage(url, { electron: { BrowserWindow, session }, signal }),
                 // Git tokens per host, sealed by the OS (`seal`, above) in <userData>/git-tokens.json; none is kept
                 // where the OS cannot encrypt. Read only here, for a push or a pull.
                 tokens: {

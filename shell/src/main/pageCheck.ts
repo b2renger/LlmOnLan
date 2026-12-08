@@ -1,0 +1,186 @@
+// VIBE_PAGE_ERRORS_PLAN (approved by the owner 2026-12-08): after a LOL Vibe reply that changed files, the project's
+// page runs once in a small hidden window that reaches nothing outside the project, and what goes wrong is collected.
+// The person sees it under the reply and decides whether to send it to the coding agent ("Try to fix the errors"):
+// nothing goes back to the agent by itself. The bench's "draws" check runs this same code (docs/spike/ide), so what is
+// measured is what ships. Electron comes in as a parameter (type imports only), as capture.ts and pageWindow.ts do.
+import type { BrowserWindow as ElectronBrowserWindow, Session, WebContents } from 'electron';
+
+/** What one run of a page found. `outside` set means the page was not checked (it loads code from the internet). */
+export interface PageCheck {
+    /** Each error on one line: "<file>:<line>: <message>", or the message alone. */
+    errors: string[];
+    /** The host a page loads code from (a script, a module, a frame): without it the page would throw errors it does
+     *  not have, so it is not checked. */
+    outside: string | null;
+    /** A data request outside the project (the farm, a socket, the web) was cancelled: that part did not run. */
+    reached: boolean;
+    /** The page did not answer in time (a loop at load, or one that holds its renderer). */
+    stalled: boolean;
+}
+
+export interface PageCheckElectron {
+    BrowserWindow: typeof ElectronBrowserWindow;
+    session: { fromPartition(partition: string, options?: { cache: boolean }): Session };
+}
+
+export interface PageCheckOptions {
+    electron: PageCheckElectron;
+    signal?: AbortSignal;
+    /** How long the page runs after it loaded (ms). */
+    settleMs?: number;
+    /** The most a run lasts from its start (ms): a page that never finishes loading is ended here. */
+    capMs?: number;
+}
+
+const SETTLE_MS = 4000;
+const CAP_MS = 10000;
+const MAX_TEXT = 2000;
+// One in-memory partition (no "persist:"), cleared before each run: no cookie or storage of the person's, and no new
+// session per run kept alive in memory.
+const PARTITION = 'lol-pagecheck';
+/** What a cancelled data request leaves in the console. Dropped when the check cancelled one (they are the check's). */
+const NETWORK_NOISE = /Failed to fetch|NetworkError|ERR_BLOCKED_BY_CLIENT|ERR_FAILED|WebSocket connection to .* failed|Load failed/i;
+const guarded = new WeakSet<Session>();
+
+/** Where a console line came from, as a path in the project ("sketch.js:12"), or '' for the page itself. */
+export function sourceOf(sourceId: string, origin: string, line: number): string {
+    let rel = '';
+    try {
+        const u = new URL(sourceId);
+        if (u.origin === origin) rel = decodeURIComponent(u.pathname).replace(/^\/+/, '') || 'index.html';
+    } catch { /* not a URL: no file named */ }
+    return rel ? `${rel}${line > 0 ? `:${line}` : ''}` : '';
+}
+
+/**
+ * PURE: the result from what a run saw. Console errors are kept in order, the same line once; "Failed to load
+ * resource" lines are left to the 404 list (they repeat it); the network errors a cancelled request causes are the
+ * check's own, dropped when one was cancelled.
+ */
+export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; stalled: boolean }): PageCheck {
+    if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, stalled: false };
+    const out: string[] = [];
+    const add = (s: string) => { const line = s.replace(/\s+/g, ' ').trim(); if (line && !out.includes(line)) out.push(line); };
+    for (const c of seen.consoleErrors) {
+        if (/Failed to load resource/i.test(c)) continue;
+        if (seen.reached && NETWORK_NOISE.test(c)) continue;
+        // A message of several lines (a shader's compile log: "ERROR: 0:13: …" then "  at: <the line>") is one error per
+        // line, each continuation ("at: …") kept with the line before it.
+        const lines: string[] = [];
+        for (const l of c.split(/\r?\n/)) {
+            if (/^\s*at:/.test(l) && lines.length) lines[lines.length - 1] += ` — ${l.trim()}`;
+            else if (l.trim()) lines.push(l);
+        }
+        lines.forEach(add);
+    }
+    for (const n of seen.notFound) add(`${n}: not found (404)`);
+    for (const f of seen.failures) add(f);
+    let total = 0;
+    const capped = out.filter((l) => (total += l.length) <= MAX_TEXT);
+    return { errors: capped, outside: null, reached: seen.reached, stalled: seen.stalled };
+}
+
+/**
+ * Run the page at `url` (a project's loopback Preview address) once, hidden, and say what went wrong. Resolves null
+ * when the run was cancelled (a new turn, the app closing) or could not start.
+ */
+export async function checkPage(url: string, o: PageCheckOptions): Promise<PageCheck | null> {
+    let origin: string;
+    try { origin = new URL(url).origin; } catch { return null; }
+    if (o.signal?.aborted) return null;
+    const ses = o.electron.session.fromPartition(PARTITION, { cache: false });
+    try { await ses.clearStorageData(); await ses.clearCache(); } catch { /* a fresh partition has nothing to clear */ }
+
+    const consoleErrors: string[] = [];
+    const notFound: string[] = [];
+    const failures: string[] = [];
+    let outsideCode: string | null = null;
+    let reached = false;
+    let stalled = false;
+
+    // What the run must never start on its own: every request whose origin (scheme, host AND port) is not the
+    // project's is cancelled. The farm on this machine (127.0.0.1:4000) is another origin than the Preview's port.
+    ses.webRequest.onBeforeRequest((d, cb) => {
+        let u: URL | null = null;
+        try { u = new URL(d.url); } catch { /* cancelled below */ }
+        if (u && (u.origin === origin || u.protocol === 'data:' || u.protocol === 'blob:' || u.protocol === 'devtools:')) { cb({}); return; }
+        const code = d.resourceType === 'script' || d.resourceType === 'subFrame' || d.resourceType === 'object';
+        if (code && !outsideCode) outsideCode = (u && u.host) || d.url.slice(0, 80);
+        if (!code) reached = true;
+        cb({ cancel: true });
+    });
+    ses.webRequest.onCompleted((d) => {
+        if (d.statusCode !== 404) return;
+        try {
+            const u = new URL(d.url);
+            if (u.origin === origin && u.pathname !== '/favicon.ico') notFound.push(decodeURIComponent(u.pathname).replace(/^\/+/, ''));
+        } catch { /* not a page request */ }
+    });
+    ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+    ses.setPermissionCheckHandler(() => false);
+    ses.setDevicePermissionHandler(() => false);
+    if (!guarded.has(ses)) {
+        // Session events add up (unlike the handlers above, which replace): once per session.
+        guarded.add(ses);
+        ses.on('select-serial-port', (e, _ports, _wc, cb) => { e.preventDefault(); cb(''); });
+        ses.on('select-hid-device', (e, _details, cb) => { e.preventDefault(); cb(); });
+        ses.on('select-usb-device', (e, _details, cb) => { e.preventDefault(); cb(); });
+        ses.on('will-download', (e, item) => { e.preventDefault(); try { item.cancel(); } catch { /* already gone */ } });
+    }
+
+    // Small: a full-screen raymarcher must not stall the GPU the visible app shares on a school laptop.
+    const win = new o.electron.BrowserWindow({
+        show: false, width: 640, height: 400,
+        webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+    });
+    const wc: WebContents = win.webContents;
+    wc.setAudioMuted(true);
+    wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+    wc.on('will-navigate', (e) => e.preventDefault());
+    wc.on('select-bluetooth-device', (e, _devices, cb) => { e.preventDefault(); cb(''); });
+
+    let done = false;
+    wc.on('console-message', (e) => {
+        if (done || e.level !== 'error') return;
+        // A shader's compile log names its own lines ("ERROR: 0:13:"); where the page printed it says nothing.
+        const where = /^ERROR: \d+:\d+:/.test(e.message) ? '' : sourceOf(e.sourceId || '', origin, e.lineNumber || 0);
+        consoleErrors.push(where ? `${where}: ${e.message}` : e.message);
+    });
+    wc.on('did-fail-load', (_e, code, desc, failedUrl, isMain) => {
+        if (done || !isMain || code === -3) return;   // -3: aborted (our own stop)
+        failures.push(`the page did not load (${desc || code}): ${failedUrl}`);
+    });
+    wc.on('render-process-gone', (_e, d) => { if (!done) failures.push(`the page's process ended (${d.reason})`); });
+
+    const result = await new Promise<PageCheck | null>((resolve) => {
+        let settle: NodeJS.Timeout | null = null;
+        const end = (cancelled: boolean) => {
+            if (done) return;
+            done = true;
+            if (settle) clearTimeout(settle);
+            clearTimeout(cap);
+            o.signal?.removeEventListener('abort', onAbort);
+            // A renderer stuck in a loop may not go with destroy() alone: end it first.
+            if (stalled) { try { wc.forcefullyCrashRenderer(); } catch { /* already gone */ } }
+            try { win.destroy(); } catch { /* already gone */ }
+            resolve(cancelled ? null : summarise({ consoleErrors, notFound, failures, outsideCode, reached, stalled }));
+        };
+        const onAbort = () => end(true);
+        o.signal?.addEventListener('abort', onAbort);
+        // Never finished loading by the cap: a loop at load, most often.
+        const cap = setTimeout(() => { stalled = true; end(false); }, o.capMs ?? CAP_MS);
+        wc.once('did-finish-load', () => {
+            settle = setTimeout(async () => {
+                // Still answering? A loop after the load holds the renderer: one tiny script that never returns says so.
+                const alive = await Promise.race([
+                    wc.executeJavaScript('1', true).then(() => true, () => true),
+                    new Promise<boolean>((r) => setTimeout(() => r(false), 800)),
+                ]);
+                if (!alive) stalled = true;
+                end(false);
+            }, o.settleMs ?? SETTLE_MS);
+        });
+        wc.loadURL(url).catch(() => { /* did-fail-load says why */ });
+    });
+    return result;
+}
