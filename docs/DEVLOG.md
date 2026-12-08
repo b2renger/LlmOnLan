@@ -9,6 +9,60 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (10:03–, by day) — LOLVIBE_SKILLS_PLAN step 1: the shader-art pilot, built and measured in two rounds
+
+The owner approved the plan at 09:58 (DECISIONS). Source: gokayfem/shader-skills at `69352bd` (MIT), its `SKILL.md`
+(9.8 KB) and six library files read; nothing of its 500 KB of references or its Python bundler, which need the fence
+opened or a shell.
+- **The skill** (`shell/assets/skills/shader-art/SKILL.md` + gokayfem's `LICENSE`): the workflow, the routing and the
+  hard rules adapted; a WebGL2 runner (`#version 300 es` and the uniforms are the page's: on Shadertoy the site adds
+  them, here the page is the host) around a `mainImage`; a library inline: PCG hash, value noise, an `fbm` rewritten
+  over value noise (the source's runs on gradient noise), 2D and 3D distances, `smin`, `raymarch`, `calcNormal`, AgX,
+  sRGB. Its description says when in English and French, and names CSS gradients and three.js scenes as not its own.
+- **Its code compiled for real:** `docs/spike/ide/pictures/shader-art-pages.js` writes two pages from the `SKILL.md`
+  (the runner as written; the runner with every library function called), rendered by `render.js` in the client's
+  Electron with no console error (a sky of fBm, a sun disc, a sphere and box joined by `smin` over a ground).
+- **The bench:** `docs/spike/ide/run.js` takes `IDE_SKILLS` (a skills folder for one arm; a task with no `seed/` starts
+  empty); three tasks: `t12-shader-sunset` (English) and `t13-shader-fond` (French, a home page's background, its text
+  kept) should fire, `t14-css-gradient` should not (gokayfem's own negative case); static checks in
+  `tasks/_checks/shader.js`. Production's Qwen3.6 through a scratch farm (an `external` block to 127.0.0.1:8100, its
+  gate 4290; 1 client on the live farm, the owner's), the agent `shell/dsh/build/dsh-runtime`, 65,536 and 8,192, each
+  arm its own `IDE_DATA` (seeding never removes a skill), ABBAAB.
+- **Round 1 (10:12–10:18), the plan's rule** (fires on at least 2 of 3 runs of each should-fire task, never on the
+  other, no task lost): **fired 6 of 6 and 0 of 3; the static check 9 of 9 with, 3 of 9 without.** But the static
+  check measures the skill's own conventions (WebGL2, `mainImage`, no sine hash). **Rendered, the pages that compile
+  and draw: 3 of 6 with the skill, 4 of 6 without.** Two of the three failures with it came from the skill's library:
+  a `hash12` rewritten without the `pcgHash` it calls, and the `ZERO` loop macro copied into an agent's own `fbm`
+  without its `#define`; the third was the agent's own (`float = floor(vec2)`). Not kept on round 1.
+- **Changed for round 2:** no `ZERO` (plain loops; its compile-time gain is for scenes far larger than a page's); the
+  library in blocks copied whole, in order (Noise, Shapes, then the person's `map`, Raymarching, Colour); two type traps
+  in the hard rules; the runner writes the compiler's error on the page with the source line it points at (a project's
+  Preview has no console: a broken `vec2 col = …vec3…` shows *dimension mismatch* and `at: vec2 col = …` in red). 9,397
+  bytes; both pages render again with no console error.
+- **Round 2's rule, written before it runs:** 6 runs a side of t12 and t13 and 3 of t14, ABBA, fresh `IDE_DATA`; every
+  t12 and t13 page rendered. Kept if: it fires on at least 2 of 3 runs of each shader task and never on t14; **no
+  failure caused by the library** (a missing helper, a leaked macro); **and the pages that compile and draw with it are
+  at least as many as without.** Otherwise not kept: both rounds recorded and the owner asked.
+
+## 2026-12-08 (09:46–10:24, by day) — Release client v0.2.27 and Farm app farm-v0.0.62; farm-v0.0.62 installed on the PRO 6000 and checked
+
+- **The owner's go** (09:46, night n° 30's questions): "1 yes cut it, 2 yes cut it I install, 3 yes" (DECISIONS).
+- **Cut by the session** (09:48): first no local-only tag (`git tag` against `git ls-remote --tags`, review n° 30 L3:
+  `--follow-tags` would push one) and no app code changed since the commit the release check passed on (`67ce1e8`);
+  then `npm run release:patch` in `shell/` (`4f99caf release: v0.2.27`) and in `farm-app/` (`84ab4fb release:
+  farm-v0.0.62`), each pushing `main` with its tag.
+- **farm-v0.0.62:** its three builds green at 09:52, 10 files, a prerelease as every Farm app.
+- **v0.2.27:** its six jobs green at 10:22; 27 files as v0.2.26; `/releases/latest` = v0.2.27; `latest.yml`,
+  `latest-mac.yml`, `latest-linux.yml`, `latest-linux-arm64.yml` at 0.2.27; `owui-sidecar-manifest.json` unchanged
+  (`{"owuiVersion":"0.13.3","bundleRev":"2"}`).
+- **farm-v0.0.62 on the PRO 6000** (the owner's install): `farm.log` shows the farm stopped by `lol down` at 09:58:26
+  (the app's quit), so the runtime record was removed and the launch had nothing to reap (no *left alone* line), and
+  the farm up at 10:00:29; SearXNG's start-time engine errors (DuckDuckGo 202, an engine suspended) name no search.
+  Checked 10:06–10:08 with the probe of 2026-12-07: `/lol/self` 0.0.62, healthy, vLLM Qwen3.6 NVFP4, 65,536, 48 seats
+  verified, no password, web search, document reading, document search and Classify on, 1 client; a chat "Blue" in
+  383 ms; an image-only PDF (0 characters of text layer) read right by the vision model in 4.9 s ("The library opens at
+  nine. / The garden code is 7351."). H1 in real life waits for a Windows restart (HUMAN_TESTS ▸ *Later*).
+
 ## 2026-12-08 (02:00–02:50) — Review n° 30: the farm and the Farm app tree-killed recorded process numbers that other programs held (fixed); the farm's Ollama on Windows not recognised by the storage move (fixed); K12's web half proved nothing on a night DuckDuckGo refuses
 
 - **The suites before anything** (02:01–02:21): farm `npm test` 322 (the Farm app's Node), Farm app 15 + 3, client

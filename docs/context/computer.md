@@ -78,7 +78,7 @@
   p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off (`runner.mjs`
   `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default.
   **A p5 sketch gets one second try** ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once",
-  2026-12-07, not released yet): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
+  2026-12-07, since client v0.2.27): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
   will (`preview.mjs` `trySketch`, under the same `withGuest` turn); when the sketch fails on its own code (an error with
   its line), the model gets its code and the error after the first prompt and is asked once more (its `max_tokens` less
   the added text). That generation is

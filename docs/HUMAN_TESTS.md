@@ -5,8 +5,11 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 ([TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md)). The old list (168 tests, ids A1–Q7, cited by the DEVLOG and
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md).
 
-**Releases under test:** client v0.2.26 and Farm app farm-v0.0.61 (2026-12-07; the PRO 6000 runs farm-v0.0.61 since 11:35). Write what you saw under a test. After
+**Releases under test:** client v0.2.27 and Farm app farm-v0.0.62 (2026-12-08; the PRO 6000 runs farm-v0.0.62 since 10:00). Write what you saw under a test. After
 a test, put back any farm setting you changed.
+
+**Done 2026-12-08:** the PRO 6000's update to farm-v0.0.62, your install, checked by the session (the same set-up as
+before, a chat in 383 ms, a scanned page read right; DEVLOG 2026-12-08 by day).
 
 **Done 2026-12-07:** the PRO 6000's update to farm-v0.0.60, by the session on your go (a chat, a scanned page, the
 panel's state and the configuration the same as before; DEVLOG 2026-12-07 by day).
@@ -17,15 +20,17 @@ v0.2.25 on your laptop (Open WebUI ready in 30 s).
 
 ## Now
 
-### T5 Client v0.2.26 arrives by itself and opens (3 min, after the release)
-*Needs:* your laptop on v0.2.25; v0.2.26 is published (2026-12-07 10:27, its update feeds checked). The packaged client
+### T5 Client v0.2.27 arrives by itself and opens (5 min, after the release)
+*Needs:* your laptop on v0.2.26; v0.2.27 is published (2026-12-08 10:22, its update feeds checked). The packaged client
 itself passed the release check before the tag (Open WebUI, LOL Vibe, the coding agent, the Computer, a farm chosen
 during Open WebUI's first start); only the update is left to you.
 1. Open LlmOnLan, then Preferences ▸ *Startup & updates* ▸ **Check for app updates**, then **Restart & install
    update** when it shows.
 2. Preferences ▸ *About* ▸ *LlmOnLan (app)*. Then a question in Open WebUI and one in LOL Vibe.
+3. Learn ▸ *Creative coding* ▸ **Run all**.
 
-*Expect:* *LlmOnLan (app)* says 0.2.26; Open WebUI ready as before (about 30 s), both answer.
+*Expect:* *LlmOnLan (app)* says 0.2.27; Open WebUI ready as before (about 30 s), both answer; the lesson's sketch
+draws in its Preview (a sketch that failed on its own code is now asked for once more, without a word to you).
 - [ ] Done · Found:
 
 ### T1 The Trace box draws a picture as an SVG (15 min, a quiet moment)
@@ -60,9 +65,9 @@ sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message s
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of
-[farm-v0.0.61](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.61) (the newest; 0.0.59 or later has what
-this test needs, and 0.0.61 also keeps no web search on the Spark's disk).
-1. Update the Spark's Farm app to farm-v0.0.61.
+[farm-v0.0.62](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.62) (the newest; 0.0.59 or later has what
+this test needs, 0.0.61 also keeps no web search on the Spark's disk, and 0.0.62 kills no other program after a restart).
+1. Update the Spark's Farm app to farm-v0.0.62.
 2. Panel ▸ vLLM section ▸ **Serve with vLLM** (Qwen3.6). Then a chat from a laptop.
 
 *Expect:* vLLM serving in about 3 minutes, no *Engine core initialization failed*; the chat answers. If it fails, copy
@@ -86,7 +91,7 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 - The Spark: the AppImage, vLLM, llama.cpp, Model storage, a reboot (L1–L4, M2).
 - Other machines: the 4070 and 4080 cards, a PC with no NVIDIA GPU, a fresh Blackwell PC, the oldest office laptop, a
   ComfyQ box (K5–K7, K18, A17, A20).
-- The PRO 6000 rebooted, launch at login (M1). Once a Farm app with review n° 30's H1 is installed: restart Windows
+- The PRO 6000 rebooted, launch at login (M1). farm-v0.0.62 (review n° 30's H1) is installed since 2026-12-08: restart Windows
   with the farm running (no Quit), log in, and check that nothing else closed when the Farm app opened; farm.log may
   name numbers "left alone" (the old run's, now other programs'), and the farm starts.
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),

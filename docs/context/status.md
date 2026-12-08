@@ -3,25 +3,34 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-07) — released: client `v0.2.26` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.61`
+## Build status (2026-12-08) — released: client `v0.2.27` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.62`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (client v0.2.27 and Farm app farm-v0.0.62, 2026-12-08 09:48, cut by the session on
+> the owner's "1 yes cut it, 2 yes cut it I install"; Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`):
-- **The next client:** a p5 sketch an Instruction writes gets one second try when it fails on its own code
+**On `main` since, not released** (`git log origin/main..main`): nothing yet.
+
+**Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
+`npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10
+files, a prerelease as every Farm app); the client's six jobs green at 10:22, 27 files as v0.2.26, `/releases/latest` =
+v0.2.27, the four update feeds at 0.2.27, the sidecar manifest unchanged (Open WebUI 0.13.3, bundle rev 2).
+farm-v0.0.62 installed on the PRO 6000 by the owner (the farm stopped by `lol down` at 09:58, up at 10:00), checked by
+the session at 10:06–10:08: 0.0.62, healthy, vLLM Qwen3.6 NVFP4, 65,536, 48 seats verified, no password, the same four
+plugins; a chat "Blue" in 383 ms; a scanned page read right in 4.9 s. What they brought:
+- **client v0.2.27:** a p5 sketch an Instruction writes gets one second try when it fails on its own code
   ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once"): Creative coding's sketch ran 89 of
   90 times with it on Qwen3.6, 84 of 90 before, the median run 4 s both (DEVLOG 2026-12-07 by day). `test:chat` 2043,
   the harness 431; the packaged client's release check passed (13:22–13:25). And `owui.log` keeps no request line
   after a start again (review n° 30, H2: Open WebUI's coloured `INFO` slipped past the filter; v0.2.26 and before keep
   them); the packaged client's release check passed again with it (2026-12-08 03:15–03:18).
-- **The next Farm app** (review n° 30, 2026-12-08, `farm/` and `farm-app/`): a process number from the farm's runtime
+- **Farm app farm-v0.0.62** (review n° 30, 2026-12-08, `farm/` and `farm-app/`): a process number from the farm's runtime
   record is stopped only while its program was started from the farm's folder (`lol down`, `lol up`'s clean-up of a
   dead run, the Farm app's reap at launch). Windows runs no quit handler at a restart or a logout, so after one the
   record's numbers belonged to other programs and the next launch tree-killed them (H1, proved on a dummy program).
