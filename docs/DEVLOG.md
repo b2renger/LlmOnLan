@@ -107,6 +107,16 @@ commit so the history records that a feature was tested + documented before it w
   *Residual:* when the reader itself fails, the reap leaves every process and deletes the record, so an orphan holding
   a port makes the next start fail to bind rather than refuse with a clear line; rare, and the price of never killing
   a stranger.
+- **The class rehearsal** (02:51:39–02:56:16, `--clients 2 --minutes 3`, the released sidecar, a scratch Ollama
+  v0.40.21 copied from the Farm app's runtime into scratch, on 11500 with its own models folder, its `qwen3:0.6b` pull
+  there; the GPU at 78.9 GB before and after): **0 farm moves, no *keeps exiting*, `sealHeard` 0**; ready 36.3 and
+  20.4 s, first chats 22.0 and 21.2 s (n° 29: 35.7/20.0 and 22.5/20.7); 1593 MiB at most for both clients.
+  `docs/spike/results/rehearsal-2026-12-080156-2c.json`; its folder `%TEMP%\lol-rehearsal-BG4St4` left (the default of
+  2026-12-07). The scratch Ollama stopped by TaskStop after its command line was read (pid 39972, gone).
+- **Open WebUI 0.14.0 read against our contract** ([OWUI_0140_2026-12-08](research/OWUI_0140_2026-12-08.md), nothing
+  installed): `managed.py`'s `/tmp` fixed; of the 57 env names the client sets that 0.13.3 reads, 56 are still read
+  in 0.14.0 (the `RAG_*` ones through their old names); **`ENABLE_DIRECT_INTEGRATIONS` is gone**, with 0.13.3's gate on
+  a person's own tool servers in `main.py`: the bump's first check.
 - **The studio "flake" of 2026-12-07 is no flake** (`studio.test.mjs`, *a relative folder comes back absolute*): the
   test makes a relative path from the working folder and compares the resolved path exactly. Started from a folder
   whose drive letter is lower case (`c:\…`, VS Code's terminal, this session's PowerShell), `path.resolve` gives `c:\…`
