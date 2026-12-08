@@ -871,14 +871,18 @@ Electron by `pictures/render.js`, no console error, and by eye one frame shows w
 | Round | Skill fired (t12, t13 / t14) | Static check, with / without | Pages that draw, with / without | Failures caused by the skill |
 |---|---|---|---|---|
 | 1 (10:12–10:18; 3 a side) | 3/3, 3/3 / 0/3 | 9/9 / 3/9 | **3/6 / 4/6** | 2 (`hash12` without its `pcgHash`; the `ZERO` macro without its `#define`) |
-| 2 (10:23–10:34; 6 a side) | 6/6, 6/6 / 0/3 | 14/15 / 3/15 | **7/12 / 5/12** (t12 4/6 · 2/6; t13 3/6 · 3/6) | 2 (the raymarching block copied into a 2D sunset with no `map`: *"copy each block whole"* read as *every block*) |
+| 2 (10:23–10:34; 6 a side) | 6/6, 6/6 / 0/3 | 14/15 / 3/15 | **7/12 / 5/12** (t12 4/6 · 2/6; t13 3/6 · 3/6); what was asked 5/12 / 2/12 | 2 (the raymarching block copied into a 2D sunset with no `map`: *"copy each block whole"* read as *every block*) |
+| 3 (10:44–10:55; 6 a side, the owner's go) | 6/6, 6/6 / 0/3 | 14/15 / 3/15 | **6/12 / 5/12** (t12 3/6 · 1/6; t13 3/6 · 4/6); what was asked **4/12 / 2/12** | **0** (four type errors of the agent's own, a `pcgHash` it rewrote to return a float, a page with no `<canvas>`) |
 
 Round 2's pages with the skill keep the club's text readable on all three backgrounds that draw (a dark box over the
 shader); without it, the three that draw leave the text dark on dark. With the skill, 3 of the 5 failures show the
 compiler's error in red on the page (the runner's, round 2); without it, every failure is a black page or the page
-unchanged. Wall time per task about 20–60 s both ways (not a measure: the GPU was shared). **By the rule written before
-round 2 (fires as above, no failure caused by the skill, at least as many pages that draw): not kept**, on its second
-clause; the owner decides (DEVLOG 2026-12-08 by day). Gemma 4 26B: not measured (it needs a model download and most of
+unchanged. Wall time per task about 20–60 s both ways (not a measure: the GPU was shared). *Pages that draw* counts a visible shader
+image with no error; *what was asked* also needs a sunset over a sea, or the club's text readable over its background.
+**By the rule written before each round (fires as above, no failure caused by the skill, at least as many pages that
+draw): round 2 not kept** (its second clause), **round 3 kept** (the owner's go for it, 10:42; DEVLOG 2026-12-08 by
+day). Still, about half the pages fail to compile with or without it: the model's own type errors (`vec3 = vec2`,
+`vec3 = 0.0`), which it cannot see, since it has no compiler; with the skill, the page shows the error and its line. Gemma 4 26B: not measured (it needs a model download and most of
 the free GPU memory beside production).
 
 ## The quality gate (28 items)

@@ -17,9 +17,10 @@
 
 **On `main` since, not released** (`git log origin/main..main`):
 - **The coding agent's `shader-art` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md) step 1, by day
-  2026-12-08): built and measured in two rounds; it fires when it should (12 of 12, never on a CSS gradient) and the
-  pages that draw rose from 5 to 7 of 12, but two failures came from its own wording, so its rule says *not kept*.
-  Whether it ships, gets a third round or goes is the owner's call (RESULTS ▸ *LOL Vibe's shader-art skill*).
+  2026-12-08): built and measured in three rounds on the farm's Qwen3.6; kept by its rule in the third (the owner's
+  go): it fires on every shader request and never on a CSS gradient, no failure comes from the skill, and the pages
+  that show what was asked are 4 of 12 with it against 2 of 12 without; a shader that does not compile shows its
+  error and line on the page (RESULTS ▸ *LOL Vibe's shader-art skill*).
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10

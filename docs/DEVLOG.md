@@ -64,6 +64,17 @@ opened or a shell.
   6 runs a side of t12 and t13 and 3 of t14, ABBA, fresh `IDE_DATA`, every t12 and t13 page rendered and looked at.
   Kept if it fires on at least 2 of 3 runs of each shader task and never on t14, no failure is caused by the skill,
   and the pages that draw with it are at least as many as without.
+- **Round 3 (10:44–10:55), 30 runs:** fired on 6 of 6 sunsets, 6 of 6 backgrounds, 0 of 3 gradients; the static
+  check 14 of 15 with, 3 of 15 without. Rendered and looked at (a contact sheet of the 24): **6 of 12 draw with the
+  skill, 5 of 12 without; what was asked (a sunset over a sea; the club's text readable) 4 of 12 against 2 of 12.**
+  Its six failures, each read at the line the runner names: four type errors of the agent's own (`vec3 = normalize(vec2)`,
+  `vec3 = clouds()` returning a float, `vec3 = 0.0`, `vec2 = hash12()`), one `pcgHash` it rewrote to return a
+  float, one page that styles `canvas#bg` with no `<canvas>`: **none caused by the skill**. Without it: five black
+  sunsets with no message, a background drawn as half a triangle, two over the club's text.
+- **Verdict by the rule: kept.** Round 2 by the same measure was 5 against 2 of 12 for *what was asked*. Not solved:
+  about half the pages do not compile with or without the skill (the model's own type errors, which it cannot see);
+  with it, the page says which line. Gemma 4 26B not measured (a model download and most of the free GPU memory).
+  `test:chat` 2048, lint 0 (before round 3's wording, which touches only the `SKILL.md`; `skills.test.mjs` passes on it).
 
 ## 2026-12-08 (09:46–10:24, by day) — Release client v0.2.27 and Farm app farm-v0.0.62; farm-v0.0.62 installed on the PRO 6000 and checked
 

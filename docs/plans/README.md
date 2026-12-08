@@ -271,9 +271,9 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   served by the Preview and exported with the project's code: step 2 writes how), `computer-box`, `devices`, and
   `webxr-quest` (the Quest Browser's insecure-origin flag, with the owner's headset test). Each is one `SKILL.md`
   ≤ 10 KB, since the fence refuses reading the skills folder, measured with and without on the agent bench (which
-  records `skill` calls). **S** each. LOL Vibe. **Step 1 built and measured by day 2026-12-08** (two rounds, RESULTS ▸
-  *LOL Vibe's shader-art skill*): fires 12 of 12 and never on a gradient, pages that draw 7 against 5 of 12, but two
-  failures from its own wording: *not kept* by its rule, the owner's call (ship, a third round, or drop).
+  records `skill` calls). **S** each. LOL Vibe. **Step 1 done by day 2026-12-08:** `shader-art` kept in its third round (the
+  owner's go; RESULTS ▸ *LOL Vibe's shader-art skill*). Next: step 2, `threejs`, whose plan first writes how three.js
+  goes with the project's code (the owner's question 1 answer).
 
 ## 2. Next — the most value for the office
 
