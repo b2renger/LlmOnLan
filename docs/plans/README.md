@@ -248,6 +248,23 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   mostly names never declared (the instruction already asks for it), also a wrong call and a syntax error;
   gemma4:12b ran 30 of 30. **Approved 2026-12-07: the error sent back to the model once** (option 1). **Built the
   same day, not released yet:** 89 of 90 sketches ran with it (84 of 90 before), median 4 s both. The Computer.
+- **Review n° 30's open findings** ([SESSION_REVIEW_2026-12-08](../reviews/SESSION_REVIEW_2026-12-08.md); approved in
+  advance as a review's findings, each with its test):
+  - **M2, a looping sketch under the sketch retry** (unreleased, v0.2.27): the first draw stalls (no line, so no second
+    ask), the sandbox rebuilds, and the Preview's own draw lands during the rebuild: *"The sandbox could not start, so
+    nothing was run"* on the first Run all where v0.2.26 said *"did not answer in time — the code may be looping"*;
+    5 s instead of 2; paused on the third Run all. Proposed: a stall counts as the sketch's own error (the sandbox's
+    own sentence sent back once). Measure it first, as the plan measured the rest. **S**. The Computer.
+  - **The sandbox's rebuild race** (pre-existing; the root of M2): a draw that arrives while the snapshot guest
+    rebuilds after a stall says *could not start* instead of waiting for it (v0.2.26's second Run all of a looping
+    sketch, review n° 30's probe). **S–M**. The Computer's sandbox (`sandbox/host.mjs`), safety-sensitive.
+  - **M3, the SearXNG hook fails open:** without it (a lost `PYTHONPATH`, a runtime with a `._pth`, another
+    `sitecustomize` first) SearXNG writes its caches to disk again and nothing says so. Proposed: after `/healthz`, an
+    `sxng_cache_*` file in `farm/.searxng/tmp` (one appears at start without the hook) stops web search with a line in
+    the log and the panel. **S**. The farm.
+  - **L3, `release.mjs` pushes `--follow-tags`:** a local annotated tag on main's history would ride with a release;
+    only a person's check (`git tag` against `git ls-remote --tags`) stands in the way. Proposed: both scripts refuse
+    while a local tag is missing from origin. **XS**. Releases.
 
 ## 2. Next — the most value for the office
 

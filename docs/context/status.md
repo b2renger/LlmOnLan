@@ -19,6 +19,13 @@
   ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once"): Creative coding's sketch ran 89 of
   90 times with it on Qwen3.6, 84 of 90 before, the median run 4 s both (DEVLOG 2026-12-07 by day). `test:chat` 2043,
   the harness 431; the packaged client's release check passed (13:22–13:25).
+- **The next Farm app** (review n° 30, 2026-12-08, `farm/` and `farm-app/`): a process number from the farm's runtime
+  record is stopped only while its program was started from the farm's folder (`lol down`, `lol up`'s clean-up of a
+  dead run, the Farm app's reap at launch). Windows runs no quit handler at a restart or a logout, so after one the
+  record's numbers belonged to other programs and the next launch tree-killed them (H1, proved on a dummy program).
+  The storage move now recognises the farm's own Ollama on Windows (a `cmd.exe` wrapper; M1). Checked: the farm suite
+  323 on both Nodes, the Farm app 18, `nothing-kept.real.js` 40/40 with a real stop, and the release check with the
+  packed farm as farm B (DEVLOG 2026-12-08).
 
 **Farm app farm-v0.0.61** (2026-12-07, tag at 11:21, its three builds green at 11:25, a prerelease of 10 files; the client
 stays v0.2.26: only a test file changed under `shell/`; installed on the PRO 6000 by the owner at 11:35, checked by

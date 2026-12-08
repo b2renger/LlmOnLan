@@ -234,7 +234,11 @@ export default (test) => {
     // and the spawn looked for the Node from the project's folder: "no answer to initialize in 60 s" on every task.
     const rel = path.relative(process.cwd(), d);
     assert.ok(!path.isAbsolute(rel), `the test needs a relative path: ${rel}`);
-    assert.deepEqual(S.resolveRuntime({ LOL_DSH_DIR: rel }, d), { node: own, bin }, 'a relative folder comes back absolute');
+    // Windows: the drive letter comes back in the working folder's case (`c:` when the suite starts from VS Code's
+    // terminal; the "flake" of 2026-12-07, review n° 30), one path all the same: compared as Windows compares paths.
+    const got = S.resolveRuntime({ LOL_DSH_DIR: rel }, d);
+    const key = (p) => (process.platform === 'win32' ? String(p).toLowerCase() : String(p));
+    assert.ok(got && path.isAbsolute(got.node) && key(got.node) === key(own) && key(got.bin) === key(bin), `a relative folder comes back absolute: ${JSON.stringify(got)}`);
     assert.deepEqual(S.resolveRuntime({}, d), null, 'the default folder is <userData>/dsh-runtime');
   });
 

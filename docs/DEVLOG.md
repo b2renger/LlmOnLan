@@ -72,6 +72,29 @@ commit so the history records that a feature was tested + documented before it w
   SearXNG's temp folder held no file and no file or log line the word; `lol down` ended all 5 recorded processes.
 - **L2, low:** `docs/context/farm.md` and `farm/README.md` still said SearXNG's in-memory caches were "not released
   yet": they shipped in farm-v0.0.61. Corrected.
+- **The Farm app's pre-tag check for H1 (02:37–02:42), release.md's way:** `npm run build` and `electron-builder --win
+  --dir --publish never` in `farm-app/` (11 s): `resources/farm/src` identical to the repo's but `__pycache__`, the rule
+  in `proc.js`, `down.js` and `up.js`; no `.venv`, `.extract`, `lol.config.json` or runtime file. **Farm A** the repo's
+  `farm/`, **farm B** `resources/farm` copied into scratch with copies of `farm/.venv` and `farm/.extract`, run by the
+  packed `LlmOnLan Farm.exe` as Node; both with the reader, an `external` engine on production's vLLM (127.0.0.1:8100,
+  routed, never restarted) and one fake Ollama; every port on 127.0.0.1 (`Get-NetTCPConnection`). The client: the
+  packed v0.2.26 + `main` of 13:21 yesterday (no client code since), the released sidecar.
+  - **The release check `--farm 41987 --farm2 41950` passed, `errors` empty** (02:38–02:41): B chosen during Open
+    WebUI's first start, ready on B at 49.5 s; a chat; **a PDF read by farm B's reader** (its log: `PUT /process 200`,
+    none in A's); LOL Vibe 1.5 s; the coding agent 3.1 s and its fence; the Computer; A5 at the quit (2391 of 3734
+    characters kept, interrupted), B2's relaunch (ready 15.4 s after the quit, one start), A5's kill (1688 kept; the
+    note *about 1.5 s lost*, as on 2026-12-07); the repair (ready 35.5 s after).
+  - **Farm B stopped by its own `lol down` on the packed app's Node:** *Stopping LiteLLM (pid 25396)*, *Stopping OCR
+    service (pid 23832)*, both gone, `lol up` exited. Farm A the same (40992, 38452); the fake Ollama (21256, its
+    command line read first) by TaskStop; every scratch port free.
+  - **`window.real.js` on this build: ok**: the welcome screen alone on Electron 45.6.1, nothing started, *Up to date
+    (v0.0.61)*.
+- **The studio "flake" of 2026-12-07 is no flake** (`studio.test.mjs`, *a relative folder comes back absolute*): the
+  test makes a relative path from the working folder and compares the resolved path exactly. Started from a folder
+  whose drive letter is lower case (`c:\…`, VS Code's terminal, this session's PowerShell), `path.resolve` gives `c:\…`
+  where the test expects `C:\…` (`scratchpad/n30/case-probe.js`). From `c:\…\shell`: before the fix 2042 passed, 1
+  failed, every time; after it (Windows paths compared as Windows compares them) 2043 passed, lint 0. The product
+  code was right.
 
 ## 2026-12-07 (12:20–13:26, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
 
