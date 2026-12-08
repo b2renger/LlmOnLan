@@ -885,6 +885,20 @@ day). Still, about half the pages fail to compile with or without it: the model'
 `vec3 = 0.0`), which it cannot see, since it has no compiler; with the skill, the page shows the error and its line. Gemma 4 26B: not measured (it needs a model download and most of
 the free GPU memory beside production).
 
+## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
+
+The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
+scratch farm, each page run once by the client's own check (`shell/build/main/pageCheck.js` via
+`docs/spike/ide/pictures/page-check.js`); a page with something to fix got the button's own message once, in the same
+thread. The ceiling: the bench always clicks.
+
+| Pages | Ran clean | Had errors | Error-free after one click | Show what was asked after it (by eye) |
+|---|---|---|---|---|
+| 11 (1 run wrote no root page) | 7 | 4 (1, 6, 8, 6 errors) | **4 of 4** (11–36 s) | **2 of 4** |
+
+Kept by its rule (at least half of the failed pages draw after one click; none that drew was touched). A clean run is
+not a good picture: one sunset ran without an error and drew nearly black.
+
 ## The quality gate (28 items)
 
 | | code | exact | tool | total | completion tokens | wall |

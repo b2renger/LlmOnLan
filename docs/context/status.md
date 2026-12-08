@@ -21,8 +21,10 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
 - **A LOL Vibe page's errors under the reply** ([VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), approved
   and built by day 2026-12-08): after a reply that changed files, the page runs once, hidden, reaching nothing outside
   the project; its errors show under the reply, and **Try to fix the errors** sends them as the person's message.
-  `test:chat` with its tests, the harness's `k32`, the shipped check on six pages (0 requests out); step 3's
-  measure in the DEVLOG.
+  `test:chat` with its tests, the harness's `k32`, the shipped check on six pages (0 requests out). Measured: of
+  the shader pages with errors, 4 of 4 ran clean after one click, 2 of 4 then showed what was asked (RESULTS).
+- **The Trace box says "switched on but not running"** when the farm's SVG tracer is on but did not start (HUMAN_TESTS
+  T1, 2026-12-08), not "the farm offers no SVG tracer".
 - **The coding agent's `shader-art` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md) step 1, by day
   2026-12-08): built and measured in three rounds on the farm's Qwen3.6; kept by its rule in the third (the owner's
   go): it fires on every shader request and never on a CSS gradient, no failure comes from the skill, and the pages

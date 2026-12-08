@@ -1,6 +1,7 @@
 # VIBE_PAGE_ERRORS_PLAN: a LOL Vibe page's errors, shown after a reply, fixed on a click
 
-**Status: approved by the owner, 2026-12-08** (the chat, 11:42: "1 yes 2 Try to fix the errors, build it";
+**Status: built 2026-12-08, by day (steps 1–4; kept by its rule: RESULTS ▸ *LOL Vibe's page check*); approved by the
+owner, 2026-12-08** (the chat, 11:42: "1 yes 2 Try to fix the errors, build it";
 DECISIONS). Proposed the same day, from the owner's direction of 11:28
 (DECISIONS): the page is checked after the agent's reply, and **the person stays in the loop**: *"there were errors"*
 and a button to send them to the agent. Nothing goes back to the agent by itself.

@@ -279,7 +279,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   (approved by the owner 2026-12-08 11:42, "build it"). After a reply that changed a file, the page runs once in a
   small hidden window that reaches nothing outside the project; its errors show under the reply with a **Try to fix
   the errors** button; a page loading code from the internet says it was not checked. One collector shared with the
-  bench's draws check. **M**. LOL Vibe.
+  bench's draws check. **M**. LOL Vibe. **Built by day 2026-12-08** (steps 1–4): kept by its rule, 4 of 4 shader pages
+  with errors ran clean after one click, 2 of 4 then showed what was asked (RESULTS); not released yet.
 
 ## 2. Next — the most value for the office
 

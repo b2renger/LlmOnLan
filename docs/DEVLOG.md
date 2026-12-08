@@ -53,6 +53,19 @@ The owner at 11:42: "1 yes 2 Try to fix the errors, build it" (DECISIONS).
   again. **A page draws** when the check finds no error and no stall and, by eye on one frame, it shows the picture
   asked for. **Kept if at least half of the pages that failed draw after one click, and no page that drew before stops
   drawing.** It measures the ceiling: the bench always clicks.
+- **Step 3 (11:59–12:08)**, 12 runs (`docs/spike/ide/run.js fix … IDE_FIX_ONCE=1`; production's Qwen3.6 through a scratch
+  farm, 1 client on the live farm): **7 pages ran clean** (no button, no click); **4 had errors** (1, 6, 8 and 6: `vec2
+  (ca, sa, -sa, ca)`, `const vec3 = vec2(…)`, `col` undeclared, `tonemapAgX` not copied) and **after one click's message
+  all 4 ran with 0 errors** (11–36 s each); 1 run wrote its page into a nested `LOL Studio Projects/…` folder and said
+  it was done (no root `index.html`: the bench's check skipped it; the client's studio would check that one changed
+  `.html`). By eye (a contact sheet of the 11): of the 4 clicked, **2 show what was asked** (a sunset over the sea; a
+  readable background), 2 draw poorly (a beam over sand; a small patch of a broken layout). **By the rule: kept** (2 of
+  4, half; no page that drew was touched). Small sample: what is robust is 4 of 4 error-free after one click. Not caught
+  by any check: a page that runs clean and draws nearly black (one sunset here).
+- **Suites:** `test:chat` 2056 passed and 1 failed in a full run beside the bench (`seatwait`'s *"a seat this computer
+  holds"*: `state()` still null after a fixed `settle()` under load; 5 passes of 5 alone; the plain-chat path, which the
+  change does not touch), the H1 partition test updated (the check's own partition named, asserted never
+  `persist:owui` and never on disk); lint 0; harness `k24` and `k32` pass.
 
 ## 2026-12-08 (10:03–, by day) — LOLVIBE_SKILLS_PLAN step 1: the shader-art pilot, built and measured in two rounds
 
