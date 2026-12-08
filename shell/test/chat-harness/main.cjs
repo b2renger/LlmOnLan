@@ -277,6 +277,8 @@ function wireStudio() {
         lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] },
         // Tokens in memory for the harness (the shell encrypts them with safeStorage).
         tokens: (() => { const m = new Map(); return { safe: () => true, get: (h) => m.get(h) || null, set: (h, t) => { if (t) m.set(h, t); else m.delete(h); return true; } }; })(),
+        // VIBE_PAGE_ERRORS_PLAN: the client's own page check (build/main/pageCheck.js, not a copy), with this Electron.
+        checkPage: (url, signal) => require(path.join(__dirname, '..', '..', 'build', 'main', 'pageCheck.js')).checkPage(url, { electron: require('electron'), signal }),
     });
     studio = make();
     // LlmOnLan quit and started again, as far as the studio sees it: the old one disposed (as on will-quit), a new one

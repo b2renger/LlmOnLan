@@ -1,0 +1,115 @@
+// @ts-check
+// VIBE_PAGE_ERRORS_PLAN (approved by the owner 2026-12-08), in the real page with the REAL runner over the mock dsh and
+// the client's own page check (build/main/pageCheck.js: a hidden window that reaches nothing outside the project):
+//   1. The agent writes a page that throws when it runs: a few seconds after the reply, the note under it names the
+//      error and its line, and the newest reply carries "Try to fix the errors".
+//   2. The click sends the errors as the person's own message; the reply to it (the mock changes no file) is not
+//      checked, and the button on the older reply is gone.
+//   3. A clean page: no note at all.
+// The run's safety (zero requests out, permissions, a page that loops) is checked in the client's Electron by
+// docs/spike/ide/pictures/page-check.js.
+
+const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
+
+/** Send in the CURRENT thread (h.submit starts a new one, which would unbind the project). */
+const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((v) => {
+    const input = /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input'));
+    const form = /** @type {HTMLFormElement} */ (document.getElementById('chat-form'));
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+    if (setter && setter.set) setter.set.call(input, v); else input.value = v;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    form.requestSubmit();
+    return true;
+}, text);
+
+/** The n-th assistant row once it is no longer streaming: its status, note, and whether its fix button shows. */
+const row = (/** @type {any} */ h, /** @type {number} */ n, /** @type {number} */ timeout = 20000) => h.waitFor((k) => {
+    const r = Array.from(document.querySelectorAll('#lolchat .chat-msg.assistant'))[k - 1];
+    const st = r && r.getAttribute('data-status');
+    if (!r || !st || st === 'streaming') return null;
+    const note = r.querySelector('.chat-msg-note');
+    const fix = /** @type {HTMLElement|null} */ (r.querySelector("[data-action='page-fix']"));
+    return { status: st, note: note && !note.classList.contains('hidden') ? note.textContent : '', fixShown: !!fix && getComputedStyle(fix).display !== 'none' };
+}, { timeout, args: [n] });
+
+export default [
+    {
+        name: 'k32-a-page-that-throws-gets-its-errors-under-the-reply-and-try-to-fix-sends-them',
+        needsMock: true,
+        timeoutMs: 180000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+            h.eq(await h.eval(() => !!(window.lol && window.lol.studio)), true, 'the harness wired the runner (build/main/studio.js)');
+            await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
+            await h.eval(() => {
+                const input = /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in'));
+                input.value = 'oops';
+                /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+                return true;
+            });
+            await h.waitFor(() => {
+                const s = window.LolChat.debug.project && window.LolChat.debug.project.state();
+                return s && s.projectId && s.serveUrl ? s : null;
+            }, { timeout: 15000 });
+
+            // 1. A page that throws when it runs.
+            await send(h, 'write index.html: <p>hi</p><script>notDefinedAnywhere(1)</script>');
+            await row(h, 1);
+            // Any page note first, then what it says: a wrong count or text fails with the note itself in the message.
+            const noted = await h.waitFor(() => {
+                const r = document.querySelectorAll('#lolchat .chat-msg.assistant')[0];
+                const note = r && r.querySelector('.chat-msg-note');
+                return note && /The page /.test(note.textContent || '') ? note.textContent : null;
+            }, { timeout: 25000 });
+            h.assert(/^The page shows 1 error when it runs:\n• index\.html:1: Uncaught ReferenceError: notDefinedAnywhere is not defined$/.test(noted), `the error and its line: ${JSON.stringify(noted)}`);
+            const first = await row(h, 1);
+            h.eq(first.status, 'done');
+            h.eq(first.fixShown, true, 'the newest reply carries "Try to fix the errors"');
+            h.eq(await h.eval(() => {
+                const b = document.querySelector("#lolchat .chat-msg.assistant [data-action='page-fix']");
+                return b ? (b.textContent || b.getAttribute('aria-label') || b.getAttribute('title') || '').trim() : '';
+            }), 'Try to fix the errors', 'the owner\'s label');
+            const stored = await h.eval(async () => {
+                const app = window.LolChat.app;
+                const path = await app.repo.getPath(app.state.threadId);
+                const m = path.filter((x) => x.role === 'assistant')[0];
+                return m && m.pageErrors ? m.pageErrors : null;
+            });
+            h.assert(stored && /notDefinedAnywhere/.test(stored.fix), 'the note is kept on the reply\'s record, with the message to send');
+
+            // 2. The click sends them, as the person's own message.
+            await h.click("#lolchat .chat-msg.assistant [data-action='page-fix']");
+            const sent = await h.waitFor(() => {
+                const users = Array.from(document.querySelectorAll('#lolchat .chat-msg.user'));
+                const u = users[1];
+                return u && /The page shows these errors when it runs\. Fix them, and change nothing else:/.test(u.textContent || '') ? u.textContent : null;
+            }, { timeout: 15000 });
+            h.assert(/index\.html:1: Uncaught ReferenceError/.test(sent), `the message shows the error: ${sent}`);
+            const asked = await h.eval(async () => {
+                const app = window.LolChat.app;
+                const path = await app.repo.getPath(app.state.threadId);
+                const u = path.filter((x) => x.role === 'user')[1];
+                return u ? u.content : '';
+            });
+            h.assert(/:\n- index\.html:1: Uncaught ReferenceError: notDefinedAnywhere is not defined$/.test(asked), `the message as sent, one error a line: ${JSON.stringify(asked)}`);
+            const second = await row(h, 2);
+            h.eq(second.status, 'done');
+            h.eq((await row(h, 1)).fixShown, false, 'the older reply\'s button is gone');
+            await h.sleep(6000);
+            const after = await row(h, 2);
+            h.eq(after.note, '', 'a reply that changed no file is not checked: no note');
+            h.eq(after.fixShown, false);
+
+            // 3. A clean page: no note.
+            await send(h, 'write index.html: <h1>fine</h1>');
+            await row(h, 3);
+            await h.sleep(7000);
+            const clean = await row(h, 3);
+            h.eq(clean.note, '', 'a page that runs clean gets no note');
+            h.eq(clean.fixShown, false);
+        },
+    },
+];
