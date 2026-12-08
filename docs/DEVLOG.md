@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (12:46–12:52, by day) — HUMAN_TESTS T3: "nothing showed" (a screenshot pasted, a PDF dropped); the restart path ruled out
+
+- **The owner:** the screenshot and the PDF drop failed in a LOL Vibe project chat on the PRO 6000 farm, *"nothing
+  showed"* for both; Open WebUI and the Computer take a picture.
+- **Read in the code:** both listeners (`ui/project-panel.mjs` `installHandOver`) start with `if (!boundThread())`; the
+  paste listens on the message box only (`els.input`), the drop on the conversation (`els.main`; elsewhere the page's
+  drop guard swallows it). The PRO 6000 says `supports_vision: true` for `assistant` (`/model_group/info`, read only), so
+  a picture would not be refused there; a refusal is a notice anyway, not nothing.
+- **Ruled out by a run:** LlmOnLan starting again on a project chat. `k33` (new, kept): a project chat, the studio
+  restarted, the page reloaded, nothing else done: the app opens on that chat, a pasted PNG gives its sentence and a
+  dropped PDF its notice. 1 pass.
+- **Left, the owner's to say:** where the focus and the drop were. A Ctrl+V with the cursor not in the message box, or a
+  PDF dropped on the Project panel, gives exactly nothing today; the Computer listens for a paste on its whole canvas.
+
 ## 2026-12-08 (12:09–12:24, by day) — The page check: dialogs and print() kept off the screen (the advisor's catch); the safety cases committed
 
 - **Found by the advisor, then proved:** nothing stopped a checked page's `alert()`, `confirm()`, `prompt()` or
