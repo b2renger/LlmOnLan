@@ -51,6 +51,19 @@ commit so the history records that a feature was tested + documented before it w
   B12", the footer) in 3.0 s, one picture in the request.
 - **Not checked:** a packaged client (T3 is that check); a real Explorer drag onto the full client (the probe window
   was a minimal Electron 45.6.1 page with the same guard; k34's drops are Chromium's real pipeline through CDP).
+- **After the commit (17:32–17:50; the advisor's gaps):**
+  - *Real sizes.* The farm caps no request body (the seat gate pipes it, `farm/src/seats.js`; no LiteLLM size limit
+    set). Noise JPEGs at the intake's limits (1536×1152, about 690 KB, about 920 KB in base64), through the scratch
+    farm to production's Qwen3.6: a plain-chat request with 4 of them, 3.7 MB, answered in 0.85 s, all four labels
+    read (6,956 prompt tokens); one agent session with 8 of them, the last request 7.4 MB with 8 pictures, every turn
+    200 and right ("PHOTO 1"…"PHOTO 8").
+  - *The export line in privacy.md.* `k24` now checks that a sent picture is the chat's own attachment (one
+    `image/jpeg`, its bytes); the export lists a chat's attachments by its id and writes their bytes
+    (`ui/transfer.mjs:178`, `transfer.test.mjs`'s round trip).
+  - *The layout.* A project chat in split state (`k24-project-chip`): the tools row wraps above the message box, which
+    keeps its width.
+  - *The whole harness:* **434 passed, 0 failed.** The scratch farm stopped (`lol down`), the relay and the fake Ollama
+    by PID; the live farm unchanged (0.0.62, healthy, Qwen3.6).
 
 ## 2026-12-08 (17:00–17:10, by day) — DROP_TO_MESSAGE_PLAN approved; step 0's probe: no file moved, the agent sees a dropped picture
 

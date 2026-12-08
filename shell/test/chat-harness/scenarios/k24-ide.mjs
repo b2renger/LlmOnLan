@@ -727,6 +727,11 @@ export default [
             h.assert(/^data:image\/jpeg;base64,/.test(user.content[1].image_url.url), 'the JPEG the intake made');
             await h.waitFor(() => { const img = /** @type {HTMLImageElement|null} */ (document.querySelector('#lolchat .chat-msg.user .chat-part-image')); return img && /^data:image\/jpeg/.test(img.src) ? true : null; }, { timeout: 10000 });
             h.eq(await chips(), 0, 'the tray is empty after Send');
+            // Kept as the chat's own attachment (privacy.md: deleted with the chat; the export lists a chat's attachments by
+            // its id and writes their bytes, ui/transfer.mjs, transfer.test.mjs's round trip).
+            const kept = await h.eval(async () => { const app = window.LolChat.app; const a = await app.repo.listAttachments(app.state.threadId); return a.map((x) => ({ mime: x.mime, size: x.size, bytes: x.blob ? x.blob.size : 0 })); });
+            h.eq(kept.length, 1, `one attachment in this chat: ${JSON.stringify(kept)}`);
+            h.assert(kept[0].mime === 'image/jpeg' && kept[0].bytes > 0 && kept[0].bytes === kept[0].size, `the JPEG's bytes: ${JSON.stringify(kept)}`);
             await h.eval(() => { const r = document.querySelector('#lolchat .chat-msg.user'); if (r) r.scrollIntoView({ block: 'start' }); return true; });
             await h.screenshot('k24-picture-sent');
 
@@ -752,6 +757,7 @@ export default [
             await paste('png', 'image.png');
             await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length === 1 ? true : null), { timeout: 10000 });
             h.assert(!/refs\/image/.test(await box()), 'no refs/ sentence for a picture that goes with the message');
+            await h.screenshot('k24-project-chip');
             await drop('logo.png', true);
             await h.waitFor(() => (/The picture is refs\/logo\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
             await h.eval(() => { /** @type {HTMLButtonElement} */ (document.querySelector('#lolchat .chat-chip[data-type="image"] .chat-chip-label')).click(); return true; });
