@@ -89,6 +89,14 @@ commit so the history records that a feature was tested + documented before it w
     command line read first) by TaskStop; every scratch port free.
   - **`window.real.js` on this build: ok**: the welcome screen alone on Electron 45.6.1, nothing started, *Up to date
     (v0.0.61)*.
+  - **`farm-refresh.real.js` over the PRO 6000's installed farm-v0.0.61** (read only; the copy goes to a temp folder):
+    ok, 739 files, 10 new or changed, config, ids and venv kept, a second refresh replaces nothing, `lol --help` runs;
+    K2's held file alone fails and the next refresh copies it.
+- **HUMAN_TESTS against the code and the releases (pass 2):** T5's labels (*Startup & updates*, *Check for app
+  updates*, *Restart & install update*, *LlmOnLan (app)*) are the client's (`renderer/index.html` 176–203). Stale and
+  corrected: the releases under test (farm-v0.0.61, not 0.0.60); T2 and T3 asked for "the laptop on v0.2.25", which
+  T5 moves to v0.2.26 (now "v0.2.25 or later"); T4 named farm-v0.0.59 for the Spark, where the owner installs
+  farm-v0.0.61.
 - **The studio "flake" of 2026-12-07 is no flake** (`studio.test.mjs`, *a relative folder comes back absolute*): the
   test makes a relative path from the working folder and compares the resolved path exactly. Started from a folder
   whose drive letter is lower case (`c:\…`, VS Code's terminal, this session's PowerShell), `path.resolve` gives `c:\…`

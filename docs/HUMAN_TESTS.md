@@ -5,7 +5,7 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 ([TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md)). The old list (168 tests, ids A1–Q7, cited by the DEVLOG and
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md).
 
-**Releases under test:** client v0.2.26 and Farm app farm-v0.0.60 (2026-12-07). Write what you saw under a test. After
+**Releases under test:** client v0.2.26 and Farm app farm-v0.0.61 (2026-12-07; the PRO 6000 runs farm-v0.0.61 since 11:35). Write what you saw under a test. After
 a test, put back any farm setting you changed.
 
 **Done 2026-12-07:** the PRO 6000's update to farm-v0.0.60, by the session on your go (a chat, a scanned page, the
@@ -41,7 +41,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 - [ ] Done · Found:
 
 ### T2 "Your reply is ready" brings LlmOnLan forward (2 min)
-*Needs:* the laptop on v0.2.25, outside Windows' "Do not disturb" hours.
+*Needs:* the laptop on v0.2.25 or later, outside Windows' "Do not disturb" hours.
 1. LOL Vibe: ask for a 600-word story, then minimize LlmOnLan before the reply ends.
 2. Click the Windows notification when it shows. Again with LlmOnLan behind another window (not minimized).
 
@@ -49,7 +49,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 - [ ] Done · Found:
 
 ### T3 Pictures pasted in a project chat (2 min)
-*Needs:* the laptop on v0.2.25, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
+*Needs:* the laptop on v0.2.25 or later, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
 1. LOL Vibe ▸ a chat tied to a project. Paste: a Sheet cell holding a picture; a row with text and pictures; a
    screenshot (Win+Shift+S).
 2. Drop a PDF on the chat.
@@ -60,8 +60,9 @@ sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message s
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of
-[farm-v0.0.59](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.59).
-1. Update the Spark's Farm app to farm-v0.0.59.
+[farm-v0.0.61](https://github.com/b2renger/LlmOnLan/releases/tag/farm-v0.0.61) (the newest; 0.0.59 or later has what
+this test needs, and 0.0.61 also keeps no web search on the Spark's disk).
+1. Update the Spark's Farm app to farm-v0.0.61.
 2. Panel ▸ vLLM section ▸ **Serve with vLLM** (Qwen3.6). Then a chat from a laptop.
 
 *Expect:* vLLM serving in about 3 minutes, no *Engine core initialization failed*; the chat answers. If it fails, copy
