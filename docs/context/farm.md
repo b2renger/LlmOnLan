@@ -311,7 +311,7 @@
     folders refused. Two independent reviews of the data-loss paths (2026-10-12) fixed: DEVLOG.
   - **Plugins** (`plugins/registry.js`): web search (SearXNG, ON; its caches in memory through
     `pysvc/searxng_hook/sitecustomize.py` and its temp folder `farm/.searxng/tmp`, so no search reaches the disk,
-    since 2026-12-07, not released yet), document OCR (`farm/src/pysvc` +
+    since Farm app farm-v0.0.61, 2026-12-07), document OCR (`farm/src/pysvc` +
     `extract.js`, ON — hybrid text/vision PDF extraction), Kokoro TTS (OFF), and since 2026-09-27 **Classify**
     (Laya on the CPU, `classify.js` + `pysvc/classify_server.py`, OFF; since 2026-11-27, while the farm's own vLLM
     serves Qwen3.6 or Qwen3.8, its decision endpoint `/v1/systemone` answers instead, on loopback and not through the
@@ -426,7 +426,7 @@ CLI commands:
 | `lol up` / `serve` | Probe an external engine; ensure Ollama (start a local one if down); pick the Ollama models (prompt / `--model` / `--no-pick`); pull what's missing; start llama-server if enabled (fall back to Ollama on failure); check vLLM if it is the engine (keep a matching one, else queue its start); size the Ollama context; generate `litellm/config.generated.yaml`; start LiteLLM on loopback + the seat gate on `proxy.port`; start the plugins; start the beacon, `/lol/self` and the admin panel; print the admin token; start vLLM as the job "Starting vLLM". Foreground. |
 | `lol models ls` / `add <id>` / `rm <id>` / `pull` | Manage the Ollama catalog in `models` (then `lol up --no-pick`). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. |
-| `lol down` / `stop` | Stop the proxy, `llama-server`, every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). |
+| `lol down` / `stop` | Stop the proxy, `llama-server`, every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). A recorded process number is stopped only while its command line says it is this farm's program (`proc.js` `ownRuntime`; `lol up`'s clean-up of a dead run and the Farm app's `reapStaleFarm` too): Windows runs no quit handler at a restart or a logout, the runtime file outlives them, and its numbers go to other programs, which are named in the log and left alone (review n° 30, 2026-12-08; not released yet). |
 | `lol install` / `setup` | One-time, idempotent bootstrap: Ollama, the LiteLLM venv, every `models` + `preinstall` entry, the SearXNG + OCR venvs, document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and (only when `llamacpp.enabled`) the llama.cpp build + weights. Never vLLM: the panel's vLLM section installs it. |
 | `lol fleet` / `lol bench` | Every farm on the LAN; load-test N concurrent chats before a workshop. |
 

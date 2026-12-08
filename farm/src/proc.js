@@ -67,10 +67,74 @@ function processName(pid, { platform = process.platform, run = execFile } = {}) 
         });
     });
 }
-// Is `pid` an Ollama? Unknown counts as yes (the farm's own record, as before); another program's name, no.
+// Is `pid` an Ollama? Unknown counts as yes (the farm's own record, as before); another program, no. Read in its command
+// line, not its name: on Windows the farm starts `ollama serve` through a shell (up.js spawnLocalOllama), so the number
+// it records is cmd.exe's (`cmd.exe /d /s /c "ollama serve"`, the PRO 6000, 2026-12-08), which a name never matched.
 async function isOllamaProcess(pid, opts) {
-    const n = await processName(pid, opts);
-    return n == null ? isAlive(pid) : /ollama/i.test(n);
+    if (!pid || !isAlive(pid)) return false;
+    const c = (await commandLines([pid], opts)).get(pid);
+    return c == null ? isAlive(pid) : isOllamaServe(c);
+}
+const isOllamaServe = (c) => /ollama/i.test(c) && /\bserve\b/i.test(c);
+
+// ---- is a recorded pid still this farm's? --------------------------------------------------------------------------
+// A process's number goes to another program once it ends: Windows gives it again at once, and every number a run
+// recorded before a restart or a logout (Electron runs no quit handler then, so the Farm app's `lol down` never ran)
+// names some other program afterwards. `lol down`, `lol up`'s stale-run reap and the Farm app's (farm-app
+// farmProcess.ts reapStaleFarm, this rule's twin) kill a recorded number only while the program holding it was started
+// from this farm's folder: its command line names the folder (every service runs from a venv, a build or a script inside
+// it), or, for an Ollama the farm started, says `ollama … serve`. One whose command line cannot be read is left alone.
+// Review n° 30 (2026-12-08): `lol down` tree-killed a program of ours holding a recorded number, and its child.
+const FARM_ROOT = path.join(__dirname, '..');
+
+// The command line each pid runs now, or null where it cannot be read (gone, another user's, no tool). One PowerShell
+// call on Windows for all of them (pids are integers: nothing else reaches the filter).
+function commandLines(pids, { platform = process.platform, run = execFile, readFile = fs.readFileSync } = {}) {
+    const ids = [...new Set(pids.filter((p) => Number.isInteger(p) && p > 0))];
+    const out = new Map(ids.map((p) => [p, null]));
+    if (!ids.length) return Promise.resolve(out);
+    if (platform === 'linux') {
+        for (const p of ids) { try { out.set(p, String(readFile(`/proc/${p}/cmdline`, 'utf8')).split('\0').join(' ').trim() || null); } catch { /* gone */ } }
+        return Promise.resolve(out);
+    }
+    const [cmd, args] = platform === 'win32'
+        ? ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+            `Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
+        : ['ps', ['-o', 'pid=,command=', '-p', ids.join(',')]];
+    return new Promise((resolve) => {
+        run(cmd, args, { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20 }, (err, stdout) => {
+            for (const line of String(stdout || '').split(/\r?\n/)) {
+                const m = platform === 'win32' ? /^(\d+)\t(.*)$/.exec(line) : /^\s*(\d+)\s+(.*)$/.exec(line);
+                if (m && out.has(Number(m[1])) && m[2].trim()) out.set(Number(m[1]), m[2].trim());
+            }
+            resolve(out);
+        });
+    });
+}
+
+// A path as a command line may hold it: either slash, any case, no slash at the end.
+const normPath = (s) => String(s).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+// The runtime record with every number that is not this farm's program any more taken out (null, or out of
+// `ollamaPids`), and the live ones left alone named in `strangers`, for a line in the log.
+async function ownRuntime(rt, { root = FARM_ROOT, alive = isAlive, ...opts } = {}) {
+    if (!rt || typeof rt !== 'object') return { rt, strangers: [] };
+    const keys = Object.keys(rt).filter((k) => /Pid$/.test(k) && Number.isInteger(rt[k]) && rt[k] > 0);
+    const ollama = Array.isArray(rt.ollamaPids) ? rt.ollamaPids.filter((p) => Number.isInteger(p) && p > 0) : [];
+    const lines = await commandLines([...keys.map((k) => rt[k]), ...ollama], opts);
+    const forms = new Set([normPath(root)]);
+    try { forms.add(normPath(fs.realpathSync.native(root))); } catch { /* as given */ }
+    const inFarm = (c) => [...forms].some((f) => normPath(c).includes(`${f}/`));
+    const out = { ...rt }; const strangers = [];
+    const keep = (p, test) => {
+        const c = lines.get(p);
+        if (c != null && test(c)) return true;
+        if (alive(p)) strangers.push(p);
+        return false;
+    };
+    for (const k of keys) if (!keep(rt[k], inFarm)) out[k] = null;
+    if (Array.isArray(rt.ollamaPids)) out.ollamaPids = ollama.filter((p) => keep(p, isOllamaServe));
+    return { rt: out, strangers };
 }
 
 // ---- spawning the proxy ----------------------------------------------------
@@ -145,6 +209,8 @@ module.exports = {
     killTree,
     processName,
     isOllamaProcess,
+    commandLines,
+    ownRuntime,
     resolveSpawn,
     venvLitellmPath,
     resolveLitellmCommand,

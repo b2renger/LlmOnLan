@@ -100,7 +100,7 @@ npm link        # then just `lol <cmd>` anywhere
 | `lol install` / `setup` | One‑time bootstrap: install Ollama + LiteLLM, pull every `models` + `preinstall` entry, set up shared web search (SearXNG) + document OCR (both on by default), document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and — only when `llamacpp.enabled` — fetch the llama.cpp engine's build + weights. Idempotent. |
 | `lol init [--force]` | Scaffold a `lol.config.json` in the current directory. |
 | `lol up` / `lol serve` | Ensure Ollama, **pick the Ollama model(s) to serve** (interactive, from what's installed; Enter = default), pull anything missing, start `llama-server` if enabled (fetching build + weights on first run), generate + run the LiteLLM proxy behind the seat gate, start SearXNG + OCR (if enabled) + the beacon + the admin panel, then (vLLM) start or keep vLLM as a job. Foreground; Ctrl‑C stops (vLLM too). |
-| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search) + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). |
+| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search) + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`): a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, not released yet). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. Works from any shell. It does not report vLLM or llama.cpp: the panel does (its Serving card, and each engine's section). |
 | `lol fleet` | Every farm on the LAN (this box + peers): health, GPU load, VRAM, loaded models, roles, search URL. |
 | `lol bench` | Load‑test before a workshop: N concurrent chats → first‑token latency (p50/p95) + tokens/s, and how many the seat gate turned away. `--users N --rounds R --model id --url … --people --cancel F --out file.json` (see [Multiple users & capacity](#multiple-users--capacity)). |
@@ -1535,7 +1535,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   language, engines cut at 3 s (5 s at most), and a longer back-off (10 min, 1 h for a CAPTCHA) when an engine
   refuses this box's IP. A file `lol up` generated earlier is rewritten to v4 on the next `lol up`, keeping its
   secret; a hand-written one is yours and is left alone.
-  **No search stays on this box** (2026-12-07, not released yet): SearXNG keeps its caches (an engine's tokens,
+  **No search stays on this box** (since Farm app farm-v0.0.61, 2026-12-07): SearXNG keeps its caches (an engine's tokens,
   DuckDuckGo's next-page links, which hold the query) in SQLite files in the temp folder; the farm starts it with
   `src/pysvc/searxng_hook/sitecustomize.py` on its `PYTHONPATH`, which makes every such cache a dictionary in
   SearXNG's process, each entry with its expiry, gone when SearXNG stops. Its temp folder is the farm's own

@@ -25,19 +25,62 @@ function isAlive(pid: number): boolean {
 
 export function runtimeFile(): string { return path.join(farmRoot(), '.lol-runtime.json'); }
 
-export async function reapStaleFarm(): Promise<void> {
-    const rt = runtimeFile();
+export async function reapStaleFarm(root: string = farmRoot(),
+    o: { linesOf?: (pids: number[]) => Promise<Map<number, string | null>>; alive?: (pid: number) => boolean } = {}): Promise<void> {
+    const linesOf = o.linesOf || ((p: number[]) => commandLines(p));
+    const alive = o.alive || isAlive;
+    const rt = path.join(root, '.lol-runtime.json');
     let state: any;
     try { state = JSON.parse(fs.readFileSync(rt, 'utf8')); } catch { return; } // no stale run
-    const pids: number[] = [
+    const services: number[] = [
         state.litellmPid, state.searxngPid, state.kokoroPid, state.extractPid,
         state.classifyPid, state.sttPid, state.busPid, state.embedPid, state.llamacppPid,
-        ...(Array.isArray(state.ollamaPids) ? state.ollamaPids : []),
-    ].filter((p) => typeof p === 'number' && p > 0);
-    for (const pid of pids) {
-        if (isAlive(pid)) { try { await killTree(pid); } catch { /* best-effort */ } }
+    ].filter((p) => Number.isInteger(p) && p > 0);
+    const ollama: number[] = (Array.isArray(state.ollamaPids) ? state.ollamaPids : []).filter((p: any) => Number.isInteger(p) && p > 0);
+    // Only programs this farm started (farm/src/proc.js ownRuntime, this rule's twin): Windows runs no quit handler at a
+    // restart or a logout, so the record outlives them, and Windows gives its numbers to other programs. A service's
+    // command line names the farm's folder; the farm's Ollama says `ollama … serve` (through cmd.exe). Unreadable: left.
+    const lines = await linesOf([...services, ...ollama]);
+    const forms = new Set([normPath(root)]);
+    try { forms.add(normPath(fs.realpathSync.native(root))); } catch { /* as given */ }
+    const ours = (pid: number, test: (c: string) => boolean) => { const c = lines.get(pid); return c != null && test(c); };
+    const inFarm = (c: string) => [...forms].some((f) => normPath(c).includes(`${f}/`));
+    const isOllama = (c: string) => /ollama/i.test(c) && /\bserve\b/i.test(c);
+    const left: number[] = [];
+    for (const [pid, test] of [...services.map((p) => [p, inFarm] as const), ...ollama.map((p) => [p, isOllama] as const)]) {
+        if (!alive(pid)) continue;
+        if (!ours(pid, test)) { left.push(pid); continue; }
+        try { await killTree(pid); } catch { /* best-effort */ }
     }
+    if (left.length) appendFarmLog(`The last farm run stopped without lol down; process(es) ${left.join(', ')} it recorded are other programs now: left alone.\n`);
     try { fs.unlinkSync(rt); } catch { /* already gone */ }
+}
+
+const normPath = (s: string) => String(s).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+
+/** The command line each pid runs now, or null where it cannot be read: farm/src/proc.js commandLines' twin. */
+export function commandLines(pids: number[], platform: string = process.platform,
+    run: typeof execFile = execFile, readFile: (p: string) => string = (p) => fs.readFileSync(p, 'utf8')): Promise<Map<number, string | null>> {
+    const ids = [...new Set(pids.filter((p) => Number.isInteger(p) && p > 0))];
+    const out = new Map<number, string | null>(ids.map((p) => [p, null]));
+    if (!ids.length) return Promise.resolve(out);
+    if (platform === 'linux') {
+        for (const p of ids) { try { out.set(p, readFile(`/proc/${p}/cmdline`).split('\0').join(' ').trim() || null); } catch { /* gone */ } }
+        return Promise.resolve(out);
+    }
+    const [cmd, args] = platform === 'win32'
+        ? ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+            `Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
+        : ['ps', ['-o', 'pid=,command=', '-p', ids.join(',')]];
+    return new Promise((resolve) => {
+        run(cmd as string, args as string[], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20 }, (_err, stdout) => {
+            for (const line of String(stdout || '').split(/\r?\n/)) {
+                const m = platform === 'win32' ? /^(\d+)\t(.*)$/.exec(line) : /^\s*(\d+)\s+(.*)$/.exec(line);
+                if (m && out.has(Number(m[1])) && m[2].trim()) out.set(Number(m[1]), m[2].trim());
+            }
+            resolve(out);
+        });
+    });
 }
 
 // `lol down`: the farm's own stop — LiteLLM, the plugins and the vLLM it runs — after which `lol up` exits by itself.

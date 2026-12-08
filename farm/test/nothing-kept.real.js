@@ -50,6 +50,7 @@ const WORD = `zq${crypto.randomBytes(9).toString('hex').replace(/[0-9]/g, (d) =>
 const safe = (s) => String(s == null ? '' : s).split(WORD).join('<the word>').slice(0, 300);
 
 let pass = 0; let fail = 0;
+const unproven = [];   // what a run could not prove, named in its last line (a check the internet decides)
 const check = (name, ok, detail = '') => {
     if (ok) { pass++; console.log(`  PASS ${name}`); } else { fail++; console.log(`  FAIL ${name}${detail ? `\n       ${safe(detail)}` : ''}`); }
     return ok;
@@ -142,9 +143,20 @@ function up() {
     farm.stdout.on('data', tap); farm.stderr.on('data', tap);
 }
 async function down() {
+    // Every number the run recorded, read before `lol down` clears the file: each must be gone after it. `lol down` kills a
+    // recorded number only while its command line says it is this farm's program (proc.js ownRuntime, review n° 30): a
+    // rule too strict would leave the farm's services running, and this is where it would show.
+    let recorded = [];
+    try {
+        const rt = JSON.parse(fs.readFileSync(path.join(FARM, '.lol-runtime.json'), 'utf8'));
+        recorded = [...Object.keys(rt).filter((k) => /Pid$/.test(k)).map((k) => rt[k]), ...(rt.ollamaPids || [])].filter((p) => Number.isInteger(p) && p > 0);
+    } catch { /* no record: the check below says so */ }
     try { execFileSync(process.execPath, [LOL, 'down'], { cwd: scratch, env: process.env, timeout: 240000, windowsHide: true, stdio: 'ignore' }); } catch { /* checked below */ }
     const gone = await new Promise((r) => { if (farm.exitCode !== null) return r(true); farm.once('exit', () => r(true)); setTimeout(() => r(false), 60000).unref(); });
     if (!gone) { check('`lol up` exits after `lol down`', false, `pid ${farm.pid}: killed`); await killTree(farm.pid); }
+    const alive = (p) => { try { process.kill(p, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+    await waitFor(async () => !recorded.some(alive), 15000, 'the recorded processes to end').catch(() => null);
+    check(`\`lol down\` ends every process the run recorded (${recorded.length})`, recorded.length > 0 && !recorded.some(alive), `still running: ${recorded.filter(alive).join(', ')}`);
 }
 const self = async () => { try { return await (await fetch(`http://127.0.0.1:${PORTS.panel}/lol/self`)).json(); } catch { return null; } };
 async function waitFor(fn, ms, what) {
@@ -306,6 +318,14 @@ async function main() {
                 rs.every((r) => r.status === 200 && r.json && r.json.query === `${WORD} ${r.t}`), rs.map((r) => r.status).join(' '));
             const engines = rs.reduce((n, r) => n + ((r.json && r.json.results) || []).length, 0);
             console.log(`  (the engines returned ${engines} results in all; ${(rs[0].json && rs[0].json.unresponsive_engines || []).length} engines did not answer the first)`);
+            // The check below means something only if the path that wrote the query to disk ran: DuckDuckGo web's answer
+            // (duckduckgo_web.py stores its next-page link, with the query, in the engines' cache). Every engine down
+            // still answers 200 with the query, so the checks above alone pass on a network that reaches no engine.
+            // DuckDuckGo refuses this network some nights (HTTP 202 to its first request, 2026-12-08 02:25): then the checks
+            // below are not a proof for its path, and the run says so in its last line rather than failing on the internet.
+            const ddg = rs.filter((r) => ((r.json && r.json.results) || []).some((x) => (x.engines || [x.engine]).includes('duckduckgo web'))).length;
+            if (ddg > 0) check(`…DuckDuckGo web answered ${ddg} of ${rs.length} (the path that kept searches on disk ran)`, true);
+            else unproven.push('DuckDuckGo web answered none of the twenty searches: its path, the one that kept searches on disk, did not run');
             await sleep(1000);   // the last line SearXNG wrote, held for its stream to go quiet (log.js childPrefix)
             const searxLines = fs.readFileSync(farmLog, 'utf8').split(/\r?\n/).filter((l) => l.includes('[searxng]'));
             check("…the word is not in the farm's log", !fs.readFileSync(farmLog, 'utf8').includes(WORD));
@@ -379,7 +399,8 @@ async function main() {
 
 main().catch((err) => { fail++; console.log(`  FAIL ${safe(err.message)}`); }).finally(() => {
     for (const p of planted) fs.rmSync(p, { force: true });
-    console.log(`\nnothing-kept: ${pass} passed, ${fail} failed (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+    console.log(`\nnothing-kept: ${pass} passed, ${fail} failed, ${unproven.length} not proven (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+    for (const u of unproven) console.log(`  NOT PROVEN: ${u}`);
     if (fail === 0) fs.rmSync(scratch, { recursive: true, force: true });
     else console.log(`  kept for a look: ${scratch}`);
     process.exitCode = fail ? 1 : 0;

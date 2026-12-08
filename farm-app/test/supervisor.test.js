@@ -160,24 +160,42 @@ test('the share toggle in index.ts keeps the engine; Quit and Stop do not; Quit 
     assert.ok(/stopping: 'Stopping…'/.test(ui) && /toggle\.disabled = transient\(s\.status\)/.test(ui) && /status === 'stopping'/.test(ui), 'the window says it and Start/Stop waits');
 });
 
-test('reapStaleFarm kills what the runtime file records and never runs `lol down` (vLLM is not a pid there)', async () => {
+test('reapStaleFarm kills what the runtime file records, only while it is still the farm\'s program, and never runs `lol down`', async () => {
     delete require.cache[path.join(BUILD, 'farmProcess.js')];
     const realExecFile = childProcess.execFile;
     let execs = 0;
     childProcess.execFile = (...a) => { execs++; return realExecFile(...a); };
     try {
-        const { reapStaleFarm } = require(path.join(BUILD, 'farmProcess.js'));
-        const me = process.pid;   // alive, and only recorded: the util stub kills nothing
+        const { reapStaleFarm, commandLines } = require(path.join(BUILD, 'farmProcess.js'));
         const rt = path.join(farmDir, '.lol-runtime.json');
+        // Review n° 30 (2026-12-08): a restart or a logout runs no quit handler, the record outlives it, and Windows gives
+        // its numbers to other programs; the reap tree-killed whatever held them. Each number's command line now decides.
+        const farm = farmDir.toUpperCase();   // as a command line may spell it: another case, backslashes
+        const own = (exe) => `"${farm}\\${exe}" --port 1`;
+        const lines = new Map([
+            [501, own('.venv\\Scripts\\litellm.exe')],            // LiteLLM, from the farm's venv: killed
+            [502, '"C:\\Program Files\\Editor\\editor.exe" notes.txt'],   // a person's program holding a recorded number: left
+            [503, null],                                          // a number whose program cannot be read: left
+            [504, own('.searxng\\venv\\Scripts\\python.exe -m searx.webapp')],   // SearXNG: killed
+            [505, `${farm}-old\\.venv\\python.exe`],              // a folder whose name only begins like the farm's: left
+            [601, 'C:\\WINDOWS\\system32\\cmd.exe /d /s /c "ollama serve"'],   // the farm's Ollama, through cmd.exe: killed
+            [602, '"C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama app.exe"'],   // the Ollama app's tray: left
+        ]);
         fs.writeFileSync(rt, JSON.stringify({
-            litellmPid: me, searxngPid: me, kokoroPid: null, extractPid: me, classifyPid: me, sttPid: me, busPid: me, embedPid: me, llamacppPid: me, ollamaPids: [me],
+            litellmPid: 501, searxngPid: 502, kokoroPid: null, extractPid: 503, classifyPid: 504, sttPid: 505, busPid: 777,
+            embedPid: null, llamacppPid: null, ollamaPids: [601, 602],
             vllm: { platform: 'win32', distro: 'Ubuntu', root: '/home/me/lol-vllm', port: 8100 },
         }));
         calls.length = 0;
-        await reapStaleFarm();
-        assert.equal(calls.filter((c) => c[0] === 'killTree').length, 9, 'LiteLLM, the plugins (document search\'s llama-server too), llama-server, Ollama');
+        await reapStaleFarm(farmDir, { linesOf: async () => lines, alive: (p) => p !== 777 });
+        assert.deepEqual(calls.filter((c) => c[0] === 'killTree').map((c) => c[1]).sort(), [501, 504, 601], 'the farm\'s own programs, and only them');
         assert.ok(!calls.some((c) => c[0] === 'lolDown' || c[0] === 'spawn') && execs === 0, 'no `lol down`, nothing spawned');
         assert.ok(!fs.existsSync(rt), 'the stale record is dropped');
+        // The reader: PowerShell's lines on Windows (a number with no command line is unreadable), /proc on Linux.
+        const ps = await commandLines([11, 12, 13], 'win32', (cmd, args, opts, cb) => { cb(null, `11\t"C:\\farm\\x.exe" -a\r\n12\t\r\n`); });
+        assert.deepEqual([...ps], [[11, '"C:\\farm\\x.exe" -a'], [12, null], [13, null]]);
+        const lx = await commandLines([21], 'linux', undefined, () => '/home/a/farm/.venv/bin/python\0-m\0searx.webapp\0');
+        assert.equal(lx.get(21), '/home/a/farm/.venv/bin/python -m searx.webapp');
     } finally {
         childProcess.execFile = realExecFile;
         // The stub back (review 2026-11-19): left real, every later supervisor ran the real `lol down` and reap, and

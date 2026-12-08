@@ -8,7 +8,7 @@
 // the runtime file, or, when that file is gone, from the config.
 
 const log = require('../log');
-const { readRuntime, clearRuntime, isAlive, killTree } = require('../proc');
+const { readRuntime, clearRuntime, isAlive, killTree, ownRuntime } = require('../proc');
 const vllm = require('../vllm');
 const { engineOf } = require('../litellm');
 const { loadConfig } = require('../config');
@@ -28,7 +28,11 @@ async function vllmTarget(rt) {
 }
 
 async function run() {
-    const rt = readRuntime();
+    const recorded = readRuntime();
+    // Only programs this farm started: a recorded number may be another program's by now (a restart or a logout skips
+    // `lol down`, and Windows gives the numbers again; proc.js ownRuntime). The others are named and left alone.
+    const { rt, strangers } = await ownRuntime(recorded);
+    for (const pid of strangers) log.warn(`Process ${pid} was recorded by this farm but is another program now: left alone.`);
     let killed = 0;
     if (!rt) {
         log.warn('No running farm recorded (.lol-runtime.json not found).');
@@ -66,7 +70,7 @@ async function run() {
             }
         }
         // The SVG tracer's vLLM in WSL outlives its killed gate: stopped by its own files (svg.js stopInstance).
-        if (rt.svgPid) await require('../svg').stopInstance();
+        if (recorded.svgPid) await require('../svg').stopInstance();
         if (rt.llamacppPid && isAlive(rt.llamacppPid)) {
             log.step(`Stopping llama.cpp backend (pid ${rt.llamacppPid}) …`);
             await killTree(rt.llamacppPid);

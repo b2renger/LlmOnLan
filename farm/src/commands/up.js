@@ -42,7 +42,7 @@ const { startSelfServer } = require('../selfServer');
 const { holdPort, answers: portAnswers } = require('../net');
 const { createSeats, createGateStats, startSeatGate } = require('../seats');
 const {
-    readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm,
+    readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime,
 } = require('../proc');
 
 const LOCAL_RX = /^(127\.0\.0\.1|localhost|::1|0\.0\.0\.0)$/i;
@@ -707,8 +707,10 @@ async function run(args) {
     if (!config.admin.token) config.admin.token = crypto.randomBytes(24).toString('hex');
     const adminToken = config.admin.token;
 
-    // Refuse to double-start.
-    const existing = readRuntime();
+    // Refuse to double-start. Only programs this farm started count: a recorded number may be another program's by now
+    // (a restart or a logout skips `lol down`; proc.js ownRuntime), and that one is neither a farm running nor killed.
+    const { rt: existing, strangers } = await ownRuntime(readRuntime());
+    for (const pid of strangers) log.warn(`Process ${pid} was recorded by the last farm run but is another program now: left alone.`);
     if (existing && isAlive(existing.litellmPid)) {
         log.err(`Farm already running (LiteLLM pid ${existing.litellmPid}, ${existing.endpoint}). Run \`lol down\` first.`);
         return 1;

@@ -9,6 +9,52 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (02:00–02:27) — Review n° 30: the farm and the Farm app tree-killed recorded process numbers that other programs held (fixed); the farm's Ollama on Windows not recognised by the storage move (fixed); K12's web half proved nothing on a night DuckDuckGo refuses
+
+- **The suites before anything** (02:01–02:21): farm `npm test` 322 (the Farm app's Node), Farm app 15 + 3, client
+  `test:chat` 2043 / 1 skipped, lint 0 in 298 files, the whole client harness **431 passed, 0 failed**.
+- **H1, high: a recorded process number was tree-killed whoever held it.** `lol down`, `lol up`'s clean-up of a run that
+  died, and the Farm app's `reapStaleFarm` (at every launch since OLLAMA_UPDATE_PLAN, before that at every start) ran
+  `taskkill /T /F` on each number in `.lol-runtime.json` that was alive, never asking what held it. Electron runs no
+  quit handler when Windows restarts, shuts down or logs off (its own `app.md` at v45.6.1: "On Windows, this event will
+  not be emitted if the app is closed due to a shutdown/restart of the system or a user logout", for `before-quit`,
+  `will-quit` and `quit`), so after any such restart of a farm computer the record keeps six numbers (the PRO 6000's
+  had LiteLLM, SearXNG, the reader, Classify, document search and Ollama), Windows gives them to other programs, and the
+  next launch tree-kills whatever holds them: a person's editor, the desktop, the client.
+  - *Proof:* `scratchpad/n30/reap-proof/proof.js` started a dummy program with a child, wrote its number as `searxngPid`
+    in `farm/.lol-runtime.json` (none was there) and ran `lol down` from an empty folder: *"Stopping SearXNG (pid
+    37844)"*, the dummy and its child gone.
+  - *The fix:* `farm/src/proc.js` `ownRuntime` keeps a recorded number only while its program's command line names the
+    farm's folder (in any case, either slash, as given or as the disk names it), or, for `ollamaPids`, says `ollama …
+    serve`; an unreadable one is left alone; the live ones left are named in the log. `commandLines` reads them in one
+    PowerShell call on Windows (`Get-CimInstance Win32_Process`), `/proc/<pid>/cmdline` on Linux, `ps` on macOS. Used
+    by `lol down` (which still stops the SVG tracer's vLLM from the record as written), `lol up`'s refusal ("Farm
+    already running": a stranger holding LiteLLM's old number no longer blocks a start) and its clean-up; the Farm
+    app's `reapStaleFarm` has its twin (`farmProcess.ts`, injectable for its test).
+  - *Checked:* the proof again: *"Process 15328 was recorded by this farm but is another program now: left alone"*, the
+    dummy and its child alive. The rule read-only on the live farm's own record, with its folder: all six numbers its
+    own, none a stranger (so its Quit still stops them). `nothing-kept.real.js`'s new check, a real farm's normal stop:
+    *"`lol down` ends every process the run recorded (5)"*. Unit tests: the farm suite (`a recorded process number is
+    killed only while this farm's program holds it`: own, a person's editor, unreadable, a folder that only begins
+    like the farm's, gone, Ollama through cmd.exe, the Ollama app's tray) and the Farm app's (the old test, which
+    expected nine kills of the test's own number, rewritten to the rule). Farm 323 on Node 26.13 and on the Farm app's,
+    Farm app 15 + 3.
+- **M1, medium: the farm did not recognise its own Ollama on Windows.** It starts `ollama serve` through a shell
+  (`up.js` `spawnLocalOllama`, `shell: true`), so the number it records is `cmd.exe /d /s /c "ollama serve"` (the live
+  record: pid 10268); `isOllamaProcess` matched the program's *name*: `false` for the live wrapper (read-only check).
+  The storage move's `stopFarmOllama` then left the farm's Ollama running, warning that the number "belongs to another
+  program now". The same command-line rule fixes it: `true` for 10268 after the change.
+- **L1, low: K12's web half passed with no engine answering.** SearXNG answers 200 with its query when every engine
+  fails, and the disk check proves nothing for DuckDuckGo's path unless DuckDuckGo answered. A new line says so: tonight
+  DuckDuckGo answered **none** of the twenty searches (*"vqd: got HTTP 202 from duckduckgo.com"*, 02:25; the other
+  engines 400 results). A night the internet decides is not a failure of the farm: the run's last line names it
+  (*NOT PROVEN: …*), and `nothing-kept: N passed, N failed, N not proven`. The hook itself is proved without the
+  network by the farm suite (every cache SearXNG builds is `ExpireCacheMemory`) and by a probe tonight: without the
+  hook a cache writes `sxng_cache_PROBE.db` and its `-wal`/`-shm`; with it, nothing. Run: 39 passed, the DuckDuckGo
+  line (then a FAIL, now *not proven*) the only other.
+- **L2, low:** `docs/context/farm.md` and `farm/README.md` still said SearXNG's in-memory caches were "not released
+  yet": they shipped in farm-v0.0.61. Corrected.
+
 ## 2026-12-07 (12:20–13:26, by day) — SKETCH_RETRY_PLAN built: a p5 sketch that fails on its own code gets one second try; 89 of 90 against 84 of 90
 
 - **The owner (12:20):** "go ahead with the sketch retry, I will update the farm on the sparks."

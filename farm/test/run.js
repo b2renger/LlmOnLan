@@ -7904,6 +7904,39 @@ test('storage move (review): a recorded Ollama process number that is another pr
     assert.equal(await p.isOllamaProcess(process.pid), false, 'this test\'s own process is not an Ollama');
 }));
 
+test('a recorded process number is killed only while this farm\'s program holds it (review n° 30: a restart or a logout skips `lol down`)', async () => {
+    const p = require('../src/proc');
+    const root = path.join(os.tmpdir(), 'Lol Farm', 'farm');
+    const farm = root.toUpperCase();   // as a command line may spell it: another case, backslashes on Windows
+    const lines = {
+        501: `"${farm}${path.sep}.venv${path.sep}Scripts${path.sep}litellm.exe" --port 4001`,
+        502: '"C:\\Program Files\\Editor\\editor.exe" notes.txt',
+        503: null,
+        504: `${farm}-old${path.sep}.venv${path.sep}python.exe -m searx.webapp`,
+        601: 'C:\\WINDOWS\\system32\\cmd.exe /d /s /c "ollama serve"',
+        602: '"C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama app.exe"',
+    };
+    // The reader as PowerShell answers: one "<pid><TAB><command line>" a line, nothing for a number it cannot read.
+    const run = (cmd, args, opts, cb) => cb(null, Object.entries(lines).filter(([, c]) => c).map(([n, c]) => `${n}\t${c}`).join('\r\n'));
+    const { rt, strangers } = await p.ownRuntime({
+        litellmPid: 501, searxngPid: 502, extractPid: 503, classifyPid: 504, sttPid: null, busPid: 777, ollamaPids: [601, 602],
+        vllm: { root: '/home/me/lol-vllm' },
+    }, { root, platform: 'win32', run, alive: (n) => n !== 777 });
+    assert.equal(rt.litellmPid, 501, 'LiteLLM from the farm\'s own venv: still the farm\'s');
+    assert.equal(rt.searxngPid, null, 'a person\'s editor holding the number: never the farm\'s');
+    assert.equal(rt.extractPid, null, 'a number whose program cannot be read: left alone');
+    assert.equal(rt.classifyPid, null, 'a folder whose name only begins like the farm\'s: not the farm');
+    assert.equal(rt.busPid, null, 'a number nothing holds any more');
+    assert.deepEqual(rt.ollamaPids, [601], 'the farm\'s Ollama, started through cmd.exe; never the Ollama app');
+    assert.deepEqual(rt.vllm, { root: '/home/me/lol-vllm' }, 'vLLM is no pid: kept for `lol down`');
+    assert.deepEqual(strangers.sort(), [502, 503, 504, 602], 'the live ones left alone are named, for the log');
+    // Linux: /proc's NUL-separated command line.
+    const lx = await p.commandLines([21], { platform: 'linux', readFile: () => '/srv/lol/farm/.venv/bin/python\0-m\0searx.webapp\0' });
+    assert.equal(lx.get(21), '/srv/lol/farm/.venv/bin/python -m searx.webapp');
+    // The farm's own Ollama on Windows is a cmd.exe wrapper: isOllamaProcess reads the command line, not the name.
+    assert.equal(await p.isOllamaProcess(process.pid), false, 'this test\'s own process is not an Ollama');
+});
+
 test('storage (review): Add and Use refused while the models move; a folder on another computer refused', withStorageRoot('rvuse', async (root) => {
     const rig = storageRig(root, {});
     let release; const gate = new Promise((r) => { release = r; });
