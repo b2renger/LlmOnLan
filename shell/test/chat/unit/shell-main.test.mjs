@@ -2450,7 +2450,15 @@ export default (test) => {
       'renderer/index.html: <webview id="owui" class="hidden" partition="persist:owui" allowpopups></webview>',
       'src/main/index.ts: const ses = session.fromPartition(\'persist:owui\');',
       'src/main/index.ts: webviewTag: true, // the main area embeds OWUI in a <webview>',
-    ], 'one webview on persist:owui (the main window\'s), its permissions read from main, and no other window or frame given a partition');
+      // VIBE_PAGE_ERRORS_PLAN (2026-12-08): the page check runs a project page in a partition of its OWN (asserted below).
+      'src/main/pageCheck.ts: const ses = o.electron.session.fromPartition(PARTITION, { cache: false });',
+      'src/main/pageCheck.ts: session: { fromPartition(partition: string, options?: { cache: boolean }): Session };',
+    ], 'one webview on persist:owui (the main window\'s), its permissions read from main, and no other window or frame given a partition but the page check\'s own');
+    // The page check's window loads a project page: never in Open WebUI's partition, and in memory only (no cookie kept).
+    const check = /const PARTITION = '([^']+)'/.exec(fs.readFileSync(path.join(SHELL, 'src', 'main', 'pageCheck.ts'), 'utf8'));
+    assert.ok(check, 'the page check names its partition');
+    assert.notEqual(check[1], 'persist:owui');
+    assert.ok(!check[1].startsWith('persist:'), `in memory, not on disk: ${check[1]}`);
   });
 
   test('a start whose Open WebUI exited for good keeps saying so: the wait running out does not say "not healthy in time"', async () => {
