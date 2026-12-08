@@ -223,6 +223,16 @@
 #lolchat .chat-msg:not(:has(~ .chat-msg)) .chat-action[data-action='plan-go-ahead']:hover { filter: brightness(1.08); }
 #lolchat .chat-msg:not(:has(~ .chat-msg)) .chat-action[data-action='plan-change']:hover { border-color: var(--accent-hover); }
 #lolchat .chat-msg:has(~ .chat-msg) .chat-action[data-action^='plan-'] { display: none; }
+/* VIBE_PAGE_ERRORS_PLAN: "Try to fix the errors" is a button on the newest reply, with no hover; on an older reply it
+   is gone (anything sent after it has moved the page on). */
+#lolchat .chat-msg:not(:has(~ .chat-msg)) .chat-msg-foot:has([data-action='page-fix']) { flex-wrap: wrap; }
+#lolchat .chat-msg:not(:has(~ .chat-msg)) .chat-actions:has(> [data-action='page-fix']) { opacity: 1; margin-left: 0; order: -1; gap: 6px; flex-wrap: wrap; }
+#lolchat .chat-msg:not(:has(~ .chat-msg)) .chat-action[data-action='page-fix'] {
+  font-size: 13px; padding: 6px 12px; border-radius: 8px; white-space: nowrap; flex: none;
+  color: var(--on-accent); background: var(--accent); border-color: var(--accent);
+}
+#lolchat .chat-msg:not(:has(~ .chat-msg)) .chat-action[data-action='page-fix']:hover { filter: brightness(1.08); }
+#lolchat .chat-msg:has(~ .chat-msg) .chat-action[data-action='page-fix'] { display: none; }
 
 /* A touch device never hovers: keep the actions visible there rather than unreachable. */
 @media (hover: none) {

@@ -261,6 +261,7 @@ export default (test) => {
       ...(o.roundWaitMs ? { roundWaitMs: o.roundWaitMs } : {}),
       ...('computer' in o ? { computer: () => o.computer } : {}),
       ...(o.agentLib ? { agentLib: o.agentLib } : {}),
+      ...(o.checkPage ? { checkPage: o.checkPage } : {}),
     });
     const done = async (turnId, ms = 15000) => {
       const t0 = Date.now();
@@ -274,6 +275,32 @@ export default (test) => {
     const said = (turnId) => got.filter((m) => m.turnId === turnId && m.rec && m.rec.kind === 'step').map((m) => m.rec.text).join('|');
     return { data, root, studio, got, done, said, dir: path.join(root, PID) };
   }
+
+  test('studio: a turn that changed files has its page checked after its end (VIBE_PAGE_ERRORS_PLAN); one that changed nothing does not', async () => {
+    /** @type {string[]} */ const asked = [];
+    const found = { errors: ['index.html:1: Uncaught ReferenceError: boom is not defined'], outside: null, reached: false, stalled: false };
+    const r = rig({ checkPage: async (/** @type {string} */ url) => { asked.push(url); return found; } });
+    const pageEvent = async (/** @type {string} */ id, tries = 250) => {
+      for (let i = 0; i < tries && !r.got.some((m) => m.turnId === id && m.pageCheck); i++) await sleep(20);
+      return r.got.find((m) => m.turnId === id && m.pageCheck) || null;
+    };
+    try {
+      const a = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'write index.html: <h1>hi</h1>' });
+      assert.equal(a.ok, true, JSON.stringify(a));
+      assert.deepEqual(await r.done(a.turnId), { reason: 'completed' });
+      const ev = await pageEvent(a.turnId);
+      assert.ok(ev, 'the page check arrives for the turn');
+      assert.deepEqual(ev.pageCheck, found, 'what the check found, as it found it');
+      assert.ok(r.got.indexOf(ev) > r.got.findIndex((m) => m.turnId === a.turnId && m.done), 'after the turn\'s end');
+      assert.equal(asked.length, 1);
+      assert.match(asked[0], /^http:\/\/127\.0\.0\.1:\d+\/index\.html$/, 'the Preview\'s own server, the project\'s index.html');
+
+      const b = await r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text: 'read index.html' });
+      assert.deepEqual(await r.done(b.turnId), { reason: 'completed' });
+      assert.equal(await pageEvent(b.turnId, 40), null, 'a turn that changed no file is not checked');
+      assert.equal(asked.length, 1);
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 30000 });
 
   test('studio: a prompt runs a turn in the project folder — the file appears, the records and the end arrive', async () => {
     const r = rig();

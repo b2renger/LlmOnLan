@@ -92,6 +92,23 @@ export function install(app) {
       if (c && typeof c.focus === 'function') c.focus();
     },
   });
+  // VIBE_PAGE_ERRORS_PLAN: a reply whose page showed errors when it ran carries "Try to fix the errors" (the owner's
+  // label): the errors go to the agent only on this click, as the person's own message. css/thread.css shows it as a
+  // button on the newest reply only; once anything is sent after it, it is gone.
+  app.registry.add(SLOTS.MESSAGE_ACTIONS, {
+    id: 'page-fix',
+    order: 4,
+    label: t('agent.pageFix'),
+    hint: t('agent.tipPageFix'),
+    visible: (/** @type {any} */ msg) => !!msg && msg.role === 'assistant' && msg.status === 'done' && !!(msg.pageErrors && msg.pageErrors.fix),
+    run: (/** @type {any} */ msg, /** @type {any} */ a) => {
+      const ap = a || app;
+      const ctl = ap.controller;
+      if (!ctl || (typeof ctl.isStreaming === 'function' && ctl.isStreaming())) return;
+      if (ap.gov && !ap.gov.canStart('foreground')) return;
+      void ctl.send({ threadId: msg.threadId, text: msg.pageErrors.fix, ...(msg.model ? { model: msg.model } : {}) });
+    },
+  });
   // The switch itself sits beside the message box, one per chat (the plan as approved; n° 11's question 7, default taken
   // 2026-11-21), shown in a chat bound to a project, where the coding agent answers. `planThread` follows the open
   // thread: its binding is read from the store, which answers asynchronously.

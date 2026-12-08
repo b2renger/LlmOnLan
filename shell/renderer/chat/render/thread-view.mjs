@@ -465,6 +465,8 @@ export function createThreadView(app, el) {
     // Stop, where `error` is null.
     else if (msg.status === 'aborted') note = (msg.error && msg.error.message) || t('render.noteAborted');
     else if (noteKey) note = t(/** @type {any} */ (NOTE_FOR)[msg.status]);
+    // VIBE_PAGE_ERRORS_PLAN: what the page did when it ran, after a LOL Vibe reply (projects/agent.mjs pageNote).
+    if (!note && msg.status === 'done' && msg.pageErrors && msg.pageErrors.note) note = msg.pageErrors.note;
     setNote(row, note);
 
     // stats (§3.4: only for a finished message that has them)

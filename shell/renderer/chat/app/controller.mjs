@@ -541,6 +541,18 @@ export function createController(app) {
         let generation = null;
         /** "Plan first": this agent turn plans and changes nothing. */
         let planned = false;
+        // VIBE_PAGE_ERRORS_PLAN: what main's page check found after this agent turn (it comes seconds after the end),
+        // put on the reply once the reply is saved, whichever comes first.
+        /** @type {{note: string, fix: string|null}|null} */
+        let pageFound = null;
+        let replySaved = false;
+        const applyPage = () => {
+          if (!pageFound || !target || isDead(threadId)) return;
+          target.pageErrors = pageFound;
+          target.updatedAt = app.now();
+          void repo().putMessage(target);
+          if (app.view && onScreen(threadId)) app.view.upsert(target);
+        };
 
         const paint = () => {
           if (!stream || decision !== 'go') return;
@@ -610,6 +622,12 @@ export function createController(app) {
             vision: agentMod.seesPictures(app.farm, model || ''),
             onTail, onCheckpoint,
           });
+          if (typeof agentMod.onPageCheck === 'function' && generation.turnId) {
+            agentMod.onPageCheck(generation.turnId, (/** @type {any} */ check) => {
+              pageFound = agentMod.pageNote(check);
+              if (replySaved) applyPage();
+            });
+          }
         } else {
           generation = startGeneration({
             url: `${c.baseUrl}/chat/completions`,
@@ -652,6 +670,8 @@ export function createController(app) {
           target.created = generation.state.created.slice(0, 50);
           // "Plan first": a plan's reply carries Go ahead and Change the plan (ui/project-panel.mjs); a redo without it does not.
           if (planned) target.planning = true; else delete target.planning;
+          // A redo starts with no page note: this turn's check, if any, brings its own.
+          delete target.pageErrors;
         }
         target.updatedAt = app.now();
 
@@ -714,6 +734,8 @@ export function createController(app) {
         if (stream) stream.end(target);
         else if (app.view && onScreen(threadId)) app.view.upsert(target);
         app.bus.emit(EV.STREAM_END, { message: target, result: out });
+        replySaved = true;
+        applyPage();
         if (app.registry.first(SLOTS.SIBLINGS)) await api.refreshView();
         return out;
       } catch (err) {

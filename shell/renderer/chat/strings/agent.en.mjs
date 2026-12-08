@@ -42,4 +42,16 @@ registerStrings('agent', {
   noAnswer: 'The coding agent finished without a word. The Changes tab shows what it did.',
   noAction: 'The coding agent stopped before it did anything: nothing changed. Send your message again, or press Regenerate.',
   noAnswerNoChange: 'The coding agent finished without a word, and changed no file. Ask again, saying what to change.',
+
+  // VIBE_PAGE_ERRORS_PLAN: after a reply that changed files, the page runs once, hidden; what went wrong goes under the
+  // reply, and only the person's click sends it to the agent (the owner's label, 2026-12-08).
+  pageErrorsOne: 'The page shows 1 error when it runs:',
+  pageErrorsMany: 'The page shows {n} errors when it runs:',
+  pageErrorsMore: 'and {n} more',
+  pageStalled: 'The page did not answer in time — the code may be looping.',
+  pageReached: 'The page reaches outside this computer (the farm, a device or the web): that part was not run in the check.',
+  pageOutside: 'This page loads code from the internet ({host}): it was not checked.',
+  pageFix: 'Try to fix the errors',
+  tipPageFix: 'Send these errors to the coding agent, as your message',
+  pageFixText: 'The page shows these errors when it runs. Fix them, and change nothing else:\n{errors}',
 });

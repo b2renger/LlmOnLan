@@ -157,6 +157,9 @@ export function resultOf(s, done) {
 const turns = new Map();
 /** @type {Set<(p: any) => void>} */
 const installers = new Set();
+/** VIBE_PAGE_ERRORS_PLAN: who waits for a turn's page check, which main sends a few seconds AFTER the turn's end.
+ *  @type {Map<string, (check: any) => void>} */
+const pageWaits = new Map();
 /** @type {ReturnType<typeof studioDoor>|false|null} */
 let door = null;
 
@@ -166,11 +169,44 @@ export function getDoor() {
     door = studioDoor() || false;
     if (door) door.onEvent((m) => {
       if (m && m.install) { for (const f of installers) f(m.install); return; }
+      if (m && m.pageCheck) {
+        const f = pageWaits.get(m.turnId);
+        if (f) { pageWaits.delete(m.turnId); f(m.pageCheck); }
+        return;
+      }
       const h = m && turns.get(m.turnId);
       if (h) h(m);
     });
   }
   return door || null;
+}
+
+/** Hear a turn's page check, once. Main checks one page at a time and a new turn cancels the last check, so a new
+ *  wait drops the older ones. @param {string} turnId @param {(check: any) => void} fn */
+export function onPageCheck(turnId, fn) {
+  getDoor();
+  pageWaits.clear();
+  pageWaits.set(turnId, fn);
+}
+
+/**
+ * PURE: what goes under the reply from a page check (main's pageCheck.ts), or null when there is nothing to say.
+ * `fix` is the message "Try to fix the errors" sends, or null when there is nothing to fix (a page loading code from
+ * the internet was not checked; a page that only reaches outside ran clean).
+ * @param {{errors?: string[], outside?: string|null, reached?: boolean, stalled?: boolean}|null|undefined} c
+ * @returns {{note: string, fix: string|null}|null}
+ */
+export function pageNote(c) {
+  if (!c) return null;
+  if (c.outside) return { note: t('agent.pageOutside', { host: c.outside }), fix: null };
+  const errors = (c.errors || []).slice();
+  if (c.stalled) errors.push(t('agent.pageStalled'));
+  if (!errors.length) return c.reached ? { note: t('agent.pageReached'), fix: null } : null;
+  const shown = errors.slice(0, 5).map((e) => `• ${e}`);
+  if (errors.length > 5) shown.push(t('agent.pageErrorsMore', { n: errors.length - 5 }));
+  if (c.reached) shown.push(t('agent.pageReached'));
+  const head = errors.length === 1 ? t('agent.pageErrorsOne') : t('agent.pageErrorsMany', { n: errors.length });
+  return { note: [head, ...shown].join('\n'), fix: t('agent.pageFixText', { errors: errors.map((e) => `- ${e}`).join('\n') }) };
 }
 
 /** Hear the runtime download's progress ({phase, percent}). @param {(p: any) => void} fn @returns {() => void} off */
@@ -198,7 +234,7 @@ export function seesPictures(farm, model) {
  * One agent turn, shaped like a generation.
  * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean, vision?: boolean,
  *   onTail?: (state: any) => void, onCheckpoint?: (state: any) => void, now?: () => number, door?: any}} o
- * @returns {{done: Promise<any>, abort: (reason?: string) => void, state: ReturnType<typeof emptyTurn>}}
+ * @returns {{done: Promise<any>, abort: (reason?: string) => void, state: ReturnType<typeof emptyTurn>, turnId: string}}
  */
 export function startAgentTurn(o) {
   const d = o.door || getDoor();
@@ -226,7 +262,7 @@ export function startAgentTurn(o) {
 
   if (!d) {
     finish({ reason: 'refused', error: t('agent.noApp') });
-    return { done, abort: () => {}, state: s };
+    return { done, abort: () => {}, state: s, turnId };
   }
   turns.set(turnId, (m) => {
     if (m.rec) {
@@ -242,5 +278,6 @@ export function startAgentTurn(o) {
     done,
     abort: () => { void Promise.resolve(d.stop()); finish({ reason: 'stopped' }); },
     state: s,
+    turnId,
   };
 }

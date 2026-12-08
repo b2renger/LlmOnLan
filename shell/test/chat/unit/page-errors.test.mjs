@@ -1,0 +1,76 @@
+// @ts-check
+// VIBE_PAGE_ERRORS_PLAN, the pure halves: what main's page check keeps from what a run saw (build/main/pageCheck.js
+// summarise, sourceOf), and what goes under the reply from it (projects/agent.mjs pageNote): the note, and the message
+// "Try to fix the errors" sends — none when there is nothing to fix. The run itself (a hidden window, the network
+// cancelled) is checked for real in the client's Electron: docs/spike/ide/pictures/page-check.js.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { pageNote } from '../../../renderer/chat/projects/agent.mjs';
+
+const require = createRequire(import.meta.url);
+const { summarise, sourceOf } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
+const ORIGIN = 'http://127.0.0.1:41234';
+const seen = (/** @type {any} */ o) => ({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: false, stalled: false, ...o });
+
+export default (/** @type {any} */ test) => {
+  test('where an error came from, as a path in the project; another origin names no file', () => {
+    assert.equal(sourceOf(`${ORIGIN}/sketch.js?r=3`, ORIGIN, 12), 'sketch.js:12');
+    assert.equal(sourceOf(`${ORIGIN}/`, ORIGIN, 4), 'index.html:4');
+    assert.equal(sourceOf(`${ORIGIN}/my%20page.html`, ORIGIN, 0), 'my page.html');
+    assert.equal(sourceOf('http://127.0.0.1:4000/v1/x.js', ORIGIN, 9), '', 'the farm on the same machine is another origin');
+    assert.equal(sourceOf('', ORIGIN, 1), '');
+  });
+
+  test('a shader\'s compile log is one error per line, each with the code it points at', () => {
+    const log = "ERROR: 0:13: '=' : dimension mismatch\n  at: vec2 col = vec3(1.0);\nERROR: 0:14: 'constructor' : not enough data provided for construction\n  at: fragColor = vec4(col, 1.0);\n";
+    assert.deepEqual(summarise(seen({ consoleErrors: [log] })).errors, [
+      "ERROR: 0:13: '=' : dimension mismatch — at: vec2 col = vec3(1.0);",
+      "ERROR: 0:14: 'constructor' : not enough data provided for construction — at: fragColor = vec4(col, 1.0);",
+    ]);
+  });
+
+  test('a missing file is named once; "Failed to load resource" lines are not repeated; the same error once', () => {
+    const r = summarise(seen({ consoleErrors: ['index.html: Failed to load resource: the server responded with a status of 404 (Not Found)', 'sketch.js:2: boom', 'sketch.js:2: boom'], notFound: ['sketch.js'] }));
+    assert.deepEqual(r.errors, ['sketch.js:2: boom', 'sketch.js: not found (404)']);
+  });
+
+  test('what the check cancelled is not an error: the network noise goes when a request was cancelled, and only then', () => {
+    const noise = ['Uncaught (in promise) TypeError: Failed to fetch', "WebSocket connection to 'ws://127.0.0.1:4000/' failed", 'index.html:3: real bug'];
+    assert.deepEqual(summarise(seen({ consoleErrors: noise, reached: true })).errors, ['index.html:3: real bug']);
+    assert.equal(summarise(seen({ consoleErrors: noise })).errors.length, 3, 'nothing was cancelled: a failed fetch is the page\'s own');
+  });
+
+  test('a page that loads code from the internet is not checked: no errors kept, whatever it threw', () => {
+    const r = summarise(seen({ consoleErrors: ['index.html:2: Uncaught ReferenceError: p5 is not defined'], outsideCode: 'cdn.jsdelivr.net', stalled: true }));
+    assert.deepEqual(r, { errors: [], outside: 'cdn.jsdelivr.net', reached: false, stalled: false });
+  });
+
+  test('the errors are capped at 2,000 characters', () => {
+    const r = summarise(seen({ consoleErrors: Array.from({ length: 40 }, (_, i) => `e${i}: ${'x'.repeat(90)}`) }));
+    assert.ok(r.errors.join('').length <= 2000 && r.errors.length > 10);
+  });
+
+  test('the note under the reply, and the message "Try to fix the errors" sends', () => {
+    assert.equal(pageNote(null), null);
+    assert.equal(pageNote({ errors: [], outside: null, reached: false, stalled: false }), null, 'a clean page: nothing');
+    const one = pageNote({ errors: ['sketch.js:2: boom'] });
+    assert.ok(one);
+    assert.equal(one.note, 'The page shows 1 error when it runs:\n• sketch.js:2: boom');
+    assert.equal(one.fix, 'The page shows these errors when it runs. Fix them, and change nothing else:\n- sketch.js:2: boom');
+    const seven = pageNote({ errors: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], reached: true });
+    assert.ok(seven);
+    assert.match(seven.note, /^The page shows 7 errors when it runs:\n• a\n• b\n• c\n• d\n• e\nand 2 more\nThe page reaches outside/);
+    assert.match(String(seven.fix), /- g$/, 'the message carries every error, not the five shown');
+    const loop = pageNote({ errors: [], stalled: true });
+    assert.ok(loop);
+    assert.match(loop.note, /did not answer in time — the code may be looping/);
+    assert.ok(loop.fix, 'a page that loops can be fixed too');
+  });
+
+  test('nothing to fix: a page loading code from the internet, a page that only reaches outside', () => {
+    assert.deepEqual(pageNote({ errors: [], outside: 'cdn.jsdelivr.net' }), { note: 'This page loads code from the internet (cdn.jsdelivr.net): it was not checked.', fix: null });
+    assert.deepEqual(pageNote({ errors: [], reached: true }), { note: 'The page reaches outside this computer (the farm, a device or the web): that part was not run in the check.', fix: null });
+  });
+};
