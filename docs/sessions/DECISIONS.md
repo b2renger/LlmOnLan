@@ -322,6 +322,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (15:03).** After T3's finding (a plain LOL Vibe chat takes no picture and no file): **"We
+  should be able to drag and drop to be included in the message to the model. If we hold shift, the media could be
+  added to the project."** A direction, not yet a build approval: [DROP_TO_MESSAGE_PLAN](../plans/DROP_TO_MESSAGE_PLAN.md)
+  waits for the owner's yes and its two `privacy.md` lines.
+- **2026-12-08, the chat (14:41).** "You have `Downloads\sample.pdf`, you can try by yourself in the client that is
+  actually running": the owner's go, for T3's diagnosis only, to drive the owner's running client on this computer.
 - **2026-12-08, the chat (11:42).** [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md): **"1 yes 2 Try to fix the
   errors, build it"**. The plan is approved, its privacy reading included (nothing new leaves the computer;
   `privacy.md` unchanged); the button reads **Try to fix the errors**.

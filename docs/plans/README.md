@@ -741,6 +741,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[DROP_TO_MESSAGE_PLAN](DROP_TO_MESSAGE_PLAN.md): a picture dropped or pasted in LOL Vibe goes with the message;
+  Shift + drop adds it to the project** (2026-12-08, the owner's direction after T3). Plain and project chats, through
+  the composer's tray and dsh's picture block. Step 0 comes first, a probe: Shift from Explorer must never move the file,
+  and a project chat must stay within vLLM's 4 pictures a request. It changes the project chat's plain drop (today it
+  saves to `refs/`), and adds two `privacy.md` lines. **M**. LOL Vibe.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the

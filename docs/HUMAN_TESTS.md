@@ -73,8 +73,9 @@ sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message s
   as you saw. The open chat, and another one in the sidebar, have only **Page**: they are **plain** chats. Only project
   chats take a picture or a file (PICTURE_TO_PAGE ▸ *What exists*), and a plain chat says nothing. Run again from
   step 1: the project-chat path was run only in the harness (the same drop on a project chat's message box is `k34`,
-  passes), never in a packaged client, which would have needed a project in your data folder. A plain chat that takes
-  a picture, or says what works, is your question in the chat.
+  passes), never in a packaged client, which would have needed a project in your data folder. Your answer (15:03): a
+  drop goes with the message, Shift adds it to the project: [DROP_TO_MESSAGE_PLAN](plans/DROP_TO_MESSAGE_PLAN.md),
+  waiting for your yes; T3 is rewritten once it is built.
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of
