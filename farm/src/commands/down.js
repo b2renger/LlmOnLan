@@ -31,8 +31,11 @@ async function run() {
     const recorded = readRuntime();
     // Only programs this farm started: a recorded number may be another program's by now (a restart or a logout skips
     // `lol down`, and Windows gives the numbers again; proc.js ownRuntime). The others are named and left alone.
-    const { rt, strangers } = await ownRuntime(recorded);
-    for (const pid of strangers) log.warn(`Process ${pid} was recorded by this farm but is another program now: left alone.`);
+    let binDir = null;   // an operator's own llama.cpp build (config `llamacpp.binDir`): its servers are the farm's too
+    try { binDir = loadConfig().config.llamacpp.binDir; } catch { /* no config here: the farm's folder alone */ }
+    const { rt, strangers, unsure } = await ownRuntime(recorded, { dirs: [binDir] });
+    const whose = unsure ? 'could not be told from another program (the process list did not answer)' : 'is another program now';
+    for (const pid of strangers) log.warn(`Process ${pid} was recorded by this farm but ${whose}: left alone.`);
     let killed = 0;
     if (!rt) {
         log.warn('No running farm recorded (.lol-runtime.json not found).');

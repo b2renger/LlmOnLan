@@ -39,6 +39,22 @@ commit so the history records that a feature was tested + documented before it w
     like the farm's, gone, Ollama through cmd.exe, the Ollama app's tray) and the Farm app's (the old test, which
     expected nine kills of the test's own number, rewritten to the rule). Farm 323 on Node 26.13 and on the Farm app's,
     Farm app 15 + 3.
+  - *After the advisor's read (02:29–02:34), three gaps closed:*
+    - **A farm folder with accents.** Windows PowerShell writes the console's code page into a pipe: a dummy whose
+      command line held `C:\Users\Élève\…\farm\.venv\…` came back as `�l�ve`, so every service of such a farm would have
+      been a stranger and a Quit would have stopped none. `[Console]::OutputEncoding = UTF8` first, in both twins: read
+      back intact and kept as the farm's (`scratchpad/n30/accent-probe.js`).
+    - **An operator's own llama.cpp build** (`llamacpp.binDir`, the README's Linux x64 way) serves the engine and
+      document search from outside the farm's folder: that folder counts as the farm's too (`dirs`; `lol up` from its
+      config, `lol down` from the config in its folder, the Farm app from its `lol.config.json`). Every other service
+      runs from inside the folder: the Python ones from their venvs (`.kokoro`, `.stt`, `.classify`, `.extract`,
+      `.searxng`, `.venv`), the bus and the SVG gate forked from their own scripts (`bus.js`, `svg.js` `fork(__filename)`).
+    - **A reader that failed** (WMI broken, a timeout) is not "another program": every live number is left alone and
+      said as *could not be told from another program*, and `lol up` still refuses to start over a live LiteLLM number
+      (`unsure`). A number whose command line Windows hides from this user is another user's or a system program: not
+      the farm's.
+    - Checked again: the farm suite 323 on Node 26.13 and on the Farm app's, the Farm app 18; the dummy proof (left
+      alone, alive); the live record (all six the farm's, `unsure` false).
 - **M1, medium: the farm did not recognise its own Ollama on Windows.** It starts `ollama serve` through a shell
   (`up.js` `spawnLocalOllama`, `shell: true`), so the number it records is `cmd.exe /d /s /c "ollama serve"` (the live
   record: pid 10268); `isOllamaProcess` matched the program's *name*: `false` for the live wrapper (read-only check).
@@ -51,7 +67,9 @@ commit so the history records that a feature was tested + documented before it w
   (*NOT PROVEN: …*), and `nothing-kept: N passed, N failed, N not proven`. The hook itself is proved without the
   network by the farm suite (every cache SearXNG builds is `ExpireCacheMemory`) and by a probe tonight: without the
   hook a cache writes `sxng_cache_PROBE.db` and its `-wal`/`-shm`; with it, nothing. Run: 39 passed, the DuckDuckGo
-  line (then a FAIL, now *not proven*) the only other.
+  line (then a FAIL, now *not proven*) the only other. **Run again at 02:34–02:36, with the gaps closed: 40 passed,
+  0 failed, 0 not proven**: DuckDuckGo web answered 9 of the 20 searches (478 results in all), so its path ran, and
+  SearXNG's temp folder held no file and no file or log line the word; `lol down` ended all 5 recorded processes.
 - **L2, low:** `docs/context/farm.md` and `farm/README.md` still said SearXNG's in-memory caches were "not released
   yet": they shipped in farm-v0.0.61. Corrected.
 

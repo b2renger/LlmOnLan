@@ -7930,6 +7930,17 @@ test('a recorded process number is killed only while this farm\'s program holds 
     assert.deepEqual(rt.ollamaPids, [601], 'the farm\'s Ollama, started through cmd.exe; never the Ollama app');
     assert.deepEqual(rt.vllm, { root: '/home/me/lol-vllm' }, 'vLLM is no pid: kept for `lol down`');
     assert.deepEqual(strangers.sort(), [502, 503, 504, 602], 'the live ones left alone are named, for the log');
+    // An operator's own llama.cpp build (config llamacpp.binDir) serves from outside the farm's folder: still the farm's.
+    const bin = path.join(os.tmpdir(), 'llama.cpp', 'build', 'bin');
+    const withBin = await p.ownRuntime({ llamacppPid: 701, embedPid: 702 }, { root, dirs: [bin, null], platform: 'win32', alive: () => true,
+        run: (cmd, args, opts, cb) => cb(null, `701\t"${bin}${path.sep}llama-server.exe" --port 8081\r\n702\t"${bin}-2${path.sep}llama-server.exe"`) });
+    assert.equal(withBin.rt.llamacppPid, 701, 'the server of the configured llama.cpp folder');
+    assert.equal(withBin.rt.embedPid, null, '…and not one of a folder that only begins like it');
+    // The reader itself failed: nothing is killed, and the caller is told it could not tell (`lol up` still refuses).
+    const failed = await p.ownRuntime({ litellmPid: 501 }, { root, platform: 'win32', alive: () => true, run: (cmd, args, opts, cb) => cb(new Error('WMI'), '') });
+    assert.equal(failed.rt.litellmPid, null, 'not killed');
+    assert.equal(failed.unsure, true, 'and said: the process list did not answer');
+    assert.equal(withBin.unsure, false);
     // Linux: /proc's NUL-separated command line.
     const lx = await p.commandLines([21], { platform: 'linux', readFile: () => '/srv/lol/farm/.venv/bin/python\0-m\0searx.webapp\0' });
     assert.equal(lx.get(21), '/srv/lol/farm/.venv/bin/python -m searx.webapp');

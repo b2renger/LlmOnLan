@@ -41,8 +41,14 @@ export async function reapStaleFarm(root: string = farmRoot(),
     // restart or a logout, so the record outlives them, and Windows gives its numbers to other programs. A service's
     // command line names the farm's folder; the farm's Ollama says `ollama … serve` (through cmd.exe). Unreadable: left.
     const lines = await linesOf([...services, ...ollama]);
-    const forms = new Set([normPath(root)]);
-    try { forms.add(normPath(fs.realpathSync.native(root))); } catch { /* as given */ }
+    // The config's llamacpp.binDir too: an operator's own llama.cpp build serves from outside the farm's folder.
+    let binDir: unknown = null;
+    try { binDir = JSON.parse(fs.readFileSync(path.join(root, 'lol.config.json'), 'utf8'))?.llamacpp?.binDir; } catch { /* none */ }
+    const forms = new Set<string>();
+    for (const d of [root, binDir].filter((x): x is string => typeof x === 'string' && !!x.trim())) {
+        forms.add(normPath(d));
+        try { forms.add(normPath(fs.realpathSync.native(d))); } catch { /* as given */ }
+    }
     const ours = (pid: number, test: (c: string) => boolean) => { const c = lines.get(pid); return c != null && test(c); };
     const inFarm = (c: string) => [...forms].some((f) => normPath(c).includes(`${f}/`));
     const isOllama = (c: string) => /ollama/i.test(c) && /\bserve\b/i.test(c);
@@ -52,7 +58,8 @@ export async function reapStaleFarm(root: string = farmRoot(),
         if (!ours(pid, test)) { left.push(pid); continue; }
         try { await killTree(pid); } catch { /* best-effort */ }
     }
-    if (left.length) appendFarmLog(`The last farm run stopped without lol down; process(es) ${left.join(', ')} it recorded are other programs now: left alone.\n`);
+    const whose = (lines as any).failed ? 'could not be told from other programs (the process list did not answer)' : 'are other programs now';
+    if (left.length) appendFarmLog(`The last farm run stopped without lol down; process(es) ${left.join(', ')} it recorded ${whose}: left alone.\n`);
     try { fs.unlinkSync(rt); } catch { /* already gone */ }
 }
 
@@ -70,10 +77,11 @@ export function commandLines(pids: number[], platform: string = process.platform
     }
     const [cmd, args] = platform === 'win32'
         ? ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-            `Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
+            `[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
         : ['ps', ['-o', 'pid=,command=', '-p', ids.join(',')]];
     return new Promise((resolve) => {
-        run(cmd as string, args as string[], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20 }, (_err, stdout) => {
+        run(cmd as string, args as string[], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20, encoding: 'utf8' }, (err, stdout) => {
+            if (err && !String(stdout || '').trim()) (out as any).failed = true;   // the reader itself failed
             for (const line of String(stdout || '').split(/\r?\n/)) {
                 const m = platform === 'win32' ? /^(\d+)\t(.*)$/.exec(line) : /^\s*(\d+)\s+(.*)$/.exec(line);
                 if (m && out.has(Number(m[1])) && m[2].trim()) out.set(Number(m[1]), m[2].trim());

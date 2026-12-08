@@ -85,6 +85,8 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
 - The Spark: the AppImage, vLLM, llama.cpp, Model storage, a reboot (L1–L4, M2).
 - Other machines: the 4070 and 4080 cards, a PC with no NVIDIA GPU, a fresh Blackwell PC, the oldest office laptop, a
   ComfyQ box (K5–K7, K18, A17, A20).
-- The PRO 6000 rebooted, launch at login (M1).
+- The PRO 6000 rebooted, launch at login (M1). Once a Farm app with review n° 30's H1 is installed: restart Windows
+  with the farm running (no Quit), log in, and check that nothing else closed when the Farm app opened; farm.log may
+  name numbers "left alone" (the old run's, now other programs'), and the farm starts.
 - Yours alone: the look and feel (A6, A13, A32, J19), your own client data after an update (A30), a GitHub token (G9),
   your files on F: (O1b).

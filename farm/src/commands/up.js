@@ -709,10 +709,13 @@ async function run(args) {
 
     // Refuse to double-start. Only programs this farm started count: a recorded number may be another program's by now
     // (a restart or a logout skips `lol down`; proc.js ownRuntime), and that one is neither a farm running nor killed.
-    const { rt: existing, strangers } = await ownRuntime(readRuntime());
-    for (const pid of strangers) log.warn(`Process ${pid} was recorded by the last farm run but is another program now: left alone.`);
-    if (existing && isAlive(existing.litellmPid)) {
-        log.err(`Farm already running (LiteLLM pid ${existing.litellmPid}, ${existing.endpoint}). Run \`lol down\` first.`);
+    const recorded = readRuntime();
+    const { rt: existing, strangers, unsure } = await ownRuntime(recorded, { dirs: [config.llamacpp && config.llamacpp.binDir] });
+    const whose = unsure ? 'could not be told from another program (the process list did not answer)' : 'is another program now';
+    for (const pid of strangers) log.warn(`Process ${pid} was recorded by the last farm run but ${whose}: left alone.`);
+    // When nothing could be told, a live LiteLLM number may be the farm's: refused, as before the rule.
+    if ((existing && isAlive(existing.litellmPid)) || (unsure && recorded && isAlive(recorded.litellmPid))) {
+        log.err(`Farm already running (LiteLLM pid ${recorded.litellmPid}, ${recorded.endpoint}). Run \`lol down\` first.`);
         return 1;
     }
     if (existing) {

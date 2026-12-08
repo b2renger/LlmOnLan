@@ -88,7 +88,9 @@ const isOllamaServe = (c) => /ollama/i.test(c) && /\bserve\b/i.test(c);
 const FARM_ROOT = path.join(__dirname, '..');
 
 // The command line each pid runs now, or null where it cannot be read (gone, another user's, no tool). One PowerShell
-// call on Windows for all of them (pids are integers: nothing else reaches the filter).
+// call on Windows for all of them (pids are integers: nothing else reaches the filter), told to write UTF-8: into a pipe
+// Windows PowerShell writes the console's code page, and `C:\Users\Élève\…` came back as `�l�ve` (2026-12-08), which
+// would have made every service of such a farm a stranger. `failed` is set on the map when the tool itself failed.
 function commandLines(pids, { platform = process.platform, run = execFile, readFile = fs.readFileSync } = {}) {
     const ids = [...new Set(pids.filter((p) => Number.isInteger(p) && p > 0))];
     const out = new Map(ids.map((p) => [p, null]));
@@ -99,10 +101,12 @@ function commandLines(pids, { platform = process.platform, run = execFile, readF
     }
     const [cmd, args] = platform === 'win32'
         ? ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-            `Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
+            `[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter "${ids.map((p) => `ProcessId=${p}`).join(' OR ')}" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`]]
         : ['ps', ['-o', 'pid=,command=', '-p', ids.join(',')]];
     return new Promise((resolve) => {
-        run(cmd, args, { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20 }, (err, stdout) => {
+        run(cmd, args, { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20, encoding: 'utf8' }, (err, stdout) => {
+            // ps exits 1 when one of the pids is gone: only no output at all is a failed read.
+            if (err && !String(stdout || '').trim()) out.failed = true;
             for (const line of String(stdout || '').split(/\r?\n/)) {
                 const m = platform === 'win32' ? /^(\d+)\t(.*)$/.exec(line) : /^\s*(\d+)\s+(.*)$/.exec(line);
                 if (m && out.has(Number(m[1])) && m[2].trim()) out.set(Number(m[1]), m[2].trim());
@@ -116,14 +120,23 @@ function commandLines(pids, { platform = process.platform, run = execFile, readF
 const normPath = (s) => String(s).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
 
 // The runtime record with every number that is not this farm's program any more taken out (null, or out of
-// `ollamaPids`), and the live ones left alone named in `strangers`, for a line in the log.
-async function ownRuntime(rt, { root = FARM_ROOT, alive = isAlive, ...opts } = {}) {
-    if (!rt || typeof rt !== 'object') return { rt, strangers: [] };
+// `ollamaPids`), and the live ones left alone named in `strangers`, for a line in the log. A number whose command line
+// Windows does not show this user (another user's program, a system one) is not the farm's: the farm's own run as the
+// same user. When the reader itself failed, nothing can be told: every live number is left alone and `unsure` is true
+// (`lol up` then still refuses to start over a LiteLLM that may be the farm's).
+// `dirs`: more folders whose programs are the farm's, the config's `llamacpp.binDir` (an operator's own llama.cpp
+// build, which serves the engine and document search from outside the farm's folder).
+async function ownRuntime(rt, { root = FARM_ROOT, dirs = [], alive = isAlive, ...opts } = {}) {
+    if (!rt || typeof rt !== 'object') return { rt, strangers: [], unsure: false };
     const keys = Object.keys(rt).filter((k) => /Pid$/.test(k) && Number.isInteger(rt[k]) && rt[k] > 0);
     const ollama = Array.isArray(rt.ollamaPids) ? rt.ollamaPids.filter((p) => Number.isInteger(p) && p > 0) : [];
     const lines = await commandLines([...keys.map((k) => rt[k]), ...ollama], opts);
-    const forms = new Set([normPath(root)]);
-    try { forms.add(normPath(fs.realpathSync.native(root))); } catch { /* as given */ }
+    const unsure = !!lines.failed;
+    const forms = new Set();
+    for (const d of [root, ...dirs].filter((x) => typeof x === 'string' && x.trim())) {
+        forms.add(normPath(d));
+        try { forms.add(normPath(fs.realpathSync.native(d))); } catch { /* as given */ }
+    }
     const inFarm = (c) => [...forms].some((f) => normPath(c).includes(`${f}/`));
     const out = { ...rt }; const strangers = [];
     const keep = (p, test) => {
@@ -134,7 +147,7 @@ async function ownRuntime(rt, { root = FARM_ROOT, alive = isAlive, ...opts } = {
     };
     for (const k of keys) if (!keep(rt[k], inFarm)) out[k] = null;
     if (Array.isArray(rt.ollamaPids)) out.ollamaPids = ollama.filter((p) => keep(p, isOllamaServe));
-    return { rt: out, strangers };
+    return { rt: out, strangers, unsure };
 }
 
 // ---- spawning the proxy ----------------------------------------------------
