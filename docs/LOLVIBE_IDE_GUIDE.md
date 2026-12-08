@@ -176,6 +176,16 @@ the nodes, zoom with the wheel. (The skill is adapted from [graphify](https://gi
 here it needs no Python — the model does the reading. On a 5-file project qwen3.8 took about 90 seconds.) The same
 file opens in the Computer's **Graph** box.
 
+### Shaders (shader-art)
+
+*Not released yet: whether it ships is the owner's call (2026-12-08).* Ask for an animated picture made by the graphics card: *"a page with an animated
+sunset over the sea, as a shader"*, *"un fond animé en shader pour la page d'accueil"*, clouds, fire, sea, patterns.
+The agent writes `index.html` with a small WebGL2 runner and the shader itself, nothing from the internet. Open it in
+the **Preview**. The constants at the top of the shader (speed, colours, scale) are the ones to change. When the
+shader does not compile, the page stays black and shows the error **in red**, with the line it points at: paste it to
+the agent.
+(The skill is adapted from [shader-skills](https://github.com/gokayfem/shader-skills), MIT.)
+
 ## 4. Share on the LAN
 
 **Share on the LAN** lets anyone on your network open the project in their browser: the panel shows the address,

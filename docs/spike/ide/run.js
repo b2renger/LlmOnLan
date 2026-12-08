@@ -34,7 +34,9 @@ const studio = S.createStudio({
     farm: () => ({ endpoint, key: process.env.LOL_FARM_KEY || null, ctxPerSlot: Number(ctxArg), model }),
     runtime: () => runtime,
     emit: (m) => onEmit(m),
-    seedSkills: path.join(ROOT, 'shell', 'assets', 'skills'),
+    // IDE_SKILLS: another bundled-skills folder, to measure a skill with and without it (LOLVIBE_SKILLS_PLAN step 1).
+    // Seeding adds and replaces but never removes: give each arm its own IDE_DATA.
+    seedSkills: process.env.IDE_SKILLS || path.join(ROOT, 'shell', 'assets', 'skills'),
 });
 
 const rand = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
@@ -43,7 +45,8 @@ function copyDir(a, b) { fs.mkdirSync(b, { recursive: true }); for (const f of f
 async function runTask(task) {
     const id = `${task}-${rand()}`;
     const dir = path.join(root, id);
-    copyDir(path.join(TASKS, task, 'seed'), dir);
+    const seed = path.join(TASKS, task, 'seed');
+    if (fs.existsSync(seed)) copyDir(seed, dir); else fs.mkdirSync(dir, { recursive: true });   // a task may start empty
     // Files the repo already holds (three.js for the scene task), one repo-relative path a line: copied, not duplicated.
     const fromRepo = path.join(TASKS, task, 'from-repo.txt');
     if (fs.existsSync(fromRepo)) {

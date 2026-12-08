@@ -859,6 +859,28 @@ What the runs show:
   reasoning), Qwen3.6 13–21 s on the farm's vLLM (~2k tokens). Fence on or off moved Qwen3.6 from 10 to 11 and Flint from
   12 to 9 (8192, standing mode allowed): with temperature 1.0 and three runs a task, ±2 is noise.
 
+## LOL Vibe's shader-art skill (LOLVIBE_SKILLS_PLAN step 1, 2026-12-08)
+
+The coding agent with and without `shell/assets/skills/shader-art`, on production's Qwen3.6 (NVFP4, vLLM) through a
+scratch farm, 65,536 and 8,192, ABBA, each arm its own data folder; 1 client on the live farm (the owner's). Tasks
+`t12-shader-sunset` (English) and `t13-shader-fond` (French: a home page's background, its text kept) should load the
+skill; `t14-css-gradient` should not. Two measures, both reported: the **static check** (WebGL2, `mainImage`, no sine
+hash, nothing from the internet: the skill's own conventions) and **the page draws** (rendered in the client's
+Electron by `pictures/render.js`, no console error, and by eye one frame shows what was asked).
+
+| Round | Skill fired (t12, t13 / t14) | Static check, with / without | Pages that draw, with / without | Failures caused by the skill |
+|---|---|---|---|---|
+| 1 (10:12–10:18; 3 a side) | 3/3, 3/3 / 0/3 | 9/9 / 3/9 | **3/6 / 4/6** | 2 (`hash12` without its `pcgHash`; the `ZERO` macro without its `#define`) |
+| 2 (10:23–10:34; 6 a side) | 6/6, 6/6 / 0/3 | 14/15 / 3/15 | **7/12 / 5/12** (t12 4/6 · 2/6; t13 3/6 · 3/6) | 2 (the raymarching block copied into a 2D sunset with no `map`: *"copy each block whole"* read as *every block*) |
+
+Round 2's pages with the skill keep the club's text readable on all three backgrounds that draw (a dark box over the
+shader); without it, the three that draw leave the text dark on dark. With the skill, 3 of the 5 failures show the
+compiler's error in red on the page (the runner's, round 2); without it, every failure is a black page or the page
+unchanged. Wall time per task about 20–60 s both ways (not a measure: the GPU was shared). **By the rule written before
+round 2 (fires as above, no failure caused by the skill, at least as many pages that draw): not kept**, on its second
+clause; the owner decides (DEVLOG 2026-12-08 by day). Gemma 4 26B: not measured (it needs a model download and most of
+the free GPU memory beside production).
+
 ## The quality gate (28 items)
 
 | | code | exact | tool | total | completion tokens | wall |

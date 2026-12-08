@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shader</title>
+<style>html, body { margin: 0; height: 100%; background: #000; } canvas { display: block; width: 100vw; height: 100vh; }
+#err { position: fixed; top: 0; left: 0; margin: 0; padding: 8px; color: #f88; background: #000c; font: 13px monospace; white-space: pre-wrap; }
+#err:empty { display: none; }</style>
+<canvas id="c"></canvas>
+<pre id="err"></pre>
+<script id="frag" type="x-shader/x-fragment">
+const float SPEED = 0.5;
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  vec2 uv = (2.0 * fragCoord - iResolution.xy) / iResolution.y;
+  vec3 col = 0.5 + 0.5 * cos(SPEED * iTime + uv.xyx + vec3(0.0, 2.0, 4.0));
+  fragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2');
+const say = (m) => { console.error(m); document.getElementById('err').textContent += m + '\n'; };
+if (!gl) { say('This page needs WebGL2.'); throw new Error('no WebGL2'); }
+const head = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec3 iResolution;
+uniform float iTime;
+uniform int iFrame;
+uniform vec4 iMouse;
+out vec4 lolColor;
+`;
+function shader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    const lines = src.split('\n');
+    say(gl.getShaderInfoLog(s).replace(/ERROR: 0:(\d+):.*/g, (e, n) => `${e}\n  at: ${(lines[n - 1] || '').trim()}`));
+  }
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, `#version 300 es
+layout(location = 0) in vec2 p;
+void main() { gl_Position = vec4(p, 0.0, 1.0); }`));
+gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, head + document.getElementById('frag').textContent + `
+void main() { mainImage(lolColor, gl_FragCoord.xy); lolColor.a = 1.0; }`));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const at = (n) => gl.getUniformLocation(prog, n);
+let mouse = [0, 0, 0, 0], frame = 0;
+addEventListener('pointermove', (e) => {
+  const r = canvas.width / canvas.clientWidth;
+  mouse = [e.clientX * r, (canvas.clientHeight - e.clientY) * r, e.buttons ? 1 : 0, 0];
+});
+function draw(ms) {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h);
+  gl.uniform3f(at('iResolution'), w, h, 1);
+  gl.uniform1f(at('iTime'), ms / 1000);
+  gl.uniform1i(at('iFrame'), frame++);
+  gl.uniform4fv(at('iMouse'), mouse);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>

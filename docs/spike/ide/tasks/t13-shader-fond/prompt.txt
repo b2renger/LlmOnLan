@@ -1,0 +1,1 @@
+Fais un fond animé en shader pour la page d'accueil (index.html) : il passe derrière le contenu, qui ne change pas.

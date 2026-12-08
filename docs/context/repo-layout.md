@@ -31,7 +31,9 @@ LlmOnLan/
     test/                #   unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js (not a gate), asar-probe.js,
                          #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),
                          #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal)
-    assets/              #   icon.png / icon.svg
+    assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,
+                         #   graphify, shader-art; one SKILL.md each, test/chat/unit/skills.test.mjs), agent-page/
+                         #   (lol-agent.mjs, the agent pages' loop), blender-mcp/ (Blender Lab's wheel)
     scripts/             #   release.mjs, afterPack.cjs (adapted from ComfyQ), gen-board-templates.cjs,
                          #   gen-comfyq-prompts.cjs (ComfyQ's workflow bundles → src/main/comfyqPrompts.json)
     dsh/                 #   the coding agent's runtime: build-runtime.mjs + a committed lockfile

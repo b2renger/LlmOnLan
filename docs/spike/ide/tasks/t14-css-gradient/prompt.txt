@@ -1,0 +1,1 @@
+Give the home page (index.html) a soft CSS gradient background, light blue at the top to white at the bottom. Keep its content as it is.

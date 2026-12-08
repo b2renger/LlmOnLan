@@ -79,7 +79,15 @@
   to change*; with no tool call at all (Gemma 4 on Ollama sometimes only thinks), *… stopped before it did anything*.
   Skills shipped (seeded one by one into `DATA_DIR/skills`): **ponytail**, **agent-page** (agent pages, below), and **graphify** (`assets/skills/graphify`,
   adapted from Graphify-Labs/graphify v0.9.71, Apache-2.0 + NOTICE: the model writes `graphify-out/graph.json` with
-  file tools only — no Python; the panel draws it with the Computer's graph viewer). History = git per project
+  file tools only — no Python; the panel draws it with the Computer's graph viewer), and, *not released yet*,
+  **shader-art** (`assets/skills/shader-art`, [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md) step 1, adapted
+  from gokayfem/shader-skills `shader-art-coding`, MIT: a WebGL2 page whose runner wraps a Shadertoy-style `mainImage`
+  and writes a compile error on the page with the source line it points at (a project's Preview has no console), and
+  that library's noise, shapes, raymarching and colour functions inline, in blocks copied whole; no library, nothing
+  from the internet;
+  `docs/spike/ide/pictures/shader-art-pages.js` renders its own code). Every bundled `SKILL.md` is at most 10 KB, named
+  and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
+  when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
   **Plan first** (2026-11-20, [STUDENT_PLAN_MODE_PLAN](../plans/STUDENT_PLAN_MODE_PLAN.md)): a person's switch per
   chat, beside the message box (the composer's `COMPOSER_ACTIONS`, registered by `ui/project-panel.mjs` `install`, shown

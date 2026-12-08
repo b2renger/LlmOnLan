@@ -43,6 +43,19 @@ opened or a shell.
   t12 and t13 page rendered. Kept if: it fires on at least 2 of 3 runs of each shader task and never on t14; **no
   failure caused by the library** (a missing helper, a leaked macro); **and the pages that compile and draw with it are
   at least as many as without.** Otherwise not kept: both rounds recorded and the owner asked.
+- **Round 2 (10:23–10:34), 30 runs:** fired on 6 of 6 sunsets, 6 of 6 backgrounds, 0 of 3 gradients; the static check
+  14 of 15 with, 3 of 15 without. **Rendered, by eye on one frame** (a contact sheet of the 24 pages): **7 of 12 draw
+  with the skill, 5 of 12 without** (sunsets 4 · 2, backgrounds 3 · 3). With it, the three backgrounds that draw keep
+  the text readable (a dark box); without, the three that draw leave it dark on dark. Its five failures: two sunsets
+  copied the Raymarching block (`map` never written: *"copy each block whole, in this order"* read as *every block*),
+  one moved the runner above the `frag` script (`getElementById('frag')` null), one wrote `const float X = 6;`, one
+  drew black over its text; three of the five show the compiler's error in red on the page. Without: four black
+  sunsets with no message, two backgrounds whose shader never started.
+- **Verdict by the rule written first: not kept** (two failures caused by the skill's wording), though the pages that
+  draw rose 5 → 7 of 12 and failures now say why. Stopped here, as decided before round 2, and asked the owner. The
+  fixes a third round would test: *copy only the blocks you need, each one whole*; `vec2 map(vec3 p);` declared at the
+  top of the Raymarching block (gokayfem's own file has it; the condensed copy lost it); *the runner stays after the
+  `frag` script*; `const float X = 6.0;` as the float-literal example. RESULTS ▸ *LOL Vibe's shader-art skill*.
 
 ## 2026-12-08 (09:46–10:24, by day) — Release client v0.2.27 and Farm app farm-v0.0.62; farm-v0.0.62 installed on the PRO 6000 and checked
 
