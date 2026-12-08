@@ -62,7 +62,11 @@ commit so the history records that a feature was tested + documented before it w
     farm's own wrapper reads as one (10268, read only), so a normal stop is unchanged. The services' numbers clear on
     exit (`registry.js` `get pid()`), llama.cpp's too (`llamacppChild = null`), and the client's children are cleared
     on exit (`sidecar.ts` `onChildExit`, `mcpoSupervisor.ts`, `studio.ts` `rt = null`): no other kill by a held number.
-    Farm suite 323.
+    Farm suite 323. *Run for real (03:00–03:01):* a scratch farm with its Ollama host on a free port (11531) and
+    `storage.ollama` a scratch folder, my scratch copy of the pinned Ollama first on its PATH: the farm started it
+    (recorded 31124, `cmd.exe`; its child 43416 `ollama  serve`, v0.40.21); its LiteLLM alone stopped by its number after
+    reading its command line (the repo's `.venv`): *"LiteLLM exited unexpectedly (code 1). Shutting down the farm"*, and
+    31124 and 43416 gone, the record cleared, every scratch port free.
 - **M1, medium: the farm did not recognise its own Ollama on Windows.** It starts `ollama serve` through a shell
   (`up.js` `spawnLocalOllama`, `shell: true`), so the number it records is `cmd.exe /d /s /c "ollama serve"` (the live
   record: pid 10268); `isOllamaProcess` matched the program's *name*: `false` for the live wrapper (read-only check).
