@@ -25,6 +25,9 @@ commit so the history records that a feature was tested + documented before it w
   test processes of 12:11–12:17 were ended by their PIDs; a print dialog may have shown on this computer's screen then.
 - **With *Plan first* on**, "Try to fix the errors" is planned like any message (it is not *Go ahead*): the fix then
   needs Go ahead. Written in the guide; whether it should skip planning is the owner's question.
+- **Suites, run alone after all of the day's changes (12:25–12:44):** `test:chat` **2058 passed, 0 failed**, lint 0 (298
+  files); the whole harness **432 passed, 0 failed**. Not run: the packaged release check (the next client's, before
+  any RELEASE READY: its coding-agent task now sets off a page check inside the packaged app).
 
 ## 2026-12-08 (12:00–12:04, by day) — HUMAN_TESTS T1's finding: the SVG tracer switched on but not started; the Trace box said "not offered"
 
