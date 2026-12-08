@@ -735,6 +735,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md): a LOL Vibe page's errors after a reply, fixed on a click**
+  (2026-12-08, the owner's direction of 11:28: the person in the loop). After a reply that changed a file, the page runs
+  once in a small hidden window that reaches nothing outside the project; its errors show under the reply with a
+  **Fix the errors** button; a page loading code from the internet says it was not checked. One collector shared with
+  the bench's draws check. Two questions: approve (with its privacy reading: nothing new leaves the computer), the
+  label. **M**. LOL Vibe.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
