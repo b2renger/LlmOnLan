@@ -49,7 +49,9 @@ zip is a download).
   (`nothing-kept.real.js`: *`lol down` ends every process the run recorded (5)*) and of the packed Farm app's farm on its
   own Node; the Farm app's compiled reader and reap on dummies (inside killed, outside alive, farm.log names it).
 - *Residual:* a reader that fails leaves the orphans and deletes the record: the next start may fail to bind a port
-  instead of refusing with a clear line. Rare; the price of never killing a stranger.
+  instead of refusing with a clear line. Rare; the price of never killing a stranger. And the rule counts as the farm's
+  any program whose *arguments* name a path inside the farm's folder (an editor opened on `lol.config.json`): low, as
+  it must also hold one of the recorded numbers.
 - *Until a Farm app with it is installed:* quit the Farm app from its window before a planned restart of the PRO 6000;
   Windows Update's own restarts stay exposed.
 
@@ -139,11 +141,13 @@ tags local and remote). Proposed: both scripts refuse while a local tag is missi
    record in one write and llama.cpp a line at a time: not seen, not proved.
 2. **The SearXNG hook on the Sparks' Python** (Linux, arm64): checked on this computer's venv and on production's
    Python 3.12.14 only. Their update to farm-v0.0.61 is the owner's.
-3. **H1 on a real restart, on Linux's `/proc` and macOS's `ps`:** unit-tested and run on Windows only. HUMAN_TESTS ▸
-   *Later* has the restart, after the next Farm app.
+3. **H1 on a real restart and on macOS's `ps`:** run on Windows, and on Linux in WSL's Ubuntu (`/proc` read intact,
+   only the farm's dummy's process group ended, 03:24); never on a real restart nor on macOS. HUMAN_TESTS ▸ *Later*
+   has the restart, after the next Farm app.
 4. **`owui.log`'s chunk cut** (n° 29's, `sidecar.ts` `logChild`): a line split between two chunks is tested in halves,
-   so an INFO line's tail, or half of *keeps exiting*'s trigger, can slip through. Not seen in tonight's logs; the
-   farm's filter got its carry on 2026-12-07, the client's has none.
+   so an INFO line's tail, or half of *keeps exiting*'s trigger, can slip through. Measured: the released sidecar
+   under 600 requests (bursts of 25) gave 586 data events, none ending mid-line. The farm's filter got its carry on
+   2026-12-07, the client's has none.
 5. **The sandbox's rebuild race** (pre-existing, M2's root): a draw that arrives while the snapshot guest rebuilds after
    a stall says *could not start* rather than waiting (v0.2.26's second Run all of a looping sketch). Filed with M2.
 
@@ -196,4 +200,6 @@ presets, model storage, the plugins and the seat gate). Go hard at whatever M2's
 
 - **A real Windows restart** with a Farm app carrying H1: the owner's (HUMAN_TESTS ▸ *Later*, after the next Farm app).
 - **`ollama-swap.real.js`:** its pinned zip is a download (DECISIONS 2026-12-07, n° 28's question 2: no download).
-- **The release check's new 681 lines read line by line:** only its kills and its teardown were read (sound).
+- **The release check's new 681 lines read line by line:** its kills, its teardown and its "nothing was tested" cases
+  were read (sound, but A5's kill passed silently when the reply had already ended: now a note); its other checks were
+  not read one by one.

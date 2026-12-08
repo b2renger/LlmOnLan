@@ -147,6 +147,21 @@ commit so the history records that a feature was tested + documented before it w
     B2 (ready again 15.0 s after the quit), A5's kill (0.1 s lost), the repair. Both farms stopped by their own `lol
     down` (LiteLLM and the reader each, every number gone), the fake Ollama by TaskStop after its command line was
     read; every scratch port free; the live farm healthy, 0.0.61.
+- **After the advisor's second read (03:21–03:26):**
+  - **H2 covers every file:** `boot.log` holds Open WebUI's states only (`index.ts` `pushSidecarState` → `logLine('boot')`),
+    never the console that `logChild` prints first; your `boot.log` (counted): 195 lines, 0 `[owui]`, 0 request lines.
+  - **n° 29's chunk cut, measured** (`scratchpad/n30/owui-chunks.js`, the released sidecar, 600 requests in bursts of
+    25): 600 request lines in 586 data events, **none ending mid-line**. Not seen in 600 requests; still a question
+    (a heavier write could cut one).
+  - **H1 on Linux, in WSL's Ubuntu** (Node 22.22.2; nowhere near `~/lol-vllm`; `scratchpad/n30/linux-probe.js`): the
+    farm's `proc.js` read two dummies' command lines from `/proc` intact (an accented `/tmp/lol-n30-Élève/farm`), kept
+    the one inside the folder, named the other a stranger (`unsure` false), and `killTree` ended only the first one's
+    process group. macOS's `ps` stays unrun.
+  - **The release check:** its "nothing was tested" cases are notes in its report (a missing agent runtime, a quit or a
+    `--farm3` that cut or chose nothing, I1 found before Reindex), but A5's kill passed silently when the reply had
+    already ended: now a note too (`release-check/run.js`).
+  - **H1's residual:** the rule also counts as the farm's any program whose *arguments* name a path inside the farm's
+    folder (an editor opened on `lol.config.json`, farm.log). Low: it must also hold one of the recorded numbers.
 - **The class rehearsal** (02:51:39–02:56:16, `--clients 2 --minutes 3`, the released sidecar, a scratch Ollama
   v0.40.21 copied from the Farm app's runtime into scratch, on 11500 with its own models folder, its `qwen3:0.6b` pull
   there; the GPU at 78.9 GB before and after): **0 farm moves, no *keeps exiting*, `sealHeard` 0**; ready 36.3 and

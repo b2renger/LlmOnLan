@@ -531,6 +531,8 @@ async function main() {
                 result.kill_a5 = { onScreenAtKill: k.len, streaming: k.streaming, afterReopen: killed, lostS: lostS === null ? null : Number(lostS.toFixed(2)) };
                 if (k.streaming && (!killed || killed.status !== 'interrupted' || !(killed.len > 0))) result.errors.push(`A5 kill: the reply the kill cut is ${JSON.stringify(killed)}`);
                 if (k.streaming && lostS > 1.5) result.notes.push(`A5 kill: about ${lostS.toFixed(1)} s of the reply lost, past the archive's "~1 s"`);
+                // As the quit's own note says it (review n° 30: this check passed silently when it had cut nothing).
+                if (!k.streaming) result.notes.push(`A5 kill: the reply ended within 3 s (${k.len} characters): the kill cut nothing`);
                 log(`A5 kill: ${k.len} characters on screen at the kill, ${killed ? `${killed.status}, ${killed.len} kept` : 'gone'} after the reopen (about ${lostS === null ? '?' : lostS.toFixed(1)} s lost)`);
             }
         }
