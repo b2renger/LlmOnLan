@@ -103,7 +103,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     ses.webRequest.onBeforeRequest((d, cb) => {
         let u: URL | null = null;
         try { u = new URL(d.url); } catch { /* cancelled below */ }
-        if (u && (u.origin === origin || u.protocol === 'data:' || u.protocol === 'blob:' || u.protocol === 'devtools:')) { cb({}); return; }
+        if (u && (u.origin === origin || u.protocol === 'data:' || u.protocol === 'blob:' || u.protocol === 'devtools:' || u.href === 'about:blank')) { cb({}); return; }
         const code = d.resourceType === 'script' || d.resourceType === 'subFrame' || d.resourceType === 'object';
         if (code && !outsideCode) outsideCode = (u && u.host) || d.url.slice(0, 80);
         if (!code) reached = true;
@@ -131,9 +131,26 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     // Small: a full-screen raymarcher must not stall the GPU the visible app shares on a school laptop.
     const win = new o.electron.BrowserWindow({
         show: false, width: 640, height: 400,
-        webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+        // disableDialogs: a page's alert(), confirm(), prompt() would show on the person's screen from a hidden window
+        // (and a blocking alert would read as a loop); they return at once instead.
+        webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, disableDialogs: true },
     });
     const wc: WebContents = win.webContents;
+    // A page's print() opens the system's print dialog from the MAIN process and holds it: the run never ended
+    // (checked 2026-12-08, a page calling print() at load). Every document the check opens gets a print() that does
+    // nothing, before any of its own scripts (Chromium's Page.addScriptToEvaluateOnNewDocument). Without that, no check.
+    // The window has no renderer before its first load, and a command sent then never answers: about:blank first, and
+    // every step of this setup bounded, so the check can never hold the app.
+    const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
+    try {
+        await within(wc.loadURL('about:blank'), 3000);
+        wc.debugger.attach('1.3');
+        await within(wc.debugger.sendCommand('Page.enable'), 3000);
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: 'window.print = function () {};' }), 3000);
+    } catch {
+        try { win.destroy(); } catch { /* already gone */ }
+        return null;
+    }
     wc.setAudioMuted(true);
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     wc.on('will-navigate', (e) => e.preventDefault());

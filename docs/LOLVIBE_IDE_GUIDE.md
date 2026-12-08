@@ -197,6 +197,7 @@ Nothing goes to the agent unless you press it.
 - A page that loads code from the internet (three.js from jsDelivr, say) says *it was not checked*: without that code
   it would show errors it does not have.
 - A page that never answers (an endless loop) is stopped after 10 seconds and says so.
+- With **Plan first** on, the agent first answers the button with a plan: press **Go ahead** to let it fix the page.
 
 ## 4. Share on the LAN
 

@@ -79,7 +79,10 @@ single `.html` the turn changed (otherwise nothing is checked; main does not kno
    - **Devices and permissions:** the permission request and check handlers refuse everything (camera, microphone,
      serial, HID, USB, MIDI, Bluetooth, location, notifications). The device-picker events are cancelled.
    - **Everything else:** the audio is muted; no popup (`setWindowOpenHandler` denies); no navigation away
-     (`will-navigate` is prevented); no download (`will-download` is cancelled).
+     (`will-navigate` is prevented); no download (`will-download` is cancelled); no dialog (`disableDialogs`: `alert`,
+     `confirm` return at once); **no print** (added when built: a page's `print()` held Electron's main process, so
+     every document of the check gets a `print()` that does nothing before its own scripts, through Chromium's
+     `Page.addScriptToEvaluateOnNewDocument`; without it, no check).
 4. **What it collects:**
    - `console-message` at the error level (an uncaught exception, a shader runner's compile log);
    - a request from the page's own origin answered 404 (a missing `sketch.js`), except `/favicon.ico`, which Chromium

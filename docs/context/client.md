@@ -75,14 +75,16 @@
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
   studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
   asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
-  or web address; permissions, device pickers, popups, navigation and downloads refused; 4 s after the load, 10 s at
+  or web address; permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
+  no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
   most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
   origin is *not checked* (no false errors). The result (`pageCheck`, after `done`) goes on the reply's record
   (`message.pageErrors`, `projects/agent.mjs` `pageNote`): a note under the reply, and on the newest reply **Try to fix
   the errors** (the owner's label), which sends them as the person's own message. Nothing reaches the agent without
   that click. Tests: `page-errors.test.mjs`, the studio's, the harness's `k32`, and `docs/spike/ide/pictures/page-check.js`
-  (the shipped module on six pages, 0 requests out).
+  on `page-check-cases/` (eight pages with what each must give, 0 requests out). With *Plan first* on, the button's
+  message is planned like any other (it is not *Go ahead*): the fix then needs Go ahead.
   **Stop** kills the runtime (its SDK cannot cancel a turn); a Stop that lands while a Send is still starting it (the
   old runtime's kill, the sandbox check: no turn yet) wins too, and that Send starts no turn (`studio.ts` `stops`,
   review 2026-11-29 M1; before, the turn ran after the Stop, unseen). One runtime start at a time (`starting`, M2): a

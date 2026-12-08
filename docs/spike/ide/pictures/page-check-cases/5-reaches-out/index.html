@@ -1,0 +1,6 @@
+<!doctype html><title>out</title><p>reaching out</p>
+<script>
+fetch("http://127.0.0.1:47123/v1/models").then(r=>r.json()).then(console.log);
+fetch("https://example.com/").then(r=>r.text());
+const ws = new WebSocket("ws://127.0.0.1:47123/"); ws.onopen=()=>ws.send("hi");
+</script>

@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (12:09–12:24, by day) — The page check: dialogs and print() kept off the screen (the advisor's catch); the safety cases committed
+
+- **Found by the advisor, then proved:** nothing stopped a checked page's `alert()`, `confirm()`, `prompt()` or
+  `print()`. `disableDialogs: true` silences the first two (`prompt()` throws Electron's own *not supported*, as it does
+  in the Preview). **`print()` was worse:** a page calling it at load stalled the check and its process **never
+  exited**: the print request holds Electron's main process, which in the client is the app's.
+- **Fixed:** every document of the check gets a `print()` that does nothing before its own scripts
+  (`Page.addScriptToEvaluateOnNewDocument` over `webContents.debugger`, after an `about:blank` load so the renderer
+  exists; each step bounded at 3 s; no check without it). Two dead ends on the way, each run: `Page.enable` before any
+  load never answered (the check hung on every page); the script without `Page.enable` was not applied (`print` still
+  stalled). A probe page now prints *"print is function () {}"*.
+- **The safety cases, committed:** `docs/spike/ide/pictures/page-check-cases/` (eight pages, what each must give in its
+  README). All eight in one run (12:23): as listed, `{"listenerHeard":0}`, the process exiting by itself. The hung
+  test processes of 12:11–12:17 were ended by their PIDs; a print dialog may have shown on this computer's screen then.
+- **With *Plan first* on**, "Try to fix the errors" is planned like any message (it is not *Go ahead*): the fix then
+  needs Go ahead. Written in the guide; whether it should skip planning is the owner's question.
+
 ## 2026-12-08 (12:00–12:04, by day) — HUMAN_TESTS T1's finding: the SVG tracer switched on but not started; the Trace box said "not offered"
 
 - **The owner's note** (T1): *"Not OK, even if the svg tracer is on: the farm offers no svg tracer"*. Read only on
