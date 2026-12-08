@@ -134,6 +134,19 @@ commit so the history records that a feature was tested + documented before it w
     line). The unit test fed only uvicorn's plain form; it now feeds the coloured line as the sidecar writes it: it
     failed without the fix (2042/1), passes with it (2043, lint 0).
   - The chunk cut n° 29 filed (a line split between two chunks, tested in halves) is not fixed: not reproduced.
+  - *End to end (03:10–03:14):* the class rehearsal again on the fixed client (the scratch Ollama copy again, its
+    model already in scratch): both clients' `owui.log` hold **0 request lines and 0 INFO lines after their start**,
+    with the same CORS probe run (foreign refused, own allowed); 0 farm moves, no *keeps exiting*, `sealHeard` 0,
+    ready 36.1 and 17.3 s, first chats 22.2 and 18.2 s (`docs/spike/results/rehearsal-2026-12-080214-2c.json`;
+    `%TEMP%\lol-rehearsal-CuDJbW` left).
+  - *The packaged client's release check again* (`npm run pack` at 03:14, the fix in its `app.asar`; farm A the repo's,
+    farm B the packed Farm app's farm on its own Node, both on production's vLLM through `external`, one fake Ollama),
+    03:15:23–03:18:03: **passed, `errors` and `notes` empty**: B chosen during Open WebUI's first start, ready on B at
+    34.8 s; a chat, a PDF read by the farm, LOL Vibe 1 s, the coding agent 4.1 s and its fence (the agent tried an
+    absolute path after the fence's refusal; the word in no reply nor log), the Computer, A5's quit (3298 of 3480 kept),
+    B2 (ready again 15.0 s after the quit), A5's kill (0.1 s lost), the repair. Both farms stopped by their own `lol
+    down` (LiteLLM and the reader each, every number gone), the fake Ollama by TaskStop after its command line was
+    read; every scratch port free; the live farm healthy, 0.0.61.
 - **The class rehearsal** (02:51:39–02:56:16, `--clients 2 --minutes 3`, the released sidecar, a scratch Ollama
   v0.40.21 copied from the Farm app's runtime into scratch, on 11500 with its own models folder, its `qwen3:0.6b` pull
   there; the GPU at 78.9 GB before and after): **0 farm moves, no *keeps exiting*, `sealHeard` 0**; ready 36.3 and

@@ -8,8 +8,9 @@ in farm-v0.0.61 that morning). The area in depth, in rotation after the Computer
 (the installer and its copy of `farm/`, the update path, the Ollama swap, the window's words, the release scripts,
 workflows and assets).*
 
-**In numbers:** 1 high (H1, fixed), 3 medium (M1 fixed; M2 and M3 open, filed), 3 low (L1 and L2 fixed, L3 filed), a
-test bug that read as a flake (fixed), 2 stale HUMAN_TESTS lines (fixed), 4 questions. Started 02:00, written at 02:50.
+**In numbers:** 2 high (H1 and H2, fixed), 3 medium (M1 fixed; M2 and M3 open, filed), 3 low (L1 and L2 fixed, L3
+filed), a test bug that read as a flake (fixed), 2 stale HUMAN_TESTS lines (fixed), 5 questions. Started 02:00, written
+at 02:50; H1's sibling (02:58) and H2 (03:02–03:10) added after.
 
 **Suites** (each judged by its exit code): farm **323** on Node 26.13 and on the Farm app's (Electron 45.6.1, Node
 24.23.0) after the fixes (322 before); the Farm app **15 + 3**; `npm run test:chat` **2043 passed, 1 skipped**, lint 0
@@ -51,6 +52,25 @@ zip is a download).
   instead of refusing with a clear line. Rare; the price of never killing a stranger.
 - *Until a Farm app with it is installed:* quit the Farm app from its window before a planned restart of the PRO 6000;
   Windows Update's own restarts stay exposed.
+
+**H2 · `shell/src/main/sidecar.ts` `logChild` · `owui.log` kept every request line after a start, against
+`privacy.md` · fixed (`8e489d0`).**
+- *What:* Open WebUI 0.13.3's loguru colours its lines even into a pipe; the filter tested `/\bINFO\b/` on the raw line
+  (`\x1b[1mINFO    \x1b[0m`: no word boundary before `INFO`), so no INFO line was ever dropped once a start had ended,
+  and the colours were stripped only on the way into the file. `privacy.md` says the file keeps "then only its
+  warnings and errors, never a request line". It stays on the person's computer, but it is the file a person sends
+  when something goes wrong, and a request's address can hold a chat's or a file's id, or what a person searched.
+- *Proof:* found in tonight's rehearsal: both test clients kept *"OPTIONS /api/v1/auths/signin HTTP/1.1" 400* minutes
+  after their start. The released sidecar run from scratch (`scratchpad/n30/owui-raw.js`): its three request lines
+  after the start, raw, each kept by the client's test. The owner's own `owui.log`, counted and never printed: 35
+  starts, 128 INFO lines kept after a start had ended, 54 request lines (page assets only; no chat path, no search
+  words).
+- *Fix:* the colour codes out before the tests. The unit test fed uvicorn's plain line only; it now feeds the coloured
+  line the sidecar writes: 2042/1 failed without the fix, 2043 with it. End to end: the rehearsal again, both clients'
+  `owui.log` with 0 request lines and 0 INFO lines after their start (the same CORS probe run); the packaged client's
+  release check passed again (03:15–03:18, `errors` and `notes` empty).
+- *Not fixed:* lines already written stay in people's `owui.log` until it rotates (1 MB). n° 29's chunk cut (a line
+  split between two chunks) stays a question.
 
 ### Medium
 
@@ -121,7 +141,10 @@ tags local and remote). Proposed: both scripts refuse while a local tag is missi
    Python 3.12.14 only. Their update to farm-v0.0.61 is the owner's.
 3. **H1 on a real restart, on Linux's `/proc` and macOS's `ps`:** unit-tested and run on Windows only. HUMAN_TESTS ▸
    *Later* has the restart, after the next Farm app.
-4. **The sandbox's rebuild race** (pre-existing, M2's root): a draw that arrives while the snapshot guest rebuilds after
+4. **`owui.log`'s chunk cut** (n° 29's, `sidecar.ts` `logChild`): a line split between two chunks is tested in halves,
+   so an INFO line's tail, or half of *keeps exiting*'s trigger, can slip through. Not seen in tonight's logs; the
+   farm's filter got its carry on 2026-12-07, the client's has none.
+5. **The sandbox's rebuild race** (pre-existing, M2's root): a draw that arrives while the snapshot guest rebuilds after
    a stall says *could not start* rather than waiting (v0.2.26's second Run all of a looping sketch). Filed with M2.
 
 ## Checked and sound (the next review need not redo these)

@@ -18,7 +18,9 @@
 - **The next client:** a p5 sketch an Instruction writes gets one second try when it fails on its own code
   ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once"): Creative coding's sketch ran 89 of
   90 times with it on Qwen3.6, 84 of 90 before, the median run 4 s both (DEVLOG 2026-12-07 by day). `test:chat` 2043,
-  the harness 431; the packaged client's release check passed (13:22–13:25).
+  the harness 431; the packaged client's release check passed (13:22–13:25). And `owui.log` keeps no request line
+  after a start again (review n° 30, H2: Open WebUI's coloured `INFO` slipped past the filter; v0.2.26 and before keep
+  them); the packaged client's release check passed again with it (2026-12-08 03:15–03:18).
 - **The next Farm app** (review n° 30, 2026-12-08, `farm/` and `farm-app/`): a process number from the farm's runtime
   record is stopped only while its program was started from the farm's folder (`lol down`, `lol up`'s clean-up of a
   dead run, the Farm app's reap at launch). Windows runs no quit handler at a restart or a logout, so after one the
