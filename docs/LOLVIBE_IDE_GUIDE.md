@@ -186,6 +186,18 @@ shader does not compile, the page stays black and shows the error **in red**, wi
 the agent.
 (The skill is adapted from [shader-skills](https://github.com/gokayfem/shader-skills), MIT.)
 
+### When the page has errors
+
+*In the next client after v0.2.27.* After a reply that changed your project, LlmOnLan runs the page once by itself,
+hidden, for a few seconds. If it shows errors, they appear under the reply: *"The page shows 2 errors when it runs:"*,
+each with its file and line. Press **Try to fix the errors** to send them to the agent as your message, or ignore them.
+Nothing goes to the agent unless you press it.
+
+- That hidden run reaches nothing outside your project: not the farm, not a device, not the internet.
+- A page that loads code from the internet (three.js from jsDelivr, say) says *it was not checked*: without that code
+  it would show errors it does not have.
+- A page that never answers (an endless loop) is stopped after 10 seconds and says so.
+
 ## 4. Share on the LAN
 
 **Share on the LAN** lets anyone on your network open the project in their browser: the panel shows the address,
@@ -220,6 +232,8 @@ A Gitea on your LAN works the same way (an `https://` address).
   device only once you armed the outputs), and your Home Assistant when you linked one in Preferences (a command
   switches a device only while you allow home commands; see [HOME_ASSISTANT.md](HOME_ASSISTANT.md)).
 - **On a schedule** sends nothing new: each run is an ordinary message to the farm's model, like one you typed.
+- **The page check** after a reply runs on this computer and reaches nothing outside the project. Its errors go to the
+  farm only when you press **Try to fix the errors**, as your own message.
 - Everything else stays here: the project folder, its history (`.git` inside it), and the chat.
 
 ## 7. When something goes wrong

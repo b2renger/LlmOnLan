@@ -70,6 +70,19 @@
   JavaScript (a .js/.mjs or each inline `<script>` of an .html) with `node:vm`, never running it, and on a SyntaxError
   exits 2 so the model reads the line and fixes it in the same reply. dsh's hook sandbox forbids writing outside the
   project AND starting a process (EPERM): a temp file or `node --check` would pass silently.
+  **The page check** (*not released yet*; [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), the owner's
+  2026-12-08): after a turn that changed files (never a plan, never a stopped turn), main runs the project's `index.html`
+  (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
+  studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
+  asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
+  or web address; permissions, device pickers, popups, navigation and downloads refused; 4 s after the load, 10 s at
+  most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
+  it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
+  origin is *not checked* (no false errors). The result (`pageCheck`, after `done`) goes on the reply's record
+  (`message.pageErrors`, `projects/agent.mjs` `pageNote`): a note under the reply, and on the newest reply **Try to fix
+  the errors** (the owner's label), which sends them as the person's own message. Nothing reaches the agent without
+  that click. Tests: `page-errors.test.mjs`, the studio's, the harness's `k32`, and `docs/spike/ide/pictures/page-check.js`
+  (the shipped module on six pages, 0 requests out).
   **Stop** kills the runtime (its SDK cannot cancel a turn); a Stop that lands while a Send is still starting it (the
   old runtime's kill, the sandbox check: no turn yet) wins too, and that Send starts no turn (`studio.ts` `stops`,
   review 2026-11-29 M1; before, the turn ran after the Stop, unseen). One runtime start at a time (`starting`, M2): a

@@ -31,7 +31,7 @@ during Open WebUI's first start); only the update is left to you.
 
 *Expect:* *LlmOnLan (app)* says 0.2.27; Open WebUI ready as before (about 30 s), both answer; the lesson's sketch
 draws in its Preview (a sketch that failed on its own code is now asked for once more, without a word to you).
-- [ ] Done · Found:
+- [X] Done · Found:ok
 
 ### T1 The Trace box draws a picture as an SVG (15 min, a quiet moment)
 *Needs:* the PRO 6000 with ComfyUI closed; a laptop; a chart screenshot and a phone photo of a drawing.
@@ -43,7 +43,7 @@ draws in its Preview (a sketch that failed on its own code is now asked for once
 
 *Expect:* *SVG tracer up*; the chart redrawn in seconds with real text; the photo in up to two minutes, recognisable;
 in the browser the SVG's words are text you can select. Turn the switch off after if you do not want it on for a class.
-- [ ] Done · Found:
+- [X] Done · Found: Not OK, even if the svg tracer is on : "the farm offers no svg tracer in the farm panel."
 
 ### T2 "Your reply is ready" brings LlmOnLan forward (2 min)
 *Needs:* the laptop on v0.2.25 or later, outside Windows' "Do not disturb" hours.
@@ -51,7 +51,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 2. Click the Windows notification when it shows. Again with LlmOnLan behind another window (not minimized).
 
 *Expect:* each click brings LlmOnLan to the front, on that chat.
-- [ ] Done · Found:
+- [X] Done · Found: OK
 
 ### T3 Pictures pasted in a project chat (2 min)
 *Needs:* the laptop on v0.2.25 or later, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
@@ -61,7 +61,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 
 *Expect:* the picture cell gives a sentence naming `refs/pasted-1.jpg` and the picture in Files; the row its text and a
 sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message saying what works.
-- [ ] Done · Found:
+- [X] Done · Found: does not work
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of
@@ -72,6 +72,19 @@ this test needs, 0.0.61 also keeps no web search on the Spark's disk, and 0.0.62
 
 *Expect:* vLLM serving in about 3 minutes, no *Engine core initialization failed*; the chat answers. If it fails, copy
 the panel's sentence here: a session reads the rest over the network.
+- [ ] Done · Found:
+
+### T6 A LOL Vibe page's errors, and "Try to fix the errors" (5 min)
+*Needs:* the next client (VIBE_PAGE_ERRORS_PLAN and the `shader-art` skill), or a test build a session makes on your
+word; the farm on Qwen3.6. The note, the button and the message were run in the real page by the harness (`k32`);
+left to you: the wording, and whether it helps.
+1. In LOL Vibe, a project chat: *"Fais un fond animé en shader pour la page d'accueil"*, or a shader request of yours.
+2. About 5 seconds after the reply: a note under it, *"The page shows N errors when it runs:"* with each error and its
+   line, or none if the page runs clean. With a note, press **Try to fix the errors** once.
+3. Ask for a page that loads three.js from the internet (*"a cube with three.js from a CDN"*).
+
+*Expect:* the note names the line; the button sends your message with the errors, and the next reply fixes them or
+gets its own note; no sound or window appears during the check; step 3's note says the page *was not checked*.
 - [ ] Done · Found:
 
 ## Later: only with people or machines a session does not have
