@@ -322,6 +322,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (16:59).** [DROP_TO_MESSAGE_PLAN](../plans/DROP_TO_MESSAGE_PLAN.md): **"1 yes 2 message only,
+  build it"**. The plan is approved with its two `privacy.md` lines; in a project chat a drop without Shift goes with the
+  message only. And: **"We should also have two buttons: add to message, and add to project's code."** (read by the
+  session as two buttons beside the message box, each opening a file picker: the way without a drag). And: **"I think
+  we don't [know] what model is used in lol vibe, we just have the information 'assistant' and not the model type. If
+  the model cannot 'see' it should be mentioned to the user."**
 - **2026-12-08, the chat (15:03).** After T3's finding (a plain LOL Vibe chat takes no picture and no file): **"We
   should be able to drag and drop to be included in the message to the model. If we hold shift, the media could be
   added to the project."** A direction, not yet a build approval: [DROP_TO_MESSAGE_PLAN](../plans/DROP_TO_MESSAGE_PLAN.md)

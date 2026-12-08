@@ -1,8 +1,9 @@
 # DROP_TO_MESSAGE_PLAN: a picture dropped or pasted in LOL Vibe goes with the message; Shift adds it to the project
 
-**Status: proposed 2026-12-08 15:05 (by day), for the owner's yes.** From the owner's answer to T3's finding, the same
-day: *"We should be able to drag and drop to be included in the message to the model. If we hold shift, the media could
-be added to the project."* Size **M**. Client only.
+**Status: approved by the owner, 2026-12-08 (16:59: "1 yes 2 message only, build it", with two buttons and the
+model's notice, below).** Proposed 15:05 the same day, from the owner's answer to T3's finding: *"We should be able to
+drag and drop to be included in the message to the model. If we hold shift, the media could be added to the project."*
+Size **M**. Client only.
 
 ## Today (read in the code, and run, 2026-12-08)
 
@@ -44,8 +45,12 @@ be added to the project."* Size **M**. Client only.
 1. **A drop or a paste goes with the message, in any LOL Vibe chat.**
    - A picture (PNG, JPEG, GIF, WebP, BMP or AVIF) goes through `readImage` and becomes a chip above the message box,
      with its thumbnail and × to take it off. **Send** sends it with the text, and the sent message shows the picture.
-   - This works only when the farm says the chat's model sees pictures. Otherwise the chat shows today's sentence:
-     *"This chat's model does not see pictures. Choose one that does…"*
+   - This works only when the farm says the chat's model sees pictures (`seesPictures`: the farm's `supports_vision`
+     for the chat's name, `assistant`, and for the model behind it). Otherwise the person is told, and the notice
+     names the model behind the alias, since `assistant` alone says nothing (the owner, 16:59): *"This chat's model
+     (assistant: qwen3.6-35b-a3b) does not see pictures…"*. A farm that says nothing gets its own sentence: *"The farm
+     does not say whether this chat's model sees pictures…"*. "We could not ask" and "it cannot see" stay apart, as in
+     `app/caps.mjs`.
    - At most 4 pictures in one message. In a plain chat, later requests replace the chat's older pictures with the
      words *[a picture]*, so a request never carries more than 4. In a project chat, the agent (dsh) resends its own
      history, and its `read_image` adds pictures of its own: there, step 0 checks how dsh keeps a request at 4.
@@ -61,8 +66,13 @@ be added to the project."* Size **M**. Client only.
    saying it needs a project: *"Shift adds a picture to a project: this chat has none (side panel ▸ Project ▸ New
    project)."* While a file is dragged over the chat, a line says which way it will go: *"Drop: with your message ·
    Shift: into the project"*.
-3. **Paste.** Ctrl+V goes with the message. Ctrl+Shift+V goes into the project, if step 0 shows Electron 45 delivers
-   the files in that paste event. If not, a pasted picture only goes with the message, and Shift + drop is the way in.
+3. **Paste.** Ctrl+V goes with the message. Ctrl+Shift+V is not built: Chromium's paste-as-plain-text is likely to
+   carry text only, and probing it would replace the person's clipboard. The button below is the way in without a drag.
+3b. **Two buttons beside the message box** (the owner, 16:59: *"add to message, and add to project's code"*): **Add to
+   message** opens a file picker for pictures, which become chips as a drop does. **Add to project's code** opens one
+   for pictures and SVGs, which go to `refs/` with the sentence, as Shift + drop does. In a plain chat the second
+   button says it needs a project (the sentence of 2). Each button has a tooltip that names its drag (*"or drop a
+   picture"*, *"or hold Shift as you drop"*). The picker is the page's own `<input type="file">`: no new IPC.
 4. **Left as they are:**
    - **SVG:** an SVG is text, and models do not take it as a picture. In a project chat it still goes to `refs/`, with
      or without Shift. In a plain chat it gets a sentence saying so.
@@ -93,12 +103,11 @@ be added to the project."* Size **M**. Client only.
    - **the 4-picture limit in a project chat:** one dsh session with 5 or more pictures across turns, dropped and read
      with `read_image`, against Qwen3.6 behind vLLM. Either dsh (`dsh-compaction-image-offload`) keeps each request at
      4 or fewer, or vLLM answers 400. If today's `read_image` path alone can pass 4, that is its own bug, recorded
-     with its run;
-   - whether Ctrl+Shift+V delivers the files in Electron 45.
-1. **The plain chat:** the chip, the send, the picture shown in the thread, the 4-picture rule, the refusal.
-2. **The project chat:** the chip and the agent's picture block; Shift + drop goes to `refs/` (today's path), and Ctrl+Shift+V
-   too if step 0 allows it.
-3. **The drag line, the empty state and the guide; HUMAN_TESTS.**
+     with its run.
+1. **The plain chat:** the chip, the send, the picture shown in the thread, the 4-picture rule, the notice naming the
+   model.
+2. **The project chat:** the chip and the agent's picture block; Shift + drop goes to `refs/` (today's path).
+3. **The two buttons, the drag line, the empty state and the guide; `privacy.md`; HUMAN_TESTS.**
 
 ## Privacy: the owner's yes first
 
@@ -112,10 +121,7 @@ Two new paths. Each one sends a picture only to the farm the chat goes to, which
 
 The Shift path is the existing `refs/` line (PICTURE_TO_PAGE, the owner's yes of 2026-12-01).
 
-## Questions for the owner
+## The owner's answers (2026-12-08, 16:59)
 
-1. **Build it (steps 0–3), with the two `privacy.md` lines?** Recommended: yes.
-   *Default if no answer:* nothing is built; T3 stays as it is.
-2. **In a project chat, a drop without Shift: the message only, or also a copy in `refs/`?** Recommended: the message
-   only, as you described. Shift is the way a picture becomes part of the page, and the project's folder stays
-   unchanged otherwise. *Default if no answer:* the message only.
+1. Build it, with the two `privacy.md` lines: **yes**.
+2. In a project chat, a drop without Shift: **the message only**.
