@@ -322,6 +322,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (11:28).** A LOL Vibe page's errors after a reply (the session's proposal: a hidden run of the
+  page, its errors sent back to the agent once): **"This is good … but the user must be in the loop: 'there were
+  errors' and a button 'try to fix error(s)' or something like that to let the user rerun."** Nothing goes back to
+  the agent by itself: the person sees the errors and clicks to send them.
 - **2026-12-08, the chat (11:10).** The direction for LOL Vibe: **"I want the lol vibe to be good in the use cases I
   described. We have small models, they will get better; but we should target specific area for coding and having
   specialities with good result."** The use cases are the five of 2026-12-05 (three.js, shaders, devices, export to a
