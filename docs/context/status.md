@@ -30,6 +30,12 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   go): it fires on every shader request and never on a CSS gradient, no failure comes from the skill, and the pages
   that show what was asked are 4 of 12 with it against 2 of 12 without; a shader that does not compile shows its
   error and line on the page (RESULTS ▸ *LOL Vibe's shader-art skill*).
+- **A picture goes with the message in any LOL Vibe chat; Shift puts it in the project** ([DROP_TO_MESSAGE_PLAN](../plans/DROP_TO_MESSAGE_PLAN.md),
+  approved and built by day 2026-12-08, HUMAN_TESTS T3): a dropped, pasted or picked picture is a chip that goes with
+  the message (a plain chat's request as `image_url`, a project chat's agent as dsh's own picture blocks); Shift +
+  drop, **Add to project's code** or the chip's menu save it in `refs/`; a model that does not see pictures is named
+  in the notice. `test:chat`, the harness's `k24`/`k33`/`k34`; on the farm's Qwen3.6 the agent described dropped
+  pictures right, 8 near-cap pictures in one session went through (7.4 MB requests).
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10
