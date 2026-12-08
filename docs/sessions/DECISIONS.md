@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-07, by day, no answer by 02:00** to the session's last line (13:26, *RELEASE READY: client v0.2.27*, "Shall
+  I cut it?"): **client v0.2.27 is not tagged**; it waits for the owner's go, as every release does.
+- **2026-12-07, the chat (12:20).** **"go ahead with the sketch retry, I will update the farm on the sparks"**:
+  [SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md) built by day; **the owner updates the Sparks** to farm-v0.0.61
+  (a session does not).
+- **2026-12-07, the chat (11:21).** **"cut the releases so I can install them"**: the session tags Farm app
+  farm-v0.0.61 (the SearXNG fixes); the owner installs it on the PRO 6000 (done 11:35, the session checking after).
 - **2026-12-07, the chat (10:48).** SearXNG's cache kept people's search words on the farm's disk (found 10:42):
   1. **Web search stays on** on the PRO 6000 until the Farm app with the fix is installed ("Leave it on").
   2. **SearXNG's cache files in `%TEMP%`** (`sxng_cache_ENGINES_CACHE.db`, `sxng_cache_DATA_CACHE.db`, each with its
