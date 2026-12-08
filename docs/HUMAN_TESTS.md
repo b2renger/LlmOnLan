@@ -70,10 +70,11 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message saying what works.
 - [X] Done · Found: NOT OK does not work in lol vibe but works on owui and computer
   → n30, 2026-12-08 14:44, in your client with your `sample.pdf`, dragged from Explorer onto the message box: nothing,
-  as you saw. The chat ("I want a 600-word story", and "Make a small web page…" too) is a **plain** chat: only project
+  as you saw. The open chat, and another one in the sidebar, have only **Page**: they are **plain** chats. Only project
   chats take a picture or a file (PICTURE_TO_PAGE ▸ *What exists*), and a plain chat says nothing. Run again from
-  step 1; the same drop on a project chat's message box is `k34` (passes). A plain chat that takes a picture, or says
-  what works, is your question in the chat.
+  step 1: the project-chat path was run only in the harness (the same drop on a project chat's message box is `k34`,
+  passes), never in a packaged client, which would have needed a project in your data folder. A plain chat that takes
+  a picture, or says what works, is your question in the chat.
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of

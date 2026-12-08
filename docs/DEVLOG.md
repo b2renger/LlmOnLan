@@ -18,7 +18,7 @@ commit so the history records that a feature was tested + documented before it w
   from disk) on the message box all give the sentence or the notice, and the notices are seen (`elementFromPoint`).
 - **Reproduced in the owner's client** (v0.2.27, read from its `app.asar`; the owner's go): `sample.pdf` dragged from an
   Explorer window onto the message box with real mouse input (Windows showed *+ Copier*), and after the drop nothing.
-  The open chat, "I want a 600-word story", and "Make a small web page…" are **plain** chats: the **Page** button, the
+  The open chat, and the one other sidebar chat opened (two of its four), are **plain** chats: the **Page** button, the
   model's own code blocks, the Project tab never used. Only a project chat takes a picture or a file
   (`installHandOver`, PICTURE_TO_PAGE ▸ *What exists*: nothing in a plain chat's window attaches one); a plain chat's
   drop is swallowed by the page's drop guard and a paste of a picture does nothing, by design, and says nothing.
@@ -27,6 +27,9 @@ commit so the history records that a feature was tested + documented before it w
 - **Kept:** `k34` (the real drop of a PDF and a PNG on a project chat's message box: the notice seen, the sentence in the
   box; a new chat kept in the project is never silent on a paste). 1 pass; `k33` 1 pass; chat lint 0, scope clean.
   HUMAN_TESTS T3 says how a project chat is made (New chat ▸ the side panel ▸ Project ▸ a name ▸ New project).
+- **Not checked:** the project-chat path in a packaged client: it would have needed a project in the owner's data
+  folder; the owner's rerun of T3 from its new step 1 is that check. The first version of this entry (f4736c7) named
+  two of the owner's chats; this one does not, and the names stay in that commit's history.
 - **The owner's to decide:** what a plain LOL Vibe chat does with a picture or a file (the question in the chat).
 
 ## 2026-12-08 (12:46–12:52, by day) — HUMAN_TESTS T3: "nothing showed" (a screenshot pasted, a PDF dropped); the restart path ruled out
