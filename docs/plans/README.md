@@ -254,7 +254,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
     ask), the sandbox rebuilds, and the Preview's own draw lands during the rebuild: *"The sandbox could not start, so
     nothing was run"* on the first Run all where v0.2.26 said *"did not answer in time — the code may be looping"*;
     5 s instead of 2; paused on the third Run all. Proposed: a stall counts as the sketch's own error (the sandbox's
-    own sentence sent back once). Measure it first, as the plan measured the rest. **S**. The Computer.
+    own sentence sent back once). Measure it first, as the plan measured the rest. **Approved by the owner
+    2026-12-08 09:46** ("3 yes", DECISIONS). **S**. The Computer.
   - **The sandbox's rebuild race** (pre-existing; the root of M2): a draw that arrives while the snapshot guest
     rebuilds after a stall says *could not start* instead of waiting for it (v0.2.26's second Run all of a looping
     sketch, review n° 30's probe). **S–M**. The Computer's sandbox (`sandbox/host.mjs`), safety-sensitive.

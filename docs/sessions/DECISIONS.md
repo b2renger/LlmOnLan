@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-08, the chat (09:46).** Night n° 30's three questions: **"1 yes cut it, 2 yes cut it I install, 3 yes"**.
+  1. **Client v0.2.27: go.** The session tags it (`npm run release:patch` in `shell/`).
+  2. **Farm app farm-v0.0.62: go.** The session tags it; **the owner installs it** (on the PRO 6000, as farm-v0.0.61
+     was), the session checking after.
+  3. **Review n° 30's M2: a sketch that never returns counts as the sketch's own error** under
+     [SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md): the sandbox's own sentence (*"did not answer in time — the
+     code may be looping"*) is sent back once, as for an error with a line, measured first as the plan's rule asks.
 - **2026-12-07, by day, no answer by 02:00** to the session's last line (13:26, *RELEASE READY: client v0.2.27*, "Shall
   I cut it?"): **client v0.2.27 is not tagged**; it waits for the owner's go, as every release does.
 - **2026-12-07, the chat (12:20).** **"go ahead with the sketch retry, I will update the farm on the sparks"**:
