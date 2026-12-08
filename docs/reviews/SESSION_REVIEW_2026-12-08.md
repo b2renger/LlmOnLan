@@ -8,7 +8,7 @@ in farm-v0.0.61 that morning). The area in depth, in rotation after the Computer
 (the installer and its copy of `farm/`, the update path, the Ollama swap, the window's words, the release scripts,
 workflows and assets).*
 
-**In numbers:** 2 high (H1 and H2, fixed), 3 medium (M1 fixed; M2 and M3 open, filed), 3 low (L1 and L2 fixed, L3
+**In numbers:** 2 high (H1 and H2, fixed), 3 medium (M1 fixed; M2 and M3 open, filed), 4 low (L1 and L2 fixed, L3 and L4
 filed), a test bug that read as a flake (fixed), 2 stale HUMAN_TESTS lines (fixed), 5 questions. Started 02:00, written
 at 02:50; H1's sibling (02:58) and H2 (03:02–03:10) added after.
 
@@ -125,6 +125,12 @@ check passed. Now a line says how many DuckDuckGo answered, and a run where it a
 **L3 · `shell/scripts/release.mjs`, `farm-app/scripts/release.mjs` · `git push --follow-tags` · open, filed.** A local
 annotated tag on main's history would ride with a release; only a person's check stands in the way (none tonight: 138
 tags local and remote). Proposed: both scripts refuse while a local tag is missing from origin.
+
+**L4 · `farm-app/test/copytree.test.js`, `farm/test/run.js` (and `studio.test.mjs` when a file is held) · the suites
+leave folders in `%TEMP%` · open, not built.** Tonight's runs left 18 `lol-copytree-*`, 6 `lol-nobin-*`, 5
+`lol-projects-links-*` and 5 `lol-studio-*` (about 1.4 MB; 269 in all from earlier nights). Small, but every run adds
+some. Not built or cleaned: the owner's default of 2026-12-07 for the rehearsal's folders is "left as they are, no
+cleanup built", and deleting outside the scratch folder needs a yes.
 
 ### Also fixed
 
