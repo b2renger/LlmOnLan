@@ -322,6 +322,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-08, the chat (11:10).** The direction for LOL Vibe: **"I want the lol vibe to be good in the use cases I
+  described. We have small models, they will get better; but we should target specific area for coding and having
+  specialities with good result."** The use cases are the five of 2026-12-05 (three.js, shaders, devices, export to a
+  Computer box, XR on the Quest 3).
+- **2026-12-08, the chat (11:10).** `origin/main` at `63f9562`: **"yes I pushed it, leave it."**
 - **2026-12-08, the chat (10:42).** The `shader-art` pilot, not kept by its rule after two rounds: **"a go for the
   third round"**: the four wording fixes (copy only the blocks you need; `map` declared ahead; the runner stays after
   the shader; `6.0` never `6`), measured with the same rule.
