@@ -23,11 +23,11 @@ const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((v) =>
 }, text);
 
 /** A file dragged from the desktop and let go at p. @param {any} cdp @param {{x:number,y:number}} p @param {string} file */
-async function realDrop(cdp, p, file) {
+async function realDrop(cdp, p, file, modifiers = 0) {
     const data = { items: [], files: [file], dragOperationsMask: 1 | 2 | 16 };
-    await cdp.send('Input.dispatchDragEvent', { type: 'dragEnter', x: p.x, y: p.y, data });
-    await cdp.send('Input.dispatchDragEvent', { type: 'dragOver', x: p.x, y: p.y, data });
-    await cdp.send('Input.dispatchDragEvent', { type: 'drop', x: p.x, y: p.y, data });
+    await cdp.send('Input.dispatchDragEvent', { type: 'dragEnter', x: p.x, y: p.y, data, modifiers });
+    await cdp.send('Input.dispatchDragEvent', { type: 'dragOver', x: p.x, y: p.y, data, modifiers });
+    await cdp.send('Input.dispatchDragEvent', { type: 'drop', x: p.x, y: p.y, data, modifiers });
 }
 
 export default [
@@ -79,9 +79,18 @@ export default [
                     return s.length ? s : null;
                 }, { timeout: 10000 });
                 h.eq(pdfSeen.every(Boolean), true, 'the PDF notice is seen, not covered');
-                // A picture file on the message box: saved under refs/, the sentence in the box.
+                // A picture file on the message box (DROP_TO_MESSAGE_PLAN): a chip, it goes with the message.
                 await realDrop(cdp, box, png);
+                await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length === 1 ? true : null), { timeout: 10000 });
+                h.assert(!/refs\/shot/.test(await h.eval(() => /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value)), 'no refs/ sentence without Shift');
+                // The same file with Shift held (CDP's modifiers 8): saved under refs/, the sentence in the box. On the
+                // way, the effect the chat answers the drag with: "copy", never a move (a Shift-drag from Explorer asks
+                // for one; DEVLOG 2026-12-08 17:00). Read after the chat's own handler, by a listener on the document.
+                await h.eval(() => { document.addEventListener('dragover', (e) => { /** @type {any} */ (window).__lolFx = e.dataTransfer ? e.dataTransfer.dropEffect : ''; }); return true; });
+                await realDrop(cdp, box, png, 8);
+                h.eq(await h.eval(() => /** @type {any} */ (window).__lolFx), 'copy', 'the drag is answered with copy');
                 await h.waitFor(() => (/The picture is refs\/shot\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+                h.eq(await h.eval(() => document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length), 1, 'Shift added no second chip');
             } finally { try { cdp.close(); } catch { /* gone */ } }
 
             // New chat from the project chat: the workbench keeps the project; nothing sent yet.
@@ -102,7 +111,7 @@ export default [
                 return true;
             });
             // The sentence when its model sees pictures, else the sentence saying to choose one that does: never nothing.
-            await h.waitFor((n) => (/refs\/image\.jpg/.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) || document.querySelectorAll('.chat-toast').length > n ? true : null), { timeout: 10000, args: [toasts0] });
+            await h.waitFor((n) => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length > 0 || document.querySelectorAll('.chat-toast').length > n ? true : null), { timeout: 10000, args: [toasts0] });
         },
     },
 ];

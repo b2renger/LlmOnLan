@@ -44,26 +44,37 @@ The agent works with **files**: it reads, searches, writes and edits them — **
 writes, LlmOnLan checks that its JavaScript parses (a script that does not parse makes a page do nothing at all, without
 a word); if not, the agent is told the line and the error at once, and fixes it in the same reply.
 
-### From a picture
+### Pictures
 
-To build a page like one you have, **paste or drop the picture in the chat**: a screenshot of a page, a Figma frame
+**Drop or paste a picture in any LOL Vibe chat: it goes with your message**, and the model sees it with your words. Or
+press **Add to message** beside the message box. While a file is over the chat, a line says where it will go. The
+picture shows as a small chip above the box (**×** takes it off), at most 4 with one message, and in the chat once sent.
+
+To build a page like one you have, **put the picture in the project's code**: hold **Shift** as you drop it, press
+**Add to project's code**, or click a chip ▸ **Add to project's code instead**. A screenshot of a page, a Figma frame
 exported as **PNG or SVG**, or a picture of a scene to rebuild with three.js.
 
-- **Where it goes:** into the project's **refs** folder. The message box gets a sentence naming the file, like
-  *"The picture is refs/image.jpg: read it with read_image."* Add what you want after it, e.g. *"make index.html look
-  like this picture"*, and send.
+- **Where it goes:** with your message, it is kept with the chat on this computer. Into the project's code, it goes
+  into the project's **refs** folder, and the message box gets a sentence naming the file, like *"The picture is
+  refs/image.jpg: read it with read_image."* Add what you want after it, e.g. *"make index.html look like this
+  picture"*, and send. An **SVG** always goes to **refs** in a project chat: it is text, not a picture a model sees.
+  In a chat with no project, Shift says a project is needed.
 - **From a spreadsheet or a web page:** copy cells or a part of a page that hold pictures (a Google Sheet, an article)
-  and paste: each picture inside the copy (eight at most) is saved as `refs/pasted-1.jpg`, `pasted-2.jpg`…, each
-  with its sentence, and the text you copied with them stays in the message box. A picture that the copy holds only
-  as a web address cannot be taken: the chat says to right-click it ▸ **Copy image** and paste again, or to save it and
-  drop the file.
+  and paste: each picture inside the copy becomes a chip, and the text you copied with them stays in the message box.
+  A picture that the copy holds only as a web address cannot be taken: the chat says to right-click it ▸ **Copy
+  image** and paste again, or to save it and drop the file.
 - **Other files:** a dropped PDF, Word or Excel file is not taken; the chat says what is. A text file (`.txt`, `.csv`,
   `.md`, `.json`, `.html`) put in the project's folder (**Open folder**) is read by the agent there.
 - **The picture:** saved as a JPEG of at most 1536 pixels on its long side, without the camera's details (the same as
   a picture the Computer sends).
-- **A model that sees pictures:** the farm says which ones do. With one that does not, the chat says so and keeps
-  nothing; choose another in the model menu. On the school's farm, **Qwen3.6** did best on pages and scenes, and was
+- **A model that sees pictures:** the farm says which ones do. With one that does not, the chat says so, naming the
+  model behind the farm's name (*assistant: Qwen3.6 35B-A3B · NVFP4*, say), and keeps nothing; choose another in the
+  model menu. On the school's farm, **Qwen3.6** did best on pages and scenes, and was
   the fastest, about 20 s a page; Qwen3.8 rebuilt pages but often ran out of room on a 3D scene (measured 2026-12-01).
+- **A long chat:** a request carries the 4 newest pictures; older ones reach the model as the words *[a picture]*. In a
+  project chat the agent sends every picture of its session again with each request: on the school's Qwen3.6 that
+  works (5 measured); on Gemma 4 or Qwen3-Omni served by vLLM, a fifth picture in one session fails the reply, so
+  start a new chat.
 - **From Figma:** an SVG is text, so the agent reads its exact positions, colours and words, and any model can read
   it. In Figma's export settings, turn **Outline text** off, or the words arrive as shapes.
 
@@ -223,9 +234,10 @@ A Gitea on your LAN works the same way (an `https://` address).
 
 ## 6. What leaves this computer
 
-- Your requests and the files the agent reads go to **the farm's model** (on your LAN), like any chat: a picture you
-  pasted, or the picture Annotate takes of your page with your marks, too, when the agent reads it. The farm keeps
-  nothing.
+- Your requests and the files the agent reads go to **the farm's model** (on your LAN), like any chat. A picture you
+  drop, paste or add goes with your message and is kept with the chat on this computer (in a project chat, the agent
+  also keeps its copy, for 30 days). A picture in **refs**, or the picture Annotate takes of your page with your marks,
+  goes when the agent reads it. The farm keeps nothing.
 - **Push** sends the project to the git server you typed, only when you press it. **Share on the LAN** serves it
   on your network until you stop it.
 - The agent's own telemetry and cloud features are switched off; it talks to nothing else — except, with **Use the

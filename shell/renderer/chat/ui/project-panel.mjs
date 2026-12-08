@@ -14,7 +14,7 @@ import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } fr
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
-import { handOver, filesIn, pasteParts, seesPictures, chatModel, sentenceFor } from '../projects/handover.mjs';
+import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
@@ -182,65 +182,6 @@ export function install(app) {
   if (app.bus) {
     app.bus.on(EV.THREAD_SELECTED, () => void follow());
     app.bus.on(EV.THREADS_CHANGED, () => void follow());
-  }
-  installHandOver(app, () => planThread);
-}
-
-/**
- * PICTURE_TO_PAGE step 2: a picture or an SVG pasted in the message box, or dropped on the chat, of a chat bound to a
- * project goes into the project's refs/ folder and the message box gets the sentence naming it (projects/handover.mjs).
- * Anywhere else nothing changes: the page-wide drop guard (ui/layout.mjs) still swallows a drop.
- * @param {any} app @param {() => string} boundThread the open chat's id when it is bound to a project, else ''
- */
-function installHandOver(app, boundThread) {
-  const els = app.els || {};
-  /** @param {any[]} files */
-  const take = async (files) => {
-    const id = boundThread();
-    if (!id || !app.projects || !app.repo) return;
-    const th = await app.repo.getThread(id);
-    const projectId = th && th.studio && th.studio.projectId ? String(th.studio.projectId) : '';
-    if (!projectId) return;
-    const caps = app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null;
-    const sees = seesPictures(app.farm, chatModel(th, caps));
-    const out = await handOver(app.projects, projectId, files, { sees });
-    if (out.rels.length && typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('lolchat:project-files', { detail: { projectId } }));
-    // Another chat opened during the save: the files are in the project, but the sentence is not this chat's draft.
-    if (boundThread() !== id) return;
-    if (out.rels.length && app.composer && typeof app.composer.insertText === 'function') {
-      const input = els.input;
-      const lead = input && input.value && !/\s$/.test(input.value) ? ' ' : '';
-      app.composer.insertText(lead + out.rels.map(sentenceFor).join(' ') + ' ');
-      if (typeof app.composer.focus === 'function') app.composer.focus();
-    }
-    for (const e of out.errors) if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(e, { kind: 'error' });
-  };
-  /** @param {string} text */
-  const say = (text) => { if (app.dialogs && typeof app.dialogs.toast === 'function') app.dialogs.toast(text, { kind: 'info' }); };
-  if (els.input) {
-    els.input.addEventListener('paste', (/** @type {any} */ e) => {
-      if (!boundThread() || !e || !e.clipboardData) return;
-      const p = pasteParts(e.clipboardData);
-      if (p.files.length) {
-        e.preventDefault();
-        // The text comes too: nothing a person copied is lost (the owner's A37 run, 2026-12-03).
-        if (p.text.trim() && app.composer && typeof app.composer.insertText === 'function') app.composer.insertText(p.text);
-        void take(p.files);
-        return;
-      }
-      // A picture that is only a web address, and no text: say what works, rather than nothing at all.
-      if (p.remote && !p.text.trim()) { e.preventDefault(); say(t('project.refRemote')); }
-      // text: the box's own paste
-    });
-  }
-  if (els.main) {
-    els.main.addEventListener('drop', (/** @type {any} */ e) => {
-      if (!boundThread() || !e || !e.dataTransfer) return;
-      const files = filesIn(e.dataTransfer);
-      if (files.length) { e.preventDefault(); void take(files); return; }
-      // A file it does not take (a PDF, a Word or Excel file): the page's drop guard swallows it; say so.
-      if (e.dataTransfer.files && e.dataTransfer.files.length) say(t('project.refOther'));
-    });
   }
 }
 
@@ -1046,7 +987,7 @@ function createPanel(host, app) {
   // The picker announces every change of the effective model on #chat-model (ui/model-picker.mjs announce()).
   const onModel = () => paintModel();
   doc.addEventListener('lolchat:model', onModel);
-  // A picture or an SVG handed over (installHandOver): the Files list shows it at once, not at the next reply's end.
+  // A picture or an SVG handed over (app/pictures.mjs): the Files list shows it at once, not at the next reply's end.
   const onRefs = (/** @type {any} */ e) => { if (projectId && e && e.detail && e.detail.projectId === projectId) void refreshFiles(); };
   doc.addEventListener('lolchat:project-files', onRefs);
 

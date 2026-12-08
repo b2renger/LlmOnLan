@@ -3,6 +3,7 @@
 **Status: approved by the owner, 2026-12-08 (16:59: "1 yes 2 message only, build it", with two buttons and the
 model's notice, below).** Proposed 15:05 the same day, from the owner's answer to T3's finding: *"We should be able to
 drag and drop to be included in the message to the model. If we hold shift, the media could be added to the project."*
+**Built by day 2026-12-08 (steps 0–3), not released** (DEVLOG 17:00–17:31; HUMAN_TESTS T3 for the next client).
 Size **M**. Client only.
 
 ## Today (read in the code, and run, 2026-12-08)

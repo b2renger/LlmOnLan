@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-08 (17:11–17:31, by day) — DROP_TO_MESSAGE_PLAN steps 1–3 built: a picture goes with the message in any LOL Vibe chat; Shift into the project
+
+- **One module, `renderer/chat/app/pictures.mjs`** (a loader feature; it publishes `app.pictures`, which the controller
+  reaches lazily, so a broken one costs pictures alone). It took over the project panel's paste and drop handler
+  (`installHandOver`, deleted from `ui/project-panel.mjs`) and adds:
+  - **the message route**, in every chat: a dropped, pasted or picked picture becomes a tray chip (the composer's own,
+    with its thumbnail and ×), at most 4, through the Computer's intake;
+  - **the project route**: Shift + drop, **Add to project's code**, or the chip's menu ▸ *Add to project's code
+    instead*, all through `projects/handover.mjs` as before; an SVG goes to `refs/` in a project chat either way;
+  - **the two buttons** beside **Plan first** (the owner, 16:59), each a page `<input type="file">`;
+  - **the drag line** (*"Drop: with your message · Hold Shift: into the project's code"*), and `dropEffect = 'copy'`;
+  - **the notice** naming the model behind the alias (`modelLabel`; the owner: "we just have the information
+    'assistant'"), *does not see* apart from *the farm does not say* (`pictureVerdict`);
+  - **a picture in a sent message** (PART_RENDERERS `image`), and **the request** (REQUEST_TRANSFORMS `pictures`: the
+    4 newest, older ones and every one for a blind model become *[a picture]*; bytes read from the attachment).
+- **The rest of the path:** `net/request.mjs` `draftFromPath` turns a user message's picture parts into image blocks;
+  `controller.send` keeps a chip as the chat's attachment once the thread exists (`app.pictures.keep`: deleted with the
+  chat, carried by its export, as the store already did for P3's parts); the agent branch passes `forAgent`'s pictures
+  to `startAgentTurn` `images`, with *"See the attached picture."* when a message is pictures only;
+  `studio.ts` `checkPictures` (at most 4, PNG/JPEG/WebP/GIF, base64) at main's IPC and in `prompt`, then dsh's own
+  picture blocks; `pruneAttachments` beside `pruneSessions` (30 days).
+- **A bug the harness found in the first version:** in a new chat with no thread yet, the model the person picked was
+  not the one judged (`chatModel` reads the thread, which does not exist yet): the picture was refused for the farm's
+  default model. Now `chatOf` asks the picker first, as `composer.getDraft().model` (what a Send uses) does.
+- **Docs and strings:** `privacy.md`'s two lines (the owner's yes), PICTURE_TO_PAGE's `refs/` line reworded; the empty
+  states (plain chat, project chat, the panel's), LOLVIBE_IDE_GUIDE *Pictures* and section 6, `context/client.md`,
+  PICTURE_TO_PAGE's status; HUMAN_TESTS T3 rewritten for the next client.
+- **Tests:** `pictures.test.mjs` (6: the routes, the 4 newest, the verdict and the label, the request's `image_url`,
+  privacy's lines), `studio.test.mjs` +2 (`pruneAttachments`, `checkPictures`); the mock dsh says back the picture blocks
+  it got. Harness: `k24`'s picture scenario rewritten (a plain chat refuses for a blind model naming it, a chip for a
+  seeing one, an SVG explained, Shift asks for a project, the drag line; Send carries `text,image_url` and the thread
+  shows the picture; a project chat: a paste is a chip, Shift + drop and the chip's menu go to `refs/`, the Sheet's
+  cell and row are chips, the agent got `[pictures: 2 image/jpeg:data,…]`; a paste then New chat leaves nothing),
+  `k33` (a chip after a restart), `k34` (a real Chromium drop: a chip without Shift, `refs/shot.jpg` with `modifiers:
+  8`, and the drag answered with `copy`). `test:chat` 2066 passed, lint 0; the three scenarios pass. One full-suite
+  run failed `seatwait`'s *FARM_CHANGE + FARM_TICK* test once (`scheduledAt` of null); it passed 3 of 3 alone: a timing
+  flake under load, recorded, not chased.
+- **The product path on the real model:** the built `studio.js` with `images` (no patch now), dsh 0.1.7-rc.2, the
+  scratch farm routed to production's Qwen3.6: `ui.png` described exactly ("Room booking", "Alex Martin", "Science lab
+  B12", the footer) in 3.0 s, one picture in the request.
+- **Not checked:** a packaged client (T3 is that check); a real Explorer drag onto the full client (the probe window
+  was a minimal Electron 45.6.1 page with the same guard; k34's drops are Chromium's real pipeline through CDP).
+
 ## 2026-12-08 (17:00–17:10, by day) — DROP_TO_MESSAGE_PLAN approved; step 0's probe: no file moved, the agent sees a dropped picture
 
 The owner, 16:59: "1 yes 2 message only, build it", two buttons (*add to message*, *add to project's code*), and the

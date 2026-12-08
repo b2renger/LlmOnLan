@@ -105,6 +105,9 @@ const MODULES = [
   // P5 (docs/plans/IDE_PLAN.md): the IDE's Project panel — the workbench's first tenant since K1. A project thread's
   // replies come from the coding agent (app/controller.mjs → projects/agent.mjs); this panel shows the folder.
   { key: 'projectPanel', path: './ui/project-panel.mjs', role: 'feature',  fake: null,         phase: 'P5' },
+  // DROP_TO_MESSAGE_PLAN (owner, 2026-12-08): a picture dropped, pasted or picked goes with the message; Shift into the
+  // project → app.pictures (the controller reaches it lazily, so a broken one costs pictures alone).
+  { key: 'pictures',   path: './app/pictures.mjs',      role: 'feature',   fake: null,         phase: 'P5' },
   // VIBE_PAGE_PLAN (owner, 2026-11-18): a page from an answer beside the chat, its code edited live → app.page.
   { key: 'pagePanel',  path: './render/page-panel.mjs', role: 'feature',   fake: null,         phase: 'P5' },
   // C1's `computer` row is GONE (K1 landing, COMPUTER_PLAN §11). The Computer stopped being a

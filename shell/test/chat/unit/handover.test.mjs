@@ -162,6 +162,6 @@ export default (/** @type {any} */ test) => {
 
   test('handover: privacy.md has the line for a picture or an SVG pasted in a project chat', () => {
     const privacy = fs.readFileSync(new URL('../../../../docs/context/privacy.md', import.meta.url), 'utf8');
-    assert.match(privacy, /a picture or an SVG a person pastes or drops in a chat tied to a project/);
+    assert.match(privacy, /a picture or an SVG a person puts in a chat tied to a project with Shift \+ drop/);
   });
 };

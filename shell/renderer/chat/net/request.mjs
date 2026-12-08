@@ -87,11 +87,16 @@ export function draftFromPath(path, opts) {
       continue;
     }
 
+    // DROP_TO_MESSAGE_PLAN: a picture the person sent with the message (`{type:'image', attId}` once kept, `dataUrl`
+    // while it is still a draft's chip). Its bytes are filled in by app/pictures.mjs's transform.
+    /** @type {any[]} */ const pictures = (Array.isArray(m.parts) ? m.parts : [])
+      .filter((/** @type {any} */ p) => p && p.type === 'image' && (p.attId || p.dataUrl))
+      .map((/** @type {any} */ p) => (p.dataUrl ? { type: 'image', attId: p.attId || null, dataUrl: p.dataUrl } : { type: 'image', attId: p.attId }));
     messages.push({
       msgId: m.id,
       role: 'user',
       pinned: !!m.pinned,
-      blocks: text ? [{ type: 'text', text, tag: 'user' }] : [],
+      blocks: [...(text ? [{ type: 'text', text, tag: 'user' }] : []), ...pictures],
     });
   }
 

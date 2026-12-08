@@ -180,6 +180,9 @@ process.stdin.on('data', (d) => {
       sessions.add(p.sessionId);
       send({ id: m.id, result: { messageId: `msg-${seq}` } });
       let text = (p.contentBlocks || []).map((b) => b.text || '').join('');
+      // DROP_TO_MESSAGE_PLAN: the pictures sent with the message, said back so a scenario can see they arrived.
+      const pics = (p.contentBlocks || []).filter((b) => b && b.type === 'image');
+      if (pics.length) text += ` [pictures: ${pics.length} ${pics.map((b) => `${b.mimeType}:${String(b.data || '').length > 100 ? 'data' : 'empty'}`).join(',')}]`;
       // A plan's Go ahead: the session's last request, without the planning sentence (it ends in a blank line).
       if (/Carry out the plan above\./.test(text) && asked.has(p.sessionId)) text = `${text}\n${asked.get(p.sessionId).replace(/Plan first:[^\n]*\n\n/, '')}`;
       else asked.set(p.sessionId, text);

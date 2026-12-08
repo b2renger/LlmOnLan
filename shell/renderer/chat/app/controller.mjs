@@ -360,8 +360,10 @@ export function createController(app) {
       const here = onScreen(thread.id);
 
       const firstTurn = !thread.headId;
+      // DROP_TO_MESSAGE_PLAN: a picture's chip becomes the chat's attachment now that the chat exists (app/pictures.mjs).
+      const kept = app.pictures && typeof app.pictures.keep === 'function' ? await app.pictures.keep(thread.id, extraParts) : extraParts;
       /** @type {any[]} */
-      const parts = text ? [{ type: 'text', text }, ...extraParts] : extraParts;
+      const parts = text ? [{ type: 'text', text }, ...kept] : kept;
       const user = repo().appendMessage(thread.id, {
         role: 'user',
         content: text,
@@ -606,9 +608,12 @@ export function createController(app) {
           const askedText = String((asked && asked.role === 'user' && asked.content) || '');
           // "Plan first": a person's switch beside the message box, for this chat; the plan's "Go ahead" is carried out.
           planned = agentMod.planFirst(threadId) && !agentMod.isGoAhead(askedText);
+          // DROP_TO_MESSAGE_PLAN: the pictures sent with the message go to the agent as dsh's own picture blocks.
+          const images = app.pictures && asked && asked.role === 'user' ? await app.pictures.forAgent(asked.parts, model || '') : [];
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
-            text: askedText,
+            text: askedText || (images.length ? app.pictures.onlyText() : ''),
+            images,
             recap: agentMod.buildRecap(path.slice(0, -1)),
             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know
             // gets the farm's own reply limit.

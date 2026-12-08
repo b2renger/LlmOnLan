@@ -14,7 +14,7 @@ registerStrings('core', {
   inputLabel: 'Message',
   modelTitle: 'The farm’s model that answers this chat',
   emptyTitle: 'Chat directly with the farm.',
-  emptyDetail: 'Your chats stay on this computer. To build a web page with the coding agent, press Project at the top.',
+  emptyDetail: 'Your chats stay on this computer. Drop or paste a picture: it goes with your message. To build a web page with the coding agent, press Project at the top.',
   jumpLatest: 'Jump to latest',
   threadsLabel: 'Chats',
   messagesLabel: 'Conversation',

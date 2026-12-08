@@ -639,12 +639,14 @@ export default [
         },
     },
     {
-        // PICTURE_TO_PAGE step 2 (night n° 23): a picture pasted in a project chat goes into the project's refs/ folder,
-        // and the message box gets the sentence naming it; for a model the farm does not mark as seeing, a picture is
-        // refused in words and an SVG still goes in; the agent's prompt carries the sentence. A plain chat is untouched.
-        name: 'k24-a-picture-pasted-in-a-project-chat-goes-into-refs-and-the-agent-is-told',
+        // DROP_TO_MESSAGE_PLAN (approved 2026-12-08; it replaces PICTURE_TO_PAGE step 2's paste into refs/): a picture
+        // pasted or dropped in ANY LOL Vibe chat becomes a chip that goes with the message, for a model the farm marks as
+        // seeing (a blind one is refused in words that name the model behind the alias); Shift + drop, or the chip's own
+        // menu, puts it in the project's refs/ with the sentence; an SVG still goes to refs/ in a project chat. Sent: a
+        // plain chat's request carries the picture as image_url and the thread shows it; the agent gets picture blocks.
+        name: 'k24-a-picture-goes-with-the-message-and-shift-puts-it-in-refs',
         needsMock: true,
-        timeoutMs: 150000,
+        timeoutMs: 180000,
         allowConsoleErrors: FARM_ERRORS,
         async run(/** @type {any} */ h) {
             await h.fresh();
@@ -665,10 +667,71 @@ export default [
                 input.dispatchEvent(ev);
                 return ev.defaultPrevented;
             }, kind, name);
+            // A drop on the chat, with or without Shift (the drop's own shiftKey, as a real Shift-drag gives it).
+            const drop = (/** @type {string} */ name, /** @type {boolean} */ shift) => h.eval(async (n, sh) => {
+                const c = document.createElement('canvas'); c.width = 40; c.height = 40;
+                const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); x.fillStyle = '#27ae60'; x.fillRect(0, 0, 40, 40);
+                const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+                const dt = new DataTransfer(); dt.items.add(new File([/** @type {Blob} */ (blob)], n, { type: 'image/png' }));
+                const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true, shiftKey: sh });
+                window.LolChat.app.els.main.dispatchEvent(ev);
+                return ev.defaultPrevented;
+            }, name, shift);
             const box = () => h.eval(() => /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value);
+            const chips = () => h.eval(() => Array.from(document.querySelectorAll('#lolchat .chat-chip[data-type="image"]')).length);
+            const toast = (/** @type {RegExp} */ re) => h.waitFor((src) => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => new RegExp(src).test(t.textContent || '')) ? true : null), { timeout: 10000, args: [re.source] });
+            const pickModel = async (/** @type {string} */ id) => {
+                await h.eval((m) => {
+                    const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model'));
+                    s.value = m; s.dispatchEvent(new Event('change', { bubbles: true }));
+                    return true;
+                }, id);
+                // What a Send will use: the picker's value (a chat with no thread yet keeps it there, not on a thread).
+                await h.waitFor((m) => (window.LolChat.app.picker && window.LolChat.app.picker.value() === m ? true : null), { timeout: 10000, args: [id] });
+            };
 
-            h.eq(await paste('png', 'image.png'), false, 'a plain chat: the paste is the box\'s own, as before');
+            // 1. A plain chat, its model the farm's default (assistant, a model behind it that the farm does not mark as
+            //    seeing): the paste is taken, and refused in words that name the model behind the alias (the owner).
+            h.eq(await paste('png', 'image.png'), true, 'a plain chat takes a pasted picture');
+            await toast(/This chat’s model \(assistant: .+\) does not see pictures/);
+            h.eq(await chips(), 0, 'no chip for a model that does not see');
+            h.eq(await box(), '', 'nothing in the box');
 
+            // 2. A model the farm marks as seeing: a chip; an SVG is explained; Shift asks for a project; the drag line.
+            await pickModel('gemma4:12b');
+            await paste('png', 'image.png');
+            await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"] .chat-chip-thumb').length === 1 ? true : null), { timeout: 10000 });
+            await paste('svg', 'Frame 1.svg');
+            await toast(/An SVG is text/);
+            h.eq(await drop('logo.png', true), true, 'a Shift-drop in a plain chat is taken');
+            await toast(/this chat has none/);
+            h.eq(await chips(), 1, 'Shift never sends it to the model instead');
+            const over = await h.eval(() => {
+                const dt = new DataTransfer(); dt.items.add(new File(['x'], 'a.png', { type: 'image/png' }));
+                const ev = new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true });
+                window.LolChat.app.els.main.dispatchEvent(ev);
+                const hint = document.querySelector('#lolchat .chat-drop-hint');
+                return { shown: !!hint && !hint.classList.contains('hidden'), text: hint ? hint.textContent : '' };
+            });
+            // (The effect it sets, "copy", is checked on a real drag in k34: Chromium ignores it on a page-made DataTransfer.)
+            h.assert(over.shown && /Hold Shift: into the project’s code/.test(over.text), `the drag line: ${JSON.stringify(over)}`);
+            await h.screenshot('k24-picture-chip');
+
+            // 3. Sent: the farm gets the picture as an image_url part with the text, and the thread shows it.
+            await h.eval(() => { /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value = 'what colour is this?'; /** @type {HTMLFormElement} */ (document.getElementById('chat-form')).requestSubmit(); return true; });
+            await settled(h, 1);
+            const body = await h.mock.lastBody();
+            const user = [...body.messages].reverse().find((/** @type {any} */ m) => m.role === 'user');
+            h.assert(Array.isArray(user.content), 'the user message is a parts array');
+            h.eq(user.content.map((/** @type {any} */ p) => p.type).join(','), 'text,image_url', 'the text, then the picture');
+            h.assert(/^data:image\/jpeg;base64,/.test(user.content[1].image_url.url), 'the JPEG the intake made');
+            await h.waitFor(() => { const img = /** @type {HTMLImageElement|null} */ (document.querySelector('#lolchat .chat-msg.user .chat-part-image')); return img && /^data:image\/jpeg/.test(img.src) ? true : null; }, { timeout: 10000 });
+            h.eq(await chips(), 0, 'the tray is empty after Send');
+            await h.eval(() => { const r = document.querySelector('#lolchat .chat-msg.user'); if (r) r.scrollIntoView({ block: 'start' }); return true; });
+            await h.screenshot('k24-picture-sent');
+
+            // 4. A project chat (a new chat, the default model again): blind refused in words; an SVG still goes to refs/.
+            await h.eval(() => { /** @type {HTMLButtonElement} */ (document.getElementById('chat-new')).click(); return true; });
             await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
             await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in') ? true : null));
             await h.eval(() => {
@@ -677,31 +740,29 @@ export default [
                 return true;
             });
             await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId ? s : null; }, { timeout: 15000 });
-            h.assert(/paste or drop it here/.test(await h.eval(() => (document.querySelector('#lolchat .chat-empty') || {}).textContent || '')), 'the chat\'s empty state says how');
-
-            // 1. The default model here (assistant, with Qwen3.8 behind it) is not marked as seeing pictures.
+            h.assert(/goes with your message/.test(await h.eval(() => (document.querySelector('#lolchat .chat-empty') || {}).textContent || '')), 'the chat\'s empty state says how');
             h.eq(await paste('png', 'image.png'), true, 'a project chat takes the paste');
-            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /does not see pictures/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
-            h.eq(await box(), '', 'nothing promised in the box');
+            await toast(/does not see pictures/);
             await paste('svg', 'Frame 1.svg');
             await h.waitFor(() => (/The design is refs\/frame-1\.svg, an SVG: read it with read\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
 
-            // 2. A model the farm marks as seeing: the picture goes in, named after the SVG's sentence.
-            await h.eval(() => {
-                const s = /** @type {HTMLSelectElement} */ (document.getElementById('chat-model'));
-                s.value = 'gemma4:12b'; s.dispatchEvent(new Event('change', { bubbles: true }));
-                return true;
-            });
-            await h.waitFor(async () => { const app = window.LolChat.app; const th = await app.repo.getThread(app.state.threadId); return th && th.modelSource === 'user' && th.model === 'gemma4:12b' ? true : null; }, { timeout: 10000 });
+            // 5. A seeing model: a paste is a chip, not a file (the owner's answer 2: the message only); Shift + drop and
+            //    the chip's own menu put a picture in refs/ with its sentence.
+            await pickModel('gemma4:12b');
             await paste('png', 'image.png');
-            await h.waitFor(() => (/read\.\s+The picture is refs\/image\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
-            const files = await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return s.files.includes('refs/image.jpg') && s.files.includes('refs/frame-1.svg') ? s.files : null; }, { timeout: 15000 });
-            h.assert(!files.includes('image.png'), `saved under refs/ only: ${files.join(', ')}`);
-            await h.screenshot('k24-picture-pasted');
+            await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length === 1 ? true : null), { timeout: 10000 });
+            h.assert(!/refs\/image/.test(await box()), 'no refs/ sentence for a picture that goes with the message');
+            await drop('logo.png', true);
+            await h.waitFor(() => (/The picture is refs\/logo\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+            await h.eval(() => { /** @type {HTMLButtonElement} */ (document.querySelector('#lolchat .chat-chip[data-type="image"] .chat-chip-label')).click(); return true; });
+            await h.waitFor(() => { const b = Array.from(document.querySelectorAll('.chat-menu-item')).find((x) => /Add to project’s code instead/.test(x.textContent || '')); if (b) /** @type {HTMLElement} */ (b).click(); return b ? true : null; }, { timeout: 5000 });
+            await h.waitFor(() => (/The picture is refs\/image\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+            h.eq(await chips(), 0, 'the chip moved to the project');
+            const files = await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return s.files.includes('refs/image.jpg') && s.files.includes('refs/logo.jpg') && s.files.includes('refs/frame-1.svg') ? s.files : null; }, { timeout: 15000 });
+            h.assert(!files.includes('image.png') && !files.includes('logo.png'), `saved under refs/ only: ${files.join(', ')}`);
 
-            // 2b. The owner's A37 run (2026-12-03): Chrome copies a Google Sheet's picture cell as HTML only, the picture a
-            //     data URL inside it, no image file, an empty text. It is taken; text pasted with pictures is kept; a
-            //     picture that is only a web address is said, not silently dropped.
+            // 5b. The owner's A37 run (2026-12-03): a Google Sheet's picture cell is HTML with a data URL; its picture is a
+            //     chip now; text pasted with pictures is kept; a picture that is only a web address is said, not fetched.
             const pasteHtml = (/** @type {string} */ html, /** @type {string} */ text) => h.eval(async (hh, tt) => {
                 const c = document.createElement('canvas'); c.width = 48; c.height = 32;
                 const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); x.fillStyle = '#2e75b6'; x.fillRect(0, 0, 48, 32);
@@ -713,31 +774,28 @@ export default [
                 return ev.defaultPrevented;
             }, html, text);
             h.eq(await pasteHtml('<span data-sheets-root="1"><img src="DATA_URL" width="120"></span>', ''), true, 'the Sheet\'s picture cell is taken');
-            await h.waitFor(() => (/The picture is refs\/pasted-1\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+            await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length === 1 ? true : null), { timeout: 10000 });
             h.eq(await pasteHtml('<table><tr><td>cinematic still</td><td><img src="DATA_URL"></td></tr></table>', 'cinematic still\t'), true);
-            // Its picture is pasted-1.png within its own paste too: saved beside the first, never over it.
-            await h.waitFor(() => { const v = /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value; return /cinematic still/.test(v) && /refs\/pasted-1-2\.jpg/.test(v) ? true : null; }, { timeout: 10000 });
+            await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length === 2 && /cinematic still/.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
             h.eq(await pasteHtml('<img src="https://example.com/cat.png">', ''), true, 'a picture only as a web address: not the box\'s silent paste');
-            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /only a link to a web page/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
-            const sheet = await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return s.files.includes('refs/pasted-1.jpg') && s.files.includes('refs/pasted-1-2.jpg') ? s.files : null; }, { timeout: 15000 });
-            h.assert(!sheet.some((f) => /cat/.test(f)), `nothing fetched from the web address: ${sheet.join(', ')}`);
+            await toast(/only a link to a web page/);
             // A file it does not take (a PDF): said, not silently swallowed by the page's drop guard.
             await h.eval(() => {
                 const dt = new DataTransfer(); dt.items.add(new File(['%PDF-1.4'], 'report.pdf', { type: 'application/pdf' }));
                 window.LolChat.app.els.main.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
                 return true;
             });
-            await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((t) => /Only pictures .* PDF, Word and Excel files are not read yet/.test(t.textContent || '')) ? true : null), { timeout: 10000 });
-            h.assert(!(await panel(h)).files.some((/** @type {string} */ f) => /report/.test(f)), 'and nothing written');
+            await toast(/Only pictures .* PDF, Word and Excel files are not read yet/);
+            h.assert(!(await panel(h)).files.some((/** @type {string} */ f) => /report|cat|pasted/.test(f)), 'and nothing written');
 
-            // 3. Sent as it stands: the agent's prompt carries both sentences (the mock dsh quotes its prompt).
+            // 6. Sent as it stands: the agent gets the two pictures as its own picture blocks, and the sentences.
             await h.eval(() => { /** @type {HTMLFormElement} */ (document.getElementById('chat-form')).requestSubmit(); return true; });
             const r = await settled(h, 1);
-            h.assert(/refs\/frame-1\.svg/.test(r.text) && /refs\/image\.jpg: read it with read_image/.test(r.text), `the agent was told: ${r.text.slice(0, 300)}`);
+            h.assert(/\[pictures: 2 image\/jpeg:data,image\/jpeg:data\]/.test(r.text), `the agent got 2 pictures: ${r.text.slice(-300)}`);
+            h.assert(/refs\/frame-1\.svg/.test(r.text) && /refs\/logo\.jpg: read it with read_image/.test(r.text) && /refs\/image\.jpg/.test(r.text), `and was told of refs/: ${r.text.slice(0, 400)}`);
+            h.eq(await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user .chat-part-image').length), 2, 'the thread shows the two pictures sent');
 
-            // 4. A paste, then at once another chat (review of night n° 23): the file is saved, the sentence is not the
-            //    other chat's draft.
-            const pid = (await panel(h)).projectId;
+            // 7. A paste, then at once another chat (review of night n° 23): the chip is not the other chat's draft.
             await h.eval(async () => {
                 const c = document.createElement('canvas'); c.width = 32; c.height = 32;
                 const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
@@ -746,9 +804,9 @@ export default [
                 /** @type {HTMLButtonElement} */ (document.getElementById('chat-new')).click();
                 return true;
             });
-            await h.waitFor(async (p) => { const l = await window.lol.projects.listFiles(p); return l && l.ok && l.files.some((f) => f.path === 'refs/late.jpg') ? true : null; }, { timeout: 15000, args: [pid] });
-            await new Promise((res) => setTimeout(res, 300));
-            h.eq(await box(), '', 'the new chat\'s box holds nothing of the other chat\'s picture');
+            await new Promise((res) => setTimeout(res, 1500));
+            h.eq(await chips(), 0, 'the new chat\'s tray holds nothing of the other chat\'s picture');
+            h.eq(await box(), '', 'nor its box');
         },
     },
     {

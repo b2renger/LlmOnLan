@@ -58,24 +58,27 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 *Expect:* each click brings LlmOnLan to the front, on that chat.
 - [X] Done · Found: OK
 
-### T3 Pictures pasted in a project chat (2 min)
-*Needs:* a client on v0.2.25 or later, a Google Sheet with a picture in a cell, the farm on Qwen3.6.
-1. LOL Vibe ▸ **New chat**. Open the side panel (the **Project** or **Page** button at the top of the chat), its
-   **Project** tab, type a name, **New project**: the panel shows the project's Files, and the chat is tied to it.
-   A chat with only **Page** is a plain chat, where nothing takes a picture yet (below).
-2. In that chat, paste: a Sheet cell holding a picture; a row with text and pictures; a screenshot (Win+Shift+S).
-3. Drop a PDF on the message box.
+### T3 A picture goes with the message; Shift puts it in the project (5 min)
+*Needs:* the next client ([DROP_TO_MESSAGE_PLAN](plans/DROP_TO_MESSAGE_PLAN.md), built 2026-12-08, not released), or
+a test build a session makes on your word; the farm on Qwen3.6; a picture file in a folder, a screenshot, a Google
+Sheet with a picture in a cell. The harness ran each step with the mock farm (`k24`, `k34`); a real Qwen3.6 described a
+dropped picture through the coding agent (DEVLOG 2026-12-08). Left to you: real Explorer drags in a packaged client,
+and whether it reads well.
+1. LOL Vibe ▸ **New chat** (a plain chat). Drag the picture file from Explorer onto the chat: a line above the box says
+   where it goes. Let go. Paste a screenshot (Win+Shift+S, then Ctrl+V). Type *"What is in these pictures?"* ▸ Send.
+2. Drag the file again, hold **Shift**, let go.
+3. Side panel (**Project** at the top) ▸ **Project** tab ▸ a name ▸ **New project**. Drag the file with **Shift** held;
+   press **Add to project's code** and pick another picture; paste the Sheet's picture cell, click its chip ▸ **Add to
+   project's code instead**. Type *"make index.html show these pictures"* ▸ Send.
+4. In Explorer, the files you dragged.
 
-*Expect:* the picture cell gives a sentence naming `refs/pasted-1.jpg` and the picture in Files; the row its text and a
-sentence per picture; the screenshot `refs/image.jpg`; the PDF a short message saying what works.
-- [X] Done · Found: NOT OK does not work in lol vibe but works on owui and computer
-  → n30, 2026-12-08 14:44, in your client with your `sample.pdf`, dragged from Explorer onto the message box: nothing,
-  as you saw. The open chat, and another one in the sidebar, have only **Page**: they are **plain** chats. Only project
-  chats take a picture or a file (PICTURE_TO_PAGE ▸ *What exists*), and a plain chat says nothing. Run again from
-  step 1: the project-chat path was run only in the harness (the same drop on a project chat's message box is `k34`,
-  passes), never in a packaged client, which would have needed a project in your data folder. Your answer (15:03): a
-  drop goes with the message, Shift adds it to the project: [DROP_TO_MESSAGE_PLAN](plans/DROP_TO_MESSAGE_PLAN.md),
-  waiting for your yes; T3 is rewritten once it is built.
+*Expect:* 1: two chips with their thumbnails, then your message shows the pictures and the answer describes them.
+2: a sentence saying a project is needed, and no chip. 3: each picture named in the box (*"The picture is
+refs/….jpg …"*) and in the panel's Files; the page shows them. 4: every file still in its folder (Shift never moves
+it). With a model that does not see pictures, a notice names it (*assistant: …*) and nothing is added.
+- [ ] Done · Found:
+  (The run of 2026-12-08 on v0.2.27: nothing in a plain chat, where pictures were never taken; your answer at 15:03
+  became this plan. DEVLOG 2026-12-08 14:33.)
 
 ### T4 The Spark switches to vLLM (10 min)
 *Needs:* spark-59f9, up for a while (not just booted); the arm64 AppImage of

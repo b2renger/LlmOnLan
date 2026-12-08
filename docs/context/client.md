@@ -47,14 +47,26 @@
   with a profile patch written from the current farm: 8 tools (the 6 file tools `read`, `write`, `edit`, `read_image`,
   `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them; `read_image` reads a
   picture only when the patch declares the model `input: [text, image]`, which it does when the farm says the chat's
-  model sees pictures, `projects/agent.mjs` `seesPictures`, PICTURE_TO_PAGE step 2, night n° 23, in v0.2.23: a picture or
-  an SVG pasted or dropped in a project chat goes into the project's `refs/` through the Computer's intake and the
-  message names it, `projects/handover.mjs`. Since 2026-12-03 (the owner's A37 run; v0.2.25): a picture that comes
-  only inside the paste's HTML (Chrome copies a Google Sheet's or a web page's picture so: a `data:` URL, no file) is
-  taken too, at most 8 or 40 MB a paste, never a web address (`pasteParts`, `picturesInHtml`). Text pasted with
-  pictures is kept beside their sentences. A lone picture file beside text whose HTML holds no picture is Office's
-  drawing of the copied text, and is left out. A picture that is only a web address, and a dropped file it does not take
-  (a PDF, Word, Excel), get a sentence saying what works; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
+  model sees pictures, `projects/agent.mjs` `seesPictures`. **A picture dropped, pasted or picked** (DROP_TO_MESSAGE_PLAN,
+  built 2026-12-08, not released yet; `app/pictures.mjs`, one module for every LOL Vibe chat, plain or project): it goes
+  **with the message**, as a chip above the box (at most 4) through the Computer's intake (a JPEG, long side 1536). At
+  Send it becomes the chat's attachment (`controller.send` → `app.pictures.keep`, in `DATA_DIR/lol-client` with the
+  chat); a plain chat's request carries it as `image_url` (REQUEST_TRANSFORMS `pictures`: the 4 newest, older ones and
+  every one for a blind model become *[a picture]*); a project chat's agent gets it as dsh's own picture block
+  (`app.pictures.forAgent` → `startAgentTurn` `images` → `studio.ts` `checkPictures` at main's IPC and in `prompt`),
+  which dsh keeps in `DSH_HOME/attachments/v1/objects/` and resends with each request of that session
+  (`pruneAttachments` removes them at 30 days, beside `pruneSessions`). Only when the farm says the model sees pictures
+  (`pictureVerdict`); otherwise a notice names the model behind the alias (`modelLabel`, *assistant: Qwen3.6 35B-A3B
+  · NVFP4*), and says apart "does not see" from "the farm does not say". **Shift + drop, Add to project's code, or the
+  chip's menu** put it in the project's `refs/` with the sentence naming it (`projects/handover.mjs`, PICTURE_TO_PAGE
+  step 2, in v0.2.23, where every paste and drop went until 2026-12-08); an SVG goes to `refs/` in a project chat with or
+  without Shift. `dragover` answers `copy` (Chromium starts an external drag at `copy`, Shift or not: a Shift-drag from
+  Explorer never moves the file, probed 2026-12-08). A picture that comes only inside the paste's HTML (Chrome copies a
+  Google Sheet's or a web page's picture so: a `data:` URL, no file; the owner's A37 run, v0.2.25) is taken too, at most
+  8 or 40 MB a paste, never a web address (`pasteParts`, `picturesInHtml`). Text pasted with pictures is kept. A lone
+  picture file beside text whose HTML holds no picture is Office's drawing of the copied text, and is left out. A
+  picture that is only a web address, and a dropped file it does not take (a PDF, Word, Excel), get a sentence saying
+  what works; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
   `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`), no shell/web/subagents, no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only

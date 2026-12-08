@@ -232,7 +232,7 @@ export function seesPictures(farm, model) {
 
 /**
  * One agent turn, shaped like a generation.
- * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean, vision?: boolean,
+ * @param {{projectId: string, threadId: string, model: string, text: string, recap?: string, maxTokens?: number, goal?: boolean, computer?: boolean, plan?: boolean, vision?: boolean, images?: {data: string, mimeType: string}[],
  *   onTail?: (state: any) => void, onCheckpoint?: (state: any) => void, now?: () => number, door?: any}} o
  * @returns {{done: Promise<any>, abort: (reason?: string) => void, state: ReturnType<typeof emptyTurn>, turnId: string}}
  */
@@ -272,7 +272,7 @@ export function startAgentTurn(o) {
     }
     if (m.done) finish(m.done);
   });
-  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}) };
+  const ask = { turnId, projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, ...(o.recap ? { recap: o.recap } : {}), ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.goal ? { goal: true } : {}), ...(o.computer ? { computer: true } : {}), ...(o.plan ? { plan: true } : {}), ...(o.vision ? { vision: true } : {}), ...(o.images && o.images.length ? { images: o.images } : {}) };
   Promise.resolve(d.prompt(ask)).then((r) => { if (!r || r.ok !== true) finish({ reason: 'refused', error: (r && r.message) || t('agent.endedEarly', { reason: 'error' }) }); });
   return {
     done,

@@ -22,7 +22,7 @@ import { initAutoUpdate, checkForAppUpdate, quitAndInstallUpdate, setUpdateNotif
 import { OWUI_ENABLED } from './clientMode';
 import { fetchText } from './io';
 import { searchAndRead } from './webSearch';
-import { createStudio, resolveRuntime, Studio } from './studio';
+import { checkPictures, createStudio, resolveRuntime, Studio } from './studio';
 import { checkPage } from './pageCheck';
 import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
@@ -889,7 +889,10 @@ function registerIpc(): void {
         if (o.goal !== undefined && typeof o.goal !== 'boolean') return badStudio;
         if (o.computer !== undefined && typeof o.computer !== 'boolean') return badStudio;
         if (o.vision !== undefined && typeof o.vision !== 'boolean') return badStudio;
-        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, plan: o.plan === true, vision: o.vision === true });
+        // DROP_TO_MESSAGE_PLAN: at most 4 pictures, PNG/JPEG/WebP/GIF in base64 (studio.ts checkPictures).
+        const images = checkPictures(o.images);
+        if (!images) return badStudio;
+        return studio().prompt({ projectId: o.projectId, threadId: o.threadId, model: o.model, text: o.text, recap: o.recap as string | undefined, maxTokens: o.maxTokens as number | undefined, turnId: o.turnId as string | undefined, goal: o.goal === true, computer: o.computer === true, plan: o.plan === true, vision: o.vision === true, images });
     });
     // VIBE_ANNOTATE: the Preview with a person's marks, pictured by main; a renderer pictures only itself (capture.ts).
     ipcMain.handle('lol:studio:capture', (e, rect: unknown) => {

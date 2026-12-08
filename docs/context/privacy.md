@@ -27,9 +27,17 @@
   completion (from OWUI, LOL Vibe, or a Computer Instruction — with an Image box's or a Preview's rendered pixels when wired);
   LOL Vibe: a marked screenshot of the person's own project page, sent with a request to the coding agent (kept only in
   the project's `refs/annotations/`; the owner's yes 2026-11-27 16:04, VIBE_ANNOTATE_PLAN step 2);
-  LOL Vibe: a picture or an SVG a person pastes or drops in a chat tied to a project, saved in the project's `refs/`
-  and sent with a request to the coding agent when it reads it (the owner's yes 2026-12-01 09:05,
-  PICTURE_TO_PAGE_PLAN steps 2–4);
+  LOL Vibe: a picture or an SVG a person puts in a chat tied to a project with Shift + drop, **Add to project's code**,
+  or a picture chip's own menu (and an SVG dropped there), saved in the project's `refs/` and sent with a request to the
+  coding agent when it reads it (the owner's yes 2026-12-01 09:05, PICTURE_TO_PAGE_PLAN steps 2–4; the way in changed
+  2026-12-08, DROP_TO_MESSAGE_PLAN);
+  LOL Vibe: a picture a person drops, pastes or picks in a LOL Vibe chat goes to the farm's model with that message
+  (at most 4 pictures in one request, the newest; none for a model the farm says does not see pictures), and is kept in
+  LOL Vibe's history on this computer, with the chat (`DATA_DIR/lol-client`; deleted with the chat; a chat's export
+  carries it) — the owner's yes 2026-12-08 16:59, DROP_TO_MESSAGE_PLAN;
+  LOL Vibe: in a chat tied to a project, that picture goes with the request to the coding agent, which sends it to the
+  farm's model with each of that agent session's requests, and keeps it in its own store on this computer
+  (`DATA_DIR/lol-studio/dsh/attachments`) for 30 days, as its session logs — the same yes;
   with the Blender tools on, a screenshot of the person's own Blender window or one of its areas, taken when the model
   calls that tool, goes to the farm's model as a picture in the next request (Open WebUI keeps its copy in DATA_DIR's
   `uploads` with the chat; the farm keeps nothing; no log holds its pixels) — the owner's yes 2026-11-27 16:04, once

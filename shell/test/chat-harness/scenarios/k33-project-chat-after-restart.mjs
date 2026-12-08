@@ -63,7 +63,8 @@ export default [
                 return ev.defaultPrevented;
             });
             h.eq(taken, true, 'the project chat takes the screenshot');
-            await h.waitFor(() => (/The picture is refs\/image\.jpg: read it with read_image\./.test(/** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')).value) ? true : null), { timeout: 10000 });
+            // DROP_TO_MESSAGE_PLAN (2026-12-08): a pasted picture goes with the message, as a chip above the box.
+            await h.waitFor(() => (document.querySelectorAll('#lolchat .chat-chip[data-type="image"] .chat-chip-thumb').length === 1 ? true : null), { timeout: 10000 });
 
             // A PDF dropped on the chat: the sentence saying what works.
             await h.eval(() => {

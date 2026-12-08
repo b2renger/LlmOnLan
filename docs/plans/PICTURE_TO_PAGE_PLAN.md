@@ -1,6 +1,8 @@
 # PICTURE_TO_PAGE_PLAN: LOL Vibe builds a page from a picture, a Figma export or a scene
 
-**Status: approved by the owner, 2026-11-27, steps 2–4, after the release**:
+**Status: approved by the owner, 2026-11-27, steps 2–4, after the release**. **Since 2026-12-08, a paste or a plain
+drop goes with the message instead ([DROP_TO_MESSAGE_PLAN](DROP_TO_MESSAGE_PLAN.md), the owner's direction): this
+plan's `refs/` path is now Shift + drop, Add to project's code, or a chip's menu.**
 - The source: the chat, 16:04, through [VIBE_ANNOTATE_PLAN](VIBE_ANNOTATE_PLAN.md)'s step 1; DECISIONS.
 - The plan: night n° 12, 2026-11-21; plans ▸ Next 18, the owner's ask of 2026-11-20.
 - Step 1, the measurement, is done (below). Steps 2–4 come once farm-v0.0.56 and client v0.2.22 are out.

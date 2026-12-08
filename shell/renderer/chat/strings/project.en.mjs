@@ -5,7 +5,7 @@ import { registerStrings } from '../core/i18n.mjs';
 registerStrings('project', {
   label: 'Project',
   emptyTitle: 'Build with the coding agent',
-  emptyBody: 'Make a new project, or pick one from the list. Then ask in the chat, for example: "make a three.js page with a rotating cube". The coding agent writes the files in a folder on this computer, thinking with the farm\'s model; nothing is kept on the farm. To build from a picture (a screenshot, a Figma export, a scene), paste it in the chat. To read its plan before it changes anything, turn on Plan first beside the message box.',
+  emptyBody: 'Make a new project, or pick one from the list. Then ask in the chat, for example: "make a three.js page with a rotating cube". The coding agent writes the files in a folder on this computer, thinking with the farm\'s model; nothing is kept on the farm. A picture dropped or pasted in the chat goes with your message; to build from one (a screenshot, a Figma export, a scene), hold Shift as you drop it, or press Add to project’s code. To read its plan before it changes anything, turn on Plan first beside the message box.',
   newPlaceholder: 'New project name',
   create: 'New project',
   other: 'Other project',
@@ -23,7 +23,7 @@ registerStrings('project', {
   planFirstNeedsProject: 'Plan first works in a project: pick one below, or make a new one. This chat plans first once it is in one.',
   // The chat's empty state in a chat bound to a project (core.emptyTitle / emptyDetail elsewhere).
   chatEmptyTitle: 'Ask the coding agent.',
-  chatEmptyDetail: 'This chat is tied to a project: the coding agent answers it, and changes the project’s files on this computer. To build from a picture, paste or drop it here: a screenshot of a page, a Figma frame exported as PNG or SVG (turn Outline text off), or a picture of a scene for three.js. It goes into the project’s refs folder, and the agent reads it.',
+  chatEmptyDetail: 'This chat is tied to a project: the coding agent answers it, and changes the project’s files on this computer. A picture you drop or paste here goes with your message, for the agent to see. To build from a picture, hold Shift as you drop it, or press Add to project’s code: a screenshot of a page, a Figma frame exported as PNG or SVG (turn Outline text off), or a picture of a scene for three.js. It goes into the project’s refs folder, and the agent reads it.',
   // PICTURE_TO_PAGE step 2 (projects/handover.mjs): the sentence a pasted or dropped file adds to the message.
   refPicture: 'The picture is {path}: read it with read_image.',
   refSvg: 'The design is {path}, an SVG: read it with read.',

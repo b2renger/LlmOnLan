@@ -100,6 +100,58 @@ export function pruneSessions(home: string, now = Date.now(), days = SESSION_KEE
     return gone;
 }
 
+/**
+ * DROP_TO_MESSAGE_PLAN step 0 (2026-12-08): the pictures a person sent the agent with a message are kept by dsh in its
+ * own content-addressed store, DSH_HOME/attachments/v1/objects/<2 hex>/<sha256>, which sits outside sessions/. They go
+ * at the same age as the session logs: a session lives as long as its process, so nothing reads an old one back.
+ * Plain files only (a link is skipped); a shard folder left empty goes too. Returns how many pictures went.
+ */
+export function pruneAttachments(home: string, now = Date.now(), days = SESSION_KEEP_DAYS): number {
+    const root = path.join(home, 'attachments', 'v1', 'objects');
+    const cutoff = now - days * 86400000;
+    let gone = 0;
+    let shards: fs.Dirent[] = [];
+    try { shards = fs.readdirSync(root, { withFileTypes: true }); } catch { return 0; }
+    for (const s of shards) {
+        if (!s.isDirectory()) continue;
+        const sdir = path.join(root, s.name);
+        let files: fs.Dirent[] = [];
+        try { files = fs.readdirSync(sdir, { withFileTypes: true }); } catch { continue; }
+        for (const f of files) {
+            if (!f.isFile()) continue;
+            const p = path.join(sdir, f.name);
+            try { if (fs.statSync(p).mtimeMs < cutoff) { fs.rmSync(p, { force: true }); gone++; } } catch { /* in use: next start */ }
+        }
+        try { if (fs.readdirSync(sdir).length === 0) fs.rmdirSync(sdir); } catch { /* not empty, or in use */ }
+    }
+    return gone;
+}
+
+/** The picture types dsh 0.1.7-rc.2's `session/prompt` takes inline (SdkEncodedImageBlock). */
+const PICTURE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+/** At most this many pictures with one message (DROP_TO_MESSAGE_PLAN: the composer's own limit). */
+export const PROMPT_PICTURES_MAX = 4;
+/** A picture's base64, at most: the page sends JPEGs the intake already capped near 1.5 MB. */
+const PICTURE_B64_MAX = 8 * 1024 * 1024;
+
+/**
+ * PURE: the pictures a page asks to send with a message, checked at the trust boundary (main's IPC handler and
+ * `prompt` both call it). `undefined` is none; anything malformed is null (the whole prompt is refused).
+ */
+export function checkPictures(x: unknown): { type: 'image'; data: string; mimeType: string }[] | null {
+    if (x === undefined) return [];
+    if (!Array.isArray(x) || x.length > PROMPT_PICTURES_MAX) return null;
+    const out: { type: 'image'; data: string; mimeType: string }[] = [];
+    for (const p of x) {
+        if (!p || typeof p !== 'object') return null;
+        const { data, mimeType } = p as { data?: unknown; mimeType?: unknown };
+        if (typeof mimeType !== 'string' || !PICTURE_TYPES.has(mimeType)) return null;
+        if (typeof data !== 'string' || !data || data.length > PICTURE_B64_MAX || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return null;
+        out.push({ type: 'image', data, mimeType });
+    }
+    return out;
+}
+
 /** `model`: the farm's default model id (an agent page's model when it names none) — never a credential. */
 export interface StudioFarm { endpoint: string; key: string | null; ctxPerSlot: number | null; model?: string | null }
 
@@ -602,7 +654,7 @@ export function createStudio(deps: StudioDeps) {
         try {
             seed();
             // Old session logs, once a start, before dsh writes a new one (plans ▸ Next 10).
-            if (!pruned) { pruned = true; pruneSessions(home); }
+            if (!pruned) { pruned = true; pruneSessions(home); pruneAttachments(home); }
             const prof = path.join(home, 'profiles', 'sdk');
             fs.mkdirSync(prof, { recursive: true });
             // The fence and its hooks config, rewritten every start (the runtime's own Node runs the fence).
@@ -661,10 +713,13 @@ export function createStudio(deps: StudioDeps) {
 
     const api = {
         /** Send one prompt; the turn's records and its end arrive through deps.emit. */
-        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; plan?: boolean; vision?: boolean }):
+        async prompt(o: { projectId: string; threadId: string; model: string; text: string; recap?: string; maxTokens?: number; turnId?: string; goal?: boolean; computer?: boolean; plan?: boolean; vision?: boolean; images?: unknown }):
             Promise<{ ok: true; turnId: string; fresh: boolean } | StudioErr> {
             const idv = validateId(o.projectId);
             if (!idv.ok || !o.threadId || !o.text) return err('E_ARGS', 'bad arguments');
+            // DROP_TO_MESSAGE_PLAN: pictures a person dropped or pasted go with the message, as dsh's own picture blocks.
+            const pictures = checkPictures(o.images);
+            if (!pictures) return err('E_ARGS', 'bad arguments');
             // The one a person can cause (a farm with no default model, and none picked): say what to do.
             if (!o.model) return err('E_ARGS', 'No model is chosen for this chat: pick one in the model menu, then send again.');
             const dir = projectDir(deps.projectsRoot(), idv.id);
@@ -728,7 +783,7 @@ export function createStudio(deps: StudioDeps) {
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
             turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null };
             const id = turn.id;
-            const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }] }, 30000);
+            const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {
                 if (turn && turn.id === id) turn = null;
                 return err('E_START', `The coding agent refused the prompt: ${res.error.message || 'no reason given'}`);

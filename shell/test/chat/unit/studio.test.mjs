@@ -588,6 +588,40 @@ export default (test) => {
     assert.equal(S.pruneSessions(path.join(home, 'nowhere'), now), 0, 'no sessions folder: nothing');
   });
 
+  test('studio: the pictures a person sent the agent (dsh\'s attachments store) go at 30 days, as its session logs (DROP_TO_MESSAGE_PLAN step 0)', () => {
+    const home = tmp('dshatt');
+    const now = Date.UTC(2026, 11, 8);
+    const day = 86400000;
+    const put = (/** @type {string} */ shard, /** @type {string} */ name, /** @type {number} */ ageDays) => {
+      const f = path.join(home, 'attachments', 'v1', 'objects', shard, name);
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, 'jpeg bytes');
+      const t = new Date(now - ageDays * day);
+      fs.utimesSync(f, t, t);
+    };
+    put('05', '05aa', 31);
+    put('19', '19bb', 40);
+    put('19', '19cc', 3);
+    assert.equal(S.pruneAttachments(home, now), 2);
+    const left = (/** @type {string} */ rel) => fs.existsSync(path.join(home, 'attachments', 'v1', 'objects', rel));
+    assert.ok(!left('05/05aa') && !left('19/19bb'), 'older than 30 days: gone');
+    assert.ok(left('19/19cc'), 'three days: kept');
+    assert.ok(!left('05'), 'a shard folder left empty goes too');
+    assert.equal(S.pruneAttachments(path.join(home, 'nowhere'), now), 0, 'no store: nothing');
+  });
+
+  test('studio: the pictures a page sends with a message are checked at the trust boundary (at most 4, PNG/JPEG/WebP/GIF, base64)', () => {
+    assert.deepEqual(S.checkPictures(undefined), [], 'none is fine');
+    const ok = { data: 'QUJDRA==', mimeType: 'image/jpeg' };
+    assert.deepEqual(S.checkPictures([ok]), [{ type: 'image', data: 'QUJDRA==', mimeType: 'image/jpeg' }], 'dsh\'s own picture block');
+    assert.equal(S.checkPictures([ok, ok, ok, ok, ok]), null, 'five is one too many');
+    assert.equal(S.checkPictures([{ data: 'QUJD', mimeType: 'image/svg+xml' }]), null, 'an SVG is not a picture block');
+    assert.equal(S.checkPictures([{ data: 'not base64!', mimeType: 'image/png' }]), null);
+    assert.equal(S.checkPictures([{ data: '', mimeType: 'image/png' }]), null);
+    assert.equal(S.checkPictures('x'), null);
+    assert.equal(S.checkPictures([null]), null);
+  });
+
   test('studio: a project\'s Preview keeps its port across a restart, so what its page kept in the browser stays; a taken port moves (review 2026-11-15 M2)', async () => {
     const r = rig();
     const again = () => S.createStudio({ dataDir: () => r.data, projectsRoot: () => r.root, farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: null }),

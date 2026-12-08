@@ -287,7 +287,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   it does not see pictures). Plain and project chats, through the composer's tray and dsh's picture block. Step 0
   first, a probe: Shift from Explorer never moves the file; a project chat stays within vLLM's 4 pictures a request.
   It changes the project chat's plain drop (today it saves to `refs/`), and adds two `privacy.md` lines. **M**. LOL
-  Vibe.
+  Vibe. **Built by day 2026-12-08** (steps 0–3: no file moved in the probe; the agent describes a dropped picture on
+  Qwen3.6; `test:chat` 2066, k24/k33/k34 pass); not released yet; HUMAN_TESTS T3.
 
 ## 2. Next — the most value for the office
 
