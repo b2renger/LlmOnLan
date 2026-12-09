@@ -755,6 +755,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[SKILL_SWITCH_PLAN](SKILL_SWITCH_PLAN.md): a switch per skill in LOL Vibe's Project panel** (2026-12-09, the owner's
+  "3 yes" to a plan). Off moves the skill's folder to `DATA_DIR/skills.off` (dsh has no per-skill option; it watches
+  the folder), the bundled-skill copier skips it there, the panel lists each skill with its description and a switch.
+  Step 0 probes whether a running agent follows the move. **S**. LOL Vibe.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
