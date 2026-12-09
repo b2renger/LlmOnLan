@@ -312,3 +312,12 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
 Model selection is intentionally **not** here — the served catalog lives farm‑side (lol.config.json, the
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat
 model choice lives in Open WebUI's own picker (and LOL Vibe's).
+
+**The model's name** (*not released yet*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
+2026-12-09): LOL Vibe's chat header ends with a chip (`ui/model-chip.mjs`): the farm's dot (green ready, amber full,
+busy or locked, grey quiet) and the model's short name ("Qwen3.6 35B-A3B", from `/lol/self` `models[].underlying`
+before " · "). Its menu lists the farm's models by full name with the alias in grey, then the farm's line (engine,
+seats, GPU, the last reply's speed: `ui/strip.mjs`'s fields). The `<select id="chat-model">` stays the picker's
+(hidden; a pick in the menu sets it and fires its `change`). The strip under the title shows only a warning now (farm
+silent, password needed, busy), one amber line. In Open WebUI the name comes from the farm's model list (farm.md,
+the seat gate). Tests: `model-chip.test.mjs`, the harness's `k38`, `p2-strip` and `p2-shots`.

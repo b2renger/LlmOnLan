@@ -39,6 +39,16 @@ registerStrings('etiquette', {
   stripPasswordNeeded: 'password needed',
   stripLabel: 'Farm status',
 
+  // ---- the model chip (ui/model-chip.mjs, VIBE_REDESIGN_PLAN A1) -----------------------------
+  // The chip at the top right of a chat: the farm's dot and the model's name; its menu lists the
+  // models by name (the alias in grey) and the farm's line.
+  chipTip: 'The model that answers this chat: {name}. Click for the farm’s models and how busy it is.',
+  chipMenu: 'Models on this farm',
+  chipFarm: 'The farm',
+  chipReady: 'ready',
+  chipBusy: 'busy',
+  chipOff: 'not answering',
+
   // ---- notifications (ui/notify.mjs) --------------------------------------------------------
   notifyTitle: 'Notifications',
   // The desktop toast's own title, used when the chat has no title yet. NOT notifyTitle:

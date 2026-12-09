@@ -116,6 +116,8 @@ const inspect = () => {
     stripText: strip ? strip.textContent.trim() : '',
     stripRect: rect(strip),
     stripColor: strip ? cs(strip).color : null,
+    chipText: q('#lolchat .chat-model-chip') ? q('#lolchat .chat-model-chip').textContent.trim() : '',
+    chipRect: rect(q('#lolchat .chat-model-chip')),
     meterText: meter ? meter.textContent.trim() : '',
     meterRect: rect(meter),
     headerText: header ? header.textContent.trim() : '',
@@ -134,10 +136,12 @@ const inspect = () => {
 
 function check(/** @type {any} */ h, /** @type {any} */ m, /** @type {string} */ theme) {
   h.eq(m.theme, theme, 'the <html> class did not switch');
-  // The strip: one ellipsised line, never a block that eats the conversation.
-  h.assert(m.stripRect && m.stripRect.h > 0 && m.stripRect.h <= 34, `the farm strip is not one line (${JSON.stringify(m.stripRect)})`);
-  h.assert(/seats/.test(m.stripText), `the strip does not read like a farm line: "${m.stripText}"`);
-  h.assert(m.stripColor !== m.bg, 'the strip text is the page colour');
+  // VIBE_REDESIGN_PLAN A1: the model's name is a one-line chip; the strip's farm line moved into its menu, so with no
+  // warning the strip takes no room at all (its fields still render: the text is there, out of sight).
+  h.assert(m.chipRect && m.chipRect.h > 0 && m.chipRect.h <= 34, `the model chip is not one line (${JSON.stringify(m.chipRect)})`);
+  h.assert(/Qwen3\.8/.test(m.chipText), `the chip names the model: "${m.chipText}"`);
+  h.assert(m.stripRect && m.stripRect.h === 0, `no warning, no line under the title (${JSON.stringify(m.stripRect)})`);
+  h.assert(/seats/.test(m.stripText), `the strip still renders the farm's fields: "${m.stripText}"`);
   // The meter: inside the composer row, with a number in it.
   h.assert(m.meterRect && m.meterRect.w > 40, `the meter did not render (${JSON.stringify(m.meterRect)})`);
   h.assert(/\d/.test(m.meterText), `the meter shows no estimate: "${m.meterText}"`);

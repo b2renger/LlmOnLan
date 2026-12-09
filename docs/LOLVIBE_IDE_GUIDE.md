@@ -17,6 +17,11 @@ model**. Your project is a folder on this computer; nothing is kept on the farm.
 4. Type a name and press **New project**. The chat is now tied to that project folder:
    `<your data folder>/LOL Studio Projects/<name>…`.
 
+**Which model answers** (*in the next client after v0.2.27*): the chip at the top right of the chat names it, with the
+farm's dot (green: ready; amber: full, busy or locked; grey: not answering). Click it for the farm's models by name (the
+alias the farm gives them, `assistant`, in grey) and the farm's line: its engine, seats in use, GPU, the last reply's
+speed. Open WebUI's own model picker shows the same name once the farm runs the next Farm app.
+
 The model: two models are proven with this agent on its five real tasks: **Qwen3.6** (the farm's vLLM default; 11 of 15
 on 2026-10-23) and **Gemma 4 26B** (12 of 15 on vLLM 0.33.0, 2026-11-06; on Ollama, where it is the farm's default, 14
 of 15 on 2026-11-10 and 43 of 45 on 2026-11-22). The farm's **LOL Vibe** preset serves one of them where vLLM is set up.

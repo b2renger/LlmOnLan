@@ -556,7 +556,9 @@ export default [
                 };
             });
             h.note(`geometry: ${JSON.stringify(geom)}`);
-            h.assert(geom.stripHeight > 0 && geom.stripHeight <= 32, `one line, not a paragraph: ${geom.stripHeight} px`);
+            // VIBE_REDESIGN_PLAN A1: with no warning the strip takes no room (its fields are in the model chip's menu);
+            // a warning is one line, checked below with the farm gone quiet.
+            h.eq(geom.stripHeight, 0, `no warning, no line under the title: ${geom.stripHeight} px`);
             h.assert(geom.listClient > 200, `the message list keeps its height: ${geom.listClient} px`);
 
             // A farm that advertises no usage has NO GPU field — never "GPU —".
@@ -574,6 +576,14 @@ export default [
                 return f ? f.textContent : null;
             });
             h.eq((await strip(h)).fields[0], 'silent', 'and it leads the line');
+            const warned = await h.eval(() => {
+                const el = document.querySelector('#lolchat .chat-strip');
+                const shown = Array.from(el.querySelectorAll('.chat-strip-field')).filter((f) => getComputedStyle(f).display !== 'none').map((f) => f.getAttribute('data-field'));
+                return { h: Math.round(el.getBoundingClientRect().height), shown };
+            });
+            h.assert(warned.h > 0 && warned.h <= 32, `a warning is one line, not a paragraph: ${warned.h} px`);
+            h.eq(warned.shown.join(','), 'silent', 'and only the warning shows on it');
+            h.eq(await h.eval(() => window.LolChat.app.modelChip.shown().state), 'off', 'the chip\'s dot turns grey with it');
             await h.setFarm({ _stale: false });
             await h.waitFor(() => (document.querySelector('#lolchat .chat-strip [data-field="silent"]') ? null : true));
 

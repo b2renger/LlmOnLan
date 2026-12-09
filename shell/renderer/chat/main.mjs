@@ -82,6 +82,9 @@ const MODULES = [
   // COMPONENT rows whose files those units take over, so they need no new row.
   { key: 'seatWait',   path: './app/seat-wait.mjs',     role: 'feature',   fake: null,         phase: 'P2' },
   { key: 'strip',      path: './ui/strip.mjs',          role: 'feature',   fake: null,         phase: 'P2' },
+  // VIBE_REDESIGN_PLAN A1 (owner, 2026-12-09): the model's name as a chip over the hidden picker → app.modelChip. After
+  // `strip`: its menu shows the strip's fields.
+  { key: 'modelChip',  path: './ui/model-chip.mjs',     role: 'feature',   fake: null,         phase: 'P5' },
   { key: 'notify',     path: './ui/notify.mjs',         role: 'feature',   fake: null,         phase: 'P2' },
   { key: 'context',    path: './app/context.mjs',       role: 'feature',   fake: null,         phase: 'P2' },
   { key: 'branching',  path: './app/branching.mjs',     role: 'feature',   fake: null,         phase: 'P2' },

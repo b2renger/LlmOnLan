@@ -52,6 +52,13 @@ function servedEngineModel(config) {
     return null;
 }
 
+// What clients see on /v1/models, each with the model behind it: the snapshot's `models`, and the names the seat gate
+// adds to that list (VIBE_REDESIGN_PLAN A2: Open WebUI's picker shows `name`).
+function servedModels(config) {
+    const lc = servedEngineModel(config);
+    return lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
+}
+
 // Which engine actually answers the model clients auto-select, and how many people
 // it can answer AT ONCE. Both were previously invisible: the snapshot carried a
 // model id and nothing about what was behind it, so neither a client nor the admin
@@ -227,12 +234,9 @@ function buildSnapshot(config, health = {}, callerIp = null) {
     // inventory, not routed and not shown to clients (it used to stay selectable,
     // which read as "both engines are running" and let a picked Ollama model
     // overcommit a 12 GB card already holding llama-server).
-    const lcModel = servedEngineModel(config);
     const seatList = typeof health.getSeats === 'function' ? (health.getSeats() || []) : null;
     const job = typeof health.getJob === 'function' ? health.getJob() : null;
-    const models = lcModel
-        ? [lcModel]
-        : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
+    const models = servedModels(config);
     return {
         v: 1,
         id: farmId(),
@@ -385,4 +389,4 @@ function buildSnapshot(config, health = {}, callerIp = null) {
     };
 }
 
-module.exports = { buildSnapshot, backendInfo, ggufName, PKG_VERSION, farmVersion };
+module.exports = { buildSnapshot, backendInfo, ggufName, servedModels, PKG_VERSION, farmVersion };

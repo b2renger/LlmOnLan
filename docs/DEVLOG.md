@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (15:00–15:12, by day) — VIBE_REDESIGN_PLAN step A: the model's name, in LOL Vibe and in Open WebUI
+
+The owner (15:00): "1 yes 2 yes 3 yes 4 yes, build everything now". Step A of four.
+
+- **LOL Vibe** (`ui/model-chip.mjs`, a feature after `strip`): a chip at the end of the chat header, the farm's dot
+  (green ready; amber full, busy or locked; grey quiet) and the model's short name (`/lol/self` `models[].underlying`
+  before " · "). Its menu lists the models by full name with the alias in grey, then the farm's line (the strip's own
+  fields). The `<select id="chat-model">` stays the picker's, hidden: a pick in the menu sets it and fires `change`, so
+  the §3.10 rules and every scenario that sets it are untouched. The strip under the title now shows only a warning
+  (farm silent, password needed, busy) as one amber line (`css/strip.css`, `:has()`). The models scroll inside the
+  menu (the mock serves 30; the first screenshot ran off the window).
+- **Open WebUI** (`farm/src/seats.js` `nameModels`, `snapshot.js` `servedModels`): the seat gate adds `name` to each
+  model of `GET /v1/models` and `GET /models` (asking LiteLLM uncompressed so it can read it), from the same list
+  `/lol/self` gives; the id stays the alias; `/v1/models/<id>` and everything else pass as they came. Open WebUI 0.13.3
+  shows `name` (`routers/openai.py:750`). Checked on a scratch farm (`external` → production's Qwen3.6 on 8100,
+  gate 4360): the list came back named, with and without `--compressed`, one model's route untouched. **Not run:**
+  Open WebUI itself against it (its first start may download models): its picker is checked by the owner after the
+  next Farm app.
+- **Tests:** farm *the model list names each model* (the pure rewrite, then a real gate before a fake LiteLLM:
+  `accept-encoding` dropped on the list only, `content-length` right); the farm suite 324 passed. Client:
+  `model-chip.test.mjs` (short name, the model behind an id, the dot); harness `k38` (the chip's name and dot, the menu,
+  Escape, a pick through it), `p2-strip` and `p2-shots-*` restated (no line with no warning; one amber line, alone,
+  when the farm goes quiet, the chip's dot grey). `test:chat` 2076 passed, lint 0; h0 13, p2 33.
+- Docs: client.md, farm.md, the guide (*Which model answers*).
+
 ## 2026-12-09 (14:37–14:46, by day) — The page check's "reaches outside" note: a false alarm on fonts and stylesheets, fixed; the note names the host
 
 The owner (14:37): "The page reaches outside this computer (the farm, a device or the web): that part was not run in

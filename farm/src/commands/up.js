@@ -20,7 +20,7 @@ const {
     writeLitellmConfig, buildLitellmConfig, servedEntries, ollamaServes, defaultModelEntry,
     carryNameAcross, applyNamePlan, engineFallback, engineOf, noteCapabilities, modelSupportsVision,
 } = require('../litellm');
-const { buildSnapshot, backendInfo, ggufName } = require('../snapshot');
+const { buildSnapshot, backendInfo, ggufName, servedModels } = require('../snapshot');
 const { patchSection, patchConfigFile, readRawConfig, takeOverFile, undoTakeOverFile } = require('../configFile');
 const { detectHardware, gpuLiveStats, gpuFreeGb, untilSteady } = require('../systemInfo');
 const perfMod = require('../perf');
@@ -1948,6 +1948,8 @@ async function run(args) {
                         : { message: 'This farm\'s model is stopped for now. Try again later.', code: 'lol_engine_stopped', retryAfter: 60 };
                 },
                 stats: gateStats,
+                // VIBE_REDESIGN_PLAN A2: each served id's model, read at each list (a model switch shows at once).
+                names: () => Object.fromEntries(servedModels(config).filter((m) => m.underlying).map((m) => [m.id, String(m.underlying)])),
             });
         } catch (e) {
             log.err(`Seat gate could not bind ${config.proxy.host}:${config.proxy.port} (${e.code || e.message}). Is another farm running?`);

@@ -2033,6 +2033,49 @@ test('seat gate: forwards only the routes the farm serves; LiteLLM\'s pass-throu
     }
 });
 
+test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
+    const names = { assistant: 'Qwen3.6 35B-A3B · NVFP4' };
+    const list = '{"object":"list","data":[{"id":"assistant","object":"model"},{"id":"other","object":"model"},{"id":"named","name":"Kept","object":"model"}]}';
+    assert.deepEqual(JSON.parse(seatsMod.nameModels(list, names)).data.map((m) => m.name || null), ['Qwen3.6 35B-A3B · NVFP4', null, 'Kept']);
+    assert.equal(seatsMod.nameModels('not json', names), null);
+    assert.equal(seatsMod.nameModels('{"data":"x"}', names), null);
+    assert.equal(seatsMod.nameModels(list, null), null);
+    assert.equal(seatsMod.nameModels(list, { other: 'other' }), null, 'a name equal to its id changes nothing');
+    assert.equal(seatsMod.nameModels('{"data":[{"id":"__proto__"}]}', {}), null, 'an id is looked up as the map\'s own key only');
+
+    const http = require('http');
+    const seen = [];
+    const upstream = http.createServer((req, res) => {
+        seen.push({ line: `${req.method} ${req.url}`, enc: req.headers['accept-encoding'] || null });
+        req.resume();
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(/^\/(v1\/)?models\/?$/.test(req.url) ? list : '{"id":"assistant","object":"model"}');
+    });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    const seats = seatsMod.createSeats({ capacity: () => 1, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, names: () => names });
+    const get = (p) => new Promise((resolve, reject) => {
+        http.get({ host: '127.0.0.1', port: gate.address().port, path: p, headers: { 'accept-encoding': 'gzip, deflate' } }, (res) => {
+            const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
+        }).on('error', reject);
+    });
+    try {
+        for (const p of ['/v1/models', '/models']) {
+            const r = await get(p);
+            assert.equal(r.status, 200);
+            assert.equal(JSON.parse(r.body).data[0].name, 'Qwen3.6 35B-A3B · NVFP4', `${p} names the alias`);
+            assert.equal(Number(r.headers['content-length']), Buffer.byteLength(r.body), 'its length is the new body\'s');
+        }
+        assert.deepEqual(seen.slice(0, 2).map((s) => s.enc), [null, null], 'the list is asked uncompressed, so it can be read');
+        const one = await get('/v1/models/assistant');
+        assert.equal(JSON.parse(one.body).name, undefined, 'one model\'s route is passed as it came');
+        assert.equal(seen[2].enc, 'gzip, deflate', 'and keeps the client\'s accept-encoding');
+    } finally {
+        gate.close();
+        upstream.close();
+    }
+});
+
 test('seats: a refusal says when the soonest IDLE seat frees; none when every seat is generating (plan 0.2)', () => {
     let t = 1000000;
     const s = seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 600, now: () => t });

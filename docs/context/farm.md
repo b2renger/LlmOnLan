@@ -170,6 +170,11 @@
     answer was a bare 500 or "No connected db."; the liveness check and preflights stay open), gates every generation route, forwards
     only the routes clients use, and its own 401/429/502 carry CORS headers (agent pages read them); Retry-After =
     the soonest a seat can free.
+    *Not released yet* (VIBE_REDESIGN_PLAN A2, the owner's 2026-12-09): on `GET /v1/models` and `GET /models` it adds
+    a `name` to each served model, the model behind the alias ("Qwen3.6 35B-A3B · NVFP4", `snapshot.js`
+    `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI
+    0.13.3 shows `name` in its own picker (`routers/openai.py:750`); the id stays the alias. `seats.js` `nameModels`,
+    farm test *the model list names each model*.
   - `proxy.masterKey` = the shared **farm password** (LiteLLM `master_key`; panel-settable; clients prompt
     once, verify, remember per farm). Discovery, `/health/liveliness` and the admin token stay separate. With no
     password, the generated config sets `dangerously_permit_weak_or_unset_master_key` (LiteLLM refuses to start keyless

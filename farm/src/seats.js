@@ -259,7 +259,33 @@ const OWN_HEADERS = {
 // 2026-11-05; docs/archive/plans/VLLM_MANAGED_PLAN.md §3.10) — else null. A generation then gets
 // a 503 with that sentence and code, after the password check and before a seat: nobody holds
 // a seat for a model that is not there. The model list stays open.
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats() }) {
+// VIBE_REDESIGN_PLAN A2 (approved by the owner 2026-12-09): the model list says which model each id is. LiteLLM's
+// /v1/models carries ids only ("assistant"); Open WebUI 0.13.3 shows a model's `name` when the list has one
+// (routers/openai.py, `model.get('name', model_id)`), so its picker reads "Qwen3.6 35B-A3B · NVFP4" while the id that
+// chats, the coding agent and pages send stays the alias. A later Open WebUI that ignores `name` shows the id again.
+const CATALOGUE = /^\/(v1\/)?models\/?(\?.*)?$/;
+
+/**
+ * PURE: the list's JSON with a `name` added to each model whose id `names` knows, or null when nothing changes (not
+ * JSON, no `data` list, no id known). A name the server already gave is kept.
+ * @param {string} body @param {Record<string, string>|null} names @returns {string|null}
+ */
+function nameModels(body, names) {
+    if (!names || typeof names !== 'object') return null;
+    let j;
+    try { j = JSON.parse(body); } catch { return null; }
+    const list = j && Array.isArray(j.data) ? j.data : null;
+    if (!list) return null;
+    let changed = false;
+    for (const m of list) {
+        if (!m || typeof m !== 'object' || typeof m.id !== 'string' || m.name) continue;
+        const n = Object.prototype.hasOwnProperty.call(names, m.id) ? names[m.id] : null;
+        if (typeof n === 'string' && n && n !== m.id) { m.name = n; changed = true; }
+    }
+    return changed ? JSON.stringify(j) : null;
+}
+
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null }) {
     const server = http.createServer((req, res) => {
         const t0 = Date.now();
         const ip = (req.socket && req.socket.remoteAddress) || '';
@@ -325,14 +351,35 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         const releaseOnce = () => { if (gated && !released) { released = true; seats.release(ip); } };
         let firstByte = false;
         let upFailed = false;
+        // The model list, read whole to add the names: asked without compression (a few hundred bytes from LiteLLM on
+        // this machine), so its text can be read.
+        const naming = req.method === 'GET' && CATALOGUE.test(String(req.url || ''));
+        const upHeaders = { ...req.headers, host: `127.0.0.1:${upstreamPort}` };
+        if (naming) delete upHeaders['accept-encoding'];
 
         const up = http.request({
             host: '127.0.0.1',
             port: upstreamPort,
             method: req.method,
             path: req.url,
-            headers: { ...req.headers, host: `127.0.0.1:${upstreamPort}` },
+            headers: upHeaders,
         }, (ur) => {
+            if (naming && ur.statusCode === 200 && !ur.headers['content-encoding']) {
+                const chunks = [];
+                ur.on('data', (c) => chunks.push(c));
+                ur.on('error', () => res.destroy());
+                ur.on('end', () => {
+                    const raw = Buffer.concat(chunks);
+                    let named = null;
+                    try { named = nameModels(raw.toString('utf8'), names()); } catch { /* the list as it came */ }
+                    const body = named == null ? raw : Buffer.from(named, 'utf8');
+                    const h = { ...ur.headers, 'content-length': String(body.length) };
+                    delete h['transfer-encoding'];
+                    res.writeHead(200, h);
+                    res.end(body);
+                });
+                return;
+            }
             res.writeHead(ur.statusCode || 502, ur.headers);
             ur.pipe(res);
             // A stream's first byte is the person's wait for the first word, queueing and
@@ -379,4 +426,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, startSeatGate, isGated, refusal, normIp };
+module.exports = { createSeats, createGateStats, startSeatGate, isGated, refusal, normIp, nameModels };

@@ -82,3 +82,56 @@
   margin: 5px 0 0; max-width: 320px;
   font-size: 11.5px; line-height: 1.45; color: var(--muted);
 }
+
+/* ---- the strip shows only a warning (VIBE_REDESIGN_PLAN A1, the owner's 2026-12-09) ------------
+   Its everyday fields (the model, the engine, seats, GPU, speed) moved into the model chip's menu
+   (ui/model-chip.mjs reads them from app.strip.fields()). The strip still renders every field, so
+   its title and its fields stay readable; on screen it is one amber line only when the farm went
+   quiet, wants its password, or is busy. */
+#lolchat .chat-strip .chat-strip-field:not([data-field='silent']):not([data-field='key']):not([data-field='busy']) { display: none; }
+#lolchat .chat-strip:not(:has([data-field='silent'], [data-field='key'], [data-field='busy'])) { display: none; }
+
+/* ---- the model chip (ui/model-chip.mjs) ----------------------------------------------------------
+   A pill at the right of the topline: the farm's dot (design.md: green ready, amber waiting, grey
+   idle) and the model's short name. The <select> it drives is hidden. */
+#lolchat .chat-model-wrap { position: relative; margin-left: auto; flex: none; min-width: 0; max-width: 45%; }
+#lolchat .chat-model-native { display: none; }
+#lolchat .chat-model-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 30px; max-width: 100%;
+  padding: 0 9px 0 11px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+#lolchat .chat-model-chip:hover, #lolchat .chat-model-chip[aria-expanded='true'] { background: var(--surface-2); }
+#lolchat .chat-model-chip:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 2px; }
+#lolchat .chat-model-chip .chat-icon { color: var(--grey); flex: none; }
+#lolchat .chat-model-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lolchat .chat-model-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block;
+  background: var(--grey); box-shadow: 0 0 0 3px color-mix(in srgb, var(--grey) 20%, transparent);
+}
+#lolchat .chat-model-dot[data-state='ready'] { background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); }
+#lolchat .chat-model-dot[data-state='busy'] { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+
+#lolchat .chat-model-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 40;
+  min-width: 290px; max-width: 400px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--bg) 58%, transparent);
+  font-size: 13px; color: var(--text);
+}
+#lolchat .chat-model-list { max-height: min(55vh, 420px); overflow-y: auto; }
+#lolchat .chat-model-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+#lolchat .chat-model-item:hover, #lolchat .chat-model-item:focus-visible { background: var(--surface-2); outline: none; }
+#lolchat .chat-model-item .chat-icon { color: var(--green); flex: none; }
+#lolchat .chat-model-item-gap { width: 14px; flex: none; }
+#lolchat .chat-model-item-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+#lolchat .chat-model-item-alias { margin-left: auto; padding-left: 16px; color: var(--grey); font-size: 12px; flex: none; }
+#lolchat .chat-model-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+#lolchat .chat-model-farm { display: flex; flex-direction: column; gap: 3px; padding: 6px 10px; color: var(--muted); font-size: 12.5px; }
+#lolchat .chat-model-farm-head { display: flex; align-items: center; gap: 8px; color: var(--text); }
+#lolchat .chat-model-farm-line { font-variant-numeric: tabular-nums; }
+#lolchat .chat-model-farm-warn { color: var(--amber); }
+#lolchat .chat-model-note { margin: 4px 4px 0; padding: 7px 6px 3px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12.5px; }
