@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (09:57–10:12, by day) — The owner's tests on 0.2.27+n30; the meter shown in a project chat, fixed
+
+- **The owner's tests:** T3 (pictures) OK; T1 (the SVG tracer) OK now that the farm started again with the switch on;
+  T6 not run yet. The PRO 6000 had restarted at 00:16 (Windows ended every farm process at 00:14 with 0x40010004, the
+  code a shutdown leaves; the Farm app has no entry in `HKCU\…\Run`, so it did not come back: no farm until the owner
+  opened it this morning). HUMAN_TESTS ▸ *Later* M1 is that case.
+- **"A few issues with context token size"** (two screenshots of a project chat): the agent stopped twice at
+  *max-tokens* rewriting a whole page (next entry), and the meter beside Send read *~0 / 65.5k* with its card
+  *"Prompt total 0 … Every turn of this chat fits"*. A project chat's meter is meant to be hidden (the agent keeps its
+  own context; app/context.mjs since 2026-09-28), but `FARM_CHANGE` repainted it with `meter.setCaps()`, whose
+  `render()` showed it whenever a farm was present; the re-hide ran only in `recompute`, i.e. when the budget changed.
+  **Reproduced** in the harness (`k35`: a project chat, one `farm:change` → the meter back), **fixed at the root**:
+  the meter has `suppress(on)`, every repaint respects it, `recompute` sets it from the chat. `k35` passes;
+  `test:chat` 2066, lint 0.
+
 ## 2026-12-09 (08:49–08:52, by day) — A test build of the next client for T3 and T6, on the owner's yes
 
 The owner, 08:49: "1, yes, 2, yes, 3, no plan first is the good option" (DECISIONS). In `shell/`, `npm run build &&

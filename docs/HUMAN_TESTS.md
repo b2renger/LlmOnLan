@@ -56,6 +56,7 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
   farm with the switch on** (its chat memory is then sized with the tracer's share), at a quiet moment. The box's
   sentence was wrong ("offers no SVG tracer"): the next client says *"switched on but not running … restarting the farm
   makes room"*. Run T1 again after that restart.
+  Ok now it works on the 9th dec 2026
 
 ### T2 "Your reply is ready" brings LlmOnLan forward (2 min)
 *Needs:* the laptop on v0.2.25 or later, outside Windows' "Do not disturb" hours.
@@ -83,7 +84,7 @@ and whether it reads well.
 2: a sentence saying a project is needed, and no chip. 3: each picture named in the box (*"The picture is
 refs/….jpg …"*) and in the panel's Files; the page shows them. 4: every file still in its folder (Shift never moves
 it). With a model that does not see pictures, a notice names it (*assistant: …*) and nothing is added.
-- [ ] Done · Found:
+- [X] Done · Found: OK It works on dec 9th
   (The run of 2026-12-08 on v0.2.27: nothing in a plain chat, where pictures were never taken; your answer at 15:03
   became this plan. DEVLOG 2026-12-08 14:33.)
 

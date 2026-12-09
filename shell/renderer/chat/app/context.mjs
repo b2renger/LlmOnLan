@@ -409,7 +409,7 @@ export function install(app) {
     const c = caps();
     meter.setCaps(c);
     const project = !!(c && c.present) && await projectThread();
-    if (project && meter.el) meter.el.hidden = true;     // setCaps just painted it; a normal thread's next recompute shows it
+    meter.suppress(project);                             // kept hidden through every later repaint, until a plain chat
     if (!c || !c.present || project) {
       // No farm, no budget, nothing outside it: a row left dimmed would claim a trim that is not
       // happening any more.

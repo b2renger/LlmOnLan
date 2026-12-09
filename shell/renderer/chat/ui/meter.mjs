@@ -45,7 +45,7 @@ export function fmtTokens(n) {
 
 /**
  * @param {any} app
- * @returns {{update: (req: any) => void, setCaps: (caps: any) => void, open: () => void, el: HTMLElement|null}}
+ * @returns {{update: (req: any) => void, setCaps: (caps: any) => void, suppress: (on: boolean) => void, open: () => void, el: HTMLElement|null}}
  */
 export function createMeter(app) {
   /** @type {HTMLElement|null} */
@@ -56,10 +56,11 @@ export function createMeter(app) {
     host = null;
   }
   if (!host || typeof document === 'undefined') {
-    return { update() { }, setCaps() { }, open() { }, el: null };
+    return { update() { }, setCaps() { }, suppress() { }, open() { }, el: null };
   }
 
   const root = /** @type {HTMLButtonElement} */ (h('button', 'chat-meter'));
+  let suppressed = false;
   root.type = 'button';
   root.setAttribute('aria-haspopup', 'dialog');
   const bar = h('span', 'chat-meter-bar');
@@ -105,8 +106,10 @@ export function createMeter(app) {
   function render() {
     const c = capsNow();
     const present = !!(c && c.present);
-    root.hidden = !present;
-    if (!present) return;
+    // `suppressed`: a chat the meter cannot measure (a project chat: the coding agent keeps its own context). Every
+    // repaint keeps it hidden there, not only the next recompute (the owner's screenshot, 2026-12-09: "~0 / 65.5k").
+    root.hidden = !present || suppressed;
+    if (!present || suppressed) return;
 
     const f = figures();
     const share = f.budget > 0 ? f.total / f.budget : 0;
@@ -194,6 +197,12 @@ export function createMeter(app) {
     /** @param {any} next */
     setCaps(next) {
       caps = next || null;
+      render();
+    },
+    /** Hide the meter for a chat it cannot measure, until it is told otherwise. @param {boolean} on */
+    suppress(on) {
+      if (suppressed === !!on) return;
+      suppressed = !!on;
       render();
     },
     open,
