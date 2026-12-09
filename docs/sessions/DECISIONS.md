@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-09, the chat (21:20).** n° 30's by-day question (the seat gate's model `name` for Open WebUI's picker):
+  **"yes, release farm-v0.0.63 with the next client, if there is news of qwen4 in vllm, after qwen4 and vllm bump."**
+  Farm app **farm-v0.0.63** is cut with the next client release, not before. If vLLM serves Qwen4 by then, the vLLM
+  bump and Qwen4 go in first ([QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)), and the two releases follow. Each
+  release still waits for the owner's go after the tests.
 - **2026-12-08, the chat (09:46).** Night n° 30's three questions: **"1 yes cut it, 2 yes cut it I install, 3 yes"**.
   1. **Client v0.2.27: go.** The session tags it (`npm run release:patch` in `shell/`).
   2. **Farm app farm-v0.0.62: go.** The session tags it; **the owner installs it** (on the PRO 6000, as farm-v0.0.61
