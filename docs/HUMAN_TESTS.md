@@ -7,50 +7,35 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client v0.2.27 and Farm app farm-v0.0.62 (2026-12-08; the PRO 6000 runs farm-v0.0.62).
-**Under test:** the next client, as the test build 0.2.27+n30.4 (below). Write what you saw under a test. After a
+**Under test:** the next client, as the test build 0.2.27+n30.5 (below). Write what you saw under a test. After a
 test, put back any farm setting you changed.
 
 ## Now
 
-**The test build** (2026-12-09 11:38): copy
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.4-windows-x64.exe` (120 MB, unsigned:
-Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over any earlier test
-build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.4; the next release installs over it by itself. It
-holds the unreleased changes (status.md): pictures with the message, a page's errors and **Try to fix the errors**, the
-Trace box's sentence, the `shader-art` skill, the coding agent's room for a page written anew (Qwen3.6: 8,192 → 24,576
-tokens a step), no meter in a project chat, the Preview's screen sizes, and a switch per skill.
+**The test build** (2026-12-09 16:15): copy
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.5-windows-x64.exe` (about 120 MB,
+unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over any earlier
+test build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.5; the next release installs over it by itself.
+It holds the unreleased changes (status.md): everything of n30.4, the page check's note naming where the page went, and
+this afternoon's **model chip, live line and calmer LOL Vibe** (T11). On it, **Skills…** is in the Project panel's
+**⋯** menu (T10).
 
-### T9 The Preview at a phone's size (2 min)
-*Needs:* the test build; a project chat whose page has a layout (your gallery page, say).
-1. Project panel ▸ **Preview** ▸ the size menu ▸ **Phone 390 × 844**. Then **⟲**. Then **Projector 1280 × 720**.
-2. With Phone on, **Annotate**, a mark, a comment ▸ Send.
+### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
+*Needs:* the test build 0.2.27+n30.5; your farm with a free seat.
+1. Open LOL Vibe: the chip at the top right of a chat names the model (*Qwen3.6 35B-A3B*) with a green dot. Click it:
+   the farm's models by name (*assistant* in grey) and its line (vLLM, seats in use, the last reply's speed).
+2. A plain chat: ask a question. Under it, *Reading your message*, then *Thinking* or *Writing · about N tokens · about
+   N a second*; the chat in the list has a small breathing dot; Send is a round arrow, then a square Stop.
+3. A project chat: ask for a change. The line names the file the agent works on (*Editing `index.html`*), then
+   *Checking the page*.
+4. Without help, find **Schedule…** and **Skills…** (the panel's **⋯**), a file (**Files ▾**), and the two picture
+   choices (**+** beside the message box). *Keep going until done* sits beside *Plan first* while the Project panel is
+   open.
 
-*Expect:* 1: the page lays itself out as on a phone (narrow, its own mobile rules), shrunk to fit, the bar saying
-*"390 × 844 · N %"*; ⟲ turns it; Projector shows it wide. 2: your message ends with *"It was seen at 390 × 844
-(Phone)."*
+*Expect:* each as written. Tell me what still feels heavy, and **whatever felt hidden**: things moved into menus are
+what this change risks. Open WebUI's own picker names the model only once the farm runs the next Farm app (not on
+farm-v0.0.62).
 - [ ] Done · Found:
-
-### T7 Your debug panel again (3 min)
-*Needs:* the test build; the farm on Qwen3.6; the project chat of your screenshot of 2026-12-09.
-1. In that project chat, ask again: *"add a debug UI that can be hidden so I can tweak the parameters"* (or press ⟳ on
-   the reply that stopped).
-2. Look beside **Send**.
-
-*Expect:* 1: no *"stopped early … (max-tokens)"*; the Preview shows the page with its debug panel (a minute or two:
-writing a big page anew is about 16,000 tokens). 2: no meter (*"~0 / 65.5k"*) in a project chat.
-- [ ] Done · Found:
-
-### T6 A LOL Vibe page's errors, and "Try to fix the errors" (5 min)
-*Needs:* the test build; the farm on Qwen3.6. The note, the button and the message were run in the real page by the
-harness (`k32`); left to you: the wording, and whether it helps.
-1. In LOL Vibe, a project chat: *"Fais un fond animé en shader pour la page d'accueil"*, or a shader request of yours.
-2. About 5 seconds after the reply: a note under it, *"The page shows N errors when it runs:"* with each error and its
-   line, or none if the page runs clean. With a note, press **Try to fix the errors** once.
-3. Ask for a page that loads three.js from the internet (*"a cube with three.js from a CDN"*).
-
-*Expect:* the note names the line; the button sends your message with the errors, and the next reply fixes them or
-gets its own note; no sound or window appears during the check; step 3's note says the page *was not checked*.
-- [X] Done · Found: Ok it works as expected
 
 ### T8 The next client arrives by itself (5 min, after the release)
 *Needs:* the release after v0.2.27 published (a session says when; its packaged client passes the release check before
@@ -63,7 +48,7 @@ the tag); your laptop on the test build or on v0.2.27.
 
 ### T10 A skill off and on (1 min)
 *Needs:* the test build; a project chat.
-1. Project panel ▸ **Skills…**: the four skills that come with LlmOnLan, each with what it is for.
+1. Project panel ▸ **⋯** ▸ **Skills…**: the four skills that come with LlmOnLan, each with what it is for.
 2. Untick `shader-art`. Ask for *"a shader background"*. Then tick it again.
 
 *Expect:* 1: the list and its switches; 2: *"shader-art is off"*, and the agent still answers (without that skill's
@@ -72,6 +57,10 @@ instructions); ticked again: *"shader-art is on"*. Nothing else in the chat chan
 
 ## Done
 
+- **2026-12-09**, on the test builds 0.2.27+n30.2–n30.4: **T6** a page's errors and **Try to fix the errors**: OK
+  (*"Ok it works as expected"*; your question about its *"reaches outside this computer"* note found a false alarm, a web
+  font or stylesheet set it, fixed the same day). **T7** your debug panel again (no max-tokens stop, no meter in a
+  project chat): OK. **T9** the Preview at a phone's size: OK (*"works as expected"*).
 - **2026-12-09**, on the test build 0.2.27+n30: **T3** pictures with the message, Shift into the project: OK.
   **T1** the Trace box draws a picture as an SVG: OK once the farm started again with the tracer's switch on (on
   2026-12-08 it had been switched on but never started: no room on the GPU).
