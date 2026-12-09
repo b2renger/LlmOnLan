@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LOL Vibe, calmer — mockup (VIBE_REDESIGN_PLAN)</title>
+<!-- A static picture of VIBE_REDESIGN_PLAN, not code that ships: open it in any browser. The colours, font, radii and
+     dots are the shell's own (docs/context/design.md, ComfyQ's tokens). Nothing here loads from the network. -->
+<style>
+:root {
+  --bg:#09090b; --surface:#18181b; --surface-2:#1f1f23; --border:#27272a;
+  --text:#e4e4e7; --muted:#a1a1aa; --grey:#71717a;
+  --accent:#71717a; --on-accent:#fafafa;
+  --green:#10b981; --amber:#f59e0b; --danger:#ef4444;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: var(--text); font: 14px/1.45 Inter, system-ui, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased; padding: 28px 28px 60px; }
+h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 14px; font-weight: 600; margin: 34px 0 10px; color: var(--muted); letter-spacing: .02em; }
+p.lead { color: var(--muted); margin: 0 0 18px; max-width: 1100px; }
+svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* The window */
+.win { width: 1264px; height: 795px; display: grid; grid-template-columns: 232px 1fr; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.side { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 10px; gap: 8px; }
+.new { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border); font-weight: 500; }
+.search { height: 32px; border-radius: 8px; border: 1px solid var(--border); color: var(--grey); display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 13px; }
+.grp { font-size: 11px; color: var(--grey); text-transform: uppercase; letter-spacing: .06em; margin: 10px 6px 2px; }
+.chat { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.chat.on { background: var(--surface-2); color: var(--text); }
+.chat .t { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.side .foot { margin-top: auto; color: var(--muted); display: flex; align-items: center; gap: 8px; padding: 8px 6px; font-size: 13px; border-top: 1px solid var(--border); }
+
+/* The live dot: breathing, never faster than a calm pulse (and still under prefers-reduced-motion). */
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent); flex: none; }
+.dot.amber { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+.dot.live { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--green) 6%, transparent); opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .dot.live { animation: none; } }
+
+.main { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
+.main.full { grid-template-columns: 1fr; }
+.col { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.col + .col { border-left: 1px solid var(--border); }
+
+/* The chat column */
+.head { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid var(--border); }
+.head .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quiet { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+.quiet:hover { background: var(--surface-2); }
+.quiet.on { color: var(--text); background: var(--surface-2); }
+.model { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px 0 11px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 13px; white-space: nowrap; }
+.model b { font-weight: 600; }
+.model .alias { color: var(--grey); }
+.thread { flex: 1; overflow: hidden; padding: 18px 18px 8px; display: flex; flex-direction: column; gap: 14px; }
+.u { align-self: flex-end; max-width: 82%; background: var(--surface-2); border-radius: 12px; padding: 9px 13px; }
+.a { max-width: 100%; }
+.steps { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); padding-left: 2px; }
+.step { display: flex; align-items: center; gap: 8px; }
+.step .ok { color: var(--green); }
+.step code, .live code { font: 12.5px ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--text); }
+.live { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text); margin-top: 6px; }
+.live .sub { color: var(--grey); }
+.shimmer { background: linear-gradient(90deg, var(--muted) 0%, var(--text) 45%, var(--muted) 90%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 2.4s linear infinite; }
+@keyframes shine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; color: var(--text); } }
+.stats { font-size: 12px; color: var(--grey); margin-top: 6px; }
+
+/* The composer: one card */
+.composer { margin: 6px 14px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 10px 10px 8px 12px; }
+.composer .ph { color: var(--grey); min-height: 40px; }
+.bar { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.ib { width: 30px; height: 30px; border-radius: 8px; display: inline-grid; place-items: center; color: var(--muted); }
+.ib:hover, .ib.hover { background: var(--surface-2); color: var(--text); }
+.tog { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; color: var(--muted); border: 1px solid var(--border); }
+.tog.on { color: var(--text); border-color: var(--accent); background: var(--surface-2); }
+.ring { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--muted) 0 38%, var(--surface-2) 38% 100%); display: grid; place-items: center; }
+.ring::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); }
+.send { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--text); color: var(--bg); }
+.send.stop { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+/* The project panel */
+.phead { height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--border); }
+.pname { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; height: 30px; padding: 0 8px; border-radius: 8px; margin-right: 6px; }
+.seg { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; }
+.seg span { padding: 3px 11px; border-radius: 999px; color: var(--muted); }
+.seg span.on { background: var(--surface-2); color: var(--text); }
+.seg.right { margin-left: auto; }
+.ptabs { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; }
+.file { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 12.5px ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--muted); }
+.pbar { display: flex; align-items: center; gap: 2px; padding: 0 10px 8px 12px; color: var(--muted); font-size: 12.5px; }
+.pbar .size { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 8px; color: var(--text); }
+.pbar .dim { color: var(--grey); margin-left: 6px; }
+.frame { flex: 1; margin: 0 12px 12px; border-radius: 9px; background: #121214; display: grid; place-items: center; min-height: 0; }
+.phone { width: 196px; height: 422px; border-radius: 6px; overflow: hidden; background: #f7f5f0; color: #1c1917; box-shadow: 0 0 0 1px #2a2a2e, 0 10px 30px #0008;
+  font: 11px/1.35 Georgia, serif; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.phone .h { font: 600 15px/1.2 Georgia, serif; }
+.card { height: 92px; border-radius: 5px; background: linear-gradient(135deg, #f59e0b, #ef4444 55%, #7c3aed); }
+.card.b { background: linear-gradient(135deg, #10b981, #0ea5e9); }
+.card.c { background: linear-gradient(135deg, #1c1917, #57534e); }
+
+/* A menu, drawn open */
+.menu { position: absolute; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: 0 16px 40px #000a; font-size: 13px; z-index: 2; }
+.menu .row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--text); white-space: nowrap; }
+.menu .row.hi { background: var(--surface-2); }
+.menu .row .k { margin-left: auto; color: var(--grey); font-size: 12px; padding-left: 18px; }
+.menu .sep { height: 1px; background: var(--border); margin: 5px 4px; }
+.menu .farm { padding: 8px 10px 6px; color: var(--muted); font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }
+.rel { position: relative; }
+
+/* The phases */
+.phases { display: grid; grid-template-columns: repeat(2, minmax(0, 560px)); gap: 10px 28px; }
+.ph { display: flex; flex-direction: column; gap: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+.ph .when { font-size: 12px; color: var(--grey); }
+.ph .live { margin-top: 0; }
+.notes { color: var(--muted); max-width: 1180px; font-size: 13px; }
+.notes li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="sq" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="reload" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="rot" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></symbol>
+  <symbol id="pic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></symbol>
+</svg>
+
+<h1>LOL Vibe, calmer — a mockup for VIBE_REDESIGN_PLAN</h1>
+<p class="lead">Two moments of the same window, at the size the client opens (1264 × 795), in the shell's own colours
+and font. What each button does is unchanged; what changes is where it sits, how loud it is, and what the window says
+while the model works.</p>
+
+<h2>1 · A project chat while the coding agent works (Split)</h2>
+<div class="win">
+  <aside class="side">
+    <div class="new"><svg class="i"><use href="#plus"/></svg>New chat</div>
+    <div class="search"><svg class="i"><use href="#search"/></svg>Search chats</div>
+    <div class="grp">Today</div>
+    <div class="chat on"><span class="t">Gallery: cards that flip</span><span class="dot live" title="working"></span></div>
+    <div class="chat"><span class="t">Quiz for Monday</span></div>
+    <div class="chat"><span class="t">Shader: aurora</span></div>
+    <div class="grp">Yesterday</div>
+    <div class="chat"><span class="t">Explain photosynthesis</span></div>
+    <div class="foot"><svg class="i"><use href="#gear"/></svg>Settings</div>
+  </aside>
+  <div class="main">
+    <section class="col">
+      <div class="head">
+        <span class="title">Gallery: cards that flip</span>
+        <span class="quiet on"><svg class="i"><use href="#code"/></svg>Project</span>
+        <span class="model"><span class="dot"></span><b>Qwen3.6 35B-A3B</b><svg class="i"><use href="#down"/></svg></span>
+      </div>
+      <div class="thread">
+        <div class="u">Make the gallery's cards flip on hover, and show the title on the back.</div>
+        <div class="a">
+          <div class="steps">
+            <div class="step"><svg class="i ok"><use href="#check"/></svg>Read <code>index.html</code></div>
+            <div class="step"><svg class="i ok"><use href="#check"/></svg>Edited <code>style.css</code> <span class="sub" style="color:var(--grey)">· 2 changes</span></div>
+          </div>
+          <div class="live"><span class="dot live"></span><span class="shimmer">Editing <code style="color:inherit">script.js</code></span><span class="sub">· 0:14</span></div>
+        </div>
+      </div>
+      <div class="composer">
+        <div class="ph">Ask for a change…</div>
+        <div class="bar">
+          <span class="ib" title="Add a picture"><svg class="i"><use href="#plus"/></svg></span>
+          <span class="tog">Plan first</span>
+          <span class="tog">Keep going until done</span>
+          <span class="ring" title="About 9,800 of 64k: what the model reads"></span>
+          <span class="send stop" title="Stop"><svg class="i"><use href="#sq"/></svg></span>
+        </div>
+      </div>
+    </section>
+    <section class="col">
+      <div class="phead">
+        <span class="pname">gallery<svg class="i" style="color:var(--grey)"><use href="#down"/></svg></span>
+        <span class="ib" title="Open folder"><svg class="i"><use href="#folder"/></svg></span>
+        <span class="ib" title="Open in browser"><svg class="i"><use href="#ext"/></svg></span>
+        <span class="ib" title="Share on the LAN"><svg class="i"><use href="#share"/></svg></span>
+        <span class="ib" title="More: Schedule…, Skills…, Use the Computer"><svg class="i"><use href="#more"/></svg></span>
+        <span class="seg right"><span>Chat</span><span class="on">Split</span><span>Panel</span></span>
+      </div>
+      <div class="ptabs">
+        <span class="seg"><span class="on">Preview</span><span>Code</span><span>Changes</span><span>History</span></span>
+        <span class="file">index.html<svg class="i"><use href="#down"/></svg></span>
+      </div>
+      <div class="pbar">
+        <span class="ib" title="Reload"><svg class="i"><use href="#reload"/></svg></span>
+        <span class="ib" title="Annotate"><svg class="i"><use href="#pen"/></svg></span>
+        <span class="size"><svg class="i"><use href="#phone"/></svg>Phone<svg class="i" style="color:var(--grey)"><use href="#down"/></svg></span>
+        <span class="ib" title="Turn"><svg class="i"><use href="#rot"/></svg></span>
+        <span class="dim">390 × 844 · 50 %</span>
+      </div>
+      <div class="frame">
+        <div class="phone">
+          <div class="h">Our gallery</div>
+          <div style="color:#57534e">Year 9 · autumn term</div>
+          <div class="card"></div><div class="card b"></div><div class="card c"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<h2>2 · A plain chat, the reply done, the model menu open (Chat)</h2>
+<div class="win">
+  <aside class="side">
+    <div class="new"><svg class="i"><use href="#plus"/></svg>New chat</div>
+    <div class="search"><svg class="i"><use href="#search"/></svg>Search chats</div>
+    <div class="grp">Today</div>
+    <div class="chat on"><span class="t">Explain photosynthesis</span></div>
+    <div class="chat"><span class="t">Gallery: cards that flip</span></div>
+    <div class="chat"><span class="t">Quiz for Monday</span></div>
+    <div class="foot"><svg class="i"><use href="#gear"/></svg>Settings</div>
+  </aside>
+  <div class="main full">
+    <section class="col rel">
+      <div class="head">
+        <span class="title">Explain photosynthesis</span>
+        <span class="quiet">System prompt</span>
+        <span class="quiet"><svg class="i"><use href="#code"/></svg>Project</span>
+        <span class="model"><span class="dot"></span><b>Qwen3.6 35B-A3B</b><svg class="i"><use href="#down"/></svg></span>
+      </div>
+      <div class="menu" style="right:14px; top:48px; width:330px">
+        <div class="row hi"><svg class="i" style="color:var(--green)"><use href="#check"/></svg><span><b>Qwen3.6 35B-A3B</b> · NVFP4</span><span class="k">assistant</span></div>
+        <div class="sep"></div>
+        <div class="farm">
+          <div><span class="dot" style="display:inline-block;margin-right:7px"></span>The farm: ready</div>
+          <div>vLLM · 3 of 48 seats in use · 64k per chat</div>
+          <div>Last reply: 152 tokens a second</div>
+        </div>
+      </div>
+      <div class="thread" style="padding: 22px 220px 8px">
+        <div class="u">Explain photosynthesis to a class of 12-year-olds, in five short steps.</div>
+        <div class="a">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div>Plants make their own food from light. Here is how, in five steps:</div>
+            <div>1. <b>Light lands on the leaf.</b> The green stuff in it, chlorophyll, catches the light's energy.</div>
+            <div>2. <b>The roots drink water</b> and send it up the stem to the leaves.</div>
+            <div>3. <b>The leaf breathes in carbon dioxide</b> through tiny holes underneath.</div>
+            <div>4. <b>The leaf builds sugar</b> from the water and the carbon dioxide, using the light's energy.</div>
+            <div>5. <b>Oxygen goes out</b> through the same tiny holes — the air we breathe.</div>
+          </div>
+          <div class="stats">412 tokens · 96 tokens a second · first word after 0.4 s</div>
+        </div>
+      </div>
+      <div class="composer" style="margin: 6px 220px 16px">
+        <div class="ph">Ask something…</div>
+        <div class="bar">
+          <span class="ib hover" title="Add a picture"><svg class="i"><use href="#plus"/></svg></span>
+          <span class="ring" title="About 1,200 of 64k"></span>
+          <span class="send"><svg class="i"><use href="#up"/></svg></span>
+        </div>
+      </div>
+      <div class="menu" style="left:226px; bottom:62px; width:280px">
+        <div class="row hi"><svg class="i"><use href="#pic"/></svg>Add a picture to the message</div>
+        <div class="row"><svg class="i"><use href="#code"/></svg>Add a picture to the project's code</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<h2>3 · The live line, one per moment (where the reply will appear)</h2>
+<div class="phases">
+  <div class="ph"><span class="when">The farm is full (today: a grey card and a "Waiting for a seat…" button)</span>
+    <div class="live"><span class="dot amber live"></span><span>Waiting for a seat</span><span class="sub">· 2 of 2 in use · 0:12 · it sends by itself</span></div></div>
+  <div class="ph"><span class="when">Sent, no word yet: the model reads the message and the project (today: a lone caret)</span>
+    <div class="live"><span class="dot live"></span><span class="shimmer">Reading your message</span><span class="sub">· 0:03</span></div></div>
+  <div class="ph"><span class="when">The model thinks (today: "Thinking… 8s", kept, the thought folded under it)</span>
+    <div class="live"><span class="dot live"></span><span class="shimmer">Thinking</span><span class="sub">· 0:08</span></div></div>
+  <div class="ph"><span class="when">The answer is being written (today: the text only; the speed comes at the end)</span>
+    <div class="live"><span class="dot live"></span><span class="shimmer">Writing</span><span class="sub">· 312 tokens · 41 a second</span></div></div>
+  <div class="ph"><span class="when">The coding agent uses a tool (today: nothing until the tool has finished)</span>
+    <div class="live"><span class="dot live"></span><span class="shimmer">Editing <code style="color:inherit">script.js</code></span><span class="sub">· round 2 of 8 · 0:14</span></div></div>
+  <div class="ph"><span class="when">After the reply, the page runs once to look for errors (today: nothing shows)</span>
+    <div class="live"><span class="dot live"></span><span class="shimmer">Checking the page</span><span class="sub">· a few seconds</span></div></div>
+</div>
+
+<h2>What the picture shows</h2>
+<ul class="notes">
+  <li><b>The model's name</b> is the chip at the top right of every chat, with the farm's dot (green ready, amber full or waiting). Its menu lists the farm's models by name, with the alias Open WebUI and the coding agent use, and the farm's line that sits under the title today. Open WebUI's own model picker shows the same name (the farm sends it with its list).</li>
+  <li><b>The composer is one card</b>: the text, then one quiet row — <b>+</b> for a picture (its menu: to the message, or to the project's code), Plan first and Keep going until done as two toggles in project chats, the context meter as a small ring (the number on hover), and one round button that is Send, then Stop.</li>
+  <li><b>The project's header is one line</b>: its name (a menu to switch or make a project), three icons (open folder, open in browser, share on the LAN), and ⋯ for Schedule…, Skills… and Use the Computer. Every icon says its name on hover and to a screen reader.</li>
+  <li><b>Preview, Code, Changes, History</b> are one segmented control; the Preview's tools are icons over the frame, which takes the rest of the height.</li>
+  <li><b>While the model works</b>, one live line under your message says what is happening now, with the seconds; the chat in the list carries a small breathing dot, so a reply can be watched from another chat. Motion stops for a person who asked their computer for less motion.</li>
+</ul>
+</body>
+</html>
