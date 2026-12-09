@@ -20,12 +20,23 @@ v0.2.25 on your laptop (Open WebUI ready in 30 s).
 
 ## Now
 
-**The test build for T3 and T6** (2026-12-09, your yes of 08:49): copy
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30-windows-x64.exe` (120 MB, unsigned:
-Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over v0.2.27 and keeps
-your data folder; *About* says 0.2.27+n30; the next release installs over it by itself. It holds the four unreleased
-changes (DEVLOG 2026-12-09): pictures with the message, the page's errors and **Try to fix the errors**, the Trace
-box's sentence, the `shader-art` skill.
+**The test build for T6 and T7** (2026-12-09 10:30; the first one, 0.2.27+n30, was T3's): copy
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.2-windows-x64.exe` (120 MB, unsigned:
+Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over 0.2.27+n30 or
+v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.2; the next release installs over it by itself. It holds the
+unreleased changes (DEVLOG 2026-12-09): pictures with the message, the page's errors and **Try to fix the errors**, the
+Trace box's sentence, the `shader-art` skill, and today's two fixes: the coding agent's room for a page written anew
+(Qwen3.6: 8,192 → 24,576 tokens a step) and no meter in a project chat.
+
+### T7 Your debug panel again (3 min)
+*Needs:* the test build 0.2.27+n30.2 above; the farm on Qwen3.6; the project chat of your screenshot of 2026-12-09.
+1. In that project chat, ask again: *"add a debug UI that can be hidden so I can tweak the parameters"* (or press
+   ⟳ on the reply that stopped).
+2. Look beside **Send**.
+
+*Expect:* 1: no *"stopped early … (max-tokens)"*; the Preview shows the page with its debug panel (it may take a
+minute or two: writing a big page anew is about 16,000 tokens). 2: no meter (*"~0 / 65.5k"*) in a project chat.
+- [ ] Done · Found:
 
 ### T5 Client v0.2.27 arrives by itself and opens (5 min, after the release)
 *Needs:* your laptop on v0.2.26; v0.2.27 is published (2026-12-08 10:22, its update feeds checked). The packaged client
@@ -100,7 +111,7 @@ the panel's sentence here: a session reads the rest over the network.
 - [X] Done · Found: OK
 
 ### T6 A LOL Vibe page's errors, and "Try to fix the errors" (5 min)
-*Needs:* the test build **0.2.27+n30** on your laptop (above) or the next client (VIBE_PAGE_ERRORS_PLAN and the
+*Needs:* the test build **0.2.27+n30.2** on your laptop (above) or the next client (VIBE_PAGE_ERRORS_PLAN and the
 `shader-art` skill); the farm on Qwen3.6. The note, the button and the message were run in the real page by the harness (`k32`);
 left to you: the wording, and whether it helps.
 1. In LOL Vibe, a project chat: *"Fais un fond animé en shader pour la page d'accueil"*, or a shader request of yours.

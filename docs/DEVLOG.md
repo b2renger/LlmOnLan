@@ -25,6 +25,9 @@ commit so the history records that a feature was tested + documented before it w
   and wrote again; 20 requests, all answered 200 (no prompt + max_tokens over the 64k window). RESULTS ▸ *the step
   budget*. `agent.test.mjs` pins 24576; `context/client.md` says it. `test:chat` 2066, lint 0.
 - Scratch farm, relays and fake Ollama stopped by PID; the live farm unchanged (0.0.62, healthy).
+- **A second test build, 0.2.27+n30.2** (10:28–10:31), with both of today's fixes: checked inside as release.md asks
+  (its version, `maxTokens: 24576`, the meter's `suppress(on)`, the pictures, *Try to fix the errors*; no config,
+  `.venv` or runtime file; Electron 45.6.1). HUMAN_TESTS T7 (the owner's debug panel again) and T6 name it.
 
 ## 2026-12-09 (09:57–10:12, by day) — The owner's tests on 0.2.27+n30; the meter shown in a project chat, fixed
 

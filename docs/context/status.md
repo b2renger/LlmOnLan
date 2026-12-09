@@ -36,6 +36,10 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   drop, **Add to project's code** or the chip's menu save it in `refs/`; a model that does not see pictures is named
   in the notice. `test:chat`, the harness's `k24`/`k33`/`k34`; on the farm's Qwen3.6 the agent described dropped
   pictures right, 8 near-cap pictures in one session went through (7.4 MB requests).
+- **The coding agent has room to write a big page anew** (the owner's report of 2026-12-09, a reproduced bug): Qwen3.6's
+  step budget 8,192 → 24,576 (a 32 KB page in one `write` was cut at max-tokens 3 of 3; done 3 of 3 at 24,576; a
+  three-turn thread crossed dsh's compaction and wrote again); **no meter in a project chat** (a farm change showed
+  "~0 / 65.5k" there; `k35`). Test build 0.2.27+n30.2, HUMAN_TESTS T7.
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10
