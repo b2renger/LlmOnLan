@@ -322,6 +322,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-09, the chat (08:49).** n30's by-day questions: **"1, yes, 2, yes, 3, no plan first is the good option"**.
+  (1) A test build of the next client for HUMAN_TESTS T3 and T6: yes (built on this computer, not published, no tag).
+  (2) The two buttons as built: **Add to message** and **Add to project's code** beside the message box, each a file
+  picker, and a picture chip's *Add to project's code instead*. (3) **"Try to fix the errors" with Plan first on stays
+  planned**: Plan first is the person's choice to see a plan before any change.
 - **2026-12-08, the chat (16:59).** [DROP_TO_MESSAGE_PLAN](../plans/DROP_TO_MESSAGE_PLAN.md): **"1 yes 2 message only,
   build it"**. The plan is approved with its two `privacy.md` lines; in a project chat a drop without Shift goes with the
   message only. And: **"We should also have two buttons: add to message, and add to project's code."** (read by the

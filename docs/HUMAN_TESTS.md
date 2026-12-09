@@ -20,6 +20,13 @@ v0.2.25 on your laptop (Open WebUI ready in 30 s).
 
 ## Now
 
+**The test build for T3 and T6** (2026-12-09, your yes of 08:49): copy
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30-windows-x64.exe` (120 MB, unsigned:
+Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over v0.2.27 and keeps
+your data folder; *About* says 0.2.27+n30; the next release installs over it by itself. It holds the four unreleased
+changes (DEVLOG 2026-12-09): pictures with the message, the page's errors and **Try to fix the errors**, the Trace
+box's sentence, the `shader-art` skill.
+
 ### T5 Client v0.2.27 arrives by itself and opens (5 min, after the release)
 *Needs:* your laptop on v0.2.26; v0.2.27 is published (2026-12-08 10:22, its update feeds checked). The packaged client
 itself passed the release check before the tag (Open WebUI, LOL Vibe, the coding agent, the Computer, a farm chosen
@@ -59,8 +66,8 @@ in the browser the SVG's words are text you can select. Turn the switch off afte
 - [X] Done · Found: OK
 
 ### T3 A picture goes with the message; Shift puts it in the project (5 min)
-*Needs:* the next client ([DROP_TO_MESSAGE_PLAN](plans/DROP_TO_MESSAGE_PLAN.md), built 2026-12-08, not released), or
-a test build a session makes on your word; the farm on Qwen3.6; a picture file in a folder, a screenshot, a Google
+*Needs:* the test build **0.2.27+n30** on your laptop (above) or the next client
+([DROP_TO_MESSAGE_PLAN](plans/DROP_TO_MESSAGE_PLAN.md), built 2026-12-08, not released); the farm on Qwen3.6; a picture file in a folder, a screenshot, a Google
 Sheet with a picture in a cell. The harness ran each step with the mock farm (`k24`, `k34`); a real Qwen3.6 described a
 dropped picture through the coding agent (DEVLOG 2026-12-08). Left to you: real Explorer drags in a packaged client,
 and whether it reads well.
@@ -92,8 +99,8 @@ the panel's sentence here: a session reads the rest over the network.
 - [X] Done · Found: OK
 
 ### T6 A LOL Vibe page's errors, and "Try to fix the errors" (5 min)
-*Needs:* the next client (VIBE_PAGE_ERRORS_PLAN and the `shader-art` skill), or a test build a session makes on your
-word; the farm on Qwen3.6. The note, the button and the message were run in the real page by the harness (`k32`);
+*Needs:* the test build **0.2.27+n30** on your laptop (above) or the next client (VIBE_PAGE_ERRORS_PLAN and the
+`shader-art` skill); the farm on Qwen3.6. The note, the button and the message were run in the real page by the harness (`k32`);
 left to you: the wording, and whether it helps.
 1. In LOL Vibe, a project chat: *"Fais un fond animé en shader pour la page d'accueil"*, or a shader request of yours.
 2. About 5 seconds after the reply: a note under it, *"The page shows N errors when it runs:"* with each error and its

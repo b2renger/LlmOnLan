@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (08:49–08:52, by day) — A test build of the next client for T3 and T6, on the owner's yes
+
+The owner, 08:49: "1, yes, 2, yes, 3, no plan first is the good option" (DECISIONS). In `shell/`, `npm run build &&
+npx electron-builder --win --publish never -c.extraMetadata.version=0.2.27+n30` (release.md's local test build; it
+fetched Electron 45.6.1's zip as every build does): `shell/dist/LlmOnLan-Setup-0.2.27+n30-windows-x64.exe`, 120 MB,
+unsigned, not published, no tag. Checked as release.md asks: `app.asar` holds version `0.2.27+n30` and the four
+unreleased changes (*Add to project's code instead*, `pruneAttachments`, `checkPictures`; *Try to fix the errors*; the
+Trace box's *switched on but not running*; `shader-art`); no `lol.config.json`, `.venv` or runtime file; the binary
+says `Electron/45.6.1`. HUMAN_TESTS ▸ *Now* says where it is and how to install it; T3 and T6 name it. Not run on it
+yet: the packaged release check (the next step before RELEASE READY).
+
 ## 2026-12-08 (17:11–17:31, by day) — DROP_TO_MESSAGE_PLAN steps 1–3 built: a picture goes with the message in any LOL Vibe chat; Shift into the project
 
 - **One module, `renderer/chat/app/pictures.mjs`** (a loader feature; it publishes `app.pictures`, which the controller
