@@ -36,6 +36,17 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 22%, transparent);
 }
 
+/* A reply on its way in this chat (VIBE_REDESIGN_PLAN B): a breathing dot at the end of the title. */
+#lolchat .chat-thread-work {
+  flex: none; width: 7px; height: 7px; border-radius: 999px; margin-left: auto;
+  background: var(--green);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 22%, transparent);
+  animation: chat-thread-breathe 1.6s ease-in-out infinite;
+}
+#lolchat .chat-thread-work[data-state='waiting'] { background: var(--amber); box-shadow: 0 0 0 2px color-mix(in srgb, var(--amber) 22%, transparent); }
+@keyframes chat-thread-breathe { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { #lolchat .chat-thread-work { animation: none; } }
+
 /* ---- delete ---------------------------------------------------------------------------- */
 #lolchat .chat-thread-x {
   position: absolute; right: 4px; top: 50%; transform: translateY(-50%);

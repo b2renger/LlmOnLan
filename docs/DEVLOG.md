@@ -9,6 +9,36 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (15:12–15:25, by day) — VIBE_REDESIGN_PLAN step B: the live line under a reply on its way
+
+- **The line** (`render/live-line.mjs`, pure; `render/thread-view.mjs` `live(id, state)` / `liveOf(id)`): a breathing
+  dot, what happens now (a soft shimmer), the details in grey, under the reply. *Reading your message* (sent, no word
+  yet), *Thinking*, *Writing · about N tokens · about N a second* (the stream's pieces; a speed only after a second of
+  answer), the agent's tool and file (*Writing `index.html`*, *Editing*, *Reading*, *Looking at*, *Searching the
+  project*, *Using the Computer*; *round n of max* in a loop), *Checking the page*, *Waiting for a seat* (amber, with
+  the seats in use). Kept per message, so a thread switch and back finds it. Motion stops under
+  `prefers-reduced-motion`; the bare caret goes while a line is there.
+- **Who says which moment:** the controller (`say()`, at most four times a second unless the moment changes); the agent's
+  turn keeps its tool under way (`applyRecord`: `current` set by a call, cleared by its result); main's `checkAfter`
+  now emits `pageChecking: true/false` around the page check (`agent.mjs` `onPageChecking`); the seat wait sets and
+  clears its moment (`liveWait`).
+- **Found by k39's first runs, fixed:** during a seat wait the client resends at each free seat the farm shows, and each
+  try reset the line to *Reading your message*, then cleared it, before the wait drew it again: it blinked. A resend
+  out of a wait now keeps *Waiting for a seat* until a first word, and the controller clears the line in `finally`,
+  only for the moments a generation owns (a wait or a page check already started outlive it).
+- **The seconds:** lint rule 13 allows `setInterval` in `sandbox/host.mjs` alone, for wall-clock *rules* (LOLCHAT_PLAN
+  §AK: decisions ride `EV.FARM_TICK`, 4 s). A seconds display decides nothing, so the view re-arms one 1 s
+  `setTimeout` while a line lives (§AK allows `setTimeout` outside rules); the door is unchanged.
+- **The chat list:** a breathing dot on a chat with a reply on its way (green), amber while it waits for a seat
+  (`ui/sidebar.mjs`, STREAM_START/STREAM_END and the reply's status).
+- **Send turning into Stop in place** moves to step C1 (the composer card), where the buttons are redrawn.
+- **Tests:** `live-line.test.mjs` (the clock, each tool in words, each moment, the speed rule, "about 1 token");
+  harness `k39` (a slow plain reply: reading, then writing at about 17 a second on the mock's 20, the list's dot, Stop
+  ends both; a full farm: amber, steady through 3 s of tries; a project chat: reading → the agent writing
+  `index.html` → checking the page → the end), passed 3 times. The unit test caught `create_goal` read as *Writing*
+  (it matched "create"): a goal is now checked first. `test:chat` 2080 passed, lint 0; the harness's p1 49, p2 33, k 242,
+  all passed.
+
 ## 2026-12-09 (15:00–15:12, by day) — VIBE_REDESIGN_PLAN step A: the model's name, in LOL Vibe and in Open WebUI
 
 The owner (15:00): "1 yes 2 yes 3 yes 4 yes, build everything now". Step A of four.

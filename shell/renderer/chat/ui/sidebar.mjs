@@ -202,6 +202,19 @@ export function createSidebar(app, el) {
   let current = [];                       // the last painted order, for "select the next one"
   /** @type {Set<string>} */
   let interrupted = new Set();
+  /** VIBE_REDESIGN_PLAN B: chats with a reply on its way → 'streaming' or 'waiting' (for a seat). @type {Map<string, string>} */
+  const working = new Map();
+  /** @param {string} threadId @param {any} [known] its row, when the caller has it */
+  function paintWork(threadId, known) {
+    const entry = known || rows.get(threadId);
+    if (!entry || !entry.work) return;
+    const state = working.get(threadId) || '';
+    entry.work.classList.toggle('hidden', !state);
+    entry.work.setAttribute('data-state', state);
+    if (state === 'waiting') entry.work.title = t('sidebar.waitingSeat');
+    else if (state) entry.work.title = t('sidebar.working');
+    else entry.work.removeAttribute('title');
+  }
   let scanning = false;                   // an interrupted scan is in flight
   let rescan = false;                     // a render arrived during it: scan once more after
   /** @type {string|null} */
@@ -249,7 +262,10 @@ export function createSidebar(app, el) {
     const eye = h('span', 'chat-thread-eye hidden');
     eye.appendChild(icon(EYE_OFF, { size: 13 }));
     const title = h('span', 'chat-thread-title');
-    btn.append(dot, eye, title);
+    // VIBE_REDESIGN_PLAN B: a reply on its way in this chat (a breathing dot; amber while it waits for a seat).
+    const work = h('span', 'chat-thread-work hidden');
+    work.setAttribute('aria-hidden', 'true');
+    btn.append(dot, eye, title, work);
     btn.addEventListener('click', () => {
       if (app.controller) app.controller.selectThread(th.id);
     });
@@ -284,7 +300,7 @@ export function createSidebar(app, el) {
     });
 
     row.append(btn, more, x);
-    return { row, btn, title, dot, eye };
+    return { row, btn, title, dot, eye, work };
   }
 
   /** @param {any} th */
@@ -305,6 +321,7 @@ export function createSidebar(app, el) {
     const cut = interrupted.has(th.id);
     entry.dot.classList.toggle('hidden', !cut);
     if (cut) entry.dot.title = t('sidebar.interrupted');
+    paintWork(th.id, entry);
     return entry.row;
   }
 
@@ -817,9 +834,20 @@ export function createSidebar(app, el) {
   app.bus.on(EV.THREAD_SELECTED, (/** @type {any} */ p) => api.highlight(p && p.threadId ? p.threadId : null));
   app.bus.on(EV.STORE_MODE, () => { dropScanCache(); api.render(); });
   app.bus.on(EV.STREAM_END, dropScanCache);
+  // VIBE_REDESIGN_PLAN B: which chats have a reply on its way, so one can be watched from another chat.
+  app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { const m = p && p.message; if (m && m.threadId) { working.set(m.threadId, 'streaming'); paintWork(m.threadId); } });
+  app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
+    const m = p && p.message;
+    if (!m || !m.threadId) return;
+    if (m.status === 'waiting') working.set(m.threadId, 'waiting'); else working.delete(m.threadId);
+    paintWork(m.threadId);
+  });
   app.bus.on(EV.MESSAGE_PUT, (/** @type {any} */ msg) => {
     dropScanCache();
     if (!msg || !msg.threadId) return;
+    // A wait for a seat that ended (sent, cancelled, given up) or a reply that settled: the working dot goes.
+    if (working.has(msg.threadId) && msg.role === 'assistant' && msg.status !== 'streaming' && msg.status !== 'waiting') { working.delete(msg.threadId); paintWork(msg.threadId); }
+    else if (msg.role === 'assistant' && msg.status === 'waiting' && working.get(msg.threadId) !== 'waiting') { working.set(msg.threadId, 'waiting'); paintWork(msg.threadId); }
     if (msg.status === 'interrupted') {
       if (interrupted.has(msg.threadId)) return;
       interrupted.add(msg.threadId);

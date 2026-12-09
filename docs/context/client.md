@@ -321,3 +321,14 @@ seats, GPU, the last reply's speed: `ui/strip.mjs`'s fields). The `<select id="c
 (hidden; a pick in the menu sets it and fires its `change`). The strip under the title shows only a warning now (farm
 silent, password needed, busy), one amber line. In Open WebUI the name comes from the farm's model list (farm.md,
 the seat gate). Tests: `model-chip.test.mjs`, the harness's `k38`, `p2-strip` and `p2-shots`.
+
+**The live line** (*not released yet*; VIBE_REDESIGN_PLAN B): under a reply on its way, one line says what happens now
+with the seconds (`render/live-line.mjs`, pure; drawn by `render/thread-view.mjs` `live(id, state)`, kept per message so
+it survives a thread switch). The moments: *Reading your message* (sent, no word yet), *Thinking*, *Writing · about N
+tokens · about N a second* (the stream's pieces, `contentDeltas`), the agent's tool and file (`tool/call` → the turn's
+`current`, cleared by its result; *round n of max* in a loop), *Checking the page* (main's new `pageChecking` true/false
+around `checkAfter`), *Waiting for a seat* (amber, `app/seat-wait.mjs`; a resend out of the wait keeps it until a first
+word, so it does not blink at each try). The controller clears it in `finally`, only for the moments a generation owns.
+The seconds come from a 1 s display timeout in the view (not a wall-clock rule: LOLCHAT_PLAN §AK; lint rule 13 bans
+`setInterval`). The chat list shows a breathing dot on a chat with a reply on its way (amber while it waits;
+`ui/sidebar.mjs`). Tests: `live-line.test.mjs`, the harness's `k39`.

@@ -42,6 +42,8 @@ export function emptyTurn() {
     /** @type {Array<{path: string, oldText: string, newText: string}>} */ changes: [],
     /** @type {string[]} */ created: [],
     /** @type {Record<string, {name: string, target: string}>} */ calls: {},
+    // The tool call under way, for the live line (VIBE_REDESIGN_PLAN B): set by its call, cleared by its result.
+    /** @type {{name: string, target: string}|null} */ current: null,
     outTokens: 0, stopReason: /** @type {string|null} */ (null), end: /** @type {string|null} */ (null),
     // "Keep going until done": the goal's phase, its round cap, the rounds dsh started, why it is blocked.
     goal: /** @type {string|null} */ (null), goalMax: 0, rounds: 0, blocked: '',
@@ -64,8 +66,10 @@ export function applyRecord(s, rec) {
     s.stopReason = rec.stopReason || s.stopReason;
   } else if (rec.kind === 'call') {
     s.calls[String(rec.callId)] = { name: String(rec.name || ''), target: String(rec.target || '') };
+    s.current = s.calls[String(rec.callId)];
   } else if (rec.kind === 'result') {
     const c = s.calls[String(rec.callId)] || { name: 'tool', target: '' };
+    s.current = null;
     const diffs = Array.isArray(rec.diffs) ? rec.diffs : [];
     if (rec.ok) {
       const n = diffs.length;
@@ -160,6 +164,9 @@ const installers = new Set();
 /** VIBE_PAGE_ERRORS_PLAN: who waits for a turn's page check, which main sends a few seconds AFTER the turn's end.
  *  @type {Map<string, (check: any) => void>} */
 const pageWaits = new Map();
+/** VIBE_REDESIGN_PLAN B: who shows "Checking the page" for a turn: main says when its check starts (true) and ends (false).
+ *  @type {Map<string, (on: boolean) => void>} */
+const checkingWaits = new Map();
 /** @type {ReturnType<typeof studioDoor>|false|null} */
 let door = null;
 
@@ -169,6 +176,11 @@ export function getDoor() {
     door = studioDoor() || false;
     if (door) door.onEvent((m) => {
       if (m && m.install) { for (const f of installers) f(m.install); return; }
+      if (m && typeof m.pageChecking === 'boolean') {
+        const f = checkingWaits.get(m.turnId);
+        if (f) { if (!m.pageChecking) checkingWaits.delete(m.turnId); f(m.pageChecking); }
+        return;
+      }
       if (m && m.pageCheck) {
         const f = pageWaits.get(m.turnId);
         if (f) { pageWaits.delete(m.turnId); f(m.pageCheck); }
@@ -179,6 +191,14 @@ export function getDoor() {
     });
   }
   return door || null;
+}
+
+/** Hear when a turn's page check starts and ends (the live line's last moment). A new wait drops the older ones, as
+ *  main checks one page at a time. @param {string} turnId @param {(on: boolean) => void} fn */
+export function onPageChecking(turnId, fn) {
+  getDoor();
+  for (const [id, f] of checkingWaits) { if (id !== turnId) { checkingWaits.delete(id); f(false); } }
+  checkingWaits.set(turnId, fn);
 }
 
 /** Hear a turn's page check, once. Main checks one page at a time and a new turn cancels the last check, so a new

@@ -147,6 +147,36 @@
 }
 @keyframes chat-caret { to { visibility: hidden; } }
 
+/* ---- the live line (render/live-line.mjs, VIBE_REDESIGN_PLAN B) ------------------------------
+   Under a reply on its way: a breathing dot, what happens now (a soft shimmer on the words), the
+   details in grey. Motion stops for a person who asked their computer for less. */
+#lolchat .chat-liveline {
+  display: flex; align-items: center; gap: 9px; margin-top: 6px;
+  font-size: 13px; color: var(--text); min-width: 0;
+}
+#lolchat .chat-liveline-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent);
+  animation: chat-live-breathe 1.6s ease-in-out infinite;
+}
+#lolchat .chat-liveline-dot[data-tone='amber'] { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+@keyframes chat-live-breathe { 50% { opacity: .55; box-shadow: 0 0 0 6px transparent; } }
+#lolchat .chat-liveline-text {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  background: linear-gradient(90deg, var(--muted) 0%, var(--text) 45%, var(--muted) 90%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: chat-live-shine 2.4s linear infinite;
+}
+#lolchat .chat-liveline-text code { font-size: 12.5px; color: inherit; background: none; padding: 0; }
+@keyframes chat-live-shine { to { background-position: -200% 0; } }
+#lolchat .chat-liveline-sub { color: var(--grey); white-space: nowrap; font-variant-numeric: tabular-nums; flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  #lolchat .chat-liveline-dot, #lolchat .chat-liveline-text { animation: none; }
+  #lolchat .chat-liveline-text { color: var(--text); background: none; }
+}
+/* The live line says it now: the bare caret and the waiting note's breathing edge would say it twice. */
+#lolchat .chat-msg:has(.chat-liveline) .chat-body::after { content: none; }
+
 /* ---- foot: branch bar, stats, actions ---------------------------------------------------- */
 
 /* The foot holds three children that hide themselves when empty, so the row itself must also

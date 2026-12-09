@@ -181,9 +181,18 @@ export function install(app) {
   }
 
   /** The row (or its thread) is gone: drop the wait silently and hand the composer back. */
+  /** VIBE_REDESIGN_PLAN B: the reply's live line during the wait ("Waiting for a seat · 2 of 2 in use · 0:12"), or
+   *  none once the wait is over. @param {any} w @param {boolean} on */
+  function liveWait(w, on) {
+    if (!w || !app.view || typeof app.view.live !== 'function') return;
+    const c = caps();
+    app.view.live(w.msg.id, on ? { phase: 'waiting', since: w.since, seats: c && c.seats ? c.seats : null } : null);
+  }
+
   function abandon(w) {
     if (!w || waiting !== w) return;
     waiting = null;
+    liveWait(w, false);
     releaseHold(w.msg.id);
   }
 
@@ -199,6 +208,7 @@ export function install(app) {
     const w = waiting;
     if (!w) return false;
     waiting = null;
+    liveWait(w, false);
     const msg = w.msg;
     if (how === 'giveup') {
       const minutes = Math.max(1, Math.round((app.now() - w.since) / 60000));
@@ -279,6 +289,7 @@ export function install(app) {
       // The note the COMPOSER shows when the reader presses Enter anyway: "a reply is already
       // running" is false here — nothing is running, this client is queued (P2 review).
       if (app.gov) app.gov.hold(msg.id, { note: t('etiquette.refusedWaiting') });
+      liveWait(waiting, true);
       if (app.composer) {
         if (labelBeforeWait == null) {
           const send = app.els && app.els.send;
@@ -375,6 +386,7 @@ export function install(app) {
   function refreshNote() {
     const w = waiting;
     if (!w || w.resending || w.msg.status !== 'waiting') return;
+    liveWait(w, true);   // the seats in use move with the farm
     // Recomposed from the STORED farm sentence, never from the note we wrote last tick — that is
     // what appended "Waiting for a seat — 2/2 in use." once per snapshot (P2 review).
     const text = composeNote(w, caps());

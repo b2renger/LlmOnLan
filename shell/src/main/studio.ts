@@ -250,7 +250,7 @@ export function agentMaxTokens(asked: unknown, window: number, goals: boolean): 
 
 export interface StudioRuntime { node: string; bin: string }
 /** `pageCheck` comes after `done`, a few seconds later, for a turn that changed files (VIBE_PAGE_ERRORS_PLAN). */
-export interface StudioEmit { turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck }
+export interface StudioEmit { turnId: string; rec?: StudioRecord; done?: { reason: string; error?: string }; pageCheck?: PageCheck; pageChecking?: boolean }
 
 const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not a whole file
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
@@ -609,8 +609,11 @@ export function createStudio(deps: StudioDeps) {
         const ctl = new AbortController();
         checking = ctl;
         let found: PageCheck | null = null;
+        // VIBE_REDESIGN_PLAN B: the reply's live line says "Checking the page" from here to the end, whatever the end.
+        deps.emit({ turnId: t.id, pageChecking: true });
         try { found = await deps.checkPage(new URL(page.split('/').map(encodeURIComponent).join('/'), served.url).href, ctl.signal); }
         catch (e) { console.warn('[studio] the page check failed:', (e as Error).message); }
+        finally { deps.emit({ turnId: t.id, pageChecking: false }); }
         if (checking === ctl) checking = null;
         if (found && !ctl.signal.aborted) deps.emit({ turnId: t.id, pageCheck: found });
     }

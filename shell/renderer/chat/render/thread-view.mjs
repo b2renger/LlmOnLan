@@ -30,6 +30,7 @@ import { domFactory, renderBlocks } from './dom.mjs';
 import { parseBlocks, createStreamParser } from './md-block.mjs';
 import { createStreamRenderer } from './stream-dom.mjs';
 import { icon } from '../ui/layout.mjs';
+import { liveLine } from './live-line.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/core.en.mjs';
 import '../strings/render.en.mjs';
@@ -519,6 +520,7 @@ export function createThreadView(app, el) {
     } else {
       row.msg = msg;
     }
+    if (lives.has(row.id)) drawLive(row);
     return row;
   }
 
@@ -544,6 +546,63 @@ export function createThreadView(app, el) {
 
   function updateEmpty() {
     if (els.empty) els.empty.classList.toggle('hidden', attachedRows() > 0);
+  }
+
+  // ------------------------------------------------------------------------- the live line (B)
+  // VIBE_REDESIGN_PLAN B (owner, 2026-12-09): one line under a reply on its way, saying what happens now, with the
+  // seconds. Its state is the controller's and the seat wait's (`live(id, state)`); the words are render/live-line.mjs.
+  // Kept per message, so a reply that streams while the reader is in another chat shows its line on the way back, and
+  // the page check's moment can outlive the stream. One shared tick while any line is live, for the seconds.
+
+  /** @type {Map<string, any>} */
+  const lives = new Map();
+  /** @type {any} */ let liveTick = null;
+
+  /** @param {any} row */
+  function drawLive(row) {
+    const st = lives.get(row.id);
+    if (!st) {
+      if (row.liveEl) { row.liveEl.remove(); row.liveEl = null; }
+      return;
+    }
+    if (!row.liveEl) {
+      row.liveEl = div('chat-liveline');
+      row.liveEl.setAttribute('aria-label', t('render.liveLabel'));
+      const dot = document.createElement('span');
+      dot.className = 'chat-liveline-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.className = 'chat-liveline-text';
+      const sub = document.createElement('span');
+      sub.className = 'chat-liveline-sub';
+      row.liveEl.append(dot, text, sub);
+    }
+    const w = liveLine(st, app.now());
+    const [dot, text, sub] = /** @type {HTMLElement[]} */ (Array.from(row.liveEl.children));
+    dot.setAttribute('data-tone', w.tone);
+    text.replaceChildren(w.text);
+    if (w.file) {
+      const code = document.createElement('code');
+      code.textContent = w.file;
+      text.append(' ', code);
+    }
+    sub.textContent = w.sub.length ? `· ${w.sub.join(' · ')}` : '';
+    row.liveEl.setAttribute('data-phase', st.phase);
+    // Under the answer, before the note and the foot (the stats line takes its place at the end).
+    const before = row.note.parentNode === row.node ? row.note : row.foot;
+    if (row.liveEl.parentNode !== row.node || row.liveEl.nextSibling !== before) row.node.insertBefore(row.liveEl, before);
+  }
+
+  // The seconds on the line: a DISPLAY refresh, not a wall-clock rule (LOLCHAT_PLAN §AK: nothing decides on it, so it
+  // need not ride EV.FARM_TICK, whose 4 s would make the seconds jump). One timeout at a time, none while no line lives.
+  function tickLives() {
+    liveTick = null;
+    for (const id of lives.keys()) { const row = rows.get(id); if (row) drawLive(row); }
+    armLiveTick();
+  }
+  function armLiveTick() {
+    if (lives.size && !liveTick) liveTick = setTimeout(tickLives, 1000);
+    if (!lives.size && liveTick) { clearTimeout(liveTick); liveTick = null; }
   }
 
   // ---------------------------------------------------------------------------------- the API
@@ -764,6 +823,21 @@ export function createThreadView(app, el) {
         row.rev = null;
       }
     },
+
+    /**
+     * The live line under a reply (VIBE_REDESIGN_PLAN B): a moment (render/live-line.mjs LiveState), or null to end it.
+     * @param {string} id @param {any} state
+     */
+    live(id, state) {
+      if (!id) return;
+      if (state) lives.set(id, state); else lives.delete(id);
+      const row = rows.get(id);
+      if (row) drawLive(row);
+      armLiveTick();
+    },
+
+    /** The live line's state for a message (the harness reads it), or null. @param {string} id */
+    liveOf(id) { return lives.get(id) || null; },
 
     /** @param {string} id */
     rowOf(id) {

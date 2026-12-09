@@ -38,8 +38,12 @@ Write what you want in the chat, like any message:
 
 > Make index.html: a three.js page with a slowly rotating cube, three 0.160.0 from cdn.jsdelivr.net.
 
-The reply says what the agent did. **Thought for …** opens on its steps (*→ write index.html ✓*), and the stats say
-how many steps and seconds it took. **Stop** stops it at once. Ask for changes the same way: *"add a speed slider in
+While it works, a line under your message says what it is doing now, with the seconds (*in the next client after
+v0.2.27*): *Reading your message*, *Thinking*, *Editing `script.js`*, *round 2 of 8* in a loop, then *Checking the page*
+after the reply; in a plain chat *Writing · about 312 tokens · about 41 a second*, and *Waiting for a seat* (amber) when
+the farm is full. A chat whose reply is on its way has a small breathing dot in the list, so you can watch it from
+another chat. The reply says what the agent did. **Thought for …** opens on its steps (*→ write index.html ✓*), and the
+stats say how many steps and seconds it took. **Stop** stops it at once. Ask for changes the same way: *"add a speed slider in
 a corner; change nothing else."* Keep each request small: one change at a time works best with local models.
 **Regenerate** on a reply asks the agent again. The chat's *System prompt* and *Regenerate with…* make no
 difference here (the agent has its own instructions), and a stopped reply has no **Continue**: ask again.

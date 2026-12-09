@@ -528,6 +528,27 @@ export function createController(app) {
           try { obs.onStart(target, app); } catch (err) { console.warn(`[lolchat] observer "${obs.id}" onStart threw`, err); }
         }
 
+        // VIBE_REDESIGN_PLAN B: the live line under the reply, what happens now (render/live-line.mjs). Redrawn when the
+        // moment changes, else at most four times a second; the view's own tick moves the seconds.
+        const liveId = target.id;
+        const liveSince = app.now();
+        let liveKey = '';
+        let liveAt = 0;
+        let writingSince = 0;
+        const say = (/** @type {any} */ state) => {
+          if (!app.view || typeof app.view.live !== 'function') return;
+          const key = `${state.phase}|${state.tool ? `${state.tool.name}|${state.tool.target}` : ''}|${state.round ? state.round.n : ''}`;
+          const at = app.now();
+          if (key === liveKey && at - liveAt < 250) return;
+          liveKey = key;
+          liveAt = at;
+          app.view.live(liveId, { since: liveSince, ...state });
+        };
+        // A resend out of a seat wait keeps "Waiting for a seat" until its first word: a 429 again would make the line
+        // blink between the two at every try.
+        const resumed = !!(app.view && typeof app.view.liveOf === 'function' && (app.view.liveOf(liveId) || {}).phase === 'waiting');
+        if (!resumed) say({ phase: 'reading' });
+
         /** @type {any} */
         let lastState = null;
         let deltas = 0;
@@ -592,6 +613,14 @@ export function createController(app) {
           lastState = state;
           const len = (state && state.content && state.content.length) || 0;
           if (len > seen) { deltas += 1; seen = len; }
+          if (agentMod) {
+            // The coding agent: the tool under way, else it is thinking about its next step; the round in a loop.
+            const round = state && state.rounds ? { n: state.rounds, max: state.goalMax || agentMod.GOAL_ROUNDS } : null;
+            say(state && state.current ? { phase: 'tool', tool: state.current, round } : { phase: 'thinking', round });
+          } else if (len) {
+            if (!writingSince) writingSince = app.now();
+            say({ phase: 'writing', pieces: Number(state.contentDeltas) || deltas, writingSince });
+          } else if (state && state.reasoning) say({ phase: 'thinking' });
           maybeFirstChunk(false);
           paint();
         };
@@ -627,6 +656,12 @@ export function createController(app) {
             vision: agentMod.seesPictures(app.farm, model || ''),
             onTail, onCheckpoint,
           });
+          // VIBE_REDESIGN_PLAN B: the page check's moment, from main's start to its end.
+          if (typeof agentMod.onPageChecking === 'function' && generation.turnId) {
+            agentMod.onPageChecking(generation.turnId, (/** @type {boolean} */ on) => {
+              if (app.view && typeof app.view.live === 'function') app.view.live(liveId, on ? { phase: 'checking', since: app.now() } : null);
+            });
+          }
           if (typeof agentMod.onPageCheck === 'function' && generation.turnId) {
             agentMod.onPageCheck(generation.turnId, (/** @type {any} */ check) => {
               pageFound = agentMod.pageNote(check);
@@ -774,6 +809,12 @@ export function createController(app) {
         return { status: 'error', abortedBy: null, content: target.content, reasoning: target.reasoning, reasoningMs: target.reasoningMs, usage: null, finishReason: null, ttftMs: null, durationMs: null, tokPerSec: null, error: classified };
       } finally {
         active = null;
+        // The live line ends with the generation, but only the moments it owns: a wait the seat wait set (a 429) or a
+        // page check that already started outlives it (VIBE_REDESIGN_PLAN B).
+        if (target && app.view && typeof app.view.liveOf === 'function') {
+          const lv = app.view.liveOf(target.id);
+          if (lv && lv.phase !== 'waiting' && lv.phase !== 'checking') app.view.live(target.id, null);
+        }
         release();
         // DERIVED, never asserted (§3.6.2: "a hold placed by a handler survives"). A handler that
         // re-armed a hold during the stream leaves the governor busy on purpose; forcing Send back

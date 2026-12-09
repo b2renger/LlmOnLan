@@ -13,6 +13,30 @@ registerStrings('render', {
   thoughtFor: 'Thought for {s}s',
   thought: 'Reasoning',
 
+  // The live line under a reply on its way (render/live-line.mjs, VIBE_REDESIGN_PLAN B): what happens now, then the
+  // details in grey. A tool's file is shown after its verb, in code type.
+  liveLabel: 'What the model is doing now',
+  liveWaiting: 'Waiting for a seat',
+  liveSeats: '{used} of {slots} in use',
+  liveSendsItself: 'it sends by itself',
+  liveReading: 'Reading your message',
+  liveThinking: 'Thinking',
+  liveWriting: 'Writing',
+  liveTokens: 'about {n} tokens',
+  liveToken: 'about 1 token',
+  liveSpeed: 'about {n} a second',
+  liveToolWrite: 'Writing',
+  liveToolEdit: 'Editing',
+  liveToolRead: 'Reading',
+  liveToolLook: 'Looking at',
+  liveToolSearch: 'Searching the project',
+  liveToolGoal: 'Setting its goal',
+  liveToolComputer: 'Using the Computer',
+  liveTool: 'Using {name}',
+  liveRound: 'round {n} of {max}',
+  liveChecking: 'Checking the page',
+  liveFewSeconds: 'a few seconds',
+
   // message notes (.chat-msg-note)
   noteAborted: 'You stopped this reply.',
   noteInterrupted: 'This reply was cut short — LOL Vibe closed while it was still streaming.',

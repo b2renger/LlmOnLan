@@ -10,6 +10,8 @@ registerStrings('sidebar', {
   untitled: 'New chat',
   loading: 'Loading chats…',
   interrupted: 'This chat has a reply that was cut off.',
+  working: 'A reply is on its way in this chat.',
+  waitingSeat: 'This chat waits for a seat on the farm.',
   rowHint: '{title} — double-click to rename',
 
   // delete
