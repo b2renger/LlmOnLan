@@ -25,6 +25,9 @@ commit so the history records that a feature was tested + documented before it w
   `k36` (the page itself posts its `innerWidth × innerHeight` and a narrow media query: Phone 390 × 844 and narrow,
   rotated 844 × 390 and wide, Custom 600 × 50 typed shows 200 × 600 rotated, Fit back to the panel with no inline
   size). `test:chat` 2070, lint 0; `k24`'s Annotate, `k35`, `k36` pass. Guide (the Preview row), `context/client.md`.
+- **SKILL_SWITCH_PLAN** written (proposed; dsh's skill loader has no per-skill option and watches its folder, so off is a
+  move to `DATA_DIR/skills.off`). **Test build 0.2.27+n30.3** (11:02) with everything of today, checked inside as
+  release.md asks; HUMAN_TESTS T9 (the Preview at a phone's size) beside T7, T6, T8.
 
 ## 2026-12-09 (10:00–10:27, by day) — The coding agent's max-tokens on a page written anew: reproduced, Qwen3.6's step budget 8192 → 24576
 

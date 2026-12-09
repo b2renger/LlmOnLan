@@ -7,18 +7,28 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client v0.2.27 and Farm app farm-v0.0.62 (2026-12-08; the PRO 6000 runs farm-v0.0.62).
-**Under test:** the next client, as the test build 0.2.27+n30.2 (below). Write what you saw under a test. After a
+**Under test:** the next client, as the test build 0.2.27+n30.3 (below). Write what you saw under a test. After a
 test, put back any farm setting you changed.
 
 ## Now
 
-**The test build** (2026-12-09 10:30): copy
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.2-windows-x64.exe` (120 MB, unsigned:
-Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over 0.2.27+n30 or
-v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.2; the next release installs over it by itself. It holds the
-unreleased changes (status.md): pictures with the message, a page's errors and **Try to fix the errors**, the Trace
-box's sentence, the `shader-art` skill, the coding agent's room for a page written anew (Qwen3.6: 8,192 → 24,576
-tokens a step), and no meter in a project chat.
+**The test build** (2026-12-09 11:02): copy
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.3-windows-x64.exe` (120 MB, unsigned:
+Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over any earlier test
+build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.3; the next release installs over it by itself. It
+holds the unreleased changes (status.md): pictures with the message, a page's errors and **Try to fix the errors**, the
+Trace box's sentence, the `shader-art` skill, the coding agent's room for a page written anew (Qwen3.6: 8,192 → 24,576
+tokens a step), no meter in a project chat, and the Preview's screen sizes.
+
+### T9 The Preview at a phone's size (2 min)
+*Needs:* the test build; a project chat whose page has a layout (your gallery page, say).
+1. Project panel ▸ **Preview** ▸ the size menu ▸ **Phone 390 × 844**. Then **⟲**. Then **Projector 1280 × 720**.
+2. With Phone on, **Annotate**, a mark, a comment ▸ Send.
+
+*Expect:* 1: the page lays itself out as on a phone (narrow, its own mobile rules), shrunk to fit, the bar saying
+*"390 × 844 · N %"*; ⟲ turns it; Projector shows it wide. 2: your message ends with *"It was seen at 390 × 844
+(Phone)."*
+- [ ] Done · Found:
 
 ### T7 Your debug panel again (3 min)
 *Needs:* the test build; the farm on Qwen3.6; the project chat of your screenshot of 2026-12-09.
