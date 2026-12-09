@@ -749,6 +749,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[PREVIEW_SIZES_PLAN](PREVIEW_SIZES_PLAN.md): LOL Vibe's Preview at a phone's, a tablet's or a projector's size**
+  (2026-12-09, the owner's ask: "change the screen size … like the inspector in chrome or firefox"). A size menu in the
+  Preview's bar (Fit, Phone, Tablet, Laptop, Projector, Desktop, Custom, rotate); the frame at that size in CSS pixels,
+  scaled to fit; Annotate's sentence names the size. Pixel density and touch stay the browser's device mode (Open in
+  browser). **S**. LOL Vibe.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the

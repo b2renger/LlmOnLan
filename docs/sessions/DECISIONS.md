@@ -322,6 +322,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-09, the chat (10:07).** **"In the coding env I would also like to be able to change the screen size and
+  test on several configurations of screens like the inspector in chrome or firefox."** A direction, not yet a build
+  approval: [PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md) waits for the owner's yes. And (09:57) "I have a few
+  issue with context token size" (two screenshots: max-tokens stops, the meter's 0 in a project chat); T3 and T1 OK on
+  0.2.27+n30, T6 not run yet.
 - **2026-12-09, the chat (08:49).** n30's by-day questions: **"1, yes, 2, yes, 3, no plan first is the good option"**.
   (1) A test build of the next client for HUMAN_TESTS T3 and T6: yes (built on this computer, not published, no tag).
   (2) The two buttons as built: **Add to message** and **Add to project's code** beside the message box, each a file
