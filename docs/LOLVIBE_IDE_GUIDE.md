@@ -219,6 +219,9 @@ Nothing goes to the agent unless you press it.
 - That hidden run reaches nothing outside your project: not the farm, not a device, not the internet.
 - A page that loads code from the internet (three.js from jsDelivr, say) says *it was not checked*: without that code
   it would show errors it does not have.
+- A page that gets data or pictures from elsewhere (the farm, a web address) says *the check runs the page offline*,
+  and names where: that part did not run, so its errors, if any, are not in the list. A web font or a stylesheet gets
+  no such line: no code waits for it.
 - A page that never answers (an endless loop) is stopped after 10 seconds and says so.
 - With **Plan first** on, the agent first answers the button with a plan: press **Go ahead** to let it fix the page.
 

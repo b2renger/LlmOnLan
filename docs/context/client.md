@@ -97,7 +97,9 @@
   no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
   most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
-  origin is *not checked* (no false errors). The result (`pageCheck`, after `done`) goes on the reply's record
+  origin is *not checked* (no false errors); a cancelled data request or picture adds the line *"The check runs the
+  page offline: what it gets from <host> was not loaded…"* (`reachedHosts`, the first three), a font or a stylesheet
+  nothing (2026-12-09). The result (`pageCheck`, after `done`) goes on the reply's record
   (`message.pageErrors`, `projects/agent.mjs` `pageNote`): a note under the reply, and on the newest reply **Try to fix
   the errors** (the owner's label), which sends them as the person's own message. Nothing reaches the agent without
   that click. Tests: `page-errors.test.mjs`, the studio's, the harness's `k32`, and `docs/spike/ide/pictures/page-check.js`

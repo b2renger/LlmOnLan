@@ -193,7 +193,7 @@ export function onPageCheck(turnId, fn) {
  * PURE: what goes under the reply from a page check (main's pageCheck.ts), or null when there is nothing to say.
  * `fix` is the message "Try to fix the errors" sends, or null when there is nothing to fix (a page loading code from
  * the internet was not checked; a page that only reaches outside ran clean).
- * @param {{errors?: string[], outside?: string|null, reached?: boolean, stalled?: boolean}|null|undefined} c
+ * @param {{errors?: string[], outside?: string|null, reached?: boolean, reachedHosts?: string[], stalled?: boolean}|null|undefined} c
  * @returns {{note: string, fix: string|null}|null}
  */
 export function pageNote(c) {
@@ -201,10 +201,13 @@ export function pageNote(c) {
   if (c.outside) return { note: t('agent.pageOutside', { host: c.outside }), fix: null };
   const errors = (c.errors || []).slice();
   if (c.stalled) errors.push(t('agent.pageStalled'));
-  if (!errors.length) return c.reached ? { note: t('agent.pageReached'), fix: null } : null;
+  // Named when the check said where (a reply saved before 2026-12-09 has no hosts: the general sentence).
+  const hosts = Array.isArray(c.reachedHosts) ? c.reachedHosts.filter((h) => typeof h === 'string' && h) : [];
+  const reached = hosts.length ? t('agent.pageReachedFrom', { hosts: hosts.join(', ') }) : t('agent.pageReached');
+  if (!errors.length) return c.reached ? { note: reached, fix: null } : null;
   const shown = errors.slice(0, 5).map((e) => `• ${e}`);
   if (errors.length > 5) shown.push(t('agent.pageErrorsMore', { n: errors.length - 5 }));
-  if (c.reached) shown.push(t('agent.pageReached'));
+  if (c.reached) shown.push(reached);
   const head = errors.length === 1 ? t('agent.pageErrorsOne') : t('agent.pageErrorsMany', { n: errors.length });
   return { note: [head, ...shown].join('\n'), fix: t('agent.pageFixText', { errors: errors.map((e) => `- ${e}`).join('\n') }) };
 }

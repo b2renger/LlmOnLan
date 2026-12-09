@@ -14,6 +14,8 @@ export interface PageCheck {
     outside: string | null;
     /** A data request outside the project (the farm, a socket, the web) was cancelled: that part did not run. */
     reached: boolean;
+    /** Where those requests went (host:port), the first three: the note names them. */
+    reachedHosts: string[];
     /** The page did not answer in time (a loop at load, or one that holds its renderer). */
     stalled: boolean;
 }
@@ -57,8 +59,9 @@ export function sourceOf(sourceId: string, origin: string, line: number): string
  * resource" lines are left to the 404 list (they repeat it); the network errors a cancelled request causes are the
  * check's own, dropped when one was cancelled.
  */
-export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; stalled: boolean }): PageCheck {
-    if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, stalled: false };
+export function summarise(seen: { consoleErrors: string[]; notFound: string[]; failures: string[]; outsideCode: string | null; reached: boolean; reachedHosts?: string[]; stalled: boolean }): PageCheck {
+    const reachedHosts = (seen.reachedHosts || []).slice(0, 3);
+    if (seen.outsideCode) return { errors: [], outside: seen.outsideCode, reached: seen.reached, reachedHosts, stalled: false };
     const out: string[] = [];
     const add = (s: string) => { const line = s.replace(/\s+/g, ' ').trim(); if (line && !out.includes(line)) out.push(line); };
     for (const c of seen.consoleErrors) {
@@ -77,7 +80,7 @@ export function summarise(seen: { consoleErrors: string[]; notFound: string[]; f
     for (const f of seen.failures) add(f);
     let total = 0;
     const capped = out.filter((l) => (total += l.length) <= MAX_TEXT);
-    return { errors: capped, outside: null, reached: seen.reached, stalled: seen.stalled };
+    return { errors: capped, outside: null, reached: seen.reached, reachedHosts, stalled: seen.stalled };
 }
 
 /**
@@ -96,6 +99,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     const failures: string[] = [];
     let outsideCode: string | null = null;
     let reached = false;
+    const reachedHosts: string[] = [];
     let stalled = false;
 
     // What the run must never start on its own: every request whose origin (scheme, host AND port) is not the
@@ -106,7 +110,14 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         if (u && (u.origin === origin || u.protocol === 'data:' || u.protocol === 'blob:' || u.protocol === 'devtools:' || u.href === 'about:blank')) { cb({}); return; }
         const code = d.resourceType === 'script' || d.resourceType === 'subFrame' || d.resourceType === 'object';
         if (code && !outsideCode) outsideCode = (u && u.host) || d.url.slice(0, 80);
-        if (!code) reached = true;
+        // A web font or a stylesheet is only the look: no code waits for it, so cancelling it hides no error and is
+        // not worth a note (2026-12-09: a Google font alone gave every page "that part was not run").
+        const look = d.resourceType === 'stylesheet' || d.resourceType === 'font';
+        if (!code && !look) {
+            reached = true;
+            const host = (u && u.host) || d.url.slice(0, 80);
+            if (!reachedHosts.includes(host)) reachedHosts.push(host);
+        }
         cb({ cancel: true });
     });
     ses.webRequest.onCompleted((d) => {
@@ -180,7 +191,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
             // A renderer stuck in a loop may not go with destroy() alone: end it first.
             if (stalled) { try { wc.forcefullyCrashRenderer(); } catch { /* already gone */ } }
             try { win.destroy(); } catch { /* already gone */ }
-            resolve(cancelled ? null : summarise({ consoleErrors, notFound, failures, outsideCode, reached, stalled }));
+            resolve(cancelled ? null : summarise({ consoleErrors, notFound, failures, outsideCode, reached, reachedHosts, stalled }));
         };
         const onAbort = () => end(true);
         o.signal?.addEventListener('abort', onAbort);

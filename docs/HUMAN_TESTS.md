@@ -50,7 +50,7 @@ harness (`k32`); left to you: the wording, and whether it helps.
 
 *Expect:* the note names the line; the button sends your message with the errors, and the next reply fixes them or
 gets its own note; no sound or window appears during the check; step 3's note says the page *was not checked*.
-- [ ] Done · Found:
+- [X] Done · Found: Ok it works as expected
 
 ### T8 The next client arrives by itself (5 min, after the release)
 *Needs:* the release after v0.2.27 published (a session says when; its packaged client passes the release check before

@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (14:37–14:46, by day) — The page check's "reaches outside" note: a false alarm on fonts and stylesheets, fixed; the note names the host
+
+The owner (14:37): "The page reaches outside this computer (the farm, a device or the web): that part was not run in
+the check. I have this message often, what does it mean?" (and T6: "Ok it works as expected").
+
+- **Reproduced** (scratchpad `n30/reach-probe`: the client's own `build/main/pageCheck.js` with each cancelled request
+  logged): a clean page, no note; a Google font alone (`stylesheet fonts.googleapis.com`), a CDN stylesheet, or a
+  picture from the web each set `reached`, though none can hide an error. `pageCheck.ts`'s own comment and the plan
+  say a *data* request (fetch, a socket, a picture).
+- **Fixed:** a `stylesheet` or `font` request is cancelled with no note; any other cancelled request (fetch/XHR, socket,
+  picture, media) records its host (`reachedHosts`, the first three). The note now says what happened and where:
+  *"The check runs the page offline: what it gets from example.org was not loaded, and the code that uses it did not
+  run."* A reply saved before keeps its note (the record holds the text).
+- **Tests:** `page-errors.test.mjs` (the sentence with hosts, the general one, `summarise` keeps three); `k32` steps 4
+  (a font-only page: no note) and 5 (a fetch to example.org: the note names it), passed in the real client; the probe
+  again: font and CDN stylesheet no longer flagged, the picture and `5-reaches-out` still are. `test:chat` 2073 passed,
+  lint 0. Guide, client.md, VIBE_PAGE_ERRORS_PLAN.
+
 ## 2026-12-09 (11:09–11:25, by day) — SKILL_SWITCH_PLAN built: a switch per skill in the Project panel; the size menu's controls hidden before a page
 
 - **The owner, 11:09:** "yes build the skill switch" (11:08, the filliptm repository asked about again: answered from

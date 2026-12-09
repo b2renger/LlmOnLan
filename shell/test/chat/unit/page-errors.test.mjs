@@ -44,7 +44,7 @@ export default (/** @type {any} */ test) => {
 
   test('a page that loads code from the internet is not checked: no errors kept, whatever it threw', () => {
     const r = summarise(seen({ consoleErrors: ['index.html:2: Uncaught ReferenceError: p5 is not defined'], outsideCode: 'cdn.jsdelivr.net', stalled: true }));
-    assert.deepEqual(r, { errors: [], outside: 'cdn.jsdelivr.net', reached: false, stalled: false });
+    assert.deepEqual(r, { errors: [], outside: 'cdn.jsdelivr.net', reached: false, reachedHosts: [], stalled: false });
   });
 
   test('the errors are capped at 2,000 characters', () => {
@@ -61,7 +61,7 @@ export default (/** @type {any} */ test) => {
     assert.equal(one.fix, 'The page shows these errors when it runs. Fix them, and change nothing else:\n- sketch.js:2: boom');
     const seven = pageNote({ errors: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], reached: true });
     assert.ok(seven);
-    assert.match(seven.note, /^The page shows 7 errors when it runs:\n• a\n• b\n• c\n• d\n• e\nand 2 more\nThe page reaches outside/);
+    assert.match(seven.note, /^The page shows 7 errors when it runs:\n• a\n• b\n• c\n• d\n• e\nand 2 more\nThe check runs the page offline/);
     assert.match(String(seven.fix), /- g$/, 'the message carries every error, not the five shown');
     const loop = pageNote({ errors: [], stalled: true });
     assert.ok(loop);
@@ -71,6 +71,13 @@ export default (/** @type {any} */ test) => {
 
   test('nothing to fix: a page loading code from the internet, a page that only reaches outside', () => {
     assert.deepEqual(pageNote({ errors: [], outside: 'cdn.jsdelivr.net' }), { note: 'This page loads code from the internet (cdn.jsdelivr.net): it was not checked.', fix: null });
-    assert.deepEqual(pageNote({ errors: [], reached: true }), { note: 'The page reaches outside this computer (the farm, a device or the web): that part was not run in the check.', fix: null });
+    assert.deepEqual(pageNote({ errors: [], reached: true, reachedHosts: ['example.org', '10.0.0.5:4000'] }), { note: 'The check runs the page offline: what it gets from example.org, 10.0.0.5:4000 was not loaded, and the code that uses it did not run.', fix: null });
+    assert.deepEqual(pageNote({ errors: [], reached: true }), { note: 'The check runs the page offline: what it gets from outside this computer was not loaded, and the code that uses it did not run.', fix: null }, 'a check without hosts says it in general');
+  });
+
+  test('summarise keeps the first three hosts the page reached', () => {
+    const r = summarise({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: true, reachedHosts: ['a.org', 'b.org', 'c.org', 'd.org'], stalled: false });
+    assert.deepEqual(r.reachedHosts, ['a.org', 'b.org', 'c.org']);
+    assert.deepEqual(summarise({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: false, stalled: false }).reachedHosts, [], 'none when nothing reached out');
   });
 };

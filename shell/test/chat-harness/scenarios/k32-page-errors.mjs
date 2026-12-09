@@ -110,6 +110,24 @@ export default [
             const clean = await row(h, 3);
             h.eq(clean.note, '', 'a page that runs clean gets no note');
             h.eq(clean.fixShown, false);
+
+            // 4. A web font and a stylesheet are only the look: cancelled without a note (2026-12-09, the owner saw the
+            //    offline note "often").
+            await send(h, 'write index.html: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"><h1>font only</h1>');
+            await row(h, 4);
+            await h.sleep(7000);
+            h.eq((await row(h, 4)).note, '', 'a page whose only outside request is a font gets no note');
+
+            // 5. Data from the web: the note says the check ran offline and names where the page went.
+            await send(h, 'write index.html: <h1>data</h1><script>fetch("https://example.org/data.json").then((r) => r.json()).catch(() => {})</script>');
+            await row(h, 5);
+            const offline = await h.waitFor(() => {
+                const r = document.querySelectorAll('#lolchat .chat-msg.assistant')[4];
+                const note = r && r.querySelector('.chat-msg-note');
+                return note && /offline/.test(note.textContent || '') ? note.textContent : null;
+            }, { timeout: 25000 });
+            h.eq(offline, 'The check runs the page offline: what it gets from example.org was not loaded, and the code that uses it did not run.');
+            h.eq((await row(h, 5)).fixShown, false, 'nothing to fix: the page ran clean');
         },
     },
 ];

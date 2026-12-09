@@ -96,6 +96,10 @@ single `.html` the turn changed (otherwise nothing is checked; main does not kno
        (*Failed to fetch*, `ERR_BLOCKED_BY_CLIENT`), and one neutral line is added: *"the page reaches outside this
        computer (the farm, a device or the web): that part was not run in the check"*. The other errors and the
        button stay.
+     - *Changed 2026-12-09* (the owner saw that line "often" and asked what it meant): a web font or a stylesheet is
+       cancelled with no line (no code waits for it; a Google font alone gave every page the line), and the line
+       names where the page went: *"The check runs the page offline: what it gets from example.org was not loaded,
+       and the code that uses it did not run."* (`pageCheck.ts` `reachedHosts`, k32 steps 4–5).
    - The text is capped at 2,000 characters.
 5. **Its result goes to the renderer** as a studio event tied to the turn (`pageCheck`, with the `turnId`).
    - The renderer keeps it on the reply's record (`message.pageErrors`).
