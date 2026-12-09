@@ -7,18 +7,18 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client v0.2.27 and Farm app farm-v0.0.62 (2026-12-08; the PRO 6000 runs farm-v0.0.62).
-**Under test:** the next client, as the test build 0.2.27+n30.3 (below). Write what you saw under a test. After a
+**Under test:** the next client, as the test build 0.2.27+n30.4 (below). Write what you saw under a test. After a
 test, put back any farm setting you changed.
 
 ## Now
 
-**The test build** (2026-12-09 11:02): copy
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.3-windows-x64.exe` (120 MB, unsigned:
+**The test build** (2026-12-09 11:38): copy
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.4-windows-x64.exe` (120 MB, unsigned:
 Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over any earlier test
-build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.3; the next release installs over it by itself. It
+build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.4; the next release installs over it by itself. It
 holds the unreleased changes (status.md): pictures with the message, a page's errors and **Try to fix the errors**, the
 Trace box's sentence, the `shader-art` skill, the coding agent's room for a page written anew (Qwen3.6: 8,192 → 24,576
-tokens a step), no meter in a project chat, and the Preview's screen sizes.
+tokens a step), no meter in a project chat, the Preview's screen sizes, and a switch per skill.
 
 ### T9 The Preview at a phone's size (2 min)
 *Needs:* the test build; a project chat whose page has a layout (your gallery page, say).

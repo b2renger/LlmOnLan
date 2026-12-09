@@ -34,6 +34,9 @@ commit so the history records that a feature was tested + documented before it w
 - **The whole harness:** 435 passed, 2 failed, both from today: `h0-no-real-lol` pins the real preload's calls by hand
   (the three skill calls added in the same order), and `k36` read the page's first report, 0 × 0, sent before the frame
   was laid out (it now waits for a laid-out size). Both rerun: pass.
+- **Test build 0.2.27+n30.4** (11:38), everything of today: checked inside as release.md asks (its version, the skill
+  switch's IPC and `skills.off`, the sizes, `maxTokens: 24576`, the meter's `suppress`; no config, `.venv` or runtime
+  file; Electron 45.6.1). HUMAN_TESTS points at it (T7, T6, T9, T10; T8 after the release).
 
 ## 2026-12-09 (10:50–11:00, by day) — PREVIEW_SIZES_PLAN built: LOL Vibe's Preview at a screen's size; HUMAN_TESTS cleaned up; the Qwen4 watch
 
