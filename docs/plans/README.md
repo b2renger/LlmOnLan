@@ -300,6 +300,15 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   the folder), the bundled-skill copier skips it there, the panel lists each skill with its description and a switch.
   Step 0 probes whether a running agent follows the move. **S**. LOL Vibe. **Built by day 2026-12-09** (`k37`); not released yet.
 
+- **[VIBE_REDESIGN_PLAN](VIBE_REDESIGN_PLAN.md): the model's name, a live "it is working" line, and a calmer LOL Vibe**
+  (approved by the owner 2026-12-09 15:00, all four parts; their points 1, 3 and 4 of 14:37; picture: [mockups/VIBE_REDESIGN_MOCKUP.html](mockups/VIBE_REDESIGN_MOCKUP.html)).
+  A: a model chip naming the farm's model in LOL Vibe, and the seat gate adds `name` to `/v1/models` so Open WebUI
+  0.13.3's own picker shows it (`routers/openai.py:750`; no Open WebUI change). B: one live line under the message
+  (waiting for a seat, reading, thinking, writing with live speed, the agent's tool and file, checking the page), a
+  dot on a working chat in the list, Send turning into Stop. C: the composer as one card, a one-line project header
+  with menus, the Preview's tools as icons. **L** in four steps (A **S**, B **M**, C1+C2 **M**, C3 **M**). LOL Vibe,
+  plus the Farm app for A's Open WebUI half.
+
 ## 2. Next — the most value for the office
 
 **Qwen4-35B-A3B, the likely successor of Qwen3.6** (the owner, 2026-12-04 08:56: "this model will probably replace 3.6
@@ -758,15 +767,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   on; a Computer Classify box's items to the farm; the heartbeat's random id. Docs only.
 
 ## 4. Waiting on the owner
-
-- **[VIBE_REDESIGN_PLAN](VIBE_REDESIGN_PLAN.md): the model's name, a live "it is working" line, and a calmer LOL Vibe**
-  (proposed 2026-12-09, the owner's points 1, 3 and 4 of 14:37; picture: [mockups/VIBE_REDESIGN_MOCKUP.html](mockups/VIBE_REDESIGN_MOCKUP.html)).
-  A: a model chip naming the farm's model in LOL Vibe, and the seat gate adds `name` to `/v1/models` so Open WebUI
-  0.13.3's own picker shows it (`routers/openai.py:750`; no Open WebUI change). B: one live line under the message
-  (waiting for a seat, reading, thinking, writing with live speed, the agent's tool and file, checking the page), a
-  dot on a working chat in the list, Send turning into Stop. C: the composer as one card, a one-line project header
-  with menus, the Preview's tools as icons. **L** in four steps (A **S**, B **M**, C1+C2 **M**, C3 **M**). LOL Vibe,
-  plus the Farm app for A's Open WebUI half.
 
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new

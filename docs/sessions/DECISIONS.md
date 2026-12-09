@@ -322,6 +322,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-09, the chat (15:00).** VIBE_REDESIGN_PLAN's four questions: **"1 yes 2 yes 3 yes 4 yes, build everything now"**.
+  A in LOL Vibe (the model chip), A in Open WebUI (the farm adds `name` to its model list), B (the live line), C (the
+  calmer look): all approved, built now.
 - **2026-12-09, the chat (14:37).** Four points, in the owner's words: "we do not know what model actually runs, when
   we are on OWUI or Lol vibe: we need the name of the model displayed"; the page check's note "I have this message
   often, what does it mean?"; "we need a way better user feedback to know when the model is working and generating";
