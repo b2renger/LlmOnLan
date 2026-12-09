@@ -1,6 +1,6 @@
 # PREVIEW_SIZES_PLAN: LOL Vibe's Preview at a phone's, a tablet's or a projector's size
 
-**Status: proposed 2026-12-09 10:10 (by day), for the owner's yes.** The owner, the same day: *"In the coding env I
+**Status: approved by the owner, 2026-12-09 (10:50: "1 yes 2 the six"), with the six sizes below.** Proposed 10:10. The owner, the same day: *"In the coding env I
 would also like to be able to change the screen size and test on several configurations of screens like the inspector
 in chrome or firefox."* Size **S**. Client only.
 
@@ -39,8 +39,7 @@ in chrome or firefox."* Size **S**. Client only.
 
 Nothing new leaves the computer; `privacy.md` is unchanged.
 
-## Questions for the owner
+## The owner's answers (2026-12-09, 10:50)
 
-1. **Build it (1–6)?** Recommended: yes. *Default if no answer:* not built; Open in browser, then the browser's device mode, is the way.
-2. **The list of sizes:** the six above, or others (a school's own laptops, the class's projector)? *Default if no
-   answer:* the six above.
+1. Build it (1–6): **yes**.
+2. The sizes: **the six above**.

@@ -322,6 +322,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-09, the chat (10:50).** **"1 yes 2 the six 3 yes"**: [PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md)
+  approved, with the six sizes it lists; a plan for an on/off switch per skill in the Project panel, yes (a plan
+  first). And: **"I want you to clean up the human_tests"**; "Did you check vllm for qwen4? I found this:
+  https://github.com/filliptm/qwen4-35b-a3b-fast-inference".
 - **2026-12-09, the chat (10:07).** **"In the coding env I would also like to be able to change the screen size and
   test on several configurations of screens like the inspector in chrome or firefox."** A direction, not yet a build
   approval: [PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md) waits for the owner's yes. And (09:57) "I have a few
