@@ -61,6 +61,15 @@ the tag); your laptop on the test build or on v0.2.27.
 *Expect:* the new version number (no `+n30`); Open WebUI ready as before (about 30 s); both answer.
 - [ ] Done · Found:
 
+### T10 A skill off and on (1 min)
+*Needs:* the test build; a project chat.
+1. Project panel ▸ **Skills…**: the four skills that come with LlmOnLan, each with what it is for.
+2. Untick `shader-art`. Ask for *"a shader background"*. Then tick it again.
+
+*Expect:* 1: the list and its switches; 2: *"shader-art is off"*, and the agent still answers (without that skill's
+instructions); ticked again: *"shader-art is on"*. Nothing else in the chat changes.
+- [ ] Done · Found:
+
 ## Done
 
 - **2026-12-09**, on the test build 0.2.27+n30: **T3** pictures with the message, Shift into the project: OK.

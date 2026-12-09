@@ -1,6 +1,6 @@
 # SKILL_SWITCH_PLAN: a switch per skill in LOL Vibe's Project panel
 
-**Status: proposed 2026-12-09 11:00 (by day), for the owner's yes.** The owner asked how to turn a skill on or off
+**Status: approved by the owner, 2026-12-09 (11:09: "yes build the skill switch"). Built by day the same morning (steps 0–3), not released** (DEVLOG 2026-12-09). The owner asked how to turn a skill on or off
 (10:00) and said yes to this plan (10:50: "3 yes"). Size **S**. Client only.
 
 ## Today (read in the code, 2026-12-09)
@@ -43,7 +43,13 @@
 
 Nothing leaves the computer; the folders stay in `DATA_DIR`. `privacy.md` is unchanged.
 
-## Questions for the owner
+## Step 0's answer (2026-12-09)
 
-1. **Build it (steps 0–3)?** Recommended: yes. *Default if no answer:* not built; a skill stays on while its folder is
-   in `DATA_DIR/skills`.
+A fake model server recorded the skills dsh 0.1.7-rc.2 listed: with `shader-art` moved out, a **new session** in the
+running agent no longer listed it, and listed it again once moved back; a session already open kept the list it began
+with. So a switch stops the agent once it is idle (as a model change does): every chat's next message starts a session
+with the new list, carried over by its recap. The move worked while dsh watched the folder.
+
+## The owner's answer (2026-12-09, 11:09)
+
+Build it: **yes**.

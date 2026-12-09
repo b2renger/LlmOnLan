@@ -1130,6 +1130,47 @@ export default (test) => {
     assert.equal(fs.readFileSync(path.join(legacy, 'agent-page', 'SKILL.md'), 'utf8'), fs.readFileSync(path.join(real, 'agent-page', 'SKILL.md'), 'utf8'));
   });
 
+  test('studio: a skill\'s description is its SKILL.md front matter\'s first sentence, one line or folded (SKILL_SWITCH_PLAN)', () => {
+    assert.equal(S.skillDescription('---\nname: a\ndescription: Builds pages. Then more.\n---\nbody'), 'Builds pages.');
+    assert.equal(S.skillDescription('---\r\nname: a\r\ndescription: >-\r\n  Recreates a clip\r\n  as a shader. More.\r\nlicense: MIT\r\n---'), 'Recreates a clip as a shader.');
+    assert.equal(S.skillDescription('---\nname: a\ndescription: "Quoted, no full stop"\n---'), 'Quoted, no full stop');
+    assert.equal(S.skillDescription('no front matter'), '');
+    assert.equal(S.skillDescription('---\nname: a\n---'), '');
+  });
+
+  test('studio: a skill switched off moves to skills.off whole and back; seeding never brings a bundled one back (SKILL_SWITCH_PLAN)', () => {
+    const data = tmp('skilldata');
+    const bundled = tmp('skillbundled');
+    const stamp = path.join(data, 'lol-studio', 'skills-seeded.json');
+    const put = (root, name, text) => { fs.mkdirSync(path.join(root, name), { recursive: true }); fs.writeFileSync(path.join(root, name, 'SKILL.md'), text); };
+    put(bundled, 'shader-art', '---\nname: shader-art\ndescription: Shaders for a page.\n---');
+    put(bundled, 'ponytail', '---\nname: ponytail\ndescription: Less code.\n---');
+    const dir = path.join(data, 'skills');
+    S.seedSkills(bundled, dir, stamp);
+    put(dir, 'my-quiz', '---\nname: my-quiz\ndescription: A quiz page.\n---');
+    fs.mkdirSync(path.join(dir, 'not-a-skill'));                       // no SKILL.md: not listed
+    const names = (list) => list.map((s) => `${s.name}:${s.on ? 'on' : 'off'}:${s.bundled ? 'b' : 'y'}`).join(' ');
+    assert.equal(names(S.listSkills(data, bundled)), 'my-quiz:on:y ponytail:on:b shader-art:on:b');
+    // An edit of the person's, then off: the folder moves whole, edit included.
+    fs.appendFileSync(path.join(dir, 'shader-art', 'SKILL.md'), '\nmy rule');
+    assert.deepEqual(S.moveSkill(data, 'shader-art', false), { ok: true });
+    assert.ok(!fs.existsSync(path.join(dir, 'shader-art')) && fs.readFileSync(path.join(data, 'skills.off', 'shader-art', 'SKILL.md'), 'utf8').endsWith('my rule'));
+    assert.equal(S.listSkills(data, bundled).find((s) => s.name === 'shader-art').on, false);
+    // The next agent start seeds the bundled skills: one switched off stays off.
+    S.seedSkills(bundled, dir, stamp);
+    assert.ok(!fs.existsSync(path.join(dir, 'shader-art')), 'not copied back while it is off');
+    // Refusals: a path, a parent, a name that is nowhere, and twice off.
+    for (const bad of ['../x', 'a/b', '..', '', 'a\\b']) assert.equal(S.moveSkill(data, bad, false).code, 'E_ARGS', `refused: ${JSON.stringify(bad)}`);
+    assert.equal(S.moveSkill(data, 'nothing-here', false).code, 'E_SKILL');
+    assert.equal(S.moveSkill(data, 'shader-art', false).code, 'E_SKILL', 'already off');
+    // On again: back, edit and all; a folder by that name in both places is refused, never overwritten.
+    assert.deepEqual(S.moveSkill(data, 'shader-art', true), { ok: true });
+    assert.ok(fs.readFileSync(path.join(dir, 'shader-art', 'SKILL.md'), 'utf8').endsWith('my rule'));
+    put(path.join(data, 'skills.off'), 'ponytail', 'another copy');
+    assert.equal(S.moveSkill(data, 'ponytail', false).code, 'E_SKILL', 'both places: refused');
+    assert.equal(fs.readFileSync(path.join(dir, 'ponytail', 'SKILL.md'), 'utf8'), '---\nname: ponytail\ndescription: Less code.\n---', 'nothing overwritten');
+  });
+
   test('cleanup: the folders this file made', () => {
     for (const d of tmpMade.splice(0)) { try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch { /* a file still held: left */ } }
   });

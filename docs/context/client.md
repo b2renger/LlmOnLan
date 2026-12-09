@@ -71,7 +71,10 @@
   `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`; the
   **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, not released yet: Fit or six screens and Custom, the frame at
   that size in CSS pixels with no border, scaled down to fit, `projects/preview-sizes.mjs`, kept per project while the
-  app runs; Annotate's sentence then names the size), no shell/web/subagents, no DeepSeek cloud row,
+  app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, not released yet: the
+  panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
+  off moves the folder to `skills.off` and `seedSkills` skips a bundled one there, the agent stops when idle so each
+  chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents, no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook

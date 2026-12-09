@@ -47,6 +47,17 @@ registerStrings('project', {
   annotCancel: 'Cancel',
   annotSentence: 'The marked screenshot of the page is {path}; the red marks show what to change; read it with read_image. The page is {page}.',
   annotSeen: 'It was seen at {w} × {h} ({name}).',
+  // SKILL_SWITCH_PLAN: the coding agent's skills, each with a switch (ui/project-panel.mjs, studio.ts moveSkill).
+  skills: 'Skills…',
+  tipSkills: 'The coding agent’s skills: turn one off or on, or add your own.',
+  skillsIntro: 'The coding agent uses a skill when your request matches it. Off: it is left out of every new reply (its folder waits in skills.off, with any change you made). To add a skill, put its folder (with its SKILL.md) in the skills folder.',
+  skillBundled: 'comes with LlmOnLan',
+  skillYours: 'yours',
+  skillOnNow: '{name} is on: the next message in any chat can use it.',
+  skillOffNow: '{name} is off: the next message in any chat goes without it.',
+  skillsFailed: 'The skills could not be read.',
+  skillsOpen: 'Open skills folder',
+  tipSkillsOpen: 'The folder on this computer that holds your skills (one folder per skill, each with its SKILL.md).',
   // PREVIEW_SIZES_PLAN (projects/preview-sizes.mjs): the Preview at a screen's size.
   sizeLabel: 'Screen size',
   size_fit: 'Fit',

@@ -322,6 +322,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-09, the chat (11:09).** **"yes build the skill switch"**: [SKILL_SWITCH_PLAN](../plans/SKILL_SWITCH_PLAN.md)
+  approved. (11:08: the filliptm Qwen4 repository asked about again; answered from TOOL_UPDATES_2026-12-09.)
 - **2026-12-09, the chat (10:50).** **"1 yes 2 the six 3 yes"**: [PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md)
   approved, with the six sizes it lists; a plan for an on/off switch per skill in the Project panel, yes (a plan
   first). And: **"I want you to clean up the human_tests"**; "Did you check vllm for qwen4? I found this:

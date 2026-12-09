@@ -40,6 +40,9 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   step budget 8,192 → 24,576 (a 32 KB page in one `write` was cut at max-tokens 3 of 3; done 3 of 3 at 24,576; a
   three-turn thread crossed dsh's compaction and wrote again); **no meter in a project chat** (a farm change showed
   "~0 / 65.5k" there; `k35`). Test build 0.2.27+n30.2, HUMAN_TESTS T7.
+- **The Preview at a screen's size** ([PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md), approved and built
+  2026-12-09; `k36`) and **a switch per skill** ([SKILL_SWITCH_PLAN](../plans/SKILL_SWITCH_PLAN.md), approved and built
+  the same day; `k37`). HUMAN_TESTS T9 and T10.
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10

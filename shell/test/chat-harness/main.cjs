@@ -294,6 +294,9 @@ function wireStudio() {
         return captureSelf(e.sender, rect, { width, height });
     });
     ipcMain.handle('lol:studio:stop', () => studio.stop());
+    ipcMain.handle('lol:studio:skills', () => studio.skills());
+    ipcMain.handle('lol:studio:skill-switch', (_e, name, on) => (typeof name === 'string' && typeof on === 'boolean' ? studio.switchSkill(name, on) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
+    ipcMain.handle('lol:studio:skills-open', () => ({ ok: true }));   // the harness opens no folder on screen
     ipcMain.handle('lol:studio:status', () => studio.status());
     ipcMain.handle('lol:studio:serve', (_e, id) => (typeof id === 'string' ? studio.serve(id) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:install', () => ({ ok: false, code: 'E_RUNTIME', message: 'the harness downloads nothing' }));

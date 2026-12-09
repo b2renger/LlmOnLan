@@ -84,7 +84,7 @@ export default [
             // The Home boxes (docs/HOME_ASSISTANT.md, 2026-10-09): the four of the real preload's `home` methods the Computer uses.
             h.eq(shape.home, ['read', 'entities', 'actions', 'command'], 'window.lol.home is not the method set the Computer uses');
             // `capture` (VIBE_ANNOTATE, 2026-12-01): the Preview with its marks, pictured by main (src/main/capture.ts).
-            h.eq(shape.studio, ['prompt', 'stop', 'status', 'serve', 'share', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
+            h.eq(shape.studio, ['prompt', 'stop', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
             h.eq(shape.debugLog, ['start', 'append', 'stop', 'mark', 'reveal', 'status'], 'window.lol.debugLog is not the real preload method set');
             h.eq(shape.projects, [
                 'root', 'list', 'create', 'meta', 'update', 'forget', 'listFiles', 'read', 'readBinary',

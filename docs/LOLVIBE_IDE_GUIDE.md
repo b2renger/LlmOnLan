@@ -176,7 +176,7 @@ going until done** work as for one you typed.
 | **History** | every reply that changed a file, and every Save, newest first. Pick one to see what it changed. **Go back to this version** makes the files what they were then — as a new step, so you can come back again. |
 
 Buttons on top: **Other project** (tie the chat to another one), **Open folder**, **Open in browser** (the page in
-your usual browser, on this computer only), **Share on the LAN** (below).
+your usual browser, on this computer only), **Share on the LAN** (below), **Skills…** (below).
 
 ### A map of the project (graphify)
 
@@ -196,6 +196,18 @@ the **Preview**. The constants at the top of the shader (speed, colours, scale) 
 shader does not compile, the page stays black and shows the error **in red**, with the line it points at: paste it to
 the agent.
 (The skill is adapted from [shader-skills](https://github.com/gokayfem/shader-skills), MIT.)
+
+### Skills: on, off, and your own
+
+*In the next client after v0.2.27.* A skill is a set of instructions the coding agent follows when your request
+matches it (`shader-art` for a shader, `graphify` for a map of the project). **Skills…** in the Project panel lists
+them, each with what it is for, *comes with LlmOnLan* or *yours*, and a switch.
+- **Off:** the agent goes without it from the next message, in every chat. Its folder waits in `skills.off`, beside
+  your skills folder, with any change you made; a new version of LlmOnLan does not switch it back on. **On** brings it
+  back. A switch waits while the agent is working.
+- **Your own:** **Open skills folder**, put the skill's folder there (a folder with its `SKILL.md`, the format Claude
+  Code and other agents use), then open **Skills…** again. It works from your next message. Read a skill before you add
+  it: the agent follows what it says, inside your project.
 
 ### When the page has errors
 

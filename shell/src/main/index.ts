@@ -901,6 +901,15 @@ function registerIpc(): void {
         return captureSelf(e.sender, rect, { width, height });
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
+    // SKILL_SWITCH_PLAN: the skills, a switch by name (never a path: studio.ts moveSkill checks it), the folder opened.
+    ipcMain.handle('lol:studio:skills', () => studio().skills());
+    ipcMain.handle('lol:studio:skill-switch', (_e, name: unknown, on: unknown) => (isStr(name) && typeof on === 'boolean' ? studio().switchSkill(name, on) : badStudio));
+    ipcMain.handle('lol:studio:skills-open', async () => {
+        const dir = path.join(resolveDataDir(), 'skills');
+        fs.mkdirSync(dir, { recursive: true });
+        const problem = await shell.openPath(dir);
+        return problem ? { ok: false, code: 'E_SKILL', message: problem } : { ok: true };
+    });
     ipcMain.handle('lol:studio:status', () => studio().status());
     ipcMain.handle('lol:studio:serve', (_e, id: unknown) => (isStr(id) ? studio().serve(id) : badStudio));
     // Share a project on the LAN: a person's toggle, off by default, forgotten at restart (owner, 2026-09-28).

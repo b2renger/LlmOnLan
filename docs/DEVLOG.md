@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (11:09–11:25, by day) — SKILL_SWITCH_PLAN built: a switch per skill in the Project panel; the size menu's controls hidden before a page
+
+- **The owner, 11:09:** "yes build the skill switch" (11:08, the filliptm repository asked about again: answered from
+  TOOL_UPDATES_2026-12-09).
+- **Step 0** (a fake OpenAI-style server recording the skills dsh lists, the real dsh 0.1.7-rc.2 installed with the
+  client, scratch data): `shader-art` moved out of the skills folder → a **new session** in the running agent no longer
+  lists it; back → listed again; a session already open keeps the list it began with. The rename worked while dsh
+  watched the folder. So a switch stops the agent when idle (as a model change does).
+- **Built:** `studio.ts` `skillDescription` (the front matter's first sentence, folded `>-` too), `listSkills`,
+  `moveSkill` (a plain name only; never over a folder already there), `seedSkills` skips a bundled skill in
+  `skills.off`; the studio's `skills()` and `switchSkill()` (refused during a turn or a start; then `stopRuntime`);
+  IPC `lol:studio:skills`, `skill-switch` (name and boolean checked), `skills-open` (`shell.openPath` on
+  `DATA_DIR/skills`); preload, the panel's door (`projects/bridge.mjs`), the harness's copies. The panel: **Skills…**
+  beside *Schedule…*, a box with each skill's name, *comes with LlmOnLan* or *yours*, its description and a switch,
+  and **Open skills folder**.
+- **Found on the way** (k37's screenshot): this morning's size menu showed Custom's two boxes and ⟲ beside *Fit* in a
+  project with no page yet (`applySize` ran only when a frame mounted; in test build 0.2.27+n30.3). Now the size
+  controls show with the page, as Annotate does; `k36` checks none shows before a page.
+- **Tests:** `studio.test.mjs` +2 (the description, the move and the seeding: off stays off across a seed, an edit goes
+  with the folder, `../x`, `a/b`, `..`, a backslash refused, never overwrites); `k37` (the four bundled skills listed
+  with their descriptions, `shader-art` off, an agent start keeps it off, on again). `test:chat` 2072, lint 0; `k24`'s
+  Annotate, `k36`, `k37` pass. Guide (*Skills: on, off, and your own*), `context/client.md`.
+- **The whole harness:** 435 passed, 2 failed, both from today: `h0-no-real-lol` pins the real preload's calls by hand
+  (the three skill calls added in the same order), and `k36` read the page's first report, 0 × 0, sent before the frame
+  was laid out (it now waits for a laid-out size). Both rerun: pass.
+
 ## 2026-12-09 (10:50–11:00, by day) — PREVIEW_SIZES_PLAN built: LOL Vibe's Preview at a screen's size; HUMAN_TESTS cleaned up; the Qwen4 watch
 
 - **The owner, 10:50:** "1 yes 2 the six 3 yes" (DECISIONS), HUMAN_TESTS to clean up, and Qwen4. HUMAN_TESTS now holds

@@ -310,7 +310,54 @@ function createPanel(host, app) {
     setUseComputer(projectId, !useComputer(projectId));
     paintComputer();
   }, t('project.tipUseComputer'));
-  bar.append(nameEl, other, folder, browser, shareBtn, keepBtn, compBtn, schedBtn);
+  // SKILL_SWITCH_PLAN (owner, 2026-12-09): the coding agent's skills, each with a switch; a box under the bar, like the
+  // schedule's. Off moves the skill's folder to DATA_DIR/skills.off (studio.ts moveSkill); the agent then stops when idle,
+  // so each chat's next message starts with the new list.
+  const skillsBtn = button(t('project.skills'), 'chat-proj-skills-btn', () => {
+    skillsBox.hidden = !skillsBox.hidden;
+    if (!skillsBox.hidden) void loadSkills();
+  }, t('project.tipSkills'));
+  bar.append(nameEl, other, folder, browser, shareBtn, keepBtn, compBtn, schedBtn, skillsBtn);
+  const skillsBox = make('div', 'chat-proj-skills-box');
+  skillsBox.hidden = true;
+  const skillsList = make('ul', 'chat-proj-skills');
+  skillsList.setAttribute('aria-label', t('project.skills'));
+  const skillsNote = make('p', 'chat-proj-note chat-proj-skills-note');
+  skillsNote.setAttribute('role', 'status');
+  const skillsOpen = button(t('project.skillsOpen'), 'chat-proj-skills-open', () => {
+    if (door && typeof door.openSkills === 'function') void Promise.resolve(door.openSkills()).then((r) => { if (r && r.ok === false) skillsNote.textContent = String(r.message || ''); });
+  }, t('project.tipSkillsOpen'));
+  skillsBox.append(make('p', 'chat-proj-note', t('project.skillsIntro')), skillsList, skillsNote, skillsOpen);
+  /** @param {any[]} list */
+  const paintSkills = (list) => {
+    skillsList.replaceChildren(...list.map((/** @type {any} */ s) => {
+      const li = make('li', 'chat-proj-skill');
+      const row = make('label', 'chat-proj-skill-row');
+      const box = /** @type {HTMLInputElement} */ (make('input', 'chat-proj-skill-on'));
+      box.type = 'checkbox';
+      box.checked = !!s.on;
+      box.dataset.skill = String(s.name);
+      box.addEventListener('change', async () => {
+        if (!door || typeof door.switchSkill !== 'function') return;
+        const want = box.checked;
+        for (const b of /** @type {HTMLInputElement[]} */ (Array.from(skillsList.querySelectorAll('input')))) b.disabled = true;
+        const r = await door.switchSkill(String(s.name), want);
+        if (r && r.ok) { paintSkills(r.skills || []); skillsNote.textContent = want ? t('project.skillOnNow', { name: s.name }) : t('project.skillOffNow', { name: s.name }); return; }
+        skillsNote.textContent = String((r && r.message) || t('project.skillsFailed'));
+        void loadSkills();
+      });
+      row.append(box, make('span', 'chat-proj-skill-name', String(s.name)), make('span', 'chat-proj-skill-kind', s.bundled ? t('project.skillBundled') : t('project.skillYours')));
+      li.append(row);
+      if (s.description) li.append(make('span', 'chat-proj-skill-desc', String(s.description)));
+      return li;
+    }));
+  };
+  async function loadSkills() {
+    if (!door || typeof door.skills !== 'function') { skillsNote.textContent = t('project.noApp'); return; }
+    const r = await door.skills();
+    if (r && r.ok) paintSkills(r.skills || []);
+    else skillsNote.textContent = String((r && r.message) || t('project.skillsFailed'));
+  }
   const shareNote = make('p', 'chat-proj-note chat-proj-share-note');
   shareNote.setAttribute('role', 'status');
   const keepNote = make('p', 'chat-proj-note chat-proj-keep-note');
@@ -390,6 +437,8 @@ function createPanel(host, app) {
   const sizeTurn = button('⟲', 'chat-proj-size-turn', () => { const c = choiceOf(); sizeChoice.set(projectId, { ...c, turned: !c.turned }); applySize(); }, t('project.sizeTurn'));
   sizeTurn.setAttribute('aria-label', t('project.sizeTurn'));
   const sizeShown = make('span', 'chat-proj-size-shown');
+  // Shown with the page, as Annotate is: nothing to size before there is a page (mountFrame, unmountFrame).
+  sizeSelect.hidden = true; sizeW.hidden = true; sizeH.hidden = true; sizeTurn.hidden = true;
   /** @type {Map<string, {id: string, w?: number, h?: number, turned?: boolean}>} */ const sizeChoice = new Map();
   const choiceOf = () => sizeChoice.get(projectId) || { id: 'fit' };
   sizeSelect.addEventListener('change', () => { sizeChoice.set(projectId, { ...choiceOf(), id: sizeSelect.value }); applySize(); });
@@ -491,7 +540,7 @@ function createPanel(host, app) {
   let picked = '';
   view.append(tabs, panePreview, paneCode, paneChanges, paneHistory);
   cols.append(fileList, view);
-  main.append(bar, shareNote, keepNote, compNote, schedBox, model, cols);
+  main.append(bar, shareNote, keepNote, compNote, schedBox, skillsBox, model, cols);
   root.append(empty, main);
 
   // ---- behaviour -----------------------------------------------------------------------------------
@@ -716,6 +765,8 @@ function createPanel(host, app) {
   function unmountFrame() {
     closeAnnotate();
     annotate.hidden = true;
+    sizeSelect.hidden = true; sizeW.hidden = true; sizeH.hidden = true; sizeTurn.hidden = true;
+    sizeShown.textContent = '';
     frameWrap.hidden = true;
     if (frame) { frame.remove(); frame = null; }
     if (graphLive) { graphLive.stop(); graphLive = null; }
@@ -772,6 +823,7 @@ function createPanel(host, app) {
     frameWrap.prepend(frame);
     frameWrap.hidden = false;
     annotate.hidden = false;
+    sizeSelect.hidden = false;
     applySize();
   }
 

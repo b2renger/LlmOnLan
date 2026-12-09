@@ -245,6 +245,10 @@ export function studioDoor() {
     // Optional, like install: an older shell cannot share on the LAN.
     share: (projectId, on) => (typeof api.share === 'function' ? call('share', [String(projectId), !!on])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot share a project on the LAN' })),
+    // Optional too: the coding agent's skills, each with a switch (SKILL_SWITCH_PLAN, studio.ts listSkills/moveSkill).
+    skills: () => (typeof api.skills === 'function' ? call('skills', []) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot list the skills' })),
+    switchSkill: (name, on) => (typeof api.switchSkill === 'function' ? call('switchSkill', [String(name), !!on]) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot switch a skill' })),
+    openSkills: () => (typeof api.openSkills === 'function' ? call('openSkills', []) : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot open the skills folder' })),
     // Optional too: the project's history (src/main/projectGit.ts).
     history: (projectId) => opt('history', [String(projectId)]),
     changes: (projectId, oid) => opt('changes', [String(projectId), String(oid)]),

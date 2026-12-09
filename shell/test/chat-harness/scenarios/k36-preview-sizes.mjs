@@ -40,10 +40,13 @@ export default [
                 return true;
             });
             await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId ? s : null; }, { timeout: 15000 });
+            // No page yet: nothing of the size menu shows (a test build showed Custom's boxes beside Fit, 2026-12-09).
+            const early = await h.eval(() => Array.from(document.querySelectorAll('#lolchat .chat-proj-size, #lolchat .chat-proj-size-side, #lolchat .chat-proj-size-turn')).filter((e) => /** @type {HTMLElement} */ (e).offsetParent !== null).length);
+            h.eq(early, 0, 'no size controls before there is a page');
             await send(h, `write index.html: ${PAGE}`);
             await h.waitFor(() => { const r = document.querySelector('#lolchat .chat-msg.assistant'); return r && r.getAttribute('data-status') === 'done' ? true : null; }, { timeout: 20000 });
-            await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-frame') && /** @type {any} */ (window).__lolSizes.length ? true : null), { timeout: 15000 });
-            const fit0 = await h.eval(() => { const a = /** @type {any} */ (window).__lolSizes; return a[a.length - 1]; });
+            // The page's first report can come before the frame is laid out (0 × 0): wait for its laid-out size.
+            const fit0 = await h.waitFor(() => { const a = /** @type {any} */ (window).__lolSizes; const x = a[a.length - 1]; return document.querySelector('#lolchat .chat-proj-frame') && x && x[0] > 0 && x[1] > 0 ? x : null; }, { timeout: 15000 });
             h.assert(fit0[0] > 390, `Fit: the panel's own width (${fit0})`);
 
             const pick = (/** @type {string} */ id) => h.eval((v) => { const s = /** @type {HTMLSelectElement} */ (document.querySelector('#lolchat .chat-proj-size')); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); return true; }, id);

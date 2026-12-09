@@ -26,7 +26,7 @@ import type { PageCheck } from './pageCheck';
 /** The pinned upstream (the runtime download fetches exactly this; see docs/plans/IDE_PLAN.md §3.5). */
 export const DSH_VERSION = '0.1.7-rc.2';
 
-export type StudioErrCode = 'E_ARGS' | 'E_FARM' | 'E_RUNTIME' | 'E_PROJECT' | 'E_BUSY' | 'E_START' | 'E_STOPPED';
+export type StudioErrCode = 'E_ARGS' | 'E_FARM' | 'E_RUNTIME' | 'E_PROJECT' | 'E_BUSY' | 'E_START' | 'E_STOPPED' | 'E_SKILL';
 export type StudioErr = { ok: false; code: StudioErrCode; message: string };
 const err = (code: StudioErrCode, message: string): StudioErr => ({ ok: false, code, message });
 
@@ -125,6 +125,71 @@ export function pruneAttachments(home: string, now = Date.now(), days = SESSION_
         try { if (fs.readdirSync(sdir).length === 0) fs.rmdirSync(sdir); } catch { /* not empty, or in use */ }
     }
     return gone;
+}
+
+/**
+ * SKILL_SWITCH_PLAN (approved 2026-12-09): a skill switched off waits in DATA_DIR/skills.off, beside DATA_DIR/skills,
+ * which is the only folder dsh is given. dsh 0.1.7-rc.2's skill-filesystem has no per-skill option; it watches its
+ * folder, and a new session lists what is there (an open one keeps the list it began with: step 0, 2026-12-09).
+ */
+export const SKILLS_OFF = 'skills.off';
+const SKILL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+export interface SkillInfo { name: string; description: string; on: boolean; bundled: boolean }
+
+/** PURE: the first sentence of a SKILL.md's front-matter `description` (one line, or YAML's folded `>-` block). */
+export function skillDescription(text: string): string {
+    const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(text || ''));
+    if (!fm) return '';
+    const lines = fm[1].split(/\r?\n/);
+    const at = lines.findIndex((l) => /^description\s*:/.test(l));
+    if (at < 0) return '';
+    let v = lines[at].replace(/^description\s*:\s*/, '').trim();
+    if (/^[>|][+-]?$/.test(v) || v === '') {
+        const more: string[] = [];
+        for (const l of lines.slice(at + 1)) { if (!/^\s+\S/.test(l)) break; more.push(l.trim()); }
+        v = more.join(' ');
+    }
+    v = v.replace(/^["']|["']$/g, '');
+    const first = /^(.+?[.!?])(\s|$)/.exec(v);
+    const s = (first ? first[1] : v).trim();
+    return s.length > 240 ? s.slice(0, 239) + '…' : s;
+}
+
+/** The skills a person has, on and off, by name; `bundled` for the ones LlmOnLan ships. A folder without a SKILL.md is
+ * not a skill. A name in both folders shows as on (the one dsh sees). */
+export function listSkills(dataDir: string, bundledDir?: string): SkillInfo[] {
+    let shipped: string[] = [];
+    try { if (bundledDir) shipped = fs.readdirSync(bundledDir); } catch { /* none */ }
+    const out: SkillInfo[] = [];
+    for (const [dir, on] of [[path.join(dataDir, 'skills'), true], [path.join(dataDir, SKILLS_OFF), false]] as [string, boolean][]) {
+        let names: string[] = [];
+        try { names = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); } catch { /* none */ }
+        for (const name of names) {
+            if (out.some((s) => s.name === name)) continue;
+            let text = '';
+            try { text = fs.readFileSync(path.join(dir, name, 'SKILL.md'), 'utf8'); } catch { continue; }
+            out.push({ name, description: skillDescription(text), on, bundled: shipped.includes(name) });
+        }
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Switch a skill: its folder moves between DATA_DIR/skills and DATA_DIR/skills.off, whole (a person's edits go with
+ * it). Only a plain name (no path, no `..`); never over a folder already there. */
+export function moveSkill(dataDir: string, name: unknown, on: boolean): { ok: true } | StudioErr {
+    if (typeof name !== 'string' || !SKILL_NAME.test(name) || name.includes('..')) return err('E_ARGS', 'not a skill name');
+    const onDir = path.join(dataDir, 'skills', name);
+    const offDir = path.join(dataDir, SKILLS_OFF, name);
+    const [from, to] = on ? [offDir, onDir] : [onDir, offDir];
+    if (!fs.existsSync(path.join(from, 'SKILL.md'))) return err('E_SKILL', on ? `The skill ${name} is not switched off.` : `There is no skill ${name} switched on.`);
+    if (fs.existsSync(to)) return err('E_SKILL', `A folder ${name} is in both skills folders: keep one (Open skills folder).`);
+    try {
+        fs.mkdirSync(path.dirname(to), { recursive: true });
+        fs.renameSync(from, to);
+    } catch (e) {
+        return err('E_SKILL', `The skill ${name} could not be moved: ${(e as Error).message}`);
+    }
+    return { ok: true };
 }
 
 /** The picture types dsh 0.1.7-rc.2's `session/prompt` takes inline (SdkEncodedImageBlock). */
@@ -799,6 +864,23 @@ export function createStudio(deps: StudioDeps) {
             return { ok: true };
         },
 
+        /** SKILL_SWITCH_PLAN: the skills, on and off (the bundled ones copied in first, as an agent start does). */
+        skills(): { ok: true; skills: SkillInfo[] } {
+            try { seed(); } catch { /* listed as they are */ }
+            return { ok: true, skills: listSkills(deps.dataDir(), deps.seedSkills) };
+        },
+
+        /** Switch a skill on or off. Never during a turn or a start; then the agent stops when idle, so every chat's next
+         * message starts a session with the new list (an open session keeps the one it began with: step 0). */
+        async switchSkill(name: unknown, on: boolean): Promise<{ ok: true; skills: SkillInfo[] } | StudioErr> {
+            if (turn || starting) return err('E_BUSY', 'The coding agent is working: switch the skill when its reply is done.');
+            try { seed(); } catch { /* the move below says what is wrong */ }
+            const r = moveSkill(deps.dataDir(), name, on === true);
+            if (r.ok !== true) return r;
+            if (rt) await stopRuntime();
+            return { ok: true, skills: listSkills(deps.dataDir(), deps.seedSkills) };
+        },
+
         status(): { ok: true; installed: boolean; running: boolean; version: string; computer: boolean } {
             return { ok: true, installed: !!deps.runtime(), running: !!turn, version: DSH_VERSION, computer: !!(deps.computer && deps.computer()) };
         },
@@ -1165,7 +1247,10 @@ export function seedSkills(bundled: string, dir: string, stampFile: string): voi
     let stamps: Record<string, string> = {};
     try { stamps = JSON.parse(fs.readFileSync(stampFile, 'utf8')) || {}; } catch { /* none yet */ }
     const before = JSON.stringify(stamps);
+    const off = path.join(path.dirname(dir), SKILLS_OFF);
     for (const name of fs.readdirSync(bundled)) {
+        // SKILL_SWITCH_PLAN: a bundled skill the person switched off stays off (its folder waits in skills.off).
+        if (fs.existsSync(path.join(off, name))) continue;
         const from = path.join(bundled, name);
         const to = path.join(dir, name);
         const now = treeHash(from);
