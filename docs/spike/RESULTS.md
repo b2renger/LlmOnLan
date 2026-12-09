@@ -899,6 +899,28 @@ thread. The ceiling: the bench always clicks.
 Kept by its rule (at least half of the failed pages draw after one click; none that drew was touched). A clean run is
 not a good picture: one sunset ran without an error and drew nearly black.
 
+## LOL Vibe's coding agent: the step budget for a page written anew (Qwen3.6, 2026-12-09)
+
+The owner's *"add a debug UI that can be hidden so I can tweak the parameters"* stopped twice at **max-tokens** on
+their own page. Reproduced on production's Qwen3.6 (a scratch farm routed to it), with the client's own agent code
+(`shell/build/main/studio.js`), on a 32 KB gallery page with a shader background (`docs/spike/ide/tasks/t15-…`,
+`t16-…`). A step's budget covers its thinking and its tool call's arguments, so a whole file written in one `write`
+needs about the file's size in tokens.
+
+| Task, budget a step | Runs | Ended | The largest step |
+|---|---|---|---|
+| t15 (the owner's words), 8192 | 3 | 3 done, 3 pass (all small edits) | 2.5k |
+| t15, 32768 | 3 | 3 done, 2 pass; 2 of 3 fell back to a whole-file `write` after failed edits | 14.7k, 15.0k |
+| t16 (the same, written anew in one go), 8192 | 3 | **3 max-tokens**, the page untouched | 8192 (cut) |
+| t16, 32768 | 3 | 3 done, 3 pass | 15.4–15.9k |
+| t16, 24576 | 3 | 3 done, 3 pass | up to 15.9k |
+| one thread: t15, t16, another rewrite; 24576 | 1 | 3 turns done, page passes; dsh compacted once (48k → 19k) before the third write; 20 requests, all 200 | 15.6k |
+
+**Chosen: 24576** (`projects/models.mjs`). dsh compacts at `window − budget − 4096`: on a 64k seat, 52.4k at 8192,
+36.9k at 24576, 28.7k at 32768. After a 32 KB page is read the input is 20–27k, so 32768 would compact in the middle
+of the edits (turn 1 of the long thread reached 32.8k); 24576 leaves room for a read and a few edits, and the write
+fits with about 8k spare. A page much over 45 KB written in one step would still not fit.
+
 ## The quality gate (28 items)
 
 | | code | exact | tool | total | completion tokens | wall |

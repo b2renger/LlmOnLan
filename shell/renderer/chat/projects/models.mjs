@@ -14,10 +14,14 @@ const KNOWN = [
   // Gemma 4 26B, the farm's coding model since 2026-11-09: two of its passing runs needed most of 32,768 (RESULTS "Model trials").
   { re: /^gemma[ -]?4[ :-]?26b/i, edits: 'good', maxTokens: 32768, measured: '12/15 agent tasks, 2026-11-06' },
   { re: /^gemma4/i, edits: 'weak', maxTokens: 4096, measured: '1/3 edits: it thinks itself out of budget, 2026-09-28' },
-  // The farm's vLLM default, as its list names it ("Qwen3.6 35B-A3B · NVFP4"): never near 8192 a reply (DEVLOG 2026-10-23).
+  // The farm's vLLM default, as its list names it ("Qwen3.6 35B-A3B · NVFP4"). 8192 held on the five small bench tasks
+  // (2026-10-23), but a page written anew in one step does not fit: the owner's debug panel stopped twice at max-tokens
+  // (2026-12-09), and on a 32 KB page the write step took 15.4–15.9k (t16: 3 of 3 cut at 8192, 3 of 3 done at 32768).
+  // 24576, not 32768: dsh compacts at W − out − 4096, so on a 64k seat 36.9k stays for the page read and a failed edit or
+  // two (32768 would leave 28.7k, about 8k past one read; DEVLOG 2026-12-09).
   // `tried`: the panel's line for a model measured but mixed (review 2026-11-15, M3). Still `unknown`, never `good`: pickEditor
   // must keep giving way to Gemma 4 26B where the farm serves both.
-  { re: /^qwen3\.6/i, edits: 'unknown', maxTokens: 8192, measured: '15 agent tasks, none cut at 8192, 2026-10-23',
+  { re: /^qwen3\.6/i, edits: 'unknown', maxTokens: 24576, measured: 'a 32 KB page written anew in one step: 3 of 3 cut at 8192, done at 24576, 2026-12-09',
     tried: '3 of 5 tasks on 15 November (10–11 of 15 before)' },
 ];
 /** A model no one has measured, on a farm that does not say how long a reply may be. */

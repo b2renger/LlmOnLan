@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (10:00–10:27, by day) — The coding agent's max-tokens on a page written anew: reproduced, Qwen3.6's step budget 8192 → 24576
+
+- **The owner's report:** *"add a debug UI that can be hidden…"* on their page (a gallery with a shader) stopped twice at
+  *max-tokens*; the model had decided to write the whole file anew after edits went wrong.
+- **Reproduced** with two bench tasks on a 32 KB seed page like theirs (`docs/spike/ide/tasks/t15-debug-panel-big-page`,
+  the owner's words; `t16-rewrite-big-page`, the same as one `write`), production's Qwen3.6 through a scratch farm,
+  the client's own `studio.js`: at 8192 a step (Qwen3.6's profile), `t16` ended at max-tokens 3 of 3, its write step cut
+  at exactly 8192, the page untouched; at 32768, 3 of 3 done, the write step 15.4–15.9k. `t15` passed at 8192 (the model
+  kept to small edits); at 32768, 2 of 3 runs fell back to a whole-file write after failed edits (*"old_string was not
+  found"*), 14.7k and 15.0k: the owner's path.
+- **The fix:** `projects/models.mjs` Qwen3.6 `maxTokens: 24576` (the advisor's call over 32768: dsh compacts at
+  W − out − 4096, and after the page is read the input is already 20–27k). Checked: `t16` at 24576, 3 of 3 done and
+  passing; one thread of three turns (the request, a rewrite, another rewrite) crossed the compaction line (48k → 19k)
+  and wrote again; 20 requests, all answered 200 (no prompt + max_tokens over the 64k window). RESULTS ▸ *the step
+  budget*. `agent.test.mjs` pins 24576; `context/client.md` says it. `test:chat` 2066, lint 0.
+- Scratch farm, relays and fake Ollama stopped by PID; the live farm unchanged (0.0.62, healthy).
+
 ## 2026-12-09 (09:57–10:12, by day) — The owner's tests on 0.2.27+n30; the meter shown in a project chat, fixed
 
 - **The owner's tests:** T3 (pictures) OK; T1 (the SVG tracer) OK now that the farm started again with the switch on;
@@ -16,7 +33,7 @@ commit so the history records that a feature was tested + documented before it w
   code a shutdown leaves; the Farm app has no entry in `HKCU\…\Run`, so it did not come back: no farm until the owner
   opened it this morning). HUMAN_TESTS ▸ *Later* M1 is that case.
 - **"A few issues with context token size"** (two screenshots of a project chat): the agent stopped twice at
-  *max-tokens* rewriting a whole page (next entry), and the meter beside Send read *~0 / 65.5k* with its card
+  *max-tokens* rewriting a whole page (the entry above), and the meter beside Send read *~0 / 65.5k* with its card
   *"Prompt total 0 … Every turn of this chat fits"*. A project chat's meter is meant to be hidden (the agent keeps its
   own context; app/context.mjs since 2026-09-28), but `FARM_CHANGE` repainted it with `meter.setCaps()`, whose
   `render()` showed it whenever a farm was present; the re-hide ran only in `recompute`, i.e. when the budget changed.

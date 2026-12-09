@@ -227,7 +227,7 @@ export default (test) => {
     assert.equal(profileFor('brand-new:7b', null).maxTokens, 8192, 'a farm that does not say (farm-v0.0.49 and older)');
     assert.equal(profileFor('brand-new:7b', 4096).maxTokens, 8192, 'never less than the default');
     assert.equal(profileFor('Qwen3.8 27B · NVFP4', 32768).maxTokens, 8192, 'measured: its own');
-    assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4', 32768).maxTokens, 8192, 'the vLLM default, measured never near 8192');
+    assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4', 32768).maxTokens, 24576, 'the vLLM default: a 32 KB page written in one step needs 15.9k (2026-12-09)');
     assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4').edits, 'unknown', 'not measured on edits');
     assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4').tried, '3 of 5 tasks on 15 November (10–11 of 15 before)', 'the panel says it was tried (review M3)');
     assert.equal(pickEditor('Qwen3.6 35B-A3B · NVFP4', [{ id: 'Qwen3.6 35B-A3B · NVFP4' }, { id: 'Gemma 4 26B-A4B · NVFP4' }], false), 'Gemma 4 26B-A4B · NVFP4', 'tried is not good: Gemma 4 26B stays the coding model');

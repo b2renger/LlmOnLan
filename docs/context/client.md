@@ -144,6 +144,9 @@
   lowered on small windows so dsh can still compact (`studio.ts` `agentMaxTokens`); a model `projects/models.mjs` has no
   profile of asks for the farm's reply limit (`backend.replyTokens`, 32768 by default; branch `presets`, 2026-10-27:
   every model is called `assistant`, so a heavy thinker like Flint was cut at 8192), shrunk the same way on a small window;
+  Qwen3.6, the farm's default, asks 24,576 a step (2026-12-09, not released yet: a 32 KB page written anew in one step
+  took about 16k, and at 8192 it stopped at max-tokens, the owner's report; 24,576 keeps dsh's compaction at 36.9k on a
+  64k seat);
   the goal plugins stay OFF otherwise. **On a schedule** (same day, `renderer/chat/projects/schedule.mjs`): a person's per-project
   form — every N ≥ 5 min or each day at HH:MM, and a message — sent by the app itself (marked ⏰) into the chat it was set
   from, only while the app is open, forgotten at restart, skipped while a reply runs (dsh's own scheduler needs its web host). **Use the Computer** (same

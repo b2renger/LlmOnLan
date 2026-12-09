@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class trip gallery</title>
+<style>
+  :root { --bg: #0a0d18; --fg: #eef1f8; --muted: #9aa3b8; --card: rgba(16, 20, 36, 0.78); --accent: #f2cc8f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  #bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; }
+  #err { position: fixed; top: 0; left: 0; margin: 0; padding: 8px; color: #f88; background: #000c; font: 13px monospace; white-space: pre-wrap; z-index: 10; }
+  #err:empty { display: none; }
+  header { padding: 48px 24px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 2.6rem; letter-spacing: .02em; }
+  header p { margin: 8px auto 0; max-width: 60ch; color: var(--muted); }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 64px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px; backdrop-filter: blur(6px); }
+  .card h3 { margin: 10px 0 4px; font-size: 1.1rem; }
+  .card p { margin: 0 0 8px; color: var(--muted); font-size: .92rem; }
+  .card .meta { font-size: .8rem; color: var(--accent); }
+  .thumb { width: 100%; height: auto; border-radius: 10px; display: block; }
+  table.params { margin: 32px 0; border-collapse: collapse; width: 100%; background: var(--card); border-radius: 12px; overflow: hidden; }
+  table.params th, table.params td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+  table.params code { color: var(--accent); }
+  footer { text-align: center; color: var(--muted); padding: 24px; font-size: .85rem; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<pre id="err"></pre>
+<header>
+  <h1>Class trip gallery</h1>
+  <p>Twenty-four photographs from this year's trips, chosen by the class. The background is a shader: its constants are listed below the gallery.</p>
+</header>
+<main>
+  <section class="grid">
+    <article class="card" data-place="harbour-at-dawn">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a5f"/><stop offset="1" stop-color="#f2cc8f"/></linearGradient></defs><rect width="200" height="120" fill="url(#g0)"/><circle cx="20" cy="60" r="8" fill="#e07a5f" opacity=".7"/><circle cx="48" cy="73" r="11" fill="#3d405b" opacity=".7"/><circle cx="76" cy="86" r="14" fill="#81b29a" opacity=".7"/><circle cx="104" cy="99" r="17" fill="#f2cc8f" opacity=".7"/><circle cx="132" cy="72" r="20" fill="#9b5de5" opacity=".7"/><circle cx="160" cy="85" r="8" fill="#00bbf9" opacity=".7"/></svg>
+      <h3>Harbour at dawn</h3>
+      <p>Photo 1 of the class trip series. Harbour at dawn was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 200 · spring term · 1 votes</p>
+    </article>
+    <article class="card" data-place="pine-ridge">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d405b"/><stop offset="1" stop-color="#9b5de5"/></linearGradient></defs><rect width="200" height="120" fill="url(#g1)"/><circle cx="20" cy="67" r="11" fill="#3d405b" opacity=".7"/><circle cx="48" cy="80" r="14" fill="#81b29a" opacity=".7"/><circle cx="76" cy="93" r="17" fill="#f2cc8f" opacity=".7"/><circle cx="104" cy="66" r="20" fill="#9b5de5" opacity=".7"/><circle cx="132" cy="79" r="8" fill="#00bbf9" opacity=".7"/><circle cx="160" cy="92" r="11" fill="#f15bb5" opacity=".7"/></svg>
+      <h3>Pine ridge</h3>
+      <p>Photo 2 of the class trip series. Pine ridge was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 201 · summer term · 2 votes</p>
+    </article>
+    <article class="card" data-place="salt-flats">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#81b29a"/><stop offset="1" stop-color="#00bbf9"/></linearGradient></defs><rect width="200" height="120" fill="url(#g2)"/><circle cx="20" cy="74" r="14" fill="#81b29a" opacity=".7"/><circle cx="48" cy="87" r="17" fill="#f2cc8f" opacity=".7"/><circle cx="76" cy="60" r="20" fill="#9b5de5" opacity=".7"/><circle cx="104" cy="73" r="8" fill="#00bbf9" opacity=".7"/><circle cx="132" cy="86" r="11" fill="#f15bb5" opacity=".7"/><circle cx="160" cy="99" r="14" fill="#fee440" opacity=".7"/></svg>
+      <h3>Salt flats</h3>
+      <p>Photo 3 of the class trip series. Salt flats was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 202 · autumn term · 3 votes</p>
+    </article>
+    <article class="card" data-place="old-mill">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2cc8f"/><stop offset="1" stop-color="#f15bb5"/></linearGradient></defs><rect width="200" height="120" fill="url(#g3)"/><circle cx="20" cy="81" r="17" fill="#f2cc8f" opacity=".7"/><circle cx="48" cy="94" r="20" fill="#9b5de5" opacity=".7"/><circle cx="76" cy="67" r="8" fill="#00bbf9" opacity=".7"/><circle cx="104" cy="80" r="11" fill="#f15bb5" opacity=".7"/><circle cx="132" cy="93" r="14" fill="#fee440" opacity=".7"/><circle cx="160" cy="66" r="17" fill="#e07a5f" opacity=".7"/></svg>
+      <h3>Old mill</h3>
+      <p>Photo 4 of the class trip series. Old mill was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 203 · winter term · 4 votes</p>
+    </article>
+    <article class="card" data-place="glacier-lake">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b5de5"/><stop offset="1" stop-color="#fee440"/></linearGradient></defs><rect width="200" height="120" fill="url(#g4)"/><circle cx="20" cy="88" r="20" fill="#9b5de5" opacity=".7"/><circle cx="48" cy="61" r="8" fill="#00bbf9" opacity=".7"/><circle cx="76" cy="74" r="11" fill="#f15bb5" opacity=".7"/><circle cx="104" cy="87" r="14" fill="#fee440" opacity=".7"/><circle cx="132" cy="60" r="17" fill="#e07a5f" opacity=".7"/><circle cx="160" cy="73" r="20" fill="#3d405b" opacity=".7"/></svg>
+      <h3>Glacier lake</h3>
+      <p>Photo 5 of the class trip series. Glacier lake was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 204 · spring term · 5 votes</p>
+    </article>
+    <article class="card" data-place="night-market">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bbf9"/><stop offset="1" stop-color="#e07a5f"/></linearGradient></defs><rect width="200" height="120" fill="url(#g5)"/><circle cx="20" cy="95" r="8" fill="#00bbf9" opacity=".7"/><circle cx="48" cy="68" r="11" fill="#f15bb5" opacity=".7"/><circle cx="76" cy="81" r="14" fill="#fee440" opacity=".7"/><circle cx="104" cy="94" r="17" fill="#e07a5f" opacity=".7"/><circle cx="132" cy="67" r="20" fill="#3d405b" opacity=".7"/><circle cx="160" cy="80" r="8" fill="#81b29a" opacity=".7"/></svg>
+      <h3>Night market</h3>
+      <p>Photo 6 of the class trip series. Night market was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 205 · summer term · 1 votes</p>
+    </article>
+    <article class="card" data-place="basalt-coast">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f15bb5"/><stop offset="1" stop-color="#3d405b"/></linearGradient></defs><rect width="200" height="120" fill="url(#g6)"/><circle cx="20" cy="62" r="11" fill="#f15bb5" opacity=".7"/><circle cx="48" cy="75" r="14" fill="#fee440" opacity=".7"/><circle cx="76" cy="88" r="17" fill="#e07a5f" opacity=".7"/><circle cx="104" cy="61" r="20" fill="#3d405b" opacity=".7"/><circle cx="132" cy="74" r="8" fill="#81b29a" opacity=".7"/><circle cx="160" cy="87" r="11" fill="#f2cc8f" opacity=".7"/></svg>
+      <h3>Basalt coast</h3>
+      <p>Photo 7 of the class trip series. Basalt coast was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 206 · autumn term · 2 votes</p>
+    </article>
+    <article class="card" data-place="tea-terraces">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fee440"/><stop offset="1" stop-color="#81b29a"/></linearGradient></defs><rect width="200" height="120" fill="url(#g7)"/><circle cx="20" cy="69" r="14" fill="#fee440" opacity=".7"/><circle cx="48" cy="82" r="17" fill="#e07a5f" opacity=".7"/><circle cx="76" cy="95" r="20" fill="#3d405b" opacity=".7"/><circle cx="104" cy="68" r="8" fill="#81b29a" opacity=".7"/><circle cx="132" cy="81" r="11" fill="#f2cc8f" opacity=".7"/><circle cx="160" cy="94" r="14" fill="#9b5de5" opacity=".7"/></svg>
+      <h3>Tea terraces</h3>
+      <p>Photo 8 of the class trip series. Tea terraces was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 207 · winter term · 3 votes</p>
+    </article>
+    <article class="card" data-place="desert-dunes">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a5f"/><stop offset="1" stop-color="#f2cc8f"/></linearGradient></defs><rect width="200" height="120" fill="url(#g8)"/><circle cx="20" cy="76" r="17" fill="#e07a5f" opacity=".7"/><circle cx="48" cy="89" r="20" fill="#3d405b" opacity=".7"/><circle cx="76" cy="62" r="8" fill="#81b29a" opacity=".7"/><circle cx="104" cy="75" r="11" fill="#f2cc8f" opacity=".7"/><circle cx="132" cy="88" r="14" fill="#9b5de5" opacity=".7"/><circle cx="160" cy="61" r="17" fill="#00bbf9" opacity=".7"/></svg>
+      <h3>Desert dunes</h3>
+      <p>Photo 9 of the class trip series. Desert dunes was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 208 · spring term · 4 votes</p>
+    </article>
+    <article class="card" data-place="river-delta">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g9" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d405b"/><stop offset="1" stop-color="#9b5de5"/></linearGradient></defs><rect width="200" height="120" fill="url(#g9)"/><circle cx="20" cy="83" r="20" fill="#3d405b" opacity=".7"/><circle cx="48" cy="96" r="8" fill="#81b29a" opacity=".7"/><circle cx="76" cy="69" r="11" fill="#f2cc8f" opacity=".7"/><circle cx="104" cy="82" r="14" fill="#9b5de5" opacity=".7"/><circle cx="132" cy="95" r="17" fill="#00bbf9" opacity=".7"/><circle cx="160" cy="68" r="20" fill="#f15bb5" opacity=".7"/></svg>
+      <h3>River delta</h3>
+      <p>Photo 10 of the class trip series. River delta was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 209 · summer term · 5 votes</p>
+    </article>
+    <article class="card" data-place="lighthouse">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g10" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#81b29a"/><stop offset="1" stop-color="#00bbf9"/></linearGradient></defs><rect width="200" height="120" fill="url(#g10)"/><circle cx="20" cy="90" r="8" fill="#81b29a" opacity=".7"/><circle cx="48" cy="63" r="11" fill="#f2cc8f" opacity=".7"/><circle cx="76" cy="76" r="14" fill="#9b5de5" opacity=".7"/><circle cx="104" cy="89" r="17" fill="#00bbf9" opacity=".7"/><circle cx="132" cy="62" r="20" fill="#f15bb5" opacity=".7"/><circle cx="160" cy="75" r="8" fill="#fee440" opacity=".7"/></svg>
+      <h3>Lighthouse</h3>
+      <p>Photo 11 of the class trip series. Lighthouse was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 210 · autumn term · 1 votes</p>
+    </article>
+    <article class="card" data-place="frozen-falls">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g11" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2cc8f"/><stop offset="1" stop-color="#f15bb5"/></linearGradient></defs><rect width="200" height="120" fill="url(#g11)"/><circle cx="20" cy="97" r="11" fill="#f2cc8f" opacity=".7"/><circle cx="48" cy="70" r="14" fill="#9b5de5" opacity=".7"/><circle cx="76" cy="83" r="17" fill="#00bbf9" opacity=".7"/><circle cx="104" cy="96" r="20" fill="#f15bb5" opacity=".7"/><circle cx="132" cy="69" r="8" fill="#fee440" opacity=".7"/><circle cx="160" cy="82" r="11" fill="#e07a5f" opacity=".7"/></svg>
+      <h3>Frozen falls</h3>
+      <p>Photo 12 of the class trip series. Frozen falls was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 211 · winter term · 2 votes</p>
+    </article>
+    <article class="card" data-place="lavender-field">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g12" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b5de5"/><stop offset="1" stop-color="#fee440"/></linearGradient></defs><rect width="200" height="120" fill="url(#g12)"/><circle cx="20" cy="64" r="14" fill="#9b5de5" opacity=".7"/><circle cx="48" cy="77" r="17" fill="#00bbf9" opacity=".7"/><circle cx="76" cy="90" r="20" fill="#f15bb5" opacity=".7"/><circle cx="104" cy="63" r="8" fill="#fee440" opacity=".7"/><circle cx="132" cy="76" r="11" fill="#e07a5f" opacity=".7"/><circle cx="160" cy="89" r="14" fill="#3d405b" opacity=".7"/></svg>
+      <h3>Lavender field</h3>
+      <p>Photo 13 of the class trip series. Lavender field was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 212 · spring term · 3 votes</p>
+    </article>
+    <article class="card" data-place="canyon-rim">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g13" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bbf9"/><stop offset="1" stop-color="#e07a5f"/></linearGradient></defs><rect width="200" height="120" fill="url(#g13)"/><circle cx="20" cy="71" r="17" fill="#00bbf9" opacity=".7"/><circle cx="48" cy="84" r="20" fill="#f15bb5" opacity=".7"/><circle cx="76" cy="97" r="8" fill="#fee440" opacity=".7"/><circle cx="104" cy="70" r="11" fill="#e07a5f" opacity=".7"/><circle cx="132" cy="83" r="14" fill="#3d405b" opacity=".7"/><circle cx="160" cy="96" r="17" fill="#81b29a" opacity=".7"/></svg>
+      <h3>Canyon rim</h3>
+      <p>Photo 14 of the class trip series. Canyon rim was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 213 · summer term · 4 votes</p>
+    </article>
+    <article class="card" data-place="coral-reef">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g14" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f15bb5"/><stop offset="1" stop-color="#3d405b"/></linearGradient></defs><rect width="200" height="120" fill="url(#g14)"/><circle cx="20" cy="78" r="20" fill="#f15bb5" opacity=".7"/><circle cx="48" cy="91" r="8" fill="#fee440" opacity=".7"/><circle cx="76" cy="64" r="11" fill="#e07a5f" opacity=".7"/><circle cx="104" cy="77" r="14" fill="#3d405b" opacity=".7"/><circle cx="132" cy="90" r="17" fill="#81b29a" opacity=".7"/><circle cx="160" cy="63" r="20" fill="#f2cc8f" opacity=".7"/></svg>
+      <h3>Coral reef</h3>
+      <p>Photo 15 of the class trip series. Coral reef was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 214 · autumn term · 5 votes</p>
+    </article>
+    <article class="card" data-place="northern-lights">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g15" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fee440"/><stop offset="1" stop-color="#81b29a"/></linearGradient></defs><rect width="200" height="120" fill="url(#g15)"/><circle cx="20" cy="85" r="8" fill="#fee440" opacity=".7"/><circle cx="48" cy="98" r="11" fill="#e07a5f" opacity=".7"/><circle cx="76" cy="71" r="14" fill="#3d405b" opacity=".7"/><circle cx="104" cy="84" r="17" fill="#81b29a" opacity=".7"/><circle cx="132" cy="97" r="20" fill="#f2cc8f" opacity=".7"/><circle cx="160" cy="70" r="8" fill="#9b5de5" opacity=".7"/></svg>
+      <h3>Northern lights</h3>
+      <p>Photo 16 of the class trip series. Northern lights was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 215 · winter term · 1 votes</p>
+    </article>
+    <article class="card" data-place="rice-paddies">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g16" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a5f"/><stop offset="1" stop-color="#f2cc8f"/></linearGradient></defs><rect width="200" height="120" fill="url(#g16)"/><circle cx="20" cy="92" r="11" fill="#e07a5f" opacity=".7"/><circle cx="48" cy="65" r="14" fill="#3d405b" opacity=".7"/><circle cx="76" cy="78" r="17" fill="#81b29a" opacity=".7"/><circle cx="104" cy="91" r="20" fill="#f2cc8f" opacity=".7"/><circle cx="132" cy="64" r="8" fill="#9b5de5" opacity=".7"/><circle cx="160" cy="77" r="11" fill="#00bbf9" opacity=".7"/></svg>
+      <h3>Rice paddies</h3>
+      <p>Photo 17 of the class trip series. Rice paddies was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 216 · spring term · 2 votes</p>
+    </article>
+    <article class="card" data-place="volcano-crater">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g17" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d405b"/><stop offset="1" stop-color="#9b5de5"/></linearGradient></defs><rect width="200" height="120" fill="url(#g17)"/><circle cx="20" cy="99" r="14" fill="#3d405b" opacity=".7"/><circle cx="48" cy="72" r="17" fill="#81b29a" opacity=".7"/><circle cx="76" cy="85" r="20" fill="#f2cc8f" opacity=".7"/><circle cx="104" cy="98" r="8" fill="#9b5de5" opacity=".7"/><circle cx="132" cy="71" r="11" fill="#00bbf9" opacity=".7"/><circle cx="160" cy="84" r="14" fill="#f15bb5" opacity=".7"/></svg>
+      <h3>Volcano crater</h3>
+      <p>Photo 18 of the class trip series. Volcano crater was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 217 · summer term · 3 votes</p>
+    </article>
+    <article class="card" data-place="birch-forest">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g18" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#81b29a"/><stop offset="1" stop-color="#00bbf9"/></linearGradient></defs><rect width="200" height="120" fill="url(#g18)"/><circle cx="20" cy="66" r="17" fill="#81b29a" opacity=".7"/><circle cx="48" cy="79" r="20" fill="#f2cc8f" opacity=".7"/><circle cx="76" cy="92" r="8" fill="#9b5de5" opacity=".7"/><circle cx="104" cy="65" r="11" fill="#00bbf9" opacity=".7"/><circle cx="132" cy="78" r="14" fill="#f15bb5" opacity=".7"/><circle cx="160" cy="91" r="17" fill="#fee440" opacity=".7"/></svg>
+      <h3>Birch forest</h3>
+      <p>Photo 19 of the class trip series. Birch forest was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 218 · autumn term · 4 votes</p>
+    </article>
+    <article class="card" data-place="chalk-cliffs">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g19" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2cc8f"/><stop offset="1" stop-color="#f15bb5"/></linearGradient></defs><rect width="200" height="120" fill="url(#g19)"/><circle cx="20" cy="73" r="20" fill="#f2cc8f" opacity=".7"/><circle cx="48" cy="86" r="8" fill="#9b5de5" opacity=".7"/><circle cx="76" cy="99" r="11" fill="#00bbf9" opacity=".7"/><circle cx="104" cy="72" r="14" fill="#f15bb5" opacity=".7"/><circle cx="132" cy="85" r="17" fill="#fee440" opacity=".7"/><circle cx="160" cy="98" r="20" fill="#e07a5f" opacity=".7"/></svg>
+      <h3>Chalk cliffs</h3>
+      <p>Photo 20 of the class trip series. Chalk cliffs was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 219 · winter term · 5 votes</p>
+    </article>
+    <article class="card" data-place="city-rooftops">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g20" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b5de5"/><stop offset="1" stop-color="#fee440"/></linearGradient></defs><rect width="200" height="120" fill="url(#g20)"/><circle cx="20" cy="80" r="8" fill="#9b5de5" opacity=".7"/><circle cx="48" cy="93" r="11" fill="#00bbf9" opacity=".7"/><circle cx="76" cy="66" r="14" fill="#f15bb5" opacity=".7"/><circle cx="104" cy="79" r="17" fill="#fee440" opacity=".7"/><circle cx="132" cy="92" r="20" fill="#e07a5f" opacity=".7"/><circle cx="160" cy="65" r="8" fill="#3d405b" opacity=".7"/></svg>
+      <h3>City rooftops</h3>
+      <p>Photo 21 of the class trip series. City rooftops was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 220 · spring term · 1 votes</p>
+    </article>
+    <article class="card" data-place="marsh-at-dusk">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g21" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00bbf9"/><stop offset="1" stop-color="#e07a5f"/></linearGradient></defs><rect width="200" height="120" fill="url(#g21)"/><circle cx="20" cy="87" r="11" fill="#00bbf9" opacity=".7"/><circle cx="48" cy="60" r="14" fill="#f15bb5" opacity=".7"/><circle cx="76" cy="73" r="17" fill="#fee440" opacity=".7"/><circle cx="104" cy="86" r="20" fill="#e07a5f" opacity=".7"/><circle cx="132" cy="99" r="8" fill="#3d405b" opacity=".7"/><circle cx="160" cy="72" r="11" fill="#81b29a" opacity=".7"/></svg>
+      <h3>Marsh at dusk</h3>
+      <p>Photo 22 of the class trip series. Marsh at dusk was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 221 · summer term · 2 votes</p>
+    </article>
+    <article class="card" data-place="mountain-pass">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g22" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f15bb5"/><stop offset="1" stop-color="#3d405b"/></linearGradient></defs><rect width="200" height="120" fill="url(#g22)"/><circle cx="20" cy="94" r="14" fill="#f15bb5" opacity=".7"/><circle cx="48" cy="67" r="17" fill="#fee440" opacity=".7"/><circle cx="76" cy="80" r="20" fill="#e07a5f" opacity=".7"/><circle cx="104" cy="93" r="8" fill="#3d405b" opacity=".7"/><circle cx="132" cy="66" r="11" fill="#81b29a" opacity=".7"/><circle cx="160" cy="79" r="14" fill="#f2cc8f" opacity=".7"/></svg>
+      <h3>Mountain pass</h3>
+      <p>Photo 23 of the class trip series. Mountain pass was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the sky catches the last of the sun.</p>
+      <p class="meta">Room 222 · autumn term · 3 votes</p>
+    </article>
+    <article class="card" data-place="island-chain">
+      <svg class="thumb" viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="g23" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fee440"/><stop offset="1" stop-color="#81b29a"/></linearGradient></defs><rect width="200" height="120" fill="url(#g23)"/><circle cx="20" cy="61" r="17" fill="#fee440" opacity=".7"/><circle cx="48" cy="74" r="20" fill="#e07a5f" opacity=".7"/><circle cx="76" cy="87" r="8" fill="#3d405b" opacity=".7"/><circle cx="104" cy="60" r="11" fill="#81b29a" opacity=".7"/><circle cx="132" cy="73" r="14" fill="#f2cc8f" opacity=".7"/><circle cx="160" cy="86" r="17" fill="#9b5de5" opacity=".7"/></svg>
+      <h3>Island chain</h3>
+      <p>Photo 24 of the class trip series. Island chain was taken in the late afternoon, when the light turns warm and the shadows stretch across the frame. The students chose it for its colours and for the way the water catches the last of the sun.</p>
+      <p class="meta">Room 223 · winter term · 4 votes</p>
+    </article>
+  </section>
+  <table class="params">
+    <thead><tr><th>Constant</th><th>What it does</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><code>SPEED</code></td><td>How fast the clouds drift</td><td><code>0.06</code></td></tr>
+      <tr><td><code>SCALE</code></td><td>Zoom level of the noise field (higher = tighter tiles)</td><td><code>1.6</code></td></tr>
+      <tr><td><code>WARP</code></td><td>How much the field folds into itself</td><td><code>0.8</code></td></tr>
+      <tr><td><code>COL1</code> – <code>COL3</code></td><td>Mint / lavender / coral accent colours</td><td><code>vec3(…)</code></td></tr>
+      <tr><td><code>BG</code></td><td>Deep navy base colour</td><td><code>vec3(0.039, 0.051, 0.094)</code></td></tr>
+      <tr><td><code>EXPOSURE</code></td><td>Final brightness multiplier</td><td><code>1.4</code></td></tr>
+    </tbody>
+  </table>
+</main>
+<footer>Made by the class, 2026. Photos stay on the school's computers.</footer>
+<script id="frag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 iResolution;
+uniform float iTime;
+out vec4 outColor;
+// == The look: change these.
+const float SPEED = 0.06;
+const float SCALE = 1.6;
+const float WARP = 0.8;
+const vec3 COL1 = vec3(0.55, 0.85, 0.75);
+const vec3 COL2 = vec3(0.62, 0.55, 0.88);
+const vec3 COL3 = vec3(0.95, 0.52, 0.45);
+const vec3 BG = vec3(0.039, 0.051, 0.094);
+const float EXPOSURE = 1.4;
+uint pcgHash(uint v) {
+  uint state = v * 747796405u + 2891336453u;
+  uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  return (word >> 22u) ^ word;
+}
+float uintToUnit(uint h) { return float(h >> 8u) * (1.0 / 16777216.0); }
+float hash12(vec2 p) { uvec2 q = uvec2(ivec2(floor(p))); return uintToUnit(pcgHash(q.x + pcgHash(q.y))); }
+float valueNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = hash12(i), b = hash12(i + vec2(1.0, 0.0));
+  float c = hash12(i + vec2(0.0, 1.0)), d = hash12(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+float fbm(vec2 p) {
+  const mat2 turn = mat2(0.8, 0.6, -0.6, 0.8);
+  float sum = 0.0, amp = 0.5, norm = 0.0;
+  for (int i = 0; i < 6; i++) { sum += amp * valueNoise(p); norm += amp; amp *= 0.5; p = 2.01 * (turn * p) + vec2(17.13, -3.71); }
+  return sum / norm;
+}
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  vec2 uv = fragCoord / iResolution.y * SCALE;
+  float t = iTime * SPEED;
+  vec2 q = vec2(fbm(uv + t), fbm(uv - t + 3.1));
+  float f = fbm(uv + WARP * q + vec2(t * 0.7, -t));
+  vec3 col = mix(BG, COL1, smoothstep(0.35, 0.75, f));
+  col = mix(col, COL2, smoothstep(0.55, 0.9, q.x) * 0.6);
+  col = mix(col, COL3, smoothstep(0.7, 0.95, f * q.y) * 0.5);
+  fragColor = vec4(col * EXPOSURE * (0.55 + 0.45 * f), 1.0);
+}
+void main() { mainImage(outColor, gl_FragCoord.xy); }
+</script>
+<script>
+// The runner: a WebGL2 canvas behind the page, the shader above, a red error with its line if it does not compile.
+const canvas = document.getElementById('bg');
+const err = document.getElementById('err');
+const gl = canvas.getContext('webgl2');
+const vert = '#version 300 es\nin vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }';
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+let prog = null, uRes = null, uTime = null;
+try {
+  prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vert));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById('frag').textContent.trim()));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  uRes = gl.getUniformLocation(prog, 'iResolution');
+  uTime = gl.getUniformLocation(prog, 'iTime');
+} catch (e) { err.textContent = String(e.message || e); }
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+addEventListener('resize', resize);
+resize();
+function frame(ms) {
+  if (prog) {
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, ms / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

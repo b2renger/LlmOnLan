@@ -1,0 +1,1 @@
+add a debug UI that can be hidden so I can tweak the parameters. Write index.html anew in one go, a single write of the whole file, not with edits.
