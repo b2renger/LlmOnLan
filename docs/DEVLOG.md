@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (10:50–11:00, by day) — PREVIEW_SIZES_PLAN built: LOL Vibe's Preview at a screen's size; HUMAN_TESTS cleaned up; the Qwen4 watch
+
+- **The owner, 10:50:** "1 yes 2 the six 3 yes" (DECISIONS), HUMAN_TESTS to clean up, and Qwen4. HUMAN_TESTS now holds
+  only what is open (T7, T6, and T8, the next client's update after the release); done tests are one line each; M1
+  says Launch at login is off on the PRO 6000. Qwen4: TOOL_UPDATES_2026-12-09 (no vLLM release after v0.35.0, which
+  still lacks `Qwen4MoeForConditionalGeneration`; filliptm's launcher read: our card, through Docker, 1 to 8 people).
+- **The size menu** (`projects/preview-sizes.mjs`, pure; `ui/project-panel.mjs`): Fit, Phone 390 × 844, Tablet 820 ×
+  1180, Laptop 1366 × 768, Projector 1280 × 720, Desktop 1920 × 1080, Custom (200–4000); ⟲ swaps the sides; kept per
+  project while the app runs. The frame takes the size in CSS pixels and is scaled down from its top-left corner to fit
+  (never up), centred; the bar says *"390 × 844 · 36 %"*; a ResizeObserver keeps the fit. Annotate's sentence names the
+  size (*"It was seen at 390 × 844 (Phone)."*). **Found by `k36`:** the frame's 1px border came out of the page's
+  viewport (`border-box`: the page saw 388 × 842); at a size the frame has no border, a `box-shadow` outline instead.
+- **Tests:** `preview-sizes.test.mjs` (4: the sizes, rotate and Custom's bounds, the fit scale, Annotate's sentence);
+  `k36` (the page itself posts its `innerWidth × innerHeight` and a narrow media query: Phone 390 × 844 and narrow,
+  rotated 844 × 390 and wide, Custom 600 × 50 typed shows 200 × 600 rotated, Fit back to the panel with no inline
+  size). `test:chat` 2070, lint 0; `k24`'s Annotate, `k35`, `k36` pass. Guide (the Preview row), `context/client.md`.
+
 ## 2026-12-09 (10:00–10:27, by day) — The coding agent's max-tokens on a page written anew: reproduced, Qwen3.6's step budget 8192 → 24576
 
 - **The owner's report:** *"add a debug UI that can be hidden…"* on their page (a gallery with a shader) stopped twice at

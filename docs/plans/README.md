@@ -293,7 +293,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   (approved by the owner 2026-12-09 10:50, the six sizes; the owner's ask: "change the screen size … like the inspector in chrome or firefox"). A size menu in the
   Preview's bar (Fit, Phone, Tablet, Laptop, Projector, Desktop, Custom, rotate); the frame at that size in CSS pixels,
   scaled to fit; Annotate's sentence names the size. Pixel density and touch stay the browser's device mode (Open in
-  browser). **S**. LOL Vibe.
+  browser). **S**. LOL Vibe. **Built by day 2026-12-09** (`k36`: the page sees 390 × 844 and its narrow media query, rotated,
+  Custom, Fit back); not released yet.
 
 ## 2. Next — the most value for the office
 

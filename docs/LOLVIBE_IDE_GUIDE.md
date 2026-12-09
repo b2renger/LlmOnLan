@@ -170,7 +170,7 @@ going until done** work as for one you typed.
 
 | Tab | What it shows |
 |---|---|
-| **Preview** | the project's `index.html` (or the page, picture or sound you opened in the file list), live; it reloads after each reply. **Reload** redraws it. |
+| **Preview** | the project's `index.html` (or the page, picture or sound you opened in the file list), live; it reloads after each reply. **Reload** redraws it. The size menu shows it at a screen's size: **Phone** 390 × 844, **Tablet** 820 × 1180, **Laptop** 1366 × 768, **Projector** 1280 × 720, **Desktop** 1920 × 1080, or **Custom**; **⟲** turns it. The page's layout and width are that screen's, shrunk to fit (the bar says how much); **Annotate** then names the size to the agent. Pixel density and touch are not: for those, **Open in browser**, then the browser's device mode (Chrome: F12, then Ctrl+Shift+M; Firefox: Ctrl+Shift+M). |
 | **Code** | the file you picked in the list. You can edit it: **Save** (or Ctrl+S). Tab indents, Enter keeps the indent. It follows the agent: after a reply (or **Go back**, or **Pull**) it shows the new text — unless you have unsaved edits, which it keeps. |
 | **Changes** | what the agent's last reply changed: the old text and the new, edit by edit. |
 | **History** | every reply that changed a file, and every Save, newest first. Pick one to see what it changed. **Go back to this version** makes the files what they were then — as a new step, so you can come back again. |

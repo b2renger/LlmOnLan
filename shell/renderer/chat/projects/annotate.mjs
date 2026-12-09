@@ -69,10 +69,13 @@ export function annotationName(now, taken) {
   return `${base}-${now.getTime().toString(36)}.jpg`;
 }
 
-/** PURE: the message: the person's comment, then the sentence naming the picture and the page. */
-export function annotationMessage(/** @type {string} */ comment, /** @type {string} */ rel, /** @type {string} */ page) {
+/** PURE: the message: the person's comment, then the sentence naming the picture and the page, and the screen size it
+ * was seen at when the Preview was at one (PREVIEW_SIZES_PLAN: "the menu overlaps on a phone" says on which screen). */
+export function annotationMessage(/** @type {string} */ comment, /** @type {string} */ rel, /** @type {string} */ page,
+  /** @type {{w: number, h: number, name: string}|null} */ seen = null) {
   const said = String(comment || '').trim();
-  return `${said ? said + '\n\n' : ''}${t('project.annotSentence', { path: rel, page })}`;
+  const at = seen ? ` ${t('project.annotSeen', { w: seen.w, h: seen.h, name: seen.name })}` : '';
+  return `${said ? said + '\n\n' : ''}${t('project.annotSentence', { path: rel, page })}${at}`;
 }
 
 /**

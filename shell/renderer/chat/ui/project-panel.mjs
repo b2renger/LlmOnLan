@@ -16,6 +16,7 @@ import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
 import { diffLines, hunks } from '../projects/linediff.mjs';
 import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
+import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
@@ -31,6 +32,11 @@ const TEXT_RE = /\.(html?|m?js|css|json|md|txt|svg|csv|ya?ml|ini|glsl|frag|vert|
 const MEDIA_RE = /\.(png|jpe?g|gif|webp|ico|wav|mp3|ogg)$/i;
 // A same-file literal map, so lint rule 5 can see every key a person reads.
 const TAB_LABEL = { preview: 'project.tabPreview', code: 'project.tabCode', changes: 'project.tabChanges', history: 'project.tabHistory' };
+/** PREVIEW_SIZES_PLAN: each size's name in the menu. @type {Record<string, string>} */
+const SIZE_LABEL = {
+  fit: 'project.size_fit', phone: 'project.size_phone', tablet: 'project.size_tablet', laptop: 'project.size_laptop',
+  projector: 'project.size_projector', desktop: 'project.size_desktop', custom: 'project.size_custom',
+};
 const TAB_TIP = { preview: 'project.tipTabPreview', code: 'project.tipTabCode', changes: 'project.tipTabChanges', history: 'project.tipTabHistory' };
 
 /** The open chat, bound to a project or not, as the panel's load() sees it (install sets it). @type {(id: string, bound: boolean) => void} */
@@ -366,8 +372,32 @@ function createPanel(host, app) {
   const annotate = button(t('project.annotate'), 'chat-proj-annotate', () => { void toggleAnnotate(); }, t('project.tipAnnotate'));
   annotate.setAttribute('aria-pressed', 'false');
   annotate.hidden = true;
+  // PREVIEW_SIZES_PLAN: the Preview at a screen's size (projects/preview-sizes.mjs), kept per project while the app runs.
+  const sizeSelect = /** @type {HTMLSelectElement} */ (make('select', 'chat-proj-size'));
+  sizeSelect.title = t('project.tipSize');
+  sizeSelect.setAttribute('aria-label', t('project.sizeLabel'));
+  for (const s of SIZES) {
+    const o = /** @type {HTMLOptionElement} */ (make('option', '', s.w ? `${t(SIZE_LABEL[s.id])} ${s.id === 'custom' ? '' : `${s.w} × ${s.h}`}`.trim() : t(SIZE_LABEL[s.id])));
+    o.value = s.id;
+    sizeSelect.append(o);
+  }
+  const sizeW = /** @type {HTMLInputElement} */ (make('input', 'chat-proj-size-side'));
+  const sizeH = /** @type {HTMLInputElement} */ (make('input', 'chat-proj-size-side'));
+  for (const [inp, label] of /** @type {[HTMLInputElement, string][]} */ ([[sizeW, t('project.sizeWidth')], [sizeH, t('project.sizeHeight')]])) {
+    inp.type = 'number'; inp.min = String(SIDE_MIN); inp.max = String(SIDE_MAX); inp.step = '1';
+    inp.setAttribute('aria-label', label);
+  }
+  const sizeTurn = button('⟲', 'chat-proj-size-turn', () => { const c = choiceOf(); sizeChoice.set(projectId, { ...c, turned: !c.turned }); applySize(); }, t('project.sizeTurn'));
+  sizeTurn.setAttribute('aria-label', t('project.sizeTurn'));
+  const sizeShown = make('span', 'chat-proj-size-shown');
+  /** @type {Map<string, {id: string, w?: number, h?: number, turned?: boolean}>} */ const sizeChoice = new Map();
+  const choiceOf = () => sizeChoice.get(projectId) || { id: 'fit' };
+  sizeSelect.addEventListener('change', () => { sizeChoice.set(projectId, { ...choiceOf(), id: sizeSelect.value }); applySize(); });
+  const typed = () => { sizeChoice.set(projectId, { ...choiceOf(), w: side(sizeW.value, 1024), h: side(sizeH.value, 768) }); applySize(); };
+  sizeW.addEventListener('change', typed);
+  sizeH.addEventListener('change', typed);
   const previewHead = make('div', 'chat-proj-preview-head');
-  previewHead.append(reload, annotate);
+  previewHead.append(reload, annotate, sizeSelect, sizeW, sizeH, sizeTurn, sizeShown);
   const annotHost = make('div', 'chat-proj-annot-host');
   const frameWrap = make('div', 'chat-proj-frame-wrap');
   frameWrap.hidden = true;
@@ -652,6 +682,37 @@ function createPanel(host, app) {
   /** The page to show: the open .html file, or a picture or sound picked in the list, else index.html. */
   const pagePath = () => (/\.html?$/i.test(openFile) || MEDIA_RE.test(openFile) ? openFile : 'index.html');
 
+  /** The size the Preview is at, or null for Fit. */
+  const sizeNow = () => sizeOf(choiceOf());
+
+  /** PREVIEW_SIZES_PLAN: the frame at the chosen screen's size in CSS pixels, scaled down to fit the panel (never up).
+   * Fit is today's frame: no inline size at all. The controls follow the choice of the open project. */
+  function applySize() {
+    const c = choiceOf();
+    const s = sizeOf(c);
+    sizeSelect.value = c.id;
+    const custom = c.id === 'custom';
+    sizeW.hidden = !custom; sizeH.hidden = !custom;
+    sizeTurn.hidden = !s;
+    if (custom && s) { sizeW.value = String(c.turned ? s.h : s.w); sizeH.value = String(c.turned ? s.w : s.h); }
+    frameWrap.classList.toggle('is-sized', !!s);
+    if (!frame) { sizeShown.textContent = ''; return; }
+    if (!s) {
+      frame.style.removeProperty('width'); frame.style.removeProperty('height');
+      frame.style.removeProperty('transform'); frame.style.removeProperty('left');
+      sizeShown.textContent = '';
+      return;
+    }
+    const box = frameWrap.getBoundingClientRect();
+    const k = fitScale(s.w, s.h, box.width, box.height);
+    frame.style.width = `${s.w}px`;
+    frame.style.height = `${s.h}px`;
+    frame.style.transform = `scale(${k})`;
+    frame.style.left = `${Math.max(0, Math.round((box.width - s.w * k) / 2))}px`;
+    sizeShown.textContent = t('project.sizeShown', { w: s.w, h: s.h, pct: Math.round(k * 100) });
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (frame && sizeNow()) applySize(); }).observe(frameWrap);
+
   function unmountFrame() {
     closeAnnotate();
     annotate.hidden = true;
@@ -711,6 +772,7 @@ function createPanel(host, app) {
     frameWrap.prepend(frame);
     frameWrap.hidden = false;
     annotate.hidden = false;
+    applySize();
   }
 
   function closeAnnotate() {
@@ -761,7 +823,9 @@ function createPanel(host, app) {
       if (projectId !== pid || !thread || thread.id !== tid) return;
       closeAnnotate();
       // Through the composer's own Send: a farm already busy keeps the draft, as any message.
-      if (app.composer && typeof app.composer.setText === 'function') app.composer.setText(annotationMessage(comment, rel, page));
+      const s = sizeNow();
+      const seen = s ? { w: s.w, h: s.h, name: t(SIZE_LABEL[choiceOf().id] || 'project.size_custom') } : null;
+      if (app.composer && typeof app.composer.setText === 'function') app.composer.setText(annotationMessage(comment, rel, page, seen));
       const form = app.els && app.els.form;
       if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
     } catch (e) {

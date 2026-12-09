@@ -1,6 +1,6 @@
 # PREVIEW_SIZES_PLAN: LOL Vibe's Preview at a phone's, a tablet's or a projector's size
 
-**Status: approved by the owner, 2026-12-09 (10:50: "1 yes 2 the six"), with the six sizes below.** Proposed 10:10. The owner, the same day: *"In the coding env I
+**Status: approved by the owner, 2026-12-09 (10:50: "1 yes 2 the six"), with the six sizes below.** Proposed 10:10. **Built by day the same morning (1–6), not released**: `k36`, `preview-sizes.test.mjs`; DEVLOG 2026-12-09. The owner, the same day: *"In the coding env I
 would also like to be able to change the screen size and test on several configurations of screens like the inspector
 in chrome or firefox."* Size **S**. Client only.
 

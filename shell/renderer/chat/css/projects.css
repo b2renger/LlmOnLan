@@ -136,6 +136,15 @@
 .chat-proj-annotate[aria-pressed="true"] { background: var(--surface); border-color: var(--accent-hover); }
 .chat-proj-frame-wrap { position: relative; display: flex; flex: 1 1 auto; min-height: 300px; }
 .chat-proj-frame-wrap[hidden] { display: none; }
+/* PREVIEW_SIZES_PLAN: the frame at a screen's size, scaled from its top-left corner, centred by its inline left. */
+.chat-proj-frame-wrap.is-sized { overflow: hidden; border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+/* No border at a size: with border-box sizing it would come out of the page's own viewport (390 showed as 388). */
+.chat-proj-frame-wrap.is-sized .chat-proj-frame { position: absolute; top: 0; flex: none; min-height: 0; transform-origin: 0 0; border: 0; border-radius: 0; box-shadow: 0 0 0 1px var(--border); }
+.chat-proj-preview-head { flex-wrap: wrap; }
+.chat-proj-size { height: 28px; padding: 0 6px; font: inherit; font-size: 12px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; }
+.chat-proj-size-side { width: 5.5em; height: 28px; padding: 0 6px; font: inherit; font-size: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; }
+.chat-proj-size-side[hidden], .chat-proj-size-turn[hidden] { display: none; }
+.chat-proj-size-shown { font-size: 12px; color: var(--muted); }
 .chat-proj-annot-layer { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; border-radius: 10px; }
 .chat-proj-annot-bar { display: flex; flex-direction: column; gap: 6px; }
 .chat-proj-annot-tools, .chat-proj-annot-words { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }

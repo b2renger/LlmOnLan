@@ -68,7 +68,10 @@
   picture that is only a web address, and a dropped file it does not take (a PDF, Word, Excel), get a sentence saying
   what works; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
-  `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`), no shell/web/subagents, no DeepSeek cloud row,
+  `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`; the
+  **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, not released yet: Fit or six screens and Custom, the frame at
+  that size in CSS pixels with no border, scaled down to fit, `projects/preview-sizes.mjs`, kept per project while the
+  app runs; Annotate's sentence then names the size), no shell/web/subagents, no DeepSeek cloud row,
   telemetry off, skills only from `DATA_DIR/skills`, dsh's own plan mode off (`plan-mode`: its `exit_plan_mode` only
   came back refused, 2026-11-21; *Plan first* below is LOL's); its session logs (`DATA_DIR/lol-studio/dsh/sessions`)
   older than 30 days go once a start (`pruneSessions`, `SESSION_KEEP_DAYS`; nothing reads one back); and **the project fence** — a PreToolUse command hook
