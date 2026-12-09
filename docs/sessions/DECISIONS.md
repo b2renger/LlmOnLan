@@ -322,6 +322,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-09, the chat (14:37).** Four points, in the owner's words: "we do not know what model actually runs, when
+  we are on OWUI or Lol vibe: we need the name of the model displayed"; the page check's note "I have this message
+  often, what does it mean?"; "we need a way better user feedback to know when the model is working and generating";
+  "the UI/UX of this lol vibe panel is really not great we should work on something slick, modern and minimalist".
+  The note was a false alarm on web fonts and stylesheets, fixed as a reproduced bug (0645546); the other three are
+  [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md), proposed with a mockup, a yes asked per part. And T6: "Ok it
+  works as expected".
 - **2026-12-09, the chat (11:09).** **"yes build the skill switch"**: [SKILL_SWITCH_PLAN](../plans/SKILL_SWITCH_PLAN.md)
   approved. (11:08: the filliptm Qwen4 repository asked about again; answered from TOOL_UPDATES_2026-12-09.)
 - **2026-12-09, the chat (10:50).** **"1 yes 2 the six 3 yes"**: [PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md)

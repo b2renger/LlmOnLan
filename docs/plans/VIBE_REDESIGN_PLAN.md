@@ -27,8 +27,10 @@ Client, plus one small farm change (part A2). Size **L** in all, in four steps t
   - Open WebUI shows `assistant`. The farm's `GET /v1/models` (LiteLLM's, passed through by the seat gate,
     `farm/src/seats.js:84, 336`) carries ids only.
   - Open WebUI 0.13.3 displays a model's `name` when the list has one: `routers/openai.py:750`,
-    `'name': model.get('name', model_id)`. It re-reads the list within a second, since the base-model cache is off by
-    default and our env leaves it off (`config.py:362`, `env.py:1039`).
+    `'name': model.get('name', model_id)`. It re-reads the list within a second: the list's cache lives
+    `MODELS_CACHE_TTL` = 1 s (`openai.py:703`, `env.py:1039`), and the base-model cache is off by default and in our
+    env (`config.py:362`). The names are not written to its database, only kept in memory to announce a model that
+    comes or goes (`utils/models.py:94-117`). Our env sets no `prefix_id` (which would rewrite the name, `openai.py:660`).
 - **While a reply is on its way** (map by the `search` explorer, checked):
   - A seat wait shows a grey card and a "Waiting for a seat…" button (`app/seat-wait.mjs:249-291`).
   - Between Send and the first word there is only a caret (`thread.css:139-144`): no event says the farm is reading
@@ -64,8 +66,11 @@ Client, plus one small farm change (part A2). Size **L** in all, in four steps t
    - The seat gate adds `name` to each model of `GET /v1/models` and `GET /models` (not `/v1/models/<id>`): the
      model's full name from the snapshot ("Qwen3.6 35B-A3B · NVFP4").
    - The id stays `assistant`. Chats, the default model, the coding agent and agent pages are untouched.
-   - Open WebUI's own picker then reads "Qwen3.6 35B-A3B · NVFP4", with no Open WebUI change, no env and no REST call:
-     the farm describes its model in the OpenAI list. This keeps invariants 1, 4 and 5.
+   - Open WebUI's own picker then reads "Qwen3.6 35B-A3B · NVFP4". No Open WebUI change, no env, no REST call: the
+     farm describes its model in the list it already serves.
+   - **The owner's call (the prime directive is theirs to read):** `name` is not in the OpenAI spec, and Open WebUI
+     shows it only because of the line above in its router, which no documentation promises. If a later Open WebUI
+     stops reading it, its picker falls back to `assistant` by itself: a version bump never forces a LOL change.
    - How: only on those two GET routes, the gate asks LiteLLM without `accept-encoding`, reads the small JSON (cap
      1 MB, else passed through as it came), adds the names, and fixes `content-length`.
    - Ships with the next Farm app. A client on an older farm keeps `assistant` in Open WebUI.
@@ -86,7 +91,7 @@ Motion stops under `prefers-reduced-motion`. The six moments (the mockup's secti
 | The farm is full | *Waiting for a seat · 2 of 2 in use · 0:12 · it sends by itself* | seat-wait's state; its long sentence stays under a *Why?* |
 | Sent, no word yet | *Reading your message · 0:03* | the time between Send and the first piece (no new event) |
 | Thinking | *Thinking · 0:08* (the thought stays folded under it) | today's reasoning stream |
-| Writing | *Writing · 312 tokens · 41 a second* | the pieces counted live (`controller.mjs:591`), the speed from the first piece |
+| Writing | *Writing · about 312 tokens · about 41 a second* | the stream's pieces counted live (`controller.mjs:591`): a piece can hold several tokens (vLLM under load, MTP), hence "about"; the end's stats use the stream's `usage` when it comes |
 | A tool (the agent) | *Editing `script.js` · round 2 of 8 · 0:14* | the tool call's start (`studio.ts:372-381`), today unused |
 | The page check | *Checking the page · a few seconds* | **new**: one `pageCheck: 'start'` event from `checkAfter` |
 
@@ -166,6 +171,17 @@ can you find X").
 - **The harness:** many scenarios click by label. Step C3 is mostly their update. Its size is that work, not the CSS.
 - **Open WebUI on an older farm** keeps `assistant` until the farm is updated. Nothing breaks.
 - **A long model name** in the chip is cut with an ellipsis; the menu shows it whole.
+
+## Questions for the owner (a yes per part)
+
+1. **A in LOL Vibe**, the model chip and its menu? Recommended yes. *Default if no answer: not built.*
+2. **A in Open WebUI**: the farm adds a `name` to its model list, so Open WebUI's own picker shows the model? It
+   reaches a person's Open WebUI only with the next Farm app (the farm runs `farm-v0.0.62`). Recommended yes.
+   *Default if no answer: not built; Open WebUI keeps showing `assistant`.*
+3. **B**, the live line, the dot in the chat list, Send turning into Stop? Recommended yes. *Default if no answer: not
+   built.*
+4. **C1 + C2 and C3**, the calmer composer, header and Project panel, after a look at the mockup? Recommended yes, after
+   A and B. *Default if no answer: not built; the plan waits.*
 
 ## Not in this plan
 
