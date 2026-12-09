@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-09 (21:20–21:26, by day) — The owner's answer on farm-v0.0.63; Open Artifacts read for ideas
+## 2026-12-09 (21:20–21:30, by day) — The owner's answer on farm-v0.0.63; Open Artifacts read for ideas
 
 - **DECISIONS:** farm-v0.0.63 (the seat gate's model `name` for Open WebUI) goes out with the next client release; if
   vLLM serves Qwen4 by then, the vLLM bump and Qwen4 come first.
@@ -18,8 +18,10 @@ commit so the history records that a feature was tested + documented before it w
   has its comment loop (Annotate) and its page-asks-a-model (agent pages); Open WebUI 0.13.3 has its own Artifacts view
   (`showArtifacts` in the pinned build). Brought in whole it would add cloud keys, a Google Fonts URL
   (`packages/ui/src/fonts.ts:172`) and an npm update check (`plugins/dsh/src/server/updates.ts:27`). Three ideas went
-  to plans §4: a flash check (WCAG 2.3.1) on LOL Vibe pages, ported from its `flash.rs`; a `slides` skill; office
-  files out (a question). Nothing built.
+  to plans §4: a flash check on LOL Vibe pages (WCAG 2.3.1's general flash rule only: `flash.rs` has no red-flash
+  rule), ported from its `flash.rs`; a `slides` skill; office files out (a question). Nothing for the Computer: its
+  *Analyse a dataset* already takes every number from the data or from code. Nothing built. An orphan `grep.exe` of
+  this afternoon's harness watch (15:52, its parent gone) was found and stopped by its PID.
 
 ## 2026-12-09 (16:05–16:12, by day) — The advisor's read of VIBE_REDESIGN_PLAN: a stuck waiting line, fixed; the accessibility pass
 
