@@ -332,3 +332,21 @@ word, so it does not blink at each try). The controller clears it in `finally`, 
 The seconds come from a 1 s display timeout in the view (not a wall-clock rule: LOLCHAT_PLAN §AK; lint rule 13 bans
 `setInterval`). The chat list shows a breathing dot on a chat with a reply on its way (amber while it waits;
 `ui/sidebar.mjs`). Tests: `live-line.test.mjs`, the harness's `k39`.
+
+**The calmer look** (*not released yet*; VIBE_REDESIGN_PLAN C, the owner's mockup
+[mockups/VIBE_REDESIGN_MOCKUP.html](../plans/mockups/VIBE_REDESIGN_MOCKUP.html)):
+- *The composer* (`ui/layout.mjs`, `css/base.css`, `css/composer.css`) is one card: the textarea on its own line, then
+  one row: the composer actions (`+` = `app/pictures.mjs`'s *add-picture*, a menu with *Add a picture to the message* and
+  *…to the project's code*, each opening its own file picker; *Plan first*; *Keep going until done*, a composer action
+  registered once in `ui/project-panel.mjs`'s `install` that shows the open panel's own button through `panelNow`),
+  the context meter as a ring (`--p` on `.chat-meter-bar`; its numbers stay in the button, visually hidden), and Send
+  and Stop as round icon buttons whose label sits in `.chat-send-label` (a label other than *Send*, the seat wait's or
+  *Preparing…*, shows as a pill: `composer.setSendState` toggles `has-label`). A Split-mode rule from the one-row
+  composer (`textarea { flex: 1 0 100% }`) made the card spill out of the window: removed.
+- *The header* (`css/workbench.css`): *Project* is as quiet as *System prompt*; the model chip (A) ends the line.
+- *The Project panel* (`ui/project-panel.mjs`, `css/projects.css`): one header line, the name with **▾** (Other
+  project), three icon buttons (Open folder, Open in browser, Share on the LAN: `iconize`, their words in a visually
+  hidden span, `setWords` for Share's two states) and **⋯** opening a small menu holding the same Schedule…, Skills… and
+  Use the Computer buttons; the tabs as one segmented control with **Files ▾** at the end of their line (the file list
+  in a dropdown, no longer a column); Reload, Annotate and ⟲ as icons. The model note goes into the chip's menu
+  (`app.modelChip.setNote`); a *weak at editing code* warning also stays in sight in the panel.

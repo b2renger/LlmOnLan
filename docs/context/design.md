@@ -34,3 +34,10 @@ farm cards and sub-panels 9px, buttons and inputs 8px (the address fields 7px), 
 `color-mix` glow (green = ready, amber = waiting — connecting, seats full, a queue at the engine, not responding,
 password needed (the top bar's pill; a farm card's dot shows its health) — red = error, grey = idle). The theme toggle shows the **current** mode's icon (moon in dark, sun
 in light), as ComfyQ does. Icons: inline Lucide‑style SVG (moon/sun, gear), no icon font.
+
+**LOL Vibe's surfaces** (*not released yet*, VIBE_REDESIGN_PLAN C, the owner's 2026-12-09: "slick, modern and
+minimalist"): one quiet row per area; what is set less often in a menu (**+**, **⋯**, **Files ▾**); icon buttons keep
+their words in a visually hidden span, their title and `aria-label`; toggles are pills (999px) that fill with the accent
+when on; the composer is a 12px-radius card on `--surface`; the model chip is a pill with the farm's status dot; a reply
+on its way has a breathing green dot (amber while it waits for a seat), and motion stops under
+`prefers-reduced-motion`.

@@ -144,7 +144,8 @@
    and the chat-only look P1/P2 shipped is untouched — this is the split state alone (in `work` the
    row is full width again and behaves as before). */
 #lolchat.chat-w-split .chat-composer-row { flex-wrap: wrap; }
-#lolchat.chat-w-split .chat-form textarea { flex: 1 0 100%; }
+/* VIBE_REDESIGN_PLAN C1: the textarea has its own line in the card now; `flex: 1 0 100%` here (for the old one-row
+   composer) made it grow against the card's own height in this column, and the row fell out under the card. */
 #lolchat.chat-w-split .chat-composer-row > .chat-composer-meter { margin-left: auto; }
 
 /* ---- S0 LANDING (integrator, not S0-U1): pin the column, don't let auto-placement move it ----- */
@@ -163,12 +164,13 @@
 /* The header button: the visible door into the workbench. The rail is inside the work column, so
    while the workbench is closed the rail has no width and only the shortcuts could open it. Sits in
    the thread header beside the title and the system-prompt button, and matches them. */
+/* VIBE_REDESIGN_PLAN C2 (owner, 2026-12-09): as quiet as System prompt beside it; filled while the panel is open. */
 #lolchat .chat-header-work {
   display: inline-flex; align-items: center; gap: 6px;
-  background: transparent; color: var(--muted);
-  border: 1px solid var(--border); border-radius: 7px;
-  padding: 4px 9px; font: inherit; font-size: 12px; cursor: pointer;
+  background: transparent; color: var(--grey);
+  border: 1px solid transparent; border-radius: 8px;
+  padding: 6px 8px; font: inherit; font-size: 12px; line-height: 1; cursor: pointer;
 }
-#lolchat .chat-header-work:hover { color: var(--text); background: var(--surface-2); }
-#lolchat .chat-header-work.on { color: var(--text); background: var(--surface-2); border-color: var(--accent); }
+#lolchat .chat-header-work:hover { color: var(--text); background: var(--surface-2); border-color: var(--border); }
+#lolchat .chat-header-work.on { color: var(--text); background: var(--surface-2); border-color: var(--border); }
 #lolchat .chat-header-work .chat-icon { flex: none; opacity: .85; }

@@ -1,6 +1,6 @@
 # VIBE_REDESIGN_PLAN: the model's name, a live "it is working" line, and a calmer LOL Vibe
 
-**Status: approved by the owner, 2026-12-09 (15:00: "1 yes 2 yes 3 yes 4 yes, build everything now"): all four parts, built in order A, B, C1+C2, C3.** The owner's points of 2026-12-09 14:37 (the chat):
+**Status: approved by the owner, 2026-12-09 (15:00: "1 yes 2 yes 3 yes 4 yes, build everything now"): all four parts, built in order A, B, C1+C2, C3. Built by day the same afternoon (DEVLOG 2026-12-09 15:00–16:05), not released; A's Open WebUI half ships with the next Farm app.** *Send turning into Stop* (B) was built with the composer card (C1). The owner's points of 2026-12-09 14:37 (the chat):
 
 1. "we do not know what model actually runs, when we are on OWUI or Lol vibe: we need the name of the model displayed"
 2. "The page reaches outside this computer … I have this message often, what does it mean?": **answered and fixed the

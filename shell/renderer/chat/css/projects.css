@@ -163,3 +163,48 @@
   flex: 1 1 200px; min-width: 0; resize: vertical; padding: 6px 8px; font: inherit;
   color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
 }
+
+/* ---- VIBE_REDESIGN_PLAN C3 (owner, 2026-12-09): the panel, calmer ----------------------------------------------------
+   One header line (the name and its ▾, three icons, ⋯ with the rest), the tabs as one segmented control with the files
+   as a small menu at its end, the Preview's tools as icons. Every icon keeps its words for a screen reader and its title. */
+.chat-proj-bar { flex-wrap: nowrap; gap: 2px; min-height: 32px; }
+.chat-proj-bar .chat-proj-name { flex: 0 1 auto; font-size: 14px; padding-left: 2px; }
+.chat-proj-icon {
+  width: 30px; height: 30px; padding: 0; display: inline-grid; place-items: center; flex: none;
+  color: var(--muted); background: transparent; border-color: transparent;
+}
+.chat-proj-icon:hover:not(:disabled) { color: var(--text); background: var(--surface-2); border-color: transparent; }
+.chat-proj-icon:focus-visible { outline: 2px solid var(--accent-hover); outline-offset: 1px; }
+.chat-proj-icon[aria-pressed='true'] { color: var(--text); border-color: transparent; background: color-mix(in srgb, var(--accent) 26%, var(--surface-2)); }
+.chat-proj-bar .chat-proj-other { width: 22px; margin-right: 8px; color: var(--grey); }
+.chat-proj-more-wrap { position: relative; }
+.chat-proj-more-menu, .chat-proj-files-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
+  display: flex; flex-direction: column; gap: 1px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--bg) 58%, transparent);
+}
+.chat-proj-more-menu { min-width: 220px; }
+.chat-proj-more-menu[hidden], .chat-proj-files-pop[hidden] { display: none; }
+.chat-proj-more-menu .chat-proj-btn { width: 100%; justify-content: flex-start; padding: 6px 10px; border-color: transparent; background: transparent; font-size: 12.5px; }
+.chat-proj-more-menu .chat-proj-btn:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; }
+.chat-proj-more-menu .chat-proj-btn[aria-pressed='true'] { border-color: transparent; }
+.chat-proj-cols { grid-template-columns: minmax(0, 1fr); }
+.chat-proj-tabs-row { display: flex; align-items: center; gap: 8px; }
+.chat-proj-tabs { display: inline-flex; gap: 0; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.chat-proj-tabs .chat-proj-tab { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); }
+.chat-proj-tabs .chat-proj-tab:hover:not(:disabled) { color: var(--text); }
+.chat-proj-tabs .chat-proj-tab.is-on { background: var(--surface-2); color: var(--text); border: 0; }
+.chat-proj-files-wrap { position: relative; margin-left: auto; }
+.chat-proj-files-btn {
+  gap: 4px; border-color: transparent; background: transparent; color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+}
+.chat-proj-files-btn:hover:not(:disabled) { color: var(--text); background: var(--surface-2); border-color: transparent; }
+.chat-proj-files-pop { min-width: 220px; max-width: 340px; max-height: min(60vh, 420px); overflow: auto; }
+.chat-proj-files-pop .chat-proj-files { overflow: visible; }
+.chat-proj-preview-head { gap: 2px; }
+.chat-proj-preview-head .chat-proj-size { margin-left: 4px; border-color: transparent; background: transparent; }
+.chat-proj-preview-head .chat-proj-size:hover { background: var(--surface-2); }
+.chat-proj-preview-head .chat-proj-size-shown { margin-left: 6px; color: var(--grey); }
+.chat-proj-annotate.chat-proj-icon[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 26%, var(--surface-2)); }

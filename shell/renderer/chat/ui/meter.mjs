@@ -115,6 +115,8 @@ export function createMeter(app) {
     const share = f.budget > 0 ? f.total / f.budget : 0;
     const pct = Math.round(share * 100);
     fill.style.width = `${Math.min(100, Math.max(0, share * 100)).toFixed(1)}%`;
+    // VIBE_REDESIGN_PLAN C1: the bar is drawn as a ring (css/meter.css) from this share.
+    if (bar.style && typeof bar.style.setProperty === 'function') bar.style.setProperty('--p', String(Math.min(1, Math.max(0, share)).toFixed(3)));
     root.classList.toggle('is-over', f.over);
     root.classList.toggle('is-warn', !f.over && share > WARN_AT);
     root.classList.toggle('is-ok', !f.over && share <= WARN_AT);

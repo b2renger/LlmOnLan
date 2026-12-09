@@ -9,26 +9,40 @@
    base.css sets. ui/composer.mjs keeps a JS fallback for renderers where CSS.supports() says no. */
 #lolchat .chat-form textarea {
   field-sizing: content;
-  min-height: 38px;
+  min-height: 40px;
 }
 
 /* ---- Send / Stop -------------------------------------------------------------------------- */
-#lolchat #chat-send { min-width: 72px; }
+/* VIBE_REDESIGN_PLAN C1: round icon buttons; a label other than "Send" ("Waiting for a seat…", "Preparing…") shows as
+   a pill. The label span is the button's name for a screen reader either way. */
+#lolchat #chat-send, #lolchat #chat-stop {
+  min-width: 0; width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  display: inline-grid; place-items: center; flex: none;
+}
+#lolchat #chat-send .chat-send-label, #lolchat #chat-stop .chat-send-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+#lolchat #chat-send.has-label { width: auto; padding: 0 14px; border-radius: 999px; }
+#lolchat #chat-send.has-label .chat-send-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+#lolchat #chat-send.has-label .chat-icon { display: none; }
+#lolchat #chat-send.hidden, #lolchat #chat-stop.hidden { display: none; }
 /* "armed": a send that will do something extra (P3's web search, P4's recipe run). */
 #lolchat #chat-send.armed {
   border-color: var(--accent-hover);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-hover) 28%, transparent);
 }
-#lolchat #chat-stop { min-width: 72px; }
+#lolchat #chat-stop { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
 /* ---- the tools row (COMPOSER_ACTIONS live here) -------------------------------------------- */
+/* VIBE_REDESIGN_PLAN C1: quiet toggles (pills) and a bare + ; a pressed toggle carries the accent. */
 #lolchat .chat-composer-tools button {
   appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  height: 32px; padding: 0 9px; border-radius: 8px; cursor: pointer;
+  height: 28px; padding: 0 10px; border-radius: 999px; cursor: pointer;
   font-family: inherit; font-size: 12.5px; line-height: 1;
-  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
 }
-#lolchat .chat-composer-tools button:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
+#lolchat .chat-composer-tools button:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+#lolchat .chat-composer-tools .chat-picture-add { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; }
 #lolchat .chat-composer-tools button[aria-pressed='true'] {
   color: var(--text); border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));

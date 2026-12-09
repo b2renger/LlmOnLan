@@ -444,7 +444,13 @@ export function createComposer(app, els) {
 
     /** @param {{label?: string, disabled?: boolean, armed?: boolean}} state */
     setSendState(state = {}) {
-      if (state.label != null) els.send.textContent = String(state.label);
+      if (state.label != null) {
+        const label = String(state.label);
+        const span = els.send.querySelector('.chat-send-label');
+        if (span) span.textContent = label; else els.send.textContent = label;
+        // VIBE_REDESIGN_PLAN C1: Send is a round arrow; "Waiting for a seat…" or "Preparing…" shows its words.
+        els.send.classList.toggle('has-label', label !== t('core.send'));
+      }
       if (state.disabled !== undefined) els.send.disabled = !!state.disabled;
       if (state.armed !== undefined) els.send.classList.toggle('armed', !!state.armed);
     },

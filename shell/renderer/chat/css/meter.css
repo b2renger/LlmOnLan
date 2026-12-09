@@ -54,6 +54,24 @@
   #lolchat .chat-meter-fill { transition: none; }
 }
 
+/* ---- VIBE_REDESIGN_PLAN C1 (owner, 2026-12-09): a small ring in the composer's row --------------
+   The share of the window the next request takes, as an arc; the numbers ("~409 / 16.4k", where
+   they come from) stay in the button for a screen reader and are in its title and its popover. */
+#lolchat .chat-meter { height: 30px; padding: 0 6px; gap: 0; }
+#lolchat .chat-meter-bar {
+  width: 18px; height: 18px; border-radius: 50%; overflow: visible;
+  background: conic-gradient(var(--meter-c, var(--green)) calc(var(--p, 0) * 1turn), color-mix(in srgb, var(--border) 80%, transparent) 0);
+}
+#lolchat .chat-meter-bar::after {
+  content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--surface);
+}
+#lolchat .chat-meter-fill { display: none; }
+#lolchat .chat-meter.is-warn { --meter-c: var(--amber); }
+#lolchat .chat-meter.is-over { --meter-c: var(--danger); }
+#lolchat .chat-meter-text, #lolchat .chat-meter-src {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; border: 0;
+}
+
 /* ---- the breakdown popover ------------------------------------------------------------------
    The popover root is the shared `.chat-layer.chat-popover` (dialogs.css); this is its content. */
 .chat-layer .chat-meter-break {

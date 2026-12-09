@@ -25,6 +25,9 @@ import { t } from '../core/i18n.mjs';
 import '../strings/core.en.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+/** Lucide's arrow-up and a stop square (VIBE_REDESIGN_PLAN C1). */
+const SEND_ICON = 'M12 19V5M5 12l7-7 7 7';
+const STOP_ICON = 'M8 8h8v8H8z';
 
 /**
  * @template {keyof HTMLElementTagNameMap} K
@@ -83,10 +86,15 @@ export function buildLayout(root) {
     attrs: { rows: '1', placeholder: t('core.inputPlaceholder'), 'aria-label': t('core.inputLabel'), spellcheck: 'false' },
   });
   const meter = h('div', { cls: 'chat-composer-meter' });
-  const send = h('button', { cls: 'btn-accent', id: 'chat-send', attrs: { type: 'submit' }, text: t('core.send') });
-  const stop = h('button', { cls: 'btn-ghost hidden', id: 'chat-stop', attrs: { type: 'button', title: t('core.stopTitle') }, text: t('core.stop') });
-  const row = h('div', { cls: 'chat-composer-row' }, [tools, input, meter, send, stop]);
-  const form = h('form', { cls: 'chat-form', id: 'chat-form', attrs: { autocomplete: 'off' } }, [above, tray, row]);
+  // VIBE_REDESIGN_PLAN C1 (owner, 2026-12-09): the composer is one card — the text on top, one quiet row under it.
+  // Send and Stop are round icon buttons in the same place; their label stays in the DOM (a screen reader's name, and
+  // what the seat wait or "Preparing…" writes, shown then as a pill: composer.setSendState).
+  const send = h('button', { cls: 'btn-accent chat-send', id: 'chat-send', attrs: { type: 'submit' } },
+    [icon(SEND_ICON), h('span', { cls: 'chat-send-label', text: t('core.send') })]);
+  const stop = h('button', { cls: 'btn-ghost chat-stop hidden', id: 'chat-stop', attrs: { type: 'button', title: t('core.stopTitle') } },
+    [icon(STOP_ICON), h('span', { cls: 'chat-send-label', text: t('core.stop') })]);
+  const row = h('div', { cls: 'chat-composer-row' }, [tools, meter, send, stop]);
+  const form = h('form', { cls: 'chat-form', id: 'chat-form', attrs: { autocomplete: 'off' } }, [above, tray, input, row]);
 
   const main = h('div', { cls: 'chat-main' }, [banner, topline, strip, messages, empty, form]);
 

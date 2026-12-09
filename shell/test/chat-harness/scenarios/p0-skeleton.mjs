@@ -78,8 +78,10 @@ function checkLayout(h, m, theme) {
 
     // the column: topline on top, composer at the bottom, messages taking the slack
     h.assert(m.topline.y < m.messages.y, `${theme}: topline is not above the messages`);
-    h.assert(Math.abs((m.form.y + m.form.h) - m.viewport.h) <= 1,
-        `${theme}: composer bottom ${m.form.y + m.form.h} is not the viewport bottom ${m.viewport.h}`);
+    // VIBE_REDESIGN_PLAN C1: the composer is a card resting on the bottom edge, its 14px margin below it.
+    const gap = m.viewport.h - (m.form.y + m.form.h);
+    h.assert(gap >= 13 && gap <= 15,
+        `${theme}: the composer card does not rest on the bottom (its bottom ${m.form.y + m.form.h}, the viewport ${m.viewport.h})`);
     h.assert(m.messages.y + m.messages.h <= m.form.y + 1, `${theme}: messages overlap the composer`);
     // The empty state sits over the MESSAGES box, not over a pair of hard-coded insets: it must
     // never reach into the composer or the topline, however tall either of them grows.

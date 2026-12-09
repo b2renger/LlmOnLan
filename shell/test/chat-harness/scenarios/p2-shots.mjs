@@ -143,8 +143,9 @@ function check(/** @type {any} */ h, /** @type {any} */ m, /** @type {string} */
   h.assert(m.stripRect && m.stripRect.h === 0, `no warning, no line under the title (${JSON.stringify(m.stripRect)})`);
   h.assert(/seats/.test(m.stripText), `the strip still renders the farm's fields: "${m.stripText}"`);
   // The meter: inside the composer row, with a number in it.
-  h.assert(m.meterRect && m.meterRect.w > 40, `the meter did not render (${JSON.stringify(m.meterRect)})`);
-  h.assert(/\d/.test(m.meterText), `the meter shows no estimate: "${m.meterText}"`);
+  // VIBE_REDESIGN_PLAN C1: a small ring now; its numbers stay in the button (a screen reader, its title, its popover).
+  h.assert(m.meterRect && m.meterRect.w >= 20 && m.meterRect.h >= 20, `the meter's ring did not render (${JSON.stringify(m.meterRect)})`);
+  h.assert(/\d/.test(m.meterText), `the meter's numbers are gone: "${m.meterText}"`);
   h.assert(m.draft.startsWith('And now a follow-up'), `the composer lost the draft the meter is measuring: "${m.draft}"`);
   h.assert(m.meterRect.y >= m.formRect.y - 1 && m.meterRect.y + m.meterRect.h <= m.formRect.y + m.formRect.h + 1,
     `the meter escaped the composer row (${JSON.stringify(m.meterRect)} vs ${JSON.stringify(m.formRect)})`);

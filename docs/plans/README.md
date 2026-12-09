@@ -307,7 +307,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   (waiting for a seat, reading, thinking, writing with live speed, the agent's tool and file, checking the page), a
   dot on a working chat in the list, Send turning into Stop. C: the composer as one card, a one-line project header
   with menus, the Preview's tools as icons. **L** in four steps (A **S**, B **M**, C1+C2 **M**, C3 **M**). LOL Vibe,
-  plus the Farm app for A's Open WebUI half.
+  plus the Farm app for A's Open WebUI half. **Built by day 2026-12-09** (`k38`, `k39`, the harness restated for the
+  card); not released.
 
 ## 2. Next — the most value for the office
 

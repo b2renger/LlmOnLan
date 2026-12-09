@@ -15,6 +15,7 @@
 // Step 0's probe (DEVLOG 2026-12-08 17:00): Chromium starts an external drag at dropEffect "copy", Shift or not, so a
 // Shift-drag from Explorer never moves the file; `dragover` still sets "copy" here, as a guard on that default.
 import { t } from '../core/i18n.mjs';
+import { icon } from '../ui/layout.mjs';
 import '../strings/pictures.en.mjs';
 import '../strings/project.en.mjs';
 import { readImage } from '../computer/intake.mjs';
@@ -244,15 +245,48 @@ export function install(app) {
     return b;
   };
   const PICTURES = 'image/png,image/jpeg,image/gif,image/webp,image/bmp,image/avif';
+  const toMsg = pickButton(t('pictures.menuToMessage'), t('pictures.tipAddToMessage'), PICTURES,
+    (files) => { void chatOf().then((c) => toMessage(files.filter((f) => !isSvg(f)), c)); });
+  const toProj = pickButton(t('pictures.menuToProject'), t('pictures.tipAddToProject'), `${PICTURES},.svg,image/svg+xml`,
+    (files) => { void route(files, { shift: true }); });
+  // VIBE_REDESIGN_PLAN C1 (owner, 2026-12-09): one + beside the message box; its menu holds the two (DROP_TO_MESSAGE's
+  // "add to message, and add to project's code"), each still opening its own file picker from the click.
   app.registry.add(app.SLOTS.COMPOSER_ACTIONS, {
-    id: 'add-to-message', order: 20,
-    render: () => pickButton(t('pictures.addToMessage'), t('pictures.tipAddToMessage'), PICTURES,
-      (files) => { void chatOf().then((c) => toMessage(files.filter((f) => !isSvg(f)), c)); }),
-  });
-  app.registry.add(app.SLOTS.COMPOSER_ACTIONS, {
-    id: 'add-to-project', order: 21,
-    render: () => pickButton(t('pictures.addToProject'), t('pictures.tipAddToProject'), `${PICTURES},.svg,image/svg+xml`,
-      (files) => { void route(files, { shift: true }); }),
+    id: 'add-picture', order: 5,
+    render: () => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chat-picture-add';
+      b.title = t('pictures.addPicture');
+      b.setAttribute('aria-label', t('pictures.addPicture'));
+      b.setAttribute('aria-haspopup', 'menu');
+      b.append(icon('M12 5v14M5 12h14'));
+      b.addEventListener('click', () => {
+        if (!app.dialogs) return;
+        const pop = app.dialogs.popover(b, (/** @type {HTMLElement} */ root, /** @type {any} */ closeArg) => {
+          const menu = document.createElement('div');
+          menu.className = 'chat-menu';
+          menu.setAttribute('role', 'menu');
+          menu.setAttribute('aria-label', t('pictures.addPicture'));
+          for (const src of [toMsg, toProj]) {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = `chat-menu-item ${src === toMsg ? 'chat-picture-to-message' : 'chat-picture-to-project'}`;
+            item.setAttribute('role', 'menuitem');
+            item.textContent = src.textContent;
+            item.title = src.title;
+            item.addEventListener('click', () => {
+              const close = typeof closeArg === 'function' ? closeArg : (pop && pop.close);
+              if (typeof close === 'function') close();
+              src.click();
+            });
+            menu.append(item);
+          }
+          root.append(menu);
+        });
+      });
+      return b;
+    },
   });
 
   // ---- a picture already in the tray (a paste, say) goes to the project instead -------------------------------------

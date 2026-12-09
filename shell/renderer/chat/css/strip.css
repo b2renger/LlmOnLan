@@ -94,7 +94,7 @@
 /* ---- the model chip (ui/model-chip.mjs) ----------------------------------------------------------
    A pill at the right of the topline: the farm's dot (design.md: green ready, amber waiting, grey
    idle) and the model's short name. The <select> it drives is hidden. */
-#lolchat .chat-model-wrap { position: relative; margin-left: auto; flex: none; min-width: 0; max-width: 45%; }
+#lolchat .chat-model-wrap { position: relative; margin-left: auto; flex: 0 1 auto; min-width: 0; max-width: 38%; }
 #lolchat .chat-model-native { display: none; }
 #lolchat .chat-model-chip {
   display: inline-flex; align-items: center; gap: 8px; height: 30px; max-width: 100%;

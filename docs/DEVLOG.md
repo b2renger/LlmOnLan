@@ -9,6 +9,36 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (15:25–16:05, by day) — VIBE_REDESIGN_PLAN steps C1, C2, C3: a calmer LOL Vibe
+
+- **C1, the composer as one card** (`ui/layout.mjs`, `css/base.css`, `css/composer.css`): the textarea on its own line,
+  then one row: **+** (`app/pictures.mjs` *add-picture*: a menu, *Add a picture to the message* / *…to the project's
+  code*, each opening its own file picker from the click, the two old buttons' code), *Plan first* and *Keep going until
+  done* as pills, the context meter as a ring (`--p` on the bar; its numbers stay in the button, visually hidden), and
+  Send and Stop as round icon buttons in the same place (Send's label in `.chat-send-label`; a label other than *Send*,
+  the seat wait's or *Preparing…*, shows as a pill).
+- **C2, the header** (`css/workbench.css`): *Project* as quiet as *System prompt*; the title keeps 5em before the chip.
+- **C3, the Project panel** (`ui/project-panel.mjs`, `css/projects.css`): one header line, the name with **▾** (Other
+  project), Open folder / Open in browser / Share on the LAN as icons (`iconize`: their words in a visually hidden span,
+  their title and `aria-label`; Share's two states through `setWords`), **⋯** opening a small menu that holds the same
+  Schedule…, Skills… and Use the Computer buttons (their paint code untouched); the tabs as one segmented control,
+  **Files ▾** at the end of their line (the file list in a dropdown, not a column); Reload, Annotate and ⟲ as icons.
+  *Keep going until done* moved beside the message box: a composer action registered once in `install`, showing the
+  open panel's own button through `panelNow`. The model note goes into the chip's menu; a *weak at editing code*
+  warning also stays in sight in the panel.
+- **Found and fixed on the way:** (1) my first C3 registered the composer action inside `createPanel`, which runs at
+  every panel open: `planThread is not defined` there, then a duplicate id at the next open, and no project bound (k36
+  and k37 timed out; a probe scenario showed the warning); moved to `install`. (2) A Split-mode rule left from the
+  one-row composer (`textarea { flex: 1 0 100% }`) made the card spill out of the window in a project chat (measured:
+  form 98 px, textarea 78 px, the row under the card); removed, and a five-line draft grows the card (165 px). (3) The
+  empty states named *Add to project's code* as a button: now *+ beside the message box, then Add a picture to the
+  project's code*.
+- **Tests restated for the design, not weakened:** `p0-skeleton` (the card rests 14 px above the bottom),
+  `p2-shots` (the meter is a ring of at least 20 px, its numbers still in it), `core.test` (the textarea is the card's,
+  Send and the meter share the row). **Runs:** the whole harness 437 passed, the 2 p0 restated and passed (8 of 8);
+  `test:chat` 2080 passed, lint 0. Screenshots looked at: the card and the panel in dark and light, a five-line draft.
+- Docs: the guide (where each button now is), client.md, design.md.
+
 ## 2026-12-09 (15:12–15:25, by day) — VIBE_REDESIGN_PLAN step B: the live line under a reply on its way
 
 - **The line** (`render/live-line.mjs`, pure; `render/thread-view.mjs` `live(id, state)` / `liveOf(id)`): a breathing

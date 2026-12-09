@@ -118,22 +118,27 @@
 #lolchat .chat-empty .detail { font-size: 12px; color: var(--grey); }
 
 /* ---- composer ---- */
+/* VIBE_REDESIGN_PLAN C1 (owner, 2026-12-09): one card — the text on top, one quiet row under it. */
 #lolchat .chat-form {
-  display: flex; flex-direction: column; gap: 6px;
-  padding: 12px 16px; border-top: 1px solid var(--border); align-items: stretch;
+  display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+  flex: none; margin: 4px 14px 14px; padding: 10px 10px 8px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
 }
+#lolchat .chat-form:focus-within { border-color: var(--accent); }
 #lolchat .chat-composer-above:empty, #lolchat .chat-composer-tray:empty,
 #lolchat .chat-composer-tools:empty, #lolchat .chat-composer-meter:empty { display: none; }
 #lolchat .chat-composer-tray { display: flex; flex-wrap: wrap; gap: 6px; }
-#lolchat .chat-composer-row { display: flex; gap: 8px; align-items: flex-end; }
+#lolchat .chat-composer-row { display: flex; gap: 6px; align-items: center; }
 #lolchat .chat-composer-tools { display: flex; gap: 4px; align-items: center; }
-#lolchat .chat-composer-meter { align-self: center; font-size: 11px; color: var(--grey); font-variant-numeric: tabular-nums; }
+#lolchat .chat-composer-meter { margin-left: auto; align-self: center; font-size: 11px; color: var(--grey); font-variant-numeric: tabular-nums; }
 #lolchat .chat-form textarea {
-  flex: 1; min-width: 0; resize: none; background: var(--surface-2); color: var(--text);
-  border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+  flex: none; width: 100%; box-sizing: border-box; min-width: 0; resize: none; background: transparent; color: var(--text);
+  border: 0; border-radius: 0; padding: 2px 2px 4px;
   font-family: inherit; font-size: 14px; line-height: 1.45; max-height: 200px;
 }
-#lolchat .chat-form textarea:focus { outline: none; border-color: var(--accent); }
+#lolchat .chat-form textarea:focus { outline: none; }
+/* The row's tools push the meter and the button to the right even when there is no meter. */
+#lolchat .chat-composer-tools { margin-right: auto; }
 
 /* ---- buttons ---- */
 #lolchat .btn-accent, .chat-layer .btn-accent,

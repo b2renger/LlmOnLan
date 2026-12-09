@@ -89,7 +89,7 @@ export function install(app) {
   select.replaceWith(wrap);
   wrap.append(chip, menu, select);
 
-  /** @type {string|null} */
+  /** @type {string|null|(() => string|null)} */
   let note = null;
 
   const caps = () => (app.farm && typeof app.farm.get === 'function' ? app.farm.get() : null);
@@ -177,10 +177,12 @@ export function install(app) {
       }
       menu.append(sep, block);
     }
-    if (note) {
+    let said = null;
+    try { said = typeof note === 'function' ? note() : note; } catch { said = null; }
+    if (said) {
       const n = document.createElement('div');
       n.className = 'chat-model-note';
-      n.textContent = note;
+      n.textContent = said;
       menu.append(n);
     }
   }
@@ -219,7 +221,8 @@ export function install(app) {
 
   app.modelChip = {
     open, close, paint,
-    /** A surface's sentence under the farm's line (the Project panel's model note), or null. @param {string|null} text */
+    /** A surface's sentence under the farm's line (the Project panel's model note), or a function that gives it when the
+     *  menu opens, or null. @param {string|null|(() => string|null)} text */
     setNote(text) { note = text || null; if (!menu.hidden) fill(); },
     shown: () => ({ name: label.textContent || '', state: dot.getAttribute('data-state') || '' }),
   };

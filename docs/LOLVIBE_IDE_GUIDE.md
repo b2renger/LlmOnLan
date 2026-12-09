@@ -56,11 +56,11 @@ a word); if not, the agent is told the line and the error at once, and fixes it 
 ### Pictures
 
 **Drop or paste a picture in any LOL Vibe chat: it goes with your message**, and the model sees it with your words. Or
-press **Add to message** beside the message box. While a file is over the chat, a line says where it will go. The
+press **+** beside the message box ▸ **Add a picture to the message**. While a file is over the chat, a line says where it will go. The
 picture shows as a small chip above the box (**×** takes it off), at most 4 with one message, and in the chat once sent.
 
 To build a page like one you have, **put the picture in the project's code**: hold **Shift** as you drop it, press
-**Add to project's code**, or click a chip ▸ **Add to project's code instead**. A screenshot of a page, a Figma frame
+**+** ▸ **Add a picture to the project's code**, or click a chip ▸ **Add to project's code instead**. A screenshot of a page, a Figma frame
 exported as **PNG or SVG**, or a picture of a scene to rebuild with three.js.
 
 - **Where it goes:** with your message, it is kept with the chat on this computer. Into the project's code, it goes
@@ -119,7 +119,8 @@ moving the pointer, **Go ahead** in the Send button's colour; an older plan show
 
 ### Keep going until done
 
-For a bigger job, press **Keep going until done** in the panel's top bar (it turns to *…: on*). Your next messages
+For a bigger job, press **Keep going until done** beside the message box, next to **Plan first** (it turns to *…: on*;
+in a project chat, with the Project panel open). Your next messages
 then start a **loop**: the agent takes the job on as a goal and keeps working on it **round after round** — each round
 a whole turn of its own — until it has checked in the files that the job is done, then marks it complete. It all
 lands in **one reply**: its steps show *◎ Goal set*, *◎ Round 2 of 10*…, and *◎ Goal done*. A job that fits one turn is
@@ -149,7 +150,7 @@ with **Open in browser** on this computer.
 
 ### Use the Computer
 
-**Use the Computer** (in the same bar) gives the agent the Computer's own tools as well as files: it can make a graph,
+**Use the Computer** (in the panel's **⋯** menu) gives the agent the Computer's own tools as well as files: it can make a graph,
 add and wire boxes, set them and run them, then read what they gave — for example *"On the Computer, build a graph
 'Room monitor': a Text box with a temperature, a Code box that says 'too hot' above 26, a Preview; run it with 24 and
 29"*. Its steps say what it did there (*→ Computer: add_box code ✓*), and the graph is in the Computer's library.
@@ -164,7 +165,7 @@ add and wire boxes, set them and run them, then read what they gave — for exam
 
 ### On a schedule
 
-**Schedule…** in the panel's top bar opens a small form: **Every … minutes** (5 at the least) or **Every day at …**, and
+**Schedule…** in the panel's **⋯** menu opens a small form: **Every … minutes** (5 at the least) or **Every day at …**, and
 the message the agent should get each time — for example *"Check the page still works and add today's date to
 log.md"*. **Start**: the app then sends that message **by itself**, into **this chat** (marked ⏰), after the interval
 or at the time, and again and again. Each run is an ordinary message, so the reply, **Stop**, your farm seat and **Keep
@@ -179,19 +180,24 @@ going until done** work as for one you typed.
 
 | Tab | What it shows |
 |---|---|
-| **Preview** | the project's `index.html` (or the page, picture or sound you opened in the file list), live; it reloads after each reply. **Reload** redraws it. The size menu shows it at a screen's size: **Phone** 390 × 844, **Tablet** 820 × 1180, **Laptop** 1366 × 768, **Projector** 1280 × 720, **Desktop** 1920 × 1080, or **Custom**; **⟲** turns it. The page's layout and width are that screen's, shrunk to fit (the bar says how much); **Annotate** then names the size to the agent. Pixel density and touch are not: for those, **Open in browser**, then the browser's device mode (Chrome: F12, then Ctrl+Shift+M; Firefox: Ctrl+Shift+M). |
-| **Code** | the file you picked in the list. You can edit it: **Save** (or Ctrl+S). Tab indents, Enter keeps the indent. It follows the agent: after a reply (or **Go back**, or **Pull**) it shows the new text — unless you have unsaved edits, which it keeps. |
+| **Preview** | the project's `index.html` (or the page, picture or sound you opened from **Files ▾**), live; it reloads after each reply. **Reload** redraws it. The size menu shows it at a screen's size: **Phone** 390 × 844, **Tablet** 820 × 1180, **Laptop** 1366 × 768, **Projector** 1280 × 720, **Desktop** 1920 × 1080, or **Custom**; **⟲** turns it. The page's layout and width are that screen's, shrunk to fit (the bar says how much); **Annotate** then names the size to the agent. Pixel density and touch are not: for those, **Open in browser**, then the browser's device mode (Chrome: F12, then Ctrl+Shift+M; Firefox: Ctrl+Shift+M). |
+| **Code** | the file you picked in **Files ▾**. You can edit it: **Save** (or Ctrl+S). Tab indents, Enter keeps the indent. It follows the agent: after a reply (or **Go back**, or **Pull**) it shows the new text — unless you have unsaved edits, which it keeps. |
 | **Changes** | what the agent's last reply changed: the old text and the new, edit by edit. |
 | **History** | every reply that changed a file, and every Save, newest first. Pick one to see what it changed. **Go back to this version** makes the files what they were then — as a new step, so you can come back again. |
 
-Buttons on top: **Other project** (tie the chat to another one), **Open folder**, **Open in browser** (the page in
-your usual browser, on this computer only), **Share on the LAN** (below), **Skills…** (below).
+The panel's top line (*in the next client after v0.2.27*): the project's name and its **▾** (**Other project**: tie the
+chat to another one), then three icons, **Open folder**, **Open in browser** (the page in your usual browser, on this
+computer only) and **Share on the LAN** (below), and **⋯** for **Schedule…**, **Skills…** and **Use the Computer**. Each
+icon says its name when you point at it. The tabs sit in one line, with **Files ▾** at its end: the project's files, to
+open one in the Preview or the Code tab. **Reload**, **Annotate** and **⟲** are icons over the Preview. Under the
+message box: **+** (a picture), **Plan first** and **Keep going until done**, the context ring, and Send (an arrow; a
+square **Stop** while the agent works).
 
 ### A map of the project (graphify)
 
 Ask: *"Use the graphify skill to make a knowledge graph of this project."* The agent reads the files and writes
 `graphify-out/graph.json` (and a short `GRAPH_REPORT.md`): the files, functions and ideas of the project, and how
-they connect. Click `graphify-out/graph.json` in the file list: the **Preview** draws it — colours are groups, drag
+they connect. Pick `graphify-out/graph.json` in **Files ▾**: the **Preview** draws it — colours are groups, drag
 the nodes, zoom with the wheel. (The skill is adapted from [graphify](https://github.com/Graphify-Labs/graphify);
 here it needs no Python — the model does the reading. On a 5-file project qwen3.8 took about 90 seconds.) The same
 file opens in the Computer's **Graph** box.
@@ -209,7 +215,7 @@ the agent.
 ### Skills: on, off, and your own
 
 *In the next client after v0.2.27.* A skill is a set of instructions the coding agent follows when your request
-matches it (`shader-art` for a shader, `graphify` for a map of the project). **Skills…** in the Project panel lists
+matches it (`shader-art` for a shader, `graphify` for a map of the project). **Skills…** (the Project panel's **⋯** menu) lists
 them, each with what it is for, *comes with LlmOnLan* or *yours*, and a switch.
 - **Off:** the agent goes without it from the next message, in every chat. Its folder waits in `skills.off`, beside
   your skills folder, with any change you made; a new version of LlmOnLan does not switch it back on. **On** brings it

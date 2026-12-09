@@ -18,6 +18,7 @@ import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
+import { icon } from './layout.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
@@ -46,6 +47,10 @@ let planSeen = () => { };
 /** @type {Set<string>} */ const planWish = new Set();
 /** The open panel repaints its empty state with that sentence (createPanel sets it). */
 let paintWish = () => { };
+
+/** VIBE_REDESIGN_PLAN C3: the Project panel on screen (createPanel runs again each time it opens): its Keep going button
+ *  and its model note, for the composer action and the model chip registered once in install(). @type {any} */
+let panelNow = null;
 
 /** @param {any} app */
 export function install(app) {
@@ -163,6 +168,17 @@ export function install(app) {
       return b;
     },
   });
+  // VIBE_REDESIGN_PLAN C3 (owner, 2026-12-09): Keep going until done beside the message box, after Plan first, in a chat
+  // bound to a project while its panel is up; the panel's own button (painted by its paintKeep) is the one shown.
+  const panelUp = () => !!panelNow && panelNow.alive() && !!panelNow.projectId();
+  app.registry.add(SLOTS.COMPOSER_ACTIONS, {
+    id: 'keep-going',
+    order: 11,
+    visible: () => !!getDoor() && !!planThread && panelUp(),
+    render: () => { panelNow.paintKeep(); return panelNow.keepBtn; },
+  });
+  // ...and the model chip's menu says how this chat's model does on code edits (the panel's note).
+  if (app.modelChip && typeof app.modelChip.setNote === 'function') app.modelChip.setNote(() => (planThread && panelUp() && panelNow.note()) || null);
   // The panel binds a chat to a project without an event (the workbench writes its studio silently, BB-7): its load()
   // says so here at once.
   // A chat bound at last takes the *Plan first* asked for before (b).
@@ -211,6 +227,32 @@ function createPanel(host, app) {
     if (tip) b.title = tip;
     b.addEventListener('click', fn);
     return b;
+  };
+  // VIBE_REDESIGN_PLAN C3 (owner, 2026-12-09): a button shown as an icon keeps its words for a screen reader, its title
+  // and anyone reading its text (the words sit in a visually hidden span).
+  /** @param {HTMLElement} b @param {string|string[]} d @param {string} [label] */
+  const iconize = (b, d, label) => {
+    const words = label != null ? label : (b.textContent || '');
+    b.replaceChildren(icon(d), make('span', 'visually-hidden', words));
+    b.setAttribute('aria-label', words);
+    b.classList.add('chat-proj-icon');
+    return b;
+  };
+  /** @param {HTMLElement} b @param {string} words */
+  const setWords = (b, words) => {
+    const s = b.querySelector('.visually-hidden');
+    if (s) s.textContent = words; else b.textContent = words;
+    b.setAttribute('aria-label', words);
+  };
+  const ICONS = {
+    chevron: 'm6 9 6 6 6-6',
+    folder: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+    browser: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
+    share: ['M3.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'M15.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0', 'm8.2 10.8 7.6-3.6', 'm8.2 13.2 7.6 3.6'],
+    more: ['M4.5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M17.5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
+    reload: ['M20 11a8 8 0 1 0-2.3 5.7', 'M20 4v7h-7'],
+    annotate: 'M4 20h4L19 9l-4-4L4 16z',
+    turn: ['M4 12a8 8 0 0 1 14-5.3', 'M20 12a8 8 0 0 1-14 5.3', 'M18 3v4h-4', 'M6 21v-4h4'],
   };
   const saveKeys = /Mac/i.test(String((doc.defaultView && doc.defaultView.navigator && doc.defaultView.navigator.platform) || '')) ? '⌘S' : 'Ctrl+S';
 
@@ -317,7 +359,28 @@ function createPanel(host, app) {
     skillsBox.hidden = !skillsBox.hidden;
     if (!skillsBox.hidden) void loadSkills();
   }, t('project.tipSkills'));
-  bar.append(nameEl, other, folder, browser, shareBtn, keepBtn, compBtn, schedBtn, skillsBtn);
+  // VIBE_REDESIGN_PLAN C3: one line — the name and its ▾ (Other project), three icons, and ⋯ for what a person sets
+  // less often (the same buttons, in a small menu). Keep going until done moved beside the message box (a composer
+  // action below), with Plan first.
+  iconize(other, ICONS.chevron, t('project.other'));
+  iconize(folder, ICONS.folder);
+  iconize(browser, ICONS.browser);
+  iconize(shareBtn, ICONS.share);
+  const moreBtn = iconize(button('', 'chat-proj-more', () => setMore(moreMenu.hidden), t('project.tipMore')), ICONS.more, t('project.more'));
+  moreBtn.setAttribute('aria-haspopup', 'menu');
+  moreBtn.setAttribute('aria-expanded', 'false');
+  const moreMenu = make('div', 'chat-proj-more-menu');
+  moreMenu.setAttribute('role', 'menu');
+  moreMenu.hidden = true;
+  moreMenu.append(schedBtn, skillsBtn, compBtn);
+  const moreWrap = make('div', 'chat-proj-more-wrap');
+  moreWrap.append(moreBtn, moreMenu);
+  /** @param {boolean} open */
+  const setMore = (open) => { moreMenu.hidden = !open; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  moreMenu.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('button')) setMore(false); });
+  moreMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setMore(false); moreBtn.focus(); } });
+  doc.addEventListener('pointerdown', (e) => { if (!moreMenu.hidden && !(e.target instanceof Node && moreWrap.contains(e.target))) setMore(false); }, true);
+  bar.append(nameEl, other, folder, browser, shareBtn, moreWrap);
   const skillsBox = make('div', 'chat-proj-skills-box');
   skillsBox.hidden = true;
   const skillsList = make('ul', 'chat-proj-skills');
@@ -400,6 +463,21 @@ function createPanel(host, app) {
   const fileList = make('ul', 'chat-proj-files');
   fileList.setAttribute('aria-label', t('project.files'));
   const view = make('div', 'chat-proj-view');
+  // VIBE_REDESIGN_PLAN C3: the files are a small menu at the end of the tabs' line, not a column.
+  const filesBtn = button(t('project.filesMenu'), 'chat-proj-files-btn', () => setFiles(filesPop.hidden), t('project.tipFilesMenu'));
+  filesBtn.append(icon(ICONS.chevron, { size: 14 }));
+  filesBtn.setAttribute('aria-haspopup', 'menu');
+  filesBtn.setAttribute('aria-expanded', 'false');
+  const filesPop = make('div', 'chat-proj-files-pop');
+  filesPop.hidden = true;
+  filesPop.append(fileList);
+  const filesWrap = make('div', 'chat-proj-files-wrap');
+  filesWrap.append(filesBtn, filesPop);
+  /** @param {boolean} open */
+  const setFiles = (open) => { filesPop.hidden = !open; filesBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+  fileList.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('button')) setFiles(false); });
+  filesPop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setFiles(false); filesBtn.focus(); } });
+  doc.addEventListener('pointerdown', (e) => { if (!filesPop.hidden && !(e.target instanceof Node && filesWrap.contains(e.target))) setFiles(false); }, true);
   const tabs = make('div', 'chat-proj-tabs');
   tabs.setAttribute('role', 'tablist');
   /** @type {Record<string, HTMLButtonElement>} */ const tabBtn = {};
@@ -446,6 +524,9 @@ function createPanel(host, app) {
   sizeW.addEventListener('change', typed);
   sizeH.addEventListener('change', typed);
   const previewHead = make('div', 'chat-proj-preview-head');
+  iconize(reload, ICONS.reload);
+  iconize(annotate, ICONS.annotate);
+  iconize(sizeTurn, ICONS.turn, t('project.sizeTurn'));
   previewHead.append(reload, annotate, sizeSelect, sizeW, sizeH, sizeTurn, sizeShown);
   const annotHost = make('div', 'chat-proj-annot-host');
   const frameWrap = make('div', 'chat-proj-frame-wrap');
@@ -538,8 +619,10 @@ function createPanel(host, app) {
   }
   /** @type {Array<{oid: string, message: string, author: string, time: number}>} */ let commits = [];
   let picked = '';
-  view.append(tabs, panePreview, paneCode, paneChanges, paneHistory);
-  cols.append(fileList, view);
+  const tabsRow = make('div', 'chat-proj-tabs-row');
+  tabsRow.append(tabs, filesWrap);
+  view.append(tabsRow, panePreview, paneCode, paneChanges, paneHistory);
+  cols.append(view);
   main.append(bar, shareNote, keepNote, compNote, schedBox, skillsBox, model, cols);
   root.append(empty, main);
 
@@ -571,7 +654,12 @@ function createPanel(host, app) {
       : p.edits === 'weak' ? t('project.modelWeak', { model: m })
       : p.tried ? t('project.modelTried', { model: m, tried: p.tried }) : t('project.modelUnknown', { model: m });
     model.classList.toggle('is-warn', p.edits === 'weak');
+    // VIBE_REDESIGN_PLAN C3: the note lives in the model chip's menu (setNote below); a warning stays in sight here.
+    model.hidden = p.edits !== 'weak';
   }
+  // VIBE_REDESIGN_PLAN C3: what install()'s composer action and the model chip's note read from the panel on screen.
+  panelNow = { keepBtn, paintKeep, projectId: () => projectId, note: () => model.textContent || null, alive: () => root.isConnected };
+  if (app.composer && typeof app.composer.refreshActions === 'function') app.composer.refreshActions();
 
   /** Why a schedule could not start (chat-lint rule 5: a literal map). */
   const SCHED_WHY = { text: 'project.schedNoText', thread: 'project.schedNoThread', spec: 'project.schedBadTime' };
@@ -630,7 +718,7 @@ function createPanel(host, app) {
 
   function paintShare() {
     shareBtn.hidden = !door;
-    shareBtn.textContent = lanUrls.length ? t('project.unshare') : t('project.share');
+    setWords(shareBtn, lanUrls.length ? t('project.unshare') : t('project.share'));
     shareBtn.title = lanUrls.length ? t('project.tipUnshare') : t('project.tipShare');
     shareBtn.setAttribute('aria-pressed', lanUrls.length ? 'true' : 'false');
     shareNote.textContent = lanUrls.length ? t('project.shared', { urls: lanUrls.join(' · ') }) : '';

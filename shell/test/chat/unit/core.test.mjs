@@ -325,7 +325,11 @@ export default (test) => {
       assert.ok(els.live.classList.contains('visually-hidden'));
       assert.equal(els.newBtn.parentNode, els.sideHead);
       assert.ok(root.querySelector('.chat-main .chat-topline .chat-thread-header'));
-      assert.ok(root.querySelector('form.chat-form .chat-composer-row textarea'));
+      // VIBE_REDESIGN_PLAN C1: the composer is a card — the textarea on its own line, the row (actions, meter, Send) under it.
+      assert.equal(els.input.parentNode, els.form, 'the textarea has its own line in the card');
+      assert.ok(String(els.send.parentNode.className).includes('chat-composer-row'), 'Send sits in the row');
+      assert.equal(els.send.parentNode.parentNode, els.form, 'the row belongs to the card');
+      assert.equal(els.meter.parentNode, els.send.parentNode, 'the meter shares the row with Send');
       assert.deepEqual(root.children.map((c) => c.className),
         ['chat-side', 'chat-main', 'chat-work hidden', 'chat-live visually-hidden']);
       // The workbench column is built EMPTY and hidden (S0 kickoff): ui/workbench.mjs fills it.
