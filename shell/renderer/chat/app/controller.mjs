@@ -813,7 +813,9 @@ export function createController(app) {
         // page check that already started outlives it (VIBE_REDESIGN_PLAN B).
         if (target && app.view && typeof app.view.liveOf === 'function') {
           const lv = app.view.liveOf(target.id);
-          if (lv && lv.phase !== 'waiting' && lv.phase !== 'checking') app.view.live(target.id, null);
+          // A waiting line stays only while the row itself still waits (a 429 again); a resend that ended another way
+          // (a 502, the farm busy, Stop before its first word) must not leave "Waiting for a seat" ticking under it.
+          if (lv && lv.phase !== 'checking' && !(lv.phase === 'waiting' && target.status === 'waiting')) app.view.live(target.id, null);
         }
         release();
         // DERIVED, never asserted (§3.6.2: "a hold placed by a handler survives"). A handler that

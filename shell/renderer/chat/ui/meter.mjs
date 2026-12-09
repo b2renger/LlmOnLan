@@ -125,7 +125,8 @@ export function createMeter(app) {
     const advertised = f.advertised ? t('context.meterAdvertised') : '';
     if (src.textContent !== advertised) src.textContent = advertised;
     src.hidden = !f.advertised;
-    root.title = f.over ? t('context.meterOver') : t('context.meterTitle', { percent: pct });
+    // VIBE_REDESIGN_PLAN C1: the ring shows no number, so its title (and name) starts with them: "~409 / 16.4k — …".
+    root.title = `${label} — ${f.over ? t('context.meterOver') : t('context.meterTitle', { percent: pct })}`;
     root.setAttribute('aria-label', root.title);
   }
 

@@ -43,6 +43,17 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
 - **The Preview at a screen's size** ([PREVIEW_SIZES_PLAN](../plans/PREVIEW_SIZES_PLAN.md), approved and built
   2026-12-09; `k36`) and **a switch per skill** ([SKILL_SWITCH_PLAN](../plans/SKILL_SWITCH_PLAN.md), approved and built
   the same day; `k37`). HUMAN_TESTS T9 and T10.
+- **The page check's offline note** (the owner's question of 2026-12-09, a reproduced false alarm): a web font or a
+  stylesheet no longer sets it, and it names where the page went (*"The check runs the page offline: what it gets from
+  example.org was not loaded…"*; `k32` steps 4–5).
+- **LOL Vibe, calmer, with the model's name and a live line** ([VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md),
+  approved and built 2026-12-09, all four parts): a model chip naming the farm's model (`k38`); one live line under a
+  reply on its way, *Reading your message*, *Thinking*, *Writing · about N a second*, the agent's tool and file,
+  *Checking the page*, *Waiting for a seat*, and a dot on a working chat in the list (`k39`); the composer as one card
+  (**+**, Plan first, Keep going until done, the meter as a ring, round Send and Stop), the Project panel in one line
+  with **⋯** and **Files ▾** (`k40`, and the harness restated for the card). HUMAN_TESTS T11. **The Farm app's half:**
+  the seat gate adds `name` to `/v1/models`, so Open WebUI's own picker names the model; it reaches people with the
+  next Farm app (farm test *the model list names each model*; a scratch farm checked).
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10

@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (16:05–16:12, by day) — The advisor's read of VIBE_REDESIGN_PLAN: a stuck waiting line, fixed; the accessibility pass
+
+- **A real bug, reproduced and fixed:** a resend out of a seat wait that ends any way but another 429 (a 502, the farm
+  busy, Stop before its first word) left *Waiting for a seat* ticking under the error: the seat wait's STREAM_END
+  dropped its state without clearing the line, and the controller's `finally` kept any waiting line. Now the seat wait
+  clears it there, and the controller keeps a waiting line only while the row itself still waits. `k39` step 2b (wait
+  on `mock-429`, pick `mock-502`, the client's next try gets the 502): **fails with the fix set aside** (the line stays),
+  passes with it.
+- **The accessibility pass the plan named** (`k40`): every button on screen in the composer's row, the panel's header
+  line, the Preview's tools, the tabs' line and the chip has a name; the header icons say *Other project, Open folder,
+  Open in browser, Share on the LAN, More*; **⋯** holds Schedule…, Skills… and Use the Computer; **⋯** and **Files ▾**
+  close on Escape and give the focus back.
+- **The meter's title** (its screen-reader name too) now starts with its numbers (*"~409 / 16.4k — This chat fills…"*):
+  the ring shows none.
+- `test:chat` 2080 passed, lint 0; p1 49, p2 33, k39, k40 passed. status.md's unreleased list updated.
+
 ## 2026-12-09 (15:25–16:05, by day) — VIBE_REDESIGN_PLAN steps C1, C2, C3: a calmer LOL Vibe
 
 - **C1, the composer as one card** (`ui/layout.mjs`, `css/base.css`, `css/composer.css`): the textarea on its own line,

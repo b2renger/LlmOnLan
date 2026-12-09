@@ -113,6 +113,24 @@ export default [
             await h.click('#chat-stop');
             await noLine(h);
 
+            // 2b. A resend out of a wait that ends another way (the advisor's catch, 2026-12-09): the chat waits on
+            //     mock-429, the person picks mock-502, the client's next try gets a 502: the row says the error and no
+            //     "Waiting for a seat" may keep ticking under it.
+            await h.eval(() => { document.getElementById('chat-new').click(); return true; });
+            await pickModel(h, 'mock-429');
+            await sendHere(h, 'still nobody?');
+            await line(h, 'waiting');
+            await pickModel(h, 'mock-502');
+            const ended = await h.waitFor(() => {
+                const rows = document.querySelectorAll('#lolchat .chat-msg.assistant');
+                const r = rows[rows.length - 1];
+                const st = r && r.getAttribute('data-status');
+                return st && st !== 'waiting' && st !== 'streaming' ? st : null;
+            }, { timeout: 20000 });
+            h.note(`the resend ended: ${ended}`);
+            await noLine(h);
+            h.eq(await listDot(h), null, 'and the list lets go of the chat');
+
             // 3. A project chat: every moment the view is told, in order.
             await h.eval(() => {
                 const app = window.LolChat.app;

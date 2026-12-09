@@ -420,8 +420,11 @@ export function install(app) {
     const msg = p && p.message;
     if (!waiting || !msg || msg !== waiting.msg) return;
     if (msg.status !== 'waiting') {
+      // The resend ended another way (an answer, a 502, Stop before its first word): its line goes with the wait.
+      const w = waiting;
       releaseHold(msg.id);
       waiting = null;
+      if (app.view && typeof app.view.liveOf === 'function' && (app.view.liveOf(msg.id) || {}).phase === 'waiting') liveWait(w, false);
     }
   });
 
