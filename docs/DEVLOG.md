@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-09 (21:20–21:26, by day) — The owner's answer on farm-v0.0.63; Open Artifacts read for ideas
+
+- **DECISIONS:** farm-v0.0.63 (the seat gate's model `name` for Open WebUI) goes out with the next client release; if
+  vLLM serves Qwen4 by then, the vLLM bump and Qwen4 come first.
+- **Open Artifacts** (the owner's ask: ideas for Open WebUI or the Computer), read with `gh api` at `d1bcf6a`
+  (v0.26.3), nothing installed or run: [OPEN_ARTIFACTS_2026-12-09](research/OPEN_ARTIFACTS_2026-12-09.md). LOL already
+  has its comment loop (Annotate) and its page-asks-a-model (agent pages); Open WebUI 0.13.3 has its own Artifacts view
+  (`showArtifacts` in the pinned build). Brought in whole it would add cloud keys, a Google Fonts URL
+  (`packages/ui/src/fonts.ts:172`) and an npm update check (`plugins/dsh/src/server/updates.ts:27`). Three ideas went
+  to plans §4: a flash check (WCAG 2.3.1) on LOL Vibe pages, ported from its `flash.rs`; a `slides` skill; office
+  files out (a question). Nothing built.
+
 ## 2026-12-09 (16:05–16:12, by day) — The advisor's read of VIBE_REDESIGN_PLAN: a stuck waiting line, fixed; the accessibility pass
 
 - **A real bug, reproduced and fixed:** a resend out of a seat wait that ends any way but another 429 (a 502, the farm

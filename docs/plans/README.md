@@ -769,6 +769,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Ideas from Open Artifacts** ([OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md), the owner's
+  ask of 2026-12-09 21:20). Bringing it in whole is not recommended (cloud keys, Google Fonts and npm update calls, a
+  second editor). Three ideas, each a plan once the owner says yes: (1) **a flash check on LOL Vibe pages** (WCAG
+  2.3.1), ported from its `flash.rs` into the page check, step 0 measuring whether the hidden window gives about 30
+  frames a second; **M**. (2) **a `slides` skill** (one HTML deck, Projector size), its craft trimmed to 10 KB; **S**.
+  (3) **PowerPoint, Word or Excel files** out of LOL Vibe or Open WebUI: a new dependency or a large port; **L**, a
+  question first.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
