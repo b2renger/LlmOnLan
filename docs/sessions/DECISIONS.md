@@ -11,6 +11,16 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-10, the chat (09:33).** Night n° 31's four questions, then **"Ok record the answer, let build all these and
+  then cut the new releases"**:
+  1. Client v0.2.28 and Farm app farm-v0.0.63: **"yes release"**. The session builds 2–4 below first, then tags both;
+     the owner installs the Farm app on the PRO 6000, as before.
+  2. Open WebUI 0.14.0: **"the upcomming release we agreed on just before"**: the pin moves to **0.14.0 in v0.2.28**
+     (one-way: 0.13.3 cannot open a folder 0.14.0 migrated; installed clients keep 0.13.3 until About's click).
+  3. Electron 45.6.1 → **45.7.0** in both apps, and the coding agent's Node 24.23.0 → **24.24.0**: **"Yes before the
+     next release"**, in v0.2.28 and farm-v0.0.63, each with its usual tests and `safe-storage.js`.
+  4. About ▸ *Check for chat-engine update* offers **only a newer Open WebUI, or the same one rebuilt** (never an older
+     one): **"Yes"**, in the same release, before 0.14.0 ships.
 - **2026-12-09, the chat (21:20).** n° 30's by-day question (the seat gate's model `name` for Open WebUI's picker):
   **"yes, release farm-v0.0.63 with the next client, if there is news of qwen4 in vllm, after qwen4 and vllm bump."**
   Farm app **farm-v0.0.63** is cut with the next client release, not before. If vLLM serves Qwen4 by then, the vLLM
@@ -327,6 +337,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **2026-12-10, the chat (09:33).** n° 30's three by-day questions of 2026-12-09, answered after the default below was
+  taken: (1) a plan for the flash check on LOL Vibe pages: **"No"**, nothing planned or built; (2) a `slides` skill
+  after `threejs` in [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md): **"Yes"** (one HTML deck at the
+  Projector size, at most 10 KB, tested like `shader-art`; this overturns the default's (2)); (3) PowerPoint, Word or
+  Excel files out of LOL Vibe or Open WebUI: **"No maybe later"**, not built, parked, not asked again until the owner
+  raises it.
 - **Default taken, 2026-12-10** (n° 30's three by-day questions of 2026-12-09 21:30, after reading Open Artifacts; no
   answer by 02:00): (1) the flash check on LOL Vibe pages is **not planned**, nothing built; (2) a `slides` skill is
   **not queued** in LOLVIBE_SKILLS_PLAN; (3) PowerPoint, Word or Excel files out of LOL Vibe or Open WebUI **stay a
