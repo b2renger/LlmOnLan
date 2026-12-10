@@ -373,10 +373,12 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
             capabilities: { vision: true, file_context: true, ...(input.searxngUrl ? { web_search: true } : {}) },
         }),
 
-        // --- the Blender tool server (OWUI 0.12.4+) ---
-        // Tool servers a person adds in their own settings (the renderer registers Blender's that way: app.js) are dropped
-        // from every chat while "Direct Integrations" is off, its default since 0.12.4 (main.py: `tool_servers = None`).
-        // On, as in 0.11.4. It does not touch TOOL_SERVER_CONNECTIONS (the Computer's server below). Ignored by 0.11.4.
+        // --- a person's own tool servers (OWUI 0.12.4 to 0.13.3) ---
+        // Tool servers a person adds in their own settings are dropped from every chat while "Direct Integrations" is
+        // off, its default since 0.12.4 (main.py: `tool_servers = None`). On, as in 0.11.4. The client's own servers no
+        // longer go there: the Computer's and, since 2026-11-27, Blender's are in TOOL_SERVER_CONNECTIONS (below), which
+        // this does not touch. 0.13.4 dropped a person's own servers and 0.14.0 no longer reads this name (checked
+        // 2026-12-10), so it only matters on 0.13.3. Ignored by 0.11.4.
         ENABLE_DIRECT_INTEGRATIONS: 'true',
 
         // --- voice: fully LOCAL speech, no cloud (privacy + works on a closed LAN) ---
