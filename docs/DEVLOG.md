@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-10 (11:58–12:02, by day) — The owner's installs: v0.2.28, About's click to 0.14.0, farm-v0.0.63
+## 2026-12-10 (11:58–12:00, by day) — The owner's installs: v0.2.28, About's click to 0.14.0, farm-v0.0.63
 
 The owner (11:58): v0.2.28 installed, About said *Open WebUI v0.13.3* (as designed: an app update keeps the engine);
 *Check for chat-engine update* found 0.14.0, downloaded it, restarted, and About says 0.14.0 (HUMAN_TESTS T12 steps 1
