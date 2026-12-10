@@ -54,6 +54,12 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   with **⋯** and **Files ▾** (`k40`, and the harness restated for the card). HUMAN_TESTS T11. **The Farm app's half:**
   the seat gate adds `name` to `/v1/models`, so Open WebUI's own picker names the model; it reaches people with the
   next Farm app (farm test *the model list names each model*; a scratch farm checked).
+- **Web search off when the SearXNG hook did not load** (review n° 30's M3, 2026-12-10): a `sxng_cache_*` file in
+  `farm/.searxng/tmp` at its start stops it with a line saying so. Farm test; the next Farm app.
+- **Verified, not pinned: Open WebUI 0.14.0** (night n° 31, 2026-12-10; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)
+  ▸ *The run*): it starts on Windows, a 0.13.3 folder upgrades with every chat, branch and file kept, the tool servers,
+  web search, the reader and document search work, and the release check passes on a 0.14.0 sidecar, with no LOL code
+  change. The pin stays 0.13.3 until the owner says which release carries it.
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10
