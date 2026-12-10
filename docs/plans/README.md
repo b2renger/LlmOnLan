@@ -191,6 +191,10 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   (`utils/machines/managed.py:48`, `mkdtemp(dir='/tmp')` at import; upstream `main` unchanged;
   [OWUI_0135_2026-11-27](../research/OWUI_0135_2026-11-27.md)). The pin stays 0.13.3 until a release starts on Windows
   (**confirmed by the owner 2026-11-27**, summary n° 18 question 1): each session reads a new release's `managed.py` first. The Blender tools' move (that plan's steps 1–3) is built.
+  **Night n° 31 (2026-12-10): 0.14.0 starts on Windows and holds** with no LOL code change (the tool servers, web
+  search, the reader, document search, an upgraded folder, the document check PASS, the release check on a built
+  0.14.0 sidecar; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md) ▸ *The run*). The pin stays 0.13.3
+  until the owner names the release (§4, *Open WebUI 0.14.0, the pin*): its migration is one way.
 - **LOL Vibe's page preview, code beside it** ([VIBE_PAGE_PLAN](VIBE_PAGE_PLAN.md), the owner's request of 2026-11-18,
   approved with its three choices): step 1 the side column (errors with block and line, the shared editor, live
   reload, edits kept with the thread), step 2 the pop-out window. **M**. Built by day, 2026-11-18; **released in client
