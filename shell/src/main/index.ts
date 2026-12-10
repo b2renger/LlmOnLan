@@ -1522,6 +1522,21 @@ let quitting = false;
 // Set once the user has said yes (or a flow that already asked is quitting), so
 // the close handler does not ask a second time on the way out.
 let quitConfirmed = false;
+// The chat window saves what a quit would lose (the LOL Vibe reply on its way, archive A5: a reply quit in its first
+// second kept nothing, its text reaching the store only at a 1 s checkpoint). The preload answers "done" at once when
+// the page has nothing to save; a page that never answers costs at most QUIT_SAVE_MS of the quit's 4 s.
+const QUIT_SAVE_MS = 1500;
+function saveWindowBeforeQuit(): Promise<void> {
+    const w = win;
+    if (!w || w.isDestroyed()) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+        const done = (): void => { clearTimeout(timer); ipcMain.removeListener('app-quitting-done', onDone); resolve(); };
+        const onDone = (e: Electron.IpcMainEvent): void => { if (!w.isDestroyed() && e.sender === w.webContents) done(); };
+        const timer = setTimeout(done, QUIT_SAVE_MS);
+        ipcMain.on('app-quitting-done', onDone);
+        try { w.webContents.send('app-quitting'); } catch { done(); }
+    });
+}
 app.on('before-quit', async (e) => {
     if (quitting) return;
     quitting = true;
@@ -1535,8 +1550,10 @@ app.on('before-quit', async (e) => {
     // either way: a lingering background process is the exact thing the owner
     // asked to be rid of (2026-09-10).
     // Lights a graph turned on go dark when the app quits (release critic: Panic on the way out).
-    // The page window first, while the main window can still write its last typing (VIBE_PAGE_PLAN, review L6).
-    const cleanup = Promise.allSettled([pageWindows ? pageWindows.closeAndFlush() : Promise.resolve(), sidecar.stop(), mcpo.stop(), panicOutputs(), studioApi ? studioApi.dispose() : Promise.resolve()]);
+    // The page window first, while the main window can still write its last typing (VIBE_PAGE_PLAN, review L6); then the
+    // main window saves the reply on its way (A5).
+    const windows = (async () => { if (pageWindows) await pageWindows.closeAndFlush(); await saveWindowBeforeQuit(); })();
+    const cleanup = Promise.allSettled([windows, sidecar.stop(), mcpo.stop(), panicOutputs(), studioApi ? studioApi.dispose() : Promise.resolve()]);
     const deadline = new Promise((r) => setTimeout(r, 4000));
     await Promise.race([cleanup, deadline]);
     app.exit(0);

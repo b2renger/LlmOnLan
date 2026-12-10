@@ -324,8 +324,22 @@ export function renderNotice(host, projects) {
   return p;
 }
 
+/**
+ * What the page saves when the app quits (src/preload's onAppQuitting; main waits for it, archive A5). null outside the
+ * app or on a preload that predates it.
+ * @returns {{onQuitting: (fn: () => unknown) => void}|null}
+ */
+export function quitDoor() {
+  const root = preloadRoot();
+  if (!root || typeof root.onAppQuitting !== 'function') return null;
+  return { onQuitting: (fn) => root.onAppQuitting(fn) };
+}
+
 /** @param {any} app */
 export function install(app) {
   app.projects = createProjects(door());
   app.projects.renderNotice = (/** @type {HTMLElement} */ host) => renderNotice(host, app.projects);
+  // A quit saves the LOL Vibe reply on its way (archive A5); the controller exists by the time a quit comes.
+  const quit = quitDoor();
+  if (quit) quit.onQuitting(() => (app.controller && typeof app.controller.saveStreaming === 'function' ? app.controller.saveStreaming() : null));
 }

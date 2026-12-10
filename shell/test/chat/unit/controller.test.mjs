@@ -818,6 +818,30 @@ export default (test) => {
     } finally { calls.restore(); }
   });
 
+  test('a quit in a reply\'s first second keeps its words: saveStreaming writes the text so far (archive A5)', async () => {
+    // A reply's text reached the store only at the 1 s checkpoint (net/run.mjs) and the store's trailing 1 s, and
+    // nothing wrote at a quit: a quit in the first second kept an empty reply, no Continue (night n° 29's release check).
+    const { app, controller } = await makeWorld();
+    const calls = stubFetch(sseResponse(Array.from({ length: 400 }, (_, i) => chunk({ content: `tok${i} ` })), { gapMs: 5 }));
+    try {
+      const thread = controller.newThread();
+      const sent = controller.send({ text: 'a long one', parts: [], model: 'assistant' });
+      await sleep(80);
+      assert.equal(controller.isStreaming(), true);
+      const stored = async () => (await app.repo.getPath(thread.id)).filter((m) => m.role === 'assistant').pop();
+      const before = await stored();
+      assert.equal(String((before && before.content) || ''), '', 'no checkpoint yet: the store holds no words');
+      await controller.saveStreaming();
+      const after = await stored();
+      assert.match(String(after && after.content), /^tok0 tok1 /, 'the words so far are in the store');
+      assert.equal(after.status, 'streaming', 'still on its way: the reopen marks it interrupted');
+      controller.stop();
+      await sent;
+      await settle();
+      await controller.saveStreaming();   // nothing streaming: a flush, no throw
+    } finally { calls.restore(); }
+  });
+
   test('a delete that RACES the stream (no abortThread) still leaves no orphan message', async () => {
     const { app, controller } = await makeWorld();
     const calls = stubFetch(sseResponse(Array.from({ length: 400 }, (_, i) => chunk({ content: `tok${i} ` })), { gapMs: 5 }));

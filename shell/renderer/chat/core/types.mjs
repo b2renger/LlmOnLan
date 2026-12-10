@@ -165,7 +165,7 @@
  *     holder?: string, noImages?: boolean}): Promise<GenerationResult|null>,
  *   preview(opts?: {draft?: Draft, threadId?: string, parentId?: string|null, mode?: 'new'|'continue'}): Promise<RequestDraft>,
  *   stop(): void, isStreaming(): boolean, abortThread(threadId: string|null): Promise<boolean>,
- *   refreshView(): Promise<void>|void }} Controller
+ *   refreshView(): Promise<void>|void, saveStreaming(): Promise<void> }} Controller
  */
 
 /** One wire turn appended to a request but never stored (P2 kickoff, §2.6 AC). `extraBlocks` can
@@ -864,7 +864,7 @@ export const API_KEYS = Object.freeze({
   repoDebug: Object.freeze(['journalLength', 'persistentIds']),
   farm: Object.freeze(['update', 'get', 'headers', 'fetchModels', 'modelInfo', 'setCapResolver', 'cap']),
   gov: Object.freeze(['canStart', 'acquire', 'hold', 'release', 'state', 'onChange']),
-  controller: Object.freeze(['newThread', 'selectThread', 'current', 'send', 'generate', 'preview', 'stop', 'isStreaming', 'abortThread', 'refreshView']),
+  controller: Object.freeze(['newThread', 'selectThread', 'current', 'send', 'generate', 'preview', 'stop', 'isStreaming', 'abortThread', 'refreshView', 'saveStreaming']),
   view: Object.freeze(['showPath', 'upsert', 'remove', 'beginStream', 'scrollToMessage', 'isStuck', 'setOutsideContext', 'rowOf', 'debug']),
   composer: Object.freeze(['getDraft', 'setText', 'insertText', 'clear', 'focus', 'addPart', 'updatePart', 'removePart', 'setBusy', 'setSendState', 'isLocked', 'region', 'on']),
   picker: Object.freeze(['value', 'set', 'refresh']),

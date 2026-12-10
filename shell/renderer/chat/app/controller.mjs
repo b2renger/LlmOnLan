@@ -64,7 +64,7 @@ function joinReasoning(previous, next) {
 export function createController(app) {
   /** @type {{thread: any, path: any[]}} */
   let cur = { thread: null, path: [] };
-  /** @type {{generation: any, msgId: string, threadId: string, dead: boolean}|null} */
+  /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => void}|null} */
   let active = null;
   /** Resolves when the running generate() has finished (its finally has run). */
   /** @type {{promise: Promise<void>, done: () => void}|null} */
@@ -679,7 +679,8 @@ export function createController(app) {
             onCheckpoint,
           });
         }
-        active = { generation, msgId: target.id, threadId, dead: false };
+        // saveNow: the app quits (archive A5), so the text so far goes to the store now, not at the next checkpoint.
+        active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => onCheckpoint(lastState) };
 
         const result = await generation.done;
         maybeFirstChunk(true);
@@ -880,6 +881,18 @@ export function createController(app) {
 
     isStreaming() {
       return !!active;
+    },
+
+    /**
+     * The app quits (main's before-quit, through the bridge): the reply on its way is written with its text so far and
+     * the store flushed, so the reopen finds it `interrupted` with its words and Continue (archive A5: a quit in a
+     * reply's first second used to keep nothing, its text reaching the store only at the 1 s checkpoint).
+     */
+    async saveStreaming() {
+      if (active && typeof active.saveNow === 'function') {
+        try { active.saveNow(); } catch (err) { console.warn('[lolchat] saving the reply at the quit threw', err); }
+      }
+      if (repo()) await repo().flush();
     },
 
     /**

@@ -87,7 +87,10 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
   writes it on a trailing 1 s (`state/repo.mjs`), and nothing writes at a quit. A store flush alone is not enough: the
   quit path (main's `before-quit`) must ask the renderer to copy each streaming reply's current text into its record
   and flush, and wait for it with a time limit. Its test: the release check's A5 with the quit at once, not after 3 s.
-  **S–M**. Client. Not a regression; v0.2.26 is not held by it.
+  **S–M**. Client. Not a regression; v0.2.26 is not held by it. **Built night n° 31 (2026-12-10):** main's
+  `before-quit` → the preload's `app-quitting` → the bridge's hook → the controller's `saveStreaming` (the text so far,
+  then `repo.flush()`), at most 1.5 s; the release check's A5 quit now 0.3 s into the reply (on the pack before the fix:
+  899 characters on screen, 0 kept); a unit test that fails without the save.
 - **Review 2026-11-29 L5 (a review finding, approved in advance): Document search's first install from the panel as a
   job** ([SESSION_REVIEW_2026-11-29](../reviews/SESSION_REVIEW_2026-11-29.md) L5). PLUGIN_PROGRESS named it among the
   plugins that report, but its descriptor has no `installed`, so `pluginToggle` takes the quick path. The fix:

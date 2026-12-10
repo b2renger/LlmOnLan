@@ -444,10 +444,11 @@ async function main() {
             await ev(`window.LolChat.app.controller.selectThread(${JSON.stringify(vibeThread)}).then(() => true)`);
             await until('the plain LOL Vibe chat again', `window.LolChat.app.state.threadId === ${JSON.stringify(vibeThread)} || null`, 15000);
             await ev(`(() => { const i = document.getElementById('chat-input'), f = document.getElementById('chat-form'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(i, 'Write a story of at least 800 words about a lighthouse keeper and a storm.'); i.dispatchEvent(new Event('input', { bubbles: true })); f.requestSubmit(); return true; })()`);
-            // The reply saves itself about once a second (net/run.mjs CHECKPOINT_MS, state/repo.mjs's trailing 1 s): the quit
-            // comes once it has streamed 3 s, so there is something saved to keep.
+            // The reply saves itself about once a second (net/run.mjs CHECKPOINT_MS, state/repo.mjs's trailing 1 s), so the
+            // quit comes at once, 0.3 s into the reply, before any checkpoint: what the reopen finds is what the quit itself
+            // saved (main's before-quit → the controller's saveStreaming; until 2026-12-10 nothing, so 3 s were waited).
             await until('a LOL Vibe reply streaming', `(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); const r = rs[rs.length - 1]; return r && r.getAttribute('data-status') === 'streaming' && (r.querySelector('.chat-body') || r).textContent.length > 0 || null; })()`, 120000);
-            await sleep(3000);
+            await sleep(300);
             const mid = await ev(`(() => { const rs = document.querySelectorAll('.chat-msg.assistant'); const r = rs[rs.length - 1]; return { len: (r.querySelector('.chat-body') || r).textContent.length, streaming: r.getAttribute('data-status') === 'streaming', thread: window.LolChat.app.state.threadId }; })()`);
             if (!mid.streaming) result.notes.push(`A5: the reply ended within 3 s (${mid.len} characters): the quit cut nothing`);
             const startsBefore = owuiStarts().length;

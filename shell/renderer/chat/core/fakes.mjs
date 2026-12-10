@@ -628,6 +628,8 @@ export function controller(app) {
       return true;
     },
     async refreshView() { await api.selectThread(app.state.threadId); },
+    /** The quit's save (archive A5): the fake keeps nothing mid-stream to write. */
+    async saveStreaming() { if (app.repo && typeof app.repo.flush === 'function') await app.repo.flush(); },
   };
   return api;
 }

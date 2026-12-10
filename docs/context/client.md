@@ -229,8 +229,12 @@
   keep: a repair leaves no trace there, and an offline start only its toast.
   **Close means close** (owner decisions 2026-09-04 + 2026-09-10, replacing the keep-warm/tray behavior of
   v0.1.x–v0.1.43): the window's X asks "Quit LlmOnLan?" (Quit/Cancel), then quits EVERYTHING on all
-  platforms (mac included — deliberate convention break); cleanup gets 4 s, then the app exits regardless.
-  "Restart & install" and the chat-engine relaunch skip the prompt. A hidden-but-warm client kept
+  platforms (mac included — deliberate convention break); cleanup gets 4 s, then the app exits regardless. In it the
+  page window closes first, then the main window saves the LOL Vibe reply on its way (since 2026-12-10, archive A5:
+  main sends `app-quitting`, the preload answers `app-quitting-done` after the chat's hook, at once without one; the
+  controller's `saveStreaming` writes the text so far and flushes the store; at most 1.5 s): a reply quit in its first
+  second kept nothing before, its text reaching the store only at the 1 s checkpoint. A kill or a power cut still
+  loses up to about a second (the checkpoint). "Restart & install" and the chat-engine relaunch skip the prompt. A hidden-but-warm client kept
   heartbeating the farm and held a seat while nobody used it; reopening pays the OWUI boot again —
   accepted cost.
   **Tests** (`shell/test/`, see `test/chat/README.md`): `npm run test:unit` (app.js: the capacity pill and cards, the

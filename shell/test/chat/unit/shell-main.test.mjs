@@ -2756,7 +2756,9 @@ export default (test) => {
     assert.deepEqual(main.sent.find((m) => m[1] && m[1].type === 'edits'), ['page-window', { type: 'edits', threadId: 't1', msgId: 'm1', edits: { 0: 'typed last' } }], 'its last edits reached the main window, still open');
     assert.ok(Date.now() - t >= 250, 'and quitting waited a moment for the main window to write them');
     const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'index.ts'), 'utf8');
-    assert.match(src, /const cleanup = Promise\.allSettled\(\[pageWindows \? pageWindows\.closeAndFlush\(\) : Promise\.resolve\(\),/, 'before-quit runs it with the cleanup, while the main window is still open');
+    // Since 2026-12-10 (archive A5) the main window then saves the reply on its way: the page window still goes first.
+    assert.match(src, /const windows = \(async \(\) => \{ if \(pageWindows\) await pageWindows\.closeAndFlush\(\); await saveWindowBeforeQuit\(\); \}\)\(\);/, 'before-quit closes the page window first, then the main window saves');
+    assert.match(src, /const cleanup = Promise\.allSettled\(\[windows,/, 'both with the cleanup, while the main window is still open');
   });
 
   test('cleanup', () => {

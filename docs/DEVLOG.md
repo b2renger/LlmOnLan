@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (02:48–02:59, night n° 31) — A quit keeps the LOL Vibe reply on its way (archive A5, a reproduced bug)
+
+- **The bug** (night n° 29, plans ▸ 1. Now): a reply's text reached the store only at the controller's 1 s checkpoint
+  and the store's trailing 1 s, and nothing wrote at a quit: a quit in a reply's first second came back `interrupted`
+  with 0 characters and no Continue.
+- **Built:** main's `before-quit` (`saveWindowBeforeQuit`, after the page window's `closeAndFlush`, with the rest of the
+  cleanup) sends `app-quitting` to the main window and waits for `app-quitting-done`, at most 1.5 s of the 4 s. The
+  preload answers it, after the page's hook when one is set, at once when not (so a quit never waits for nothing).
+  The chat sets the hook through the bridge (`quitDoor`, lint rule 10); the controller's `saveStreaming` writes the
+  running reply's text so far (its `onCheckpoint` with the last state) and `repo.flush()`. `saveStreaming` joins the
+  controller's API list, its type and the fake.
+- **Tests:**
+  - unit (`controller.test.mjs`): 80 ms into a slow stream the store holds no words; after `saveStreaming` it holds
+    *tok0 tok1 …*, still `streaming`; with the save removed it fails (mutation run). `shell-main`'s quit-order test
+    now reads the new order (the page window, then the main window's save). `test:chat` **2081 passed, 1 skipped**,
+    lint 0 in 303 files (Node 24.23.0 on Electron 45.6.1).
+  - the release check's A5 quit now comes 0.3 s into the reply (it waited 3 s so a checkpoint had saved something).
+    **On the pack without the fix (02:54): 899 characters on screen, 0 kept: the check fails** (*"the reply the quit
+    cut kept no words … no Continue offered"*). **On tonight's pack (02:57–02:59): 769 on screen, 792 kept,
+    `interrupted`; the whole check passed, `errors` empty** (released 0.13.3 sidecar, the scratch farm on production's
+    Qwen3.6).
+- Not covered: a kill or a power cut (no `before-quit`) still loses up to the last second, A5's kill line (*about 0.1
+  s lost* tonight).
+- Docs: client.md (*Close means close*), plans (built).
+
 ## 2026-12-10 (02:24–02:41, night n° 31) — Two test fixes found on the Open WebUI 0.14.0 release check
 
 The release check with a 0.14.0 sidecar (tonight's objective, its own entry) failed twice; neither was Open WebUI's fault:
