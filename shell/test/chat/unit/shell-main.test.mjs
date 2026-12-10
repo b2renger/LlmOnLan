@@ -818,6 +818,42 @@ export default (test) => {
   });
 
   // ---------------------------------------------------------------- B-3: a dev build never checks GitHub
+  test('A5 (night n° 31): the preload runs EVERY quit hook it was given, then answers done; with none, at once', async () => {
+    // The page holds two apps (chat/main.mjs, computer/main.mjs); with one hook the Computer's, set last, replaced the
+    // chat's and a quit saved nothing. The compiled preload, loaded under a stand-in Electron as the main frame.
+    const file = path.join(SHELL, 'build', 'preload', 'index.js');
+    const resolved = require.resolve('electron', { paths: [path.dirname(file)] });
+    const saved = { electron: require.cache[resolved], preload: require.cache[require.resolve(file)], main: process.isMainFrame };
+    /** @type {Record<string, Function>} */ const on = {};
+    /** @type {string[]} */ const sent = [];
+    /** @type {Record<string, any>} */ const exposed = {};
+    require.cache[resolved] = /** @type {any} */ ({ id: resolved, filename: resolved, loaded: true, exports: {
+      contextBridge: { exposeInMainWorld: (/** @type {string} */ n, /** @type {any} */ api) => { exposed[n] = api; }, executeInMainWorld: () => {} },
+      ipcRenderer: { on: (/** @type {string} */ ch, /** @type {Function} */ fn) => { on[ch] = fn; }, send: (/** @type {string} */ ch) => { sent.push(ch); }, invoke: async () => null },
+    } });
+    delete require.cache[require.resolve(file)];
+    /** @type {any} */ (process).isMainFrame = true;
+    try {
+      require(file);
+      assert.equal(typeof exposed.lol.onAppQuitting, 'function');
+      assert.equal(typeof on['app-quitting'], 'function', 'the main frame listens for the quit');
+      await on['app-quitting']();
+      assert.deepEqual(sent, ['app-quitting-done'], 'no hook: done at once');
+      /** @type {string[]} */ const ran = [];
+      exposed.lol.onAppQuitting(async () => { await new Promise((r) => setTimeout(r, 20)); ran.push('chat'); });
+      exposed.lol.onAppQuitting(() => { ran.push('computer'); return null; });
+      exposed.lol.onAppQuitting(() => { throw new Error('a hook that throws'); });
+      sent.length = 0;
+      await on['app-quitting']();
+      assert.deepEqual(ran.sort(), ['chat', 'computer'], 'both hooks ran: one set last does not replace the other');
+      assert.deepEqual(sent, ['app-quitting-done'], 'done after them all, a throwing one included');
+    } finally {
+      if (saved.electron) require.cache[resolved] = saved.electron; else delete require.cache[resolved];
+      if (saved.preload) require.cache[require.resolve(file)] = saved.preload; else delete require.cache[require.resolve(file)];
+      if (saved.main === undefined) delete /** @type {any} */ (process).isMainFrame; else /** @type {any} */ (process).isMainFrame = saved.main;
+    }
+  });
+
   test('EGRESS-02: every frame runs the preload, the door goes to the main frame alone, and the others lose WebRTC', () => {
     const preload = fs.readFileSync(path.join(SHELL, 'src', 'preload', 'index.ts'), 'utf8');
     assert.ok(preload.includes('if (process.isMainFrame === true) contextBridge.exposeInMainWorld(name, api);'), 'fails closed: only a yes opens the door');

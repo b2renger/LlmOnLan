@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (04:29–04:31, night n° 31) — A5's preload gets a behavioural test
+
+The preload's "every hook runs" was the root fix and only the release check covered it. `shell-main.test.mjs` now
+loads the compiled `build/preload/index.js` under a stand-in Electron as the main frame: with no hook, `app-quitting`
+answers done at once; with three hooks (a slow one, one returning null, one that throws) the two that do not throw run
+and done comes after them all. With the old behaviour (the last hook replaces the others) it fails (mutation run,
+04:30). `test:chat` **2086 passed, 1 skipped**, lint 0.
+
 ## 2026-12-10 (04:27–04:29, night n° 31) — LOLVIBE_SKILLS_PLAN step 2's how, written (no build)
 
 The owner's answer to the plan's question 1 (r187 *served by the Preview and exported with the project's code*) asked
