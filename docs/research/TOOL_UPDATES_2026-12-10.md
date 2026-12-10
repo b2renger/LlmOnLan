@@ -24,7 +24,7 @@ nothing installed for this note except Open WebUI 0.14.0, which is tonight's obj
 | Pin | Ours | Newest | What it means for us |
 |---|---|---|---|
 | Open WebUI (`sidecar/OPENWEBUI_VERSION`) | 0.13.3 | **0.14.0** (2026-12-07) | Tonight's objective: its run in [OWUI_0140_2026-12-08](OWUI_0140_2026-12-08.md). |
-| Electron (client, Farm app) | 45.6.1 | **45.7.0** (2026-12-09) | Its notes: *"Backported fixes from upstream ANGLE, Chromium, Dawn, icu, Skia, V8 and WebRTC"* (#56260): security fixes in the 45 line. Worth the next releases; a question for the owner. |
+| Electron (client, Farm app) | 45.6.1 | **45.7.0** (2026-12-09) | Its notes: *"Backported fixes from upstream ANGLE, Chromium, Dawn, icu, Skia, V8 and WebRTC"*; #56260 is *"cherry-pick 84 changes"* from them, among them a ported *"file system access blocklist fix for home dot-files"*. Which of the 84 are security fixes was not read (Electron does not say). Worth the next releases; a question for the owner. |
 | The coding agent's Node (`shell/dsh/build-runtime.mjs`) | 24.23.0 | **24.24.0** (2026-12-07, `security: true`) | A security release in the same line and ABI; the 24.23.0 bump was the owner's yes of 2026-12-03 (DECISIONS). A question for the owner. |
 | LiteLLM (`farm/src/commands/install.js`) | 1.108.19 | 1.113.1 (2026-12-09), 1.108.29 LTS (2026-12-09) | The LTS line moved ten patch releases; not read tonight. |
 | python-build-standalone (`RUNTIME_PINS`) | 20261201 | 20261208 | The sidecar build takes the newest (`build-sidecar.mjs`: *latest*): tonight's 0.14.0 sidecar is on CPython 3.12.16+20261208. |

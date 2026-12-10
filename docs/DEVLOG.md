@@ -42,8 +42,10 @@ The release check with a 0.14.0 sidecar (tonight's objective, its own entry) fai
 - **Test** (`farm/test/run.js`, *web search turns off when SearXNG writes a cache file to disk*): the folder read (only
   SearXNG's files count, a missing folder is none), a start with a file (err, the message), without (up), SearXNG not up
   (warn, the folder not read). With the check removed it fails (mutation run, 02:21). Farm suite **325 passed** on the
-  Farm app's Node 24.23.0 (Electron 45.6.1). Not run: a real SearXNG started without its hook (the review's probe,
-  `scratchpad/n30/py/cache_probe.py`, showed the file appears).
+  Farm app's Node 24.23.0 (Electron 45.6.1). **No false alarm, run for real (02:47):** a scratch farm with web search on
+  (its own ports, `n31/farm-ws`) said *"SearXNG up — clients get web search automatically"*; `farm/.searxng/tmp` empty
+  after its start and after a real search (20 results). Not run: a real SearXNG started without its hook (the review's
+  probe, `scratchpad/n30/py/cache_probe.py`, showed the file appears).
 - Docs: farm/README (web search), farm.md (plugins), plans (M3 built).
 
 ## 2026-12-09 (21:20–21:30, by day) — The owner's answer on farm-v0.0.63; Open Artifacts read for ideas
