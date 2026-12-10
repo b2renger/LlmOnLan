@@ -92,6 +92,13 @@ occurs, the 90 runs show only that nothing regressed, and the behaviour on a loo
 `k8-gen-a-sketch-that-loops-is-asked-once-more-and-the-preview-draws-the-second` (the mock farm's looping sketch, the
 real sandbox).
 
+**Measured against the rule** (2026-12-10 03:47–03:53, `LOL_SKETCH_RUNS=90`, a scratch farm on the harness's slot-0
+ports routing to production's Qwen3.6; the live farm had 1 client, yours; the GPU at 94 % during the runs): **89 of 90
+ran**; one first sketch failed on its own code and its second try failed too (`bright is not defined (line 49)`);
+**generations: 1 in 85 runs, 2 in 5, never more; seconds median 4, max 8**; 90 different sketches. **Stalls: none.**
+**Kept** by the rule; as written above, these 90 runs show only that nothing regressed, and the behaviour on a loop
+rests on the `k8` scenario (5 of 5 the same night).
+
 ## Not in this plan
 
 The other `write-*` presets and LOL Vibe's page: measured first, the same way, if option 1 is chosen.

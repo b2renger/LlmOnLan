@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (03:47–03:53, night n° 31) — M2 measured against the plan's rule: kept
+
+- **The rule** (written in SKETCH_RETRY_PLAN at 03:18, before the run): 90 runs, at most 3 fail, never more than 2
+  generations, the median at most 2 s slower than 4 s; stalls counted apart. The kept scenario
+  `r1-creative-coding-first-runs-on-the-farms-model` now takes a sketch that looped as the model's own failure and
+  counts stalls (a first sketch that looped, the Preview's sketch that looped).
+- **The run** (`LOL_SKETCH_RUNS=90`, `--real-farm`, a scratch farm on the harness's slot-0 ports, 4009/41987, routing to
+  production's Qwen3.6; the live farm 1 client; the GPU at 94 % during the runs): **89 of 90 ran**, one failed twice on
+  its own code (`bright is not defined (line 49)`); **generations 1 in 85 runs, 2 in 5; median 4 s, max 8 s**; 90
+  different sketches; **stalls: none.** Kept. No stall occurred, so this shows only that nothing regressed; the loop's
+  behaviour rests on `k8-gen-a-sketch-that-loops-…` (5 of 5, 03:19).
+
 ## 2026-12-10 (03:22–03:45, night n° 31) — A5 corrected: the quit's save never ran in the app (the Computer's hook replaced the chat's); fixed and heard; test build 0.2.27+n31.2
 
 - **Corrected:** the 02:57 "pass" of the A5 fix (769 on screen, 792 kept) was **a 1 s checkpoint, not the quit's
