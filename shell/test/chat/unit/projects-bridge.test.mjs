@@ -226,6 +226,26 @@ export default (test) => {
     assert.equal(typeof app.projects.renderNotice, 'function');
     for (const op of OPS) assert.equal(typeof app.projects[op], 'function', `app.projects.${op}`);
   });
+  test('the quit hook (archive A5): only the app with a controller registers one, so the Computer\'s install cannot hide the chat\'s', async () => {
+    // Night n° 31: the page holds two apps (chat/main.mjs, computer/main.mjs) that both install this bridge; with one hook
+    // in the preload, the Computer's (no controller, set last) replaced the chat's and a quit saved nothing.
+    const saved = globalThis.window;
+    /** @type {Function[]} */ const hooks = [];
+    try {
+      globalThis.window = /** @type {any} */ ({ lol: { onAppQuitting: (/** @type {Function} */ fn) => hooks.push(fn) } });
+      let saves = 0;
+      const chatApp = /** @type {any} */ ({ controller: { saveStreaming: async () => { saves++; } } });
+      install(chatApp);
+      const computerApp = /** @type {any} */ ({});
+      install(computerApp);
+      assert.equal(hooks.length, 1, 'one hook: the chat\'s; the Computer has nothing to save');
+      await hooks[0]();
+      assert.equal(saves, 1, 'and it is the chat controller\'s save');
+    } finally {
+      if (saved === undefined) delete globalThis.window; else globalThis.window = saved;
+    }
+  });
+
   test('windowDoor (D-C7): the asking window brought forward by main; true only when main says so, null outside the app', async () => {
     const saved = globalThis.window;
     try {
