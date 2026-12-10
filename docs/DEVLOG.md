@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (04:22–04:27, night n° 31) — The advisor's last read: three claims backed by runs
+
+- **The model's name in Open WebUI, end to end:** farm A again (its fake Ollama, its gate on 4460), then the released
+  0.13.3 sidecar and the 0.14.0 build each started against it (`start-owui.cjs`); each one's `/api/models` lists
+  `{"id": "assistant", "name": "qwen3.6-35b-a3b"}` (04:24, 04:25). Before, only the gate's JSON and the source were read.
+- **The Farm app's pre-tag check, whole:** `farm-refresh.real.js` over the installed farm-v0.0.62
+  (`%APPDATA%\LlmOnLan Farm\farm`, read only; the copy in a temp folder): ok, 739 files, 11 new or changed, config, ids
+  and venv kept, a second refresh replaces nothing, a held `install.ps1` reported and the 738 others copied.
+- **What ships is what was checked:** `git diff 62edfcd HEAD` on the client's code (`shell/src`, `shell/renderer`,
+  `shell/assets`) and `git diff 5480961 HEAD` on the Farm app's (`farm/src`, `farm/bin`, `farm-app/src`): both empty.
+- The research note now says the 0.14.0 release check ran on the client as it was at 02:00, and is to be run again at
+  the pin. The summary's questions split so each stands alone (four). Farm A, the fake Ollama and both Open WebUIs
+  stopped by PID or `lol down`; every port free.
+
 ## 2026-12-10 (03:54–04:20, night n° 31) — The final checks: the harness, the suite, the class rehearsal; everything stopped
 
 - **The whole harness on the final code: 441 passed, 0 failed** (03:54–04:12; the looping-sketch scenario among them).
