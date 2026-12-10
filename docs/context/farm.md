@@ -316,7 +316,8 @@
     folders refused. Two independent reviews of the data-loss paths (2026-10-12) fixed: DEVLOG.
   - **Plugins** (`plugins/registry.js`): web search (SearXNG, ON; its caches in memory through
     `pysvc/searxng_hook/sitecustomize.py` and its temp folder `farm/.searxng/tmp`, so no search reaches the disk,
-    since Farm app farm-v0.0.61, 2026-12-07), document OCR (`farm/src/pysvc` +
+    since Farm app farm-v0.0.61, 2026-12-07; a `sxng_cache_*` file there at its start means the hook did not load, and
+    web search stays off with a line saying so, 2026-12-10), document OCR (`farm/src/pysvc` +
     `extract.js`, ON — hybrid text/vision PDF extraction), Kokoro TTS (OFF), and since 2026-09-27 **Classify**
     (Laya on the CPU, `classify.js` + `pysvc/classify_server.py`, OFF; since 2026-11-27, while the farm's own vLLM
     serves Qwen3.6 or Qwen3.8, its decision endpoint `/v1/systemone` answers instead, on loopback and not through the

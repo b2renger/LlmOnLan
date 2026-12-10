@@ -262,7 +262,8 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   - **M3, the SearXNG hook fails open:** without it (a lost `PYTHONPATH`, a runtime with a `._pth`, another
     `sitecustomize` first) SearXNG writes its caches to disk again and nothing says so. Proposed: after `/healthz`, an
     `sxng_cache_*` file in `farm/.searxng/tmp` (one appears at start without the hook) stops web search with a line in
-    the log and the panel. **S**. The farm.
+    the log and the panel. **S**. The farm. **Built night n° 31 (2026-12-10):** `searxng.js` `cacheOnDisk`, checked in
+    the web-search start after `/healthz`; its test in `farm/test/run.js` (fails with the check removed); farm 325.
   - **L3, `release.mjs` pushes `--follow-tags`:** a local annotated tag on main's history would ride with a release;
     only a person's check (`git tag` against `git ls-remote --tags`) stands in the way. Proposed: both scripts refuse
     while a local tag is missing from origin. **XS**. Releases.

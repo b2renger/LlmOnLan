@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (02:19–02:22, night n° 31) — Review n° 30's M3: web search turns off when the SearXNG hook did not load
+
+- **The finding** ([SESSION_REVIEW_2026-12-08](reviews/SESSION_REVIEW_2026-12-08.md) M3): without the hook, SearXNG
+  writes its caches to disk again (a `sxng_cache_*` file appears at its start) and nothing said so.
+- **Built:** `searxng.js` `cacheOnDisk(dir = TMP)` lists the `sxng_cache_*` files in `farm/.searxng/tmp`; the web-search
+  start (`plugins/registry.js`, after `/healthz`) returns *not ok* with an error line naming the files and *"Web search
+  is off."* when there is one, so the failed start stops SearXNG (as for the JSON API off) and the panel shows web
+  search on but not healthy.
+- **Test** (`farm/test/run.js`, *web search turns off when SearXNG writes a cache file to disk*): the folder read (only
+  SearXNG's files count, a missing folder is none), a start with a file (err, the message), without (up), SearXNG not up
+  (warn, the folder not read). With the check removed it fails (mutation run, 02:21). Farm suite **325 passed** on the
+  Farm app's Node 24.23.0 (Electron 45.6.1). Not run: a real SearXNG started without its hook (the review's probe,
+  `scratchpad/n30/py/cache_probe.py`, showed the file appears).
+- Docs: farm/README (web search), farm.md (plugins), plans (M3 built).
+
 ## 2026-12-09 (21:20–21:30, by day) — The owner's answer on farm-v0.0.63; Open Artifacts read for ideas
 
 - **DECISIONS:** farm-v0.0.63 (the seat gate's model `name` for Open WebUI) goes out with the next client release; if

@@ -2691,6 +2691,36 @@ test("web search keeps no search on the farm's disk: with the hook, every SearXN
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test("web search turns off when SearXNG writes a cache file to disk: the hook did not load (review 2026-12-08 M3)", async () => {
+    const searxngMod = require('../src/searxng');
+    const desc = require('../src/plugins/registry').DESCRIPTORS.find((d) => d.id === 'websearch');
+    // cacheOnDisk reads the folder: only SearXNG's cache files count, a missing folder is none.
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-sx-m3-'));
+    try {
+        assert.deepEqual(searxngMod.cacheOnDisk(tmp), []);
+        fs.writeFileSync(path.join(tmp, 'other.txt'), 'x');
+        fs.writeFileSync(path.join(tmp, 'sxng_cache_ENGINES_CACHE.db'), 'x');
+        assert.deepEqual(searxngMod.cacheOnDisk(tmp), ['sxng_cache_ENGINES_CACHE.db']);
+        assert.deepEqual(searxngMod.cacheOnDisk(path.join(tmp, 'gone')), []);
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+    // The start: healthy and JSON on, but a cache file → not ok, an error that says why; none → up as before.
+    const real = { wait: searxngMod.waitForSearxng, disk: searxngMod.cacheOnDisk };
+    try {
+        searxngMod.waitForSearxng = async () => ({ up: true, jsonOk: true });
+        searxngMod.cacheOnDisk = () => ['sxng_cache_ENGINES_CACHE.db'];
+        const bad = await desc.waitReady(defaultConfig());
+        assert.equal(bad.ok, false);
+        assert.equal(bad.level, 'err');
+        assert.match(bad.message, /sxng_cache_ENGINES_CACHE\.db.*did not load.*Web search is off/);
+        searxngMod.cacheOnDisk = () => [];
+        const good = await desc.waitReady(defaultConfig());
+        assert.equal(good.ok, true);
+        searxngMod.waitForSearxng = async () => ({ up: false, jsonOk: false });
+        searxngMod.cacheOnDisk = () => { throw new Error('not read when SearXNG is not up'); };
+        assert.equal((await desc.waitReady(defaultConfig())).level, 'warn');
+    } finally { searxngMod.waitForSearxng = real.wait; searxngMod.cacheOnDisk = real.disk; }
+});
+
 test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', () => {
     const { serviceHosts, primaryAddress } = require('../src/net');
     const searxngMod = require('../src/searxng');

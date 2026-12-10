@@ -1541,6 +1541,9 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   SearXNG's process, each entry with its expiry, gone when SearXNG stops. Its temp folder is the farm's own
   (`farm/.searxng/tmp`, emptied at each start). The log drops the two kinds of line that carry an engine's address
   with the query (`… for url '…'`, `HTTP Request failed: GET …`). Checked by `test/nothing-kept.real.js` (K12).
+  If the hook did not load (a lost `PYTHONPATH`, another `sitecustomize` first), SearXNG writes a `sxng_cache_*` file
+  there at its start: the farm then stops it and says so (*"SearXNG wrote its cache to disk … Web search is off."*),
+  rather than keep searches on the box (`searxng.js` `cacheOnDisk`, since 2026-12-10).
 - **Document OCR (ON by default):** the farm hosts **one shared OCR / document‑extraction service** on this
   box, so clients get scanned‑document + image OCR with zero setup — OWUI uses it as its content‑extraction
   engine, routing images + scanned PDFs to a **vision model on this box's Ollama**

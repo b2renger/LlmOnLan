@@ -61,6 +61,10 @@ const DESCRIPTORS = [
         stepMessage: (c) => `Web search: preparing SearXNG (port ${c.websearch.port}) …`,
         waitReady: async (c) => {
             const sx = await searxng.waitForSearxng(c.websearch.port, undefined, probeHost(c));
+            // A cache file on disk means the hook that keeps people's searches in memory did not load (review
+            // 2026-12-08 M3): web search stays off rather than keep searches on the farm. The failed start stops it.
+            const onDisk = sx.up ? searxng.cacheOnDisk() : [];
+            if (onDisk.length) return { ok: false, level: 'err', message: `SearXNG wrote its cache to disk (${onDisk.join(', ')} in farm/.searxng/tmp): the hook that keeps searches in memory did not load, so people's searches would be kept on this farm. Web search is off.` };
             if (sx.up && sx.jsonOk) return { ok: true, level: 'ok', message: `SearXNG up — clients get web search automatically${firewallNote(c)}.` };
             if (sx.up && !sx.jsonOk) return { ok: false, level: 'err', message: 'SearXNG is up but the JSON API is off (OWUI would get 403) — delete farm/.searxng/settings.yml, then turn Web search off and on again in the Plugins card (or restart the farm).' };
             return { ok: false, level: 'warn', message: `SearXNG did not become healthy on port ${c.websearch.port} (busy port? see the [searxng] log above). Continuing without web search.` };

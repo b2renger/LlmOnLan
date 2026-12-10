@@ -394,4 +394,10 @@ async function searxngAlive(port, host = '127.0.0.1') {
     return (await get(`http://${host}:${port}/healthz`)) === 200;
 }
 
-module.exports = { ensureSearxng, spawnSearxng, waitForSearxng, searxngAlive, buildSettingsYaml, writeSettingsIfMissing, installed, PINNED_SHA, TMP, HOOK };
+// The cache files SearXNG wrote to its temp folder. With the hook loaded it writes none (every cache in memory); without
+// it (a lost PYTHONPATH, another sitecustomize first) one appears at start: review 2026-12-08 M3, the hook failing open.
+function cacheOnDisk(dir = TMP) {
+    try { return fs.readdirSync(dir).filter((n) => n.startsWith('sxng_cache_')); } catch { return []; }
+}
+
+module.exports = { ensureSearxng, spawnSearxng, waitForSearxng, searxngAlive, cacheOnDisk, buildSettingsYaml, writeSettingsIfMissing, installed, PINNED_SHA, TMP, HOOK };
