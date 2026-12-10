@@ -49,6 +49,12 @@ file stays the whole list.
 
 ## 1. Now
 
+**Today, 2026-12-10: client v0.2.28 and Farm app farm-v0.0.63** (the owner, 09:33: "let build all these and then cut
+the new releases"; DECISIONS): (a) About's *Check for chat-engine update* offers only a newer Open WebUI or the same
+one rebuilt, checked again where the download starts; (b) Electron 45.6.1 → 45.7.0 in both apps; (c) the coding
+agent's Node 24.23.0 → 24.24.0; (d) Open WebUI's pin 0.13.3 → 0.14.0 (one way, [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)),
+a commit of its own; then the release checks with both Open WebUIs, and the two tags.
+
 **The order since 2026-12-04 17:42** (the owner: "Replan the work for the next sessions you should focus on testing
 vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS). Every session, in this order:
 
@@ -194,7 +200,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   **Night n° 31 (2026-12-10): 0.14.0 starts on Windows and holds** with no LOL code change (the tool servers, web
   search, the reader, document search, an upgraded folder, the document check PASS, the release check on a built
   0.14.0 sidecar; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md) ▸ *The run*). The pin stays 0.13.3
-  until the owner names the release (§4, *Open WebUI 0.14.0, the pin*): its migration is one way.
+  until the owner names the release: v0.2.28 (the owner, 2026-12-10; §1, *Today*). Its migration is one way.
 - **LOL Vibe's page preview, code beside it** ([VIBE_PAGE_PLAN](VIBE_PAGE_PLAN.md), the owner's request of 2026-11-18,
   approved with its three choices): step 1 the side column (errors with block and line, the shared editor, live
   reload, edits kept with the thread), step 2 the pop-out window. **M**. Built by day, 2026-11-18; **released in client
@@ -789,26 +795,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **Open WebUI 0.14.0, the pin** (night n° 31, [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md) ▸ *The
-  run*): verified with no LOL code change and the release check passed on a built 0.14.0 sidecar; the pin stays 0.13.3
-  until the owner says which release carries it, because its migration is one way (0.13.3 cannot open a folder 0.14.0
-  touched, and no repair is offered), an installed client keeps its Open WebUI until someone clicks *Check for
-  chat-engine update* (a class would run both), and a test build cannot carry it. The step, then: the pin file, the
-  dev `.venv`, INTEGRATION_BRIEF's note, the release check at the release. **XS** once said. Client.
-- **The chat-engine update offers an older Open WebUI too** (night n° 31): `sidecarManager.ts` `offerBundle` offers
-  any other version (`latest !== current`), so a release that went back to 0.13.3 after one with 0.14.0 would break
-  Open WebUI on every laptop that took 0.14.0 and clicked. Proposed: offer only a newer version, or the same one
-  rebuilt; with its unit test. **S**. Client. Before any Open WebUI bump ships.
 - **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at
   once, its process goes on until Chromium ends it). Pre-existing; a laptop's fan for 12 s per loop. Whether to end
   it sooner (main knows the frame's process) is a question, not a plan yet. The Computer's sandbox.
-- **Ideas from Open Artifacts** ([OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md), the owner's
-  ask of 2026-12-09 21:20). Bringing it in whole is not recommended (cloud keys, Google Fonts and npm update calls, a
-  second editor). Three ideas, each a plan once the owner says yes: (1) **a flash check on LOL Vibe pages** (WCAG
-  2.3.1's general flash rule only: `flash.rs` has no red-flash rule, so the note says "flashes too fast", never
-  "safe"), ported into the page check, step 0 measuring whether the hidden window gives about 30 frames a second; **M**. (2) **a `slides` skill** (one HTML deck, Projector size), its craft trimmed to 10 KB; **S**.
-  (3) **PowerPoint, Word or Excel files** out of LOL Vibe or Open WebUI: a new dependency or a large port; **L**, a
-  question first.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the
@@ -980,6 +969,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - the Art-Net network card on a laptop with several.
 
 ## 5. Parked or dropped
+
+- **From Open Artifacts** ([OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md); the owner,
+  2026-12-10 09:33): **a flash check on LOL Vibe pages, dropped** ("No"); **PowerPoint, Word or Excel files out of LOL
+  Vibe or Open WebUI, parked** ("No maybe later": a new dependency or a large port; not asked again until the owner
+  raises it). The third idea, a `slides` skill, is in [LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md), after `threejs`.
 
 - **Qwen3.6's recurrent state in 16 bits** ([QWEN36_FP16_STATE_PLAN](QWEN36_FP16_STATE_PLAN.md)): declined by the owner
   2026-11-24. It held 64 people at 64k and 28 at 128k, for a quality gate of 272/280 against 279/280 (a coding item);

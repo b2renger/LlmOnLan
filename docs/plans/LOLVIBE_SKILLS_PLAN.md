@@ -3,13 +3,15 @@
 **Status: approved by the owner, 2026-12-08** (the chat, 09:58; DECISIONS): the pilot `shader-art` (step 1) now;
 three.js served by the Preview *and* exported with the project's code (question 1: step 2 writes how before it is
 built); the Quest's flag first, with a human test (question 4); questions 2 and 3 by their defaults of 2026-12-06.
+A sixth skill, `slides`, after `threejs` (the owner, 2026-12-10 09:33: "Yes"; from
+[OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md), idea 2).
 Proposed 2026-12-05 (by day). The owner asked at 15:07 for
 skills on five topics, researched against what exists online:
 [LOLVIBE_SKILLS_2026-12-05](../research/LOLVIBE_SKILLS_2026-12-05.md). This plan rests on that note's facts.
 
 ## What we build
 
-Five skills in `shell/assets/skills/`, seeded into every data folder as `ponytail`, `agent-page` and `graphify` are.
+Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail`, `agent-page` and `graphify` are.
 **The agent's code does not change:** dsh's `skill` tool, the `skill-filesystem` plugin and the seeding exist
 (`studio.ts:212-215`, `seedSkills`). On the farm's model a skill is found by its description: Qwen3.6 loaded
 `ponytail` in 10 of 15 runs that never named it. Gemma 4 26B almost never loads one (1 in 45).
@@ -32,12 +34,13 @@ Five skills in `shell/assets/skills/`, seeded into every data folder as `ponytai
 5. **Nothing new leaves the computer without `privacy.md` and the owner's yes:** a CDN, a socket to a device.
 6. **Devices:** pages read and show; outputs go through the Computer's Send box, armed by a person (question 2).
 
-## The five skills
+## The six skills
 
 | Skill | Built from | Targets | Should fire on | Should not fire on |
 |---|---|---|---|---|
 | `shader-art` (**the pilot**) | gokayfem/shader-skills `shader-art-coding` (MIT): its workflow, routing and rules; a ~6 KB inline subset of its library (PCG hash, value noise and fBm, SDFs, raymarch, tonemap); a 40-line WebGL2 runner for `mainImage` | WebGL2, GLSL ES 3.00; no library, no CDN; the same page runs in a Computer Preview box | "a page with an animated sunset over the sea, as a shader"; "un fond animé en shader pour la page d'accueil" | "a CSS gradient background" (gokayfem's own negative eval) |
 | `threejs` | three.js's `docs/llms.txt` (MIT, r187) + CloudAI-X/threejs-skills's warnings, condensed (MIT) | r187 modules, from where question 1 says; WebGLRenderer by default | "une scène 3D : un système solaire qu'on fait tourner à la souris"; "a 3D room with a lamp and shadows" | t2's p5 sketch |
+| `slides` (after `threejs`) | openartifactsai/open-artifacts `artifact-types/slides/reference/craft.md` (Apache-2.0, 8.5 KB): the craft only, trimmed to fit, credited (`LICENSE`, `NOTICE` and what we changed, as `graphify`); their `SKILL.md` (21.9 KB) is tied to their editor | one HTML page, no library, no CDN: 16:9 sections at the Preview's *Projector* size (1280 × 720), arrow keys, full screen, a print style for PDF | "un diaporama de 6 diapositives sur le cycle de l'eau pour ma classe de CM2"; "slides introducing photosynthesis" | "a one-page poster about the water cycle" |
 | `computer-box` | ours | r160 UMD in the Computer's sandbox; the MCP tools when *Use the Computer* is on | "make this scene work as a Computer box"; with *Use the Computer*: "put this page in a graph with a Receive box" | "make the page" alone |
 | `devices` | ours (every skill online flashes or monitors with tools the agent lacks) | an Arduino or ESP32 sketch as a file for the Arduino IDE; `Serial.begin(115200)`, one reading a line (the Receive box); an ESP32 as a `ws://` server; OSC through the Send box | "un capteur de température sur Arduino, affiché dans le Computer"; "an ESP32 sends a potentiometer to a page over WebSocket" | "a page with a slider" |
 | `webxr-quest` | Meta's `hz-iwsdk-webxr` (Apache-2.0), its knowledge rewritten for plain three.js r187 (IWSDK needs npm and Vite) | `immersive-ar`, XRButton, `depth-sensing` with `gpu-optimized` (three.js then occludes by itself), hit test, planes, anchors, hands; how the headset gets a secure context (question 4) | "une scène en réalité mixte pour le Quest 3 où une balle passe derrière les vrais meubles"; "a VR room with hand tracking" | "a 3D scene for the screen" |
@@ -56,6 +59,9 @@ Five skills in `shell/assets/skills/`, seeded into every data folder as `ponytai
    - **Kept if** it fires on at least 2 of 3 runs of each task that should fire, never on the one that should not, and
      no task is lost.
 2. **`threejs` (S),** once question 1 is answered, measured the same way.
+   - **Then `slides` (S),** measured the same way: three tasks (two that should fire, in English and in French, one
+     poster that should not); each static check: one HTML file, sections at 16:9, a key handler for the arrows, a print
+     style, nothing from the internet; the skill ≤ 10 KB.
 3. **`devices` and `computer-box` (S each),** once questions 2 and 3 are answered.
 4. **`webxr-quest` (S),** once question 4 is answered, with one human test on the owner's Quest 3:
    - the route to a secure context;
