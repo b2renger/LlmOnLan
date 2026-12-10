@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (03:54–04:20, night n° 31) — The final checks: the harness, the suite, the class rehearsal; everything stopped
+
+- **The whole harness on the final code: 441 passed, 0 failed** (03:54–04:12; the looping-sketch scenario among them).
+  `test:chat` **2085 passed, 1 skipped**, lint 0 in 303 files (Node 24.23.0 on Electron 45.6.1).
+- **The class rehearsal** (04:14–04:19, `--clients 2 --minutes 3`, the released v0.2.27 sidecar, my scratch Ollama
+  v0.40.21 on 11500, a copy of the Farm app's runtime, its qwen3:0.6b pulled into my scratch): **0 farm moves, no *keeps
+  exiting*, `sealHeard` 0**; ready 34.8 and 17.6 s, first chats 22.2 and 18.6 s (n° 30: 36.3/20.4, 22.0/21.2).
+  `docs/spike/results/rehearsal-2026-12-100318-2c.json`; its folder `%TEMP%\lol-rehearsal-Uj8bHA` left.
+- **Stopped, each by its PID after its command line was read:** the scratch Ollama and its model server, the fake
+  Ollama, the stub, three `tail` processes my monitors had left; every farm by its own `lol down` (A, B on the packed
+  Farm app's Node, the measurement farm, the web-search farm). The kept release-check profile and the probe profile
+  removed after their sidecar junctions were unlinked (the sidecar checked intact). **A slip:** a slow `du` scan of my
+  scratch folder was stopped by its process name (`du.exe`), not by a listed PID as the rule says; only my scan could
+  have been running. Then no process of mine and no port of tonight's left listening; the live farm 0.0.62, vLLM,
+  Qwen3.6, 1 client, as at 02:00; the GPU 79,512 MiB (79,460 at 02:00).
+- My scratch downloads deleted (the Ollama copy and its model, the 0.14.0 venv, farm B's copy, the tag clone); the
+  released v0.2.27 sidecar kept in scratch for the next rehearsal. `sidecar/build/sidecar` holds tonight's 0.14.0
+  build (gitignored), for the pin's release check when you name the release.
+
 ## 2026-12-10 (03:47–03:53, night n° 31) — M2 measured against the plan's rule: kept
 
 - **The rule** (written in SKETCH_RETRY_PLAN at 03:18, before the run): 90 runs, at most 3 fail, never more than 2
