@@ -339,7 +339,8 @@ export function quitDoor() {
 export function install(app) {
   app.projects = createProjects(door());
   app.projects.renderNotice = (/** @type {HTMLElement} */ host) => renderNotice(host, app.projects);
-  // A quit saves the LOL Vibe reply on its way (archive A5); the controller exists by the time a quit comes.
+  // A quit saves the LOL Vibe reply on its way (archive A5). Only the chat's app has a controller (components exist
+  // before features install); the Computer installs this bridge too (computer/main.mjs) and has nothing to save.
   const quit = quitDoor();
-  if (quit) quit.onQuitting(() => (app.controller && typeof app.controller.saveStreaming === 'function' ? app.controller.saveStreaming() : null));
+  if (quit && app.controller && typeof app.controller.saveStreaming === 'function') quit.onQuitting(() => app.controller.saveStreaming());
 }

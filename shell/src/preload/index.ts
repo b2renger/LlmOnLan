@@ -20,10 +20,12 @@ const expose = (name: string, api: Record<string, unknown>): void => {
 
 // Quitting (main's before-quit, archive A5): main asks the window to save what it would lose, and waits for "done" (a
 // limit in main). The answer comes from here, at once when the page set no hook, so a quit never waits for nothing.
-let quitHook: (() => unknown) | null = null;
+// Every hook is kept and run: the window's page holds two apps (chat/main.mjs and computer/main.mjs), each installing
+// the same projects bridge, and with one hook the Computer's, set last, replaced the chat's (night n° 31).
+const quitHooks = new Set<() => unknown>();
 if (process.isMainFrame === true) {
     ipcRenderer.on('app-quitting', async () => {
-        try { if (quitHook) await quitHook(); } catch { /* the save failed: quit all the same */ }
+        await Promise.allSettled([...quitHooks].map(async (hook) => hook()));
         ipcRenderer.send('app-quitting-done');
     });
 }
@@ -94,8 +96,8 @@ expose('lol', {
     restartSidecar: () => ipcRenderer.invoke('restart-sidecar'),
     repairOwuiDb: () => ipcRenderer.invoke('repair-owui-db'),
     relaunch: () => ipcRenderer.invoke('relaunch-app'),
-    // What the page saves when the app quits (the LOL Vibe reply on its way): one hook, the last set wins.
-    onAppQuitting: (fn: () => unknown) => { quitHook = typeof fn === 'function' ? fn : null; },
+    // What the page saves when the app quits (the LOL Vibe reply on its way): every hook given runs.
+    onAppQuitting: (fn: () => unknown) => { if (typeof fn === 'function') quitHooks.add(fn); },
     projects: {
         // The scratch-projects API (studio plan §3.8): ONE additive property, every method a thin
         // ipcRenderer.invoke that resolves to {ok:true,...} or {ok:false,code,message} — nothing

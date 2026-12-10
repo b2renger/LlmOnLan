@@ -7,21 +7,22 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client v0.2.27 and Farm app farm-v0.0.62 (2026-12-08; the PRO 6000 runs farm-v0.0.62).
-**Under test:** the next client, as the test build 0.2.27+n30.5 (below). Write what you saw under a test. After a
+**Under test:** the next client, as the test build 0.2.27+n31.2 (below). Write what you saw under a test. After a
 test, put back any farm setting you changed.
 
 ## Now
 
-**The test build** (2026-12-09 16:15): copy
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n30.5-windows-x64.exe` (about 120 MB,
+**The test build** (2026-12-10 03:43): copy
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n31.2-windows-x64.exe` (about 120 MB,
 unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over any earlier
-test build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n30.5; the next release installs over it by itself.
-It holds the unreleased changes (status.md): everything of n30.4, the page check's note naming where the page went, and
-this afternoon's **model chip, live line and calmer LOL Vibe** (T11). On it, **Skills…** is in the Project panel's
-**⋯** menu (T10).
+test build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n31.2; the next release installs over it by itself.
+It holds everything of n30.5 (the **model chip, live line and calmer LOL Vibe**, T11; **Skills…** in the Project panel's
+**⋯** menu, T10) and night n° 31's fixes, each checked by the release check on this very build: a quit keeps the LOL
+Vibe reply on its way, and the Computer asks once more for a sketch that loops. Results you already took on n30.5
+still count. (Not n31.1, built at 03:21: it lacks the quit's fix.)
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
-*Needs:* the test build 0.2.27+n30.5; your farm with a free seat.
+*Needs:* the test build 0.2.27+n31.2 (or n30.5); your farm with a free seat.
 1. Open LOL Vibe: the chip at the top right of a chat names the model (*Qwen3.6 35B-A3B*) with a green dot. Click it:
    the farm's models by name (*assistant* in grey) and its line (vLLM, seats in use, the last reply's speed).
 2. A plain chat: ask a question. Under it, *Reading your message*, then *Thinking* or *Writing · about N tokens · about

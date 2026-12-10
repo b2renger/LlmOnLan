@@ -43,9 +43,11 @@ Release flow (in `shell/`):
   (archive I4, since 2026-12-07). The other way round (a first farm without document search, `--farm3` with it): a
   knowledge base with a French note made on MiniLM, then the farm chosen: the Reindex notice, the folder's marker, Open
   WebUI's Reindex, and a vectors-only English search that finds the passage after Reindex and not before (archive I1).
-  Before the `--farm3` cases, a relaunch once Open WebUI is ready, a LOL Vibe reply streaming for 3 s at the quit: one
-  start, no restart, ready again in a time noted, a chat answers (archive B2), and the cut reply kept with its words,
-  marked interrupted (archive A5's first line; a temporary chat made before the quit is gone after it). Then the
+  Before the `--farm3` cases, a relaunch once Open WebUI is ready, a LOL Vibe reply streaming for 0.3 s at the quit
+  (before any 1 s checkpoint; 3 s until 2026-12-10): one start, no restart, ready again in a time noted, a chat answers
+  (archive B2), and the cut reply kept with its words, marked interrupted, and the page's own line that the quit saved
+  it (*"[lolchat] quit: the reply on its way saved, N characters"*, heard over the debug port; archive A5's first line;
+  a temporary chat made before the quit is gone after it). Then the
   client's main process killed while a reply streams, and opened again: the reply kept, interrupted (A5's kill line). `--key <password>` runs it all on a farm with a password, the client seeded as a person
   who typed it once, the relaunch included (archive D4); both since 2026-12-07 and a Computer run on the farm, then
   everything it started is stopped. `--farm2 <a second scratch farm's /lol/self port>` (that farm from its own copy of

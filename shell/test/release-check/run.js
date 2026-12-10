@@ -453,8 +453,19 @@ async function main() {
             if (!mid.streaming) result.notes.push(`A5: the reply ended within 3 s (${mid.len} characters): the quit cut nothing`);
             const startsBefore = owuiStarts().length;
             const pidBefore = mainPid();
+            // The page's own line when the quit saves the reply on its way (the controller's saveStreaming): proof the
+            // save ran, apart from what the reopened record shows (a 1 s checkpoint can keep words too).
+            /** @type {string[]} */ const quitLines = [];
+            const offQuit = cdp.on('Runtime.consoleAPICalled', (/** @type {any} */ p) => {
+                const text = (p.args || []).map((/** @type {any} */ a) => a.value).join(' ');
+                if (/\[lolchat\] quit:/.test(text)) quitLines.push(text);
+            });
+            const doors = await ev(`({ hook: typeof (window.lol && window.lol.onAppQuitting), save: typeof (window.LolChat && window.LolChat.app && window.LolChat.app.controller && window.LolChat.app.controller.saveStreaming) })`).catch((e) => String(e));
+            log(`A5: before the quit, the preload's hook door ${doors && doors.hook}, the controller's save ${doors && doors.save}`);
             const quitAt = Date.now();
             await ev('window.lol.relaunch()').catch(() => null);   // the page may go before it answers
+            await sleep(1000);   // the save's line comes before the page goes
+            try { offQuit(); } catch { /* closed */ }
             try { cdp.close(); } catch { /* closed by the quit */ }
             for (let i = 0; i < 120 && mainPid() === pidBefore; i++) await sleep(250);
             cdp = await connect({ port: CDP, match: /renderer[\\/]index\.html/, timeoutMs: 60000 });
@@ -492,10 +503,11 @@ async function main() {
             await ev(`document.getElementById('view-chat').click(), true`);
             await until('LOL Vibe again', `!!(window.LolChat && window.LolChat.app && window.LolChat.app.repo) || null`, 60000);
             const cutReply = await ev(`(async () => { const path = await window.LolChat.app.repo.getPath(${JSON.stringify(mid.thread)}); for (let i = path.length - 1; i >= 0; i--) if (path[i].role === 'assistant') return { status: path[i].status, len: String(path[i].content || '').length }; return null; })()`);
-            result.relaunch_a5 = { streamedBeforeQuit: mid.len, afterReopen: cutReply };
+            result.relaunch_a5 = { streamedBeforeQuit: mid.len, afterReopen: cutReply, quitSave: quitLines };
             if (mid.streaming && (!cutReply || cutReply.status !== 'interrupted')) result.errors.push(`A5: the reply the quit cut is ${JSON.stringify(cutReply)}, not interrupted`);
             else if (mid.streaming && !(cutReply.len > 0)) result.errors.push(`A5: the reply the quit cut kept no words (${mid.len} characters on screen at the quit): no Continue offered`);
-            log(`A5: a reply streaming at the quit: ${mid.len} characters before, ${cutReply ? `${cutReply.status}, ${cutReply.len} kept` : 'gone'} after the reopen`);
+            if (mid.streaming && !quitLines.some((l) => /the reply on its way saved/.test(l))) result.errors.push(`A5: the quit did not save the reply on its way (the page said: ${JSON.stringify(quitLines)})`);
+            log(`A5: a reply streaming at the quit: ${mid.len} characters before, ${cutReply ? `${cutReply.status}, ${cutReply.len} kept` : 'gone'} after the reopen; the quit's save: ${quitLines.join(' | ') || 'not heard'}`);
             const tempLeft = await ev(`(async () => { const repo = window.LolChat.app.repo; const th = await repo.getThread(${JSON.stringify(tempThread)}); const all = await repo.listThreads(); let hits = 0; for (const t of all) { const path = await repo.getPath(t.id); for (const m of path) if (String(m.content || '').includes(${JSON.stringify(tempWord)})) hits++; } return { thread: !!th, listed: all.some((t) => t.id === ${JSON.stringify(tempThread)}), hits, threads: all.length }; })()`);
             result.relaunch_temporary = tempLeft;
             if (tempLeft.thread || tempLeft.listed || tempLeft.hits) result.errors.push(`A5: the temporary chat is still there after the reopen: ${JSON.stringify(tempLeft)}`);

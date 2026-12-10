@@ -64,7 +64,7 @@ function joinReasoning(previous, next) {
 export function createController(app) {
   /** @type {{thread: any, path: any[]}} */
   let cur = { thread: null, path: [] };
-  /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => void}|null} */
+  /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
   /** Resolves when the running generate() has finished (its finally has run). */
   /** @type {{promise: Promise<void>, done: () => void}|null} */
@@ -680,7 +680,7 @@ export function createController(app) {
           });
         }
         // saveNow: the app quits (archive A5), so the text so far goes to the store now, not at the next checkpoint.
-        active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => onCheckpoint(lastState) };
+        active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } };
 
         const result = await generation.done;
         maybeFirstChunk(true);
@@ -889,10 +889,13 @@ export function createController(app) {
      * reply's first second used to keep nothing, its text reaching the store only at the 1 s checkpoint).
      */
     async saveStreaming() {
+      /** @type {number|null} */ let saved = null;
       if (active && typeof active.saveNow === 'function') {
-        try { active.saveNow(); } catch (err) { console.warn('[lolchat] saving the reply at the quit threw', err); }
+        try { saved = Number(active.saveNow()) || 0; } catch (err) { console.warn('[lolchat] saving the reply at the quit threw', err); }
       }
       if (repo()) await repo().flush();
+      // The quit's own line, so a check can hear that it ran (the release check's A5 listens for it).
+      console.info(`[lolchat] quit: ${saved == null ? 'nothing on its way' : `the reply on its way saved, ${saved} characters`}`);
     },
 
     /**

@@ -1529,12 +1529,17 @@ const QUIT_SAVE_MS = 1500;
 function saveWindowBeforeQuit(): Promise<void> {
     const w = win;
     if (!w || w.isDestroyed()) return Promise.resolve();
+    const t0 = Date.now();
     return new Promise<void>((resolve) => {
-        const done = (): void => { clearTimeout(timer); ipcMain.removeListener('app-quitting-done', onDone); resolve(); };
-        const onDone = (e: Electron.IpcMainEvent): void => { if (!w.isDestroyed() && e.sender === w.webContents) done(); };
-        const timer = setTimeout(done, QUIT_SAVE_MS);
+        const done = (how: string): void => {
+            clearTimeout(timer); ipcMain.removeListener('app-quitting-done', onDone);
+            console.log(`[quit] the window ${how} (${Date.now() - t0} ms)`);
+            resolve();
+        };
+        const onDone = (e: Electron.IpcMainEvent): void => { if (!w.isDestroyed() && e.sender === w.webContents) done('saved'); };
+        const timer = setTimeout(() => done('did not answer'), QUIT_SAVE_MS);
         ipcMain.on('app-quitting-done', onDone);
-        try { w.webContents.send('app-quitting'); } catch { done(); }
+        try { w.webContents.send('app-quitting'); console.log('[quit] asked the window to save'); } catch { done('was gone'); }
     });
 }
 app.on('before-quit', async (e) => {

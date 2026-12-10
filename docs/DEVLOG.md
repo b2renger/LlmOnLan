@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (03:22–03:45, night n° 31) — A5 corrected: the quit's save never ran in the app (the Computer's hook replaced the chat's); fixed and heard; test build 0.2.27+n31.2
+
+- **Corrected:** the 02:57 "pass" of the A5 fix (769 on screen, 792 kept) was **a 1 s checkpoint, not the quit's
+  save**. Test build n31.1's release check (03:22, with farm B) kept **0 of 510**; again (03:25) **355 of 932**, older
+  than the screen. The release check now listens to the page's console around the quit (the controller's new line
+  *"[lolchat] quit: the reply on its way saved, N characters"*) and fails without it: *"not heard"* (03:28), 0 kept.
+- **Found, link by link** (the packaged client on a kept profile, its debug port; main now logs `[quit] asked the
+  window to save` and how it answered): main asked and heard *"saved"* after **1 ms**, the preload's instant answer;
+  the controller's save called by hand while a reply streamed said *"saved, 403 characters"*; a hook set by hand ran
+  at the quit. The page runs two module apps, `chat/main.mjs` and `computer/main.mjs`, and **the Computer installs the
+  same projects bridge** (`computer/main.mjs:54`) with its own `app`, which has no controller: its install, after the
+  chat's, replaced the one hook, which then saved nothing.
+- **Fixed:** the preload keeps every hook (a set) and runs them all; the bridge registers one only where a controller
+  exists (the chat's app). **Then, heard:** *"the reply on its way saved, 1287 characters"*, 1287 kept, 897 on screen
+  at the quit (03:40, farm A); on **test build 0.2.27+n31.2** with farm B, the Farm app's own files (03:43–03:46):
+  *"saved, 792 characters"*, 792 kept; **every phase passed, `errors` empty** (farm B read the PDF: its log's `PUT
+  /process`). `test:chat` 2084, lint 0. n31.1 (03:21) lacks this fix: not to be installed.
+- Not unit-tested: the preload (no test reaches it); the release check is its test now.
+
 ## 2026-12-10 (03:00–03:15, night n° 31) — Review n° 30's M2 and the sandbox's rebuild race: a looping sketch is asked once more, and its second sketch draws
 
 - **M2** (the owner's yes, 2026-12-08): a p5 sketch whose first draw never returns had no line, so `trySketch` asked
@@ -76,9 +95,9 @@ commit so the history records that a feature was tested + documented before it w
     lint 0 in 303 files (Node 24.23.0 on Electron 45.6.1).
   - the release check's A5 quit now comes 0.3 s into the reply (it waited 3 s so a checkpoint had saved something).
     **On the pack without the fix (02:54): 899 characters on screen, 0 kept: the check fails** (*"the reply the quit
-    cut kept no words … no Continue offered"*). **On tonight's pack (02:57–02:59): 769 on screen, 792 kept,
-    `interrupted`; the whole check passed, `errors` empty** (released 0.13.3 sidecar, the scratch farm on production's
-    Qwen3.6).
+    cut kept no words … no Continue offered"*). On tonight's pack (02:57–02:59): 769 on screen, 792 kept,
+    `interrupted`; the whole check passed. **Corrected at 03:45: that was a 1 s checkpoint, not the quit's save,
+    which never ran (the entry above).**
 - Not covered: a kill or a power cut (no `before-quit`) still loses up to the last second, A5's kill line (*about 0.1
   s lost* tonight).
 - Docs: client.md (*Close means close*), plans (built).
