@@ -247,10 +247,21 @@ export async function ensureSidecar(onProgress?: ProgressCb): Promise<{ ok: bool
     }
 }
 
-/** PURE: is the latest release's bundle one to offer? Another Open WebUI, or the same one rebuilt on purpose: a fix to the
- * bundle changes no Open WebUI version, so a laptop would otherwise keep the broken one for good (review PIN-2). */
+/** A dotted version as numbers, or null when it is not one ('unknown', a pre-release such as 0.14.0rc1). */
+const versionParts = (v: string | null): number[] | null => (v && /^\d+(\.\d+)*$/.test(v) ? v.split('.').map(Number) : null);
+
+/** PURE: is the latest release's bundle one to offer? A NEWER Open WebUI, or the same one rebuilt on purpose with a higher
+ * BUNDLE_REV: a fix to the bundle changes no Open WebUI version, so a laptop would otherwise keep the broken one for good
+ * (review PIN-2). Never an older one: Open WebUI's migrations go one way (0.13.3 cannot open a folder 0.14.0 migrated),
+ * so a release that went back would break every laptop that clicked (the owner, 2026-12-10). What does not parse: no. */
 export function offerBundle(current: string, rev: string, latest: string | null, latestRev: string | null): boolean {
-    return !!(latest && current !== 'unknown' && (latest !== current || (latestRev && latestRev !== rev)));
+    const have = versionParts(current), offered = versionParts(latest);
+    if (!have || !offered) return false;
+    for (let i = 0; i < Math.max(have.length, offered.length); i++) {
+        const d = (offered[i] || 0) - (have[i] || 0);
+        if (d) return d > 0;
+    }
+    return !!latestRev && /^\d+$/.test(latestRev) && /^\d+$/.test(rev) && Number(latestRev) > Number(rev);
 }
 
 // Is a newer OWUI available on the latest release? `latest: null` means GitHub could not
@@ -289,6 +300,10 @@ async function stageLatest(onProgress?: ProgressCb): Promise<{ ok: boolean; vers
         onProgress?.({ phase: 'check', message: 'Checking for a newer chat engine…' });
         const found = await findSidecarAsset('latest').catch(() => null);
         if (!found) return { ok: false, error: 'no sidecar on the latest release' };
+        // Checked again where the download starts, not only on the button: what is offered is what was checked.
+        if (!offerBundle(bundledOwuiVersion(), bundledRev(), found.owuiVersion, found.bundleRev)) {
+            return { ok: false, error: `the latest release's chat engine (v${found.owuiVersion || '?'}) is not newer than this one (v${bundledOwuiVersion()})` };
+        }
         await installFrom(found.url, pendingDir(), onProgress, { precompile: false });
         onProgress?.({ phase: 'done', message: 'Update downloaded — restart to apply.' });
         return { ok: true, version: found.owuiVersion || undefined };

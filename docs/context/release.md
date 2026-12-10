@@ -8,7 +8,8 @@
   `<userData>/sidecar/python launcher.py serve`; dev uses `sidecar/.venv`'s `open-webui serve`. NOT bundled
   into the installer — CI publishes it as `owui-sidecar-<platform>-<arch>.tar.gz` release assets and the
   packaged shell downloads it to `userData/sidecar` on first run (`sidecarManager.ts`); About ▸ "Check for
-  chat-engine update" stages a newer one, applied on relaunch.
+  chat-engine update" stages a newer one (or the same one rebuilt with a higher `BUNDLE_REV`; never an older one, whose
+  folder the newer one's migration already changed: `offerBundle`, since 2026-12-10), applied on relaunch.
 - **packaging** — electron-builder + electron-updater + a GitHub Actions release matrix; live
   auto-update verified across releases (v0.1.x series). Installers: windows-x64, mac-arm64 + mac-x64 (Intel,
   macOS 14+; the darwin-x64 sidecar substitutes onnxruntime 1.23.2), linux-x64 + linux-arm64; one

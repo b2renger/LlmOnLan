@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (09:38–09:41, by day) — The chat-engine update never offers an older Open WebUI
+
+The owner's yes of 09:33 (n° 31's question 4), before 0.14.0 ships. `sidecarManager.ts` `offerBundle` offered any
+other version (`latest !== current`); it now offers only a **newer** Open WebUI (the dotted parts compared as numbers:
+0.10.0 is newer than 0.9.9), or the same one with a **higher** `BUNDLE_REV`; a version or a rev that does not parse
+(`unknown`, `0.14.0rc1`) is never offered. The same check runs again in `stageLatest`, right before the download, so a
+click on a button shown before a release went back cannot stage the older one (the advisor's point: the button is not
+the only door, the IPC behind it is). The automatic repair is unchanged (`repairWanted`: same version, offered). Unit
+test PIN-1 + PIN-2 gains eight cases (0.14.0 → 0.13.3 refused, a higher rev on an older version refused, a lower rev,
+`0.14.0rc1`, a rev `x`, 10 > 9) and the source check of the second door; the old line fails the first refusal.
+`shell-main` 110 passed on Electron 45.6.1's Node 24.23.0. client.md's *About* and release.md say so.
+
 ## 2026-12-10 (04:29–04:31, night n° 31) — A5's preload gets a behavioural test
 
 The preload's "every hook runs" was the root fix and only the release check covered it. `shell-main.test.mjs` now

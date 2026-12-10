@@ -313,7 +313,8 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   frozen lists, never copied from storage; the box types it may name come from the Computer's parts registry, read when
   the button is pressed, so counts stored before a restart still show), saved through `ui/transfer.mjs` `download`. Nothing is sent.
 - **About** — the app and Open WebUI versions, "Check for chat-engine update" (a staged sidecar update,
-  applied on relaunch), and explicit "powered by Open WebUI" attribution + link (Preferences ▸ About).
+  applied on relaunch; only a newer Open WebUI, or the same one rebuilt with a higher `BUNDLE_REV`, never an older one,
+  checked again where the download starts: `sidecarManager.ts` `offerBundle`, the owner 2026-12-10), and explicit "powered by Open WebUI" attribution + link (Preferences ▸ About).
 
 Model selection is intentionally **not** here — the served catalog lives farm‑side (lol.config.json, the
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat

@@ -881,6 +881,17 @@ export default (test) => {
     assert.equal(SM.offerBundle('0.11.4', '2', '0.12.0', '1'), true, 'another Open WebUI, as before');
     assert.equal(SM.offerBundle('unknown', '1', '0.11.4', '2'), false, 'nothing installed yet: the first run downloads it');
     assert.equal(SM.offerBundle('0.11.4', '1', null, null), false, 'GitHub could not be read');
+    // Never an older Open WebUI: its migrations go one way (the owner, 2026-12-10).
+    assert.equal(SM.offerBundle('0.13.3', '2', '0.14.0', '2'), true, 'a newer one');
+    assert.equal(SM.offerBundle('0.14.0', '2', '0.13.3', '2'), false, '0.13.3 cannot open a folder 0.14.0 migrated');
+    assert.equal(SM.offerBundle('0.14.0', '1', '0.13.3', '9'), false, 'a higher rev does not make an older one newer');
+    assert.equal(SM.offerBundle('0.9.9', '1', '0.10.0', '1'), true, 'numbers, not text: 10 > 9');
+    assert.equal(SM.offerBundle('0.14.0', '3', '0.14.0', '2'), false, 'the same one with a lower rev');
+    assert.equal(SM.offerBundle('0.14.0', '2', '0.14.0rc1', '3'), false, 'a version that does not parse');
+    assert.equal(SM.offerBundle('0.14.0', '2', '0.14.0', 'x'), false, 'a rev that does not parse');
+    assert.equal(SM.offerBundle('0.14', '1', '0.14.0', '2'), true, 'a missing part counts as 0: the same version, a higher rev');
+    assert.ok(fs.readFileSync(path.join(SRC, 'sidecarManager.ts'), 'utf8').includes(
+      'if (!offerBundle(bundledOwuiVersion(), bundledRev(), found.owuiVersion, found.bundleRev)) {'), 'checked again where the download starts');
     // A repaired bundle downloads by itself, once; another Open WebUI waits for a person (owner 2026-11-09).
     assert.equal(SM.repairWanted({ current: '0.11.4', latest: '0.11.4', updateAvailable: true }, false), true);
     assert.equal(SM.repairWanted({ current: '0.11.4', latest: '0.11.4', updateAvailable: true }, true), false, 'already staged');
