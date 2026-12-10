@@ -6,23 +6,25 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client v0.2.27 and Farm app farm-v0.0.62 (2026-12-08; the PRO 6000 runs farm-v0.0.62).
-**Under test:** the next client, as the test build 0.2.27+n31.2 (below). Write what you saw under a test. After a
-test, put back any farm setting you changed.
+**Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.62 until you
+install farm-v0.0.63). **Under test:** v0.2.28. Write what you saw under a test. After a test, put back any farm
+setting you changed.
 
 ## Now
 
-**The test build** (2026-12-10 03:43): copy
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.27+n31.2-windows-x64.exe` (about 120 MB,
-unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs over any earlier
-test build or v0.2.27 and keeps your data folder; *About* says 0.2.27+n31.2; the next release installs over it by itself.
-It holds everything of n30.5 (the **model chip, live line and calmer LOL Vibe**, T11; **Skills…** in the Project panel's
-**⋯** menu, T10) and night n° 31's fixes, each checked by the release check on this very build: a quit keeps the LOL
-Vibe reply on its way, and the Computer asks once more for a sketch that loops. Results you already took on n30.5
-still count. (Not n31.1, built at 03:21: it lacks the quit's fix.)
+**v0.2.28** (2026-12-10) holds everything of the test builds n30.5 and n31.2 (the **model chip, live line and calmer
+LOL Vibe**, T11; **Skills…**, T10; a quit keeps the LOL Vibe reply on its way; the Computer asks once more for a sketch
+that loops), plus **Open WebUI 0.14.0** for new installs and for those who click (T12), **Electron 45.7.0**, the coding
+agent's **Node 24.24.0**, and *Check for chat-engine update* never offering an older Open WebUI. Each was checked by the
+release check on the packaged build (DEVLOG 2026-12-10). A laptop gets v0.2.28 by itself (T8) and **keeps Open WebUI
+0.13.3 until someone clicks** (T12). Results you took on n30.5 or n31.2 still count.
+
+**farm-v0.0.63** (yours to install on the PRO 6000, as before): Open WebUI's model picker names the model
+(*qwen3.6-35b-a3b*, not *assistant*), and web search turns itself off, saying so, if the farm's privacy hook for it
+did not load. Then T11's last line holds.
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
-*Needs:* the test build 0.2.27+n31.2 (or n30.5); your farm with a free seat.
+*Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
 1. Open LOL Vibe: the chip at the top right of a chat names the model (*Qwen3.6 35B-A3B*) with a green dot. Click it:
    the farm's models by name (*assistant* in grey) and its line (vLLM, seats in use, the last reply's speed).
 2. A plain chat: ask a question. Under it, *Reading your message*, then *Thinking* or *Writing · about N tokens · about
@@ -34,13 +36,12 @@ still count. (Not n31.1, built at 03:21: it lacks the quit's fix.)
    open.
 
 *Expect:* each as written. Tell me what still feels heavy, and **whatever felt hidden**: things moved into menus are
-what this change risks. Open WebUI's own picker names the model only once the farm runs the next Farm app (not on
+what this change risks. Open WebUI's own picker names the model once the farm runs farm-v0.0.63 (not on
 farm-v0.0.62).
 - [ ] Done · Found:
 
 ### T8 The next client arrives by itself (5 min, after the release)
-*Needs:* the release after v0.2.27 published (a session says when; its packaged client passes the release check before
-the tag); your laptop on the test build or on v0.2.27.
+*Needs:* v0.2.28 published (2026-12-10); your laptop on a test build or on v0.2.27.
 1. Preferences ▸ *Startup & updates* ▸ **Check for app updates**, then **Restart & install update** when it shows.
 2. Preferences ▸ *About* ▸ *LlmOnLan (app)*. Then a question in Open WebUI and one in LOL Vibe.
 
@@ -48,12 +49,28 @@ the tag); your laptop on the test build or on v0.2.27.
 - [ ] Done · Found:
 
 ### T10 A skill off and on (1 min)
-*Needs:* the test build; a project chat.
+*Needs:* v0.2.28 (or the test build n31.2); a project chat.
 1. Project panel ▸ **⋯** ▸ **Skills…**: the four skills that come with LlmOnLan, each with what it is for.
 2. Untick `shader-art`. Ask for *"a shader background"*. Then tick it again.
 
 *Expect:* 1: the list and its switches; 2: *"shader-art is off"*, and the agent still answers (without that skill's
 instructions); ticked again: *"shader-art is on"*. Nothing else in the chat changes.
+- [ ] Done · Found:
+
+### T12 The chat engine from Open WebUI 0.13.3 to 0.14.0 on one laptop (5 min, one way)
+*Needs:* one laptop on v0.2.28 (T8 first) whose Open WebUI is still 0.13.3, with chats you know. **One way:** once
+0.14.0 has opened this laptop's data folder, 0.13.3 cannot open it again (the client keeps a copy of the old database
+beside it, `webui.db.before-owui-0.14.0`, but nothing puts it back by itself). Try it on one laptop before a class
+runs both.
+1. Preferences ▸ *About* ▸ **Check for chat-engine update**: *v0.14.0 available — downloading…*, then *v0.14.0
+   downloaded.* Click **Restart to apply**.
+2. Wait for Open WebUI (about 30–40 s this once: it converts the folder). Open three old chats, among them one with a
+   regenerated answer (its *< 1/2 >* arrows) and one with a file. Ask a new question.
+3. *About* again, **Check for chat-engine update** once more.
+
+*Expect:* 1 as written; 2: every chat there, its branches and file, a new answer; 3: *Chat engine is up to date
+(v0.14.0).* Run by the session on the packaged build, from a seeded 0.13.3 folder, through the client's own apply step
+(DEVLOG 2026-12-10 09:49–10:01): every message kept; never by a person on a real laptop.
 - [ ] Done · Found:
 
 ## Done

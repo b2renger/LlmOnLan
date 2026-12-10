@@ -9,6 +9,45 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (09:49–10:01, by day) — The pre-tag checks on what ships: both Open WebUIs, and About's click from 0.13.3 to 0.14.0
+
+The client packed as **test build 0.2.27+n31.3** (`electron-builder --dir`, the code of `449bbf3`; the binary says
+`Electron/45.7.0`, the asar holds `versionParts`); the Farm app packed the same way on 45.7.0 (`resources/farm` without
+`.venv`, `.extract`, config or runtime file). Two scratch farms routing to production's Qwen3.6 through an `external`
+block (production never restarted; the live farm 0.0.62, vLLM, 1 client throughout), a fake Ollama on 4462 as their
+host: **A** from the repo (gate 4460, panel 4469), **B** from a copy of the packed Farm app's farm with copies of
+`farm/.venv` and `farm/.extract`, run the Farm app's way on its Electron 45.7.0 (gate 4560, panel 4569); each reader
+healthy.
+- **Release check with the 0.14.0 sidecar** (`sidecar/build/sidecar`; `--farm 4469 --farm2 4569`): **passed, `errors`
+  empty**. Ready 40.9 s (A28's switch to B during the first start included); the PDF read by **farm B** (its log's
+  `PUT /process`); LOL Vibe 1 s; the coding agent (its runtime on Node 24.24.0) 3.6 s and its fence held; the Computer;
+  A5 (*"the reply on its way saved, 741 characters"*, 741 kept); B2 ready again 12.0 s after the quit; the A5 kill
+  (about 0.1 s lost); A28's repair (`3b7e1c9a5f20 → d8f2a6c41e7b`).
+- **Release check with the released 0.13.3 sidecar** (v0.2.27's, unpacked; laptops that update the app and never click),
+  `--keep`: **passed, `errors` empty**; ready 44.2 s; the same phases (A5 *"saved, 1198 characters"*, 1198 kept; B2 14.8 s).
+- **About's click, 0.13.3 → 0.14.0, through the client's own apply step** (the advisor's point: the night's upgrade ran
+  through the launcher, not `applyPendingSidecar`): on the kept profile, the client opened again on 0.13.3 and n° 31's
+  `seed.mjs` added a regenerated reply (two branches), a chat with a file, a folder, a pinned and an archived chat and a
+  knowledge base; `dump.mjs` read it (3 chats, 9 messages, 1 folder, 2 files, 1 knowledge base). The client stopped
+  (its PID tree), the sidecar junction unlinked (the released copy intact), a **real** copy of 0.13.3 put in `sidecar/`
+  and of the 0.14.0 build in `sidecar.pending/` (as About's download leaves them; a junction is never given to
+  `applyPendingSidecar`, whose `rmSync(old, recursive)` would meet it). Opened again: **the swap took** (only `sidecar/`
+  left, 0.14.0), **`webui.db.before-owui-0.14.0` and its `-wal` copied first**, `--- start: Open WebUI 0.14.0`, health
+  ready **33 s** after the launch (swap, precompile and migrations in it); `dump.mjs` again: **identical** but each
+  chat's flat `messages` list (2, 2, 4 → none), which 0.14.0 drops by design (*chat messages only in `chat_message`
+  rows*): every message of every history tree, its content hash, branches, file, folder, pin, archive and knowledge base
+  the same; `/api/models` lists `assistant = qwen3.6-35b-a3b`; `/api/version` 0.14.0. Then stopped by its PID tree and
+  the profile removed (no junction in it, checked).
+- **The Farm app's:** `farm-refresh.real.js` over the installed farm-v0.0.62 (read only): ok, 739 files, 11 new or
+  changed, config, ids and venv kept, a held `install.ps1` reported; `window.real.js`: the welcome screen alone on
+  Electron 45.7.0.
+- **The dev venv** `sidecar/.venv` made again at 0.14.0 (the bump's step 3; the old one moved to scratch, not deleted):
+  `pip check` clean.
+- **The whole harness on the final code** (10:02–10:20, Electron 45.7.0): **441 passed, 0 failed.** With the suites of
+  09:41–09:46 (`test:chat` 2086 + 1 skipped, lint 0; farm 325; Farm app 15 + 3), every check ran on `449bbf3`'s code.
+  HUMAN_TESTS: T11, T8, T10 on v0.2.28, and **T12**, About's click from 0.13.3 to 0.14.0 on one real laptop (one way),
+  the first thing to try after the release.
+
 ## 2026-12-10 (09:46–09:49, by day) — Open WebUI pinned at 0.14.0, a commit of its own
 
 The owner's answer of 09:33 (n° 31's question 2: "the upcomming release we agreed on just before", v0.2.28).
