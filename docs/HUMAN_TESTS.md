@@ -6,8 +6,8 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.62 until you
-install farm-v0.0.63). **Under test:** v0.2.28. Write what you saw under a test. After a test, put back any farm
+**Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.63 since your
+install that morning). **Under test:** v0.2.28. Write what you saw under a test. After a test, put back any farm
 setting you changed.
 
 ## Now
@@ -19,9 +19,10 @@ agent's **Node 24.24.0**, and *Check for chat-engine update* never offering an o
 release check on the packaged build (DEVLOG 2026-12-10). A laptop gets v0.2.28 by itself (T8) and **keeps Open WebUI
 0.13.3 until someone clicks** (T12). Results you took on n30.5 or n31.2 still count.
 
-**farm-v0.0.63** (yours to install on the PRO 6000, as before): Open WebUI's model picker names the model
-(*qwen3.6-35b-a3b*, not *assistant*), and web search turns itself off, saying so, if the farm's privacy hook for it
-did not load. Then T11's last line holds.
+**farm-v0.0.63** (installed by you on the PRO 6000, 2026-12-10; read by the session at 11:59: 0.0.63, vLLM Qwen3.6,
+web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · NVFP4*): Open WebUI's model picker
+names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
+did not load. T11's last line holds now.
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
@@ -38,14 +39,6 @@ did not load. Then T11's last line holds.
 *Expect:* each as written. Tell me what still feels heavy, and **whatever felt hidden**: things moved into menus are
 what this change risks. Open WebUI's own picker names the model once the farm runs farm-v0.0.63 (not on
 farm-v0.0.62).
-- [ ] Done · Found:
-
-### T8 The next client arrives by itself (5 min, after the release)
-*Needs:* v0.2.28 published (2026-12-10); your laptop on a test build or on v0.2.27.
-1. Preferences ▸ *Startup & updates* ▸ **Check for app updates**, then **Restart & install update** when it shows.
-2. Preferences ▸ *About* ▸ *LlmOnLan (app)*. Then a question in Open WebUI and one in LOL Vibe.
-
-*Expect:* the new version number (no `+n30`); Open WebUI ready as before (about 30 s); both answer.
 - [ ] Done · Found:
 
 ### T10 A skill off and on (1 min)
@@ -70,11 +63,17 @@ runs both.
 
 *Expect:* 1 as written; 2: every chat there, its branches and file, a new answer; 3: *Chat engine is up to date
 (v0.14.0).* Run by the session on the packaged build, from a seeded 0.13.3 folder, through the client's own apply step
-(DEVLOG 2026-12-10 09:49–10:01): every message kept; never by a person on a real laptop.
-- [ ] Done · Found:
+(DEVLOG 2026-12-10 09:49–10:01): every message kept.
+- [ ] Done · Found: **steps 1 and 3, yours, 2026-12-10 by 11:58** on this computer's client: *"I checked for updates of
+  the chat engin, foun 0.14.0 it dl and restarted and now the client states the right version !"* (About: v0.14.0).
+  The client's own log (read by the session): the first 0.14.0 start at 11:53:58, every migration to 0.14.0's head
+  (`3b7e1c9a5f20`), *"moved the messages of 18 chats into chat_message"*, no error. **Left: step 2**, your old chats
+  (one with a regenerated answer, one with a file) and a new answer.
 
 ## Done
 
+- **2026-12-10:** **T8** v0.2.28 arrived (*"I installed the updates"*; About: v0.2.28, Open WebUI still 0.13.3 until the
+  click, as designed). farm-v0.0.63 on the PRO 6000, your install, read by the session (above).
 - **2026-12-09**, on the test builds 0.2.27+n30.2–n30.4: **T6** a page's errors and **Try to fix the errors**: OK
   (*"Ok it works as expected"*; your question about its *"reaches outside this computer"* note found a false alarm, a web
   font or stylesheet set it, fixed the same day). **T7** your debug panel again (no max-tokens stop, no meter in a

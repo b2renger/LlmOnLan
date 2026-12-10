@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (11:58–12:02, by day) — The owner's installs: v0.2.28, About's click to 0.14.0, farm-v0.0.63
+
+The owner (11:58): v0.2.28 installed, About said *Open WebUI v0.13.3* (as designed: an app update keeps the engine);
+*Check for chat-engine update* found 0.14.0, downloaded it, restarted, and About says 0.14.0 (HUMAN_TESTS T12 steps 1
+and 3; T8 done). Read by the session, read only: the client's `sidecar/OPENWEBUI_VERSION` 0.14.0, no `sidecar.pending`
+or `.old` left; its `owui.log`: `--- start: Open WebUI 0.14.0` at 11:53:58 (two 0.13.3 starts before it at 11:44 and
+11:44:58, the farm moving from 10.10.16.84 to 10.10.17.145), 13 `Running upgrade` lines from `9f6c2a8d1b43` to
+0.14.0's head `3b7e1c9a5f20`, *"Migration progress: moved the messages of 18 chats into chat_message"*, no error (the
+log's one traceback is of 2026-11-18). **farm-v0.0.63 installed by the owner on the PRO 6000:** `/lol/self` 0.0.63,
+vLLM Qwen3.6 NVFP4, 1 client, web search enabled and healthy (M3's guard did not trip: its tmp folder was empty); the
+gate's `/v1/models` lists `assistant` named **"Qwen3.6 35B-A3B · NVFP4"** (the vLLM label), so HUMAN_TESTS no longer
+says Open WebUI shows *qwen3.6-35b-a3b* (that was the scratch farm's external id). T12 step 2 (old chats, a new
+answer) waits for the owner's eye.
+
 ## 2026-12-10 (10:20–11:05, by day) — Release client v0.2.28 and Farm app farm-v0.0.63
 
 On the owner's go of 09:33. **Before the tags** (the advisor's read): vLLM's latest release still v0.35.0 (`gh api`,
