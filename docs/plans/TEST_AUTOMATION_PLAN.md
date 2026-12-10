@@ -76,7 +76,9 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    clicks the chosen farm as the window opens, works in a folder with a tracing `h2.py` above it, and fails on anything
    written there (the two client bugs it found, DEVLOG 2026-12-05 04:56). The farm from the Farm app's own
    `resources/farm` as the second farm, on its Electron as Node: passed 2026-12-05 (the recipe in release.md). And
-   A28 step 7: the client stopped, its database copied where the repair looks and set back one migration, *keeps
+   A28 step 7: the client stopped, its database copied where the repair looks and set back one migration (since
+   2026-12-10: back past the newest migration that makes a table, a column or an index; Open WebUI 0.14.0's newest
+   only rewrites data), *keeps
    exiting* offers the repair, which moves the broken files to `broken-…` and puts the copy back: ready again in 35 s
    (passed 2026-12-05). **Step 3 done; A28 is left to a Mac.** Added 2026-12-07 (night n° 29), each passed on production's
    Qwen3.6 through a scratch farm: document search's adoption and MiniLM's path (I2, I5), `--farm3` for a farm without

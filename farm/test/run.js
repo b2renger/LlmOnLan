@@ -2726,6 +2726,9 @@ test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', (
     const searxngMod = require('../src/searxng');
     const extractMod = require('../src/extract');
     const kokoroMod = require('../src/kokoro');
+    // The spy spawns nothing, but spawnExtract and clearWork empty this checkout's real reader folder: a scratch farm
+    // running from it then answered every document 500 (night n31, 02:24). Put it back as it was.
+    const hadWork = fs.existsSync(extractMod.WORK);
     const spy = () => {
         const calls = [];
         const fn = (cmd, args, opts) => { calls.push({ cmd, args, opts }); return { pid: null, on() {}, stdout: null, stderr: null }; };
@@ -2751,6 +2754,7 @@ test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', (
         fs.writeFileSync(path.join(extractMod.WORK, 'lolocr_x', 'input.pdf'), 'a document');
         extractMod.clearWork();
         assert.equal(fs.existsSync(extractMod.WORK), false, 'stopped: no document stays on the farm');
+        if (hadWork) fs.mkdirSync(extractMod.WORK, { recursive: true });
         const s3 = spy(); kokoroMod.spawnKokoro(c, { spawnFn: s3, espeak: '' });
         assert.equal(hostArg(s3.calls[0].args), want, `kokoro on proxy.host=${proxyHost}`);
     }

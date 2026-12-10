@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (02:24–02:41, night n° 31) — Two test fixes found on the Open WebUI 0.14.0 release check
+
+The release check with a 0.14.0 sidecar (tonight's objective, its own entry) failed twice; neither was Open WebUI's fault:
+- **The farm suite emptied a running scratch farm's reader.** FA-4 (`farm/test/run.js`) spies `spawnExtract`, but the
+  real `clearWork()` still empties this checkout's `farm/.extract/work`, and the test left it removed: the scratch farm
+  started from the same checkout then answered every document `500` (`FileNotFoundError … .extract\work\lolocr_…`,
+  02:24), and the release check's PDF chat said *"No document was attached"*. Both Open WebUI 0.13.3 and 0.14.0 read the
+  same PDF through that reader, *7351*, once the folder was back. Fixed: the test puts the folder back when it existed
+  (`hadWork`); FA-4 alone leaves it in place. The farm people use runs from the Farm app's own install, not touched.
+- **The release check now says a failed read:** it recorded *"a PDF read by the farm"* whatever the file's status;
+  now a `failed` status is its own error with the reader's message, and the line says *NOT read*.
+- **A28 step 7 broke nothing on 0.14.0:** the step set the database one migration back, and 0.14.0's newest
+  (`3b7e1c9a5f20`, *hash api keys*) only rewrites data, so it ran again and Open WebUI started; the step timed out
+  waiting for *keeps exiting*. `BREAK_DB` now steps back to before the newest migration that makes a table, a column or
+  an index without looking first. Checked on copies: 0.13.3 `9f6c2a8d1b43 -> 6a23bd107e54` (as on 2026-12-07), 0.14.0
+  `3b7e1c9a5f20 -> d8f2a6c41e7b`; 0.14.0 on that database exits with *"(sqlite3.OperationalError) duplicate column
+  name: alert_at"*, which `MIGRATION_BROKEN` matches.
+- **Then the release check passed on both**, `errors` empty, every phase: 0.14.0 (02:37–02:39: ready 17.3 s, the PDF
+  *7351*, LOL Vibe, the agent and its fence, the Computer, A5, B2, the A5 kill, the repair `3b7e1c9a5f20 ->
+  d8f2a6c41e7b`) and 0.13.3 (02:39–02:41: ready 19.0 s, the repair `9f6c2a8d1b43 -> 6a23bd107e54`).
+- Docs: release.md (the step), TEST_AUTOMATION_PLAN (step 3's line).
+
 ## 2026-12-10 (02:19–02:22, night n° 31) — Review n° 30's M3: web search turns off when the SearXNG hook did not load
 
 - **The finding** ([SESSION_REVIEW_2026-12-08](reviews/SESSION_REVIEW_2026-12-08.md) M3): without the hook, SearXNG

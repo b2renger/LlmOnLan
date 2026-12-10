@@ -38,15 +38,21 @@ const FARM3 = Number(arg('--farm3', '0'));
 // farmKeys, at this address). Every phase then goes through the password, and archive D4 is checked: a relaunch.
 const KEY = arg('--key', '');
 // A28 step 7's broken database, run by the released sidecar's own Python (argv: the database, where its good copy goes,
-// Open WebUI's migrations folder): the copy, then the live database one migration back. Prints "<head> -> <previous>".
+// Open WebUI's migrations folder): the copy, then the live database set back to before the newest migration that adds a
+// table, a column or an index. Prints "<head> -> <the revision it is set to>".
 const BREAK_DB = String.raw`import os, re, sqlite3, sys
 db, copy, versions = sys.argv[1:4]
 c = sqlite3.connect(db)
 c.execute('PRAGMA wal_checkpoint(TRUNCATE)')
 d = sqlite3.connect(copy); c.backup(d); d.close()
 head = c.execute('select version_num from alembic_version').fetchone()[0]
-src = open(os.path.join(versions, [n for n in os.listdir(versions) if n.startswith(head + '_')][0]), encoding='utf-8').read()
-down = re.search(r'^down_revision[^=]*=[^0-9a-f]*([0-9a-f]{6,})', src, re.M).group(1)
+src = lambda rev: open(os.path.join(versions, [n for n in os.listdir(versions) if n.startswith(rev + '_')][0]), encoding='utf-8').read()
+down_of = lambda rev: re.search(r'^down_revision[^=]*=[^0-9a-f]*([0-9a-f]{6,})', src(rev), re.M).group(1)
+# Back to before the newest migration that adds a table, a column or an index without looking first: run again, it fails
+# on what it already made, as after a kill inside it. A data-only one (0.14.0's newest, "hash api keys") just runs again.
+rev = head
+while not re.search(r'^    op\.(create_table|add_column|create_index)\(', src(rev), re.M): rev = down_of(rev)
+down = down_of(rev)
 c.execute('update alembic_version set version_num = ?', (down,)); c.commit(); c.close()
 print(head + ' -> ' + down)
 `;
@@ -303,11 +309,15 @@ async function main() {
             const fd = new FormData();
             fd.append('file', new Blob([textPdf('The school garden code is 7351, and the bird by the pond is a heron.')], { type: 'application/pdf' }), 'garden.pdf');
             const file = await (await fetch(`${owuiUrl}/api/v1/files/`, { method: 'POST', headers: auth, body: fd })).json();
+            let st = {};
             for (let i = 0; i < 120; i++) {
-                const st = await (await fetch(`${owuiUrl}/api/v1/files/${file.id}/process/status`, { headers: auth })).json().catch(() => ({}));
+                st = await (await fetch(`${owuiUrl}/api/v1/files/${file.id}/process/status`, { headers: auth })).json().catch(() => ({}));
                 if (!st.status || st.status === 'completed' || st.status === 'failed') break;
                 await sleep(1000);
             }
+            // A reader that failed (night n31: the farm's answered 500) is said as such, before the model's "no document".
+            result.owuiDocRead = st.status || null;
+            if (st.status === 'failed') result.errors.push(`Open WebUI document: the PDF was not read (${st.error || 'failed'})`);
             result.owuiDocChat = await owuiAsk('What is the school garden code in the attached document? Answer with the number only.', [{ type: 'file', id: file.id }]);
             if (!/7351/.test(result.owuiDocChat)) result.errors.push(`Open WebUI document: ${result.owuiDocChat}`);
             // Which reader: the farm's when it offers one (the client points Open WebUI's loader at it), else Open WebUI's
@@ -329,7 +339,7 @@ async function main() {
                 result.i5 = fs.existsSync(path.join(owuiData, 'lol-embedding.json')) ? 'a marker, on a farm without document search' : 'MiniLM (no marker)';
                 if (!/^MiniLM/.test(result.i5)) result.errors.push(`I5: ${result.i5}`);
             }
-            log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF read by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
+            log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF ${result.owuiDocRead === 'failed' ? 'NOT read' : 'read'} by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
         }
         // LOL Vibe: a question, answered by the farm's model.
         await ev(`document.getElementById('view-chat').click(), true`);
@@ -633,8 +643,9 @@ async function main() {
 
         // A28 step 7: a database a migration left half-built (the class's laptops, 2026-11-17) and the repair button.
         // The client stopped; Open WebUI's database copied where the repair looks for the copy taken before this
-        // version (webui.db.before-owui-<v>), then set back one migration: the next start runs that migration again
-        // and fails on what it already made ("already exists", MIGRATION_BROKEN), until "keeps exiting" offers the
+        // version (webui.db.before-owui-<v>), then set back past the newest migration that makes a table, a column or an
+        // index: the next start runs it again and fails on what it already made ("already exists", "duplicate column
+        // name": MIGRATION_BROKEN), until "keeps exiting" offers the
         // repair. Its click (window.lol.repairOwuiDb) moves the broken files to broken-<time>/ and puts the copy back.
         if (!KEEP && !result.errors.length) {
             cdp.close();
