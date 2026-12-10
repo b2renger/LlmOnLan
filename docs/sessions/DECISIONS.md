@@ -327,6 +327,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## LOL Vibe and the Computer
 
+- **Default taken, 2026-12-10** (n° 30's three by-day questions of 2026-12-09 21:30, after reading Open Artifacts; no
+  answer by 02:00): (1) the flash check on LOL Vibe pages is **not planned**, nothing built; (2) a `slides` skill is
+  **not queued** in LOLVIBE_SKILLS_PLAN; (3) PowerPoint, Word or Excel files out of LOL Vibe or Open WebUI **stay a
+  question** in plans §4 ([OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md)).
 - **2026-12-09, the chat (15:00).** VIBE_REDESIGN_PLAN's four questions: **"1 yes 2 yes 3 yes 4 yes, build everything now"**.
   A in LOL Vibe (the model chip), A in Open WebUI (the farm adds `name` to its model list), B (the live line), C (the
   calmer look): all approved, built now.
