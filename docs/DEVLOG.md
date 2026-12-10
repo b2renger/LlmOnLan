@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (10:20–11:05, by day) — Release client v0.2.28 and Farm app farm-v0.0.63
+
+On the owner's go of 09:33. **Before the tags** (the advisor's read): vLLM's latest release still v0.35.0 (`gh api`,
+10:21), so the owner's condition on farm-v0.0.63 (Qwen4 and a vLLM bump first, if vLLM serves it) did not hold it; the
+PRO 6000's `%APPDATA%\LlmOnLan Farm\farm\.searxng\tmp` empty, so M3's guard will not turn web search off there at the
+install. `npm run release:patch` in `shell/` (`fcc7951 release: v0.2.28`, tag 10:22) then in `farm-app/` (`2fa3178
+release: farm-v0.0.63`, 10:23); only those two tags went (L3's guard). **CI:** the Farm app's three builds green at
+10:28, 10 files, a prerelease; `build-dsh-runtime` (the push to `main` touched `shell/dsh`) green on all five
+platforms, Node 24.24.0 booting dsh on each; the client's six jobs green at 11:03 (Windows 10:30, mac 10:39, Linux x64
+10:45, Linux arm64 10:51, the Intel mac's sidecar 11:03): **27 files, the same names as v0.2.27**, five
+`owui-sidecar-*` (Windows 798 MB, mac arm64 762, mac x64 769, Linux x64 1,266, Linux arm64 1,128) and five
+`dsh-runtime-*`; `owui-sidecar-manifest.json` = `{"owuiVersion":"0.14.0","bundleRev":"2"}`; `latest.yml`,
+`latest-mac.yml`, `latest-linux.yml`, `latest-linux-arm64.yml` say 0.2.28; `/releases/latest` is v0.2.28 and
+`releases/latest/download/owui-sidecar-win32-x64.tar.gz` redirects to v0.2.28's (About's click). The Intel mac's build
+log: `open-webui==0.14.0 --no-deps (Intel mac: onnxruntime pin rewritten)`, then the recording decoded; Linux arm64's
+the same without the rewrite. CI does not start Open WebUI: the mac and Linux 0.14.0 engines were never started.
+**Cleaned:** farms A and B by their own `lol down`, the fake Ollama by its PID (3568, its command line read), the kept
+profile after its junction was unlinked, my scratch copies; no process of mine left; the live farm 0.0.62, vLLM,
+Qwen3.6, 1 client throughout. **Docs:** status.md, CLAUDE.md, release.md, client.md, the plans (§1 marked released),
+n° 31's summary (*By day*, tonight's objective).
+
 ## 2026-12-10 (09:49–10:01, by day) — The pre-tag checks on what ships: both Open WebUIs, and About's click from 0.13.3 to 0.14.0
 
 The client packed as **test build 0.2.27+n31.3** (`electron-builder --dir`, the code of `449bbf3`; the binary says

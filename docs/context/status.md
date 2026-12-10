@@ -3,21 +3,32 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-08) — released: client `v0.2.27` (OWUI `0.13.3`, Electron 45.6.1) · Farm app `farm-v0.0.62`
+## Build status (2026-12-10) — released: client `v0.2.28` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.63`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.27 and Farm app farm-v0.0.62, 2026-12-08 09:48, cut by the session on
-> the owner's "1 yes cut it, 2 yes cut it I install"; Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
+> `origin/main` = the last release (client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
+> session on the owner's "yes release" and "let build all these and then cut the new releases"; client v0.2.27 and Farm
+> app farm-v0.0.62, 2026-12-08 09:48, cut by the session on the owner's "1 yes cut it, 2 yes cut it I install"; Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
 > farm-v0.0.53, 2026-11-12). Since 2026-11-12 the work is
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`; **since 2026-12-08 10:50:50 `origin/main` is at
-`63f9562`**, the owner's push of `main` ("yes I pushed it, leave it"): no tag, no CI run. Until the
-next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log farm-v0.0.62..main -- farm/ farm-app/`):
+**On `main` since, not released** (`git log origin/main..main`): docs only.
+
+**Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
+the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,
+on the packaged build: the release check with Open WebUI 0.14.0 and with the released 0.13.3 (farm B, the Farm app's
+own files on Electron 45.7.0, read the PDF), About's click from 0.13.3 to 0.14.0 through the client's own apply step
+(every message kept), the harness 441/0, the suites (DEVLOG 2026-12-10 09:49–10:20). After: the Farm app's three
+builds green at 10:28 (10 files, a prerelease as every Farm app); the coding agent's runtime built and booted on Node
+24.24.0 on all five platforms (`build-dsh-runtime`); the client's six jobs green at 11:03 (27 files, the same names as v0.2.27: five Open WebUI 0.14.0 engines, five coding-agent
+runtimes, the four update feeds at 0.2.28; each engine installed and decoded a recording on CI, the Intel mac's with
+onnxruntime 1.23.2; only Windows's was started, here, as at every release); `/releases/latest` = v0.2.28 (the
+lookup About's click makes), the sidecar manifest `{"owuiVersion":"0.14.0","bundleRev":"2"}`. **No person has run
+0.14.0 on a real laptop yet:** HUMAN_TESTS T12 on one laptop before a class. What they brought:
 - **A LOL Vibe page's errors under the reply** ([VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), approved
   and built by day 2026-12-08): after a reply that changed files, the page runs once, hidden, reaching nothing outside
   the project; its errors show under the reply, and **Try to fix the errors** sends them as the person's message.
@@ -60,14 +71,18 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   Computer's hook replaced the chat's). **The release scripts refuse a tag origin lacks** (review n° 30's L3).
 - **The Computer asks once more for a p5 sketch that loops** (review n° 30's M2, the owner's yes of 2026-12-08), and
   **the sandbox's first rebuild after a loop is tried once more** instead of leaving *"could not start"* (the rebuild
-  race): `k8-gen-a-sketch-that-loops-…`, unit tests. Test build **0.2.27+n31.2** holds all of the above and passed the
-  whole release check with the Farm app's own farm (2026-12-10 03:43–03:46).
+  race): `k8-gen-a-sketch-that-loops-…`, unit tests.
 - **Web search off when the SearXNG hook did not load** (review n° 30's M3, 2026-12-10): a `sxng_cache_*` file in
-  `farm/.searxng/tmp` at its start stops it with a line saying so. Farm test; the next Farm app.
-- **Verified, not pinned: Open WebUI 0.14.0** (night n° 31, 2026-12-10; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)
-  ▸ *The run*): it starts on Windows, a 0.13.3 folder upgrades with every chat, branch and file kept, the tool servers,
-  web search, the reader and document search work, and the release check passes on a 0.14.0 sidecar, with no LOL code
-  change. **Pinned on `main` 2026-12-10** for v0.2.28 (the owner, 09:33), not released yet.
+  `farm/.searxng/tmp` at its start stops it with a line saying so. Farm test; farm-v0.0.63.
+- **Open WebUI 0.14.0** for new installs and for a laptop whose person clicks *Check for chat-engine update* (the
+  owner, 2026-12-10; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md) ▸ *The run*): it starts on Windows, a
+  0.13.3 folder upgrades with every chat, branch and file kept, the tool servers, web search, the reader and document
+  search work, with no LOL code change. **One way:** 0.13.3 cannot open a folder 0.14.0 migrated; installed laptops keep
+  0.13.3 until the click, so a class may run both (each checked by the release check). **The chat-engine update offers
+  only a newer Open WebUI**, or the same one rebuilt with a higher `BUNDLE_REV`, never an older one (checked again where
+  the download starts).
+- **Electron 45.6.1 → 45.7.0** in both apps (Chromium backports; Node stays 24.23.0; sealed tokens read both ways) and
+  **the coding agent's Node 24.23.0 → 24.24.0** (a security release).
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10

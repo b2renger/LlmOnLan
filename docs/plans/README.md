@@ -49,8 +49,8 @@ file stays the whole list.
 
 ## 1. Now
 
-**Today, 2026-12-10: client v0.2.28 and Farm app farm-v0.0.63** (the owner, 09:33: "let build all these and then cut
-the new releases"; DECISIONS): (a) About's *Check for chat-engine update* offers only a newer Open WebUI or the same
+**Released 2026-12-10: client v0.2.28 and Farm app farm-v0.0.63** (the owner, 09:33: "let build all these and then cut
+the new releases"; DECISIONS; built, checked and tagged by day, 10:22–10:23; done, nothing left of it here): (a) About's *Check for chat-engine update* offers only a newer Open WebUI or the same
 one rebuilt, checked again where the download starts; (b) Electron 45.6.1 → 45.7.0 in both apps; (c) the coding
 agent's Node 24.23.0 → 24.24.0; (d) Open WebUI's pin 0.13.3 → 0.14.0 (one way, [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)),
 a commit of its own; then the release checks with both Open WebUIs, and the two tags.
@@ -200,7 +200,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   **Night n° 31 (2026-12-10): 0.14.0 starts on Windows and holds** with no LOL code change (the tool servers, web
   search, the reader, document search, an upgraded folder, the document check PASS, the release check on a built
   0.14.0 sidecar; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md) ▸ *The run*). The pin stays 0.13.3
-  until the owner names the release: v0.2.28 (the owner, 2026-12-10; §1, *Today*). Its migration is one way.
+  until the owner named the release: **pinned and released in v0.2.28** (2026-12-10). Its migration is one way.
 - **LOL Vibe's page preview, code beside it** ([VIBE_PAGE_PLAN](VIBE_PAGE_PLAN.md), the owner's request of 2026-11-18,
   approved with its three choices): step 1 the side column (errors with block and line, the shared editor, live
   reload, edits kept with the thread), step 2 the pop-out window. **M**. Built by day, 2026-11-18; **released in client
