@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (04:27–04:29, night n° 31) — LOLVIBE_SKILLS_PLAN step 2's how, written (no build)
+
+The owner's answer to the plan's question 1 (r187 *served by the Preview and exported with the project's code*) asked
+step 2 to write how before it is built. Read: the Preview's extras (`studio.ts` `agentPageExtras`), how a project's
+files leave (its folder, *Share on the LAN*, `projectGit.ts`'s push), the vendored libraries' rule (lint rule 14,
+`sandbox/lib`), and `npm view three@0.187` (0.187.0, MIT, 21 MB unpacked; nothing downloaded). Written in the plan ▸
+*Step 2, how three.js reaches a page*: r187 vendored and pinned in `shell/assets/three-r187/` (the module, its core,
+a fixed list of addons, a manifest checked like rule 14), copied by main into a project's `vendor/three/` the first
+time its Preview asks for a path there (never the agent; the files then travel with the folder, commits, LAN share
+and push), an import map with relative paths, the skill and its bench, the tests. Plans ▸ the line, and the next
+session's objective if neither Qwen4 nor the releases come first.
+
 ## 2026-12-10 (04:22–04:27, night n° 31) — The advisor's last read: three claims backed by runs
 
 - **The model's name in Open WebUI, end to end:** farm A again (its fake Ollama, its gate on 4460), then the released

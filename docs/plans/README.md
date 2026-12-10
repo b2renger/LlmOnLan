@@ -286,8 +286,11 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   ≤ 10 KB, since the fence refuses reading the skills folder, measured with and without on the agent bench (which
   records `skill` calls). **S** each. LOL Vibe. **Step 1 done by day 2026-12-08:** `shader-art` kept in its third round (the
   owner's go; RESULTS ▸ *LOL Vibe's shader-art skill*). Next: step 2, `threejs`, whose plan first writes how three.js
-  goes with the project's code (the owner's question 1 answer). A gap seen in round 3, not built: the trimmed library
-  has no `vec2` hash (gokayfem's has `hash22`); one run used `hash12` as one.
+  goes with the project's code (the owner's question 1 answer). **The how, written night n° 31** (the plan ▸ *Step 2,
+  how three.js reaches a page*): r187 vendored and pinned in `shell/assets/three-r187/`, copied by main into a project's
+  `vendor/three/` the first time its Preview asks for it, an import map with relative paths; then the skill and its
+  bench. Not built. A gap seen in round 3, not built: the trimmed library has no `vec2` hash (gokayfem's has `hash22`);
+  one run used `hash12` as one.
 - **[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md): a LOL Vibe page's errors after a reply, fixed on a click**
   (approved by the owner 2026-12-08 11:42, "build it"). After a reply that changed a file, the page runs once in a
   small hidden window that reaches nothing outside the project; its errors show under the reply with a **Try to fix

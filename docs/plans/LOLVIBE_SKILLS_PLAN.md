@@ -71,6 +71,43 @@ Five skills in `shell/assets/skills/`, seeded into every data folder as `ponytai
    - [LOLVIBE_IDE_GUIDE](../LOLVIBE_IDE_GUIDE.md) (what each skill is for, in a person's words);
    - repo-layout.
 
+## Step 2, how three.js reaches a page (written night n° 31, 2026-12-10, before the build)
+
+The owner's answer to question 1: r187 **served by the Preview and exported with the project's code**. What the code
+does today: the Preview serves the project folder on 127.0.0.1 and adds two files of its own at the root
+(`studio.ts` `agentPageExtras`: `lol-agent.mjs`, `lol-farm.json`; never on the LAN share); a project's files leave the
+app through the folder itself (*Open folder*, *Share on the LAN*, GitHub push of `projectGit.ts`'s commits). The agent
+cannot fetch a file (no web) nor read outside its project (the fence). So three.js must be **in the project folder**,
+put there by main.
+
+1. **Vendored once, pinned:** `three@0.187.0` (MIT, `https://registry.npmjs.org/three/-/three-0.187.0.tgz`, 21 MB
+   unpacked) → `shell/assets/three-r187/`: `build/three.module.min.js` (392 KB) and `build/three.core.min.js` (422 KB,
+   which the module imports), its `LICENSE`, and a fixed list of addons from `examples/jsm/` (OrbitControls,
+   PointerLockControls, GLTFLoader with the utils it imports, VRButton, ARButton, XRButton, XRControllerModelFactory,
+   FontLoader and TextGeometry; the list and sizes written at the build, about 1.2 MB in all). Each file a row of a
+   manifest checked like lint rule 14 (its sha256 from the tarball, its licence), with its own budget. The tarball is
+   fetched once, at the build, by the session that builds it (the approved r187).
+2. **Into the project, by main, on first use:** when the Preview is asked for a path under `vendor/three/` that the
+   project lacks, main copies the whole `shell/assets/three-r187/` there (`vendor/three/`, with `LICENSE` and a
+   two-line `README.md`: what it is, the version, where it came from) and serves it. From then on the files are the
+   project's: in its folder, in the turn's commit, on the LAN share, in a push. A person who deletes them gets them
+   again at the next Preview. Only projects whose page asks for three.js carry the 1.2 MB. Rejected: a copy at every
+   project's creation (1.2 MB for every project), a copy when the skill fires (a skill cannot ask main for anything),
+   served-only like `lol-agent.mjs` (an export would lack it).
+3. **The page uses an import map with relative paths,** the form three.js's own docs use:
+   `{"imports": {"three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/"}}`, then
+   `import * as THREE from 'three'` and `import { OrbitControls } from 'three/addons/controls/OrbitControls.js'`. It
+   works in the Preview, the LAN share and any static server (GitHub Pages); not from `file://` (modules), as today.
+4. **The `threejs` skill** (≤ 10 KB) says exactly that import map and the addons there are, WebGLRenderer by default,
+   and never a CDN; measured on the agent bench like `shader-art` (fires on a 3D ask in English and French, not on a CSS
+   3D or a canvas sketch; no task lost).
+5. **Nothing new leaves the computer** (no CDN): `privacy.md` unchanged. The page check (VIBE_PAGE_ERRORS) loads the page
+   like the Preview, so it too may be the first to ask: the copy happens there and lands in the next commit.
+6. **Tests:** the copy (a request under `vendor/three/` in a project without it: copied whole, served, `LICENSE` there; a
+   second request copies nothing; a path that climbs out of `vendor/three/` refused, as every Preview path is); the
+   manifest's hashes; a harness scenario whose page (the import map, a spinning cube with OrbitControls) draws in the
+   Preview; the bench.
+
 ## Later (not in this plan)
 
 - **The fence opening `DATA_DIR/skills` for reading** (read, glob, grep; never write or edit). A skill could then carry
