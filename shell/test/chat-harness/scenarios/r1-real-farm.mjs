@@ -626,8 +626,8 @@ export default [
         async run(h) {
             await openComputer(h);
             const N = Number(process.env.LOL_SKETCH_RUNS) || 3;
-            /** @type {{ran: number, failed: string[], gens: Record<string, number>, s: number[], sketches: Set<string>}} */
-            const tally = { ran: 0, failed: [], gens: {}, s: [], sketches: new Set() };
+            /** @type {{ran: number, failed: string[], stalls: string[], gens: Record<string, number>, s: number[], sketches: Set<string>}} */
+            const tally = { ran: 0, failed: [], stalls: [], gens: {}, s: [], sketches: new Set() };
             for (let i = 0; i < N; i++) {
                 const before = await h.computer.call('docId');
                 await h.computer.tutorial.openTemplate('creative-coding');
@@ -648,7 +648,9 @@ export default [
                 const s = Math.round((Date.now() - t0) / 1000);
                 doc = await h.computer.doc();
                 const sketch = doc.parts.find((/** @type {any} */ p) => p.type === 'preview' && ran.includes(p.id));
-                const own = sketch && sketch.state !== 'done' && /\(line \d+\)/.test(String(sketch.error));
+                // The model's own failure: an error with its line, or (since review n° 30 M2) a sketch that never returned.
+                const LOOPED = /did not answer in time/;
+                const own = sketch && sketch.state !== 'done' && (/\(line \d+\)/.test(String(sketch.error)) || LOOPED.test(String(sketch.error)));
                 const bad = doc.parts.filter((/** @type {any} */ p) => ran.includes(p.id) && p.state !== 'done' && !(own && p === sketch));
                 h.eq(bad.map((/** @type {any} */ p) => `${p.type} ${p.id}: ${p.error}`), [], `run ${i + 1}: every box but a sketch the model got wrong ran to its end`);
                 const gens = await h.eval(() => (document.querySelector('#lolcomputer .comp-run-gens') || {}).textContent || '');
@@ -658,11 +660,15 @@ export default [
                 // Each run's own seed (the run's nonce): the sketches differ; counted to prove it.
                 const writer = doc.parts.find((/** @type {any} */ p) => p.type === 'ask' && ran.includes(p.id));
                 if (writer && writer.value) tally.sketches.add(String(writer.value.data));
+                // Stalls, counted apart (SKETCH_RETRY_PLAN, M2's rule): a first sketch that looped (the box's `fixed`),
+                // and a sketch the Preview found looping.
+                if (writer && writer.stats && LOOPED.test(String(writer.stats.fixed || ''))) tally.stalls.push(`run ${i + 1}: the first sketch looped`);
+                if (own && LOOPED.test(String(sketch.error))) tally.stalls.push(`run ${i + 1}: the Preview's sketch looped`);
                 if (own) tally.failed.push(`run ${i + 1}: ${String(sketch.error).split('\n')[0]}`);
                 else tally.ran++;
             }
             const sorted = [...tally.s].sort((a, b) => a - b);
-            h.note(`${tally.ran} of ${N} sketches ran; failed: ${tally.failed.length ? tally.failed.join(' · ') : 'none'}; generations per run ${JSON.stringify(tally.gens)}; ${tally.sketches.size} different sketches; seconds median ${sorted[Math.floor(N / 2)]}, max ${sorted[N - 1]}`);
+            h.note(`${tally.ran} of ${N} sketches ran; failed: ${tally.failed.length ? tally.failed.join(' · ') : 'none'}; stalls: ${tally.stalls.length ? tally.stalls.join(' · ') : 'none'}; generations per run ${JSON.stringify(tally.gens)}; ${tally.sketches.size} different sketches; seconds median ${sorted[Math.floor(N / 2)]}, max ${sorted[N - 1]}`);
         },
     },
 

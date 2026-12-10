@@ -36,6 +36,16 @@ commit so the history records that a feature was tested + documented before it w
   keeps why, the Preview draws, the sandbox `ready` with 1 rebuild); the probe's first run now ends with the Preview
   drawn. `test:chat` **2084 passed, 1 skipped**, lint 0 (Node 24.23.0 on Electron 45.6.1).
 - Docs: computer.md (the sketch's second try, the sandbox's rebuild), plans (both built).
+- **The advisor's checks (03:18–03:22):**
+  - the loop scenario **5 of 5** on slot 2 (about 6 s each, the sandbox `ready` with 1 rebuild each time); the whole
+    harness, run during the work, **440 passed, 0 failed** (its later scenarios already on the new code);
+  - **the cause, measured** (renderer processes of the harness's profile sampled every 0.5 s, CPU time from
+    `Win32_Process`; a temporary probe scenario, deleted): the looping guest's process spins at **one full core for about
+    12 s** after the loop starts, then goes, long after its frame was torn down; the rebuilt guest that booted runs in
+    **a new process of its own** (a 2.5 s busy sketch raised it to one core while the page's renderer stayed at 0.1), so
+    the guest is still out of the page's process. That new process appeared while the old one still spun: the retry
+    works because Chromium gives the second frame a fresh process, not because the old one died. Not built: anything
+    about the 12 s of a core a loop costs (pre-existing; a laptop's fan for 12 s).
 
 ## 2026-12-10 (03:01–03:03, night n° 31) — Review n° 30's L3: the release scripts refuse a tag origin lacks
 

@@ -83,6 +83,15 @@ twice and its Preview said so. Generations: 1 in 80 runs, 2 in 10, never more. S
 **Kept.** Not run: gemma4:12b's 30 "for the record" (the model would be downloaded again, about 8 GB; it ran 30 of 30
 before the change, and the second try acts only on a failure).
 
+## A sketch that never returns (review n° 30's M2; the owner's yes, 2026-12-08), night n° 31
+
+**The rule, written before the measure ran (2026-12-10 03:18):** on the kept scenario, 90 runs on production's Qwen3.6
+through a scratch farm, with the change: **kept if at most 3 fail, no run takes more than 2 generations, and the median
+run is at most 2 s slower than the kept change's 4 s.** The stalls (*"may be looping"*) are counted apart: if none
+occurs, the 90 runs show only that nothing regressed, and the behaviour on a loop rests on the harness scenario
+`k8-gen-a-sketch-that-loops-is-asked-once-more-and-the-preview-draws-the-second` (the mock farm's looping sketch, the
+real sandbox).
+
 ## Not in this plan
 
 The other `write-*` presets and LOL Vibe's page: measured first, the same way, if option 1 is chosen.
