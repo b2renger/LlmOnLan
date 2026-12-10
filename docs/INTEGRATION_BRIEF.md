@@ -113,6 +113,18 @@ new pin's source and on one box:
 > a new chat's tools from `$settings.tools` when the model names none (`Chat.svelte`, 0.13.3's source map); and
 > 0.13.5's chat-history migration, which converts existing chats.
 >
+> **NOTE (2026-12-10): bumped to 0.14.0** (the owner, for v0.2.28), with no LOL code change. Read and run the night
+> before ([research/OWUI_0140_2026-12-08.md](research/OWUI_0140_2026-12-08.md) ▸ *The run*): it starts on Windows; 56
+> of the env names the client sets are still read, the renamed ones (13 `RAG_*`, `TASK_MODEL_PARAMS`, the loader's,
+> web search's, `TOOL_SERVER_CONNECTIONS`) through their old names, and `ENABLE_DIRECT_INTEGRATIONS` no longer at all
+> (harmless: the Computer's and Blender's tool servers come from `TOOL_SERVER_CONNECTIONS`, both reach a chat); a
+> 0.13.3 folder upgrades with every chat, branch and file kept (15 migrations, among them *chat messages only in
+> `chat_message` rows*); `owui_doc_check.sh` PASS. **One way:** 0.13.3 exits at once on a folder 0.14.0 migrated
+> (*"Can't locate revision"*), so `offerBundle` now offers only a newer Open WebUI (2026-12-10); the client's copy
+> `webui.db.before-owui-0.14.0` still holds the old database. New dependencies with native code (`av` 14.0.1,
+> `pydantic-monty-runtime` and `-client` 1.6.0) have cp312 wheels for the five platforms CI builds (PyPI, read
+> 2026-12-10); onnxruntime is still pinned `==1.26.0`, so the Intel mac rewrite still finds it.
+>
 > **NOTE (2026-09-27):** the sidecar bundles standalone **CPython 3.12**, not 3.11
 > (`sidecar/build-sidecar.mjs`), and a packaged client runs `<userData>/sidecar/python launcher.py serve`;
 > only dev runs `sidecar/.venv`'s `open-webui serve` console script (`shell/src/main/paths.ts`).

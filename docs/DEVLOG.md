@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (09:46–09:49, by day) — Open WebUI pinned at 0.14.0, a commit of its own
+
+The owner's answer of 09:33 (n° 31's question 2: "the upcomming release we agreed on just before", v0.2.28).
+`sidecar/OPENWEBUI_VERSION` 0.13.3 → **0.14.0**, and only docs beside it (invariant 5: **no LOL code change**; no test
+or source line names the pin's value). What was run on 0.14.0 is the night's ([OWUI_0140_2026-12-08](research/OWUI_0140_2026-12-08.md)
+▸ *The run*); `sidecar/` has no commit since 2026-12-08, so the night's `sidecar/build/sidecar` (0.14.0, CPython
+3.12.16+20261208) came from the same inputs as this pin. Read today before the tag (the advisor's point: after the tag,
+CI is the first to build the mac and Linux sidecars, and a failed sidecar job fails that platform's whole job): 0.14.0's
+`Requires-Dist` against 0.13.3's adds `asyncssh`, `icalendar`, `olefile` (pure Python), `av==14.0.1` and
+`pydantic-monty==1.6.0` (whose `-runtime` and `-client` are native); PyPI lists cp312 (or `py3-none` platform) wheels
+of all three native ones for win_amd64, macOS arm64 and x86_64, manylinux x86_64 and aarch64; onnxruntime stays
+`==1.26.0`, so `build-sidecar.mjs`'s Intel mac rewrite still finds its pin; `av==14.0.1` satisfies the build's `av<19`.
+INTEGRATION_BRIEF's note, release.md, sidecar/README, owui-contract (the doc check PASS on 0.14.0;
+`ENABLE_DIRECT_INTEGRATIONS` no longer read), status.md. The checks on the packaged client follow.
+
 ## 2026-12-10 (09:41–09:46, by day) — Electron 45.7.0 in both apps, the coding agent's Node 24.24.0
 
 The owner's yes of 09:33 (n° 31's question 3, "before the next release"). **Electron 45.6.1 → 45.7.0** in `shell/` and

@@ -67,7 +67,7 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
 - **Verified, not pinned: Open WebUI 0.14.0** (night n° 31, 2026-12-10; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)
   ▸ *The run*): it starts on Windows, a 0.13.3 folder upgrades with every chat, branch and file kept, the tool servers,
   web search, the reader and document search work, and the release check passes on a 0.14.0 sidecar, with no LOL code
-  change. The pin stays 0.13.3 until the owner says which release carries it.
+  change. **Pinned on `main` 2026-12-10** for v0.2.28 (the owner, 09:33), not released yet.
 
 **Client v0.2.27 and Farm app farm-v0.0.62** (2026-12-08, by day, on the owner's go of 09:46; the session ran both
 `npm run release:patch`, tags at 09:48, no local-only tag rode along): the Farm app's three builds green at 09:52 (10

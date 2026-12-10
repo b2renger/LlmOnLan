@@ -29,14 +29,15 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   `RAG_SYSTEM_CONTEXT` (the same as `RAG_FULL_CONTEXT`; owner 2026-11-20: a whole document goes at the end of the
   system message, the same bytes every turn, so the farm reads it once per chat instead of at every question:
   0.13–0.15 s instead of 5.3 s for the 2nd and 3rd questions about ~100k tokens on 0.13.3; passages in retrieval mode
-  stay by the question; `docs/spike/runs/owui_doc_check.sh` proves the placement, **re-run it on every pin bump**) ·
+  stay by the question; `docs/spike/runs/owui_doc_check.sh` proves the placement, **re-run it on every pin bump**; PASS on 0.14.0, 2026-12-10) ·
   `RAG_TOP_K=8` (always set; read only in retrieval mode) · `ENABLE_LOCAL_WEB_FETCH=true` (OWUI's SSRF guard
   otherwise refuses attaching any LAN/intranet page — matrix‑verified) · `ENABLE_RETRIEVAL_QUERY_GENERATION=false`
   (with files attached OWUI otherwise runs a hidden extra LLM call whose output full‑context mode never uses;
   `ENABLE_SEARCH_QUERY_GENERATION` stays on) · `DEFAULT_MODEL_METADATA={"capabilities":{"vision":true,"file_context":true}}`
   (+ `"web_search":true` with a farm SearXNG; `file_context` is 0.13's "Preload files": an attached file goes into the
   conversation as on 0.11.4) · `ENABLE_DIRECT_INTEGRATIONS=true` (0.12.4 to 0.13.3: a person's own tool servers in chats, where Blender's
-  was until 2026-11-27; gone in 0.13.4, which dropped those servers) · `AUDIO_STT_ENGINE=''` + `WHISPER_MODEL=base` (local STT, unless
+  was until 2026-11-27; gone in 0.13.4, which dropped those servers; 0.14.0 no longer reads the name at all, still set,
+  harmless) · `AUDIO_STT_ENGINE=''` + `WHISPER_MODEL=base` (local STT, unless
   the farm advertises speech to text, below) · `AUDIO_TTS_SPLIT_ON=punctuation` (OWUI's default, restated: Call mode
   speaks a streamed reply sentence by sentence) ·
   `AUDIO_TTS_ENGINE=''` · the **TTFT trio** `ENABLE_FOLLOW_UP_GENERATION`/`ENABLE_TAGS_GENERATION`/
