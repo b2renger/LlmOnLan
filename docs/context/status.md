@@ -54,6 +54,9 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   with **⋯** and **Files ▾** (`k40`, and the harness restated for the card). HUMAN_TESTS T11. **The Farm app's half:**
   the seat gate adds `name` to `/v1/models`, so Open WebUI's own picker names the model; it reaches people with the
   next Farm app (farm test *the model list names each model*; a scratch farm checked).
+- **A quit keeps the LOL Vibe reply on its way** (archive A5, a reproduced bug, 2026-12-10): a quit in a reply's first
+  second kept nothing; now main asks the chat to save before it exits. The release check's A5 quit 0.3 s into a reply:
+  0 kept before, all of it after. **The release scripts refuse a tag origin lacks** (review n° 30's L3).
 - **Web search off when the SearXNG hook did not load** (review n° 30's M3, 2026-12-10): a `sxng_cache_*` file in
   `farm/.searxng/tmp` at its start stops it with a line saying so. Farm test; the next Farm app.
 - **Verified, not pinned: Open WebUI 0.14.0** (night n° 31, 2026-12-10; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)

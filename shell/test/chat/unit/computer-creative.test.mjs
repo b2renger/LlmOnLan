@@ -880,6 +880,23 @@ export default (test) => {
     assert.equal(value.data, SKETCH_B);
   });
 
+  test('SKETCH_RETRY, review n° 30 M2: a sketch whose draw never returns (a loop) is asked for once more with the sandbox\'s sentence', async () => {
+    // Before: the stall had no line, so no second ask, and the Preview's own draw met the sandbox rebuilding ("could not
+    // start"). Now the loop is the code's own error, said as the sandbox says it.
+    const stalled = fakeSandbox({ run: { ok: false, timeout: true, ms: 2000, error: { message: 'The sandbox did not answer in time — the code may be looping.' } } });
+    const { run, calls } = writeSketch([answer(SKETCH_A), answer(SKETCH_B)], stalled);
+    const value = await run;
+    assert.equal(calls.length, 2, 'one more generation');
+    assert.match(calls[1].prompt, /did not answer in time — the code may be looping/, 'the sandbox\'s own sentence');
+    assert.ok(calls[1].prompt.includes(SKETCH_A), 'with the code that looped');
+    assert.equal(value.data, SKETCH_B);
+    // A failure that is neither the code's line nor a stall (the guest down, no picture) still asks nothing more.
+    const other = fakeSandbox({ run: { ok: false, ms: 1, error: { message: 'the guest is gone' } } });
+    const o = writeSketch([answer(SKETCH_A), answer(SKETCH_B)], other);
+    assert.equal((await o.run).data, SKETCH_A);
+    assert.equal(o.calls.length, 1);
+  });
+
   test('SKETCH_RETRY: a sketch that draws costs no generation; a three.js answer, or no guest, is never drawn first', async () => {
     const good = fakeSandbox();
     const ran = writeSketch([answer(SKETCH_B)], good);

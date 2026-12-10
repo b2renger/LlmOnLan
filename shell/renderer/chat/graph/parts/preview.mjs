@@ -465,7 +465,10 @@ async function drawInGuest(sandbox, mode, code, s, signal, app) {
   const out = await sandbox.run(/** @type {any} */ ({ ...req, signal }));
   if (!out || !out.ok) {
     const p = guestProblem(out && out.error, code, mode);
-    throw drawFail(p.message, 'part', p.line);
+    const err = drawFail(p.message, 'part', p.line);
+    // A draw that never returned (the sandbox's "may be looping") is the code's own doing too (review n° 30, M2).
+    if (out && out.timeout) /** @type {any} */ (err).stalled = true;
+    throw err;
   }
   const maxPx = Math.min(LIMITS.maxPx, Math.max(s.w, s.h));
   const shot = await sandbox.snapshot({ maxPx, signal });
@@ -485,7 +488,8 @@ async function drawInGuest(sandbox, mode, code, s, signal, app) {
  * exactly as a Preview draws an arrival (`codeFor`, the guest taken in turn), before the Instruction hands it on.
  * Returns the code's OWN error, said as the box would say it and with its line, or null: null when it drew, and null
  * when the guest could not draw it for another reason (no sandbox, no picture, too big), since a second answer would
- * not help there. A Stop during the draw is thrown, so the runner sees a cancel, not a failure.
+ * not help there. A draw that never returned counts as the code's own (line 0, the sandbox's "may be looping"; review
+ * n° 30 M2, the owner's yes of 2026-12-08). A Stop during the draw is thrown, so the runner sees a cancel, not a failure.
  * @param {(() => Promise<any>)|null|undefined} getSandbox @param {string} code @param {AbortSignal|null|undefined} signal
  * @returns {Promise<{message: string, line: number}|null>}
  */
@@ -497,7 +501,7 @@ export async function trySketch(getSandbox, code, signal) {
   } catch (err) {
     if (signal && signal.aborted) throw err;
     const line = Number(/** @type {any} */ (err).line) || 0;
-    return line > 0 ? { message: String(/** @type {any} */ (err).message), line } : null;
+    return line > 0 || /** @type {any} */ (err).stalled ? { message: String(/** @type {any} */ (err).message), line } : null;
   }
 }
 

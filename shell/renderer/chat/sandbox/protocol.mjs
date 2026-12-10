@@ -56,6 +56,8 @@ export const TIMEOUTS = Object.freeze({
   ping: 1000,
   snapshot: 5000,
   hideGrace: 10000,
+  // The gap before a rebuild's boot is tried once more, when the first boot after a stall failed (host.mjs, review n° 30).
+  bootRetry: 250,
 });
 
 /** The largest guest frame a run may ask for, per side, in CSS pixels (K-4). The Preview's own

@@ -9,6 +9,34 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (03:00–03:15, night n° 31) — Review n° 30's M2 and the sandbox's rebuild race: a looping sketch is asked once more, and its second sketch draws
+
+- **M2** (the owner's yes, 2026-12-08): a p5 sketch whose first draw never returns had no line, so `trySketch` asked
+  nothing more and the first sketch went on. Built: `drawInGuest` keeps the sandbox's `timeout` as `stalled` on its
+  error, and `trySketch` counts a stall as the code's own (line 0, the sandbox's *"did not answer in time — the code may
+  be looping"* in the second prompt). Unit test (`computer-creative`; fails when the stall is not accepted).
+- **The real app disagreed** (the new harness scenario `k8-gen-a-sketch-that-loops-is-asked-once-more-and-the-preview-
+  draws-the-second`, the mock farm's first answer a `while (true)` in `setup()`): one generation only. The host's `run()`
+  returned `{ok, ms, error}` and dropped the `timeout` it knew; the unit test's fake sandbox had handed it over. Fixed:
+  `run()` and `compute()` say `timeout: true` (the host test asserts it).
+- **Then the race showed itself:** two generations, but the Preview said *"The sandbox could not start, so nothing was
+  run."*; the sandbox's state after the run (the scenario now notes it): `disabled`, no frame, not paused, 1 rebuild. A
+  probe (a temporary scenario, deleted) timed it: after a loop the rebuilt frame's boot timed out (the watchdog saw the
+  loop at about 2 s, the rebuild's 3 s boot ran out), the draw waiting on that boot heard *could not start*, and the next
+  Run all, 0, 1 or 3 s later, booted a fresh frame and drew. The likely cause: the new frame lands in the stuck guest's
+  process while it still spins.
+- **Built for the race:** the first boot after a stall (`retryAfterStall`, set by `onStall`) is tried once more, 250 ms
+  later (`TIMEOUTS.bootRetry`), inside the same `booting` promise: the failed frame goes quietly (not `destroyFrame`,
+  which would drop `booting` and let a second boot start beside it), and whoever waits on the boot hears the second
+  answer. A boot that fails with no stall before it is not retried. The frame itself (`makeFrame`, its CSP, its
+  `sandbox` attribute, the one-iframe rule) is untouched. Tests (`sandbox-host`): the race (three frames, `ready`, one
+  rebuild rung, no *could not start*; it fails with the retry turned off, mutation run) and the no-stall boot failure
+  (one frame, `disabled`, as before).
+- **In the real app:** the scenario passes (two generations, the sentence and the code in the second prompt, the box
+  keeps why, the Preview draws, the sandbox `ready` with 1 rebuild); the probe's first run now ends with the Preview
+  drawn. `test:chat` **2084 passed, 1 skipped**, lint 0 (Node 24.23.0 on Electron 45.6.1).
+- Docs: computer.md (the sketch's second try, the sandbox's rebuild), plans (both built).
+
 ## 2026-12-10 (03:01–03:03, night n° 31) — Review n° 30's L3: the release scripts refuse a tag origin lacks
 
 - **The finding:** `shell/scripts/release.mjs` and `farm-app/scripts/release.mjs` end in `git push --follow-tags origin

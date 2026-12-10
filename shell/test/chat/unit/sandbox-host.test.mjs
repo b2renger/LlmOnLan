@@ -243,6 +243,43 @@ export default (test) => {
     sb.destroy();
   });
 
+  test('review n° 30, the rebuild race: the first boot after a stall fails while the stuck guest still runs; it is tried once more, and a draw waiting on it runs', async () => {
+    // Measured in the app (night n° 31): after a loop, the rebuilt frame's boot timed out and the sandbox went
+    // "disabled"; the Preview's draw that waited on that boot said "could not start"; the next boot, moments later, worked.
+    let frameNo = 0;
+    const byFrame = new Map();
+    const spinning = new Set();
+    const { sb, frames } = boot((msg, frame) => {
+      if (!byFrame.has(frame)) byFrame.set(frame, ++frameNo);
+      const n = byFrame.get(frame);
+      if (n === 1 && msg.cmd === 'run') { spinning.add(frame); return null; }   // the first frame loops on its sketch
+      if (spinning.has(frame)) return null;                                     // and answers nothing after
+      if (n === 2 && msg.cmd === 'boot') return null;     // the first frame after the stall: its process still spins
+      return politeGuest(msg);
+    });
+    const notes = [];
+    sb.on((ev) => { if (ev.type === 'note') notes.push(ev); });
+    const stalled = await sb.run({ kind: 'canvas', code: 'for(;;){}' });
+    assert.equal(stalled.ok, false);
+    assert.equal(stalled.timeout, true);
+    const next = await sb.run({ kind: 'canvas', code: 'noop()' });
+    assert.equal(next.ok, true, `the draw after the loop runs, not "could not start": ${JSON.stringify(next.error)}`);
+    assert.equal(frames.length, 3, 'the loop\'s frame, the rebuilt one that did not boot, the one that did');
+    assert.equal(sb.state(), 'ready');
+    assert.equal(notes.some((n) => n.text === t('sandbox.errBoot')), false, 'no "could not start" notice');
+    assert.equal(sb.debug().rebuilds, 1, 'one rebuild rung spent, not two');
+    sb.destroy();
+  });
+
+  test('a boot that fails with no stall before it is NOT tried again: "could not start", as before', async () => {
+    const { sb, frames } = boot((msg) => (msg.cmd === 'boot' ? null : politeGuest(msg)));
+    const out = await sb.run({ kind: 'canvas', code: 'noop()' });
+    assert.equal(out.ok, false);
+    assert.equal(frames.length, 1, 'one frame, one try');
+    assert.equal(sb.state(), 'disabled');
+    sb.destroy();
+  });
+
   test('CA-1: three watchdog stalls PAUSE the sandbox, and it says so — not "could not start"', async () => {
     // A guest stuck in a loop answers nothing, not even the watchdog's ping. Each frame spins from
     // the moment it is handed a sketch; a rebuilt frame starts out well.
@@ -259,6 +296,7 @@ export default (test) => {
       const out = await sb.run({ kind: 'canvas', code: 'for(;;){}' });
       assert.equal(out.ok, false);
       assert.equal(out.error.message, t('sandbox.errTimeout'), `stall ${i + 1} is a timeout for its caller`);
+      assert.equal(out.timeout, true, 'and says so, so a caller can count the loop as the code\'s own error (review n° 30 M2)');
     }
     assert.equal(sb.debug().blocked, true, 'the third stall inside the window pauses the ladder');
     assert.equal(sb.state(), 'disabled');

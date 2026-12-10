@@ -635,9 +635,9 @@ export const THINKING_TASKS = Object.freeze(['graph:condition', 'graph:filter'])
  *   errors(): any[],
  *   runs(): number,
  *   compute(req: {code: string, inputs?: object, timeoutMs?: number, signal?: AbortSignal}):
- *     Promise<{ok: boolean, ms: number, json: string|null, error: any}>,
+ *     Promise<{ok: boolean, ms: number, json: string|null, error: any, timeout?: boolean}>,
  *   run(req: {code: string, kind: string, params?: object, html?: string, css?: string, libs?: string[]}):
- *     Promise<{ok: boolean, ms: number, error: any}>,
+ *     Promise<{ok: boolean, ms: number, error: any, timeout?: boolean}>,
  *   snapshot(o?: {maxPx?: number}): Promise<{dataUrl: string, w: number, h: number}|null>,
  *   params(values: object): void,
  *   stop(): void, hide(): void, destroy(): void,

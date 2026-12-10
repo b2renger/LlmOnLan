@@ -258,10 +258,17 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
     nothing was run"* on the first Run all where v0.2.26 said *"did not answer in time — the code may be looping"*;
     5 s instead of 2; paused on the third Run all. Proposed: a stall counts as the sketch's own error (the sandbox's
     own sentence sent back once). Measure it first, as the plan measured the rest. **Approved by the owner
-    2026-12-08 09:46** ("3 yes", DECISIONS). **S**. The Computer.
+    2026-12-08 09:46** ("3 yes", DECISIONS). **S**. The Computer. **Built night n° 31 (2026-12-10):** the sandbox's
+    `run()` and `compute()` say `timeout`, `drawInGuest` keeps it as `stalled`, `trySketch` counts a stall as the code's
+    own error (line 0, the sandbox's sentence); unit tests and `k8-gen-a-sketch-that-loops-…` (the real sandbox).
   - **The sandbox's rebuild race** (pre-existing; the root of M2): a draw that arrives while the snapshot guest
     rebuilds after a stall says *could not start* instead of waiting for it (v0.2.26's second Run all of a looping
-    sketch, review n° 30's probe). **S–M**. The Computer's sandbox (`sandbox/host.mjs`), safety-sensitive.
+    sketch, review n° 30's probe). **S–M**. The Computer's sandbox (`sandbox/host.mjs`), safety-sensitive. **Built
+    night n° 31 (2026-12-10):** measured first: after a loop the rebuilt frame's boot timed out (the stuck guest's
+    process still going) and the sandbox went `disabled`; the next boot, moments later, worked. The first boot after a
+    stall is now tried once more (250 ms later) inside the same `booting` promise, so a draw waiting on it runs; a boot
+    that fails with no stall before it is not retried. Nothing about the frame, its CSP or its sandbox attribute changed.
+    Unit tests (fail without the retry) and the same `k8` scenario.
   - **M3, the SearXNG hook fails open:** without it (a lost `PYTHONPATH`, a runtime with a `._pth`, another
     `sitecustomize` first) SearXNG writes its caches to disk again and nothing says so. Proposed: after `/healthz`, an
     `sxng_cache_*` file in `farm/.searxng/tmp` (one appears at start without the hook) stops web search with a line in

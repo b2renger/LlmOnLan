@@ -83,6 +83,8 @@ export function createSandbox(o = {}) {
   let disposed = false;
   let blocked = false;
   /** @type {number[]} */ let rebuilds = [];
+  // Set by onStall for the rebuild's boot: that one boot may be tried twice (boot(), the rebuild race).
+  let retryAfterStall = false;
   /** @type {Promise<boolean>|null} */ let booting = null;
   /** @type {Map<string, {resolve: Function, timer: any}>} */ const waiting = new Map();
   /** @type {Set<Function>} */ const listeners = new Set();
@@ -272,7 +274,7 @@ export function createSandbox(o = {}) {
     if (graceTimer) { clearTimeout(graceTimer); graceTimer = 0; }   // a hide() in its grace period
     if (booting) return booting;                                    // NEVER answer "ready" mid-boot
     if (frame) { armPing(); return Promise.resolve(state !== 'disabled'); }
-    booting = (async () => {
+    const attempt = async () => {
       setState('booting');
       tok = mintToken();
       logs = []; errors = []; dropped = 0; missed = 0;
@@ -298,16 +300,34 @@ export function createSandbox(o = {}) {
       });
       const out = /** @type {any} */ (await ready);
       if (!out || !out.ok) {
+        // The first boot after a stall can fail while the stuck guest's process is still going (review n° 30, the
+        // rebuild race: a loop's rebuild came back "disabled" and the draw waiting on it said "could not start"; the
+        // next boot, moments later, worked). That frame goes quietly and the boot is tried once more, inside this same
+        // `booting` promise, so whoever waits on it hears the second answer. destroyFrame() is not used for it: it
+        // would drop `booting` and let a second boot start beside this one.
+        if (retryAfterStall && !disposed) {
+          retryAfterStall = false;
+          waiting.delete('boot');
+          if (win) { try { win.removeEventListener('message', onMessage); } catch { /* torn down */ } }
+          if (fr.parentNode) fr.parentNode.removeChild(fr);
+          frame = null;
+          gen++;
+          libsInFrame = false;
+          await new Promise((r) => setTimeout(r, T.bootRetry));
+          if (!disposed) return attempt();
+        }
         note(t('sandbox.errBoot'), 'error');
         destroyFrame('boot-timeout');
         setState('disabled');
         return false;
       }
+      retryAfterStall = false;
       armPing();
       // A rebuilt frame is a blank frame: everything it had loaded has to be sent again.
       if (wantedLibs.length) await sendLibs(wantedLibs);
       return true;
-    })();
+    };
+    booting = attempt();
     const p = booting;
     p.finally(() => { if (booting === p) booting = null; }).catch(() => {});
     return p;
@@ -330,6 +350,7 @@ export function createSandbox(o = {}) {
       return;
     }
     note(t('sandbox.stalled'), 'warn');
+    retryAfterStall = true;
     await boot();
   }
 
@@ -684,7 +705,7 @@ export function createSandbox(o = {}) {
       const out = await ask('compute', { code: String(req.code || ''), inputs: req.inputs || {} }, req.timeoutMs || T.compute, req.signal);
       if (out && out.timeout && gen === g) await onStall('compute-timeout');
       else if (state !== 'disabled' && state !== 'booting') setState(frame ? 'ready' : 'idle');
-      return { ok: !!out.ok, ms: out.ms || 0, json: out.json === undefined ? null : out.json, error: out.error || null };
+      return { ok: !!out.ok, ms: out.ms || 0, json: out.json === undefined ? null : out.json, error: out.error || null, ...(out && out.timeout ? { timeout: true } : {}) };
     },
 
     /** A sketch that PAINTS (the `Render` part, and the S2 bench's preview).
@@ -716,7 +737,8 @@ export function createSandbox(o = {}) {
       }, req.timeoutMs || T.run, req.signal);
       if (out && out.timeout && gen === g) await onStall('run-timeout');
       else if (state !== 'disabled' && state !== 'booting') setState(frame ? 'ready' : 'idle');
-      return { ok: !!out.ok, ms: out.ms || 0, error: out.error || null };
+      // `timeout`: the code never answered (a loop), which a caller may count as the code's own error (review n° 30 M2).
+      return { ok: !!out.ok, ms: out.ms || 0, error: out.error || null, ...(out && out.timeout ? { timeout: true } : {}) };
     },
 
     /** A PNG of what the guest painted: the first canvas, or the root rasterised through an SVG

@@ -190,4 +190,45 @@ export default [
             h.eq(gone, true, 'the line is gone from the box');
         },
     },
+    {
+        // Review n° 30 M2 (the owner's yes, 2026-12-08): the model's first sketch never returns (a loop in setup). Its draw
+        // stalls with no line; before, no second ask, and the Preview's own draw met the sandbox rebuilding ("The sandbox
+        // could not start"). Now the loop counts as the sketch's own error: asked once more with the sandbox's sentence,
+        // and the second sketch draws in the Preview.
+        name: 'k8-gen-a-sketch-that-loops-is-asked-once-more-and-the-preview-draws-the-second',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await open(h);
+            const looping = ['function setup() {', '  createCanvas(400, 300);', '  let i = 0;', '  while (true) { i++; }', '}', '',
+                'function draw() {', '  background(30, 30, 40);', '}'].join('\n');
+            await h.mock.state({ codeReplies: [`Here it is:\n\n\`\`\`javascript\n${looping}\n\`\`\``] });   // then the mock's own sketch
+            const writer = await h.computer.place('ask', 60, 40);
+            await h.computer.set(writer, { code: 'p5', shape: 'text', instruction: 'Rain on a window.', model: 'mock-code' });
+            const sketch = await h.computer.place('preview', 520, 40);
+            await h.computer.set(sketch, { mode: 'p5' });
+            h.eq((await h.computer.wire(writer, sketch, 'content')).ok, true, 'the writer feeds the sketch box');
+
+            await markRun(h);
+            await h.input.click('#lolcomputer .comp-run-all');
+            await runEnded(h);
+            const posts = await h.mock.log({ path: COMPLETIONS });
+            h.eq(posts.length, 2, 'two generations: the sketch that looped, then the one asked again');
+            const lastUser = (/** @type {any} */ p) => {
+                const m = [...p.body.messages].reverse().find((/** @type {any} */ x) => x.role === 'user');
+                return typeof m.content === 'string' ? m.content : JSON.stringify(m.content);
+            };
+            const looped = await str(h, 'sandbox.errTimeout');
+            h.assert(lastUser(posts[1]).includes(looped), `the second ask carries the sandbox's sentence: ${lastUser(posts[1]).slice(-300)}`);
+            h.assert(lastUser(posts[1]).includes('while (true) { i++; }'), 'and the code that looped');
+            const w = await partOf(h, writer);
+            h.eq(w.state, 'done');
+            h.eq(String(w.stats && w.stats.fixed), looped, 'the box keeps why');
+            const p = await partOf(h, sketch);
+            h.note(`the sandbox after the run: ${JSON.stringify(await h.computer.call('sandbox'))}`);
+            h.eq(p.state, 'done', `the second sketch draws in the Preview, not "could not start": ${JSON.stringify(p.error || null)}`);
+            const gens = await h.eval(() => (document.querySelector('#lolcomputer .comp-run-gens') || {}).textContent || '');
+            h.assert(/\b2\b/.test(gens), `the run bar counts 2 generations: "${gens.trim()}"`);
+        },
+    },
 ];
