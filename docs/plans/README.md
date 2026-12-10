@@ -269,7 +269,9 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
     the web-search start after `/healthz`; its test in `farm/test/run.js` (fails with the check removed); farm 325.
   - **L3, `release.mjs` pushes `--follow-tags`:** a local annotated tag on main's history would ride with a release;
     only a person's check (`git tag` against `git ls-remote --tags`) stands in the way. Proposed: both scripts refuse
-    while a local tag is missing from origin. **XS**. Releases.
+    while a local tag is missing from origin. **XS**. Releases. **Built night n° 31 (2026-12-10):** both scripts
+    refuse while a tag reachable from `HEAD` is not in `git ls-remote --tags origin`; the guard's own lines run in this
+    checkout (none) and in a scratch clone with a local-only tag (refused).
 - **[LOLVIBE_SKILLS_PLAN](LOLVIBE_SKILLS_PLAN.md): skills that specialise the coding agent** (approved by the owner
   2026-12-08 09:58, DECISIONS): `shader-art` first (the pilot, from gokayfem/shader-skills, MIT), then `threejs` (r187
   served by the Preview and exported with the project's code: step 2 writes how), `computer-box`, `devices`, and

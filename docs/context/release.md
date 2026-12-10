@@ -65,8 +65,9 @@ Release flow (in `shell/`):
   `--farm2` its `/lol/self` port: every check after the switch runs on it, the PDF included, so the reader goes on this
   farm (its log shows `PUT /process`). Passed whole in one run on 2026-12-06 (DEVLOG).
 - `npm run dist` → unsigned installer for the host OS only (local testing, no upload).
-- `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main` or with any tracked
-  change, runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the
+- `npm run release:patch|minor|major` → `scripts/release.mjs`: refuses off `main`, with any tracked
+  change, or while a tag on `main`'s history is missing from origin (it would ride along with `--follow-tags`; review
+  2026-12-08 L3, since 2026-12-10, the Farm app's script too), runs `npm version <type> --no-git-tag-version`, commits only `package.json`/lock, makes the
   annotated tag `vX.Y.Z`, and pushes `origin main --follow-tags` (npm's built‑in tagging proved
   unreliable, so the git half is done by hand).
 - Pushing the tag triggers CI.

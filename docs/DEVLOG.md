@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (03:01–03:03, night n° 31) — Review n° 30's L3: the release scripts refuse a tag origin lacks
+
+- **The finding:** `shell/scripts/release.mjs` and `farm-app/scripts/release.mjs` end in `git push --follow-tags origin
+  main`, which pushes every annotated tag on `main`'s history that origin lacks; only a person's check stood in the way.
+- **Built:** after the clean-tree guard, both list origin's tags (`git ls-remote --tags origin`, peeled names folded)
+  and the tags reachable from `HEAD` (`git tag --merged HEAD`), and refuse while one is missing from origin, naming it.
+- **Run** (`scratchpad/n31/tagguard.mjs` runs the script's own two lines, read only): this checkout, *every tag here is
+  on origin*; a scratch clone (`git clone --local`) with an annotated `n31-local-only`, *REFUSED: n31-local-only*;
+  after `git tag -d` there, ok. Nothing pushed, no tag made here.
+- Docs: release.md, plans (built).
+
 ## 2026-12-10 (02:48–02:59, night n° 31) — A quit keeps the LOL Vibe reply on its way (archive A5, a reproduced bug)
 
 - **The bug** (night n° 29, plans ▸ 1. Now): a reply's text reached the store only at the controller's 1 s checkpoint

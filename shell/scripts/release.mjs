@@ -31,6 +31,11 @@ const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
 if (branch !== 'main') { console.error(`Refusing to release from '${branch}' — switch to main.`); process.exit(1); }
 const dirty = git(['status', '--porcelain', '--untracked-files=no']);
 if (dirty) { console.error('Working tree has tracked changes — commit or stash first:\n' + dirty); process.exit(1); }
+// Guard (review 2026-12-08 L3): `--follow-tags` below pushes every annotated tag on main's history that origin lacks, and
+// a tag builds installers people update to. Refuse while a tag reachable from here is not on origin.
+const onOrigin = new Set(git(['ls-remote', '--tags', 'origin']).split('\n').map((l) => (l.split('\t')[1] || '').replace(/^refs\/tags\//, '').replace(/\^\{\}$/, '')).filter(Boolean));
+const localOnly = git(['tag', '--merged', 'HEAD']).split('\n').filter((t) => t && !onOrigin.has(t));
+if (localOnly.length) { console.error(`Tags here that origin does not have would ride along with the release: ${localOnly.join(', ')}. Push or delete them first.`); process.exit(1); }
 
 // 2. Bump version in shell/package.json (no git tag — we do it by hand).
 // shell:true so this resolves `npm` → `npm.cmd` on Windows; modern Node refuses
