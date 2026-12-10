@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-10 (09:41–09:46, by day) — Electron 45.7.0 in both apps, the coding agent's Node 24.24.0
+
+The owner's yes of 09:33 (n° 31's question 3, "before the next release"). **Electron 45.6.1 → 45.7.0** in `shell/` and
+`farm-app/` (`npm install --save-dev electron@45.7.0`; the lockfiles change Electron's three lines only; npm dropped
+the Farm app's empty `"dependencies": {}`, put back; npm's install-script policy skipped Electron's own download, so
+`node install.js` in `node_modules/electron`, as release.md says). 45.7.0 reports Chromium **156.0.8078.129** (the
+same string as 45.6.1: its 84 fixes are backports) and **Node 24.23.0**, unchanged, so the farm's Node under the Farm
+app does not move. The 45.6.1 binary was kept in scratch first: `node test/safe-storage.js <45.6.1>` **2 passed** (a
+token sealed by 45.6.1 reads on 45.7.0, and back). On 45.7.0: `test:chat` **2086 passed, 1 skipped**, lint 0 in 303
+files; the farm suite **325 passed** on the Farm app's Node 24.23.0 on Electron 45.7.0; the Farm app **15 + 3**. The
+live farm read before and after (0.0.62, vLLM, Qwen3.6, 1 client); the Farm app suite's `[farm] ready … 41997` line is
+its supervisor test's own print (`farmSupervisor.ts:138`), nothing started there.
+**The coding agent's Node 24.23.0 → 24.24.0** (`shell/dsh/build-runtime.mjs` `NODE_VERSION`; a security release, same
+line and ABI): `node shell/dsh/build-runtime.mjs --no-tar` fetched `node-v24.24.0-win-x64.zip` (sha256 matched
+nodejs.org's SHASUMS256.txt) and booted dsh 0.1.7-rc.2 on it (`initialize` in 4.8 s); RUNTIME.json says 24.24.0. CI
+builds each platform's at the tag. Its task and fence run in the release check, on the packaged build.
+
 ## 2026-12-10 (09:38–09:41, by day) — The chat-engine update never offers an older Open WebUI
 
 The owner's yes of 09:33 (n° 31's question 4), before 0.14.0 ships. `sidecarManager.ts` `offerBundle` offered any
