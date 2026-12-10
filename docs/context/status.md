@@ -56,7 +56,12 @@ next tag, the unreleased work is `git log v0.2.27..main -- shell/` and `git log 
   next Farm app (farm test *the model list names each model*; a scratch farm checked).
 - **A quit keeps the LOL Vibe reply on its way** (archive A5, a reproduced bug, 2026-12-10): a quit in a reply's first
   second kept nothing; now main asks the chat to save before it exits. The release check's A5 quit 0.3 s into a reply:
-  0 kept before, all of it after. **The release scripts refuse a tag origin lacks** (review n° 30's L3).
+  0 kept before, all of it after (the save heard on the page's console; a first version never ran in the app: the
+  Computer's hook replaced the chat's). **The release scripts refuse a tag origin lacks** (review n° 30's L3).
+- **The Computer asks once more for a p5 sketch that loops** (review n° 30's M2, the owner's yes of 2026-12-08), and
+  **the sandbox's first rebuild after a loop is tried once more** instead of leaving *"could not start"* (the rebuild
+  race): `k8-gen-a-sketch-that-loops-…`, unit tests. Test build **0.2.27+n31.2** holds all of the above and passed the
+  whole release check with the Farm app's own farm (2026-12-10 03:43–03:46).
 - **Web search off when the SearXNG hook did not load** (review n° 30's M3, 2026-12-10): a `sxng_cache_*` file in
   `farm/.searxng/tmp` at its start stops it with a line saying so. Farm test; the next Farm app.
 - **Verified, not pinned: Open WebUI 0.14.0** (night n° 31, 2026-12-10; [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md)

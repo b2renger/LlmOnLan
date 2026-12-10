@@ -782,6 +782,19 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Open WebUI 0.14.0, the pin** (night n° 31, [OWUI_0140_2026-12-08](../research/OWUI_0140_2026-12-08.md) ▸ *The
+  run*): verified with no LOL code change and the release check passed on a built 0.14.0 sidecar; the pin stays 0.13.3
+  until the owner says which release carries it, because its migration is one way (0.13.3 cannot open a folder 0.14.0
+  touched, and no repair is offered), an installed client keeps its Open WebUI until someone clicks *Check for
+  chat-engine update* (a class would run both), and a test build cannot carry it. The step, then: the pin file, the
+  dev `.venv`, INTEGRATION_BRIEF's note, the release check at the release. **XS** once said. Client.
+- **The chat-engine update offers an older Open WebUI too** (night n° 31): `sidecarManager.ts` `offerBundle` offers
+  any other version (`latest !== current`), so a release that went back to 0.13.3 after one with 0.14.0 would break
+  Open WebUI on every laptop that took 0.14.0 and clicked. Proposed: offer only a newer version, or the same one
+  rebuilt; with its unit test. **S**. Client. Before any Open WebUI bump ships.
+- **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at
+  once, its process goes on until Chromium ends it). Pre-existing; a laptop's fan for 12 s per loop. Whether to end
+  it sooner (main knows the frame's process) is a question, not a plan yet. The Computer's sandbox.
 - **Ideas from Open Artifacts** ([OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md), the owner's
   ask of 2026-12-09 21:20). Bringing it in whole is not recommended (cloud keys, Google Fonts and npm update calls, a
   second editor). Three ideas, each a plan once the owner says yes: (1) **a flash check on LOL Vibe pages** (WCAG
