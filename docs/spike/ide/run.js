@@ -16,6 +16,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(ROOT, 'shell', 'build', 'main', 'studio.js'));
 const TASKS = path.join(__dirname, 'tasks');
+const THREE_LIB = path.join(ROOT, 'shell', 'assets', 'three-r187');
 const [, , label, endpoint, ctxArg, model, maxTokArg, taskArg, repArg] = process.argv;
 if (!taskArg) { console.log('usage: node run.js <label> <farm /v1 URL> <context per person> <model id> <maxTokens> <task,...> [rep]'); process.exit(2); }
 const rep = repArg || '1';
@@ -68,6 +69,9 @@ async function runTask(task) {
             fs.copyFileSync(path.join(ROOT, rel), path.join(dir, path.basename(rel)));
         }
     }
+    // A task whose project already holds three.js (a page's second turn: the Preview copied it at the first), as the
+    // client's Preview leaves it (LOLVIBE_SKILLS_PLAN step 2).
+    if (fs.existsSync(path.join(TASKS, task, 'vendor-three.txt'))) S.ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
     const prompt = fs.readFileSync(path.join(TASKS, task, 'prompt.txt'), 'utf8').trim();
     const recs = [];
     const t0 = Date.now();
@@ -91,7 +95,14 @@ async function runTask(task) {
         const c = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
         try { return JSON.parse(c.stdout.trim().split('\n').pop()); } catch { return { pass: false, raw: c.stdout + c.stderr }; }
     };
+    // The Preview copies three.js into the project when the page asks for vendor/three/: the same here, before the
+    // checks, so a page written the threejs skill's way can draw (a page that asks a CDN gets nothing, as in the client).
+    if (/vendor\/three\//.test((() => { try { return fs.readFileSync(path.join(dir, 'index.html'), 'utf8'); } catch { return ''; } })())) {
+        S.ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
+    }
     const check = runCheck();
+    // IDE_PAGE_CHECK=1: the page runs once with the client's own check (errors, outside requests), recorded, no fix sent.
+    const ran = process.env.IDE_PAGE_CHECK === '1' ? pageCheck(dir) : undefined;
     // VIBE_PAGE_ERRORS_PLAN step 3 (IDE_FIX_ONCE=1): the page runs once with the client's own check; with something to
     // fix, what "Try to fix the errors" sends goes once more in the same thread, and the page is checked again. This
     // measures the ceiling: the bench always clicks, a person may not.
@@ -137,6 +148,7 @@ async function runTask(task) {
         reasoningChars: steps.reduce((s, x) => s + (x.reasoning || '').length, 0),
         finalText: ((steps.filter((x) => x.text).pop() || {}).text || '').slice(0, 400),
         ...(page ? { page } : {}),
+        ...(ran !== undefined ? { ran } : {}),
     };
 }
 

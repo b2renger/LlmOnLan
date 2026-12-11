@@ -885,6 +885,23 @@ day). Still, about half the pages fail to compile with or without it: the model'
 `vec3 = 0.0`), which it cannot see, since it has no compiler; with the skill, the page shows the error and its line. Gemma 4 26B: not measured (it needs a model download and most of
 the free GPU memory beside production).
 
+## LOL Vibe's threejs skill (LOLVIBE_SKILLS_PLAN step 2, 2026-12-11)
+
+The coding agent with and without `shell/assets/skills/threejs` (the other four skills in both arms), on production's
+Qwen3.6 (NVFP4, vLLM) through a scratch farm, 65,536 and 24,576 (what LOL Vibe sends for Qwen3.6), each arm its own
+data folder, the arms alternated. Tasks: `t17-three-solaire` (French: a solar system to turn with the mouse) and
+`t18-three-room` (English: a room, a lamp that casts shadows) should load the skill; `t2-p5` (a p5 sketch) should not;
+`t19-three-edit` starts from the skill's own first scene **with `vendor/three` already in the project** (the page's
+second turn), to see whether the agent reads, lists or searches the 2 MB library. Two measures: the **static check**
+(`_checks/three.js`: the import map to `./vendor/three/`, only the five addons there, nothing from the internet, no
+`three.min.js`, a WebGLRenderer) and **the page runs** (the client's own page check, `IDE_PAGE_CHECK=1`: no error, no
+outside request), after `vendor/three` is copied as the Preview copies it (only when the page asks for it).
+
+**The rule, written before the run (09:47):** kept if the skill fires in at least 2 of 3 runs of `t17` and of `t18`,
+never in `t2`, and the runs that pass both measures with it are at least as many as without it. `t19` is an
+observation: any `read`, `glob`, `grep` or listing under `vendor/three` is reported to the owner, never fixed by
+changing the fence.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a

@@ -1,0 +1,1 @@
+In this 3D page, add a small red sphere that circles around the cube, and make the cube change colour each time I click it. Keep everything else as it is.

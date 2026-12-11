@@ -1,0 +1,1 @@
+Make index.html: a 3D room with a table, a lamp that casts shadows, and a few objects on the table, that I can turn around with the mouse.

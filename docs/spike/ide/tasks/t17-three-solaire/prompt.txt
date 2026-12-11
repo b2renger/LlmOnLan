@@ -1,0 +1,1 @@
+Fais index.html : une scène 3D avec un système solaire simple (le soleil, trois planètes qui tournent autour, une lune autour de l'une d'elles), qu'on fait tourner à la souris.
