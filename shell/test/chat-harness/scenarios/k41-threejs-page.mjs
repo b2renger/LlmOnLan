@@ -9,7 +9,18 @@
 //      note, no "Try to fix". A hidden window without WebGL, or the offline note taking vendor/three for the web, would
 //      put a false "Try to fix" under every 3D reply.
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
+
+/** The `threejs` skill's own first scene (its ```html block), on one line: what the skill teaches must run as is. */
+const SKILL_PAGE = (() => {
+    const md = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'assets', 'skills', 'threejs', 'SKILL.md'), 'utf8');
+    const m = md.match(/```html\n(<!doctype html>[\s\S]*?)```/);
+    return m ? m[1].split('\n').map((l) => l.trim()).join(' ') : '';
+})();
 
 /** Send in the CURRENT thread (h.submit starts a new one, which would unbind the project). */
 const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((v) => {
@@ -80,6 +91,22 @@ export default [
             });
             h.eq(row.note, '', 'the page check found no error and no outside request: vendor/three is the project\'s own');
             h.eq(row.fixShown, false, 'no "Try to fix the errors" under a 3D reply that runs');
+
+            // 3. The skill's own first scene, as the skill writes it: it runs, the page check finds nothing.
+            h.assert(SKILL_PAGE.includes('"three": "./vendor/three/three.module.js"') && SKILL_PAGE.includes('OrbitControls'), 'the skill\'s first scene was found in its SKILL.md');
+            await send(h, `write index.html: ${SKILL_PAGE}`);
+            await h.waitFor(() => { const r = document.querySelectorAll('#lolchat .chat-msg.assistant')[1]; return r && r.getAttribute('data-status') === 'done' ? true : null; }, { timeout: 20000 });
+            await h.waitFor(() => (/Checking the page/.test(document.querySelectorAll('#lolchat .chat-msg.assistant')[1]?.textContent || '') ? true : null), { timeout: 10000 });
+            await h.waitFor(() => (/Checking the page/.test(document.querySelectorAll('#lolchat .chat-msg.assistant')[1]?.textContent || '') ? null : true), { timeout: 30000 });
+            await h.sleep(500);
+            const skillRow = await h.eval(() => {
+                const r = document.querySelectorAll('#lolchat .chat-msg.assistant')[1];
+                const note = r && r.querySelector('.chat-msg-note');
+                return note && !note.classList.contains('hidden') ? note.textContent : '';
+            });
+            h.eq(skillRow, '', 'the skill\'s first scene runs with no error under the reply');
+            const s2 = await h.screenshot('k41-threejs-skill-scene');
+            if (s2) h.note(`screenshot ${s2}`);
         },
     },
 ];

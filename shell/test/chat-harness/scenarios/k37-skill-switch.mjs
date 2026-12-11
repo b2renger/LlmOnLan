@@ -33,7 +33,7 @@ export default [
             });
             await h.waitFor(() => { const s = window.LolChat.debug.project && window.LolChat.debug.project.state(); return s && s.projectId ? s : null; }, { timeout: 15000 });
 
-            // Skills…: the four that come with LlmOnLan, on, each with its description.
+            // Skills…: the five that come with LlmOnLan, on, each with its description.
             await h.eval(() => { /** @type {HTMLButtonElement} */ (document.querySelector('#lolchat .chat-proj-skills-btn')).click(); return true; });
             const rows = await h.waitFor(() => {
                 const r = Array.from(document.querySelectorAll('#lolchat .chat-proj-skill')).map((li) => ({
@@ -42,9 +42,9 @@ export default [
                     kind: (li.querySelector('.chat-proj-skill-kind') || {}).textContent,
                     desc: (li.querySelector('.chat-proj-skill-desc') || {}).textContent || '',
                 }));
-                return r.length >= 4 ? r : null;
+                return r.length >= 5 ? r : null;
             }, { timeout: 10000 });
-            for (const n of ['agent-page', 'graphify', 'ponytail', 'shader-art']) {
+            for (const n of ['agent-page', 'graphify', 'ponytail', 'shader-art', 'threejs']) {
                 const r = rows.find((x) => x.name === n);
                 h.assert(r && r.on && r.kind === 'comes with LlmOnLan' && r.desc.length > 10, `${n}: ${JSON.stringify(r)}`);
             }
