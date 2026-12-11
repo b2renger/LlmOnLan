@@ -204,7 +204,7 @@ file opens in the Computer's **Graph** box.
 
 ### Shaders (shader-art)
 
-*In the next client after v0.2.27.* Ask for an animated picture made by the graphics card: *"a page with an animated
+*Since v0.2.28.* Ask for an animated picture made by the graphics card: *"a page with an animated
 sunset over the sea, as a shader"*, *"un fond animé en shader pour la page d'accueil"*, clouds, fire, sea, patterns.
 The agent writes `index.html` with a small WebGL2 runner and the shader itself, nothing from the internet. Open it in
 the **Preview**. The constants at the top of the shader (speed, colours, scale) are the ones to change. When the
@@ -212,9 +212,20 @@ shader does not compile, the page stays black and shows the error **in red**, wi
 the agent.
 (The skill is adapted from [shader-skills](https://github.com/gokayfem/shader-skills), MIT.)
 
+### 3D scenes (threejs)
+
+*In the next client after v0.2.28.* Ask for a scene in 3D: *"une scène 3D : un système solaire qu'on fait tourner à la
+souris"*, *"a 3D room with a lamp and shadows"*, a model to turn, a small game. The agent writes `index.html` with
+three.js. The first time the **Preview** opens it, LlmOnLan puts three.js (version r187) in the project, in
+`vendor/three/`: it travels with the project when you share it on the LAN or push it to GitHub, and nothing comes from
+the internet. Drag to turn the scene and use the wheel to zoom (the agent usually adds those controls). A model of your own (`.glb`) goes in the project's folder first.
+Text in 3D and a few other three.js extras are not there: the agent builds the scene from simple shapes.
+(The skill is adapted from three.js's own instructions for language models and from
+[threejs-skills](https://github.com/CloudAI-X/threejs-skills), both MIT.)
+
 ### Skills: on, off, and your own
 
-*In the next client after v0.2.27.* A skill is a set of instructions the coding agent follows when your request
+*Since v0.2.28.* A skill is a set of instructions the coding agent follows when your request
 matches it (`shader-art` for a shader, `graphify` for a map of the project). **Skills…** (the Project panel's **⋯** menu) lists
 them, each with what it is for, *comes with LlmOnLan* or *yours*, and a switch.
 - **Off:** the agent goes without it from the next message, in every chat. Its folder waits in `skills.off`, beside

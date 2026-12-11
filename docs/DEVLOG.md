@@ -9,6 +9,40 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-11 (09:27–09:46, session n° 32 by day) — three.js r187 in a project's page, and the `threejs` skill (LOLVIBE_SKILLS_PLAN step 2)
+
+The missed night's objective, run by day (the owner, 09:19; Qwen4 still has no release: TOOL_UPDATES_2026-12-11).
+- **The tarball:** `three-0.187.0.tgz` from npm, its sha512 equal to `dist.integrity`, read in scratch. **Two facts the
+  plan had wrong** (corrected in it, `e4d217d`, before any code; the advisor's read): r187 ships **no minified builds**
+  (`three.module.js` 658,900 bytes imports `three.core.js` 1,474,799) and **no fonts**. So `shell/assets/three-r187/` holds
+  those two as published, `controls/OrbitControls.js`, `controls/PointerLockControls.js`, `loaders/GLTFLoader.js` with
+  `utils/BufferGeometryUtils.js` and `utils/SkeletonUtils.js`, the MIT `LICENSE` and our two-line `README.md`: 2,352,137
+  bytes. Left out: FontLoader and TextGeometry (no font), XRControllerModelFactory (it fetches models from
+  cdn.jsdelivr.net), the XR buttons (for `webxr-quest`, not approved). `.gitattributes` marks the folder `-text`.
+- **Found while testing:** a project path has at most **4 segments** (`projectsPath.ts` `MAX_DEPTH`), so
+  `vendor/three/addons/controls/OrbitControls.js` answered 404. The addons sit at `vendor/three/<kind>/` and the import
+  map is `{"three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/"}`; the addons' own relative
+  imports (`../utils/…`) still resolve. The manifest test now checks every file's project path fits.
+- **The copy** (`studio.ts` `ensureVendorThree`, wired into the Preview's server only, `index.ts` `threeLib`): a request
+  under `vendor/three/` for a file the project lacks writes the bundle's own list (never a path from the request),
+  missing files only with `wx`, synchronously, each folder from the project down made here or a real folder inside the
+  project (a link stops it), and never throws in the handler. **Tests** (`studio.test.mjs`, 70/0 three times): copied
+  whole and served, an addon served, an edit kept, a deleted file back, a second request copies nothing, four traversal
+  forms write nothing, a junctioned `vendor` gets nothing, the LAN share copies nothing. `three-vendor.test.mjs`: every
+  file's sha256 (from the tarball), nothing else, the licence, a 2.5 MB budget, imports closed on `three` and each other,
+  no `fetch` of the internet. **From the packaged `app.asar`** (`0.2.28+n32.1`, the packed Electron as Node): 9 files
+  copied, hashes equal, a second call 0.
+- **The skill** (`assets/skills/threejs`, 7,076 bytes, MIT `LICENSE` with both notices): adapted from three.js's
+  `docs/llms.txt` at r187 (fetched with `gh`) and CloudAI-X `threejs-fundamentals` (MIT); each claim checked in r187's
+  code (`Timer` and `connect(document)`, `Clock` deprecated r183, `PCFSoftShadowMap` removed, `lock()`, `enableDamping`).
+  It says never to read, list or search `vendor/three`. Skills test and harness `k37` now count five.
+- **Harness `k41`** (3 of 3): a page written the skill's way draws in the Preview (`REVISION` 187, a lit cube read back
+  with `readPixels` in the same frame, the screenshot checked by eye), and the page check, judged once its live line
+  ends, finds no error and no outside request; then the skill's own first scene, read from `SKILL.md`, runs clean.
+- Docs: client.md (the skill, the copy; `shader-art` marked *since v0.2.28*), LOLVIBE_IDE_GUIDE (*3D scenes*, and two
+  *since v0.2.28* corrections), repo-layout. `test:chat` 2092 + 1 skipped, lint 0 (Electron 45.7.0). The bench follows
+  (RESULTS ▸ *LOL Vibe's threejs skill*).
+
 ## 2026-12-10 (11:58–12:00, by day) — The owner's installs: v0.2.28, About's click to 0.14.0, farm-v0.0.63
 
 The owner (11:58): v0.2.28 installed, About said *Open WebUI v0.13.3* (as designed: an app update keeps the engine);

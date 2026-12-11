@@ -114,13 +114,16 @@
   to change*; with no tool call at all (Gemma 4 on Ollama sometimes only thinks), *… stopped before it did anything*.
   Skills shipped (seeded one by one into `DATA_DIR/skills`): **ponytail**, **agent-page** (agent pages, below), and **graphify** (`assets/skills/graphify`,
   adapted from Graphify-Labs/graphify v0.9.71, Apache-2.0 + NOTICE: the model writes `graphify-out/graph.json` with
-  file tools only — no Python; the panel draws it with the Computer's graph viewer), and, *not released yet*,
-  **shader-art** (`assets/skills/shader-art`, [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md) step 1, adapted
+  file tools only — no Python; the panel draws it with the Computer's graph viewer),
+  **shader-art** (since v0.2.28; `assets/skills/shader-art`, [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md) step 1, adapted
   from gokayfem/shader-skills `shader-art-coding`, MIT: a WebGL2 page whose runner wraps a Shadertoy-style `mainImage`
   and writes a compile error on the page with the source line it points at (a project's Preview has no console), and
   that library's noise, shapes, raymarching and colour functions inline, in blocks copied whole; no library, nothing
   from the internet;
-  `docs/spike/ide/pictures/shader-art-pages.js` renders its own code). Every bundled `SKILL.md` is at most 10 KB, named
+  `docs/spike/ide/pictures/shader-art-pages.js` renders its own code), and, *not released yet*, **threejs**
+  (`assets/skills/threejs`, LOLVIBE_SKILLS_PLAN step 2, adapted from three.js's `docs/llms.txt` at r187 and CloudAI-X
+  `threejs-fundamentals`, both MIT: a 3D page imports three.js r187 through an import map to `./vendor/three/`, never a
+  CDN, with the five addons there; the agent never reads `vendor/three`; harness `k41` runs its first scene). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
@@ -162,7 +165,11 @@
   the bearer via `!!js` from `LOL_MCP_TOKEN` in the runtime env, never in the patch file) — the agent builds and runs
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
   the Preview's loopback server serves `/lol-agent.mjs` (the loop library, `assets/agent-page/`) and `/lol-farm.json`
-  (the farm's address and default model, never its password) — never on the LAN share — and the **agent-page** skill has the agent write
+  (the farm's address and default model, never its password) — never on the LAN share; and, *not released yet*, the first
+  request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
+  GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
+  bundle's own list, missing files only, never through a link; the page check, on the same server, may be the first to
+  ask), so the files are the project's from then on (committed, shared, pushed) — and the **agent-page** skill has the agent write
   pages whose own JavaScript runs a step loop with the farm's model and the page's tools. The patch also fits compaction to small windows (v0.2.5: with dsh's 65536-token
   default headroom a 32k window never compacted). dsh sessions die with the process (no resume): a new one gets a
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that
