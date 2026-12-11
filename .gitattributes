@@ -20,3 +20,6 @@
 
 # Test fixtures are byte-exact recordings (vLLM log lines carry carriage-return progress updates; wsl.exe writes UTF-16).
 farm/test/fixtures/** -text
+
+# Vendored three.js r187, byte-identical to its npm tarball (sha256s pinned in shell/test/chat/unit/three-vendor.test.mjs).
+shell/assets/three-r187/** -text

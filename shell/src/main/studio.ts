@@ -522,6 +522,8 @@ export interface StudioDeps {
     computer?: () => { url: string; token: string } | null;
     /** assets/agent-page/lol-agent.mjs, served to a project's page on this computer at /lol-agent.mjs. */
     agentLib?: string;
+    /** assets/three-r187: three.js r187, copied into a project's vendor/three/ when its Preview first asks (ensureVendorThree). */
+    threeLib?: string;
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
      *  Resolves null when cancelled. Absent (the bench, tests): no check. */
     checkPage?: (url: string, signal: AbortSignal) => Promise<PageCheck | null>;
@@ -906,7 +908,10 @@ export function createStudio(deps: StudioDeps) {
                     try { const o = JSON.parse(fs.readFileSync(portsFile, 'utf8')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; }
                 };
                 const want = readPorts()[idv.id];
-                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], agentPageExtras, want);
+                const dir = projectDir(root, idv.id);
+                // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
+                const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); return agentPageExtras(rel); };
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want);
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
                     try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
@@ -1282,6 +1287,63 @@ export function seedSkills(bundled: string, dir: string, stampFile: string): voi
     if (JSON.stringify(stamps) === before) return;
     fs.mkdirSync(path.dirname(stampFile), { recursive: true });
     fs.writeFileSync(stampFile, JSON.stringify(stamps));
+}
+
+/** Where a project's page finds three.js (LOLVIBE_SKILLS_PLAN step 2): its import map names ./vendor/three/. */
+export const VENDOR_THREE = 'vendor/three';
+
+/**
+ * The bundled three.js r187 into a project's vendor/three/, when a request under it names a file the project lacks
+ * (LOLVIBE_SKILLS_PLAN step 2). From then on the files are the project's: committed, shared, pushed. The request only
+ * decides WHETHER to copy; the files written are the bundle's own list. Only missing files, created with 'wx', so a
+ * person's edit is never replaced. Synchronous: the server answers one request at a time while this runs, so a page
+ * asking for the module and its addons at once never gets half a file. A link anywhere from the project to the file
+ * (a pulled repository can carry one) stops the copy: nothing is written outside the project. Never throws (it runs in
+ * the server's handler). Returns how many files were written.
+ */
+export function ensureVendorThree(project: string, rel: string, bundle: string | undefined): number {
+    if (!bundle || !rel.startsWith(VENDOR_THREE + '/') || rel.includes('\\') || rel.split('/').some((p) => p === '..' || p === '.' || p === '')) return 0;
+    let written = 0;
+    try {
+        if (fs.existsSync(path.join(project, ...rel.split('/')))) return 0;
+        const top = fs.realpathSync.native(project);
+        const files: string[] = [];
+        const walk = (dir: string, pre: string): void => {
+            for (const name of fs.readdirSync(dir)) {
+                const abs = path.join(dir, name);
+                if (fs.statSync(abs).isDirectory()) walk(abs, `${pre}${name}/`);
+                else files.push(pre + name);
+            }
+        };
+        walk(bundle, '');
+        // Each folder from the project down: made here, or a real folder inside the project — never a link.
+        const folder = (parts: string[]): boolean => {
+            let at = project;
+            for (const p of parts) {
+                at = path.join(at, p);
+                let st: fs.Stats | null = null;
+                try { st = fs.lstatSync(at); } catch { /* absent */ }
+                if (!st) fs.mkdirSync(at);
+                else if (st.isSymbolicLink() || !st.isDirectory()) return false;
+                const real = fs.realpathSync.native(at);
+                const fold = (x: string) => (process.platform === 'win32' ? x.toLowerCase() : x);
+                if (!fold(real).startsWith(fold(top) + path.sep)) return false;
+            }
+            return true;
+        };
+        for (const f of files) {
+            const parts = [...VENDOR_THREE.split('/'), ...f.split('/')];
+            if (!folder(parts.slice(0, -1))) { console.warn('[studio] three.js not copied: vendor/three is a link or leaves the project'); return written; }
+            const target = path.join(project, ...parts);
+            if (fs.existsSync(target)) continue;
+            try { fs.writeFileSync(target, fs.readFileSync(path.join(bundle, ...f.split('/'))), { flag: 'wx' }); written++; }
+            catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e; }
+        }
+        if (written) console.info(`[studio] three.js r187 copied into a project's vendor/three (${written} files)`);
+    } catch (e) {
+        console.warn('[studio] three.js not copied:', (e as Error).message);
+    }
+    return written;
 }
 
 /** This machine's non-internal IPv4 addresses (what a person on the LAN types). */

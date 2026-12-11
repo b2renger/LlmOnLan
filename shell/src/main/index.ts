@@ -850,6 +850,7 @@ function registerIpc(): void {
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
                 agentLib: path.join(app.getAppPath(), 'assets', 'agent-page', 'lol-agent.mjs'),
+                threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
                 // under the reply, and only the person's click sends them to the agent.
                 checkPage: (url, signal) => checkPage(url, { electron: { BrowserWindow, session }, signal }),

@@ -261,6 +261,7 @@ export default (test) => {
       ...(o.roundWaitMs ? { roundWaitMs: o.roundWaitMs } : {}),
       ...('computer' in o ? { computer: () => o.computer } : {}),
       ...(o.agentLib ? { agentLib: o.agentLib } : {}),
+      ...(o.threeLib ? { threeLib: o.threeLib } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
     });
     const done = async (turnId, ms = 15000) => {
@@ -379,6 +380,75 @@ export default (test) => {
       assert.equal(js.status, 200);
       assert.match(js.type, /javascript/);
       assert.match(js.body, /export async function runAgent/);
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: three.js r187 lands in a project the first time its Preview asks under vendor/three/ — whole, once, never over an edit', async () => {
+    const bundle = path.join(HERE, '..', '..', '..', 'assets', 'three-r187');
+    /** Every file of the bundle, as 'a/b.js'. @param {string} d @param {string} pre @returns {string[]} */
+    const list = (d, pre = '') => fs.readdirSync(d).flatMap((n) => (fs.statSync(path.join(d, n)).isDirectory() ? list(path.join(d, n), `${pre}${n}/`) : [pre + n]));
+    const files = list(bundle);
+    assert.ok(files.includes('three.module.js') && files.includes('LICENSE') && files.includes('README.md'));
+    const r = rig({ threeLib: bundle });
+    fs.writeFileSync(path.join(r.dir, 'index.html'), '<h1>a page</h1>');
+    try {
+      const s = await r.studio.serve(PID);
+      const port = new URL(s.url).port;
+      const at = (/** @type {string} */ p) => get(s.url, { host: `127.0.0.1:${port}`, path: p });
+      assert.equal(fs.existsSync(path.join(r.dir, 'vendor')), false, 'nothing before a page asks');
+      assert.equal((await at('/index.html')).status, 200);
+      assert.equal(fs.existsSync(path.join(r.dir, 'vendor')), false, 'a page that does not ask gets nothing');
+      // The request only decides whether to copy: a path that climbs, however written, writes nothing anywhere.
+      for (const p of ['/vendor/three/..%2f..%2fescape.js', '/vendor/three/%2e%2e/%2e%2e/escape.js', '/vendor/three/..%5c..%5cescape.js', '/vendor%2fthree%2f..%2f..%2fescape.js']) {
+        assert.equal((await at(p)).status, 404, `${p} is not served`);
+        assert.equal(fs.existsSync(path.join(r.dir, 'vendor')), false, `${p} copied nothing`);
+      }
+      assert.equal(fs.existsSync(path.join(r.root, 'escape.js')) || fs.existsSync(path.join(r.data, 'escape.js')), false);
+      const mod = await at('/vendor/three/three.module.js');
+      assert.equal(mod.status, 200);
+      assert.match(mod.type, /javascript/);
+      assert.equal(mod.body, fs.readFileSync(path.join(bundle, 'three.module.js'), 'utf8'), 'served as bundled');
+      for (const f of files) {
+        assert.ok(fs.readFileSync(path.join(r.dir, 'vendor', 'three', ...f.split('/'))).equals(fs.readFileSync(path.join(bundle, ...f.split('/')))), `${f} copied whole`);
+      }
+      assert.equal((await at('/vendor/three/controls/OrbitControls.js')).status, 200, 'an addon, from the project now (4 path segments: the projects\' depth limit)');
+      // A person's edit stays; a file they deleted comes back at the next request for it.
+      const orbit = path.join(r.dir, 'vendor', 'three', 'controls', 'OrbitControls.js');
+      fs.writeFileSync(orbit, '// mine');
+      fs.rmSync(path.join(r.dir, 'vendor', 'three', 'three.core.js'));
+      assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/three.module.js', bundle), 0, 'a file the project has: nothing copied');
+      assert.equal((await at('/vendor/three/three.core.js')).status, 200);
+      assert.ok(fs.existsSync(path.join(r.dir, 'vendor', 'three', 'three.core.js')), 'the deleted file is back');
+      assert.equal(fs.readFileSync(orbit, 'utf8'), '// mine', 'never over an edit');
+      assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/three.core.js', bundle), 0, 'a second request copies nothing');
+      assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/x.js', undefined), 0, 'no bundle (the bench, tests): nothing');
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: three.js is never copied through a link out of the project, nor by the LAN share', async () => {
+    const bundle = path.join(HERE, '..', '..', '..', 'assets', 'three-r187');
+    const r = rig({ threeLib: bundle });
+    const outside = tmp('outside');
+    let linked = true;
+    try { fs.symlinkSync(outside, path.join(r.dir, 'vendor'), 'junction'); } catch { linked = false; }
+    try {
+      if (linked) {
+        assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/three.module.js', bundle), 0);
+        assert.deepEqual(fs.readdirSync(outside), [], 'nothing written where the link leads');
+        fs.rmdirSync(path.join(r.dir, 'vendor'));   // the link only (rmdir never follows it)
+      } else console.log('     (no link permission on this machine: the link case is checked where links can be made)');
+      // The share has no extras: it serves what the project holds, and asks for nothing to be copied.
+      const studio = S.createStudio({
+        dataDir: () => r.data, projectsRoot: () => r.root, farm: () => null, runtime: () => null, emit: () => {},
+        lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] }, threeLib: bundle,
+      });
+      try {
+        const on = await studio.share(PID, true);
+        const port = new URL(on.urls[0]).port;
+        const got = await get(`http://127.0.0.1:${port}/`, { host: `192.0.2.10:${port}`, path: '/vendor/three/three.module.js' });
+        assert.equal(got.status, 404);
+        assert.equal(fs.existsSync(path.join(r.dir, 'vendor')), false, 'the share copied nothing');
+      } finally { await studio.dispose(); }
     } finally { await r.studio.dispose(); }
   });
 
