@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-11, the chat (12:20).** After the session wrongly reported that Ollama had no Qwen4 (corrected 11:45):
+  **"put qwen4 on the sparks with ollama, and be sure to check for vllm support everyday"**. (1) Both DGX Sparks serve
+  `qwen4:35b-a3b` on their Ollama engine (Ollama v0.40.21, the Farm app's pin, serves it): `spark-2cb5` already runs
+  Ollama; `spark-59f9` moves from vLLM (Qwen3.6) to Ollama. Done through each farm's panel API with its admin token.
+  (2) **vLLM's support for Qwen4 is checked every day:** by every session (the watch), and by a daily check of its own
+  at 12:30 (a cron in the open session), written in that day's TOOL_UPDATES; a release that serves it becomes the next
+  session's objective (plans ▸ 1. Now).
 - **2026-12-11, the chat (09:19).** After the session found that Windows Update had restarted the computer at
   2026-12-10 22:14 (KB5143579: the night session lost, the live farm down until morning): **"yes start it, and set
   the windows policy we need to do the work that was planned for the missed night session"**. (1) The session starts
