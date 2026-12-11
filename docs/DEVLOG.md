@@ -40,7 +40,8 @@ commit so the history records that a feature was tested + documented before it w
 
 ## 2026-12-11 (09:27–09:46, session n° 32 by day) — three.js r187 in a project's page, and the `threejs` skill (LOLVIBE_SKILLS_PLAN step 2)
 
-The missed night's objective, run by day (the owner, 09:19; Qwen4 still has no release: TOOL_UPDATES_2026-12-11).
+The missed night's objective, run by day (the owner, 09:19; no vLLM release serves Qwen4, while Ollama has since v0.40.21:
+TOOL_UPDATES_2026-12-11, corrected 11:45).
 - **The tarball:** `three-0.187.0.tgz` from npm, its sha512 equal to `dist.integrity`, read in scratch. **Two facts the
   plan had wrong** (corrected in it, `e4d217d`, before any code; the advisor's read): r187 ships **no minified builds**
   (`three.module.js` 658,900 bytes imports `three.core.js` 1,474,799) and **no fonts**. So `shell/assets/three-r187/` holds
