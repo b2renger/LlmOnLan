@@ -937,6 +937,21 @@ back, the round is recorded not kept, and no third round today.
 
 **Round 2 kept**: the description ships with it. Nothing under `vendor/three` was read in any run.
 
+## LOL Vibe's slides skill (LOLVIBE_SKILLS_PLAN, the owner's yes of 2026-12-10; 2026-12-11)
+
+The coding agent with and without `shell/assets/skills/slides` (written in LlmOnLan's own words: its named source was
+gone), the other five skills in both arms, on production's Qwen3.6 through the same scratch farm, 65,536 and 24,576,
+each arm its own data folder, the arms alternated. `t20-slides-eau` (French: six slides on the water cycle for a CM2
+class) and `t21-slides-photosynthesis` (English: about seven slides for 12-year-olds) should load the skill;
+`t22-poster` (an A4 poster on the water cycle) should not. Two measures: the **static check** (`_checks/slides.js`: at
+least three `<section>` slides, a 16:9 size, an arrow-key handler, a print style, nothing from the internet) and **the
+page runs** (the client's page check: no error, no outside request). And once, `t17` with all six skills: `threejs`, not
+`slides`, must fire.
+
+**The rule, written before the run (10:03):** kept if `slides` fires in at least 2 of 3 runs of `t20` and of `t21`,
+never in `t22`, the runs that pass both measures with it are at least as many as without it, and `t17` with six skills
+fires `threejs` and not `slides`.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
