@@ -43,7 +43,7 @@ farm-v0.0.62).
 
 ### T10 A skill off and on (1 min)
 *Needs:* v0.2.28 (or the test build n31.2); a project chat.
-1. Project panel ▸ **⋯** ▸ **Skills…**: the skills that come with LlmOnLan (four on v0.2.28; five, with `threejs`, from the next client), each with what it is for.
+1. Project panel ▸ **⋯** ▸ **Skills…**: the skills that come with LlmOnLan (four on v0.2.28; six, with `threejs` and `slides`, from the next client), each with what it is for.
 2. Untick `shader-art`. Ask for *"a shader background"*. Then tick it again.
 
 *Expect:* 1: the list and its switches; 2: *"shader-art is off"*, and the agent still answers (without that skill's
