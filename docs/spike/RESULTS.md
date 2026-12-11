@@ -902,6 +902,26 @@ never in `t2`, and the runs that pass both measures with it are at least as many
 observation: any `read`, `glob`, `grep` or listing under `vendor/three` is reported to the owner, never fixed by
 changing the fence.
 
+**The run** (09:45:57–09:52:02; 0 clients on the live farm before and after; wall time 9–24 s a task, not a measure):
+
+| Arm | Skill fired (t17 / t18) | Static check | Page runs offline (no error, no outside request) | Both |
+|---|---|---|---|---|
+| with | 3/3 / 3/3 | 6/6 | 6/6 | **6/6** |
+| without | 0/3 / 0/3 | 0/6 | 0/6: every page asked a CDN for three.js (cdn.jsdelivr.net 5, unpkg.com 1; versions 0.160 to 0.170) | **0/6** |
+
+`t2-p5`: the skill fired **0 of 3**. **Kept by the rule.** With the skill, every page took the import map to
+`./vendor/three/` and only addons that are there; without it, the model writes the CDN pattern it learned, which loads
+nothing on a closed network.
+
+`t19-three-edit` (`vendor/three` already in the project, the request an edit of the skill's own first scene): **the
+agent never read, grepped or opened a file under `vendor/three`** (3 of 3); its `glob` calls (`**/*.html` and `**/*.js`
+twice, `**/*` once) list the library's file names, a few lines. Uncached input 21,489–25,815 tokens, as a fresh task's
+(15,022–25,463). **The skill did not fire** (0 of 3: an edit of an existing 3D page does not match its description);
+the page ran clean 2 of 3, and in the third the model used `Clock`'s method on a `Timer` (*"timer.getElapsedTime is
+not a function"*, the skill teaches `getElapsed()`): the page check shows it under the reply with **Try to fix the
+errors**. A description that also names a change to a page that already uses three.js may fix that: a question for a
+next round (it must keep `t2` at 0), not changed in this one.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a

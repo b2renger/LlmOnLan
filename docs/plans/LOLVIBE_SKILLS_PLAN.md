@@ -58,7 +58,9 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    - The look is judged by eye (`pictures/render.js`).
    - **Kept if** it fires on at least 2 of 3 runs of each task that should fire, never on the one that should not, and
      no task is lost.
-2. **`threejs` (S),** once question 1 is answered, measured the same way.
+2. **`threejs` (S),** once question 1 is answered, measured the same way. **Built by day 2026-12-11 (n° 32), kept by
+   its rule** (RESULTS ▸ *LOL Vibe's threejs skill*: fired 6/6, 0 on `t2`; 6/6 pages pass and run offline with it,
+   0/6 without, each asking a CDN). Open: it does not fire on an edit of an existing 3D page (`t19`, 0/3).
    - **Then `slides` (S),** measured the same way: three tasks (two that should fire, in English and in French, one
      poster that should not); each static check: one HTML file, sections at 16:9, a key handler for the arrows, a print
      style, nothing from the internet; the skill ≤ 10 KB.

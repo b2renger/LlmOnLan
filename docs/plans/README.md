@@ -299,7 +299,9 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   goes with the project's code (the owner's question 1 answer). **The how, written night n° 31** (the plan ▸ *Step 2,
   how three.js reaches a page*): r187 vendored and pinned in `shell/assets/three-r187/`, copied by main into a project's
   `vendor/three/` the first time its Preview asks for it, an import map with relative paths; then the skill and its
-  bench. Not built. A gap seen in round 3, not built: the trimmed library has no `vec2` hash (gokayfem's has `hash22`);
+  bench. **Built by day 2026-12-11 (n° 32), kept by its rule** (RESULTS ▸ *LOL Vibe's threejs skill*: fired 6/6 and never
+  on the p5 task; 6/6 pages pass and run offline with it, 0/6 without); r187 is 2.35 MB per project (no minified build in
+  r187), the addons at `vendor/three/<kind>/` (a project path's 4 segments). Next: `slides`. A gap seen in round 3, not built: the trimmed library has no `vec2` hash (gokayfem's has `hash22`);
   one run used `hash12` as one.
 - **[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md): a LOL Vibe page's errors after a reply, fixed on a click**
   (approved by the owner 2026-12-08 11:42, "build it"). After a reply that changed a file, the page runs once in a
