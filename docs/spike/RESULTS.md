@@ -922,6 +922,12 @@ not a function"*, the skill teaches `getElapsed()`): the page check shows it und
 errors**. A description that also names a change to a page that already uses three.js may fix that: a question for a
 next round (it must keep `t2` at 0), not changed in this one.
 
+**Round 2, the description only (its rule written before the run, 09:55):** the skill's `description` also names a
+change to a page that already uses three.js, in English and in French; nothing else in the skill changes. Kept if
+`t19` fires in at least 2 of 3, `t17` and `t18` still fire in at least 2 of 3 each with both measures passing as in
+round 1, and `t2` stays at 0 of 3; the with-skill arm only, three runs of each. Any clause failing: the description goes
+back, the round is recorded not kept, and no third round today.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
