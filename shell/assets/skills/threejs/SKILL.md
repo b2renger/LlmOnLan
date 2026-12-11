@@ -3,8 +3,9 @@ name: threejs
 description: >
   3D scenes in a page with three.js r187: objects, lights and shadows, a solar system, a room, a turning model, a small
   3D game, orbit or first-person controls, a glTF model from the project. Use when the user asks for 3D, a 3D scene,
-  three.js, or 3D objects to turn with the mouse. En français : une scène 3D, des objets en 3D, un système solaire, une
-  pièce en 3D, un modèle 3D, three.js. Not for CSS 3D transforms, a 2D canvas or a p5 sketch, nor a shader background.
+  three.js, or 3D objects to turn with the mouse, and before changing a page that already imports three.js. En
+  français : une scène 3D, des objets en 3D, un système solaire, une pièce en 3D, un modèle 3D, three.js, ou une page
+  qui utilise déjà three.js à modifier. Not for CSS 3D transforms, a 2D canvas or a p5 sketch, nor a shader background.
 license: MIT
 ---
 

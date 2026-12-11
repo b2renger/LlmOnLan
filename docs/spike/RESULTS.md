@@ -928,6 +928,15 @@ change to a page that already uses three.js, in English and in French; nothing e
 round 1, and `t2` stays at 0 of 3; the with-skill arm only, three runs of each. Any clause failing: the description goes
 back, the round is recorded not kept, and no third round today.
 
+| Round 2 (09:54:38–09:59:07; live farm 0 clients) | Skill fired | Static check | Runs offline | Both |
+|---|---|---|---|---|
+| `t19-three-edit` | **3/3** | 3/3 | 3/3 | **3/3** |
+| `t17-three-solaire` | 3/3 | 3/3 | 3/3 | 3/3 |
+| `t18-three-room` | 3/3 | 3/3 | 3/3 | 3/3 |
+| `t2-p5` | **0/3** | (its own check 2/3: one slider edit of its own) | | |
+
+**Round 2 kept**: the description ships with it. Nothing under `vendor/three` was read in any run.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
