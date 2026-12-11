@@ -273,6 +273,8 @@ function wireStudio() {
         runtime: () => ({ node: String(process.env.LOL_HARNESS_NODE), bin: path.join(__dirname, '..', 'mock-dsh.mjs') }),
         emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:studio:event', m); },
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
+        // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).
+        threeLib: path.join(__dirname, '..', '..', 'assets', 'three-r187'),
         // The share listens on loopback in the harness (no firewall prompt) and answers to a TEST-NET name.
         lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] },
         // Tokens in memory for the harness (the shell encrypts them with safeStorage).
