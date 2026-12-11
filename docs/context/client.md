@@ -123,7 +123,9 @@
   `docs/spike/ide/pictures/shader-art-pages.js` renders its own code), and, *not released yet*, **threejs**
   (`assets/skills/threejs`, LOLVIBE_SKILLS_PLAN step 2, adapted from three.js's `docs/llms.txt` at r187 and CloudAI-X
   `threejs-fundamentals`, both MIT: a 3D page imports three.js r187 through an import map to `./vendor/three/`, never a
-  CDN, with the five addons there; the agent never reads `vendor/three`; harness `k41` runs its first scene). Every bundled `SKILL.md` is at most 10 KB, named
+  CDN, with the five addons there; the agent never reads `vendor/three`; harness `k41` runs its first scene) and **slides**
+  (`assets/skills/slides`, LlmOnLan's own: a deck in one `index.html`, 16:9 slides one at a time, arrows, click, F for full
+  screen, hidden notes, a print style one slide a page; harness `k42` runs its deck). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.

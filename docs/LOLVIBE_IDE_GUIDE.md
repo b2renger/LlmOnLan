@@ -223,6 +223,14 @@ Text in 3D and a few other three.js extras are not there: the agent builds the s
 (The skill is adapted from three.js's own instructions for language models and from
 [threejs-skills](https://github.com/CloudAI-X/threejs-skills), both MIT.)
 
+### Slides (slides)
+
+*In the next client after v0.2.28.* Ask for a presentation: *"un diaporama de 6 diapositives sur le cycle de l'eau pour
+ma classe de CM2"*, *"slides introducing photosynthesis"*. The agent writes one `index.html`: one slide at a time, at
+the screen's 16:9. Pick the **Preview**'s *Projector* size to see a slide as the class will. Present with → and ← (or
+a click; F for full screen), and print it from the browser: one slide a page, or save it as PDF. The speaker's notes
+are hidden on screen. Pictures come only from files in the project.
+
 ### Skills: on, off, and your own
 
 *Since v0.2.28.* A skill is a set of instructions the coding agent follows when your request

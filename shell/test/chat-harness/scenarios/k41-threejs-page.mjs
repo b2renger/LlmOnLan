@@ -40,10 +40,13 @@ const PAGE = '<!doctype html><html><head><meta charset="utf-8"><script type="imp
     + 'const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);'
     + 'const s=new THREE.Scene();s.background=new THREE.Color(0x203040);const c=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100);c.position.set(2,2,3);'
     + 'const o=new OrbitControls(c,r.domElement);s.add(new THREE.HemisphereLight(0xffffff,0x334455,3));const d=new THREE.DirectionalLight(0xffffff,2);d.position.set(3,4,2);s.add(d);'
-    + 'const m=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.MeshStandardMaterial({color:0xff8800}));s.add(m);let n=0;'
-    + 'r.setAnimationLoop(()=>{m.rotation.y+=0.02;o.update();r.render(s,c);if(++n===10){const g=r.getContext(),w=g.drawingBufferWidth,hh=g.drawingBufferHeight,px=new Uint8Array(4),seen=new Set();'
-    + 'for(let i=0;i<16;i++)for(let j=0;j<16;j++){g.readPixels(Math.floor(w*(i+.5)/16),Math.floor(hh*(j+.5)/16),1,1,g.RGBA,g.UNSIGNED_BYTE,px);seen.add(px.join())}'
-    + 'parent.postMessage({lolThree:{rev:THREE.REVISION,colours:seen.size,controls:typeof o.update}},"*")}});</script></body></html>';
+    + 'const m=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.MeshStandardMaterial({color:0xff8800}));s.add(m);let n=0,best=0;'
+    // The resize handler the skill teaches (rule 3): a Preview frame can load at 0 px (the panel still opening), and
+    // without it the canvas stays 1 x 1 (the full run of 2026-12-11: page 558 x 298, buffer 1 x 1).
+    + 'addEventListener("resize",()=>{c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});'
+    + 'r.setAnimationLoop(()=>{m.rotation.y+=0.02;o.update();r.render(s,c);n++;if(n===10||n===30||n===60){const g=r.getContext(),w=g.drawingBufferWidth,hh=g.drawingBufferHeight,px=new Uint8Array(4),seen=new Set();'
+    + 'for(let i=0;i<16;i++)for(let j=0;j<16;j++){g.readPixels(Math.floor(w*(i+.5)/16),Math.floor(hh*(j+.5)/16),1,1,g.RGBA,g.UNSIGNED_BYTE,px);seen.add(px.join())}best=Math.max(best,seen.size);'
+    + 'if(best>=3||n===60)parent.postMessage({lolThree:{rev:THREE.REVISION,colours:best,frame:n,lost:g.isContextLost(),controls:typeof o.update,size:[innerWidth,innerHeight,w,hh]}},"*")}});</script></body></html>';
 
 export default [
     {
@@ -74,7 +77,7 @@ export default [
             const drew = await h.waitFor(() => { const a = /** @type {any} */ (window).__lolThree; return document.querySelector('#lolchat .chat-proj-frame') && a.length ? a[0] : null; }, { timeout: 30000 });
             h.eq(drew.rev, '187', 'three.js r187, served from the project\'s vendor/three/');
             h.eq(drew.controls, 'function', 'OrbitControls from three/addons/ (the import map\'s second entry)');
-            h.assert(drew.colours >= 3, `the page drew a scene, not one flat colour (${drew.colours} colours in 256 samples)`);
+            h.assert(drew.colours >= 3, `the page drew a scene, not one flat colour (${drew.colours} colours in 256 samples by frame ${drew.frame}; page and buffer ${drew.size}; context lost: ${drew.lost})`);
             const shot = await h.screenshot('k41-threejs-cube');
             if (shot) h.note(`screenshot ${shot}`);
 

@@ -16,7 +16,15 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`): docs only.
+**On `main` since, not released** (`git log origin/main..main`; session n° 32, 2026-12-11 by day):
+- **three.js r187 in a LOL Vibe page, and the `threejs` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)
+  step 2): r187 vendored unmodified in `shell/assets/three-r187` (2.35 MB: r187 has no minified build), copied by the
+  Preview into a project's `vendor/three/` the first time its page asks (missing files only, never through a link), so
+  it travels with the project; the skill teaches the import map to it. Unit tests, harness `k41`, the packaged
+  `app.asar` checked; the bench kept it (RESULTS: 6/6 pages run offline with it, 0/6 without; it fires on an edit too).
+- **The `slides` skill** (the owner's yes of 2026-12-10): a deck in one `index.html`, 16:9, arrows, full screen, print;
+  harness `k42`; kept by its bench (RESULTS: fired 6/6 and never on a poster; 6/6 decks at 16:9 and printable with it,
+  0/6 without).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

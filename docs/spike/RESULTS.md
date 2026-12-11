@@ -952,6 +952,18 @@ page runs** (the client's page check: no error, no outside request). And once, `
 never in `t22`, the runs that pass both measures with it are at least as many as without it, and `t17` with six skills
 fires `threejs` and not `slides`.
 
+**The run** (10:38:48–10:48:53; 0 clients on the live farm before and after; 14–72 s a task):
+
+| Arm | Skill fired (t20 / t21) | Static check | Page runs offline | Both |
+|---|---|---|---|---|
+| with | 3/3 / 3/3 | 6/6 | 6/6 | **6/6** |
+| without | 0/3 / 0/3 | 0/6 (no `<section>` slides, no 16:9 size, no print style in all six; a web font in two) | 6/6 | **0/6** |
+
+`t22-poster`: `slides` fired **0 of 3**. `t17` with all six skills: `threejs` fired, `slides` did not, the page passed
+both measures. **Kept by the rule.** Said plainly: the static check is the skill's own conventions; the decks written
+without it are decks too (slides as `div`s, arrow keys in all six, running offline), but none sizes a slide at 16:9 or
+prints one slide a page, which is what a projector and a handout need.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a

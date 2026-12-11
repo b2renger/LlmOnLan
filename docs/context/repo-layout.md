@@ -32,7 +32,7 @@ LlmOnLan/
                          #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),
                          #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal)
     assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,
-                         #   graphify, shader-art, threejs; one SKILL.md each, test/chat/unit/skills.test.mjs), agent-page/
+                         #   graphify, shader-art, threejs, slides; one SKILL.md each, test/chat/unit/skills.test.mjs), agent-page/
                          #   (lol-agent.mjs, the agent pages' loop), three-r187/ (three.js r187, unmodified, copied into a
                          #   project's vendor/three/; three-vendor.test.mjs), blender-mcp/ (Blender Lab's wheel)
     scripts/             #   release.mjs, afterPack.cjs (adapted from ComfyQ), gen-board-templates.cjs,

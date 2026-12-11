@@ -62,7 +62,8 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    its rule** (RESULTS ▸ *LOL Vibe's threejs skill*: fired 6/6, 0 on `t2`; 6/6 pages pass and run offline with it,
    0/6 without, each asking a CDN); round 2 (the description names an edit of a page already using three.js) fires on
    that edit 3/3, the rest unchanged.
-   - **Then `slides` (S),** measured the same way: three tasks (two that should fire, in English and in French, one
+   - **Then `slides` (S),** measured the same way (**built by day 2026-12-11, n° 32, kept**: RESULTS ▸ *LOL Vibe's
+     slides skill*, in LlmOnLan's own words since its named source was gone): three tasks (two that should fire, in English and in French, one
      poster that should not); each static check: one HTML file, sections at 16:9, a key handler for the arrows, a print
      style, nothing from the internet; the skill ≤ 10 KB.
 3. **`devices` and `computer-box` (S each),** once questions 2 and 3 are answered.
