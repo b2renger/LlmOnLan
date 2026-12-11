@@ -87,17 +87,29 @@ cannot fetch a file (no web) nor read outside its project (the fence). So three.
 put there by main.
 
 1. **Vendored once, pinned:** `three@0.187.0` (MIT, `https://registry.npmjs.org/three/-/three-0.187.0.tgz`, 21 MB
-   unpacked) → `shell/assets/three-r187/`: `build/three.module.min.js` (392 KB) and `build/three.core.min.js` (422 KB,
-   which the module imports), its `LICENSE`, and a fixed list of addons from `examples/jsm/` (OrbitControls,
-   PointerLockControls, GLTFLoader with the utils it imports, VRButton, ARButton, XRButton, XRControllerModelFactory,
-   FontLoader and TextGeometry; the list and sizes written at the build, about 1.2 MB in all). Each file a row of a
-   manifest checked like lint rule 14 (its sha256 from the tarball, its licence), with its own budget. The tarball is
-   fetched once, at the build, by the session that builds it (the approved r187).
+   unpacked) → `shell/assets/three-r187/`. **Corrected at the build (2026-12-11, the tarball read, its sha512 equal to
+   npm's `dist.integrity`):** r187's package ships **no minified builds** (`build/` holds `three.module.js` and
+   `three.core.js`, which the module imports, and the WebGPU builds) and **no fonts** (`examples/fonts` is not in its
+   `files`). Never minified by us: byte-identical to upstream is what keeps "unmodified" checkable. So the folder holds
+   `three.module.js` (658,900 bytes), `three.core.js` (1,474,799), and only the addons the skill teaches, under
+   `addons/` as in `examples/jsm/`: `controls/OrbitControls.js` (40,918), `controls/PointerLockControls.js` (5,890),
+   `loaders/GLTFLoader.js` (119,861) with the two utils it imports, `utils/BufferGeometryUtils.js` (39,153) and
+   `utils/SkeletonUtils.js` (11,535); its `LICENSE`; **about 2.35 MB in all** (the plan said 1.2: the minified sizes it
+   cited are not in r187). Left out: `FontLoader` and `TextGeometry` (no font offline), `XRControllerModelFactory` (it
+   fetches controller models from `cdn.jsdelivr.net`, which the privacy boundary rules out), the VR/AR/XR buttons (for
+   `webxr-quest`, not approved yet; the copy fills in missing files, so adding them later reaches existing projects).
+   Each file is a row of a manifest checked like lint rule 14 (its sha256 from the tarball, no unlisted file, the
+   `LICENSE`, a 2.5 MB budget), in a unit test (the lint walks `renderer/chat` only). The tarball is fetched once, at
+   the build, by the session that builds it (the approved r187).
 2. **Into the project, by main, on first use:** when the Preview is asked for a path under `vendor/three/` that the
    project lacks, main copies the whole `shell/assets/three-r187/` there (`vendor/three/`, with `LICENSE` and a
    two-line `README.md`: what it is, the version, where it came from) and serves it. From then on the files are the
    project's: in its folder, in the turn's commit, on the LAN share, in a push. A person who deletes them gets them
-   again at the next Preview. Only projects whose page asks for three.js carry the 1.2 MB. Rejected: a copy at every
+   again at the next Preview. Only projects whose page asks for three.js carry the 2.35 MB. **The copy's rules** (the
+   advisor, 2026-12-11): the files written come from the bundle's list, never from the request's path (which only
+   decides whether to copy); only missing files are written, never over a person's edit; synchronously, so a page
+   asking for the module and its addons at once never gets half a file; and only when `vendor/three`'s real folder is
+   inside the project's real folder (a pulled repository can carry a link). Rejected: a copy at every
    project's creation (1.2 MB for every project), a copy when the skill fires (a skill cannot ask main for anything),
    served-only like `lol-agent.mjs` (an export would lack it).
 3. **The page uses an import map with relative paths,** the form three.js's own docs use:
