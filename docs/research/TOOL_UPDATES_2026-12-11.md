@@ -32,3 +32,16 @@ and moved since only where said.
 2026-12-04); what waits is **vLLM**, the PRO 6000's engine for a class (plans ▸ 1. Now: Qwen4 on the farm's vLLM). The
 session's objective falls to its second branch, [LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)
 step 2 (`threejs`), as n° 31's *By day* section says.
+
+## The daily vLLM check, 2026-12-11 13:03
+
+The first run of the daily check (the owner, 12:20: "be sure to check for vllm support everyday"; DECISIONS).
+- **vLLM:** newest release and tag still **v0.35.0** (2026-12-08); tags after it: none (`v0.35.0rc0`–`rc2`,
+  `v0.34.1rc0` before it). No release since 09:26, so no registry to read. Merged since 2026-12-11 00:00 UTC with Qwen4
+  in the search: #73459 *Qwen4Exp: enable the NVFP4 KV cache on SM80/SM86* (02:53 UTC; the experimental model, Ampere
+  cards, not the PRO 6000's SM120) and #73571 (a Rust frontend tokenizer mode, not Qwen4's). PR #71659 (Qwen4 MoE) was
+  merged 2026-12-04: the first release after v0.35.0 should carry it.
+- **Ollama:** `https://ollama.com/library/qwen4/tags` read 13:03 (curl into the scratch folder): the same 7 tags as at
+  11:43 (`latest`, `35b-a3b`, `35b-a3b-q4_K_M`, `35b-a3b-bf16`, `-gguf-bf16`, `-mlx-bf16`, `35b-a3b-nvfp4`), about 1M
+  downloads, updated a week ago.
+- **SGLang:** newest release still v1.0.0 (2026-12-04); PR #55182 (Qwen4 day-0) still open.
