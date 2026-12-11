@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-11, the chat (09:19).** After the session found that Windows Update had restarted the computer at
+  2026-12-10 22:14 (KB5143579: the night session lost, the live farm down until morning): **"yes start it, and set
+  the windows policy we need to do the work that was planned for the missed night session"**. (1) The session starts
+  the Farm app (done 09:19, serving at 09:21). (2) It sets Windows Update's *no auto-restart while someone is signed in*
+  (the legacy policy pair `AUOptions` 4 and `NoAutoRebootWithLoggedOnUsers` 1, install hour 07:00; Microsoft calls it
+  legacy on Windows 11, so the Farm app's **Launch at login** stays the farm's backstop, the owner's switch). (3) The
+  missed night's session runs by day (n° 32): Qwen4 if a vLLM release serves it, else `threejs`.
 - **2026-12-10, the chat (09:33).** Night n° 31's four questions, then **"Ok record the answer, let build all these and
   then cut the new releases"**:
   1. Client v0.2.28 and Farm app farm-v0.0.63: **"yes release"**. The session builds 2–4 below first, then tags both;
