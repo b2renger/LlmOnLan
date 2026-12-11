@@ -5,6 +5,11 @@ good ideas there, as tools for OWUI or the computer." Read 21:20–21:30 with `g
 `d1bcf6a9bbd1498fe7dfeeb567f11e59b1acb954` (2026-12-09 18:58 UTC, release v0.26.3; the repo was created 2026-11-17 and
 releases about twice a day). Every path below is at that commit. Nothing was installed or run.
 
+> **2026-12-11 10:01: the repository is gone.** `gh api repos/openartifactsai/open-artifacts` and
+> `https://github.com/openartifactsai/open-artifacts` answer 404 (deleted, or private); its files can no longer be read
+> at the commit above. `open-artifacts-ai/open-artifacts` is another project (created 2026-10-18, MIT, without that
+> commit). So the `slides` skill is written in LlmOnLan's own words, with no text taken from it (LOLVIBE_SKILLS_PLAN).
+
 ## What it is
 
 - **The idea.** A coding agent writes an ordinary folder of files; a local daemon (Node 22.18+, `127.0.0.1`) serves it
