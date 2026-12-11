@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-11 (09:45–11:19, session n° 32 by day) — The benches, the `slides` skill, and the checks before a release
+
+- **The `threejs` bench** (RESULTS ▸ *LOL Vibe's threejs skill*, its rule committed before each round): round 1 kept
+  (fired 6/6 and never on `t2`; 6/6 pages pass the static check and run offline with it, 0/6 without, each asking a
+  CDN); `t19`, with `vendor/three` already in the project, never read the library (its globs list the names) but the
+  skill did not fire on that edit; **round 2** (the description names an edit of a page already using three.js) fired
+  on it 3/3, the rest unchanged: kept and shipped.
+- **`slides`**: its named source (openartifactsai/open-artifacts) **was gone** (404, 10:00), so it is LlmOnLan's own
+  (6,025 bytes): a deck in one `index.html`, 16:9 sections, arrows, click, F, a counter, hidden notes, a print style one
+  slide a page. Harness `k42` runs its own deck through the Preview and the page check. **Its bench** (rule before it):
+  fired 6/6, 0/3 on a poster, `threejs` still fires with all six skills; 6/6 decks pass with it, 0/6 without (the
+  decks without it have arrow keys and run offline, but none is 16:9 or printable a slide a page). Kept.
+- **The full harness, three times:** 441/1 (10:18), then 442/1 (10:38): `k41`'s own test page, not the product: the
+  Preview's frame loaded at 0 px in the long run and the page, with no `resize` handler, kept a 1 × 1 canvas (its own
+  report: page 558 × 298, buffer 1 × 1, context not lost). The handler the skill teaches went into the test page;
+  **443 passed, 0 failed** (11:09).
+- **Test build `0.2.28+n32`** (`shell/dist/LlmOnLan-Setup-0.2.28+n32-windows-x64.exe`, 120 MB; `Electron/45.7.0`, the copy,
+  both skills, round 2's description, r187 in the asar): **the release check passed, `errors` empty** (11:10–11:13,
+  the released v0.2.28 engine, Open WebUI 0.14.0, downloaded and unpacked in scratch; a scratch farm on production's
+  model with its reader): ready 29.8 s, the PDF read by the farm, LOL Vibe, the coding agent and its fence, the
+  Computer, A5 (*"saved, 1229 characters"*), B2 (12.0 s), the A5 kill, A28's repair.
+- **The class rehearsal** (11:14–11:18, `--clients 2 --minutes 3`, the released v0.2.28 engine, my copy of the Farm
+  app's Ollama 0.40.21 on 11500 with qwen3:0.6b pulled into scratch): **0 farm moves, no *keeps exiting*,
+  `sealHeard` 0**; ready 16.3 and 17.1 s, first chats 17.2 and 17.3 s (n° 31: 34.8/17.6, 22.2/18.6);
+  `docs/spike/results/rehearsal-2026-12-111018-2c.json`; its folder `%TEMP%\lol-rehearsal-lSLXuH` left (plans §4).
+- Stopped, each by its own `lol down` or by PID after its command line was read: the bench farm, farm A, two fake
+  Ollamas, my scratch Ollama and its runner; no port of today's left listening; the live farm 0.0.63, vLLM, 0 clients.
+  HUMAN_TESTS **T13** (a 3D scene, an edit, the LAN share, a deck at the Projector size, 5 min).
+
 ## 2026-12-11 (09:27–09:46, session n° 32 by day) — three.js r187 in a project's page, and the `threejs` skill (LOLVIBE_SKILLS_PLAN step 2)
 
 The missed night's objective, run by day (the owner, 09:19; Qwen4 still has no release: TOOL_UPDATES_2026-12-11).

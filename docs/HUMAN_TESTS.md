@@ -7,7 +7,8 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.63 since your
-install that morning). **Under test:** v0.2.28. Write what you saw under a test. After a test, put back any farm
+install that morning). **Under test:** v0.2.28, and the next client as the test build 0.2.28+n32 (T13). Write what
+you saw under a test. After a test, put back any farm
 setting you changed.
 
 ## Now
@@ -23,6 +24,25 @@ release check on the packaged build (DEVLOG 2026-12-10). A laptop gets v0.2.28 b
 web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · NVFP4*): Open WebUI's model picker
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
+
+### T13 A 3D scene and a deck in LOL Vibe (5 min, the test build 0.2.28+n32)
+*Needs:* the test build: copy `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.28+n32-windows-x64.exe`
+(about 120 MB, unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs
+over v0.2.28 and keeps your data folder; *About* says 0.2.28+n32; the next release installs over it by itself. Your
+farm; a phone or a second computer on the same network for step 3.
+1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
+   **Preview**: the scene draws and turns when you drag. **Files ▾** now lists `vendor/three/` (three.js, put there by
+   LlmOnLan the first time the Preview opened the page).
+2. In the same chat: *"ajoute une lune autour de la Terre"*. The Preview draws again, with the moon.
+3. The share button beside the project's name (its tip: *Share on the LAN*), then open the address it shows on the
+   phone or the other computer: the same scene draws there, nothing taken from the internet.
+4. A new project chat: *"un diaporama de 6 diapositives sur le cycle de l'eau pour ma classe de CM2"*. The Preview's
+   size menu ▸ **Projector**: one slide fills it; → and ← move (click the slide first); **F** is full screen. Then the
+   browser's print (from the shared address, or the page opened in a browser): one slide a page.
+
+*Expect:* each as written, and no *Try to fix the errors* under either reply. Tell me how the scene and the deck look:
+the agent wrote both (the skills `threejs` and `slides`; RESULTS ▸ their benches).
+- [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
