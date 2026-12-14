@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-14 (09:36–09:56, session n° 33 by day) — The guides and modules against the code; the skills on the coding tasks
+## 2026-12-14 (09:36–09:54, session n° 33 by day) — The guides and modules against the code; the skills on the coding tasks
 
 **Docs to the code** (approved in advance). LOLVIBE_IDE_GUIDE and GETTING_STARTED were read whole, and every quoted
 label, number and default looked up in the strings, the panel's HTML, the farm's config and the releases.
