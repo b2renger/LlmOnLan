@@ -11,6 +11,24 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-14, the chat (11:48), answering n° 33's five questions.** **"1 yes 2 no 3 yes 5 yes"**, then: **"For now
+  the arduino and esp32, should be marked as untested. We will not test them right away. We need to focus on the chat
+  and the purely digital part (owui, lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to
+  it."**
+  - (1) **Yes:** client v0.2.29 is tagged once T13 passes on the test build 0.2.28+n33; a session tags it on the
+    owner's word that T13 passed. T13's board step is no longer part of it (boards untested, below).
+  - (2) **No:** the `devices` skill never teaches a page to read an ESP32 over `ws://`; boards go through the
+    Computer's boxes. Not asked again.
+  - (3) **Yes:** a session may install `arduino-cli` and its AVR and ESP32 cores into its scratch folder, but not now:
+    hardware comes after the digital work and Qwen4.
+  - (4) **No answer:** *default taken, 2026-12-14*: the Sparks stay as they are; no tokens.
+  - (5) **Yes:** [MODEL_NAMES_PLAN](../plans/MODEL_NAMES_PLAN.md) is approved: the gate names only its own default
+    `assistant`, a name the operator gave shows as given in Open WebUI's menu. Farm, the next Farm app.
+  - **Boards untested:** every Arduino and ESP32 part (the `devices` skill, `docs/examples/arduino`, the Computer's
+    Send and Receive by USB and over the bus) is marked *untested on a board* in the docs and the tests; no session
+    asks for a board test until the owner says.
+  - **The focus:** the chat and the purely digital part, Open WebUI, LOL Vibe and the Computer. **The priority: test
+    Qwen4 and adapt the recipes to it** (the farm's model lists, presets and the skills' and benches' settings).
 - **2026-12-14, the chat (08:32–08:33).** **"failed to authenticate is resolved start the session now"**:
   - The nights of 12, 13 and 14 December did not run. Their cron prompts fired, and so did the daily checks of 12 and
     13 December, but Claude Code could not authenticate; the computer did not restart.

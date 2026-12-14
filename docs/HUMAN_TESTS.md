@@ -25,7 +25,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T13 A 3D scene, a deck, a Computer box and a board in LOL Vibe (8 min, the test build 0.2.28+n33)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, the test build 0.2.28+n33)
 *Needs:* the test build: copy `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.28+n33-windows-x64.exe`
 (about 120 MB, unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs
 over v0.2.28 (or 0.2.28+n32) and keeps your data folder; *About* says 0.2.28+n33; the next release installs over it by itself. Your
@@ -42,15 +42,10 @@ farm; a phone or a second computer on the same network for step 3.
 5. Back in step 1's chat: *"make this scene work as a box in the Computer"*. The agent writes a second file (such as
    `computer/scene.js`) and leaves the page alone. In the Computer: **＋ ▸ three.js scene**, **Edit code** on the box,
    paste that file, press the box's ▶: the solar system draws; **▶ Live** turns it with the mouse (Esc gives it back).
-6. A new project chat: *"un capteur de température sur une carte Arduino, affiché dans le Computer"*. The agent writes
-   `temperature/temperature.ino` and a `README.md` with the wiring and the boxes to place. With a board at hand (an
-   Uno, or an ESP32): open the sketch in the Arduino IDE, Upload, check the Serial Monitor at 115200 (`{"temp":…}` lines),
-   close it, then in the Computer a **Receive** box (USB, *Choose the board…*) shows the lines. Without a board: read
-   the README and say whether a teacher could follow it.
-
 *Expect:* each as written, and no *Try to fix the errors* under the replies. Tell me how the scene and the deck look,
-and whether the box and the sketch did what step 5 and 6 say: the agent wrote them all (the skills `threejs`, `slides`,
-`computer-box` and `devices`; RESULTS ▸ their benches; no session has a board, so step 6's upload is the first).
+and whether the box did what step 5 says: the agent wrote them all (the skills `threejs`, `slides` and `computer-box`;
+RESULTS ▸ their benches). **Not in this test:** the `devices` skill (Arduino and ESP32 sketches): *untested on a
+board*, by the owner's word of 2026-12-14 (the focus is the digital part); it ships in v0.2.29 marked so.
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
@@ -127,6 +122,8 @@ its time comes. The rest of the archive is checked by the suites or goes to the 
   B3–B6, C6, A23).
 - Two laptops or another network: seats between people, a share opened elsewhere, another subnet, Wi-Fi roaming, a
   room with two farms (D1, D2, D6–D10, D12, D15; A28 on a Mac: on Windows the release check runs it whole).
+- **Boards (Arduino, ESP32): not now** (the owner, 2026-12-14: untested on a board until the owner says; the
+  `devices` skill's sketches, `docs/examples/arduino`, Send and Receive by USB and over the bus).
 - Devices: a microphone (quiet and noisy rooms, French), a camera, speakers, a DMX light, a board on USB and on Wi-Fi,
   the browser's microphone prompt (A18, A19, A21, F1, F2, F4–F10).
 - Home Assistant on the office Green (H1–H4).

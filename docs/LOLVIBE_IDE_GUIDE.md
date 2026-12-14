@@ -244,7 +244,8 @@ second file next to your page, such as `computer/scene.js`, and leaves the page 
 
 ### Boards and sensors (devices)
 
-*In the next client after v0.2.28.* Ask for a sensor or a board: *"un capteur de température sur une carte Arduino,
+*In the next client after v0.2.28.* **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says). The sketches are checked against a stand-in for
+Arduino's libraries only, never compiled for a board or uploaded: treat them as a start, not a finished build. Ask for a sensor or a board: *"un capteur de température sur une carte Arduino,
 affiché dans le Computer"*, *"an ESP32 on our Wi-Fi reads a potentiometer"*. The agent writes:
 - the **sketch** (`temperature/temperature.ino`), for you to open in the Arduino IDE and upload;
 - a `README.md` with the wiring and the steps;

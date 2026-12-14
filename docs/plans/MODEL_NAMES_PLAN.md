@@ -1,7 +1,7 @@
 # MODEL_NAMES_PLAN: a name the operator gave shows in Open WebUI's menu again
 
-**Status: proposed, waiting on the owner** (summary n° 33, question 5; plans ▸ 4). Written 2026-12-14 by session n° 33.
-Nothing is built.
+**Status: approved by the owner, 2026-12-14** (summary n° 33, question 5: *"5 yes"*, the chat 11:48). Written
+2026-12-14 by session n° 33. Nothing is built yet.
 
 ## Why
 

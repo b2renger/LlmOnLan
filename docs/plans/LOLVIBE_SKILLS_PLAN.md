@@ -172,6 +172,8 @@ put there by main.
    Recommended: (a), then (b). *Default if no answer:* `webxr-quest` waits for your headset test.
 5. **The plan:** approve the pilot (`shader-art`, step 1) now? Recommended: yes. *Default if no answer:* not built.
 6. **(2026-12-14, n° 33) May `devices` teach a project's page to read an ESP32 directly over `ws://`?**
+   - **The owner's answer, 2026-12-14 11:48: "2 no".** Not taught; boards go through the Computer's boxes. The boards
+     themselves are *untested on a board* and not tested now (DECISIONS).
    - **What it would add:** a page in the Preview, or opened through the LAN share, opens a WebSocket to an address the
      person typed (the board on the school's Wi-Fi) and shows what the board sends. It reads only: anything sent back
      to the board still goes through the Computer's Send box (question 2).

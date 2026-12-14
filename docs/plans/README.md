@@ -50,6 +50,17 @@ file stays the whole list.
 
 ## 1. Now
 
+**The order since 2026-12-14 11:48** (the owner: *"We need to focus on the chat and the purely digital part (owui,
+lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to it."*; DECISIONS):
+1. **Qwen4: test it and adapt the recipes to it** (below, *2. Next* ▸ Qwen4; the first test on Ollama of 2026-12-04 in
+   [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). On vLLM the day a release serves it (v0.36.0, its runbook
+   there); until then on what serves it now (the farm's Ollama v0.40.21, llama.cpp past our pin).
+2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
+   Open WebUI's menu again. **S**. Farm, the next Farm app.
+3. **Client v0.2.29** is tagged once the owner says T13 passed (*"1 yes"*); T13 has no board step.
+4. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
+   its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
+
 **Released 2026-12-10: client v0.2.28 and Farm app farm-v0.0.63** (the owner, 09:33: "let build all these and then cut
 the new releases"; DECISIONS; built, checked and tagged by day, 10:22–10:23; done, nothing left of it here): (a) About's *Check for chat-engine update* offers only a newer Open WebUI or the same
 one rebuilt, checked again where the download starts; (b) Electron 45.6.1 → 45.7.0 in both apps; (c) the coding
@@ -807,16 +818,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **A name the operator gave, back in Open WebUI's menu** (found 2026-12-14, n° 33, docs to the code).
-  - Since farm-v0.0.63 the seat gate adds a `name` to every served id whose model behind it differs: `seats.js`
-    `nameModels`, with `snapshot.js` `servedModels`' `underlying`. Open WebUI shows that `name`.
-  - So a name given with *Name users see* or *Rename* no longer shows there. Proved with the farm's own functions:
-    `tutor` → `name: gemma4:26b`; `Studio Assistant` → `name: Qwen3.6 35B-A3B · NVFP4`. VIBE_REDESIGN_PLAN A2 meant to
-    replace the bare `assistant`.
-  - **Proposed ([MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)):** the gate names only an id the operator did not choose (the
-    engine's default alias, `assistant`): a pure `gateNames(config)` beside `servedModels`, one condition, one farm
-    test on five configs (its *today* column proved with the farm's own functions). **S**. Farm, the next Farm app.
-  - Waits for the owner's answer (summary n° 33, question 5). Until then the docs say what happens.
 - **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at
   once, its process goes on until Chromium ends it). Pre-existing; a laptop's fan for 12 s per loop. Whether to end
   it sooner (main knows the frame's process) is a question, not a plan yet. The Computer's sandbox.
@@ -992,6 +993,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 5. Parked or dropped
 
+- **A project's page that reads an ESP32 directly over `ws://`** (LOLVIBE_SKILLS_PLAN question 6): **dropped**, the
+  owner 2026-12-14 (*"2 no"*). Boards go through the Computer's boxes; not asked again.
 - **From Open Artifacts** ([OPEN_ARTIFACTS_2026-12-09](../research/OPEN_ARTIFACTS_2026-12-09.md); the owner,
   2026-12-10 09:33): **a flash check on LOL Vibe pages, dropped** ("No"); **PowerPoint, Word or Excel files out of LOL
   Vibe or Open WebUI, parked** ("No maybe later": a new dependency or a large port; not asked again until the owner

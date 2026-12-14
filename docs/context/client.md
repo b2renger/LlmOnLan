@@ -134,7 +134,7 @@
   or ESP32 sketch in the protocol of `docs/examples/arduino`, 115200 baud, one JSON reading a line, one-line commands,
   or the farm's message bus on Wi-Fi; the Computer's Receive, Code, Preview and Send boxes read it, show it and answer
   it; a project's page never talks to a board itself, the plan's rule 5; its sketch type-checked with g++ against an
-  Arduino stub, never compiled for a board here). Every bundled `SKILL.md` is at most 10 KB, named
+  Arduino stub, never compiled for a board here; *untested on a board*, the owner 2026-12-14). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.

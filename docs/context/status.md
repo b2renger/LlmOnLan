@@ -33,6 +33,7 @@
   the Computer's protocol (115200 baud, one JSON reading a line; on Wi-Fi the farm's message bus), and the Computer's
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
+  **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
 - **Farm: speed, busy and waiting on the Ollama engine** (session n° 33, plans ▸ 3. Later D-F2,
   [OLLAMA_LOAD_SIGNALS_PLAN](../plans/OLLAMA_LOAD_SIGNALS_PLAN.md)). The seat gate measures what Ollama's missing
   `/metrics` would give: LOL Vibe's strip shows the speed, the connection pill the waiting count, the panel its
