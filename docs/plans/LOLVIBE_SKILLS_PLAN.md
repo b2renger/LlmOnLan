@@ -171,3 +171,16 @@ put there by main.
 
    Recommended: (a), then (b). *Default if no answer:* `webxr-quest` waits for your headset test.
 5. **The plan:** approve the pilot (`shader-art`, step 1) now? Recommended: yes. *Default if no answer:* not built.
+6. **(2026-12-14, n° 33) May `devices` teach a project's page to read an ESP32 directly over `ws://`?**
+   - **What it would add:** a page in the Preview, or opened through the LAN share, opens a WebSocket to an address the
+     person typed (the board on the school's Wi-Fi) and shows what the board sends. It reads only: anything sent back
+     to the board still goes through the Computer's Send box (question 2).
+   - **What leaves the computer:** the page's WebSocket handshake to that address. Nothing of the person's goes with
+     it.
+   - **The `privacy.md` line it needs** (*To third parties a person names*): "a LOL Vibe page the agent wrote with the
+     `devices` skill: a WebSocket to the board's address a person typed in it, reading what the board sends; nothing
+     is sent to the board but the connection".
+   - **Today:** `devices` routes every board through the Computer (USB, or the farm's message bus).
+
+   Recommended: no for now. The Computer's route already works, with nothing new leaving the computer. *Default if no
+   answer:* no; `devices` stays as built.

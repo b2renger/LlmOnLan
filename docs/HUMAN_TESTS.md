@@ -7,7 +7,7 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.63 since your
-install that morning). **Under test:** v0.2.28, and the next client as the test build 0.2.28+n32 (T13). Write what
+install that morning). **Under test:** v0.2.28, and the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -25,10 +25,10 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T13 A 3D scene and a deck in LOL Vibe (5 min, the test build 0.2.28+n32)
-*Needs:* the test build: copy `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.28+n32-windows-x64.exe`
+### T13 A 3D scene, a deck, a Computer box and a board in LOL Vibe (8 min, the test build 0.2.28+n33)
+*Needs:* the test build: copy `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.28+n33-windows-x64.exe`
 (about 120 MB, unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs
-over v0.2.28 and keeps your data folder; *About* says 0.2.28+n32; the next release installs over it by itself. Your
+over v0.2.28 (or 0.2.28+n32) and keeps your data folder; *About* says 0.2.28+n33; the next release installs over it by itself. Your
 farm; a phone or a second computer on the same network for step 3.
 1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
    **Preview**: the scene draws and turns when you drag. **Files ▾** now lists `vendor/three/` (three.js, put there by
@@ -39,9 +39,18 @@ farm; a phone or a second computer on the same network for step 3.
 4. A new project chat: *"un diaporama de 6 diapositives sur le cycle de l'eau pour ma classe de CM2"*. The Preview's
    size menu ▸ **Projector**: one slide fills it; → and ← move (click the slide first); **F** is full screen. Then the
    browser's print (from the shared address, or the page opened in a browser): one slide a page.
+5. Back in step 1's chat: *"make this scene work as a box in the Computer"*. The agent writes a second file (such as
+   `computer/scene.js`) and leaves the page alone. In the Computer: **＋ ▸ three.js scene**, **Edit code** on the box,
+   paste that file, press the box's ▶: the solar system draws; **▶ Live** turns it with the mouse (Esc gives it back).
+6. A new project chat: *"un capteur de température sur une carte Arduino, affiché dans le Computer"*. The agent writes
+   `temperature/temperature.ino` and a `README.md` with the wiring and the boxes to place. With a board at hand (an
+   Uno, or an ESP32): open the sketch in the Arduino IDE, Upload, check the Serial Monitor at 115200 (`{"temp":…}` lines),
+   close it, then in the Computer a **Receive** box (USB, *Choose the board…*) shows the lines. Without a board: read
+   the README and say whether a teacher could follow it.
 
-*Expect:* each as written, and no *Try to fix the errors* under either reply. Tell me how the scene and the deck look:
-the agent wrote both (the skills `threejs` and `slides`; RESULTS ▸ their benches).
+*Expect:* each as written, and no *Try to fix the errors* under the replies. Tell me how the scene and the deck look,
+and whether the box and the sketch did what step 5 and 6 say: the agent wrote them all (the skills `threejs`, `slides`,
+`computer-box` and `devices`; RESULTS ▸ their benches; no session has a board, so step 6's upload is the first).
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
@@ -63,7 +72,7 @@ farm-v0.0.62).
 
 ### T10 A skill off and on (1 min)
 *Needs:* v0.2.28 (or the test build n31.2); a project chat.
-1. Project panel ▸ **⋯** ▸ **Skills…**: the skills that come with LlmOnLan (four on v0.2.28; six, with `threejs` and `slides`, from the next client), each with what it is for.
+1. Project panel ▸ **⋯** ▸ **Skills…**: the skills that come with LlmOnLan (four on v0.2.28; eight, with `threejs`, `slides`, `computer-box` and `devices`, from the next client), each with what it is for.
 2. Untick `shader-art`. Ask for *"a shader background"*. Then tick it again.
 
 *Expect:* 1: the list and its switches; 2: *"shader-art is off"*, and the agent still answers (without that skill's
