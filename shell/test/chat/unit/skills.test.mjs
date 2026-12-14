@@ -13,8 +13,25 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 export default (test) => {
   const names = fs.readdirSync(SKILLS).filter((n) => fs.statSync(path.join(SKILLS, n)).isDirectory());
 
-  test('the bundled ones are the six the docs name', () => {
-    assert.deepEqual(names.sort(), ['agent-page', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']);
+  test('the bundled ones are the seven the docs name', () => {
+    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']);
+  });
+
+  // computer-box teaches the Computer's MCP tools and box keys by name: each must be one the app has, or the agent
+  // calls a tool that is not there (the drawing itself is the harness's k43).
+  test('computer-box names only the MCP tools and box types the Computer has', async () => {
+    const md = fs.readFileSync(path.join(SKILLS, 'computer-box', 'SKILL.md'), 'utf8');
+    const mcp = fs.readFileSync(path.join(SKILLS, '..', '..', 'src', 'main', 'mcp.ts'), 'utf8');
+    const tools = new Set([...mcp.slice(mcp.indexOf('export const TOOLS')).matchAll(/\{ name: '(\w+)'/g)].map((m) => m[1]));
+    const named = [...md.matchAll(/`(\w+_\w+)`/g)].map((m) => m[1]).filter((n) => /^(list|open|new|read|add|connect|set|run)_/.test(n));
+    assert.ok(named.length >= 8, `the tools it names: ${named}`);
+    for (const n of named) assert.ok(tools.has(n), `${n} is not one of the Computer's MCP tools (${[...tools]})`);
+    const { EXAMPLES } = await import('../../../renderer/chat/computer/examples/index.mjs');
+    const keys = new Set(EXAMPLES.map((e) => e.key));
+    const step = md.slice(md.indexOf('`add_box`'), md.indexOf('`connect_boxes`'));
+    const types = [...step.matchAll(/`([a-z][\w-]*)`/g)].map((m) => m[1]).filter((k) => !['add_box', 'type', 'list_box_types'].includes(k));
+    assert.ok(types.length >= 8, `the types it names: ${types}`);
+    for (const k of types) assert.ok(keys.has(k), `${k} is not a box type list_box_types gives`);
   });
 
   for (const name of names) {
