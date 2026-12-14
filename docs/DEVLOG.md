@@ -76,8 +76,11 @@ The live farm was 0.0.63, vLLM, Qwen3.6, 0 clients.
   - B2 ready 11.9 s after the quit;
   - the A5 kill, about 1 s lost;
   - A28's repair.
-- Found in the check itself: its `version` reads the checkout's `package.json` (`0.2.28`), not the build's
-  (`0.2.28+n33`). It reports wrong, it changes nothing.
+- Found in the check itself: its `version` read the checkout's `package.json` (`0.2.28`), not the build's
+  (`0.2.28+n33`). **Fixed** (`packedVersion`: the build's own `resources/app.asar`, read with the standard library; the
+  checkout's version and a note when unreadable). The check run again at 09:41: `version` `0.2.28+n33`, `errors`
+  empty, ready 17.3 s. One note: the A5 kill lost about 1.5 s of the reply, past the archive's "~1 s" (1.0 s on the
+  first run). The note is not an error; the next run will show whether it is variance.
 - `REH_SIDECAR` needs a Windows path: `mklink /J` refused a `C:/…` one.
 - **The class rehearsal** (09:28–09:32; my copy of the Farm app's Ollama 0.40.21 on 11500, `qwen3:0.6b` pulled into
   scratch): **0 farm moves, no *keeps exiting*, `sealHeard` 0**.

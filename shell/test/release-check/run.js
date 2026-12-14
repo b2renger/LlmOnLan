@@ -57,6 +57,18 @@ c.execute('update alembic_version set version_num = ?', (down,)); c.commit(); c.
 print(head + ' -> ' + down)
 `;
 const EXE = path.resolve(SHELL, arg('--exe', 'dist/win-unpacked/LlmOnLan.exe'));
+// The version of the build under test, read from its own resources/app.asar (session n° 33: `version` read the
+// checkout's package.json, 0.2.28, while the test build said 0.2.28+n33). An asar is a JSON header after 16 bytes (its
+// length at 12), then the files; a file's offset counts from the end of the header (8 + the size at 4). null when unread.
+function packedVersion(exe) {
+    try {
+        const buf = fs.readFileSync(path.join(path.dirname(exe), 'resources', 'app.asar'));
+        const header = JSON.parse(buf.toString('utf8', 16, 16 + buf.readUInt32LE(12)));
+        const f = header.files['package.json'];
+        const at = 8 + buf.readUInt32LE(4) + Number(f.offset);
+        return JSON.parse(buf.toString('utf8', at, at + f.size)).version;
+    } catch { return null; }
+}
 const CDP = Number(arg('--cdp', '9371'));
 const KEEP = process.argv.includes('--keep');
 const SIDECAR = process.env.REH_SIDECAR;
@@ -177,7 +189,8 @@ async function main() {
     // A failed spawn is an 'error' event, or on Windows a throw (EFTYPE, seen 2026-12-05): either way the teardown
     // below must run, the junction already made. Both happen inside the try.
     const onSpawnError = (e) => { out += `[release-check] the client did not start: ${e.message}\n`; };
-    const result = { version: require(path.join(SHELL, 'package.json')).version, windowS: null, owuiReadyS: null, owuiHealth: null, owuiModels: null, owuiChat: null, owuiDocChat: null, chatS: null, chatText: null, computerS: null, computerOk: null, agentS: null, agentFile: null, errors: [], notes: [] };
+    const result = { version: packedVersion(EXE), windowS: null, owuiReadyS: null, owuiHealth: null, owuiModels: null, owuiChat: null, owuiDocChat: null, chatS: null, chatText: null, computerS: null, computerOk: null, agentS: null, agentFile: null, errors: [], notes: [] };
+    if (!result.version) { result.version = require(path.join(SHELL, 'package.json')).version; result.notes.push(`the build's version was not read from its app.asar; ${result.version} is the checkout's`); }
     let cdp = null;
     try {
         execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
