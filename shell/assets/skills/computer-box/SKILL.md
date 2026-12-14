@@ -72,7 +72,8 @@ animate();
 - **A p5 sketch → a `p5` box:** global mode with `setup()` and `draw()`, `createCanvas(windowWidth, windowHeight)`;
   no `loadImage` or `loadFont` of a file.
 - **Markup → an `svg` box** (one `<svg>` with a `viewBox`), or an **`html` box**: a fragment, its CSS in one `<style>`,
-  no `<script>`, no link to a file or the internet. It is drawn as a picture; what moves belongs in `p5` or `three`.
+  no link to a file or the internet. It is drawn as a picture: its `<script>`s run only when the person sets the box
+  **Live**. What moves belongs in `p5` or `three`.
 - **A sum, a sort, a choice → a `code` box:** the body of `(inputs) => value`. `inputs.in` is an array, one entry per
   arrow in arrival order; end with `return`.
 
