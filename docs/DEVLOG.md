@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-14 (10:58–11:10, session n° 33 by day) — Twelve docs read against the code (tonight's fallback, done by day)
+## 2026-12-14 (10:58–11:14, session n° 33 by day) — Twelve docs read against the code (tonight's fallback, done by day), then the panel, the in-app numbers and four more READMEs
 
 Docs only, the approved-in-advance kind; no shipped client file touched (`git diff 68fc622 HEAD -- shell/src
 shell/renderer shell/assets` stays empty). Each claim was compared with the code, the CI files or a running thing; a
@@ -51,6 +51,21 @@ doc with nothing to change is listed so the next check skips it.
 - **The Farm app's wizard and Settings drawer** (`farm-app/renderer/index.html`, `app.js`): true (the install's
   phases and sizes as `installer.ts` has them, the Mac's 32 GB warning, *Ollama's people served at once take effect
   after a farm restart*: `setSlots` answers `needsFarmRestart`; vLLM's about 2 minutes).
+- **The farm panel's figures** (`farm/src/admin/index.html`): true (an idle seat frees after 900 s by default,
+  `config.js`; document search's 1.2 GB; the SVG tracer's 6.7 GB download and 10 GB; vLLM's about 2 minutes).
+- **Every number in the client's English strings** (`renderer/chat/strings/*.en.mjs`, 47 files) against its constant:
+  true (the Code box's 5 s `CODE_TIMEOUT_MS`, the debug log's 25 MB, 262,144 and 32,768 tokens `ctx/budget.mjs`, a graph
+  file's 8 MB, Fetch's 1 MB and 15 s `io.ts`, Trace's 20 MB, a wait's 0.1–3600 s, a project file's 2 MB, the tour's
+  2 minutes). Nothing to queue for after the release.
+- **`docs/examples/arduino/README.md`** (the protocol the `devices` skill teaches): true against both sketches and the
+  labels (`boardChoose` *Choose the board…*, the two templates, the bus plugin's name).
+- **`shell/renderer/chat/sandbox/lib/README.md`:** true to the byte (2,096,312 bytes of library text, 27,384 of
+  licences; r160, p5 1.11.13, matter 0.20.0, d3 7.9.0 read in the files); its *not wired yet* still holds (no caller
+  of `createSandbox` passes `libSource`, no About lists the libraries): the owner's open licence item, unchanged.
+- **`docs/spike/README.md`:** true (all 17 flags in `spike_bench.py`, `--warmup-burst` 32, the long profile's 32,000
+  tokens, every script it names).
+- **Not a flake:** today's `r1-a-chat` miss (*"red"* for a banana) came from running r1 on `qwen3:0.6b`, which the
+  file's header rules out (*one vision model on Ollama*); the DEVLOG entry of 10:28 says so.
 - **Not checked:** `docs/BEFORE_TUESDAY.md` (a dated record of the 17 November tests, by its own first line).
 
 ## 2026-12-14 (10:45–10:51, session n° 33 by day) — The farm's contract for Ollama's perf; the banner of a private farm
