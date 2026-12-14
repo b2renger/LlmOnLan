@@ -81,8 +81,10 @@ integrator uses slot 0.
 ## 2. Commands
 
 ```bash
-# unit tests (Node >= 22) — the mock's own tests are "mock". Fourteen suites test the compiled main process
+# unit tests (Node >= 22) — the mock's own tests are "mock". Fifteen suites test the compiled main process
 # (build/main): run `npm --prefix shell run build` first (farm-contract also needs `npm ci` in farm/)
+npm --prefix shell run test:chat             # THE gate: build, then chat-unit and chat-lint on Electron's own Node
+                                             # (test/on-electron.js, ELECTRON_NODE_TESTS_PLAN; judge by the exit code)
 node shell/test/chat-unit.js                 # every shell/test/chat/unit/*.test.mjs
 node shell/test/chat-unit.js mock md         # only files whose name contains "mock" or "md"
 node shell/test/unit.js                      # the existing app.js tests, must stay green
