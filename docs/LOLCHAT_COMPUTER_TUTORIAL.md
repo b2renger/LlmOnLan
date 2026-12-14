@@ -11,7 +11,7 @@ graph you make is saved on this computer, in the Computer's own library — whic
 folder (Preferences (⚙) ▸ **Data location**) with the pictures, PDFs and sounds in its boxes and the files
 its File boxes write, so moving that folder takes all of it along.
 
-> Kept in step with the app (last: the ComfyQ prompts, 2026-11-02). The design, built and archived, is in
+> Kept in step with the app (last: the Trace box, the sketch's second try and Classify's item cap, 2026-12-14). The design, built and archived, is in
 > [COMPUTER_PLAN.md](archive/plans/COMPUTER_PLAN.md); [COMPUTER_STATUS.md](archive/COMPUTER_STATUS.md) is a dated
 > report up to 12 Oct.
 
@@ -243,6 +243,12 @@ The same pairs exist for **p5.js sketch**, **three.js scene** and **HTML page**.
 the sandbox — no network, no access to your files — and come back as a picture of their first
 frame, until you press **▶ Live** (below). SVG and **Markdown view** draw directly, without the
 sandbox.
+
+**A p5.js sketch gets a second try** (since v0.2.27).
+- When the sketch a *Write a p5.js sketch* box wrote fails on its own code (an error at a line, or a draw that never
+  returns), the box gives the model its code and the error, and asks once more.
+- The box then says *asked once more*, with the first error.
+- That second ask counts as a generation, like any other. If its sketch fails too, the Preview says so.
 
 Two more boxes sit under *Show*. **Code** runs plain JavaScript in the sandbox on what arrives
 (`inputs.in` is an array; return text, a number, an array or an object). **Preview** is the box
@@ -693,7 +699,9 @@ question** reads your topics (and a look at the data) and answers with the quest
 Classify's **question** port. Classify then says what it asked. Its answers list the items it was unsure of under
 **check**, with their words, so a model can give a second opinion from Classify's answers alone — and never re-reads
 an item it was sure of. It answers all of them in one call, with a **confidence** for each (Laya in about a fifth of
-a second per item). It is not a generation and takes no seat. Laya is a fast *first pass*: on 104 real story
+a second per item). It is not a generation and takes no seat. One run sends at most the farm's own number of items (200 when the farm
+does not say): a longer list is refused before anything is sent (*Too many items for one call*), so split it
+first. Laya is a fast *first pass*: on 104 real story
 titles it got about 3 in 4 right; two thirds of them came above **Sure above** (0.6 by default), and 4 in 5
 of those were right. Every answer below the threshold is passed on as **unsure** for a thinking model or a
 person to check — but about one item in eight is confidently wrong (it likes to say *ai* about anything
@@ -713,6 +721,27 @@ model then chooses how to chart (which measure, which order, which topic to high
 many stories each one labelled, and the stories nobody was sure of are listed under it. Change the topics
 or the question and press **Run all**. Another website has another shape: add **＋ → Think → Write code**,
 say what to count, and wire it into the Count box's **code** port.
+
+### Redraw a picture as an SVG: the Trace box
+
+**＋ → Think → Trace** (since v0.2.25) redraws a picture as an SVG you can edit: shapes, colours and real text, in
+groups named by what they are.
+
+1. Wire an **Image** box into it: a drawing, a chart, a diagram, a plan, a logo, a worksheet, or a photo.
+2. Tell the box which kind of picture it is, and press **Run all**:
+   - **A drawing** comes back in a few seconds;
+   - **A photo** takes up to two minutes: the farm draws it more freely, so it does not get stuck.
+3. While it works, the box says how far the farm has got, and **Stop** stops it.
+
+What comes back is checked before it leaves the box (groups left open are closed, anything unsafe is removed), and
+goes on as an SVG:
+- an **SVG** Preview draws it;
+- a **File** box saves it (name the file `….svg`);
+- an Instruction can change it (*make the bars green*), since an SVG is text.
+
+It needs the farm's **SVG tracer** plugin, off by default: it takes about 10 GB of the farm's GPU, and the operator
+turns it on in the farm panel. The picture goes to the farm's tracer, and the farm keeps neither the picture nor the
+SVG.
 
 ---
 
