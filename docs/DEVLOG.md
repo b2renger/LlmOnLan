@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (11:36–11:37, session n° 33 by day) — `farm.md` read whole against the code: nothing false
+
+- **`docs/context/farm.md`, lines 1–455, each claim against the farm code** (tonight's fallback, done by day): true
+  throughout. Among the checks: Ollama's context rule (`resolveOllamaContext`, max(1 GB, 8 %)), `OCR_BESIDE`,
+  `learnVision`, `VISION_MODEL_RX`; llama.cpp b12774 on `cuda-13.5`, the refused flags, `DRAFT_*` 0.4 / 0.32 / 0.08;
+  vLLM 0.33.0, the seven built-ins, `DRAFT_RUNTIME_GIB` 5.5, `UNIFIED_UTIL` 0.01, the 9 / 1.5 / 2 / 10 GiB reserves,
+  the 5-minute second-crash window, `waitReady`'s 10 minutes, `DISK_KEEP_GB` 10, the two 503 codes, the request cap
+  (`maxNumSeqsAuto`: 48 → 128, 80 → 256); the gate (900 s, `lol_seats_full`, the 400 ms wrong-token wait); the panel
+  (`SUMMARY`, `engineClick`, `lolEngineOpen`, `PLUGIN_NOTES`, the 5-minute bar, the 5 s meter stall); the presets
+  (`GATE_FLOOR` 25, `AGENT_PROVEN`, `CODING`'s own LOL Vibe row at 10/15); storage and the plugins (4 waiting a
+  service, 200 pages and 100 MB, 499); the ports, `holdPort`; the config example against the schema's defaults; the
+  routing (least-busy, 3 retries, 1 fail, 60 s). A code comment, `llamacpp.js:39`, still says CUDA 13.4 zips; the code
+  and the doc say 13.5 (left: a dated comment).
+
 ## 2026-12-14 (11:33–11:35, session n° 33 by day) — `client.md` read whole against the code; MODEL_NAMES_PLAN's fallback case
 
 - **`docs/context/client.md`, lines 1–377, each claim against the code:** true but one. The coding agent's runtime
