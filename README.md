@@ -64,17 +64,17 @@ one of 2026-06 to 2026-08, is archived: [`docs/archive/plans/implementation_plan
 
 ## Status
 
-**Released — client `v0.2.16` (self‑updating, Open WebUI `0.11.4`) and Farm app `farm-v0.0.52` (manual update
-check), 2026-11-09, for a phase of human testing:** what to check, in order, is the ★ list of
-[`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
+**Released — client `v0.2.28` (self‑updating; Open WebUI `0.14.0` on a new install, while a laptop that updates keeps
+`0.13.3` until someone updates the chat engine in *About*) and Farm app `farm-v0.0.63` (manual update check),
+2026-12-10.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
 status in [`docs/context/status.md`](docs/context/status.md).
 
 *Chat + farm* — the farm serves **`gemma4:26b` on [Ollama](farm/README.md#backends--ollama-default-and-llamacpp)**
 by default, with **llama.cpp** (the speed pick for a few people) and **vLLM** (many people on a big NVIDIA GPU,
 installed and run by the farm) opt‑in from the panel; whichever serves sits behind a single load‑balanced LiteLLM
 endpoint. **Stable model aliases** mean the operator can swap the checkpoint
-underneath without breaking a single existing chat, and can **name the model users see** in the farm
-panel. The client is the bundled, unmodified **Open WebUI**, with a topbar switch between Open WebUI,
+underneath without breaking a single existing chat, and can **name the model** in the farm panel (the name a chat
+binds to; Open WebUI's menu shows the model behind it, since farm-v0.0.63). The client is the bundled, unmodified **Open WebUI**, with a topbar switch between Open WebUI,
 **LOL Vibe** (a Studio‑style chat straight to the farm, with an **IDE**: a coding agent — DeepSeek Harness on the
 farm's model — builds web projects you preview, version and push to GitHub; [guide](docs/LOLVIBE_IDE_GUIDE.md)) and
 the **Computer** (boxes wired into small programs that read data, see, hear, speak and drive boards and lights;
@@ -123,7 +123,7 @@ its own Python/Ollama runtime** on that first run (about 1.2 GB more on an NVIDI
 llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
 ([breakdown](docs/GETTING_STARTED.md#first-run-download-both-routes)); from then on the window IS the farm's
 **admin panel**. **It starts private to that computer**: turn on its Settings ▸ **Share compute with the
-network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Silicon (≥16 GB)**, and the
+network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Silicon** (32 GB or more: the wizard warns below that), and the
 **NVIDIA DGX Spark** (linux arm64). See [`farm-app/README.md`](farm-app/README.md).
 
 > **Serving a group?** The default farm (gemma4 on Ollama) answers **two requests at a time per box**
