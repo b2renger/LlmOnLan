@@ -1125,6 +1125,16 @@ is kept if all of these hold:
 **Kept by round 2's rule, and shipped as round 2.** What no session checked: a board. The sketches were type-checked
 against a stub, never compiled for an Uno or an ESP32, never uploaded.
 
+## The eight skills on the agent's five coding tasks (2026-12-14)
+
+`computer-box` and `devices` add two descriptions to every request of the coding agent. A skill that fires on an
+ordinary task can lead it off course. So the five tasks (`t1`–`t5`: a bug, a p5 slider, tests, a refactor, test-first)
+run 3 times each with the bundled folder as it ships (all eight), on production's Qwen3.6 through the same scratch farm.
+
+**The rule, written before the run:** it holds if `computer-box` and `devices` fire in none of the 15 runs. The
+passes are reported beside Qwen3.6's earlier sets. One set of 15 swings from 6 to 12 on this bench (memory
+*agent-bench-spread*; 32/45 both ways, 2026-12-06), so the pass count alone cannot show a small loss.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
