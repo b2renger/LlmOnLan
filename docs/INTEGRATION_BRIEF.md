@@ -11,7 +11,8 @@
 # LlmOnLan — Integration Brief
 
 > **A dated snapshot, plus the pin-bump notes.** The research is of 2026-06-29, on Open WebUI 0.10.1. The NOTEs
-> below record each pin bump since (0.10.2 on 2026-07-01, 0.11.4 on 2026-09-27) and what was checked again;
+> below record each pin bump since (0.10.2 on 2026-07-01, 0.11.4 on 2026-09-27, 0.13.3 on 2026-11-14, 0.14.0 on 2026-12-10)
+> and what was checked again;
 > [What to check again at each pin bump](#what-to-check-again-at-each-pin-bump) gathers those checks. The pin and the
 > env have moved since: the pin is `sidecar/OPENWEBUI_VERSION`, and the authoritative env list is
 > `shell/src/main/configBridge.ts`, summed up in [context/owui-contract.md](context/owui-contract.md) ▸ *Verified OWUI config surface*. Superseded: §2's
@@ -37,18 +38,18 @@ new pin's source and on one box:
   with the token;
 - `TOOL_SERVER_CONNECTIONS` still takes the Computer's `type: "mcp"` entry with `auth_type: "bearer"`;
 - Open WebUI still reads the model list only as its page loads (`app.js` `reloadIfFarmBack`);
-- `hfModelState` still matches the bundled huggingface_hub's local lookup (1.33 at 0.11.4) and the files MiniLM's
+- `hfModelState` still matches the bundled huggingface_hub's local lookup (1.33 at 0.11.4, 1.33.0 at 0.13.3 and 0.14.0) and the files MiniLM's
   loader reads;
 - the pinned dependencies the build substitutes (onnxruntime 1.23.2 for darwin-x64) still install;
 - a `DATA_DIR` of the old pin upgrades (its migrations run, a chat and a user setting survive);
-- `alembic.ini`'s `prepend_sys_path` (`..` at 0.13.3): its migrations put it first on `sys.path`, relative to the
+- `alembic.ini`'s `prepend_sys_path` (`..` at 0.13.3 and 0.14.0): its migrations put it first on `sys.path`, relative to the
   working folder, so `sidecar.ts` starts Open WebUI in `<userData>/logs`, whose parent is the client's own. A new
   relative entry needs that folder again (the release check plants an `h2.py` in the client's working folder's parent
   and fails if Open WebUI imports it);
 - whether `OPENAI_API_CONFIGS` / `OLLAMA_API_CONFIGS` are parsed from env (the shell sets neither; §2's note);
 - `RAG_SYSTEM_CONTEXT` still keeps an attached document in the system message, the same each turn:
   `bash docs/spike/runs/owui_doc_check.sh <the new pin's open-webui executable> <an empty folder>` prints `PASS` (about
-  40 s, no GPU; PASS on 0.13.3, 2026-11-20). A change in Open WebUI's middleware would otherwise undo it silently, and
+  40 s, no GPU; PASS on 0.13.3, 2026-11-20, and on 0.14.0, 2026-12-10). A change in Open WebUI's middleware would otherwise undo it silently, and
   the farm would read every document again at each question.
 
 ---

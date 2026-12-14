@@ -270,6 +270,8 @@ Everyday gates, all dependency-free (Node ≥ 22), none of which starts the app 
 
 ```bash
 npm run test:unit                        # app.js capacity helpers (test/unit.js)
+npm run test:chat                        # THE gate: build, then the two below on Electron's own Node
+                                         #   (test/on-electron.js, ELECTRON_NODE_TESTS_PLAN; judge by the exit code)
 node test/chat-unit.js                   # LOL Vibe + Computer suites, and the compiled main process
                                          #   (chat/unit/shell-main.test.mjs — run `npm run build` first)
 node test/chat-lint.js                   # static rules for renderer/chat/** (every string via t(), tokens only, …)
