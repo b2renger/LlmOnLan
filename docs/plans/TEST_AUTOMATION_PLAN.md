@@ -35,7 +35,7 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
 2. **The harness against a real farm (M). Started 2026-12-05:** `node test/chat-harness/run.js --real-farm` runs the
    scenarios marked `needsFarm: 'real'` against a scratch farm already listening on the slot's ports (slot 0: its
    `proxy.port` 4009, its `beacon.httpPort` 41987, beacon off), and no other run includes them. The first set,
-   `r1-real-farm.mjs`, 13 scenarios (a fan, A12, the Classify box, J21, a paste longer than the context, A3; added
+   `r1-real-farm.mjs`, 14 scenarios (a fan, A12, the Classify box, J21, a paste longer than the context, A3; added
    2026-12-14: the strip shows the farm's speed after a reply, OLLAMA_LOAD_SIGNALS_PLAN; added
    2026-12-07: *Read the news* with the farm's Laya, A8; a real model's three-file page in its Preview, A25 and A29;
    three templates to their end, A14's last line,
