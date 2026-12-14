@@ -1135,6 +1135,25 @@ run 3 times each with the bundled folder as it ships (all eight), on production'
 passes are reported beside Qwen3.6's earlier sets. One set of 15 swings from 6 to 12 on this bench (memory
 *agent-bench-spread*; 32/45 both ways, 2026-12-06), so the pass count alone cannot show a small loss.
 
+**The run** (09:43:06–09:47:53; 0 clients on the live farm): `computer-box` and `devices` fired in **none of the 15**;
+`ponytail` fired 5 times (on `t1` and `t3`, as before). **It holds.** Passed **7 of 15**:
+
+| Task | Passed |
+|---|---|
+| `t1` | 3/3 |
+| `t2` | 0/3 |
+| `t3` | 0/3 |
+| `t4` | 3/3 |
+| `t5` | 1/3 |
+
+That is the low end of the 6–12 range. Each failure is the model's own code, not a skill:
+- `t2`: the ball one frame from the centre after *Reset*, or a speed that does not scale. The same `t2` passed 6 of 6
+  earlier today in the `devices` runs, with the same eight skills.
+- `t3`: tests that fail on the real `slugify.js`.
+- `t5`: an assertion.
+
+A loss as small as the spread is not ruled out by one set.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
