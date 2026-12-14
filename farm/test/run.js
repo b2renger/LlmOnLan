@@ -2076,6 +2076,93 @@ test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open We
     }
 });
 
+test('reply meter (OLLAMA_LOAD_SIGNALS_PLAN): text events counted and timed, the reply\'s usage when it has one, the median of three, nothing under 20 events, and it never throws', () => {
+    let t = 0;
+    const m = seatsMod.createReplyMeter({ now: () => t });
+    const ev = (content) => `data: {"choices":[{"delta":{"content":${JSON.stringify(content)}}}]}\n\n`;
+    const feed = (r, events, stepMs, extra = '') => {
+        let all = '';
+        for (let i = 0; i < events; i++) all += ev(`w${i} `);
+        all += extra + 'data: [DONE]\n\n';
+        // Cut the stream at odd places: an event split across two chunks must count once.
+        for (let i = 0; i < all.length; i += 37) {
+            const piece = all.slice(i, i + 37);
+            if (piece.includes('w')) t += stepMs;
+            r.data(Buffer.from(piece));
+        }
+        r.end();
+    };
+    assert.equal(m.lastGenTokSec(), null, 'nothing measured yet');
+    const r1 = m.reply(); feed(r1, 10, 5); assert.equal(m.lastGenTokSec(), null, 'under 20 events: no rate');
+    const r2 = m.reply(); feed(r2, 41, 10); const one = m.lastGenTokSec();
+    assert.ok(one > 0, `a rate: ${one}`);
+    const r3 = m.reply(); feed(r3, 41, 10, 'data: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":81}}\n\n');
+    const r4 = m.reply(); feed(r4, 41, 1);   // one fast reply (a first one after a load runs fast)
+    const r5 = m.reply(); feed(r5, 41, 10);
+    // The last three: r3 counted by its usage (81 tokens over 41 events' time, about 2x), r4 fast (about 10x), r5 (1x).
+    // Their median is r3's: the usage path counts, and the fast one is not the number.
+    const med = m.lastGenTokSec();
+    assert.ok(med > one * 1.5 && med < one * 3, `the median of the last three is the usage-counted reply's: ${med} against ${one}`);
+    assert.ok(m.lastActiveTs() != null);
+    // An empty delta, a role chunk, and reasoning text: only text counts.
+    assert.equal(/"(?:content|reasoning_content|reasoning)":"(?!")/.test('{"delta":{"content":""}}'), false);
+    // Never throws, whatever arrives; a stream it does not understand is not measured.
+    const bad = seatsMod.createReplyMeter({ now: () => t });
+    const rb = bad.reply();
+    assert.doesNotThrow(() => { rb.data(null); rb.data(Buffer.alloc(70 * 1024, 120)); rb.data({ toString() { throw new Error('x'); } }); rb.end(); rb.end(); });
+    assert.equal(bad.lastGenTokSec(), null);
+    const off = seatsMod.createReplyMeter({ active: () => { throw new Error('x'); } });
+    assert.equal(off.active(), false, 'an active() that throws turns it off');
+});
+
+test('perf on Ollama (OLLAMA_LOAD_SIGNALS_PLAN): busy and waiting from the requests in flight against the slots', () => {
+    const p = perfMod.ollamaSample({ inFlight: [1, 2, 0], slots: 2, lastGenTokSec: 42.5, lastActiveTs: 7 });
+    assert.deepEqual([p.engine, p.busySlots, p.totalSlots, p.queued, p.lastGenTokSec, p.lastActiveTs], ['ollama', 2, 2, 1, 42.5, 7]);
+    assert.deepEqual([p.lastPromptTokSec, p.lastCacheHitRatio, p.kvUsed, p.genTokSec], [null, null, null, null], 'what Ollama cannot give stays null');
+    const q = perfMod.ollamaSample({ inFlight: [1], slots: 2 });
+    assert.deepEqual([q.busySlots, q.queued, q.lastGenTokSec], [1, 0, null]);
+    const none = perfMod.ollamaSample({});
+    assert.deepEqual([none.busySlots, none.queued, none.totalSlots], [0, 0, null]);
+});
+
+test('seat gate: the reply meter sits beside the pipe: a stream arrives byte for byte (a malformed one too), and its speed is measured', async () => {
+    const http = require('http');
+    let body = '';
+    for (let i = 0; i < 30; i++) body += `data: {"choices":[{"delta":{"content":"t${i} "}}]}\n\n`;
+    body += 'data: [DONE]\n\n';
+    const junk = Buffer.concat([Buffer.from('data: {"choices":[{"delta":{"content":"é'), Buffer.from([0xff, 0xfe, 0x00]), Buffer.alloc(80 * 1024, 97), Buffer.from('\n\n')]);
+    const upstream = http.createServer((req, res) => {
+        req.resume();
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        if (req.url.includes('junk')) return res.end(junk);
+        const parts = body.match(/[\s\S]{1,50}/g);
+        let i = 0;
+        const next = () => { if (i < parts.length) { res.write(parts[i++]); setTimeout(next, 3); } else res.end(); };
+        next();
+    });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    const seats = seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 900 });
+    const meter = seatsMod.createReplyMeter();
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, meter });
+    const post = (p) => new Promise((resolve, reject) => {
+        const req = http.request({ host: '127.0.0.1', port: gate.address().port, path: p, method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => {
+            const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => resolve(Buffer.concat(chunks)));
+        });
+        req.on('error', reject); req.end('{"stream":true}');
+    });
+    try {
+        const got = await post('/v1/chat/completions');
+        assert.equal(got.toString('utf8'), body, 'the client gets the stream as it came');
+        assert.ok(meter.lastGenTokSec() > 0, `the reply was measured: ${meter.lastGenTokSec()}`);
+        const gotJunk = await post('/v1/chat/completions?junk=1');
+        assert.ok(gotJunk.equals(junk), 'a malformed stream too, byte for byte');
+        assert.equal(seats.view().reduce((a, x) => a + x.inFlight, 0), 0, 'both released');
+    } finally {
+        gate.close();
+        upstream.close();
+    }
+});
+
 test('seats: a refusal says when the soonest IDLE seat frees; none when every seat is generating (plan 0.2)', () => {
     let t = 1000000;
     const s = seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 600, now: () => t });

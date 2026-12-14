@@ -277,8 +277,30 @@ function makeClockWatch() {
     };
 }
 
+// OLLAMA_LOAD_SIGNALS_PLAN (2026-12-14): `perf` for the Ollama engine, which has no /metrics. Busy and waiting come from
+// the seat gate's requests in flight (each seat's `inFlight`, seats.js `view()`) against the engine's slots: past them,
+// Ollama queues. The gate seats as many people as there are slots, so a queue forms only when one person sends two at
+// once (a chat and its title, LOL Vibe beside Open WebUI). The speed is the gate's reply meter (seats.js
+// createReplyMeter). What Ollama cannot give stays null. PURE.
+function ollamaSample({ inFlight = [], slots = 0, lastGenTokSec = null, lastActiveTs = null } = {}) {
+    const n = inFlight.reduce((a, x) => a + (Number(x) > 0 ? Number(x) : 0), 0);
+    const total = Number(slots) > 0 ? Number(slots) : 0;
+    return {
+        engine: 'ollama',
+        genTokSec: null,
+        lastGenTokSec,
+        lastPromptTokSec: null,
+        lastCacheHitRatio: null,
+        lastActiveTs,
+        busySlots: total ? Math.min(n, total) : n,
+        totalSlots: total || null,
+        queued: total ? Math.max(0, n - total) : 0,
+        kvUsed: null,
+    };
+}
+
 module.exports = {
-    parsePrometheus, metricsSample, sampleRates,
+    parsePrometheus, metricsSample, sampleRates, ollamaSample,
     vllmSample, metricsUrlFor, poolShortfall,
     fitBudget, KV_GB_PER_16K, OVERHEAD_GB, MARGIN_GB, DRAFT_FIXED_GB, DRAFT_GB_PER_SLOT, DRAFT_GB_PER_16K,
     shouldEvictOllama, makeClockWatch,

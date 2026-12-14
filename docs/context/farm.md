@@ -202,7 +202,11 @@
     with rollback; while another engine serves, Use this chooses and downloads what Serve with llama.cpp will serve,
     owner 2026-10-09); vLLM's checklist, Install, the model list, Start/Stop, the log, WSL's disk and the take-over
     offer; each engine's part of Model storage; and, in the serving one only (Apply writes to the engine that serves),
-    *People and context* and Performance (llama.cpp, a vLLM). The name users see (llama.cpp, vLLM) or per-model
+    *People and context* and Performance (llama.cpp, a vLLM, and, *not released yet* (OLLAMA_LOAD_SIGNALS_PLAN,
+    2026-12-14), Ollama: Ollama has no `/metrics`, so the seat gate measures it. `perf.js` `ollamaSample` gives busy and
+    waiting from the gate's requests in flight against the slots; `seats.js` `createReplyMeter` gives the speed. That
+    meter is a tap beside the reply's pipe that counts the stream's text events, or reads its `usage`, keeps no text,
+    and gives the median of the last three replies, none under 20 events). The name users see (llama.cpp, vLLM) or per-model
     **Rename** (Ollama); people served at once, the context window (Automatic on Ollama and llama.cpp; on vLLM the
     context is a number, and people at once and GPU memory for conversations are Automatic) and the farm
     password under ONE **Apply changes** (one restart; on vLLM a dry run first, and vLLM restarts only for a new

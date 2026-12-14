@@ -1217,7 +1217,14 @@ tokens, prefix-cache hits, tok/s **per person** while generating (generated toke
 inter-token-latency sum, so it means what llama.cpp's number means), **all together** (the generation
 counter over the window's wall clock) and, with a drafter, the share of draft tokens accepted. Its
 warnings are the KV pool against the declared seats and the Ollama model sharing the GPU — not the
-llama.cpp VRAM ones (a vLLM fills VRAM on purpose). Verify rather than trust the table: `nvidia-smi` after load, and `lol status`. A workshop where people
+llama.cpp VRAM ones (a vLLM fills VRAM on purpose). On **Ollama** (*not released yet*, [OLLAMA_LOAD_SIGNALS_PLAN](../docs/plans/OLLAMA_LOAD_SIGNALS_PLAN.md)),
+which has no `/metrics`, the seat gate measures it:
+- *Generating now* and *Waiting* come from the requests in flight against the slots;
+- tok/s while generating comes from a tap beside the reply's pipe. It counts the stream's text events (or reads its
+  `usage`) and keeps no text. The figure is the median of the last three replies; a reply under 20 events gives none.
+- Measured: 803 tok/s on `qwen3:0.6b` against Ollama's own 790.
+
+Verify rather than trust the table: `nvidia-smi` after load, and `lol status`. A workshop where people
 type in bursts is usually happier with `parallel: 2-4`; a single power user is better off with `1` and a
 big window.
 

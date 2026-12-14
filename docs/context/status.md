@@ -33,6 +33,10 @@
   the Computer's protocol (115200 baud, one JSON reading a line; on Wi-Fi the farm's message bus), and the Computer's
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
+- **Farm: speed, busy and waiting on the Ollama engine** (session n° 33, plans ▸ 3. Later D-F2,
+  [OLLAMA_LOAD_SIGNALS_PLAN](../plans/OLLAMA_LOAD_SIGNALS_PLAN.md)). The seat gate measures what Ollama's missing
+  `/metrics` would give: LOL Vibe's strip shows the speed, the connection pill the waiting count, the panel its
+  Performance. Ships with the next Farm app; the client is unchanged.
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

@@ -40,7 +40,7 @@ const { sendKey: sendBusKey } = require('../bus');
 const { farmId, pluginKey } = require('../identity');
 const { startSelfServer } = require('../selfServer');
 const { holdPort, answers: portAnswers } = require('../net');
-const { createSeats, createGateStats, startSeatGate } = require('../seats');
+const { createSeats, createGateStats, createReplyMeter, startSeatGate } = require('../seats');
 const {
     readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, isOllamaProcess,
 } = require('../proc');
@@ -181,8 +181,9 @@ function externalAlive(ex, timeoutMs = 4000) {
 // llama.cpp is read while its child runs. An external server is read while it
 // answers, and only when its /metrics is a vLLM's — anything else keeps perf null
 // as before (no card, capacity.busy/queued null). The vLLM the farm runs is read while it
-// is ready (`vllmReady`). `health` is liveHealth.
-function makePerfSampler(config, health, llamacppUp, vllmReady = () => false) {
+// is ready (`vllmReady`). `health` is liveHealth. Ollama has no /metrics: its perf comes from the seat gate
+// (OLLAMA_LOAD_SIGNALS_PLAN, `ollama` = { seats: () => the seats, meter: the gate's reply meter }).
+function makePerfSampler(config, health, llamacppUp, vllmReady = () => false, ollama = null) {
     let prev = null;
     const history = [];
     let last = { genTokSec: null, promptTokSec: null, cacheHitRatio: null, throughputTokSec: null, draftAcceptRatio: null, ts: null };
@@ -201,6 +202,15 @@ function makePerfSampler(config, health, llamacppUp, vllmReady = () => false) {
             if (!m) return health.perf;
             cur = perfMod.vllmSample(m, Date.now());
             if (!cur) { prev = null; return null; }   // it answers, but it is not a vLLM
+        } else if (engine === 'ollama' && ollama && ollama.meter) {
+            prev = null;
+            const s = ollama.seats();
+            return perfMod.ollamaSample({
+                inFlight: s ? s.view().map((x) => x.inFlight) : [],
+                slots: backendInfo(config, health).slots,
+                lastGenTokSec: ollama.meter.lastGenTokSec(),
+                lastActiveTs: ollama.meter.lastActiveTs(),
+            });
         } else { prev = null; return null; }
         const rates = perfMod.sampleRates(prev, cur);
         prev = cur;
@@ -1903,7 +1913,7 @@ async function run(args) {
         ollamaUnmanagedHosts: oll.unmanagedHosts || [],
         host: hw,                        // static GPU/VRAM/RAM/cores (detected at boot)
         gpu: await gpuLiveStats(),       // live GPU util + VRAM (refreshed below)
-        perf: null,                      // measured throughput (health timer, llama.cpp or vLLM engine)
+        perf: null,                      // measured throughput (health timer: llama.cpp, vLLM, or Ollama through the gate)
         // Boot outcome: llamacppChild exists iff the engine came up (fallback
         // cleared it). null = not the engine (Ollama mode / old farms). For the
         // external engine, `true` here — boot already probed it, and the health
@@ -1926,6 +1936,8 @@ async function run(args) {
     let seatGateServer = null;
     // What people met at the gate (counts only, this run only) — the panel's Clients card.
     const gateStats = seatGateOn ? createGateStats() : null;
+    // A reply's speed on the Ollama engine, which has no /metrics (OLLAMA_LOAD_SIGNALS_PLAN): measured at the gate.
+    const replyMeter = seatGateOn ? createReplyMeter({ active: () => engineOf(config) === 'ollama' }) : null;
     if (seatGateOn) {
         seats = createSeats({
             capacity: () => backendInfo(config, liveHealth).slots,
@@ -1948,6 +1960,7 @@ async function run(args) {
                         : { message: 'This farm\'s model is stopped for now. Try again later.', code: 'lol_engine_stopped', retryAfter: 60 };
                 },
                 stats: gateStats,
+                meter: replyMeter,
                 // VIBE_REDESIGN_PLAN A2: each served id's model, read at each list (a model switch shows at once).
                 names: () => Object.fromEntries(servedModels(config).filter((m) => m.underlying).map((m) => [m.id, String(m.underlying)])),
             });
@@ -2137,7 +2150,7 @@ async function run(args) {
     const hosts = config.ollama.hosts.map(ollama.normalizeHost);
 
     // Measured performance (llama.cpp, or a vLLM: the farm's own or an external one) — see makePerfSampler.
-    const perfSampler = makePerfSampler(config, liveHealth, () => !!llamacppChild, vllmReady);
+    const perfSampler = makePerfSampler(config, liveHealth, () => !!llamacppChild, vllmReady, replyMeter ? { seats: () => seats, meter: replyMeter } : null);
     // A GPU latched at a low clock (a DGX Spark after a unified-memory OOM) — the panel says so.
     const clockWatch = perfMod.makeClockWatch();
 

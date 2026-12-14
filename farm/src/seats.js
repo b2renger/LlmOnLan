@@ -285,7 +285,65 @@ function nameModels(body, names) {
     return changed ? JSON.stringify(j) : null;
 }
 
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null }) {
+// OLLAMA_LOAD_SIGNALS_PLAN (2026-12-14): the speed of a reply on an engine with no /metrics (Ollama), measured at the
+// gate. A tap BESIDE the pipe (the pipe is untouched) counts the stream's events that carry text and times them, first to
+// last; the stream's own usage.completion_tokens, when it has one, counts instead. It keeps no text: per reply, one
+// event's bytes at most while they pass, a count and two times, all dropped at its end; nothing is logged. Step 0 of the
+// plan: through LiteLLM on Ollama 0.40.21, one text event is one token (0.969–0.995 of the reply's own usage). The speed
+// is the median of the last three replies (the gate cannot see a model load, whose first reply runs fast), and a reply
+// of fewer than METER_MIN_EVENTS gives none. Every handler swallows its own errors: a chat never depends on it.
+const METER_MIN_EVENTS = 20;
+const METER_MAX_EVENT = 64 * 1024;   // a longer event is not a stream this understands: that reply is not measured
+const TEXT_EVENT = /"(?:content|reasoning_content|reasoning)":"(?!")/;
+const USAGE_TOKENS = /"completion_tokens":\s*(\d+)/;
+
+function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}) {
+    const rates = [];
+    let lastTs = null;
+    const record = (tokens, ms, at) => {
+        if (!(tokens >= METER_MIN_EVENTS) || !(ms > 0)) return;
+        rates.push(Math.round(((tokens - 1) / (ms / 1000)) * 10) / 10);
+        if (rates.length > keep) rates.shift();
+        lastTs = at;
+    };
+    return {
+        active: () => { try { return !!active(); } catch { return false; } },
+        /** One reply's listeners, attached beside the gate's pipe. */
+        reply() {
+            let carry = '', events = 0, first = 0, last = 0, usage = null, off = false;
+            return {
+                data(chunk) {
+                    if (off) return;
+                    try {
+                        carry += typeof chunk === 'string' ? chunk : chunk.toString('utf8');
+                        let i;
+                        while ((i = carry.indexOf('\n\n')) >= 0) {
+                            const ev = carry.slice(0, i);
+                            carry = carry.slice(i + 2);
+                            if (TEXT_EVENT.test(ev)) { const t = now(); if (!first) first = t; last = t; events += 1; }
+                            else { const m = USAGE_TOKENS.exec(ev); if (m) usage = Number(m[1]); }
+                        }
+                        if (carry.length > METER_MAX_EVENT) { off = true; carry = ''; }
+                    } catch { off = true; carry = ''; }
+                },
+                end() {
+                    try { if (!off) record(usage != null ? usage : events, last - first, now()); } catch { /* never the chat's problem */ }
+                    carry = '';
+                },
+            };
+        },
+        /** tok/s: the median of the last replies measured, or null. */
+        lastGenTokSec() {
+            if (!rates.length) return null;
+            const s = rates.slice().sort((a, b) => a - b);
+            const h = s.length >> 1;
+            return s.length % 2 ? s[h] : Math.round(((s[h - 1] + s[h]) / 2) * 10) / 10;
+        },
+        lastActiveTs: () => lastTs,
+    };
+}
+
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null }) {
     const server = http.createServer((req, res) => {
         const t0 = Date.now();
         const ip = (req.socket && req.socket.remoteAddress) || '';
@@ -390,6 +448,12 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                     firstByte = true;
                     if (/event-stream/i.test(ur.headers['content-type'] || '')) stats.firstByte(Date.now() - t0);
                 });
+                // A reply's speed on an engine with no /metrics (createReplyMeter): beside the pipe, never in it.
+                if (meter && meter.active() && /event-stream/i.test(ur.headers['content-type'] || '')) {
+                    const r = meter.reply();
+                    ur.on('data', r.data);
+                    ur.once('end', r.end);
+                }
             }
         });
         up.on('error', () => {
@@ -426,4 +490,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, startSeatGate, isGated, refusal, normIp, nameModels };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels };

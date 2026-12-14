@@ -1,6 +1,6 @@
 # OLLAMA_LOAD_SIGNALS_PLAN: speed, busy and queued for a farm on Ollama
 
-**Status: the how of an approved item.** It is plans ▸ 3. Later ▸ *The farm*: "load signals (busy, queued, perf) for
+**Status: built by day 2026-12-14 (n° 33), unreleased (the next Farm app).** First written as the how of an approved item. It is plans ▸ 3. Later ▸ *The farm*: "load signals (busy, queued, perf) for
 Ollama (D-F2)", from [LOLCHAT_DISCUSS](../archive/plans/LOLCHAT_DISCUSS.md) ▸ D-F2. Written 2026-12-14 by session
 n° 33, to be built by the next session that has no Qwen4 release to try.
 

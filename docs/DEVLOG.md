@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (10:28–10:45, session n° 33 by day) — Speed, busy and waiting on the Ollama engine (plans ▸ Later D-F2)
+
+**The how first:** [OLLAMA_LOAD_SIGNALS_PLAN](plans/OLLAMA_LOAD_SIGNALS_PLAN.md), from the `search` explorer's map,
+each fact checked.
+- On Ollama, `perf` was null (`up.js:204`). The two Sparks serve on Ollama, so LOL Vibe's strip, the pill's
+  *N waiting* and the panel's Performance were empty there.
+- **Step 0 was measured before the build** (a scratch Ollama 0.40.21 behind a scratch farm's LiteLLM, two models,
+  twelve replies). One streamed text event is one token: 0.969–0.995 of the reply's own `usage`. The speed timed at a
+  client of the gate is +0.4–3.3 % of Ollama's own, except a first reply after a load (+23 %).
+- So the speed is **the median of the last three replies**: the gate cannot see a load (the advisor's catch). A reply
+  under 20 events gives none.
+
+**Built:**
+- `seats.js` `createReplyMeter`: a tap BESIDE the gate's pipe. It counts text events (or reads `usage`), keeps no
+  text, and every handler swallows its own errors.
+- `perf.js` `ollamaSample`: busy `min(Σ inFlight, slots)`, waiting `max(0, Σ inFlight − slots)`.
+- `up.js`: the sampler's Ollama branch, and the meter on only while Ollama serves.
+- The panel shows its Performance in the Ollama section.
+
+**Checks:**
+- Three farm tests:
+  - the meter (split events, `usage`, the median, the floor, bad input);
+  - `ollamaSample`;
+  - the gate end to end, a stream and an 80 KB malformed one arriving byte for byte.
+  - Mutation-checked: the median replaced by the last rate, `usage` ignored, the queue at 0. Each fails its test.
+- **farm `npm test` 328 passed, 0 failed** (the Farm app's Node 24.23.0 on Electron 45.7.0).
+- **`nothing-kept.real.js` 39 passed, 0 failed** (one *not proven*, DuckDuckGo answering none of the web searches,
+  outside this change).
+- **A real run** (`qwen3:0.6b`): 803.5 tok/s after three chats, against Ollama's own ~790; three long replies at once
+  from one address showed 2 busy and **1 waiting**.
+- Not seen on a screen: the panel's block and LOL Vibe's strip. Their code reads the same fields as for vLLM.
+- The client is unchanged, so the test build 0.2.28+n33 holds. This ships with the next Farm app.
+
 ## 2026-12-14 (09:36–09:54, session n° 33 by day) — The guides and modules against the code; the skills on the coding tasks
 
 **Docs to the code** (approved in advance). LOLVIBE_IDE_GUIDE and GETTING_STARTED were read whole, and every quoted

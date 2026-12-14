@@ -438,8 +438,8 @@ function render(s) {
     g.gpuUtil != null ? `GPU <b>${g.gpuUtil}%</b>` : '',
   ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');   // one item each: a label stays with its value
   // In the section of the engine that serves. An external server shows it only once it has proven to be a vLLM; the
-  // farm's own vLLM always does.
-  const perfBlock = be.engine === 'llama.cpp' || be.engine === 'vllm' || (be.engine === 'external' && perf)
+  // farm's own vLLM always does; Ollama when its seat gate measures it (OLLAMA_LOAD_SIGNALS_PLAN).
+  const perfBlock = be.engine === 'llama.cpp' || be.engine === 'vllm' || ((be.engine === 'external' || be.engine === 'ollama') && perf)
     ? `<div class="subsec"><h2>Performance</h2>`
       + `<div class="perfnum">${perf && perf.lastGenTokSec != null ? perf.lastGenTokSec : '—'} <small>tok/s while generating${perf && perf.lastActiveTs ? '' : ' · no traffic measured yet'}</small></div>`
       + `<div class="health">${perfBits}</div>`
@@ -498,7 +498,7 @@ function render(s) {
     + `<div class="meta">an Ollama model name, e.g. <b>gemma4:12b</b> or <b>qwen3.8:14b</b> — downloaded to this box and offered to clients while Ollama is the engine</div></span>`
     + `<span class="badges"><input id="ol-id" type="text" placeholder="gemma4:12b" spellcheck="false" />`
     + `<button id="ol-pull"${jobRunning ? ' disabled' : ''}>Download</button></span></div>`
-    + (standby ? serveRow(s, 'ollama', jobRunning) : capacity);
+    + (standby ? serveRow(s, 'ollama', jobRunning) : capacity + perfBlock);
 
   // --- the engine sections, in a fixed order ----------------------------------------
   // Each holds everything about its engine; the serving one adds its people and context

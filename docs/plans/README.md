@@ -707,7 +707,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed
     up while Qwen3.6 served)~~ *built 2026-11-23 (night n° 14, unreleased): a bar that finished well leaves after 5 min, a
     failed one stays until the next job; a farm test;*
-  - load signals (busy, queued, perf) for Ollama (D-F2): **how written 2026-12-14** (n° 33), [OLLAMA_LOAD_SIGNALS_PLAN](OLLAMA_LOAD_SIGNALS_PLAN.md);
+  - load signals (busy, queued, perf) for Ollama (D-F2): **built by day 2026-12-14 (n° 33), unreleased** ([OLLAMA_LOAD_SIGNALS_PLAN](OLLAMA_LOAD_SIGNALS_PLAN.md)):
+    busy and waiting from the seat gate's requests in flight, the speed from a tap beside the reply's pipe (text
+    events, the median of three, no text kept), the panel's Performance on Ollama. Three farm tests, each
+    mutation-checked; farm 328 on Electron's Node; `nothing-kept.real.js` 39/0; a real run on a scratch Ollama:
+    803 tok/s, 2 busy and 1 waiting with three at once. Ships with the next Farm app;
   - ~~vision from Ollama's `/api/show` instead of the name pattern (D-F4);~~ **built night n° 17 (2026-11-26)**, unreleased;
   - per-host slots on a multi-host Ollama farm;
   - split `up.js` (5,300 lines);
