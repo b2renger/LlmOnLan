@@ -813,8 +813,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - So a name given with *Name users see* or *Rename* no longer shows there. Proved with the farm's own functions:
     `tutor` → `name: gemma4:26b`; `Studio Assistant` → `name: Qwen3.6 35B-A3B · NVFP4`. VIBE_REDESIGN_PLAN A2 meant to
     replace the bare `assistant`.
-  - **Proposed:** the gate names only an id the operator did not choose (the engine's default alias, `assistant`).
-    One condition in `nameModels`' caller and its farm test. **S**. Farm, the next Farm app.
+  - **Proposed ([MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)):** the gate names only an id the operator did not choose (the
+    engine's default alias, `assistant`): a pure `gateNames(config)` beside `servedModels`, one condition, one farm
+    test on five configs (its *today* column proved with the farm's own functions). **S**. Farm, the next Farm app.
   - Waits for the owner's answer (summary n° 33, question 5). Until then the docs say what happens.
 - **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at
   once, its process goes on until Chromium ends it). Pre-existing; a laptop's fan for 12 s per loop. Whether to end

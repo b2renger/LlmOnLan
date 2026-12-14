@@ -1,0 +1,52 @@
+# MODEL_NAMES_PLAN: a name the operator gave shows in Open WebUI's menu again
+
+**Status: proposed, waiting on the owner** (summary n° 33, question 5; plans ▸ 4). Written 2026-12-14 by session n° 33.
+Nothing is built.
+
+## Why
+
+Since farm-v0.0.63 the seat gate adds a `name` to each id of `GET /v1/models` and `GET /models` whose model behind it
+differs from the id (VIBE_REDESIGN_PLAN A2, approved 2026-12-09). Open WebUI 0.14.0 shows that `name` in its menu
+(`routers/openai.py:801`, `model.get('name', model_id)`). A2 meant to replace the bare `assistant` with *Qwen3.6
+35B-A3B · NVFP4*. It also hides every name an operator gave:
+
+| The farm | The id clients send | What Open WebUI's menu shows today |
+|---|---|---|
+| vLLM, not renamed | `assistant` | *Qwen3.6 35B-A3B · NVFP4* (A2's aim) |
+| vLLM, renamed *Studio Assistant* (`vllm.alias`, `vllm.js:557`) | `Studio Assistant` | *Qwen3.6 35B-A3B · NVFP4* |
+| Ollama, the default named *tutor* (`modelAlias`, or the model's own `alias`) | `tutor` | *gemma4:26b* |
+| Ollama, not named | `gemma4:26b` | *gemma4:26b* (no `name` added: the id is the model) |
+| llama.cpp, not renamed | `assistant` | the GGUF's name (A2's aim) |
+
+## The rule
+
+The gate names only an id the operator did not choose: the engine's default alias, `'assistant'`, the default of
+`llamacpp.alias`, `external.alias` and `vllm.alias` (`farm/src/config.js:188`, `:360`, `:519`). A name the operator
+typed is shown as typed. On Ollama no served id is ever the default alias (its ids are the model's own or a name the
+operator gave), so Ollama gets no names, as before farm-v0.0.63.
+
+An operator who types *assistant* gets the model's name, as today: the two cannot be told apart, and that is the case
+A2 was for.
+
+## The change (one condition, the farm only)
+
+- `farm/src/config.js`: `const DEFAULT_ALIAS = 'assistant'`, exported, used by the three schema defaults (one value
+  in one place).
+- `farm/src/snapshot.js`, beside `servedModels`: a pure `gateNames(config)` = the map the gate uses today
+  (`up.js:1965`, `servedModels(config).filter((m) => m.underlying)`), filtered on `m.id === DEFAULT_ALIAS`. Exported.
+- `farm/src/commands/up.js:1965`: `names: () => gateNames(config)`.
+- Nothing else: `nameModels` (`seats.js`), the snapshot's `models[].underlying` (LOL Vibe's chip, VIBE_REDESIGN_PLAN
+  A1) and the ids are unchanged. No client change, no Open WebUI change, no env, no REST call.
+
+## The test (farm `test/run.js`, one case)
+
+`gateNames` on five configs parsed by the farm's own schema: vLLM not renamed → `{assistant: <label>}`; vLLM renamed
+*Studio Assistant* → `{}`; Ollama with `modelAlias` *tutor* → `{}`; Ollama not named → `{}`; llama.cpp not renamed →
+`{assistant: <gguf name>}`. Mutation-checked: without the filter, the second and third fail.
+
+Then once on a scratch farm (the skill `lol-scratch-farm`, `external` on 127.0.0.1:8100 with the fake Ollama as its
+host): `GET /v1/models` with the alias left at `assistant`, then renamed, then the name read in Open WebUI 0.14.0's menu
+in the chat harness.
+
+**Size S. Farm. Ships with the next Farm app.** The docs that say what happens today (`farm/README.md` *The name users
+see*, `farm-app/README.md`, `docs/GETTING_STARTED.md`, `docs/context/farm.md`) change in the same commit.
