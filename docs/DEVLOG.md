@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (09:36–09:56, session n° 33 by day) — The guides and modules against the code; the skills on the coding tasks
+
+**Docs to the code** (approved in advance). LOLVIBE_IDE_GUIDE and GETTING_STARTED were read whole, and every quoted
+label, number and default looked up in the strings, the panel's HTML, the farm's config and the releases.
+- **Wrong, now corrected:**
+  - five features marked *in the next client after v0.2.27* had shipped in v0.2.28;
+  - the guide's first example asked for three.js from a CDN;
+  - Open WebUI's menu names the model behind `assistant` since farm-v0.0.63, and Open WebUI 0.14.0 takes that
+    `name` too (`routers/openai.py:801` in the released engine);
+  - an engine switch shows *Switching to vLLM…*, not *switching…*;
+  - the password kept through a farm's 502–504 shipped in v0.2.16, not *the next client release*;
+  - ten *not released yet* in the client, design and farm modules: each feature's newest commit was checked as an
+    ancestor of the v0.2.28 tag.
+- **Checked and true:** the farm builds published as pre-releases; both apps' asset names; the Settings, panel and
+  Blender labels; two seats on Ollama, 128k a person on vLLM, a seat freed after 15 minutes; the engine's download
+  sizes (Windows 760 MiB, Linux 1,075–1,207 MiB); the schedule's 5-minute floor; 10 loop rounds; 4 pictures a
+  message.
+- **Not checked:** where Open WebUI 0.14.0 shows its model menu on screen (the guide says the message box's bottom
+  right, for 0.13).
+
+**The eight skills on the five coding tasks** (RESULTS, its rule before the run):
+- `computer-box` and `devices` fired in none of 15 runs;
+- 7 of 15 passed, each failure the model's own code;
+- four skills against eight, 45 a side in ABBA order: see RESULTS.
+
 ## 2026-12-14 (08:33–09:07, session n° 33 by day) — The `computer-box` and `devices` skills (LOLVIBE_SKILLS_PLAN step 3)
 
 **The nights of 12, 13 and 14 December did not run.** Their cron prompts and the daily vLLM checks of 12 and 13
