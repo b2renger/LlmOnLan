@@ -34,7 +34,7 @@ address*, then **Add**.
 
 - **Open WebUI** (the chat): the first time, a *What's New* window opens: close it with **Okay, Let's Go!**. The model
   menu is in the message box, at the bottom right: it shows the class farm's model, e.g. **Qwen3.6 35B-A3B · NVFP4**
-  (if it says *Select a model*, click it and choose that model). Ask a question. Attach a PDF to your message and ask about it (up to about 160 pages of text).
+  (if it says *Select a model*, click it and choose that model). Ask a question. Attach a PDF to your message and ask about it (up to about **`<160 or 80>`** pages of text).
 - **LOL Vibe:** ask something. Ask for something long, then press **Stop**. Ask for *"a small website: a page with a
   button that changes the background colour"*: on the answer's `html` block press **Preview** and click the button
   (the page runs here, without the internet).
@@ -72,7 +72,7 @@ Open WebUI's model menu shows the model's name (*Qwen3.6 35B-A3B · NVFP4*), no 
 | `<farm> · not responding…` on the button | The laptop has not heard the farm for 12 s: Wi-Fi, or the farm restarting. | Check the Farm app shows the farm running; otherwise wait a minute. Do not restart the farm during the class unless nothing answers. |
 | *The sandbox could not start* (Computer) | The Computer's drawing sandbox did not start in time on that laptop. | Close and reopen the Computer; if it stays, restart the app. (The real app's Preview passed this the night of 14 November; Live mode was not checked yet.) |
 | Open WebUI says *Select a model* | The laptop first landed on another farm, then moved to the class farm: Open WebUI kept that farm's model, which the class farm does not have. | Click the model menu in the message box (bottom right), choose the class farm's model (once). |
-| A PDF fails, or the answer ignores its end | One chat holds about 128k tokens: roughly 160 pages of text. | Split the PDF, or ask about one part. |
+| A PDF fails, or the answer ignores its end | One chat holds the farm's context: roughly 160 pages of text at 128k, 80 at 64k (the panel's *Context per person*). | Split the PDF, or ask about one part. |
 | Creative coding or a Computer template is slow | *Think all* is ticked in the Computer's toolbar: the model thinks before writing (on Qwen3.6, alone on the farm: 24 s ticked, 11 s unticked; longer when the class shares it). | Untick it, or let it run and explore something else meanwhile. |
 | The first start is slow on many laptops | Each laptop downloads about 1 GB (the chat engine) from the internet at the same time. | Start the install first, while you present. |
 | Voice: *one recording at a time from this computer* | Speech allows one recording at a time per network address. Only matters if your Wi-Fi hides the laptops behind one address. | One student speaks at a time. |
