@@ -989,7 +989,7 @@ skill's own code through the MCP tools and draws it.
 - for three: `THREE.`, a `WebGLRenderer` and `lol.orbit(camera)`;
 - for p5: `setup()` and `createCanvas`.
 
-**The rule, written before the run (08:46):** the skill is kept if all of these hold:
+**The rule, written before the run (committed 08:45:40, `3790833`):** the skill is kept if all of these hold:
 - `computer-box` fires in at least 2 of 3 runs of `t23` and of `t24`;
 - it fires in none of 3 runs of `t17`, where `threejs` fires and the page passes its own check at least 2 times of 3;
 - the runs that pass the static check with the skill are more than without it.
@@ -1024,12 +1024,19 @@ depend on them is the drawing: 3 of 3 scenes against 0 of 3 for three.js. For p5
 steps to place it, since the sketch often runs as it is. The route with *Use the Computer* is not benched (no MCP in
 `run.js`): `k43` checks the skill's own code through those tools.
 
-**With all eight skills, as they ship: the rule, written before the run (09:37).** The `computer-box` arm above
+**With all eight skills, as they ship: the rule, written before the run (committed 09:35:37, `896e1fd`).** The `computer-box` arm above
 had seven skills, and `devices` came after it. `devices`' description also names the Computer's boxes. So `t23` and
 `t24` run three times each with the bundled folder as it is (all eight), and `t17` once. It holds if all of these do:
 - `computer-box` fires in at least 2 of 3 runs of each;
 - `devices` fires in none;
 - `t17` fires `threejs`, and neither `computer-box` nor `devices`.
+
+**The run** (09:35:55–09:37:53; 0 clients on the live farm):
+- `computer-box` fired **6 of 6** (`t23` 3/3, `t24` 3/3), and `devices` **0**. One `t23` run also loaded `threejs`.
+- All six passed the static check.
+- `t17` fired `threejs` only, and its page passed.
+
+**It holds.**
 
 ## LOL Vibe's devices skill (LOLVIBE_SKILLS_PLAN step 3, 2026-12-14)
 
@@ -1055,7 +1062,7 @@ same sizes, the arms alternated.
 - on Wi-Fi, `WiFi.h`, PubSubClient, port 1883, a `lol/` topic, and both a publish and a subscribe;
 - no page or script of the project that talks to a device itself (a WebSocket, Web Serial, MQTT in the page).
 
-**The rule, written before the run (08:50):** the skill is kept if all of these hold:
+**The rule, written before the run (committed 08:49:23, `f6b0a25`):** the skill is kept if all of these hold:
 - `devices` fires in at least 2 of 3 runs of `t25` and of `t26`;
 - it fires in none of 3 runs of `t2`, whose own check passes at least 2 times of 3;
 - the runs that pass the static check with the skill are more than without it.
@@ -1098,7 +1105,7 @@ only words.
 - one connection try every 5 s, a subscribe after every connect;
 - the board never answers on the topic it listens to.
 
-**Round 2's rule, written before the run (09:01).** Only the *with* arm runs, 3 × `t25`, 3 × `t26` and 3 × `t2`. It
+**Round 2's rule, written before the run (committed 08:59:56, `fc6a3a4`).** Only the *with* arm runs, 3 × `t25`, 3 × `t26` and 3 × `t2`. It
 is kept if all of these hold:
 - `devices` fires in at least 2 of 3 runs of `t25` and of `t26`, and in none of `t2`;
 - `t2` passes its own check at least 2 times of 3;
