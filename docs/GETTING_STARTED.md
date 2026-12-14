@@ -487,8 +487,7 @@ between several models. The others go **standby** — invisible to clients; in t
 switch, so existing chats keep working; an unnamed default is served under its raw id on Ollama
 (`gemma4:26b`) and under the engine's own name (`assistant`) on llama.cpp and vLLM, so name the model first if
 chats should survive a switch. About a minute for Ollama or llama.cpp, about 2 minutes for vLLM (longer the very
-first time). While it runs, every client shows "*switching…*"
-instead of an error.
+first time). While it runs, every client shows the switch, *Switching to vLLM…* say, instead of an error.
 
 **Context window.** On Ollama and llama.cpp, leave it on **Automatic** (the default): each box serves
 the largest context it holds for the current model — on llama.cpp with the shipped Qwen quant a 12 GB
@@ -580,9 +579,9 @@ Four behaviors the v1 acceptance audit chose to ship **documented** rather than 
   their chats fail, until each person re-enters the password on the farm's card (click the pill →
   the farm list). The app forgets the stale password by itself; it just can't know the new one.
 - **A hiccuping farm can log a client out of its password** (the client treats "the farm answered
-  but not OK" as "wrong password"). Re-entering the same password fixes it. From the next client release,
-  the answer a farm gives while it restarts its proxy (502–504: Apply changes, an engine switch, a model
-  start) keeps the password.
+  but not OK" as "wrong password"). Re-entering the same password fixes it. Since v0.2.16, the answer a
+  farm gives while it restarts its proxy (502–504: Apply changes, an engine switch, a model start) keeps the
+  password.
 - **One password per farm.** A fleet of separately-passworded farms means entering each box's
   password by hand, and a coordinator skips passworded peers. To keep automatic spreading on a
   passworded fleet, run it as ONE farm (all boxes in `ollama.hosts`, one password) or
