@@ -1054,8 +1054,9 @@ same sizes, the arms alternated.
 - the runs that pass the static check with the skill are more than without it.
 
 **Round 1** (08:53–08:58; 0 clients on the live farm before and after; 8–45 s a task).
-- A second measure, after the run: **a type check.** Each sketch went through g++ in WSL (`-fsyntax-only`) against
-  a stub of the Arduino, WiFi and PubSubClient APIs. The stub is built to refuse what the real cores refuse: no
+- A second measure, after the run: **a type check** (`docs/spike/ide/tasks/_checks/arduino/typecheck.sh`, its stub
+  headers beside it). Each sketch went through g++ in WSL (`-fsyntax-only`) against a stub of the Arduino, WiFi and
+  PubSubClient APIs. The stub is built to refuse what the real cores refuse: no
   `String` passed as a `const char*`, no `const char*` + `const char*`. Our own `lol_serial` and `lol_mqtt` pass it.
 - It is not a board compile: Arduino's own compiler is not installed here, and fetching it needs the owner's yes.
 - A sketch that needs a library the stub lacks is not judged.
