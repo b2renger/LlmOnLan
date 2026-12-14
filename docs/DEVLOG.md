@@ -9,6 +9,47 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (10:58–11:10, session n° 33 by day) — Twelve docs read against the code (tonight's fallback, done by day)
+
+Docs only, the approved-in-advance kind; no shipped client file touched (`git diff 68fc622 HEAD -- shell/src
+shell/renderer shell/assets` stays empty). Each claim was compared with the code, the CI files or a running thing; a
+doc with nothing to change is listed so the next check skips it.
+
+- **`shell/README.md`:** every env name and value against `configBridge.ts` (the batch sizes, `sk-lol-none`,
+  `RAG_TOP_K=8`, 24576, 12000, 41995, `WHISPER_MODEL=base`, the boot log's 1 MB and `.1`), every function it names,
+  the dev env defaults (`discovery.ts`), the scripts and test files, e2e's 150 tok/s and 45 s. One change: the Test
+  list now names `npm run test:chat`, the gate on Electron's Node (ELECTRON_NODE_TESTS_PLAN).
+- **`docs/INTEGRATION_BRIEF.md`:** its header listed two pin bumps of five: it now lists 0.13.3 (2026-11-14) and
+  0.14.0 (2026-12-10). The checklist's values read again in the released 0.14.0 sidecar (scratch `d1211`):
+  `prepend_sys_path = ..`, huggingface_hub 1.33.0, onnxruntime 1.26.0, `WHISPER_MODEL_DIR` unchanged, both
+  `*_API_CONFIGS` parsed from env; the doc check's 0.14.0 PASS (2026-12-10) added.
+- **`sidecar/README.md`:** true (the pin 0.14.0, `BUNDLE_REV` 2 copied into the build, `av<19` and the decode check,
+  `launcher.py`, `resolveSidecarCommand`, the brief's anchor).
+- **`docs/HOME_ASSISTANT.md`:** every number against `homeAssistant.ts` (30 a minute, 1 s, 20 s, 30 names a kind,
+  30 devices, 1–168 h, 240 points, 720 device-hours, 5 s, 8 MB, 24 h of calendar), the labels in `index.html` and
+  `app.js`, the lessons and templates. Two changes: the rig checks point at H1–H4 in the archive of 2026-12-04 (where
+  their steps went), and the person-only keys include `names` and `name` (`person-only.mjs`).
+- **`docs/context/discovery.md`, `overview.md`, `owui-contract.md`, `release.md`, `computer.md`:** true (the sweep's
+  60 s, 48, 1.5 s, 4096; 2 s, 12 s, 120 s, 60 s grace, 15 points; the Farm app's update order Python → pip → Ollama;
+  80 env names, the seven not set by the client being renderer constants or explanations; electron-builder.yml and the
+  CI matrix line for line; the release script's guards; 12 templates, 14 lessons).
+- **`docs/context/privacy.md`:** every fact holds (SearXNG's seven `keep_only` engines, 6 page reads, the 10 s ping,
+  `OLLAMA_NO_CLOUD=1`, 30 days for usage, sessions and attachments). Only a release marker was stale: the usage counts
+  are in v0.2.18 (`git show v0.2.18:…/usage.mjs`), not "not released yet". The marker alone changed; no line of the
+  boundary.
+- **`docs/CLASS_SHEETS.md`:** the students' sheet said the model menu reads *assistant*: since farm-v0.0.63 Open WebUI
+  shows the model behind it (the live farm's `/v1/models`: `assistant` named *Qwen3.6 35B-A3B · NVFP4*). The runner's
+  part now says what the PRO 6000 runs today (`/lol/self`: farm-v0.0.63, vLLM 0.33.0, 65,536 tokens, 48 seats: a chat
+  holds about 80 pages, not 160). Sizes checked against v0.2.28's assets (chat engine 0.76–0.80 GB on Windows and Mac,
+  coding agent 111–134 MB); every label found in the code or in Open WebUI 0.14.0's bundle (*Okay, Let's Go!*).
+- **`shell/test/chat/README.md`:** fifteen suites test the compiled main process (counted), not fourteen; the gate
+  named. The forbidden ports and the 31 scenario models match `mock/` both ways (`mock-laya` and `mock-svg-key` are a
+  service's model and key, not scenario models).
+- **Every relative link** in the live docs (not the archive, the DEVLOG, the summaries or the reviews) resolves; the
+  only misses are the XSS corpus's, on purpose. Anchors were not checked.
+- **Not checked:** `docs/BEFORE_TUESDAY.md` (a dated record of the 17 November tests, by its own first line), and the
+  Farm app's wizard text.
+
 ## 2026-12-14 (10:45–10:51, session n° 33 by day) — The farm's contract for Ollama's perf; the banner of a private farm
 
 - **Found by reading `farm/README.md`'s *Develop / test* against the change:**
