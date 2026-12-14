@@ -28,6 +28,19 @@ label, number and default looked up in the strings, the panel's HTML, the farm's
   message.
 - **Not checked:** where Open WebUI 0.14.0 shows its model menu on screen (the guide says the message box's bottom
   right, for 0.13).
+- **Then (10:20–10:28):**
+  - the Computer tutorial: the Trace box, the sketch's second try and Classify's cap added; its 395 bold labels looked
+    up in the app;
+  - the root README: the release, a Mac's 32 GB;
+  - the Farm app's README;
+  - `farm/README.md`'s config block (against the schema's real defaults, `ConfigSchema.parse({})`), its admin API table
+    (46 routes), *Presets* (`presets.js`), the password, the message bus (`bus.js`'s limits) and the capacity section's
+    thresholds (24,576 and 8 passages). Its other sections are left.
+- **Found on the way: a name given in the farm panel no longer shows in Open WebUI's menu** (since farm-v0.0.63, the
+  gate's `name` is the model behind the id). Proved with `servedModels` and `nameModels`:
+  - `tutor` → `gemma4:26b`;
+  - `Studio Assistant` → `Qwen3.6 35B-A3B · NVFP4`.
+  The docs now say so; the fix is the owner's question (plans ▸ 4).
 
 **The eight skills on the five coding tasks** (RESULTS, its rule before the run):
 - `computer-box` and `devices` fired in none of 15 runs;
