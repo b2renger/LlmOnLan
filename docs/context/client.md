@@ -191,7 +191,7 @@
   ends off. The LAN share never serves `refs/` (pasted pictures, marked screenshots), judged on the real path however
   the URL writes it (`fileServer`'s `lan`; review 2026-12-03 M2; v0.2.25): a page that shows one of those
   pictures shows it on this computer only. The agent is NOT in the installer: CI builds `dsh-runtime-<platform>-<arch>.tar.gz` (`shell/dsh/`:
-  a pinned Node + `npm ci` of a committed lockfile, 110–133 MB, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
+  a pinned Node + `npm ci` of a committed lockfile, 111–135 MB as v0.2.28 ships them, boot-tested; dry run: `build-dsh-runtime.yml`) and the panel's **Install the coding agent** fetches it
   into `<userData>/dsh-runtime`; in dev, `LOL_DSH_DIR` (+ `LOL_DSH_NODE` when that folder has no Node of its own)); and
   the **Computer** (next bullet). **LOL Vibe was named LOL Chat until 2026-09-27** (owner): only what a person
   reads changed; the code and the data keep the old name (`renderer/chat/`, `#lolchat`, the `lol-chat` IndexedDB,

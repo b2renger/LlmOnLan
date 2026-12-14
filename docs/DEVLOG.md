@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (11:33–11:49, session n° 33 by day) — `client.md` read whole against the code; MODEL_NAMES_PLAN's fallback case
+
+- **`docs/context/client.md`, lines 1–377, each claim against the code:** true but one. The coding agent's runtime
+  said 110–133 MB; v0.2.28's assets are 111.1–134.5 MB (`gh release view`): now *111–135 MB as v0.2.28 ships them*.
+  Checked among the rest: the Page panel's ≈ 700 ms (the editor's 250 ms + `RUN_PAUSE_MS` 450), `lol-chat` v2, Node
+  24.24.0 and dsh 0.1.7-rc.2, 4 pictures and 1536 px, 8 pictures or 40 MB a paste, the page check's 640 × 400, 4 s and
+  10 s, the schedule's 5 min, Qwen3.6's 24,576 a step, three.js r187's 2.35 MB (2,352,500 bytes) and its files,
+  `GOAL_ROUNDS` 10 and 16,384, the first start's 3 + 7 minutes, the quit's 4 s and 1.5 s, `mcpo==0.0.21`, the pill's
+  `· 2/3 free`, the eight skills and eight page-check cases, every scenario it names (`p2-strip` is a name inside
+  `p2-etiquette.mjs`), and the seven runtime file names (each built by the code). The *not released yet* on threejs,
+  slides, computer-box and devices is right (v0.2.29).
+- **MODEL_NAMES_PLAN:** its "on Ollama no served id is ever the default alias" was false: a farm whose vLLM cannot
+  start serves Ollama under `assistant` (`litellm.js` `engineFallback` → `fallbackNamePlan`, proved with the farm's
+  functions: `[{id:'assistant', underlying:'gemma4:26b'}]`). The rule names it, as A2 wants; the plan says so and its
+  test has that sixth case.
+
 ## 2026-12-14 (11:22–11:31, session n° 33 by day) — r1's 14 scenarios on production's Qwen3.6; the strip's check made strict
 
 - **The run:** a scratch farm in the session's folder (`farm-r1q`: slot 0's ports 4009/41987, beacon off, `external`
