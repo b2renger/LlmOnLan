@@ -29,6 +29,10 @@
   sketch rewritten as a Computer box in a second file; with *Use the Computer*, the graph built through the MCP tools.
   Harness `k43`, the skills test; kept by its bench (RESULTS: fired 6/6, never on a 3D page; its box files draw in the
   Computer 6/6, a three.js page 0/3 without it).
+- **The `devices` skill** (session n° 33, 2026-12-14; LOLVIBE_SKILLS_PLAN step 3): an Arduino or ESP32 sketch in
+  the Computer's protocol (115200 baud, one JSON reading a line; on Wi-Fi the farm's message bus), and the Computer's
+  Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
+  round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,
