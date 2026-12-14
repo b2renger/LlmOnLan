@@ -22,8 +22,10 @@ differs from the id (VIBE_REDESIGN_PLAN A2, approved 2026-12-09). Open WebUI 0.1
 
 The gate names only an id the operator did not choose: the engine's default alias, `'assistant'`, the default of
 `llamacpp.alias`, `external.alias` and `vllm.alias` (`farm/src/config.js:188`, `:360`, `:519`). A name the operator
-typed is shown as typed. On Ollama no served id is ever the default alias (its ids are the model's own or a name the
-operator gave), so Ollama gets no names, as before farm-v0.0.63.
+typed is shown as typed. On Ollama a served id is the model's own or a name the operator gave, so it gets no name, as
+before farm-v0.0.63, with one exception that the rule covers: when vLLM or llama.cpp cannot start, Ollama stands in
+under that engine's alias (`litellm.js` `engineFallback` → `fallbackNamePlan`, in memory: `modelAlias` =
+`assistant` when the operator named nothing), and that `assistant` is named with the model behind it, as A2 wants.
 
 An operator who types *assistant* gets the model's name, as today: the two cannot be told apart, and that is the case
 A2 was for.
@@ -40,9 +42,10 @@ A2 was for.
 
 ## The test (farm `test/run.js`, one case)
 
-`gateNames` on five configs parsed by the farm's own schema: vLLM not renamed → `{assistant: <label>}`; vLLM renamed
+`gateNames` on six configs parsed by the farm's own schema: vLLM not renamed → `{assistant: <label>}`; vLLM renamed
 *Studio Assistant* → `{}`; Ollama with `modelAlias` *tutor* → `{}`; Ollama not named → `{}`; llama.cpp not renamed →
-`{assistant: <gguf name>}`. Mutation-checked: without the filter, the second and third fail.
+`{assistant: <gguf name>}`; a vLLM farm fallen back to Ollama (`engineFallback(config, 'vllm')`) → `{assistant:
+'gemma4:26b'}`. Mutation-checked: without the filter, the second and third fail.
 
 Then once on a scratch farm (the skill `lol-scratch-farm`, `external` on 127.0.0.1:8100 with the fake Ollama as its
 host): `GET /v1/models` with the alias left at `assistant`, then renamed, then the name read in Open WebUI 0.14.0's menu
