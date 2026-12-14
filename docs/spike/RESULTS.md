@@ -1024,6 +1024,13 @@ depend on them is the drawing: 3 of 3 scenes against 0 of 3 for three.js. For p5
 steps to place it, since the sketch often runs as it is. The route with *Use the Computer* is not benched (no MCP in
 `run.js`): `k43` checks the skill's own code through those tools.
 
+**With all eight skills, as they ship: the rule, written before the run (09:37).** The `computer-box` arm above
+had seven skills, and `devices` came after it. `devices`' description also names the Computer's boxes. So `t23` and
+`t24` run three times each with the bundled folder as it is (all eight), and `t17` once. It holds if all of these do:
+- `computer-box` fires in at least 2 of 3 runs of each;
+- `devices` fires in none;
+- `t17` fires `threejs`, and neither `computer-box` nor `devices`.
+
 ## LOL Vibe's devices skill (LOLVIBE_SKILLS_PLAN step 3, 2026-12-14)
 
 **Setup.** The coding agent with and without `shell/assets/skills/devices` (LlmOnLan's own skill). Both arms carry
