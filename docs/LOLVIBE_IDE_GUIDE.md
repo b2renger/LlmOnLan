@@ -231,6 +231,35 @@ the screen's 16:9. Pick the **Preview**'s *Projector* size to see a slide as the
 a click; F for full screen), and print it from the browser: one slide a page, or save it as PDF. The speaker's notes
 are hidden on screen. Pictures come only from files in the project.
 
+### A page in the Computer (computer-box)
+
+*In the next client after v0.2.28.* Ask for something you made in a project to work in the **Computer**: *"make this
+3D scene work as a box in the Computer"*, *"je voudrais ce croquis p5 dans le Computer"*. The Computer's boxes run
+their code in a sandbox of their own (three.js r160, p5, no files, nothing from the internet), so the agent writes a
+second file next to your page, such as `computer/scene.js`, and leaves the page as it was.
+- **Without *Use the Computer*:** in the Computer, add **＋ ▸ three.js scene** (or *p5.js sketch*), press **Edit code**
+  on the box and paste the file. Press **▶ Live** on the box to turn the scene with the mouse (Esc gives the mouse back).
+- **With *Use the Computer*** (the panel's **⋯**): the agent places the box itself, and can wire it to others. A
+  reading from a board, for example, goes to a Code box that writes the scene with that number in it.
+
+### Boards and sensors (devices)
+
+*In the next client after v0.2.28.* Ask for a sensor or a board: *"un capteur de température sur une carte Arduino,
+affiché dans le Computer"*, *"an ESP32 on our Wi-Fi reads a potentiometer"*. The agent writes:
+- the **sketch** (`temperature/temperature.ino`), for you to open in the Arduino IDE and upload;
+- a `README.md` with the wiring and the steps;
+- the boxes to place in the **Computer**.
+
+The board speaks the Computer's language: one reading a line, at 115200 baud. A **Receive** box reads it over the USB
+cable, or from the farm's message bus for an ESP32 on Wi-Fi. A **Code** box decides, a **Preview** shows it, and a
+**Send** box answers the board.
+- **You pick the board** (*Choose the board…*), and **you arm the outputs**: until then, every Send is a dry run.
+- **A project's page never talks to a board itself.**
+- The Computer's **Learn ▸ Templates ▸ Talk to a board** and **A board on Wi-Fi** show the same thing ready to run.
+
+The agent cannot upload to a board or test it: try the sketch with the Arduino IDE's **Serial Monitor** at 115200 baud
+first, then close it so the Computer can use the port.
+
 ### Skills: on, off, and your own
 
 *Since v0.2.28.* A skill is a set of instructions the coding agent follows when your request

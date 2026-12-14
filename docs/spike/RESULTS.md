@@ -1097,6 +1097,19 @@ is kept if all of these hold:
 - the static check passes 6/6;
 - **the type check passes at least 2 of 3 `t26` sketches, and 3 of 3 `t25` sketches** (Uno and ESP32).
 
+**Round 2** (09:00–09:03; 0 clients on the live farm before and after; 11–31 s a task; a fresh data folder):
+
+| Fired (t25 / t26 / t2) | Static check | Type check (t25 Uno and ESP32 / t26 ESP32) | `t2`'s own check |
+|---|---|---|---|
+| 3/3 / 3/3 / **0/3** | **6/6** | **3/3 / 3/3** | 3/3 |
+
+- Each `t26` sketch publishes the reading on one topic and listens to `lol/<board>/led` on another; none answers on the
+  topic it listens to.
+- Each run wrote a `README.md` beside the sketch.
+
+**Kept by round 2's rule, and shipped as round 2.** What no session checked: a board. The sketches were type-checked
+against a stub, never compiled for an Uno or an ESP32, never uploaded.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a

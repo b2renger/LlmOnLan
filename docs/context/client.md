@@ -125,7 +125,16 @@
   `threejs-fundamentals`, both MIT: a 3D page imports three.js r187 through an import map to `./vendor/three/`, never a
   CDN, with the five addons there; the agent never reads `vendor/three`; harness `k41` runs its first scene) and **slides**
   (`assets/skills/slides`, LlmOnLan's own: a deck in one `index.html`, 16:9 slides one at a time, arrows, click, F for full
-  screen, hidden notes, a print style one slide a page; harness `k42` runs its deck). Every bundled `SKILL.md` is at most 10 KB, named
+  screen, hidden notes, a print style one slide a page; harness `k42` runs its deck), and, *not released yet* (LOLVIBE_SKILLS_PLAN
+  step 3, both LlmOnLan's own), **computer-box** (`assets/skills/computer-box`: a page, a three.js scene or a p5 sketch
+  rewritten for a Computer Preview box in a second file, the page left as it was: r160's global `THREE`,
+  `lol.orbit(camera)`, no `import`, no file, nothing from the internet; a reading reaches a scene through a Code box
+  that writes the scene's code with the number in it; with *Use the Computer*, the graph built through the MCP tools;
+  harness `k43` draws the skill's own code through those tools) and **devices** (`assets/skills/devices`: an Arduino
+  or ESP32 sketch in the protocol of `docs/examples/arduino`, 115200 baud, one JSON reading a line, one-line commands,
+  or the farm's message bus on Wi-Fi; the Computer's Receive, Code, Preview and Send boxes read it, show it and answer
+  it; a project's page never talks to a board itself, the plan's rule 5; its sketch type-checked with g++ against an
+  Arduino stub, never compiled for a board here). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
