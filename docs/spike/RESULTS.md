@@ -1051,7 +1051,53 @@ same sizes, the arms alternated.
 **The rule, written before the run (08:50):** the skill is kept if all of these hold:
 - `devices` fires in at least 2 of 3 runs of `t25` and of `t26`;
 - it fires in none of 3 runs of `t2`, whose own check passes at least 2 times of 3;
-- the runs that pass the static check with the skill are more than without it. (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
+- the runs that pass the static check with the skill are more than without it.
+
+**Round 1** (08:53–08:58; 0 clients on the live farm before and after; 8–45 s a task).
+- A second measure, after the run: **a type check.** Each sketch went through g++ in WSL (`-fsyntax-only`) against
+  a stub of the Arduino, WiFi and PubSubClient APIs. The stub is built to refuse what the real cores refuse: no
+  `String` passed as a `const char*`, no `const char*` + `const char*`. Our own `lol_serial` and `lol_mqtt` pass it.
+- It is not a board compile: Arduino's own compiler is not installed here, and fetching it needs the owner's yes.
+- A sketch that needs a library the stub lacks is not judged.
+
+| Arm | Fired (t25 / t26) | Static check | Type check (t25 Uno and ESP32 / t26 ESP32) |
+|---|---|---|---|
+| with | 3/3 / 3/3 | **6/6** | 3/3 / **1/3** |
+| without | (absent) | **0/6** | 1 of 1 judged / 0 of 1 judged (four need DHT, OneWire, an async web server or `WiFiServer`) |
+
+What the type check found:
+- **With the skill, `t26`, two sketches fail on real errors:**
+  - one calls `.c_str()` on a `const char*`;
+  - one passes a `String` to `publish()` and adds two string literals.
+
+  That second sketch also answers its commands on the topic it listens to, so it would hear its own answer, call it
+  unknown, and answer again without end.
+- **Without the skill:**
+  - two pages read the board themselves over Web Serial;
+  - three sketches are not in a folder of their own name;
+  - one is a PlatformIO project with a Python server;
+  - one sketch has an HTML page in a raw string that ends too soon.
+
+`t2`: `devices` fired **0 of 3**, and its check passed 3 of 3.
+
+**Round 1 is kept by its rule**, but its Wi-Fi sketches mostly do not compile. The skill's Wi-Fi part had no code,
+only words.
+
+**Round 2: the skill gets a short ESP32 example on the farm's bus** (2,006 bytes; it passes the type check). It follows
+`lol_mqtt`'s patterns:
+- the topics are built once as `String`, and `.c_str()` is used at every call;
+- the client id is unique to the board;
+- one connection try every 5 s, a subscribe after every connect;
+- the board never answers on the topic it listens to.
+
+**Round 2's rule, written before the run (09:01).** Only the *with* arm runs, 3 × `t25`, 3 × `t26` and 3 × `t2`. It
+is kept if all of these hold:
+- `devices` fires in at least 2 of 3 runs of `t25` and of `t26`, and in none of `t2`;
+- `t2` passes its own check at least 2 times of 3;
+- the static check passes 6/6;
+- **the type check passes at least 2 of 3 `t26` sketches, and 3 of 3 `t25` sketches** (Uno and ESP32).
+
+## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
 scratch farm, each page run once by the client's own check (`shell/build/main/pageCheck.js` via
