@@ -31,7 +31,9 @@ function examples() {
         gpu: { gpuUtil: 7, vramUsedGb: 10.4, vramTotalGb: 12 },
         clientsConnected: 3, getSeats: () => seatsOf('10.0.0.21'),
         searxngUp: true, extractUp: true, extractKey: 'ocr-key', embedUp: true, embedKey: 'embed-key',
-        deployments: 1, getJob: () => null, perf: null,
+        deployments: 1, getJob: () => null,
+        // OLLAMA_LOAD_SIGNALS_PLAN: Ollama has no /metrics; the seat gate measures its speed, busy and waiting.
+        perf: { engine: 'ollama', genTokSec: null, lastGenTokSec: 62.4, lastPromptTokSec: null, lastCacheHitRatio: null, lastActiveTs: 1790577087000, busySlots: 2, totalSlots: 2, queued: 1, kvUsed: null },
     };
 
     // llama.cpp with a farm password: the plugin keys leave the snapshot, every plugin is up, the
