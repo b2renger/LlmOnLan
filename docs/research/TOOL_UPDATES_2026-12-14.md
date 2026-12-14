@@ -51,3 +51,17 @@ after 2026-12-10 22:14).
     and MLX.
   - None from nvidia.
   - The newest uploads are community fine-tunes and GGUFs.
+
+## The pinned tools, 2026-12-14 09:10
+
+Read with `gh api repos/<repo>/releases`, and for Node with `nodejs.org/dist/index.json`.
+
+| Tool | Our pin | Newest | For us |
+|---|---|---|---|
+| Ollama (Farm app) | v0.40.21 | **v0.40.22**, a release (the note of 2026-12-11 called it a pre-release) | Its notes are mostly MLX (Apple): conversation paging, DeepSeek V4.1 Flash. For NVIDIA: `ollama run` offers Qwen4's thinking levels, EmbeddingGemma 2 image embeddings, a malformed registry answer no longer crashes a pull. **No bump proposed.** |
+| Open WebUI | 0.14.0 | 0.14.0 | Nothing new. |
+| Electron | 45.7.0 | 45.7.0 (46.0.0-beta.3) | Nothing new on 45. |
+| The coding agent's Node | 24.24.0 | 24.24.0 | Nothing new. |
+| LiteLLM | 1.108.19 (LTS) | **1.108.31** (LTS), 1.113.4 | Twelve LTS patches, 20 to 31; none of their notes mentions security, a CVE or a vulnerability. Fixes, mostly for providers we do not use. A bump waits for a reason. |
+| llama.cpp | b12774 | b13171 (2026-12-11), no build since | As on 2026-12-11. |
+| python-build-standalone | 20261201 | 20261211 | The same CPython 3.12.16; the release notes say "TBD". Nothing for us. |
