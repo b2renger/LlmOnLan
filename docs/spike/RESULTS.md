@@ -1167,6 +1167,23 @@ about 4.3.
   owner's word on it.
 - A gain of B is reported, not claimed.
 
+**The run** (09:48:42–09:58:10, then 09:58:40–10:19:56; 0 clients on the live farm).
+- **A slip, put right:** `run.js`'s last argument labels a run, it does not repeat it. So each of the first six "sets"
+  was the five tasks once: 15 a side.
+- The alternation then went on, B A A B B A A B B A A B, to **45 a side**: 9 sets of 5 each, in ABBA order.
+
+| Side | Passed | `t1` | `t2` | `t3` | `t4` | `t5` | Skills fired | Mean time a run |
+|---|---|---|---|---|---|---|---|---|
+| A: four skills (v0.2.28) | **36/45** | 7/9 | 9/9 | 4/9 | 9/9 | 7/9 | `ponytail` 33 | 20.5 s |
+| B: eight skills (next client) | **33/45** | 7/9 | 9/9 | 3/9 | 9/9 | 5/9 | `ponytail` 29 | 18.2 s |
+
+- **B = A − 3: the rule holds** (A − 8 or better). The four new skills cost the coding tasks nothing this bench can
+  see.
+- `computer-box` and `devices` never fired in B's 45 runs, and `threejs` and `slides` neither.
+- B's failures are the kinds A has: `t3`'s tests failing on the real `slugify.js`, `t5`'s assertions or its test
+  file changed.
+- For scale: 32/45 both ways on 2026-12-06, on another prompt change.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
