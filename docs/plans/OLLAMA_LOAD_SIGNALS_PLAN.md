@@ -95,7 +95,9 @@ it, a farm's `perf` is null. So:
   - each mutation-checked.
 - A real run on a scratch farm over a scratch Ollama: `/lol/self` carries `perf.lastGenTokSec` and `capacity.queued`
   after a reply and during two at once from one address.
-- The client harness's strip against that farm shows the speed.
+- The client harness's strip against that farm shows the speed. **Done 2026-12-14:** `r1-the-strip-shows-the-farms-speed-after-a-reply`
+  (`--real-farm`, a scratch farm on Ollama with `qwen3:0.6b`): the farm said 856.3 tok/s, and the strip showed
+  "856 tok/s".
 - Docs: `farm.md`, `farm/README.md`'s *Performance*, and plans ▸ 3. Later's line marked built.
 
 **Size:** M in all.

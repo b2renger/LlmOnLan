@@ -207,6 +207,35 @@ export default [
     },
 
     {
+        // OLLAMA_LOAD_SIGNALS_PLAN (2026-12-14): the farm's speed reaches LOL Vibe's strip on every engine. On Ollama it
+        // was never there (no /metrics); the seat gate now measures it. After a reply of more than 20 tokens, the farm's
+        // perf names a speed at its next health tick (10 s), and the strip shows it at the next publish.
+        name: 'r1-the-strip-shows-the-farms-speed-after-a-reply',
+        needsFarm: 'real',
+        timeoutMs: LONG + 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(h) {
+            await requireReal(h, ['controller', 'composer', 'picker']);
+            const before = await self(h);
+            await waitForFarmModel(h, before.backend.alias);
+            await h.submit('Count from 1 to 60, the numbers separated by spaces, nothing else.');
+            const reply = await waitSettled(h, LONG);
+            h.eq(reply.status, 'done', `the reply finished: ${reply.text.slice(0, 120)}`);
+            let farmPerf = null;
+            for (let i = 0; i < 40 && !(farmPerf && farmPerf.lastGenTokSec > 0); i++) {
+                farmPerf = (await self(h)).perf;
+                if (!(farmPerf && farmPerf.lastGenTokSec > 0)) await new Promise((r) => setTimeout(r, 1000));
+            }
+            h.assert(farmPerf && farmPerf.lastGenTokSec > 0, `the farm measured the reply's speed: ${JSON.stringify(farmPerf)}`);
+            const shown = await h.waitFor(() => {
+                const el = document.querySelector('.chat-strip-field[data-field="tokSec"]');
+                return el && /\d+ tok\/s/.test(el.textContent || '') ? el.textContent : null;
+            }, { timeout: 30000 });
+            h.note(`${before.backend.engine}: the farm says ${farmPerf.lastGenTokSec} tok/s, the strip "${shown}"`);
+        },
+    },
+
+    {
         // A25 and A29 of the archive on a real model's answer (k30 runs them on a scripted one): LOL Vibe asked for a
         // page in three files; the answer's Preview runs it with its CSS and its separate script, whose first line,
         // asked for, shows in the Page panel's console; no error; beside the chat, a tab per block.

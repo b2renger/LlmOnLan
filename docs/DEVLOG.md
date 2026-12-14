@@ -55,7 +55,11 @@ each fact checked.
   outside this change).
 - **A real run** (`qwen3:0.6b`): 803.5 tok/s after three chats, against Ollama's own ~790; three long replies at once
   from one address showed 2 busy and **1 waiting**.
-- Not seen on a screen: the panel's block and LOL Vibe's strip. Their code reads the same fields as for vLLM.
+- **LOL Vibe's strip, seen at 10:56:** a new real-farm scenario, `r1-the-strip-shows-the-farms-speed-after-a-reply`
+  (`--real-farm`, a scratch farm on slot 0's ports over the scratch Ollama). The farm said 856.3 tok/s and the strip
+  showed "856 tok/s". The panel's block was not seen on a screen.
+- In the same run, `r1-a-chat-is-…` failed on `qwen3:0.6b`'s own answer (*"red"* for a ripe banana). It is a tiny
+  model; the set expects a vision model such as gemma4:12b. Not this change.
 - The client is unchanged, so the test build 0.2.28+n33 holds. This ships with the next Farm app.
 
 ## 2026-12-14 (09:36–09:54, session n° 33 by day) — The guides and modules against the code; the skills on the coding tasks
