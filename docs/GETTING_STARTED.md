@@ -453,6 +453,8 @@ moves from the vLLM section. Details:
 → Apply changes. On Ollama: the **Rename** button on the model's row.
 Because the name *is* the model id that clients request, renaming takes a few seconds and chats started
 under the old name will ask their user to re-pick the model; new chats are unaffected.
+**What Open WebUI shows** (since farm-v0.0.63): the farm gives Open WebUI the model behind the name (*Qwen3.6 35B-A3B
+· NVFP4*, or the checkpoint, `gemma4:26b`), and its menu shows that rather than the name you typed. LOL Vibe shows both.
 
 **Name each model.** Every model in the *Ollama* section is offered under its **checkpoint name**
 (e.g. `gemma4:26b`) until you press its **Rename** button — give each one whatever people should see

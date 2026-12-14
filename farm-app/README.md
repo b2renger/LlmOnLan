@@ -81,9 +81,12 @@ app re-applied its own stored values on every launch, so a rename done in the pa
 after the next restart. Settings now holds only what belongs to the *app* (share-with-network, theme,
 launch-at-login, update notifications + Check for updates, the panel access token, logs folder).
 
-**Naming.** The model id clients receive *is* the name their picker shows — over an OpenAI-style
-connection there's no separate display-name channel — so this renames the served id: on llama.cpp and vLLM,
-*Access* ▸ **Name users see**; on Ollama, each model row's **Rename** (`models[].alias`). A name you
+**Naming.** This renames the served **id**, the name a chat binds to and LOL Vibe and the API ask for: on llama.cpp
+and vLLM, *Access* ▸ **Name users see**; on Ollama, each model row's **Rename** (`models[].alias`). Since
+farm-v0.0.63 the farm's model list also gives each model a display `name`: the model behind the id (*Qwen3.6 35B-A3B ·
+NVFP4*, or the checkpoint, `gemma4:26b`). Open WebUI's menu shows that `name`, so it shows the model, not a name
+given here. LOL Vibe's chip shows both, the given name in grey. Whether a name given here should win in Open WebUI is
+the owner's question of 2026-12-14. A name you
 gave the model survives an engine switch and a fallback, so bound chats keep working; an unnamed
 default is served under its raw id on Ollama (`gemma4:26b`) and under `llamacpp.alias` (`assistant`)
 on llama.cpp, so name the model first if chats should survive a switch. The real checkpoint stays
