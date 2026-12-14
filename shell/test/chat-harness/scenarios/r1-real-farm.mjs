@@ -227,11 +227,23 @@ export default [
                 if (!(farmPerf && farmPerf.lastGenTokSec > 0)) await new Promise((r) => setTimeout(r, 1000));
             }
             h.assert(farmPerf && farmPerf.lastGenTokSec > 0, `the farm measured the reply's speed: ${JSON.stringify(farmPerf)}`);
+            // A number, above 0, near the farm's: "0 tok/s" passed the first form of this check once (2026-12-14, a
+            // fresh scratch farm on production's vLLM, the farm's speed under 0.5 before this reply), and the strip may
+            // show the previous reply's speed until the next publish, so the farm is read again beside it.
+            const near = (n, f) => Math.abs(n - f) <= Math.max(2, 0.25 * f);
+            let farmNow = farmPerf.lastGenTokSec;
             const shown = await h.waitFor(() => {
                 const el = document.querySelector('.chat-strip-field[data-field="tokSec"]');
-                return el && /\d+ tok\/s/.test(el.textContent || '') ? el.textContent : null;
+                const m = el && /(\d+) tok\/s/.exec(el.textContent || '');
+                return m && Number(m[1]) > 0 ? el.textContent : null;
             }, { timeout: 30000 });
-            h.note(`${before.backend.engine}: the farm says ${farmPerf.lastGenTokSec} tok/s, the strip "${shown}"`);
+            const n = Number(/(\d+) tok\/s/.exec(shown)[1]);
+            for (let i = 0; i < 10 && !near(n, farmNow); i++) {
+                await new Promise((r) => setTimeout(r, 1000));
+                farmNow = (await self(h)).perf.lastGenTokSec;
+            }
+            h.assert(near(n, farmNow) || near(n, farmPerf.lastGenTokSec), `the strip's ${n} tok/s is the farm's speed (${farmPerf.lastGenTokSec}, then ${farmNow})`);
+            h.note(`${before.backend.engine}: the farm said ${before.perf ? before.perf.lastGenTokSec : null} before, ${farmPerf.lastGenTokSec} after; the strip "${shown}"`);
         },
     },
 

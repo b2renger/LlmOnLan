@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (11:22–11:31, session n° 33 by day) — r1's 14 scenarios on production's Qwen3.6; the strip's check made strict
+
+- **The run:** a scratch farm in the session's folder (`farm-r1q`: slot 0's ports 4009/41987, beacon off, `external`
+  on 127.0.0.1:8100, production's vLLM, with `farm/test/fake-ollama.js` on 4472 as its Ollama host; Classify and the
+  document reader off), the live farm at 0 clients, then `node test/chat-harness/run.js --real-farm`: **11 passed,
+  0 failed, 3 skipped** (the two Classify scenarios and the PDF, by their own `skipIf`). Among them: a chat at
+  242.4 tok/s, first token 0.17 s; Stop, then the next answer in 0.9 s; a picture read (*Red and blue*); the fan of
+  five in 6.0 s; Think all 119 against 475 tokens; three templates to their end (64 s, 5 s, 22 s); Creative coding 3/3;
+  a prompt past 65,536 tokens said as too long. Its banner read 127.0.0.1 on all three lines (today's fix, on a real
+  start).
+- **Found: the strip scenario passed on "0 tok/s".** The farm said 245.9 tok/s after the reply; the strip read
+  *0 tok/s*, and the check (`/\d+ tok\/s/`) took it. The strip shows the snapshot's `perf.lastGenTokSec`
+  (`ui/strip.mjs:51`), and the harness republishes `/lol/self` every 4 s, so at some moment this fresh scratch farm
+  reported under 0.5 tok/s. Not reproduced: a watcher logging every change of the farm's speed twice a second through
+  two short replies and a second run saw only 243–255 (the farm divides by vLLM's own inter-token seconds,
+  `perf.js` `sampleRates`); that run's strip showed the previous reply's 255 while the farm said 243.2.
+- **The check now:** the strip's number above 0 and within 25 % (or 2) of the farm's speed, the farm read again
+  beside it for up to 10 s; the note records the farm's speed before and after the reply. **Mutation-checked:** an
+  overlay holding the strip at 0.2 tok/s fails it (*waitFor timed out*); the real run passes (*246 before, 243.7
+  after; the strip "246 tok/s"*). `shell/test` only: the test build stays frozen.
+- **Not explained:** where the under-0.5 value came from. If the note shows it again, read the farm's `perf` beside
+  vLLM's `/metrics` at that moment.
+- Stopped: the scratch farm (`lol down`), the fake Ollama (its task), my watcher (PID 34404, checked first); no
+  listener left on 4009/4019/41987/4472, no `farm/.lol-runtime.json`; the live farm as at the start.
+
 ## 2026-12-14 (10:58–11:14, session n° 33 by day) — Twelve docs read against the code (tonight's fallback, done by day), then the panel, the in-app numbers and four more READMEs
 
 Docs only, the approved-in-advance kind; no shipped client file touched (`git diff 68fc622 HEAD -- shell/src

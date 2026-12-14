@@ -132,7 +132,8 @@ all 30, no digit of the model's in the chart's words; 2026-12-07, Ollama gemma4:
 on Ollama), a real model's page in three files running in its Preview with its separate script (A25, A29: 4 of 4 on
 gemma4:12b, and on Qwen3.6), and Research → problematic, Creative coding and Analyse a dataset (offline) to their
 end (A14's last line; on Qwen3.6 69 s, 4 s and 19 s). r1 whole on production's Qwen3.6 through a scratch farm
-(2026-12-07): 11 passed, the PDF skipped (no reader on that farm). **Found:** Qwen3.6's Creative coding sketch failed
+(2026-12-07): 11 passed, the PDF skipped (no reader on that farm). Again 2026-12-14 with 14 scenarios: 11 passed, 3 skipped (Classify
+and the reader off); the strip's check, which had passed on *0 tok/s*, now asks for the farm's speed (DEVLOG). **Found:** Qwen3.6's Creative coding sketch failed
 on its own code in 3 of 13 first runs (a name never declared; the Preview says so with its line): DEVLOG.
 
 ## Not in this plan
