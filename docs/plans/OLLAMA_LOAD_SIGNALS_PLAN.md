@@ -64,7 +64,7 @@ it, a farm's `perf` is null. So:
   - **Else** the tap reads only the stream's last `usage` chunk (`stream_options.include_usage`, when LiteLLM sends
     it) for the token count, with the same timing.
 
-**Step 0, measured 2026-12-14 (10:33–10:36, n° 33): kept.**
+**Step 0, measured 2026-12-14 (n° 33; written up at 10:34): kept.**
 - **The setup:** a scratch Ollama of the pin (0.40.21) on 11500, `qwen3:0.6b` and `gemma3:1b`, behind a scratch
   farm's gate and LiteLLM (`ollama_chat`), all on loopback. Twelve streamed replies at temperature 0, max 300 tokens.
 - **Events against tokens:** the events carrying text (content or reasoning) against the same reply's own
