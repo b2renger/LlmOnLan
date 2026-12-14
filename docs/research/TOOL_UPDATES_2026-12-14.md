@@ -65,3 +65,23 @@ Read with `gh api repos/<repo>/releases`, and for Node with `nodejs.org/dist/ind
 | LiteLLM | 1.108.19 (LTS) | **1.108.31** (LTS), 1.113.4 | Twelve LTS patches, 20 to 31; none of their notes mentions security, a CVE or a vulnerability. Fixes, mostly for providers we do not use. A bump waits for a reason. |
 | llama.cpp | b12774 | b13171 (2026-12-11), no build since | As on 2026-12-11. |
 | python-build-standalone | 20261201 | 20261211 | The same CPython 3.12.16; the release notes say "TBD". Nothing for us. |
+
+## The daily vLLM check, 2026-12-14 13:03
+
+The cron's check (c8237430), the second today: the owner's question brought the first forward to 08:34.
+
+- **vLLM releases:** still **v0.35.0** (2026-12-08). It is the newest release and the newest tag, with no rc after it
+  (`gh api repos/vllm-project/vllm/releases?per_page=3`, `/tags?per_page=5`). The registry at a tag was not read again:
+  there is no new tag.
+- **Merged since 08:34, with Qwen4 in the search:** only **#73781** *[Rust Frontend] Write `tool_reference` as schema
+  lines where the model has no native form* (10:31 UTC).
+  - For Qwen4 and six other models, a tool reference used to be refused with a 400; now it is written as schema lines.
+  - Every file it changes is under `rust/src/chat/`, vLLM's Rust frontend, not the Python OpenAI server the farm runs.
+- **Still open:** #73825 and #72976 (SM120 block-FP8 MoE), #71879 (tokenizer), and #73109, #71944, #73730 (Qwen4 tool
+  calls). Read with `gh api repos/vllm-project/vllm/pulls/<n>`.
+- **Ollama:** `https://ollama.com/library/qwen4/tags` was read at 13:03 with curl into the scratch folder.
+  - The same tags as at 08:34, each named once: `35b-a3b`, `-bf16`, `-dflash2-nvfp4` (MLX), `-gguf-bf16`, `-mlx-bf16`,
+    `-nvfp4`, `-q4_K_M`, `latest`.
+  - About 1.3M downloads.
+  - The newest release is still v0.40.22 (2026-12-05).
+- **SGLang:** still v1.0.0 (2026-12-04); PR #55182 is still open.
