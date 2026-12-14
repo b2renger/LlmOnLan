@@ -270,7 +270,8 @@ them with, two added on 2026-10-09 that hear sound in a chat message (measured t
 [RESULTS.md](../docs/spike/RESULTS.md#gemma-4-12b-and-qwen3-omni-rtx-pro-6000-2026-10-09)), and Recursive's Flint
 (2026-11-02, vLLM 0.33.0 or newer; [RESULTS.md](../docs/spike/RESULTS.md#vllm-0330-and-flint-on-vllm-rtx-pro-6000-2026-11-02)).
 All six were checked on vLLM 0.33.0 on the PRO 6000 (2026-11-02): they start with the farm's flags, answer, think, call
-tools and see pictures where they can, with gate scores within a point or two of 0.30.0's.
+tools and see pictures where they can, with gate scores within a point or two of 0.30.0's. A seventh, Gemma 4 26B-A4B,
+joined on 2026-11-09 as LOL Vibe's coding model (its row below).
 
 | Model | Sees images | Hears sound | Measured (every turn) |
 |---|---|---|---|
