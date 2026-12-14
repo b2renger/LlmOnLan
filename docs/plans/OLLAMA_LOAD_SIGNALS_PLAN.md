@@ -70,11 +70,13 @@ it, a farm's `perf` is null. So:
 - **Events against tokens:** the events carrying text (content or reasoning) against the same reply's own
   `usage.completion_tokens` (LiteLLM sends it in the last chunk when the request asks, `stream_options.include_usage`):
   **0.969 to 0.995**.
-- **Speed:** timed from the first to the last text event, at the gate's side, against Ollama's own `eval_count ÷
-  eval_duration` for the same prompt: **+0.4 % to +3.3 %**, except the very first reply after the model loaded (+23 %:
+- **Speed:** timed from the first to the last text event by a client of the gate on loopback, against Ollama's own
+  `eval_count ÷ eval_duration` for the same prompt: **+0.4 % to +3.3 %**, except the very first reply after the model loaded (+23 %:
   events arriving in a burst).
-- **So:** count the events, which works whatever the client asks for; read `usage` only when it is there. A rate from
-  fewer than about 20 events, or from a first reply, is not kept.
+- **So:** count the events, which works whatever the client asks for; read `usage` only when it is there.
+- A reply of fewer than 20 text events gives no rate.
+- `lastGenTokSec` is the **median of the last three** replies' rates. The gate cannot see a model load, so one fast
+  first reply after a load (the +23 % above, 217 events) must not become the number by itself.
 - The script: the session's scratch folder (`tokcount.mjs`). It is not kept: the build's unit tests replace it.
 
 **3. The panel** shows its Performance line on Ollama too, with the fields it has.
