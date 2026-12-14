@@ -48,7 +48,7 @@
   `glob`, `grep`, plus `skill` and `todo_write`: the studio test that runs the real dsh lists them; `read_image` reads a
   picture only when the patch declares the model `input: [text, image]`, which it does when the farm says the chat's
   model sees pictures, `projects/agent.mjs` `seesPictures`. **A picture dropped, pasted or picked** (DROP_TO_MESSAGE_PLAN,
-  built 2026-12-08, not released yet; `app/pictures.mjs`, one module for every LOL Vibe chat, plain or project): it goes
+  built 2026-12-08, since v0.2.28; `app/pictures.mjs`, one module for every LOL Vibe chat, plain or project): it goes
   **with the message**, as a chip above the box (at most 4) through the Computer's intake (a JPEG, long side 1536). At
   Send it becomes the chat's attachment (`controller.send` → `app.pictures.keep`, in `DATA_DIR/lol-client` with the
   chat); a plain chat's request carries it as `image_url` (REQUEST_TRANSFORMS `pictures`: the 4 newest, older ones and
@@ -69,9 +69,9 @@
   what works; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
   `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`; the
-  **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, not released yet: Fit or six screens and Custom, the frame at
+  **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, since v0.2.28: Fit or six screens and Custom, the frame at
   that size in CSS pixels with no border, scaled down to fit, `projects/preview-sizes.mjs`, kept per project while the
-  app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, not released yet: the
+  app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, since v0.2.28: the
   panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
   off moves the folder to `skills.off` and `seedSkills` skips a bundled one there, the agent stops when idle so each
   chat's next message starts a session with the new list, dsh 0.1.7-rc.2 having no per-skill option), no shell/web/subagents, no DeepSeek cloud row,
@@ -88,7 +88,7 @@
   JavaScript (a .js/.mjs or each inline `<script>` of an .html) with `node:vm`, never running it, and on a SyntaxError
   exits 2 so the model reads the line and fixes it in the same reply. dsh's hook sandbox forbids writing outside the
   project AND starting a process (EPERM): a temp file or `node --check` would pass silently.
-  **The page check** (*not released yet*; [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), the owner's
+  **The page check** (*since v0.2.28*; [VIBE_PAGE_ERRORS_PLAN](../plans/VIBE_PAGE_ERRORS_PLAN.md), the owner's
   2026-12-08): after a turn that changed files (never a plan, never a stopped turn), main runs the project's `index.html`
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
   studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
@@ -166,7 +166,7 @@
   lowered on small windows so dsh can still compact (`studio.ts` `agentMaxTokens`); a model `projects/models.mjs` has no
   profile of asks for the farm's reply limit (`backend.replyTokens`, 32768 by default; branch `presets`, 2026-10-27:
   every model is called `assistant`, so a heavy thinker like Flint was cut at 8192), shrunk the same way on a small window;
-  Qwen3.6, the farm's default, asks 24,576 a step (2026-12-09, not released yet: a 32 KB page written anew in one step
+  Qwen3.6, the farm's default, asks 24,576 a step (2026-12-09, since v0.2.28: a 32 KB page written anew in one step
   took about 16k, and at 8192 it stopped at max-tokens, the owner's report; 24,576 keeps dsh's compaction at 36.9k on a
   64k seat);
   the goal plugins stay OFF otherwise. **On a schedule** (same day, `renderer/chat/projects/schedule.mjs`): a person's per-project
@@ -338,7 +338,7 @@ Model selection is intentionally **not** here — the served catalog lives farm�
 `lol up` interactive picker, or live via the admin panel at `http://<box>:41997/lol/admin`), and per‑chat
 model choice lives in Open WebUI's own picker (and LOL Vibe's).
 
-**The model's name** (*not released yet*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
+**The model's name** (*since v0.2.28*; [VIBE_REDESIGN_PLAN](../plans/VIBE_REDESIGN_PLAN.md) A, the owner's
 2026-12-09): LOL Vibe's chat header ends with a chip (`ui/model-chip.mjs`): the farm's dot (green ready, amber full,
 busy or locked, grey quiet) and the model's short name ("Qwen3.6 35B-A3B", from `/lol/self` `models[].underlying`
 before " · "). Its menu lists the farm's models by full name with the alias in grey, then the farm's line (engine,
@@ -347,7 +347,7 @@ seats, GPU, the last reply's speed: `ui/strip.mjs`'s fields). The `<select id="c
 silent, password needed, busy), one amber line. In Open WebUI the name comes from the farm's model list (farm.md,
 the seat gate). Tests: `model-chip.test.mjs`, the harness's `k38`, `p2-strip` and `p2-shots`.
 
-**The live line** (*not released yet*; VIBE_REDESIGN_PLAN B): under a reply on its way, one line says what happens now
+**The live line** (*since v0.2.28*; VIBE_REDESIGN_PLAN B): under a reply on its way, one line says what happens now
 with the seconds (`render/live-line.mjs`, pure; drawn by `render/thread-view.mjs` `live(id, state)`, kept per message so
 it survives a thread switch). The moments: *Reading your message* (sent, no word yet), *Thinking*, *Writing · about N
 tokens · about N a second* (the stream's pieces, `contentDeltas`), the agent's tool and file (`tool/call` → the turn's
@@ -358,7 +358,7 @@ The seconds come from a 1 s display timeout in the view (not a wall-clock rule: 
 `setInterval`). The chat list shows a breathing dot on a chat with a reply on its way (amber while it waits;
 `ui/sidebar.mjs`). Tests: `live-line.test.mjs`, the harness's `k39`.
 
-**The calmer look** (*not released yet*; VIBE_REDESIGN_PLAN C, the owner's mockup
+**The calmer look** (*since v0.2.28*; VIBE_REDESIGN_PLAN C, the owner's mockup
 [mockups/VIBE_REDESIGN_MOCKUP.html](../plans/mockups/VIBE_REDESIGN_MOCKUP.html)):
 - *The composer* (`ui/layout.mjs`, `css/base.css`, `css/composer.css`) is one card: the textarea on its own line, then
   one row: the composer actions (`+` = `app/pictures.mjs`'s *add-picture*, a menu with *Add a picture to the message* and
