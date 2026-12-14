@@ -173,7 +173,8 @@
     *Since farm-v0.0.63* (VIBE_REDESIGN_PLAN A2, the owner's 2026-12-09): on `GET /v1/models` and `GET /models` it adds
     a `name` to each served model, the model behind the alias ("Qwen3.6 35B-A3B · NVFP4", `snapshot.js`
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI
-    0.13.3 shows `name` in its own picker (`routers/openai.py:750`); the id stays the alias. `seats.js` `nameModels`,
+    0.13.3 shows `name` in its own picker (`routers/openai.py:750`), and so does 0.14.0 (`routers/openai.py:801`, read
+    2026-12-14 in the released engine); the id stays the alias. `seats.js` `nameModels`,
     farm test *the model list names each model*.
   - `proxy.masterKey` = the shared **farm password** (LiteLLM `master_key`; panel-settable; clients prompt
     once, verify, remember per farm). Discovery, `/health/liveliness` and the admin token stay separate. With no

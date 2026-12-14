@@ -220,9 +220,10 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
 
 - **Model** — pick it in the model menu inside the message box, at the bottom right (Open WebUI 0.13; the top-left
   dropdown before it). It's preselected for you: everyone lands on the farm's
-  model, shown under the name the operator chose in the farm panel (`gemma4:26b` by default;
-  `assistant` on a llama.cpp or vLLM farm). That name is a stable id, so the operator can swap the
-  checkpoint underneath without breaking your existing chats.
+  model, shown under the name the operator chose in the farm panel (`gemma4:26b` by default). On a llama.cpp or
+  vLLM farm of farm-v0.0.63 or later the menu shows the model behind it (*Qwen3.6 35B-A3B · NVFP4*, say), while its
+  id stays `assistant`. That id is stable, so the operator can swap the checkpoint underneath without breaking your
+  existing chats.
 - **Three surfaces** — the topbar switch picks **Open WebUI** (documents, RAG, web search, voice,
   history), **LOL Vibe** (a fast chat straight to the farm; no documents — and its **IDE**, below) or the
   **Computer** (boxes wired into small programs: data, pictures, the microphone and webcam, sound, boards and
