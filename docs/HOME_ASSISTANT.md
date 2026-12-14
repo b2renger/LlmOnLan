@@ -123,8 +123,8 @@ holds unchanged and none is copied into the page:
   with the MCP tools) all apply. Why both: allowing home commands lasts until LlmOnLan closes, so without the outputs'
   arming a graph someone hands you could switch an allowed device the moment you press Run all, without you seeing
   which. Panic stops further commands; it does not undo what was switched.
-- **A model never picks the device.** The MCP tools drop `entities` (Home) and `entity`, `action`, `data` (Home
-  command) from a model's settings and say they are left for a person (`PERSON_ONLY`). And while the outputs are
+- **A model never picks the device.** The MCP tools drop `entities` and `names` (Home) and `entity`, `name`, `action`, `data`
+  (Home command) from a model's settings and say they are left for a person (`PERSON_ONLY`). And while the outputs are
   armed no MCP tool changes or runs a graph, so a graph a model runs is always a dry run for the home.
 - The token never reaches the page: the page asks main for states, entities, actions and commands; main holds the
   link.
@@ -171,8 +171,9 @@ stays a dry run (and without a farm, with the saved answers).
 
 ## Rig checks on the real Green (a person, with the installed client)
 
-They are test **H4** in [HUMAN_TESTS.md](HUMAN_TESTS.md) (the one list of what a person still has to do; moved there
-2026-10-09). Use the office Green, linked by its owner (never a shared token).
+They are tests **H1–H4**: [HUMAN_TESTS.md](HUMAN_TESTS.md) ▸ *Later* lists them, and their steps are in
+[the archive of 2026-12-04](archive/HUMAN_TESTS_2026-12-04.md) (H4: the Computer's Home boxes on the Green). Use the
+office Green, linked by its owner (never a shared token).
 
 ## Not built
 
