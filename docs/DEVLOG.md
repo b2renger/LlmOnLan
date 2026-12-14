@@ -46,9 +46,12 @@ doc with nothing to change is listed so the next check skips it.
   named. The forbidden ports and the 31 scenario models match `mock/` both ways (`mock-laya` and `mock-svg-key` are a
   service's model and key, not scenario models).
 - **Every relative link** in the live docs (not the archive, the DEVLOG, the summaries or the reviews) resolves; the
-  only misses are the XSS corpus's, on purpose. Anchors were not checked.
-- **Not checked:** `docs/BEFORE_TUESDAY.md` (a dated record of the 17 November tests, by its own first line), and the
-  Farm app's wizard text.
+  only misses are the XSS corpus's, on purpose. **Every `#anchor`** of those links (154 files) names a heading of its
+  target, by GitHub's slug rule (scratch `d1214/anchors.mjs`; it caught a planted wrong anchor): 0 broken.
+- **The Farm app's wizard and Settings drawer** (`farm-app/renderer/index.html`, `app.js`): true (the install's
+  phases and sizes as `installer.ts` has them, the Mac's 32 GB warning, *Ollama's people served at once take effect
+  after a farm restart*: `setSlots` answers `needsFarmRestart`; vLLM's about 2 minutes).
+- **Not checked:** `docs/BEFORE_TUESDAY.md` (a dated record of the 17 November tests, by its own first line).
 
 ## 2026-12-14 (10:45–10:51, session n° 33 by day) — The farm's contract for Ollama's perf; the banner of a private farm
 
