@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-14 (11:33–11:49, session n° 33 by day) — `client.md` read whole against the code; MODEL_NAMES_PLAN's fallback case
+## 2026-12-14 (11:33–11:35, session n° 33 by day) — `client.md` read whole against the code; MODEL_NAMES_PLAN's fallback case
 
 - **`docs/context/client.md`, lines 1–377, each claim against the code:** true but one. The coding agent's runtime
   said 110–133 MB; v0.2.28's assets are 111.1–134.5 MB (`gh release view`): now *111–135 MB as v0.2.28 ships them*.
