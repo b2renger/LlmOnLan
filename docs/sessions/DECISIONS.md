@@ -11,6 +11,20 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-14, the chat (08:32–08:33).** **"failed to authenticate is resolved start the session now"**:
+  - The nights of 12, 13 and 14 December did not run. Their cron prompts fired, and so did the daily checks of 12 and
+    13 December, but Claude Code could not authenticate; the computer did not restart.
+  - Session n° 33 runs by day, from 08:33 to 13:33.
+  - Then **"check for qwen4 vllm support online for the latest news"**: done at 08:34
+    ([TOOL_UPDATES_2026-12-14](../research/TOOL_UPDATES_2026-12-14.md)). No vLLM release serves Qwen4 yet; `main` and
+    the nightly image do.
+- **Default taken, 2026-12-12** (n° 32's question 1, no answer by 02:00): **client v0.2.29 is not tagged**; it waits
+  for T13 and the owner's go. A go now needs a new test build that holds `main`'s `HEAD`, if new client code lands
+  after n° 32's build.
+- **Default taken, 2026-12-12** (n° 32's question 2, no answer by 02:00): the Farm app's **Launch at login stays off**
+  on the PRO 6000; a session never changes it.
+- **No answer yet** (asked in the chat on 2026-12-11 after 12:20): **the two Sparks' panel tokens**. Qwen4 on the
+  Sparks waits for them, and a session never fetches them another way.
 - **2026-12-11, the chat (12:20).** After the session wrongly reported that Ollama had no Qwen4 (corrected 11:45):
   **"put qwen4 on the sparks with ollama, and be sure to check for vllm support everyday"**. (1) Both DGX Sparks serve
   `qwen4:35b-a3b` on their Ollama engine (Ollama v0.40.21, the Farm app's pin, serves it): `spark-2cb5` already runs
