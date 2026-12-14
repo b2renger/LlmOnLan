@@ -17,10 +17,10 @@ model**. Your project is a folder on this computer; nothing is kept on the farm.
 4. Type a name and press **New project**. The chat is now tied to that project folder:
    `<your data folder>/LOL Studio Projects/<name>…`.
 
-**Which model answers** (*in the next client after v0.2.27*): the chip at the top right of the chat names it, with the
+**Which model answers** (*since v0.2.28*): the chip at the top right of the chat names it, with the
 farm's dot (green: ready; amber: full, busy or locked; grey: not answering). Click it for the farm's models by name (the
 alias the farm gives them, `assistant`, in grey) and the farm's line: its engine, seats in use, GPU, the last reply's
-speed. Open WebUI's own model picker shows the same name once the farm runs the next Farm app.
+speed. Open WebUI's own model picker shows the same name on a farm of farm-v0.0.63 or later.
 
 The model: two models are proven with this agent on its five real tasks: **Qwen3.6** (the farm's vLLM default; 11 of 15
 on 2026-10-23) and **Gemma 4 26B** (12 of 15 on vLLM 0.33.0, 2026-11-06; on Ollama, where it is the farm's default, 14
@@ -36,10 +36,10 @@ them (13 of 15 on vLLM 0.33.0, 2026-11-02), which the preset no longer offers si
 
 Write what you want in the chat, like any message:
 
-> Make index.html: a three.js page with a slowly rotating cube, three 0.160.0 from cdn.jsdelivr.net.
+> Make index.html: a three.js page with a slowly rotating cube.
 
-While it works, a line under your message says what it is doing now, with the seconds (*in the next client after
-v0.2.27*): *Reading your message*, *Thinking*, *Editing `script.js`*, *round 2 of 8* in a loop, then *Checking the page*
+While it works, a line under your message says what it is doing now, with the seconds (*since
+v0.2.28*): *Reading your message*, *Thinking*, *Editing `script.js`*, *round 2 of 8* in a loop, then *Checking the page*
 after the reply; in a plain chat *Writing · about 312 tokens · about 41 a second*, and *Waiting for a seat* (amber) when
 the farm is full. A chat whose reply is on its way has a small breathing dot in the list, so you can watch it from
 another chat. The reply says what the agent did. **Thought for …** opens on its steps (*→ write index.html ✓*), and the
@@ -185,7 +185,7 @@ going until done** work as for one you typed.
 | **Changes** | what the agent's last reply changed: the old text and the new, edit by edit. |
 | **History** | every reply that changed a file, and every Save, newest first. Pick one to see what it changed. **Go back to this version** makes the files what they were then — as a new step, so you can come back again. |
 
-The panel's top line (*in the next client after v0.2.27*): the project's name and its **▾** (**Other project**: tie the
+The panel's top line (*since v0.2.28*): the project's name and its **▾** (**Other project**: tie the
 chat to another one), then three icons, **Open folder**, **Open in browser** (the page in your usual browser, on this
 computer only) and **Share on the LAN** (below), and **⋯** for **Schedule…**, **Skills…** and **Use the Computer**. Each
 icon says its name when you point at it. The tabs sit in one line, with **Files ▾** at its end: the project's files, to
@@ -274,7 +274,7 @@ them, each with what it is for, *comes with LlmOnLan* or *yours*, and a switch.
 
 ### When the page has errors
 
-*In the next client after v0.2.27.* After a reply that changed your project, LlmOnLan runs the page once by itself,
+*Since v0.2.28.* After a reply that changed your project, LlmOnLan runs the page once by itself,
 hidden, for a few seconds. If it shows errors, they appear under the reply: *"The page shows 2 errors when it runs:"*,
 each with its file and line. Press **Try to fix the errors** to send them to the agent as your message, or ignore them.
 Nothing goes to the agent unless you press it.
