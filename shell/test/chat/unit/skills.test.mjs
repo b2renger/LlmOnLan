@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'assets', 'skills');
@@ -13,8 +14,32 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 export default (test) => {
   const names = fs.readdirSync(SKILLS).filter((n) => fs.statSync(path.join(SKILLS, n)).isDirectory());
 
-  test('the bundled ones are the seven the docs name', () => {
-    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']);
+  test('the bundled ones are the eight the docs name', () => {
+    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'devices', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']);
+  });
+
+  // devices teaches the protocol of docs/examples/arduino/lol_serial (the Talk to a board template), a Code box and the
+  // boxes by name: its sketch must keep that protocol, its Code box must run, and each box key must be one the app has.
+  // (The sketch was type-checked with g++ against an Arduino stub, 2026-12-14; no board compile here.)
+  test('devices keeps the Computer\'s protocol, and its Code box and box keys work', async () => {
+    const md = fs.readFileSync(path.join(SKILLS, 'devices', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+    const ino = (md.match(/```cpp\n([\s\S]*?)```/) || [])[1] || '';
+    assert.match(ino, /Serial\.begin\(115200\)/);
+    assert.match(ino, /Serial\.print\("\{\\"temp\\":"\)/, 'a reading is one JSON object');
+    assert.match(ino, /Serial\.println\("\}"\)/, 'ended by println: one line');
+    assert.match(ino, /cmd == "led 1"/);
+    assert.doesNotMatch(ino, /\bdelay\s*\(/, 'loop() never blocks');
+    const body = (md.match(/```js\n([\s\S]*?)```/) || [])[1] || '';
+    const run = (inputs) => new vm.Script(`(function (inputs) {\n${body}\n})`).runInNewContext({})(inputs);
+    assert.equal(run({ in: [{ temp: 27.25 }] }), '## 27.3 °C\nToo warm: open a window.');
+    assert.equal(run({ in: [{ temp: 20 }] }), '## 20.0 °C\nFine.');
+    assert.equal(run({ in: [] }), 'Waiting for the board…');
+    const { EXAMPLES } = await import('../../../renderer/chat/computer/examples/index.mjs');
+    const keys = new Set(EXAMPLES.map((e) => e.key));
+    const mcp = md.slice(md.indexOf('`add_box`'), md.indexOf('`connect_boxes`'));
+    const named = [...mcp.matchAll(/`([a-z][\w-]*)`/g)].map((m) => m[1]).filter((k) => k !== 'add_box');
+    assert.deepEqual(named, ['receive', 'code', 'markdown', 'send']);
+    for (const k of named) assert.ok(keys.has(k), `${k} is not a box type list_box_types gives`);
   });
 
   // computer-box teaches the Computer's MCP tools and box keys by name: each must be one the app has, or the agent
