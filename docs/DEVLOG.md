@@ -59,9 +59,36 @@ The live farm was 0.0.63, vLLM, Qwen3.6, 0 clients.
 **My own slip, fixed:** the edit that wrote `computer-box`'s bench rule (`3790833`) dropped RESULTS' heading
 *LOL Vibe's page check: one "Try to fix the errors"*. It was restored in `fc6a3a4`.
 
-**Checks:**
+**Checks (09:04–09:31):**
 - `test:chat` **2097 passed, 0 failed, 1 skipped**; lint 0 in 303 files.
-- The harness `k37` lists eight skills; `k43` and `k19` pass.
+- **The whole harness: 444 passed, 0 failed** (09:05–09:24, the first run), `k37` with eight skills, `k43`.
+- **Test build `0.2.28+n33`** (`shell/dist/LlmOnLan-Setup-0.2.28+n33-windows-x64.exe`, 120.6 MB):
+  - its `app.asar` says `0.2.28+n33`;
+  - it holds the eight skills, `computer-box`, `devices`, `threejs` and `slides` byte for byte as `HEAD`;
+  - it carries `Electron/45.7.0`.
+- **Its release check passed, `errors` empty** (09:25–09:27). The released v0.2.28 engine (Open WebUI 0.14.0), and
+  the bench farm with its reader (all its ports on 127.0.0.1). What it ran:
+  - ready in 30 s, A28's quit included;
+  - the PDF read by the farm;
+  - LOL Vibe 2.1 s; the coding agent 2.5 s, and its fence;
+  - the Computer;
+  - A5: 851 characters before the quit, 1,243 kept;
+  - B2 ready 11.9 s after the quit;
+  - the A5 kill, about 1 s lost;
+  - A28's repair.
+- Found in the check itself: its `version` reads the checkout's `package.json` (`0.2.28`), not the build's
+  (`0.2.28+n33`). It reports wrong, it changes nothing.
+- `REH_SIDECAR` needs a Windows path: `mklink /J` refused a `C:/…` one.
+- **The class rehearsal** (09:28–09:32; my copy of the Farm app's Ollama 0.40.21 on 11500, `qwen3:0.6b` pulled into
+  scratch): **0 farm moves, no *keeps exiting*, `sealHeard` 0**.
+  - client 0: ready 29.8 s, two starts. It chose farm A during its first start, then started again, by design: n° 10's
+    reference has the same case at 39.4 s. First chat 18.8 s.
+  - client 1: ready 14.6 s, first chat 15.3 s.
+  - The result file: `docs/spike/results/rehearsal-2026-12-140832-2c.json`.
+- The farm's banner prints *Reachable at* the LAN address for a farm bound to 127.0.0.1 (`up.js:2251`). It misleads
+  only on a scratch farm; noted, not changed.
+- Stopped, each by `lol down` or by its task: the bench farm, the fake Ollama, my Ollama copy. No process of mine is
+  left. The GPU is at 79,600 MiB (79,608 at the start). The live farm is 0.0.63, vLLM, 0 clients.
 
 ## 2026-12-11 (09:45–11:19, session n° 32 by day) — The benches, the `slides` skill, and the checks before a release
 
