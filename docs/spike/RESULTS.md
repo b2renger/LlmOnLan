@@ -1154,6 +1154,19 @@ That is the low end of the 6–12 range. Each failure is the model's own code, n
 
 A loss as small as the spread is not ruled out by one set.
 
+**Then 45 a side** (the bench's own rule, memory *agent-bench-spread*).
+- **Side A:** v0.2.28's four skills (`agent-page`, `graphify`, `ponytail`, `shader-art`, unchanged since that tag).
+- **Side B:** the eight of the next client.
+- The five tasks × 3 a set, three sets a side, in the order A B B A A B, each side in its own fresh data folder.
+- Production's Qwen3.6, alone (0 clients). The set of 15 above is not counted.
+
+**The rule, written before the run:** with a pass rate near 0.7, the difference of two sides of 45 has a spread of
+about 4.3.
+- **B passes at least A − 8:** the four new skills cost the coding tasks nothing that one bench can see.
+- **B passes A − 9 or fewer (2 spreads):** a finding, written first in the summary, and the release waits for the
+  owner's word on it.
+- A gain of B is reported, not claimed.
+
 ## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
