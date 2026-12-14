@@ -9,6 +9,60 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (08:33–09:07, session n° 33 by day) — The `computer-box` and `devices` skills (LOLVIBE_SKILLS_PLAN step 3)
+
+**The nights of 12, 13 and 14 December did not run.** Their cron prompts and the daily vLLM checks of 12 and 13
+December fired, but Claude Code could not authenticate. The owner fixed it at 08:32 ("failed to authenticate is
+resolved start the session now"). The computer did not restart: the System log has no 1074/6005/6006 after 2026-12-10.
+The live farm was 0.0.63, vLLM, Qwen3.6, 0 clients.
+
+**The Qwen4 check** (the owner, 08:33): no vLLM release after v0.35.0, but `main` and today's nightly image register
+`Qwen4MoeForConditionalGeneration`; #73784 added the PRO 6000 recipe note. See TOOL_UPDATES_2026-12-14.
+
+**`computer-box`** (`shell/assets/skills/computer-box`, 7.1 KB, ours).
+- What it teaches:
+  - a page, a three.js scene or a p5 sketch as a Computer Preview box's code, in a second file: r160's global
+    `THREE`, `lol.orbit(camera)`, the size from `window`, no `import`, no add-on, no file;
+  - a reading reaches a scene through a Code box that returns the scene's code with the number in it (a Preview draws
+    its own code until something arrives on `content`, `preview.mjs` `run`);
+  - with *Use the Computer*, the MCP tools and the box keys `list_box_types` gives.
+- The rules come from the Computer's own `genSystemThree` and from `unfence.mjs`.
+- Checks:
+  - **harness `k43`** draws the skill's two code blocks through the MCP tools, as the agent would place them. A colour
+    count read a lit sphere as 4 colours, so it measures the share of the picture that is not background. The example
+    got a `camera.lookAt`.
+  - **The skills test** holds every tool and box key it names to `mcp.ts`'s TOOLS and the examples' keys
+    (mutation-checked: a misspelt tool and a wrong box type each fail).
+- **The bench** kept it by its rule (RESULTS):
+  - fired 6/6, 0/3 on a 3D page;
+  - static check 6/6 with it, 0/6 without;
+  - drawn in the real sandbox, with the skill 6/6, the three.js pages written without it 0/3: they are HTML.
+- A slip: `devices` was written into `shell/assets/skills` while that bench ran, so one *with* run started with it as
+  an eighth skill. It was moved out at 08:48, and it did not fire in that run.
+
+**`devices`** (`shell/assets/skills/devices`, 8.7 KB, ours, question 2's default).
+- What it teaches:
+  - the protocol of `docs/examples/arduino` (115200 baud, one JSON reading a line, one-line commands, `millis()`
+    rather than `delay()`), the sketch in a folder of its own name, a README;
+  - the Receive, Code, Preview and Send boxes, *Talk to a board* and *A board on Wi-Fi*;
+  - a page never talks to a board itself. The plan's ESP32 over `ws://` is left to the owner (rule 5).
+- **Round 1** kept by its rule:
+  - fired 6/6, 0/3 on `t2`; static 6/6 with it, 0/6 without;
+  - but a **type check** found two of three Wi-Fi sketches would not compile: g++ in WSL against an
+    Arduino/WiFi/PubSubClient stub that passes `lol_serial` and `lol_mqtt`; `.c_str()` on a `char*`, a `String` to
+    `publish()`;
+  - one of them answered on the topic it listened to.
+- **Round 2** (its rule before the run) added a type-checked ESP32 example on the farm's bus: fired 6/6, 0/3 on `t2`,
+  static 6/6, type check 6/6.
+- Not checked: Arduino's own compiler (not installed; fetching it needs the owner's yes), and any board.
+
+**My own slip, fixed:** the edit that wrote `computer-box`'s bench rule (`3790833`) dropped RESULTS' heading
+*LOL Vibe's page check: one "Try to fix the errors"*. It was restored in `fc6a3a4`.
+
+**Checks:**
+- `test:chat` **2097 passed, 0 failed, 1 skipped**; lint 0 in 303 files.
+- The harness `k37` lists eight skills; `k43` and `k19` pass.
+
 ## 2026-12-11 (09:45–11:19, session n° 32 by day) — The benches, the `slides` skill, and the checks before a release
 
 - **The `threejs` bench** (RESULTS ▸ *LOL Vibe's threejs skill*, its rule committed before each round): round 1 kept
