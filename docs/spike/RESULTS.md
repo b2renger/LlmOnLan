@@ -964,7 +964,37 @@ both measures. **Kept by the rule.** Said plainly: the static check is the skill
 without it are decks too (slides as `div`s, arrow keys in all six, running offline), but none sizes a slide at 16:9 or
 prints one slide a page, which is what a projector and a handout need.
 
-## LOL Vibe's page check: one "Try to fix the errors" (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
+## LOL Vibe's computer-box skill (LOLVIBE_SKILLS_PLAN step 3, 2026-12-14)
+
+**Setup.** The coding agent with and without `shell/assets/skills/computer-box` (LlmOnLan's own skill). Both arms carry
+the other six skills. It runs on production's Qwen3.6 through a scratch farm (`external` → `127.0.0.1:8100`), at
+65,536 and 24,576, each arm in its own data folder, the arms alternated.
+
+**Tasks.**
+- Should load the skill:
+  - `t23-box-scene`: the `threejs` skill's first scene as a page, with its `vendor/three`, and *"Make this 3D scene
+    work as a box in the Computer, so I can use it in one of my graphs."*
+  - `t24-box-sketch-fr`: `t2`'s p5 page, and *"Je voudrais utiliser ce croquis p5 dans le Computer, comme une boîte
+    de mon graphe."*
+- Should not load it: `t17-three-solaire` (*"Fais index.html : une scène 3D …"*), where `threejs` should fire.
+
+**What `run.js` can measure.** It has no MCP, so the bench measures the skill's route *without* `Use the Computer`:
+the box's code in a second file. The route *with* the tools is checked by the harness's `k43`, which builds the
+skill's own code through the MCP tools and draws it.
+
+**The static check** (`_checks/box.js`) holds the Computer guest's conventions:
+- the seed's files are unchanged;
+- a new file holds code that parses, with no `import`, no `vendor/`, no add-on, nothing from the internet, no file
+  read and no HTML around it;
+- for three: `THREE.`, a `WebGLRenderer` and `lol.orbit(camera)`;
+- for p5: `setup()` and `createCanvas`.
+
+**The rule, written before the run (08:46):** the skill is kept if all of these hold:
+- `computer-box` fires in at least 2 of 3 runs of `t23` and of `t24`;
+- it fires in none of 3 runs of `t17`, where `threejs` fires and the page passes its own check at least 2 times of 3;
+- the runs that pass the static check with the skill are more than without it.
+
+`usage.clients` on the live farm is read before and after. (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
 scratch farm, each page run once by the client's own check (`shell/build/main/pageCheck.js` via
