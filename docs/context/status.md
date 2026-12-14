@@ -36,7 +36,8 @@
 - **Farm: speed, busy and waiting on the Ollama engine** (session n° 33, plans ▸ 3. Later D-F2,
   [OLLAMA_LOAD_SIGNALS_PLAN](../plans/OLLAMA_LOAD_SIGNALS_PLAN.md)). The seat gate measures what Ollama's missing
   `/metrics` would give: LOL Vibe's strip shows the speed, the connection pill the waiting count, the panel its
-  Performance. Ships with the next Farm app; the client is unchanged.
+  Performance. Ships with the next Farm app; the client is unchanged. With it: `lol up`'s banner names 127.0.0.1 on a
+  private farm (it named a LAN address).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,
