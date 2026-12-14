@@ -2848,6 +2848,13 @@ test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', (
     // The farm's own health probes reach a specifically-bound plugin where it is.
     assert.equal(serviceHosts('10.1.2.3').probe, '10.1.2.3');
     assert.equal(serviceHosts('0.0.0.0').probe, '127.0.0.1');
+    // lol up's banner names where the farm answers: a private (loopback) farm's log never names a LAN address (n° 33).
+    const { bannerHosts } = require('../src/net');
+    assert.deepEqual(bannerHosts('127.0.0.1', ['10.10.17.145']), ['127.0.0.1']);
+    assert.deepEqual(bannerHosts('localhost', ['10.10.17.145']), ['127.0.0.1']);
+    assert.deepEqual(bannerHosts('0.0.0.0', ['10.10.17.145', '192.168.1.2']), ['10.10.17.145', '192.168.1.2']);
+    assert.deepEqual(bannerHosts('0.0.0.0', []), ['127.0.0.1']);
+    assert.deepEqual(bannerHosts('10.1.2.3', ['10.10.17.145']), ['10.1.2.3']);
     // Private: the same-box client reads /lol/self over loopback and must be sent to
     // loopback — the LAN address would point it at ports nothing listens on.
     const c = defaultConfig();

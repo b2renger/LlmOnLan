@@ -715,9 +715,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - ~~vision from Ollama's `/api/show` instead of the name pattern (D-F4);~~ **built night n° 17 (2026-11-26)**, unreleased;
   - per-host slots on a multi-host Ollama farm;
   - split `up.js` (5,300 lines);
-  - `lol up`'s banner prints *OpenAI endpoint* and *Reachable at* with the LAN address for a farm bound to 127.0.0.1
-    (`up.js:2251`, `snapshot.ips`; session n° 33's scratch farm, all its ports on loopback). It misleads only on a
-    scratch farm; an operator's farm binds the LAN. **XS**;
+  - ~~`lol up`'s banner prints *OpenAI endpoint* and *Reachable at* with the LAN address for a farm bound to 127.0.0.1~~
+    **fixed the same day (n° 33)**: every private farm's `farm.log` said it (the Farm app's private mode binds
+    127.0.0.1). The banner now takes `net.js` `bannerHosts`, `serviceHosts`' own `advertise`. Its test is in *private
+    farm* (FA-4), mutation-checked; a loopback farm's banner now reads 127.0.0.1. Unreleased (the next Farm app);
   - a systemd user service for a Linux farm nobody logs in to (after HUMAN_TESTS M2);
   - the fair queue, Prometheus metrics, the planner learning from bench, and vLLM's speculative decoding, only if
     the gate's counts after real classes show refusals.

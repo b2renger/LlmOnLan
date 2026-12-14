@@ -39,7 +39,7 @@ const presetsMod = require('../presets');
 const { sendKey: sendBusKey } = require('../bus');
 const { farmId, pluginKey } = require('../identity');
 const { startSelfServer } = require('../selfServer');
-const { holdPort, answers: portAnswers } = require('../net');
+const { holdPort, answers: portAnswers, bannerHosts } = require('../net');
 const { createSeats, createGateStats, createReplyMeter, startSeatGate } = require('../seats');
 const {
     readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, isOllamaProcess,
@@ -2259,10 +2259,11 @@ async function run(args) {
 
     log.plain('');
     log.ok(`${log.paint.bold(config.name)} is up${coordinator ? ' (coordinator)' : ''}.`);
-    log.plain(`     OpenAI endpoint : ${log.paint.cyan(snapshot.openaiBaseUrl)}`);
+    const shownHosts = bannerHosts(config.proxy.host, snapshot.ips);   // a private farm answers on 127.0.0.1 only
+    log.plain(`     OpenAI endpoint : ${log.paint.cyan(`http://${shownHosts[0]}:${config.proxy.port}/v1`)}`);
     if (coordinator) log.plain(`     Coordinator     : balancing ${log.paint.bold(String(backends))} backend(s) — ${config.ollama.hosts.length} local host + ${peers.length} peer farm(s)`);
-    log.plain(`     Reachable at    : ${snapshot.ips.map((ip) => `http://${ip}:${config.proxy.port}/v1`).join('  ')}`);
-    log.plain(`     Admin panel     : ${log.paint.cyan(`http://${snapshot.ips[0] || '127.0.0.1'}:${config.beacon.httpPort}/lol/admin`)}   token ${log.paint.bold(adminToken)}`);
+    log.plain(`     Reachable at    : ${shownHosts.map((ip) => `http://${ip}:${config.proxy.port}/v1`).join('  ')}`);
+    log.plain(`     Admin panel     : ${log.paint.cyan(`http://${shownHosts[0]}:${config.beacon.httpPort}/lol/admin`)}   token ${log.paint.bold(adminToken)}`);
     log.plain(`     Stop with       : Ctrl-C   (or \`lol down\` from another shell)`);
     log.plain('');
 

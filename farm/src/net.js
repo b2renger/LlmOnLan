@@ -81,6 +81,14 @@ function serviceHosts(proxyHost) {
     return { bind: h, probe: h, advertise: h, loopback: false };
 }
 
+// The addresses `lol up`'s banner names: where the farm really answers. A loopback (private) farm answers on
+// 127.0.0.1 only, so its log never says it is reachable at a LAN address (session n° 33: it did, on every private
+// farm's farm.log). Otherwise the LAN addresses, or the one host it binds.
+function bannerHosts(proxyHost, lanIps) {
+    const a = serviceHosts(proxyHost).advertise;
+    return a ? [a] : (lanIps && lanIps.length ? lanIps : ['127.0.0.1']);
+}
+
 // The panel's port, held from the start of `lol up` until the panel takes it (WSL_PORTS_PLAN). On Windows, WSL in
 // mirrored networking reserves a block of 4,096 ports while its VM runs (Linux's ephemeral range, chosen at the VM's
 // boot among the ports in use then: 40525–44620 or 37795–41890 on the PRO 6000), and the farm's first WSL call can be
@@ -111,4 +119,4 @@ function answers(port, host, ms = 1500) {
     });
 }
 
-module.exports = { ipv4Interfaces, lanAddresses, broadcastAddr, primaryAddress, isVirtualIfaceName, serviceHosts, holdPort, answers };
+module.exports = { ipv4Interfaces, lanAddresses, broadcastAddr, primaryAddress, isVirtualIfaceName, serviceHosts, bannerHosts, holdPort, answers };
