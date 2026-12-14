@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (10:45–10:51, session n° 33 by day) — The farm's contract for Ollama's perf; the banner of a private farm
+
+- **Found by reading `farm/README.md`'s *Develop / test* against the change:**
+  - `contract/snapshot.schema.json` described `perf` as llama.cpp's or vLLM's only, and the contract's Ollama example
+    still had `perf: null`. The shape stays open in the schema.
+  - Now the example carries the Ollama `perf` the gate measures, and the description says so.
+  - The farm's contract tests 5/0 and 18/0; the client's `farm-contract.test.mjs` 4/0.
+- **`lol up`'s banner on a private farm.** The Farm app's private mode binds 127.0.0.1, yet every private farm's
+  `farm.log` said it was *Reachable at* a LAN address.
+  - `net.js` `bannerHosts` reuses `serviceHosts`' own `advertise`.
+  - Its asserts were added to the existing *private farm* test (FA-4), so the count stays 328; the commit message's
+    "329" is wrong.
+  - Mutation-checked: always the LAN fails it.
+  - A loopback farm's banner now reads 127.0.0.1 on its three lines.
+- **farm `npm test` 328 passed, 0 failed**, twice, on the Farm app's Node.
+
 ## 2026-12-14 (10:28–10:45, session n° 33 by day) — Speed, busy and waiting on the Ollama engine (plans ▸ Later D-F2)
 
 **The how first:** [OLLAMA_LOAD_SIGNALS_PLAN](plans/OLLAMA_LOAD_SIGNALS_PLAN.md), from the `search` explorer's map,
