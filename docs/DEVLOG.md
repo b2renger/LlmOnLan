@@ -32,7 +32,8 @@ label, number and default looked up in the strings, the panel's HTML, the farm's
 **The eight skills on the five coding tasks** (RESULTS, its rule before the run):
 - `computer-box` and `devices` fired in none of 15 runs;
 - 7 of 15 passed, each failure the model's own code;
-- four skills against eight, 45 a side in ABBA order: see RESULTS.
+- four skills (v0.2.28) against eight, 45 a side in ABBA order (09:48–10:19): **36/45 against 33/45**, inside the rule
+  (A − 8). The first pass made 15 a side, because `run.js`'s last argument labels a run; the alternation went on to 45.
 
 ## 2026-12-14 (08:33–09:07, session n° 33 by day) — The `computer-box` and `devices` skills (LOLVIBE_SKILLS_PLAN step 3)
 
