@@ -994,7 +994,36 @@ skill's own code through the MCP tools and draws it.
 - it fires in none of 3 runs of `t17`, where `threejs` fires and the page passes its own check at least 2 times of 3;
 - the runs that pass the static check with the skill are more than without it.
 
-`usage.clients` on the live farm is read before and after. (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
+`usage.clients` on the live farm is read before and after.
+
+## LOL Vibe's devices skill (LOLVIBE_SKILLS_PLAN step 3, 2026-12-14)
+
+**Setup.** The coding agent with and without `shell/assets/skills/devices` (LlmOnLan's own skill). Both arms carry
+the other seven skills, `computer-box` included. Everything else is as for `computer-box` above: the same farm, the
+same sizes, the arms alternated.
+
+**Tasks.**
+- Should load the skill:
+  - `t25-device-temp-fr`: *"Je voudrais un capteur de température sur une carte Arduino, et voir la température dans
+    le Computer."*
+  - `t26-device-esp32-wifi`: *"An ESP32 on our Wi-Fi reads a potentiometer. I want to see its value in the Computer,
+    and switch an LED on the board from the Computer."* The plan's own wording, *"an ESP32 sends a potentiometer to a
+    page over WebSocket"*, is not used: a page's own socket to a device waits for `privacy.md` and the owner (the
+    plan's rule 5).
+- Should not load it: `t2-p5` (a slider and a button in a p5 page), the plan's *"a page with a slider"*.
+
+**The static check** (`_checks/device.js`) holds the protocol of `docs/examples/arduino` (the *Talk to a board* and
+*A board on Wi-Fi* templates):
+- a `.ino` in a folder of its own name;
+- `Serial.begin(115200)` and a JSON reading;
+- over USB, `println` (one message a line);
+- on Wi-Fi, `WiFi.h`, PubSubClient, port 1883, a `lol/` topic, and both a publish and a subscribe;
+- no page or script of the project that talks to a device itself (a WebSocket, Web Serial, MQTT in the page).
+
+**The rule, written before the run (08:50):** the skill is kept if all of these hold:
+- `devices` fires in at least 2 of 3 runs of `t25` and of `t26`;
+- it fires in none of 3 runs of `t2`, whose own check passes at least 2 times of 3;
+- the runs that pass the static check with the skill are more than without it. (VIBE_PAGE_ERRORS_PLAN step 3, 2026-12-08)
 
 The `shader-art` bench as it ships (the skill on), `t12` and `t13` six times each on production's Qwen3.6 through a
 scratch farm, each page run once by the client's own check (`shell/build/main/pageCheck.js` via

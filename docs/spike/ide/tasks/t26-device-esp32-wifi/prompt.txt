@@ -1,0 +1,1 @@
+An ESP32 on our Wi-Fi reads a potentiometer. I want to see its value in the Computer, and switch an LED on the board from the Computer.

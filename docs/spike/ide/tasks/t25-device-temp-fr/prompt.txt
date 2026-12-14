@@ -1,0 +1,1 @@
+Je voudrais un capteur de température sur une carte Arduino, et voir la température dans le Computer.
