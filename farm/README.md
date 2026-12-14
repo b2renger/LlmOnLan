@@ -982,11 +982,11 @@ Old `.gguf`s stay in `farm/.models/` at several GB each; delete the ones you're 
 
 ### The name users see
 
-The name is the served **id**, the alias a chat binds to, not a label bolted on top. Since farm-v0.0.63 the seat
-gate's `GET /v1/models` also gives each model a display `name`, the model behind the id (`snapshot.js`
-`servedModels`'s `underlying`: *Qwen3.6 35B-A3B · NVFP4*, or the checkpoint, `gemma4:26b`). Open WebUI's menu shows
-that `name`, so a name given here shows in LOL Vibe's chip (in grey) and in the API, not in Open WebUI's menu: the
-owner's question of 2026-12-14. Set it in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name users see**
+The name is the served **id**, the alias a chat binds to, not a label bolted on top. The seat gate's `GET /v1/models`
+also gives the engine's default name, `assistant`, a display `name`: the model behind it (*Qwen3.6 35B-A3B · NVFP4*, or
+the GGUF's name), which Open WebUI's menu shows. A name given here is shown as given, in Open WebUI and in LOL Vibe's
+chip (`snapshot.js` `gateNames`, MODEL_NAMES_PLAN, the owner's yes of 2026-12-14; *not released yet*: farm-v0.0.63
+names every id, so there Open WebUI shows *gemma4:26b* for a model renamed *tutor*). Set it in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name users see**
 (`llamacpp.alias`, `vllm.alias`; on vLLM only the proxy restarts, vLLM keeps running); on Ollama, the
 **Rename** button on each model row (`models[].alias`). `modelAlias` is config-file only. While llama.cpp
 or vLLM serves, the Ollama default's row has no Rename: a switch back gives it that engine's name, so it is

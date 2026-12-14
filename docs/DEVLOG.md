@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-14 (11:48–11:57, session n° 33 by day) — The owner's answers; MODEL_NAMES_PLAN built
+
+- **The owner, 11:48:** *"1 yes 2 no 3 yes 5 yes"*, boards marked untested, the focus on the digital part, Qwen4 and its
+  recipes first (DECISIONS). Done at once: DECISIONS, the plans' order, T13 without its board step, *untested on a
+  board* in the IDE guide, `status.md`, `client.md`, the Arduino examples and HUMAN_TESTS. The `devices` SKILL.md
+  itself is left as built: it ships in the app, and changing it now would need a new test build and T13 again; it
+  says *untested* after the tag.
+- **MODEL_NAMES_PLAN built** (farm only): `config.js` `DEFAULT_ALIAS` (the three engines' default, one value);
+  `snapshot.js` `gateNames` (the default `assistant` only); the gate's `names` uses it. Farm test on six configs parsed by
+  the schema (vLLM plain → named; renamed *Studio Assistant* → none; Ollama *tutor* → none; Ollama plain → none;
+  llama.cpp plain → the GGUF's name; vLLM fallen back to Ollama → `assistant: gemma4:26b`). **Mutation-checked:** the
+  filter removed, the test fails (328 passed, 1 failed). `npm test` on the Farm app's Node 24.23.0 (Electron 45.7.0):
+  **329 passed**. On a scratch farm (`external` on production's vLLM, the fake Ollama its host): `assistant` →
+  `name: qwen3.6-35b-a3b`; *Studio Assistant* → no `name`. Docs: the root README, `farm/README`, `farm-app/README`,
+  GETTING_STARTED (*What Open WebUI shows*, the glossary), `farm.md`, `status.md`, each *not released yet*.
+- **The Qwen4 weights of 2026-12-04 are still here:** `scratchpad/qwen4/ollama-models` of this Claude Code session,
+  35 GB of blobs (`qwen4:35b-a3b`), so a night starts with no download. Not loaded today: the live farm holds about
+  80 GB of the card's 96.
+
 ## 2026-12-14 (11:36–11:37, session n° 33 by day) — `farm.md` read whole against the code: nothing false
 
 - **`docs/context/farm.md`, lines 1–455, each claim against the farm code** (tonight's fallback, done by day): true

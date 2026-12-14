@@ -9,6 +9,9 @@ const path = require('path');
 const { z } = require('zod');
 
 const CONFIG_FILENAME = 'lol.config.json';
+// The engines' own default name for the model they serve (llama.cpp, an external server, vLLM). A name an operator gives
+// replaces it; the seat gate names only this one with the model behind it (MODEL_NAMES_PLAN, the owner 2026-12-14).
+const DEFAULT_ALIAS = 'assistant';
 
 // ---- schema ----------------------------------------------------------------
 // Kept permissive where the CLAUDE.md spec is silent, strict where a wrong value
@@ -185,7 +188,7 @@ const LlamacppSchema = z.object({
     port: z.number().int().positive().default(8081),
     // The served name clients request. Matches `modelAlias` so swapping backends does
     // not break chats bound to the alias.
-    alias: z.string().default('assistant'),
+    alias: z.string().default(DEFAULT_ALIAS),
     // https URL of the .gguf to serve. MUST be a quant that still carries its MTP head
     // (UD-Q2_K_XL and above) if `mtp` is on — llama-server refuses to start otherwise,
     // with "model doesn't contain MTP layers".
@@ -357,7 +360,7 @@ const ExternalSchema = z.object({
     enabled: z.boolean().default(false),
     // The id clients see and auto-select. Independent of whatever the backend
     // calls its model, so switching backends never breaks an existing OWUI chat.
-    alias: z.string().default('assistant'),
+    alias: z.string().default(DEFAULT_ALIAS),
     // The backend's OpenAI base, INCLUDING /v1 (e.g. http://127.0.0.1:8000/v1).
     baseUrl: z.string().url().default('http://127.0.0.1:8000/v1'),
     // The model id to request FROM the backend. null = send our alias through
@@ -516,7 +519,7 @@ const VllmSchema = z.object({
         .nullable().default(null),
     distro: z.string().regex(/^[\w.-]+$/).nullable().default(null),   // Windows: the WSL distribution; null = WSL's default
     port: z.number().int().positive().max(65535).default(8100),       // serve.sh's relay on 127.0.0.1 (LOL_VLLM_PORT)
-    alias: z.string().default('assistant'),           // the name people see
+    alias: z.string().default(DEFAULT_ALIAS),         // the name people see
     model: z.string().default('qwen3.6-35b-a3b'),     // a library id
     // Per person: --max-model-len. 128k (owner 2026-11-19, long chats and documents in Open WebUI; CONTEXT_128K_PLAN): a
     // farm whose file does not name it follows this default; a farm whose file does keeps its number until Balanced
@@ -810,6 +813,7 @@ function writeConfig(p, config) {
 
 module.exports = {
     CONFIG_FILENAME,
+    DEFAULT_ALIAS,
     VLLM_LIBRARY,   // vllm.js gives a model the operator adds the flags of its measured family
     ConfigSchema,
     defaultConfig,

@@ -56,7 +56,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). On vLLM the day a release serves it (v0.36.0, its runbook
    there); until then on what serves it now (the farm's Ollama v0.40.21, llama.cpp past our pin).
 2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
-   Open WebUI's menu again. **S**. Farm, the next Farm app.
+   Open WebUI's menu again. **S**. Farm, the next Farm app. **Built by day 2026-12-14 (n° 33), unreleased.**
 3. **Client v0.2.29** is tagged once the owner says T13 passed (*"1 yes"*); T13 has no board step.
 4. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.

@@ -175,7 +175,10 @@
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI
     0.13.3 shows `name` in its own picker (`routers/openai.py:750`), and so does 0.14.0 (`routers/openai.py:801`, read
     2026-12-14 in the released engine); the id stays the alias. `seats.js` `nameModels`,
-    farm test *the model list names each model*.
+    farm test *the model list names each model*. *Not released yet* (MODEL_NAMES_PLAN, the owner's yes 2026-12-14):
+    only the engines' own default `assistant` gets a `name` (`snapshot.js` `gateNames`, `config.js` `DEFAULT_ALIAS`), so a
+    name the operator gave shows as given; an Ollama farm standing in for vLLM serves `assistant` and is named. Farm
+    test *seat gate names only the default `assistant`*, six configs.
   - `proxy.masterKey` = the shared **farm password** (LiteLLM `master_key`; panel-settable; clients prompt
     once, verify, remember per farm). Discovery, `/health/liveliness` and the admin token stay separate. With no
     password, the generated config sets `dangerously_permit_weak_or_unset_master_key` (LiteLLM refuses to start keyless

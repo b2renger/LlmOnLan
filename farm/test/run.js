@@ -2033,6 +2033,22 @@ test('seat gate: forwards only the routes the farm serves; LiteLLM\'s pass-throu
     }
 });
 
+test('seat gate names only the default `assistant` (MODEL_NAMES_PLAN): a name the operator gave shows as given', () => {
+    const { ConfigSchema } = require('../src/config');
+    const { gateNames } = require('../src/snapshot');
+    const lit = require('../src/litellm');
+    const cfg = (o) => ConfigSchema.parse({ models: [{ id: 'gemma4:26b', default: true }], ...o });
+    const vllm = { enabled: true, root: '/x', model: 'qwen3.6-35b-a3b' };
+    assert.deepEqual(gateNames(cfg({ vllm })), { assistant: 'Qwen3.6 35B-A3B · NVFP4' }, 'vLLM not renamed: the model behind assistant');
+    assert.deepEqual(gateNames(cfg({ vllm: { ...vllm, alias: 'Studio Assistant' } })), {}, 'vLLM renamed: the name as given');
+    assert.deepEqual(gateNames(cfg({ modelAlias: 'tutor' })), {}, 'Ollama named tutor: the name as given');
+    assert.deepEqual(gateNames(cfg({})), {}, 'Ollama not named: the id is the model');
+    assert.deepEqual(gateNames(cfg({ llamacpp: { enabled: true, model: 'https://h/x/Qwen3-8B-Q4_K_M.gguf' } })), { assistant: 'Qwen3-8B-Q4_K_M' }, 'llama.cpp not renamed');
+    const fell = cfg({ vllm });
+    lit.engineFallback(fell, 'vllm');
+    assert.deepEqual(gateNames(fell), { assistant: 'gemma4:26b' }, 'Ollama standing in for vLLM serves assistant: named');
+});
+
 test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
     const names = { assistant: 'Qwen3.6 35B-A3B · NVFP4' };
     const list = '{"object":"list","data":[{"id":"assistant","object":"model"},{"id":"other","object":"model"},{"id":"named","name":"Kept","object":"model"}]}';

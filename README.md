@@ -74,7 +74,8 @@ by default, with **llama.cpp** (the speed pick for a few people) and **vLLM** (m
 installed and run by the farm) opt‑in from the panel; whichever serves sits behind a single load‑balanced LiteLLM
 endpoint. **Stable model aliases** mean the operator can swap the checkpoint
 underneath without breaking a single existing chat, and can **name the model** in the farm panel (the name a chat
-binds to; Open WebUI's menu shows the model behind it, since farm-v0.0.63). The client is the bundled, unmodified **Open WebUI**, with a topbar switch between Open WebUI,
+binds to; on farm-v0.0.63 Open WebUI's menu shows the model behind it; from the next Farm app only behind the default
+`assistant`, and a name the operator gave shows as given). The client is the bundled, unmodified **Open WebUI**, with a topbar switch between Open WebUI,
 **LOL Vibe** (a Studio‑style chat straight to the farm, with an **IDE**: a coding agent — DeepSeek Harness on the
 farm's model — builds web projects you preview, version and push to GitHub; [guide](docs/LOLVIBE_IDE_GUIDE.md)) and
 the **Computer** (boxes wired into small programs that read data, see, hear, speak and drive boards and lights;

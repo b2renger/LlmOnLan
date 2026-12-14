@@ -15,6 +15,7 @@ const { vllmEntry, flagMap } = require('./vllm');
 const { farmId } = require('./identity');
 const { normIp } = require('./seats');
 const { MODEL: EMBED_MODEL } = require('./embed');
+const { DEFAULT_ALIAS } = require('./config');
 
 const PKG_VERSION = require('../package.json').version;
 
@@ -57,6 +58,16 @@ function servedEngineModel(config) {
 function servedModels(config) {
     const lc = servedEngineModel(config);
     return lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
+}
+
+// PURE: the names the seat gate adds to the model list: only the engines' own default name (`assistant`) gets the model
+// behind it. A name the operator gave is shown as given (MODEL_NAMES_PLAN, the owner 2026-12-14); an Ollama model served
+// under its own id needs none. An Ollama farm standing in for vLLM serves `assistant` (litellm.js engineFallback), and
+// that one is named too.
+function gateNames(config) {
+    return Object.fromEntries(servedModels(config)
+        .filter((m) => m.underlying && m.id === DEFAULT_ALIAS)
+        .map((m) => [m.id, String(m.underlying)]));
 }
 
 // Which engine actually answers the model clients auto-select, and how many people
@@ -389,4 +400,4 @@ function buildSnapshot(config, health = {}, callerIp = null) {
     };
 }
 
-module.exports = { buildSnapshot, backendInfo, ggufName, servedModels, PKG_VERSION, farmVersion };
+module.exports = { buildSnapshot, backendInfo, ggufName, servedModels, gateNames, PKG_VERSION, farmVersion };

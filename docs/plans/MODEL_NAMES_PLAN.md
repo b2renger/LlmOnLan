@@ -1,7 +1,7 @@
 # MODEL_NAMES_PLAN: a name the operator gave shows in Open WebUI's menu again
 
 **Status: approved by the owner, 2026-12-14** (summary n° 33, question 5: *"5 yes"*, the chat 11:48). Written
-2026-12-14 by session n° 33. Nothing is built yet.
+2026-12-14 by session n° 33. **Built by day the same day (n° 33), unreleased: the next Farm app** (DEVLOG).
 
 ## Why
 
@@ -48,8 +48,10 @@ A2 was for.
 'gemma4:26b'}`. Mutation-checked: without the filter, the second and third fail.
 
 Then once on a scratch farm (the skill `lol-scratch-farm`, `external` on 127.0.0.1:8100 with the fake Ollama as its
-host): `GET /v1/models` with the alias left at `assistant`, then renamed, then the name read in Open WebUI 0.14.0's menu
-in the chat harness.
+host): `GET /v1/models` with the alias left at `assistant`, then renamed. Open WebUI's side is the router line already
+read (`routers/openai.py:801`, `model.get('name', model_id)`): the chat harness runs no Open WebUI, and the release
+check that does is the client's. **Done 2026-12-14:** `assistant` → `name: qwen3.6-35b-a3b` (the external block's
+model), *Studio Assistant* → no `name`.
 
 **Size S. Farm. Ships with the next Farm app.** The docs that say what happens today (`farm/README.md` *The name users
 see*, `farm-app/README.md`, `docs/GETTING_STARTED.md`, `docs/context/farm.md`) change in the same commit.

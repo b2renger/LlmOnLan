@@ -453,8 +453,9 @@ moves from the vLLM section. Details:
 → Apply changes. On Ollama: the **Rename** button on the model's row.
 Because the name *is* the model id that clients request, renaming takes a few seconds and chats started
 under the old name will ask their user to re-pick the model; new chats are unaffected.
-**What Open WebUI shows** (since farm-v0.0.63): the farm gives Open WebUI the model behind the name (*Qwen3.6 35B-A3B
-· NVFP4*, or the checkpoint, `gemma4:26b`), and its menu shows that rather than the name you typed. LOL Vibe shows both.
+**What Open WebUI shows:** a name you typed shows as you typed it; the default name `assistant` shows as the model
+behind it (*Qwen3.6 35B-A3B · NVFP4*). That is the next Farm app (*not released yet*); farm-v0.0.63 shows the model
+behind every name, *gemma4:26b* for a model you renamed *tutor*. LOL Vibe shows both.
 
 **Name each model.** Every model in the *Ollama* section is offered under its **checkpoint name**
 (e.g. `gemma4:26b`) until you press its **Rename** button — give each one whatever people should see
@@ -601,7 +602,7 @@ Terms that show up in the config and in this guide.
 | **context window** (`contextLength`, `num_ctx`) | How much text the model can consider at once — your question, the conversation so far, and any attached document. Bigger = longer documents, more VRAM. |
 | **KV cache** | The memory the model uses to hold that context while generating. It's allocated **in full when the model loads**, which is why the context window costs VRAM even on an idle farm. |
 | **slot** (`parallel`) | One generation the server runs at a time. llama.cpp slots share one context pool by default (`kvUnified`). |
-| **alias** | The model's id, the name a chat binds to and LOL Vibe and the API ask for (since farm-v0.0.63, Open WebUI's menu shows the model behind it). The default Ollama farm serves `gemma4:26b` with no alias (clients see the raw id); `assistant` is the default alias on llama.cpp and vLLM. It's a stable stand-in for the real checkpoint, so you can swap the model underneath without breaking chats. |
+| **alias** | The model's id, the name a chat binds to and LOL Vibe and the API ask for (Open WebUI's menu shows the model behind the default `assistant` since farm-v0.0.63, and a name you gave as given from the next Farm app). The default Ollama farm serves `gemma4:26b` with no alias (clients see the raw id); `assistant` is the default alias on llama.cpp and vLLM. It's a stable stand-in for the real checkpoint, so you can swap the model underneath without breaking chats. |
 | **`mmproj`** | The "vision projector" file that lets a model read images. Must come from the same repo as the weights. |
 | **`ngl`** | How many model layers go on the GPU. `999` = all of them; anything less spills to CPU and is dramatically slower. |
 | **MTP** (`mtp`) | Speculative decoding — the model drafts several tokens then checks them, which is faster. Only works on quants that still carry the extra "head" it needs (`UD-Q2_K_XL` and above). |
