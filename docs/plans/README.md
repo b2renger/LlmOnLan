@@ -59,7 +59,7 @@ a commit of its own; then the release checks with both Open WebUIs, and the two 
 vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS). Every session, in this order:
 
 1. **Qwen4 on the farm's vLLM, as soon as a vLLM release serves it.** First, 5 minutes: vLLM's releases and PR #71659
-   (*[Model] Add Qwen4 MoE*: **merged 2026-12-04 17:23 UTC, not in v0.35.0rc1**, so likely first in v0.36.0;
+   (*[Model] Add Qwen4 MoE*: **merged 2026-12-04 17:23 UTC, not in v0.35.0rc1**; **first in v0.36.0**, vLLM's recipe says (`min_vllm_version`, read 2026-12-14; the PRO 6000 now `verified`, its command in [QWEN4](../research/QWEN4_2026-12-04.md) ▸ *vLLM's recipe on 2026-12-14*);
    [TOOL_UPDATES_2026-12-05](../research/TOOL_UPDATES_2026-12-05.md)), and Qwen4's checkpoints
    for vLLM on the Hub (NVFP4, FP8). **When a release carries it, it is the session's objective:** a trial root (the
    skill `lol-scratch-farm`; `docs/spike/runs/trial_serve.sh`, never production's `~/lol-vllm`), Qwen4-35B-A3B served
