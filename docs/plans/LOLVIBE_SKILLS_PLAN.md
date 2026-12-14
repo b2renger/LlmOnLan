@@ -66,7 +66,13 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
      slides skill*, in LlmOnLan's own words since its named source was gone): three tasks (two that should fire, in English and in French, one
      poster that should not); each static check: one HTML file, sections at 16:9, a key handler for the arrows, a print
      style, nothing from the internet; the skill ≤ 10 KB.
-3. **`devices` and `computer-box` (S each),** once questions 2 and 3 are answered.
+3. **`devices` and `computer-box` (S each),** once questions 2 and 3 are answered (both by their defaults of
+   2026-12-06). **`computer-box` built by day 2026-12-14 (n° 33), kept by its rule** (RESULTS ▸ *LOL Vibe's
+   computer-box skill*: fired 6/6, never on a 3D page; 6/6 box files drawn in the Computer's sandbox with it, 3D 0/3
+   without). The route with *Use the Computer* is checked by harness `k43`, not benched: `run.js` has no MCP.
+   **`devices`** is written from question 2's default: every byte to or from a board goes through the Computer's
+   boxes. A page that reads an ESP32 over `ws://` (this plan's table) is **not** taught: rule 5 asks `privacy.md` and
+   the owner's yes for a page's own socket to a device, a question for the owner.
 4. **`webxr-quest` (S),** once question 4 is answered, with one human test on the owner's Quest 3:
    - the route to a secure context;
    - passthrough;

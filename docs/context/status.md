@@ -16,7 +16,7 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`; session n° 32, 2026-12-11 by day):
+**On `main` since, not released** (`git log origin/main..main`; sessions n° 32, 2026-12-11, and n° 33, 2026-12-14, by day):
 - **three.js r187 in a LOL Vibe page, and the `threejs` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)
   step 2): r187 vendored unmodified in `shell/assets/three-r187` (2.35 MB: r187 has no minified build), copied by the
   Preview into a project's `vendor/three/` the first time its page asks (missing files only, never through a link), so
@@ -25,6 +25,10 @@
 - **The `slides` skill** (the owner's yes of 2026-12-10): a deck in one `index.html`, 16:9, arrows, full screen, print;
   harness `k42`; kept by its bench (RESULTS: fired 6/6 and never on a poster; 6/6 decks at 16:9 and printable with it,
   0/6 without).
+- **The `computer-box` skill** (session n° 33, 2026-12-14; LOLVIBE_SKILLS_PLAN step 3): a page, a 3D scene or a p5
+  sketch rewritten as a Computer box in a second file; with *Use the Computer*, the graph built through the MCP tools.
+  Harness `k43`, the skills test; kept by its bench (RESULTS: fired 6/6, never on a 3D page; its box files draw in the
+  Computer 6/6, a three.js page 0/3 without it).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

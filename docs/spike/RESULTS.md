@@ -996,6 +996,34 @@ skill's own code through the MCP tools and draws it.
 
 `usage.clients` on the live farm is read before and after.
 
+**The run** (08:46:05–08:51:08; 0 clients on the live farm before and after; 7–30 s a task).
+- One slip: t23's second run *with* the skill started with `devices` in its skills folder. It had been written into
+  `shell/assets/skills` at 08:47 and was taken out at 08:48. `devices` did not fire in that run.
+- A second measure, after the run: **it draws in the Computer**. Each arm's code went into a box of its kind through
+  the MCP tools in the client harness (a probe scenario, not kept). Each box had to finish with no error, and its
+  picture had to differ from its background.
+  - The *with* arm's box files.
+  - The *without* arm's changed page, which is what a teacher would paste: `index.html` for `t23`, `sketch.js` for
+    `t24`.
+
+| Arm | Skill fired (t23 / t24) | Static check | Draws in a Computer box (t23 / t24) |
+|---|---|---|---|
+| with | 3/3 / 3/3 | **6/6** (`computer/scene.js`, `computer/box.js`, `computer/sketch.js`, `computer-box.js`) | **3/3 / 3/3** |
+| without | (absent) | **0/6** | **0/3** / 2/3 |
+
+**Without the skill:**
+- `t23`: in all three runs `threejs` fired and it rewrote `index.html`, adding, it said, a container for the canvas.
+  Pasted into a box, that page is HTML: *"Unexpected token '<'"*.
+- `t24`: twice it rewrote `sketch.js` in place (one is a WEBGL sketch that draws, one stops on an undeclared
+  variable), and once it changed nothing. The untouched sketch draws: a p5 sketch in global mode already runs in a box.
+
+`t17` (a 3D page): `computer-box` fired **0 of 3**, `threejs` 3 of 3, and the page passed its check 3 of 3.
+
+**Kept by the rule.** Said plainly: the static check holds the Computer's conventions. The measure that does not
+depend on them is the drawing: 3 of 3 scenes against 0 of 3 for three.js. For p5 the gain is a second file and the
+steps to place it, since the sketch often runs as it is. The route with *Use the Computer* is not benched (no MCP in
+`run.js`): `k43` checks the skill's own code through those tools.
+
 ## LOL Vibe's devices skill (LOLVIBE_SKILLS_PLAN step 3, 2026-12-14)
 
 **Setup.** The coding agent with and without `shell/assets/skills/devices` (LlmOnLan's own skill). Both arms carry

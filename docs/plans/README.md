@@ -302,7 +302,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   bench. **Built by day 2026-12-11 (n° 32), kept by its rule** (RESULTS ▸ *LOL Vibe's threejs skill*: fired 6/6 and never
   on the p5 task; 6/6 pages pass and run offline with it, 0/6 without); r187 is 2.35 MB per project (no minified build in
   r187), the addons at `vendor/three/<kind>/` (a project path's 4 segments). **`slides` built and kept the same day** (fired
-  6/6, never on a poster; 6/6 decks at 16:9 and printable with it, 0/6 without). Next: `devices` and `computer-box` (questions 2 and 3). A gap seen in round 3, not built: the trimmed library has no `vec2` hash (gokayfem's has `hash22`);
+  6/6, never on a poster; 6/6 decks at 16:9 and printable with it, 0/6 without). **`computer-box` built and kept by day 2026-12-14 (n° 33)** (fired 6/6, never on a 3D page; its box files draw in the Computer 6/6, a three.js page 0/3 without it); `devices` next, the same day. A gap seen in round 3, not built: the trimmed library has no `vec2` hash (gokayfem's has `hash22`);
   one run used `hash12` as one.
 - **[VIBE_PAGE_ERRORS_PLAN](VIBE_PAGE_ERRORS_PLAN.md): a LOL Vibe page's errors after a reply, fixed on a click**
   (approved by the owner 2026-12-08 11:42, "build it"). After a reply that changed a file, the page runs once in a
