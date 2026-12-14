@@ -52,8 +52,8 @@ file stays the whole list.
 
 **The order since 2026-12-14 11:48** (the owner: *"We need to focus on the chat and the purely digital part (owui,
 lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to it."*; DECISIONS):
-1. **Qwen4: test it and adapt the recipes to it** (below, *2. Next* ▸ Qwen4; the first test on Ollama of 2026-12-04 in
-   [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). On vLLM the day a release serves it (v0.36.0, its runbook
+1. **Qwen4: test it and adapt the recipes to it: [QWEN4_RECIPES_PLAN](QWEN4_RECIPES_PLAN.md)** (below, *2. Next* ▸ Qwen4;
+   the first test on Ollama of 2026-12-04 in [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). On vLLM the day a release serves it (v0.36.0, its runbook
    there); until then on what serves it now (the farm's Ollama v0.40.21, llama.cpp past our pin).
 2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
    Open WebUI's menu again. **S**. Farm, the next Farm app. **Built by day 2026-12-14 (n° 33), unreleased.**
