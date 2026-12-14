@@ -20,7 +20,7 @@ export default (test) => {
 
   // devices teaches the protocol of docs/examples/arduino/lol_serial (the Talk to a board template), a Code box and the
   // boxes by name: its sketch must keep that protocol, its Code box must run, and each box key must be one the app has.
-  // (The sketch was type-checked with g++ against an Arduino stub, 2026-12-14; no board compile here.)
+  // (Both sketches were type-checked with g++ against an Arduino/WiFi/PubSubClient stub, 2026-12-14; no board compile here.)
   test('devices keeps the Computer\'s protocol, and its Code box and box keys work', async () => {
     const md = fs.readFileSync(path.join(SKILLS, 'devices', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
     const ino = (md.match(/```cpp\n([\s\S]*?)```/) || [])[1] || '';
@@ -29,6 +29,15 @@ export default (test) => {
     assert.match(ino, /Serial\.println\("\}"\)/, 'ended by println: one line');
     assert.match(ino, /cmd == "led 1"/);
     assert.doesNotMatch(ino, /\bdelay\s*\(/, 'loop() never blocks');
+    // Its ESP32 on the farm's bus (lol_mqtt's patterns; bench round 1 wrote String topics into publish() and answered on
+    // the topic it listened to): .c_str() at every call, port 1883 as user lol, no publish on the topic it subscribes to.
+    const wifi = [...md.matchAll(/```cpp\n([\s\S]*?)```/g)].map((m) => m[1])[1] || '';
+    assert.match(wifi, /#include <PubSubClient\.h>/);
+    assert.match(wifi, /setServer\(FARM_HOST, 1883\)/);
+    assert.match(wifi, /mqtt\.connect\(id\.c_str\(\), "lol", FARM_PASSWORD\)/);
+    for (const m of wifi.matchAll(/mqtt\.(publish|subscribe)\((\w+)\.c_str\(\)/g)) assert.ok(m[1] === 'publish' ? m[2] !== 'ledTopic' : m[2] === 'ledTopic', `${m[0]}: never publish on the topic it listens to`);
+    assert.equal([...wifi.matchAll(/mqtt\.(publish|subscribe)\(/g)].length, 2, 'one publish, one subscribe, both with .c_str()');
+    assert.equal([...wifi.matchAll(/mqtt\.(publish|subscribe)\(\w+\.c_str\(\)/g)].length, 2);
     const body = (md.match(/```js\n([\s\S]*?)```/) || [])[1] || '';
     const run = (inputs) => new vm.Script(`(function (inputs) {\n${body}\n})`).runInNewContext({})(inputs);
     assert.equal(run({ in: [{ temp: 27.25 }] }), '## 27.3 °C\nToo warm: open a window.');

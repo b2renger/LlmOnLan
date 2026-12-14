@@ -85,12 +85,70 @@ void loop() {
 
 ## On Wi-Fi: an ESP32 on the farm's message bus
 
-- The farm's operator turns on **Message bus** (admin panel ▸ Plugins). The board needs the **PubSubClient** library,
-  port 1883, user `lol` and the farm's password (or none).
-- It publishes `lol/<board>/<name>` with a JSON payload (`lol/board1/temp`, `{"temp":21.5}`), and listens to
-  `lol/<board>/<name>` for commands (`lol/board1/led`). Put the Wi-Fi name, its password, the farm's address and the
-  board's name in a block of settings at the top, for the person to fill in.
-- In the Computer: a Receive box on the bus with the topic `lol/+/temp`; a Send box on the bus to `lol/board1/led`;
+The farm's operator turns on **Message bus** (admin panel ▸ Plugins). The board needs the **PubSubClient** library;
+it reaches the bus at port 1883 as user `lol` with the farm's password (or none). Start from this shape:
+
+```cpp
+// potentiometer: an ESP32 on Wi-Fi sends a potentiometer (GPIO 34) to the farm's message bus; its LED (GPIO 2) obeys.
+// Topics: it publishes lol/board1/pot {"pot":2048} every 500 ms, and listens to lol/board1/led: 1 or 0.
+#include <WiFi.h>
+#include <PubSubClient.h>
+// ---- YOUR SETTINGS ----
+const char* WIFI_NAME = "your-wifi";
+const char* WIFI_PASSWORD = "your-wifi-password";
+const char* FARM_HOST = "192.168.1.20";   // the farm's address
+const char* FARM_PASSWORD = "";           // the farm's password, or "" without one
+const char* BOARD = "board1";             // each board its own name
+// -----------------------
+const int POT = 34, LED = 2;
+WiFiClient wifi;
+PubSubClient mqtt(wifi);
+String potTopic, ledTopic;
+unsigned long last = 0, lastTry = 0;
+
+void onMessage(char* topic, byte* payload, unsigned int length) {
+  if (ledTopic != topic) return;
+  String text = "";
+  for (unsigned int i = 0; i < length && i < 16; i++) text += (char) payload[i];
+  text.trim();
+  digitalWrite(LED, (text == "1" || text == "true") ? HIGH : LOW);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  potTopic = String("lol/") + BOARD + "/pot";
+  ledTopic = String("lol/") + BOARD + "/led";
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
+  Serial.println(WiFi.localIP());
+  mqtt.setServer(FARM_HOST, 1883);
+  mqtt.setCallback(onMessage);
+}
+
+void loop() {
+  if (!mqtt.connected()) {
+    if (lastTry && millis() - lastTry < 5000) return;   // one try every 5 s
+    lastTry = millis();
+    String id = String("lol-") + BOARD + "-" + WiFi.macAddress();
+    if (mqtt.connect(id.c_str(), "lol", FARM_PASSWORD)) mqtt.subscribe(ledTopic.c_str());
+    else { Serial.print("bus: not connected, state "); Serial.println(mqtt.state()); }
+    return;
+  }
+  mqtt.loop();
+  if (millis() - last >= 500) {
+    last = millis();
+    String msg = String("{\"pot\":") + analogRead(POT) + "}";
+    mqtt.publish(potTopic.c_str(), msg.c_str());
+  }
+}
+```
+
+- Build each topic once as a `String`, and pass `.c_str()` to every `publish`, `subscribe` and `connect`: PubSubClient
+  takes `const char*`, and `"a" + "b"` does not join two literals.
+- **Never answer on the topic you listen to:** the board would hear its own answer. Report on another topic
+  (`lol/board1/status`), or not at all.
+- In the Computer: a Receive box on the bus with the topic `lol/+/pot`; a Send box on the bus to `lol/board1/led`;
   a Trigger box on a topic runs the graph on each message, only while the outputs are armed.
 
 ## In the Computer
