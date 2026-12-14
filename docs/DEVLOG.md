@@ -89,6 +89,15 @@ label, number and default looked up in the strings, the panel's HTML, the farm's
   - `farm/README.md`'s config block (against the schema's real defaults, `ConfigSchema.parse({})`), its admin API table
     (46 routes), *Presets* (`presets.js`), the password, the message bus (`bus.js`'s limits) and the capacity section's
     thresholds (24,576 and 8 passages). Its other sections are left.
+- **`farm/README.md`, the rest (10:53–10:58):**
+  - the quick start (the four scripts, `lol up`'s and `lol bench`'s flags, `models`' subcommands);
+  - *Backends* (eviction at 92 % and 20 %, b12774 with CUDA 13.5);
+  - the catalog's refusals;
+  - *Model storage* (its labels, 10 GB kept free, the Ollama app quit after 20 s);
+  - the start order against `up.js` (the gate before the beacon and the panel);
+  - the External recipes against `serve.sh`, `start-windows.ps1` and `lol-vllm.service`;
+  - the clients' 30 s;
+  - all true.
 - **Found on the way: a name given in the farm panel no longer shows in Open WebUI's menu** (since farm-v0.0.63, the
   gate's `name` is the model behind the id). Proved with `servedModels` and `nameModels`:
   - `tutor` → `gemma4:26b`;
