@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-15, the chat (08:38), answering n° 34's question.** **"1 yes"**: the next Farm app, **farm-v0.0.64**, is
+  released after night n° 35's review (16 December), as recommended. It brings MODEL_NAMES, the Ollama load signals
+  with the meter fix, and Qwen4 in the capacity catalog and `AGENT_PROVEN`. The review checks that work first; then a
+  session makes a Farm app test build and writes its 5-minute human test. The owner tests it and says go before
+  `main` is pushed and the farm is tagged (the release rule stands). Client v0.2.29 still waits for T13.
 - **2026-12-14, the chat (11:48), answering n° 33's five questions.** **"1 yes 2 no 3 yes 5 yes"**, then: **"For now
   the arduino and esp32, should be marked as untested. We will not test them right away. We need to focus on the chat
   and the purely digital part (owui, lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to
