@@ -1121,7 +1121,8 @@ can run:
   proven), and on Ollama 0.33.0 it passed 14/15 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch
   it). Since 2026-12-15 (*not released yet*), **Qwen4 35B-A3B**: 43/45 of the five tasks with LOL Vibe's eight skills on
   Ollama 0.40.21, where Qwen3.6 passed 33/45 the day before (RESULTS, *Qwen4 on Ollama: the recipes' check*). No vLLM
-  release serves it yet, so it counts where Ollama's default is `qwen4:35b-a3b`. The rule still picks Qwen3.6 on every card the capacity page
+  release serves it yet. It counts wherever the served model matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or
+  a checkpoint's name on another engine), measured on Ollama only. The rule still picks Qwen3.6 on every card the capacity page
   knows: it serves the most people (48 at 64k on the PRO 6000, Gemma 20). Qwen3.8 27B and Nemotron passed only the P5-0 spike's single edit task.
 - **Elsewhere** (a GeForce card, which the capacity page counts as one person's; a GPU it does not know; no vLLM):
   Ollama's default model with Automatic context and its 2 at once, except **LOL Vibe**, which serves a proven model when

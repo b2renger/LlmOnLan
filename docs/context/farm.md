@@ -278,7 +278,8 @@
     (owner, in Flint's place: Flint stays in vLLM's list) Gemma 4 26B, 12/15 on the farm's vLLM 0.33.0 and 14/15 on Ollama
     0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it), and since 2026-12-15 (*not released
     yet*; QWEN4_RECIPES_PLAN) Qwen4 35B-A3B, 43/45 with the eight skills on Ollama 0.40.21 (Qwen3.6 33/45 on that bench),
-    which no vLLM release serves yet, so it counts only where Ollama's default is `qwen4:35b-a3b`; the most-people rule still picks Qwen3.6 on every card the
+    which no vLLM release serves yet; it counts wherever the served model matches the catalog's Qwen4 (Ollama's
+    `qwen4:35b-a3b`, or a checkpoint's name on another engine), measured on Ollama only; the most-people rule still picks Qwen3.6 on every card the
     capacity page knows (48 against Gemma's 20 on the PRO 6000) — document reading off), **Computer** (the most
     people at 32k among models that see pictures and do tools well, every plugin on). Picked for THIS box by `scenarios.js`
     `recommend()` (the capacity page's cards, the spike's measurements, the estimator; never copied), only among what it

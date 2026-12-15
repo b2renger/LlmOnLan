@@ -47,9 +47,9 @@
   next Farm app.
 - **Farm: Qwen4 in the capacity catalog and among LOL Vibe's proven models** (night n° 34,
   [QWEN4_RECIPES_PLAN](../plans/QWEN4_RECIPES_PLAN.md) step 2). Measured on Ollama 0.40.21: the coding agent 43/45 with
-  the eight skills (Qwen3.6 33/45). The capacity page's picks are unchanged on all six cards; an Ollama farm whose default
-  is `qwen4:35b-a3b` now counts as proven for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 329/0 on the
-  Farm app's Node. Ships with the next Farm app.
+  the eight skills (Qwen3.6 33/45). The capacity page's picks are unchanged on all six cards; a farm whose served model
+  matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or a checkpoint's name on another engine) now counts as proven
+  for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 330/0 on both Nodes. Ships with the next Farm app.
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-15 (04:45–04:50, night n° 34) — After the advisor's check: Qwen4's catalog entry classed right, and where it counts as proven
+
+- **The catalog entry's bits:** `bytes_per_param_avg` is a checkpoint's size over `params_total_b`, which I had set
+  to the card's 35B, so the estimator called the FP8 checkpoint 16-bit (1.74 B a parameter) and Q4_K_M 8-bit. Now
+  56.8B (the backbone, the 20B n-gram table and the 2B MTP head, as Qwen3.8-Flash-Next's 180 counts its own): FP8 8-bit
+  (1.071), Q4_K_M 4-bit (0.651). The catalog put back to before tonight and the builder's entry inserted again by the
+  same script (299 lines added, none removed); the people estimate the same (23–40 at 64k); the capacity page's picks
+  identical on all six cards; farm 330 on this computer's Node and on the Farm app's.
+- **Where Qwen4 counts as proven:** `provenOf` follows the served name through `matchModel`, so a checkpoint's name on
+  another engine (`Qwen/Qwen4-35B-A3B-FP8`, `RedHatAI/Qwen4-35B-A3B-NVFP4`, probed at 02:29) matches as Ollama's tag
+  does. The docs said *only where Ollama's default is `qwen4:35b-a3b`*: corrected in `presets.js`'s comment,
+  farm.md, the farm README, status.md, the plan and the LOL Vibe guide.
+- RESULTS says what the two columns compare (each model as a farm serves it; the agent sends no sampling).
+
+---
+
 ## 2026-12-15 (02:41–04:41, night n° 34) — Qwen4 on Ollama, the rest of step 1: the skills 35/39, pictures 12/12, two through Open WebUI, French, long text; the Farm app back at 04:34:55
 
 - **The skills' benches** (t12–t24 × 3, `IDE_PAGE_CHECK`, 24,576 a step), 02:41:25–03:29:49: **35/39**. Every skill

@@ -759,11 +759,11 @@
    "vendor": "Alibaba Qwen",
    "released": "2026-12-03",
    "role": "measured on Ollama (Qwen3.6's successor in its class; no vLLM release serves it yet)",
-   "params_total_b": 35.0,
+   "params_total_b": 56.8,
    "params_active_b": 3.0,
-   "params_note": "35B (3B active) + a 20B n-gram embedding + a 2B MTP head (card); Ollama's Q4_K_M counts 56.4B",
+   "params_note": "35B backbone with 3B activated, plus a 20B n-gram embedding and a 2B MTP head (card); 56.8B in BF16 (QWEN4_2026-12-04), Ollama's Q4_K_M counts 56.4B. All of it, as Qwen3.8-Flash-Next's 180, so the bytes per parameter class each checkpoint right",
    "arch": {
-    "type": "MoE (256 experts, 8 routed + 1 shared)",
+    "type": "MoE (256 experts, 8 routed + 1 shared) + n-gram embedding",
     "layers": 40,
     "attention": "hybrid: 30 Gated DeltaNet (linear) + 10 Qwen Sparse Attention layers (every 4th; an MQA indexer picks 2,048 tokens)",
     "full_attn_layers": 10,
@@ -802,7 +802,7 @@
      "resident_gib_est": 37.3,
      "note": "ESTIMATE: vLLM's recipe says vram_minimum_gb 48 = GPU-resident weights x 1.2; the n-gram table stays in host memory",
      "disk_gib": 56.63,
-     "bytes_per_param_avg": 1.737
+     "bytes_per_param_avg": 1.071
     },
     {
      "format": "GGUF Q4_K_M",
@@ -810,7 +810,7 @@
      "disk_gb": 36.98,
      "note": "Ollama's library tag, the one measured",
      "disk_gib": 34.44,
-     "bytes_per_param_avg": 1.057
+     "bytes_per_param_avg": 0.651
     }
    ],
    "engines": {

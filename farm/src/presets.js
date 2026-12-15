@@ -80,7 +80,8 @@ function gateWorst(m) {
 // longer held unproven on Ollama. Qwen4 35B-A3B (QWEN4_RECIPES_PLAN step 2, 2026-12-15): 43/45 on the five tasks with the
 // eight skills as LOL Vibe ships them, on Ollama 0.40.21 (Q4_K_M), where Qwen3.6 passed 33/45 on the same bench the day
 // before (RESULTS "Qwen4 on Ollama: the recipes' check"). No vLLM release serves it yet, so the PRO 6000's preset still
-// picks among vLLM's list; an Ollama farm whose default is qwen4:35b-a3b now counts as proven.
+// picks among vLLM's list. Proof follows the served name through matchModel: Ollama's qwen4:35b-a3b, and a checkpoint's
+// name on another engine (Qwen/Qwen4-35B-A3B-FP8, RedHatAI/…-NVFP4) match it too, measured on Ollama only.
 const AGENT_PROVEN = {
     'qwen3.6-35b-a3b': '11/15 on its five tasks, on vLLM',
     'gemma-4-26b-a4b': '12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0',

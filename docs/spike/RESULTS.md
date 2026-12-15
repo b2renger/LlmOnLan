@@ -2432,6 +2432,10 @@ request through the farm's seat gate and LiteLLM. **Qwen3.6** is production's NV
 | Long text, ~55k (`longtext_check.mjs`, 20 questions) | **19/20** (wrong at depth 0.925), 0.4–2.3 s a question (the prefix kept on its slot) | 20/20 at ~60k and ~120k (2026-11-20); Qwen3.8 18/20 at 55k |
 | Open WebUI through a client (the released v0.2.28 sidecar, `rehearsal --farm --seats --bursts 2`) | 2 clients ready in 17–30 s, both first chats answered, 0 moves; **two people at once through Open WebUI**: both answered, first token 0.15 s, 94–114 words/s each, the answer's first word at 4.1 and 10.5 s (365 and 1,001 words of thinking) | — |
 
+- **What the two columns compare:** each model as a person gets it on a farm, not the two models alone. The engines
+  and weights differ (Q4_K_M on Ollama, NVFP4 on vLLM), and the coding agent sends no sampling (its five tasks and the
+  skills' benches), so there Qwen4 ran on Ollama's defaults for it (temperature 1.0, top_p 0.95, top_k 20, its card's
+  thinking values) and Qwen3.6 on vLLM's. On Ollama, thinking off needs Ollama's own `think` switch, which LOL Vibe, the Computer and the gate send.
 - **The coding agent:** the rule was written at 02:13:52 with 14 runs in (DEVLOG): Qwen4 joins LOL Vibe's proven
   models at 33/45 or more. Its two misses: tests failing on the real `slugify.js` (t3), `countWords` not a function
   (t5). `ponytail` fired 26 times, no other skill. Every run ended *completed*. File:

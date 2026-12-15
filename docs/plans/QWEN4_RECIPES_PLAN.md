@@ -61,8 +61,9 @@ Ollama the farm reads with its served vision default), so nothing was pulled.
 - **The capacity catalog: changed.** Qwen4's entry, the builder's own output inserted as text (its Hugging Face dumps
   are not in the repo, so it cannot rebuild the file). The capacity page's picks are the same on all six cards;
   estimated 23–40 people at 64k on a PRO 6000 (FP8), Qwen3.6 48 measured.
-- **The presets' proven models: changed.** `AGENT_PROVEN` names Qwen4 at 43/45; an Ollama farm serving
-  `qwen4:35b-a3b` counts as proven (a test). The PRO 6000 still picks among vLLM's list.
+- **The presets' proven models: changed.** `AGENT_PROVEN` names Qwen4 at 43/45. A farm whose served model matches the
+  catalog's Qwen4 counts as proven: Ollama's `qwen4:35b-a3b` (a test), and a checkpoint's name on another engine. The
+  PRO 6000 still picks among vLLM's list.
 - **Classify on the farm's model: unchanged: no vLLM release serves Qwen4** (v0.35.0). On the Ollama farm Laya
   answered r1's two Classify scenarios (5/5; in the news template Laya labelled 24 and the model the other 6).
 - **vLLM's library entry: unchanged: v0.35.0** is still the newest release.

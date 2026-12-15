@@ -255,8 +255,8 @@ M(id="qwen3.6-35b-a3b", name="Qwen3.6-35B-A3B", vendor="Alibaba Qwen", released=
 # put into catalog.json from this function's own output (the run's other entries left as they are). Facts: the FP8
 # checkpoint's config.json (read in WSL), the card (README and its score.png, read 2026-12-15), the sizes on this computer.
 M(id="qwen4-35b-a3b", name="Qwen4-35B-A3B", vendor="Alibaba Qwen", released="2026-12-03", role="measured on Ollama (Qwen3.6's successor in its class; no vLLM release serves it yet)",
-  params_total_b=35.0, params_active_b=3.0, params_note="35B (3B active) + a 20B n-gram embedding + a 2B MTP head (card); Ollama's Q4_K_M counts 56.4B",
-  arch={"type": "MoE (256 experts, 8 routed + 1 shared)", "layers": 40, "attention": "hybrid: 30 Gated DeltaNet (linear) + 10 Qwen Sparse Attention layers (every 4th; an MQA indexer picks 2,048 tokens)",
+  params_total_b=56.8, params_active_b=3.0, params_note="35B backbone with 3B activated, plus a 20B n-gram embedding and a 2B MTP head (card); 56.8B in BF16 (QWEN4_2026-12-04), Ollama's Q4_K_M counts 56.4B. All of it, as Qwen3.8-Flash-Next's 180, so the bytes per parameter class each checkpoint right",
+  arch={"type": "MoE (256 experts, 8 routed + 1 shared) + n-gram embedding", "layers": 40, "attention": "hybrid: 30 Gated DeltaNet (linear) + 10 Qwen Sparse Attention layers (every 4th; an MQA indexer picks 2,048 tokens)",
         "full_attn_layers": 10, "kv_heads": 2, "head_dim": 256, "linear": {"kind": "Gated DeltaNet", "layers": 30, "v_heads": 32, "qk_heads": 16, "head_dim": 128},
         "indexer": {"q_heads": 4, "kv_heads": 1, "head_dim": 128}},
   kv_bytes_per_token_fp8=kv_gqa(10, 2, 256) + 10 * 1 * 128, kv_calc="10 layers x 2 KV heads x (256+256) x 1 B + the indexer's key 10 x 128 x 1 B = 11,520 B (config.json; no engine's start-up lines seen)",
