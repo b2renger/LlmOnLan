@@ -2424,7 +2424,7 @@ request through the farm's seat gate and LiteLLM. **Qwen3.6** is production's NV
 | What | Qwen4 35B-A3B (Ollama, Q4_K_M, 2 seats) | Qwen3.6 35B-A3B (vLLM, NVFP4) |
 |---|---|---|
 | The coding agent, five tasks × 9, the eight skills (`ide/run.js … 24576`) | **43/45** (t1 9, t2 9, t3 8, t4 9, t5 8); 0 of 257 tool calls failed; median 27 s a task | **33/45** (2026-12-14, side B; side A with four skills 36/45) |
-| The skills' own benches (t12–t24 × 3, the page check on) | **35/39**: every skill fired where it should and nowhere else; the 4 failures all *max-tokens* (t16 1/3, t22 1/3) | t16 3/3 at 24576 (2026-12-09); t17–t21, t23–t24 all pass with their skill (2026-12-11 to 14); t22 only *slides fired 0/3* recorded; t12–t13 static 14/15 |
+| The skills' own benches (t12–t24 × 3, the page check on) | **35/39** at 24,576 a step: every skill fired where it should and nowhere else; the 4 failures all *max-tokens* (t16 1/3, t22 1/3). At 32,768, what the client sends Qwen4: t16 3/3, t22 2/3 | t16 3/3 at 24576 (2026-12-09); t17–t21, t23–t24 all pass with their skill (2026-12-11 to 14); t22 only *slides fired 0/3* recorded; t12–t13 static 14/15 |
 | Pictures (t10 desk, t11 rings, the picture given) | check 6/6; the page runs clean 4/6 (two desks declare `top` twice) | check 4/6 through the agent (2026-12-01: desk 1/3, rings 3/3) |
 | Pages from a picture (t6 ui, t7 scene, t8 dashboard, t9 sign-in, × 3) | **12/12**, every page clean; 42–105 s a task | 11/12 (2026-12-01: one sign-in off) |
 | r1, the client against the real farm (14) | **12 passed, 1 failed** (Think all), 1 skipped (Ollama cuts a long prompt itself) | 11 passed, 3 skipped (Classify and the reader were off; 2026-12-14) |
@@ -2447,7 +2447,10 @@ request through the farm's seat gate and LiteLLM. **Qwen3.6** is production's NV
 - **The same two tasks at 32,768 a step** (03:53:57–04:16:45, reps b1–b3, `…__ide-extra__20261215.jsonl`): **t16 3/3, t22
   2/3** (against 1/3 and 1/3 at 24,576). The price is time: t16 took 181, 227 and 500 s (the last 15 steps, 140,401
   characters of reasoning, 67k tokens out); the poster that failed spent the whole 32,768 thinking (87,254
-  characters). For LOL Vibe's model profile (a client row, after the tag): 32,768 a step for Qwen4 saves most of these.
+  characters). **32,768 is what LOL Vibe already sends Qwen4:** a model `projects/models.mjs` has no row for gets the
+  farm's reply limit (`profileFor`, the snapshot's `replyTokens`, 32,768 by default), which `agentMaxTokens` leaves as
+  it is on a 64k seat (its cap there is 45,056). So these three runs are what a person gets; the 24,576 runs above are
+  Qwen3.6's own row, a tighter budget than Qwen4 meets in the client.
 - **Think all (r1):** ticked 134 tokens, unticked 130. Probed by hand with the Ask box's JSON list format through the
   gate: unticked (`think` and `enable_thinking` false) 0 characters of reasoning; nothing said, 75–138 characters
   (20–40 tokens) for *three cities in France*. The switch reaches Qwen4; the scenario's 30-token margin (Qwen3.6: 119

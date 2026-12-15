@@ -20,7 +20,9 @@ commit so the history records that a feature was tested + documented before it w
 - **The picture tasks with the picture:** t10–t11 check 6/6, clean 4/6 (two desks declare `top` twice); t6–t9
   **12/12**, all clean (Qwen3.6 11/12, 2026-12-01).
 - **The same t16 and t22 at 32,768 a step** (03:53:57–04:16:45): t16 3/3, t22 2/3, t16 taking 181–500 s (one run 15
-  steps, 140k characters of reasoning). The number LOL Vibe's Qwen4 profile needs (a client row, after the tag).
+  steps, 140k characters of reasoning). Read afterwards in the client's code: 32,768 is what LOL Vibe already sends
+  Qwen4 (no row in `models.mjs`, so `profileFor` takes the farm's `replyTokens`, 32,768 by default, and
+  `agentMaxTokens` keeps it on a 64k seat), so these runs are what a person gets, and no budget row is needed.
 - **French** (`fr_probe.py`, thinking on, beside the bench on the same seat): 5/5 French, English 0.0–0.014, the tool
   call right in 0.7 s; one slip, *préposition引入* (2 characters in 332 words), as on 12-04.
 - **Long text ~55k** (`longtext_check.mjs` with tonight's Ollama path): **19/20**, 0.4–2.3 s a question.

@@ -25,6 +25,12 @@ speed. Open WebUI's own model picker shows the same name on a farm of farm-v0.0.
 The model: two models are proven with this agent on its five real tasks: **Qwen3.6** (the farm's vLLM default; 11 of 15
 on 2026-10-23) and **Gemma 4 26B** (12 of 15 on vLLM 0.33.0, 2026-11-06; on Ollama, where it is the farm's default, 14
 of 15 on 2026-11-10 and 43 of 45 on 2026-11-22). The farm's **LOL Vibe** preset serves one of them where vLLM is set up.
+A third from the next Farm app on (*not released yet*): **Qwen4 35B-A3B**, 43 of 45 with the eight skills on Ollama
+0.40.21 (2026-12-15), where Qwen3.6 passed 33 of 45 the day before; no vLLM release serves it yet, so it counts on a
+farm whose Ollama default is `qwen4:35b-a3b`. The client has no line for it yet, so a project on it reads *Nobody has
+tried …* and gets the farm's own reply room (32,768 tokens a step on a 64k seat). It thinks long before writing a whole
+page: a 32 KB page rewritten in one go took 3 to 8 minutes there, and 1 poster of 3 stopped at *max-tokens*
+(2026-12-15).
 A project chat starts on a model the panel calls *good at editing code* when the farm serves one: Gemma 4 26B, or
 **qwen3.8** or **nemotron** (each passed a single edit test, 3 of 3, 2026-09-28). The line under the project's name says
 how the chosen model did on code edits: Gemma 4 26B *is good at editing code*; **gemma4** (12B) *is weak at editing code:

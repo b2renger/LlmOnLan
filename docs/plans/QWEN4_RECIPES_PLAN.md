@@ -38,7 +38,8 @@ Ollama the farm reads with its served vision default), so nothing was pulled.
 2. Open WebUI (the released v0.2.28 sidecar): 2 clients ready, both first chats answered; two people at once through
    Open WebUI both answered (first token 0.15 s, 94–114 words/s each).
 3. The coding agent **43/45** (5 × 9; Qwen3.6 33/45); the skills' benches **35/39**, the four failures *max-tokens*
-   (t16, t22: Qwen4 thinks past 24,576 before one big write; at 32,768 t16 3/3, t22 2/3); pages from a picture t6–t9
+   (t16, t22: Qwen4 thinks past 24,576 before one big write; at 32,768, what the client sends it, t16 3/3, t22 2/3);
+   pages from a picture t6–t9
    **12/12**, the scenes t10–t11 check 6/6, clean 4/6.
 4. French 5/5 with one slip (*préposition引入*); long text ~55k **19/20**.
 
@@ -66,10 +67,11 @@ Ollama the farm reads with its served vision default), so nothing was pulled.
   answered r1's two Classify scenarios (5/5; in the news template Laya labelled 24 and the model the other 6).
 - **vLLM's library entry: unchanged: v0.35.0** is still the newest release.
 - **Pictures: unchanged: `/api/show` says `vision`** (with `tools` and `thinking`), and r1's picture was read.
-- **LOL Vibe's model profile: after the tag, and now with a number for it.** It gets 24,576 a step today (the farm's
-  reply limit); Qwen4 cut 2 of 3 page rewrites (t16) and 2 of 3 posters (t22) there by thinking before the write.
-  At 32,768 the same tasks passed t16 3/3 and t22 2/3, slower (t16 181–500 s). The row it needs: 32,768 a step for
-  Qwen4 (a row in `models.mjs`, with its bench), or its thinking lowered for a whole-file write (not measured).
+- **LOL Vibe's model profile: its budget needs no change; a row only for its label, after the tag.** With no row,
+  Qwen4 gets the farm's reply limit, 32,768 a step on a 64k seat (`profileFor`, `agentMaxTokens`), where t16 passed
+  3/3 and t22 2/3, slowly (t16 181–500 s). At 24,576 (Qwen3.6's row, which the bench used first) both cut 2 of 3. A
+  row would add *good at editing code* (43/45) and its measured line; lowering its thinking for a whole-file write is
+  not measured.
 - **The Computer's thinking rules: unchanged: the templates ran to their end on Qwen4** (3 of 3, Creative coding 3/3).
   Think all's scenario cannot see Qwen4's short thinking; the scenario, not the rule, is what to look at.
 
