@@ -251,6 +251,30 @@ M(id="qwen3.6-35b-a3b", name="Qwen3.6-35B-A3B", vendor="Alibaba Qwen", released=
   spike_quality={"gate": "28-item smoke gate (10 code, 7 exact, 11 tool round-trips)", "pro6000_think_on_off": "27/28 (77k tok) / 28/28 (12k)", "spark_think_on_off": "27/28 (89k) / 26/28 (12k)", "source": "repo-results"},
   aggregate_index={"benchlm_open": 43.4, "rank": 42, "source": "benchlm-open"})
 
+# Added 2026-12-15 (night n° 34, QWEN4_RECIPES_PLAN step 2). The builder's hf/ dumps are not in the repo, so this entry was
+# put into catalog.json from this function's own output (the run's other entries left as they are). Facts: the FP8
+# checkpoint's config.json (read in WSL), the card (README and its score.png, read 2026-12-15), the sizes on this computer.
+M(id="qwen4-35b-a3b", name="Qwen4-35B-A3B", vendor="Alibaba Qwen", released="2026-12-03", role="measured on Ollama (Qwen3.6's successor in its class; no vLLM release serves it yet)",
+  params_total_b=35.0, params_active_b=3.0, params_note="35B (3B active) + a 20B n-gram embedding + a 2B MTP head (card); Ollama's Q4_K_M counts 56.4B",
+  arch={"type": "MoE (256 experts, 8 routed + 1 shared)", "layers": 40, "attention": "hybrid: 30 Gated DeltaNet (linear) + 10 Qwen Sparse Attention layers (every 4th; an MQA indexer picks 2,048 tokens)",
+        "full_attn_layers": 10, "kv_heads": 2, "head_dim": 256, "linear": {"kind": "Gated DeltaNet", "layers": 30, "v_heads": 32, "qk_heads": 16, "head_dim": 128},
+        "indexer": {"q_heads": 4, "kv_heads": 1, "head_dim": 128}},
+  kv_bytes_per_token_fp8=kv_gqa(10, 2, 256) + 10 * 1 * 128, kv_calc="10 layers x 2 KV heads x (256+256) x 1 B + the indexer's key 10 x 128 x 1 B = 11,520 B (config.json; no engine's start-up lines seen)",
+  recurrent_state_bytes=gdn_state(30, 32, 128, 128, 16), recurrent_state_calc="Qwen3.6's shape: 30 x (32x128x128x4 B fp32 + 3x8192x2 B conv) = 64.4 MB",
+  kv_confidence="estimated from config.json; Ollama 0.40.21 measured 66 GB of the card in all for 2 seats of 1,048,576 tokens (q8_0 KV, Q4_K_M)",
+  context_native=1048576, context_max=1048576, context_note="1,048,576 natively (card); Ollama gave each of its 2 seats the whole window on an RTX PRO 6000",
+  vision=True, tools=True, thinking_toggle=True, license="Apache-2.0",
+  checkpoints=[ck("FP8 (blocks of 128x128)", "Qwen/Qwen4-35B-A3B-FP8", 60.81, resident_gib_est=round(40.0 * 1e9 / GiB, 1),
+                  note="ESTIMATE: vLLM's recipe says vram_minimum_gb 48 = GPU-resident weights x 1.2; the n-gram table stays in host memory"),
+               ck("GGUF Q4_K_M", "ollama.com/library/qwen4:35b-a3b", 36.98, note="Ollama's library tag, the one measured")],
+  engines={"vllm_sm120": "not in a release (v0.35.0 is the newest, 2026-12-14); on vLLM's main since #71659 (2026-12-04)", "llama_cpp": "MEASURED Ollama 0.40.21 (Q4_K_M) on the PRO 6000, 2 seats",
+           "sglang": "PR #55182 open (2026-12-14)"},
+  quality=[q("DeepSWE v1.1", 61.8, card("Qwen/Qwen4-35B-A3B")), q("Terminal Bench 4.1", 21.2, card("Qwen/Qwen4-35B-A3B"), note="cited from Artificial Analysis (the card's note 1)"),
+           q("NL2Repo", 51.7, card("Qwen/Qwen4-35B-A3B")), q("APEX Agents v1.1", 59.0, card("Qwen/Qwen4-35B-A3B")),
+           q("GPQA", 86.9, card("Qwen/Qwen4-35B-A3B")), q("Chartography", 27.8, card("Qwen/Qwen4-35B-A3B"))],
+  spike_quality={"gate": "28-item smoke gate (10 code, 7 exact, 11 tool round-trips)", "pro6000_think_on_off": "27/28 (17k tok) / 27/28 (7k)", "engine": "Ollama 0.40.21, Q4_K_M (2026-12-04)", "source": "repo-results"},
+  aggregate_index={"benchlm_open": None, "note": "not looked up", "source": "benchlm-open"})
+
 M(id="nemotron-3.5-lightning-30b-a3b", name="NVIDIA Nemotron 3.5 Lightning 30B-A3B", vendor="NVIDIA", released="2026-08 (card 2026-08-01; NVFP4 2026-08-04)", role="measured (head-count model, no vision)",
   params_total_b=31.58, params_active_b=3.0, params_note="30B (3B active) per card; 31.58B in safetensors incl. MTP",
   arch={"type": "MoE (128 experts, 6 routed + 1 shared)", "layers": 52, "attention": "hybrid: 23 Mamba-2 + 23 MoE + 6 attention layers",

@@ -1119,7 +1119,9 @@ can run:
   tasks*) and, since 2026-11-09 (owner), **Gemma 4 26B** in Flint's place: on the farm's vLLM 0.33.0 (2026-11-06) it passed
   12/15 of the five tasks, level with Flint's 12–13, with pictures and a clear licence (Flint stays in vLLM's list, no longer
   proven), and on Ollama 0.33.0 it passed 14/15 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch
-  it). The rule still picks Qwen3.6 on every card the capacity page
+  it). Since 2026-12-15 (*not released yet*), **Qwen4 35B-A3B**: 43/45 of the five tasks with LOL Vibe's eight skills on
+  Ollama 0.40.21, where Qwen3.6 passed 33/45 the day before (RESULTS, *Qwen4 on Ollama: the recipes' check*). No vLLM
+  release serves it yet, so it counts where Ollama's default is `qwen4:35b-a3b`. The rule still picks Qwen3.6 on every card the capacity page
   knows: it serves the most people (48 at 64k on the PRO 6000, Gemma 20). Qwen3.8 27B and Nemotron passed only the P5-0 spike's single edit task.
 - **Elsewhere** (a GeForce card, which the capacity page counts as one person's; a GPU it does not know; no vLLM):
   Ollama's default model with Automatic context and its 2 at once, except **LOL Vibe**, which serves a proven model when
@@ -1223,6 +1225,8 @@ which has no `/metrics`, the seat gate measures it:
 - *Generating now* and *Waiting* come from the requests in flight against the slots;
 - tok/s while generating comes from a tap beside the reply's pipe. It counts the stream's text events (or reads its
   `usage`) and keeps no text. The figure is the median of the last three replies; a reply under 20 events gives none.
+  A tool call's arguments count as text: Ollama sends them in one event when the call is written, so a reply that ends
+  in one is timed to it (before 2026-12-15, *not released*, a coding agent's reply read up to 20 times too fast).
 - Measured: 803 tok/s on `qwen3:0.6b` against Ollama's own 790.
 
 Verify rather than trust the table: `nvidia-smi` after load, and `lol status`. A workshop where people

@@ -9,6 +9,52 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-15 (02:00–02:40, night n° 34) — Qwen4 on Ollama: the coding agent 43/45, r1 12 of 13; Qwen4 in the catalog and among LOL Vibe's proven models; the Ollama meter's tool-call bug
+
+The night's objective (summary n° 33): QWEN4_RECIPES_PLAN step 1 on Ollama, vLLM still v0.35.0 at 02:00.
+- **The Farm app stopped** at 02:05:33 under the every-night rule (DECISIONS 2026-12-02), by `CloseMainWindow` on its
+  checked window: every process gone by 02:05:43, the card from 80,388 to 1,437 MiB, no vLLM left in WSL. Baseline in
+  the scratch folder: farm-v0.0.63, vLLM, Qwen3.6 NVFP4, **1 client** (the owner's installed client on this computer,
+  left running: it lost its farm for the window).
+- **The rig:** the scratch Ollama v0.40.21 (`d1214/ollama-copy`) on 127.0.0.1:11500 with the 12-04 Qwen4 models folder
+  (2 seats, q8_0 KV, flash attention, keep-alive -1, no prune); a scratch farm (`main`) on slot 0's ports 4009/41987,
+  beacon off, `qwen4:35b-a3b` at 64k a seat, Classify (Laya on the CPU, its venv and weights already here) and document
+  reading on. The reader is Qwen4 itself (`resolveOcrModel`: on Ollama the served vision default), so nothing was pulled.
+  `/api/show` says `vision`, `tools`, `thinking`. Up at 02:06:09.
+- **The coding agent, five tasks × 9 with the eight skills** (`ide/run.js … 65536 qwen4:35b-a3b 24576`, n33's side B
+  arguments), 02:06:50–02:28:45: **43/45** (t1 9/9, t2 9/9, t3 8/9, t4 9/9, t5 8/9), **0 failed tool calls of 257**,
+  all 45 ended *completed*, median 26.9 s a task, `ponytail` fired 26 times, no other skill. Qwen3.6 on the same bench
+  the day before: 33/45. **The rule, written at 02:13:52 with 14 runs in:** Qwen4 joins `AGENT_PROVEN` at 33/45 or
+  more. It does.
+- **r1 on Qwen4** (`--real-farm`), 02:28–02:34: **12 passed, 1 failed, 1 skipped** (the over-long prompt, skipped on
+  Ollama by design). Classify 5/5 with Laya, the news template (Laya 24, the model 6), the three templates to their end
+  (180 s, 13 s, 26 s), Creative coding 3/3, the PDF by text layer and by scan (*HERON 3871*), Stop, the picture, the fan
+  of five in 1.9 s. **The failure, Think all:** ticked 134 tokens, unticked 130. Probed by hand with the Ask box's JSON
+  list format: unticked (`think` and `enable_thinking` false) 0 reasoning characters; nothing said, 75–138 characters
+  (20–40 tokens). The switch reaches Qwen4; it thinks so little on *three cities in France* that the scenario's
+  30-token margin cannot see it (Qwen3.6: 119 against 475). Not a client defect; the test is left as it is.
+- **The capacity catalog:** a Qwen4 entry in `build_catalog.py` (config.json read in WSL: Qwen3.6's 40-layer hybrid
+  shape plus an indexer key, so 11,520 bytes a token in FP8, an estimate; the card's README and score picture; the
+  sizes on this computer). The builder cannot rebuild the file (its Hugging Face dumps are not in the repo: a run wrote
+  30 models with no checkpoint sizes, put back at once with `git checkout`), so a script in the scratch folder runs it
+  into a scratch file and inserts its Qwen4 entry as text after Qwen3.6's: 299 lines added, none removed, the parse
+  checked equal. **The capacity page's picks are unchanged on all six cards** (before and after, by script).
+- **`AGENT_PROVEN`:** Qwen4 with its number; a list of three reads *A, B and C*. Tests: the two exact sentences, and an
+  Ollama farm whose default is `qwen4:35b-a3b` counts as proven (mutation: Qwen4 removed, 2 FAILED; put back).
+- **The Ollama meter (n33's D-F2, unreleased) was wrong on tool calls.** r1's strip check passed with *576 tok/s* (the
+  farm's own figure) for a model at 85–95. Probed: a plain reply through the gate, 85.5 tok/s by the meter's formula
+  and by hand; a reply ending in a tool call: 13 text events in 0.22–0.43 s, the arguments in one event at 4.30 s,
+  usage 374, so ~1,776 tok/s timed on the text alone. A test first (1134.5, FAILED), then `TEXT_EVENT` counts an
+  `arguments` event as text: 330 passed. The live check waits for the scratch farm's restart after the skill benches.
+- **The long-text check** (`runs/longtext_check.mjs`) runs on a farm's gate in front of Ollama: with no `/tokenize`, a
+  one-token reply's `usage.prompt_tokens` sizes the document, and it sends Ollama's `think: false` beside
+  `enable_thinking` (vLLM ignores it), as the quality gate does.
+- **Tests:** farm 330 passed on this computer's Node and on the Farm app's (`npm test`, Electron's). Results:
+  `results/qwen4-35b-a3b-ollama-q4km__ide-5x9-eight-skills__20261215.jsonl`, `…__r1-real-farm__20261215.jsonl`.
+- **The Qwen4 watch:** [TOOL_UPDATES_2026-12-15](research/TOOL_UPDATES_2026-12-15.md).
+
+---
+
 ## 2026-12-14 (11:48–11:57, session n° 33 by day) — The owner's answers; MODEL_NAMES_PLAN built
 
 - **The owner, 11:48:** *"1 yes 2 no 3 yes 5 yes"*, boards marked untested, the focus on the digital part, Qwen4 and its

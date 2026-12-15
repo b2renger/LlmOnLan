@@ -77,10 +77,18 @@ function gateWorst(m) {
 // against Qwen3.6's 48, so the most-people rule still picks Qwen3.6 there. Flint stays in vLLM's list, no longer proven here.
 // On Ollama 0.33.0, as the farm's default since 2026-11-10: 14/15 (RESULTS "Ollama's default"). ollama#19191, which turned
 // an earlier tool call's integer into "30000.0" and broke Flint's reads there (2026-11-02), did not touch it, so it is no
-// longer held unproven on Ollama.
-const AGENT_PROVEN = { 'qwen3.6-35b-a3b': '11/15 on its five tasks, on vLLM', 'gemma-4-26b-a4b': '12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0' };
+// longer held unproven on Ollama. Qwen4 35B-A3B (QWEN4_RECIPES_PLAN step 2, 2026-12-15): 43/45 on the five tasks with the
+// eight skills as LOL Vibe ships them, on Ollama 0.40.21 (Q4_K_M), where Qwen3.6 passed 33/45 on the same bench the day
+// before (RESULTS "Qwen4 on Ollama: the recipes' check"). No vLLM release serves it yet, so the PRO 6000's preset still
+// picks among vLLM's list; an Ollama farm whose default is qwen4:35b-a3b now counts as proven.
+const AGENT_PROVEN = {
+    'qwen3.6-35b-a3b': '11/15 on its five tasks, on vLLM',
+    'gemma-4-26b-a4b': '12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0',
+    'qwen4-35b-a3b': '43/45 on its five tasks with LOL Vibe\'s eight skills, on Ollama 0.40.21',
+};
 const provenText = (id) => `${S.modelName(CATALOG.models.find((m) => m.id === id))} (${AGENT_PROVEN[id]})`;
-const PROVEN_TEXT = (() => { const t = Object.keys(AGENT_PROVEN).map(provenText); return `${t.join(' and ')} ${t.length > 1 ? 'are' : 'is'}`; })();
+const andList = (t) => (t.length > 1 ? `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}` : t.join(''));
+const PROVEN_TEXT = (() => { const t = Object.keys(AGENT_PROVEN).map(provenText); return `${andList(t)} ${t.length > 1 ? 'are' : 'is'}`; })();
 const provenOf = (served) => {
     const c = S.matchModel(CATALOG, served || '');
     return (c && AGENT_PROVEN[c.id]) || null;
@@ -267,7 +275,7 @@ function poolReasons(p, pair, sc) {
     if (p.id === 'vibe') {
         const others = Object.keys(AGENT_PROVEN).filter((id) => id !== pair.model.id).map(provenText);
         return [`Picked for the most people among the models proven with the IDE's coding agent: ${AGENT_PROVEN[pair.model.id]}.`
-            + (others.length ? ` Also proven: ${others.join(' and ')}.` : '')];
+            + (others.length ? ` Also proven: ${andList(others)}.` : '')];
     }
     return [];
 }

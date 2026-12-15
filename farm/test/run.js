@@ -2131,6 +2131,21 @@ test('reply meter (OLLAMA_LOAD_SIGNALS_PLAN): text events counted and timed, the
     assert.equal(off.active(), false, 'an active() that throws turns it off');
 });
 
+test('reply meter: a reply that ends in a tool call is timed to its arguments (Ollama sends them in one event at the end; night n° 34)', () => {
+    // Measured through a scratch farm on Qwen4 (2026-12-15): 13 text events in 0.22-0.43 s, then the tool call's arguments
+    // in one event at 4.30 s, usage 374. Timed on the text alone that is ~1,776 tok/s; the reply ran at 91.
+    let t = 0;
+    const m = seatsMod.createReplyMeter({ now: () => t });
+    const r = m.reply();
+    for (let i = 0; i < 30; i++) { t += 10; r.data(Buffer.from(`data: {"choices":[{"delta":{"reasoning_content":"w${i} "}}]}\n\n`)); }
+    t += 3000;
+    r.data(Buffer.from('data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1","type":"function","function":{"name":"write_file","arguments":"{\\"path\\":\\"index.html\\",\\"content\\":\\"<h1>Bees</h1>\\"}"}}]}}]}\n\n'));
+    r.data(Buffer.from('data: {"choices":[],"usage":{"prompt_tokens":40,"completion_tokens":330}}\n\ndata: [DONE]\n\n'));
+    r.end();
+    const rate = m.lastGenTokSec();
+    assert.ok(rate > 80 && rate < 120, `329 tokens over the reply's 3.29 s, about 100 tok/s: ${rate}`);
+});
+
 test('perf on Ollama (OLLAMA_LOAD_SIGNALS_PLAN): busy and waiting from the requests in flight against the slots', () => {
     const p = perfMod.ollamaSample({ inFlight: [1, 2, 0], slots: 2, lastGenTokSec: 42.5, lastActiveTs: 7 });
     assert.deepEqual([p.engine, p.busySlots, p.totalSlots, p.queued, p.lastGenTokSec, p.lastActiveTs], ['ollama', 2, 2, 1, 42.5, 7]);
@@ -8432,7 +8447,7 @@ test('presets: the picks for an RTX PRO 6000 with vLLM — the capacity page\'s 
     // LOL Vibe: the model proven with the coding agent, and why not Flint.
     assert.match(picks.vibe.reasons[0], /^Qwen3\.6 35B-A3B · NVFP4 on vLLM, for 10 people at once .*: Covers your 10 with \d+/);
     assert.ok(picks.vibe.estimate.mid >= 48, `about 48–64 coders at 64k: ${picks.vibe.estimate.mid}`);
-    assert.match(picks.vibe.reasons[1], /^Picked for the most people among the models proven with the IDE's coding agent: 11\/15 on its five tasks, on vLLM\. Also proven: Gemma 4 26B-A4B \(12\/15 on its five tasks on vLLM 0\.33\.0, 14\/15 on Ollama 0\.33\.0\)\.$/);
+    assert.match(picks.vibe.reasons[1], /^Picked for the most people among the models proven with the IDE's coding agent: 11\/15 on its five tasks, on vLLM\. Also proven: Gemma 4 26B-A4B \(12\/15 on its five tasks on vLLM 0\.33\.0, 14\/15 on Ollama 0\.33\.0\) and Qwen4-35B-A3B \(43\/45 on its five tasks with LOL Vibe's eight skills, on Ollama 0\.40\.21\)\.$/);
     assert.match(picks.computer.reasons[0], /tool calling, reads images/);
     // Plugins: Vibe gives document reading's memory back; the Computer turns every one on; Balanced = as shipped.
     assert.deepEqual(picks.vibe.plugins, { websearch: true, ocr: false, tts: false, classify: false, stt: false, bus: false });
@@ -8480,7 +8495,7 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
         }, name);
         assert.ok(PR.pickFor('balanced', PR_BOX[name]()).reasons.includes('The farm\'s Ollama default is gemma4:12b: Balanced makes gemma4:26b the default, the model the farm ships for documents, pictures and a little code.'), name);
         // No model proven with the coding agent serves here: LOL Vibe keeps llama.cpp's model, and says so.
-        assert.ok(PR.pickFor('vibe', PR_BOX[name]()).reasons.includes('No model proven with the IDE\'s coding agent is available here: so far only Qwen3.6-35B-A3B (11/15 on its five tasks, on vLLM) and Gemma 4 26B-A4B (12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0) are.'), name);
+        assert.ok(PR.pickFor('vibe', PR_BOX[name]()).reasons.includes('No model proven with the IDE\'s coding agent is available here: so far only Qwen3.6-35B-A3B (11/15 on its five tasks, on vLLM), Gemma 4 26B-A4B (12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0) and Qwen4-35B-A3B (43/45 on its five tasks with LOL Vibe\'s eight skills, on Ollama 0.40.21) are.'), name);
     }
     // A proven model as Ollama's default: LOL Vibe serves it there rather than llama.cpp's unproven one.
     const olProven = PR_BOX.g12(); olProven.ollama.model = 'qwen3.6:35b';
@@ -8488,6 +8503,12 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     assert.deepEqual([vibeOl.engine, vibeOl.model, vibeOl.people], ['ollama', 'qwen3.6:35b', 2]);
     assert.equal(vibeOl.reasons[0], 'qwen3.6:35b on Ollama: proven with the IDE\'s coding agent (11/15 on its five tasks, on vLLM).');
     assert.ok(!vibeOl.reasons.some((r) => /No model proven/.test(r)));
+    // Qwen4 (QWEN4_RECIPES_PLAN step 2, 2026-12-15): Ollama's tag matches the catalog's entry, so it counts as proven.
+    const olQwen4 = PR_BOX.g12(); olQwen4.ollama.model = 'qwen4:35b-a3b';
+    const vibeOlQwen4 = PR.pickFor('vibe', olQwen4);
+    assert.deepEqual([vibeOlQwen4.engine, vibeOlQwen4.model], ['ollama', 'qwen4:35b-a3b']);
+    assert.equal(vibeOlQwen4.reasons[0], 'qwen4:35b-a3b on Ollama: proven with the IDE\'s coding agent (43/45 on its five tasks with LOL Vibe\'s eight skills, on Ollama 0.40.21).');
+    assert.ok(!vibeOlQwen4.reasons.some((r) => /No model proven/.test(r)));
     // Gemma 4 26B (owner 2026-11-09): proven on llama.cpp as on vLLM, and on Ollama (14/15, 2026-11-10: ollama#19191 did not
     // touch it). Flint left the list: no longer proven anywhere.
     const lcGemma = PR_BOX.g24(); lcGemma.llamacpp = { ...PR_LC, id: 'gemma-4-26b-a4b-ud-q4_k_xl', label: 'gemma-4-26B-A4B-it-UD-Q4_K_XL', model: 'gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf' };

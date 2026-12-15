@@ -2,7 +2,7 @@
 // A long-text check (QWEN38_FP16_STATE_PLAN step 1.2, and the 128k default of 2026-11-19): one document of about N
 // tokens made of numbered records, then questions about records spread evenly from its start to its end, each asked
 // once after the whole document. The same seed gives the same document and questions, so two servers compare like for
-// like. Thinking off, the farm's sampling (temperature 0.6, top_p 0.95), as the quality gate.
+// like. Thinking off (both switches, as the quality gate), the farm's sampling (temperature 0.6, top_p 0.95).
 //   node longtext_check.mjs <base /v1 URL> <model> <tokens> <label> [samples=20] [concurrency=4]
 // Writes docs/spike/results/<label>-longtext-<tokens>.json and prints correct/total. A document longer than the
 // server's window prints the server's refusal, as a person's chat would get it.
@@ -25,10 +25,17 @@ function record(n) {
     const room = `${ROOMS[Math.floor(rnd() * ROOMS.length)]}-${10 + Math.floor(rnd() * 40)}`;
     return { id, code, text: `Locker ${String(n).padStart(4, '0')}: pupil P-${id}, room ${room}, code ${code}.` };
 }
+// A server with no /tokenize (a farm's gate in front of Ollama, 2026-12-15): the prompt's tokens as a one-token reply
+// counts them (usage.prompt_tokens; the chat template adds a few, which sizing the document does not mind).
 const tokenize = async (prompt) => {
     const r = await fetch(`${root}/tokenize`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, prompt }) });
-    if (!r.ok) throw new Error(`tokenize: HTTP ${r.status} ${await r.text()}`);
-    return (await r.json()).count;
+    if (r.ok) return (await r.json()).count;
+    const c = await fetch(`${base.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 1, think: false, chat_template_kwargs: { enable_thinking: false } }),
+    });
+    if (!c.ok) throw new Error(`tokenize: HTTP ${r.status}, and a one-token reply: HTTP ${c.status} ${await c.text()}`);
+    return (await c.json()).usage.prompt_tokens;
 };
 
 // Size the document from a sample of records, then build it.
@@ -47,8 +54,9 @@ async function one(k) {
     const i = picks[k], r = records[i], t0 = Date.now();
     const res = await fetch(`${base.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
+        // `think` is Ollama's own switch (the farm's LiteLLM maps it there; vLLM ignores it), as the quality gate sends it.
         body: JSON.stringify({ model, messages: [{ role: 'user', content: ask(r) }], max_tokens: 24, temperature: 0.6, top_p: 0.95,
-            chat_template_kwargs: { enable_thinking: false } }),
+            think: false, chat_template_kwargs: { enable_thinking: false } }),
     });
     const secs = (Date.now() - t0) / 1000;
     if (!res.ok) { const body = await res.text(); out[k] = { depth: i / records.length, expected: r.code, status: res.status, error: body.slice(0, 400), secs }; return; }

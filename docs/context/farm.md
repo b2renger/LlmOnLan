@@ -209,7 +209,9 @@
     2026-12-14), Ollama: Ollama has no `/metrics`, so the seat gate measures it. `perf.js` `ollamaSample` gives busy and
     waiting from the gate's requests in flight against the slots; `seats.js` `createReplyMeter` gives the speed. That
     meter is a tap beside the reply's pipe that counts the stream's text events, or reads its `usage`, keeps no text,
-    and gives the median of the last three replies, none under 20 events). The name users see (llama.cpp, vLLM) or per-model
+    and gives the median of the last three replies, none under 20 events; a tool call's arguments count as text, since
+    Ollama sends them in one event when the call is written: timed on the text alone, a coding agent's reply read
+    1,776 tok/s for 91, fixed 2026-12-15, *not released yet*). The name users see (llama.cpp, vLLM) or per-model
     **Rename** (Ollama); people served at once, the context window (Automatic on Ollama and llama.cpp; on vLLM the
     context is a number, and people at once and GPU memory for conversations are Automatic) and the farm
     password under ONE **Apply changes** (one restart; on vLLM a dry run first, and vLLM restarts only for a new
@@ -274,7 +276,9 @@
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09
     (owner, in Flint's place: Flint stays in vLLM's list) Gemma 4 26B, 12/15 on the farm's vLLM 0.33.0 and 14/15 on Ollama
-    0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it); the most-people rule still picks Qwen3.6 on every card the
+    0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it), and since 2026-12-15 (*not released
+    yet*; QWEN4_RECIPES_PLAN) Qwen4 35B-A3B, 43/45 with the eight skills on Ollama 0.40.21 (Qwen3.6 33/45 on that bench),
+    which no vLLM release serves yet, so it counts only where Ollama's default is `qwen4:35b-a3b`; the most-people rule still picks Qwen3.6 on every card the
     capacity page knows (48 against Gemma's 20 on the PRO 6000) — document reading off), **Computer** (the most
     people at 32k among models that see pictures and do tools well, every plugin on). Picked for THIS box by `scenarios.js`
     `recommend()` (the capacity page's cards, the spike's measurements, the estimator; never copied), only among what it

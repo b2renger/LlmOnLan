@@ -1,0 +1,14 @@
+{"scenario":"r1-a-chat-is-answered-by-the-farms-model-through-its-seat-gate","ok":true,"ms":706,"notes":["qwen4:35b-a3b: 8 tok · 95.4 tok/s · first token 0.21s; seats 1/2"]}
+{"scenario":"r1-the-strip-shows-the-farms-speed-after-a-reply","ok":true,"ms":2325,"notes":["ollama: the farm said 575.9 before, 575.9 after; the strip \"576 tok/s\""]}
+{"scenario":"r1-lol-vibe-a-real-models-three-file-page-runs-in-its-preview","ok":true,"ms":4435,"notes":["blocks HTML, CSS, JavaScript; console: ready"]}
+{"scenario":"r1-stop-ends-a-real-answer-and-the-next-one-is-answered","ok":true,"ms":2212,"notes":["stopped after 44 chars; the next answer took 0.7 s"]}
+{"scenario":"r1-a-picture-made-in-the-computer-is-read-by-the-farms-model","ok":true,"ms":1056,"notes":["Left: red, right: blue."]}
+{"scenario":"r1-a-person-s-chat-cuts-a-running-program-and-the-program-finishes-after","ok":true,"ms":12243,"notes":["the run gave way, then wrote 607 words in 10.9 s"]}
+{"scenario":"r1-think-all-makes-a-real-model-think-and-unticked-it-answers-at-once","ok":false,"ms":1377,"error":"ticked, the model thought first: {\"unticked\":130,\"untickedCalls\":1,\"ticked\":134,\"tickedCalls\":1}"}
+{"scenario":"r1-a-fan-of-five-items-on-the-farms-model","ok":true,"ms":2433,"notes":["five answers in 1.9 s: Red | Yellow | Red | Yellow | Purple"]}
+{"scenario":"r1-the-classify-box-labels-headlines-and-says-who-answered","ok":true,"ms":5492,"notes":["sport, politics, business, sport, business (5/5) · 5 items · 0 unsure (below 0.6) · 5.1 s · Laya"]}
+{"scenario":"r1-read-the-news-laya-labels-first-the-model-the-rest-the-code-counts","ok":true,"ms":11982,"notes":["Laya 24, the model 6 · \"Software Rules, AI Plays Second\""]}
+{"scenario":"r1-three-templates-run-to-their-end-on-the-farms-model","ok":true,"ms":220306,"notes":["research-problematic 180 s (8 generations) · creative-coding 13 s (1 generations) · analyse-a-dataset 26 s (3 generations)"]}
+{"scenario":"r1-creative-coding-first-runs-on-the-farms-model","ok":true,"ms":28014,"notes":["3 of 3 sketches ran; failed: none; stalls: none; generations per run {\"1\":3}; 3 different sketches; seconds median 9, max 10"]}
+{"scenario":"r1-a-prompt-longer-than-the-farms-context-is-said-as-too-long","ok":true,"skipped":true,"error":"not on this farm: Ollama cuts a prompt longer than its context itself: no refusal to read"}
+{"scenario":"r1-a-pdf-is-read-by-the-farms-document-reader-text-layer-and-scan","ok":true,"ms":13578,"notes":["typed: 46 chars; scan: \"HERON 3871\""]}

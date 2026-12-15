@@ -38,11 +38,18 @@
   [OLLAMA_LOAD_SIGNALS_PLAN](../plans/OLLAMA_LOAD_SIGNALS_PLAN.md)). The seat gate measures what Ollama's missing
   `/metrics` would give: LOL Vibe's strip shows the speed, the connection pill the waiting count, the panel its
   Performance. Ships with the next Farm app; the client is unchanged. With it: `lol up`'s banner names 127.0.0.1 on a
-  private farm (it named a LAN address).
+  private farm (it named a LAN address). Night n° 34 fixed its speed on replies that end in a tool call (the coding
+  agent's): Ollama sends the call in one event at the end, and the meter timed only the text before it (576 tok/s on
+  the strip for a model at about 90).
 - **Farm: a name the operator gave shows in Open WebUI's menu again** (session n° 33, [MODEL_NAMES_PLAN](../plans/MODEL_NAMES_PLAN.md),
   the owner's yes 2026-12-14): the seat gate names only the default `assistant` with the model behind it. Farm 329/0 on
   the Farm app's Node; on a scratch farm `assistant` got its model's name and *Studio Assistant* none. Ships with the
   next Farm app.
+- **Farm: Qwen4 in the capacity catalog and among LOL Vibe's proven models** (night n° 34,
+  [QWEN4_RECIPES_PLAN](../plans/QWEN4_RECIPES_PLAN.md) step 2). Measured on Ollama 0.40.21: the coding agent 43/45 with
+  the eight skills (Qwen3.6 33/45). The capacity page's picks are unchanged on all six cards; an Ollama farm whose default
+  is `qwen4:35b-a3b` now counts as proven for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 329/0 on the
+  Farm app's Node. Ships with the next Farm app.
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

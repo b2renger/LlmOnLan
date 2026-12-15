@@ -75,6 +75,11 @@ it, a farm's `perf` is null. So:
   events arriving in a burst).
 - **So:** count the events, which works whatever the client asks for; read `usage` only when it is there.
 - A reply of fewer than 20 text events gives no rate.
+- **Found after the build (night n° 34, 2026-12-15, Qwen4 on a scratch farm):** a tool call's arguments arrive in ONE
+  event, when the call is written (13 text events in 0.22–0.43 s, the arguments at 4.30 s, usage 374). Step 0's
+  replies had no tool calls. Timed on the text alone that reply reads ~1,776 tok/s for 91, and LOL Vibe's strip showed
+  576 tok/s after the coding agent's replies. Fixed the same night: an `arguments` event counts as text (`seats.js`
+  `TEXT_EVENT`), with its test.
 - `lastGenTokSec` is the **median of the last three** replies' rates. The gate cannot see a model load, so one fast
   first reply after a load (the +23 % above, 217 events) must not become the number by itself.
 - The script: the session's scratch folder (`tokcount.mjs`). It is not kept: the build's unit tests replace it.

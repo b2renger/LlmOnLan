@@ -754,6 +754,305 @@
    "kv_bytes_per_token_bf16": 20480
   },
   {
+   "id": "qwen4-35b-a3b",
+   "name": "Qwen4-35B-A3B",
+   "vendor": "Alibaba Qwen",
+   "released": "2026-12-03",
+   "role": "measured on Ollama (Qwen3.6's successor in its class; no vLLM release serves it yet)",
+   "params_total_b": 35.0,
+   "params_active_b": 3.0,
+   "params_note": "35B (3B active) + a 20B n-gram embedding + a 2B MTP head (card); Ollama's Q4_K_M counts 56.4B",
+   "arch": {
+    "type": "MoE (256 experts, 8 routed + 1 shared)",
+    "layers": 40,
+    "attention": "hybrid: 30 Gated DeltaNet (linear) + 10 Qwen Sparse Attention layers (every 4th; an MQA indexer picks 2,048 tokens)",
+    "full_attn_layers": 10,
+    "kv_heads": 2,
+    "head_dim": 256,
+    "linear": {
+     "kind": "Gated DeltaNet",
+     "layers": 30,
+     "v_heads": 32,
+     "qk_heads": 16,
+     "head_dim": 128
+    },
+    "indexer": {
+     "q_heads": 4,
+     "kv_heads": 1,
+     "head_dim": 128
+    }
+   },
+   "kv_bytes_per_token_fp8": 11520,
+   "kv_calc": "10 layers x 2 KV heads x (256+256) x 1 B + the indexer's key 10 x 128 x 1 B = 11,520 B (config.json; no engine's start-up lines seen)",
+   "recurrent_state_bytes": 64389120,
+   "recurrent_state_calc": "Qwen3.6's shape: 30 x (32x128x128x4 B fp32 + 3x8192x2 B conv) = 64.4 MB",
+   "kv_confidence": "estimated from config.json; Ollama 0.40.21 measured 66 GB of the card in all for 2 seats of 1,048,576 tokens (q8_0 KV, Q4_K_M)",
+   "context_native": 1048576,
+   "context_max": 1048576,
+   "context_note": "1,048,576 natively (card); Ollama gave each of its 2 seats the whole window on an RTX PRO 6000",
+   "vision": true,
+   "tools": true,
+   "thinking_toggle": true,
+   "license": "Apache-2.0",
+   "checkpoints": [
+    {
+     "format": "FP8 (blocks of 128x128)",
+     "repo": "Qwen/Qwen4-35B-A3B-FP8",
+     "disk_gb": 60.81,
+     "resident_gib_est": 37.3,
+     "note": "ESTIMATE: vLLM's recipe says vram_minimum_gb 48 = GPU-resident weights x 1.2; the n-gram table stays in host memory",
+     "disk_gib": 56.63,
+     "bytes_per_param_avg": 1.737
+    },
+    {
+     "format": "GGUF Q4_K_M",
+     "repo": "ollama.com/library/qwen4:35b-a3b",
+     "disk_gb": 36.98,
+     "note": "Ollama's library tag, the one measured",
+     "disk_gib": 34.44,
+     "bytes_per_param_avg": 1.057
+    }
+   ],
+   "engines": {
+    "vllm_sm120": "not in a release (v0.35.0 is the newest, 2026-12-14); on vLLM's main since #71659 (2026-12-04)",
+    "llama_cpp": "MEASURED Ollama 0.40.21 (Q4_K_M) on the PRO 6000, 2 seats",
+    "sglang": "PR #55182 open (2026-12-14)"
+   },
+   "quality": [
+    {
+     "benchmark": "DeepSWE v1.1",
+     "score": 61.8,
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "vendor_reported": true
+    },
+    {
+     "benchmark": "Terminal Bench 4.1",
+     "score": 21.2,
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "vendor_reported": true,
+     "note": "cited from Artificial Analysis (the card's note 1)"
+    },
+    {
+     "benchmark": "NL2Repo",
+     "score": 51.7,
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "vendor_reported": true
+    },
+    {
+     "benchmark": "APEX Agents v1.1",
+     "score": 59.0,
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "vendor_reported": true
+    },
+    {
+     "benchmark": "GPQA",
+     "score": 86.9,
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "vendor_reported": true
+    },
+    {
+     "benchmark": "Chartography",
+     "score": 27.8,
+     "source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+     "vendor_reported": true
+    }
+   ],
+   "spike_quality": {
+    "gate": "28-item smoke gate (10 code, 7 exact, 11 tool round-trips)",
+    "pro6000_think_on_off": "27/28 (17k tok) / 27/28 (7k)",
+    "engine": "Ollama 0.40.21, Q4_K_M (2026-12-04)",
+    "source": "repo-results"
+   },
+   "aggregate_index": {
+    "benchlm_open": null,
+    "note": "not looked up",
+    "source": "benchlm-open"
+   },
+   "fit": {
+    "rtx-pro-6000-ws@farm_with_ocr_gib": {
+     "budget_gib": 73.6,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 36.3,
+      "people_by_kv_at_32k_est": 71,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 39.2,
+      "people_by_kv_at_32k_est": 77,
+      "verdict": "fits"
+     }
+    },
+    "rtx-pro-6000-ws@single_user_max_gib": {
+     "budget_gib": 85.5,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 48.2,
+      "people_by_kv_at_32k_est": 95,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 51.1,
+      "people_by_kv_at_32k_est": 100,
+      "verdict": "fits"
+     }
+    },
+    "rtx-pro-5500@farm_with_ocr_gib": {
+     "budget_gib": 62.6,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 25.3,
+      "people_by_kv_at_32k_est": 49,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 28.2,
+      "people_by_kv_at_32k_est": 55,
+      "verdict": "fits"
+     }
+    },
+    "rtx-pro-5000-72@farm_with_ocr_gib": {
+     "budget_gib": 51.6,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 14.3,
+      "people_by_kv_at_32k_est": 28,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 17.2,
+      "people_by_kv_at_32k_est": 33,
+      "verdict": "fits"
+     }
+    },
+    "rtx-pro-5000-48@farm_with_ocr_gib": {
+     "budget_gib": 29.6,
+     "vllm_sglang": {
+      "verdict": "no",
+      "smallest_gib": 56.6
+     },
+     "llama_cpp": {
+      "verdict": "no",
+      "smallest_gib": 34.4
+     }
+    },
+    "dgx-spark@farm_gib": {
+     "budget_gib": 84,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 46.7,
+      "people_by_kv_at_32k_est": 92,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 49.6,
+      "people_by_kv_at_32k_est": 97,
+      "verdict": "fits"
+     }
+    },
+    "dgx-spark@single_user_max_gib": {
+     "budget_gib": 110,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 72.7,
+      "people_by_kv_at_32k_est": 143,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 75.6,
+      "people_by_kv_at_32k_est": 149,
+      "verdict": "fits"
+     }
+    },
+    "dgx-spark-x2@farm_gib": {
+     "budget_gib": 168,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 130.7,
+      "people_by_kv_at_32k_est": 257,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 133.6,
+      "people_by_kv_at_32k_est": 263,
+      "verdict": "fits"
+     }
+    },
+    "dgx-spark-x2@single_user_max_gib": {
+     "budget_gib": 220,
+     "vllm_sglang": {
+      "checkpoint": "FP8 (blocks of 128x128)",
+      "weights_gib": 37.3,
+      "kv_room_gib": 182.7,
+      "people_by_kv_at_32k_est": 360,
+      "verdict": "fits"
+     },
+     "llama_cpp": {
+      "checkpoint": "GGUF Q4_K_M",
+      "weights_gib": 34.4,
+      "kv_room_gib": 185.6,
+      "people_by_kv_at_32k_est": 366,
+      "verdict": "fits"
+     }
+    },
+    "rtx-5090@single_user_max_gib": {
+     "budget_gib": 24.9,
+     "vllm_sglang": {
+      "verdict": "no",
+      "smallest_gib": 56.6
+     },
+     "llama_cpp": {
+      "verdict": "no",
+      "smallest_gib": 34.4
+     }
+    },
+    "rtx-4080@single_user_max_gib": {
+     "budget_gib": 12.0,
+     "vllm_sglang": {
+      "verdict": "no",
+      "smallest_gib": 56.6
+     },
+     "llama_cpp": {
+      "verdict": "no",
+      "smallest_gib": 34.4
+     }
+    },
+    "rtx-4070@single_user_max_gib": {
+     "budget_gib": 8.2,
+     "vllm_sglang": {
+      "verdict": "no",
+      "smallest_gib": 56.6
+     },
+     "llama_cpp": {
+      "verdict": "no",
+      "smallest_gib": 34.4
+     }
+    }
+   },
+   "kv_bytes_per_token_bf16": 23040
+  },
+  {
    "id": "nemotron-3.5-lightning-30b-a3b",
    "name": "NVIDIA Nemotron 3.5 Lightning 30B-A3B",
    "vendor": "NVIDIA",

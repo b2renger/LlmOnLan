@@ -292,9 +292,12 @@ function nameModels(body, names) {
 // plan: through LiteLLM on Ollama 0.40.21, one text event is one token (0.969–0.995 of the reply's own usage). The speed
 // is the median of the last three replies (the gate cannot see a model load, whose first reply runs fast), and a reply
 // of fewer than METER_MIN_EVENTS gives none. Every handler swallows its own errors: a chat never depends on it.
+// A tool call's arguments count as text too: on Ollama they arrive in ONE event when the call is written, so a reply
+// timed on its text alone ended there while its usage counted the call (Qwen4, 2026-12-15: 1,776 tok/s for a 91 tok/s
+// reply; the coding agent's replies are mostly tool calls).
 const METER_MIN_EVENTS = 20;
 const METER_MAX_EVENT = 64 * 1024;   // a longer event is not a stream this understands: that reply is not measured
-const TEXT_EVENT = /"(?:content|reasoning_content|reasoning)":"(?!")/;
+const TEXT_EVENT = /"(?:content|reasoning_content|reasoning|arguments)":"(?!")/;
 const USAGE_TOKENS = /"completion_tokens":\s*(\d+)/;
 
 function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}) {
