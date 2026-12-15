@@ -2412,6 +2412,61 @@ scratch folder on 127.0.0.1:11500 (2 seats, q8_0 KV, flash attention, as the far
   `results/qwen36-farm-vllm-nvfp4__ide-5x3__20261204.jsonl`,
   `results/qwen4-35b-a3b-ollama-q4km__bench__chat__think-off__20261204-102948.json`.
 
+# Qwen4 on Ollama: the recipes' check (RTX PRO 6000, night n° 34, 2026-12-15)
+
+[QWEN4_RECIPES_PLAN](../plans/QWEN4_RECIPES_PLAN.md) step 1: every recipe of LlmOnLan that names a model, run on
+Qwen4 as a person would meet it. **Rig:** the Farm app stopped for the night (DECISIONS 2026-12-02), the card the
+test's alone; the scratch Ollama v0.40.21 (the Farm app's pin) on 127.0.0.1:11500 with the 12-04 `qwen4:35b-a3b`
+(Q4_K_M, 37 GB; 2 seats, q8_0 KV, flash attention); a scratch farm (`main`) in front: 64k a seat, Classify (Laya,
+CPU) and document reading on, the reader Qwen4 itself (on Ollama the farm reads with its served vision default). Every
+request through the farm's seat gate and LiteLLM. **Qwen3.6** is production's NVFP4 on vLLM, from the dated runs named.
+
+| What | Qwen4 35B-A3B (Ollama, Q4_K_M, 2 seats) | Qwen3.6 35B-A3B (vLLM, NVFP4) |
+|---|---|---|
+| The coding agent, five tasks × 9, the eight skills (`ide/run.js … 24576`) | **43/45** (t1 9, t2 9, t3 8, t4 9, t5 8); 0 of 257 tool calls failed; median 27 s a task | **33/45** (2026-12-14, side B; side A with four skills 36/45) |
+| The skills' own benches (t12–t24 × 3, the page check on) | **35/39**: every skill fired where it should and nowhere else; the 4 failures all *max-tokens* (t16 1/3, t22 1/3) | t16 3/3 at 24576 (2026-12-09); t17–t21, t23–t24 all pass with their skill (2026-12-11 to 14); t22 only *slides fired 0/3* recorded; t12–t13 static 14/15 |
+| Pictures (t10 desk, t11 rings, the picture given) | check 6/6; the page runs clean 4/6 (two desks declare `top` twice) | check 4/6 through the agent (2026-12-01: desk 1/3, rings 3/3) |
+| Pages from a picture (t6 ui, t7 scene, t8 dashboard, t9 sign-in, × 3) | **12/12**, every page clean; 42–105 s a task | 11/12 (2026-12-01: one sign-in off) |
+| r1, the client against the real farm (14) | **12 passed, 1 failed** (Think all), 1 skipped (Ollama cuts a long prompt itself) | 11 passed, 3 skipped (Classify and the reader were off; 2026-12-14) |
+| French (`fr_probe.py`, thinking on) | 5/5 French, English 0.0–0.014, the tool call right in 0.7 s; **one slip: *préposition引入*** (2 characters in 332 words) | not run with this probe |
+| Long text, ~55k (`longtext_check.mjs`, 20 questions) | **19/20** (wrong at depth 0.925), 0.4–2.3 s a question (the prefix kept on its slot) | 20/20 at ~60k and ~120k (2026-11-20); Qwen3.8 18/20 at 55k |
+| Open WebUI through a client (the released v0.2.28 sidecar, `rehearsal --farm --seats --bursts 2`) | 2 clients ready in 17–30 s, both first chats answered, 0 moves; **two people at once through Open WebUI**: both answered, first token 0.15 s, 94–114 words/s each, the answer's first word at 4.1 and 10.5 s (365 and 1,001 words of thinking) | — |
+
+- **The coding agent:** the rule was written at 02:13:52 with 14 runs in (DEVLOG): Qwen4 joins LOL Vibe's proven
+  models at 33/45 or more. Its two misses: tests failing on the real `slugify.js` (t3), `countWords` not a function
+  (t5). `ponytail` fired 26 times, no other skill. Every run ended *completed*. File:
+  `results/qwen4-35b-a3b-ollama-q4km__ide-5x9-eight-skills__20261215.jsonl`.
+- **The skills' benches** (`…__ide-skills-t10-t24__20261215.jsonl`; its first two lines, t10 and t11 run without the
+  picture by a slip of the runner, do not count): `shader-art` 3/3 on t12, t13 and t16, 2/3 on t15, never on t14;
+  `threejs` 3/3 on t17–t19; `slides` 3/3 on t20–t21 and 0/3 on the poster (t22), as it should; `computer-box` 3/3 on
+  t23–t24. Pages that run clean: one shader (t12) uses `patch`, a word GLSL reserves. **The four failures are Qwen4
+  thinking past the step's budget before one big write:** 63,580 and 75,589 characters of reasoning in the cut t16
+  steps (36,485 in the one that passed), and the whole 24,576 tokens of one t22 step spent thinking (65,893
+  characters, no file). Qwen3.6's largest t16 step was 15.9k. So Qwen4 thinks little on small questions (below) and a
+  lot before a whole page.
+- **The same two tasks at 32,768 a step** (03:53:57–04:16:45, reps b1–b3, `…__ide-extra__20261215.jsonl`): **t16 3/3, t22
+  2/3** (against 1/3 and 1/3 at 24,576). The price is time: t16 took 181, 227 and 500 s (the last 15 steps, 140,401
+  characters of reasoning, 67k tokens out); the poster that failed spent the whole 32,768 thinking (87,254
+  characters). For LOL Vibe's model profile (a client row, after the tag): 32,768 a step for Qwen4 saves most of these.
+- **Think all (r1):** ticked 134 tokens, unticked 130. Probed by hand with the Ask box's JSON list format through the
+  gate: unticked (`think` and `enable_thinking` false) 0 characters of reasoning; nothing said, 75–138 characters
+  (20–40 tokens) for *three cities in France*. The switch reaches Qwen4; the scenario's 30-token margin (Qwen3.6: 119
+  against 475) cannot see so short a thought. The three templates ran to their end (180 s with 8 generations, 13 s,
+  26 s), Creative coding 3/3, Classify 5/5 with Laya, the PDF by its text layer and by scan. File:
+  `…__r1-real-farm__20261215.jsonl`.
+- **Speed alone** (the farm's meter, fixed tonight, against a clock here): 186–191 tok/s on replies that end in a tool
+  call; 85 on a plain reply while a bench held the other seat. The 12-04 figure, 108 alone, was a short chat.
+- **What the capacity page says now** (its catalog has Qwen4 since tonight, an estimate: FP8, ~37 GiB of weights, the
+  KV from `config.json`): 23–40 people at 64k on this card, Qwen3.6 48 measured. No vLLM release serves Qwen4
+  (v0.35.0), so that number waits for the class sweep of step 3.
+- **Open WebUI** (`results/rehearsal-2026-12-150332-2c.json`): the first two runs (`…150245…`, `…150253…`) had one
+  person a burst. One of the farm's two seats was still held by the session's own requests a few minutes before (the
+  gate keeps a seat 15 minutes, `proxy.seatIdleSec`), so the second client met a 429 *All 2 seats in use*. The farm
+  started again, nothing else sent: both clients, both bursts of two. One person alone through Open WebUI (the five
+  one-person rounds of the three runs): first token 0.10–0.11 s, 118–147 words/s.
+- **Not measured tonight:** the gate (28; 12-04's 27/28 stands, the same weights and Ollama), more than two at once
+  (the farm's Ollama has 2 seats), anything on vLLM.
+
 # The Ollama trial: 0.33.0, v0.40.16 and v0.40.21 on gemma4:26b (RTX PRO 6000, by day, 2026-12-04)
 
 **Why:** v0.40.20 repairs Gemma 4's malformed tool calls (ollama#20049) and answers one it cannot parse with an error

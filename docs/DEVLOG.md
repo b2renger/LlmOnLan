@@ -9,6 +9,40 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-15 (02:41–04:41, night n° 34) — Qwen4 on Ollama, the rest of step 1: the skills 35/39, pictures 12/12, two through Open WebUI, French, long text; the Farm app back at 04:34:55
+
+- **The skills' benches** (t12–t24 × 3, `IDE_PAGE_CHECK`, 24,576 a step), 02:41:25–03:29:49: **35/39**. Every skill
+  fired where it should and nowhere else (`slides` 0/3 on the poster). The four failures are all *max-tokens*: t16 (a
+  32 KB page rewritten) and t22 (a poster) each passed 1 of 3, the other two cut, Qwen4 thinking 63–76k characters
+  before the write, once the whole step. Qwen3.6 passed t16 3/3 at this budget. **A slip of mine, put right:** the first runner (`run-skills.sh`)
+  had t10 and t11 without `IDE_VISION`, so the model never saw their picture; stopped at 02:41 by PID (the runner, its
+  `run.js`; the agent's child exited with it), a new file run the rest, and those two lines do not count.
+- **The picture tasks with the picture:** t10–t11 check 6/6, clean 4/6 (two desks declare `top` twice); t6–t9
+  **12/12**, all clean (Qwen3.6 11/12, 2026-12-01).
+- **The same t16 and t22 at 32,768 a step** (03:53:57–04:16:45): t16 3/3, t22 2/3, t16 taking 181–500 s (one run 15
+  steps, 140k characters of reasoning). The number LOL Vibe's Qwen4 profile needs (a client row, after the tag).
+- **French** (`fr_probe.py`, thinking on, beside the bench on the same seat): 5/5 French, English 0.0–0.014, the tool
+  call right in 0.7 s; one slip, *préposition引入* (2 characters in 332 words), as on 12-04.
+- **Long text ~55k** (`longtext_check.mjs` with tonight's Ollama path): **19/20**, 0.4–2.3 s a question.
+- **The meter, live:** the scratch farm restarted with the fix; three tool-call replies: the farm said 188.6 tok/s,
+  timed here 186–191 over each whole reply (they would have read thousands before the fix).
+- **Open WebUI** (the released v0.2.28 sidecar, `rehearsal --farm 41987 --clients 2 --seats --bursts 2`): the first
+  try failed to make its junction (a forward-slash `REH_SIDECAR`; backslashes work); two runs had one person a burst,
+  the second client refused with a 429 because the session's own requests minutes before still held one of the two
+  seats (15 min idle release); the scratch farm restarted and nothing else sent: **both clients answered, two at once
+  through Open WebUI**, first token 0.15 s, 94–114 words/s each.
+- **Restored:** scratch farm down, the scratch Ollama and its `llama-server` stopped by PID (paths checked), the card
+  at 1,486 MiB, no process of mine left (the one match was the owner's client's own Open WebUI). The Farm app launched
+  through `explorer.exe` at 04:33:01; `/lol/self` at 04:33:35; **a chat on 4000 answered at 04:34:55**; `/lol/self`
+  equal to the baseline field for field (0.0.63, vLLM, Qwen3.6 NVFP4, 48 seats at 64k, healthy, 1 client). Down
+  02:05:33–04:34:55.
+- **The class rehearsal** (2 clients, 3 minutes, v0.2.28's sidecar), 04:35–04:39: 0 moves, no *keeps exiting*, ready
+  34.2 and 19.8 s, first chats 23.7 and 20.7 s, `sealHeard` empty.
+- Docs: RESULTS ▸ *Qwen4 on Ollama: the recipes' check*, QWEN4_RECIPES_PLAN (step 1 done, each step 2 row's verdict),
+  QWEN4_2026-12-04, plans ▸ 1. Now.
+
+---
+
 ## 2026-12-15 (02:00–02:40, night n° 34) — Qwen4 on Ollama: the coding agent 43/45, r1 12 of 13; Qwen4 in the catalog and among LOL Vibe's proven models; the Ollama meter's tool-call bug
 
 The night's objective (summary n° 33): QWEN4_RECIPES_PLAN step 1 on Ollama, vLLM still v0.35.0 at 02:00.

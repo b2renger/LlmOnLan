@@ -31,11 +31,22 @@ RESULTS ▸ *Qwen4 on Ollama* with Qwen3.6's figure beside it:
 
 *Done when:* each line has its number, or says why it has none.
 
+**Done, night n° 34 (2026-12-15)** (RESULTS ▸ *Qwen4 on Ollama: the recipes' check*). The reader was Qwen4 itself (on
+Ollama the farm reads with its served vision default), so nothing was pulled.
+1. r1: **12 passed, 1 failed** (Think all: the switch reaches Qwen4, but it thinks 20–40 tokens on the scenario's
+   question, under its 30-token margin), 1 skipped by design.
+2. Open WebUI (the released v0.2.28 sidecar): 2 clients ready, both first chats answered; two people at once through
+   Open WebUI both answered (first token 0.15 s, 94–114 words/s each).
+3. The coding agent **43/45** (5 × 9; Qwen3.6 33/45); the skills' benches **35/39**, the four failures *max-tokens*
+   (t16, t22: Qwen4 thinks past 24,576 before one big write; at 32,768 t16 3/3, t22 2/3); pages from a picture t6–t9
+   **12/12**, the scenes t10–t11 check 6/6, clean 4/6.
+4. French 5/5 with one slip (*préposition引入*); long text ~55k **19/20**.
+
 ## Step 2: the recipes, each changed only when its number says so
 
 | Recipe | Where | Changes when |
 |---|---|---|
-| The capacity catalog | `farm/src/capacity/catalog.json` (no Qwen4 among its 41) via `docs/spike/explorer/build_catalog.py` | Step 1 gives its gate and agent scores: the entry, so the capacity page and the presets can pick it |
+| The capacity catalog | `farm/src/capacity/catalog.json` (no Qwen4 among its 31) via `docs/spike/explorer/build_catalog.py` | Step 1 gives its gate and agent scores: the entry, so the capacity page and the presets can pick it |
 | The presets' proven models | `farm/src/presets.js` `AGENT_PROVEN` (Qwen3.6 11/15, Gemma 4 26B 12/15) | its 15/15 holds with the eight skills: Qwen4 joins, its text the measured score |
 | Classify on the farm's model | `farm/src/pysvc/classify_server.py` `VLLM_MODELS` (`qwen3.6`, `qwen3.8`) | on vLLM only, once its decision endpoint is measured on Qwen4 against Laya (CLASSIFY_VLLM_PLAN's set) |
 | vLLM's library entry | `farm/src/config.js` `VLLM_LIBRARY`, `farm/src/vllm.js` `familyArgs` | vLLM v0.36.0: the recipe's flags (QWEN4 ▸ *vLLM's recipe on 2026-12-14*), its seats measured (the runbook) |
@@ -44,6 +55,23 @@ RESULTS ▸ *Qwen4 on Ollama* with Qwen3.6's figure beside it:
 | The Computer's thinking rules | `shell/renderer/chat/core/types.mjs` `DEFAULT_THINK`, `THINKING_TASKS`; the Condition's budget | after the tag, only if step 1's templates fail on Qwen4 where Qwen3.6 passes |
 
 *Done when:* each row is changed with its test, or says *unchanged: <its number>*.
+
+**Where each row stands, night n° 34 (2026-12-15):**
+- **The capacity catalog: changed.** Qwen4's entry, the builder's own output inserted as text (its Hugging Face dumps
+  are not in the repo, so it cannot rebuild the file). The capacity page's picks are the same on all six cards;
+  estimated 23–40 people at 64k on a PRO 6000 (FP8), Qwen3.6 48 measured.
+- **The presets' proven models: changed.** `AGENT_PROVEN` names Qwen4 at 43/45; an Ollama farm serving
+  `qwen4:35b-a3b` counts as proven (a test). The PRO 6000 still picks among vLLM's list.
+- **Classify on the farm's model: unchanged: no vLLM release serves Qwen4** (v0.35.0). On the Ollama farm Laya
+  answered r1's two Classify scenarios (5/5; in the news template Laya labelled 24 and the model the other 6).
+- **vLLM's library entry: unchanged: v0.35.0** is still the newest release.
+- **Pictures: unchanged: `/api/show` says `vision`** (with `tools` and `thinking`), and r1's picture was read.
+- **LOL Vibe's model profile: after the tag, and now with a number for it.** It gets 24,576 a step today (the farm's
+  reply limit); Qwen4 cut 2 of 3 page rewrites (t16) and 2 of 3 posters (t22) there by thinking before the write.
+  At 32,768 the same tasks passed t16 3/3 and t22 2/3, slower (t16 181–500 s). The row it needs: 32,768 a step for
+  Qwen4 (a row in `models.mjs`, with its bench), or its thinking lowered for a whole-file write (not measured).
+- **The Computer's thinking rules: unchanged: the templates ran to their end on Qwen4** (3 of 3, Creative coding 3/3).
+  Think all's scenario cannot see Qwen4's short thinking; the scenario, not the rule, is what to look at.
 
 ## Step 3: on vLLM (the day v0.36.0 is out)
 

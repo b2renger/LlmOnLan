@@ -1,0 +1,685 @@
+{
+ "at": "2026-12-15T03:32:21.940Z",
+ "clients": 2,
+ "minutes": 4,
+ "outage": {
+  "silentS": 20,
+  "everyS": 60
+ },
+ "blipS": null,
+ "farm": {
+  "name": "LOL scratch q4",
+  "backend": {
+   "engine": "ollama",
+   "alias": "qwen4:35b-a3b",
+   "model": "qwen4:35b-a3b",
+   "contextLength": 65536,
+   "contextAuto": false,
+   "contextPerSlot": 65536,
+   "slots": 2,
+   "slotsVerified": false,
+   "mtp": false,
+   "kvCacheType": null,
+   "replyTokens": 32768
+  }
+ },
+ "seats": "one address a client",
+ "slowStart": null,
+ "bursts": {
+  "prompt": "Explain photosynthesis to a 12-year-old, in about 250 words.",
+  "maxTokens": 8000,
+  "model": "qwen4:35b-a3b",
+  "thinking": "the model default (on)",
+  "rounds": [
+   {
+    "round": 0,
+    "mode": "straight to the gate",
+    "people": 1,
+    "gate": [
+     {
+      "atMs": 507,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 1059,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 2060,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 2960,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     }
+    ],
+    "summary": {
+     "ok": 1,
+     "failed": [],
+     "firstTokenS": {
+      "p50": 0.313,
+      "max": 0.313
+     },
+     "firstAnswerS": {
+      "p50": 1.055,
+      "max": 1.055
+     },
+     "wordsPerS": {
+      "p50": 129.4,
+      "min": 129.4
+     },
+     "answerWords": {
+      "p50": 269
+     },
+     "thinkingWords": {
+      "p50": 73
+     }
+    },
+    "per": [
+     {
+      "firstTokenMs": 313,
+      "firstAnswerMs": 1055,
+      "thinkingWords": 73,
+      "answerWords": 269,
+      "totalMs": 2955,
+      "error": null,
+      "wordsPerS": 129.4
+     }
+    ]
+   },
+   {
+    "round": 0,
+    "mode": "through each client's Open WebUI",
+    "people": 1,
+    "gate": [
+     {
+      "atMs": 509,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 1008,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 2014,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 2372,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     }
+    ],
+    "summary": {
+     "ok": 1,
+     "failed": [],
+     "firstTokenS": {
+      "p50": 0.109,
+      "max": 0.109
+     },
+     "firstAnswerS": {
+      "p50": 0.665,
+      "max": 0.665
+     },
+     "wordsPerS": {
+      "p50": 137.7,
+      "min": 137.7
+     },
+     "answerWords": {
+      "p50": 245
+     },
+     "thinkingWords": {
+      "p50": 66
+     }
+    },
+    "per": [
+     {
+      "firstTokenMs": 109,
+      "firstAnswerMs": 665,
+      "thinkingWords": 66,
+      "answerWords": 245,
+      "totalMs": 2367,
+      "error": null,
+      "wordsPerS": 137.7
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "mode": "straight to the gate",
+    "people": 2,
+    "gate": [
+     {
+      "atMs": 515,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 1005,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 2009,
+      "seatsUsed": 2,
+      "busy": 0,
+      "queued": 0
+     },
+     {
+      "atMs": 3012,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 4012,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 4541,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     }
+    ],
+    "summary": {
+     "ok": 2,
+     "failed": [],
+     "firstTokenS": {
+      "p50": 0.246,
+      "max": 0.246
+     },
+     "firstAnswerS": {
+      "p50": 2.009,
+      "max": 2.009
+     },
+     "wordsPerS": {
+      "p50": 100,
+      "min": 96.2
+     },
+     "answerWords": {
+      "p50": 279
+     },
+     "thinkingWords": {
+      "p50": 150
+     }
+    },
+    "per": [
+     {
+      "firstTokenMs": 170,
+      "firstAnswerMs": 1049,
+      "thinkingWords": 67,
+      "answerWords": 270,
+      "totalMs": 3674,
+      "error": null,
+      "wordsPerS": 96.2
+     },
+     {
+      "firstTokenMs": 246,
+      "firstAnswerMs": 2009,
+      "thinkingWords": 150,
+      "answerWords": 279,
+      "totalMs": 4535,
+      "error": null,
+      "wordsPerS": 100
+     }
+    ]
+   },
+   {
+    "round": 1,
+    "mode": "through each client's Open WebUI",
+    "people": 2,
+    "gate": [
+     {
+      "atMs": 505,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 1007,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 2010,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 3018,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 4019,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 5023,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 5572,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     }
+    ],
+    "summary": {
+     "ok": 2,
+     "failed": [],
+     "firstTokenS": {
+      "p50": 0.148,
+      "max": 0.148
+     },
+     "firstAnswerS": {
+      "p50": 4.122,
+      "max": 4.122
+     },
+     "wordsPerS": {
+      "p50": 114,
+      "min": 93.6
+     },
+     "answerWords": {
+      "p50": 272
+     },
+     "thinkingWords": {
+      "p50": 365
+     }
+    },
+    "per": [
+     {
+      "firstTokenMs": 147,
+      "firstAnswerMs": 4122,
+      "thinkingWords": 365,
+      "answerWords": 253,
+      "totalMs": 5567,
+      "error": null,
+      "wordsPerS": 114
+     },
+     {
+      "firstTokenMs": 148,
+      "firstAnswerMs": 1348,
+      "thinkingWords": 100,
+      "answerWords": 272,
+      "totalMs": 4124,
+      "error": null,
+      "wordsPerS": 93.6
+     }
+    ]
+   },
+   {
+    "round": 2,
+    "mode": "straight to the gate",
+    "people": 2,
+    "gate": [
+     {
+      "atMs": 508,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 1010,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 2011,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 3011,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 3578,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     }
+    ],
+    "summary": {
+     "ok": 2,
+     "failed": [],
+     "firstTokenS": {
+      "p50": 0.188,
+      "max": 0.188
+     },
+     "firstAnswerS": {
+      "p50": 1.019,
+      "max": 1.019
+     },
+     "wordsPerS": {
+      "p50": 104.3,
+      "min": 103.7
+     },
+     "answerWords": {
+      "p50": 282
+     },
+     "thinkingWords": {
+      "p50": 69
+     }
+    },
+    "per": [
+     {
+      "firstTokenMs": 187,
+      "firstAnswerMs": 1019,
+      "thinkingWords": 69,
+      "answerWords": 282,
+      "totalMs": 3573,
+      "error": null,
+      "wordsPerS": 103.7
+     },
+     {
+      "firstTokenMs": 188,
+      "firstAnswerMs": 751,
+      "thinkingWords": 46,
+      "answerWords": 260,
+      "totalMs": 3123,
+      "error": null,
+      "wordsPerS": 104.3
+     }
+    ]
+   },
+   {
+    "round": 2,
+    "mode": "through each client's Open WebUI",
+    "people": 2,
+    "gate": [
+     {
+      "atMs": 514,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 1017,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 2017,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 3024,
+      "seatsUsed": 2,
+      "busy": 2,
+      "queued": 0
+     },
+     {
+      "atMs": 4030,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 5031,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 6038,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 7041,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 8045,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 9053,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 10061,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 11064,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     },
+     {
+      "atMs": 11920,
+      "seatsUsed": 2,
+      "busy": 1,
+      "queued": 0
+     }
+    ],
+    "summary": {
+     "ok": 2,
+     "failed": [],
+     "firstTokenS": {
+      "p50": 0.151,
+      "max": 0.151
+     },
+     "firstAnswerS": {
+      "p50": 10.534,
+      "max": 10.534
+     },
+     "wordsPerS": {
+      "p50": 106.9,
+      "min": 103.5
+     },
+     "answerWords": {
+      "p50": 262
+     },
+     "thinkingWords": {
+      "p50": 1001
+     }
+    },
+    "per": [
+     {
+      "firstTokenMs": 151,
+      "firstAnswerMs": 925,
+      "thinkingWords": 75,
+      "answerWords": 262,
+      "totalMs": 3406,
+      "error": null,
+      "wordsPerS": 103.5
+     },
+     {
+      "firstTokenMs": 151,
+      "firstAnswerMs": 10534,
+      "thinkingWords": 1001,
+      "answerWords": 257,
+      "totalMs": 11915,
+      "error": null,
+      "wordsPerS": 106.9
+     }
+    ]
+   }
+  ]
+ },
+ "firstStartRecords": [
+  {
+   "ready": true,
+   "marker": false
+  },
+  {
+   "ready": true,
+   "marker": false
+  }
+ ],
+ "owui": "0.14.0",
+ "build": "this checkout",
+ "sealHeard": [],
+ "connections": {
+  "client0": [
+   "127.0.0.1"
+  ],
+  "client1": [
+   "127.0.0.1"
+  ]
+ },
+ "memory": [
+  {
+   "atS": 2,
+   "perClientMiB": [
+    51,
+    51
+   ],
+   "totalMiB": 102,
+   "freeMiB": 79286
+  },
+  {
+   "atS": 32,
+   "perClientMiB": [
+    770,
+    774
+   ],
+   "totalMiB": 1544,
+   "freeMiB": 77247
+  },
+  {
+   "atS": 62,
+   "perClientMiB": [
+    770,
+    773
+   ],
+   "totalMiB": 1543,
+   "freeMiB": 76816
+  },
+  {
+   "atS": 92,
+   "perClientMiB": [
+    770,
+    774
+   ],
+   "totalMiB": 1544,
+   "freeMiB": 80358
+  },
+  {
+   "atS": 93,
+   "perClientMiB": [
+    770,
+    774
+   ],
+   "totalMiB": 1544,
+   "freeMiB": 80358
+  }
+ ],
+ "perClient": [
+  {
+   "client": 0,
+   "farmMoves": 0,
+   "farms": [
+    "5.0s LOL scratch q4"
+   ],
+   "states": [
+    "4.7s starting",
+    "18.7s ready",
+    "18.7s restarting",
+    "18.8s starting",
+    "30.3s ready",
+    "94.7s stopped"
+   ],
+   "keepsExiting": false,
+   "repairable": false,
+   "readyS": 30.277,
+   "starts": 2,
+   "chatError": null,
+   "launchedS": 0.039,
+   "firstChatS": 19.617,
+   "chatFarm": "LOL scratch q4",
+   "aimedAtS": null,
+   "owuiSignIn": {
+    "url": "http://127.0.0.1:57776",
+    "model": "qwen4:35b-a3b",
+    "models": [
+     "qwen4:35b-a3b"
+    ],
+    "cors": {
+     "foreignRefused": true,
+     "ownAllowed": true
+    },
+    "error": null
+   }
+  },
+  {
+   "client": 1,
+   "farmMoves": 0,
+   "farms": [
+    "3.5s LOL scratch q4"
+   ],
+   "states": [
+    "3.5s starting",
+    "17.1s ready",
+    "92.8s stopped"
+   ],
+   "keepsExiting": false,
+   "repairable": false,
+   "readyS": 17.15,
+   "starts": 1,
+   "chatError": null,
+   "launchedS": 1.868,
+   "firstChatS": 18.37,
+   "chatFarm": "LOL scratch q4",
+   "aimedAtS": null,
+   "owuiSignIn": {
+    "url": "http://127.0.0.1:57658",
+    "model": "qwen4:35b-a3b",
+    "models": [
+     "qwen4:35b-a3b"
+    ],
+    "cors": {
+     "foreignRefused": true,
+     "ownAllowed": true
+    },
+    "error": null
+   }
+  }
+ ]
+}
