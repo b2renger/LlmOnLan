@@ -577,6 +577,40 @@ sent) were replayed straight to vLLM, 2 to 8 times each, with a 32,768-token lim
   refuses with or without a limit. In a separate check through the same stack, a 39,223-token prompt with no
   `max_tokens` was answered, and the same prompt sending `max_tokens: 32768` got vLLM's 400.
 
+## Basalt, run by the farm (NVIDIA Blackwell only)
+
+*Not released yet* ([BASALT_ENGINE_PLAN](../docs/plans/BASALT_ENGINE_PLAN.md), phase 1).
+
+[Basalt](https://github.com/jesdga95/basalt) is a fast OpenAI-compatible server. **It runs only on NVIDIA Blackwell
+GPUs** (RTX 50 series, RTX PRO Blackwell, DGX Spark), and the panel says so in plain words, with this computer's GPU.
+
+**What it is in the farm.** It takes the external engine's place, but the farm runs it, as it runs llama-server:
+- it starts `basalt serve` and waits until its model is loaded (minutes for a 62 GB pack; the gate tells people
+  *starting* meanwhile);
+- it stops it when the panel switches away and at `lol down`.
+
+**What it keeps.** Basalt holds its last 100 requests in memory, never on disk; behind the farm it listens on this
+computer only, with a key only the farm holds ([privacy](../docs/context/privacy.md)).
+
+**Setting it up (phase 1, once).**
+1. Unpack a Basalt release and run `uv sync` in its folder.
+2. Download a `.basalt` pack, for example `jesdga/Qwen4-35B-A3B-Basalt`'s `Qwen4-35B-A3B-MXFP8.basalt`, 62 GB, which
+   fits whole on a 96 GB card.
+3. Write the block:
+
+```jsonc
+"external": { "enabled": false, "parallel": 48, "contextLength": 65536,
+  "basalt": { "root": "D:\\basalt-v0.8.0-windows-x64", "pack": "D:\\models\\Qwen4-35B-A3B-MXFP8.basalt",
+              "port": 8781, "kv": "int8", "pleIo": "ram", "cudaBin": null } }
+```
+
+Then the panel's **Basalt** section offers **Serve**:
+- `parallel` is the seats, Basalt's `--max-running` (64 at most);
+- `contextLength` is each person's window;
+- `cudaBin` is the folder with CUDA 13's `cublas64_13.dll` (null: `CUDA_PATH`'s).
+
+Downloads from the panel, and presets with Basalt's measured seats, are phase 2.
+
 ## External: a vLLM you run yourself
 
 **For a developer, not an operator.** To serve vLLM on this computer, an operator uses the panel's **vLLM**

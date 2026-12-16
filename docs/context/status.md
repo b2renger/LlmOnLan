@@ -50,7 +50,14 @@
   the eight skills (Qwen3.6 33/45). The capacity page's picks are unchanged on all six cards; a farm whose served model
   matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or a checkpoint's name on another engine) now counts as proven
   for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 330/0 on both Nodes. Ships with the next Farm app.
-- **These three farm items go out as farm-v0.0.64** (the owner's *"1 yes"*, 2026-12-15 08:38).
+- **Farm: Basalt as an engine, NVIDIA Blackwell only** (session n° 35, 2026-12-16; BASALT_ENGINE_PLAN phase 1, the
+  owner's yes the same day).
+  - `external.basalt` makes the farm start, wait for and stop Basalt in the external slot, said to run only on
+    Blackwell, in the panel.
+  - Its privacy conditions are tested (privacy.md); farm 333 on Node 26.
+  - Measured on the RTX PRO 6000: RESULTS ▸ *Basalt on the RTX PRO 6000*.
+  - In farm-v0.0.64 (the owner: *"In farm-v0.0.64"*); T14 is remade with a Basalt step.
+- **These farm items go out as farm-v0.0.64** (the owner's *"1 yes"*, 2026-12-15 08:38).
   - The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
     finding in them; its M2, a community fine-tune counted as proven, is filed.
   - The test build `0.0.63+n35` (`farm-app/dist`) is checked; HUMAN_TESTS T14 waits for the owner.

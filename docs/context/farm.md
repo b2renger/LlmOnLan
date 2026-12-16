@@ -157,6 +157,22 @@
     `contextLength`/`parallel` are operator DECLARATIONS (no portable endpoint reports them); they size the
     client RAG gate and the seats. Both vLLM routes go through `serverRoute` as LiteLLM `hosted_vllm/`
     (2026-10-05), not `openai/`: the OpenAI SDK's per-chunk work held one LiteLLM core full from ~50 streams.
+  - **Basalt — in the external slot, run by the farm, NVIDIA Blackwell only** (*not released yet*; BASALT_ENGINE_PLAN
+    phase 1, the owner 2026-12-16).
+    - `external.basalt` `{root, pack, port 8781, kv int8, pleIo ram, cudaBin}`; null keeps an operator-run server
+      as above. With it, the farm starts `basalt serve` itself (`src/basalt.js` `basaltArgs`), waits for `/health`
+      `loaded` (`--health-loading 503`; the gate answers *starting* meanwhile), and stops it at a switch and at
+      `lol down` (`basaltPid`, through `ownRuntime` with its root).
+    - Always: `127.0.0.1`, a key from a file (`farm/.basalt.key`, made at each start, removed at stop, never on the
+      command line), `--totals-file none`, `--max-running` = `external.parallel` (Basalt's own default is 1), never
+      `--debug` or a conversation-cache folder (privacy.md).
+    - **Blackwell only:** refused on another GPU in one sentence (`detectHardware` reads `compute_cap`). The panel's
+      section is called **Basalt** and says *"Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO
+      Blackwell, DGX Spark)"*, with this computer's GPU.
+    - Load and speed come from its Prometheus `/metrics` (asked `Accept: text/plain`: `basaltSample`). The model is
+      called after its pack (*Qwen4-35B-A3B-MXFP8 · Basalt*) unless `label` names it.
+    - Phase 1 has no setup row: the block is written into the config once, then the panel's **Serve** switches to it.
+      Downloads, signature and presets are phase 2.
   - A name the operator GAVE the served model (per-model Rename, `modelAlias`, `llamacpp.alias`, `vllm.alias`,
     `external.alias`) survives an engine switch and a fallback (`carryNameAcross(config, from, to)` over the four
     engines, `engineFallback`), so bound chats keep working. An
