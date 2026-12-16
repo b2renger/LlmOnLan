@@ -69,6 +69,20 @@
   command only while a person allowed home commands). A board on this computer's USB cable (Send by USB, Receive) stays
   on this computer; the farm's message bus carries what a graph publishes (armed) to whoever subscribed on the
   LAN, and keeps nothing.
+- **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
+  from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
+  - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,
+    the answer, the tool calls; `serve/monitor.py`) **in memory only**, until it restarts or stops. Nothing goes to
+    disk.
+  - **The conditions that keep that store behind the farm,** which the farm sets every time it runs Basalt:
+    - it listens on 127.0.0.1 only;
+    - it uses an `api-key` that only the farm holds, which no client and no panel shows;
+    - `totals-file` is `none` (no request counts on disk);
+    - `debug` is off (no text in its log);
+    - no `conversation-cache-dir` (no conversation on disk).
+  - Its listening sockets are checked after each start: this computer's firewall is off.
+  - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
+    farm passes it once a release has it.
 - **Beyond the farm (no user content):** GitHub, for the app update check and the chat-engine (sidecar)
   download/update check, and the IDE's coding-agent runtime when a person clicks Install; huggingface.co, until
   MiniLM and whisper-base are cached (then `HF_HUB_OFFLINE=1`): Open WebUI's downloads and, while MiniLM is not on
