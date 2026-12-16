@@ -69,7 +69,26 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high finding in it; its M2 (a
    community fine-tune counts as proven) is older but widens with Qwen4's entry, and is filed. A test build and its
    human test, then the owner's go; the release commit changes every *not released yet* about them.
-5. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
+5. **Qwen4 on vLLM's release candidate, now** (the owner, 2026-12-16 13:13: previews in a trial root for measurement
+   only, *"yes whenever"*):
+   - `vllm[audio]==0.36.0rc0` from vLLM's own wheel index for its commit
+     (`--extra-index-url https://wheels.vllm.ai/86057816a993ee69884bd171e6dc5def9497b5ac/`; the x86-64 wheel answers,
+     checked 2026-12-16) into a trial root of its own, never production's `~/lol-vllm`;
+   - then QWEN4_RECIPES_PLAN step 3's runbook, FP8 first (downloaded), then nvidia's NVFP4 (its download approved the
+     same day).
+6. **Basalt beside vLLM, Ollama and llama.cpp** (the owner, 2026-12-16 13:13, *"1, yes"*;
+   [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)):
+   - its Windows release and its 8-bit Qwen4 pack, as the farm's `external` engine on a scratch farm, with the usual
+     benches;
+   - for the farm people use, the owner weighs its request monitor (the owner: *"more like cache than data
+     retention"*), and PR jesdga95/basalt#1622 (`--private`, it records nothing) would settle it.
+   - A supporting comment on #1622 waits for the owner's word on its text.
+7. **The farm's llama.cpp to a build that serves Qwen4** (the owner, 2026-12-16 13:13: *"we should update llamacpp
+   then"*).
+   - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests
+     and the default Qwen3.8 27B checked.
+   - After farm-v0.0.64's tag: `farm/` is frozen for its test build.
+8. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 
 **Released 2026-12-10: client v0.2.28 and Farm app farm-v0.0.63** (the owner, 09:33: "let build all these and then cut
