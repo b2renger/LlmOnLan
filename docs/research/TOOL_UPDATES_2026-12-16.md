@@ -1,6 +1,6 @@
 # Tool updates, 2026-12-16
 
-## The Qwen4 watch, session n° 35 (08:55–08:59)
+## The Qwen4 watch, session n° 35 (08:55–08:58)
 
 The night session did not run: its cron prompt fired at 02:00, but the internet was down (the owner, 08:55: "Internet
 was down, start the session now, begin by checking vllm and qwen4"). This check opens the day session.
@@ -61,3 +61,16 @@ was down, start the session now, begin by checking vllm and qwen4"). This check 
   - `ollama.com/library/qwen4/tags`: the same eight tags as on 2026-12-14.
 - **llama.cpp:** b13361 (2026-12-16 06:00 UTC); not read further. The farm's llama.cpp is not the Qwen4 path tonight.
 - **SGLang:** still v1.0.0 (2026-12-04); #55182 is still open.
+
+## The other tools we pin (session n° 35, 09:29)
+
+Read from each project's releases (`gh api …/releases`, `nodejs.org/dist/index.json`); compared with 2026-12-14's table.
+
+| Tool | Our pin | Newest | For us |
+|---|---|---|---|
+| Open WebUI | 0.14.0 | 0.14.0 | Nothing new. |
+| Electron (45) | 45.7.0 | 45.7.0 | Nothing new on 45. |
+| The coding agent's Node (24) | 24.24.0 | 24.24.0 (2026-12-07, a security release) | Nothing new. |
+| LiteLLM | 1.108.19 (LTS) | 1.108.31 (LTS, 2026-12-13); 1.113.5 and 1.112.7 (2026-12-15) | No LTS patch since 2026-12-14's check. |
+| python-build-standalone | 20261201 | **20261215** | The same CPython 3.12.16. Its changes are for macOS, plus Linux's `sys.exec_prefix` when libpython is embedded or `python` is a link. Nothing for the Farm app on Windows; no bump. |
+| llama.cpp | b12774 | b13361 (2026-12-16 06:00 UTC) | Not read; Qwen4 on llama.cpp is not the farm's path today. |
