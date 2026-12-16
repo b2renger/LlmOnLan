@@ -80,7 +80,11 @@
     - `totals-file` is `none` (no request counts on disk);
     - `debug` is off (no text in its log);
     - no `conversation-cache-dir` (no conversation on disk).
-  - Its listening sockets are checked after each start: this computer's firewall is off.
+  - These are held by the farm's own command, the same at every start (`basalt.js` `basaltArgs`, its test in
+    `farm/test/run.js`), and the key is in no snapshot a client receives and no panel line (tested).
+  - Seen on 2026-12-16: Basalt listened on `127.0.0.1` only. The farm does not re-check its sockets at each start,
+    and this computer's firewall is off.
+  - Not checked yet: whether Basalt itself opens any connection outward while it serves.
   - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
     farm passes it once a release has it.
 - **Beyond the farm (no user content):** GitHub, for the app update check and the chat-engine (sidecar)

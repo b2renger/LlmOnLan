@@ -1397,7 +1397,11 @@ async function run(args) {
         progress('starting Basalt', null);
         basaltState.starting = true;
         const key = basaltMod.writeKeyFile(BASALT_KEY_FILE);
-        const child = basaltMod.spawnBasalt(ex, BASALT_KEY_FILE);
+        // The GPU the farm's own plugins need beside it, as vLLM's Automatic memory keeps it (vllm.js gpuFit): document
+        // reading's model whenever OCR is on (it loads on demand), the plugins not running yet, and 1 GB of margin.
+        const reserveGib = (config.ocr && config.ocr.enabled ? config.vllm.ocrReserveGib : 0)
+            + embedReserveGib() + sttReserveGib() + svgReserveGib() + 1;
+        const child = basaltMod.spawnBasalt(ex, BASALT_KEY_FILE, { reserveMib: reserveGib * 1024 });
         const tail = [];
         const tap = (d) => { for (const l of String(d).split(/\r?\n/)) { if (l.trim()) { tail.push(l.trim()); if (tail.length > 80) tail.shift(); } } };
         child.stdout.on('data', tap);
@@ -2255,7 +2259,9 @@ async function run(args) {
             // The external backend is not our child — there is no exit event to
             // catch, so polling is the only way to know it died. Flipping engineUp
             // makes snapshot.healthy false and clients fail over to another farm.
-            if (config.external.enabled) {
+            // Not while the farm's own Basalt loads its pack (a switch from the panel): the switch's job says so, and
+            // the gate answers "starting"; a farm marked unhealthy then would send everyone to another farm.
+            if (config.external.enabled && !(config.external.basalt && basaltState.starting)) {
                 const alive = await externalAlive(config.external);
                 if (alive !== liveHealth.engineUp) {
                     log[alive ? 'ok' : 'err'](alive

@@ -2642,11 +2642,11 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
 | Conversations of 8k, everyone at once (presence penalty 1.5) | 30: p95 2.1 s, p10 50.6 · 48: p95 3.4 s, p10 39.3 · 64: p95 **5.9 s**, p10 32.6 · 0 errors in 142 | — | 30: p95 1.7 s, p10 62 · 64: p95 3.4 s, p10 35 |
 | Near-full conversations (~40k), 30 people | p95 2.8 s, p10 51.6; **2 of 30 looped** (cut by LiteLLM) | — | ~50k: p95 3.2 s, p10 35.7 (11-18); 3.3 s, 28 (J14) |
 | A burst of 3.2k-token chats (`chat` profile) | 4: 176 tok/s each · 48: p95 8.3 s · 64: p95 10.8 s | — | — |
-| The gate's 28, thinking off / on | **28/28** (9 s) / 27/28 (17 s) | 27/28 / 27/28 | — |
-| The coding agent, five tasks × 9, eight skills | **43/45**, median **6.4 s** a task | 43/45, median 26.9 s | Qwen3.6 33/45 (12-14) |
-| The skills' benches t12–t24 × 3 | **39/39**, median 8 s (32,768 a step) | 35/39 (24,576); t16 3/3 and t22 2/3 at 32,768 | — |
-| French, 5 answers | 5/5, **no foreign script** | 5/5, one 2-character slip | — |
-| Long text, ~55k, 20 questions | **20/20** | 19/20 | — |
+| The gate's 28, thinking off / on (no presence penalty) | **28/28** (9 s) / 27/28 (17 s) | 27/28 / 27/28 | — |
+| The coding agent, five tasks × 9, eight skills (no presence penalty) | **43/45**, median **6.4 s** a task | 43/45, median 26.9 s | Qwen3.6 33/45 (12-14) |
+| The skills' benches t12–t24 × 3 (no presence penalty) | **39/39**, median 8 s (32,768 a step) | 35/39 (24,576); t16 3/3 and t22 2/3 at 32,768 | — |
+| French, 5 answers (no presence penalty) | 5/5, **no foreign script** | 5/5, one 2-character slip | — |
+| Long text, ~55k, 20 questions (no presence penalty) | **20/20** | 19/20 | — |
 
 **What it says:**
 - **Speed:**
@@ -2669,6 +2669,14 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
 - **With Qwen's own non-thinking setting** (`presence_penalty` 1.5, which the farm already adds for Qwen3.6): 0 at 8k,
   2 of 30 at ~40k.
 - A Basalt farm serving Qwen4 sets `external.presencePenalty: 1.5`.
+- **Not rerun with it yet:** the agent, the skills, the 28, French and long text ran without the penalty.
+  - LiteLLM would add it to every request, the coding agent's thinking ones too, where Unsloth's table gives 0 for
+    thinking.
+  - The next night reruns the agent and the skills with 1.5 (about 25 minutes, the card free).
+- **What the seats say:** Basalt passes 48 people at 64k on 8k conversations; J14's vLLM passed 64 with Qwen3.6. More
+  speed each, not more seats.
+- **Engine or model:** Qwen4 runs only here and on Ollama so far. Whether Basalt or Qwen4 makes the difference waits for
+  the same benches on vLLM `0.36.0rc0` with Qwen4 (the next night).
 
 **Not measured:**
 - the NVFP4 pack (34.4 GB);

@@ -2691,6 +2691,9 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     assert.equal(b.blackwellNote('NVIDIA GeForce RTX 4090', '8.9'), 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer\'s GPU is NVIDIA GeForce RTX 4090 (compute capability 8.9): Basalt cannot run here.');
     assert.equal(b.gpuLine('Unknown GPU', null), 'No NVIDIA GPU was found on this computer.');
     assert.equal(b.baseUrlOf(c.external.basalt), 'http://127.0.0.1:8781/v1');
+    const withReserve = b.basaltArgs(c.external, 'k', { reserveMib: 11.5 * 1024 });
+    assert.equal(withReserve[withReserve.indexOf('--vram-reserve-mib') + 1], '11776', "room kept for the farm's plugins on the card");
+    assert.ok(!a.includes('--vram-reserve-mib'), 'none asked, none passed');
     if (process.platform === 'win32') {
         assert.equal(b.basaltEnv({ cudaBin: 'C:\\cuda\\bin' }, { Path: 'C:\\Windows' }, () => true).Path, 'C:\\cuda\\bin;C:\\Windows', "cuBLAS 13 first on Basalt's PATH");
         assert.equal(b.cudaBinOf({ cudaBin: null }, { CUDA_PATH: 'C:\\CUDA' }, (p) => /x64[\\/]cublas64_13\.dll$/.test(p)), require('path').join('C:\\CUDA', 'bin', 'x64'));
@@ -2702,6 +2705,13 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     // An operator-run external server is still never stopped: stopEngine's Basalt branch needs external.basalt.
     const up = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt the farm runs');
+    assert.ok(/if \(config\.external\.enabled && !\(config\.external\.basalt && basaltState\.starting\)\) \{\n\s*const alive = await externalAlive/.test(up), 'the health tick leaves a loading Basalt alone (a switch from the panel): no fail-over for its load');
+    // Its key reaches no client: the snapshot (/lol/self, the beacon) and the panel's Basalt facts carry none of it.
+    const { buildSnapshot } = require('../src/snapshot');
+    const keyed = ConfigSchema.parse({ external: { enabled: true, apiKey: 'sekret-basalt-key-0123', parallel: 8, basalt: { root: 'C:/basalt', pack: 'C:/m/Qwen4.basalt' } } });
+    assert.ok(!JSON.stringify(buildSnapshot(keyed, { engineUp: true })).includes('sekret-basalt-key-0123'), 'the key is not in the snapshot');
+    const facts = /basalt: config\.external\.basalt \? \{([\s\S]*?)\} : null,/.exec(up);
+    assert.ok(facts && !/apiKey|key/i.test(facts[1].replace(/\/\/[^\n]*/g, '')), "the panel's Basalt facts name no key");
 });
 
 test('Basalt\'s /metrics feed the load and the speeds as a vLLM\'s do, asked as Prometheus text (basaltSample, the sampler)', async () => {

@@ -41,9 +41,11 @@ const baseUrlOf = (b) => `http://127.0.0.1:${b.port}/v1`;
 /**
  * PURE: `basalt serve`'s arguments for the external engine `ex` (its `basalt` block set). `keyFile` holds the API key
  * (never on the command line, which every process on the computer can read).
- * @param {any} ex config.external @param {string} keyFile @returns {string[]}
+ * `reserveMib`: GPU memory Basalt leaves free for the farm's own plugins on the same card (document reading's model,
+ * document search, speech to text): its conversation memory grows into free VRAM otherwise.
+ * @param {any} ex config.external @param {string} keyFile @param {{reserveMib?: number}} [opts] @returns {string[]}
  */
-function basaltArgs(ex, keyFile) {
+function basaltArgs(ex, keyFile, { reserveMib = 0 } = {}) {
     const b = ex.basalt;
     const a = [
         'serve', b.pack,
@@ -60,6 +62,7 @@ function basaltArgs(ex, keyFile) {
         '--ple-io', b.pleIo || 'ram',
     ];
     if (ex.vision) a.push('--vision', 'dynamic');
+    if (reserveMib > 0) a.push('--vram-reserve-mib', String(Math.round(reserveMib)));
     return a;
 }
 
@@ -99,8 +102,8 @@ function removeKeyFile(file) {
 }
 
 /** Start `basalt serve` (detached from our stdio, its output piped). */
-function spawnBasalt(ex, keyFile) {
-    const child = spawn(basaltBin(ex.basalt.root), basaltArgs(ex, keyFile), {
+function spawnBasalt(ex, keyFile, opts = {}) {
+    const child = spawn(basaltBin(ex.basalt.root), basaltArgs(ex, keyFile, opts), {
         cwd: ex.basalt.root,
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
