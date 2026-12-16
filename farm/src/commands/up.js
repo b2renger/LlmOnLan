@@ -3016,6 +3016,8 @@ async function run(args) {
     // so exactly one is true; the name moves with the switch (carryNameAcross). A target that does not come up puts
     // the flags, the names and the previous engine back.
     const ENGINE_NAMES = { ollama: 'Ollama', llamacpp: 'llama.cpp', vllm: 'vLLM', external: 'the external server' };
+    // Basalt, when the farm runs it in the external slot (BASALT_ENGINE_PLAN): named in the switch's messages.
+    Object.defineProperty(ENGINE_NAMES, 'external', { get: () => (config.external.basalt ? 'Basalt' : 'the external server'), enumerable: true });
     // The External button: while the file holds an external server a developer wrote, except one on the port of the
     // vLLM this farm runs (switching to it would stop that vLLM and find nothing there).
     function externalConfigured() {

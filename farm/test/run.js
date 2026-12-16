@@ -2762,10 +2762,19 @@ test('panel: Basalt in the external slot is named, and says in plain words it ru
     assert.ok(out.includes('Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer&#39;s NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0) is one.')
         || out.includes("Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer's NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0) is one."), 'the plain-words line, with this GPU');
     assert.ok(out.includes('127.0.0.1:8781'), 'where it listens');
+    assert.ok(!out.includes('keeps running and keeps its share of the GPU'), 'switching away stops the Basalt the farm runs: never said to keep running');
     const loading = render(adminState({ backend, capacity, basalt: { ...basalt, starting: true }, externalConfigured: true }));
     assert.ok(loading.includes('loading its model'), 'a pack that loads says so');
     const plain = render(adminState({ externalConfigured: true }));
     assert.ok(!plain.includes('Basalt'), 'an operator-run server is not called Basalt');
+    // Standby (vLLM serves): its switch is named, and on another GPU it is disabled with the sentence.
+    const vllmBackend = { engine: 'vllm', alias: 'assistant', model: 'Qwen3.6 35B-A3B · NVFP4', contextLength: 65536, contextPerSlot: 65536, contextAuto: false, slots: 48, slotsVerified: true };
+    const standby = render(adminState({ backend: vllmBackend, capacity, basalt, externalConfigured: true }));
+    assert.ok(/<button class="start" data-serve="external">Serve with Basalt<\/button>/.test(standby), 'Serve with Basalt, enabled on Blackwell');
+    const ada = { ...basalt, blackwell: false, gpu: b.gpuLine('NVIDIA GeForce RTX 4090', '8.9') };
+    const off = render(adminState({ backend: vllmBackend, capacity, basalt: ada, externalConfigured: true }));
+    assert.ok(/data-serve="external" disabled>Serve with Basalt/.test(off), 'disabled on another GPU');
+    assert.ok(off.includes('Basalt cannot run here.'), 'and says why');
 });
 
 test('panel: llama.cpp standby hides Offer/Default, and Rename on the default row', () => {

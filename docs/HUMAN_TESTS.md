@@ -7,7 +7,7 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.63 since your
-install that morning). **Under test:** v0.2.28, the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32), and the next Farm app as the test build 0.0.63+n35 (T14). Write what
+install that morning). **Under test:** v0.2.28, the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32), and the next Farm app as the test build 0.0.63+n35.2, with Basalt (T14). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -25,16 +25,18 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 The next Farm app on the PRO 6000: your model's name in Open WebUI, Qwen4 on the capacity page (5 min, the test build 0.0.63+n35)
-**Not yet: being rebuilt with Basalt** (the owner, 2026-12-16 14:00: *"In farm-v0.0.64"*). Do not install 0.0.63+n35;
-the next test build replaces it, and this test gains a Basalt step.
+### T14 The next Farm app on the PRO 6000: your model's name in Open WebUI, Qwen4 on the capacity page, Basalt (15 min, the test build 0.0.63+n35.2)
 *Needs:*
-- **The test build:** run `C:\Users\ateliernum\Documents\code\LlmOnLan\farm-app\dist\LlmOnLan-Farm-Setup-0.0.63+n35.exe`
+- **The test build:** run `C:\Users\ateliernum\Documents\code\LlmOnLan\farm-app\dist\LlmOnLan-Farm-Setup-0.0.63+n35.2.exe`
   (114 MB, unsigned: *More info ▸ Run anyway*) on the PRO 6000, at a quiet moment.
   - It installs over farm-v0.0.63 and keeps the farm's settings and models.
-  - The farm stops while it installs, then starts again; vLLM is back in about 2 minutes (night n° 34's restart).
-  - Afterwards the Farm app's window says *v0.0.63+n35* (the panel shows no version); the release installs over it.
+  - The farm stops while it installs, then starts again; vLLM is back in about 2 minutes.
+  - Afterwards the Farm app's window says *v0.0.63+n35.2* (the panel shows no version).
+  - Do not install 0.0.63+n35: it has no Basalt.
 - **A laptop** with LlmOnLan v0.2.28.
+- **For step 4 only:** Basalt set up on the PRO 6000 by a session, on your yes (the question of 2026-12-16): its
+  release and its 62 GB Qwen4 model in `F:\LlmOnLan\basalt`, and its block in the farm's config. Until you click
+  **Serve** in step 4, the farm keeps serving vLLM.
 
 1. The panel ▸ **Access** ▸ **Name users see**: type `Atelier`, then **Apply changes** (a few seconds; vLLM keeps
    running).
@@ -46,17 +48,26 @@ the next test build replaces it, and this test gains a Basalt step.
 2. Put the name back: type `assistant`, **Apply changes**. Open WebUI restarts again, and the picker shows
    *Qwen3.6 35B-A3B · NVFP4*. An empty field changes nothing.
 3. **Plan capacity ↗** (top of the panel): the table has a row **Qwen4-35B-A3B** (*57B · 3.0B active*).
+4. **Basalt** (only once it is set up).
+   - The panel's section **Basalt** says: *"Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO
+     Blackwell, DGX Spark). This computer's NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0)
+     is one."*
+   - Click **Serve with Basalt**. vLLM stops, and Basalt loads Qwen4 in about 40 s; meanwhile a laptop is told the
+     model is starting.
+   - Then, on the laptop, Open WebUI's picker shows *Qwen4-35B-A3B-MXFP8 · Basalt*: a chat answers fast, in French.
+   - LOL Vibe's chip reads *Qwen4-35B-A3B-MXFP8*.
+   - Go back with **Serve with vLLM** in the panel's vLLM section (about 2 minutes).
 
 *Expect:* each as written.
 
-**Not in this test** (checked by session n° 35 on a scratch Ollama farm, with one client and its Open WebUI 0.14.0;
-the restart, the new name in the list, *Model not found* on the old name, an answer on the new, and the way back were
-seen there too):
+**Not in this test** (checked by session n° 35):
 - **An Ollama farm's speed and *Generating now*:** the panel showed 737.5 tok/s, where the session timed 732–752.
-- **Qwen4 among LOL Vibe's proven models:** a vLLM farm's preset still picks Qwen3.6 until a vLLM release serves
-  Qwen4.
+- **The rename steps 1–2:** seen on a scratch farm with a real Open WebUI 0.14.0 (the restart, the new name, *Model
+  not found* on the old name, the way back).
+- **Basalt's speed and quality on this card:** RESULTS ▸ *Basalt on the RTX PRO 6000*, with the Farm app stopped for 34
+  minutes.
 
-*After the test:* the name back to `assistant` (step 2).
+*After the test:* the name back to `assistant` (step 2), and vLLM serving (step 4's last line).
 - [ ] Done · Found:
 
 ### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, the test build 0.2.28+n33)

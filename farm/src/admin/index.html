@@ -1055,14 +1055,17 @@ function section(s, id, body) {
   const sum = SUMMARY[id](s, SECTION_OF[(s.backend || {}).engine] === id);
   const open = secOpen(s, id);
   return `<div class="card"><details class="eng" id="eng-${id}" data-eng="${id}" data-open="${open ? '1' : '0'}"${open ? ' open' : ''}>`
-    + `<summary><h2 class="ename">${id === 'external' && s.basalt ? 'Basalt' : ENGINE_LABEL[id]}</h2><span class="estate"><span class="dot${sum.tone ? ' ' + sum.tone : ''}" aria-hidden="true"></span>${esc(sum.state)}${sum.fact ? ` · ${esc(sum.fact)}` : ''}</span></summary>`
+    + `<summary><h2 class="ename">${engineLabel(s, id)}</h2><span class="estate"><span class="dot${sum.tone ? ' ' + sum.tone : ''}" aria-hidden="true"></span>${esc(sum.state)}${sum.fact ? ` · ${esc(sum.fact)}` : ''}</span></summary>`
     + `<div class="ebody">${body}</div></details></div>`;
 }
 // "Serve with …", at the end of every section but the serving one's: the switch, with the question it always asked.
 // The line says what it costs (the question without its "Switch to …?"), or why it cannot go ahead.
+// The engine's name in the panel: Basalt when the farm runs it in the external slot (BASALT_ENGINE_PLAN).
+const engineLabel = (s, id) => (id === 'external' && s.basalt ? 'Basalt' : ENGINE_LABEL[id]);
 function serveRow(s, id, jobRunning) {
   const v = s.vllm || {};
   let why = '';
+  if (id === 'external' && s.basalt && !s.basalt.blackwell) why = `${s.basalt.only} ${s.basalt.gpu}`;
   if (id === 'llamacpp') {
     if (s.llamacppAvailable === false) why = 'Not available on this computer: there is no ready-made llama.cpp for it.';
     else if (!lcChosen(s)) why = 'Choose a model above first.';
@@ -1073,8 +1076,8 @@ function serveRow(s, id, jobRunning) {
     else if (!vllmUsable(v)) why = v.probe ? 'Not set up on this computer yet: the list above says what is missing.' : 'This computer is checked first: the list above says what it has.';
   }
   const cost = switchConfirm(s, id).replace(/^Switch to [^?]*\? /, '');
-  return `<div class="row"><span></span><span><div class="mname">Serve with ${ENGINE_LABEL[id]}</div><div class="meta">${esc(why || cost)}</div></span>`
-    + `<span class="badges"><button class="start" data-serve="${id}"${jobRunning || why ? ' disabled' : ''}>Serve with ${ENGINE_LABEL[id]}</button></span></div>`;
+  return `<div class="row"><span></span><span><div class="mname">Serve with ${engineLabel(s, id)}</div><div class="meta">${esc(why || cost)}</div></span>`
+    + `<span class="badges"><button class="start" data-serve="${id}"${jobRunning || why ? ' disabled' : ''}>Serve with ${engineLabel(s, id)}</button></span></div>`;
 }
 // The summaries: { state, tone (the dot: served = green, busy = amber, bad = red, none = grey), fact }.
 const VLLM_STATE = { ready: 'serving', starting: 'starting', restarting: 'starting', stopping: 'stopping', stopped: 'stopped', guard: 'stopped', down: 'not answering' };
@@ -1136,7 +1139,7 @@ function focusKeyOf(a) {
 const isLoopback = (url) => /^https?:\/\/(127\.|localhost[:/]|\[::1\])/i.test(String(url || ''));
 // What a switch costs, said before it happens (§7.1).
 function switchConfirm(s, to) {
-  const be = s.backend || {}; const name = ENGINE_LABEL[to] || to;
+  const be = s.backend || {}; const name = engineLabel(s, to) || to;
   if (be.engine === 'vllm') return `Switch to ${name}? vLLM stops and ${name} loads its model: about a minute, and anyone connected waits.`;
   const lc = to === 'llamacpp' ? lcChosen(s) : null;
   const cost = to === 'vllm' ? 'Chat stops for about 2 minutes while vLLM loads the model (longer the very first time, while it prepares the GPU).'
@@ -1144,7 +1147,8 @@ function switchConfirm(s, to) {
     : `${name} loads its model: about a minute, and anyone connected waits.`;
   // A server on this computer the farm does not run keeps its share of the GPU after the switch (§1.2); when it is a
   // vLLM the farm can run as it is, the way to keep it serving is said too.
-  if (be.engine === 'external' && isLoopback(be.baseUrl)) {
+  // Not Basalt: the farm stops the Basalt it runs when it switches away.
+  if (be.engine === 'external' && isLoopback(be.baseUrl) && !s.basalt) {
     const g = (s.health && s.health.gpu) || {};
     const free = g.vramTotalGb != null && g.vramUsedGb != null ? Math.round((g.vramTotalGb - g.vramUsedGb) * 10) / 10 : null;
     return `Switch to ${name}? ${cost} The server at ${be.baseUrl} keeps running and keeps its share of the GPU: ${name} gets only what is left${free != null ? ` (${free} GB free now)` : ''}.`
