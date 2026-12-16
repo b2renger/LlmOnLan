@@ -90,7 +90,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    then"*).
    - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests
      and the default Qwen3.8 27B checked.
-   - Due now: farm-v0.0.64 is tagged, `farm/` is no longer frozen.
+   - After farm-v0.0.65's tag: `farm/` is frozen again for the test build 0.0.64+n36 (status.md's freeze line).
 8. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 
@@ -751,7 +751,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
     2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`; the 25 old ones
     deleted 2026-12-16 on the owner's yes);
-  - **due now, farm-v0.0.64 is tagged:** proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
+  - **after farm-v0.0.65's tag** (`farm/` is frozen for the test build 0.0.64+n36): proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
     goes through `matchModel`'s substring match, so `…Qwen4-35B-A3B-Uncensored…` and `Qwen3.6-35B-A3B-abliterated`
     count as proven and the LOL Vibe preset says so; the capacity estimate keeps the substring match;
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed
