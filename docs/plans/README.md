@@ -727,7 +727,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
-    2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`);
+    2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`; the 25 old ones
+    deleted 2026-12-16 on the owner's yes);
   - **after farm-v0.0.64's tag** (it changes `farm/src`, which the test build 0.0.63+n35 holds as tested): proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
     goes through `matchModel`'s substring match, so `…Qwen4-35B-A3B-Uncensored…` and `Qwen3.6-35B-A3B-abliterated`
     count as proven and the LOL Vibe preset says so; the capacity estimate keeps the substring match;

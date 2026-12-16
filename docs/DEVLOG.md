@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (10:59–11:08, session n° 35, by day) — The owner's answers; Basalt and Unsloth studied; the rehearsal leftovers deleted; the watch widened
+
+- **The answers** (DECISIONS, `ec076a1`): the WebRTC fix after the tag; yes to the nvidia NVFP4 download, to deleting
+  the rehearsal leftovers, and to PROVEN_NAMES_PLAN after the farm's tag.
+- **[BASALT_2026-12-16](research/BASALT_2026-12-16.md)**, read from its repository, docs, code (`serve/monitor.py`) and
+  community runs, and from Unsloth's Qwen4 guide.
+  - Checked on this computer: driver 596.36, CUDA 13.2, `cublas64_13.dll` present.
+  - A community run on a PRO 6000 Max-Q (300 W): 555 tok/s in conversation for one person, NVFP4.
+  - Its request monitor keeps the last 100 requests' text, with no off switch.
+- **The rehearsal leftovers:**
+  - 25 folders in `%TEMP%`, 36 junctions (all into this session's scratch sidecars), unlinked with `rmdir` and none
+    left;
+  - then each folder deleted with `rmdir /s /q`;
+  - the targets' file counts are the same after (76,950, 78,274, 77,005, 0 and 77,008).
+- **The watch:** `lol-session`'s research step, and the daily check re-created as `6066ff53` (Unsloth's model guides,
+  Basalt, vLLM's recipes, merged PRs from the PR list).
+
 ## 2026-12-16 (09:53–10:04, session n° 35, by day) — After the advisor's check: T14 seen live, the review's whole scope, the farm's freeze line
 
 - **The advisor at 09:53:** "not done". The review's scope had a *Not reviewed* list and four hours left; T14's Open

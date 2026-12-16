@@ -67,6 +67,16 @@ The objective is one of these kinds of work; stay on it until its *Done when* ho
   llama.cpp releases (support landed in Ollama v0.40.21 and llama.cpp #33626), and new checkpoints on the Hub (NVFP4
   from nvidia or RadixArk, FP8, GGUFs, draft models such as DFlash2, other Qwen4 sizes). State and measurements:
   [docs/research/QWEN4_2026-12-04.md](../../../docs/research/QWEN4_2026-12-04.md) and RESULTS.
+  **New open weights, beyond Qwen4** (owner, 2026-12-16: *"I would like to be able to follow more closely the latest open
+  weights results"*), in the same TOOL_UPDATES:
+  - [Unsloth's model guides](https://unsloth.ai/docs/models): a new guide means a new model that matters, with its GGUFs,
+    MTP and quant quality;
+  - Basalt's releases and its README's model table ([BASALT_2026-12-16](../../../docs/research/BASALT_2026-12-16.md));
+  - vLLM's `recipes/models/` folder on `main`: a recipe lands before the release.
+  - "What merged" comes from `gh api repos/<o>/<r>/pulls?state=closed&sort=updated`, filtered on `merged_at`, never
+    `gh search prs`, which missed six Qwen4Exp merges (2026-12-16).
+  - A new model worth it is measured within days on Ollama or llama.cpp with Unsloth's GGUF (QWEN4_RECIPES_PLAN
+    step 1's recipes), as Qwen4 was.
 - **Plan:** a new feature gets a plan in `docs/plans/` before code. A plan that needs the owner's decision stops there.
 - **Build:** a plan that is ready. Smallest change that works (the ponytail ladder in `CLAUDE.md`), with one runnable
   check for any logic that is not trivial.
