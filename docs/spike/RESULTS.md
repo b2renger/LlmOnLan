@@ -2673,6 +2673,11 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
   - LiteLLM would add it to every request, the coding agent's thinking ones too, where Unsloth's table gives 0 for
     thinking.
   - The next night reruns the agent and the skills with 1.5 (about 25 minutes, the card free).
+- **Without the farm's GPU reserve:** Basalt had the whole card (93.1 GiB free of 95.6 when it started).
+  - The farm now leaves room for its plugins (`--vram-reserve-mib`, `3d9350c`). On the live farm's plugins, a boot
+    would keep 21.5 GiB free, leaving Basalt about 71 GiB against the 64 GB it held at most here.
+  - Basalt sizes its expert cache and KV after the reserve (its `basalt_config.schema.json`), so these rows' speed
+    and seats with the reserve are not measured yet: the next night measures 48 seats at 64k with it.
 - **What the seats say:** Basalt passes 48 people at 64k on 8k conversations; J14's vLLM passed 64 with Qwen3.6. More
   speed each, not more seats.
 - **Engine or model:** Qwen4 runs only here and on Ollama so far. Whether Basalt or Qwen4 makes the difference waits for
