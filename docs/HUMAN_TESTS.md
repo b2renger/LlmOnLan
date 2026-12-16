@@ -26,6 +26,8 @@ names the model that way, not *assistant*; web search turns itself off, saying s
 did not load. T11's last line holds now.
 
 ### T14 The next Farm app on the PRO 6000: your model's name in Open WebUI, Qwen4 on the capacity page (5 min, the test build 0.0.63+n35)
+**Not yet: being rebuilt with Basalt** (the owner, 2026-12-16 14:00: *"In farm-v0.0.64"*). Do not install 0.0.63+n35;
+the next test build replaces it, and this test gains a Basalt step.
 *Needs:*
 - **The test build:** run `C:\Users\ateliernum\Documents\code\LlmOnLan\farm-app\dist\LlmOnLan-Farm-Setup-0.0.63+n35.exe`
   (114 MB, unsigned: *More info ▸ Run anyway*) on the PRO 6000, at a quiet moment.
