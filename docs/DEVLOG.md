@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (09:53–10:04, session n° 35, by day) — After the advisor's check: T14 seen live, the review's whole scope, the farm's freeze line
+
+- **The advisor at 09:53:** "not done". The review's scope had a *Not reviewed* list and four hours left; T14's Open
+  WebUI step had never been seen; the farm had no freeze line, while the next objective (M2) would change `farm/src`
+  under a test build.
+- **T14, live** (the scratch Ollama farm again, its default named `tutor`; `rehearsal/run.js --farm 4489 --clients 1`,
+  the v0.2.28 sidecar, Open WebUI 0.14.0 on port 59593, then 59799):
+  - before the rename, Open WebUI listed `tutor` and `gemma3:1b`;
+  - `POST /lol/admin/model/alias` renamed it to `Atelier`; the gate listed it 9 s later;
+  - the client restarted its Open WebUI by itself (*restarting* at 30.4 s, ready at 42.3 s; `connectPlan` compares
+    the farm's default model, so any engine);
+  - Open WebUI then listed `Atelier`;
+  - a chat on `tutor` got `{"detail":"Model not found"}`; one on `Atelier` answered;
+  - the way back restarted it again (75.5 → 87.1 s).
+  The source agrees: `MODELS_CACHE_TTL` defaults to 1 s, and the base-models cache is off and not set by the client.
+  T14 now says all this.
+- **The farm's freeze line:** `git diff 1fd99c4 HEAD -- farm farm-app` is empty. M2 waits for the farm's tag (the plan,
+  the plans list, the review, question 4).
+- **The review's scope finished:**
+  - the rest of v0.2.28's client code read;
+  - L4: the Project panel's two `pointerdown` listeners and its `ResizeObserver` are never removed;
+  - pass 3 walked in the harness with a temporary scenario (deleted, never committed), two pictures: the two ways to
+    start a project name the same path, the picture limits agree (4 on both sides), and a BMP or AVIF is re-encoded
+    by `readImage` before the agent's four types.
+- **The next objective changed** to vLLM 0.35.0's Qwen3.6 trial: plans ▸ 1's standing rule, never run for 0.35.0.
+  Neither the farm's code nor the client. Its install waits for the night: by day, WSL serves people.
+
 ## 2026-12-16 (09:23–09:53, session n° 35, by day) — farm-v0.0.64's test build and T14; the whole harness, the rehearsal; PROVEN_NAMES_PLAN; L3
 
 - **The test build `0.0.63+n35`** (`farm-app/`, `electron-builder --win --publish never -c.extraMetadata.version=0.0.63+n35`,
