@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (21:49–22:08, session n° 36) — The agent and skills with the penalty; one long sender; 1M; the test build 0.0.64+n36
+
+- **The coding agent** with `presencePenalty` 1.5: 42/45 (`t3-tests` ×2, `t5-tdd` ×1, ordinary wrong answers), median
+  7.1 s; **the skills** t12–t24 × 3: 39/39.
+- **One person sending fresh ~300k-token documents back to back** beside 30 people on 8k conversations: p95 14.8 s,
+  p10 19.3: fails as with two senders; each document read in about 12.4 s (303k tokens), 6/6 found.
+- **1,048,576 tokens:** the scratch farm restarted at that window (ready in about 40 s); a 983,270-token prompt found
+  its fact, first token 53.1 s; the same prompt again 0.2 s. Then back to 524,288.
+- **The test build `0.0.64+n36`** from `8eb6133`: `--image-remote-only`, the panel's plain line and its vision fact
+  inside; no key, config, runtime record or venv; Electron 45.7.0; version 0.0.64+n36; `farm-refresh.real.js` over the
+  installed farm-v0.0.64 (read only): 740 files, 9 new or changed, config, ids and venv kept; `window.real.js`: the
+  welcome screen alone. T14 rewritten for it; status.md's freeze line `git diff 8eb6133 HEAD -- farm farm-app`.
+- **The scratch farm stopped** (`lol down`: LiteLLM, Basalt, its own Ollama); no process of the session left, the
+  GPU at 1.4 GB, no key or runtime record left in `farm/`.
+
 ## 2026-12-16 (21:36–21:49, session n° 36) — The fixed Basalt on a scratch farm: pictures, 524,288 tokens, the class, the client
 
 - **The Farm app closed at 21:36:31** (its window, the night rule's way; the owner's yes of 21:27). The live config's

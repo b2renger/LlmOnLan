@@ -2707,10 +2707,19 @@ Basalt's own `/metrics` at start: 48 seats asked and granted, `max_context` 524,
 | A 492,395-token prompt, a fact at 60 % | found, first token **21.4 s** |
 | 30 / 48 people, 8k conversations | p95 **2.1 s** / **3.3 s**, decode p10 53.9 / 42.3: **48 pass**, as at 64k |
 | 30 people with two people sending fresh ~300k-token documents back to back | p95 **14.4 s**, p10 18.7: **fails** the first-token mark; the long ones 8/8 found, first token 19.5–34.1 s |
+| 30 people with **one** person sending fresh ~300k-token documents back to back | p95 **14.8 s**, p10 19.3: **fails** the same way; each 303k document read in about 12.4 s, 6/6 found |
+| **1,048,576 tokens** (the farm restarted at that window): a 983,270-token prompt, a fact at 30 % | found, first token **53.1 s**; the same prompt again **0.2 s** (Basalt's conversation cache) |
 | The coding agent, five tasks × 9 | **42/45**, median 7.1 s a task (the release check ran beside it); 43/45 without the penalty |
+| The skills' benches t12–t24 × 3 | **39/39**, as without the penalty |
 | The client's release check (packaged v0.2.28, Open WebUI 0.14.0) | **passed**, `errors` empty |
 
 - **What waits while a long document is read:** the others' first word. Basalt reads a prompt longer than 16,384
   tokens beside the decoding slots, and a short request goes first at the end of the current chunk (its
   `running.md`). The decode of those already answering stays above the mark's 15 tok/s.
-- The two-sender row is the worst case: each document new to Basalt's cache, sent again as soon as it was answered.
+- The long-sender rows are the worst case: each document new to Basalt's cache, a new one sent as soon as the last was
+  answered, so a read is always under way. One sender costs the others as much as two: while a long new document is
+  read, a short request's first word waits for it (about 12 s for 300k tokens), not just for one chunk.
+- **A follow-up on a long document is fast:** the 983k prompt asked again answered in 0.2 s.
+- **The presence penalty 1.5 costs nothing measurable:** the agent 42/45 (43/45 without), the skills 39/39 (39/39).
+- **What this means for a class:** at 524,288 the class passes as at 64k, and a document of hundreds of pages is read
+  whole. While someone's long new document is read, the others' first words wait about as long as that read.
