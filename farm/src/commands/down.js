@@ -32,8 +32,9 @@ async function run() {
     // Only programs this farm started: a recorded number may be another program's by now (a restart or a logout skips
     // `lol down`, and Windows gives the numbers again; proc.js ownRuntime). The others are named and left alone.
     let binDir = null;   // an operator's own llama.cpp build (config `llamacpp.binDir`): its servers are the farm's too
-    try { binDir = loadConfig().config.llamacpp.binDir; } catch { /* no config here: the farm's folder alone */ }
-    const { rt, strangers, unsure } = await ownRuntime(recorded, { dirs: [binDir] });
+    let basaltRoot = null;   // Basalt's release folder (config `external.basalt.root`, BASALT_ENGINE_PLAN): its server is the farm's
+    try { const c = loadConfig().config; binDir = c.llamacpp.binDir; basaltRoot = c.external.basalt && c.external.basalt.root; } catch { /* no config here: the farm's folder alone */ }
+    const { rt, strangers, unsure } = await ownRuntime(recorded, { dirs: [binDir, basaltRoot] });
     const whose = unsure ? 'could not be told from another program (the process list did not answer)' : 'is another program now';
     for (const pid of strangers) log.warn(`Process ${pid} was recorded by this farm but ${whose}: left alone.`);
     let killed = 0;
@@ -79,6 +80,13 @@ async function run() {
             await killTree(rt.llamacppPid);
             killed++;
         }
+        // Basalt run by the farm (BASALT_ENGINE_PLAN): its process, then its key file (privacy.md).
+        if (rt.basaltPid && isAlive(rt.basaltPid)) {
+            log.step(`Stopping Basalt (pid ${rt.basaltPid}) …`);
+            await killTree(rt.basaltPid);
+            killed++;
+        }
+        try { require('fs').rmSync(require('path').join(require('path').dirname(require('../proc').RUNTIME_FILE), '.basalt.key'), { force: true }); } catch { /* none */ }
         for (const pid of rt.ollamaPids || []) {
             if (isAlive(pid)) {
                 log.step(`Stopping Ollama we started (pid ${pid}) …`);

@@ -34,7 +34,15 @@ async function detectHardware() {
     // that instead of a misleading "0 GB". (Guarded on a real GPU name so a box with no
     // nvidia-smi still reports vramGb:0.)
     if (gpu !== 'Unknown GPU' && vramGb === 0) vramGb = ramGb;
-    return { gpu, vramGb, ramGb, cpuCores };
+    // The compute capability ("12.0" on Blackwell): Basalt runs only there (BASALT_ENGINE_PLAN). Its own query, so a
+    // driver too old for the field leaves only this null, never the GPU's name.
+    let computeCap = null;
+    if (gpu !== 'Unknown GPU') {
+        const cc = await execFileP('nvidia-smi', ['--query-gpu=compute_cap', '--format=csv,noheader']);
+        const v = cc && (cc.split(/\r?\n/)[0] || '').trim();
+        if (v && /^\d+\.\d+$/.test(v)) computeCap = v;
+    }
+    return { gpu, vramGb, ramGb, cpuCores, computeCap };
 }
 
 // Live GPU stats (refreshed on the health timer): util% + VRAM used/total in GB, and the

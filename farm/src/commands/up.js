@@ -14,6 +14,7 @@ const log = require('../log');
 const ollama = require('../ollama');
 const llamacpp = require('../llamacpp');
 const vllmMod = require('../vllm');
+const basaltMod = require('../basalt');
 const proxyApi = require('../proxy');
 const { loadConfig, ConfigSchema, VLLM_LIBRARY } = require('../config');
 const {
@@ -42,7 +43,7 @@ const { startSelfServer } = require('../selfServer');
 const { holdPort, answers: portAnswers, bannerHosts } = require('../net');
 const { createSeats, createGateStats, createReplyMeter, startSeatGate } = require('../seats');
 const {
-    readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, isOllamaProcess,
+    RUNTIME_FILE, readRuntime, writeRuntime, clearRuntime, isAlive, killTree, spawnLitellm, ownRuntime, isOllamaProcess,
 } = require('../proc');
 
 const LOCAL_RX = /^(127\.0\.0\.1|localhost|::1|0\.0\.0\.0)$/i;
@@ -170,6 +171,8 @@ const externalHeaders = (ex) => (ex.apiKey ? { authorization: `Bearer ${ex.apiKe
 // Is the operator-run OpenAI-compatible backend answering? (vllm.answers: GET {baseUrl}/models,
 // 401/403 count as there.) Short timeout: this runs on the health tick.
 function externalAlive(ex, timeoutMs = 4000) {
+    // Basalt run by the farm (BASALT_ENGINE_PLAN): up only once its model is loaded (its /models answers during the load).
+    if (ex.basalt) return basaltMod.basaltHealth(ex.basalt, timeoutMs).then((h) => h === 'ready');
     return vllmMod.answers(ex.baseUrl, timeoutMs, externalHeaders(ex));
 }
 
@@ -198,10 +201,12 @@ function makePerfSampler(config, health, llamacppUp, vllmReady = () => false, ol
         } else if ((engine === 'external' && health.engineUp) || (engine === 'vllm' && vllmReady())) {
             const m = engine === 'vllm'
                 ? await llamacpp.fetchMetrics(perfMod.metricsUrlFor(vllmMod.baseUrl(config)), 3000)
-                : await llamacpp.fetchMetrics(perfMod.metricsUrlFor(ex.baseUrl), 3000, externalHeaders(ex));
+                : await llamacpp.fetchMetrics(perfMod.metricsUrlFor(ex.baseUrl), 3000,
+                    // Basalt answers Prometheus text only when asked; its /metrics is JSON otherwise (BASALT_ENGINE_PLAN).
+                    ex.basalt ? { ...externalHeaders(ex), accept: 'text/plain' } : externalHeaders(ex));
             if (!m) return health.perf;
-            cur = perfMod.vllmSample(m, Date.now());
-            if (!cur) { prev = null; return null; }   // it answers, but it is not a vLLM
+            cur = engine === 'external' && ex.basalt ? perfMod.basaltSample(m, Date.now()) : perfMod.vllmSample(m, Date.now());
+            if (!cur) { prev = null; return null; }   // it answers, but it is not a vLLM (or not Basalt)
         } else if (engine === 'ollama' && ollama && ollama.meter) {
             prev = null;
             const s = ollama.seats();
@@ -229,7 +234,7 @@ function makePerfSampler(config, health, llamacppUp, vllmReady = () => false, ol
         history.push({ t: cur.ts, gen: (rates && !rates.reset && rates.genTokSec) || 0 });
         if (history.length > 40) history.shift();
         const out = {
-            engine: cur.vllm ? 'vllm' : 'llama.cpp',
+            engine: cur.vllm ? 'vllm' : cur.basalt ? 'basalt' : 'llama.cpp',
             genTokSec: (rates && !rates.reset) ? rates.genTokSec : null,   // this window
             lastGenTokSec: last.genTokSec,                                 // sticky
             lastPromptTokSec: last.promptTokSec,
@@ -240,8 +245,8 @@ function makePerfSampler(config, health, llamacppUp, vllmReady = () => false, ol
             queued: cur.queued,
             kvUsed: cur.kvUsed,   // null on llama.cpp b10670+ (upstream dropped the metric)
         };
-        // vLLM's own numbers; llama.cpp's perf (and so its card) keeps exactly its old shape.
-        if (cur.vllm) {
+        // vLLM's (and Basalt's) own numbers; llama.cpp's perf (and so its card) keeps exactly its old shape.
+        if (cur.vllm || cur.basalt) {
             Object.assign(out, {
                 lastThroughputTokSec: last.throughputTokSec,   // everyone together
                 lastDraftAcceptRatio: last.draftAcceptRatio,   // null without a drafter
@@ -720,7 +725,7 @@ async function run(args) {
     // Refuse to double-start. Only programs this farm started count: a recorded number may be another program's by now
     // (a restart or a logout skips `lol down`; proc.js ownRuntime), and that one is neither a farm running nor killed.
     const recorded = readRuntime();
-    const { rt: existing, strangers, unsure } = await ownRuntime(recorded, { dirs: [config.llamacpp && config.llamacpp.binDir] });
+    const { rt: existing, strangers, unsure } = await ownRuntime(recorded, { dirs: [config.llamacpp && config.llamacpp.binDir, config.external.basalt && config.external.basalt.root] });
     const whose = unsure ? 'could not be told from another program (the process list did not answer)' : 'is another program now';
     for (const pid of strangers) log.warn(`Process ${pid} was recorded by the last farm run but ${whose}: left alone.`);
     // When nothing could be told, a live LiteLLM number may be the farm's: refused, as before the rule.
@@ -733,7 +738,7 @@ async function run(args) {
         // SearXNG/Kokoro/OCR plugins spawn detached (their own process group), so a crash or
         // hard-kill of the previous `lol up` can orphan them still holding their ports —
         // which would then block THIS run's plugins from binding. Best-effort per pid.
-        for (const pid of [existing.searxngPid, existing.kokoroPid, existing.extractPid, existing.embedPid, existing.llamacppPid, ...(existing.ollamaPids || [])]) {
+        for (const pid of [existing.searxngPid, existing.kokoroPid, existing.extractPid, existing.embedPid, existing.llamacppPid, existing.basaltPid, ...(existing.ollamaPids || [])]) {
             if (pid && isAlive(pid)) { try { await killTree(pid); } catch { /* already gone */ } }
         }
         clearRuntime();
@@ -781,7 +786,8 @@ async function run(args) {
     //     back exactly like a failed llama.cpp boot rather than refusing to start —
     //     a farm that dies because an operator-run backend is down serves nobody.
     let externalBootError = null;
-    if (config.external.enabled) {
+    // Basalt (external.basalt) is started by the farm itself further down, beside llama.cpp's start: not probed here.
+    if (config.external.enabled && !config.external.basalt) {
         const ok = await externalAlive(config.external);
         if (ok) {
             log.ok(`External engine: ${log.paint.bold(config.external.alias)} via ${log.paint.cyan(config.external.baseUrl)} ${log.paint.grey('(operator-run — this farm routes to it, never restarts it)')}`);
@@ -1375,6 +1381,64 @@ async function run(args) {
         log.warn(`llama.cpp still answering on :${config.llamacpp.port} after 15s — the next start may fail to bind.`);
     }
 
+    // Basalt (BASALT_ENGINE_PLAN, the owner 2026-12-16), run by the farm in the external slot: started and stopped here,
+    // its API key in a file only it reads (never on its command line), the store it keeps behind the farm on loopback
+    // (privacy.md). basaltState.starting makes the gate answer "starting" while its pack loads (minutes for 62 GB).
+    let basaltChild = null;
+    const basaltState = { starting: false };
+    const BASALT_KEY_FILE = pathMod.join(pathMod.dirname(RUNTIME_FILE), '.basalt.key');
+    async function startBasalt(progress = () => {}) {
+        const ex = config.external;
+        const b = ex.basalt;
+        if (!basaltMod.isBlackwell(hw.computeCap)) return { ok: false, message: basaltMod.blackwellNote(hw.gpu, hw.computeCap) };
+        if (!fsMod.existsSync(basaltMod.basaltBin(b.root))) return { ok: false, message: `Basalt is not installed at ${b.root} (no bin/basalt there).` };
+        if (!fsMod.existsSync(b.pack)) return { ok: false, message: `Basalt's model pack ${b.pack} is not there.` };
+        await stopBasalt();
+        progress('starting Basalt', null);
+        basaltState.starting = true;
+        const key = basaltMod.writeKeyFile(BASALT_KEY_FILE);
+        const child = basaltMod.spawnBasalt(ex, BASALT_KEY_FILE);
+        const tail = [];
+        const tap = (d) => { for (const l of String(d).split(/\r?\n/)) { if (l.trim()) { tail.push(l.trim()); if (tail.length > 80) tail.shift(); } } };
+        child.stdout.on('data', tap);
+        child.stderr.on('data', tap);
+        let exited = false;
+        child.on('error', () => { exited = true; });
+        child.on('exit', (code) => {
+            exited = true;
+            if (basaltChild !== child) return;
+            basaltChild = null;
+            basaltMod.removeKeyFile(BASALT_KEY_FILE);
+            log.err(`Basalt exited (code ${code}).`);
+        });
+        basaltChild = child;
+        ex.baseUrl = basaltMod.baseUrlOf(b);
+        ex.apiKey = key;
+        progress('Basalt is loading its model', null);
+        const ready = await basaltMod.waitForBasalt(b, 15 * 60 * 1000, () => exited);
+        basaltState.starting = false;
+        if (!ready) {
+            const why = tail.slice(-4).join(' · ');
+            await stopBasalt();
+            return { ok: false, message: `Basalt did not become ready${why ? `: ${why}` : ''}.` };
+        }
+        log.ok(`Basalt serves ${pathMod.basename(b.pack)} on 127.0.0.1:${b.port}. ${basaltMod.blackwellNote(hw.gpu, hw.computeCap)}`);
+        return { ok: true };
+    }
+    async function stopBasalt() {
+        const child = basaltChild;
+        basaltChild = null;
+        basaltState.starting = false;
+        if (child && child.pid) { try { await killTree(child.pid); } catch { /* already gone */ } }
+        basaltMod.removeKeyFile(BASALT_KEY_FILE);
+        if (!child || !config.external.basalt) return;
+        for (let i = 0; i < 60; i++) {
+            if (!(await basaltMod.basaltHealth(config.external.basalt, 1000))) return;
+            await new Promise((r) => setTimeout(r, 250));
+        }
+        log.warn(`Basalt still answering on :${config.external.basalt.port} after 15 s — the next start may fail to bind.`);
+    }
+
     // Before vLLM or llama.cpp starts, every model loaded on a local Ollama leaves the GPU (a switch from Ollama
     // leaves its default loaded with keep_alive -1), then the free memory is read until it stops rising
     // (measureVramFreeGb). Document reading reloads its model on demand, in the memory kept for it.
@@ -1764,6 +1828,19 @@ async function run(args) {
         }
     }
 
+    // 2b-bis. Basalt, when it is the engine (external.basalt): started and waited for here, before the routing is written
+    //     with its key. Like a failed llama.cpp boot, a Basalt that cannot start serves with Ollama for this run and says why.
+    if (engineOf(config) === 'external' && config.external.basalt) {
+        const r = await startBasalt((what) => log.step(`Basalt: ${what} …`));
+        if (r.ok) {
+            if (config.llamacpp.enabled) { log.info('llama.cpp stands down — one engine at a time.'); config.llamacpp.enabled = false; }
+        } else {
+            externalBootError = `${r.message} Serving with the built-in engine instead.`;
+            log.warn(externalBootError);
+            logFallbackNames(engineFallback(config, 'external'));
+        }
+    }
+
     // 2c. Ollama-engine context: with llama.cpp serving, no local Ollama is routed,
     //     so sizing would probe (and load a model) for nothing. When Ollama IS the
     //     engine — configured, unsupported platform, or boot fallback — resolve
@@ -1954,6 +2031,9 @@ async function run(args) {
                 // §3.10: while the farm's vLLM is not ready, a generation gets a 503 that says why. Its code and
                 // Retry-After say which case (review 2026-11-05: a stopped vLLM was called starting).
                 unavailable: () => {
+                    if (engineOf(config) === 'external' && config.external.basalt && basaltState.starting) {
+                        return { message: 'This farm\'s model is starting: a few minutes. Try again then.', code: 'lol_engine_starting', retryAfter: 120 };
+                    }
                     if (engineOf(config) !== 'vllm' || vllmState.phase === 'ready') return null;
                     return vllmState.phase === 'starting' || vllmState.phase === 'stopping'
                         ? { message: 'This farm\'s model is starting: about 2 minutes. Try again then.', code: 'lol_engine_starting', retryAfter: 120 }
@@ -2245,6 +2325,7 @@ async function run(args) {
         embedPid: svcById.embed.pid,
         ollamaPids: oll.spawnedPids,
         llamacppPid: llamacppChild ? llamacppChild.pid : null,
+        basaltPid: basaltChild ? basaltChild.pid : null,
         // Not a pid: vLLM outlives a crashed farm on purpose (D4). Where it lives, so `lol down` stops it.
         vllm: vllmRuntime(),
         proxyPort: config.proxy.port,
@@ -2573,6 +2654,16 @@ async function run(args) {
             // back at boot if it did. The panel disables the engine button on these.
             llamacppAvailable: llamacpp.installed(config.llamacpp.binDir) || llamacpp.supported(),
             llamacppBootError,
+            // Basalt in the external slot (BASALT_ENGINE_PLAN): the panel says, in plain words, that it runs only on
+            // NVIDIA Blackwell, and whether this computer's GPU is one. Never its key.
+            basalt: config.external.basalt ? {
+                pack: pathMod.basename(config.external.basalt.pack),
+                port: config.external.basalt.port,
+                starting: basaltState.starting,
+                blackwell: basaltMod.isBlackwell(hw.computeCap),
+                only: basaltMod.BLACKWELL_ONLY,
+                gpu: basaltMod.gpuLine(hw.gpu, hw.computeCap),
+            } : null,
             // Whether a shared password gates the proxy (the panel shows set/clear).
             requiresKey: !!config.proxy.masterKey,
             // The one long operation that can be in flight (model download, backend
@@ -2997,11 +3088,13 @@ async function run(args) {
             setVllmPhase(r.ok ? 'stopped' : was);
             return r;
         }
-        return { ok: true };   // an external server is not ours to stop
+        if (e === 'external' && config.external.basalt) { progress('stopping Basalt', null); await stopBasalt(); return { ok: true }; }
+        return { ok: true };   // an operator-run external server is not ours to stop
     }
     async function startEngine(e, progress) {
         if (e === 'vllm') return startVllm(progress);
         if (e === 'llamacpp') return startLlamacpp(progress);
+        if (e === 'external' && config.external.basalt) return startBasalt(progress);
         if (e === 'external') {
             return (await externalAlive(config.external)) ? { ok: true }
                 : { ok: false, message: `The external server at ${config.external.baseUrl} does not answer.` };

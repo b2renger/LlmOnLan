@@ -354,6 +354,19 @@ const LlamacppWithNotes = LlamacppSchema.transform((v) => ({
 // division is deliberate: these stacks are Docker/venv installs with their own
 // lifecycles, and pretending to own them is how a farm ends up half-managing
 // something it cannot fix.
+// The one exception, BASALT_ENGINE_PLAN (approved by the owner 2026-12-16): with `basalt` set, the server in this slot is
+// Basalt, which the farm starts, waits for and stops itself (src/basalt.js), as it does llama-server; it runs only on
+// NVIDIA Blackwell GPUs. With `basalt` null (the default), all of the above holds unchanged.
+const BasaltSchema = z.object({
+    // An unpacked Basalt release (bin/basalt.exe, and its .venv made by `uv sync`) and the .basalt pack it serves.
+    root: z.string().min(1),
+    pack: z.string().min(1),
+    port: z.number().int().positive().max(65535).default(8781),   // on 127.0.0.1 only
+    kv: z.enum(['fp16', 'int8', 'nvfp4']).default('int8'),          // Basalt's recommended int8
+    // The folder with CUDA 13's cublas64_13.dll (Windows); null: CUDA_PATH's.
+    cudaBin: z.string().nullable().default(null),
+}).strict();
+
 const ExternalSchema = z.object({
     // Exclusive like llama.cpp: while this serves, NO local Ollama deployment is
     // routed or advertised (one engine at a time — owner decision 2026-08-26).
@@ -386,6 +399,8 @@ const ExternalSchema = z.object({
     presencePenalty: z.number().min(-2).max(2).nullable().default(null),
     // Shown in the panel + client cards instead of a .gguf filename.
     label: z.string().nullable().default(null),
+    // Basalt, run by the farm in this slot (above); null = an operator-run server.
+    basalt: BasaltSchema.nullable().default(null),
 }).strict();
 
 // vLLM, run BY THE FARM (owner, 2026-10-07; docs/archive/plans/VLLM_MANAGED_PLAN.md): the fourth engine, for many people at

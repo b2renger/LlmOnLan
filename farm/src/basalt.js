@@ -1,0 +1,152 @@
+'use strict';
+// BASALT_ENGINE_PLAN phase 1 (approved by the owner 2026-12-16): Basalt (github.com/jesdga95/basalt, MIT), a local
+// OpenAI-compatible server that runs ONLY on NVIDIA Blackwell GPUs (compute capability 12.0: RTX 50 series, RTX PRO
+// Blackwell; 12.1: DGX Spark). The farm runs it in the `external` engine slot, so routing, the seat gate, the snapshot
+// and the panel's switch are the external engine's; this file builds its command and starts, waits for and stops it.
+//
+// Privacy (docs/context/privacy.md, the owner's yes 2026-12-16): Basalt keeps its last 100 requests in memory. Behind the
+// farm that store is reachable only on 127.0.0.1 with a key only the farm holds; nothing of a request goes to disk:
+// `--totals-file none`, never `--debug`, never a conversation-cache folder. `basaltArgs` builds every start's command,
+// and its test holds each of these.
+
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
+
+const IS_WIN = process.platform === 'win32';
+
+/** Compute capability of a Blackwell GPU Basalt runs on: 12.0 (sm_120) or 12.1 (sm_121, the GB10 of a DGX Spark). */
+const isBlackwell = (cap) => /^12\.[01]$/.test(String(cap == null ? '' : cap).trim());
+
+const BLACKWELL_ONLY = 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark).';
+
+/** What this computer's GPU is, for Basalt: one sentence (the panel's line under the engine). */
+function gpuLine(gpuName, cap) {
+    if (!gpuName || /^unknown gpu$/i.test(String(gpuName))) return 'No NVIDIA GPU was found on this computer.';
+    const gpu = `${gpuName}${cap ? ` (compute capability ${cap})` : ''}`;
+    return isBlackwell(cap) ? `This computer's ${gpu} is one.` : `This computer's GPU is ${gpu}: Basalt cannot run here.`;
+}
+
+/** The sentence a start on another GPU gets. */
+const blackwellNote = (gpuName, cap) => `${BLACKWELL_ONLY} ${gpuLine(gpuName, cap)}`;
+
+/** The executable in an unpacked Basalt release. */
+const basaltBin = (root) => path.join(root, 'bin', IS_WIN ? 'basalt.exe' : 'basalt');
+
+/** The loopback address LiteLLM calls (Basalt listens on 127.0.0.1 only). */
+const baseUrlOf = (b) => `http://127.0.0.1:${b.port}/v1`;
+
+/**
+ * PURE: `basalt serve`'s arguments for the external engine `ex` (its `basalt` block set). `keyFile` holds the API key
+ * (never on the command line, which every process on the computer can read).
+ * @param {any} ex config.external @param {string} keyFile @returns {string[]}
+ */
+function basaltArgs(ex, keyFile) {
+    const b = ex.basalt;
+    const a = [
+        'serve', b.pack,
+        '--alias', ex.model || ex.alias,
+        '--host', '127.0.0.1',
+        '--port', String(b.port),
+        '--api-key-file', keyFile,
+        '--totals-file', 'none',
+        '--health-loading', '503',
+        // The gate's seats: Basalt's own default is ONE request at a time.
+        '--max-running', String(Math.min(64, Math.max(1, ex.parallel))),
+        '--max-context', String(ex.contextLength),
+        '--kv', b.kv,
+    ];
+    if (ex.vision) a.push('--vision', 'dynamic');
+    return a;
+}
+
+/**
+ * The folder holding CUDA 13's cuBLAS (`cublas64_13.dll`), which Basalt's Windows release loads at run time: the config's
+ * `cudaBin`, else CUDA_PATH's bin\x64 or bin, else null (Basalt's own `doctor` then names what is missing).
+ */
+function cudaBinOf(b, env = process.env, exists = fs.existsSync) {
+    const dll = (d) => d && exists(path.join(d, 'cublas64_13.dll'));
+    if (b.cudaBin) return b.cudaBin;
+    const root = env.CUDA_PATH || env.CUDA_PATH_V13_0 || null;
+    for (const d of root ? [path.join(root, 'bin', 'x64'), path.join(root, 'bin')] : []) if (dll(d)) return d;
+    return null;
+}
+
+/** PURE: the environment Basalt starts with: ours, CUDA's cuBLAS first on PATH (Windows). */
+function basaltEnv(b, env = process.env, exists = fs.existsSync) {
+    const out = { ...env };
+    const cuda = IS_WIN ? cudaBinOf(b, env, exists) : null;
+    if (cuda) {
+        const key = Object.keys(out).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
+        out[key] = `${cuda}${path.delimiter}${out[key] || ''}`;
+    }
+    return out;
+}
+
+/** A fresh key, written to `file` (owner-only where the OS has modes). Returns the key. */
+function writeKeyFile(file) {
+    const key = crypto.randomBytes(24).toString('hex');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${key}\n`, { mode: 0o600 });
+    return key;
+}
+
+function removeKeyFile(file) {
+    try { fs.rmSync(file, { force: true }); } catch { /* gone */ }
+}
+
+/** Start `basalt serve` (detached from our stdio, its output piped). */
+function spawnBasalt(ex, keyFile) {
+    const child = spawn(basaltBin(ex.basalt.root), basaltArgs(ex, keyFile), {
+        cwd: ex.basalt.root,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+        env: basaltEnv(ex.basalt),
+    });
+    child.unref?.();
+    return child;
+}
+
+function getJson(url, timeoutMs, headers = {}) {
+    return new Promise((resolve) => {
+        const req = http.get(url, { timeout: timeoutMs, headers }, (res) => {
+            let b = '';
+            res.on('data', (c) => { b += c; });
+            res.on('end', () => { let j = null; try { j = JSON.parse(b); } catch { /* not JSON */ } resolve({ status: res.statusCode, json: j }); });
+            res.on('close', () => resolve(null));
+            res.on('error', () => resolve(null));
+        });
+        req.on('timeout', () => req.destroy());
+        req.on('error', () => resolve(null));
+    });
+}
+
+/**
+ * Basalt's own readiness: `/health` answers 503 while the model loads (`--health-loading 503`), then 200 with
+ * `"loaded": true`. A `/models` probe answers during the load already, so it cannot say "ready". → 'ready' | 'loading' | null.
+ */
+async function basaltHealth(b, timeoutMs = 3000) {
+    const r = await getJson(`http://127.0.0.1:${b.port}/health`, timeoutMs);
+    if (!r) return null;
+    if (r.status === 200 && r.json && r.json.loaded === true) return 'ready';
+    if (r.status === 503 || (r.json && r.json.loading)) return 'loading';
+    return null;
+}
+
+/** Wait for 'ready'; `isDead` short-circuits (an exit in the first seconds). A 62 GB pack takes minutes to load. */
+async function waitForBasalt(b, timeoutMs = 900000, isDead = () => false) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        if (isDead()) return false;
+        if ((await basaltHealth(b)) === 'ready') return true;
+        await new Promise((r) => setTimeout(r, 2000));
+    }
+    return false;
+}
+
+module.exports = {
+    BLACKWELL_ONLY, isBlackwell, gpuLine, blackwellNote, basaltBin, baseUrlOf, basaltArgs, cudaBinOf, basaltEnv,
+    writeKeyFile, removeKeyFile, spawnBasalt, basaltHealth, waitForBasalt,
+};

@@ -2671,6 +2671,103 @@ test('panel: an external server leaves no Ollama/capacity/context control live (
     assert.ok(ext.includes('id="sec-in"') && ext.includes('id="settings-apply"'), 'the farm password still applies (it gates the farm proxy)');
 });
 
+test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions and the gate\'s seats; Blackwell only, said plainly', () => {
+    const b = require('../src/basalt');
+    const { ConfigSchema } = require('../src/config');
+    assert.equal(ConfigSchema.parse({}).external.basalt, null, 'off by default: an external server stays operator-run');
+    const c = ConfigSchema.parse({ external: { enabled: true, parallel: 48, contextLength: 65536, vision: true, basalt: { root: 'C:/basalt', pack: 'C:/m/Qwen4.basalt' } } });
+    const a = b.basaltArgs(c.external, 'C:/farm/.basalt.key');
+    const val = (f) => a[a.indexOf(f) + 1];
+    assert.deepEqual(a.slice(0, 2), ['serve', 'C:/m/Qwen4.basalt']);
+    assert.equal(val('--host'), '127.0.0.1', 'loopback only: its request store stays behind the farm');
+    assert.equal(val('--api-key-file'), 'C:/farm/.basalt.key', 'the key from a file');
+    assert.ok(!a.includes('--api-key'), 'never the key itself, which every process can read on a command line');
+    assert.equal(val('--totals-file'), 'none', 'no request counts on disk');
+    for (const f of ['--debug', '--request-lines', '--conversation-cache-dir', '--conversation-cache-disk-mib']) assert.ok(!a.includes(f), `never ${f}`);
+    assert.equal(val('--max-running'), '48', "the gate's seats, never Basalt's default of one request at a time");
+    assert.equal(b.basaltArgs({ ...c.external, parallel: 200 }, 'k')[a.indexOf('--max-running') + 1], '64', 'Basalt runs 64 at most');
+    assert.deepEqual([val('--max-context'), val('--kv'), val('--alias'), val('--health-loading'), val('--vision')], ['65536', 'int8', 'assistant', '503', 'dynamic']);
+    for (const [cap, yes] of [['12.0', true], ['12.1', true], ['8.9', false], ['10.0', false], [null, false]]) assert.equal(b.isBlackwell(cap), yes, String(cap));
+    assert.equal(b.blackwellNote('NVIDIA GeForce RTX 4090', '8.9'), 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer\'s GPU is NVIDIA GeForce RTX 4090 (compute capability 8.9): Basalt cannot run here.');
+    assert.equal(b.gpuLine('Unknown GPU', null), 'No NVIDIA GPU was found on this computer.');
+    assert.equal(b.baseUrlOf(c.external.basalt), 'http://127.0.0.1:8781/v1');
+    if (process.platform === 'win32') {
+        assert.equal(b.basaltEnv({ cudaBin: 'C:\\cuda\\bin' }, { Path: 'C:\\Windows' }, () => true).Path, 'C:\\cuda\\bin;C:\\Windows', "cuBLAS 13 first on Basalt's PATH");
+        assert.equal(b.cudaBinOf({ cudaBin: null }, { CUDA_PATH: 'C:\\CUDA' }, (p) => /x64[\\/]cublas64_13\.dll$/.test(p)), require('path').join('C:\\CUDA', 'bin', 'x64'));
+    }
+    // The model's name: the operator's label, else the pack's, else as before (servedModels, backendInfo).
+    const { servedModels } = require('../src/snapshot');
+    assert.equal(servedModels(c)[0].underlying, 'Qwen4 · Basalt');
+    assert.equal(servedModels(ConfigSchema.parse({ external: { enabled: true, model: 'qwen3.6' } }))[0].underlying, 'qwen3.6');
+    // An operator-run external server is still never stopped: stopEngine's Basalt branch needs external.basalt.
+    const up = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt the farm runs');
+});
+
+test('Basalt\'s /metrics feed the load and the speeds as a vLLM\'s do, asked as Prometheus text (basaltSample, the sampler)', async () => {
+    const perf = require('../src/perf');
+    const http = require('http');
+    const { makePerfSampler } = require('../src/commands/up');
+    const text = ({ gen = 1000, tpot = 10, run = 2, wait = 0 } = {}) => [
+        '# HELP basalt_generation_tokens_total Number of generation tokens processed.',
+        '# TYPE basalt_generation_tokens_total counter',
+        `basalt_generation_tokens_total{model_name="assistant"} ${gen}`,
+        `basalt_time_per_output_token_seconds_sum{model_name="assistant"} ${tpot}`,
+        `basalt_requests_running{model_name="assistant"} ${run}`,
+        `basalt_requests_waiting{model_name="assistant"} ${wait}`,
+        'basalt_request_slots{model_name="assistant"} 48',
+    ].join('\n');
+    assert.equal(perf.vllmSample(perf.parsePrometheus(text()), 0), null, 'not a vLLM');
+    assert.equal(perf.basaltSample(perf.parsePrometheus('vllm:num_requests_running 1'), 0), null, 'not Basalt');
+    let body = text();
+    const accepts = [];
+    const fake = http.createServer((req, res) => {
+        accepts.push(req.headers.accept || null);
+        if (req.url !== '/metrics') { res.writeHead(404); return res.end(); }
+        // As Basalt 0.8.0: JSON unless Prometheus text is asked for.
+        if (!/text\/plain/.test(req.headers.accept || '')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"engine":{}}'); }
+        res.writeHead(200, { 'content-type': 'text/plain; version=0.0.4' });
+        res.end(body);
+    });
+    await new Promise((r) => fake.listen(0, '127.0.0.1', r));
+    const realNow = Date.now;
+    let t = 1000;
+    Date.now = () => t;
+    try {
+        const c = defaultConfig();
+        Object.assign(c.external, { enabled: true, baseUrl: `http://127.0.0.1:${fake.address().port}/v1`, parallel: 48, contextLength: 65536, apiKey: 'k',
+            basalt: { root: 'C:/basalt', pack: 'C:/m/Q.basalt', port: fake.address().port, kv: 'int8', cudaBin: null } });
+        c.llamacpp.enabled = false;
+        const health = { engineUp: true, perf: null };
+        const sampler = makePerfSampler(c, health, () => false);
+        health.perf = await sampler.sample();
+        assert.equal(health.perf.engine, 'basalt');
+        assert.ok(/text\/plain/.test(accepts[0]), 'Prometheus text is asked for');
+        t = 11000;
+        body = text({ gen: 3000, tpot: 20, run: 3, wait: 1 });
+        const p = await sampler.sample();
+        assert.deepEqual([p.busySlots, p.queued, p.lastGenTokSec, p.lastThroughputTokSec], [3, 1, 200, 200],
+            "2,000 tokens over 10 s of each stream's own time (a person's speed), and over the 10 s window (everyone's)");
+    } finally { Date.now = realNow; fake.close(); }
+});
+
+test('panel: Basalt in the external slot is named, and says in plain words it runs only on NVIDIA Blackwell', () => {
+    const render = loadPanel();
+    const b = require('../src/basalt');
+    const backend = { engine: 'external', alias: 'assistant', model: 'Qwen4-35B-A3B-MXFP8 · Basalt', baseUrl: 'http://127.0.0.1:8781/v1', contextLength: 65536, contextPerSlot: 65536, contextAuto: false, slots: 48, slotsVerified: false };
+    const capacity = { slots: 48, clients: 0, seats: [], seatIdleSec: 900, slotsVerified: false, unmanagedHosts: [], ollamaEnvAdvice: null };
+    const basalt = { pack: 'Qwen4-35B-A3B-MXFP8.basalt', port: 8781, starting: false, blackwell: true, only: b.BLACKWELL_ONLY, gpu: b.gpuLine('NVIDIA RTX PRO 6000 Blackwell Workstation Edition', '12.0') };
+    const out = render(adminState({ backend, capacity, basalt, externalConfigured: true }));
+    assert.ok(out.includes('<h2 class="ename">Basalt</h2>'), 'the section is called Basalt');
+    assert.ok(out.includes('Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer&#39;s NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0) is one.')
+        || out.includes("Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer's NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0) is one."), 'the plain-words line, with this GPU');
+    assert.ok(out.includes('127.0.0.1:8781'), 'where it listens');
+    const loading = render(adminState({ backend, capacity, basalt: { ...basalt, starting: true }, externalConfigured: true }));
+    assert.ok(loading.includes('loading its model'), 'a pack that loads says so');
+    const plain = render(adminState({ externalConfigured: true }));
+    assert.ok(!plain.includes('Basalt'), 'an operator-run server is not called Basalt');
+});
+
 test('panel: llama.cpp standby hides Offer/Default, and Rename on the default row', () => {
     const render = loadPanel();
     const out = render(adminState({

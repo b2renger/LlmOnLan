@@ -43,11 +43,19 @@ function ggufName(url) {
     return base.replace(GGUF_EXT, '').replace(/-\d{5}-of-\d{5}$/, '') || 'llama.cpp';
 }
 
+// What the external engine's model is called: the operator's label, else Basalt's pack (BASALT_ENGINE_PLAN: "Qwen4-35B-A3B-MXFP8
+// · Basalt", the part before " · " being what LOL Vibe's chip shows), else the backend's model id or the alias.
+function externalLabel(ex) {
+    if (ex.label) return ex.label;
+    if (ex.basalt && ex.basalt.pack) return `${String(ex.basalt.pack).split(/[\\/]/).pop().replace(/\.basalt$/i, '')} · Basalt`;
+    return ex.model || ex.alias;
+}
+
 // The single advertised model when a non-Ollama engine serves, or null on Ollama (same precedence as the
 // routing in litellm.js and backendInfo below: engineOf).
 function servedEngineModel(config) {
     const engine = engineOf(config);
-    if (engine === 'external') { const ex = config.external; return { id: ex.alias, underlying: ex.label || ex.model || ex.alias, default: true }; }
+    if (engine === 'external') { const ex = config.external; return { id: ex.alias, underlying: externalLabel(ex), default: true }; }
     if (engine === 'vllm') { const e = vllmEntry(config); return { id: config.vllm.alias, underlying: e ? e.label : config.vllm.model, default: true }; }
     if (engine === 'llamacpp') return { id: config.llamacpp.alias, underlying: ggufName(config.llamacpp.model), default: true };
     return null;
@@ -103,7 +111,7 @@ function backendInfo(config, health = {}) {
         return {
             engine: 'external',
             alias: ex.alias,
-            model: ex.label || ex.model || ex.alias,
+            model: externalLabel(ex),
             baseUrl: ex.baseUrl,
             contextLength: ex.contextLength ?? null,
             contextAuto: false,

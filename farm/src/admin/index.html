@@ -508,7 +508,11 @@ function render(s) {
     + section(s, 'vllm', vllmSection(s, jobRunning, capacity, perfBlock))
     // Only while a developer configured one (D2): the panel never offers it otherwise.
     + (s.externalConfigured || be.engine === 'external'
-      ? section(s, 'external', '<div class="hint">A server this farm does not run, set up by a developer.</div>'
+      ? section(s, 'external', (s.basalt
+          // BASALT_ENGINE_PLAN (the owner, 2026-12-16): said in plain words, with this computer's GPU.
+          ? `<div class="hint">${esc(s.basalt.only)} ${esc(s.basalt.gpu)}</div>`
+            + `<div class="meta">This farm runs it itself, on this computer only (127.0.0.1:${esc(String(s.basalt.port))}), with the model ${esc(s.basalt.pack)}${s.basalt.starting ? ' · <b>loading its model…</b>' : ''}.</div>`
+          : '<div class="hint">A server this farm does not run, set up by a developer.</div>')
         + (be.engine === 'external' ? capacity + perfBlock : serveRow(s, 'external', jobRunning)))
       : '');
 
@@ -1051,7 +1055,7 @@ function section(s, id, body) {
   const sum = SUMMARY[id](s, SECTION_OF[(s.backend || {}).engine] === id);
   const open = secOpen(s, id);
   return `<div class="card"><details class="eng" id="eng-${id}" data-eng="${id}" data-open="${open ? '1' : '0'}"${open ? ' open' : ''}>`
-    + `<summary><h2 class="ename">${ENGINE_LABEL[id]}</h2><span class="estate"><span class="dot${sum.tone ? ' ' + sum.tone : ''}" aria-hidden="true"></span>${esc(sum.state)}${sum.fact ? ` · ${esc(sum.fact)}` : ''}</span></summary>`
+    + `<summary><h2 class="ename">${id === 'external' && s.basalt ? 'Basalt' : ENGINE_LABEL[id]}</h2><span class="estate"><span class="dot${sum.tone ? ' ' + sum.tone : ''}" aria-hidden="true"></span>${esc(sum.state)}${sum.fact ? ` · ${esc(sum.fact)}` : ''}</span></summary>`
     + `<div class="ebody">${body}</div></details></div>`;
 }
 // "Serve with …", at the end of every section but the serving one's: the switch, with the question it always asked.

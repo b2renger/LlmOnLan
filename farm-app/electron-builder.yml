@@ -49,6 +49,7 @@ extraResources:
       - "!.lol-runtime.json"
       - "!.lol-id"
       - "!.lol-secret"
+      - "!.basalt.key"
       - "!.lol-storage-move.json"
       - "!lol.config.json*"
       - "!litellm/config.generated.yaml"
