@@ -73,5 +73,5 @@ The test fails on today's `provenOf` (the last three are proven) and passes afte
 
 ## Where it ships
 
-In the next Farm app. If farm-v0.0.64's test build 0.0.63+n35 is not installed yet, it may be rebuilt with this (T14
-does not change).
+**After farm-v0.0.64's tag**, for the Farm app after it. The test build 0.0.63+n35 holds `farm/` as tested
+(`git diff 1fd99c4 HEAD -- farm farm-app` empty), so nothing lands in `farm/` before that tag.

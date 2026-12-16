@@ -1,0 +1,110 @@
+{
+ "at": "2026-12-16T08:58:02.315Z",
+ "clients": 1,
+ "minutes": 1,
+ "outage": {
+  "silentS": 20,
+  "everyS": 60
+ },
+ "blipS": null,
+ "farm": {
+  "name": "LOL scratch n35 ollama",
+  "backend": {
+   "engine": "ollama",
+   "alias": "tutor",
+   "model": "qwen3:0.6b",
+   "contextLength": 8192,
+   "contextAuto": false,
+   "contextPerSlot": 8192,
+   "slots": 2,
+   "slotsVerified": false,
+   "mtp": false,
+   "kvCacheType": null,
+   "replyTokens": 32768
+  }
+ },
+ "seats": "all on 127.0.0.1",
+ "slowStart": null,
+ "bursts": null,
+ "firstStartRecords": [
+  {
+   "ready": true,
+   "marker": false
+  }
+ ],
+ "owui": "0.14.0",
+ "build": "this checkout",
+ "sealHeard": [],
+ "connections": {
+  "client0": [
+   "127.0.0.1"
+  ]
+ },
+ "memory": [
+  {
+   "atS": 0,
+   "perClientMiB": [
+    51
+   ],
+   "totalMiB": 51,
+   "freeMiB": 88678
+  },
+  {
+   "atS": 30,
+   "perClientMiB": [
+    769
+   ],
+   "totalMiB": 769,
+   "freeMiB": 87312
+  },
+  {
+   "atS": 60,
+   "perClientMiB": [
+    769
+   ],
+   "totalMiB": 769,
+   "freeMiB": 87339
+  },
+  {
+   "atS": 61,
+   "perClientMiB": [
+    769
+   ],
+   "totalMiB": 769,
+   "freeMiB": 87351
+  }
+ ],
+ "perClient": [
+  {
+   "client": 0,
+   "farmMoves": 0,
+   "farms": [
+    "0.7s LOL scratch n35 ollama"
+   ],
+   "states": [
+    "0.7s starting",
+    "14.4s ready",
+    "61.9s stopped"
+   ],
+   "keepsExiting": false,
+   "repairable": false,
+   "readyS": 14.431,
+   "starts": 1,
+   "chatError": null,
+   "launchedS": 0.041,
+   "firstChatS": 16.739,
+   "chatFarm": "LOL scratch n35 ollama",
+   "aimedAtS": null,
+   "owuiSignIn": {
+    "url": "http://127.0.0.1:61626",
+    "model": null,
+    "models": null,
+    "cors": {
+     "foreignRefused": true,
+     "ownAllowed": true
+    },
+    "error": null
+   }
+  }
+ ]
+}

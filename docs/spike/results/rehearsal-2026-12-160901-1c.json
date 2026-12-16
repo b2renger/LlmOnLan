@@ -1,0 +1,148 @@
+{
+ "at": "2026-12-16T09:01:44.712Z",
+ "clients": 1,
+ "minutes": 3,
+ "outage": {
+  "silentS": 20,
+  "everyS": 60
+ },
+ "blipS": null,
+ "farm": {
+  "name": "LOL scratch n35 ollama",
+  "backend": {
+   "engine": "ollama",
+   "alias": "tutor",
+   "model": "qwen3:0.6b",
+   "contextLength": 8192,
+   "contextAuto": false,
+   "contextPerSlot": 8192,
+   "slots": 2,
+   "slotsVerified": false,
+   "mtp": false,
+   "kvCacheType": null,
+   "replyTokens": 32768
+  }
+ },
+ "seats": "all on 127.0.0.1",
+ "slowStart": null,
+ "bursts": null,
+ "firstStartRecords": [
+  {
+   "ready": true,
+   "marker": false
+  }
+ ],
+ "owui": "0.14.0",
+ "build": "this checkout",
+ "sealHeard": [],
+ "connections": {
+  "client0": [
+   "127.0.0.1"
+  ]
+ },
+ "memory": [
+  {
+   "atS": 0,
+   "perClientMiB": [
+    51
+   ],
+   "totalMiB": 51,
+   "freeMiB": 88015
+  },
+  {
+   "atS": 30,
+   "perClientMiB": [
+    772
+   ],
+   "totalMiB": 772,
+   "freeMiB": 87567
+  },
+  {
+   "atS": 60,
+   "perClientMiB": [
+    769
+   ],
+   "totalMiB": 769,
+   "freeMiB": 87257
+  },
+  {
+   "atS": 90,
+   "perClientMiB": [
+    771
+   ],
+   "totalMiB": 771,
+   "freeMiB": 87332
+  },
+  {
+   "atS": 120,
+   "perClientMiB": [
+    770
+   ],
+   "totalMiB": 770,
+   "freeMiB": 87297
+  },
+  {
+   "atS": 150,
+   "perClientMiB": [
+    770
+   ],
+   "totalMiB": 770,
+   "freeMiB": 87252
+  },
+  {
+   "atS": 180,
+   "perClientMiB": [
+    771
+   ],
+   "totalMiB": 771,
+   "freeMiB": 87255
+  },
+  {
+   "atS": 181,
+   "perClientMiB": [
+    771
+   ],
+   "totalMiB": 771,
+   "freeMiB": 87259
+  }
+ ],
+ "perClient": [
+  {
+   "client": 0,
+   "farmMoves": 0,
+   "farms": [
+    "0.7s LOL scratch n35 ollama"
+   ],
+   "states": [
+    "0.7s starting",
+    "13.8s ready",
+    "30.4s restarting",
+    "30.5s starting",
+    "42.3s ready",
+    "75.5s restarting",
+    "75.5s starting",
+    "87.0s ready",
+    "182.0s stopped"
+   ],
+   "keepsExiting": false,
+   "repairable": false,
+   "readyS": 87.05,
+   "starts": 3,
+   "chatError": null,
+   "launchedS": 0.036,
+   "firstChatS": 14.317,
+   "chatFarm": "LOL scratch n35 ollama",
+   "aimedAtS": null,
+   "owuiSignIn": {
+    "url": "http://127.0.0.1:53498",
+    "model": null,
+    "models": null,
+    "cors": {
+     "foreignRefused": true,
+     "ownAllowed": true
+    },
+    "error": null
+   }
+  }
+ ]
+}

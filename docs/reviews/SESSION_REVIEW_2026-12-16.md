@@ -14,8 +14,8 @@ The area in depth, in rotation after the Farm app: **the farm**:
 - the panel's Ollama section, walked on a scratch farm.*
 
 **In numbers:** 0 high, 2 medium (M1 has a tested patch kept off `main` by the client freeze; M2 is filed, with its
-plan), 3 low (L1 fixed; L2 filed with M1; L3, the rehearsal's leftover folders, filed), 3 questions (in the session's
-summary). Started at 09:21, completed at 09:52 (`date`).
+plan), 4 low (L1 fixed; L2 and L4 filed with M1; L3, the rehearsal's leftover folders, filed), 3 questions (in the session's
+summary). Started at 09:21; first completed at 09:52, the rest of the scope by 10:03 (`date`).
 
 **Suites** (each judged by its exit code):
 - **farm:** 330 on Node 26.13; exit 0 on the Farm app's Electron Node (`npm test`).
@@ -141,24 +141,33 @@ too (`record`: `ms > 0`). Corrected in this commit.
   say why.
 - *The 23 old folders:* deleting them is outside a session's scratch folder (question 3).
 
-## Not reviewed (for the next review)
+**L4 · `shell/renderer/chat/ui/project-panel.mjs:382`, `:480` · the Project panel leaks two document listeners each
+time it opens · filed with M1.**
+- *What:* each opening runs `createPanel` again (its own comment, line 170), which adds two `pointerdown` listeners on
+  the whole document. `destroy()` (`:1202-1214`) removes the panel's other document listeners (`lolchat:model`,
+  `lolchat:project-files`) but not these two. Each one keeps the closed panel's elements alive, and its
+  `ResizeObserver` (`applySize`'s) is never disconnected.
+- *Proof:* the code as read. Not measured: the memory a class's worth of openings costs.
+- *The fix:* named handlers removed in `destroy()`, and the observer disconnected; client code, after the tag, with
+  M1.
 
-The stated scope is larger than what was read. Of the released client work since `6481440` (v0.2.28), only these were
-read:
-- `pageCheck.ts` (M1);
-- the preload's additions: the quit hooks run in the main frame only, and the skills calls go through `moveSkill`,
-  which checks `SKILL_NAME` and refuses `..`;
-- `model-chip.mjs` and `live-line.mjs`, `configBridge.ts`, `sidecarManager.ts` and `index.ts` (see *found sound*);
-- of the strings, the page check's, the chip's and the skills' (each checked against its code: `skills.off`, `refs/`).
+## Reviewed after the first draft (09:55–10:03), and what is left
 
-Not read, nor walked for pass 3:
-- **Code:** `thread-view.mjs`, and `project-panel.mjs` (+298) beyond a scan for calls outward (it found none: its
-  diff is layout, icons, the **⋯** menu and the skills box);
-- **What a person reads:** the other changed `strings/*.en.mjs`. Two of them give two ways to start a project (*press
-  Project at the top*, *side panel ▸ Project ▸ New project*): walk them on screen.
+The rest of the released client work since `6481440` was read after the first draft, on the advisor's word that the
+scope was not done:
+- `thread-view.mjs` (the live line), `project-panel.mjs` whole (L4), and `studio.ts`'s other hunks
+  (`pruneAttachments`, the skills, `checkPictures`). See *found sound*.
+- **Pass 3, walked in the harness** (two pictures, `scratchpad/d1216/shots`):
+  - The empty chat's *press Project at the top* matches the **‹› Project** button at the top left.
+  - That button opens the side panel, whose first tab is *Project*, with *New project name* and **New project**.
+    So the pictures' *side panel ▸ Project ▸ New project* names the same path.
+  - The skills sentences match `studio.ts` (`skills.off`).
+  - *tooMany*'s 4 is both sides' limit (`PICTURES_MAX`, `PROMPT_PICTURES_MAX`).
+  - *other*'s BMP and AVIF are safe: `readImage` re-encodes every picture on a canvas, so main's four types are
+    all it ever receives.
 
-They ride on the suites above (`test:chat`, the harness), but no one has read them adversarially since 12-08. The next
-review, LOL Vibe and the IDE by rotation, takes them first.
+**Left for the next review** (LOL Vibe and the IDE): a person's whole first day in LOL Vibe on the new layout, by
+screen, not by string.
 
 ## Questions for the owner
 
@@ -174,7 +183,7 @@ review, LOL Vibe and the IDE by rotation, takes them first.
    model across quantizations and engines, but not to a fine-tune whose name carries other words (*Uncensored*,
    *abliterated*).
    - Recommended: yes.
-   - Default if no answer: the next session builds it, as a review finding.
+   - Default if no answer: a session builds it after farm-v0.0.64's tag, as a review finding.
 
 ## Checked and found sound (not to redo)
 

@@ -63,7 +63,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
 3. **Client v0.2.29** is tagged once the owner says T13 passed (*"1 yes"*); T13 has no board step.
    **Right after the tag** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`), with the preload's
-   comment (L2); then a test build for the client after v0.2.29.
+   comment (L2) and the Project panel's listeners (L4); then a test build for the client after v0.2.29.
 4. **Farm app farm-v0.0.64** (the owner, 2026-12-15 08:38: *"1 yes"*, after the review of n° 35): MODEL_NAMES, the
    Ollama load signals with the meter fix, Qwen4 in the capacity catalog and `AGENT_PROVEN`. The review
    ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high finding in it; its M2 (a
@@ -728,7 +728,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
     2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`);
-  - proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
+  - **after farm-v0.0.64's tag** (it changes `farm/src`, which the test build 0.0.63+n35 holds as tested): proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
     goes through `matchModel`'s substring match, so `…Qwen4-35B-A3B-Uncensored…` and `Qwen3.6-35B-A3B-abliterated`
     count as proven and the LOL Vibe preset says so; the capacity estimate keeps the substring match;
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed
