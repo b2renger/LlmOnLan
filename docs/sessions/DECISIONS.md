@@ -11,6 +11,18 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-16, the chat (10:59), answering n° 35's four questions.** **"1, after the tag. 2, yes. 3, yes. 4, yes."**
+  - (1) The page check's WebRTC fix (review M1) lands **right after v0.2.29's tag**, with L2 and L4, then a client
+    test build.
+  - (2) **Yes:** a night session downloads `nvidia/Qwen4-35B-A3B-NVFP4` (46.9 GB) into WSL's scratch models folder,
+    checked file by file against the Hub, so vLLM's Qwen4 trial can try it beside Qwen's FP8.
+  - (3) **Yes:** a session deletes the `lol-rehearsal-*` folders past rehearsals left in `%TEMP%`, each junction
+    unlinked first.
+  - (4) **Yes:** [PROVEN_NAMES_PLAN](../plans/PROVEN_NAMES_PLAN.md) is built as written, after farm-v0.0.64's tag.
+  - Then: study [Basalt](https://github.com/jesdga95/basalt) and Unsloth's Qwen4 page (MTP, GGUF and NVFP4 builds)
+    for the stack: speed, seats, quality. The owner: *"I find that vllm is lagging behind in terms of adopting new
+    models but it is our go to way to serve a lot of user … I would like to be able to follow more closely the
+    latest open weights results"*.
 - **2026-12-16, the chat (08:55).** **"Internet was down, start the session now, begin by checking vllm and qwen4"**:
   the night of 16 December did not run (its cron prompt fired at 02:00 with no internet). Session n° 35, the
   fifth-session review, runs by day from 08:55 to 13:55, and opens with the Qwen4 watch
