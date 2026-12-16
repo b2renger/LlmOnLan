@@ -2773,15 +2773,19 @@ test('panel: Basalt in the external slot is named, and says in plain words it ru
     const b = require('../src/basalt');
     const backend = { engine: 'external', alias: 'assistant', model: 'Qwen4-35B-A3B-MXFP8 · Basalt', baseUrl: 'http://127.0.0.1:8781/v1', contextLength: 65536, contextPerSlot: 65536, contextAuto: false, slots: 48, slotsVerified: false };
     const capacity = { slots: 48, clients: 0, seats: [], seatIdleSec: 900, slotsVerified: false, unmanagedHosts: [], ollamaEnvAdvice: null };
-    const basalt = { pack: 'Qwen4-35B-A3B-MXFP8.basalt', port: 8781, starting: false, blackwell: true, only: b.BLACKWELL_ONLY, gpu: b.gpuLine('NVIDIA RTX PRO 6000 Blackwell Workstation Edition', '12.0') };
+    const basalt = { pack: 'Qwen4-35B-A3B-MXFP8.basalt', port: 8781, starting: false, blackwell: true, only: b.BLACKWELL_ONLY, gpu: b.gpuLine('NVIDIA RTX PRO 6000 Blackwell Workstation Edition', '12.0'), vision: true, contextLength: 524288 };
     const out = render(adminState({ backend, capacity, basalt, externalConfigured: true }));
     assert.ok(out.includes('<h2 class="ename">Basalt</h2>'), 'the section is called Basalt');
     assert.ok(out.includes('Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer&#39;s NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0) is one.')
         || out.includes("Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer's NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0) is one."), 'the plain-words line, with this GPU');
-    assert.ok(out.includes('127.0.0.1:8781'), 'where it listens');
+    // The owner could not read "runs it itself, on this computer only (127.0.0.1:8781)" (2026-12-16): plain words now.
+    assert.ok(out.includes('Model: Qwen4-35B-A3B-MXFP8.basalt.') && out.includes('Laptops never talk to Basalt: they talk to the farm, and only this computer can reach Basalt (port 8781).'), 'what it is and who reaches it, plainly');
+    assert.ok(out.includes('Pictures: read.') && (out.includes("Each person's window: 512k tokens.") || out.includes('Each person&#39;s window: 512k tokens.')), 'pictures and the window it was set up with');
+    const blind = render(adminState({ backend, capacity, basalt: { ...basalt, vision: false }, externalConfigured: true }));
+    assert.ok(blind.includes('Pictures: not read (<code>external.vision</code> is off'), 'why a picture is refused (the owner\'s T14, 2026-12-16)');
     assert.ok(!out.includes('keeps running and keeps its share of the GPU'), 'switching away stops the Basalt the farm runs: never said to keep running');
     const loading = render(adminState({ backend, capacity, basalt: { ...basalt, starting: true }, externalConfigured: true }));
-    assert.ok(loading.includes('loading its model'), 'a pack that loads says so');
+    assert.ok(loading.includes('<b>loading…</b>'), 'a pack that loads says so');
     const plain = render(adminState({ externalConfigured: true }));
     assert.ok(!plain.includes('Basalt'), 'an operator-run server is not called Basalt');
     // Standby (vLLM serves): its switch is named, and on another GPU it is disabled with the sentence.

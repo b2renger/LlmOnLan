@@ -511,7 +511,11 @@ function render(s) {
       ? section(s, 'external', (s.basalt
           // BASALT_ENGINE_PLAN (the owner, 2026-12-16): said in plain words, with this computer's GPU.
           ? `<div class="hint">${esc(s.basalt.only)} ${esc(s.basalt.gpu)}</div>`
-            + `<div class="meta">This farm runs it itself, on this computer only (127.0.0.1:${esc(String(s.basalt.port))}), with the model ${esc(s.basalt.pack)}${s.basalt.starting ? ' · <b>loading its model…</b>' : ''}.</div>`
+            // The owner could not read the first wording ("runs it itself, on this computer only (127.0.0.1:8781)").
+            + `<div class="meta">Model: ${esc(s.basalt.pack)}${s.basalt.starting ? ' · <b>loading…</b>' : ''}. `
+            + `The farm starts and stops Basalt itself. Laptops never talk to Basalt: they talk to the farm, and only this computer can reach Basalt (port ${esc(String(s.basalt.port))}). `
+            + `Pictures: ${s.basalt.vision ? 'read' : 'not read (<code>external.vision</code> is off in the farm\'s settings file)'}. `
+            + `Each person's window: ${esc(fmtK(s.basalt.contextLength))} tokens.</div>`
           : '<div class="hint">A server this farm does not run, set up by a developer.</div>')
         + (be.engine === 'external' ? capacity + perfBlock : serveRow(s, 'external', jobRunning)))
       : '');

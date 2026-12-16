@@ -2669,6 +2669,9 @@ async function run(args) {
                 blackwell: basaltMod.isBlackwell(hw.computeCap),
                 only: basaltMod.BLACKWELL_ONLY,
                 gpu: basaltMod.gpuLine(hw.gpu, hw.computeCap),
+                // What it was set up with (the config only, phase 1): whether it reads pictures, and each person's window.
+                vision: !!config.external.vision,
+                contextLength: config.external.contextLength,
             } : null,
             // Whether a shared password gates the proxy (the panel shows set/clear).
             requiresKey: !!config.proxy.masterKey,
