@@ -171,6 +171,9 @@
       Blackwell, DGX Spark)"*, with this computer's GPU.
     - Load and speed come from its Prometheus `/metrics` (asked `Accept: text/plain`: `basaltSample`). The model is
       called after its pack (*Qwen4-35B-A3B-MXFP8 · Basalt*) unless `label` names it.
+    - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
+      at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
+      without it, the bench's conversations looped and LiteLLM cut them.
     - Phase 1 has no setup row: the block is written into the config once, then the panel's **Serve** switches to it.
       Downloads, signature and presets are phase 2.
   - A name the operator GAVE the served model (per-model Rename, `modelAlias`, `llamacpp.alias`, `vllm.alias`,
