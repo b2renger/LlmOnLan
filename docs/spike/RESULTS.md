@@ -2688,3 +2688,29 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
 - vision;
 - Basalt beside another engine on the card;
 - the farm's other plugins with it.
+
+# Basalt at 524,288 tokens, with pictures and safe sources (RTX PRO 6000, session n° 36, 2026-12-16 evening)
+
+**How it ran.** The Farm app closed from 21:36:31 (the owner's yes of 21:27). A scratch farm from `main` (`477ecf3` on):
+- Basalt v0.8.0 with the same 8-bit Qwen4 pack (now on `F:\LlmOnLan\basalt`), 48 seats, `--max-context 524288`,
+  `--kv int8`, `--vision dynamic`, and `--image-remote-only` (new);
+- `presencePenalty` 1.5 on every row;
+- the plugins off, so Basalt kept 1 GB free; the live farm keeps 10 GB after a switch, more at its start.
+
+Basalt's own `/metrics` at start: 48 seats asked and granted, `max_context` 524,288, a pool ceiling of 7,646,208 tokens,
+57.7 GB free beside every expert resident.
+
+| Check | Result |
+|---|---|
+| A path or `file:` URL named as a document or a picture, and a web address on this computer | **all refused** (`--image-remote-only`); farm-v0.0.64 had the model quote the file (`/v1/responses` `file_url`) |
+| A picture inline (PNG, red left, blue right) | *"Red, Blue"*, 0.9 s |
+| A 492,395-token prompt, a fact at 60 % | found, first token **21.4 s** |
+| 30 / 48 people, 8k conversations | p95 **2.1 s** / **3.3 s**, decode p10 53.9 / 42.3: **48 pass**, as at 64k |
+| 30 people with two people sending fresh ~300k-token documents back to back | p95 **14.4 s**, p10 18.7: **fails** the first-token mark; the long ones 8/8 found, first token 19.5–34.1 s |
+| The coding agent, five tasks × 9 | **42/45**, median 7.1 s a task (the release check ran beside it); 43/45 without the penalty |
+| The client's release check (packaged v0.2.28, Open WebUI 0.14.0) | **passed**, `errors` empty |
+
+- **What waits while a long document is read:** the others' first word. Basalt reads a prompt longer than 16,384
+  tokens beside the decoding slots, and a short request goes first at the end of the current chunk (its
+  `running.md`). The decode of those already answering stays above the mark's 15 tok/s.
+- The two-sender row is the worst case: each document new to Basalt's cache, sent again as soon as it was answered.
