@@ -166,6 +166,16 @@
     - Always: `127.0.0.1`, a key from a file (`farm/.basalt.key`, made at each start, removed at stop, never on the
       command line), `--totals-file none`, `--max-running` = `external.parallel` (Basalt's own default is 1), never
       `--debug` or a conversation-cache folder (privacy.md).
+    - Always `--image-remote-only` (*not released yet*, 2026-12-16): LiteLLM forwards every laptop's request from this
+      computer, and Basalt lets this computer's requests name any file or web address as a picture or a document;
+      farm-v0.0.64 let a `/v1/responses` `file_url` read a file of the farm's disk. Pictures and documents now come
+      inline only (`data:`), as Open WebUI and LOL Vibe send them.
+    - `external.vision` adds `--vision dynamic` (the encoder borrows cache room only while it reads a picture) and
+      LiteLLM's `supports_vision`; off, Basalt refuses a picture (*"started without image input"*).
+    - **Context:** Qwen4's own is 1,048,576 tokens, and Basalt's `--max-context` reaches it. The seats share one
+      elastic pool, each able to reach the whole window: on the PRO 6000 at 524,288 Basalt granted all 48 and a
+      7,646,208-token ceiling (its `/metrics`), the experts moving to RAM past what the free VRAM holds. A 492k-token
+      prompt answered its hidden fact with the first token at 21.4 s (2026-12-16, n° 36).
     - **Blackwell only:** refused on another GPU in one sentence (`detectHardware` reads `compute_cap`). The panel's
       section is called **Basalt** and says *"Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO
       Blackwell, DGX Spark)"*, with this computer's GPU.
@@ -194,7 +204,7 @@
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI
     0.13.3 shows `name` in its own picker (`routers/openai.py:750`), and so does 0.14.0 (`routers/openai.py:801`, read
     2026-12-14 in the released engine); the id stays the alias. `seats.js` `nameModels`,
-    farm test *the model list names each model*. *Not released yet* (MODEL_NAMES_PLAN, the owner's yes 2026-12-14):
+    farm test *the model list names each model*. Since farm-v0.0.64 (MODEL_NAMES_PLAN, the owner's yes 2026-12-14):
     only the engines' own default `assistant` gets a `name` (`snapshot.js` `gateNames`, `config.js` `DEFAULT_ALIAS`), so a
     name the operator gave shows as given; an Ollama farm standing in for vLLM serves `assistant` and is named. Farm
     test *seat gate names only the default `assistant`*, six configs.

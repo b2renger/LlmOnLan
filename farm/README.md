@@ -579,7 +579,8 @@ sent) were replayed straight to vLLM, 2 to 8 times each, with a 32,768-token lim
 
 ## Basalt, run by the farm (NVIDIA Blackwell only)
 
-*Not released yet* ([BASALT_ENGINE_PLAN](../docs/plans/BASALT_ENGINE_PLAN.md), phase 1).
+Since farm-v0.0.64 ([BASALT_ENGINE_PLAN](../docs/plans/BASALT_ENGINE_PLAN.md), phase 1); `--image-remote-only` (below)
+is *not released yet*.
 
 [Basalt](https://github.com/jesdga95/basalt) is a fast OpenAI-compatible server. **It runs only on NVIDIA Blackwell
 GPUs** (RTX 50 series, RTX PRO Blackwell, DGX Spark), and the panel says so in plain words, with this computer's GPU.
@@ -592,6 +593,10 @@ GPUs** (RTX 50 series, RTX PRO Blackwell, DGX Spark), and the panel says so in p
 **What it keeps.** Basalt holds its last 100 requests in memory, never on disk; behind the farm it listens on this
 computer only, with a key only the farm holds ([privacy](../docs/context/privacy.md)).
 
+**What a request may name.** The farm always starts Basalt with `--image-remote-only`: a picture or a document must
+travel inside the request. Without it, Basalt takes every request LiteLLM forwards for this computer's own, and lets it
+read any file or web address it names.
+
 **Setting it up (phase 1, once).**
 1. Unpack a Basalt release and run `uv sync` in its folder.
 2. Download a `.basalt` pack, for example `jesdga/Qwen4-35B-A3B-Basalt`'s `Qwen4-35B-A3B-MXFP8.basalt`, 62 GB, which
@@ -599,7 +604,7 @@ computer only, with a key only the farm holds ([privacy](../docs/context/privacy
 3. Write the block:
 
 ```jsonc
-"external": { "enabled": false, "parallel": 48, "contextLength": 65536, "presencePenalty": 1.5, "vision": true,
+"external": { "enabled": false, "parallel": 48, "contextLength": 524288, "presencePenalty": 1.5, "vision": true,
   "basalt": { "root": "D:\\basalt-v0.8.0-windows-x64", "pack": "D:\\models\\Qwen4-35B-A3B-MXFP8.basalt",
               "port": 8781, "kv": "int8", "pleIo": "ram", "cudaBin": null } }
 ```
@@ -613,7 +618,10 @@ looped, and LiteLLM cut the replies (RESULTS ▸ *Basalt on the RTX PRO 6000*).
 
 Then the panel's **Basalt** section offers **Serve**:
 - `parallel` is the seats, Basalt's `--max-running` (64 at most);
-- `contextLength` is each person's window;
+- `contextLength` is each person's window, up to Qwen4's 1,048,576. The seats do not split it: they share one pool
+  that grows with the conversations, so at 524,288 all 48 seats can reach the whole window, and only how many long
+  conversations run at once is bounded by the GPU (past its free memory Basalt moves experts to RAM and slows). A
+  ~500k-token document is read in about 20 s;
 - `cudaBin` is the folder with CUDA 13's `cublas64_13.dll` (null: `CUDA_PATH`'s).
 
 Downloads from the panel, and presets with Basalt's measured seats, are phase 2.
