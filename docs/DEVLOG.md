@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-16 (08:55–09:24, session n° 35, by day) — The Qwen4 watch, then the review: the page check's WebRTC (M1, patch ready), proof for fine-tunes (M2)
+## 2026-12-16 (08:55–09:23, session n° 35, by day) — The Qwen4 watch, then the review: the page check's WebRTC (M1, patch ready), proof for fine-tunes (M2)
 
 - **The night did not run** (no internet at 02:00; the owner, 08:55). The Qwen4 watch first
   ([TOOL_UPDATES_2026-12-16](research/TOOL_UPDATES_2026-12-16.md)): vLLM unchanged (v0.35.0, `v0.36.0rc0`); `gh search`

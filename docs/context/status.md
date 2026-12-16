@@ -50,6 +50,11 @@
   the eight skills (Qwen3.6 33/45). The capacity page's picks are unchanged on all six cards; a farm whose served model
   matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or a checkpoint's name on another engine) now counts as proven
   for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 330/0 on both Nodes. Ships with the next Farm app.
+- **These three farm items go out as farm-v0.0.64** (the owner's *"1 yes"*, 2026-12-15 08:38).
+  - The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
+    finding in them; its M2, a community fine-tune counted as proven, is filed.
+  - The test build `0.0.63+n35` (`farm-app/dist`) is checked; HUMAN_TESTS T14 waits for the owner.
+  - The release commit changes every *not released yet* about them.
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

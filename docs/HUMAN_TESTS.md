@@ -7,7 +7,7 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.63 since your
-install that morning). **Under test:** v0.2.28, and the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32). Write what
+install that morning). **Under test:** v0.2.28, the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32), and the next Farm app as the test build 0.0.63+n35 (T14). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -24,6 +24,34 @@ release check on the packaged build (DEVLOG 2026-12-10). A laptop gets v0.2.28 b
 web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · NVFP4*): Open WebUI's model picker
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
+
+### T14 The next Farm app on the PRO 6000: your model's name in Open WebUI, Qwen4 on the capacity page (5 min, the test build 0.0.63+n35)
+*Needs:*
+- **The test build:** run `C:\Users\ateliernum\Documents\code\LlmOnLan\farm-app\dist\LlmOnLan-Farm-Setup-0.0.63+n35.exe`
+  (114 MB, unsigned: *More info ▸ Run anyway*) on the PRO 6000, at a quiet moment.
+  - It installs over farm-v0.0.63 and keeps the farm's settings and models.
+  - The farm stops while it installs, then starts again; vLLM is back in about 2 minutes (night n° 34's restart).
+  - Afterwards the Farm app's window says *v0.0.63+n35* (the panel shows no version); the release installs over it.
+- **A laptop** with LlmOnLan v0.2.28.
+
+1. The panel ▸ **Access** ▸ **Name users see**: type `Atelier`, then **Apply changes** (a few seconds; vLLM keeps
+   running).
+   - On the laptop, reload Open WebUI: its model picker shows **Atelier**, no longer *Qwen3.6 35B-A3B · NVFP4*. Pick it
+     for a new chat: it answers.
+   - LOL Vibe's chip still names *Qwen3.6 35B-A3B*: it shows the model behind the name.
+2. Put the name back: type `assistant`, **Apply changes**. After a reload, the picker shows *Qwen3.6 35B-A3B · NVFP4*
+   again. An empty field changes nothing.
+3. **Plan capacity ↗** (top of the panel): the table has a row **Qwen4-35B-A3B** (*57B · 3.0B active*).
+
+*Expect:* each as written.
+
+**Not in this test** (checked by session n° 35 on a scratch farm):
+- **An Ollama farm's speed and *Generating now*:** the panel showed 737.5 tok/s, where the session timed 732–752.
+- **Qwen4 among LOL Vibe's proven models:** a vLLM farm's preset still picks Qwen3.6 until a vLLM release serves
+  Qwen4.
+
+*After the test:* the name back to `assistant` (step 2).
+- [ ] Done · Found:
 
 ### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, the test build 0.2.28+n33)
 *Needs:* the test build: copy `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.28+n33-windows-x64.exe`

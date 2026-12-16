@@ -116,10 +116,29 @@ too (`record`: `ms > 0`). Corrected in this commit.
   - *Proof:* `scratchpad/d1216/webrtc-probe/preview.js` builds the main window as `index.ts` does (the shipped preload,
     `nodeIntegrationInSubFrames`, the policy) and the Preview's iframe as `host.mjs` `servedFrame` does. TURN over TCP
     from that `about:blank` frame reached the listener; the `srcdoc` variant was stripped.
-- **Where it matters, it holds:** in the sandbox runner (`RUNNER_CSP`: `default-src 'none'`, the page window too),
-  c3-sandbox-webrtc proves it.
+- **Where it matters, it holds:** the sandbox runner (`RUNNER_CSP`: `default-src 'none'`, the page window too).
+  - c3-sandbox-webrtc's probe (`c3-sandbox.mjs:96-102`) uses the Preview's exact pattern: it appends an iframe and reads
+    `f.contentWindow.RTCPeerConnection` at once.
+  - In the guest that read throws *SecurityError* (its origin is opaque), so the frame gives no constructor, and its
+    `srcdoc` frame is stripped by the preload: 0 packets today.
 - **Where it fails, nothing is lost:** the Preview has the web open anyway.
 - **The fix:** a comment, corrected with M1's patch after the tag (the client freeze).
+
+## Not reviewed (for the next review)
+
+The stated scope is larger than what was read. Of the released client work since `6481440` (v0.2.28), only these were
+read:
+- `pageCheck.ts` (M1);
+- the preload's additions: the quit hooks run in the main frame only, and the skills calls go through `moveSkill`,
+  which checks `SKILL_NAME` and refuses `..`.
+
+Not read, nor walked for pass 3:
+- **Code:** `thread-view.mjs`, `project-panel.mjs` (+298), the rest of `studio.ts`, `sidecarManager.ts`,
+  `configBridge.ts` and `index.ts`;
+- **What a person reads:** the changed `strings/*.en.mjs`.
+
+They ride on the suites above (`test:chat`, the harness), but no one has read them adversarially since 12-08. The next
+review, LOL Vibe and the IDE by rotation, takes them first.
 
 ## Questions for the owner
 
@@ -171,5 +190,14 @@ too (`record`: `ms > 0`). Corrected in this commit.
   - The guide's *two models … a third from the next Farm app on* is the release's wording.
 - **For the release of farm-v0.0.64:** every *not released yet* about MODEL_NAMES, the Ollama signals and Qwen4 changes
   in the release commit (LOLVIBE_IDE_GUIDE, farm/README, farm.md, status.md, HUMAN_TESTS).
+- **What a farm's names can do in the client:** any machine on the LAN can beacon as a farm, so its model names are
+  untrusted. The model chip writes every one with `textContent` (`model-chip.mjs:107-185`), and `live-line.mjs` is
+  pure. Neither `thread-view.mjs` nor `project-panel.mjs` uses `innerHTML`.
+- **The Farm app test build `0.0.63+n35`** (`farm-app/dist`, 114 MB):
+  - its `resources/farm` holds `gateNames`, `createReplyMeter` with the `arguments` pattern, and Qwen4 in the catalog
+    and the presets;
+  - it holds no `lol.config.json`, `.venv`, runtime, identity or `litellm/` file;
+  - Electron 45.7.0;
+  - T14 in HUMAN_TESTS.
 - **Hidden windows:** only three windows exist (`index.ts:551`, `:591`, `pageCheck.ts:143`); the first two carry the
   policy and the preload. `capture.ts` creates none.
