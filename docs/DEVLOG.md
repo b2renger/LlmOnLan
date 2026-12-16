@@ -9,6 +9,37 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (21:36–21:49, session n° 36) — The fixed Basalt on a scratch farm: pictures, 524,288 tokens, the class, the client
+
+- **The Farm app closed at 21:36:31** (its window, the night rule's way; the owner's yes of 21:27). The live config's
+  `external` got `vision: true` and `contextLength: 524288` (its backup in the session's scratch folder; nothing else
+  changed; vLLM stays the engine, Basalt's `enabled` false).
+- **A scratch farm from `main`** (gate 4680, Basalt 8782, the same pack on F:, 48 seats, 524,288, vision,
+  `presencePenalty` 1.5, plugins off so Basalt kept 1 GB free): Basalt's command line carries `--image-remote-only`
+  and `--vision dynamic`; its `/metrics`: 48 seats asked and granted, `max_context` 524,288, a 7,646,208-token pool
+  ceiling, 57.7 GB free beside every expert resident.
+- **The file probe again:** all five refused, *"the server treats every client as remote (--image-remote-only)"*; a
+  web address on this computer refused too.
+- **A picture inline** (a PNG, red left half, blue right): *"Red, Blue"*, 0.9 s. `/model_group/info` says
+  `supports_vision: true`; `/lol/self` gives 524,288 per person.
+- **The live farm's log** holds the owner's refused pictures: *"this server was started without image input
+  (--vision)"* at 17:59:58 and 21:07:36.
+- **Timeouts:** none in the way of a long read (Open WebUI's `AIOHTTP_CLIENT_TIMEOUT` unset = none, `env.py:608`;
+  LiteLLM's default 6,000 s; the gate times out idle seats only).
+- **A 492,395-token prompt** with a fact at 60 %: found (`MANGO-7193`), first token at 21.4 s.
+- **The class at 524,288** (`spike_bench.py` followup, 8k, `--natural`): 30 people p95 2.1 s, p10 53.9; **48 p95 3.3 s,
+  p10 42.3: 48 pass**, as at 64k.
+- **The class with two people sending fresh ~300k-token documents back to back** (cold each time): 30 people **p95
+  14.4 s**, p10 18.7: **fails** the first-token mark; the 8 long ones all found their fact, first token 19.5–34.1 s.
+  Basalt reads a prompt over 16,384 tokens beside the decoding slots, a short request first at the end of the current
+  chunk (its `running.md`): what waits is the others' first token.
+- **Basalt's connections while it served:** one socket, listening on 127.0.0.1; no outbound one, no UDP (its five
+  processes; one look, not a watch).
+- **The client's release check passed** (`shell/test/release-check/run.js --farm 4689`, the packaged v0.2.28 code,
+  the released 0.14.0 sidecar; the coding agent's bench ran beside it): Open WebUI ready 34.5 s, its chat and its PDF
+  answered, LOL Vibe 0.5 s, the Computer, the coding agent 3.1 s, the fence held, A5's quit and kill, B2 12.4 s, A28's
+  repair; `errors` empty. A first try failed on my sidecar path written with `/` (`mklink /J`).
+
 ## 2026-12-16 (21:27–21:35, session n° 36, by evening) — Basalt read any file a request named: fixed, the live farm back on vLLM
 
 - **Found** (the advisor's read of Basalt's `docs/configuration/image-sources.md`, then a probe): Basalt lets a request
