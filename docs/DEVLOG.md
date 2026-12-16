@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (09:23–09:53, session n° 35, by day) — farm-v0.0.64's test build and T14; the whole harness, the rehearsal; PROVEN_NAMES_PLAN; L3
+
+- **The test build `0.0.63+n35`** (`farm-app/`, `electron-builder --win --publish never -c.extraMetadata.version=0.0.63+n35`,
+  09:26–09:27):
+  - `dist/LlmOnLan-Farm-Setup-0.0.63+n35.exe`, 114 MB;
+  - its `resources/farm` holds `gateNames`, `createReplyMeter` with `arguments`, and Qwen4 in the catalog and presets;
+  - no `lol.config.json`, `.venv`, `.lol-runtime.json`, `.lol-id`, `.lol-secret` or `litellm/`;
+  - `Electron/45.7.0`.
+  HUMAN_TESTS **T14**: rename vLLM's model in the panel (*a few seconds; vLLM keeps running*, the panel's own words), Open
+  WebUI shows the name as given, then `assistant` again; the capacity page's *Qwen4-35B-A3B* row. An empty name changes
+  nothing (`payload.name` only when non-empty), and the Farm app's window shows its version (the panel does not).
+- **The whole client harness** on `main`'s build (09:21–09:41): 443 passed, 1 failed. k25 (*0.00 %*) is the known flake
+  of nights n° 9, 13 and 14; it ran beside the installer build, and passed alone twice (3.07 %, 3.03 %).
+- **The class rehearsal** (`d1211/sidecar-v0228`, Open WebUI 0.14.0; 09:41–09:45): 0 moves, no *keeps exiting*, ready
+  at 42.9 and 29.6 s, first chats at 32.5 and 30.9 s, `sealHeard` empty, CORS foreign refused and own allowed.
+- **L3:** the rehearsal never removes its `%TEMP%\lol-rehearsal-*` folder: 642 MB of its own files today, 23 folders
+  in all (their total timed out). Each holds a junction to `REH_SIDECAR`, so a cleanup must unlink it before deleting.
+  Filed, and asked.
+- **M2's plan,** [PROVEN_NAMES_PLAN](plans/PROVEN_NAMES_PLAN.md): it has a test table, and the names today's tests prove
+  (`qwen3.6:35b`, `qwen4:35b-a3b`, `gemma4:26b`, `gemma-4-26B-A4B-it-UD-Q4_K_XL`, vLLM's labels) stay proven. Not
+  built: what counts as the same model is a design choice (the advisor). The next session builds it unless the owner
+  says otherwise.
+- **The tools we pin:** unchanged since 12-14 but python-build-standalone 20261215 (no bump).
+- **Read for the review**, all sound: the chip writes farm names as text; `offerBundle` (the installed version,
+  tested); `index.ts`'s new calls; the page check's one-at-a-time.
+- **At the end:** the scratch farm (`lol down`) and the scratch Ollama (PID 35980 and its runner 36404) stopped; the
+  Farm app's own Ollama (27844) and llama-server (27712) untouched. The live farm read as at 08:55. The client freeze
+  diff is empty.
+
 ## 2026-12-16 (08:55–09:23, session n° 35, by day) — The Qwen4 watch, then the review: the page check's WebRTC (M1, patch ready), proof for fine-tunes (M2)
 
 - **The night did not run** (no internet at 02:00; the owner, 08:55). The Qwen4 watch first

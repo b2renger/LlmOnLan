@@ -13,8 +13,9 @@ The area in depth, in rotation after the Farm app: **the farm**:
 - the presets' proof;
 - the panel's Ollama section, walked on a scratch farm.*
 
-**In numbers:** 0 high, 2 medium (M1 has a tested patch kept off `main` by the client freeze; M2 is filed), 2 low (L1
-fixed, L2 filed with M1), 1 question. Written 09:21–09:22 (`date`, the hook clock).
+**In numbers:** 0 high, 2 medium (M1 has a tested patch kept off `main` by the client freeze; M2 is filed, with its
+plan), 3 low (L1 fixed; L2 filed with M1; L3, the rehearsal's leftover folders, filed), 3 questions (in the session's
+summary). Started at 09:21, completed at 09:52 (`date`).
 
 **Suites** (each judged by its exit code):
 - **farm:** 330 on Node 26.13; exit 0 on the Farm app's Electron Node (`npm test`).
@@ -22,7 +23,11 @@ fixed, L2 filed with M1), 1 question. Written 09:21–09:22 (`date`, the hook cl
 - **`npm run test:chat`:** 2,097 passed, 0 failed, 1 skipped.
 - **The client harness, k32 with M1's new step:** it fails on `main`'s check and passes with the patch.
 - **c3-sandbox-webrtc:** passes.
-- **The whole harness:** in the summary of session n° 35.
+- **The whole harness** (09:21–09:41, on `main`'s build): 443 passed, 1 failed. The failure, k25 (*a drag on a node
+  moved the drawing: 0.00 %*), is a known flake (nights n° 9, 13, 14): it ran while the Farm app's installer was being
+  built, and passed alone twice after (3.07 % and 3.03 %).
+- **The class rehearsal** (2 clients, 3 min): 0 moves, no *keeps exiting*, ready at 42.9 and 29.6 s, first chats at
+  32.5 and 30.9 s, `sealHeard` empty (`docs/spike/results/rehearsal-2026-12-160845-2c.json`).
 - **Not run:** `e2e.js` (it cannot run on this computer).
 
 ## Findings, by severity
@@ -125,6 +130,17 @@ too (`record`: `ms > 0`). Corrected in this commit.
 - **Where it fails, nothing is lost:** the Preview has the web open anyway.
 - **The fix:** a comment, corrected with M1's patch after the tag (the client freeze).
 
+**L3 · `shell/test/rehearsal/run.js:463-466` · every rehearsal leaves its folder in `%TEMP%` · filed.** It prints
+`scratch: <folder>` and never removes it.
+- *Proof:* today's run left `lol-rehearsal-Puu9WJ`, 642 MB of its own files (the farms' copies and the two clients'
+  data). `%TEMP%` holds 23 such folders; their total was not taken (the count timed out).
+- *Why it is not small:* each client's `userData\sidecar` is a **junction** to `REH_SIDECAR`. A recursive delete
+  that followed it would empty the sidecar folder the person gave, which can be anywhere.
+- *The fix:* when the run found nothing (0 moves, no *keeps exiting*, no `sealHeard`, every first chat answered)
+  and `--keep` is not given, unlink the junctions first, then remove the folder, and say so. Otherwise keep it, and
+  say why.
+- *The 23 old folders:* deleting them is outside a session's scratch folder (question 3).
+
 ## Not reviewed (for the next review)
 
 The stated scope is larger than what was read. Of the released client work since `6481440` (v0.2.28), only these were
@@ -150,6 +166,15 @@ review, LOL Vibe and the IDE by rotation, takes them first.
    - Before means a new client test build, and T13 run again on it.
    - Recommended: after the tag; the Preview already gives the same page the web.
    - Default if no answer: after the tag.
+2. **L3: may a session delete the 23 `lol-rehearsal-*` folders in `%TEMP%`** (past rehearsals; about 0.6 GB each),
+   unlinking each junction first?
+   - Recommended: yes.
+   - Default if no answer: they stay.
+3. **M2: should [PROVEN_NAMES_PLAN](../plans/PROVEN_NAMES_PLAN.md) be built as written?** Proof would then follow a
+   model across quantizations and engines, but not to a fine-tune whose name carries other words (*Uncensored*,
+   *abliterated*).
+   - Recommended: yes.
+   - Default if no answer: the next session builds it, as a review finding.
 
 ## Checked and found sound (not to redo)
 
