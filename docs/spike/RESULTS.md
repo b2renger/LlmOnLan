@@ -2635,12 +2635,12 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
 - Benches as for vLLM 0.33.0's class sweep (J14, 2026-11-14) and night n° 34's Qwen4 on Ollama. Results:
   `docs/spike/results/basalt080-q4-mxfp8*`.
 
-| Check | Basalt · Qwen4 MXFP8 | Qwen4 on Ollama (n° 34) | vLLM 0.33.0 · Qwen3.6 NVFP4 |
+| Check | Basalt · Qwen4 MXFP8 | Qwen4 on Ollama (n° 34) | vLLM 0.33.0 · Qwen3.6 NVFP4, production's flags (no drafting) |
 |---|---|---|---|
-| One person: first token, writing | **0.24 s, 435 tok/s** (p10 405) | about 90 tok/s | 0.3 s, ~266 tok/s (11-22, Gemma on Ollama for scale) |
-| People, each from its own address (`lol bench --people`, ~700 tokens back) | 30: p95 **0.7 s**, **113.5 tok/s** each · 64: p95 1.3 s, 60.2 tok/s, 0 refused | — | 30: p95 0.2 s, 95 tok/s (48 seats at most) |
+| One person: first token, writing | **0.24 s, 435 tok/s** (p10 405) | about 90 tok/s | 254 tok/s (2026-11-18) |
+| People, each from its own address (`lol bench --people`, ~700 tokens back) | 30: p95 **0.7 s**, **113.5 tok/s** each · 64: p95 1.3 s, 60.2 tok/s, 0 refused | — | 30: p95 0.2 s, 95 tok/s (J14) or 81.5 (11-18); 48 seats |
 | Conversations of 8k, everyone at once (presence penalty 1.5) | 30: p95 2.1 s, p10 50.6 · 48: p95 3.4 s, p10 39.3 · 64: p95 **5.9 s**, p10 32.6 · 0 errors in 142 | — | 30: p95 1.7 s, p10 62 · 64: p95 3.4 s, p10 35 |
-| Near-full conversations (~40k), 30 people | p95 2.8 s, p10 51.6; **2 of 30 looped** (cut by LiteLLM) | — | ~50k: p95 3.3 s, p10 28 |
+| Near-full conversations (~40k), 30 people | p95 2.8 s, p10 51.6; **2 of 30 looped** (cut by LiteLLM) | — | ~50k: p95 3.2 s, p10 35.7 (11-18); 3.3 s, 28 (J14) |
 | A burst of 3.2k-token chats (`chat` profile) | 4: 176 tok/s each · 48: p95 8.3 s · 64: p95 10.8 s | — | — |
 | The gate's 28, thinking off / on | **28/28** (9 s) / 27/28 (17 s) | 27/28 / 27/28 | — |
 | The coding agent, five tasks × 9, eight skills | **43/45**, median **6.4 s** a task | 43/45, median 26.9 s | Qwen3.6 33/45 (12-14) |
@@ -2650,9 +2650,12 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
 
 **What it says:**
 - **Speed:**
-  - Basalt runs Qwen4 about five times as fast as Ollama for one person.
-  - It gives 30 people more speed each than vLLM gave Qwen3.6 (113.5 against 95 tok/s), with a slower first token
-    (0.7 against 0.2 s).
+  - Basalt runs Qwen4 about five times as fast as Ollama for one person, and 1.7 times production's Qwen3.6 (435
+    against 254 tok/s).
+  - It gives 30 people more speed each (113.5 against 81.5–95 tok/s), with a slower first token (0.7 against
+    0.2 s).
+  - Qwen3.6 with MTP drafting reached 512 tok/s for one person and 164.8 each for 30 (2026-11-18), but failed 30
+    people ~50k deep twice. So production runs it without drafting, and that is the column here.
   - The coding agent's tasks take a quarter of their time on Ollama, at the same score.
 - **Seats:** 48 people at 64k pass the class's mark (first token p95 under 5 s, slowest tenth at 15 tok/s or more) on
   8k conversations; at 64 the first token's p95 is 5.9 s. Short questions from 64 addresses pass (p95 1.3 s).
