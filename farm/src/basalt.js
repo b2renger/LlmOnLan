@@ -57,6 +57,7 @@ function basaltArgs(ex, keyFile) {
         '--max-running', String(Math.min(64, Math.max(1, ex.parallel))),
         '--max-context', String(ex.contextLength),
         '--kv', b.kv,
+        '--ple-io', b.pleIo || 'ram',
     ];
     if (ex.vision) a.push('--vision', 'dynamic');
     return a;

@@ -363,6 +363,9 @@ const BasaltSchema = z.object({
     pack: z.string().min(1),
     port: z.number().int().positive().max(65535).default(8781),   // on 127.0.0.1 only
     kv: z.enum(['fp16', 'int8', 'nvfp4']).default('int8'),          // Basalt's recommended int8
+    // Where a Qwen4 pack's n-gram table is read from: RAM (as Basalt's published figures) or the SSD as needed (`direct`,
+    // Basalt's own default, for a computer short of RAM).
+    pleIo: z.enum(['ram', 'direct']).default('ram'),
     // The folder with CUDA 13's cublas64_13.dll (Windows); null: CUDA_PATH's.
     cudaBin: z.string().nullable().default(null),
 }).strict();

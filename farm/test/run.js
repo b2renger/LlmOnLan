@@ -2686,7 +2686,7 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     for (const f of ['--debug', '--request-lines', '--conversation-cache-dir', '--conversation-cache-disk-mib']) assert.ok(!a.includes(f), `never ${f}`);
     assert.equal(val('--max-running'), '48', "the gate's seats, never Basalt's default of one request at a time");
     assert.equal(b.basaltArgs({ ...c.external, parallel: 200 }, 'k')[a.indexOf('--max-running') + 1], '64', 'Basalt runs 64 at most');
-    assert.deepEqual([val('--max-context'), val('--kv'), val('--alias'), val('--health-loading'), val('--vision')], ['65536', 'int8', 'assistant', '503', 'dynamic']);
+    assert.deepEqual([val('--max-context'), val('--kv'), val('--ple-io'), val('--alias'), val('--health-loading'), val('--vision')], ['65536', 'int8', 'ram', 'assistant', '503', 'dynamic']);
     for (const [cap, yes] of [['12.0', true], ['12.1', true], ['8.9', false], ['10.0', false], [null, false]]) assert.equal(b.isBlackwell(cap), yes, String(cap));
     assert.equal(b.blackwellNote('NVIDIA GeForce RTX 4090', '8.9'), 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark). This computer\'s GPU is NVIDIA GeForce RTX 4090 (compute capability 8.9): Basalt cannot run here.');
     assert.equal(b.gpuLine('Unknown GPU', null), 'No NVIDIA GPU was found on this computer.');
@@ -2736,7 +2736,7 @@ test('Basalt\'s /metrics feed the load and the speeds as a vLLM\'s do, asked as 
     try {
         const c = defaultConfig();
         Object.assign(c.external, { enabled: true, baseUrl: `http://127.0.0.1:${fake.address().port}/v1`, parallel: 48, contextLength: 65536, apiKey: 'k',
-            basalt: { root: 'C:/basalt', pack: 'C:/m/Q.basalt', port: fake.address().port, kv: 'int8', cudaBin: null } });
+            basalt: { root: 'C:/basalt', pack: 'C:/m/Q.basalt', port: fake.address().port, kv: 'int8', pleIo: 'ram', cudaBin: null } });
         c.llamacpp.enabled = false;
         const health = { engineUp: true, perf: null };
         const sampler = makePerfSampler(c, health, () => false);
