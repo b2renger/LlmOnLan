@@ -599,10 +599,14 @@ computer only, with a key only the farm holds ([privacy](../docs/context/privacy
 3. Write the block:
 
 ```jsonc
-"external": { "enabled": false, "parallel": 48, "contextLength": 65536, "presencePenalty": 1.5,
+"external": { "enabled": false, "parallel": 48, "contextLength": 65536, "presencePenalty": 1.5, "vision": true,
   "basalt": { "root": "D:\\basalt-v0.8.0-windows-x64", "pack": "D:\\models\\Qwen4-35B-A3B-MXFP8.basalt",
               "port": 8781, "kv": "int8", "pleIo": "ram", "cudaBin": null } }
 ```
+
+`vision: true` starts Basalt with `--vision dynamic` and tells clients the model reads images; without it Basalt starts
+with vision off, and Open WebUI cannot send it a picture (the owner's T14, 2026-12-16). Qwen4's pack holds its vision
+tower; in `dynamic` mode the encoder borrows cache room only while it reads an image.
 
 For Qwen4 in non-thinking replies, `presencePenalty: 1.5` is Qwen's own setting. Without it, the bench's conversations
 looped, and LiteLLM cut the replies (RESULTS ▸ *Basalt on the RTX PRO 6000*).

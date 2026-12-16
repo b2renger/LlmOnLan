@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-16, the chat (16:58), the Farm app release.** *"ok I want you to commit tag release a new version so that I
+  can test basalt"*: farm-v0.0.64 tagged at 17:00, before T14 (the owner tests on the release); the "ok" answered the
+  setup question, and Basalt's block was written at 17:50 on the owner's permission.
+- **2026-12-16, the chat (21:17), Basalt's context.** *"Qwen4 on basalt works well. I cannot seem to be able to analyse
+  images in OWUI with the model. PDF works. But I think we need more context, 64k is short when working with almost
+  anything, how far can we go ? i'd say we would need at least 512k (default) and we should be able to push to the full
+  to 1M even if it means reducing the number of seats."* The direction: 512k by default on Basalt with Qwen4, 1M
+  reachable, seats may drop for it.
 - **2026-12-16, the chat (13:56–14:00), Basalt as a farm engine.** *"No need to comment, I think the cached behind the
   farm is fair enough from our standpoint. Lets try to run basalt as an alternative new engine now and its tests, before
   tonight (it should be mentionned in plain text in the farm that it runs only on blackwell)"*.

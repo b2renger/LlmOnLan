@@ -57,6 +57,10 @@ did not load. T11's last line holds now.
    - Then, on the laptop, Open WebUI's picker shows *Qwen4-35B-A3B-MXFP8 · Basalt*: a chat answers fast, in French.
    - LOL Vibe's chip reads *Qwen4-35B-A3B-MXFP8*.
    - Go back with **Serve with vLLM** in the panel's vLLM section (about 2 minutes).
+   - **2026-12-16 evening, on farm-v0.0.64 (the owner):** *"Qwen4 on basalt works well. I cannot seem to be able to
+     analyse images in OWUI with the model. PDF works."* The switch took 49 s (17:57:29 → 17:58:18, the farm's log).
+     Images: the setup's block lacked `vision: true` (default off), so Basalt ran without `--vision dynamic`; a
+     setup fault, not the code's. Not fixed yet: it needs the block changed and the Farm app opened again.
 
 *Expect:* each as written.
 
