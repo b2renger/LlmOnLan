@@ -1225,7 +1225,8 @@ llama.cpp VRAM ones (a vLLM fills VRAM on purpose). On **Ollama** (*not released
 which has no `/metrics`, the seat gate measures it:
 - *Generating now* and *Waiting* come from the requests in flight against the slots;
 - tok/s while generating comes from a tap beside the reply's pipe. It counts the stream's text events (or reads its
-  `usage`) and keeps no text. The figure is the median of the last three replies; a reply under 20 events gives none.
+  `usage`) and keeps no text. The figure is the median of the last three replies; a reply under 20 tokens (its
+  `usage`, else its text events), or whose text came in one event, gives none.
   A tool call's arguments count as text: Ollama sends them in one event when the call is written, so a reply that ends
   in one is timed to it (before 2026-12-15, *not released*, a coding agent's reply read up to 20 times too fast).
 - Measured: 803 tok/s on `qwen3:0.6b` against Ollama's own 790.

@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (08:55–09:24, session n° 35, by day) — The Qwen4 watch, then the review: the page check's WebRTC (M1, patch ready), proof for fine-tunes (M2)
+
+- **The night did not run** (no internet at 02:00; the owner, 08:55). The Qwen4 watch first
+  ([TOOL_UPDATES_2026-12-16](research/TOOL_UPDATES_2026-12-16.md)): vLLM unchanged (v0.35.0, `v0.36.0rc0`); `gh search`
+  had missed the merged Qwen4Exp PRs (#74492, an SM12x launch fix that Qwen4-35B-A3B's 4 indexer heads do not need, by
+  the PR's own numbers); `nvidia/Qwen4-35B-A3B-NVFP4`, 46.9 GB, production's publisher.
+- **The review** ([SESSION_REVIEW_2026-12-16](reviews/SESSION_REVIEW_2026-12-16.md)), the farm in depth:
+  - **M1:** the hidden page check let a page send STUN (4–5 UDP packets) and open TURN over TCP (1 connection), to
+    loopback and the LAN address (probes in `scratchpad/d1216/webrtc-probe` on the shipped `build/main/pageCheck.js`).
+    The main window's policy alone stops UDP only. The fix strips `RTC*` in the script the check already injects, plus
+    the policy: STUN, TURN loopback, TURN LAN and a fresh iframe all 0. Its test, k32's sixth step, fails on `main` and
+    passes with it. Kept as a patch (`docs/reviews/…pagecheck-webrtc.patch`): the client waits for T13 on 0.2.28+n33.
+    Medium: the Preview, open by default and with no CSP, already gives the page the web (the harness's Preview
+    reached the TURN listener from a script-made `about:blank` frame: L2, the preload's comment).
+  - **M2:** `Qwen4-35B-A3B-Uncensored…`, `…Heretic…` and `Qwen3.6-35B-A3B-abliterated` match the catalog and count as
+    proven with the coding agent. Filed.
+  - **Sound:** the meter (zero span, Ollama only, display only, keeps no text; live 737.5 against 732–752 tok/s), the
+    model names against v0.2.28 clients (they read `underlying` from `/lol/self`), the gate's release, allowlist and
+    password, the SearXNG guard, `ensureVendorThree`, the banner.
+  - Suites: farm 330 on Node 26.13 and exit 0 on Electron's; the Farm app exit 0; `test:chat` 2,097 passed, 0 failed.
+
 ## 2026-12-15 (04:45–04:50, night n° 34) — After the advisor's check: Qwen4's catalog entry classed right, and where it counts as proven
 
 - **The catalog entry's bits:** `bytes_per_param_avg` is a checkpoint's size over `params_total_b`, which I had set
