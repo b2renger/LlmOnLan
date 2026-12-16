@@ -36,16 +36,20 @@ did not load. T11's last line holds now.
 
 1. The panel ▸ **Access** ▸ **Name users see**: type `Atelier`, then **Apply changes** (a few seconds; vLLM keeps
    running).
-   - On the laptop, reload Open WebUI: its model picker shows **Atelier**, no longer *Qwen3.6 35B-A3B · NVFP4*. Pick it
-     for a new chat: it answers.
+   - On the laptop, Open WebUI restarts by itself and is back in about 12 s: the farm's model has a new name.
+   - Its model picker shows **Atelier**, no longer *Qwen3.6 35B-A3B · NVFP4*. Pick it for a new chat: it answers.
+   - An older chat, still on `assistant`, says *Model not found* until step 2: this is why the test wants a quiet
+     moment.
    - LOL Vibe's chip still names *Qwen3.6 35B-A3B*: it shows the model behind the name.
-2. Put the name back: type `assistant`, **Apply changes**. After a reload, the picker shows *Qwen3.6 35B-A3B · NVFP4*
-   again. An empty field changes nothing.
+2. Put the name back: type `assistant`, **Apply changes**. Open WebUI restarts again, and the picker shows
+   *Qwen3.6 35B-A3B · NVFP4*. An empty field changes nothing.
 3. **Plan capacity ↗** (top of the panel): the table has a row **Qwen4-35B-A3B** (*57B · 3.0B active*).
 
 *Expect:* each as written.
 
-**Not in this test** (checked by session n° 35 on a scratch farm):
+**Not in this test** (checked by session n° 35 on a scratch Ollama farm, with one client and its Open WebUI 0.14.0;
+the restart, the new name in the list, *Model not found* on the old name, an answer on the new, and the way back were
+seen there too):
 - **An Ollama farm's speed and *Generating now*:** the panel showed 737.5 tok/s, where the session timed 732–752.
 - **Qwen4 among LOL Vibe's proven models:** a vLLM farm's preset still picks Qwen3.6 until a vLLM release serves
   Qwen4.
