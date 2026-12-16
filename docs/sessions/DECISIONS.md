@@ -11,6 +11,16 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-16, the chat (13:56–14:00), Basalt as a farm engine.** *"No need to comment, I think the cached behind the
+  farm is fair enough from our standpoint. Lets try to run basalt as an alternative new engine now and its tests, before
+  tonight (it should be mentionned in plain text in the farm that it runs only on blackwell)"*.
+  - **No comment** on Basalt's PR #1622; nothing is posted.
+  - **Privacy:** Basalt's in-memory request monitor, behind the farm, is acceptable to the owner (*"cached behind the
+    farm"*). [privacy.md](../context/privacy.md) says so, with its conditions.
+  - **Basalt becomes a farm engine,** with *"runs only on NVIDIA Blackwell"* in plain words in the farm.
+  - Then, asked in the chat at 13:59 (two choices): **"Today, stop the farm"**: Basalt is measured on the whole card
+    this afternoon, with the Farm app stopped for about 2 hours. **"In farm-v0.0.64"**: the Basalt engine is built on
+    `main` now; T14's test build is remade with it and T14 gains a Basalt step.
 - **2026-12-16, the chat (13:13), on the Basalt study.** **"1, yes. 2, yes, show me the text first, 3, yes whenever"**:
   - (1) **Yes:** a session downloads Basalt (the Windows release, 91 MB) and its 8-bit Qwen4 pack (61.9 GB) and
     measures it as the farm's `external` engine on a scratch farm with the usual benches.
