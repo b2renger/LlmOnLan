@@ -101,7 +101,8 @@ proven with the coding agent · filed.**
 *Fix, proposed:* proof only for a served name that is one of the catalog's own names: its id, its checkpoints'
 repositories and Ollama tags, compared whole and not as a substring. The capacity estimate keeps the substring match,
 where a fine-tune's size is the base model's. Not small enough to be sure of today (a catalog checkpoint's name on
-another engine must still count). Filed in plans ▸ 3 as a review finding.
+another engine must still count). Filed in plans ▸ 3 as a review finding, its design and test table in
+[PROVEN_NAMES_PLAN](../plans/PROVEN_NAMES_PLAN.md).
 
 ### Low
 
@@ -130,12 +131,15 @@ The stated scope is larger than what was read. Of the released client work since
 read:
 - `pageCheck.ts` (M1);
 - the preload's additions: the quit hooks run in the main frame only, and the skills calls go through `moveSkill`,
-  which checks `SKILL_NAME` and refuses `..`.
+  which checks `SKILL_NAME` and refuses `..`;
+- `model-chip.mjs` and `live-line.mjs`, `configBridge.ts`, `sidecarManager.ts` and `index.ts` (see *found sound*);
+- of the strings, the page check's, the chip's and the skills' (each checked against its code: `skills.off`, `refs/`).
 
 Not read, nor walked for pass 3:
-- **Code:** `thread-view.mjs`, `project-panel.mjs` (+298), the rest of `studio.ts`, `sidecarManager.ts`,
-  `configBridge.ts` and `index.ts`;
-- **What a person reads:** the changed `strings/*.en.mjs`.
+- **Code:** `thread-view.mjs`, and `project-panel.mjs` (+298) beyond a scan for calls outward (it found none: its
+  diff is layout, icons, the **⋯** menu and the skills box);
+- **What a person reads:** the other changed `strings/*.en.mjs`. Two of them give two ways to start a project (*press
+  Project at the top*, *side panel ▸ Project ▸ New project*): walk them on screen.
 
 They ride on the suites above (`test:chat`, the harness), but no one has read them adversarially since 12-08. The next
 review, LOL Vibe and the IDE by rotation, takes them first.
@@ -199,5 +203,18 @@ review, LOL Vibe and the IDE by rotation, takes them first.
   - it holds no `lol.config.json`, `.venv`, runtime, identity or `litellm/` file;
   - Electron 45.7.0;
   - T14 in HUMAN_TESTS.
+- **Open WebUI's side of v0.2.28** (released): no new way into Open WebUI.
+  - `configBridge.ts` changed a comment only.
+  - `offerBundle` never offers an older Open WebUI, and the check repeats where the download starts. It compares the
+    *installed* sidecar's version (`paths.ts` `bundledOwuiVersion`: `userData/sidecar` when packaged), so a laptop on
+    0.13.3 is still offered 0.14.0. Tested: `shell-main.test.mjs:878-886`, *0.14.0 → 0.13.3* refused.
+- **`index.ts`'s new calls** (released):
+  - the pictures are checked (`checkPictures`);
+  - the skill switch takes a name, never a path (`moveSkill`: `SKILL_NAME`, no `..`);
+  - *Open skills folder* opens a fixed folder;
+  - the quit-time save listens to the main window only, and gives up after 1.5 s.
+- **When the page check runs:** once per turn that changed files, never for a plan or a turn the person stopped. One
+  check at a time, and a new turn cancels it (`studio.ts` `checking`), so two runs never share the hidden session.
+  `checkPictures` takes at most `PROMPT_PICTURES_MAX` pictures of four types, each bounded base64.
 - **Hidden windows:** only three windows exist (`index.ts:551`, `:591`, `pageCheck.ts:143`); the first two carry the
   policy and the preload. `capture.ts` creates none.
