@@ -9,6 +9,43 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (13:56–16:34, session n° 35, by day) — Basalt as a farm engine (phase 1), measured on the whole card
+
+- **The owner, 13:56–14:00:**
+  - no comment on Basalt's PR;
+  - its in-memory store behind the farm is acceptable (privacy.md changed first, `cdd7d5b`);
+  - an engine *"runs only on blackwell"*, said plainly;
+  - measured today with the Farm app stopped;
+  - in farm-v0.0.64.
+- **Basalt v0.8.0:**
+  - the release manifest's minisign signature verified in Python (Ed25519 over BLAKE2b-512; the key from the repo's
+    `release-manifest.md`), and the zip's SHA-256 matches it;
+  - `uv sync` (uv from WinGet); `basalt doctor`: no problems (driver 596.36, cuBLAS 13.4 from CUDA 13.2).
+  - Its mock engine behind a scratch farm's external slot showed the route through LiteLLM and the gate, streaming,
+    `usage`, the key (401 without it), and thinking turned off by `chat_template_kwargs.enable_thinking` and
+    `reasoning_effort` (`think` is ignored).
+  - Its `/metrics` is JSON unless asked `Accept: text/plain`, then `basalt_*`.
+- **Phase 1** (`ce2818c`, `cef8e4e`, `a9eee09`, `7e22966`):
+  - `external.basalt`, and `src/basalt.js` (its command, environment, Blackwell check, start/wait/stop);
+  - `basaltSample`, `detectHardware`'s `computeCap`, the label, `lol down`, the panel (*Basalt*, the Blackwell sentence,
+    Serve with Basalt);
+  - five tests; farm 333 on both Nodes, the Farm app exit 0.
+  - A scratch farm with a missing pack fell back to Ollama and said why.
+- **The measurement** (the Farm app closed at 15:52:51, back serving at 16:27):
+  - the 8-bit pack (61.9 GB, SHA-256 checked) started by the farm itself, loaded in about 40 s;
+  - RESULTS ▸ *Basalt on the RTX PRO 6000*.
+  - Mistakes of mine, each put right and rerun:
+    - a French request body on a Git Bash command line (Windows mangled it; sent from a UTF-8 file);
+    - a bench task name;
+    - `--rounds 1` on the ~50k conversations (only the cold round ran);
+    - the first comparison column (a Gemma figure; then production's Qwen3.6 without drafting).
+  - Found: without `presencePenalty: 1.5`, the bench's conversations looped and LiteLLM's repeated-chunk guard cut
+    them.
+- **The Farm app back:** `/lol/self` as at 15:52 (0.0.63, vLLM, Qwen3.6, 48 seats verified, 1 client, healthy). Its
+  first reading during the start said 4 seats.
+- **The test build `0.0.63+n35.2`,** remade after the panel's switch got Basalt's name: built from `7e22966`, Basalt
+  inside, no local file, Electron 45.7.0. T14 has a Basalt step.
+
 ## 2026-12-16 (10:59–11:08, session n° 35, by day) — The owner's answers; Basalt and Unsloth studied; the rehearsal leftovers deleted; the watch widened
 
 - **The answers** (DECISIONS, `ec076a1`): the WebRTC fix after the tag; yes to the nvidia NVFP4 download, to deleting
