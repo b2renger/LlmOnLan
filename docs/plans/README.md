@@ -857,6 +857,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md): Basalt's window (to 1M), seats and pictures from the panel**
+  (2026-12-16, n° 36, from the owner's 21:17 direction). Today they are set in the config file only, and the panel
+  refuses a change for an external engine. **S–M**, farm only; LOL Vibe's and the agent's 256k stay a client question.
 - **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at
   once, its process goes on until Chromium ends it). Pre-existing; a laptop's fan for 12 s per loop. Whether to end
   it sooner (main knows the frame's process) is a question, not a plan yet. The Computer's sandbox.
