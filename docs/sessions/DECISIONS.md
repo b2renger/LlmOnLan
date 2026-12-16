@@ -11,6 +11,19 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-16, the chat (13:13), on the Basalt study.** **"1, yes. 2, yes, show me the text first, 3, yes whenever"**:
+  - (1) **Yes:** a session downloads Basalt (the Windows release, 91 MB) and its 8-bit Qwen4 pack (61.9 GB) and
+    measures it as the farm's `external` engine on a scratch farm with the usual benches.
+  - (2) **Yes, the text first:** an issue on Basalt asking for a switch that turns its request monitor off; the
+    session shows the owner the text, and posts nothing before the owner's word on it.
+  - (3) **Yes, whenever:** a vLLM **trial root** may run a preview (a release candidate, a nightly wheel, a model's
+    own image) **for measurement only**, never for the farm people use. This replaces the default taken
+    2026-12-05 (*no nightly*) for trials. The GPU rules stay: by day nothing that does not fit beside the live farm.
+  - **On Basalt's request monitor:** *"the model keeps it, not the farm, when the model is rebooted or put down
+    nothing stays right ? for me it look more like cache than data retention. We could try it beside vllm, ollama
+    and llama cpp"*. Basalt is to be tried beside the three engines.
+  - **llama.cpp:** *"The farm's own llama.cpp is too old for Qwen4. => we should update llamacpp then"*: the farm's
+    llama.cpp pin moves to a build that serves Qwen4, with its tests.
 - **2026-12-16, the chat (10:59), answering n° 35's four questions.** **"1, after the tag. 2, yes. 3, yes. 4, yes."**
   - (1) The page check's WebRTC fix (review M1) lands **right after v0.2.29's tag**, with L2 and L4, then a client
     test build.
