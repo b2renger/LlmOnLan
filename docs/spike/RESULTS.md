@@ -2615,3 +2615,60 @@ Sunday night (the weekend rule), the owner's client connected and idle; rules wr
 - **What it says:** the capacity page's 48 at 64k holds through the real gate; 64 people (which would move the page)
   and J16's main step, 24 at 128k, were not run (a preset change; plans ▸ 3 item 1).
 - **Not counted:** a first try at 04:52, spoiled by my own `lol bench --help` holding a seat (DEVLOG 04:52–04:56).
+
+# Basalt on the RTX PRO 6000: Qwen4 35B-A3B, 8-bit, as the farm's engine (session n° 35, 2026-12-16)
+
+**Why:** the owner, 2026-12-16 13:56: *"run basalt as an alternative new engine now and its tests, before tonight"*, and
+13:59: *"Today, stop the farm"* ([BASALT_2026-12-16](../research/BASALT_2026-12-16.md),
+[BASALT_ENGINE_PLAN](../plans/BASALT_ENGINE_PLAN.md)).
+
+**How it ran.** The card was free: the Farm app was stopped from 15:52:51 and back serving at 16:27.
+- **Basalt:** v0.8.0, Windows x64. Its manifest's minisign signature was checked in Python; the zip's SHA-256 matches
+  the manifest.
+- **The pack:** `jesdga/Qwen4-35B-A3B-Basalt` `Qwen4-35B-A3B-MXFP8.basalt` (61.9 GB, revision `e986e97`, SHA-256 checked).
+- **The engine:** Basalt was started **by the farm itself** (phase 1's `external.basalt`) behind a scratch farm.
+  - Settings: gate 4580, 64 seats at 64k, `--kv int8 --ple-io ram`, released after 60 s; LiteLLM 1.108.19, its
+    `hosted_vllm/` route.
+  - It loaded in about 40 s, then held 39–64 GB. It reported 64 slots and an elastic ceiling of 4,194,304 tokens (64
+    × 64k).
+  - Its drafter drafted 176,890 tokens and 112,857 were accepted (64 %).
+- Benches as for vLLM 0.33.0's class sweep (J14, 2026-11-14) and night n° 34's Qwen4 on Ollama. Results:
+  `docs/spike/results/basalt080-q4-mxfp8*`.
+
+| Check | Basalt · Qwen4 MXFP8 | Qwen4 on Ollama (n° 34) | vLLM 0.33.0 · Qwen3.6 NVFP4 |
+|---|---|---|---|
+| One person: first token, writing | **0.24 s, 435 tok/s** (p10 405) | about 90 tok/s | 0.3 s, ~266 tok/s (11-22, Gemma on Ollama for scale) |
+| People, each from its own address (`lol bench --people`, ~700 tokens back) | 30: p95 **0.7 s**, **113.5 tok/s** each · 64: p95 1.3 s, 60.2 tok/s, 0 refused | — | 30: p95 0.2 s, 95 tok/s (48 seats at most) |
+| Conversations of 8k, everyone at once (presence penalty 1.5) | 30: p95 2.1 s, p10 50.6 · 48: p95 3.4 s, p10 39.3 · 64: p95 **5.9 s**, p10 32.6 · 0 errors in 142 | — | 30: p95 1.7 s, p10 62 · 64: p95 3.4 s, p10 35 |
+| Near-full conversations (~40k), 30 people | p95 2.8 s, p10 51.6; **2 of 30 looped** (cut by LiteLLM) | — | ~50k: p95 3.3 s, p10 28 |
+| A burst of 3.2k-token chats (`chat` profile) | 4: 176 tok/s each · 48: p95 8.3 s · 64: p95 10.8 s | — | — |
+| The gate's 28, thinking off / on | **28/28** (9 s) / 27/28 (17 s) | 27/28 / 27/28 | — |
+| The coding agent, five tasks × 9, eight skills | **43/45**, median **6.4 s** a task | 43/45, median 26.9 s | Qwen3.6 33/45 (12-14) |
+| The skills' benches t12–t24 × 3 | **39/39**, median 8 s (32,768 a step) | 35/39 (24,576); t16 3/3 and t22 2/3 at 32,768 | — |
+| French, 5 answers | 5/5, **no foreign script** | 5/5, one 2-character slip | — |
+| Long text, ~55k, 20 questions | **20/20** | 19/20 | — |
+
+**What it says:**
+- **Speed:**
+  - Basalt runs Qwen4 about five times as fast as Ollama for one person.
+  - It gives 30 people more speed each than vLLM gave Qwen3.6 (113.5 against 95 tok/s), with a slower first token
+    (0.7 against 0.2 s).
+  - The coding agent's tasks take a quarter of their time on Ollama, at the same score.
+- **Seats:** 48 people at 64k pass the class's mark (first token p95 under 5 s, slowest tenth at 15 tok/s or more) on
+  8k conversations; at 64 the first token's p95 is 5.9 s. Short questions from 64 addresses pass (p95 1.3 s).
+  - A burst of 48 simultaneous 3.2k-token prompts fails the first-token mark (p95 8.3 s): reading prompts, not writing,
+    is the limit there.
+- **Quality:** at least Ollama's on every check, and the skills' benches complete.
+
+**The presence penalty matters.**
+- **Without it,** the bench's synthetic conversations looped: 9 of 142 at 8k, every reply forced to its length or not.
+  LiteLLM's guard *"The model is repeating the same chunk"* cut them.
+- **With Qwen's own non-thinking setting** (`presence_penalty` 1.5, which the farm already adds for Qwen3.6): 0 at 8k,
+  2 of 30 at ~40k.
+- A Basalt farm serving Qwen4 sets `external.presencePenalty: 1.5`.
+
+**Not measured:**
+- the NVFP4 pack (34.4 GB);
+- vision;
+- Basalt beside another engine on the card;
+- the farm's other plugins with it.

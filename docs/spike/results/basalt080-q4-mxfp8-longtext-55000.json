@@ -1,0 +1,152 @@
+{
+ "label": "basalt080-q4-mxfp8",
+ "model": "assistant",
+ "base": "http://127.0.0.1:4580/v1",
+ "target": 55000,
+ "promptTokens": 54718,
+ "records": 1822,
+ "samples": 20,
+ "ok": 20,
+ "results": [
+  {
+   "depth": 0.025,
+   "expected": "5050",
+   "got": "5050",
+   "ok": true,
+   "secs": 2.404
+  },
+  {
+   "depth": 0.075,
+   "expected": "8877",
+   "got": "**8877**",
+   "ok": true,
+   "secs": 4.536
+  },
+  {
+   "depth": 0.125,
+   "expected": "5333",
+   "got": "**5333**",
+   "ok": true,
+   "secs": 14.822
+  },
+  {
+   "depth": 0.175,
+   "expected": "6418",
+   "got": "**6418**",
+   "ok": true,
+   "secs": 12.762
+  },
+  {
+   "depth": 0.224,
+   "expected": "7516",
+   "got": "7516",
+   "ok": true,
+   "secs": 4.19
+  },
+  {
+   "depth": 0.275,
+   "expected": "6707",
+   "got": "6707",
+   "ok": true,
+   "secs": 4.115
+  },
+  {
+   "depth": 0.325,
+   "expected": "8365",
+   "got": "8365",
+   "ok": true,
+   "secs": 4.111
+  },
+  {
+   "depth": 0.375,
+   "expected": "8620",
+   "got": "8620",
+   "ok": true,
+   "secs": 8.229
+  },
+  {
+   "depth": 0.425,
+   "expected": "5306",
+   "got": "5306",
+   "ok": true,
+   "secs": 8.238
+  },
+  {
+   "depth": 0.475,
+   "expected": "1860",
+   "got": "**1860**",
+   "ok": true,
+   "secs": 8.245
+  },
+  {
+   "depth": 0.525,
+   "expected": "8430",
+   "got": "**8430**",
+   "ok": true,
+   "secs": 8.252
+  },
+  {
+   "depth": 0.575,
+   "expected": "3038",
+   "got": "**3038**",
+   "ok": true,
+   "secs": 8.266
+  },
+  {
+   "depth": 0.625,
+   "expected": "1230",
+   "got": "1230",
+   "ok": true,
+   "secs": 8.279
+  },
+  {
+   "depth": 0.675,
+   "expected": "7885",
+   "got": "7885",
+   "ok": true,
+   "secs": 8.288
+  },
+  {
+   "depth": 0.724,
+   "expected": "4086",
+   "got": "**4086**\n\n(Locker 1321: pupil P-25471,",
+   "ok": true,
+   "secs": 8.336
+  },
+  {
+   "depth": 0.775,
+   "expected": "9968",
+   "got": "**9968**\n\n(Locker 1413: pupil P-31361,",
+   "ok": true,
+   "secs": 8.378
+  },
+  {
+   "depth": 0.825,
+   "expected": "9503",
+   "got": "**9503**",
+   "ok": true,
+   "secs": 8.386
+  },
+  {
+   "depth": 0.875,
+   "expected": "9912",
+   "got": "**9912**",
+   "ok": true,
+   "secs": 8.396
+  },
+  {
+   "depth": 0.925,
+   "expected": "9259",
+   "got": "**9259**",
+   "ok": true,
+   "secs": 8.365
+  },
+  {
+   "depth": 0.975,
+   "expected": "4500",
+   "got": "4500",
+   "ok": true,
+   "secs": 8.061
+  }
+ ]
+}
