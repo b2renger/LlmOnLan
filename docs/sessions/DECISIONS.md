@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-16, the chat (08:55).** **"Internet was down, start the session now, begin by checking vllm and qwen4"**:
+  the night of 16 December did not run (its cron prompt fired at 02:00 with no internet). Session n° 35, the
+  fifth-session review, runs by day from 08:55 to 13:55, and opens with the Qwen4 watch
+  ([TOOL_UPDATES_2026-12-16](../research/TOOL_UPDATES_2026-12-16.md)). By day the farm people use keeps serving.
 - **2026-12-15, the chat (08:38), answering n° 34's question.** **"1 yes"**: the next Farm app, **farm-v0.0.64**, is
   released after night n° 35's review (16 December), as recommended. It brings MODEL_NAMES, the Ollama load signals
   with the meter fix, and Qwen4 in the capacity catalog and `AGENT_PROVEN`. The review checks that work first; then a

@@ -41,6 +41,8 @@ The cron's check (c8237430).
     ROCm PLE table), #73519 (a W8A8 recipe on Hygon); also #69031 (an NVFP4 KV cache for full attention with FP8 for
     sliding-window layers) and #72901 (the SM120 FlashInfer workspace, for DeepSeek V4).
   - **Merged since 02:00 with Qwen4 in the search:** none (`gh search prs --merged ">=2026-12-15T01:00:00Z" qwen4`).
+    **Wrong, corrected 2026-12-16:** `gh search` missed #72647 (*[Qwen4Exp] cleanup qwen_sparse_attention layer type*,
+    11:37 UTC). The checks now read `pulls?state=closed` instead ([TOOL_UPDATES_2026-12-16](TOOL_UPDATES_2026-12-16.md)).
     **Still open, so not in rc0:** #73825 and #72976 (SM120 block-FP8 MoE), #71879 (the native tokenizer).
   - **Not a release, so not the next session's objective:** Qwen4 on the farm's vLLM waits for a vLLM *release*
     (DECISIONS, default taken 2026-12-05: no nightly; the owner, 2026-12-04 11:16). An rc0 is not on PyPI or Docker
