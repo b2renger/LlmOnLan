@@ -74,3 +74,44 @@ Read from each project's releases (`gh api …/releases`, `nodejs.org/dist/index
 | LiteLLM | 1.108.19 (LTS) | 1.108.31 (LTS, 2026-12-13); 1.113.5 and 1.112.7 (2026-12-15) | No LTS patch since 2026-12-14's check. |
 | python-build-standalone | 20261201 | **20261215** | The same CPython 3.12.16. Its changes are for macOS, plus Linux's `sys.exec_prefix` when libpython is embedded or `python` is a link. Nothing for the Farm app on Windows; no bump. |
 | llama.cpp | b12774 | b13361 (2026-12-16 06:00 UTC) | Not read; Qwen4 on llama.cpp is not the farm's path today. |
+
+## The daily open-weights check, 2026-12-16 13:03
+
+The cron's check (`6066ff53`, re-created at 11:08 with the widened sources).
+
+- **vLLM: unchanged since 08:55.**
+  - The newest release is still **v0.35.0**; the newest tag is **`v0.36.0rc0`** (`gh api …/releases?per_page=3`,
+    `/tags?per_page=6`).
+  - `releases/v0.36.0` still ends at rc0's commit `8605781`.
+  - PyPI's newest is 0.35.0 (`pypi.org/pypi/vllm/json`).
+- **Merged since 07:00 UTC with Qwen4 in the title or body** (`pulls?state=closed&sort=updated`, 300 read, updated
+  since 2026-12-15 01:09 UTC; never `gh search`):
+  - **#71918** *[Bugfix][Qwen4Exp][LoRA] Guard fused hc_down_silu path against LoRA-wrapped linear* (09:30 UTC). LoRA
+    only; its body names SM12x.
+  - **#74149** *[2/N][Fast Start][Perf] Overlap model share weight loading with profiling and CUDA graph capture* (10:17
+    UTC). A faster start; Qwen4 only in its body.
+  - Qwen4's recipe (`recipes/models/Qwen/Qwen4-35B-A3B.yaml`) is unchanged since #74707 (2026-12-15 21:47 UTC).
+- **Ollama:**
+  - v0.40.23-rc2 is still the newest pre-release, v0.40.22 the newest stable (`gh api repos/ollama/ollama/releases`).
+  - `ollama.com/library/qwen4/tags`: the same eight tags.
+- **SGLang:** still v1.0.0; #55182 is still open.
+- **llama.cpp: a versioned release, `v1.2.0`** (2026-12-16 10:52 UTC).
+  - The `bNNNN` builds go on beside it (`b13369` at 11:31 UTC), so the farm's pin (`PINNED_BUILD`, a `bNNNN` name) keeps
+    its form.
+  - Its notes name Nemotron 3.5 Decision 8B, DSpark drafts and a server *service mode*; nothing on Qwen4 in their first
+    lines.
+- **Basalt:**
+  - two test pre-releases, `v0.8.0-test.vmm1` and `vmm2` (09:22 and 10:49 UTC), after v0.8.0
+    (`gh api repos/jesdga95/basalt/releases`);
+  - its README's model table is unchanged: the ten models of this morning's study.
+- **Unsloth's model guides, read for the first time** (`unsloth.ai/docs/models`, 40 links). This is the baseline the next
+  checks compare to:
+  - cosmos-3, decision-laya, deepseek-v4, deepseek-v4.1-flash, diffusiongemma, flint, flux-3, gemma-4;
+  - glm-5.1, glm-5.2, glm-5.3, glm-5.3-flash, gpt-oss, ibm-granite-4.1, inkling-2-mini;
+  - kimi-k2.6, kimi-k2.7-code, kimi-k3, ltx-2.5, medgemma-2, minimax-h3, minimax-h3-image, minimax-m3, mistral-3.5,
+    moss-image;
+  - mtp (a guide to MTP), muse-glimmer, nemotron-3, nemotron-3-nano-omni, nemotron-3-ultra, nemotron-3.5;
+  - qwen-image-2.1, qwen3-coder-next, qwen3.5, qwen3.6, qwen3.8, qwen3.8-next, qwen4, tutorials.
+- **Qwen4 checkpoints from Qwen, nvidia, RadixArk, RedHatAI and unsloth** (`/api/models?author=<a>&search=Qwen4`):
+  - none new since this morning;
+  - unsloth's `Qwen4-35B-A3B-FP8` (2026-12-08) was noted on 2026-12-11.
