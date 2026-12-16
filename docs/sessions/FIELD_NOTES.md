@@ -11,6 +11,16 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-16 evening, **the owner's own use**, PRO 6000 (farm-v0.0.64, Basalt, Qwen4, 64k a person): Qwen4 works well;
+  images cannot be analysed in Open WebUI; PDFs work. Asked to export a conversation on two PDFs to PDF, the model wrote
+  the summary into Open WebUI's `write_note` tool, which answered *"Error: Tool call arguments could not be parsed. The
+  model generated malformed or incomplete JSON for `write_note`. Please try again."* The owner: *"64k is short when
+  working with almost anything"*.
+  → 2026-12-16 (21:24, read, nothing changed yet): images: the setup's Basalt block lacked `vision: true`
+  (`7e4642b`). The error: the two whole PDFs and the conversation filled the 65,536-token window while the model wrote
+  the note, so the call was cut mid-string; Open WebUI's follow-up then held 66,850 tokens and Basalt refused it
+  (*"requests are never truncated"*, the farm's log 21:20:58; again 21:22, 66,860; at 21:13 a 100,559-token request).
+  The fix is the window: 512k by default (DECISIONS 21:17), waiting on the owner's go to restart the Farm app.
 - 2026-11-17, **the class of 30 students**, PRO 6000 (farm-v0.0.54, vLLM) and one open Spark in the room, client
   v0.2.18: very few students got Open WebUI working. Their laptops saw the PRO 6000, but the Open WebUI tab said
   *"Could not start the chat — Open WebUI keeps exiting (code 1)"*, Retry did not help (a Mac's screen and `boot.log`).
