@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (16:34–16:42, session n° 35, by day) — Basalt after the advisor's check; the test build 0.0.63+n35.3
+
+- **Fixed** (`3d9350c`):
+  - The health tick marked the farm unhealthy while a panel switch loaded Basalt (its health says *loading*): it
+    leaves a loading Basalt alone now.
+  - Basalt took the whole card and left nothing for the farm's plugins: the farm passes `--vram-reserve-mib`: the
+    four reserves the vLLM path counts (document reading's model when OCR is on, search, speech and the SVG tracer while
+    not running yet), plus 1 GB.
+    The flag read from `basalt serve --help` of v0.8.0.
+  - Tests: the reserve flag, the health tick, the key in no snapshot and no panel fact. Farm 333 on Node 26 and on
+    Electron's Node (`npm test`); the Farm app's tests exit 0.
+- **privacy.md** no longer says the sockets are checked at each start: the command holds `127.0.0.1` (tested), the
+  measurement saw loopback only, outbound connections are not checked yet.
+- **RESULTS** labels the rows run without the presence penalty, and says the seats are not more than vLLM's.
+- **The test build `0.0.63+n35.3`,** built from `3d9350c`: `basalt.js` with the reserve, the health fix and the panel's
+  name inside; no key, config, runtime record or venv (`lol.config.example.json` only); Electron 45.7.0; version
+  `0.0.63+n35.3` in the app. T14, status.md and the plans name it.
+
 ## 2026-12-16 (13:56–16:34, session n° 35, by day) — Basalt as a farm engine (phase 1), measured on the whole card
 
 - **The owner, 13:56–14:00:**

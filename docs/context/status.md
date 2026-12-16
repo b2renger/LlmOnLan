@@ -60,9 +60,9 @@
 - **These farm items go out as farm-v0.0.64** (the owner's *"1 yes"*, 2026-12-15 08:38).
   - The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
     finding in them; its M2, a community fine-tune counted as proven, is filed.
-  - The test build `0.0.63+n35.2` (`farm-app/dist`, Basalt inside, built from `7e22966`) is checked; HUMAN_TESTS T14
-    waits for the owner.
-  - The freeze line: `git diff 7e22966 HEAD -- farm farm-app` stays empty until the tag.
+  - The test build `0.0.63+n35.3` (`farm-app/dist`, Basalt inside with its GPU reserve and its health fix, built from
+    `3d9350c`) is checked; HUMAN_TESTS T14 waits for the owner.
+  - The freeze line: `git diff 3d9350c HEAD -- farm farm-app` stays empty until the tag.
   - The release commit changes every *not released yet* about them.
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by

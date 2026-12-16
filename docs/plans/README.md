@@ -77,7 +77,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - then QWEN4_RECIPES_PLAN step 3's runbook, FP8 first (downloaded), then nvidia's NVFP4 (its download approved the
      same day).
 6. **Basalt beside vLLM, Ollama and llama.cpp** (the owner, 2026-12-16 13:13, *"1, yes"*; **phase 1 built and measured
-   2026-12-16**, [BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md): in farm-v0.0.64's test build 0.0.63+n35.2, T14 step 4;
+   2026-12-16**, [BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md): in farm-v0.0.64's test build 0.0.63+n35.3, T14 step 4;
    phase 2, the setup and the presets in the panel, waits for the owner's word after T14;
    [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)):
    - its Windows release and its 8-bit Qwen4 pack, as the farm's `external` engine on a scratch farm, with the usual

@@ -4,7 +4,7 @@
 engine now and its tests, before tonight (it should be mentionned in plain text in the farm that it runs only on
 blackwell)"*; *"Today, stop the farm"*, *"In farm-v0.0.64"*). Written 14:30 by session n° 35.
 **Phase 1 built and measured the same day** (`ce2818c` to `7e22966`; RESULTS ▸ *Basalt on the RTX PRO 6000*): in the
-test build 0.0.63+n35.2 (T14).
+test build 0.0.63+n35.3 (T14).
 
 The study: [BASALT_2026-12-16](../research/BASALT_2026-12-16.md). Privacy: [privacy.md](../context/privacy.md) ▸ *The
 farm's Basalt engine*.
