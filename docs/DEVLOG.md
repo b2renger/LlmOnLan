@@ -26,6 +26,11 @@ commit so the history records that a feature was tested + documented before it w
 - **The test build `0.0.63+n35.3`,** built from `3d9350c`: `basalt.js` with the reserve, the health fix and the panel's
   name inside; no key, config, runtime record or venv (`lol.config.example.json` only); Electron 45.7.0; version
   `0.0.63+n35.3` in the app. T14, status.md and the plans name it.
+- **Two slips, undone:**
+  - Reading the build's version with `asar extract-file` from `farm-app/` wrote the packaged `package.json` over the
+    real one (after the build); restored from git, never committed.
+  - Three headless Edge browsers from the morning's panel screenshots (09:06–09:27, profiles in this session's
+    scratch folder) were still running; stopped by PID at 16:45.
 
 ## 2026-12-16 (13:56–16:34, session n° 35, by day) — Basalt as a farm engine (phase 1), measured on the whole card
 
