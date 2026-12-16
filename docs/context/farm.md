@@ -157,7 +157,7 @@
     `contextLength`/`parallel` are operator DECLARATIONS (no portable endpoint reports them); they size the
     client RAG gate and the seats. Both vLLM routes go through `serverRoute` as LiteLLM `hosted_vllm/`
     (2026-10-05), not `openai/`: the OpenAI SDK's per-chunk work held one LiteLLM core full from ~50 streams.
-  - **Basalt — in the external slot, run by the farm, NVIDIA Blackwell only** (*not released yet*; BASALT_ENGINE_PLAN
+  - **Basalt — in the external slot, run by the farm, NVIDIA Blackwell only** (since farm-v0.0.64; BASALT_ENGINE_PLAN
     phase 1, the owner 2026-12-16).
     - `external.basalt` `{root, pack, port 8781, kv int8, pleIo ram, cudaBin}`; null keeps an operator-run server
       as above. With it, the farm starts `basalt serve` itself (`src/basalt.js` `basaltArgs`), waits for `/health`
@@ -224,13 +224,13 @@
     with rollback; while another engine serves, Use this chooses and downloads what Serve with llama.cpp will serve,
     owner 2026-10-09); vLLM's checklist, Install, the model list, Start/Stop, the log, WSL's disk and the take-over
     offer; each engine's part of Model storage; and, in the serving one only (Apply writes to the engine that serves),
-    *People and context* and Performance (llama.cpp, a vLLM, and, *not released yet* (OLLAMA_LOAD_SIGNALS_PLAN,
+    *People and context* and Performance (llama.cpp, a vLLM, and, since farm-v0.0.64 (OLLAMA_LOAD_SIGNALS_PLAN,
     2026-12-14), Ollama: Ollama has no `/metrics`, so the seat gate measures it. `perf.js` `ollamaSample` gives busy and
     waiting from the gate's requests in flight against the slots; `seats.js` `createReplyMeter` gives the speed. That
     meter is a tap beside the reply's pipe that counts the stream's text events, or reads its `usage`, keeps no text,
     and gives the median of the last three replies, none under 20 events; a tool call's arguments count as text, since
     Ollama sends them in one event when the call is written: timed on the text alone, a coding agent's reply read
-    1,776 tok/s for 91, fixed 2026-12-15, *not released yet*). The name users see (llama.cpp, vLLM) or per-model
+    1,776 tok/s for 91, fixed 2026-12-15, in farm-v0.0.64). The name users see (llama.cpp, vLLM) or per-model
     **Rename** (Ollama); people served at once, the context window (Automatic on Ollama and llama.cpp; on vLLM the
     context is a number, and people at once and GPU memory for conversations are Automatic) and the farm
     password under ONE **Apply changes** (one restart; on vLLM a dry run first, and vLLM restarts only for a new

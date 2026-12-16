@@ -59,16 +59,17 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    capacity catalog and among LOL Vibe's proven models (unreleased). Left: a client row after the v0.2.29 tag (LOL
    Vibe's label for Qwen4; its budget already comes from the farm, 32,768 a step), and step 3 on vLLM v0.36.0.
 2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
-   Open WebUI's menu again. **S**. Farm, the next Farm app. **Built by day 2026-12-14 (n° 33), unreleased.**
+   Open WebUI's menu again. **S**. Farm. **Built by day 2026-12-14 (n° 33); released in farm-v0.0.64, 2026-12-16.**
 3. **Client v0.2.29** is tagged once the owner says T13 passed (*"1 yes"*); T13 has no board step.
    **Right after the tag** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`), with the preload's
    comment (L2) and the Project panel's listeners (L4); then a test build for the client after v0.2.29.
-4. **Farm app farm-v0.0.64** (the owner, 2026-12-15 08:38: *"1 yes"*, after the review of n° 35): MODEL_NAMES, the
+4. **Farm app farm-v0.0.64: released 2026-12-16 17:00** (the owner's go of 16:58, before T14: the owner tests on the
+   release). The owner, 2026-12-15 08:38: *"1 yes"*, after the review of n° 35. MODEL_NAMES, the
    Ollama load signals with the meter fix, Qwen4 in the capacity catalog and `AGENT_PROVEN`. The review
    ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high finding in it; its M2 (a
    community fine-tune counts as proven) is older but widens with Qwen4's entry, and is filed. A test build and its
-   human test, then the owner's go; the release commit changes every *not released yet* about them.
+   human test, then the owner's go. Basalt (item 6) is in it.
 5. **Qwen4 on vLLM's release candidate, now** (the owner, 2026-12-16 13:13: previews in a trial root for measurement
    only, *"yes whenever"*):
    - `vllm[audio]==0.36.0rc0` from vLLM's own wheel index for its commit
@@ -77,7 +78,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - then QWEN4_RECIPES_PLAN step 3's runbook, FP8 first (downloaded), then nvidia's NVFP4 (its download approved the
      same day).
 6. **Basalt beside vLLM, Ollama and llama.cpp** (the owner, 2026-12-16 13:13, *"1, yes"*; **phase 1 built and measured
-   2026-12-16**, [BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md): in farm-v0.0.64's test build 0.0.63+n35.3, T14 step 4;
+   2026-12-16**, [BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md): in farm-v0.0.64, T14 step 4;
    phase 2, the setup and the presets in the panel, waits for the owner's word after T14;
    [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)):
    - its Windows release and its 8-bit Qwen4 pack, as the farm's `external` engine on a scratch farm, with the usual
@@ -89,7 +90,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    then"*).
    - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests
      and the default Qwen3.8 27B checked.
-   - After farm-v0.0.64's tag: `farm/` is frozen for its test build.
+   - Due now: farm-v0.0.64 is tagged, `farm/` is no longer frozen.
 8. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 
@@ -750,7 +751,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
     2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`; the 25 old ones
     deleted 2026-12-16 on the owner's yes);
-  - **after farm-v0.0.64's tag** (it changes `farm/src`, which the test build 0.0.63+n35 holds as tested): proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
+  - **due now, farm-v0.0.64 is tagged:** proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
     goes through `matchModel`'s substring match, so `…Qwen4-35B-A3B-Uncensored…` and `Qwen3.6-35B-A3B-abliterated`
     count as proven and the LOL Vibe preset says so; the capacity estimate keeps the substring match;
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed

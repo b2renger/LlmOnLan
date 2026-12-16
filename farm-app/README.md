@@ -84,7 +84,7 @@ launch-at-login, update notifications + Check for updates, the panel access toke
 **Naming.** This renames the served **id**, the name a chat binds to and LOL Vibe and the API ask for: on llama.cpp
 and vLLM, *Access* ▸ **Name users see**; on Ollama, each model row's **Rename** (`models[].alias`). The farm's
 model list gives the default name, `assistant`, a display `name`, the model behind it (*Qwen3.6 35B-A3B · NVFP4*),
-which Open WebUI's menu shows; a name given here shows as given (MODEL_NAMES_PLAN, *not released yet*: farm-v0.0.63
+which Open WebUI's menu shows; a name given here shows as given (MODEL_NAMES_PLAN, since farm-v0.0.64; farm-v0.0.63
 shows the model behind every name, *gemma4:26b* for a model renamed *tutor*). LOL Vibe's chip shows both. A name you
 gave the model survives an engine switch and a fallback, so bound chats keep working; an unnamed
 default is served under its raw id on Ollama (`gemma4:26b`) and under `llamacpp.alias` (`assistant`)

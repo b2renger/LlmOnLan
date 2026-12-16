@@ -1022,8 +1022,8 @@ Old `.gguf`s stay in `farm/.models/` at several GB each; delete the ones you're 
 The name is the served **id**, the alias a chat binds to, not a label bolted on top. The seat gate's `GET /v1/models`
 also gives the engine's default name, `assistant`, a display `name`: the model behind it (*Qwen3.6 35B-A3B · NVFP4*, or
 the GGUF's name), which Open WebUI's menu shows. A name given here is shown as given, in Open WebUI and in LOL Vibe's
-chip (`snapshot.js` `gateNames`, MODEL_NAMES_PLAN, the owner's yes of 2026-12-14; *not released yet*: farm-v0.0.63
-names every id, so there Open WebUI shows *gemma4:26b* for a model renamed *tutor*). Set it in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name users see**
+chip (`snapshot.js` `gateNames`, MODEL_NAMES_PLAN, the owner's yes of 2026-12-14; since farm-v0.0.64: farm-v0.0.63
+named every id, so there Open WebUI showed *gemma4:26b* for a model renamed *tutor*). Set it in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name users see**
 (`llamacpp.alias`, `vllm.alias`; on vLLM only the proxy restarts, vLLM keeps running); on Ollama, the
 **Rename** button on each model row (`models[].alias`). `modelAlias` is config-file only. While llama.cpp
 or vLLM serves, the Ollama default's row has no Rename: a switch back gives it that engine's name, so it is
@@ -1156,7 +1156,7 @@ can run:
   tasks*) and, since 2026-11-09 (owner), **Gemma 4 26B** in Flint's place: on the farm's vLLM 0.33.0 (2026-11-06) it passed
   12/15 of the five tasks, level with Flint's 12–13, with pictures and a clear licence (Flint stays in vLLM's list, no longer
   proven), and on Ollama 0.33.0 it passed 14/15 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch
-  it). Since 2026-12-15 (*not released yet*), **Qwen4 35B-A3B**: 43/45 of the five tasks with LOL Vibe's eight skills on
+  it). Since farm-v0.0.64 (2026-12-15), **Qwen4 35B-A3B**: 43/45 of the five tasks with LOL Vibe's eight skills on
   Ollama 0.40.21, where Qwen3.6 passed 33/45 the day before (RESULTS, *Qwen4 on Ollama: the recipes' check*). No vLLM
   release serves it yet. It counts wherever the served model matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or
   a checkpoint's name on another engine), measured on Ollama only. The rule still picks Qwen3.6 on every card the capacity page
@@ -1258,7 +1258,7 @@ tokens, prefix-cache hits, tok/s **per person** while generating (generated toke
 inter-token-latency sum, so it means what llama.cpp's number means), **all together** (the generation
 counter over the window's wall clock) and, with a drafter, the share of draft tokens accepted. Its
 warnings are the KV pool against the declared seats and the Ollama model sharing the GPU — not the
-llama.cpp VRAM ones (a vLLM fills VRAM on purpose). On **Ollama** (*not released yet*, [OLLAMA_LOAD_SIGNALS_PLAN](../docs/plans/OLLAMA_LOAD_SIGNALS_PLAN.md)),
+llama.cpp VRAM ones (a vLLM fills VRAM on purpose). On **Ollama** (since farm-v0.0.64, [OLLAMA_LOAD_SIGNALS_PLAN](../docs/plans/OLLAMA_LOAD_SIGNALS_PLAN.md)),
 which has no `/metrics`, the seat gate measures it:
 - *Generating now* and *Waiting* come from the requests in flight against the slots;
 - tok/s while generating comes from a tap beside the reply's pipe. It counts the stream's text events (or reads its

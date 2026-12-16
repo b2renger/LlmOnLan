@@ -3,11 +3,13 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-10) — released: client `v0.2.28` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.63`
+## Build status (2026-12-16) — released: client `v0.2.28` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.64`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release (client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
+> `origin/main` = the last release: Farm app farm-v0.0.64, 2026-12-16 17:00, cut by day by the session on the owner's
+> "commit tag release a new version so that I can test basalt"; it carries the client's work since v0.2.28 too, which a
+> client gets only at the client's own tag (`git log v0.2.28..main -- shell`). Before it, client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
 > session on the owner's "yes release" and "let build all these and then cut the new releases"; client v0.2.27 and Farm
 > app farm-v0.0.62, 2026-12-08 09:48, cut by the session on the owner's "1 yes cut it, 2 yes cut it I install"; Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
@@ -16,7 +18,8 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main` since, not released** (`git log origin/main..main`; sessions n° 32, 2026-12-11, and n° 33, 2026-12-14, by day):
+**The client since v0.2.28, not released** (`git log v0.2.28..main -- shell`; sessions n° 32, 2026-12-11, and n° 33,
+2026-12-14, by day; v0.2.29 waits on HUMAN_TESTS T13):
 - **three.js r187 in a LOL Vibe page, and the `threejs` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)
   step 2): r187 vendored unmodified in `shell/assets/three-r187` (2.35 MB: r187 has no minified build), copied by the
   Preview into a project's `vendor/three/` the first time its page asks (missing files only, never through a link), so
@@ -34,36 +37,38 @@
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
   **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
+**Farm app farm-v0.0.64** (2026-12-16, by day, on the owner's go of 16:58: *"commit tag release a new version so that I
+can test basalt"*; `npm run release:patch` in `farm-app/`, `75f76e9`, tag 17:00, only that tag went). Its farm code is
+the test build 0.0.63+n35.3's (`git diff 3d9350c farm-v0.0.64 -- farm farm-app`: the version only). Before the tag:
+farm 333 on Node 26 and on Electron's Node, the Farm app's tests, `farm-refresh.real.js` and `window.real.js` on the
+packed build. CI green at 17:05, 10 files as for farm-v0.0.63, a prerelease. T14 was not run before it: the owner
+tests on the release.
 - **Farm: speed, busy and waiting on the Ollama engine** (session n° 33, plans ▸ 3. Later D-F2,
   [OLLAMA_LOAD_SIGNALS_PLAN](../plans/OLLAMA_LOAD_SIGNALS_PLAN.md)). The seat gate measures what Ollama's missing
   `/metrics` would give: LOL Vibe's strip shows the speed, the connection pill the waiting count, the panel its
-  Performance. Ships with the next Farm app; the client is unchanged. With it: `lol up`'s banner names 127.0.0.1 on a
+  Performance. In farm-v0.0.64; the client is unchanged. With it: `lol up`'s banner names 127.0.0.1 on a
   private farm (it named a LAN address). Night n° 34 fixed its speed on replies that end in a tool call (the coding
   agent's): Ollama sends the call in one event at the end, and the meter timed only the text before it (576 tok/s on
   the strip for a model at about 90).
 - **Farm: a name the operator gave shows in Open WebUI's menu again** (session n° 33, [MODEL_NAMES_PLAN](../plans/MODEL_NAMES_PLAN.md),
   the owner's yes 2026-12-14): the seat gate names only the default `assistant` with the model behind it. Farm 329/0 on
-  the Farm app's Node; on a scratch farm `assistant` got its model's name and *Studio Assistant* none. Ships with the
-  next Farm app.
+  the Farm app's Node; on a scratch farm `assistant` got its model's name and *Studio Assistant* none. In
+  farm-v0.0.64.
 - **Farm: Qwen4 in the capacity catalog and among LOL Vibe's proven models** (night n° 34,
   [QWEN4_RECIPES_PLAN](../plans/QWEN4_RECIPES_PLAN.md) step 2). Measured on Ollama 0.40.21: the coding agent 43/45 with
   the eight skills (Qwen3.6 33/45). The capacity page's picks are unchanged on all six cards; a farm whose served model
   matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or a checkpoint's name on another engine) now counts as proven
-  for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 330/0 on both Nodes. Ships with the next Farm app.
+  for the LOL Vibe preset. No vLLM release serves Qwen4 yet. Farm 330/0 on both Nodes. In farm-v0.0.64.
 - **Farm: Basalt as an engine, NVIDIA Blackwell only** (session n° 35, 2026-12-16; BASALT_ENGINE_PLAN phase 1, the
   owner's yes the same day).
   - `external.basalt` makes the farm start, wait for and stop Basalt in the external slot, said to run only on
     Blackwell, in the panel.
   - Its privacy conditions are tested (privacy.md); farm 333 on Node 26 and on the Farm app's Electron Node.
   - Measured on the RTX PRO 6000: RESULTS ▸ *Basalt on the RTX PRO 6000*.
-  - In farm-v0.0.64 (the owner: *"In farm-v0.0.64"*); T14 is remade with a Basalt step.
-- **These farm items go out as farm-v0.0.64** (the owner's *"1 yes"*, 2026-12-15 08:38).
-  - The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
-    finding in them; its M2, a community fine-tune counted as proven, is filed.
-  - The test build `0.0.63+n35.3` (`farm-app/dist`, Basalt inside with its GPU reserve and its health fix, built from
-    `3d9350c`) is checked; HUMAN_TESTS T14 waits for the owner.
-  - The freeze line: `git diff 3d9350c HEAD -- farm farm-app` stays empty until the tag.
-  - The release commit changes every *not released yet* about them.
+  - In farm-v0.0.64 (the owner: *"In farm-v0.0.64"*). A farm serves it only once a session or a developer writes its
+    `external.basalt` block (phase 2 puts that in the panel); T14 step 4.
+- The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
+  finding in these farm items; its M2, a community fine-tune counted as proven, is filed (PROVEN_NAMES_PLAN, now due).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

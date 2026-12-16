@@ -6,8 +6,8 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.28** and Farm app **farm-v0.0.63** (2026-12-10; the PRO 6000 runs farm-v0.0.63 since your
-install that morning). **Under test:** v0.2.28, the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32), and the next Farm app as the test build 0.0.63+n35.3, with Basalt (T14). Write what
+**Released:** client **v0.2.28** (2026-12-10) and Farm app **farm-v0.0.64** (2026-12-16; the PRO 6000 had the test build
+0.0.63+n35.3 installed that afternoon, the same farm code). **Under test:** v0.2.28, the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32), and farm-v0.0.64, with Basalt (T14). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -25,14 +25,14 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 The next Farm app on the PRO 6000: your model's name in Open WebUI, Qwen4 on the capacity page, Basalt (15 min, the test build 0.0.63+n35.3)
+### T14 Farm app farm-v0.0.64 on the PRO 6000: your model's name in Open WebUI, Qwen4 on the capacity page, Basalt (15 min)
 *Needs:*
-- **The test build:** run `C:\Users\ateliernum\Documents\code\LlmOnLan\farm-app\dist\LlmOnLan-Farm-Setup-0.0.63+n35.3.exe`
-  (114 MB, unsigned: *More info ▸ Run anyway*) on the PRO 6000, at a quiet moment.
-  - It installs over farm-v0.0.63 and keeps the farm's settings and models.
-  - The farm stops while it installs, then starts again; vLLM is back in about 2 minutes.
-  - Afterwards the Farm app's window says *v0.0.63+n35.3* (the panel shows no version).
-  - Do not install 0.0.63+n35 or 0.0.63+n35.2: the first has no Basalt, the second lacks two of its fixes.
+- **farm-v0.0.64** on the PRO 6000, at a quiet moment: the Farm app offers the update, or
+  `LlmOnLan-Farm-Setup-0.0.64.exe` from the release page (unsigned: *More info ▸ Run anyway*).
+  - The PRO 6000 has had the test build 0.0.63+n35.3 since 2026-12-16 afternoon: the same farm code, so the steps can
+    run on it too; the update changes only the version the window shows.
+  - It keeps the farm's settings and models. The farm stops while it installs, then starts again; vLLM is back in
+    about 2 minutes.
 - **A laptop** with LlmOnLan v0.2.28.
 - **For step 4 only:** Basalt set up on the PRO 6000 by a session, on your yes (the question of 2026-12-16): its
   release and its 62 GB Qwen4 model in `F:\LlmOnLan\basalt`, and its block in the farm's config. Until you click

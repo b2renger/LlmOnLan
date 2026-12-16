@@ -9,7 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-16 (16:34–16:42, session n° 35, by day) — Basalt after the advisor's check; the test build 0.0.63+n35.3
+## 2026-12-16 (16:58–17:07, by day) — Release Farm app farm-v0.0.64; Basalt's files on F:
+
+On the owner's go of 16:58: *"ok I want you to commit tag release a new version so that I can test basalt"*.
+- **Found first:** the PRO 6000 had the test build 0.0.63+n35.3 installed (the owner, after 16:43), and its farm was
+  stopped by `lol down` at 16:57:43, 27 s after its vLLM was ready, before the owner's message and before any check of
+  this session. Not restarted by the session.
+- **Before the tag**, on the packed build of `3d9350c` (the farm code the tag ships; only the version differs):
+  - `farm-refresh.real.js` over the installed farm (read only): 740 files, 0 new or changed (it already held n35.3),
+    config, ids and venv kept, `lol --help` runs;
+  - `window.real.js`: the welcome screen alone on Electron 45.7.0;
+  - farm 333 on both Nodes and the Farm app's tests (16:40).
+  - Not run: the client's release check with the Farm app's farm as `--farm2` (release.md); T14.
+- **The tag:** `npm run release:patch` in `farm-app/` (`75f76e9 release: farm-v0.0.64`, 17:00:45); only that tag went.
+  **CI** green at 17:05 (Windows, macOS arm64, Linux arm64): 10 files as for farm-v0.0.63, a prerelease; `farm.yml`
+  names `LlmOnLan-Farm-Setup-0.0.64.exe`.
+- **Basalt's files for T14 step 4**, copied (not moved) from this session's scratch folder:
+  - `F:\LlmOnLan\basalt\basalt-v0.8.0-windows-x64` (294 MB). Its launcher finds Python by a relative path
+    (`.venv/Scripts/python.exe`; the venv's `home` is uv's own Python), and `basalt serve --help` ran from F:.
+  - `F:\LlmOnLan\basalt\models\Qwen4-35B-A3B-MXFP8.basalt` (61,871,688,510 bytes), byte-identical to the checked
+    original (`cmp`).
+  - The live config's `external.basalt` block (enabled false, 48 seats at 64k, `presencePenalty` 1.5) was checked
+    against the installed farm's schema but **not written**: the permission check refused editing the farm's
+    config. The config's backup is in the session's scratch folder; the file is unchanged.
+- **Docs:** CLAUDE.md, status.md, farm.md, the farm and Farm app READMEs, GETTING_STARTED, the plans, T14 on the
+  release.
+ — Basalt after the advisor's check; the test build 0.0.63+n35.3
 
 - **Fixed** (`3d9350c`):
   - The health tick marked the farm unhealthy while a panel switch loaded Basalt (its health says *loading*): it
