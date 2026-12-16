@@ -2684,6 +2684,13 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     assert.ok(!a.includes('--api-key'), 'never the key itself, which every process can read on a command line');
     assert.equal(val('--totals-file'), 'none', 'no request counts on disk');
     for (const f of ['--debug', '--request-lines', '--conversation-cache-dir', '--conversation-cache-disk-mib']) assert.ok(!a.includes(f), `never ${f}`);
+    // Behind LiteLLM every request looks local to Basalt, which then reads any path or URL a request names as an image
+    // or a document: a laptop's /v1/responses `file_url` had the model quote a file of the farm's disk (2026-12-16).
+    for (const ex of [c.external, { ...c.external, vision: false }]) {
+        const args = b.basaltArgs(ex, 'k');
+        assert.ok(args.includes('--image-remote-only'), `every request is treated as remote (vision ${ex.vision})`);
+        for (const f of ['--image-dir', '--image-url-host']) assert.ok(!args.includes(f), `no file or web source opened: ${f}`);
+    }
     assert.equal(val('--max-running'), '48', "the gate's seats, never Basalt's default of one request at a time");
     assert.equal(b.basaltArgs({ ...c.external, parallel: 200 }, 'k')[a.indexOf('--max-running') + 1], '64', 'Basalt runs 64 at most');
     assert.deepEqual([val('--max-context'), val('--kv'), val('--ple-io'), val('--alias'), val('--health-loading'), val('--vision')], ['65536', 'int8', 'ram', 'assistant', '503', 'dynamic']);

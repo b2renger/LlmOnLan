@@ -60,6 +60,12 @@ function basaltArgs(ex, keyFile, { reserveMib = 0 } = {}) {
         '--max-context', String(ex.contextLength),
         '--kv', b.kv,
         '--ple-io', b.pleIo || 'ram',
+        // Every request reaches Basalt through LiteLLM on this computer, so Basalt takes each one for this computer's
+        // own and lets it name any file or web address as an image or a document (its docs/configuration/image-sources.md:
+        // "LiteLLM and similar ... makes them look local. Set --image-remote-only there"). Without it, a laptop's
+        // /v1/responses with `file_url` set to a path had the model quote that file (2026-12-16, farm-v0.0.64).
+        // With it, a request carries its pictures and documents inline (data: URLs), as Open WebUI and LOL Vibe send them.
+        '--image-remote-only',
     ];
     if (ex.vision) a.push('--vision', 'dynamic');
     if (reserveMib > 0) a.push('--vram-reserve-mib', String(Math.round(reserveMib)));

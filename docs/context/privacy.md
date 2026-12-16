@@ -79,7 +79,13 @@
     - it uses an `api-key` that only the farm holds, which no client and no panel shows;
     - `totals-file` is `none` (no request counts on disk);
     - `debug` is off (no text in its log);
-    - no `conversation-cache-dir` (no conversation on disk).
+    - no `conversation-cache-dir` (no conversation on disk);
+    - `image-remote-only` (*not released yet*; since 2026-12-16 21:33 in `main`): every request is treated as
+      another computer's, so a picture or a document must travel inside it (a `data:` URL), never as a path or a web
+      address Basalt would read itself. LiteLLM forwards every request from this computer, and Basalt lets this
+      computer's requests read any file it can. farm-v0.0.64 lacked it: a request to `/v1/responses` naming a file by
+      its path had the model quote that file (a marker file of the session's, 2026-12-16 21:30). The live farm went
+      back to vLLM at 21:32 until a build with the flag is installed.
   - These are held by the farm's own command, the same at every start (`basalt.js` `basaltArgs`, its test in
     `farm/test/run.js`), and the key is in no snapshot a client receives and no panel line (tested).
   - Seen on 2026-12-16: Basalt listened on `127.0.0.1` only. The farm does not re-check its sockets at each start,

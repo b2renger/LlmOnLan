@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-16 (21:27–21:35, session n° 36, by evening) — Basalt read any file a request named: fixed, the live farm back on vLLM
+
+- **Found** (the advisor's read of Basalt's `docs/configuration/image-sources.md`, then a probe): Basalt lets a request
+  from this computer name any file it can read, or any web address, as a picture or a document; LiteLLM forwards
+  every laptop's request from this computer (Basalt's docs: *"LiteLLM and similar ... makes them look local. Set
+  `--image-remote-only` there"*).
+- **Proved on the live farm** (farm-v0.0.64, Basalt, no password), through the gate on 4000, with a marker file of the
+  session's in its scratch folder: `/v1/responses` with `input_file.file_url` set to the file's path, and again to its
+  `file:` URL: **the reply quoted the marker** (200). `/v1/messages` with a `url` document and chat completions with a
+  `file:` image were refused, only because vision was off; a path as `file_data` was refused (not base64).
+- **Contained at 21:32:28:** the live farm switched to vLLM through the panel's route (`POST /lol/admin/backend`,
+  the farm's token read inside the script); serving Qwen3.6 again at 21:33:34.
+- **Fixed in `main`:** `basaltArgs` always passes `--image-remote-only` (in v0.8.0's `serve --help`): pictures and
+  documents must come inline. Test: present with vision on and off, and no `--image-dir` or `--image-url-host`.
+  Farm 333 on Node 26. privacy.md's Basalt conditions say it.
+
 ## 2026-12-16 (16:58–17:07, by day) — Release Farm app farm-v0.0.64; Basalt's files on F:
 
 On the owner's go of 16:58: *"ok I want you to commit tag release a new version so that I can test basalt"*.

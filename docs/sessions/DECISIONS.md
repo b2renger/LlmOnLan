@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-16, the chat (21:27), session n° 36 starts by evening.** *"Check all this and fix up things with the new
+  basalt inference engine, run tests etc and fix. Yes you can close the farm, restart it, open a client click and run
+  test on it. I think we could have very interesting new things for a release tomorrow morning. You can start now and
+  run through"*: the Farm app may be closed, restarted and tested with a client tonight; a release is the owner's
+  intent for the morning (a test build and RELEASE READY, the tag on the owner's go).
 - **2026-12-16, the chat (16:58), the Farm app release.** *"ok I want you to commit tag release a new version so that I
   can test basalt"*: farm-v0.0.64 tagged at 17:00, before T14 (the owner tests on the release); the "ok" answered the
   setup question, and Basalt's block was written at 17:50 on the owner's permission.
