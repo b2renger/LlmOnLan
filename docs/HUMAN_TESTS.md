@@ -34,9 +34,9 @@ did not load. T11's last line holds now.
   - It keeps the farm's settings and models. The farm stops while it installs, then starts again; vLLM is back in
     about 2 minutes.
 - **A laptop** with LlmOnLan v0.2.28.
-- **For step 4 only:** Basalt set up on the PRO 6000 by a session, on your yes (the question of 2026-12-16): its
-  release and its 62 GB Qwen4 model in `F:\LlmOnLan\basalt`, and its block in the farm's config. Until you click
-  **Serve** in step 4, the farm keeps serving vLLM.
+- **For step 4:** Basalt is set up on the PRO 6000 (2026-12-16, 17:50): its release and its 62 GB Qwen4 model in
+  `F:\LlmOnLan\basalt`, its block in the farm's config, switched off. Until you click **Serve** in step 4, the farm
+  keeps serving vLLM.
 
 1. The panel ▸ **Access** ▸ **Name users see**: type `Atelier`, then **Apply changes** (a few seconds; vLLM keeps
    running).
@@ -48,7 +48,7 @@ did not load. T11's last line holds now.
 2. Put the name back: type `assistant`, **Apply changes**. Open WebUI restarts again, and the picker shows
    *Qwen3.6 35B-A3B · NVFP4*. An empty field changes nothing.
 3. **Plan capacity ↗** (top of the panel): the table has a row **Qwen4-35B-A3B** (*57B · 3.0B active*).
-4. **Basalt** (only once it is set up).
+4. **Basalt.**
    - The panel's section **Basalt** says: *"Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO
      Blackwell, DGX Spark). This computer's NVIDIA RTX PRO 6000 Blackwell Workstation Edition (compute capability 12.0)
      is one."*

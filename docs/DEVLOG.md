@@ -30,8 +30,11 @@ On the owner's go of 16:58: *"ok I want you to commit tag release a new version 
   - `F:\LlmOnLan\basalt\models\Qwen4-35B-A3B-MXFP8.basalt` (61,871,688,510 bytes), byte-identical to the checked
     original (`cmp`).
   - The live config's `external.basalt` block (enabled false, 48 seats at 64k, `presencePenalty` 1.5) was checked
-    against the installed farm's schema but **not written**: the permission check refused editing the farm's
-    config. The config's backup is in the session's scratch folder; the file is unchanged.
+    against the installed farm's schema but **not written** at first: the permission check refused editing the
+    farm's config.
+  - **Written at 17:50** on the owner's permission for that command, the Farm app still closed: the schema passes,
+    the engine stays vLLM, the program and the model are found. Against the backup (session scratch folder), `external`
+    is the only key added, nothing else changed.
 - **Docs:** CLAUDE.md, status.md, farm.md, the farm and Farm app READMEs, GETTING_STARTED, the plans, T14 on the
   release.
  — Basalt after the advisor's check; the test build 0.0.63+n35.3
