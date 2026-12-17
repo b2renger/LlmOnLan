@@ -21,6 +21,10 @@ it went to). A note with no answer is still open.
   the note, so the call was cut mid-string; Open WebUI's follow-up then held 66,850 tokens and Basalt refused it
   (*"requests are never truncated"*, the farm's log 21:20:58; again 21:22, 66,860; at 21:13 a 100,559-token request).
   The fix is the window: 512k by default (DECISIONS 21:17), waiting on the owner's go to restart the Farm app.
+  → 2026-12-16 (session n° 36, 21:27–22:13): the farm's config has pictures on and 524,288 tokens a person (vLLM stays
+  the engine). Measured on the fixed code: a picture read, a 492k-token document answered, 48 people pass at 512k.
+  Found on the way: farm-v0.0.64's Basalt let a request read a file of the PRO 6000; the farm went back to vLLM, and
+  the test build 0.0.64+n36 fixes it (HUMAN_TESTS T14). Still open: the owner's T14 on that build.
 - 2026-11-17, **the class of 30 students**, PRO 6000 (farm-v0.0.54, vLLM) and one open Spark in the room, client
   v0.2.18: very few students got Open WebUI working. Their laptops saw the PRO 6000, but the Open WebUI tab said
   *"Could not start the chat — Open WebUI keeps exiting (code 1)"*, Retry did not help (a Mac's screen and `boot.log`).

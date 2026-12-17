@@ -11,6 +11,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-17, default taken (02:00), n° 36's three questions, no answer:** Basalt's window in class stays 524,288;
+  BASALT_SETTINGS_PLAN is not built (the config file stays the only way); LOL Vibe and the coding agent stay at 256k.
 - **2026-12-16, the chat (21:27), session n° 36 starts by evening.** *"Check all this and fix up things with the new
   basalt inference engine, run tests etc and fix. Yes you can close the farm, restart it, open a client click and run
   test on it. I think we could have very interesting new things for a release tomorrow morning. You can start now and
