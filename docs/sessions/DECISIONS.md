@@ -11,6 +11,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-17, the chat (16:05), Basalt on the DGX Spark.** *"I want you to build the spark version so I can test"*:
+  [BASALT_SPARK_PLAN](../plans/BASALT_SPARK_PLAN.md) approved. Its questions 2 and 3 unanswered, so the session takes
+  the plan's recommendations: the 4-bit pack on the Spark, and the Spark step is the owner's test.
+- **2026-12-17, the chat (13:35).** *"Why basalt is not available on the dgx spark when I run 0.65. I would like for it
+  to be available"*: BASALT_SPARK_PLAN written.
+- **2026-12-17, the chat (09:36).** *"I want you to publish the farm 65 and the client 29"*: both released that morning.
 - **2026-12-17, default taken (02:00), n° 36's three questions, no answer:** Basalt's window in class stays 524,288;
   BASALT_SETTINGS_PLAN is not built (the config file stays the only way); LOL Vibe and the coding agent stay at 256k.
 - **2026-12-16, the chat (21:27), session n° 36 starts by evening.** *"Check all this and fix up things with the new

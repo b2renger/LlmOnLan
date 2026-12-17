@@ -1,6 +1,7 @@
 # Basalt on the DGX Spark, set up from the panel
 
-Status: written 2026-12-17 (by day) on the owner's ask, waiting on the owner's yes.
+Status: approved by the owner, 2026-12-17 (16:05: *"I want you to build the spark version so I can test"*). Questions 2
+and 3 unanswered: the 4-bit pack on the Spark, and the Spark step is the owner's test.
 
 **The owner, 2026-12-17 13:35:** *"Why basalt is not available on the dgx spark when I run 0.65. I would like for it to be
 available"*.

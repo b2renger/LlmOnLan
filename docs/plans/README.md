@@ -50,6 +50,10 @@ file stays the whole list.
 
 ## 1. Now
 
+0. **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (approved 2026-12-17
+   16:05, *"I want you to build the spark version so I can test"*): a Set up Basalt job, a shared-memory reserve floor,
+   the 4-bit pack on the Spark; the owner tests on spark-2cb5. **M**, farm only.
+
 **The order since 2026-12-14 11:48** (the owner: *"We need to focus on the chat and the purely digital part (owui,
 lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to it."*; DECISIONS):
 1. **Qwen4: test it and adapt the recipes to it: [QWEN4_RECIPES_PLAN](QWEN4_RECIPES_PLAN.md)** (below, *2. Next* ▸ Qwen4;
@@ -864,10 +868,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (2026-12-17, on the
-  owner's ask). Today Basalt appears only where a config block was written by hand (the PRO 6000); Basalt ships a
-  Spark build. A Set up Basalt job (release, Python side, a pack chosen for the card), a shared-memory reserve floor,
-  tested on spark-2cb5. **M**, farm only. Three questions in the plan.
 - **[BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md): Basalt's window (to 1M), seats and pictures from the panel**
   (2026-12-16, n° 36, from the owner's 21:17 direction). Today they are set in the config file only, and the panel
   refuses a change for an external engine. **S–M**, farm only; LOL Vibe's and the agent's 256k stay a client question.
