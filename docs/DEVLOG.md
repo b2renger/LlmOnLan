@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (02:00–02:27, night n° 37) — Qwen4 on vLLM 0.36.0rc0: served, then refused at every chat without remote code
+
+- **The watch** ([TOOL_UPDATES_2026-12-17](research/TOOL_UPDATES_2026-12-17.md)): no 0.36.0; rc0's tag is commit
+  `86057816`, whose `registry.py` maps `Qwen4MoeForConditionalGeneration`.
+- **The trial root** `~/lol-vllm-036rc0` (the owner's 13:13 yes (3)): `vllm[audio]==0.36.0rc0` from that commit's wheel
+  index, torch 2.14.0+cu132, Python 3.12.14, installed 02:03–02:04. Never `~/lol-vllm`.
+- **The Farm app closed at 02:04:47** (the night rule); the GPU at 1.4 GB.
+- **First start: refused** in 16 s, *"vllm: error: unrecognized arguments: --mamba-cache-mode align"*. rc0 has no such
+  flag (its `serve --help=all`: Mamba prefix caching goes through checkpoints, `--enable-mamba-shared-prefix-checkpoint`).
+  **The farm passes it for Qwen3.6 and Nemotron (`config.js` `QWEN36_ARGS`, `NEMOTRON_ARGS`): a farm on vLLM 0.36 would
+  fail to start them as they are.**
+- **Second start, without it:** Qwen4 FP8 (`~/lol-models-scratch/qwen4-35b-a3b-fp8`) served at 02:19:57, without
+  `--trust-remote-code`, with the recipe's flags (the `qwen4` parsers, MTP 3 with the NVFP4 draft head), the FP8 cache,
+  prefix caching and prefetch, `--max-model-len 524288`, 40 GiB for the cache.
+  - Weights 37.78 GiB, loaded in 22.6 s; DeepGEMM on; a warning that this GPU *"does not have native support for FP4
+    computation"*, so the NVFP4 draft head runs through Marlin.
+  - **GPU KV cache 3,250,191 tokens; at most 6.2 conversations of 524,288 at once** (Basalt: 7.6M elastic).
+- **Every chat refused** (400, straight to vLLM as through the farm), *"The qwen4 tokenizer mode requires native chat
+  encoding"*, with or without `chat_template_kwargs`, `reasoning_effort` `none` too. `vllm/renderers/qwen4.py:93`
+  refuses a tokenizer whose `apply_chat_template` is the Hugging Face base one: Qwen4's own lives in the checkpoint's
+  Python files, which load only with `--trust-remote-code` (transformers 5.27.1 has none; #71879 open).
+- **Stopped there:** DECISIONS (default taken 2026-12-07): *"the trial tries without the flag, and stops there if vLLM
+  refuses it"*. The NVFP4 checkpoints carry the same tokenizer.
+
 ## 2026-12-16 (21:49–22:08, session n° 36) — The agent and skills with the penalty; one long sender; 1M; the test build 0.0.64+n36
 
 - **The coding agent** with `presencePenalty` 1.5: 42/45 (`t3-tests` ×2, `t5-tdd` ×1, ordinary wrong answers), median
