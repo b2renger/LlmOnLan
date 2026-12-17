@@ -864,6 +864,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (2026-12-17, on the
+  owner's ask). Today Basalt appears only where a config block was written by hand (the PRO 6000); Basalt ships a
+  Spark build. A Set up Basalt job (release, Python side, a pack chosen for the card), a shared-memory reserve floor,
+  tested on spark-2cb5. **M**, farm only. Three questions in the plan.
 - **[BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md): Basalt's window (to 1M), seats and pictures from the panel**
   (2026-12-16, n° 36, from the owner's 21:17 direction). Today they are set in the config file only, and the panel
   refuses a change for an external engine. **S–M**, farm only; LOL Vibe's and the agent's 256k stay a client question.
