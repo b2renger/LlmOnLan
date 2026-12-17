@@ -2750,13 +2750,19 @@ measurement only). Served with `trial_serve.sh` on 8190, behind a scratch farm (
 | 4 people | 208 tok/s each | — |
 | 48 / 64 people, 3.2k-token chats at once | p95 1.1 s / 1.5 s, p10 45.2 / 35.6: **64 pass** | — |
 | 8k conversations, the bench's reply length: 30 / 48 / 64 people | p95 1.6 / 2.6 / 3.4 s, p10 66.7 / 47.4 / 36.8: **64 pass** | 30: p95 1.7 s, p10 62 · 64: p95 3.4 s, p10 35 |
-| ~40k conversations, 30 / 48 people | p95 **4.7 s** / 5.3 s, p10 32.2 / 25.2: **30 pass** | ~50k, 30: p95 3.2 s, p10 35.7 (11-18); 3.3 s, 28 (J14) |
+| ~40k conversations, 30 / 48 people | 30: p95 **3.2–3.4 s**, p10 36–38 in three runs (a first run 4.7 s); 48: p95 5.3 s, p10 24–25: **30 pass** | ~50k, 30: p95 3.2 s, p10 35.7 (11-18); 3.3 s, 28 (J14) |
 | The coding agent, five tasks × 9 | **35/45** | 33/45 (2026-12-14) |
+| The skills' benches t12–t24 × 3 | **38/39** | — (Basalt with Qwen4: 39/39) |
 
 - **`--natural` with Qwen3.6:** the 8k rows averaged 9.8 tokens a reply, so a rate over 5 tokens is overhead
   (decode p10 7.7 tok/s). The rows above use the bench's reply length, as production's column did. n° 36's Basalt
   rows were `--natural`, with Qwen4 answering about 83 tokens.
 - **What it says for the farm's vLLM bump:**
   - Dropping `--mamba-cache-mode` is needed (plans ▸ 1, item 7).
-  - rc0 is as fast as 0.33.0 at 64k, and faster for one person.
-  - First tokens on long follow-ups are slower (4.7 s against 3.2–3.3 s at 30 people, ~40–50k).
+  - rc0 is as fast as 0.33.0 at 64k, and faster for one person; long follow-ups the same.
+  - **The ~40k row, four runs:** the first after the server's start gave p95 4.7 s; the next three 3.27 and 3.36 s with
+    `--enable-mamba-shared-prefix-checkpoint` (rc0's own option for Mamba prefixes) and 3.23 s without it, from a fresh
+    start each way. So the option changes nothing measurable here. Why the first run was slower is not proven: vLLM said
+    FlashInfer's precompiled kernels were missing, so it compiles them as each shape first appears.
+  - One request of 60 in one of those runs was cut by LiteLLM's repeated-chunk guard: the bench's forced length
+    (`ignore_eos`) makes the model write past its end, as in earlier forced-length rows.
