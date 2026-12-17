@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (03:44–03:52, night n° 37) — Basalt at a farm's start with the live plugins: 48 pass
+
+- **Why** (the advisor's read before calling the night done): T14 lets the owner leave Basalt serving, and the next
+  Farm app start then boots on it with the plugins' reserve. n° 35–36 measured Basalt with the plugins off.
+- **The Farm app closed at 03:47:06** (the night rule). A scratch farm from `main` (gate 4880, Basalt 8782, the same
+  pack, 48 seats, 524,288, vision) with document reading (8897), document search (8896) and the SVG tracer (8898)
+  on, as the live config resolves them.
+  - The tracer refused to start without downloading (*"it needs vLLM, installed from the panel's vLLM section
+    first"*: the scratch root has none), so it never touched production's root.
+  - A 10 GiB CUDA allocation from the rc0 trial venv (WSL PID 401) held its share while the benches ran, then was
+    stopped by its PID.
+- **Basalt:** `--vram-reserve-mib 20480`; 48 seats granted; every expert on the card; pool 5.85M, 4.61M live with the
+  10 GiB held; no preemption.
+- **48 people pass** on 8k conversations (p95 3.3 s, p10 38.8); the 492k document's fact in 22.1 s (RESULTS).
+- **The Farm app started again at 03:51:46.**
+
 ## 2026-12-17 (03:03–03:29, night n° 37) — The skills on rc0; the ~40k row four times; the harness; the farm back
 
 - **The skills' benches t12–t24 × 3** on Qwen3.6 / rc0: 38/39.

@@ -2766,3 +2766,23 @@ measurement only). Served with `trial_serve.sh` on 8190, behind a scratch farm (
     FlashInfer's precompiled kernels were missing, so it compiles them as each shape first appears.
   - One request of 60 in one of those runs was cut by LiteLLM's repeated-chunk guard: the bench's forced length
     (`ignore_eos`) makes the model write past its end, as in earlier forced-length rows.
+
+## Basalt started the way the live farm would boot on it (night n° 37, 2026-12-17 03:47–03:51)
+
+The case T14 opens: an operator leaves Basalt serving, and the Farm app starts again on it. The scratch farm from `main`
+had the live farm's plugins on:
+- document search ran, and was up before Basalt;
+- document reading ran, with nothing loaded in Ollama: its 9 GiB were kept free;
+- the SVG tracer was on but could not start (no vLLM at the scratch root). A 10 GiB CUDA allocation held its share once
+  Basalt was up, as its vLLM would.
+
+So Basalt started with `--vram-reserve-mib 20480` (9 + 10 + 1; document search already running).
+
+| Check | Started with the plugins' reserve | n° 36, plugins off (1 GB kept) |
+|---|---|---|
+| Seats granted, experts on the card | **48 of 48, 10,240 of 10,240** | 48, all |
+| Pool ceiling | 5,848,832 tokens; 4,607,232 live once the 10 GiB was held | 7,646,208 |
+| 30 / 48 people, 8k conversations (`--natural`) | p95 2.1 / 3.3 s, p10 53.8 / 38.8: **48 pass** | 2.1 / 3.3 s, 53.9 / 42.3 |
+| A 492,395-token document's fact | found, first token **22.1 s** | 21.4 s |
+
+No preemption. So a farm that restarts on Basalt serves the class as one switched from the panel does.
