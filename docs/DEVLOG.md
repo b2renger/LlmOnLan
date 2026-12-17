@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (03:03–03:29, night n° 37) — The skills on rc0; the ~40k row four times; the harness; the farm back
+
+- **The skills' benches t12–t24 × 3** on Qwen3.6 / rc0: 38/39.
+- **The ~40k row again,** each from a fresh vLLM start: with `--enable-mamba-shared-prefix-checkpoint` p95 3.27 s (one
+  reply cut by LiteLLM's repeated-chunk guard under the bench's forced length) and 3.36 s; without it 3.23 s. The first
+  run's 4.7 s (02:49) did not repeat: no regression, and the option measures nothing here.
+- **The client harness** (`node test/chat-harness/run.js`, a mock farm): 444 passed, 0 failed.
+- **The trial stopped** at 03:28 (`stop.sh` on the trial root; the scratch farm by `lol down`); in WSL only the NVFP4
+  download's `hf` left; the GPU at 1.4 GB. **The Farm app started at 03:28:37** (explorer.exe).
+
 ## 2026-12-17 (02:23–03:03, night n° 37) — Qwen3.6 on vLLM 0.36.0rc0 at production's settings; the suites
 
 - **Production's own arguments read from its log** (`~/lol-vllm/logs/vllm.log`, 12-16 22:11): vLLM 0.33.0, 64k, 40 GiB
@@ -16,7 +26,8 @@ commit so the history records that a feature was tested + documented before it w
   production's checkpoint folder read only (the trial root rc0's own), behind the scratch farm (gate 4780, 48 seats,
   `presencePenalty` 1.5). Thinking off checked first: 0.4 s, no reasoning.
 - **Rows** (RESULTS, vLLM 0.36.0rc0): one person 298 tok/s (production 254); 8k conversations 64 pass, as production;
-  ~40k conversations 30 pass, first token p95 4.7 s (production 3.2–3.3); the coding agent 35/45 (33/45 on 12-14).
+  ~40k conversations 30 pass (a first run's p95 4.7 s did not repeat: 03:15 entry); the coding agent 35/45 (33/45 on
+  12-14).
 - **A trap in the bench, not in vLLM:** with `--natural`, Qwen3.6's follow-up replies averaged 9.8 tokens, and
   their decode rate (p10 7.7) measured overhead. Rerun at the bench's reply length (`ignore_eos`).
 - **The same Marlin NVFP4 path in both:** production's 0.33.0 logs the same *"no native FP4"* warning (84 times) and
