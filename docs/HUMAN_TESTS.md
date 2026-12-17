@@ -6,9 +6,9 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** Farm app **farm-v0.0.65** (2026-12-17 09:36, the test build 0.0.64+n36's farm code) and client **v0.2.28**
-(2026-12-10); client **v0.2.29** (the test build 0.2.28+n33's code) tagged 2026-12-17 09:36, its installers building.
-**Under test:** farm-v0.0.65, Basalt safe with pictures and 512k (T14), and v0.2.29 (T13), both on the releases. Write what
+**Released:** client **v0.2.29** and Farm app **farm-v0.0.65** (2026-12-17; the code of the test builds 0.2.28+n33 and
+0.0.64+n36). **Under test:** v0.2.29 (T13) and farm-v0.0.65, Basalt safe with pictures and 512k (T14), both on the
+releases. Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -72,11 +72,10 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, the test build 0.2.28+n33)
-*Needs:* the test build: copy `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.28+n33-windows-x64.exe`
-(about 120 MB, unsigned: Windows may ask *More info ▸ Run anyway*) to your laptop, close LlmOnLan, run it. It installs
-over v0.2.28 (or 0.2.28+n32) and keeps your data folder; *About* says 0.2.28+n33; the next release installs over it by itself. Your
-farm; a phone or a second computer on the same network for step 3.
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29)
+*Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
+`LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
+folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
 1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
    **Preview**: the scene draws and turns when you drag. **Files ▾** now lists `vendor/three/` (three.js, put there by
    LlmOnLan the first time the Preview opened the page).

@@ -21,7 +21,10 @@ On the owner's go of 09:36: *"I want you to publish the farm 65 and the client 2
 - **The tags:** `npm run release:patch` in `shell/` (`fc48b1f release: v0.2.29`, 09:36:38), then in `farm-app/`
   (`1932002 release: farm-v0.0.65`, 09:36:46). Only those two tags went; `night` backed up.
 - **CI:** the Farm app's three builds green at 09:40, 10 files as for farm-v0.0.64, a prerelease; `farm.yml` names
-  `LlmOnLan-Farm-Setup-0.0.65.exe`. The client's six builds are running.
+  `LlmOnLan-Farm-Setup-0.0.65.exe`. **The client's six builds green at 10:19**: 27 files, the same names as v0.2.28;
+  `latest.yml` and `latest-mac.yml` 0.2.29; `/releases/latest` v0.2.29, its sidecar download redirecting to v0.2.29's;
+  `owui-sidecar-manifest.json` `{"owuiVersion":"0.14.0","bundleRev":"2"}` (unchanged). Docs for the client: CLAUDE.md,
+  status.md, client.md, HUMAN_TESTS, the plans (10:20).
 - **Docs:** farm.md, privacy.md, the farm README, status.md and the plans: farm-v0.0.65's items released. The gated
   jobs are now due: PROVEN_NAMES, dropping `--mamba-cache-mode`, the llama.cpp pin, and M1 once v0.2.29's installers are out.
 

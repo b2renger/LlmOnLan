@@ -3,13 +3,13 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-16) — released: client `v0.2.28` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.64`
+## Build status (2026-12-17) — released: client `v0.2.29` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.65`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release: Farm app farm-v0.0.64, 2026-12-16 17:00, cut by day by the session on the owner's
-> "commit tag release a new version so that I can test basalt"; it carries the client's work since v0.2.28 too, which a
-> client gets only at the client's own tag (`git log v0.2.28..main -- shell`). Before it, client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
+> `origin/main` = the last release: client v0.2.29 and Farm app farm-v0.0.65, 2026-12-17 09:36, cut by day by the
+> session on the owner's "I want you to publish the farm 65 and the client 29"; before them Farm app farm-v0.0.64,
+> 2026-12-16 17:00, on the owner's "commit tag release a new version so that I can test basalt"; client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
 > session on the owner's "yes release" and "let build all these and then cut the new releases"; client v0.2.27 and Farm
 > app farm-v0.0.62, 2026-12-08 09:48, cut by the session on the owner's "1 yes cut it, 2 yes cut it I install"; Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
 > before them v0.2.20, 2026-11-23, v0.2.19, 2026-11-18, v0.2.18 and Farm app farm-v0.0.54, 2026-11-16, and v0.2.17 and
@@ -18,8 +18,10 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**The client since v0.2.28, not released** (`git log v0.2.28..main -- shell`; sessions n° 32, 2026-12-11, and n° 33,
-2026-12-14, by day; v0.2.29 waits on HUMAN_TESTS T13):
+**Client v0.2.29** (2026-12-17 09:36, `fc48b1f`, on the owner's go; the test build 0.2.28+n33's code, the client's
+freeze diff from `68fc622` empty; CI green at 10:19: 27 files with v0.2.28's names, `latest.yml` 0.2.29, the sidecar
+manifest unchanged, 0.14.0 bundle 2; the release check of 2026-12-16 21:48 passed on that code). From sessions n° 32
+(2026-12-11) and n° 33 (2026-12-14), by day:
 - **three.js r187 in a LOL Vibe page, and the `threejs` skill** ([LOLVIBE_SKILLS_PLAN](../plans/LOLVIBE_SKILLS_PLAN.md)
   step 2): r187 vendored unmodified in `shell/assets/three-r187` (2.35 MB: r187 has no minified build), copied by the
   Preview into a project's `vendor/three/` the first time its page asks (missing files only, never through a link), so

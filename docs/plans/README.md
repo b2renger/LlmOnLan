@@ -60,8 +60,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    Vibe's label for Qwen4; its budget already comes from the farm, 32,768 a step), and step 3 on vLLM v0.36.0.
 2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
    Open WebUI's menu again. **S**. Farm. **Built by day 2026-12-14 (n° 33); released in farm-v0.0.64, 2026-12-16.**
-3. **Client v0.2.29** is tagged once the owner says T13 passed (*"1 yes"*); T13 has no board step.
-   **Right after the tag** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
+3. **Client v0.2.29: released 2026-12-17 09:36** (the owner's go; T13 runs on the release).
+   **Due now, the tag is out** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`), with the preload's
    comment (L2) and the Project panel's listeners (L4); then a test build for the client after v0.2.29.
 4. **Farm app farm-v0.0.64: released 2026-12-16 17:00** (the owner's go of 16:58, before T14: the owner tests on the

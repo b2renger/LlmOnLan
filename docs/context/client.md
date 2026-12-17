@@ -120,12 +120,12 @@
   and writes a compile error on the page with the source line it points at (a project's Preview has no console), and
   that library's noise, shapes, raymarching and colour functions inline, in blocks copied whole; no library, nothing
   from the internet;
-  `docs/spike/ide/pictures/shader-art-pages.js` renders its own code), and, *not released yet*, **threejs**
+  `docs/spike/ide/pictures/shader-art-pages.js` renders its own code), and, since v0.2.29, **threejs**
   (`assets/skills/threejs`, LOLVIBE_SKILLS_PLAN step 2, adapted from three.js's `docs/llms.txt` at r187 and CloudAI-X
   `threejs-fundamentals`, both MIT: a 3D page imports three.js r187 through an import map to `./vendor/three/`, never a
   CDN, with the five addons there; the agent never reads `vendor/three`; harness `k41` runs its first scene) and **slides**
   (`assets/skills/slides`, LlmOnLan's own: a deck in one `index.html`, 16:9 slides one at a time, arrows, click, F for full
-  screen, hidden notes, a print style one slide a page; harness `k42` runs its deck), and, *not released yet* (LOLVIBE_SKILLS_PLAN
+  screen, hidden notes, a print style one slide a page; harness `k42` runs its deck), and, since v0.2.29 (LOLVIBE_SKILLS_PLAN
   step 3, both LlmOnLan's own), **computer-box** (`assets/skills/computer-box`: a page, a three.js scene or a p5 sketch
   rewritten for a Computer Preview box in a second file, the page left as it was: r160's global `THREE`,
   `lol.orbit(camera)`, no `import`, no file, nothing from the internet; a reading reaches a scene through a Code box
@@ -176,7 +176,7 @@
   the bearer via `!!js` from `LOL_MCP_TOKEN` in the runtime env, never in the patch file) — the agent builds and runs
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
   the Preview's loopback server serves `/lol-agent.mjs` (the loop library, `assets/agent-page/`) and `/lol-farm.json`
-  (the farm's address and default model, never its password) — never on the LAN share; and, *not released yet*, the first
+  (the farm's address and default model, never its password) — never on the LAN share; and, since v0.2.29, the first
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
   bundle's own list, missing files only, never through a link; the page check, on the same server, may be the first to
