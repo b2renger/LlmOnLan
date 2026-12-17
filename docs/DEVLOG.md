@@ -28,8 +28,9 @@ commit so the history records that a feature was tested + documented before it w
   - Weights 37.78 GiB, loaded in 22.6 s; DeepGEMM on; a warning that this GPU *"does not have native support for FP4
     computation"*, so the NVFP4 draft head runs through Marlin.
   - **GPU KV cache 3,250,191 tokens; at most 6.2 conversations of 524,288 at once**, in the 40 GiB the trial gave it
-    (`kv_cache_memory_bytes`): 92.8 GiB were free and the weights took 37.8, so the card could have held about 50 GiB of
-    cache. Not comparable as such with Basalt's 7.6M ceiling, which Basalt sized itself and grows by moving experts.
+    (`kv_cache_memory_bytes`, production's own value for Qwen3.6: 3,172,901 tokens there, its log of 12-16 22:12):
+    92.8 GiB were free and the weights took 37.8, so the card could have held about 50 GiB of cache. Not comparable as
+    such with Basalt's 7.6M ceiling, which Basalt sized itself and grows by moving experts.
 - **Every chat refused** (400, straight to vLLM as through the farm), *"The qwen4 tokenizer mode requires native chat
   encoding"*, with or without `chat_template_kwargs`, `reasoning_effort` `none` too. `vllm/renderers/qwen4.py:93`
   refuses a tokenizer whose `apply_chat_template` is the Hugging Face base one: Qwen4's own lives in the checkpoint's
