@@ -11,6 +11,17 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-17 morning, **the owner's Mac**, client v0.2.29, the PRO 6000 on farm-v0.0.65 serving Basalt (Qwen4): the
+  chat works on that farm, but the client's pill does not show it as connected; the farm panel shows 0 clients, 1 seat
+  in use, and does not list the Mac.
+  → 2026-12-17 (11:01, read, nothing changed yet): the seat is the Mac's (10.10.16.77; the farm is 10.10.17.145, the same
+  /23). No `client-ping` arrives: the client sends it only for a farm its discovery sees and does not hold stale
+  (`index.ts:279`), and the pill reads the same list (`app.js` `renderPill`). Open WebUI boots on the last farm used
+  (`lastEndpoint`, `index.ts:166`) before discovery confirms it, so it chats while the client's own process does not
+  see the farm. At 11:00 no connection from 10.10.16.77 reached the farm's 41997 in 15 s. The farm's snapshot passes the
+  client's shape check (`validSnapshot`). Not known: the pill's words, the Mac's mask, macOS's Local Network permission
+  for LlmOnLan (the Mac build declares no `NSLocalNetworkUsageDescription`, and an ad-hoc signature changes at each
+  update). Asked of the owner.
 - 2026-12-16 evening, **the owner's own use**, PRO 6000 (farm-v0.0.64, Basalt, Qwen4, 64k a person): Qwen4 works well;
   images cannot be analysed in Open WebUI; PDFs work. Asked to export a conversation on two PDFs to PDF, the model wrote
   the summary into Open WebUI's `write_note` tool, which answered *"Error: Tool call arguments could not be parsed. The
