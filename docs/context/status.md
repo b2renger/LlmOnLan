@@ -44,7 +44,8 @@ manifest unchanged, 0.14.0 bundle 2; the release check of 2026-12-16 21:48 passe
 - **The farm Open WebUI chats with is always polled** (`discovery.ts` `setInUse`, `index.ts` `pollInUse`). On another
   subnet a client chatted with the PRO 6000 through its remembered endpoint while its farm search never saw it: the
   pill said *No server*, no presence ping reached the farm (0 clients), and the panel did not list the laptop.
-- Tests: `test:chat` 2098/0/1 (the bug reproduced, then fixed); the release check gains `--endpoint-only`.
+- Tests: `test:chat` 2098/0/1 (the bug reproduced, then fixed); the harness 443/444 (`c1-run-stop`, a flake: 3/3 alone);
+  the release check `--endpoint-only` passed on the packed client (the farm counted it at once).
 
 **Farm app farm-v0.0.66** (2026-12-17 16:43, `b9b59a3`, on the owner's go of 16:42; CI green at 16:48, 10 files, a
 prerelease; `farm-linux-arm64.yml` names `LlmOnLan-Farm-0.0.66-arm64.AppImage`). BASALT_SPARK_PLAN, the owner's *"I want

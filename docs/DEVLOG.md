@@ -24,6 +24,16 @@ commit so the history records that a feature was tested + documented before it w
 - **Tests:** `farm-contract`: not listed without it, listed and fresh with it, no manual entry saved, every endpoint
   set followed by `pollInUse()`; `test:chat` 2098/0/1. The release check gains `--endpoint-only` (the client seeded
   with only `lastEndpoint`; the farm must count it within 30 s).
+- **The release check now always points the client's default /lol/self port at its own farm** (`LOL_FED_HTTP_PORT`):
+  its farms answer on 127.0.0.1, and the new poll would otherwise reach the live farm's 41997 on this computer. The
+  rehearsal's `client.cjs` runs no `index.ts`, and the chat harness has no discovery: neither polls the farm in use.
+- **The client harness** (`node test/chat-harness/run.js`): 443/444; `c1-run-stop` failed once (*"the socket really
+  closed before the answer"*) and passed 3/3 alone, with `c2-fanout-stop`: a timing flake, in a harness without
+  discovery.
+- **The release check `--endpoint-only`** on the packed client (17:15–17:17; a scratch farm, Ollama `qwen3:0.6b`, gate
+  5080): passed, `errors` empty. The farm counted the client 0 s after Open WebUI was ready (31.8 s); Open WebUI's chat
+  and PDF, LOL Vibe 0.5 s, the Computer, the coding agent 4.6 s. The live farm saw no client of the run (read every
+  20 s). Not run: the same check on v0.2.29's code, which the unit test shows failing.
 
 ## 2026-12-17 (16:42–16:48, by day) — Release Farm app farm-v0.0.66 (Basalt set up from the panel, for the Spark)
 
