@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-17 (02:23–03:04, night n° 37) — Qwen3.6 on vLLM 0.36.0rc0 at production's settings; the suites
+## 2026-12-17 (02:23–03:03, night n° 37) — Qwen3.6 on vLLM 0.36.0rc0 at production's settings; the suites
 
 - **Production's own arguments read from its log** (`~/lol-vllm/logs/vllm.log`, 12-16 22:11): vLLM 0.33.0, 64k, 40 GiB
   of FP8 cache, 128 sequences, `mamba_cache_mode` `align`, prefix caching. The same on rc0 minus that flag, from
