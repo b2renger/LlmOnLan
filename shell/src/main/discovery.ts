@@ -83,6 +83,12 @@ export class Discovery extends EventEmitter {
     private discovered = new Map<string, number>();    // host → lastResponseTs
     private manualSeen = new Map<string, string>();    // manual host → the farm id it reached
     private manualPeers: string[] = [];
+    // The farm Open WebUI is pointed at (index.ts: the remembered endpoint at a start, then each repoint): polled like a
+    // manual entry, never saved. A farm the beacons and the sweep cannot reach (another subnet: the owner's Mac on
+    // 10.10.16.x, the PRO 6000 on 10.10.17.x, 2026-12-17) was chatted with while the pill said "No server", and no presence
+    // ping reached it (the farm counted 0 clients). ponytail: polled at the default /lol/self port; a farm on another
+    // httpPort still needs a manual entry. Upgrade path: keep the farm's httpPort with lastEndpoint.
+    private inUse: string | null = null;
     private autoScan = true;
     private scanRange: ScanRange | null = null;
     private scanning = false;
@@ -149,6 +155,13 @@ export class Discovery extends EventEmitter {
         return this.scanRange;
     }
     rescan(): void { this.sweep(); }
+    /** The farm Open WebUI chats with, as "host" or "host:port" (null: none); polled from now on, never saved. */
+    setInUse(entry: string | null): void {
+        const e = entry ? String(entry).trim() || null : null;
+        if (e === this.inUse) return;
+        this.inUse = e;
+        if (e && !this.stopped) this.pollKnown();
+    }
     // Re-send the current list now (after something outside discovery changed how it reads, e.g.
     // the pinned farm), instead of waiting for the next sighting.
     notify(): void { this.emitState(); }
@@ -295,7 +308,7 @@ export class Discovery extends EventEmitter {
     private async pollKnown(): Promise<void> {
         if (this.stopped) return;
         const manualHosts = new Set(this.manualPeers.map((e) => this.parseHost(e).host));
-        const targets = new Set<string>([...this.manualPeers, ...this.discovered.keys()]);
+        const targets = new Set<string>([...this.manualPeers, ...this.discovered.keys(), ...(this.inUse ? [this.inUse] : [])]);
         await Promise.all([...targets].map(async (entry) => {
             const { host, port } = this.parseHost(entry);
             if (!host) return;

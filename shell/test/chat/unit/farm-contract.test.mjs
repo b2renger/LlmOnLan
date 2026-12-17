@@ -105,6 +105,29 @@ export default (test) => {
     } finally { server.close(); }
   });
 
+  test('discovery polls the farm Open WebUI chats with, though no beacon or sweep finds it (the owner\'s Mac, 2026-12-17)', async () => {
+    assert.ok(farms.length, 'farm examples did not load: see the first contract test');
+    const snap = { ...farms[0].snap, id: 'farm-in-use' };
+    const server = http.createServer((_req, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(snap)); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', () => r(undefined)));
+    try {
+      const port = server.address().port;
+      const d = new Discovery(QUIET);
+      await d.pollKnown();
+      assert.ok(!d.getFarms().some((f) => f.id === 'farm-in-use'), 'no beacon, no sweep, no manual entry: not listed (the pill\'s "No server", 0 clients on the farm)');
+      d.setInUse(`127.0.0.1:${port}`);
+      await d.pollKnown();
+      const f = d.getFarms().find((x) => x.id === 'farm-in-use');
+      assert.ok(f && !f._stale, 'the farm in use is listed and fresh: the pill and the presence ping follow the chat');
+      assert.deepEqual(d.getManualPeers(), [], 'never saved as a manual entry');
+    } finally { server.close(); }
+    // index.ts hands discovery that farm wherever it sets Open WebUI's endpoint.
+    const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'index.ts'), 'utf8');
+    const sets = src.match(/\n\s*currentEndpoint = [^;]+;\n/g) || [];
+    const followed = src.match(/\n\s*currentEndpoint = [^;]+;\n\s*pollInUse\(\);/g) || [];
+    assert.ok(sets.length >= 3 && followed.length === sets.length, `every endpoint set is followed by pollInUse(): ${followed.length} of ${sets.length}`);
+  });
+
   test('contract: farmSelect chooses among every farm and builds Open WebUI\'s context from each', () => {
     assert.ok(farms.length, 'farm examples did not load: see the first contract test');
     const list = listed();

@@ -165,6 +165,14 @@ function resolveEndpoint(): string | null {
     const s = loadSettings();
     return process.env.LOL_ENDPOINT || s.lastEndpoint || null;
 }
+// The farm Open WebUI chats with is always a farm discovery polls (discovery.ts setInUse): without it, a farm reached
+// only through the remembered endpoint (another subnet) chatted while the pill said "No server" and the farm counted 0
+// clients (the owner's Mac, 2026-12-17).
+function pollInUse(): void {
+    let host: string | null = null;
+    try { host = currentEndpoint ? new URL(currentEndpoint).hostname || null : null; } catch { /* not a URL: nothing to poll */ }
+    discovery?.setInUse(host);
+}
 function resolveDataDir(): string {
     return loadSettings().dataDir || defaultDataDir();
 }
@@ -432,6 +440,7 @@ function connectTo(chosen: DiscoveredFarm): void {
     if (plan.save) updateSettings(plan.save);
     if (!plan.repoint) return;
     currentEndpoint = next.endpoint;
+    pollInUse();
     currentKey = next.key;
     currentModel = next.model;
     currentSearxng = next.searxng;
@@ -1281,6 +1290,7 @@ function registerIpc(): void {
         let initial = resolveEndpoint();
         if (!initial) initial = await waitForFirstFarm(4500);
         currentEndpoint = initial;
+        pollInUse();
         const activeNow = discovery?.getFarms().find((f) => f.id === activeFarmId) ?? null;
         const seedKey = activeNow ? farmKey(activeNow as { id: string; requiresKey?: boolean }) : null;
         const seed = activeNow ? keepPending(farmContext(withPluginKeys(activeNow, seedKey), seedKey), activeNow, { extract: loadSettings().lastFarmExtract, embed: loadSettings().lastFarmEmbed, stt: loadSettings().lastFarmStt }) : null;
@@ -1466,6 +1476,7 @@ app.whenReady().then(async () => {
     let initial = resolveEndpoint();
     if (!initial) initial = await waitForFirstFarm(4500);
     currentEndpoint = initial;
+    pollInUse();
     // If discovery already identified the active farm, boot OWUI with its default
     // model + SearXNG pre-wired. Otherwise fall back to the PERSISTED context from
     // the last session (saved alongside lastEndpoint): booting with nulls here
