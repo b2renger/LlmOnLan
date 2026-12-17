@@ -1,6 +1,6 @@
 # Tool updates, 2026-12-17 (night n° 37, the Qwen4 watch)
 
-Read 02:10–02:14 with `gh api` (never `gh search prs`). What changed since [TOOL_UPDATES_2026-12-16](TOOL_UPDATES_2026-12-16.md).
+Read 02:01–02:03 with `gh api` (never `gh search prs`). What changed since [TOOL_UPDATES_2026-12-16](TOOL_UPDATES_2026-12-16.md).
 
 - **vLLM:**
   - No v0.36.0: the newest release is still v0.35.0, the newest tag `v0.36.0rc0`.
