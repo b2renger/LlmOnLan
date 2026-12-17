@@ -2798,6 +2798,98 @@ test('panel: Basalt in the external slot is named, and says in plain words it ru
     assert.ok(off.includes('Basalt cannot run here.'), 'and says why');
 });
 
+test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the build, pack and block for a DGX Spark and a PRO 6000', () => {
+    const s = require('../src/basaltSetup');
+    const b = require('../src/basalt');
+    const { ConfigSchema } = require('../src/config');
+    const fx = path.join(__dirname, 'fixtures', 'basalt');
+    const data = fs.readFileSync(path.join(fx, 'release.json'));
+    const sig = fs.readFileSync(path.join(fx, 'release.json.minisig'), 'utf8');
+    // Minisign prehashes with BLAKE2b, which the Farm app's Electron Node lacks ("Digest method not supported",
+    // 2026-12-17). The farm checks no signature at run time (the pins are in the code): the signature proves the pins,
+    // here, on a Node that has it (this computer's, CI's). Everywhere, the pins must equal the manifest's entries.
+    const blake = (() => { try { require('crypto').createHash('blake2b512'); return true; } catch { return false; } })();
+    if (blake) {
+        assert.equal(s.verifyMinisign(data, sig), 'basalt v0.8.0', "release.json is Basalt's, signed with its published key");
+        const flipped = Buffer.from(data); flipped[20] ^= 1;
+        assert.equal(s.verifyMinisign(flipped, sig), null, 'one byte changed: refused');
+        assert.equal(s.verifyMinisign(data, sig, 'RWQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'), null, 'another key: refused');
+    }
+    const man = JSON.parse(data);
+    for (const [k, a] of Object.entries(s.ASSETS)) {
+        const m = man.assets.find((x) => x.name === a.file);
+        assert.ok(m, `${k} is in the signed manifest`);
+        assert.deepEqual([m.sha256, m.size], [a.sha256, a.bytes], `${k}: the pinned sha256 and size are the signed ones`);
+    }
+    assert.equal(s.assetFor('linux', 'arm64').file, 'basalt-v0.8.0-linux-arm64.tar.gz', 'the DGX Spark: Linux on Arm');
+    assert.equal(s.assetFor('win32', 'x64').file, 'basalt-v0.8.0-windows-x64.zip');
+    assert.equal(s.assetFor('darwin', 'arm64'), null, 'a Mac: no Basalt');
+    assert.equal(s.folderOf(s.ASSETS['linux-arm64']), 'basalt-v0.8.0-linux-arm64', "the archive's top folder");
+    const spark = { gpu: 'NVIDIA GB10', computeCap: '12.1', vramGb: 119, ramGb: 119, unified: true };
+    const pro = { gpu: 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition', computeCap: '12.0', vramGb: 96, ramGb: 126, unified: false };
+    assert.equal(s.packFor(spark), s.PACKS.nvfp4, 'the Spark: the 4-bit pack (the owner, 2026-12-17)');
+    assert.equal(s.packFor(pro), s.PACKS.mxfp8, 'a 96 GB card: the 8-bit pack, as measured');
+    assert.equal(s.packFor({ gpu: 'NVIDIA GeForce RTX 5090', computeCap: '12.0', vramGb: 32, unified: false }), s.PACKS.nvfp4);
+    const bs = s.blockFor(spark, '/r', '/p');
+    assert.deepEqual([bs.enabled, bs.parallel, bs.contextLength, bs.presencePenalty, bs.vision, bs.basalt.pleIo, bs.basalt.kv, bs.basalt.port],
+        [false, 8, 524288, 1.5, true, 'direct', 'int8', 8781], 'the Spark: off until Serve, 8 seats, 512k, pictures, the n-gram table read from disk');
+    const bp = s.blockFor(pro, 'r', 'p');
+    assert.deepEqual([bp.parallel, bp.basalt.pleIo], [48, 'ram'], 'a 96 GB card: the measured 48 seats');
+    assert.doesNotThrow(() => ConfigSchema.parse({ external: bs }), "the block passes the config's own schema");
+    assert.equal(s.setupDir('F:/LlmOnLan', '/farm'), path.join('F:/LlmOnLan', 'basalt'), 'beside the farm\'s other models');
+    assert.equal(s.setupDir(null, '/farm'), path.join('/farm', '.basalt'), "else the farm's own .basalt, which a Farm app update keeps");
+    assert.ok(s.packUrl(s.PACKS.nvfp4).includes(`/resolve/${s.PACK_REV}/`), 'the pack at the pinned revision, so its sha256 holds');
+    const pyproject = 'dependencies = [\n    "numpy==2.5.3",\n    "jinja2==3.1.6",\n    "pyyaml==6.0.3",      # gguf-py\'s\n]\n';
+    assert.deepEqual(s.pyDeps(pyproject), ['numpy==2.5.3', 'jinja2==3.1.6', 'pyyaml==6.0.3'], "pyproject.toml's pins, comments left out");
+    // Linux: cuBLAS 13's folder on the loader's path; Windows unchanged.
+    const lx = b.basaltEnv({ cudaBin: null }, { LD_LIBRARY_PATH: '/x' }, (f) => f === '/usr/local/cuda/lib64/libcublas.so.13', 'linux');
+    assert.equal(lx.LD_LIBRARY_PATH, '/usr/local/cuda/lib64:/x', "the toolkit's lib64 first on LD_LIBRARY_PATH");
+    assert.equal(b.basaltEnv({ cudaBin: null }, {}, () => false, 'linux').LD_LIBRARY_PATH, undefined, 'none found: the loader\'s own path');
+    assert.equal(b.basaltEnv({ cudaBin: '/opt/cuda/lib' }, {}, () => false, 'linux').LD_LIBRARY_PATH, '/opt/cuda/lib', 'the config\'s cudaBin wins');
+    // up.js: the system's share on shared memory, the refusals, the download slot (the farm keeps serving).
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.equal(b.UNIFIED_SYSTEM_GIB, 8);
+    assert.ok(/\+ 1 \+ \(hw\.unified \? basaltMod\.UNIFIED_SYSTEM_GIB : 0\)/.test(up), "Basalt's reserve leaves the system its room on shared memory");
+    assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
+    assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
+});
+
+test('Basalt setup job: refuses another GPU, a full disk and a download that is not the signed file (nothing kept)', async () => {
+    const s = require('../src/basaltSetup');
+    const b = require('../src/basalt');
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-basalt-setup-'));
+    const spark = { gpu: 'NVIDIA GB10', computeCap: '12.1', vramGb: 119, unified: true };
+    const deps = (over = {}) => ({ download: async () => { throw new Error('no download expected'); }, extract: async () => {}, sha256File: async () => 'x',
+        freeBytes: async () => 500e9, resolvePython: () => null, basalt: b, ...over });
+    try {
+        await assert.rejects(s.setup({ hw: { gpu: 'NVIDIA GeForce RTX 4090', computeCap: '8.9' }, storageDir: tmp, farmDir: tmp, platform: 'linux', arch: 'arm64' }, deps()),
+            /Basalt runs only on NVIDIA Blackwell GPUs/);
+        await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'darwin', arch: 'arm64' }, deps()), /no build for this computer/);
+        await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'linux', arch: 'arm64' }, deps({ freeBytes: async () => 10e9 })),
+            /Basalt needs about 36 GB free/, 'the 4-bit pack and the release do not fit in 10 GB');
+        const archive = path.join(tmp, 'basalt-v0.8.0-linux-arm64.tar.gz');
+        const bad = deps({ download: async () => { fs.writeFileSync(archive, 'not it'); return { path: archive }; }, sha256File: async () => 'deadbeef' });
+        await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'linux', arch: 'arm64' }, bad), /not the file Basalt v0\.8\.0 signed/);
+        assert.ok(!fs.existsSync(archive), 'the wrong file is deleted');
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('panel: a Blackwell farm with no Basalt is offered Set up Basalt (what it downloads, where, how long); not when Basalt is there', () => {
+    const render = loadPanel();
+    const basaltSetup = { version: 'v0.8.0', only: 'Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO Blackwell, DGX Spark).',
+        gpu: "This computer's NVIDIA GB10 (compute capability 12.1) is one.", pack: 'Qwen4 35B-A3B, 4-bit', packGb: 34, releaseMb: 93, dir: '/home/x/farm/.basalt', seats: 8 };
+    const ollamaBackend = { engine: 'ollama', alias: 'qwen3.8:27b', model: 'qwen3.8:27b', contextLength: 32768, contextPerSlot: 32768, slots: 2, slotsVerified: true };
+    const out = render(adminState({ backend: ollamaBackend, basaltSetup }));
+    assert.ok(out.includes('<h2 class="ename">Basalt</h2>'), 'the section is called Basalt');
+    assert.ok(/<button class="start" data-basalt-setup="1">Set up Basalt<\/button>/.test(out), 'the button');
+    assert.ok(out.includes('Downloads Basalt v0.8.0 (93 MB, from GitHub) and Qwen4 35B-A3B, 4-bit for it (34 GB, from Hugging Face) into /home/x/farm/.basalt'), 'what and where');
+    assert.ok(out.includes('about 94 minutes') && out.includes('the farm keeps serving meanwhile') && out.includes('an interrupted download starts over'), 'how long, and the ceiling said');
+    assert.ok(!out.includes('data-serve="external"'), 'no Serve with Basalt before it is set up');
+    const busy = render(adminState({ backend: ollamaBackend, basaltSetup, download: { label: 'Downloading a model', done: false } }));
+    assert.ok(/data-basalt-setup="1" disabled>/.test(busy), 'off while another download runs');
+    assert.ok(!render(adminState({ backend: ollamaBackend })).includes('Set up Basalt'), 'no offer: nothing of Basalt');
+});
+
 test('panel: llama.cpp standby hides Offer/Default, and Rename on the default row', () => {
     const render = loadPanel();
     const out = render(adminState({

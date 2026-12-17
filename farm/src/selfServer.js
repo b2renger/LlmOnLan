@@ -14,6 +14,7 @@
 //   POST /lol/admin/model/alias  → per-model advertised name (token)
 //   POST /lol/admin/context      → the context window, {tokens} (token)
 //   POST /lol/admin/backend      → switch inference engine (token)
+//   POST /lol/admin/basalt-setup → set Basalt up on a Blackwell farm: a download job (token)
 //   POST /lol/admin/name         → the model name users see (token)
 //   POST /lol/admin/security     → set/clear the shared farm password (token)
 //   POST /lol/admin/slots        → how many people served at once (token)
@@ -216,6 +217,7 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                 // across a multi-gigabyte download.
                 const POSTS = {
                     '/lol/admin/backend': (b) => control.setBackend(b.engine),
+                    '/lol/admin/basalt-setup': () => control.setupBasalt(),
                     '/lol/admin/name': (b) => control.setAdvertisedName(b.name),
                     '/lol/admin/model/alias': (b) => control.setModelAlias(b.id, b.alias),
                     '/lol/admin/security': (b) => control.setFarmPassword(b.password),

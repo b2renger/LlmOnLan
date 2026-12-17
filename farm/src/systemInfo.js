@@ -17,7 +17,7 @@ function execFileP(cmd, args, timeoutMs = 4000) {
     });
 }
 
-// Static hardware, detected once at boot: { gpu, vramGb, ramGb, cpuCores }.
+// Static hardware, detected once at boot: { gpu, vramGb, ramGb, cpuCores, computeCap, unified }.
 async function detectHardware() {
     const ramGb = Math.round(os.totalmem() / (1024 ** 3));
     const cpuCores = (os.cpus() || []).length;
@@ -33,7 +33,9 @@ async function detectHardware() {
     // so a detected GPU with 0 "VRAM" really has the whole RAM pool available. Report
     // that instead of a misleading "0 GB". (Guarded on a real GPU name so a box with no
     // nvidia-smi still reports vramGb:0.)
-    if (gpu !== 'Unknown GPU' && vramGb === 0) vramGb = ramGb;
+    // Kept as `unified`: Basalt's reserve on such a GPU must also leave the system its room (basalt.js UNIFIED_SYSTEM_GIB).
+    const unified = gpu !== 'Unknown GPU' && vramGb === 0;
+    if (unified) vramGb = ramGb;
     // The compute capability ("12.0" on Blackwell): Basalt runs only there (BASALT_ENGINE_PLAN). Its own query, so a
     // driver too old for the field leaves only this null, never the GPU's name.
     let computeCap = null;
@@ -42,7 +44,7 @@ async function detectHardware() {
         const v = cc && (cc.split(/\r?\n/)[0] || '').trim();
         if (v && /^\d+\.\d+$/.test(v)) computeCap = v;
     }
-    return { gpu, vramGb, ramGb, cpuCores, computeCap };
+    return { gpu, vramGb, ramGb, cpuCores, computeCap, unified };
 }
 
 // Live GPU stats (refreshed on the health timer): util% + VRAM used/total in GB, and the

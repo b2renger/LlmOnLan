@@ -73,27 +73,41 @@ function basaltArgs(ex, keyFile, { reserveMib = 0 } = {}) {
 }
 
 /**
- * The folder holding CUDA 13's cuBLAS (`cublas64_13.dll`), which Basalt's Windows release loads at run time: the config's
- * `cudaBin`, else CUDA_PATH's bin\x64 or bin, else null (Basalt's own `doctor` then names what is missing).
+ * The folder holding CUDA 13's cuBLAS, which Basalt's releases load at run time and do not carry (its docs/platforms.md):
+ * the config's `cudaBin`, else on Windows CUDA_PATH's bin\x64 or bin (`cublas64_13.dll`), on Linux CUDA_PATH's lib64 or
+ * the usual toolkit folders (`libcublas.so.13`); else null: the loader's own path, and Basalt's `doctor` names what is
+ * missing.
  */
-function cudaBinOf(b, env = process.env, exists = fs.existsSync) {
-    const dll = (d) => d && exists(path.join(d, 'cublas64_13.dll'));
+function cudaBinOf(b, env = process.env, exists = fs.existsSync, platform = process.platform) {
     if (b.cudaBin) return b.cudaBin;
     const root = env.CUDA_PATH || env.CUDA_PATH_V13_0 || null;
-    for (const d of root ? [path.join(root, 'bin', 'x64'), path.join(root, 'bin')] : []) if (dll(d)) return d;
+    if (platform === 'win32') {
+        for (const d of root ? [path.join(root, 'bin', 'x64'), path.join(root, 'bin')] : []) if (exists(path.join(d, 'cublas64_13.dll'))) return d;
+        return null;
+    }
+    const dirs = [root && path.posix.join(root, 'lib64'), '/usr/local/cuda/lib64', '/usr/local/cuda-13/lib64', '/usr/local/cuda-13.0/lib64'];
+    for (const d of dirs) if (d && exists(path.posix.join(d, 'libcublas.so.13'))) return d;
     return null;
 }
 
-/** PURE: the environment Basalt starts with: ours, CUDA's cuBLAS first on PATH (Windows). */
-function basaltEnv(b, env = process.env, exists = fs.existsSync) {
+/** PURE: the environment Basalt starts with: ours, CUDA's cuBLAS folder first on PATH (Windows) or LD_LIBRARY_PATH (Linux). */
+function basaltEnv(b, env = process.env, exists = fs.existsSync, platform = process.platform) {
     const out = { ...env };
-    const cuda = IS_WIN ? cudaBinOf(b, env, exists) : null;
+    const cuda = cudaBinOf(b, env, exists, platform);
     if (cuda) {
-        const key = Object.keys(out).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
-        out[key] = `${cuda}${path.delimiter}${out[key] || ''}`;
+        const name = platform === 'win32' ? 'PATH' : 'LD_LIBRARY_PATH';
+        const key = Object.keys(out).find((k) => k.toUpperCase() === name) || name;
+        out[key] = out[key] ? `${cuda}${platform === 'win32' ? ';' : ':'}${out[key]}` : cuda;
     }
     return out;
 }
+
+/**
+ * On a shared-memory GPU (the DGX Spark: nvidia-smi reports no memory of its own) Basalt's reserve is the room left for
+ * everything else on the computer, and Basalt sets none there (its docs/arm64.md: "set it to what the OS and anything else
+ * on the machine need"). The farm adds this much for the system, LiteLLM and the farm itself, beside its plugins' share.
+ */
+const UNIFIED_SYSTEM_GIB = 8;
 
 /** A fresh key, written to `file` (owner-only where the OS has modes). Returns the key. */
 function writeKeyFile(file) {
@@ -157,6 +171,6 @@ async function waitForBasalt(b, timeoutMs = 900000, isDead = () => false) {
 }
 
 module.exports = {
-    BLACKWELL_ONLY, isBlackwell, gpuLine, blackwellNote, basaltBin, baseUrlOf, basaltArgs, cudaBinOf, basaltEnv,
+    BLACKWELL_ONLY, isBlackwell, gpuLine, blackwellNote, basaltBin, baseUrlOf, basaltArgs, cudaBinOf, basaltEnv, UNIFIED_SYSTEM_GIB,
     writeKeyFile, removeKeyFile, spawnBasalt, basaltHealth, waitForBasalt,
 };

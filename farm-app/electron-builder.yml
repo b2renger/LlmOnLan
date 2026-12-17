@@ -45,6 +45,7 @@ extraResources:
       - "!.svg/**"
       - "!.models/**"
       - "!.llamacpp/**"
+      - "!.basalt/**"
       - "!**/__pycache__/**"
       - "!.lol-runtime.json"
       - "!.lol-id"

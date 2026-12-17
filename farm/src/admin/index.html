@@ -507,8 +507,8 @@ function render(s) {
     + section(s, 'llamacpp', llamacppSection(s, jobRunning, capacity, perfBlock))
     + section(s, 'vllm', vllmSection(s, jobRunning, capacity, perfBlock))
     // Only while a developer configured one (D2): the panel never offers it otherwise.
-    + (s.externalConfigured || be.engine === 'external'
-      ? section(s, 'external', (s.basalt
+    + (s.externalConfigured || be.engine === 'external' || s.basaltSetup
+      ? section(s, 'external', s.basaltSetup && !s.basalt ? basaltSetupBody(s) : (s.basalt
           // BASALT_ENGINE_PLAN (the owner, 2026-12-16): said in plain words, with this computer's GPU.
           ? `<div class="hint">${esc(s.basalt.only)} ${esc(s.basalt.gpu)}</div>`
             // The owner could not read the first wording ("runs it itself, on this computer only (127.0.0.1:8781)").
@@ -643,6 +643,7 @@ function render(s) {
   app.querySelectorAll('button[data-pact]').forEach((b) => { b.onclick = () => pluginAct(b.dataset.pact, b.dataset.id, b); });
   app.querySelectorAll('button[data-ract]').forEach((b) => { b.onclick = () => recommendAct(b.dataset.ract, b.dataset.id, b); });
   app.querySelectorAll('button[data-serve]').forEach((b) => { b.onclick = () => engineClick(s, b.dataset.serve, b); });
+  app.querySelectorAll('button[data-basalt-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/basalt-setup', {}, b, 'Setting up Basalt: its progress shows at the top'); });
   wirePresets(s);
   // A person's click on a section's summary (a toggle the render itself caused matches data-open and is not one).
   app.querySelectorAll('details[data-eng]').forEach((d) => d.addEventListener('toggle', () => {
@@ -1065,7 +1066,18 @@ function section(s, id, body) {
 // "Serve with …", at the end of every section but the serving one's: the switch, with the question it always asked.
 // The line says what it costs (the question without its "Switch to …?"), or why it cannot go ahead.
 // The engine's name in the panel: Basalt when the farm runs it in the external slot (BASALT_ENGINE_PLAN).
-const engineLabel = (s, id) => (id === 'external' && s.basalt ? 'Basalt' : ENGINE_LABEL[id]);
+const engineLabel = (s, id) => (id === 'external' && (s.basalt || s.basaltSetup) ? 'Basalt' : ENGINE_LABEL[id]);
+// BASALT_SPARK_PLAN: a Blackwell farm with no Basalt yet is offered Set up Basalt, which says what it downloads, where,
+// and how long it can take; the farm keeps serving meanwhile, and the download slot shows its progress.
+function basaltSetupBody(s) {
+  const b = s.basaltSetup;
+  const dlBusy = !!(s.download && !s.download.done);
+  return `<div class="hint">${esc(b.only)} ${esc(b.gpu)}</div>`
+    + `<div class="row"><span></span><span><div class="mname">Set up Basalt</div><div class="meta">Downloads Basalt ${esc(b.version)} (${esc(String(b.releaseMb))} MB, from GitHub) and ${esc(b.pack)} for it (${esc(String(b.packGb))} GB, from Hugging Face) into ${esc(b.dir)}, and checks each file. `
+    + `At the school's usual speed the model takes about ${esc(String(Math.max(1, Math.round(b.packGb * 1000 / 6 / 60))))} minutes; the farm keeps serving meanwhile, and an interrupted download starts over. `
+    + `Then <b>Serve with Basalt</b> starts it: ${esc(String(b.seats))} people at once, 512k tokens each, pictures on.</div></span>`
+    + `<span class="badges"><button class="start" data-basalt-setup="1"${dlBusy ? ' disabled' : ''}>Set up Basalt</button></span></div>`;
+}
 function serveRow(s, id, jobRunning) {
   const v = s.vllm || {};
   let why = '';
@@ -1123,6 +1135,7 @@ const SUMMARY = {
   },
   external(s, serving) {
     const be = s.backend || {};
+    if (s.basaltSetup && !s.basalt) return { state: 'not set up', tone: '', fact: 'NVIDIA Blackwell only' };
     return { state: serving ? 'serving' : 'standby', tone: serving ? 'served' : '', fact: serving ? `at ${be.baseUrl || ''}` : 'a server this farm does not run' };
   },
 };

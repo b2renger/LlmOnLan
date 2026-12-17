@@ -15,6 +15,8 @@ const ollama = require('../ollama');
 const llamacpp = require('../llamacpp');
 const vllmMod = require('../vllm');
 const basaltMod = require('../basalt');
+const basaltSetupMod = require('../basaltSetup');
+const { resolvePython } = require('../python');
 const proxyApi = require('../proxy');
 const { loadConfig, ConfigSchema, VLLM_LIBRARY } = require('../config');
 const {
@@ -1399,8 +1401,9 @@ async function run(args) {
         const key = basaltMod.writeKeyFile(BASALT_KEY_FILE);
         // The GPU the farm's own plugins need beside it, as vLLM's Automatic memory keeps it (vllm.js gpuFit): document
         // reading's model whenever OCR is on (it loads on demand), the plugins not running yet, and 1 GB of margin.
+        // On a shared-memory GPU (the DGX Spark) the reserve is also the system's room (BASALT_SPARK_PLAN).
         const reserveGib = (config.ocr && config.ocr.enabled ? config.vllm.ocrReserveGib : 0)
-            + embedReserveGib() + sttReserveGib() + svgReserveGib() + 1;
+            + embedReserveGib() + sttReserveGib() + svgReserveGib() + 1 + (hw.unified ? basaltMod.UNIFIED_SYSTEM_GIB : 0);
         const child = basaltMod.spawnBasalt(ex, BASALT_KEY_FILE, { reserveMib: reserveGib * 1024 });
         const tail = [];
         const tap = (d) => { for (const l of String(d).split(/\r?\n/)) { if (l.trim()) { tail.push(l.trim()); if (tail.length > 80) tail.shift(); } } };
@@ -1441,6 +1444,28 @@ async function run(args) {
             await new Promise((r) => setTimeout(r, 250));
         }
         log.warn(`Basalt still answering on :${config.external.basalt.port} after 15 s — the next start may fail to bind.`);
+    }
+
+    // BASALT_SPARK_PLAN (approved by the owner 2026-12-17): Basalt set up from the panel, in the download slot (a pack
+    // takes about 95 minutes at the school's ~6 MB/s, and the farm keeps serving meanwhile): the release, its Python side
+    // and a pack, each checked, then the external block saved switched off. Serve with Basalt then runs it. Never over a
+    // block already there, nor over an external server a developer set up.
+    function setupBasalt() {
+        if (!basaltMod.isBlackwell(hw.computeCap)) return { ok: false, error: basaltMod.blackwellNote(hw.gpu, hw.computeCap) };
+        if (config.external.basalt) return { ok: false, error: 'Basalt is already set up on this farm.' };
+        if (config.external.enabled) return { ok: false, error: 'This farm serves a server a developer set up, and Basalt would take its place: switch to another engine first.' };
+        if (!basaltSetupMod.assetFor()) return { ok: false, error: `Basalt has no build for this computer (${process.platform} ${process.arch}).` };
+        return runDownload('basalt', 'Setting up Basalt', async (progress) => {
+            const block = await basaltSetupMod.setup({ hw, storageDir: config.storage && config.storage.dir, farmDir: storageMod.FARM_DIR }, {
+                download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
+                freeBytes: storageMod.freeBytes, resolvePython, basalt: basaltMod, say: (t, pct) => progress(t, pct),
+            });
+            if (config.external.basalt) return { ok: false, error: 'Basalt was set up meanwhile: this run changed nothing.' };
+            Object.assign(config.external, block);
+            const warn = persist('external', block);
+            if (beacon) beacon.kick();
+            return { ok: true, message: `Basalt is set up (${pathMod.basename(block.basalt.pack)})${warn || ''}: press Serve with Basalt to start it.` };
+        });
     }
 
     // Before vLLM or llama.cpp starts, every model loaded on a local Ollama leaves the GPU (a switch from Ollama
@@ -2093,6 +2118,7 @@ async function run(args) {
         setPlugin: async () => ({ ok: false, error: 'farm still starting' }),
         recommendClientPlugin: () => ({ ok: false, error: 'farm still starting' }),
         setBackend: async () => ({ ok: false, error: 'farm still starting' }),
+        setupBasalt: () => ({ ok: false, error: 'farm still starting' }),
         setLlamacppModel: async () => ({ ok: false, error: 'farm still starting' }),
         addLibraryModel: async () => ({ ok: false, error: 'farm still starting' }),
         removeLibraryModel: async () => ({ ok: false, error: 'farm still starting' }),
@@ -2672,6 +2698,18 @@ async function run(args) {
                 // What it was set up with (the config only, phase 1): whether it reads pictures, and each person's window.
                 vision: !!config.external.vision,
                 contextLength: config.external.contextLength,
+            } : null,
+            // BASALT_SPARK_PLAN: on a Blackwell farm with no Basalt yet (and no developer's external server), what Set up
+            // Basalt would download and where; null otherwise, so the panel says nothing of Basalt there.
+            basaltSetup: (!config.external.basalt && !config.external.enabled && basaltMod.isBlackwell(hw.computeCap) && basaltSetupMod.assetFor()) ? {
+                version: basaltSetupMod.VERSION,
+                only: basaltMod.BLACKWELL_ONLY,
+                gpu: basaltMod.gpuLine(hw.gpu, hw.computeCap),
+                pack: basaltSetupMod.packFor(hw).label,
+                packGb: Math.round(basaltSetupMod.packFor(hw).bytes / 1e9),
+                releaseMb: Math.round(basaltSetupMod.assetFor().bytes / 1e6),
+                dir: basaltSetupMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR),
+                seats: basaltSetupMod.blockFor(hw, '', '').parallel,
             } : null,
             // Whether a shared password gates the proxy (the panel shows set/clear).
             requiresKey: !!config.proxy.masterKey,
@@ -4561,6 +4599,7 @@ async function run(args) {
         // `busy` themselves, so they are registered unserialized — queueing a model
         // swap behind a download would hide it from the operator for minutes.
         setBackend,
+        setupBasalt,
         setLlamacppModel,
         addLibraryModel: (e) => busy() ? busyErr() : serialize(() => addLibraryModel(e)),
         removeLibraryModel: (id) => busy() ? busyErr() : serialize(() => removeLibraryModel(id)),
