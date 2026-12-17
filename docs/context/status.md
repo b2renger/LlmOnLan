@@ -40,6 +40,12 @@ manifest unchanged, 0.14.0 bundle 2; the release check of 2026-12-16 21:48 passe
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
   **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
+**The client since v0.2.29, not released** (2026-12-17, by day; a reproduced bug, the owner's Mac):
+- **The farm Open WebUI chats with is always polled** (`discovery.ts` `setInUse`, `index.ts` `pollInUse`). On another
+  subnet a client chatted with the PRO 6000 through its remembered endpoint while its farm search never saw it: the
+  pill said *No server*, no presence ping reached the farm (0 clients), and the panel did not list the laptop.
+- Tests: `test:chat` 2098/0/1 (the bug reproduced, then fixed); the release check gains `--endpoint-only`.
+
 **Farm app farm-v0.0.66** (2026-12-17 16:43, `b9b59a3`, on the owner's go of 16:42; CI green at 16:48, 10 files, a
 prerelease; `farm-linux-arm64.yml` names `LlmOnLan-Farm-0.0.66-arm64.AppImage`). BASALT_SPARK_PLAN, the owner's *"I want
 you to build the spark version so I can test"*:

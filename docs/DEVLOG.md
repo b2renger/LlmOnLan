@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (16:51–16:57, by day) — The Mac's "No server": the farm Open WebUI chats with is always polled
+
+- **The owner** (16:51): *"The mac is connected, and the pill says "No server" orange, but I can talk with qwen4"*.
+  "No server" is the pill's word for an active farm missing from the list (`app.js` `renderPill`), not a stale one.
+- **Proved from the farm** (16:51:59–16:52:24): the Mac (10.10.16.77) held a seat and its chat had just used :4000; it
+  opened no connection to :41997 in 30 s, where the client polls a farm it knows every 2–5 s.
+- **Why:** Open WebUI boots on the remembered endpoint (`lastEndpoint`, `index.ts` `resolveEndpoint`), but discovery
+  polls only manual entries, swept hosts and beacons; the PRO 6000 on 10.10.17.x is none of them for a laptop on
+  10.10.16.x (beacons do not cross; the sweep stays in the laptop's range). So: no farm in the list, the pill *No
+  server*, no presence ping (`index.ts:279` needs the farm listed and fresh), 0 clients on the farm.
+- **Fixed** (`6843524`): `Discovery.setInUse(host)`, a target polled like a manual entry and never saved; `index.ts`
+  `pollInUse()` after each place the endpoint is set. ponytail: polled at the default /lol/self port.
+- **Tests:** `farm-contract`: not listed without it, listed and fresh with it, no manual entry saved, every endpoint
+  set followed by `pollInUse()`; `test:chat` 2098/0/1. The release check gains `--endpoint-only` (the client seeded
+  with only `lastEndpoint`; the farm must count it within 30 s).
+
 ## 2026-12-17 (16:42–16:48, by day) — Release Farm app farm-v0.0.66 (Basalt set up from the panel, for the Spark)
 
 On the owner's *"Yes you can tag and publish a new farm version for the spark"* (16:42). Before the tag: `main` clean,

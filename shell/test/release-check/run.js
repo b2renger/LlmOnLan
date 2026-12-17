@@ -2,7 +2,7 @@
 //
 //   npm run pack                                         (from shell/: dist/win-unpacked, what the installer holds)
 //   REH_SIDECAR=<the released Open WebUI sidecar, unpacked> node test/release-check/run.js --farm <its /lol/self port>
-//     [--farm2 <a second scratch farm's /lol/self port>] [--exe dist/win-unpacked/LlmOnLan.exe] [--cdp 9371] [--keep]
+//     [--farm2 <a second scratch farm's /lol/self port>] [--exe dist/win-unpacked/LlmOnLan.exe] [--cdp 9371] [--keep] [--endpoint-only]
 //
 // The farm is a scratch farm already running, beacon off (the skill lol-scratch-farm). The client is the packaged app
 // itself, sealed from the owner's client and farm on this computer (a dev client ran the same way on 2026-09-27):
@@ -71,6 +71,10 @@ function packedVersion(exe) {
 }
 const CDP = Number(arg('--cdp', '9371'));
 const KEEP = process.argv.includes('--keep');
+// --endpoint-only (the owner's Mac, 2026-12-17): the client knows the farm only as the endpoint it last used, as a laptop
+// on another subnet does (no beacon heard, no sweep, no manual entry). The farm must still count it as a client: its
+// discovery polls the farm Open WebUI is pointed at (discovery.ts setInUse), so the pill and the presence ping follow.
+const ENDPOINT_ONLY = process.argv.includes('--endpoint-only');
 const SIDECAR = process.env.REH_SIDECAR;
 const t0 = Date.now();
 const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
@@ -131,8 +135,10 @@ async function main() {
     fs.mkdirSync(ud, { recursive: true });
     fs.writeFileSync(path.join(ud, 'shell-settings.json'), JSON.stringify({
         autoUpdate: false, launchAtLogin: false, autoScan: false,
-        manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : []), ...(snap3 ? [`127.0.0.1:${FARM3}`] : [])], selectedFarmId: snap.id,
-        knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}), ...(snap3 ? { [snap3.id]: '127.0.0.1' } : {}) },
+        ...(ENDPOINT_ONLY ? { manualPeers: [], lastEndpoint: `http://127.0.0.1:${snap.proxyPort}/v1` } : {
+            manualPeers: [`127.0.0.1:${FARM}`, ...(snap2 ? [`127.0.0.1:${FARM2}`] : []), ...(snap3 ? [`127.0.0.1:${FARM3}`] : [])], selectedFarmId: snap.id,
+            knownFarms: { [snap.id]: '127.0.0.1', ...(snap2 ? { [snap2.id]: '127.0.0.1' } : {}), ...(snap3 ? { [snap3.id]: '127.0.0.1' } : {}) },
+        }),
         ...(KEY ? { farmKeys: { [snap.id]: KEY }, farmKeyHosts: { [snap.id]: '127.0.0.1' } } : {}),
     }, null, 2));
     // The client opened again by its own relaunch (A28's quit, below) is no child of this script: found by its profile
@@ -166,7 +172,8 @@ async function main() {
         .split('\n').filter((l) => l.includes('--- start:')).map((l) => l.replace(/^\S+ --- start: /, ''));
     const junction = path.join(ud, 'sidecar');
 
-    const env ={ ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199' };
+    // In --endpoint-only the farm in use is polled at the default /lol/self port: this farm's, never the live farm's 41997.
+    const env ={ ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199', ...(ENDPOINT_ONLY ? { LOL_FED_HTTP_PORT: String(FARM) } : {}) };
     // The coding agent's runtime: a person's client downloads it on first use (CI's dsh-runtime asset); here the one
     // shell/dsh/build-runtime.mjs built, when there is one (studio.ts resolveRuntime reads LOL_DSH_DIR).
     const runtime = process.env.LOL_DSH_DIR || path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
@@ -285,6 +292,19 @@ async function main() {
         const owuiUrl = sc.url || (sc.port ? `http://127.0.0.1:${sc.port}` : null);
         if (owuiUrl) { try { result.owuiHealth = (await fetch(`${owuiUrl}/health`)).status; } catch (e) { result.owuiHealth = String(e.message); } }
         log(`Open WebUI ready (${result.owuiReadyS} s), health ${result.owuiHealth}`);
+        if (ENDPOINT_ONLY) {
+            // The farm counts the client (its presence ping, sent only to a farm discovery lists and holds fresh).
+            const t0 = Date.now();
+            let seen = 0;
+            while (Date.now() - t0 < 30000) {
+                try { seen = ((await (await fetch(`http://127.0.0.1:${FARM}/lol/self`)).json()).usage || {}).clients || 0; } catch { /* retry */ }
+                if (seen >= 1) break;
+                await new Promise((r) => setTimeout(r, 2000));
+            }
+            result.endpointOnlyClientS = seen >= 1 ? Math.round((Date.now() - t0) / 100) / 10 : null;
+            if (seen < 1) result.errors.push('--endpoint-only: the farm counted no client within 30 s (the pill would say No server)');
+            log(`endpoint only: the farm counts ${seen} client(s)${seen ? ` after ${result.endpointOnlyClientS} s` : ''}`);
+        }
         // A28 step 4's result: the cut database in interrupted-<time>/, the start after the quit a first start again (no
         // half-built database taken for a finished one), and step 5's: no request line in the log of its starts.
         const aside = fs.readdirSync(owuiData).filter((n) => n.startsWith('interrupted-'));
