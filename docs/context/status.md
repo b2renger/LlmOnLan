@@ -3,12 +3,13 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-17) — released: client `v0.2.29` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.65`
+## Build status (2026-12-17) — released: client `v0.2.29` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.66`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release: client v0.2.29 and Farm app farm-v0.0.65, 2026-12-17 09:36, cut by day by the
-> session on the owner's "I want you to publish the farm 65 and the client 29"; before them Farm app farm-v0.0.64,
+> `origin/main` = the last release: Farm app farm-v0.0.66, 2026-12-17 16:43, on the owner's "Yes you can tag and publish
+> a new farm version for the spark"; client v0.2.29 and Farm app farm-v0.0.65, 2026-12-17 09:36, on the owner's "I want
+> you to publish the farm 65 and the client 29"; before them Farm app farm-v0.0.64,
 > 2026-12-16 17:00, on the owner's "commit tag release a new version so that I can test basalt"; client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
 > session on the owner's "yes release" and "let build all these and then cut the new releases"; client v0.2.27 and Farm
 > app farm-v0.0.62, 2026-12-08 09:48, cut by the session on the owner's "1 yes cut it, 2 yes cut it I install"; Farm app farm-v0.0.61, 2026-12-07 11:21, cut by the session on the owner's "cut the releases so I can install them"; client v0.2.26 and Farm app farm-v0.0.60, 2026-12-07, tagged by the owner on the session's RELEASE READY, auto mode having refused the session's push; client v0.2.25 and Farm app farm-v0.0.59, 2026-12-04, cut by day by the session on the owner's go of 16:57: the stack's updates, the SVG tracer, the review's fixes; client v0.2.24, 2026-12-02, cut by day by the session on the owner's go of 09:47: D-C7, mcpo 0.0.21, the L3 removals, D-C3's first half; Farm app farm-v0.0.58, 2026-12-01, the Spark's vLLM fix, cut by the session on the owner's go of 13:25; client v0.2.23 and Farm app farm-v0.0.57, 2026-12-01, cut by day by the session on the owner's go; v0.2.22 and farm-v0.0.56, 2026-11-30, the same; v0.2.21 and farm-v0.0.55, 2026-11-25, cut by day on the owner's go;
@@ -39,16 +40,17 @@ manifest unchanged, 0.14.0 bundle 2; the release check of 2026-12-16 21:48 passe
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
   **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
-**The farm since farm-v0.0.65, not released** (2026-12-17, by day; BASALT_SPARK_PLAN, the owner's *"I want you to build
-the spark version so I can test"*):
+**Farm app farm-v0.0.66** (2026-12-17 16:43, `b9b59a3`, on the owner's go of 16:42; CI green at 16:48, 10 files, a
+prerelease; `farm-linux-arm64.yml` names `LlmOnLan-Farm-0.0.66-arm64.AppImage`). BASALT_SPARK_PLAN, the owner's *"I want
+you to build the spark version so I can test"*:
 - **Set up Basalt from the panel**, on a Blackwell farm with no Basalt: the release for this computer (the DGX Spark's
   `linux-arm64`), its Python side, a Qwen4 pack chosen for the card, each checked, `basalt doctor`, then the block
   switched off. On shared memory Basalt keeps 8 GiB more for the system; on Linux cuBLAS 13's folder goes on
   `LD_LIBRARY_PATH`.
 - Farm 336 on Node 26 and on Electron's Node; the whole job run on this PC; the Python step with the Farm app's own
   Python; the packed app's refresh and window checks pass. Not run on a Spark: HUMAN_TESTS T14 part B.
-- No Spark installer without a tag (CI builds `linux-arm64` only for `farm-v*`). The freeze line from the tag's
-  commit, once tagged.
+- Its farm diff from farm-v0.0.65 is this feature alone (12 files). HUMAN_TESTS T14 part B, on spark-2cb5, is the first
+  run on a Spark.
 
 **Farm app farm-v0.0.65** (2026-12-17 09:36, on the owner's *"I want you to publish the farm 65 and the client 29"*;
 `npm run release:patch` in `farm-app/`, `1932002`; CI green at 09:40, 10 files as for farm-v0.0.64, a prerelease). Its

@@ -624,7 +624,7 @@ Then the panel's **Basalt** section offers **Serve**:
   ~500k-token document is read in about 20 s;
 - `cudaBin` is the folder with CUDA 13's `cublas64_13.dll` (null: `CUDA_PATH`'s).
 
-**Set up from the panel** (*not released yet*): on a Blackwell farm with no Basalt, the Basalt section offers **Set up
+**Set up from the panel** (since farm-v0.0.66): on a Blackwell farm with no Basalt, the Basalt section offers **Set up
 Basalt**. It downloads Basalt's release for this computer (the DGX Spark's `linux-arm64` one), builds its Python side
 with the farm's own Python, downloads a Qwen4 pack chosen for the card (4-bit on a Spark, 8-bit on a 96 GB card),
 checks each file, runs `basalt doctor`, and writes the block above. The farm keeps serving meanwhile; a 34 GB pack takes

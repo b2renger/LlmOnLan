@@ -176,7 +176,7 @@
       elastic pool, each able to reach the whole window: on the PRO 6000 at 524,288 Basalt granted all 48 and a
       7,646,208-token ceiling (its `/metrics`), the experts moving to RAM past what the free VRAM holds. A 492k-token
       prompt answered its hidden fact with the first token at 21.4 s (2026-12-16, n° 36).
-    - **Set up from the panel** (*not released yet*, BASALT_SPARK_PLAN, the owner's yes 2026-12-17; `src/basaltSetup.js`):
+    - **Set up from the panel** (since farm-v0.0.66, BASALT_SPARK_PLAN, the owner's yes 2026-12-17; `src/basaltSetup.js`):
       on a Blackwell farm with no Basalt and no developer's external server, **Set up Basalt** is a download job.
       - Basalt v0.8.0's release for this computer (`linux-arm64` on a DGX Spark, `windows-x64`, `linux-x64`), its
         sha256 pinned from Basalt's minisign-signed `release.json` (the signature checked in the test, where Node has

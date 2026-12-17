@@ -107,7 +107,7 @@
   installs mcpo and blender-mcp, and upgrades pip, into `<userData>/mcp-tools`. The coding agent itself talks only to the farm's
   `/v1` (its cloud, web and telemetry rows are off; checked with a netstat watch, 2026-09-28) — and, with **Use the
   Computer** on, to the Computer's MCP server on 127.0.0.1 (this machine). **The panel's Set up Basalt** (a Blackwell
-  farm, the operator's click; *not released yet*, BASALT_SPARK_PLAN): Basalt's release from GitHub, its nine Python
+  farm, the operator's click; since farm-v0.0.66, BASALT_SPARK_PLAN): Basalt's release from GitHub, its nine Python
   packages from PyPI, and a Qwen4 pack from Hugging Face, each at a pinned version and checked; nothing about a person.
   **The farm's Ollama** pulls models from
   ollama.com when the operator picks one; its cloud features (remote models, web search through ollama.com), on by

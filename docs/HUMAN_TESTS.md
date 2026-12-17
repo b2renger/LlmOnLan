@@ -6,7 +6,7 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.29** and Farm app **farm-v0.0.65** (2026-12-17; the code of the test builds 0.2.28+n33 and
+**Released:** client **v0.2.29** and Farm app **farm-v0.0.66** (2026-12-17; farm-v0.0.65 that morning, the code of the test builds 0.2.28+n33 and
 0.0.64+n36). **Under test:** v0.2.29 (T13) and farm-v0.0.65, Basalt safe with pictures and 512k (T14), both on the
 releases. Write what
 you saw under a test. After a test, put back any farm
@@ -59,9 +59,10 @@ did not load. T11's last line holds now.
 *Expect:* each as written. **While someone sends a very long new document** (hundreds of pages), the others' first
 word can wait about 15 s until it is read (RESULTS, n° 36); a follow-up on the same document is fast.
 
-**Part B, on spark-2cb5: Basalt set up from the panel** (the next Farm app, once it is tagged; BASALT_SPARK_PLAN). No
-session can reach the Spark, so this part is yours.
-1. Update spark-2cb5's Farm app. The panel's farm section **Basalt** reads *not set up*, and says Basalt runs only on
+**Part B, on spark-2cb5: Basalt set up from the panel** (farm-v0.0.66, released 2026-12-17 16:48; BASALT_SPARK_PLAN).
+No session can reach the Spark yet (docs/SPARK_SSH.md would change that), so this part is yours.
+1. Update spark-2cb5's Farm app to farm-v0.0.66 (it offers the update; its window says *v0.0.66*). The panel's
+   section **Basalt** reads *not set up*, and says Basalt runs only on
    NVIDIA Blackwell, that this computer's NVIDIA GB10 (compute capability 12.1) is one, and what **Set up Basalt**
    downloads: Basalt v0.8.0 (93 MB, GitHub) and Qwen4 35B-A3B, 4-bit (34 GB, Hugging Face), into the folder it names.
 2. Click **Set up Basalt**. Its progress shows at the top: Basalt's download, its Python environment and packages,

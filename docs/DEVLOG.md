@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (16:42–16:48, by day) — Release Farm app farm-v0.0.66 (Basalt set up from the panel, for the Spark)
+
+On the owner's *"Yes you can tag and publish a new farm version for the spark"* (16:42). Before the tag: `main` clean,
+nothing on origin it lacked, the farm diff from farm-v0.0.65 this feature alone (12 files), the client unchanged since
+v0.2.29. `npm run release:patch` in `farm-app/` (`b9b59a3 release: farm-v0.0.66`, 16:43:17); only that tag went;
+`night` backed up. **CI** green at 16:48: Windows, macOS arm64 and Linux arm64, 10 files, a prerelease;
+`farm-linux-arm64.yml` names `LlmOnLan-Farm-0.0.66-arm64.AppImage`. Docs: CLAUDE.md, status.md, privacy.md, farm.md,
+the README, T14 part B, the plans.
+
 ## 2026-12-17 (16:05–16:25, by day) — Basalt set up from the panel, for the DGX Spark (BASALT_SPARK_PLAN)
 
 On the owner's *"I want you to build the spark version so I can test"* (16:05; DECISIONS).
