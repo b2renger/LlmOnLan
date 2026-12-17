@@ -580,7 +580,7 @@ sent) were replayed straight to vLLM, 2 to 8 times each, with a 32,768-token lim
 ## Basalt, run by the farm (NVIDIA Blackwell only)
 
 Since farm-v0.0.64 ([BASALT_ENGINE_PLAN](../docs/plans/BASALT_ENGINE_PLAN.md), phase 1); `--image-remote-only` (below)
-is *not released yet*.
+since farm-v0.0.65.
 
 [Basalt](https://github.com/jesdga95/basalt) is a fast OpenAI-compatible server. **It runs only on NVIDIA Blackwell
 GPUs** (RTX 50 series, RTX PRO Blackwell, DGX Spark), and the panel says so in plain words, with this computer's GPU.

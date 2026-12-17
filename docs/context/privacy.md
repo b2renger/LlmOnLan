@@ -80,7 +80,7 @@
     - `totals-file` is `none` (no request counts on disk);
     - `debug` is off (no text in its log);
     - no `conversation-cache-dir` (no conversation on disk);
-    - `image-remote-only` (*not released yet*; since 2026-12-16 21:33 in `main`): every request is treated as
+    - `image-remote-only` (since farm-v0.0.65, released 2026-12-17): every request is treated as
       another computer's, so a picture or a document must travel inside it (a `data:` URL), never as a path or a web
       address Basalt would read itself. LiteLLM forwards every request from this computer, and Basalt lets this
       computer's requests read any file it can. farm-v0.0.64 lacked it: a request to `/v1/responses` naming a file by

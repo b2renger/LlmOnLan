@@ -37,8 +37,11 @@
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
   **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
-**The farm since farm-v0.0.64, not released** (session n° 36, 2026-12-16 evening; the owner's 21:27 *"fix up things
-with the new basalt inference engine ... a release tomorrow morning"*):
+**Farm app farm-v0.0.65** (2026-12-17 09:36, on the owner's *"I want you to publish the farm 65 and the client 29"*;
+`npm run release:patch` in `farm-app/`, `1932002`; CI green at 09:40, 10 files as for farm-v0.0.64, a prerelease). Its
+farm code is the test build 0.0.64+n36's (`git diff 8eb6133 farm-v0.0.65 -- farm farm-app`: the version only). From
+session n° 36 (2026-12-16 evening; the owner's 21:27 *"fix up things with the new basalt inference engine ... a release
+tomorrow morning"*):
 - **Basalt always gets `--image-remote-only`.** farm-v0.0.64 let a laptop's `/v1/responses` with a file's path have
   the model quote that file of the PRO 6000 (proved 21:30 with a marker file); the live farm went back to vLLM at
   21:32. With the flag every such request is refused; pictures and documents come inline, as Open WebUI and LOL Vibe
@@ -46,9 +49,9 @@ with the new basalt inference engine ... a release tomorrow morning"*):
 - **The panel's Basalt line in plain words,** with whether it reads pictures and each person's window.
 - Tested on a scratch farm with Basalt at 524,288 tokens and pictures (RESULTS, n° 36), and by the client's release
   check; farm 333 on Node 26.
-- **The test build `0.0.64+n36`** (`farm-app/dist`, built from `8eb6133`, Electron 45.7.0, no key, config or runtime
-  file; the refresh and window checks pass): HUMAN_TESTS T14. The freeze line: `git diff 8eb6133 HEAD -- farm
-  farm-app` stays empty until the tag.
+- **Checked before the tag:** the test build 0.0.64+n36 (Electron 45.7.0, no key, config or runtime file; the refresh
+  and window checks pass), and a farm started on Basalt with the live plugins' reserve (RESULTS, n° 37). T14 was not
+  run before it: the owner tests on the release.
 
 **Farm app farm-v0.0.64** (2026-12-16, by day, on the owner's go of 16:58: *"commit tag release a new version so that I
 can test basalt"*; `npm run release:patch` in `farm-app/`, `75f76e9`, tag 17:00, only that tag went). Its farm code is

@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (09:36–09:41, by day) — Release client v0.2.29 and Farm app farm-v0.0.65
+
+On the owner's go of 09:36: *"I want you to publish the farm 65 and the client 29"*.
+- **Before the tags** (09:36): `main` clean, nothing on origin it lacked, both freeze lines empty (`git diff 68fc622
+  HEAD` on the client's shipped paths, `git diff 8eb6133 HEAD -- farm farm-app`). What ships is the code of the test
+  builds 0.2.28+n33 and 0.0.64+n36.
+  - The client's release check last ran 2026-12-16 21:48 on that code (passed, on a Basalt farm).
+  - Not rerun: its `--farm2` case with the Farm app's own files (release.md).
+  - T13 and T14 were not run before the tags: the owner tests on the releases.
+- **The tags:** `npm run release:patch` in `shell/` (`fc48b1f release: v0.2.29`, 09:36:38), then in `farm-app/`
+  (`1932002 release: farm-v0.0.65`, 09:36:46). Only those two tags went; `night` backed up.
+- **CI:** the Farm app's three builds green at 09:40, 10 files as for farm-v0.0.64, a prerelease; `farm.yml` names
+  `LlmOnLan-Farm-Setup-0.0.65.exe`. The client's six builds are running.
+- **Docs:** farm.md, privacy.md, the farm README, status.md and the plans: farm-v0.0.65's items released. The gated
+  jobs are now due: PROVEN_NAMES, dropping `--mamba-cache-mode`, the llama.cpp pin, and M1 once v0.2.29's installers are out.
+
 ## 2026-12-17 (03:44–03:52, night n° 37) — Basalt at a farm's start with the live plugins: 48 pass
 
 - **Why** (the advisor's read before calling the night done): T14 lets the owner leave Basalt serving, and the next

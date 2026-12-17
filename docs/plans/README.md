@@ -92,12 +92,12 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - A supporting comment on #1622 waits for the owner's word on its text.
 7. **Before the farm's vLLM pin passes 0.34:** drop `--mamba-cache-mode align` from `QWEN36_ARGS` and `NEMOTRON_ARGS`
    (`farm/src/config.js`). It has no effect since 0.33.0 (RESULTS, vLLM 0.33.0), vLLM 0.35.0 removed it, and rc0
-   refuses to start with it (night n° 37). After farm-v0.0.65's tag: `farm/` is frozen.
+   refuses to start with it (night n° 37). Due now: farm-v0.0.65 is tagged (2026-12-17).
 8. **The farm's llama.cpp to a build that serves Qwen4** (the owner, 2026-12-16 13:13: *"we should update llamacpp
    then"*).
    - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests
      and the default Qwen3.8 27B checked.
-   - After farm-v0.0.65's tag: `farm/` is frozen again for the test build 0.0.64+n36 (status.md's freeze line).
+   - Due now: farm-v0.0.65 is tagged (2026-12-17), `farm/` is no longer frozen.
 9. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 
@@ -758,7 +758,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
     2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`; the 25 old ones
     deleted 2026-12-16 on the owner's yes);
-  - **after farm-v0.0.65's tag** (`farm/` is frozen for the test build 0.0.64+n36): proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
+  - **due now, farm-v0.0.65 is tagged (2026-12-17):** proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
     goes through `matchModel`'s substring match, so `…Qwen4-35B-A3B-Uncensored…` and `Qwen3.6-35B-A3B-abliterated`
     count as proven and the LOL Vibe preset says so; the capacity estimate keeps the substring match;
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed

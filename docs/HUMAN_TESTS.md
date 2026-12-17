@@ -6,8 +6,9 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.28** (2026-12-10) and Farm app **farm-v0.0.64** (2026-12-16; the PRO 6000 had the test build
-0.0.63+n35.3 installed that afternoon, the same farm code). **Under test:** v0.2.28, the next client as the test build 0.2.28+n33 (T13; it replaces 0.2.28+n32), and the next Farm app as the test build 0.0.64+n36, Basalt safe with pictures and 512k (T14). Write what
+**Released:** Farm app **farm-v0.0.65** (2026-12-17 09:36, the test build 0.0.64+n36's farm code) and client **v0.2.28**
+(2026-12-10); client **v0.2.29** (the test build 0.2.28+n33's code) tagged 2026-12-17 09:36, its installers building.
+**Under test:** farm-v0.0.65, Basalt safe with pictures and 512k (T14), and v0.2.29 (T13), both on the releases. Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -25,14 +26,14 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 The next Farm app on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min, the test build 0.0.64+n36)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
-  (2026-12-16 21:30, DEVLOG). The test build closes it.
-- **The test build:** run `C:\Users\ateliernum\Documents\code\LlmOnLan\farm-app\dist\LlmOnLan-Farm-Setup-0.0.64+n36.exe`
-  (114 MB, unsigned: *More info ▸ Run anyway*) on the PRO 6000, at a quiet moment. It installs over farm-v0.0.64 and
-  keeps the farm's settings and models; the farm stops, then starts again on vLLM (about 2 minutes). Afterwards the
-  Farm app's window says *v0.0.64+n36*.
+  (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
+- **farm-v0.0.65** on the PRO 6000, at a quiet moment: the Farm app offers the update, or
+  `LlmOnLan-Farm-Setup-0.0.65.exe` from the release page (unsigned: *More info ▸ Run anyway*). It keeps the farm's
+  settings and models; the farm stops, then starts again on vLLM (about 2 minutes). Afterwards the Farm app's window
+  says *v0.0.65*.
 - **A laptop** with LlmOnLan v0.2.28, two PDFs, and a photo.
 - Basalt's block in the farm's config already says: pictures on, 524,288 tokens a person, 48 seats (written 21:37 by
   session n° 36; switched off until step 1).

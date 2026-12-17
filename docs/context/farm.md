@@ -166,7 +166,7 @@
     - Always: `127.0.0.1`, a key from a file (`farm/.basalt.key`, made at each start, removed at stop, never on the
       command line), `--totals-file none`, `--max-running` = `external.parallel` (Basalt's own default is 1), never
       `--debug` or a conversation-cache folder (privacy.md).
-    - Always `--image-remote-only` (*not released yet*, 2026-12-16): LiteLLM forwards every laptop's request from this
+    - Always `--image-remote-only` (since farm-v0.0.65, 2026-12-17): LiteLLM forwards every laptop's request from this
       computer, and Basalt lets this computer's requests name any file or web address as a picture or a document;
       farm-v0.0.64 let a `/v1/responses` `file_url` read a file of the farm's disk. Pictures and documents now come
       inline only (`data:`), as Open WebUI and LOL Vibe send them.
