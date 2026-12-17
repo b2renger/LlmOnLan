@@ -2852,6 +2852,8 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
     assert.ok(/\+ 1 \+ \(hw\.unified \? basaltMod\.UNIFIED_SYSTEM_GIB : 0\)/.test(up), "Basalt's reserve leaves the system its room on shared memory");
     assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
     assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
+    // After the job saves the block, the Basalt section and its switch stay without a restart: both read the file live.
+    assert.ok(/function externalConfigured\(\) \{\n\s*const raw = readRawConfig\(configPath\);/.test(up), 'externalConfigured reads the config file, not a value from the start');
 });
 
 test('Basalt setup job: refuses another GPU, a full disk and a download that is not the signed file (nothing kept)', async () => {

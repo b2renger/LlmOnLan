@@ -39,6 +39,17 @@ manifest unchanged, 0.14.0 bundle 2; the release check of 2026-12-16 21:48 passe
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
   **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
+**The farm since farm-v0.0.65, not released** (2026-12-17, by day; BASALT_SPARK_PLAN, the owner's *"I want you to build
+the spark version so I can test"*):
+- **Set up Basalt from the panel**, on a Blackwell farm with no Basalt: the release for this computer (the DGX Spark's
+  `linux-arm64`), its Python side, a Qwen4 pack chosen for the card, each checked, `basalt doctor`, then the block
+  switched off. On shared memory Basalt keeps 8 GiB more for the system; on Linux cuBLAS 13's folder goes on
+  `LD_LIBRARY_PATH`.
+- Farm 336 on Node 26 and on Electron's Node; the whole job run on this PC; the Python step with the Farm app's own
+  Python; the packed app's refresh and window checks pass. Not run on a Spark: HUMAN_TESTS T14 part B.
+- No Spark installer without a tag (CI builds `linux-arm64` only for `farm-v*`). The freeze line from the tag's
+  commit, once tagged.
+
 **Farm app farm-v0.0.65** (2026-12-17 09:36, on the owner's *"I want you to publish the farm 65 and the client 29"*;
 `npm run release:patch` in `farm-app/`, `1932002`; CI green at 09:40, 10 files as for farm-v0.0.64, a prerelease). Its
 farm code is the test build 0.0.64+n36's (`git diff 8eb6133 farm-v0.0.65 -- farm farm-app`: the version only). From

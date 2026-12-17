@@ -68,6 +68,8 @@ session can reach the Spark, so this part is yours.
    then the 34 GB model, about 95 minutes at 6 MB/s (an interrupted download starts over), a few minutes' check,
    then *Basalt checks this computer*. The farm keeps serving Ollama meanwhile.
    - It ends with *"Basalt is set up … press Serve with Basalt"*.
+   - It has no Stop button, and while it runs the farm refuses other model downloads (*"A download is already
+     running"*).
    - **If it fails,** the message holds Basalt's own check lines: copy them to the chat. *cuBLAS* means CUDA 13's
      cuBLAS is not where Linux looks; *GLIBC_2.38* means the system is older than Ubuntu 24.04; *driver* means an
      NVIDIA driver older than 580.95.
