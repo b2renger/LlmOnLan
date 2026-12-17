@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-17 (02:00–02:27, night n° 37) — Qwen4 on vLLM 0.36.0rc0: served, then refused at every chat without remote code
+## 2026-12-17 (02:00–02:22, night n° 37) — Qwen4 on vLLM 0.36.0rc0: served, then refused at every chat without remote code
 
 - **The watch** ([TOOL_UPDATES_2026-12-17](research/TOOL_UPDATES_2026-12-17.md)): no 0.36.0; rc0's tag is commit
   `86057816`, whose `registry.py` maps `Qwen4MoeForConditionalGeneration`.
