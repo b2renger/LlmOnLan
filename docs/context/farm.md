@@ -176,6 +176,24 @@
       elastic pool, each able to reach the whole window: on the PRO 6000 at 524,288 Basalt granted all 48 and a
       7,646,208-token ceiling (its `/metrics`), the experts moving to RAM past what the free VRAM holds. A 492k-token
       prompt answered its hidden fact with the first token at 21.4 s (2026-12-16, n° 36).
+    - **Set up from the panel** (*not released yet*, BASALT_SPARK_PLAN, the owner's yes 2026-12-17; `src/basaltSetup.js`):
+      on a Blackwell farm with no Basalt and no developer's external server, **Set up Basalt** is a download job.
+      - Basalt v0.8.0's release for this computer (`linux-arm64` on a DGX Spark, `windows-x64`, `linux-x64`), its
+        sha256 pinned from Basalt's minisign-signed `release.json` (the signature checked in the test, where Node has
+        BLAKE2b; the Farm app's Electron Node has none).
+      - Its Python side: a `.venv` from the farm's own Python 3.12 and pip, with `pyproject.toml`'s nine pins (Basalt's
+        README uses `uv sync` for the same pins).
+      - A Qwen4 pack at a pinned Hub revision, checked whole: 4-bit on a shared-memory GPU or a card under 80 GB,
+        8-bit on 80 GB and more.
+      - `basalt doctor`, whose lines are the job's error on a failure.
+      - Then the `external` block, switched off: 524,288, vision, `presencePenalty` 1.5; 48 seats on 80 GB, 8 on a
+        Spark (unmeasured there), 16 otherwise.
+      - Files: `<storage>/basalt` (else `farm/.basalt`, which a Farm app update keeps and the installer leaves out).
+      - Measured on this PC (scratch storage, the 8-bit pack hardlinked): the whole job in about a minute, `doctor`
+        passed, and the made `.venv` ran Basalt's mock server.
+    - **Shared memory (the Spark):** the reserve adds `UNIFIED_SYSTEM_GIB` (8) for the system, and the n-gram table is
+      read from disk (`pleIo` `direct`). On Linux, cuBLAS 13's folder goes on `LD_LIBRARY_PATH` when found in
+      CUDA_PATH's or `/usr/local/cuda`'s `lib64`.
     - **Blackwell only:** refused on another GPU in one sentence (`detectHardware` reads `compute_cap`). The panel's
       section is called **Basalt** and says *"Basalt runs only on NVIDIA Blackwell GPUs (RTX 50 series, RTX PRO
       Blackwell, DGX Spark)"*, with this computer's GPU.

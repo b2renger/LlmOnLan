@@ -26,7 +26,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
@@ -58,6 +58,22 @@ did not load. T11's last line holds now.
 
 *Expect:* each as written. **While someone sends a very long new document** (hundreds of pages), the others' first
 word can wait about 15 s until it is read (RESULTS, n° 36); a follow-up on the same document is fast.
+
+**Part B, on spark-2cb5: Basalt set up from the panel** (the next Farm app, once it is tagged; BASALT_SPARK_PLAN). No
+session can reach the Spark, so this part is yours.
+1. Update spark-2cb5's Farm app. The panel's farm section **Basalt** reads *not set up*, and says Basalt runs only on
+   NVIDIA Blackwell, that this computer's NVIDIA GB10 (compute capability 12.1) is one, and what **Set up Basalt**
+   downloads: Basalt v0.8.0 (93 MB, GitHub) and Qwen4 35B-A3B, 4-bit (34 GB, Hugging Face), into the folder it names.
+2. Click **Set up Basalt**. Its progress shows at the top: Basalt's download, its Python environment and packages,
+   then the 34 GB model, about 95 minutes at 6 MB/s (an interrupted download starts over), a few minutes' check,
+   then *Basalt checks this computer*. The farm keeps serving Ollama meanwhile.
+   - It ends with *"Basalt is set up … press Serve with Basalt"*.
+   - **If it fails,** the message holds Basalt's own check lines: copy them to the chat. *cuBLAS* means CUDA 13's
+     cuBLAS is not where Linux looks; *GLIBC_2.38* means the system is older than Ubuntu 24.04; *driver* means an
+     NVIDIA driver older than 580.95.
+3. **Serve with Basalt** (Ollama's model leaves memory first): Basalt loads the 4-bit Qwen4; a chat answers in French,
+   and a picture is described. Note how fast it writes (the panel's Performance).
+4. Go back with **Serve with Ollama**.
 
 **Earlier on this test:**
 - **2026-12-16 evening, on farm-v0.0.64 (the owner):** *"Qwen4 on basalt works well. I cannot seem to be able to

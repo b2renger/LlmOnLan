@@ -52,7 +52,8 @@ file stays the whole list.
 
 0. **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (approved 2026-12-17
    16:05, *"I want you to build the spark version so I can test"*): a Set up Basalt job, a shared-memory reserve floor,
-   the 4-bit pack on the Spark; the owner tests on spark-2cb5. **M**, farm only.
+   the 4-bit pack on the Spark; the owner tests on spark-2cb5. **M**, farm only. **Built 2026-12-17 (16:25); a Farm app
+   tag gives the Spark its installer (the owner's go).**
 
 **The order since 2026-12-14 11:48** (the owner: *"We need to focus on the chat and the purely digital part (owui,
 lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to it."*; DECISIONS):

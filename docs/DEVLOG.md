@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (16:05–16:25, by day) — Basalt set up from the panel, for the DGX Spark (BASALT_SPARK_PLAN)
+
+On the owner's *"I want you to build the spark version so I can test"* (16:05; DECISIONS).
+- **Read first:** Basalt v0.8.0 ships `linux-arm64` for the Spark's GB10 (12.1); it carries no CUDA libraries and no
+  Python environment, needs cuBLAS 13 on the loader's path, glibc 2.38 and an R580 driver (its `docs/platforms.md`), and
+  on shared memory sets no reserve of its own (`docs/arm64.md`). spark-2cb5 runs farm-v0.0.65 on Ollama.
+- **Pinned:** the four archives' sha256 and sizes from `release.json`, whose minisign signature was checked with
+  Basalt's key (`RWRhA2…`, the same in the archive's docs and at the v0.8.0 tag on GitHub); the packs' sha256 and sizes
+  from the Hub at revision `e986e975` (the 8-bit one is the file measured in n° 35).
+- **Built** (`1d85448`): `src/basaltSetup.js` (the pins, the choices, the job), the panel's Set up Basalt in the Basalt
+  section, `/lol/admin/basalt-setup` (a download job), `hw.unified`, the reserve's 8 GiB on shared memory, Linux's
+  `LD_LIBRARY_PATH`, `farm/.basalt` kept out of git, the installer and the farm copy.
+- **Found by the dual-Node tests:** the Farm app's Electron Node has no BLAKE2b (*"Digest method not supported"*), which
+  minisign's signatures need. The farm checks no signature at run time; the test checks the signature where Node has it.
+  Farm 336 on Node 26 and on Electron's Node; the Farm app's tests pass.
+- **Run end to end on this PC** (a scratch farm, storage in the session's scratch folder, the 8-bit pack hardlinked):
+  the offer (8-bit, 48 seats, the folder), then the job: the release downloaded and checked 16:23:05–10, the `.venv`
+  and its nine packages, the 62 GB pack checked, `basalt doctor` passed, the block saved; about a minute in all. The
+  made `.venv` ran Basalt's mock server (`/health` ok). The scratch farm stopped; the live farm untouched (0.0.65,
+  Basalt, healthy).
+- **Not run:** anything on a Spark: the Linux Arm64 path (the archive, cuBLAS's folder, the 4-bit pack, the reserve)
+  is checked by tests only. HUMAN_TESTS T14 part B.
+- **Read, not run:** a switch from Ollama evicts its loaded models before the new engine starts (`stopEngine`).
+
 ## 2026-12-17 (09:36–09:41, by day) — Release client v0.2.29 and Farm app farm-v0.0.65
 
 On the owner's go of 09:36: *"I want you to publish the farm 65 and the client 29"*.

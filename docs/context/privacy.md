@@ -106,7 +106,10 @@
   turned on (by a person in Preferences, or by a farm that recommends them to a client whose person never chose): pip
   installs mcpo and blender-mcp, and upgrades pip, into `<userData>/mcp-tools`. The coding agent itself talks only to the farm's
   `/v1` (its cloud, web and telemetry rows are off; checked with a netstat watch, 2026-09-28) — and, with **Use the
-  Computer** on, to the Computer's MCP server on 127.0.0.1 (this machine). **The farm's Ollama** pulls models from
+  Computer** on, to the Computer's MCP server on 127.0.0.1 (this machine). **The panel's Set up Basalt** (a Blackwell
+  farm, the operator's click; *not released yet*, BASALT_SPARK_PLAN): Basalt's release from GitHub, its nine Python
+  packages from PyPI, and a Qwen4 pack from Hugging Face, each at a pinned version and checked; nothing about a person.
+  **The farm's Ollama** pulls models from
   ollama.com when the operator picks one; its cloud features (remote models, web search through ollama.com), on by
   default in Ollama, are off for every Ollama the farm or the Farm app starts (`OLLAMA_NO_CLOUD=1`, 2026-11-14; before,
   they were on but never asked for: no farm model names a cloud one). Open WebUI 0.13.3 with the client's env opened no
