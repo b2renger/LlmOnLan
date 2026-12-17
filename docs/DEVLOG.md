@@ -18,20 +18,35 @@ commit so the history records that a feature was tested + documented before it w
 - **The Farm app closed at 02:04:47** (the night rule); the GPU at 1.4 GB.
 - **First start: refused** in 16 s, *"vllm: error: unrecognized arguments: --mamba-cache-mode align"*. rc0 has no such
   flag (its `serve --help=all`: Mamba prefix caching goes through checkpoints, `--enable-mamba-shared-prefix-checkpoint`).
-  **The farm passes it for Qwen3.6 and Nemotron (`config.js` `QWEN36_ARGS`, `NEMOTRON_ARGS`): a farm on vLLM 0.36 would
-  fail to start them as they are.**
+  **The farm passes it for Qwen3.6 and Nemotron (`config.js` `QWEN36_ARGS`, `NEMOTRON_ARGS`).** The farm pins 0.33.0
+  (`farm/vllm/install.sh`), where it has no effect (RESULTS, vLLM 0.33.0: deprecated, prefix caching decides); `CacheConfig`
+  still has `mamba_cache_mode` at v0.34.0 and not at v0.35.0 (`gh api`, `vllm/config/cache.py`). It blocks a bump to
+  0.35 or later until the farm drops it; nothing is broken today.
 - **Second start, without it:** Qwen4 FP8 (`~/lol-models-scratch/qwen4-35b-a3b-fp8`) served at 02:19:57, without
   `--trust-remote-code`, with the recipe's flags (the `qwen4` parsers, MTP 3 with the NVFP4 draft head), the FP8 cache,
   prefix caching and prefetch, `--max-model-len 524288`, 40 GiB for the cache.
   - Weights 37.78 GiB, loaded in 22.6 s; DeepGEMM on; a warning that this GPU *"does not have native support for FP4
     computation"*, so the NVFP4 draft head runs through Marlin.
-  - **GPU KV cache 3,250,191 tokens; at most 6.2 conversations of 524,288 at once** (Basalt: 7.6M elastic).
+  - **GPU KV cache 3,250,191 tokens; at most 6.2 conversations of 524,288 at once**, in the 40 GiB the trial gave it
+    (`kv_cache_memory_bytes`): 92.8 GiB were free and the weights took 37.8, so the card could have held about 50 GiB of
+    cache. Not comparable as such with Basalt's 7.6M ceiling, which Basalt sized itself and grows by moving experts.
 - **Every chat refused** (400, straight to vLLM as through the farm), *"The qwen4 tokenizer mode requires native chat
   encoding"*, with or without `chat_template_kwargs`, `reasoning_effort` `none` too. `vllm/renderers/qwen4.py:93`
   refuses a tokenizer whose `apply_chat_template` is the Hugging Face base one: Qwen4's own lives in the checkpoint's
   Python files, which load only with `--trust-remote-code` (transformers 5.27.1 has none; #71879 open).
 - **Stopped there:** DECISIONS (default taken 2026-12-07): *"the trial tries without the flag, and stops there if vLLM
-  refuses it"*. The NVFP4 checkpoints carry the same tokenizer.
+  refuses it"*. vLLM stopped by `stop.sh` on the trial root, the scratch farm by `lol down`, 02:23 (GPU 1.4 GB).
+- **For the owner's question, read only:** the remote code is four files, the same in Qwen's FP8, nvidia's and
+  RedHat's NVFP4 (the Hub's file lists; RedHat adds `quantize.py` and `stitch_latest_mtp.py`, its own tools):
+  - `encoding_qwen4.py` (814 lines: `copy`, `json`, `re`, `dataclasses`), Qwen's chat encoder;
+  - `tokenization_qwen4.py` (351 lines): reads the local `tiktoken.model` after checking it is a file; its one file
+    write, `copyfile`, is in `save_vocabulary`, which serving does not call;
+  - `processing_qwen4.py` (681 lines, `transformers` only);
+  - `qwen4_detector.py`, SGLang's tool parser, which vLLM does not load.
+  - No network, `subprocess`, `os.system`, `eval` or `exec` in any of them.
+  - Qwen's `tokenizer-compat/` (a Jinja template) is *"for backward compatibility only"*, and vLLM's Qwen4 renderer
+    refuses a Jinja template. vLLM #71879, *"Qwen4: native Python tokenizer, no trust-remote-code"*, is open (last
+    updated 2026-12-13).
 
 ## 2026-12-16 (21:49–22:08, session n° 36) — The agent and skills with the penalty; one long sender; 1M; the test build 0.0.64+n36
 

@@ -77,6 +77,10 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
      checked 2026-12-16) into a trial root of its own, never production's `~/lol-vllm`;
    - then QWEN4_RECIPES_PLAN step 3's runbook, FP8 first (downloaded), then nvidia's NVFP4 (its download approved the
      same day).
+   - **Blocked, night n° 37 (2026-12-17):** rc0 installed in `~/lol-vllm-036rc0` and serves Qwen4 FP8, but refuses
+     every chat without `--trust-remote-code` (its Qwen4 renderer needs the checkpoint's own tokenizer). Stopped, as
+     DECISIONS (default of 2026-12-07) says. It waits for the owner's word on the flag for trial roots, or for vLLM
+     #71879 (a native tokenizer) in a release (DEVLOG 2026-12-17 02:00).
 6. **Basalt beside vLLM, Ollama and llama.cpp** (the owner, 2026-12-16 13:13, *"1, yes"*; **phase 1 built and measured
    2026-12-16**, [BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md): in farm-v0.0.64, T14 step 4;
    phase 2, the setup and the presets in the panel, waits for the owner's word after T14;
@@ -86,12 +90,15 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - for the farm people use, the owner weighs its request monitor (the owner: *"more like cache than data
      retention"*), and PR jesdga95/basalt#1622 (`--private`, it records nothing) would settle it.
    - A supporting comment on #1622 waits for the owner's word on its text.
-7. **The farm's llama.cpp to a build that serves Qwen4** (the owner, 2026-12-16 13:13: *"we should update llamacpp
+7. **Before the farm's vLLM pin passes 0.34:** drop `--mamba-cache-mode align` from `QWEN36_ARGS` and `NEMOTRON_ARGS`
+   (`farm/src/config.js`). It has no effect since 0.33.0 (RESULTS, vLLM 0.33.0), vLLM 0.35.0 removed it, and rc0
+   refuses to start with it (night n° 37). After farm-v0.0.65's tag: `farm/` is frozen.
+8. **The farm's llama.cpp to a build that serves Qwen4** (the owner, 2026-12-16 13:13: *"we should update llamacpp
    then"*).
    - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests
      and the default Qwen3.8 27B checked.
    - After farm-v0.0.65's tag: `farm/` is frozen again for the test build 0.0.64+n36 (status.md's freeze line).
-8. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
+9. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 
 **Released 2026-12-10: client v0.2.28 and Farm app farm-v0.0.63** (the owner, 09:33: "let build all these and then cut
