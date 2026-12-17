@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-17 (02:23–03:04, night n° 37) — Qwen3.6 on vLLM 0.36.0rc0 at production's settings; the suites
+
+- **Production's own arguments read from its log** (`~/lol-vllm/logs/vllm.log`, 12-16 22:11): vLLM 0.33.0, 64k, 40 GiB
+  of FP8 cache, 128 sequences, `mamba_cache_mode` `align`, prefix caching. The same on rc0 minus that flag, from
+  production's checkpoint folder read only (the trial root rc0's own), behind the scratch farm (gate 4780, 48 seats,
+  `presencePenalty` 1.5). Thinking off checked first: 0.4 s, no reasoning.
+- **Rows** (RESULTS, vLLM 0.36.0rc0): one person 298 tok/s (production 254); 8k conversations 64 pass, as production;
+  ~40k conversations 30 pass, first token p95 4.7 s (production 3.2–3.3); the coding agent 35/45 (33/45 on 12-14).
+- **A trap in the bench, not in vLLM:** with `--natural`, Qwen3.6's follow-up replies averaged 9.8 tokens, and
+  their decode rate (p10 7.7) measured overhead. Rerun at the bench's reply length (`ignore_eos`).
+- **The same Marlin NVFP4 path in both:** production's 0.33.0 logs the same *"no native FP4"* warning (84 times) and
+  picks the `MARLIN` NvFp4 MoE backend.
+- **The client's suite** (`npm run test:chat`, Electron's Node): 2097 passed, 0 failed, 1 skipped.
+- **The side task:** nvidia's NVFP4 downloading (`download_verify.sh`), 23 of 27 files at 03:03.
+
 ## 2026-12-17 (02:00–02:22, night n° 37) — Qwen4 on vLLM 0.36.0rc0: served, then refused at every chat without remote code
 
 - **The watch** ([TOOL_UPDATES_2026-12-17](research/TOOL_UPDATES_2026-12-17.md)): no 0.36.0; rc0's tag is commit
