@@ -172,8 +172,9 @@ async function main() {
         .split('\n').filter((l) => l.includes('--- start:')).map((l) => l.replace(/^\S+ --- start: /, ''));
     const junction = path.join(ud, 'sidecar');
 
-    // In --endpoint-only the farm in use is polled at the default /lol/self port: this farm's, never the live farm's 41997.
-    const env ={ ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199', ...(ENDPOINT_ONLY ? { LOL_FED_HTTP_PORT: String(FARM) } : {}) };
+    // The client polls the farm Open WebUI is pointed at on the default /lol/self port (discovery.ts setInUse): here
+    // this run's farm, never the live farm's 41997 on this computer (its farms all answer on 127.0.0.1).
+    const env ={ ...process.env, LOL_FED_GROUP: '239.255.43.98', LOL_FED_PORT: '42199', LOL_FED_HTTP_PORT: String(FARM) };
     // The coding agent's runtime: a person's client downloads it on first use (CI's dsh-runtime asset); here the one
     // shell/dsh/build-runtime.mjs built, when there is one (studio.ts resolveRuntime reads LOL_DSH_DIR).
     const runtime = process.env.LOL_DSH_DIR || path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
