@@ -52,7 +52,8 @@ did not load. T11's last line holds now.
    - Open WebUI restarts by itself (about 12 s), and its picker shows **Atelier**.
    - Put `assistant` back, **Apply changes**.
 6. **Plan capacity ↗** (top of the panel): a row **Qwen4-35B-A3B** (*57B · 3.0B active*).
-7. Leave Basalt serving, or go back with **Serve with vLLM** (about 2 minutes).
+7. Leave Basalt serving, or go back with **Serve with vLLM** (about 2 minutes). Left serving, a later start of the Farm
+   app starts on Basalt: measured on 2026-12-17 with your plugins' reserve, 48 seats pass as after a switch (RESULTS, n° 37).
 
 *Expect:* each as written. **While someone sends a very long new document** (hundreds of pages), the others' first
 word can wait about 15 s until it is read (RESULTS, n° 36); a follow-up on the same document is fast.
