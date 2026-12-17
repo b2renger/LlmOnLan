@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-17, the chat (16:42), the Spark's Farm app.** *"Yes you can tag and publish a new farm version for the
+  spark"*: farm-v0.0.66 with Basalt's setup from the panel (BASALT_SPARK_PLAN), tagged on that go.
+- **2026-12-17, the chat (16:27), SSH to a Spark.** *"On your question 3 yes, we should be able to reach a spark via
+  ssh, can you write a documentation on how to set this up"*: [SPARK_SSH](../SPARK_SSH.md) written; what a session may
+  do over it waits for the owner's word on its proposal.
 - **2026-12-17, the chat (16:05), Basalt on the DGX Spark.** *"I want you to build the spark version so I can test"*:
   [BASALT_SPARK_PLAN](../plans/BASALT_SPARK_PLAN.md) approved. Its questions 2 and 3 unanswered, so the session takes
   the plan's recommendations: the 4-bit pack on the Spark, and the Spark step is the owner's test.
