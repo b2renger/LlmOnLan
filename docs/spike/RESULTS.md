@@ -2723,3 +2723,40 @@ Basalt's own `/metrics` at start: 48 seats asked and granted, `max_context` 524,
 - **The presence penalty 1.5 costs nothing measurable:** the agent 42/45 (43/45 without), the skills 39/39 (39/39).
 - **What this means for a class:** at 524,288 the class passes as at 64k, and a document of hundreds of pages is read
   whole. While someone's long new document is read, the others' first words wait about as long as that read.
+
+# vLLM 0.36.0rc0 on the RTX PRO 6000: Qwen4 refused, Qwen3.6 at production's settings (night n° 37, 2026-12-17)
+
+**How it ran.** The Farm app closed from 02:04:47 (the night rule). A trial root `~/lol-vllm-036rc0`: `vllm[audio]==0.36.0rc0`
+from its commit's wheels (`86057816`), torch 2.14.0+cu132 (the owner's 13:13 yes (3): previews in a trial root, for
+measurement only). Served with `trial_serve.sh` on 8190, behind a scratch farm (gate 4780, 48 seats, `presencePenalty`
+1.5), so requests took the same gate and LiteLLM route as production's and as n° 36's Basalt rows.
+
+**Qwen4 FP8 (`Qwen/Qwen4-35B-A3B-FP8`):**
+- It loads and serves without `--trust-remote-code`: 37.78 GiB of weights; a 3,250,191-token cache in 40 GiB; at most
+  6.2 conversations of 524,288.
+- **But every chat is refused:** *"The qwen4 tokenizer mode requires native chat encoding"*. vLLM's Qwen4 renderer
+  needs the checkpoint's own tokenizer, which loads only with `--trust-remote-code`.
+- Stopped there, as DECISIONS says (the default of 2026-12-07). DEVLOG 2026-12-17 02:00 has what that code is.
+
+**Qwen3.6 NVFP4, production's checkpoint and arguments** (64k, 40 GiB of FP8 cache, 128 sequences, no drafting) without
+`--mamba-cache-mode`:
+- rc0 refuses to start with that flag; it is gone since vLLM 0.35.0.
+- It loaded 20.28 GiB in 21.9 s; its cache is 3,172,901 tokens, 48.4 conversations of 64k, as production's.
+- The same Marlin NVFP4 path as production's 0.33.0.
+
+| Check | vLLM 0.36.0rc0 | production's vLLM 0.33.0 |
+|---|---|---|
+| One person (`chat`) | **298 tok/s**, first token 0.09 s | 254 tok/s (2026-11-18) |
+| 4 people | 208 tok/s each | — |
+| 48 / 64 people, 3.2k-token chats at once | p95 1.1 s / 1.5 s, p10 45.2 / 35.6: **64 pass** | — |
+| 8k conversations, the bench's reply length: 30 / 48 / 64 people | p95 1.6 / 2.6 / 3.4 s, p10 66.7 / 47.4 / 36.8: **64 pass** | 30: p95 1.7 s, p10 62 · 64: p95 3.4 s, p10 35 |
+| ~40k conversations, 30 / 48 people | p95 **4.7 s** / 5.3 s, p10 32.2 / 25.2: **30 pass** | ~50k, 30: p95 3.2 s, p10 35.7 (11-18); 3.3 s, 28 (J14) |
+| The coding agent, five tasks × 9 | **35/45** | 33/45 (2026-12-14) |
+
+- **`--natural` with Qwen3.6:** the 8k rows averaged 9.8 tokens a reply, so a rate over 5 tokens is overhead
+  (decode p10 7.7 tok/s). The rows above use the bench's reply length, as production's column did. n° 36's Basalt
+  rows were `--natural`, with Qwen4 answering about 83 tokens.
+- **What it says for the farm's vLLM bump:**
+  - Dropping `--mamba-cache-mode` is needed (plans ▸ 1, item 7).
+  - rc0 is as fast as 0.33.0 at 64k, and faster for one person.
+  - First tokens on long follow-ups are slower (4.7 s against 3.2–3.3 s at 30 people, ~40–50k).
