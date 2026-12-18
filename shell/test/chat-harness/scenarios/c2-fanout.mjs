@@ -39,6 +39,17 @@ const str = (/** @type {any} */ h, /** @type {string} */ key, /** @type {any} */
 const posts = (/** @type {any} */ h, /** @type {string} */ model) =>
     h.mock.log(model ? { path: COMPLETIONS, model } : { path: COMPLETIONS });
 
+/** posts(), once the mock has seen the first one's socket close, or after 6 s. The mock marks `closedEarly` when the
+ *  SOCKET closes before its answer is written, a tick or more after the client aborts (Chromium may keep a cancelled
+ *  stream's socket to drain it): one read straight after Stop is a race a quick or a loaded machine loses (c1-run-stop,
+ *  2026-12-17, 1 in 444). A request that was not cut finishes its answer and is never marked: waiting proves nothing
+ *  false. @returns {Promise<any[]>} */
+async function postsOnceCut(/** @type {any} */ h, /** @type {string} */ model) {
+    let p = await posts(h, model);
+    for (let i = 0; i < 60 && !(p[0] && p[0].closedEarly); i++) { await h.sleep(100); p = await posts(h, model); }
+    return p;
+}
+
 /** The last user message of one recorded request body. */
 const userText = (/** @type {any} */ entry) => {
     const messages = (entry && entry.body && entry.body.messages) || [];
@@ -356,7 +367,7 @@ export default [
             h.eq(report.cancelled, true, 'the report says it was stopped');
             h.eq(await h.graph.running(), false, 'and nothing is left running');
 
-            const after = await posts(h, 'mock-slow');
+            const after = await postsOnceCut(h, 'mock-slow');
             h.eq(after.length, 1, 'Stop aborted exactly ONE request and started no other item');
             h.eq(after[0].closedEarly, true, 'and the socket really closed before the answer');
 
@@ -397,19 +408,11 @@ export default [
             h.eq(report.errors.length, 0, 'a yield is not a failure');
             h.eq(report.cancelled, false, 'and it was not the reader pressing Stop');
 
-            const graphPosts = await posts(h, 'mock-slow');
+            const graphPosts = await postsOnceCut(h, 'mock-slow');
             h.eq(graphPosts.length, 1, 'the graph made exactly one attempt');
-            // The mock marks the request closed when the SOCKET closes, and Chromium may keep a
-            // cancelled stream's socket for a moment to drain it — under a full-suite load that
-            // lands after this line used to read the flag. The claim is unchanged (the request the
-            // graph had in flight must be CUT, not left running); it is just given time to arrive.
-            let cut = graphPosts[0].closedEarly;
-            for (let i = 0; !cut && i < 60; i++) {
-                await h.sleep(100);
-                const again = await posts(h, 'mock-slow');
-                cut = !!(again[0] && again[0].closedEarly);
-            }
-            h.eq(cut, true, 'which the governor cut the moment Send was pressed');
+            // The claim is unchanged (the request the graph had in flight must be CUT, not left
+            // running); postsOnceCut gives the mock's observation time to arrive.
+            h.eq(graphPosts[0].closedEarly, true, 'which the governor cut the moment Send was pressed');
 
             const live = await parts(h);
             h.eq(live[ids.ask].state, 'stale', 'the yielded fan is simply due for a re-run');

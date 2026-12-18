@@ -40,6 +40,17 @@ const str = (/** @type {any} */ h, /** @type {string} */ key) => h.eval((k) => w
 const posts = (/** @type {any} */ h, /** @type {string} */ model) =>
     h.mock.log(model ? { path: COMPLETIONS, model } : { path: COMPLETIONS });
 
+/** posts(), once the mock has seen the first one's socket close, or after 6 s. The mock marks `closedEarly` when the
+ *  SOCKET closes before its answer is written, a tick or more after the client aborts (Chromium may keep a cancelled
+ *  stream's socket to drain it): one read straight after Stop is a race a quick or a loaded machine loses (c1-run-stop,
+ *  2026-12-17, 1 in 444). A request that was not cut finishes its answer and is never marked: waiting proves nothing
+ *  false. @returns {Promise<any[]>} */
+async function postsOnceCut(/** @type {any} */ h, /** @type {string} */ model) {
+    let p = await posts(h, model);
+    for (let i = 0; i < 60 && !(p[0] && p[0].closedEarly); i++) { await h.sleep(100); p = await posts(h, model); }
+    return p;
+}
+
 /** The user messages of one recorded request body. */
 const userText = (/** @type {any} */ entry) => {
     const messages = (entry && entry.body && entry.body.messages) || [];
@@ -269,7 +280,7 @@ export default [
             h.eq(report.cancelled, true, 'the report says it was stopped');
             h.eq(await h.graph.running(), false, 'and nothing is left running');
 
-            const after = await posts(h, 'mock-slow');
+            const after = await postsOnceCut(h, 'mock-slow');
             h.eq(after.length, 1, 'Stop aborted exactly ONE request and started no other');
             h.eq(after[0].closedEarly, true, 'and the socket really closed before the answer');
 
@@ -310,16 +321,9 @@ export default [
             h.eq(report.cancelled, false, 'and it was not the reader pressing Stop');
 
             // `closedEarly` is the MOCK's own observation, made when the server sees the socket
-            // close — which happens a tick or two after the client aborts. Reading the log once,
-            // straight after the run's promise settles, is a race the scenario loses whenever the
-            // machine is quick (measured at the K1 landing: 2 runs in 3 failed at ~3.9 s and the
-            // one that passed took 7.8 s). The GUARANTEE is unchanged — exactly one attempt, and
-            // the governor cut it — only the observation now waits for the server to notice.
-            let graphPosts = await posts(h, 'mock-slow');
-            for (let i = 0; i < 60 && !(graphPosts[0] && graphPosts[0].closedEarly); i++) {
-                await h.sleep(50);
-                graphPosts = await posts(h, 'mock-slow');
-            }
+            // close (measured at the K1 landing: one read lost the race 2 runs in 3). The GUARANTEE
+            // is unchanged — exactly one attempt, and the governor cut it.
+            const graphPosts = await postsOnceCut(h, 'mock-slow');
             h.eq(graphPosts.length, 1, 'the graph made exactly one attempt');
             h.eq(graphPosts[0].closedEarly, true, 'which the governor cut the moment Send was pressed');
 
