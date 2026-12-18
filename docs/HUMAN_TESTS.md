@@ -79,11 +79,11 @@ No session can reach the Spark yet (docs/SPARK_SSH.md would change that), so thi
 4. Go back with **Serve with Ollama**.
 
 **Part C, on the PRO 6000: the next farm's llama.cpp (5 min, at a quiet hour)** (the test build
-`farm-app\dist\LlmOnLan-Farm-Setup-0.0.66+n38.exe` from session n° 38, or the farm release that follows it).
+`farm-app\dist\LlmOnLan-Farm-Setup-0.0.66+n38.2.exe` from session n° 38, or the farm release that follows it).
 It changes llama.cpp, which Document search runs on every farm: every laptop's Open WebUI restarts once when Document
 search comes back, so not during a lesson.
 1. Install it over farm-v0.0.65 (unsigned: *More info ▸ Run anyway*). The farm stops and starts again on the engine it
-   had (Basalt or vLLM); the window says *v0.0.66+n38*.
+   had (Basalt or vLLM); the window says *v0.0.66+n38.2*.
 2. The farm serves first; Document search starts after it, once it has downloaded
    `llama-b13368-bin-win-cuda-13.5-x64.zip` (230 MB, under a minute at the school's speed). Within a few minutes its
    line in the panel's plugins is green (the farm's log says *Document search up*).

@@ -70,12 +70,12 @@ you to build the spark version so I can test"*:
   command and adoption are unchanged.
 - **Proof with the coding agent is for the model, not its fine-tunes** (PROVEN_NAMES_PLAN, review M2): of 303 names,
   only the four fine-tunes lost it; the capacity picks unchanged.
-- Farm 338 on Node 26 and on Electron's Node; the Farm app 15 + 3. **The test build `0.0.66+n38`** from `27cee36`
-  (`farm-app/dist/LlmOnLan-Farm-Setup-0.0.66+n38.exe`): tonight's code inside, no key, config, runtime record, venv or
-  models; Electron 45.7.0; `farm-refresh.real.js` over the installed farm-v0.0.65 (read only): 743 files, 18 new or
-  changed, config, ids and venv kept; `window.real.js`: the welcome screen alone. **The freeze line:**
-  `git diff 27cee36 HEAD -- farm farm-app ':(exclude)*.md'` stays empty until the farm's tag (HUMAN_TESTS T14 part C
-  runs on it; `farm/README.md` changed after the build, docs only).
+- Farm 338 on Node 26 and on Electron's Node; the Farm app 15 + 3. **The test build `0.0.66+n38.2`** from `c6b856c`
+  (`farm-app/dist/LlmOnLan-Farm-Setup-0.0.66+n38.2.exe`; n38 before it lacked the length rule of `matchModelWhole`):
+  tonight's code inside, no key, config, runtime record, venv or models; Electron 45.7.0; `farm-refresh.real.js` over
+  the installed farm-v0.0.65 (read only): 743 files, 18 new or changed, config, ids and venv kept; `window.real.js`:
+  the welcome screen alone. **The freeze line:** `git diff c6b856c HEAD -- farm farm-app ':(exclude)*.md'` stays empty
+  until the farm's tag (HUMAN_TESTS T14 part C runs on it).
 - **Before the tag:** the Spark's llama.cpp b13368 (`build-llamacpp-arm64.yml` → the `llamacpp-b13368` prerelease)
   does not exist yet: a Spark would find no llama.cpp for Document search. It runs from `night` on the owner's yes,
   or on the release's push to `main`; tag the farm once it is green.
