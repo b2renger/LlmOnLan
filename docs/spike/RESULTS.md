@@ -2851,3 +2851,28 @@ explained: b13368 misses `code_lru` and `math_modpow` as b12973 did on 12-05; an
 not 12-05's 26–27: the same rig, but another neighbour on the card (vLLM on 12-05, Basalt tonight) and two weeks of
 the bench's own changes between. Results:
 `results/n38-lcpp-b1{2774,3368}-qwen38-ud-iq2s*`.
+
+# Mistral 5 Nano on spark-2cb5: llama.cpp master (MISTRAL5_PLAN step 2, 2026-12-18 12:15–16:25)
+
+`NemoChonk-Nano-95B-A7B-Preview` (95 B, ~7 B active a token, MXFP4 experts, 1M context, pictures, effort low/high/max):
+ggml-org's MXFP4 GGUF (59.9 GB) and `mmproj` (3.4 GB), sha256 = the Hub's, on **llama.cpp `master` at `2af321339`**
+(build 13463; no release had Nano yet), CUDA sm_121. **Rig:** `llama-server` on the Spark's loopback (`-ngl 999 -fa on`,
+65,536 tokens shared by 4 seats, `--jinja`, the `mmproj`), reached from the PRO 6000 through an SSH tunnel; the Spark's
+farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026-12-18 14:41 and 16:25.
+
+| | Mistral 5 Nano, llama.cpp master (Spark) | Qwen4-35B-A3B (for scale) |
+|---|---|---|
+| The gate's 28 (Mistral's sampling, temperature 1.0, top_p 1.0) | **28/28** at effort low (148 s), **28/28** at high (259 s) | 27/28 on Ollama (n° 34), 28/28 on Basalt (n° 35) |
+| One person writing (`bench --profile chat`, effort low) | **21.6 tok/s**, first token 4.0 s; MTP on 23.4 | 68–69 tok/s on Basalt, same Spark (T14 B) |
+| Two / four at once, each | 19.8 / 13.8 (52 in all); MTP on 14.1 / 8.6 | — |
+| The coding agent, five tasks × 9, the eight skills (`ide/run.js … 65536 nano 24576`) | **45/45** (each task 9/9); 0 of 334 tool calls failed; median **107 s** a task (t1 41, t2 187, t3 109, t4 82, t5 122) | **43/45**, median 27 s (Ollama, PRO 6000, n° 34); 6.4 s (Basalt MXFP8, PRO 6000) |
+| French, a picture, a tool call | right (CM2 answer, red\|blue picture, `write_note` both fields) | right |
+
+- **The first 45/45 since the eight skills (2026-12-14), and the first with no tool call failed** (Gemma 4 26B's 45/45
+  on 12-04 had no skills and 47 failed calls of 387), on a model that writes at a third of Qwen4-on-Basalt's speed on
+  the same Spark. The agent ran with MTP on and LOL Vibe's own request (no effort sent: Nano's default, high), so its times
+  include Nano's reasoning; nobody else on the server. One run of 45, not ABBA against Qwen4 on the same rig.
+- **MTP:** better alone (+8 %), worse shared (draft acceptance 0.36–0.43 on the bench's forced text).
+- Files: `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
+  `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,
+  `results/n38-mistral5-nano-lcpp-2af3213-spark__ide-45.jsonl`.

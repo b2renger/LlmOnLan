@@ -16,8 +16,11 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 
 ## Steps
 
-**Where it stands (2026-12-18 15:09):** step 1 done, step 2 running on spark-2cb5 (28/28 at low and high effort, the
-picture and a tool call right, one person 21.6 tok/s; the coding agent's 5 × 9 running). DEVLOG 2026-12-18.
+**Where it stands (2026-12-18 16:28):** steps 1 and 2 done on spark-2cb5 (28/28 at low and high effort, the picture
+and a tool call right, one person 21.6 tok/s, **the coding agent 45/45**: RESULTS). Step 3 started on the owner's ask
+(16:08, *"serve mistral nano and qwen4 on each spark with basalt"*): PR #3023 built on spark-2cb5, its pack converting
+from Mistral's release once downloaded; meanwhile spark-2cb5's farm serves Nano from the llama.cpp test server and
+spark-59f9's serves Qwen4 on Basalt. DEVLOG 2026-12-18.
 
 1. **Now: the model and an engine that reads it, on spark-2cb5.**
    - ggml-org's GGUF, `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` (59.9 GB, the original MXFP4 experts, its MTP head)

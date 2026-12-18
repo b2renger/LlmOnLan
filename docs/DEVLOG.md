@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (16:08–16:29, by day) — The two Sparks serve Qwen4 and Nano for the owner; Nano's agent 45/45; Basalt built from PR #3023
+
+The owner, 16:08: *"Can you serve mistral nano and qwen4 on each spark with basalt so I can use them to feel the
+difference"* (and, of the PRO 6000's one client at 16:00: *"It is me being connected at several place"*).
+- **One model a farm:** the farm runs one Basalt with one pack and one name (`basalt.js` `basaltArgs`), so one Spark
+  serves each model and the owner switches farms in the client.
+- **spark-59f9 → Qwen4 on Basalt** (16:12:55, 0 clients before): `POST /lol/admin/backend {"engine":"external"}`,
+  *"Basalt is now serving."* within a minute; 8 seats × 524,288. A French chat through its farm's port 4000 from the PRO
+  6000: right, 357 tokens in 4.8 s.
+- **Nano's coding agent finished: 45/45** (each task 9/9, 0 of 334 tool calls failed, median 107 s a task; RESULTS'
+  new section). Qwen4's best is 43/45.
+- **Basalt has no Nano pack yet:** `jesdga/Mistral-5-Nano-Preview-Basalt` (2026-12-17) holds only its README
+  (*"Coming soon"*) and a banner; no release has Nano. So: PR #3023 at its head `d2028fcb86`, built on spark-2cb5
+  (`-DBASALT_MODELS=mistral5 -DCMAKE_CUDA_ARCHITECTURES=121 -DBASALT_PYTHON_ENV=OFF`, Ninja from pip in the session
+  folder, CMake 3.28 by hand: the presets need 3.30) in **1 min 21 s**; `.venv` by pip at `pyproject.toml`'s pins as
+  the farm's own setup does; `basalt doctor`: GB10 (12.1), cuBLAS 13.1.1, *"no problems found"*. The pack comes from
+  Mistral's original release (63.3 GB, `hf download` since 16:13, ~11 MB/s without a login) through the PR's
+  `tools/convert/convert.py` (55.15 GiB with vision, its doc says).
+- **What the PR's flag table says** (`data/flags.toml` at that commit): `--max-running` excepts `mistral5` (**one
+  request at a time**: the farm's `parallel` must be 1, *"1 given is the same as leaving it out"*); `--ple-io` is
+  declared for Qwen4, DeepSeek and Hy4 only, and the farm always passes it (to see at the first start); `--kv int8`
+  takes mistral5. Vision is coded, *"parity not done yet"*.
+- **Meanwhile spark-2cb5 → Nano on llama.cpp behind its farm** (16:26): its config kept as
+  `~/lol-session-mistral5/lol.config.before-nano.json`; the Farm app quit by SIGTERM to its main process (gone in 11 s,
+  no farm process left), `external` set to the test server (`baseUrl` 127.0.0.1:18300, `model` nano, 65,536, 4 seats,
+  vision, no presence penalty, `basalt` null), started again as `lol-farm-app-0067b` (DISPLAY=:1). Up at once on
+  `external`; a French chat through port 4000: right, 204 tokens in 11.4 s, its reasoning apart. The Ollama `qwen4`
+  someone was using there (1 client at 16:13) went with the restart, as the owner's ask implies.
+
 ## 2026-12-18 (16:00–16:01, by day) — Mistral 5 Nano on the A6000PRO: what it needs; this PC's network card at 100 Mbps
 
 The owner, 16:00: *"What about Mistral 5 Nano on the A6000PRO"*.
