@@ -68,7 +68,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
 3. **Client v0.2.29: released 2026-12-17 09:36** (the owner's go; T13 runs on the release).
    **Due now, the tag is out** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`: `git apply --check`
-   clean, 2026-12-18 night n° 38), with the preload's
+   clean, 2026-12-18 night n° 38), with the preload's comment (L2: **patch ready**,
+   [the patch](../reviews/2026-12-18-n38.preload-comment.patch), the exception the review measured) and the preload's
    comment (L2) and the Project panel's listeners (L4: **patch ready**, [the patch](../reviews/2026-12-18-n38.project-panel-listeners.patch),
    `git apply --check` clean on `main`; its new k24 scenario counted 3, 5, 7 `pointerdown` listeners after three
    closes on `main`, 1, 1, 1 with it); then a test build for the client after v0.2.29.
