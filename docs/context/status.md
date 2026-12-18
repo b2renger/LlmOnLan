@@ -78,9 +78,8 @@ you to build the spark version so I can test"*:
   the installed farm-v0.0.65 (read only): 743 files, 18 new or changed, config, ids and venv kept; `window.real.js`:
   the welcome screen alone. **The freeze line:** `git diff c6b856c HEAD -- farm farm-app ':(exclude)*.md'` stays empty
   until the farm's tag (HUMAN_TESTS T14 part C runs on it).
-- **Before the tag:** the Spark's llama.cpp b13368 (`build-llamacpp-arm64.yml` → the `llamacpp-b13368` prerelease)
-  does not exist yet: a Spark would find no llama.cpp for Document search. It runs from `night` on the owner's yes,
-  or on the release's push to `main`; tag the farm once it is green.
+- **Before the tag:** T14 part C on the test build (the owner's *"2, yes"*, 2026-12-18 09:34). The Spark's llama.cpp
+  b13368 is built (2026-12-18 09:46, the prerelease `llamacpp-b13368`, its URL 200).
 
 **Farm app farm-v0.0.65** (2026-12-17 09:36, on the owner's *"I want you to publish the farm 65 and the client 29"*;
 `npm run release:patch` in `farm-app/`, `1932002`; CI green at 09:40, 10 files as for farm-v0.0.64, a prerelease). Its

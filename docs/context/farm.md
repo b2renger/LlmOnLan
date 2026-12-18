@@ -44,7 +44,7 @@
     `assetsFor()`; it runs on a push to `main` that changes `farm/src/llamacpp.js` or the workflow, as a pin bump does, so at a bump run it first on the `night` branch,
     `gh workflow run build-llamacpp-arm64.yml --ref night`, with the owner's yes for that run (it publishes a
     prerelease): b12774's first build failed at release time, on a header ggml-cuda now includes, `nvml.h`, 2026-12-01;
-    b13368's has not run yet, so its tarball is a 404 until it does, and the farm's release waits for it); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
+    b13368's ran 2026-12-18 on the owner's yes, green in 12 min, the prerelease `llamacpp-b13368`); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
     or load) `lol up` **falls back to Ollama for that run with the reason on the panel** instead of exiting;
     a crash mid-run gets one restart, a second within 5 min falls back too. While llama.cpp serves, NO local
     Ollama deployment is routed or advertised — the catalog is standby inventory (and the OCR vision model,

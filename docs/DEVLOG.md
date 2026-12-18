@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (09:34–09:53, by day) — The Spark's llama.cpp b13368, built on the owner's yes
+
+The owner, 09:34: *"1, yes. 2, yes. Tell me when the builds are ready so I can test them. I will set the ssh
+connection"* (DECISIONS). `gh workflow run build-llamacpp-arm64.yml --ref night` (`night` = `main` at `0334c65`,
+`LLAMACPP_BUILD: b13368`): run 50258081612, **success** in 12 min (08:34:54–08:46:34 UTC). The prerelease
+**`llamacpp-b13368`** holds `llama-b13368-bin-linux-cuda-arm64.tar.gz`, 606,389,645 bytes, sha256 `9ae2a85a…24bd`; the
+URL `assetsFor('linux', 'arm64')` builds answers 200 (it was 404 at 02:27). The workflow's packaging step checks with
+`ldd` that every library resolves inside the tarball but the driver's `libcuda.so`; the binary is not run there (no
+GPU): the Spark's first boot on farm-v0.0.67 runs it. The Spark's Farm app itself is built only by `release-farm.yml`,
+on a `farm-v*` tag.
+
 ## 2026-12-18 (04:49–04:54, night n° 38) — Review L4, the Project panel's leaked listeners: a patch
 
 The review's L4 (each opening of the Project panel added two `pointerdown` listeners on the whole document that

@@ -126,9 +126,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    quality runs on the default Qwen3.8 against b12774 the same night (13 misses each: it holds; RESULTS), and Ollama's
    Qwen4 GGUF chats and calls a tool on it (b12774: *unknown pre-tokenizer type: 'qwen4'*, which the panel now
    explains in plain words).
-   - **Still open, before the farm's next tag:** the Spark's arm64 build (`build-llamacpp-arm64.yml`) has not run for
-     b13368, so `llamacpp-b13368` does not exist (404): run it from `night` with the owner's yes, or let the release's
-     push to `main` run it and tag the farm only once it is green.
+   - **The Spark's arm64 build: done 2026-12-18 09:46** on the owner's yes (run 50258081612, green; the prerelease
+     `llamacpp-b13368`, its URL 200). The farm's tag (farm-v0.0.67) waits for T14 part C (the owner, *"2, yes"*).
 9. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 
