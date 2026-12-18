@@ -113,7 +113,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
      `ARGS` (the one a hand-run start and the Spark's `lol-vllm.service` use), and the golden adoption test that reads it.
 8. ~~**The farm's llama.cpp to a build that serves Qwen4**~~ (the owner, 2026-12-16 13:13: *"we should update llamacpp
    then"*). **Built night n° 38 (2026-12-18), unreleased:** `PINNED_BUILD` and the Spark workflow's `LLAMACPP_BUILD`
-   b12774 → **b13368** (v1.2.0, 399 commits after #33626); checked as at the last bump (DEVLOG 2026-12-18), and Ollama's
+   b12774 → **b13368** (v1.2.0, 399 commits after #33626); checked as at the last bump (DEVLOG 2026-12-18), the four
+   quality runs on the default Qwen3.8 against b12774 the same night (13 misses each: it holds; RESULTS), and Ollama's
    Qwen4 GGUF chats and calls a tool on it (b12774: *unknown pre-tokenizer type: 'qwen4'*, which the panel now
    explains in plain words).
    - **Still open, before the farm's next tag:** the Spark's arm64 build (`build-llamacpp-arm64.yml`) has not run for

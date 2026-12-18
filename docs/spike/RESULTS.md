@@ -2823,3 +2823,25 @@ warm it), the second is the row.
   not a like-for-like memory figure). A Qwen4 entry in the farm's llama.cpp list would be a plan, for the owner.
 - Files: `results/qwen4-35b-a3b-llamacpp-b13368-q4km-mtp{off,on}{,-run2}__bench__chat__think-off__20261218-*.json`,
   `results/qwen4-35b-a3b-llamacpp-b13368-q4km-mtp{off,on}__quality__think-off__*.json`.
+
+# llama.cpp b13368 against b12774: the four runs (RTX PRO 6000, beside the live farm, night n° 38, 2026-12-18)
+
+Night n° 27's rule for a bump: *"the next build tried gets the same four runs"*. The same rig as its b12973 trial: a
+scratch farm per build (`llamacpp.binDir` to each build unpacked in scratch, the running binary checked by its path),
+the farm's default llama.cpp model **Qwen3.8 27B UD-IQ2_S** with its picture projector, 4 seats sharing 64k, the
+28-item check thinking off ×4, `bench --profile chat --levels 1,4 --rounds 2`; beside the live farm (Basalt, 0
+clients; 61.8 GB in all).
+
+| | b12774 (the old pin) | b13368 (the pin since tonight) |
+|---|---|---|
+| the 28-item check | **25, 25, 24, 25** | **24, 25, 25, 25** |
+| one person | 107.7 tok/s, first token 1.10 s | **117.1 tok/s**, 1.10 s |
+| four at once, each / in all | 53.0 / 203 | **64.1 / 221** |
+
+Items failed, of 4 runs: b12774 `code_parse_duration` 4, `code_eval_expr` 4, `code_roman` 3, `math_modpow` 1,
+`math_digits` 1; b13368 `code_eval_expr` 3, `code_lru` 3, `math_modpow` 3, `code_parse_duration` 2, `code_roman` 1,
+`code_palindrome` 1. **13 misses each: the ranges overlap, the bump holds** by the rule. Two things to watch, not
+explained: b13368 misses `code_lru` and `math_modpow` as b12973 did on 12-05; and tonight b12774 itself scored 24–25,
+not 12-05's 26–27: the same rig, but another neighbour on the card (vLLM on 12-05, Basalt tonight) and two weeks of
+the bench's own changes between. Results:
+`results/n38-lcpp-b1{2774,3368}-qwen38-ud-iq2s*`.

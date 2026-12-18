@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (04:06–04:18, night n° 38) — The llama.cpp bump's four runs, owed and run: b13368 holds
+
+Found while reading the plans: night n° 27's b12973 trial ended *"no bump"* on the default llama.cpp model's quality
+(26–27/28 against 23–25), and RESULTS says *the next build tried gets the same four runs*. Tonight's bump had checked
+the engine, not that. Run now on the same rig (RESULTS ▸ *llama.cpp b13368 against b12774: the four runs*), b12774
+unpacked from its zip in the repo's models folder, each build's binary checked by its path:
+- **b12774: 25, 25, 24, 25; b13368: 24, 25, 25, 25** (13 misses each): the ranges overlap, the bump holds.
+- **b13368 faster:** one person 117.1 against 107.7 tok/s; four at once 64.1 against 53.0 each (221 against 203).
+- To watch: b13368's misses lean to `code_lru` and `math_modpow`, as b12973's did; tonight's b12774 scored below its
+  12-05 runs on the same rig (not explained).
+- Stopped after each build (`lol down`); the fake Ollama next.
+
 ## 2026-12-18 (03:51–04:04, night n° 38) — J21 run by the harness on a farm-managed vLLM 0.33.0; a test bug; a sketch's error without its line
 
 TEST_AUTOMATION step 5 listed J21 (the Computer's Classify box answered by the farm's vLLM) as left. A scratch farm on
