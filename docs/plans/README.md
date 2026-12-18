@@ -127,7 +127,11 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    Qwen4 GGUF chats and calls a tool on it (b12774: *unknown pre-tokenizer type: 'qwen4'*, which the panel now
    explains in plain words).
    - **The Spark's arm64 build: done 2026-12-18 09:46** on the owner's yes (run 50258081612, green; the prerelease
-     `llamacpp-b13368`, its URL 200). The farm's tag (farm-v0.0.67) waits for T14 part C (the owner, *"2, yes"*).
+     `llamacpp-b13368`, its URL 200). **Released in farm-v0.0.67, 2026-12-18 10:23** (the owner: *"tag now"*), and
+     running on spark-2cb5 the same morning (DEVLOG).
+   - Filed (cosmetic): the Spark's `llama-server --version` says *build 1*: `build-llamacpp-arm64.yml` clones with
+     `--depth 1` and llama.cpp counts commits. Passing the build number to its CMake would fix it, checked at the next
+     bump.
 9. **Boards (Arduino, ESP32) are untested and not tested now:** no session asks for a board test; `arduino-cli` and
    its cores may go into a scratch folder (*"3 yes"*) once the digital work and Qwen4 leave room.
 

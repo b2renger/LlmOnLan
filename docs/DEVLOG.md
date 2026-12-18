@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (10:22–10:42, by day) — Release Farm app farm-v0.0.67, tested on spark-2cb5 over SSH
+
+The owner, 10:22: *"tag now and test via ssh"* (before T14 part C, which the owner's *"2, yes"* had put first).
+- **The tag:** `npm run release:patch` in `farm-app/` (`6f3fe9c`, `farm-v0.0.67`, pushed with `main`; `night` the same).
+  `release-farm` green 09:23→09:26 UTC, a prerelease with the 10 files as before (the AppImage 128,865,466 bytes,
+  sha256 `4271b8af…da25`). The push to `main` also started `build-llamacpp-arm64` again (`llamacpp.js` changed since
+  the last push): a rebuild of the same b13368 that would have replaced the published, checked tarball while the
+  Spark downloads it. **Cancelled** (run 50265632258) at 10:39; the tarball unchanged (`9ae2a85a…24bd`).
+- **spark-2cb5 over SSH** (`ssh spark-2cb5`, the owner's yes for this run): it ran farm-v0.0.65 (Ollama,
+  `qwen3.8:27b`, 2 seats, web search, the reader and Document search on llama.cpp b12774), **0 clients**.
+  - The 0.0.67 AppImage downloaded there in 14 s, size and sha256 = GitHub's.
+  - The old app quit by SIGTERM to its main process (Electron runs `before-quit`: the farm's own stop): gone in 9 s,
+    its log *Farm stopped*. The Spark has no `wmctrl`/`xdotool`; the AppImage's launcher carried the desktop session
+    (`DISPLAY=:1`, gdm's Xauthority, the session bus), so 0.0.67 started as `systemd-run --user --unit=lol-farm-app-0067`
+    under the same `systemd --user` as before.
+  - **The farm:** 0.0.67, Ollama `qwen3.8:27b`, healthy at 10:40:21; Document search *preparing … downloads llama.cpp*
+    at 10:40:12, **up at 10:41:24**: llama.cpp **b13368** fetched from `llamacpp-b13368` and running on the GB10 (its
+    first real run). Vectors 768 with its key, 401 without; one `llama-server` left. A chat through its gate *Paris*
+    in 0.7 s (an Ollama farm's models go by their names: `assistant` is refused there, 400).
+  - **Across farms:** one text's vector from the Spark (b13368, GB10) against the PRO 6000's live Document search
+    (b12774): **cosine 1.0000000**, the largest difference 2.7e-5. A laptop's index holds on either.
+  - **Found:** the Spark's `llama-server --version` says *build 1* (commit `7b923e6`, b13368's): the workflow clones
+    llama.cpp with `--depth 1`, and llama.cpp counts commits for its build number. Cosmetic (the farm reads its own
+    `.installed-build`, b13368); filed.
+- **spark-59f9** (the owner, 10:28: *"spark-59f9 should be configured as well"*): its config entry added; it answers
+  on 10.10.16.84 over IPv4 but **refuses the key** (offered, then *publickey,password*): its side to check.
+
 ## 2026-12-18 (09:34–09:53, by day) — The Spark's llama.cpp b13368, built on the owner's yes
 
 The owner, 09:34: *"1, yes. 2, yes. Tell me when the builds are ready so I can test them. I will set the ssh

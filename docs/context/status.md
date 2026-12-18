@@ -61,7 +61,7 @@ you to build the spark version so I can test"*:
 - Its farm diff from farm-v0.0.65 is this feature alone (12 files). HUMAN_TESTS T14 part B, on spark-2cb5, is the first
   run on a Spark.
 
-**The farm since farm-v0.0.66, not released** (night n° 38, 2026-12-18; DEVLOG of that date):
+**Farm app farm-v0.0.67** (built night n° 38, released 2026-12-18 by day; DEVLOG of that date):
 - **llama.cpp b12774 → b13368** (v1.2.0; plans item 8, the owner's *"we should update llamacpp then"*): it serves
   Qwen4's GGUF, which b12774 refuses. Document search's vectors identical, the stop check and the engine check pass,
   the first boot unpacks it and Document search comes up, nothing kept (`nothing-kept.real.js` 39/0), the password
@@ -78,8 +78,10 @@ you to build the spark version so I can test"*:
   the installed farm-v0.0.65 (read only): 743 files, 18 new or changed, config, ids and venv kept; `window.real.js`:
   the welcome screen alone. **The freeze line:** `git diff c6b856c HEAD -- farm farm-app ':(exclude)*.md'` stays empty
   until the farm's tag (HUMAN_TESTS T14 part C runs on it).
-- **Before the tag:** T14 part C on the test build (the owner's *"2, yes"*, 2026-12-18 09:34). The Spark's llama.cpp
-  b13368 is built (2026-12-18 09:46, the prerelease `llamacpp-b13368`, its URL 200).
+- **Released 2026-12-18 10:23** on the owner's *"tag now and test via ssh"* (`6f3fe9c`, CI green 10:26, a prerelease).
+  Tested the same morning on spark-2cb5 over SSH: updated from 0.0.65, Document search fetched llama.cpp b13368 and
+  came up in 72 s, vectors equal to the PRO 6000's (cosine 1.0000000), a chat through its gate. Left: T14 part C on
+  the PRO 6000, T14 part B (Basalt on the Spark).
 
 **Farm app farm-v0.0.65** (2026-12-17 09:36, on the owner's *"I want you to publish the farm 65 and the client 29"*;
 `npm run release:patch` in `farm-app/`, `1932002`; CI green at 09:40, 10 files as for farm-v0.0.64, a prerelease). Its

@@ -61,7 +61,8 @@ word can wait about 15 s until it is read (RESULTS, n° 36); a follow-up on the 
 
 **Part B, on spark-2cb5: Basalt set up from the panel** (farm-v0.0.66, released 2026-12-17 16:48; BASALT_SPARK_PLAN).
 No session can reach the Spark yet (docs/SPARK_SSH.md would change that), so this part is yours.
-1. Update spark-2cb5's Farm app to farm-v0.0.66 (it offers the update; its window says *v0.0.66*). The panel's
+1. spark-2cb5 already runs farm-v0.0.67 (updated over SSH by a session, 2026-12-18 10:39; its window says
+   *v0.0.67*). The panel's
    section **Basalt** reads *not set up*, and says Basalt runs only on
    NVIDIA Blackwell, that this computer's NVIDIA GB10 (compute capability 12.1) is one, and what **Set up Basalt**
    downloads: Basalt v0.8.0 (93 MB, GitHub) and Qwen4 35B-A3B, 4-bit (34 GB, Hugging Face), into the folder it names.
@@ -78,20 +79,20 @@ No session can reach the Spark yet (docs/SPARK_SSH.md would change that), so thi
    and a picture is described. Note how fast it writes (the panel's Performance).
 4. Go back with **Serve with Ollama**.
 
-**Part C, on the PRO 6000: the next farm's llama.cpp (5 min, at a quiet hour)** (the test build
-`farm-app\dist\LlmOnLan-Farm-Setup-0.0.66+n38.2.exe` from session n° 38, or the farm release that follows it).
+**Part C, on the PRO 6000: the next farm's llama.cpp (5 min, at a quiet hour)** (**farm-v0.0.67**, released 2026-12-18:
+the Farm app offers the update, or `LlmOnLan-Farm-Setup-0.0.67.exe` from the release page; the same code as the test
+build 0.0.66+n38.2). Already seen on spark-2cb5 by a session: Document search fetched b13368 and came up in 72 s.
 It changes llama.cpp, which Document search runs on every farm: every laptop's Open WebUI restarts once when Document
 search comes back, so not during a lesson.
 1. Install it over farm-v0.0.65 (unsigned: *More info ▸ Run anyway*). The farm stops and starts again on the engine it
-   had (Basalt or vLLM); the window says *v0.0.66+n38.2*.
+   had (Basalt or vLLM); the window says *v0.0.67*.
 2. The farm serves first; Document search starts after it, once it has downloaded
    `llama-b13368-bin-win-cuda-13.5-x64.zip` (230 MB, under a minute at the school's speed). Within a few minutes its
    line in the panel's plugins is green (the farm's log says *Document search up*).
 3. On a laptop, ask Open WebUI something only a document you indexed **before** the update answers. It finds it: the
    old index stays valid (the vectors are identical, worst cosine 1.0000000; DEVLOG 2026-12-18).
 
-*Expect:* as written. **Then I tag farm-v0.0.67** (your *"2, yes"*): the Spark's Farm app comes only from that tag, and
-its llama.cpp b13368 is built and waiting (2026-12-18 09:46).
+*Expect:* as written.
 
 **Earlier on this test:**
 - **2026-12-16 evening, on farm-v0.0.64 (the owner):** *"Qwen4 on basalt works well. I cannot seem to be able to

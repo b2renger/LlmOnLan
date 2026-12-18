@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (10:22, 10:28).** *"tag now and test via ssh"*: farm-v0.0.67 tagged before T14 part C, and
+  tested on spark-2cb5 over SSH (the yes for that run: the Spark's Farm app updated and restarted, 0 clients). *"ok
+  spark-59f9 should be configured aswell"*: its config entry written; its key refused (its side to check).
 - **2026-12-18, the chat (09:34), night n° 38's two questions.** *"1, yes. 2, yes. Tell me when the builds are ready
   so I can test them. I will set the ssh connection"*:
   - (1) **Yes:** a session runs the Spark's llama.cpp build from `night` (`gh workflow run build-llamacpp-arm64.yml
