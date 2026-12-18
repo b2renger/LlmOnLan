@@ -69,7 +69,9 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    **Due now, the tag is out** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`: `git apply --check`
    clean, 2026-12-18 night n° 38), with the preload's
-   comment (L2) and the Project panel's listeners (L4); then a test build for the client after v0.2.29.
+   comment (L2) and the Project panel's listeners (L4: **patch ready**, [the patch](../reviews/2026-12-18-n38.project-panel-listeners.patch),
+   `git apply --check` clean on `main`; its new k24 scenario counted 3, 5, 7 `pointerdown` listeners after three
+   closes on `main`, 1, 1, 1 with it); then a test build for the client after v0.2.29.
    **Also then** (found night n° 38, the harness's `--real-farm` run, a reproduced bug): a Preview sketch's syntax
    error is said without its line (*"Unexpected token '.'"*; `graph/parts/preview.mjs` adds *(line N)* only when the
    sandbox reports one), so a person and *Try to fix* get no line; `r1-creative-coding-first-runs-…` fails on it.

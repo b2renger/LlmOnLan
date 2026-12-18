@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (04:49–04:54, night n° 38) — Review L4, the Project panel's leaked listeners: a patch
+
+The review's L4 (each opening of the Project panel added two `pointerdown` listeners on the whole document that
+`destroy()` never removed, each holding the closed panel; its `ResizeObserver` never disconnected), read in the code
+then, measured tonight. A second scratch worktree at `30abeaf`, its junctions as before.
+- **The test first** (`k24-the-project-panel-leaves-no-document-listener-behind-when-it-closes`): the page's
+  `document.addEventListener` and `removeEventListener` wrapped to count live `pointerdown` handlers; the Project
+  panel opened then closed three times (switching to the Page panel destroys it). On `main`'s panel: **3, 5, 7**.
+- **The fix:** the two handlers named and removed in `destroy()`, the size observer kept and disconnected there.
+  **1, 1, 1**. k24 9/9, k40 1/1, s0 17/17, the chat suite 2098/0/1, `chat-lint` 0.
+- `docs/reviews/2026-12-18-n38.project-panel-listeners.patch`; it, the two patches before it and M1's each apply to
+  `main` (`git apply --check`), and they touch separate files.
+
 ## 2026-12-18 (04:37–04:48, night n° 38) — A sketch's syntax error names its line: a patch
 
 The runner compiles a sketch with `new Function('lol', …)` and reads the line from the stack's `<anonymous>:line:col`
