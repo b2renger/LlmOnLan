@@ -28,6 +28,7 @@ it went to). A note with no answer is still open.
   is pointed at. Not released yet: a client tag, on the owner's go.
   → 2026-12-18 (night n° 38): still on `main`, unchanged (the client's freeze line from `6843524` is empty); HUMAN_TESTS
   T13 part B is the one-minute check on the Mac once v0.2.30 is out.
+  → 2026-12-18 11:44, the owner: still *No server* on the Mac (v0.2.29). **v0.2.30 tagged 11:46** with the fix.
 - 2026-12-16 evening, **the owner's own use**, PRO 6000 (farm-v0.0.64, Basalt, Qwen4, 64k a person): Qwen4 works well;
   images cannot be analysed in Open WebUI; PDFs work. Asked to export a conversation on two PDFs to PDF, the model wrote
   the summary into Open WebUI's `write_note` tool, which answered *"Error: Tool call arguments could not be parsed. The

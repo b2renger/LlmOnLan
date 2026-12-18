@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (11:44–11:47, by day) — Release client v0.2.30 (the Mac's pill fix)
+
+The owner, 11:44: the Mac's pill still says *No server*, orange. Checked: no client release holds the fix
+(`git tag --contains 6843524`: none), the latest client release is v0.2.29, and the client's freeze line from
+`6843524` (the code the release check `--endpoint-only` passed on, 2026-12-17) is empty. The PRO 6000's farm read 0
+clients. The owner, 11:45: *"yes tag the 2.30 please"*. `npm run release:patch` in `shell/` (`17e3e06`, `v0.2.30`,
+pushed with `main`; `night` the same): only `release.yml` started (run 50279087452; v0.2.29's took 41 min). The five
+client patches of night n° 38 are not in it. HUMAN_TESTS T13 part B is the Mac's one-minute check.
+
 ## 2026-12-18 (11:26–11:35, by day) — T14 part B on both Sparks over SSH: spark-59f9 updated, Basalt's setup started on both
 
 The owner, 11:26: T14 part B on both Sparks, the switch to Basalt included (DECISIONS).

@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (11:44, 11:45), client v0.2.30.** *"I still have the pill issue on mac os, the pill is orange
+  and says "no server""* (the Mac on v0.2.29: the fix was on `main` only), then *"yes tag the 2.30 please"*: client
+  v0.2.30 tagged at 11:46 (the pill fix alone; the five client patches go to the next client release).
 - **2026-12-18, the chat (11:26).** *"Ok the second spark (59f9) should be good. Yes you can do T14 B over ssh on both
   spark actually, I can already give you the yes for the switching to basalt"*: T14 part B run by a session on
   spark-2cb5 and spark-59f9 over SSH, its switch to Basalt and back included (the yes for that run).
