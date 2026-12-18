@@ -1,8 +1,9 @@
 # PROVEN_NAMES_PLAN: proof with the coding agent for a model, not for its fine-tunes
 
 Status: a review finding ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md) M2), work approved in
-advance as such (CLAUDE.md ▸ *Build only what the owner approved*). Written 2026-12-16 by session n° 35; not built.
-The owner may say otherwise.
+advance as such (CLAUDE.md ▸ *Build only what the owner approved*), and built as written on the owner's yes
+(DECISIONS, 2026-12-16 question 4). Written 2026-12-16 by session n° 35; **built 2026-12-18, night n° 38**
+(see *As built* at the end).
 
 ## The problem
 
@@ -75,3 +76,20 @@ The test fails on today's `provenOf` (the last three are proven) and passes afte
 
 **After farm-v0.0.64's tag**, for the Farm app after it. The test build 0.0.63+n35 holds `farm/` as tested
 (`git diff 1fd99c4 HEAD -- farm farm-app` empty), so nothing lands in `farm/` before that tag.
+
+## As built (night n° 38, 2026-12-18)
+
+- `scenarios.js` `matchModelWhole` maps the match back onto the served name's own letters (not the candidate's
+  tokens: `gemma4:26b` splits as `gemma4 26b`, the catalog id as `gemma 4 26b a4b`), so the leftover is exact; a
+  served name inside the catalog's (`qwen3.6:35b`) leaves nothing. `matchModel` returns what it returned.
+- The list, `presets.js` `PLAIN_WORD`, has the plan's words, with refinements, each a row of the test:
+  - **one** digit, not any number: Q8_0 leaves `0`, but `Qwen4-35B-A3B-2512` (a dated release is another model) stays
+    unproven;
+  - `mxfp4xfp8` (one word: RedHatAI's checkpoint), `dynamic`, `4bit`;
+  - `basalt` (Basalt's packs, `Qwen4-35B-A3B-MXFP8.basalt`);
+  - `dflash2` and `mtp`: a drafter does not change what the model writes (Ollama's `qwen4:35b-a3b-dflash2-nvfp4`);
+  - no `hf` / `co`: the publisher, up to the last `/`, is left out before the words are read.
+- Checked before and after over 303 names (the catalog's ids, names and checkpoints, the vLLM and llama.cpp lists,
+  Ollama's nine Qwen4 tags, Basalt's packs, the plan's table): **exactly the four fine-tunes changed**; the capacity
+  page's picks on every hardware entry and use, 60, unchanged. The test is *presets: proof is for the model and
+  nothing else*; farm 338 passed on Node 26 and on Electron's Node.

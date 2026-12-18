@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:10–02:16, night n° 38) — Proof with the coding agent is for the model, not its fine-tunes (PROVEN_NAMES_PLAN)
+
+Review 2026-12-16 M2, built as written on the owner's yes (DECISIONS, 2026-12-16 question 4). `provenOf` gave a
+community fine-tune its base model's proof through `matchModel`'s substring match, so an Ollama farm serving
+`hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M` had LOL Vibe say *proven with the IDE's coding agent (43/45 …)*.
+
+- `farm/src/capacity/scenarios.js`: `matchModel`'s loop is `bestMatch` (it also keeps the compact string that
+  matched); `matchModel` returns what it returned. `matchModelWhole` maps the match onto the served name's own letters,
+  after its publisher (up to the last `/`), and returns the words left: split where the name has no letter or digit and
+  at the match's ends. Token sets would not do: `gemma4:26b` splits as `gemma4 26b`, the catalog id as `gemma 4 26b a4b`.
+- `farm/src/presets.js`: `provenOf` takes the match only when every leftover word is in `PLAIN_WORD` (a `ponytail:`
+  ceiling); exported for the test.
+- The list is the plan's, refined by what the names showed (each a test row): one digit, not any number (Q8_0 leaves
+  `0`; `-2512` is a dated release, another model); `mxfp4xfp8`, `dynamic`, `4bit`; `basalt` (Basalt's packs);
+  `dflash2`, `mtp` (a drafter does not change what the model writes: Ollama's `qwen4:35b-a3b-dflash2-nvfp4`); no
+  `hf` / `co`, since the publisher is left out first.
+
+Checked: a scratch script (`scratchpad/d1218/proven.cjs`) over 303 names (the catalog's ids, names and checkpoints, the
+vLLM and llama.cpp lists, Ollama's nine Qwen4 tags, Basalt's packs, the plan's table), before and after: **exactly
+the four fine-tunes changed** (`Qwen3.6-35B-A3B-abliterated`, `hdbenni/…Uncensored-Heretic…`,
+`hf.co/GCSA-AiLab/…Uncensored…`, `jan1k/…Uncensored-Balanced-Genesis…`), 53 → 49 proven; the capacity page's picks on
+every hardware entry and use (60) unchanged. Test *presets: proof is for the model and nothing else* (19 names, the
+capacity match kept for the fine-tunes, and LOL Vibe on an Ollama farm serving one goes to llama.cpp and says nothing
+of proof); the existing preset tests unchanged. Farm **338 passed** on Node 26 and on Electron's Node.
+
 ## 2026-12-18 (02:03–02:09, night n° 38) — `--mamba-cache-mode` leaves vLLM's command from 0.35.0 (plans item 7)
 
 vLLM 0.35.0 removed `--mamba-cache-mode` and 0.36.0rc0 refuses to start with it (night n° 37), while every Qwen3.6,

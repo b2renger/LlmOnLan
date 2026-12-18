@@ -229,19 +229,43 @@
     return near ? { id: near.id, exact: false, gpu, vramGb: gb } : null;
   }
   const compact = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  function matchModel(catalog, served) {
+  // The catalog model whose id, name or checkpoint is inside the served name (or holds it whole), the longest one.
+  function bestMatch(catalog, served) {
     const s = compact(served); if (s.length < 4) return null;
-    let hit = null, len = 0;
+    let hit = null, len = 0, at = '';
     for (const m of catalog.models) {
       for (const c of [m.id, m.name.replace(/\s*\(.*$/, '')].concat(m.checkpoints.map((k) => k.repo.split('/').pop()))) {
         const cc = compact(c);
-        if (cc.length > len && (s.includes(cc) || (cc.includes(s) && s.length >= 8))) { hit = m; len = cc.length; }
+        if (cc.length > len && (s.includes(cc) || (cc.includes(s) && s.length >= 8))) { hit = m; len = cc.length; at = cc; }
       }
     }
-    return hit;
+    return hit && { model: hit, cc: at };
+  }
+  function matchModel(catalog, served) { const b = bestMatch(catalog, served); return b ? b.model : null; }
+  // matchModel, and the words of the served name its match leaves (PROVEN_NAMES_PLAN): its publisher (up to the last
+  // "/") left out, the rest split where the name has no letter or digit and at the match's two ends.
+  // "Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M" → qwen4-35b-a3b, [uncensored, gguf, q4, k, m]. rest null: the match is not
+  // inside the name past its publisher.
+  function matchModelWhole(catalog, served) {
+    const b = bestMatch(catalog, served); if (!b) return null;
+    const chars = []; let word = 0, gap = true;
+    for (const ch of String(served).split('/').pop().toLowerCase()) {
+      if (/[a-z0-9]/.test(ch)) { if (gap) word++; chars.push([ch, word]); gap = false; } else gap = true;
+    }
+    const tail = chars.map((c) => c[0]).join('');
+    if (b.cc.includes(tail)) return { model: b.model, rest: [] };   // the served name is inside the catalog's
+    const from = tail.indexOf(b.cc); if (from < 0) return { model: b.model, rest: null };
+    const rest = []; let cur = '', w = null;
+    chars.forEach(([ch, n], i) => {
+      if (i >= from && i < from + b.cc.length) { if (cur) rest.push(cur); cur = ''; w = null; return; }
+      if (w !== null && n !== w) { rest.push(cur); cur = ''; }
+      cur += ch; w = n;
+    });
+    if (cur) rest.push(cur);
+    return { model: b.model, rest };
   }
 
-  const api = { USES, SCENARIOS, scenario, card, recommend, unmet, score, matchHardware, matchModel, SHORT, hwName, modelName };
+  const api = { USES, SCENARIOS, scenario, card, recommend, unmet, score, matchHardware, matchModel, matchModelWhole, SHORT, hwName, modelName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.Scenarios = api;
   else root.Scenarios = api;

@@ -8829,6 +8829,39 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     assert.ok(PR.pickFor('computer', { ...nv, ollama: { ...nv.ollama, vision: false } }).reasons.includes('gemma4:12b on Ollama: one model for chat and for reading scanned pages and pictures.'));
 });
 
+test('presets: proof is for the model and nothing else — its quantizations, formats and drafters, never a fine-tune (PROVEN_NAMES_PLAN)', () => {
+    const SC = require('../src/capacity/scenarios.js');
+    const CAT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'capacity', 'catalog.json'), 'utf8'));
+    for (const [name, model, why] of [
+        ['qwen4:35b-a3b', 'qwen4-35b-a3b', 'the model, an Ollama tag'], ['qwen4:35b-a3b-q4_K_M', 'qwen4-35b-a3b', 'an Ollama tag'],
+        ['Qwen/Qwen4-35B-A3B-FP8', 'qwen4-35b-a3b', 'a quantization'], ['RedHatAI/Qwen4-35B-A3B-NVFP4', 'qwen4-35b-a3b', 'a quantization'],
+        ['nvidia/Qwen4-35B-A3B-NVFP4', 'qwen4-35b-a3b', 'a quantization'], ['RedHatAI/Qwen4-35B-A3B-MXFP4xFP8', 'qwen4-35b-a3b', 'two formats in one word'],
+        ['qwen4:35b-a3b-dflash2-nvfp4', 'qwen4-35b-a3b', 'a drafter: what the model writes does not change'],
+        ['Qwen4-35B-A3B-MXFP8.basalt', 'qwen4-35b-a3b', 'Basalt\'s pack'], ['hf.co/unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL', 'qwen4-35b-a3b', 'hf.co, a GGUF quantization'],
+        ['Qwen4-35B-A3B-Q8_0.gguf', 'qwen4-35b-a3b', 'Q8_0 leaves a digit'],
+        ['Qwen3.6 35B-A3B · NVFP4', 'qwen3.6-35b-a3b', 'vLLM\'s label'], ['qwen3.6:35b', 'qwen3.6-35b-a3b', 'today\'s tests'],
+        ['gemma4:26b', 'gemma-4-26b-a4b', 'today\'s tests'], ['gemma-4-26B-A4B-it-UD-Q4_K_XL', 'gemma-4-26b-a4b', 'it, ud, q4_k_xl'],
+        ['hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M', null, 'uncensored'],
+        ['Qwen3.6-35B-A3B-abliterated', null, 'abliterated'],
+        ['hdbenni/Swift-Qwen4-35B-A3B-Uncensored-Heretic-EXL3-4.08bpw', null, 'swift, uncensored, heretic'],
+        ['jan1k/Qwen4-35B-A3B-Uncensored-Balanced-Genesis-NVFP4', null, 'uncensored, balanced, genesis'],
+        ['Qwen4-35B-A3B-2512', null, 'a number past one digit: a dated release is another model'],
+    ]) {
+        const proof = PR.provenOf(name);
+        assert.equal(!!proof, !!model, `${name}: ${why}`);
+        // The capacity estimate keeps the whole match: a fine-tune's size is its base model's.
+        if (!model) assert.ok(['qwen4-35b-a3b', 'qwen3.6-35b-a3b'].includes((SC.matchModel(CAT, name) || {}).id), `${name} still sized as its base`);
+        else assert.equal(SC.matchModel(CAT, name).id, model, name);
+    }
+    assert.deepEqual(SC.matchModelWhole(CAT, 'hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M').rest, ['uncensored', 'gguf', 'q4', 'k', 'm']);
+    assert.deepEqual(SC.matchModelWhole(CAT, 'qwen3.6:35b').rest, [], 'the served name inside the catalog\'s');
+    // On an Ollama farm serving one, LOL Vibe says nothing of proof and goes to llama.cpp's model, as for any unproven one.
+    const ft = PR_BOX.g12(); ft.ollama.model = 'hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M';
+    const vibe = PR.pickFor('vibe', ft);
+    assert.equal(vibe.engine, 'llamacpp');
+    assert.ok(!vibe.reasons.some((r) => /^hf\.co.*proven with/.test(r)));
+});
+
 test('presets: document search is never switched — not a preset plugin, never in a change list, never toggled by Apply', async () => {
     assert.ok(!PR.PLUGINS.includes('embed'));
     for (const p of PR.picksFor(PR_BOX.pro6000())) {

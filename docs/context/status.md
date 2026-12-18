@@ -108,7 +108,7 @@ tests on the release.
   - In farm-v0.0.64 (the owner: *"In farm-v0.0.64"*). A farm serves it only once a session or a developer writes its
     `external.basalt` block (phase 2 puts that in the panel); T14 step 4.
 - The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
-  finding in these farm items; its M2, a community fine-tune counted as proven, is filed (PROVEN_NAMES_PLAN, now due).
+  finding in these farm items; its M2, a community fine-tune counted as proven, is built on `main` (PROVEN_NAMES_PLAN, night n° 38, unreleased).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,

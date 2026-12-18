@@ -765,9 +765,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
     2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`; the 25 old ones
     deleted 2026-12-16 on the owner's yes);
-  - **due now, farm-v0.0.65 is tagged (2026-12-17):** proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review 2026-12-16 M2, a review finding): `provenOf`
-    goes through `matchModel`'s substring match, so `…Qwen4-35B-A3B-Uncensored…` and `Qwen3.6-35B-A3B-abliterated`
-    count as proven and the LOL Vibe preset says so; the capacity estimate keeps the substring match;
+  - ~~proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review
+    2026-12-16 M2)~~ *built night n° 38 (2026-12-18, unreleased): `scenarios.js` `matchModelWhole`, `presets.js`
+    `PLAIN_WORD`; of 303 names the farm can meet, exactly the four fine-tunes lost their proof, the 60 capacity picks
+    unchanged;*
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed
     up while Qwen3.6 served)~~ *built 2026-11-23 (night n° 14, unreleased): a bar that finished well leaves after 5 min, a
     failed one stays until the next job; a farm test;*

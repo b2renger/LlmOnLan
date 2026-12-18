@@ -80,8 +80,9 @@ function gateWorst(m) {
 // longer held unproven on Ollama. Qwen4 35B-A3B (QWEN4_RECIPES_PLAN step 2, 2026-12-15): 43/45 on the five tasks with the
 // eight skills as LOL Vibe ships them, on Ollama 0.40.21 (Q4_K_M), where Qwen3.6 passed 33/45 on the same bench the day
 // before (RESULTS "Qwen4 on Ollama: the recipes' check"). No vLLM release serves it yet, so the PRO 6000's preset still
-// picks among vLLM's list. Proof follows the served name through matchModel: Ollama's qwen4:35b-a3b, and a checkpoint's
-// name on another engine (Qwen/Qwen4-35B-A3B-FP8, RedHatAI/…-NVFP4) match it too, measured on Ollama only.
+// picks among vLLM's list. Proof follows the served name through matchModelWhole (provenOf below): Ollama's
+// qwen4:35b-a3b, and a checkpoint's name on another engine (Qwen/Qwen4-35B-A3B-FP8, RedHatAI/…-NVFP4) match it too,
+// measured on Ollama only; a fine-tune of it does not.
 const AGENT_PROVEN = {
     'qwen3.6-35b-a3b': '11/15 on its five tasks, on vLLM',
     'gemma-4-26b-a4b': '12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0',
@@ -90,9 +91,15 @@ const AGENT_PROVEN = {
 const provenText = (id) => `${S.modelName(CATALOG.models.find((m) => m.id === id))} (${AGENT_PROVEN[id]})`;
 const andList = (t) => (t.length > 1 ? `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}` : t.join(''));
 const PROVEN_TEXT = (() => { const t = Object.keys(AGENT_PROVEN).map(provenText); return `${andList(t)} ${t.length > 1 ? 'are' : 'is'}`; })();
+// Proof is for the model and nothing else (PROVEN_NAMES_PLAN, review 2026-12-16 M2): every word its catalog match
+// leaves must name a quantization, a format, a size, the official instruct build or a drafter (drafting does not change
+// what the model writes). Anything else (uncensored, abliterated, a merge's name) is another model: no proof.
+// ponytail: a closed list of the words quantizers put in a name. A word missing costs a proof, never gives one: add it
+// with its row in the test (run.js *proof is for the model and nothing else*).
+const PLAIN_WORD = /^(?:(?:nv|mx)?fp\d+(?:x(?:nv|mx)?fp\d+)?|bf16|int\d+|w\d+a\d+|\d+bits?|awq|gptq|gguf|mlx|basalt|dynamic|i?q\d|\d|k|xl|xxs|s|m|l|ud|\d+b|a\d+b|it|instruct|latest|mtp|dflash\d*)$/;
 const provenOf = (served) => {
-    const c = S.matchModel(CATALOG, served || '');
-    return (c && AGENT_PROVEN[c.id]) || null;
+    const w = S.matchModelWhole(CATALOG, served || '');
+    return (w && w.rest && w.rest.every((x) => PLAIN_WORD.test(x)) && AGENT_PROVEN[w.model.id]) || null;
 };
 
 // The four presets. `card` = the capacity page's scenario card whose use and head count it is picked for
@@ -361,4 +368,4 @@ function statusOf(stored, cur, picks, label) {
     return { id, label: (PRESETS.find((x) => x.id === id) || {}).label, recorded: !!(stored && stored.id === id), changed };
 }
 
-module.exports = { PRESETS, IDS, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
+module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
