@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (02:20–02:31, night n° 38) — llama.cpp b12774 → b13368, the build that serves Qwen4 (plans *1. Now* item 8)
+## 2026-12-18 (02:20–02:28, night n° 38) — llama.cpp b12774 → b13368, the build that serves Qwen4 (plans *1. Now* item 8)
 
 The owner, 2026-12-16 13:13: *"we should update llamacpp then"*. **b13368** is v1.2.0 (2026-12-16; the release's
 `nightly-tag.txt`), 399 commits after ggml-org/llama.cpp#33626 (*model: qwen4*, merged 2026-12-03; GitHub's compare,
