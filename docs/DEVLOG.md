@@ -18,7 +18,12 @@ The owner, 16:00: *"What about Mistral 5 Nano on the A6000PRO"*.
 - **No llama.cpp release has it** (still b13435). Windows has CUDA 13.2's `nvcc` but no CMake or MSVC; WSL has CUDA
   13.0's `nvcc`, gcc, git, 16 cores, 88 GB free memory, 238 GB disk. So llama.cpp `master` is building in WSL
   (16:01, `~/lol-session-mistral5`: CMake and Ninja in the folder, both merges checked, CUDA sm_120,
-  `llama-server` only, `nice -n 19`, 8 jobs). Nothing touches the GPU or the farm.
+  `llama-server` only, `nice -n 19`, 8 jobs). Nothing touches the GPU or the farm. **It did not build:** WSL's
+  Python has no `venv` (first try); then, with CMake 4.5.1 and Ninja in the folder (`pip install --target` from a vLLM
+  trial root's Python), CMake's CUDA check failed: WSL's GCC 15.2 and its C library's `mathcalls.h` (line 206,
+  *"exception"* specification) do not compile with CUDA 13.0's math headers, a known mismatch that later CUDA versions
+  fix. Patching the system's CUDA headers in WSL would touch what the vLLM trial roots compile with: not done. The
+  A6000PRO's Nano test waits for llama.cpp's next release (its Windows CUDA zip, nothing to compile) or Basalt's.
 - **Found: this PC's Ethernet adapter links at 100 Mbps** (`Get-NetAdapter -Physical`: *Ethernet 100 Mbps*), which
   matches the fastest download seen here (GitHub, 656 MB in 57 s, ~92 Mbit/s, 02:21 tonight). Every model download on
   the farm people use is capped near 12 MB/s, and a class's documents and pictures share that link. A cable or switch
