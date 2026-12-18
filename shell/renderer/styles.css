@@ -192,7 +192,7 @@ webview.hidden { display: none !important; }
 .farm:hover { border-color: var(--accent); }
 .farm.active { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .farm-main { min-width: 0; flex: 1; }
-.farm-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.farm-name { font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
 .farm-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .farm-hw { font-size: 11px; color: var(--grey); margin-top: 2px; overflow-wrap: anywhere; }
 /* Inline password prompt on a locked farm card. */
@@ -203,7 +203,7 @@ webview.hidden { display: none !important; }
 
 /* Every slot taken. Amber, not red: the box still works, it just queues you. */
 .farm-hw.farm-busy { color: var(--amber); }
-.farm-src { font-size: 10px; color: var(--grey); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; text-transform: uppercase; letter-spacing: 0.03em; }
+.farm-src { font-size: 10px; color: var(--grey); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
 .farm-coord { color: var(--green); border-color: var(--green); }
 .farm-pin { color: var(--text); border-color: var(--grey); }
 /* The "Automatic — least busy farm" row above the cards: the way to undo a pin. */

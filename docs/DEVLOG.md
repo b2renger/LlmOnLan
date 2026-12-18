@@ -19,7 +19,7 @@ models"* and *"for the names I just want the real names of th models and checkpo
   ellipsis` (`styles.css` `.farm-meta`, `.farm-hw`), so with the three running farms' real `/lol/self` (app.js's card
   template copied) it read *"assistant (Qwen4-35B-A3B…"*, *"…Qwen4-35B-A3B-MXFP…"*, *"Document sea…"*, and a 280 px
   list hid the third farm.
-- **The change** (`shell/renderer/styles.css`): the panel 440 px, never wider than the window less 32 px; the card
+- **The change** (`shell/renderer/styles.css`): the panel 440 px, never wider than the window less 32 px; a card's title row wraps (a long name with all five badges ran off the card: rendered, then fixed); the card
   lines wrap (`overflow-wrap: anywhere`); the list up to `min(60vh, 520px)`, then it scrolls. Rendered again with the
   real stylesheet: every line whole, the three farms shown. `node test/unit.js` 37 passed; `npm run test:chat` (chat
   unit on Electron's Node, lint 303 files) 0 violations. The e2e reads the cards' text only. For the next client
