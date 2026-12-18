@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:47–02:52, night n° 38) — The harness's Stop flake fixed; the password check on b13368
+
+- **`c1-run-stop` (and `c2-fanout-stop`), the flake of 2026-12-17** (1 in 444: *"the socket really closed before the
+  answer"*). `closedEarly` is the mock's observation when the socket closes before its answer is written
+  (`test/mock/proxy.js:87`), a tick or more after the client aborts; both Stop scenarios read it once, straight after
+  Stop. The governor scenarios of the same files had met the same race and wait for it. Now one helper per file,
+  `postsOnceCut` (up to 6 s), serves all four. A request that is not cut finishes and is never marked: the wait proves
+  nothing false, and Stop starting another request would show in the same read. The four scenarios **4/4 in each of
+  three rounds**; `chat-lint` 0 violations. Tests only.
+- **`password.real.js` on llama.cpp b13368** (`LOL_REAL=1`, a real farm from scratch with Document search on the new
+  build): **22 passed, 0 failed** in 87 s; Document search up with its key, the same key across a restart; with the
+  scratch farm's 401 without a key (02:31), its key holds on b13368.
+
 ## 2026-12-18 (02:40–02:47, night n° 38) — The class rehearsal, and its folder removed for the first time
 
 `REH_SIDECAR=<scratch>\d1211\sidecar-v0228` (Open WebUI 0.14.0, bundle rev 2: v0.2.29's manifest is the same,
