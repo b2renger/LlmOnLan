@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (14:41–15:10, by day) — Mistral 5 Nano's first numbers, on spark-2cb5 (MISTRAL5_PLAN step 2)
+## 2026-12-18 (14:41–15:09, by day) — Mistral 5 Nano's first numbers, on spark-2cb5 (MISTRAL5_PLAN step 2)
 
 - **Step 1 done:** llama.cpp `master` at `2af321339` (build 13463, both merges checked) compiled in 3.5 min (12:15:36–
   12:19:03); ggml-org's MXFP4 GGUF and `mmproj` downloaded 12:15–14:41 (~2 h 26 min, sharing the line with the two

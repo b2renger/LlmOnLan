@@ -16,7 +16,7 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 
 ## Steps
 
-**Where it stands (2026-12-18 15:10):** step 1 done, step 2 running on spark-2cb5 (28/28 at low and high effort, the
+**Where it stands (2026-12-18 15:09):** step 1 done, step 2 running on spark-2cb5 (28/28 at low and high effort, the
 picture and a tool call right, one person 21.6 tok/s; the coding agent's 5 × 9 running). DEVLOG 2026-12-18.
 
 1. **Now: the model and an engine that reads it, on spark-2cb5.**
