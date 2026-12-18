@@ -74,7 +74,8 @@ function gateWorst(m) {
 // the farm's vLLM). Qwen3.8 and Nemotron passed only the P5-0 spike's single edit task (docs/research/p5-spike, 3/3 each on
 // Ollama), never the five. Gemma 4 26B (owner 2026-11-09, in Flint's place): 12/15 on the farm's vLLM 0.33.0 (RESULTS "Model
 // trials", 2026-11-06), level with Flint's 12-13 with pictures and a clear licence, for 20 people at 62k on the PRO 6000
-// against Qwen3.6's 48, so the most-people rule still picks Qwen3.6 there. Flint stays in vLLM's list, no longer proven here.
+// against Qwen3.6's 48, so the most-people rule still picks Qwen3.6 there. Flint left vLLM's list on 2026-12-18 (blind:
+// the owner's "remove the blind models").
 // On Ollama 0.33.0, as the farm's default since 2026-11-10: 14/15 (RESULTS "Ollama's default"). ollama#19191, which turned
 // an earlier tool call's integer into "30000.0" and broke Flint's reads there (2026-11-02), did not touch it, so it is no
 // longer held unproven on Ollama. Qwen4 35B-A3B (QWEN4_RECIPES_PLAN step 2, 2026-12-15): 43/45 on the five tasks with the
@@ -277,8 +278,8 @@ function poolReasons(p, pair, sc) {
         // Documents are asked out of step (the scenario's mode); a class that starts together gets fewer: said.
         const ev = E.estimate(pair.hw.id, pair.model.id, { ...sc.est, mode: 'every' });
         const together = ev.fits && ev.people.mid < pair.r.people.mid ? `; when everyone asks at the same moment, about ${peopleOf(ev)}, ${ev.confidence}` : '';
-        return [`Picked for the most people at ${fmtK(sc.est.context)} among the models that scored ${GATE_FLOOR}/28 or more on every run of the spike's quality check (a lead of under 10 % is a tie, which the better model wins)${together}.`,
-            ...(pair.model.vision ? [] : ['It does not read images: documents reach it as text, and scanned pages go through document reading (OCR), a model of its own.'])];
+        // No "does not read images" here since 2026-12-18: the capacity page recommends no blind model (scenarios.js unmet).
+        return [`Picked for the most people at ${fmtK(sc.est.context)} among the models that scored ${GATE_FLOOR}/28 or more on every run of the spike's quality check (a lead of under 10 % is a tie, which the better model wins)${together}.`];
     }
     if (p.id === 'vibe') {
         const others = Object.keys(AGENT_PROVEN).filter((id) => id !== pair.model.id).map(provenText);

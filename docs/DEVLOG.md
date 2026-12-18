@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (18:51–19:17, by day) — The blind models leave the farm: every model on the list sees pictures
+
+The owner, 18:45: *"1, yes remove the blind models"* (after 18:29: *"We should definitely have vision whatever the
+model"*). The advisor first: a saved list keeps its entries (`config.js` `VllmSchema` transform), and the recommender
+picked Nemotron for the workshop card on the Spark and the PRO 6000.
+- **What the live farms hold** (read in a script, ids only): the PRO 6000's saved vLLM list has Nemotron (blind),
+  `removed: ["flint"]`, its `vllm.model` Qwen3.6; both Sparks use the built-in list. No farm serves a blind model.
+- **`farm/src/config.js`:** Nemotron 3.5 Lightning and Flint out of `VLLM_LIBRARY` with their flag sets; a saved list
+  drops any entry marked `vision: false` (in practice those two: the panel's Add leaves vision to the checkpoint); a
+  farm whose `vllm.model` was one gets `planFor`'s *"not in the vLLM list: pick one there"*, never a silent switch.
+- **`farm/src/vllm.js`:** the take-over's family patterns for *nemotron* and *flint* removed (their `argsOf` would
+  have thrown on a missing entry); such a checkpoint now gets prefix caching only.
+- **`farm/src/capacity/scenarios.js` `unmet`:** a model that cannot read images meets no use's needs, whatever the
+  card asks: 66 picks over every card and three boxes, none blind. The workshop (the Computer, 20 people) now picks
+  Qwen3.6 on the PRO 6000 (104, measured) and, on a Spark, Gemma 4 12B, which does not cover 20 and says so.
+- **`farm/src/presets.js`:** the documents preset's *"It does not read images"* branch removed (unreachable now);
+  Ollama's own blind-default sentence kept (an operator's default can still be blind).
+- **Tests** (13 failed at first, all on fixtures): models that were only a handy second model swapped for ones that
+  see (Qwen3.8, Gemma 4 12B); index lookups (`lib[1]`, `lib[2]`) by id; Nemotron kept as a local fixture where its
+  measurements test a rule (the seats' *"< 8"*, the 10 % tie, the coding-score check on a seeing copy); Flint's two
+  tests on an inline fixture (`FLINT_FX`, vision left to the checkpoint), since one GGUF with another repo's config,
+  `minVllm`, *always thinks* and bf16-only memory remain for a model an operator adds. New checks: every built-in
+  sees; a saved list loses its blind entry and keeps an added one; nothing recommended is blind. **338 passed** on Node
+  26 and on the Farm app's Node 24 (Electron 45.7.0).
+- **Docs:** `farm/README.md` (the list, its table, a GGUF model, the families, the smallest model that fits a 35 GB
+  card with document reading: now Gemma 4 26B), `docs/context/farm.md` (the list, Flint's dates, the presets'
+  Documents tie), the plans' items. The capacity page's catalog and *Measured in the spike* view keep both: history.
+- **Not done:** `external.vision` stays false by default (a check of the server first: the plans' item).
+
 ## 2026-12-18 (18:45–18:50, by day) — The pill's panel shows its farms' lines whole
 
 The owner, 18:45: *"The pill information is often truncated we should improve that"* (with *"1, yes remove the blind

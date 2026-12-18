@@ -446,12 +446,10 @@ const VllmModelSchema = z.object({
 // The weights read ahead into memory by threads beside the loader (FARM_START_PLAN step 4, measured 2026-11-24 on
 // Qwen3.6, vLLM 0.33.0: 31 → 15 s from a cold disk, the same 12 s warm; in every vLLM the farm ever installed, 0.30.0
 // and 0.33.0). ponytail: on the safetensors built-ins under 25 GB only; Qwen3-Omni (70 GB, near a smaller box's memory)
-// and Flint (one GGUF file) keep the default until measured.
+// keeps the default until measured.
 const PREFETCH = ['--safetensors-load-strategy', 'prefetch'];
 const QWEN36_ARGS = ['--kv-cache-dtype', 'fp8', '--enable-prefix-caching', '--mamba-cache-mode', 'align',
     '--reasoning-parser', 'qwen3', '--enable-auto-tool-choice', '--tool-call-parser', 'qwen3_xml', ...PREFETCH];
-const NEMOTRON_ARGS = ['--kv-cache-dtype', 'fp8', '--enable-prefix-caching', '--mamba-cache-mode', 'align',
-    '--mamba-backend', 'flashinfer', '--reasoning-parser', 'nemotron_v3', '--enable-auto-tool-choice', '--tool-call-parser', 'qwen3_coder', ...PREFETCH];
 // Qwen3.8 drafts 3 tokens ahead with the checkpoint's own MTP layer (VLLM_DRAFT_PLAN, owner 2026-11-18): twice the speed
 // alone and for 30 people at once, the same answers, a fifth to a third fewer people in the pool (vllm.js facts()).
 // Probabilistic drafts: HyperQwen's issue #73 measured greedy, vLLM's default, as the wrong one for sampled answers.
@@ -476,22 +474,16 @@ const OMNI_ARGS = ['--quantization', 'fp8', '--kv-cache-dtype', 'fp8', '--enable
 // What a chat message may carry, for the two that hear sound: 4 pictures, 1 sound, no video (vLLM's recipe; it keeps
 // room for the largest message it allows, and no LlmOnLan surface sends video).
 const MM_LIMIT = ['--limit-mm-per-prompt', '{"image":4,"audio":1,"video":0}'];
-// Flint (vLLM's own recipe, recipes/models/RecursiveSI/flint.yaml at v0.33.0): the GLM-4.7 tool-call and thinking parsers,
-// and tools left out of the prompt when a request says tool_choice none.
-const FLINT_ARGS = ['--enable-prefix-caching', '--reasoning-parser', 'glm47', '--enable-auto-tool-choice', '--tool-call-parser', 'glm47',
-    '--exclude-tools-when-tool-choice-none'];
+// Every model of the list sees pictures (the owner, 2026-12-18: "We should definitely have vision whatever the model",
+// then "1, yes remove the blind models"): Nemotron 3.5 Lightning and Flint left it that day (DECISIONS), and a list a
+// farm saved drops any entry marked `vision: false` (VllmSchema's transform). Their measurements stay in the capacity
+// catalog and RESULTS.
 const VLLM_LIBRARY = [
     {
         id: 'qwen3.6-35b-a3b', label: 'Qwen3.6 35B-A3B · NVFP4', repo: 'nvidia/Qwen3.6-35B-A3B-NVFP4',
         sizeGb: 23.4, weightsGib: 20.37, vision: true, presencePenalty: 1.5, args: QWEN36_ARGS,
         catalog: 'qwen3.6-35b-a3b', measured: 'qwen36',
         note: 'Default. Sees images. Measured: 24 people at 128k and 48 at 64k on an RTX PRO 6000, 8 at 64k on a DGX Spark.',
-    },
-    {
-        id: 'nemotron-3.5-lightning', label: 'Nemotron 3.5 Lightning 30B-A3B · NVFP4', repo: 'nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4',
-        sizeGb: 21.6, weightsGib: 17.82, vision: false, presencePenalty: null, args: NEMOTRON_ARGS,
-        catalog: 'nemotron-3.5-lightning-30b-a3b', measured: 'nemotron',
-        note: 'The most people at 32k (160 on an RTX PRO 6000, 16 on a DGX Spark). Does not see images.',
     },
     {
         id: 'qwen3.8-27b-nvfp4', label: 'Qwen3.8 27B · NVFP4', repo: 'nvidia/Qwen3.8-27B-NVFP4',
@@ -511,19 +503,13 @@ const VLLM_LIBRARY = [
         catalog: 'qwen3-omni-30b-a3b', measured: 'omni',
         note: 'Sees images, hears sound in a message and writes down speech; answers in text only. Measured: 20 people at 32k, 10 at 64k on an RTX PRO 6000 (its memory is the limit). A 70 GB download.',
     },
-    {
-        id: 'flint', label: 'Flint 40B-A2.5B · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', gguf: 'flint-nvfp4.gguf', configRepo: 'RecursiveSI/flint',
-        openThink: true, minVllm: '0.33.0', sizeGb: 22.9, weightsGib: 21.86, vision: false, alwaysThinks: true, presencePenalty: null, args: FLINT_ARGS,
-        catalog: 'flint', measured: 'flint',
-        note: 'Recursive’s model for coding agents. Text only, always thinks. Measured: 40 people at 32k, 20 at 64k on an RTX PRO 6000 (its memory is the limit). Needs vLLM 0.33.0.',
-    },
     // Owner 2026-11-09: the coding agent's model, in Flint's place (docs/spike/RESULTS.md "Model trials", 2026-11-06). NVIDIA's own
     // NVFP4, the Gemma 4 flags; no audio tower, unlike the 12B.
     {
         id: 'gemma-4-26b', label: 'Gemma 4 26B-A4B · NVFP4', repo: 'nvidia/Gemma-4-26B-A4B-NVFP4',
         sizeGb: 18.8, weightsGib: 18.13, vision: true, presencePenalty: null, args: [...GEMMA4_ARGS, ...MM_LIMIT],
         catalog: 'gemma-4-26b-a4b', measured: 'gemma426',
-        note: 'Google’s Gemma 4 26B, for the coding agent: 12 of 15 of LOL Vibe’s agent tasks, level with Flint. Sees images. Measured: 40 people at 32k, 20 at 64k on an RTX PRO 6000 (its memory is the limit).',
+        note: 'Google’s Gemma 4 26B, for the coding agent: 12 of 15 of LOL Vibe’s agent tasks. Sees images. Measured: 40 people at 32k, 20 at 64k on an RTX PRO 6000 (its memory is the limit).',
     },
 ];
 
@@ -568,7 +554,9 @@ const VllmSchema = z.object({
     // them, a take-over included): its measured seats were measured with them (2026-11-21: Qwen3.8's 32 at 32k need
     // its drafting and 16-bit state; a list saved before night n° 10 had neither, and 32 failed there). Its note is this
     // version's too: the panel says it, and nothing but a release writes it (review 2026-12-04: three notes had gone stale).
-    library: [...v.library.map((e) => {
+    // A model marked blind leaves a saved list too (the owner, 2026-12-18: every model sees pictures); a farm whose
+    // `model` was one gets planFor's "not in the vLLM list: pick one there", never a silent switch.
+    library: [...v.library.filter((e) => e.vision !== false).map((e) => {
         const b = VLLM_LIBRARY.find((x) => x.id === e.id && x.repo === e.repo);
         return b ? { ...e, args: [...b.args], note: b.note } : e;
     }), ...VLLM_LIBRARY.filter((e) => !v.removed.includes(e.id) && !v.library.some((x) => x.id === e.id)).map((e) => VllmModelSchema.parse(e))],

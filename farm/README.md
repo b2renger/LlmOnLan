@@ -240,7 +240,7 @@ checks this computer and says what is missing, in plain words:
   section's line rounds up). So an RTX 4070 (12 GB) never gets an Install or a
   start; a 4090 (24 GB) only with document reading off, and the panel says so; a 4080 (16 GB) only with document
   reading and document search off; a 32 GB card fits with both on. With document reading on, only Gemma 4 12B fits
-  below about 36 GB (the next smallest, Nemotron, needs that much). On Windows the size Windows itself
+  below about 35 GB (the next smallest, Gemma 4 26B, needs that much). On Windows the size Windows itself
   sees comes first, before anything about WSL, and so does a PC with no NVIDIA GPU at all. A card older than
   compute capability 12.0 (Blackwell) gets a warning: the list's NVFP4 checkpoints were measured on Blackwell only.
 
@@ -262,25 +262,24 @@ stopped (its files are in use) and builds the new version **beside** the working
 uv environment), which replaces `.venv` only once its check passed: a download cut off, a full disk, a failed check or
 Stop leaves the old version in `.venv`, ready to start again, and the next Update goes on from `.venv-next` (checked
 for real on 2026-11-02: 0.30.0 → 0.33.0 stopped half-way, then finished). The same version again (a repair, the sound
-extras) installs into `.venv` itself. A model of the list that needs a newer vLLM than the installed one (Flint needs
-0.33.0) is refused by the checklist and by Use this, before anything stops.
+extras) installs into `.venv` itself. A model of the list that needs a newer vLLM than the installed one (an entry's
+`minVllm`) is refused by the checklist and by Use this, before anything stops.
 
-**The models** are a list in the vLLM section: the three NVFP4 checkpoints the spike measured, with the flags it ran
-them with, two added on 2026-10-09 that hear sound in a chat message (measured the same way on the PRO 6000,
-[RESULTS.md](../docs/spike/RESULTS.md#gemma-4-12b-and-qwen3-omni-rtx-pro-6000-2026-10-09)), and Recursive's Flint
-(2026-11-02, vLLM 0.33.0 or newer; [RESULTS.md](../docs/spike/RESULTS.md#vllm-0330-and-flint-on-vllm-rtx-pro-6000-2026-11-02)).
-All six were checked on vLLM 0.33.0 on the PRO 6000 (2026-11-02): they start with the farm's flags, answer, think, call
-tools and see pictures where they can, with gate scores within a point or two of 0.30.0's. A seventh, Gemma 4 26B-A4B,
-joined on 2026-11-09 as LOL Vibe's coding model (its row below).
+**The models** are a list in the vLLM section, and **every one sees pictures** (the owner, 2026-12-18: *"We should
+definitely have vision whatever the model"*, then *"remove the blind models"*): Nemotron 3.5 Lightning and Flint left the
+list that day, and a list a farm saved drops any entry marked blind; a farm that served one is asked to pick another
+(*"not in the vLLM list: pick one there"*), never switched on its own. Their measurements stay in RESULTS and the
+capacity page. On the list: the NVFP4 checkpoints the spike measured, with the flags it ran them with, two added on
+2026-10-09 that hear sound in a chat message (measured the same way on the PRO 6000,
+[RESULTS.md](../docs/spike/RESULTS.md#gemma-4-12b-and-qwen3-omni-rtx-pro-6000-2026-10-09)), all checked on vLLM 0.33.0 on
+the PRO 6000 (2026-11-02), and Gemma 4 26B-A4B, which joined on 2026-11-09 as LOL Vibe's coding model (its row below).
 
 | Model | Sees images | Hears sound | Measured (every turn) |
 |---|---|---|---|
 | Qwen3.6 35B-A3B (the default) | yes | no | 24 people at 128k (vLLM 0.33.0) and 48 at 64k on an RTX PRO 6000, 8 at 64k on a DGX Spark |
-| Nemotron 3.5 Lightning 30B-A3B | no | no | 160 at 32k on an RTX PRO 6000, 16 on a DGX Spark |
 | Qwen3.8 27B | yes | no | ≥ 32 at 32k on an RTX PRO 6000 (vLLM 0.33.0, drafting, its state in 16 bits since 2026-11-21); too slow on a Spark. **Drafts ahead** with its own MTP layer (since 2026-11-19, below) |
 | Gemma 4 12B (`unsloth/gemma-4-12b-it-NVFP4`, 9.3 GB) | yes | yes | 16 at 32k, 8 at 64k on an RTX PRO 6000 (≥ 64 / ≥ 48 once the first follow-up is past) |
 | Qwen3-Omni 30B-A3B (`Qwen/Qwen3-Omni-30B-A3B-Instruct`, 70.5 GB, FP8 at load) | yes | yes, and writes down speech | 20 at 32k, 10 at 64k on an RTX PRO 6000 in a 30 GiB pool: its memory binds first (~30 / ~14 on a PRO 6000 of its own) |
-| Flint 40B-A2.5B (`RecursiveSI/flint-nvfp4-gguf` + `RecursiveSI/flint`'s config, 22.9 GB) | no | no | ≥ 40 at 32k, ≥ 20 at 64k on an RTX PRO 6000, its memory the limit (bf16 context only) |
 | Gemma 4 26B-A4B (`nvidia/Gemma-4-26B-A4B-NVFP4`, 18.8 GB; since 2026-11-09) | yes | no | 40 at 32k, 20 at 64k on an RTX PRO 6000, its memory the limit; LOL Vibe's coding model (12/15 on its agent tasks) |
 
 **Qwen3.8 drafts ahead** ([VLLM_DRAFT_PLAN](../docs/plans/VLLM_DRAFT_PLAN.md), 2026-11-19): its flags add
@@ -295,11 +294,11 @@ fit and the Automatic pool follow; the Automatic seats stay on Qwen3.8's measure
 operator adds gets the flags **without** drafting (another checkpoint may have no MTP layer), and `/lol/self` says
 `backend.mtp: true` while it drafts. Not tested on a DGX Spark.
 
-**Flint** is one GGUF file (its NVFP4 weights, served weight-only) that takes its config and tokenizer from the BF16
-repo: Download fetches the GGUF repo into `hf/flint-nvfp4-gguf/` and only the BF16 repo's json and chat template (never
-its 74 GiB of weights) into `hf/flint-nvfp4-gguf/config/`; the farm starts vLLM on the file with `--hf-config-path` and
-`--tokenizer` pointing there, and vLLM's `glm47` thinking and tool-call parsers (its recipe's flags). It needs vLLM
-0.33.0 and the `gguf` package (`install.sh` installs it). Two farm fixes, both measured live: Flint chooses each turn
+**A model in one GGUF file** (Flint, on the list from 2026-11-02 to 2026-12-18, was one; an entry's `gguf` and
+`configRepo`) takes its config and tokenizer from another repo: Download fetches the GGUF repo into `hf/<folder>/` and
+only the other repo's json and chat template (never its weights) into `hf/<folder>/config/`; the farm starts vLLM on the
+file with `--hf-config-path` and `--tokenizer` pointing there. Flint needed vLLM 0.33.0, the `gguf` package
+(`install.sh` installs it) and vLLM's `glm47` thinking and tool-call parsers. Two farm fixes, both measured live: Flint chose each turn
 whether to think, and vLLM's `glm47` parser reads an answer with no think block as thinking (an empty reply: 3 of 6 short
 answers after a tool result), so `install.sh` also writes `chat_template_open_think.jinja`, Flint's own template whose
 answer opens a think block, and the farm passes it (`--chat-template`; 6 of 6 then); and its template has no thinking
@@ -320,8 +319,9 @@ clients use).
 **Download** fetches one once vLLM is installed (in the download slot, while vLLM serves another; it uses vLLM's own
 `hf`), **Use this** serves it (vLLM restarts
 with it), **Remove** takes it off the list and, asked again, deletes its files. **Add a model** takes a Hugging
-Face name or link (`owner/name`) and gives it its family's flags (Qwen3-Omni, Qwen3.5/3.6, Qwen3.8, Nemotron, Gemma 4,
-Flint, other Qwen3); a model of the list removed earlier, added back by its name, is its own entry again;
+Face name or link (`owner/name`) and gives it its family's flags (Qwen3-Omni, Qwen3.5/3.6, Qwen3.8, Gemma 4, other
+Qwen3; Nemotron's and Flint's left with them on 2026-12-18); a model of the list removed earlier, added back by its name,
+is its own entry again;
 a model of no known family gets prefix caching only, and the panel says tools and thinking may not show. Folders
 already in `<root>/hf` show as "Also on this computer", with **Add to the list**.
 

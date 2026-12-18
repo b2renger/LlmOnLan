@@ -200,9 +200,7 @@ const FAMILY_ARGS = [
     // Without its drafting: another Qwen3.8 checkpoint may have no MTP layer, and vLLM would not start (VLLM_DRAFT_PLAN).
     // Without the 16-bit state either: measured on NVIDIA's NVFP4 only (QWEN38_FP16_STATE_PLAN).
     [/qwen3\.8/i, () => without(withoutDraft(argsOf('qwen3.8-27b-nvfp4')), '--mamba-ssm-cache-dtype')],
-    [/nemotron/i, () => argsOf('nemotron-3.5-lightning')],
     [/gemma-?4/i, () => argsOf('gemma-4-12b')],
-    [/flint/i, () => argsOf('flint')],
     [/qwen3/i, () => ['--enable-prefix-caching', '--reasoning-parser', 'qwen3', '--enable-auto-tool-choice', '--tool-call-parser', 'hermes']],
 ];
 function familyArgs(name) {

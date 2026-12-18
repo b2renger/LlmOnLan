@@ -4989,7 +4989,9 @@ test('capacity scenarios: needs filter the models, the picks cover the head coun
     // the bar; Gemma 4 26B's 17.4 is too, but LOL Vibe's own agent passed 12 of 15, which counts, 2026-11-06). A class sends
     // pictures. Long documents: 128k and a good model.
     const coding = card('xr').need;
-    assert.equal(Sc.unmet(model('nemotron-3.5-lightning-30b-a3b'), coding), 'no strong agentic-coding score');
+    // Every use needs pictures (the owner, 2026-12-18: "vision whatever the model"), even one whose card does not ask.
+    assert.equal(Sc.unmet(model('nemotron-3.5-lightning-30b-a3b'), card('rag').need), 'cannot read images');
+    assert.equal(Sc.unmet({ ...model('nemotron-3.5-lightning-30b-a3b'), vision: true }, coding), 'no strong agentic-coding score');
     assert.equal(Sc.unmet(model('gemma-4-26b-a4b'), coding), null);
     assert.equal(Sc.unmet({ ...model('gemma-4-26b-a4b'), quality: model('gemma-4-26b-a4b').quality.filter((q) => !/^LOL Vibe/.test(q.benchmark)) }, coding), 'no strong agentic-coding score', 'without our own run, the outside scores alone would not do');
     assert.equal(Sc.unmet(model('qwen3.6-35b-a3b'), coding), null);
@@ -4997,7 +4999,7 @@ test('capacity scenarios: needs filter the models, the picks cover the head coun
     assert.equal(Sc.unmet({ ...model('qwen3.6-35b-a3b'), tools: false }, coding), 'no tool calling');
     assert.equal(Sc.unmet(model('nemotron-3.5-lightning-30b-a3b'), card('class').need), 'cannot read images');
     assert.equal(Sc.unmet({ ...model('qwen3.6-35b-a3b'), context_native: 65536 }, card('reports').need), 'reads at most 64k');
-    assert.equal(Sc.unmet(model('gpt-oss-120b'), card('reports').need), 'a weaker model than this needs');
+    assert.equal(Sc.unmet({ ...model('gpt-oss-120b'), vision: true }, card('reports').need), 'a weaker model than this needs');
 
     const all = Sc.SCENARIOS.map((s) => run(s.id));
     for (const res of all) {
@@ -5034,16 +5036,22 @@ test('capacity scenarios: needs filter the models, the picks cover the head coun
     const xr = run('xr', 'dgx-spark');
     assert.equal(xr.thisFarm.model.id, 'qwen3.6-35b-a3b');
     assert.ok(!xr.thisFarm.covers && /not your 10/.test(xr.thisFarm.reason));
-    // The Computer on a Spark: Nemotron, the head-count model (plan §8's golden case). And where several models
-    // cover the workshop (the PRO 6000: Qwen3.8, Qwen3.6, Nemotron), it still takes the one serving the most.
-    assert.equal(run('workshop', 'dgx-spark').thisFarm.model.id, 'nemotron-3.5-lightning-30b-a3b');
-    assert.equal(run('workshop', 'rtx-pro-6000-ws').thisFarm.model.id, 'nemotron-3.5-lightning-30b-a3b');
-    // ... and says what it cannot do: Nemotron reads no images.
-    assert.ok(/cannot read images/.test(run('workshop', 'dgx-spark').thisFarm.reason));
+    // The Computer for 20: no blind model any more (Nemotron was the head-count pick until 2026-12-18). The PRO 6000 covers
+    // them with Qwen3.6, measured; on a Spark the best model that sees falls short, and the card says so.
+    const shop = run('workshop', 'rtx-pro-6000-ws').thisFarm;
+    assert.ok(shop.model.id === 'qwen3.6-35b-a3b' && shop.covers && shop.r.confidence === 'measured');
+    const sparkShop = run('workshop', 'dgx-spark').thisFarm;
+    assert.ok(sparkShop.model.vision && !sparkShop.covers && /not your 20/.test(sparkShop.reason), sparkShop.reason);
+    // Nothing recommended is blind, on any card, for any box.
+    for (const s of Sc.SCENARIOS) for (const hwId of [undefined, 'dgx-spark', 'rtx-pro-6000-ws']) {
+        const res = run(s.id, hwId);
+        for (const p of [...res.picks, ...(res.thisFarm && res.thisFarm.model ? [res.thisFarm] : [])]) assert.ok(p.model.vision, `${s.id}@${hwId}: ${p.model.id} sees`);
+    }
     // Preferring people, a lead under 10 % is a tie the better model wins (2026-10-27): documents at 64k on the PRO 6000,
     // Nemotron 64 against Qwen3.6 63, both at the spike's highest level → Qwen3.6. A real lead still picks the most people:
-    // at 32k Nemotron serves 192 against Qwen3.6's 109 (measured 160 / 96 when everyone asks together) → Nemotron.
-    const pair = { ...cat, models: ['qwen3.6-35b-a3b', 'nemotron-3.5-lightning-30b-a3b'].map(model) };
+    // at 32k Nemotron serves 192 against Qwen3.6's 109 (measured 160 / 96 when everyone asks together) → Nemotron. The
+    // arithmetic of the tie, so Nemotron here is a copy marked as seeing: the real one is never picked.
+    const pair = { ...cat, models: ['qwen3.6-35b-a3b', 'nemotron-3.5-lightning-30b-a3b'].map((id) => ({ ...model(id), vision: true })) };
     const docsAt = (context) => {
         const sc = card('rag'); sc.est = { ...sc.est, context }; sc.need = { ...sc.need, minContext: context }; sc.prefer = 'people';
         const one = (id) => E.estimate('rtx-pro-6000-ws', id, sc.est).people.mid;
@@ -5126,19 +5134,26 @@ test('vLLM config: its defaults, the three measured models, and what it refuses 
     );
     assert.deepEqual(v.library.map((e) => [e.id, e.repo, e.vision, e.presencePenalty, e.measured]), [
         ['qwen3.6-35b-a3b', 'nvidia/Qwen3.6-35B-A3B-NVFP4', true, 1.5, 'qwen36'],
-        ['nemotron-3.5-lightning', 'nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4', false, null, 'nemotron'],
         ['qwen3.8-27b-nvfp4', 'nvidia/Qwen3.8-27B-NVFP4', true, null, 'qwen38'],
         ['gemma-4-12b', 'unsloth/gemma-4-12b-it-NVFP4', true, null, 'gemma4'],
         ['qwen3-omni-30b-a3b', 'Qwen/Qwen3-Omni-30B-A3B-Instruct', true, null, 'omni'],
-        ['flint', 'RecursiveSI/flint-nvfp4-gguf', false, null, 'flint'],   // measured since 2026-11-02 (5c4844d)
         ['gemma-4-26b', 'nvidia/Gemma-4-26B-A4B-NVFP4', true, null, 'gemma426'],
     ]);
+    // Every built-in sees pictures (the owner, 2026-12-18): Nemotron 3.5 Lightning and Flint left the list that day, and a
+    // list a farm saved drops what is marked blind (the PRO 6000's had Nemotron); a model it served stays named, and
+    // planFor asks for another rather than switching on its own.
+    assert.ok(v.library.every((e) => e.vision === true));
+    const nemSaved = { id: 'nemotron-3.5-lightning', label: 'Nemotron 3.5 Lightning 30B-A3B · NVFP4', repo: 'nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4', vision: false };
+    const saved = ConfigSchema.parse({ vllm: { model: 'nemotron-3.5-lightning', library: [v.library[0], nemSaved, { id: 'mine', label: 'Mine', repo: 'me/mine' }] } }).vllm;
+    assert.deepEqual(saved.library.map((e) => e.id), ['qwen3.6-35b-a3b', 'mine', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'qwen3-omni-30b-a3b', 'gemma-4-26b'], 'blind out, an added model (vision unknown) kept');
+    assert.equal(saved.model, 'nemotron-3.5-lightning');
+    assert.match(require('../src/vllm').planFor({ ...defaultConfig(), vllm: saved }, null).reason, /not in the vLLM list: pick one there/);
     assert.equal(v.library[0].args.join(' '), '--kv-cache-dtype fp8 --enable-prefix-caching --mamba-cache-mode align --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_xml --safetensors-load-strategy prefetch', 'the spike\'s flags, as serve.sh runs them');
     // FARM_START_PLAN step 4 (measured 2026-11-24: Qwen3.6's weights 31 → 15 s from a cold disk, nothing lost warm): every
-    // built-in read from safetensors and under 25 GB prefetches its files; not Flint (one GGUF file, which the safetensors
-    // strategy does not read) nor Qwen3-Omni (70 GB, unmeasured, near a smaller box's memory).
+    // built-in read from safetensors and under 25 GB prefetches its files; not Qwen3-Omni (70 GB, unmeasured, near a
+    // smaller box's memory).
     const prefetches = (e) => / --safetensors-load-strategy prefetch( |$)/.test(` ${e.args.join(' ')}`);
-    assert.deepEqual(v.library.filter(prefetches).map((e) => e.id), ['qwen3.6-35b-a3b', 'nemotron-3.5-lightning', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'gemma-4-26b']);
+    assert.deepEqual(v.library.filter(prefetches).map((e) => e.id), ['qwen3.6-35b-a3b', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'gemma-4-26b']);
     assert.ok(defaultConfig().vllm.library[0].args !== v.library[0].args, 'each config gets its own copy of the library');
     const ok = (vllm) => ConfigSchema.safeParse({ vllm }).success;
     assert.ok(!ok({ bogus: 1 }), 'strict: an unknown key in the block');
@@ -5178,10 +5193,13 @@ test('vLLM route: hosted_vllm to serve.sh\'s relay, the model\'s presence penalt
     assert.deepEqual(d.litellm_params, { model: 'hosted_vllm/qwen3.6-35b-a3b', api_base: 'http://127.0.0.1:8100/v1', api_key: 'sk-lol-vllm', presence_penalty: 1.5 });
     assert.deepEqual(d.model_info, { supports_vision: true });
     assert.equal(doc.router_settings.disable_cooldowns, true, 'alone: nothing to fail over to');
-    c.vllm.model = 'nemotron-3.5-lightning'; c.vllm.port = 8299;
+    c.vllm.model = 'qwen3.8-27b-nvfp4'; c.vllm.port = 8299;
     doc = buildLitellmConfig(c);
-    assert.deepEqual(doc.model_list[0].litellm_params, { model: 'hosted_vllm/nemotron-3.5-lightning', api_base: 'http://127.0.0.1:8299/v1', api_key: 'sk-lol-vllm' });
-    assert.ok(!('model_info' in doc.model_list[0]), 'Nemotron does not see images');
+    assert.deepEqual(doc.model_list[0].litellm_params, { model: 'hosted_vllm/qwen3.8-27b-nvfp4', api_base: 'http://127.0.0.1:8299/v1', api_key: 'sk-lol-vllm' }, 'no presence penalty');
+    assert.deepEqual(doc.model_list[0].model_info, { supports_vision: true });
+    // A model marked blind (no built-in since 2026-12-18; an entry in memory, as a parsed list would drop it): no vision.
+    c.vllm.library.push({ ...c.vllm.library[1], id: 'blind', vision: false }); c.vllm.model = 'blind';
+    assert.ok(!('model_info' in buildLitellmConfig(c).model_list[0]), 'a blind model is never said to see');
     // A model whose vision the checkpoint says (null in the list): what the farm read from its folder.
     c.vllm.library.push({ ...c.vllm.library[1], id: 'mine', vision: null }); c.vllm.model = 'mine';
     assert.ok(!('model_info' in buildLitellmConfig(c).model_list[0]));
@@ -5447,6 +5465,9 @@ test('vLLM sizing: the pool, people per pool, Automatic seats and vLLM\'s own ca
     assert.equal(short.reason, 'The GPU has 36 GB free. After the model (20 GB), document reading (9 GB) and a safety margin, 0 GB are left for conversations: less than one person\'s conversation needs (0.8 GB). Close what else uses the GPU, or lower the context per person.');
     assert.match(V.poolGib({ totalGib: 119.2, unified: true, memAvailableGib: 40, weightsGib: 20.37, ocrReserveGib: 9, marginPct: 8, minFreeGb: 8 }).reason, /^This computer has 40 GB of memory available\. After the model .*, the 8 GB kept so the computer cannot run out and a safety margin, 0 GB are left/);
     const lib = defaultConfig().vllm.library;
+    const q38e = lib.find((e) => e.id === 'qwen3.8-27b-nvfp4');
+    // Nemotron left the list on 2026-12-18 (it does not see pictures); its measurements still test the seats' rules ("< 8").
+    const nemFx = { id: 'nemotron-3.5-lightning', label: 'Nemotron 3.5 Lightning 30B-A3B · NVFP4', catalog: 'nemotron-3.5-lightning-30b-a3b', measured: 'nemotron', args: ['--kv-cache-dtype', 'fp8'] };
     const q36 = V.facts(lib[0]);
     assert.deepEqual(q36, { kvBytesPerToken: 10240, stateBytes: 128778240, nativeCtx: 262144, draftGib: 0 });
     assert.equal(V.peopleFit(50, 65536, q36), 67, 'vLLM itself said 65.82x for this pool');
@@ -5455,16 +5476,16 @@ test('vLLM sizing: the pool, people per pool, Automatic seats and vLLM\'s own ca
     // Qwen3.8 drafts with its MTP layer, 3 tokens (VLLM_DRAFT_PLAN): one more full-attention layer of the 16, and 3 more
     // pages of state a draft token; vLLM's own admission count fell 31 → 22 people at 32k on 50 GiB, 19 → 15 at 64k.
     // Its state in 16 bits (QWEN38_FP16_STATE_PLAN): B = the flags before 2026-11-21, G = the farm's.
-    const without = (flag) => lib[2].args.filter((a, i, all) => a !== flag && all[i - 1] !== flag);
-    const q38B = V.facts({ ...lib[2], args: without('--mamba-ssm-cache-dtype') });
+    const without = (flag) => q38e.args.filter((a, i, all) => a !== flag && all[i - 1] !== flag);
+    const q38B = V.facts({ ...q38e, args: without('--mamba-ssm-cache-dtype') });
     assert.deepEqual(q38B, { kvBytesPerToken: 34816, stateBytes: 770703360, nativeCtx: 262144, draftGib: 5.5 }, 'fp8_e4m3 is fp8, plus the MTP layer');
-    const plain38 = V.facts({ ...lib[2], args: without('--mamba-ssm-cache-dtype').filter((a, i, all) => a !== '--speculative-config' && all[i - 1] !== '--speculative-config') });
+    const plain38 = V.facts({ ...q38e, args: without('--mamba-ssm-cache-dtype').filter((a, i, all) => a !== '--speculative-config' && all[i - 1] !== '--speculative-config') });
     assert.equal(plain38.kvBytesPerToken, 32768, 'without drafting: the catalog figure');
     assert.deepEqual([32768, 65536].map((c) => [V.peopleFit(50, c, plain38), V.peopleFit(50, c, q38B)]), [[38, 28], [21, 17]], 'drafting costs about what vLLM counted');
-    const q38 = V.facts(lib[2]);
+    const q38 = V.facts(q38e);
     assert.deepEqual(q38, { ...q38B, stateBytes: 770703360 / 2 }, 'float16: half the state charge, drafts included; the context memory unchanged');
-    assert.equal(V.facts({ ...lib[2], args: [...without('--mamba-ssm-cache-dtype'), '--mamba-ssm-cache-dtype', 'bfloat16'] }).stateBytes, 770703360 / 2);
-    assert.equal(V.facts({ ...lib[2], args: [...without('--mamba-ssm-cache-dtype'), '--mamba-ssm-cache-dtype', 'float32'] }).stateBytes, 770703360);
+    assert.equal(V.facts({ ...q38e, args: [...without('--mamba-ssm-cache-dtype'), '--mamba-ssm-cache-dtype', 'bfloat16'] }).stateBytes, 770703360 / 2);
+    assert.equal(V.facts({ ...q38e, args: [...without('--mamba-ssm-cache-dtype'), '--mamba-ssm-cache-dtype', 'float32'] }).stateBytes, 770703360);
     // Against vLLM's own count on 50 GiB (2026-11-20, step 1.4): G/B 31.95/24.69 = 1.29 at 32k, 19.10/16.32 = 1.17 at
     // 64k. The farm's count rises a little less (never more) than vLLM's.
     for (const [c, vllmRatio] of [[32768, 31.95 / 24.69], [65536, 19.10 / 16.32]]) {
@@ -5473,7 +5494,7 @@ test('vLLM sizing: the pool, people per pool, Automatic seats and vLLM\'s own ca
         assert.ok(ratio > 1.1 && ratio <= vllmRatio && ratio > vllmRatio * 0.95, `${c}: ${ratio} against vLLM's ${vllmRatio}`);
     }
     assert.deepEqual([32768, 65536].map((c) => V.peopleFit(50, c, q38)), [35, 20]);
-    assert.ok(lib[2].args.includes('--speculative-config') && JSON.parse(V.flagMap(lib[2].args)['--speculative-config']).draft_sample_method === 'probabilistic');
+    assert.ok(q38e.args.includes('--speculative-config') && JSON.parse(V.flagMap(q38e.args)['--speculative-config']).draft_sample_method === 'probabilistic');
     assert.ok(!V.familyArgs('Qwen3.8-27B-AWQ').includes('--speculative-config'), 'another Qwen3.8 checkpoint may have no MTP layer: no drafting');
     assert.ok(!V.newLibraryEntry({ folder: 'Qwen3.8-27B-Uncensored' }, lib, []).entry.args.includes('--speculative-config'));
     assert.ok(V.newLibraryEntry({ repo: 'nvidia/Qwen3.8-27B-NVFP4' }, lib.filter((e) => e.id !== 'qwen3.8-27b-nvfp4'), []).entry.args.includes('--speculative-config'), 'the built-in added back by its name drafts again');
@@ -5486,13 +5507,13 @@ test('vLLM sizing: the pool, people per pool, Automatic seats and vLLM\'s own ca
     assert.deepEqual(seats(lib[0], PRO, 131072, 37), { seats: 24, source: 'measured', label: '24' });
     assert.deepEqual(seats(lib[0], PRO, 131072, 20), { seats: 20, source: 'memory', label: '24' });
     assert.deepEqual([32768, 65536, 131072].map((x) => seats(lib[0], 'NVIDIA GB10', x).seats), [8, 8, 4], 'DGX Spark + Qwen3.6');
-    assert.deepEqual(seats(lib[1], PRO, 65536), { seats: 16, source: 'measured', label: '16' }, 'Nemotron at 64k');
-    assert.deepEqual(seats(lib[1], 'NVIDIA GB10', 65536), { seats: 4, source: 'measured', label: '< 8' }, '"< 8": half of it');
+    assert.deepEqual(seats(nemFx, PRO, 65536), { seats: 16, source: 'measured', label: '16' }, 'Nemotron at 64k');
+    assert.deepEqual(seats(nemFx, 'NVIDIA GB10', 65536), { seats: 4, source: 'measured', label: '< 8' }, '"< 8": half of it');
     // Qwen3.8 drafting with its state in 16 bits, everyone deep (2026-11-24, review L5/L7): 21 at 64k and 11 at 128k, in
     // place of vLLM 0.30.0's ≥ 24 and ≥ 12 measured without drafting; "≥ 21" counts as 21.
-    assert.deepEqual(seats(lib[2], PRO, 65536), { seats: 21, source: 'measured', label: '≥ 21' }, '"≥ 21": 21');
-    assert.deepEqual(seats(lib[2], PRO, 131072), { seats: 11, source: 'measured', label: '≥ 11' }, 'Qwen3.8 at 128k: 11');
-    assert.deepEqual(seats(lib[2], PRO, 32768, 35), { seats: 32, source: 'measured', label: '≥ 32' }, 'Qwen3.8 at 32k with its state in 16 bits (vLLM 0.33.0, 2026-11-20), in place of 0.30\'s 16');
+    assert.deepEqual(seats(q38e, PRO, 65536), { seats: 21, source: 'measured', label: '≥ 21' }, '"≥ 21": 21');
+    assert.deepEqual(seats(q38e, PRO, 131072), { seats: 11, source: 'measured', label: '≥ 11' }, 'Qwen3.8 at 128k: 11');
+    assert.deepEqual(seats(q38e, PRO, 32768, 35), { seats: 32, source: 'measured', label: '≥ 32' }, 'Qwen3.8 at 32k with its state in 16 bits (vLLM 0.33.0, 2026-11-20), in place of 0.30\'s 16');
     assert.equal(seats(lib[0], PRO, 8192).seats, 96, 'a smaller context counts on the nearest measured one above');
     assert.deepEqual(seats(lib[0], PRO, 65536, 10), { seats: 10, source: 'memory', label: '48' }, 'never more than the pool holds (8 GB → 10)');
     assert.deepEqual(seats(lib[0], PRO, 262144, 30), { seats: 16, source: 'memory', label: null }, 'past the measured contexts');
@@ -5793,13 +5814,13 @@ test('vLLM on this computer: the checklist, every blocking sentence, and the dis
     assert.ok(P(lin({ st: { ...fresh, diskFreeGb: 30 } })).problems.some((x) => x.startsWith('Not enough free disk: vLLM and')));
     // A download or an install checks the disk before it fills it, and leaves 10 GB free beside it (review
     // 2026-10-07: WSL's disk grows on drive C: and never gives the space back).
-    const nem = c.vllm.library.find((e) => e.id === 'nemotron-3.5-lightning');
+    const nem = c.vllm.library.find((e) => e.id === 'qwen3.8-27b-nvfp4');
     const dl = (over) => V.diskCheck(win(over), nem, { keepGb: 10, button: 'Download', distro: 'Ubuntu' });
-    assert.deepEqual(dl({ hostDiskFreeGb: 28 }), { need: 21.6, free: 28, problem: 'Not enough free disk: Nemotron 3.5 Lightning 30B-A3B · NVFP4 needs about 22 GB, and 28 GB are free (the farm leaves 10 GB free beside it). Ubuntu\'s disk lives on drive C:. Free some space, then press Download again.' });
+    assert.deepEqual(dl({ hostDiskFreeGb: 28 }), { need: 21.9, free: 28, problem: 'Not enough free disk: Qwen3.8 27B · NVFP4 needs about 22 GB, and 28 GB are free (the farm leaves 10 GB free beside it). Ubuntu\'s disk lives on drive C:. Free some space, then press Download again.' });
     assert.equal(dl({ hostDiskFreeGb: 32 }).problem, null);
-    const partNem = { ...status([]), models: [{ folder: 'NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4', gb: 15, partial: true }] };
-    assert.equal(dl({ st: partNem, hostDiskFreeGb: 20 }).problem, null, 'what is already downloaded counts: 6.6 GB left to fetch');
-    assert.equal(dl({ st: { ...partNem, models: [{ ...partNem.models[0], gb: 21.6, partial: false }] }, hostDiskFreeGb: 1 }).problem, null, 'downloaded: nothing to fetch');
+    const partNem = { ...status([]), models: [{ folder: 'Qwen3.8-27B-NVFP4', gb: 15, partial: true }] };
+    assert.equal(dl({ st: partNem, hostDiskFreeGb: 20 }).problem, null, 'what is already downloaded counts: 6.9 GB left to fetch');
+    assert.equal(dl({ st: { ...partNem, models: [{ ...partNem.models[0], gb: 21.9, partial: false }] }, hostDiskFreeGb: 1 }).problem, null, 'downloaded: nothing to fetch');
     assert.match(V.diskCheck(lin({ st: { ...fresh, diskFreeGb: 40 } }), c.vllm.library[0], { venv: true, keepGb: 10, button: 'Install vLLM' }).problem,
         /^Not enough free disk: vLLM and Qwen3\.6 35B-A3B · NVFP4 need about 33 GB, and 40 GB are free \(the farm leaves 10 GB free beside it\)\. Free some space, then press Install vLLM again\.$/);
     assert.match(V.diskCheck(lin({ st: { ...fresh, diskFreeGb: 15 } }), null, { venv: true, keepGb: 10, button: 'Update vLLM' }).problem, /^Not enough free disk: vLLM needs about 10 GB/);
@@ -6270,11 +6291,12 @@ test('vLLM plumbing helpers: the distribution\'s disk folder, install steps and 
 
 // ---- vLLM, run by the farm: the panel and its admin controls (slice C: §11.1 items 17-18) ----------------------
 
-// The checks of this computer the panel tests work from: an RTX PRO 6000 with Qwen3.6 and Nemotron downloaded.
+// The checks of this computer the panel tests work from: an RTX PRO 6000 with Qwen3.6 and Gemma 4 12B downloaded (Nemotron
+// until 2026-12-18, when the blind models left the list).
 const proStatus = () => V.parseStatus(['home=/home/me', 'arch=x86_64', 'curl=/usr/bin/curl', `gpu=${PRO}, 97887, 90000, 12.0`,
     'disk_free_kb=900000000', 'install=/home/me/lol-vllm 0.30.0',
     'model=Qwen3.6-35B-A3B-NVFP4 23400000 vision=1 native=262144 partial=0',
-    'model=NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 21600000 vision=0 native=262144 partial=0',
+    'model=gemma-4-12b-it-NVFP4 9300000 vision=1 native=262144 partial=0',
     'model=Qwen3.8-27B-NVFP4 9000000 vision=1 native=262144 partial=1'].join('\n'));
 
 test('vLLM Apply: what restarts it is decided against what it runs with — 48 → 40 people no, 48 → 80 yes, a context yes, a name no, Automatic memory kept (§5.6, §11.1-17)', () => {
@@ -6295,7 +6317,7 @@ test('vLLM Apply: what restarts it is decided against what it runs with — 48 �
     assert.deepEqual(ch({ kvCacheGib: 'auto' }), { patch: {}, restart: false, seats: 48, changes: [] }, 'Automatic → Automatic: nothing (D9: never worked out again while it runs)');
     assert.equal(ch({ kvCacheGib: 40 }).restart, true, 'a set amount other than what it runs with');
     assert.equal(ch({ kvCacheGib: 50 }).restart, false, 'the amount it runs with, now set: the same launch');
-    assert.equal(ch({ model: 'nemotron-3.5-lightning' }).restart, true, 'another model');
+    assert.equal(ch({ model: 'gemma-4-12b' }).restart, true, 'another model');
     assert.deepEqual(ch({ slots: 'auto' }).patch, { parallel: 'auto' });
     assert.equal(ch({ slots: 'auto' }).restart, false, 'Automatic at 64k with 50 GiB is the measured 48: the same cap');
     // Not running: every change is saved for the next start.
@@ -6323,6 +6345,7 @@ test('vLLM Apply: what restarts it is decided against what it runs with — 48 �
 
 test('the vLLM list: a model added by name or link gets its family\'s flags, a folder on disk too, never twice (§4.4)', () => {
     const lib = defaultConfig().vllm.library;
+    const q38e = lib.find((e) => e.id === 'qwen3.8-27b-nvfp4');
     assert.equal(V.repoOf('nvidia/Qwen3.6-35B-A3B-NVFP4'), 'nvidia/Qwen3.6-35B-A3B-NVFP4');
     assert.equal(V.repoOf('https://huggingface.co/Qwen/Qwen3-0.6B/tree/main'), 'Qwen/Qwen3-0.6B');
     assert.equal(V.repoOf('https://huggingface.co/Qwen/Qwen3-0.6B'), 'Qwen/Qwen3-0.6B');
@@ -6332,9 +6355,9 @@ test('the vLLM list: a model added by name or link gets its family\'s flags, a f
     // The 27B's flags without its drafting: another Qwen3.8 checkpoint may have no MTP layer (VLLM_DRAFT_PLAN); and
     // without its 16-bit state, measured on the 27B NVFP4 only (QWEN38_FP16_STATE_PLAN).
     const drop = ['--speculative-config', '--mamba-ssm-cache-dtype'];
-    assert.ok(drop.every((f) => lib[2].args.includes(f)));
-    assert.deepEqual(V.familyArgs('nvidia/Qwen3.8-14B-NVFP4'), lib[2].args.filter((a, i, all) => !drop.includes(a) && !drop.includes(all[i - 1])));
-    assert.deepEqual(V.familyArgs('nvidia/NVIDIA-Nemotron-Nano-9B'), lib[1].args);
+    assert.ok(drop.every((f) => q38e.args.includes(f)));
+    assert.deepEqual(V.familyArgs('nvidia/Qwen3.8-14B-NVFP4'), q38e.args.filter((a, i, all) => !drop.includes(a) && !drop.includes(all[i - 1])));
+    assert.deepEqual(V.familyArgs('nvidia/NVIDIA-Nemotron-Nano-9B'), ['--enable-prefix-caching'], 'Nemotron\'s flags left with it (2026-12-18)');
     assert.deepEqual(V.familyArgs('Qwen/Qwen3-0.6B'), ['--enable-prefix-caching', '--reasoning-parser', 'qwen3', '--enable-auto-tool-choice', '--tool-call-parser', 'hermes']);
     assert.deepEqual(V.familyArgs('mistralai/Mistral-Small'), ['--enable-prefix-caching']);
     assert.ok(V.isGeneric({ args: ['--enable-prefix-caching'] }) && !V.isGeneric(lib[0]), 'no thinking parser: the panel says tools and thinking may not show');
@@ -6385,12 +6408,12 @@ test('vLLM list, Gemma 4 and Qwen3-Omni (owner 2026-10-09): their flags, their f
     // empty think block and the Instruct model answered "<|im_start|>user" (measured through LiteLLM 1.90).
     const route = (model) => { const c = defaultConfig(); c.vllm.enabled = true; c.vllm.model = model; return buildLitellmConfig(c).model_list[0].litellm_params; };
     assert.deepEqual(route('qwen3-omni-30b-a3b').additional_drop_params, ['chat_template_kwargs']);
-    for (const m of ['qwen3.6-35b-a3b', 'gemma-4-12b', 'nemotron-3.5-lightning']) assert.equal(route(m).additional_drop_params, undefined, m);
+    for (const m of ['qwen3.6-35b-a3b', 'gemma-4-12b', 'qwen3.8-27b-nvfp4']) assert.equal(route(m).additional_drop_params, undefined, m);
     // A list saved before these models existed (an Add, a Remove, a take-over) gets them at the next start; one the
     // operator removed stays out; added back by name it is the built-in entry again.
     const saved = ConfigSchema.parse({ vllm: { library: [lib[0], { id: 'mine', label: 'Mine', folder: 'Mine' }] } }).vllm;
-    assert.deepEqual(saved.library.map((e) => e.id), ['qwen3.6-35b-a3b', 'mine', 'nemotron-3.5-lightning', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'qwen3-omni-30b-a3b', 'flint', 'gemma-4-26b']);
-    const without = ConfigSchema.parse({ vllm: { library: [lib[0]], removed: ['qwen3-omni-30b-a3b', 'nemotron-3.5-lightning', 'flint'] } }).vllm;
+    assert.deepEqual(saved.library.map((e) => e.id), ['qwen3.6-35b-a3b', 'mine', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'qwen3-omni-30b-a3b', 'gemma-4-26b']);
+    const without = ConfigSchema.parse({ vllm: { library: [lib[0]], removed: ['qwen3-omni-30b-a3b', 'nemotron-3.5-lightning', 'flint'] } }).vllm;   // ids no built-in has since 2026-12-18: harmless
     assert.deepEqual(without.library.map((e) => e.id), ['qwen3.6-35b-a3b', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'gemma-4-26b'], 'a built-in added since comes back; a removed one does not');
     const back = V.newLibraryEntry({ repo: 'https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct' }, without.library);
     assert.deepEqual(back.entry, omni, 'its own entry, measured flags included');
@@ -6400,10 +6423,19 @@ test('vLLM list, Gemma 4 and Qwen3-Omni (owner 2026-10-09): their flags, their f
     assert.ok(upSrc.includes("config.vllm.removed = (config.vllm.removed || []).filter((id) => id !== r.entry.id);"), 'an Add forgets it');
 });
 
+// Flint left the built-in list on 2026-12-18 (it does not see pictures: the owner's "remove the blind models"). What it
+// exercised stays, for a model an operator adds: one GGUF file with another repo's config, a minimum vLLM, its parsers, no
+// thinking switch, bf16-only memory. Its entry as the list had it, its vision left to the checkpoint as an Add leaves it.
+const FLINT_FX = () => ({ id: 'flint', label: 'Flint 40B-A2.5B · NVFP4', repo: 'RecursiveSI/flint-nvfp4-gguf', gguf: 'flint-nvfp4.gguf', configRepo: 'RecursiveSI/flint',
+    openThink: true, minVllm: '0.33.0', sizeGb: 22.9, weightsGib: 21.86, vision: null, alwaysThinks: true, presencePenalty: null,
+    args: ['--enable-prefix-caching', '--reasoning-parser', 'glm47', '--enable-auto-tool-choice', '--tool-call-parser', 'glm47', '--exclude-tools-when-tool-choice-none'],
+    catalog: 'flint', measured: 'flint', note: '' });
+const withFlint = () => { const c = defaultConfig(); c.vllm.library.push(FLINT_FX()); return c; };
+
 test('vLLM list, Flint (2026-11-02): one GGUF file with another repo\'s config, vLLM 0.33.0 or newer, its parsers, no thinking switch', () => {
-    const c = defaultConfig(); c.vllm.enabled = true; c.vllm.model = 'flint'; c.vllm.root = '/h/lol-vllm';
+    const c = withFlint(); c.vllm.enabled = true; c.vllm.model = 'flint'; c.vllm.root = '/h/lol-vllm';
     const e = V.vllmEntry(c);
-    assert.deepEqual([e.repo, e.gguf, e.configRepo, e.openThink, e.minVllm, e.vision, e.alwaysThinks], ['RecursiveSI/flint-nvfp4-gguf', 'flint-nvfp4.gguf', 'RecursiveSI/flint', true, '0.33.0', false, true]);
+    assert.deepEqual([e.repo, e.gguf, e.configRepo, e.openThink, e.minVllm, e.vision, e.alwaysThinks], ['RecursiveSI/flint-nvfp4-gguf', 'flint-nvfp4.gguf', 'RecursiveSI/flint', true, '0.33.0', null, true]);
     // vLLM loads the file, and takes the config and tokenizer from <folder>/config (install.sh's third argument).
     const s = V.settingsOf(c, '/h/lol-vllm');
     assert.equal(s.modelPath, '/h/lol-vllm/hf/flint-nvfp4-gguf/flint-nvfp4.gguf');
@@ -6427,7 +6459,7 @@ test('vLLM list, Flint (2026-11-02): one GGUF file with another repo\'s config, 
     const OLD = 'Flint 40B-A2.5B · NVFP4 needs vLLM 0.33.0 or newer, and this computer has vLLM 0.30.0: press Update vLLM first.';
     assert.ok(V.problemsFrom({ platform: 'linux', arch: 'x64', st: st('0.30.0') }, c).problems.includes(OLD));
     assert.deepEqual(V.problemsFrom({ platform: 'linux', arch: 'x64', st: st('0.33.0') }, c).problems, []);
-    const q = defaultConfig(); q.vllm.root = '/h/lol-vllm';
+    const q = withFlint(); q.vllm.root = '/h/lol-vllm';
     assert.equal(V.applyChange(q, { model: 'flint' }, { st: st('0.30.0'), root: '/h/lol-vllm' }).error, OLD);
     assert.deepEqual(V.applyChange(q, { model: 'flint' }, { st: st('0.33.0'), root: '/h/lol-vllm' }).patch, { model: 'flint' });
     assert.equal(V.tooOld(e, '0.34.1'), null); assert.equal(V.tooOld(e, '0.33.0'), null); assert.ok(V.tooOld(e, '0.32.9'));
@@ -6435,8 +6467,9 @@ test('vLLM list, Flint (2026-11-02): one GGUF file with another repo\'s config, 
     // Its template has no thinking switch: the route drops it (enable_thinking false made the glm47 parser leave Flint's
     // <think> block in the answer, 6 titles of 6).
     assert.deepEqual(buildLitellmConfig(c).model_list[0].litellm_params.additional_drop_params, ['chat_template_kwargs']);
-    // A Flint added by its name gets Flint's flags; the panel downloads the config repo too.
-    assert.deepEqual(V.familyArgs('RecursiveSI/flint'), e.args);
+    // A Flint added by its name gets the generic flags since its built-in left (its family went with it); the panel
+    // still downloads a config repo when an entry names one.
+    assert.deepEqual(V.familyArgs('RecursiveSI/flint'), ['--enable-prefix-caching']);
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.equal((upSrc.match(/configRepo: e(?: && e)?\.configRepo, openThink: (?:!!\(e && e\.openThink\)|e\.openThink)/g) || []).length, 2, 'Download and Install pass the config repo and the open-think copy');
 });
@@ -6483,7 +6516,7 @@ test('llama.cpp library saved by an Add or a Remove: its built-ins show this ver
 });
 
 test('vLLM list, Flint\'s memory (2026-11-03): what vLLM 0.33.0 measured per token, in bf16 only; Automatic never seats more than the pool holds', () => {
-    const c = defaultConfig(); c.vllm.model = 'flint';
+    const c = withFlint(); c.vllm.model = 'flint';
     const e = V.vllmEntry(c); const f = V.facts(e);
     assert.equal(e.catalog, 'flint');
     // 1,266,476 tokens in a 60 GiB pool (the catalog keeps it at 1 byte/element, like every model; Flint's flags have no fp8).
@@ -6541,7 +6574,8 @@ test('document reading beside vLLM: its model fits the memory kept for it, or th
 
 // The vLLM part of /lol/admin/state as up.js vllmAdminState gives it: production's farm, adopted and ready.
 function vllmPanel(over = {}) {
-    const lib = defaultConfig().vllm.library.map((e, i) => ({ ...e, downloaded: i < 2, partial: false, gbOnDisk: i < 2 ? e.sizeGb : null, active: i === 0, generic: false }));
+    const got = (e) => e.id === 'qwen3.6-35b-a3b' || e.id === 'gemma-4-12b';   // downloaded (Nemotron's place until 2026-12-18)
+    const lib = defaultConfig().vllm.library.map((e, i) => ({ ...e, downloaded: got(e), partial: false, gbOnDisk: got(e) ? e.sizeGb : null, active: i === 0, generic: false }));
     return {
         enabled: true, supported: true, installed: true, version: '0.30.0', pinned: '0.30.0', root: '/home/me/lol-spike', distro: 'Ubuntu', port: 8100, hostDrive: 'C',
         probe: { at: Date.now(), oks: ['WSL is installed, with Ubuntu on WSL 2.', `Ubuntu sees the GPU: ${PRO} (96 GB).`, 'vLLM 0.30.0 is installed (in /home/me/lol-spike).'], problems: [], warnings: [] },
@@ -6860,7 +6894,7 @@ test('panel: the vLLM section — the checklist, Install only when not installed
     assert.ok(!c.includes('data-vinstall'), 'installed: no Install');
     // The list: the one serving, one downloaded (Use this, Remove), one to download.
     assert.ok(/Qwen3\.6 35B-A3B · NVFP4<\/div>[\s\S]*?<span class="badge on">serving<\/span><span class="badge">downloaded<\/span><\/span>/.test(c), 'serving + downloaded, no buttons');
-    assert.ok(c.includes('data-vuse="nemotron-3.5-lightning"') && c.includes('data-vrm="nemotron-3.5-lightning"'), 'downloaded: Use this and Remove');
+    assert.ok(c.includes('data-vuse="gemma-4-12b"') && c.includes('data-vrm="gemma-4-12b"'), 'downloaded: Use this and Remove');
     assert.ok(c.includes('data-vdl="qwen3.8-27b-nvfp4"') && !c.includes('data-vuse="qwen3.8-27b-nvfp4"'), 'not downloaded: Download, no Use this');
     // A download uses vLLM's own tools: no Download before vLLM is installed (review 2026-10-07: it failed, then said
     // "press Download again"); and no Install where nothing can run (a GPU too small, no C compiler).
@@ -6870,7 +6904,7 @@ test('panel: the vLLM section — the checklist, Install only when not installed
     assert.ok(upSrc.includes("if (!vllmProbe.st.installs.some((i) => i.root === target.root)) return { ok: false, error: 'vLLM is not installed on this computer yet: press Install vLLM first.' };"), 'and the farm refuses one');
     assert.equal(V.downloadFailure({ kind: 'noinstall', error: 'x' }, 'a/b'), 'vLLM is not installed on this computer yet: press Install vLLM first.');
     assert.ok(!c.includes('data-vrm="qwen3.6-35b-a3b"') && !c.includes('data-vdl="qwen3.6-35b-a3b"'), 'the one serving cannot be removed');
-    assert.ok(c.includes('data-files="21.6"'), 'Remove knows how much it can delete');
+    assert.ok(c.includes('data-files="9.3"'), 'Remove knows how much it can delete');
     assert.ok(c.includes('Stop vLLM') && !c.includes('Start vLLM'), 'ready: Stop');
     assert.ok(card(render(vllmState({ phase: 'stopped' }))).includes('Start vLLM') && !card(render(vllmState({ phase: 'stopped' }))).includes('Stop vLLM'), 'stopped: Start');
     assert.ok(!/data-vstart|data-vstop/.test(card(render(vllmState({ phase: 'starting' })))), 'starting: neither (the job bar stops it)');
@@ -7242,14 +7276,14 @@ test('take-over: what it keeps from the server, and when it offers nothing (§9.
     const st = prodStatus(); st.running.argv[0] = '/home/ateliernum/lol-spike/hf/qwen36'; st.models = [{ folder: 'qwen36', gb: 23, partial: false }];
     p = V.takeOverPlan(cp, st, 8100, { answering: true });
     const e = p.block.library.find((x) => x.id === 'qwen3.6-35b-a3b');
-    assert.deepEqual([e.folder, e.presencePenalty, p.block.library.length], ['qwen36', 1.0, 7]);
+    assert.deepEqual([e.folder, e.presencePenalty, p.block.library.length], ['qwen36', 1.0, 5]);
     assert.match(e.note, /Kept as it ran when the farm took it over\.$/);
     assert.equal(toYaml(buildLitellmConfig(loadConfigFrom({ vllm: p.block }))).replace('api_key: sk-lol-vllm', 'api_key: sk-lol-external'), toYaml(buildLitellmConfig(cp)), 'the same routing');
     // A model the list does not have: a new entry with its family's flags.
     const nst = prodStatus(); nst.running.argv = nst.running.argv.map((a) => (a === 'qwen3.6-35b-a3b' ? 'my-qwen' : a));
     const nc = prodExternalConfig(); nc.external.model = 'my-qwen';
     p = V.takeOverPlan(nc, nst, 8100, { answering: true });
-    assert.deepEqual([p.block.model, p.block.library.length, p.block.library[7].id, p.block.library[7].folder, p.block.library[7].vision], ['my-qwen', 8, 'my-qwen', 'Qwen3.6-35B-A3B-NVFP4', true]);
+    assert.deepEqual([p.block.model, p.block.library.length, p.block.library[5].id, p.block.library[5].folder, p.block.library[5].vision], ['my-qwen', 6, 'my-qwen', 'Qwen3.6-35B-A3B-NVFP4', true]);
     // Nothing to offer.
     const none = (why, st2, port = 8100, answering = true, cfg = c) => assert.equal(V.takeOverPlan(cfg, st2, port, { answering }), null, why);
     none('no install in that root', prodStatus({ installs: [] }));
@@ -8705,11 +8739,12 @@ test('presets: the picks for an RTX PRO 6000 with vLLM — the capacity page\'s 
     // The quality check says every run, as the floor reads them, not the best one alone (review 2026-12-05).
     assert.match(picks.balanced.reasons[0], /; 26–28\/28 on the spike's coding and reasoning check\.?$/, picks.balanced.reasons[0]);
     assert.deepEqual(picks.rag.plugins, { websearch: true, ocr: true, tts: false, classify: false, stt: false, bus: false }, 'document reading stays on for scanned pages');
-    // A model without images (Nemotron, alone in the list) says documents reach it as text.
-    const nemOnly = PR_BOX.pro6000(); nemOnly.vllm.library = prLib(['nemotron-3.5-lightning']).filter((e) => e.id === 'nemotron-3.5-lightning');
-    const ragNem = PR.pickFor('rag', nemOnly);
-    assert.equal(ragNem.model, 'nemotron-3.5-lightning');
-    assert.ok(ragNem.reasons.includes('It does not read images: documents reach it as text, and scanned pages go through document reading (OCR), a model of its own.'));
+    // A vLLM list whose only model is blind (a fixture: no built-in is since 2026-12-18) gets no vLLM pick: the preset
+    // falls to Ollama's default, which sees pictures.
+    const blindOnly = PR_BOX.pro6000(); blindOnly.vllm.library = [{ ...prLib(['qwen3.6-35b-a3b'])[0], id: 'blind', catalog: 'nemotron-3.5-lightning-30b-a3b', vision: false }];
+    const ragBlind = PR.pickFor('rag', blindOnly);
+    assert.equal(ragBlind.model, 'gemma4:12b');
+    assert.ok(!ragBlind.reasons.some((r) => /does not read images/.test(r)));
     // LOL Vibe: the model proven with the coding agent, and why not Flint.
     assert.match(picks.vibe.reasons[0], /^Qwen3\.6 35B-A3B · NVFP4 on vLLM, for 10 people at once .*: Covers your 10 with \d+/);
     assert.ok(picks.vibe.estimate.mid >= 48, `about 48–64 coders at 64k: ${picks.vibe.estimate.mid}`);

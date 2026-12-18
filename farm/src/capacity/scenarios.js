@@ -90,7 +90,9 @@
   function unmet(m, need) {
     if ((m.context_native || 0) < (need.minContext || 0)) return 'reads at most ' + fmtK(m.context_native || 0);
     if (need.tools && !m.tools) return 'no tool calling';
-    if (need.vision && !m.vision) return 'cannot read images';
+    // Every use needs pictures (the owner, 2026-12-18: "We should definitely have vision whatever the model"), so a
+    // blind model is never recommended, whatever the card asks.
+    if (!m.vision) return 'cannot read images';
     if (need.coding && !codingEvidence(m)) return 'no strong agentic-coding score';
     if (need.good && !good(m)) return 'a weaker model than this needs';
     return null;

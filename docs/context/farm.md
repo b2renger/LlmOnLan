@@ -77,16 +77,21 @@
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM
     builds its kernels at the first start as before; another card gets nothing (only sm120f was measured, on the PRO
     6000; FlashInfer says it covers a Spark's 12.1 too, not measured there). A farm
-    installed before gets them at its next Update vLLM. It keeps a list of seven models (Download / Use this / Remove, and *Add a model* by its Hugging Face name; a Use this while
-    vLLM is stopped is saved for the next start, and Start vLLM reloads LiteLLM's routing when it changed, 2026-11-14):
-    the spike's three NVFP4 models and, since 2026-10-09 (branch `vllm-models`), two that hear sound in a
+    installed before gets them at its next Update vLLM. It keeps a list of five models (Download / Use this / Remove, and *Add a model* by its Hugging Face name; a Use this while
+    vLLM is stopped is saved for the next start, and Start vLLM reloads LiteLLM's routing when it changed, 2026-11-14),
+    **every one seeing pictures** (the owner, 2026-12-18: *"remove the blind models"*; Nemotron 3.5 Lightning and Flint
+    left that day, a saved list drops any entry marked `vision: false` in `VllmSchema`'s transform, and a farm whose model
+    was one gets planFor's *"not in the vLLM list: pick one there"*; the capacity page's `unmet` refuses a blind model
+    for every use, so no preset or card recommends one):
+    the spike's NVFP4 models (Qwen3.6, Qwen3.8) and, since 2026-10-09 (branch `vllm-models`), two that hear sound in a
     chat message (`audio`, the snapshot's `backend.audio`; vLLM's sound extras, `vllm[audio]` in `install.sh`, an
     older install offered Update vLLM): **Gemma 4 12B** (`unsloth/gemma-4-12b-it-NVFP4`, 9.25 GiB, vLLM's
     `gemma4` parsers; 16 people at 32k / 8 at 64k on the PRO 6000, every turn) and **Qwen3-Omni 30B-A3B**
     (`Qwen/Qwen3-Omni-30B-A3B-Instruct`, the thinker only, BF16 made FP8 at load, 30.9 GiB; 20 / 10 people, its memory
     the limit; `install.sh` writes its processor-only template as `chat_template.jinja` for tool calls, and the route
     drops `chat_template_kwargs` for a vLLM model with no thinking parser; vLLM's `/v1/audio/transcriptions` answers
-    for it, unrouted); and since 2026-11-02 (branch `vllm-033`) **Flint 40B-A2.5B** (`RecursiveSI/flint-nvfp4-gguf`: one
+    for it, unrouted); and from 2026-11-02 (branch `vllm-033`) to 2026-12-18 (out with the blind models; what it needed
+    stays for a model an operator adds, its tests on a fixture) **Flint 40B-A2.5B** (`RecursiveSI/flint-nvfp4-gguf`: one
     GGUF, `gguf`, whose config and tokenizer come from `configRepo` `RecursiveSI/flint`, only its small files, in
     `<folder>/config`; `minVllm` 0.33.0, refused by the checklist and Use this on an older vLLM; the `glm47` parsers; a bf16
     context only, so 40 people at 32k / 20 at 64k on the PRO 6000, its memory the limit (catalog `flint`, `kv_bf16_only`:
@@ -326,7 +331,7 @@
     shipped plugins), **Documents** (`rag`: the MOST PEOPLE at 64k among models good enough for documents — `GATE_FLOOR`, 25/28
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09
-    (owner, in Flint's place: Flint stays in vLLM's list) Gemma 4 26B, 12/15 on the farm's vLLM 0.33.0 and 14/15 on Ollama
+    (owner, in Flint's place; Flint left vLLM's list on 2026-12-18) Gemma 4 26B, 12/15 on the farm's vLLM 0.33.0 and 14/15 on Ollama
     0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it), and since 2026-12-15 (*not released
     yet*; QWEN4_RECIPES_PLAN) Qwen4 35B-A3B, 43/45 with the eight skills on Ollama 0.40.21 (Qwen3.6 33/45 on that bench),
     which no vLLM release serves yet; it counts wherever the served model matches the catalog's Qwen4 (Ollama's
@@ -339,10 +344,9 @@
     `recommend()` (the capacity page's cards, the spike's measurements, the estimator; never copied), only among what it
     can run: vLLM's list where vLLM is set up on a GPU the capacity page knows for a group (people at once and memory
     Automatic: on the PRO 6000 Qwen3.6 for all four — 128k / 64k / 64k / 32k (Balanced takes vLLM's default context and
-    says it serves 24 at 128k, not the class card's 30; Documents stays at 64k: at 128k its rule picks Nemotron, which
-    sees no pictures, 2026-11-21): for Documents Nemotron's 64 against Qwen3.6's 63 at 64k is a tie, both at the spike's highest level, and 16 against 48 when everyone asks together; Q4 of HUMAN_TESTS
-    measures Nemotron past 64, a real lead flips it; on the Max-Q/5500/5000 the estimate gives Nemotron a real lead; on a
-    Spark Qwen3.6 for all four), else
+    says it serves 24 at 128k, not the class card's 30; Documents stays at 64k, where until 2026-12-18 Nemotron's 64
+    against Qwen3.6's 63 was a tie the better model won; since then no blind model is a candidate at all; on a Spark
+    Qwen3.6 for all four), else
     Ollama's default (Automatic context, 2 at once) and, for LOL Vibe, a proven model if llama.cpp or Ollama has one, else
     llama.cpp's model (said). Its reasons say Ollama's model reads pictures only when the capacity catalog or the farm
     says so (`box.ollama.vision`: what Ollama answered, else the name, `litellm.js` `modelSupportsVision`); when it does
