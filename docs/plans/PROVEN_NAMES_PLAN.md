@@ -81,7 +81,9 @@ The test fails on today's `provenOf` (the last three are proven) and passes afte
 
 - `scenarios.js` `matchModelWhole` maps the match back onto the served name's own letters (not the candidate's
   tokens: `gemma4:26b` splits as `gemma4 26b`, the catalog id as `gemma 4 26b a4b`), so the leftover is exact; a
-  served name inside the catalog's (`qwen3.6:35b`) leaves nothing. `matchModel` returns what it returned.
+  served name inside the catalog's (`qwen3.6:35b`) leaves nothing, at `matchModel`'s own length for that direction (8
+  letters and digits: an empty or short part after the publisher, `…-Uncensored/`, is not whole; found and fixed the
+  same night). `matchModel` returns what it returned.
 - The list, `presets.js` `PLAIN_WORD`, has the plan's words, with refinements, each a row of the test:
   - **one** digit, not any number: Q8_0 leaves `0`, but `Qwen4-35B-A3B-2512` (a dated release is another model) stays
     unproven;
