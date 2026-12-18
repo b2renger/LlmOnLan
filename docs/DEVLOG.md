@@ -105,10 +105,11 @@ to a model the farm calls blind; LOL Vibe and the Computer refuse first, from `s
   cause not found). Without: loaded in 4.7 s.
 - **Measured** (RESULTS): one person 27.5–34.6 tok/s, first token 0.3–0.7 s, French and `write_note` right. On
   llama.cpp's own ~4k-token bench prompts (17:51–18:01, through an SSH tunnel to 18301, the key read in the command):
-  31.4 tok/s and the first token at 2.4 s, against llama.cpp's 23.4 and 4.2 s. That bench did not finish: I left out
-  `--warmup-burst 2`, and Basalt caps a reply's thinking from `max_tokens` instead of honouring `ignore_eos`; stopped
-  because it went around the farm's gate and held the one seat (TaskStop, then no `python` or `ssh` of it left,
-  Basalt's last request `end=cancelled`).
+  31.4 tok/s and the first token at 2.4 s, against llama.cpp's 23.4 and 4.2 s. The bench's level finished at 17:52
+  and wrote its file (2.43 s, 31.44 tok/s; found at 19:18: I had first written that it wrote none); then it kept
+  sending requests (why not found; I left out the llama.cpp run's `--warmup-burst 2`), and Basalt caps a reply's
+  thinking from `max_tokens` instead of honouring `ignore_eos`; stopped because it went around the farm's gate and held
+  the one seat (TaskStop, then no `python` or `ssh` of it left, Basalt's last request `end=cancelled`).
 - **The farm:** the llama.cpp server stopped (`systemctl --user stop lol-mistral5-server`), the Farm app quit (9 s)
   and its `external` set to Basalt (`baseUrl` 127.0.0.1:18301, `apiKey` the key file's, `parallel` 1, 262,144, no
   vision, label *"Mistral 5 Nano preview · Basalt PR #3023 (test)"*), started again as `lol-farm-app-0067c`: up with

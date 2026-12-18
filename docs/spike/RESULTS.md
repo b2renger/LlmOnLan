@@ -2889,11 +2889,14 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   line per request, 38 that ended by themselves, 17:51–18:01): first token **2.4 s** (llama.cpp 4.2 with MTP, 4.0
   without), the prompt read at 1,746 tok/s, writing **31.4 tok/s** median (p10 29.8; llama.cpp 23.4 with MTP, 21.6
   without), 57 % of drafts kept: **1.34× llama.cpp's writing, 1.75× sooner to the first token.** Far from the PR's
-  75–100 tok/s on an RTX 5090 (the Spark's memory is ~7× slower). The bench itself did not finish and wrote no file:
-  run without `--warmup-burst 2` (32 warm-up requests queued on the one seat), and Basalt ends a reply under its own
-  thinking budget (*"thinking budget 269 tokens, output cap 538 (answer-room auto)"*, from `max_tokens`) where the
-  bench asks `ignore_eos`, so replies were 266–423 tokens, not ~500; stopped at 18:01 because it bypassed the farm's
-  gate and held the owner's one seat. The gate's 28 and the agent not run on it yet.
-- Files: `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
+  75–100 tok/s on an RTX 5090 (the Spark's memory is ~7× slower). The bench's own level (one person, 2 requests, 0
+  errors) finished at 17:52 and wrote its file: first token **2.43 s**, **31.44 tok/s**, the same as Basalt's lines.
+  It then kept sending ~4k-token requests (why: not found; it was run without the llama.cpp run's `--warmup-burst 2`)
+  until stopped at 18:01, because it went around the farm's gate and held the owner's one seat. Basalt ends a reply
+  under its own thinking budget (*"thinking budget 269 tokens, output cap 538 (answer-room auto)"*, from `max_tokens`)
+  where the bench asks `ignore_eos`, so replies were 266–423 tokens, not ~500. The gate's 28 and the agent not run on
+  it yet.
+- Files: `results/n38-mistral5-nano-basalt-pr3023-spark__bench__chat__*.json`,
+  `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark__ide-45.jsonl`.
