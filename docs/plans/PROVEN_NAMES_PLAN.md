@@ -86,6 +86,8 @@ The test fails on today's `provenOf` (the last three are proven) and passes afte
   - **one** digit, not any number: Q8_0 leaves `0`, but `Qwen4-35B-A3B-2512` (a dated release is another model) stays
     unproven;
   - `mxfp4xfp8` (one word: RedHatAI's checkpoint), `dynamic`, `4bit`;
+  - `xs`, `nl`, `f16`, `f32`: Unsloth's own Qwen4 GGUFs (`UD-IQ4_XS`, `UD-IQ4_NL`, `F16`; the Hub's file list, read
+    2026-12-18), found by the advisor's check;
   - `basalt` (Basalt's packs, `Qwen4-35B-A3B-MXFP8.basalt`);
   - `dflash2` and `mtp`: a drafter does not change what the model writes (Ollama's `qwen4:35b-a3b-dflash2-nvfp4`);
   - no `hf` / `co`: the publisher, up to the last `/`, is left out before the words are read.

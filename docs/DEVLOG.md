@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (02:10–02:16, night n° 38) — Proof with the coding agent is for the model, not its fine-tunes (PROVEN_NAMES_PLAN)
+## 2026-12-18 (02:10–02:15, night n° 38) — Proof with the coding agent is for the model, not its fine-tunes (PROVEN_NAMES_PLAN)
 
 Review 2026-12-16 M2, built as written on the owner's yes (DECISIONS, 2026-12-16 question 4). `provenOf` gave a
 community fine-tune its base model's proof through `matchModel`'s substring match, so an Ollama farm serving
@@ -22,7 +22,8 @@ community fine-tune its base model's proof through `matchModel`'s substring matc
 - `farm/src/presets.js`: `provenOf` takes the match only when every leftover word is in `PLAIN_WORD` (a `ponytail:`
   ceiling); exported for the test.
 - The list is the plan's, refined by what the names showed (each a test row): one digit, not any number (Q8_0 leaves
-  `0`; `-2512` is a dated release, another model); `mxfp4xfp8`, `dynamic`, `4bit`; `basalt` (Basalt's packs);
+  `0`; `-2512` is a dated release, another model); `mxfp4xfp8`, `dynamic`, `4bit`; `xs`, `nl`, `f16`, `f32`
+  (Unsloth's own Qwen4 GGUFs: `UD-IQ4_XS`, `UD-IQ4_NL`, `F16`, from the Hub's file list); `basalt` (Basalt's packs);
   `dflash2`, `mtp` (a drafter does not change what the model writes: Ollama's `qwen4:35b-a3b-dflash2-nvfp4`); no
   `hf` / `co`, since the publisher is left out first.
 
@@ -30,7 +31,7 @@ Checked: a scratch script (`scratchpad/d1218/proven.cjs`) over 303 names (the ca
 vLLM and llama.cpp lists, Ollama's nine Qwen4 tags, Basalt's packs, the plan's table), before and after: **exactly
 the four fine-tunes changed** (`Qwen3.6-35B-A3B-abliterated`, `hdbenni/…Uncensored-Heretic…`,
 `hf.co/GCSA-AiLab/…Uncensored…`, `jan1k/…Uncensored-Balanced-Genesis…`), 53 → 49 proven; the capacity page's picks on
-every hardware entry and use (60) unchanged. Test *presets: proof is for the model and nothing else* (19 names, the
+every hardware entry and use (60) unchanged. Test *presets: proof is for the model and nothing else* (22 names, the
 capacity match kept for the fine-tunes, and LOL Vibe on an Ollama farm serving one goes to llama.cpp and says nothing
 of proof); the existing preset tests unchanged. Farm **338 passed** on Node 26 and on Electron's Node.
 
@@ -56,6 +57,12 @@ and at 0.36.0rc0 loses exactly the flag and its value; adoption kept at 0.33.0 w
 and refused (`diff: ['--mamba-cache-mode']`) when the version is unknown, as before. Farm **337 passed** on Node 26 and
 on Electron's Node (`npm test`). Not run: a vLLM 0.35+ start (Qwen3.6 on rc0 was night n° 37's, by hand without the
 flag).
+
+Then checked on the advisor's word: the version is real and fresh. `status.sh` reads it from the venv's own
+`vllm-<version>.dist-info`; this computer's roots, listed read-only, give `0.33.0` (production), `0.34.0`,
+`0.34.0rc1.dev1165+g418af6073` (kept) and `0.36.0rc0` (dropped). A start runs `checkVllm()` just before `planFor`
+(`up.js` 1566), and the install / Update job checks again as it ends, so a new vLLM is never planned with the old one's
+version.
 
 ## 2026-12-17 (16:51–16:57, by day) — The Mac's "No server": the farm Open WebUI chats with is always polled
 

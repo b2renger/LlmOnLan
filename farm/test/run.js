@@ -8839,6 +8839,9 @@ test('presets: proof is for the model and nothing else — its quantizations, fo
         ['qwen4:35b-a3b-dflash2-nvfp4', 'qwen4-35b-a3b', 'a drafter: what the model writes does not change'],
         ['Qwen4-35B-A3B-MXFP8.basalt', 'qwen4-35b-a3b', 'Basalt\'s pack'], ['hf.co/unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL', 'qwen4-35b-a3b', 'hf.co, a GGUF quantization'],
         ['Qwen4-35B-A3B-Q8_0.gguf', 'qwen4-35b-a3b', 'Q8_0 leaves a digit'],
+        // Unsloth's own Qwen4 GGUF names (huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF, read 2026-12-18).
+        ['hf.co/unsloth/Qwen4-35B-A3B-GGUF:UD-IQ4_XS', 'qwen4-35b-a3b', 'IQ4_XS'], ['Qwen4-35B-A3B-UD-IQ4_NL.gguf', 'qwen4-35b-a3b', 'IQ4_NL'],
+        ['Qwen4-35B-A3B-F16.gguf', 'qwen4-35b-a3b', 'F16, GGUF\'s full precision'],
         ['Qwen3.6 35B-A3B · NVFP4', 'qwen3.6-35b-a3b', 'vLLM\'s label'], ['qwen3.6:35b', 'qwen3.6-35b-a3b', 'today\'s tests'],
         ['gemma4:26b', 'gemma-4-26b-a4b', 'today\'s tests'], ['gemma-4-26B-A4B-it-UD-Q4_K_XL', 'gemma-4-26b-a4b', 'it, ud, q4_k_xl'],
         ['hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored-GGUF-Q4_K_M', null, 'uncensored'],

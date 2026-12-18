@@ -100,6 +100,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    entries in `config.js` and the library entries farms saved keep it; 0.33.0's command is byte-identical), and
    `adoptable` compares against that same command. `serve.sh`'s hand-run fallback (no farm) keeps it: it runs the
    version `install.sh` pins, 0.33.0. Test: *vLLM 0.35 and newer: --mamba-cache-mode leaves the command*.
+   - **Still open: when `install.sh`'s `VER` reaches 0.35,** drop `--mamba-cache-mode align` from `serve.sh`'s fallback
+     `ARGS` (the one a hand-run start and the Spark's `lol-vllm.service` use), and the golden adoption test that reads it.
 8. **The farm's llama.cpp to a build that serves Qwen4** (the owner, 2026-12-16 13:13: *"we should update llamacpp
    then"*).
    - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests

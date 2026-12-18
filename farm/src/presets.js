@@ -96,7 +96,7 @@ const PROVEN_TEXT = (() => { const t = Object.keys(AGENT_PROVEN).map(provenText)
 // what the model writes). Anything else (uncensored, abliterated, a merge's name) is another model: no proof.
 // ponytail: a closed list of the words quantizers put in a name. A word missing costs a proof, never gives one: add it
 // with its row in the test (run.js *proof is for the model and nothing else*).
-const PLAIN_WORD = /^(?:(?:nv|mx)?fp\d+(?:x(?:nv|mx)?fp\d+)?|bf16|int\d+|w\d+a\d+|\d+bits?|awq|gptq|gguf|mlx|basalt|dynamic|i?q\d|\d|k|xl|xxs|s|m|l|ud|\d+b|a\d+b|it|instruct|latest|mtp|dflash\d*)$/;
+const PLAIN_WORD = /^(?:(?:nv|mx)?fp\d+(?:x(?:nv|mx)?fp\d+)?|b?f(?:16|32)|int\d+|w\d+a\d+|\d+bits?|awq|gptq|gguf|mlx|basalt|dynamic|i?q\d|\d|k|xl|xs|xxs|nl|s|m|l|ud|\d+b|a\d+b|it|instruct|latest|mtp|dflash\d*)$/;
 const provenOf = (served) => {
     const w = S.matchModelWhole(CATALOG, served || '');
     return (w && w.rest && w.rest.every((x) => PLAIN_WORD.test(x)) && AGENT_PROVEN[w.model.id]) || null;
