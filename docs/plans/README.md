@@ -50,6 +50,10 @@ file stays the whole list.
 
 ## 1. Now
 
+00. **[MISTRAL5_PLAN](MISTRAL5_PLAN.md): Mistral 5 Nano tested as soon as it runs, the Sparks as the playground** (the
+   owner, 2026-12-18 12:12: *"we need to be active about this to be able to test as soon as possible, basalt is fast
+   and promising … it may be a good playground"*). Step 1 started 12:15 on spark-2cb5: ggml-org's MXFP4 GGUF and
+   llama.cpp `master` (Nano merged, no release yet) built in `~/lol-session-mistral5`. Basalt's PR #3023 watched.
 0. **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (approved 2026-12-17
    16:05, *"I want you to build the spark version so I can test"*): a Set up Basalt job, a shared-memory reserve floor,
    the 4-bit pack on the Spark; the owner tests on spark-2cb5. **M**, farm only. **Built 2026-12-17; released in farm-v0.0.66

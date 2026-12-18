@@ -9,6 +9,20 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (12:00–12:16, by day) — Mistral 5 Nano: read, then MISTRAL5_PLAN started on spark-2cb5
+
+[MISTRAL5_2026-12-18](research/MISTRAL5_2026-12-18.md) (the cards, the license, the engines' repositories), then the
+owner, 12:12: *"we need to be active about this to be able to test as soon as possible … basalt … may be a good
+playground"*: [MISTRAL5_PLAN](plans/MISTRAL5_PLAN.md).
+- Basalt's author's PR #3023 (*models: Mistral 5 Nano*, work in progress, updated 10:13 UTC): no release yet (the
+  newest, v0.8.0-test.vmm3, is from 12-16). llama.cpp: no build since b13435 (19:03 UTC 12-17), so Nano's support
+  (#35028, merge `80ca635e`) and its MTP (#35052, `3ea58b12`) are on `master` only.
+- spark-2cb5 has git, cmake, gcc, CUDA 13.0's `nvcc`, 20 cores, 3.3 TB free (no Ninja, no `hf`). Two `systemd-run
+  --user` units in `~/lol-session-mistral5` (12:15): `lol-mistral5-dl` (ggml-org's revision `5b23cecc`, the `mmproj`
+  then the MXFP4 GGUF, `curl -C -`, then sha256 against the Hub's `52fdf74c…8115` and `89b57b7d…fc4fd`; ~3.4 MB/s while
+  the two Basalt packs download beside it) and `lol-mistral5-build` (llama.cpp `master`, both merges checked as
+  ancestors, CUDA sm_121, `llama-server` only, `nice`, 12 jobs).
+
 ## 2026-12-18 (11:44–11:46, by day) — Release client v0.2.30 (the Mac's pill fix)
 
 The owner, 11:44: the Mac's pill still says *No server*, orange. Checked: no client release holds the fix

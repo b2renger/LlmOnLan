@@ -1,0 +1,40 @@
+# MISTRAL5_PLAN: test Mistral 5 Nano as soon as it runs, with the Sparks as the playground
+
+**Status: approved by the owner, 2026-12-18** (the chat, 12:12): *"Ok we need to be active about this to be able to
+test as soon as possible, basalt is fast and promising we won't put everything into it, but it may be a good
+playground."* What Mistral 5 is and where it runs: [MISTRAL5_2026-12-18](../research/MISTRAL5_2026-12-18.md).
+
+Nothing here changes a farm's default, the farm's code or the client. Each step is a measurement in a session folder
+(`~/lol-session-mistral5` on a Spark, the session's scratch on the PRO 6000), over SSH under SPARK_SSH's rules: the
+owner's word above is the yes for these test runs on the Sparks (a download, a build in that folder, a model loaded
+beside the Spark's farm). A change of default, a farm library entry or a pin bump comes back as its own question.
+
+## Why the Sparks
+
+By day the PRO 6000 serves people and has ~38 GB free beside Basalt: Nano's MXFP4 (60 GB) does not fit there before a
+night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set up by T14 part B the same day.
+
+## Steps
+
+1. **Now: the model and an engine that reads it, on spark-2cb5.**
+   - ggml-org's GGUF, `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` (59.9 GB, the original MXFP4 experts, its MTP head)
+     and `mmproj-…-BF16.gguf` (3.4 GB), each checked against the Hub's sha256.
+   - llama.cpp built from `master` at or after #35052 (Nano and Flash #35028, MTP #35052, merged 2026-12-17/18; no
+     release had them yet), CUDA for sm_121, `llama-server` only, in the session folder. Nothing system-wide.
+2. **The first measurement** (llama-server on a scratch port, loopback, the Spark's farm untouched): one chat and one
+   in French, a picture, reasoning effort low and high, the gate's 28 (thinking off and on), speed at 1/2/4/8 people
+   with and without MTP, memory used; the coding agent's five tasks × 9 with the eight skills (against Qwen4's 43/45).
+   RESULTS gets its section beside Qwen4's.
+3. **Basalt, the playground** (the owner's word): its author's PR #3023 (*models: Mistral 5 Nano*) is work in progress
+   (chat, reasoning, tools, prompt cache, MXFP4 experts across VRAM and RAM, MTP, 256K on one RTX 5090). When it lands
+   in a release or a test pre-release: its pack on a Spark where Basalt is set up, the same measurement. Until then,
+   a build of the PR branch only if step 2 says Nano is worth it (Basalt builds with CMake and Ninja on Linux).
+4. **The PRO 6000, at night** (the Farm app closed by the night rule): the same rows on the farm's own card, with the
+   first llama.cpp release that has Nano, or Basalt's.
+5. **Then a question for the owner,** with the numbers: Nano in the farm's library (llama.cpp, Basalt), a default on
+   the Sparks or the PRO 6000, or neither. The license's *Model as a Service* clause goes with it.
+
+## Watch, each session and each daily check
+
+llama.cpp's releases (the first with #35028 and #35052), Basalt's releases and PR #3023, mainline vLLM, Ollama
+(its MLX PR #20649 is Mac only), Mistral's fork's notes on sm_120/sm_121, Unsloth's guide when it comes.
