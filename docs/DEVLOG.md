@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (18:25–18:28, by day) — Pictures on Basalt's Nano: the PR's server and converter disagreed
+
+The owner, 18:25, from Open WebUI on spark-2cb5: *"litellm.BadRequestError: Hosted_vllmException - this server was
+started without image input (--vision), so it cannot read images"* (a chat with a picture; Open WebUI sends one even
+to a model the farm calls blind; LOL Vibe and the Computer refuse first, from `supports_vision`).
+- **The cause:** the PR's converter writes Nano's Pixtral encoder into the pack's `gguf` section as `v.*` tensors
+  (`tools/convert/checkpoint_mistral5.py` `vision()`), mistral5 declares `in_engine_vision = True`
+  (`serve/models/mistral5.py`) and its engine loads those tensors and refuses a pack without them
+  (`src/models/mistral5/model.cpp`: *"--vision: the pack has no image encoder"*), but the server's in-engine branch
+  (`serve/engine/modelfile.py` `model_config`) still requires a `vision/mmproj` section. A mismatch inside the PR,
+  not missing code; not reported to the project (nothing posted outside).
+- **A local change on the Spark only** (the original kept as `~/lol-session-mistral5/modelfile.py.orig`): that check
+  skipped when the arch is mistral5, with a comment. Basalt restarted with `--vision dynamic` (18:26:12, healthy in
+  15 s, `images=on`). Direct: a red|blue square *"Je vois du rouge à gauche et du bleu à droite."* (2.6 s); the
+  dashboard picture *"Electricity this week: 1,240 kWh. Most energy: Main hall — 520 kWh."* (3.1 s), both right.
+- **The farm told:** `external.vision` true, the Farm app quit (10 s) and started as `lol-farm-app-0067d` (18:27):
+  `/model_group/info` gives `assistant` `supports_vision: true`; the dashboard through port 4000 from the PRO 6000, in
+  French: right (5.4 s). The seat hold stayed 60 s.
+
 ## 2026-12-18 (17:39–18:02, by day) — spark-2cb5 serves Mistral 5 Nano on Basalt (PR #3023), behind its farm
 
 - **The download ended 17:39** (63.3 GB in 86 min); `sha256sum -c` against the Hub's four values: **OK ×4**.

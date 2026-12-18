@@ -2876,9 +2876,13 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
 - **On Basalt, built from PR #3023 at `d2028fcb86`** (2026-12-18 17:43–17:46, same Spark, nothing else loaded but the
   farm's plugins; the pack converted from Mistral's release by the PR's converter, 55.147 GiB): loaded in 4.7 s (52 GB:
   50.5 on the GPU's side, 1.5 in RAM), 262,144 tokens, MTP on (verify window 4), **one seat** (the PR refuses
-  `--max-running` for mistral5), **no pictures**: with `--vision dynamic` the server stops at once, *"this model file has
-  no vision projector (vision/mmproj); drop --vision"*, though the pack is the 55.15 GiB the PR's doc gives *with*
-  vision and was converted without `--no-vision` (why the server finds no projector section: not found). One person,
+  `--max-running` for mistral5). **Pictures, after a one-line local change:** with `--vision dynamic` the PR's server
+  stopped at once (*"this model file has no vision projector (vision/mmproj); drop --vision"*) because its converter
+  writes the encoder into the `gguf` section (`v.*`, `checkpoint_mistral5.py`) while the server's in-engine branch
+  still asks for a `vision/mmproj` section (`serve/engine/modelfile.py`); mistral5 declares `in_engine_vision` and its
+  engine checks the `v.*` tensors itself (`model.cpp`). With that check skipped for mistral5 (18:26): `images=on`, a
+  red|blue square right (2.6 s) and `ide/pictures/dashboard.png` read right (*"1,240 kWh"*, *"Main hall — 520 kWh"*,
+  3.1 s; through the farm 5.4 s). Two pictures, not the PR's parity check. One person,
   short prompts: **34.6 tok/s at effort low, 31.2 at high, 27.5 over a 1,699-token story**, first token 0.3–0.7 s;
   through the farm 32.4 tok/s with 60 % of the drafts kept. French at both efforts and `write_note` right.
 - **Against llama.cpp on the same prompts** (`bench --profile chat`, ~4,019-token prompts, effort low; Basalt's own
