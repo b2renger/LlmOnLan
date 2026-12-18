@@ -90,7 +90,8 @@ search comes back, so not during a lesson.
 3. On a laptop, ask Open WebUI something only a document you indexed **before** the update answers. It finds it: the
    old index stays valid (the vectors are identical, worst cosine 1.0000000; DEVLOG 2026-12-18).
 
-*Expect:* as written. **Not on the Spark yet:** its llama.cpp b13368 is built by a workflow that has not run (status.md).
+*Expect:* as written. **Then I tag farm-v0.0.67** (your *"2, yes"*): the Spark's Farm app comes only from that tag, and
+its llama.cpp b13368 is built and waiting (2026-12-18 09:46).
 
 **Earlier on this test:**
 - **2026-12-16 evening, on farm-v0.0.64 (the owner):** *"Qwen4 on basalt works well. I cannot seem to be able to
