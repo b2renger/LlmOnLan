@@ -33,7 +33,7 @@ picture and a tool call right, one person 21.6 tok/s; the coding agent's 5 × 9 
    in a release or a test pre-release: its pack on a Spark where Basalt is set up, the same measurement. Until then,
    a build of the PR branch only if step 2 says Nano is worth it (Basalt builds with CMake and Ninja on Linux).
 4. **The PRO 6000, at night** (the Farm app closed by the night rule): the same rows on the farm's own card, with the
-   first llama.cpp release that has Nano, or Basalt's. **Prepared 2026-12-18 16:03:** llama.cpp `master` building in
+   first llama.cpp release that has Nano, or Basalt's. **Prepared 2026-12-18 16:01:** llama.cpp `master` building in
    WSL for sm_120 (no release has Nano yet); the 60 GB GGUF still to bring here (this PC's link is 100 Mbps: ~85 min
    from spark-2cb5 over the LAN, filling the farm's link meanwhile, so at a quiet hour).
 5. **Then a question for the owner,** with the numbers: Nano in the farm's library (llama.cpp, Basalt), a default on
