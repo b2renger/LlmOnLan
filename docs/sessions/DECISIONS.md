@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, default taken (02:00), the questions of 2026-12-17 by day, no answer:**
+  - *"May I tag client v0.2.30?"* (17:18, the pill fix): **no tag**; the fix waits on `main` for the owner's go.
+  - SPARK_SSH's proposal of what a session may do over SSH: **nothing yet** (no SSH is set up); the proposal stands
+    until the owner says *"ssh spark-2cb5 works"* and answers it.
+- **2026-12-17, the chat (16:45, 16:51), the Mac's pill.** *"What about a new client to fix the pill ?"* then *"The mac is
+  connected, and the pill says "No server" orange, but I can talk with qwen4"*: the cause found (the farm in use never
+  polled) and fixed on `main`, tested end to end (FIELD_NOTES, DEVLOG).
 - **2026-12-17, the chat (16:42), the Spark's Farm app.** *"Yes you can tag and publish a new farm version for the
   spark"*: farm-v0.0.66 with Basalt's setup from the panel (BASALT_SPARK_PLAN), tagged on that go.
 - **2026-12-17, the chat (16:27), SSH to a Spark.** *"On your question 3 yes, we should be able to reach a spark via
