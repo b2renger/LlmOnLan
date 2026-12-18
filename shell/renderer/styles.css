@@ -165,7 +165,7 @@ webview.hidden { display: none !important; }
 .popover {
   position: absolute;
   top: 52px; right: 16px;
-  width: 360px;
+  width: 440px; max-width: calc(100vw - 32px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -178,7 +178,9 @@ webview.hidden { display: none !important; }
 .pop-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .pop-scan { font-size: 11px; color: var(--grey); font-variant-numeric: tabular-nums; }
 
-.farm-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+/* The list grows with the window (a fleet scrolls), and a card's lines wrap: the model, the seats, the GPU and the
+   plugins were cut with "…" in 360 px (the owner, 2026-12-18: "The pill information is often truncated"). */
+.farm-list { display: flex; flex-direction: column; gap: 6px; max-height: min(60vh, 520px); overflow-y: auto; }
 .farm {
   display: flex; align-items: center; gap: 10px;
   padding: 9px 10px;
@@ -191,8 +193,8 @@ webview.hidden { display: none !important; }
 .farm.active { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .farm-main { min-width: 0; flex: 1; }
 .farm-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-.farm-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.farm-hw { font-size: 11px; color: var(--grey); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.farm-hw { font-size: 11px; color: var(--grey); margin-top: 2px; overflow-wrap: anywhere; }
 /* Inline password prompt on a locked farm card. */
 .farm-keyrow { display: flex; gap: 6px; margin-top: 6px; }
 .farm-keyrow input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }

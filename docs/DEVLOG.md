@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (18:45–18:50, by day) — The pill's panel shows its farms' lines whole
+
+The owner, 18:45: *"The pill information is often truncated we should improve that"* (with *"1, yes remove the blind
+models"* and *"for the names I just want the real names of th models and checkpoint versions"*: DECISIONS).
+- **What is cut, found by rendering:** the top bar itself (`index.html`'s header with `tokens.css` and `styles.css`,
+  five real pill texts, headless Edge) fits at 1,100 and 1,280 px and at the window's 900 px minimum wraps rather than
+  cuts. The cut is in the panel the pill opens: 360 px wide, every card line `white-space: nowrap; text-overflow:
+  ellipsis` (`styles.css` `.farm-meta`, `.farm-hw`), so with the three running farms' real `/lol/self` (app.js's card
+  template copied) it read *"assistant (Qwen4-35B-A3B…"*, *"…Qwen4-35B-A3B-MXFP…"*, *"Document sea…"*, and a 280 px
+  list hid the third farm.
+- **The change** (`shell/renderer/styles.css`): the panel 440 px, never wider than the window less 32 px; the card
+  lines wrap (`overflow-wrap: anywhere`); the list up to `min(60vh, 520px)`, then it scrolls. Rendered again with the
+  real stylesheet: every line whole, the three farms shown. `node test/unit.js` 37 passed; `npm run test:chat` (chat
+  unit on Electron's Node, lint 303 files) 0 violations. The e2e reads the cards' text only. For the next client
+  release.
+
 ## 2026-12-18 (18:29–18:36, by day) — Pictures everywhere (the owner's rule), and spark-59f9's `nemotron`
 
 The owner, 18:29: *"We should definitely have vision whatever the model, the farm etc. People expect it. I noticed when

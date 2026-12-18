@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (18:45), the two questions of 18:36 and the pill.** *"1, yes remove the blind models"*: the
+  vLLM library loses Nemotron 3.5 Lightning and Flint (the two `vision: false` entries), and a server set by hand is
+  taken as seeing unless it refuses pictures. *"2, for the names I just want the real names of th models and
+  checkpoint versions"*: what people see is the model's real name and its checkpoint, never a typed name (this
+  replaces MODEL_NAMES_PLAN's rule that a typed name shows as typed; the panel's rename fields with it). *"The pill
+  information is often truncated we should improve that"*: the panel the pill opens shows its lines whole (built the
+  same evening, for the next client release).
 - **2026-12-18, the chat (18:29), pictures for every model.** *"We should definitely have vision whatever the model,
   the farm etc. People expect it. I noticed when using qwen4 that the model name was nemtron in the interface"*: a
   farm's model takes pictures, whatever the model and the farm (how, for a blind model: a plan, in the plans' *2.
