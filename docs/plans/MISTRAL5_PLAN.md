@@ -16,7 +16,7 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 
 ## Steps
 
-**Where it stands (2026-12-18 17:48):** steps 1 and 2 done on spark-2cb5 (28/28 at low and high effort, the picture
+**Where it stands (2026-12-18 17:47):** steps 1 and 2 done on spark-2cb5 (28/28 at low and high effort, the picture
 and a tool call right, one person 21.6 tok/s, **the coding agent 45/45**: RESULTS). Step 3 started on the owner's ask
 (16:08, *"serve mistral nano and qwen4 on each spark with basalt"*). **Since 17:46 spark-2cb5's farm serves Nano on
 Basalt** (PR #3023 built there, the pack converted from Mistral's release; started by hand because the PR refuses two
