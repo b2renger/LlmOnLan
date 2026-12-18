@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:53–03:07, night n° 38) — The flag's gate on a real vLLM 0.36.0rc0: started, chatted, adopted after a crash
+
+What tonight's first entry left *not run*. A scratch farm (the skill's ports, beacon off, the fake Ollama as its
+host, plugins off) with `vllm.root` the trial root `~/lol-vllm-036rc0` (vLLM 0.36.0rc0, night n° 37's) and one library
+entry: the built-in Qwen3.6 entry, its args **with `--mamba-cache-mode align`** as farms saved them, and a `path` to
+production's checkpoint, read in place (`~/lol-vllm/hf/Qwen3.6-35B-A3B-NVFP4`). Beside the live farm: one seat, 8k,
+a 4 GiB pool, and `--gpu-memory-utilization 0.35` in `extraArgs` (vLLM's start gate wants 0.92 of the card free; Basalt
+held 57.5 GB).
+
+- **The start, the farm's own path** (02:54): `status.sh` read `0.36.0rc0`, `planFor` built the command, `serve.sh`
+  ran it; *vLLM is ready on :8796*. vLLM's own *non-default args* line has `kv_cache_dtype`, `enable_prefix_caching`,
+  the parsers, the pool, and **no `mamba_cache_mode`**; its log names it nowhere after 02:54 (its one *unrecognized
+  arguments* is n° 37's). The GPU at 85.3 GB.
+- **A chat through the gate:** *Paris* in 0.2 s.
+- **A crash, then a start** (03:04): only the farm's node process killed (its PID checked first); vLLM, a daemon in
+  WSL, kept running. `lol up` again: *vLLM is already running from /home/ateliernum/lol-vllm-036rc0 with these
+  settings: kept running* — `adoptable` at the installed version (without it the server, run without the flag, would
+  have been "different" and restarted). The crashed farm's LiteLLM cleared through the runtime record; a chat *OK*.
+- **`lol down`:** LiteLLM and vLLM stopped (`stop.sh`), the GPU back at 57.5 GB, no port held, no runtime record; the
+  fake Ollama stopped by its PID. In WSL only the live farm's own vLLM (its SVG plugin) runs.
+
 ## 2026-12-18 (02:47–02:52, night n° 38) — The harness's Stop flake fixed; the password check on b13368
 
 - **`c1-run-stop` (and `c2-fanout-stop`), the flake of 2026-12-17** (1 in 444: *"the socket really closed before the
@@ -149,8 +170,7 @@ Test: *vLLM 0.35 and newer: --mamba-cache-mode leaves the command by the install
 0.33.0 / 0.34.0 / 0.35.0 / 0.36.0rc0 / 1.0.0; `planFor`'s whole argv at 0.33.0 equals 0.34.0's and keeps the flag,
 and at 0.36.0rc0 loses exactly the flag and its value; adoption kept at 0.33.0 with it and at 0.36.0rc0 without it,
 and refused (`diff: ['--mamba-cache-mode']`) when the version is unknown, as before. Farm **337 passed** on Node 26 and
-on Electron's Node (`npm test`). Not run: a vLLM 0.35+ start (Qwen3.6 on rc0 was night n° 37's, by hand without the
-flag).
+on Electron's Node (`npm test`). A vLLM 0.35+ start: run the same night (02:53, below in time, above in this log).
 
 Then checked on the advisor's word: the version is real and fresh. `status.sh` reads it from the venv's own
 `vllm-<version>.dist-info`; this computer's roots, listed read-only, give `0.33.0` (production), `0.34.0`,
