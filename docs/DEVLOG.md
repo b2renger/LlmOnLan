@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (17:39–17:47, by day) — spark-2cb5 serves Mistral 5 Nano on Basalt (PR #3023), behind its farm
+## 2026-12-18 (17:39–18:02, by day) — spark-2cb5 serves Mistral 5 Nano on Basalt (PR #3023), behind its farm
 
 - **The download ended 17:39** (63.3 GB in 86 min); `sha256sum -c` against the Hub's four values: **OK ×4**.
 - **The pack:** `tools/convert/convert.py --checkpoint orig --out models/Mistral-5-Nano-Preview-MXFP4.basalt --workers 8`
@@ -20,8 +20,14 @@ commit so the history records that a feature was tested + documented before it w
   `--max-running` (mistral5 excepted). So `lol-m5-basalt` (systemd user unit): `bin/basalt serve <pack> --alias nano
   --host 127.0.0.1 --port 18301 --api-key-file basalt.key --totals-file none --health-loading 503 --max-context 262144
   --image-remote-only --vram-reserve-mib 12288`. With `--vision dynamic` it stopped at once: *"this model file has no
-  vision projector (vision/mmproj); drop --vision"* (the PR: vision *"parity not done yet"*). Without: loaded in 4.7 s.
-- **Measured** (RESULTS): one person 27.5–34.6 tok/s, first token 0.3–0.7 s, French and `write_note` right.
+  vision projector (vision/mmproj); drop --vision"*, though the pack has the size the PR's doc gives with vision (the
+  cause not found). Without: loaded in 4.7 s.
+- **Measured** (RESULTS): one person 27.5–34.6 tok/s, first token 0.3–0.7 s, French and `write_note` right. On
+  llama.cpp's own ~4k-token bench prompts (17:51–18:01, through an SSH tunnel to 18301, the key read in the command):
+  31.4 tok/s and the first token at 2.4 s, against llama.cpp's 23.4 and 4.2 s. That bench did not finish: I left out
+  `--warmup-burst 2`, and Basalt caps a reply's thinking from `max_tokens` instead of honouring `ignore_eos`; stopped
+  because it went around the farm's gate and held the one seat (TaskStop, then no `python` or `ssh` of it left,
+  Basalt's last request `end=cancelled`).
 - **The farm:** the llama.cpp server stopped (`systemctl --user stop lol-mistral5-server`), the Farm app quit (9 s)
   and its `external` set to Basalt (`baseUrl` 127.0.0.1:18301, `apiKey` the key file's, `parallel` 1, 262,144, no
   vision, label *"Mistral 5 Nano preview · Basalt PR #3023 (test)"*), started again as `lol-farm-app-0067c`: up with

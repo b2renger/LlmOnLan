@@ -11,6 +11,15 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (16:08), the Sparks as Mistral 5's playground.** *"It is me being connected at several place
+  so it does not matter. Can you serve mistral nano and qwen4 on each spark with basalt so I can use them to feel the
+  difference"*: the yes for that run on both Sparks. spark-59f9's farm switched to Qwen4 on Basalt; spark-2cb5's farm
+  pointed at a Basalt built from PR #3023 serving Nano (started by hand: 1 seat, no pictures, seat hold 60 s), its
+  config before kept in `~/lol-session-mistral5/lol.config.before-nano.json`. The first sentence answers the question
+  of 16:02 about the PRO 6000's one client at 16:00: it was the owner. Not read as a yes to stop the live farm by day
+  (Nano has no engine there yet anyway: MISTRAL5_PLAN step 4).
+- **2026-12-18, the chat (12:12), MISTRAL5_PLAN approved.** *"Ok we need to be active about this to be able to test as
+  soon as possible, basalt is fast and promising we won't put everything into it, but it may be a good playground."*
 - **2026-12-18, the chat (11:44, 11:45), client v0.2.30.** *"I still have the pill issue on mac os, the pill is orange
   and says "no server""* (the Mac on v0.2.29: the fix was on `main` only), then *"yes tag the 2.30 please"*: client
   v0.2.30 tagged at 11:46 (the pill fix alone; the five client patches go to the next client release).

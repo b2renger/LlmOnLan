@@ -2876,11 +2876,20 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
 - **On Basalt, built from PR #3023 at `d2028fcb86`** (2026-12-18 17:43–17:46, same Spark, nothing else loaded but the
   farm's plugins; the pack converted from Mistral's release by the PR's converter, 55.147 GiB): loaded in 4.7 s (52 GB:
   50.5 on the GPU's side, 1.5 in RAM), 262,144 tokens, MTP on (verify window 4), **one seat** (the PR refuses
-  `--max-running` for mistral5), **no pictures** (*"this model file has no vision projector (vision/mmproj)"*). One
-  person, short prompts: **34.6 tok/s at effort low, 31.2 at high, 27.5 over a 1,699-token story**, first token
-  0.3–0.7 s; through the farm 32.4 tok/s with 60 % of the drafts kept. French at both efforts and `write_note` right.
-  **About 1.5× llama.cpp here**, far from the PR's 75–100 tok/s on an RTX 5090 (the Spark's memory is ~7× slower).
-  The gate's 28 and the agent not run on it yet.
+  `--max-running` for mistral5), **no pictures**: with `--vision dynamic` the server stops at once, *"this model file has
+  no vision projector (vision/mmproj); drop --vision"*, though the pack is the 55.15 GiB the PR's doc gives *with*
+  vision and was converted without `--no-vision` (why the server finds no projector section: not found). One person,
+  short prompts: **34.6 tok/s at effort low, 31.2 at high, 27.5 over a 1,699-token story**, first token 0.3–0.7 s;
+  through the farm 32.4 tok/s with 60 % of the drafts kept. French at both efforts and `write_note` right.
+- **Against llama.cpp on the same prompts** (`bench --profile chat`, ~4,019-token prompts, effort low; Basalt's own
+  line per request, 38 that ended by themselves, 17:51–18:01): first token **2.4 s** (llama.cpp 4.2 with MTP, 4.0
+  without), the prompt read at 1,746 tok/s, writing **31.4 tok/s** median (p10 29.8; llama.cpp 23.4 with MTP, 21.6
+  without), 57 % of drafts kept: **1.34× llama.cpp's writing, 1.75× sooner to the first token.** Far from the PR's
+  75–100 tok/s on an RTX 5090 (the Spark's memory is ~7× slower). The bench itself did not finish and wrote no file:
+  run without `--warmup-burst 2` (32 warm-up requests queued on the one seat), and Basalt ends a reply under its own
+  thinking budget (*"thinking budget 269 tokens, output cap 538 (answer-room auto)"*, from `max_tokens`) where the
+  bench asks `ignore_eos`, so replies were 266–423 tokens, not ~500; stopped at 18:01 because it bypassed the farm's
+  gate and held the owner's one seat. The gate's 28 and the agent not run on it yet.
 - Files: `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark__ide-45.jsonl`.
