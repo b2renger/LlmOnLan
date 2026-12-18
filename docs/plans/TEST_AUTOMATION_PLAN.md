@@ -103,7 +103,8 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    a change without restart and one with, Stop and Start through the API (J3, J17 but Update and Use this), the panel
    photographed serving (`docs/reviews/shots-2026-12-05/`). With the whole card the same night (the Farm app
    stopped and started again, 5 min 24 s): Qwen3.6, production's model, the real-farm scenarios 6 of 6 and the panel
-   photographed serving (n° 26's walk). Left: J14, J19, J21, J23.
+   photographed serving (n° 26's walk). Left: J14, J19, J23 (J21 run 2026-12-18, night n° 38: the harness's
+   `--real-farm` set on a scratch farm managing vLLM 0.33.0 on a trial root, the Classify box 5/5 by the farm's model).
 6. **Updates from a local feed (S–M, needs the owner's yes for any hook).** The client's update from v(N−1) to vN, its
    kept tokens and Open WebUI's first start after it (C1, C2, A30), if electron-updater can be pointed at a local
    server without a change to the app; else a question.

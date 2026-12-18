@@ -552,7 +552,11 @@ export default [
         // sure of, the model the rest; the code counts all 30; the chart's words carry no digit the model wrote.
         name: 'r1-read-the-news-laya-labels-first-the-model-the-rest-the-code-counts',
         needsFarm: 'real',
-        skipIf: (/** @type {any} */ snap) => (snap.classify && snap.classify.url ? null : 'no Classify on this farm (classify.enabled)'),
+        // Laya answers only where the farm serves no Qwen3.6 or Qwen3.8 on vLLM (J21's scenario above checks the other
+        // path); on such a farm this run is not the one this scenario measures (night n° 38: it failed there on "laya").
+        skipIf: (/** @type {any} */ snap) => (!(snap.classify && snap.classify.url) ? 'no Classify on this farm (classify.enabled)'
+            : snap.backend && snap.backend.engine === 'vllm' && /qwen3[.-]?[68]/i.test(`${snap.backend.model} ${(snap.models || []).map((/** @type {any} */ m) => m.id).join(' ')}`)
+                ? 'this farm\'s Classify answers with its vLLM, not Laya' : null),
         timeoutMs: 4 * LONG,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {

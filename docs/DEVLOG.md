@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (03:51–04:04, night n° 38) — J21 run by the harness on a farm-managed vLLM 0.33.0; a test bug; a sketch's error without its line
+
+TEST_AUTOMATION step 5 listed J21 (the Computer's Classify box answered by the farm's vLLM) as left. A scratch farm on
+the harness slot's ports (gate 4009, `/lol/self` 41987, beacon off, the fake Ollama as its host), `vllm.root` the trial
+root `~/lol-vllm-033` (vLLM **0.33.0**, production's version), the built-in Qwen3.6 entry with a `path` to production's
+checkpoint read in place (its id kept: Classify asks the farm's vLLM only for a served name starting `qwen3.6` or
+`qwen3.8`), 2 seats at 16k, a 4 GiB pool, Classify on (port 8997; the live farm's is 8891), beside the live farm
+(77.8 GB in all). *Classify up (Laya 0.3.20, CPU; the farm's vLLM answers instead while it serves Qwen3.6 or Qwen3.8)*.
+
+`node test/chat-harness/run.js --real-farm` (03:54–03:57): **11 passed, 2 failed, 1 skipped** (no reader there).
+- **J21 passes:** the Classify box labelled the five headlines (two French) *sport, politics, business, sport,
+  business*, **5/5**, 0 unsure, 0.6 s, and says *qwen3.6-35b-a3b, the farm's model*.
+- **A test bug, fixed:** `r1-read-the-news-…` asserts *"Laya answered (a farm not on vLLM with Qwen)"* but its `skipIf`
+  checked only that Classify is on; on this farm the vLLM answered, as J21 just proved. Its `skipIf` now holds its
+  stated precondition, with J21's own test of the farm; rerun: J21 passed, the news scenario *skipped: this farm's
+  Classify answers with its vLLM, not Laya*. `chat-lint` 0 violations. The template's labels on a vLLM farm are
+  asserted by no scenario yet.
+- **Found, not fixed (the client is frozen):** `r1-creative-coding-first-runs-…` failed on *"preview …: Unexpected token
+  '.'"*: the model's sketch had a syntax error, and the Preview box said it **without its line** (`preview.mjs` adds
+  *(line N)* only when the sandbox reports one). The scenario counts a sketch error as the model's own only with its
+  line, so it failed; a person, and *Try to fix*, get no line either. Filed with M1 (plans ▸ 1, item 3).
+- Stopped: `lol down` (Classify, LiteLLM, vLLM), the fake Ollama by its PID; the GPU back at the live farm's 50.0 GB.
+
 ## 2026-12-18 (03:27–03:51, night n° 38) — Qwen4 on the farm's llama.cpp b13368, the Farm app closed (the night rule)
 
 On the advisor's word (the owner's priority, unblocked by tonight's bump). RESULTS ▸ *Qwen4 on the farm's llama.cpp

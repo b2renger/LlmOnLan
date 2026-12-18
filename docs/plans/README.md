@@ -69,6 +69,9 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    **Due now, the tag is out** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`), with the preload's
    comment (L2) and the Project panel's listeners (L4); then a test build for the client after v0.2.29.
+   **Also then** (found night n° 38, the harness's `--real-farm` run, a reproduced bug): a Preview sketch's syntax
+   error is said without its line (*"Unexpected token '.'"*; `graph/parts/preview.mjs` adds *(line N)* only when the
+   sandbox reports one), so a person and *Try to fix* get no line; `r1-creative-coding-first-runs-…` fails on it.
 4. **Farm app farm-v0.0.64: released 2026-12-16 17:00** (the owner's go of 16:58, before T14: the owner tests on the
    release). The owner, 2026-12-15 08:38: *"1 yes"*, after the review of n° 35. MODEL_NAMES, the
    Ollama load signals with the meter fix, Qwen4 in the capacity catalog and `AGENT_PROVEN`. The review
