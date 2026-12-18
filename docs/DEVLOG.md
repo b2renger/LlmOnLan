@@ -38,7 +38,8 @@ held 57.5 GB).
   Stop. The governor scenarios of the same files had met the same race and wait for it. Now one helper per file,
   `postsOnceCut` (up to 6 s), serves all four. A request that is not cut finishes and is never marked: the wait proves
   nothing false, and Stop starting another request would show in the same read. The four scenarios **4/4 in each of
-  three rounds**; `chat-lint` 0 violations. Tests only.
+  three rounds**; `chat-lint` 0 violations. Tests only. Then the whole harness under its full load (03:07–03:26, after the rc0 run): **444
+  passed, 0 failed**.
 - **`password.real.js` on llama.cpp b13368** (`LOL_REAL=1`, a real farm from scratch with Document search on the new
   build): **22 passed, 0 failed** in 87 s; Document search up with its key, the same key across a restart; with the
   scratch farm's 401 without a key (02:31), its key holds on b13368.
