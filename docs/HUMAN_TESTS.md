@@ -26,7 +26,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
@@ -77,6 +77,20 @@ No session can reach the Spark yet (docs/SPARK_SSH.md would change that), so thi
 3. **Serve with Basalt** (Ollama's model leaves memory first): Basalt loads the 4-bit Qwen4; a chat answers in French,
    and a picture is described. Note how fast it writes (the panel's Performance).
 4. Go back with **Serve with Ollama**.
+
+**Part C, on the PRO 6000: the next farm's llama.cpp (5 min, at a quiet hour)** (the test build
+`farm-app\dist\LlmOnLan-Farm-Setup-0.0.66+n38.exe` from session n° 38, or the farm release that follows it).
+It changes llama.cpp, which Document search runs on every farm: every laptop's Open WebUI restarts once when Document
+search comes back, so not during a lesson.
+1. Install it over farm-v0.0.65 (unsigned: *More info ▸ Run anyway*). The farm stops and starts again on the engine it
+   had (Basalt or vLLM); the window says *v0.0.66+n38*.
+2. The farm serves first; Document search starts after it, once it has downloaded
+   `llama-b13368-bin-win-cuda-13.5-x64.zip` (230 MB, under a minute at the school's speed). Within a few minutes its
+   line in the panel's plugins is green (the farm's log says *Document search up*).
+3. On a laptop, ask Open WebUI something only a document you indexed **before** the update answers. It finds it: the
+   old index stays valid (the vectors are identical, worst cosine 1.0000000; DEVLOG 2026-12-18).
+
+*Expect:* as written. **Not on the Spark yet:** its llama.cpp b13368 is built by a workflow that has not run (status.md).
 
 **Earlier on this test:**
 - **2026-12-16 evening, on farm-v0.0.64 (the owner):** *"Qwen4 on basalt works well. I cannot seem to be able to

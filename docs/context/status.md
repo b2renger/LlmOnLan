@@ -61,6 +61,24 @@ you to build the spark version so I can test"*:
 - Its farm diff from farm-v0.0.65 is this feature alone (12 files). HUMAN_TESTS T14 part B, on spark-2cb5, is the first
   run on a Spark.
 
+**The farm since farm-v0.0.66, not released** (night n° 38, 2026-12-18; DEVLOG of that date):
+- **llama.cpp b12774 → b13368** (v1.2.0; plans item 8, the owner's *"we should update llamacpp then"*): it serves
+  Qwen4's GGUF, which b12774 refuses. Document search's vectors identical, the stop check and the engine check pass,
+  the first boot unpacks it and Document search comes up. A model too new for the build now gets the plain sentence
+  for its tokenizer too, not two *failed to load model* lines.
+- **`--mamba-cache-mode` leaves vLLM's command from 0.35.0** (plans item 7), by the installed version; 0.33.0's
+  command and adoption are unchanged.
+- **Proof with the coding agent is for the model, not its fine-tunes** (PROVEN_NAMES_PLAN, review M2): of 303 names,
+  only the four fine-tunes lost it; the capacity picks unchanged.
+- Farm 338 on Node 26 and on Electron's Node; the Farm app 15 + 3. **The test build `0.0.66+n38`** from `27cee36`
+  (`farm-app/dist/LlmOnLan-Farm-Setup-0.0.66+n38.exe`): tonight's code inside, no key, config, runtime record, venv or
+  models; Electron 45.7.0; `farm-refresh.real.js` over the installed farm-v0.0.65 (read only): 743 files, 18 new or
+  changed, config, ids and venv kept; `window.real.js`: the welcome screen alone. **The freeze line:**
+  `git diff 27cee36 HEAD -- farm farm-app` stays empty until the farm's tag (HUMAN_TESTS T14 part C runs on it).
+- **Before the tag:** the Spark's llama.cpp b13368 (`build-llamacpp-arm64.yml` → the `llamacpp-b13368` prerelease)
+  does not exist yet: a Spark would find no llama.cpp for Document search. It runs from `night` on the owner's yes,
+  or on the release's push to `main`; tag the farm once it is green.
+
 **Farm app farm-v0.0.65** (2026-12-17 09:36, on the owner's *"I want you to publish the farm 65 and the client 29"*;
 `npm run release:patch` in `farm-app/`, `1932002`; CI green at 09:40, 10 files as for farm-v0.0.64, a prerelease). Its
 farm code is the test build 0.0.64+n36's (`git diff 8eb6133 farm-v0.0.65 -- farm farm-app`: the version only). From
