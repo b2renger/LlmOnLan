@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (14:41–15:10, by day) — Mistral 5 Nano's first numbers, on spark-2cb5 (MISTRAL5_PLAN step 2)
+
+- **Step 1 done:** llama.cpp `master` at `2af321339` (build 13463, both merges checked) compiled in 3.5 min (12:15:36–
+  12:19:03); ggml-org's MXFP4 GGUF and `mmproj` downloaded 12:15–14:41 (~2 h 26 min, sharing the line with the two
+  Basalt packs), **sha256 = the Hub's** for both.
+- **The server** (`lol-mistral5-server`, `--host 127.0.0.1 --port 18300`, `-ngl 999 -fa on`, 65,536 shared by 4 seats,
+  `--jinja`, the `mmproj`): ready in 64 s; the Spark's free memory 114 → 54 GB (its farm's Ollama had nothing loaded,
+  0 clients). From the PRO 6000 through `ssh -L 18300:127.0.0.1:18300`: nothing on the network. Its template takes
+  `reasoning_effort` (and `thinking`); `n_params` 98.5 B, 59.9 GB.
+- **First look:** a French answer for a CM2 class right at low effort (7.2 s, 154 tokens) and at high (13.5 s, 296); the
+  red|blue picture read right (*"De gauche à droite, je vois du rouge, puis du bleu."*, 3.1 s); `write_note` called with
+  both fields right (2.9 s).
+- **The gate's 28** (Mistral's sampling, temperature 1.0, top_p 1.0): **28/28 at low effort** (148 s, 8,829 tokens),
+  **28/28 at high** (259 s, 15,905). Qwen4 on Ollama: 27/28.
+- **Speed** (`bench --profile chat`, ~4k-token prompts, effort low): MTP off, one person **21.6 tok/s** (first token
+  4.0 s), two 19.8 each, four 13.8 each (52 in all): one person passes the class rule. MTP on (`--spec-type draft-mtp`,
+  draft acceptance 0.36–0.43 on the bench's forced text): one person 23.4, two 14.1, four 8.6: better alone, worse
+  shared. On the same Spark, Qwen4 on Basalt gave one person 68–69 tok/s (13:34–13:41).
+- **The coding agent, five tasks × 9 with the eight skills** (`ide/run.js … 65536 nano 24576`, the repo's
+  `dsh-runtime`, MTP on, LOL Vibe's own request: no effort sent, so Nano's default, high): started 15:06; t1 rep 1
+  passed in 44 s, 6 tool calls, `ponytail` fired. Running.
+
 ## 2026-12-18 (13:34–13:41, by day) — T14 part B passes on both Sparks (spark-59f9 after a watcher's mistake)
 
 - **spark-2cb5**, Basalt's setup ended 13:34 (*Basalt is set up (Qwen4-35B-A3B-NVFP4.basalt)*; ~66 min from its start).

@@ -1,0 +1,491 @@
+{
+ "kind": "quality",
+ "label": "n38-mistral5-nano-lcpp-2af3213-spark-effort-low",
+ "model": "nano",
+ "thinking": "default",
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "seed": 1234,
+  "max_tokens": 16384,
+  "template_kwargs": {
+   "reasoning_effort": "low"
+  }
+ },
+ "concurrency": 4,
+ "server": {
+  "models": [
+   {
+    "id": "nano",
+    "max_model_len": null,
+    "owned_by": "llamacpp",
+    "root": null
+   }
+  ],
+  "llamacpp": {
+   "build_info": "b13463-2af321339",
+   "total_slots": 4,
+   "n_ctx": 65536,
+   "model_path": "/home/ateliernum/lol-session-mistral5/models/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf"
+  }
+ },
+ "host": {
+  "hostname": "AN-A6000PRO",
+  "machine": "AMD64",
+  "system": "Windows",
+  "release": "11",
+  "python": "3.12.10"
+ },
+ "notes": "spark-2cb5 (GB10), llama.cpp master 2af321339 (build 13463), ggml-org MXFP4 GGUF rev 5b23cecc, mmproj, ctx 65536 x4 unified, MTP off, reasoning_effort low, temp 1.0 top_p 1.0",
+ "wall_s": 148.1,
+ "summary": {
+  "code": "10/10",
+  "exact": "7/7",
+  "tool": "11/11",
+  "total": "28/28"
+ },
+ "completion_tokens_total": 8829,
+ "set_version": 1,
+ "items": [
+  {
+   "id": "code_roman",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 22.89,
+   "completion_tokens": 363,
+   "finish": "stop",
+   "reasoning_chars": 923,
+   "content_tail": "```python\ndef roman_to_int(s: str) -> int:\n    values = {\n        \"I\": 1,\n        \"V\": 5,\n        \"X\": 10,\n        \"L\": 50,\n        \"C\": 100,\n        \"D\": 500,\n        \"M\": 1000,\n    }\n\n    total = 0\n    previous_value = 0\n\n    for char in reversed(s):\n        value = values[char]\n        if value < previous_value:\n            total -= value\n        else:\n            total += value\n            previous_value = value\n\n    return total\n```"
+  },
+  {
+   "id": "code_merge_intervals",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 17.71,
+   "completion_tokens": 282,
+   "finish": "stop",
+   "reasoning_chars": 758,
+   "content_tail": "```python\ndef merge_intervals(intervals):\n    if not intervals:\n        return []\n\n    sorted_intervals = sorted(intervals, key=lambda interval: interval[0])\n    merged = [list(sorted_intervals[0])]\n\n    for start, end in sorted_intervals[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n\n    return merged\n```"
+  },
+  {
+   "id": "code_parse_duration",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 37.29,
+   "completion_tokens": 591,
+   "finish": "stop",
+   "reasoning_chars": 1666,
+   "content_tail": "(s):\n    if not isinstance(s, str):\n        raise ValueError(\"Duration must be a string\")\n\n    text = s.strip()\n    if not text:\n        raise ValueError(\"Duration cannot be empty\")\n\n    match = _DURATION_RE.fullmatch(text)\n    if match is None or not any(match.groups()):\n        raise ValueError(f\"Invalid duration: {s!r}\")\n\n    hours, minutes, seconds = (\n        int(value) if value is not None else 0\n        for value in match.groups()\n    )\n    return hours * 3600 + minutes * 60 + seconds\n```"
+  },
+  {
+   "id": "code_eval_expr",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 114.51,
+   "completion_tokens": 1819,
+   "finish": "stop",
+   "reasoning_chars": 5175,
+   "content_tail": "rue:\n            skip_spaces()\n            if pos >= length or s[pos] not in \"+-\":\n                break\n\n            operator = s[pos]\n            pos += 1\n            right = parse_term()\n\n            if operator == \"+\":\n                value += right\n            else:\n                value -= right\n\n        return value\n\n    result = parse_expression()\n    skip_spaces()\n\n    if pos != length:\n        raise ValueError(f\"Unexpected character {s[pos]!r} at position {pos}\")\n\n    return result\n```"
+  },
+  {
+   "id": "code_top_k",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 14.08,
+   "completion_tokens": 221,
+   "finish": "stop",
+   "reasoning_chars": 597,
+   "content_tail": "```python\nfrom collections import Counter\n\ndef top_k_frequent(words, k):\n    if k <= 0:\n        return []\n\n    counts = Counter(words)\n    ranked_words = sorted(\n        counts.items(),\n        key=lambda item: (-item[1], item[0])\n    )\n    return [word for word, _ in ranked_words[:k]]\n```"
+  },
+  {
+   "id": "code_topo_sort",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 55.51,
+   "completion_tokens": 890,
+   "finish": "stop",
+   "reasoning_chars": 3075,
+   "content_tail": "ts[dependency].append(node)\n            indegree[node] += 1\n\n    queue = deque(node for node in nodes if indegree[node] == 0)\n    result = []\n\n    while queue:\n        node = queue.popleft()\n        result.append(node)\n\n        for dependent in dependents[node]:\n            indegree[dependent] -= 1\n            if indegree[dependent] == 0:\n                queue.append(dependent)\n\n    if len(result) != len(nodes):\n        raise ValueError(\"Dependency graph contains a cycle\")\n\n    return result\n```"
+  },
+  {
+   "id": "code_lru",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 16.92,
+   "completion_tokens": 269,
+   "finish": "stop",
+   "reasoning_chars": 569,
+   "content_tail": "ty):\n        self.capacity = capacity\n        self.cache = OrderedDict()\n\n    def get(self, key):\n        if key not in self.cache:\n            return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key, value):\n        if key in self.cache:\n            self.cache[key] = value\n            self.cache.move_to_end(key)\n        else:\n            self.cache[key] = value\n\n        if len(self.cache) > self.capacity:\n            self.cache.popitem(last=False)\n```"
+  },
+  {
+   "id": "code_rle",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 20.34,
+   "completion_tokens": 326,
+   "finish": "stop",
+   "reasoning_chars": 644,
+   "content_tail": "ount}{s[i - 1]}\")\n            count = 1\n\n    encoded.append(f\"{count}{s[-1]}\")\n    return \"\".join(encoded)\n\n\ndef rle_decode(s):\n    decoded = []\n    i = 0\n\n    while i < len(s):\n        count_start = i\n        while i < len(s) and s[i].isdigit():\n            i += 1\n\n        if i == count_start or i >= len(s):\n            raise ValueError(\"Invalid run-length encoded string\")\n\n        count = int(s[count_start:i])\n        decoded.append(s[i] * count)\n        i += 1\n\n    return \"\".join(decoded)\n```"
+  },
+  {
+   "id": "code_palindrome",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 51.69,
+   "completion_tokens": 824,
+   "finish": "stop",
+   "reasoning_chars": 2656,
+   "content_tail": "eft >= 0 and right < n and s[left] == s[right]:\n            left -= 1\n            right += 1\n\n        start = left + 1\n        length = right - left - 1\n\n        if length > best_length or (\n            length == best_length and start < best_start\n        ):\n            best_start = start\n            best_length = length\n\n    for center in range(n):\n        expand_around_center(center, center)\n        expand_around_center(center, center + 1)\n\n    return s[best_start:best_start + best_length]\n```"
+  },
+  {
+   "id": "code_business_days",
+   "kind": "code",
+   "pass": true,
+   "reason": "tests pass",
+   "latency_s": 20.73,
+   "completion_tokens": 334,
+   "finish": "stop",
+   "reasoning_chars": 911,
+   "content_tail": "```python\nfrom datetime import date\n\n\ndef business_days(start: str, end: str) -> int:\n    start_date = date.fromisoformat(start)\n    end_date = date.fromisoformat(end)\n\n    total_days = (end_date - start_date).days\n    full_weeks, remaining_days = divmod(total_days, 7)\n\n    count = full_weeks * 5\n    for offset in range(remaining_days):\n        if (start_date.weekday() + offset) % 7 < 5:\n            count += 1\n\n    return count\n```"
+  },
+  {
+   "id": "math_div35",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 400",
+   "latency_s": 12.67,
+   "completion_tokens": 200,
+   "finish": "stop",
+   "reasoning_chars": 345,
+   "content_tail": "There are \\(\\left\\lfloor \\frac{999}{3}\\right\\rfloor=333\\) multiples of 3 and \\(\\left\\lfloor \\frac{999}{5}\\right\\rfloor=199\\) multiples of 5.\n\nExcluding multiples of 15 from each count:\n\\[\n(333-66)+(199-66)=267+133=400.\n\\]\n\nANSWER: 400"
+  },
+  {
+   "id": "math_digits",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 76",
+   "latency_s": 15.84,
+   "completion_tokens": 248,
+   "finish": "stop",
+   "reasoning_chars": 356,
+   "content_tail": "\\(2^{50} = 1{,}125{,}899{,}906{,}842{,}624\\).\n\nThe sum of its digits is\n\\[\n1+1+2+5+8+9+9+9+0+6+8+4+2+6+2+4=76.\n\\]\n\nANSWER: 76"
+  },
+  {
+   "id": "math_modpow",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 4",
+   "latency_s": 20.55,
+   "completion_tokens": 318,
+   "finish": "stop",
+   "reasoning_chars": 316,
+   "content_tail": "By Fermat\u2019s little theorem, \\(7^{12}\\equiv 1 \\pmod{13}\\). Since \\(2026\\equiv 10\\pmod{12}\\),\n\n\\[\n7^{2026}\\equiv 7^{10}\\pmod{13}.\n\\]\n\nAlso, \\(7^2=49\\equiv 10\\), \\(7^4\\equiv 10^2=100\\equiv 9\\), and \\(7^6\\equiv -1\\pmod{13}\\). Thus,\n\n\\[\n7^{10}=7^6\\cdot 7^4\\equiv (-1)(9)\\equiv -9\\equiv 4\\pmod{13}.\n\\]\n\nANSWER: 4"
+  },
+  {
+   "id": "math_strings",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 448",
+   "latency_s": 22.88,
+   "completion_tokens": 347,
+   "finish": "stop",
+   "reasoning_chars": 601,
+   "content_tail": "Choose \\(k\\) positions for A\u2019s such that no two are adjacent. There are\n\n\\[\n\\binom{6-k+1}{k}\n\\]\n\nways to choose those positions, and each remaining position can be B or C, giving \\(2^{6-k}\\) choices. Since \\(k\\le 3\\),\n\n\\[\n\\sum_{k=0}^{3}\\binom{7-k}{k}2^{6-k}\n=64+192+160+32\n=448.\n\\]\n\nANSWER: 448"
+  },
+  {
+   "id": "logic_train",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 18:05",
+   "latency_s": 7.07,
+   "completion_tokens": 110,
+   "finish": "stop",
+   "reasoning_chars": 160,
+   "content_tail": "Travel time: \\(287 \\div 82 = 3.5\\) hours = 3 hours 30 minutes.  \n14:35 + 3:30 = 18:05.\n\nANSWER: 18:05"
+  },
+  {
+   "id": "logic_siblings",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got 7 children",
+   "latency_s": 18.57,
+   "completion_tokens": 252,
+   "finish": "stop",
+   "reasoning_chars": 445,
+   "content_tail": "Let \\(b\\) be the number of boys and \\(g\\) the number of girls.\n\n- The boy has \\(b-1\\) brothers and \\(g\\) sisters, so \\(g = 2(b-1)\\).\n- The sister has \\(b\\) brothers and \\(g-1\\) sisters, so \\(b = g-1\\).\n\nSubstituting gives \\(g = 2(g-2)\\), so \\(g=4\\) and \\(b=3\\). Thus, there are \\(4+3=7\\) children.\n\nANSWER: 7 children"
+  },
+  {
+   "id": "prob_dice",
+   "kind": "exact",
+   "pass": true,
+   "reason": "got \\(3/4\\)",
+   "latency_s": 11.24,
+   "completion_tokens": 144,
+   "finish": "stop",
+   "reasoning_chars": 217,
+   "content_tail": "The product is odd only when both dice show odd numbers. Each die has probability \\( \\frac{1}{2} \\) of being odd, so\n\n\\[\nP(\\text{both odd})=\\frac12\\cdot\\frac12=\\frac14.\n\\]\n\nThus, the probability that the product is even is\n\n\\[\n1-\\frac14=\\frac34.\n\\]\n\nANSWER: \\(\\frac{3}{4}\\)"
+  },
+  {
+   "id": "tool_weather",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 6.63,
+   "completion_tokens": 84,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Lyon",
+      "unit": "celsius"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Right now in Lyon, it\u2019s **17\u00b0C** with **light rain**.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_currency",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 9.55,
+   "completion_tokens": 113,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": 250,
+      "from_currency": "EUR",
+      "to_currency": "JPY"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "250 euros (EUR) is **41,250 Japanese yen (JPY)** using today\u2019s exchange rate.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_calendar",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 14.5,
+   "completion_tokens": 170,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "create_calendar_event",
+     "args": {
+      "title": "Spike review",
+      "date": "2026-10-06",
+      "start_time": "14:30",
+      "duration_minutes": 45,
+      "attendees": [
+       "alice@example.com",
+       "bob@example.com"
+      ]
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Scheduled **\u201cSpike review\u201d** for **October 6, 2026, at 2:30 PM** for **45 minutes**, with alice@example.com and bob@example.com.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_parallel_weather",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 10.41,
+   "completion_tokens": 126,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Paris",
+      "unit": "celsius"
+     }
+    },
+    {
+     "name": "get_weather",
+     "args": {
+      "city": "Berlin",
+      "unit": "celsius"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Paris is currently **14\u00b0C** and cloudy, while Berlin is **9\u00b0C** and windy. **Paris is warmer by 5\u00b0C.**",
+   "malformed": 0
+  },
+  {
+   "id": "tool_search",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 18.92,
+   "completion_tokens": 221,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "search_files",
+     "args": {
+      "query": "TODO",
+      "file_glob": "*.ts\", \"path\": \"src"
+     }
+    },
+    {
+     "name": "search_files",
+     "args": {
+      "query": "TODO",
+      "file_glob": "*.tsx\", \"path\": \"src"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Found 2 TODO comments in the TypeScript files under `src/`:\n\n- `src/main/index.ts:42` \u2014 `// TODO: handle reconnect`\n- `src/main/store.ts:7` \u2014 `// TODO: migrate v1 settings`",
+   "malformed": 0
+  },
+  {
+   "id": "tool_read_then_answer",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 6.12,
+   "completion_tokens": 76,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "read_file",
+     "args": {
+      "path": "config/settings.json"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "The server listens on **port 8443** (on host `0.0.0.0`).",
+   "malformed": 0
+  },
+  {
+   "id": "tool_light",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 7.29,
+   "completion_tokens": 74,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "set_light",
+     "args": {
+      "room": "kitchen",
+      "on": false
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Done \u2014 the kitchen lights are off.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_no_call",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 3.53,
+   "completion_tokens": 38,
+   "finish": "stop",
+   "calls": [],
+   "steps": 0,
+   "final_tail": "The capital of Australia is Canberra.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_email",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 10.95,
+   "completion_tokens": 132,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "send_email",
+     "args": {
+      "to": "dana@example.com",
+      "subject": "Weekly report",
+      "body": "The benchmark spike has finished."
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Email sent to dana@example.com with the subject \u201cWeekly report,\u201d confirming that the benchmark spike has finished.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_chain_stock",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 11.06,
+   "completion_tokens": 143,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "get_stock_price",
+     "args": {
+      "ticker": "NVDA"
+     }
+    },
+    {
+     "name": "convert_currency",
+     "args": {
+      "amount": 200,
+      "from_currency": "USD",
+      "to_currency": "EUR"
+     }
+    }
+   ],
+   "steps": 2,
+   "final_tail": "NVDA\u2019s current share price is **$200.00 USD**, which converts to **\u20ac172.40** using today\u2019s exchange rate.",
+   "malformed": 0
+  },
+  {
+   "id": "tool_write_file",
+   "kind": "tool",
+   "pass": true,
+   "reason": "ok",
+   "latency_s": 7.91,
+   "completion_tokens": 114,
+   "finish": "stop",
+   "calls": [
+    {
+     "name": "write_file",
+     "args": {
+      "path": "hello.py",
+      "content": "print('Hello, \"LAN\"!')\n"
+     }
+    }
+   ],
+   "steps": 1,
+   "final_tail": "Created `hello.py` with:\n\n```python\nprint('Hello, \"LAN\"!')\n```",
+   "malformed": 0
+  }
+ ],
+ "finished": "2026-12-18T14:51:47.782913"
+}

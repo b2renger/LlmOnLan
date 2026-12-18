@@ -16,6 +16,9 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 
 ## Steps
 
+**Where it stands (2026-12-18 15:10):** step 1 done, step 2 running on spark-2cb5 (28/28 at low and high effort, the
+picture and a tool call right, one person 21.6 tok/s; the coding agent's 5 × 9 running). DEVLOG 2026-12-18.
+
 1. **Now: the model and an engine that reads it, on spark-2cb5.**
    - ggml-org's GGUF, `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` (59.9 GB, the original MXFP4 experts, its MTP head)
      and `mmproj-…-BF16.gguf` (3.4 GB), each checked against the Hub's sha256.
