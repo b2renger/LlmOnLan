@@ -18,3 +18,6 @@ Read 02:02–02:03 with `gh api` (never `gh search prs`). What changed since the
 - **Ollama:** `v0.40.24-rc0` (pre-release, 2026-12-17 22:05 UTC); the newest release is still v0.40.23.
 - **llama.cpp:** b13435.
 - **Basalt:** no release after v0.8.0 but the three `v0.8.0-test.vmm*` pre-releases.
+
+**Rechecked 04:27** (`gh api`): unchanged. vLLM v0.35.0 the newest release, #71879 open (updated 12-13); Basalt
+v0.8.0-test.vmm3 the newest pre-release, its PR #1622 (`--private`) open (updated 12-17); llama.cpp b13435.
