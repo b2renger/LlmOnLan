@@ -888,7 +888,7 @@ async function run(args) {
             const pr = vllmMod.problemsFrom(vllmProbe, config);
             const mem = st ? vllmMod.memOf(st) : { unified: false };
             const running = st && st.running;
-            const adopt = running ? vllmMod.adoptable(config, running, { unified: mem.unified, gpuName: st.gpu && st.gpu.name, root: vllmTarget.root }) : null;
+            const adopt = running ? vllmMod.adoptable(config, running, { unified: mem.unified, gpuName: st.gpu && st.gpu.name, root: vllmTarget.root, vllmVersion: vllmMod.installedVersion(st, vllmTarget.root) }) : null;
             // No answer at all (WSL still starting at log on): the start is queued, and checks again once the farm is up.
             const noAnswer = vllmMod.unanswered(vllmProbe) && !pr.gpuTooSmall;   // a GPU too small is an answer
             const d = vllmMod.bootDecision({ supported: vllmSup, problems: pr.problems, running, adopt, noAnswer });
@@ -1566,7 +1566,7 @@ async function run(args) {
             await checkVllm();
             if (vllmProbe.st && vllmProbe.st.running) {
                 const st = vllmProbe.st;
-                const a = vllmMod.adoptable(config, st.running, { unified: vllmMod.memOf(st).unified, gpuName: st.gpu && st.gpu.name, root: vllmTarget.root });
+                const a = vllmMod.adoptable(config, st.running, { unified: vllmMod.memOf(st).unified, gpuName: st.gpu && st.gpu.name, root: vllmTarget.root, vllmVersion: vllmMod.installedVersion(st, vllmTarget.root) });
                 // Already running with these settings, ready and answering (a check that missed it at boot): kept.
                 if (vllmMod.keepRunning({ running: st.running, adopt: a, answers: await vllmAlive(3000) })) {
                     adoptVllm(a.resolved);
@@ -1649,7 +1649,7 @@ async function run(args) {
         }
         if (waitOnly) {
             const st = (await checkVllm()).st;
-            const a = st && st.running ? vllmMod.adoptable(config, st.running, { unified: vllmMod.memOf(st).unified, gpuName: st.gpu && st.gpu.name, root: vllmTarget.root }) : null;
+            const a = st && st.running ? vllmMod.adoptable(config, st.running, { unified: vllmMod.memOf(st).unified, gpuName: st.gpu && st.gpu.name, root: vllmTarget.root, vllmVersion: vllmMod.installedVersion(st, vllmTarget.root) }) : null;
             if (!a || !a.resolved) return { ok: false, message: 'vLLM was starting, but the farm could not read its settings. Press Start vLLM.' };
             const fit = vllmState.peopleFit;
             adoptVllm(a.resolved);

@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:03–02:09, night n° 38) — `--mamba-cache-mode` leaves vLLM's command from 0.35.0 (plans item 7)
+
+vLLM 0.35.0 removed `--mamba-cache-mode` and 0.36.0rc0 refuses to start with it (night n° 37), while every Qwen3.6,
+Nemotron and Qwen3.8 entry carries `align`: the built-in profiles in `config.js` and, read-only tonight, three of
+the six entries the live farm's own `lol.config.json` saved. So the fix is where the command is built, not in the
+entries:
+
+- `farm/src/vllm.js`: `withoutDropped(args, vllmVersion)` with `DROPPED_FROM = { '--mamba-cache-mode': '0.35.0' }`
+  (the flag and its value, or the `--flag=value` form), applied to the entry's args and to `extraArgs` in `argvFor`.
+  An unknown version keeps the args as they were. `versionBelow` is `tooOld`'s comparison, now shared;
+  `installedVersion(st, root)` reads it from the computer's check, for `planFor`, `applyChange` and `adoptable`.
+- `adoptable` builds the command at the same version, and `up.js` passes it at its three calls (the found-server
+  offer in `vllm.js` too): without it, a farm restarting on 0.35+ would find its own vLLM (run without the flag)
+  "different" and restart it.
+- `serve.sh`'s hand-run fallback keeps the flag: it serves the version `install.sh` pins, 0.33.0.
+
+Test: *vLLM 0.35 and newer: --mamba-cache-mode leaves the command by the installed version*: the comparison on
+0.33.0 / 0.34.0 / 0.35.0 / 0.36.0rc0 / 1.0.0; `planFor`'s whole argv at 0.33.0 equals 0.34.0's and keeps the flag,
+and at 0.36.0rc0 loses exactly the flag and its value; adoption kept at 0.33.0 with it and at 0.36.0rc0 without it,
+and refused (`diff: ['--mamba-cache-mode']`) when the version is unknown, as before. Farm **337 passed** on Node 26 and
+on Electron's Node (`npm test`). Not run: a vLLM 0.35+ start (Qwen3.6 on rc0 was night n° 37's, by hand without the
+flag).
+
 ## 2026-12-17 (16:51–16:57, by day) — The Mac's "No server": the farm Open WebUI chats with is always polled
 
 - **The owner** (16:51): *"The mac is connected, and the pill says "No server" orange, but I can talk with qwen4"*.

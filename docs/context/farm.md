@@ -67,7 +67,9 @@
     only once its check passed, so a stopped or failed update leaves the old one serving; it is refused while the
     farm's own vLLM runs, or while a fresh check finds a vLLM running from that folder (the last check's "running" is
     not trusted, 2026-11-14); Update at the same version
-    reinstalls into `.venv` itself, a repair). Each install and Update also puts in **FlashInfer's precompiled kernels**
+    reinstalls into `.venv` itself, a repair). A flag a newer vLLM refuses leaves the command by the installed version
+    (`vllm.js` `withoutDropped`: `--mamba-cache-mode` from 0.35.0, which rc0 refuses; night n° 38), in the launch and in
+    the adoption check alike, so the built-in entries start on 0.33.0 and after an Update. Each install and Update also puts in **FlashInfer's precompiled kernels**
     for a compute-capability 12.x card (`install.sh` step `gpu-kernels`, FARM_START step 3, 2026-11-25): the shim
     `flashinfer-jit-cache` and the provider `flashinfer-jit-cache-sm120f`, `--no-deps`, at FlashInfer's own version and
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM

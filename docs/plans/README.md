@@ -95,9 +95,11 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - for the farm people use, the owner weighs its request monitor (the owner: *"more like cache than data
      retention"*), and PR jesdga95/basalt#1622 (`--private`, it records nothing) would settle it.
    - A supporting comment on #1622 waits for the owner's word on its text.
-7. **Before the farm's vLLM pin passes 0.34:** drop `--mamba-cache-mode align` from `QWEN36_ARGS` and `NEMOTRON_ARGS`
-   (`farm/src/config.js`). It has no effect since 0.33.0 (RESULTS, vLLM 0.33.0), vLLM 0.35.0 removed it, and rc0
-   refuses to start with it (night n° 37). Due now: farm-v0.0.65 is tagged (2026-12-17).
+7. ~~**Before the farm's vLLM pin passes 0.34:** drop `--mamba-cache-mode align`.~~ **Done, night n° 38 (2026-12-18):**
+   `farm/src/vllm.js` `withoutDropped` takes it out of the command when the installed vLLM is 0.35.0 or newer (the
+   entries in `config.js` and the library entries farms saved keep it; 0.33.0's command is byte-identical), and
+   `adoptable` compares against that same command. `serve.sh`'s hand-run fallback (no farm) keeps it: it runs the
+   version `install.sh` pins, 0.33.0. Test: *vLLM 0.35 and newer: --mamba-cache-mode leaves the command*.
 8. **The farm's llama.cpp to a build that serves Qwen4** (the owner, 2026-12-16 13:13: *"we should update llamacpp
    then"*).
    - `farm/src/llamacpp.js` `PINNED_BUILD` b12774 → a build after ggml-org/llama.cpp#33626, with the llama.cpp tests

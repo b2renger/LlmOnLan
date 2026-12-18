@@ -5389,6 +5389,43 @@ test('vLLM golden adoption: the take-over keeps the server production runs, read
     assert.ok(!V.adoptable(c, spark, { unified: false, gpuName: 'NVIDIA GB10' }).ok, 'its guard is not this farm\'s Automatic on a discrete GPU');
 });
 
+test('vLLM 0.35 and newer: --mamba-cache-mode leaves the command by the installed version, 0.33\'s command is unchanged (night n° 38)', () => {
+    // The comparison tooOld uses too: three numbers, an rc counts as its release.
+    for (const [v, min, below] of [['0.33.0', '0.35.0', true], ['0.34.0', '0.35.0', true], ['0.35.0', '0.35.0', false],
+        ['0.36.0rc0', '0.35.0', false], ['0.36.0rc0', '0.36.0', false], ['1.0.0', '0.35.0', false]]) {
+        assert.equal(V.versionBelow(v, min), below, `${v} < ${min}`);
+    }
+    const args = ['--kv-cache-dtype', 'fp8', '--mamba-cache-mode', 'align', '--reasoning-parser', 'qwen3'];
+    for (const ver of [null, '0.33.0', '0.34.0']) assert.deepEqual(V.withoutDropped(args, ver), args, `kept at ${ver}`);
+    for (const ver of ['0.35.0', '0.36.0rc0']) assert.deepEqual(V.withoutDropped(args, ver), ['--kv-cache-dtype', 'fp8', '--reasoning-parser', 'qwen3'], `dropped at ${ver}`);
+    assert.deepEqual(V.withoutDropped(['--mamba-cache-mode=align', '--x'], '0.35.0'), ['--x'], 'the --flag=value form too');
+    const two = { installs: [{ root: '/h/a', version: '0.33.0' }, { root: '/h/b', version: '0.36.0rc0' }] };
+    assert.deepEqual([V.installedVersion(two, '/h/b'), V.installedVersion(two, '/h/c'), V.installedVersion(null, '/h/a')], ['0.36.0rc0', null, null]);
+    // The whole launch: the built-in Qwen3.6 entry carries the flag; planFor reads the version this computer installed.
+    const statusAt = (ver) => V.parseStatus(['home=/home/me', 'arch=x86_64', `gpu=${PRO}, 97887, 95272, 12.0`, 'mem_total_kb=98875528',
+        'mem_available_kb=91993964', 'disk_free_kb=600000000', `install=/home/me/lol-vllm ${ver}`,
+        'model=Qwen3.6-35B-A3B-NVFP4 22880000 vision=1 native=262144 partial=0'].join('\n'));
+    const c = defaultConfig();
+    Object.assign(c.vllm, { enabled: true, contextLength: 65536 });
+    const mem = { unified: false, totalGib: 95.59, freeGib: 93.04 };
+    const at = (ver) => V.planFor(c, statusAt(ver), mem).argv;
+    assert.ok(at('0.33.0').includes('--mamba-cache-mode'), 'production\'s 0.33.0 keeps it');
+    assert.deepEqual(at('0.34.0'), at('0.33.0'));
+    assert.deepEqual(at('0.36.0rc0'), at('0.33.0').filter((w, i, a) => w !== '--mamba-cache-mode' && a[i - 1] !== '--mamba-cache-mode'), 'only the flag and its value leave');
+    // A farm that restarts finds the vLLM it started: on 0.35+ that server runs without the flag, and is kept.
+    const running = { pgid: 401, port: 8100, minFreeGb: null, argv: serveShArgv('/home/ateliernum/lol-spike'), ready: true };
+    assert.ok(running.argv.includes('--mamba-cache-mode'));
+    const newer = { ...running, argv: running.argv.filter((w, i, a) => w !== '--mamba-cache-mode' && a[i - 1] !== '--mamba-cache-mode') };
+    assert.ok(V.adoptable(takeOverConfig(), running, { gpuName: PRO, vllmVersion: '0.33.0' }).ok, '0.33.0 with the flag: kept');
+    assert.ok(V.adoptable(takeOverConfig(), newer, { gpuName: PRO, vllmVersion: '0.36.0rc0' }).ok, '0.36.0rc0 without it: kept');
+    assert.deepEqual(V.adoptable(takeOverConfig(), newer, { gpuName: PRO }).diff, ['--mamba-cache-mode'], 'an unknown version expects the flag, as before');
+    // up.js gives every adoption the installed version.
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    const calls = up.match(/vllmMod\.adoptable\([^\n]*/g);
+    assert.equal(calls.length, 3);
+    for (const k of calls) assert.match(k, /vllmVersion: vllmMod\.installedVersion\(st, vllmTarget\.root\)/);
+});
+
 test('vLLM sizing: the pool, people per pool, Automatic seats and vLLM\'s own cap, on the measured boxes (§11.1-8, §6)', () => {
     const pro = { totalGib: 95.59, freeGib: 93.04, weightsGib: 20.37, ocrReserveGib: 9, marginPct: 8 };
     assert.equal(V.poolGib(pro).gib, 52, 'RTX PRO 6000, alone, document reading on');

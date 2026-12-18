@@ -418,8 +418,31 @@ function settingsOf(config, root = config.vllm.root) {
 // A model's own sampling (its --override-generation-config, Qwen3-Omni's) and the reply cap go in ONE flag: vLLM keeps
 // a repeated flag's last value, so a second one would drop the first.
 // On unified memory (DGX Spark) it also passes --gpu-memory-utilization UNIFIED_UTIL, vLLM's start gate (below).
-function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false } = {}) {
-    const own = [...(entry.args || [])];
+// Flags a vLLM no longer takes, and the version from which it refuses to start with them. `--mamba-cache-mode`: no effect
+// since 0.33.0 (prefix caching decides; RESULTS, vLLM 0.33.0), gone from 0.35.0's CacheConfig, and 0.36.0rc0 exits on it
+// ("unrecognized arguments", night n° 37). The farm's profiles and the library entries farms saved (familyArgs, copied at
+// an add) still carry it: it leaves the command here, by the installed version, so 0.33's command stays byte-identical.
+const DROPPED_FROM = { '--mamba-cache-mode': '0.35.0' };
+function withoutDropped(args, vllmVersion) {
+    if (!vllmVersion) return args;   // unknown: the command as it was
+    const out = [];
+    for (let i = 0; i < args.length; i++) {
+        const [flag, inline] = String(args[i]).split('=');
+        const from = DROPPED_FROM[flag];
+        if (from && !versionBelow(vllmVersion, from)) { if (inline === undefined) i++; continue; }   // the flag, and its value
+        out.push(args[i]);
+    }
+    return out;
+}
+
+/** The vLLM version installed at `root`, from a check of this computer (`st`); null when unknown. */
+function installedVersion(st, root) {
+    const inst = st && (st.installs || []).find((i) => i.root === root);
+    return (inst && inst.version) || null;
+}
+
+function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false, vllmVersion = null } = {}) {
+    const own = withoutDropped([...(entry.args || [])], vllmVersion);
     let gen = {};
     const i = own.indexOf('--override-generation-config');
     if (i >= 0) { try { gen = JSON.parse(own[i + 1]); } catch { gen = {}; } own.splice(i, 2); }
@@ -434,7 +457,7 @@ function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false } = {}) {
         ...own,
         ...(Object.keys(gen).length ? ['--override-generation-config', JSON.stringify(gen)] : []),
         ...(unified ? ['--gpu-memory-utilization', String(UNIFIED_UTIL)] : []),
-        ...s.extraArgs,
+        ...withoutDropped(s.extraArgs, vllmVersion),
     ];
 }
 
@@ -484,7 +507,7 @@ function planFor(config, st, mem = memOf(st), { ocrEnabled = !!(config.ocr && co
     } else if (pb && kvGib * GIB < pb) {
         return { ok: false, reason: `${kvGib} GB of GPU memory for conversations is less than one person's conversation needs at this context (${r1(pb / GIB)} GB): give vLLM more, or lower the context per person.`, entry };
     }
-    const argv = argvFor(entry, s, kvGib, maxNumSeqs, { unified: mem.unified });
+    const argv = argvFor(entry, s, kvGib, maxNumSeqs, { unified: mem.unified, vllmVersion: installedVersion(st, root) });
     const env = {
         LOL_VLLM_DAEMON: '1',
         LOL_VLLM_ROOT: root,
@@ -528,7 +551,7 @@ const stable = (x) => (x && typeof x === 'object' ? JSON.stringify(Object.keys(x
 // Can the farm keep a server that already runs (after a farm crash, or one an operator started)? It compares
 // SETTINGS (D9): an explicit setting must equal what the server runs with; an Automatic one accepts the running
 // value — the GPU memory it holds is not free to be measured again. `running` = parseStatus's.
-function adoptable(config, running, { unified = false, gpuName = null, root = config.vllm.root } = {}) {
+function adoptable(config, running, { unified = false, gpuName = null, root = config.vllm.root, vllmVersion = null } = {}) {
     const v = config.vllm; const entry = vllmEntry(config);
     if (!entry || !running || !running.argv || !running.argv.length) return { ok: false, resolved: null, diff: ['model'] };
     const s = settingsOf(config, root);
@@ -539,7 +562,7 @@ function adoptable(config, running, { unified = false, gpuName = null, root = co
     const kvGib = v.kvCacheGib === 'auto' ? Number(have['--kv-cache-memory-bytes']) / GIB : v.kvCacheGib;
     const seats = v.parallel === 'auto' ? seatsAuto(entry, gpuName, s.ctx, peopleFit(kvGib, s.ctx, facts(entry))).seats : v.parallel;
     const maxNumSeqs = v.maxNumSeqs === 'auto' ? maxNumSeqsAuto(seats) : v.maxNumSeqs;
-    const want = flagMap(argvFor(entry, s, kvGib, maxNumSeqs));
+    const want = flagMap(argvFor(entry, s, kvGib, maxNumSeqs, { vllmVersion }));
     for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) if (stable(want[k]) !== stable(have[k])) diff.push(k);
     if ((running.minFreeGb ?? null) !== minFreeOf(v.minFreeGb, unified)) diff.push('minFreeGb');
     return { ok: diff.length === 0, resolved: { kvGib, maxNumSeqs, seats }, diff };
@@ -565,8 +588,7 @@ function applyChange(config, body = {}, { st = null, launch = null, root = confi
         if (!e) return { error: 'That model is not in the vLLM list.' };
         const m = diskOf(st, e);
         if (!m || m.partial) return { error: e.path ? `${e.label} is not in ${e.path} any more.` : `${e.label} is not downloaded yet: press Download next to it.` };
-        const inst = st && (st.installs || []).find((i) => i.root === root);
-        const old = tooOld(e, inst && inst.version);
+        const old = tooOld(e, installedVersion(st, root));
         if (old) return { error: old };
         patch.model = e.id;
     }
@@ -722,7 +744,7 @@ function takeOverPlan(config, st, port, { answering = false } = {}) {
     if (!run) return parse() ? out : null;
     // The server's other flags, and any value that differs from the entry's, go last (vLLM keeps a repeated flag's
     // last value, and so does flagMap). A flag the farm would add that the server runs without cannot be said: no offer.
-    const opts = { unified, gpuName: st.gpu && st.gpu.name, root: st.root };
+    const opts = { unified, gpuName: st.gpu && st.gpu.name, root: st.root, vllmVersion: installedVersion(st, st.root) };
     let cfg = parse();
     if (!cfg) return null;
     for (const k of adoptable(cfg, run, opts).diff) {
@@ -982,11 +1004,15 @@ function problemsFrom(probe, config, entry = vllmEntry(config)) {
 // Said before a start, so the farm never stops a working vLLM for one that cannot load.
 function tooOld(entry, installed) {
     if (!entry || !entry.minVllm || !installed) return null;
-    const n = (v) => String(v).split(/[^\d]+/).filter(Boolean).slice(0, 3).map(Number);
-    const [a, b] = [n(installed), n(entry.minVllm)];
-    const i = [0, 1, 2].find((k) => (a[k] || 0) !== (b[k] || 0));
-    return i != null && (a[i] || 0) < (b[i] || 0)
+    return versionBelow(installed, entry.minVllm)
         ? `${entry.label} needs vLLM ${entry.minVllm} or newer, and this computer has vLLM ${installed}: press Update vLLM first.` : null;
+}
+/** PURE: is vLLM `v` older than `min`? Numbers only, three of them: "0.36.0rc0" is 0.36.0. */
+function versionBelow(v, min) {
+    const n = (x) => String(x).split(/[^\d]+/).filter(Boolean).slice(0, 3).map(Number);
+    const [a, b] = [n(v), n(min)];
+    const i = [0, 1, 2].find((k) => (a[k] || 0) !== (b[k] || 0));
+    return i != null && (a[i] || 0) < (b[i] || 0);
 }
 
 // The disk an install or a download needs (§4.2): about 10 GB for vLLM itself when its Python environment is (re)made
@@ -1509,7 +1535,7 @@ module.exports = {
     supported, decodeWsl, parseWslList, defaultDistro, scriptCommand,
     parseStatus, memOf, vllmEntry, folderOf, modelDir, configDir, diskOf, resolveRoot, facts, draftOf, peopleFit, measuredFor, seatsAuto, maxNumSeqsAuto, poolGib,
     familyArgs, isGeneric, repoOf, newLibraryEntry, syncFolderEntries, applyChange, ocrFit,
-    settingsOf, argvFor, planFor, flagMap, adoptable,
+    settingsOf, argvFor, withoutDropped, versionBelow, installedVersion, planFor, flagMap, adoptable,
     bootDecision, unanswered, keepRunning, gpuFit, hostGpuOf, downDecision, isOrphan, takeOverPlan, startPhase, logOffset, explainFailure, installStepText, downloadFailure, problemsFrom, tooOld, diskCheck, baseUrl,
     answers, runCmd, linuxCmd, spawnScript, wslDistros, wslAnswer, lxssBasePath, hostDiskFree, status, probe, targetOf, logFile, readLog,
     start, waitReady, stop, stopInstall, folderBytes, install, removeFolder, takeOverProbe, setMarker,
