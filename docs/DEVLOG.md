@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (13:34–13:36, by day) — T14 part B passes on spark-2cb5; spark-59f9 run again (a watcher's mistake)
+## 2026-12-18 (13:34–13:41, by day) — T14 part B passes on both Sparks (spark-59f9 after a watcher's mistake)
 
 - **spark-2cb5**, Basalt's setup ended 13:34 (*Basalt is set up (Qwen4-35B-A3B-NVFP4.basalt)*; ~66 min from its start).
   The test (0 clients): **Serve with Basalt in 25 s**, 8 seats at 524,288 tokens each (the unified-memory block); a
