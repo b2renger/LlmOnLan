@@ -2796,8 +2796,8 @@ Ollama's `qwen4:35b-a3b` blob (Q4_K_M, 36.07 GB, 56.4 B parameters; the same fil
 own argv (`llamacpp.argsFor`: q4_0 KV, flash attention, `--cache-ram`, 8 seats sharing 131,072 tokens,
 `--n-gpu-layers 999`), every request through the farm's gate and LiteLLM. `spike_bench.py bench --profile chat`
 (3.26k-token prompts, ~512 tokens back, thinking off) and the 28-item gate. Each bench was run twice: the first after a
-fresh start is slow to the first token (4.2–4.4 s for one person, both MTP off and on; six short chats before did not
-warm it), the second is the row.
+fresh start is slower to the first token (4.2–4.4 s for one person, both MTP off and on; six short chats before did
+not warm it), the second is the row (a server warmed by the first; below).
 
 | | llama.cpp b13368, MTP off | llama.cpp b13368, MTP on (`draft-mtp`, 2 a step) | Ollama v0.40.21 (n° 34) | Basalt MXFP8 (n° 35) |
 |---|---|---|---|---|
@@ -2812,9 +2812,14 @@ warm it), the second is the row.
 - **MTP gives about 5 % to one person and nothing at 2–8** on this bench: llama.cpp's log reads a draft acceptance of
   0.47–0.58 (mean 1.9–2.2 tokens a step) on the bench's forced, synthetic text (`ignore_eos`); natural replies may
   accept more, not measured. Its 26/28 is one run against MTP off's one run.
-- **Prompts are fast once warm:** 8,566 uncached tokens in about 1.0 s (8,300 tok/s), the same through the gate and
-  straight to llama-server; the bench's 1.9 s for 3.26k tokens includes its streaming and LiteLLM, and the slow first
-  sweep after a start did not come back by hand (0.42 s for 2.9k tokens, every variant of the bench's body).
+- **How fast a prompt is read depends on the text** (llama-server's own *prompt eval* lines): the bench's varied
+  prose at about **1,150 tok/s** (3.5 s for 4,030 tokens), repetitive test text at 6,000–8,300 (a mixture of experts
+  reads varied text with more experts; real documents are varied). And it **warms over minutes**: four bench runs
+  in a row straight at one fresh llama-server (no gate) waited 5.2, 4.4, 4.0, 3.6 s for one person's first token
+  (`--natural` or not), each run with new text (a random nonce: no cache hit). So the first-token times above are a
+  warmed server's; a farm just started is slower for its first minutes. Why it warms is not known (the experts the
+  text touches, Windows' residency of GPU memory: neither checked). Not the gate (the same direct), not `--cache-ram`
+  (a fresh server with and without it: 0.64 s then 0.38 s on repetitive text).
 - **Only 24.5 GB of the card for a 36 GB file:** with `--fit off` the same (+23.1 GB), and prompts at 6,190 tok/s, so
   nothing was moved to the processor; llama.cpp ignores the MTP block's tensors with MTP off (30 *unused tensor*
   lines). Where the other ~11 GB of the file goes was not found (the farm's log keeps none of llama.cpp's buffer lines).
