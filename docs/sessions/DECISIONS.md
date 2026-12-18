@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (09:34), night n° 38's two questions.** *"1, yes. 2, yes. Tell me when the builds are ready
+  so I can test them. I will set the ssh connection"*:
+  - (1) **Yes:** a session runs the Spark's llama.cpp build from `night` (`gh workflow run build-llamacpp-arm64.yml
+    --ref night`), which publishes the prerelease `llamacpp-b13368`.
+  - (2) **Yes:** farm-v0.0.67 (llama.cpp b13368, vLLM's flag gate, proof for the model only) is tagged after T14 part C
+    on the test build 0.0.66+n38.2 and the Spark's build.
+  - The owner sets up the SSH connection to the Spark ([SPARK_SSH](../SPARK_SSH.md)); what a session may do over it
+    still waits for the owner's word on that file's proposal.
 - **2026-12-18, default taken (02:00), the questions of 2026-12-17 by day, no answer:**
   - *"May I tag client v0.2.30?"* (17:18, the pill fix): **no tag**; the fix waits on `main` for the owner's go.
   - SPARK_SSH's proposal of what a session may do over SSH: **nothing yet** (no SSH is set up); the proposal stands
