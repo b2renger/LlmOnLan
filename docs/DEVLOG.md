@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (12:00–12:16, by day) — Mistral 5 Nano: read, then MISTRAL5_PLAN started on spark-2cb5
+## 2026-12-18 (12:00–12:15, by day) — Mistral 5 Nano: read, then MISTRAL5_PLAN started on spark-2cb5
 
 [MISTRAL5_2026-12-18](research/MISTRAL5_2026-12-18.md) (the cards, the license, the engines' repositories), then the
 owner, 12:12: *"we need to be active about this to be able to test as soon as possible … basalt … may be a good
