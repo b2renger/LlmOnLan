@@ -52,8 +52,16 @@ Host spark-2cb5
     User <user>
     IdentityFile ~/.ssh/lol_spark
     IdentitiesOnly yes
+    AddressFamily inet
     ServerAliveInterval 30
 ```
+
+- The file is named `config`, with no extension: Notepad saves `config.txt` unless *Save as type* is *All files*.
+  `dir $env:USERPROFILE\.ssh` must show `config`. Saved from PowerShell, use `Set-Content -Encoding ascii`: Windows'
+  OpenSSH refuses a file that starts with the byte-order mark `Out-File` writes.
+- `AddressFamily inet` keeps the connection on IPv4. The office names resolve to an IPv6 address too
+  (`spark-2cb5.local`: `fe80::…`), and over IPv6 the Spark sees this computer as `fe80::…`, not `10.10.17.145`, so
+  step 3's `from=` refuses the key.
 
 ## 5. Check it
 
@@ -66,8 +74,15 @@ ssh spark-2cb5 "uname -m; nvidia-smi --query-gpu=name,compute_cap,driver_version
 - `NVIDIA GB10, 12.1` and the driver version;
 - the Farm app's folder (`farm`, `farm.log`, …).
 
-If a password is asked, step 3 did not take: check `~/.ssh/authorized_keys` on the Spark. Then tell the session
-*"ssh spark-2cb5 works"*: it records it in DECISIONS.
+If a password is asked, the key was not offered or was refused. `ssh -v spark-2cb5 true` says which:
+- no *Offering public key: …lol_spark* line: step 4's `config` is missing or misnamed (2026-12-18: this was it);
+- *Offering* then *Authentications that can continue: publickey,password*: the Spark refused it. Check its
+  `~/.ssh/authorized_keys` line (one line, starting `from="10.10.17.145"`), that *Connecting to* shows an IPv4
+  address, and that this computer's address is still `10.10.17.145` (`ipconfig`).
+
+Then tell the session *"ssh spark-2cb5 works"*: it records it in DECISIONS.
+
+**spark-2cb5, 2026-12-18 10:00:** works (`10.10.16.218`, account `ateliernum`), checked by a session with this step.
 
 ## 6. Withdraw it
 

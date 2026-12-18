@@ -19,6 +19,10 @@ its date, before anything else, and commits it. An unanswered question's default
     on the test build 0.0.66+n38.2 and the Spark's build.
   - The owner sets up the SSH connection to the Spark ([SPARK_SSH](../SPARK_SSH.md)); what a session may do over it
     still waits for the owner's word on that file's proposal.
+  - 09:59, the owner: step 5 asked for a password. The session found step 4's `config` missing (the key was never
+    offered), wrote it with `AddressFamily inet` (the name also resolves to IPv6, which `from=` would refuse), and
+    step 5 passed at 10:00: **`ssh spark-2cb5` works** (aarch64, GB10 12.1, driver 580.196.07). The proposal's rules
+    hold until the owner says otherwise: read without asking; stop, load or install only with a yes for that run.
 - **2026-12-18, default taken (02:00), the questions of 2026-12-17 by day, no answer:**
   - *"May I tag client v0.2.30?"* (17:18, the pill fix): **no tag**; the fix waits on `main` for the owner's go.
   - SPARK_SSH's proposal of what a session may do over SSH: **nothing yet** (no SSH is set up); the proposal stands
