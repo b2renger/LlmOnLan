@@ -30,9 +30,11 @@ checkpoint read in place (its id kept: Classify asks the farm's vLLM only for a 
   '.'"*: the model's sketch had a syntax error, and the Preview box said it **without its line** (`preview.mjs` adds
   *(line N)* only when the sandbox reports one). The scenario counts a sketch error as the model's own only with its
   line, so it failed; a person, and *Try to fix*, get no line either. Filed with M1 (plans ▸ 1, item 3).
-- **Found, read in the code, not run to its chart:** on such a farm *Read the news* would credit Laya with the farm
-  model's labels: the count code counts any Classify output carrying `by` as Laya's (`read-the-news.mjs:314`, `:322`),
-  and the chart's footer says *"N by Laya"* (`:388`), while the box itself says *the farm's model*. Filed with M1.
+- **Found and proved (not run on a farm to its chart):** on such a farm *Read the news* credits Laya with the farm
+  model's labels. The template's own count code, run in Node on a Classify output `by: "qwen3.6-35b-a3b"` with two
+  sure labels and the model's one, returns `labelledBy {"laya":2,"model":1}`: it counts any Classify output carrying
+  `by` as Laya's (`read-the-news.mjs:314`, `:322`), and the chart's footer then says *"2 by Laya"* (`:388`), while the
+  box itself says *the farm's model*. Filed with M1.
 - Stopped: `lol down` (Classify, LiteLLM, vLLM), the fake Ollama by its PID; the GPU back at the live farm's 50.0 GB.
 
 ## 2026-12-18 (03:27–03:51, night n° 38) — Qwen4 on the farm's llama.cpp b13368, the Farm app closed (the night rule)

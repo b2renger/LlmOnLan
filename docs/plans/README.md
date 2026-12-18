@@ -73,7 +73,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    error is said without its line (*"Unexpected token '.'"*; `graph/parts/preview.mjs` adds *(line N)* only when the
    sandbox reports one), so a person and *Try to fix* get no line; `r1-creative-coding-first-runs-…` fails on it.
    And (found the same night, read in the code): on a farm whose vLLM answers Classify (Qwen3.6 or 3.8), the *Read
-   the news* template credits **Laya** with the model's labels. Its count code takes any Classify output with a `by`
+   the news* template credits **Laya** with the model's labels (proved by running its count code). It takes any Classify output with a `by`
    as Laya's (`templates/read-the-news.mjs` `if (l) by.laya += 1`), and the chart's footer says *"N by Laya"*, while
    the Classify box says *the farm's model*. The fix names the box's own `by`; its test, the news scenario's vLLM
    branch (it skips there since tonight).
