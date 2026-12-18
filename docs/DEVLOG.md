@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (04:29–04:42, night n° 38) — Read the news' credit to Laya: a patch, proved on a real vLLM farm
+
+On the advisor's word: the client is frozen until v0.2.30's tag, so tonight's reproduced client bugs become patches,
+as M1's did (`docs/reviews/…patch`, checked against `main`), and the freeze line stays empty. Built in a detached
+`git worktree` in scratch (its `shell/node_modules` and `farm/node_modules` junctions to the repo's), never in the
+repo's `shell/`.
+- **The fix:** the template's count credits a sure Classify label to the box's own answerer (`laya.by === 'laya'`,
+  else the model). **Its unit test** (`no-code.test.mjs`): Classify's own `labelsFrom` as Laya gives `{laya: 2,
+  model: 1}`, as `qwen3.6-35b-a3b` gives `{laya: 0, model: 3}`. The worktree's chat suite: **2099 passed, 0 failed,
+  1 skipped**.
+- **The scenario's vLLM branch**, in place of tonight's skip: on a farm whose vLLM answers Classify, no label to Laya,
+  all 30 labelled, and the chart's footer says so. On the J21 scratch farm again (vLLM 0.33.0, Qwen3.6, Classify on):
+  **passed**, *Laya 0, the model 30*; with the template put back as on `main`, **failed**: *no label is credited to
+  Laya, who answered none: got 24, want 0*.
+- `docs/reviews/2026-12-18-n38.read-the-news-credit.patch`, `git apply --check` clean on `main`.
+
 ## 2026-12-18 (04:06–04:18, night n° 38) — The llama.cpp bump's four runs, owed and run: b13368 holds
 
 Found while reading the plans: night n° 27's b12973 trial ended *"no bump"* on the default llama.cpp model's quality

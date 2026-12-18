@@ -1,0 +1,95 @@
+diff --git a/shell/renderer/chat/computer/templates/read-the-news.mjs b/shell/renderer/chat/computer/templates/read-the-news.mjs
+index bb5942c..ce1f61d 100644
+--- a/shell/renderer/chat/computer/templates/read-the-news.mjs
++++ b/shell/renderer/chat/computer/templates/read-the-news.mjs
+@@ -295,7 +295,8 @@ const SNAPSHOT = {
+ };
+ 
+ const COUNT = `// Every number in the chart is counted HERE, from the website's data. Laya and the model only chose
+-// labels: Laya's when it was sure, the model's for the rest.
++// labels: Laya's when it was sure, the model's for the rest. (On a farm whose own model answers the Classify box,
++// its sure labels are the model's: the box says who answered, in its by.)
+ // Another website has another shape: wire "＋ → Think → Write code" into this box's code port and say
+ // in words what to count.
+ const page = inputs.in.find((v) => v && Array.isArray(v.hits)) || { hits: [] };
+@@ -316,11 +317,12 @@ const fromModel = new Map(model.labels.map((l) => [Number(l.id), l]));
+ const rows = new Map(cats.map((c) => [c, { topic: c, stories: 0, points: 0, comments: 0 }]));
+ const unsure = [];
+ const by = { laya: 0, model: 0 };
++const classifier = laya.by === 'laya' ? 'laya' : 'model';
+ for (const s of stories) {
+   const l = fromLaya.get(s.id);
+   const m = fromModel.get(s.id);
+   let topic = l ? String(l.label || '').toLowerCase() : m ? String(m.topic || '').trim().toLowerCase() : '';
+-  if (l) by.laya += 1; else if (m) by.model += 1;
++  if (l) by[classifier] += 1; else if (m) by.model += 1;
+   if (!rows.has(topic)) {
+     unsure.push({ id: s.id, title: s.title, why: topic ? 'not one of your topics: ' + topic : 'no label' });
+     topic = 'other';
+diff --git a/shell/test/chat-harness/scenarios/r1-real-farm.mjs b/shell/test/chat-harness/scenarios/r1-real-farm.mjs
+index 05569b5..98161e7 100644
+--- a/shell/test/chat-harness/scenarios/r1-real-farm.mjs
++++ b/shell/test/chat-harness/scenarios/r1-real-farm.mjs
+@@ -552,11 +552,9 @@ export default [
+         // sure of, the model the rest; the code counts all 30; the chart's words carry no digit the model wrote.
+         name: 'r1-read-the-news-laya-labels-first-the-model-the-rest-the-code-counts',
+         needsFarm: 'real',
+-        // Laya answers only where the farm serves no Qwen3.6 or Qwen3.8 on vLLM (J21's scenario above checks the other
+-        // path); on such a farm this run is not the one this scenario measures (night n° 38: it failed there on "laya").
+-        skipIf: (/** @type {any} */ snap) => (!(snap.classify && snap.classify.url) ? 'no Classify on this farm (classify.enabled)'
+-            : snap.backend && snap.backend.engine === 'vllm' && /qwen3[.-]?[68]/i.test(`${snap.backend.model} ${(snap.models || []).map((/** @type {any} */ m) => m.id).join(' ')}`)
+-                ? 'this farm\'s Classify answers with its vLLM, not Laya' : null),
++        // Where the farm serves Qwen3.6 or Qwen3.8 on vLLM its model answers the Classify box (J21), so every label is
++        // the model's and the chart must say so (night n° 38: the count credited Laya with them).
++        skipIf: (/** @type {any} */ snap) => (snap.classify && snap.classify.url ? null : 'no Classify on this farm (classify.enabled)'),
+         timeoutMs: 4 * LONG,
+         allowConsoleErrors: FARM_ERRORS,
+         async run(h) {
+@@ -586,12 +584,19 @@ export default [
+             const bad = doc.parts.filter((/** @type {any} */ p) => kinds.includes(p.type) && p.state !== 'done');
+             h.eq(bad.map((/** @type {any} */ p) => `${p.type} ${p.id}: ${p.error}`), [], 'every box ran on the real farm');
+             const laya = doc.parts.find((/** @type {any} */ p) => p.type === 'classify');
+-            h.eq(laya.value.data.by, 'laya', 'Laya answered (a farm not on vLLM with Qwen)');
+-            const sure = laya.value.data.labels.filter((/** @type {any} */ l) => l.sure).length;
+-            h.assert(sure > 0, `Laya was sure of some stories: ${sure}/30`);
++            const snap = await self(h);
++            const viaVllm = snap.backend.engine === 'vllm' && /qwen3[.-]?[68]/i.test(`${snap.backend.model} ${(snap.models || []).map((/** @type {any} */ m) => m.id).join(' ')}`);
+             const count = doc.parts.find((/** @type {any} */ p) => p.type === 'code' && /labelledBy/.test(p.settings.code) && /counted HERE/.test(p.settings.code));
+             const by = count.value.data.labelledBy || {};
+-            h.eq(by.laya, sure, 'the stories Laya was sure of keep its label');
++            if (viaVllm) {
++                h.assert(!['laya', 'none'].includes(laya.value.data.by), `the farm's model answered the Classify box: by ${laya.value.data.by}`);
++                h.eq(by.laya || 0, 0, 'no label is credited to Laya, who answered none');
++            } else {
++                h.eq(laya.value.data.by, 'laya', 'Laya answered (a farm not on vLLM with Qwen)');
++                const sure = laya.value.data.labels.filter((/** @type {any} */ l) => l.sure).length;
++                h.assert(sure > 0, `Laya was sure of some stories: ${sure}/30`);
++                h.eq(by.laya, sure, 'the stories Laya was sure of keep its label');
++            }
+             h.eq((by.laya || 0) + (by.model || 0), 30, 'the model labelled the rest: every story has one label');
+             h.eq(count.value.data.byTopic.reduce((/** @type {number} */ a, /** @type {any} */ r) => a + r.stories, 0), 30, 'the code counted every story once');
+             const svg = await h.eval((id) => {
+diff --git a/shell/test/chat/unit/no-code.test.mjs b/shell/test/chat/unit/no-code.test.mjs
+index c542054..3aeda79 100644
+--- a/shell/test/chat/unit/no-code.test.mjs
++++ b/shell/test/chat/unit/no-code.test.mjs
+@@ -54,6 +54,19 @@ export default (test) => {
+     assert.deepEqual(out.unsure.slice(0, 2).map((/** @type {any} */ u) => u.why), ['not one of your topics: gardening', 'neither Laya nor the model was sure (science)']);
+   });
+ 
++  test('Read the news, Count: a sure label is Laya\'s only when Laya answered the Classify box; on a farm whose model answers it, the model\'s (night n° 38)', () => {
++    const tpl = /** @type {any} */ (templateById('read-the-news'));
++    const part = (/** @type {string} */ id) => tpl.doc.parts.find((/** @type {any} */ p) => p.id === id);
++    const page = { hits: [{ title: 'A', points: 5, num_comments: 1 }, { title: 'B', points: 3, num_comments: 2 }, { title: 'C', points: 1, num_comments: 0 }] };
++    const rows = [{ id: 1 }, { id: 2 }, { id: 3 }];
++    const answers = [{ choice: 'ai', confidence: 0.9 }, { choice: 'science', confidence: 0.8 }, { choice: 'ai', confidence: 0.3 }];
++    const model = { labels: [{ id: 3, topic: 'ai', sure: true }] };
++    const count = new Function('inputs', part('n_count').settings.code);
++    const by = (/** @type {string} */ who) => count({ in: [page, labelsFrom(rows, answers, 0.6, 10, who), model, 'ai, science'] }).labelledBy;
++    assert.deepEqual(by('laya'), { laya: 2, model: 1 }, 'Laya answered: its two sure labels are Laya\'s');
++    assert.deepEqual(by('qwen3.6-35b-a3b'), { laya: 0, model: 3 }, 'the farm\'s model answered: every label is the model\'s, so the chart never says "by Laya"');
++  });
++
+   test('Code: a program on the `code` port runs, unfenced; the guest never sees it as data', async () => {
+     const out = /** @type {any} */ (await runCode({ code: 'return 1;' }, {
+       in: [valueOf('json', { hits: [] })],

@@ -76,8 +76,10 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    And (found the same night, read in the code): on a farm whose vLLM answers Classify (Qwen3.6 or 3.8), the *Read
    the news* template credits **Laya** with the model's labels (proved by running its count code). It takes any Classify output with a `by`
    as Laya's (`templates/read-the-news.mjs` `if (l) by.laya += 1`), and the chart's footer says *"N by Laya"*, while
-   the Classify box says *the farm's model*. The fix names the box's own `by`; its test, the news scenario's vLLM
-   branch (it skips there since tonight).
+   the Classify box says *the farm's model*. **Patch ready:** [the patch](../reviews/2026-12-18-n38.read-the-news-credit.patch)
+   (`git apply --check` clean on `main`): the count credits the box's own `by`, a unit test, and the news scenario's
+   vLLM branch in place of its skip; passed on a scratch farm managing vLLM 0.33.0 (*Laya 0, the model 30*), and
+   failed there on the unfixed template (*24* credited to Laya).
 4. **Farm app farm-v0.0.64: released 2026-12-16 17:00** (the owner's go of 16:58, before T14: the owner tests on the
    release). The owner, 2026-12-15 08:38: *"1 yes"*, after the review of n° 35. MODEL_NAMES, the
    Ollama load signals with the meter fix, Qwen4 in the capacity catalog and `AGENT_PROVEN`. The review
