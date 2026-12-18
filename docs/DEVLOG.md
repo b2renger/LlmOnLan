@@ -64,7 +64,7 @@ SVG tracer). The GPU then read 50.0 GB, not 57.5: the farm's Ollama had nothing 
 - **Not the rows:** each config's first sweep after a start (first token 4.2–4.4 s for one person). I chased it:
   `--fit` moved nothing (`--fit off`: the same +23.1 GB, prompts at 6,190 tok/s); thinking was off through the gate;
   no field of the bench's body slows a prompt (0.42 s for 2.9k tokens each way). The second sweep, on the warm server,
-  is the row; the cause of the slow first one is not known. Followed up at 04:20–04:27 straight at a fresh
+  is the row; the cause of the slow first one is not known. Followed up at 04:20–04:25 straight at a fresh
   llama-server (no gate): the engine reads the bench's varied prose at ~1,150 tok/s (repetitive text 6,000–8,300), and
   four runs in a row waited 5.2, 4.4, 4.0, 3.6 s: a server that warms over minutes, each run's text new (a random
   nonce). `--cache-ram` is not it (0.64 then 0.38 s with or without). The cause stays open (RESULTS).
