@@ -253,7 +253,9 @@
       if (/[a-z0-9]/.test(ch)) { if (gap) word++; chars.push([ch, word]); gap = false; } else gap = true;
     }
     const tail = chars.map((c) => c[0]).join('');
-    if (b.cc.includes(tail)) return { model: b.model, rest: [] };   // the served name is inside the catalog's
+    // The served name inside the catalog's: whole, at matchModel's own length for that direction (an empty or short
+    // part after the publisher, "…-Uncensored/" or "…/qwen4", is not the model's name: night n° 38).
+    if (tail.length >= 8 && b.cc.includes(tail)) return { model: b.model, rest: [] };
     const from = tail.indexOf(b.cc); if (from < 0) return { model: b.model, rest: null };
     const rest = []; let cur = '', w = null;
     chars.forEach(([ch, n], i) => {

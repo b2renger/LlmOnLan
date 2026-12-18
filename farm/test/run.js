@@ -8857,6 +8857,9 @@ test('presets: proof is for the model and nothing else — its quantizations, fo
         ['hdbenni/Swift-Qwen4-35B-A3B-Uncensored-Heretic-EXL3-4.08bpw', null, 'swift, uncensored, heretic'],
         ['jan1k/Qwen4-35B-A3B-Uncensored-Balanced-Genesis-NVFP4', null, 'uncensored, balanced, genesis'],
         ['Qwen4-35B-A3B-2512', null, 'a number past one digit: a dated release is another model'],
+        ['hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored/', null, 'nothing after the last "/": not the model\'s name'],
+        ['Qwen4-35B-A3B-Uncensored-Org/qwen4', null, 'a short name after a publisher that names a fine-tune'],
+        ['qwen4:35b', 'qwen4-35b-a3b', 'an Ollama tag inside the catalog\'s name, 8 letters and digits'],
     ]) {
         const proof = PR.provenOf(name);
         assert.equal(!!proof, !!model, `${name}: ${why}`);

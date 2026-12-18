@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:35–02:40, night n° 38) — Nothing kept on b13368; a fine-tune's empty name proven (fixed); the rehearsal cleans up
+
+- **Nothing stays on the farm, on llama.cpp b13368** (`LOL_REAL=1 node test/nothing-kept.real.js`, a real `lol up`
+  from scratch; b13368 unpacked into the repo's `farm/.llamacpp` from a hard link to tonight's checked zip, no
+  download). The llama.cpp bump is what this guards: b12774 renamed a slot log line and per-text lines came back
+  (night n° 27). **39 passed, 0 failed** in 157 s: document search wrote no log line per piece of text (80 pieces;
+  `registry.js` `logSkip` still matches b13368's names), and the run's made-up word is in no file while the farm runs
+  nor after `lol down`. *Not proven:* DuckDuckGo answered none of the twenty web searches, so their path did not run
+  (outside, not llama.cpp's).
+- **Found in tonight's `matchModelWhole`, fixed:** a served name inside the catalog's counted as whole at any
+  length, so an empty part after the publisher (`hf.co/GCSA-AiLab/Qwen4-35B-A3B-Uncensored/`) or a short one
+  (`…-Uncensored-Org/qwen4`) was proven. It now needs matchModel's own length for that direction (8): both unproven,
+  `qwen4:35b` (8) still proven; three test rows; the 303-name diff still exactly the four fine-tunes. Farm 338 on both
+  Nodes. This lands after the test build 0.0.66+n38: rebuilt later tonight.
+- **The rehearsal removes its folder** after a run that found nothing (review 2026-12-16 L3; `remove-tree.js`, a link
+  removed as a link, so the clients' junctions go and the sidecar stays; `--keep` or a finding keeps it). Shell
+  `test:unit` 37 (a remover that follows links fails the new check: mutated, failed on *the sidecar is whole*,
+  restored). Tests only: the client's freeze line from `6843524` stays empty. The night's rehearsal runs it for real.
+
 ## 2026-12-18 (02:29–02:32, night n° 38) — b13368's first boot on a farm (J23's path, TEST_AUTOMATION step 4)
 
 As night n° 23 did for b12774: a copy of `farm/` (code and `node_modules`) in scratch, so its `.llamacpp` and `.models`
