@@ -73,6 +73,9 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    **Also then** (found night n° 38, the harness's `--real-farm` run, a reproduced bug): a Preview sketch's syntax
    error is said without its line (*"Unexpected token '.'"*; `graph/parts/preview.mjs` adds *(line N)* only when the
    sandbox reports one), so a person and *Try to fix* get no line; `r1-creative-coding-first-runs-…` fails on it.
+   **Patch ready:** [the patch](../reviews/2026-12-18-n38.sketch-syntax-line.patch) (`git apply --check` clean on
+   `main`): the runner finds the line by compiling prefixes, never running them; `c3-sandbox-errors` checks line 2 and
+   that a stray `});` runs nothing (fails on `main`'s runner with line 0); c3 29/29, k5 39/39.
    And (found the same night, read in the code): on a farm whose vLLM answers Classify (Qwen3.6 or 3.8), the *Read
    the news* template credits **Laya** with the model's labels (proved by running its count code). It takes any Classify output with a `by`
    as Laya's (`templates/read-the-news.mjs` `if (l) by.laya += 1`), and the chart's footer says *"N by Laya"*, while

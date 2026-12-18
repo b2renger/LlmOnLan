@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (04:37–04:48, night n° 38) — A sketch's syntax error names its line: a patch
+
+The runner compiles a sketch with `new Function('lol', …)` and reads the line from the stack's `<anonymous>:line:col`
+(`runner.html` `stackLine`); a syntax error is thrown while compiling, with no such frame, so the line was 0.
+- **First try, dropped:** insert the body once more as an inline script inside a function nobody calls and read the
+  line from `onerror`. It found the line (after two false starts: a syntax error's event does not carry the script's
+  name, and the runner's own `onerror` heard it first), but read as an attacker would, a sketch with a stray `});`
+  closes that wrapper early and the rest **runs** at the top of the runner.
+- **The fix kept:** the line is the first whose prefix fails with the same message, each prefix only compiled with
+  `new Function`, never run, nothing inserted; *"Unexpected end of input"* is the end. The error keeps its phase
+  (`run`; the protocol knows five).
+- **Its test** (`c3-sandbox-errors`): `const b = a..x;` on line 2 says line 2, and nothing else is reported; a stray
+  `});` on line 2 says line 2, and what follows it never runs (its `console.log` never arrives). On `main`'s runner:
+  *got 0, want 2*. With the fix: c3 **29/29**, k5 **39/39**, k32 1/1, `chat-lint` 0.
+- `docs/reviews/2026-12-18-n38.sketch-syntax-line.patch`, `git apply --check` clean on `main`, beside the news patch.
+
 ## 2026-12-18 (04:29–04:36, night n° 38) — Read the news' credit to Laya: a patch, proved on a real vLLM farm
 
 On the advisor's word: the client is frozen until v0.2.30's tag, so tonight's reproduced client bugs become patches,
