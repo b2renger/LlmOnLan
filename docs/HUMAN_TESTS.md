@@ -95,6 +95,9 @@ search comes back, so not during a lesson.
 *Expect:* as written.
 
 **Earlier on this test:**
+- **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,
+  Serve with Basalt in 25 s, 8 seats at 512k, French right, the picture read, 69 tok/s for one person, back on Ollama in
+  10 s); spark-59f9 running (DEVLOG 2026-12-18).
 - **2026-12-16 evening, on farm-v0.0.64 (the owner):** *"Qwen4 on basalt works well. I cannot seem to be able to
   analyse images in OWUI with the model. PDF works."* The switch took 49 s. Pictures: the block lacked `vision: true`,
   and the farm's log holds Basalt's refusals (*"started without image input"*, 17:59:58 and 21:07:36). The note's

@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (13:34–13:37, by day) — T14 part B passes on spark-2cb5; spark-59f9 run again (a watcher's mistake)
+
+- **spark-2cb5**, Basalt's setup ended 13:34 (*Basalt is set up (Qwen4-35B-A3B-NVFP4.basalt)*; ~66 min from its start).
+  The test (0 clients): **Serve with Basalt in 25 s**, 8 seats at 524,288 tokens each (the unified-memory block); a
+  French answer right in 1.6 s; the red|blue picture read right, *"Je vois le rouge et le bleu, de gauche à droite."*,
+  0.4 s; 500 tokens in 7.2 s, **69 tok/s** for one person first token included (llama.cpp compiling beside it under
+  `nice`, MISTRAL5_PLAN); back on Ollama in 10 s, healthy. T14 part B's steps 2–4 hold on a Spark.
+- **spark-59f9: the watcher's mistake.** It matched `"done": true, "ok": true` anywhere in the state line, and at 11:35
+  that was the finished *Starting vLLM* job, not Basalt's download (5 %). The test ran: the farm refused the switch
+  (*"Pick Ollama, llama.cpp or vLLM."*, Basalt not set up yet), so nothing changed and vLLM kept serving; the script
+  then waited its 15 min and stopped. A watcher for spark-59f9 alone now reads the setup's own `download.done` and
+  `download.ok` from the JSON; at 13:36 the pack was being checked.
+
 ## 2026-12-18 (12:00–12:15, by day) — Mistral 5 Nano: read, then MISTRAL5_PLAN started on spark-2cb5
 
 [MISTRAL5_2026-12-18](research/MISTRAL5_2026-12-18.md) (the cards, the license, the engines' repositories), then the
