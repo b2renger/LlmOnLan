@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:40–02:47, night n° 38) — The class rehearsal, and its folder removed for the first time
+
+`REH_SIDECAR=<scratch>\d1211\sidecar-v0228` (Open WebUI 0.14.0, bundle rev 2: v0.2.29's manifest is the same,
+checked) `node test/rehearsal/run.js --clients 2 --minutes 3`, from `shell/` after `npm run build` (the client's source
+untouched), farm A from the repo's `farm/` with tonight's code (llama.cpp b13368 pinned, Document search off there):
+**0 farm moves**, no *keeps exiting*, ready at **44.2 and 31.0 s**, first chats at **33.3 and 31.9 s**, no chat error,
+CORS foreign refused and own allowed, `sealHeard` **0**; 283 s in all (night n° 35: ready 42.9 and 29.6 s, chats 32.5
+and 30.9 s). Report `docs/spike/results/rehearsal-2026-12-180145-2c.json`.
+
+Then, for the first time, *scratch removed* (4.8 s): `%TEMP%\lol-rehearsal-TdDUXe` is gone, and the sidecar its two
+clients' junctions pointed at is whole (`launcher.py`, `python/`). One older `lol-rehearsal-*` folder is left in
+`%TEMP%` from an earlier night: not this session's, not removed.
+
 ## 2026-12-18 (02:35–02:40, night n° 38) — Nothing kept on b13368; a fine-tune's empty name proven (fixed); the rehearsal cleans up
 
 - **Nothing stays on the farm, on llama.cpp b13368** (`LOL_REAL=1 node test/nothing-kept.real.js`, a real `lol up`
