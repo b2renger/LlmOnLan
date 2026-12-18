@@ -40,7 +40,8 @@ manifest unchanged, 0.14.0 bundle 2; the release check of 2026-12-16 21:48 passe
   Receive, Code, Preview and Send boxes; a page never talks to a board itself. The skills test; kept in its second
   round (RESULTS: fired 6/6, never on a page with a slider; its sketches type-check 6/6 against a stub, no board).
   **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says).
-**Client v0.2.30** (tagged 2026-12-18 11:46 on the owner's *"yes tag the 2.30 please"*, `17e3e06`; built 2026-12-17 by day,
+**Client v0.2.30** (tagged 2026-12-18 11:46 on the owner's *"yes tag the 2.30 please"*, `17e3e06`, CI green 12:23, the
+`latest` release; built 2026-12-17 by day,
 a reproduced bug, the owner's Mac):
 - **The farm Open WebUI chats with is always polled** (`discovery.ts` `setInUse`, `index.ts` `pollInUse`). On another
   subnet a client chatted with the PRO 6000 through its remembered endpoint while its farm search never saw it: the

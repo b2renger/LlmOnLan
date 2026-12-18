@@ -31,6 +31,9 @@ The owner, 11:44: the Mac's pill still says *No server*, orange. Checked: no cli
 clients. The owner, 11:45: *"yes tag the 2.30 please"*. `npm run release:patch` in `shell/` (`17e3e06`, `v0.2.30`,
 pushed with `main`; `night` the same): only `release.yml` started (run 50279087452; v0.2.29's took 41 min). The five
 client patches of night n° 38 are not in it. HUMAN_TESTS T13 part B is the Mac's one-minute check.
+**CI green** 10:46→11:23 UTC (37 min, all five builds): 27 files (Windows, Mac arm64 and x64, Linux x64 and arm64, the
+five Open WebUI sidecars and coding-agent runtimes, the `latest*.yml` the updater reads); `releases/latest` is
+v0.2.30.
 
 ## 2026-12-18 (11:26–11:35, by day) — T14 part B on both Sparks over SSH: spark-59f9 updated, Basalt's setup started on both
 
