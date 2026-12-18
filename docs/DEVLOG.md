@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (02:53–03:07, night n° 38) — The flag's gate on a real vLLM 0.36.0rc0: started, chatted, adopted after a crash
+## 2026-12-18 (02:53–03:06, night n° 38) — The flag's gate on a real vLLM 0.36.0rc0: started, chatted, adopted after a crash
 
 What tonight's first entry left *not run*. A scratch farm (the skill's ports, beacon off, the fake Ollama as its
 host, plugins off) with `vllm.root` the trial root `~/lol-vllm-036rc0` (vLLM 0.36.0rc0, night n° 37's) and one library
