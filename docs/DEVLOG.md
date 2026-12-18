@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (03:27–03:51, night n° 38) — Qwen4 on the farm's llama.cpp b13368, the Farm app closed (the night rule)
+
+On the advisor's word (the owner's priority, unblocked by tonight's bump). RESULTS ▸ *Qwen4 on the farm's llama.cpp
+b13368*. **The farm people use:** 03:30:42 read (0.0.65, Basalt, 48 seats, 524,288 a seat, **0 clients**, 57.5 GB);
+03:31 closed by its window (9 s, the GPU at 1.3 GB); 03:48 started again through Explorer: healthy in 60 s, 0.0.65,
+Basalt, 48 seats, 524,288; 03:50 every plugin on and healthy (web search, the reader, Document search, Classify, the
+SVG tracer). The GPU then read 50.0 GB, not 57.5: the farm's Ollama had nothing loaded at 03:50; what held the other
+7.5 GB before the close (likely a model loaded on use) cannot be read after the fact.
+
+- A scratch farm on llama.cpp with Ollama's `qwen4:35b-a3b` blob (hard-linked under a `.gguf` name), the farm's own
+  argv, 8 seats sharing 131,072. **MTP off:** one person 205 tok/s, 2 → 128 each, 4 → 65, 8 → 38 (298 in all); the
+  gate 28/28. **MTP on** (the blob has the MTP layer): 215, 132, 64, 39; draft acceptance 0.47–0.58; the gate 26/28.
+- **Not the rows:** each config's first sweep after a start (first token 4.2–4.4 s for one person). I chased it:
+  `--fit` moved nothing (`--fit off`: the same +23.1 GB, prompts at 6,190 tok/s); thinking was off through the gate;
+  no field of the bench's body slows a prompt (0.42 s for 2.9k tokens each way). The second sweep, on the warm server,
+  is the row; the cause of the slow first one is not known.
+- Stopped: the scratch farm (`lol down`), the fake Ollama by its PID; no `llama-server` left.
+
 ## 2026-12-18 (02:53–03:06, night n° 38) — The flag's gate on a real vLLM 0.36.0rc0: started, chatted, adopted after a crash
 
 What tonight's first entry left *not run*. A scratch farm (the skill's ports, beacon off, the fake Ollama as its

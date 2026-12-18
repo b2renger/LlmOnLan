@@ -2786,3 +2786,40 @@ So Basalt started with `--vram-reserve-mib 20480` (9 + 10 + 1; document search a
 | A 492,395-token document's fact | found, first token **22.1 s** | 21.4 s |
 
 No preemption. So a farm that restarts on Basalt serves the class as one switched from the panel does.
+
+# Qwen4 on the farm's llama.cpp b13368: MTP off and on (RTX PRO 6000, the Farm app closed, night n° 38, 2026-12-18)
+
+The build the farm pins since tonight (b13368, v1.2.0; b12774 refused Qwen4's GGUF). **Rig:** the Farm app closed by
+the night rule at 03:31 (0 clients), back at 03:48 on Basalt with its 48 seats; the card the test's alone. A scratch
+farm (its own ports, beacon off, the fake Ollama as its host, plugins off) with `llamacpp.model` the absolute path of
+Ollama's `qwen4:35b-a3b` blob (Q4_K_M, 36.07 GB, 56.4 B parameters; the same file as n° 34's Ollama rows), the farm's
+own argv (`llamacpp.argsFor`: q4_0 KV, flash attention, `--cache-ram`, 8 seats sharing 131,072 tokens,
+`--n-gpu-layers 999`), every request through the farm's gate and LiteLLM. `spike_bench.py bench --profile chat`
+(3.26k-token prompts, ~512 tokens back, thinking off) and the 28-item gate. Each bench was run twice: the first after a
+fresh start is slow to the first token (4.2–4.4 s for one person, both MTP off and on; six short chats before did not
+warm it), the second is the row.
+
+| | llama.cpp b13368, MTP off | llama.cpp b13368, MTP on (`draft-mtp`, 2 a step) | Ollama v0.40.21 (n° 34) | Basalt MXFP8 (n° 35) |
+|---|---|---|---|---|
+| One person: first token, writing | 1.9 s, **205 tok/s** | 1.9 s, **215 tok/s** | 2.1 s, 99 tok/s | 0.24 s, 435 tok/s |
+| Two at once, each | 128 tok/s (p95 3.2 s) | 132 tok/s (p95 2.9 s) | 60 tok/s | — |
+| Four at once, each (all at once / steady p95) | 65 tok/s (5.8 / 1.7 s) | 64 tok/s (6.2 / 3.1 s) | — | 176 tok/s |
+| Eight at once, each, and all together | 38 tok/s, 298 in all (9.6 / 2.7 s) | 39 tok/s, 287 in all (11.2 / 2.8 s) | — | (48 seats) |
+| People passing the bench's rule (p95 < 5 s, p10 ≥ 15) | 2 (4 and 8 fail only on the first, simultaneous round) | 2 | — | — |
+| The gate's 28, thinking off | **28/28** (24 s) | 26/28 (two code items) | 27/28 | 28/28 |
+| GPU memory | 24.5 GB | 25.4 GB | 66 GB at 1M a seat | 57.5 GB with its plugins |
+
+- **MTP gives about 5 % to one person and nothing at 2–8** on this bench: llama.cpp's log reads a draft acceptance of
+  0.47–0.58 (mean 1.9–2.2 tokens a step) on the bench's forced, synthetic text (`ignore_eos`); natural replies may
+  accept more, not measured. Its 26/28 is one run against MTP off's one run.
+- **Prompts are fast once warm:** 8,566 uncached tokens in about 1.0 s (8,300 tok/s), the same through the gate and
+  straight to llama-server; the bench's 1.9 s for 3.26k tokens includes its streaming and LiteLLM, and the slow first
+  sweep after a start did not come back by hand (0.42 s for 2.9k tokens, every variant of the bench's body).
+- **Only 24.5 GB of the card for a 36 GB file:** with `--fit off` the same (+23.1 GB), and prompts at 6,190 tok/s, so
+  nothing was moved to the processor; llama.cpp ignores the MTP block's tensors with MTP off (30 *unused tensor*
+  lines). Where the other ~11 GB of the file goes was not found (the farm's log keeps none of llama.cpp's buffer lines).
+- **What it means:** on Blackwell, Basalt stays the Qwen4 engine (2–3× these numbers, 48 seats); llama.cpp b13368 is
+  about twice Ollama for one or two people on the same file (Ollama's 66 GB held 2 × 1M tokens, these rows 131k shared:
+  not a like-for-like memory figure). A Qwen4 entry in the farm's llama.cpp list would be a plan, for the owner.
+- Files: `results/qwen4-35b-a3b-llamacpp-b13368-q4km-mtp{off,on}{,-run2}__bench__chat__think-off__20261218-*.json`,
+  `results/qwen4-35b-a3b-llamacpp-b13368-q4km-mtp{off,on}__quality__think-off__*.json`.
