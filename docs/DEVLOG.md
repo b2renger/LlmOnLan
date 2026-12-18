@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (04:29–04:42, night n° 38) — Read the news' credit to Laya: a patch, proved on a real vLLM farm
+## 2026-12-18 (04:29–04:36, night n° 38) — Read the news' credit to Laya: a patch, proved on a real vLLM farm
 
 On the advisor's word: the client is frozen until v0.2.30's tag, so tonight's reproduced client bugs become patches,
 as M1's did (`docs/reviews/…patch`, checked against `main`), and the freeze line stays empty. Built in a detached
