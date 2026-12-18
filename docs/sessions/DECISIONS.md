@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (18:29), pictures for every model.** *"We should definitely have vision whatever the model,
+  the farm etc. People expect it. I noticed when using qwen4 that the model name was nemtron in the interface"*: a
+  farm's model takes pictures, whatever the model and the farm (how, for a blind model: a plan, in the plans' *2.
+  Next*). The name: both Sparks back to the default `assistant`, so Open WebUI shows the model's own name; the panel's
+  missing name field on Basalt filed beside it.
 - **2026-12-18, the chat (16:08), the Sparks as Mistral 5's playground.** *"It is me being connected at several place
   so it does not matter. Can you serve mistral nano and qwen4 on each spark with basalt so I can use them to feel the
   difference"*: the yes for that run on both Sparks. spark-59f9's farm switched to Qwen4 on Basalt; spark-2cb5's farm

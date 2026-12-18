@@ -431,6 +431,26 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 
 ## 2. Next — the most value for the office
 
+**Pictures whatever the model** (the owner, 2026-12-18 18:29: *"We should definitely have vision whatever the model, the
+farm etc. People expect it."*; DECISIONS). **A plan first, then the owner's choice.** Today (checked 18:31): every
+running farm sees (`/model_group/info` `supports_vision: true` on the PRO 6000, spark-59f9, spark-2cb5), the panel's
+Basalt setup turns it on (`basaltSetup.js` `blockFor`), every llama.cpp library entry has its projector and the Ollama
+default is Gemma 4. **Blind:** vLLM's *Nemotron 3.5 Lightning* and *Flint* (`config.js` `VLLM_LIBRARY`, `vision:
+false`), and an external server set by hand (`external.vision` defaults to false). The choices for the plan: take blind
+models out of the libraries (or never a default), turn `external.vision` on unless the server refuses pictures, or
+have the farm describe a picture for a blind model with a model that sees (a feature). Also seen 18:25: Basalt's
+Mistral 5 PR refused pictures until a local change (DEVLOG). **S–M**. Farm.
+
+**The name a Basalt farm shows** (the owner, 2026-12-18 18:29: *"I noticed when using qwen4 that the model name was
+nemtron in the interface"*). spark-59f9 served Qwen4 on Basalt as `nemotron`: a name typed while vLLM served Nemotron
+(`vllm.alias`), kept through vLLM's switch to Qwen3.6 and carried to Basalt (`litellm.js` `carryNameAcross`), and shown
+as typed (MODEL_NAMES_PLAN: only the default `assistant` gets the model's own name). Fixed on both Sparks by putting
+`external.alias` back to `assistant` (Open WebUI then shows *Qwen4-35B-A3B-NVFP4 · Basalt*). Two gaps for a plan:
+**(1)** the panel has no *Name users see* field on the external engine (`up.js` `setAdvertisedName` refuses it: *"the
+external engine's name is external.alias in the config file"*), so an operator on Basalt cannot change or clear a
+wrong name from the app (DECISIONS 2026-10-07: the operator does everything from the app); **(2)** a typed name
+follows a switch to another model. **S**. Farm.
+
 **Qwen4-35B-A3B, the likely successor of Qwen3.6** (the owner, 2026-12-04 08:56: "this model will probably replace 3.6
 in a very near future"; [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). Watched every session (the `lol-session`
 skill's *Qwen4 watch*). Its first test on Ollama v0.40.21, by day on 2026-12-04: the gate 27/28 off and on (a fifth of

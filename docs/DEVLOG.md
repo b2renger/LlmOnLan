@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (18:29–18:36, by day) — Pictures everywhere (the owner's rule), and spark-59f9's `nemotron`
+
+The owner, 18:29: *"We should definitely have vision whatever the model, the farm etc. People expect it. I noticed when
+using qwen4 that the model name was nemtron in the interface"* (DECISIONS).
+- **Pictures, checked:** `/model_group/info` gives `supports_vision: true` on all three running farms. Blind in the
+  catalogs: vLLM's Nemotron 3.5 Lightning and Flint; `external.vision` defaults to false; the panel's Basalt setup sets
+  it true. Filed in the plans' *2. Next* (a plan first).
+- **The name:** spark-59f9's `vllm.alias` was `nemotron` with `vllm.model` Qwen3.6, carried to Basalt by
+  `carryNameAcross`; a typed name is shown as typed (MODEL_NAMES_PLAN), so Open WebUI read *nemotron*. My first fix
+  typed the models' names (`Qwen4 35B-A3B`, `Mistral 5 Nano`; 18:32–18:33, both answered a picture right), then I saw
+  that a typed name would follow the next switch the same way, and put both back to the default `assistant` (18:34–
+  18:35): `/v1/models` now gives `assistant` named *Qwen4-35B-A3B-NVFP4 · Basalt* and *Mistral 5 Nano preview · Basalt
+  PR #3023 (test)*, and both answered 17 × 23 = 391. Each change: the Farm app quit by SIGTERM (8–10 s) and started
+  again (spark-59f9 now `lol-farm-app-0067r`, spark-2cb5 `lol-farm-app-0067f`). spark-59f9 had 0 clients.
+- **Found:** the panel offers no *Name users see* on the external engine (`setAdvertisedName` refuses it), so an
+  operator on Basalt could not have fixed `nemotron` from the app. Filed beside the pictures item.
+
 ## 2026-12-18 (18:25–18:28, by day) — Pictures on Basalt's Nano: the PR's server and converter disagreed
 
 The owner, 18:25, from Open WebUI on spark-2cb5: *"litellm.BadRequestError: Hosted_vllmException - this server was
