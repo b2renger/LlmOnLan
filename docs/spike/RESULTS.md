@@ -2873,6 +2873,14 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   the same Spark. The agent ran with MTP on and LOL Vibe's own request (no effort sent: Nano's default, high), so its times
   include Nano's reasoning; nobody else on the server. One run of 45, not ABBA against Qwen4 on the same rig.
 - **MTP:** better alone (+8 %), worse shared (draft acceptance 0.36–0.43 on the bench's forced text).
+- **On Basalt, built from PR #3023 at `d2028fcb86`** (2026-12-18 17:43–17:46, same Spark, nothing else loaded but the
+  farm's plugins; the pack converted from Mistral's release by the PR's converter, 55.147 GiB): loaded in 4.7 s (52 GB:
+  50.5 on the GPU's side, 1.5 in RAM), 262,144 tokens, MTP on (verify window 4), **one seat** (the PR refuses
+  `--max-running` for mistral5), **no pictures** (*"this model file has no vision projector (vision/mmproj)"*). One
+  person, short prompts: **34.6 tok/s at effort low, 31.2 at high, 27.5 over a 1,699-token story**, first token
+  0.3–0.7 s; through the farm 32.4 tok/s with 60 % of the drafts kept. French at both efforts and `write_note` right.
+  **About 1.5× llama.cpp here**, far from the PR's 75–100 tok/s on an RTX 5090 (the Spark's memory is ~7× slower).
+  The gate's 28 and the agent not run on it yet.
 - Files: `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark__ide-45.jsonl`.

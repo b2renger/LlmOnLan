@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (17:39–17:47, by day) — spark-2cb5 serves Mistral 5 Nano on Basalt (PR #3023), behind its farm
+
+- **The download ended 17:39** (63.3 GB in 86 min); `sha256sum -c` against the Hub's four values: **OK ×4**.
+- **The pack:** `tools/convert/convert.py --checkpoint orig --out models/Mistral-5-Nano-Preview-MXFP4.basalt --workers 8`
+  in **100 s** (experts 46.2 GiB at 681 MB/s, the rest 8.9 GiB), **55.147 GiB** as the PR's doc says, peak 5.6 GB of
+  memory; the llama.cpp server kept serving meanwhile.
+- **Basalt started by hand, not by the farm:** the PR's engine refuses *"a flag another model takes"* as an unknown
+  argument (`src/program/cli/arguments.cpp`), and the farm always passes `--ple-io` (Qwen4, DeepSeek and Hy4 only) and
+  `--max-running` (mistral5 excepted). So `lol-m5-basalt` (systemd user unit): `bin/basalt serve <pack> --alias nano
+  --host 127.0.0.1 --port 18301 --api-key-file basalt.key --totals-file none --health-loading 503 --max-context 262144
+  --image-remote-only --vram-reserve-mib 12288`. With `--vision dynamic` it stopped at once: *"this model file has no
+  vision projector (vision/mmproj); drop --vision"* (the PR: vision *"parity not done yet"*). Without: loaded in 4.7 s.
+- **Measured** (RESULTS): one person 27.5–34.6 tok/s, first token 0.3–0.7 s, French and `write_note` right.
+- **The farm:** the llama.cpp server stopped (`systemctl --user stop lol-mistral5-server`), the Farm app quit (9 s)
+  and its `external` set to Basalt (`baseUrl` 127.0.0.1:18301, `apiKey` the key file's, `parallel` 1, 262,144, no
+  vision, label *"Mistral 5 Nano preview · Basalt PR #3023 (test)"*), started again as `lol-farm-app-0067c`: up with
+  1 seat. A French chat through port 4000 from the PRO 6000: right, 32.4 tok/s, 60 % of drafts kept.
+- **Nothing of a request on disk:** Basalt writes `~/.cache/basalt/<id>/engine.log` and its server lines go to
+  `basalt-serve.log`; the four test prompts' words: 0 matches in either (speed lines only).
+- **One seat and the gate's 15-minute hold:** the test chat from the PRO 6000 took the only seat (`capacity.mine`), so
+  a client on another computer would have waited up to 15 min. The seat hold set to 60 s by the panel's own route
+  (`/lol/admin/apply {"seatIdleSec":60}`, *"Applied at once, no restart"*).
+- **To put spark-2cb5 back:** stop `lol-m5-basalt`, quit the Farm app, restore
+  `~/lol-session-mistral5/lol.config.before-nano.json` (Ollama, the Qwen4 Basalt block), start the Farm app. A reboot
+  of the Spark leaves the farm without its engine until then.
+
 ## 2026-12-18 (16:08–16:29, by day) — The two Sparks serve Qwen4 and Nano for the owner; Nano's agent 45/45; Basalt built from PR #3023
 
 The owner, 16:08: *"Can you serve mistral nano and qwen4 on each spark with basalt so I can use them to feel the
