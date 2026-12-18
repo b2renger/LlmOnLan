@@ -237,6 +237,11 @@ function syncFolderEntries(library, st, { keepId = null } = {}) {
     return { library: lib, changed };
 }
 
+// Every model the farm serves reads pictures (the owner, 2026-12-18: "We should definitely have vision whatever the
+// model"): a folder the check found blind is refused when it is added, rather than dropped from the list at the next
+// start (config.js VllmSchema).
+const blindRefusal = (name) => `${name} does not read pictures, and every model this farm serves must. Add a model that sees images.`;
+
 function newLibraryEntry(input = {}, library = [], disk = []) {
     const ids = new Set(library.map((e) => e.id));
     const idFor = (name) => {
@@ -255,6 +260,7 @@ function newLibraryEntry(input = {}, library = [], disk = []) {
         if (library.some((e) => e.path === p)) return { error: `${p} is already in the list.` };
         const name = p.split('/').pop();
         const f = input.found || {};
+        if (f.vision === false) return { error: blindRefusal(name) };
         return { entry: { ...blank, id: idFor(name), label: label(name), path: p, sizeGb: f.bytes ? r1(f.bytes / 1e9) : null, vision: f.vision == null ? null : !!f.vision, args: familyArgs(name), note: String(input.note || '').slice(0, 200) } };
     }
     if (input.folder != null) {
@@ -262,6 +268,7 @@ function newLibraryEntry(input = {}, library = [], disk = []) {
         if (!FOLDER_RX.test(folder) || /^\.+$/.test(folder)) return { error: 'That is not a model folder.' };
         if (library.some((e) => folderOf(e) === folder)) return { error: `${folder} is already in the list.` };
         const m = disk.find((x) => x.folder === folder);
+        if (m && m.vision === false) return { error: blindRefusal(folder) };
         return { entry: { ...blank, id: idFor(folder), label: label(folder), folder, sizeGb: m ? r1(m.gb) : null, vision: m ? !!m.vision : null, args: familyArgs(folder) } };
     }
     const repo = repoOf(input.repo);
@@ -714,7 +721,9 @@ function takeOverPlan(config, st, port, { answering = false } = {}) {
     };
     if (folderOf(entry) !== folder) entry.folder = folder;
     if ((entry.presencePenalty ?? null) !== (ex.presencePenalty ?? null)) entry.presencePenalty = ex.presencePenalty ?? null;
-    if (entry.vision !== !!ex.vision) entry.vision = !!ex.vision;
+    // Seeing, when the farm sent it pictures; never marked blind (a hand-set server's `vision` is false by default, and an
+    // entry marked blind leaves the list at the next start): a built-in keeps its own, a new one is the checkpoint's.
+    if (ex.vision && entry.vision !== true) entry.vision = true;
     const changed = !base || JSON.stringify(entry) !== JSON.stringify(base);
     if (changed) entry.note = `${base && base.note ? `${base.note} ` : ''}Kept as it ran when the farm took it over.`;
     const num = (k) => (/^\d+$/.test(String(have[k] ?? '')) ? Number(have[k]) : null);

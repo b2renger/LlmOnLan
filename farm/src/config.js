@@ -554,12 +554,16 @@ const VllmSchema = z.object({
     // them, a take-over included): its measured seats were measured with them (2026-11-21: Qwen3.8's 32 at 32k need
     // its drafting and 16-bit state; a list saved before night n° 10 had neither, and 32 failed there). Its note is this
     // version's too: the panel says it, and nothing but a release writes it (review 2026-12-04: three notes had gone stale).
-    // A model marked blind leaves a saved list too (the owner, 2026-12-18: every model sees pictures); a farm whose
-    // `model` was one gets planFor's "not in the vLLM list: pick one there", never a silent switch.
-    library: [...v.library.filter((e) => e.vision !== false).map((e) => {
-        const b = VLLM_LIBRARY.find((x) => x.id === e.id && x.repo === e.repo);
-        return b ? { ...e, args: [...b.args], note: b.note } : e;
-    }), ...VLLM_LIBRARY.filter((e) => !v.removed.includes(e.id) && !v.library.some((x) => x.id === e.id)).map((e) => VllmModelSchema.parse(e))],
+    // A model marked blind leaves a saved list too (the owner, 2026-12-18: every model sees pictures); a built-in takes the
+    // built-in's vision first (all see), so only a retired one or one an old version saved blind goes. A farm whose `model`
+    // was one gets planFor's "not in the vLLM list: pick one there", never a silent switch.
+    library: (() => {
+        const kept = v.library.map((e) => {
+            const b = VLLM_LIBRARY.find((x) => x.id === e.id && x.repo === e.repo);
+            return b ? { ...e, args: [...b.args], note: b.note, vision: b.vision } : e;
+        }).filter((e) => e.vision !== false);
+        return [...kept, ...VLLM_LIBRARY.filter((e) => !v.removed.includes(e.id) && !kept.some((x) => x.id === e.id)).map((e) => VllmModelSchema.parse(e))];
+    })(),
 }));
 
 const WebsearchSchema = z.object({

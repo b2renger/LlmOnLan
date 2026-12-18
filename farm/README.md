@@ -267,7 +267,7 @@ extras) installs into `.venv` itself. A model of the list that needs a newer vLL
 
 **The models** are a list in the vLLM section, and **every one sees pictures** (the owner, 2026-12-18: *"We should
 definitely have vision whatever the model"*, then *"remove the blind models"*): Nemotron 3.5 Lightning and Flint left the
-list that day, and a list a farm saved drops any entry marked blind; a farm that served one is asked to pick another
+list that day, a list a farm saved drops any entry marked blind, and **Add** refuses a folder the check finds blind (*"… does not read pictures, and every model this farm serves must"*); a farm that served one is asked to pick another
 (*"not in the vLLM list: pick one there"*), never switched on its own. Their measurements stay in RESULTS and the
 capacity page. On the list: the NVFP4 checkpoints the spike measured, with the flags it ran them with, two added on
 2026-10-09 that hear sound in a chat message (measured the same way on the PRO 6000,

@@ -5148,6 +5148,15 @@ test('vLLM config: its defaults, the three measured models, and what it refuses 
     assert.deepEqual(saved.library.map((e) => e.id), ['qwen3.6-35b-a3b', 'mine', 'qwen3.8-27b-nvfp4', 'gemma-4-12b', 'qwen3-omni-30b-a3b', 'gemma-4-26b'], 'blind out, an added model (vision unknown) kept');
     assert.equal(saved.model, 'nemotron-3.5-lightning');
     assert.match(require('../src/vllm').planFor({ ...defaultConfig(), vllm: saved }, null).reason, /not in the vLLM list: pick one there/);
+    // A blind model is refused where it comes in, not dropped later (the advisor, 2026-12-18): Add from a folder or a
+    // path the check found blind; and a built-in saved blind (a take-over of a hand-set server, whose `vision` is false
+    // by default) keeps its place and its own vision instead of vanishing with the built-in never re-added.
+    const Vm = require('../src/vllm');
+    assert.equal(Vm.newLibraryEntry({ folder: 'text-only' }, v.library, [{ folder: 'text-only', gb: 12, vision: false }]).error, 'text-only does not read pictures, and every model this farm serves must. Add a model that sees images.');
+    assert.match(Vm.newLibraryEntry({ path: '/srv/models/text-only' }, v.library).error || '', /^$/, 'a path with nothing found: vision unknown, accepted');
+    assert.equal(Vm.newLibraryEntry({ path: '/srv/models/text-only', found: { vision: false } }, v.library).error, 'text-only does not read pictures, and every model this farm serves must. Add a model that sees images.');
+    const blindQwen = ConfigSchema.parse({ vllm: { library: [{ ...v.library[0], vision: false }] } }).vllm.library;
+    assert.deepEqual([blindQwen[0].id, blindQwen[0].vision, blindQwen.filter((e) => e.id === 'qwen3.6-35b-a3b').length], ['qwen3.6-35b-a3b', true, 1]);
     assert.equal(v.library[0].args.join(' '), '--kv-cache-dtype fp8 --enable-prefix-caching --mamba-cache-mode align --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_xml --safetensors-load-strategy prefetch', 'the spike\'s flags, as serve.sh runs them');
     // FARM_START_PLAN step 4 (measured 2026-11-24: Qwen3.6's weights 31 → 15 s from a cold disk, nothing lost warm): every
     // built-in read from safetensors and under 25 GB prefetches its files; not Qwen3-Omni (70 GB, unmeasured, near a
@@ -7279,6 +7288,13 @@ test('take-over: what it keeps from the server, and when it offers nothing (§9.
     assert.deepEqual([e.folder, e.presencePenalty, p.block.library.length], ['qwen36', 1.0, 5]);
     assert.match(e.note, /Kept as it ran when the farm took it over\.$/);
     assert.equal(toYaml(buildLitellmConfig(loadConfigFrom({ vllm: p.block }))).replace('api_key: sk-lol-vllm', 'api_key: sk-lol-external'), toYaml(buildLitellmConfig(cp)), 'the same routing');
+    // A hand-set server declared blind (`external.vision` false, its default): the entry is never marked blind, so it
+    // stays in the list at the next start (2026-12-18): the built-in keeps its own vision; a new one is the checkpoint's.
+    const cb = prodExternalConfig(); cb.external.vision = false;
+    const eb = V.takeOverPlan(cb, prodStatus(), 8100, { answering: true }).block;
+    const ebe = (eb.library || cb.vllm.library).find((x) => x.id === 'qwen3.6-35b-a3b');
+    assert.equal(ebe.vision, true);
+    assert.ok(loadConfigFrom({ vllm: { ...eb, library: eb.library || cb.vllm.library } }).vllm.library.some((x) => x.id === 'qwen3.6-35b-a3b'), 'still in the list after a restart');
     // A model the list does not have: a new entry with its family's flags.
     const nst = prodStatus(); nst.running.argv = nst.running.argv.map((a) => (a === 'qwen3.6-35b-a3b' ? 'my-qwen' : a));
     const nc = prodExternalConfig(); nc.external.model = 'my-qwen';
@@ -8618,11 +8634,11 @@ test('storage (owner 2026-10-12): the folder is the source of truth — a .gguf 
     await rig2.ops.refreshStorage(true);
     assert.deepEqual((rig2.config.llamacpp.library || []).filter((e) => e.path), []);
     // vLLM: the model folders status.sh found in hf/ are the list (a folder dropped in joins, one gone leaves).
-    const st = V.parseStatus('home=/home/me\narch=x86_64\nroot=/x\nmodel=Dropped-NVFP4 9000000 vision=0 native=32768 partial=0\nmodel=Half 10 vision=0 native= partial=1\n');
+    const st = V.parseStatus('home=/home/me\narch=x86_64\nroot=/x\nmodel=Dropped-NVFP4 9000000 vision=1 native=32768 partial=0\nmodel=Blind-NVFP4 9000000 vision=0 native=32768 partial=0\nmodel=Half 10 vision=0 native= partial=1\n');
     const base = [{ id: 'qwen', label: 'Qwen', repo: 'nvidia/Qwen3.6-35B-A3B-NVFP4', folder: null }, { id: 'gone', label: 'Gone', folder: 'Gone', repo: null, path: null }];
     const s = V.syncFolderEntries(base, st, { keepId: 'qwen' });
     assert.equal(s.changed, true);
-    assert.deepEqual(s.library.map((e) => e.folder || e.repo), ['nvidia/Qwen3.6-35B-A3B-NVFP4', 'Dropped-NVFP4'], 'joined; the one gone left; a half download is not a model yet; a downloadable one stays');
+    assert.deepEqual(s.library.map((e) => e.folder || e.repo), ['nvidia/Qwen3.6-35B-A3B-NVFP4', 'Dropped-NVFP4'], 'joined; the one gone left; a half download is not a model yet; a downloadable one stays; a blind one never joins (2026-12-18)');
     assert.equal(V.syncFolderEntries(s.library, st).changed, false, 'nothing more to do');
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.ok(/if \(config\.storage\.dir && !storageMod\.missingText\(\) && vllmProbe && vllmProbe\.st\)/.test(upSrc), 'after each check of vLLM, only with a folder chosen');

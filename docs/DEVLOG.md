@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (18:51–19:17, by day) — The blind models leave the farm: every model on the list sees pictures
+## 2026-12-18 (18:51–19:28, by day) — The blind models leave the farm: every model on the list sees pictures
 
 The owner, 18:45: *"1, yes remove the blind models"* (after 18:29: *"We should definitely have vision whatever the
 model"*). The advisor first: a saved list keeps its entries (`config.js` `VllmSchema` transform), and the recommender
@@ -17,8 +17,15 @@ picked Nemotron for the workshop card on the Spark and the PRO 6000.
 - **What the live farms hold** (read in a script, ids only): the PRO 6000's saved vLLM list has Nemotron (blind),
   `removed: ["flint"]`, its `vllm.model` Qwen3.6; both Sparks use the built-in list. No farm serves a blind model.
 - **`farm/src/config.js`:** Nemotron 3.5 Lightning and Flint out of `VLLM_LIBRARY` with their flag sets; a saved list
-  drops any entry marked `vision: false` (in practice those two: the panel's Add leaves vision to the checkpoint); a
-  farm whose `vllm.model` was one gets `planFor`'s *"not in the vLLM list: pick one there"*, never a silent switch.
+  drops any entry marked `vision: false`, after a saved built-in takes the built-in's own vision; a farm whose
+  `vllm.model` was one gets `planFor`'s *"not in the vLLM list: pick one there"*, never a silent switch.
+- **Refused where it comes in, not dropped later** (the advisor's review, 19:19; proved first: a folder the check found
+  blind, added, then parsed: *GONE*, with `vllm.model` still on it). `newLibraryEntry` refuses a folder or a path the
+  check found blind: *"<name> does not read pictures, and every model this farm serves must. Add a model that sees
+  images."* (so `syncFolderEntries` no longer joins a blind folder dropped into `hf/`); the take-over never marks an
+  entry blind (it copied a hand-set server's `external.vision`, false by default: a take-over of Qwen3.6 would have
+  saved its built-in blind, dropped at the next start and never re-added). Tests for each; the take-over one fails on
+  the old line (`false !== true`) and passes on the new.
 - **`farm/src/vllm.js`:** the take-over's family patterns for *nemotron* and *flint* removed (their `argsOf` would
   have thrown on a missing entry); such a checkpoint now gets prefix caching only.
 - **`farm/src/capacity/scenarios.js` `unmet`:** a model that cannot read images meets no use's needs, whatever the
@@ -31,8 +38,9 @@ picked Nemotron for the workshop card on the Spark and the PRO 6000.
   measurements test a rule (the seats' *"< 8"*, the 10 % tie, the coding-score check on a seeing copy); Flint's two
   tests on an inline fixture (`FLINT_FX`, vision left to the checkpoint), since one GGUF with another repo's config,
   `minVllm`, *always thinks* and bf16-only memory remain for a model an operator adds. New checks: every built-in
-  sees; a saved list loses its blind entry and keeps an added one; nothing recommended is blind. **338 passed** on Node
-  26 and on the Farm app's Node 24 (Electron 45.7.0).
+  sees; a saved list loses its blind entry and keeps an added one; nothing recommended is blind; a dropped-in folder
+  that sees joins, a blind one does not. **338 passed** on Node 26 and on the Farm app's Node 24 (Electron 45.7.0).
+  The capacity page's coding card no longer gives Flint as its example.
 - **Docs:** `farm/README.md` (the list, its table, a GGUF model, the families, the smallest model that fits a 35 GB
   card with document reading: now Gemma 4 26B), `docs/context/farm.md` (the list, Flint's dates, the presets'
   Documents tie), the plans' items. The capacity page's catalog and *Measured in the spike* view keep both: history.

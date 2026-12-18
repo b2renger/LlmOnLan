@@ -81,7 +81,7 @@
     vLLM is stopped is saved for the next start, and Start vLLM reloads LiteLLM's routing when it changed, 2026-11-14),
     **every one seeing pictures** (the owner, 2026-12-18: *"remove the blind models"*; Nemotron 3.5 Lightning and Flint
     left that day, a saved list drops any entry marked `vision: false` in `VllmSchema`'s transform, and a farm whose model
-    was one gets planFor's *"not in the vLLM list: pick one there"*; the capacity page's `unmet` refuses a blind model
+    was one gets planFor's *"not in the vLLM list: pick one there"*; `newLibraryEntry` refuses a folder or path the check found blind, and the take-over never marks an entry blind; the capacity page's `unmet` refuses a blind model
     for every use, so no preset or card recommends one):
     the spike's NVFP4 models (Qwen3.6, Qwen3.8) and, since 2026-10-09 (branch `vllm-models`), two that hear sound in a
     chat message (`audio`, the snapshot's `backend.audio`; vLLM's sound extras, `vllm[audio]` in `install.sh`, an
