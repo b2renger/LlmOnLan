@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (11:26–11:36, by day) — T14 part B on both Sparks over SSH: spark-59f9 updated, Basalt's setup started on both
+## 2026-12-18 (11:26–11:35, by day) — T14 part B on both Sparks over SSH: spark-59f9 updated, Basalt's setup started on both
 
 The owner, 11:26: T14 part B on both Sparks, the switch to Basalt included (DECISIONS).
 - **spark-59f9:** SSH works now (`ssh spark-59f9`). It ran farm-v0.0.63 with vLLM (Qwen3.6 NVFP4, 4 seats), 0 clients.
