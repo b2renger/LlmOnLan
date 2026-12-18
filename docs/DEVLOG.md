@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-18 (11:44–11:47, by day) — Release client v0.2.30 (the Mac's pill fix)
+## 2026-12-18 (11:44–11:46, by day) — Release client v0.2.30 (the Mac's pill fix)
 
 The owner, 11:44: the Mac's pill still says *No server*, orange. Checked: no client release holds the fix
 (`git tag --contains 6843524`: none), the latest client release is v0.2.29, and the client's freeze line from
