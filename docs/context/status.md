@@ -64,8 +64,10 @@ you to build the spark version so I can test"*:
 **The farm since farm-v0.0.66, not released** (night n° 38, 2026-12-18; DEVLOG of that date):
 - **llama.cpp b12774 → b13368** (v1.2.0; plans item 8, the owner's *"we should update llamacpp then"*): it serves
   Qwen4's GGUF, which b12774 refuses. Document search's vectors identical, the stop check and the engine check pass,
-  the first boot unpacks it and Document search comes up. A model too new for the build now gets the plain sentence
-  for its tokenizer too, not two *failed to load model* lines.
+  the first boot unpacks it and Document search comes up, nothing kept (`nothing-kept.real.js` 39/0), the password
+  check 22/0, and the default Qwen3.8's four quality runs equal b12774's (13 misses each) at 9–21 % more speed. A model
+  too new for the build now gets the plain sentence for its tokenizer too, not two *failed to load model* lines.
+  Qwen4 on it (RESULTS, the Farm app closed 03:31–03:48): one person 205 tok/s, the gate 28/28; Basalt stays faster.
 - **`--mamba-cache-mode` leaves vLLM's command from 0.35.0** (plans item 7), by the installed version; 0.33.0's
   command and adoption are unchanged.
 - **Proof with the coding agent is for the model, not its fine-tunes** (PROVEN_NAMES_PLAN, review M2): of 303 names,
