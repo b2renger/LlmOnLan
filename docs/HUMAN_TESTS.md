@@ -105,7 +105,7 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
 `LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
@@ -125,6 +125,13 @@ folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your 
 and whether the box did what step 5 says: the agent wrote them all (the skills `threejs`, `slides` and `computer-box`;
 RESULTS ▸ their benches). **Not in this test:** the `devices` skill (Arduino and ESP32 sketches): *untested on a
 board*, by the owner's word of 2026-12-14 (the focus is the digital part); it ships in v0.2.29 marked so.
+
+**Part B, v0.2.30 on your Mac (1 min, once v0.2.30 is released):** the fix for *"the pill says No server orange, but
+I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.30. Open it on the office Wi-Fi.
+1. The pill at the top names the PRO 6000's farm (not *No server*) within a few seconds.
+2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 seat in use* while you chat.
+*Expect:* both. Checked before the tag on this PC (the release check, `--endpoint-only`: the farm counted the client
+at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
