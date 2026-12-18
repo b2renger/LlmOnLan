@@ -21,6 +21,10 @@ commit so the history records that a feature was tested + documented before it w
   (*"Pick Ollama, llama.cpp or vLLM."*, Basalt not set up yet), so nothing changed and vLLM kept serving; the script
   then waited its 15 min and stopped. A watcher for spark-59f9 alone now reads the setup's own `download.done` and
   `download.ok` from the JSON; at 13:36 the pack was being checked.
+- **spark-59f9, 13:37–13:41: passed.** Set up 13:37 (~68 min); **Serve with Basalt in 35 s** (vLLM stopped first), 8
+  seats at 524,288; French right in 1.9 s; the picture read right (*"De gauche à droite, je vois le rouge puis le
+  bleu."*, 0.4 s); 499 tokens in 7.4 s, **68 tok/s**; back on vLLM in 200 s (its own start), healthy, 4 seats.
+  **T14 part B passes on both Sparks.**
 
 ## 2026-12-18 (12:00–12:15, by day) — Mistral 5 Nano: read, then MISTRAL5_PLAN started on spark-2cb5
 
