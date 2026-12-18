@@ -1577,6 +1577,14 @@ test('engine failure explains the REAL error, not a canned MTP guess', () => {
     assert.ok(qwen.includes("'qwen4exp'"), 'names the unknown architecture');
     assert.ok(qwen.includes(llamacpp.PINNED_BUILD), 'names the build that is too old');
     assert.ok(!/MTP/.test(qwen), 'does not blame MTP for an architecture problem');
+    // Qwen4's GGUF on b12774 (night n° 38): it fails on the tokenizer first, and its last two lines name only the path.
+    const tok = llamacpp.explainEngineFailure([
+        "0.00.299.548 E llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'",
+        '0.00.299.554 E llama_model_load_from_file_impl: failed to load model',
+        "0.00.415.892 E cmn  common_init_: failed to load model 'C:/m/sha256-daea797e'",
+        "0.00.415.894 E srv    load_model: failed to load model, 'C:/m/sha256-daea797e'",
+    ]);
+    assert.equal(tok, `This model's tokenizer ('qwen4') is newer than the farm's llama.cpp build (${llamacpp.PINNED_BUILD}) — it needs a farm update with a newer pin. Until then, pick a different model.`);
     // The MTP case still gets its targeted explanation.
     const mtp = llamacpp.explainEngineFailure(["E model doesn't contain MTP layers"]);
     assert.ok(/MTP/.test(mtp) && /turn MTP off/.test(mtp));

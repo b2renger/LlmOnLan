@@ -46,8 +46,13 @@ const { downloadGguf, ggufPathFor } = require('./ollama');
 // vectors the same as b12377's (cosine >= 0.99998, the same rankings), so a laptop's index stays valid. The next bump runs
 // docs/spike/runs/embed_compare.mjs and llamacpp_engine_check.mjs again (llama.cpp #33280 touches Sentence Transformers models). A farm that
 // updates downloads it once: Document search then starts late, after the farm is public.
-const PINNED_BUILD = 'b12774';
-const CUDA_TAG = 'cuda-13.5';   // sm_120/Blackwell needs CUDA >= 12.8; 13.5 covers 40-series too (b12774 ships 12.4 and 13.5 only)
+// b13368 (v1.2.0, 2026-12-16) since 2026-12-18 (night n° 38; plans *1. Now* item 8, the owner 2026-12-16: "we should
+// update llamacpp then"): it serves Qwen4 (ggml-org/llama.cpp#33626; b12774 refuses its GGUF, "unknown pre-tokenizer
+// type: 'qwen4'"). Checked the same way (DEVLOG 2026-12-18): the 23 flags and `draft-mtp` in its --help; the default
+// Qwen3.8 27B ready, /metrics and the MTP line as before; Document search's vectors the same as b12774's (worst cosine
+// 1.0000000, the same rankings); litellm-cancel.js PASS on all 8 paths; Ollama's Qwen4 GGUF chats and calls a tool.
+const PINNED_BUILD = 'b13368';
+const CUDA_TAG = 'cuda-13.5';   // sm_120/Blackwell needs CUDA >= 12.8; 13.5 covers 40-series too (b13368 ships 12.4 and 13.5 only)
 
 const ROOT = path.join(__dirname, '..', '.llamacpp');
 const BIN_DIR = path.join(ROOT, 'bin');
@@ -456,9 +461,11 @@ function explainEngineFailure(lines) {
     // llama.cpp tags error lines with a bare `E` level marker ("0.00.291.396 E
     // llama_model_load: …") — some of them ("out of memory") carry no keyword.
     const errs = (lines || []).filter((l) => /(^|\s)E\s/.test(l) || /error|failed|doesn't contain|unknown/i.test(l));
-    const arch = errs.map((l) => String(l).match(/unknown model architecture: '([^']+)'/)).find(Boolean);
+    // A model newer than the build fails on its architecture, or before that on its tokenizer (Qwen4's GGUF on b12774:
+    // "unknown pre-tokenizer type: 'qwen4'", night n° 38, whose last lines are only "failed to load model '<path>'").
+    const arch = errs.map((l) => String(l).match(/unknown (model architecture|pre-tokenizer type): '([^']+)'/)).find(Boolean);
     if (arch) {
-        return `This model's architecture ('${arch[1]}') is newer than the farm's llama.cpp build (${PINNED_BUILD}) — `
+        return `This model's ${arch[1] === 'model architecture' ? 'architecture' : 'tokenizer'} ('${arch[2]}') is newer than the farm's llama.cpp build (${PINNED_BUILD}) — `
             + 'it needs a farm update with a newer pin. Until then, pick a different model.';
     }
     if (errs.some((l) => /doesn't contain MTP layers/i.test(l))) {

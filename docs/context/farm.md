@@ -26,8 +26,9 @@
     picture to a model flagged blind; LiteLLM 1.106.9 itself passes the picture either way, measured 2026-11-26; the pin is 1.108.19 since 2026-12-01, not re-measured) when its entry says
     `vision`, else when the farm's Ollama says so (`/api/show` `capabilities`, learned before each routing write that
     starts LiteLLM: `up.js` `learnVision`, since 2026-11-26, D-F4), else by its name (`litellm.js` `VISION_MODEL_RX`).
-  - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b12774** (official
-    ggml-org, v1.1.0, Windows zips on CUDA 13.5; b12774 since 2026-12-01 (farm-v0.0.57), b12377 from 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
+  - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b13368** (official
+    ggml-org, v1.2.0, Windows zips on CUDA 13.5; on `main` since 2026-12-18, night n° 38, unreleased: it serves Qwen4's
+    GGUF, which b12774 refuses; b12774 from 2026-12-01 (farm-v0.0.57), b12377 from 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
     non-streaming cancel fix, ≥ b11803 for Flint, not served by default; it refuses `--mlock`,
     `--mmap`, `--direct-io`, `--tensor-read-lazy` in `extraArgs`) serves ONE
     `.gguf` (`llamacpp.model`, default Unsloth Qwen3.8-27B-UD-IQ2_S) as `llamacpp.alias` (`assistant`).
@@ -41,8 +42,9 @@
     below UD-Q2_K_XL and llama-server then refuses to start). Prebuilts: win-x64 (ggml-org, CUDA) and
     linux-arm64/DGX Spark (our `build-llamacpp-arm64.yml` → the `llamacpp-<build>` prerelease, fetched by
     `assetsFor()`; it runs on a push to `main` that changes `farm/src/llamacpp.js` or the workflow, as a pin bump does, so at a bump run it first on the `night` branch,
-    `gh workflow run build-llamacpp-arm64.yml --ref night`: b12774's first build failed at release time, on a header
-    ggml-cuda now includes, `nvml.h`, 2026-12-01); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
+    `gh workflow run build-llamacpp-arm64.yml --ref night`, with the owner's yes for that run (it publishes a
+    prerelease): b12774's first build failed at release time, on a header ggml-cuda now includes, `nvml.h`, 2026-12-01;
+    b13368's has not run yet, so its tarball is a 404 until it does, and the farm's release waits for it); anywhere else set `llamacpp.binDir`. If it cannot start (no prebuilt, a failed download
     or load) `lol up` **falls back to Ollama for that run with the reason on the panel** instead of exiting;
     a crash mid-run gets one restart, a second within 5 min falls back too. While llama.cpp serves, NO local
     Ollama deployment is routed or advertised — the catalog is standby inventory (and the OCR vision model,
@@ -401,10 +403,10 @@
     `embeddinggemma-2/768/v1`; port 8894, 8 slots of 2048 tokens, ~1.2 GB of GPU memory; its key in `LLAMA_API_KEY`,
     never in the argv; `--no-slots`, `--cache-ram 0`, no prompt log, LLAMA_* variables dropped; it reuses the llama.cpp
     engine's build — llama.cpp >= b11454 — or `llamacpp.binDir`, so **a llama.cpp pin bump reaches every GPU farm,
-    vLLM ones too**: the first boot after it downloads the build (b12774: 227 MB on Windows; the CUDA runtime zip keeps its name and is
-    reused), Document search starts once the
+    vLLM ones too**: the first boot after it downloads the build (b13368: 230 MB on Windows; the CUDA runtime zip keeps its name and its
+    bytes, and is reused), Document search starts once the
     farm is public, and every laptop restarts its Open WebUI once when it comes up; b12377 → b12774 gives the same
-    vectors, cosine >= 0.99998, 2026-12-01; `enabled: 'auto'` = on with an NVIDIA GPU it can run
+    vectors, cosine >= 0.99998, 2026-12-01, and b12774 → b13368 too, worst cosine 1.0000000, 2026-12-18; `enabled: 'auto'` = on with an NVIDIA GPU it can run
     on; started BEFORE the engine sizes its memory when it is on disk, else once the farm is public; vLLM's Automatic
     memory keeps 1.5 GB for it while it is on but not running; Ollama's context verdict is keyed on it; outside the
     seat gate, no seat), and since farm-v0.0.59 (2026-12-04) the **SVG tracer** (`svg.js`, OFF, [SVG_TRACE_PLAN](../plans/SVG_TRACE_PLAN.md):

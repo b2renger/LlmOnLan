@@ -9,6 +9,38 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:20–02:31, night n° 38) — llama.cpp b12774 → b13368, the build that serves Qwen4 (plans *1. Now* item 8)
+
+The owner, 2026-12-16 13:13: *"we should update llamacpp then"*. **b13368** is v1.2.0 (2026-12-16; the release's
+`nightly-tag.txt`), 399 commits after ggml-org/llama.cpp#33626 (*model: qwen4*, merged 2026-12-03; GitHub's compare,
+`behind_by` 0). Its Windows assets keep the names `assetsFor` builds: `llama-b13368-bin-win-cuda-13.5-x64.zip`
+(229,711,961 bytes, sha256 `587ec596…e70e`) and `cudart-llama-bin-win-cuda-13.5-x64.zip`, whose sha256 `c2bf4cc2…9cba`
+is the one farms already hold, so an updating farm downloads only the 230 MB build. Both = GitHub's published digests,
+unpacked in scratch the farm's way; the repo's `farm/.llamacpp` (b12774) and `farm/.models` only read.
+
+- **Flags:** the 23 that `llamacpp.argsFor` (MTP on and off) and `embed.argsFor` pass are all in b13368's `--help`, as
+  in b12774's; `draft-mtp` is still a `--spec-type` value.
+- **The engine** (`llamacpp_engine_check.mjs`, Qwen3.8-27B UD-IQ2_S, the farm's argv): ready in 5.1 s, *bonjour*;
+  `/metrics` lacks only `kv_cache_usage_ratio`, as before; with MTP on this stripped quant it exits with the line
+  `explainEngineFailure` quotes.
+- **Document search** (`embed_compare.mjs`, b12774 against b13368): 10 texts, **worst cosine 1.0000000**, the largest
+  single difference 3.6e-5, the 4 queries rank the 6 documents identically: a laptop's index stays valid. The script
+  printed the last bump's build names as labels; it now says *old* and *new*.
+- **Stop reaches the engine** (`test/litellm-cancel.js`, `LOL_CANCEL_ENGINE=llamacpp`, LiteLLM 1.108.19): **PASS**, 8
+  paths, streams released 15–16 ms after the abort, non-streaming 942–1001 ms, `requests_processing` 0 after each.
+- **Qwen4** (a scratch `qwen4-check.mjs`: the farm's argv plus `--cpu-moe`, so the experts stay in RAM and the live
+  farm keeps the GPU): Ollama's `qwen4:35b-a3b` GGUF (architecture `qwen4exp`, 36 GB, the blob from night n° 34 in
+  this session's scratch folder) ready in 6.1 s, *Paris*, and a `write_note` call with both arguments right. The same
+  file on b12774: *unknown pre-tokenizer type: 'qwen4'*.
+- **Found, fixed:** on b12774 that failure's last two lines are *failed to load model '<path>'*, which is all the panel
+  quoted. `explainEngineFailure` now reads *unknown pre-tokenizer type* as it reads *unknown model architecture*:
+  *This model's tokenizer ('qwen4') is newer than the farm's llama.cpp build …* (test: the run's own four lines).
+- **The URLs a farm fetches:** both Windows files answer 200; the Spark's `llamacpp-b13368` tarball is a **404**: the
+  arm64 workflow runs on a push to `main` or by hand, and publishes a prerelease. Not run tonight: the owner's yes of
+  2026-11-14 was for that run. The farm's next tag waits for it (plans item 8, farm.md).
+
+Farm **338 passed** on Node 26 and on Electron's Node; the GPU back at 57.5 GB after each run; the live farm untouched.
+
 ## 2026-12-18 (02:10–02:15, night n° 38) — Proof with the coding agent is for the model, not its fine-tunes (PROVEN_NAMES_PLAN)
 
 Review 2026-12-16 M2, built as written on the owner's yes (DECISIONS, 2026-12-16 question 4). `provenOf` gave a

@@ -1,4 +1,4 @@
-// A llama.cpp bump's check for Document search (night n° 23, 2026-12-01; run for b12377 -> b12774, DEVLOG of that date):
+// A llama.cpp bump's check for Document search (night n° 23, 2026-12-01; run for b12377 -> b12774 and b12774 -> b13368, DEVLOG of those dates):
 // do two builds give the same vectors? A laptop's index keeps the old ones, and embed.js checkContract counts only the
 // 768 numbers, so this is what says the index stays valid. Ports 18994/18995 (free them first).
 // The farm's own flags (embed.argsFor), the model read in place, two scratch ports. Prints per text the cosine
@@ -49,10 +49,10 @@ const cos = (a, b) => { let d = 0, na = 0, nb = 0; for (let i = 0; i < a.length;
 const a = start(oldBin, 18994), b = start(newBin, 18995);
 try {
   const [ra, rb] = await Promise.all([ready(a), ready(b)]);
-  if (!ra || !rb) { console.log('not ready', ra, rb, '\n--- b12377\n' + a.tail(), '\n--- b12774\n' + b.tail()); process.exitCode = 1; }
+  if (!ra || !rb) { console.log('not ready', ra, rb, '\n--- old\n' + a.tail(), '\n--- new\n' + b.tail()); process.exitCode = 1; }
   else {
     const t0 = Date.now(); const va = await vecs(a); const t1 = Date.now(); const vb = await vecs(b); const t2 = Date.now();
-    console.log(`dims ${va[0].length} / ${vb[0].length}; ${texts.length} texts in ${t1 - t0} ms (b12377), ${t2 - t1} ms (b12774)`);
+    console.log(`dims ${va[0].length} / ${vb[0].length}; ${texts.length} texts in ${t1 - t0} ms (old), ${t2 - t1} ms (new)`);
     let worst = 1;
     va.forEach((x, i) => {
       const c = cos(x, vb[i]); worst = Math.min(worst, c);
@@ -62,8 +62,8 @@ try {
     // Does the ranking of documents for each query stay the same?
     const q = [0, 1, 2, 3], d = [4, 5, 6, 7, 8, 9];
     const rank = (v) => q.map((qi) => d.slice().sort((x, y) => cos(v[qi], v[y]) - cos(v[qi], v[x])).join(','));
-    console.log('rankings b12377', rank(va).join(' | '));
-    console.log('rankings b12774', rank(vb).join(' | '));
+    console.log('rankings old', rank(va).join(' | '));
+    console.log('rankings new', rank(vb).join(' | '));
     console.log('worst cosine', worst.toFixed(7));
   }
 } finally {
