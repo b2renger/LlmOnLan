@@ -26,6 +26,8 @@ it went to). A note with no answer is still open.
   reached the farm's :4000 and never its :41997 in 30 s: the farm is not in the client's list (not a Local Network
   refusal, which would read *not responding*). Fixed in `main` (`6843524`): the client always polls the farm Open WebUI
   is pointed at. Not released yet: a client tag, on the owner's go.
+  → 2026-12-18 (night n° 38): still on `main`, unchanged (the client's freeze line from `6843524` is empty); HUMAN_TESTS
+  T13 part B is the one-minute check on the Mac once v0.2.30 is out.
 - 2026-12-16 evening, **the owner's own use**, PRO 6000 (farm-v0.0.64, Basalt, Qwen4, 64k a person): Qwen4 works well;
   images cannot be analysed in Open WebUI; PDFs work. Asked to export a conversation on two PDFs to PDF, the model wrote
   the summary into Open WebUI's `write_note` tool, which answered *"Error: Tool call arguments could not be parsed. The
