@@ -2819,7 +2819,8 @@ not warm it), the second is the row (a server warmed by the first; below).
   (`--natural` or not), each run with new text (a random nonce: no cache hit). So the first-token times above are a
   warmed server's; a farm just started is slower for its first minutes. Why it warms is not known (the experts the
   text touches, Windows' residency of GPU memory: neither checked). Not the gate (the same direct), not `--cache-ram`
-  (a fresh server with and without it: 0.64 s then 0.38 s on repetitive text).
+  (a fresh server with and without it: 0.64 s then 0.38 s on repetitive text). Files: `results/n38-qwen4-lcpp-direct-*`,
+  `results/n38-bisect-*`.
 - **Only 24.5 GB of the card for a 36 GB file:** with `--fit off` the same (+23.1 GB), and prompts at 6,190 tok/s, so
   nothing was moved to the processor; llama.cpp ignores the MTP block's tensors with MTP off (30 *unused tensor*
   lines). Where the other ~11 GB of the file goes was not found (the farm's log keeps none of llama.cpp's buffer lines).

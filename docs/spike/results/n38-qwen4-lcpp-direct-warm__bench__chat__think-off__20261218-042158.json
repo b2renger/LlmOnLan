@@ -1,0 +1,180 @@
+{
+ "kind": "bench",
+ "label": "n38-qwen4-lcpp-direct-warm",
+ "profile": "chat",
+ "profile_params": {
+  "prompt_tokens": 4000,
+  "prefix_tokens": 0,
+  "max_tokens": 512,
+  "tools": false
+ },
+ "thinking": "off",
+ "natural": false,
+ "model": "assistant",
+ "base_url": "http://127.0.0.1:18192/v1",
+ "server": {
+  "models": [
+   {
+    "id": "assistant",
+    "max_model_len": null,
+    "owned_by": "llamacpp",
+    "root": null
+   }
+  ],
+  "llamacpp": {
+   "build_info": "b13368-7b923e60a",
+   "total_slots": 8,
+   "n_ctx": 131072,
+   "model_path": "C:/Users/ateliernum/AppData/Local/Temp/claude/bbadc7d622caa5ae/2293c17f-df33-4d3c-b08d-1ee9ddc9f066/scratchpad/qwen4/qwen4-35b-a3b-q4_K_M.gguf"
+  }
+ },
+ "host": {
+  "hostname": "AN-A6000PRO",
+  "machine": "AMD64",
+  "system": "Windows",
+  "release": "11",
+  "python": "3.12.10"
+ },
+ "notes": "",
+ "started": "2026-12-18T04:21:58.341439",
+ "tokenizer_calibration": {
+  "prose_tpw": 1.0870431893687709,
+  "code_tpl": 7.703333333333333,
+  "json_tpc": 0.2584635416666667,
+  "source": "server /tokenize"
+ },
+ "criteria": {
+  "ttft_p95_max_s": 5.0,
+  "min_decode_tps": 15.0
+ },
+ "args": {
+  "cmd": "bench",
+  "base_url": "http://127.0.0.1:18192/v1",
+  "model": "assistant",
+  "uds": null,
+  "label": "n38-qwen4-lcpp-direct-warm",
+  "thinking": "off",
+  "template_kwargs": null,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "top_k": null,
+  "timeout": 1200.0,
+  "out_dir": "C:\\Users\\ateliernum\\Documents\\code\\LlmOnLan\\docs\\spike\\results",
+  "notes": "",
+  "profile": "chat",
+  "levels": "1,2",
+  "extend": "",
+  "rounds": 2,
+  "stagger": 3.0,
+  "jitter": 0.2,
+  "natural": false,
+  "prompt_tokens": null,
+  "prefix_tokens": null,
+  "max_tokens": null,
+  "ttft_p95_max": 5.0,
+  "min_tps": 15.0,
+  "abort_ttft": 90.0,
+  "abort_tps": 3.0,
+  "warmup": true,
+  "warmup_burst": 4,
+  "cold_max_tokens": 8,
+  "append": false,
+  "save_requests": false
+ },
+ "levels": [
+  {
+   "concurrency": 1,
+   "requests": 2,
+   "errors": 0,
+   "wall_s": 13.83,
+   "ttft_p50": 3.946,
+   "ttft_p95": 4.023,
+   "ttft_max": 4.031,
+   "decode_tps_median": 186.5,
+   "decode_tps_p10": 182.43,
+   "decode_tps_min": 181.41,
+   "e2e_p50": 6.91,
+   "e2e_p95": 7.03,
+   "completion_tokens": 1108,
+   "completion_tokens_mean": 554.0,
+   "prompt_tokens_mean": 4029,
+   "agg_tps_wall": 80.1,
+   "agg_tps_steady": 113.2,
+   "steady_window_s": 9.8,
+   "agg_tps": 113.2,
+   "ttft_p50_steady": 3.86,
+   "ttft_p95_steady": 3.86,
+   "decode_tps_p10_steady": 181.41,
+   "ttft_p95_round0": 4.031,
+   "pass_steady": true,
+   "pass_p10": true,
+   "pass_median": true,
+   "gpu": {
+    "vram_used_mib_max": 73261.0,
+    "gpu_util_mean": 42.4,
+    "power_w_mean": 175.5
+   },
+   "server_metrics": {
+    "gauges_max": {
+     "llamacpp:requests_processing": 1.0,
+     "llamacpp:requests_deferred": 0.0,
+     "llamacpp:n_busy_slots_per_decode": 1.6258
+    },
+    "counters_delta": {
+     "llamacpp:prompt_tokens_total": 8058.0,
+     "llamacpp:spec_decode_num_draft_tokens_total": 0.0,
+     "llamacpp:spec_decode_num_accepted_tokens_total": 0.0
+    }
+   }
+  },
+  {
+   "concurrency": 2,
+   "requests": 4,
+   "errors": 0,
+   "wall_s": 23.19,
+   "ttft_p50": 4.751,
+   "ttft_p95": 6.506,
+   "ttft_max": 6.629,
+   "decode_tps_median": 111.12,
+   "decode_tps_p10": 67.68,
+   "decode_tps_min": 65.0,
+   "e2e_p50": 9.63,
+   "e2e_p95": 14.1,
+   "completion_tokens": 2017,
+   "completion_tokens_mean": 504.2,
+   "prompt_tokens_mean": 4022,
+   "agg_tps_wall": 87.0,
+   "agg_tps_steady": 134.7,
+   "steady_window_s": 13.5,
+   "agg_tps": 134.7,
+   "ttft_p50_steady": 3.643,
+   "ttft_p95_steady": 3.688,
+   "decode_tps_p10_steady": 74.44,
+   "ttft_p95_round0": 6.588,
+   "pass_steady": true,
+   "pass_p10": false,
+   "pass_median": false,
+   "gpu": {
+    "vram_used_mib_max": 73263.0,
+    "gpu_util_mean": 40.2,
+    "power_w_mean": 190.9
+   },
+   "server_metrics": {
+    "gauges_max": {
+     "llamacpp:requests_processing": 2.0,
+     "llamacpp:requests_deferred": 0.0,
+     "llamacpp:n_busy_slots_per_decode": 1.5392
+    },
+    "counters_delta": {
+     "llamacpp:prompt_tokens_total": 16088.0,
+     "llamacpp:spec_decode_num_draft_tokens_total": 0.0,
+     "llamacpp:spec_decode_num_accepted_tokens_total": 0.0
+    }
+   }
+  }
+ ],
+ "finished": "2026-12-18T04:22:40.361044",
+ "people_latency_bounded_p10": 1,
+ "people_latency_bounded_median": 1,
+ "people_latency_bounded_steady": 2
+}

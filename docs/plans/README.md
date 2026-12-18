@@ -67,7 +67,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    Open WebUI's menu again. **S**. Farm. **Built by day 2026-12-14 (n° 33); released in farm-v0.0.64, 2026-12-16.**
 3. **Client v0.2.29: released 2026-12-17 09:36** (the owner's go; T13 runs on the release).
    **Due now, the tag is out** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
-   [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`), with the preload's
+   [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`: `git apply --check`
+   clean, 2026-12-18 night n° 38), with the preload's
    comment (L2) and the Project panel's listeners (L4); then a test build for the client after v0.2.29.
    **Also then** (found night n° 38, the harness's `--real-farm` run, a reproduced bug): a Preview sketch's syntax
    error is said without its line (*"Unexpected token '.'"*; `graph/parts/preview.mjs` adds *(line N)* only when the
