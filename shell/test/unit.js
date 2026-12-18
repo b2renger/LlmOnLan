@@ -495,6 +495,25 @@ test('Open WebUI loaded with no farm: one reload once that farm answers, and non
     assert.equal(sh.reloads, 0, 'Open WebUI restarted in between: its new page loads by itself');
 });
 
+test('the rehearsal\'s cleanup removes a junction, never what it points to (review 2026-12-16 L3)', () => {
+    const os = require('os');
+    const { removeTree } = require('./rehearsal/remove-tree.js');
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-unit-rmtree-'));
+    try {
+        // As the rehearsal: the released sidecar outside the folder, a client's userData/sidecar a junction to it.
+        const sidecar = path.join(base, 'sidecar'); fs.mkdirSync(path.join(sidecar, 'python'), { recursive: true });
+        fs.writeFileSync(path.join(sidecar, 'launcher.py'), 'x'); fs.writeFileSync(path.join(sidecar, 'python', 'python.exe'), 'x');
+        const root = path.join(base, 'lol-rehearsal-x'); const ud = path.join(root, 'client0', 'userData');
+        fs.mkdirSync(ud, { recursive: true }); fs.writeFileSync(path.join(root, 'client0', 'owui.log'), 'x');
+        fs.symlinkSync(sidecar, path.join(ud, 'sidecar'), 'junction');
+        assert.ok(fs.lstatSync(path.join(ud, 'sidecar')).isSymbolicLink(), 'Node reports the junction as a link');
+        const ro = path.join(root, 'read-only.txt'); fs.writeFileSync(ro, 'x'); fs.chmodSync(ro, 0o444);
+        removeTree(root);
+        assert.ok(!fs.existsSync(root), 'the rehearsal\'s folder is gone');
+        assert.ok(fs.existsSync(path.join(sidecar, 'launcher.py')) && fs.existsSync(path.join(sidecar, 'python', 'python.exe')), 'the sidecar is whole');
+    } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
 (async () => {
     for (const { name, fn } of tests) {
         try { await fn(); console.log(`  ok  ${name}`); passed++; }

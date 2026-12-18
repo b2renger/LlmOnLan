@@ -3,8 +3,9 @@
 // first starts, a Wi-Fi that loses one farm for a while. Reports, per client: farm moves, every Open WebUI state, whether
 // it ever said "keeps exiting", the time to Open WebUI ready and to a first answered chat.
 //
-//   node test/rehearsal/run.js [--clients 2] [--minutes 6] [--outage 20/40]     (from shell/, after npm run build)
+//   node test/rehearsal/run.js [--clients 2] [--minutes 6] [--outage 20/40] [--keep]     (from shell/, after npm run build)
 //
+// A run that found nothing removes its folder in %TEMP% (review 2026-12-16 L3: about 0.6 GB); --keep, or a finding, keeps it.
 // Sealed on 127.0.0.1: the farms' beacons are OFF; a relay here reads each farm's /lol/self and sends it to each client by
 // UDP unicast to 127.0.0.1 on the client's own rehearsal port (LOL_FED_PORT 42101+, group 239.255.43.99, never the
 // office's 239.255.43.10:41998); the relayed snapshot points the client's polls at a lossy proxy here, so an outage
@@ -31,6 +32,7 @@ const http = require('http');
 const net = require('net');
 const dgram = require('dgram');
 const { spawn, execFileSync, spawnSync } = require('child_process');
+const { removeTree } = require('./remove-tree.js');
 
 const SHELL = path.join(__dirname, '..', '..');
 const REPO = path.join(SHELL, '..');
@@ -463,7 +465,16 @@ async function main() {
     fs.writeFileSync(out, JSON.stringify(report, null, 1));
     console.log(JSON.stringify({ bursts: bursts.map((b) => ({ round: b.round, mode: b.mode, people: b.people, ...b.summary })), firstStartRecords: report.firstStartRecords }, null, 1));
     console.log(JSON.stringify({ sealHeard: heard.length, memoryPeakMiB: Math.max(...memory.map((m) => m.totalMiB)), memoryLast: memory[memory.length - 1], connections: conns, perClient: report.perClient.map((p) => ({ client: p.client, farmMoves: p.farmMoves, keepsExiting: p.keepsExiting, readyS: p.readyS, firstChatS: p.firstChatS, chatError: p.chatError, cors: p.owuiSignIn && p.owuiSignIn.cors })) }, null, 1));
-    log('report:', out, '· scratch:', ROOT);
+    log('report:', out);
+    // Review 2026-12-16 L3: a run that found nothing removes its folder (farm B's code with its venv, the clients' data),
+    // never through the clients' junctions to the sidecar (remove-tree.js). A finding (a farm move, "keeps exiting", a
+    // chat that failed, a client never ready, the seal heard) or --keep keeps it, to read its logs.
+    const found = heard.length || report.perClient.some((p) => p.farmMoves || p.keepsExiting || p.chatError || p.readyS == null);
+    if (found || process.argv.includes('--keep')) log('scratch kept:', ROOT);
+    else {
+        try { removeTree(ROOT); log('scratch removed:', ROOT); } catch (e) { log(`scratch not removed (${e.code || e.message}):`, ROOT); }
+        if (!fs.existsSync(path.join(SIDECAR, 'launcher.py'))) { console.error(`the sidecar lost its launcher.py: ${SIDECAR}`); process.exit(1); }
+    }
     process.exit(0);
 }
 

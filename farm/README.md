@@ -2019,6 +2019,7 @@ Measured 2026-10-04:
   released 19.6 s after the abort, 2071 tokens; the other 7 paths stop). PR
   [#29707](https://github.com/ggml-org/llama.cpp/pull/29707) fixed it in b11769. On **b11836**, then the pin
   (2026-10-23, Qwen3.8 UD-IQ2_S), **all 8 paths stop**: streams 17 ms after the abort, non-streaming calls
-  0.95–0.99 s after it, the one beside a stream included; on **b12774**, the pin since 2026-12-01, the farm's cancel
-  test passes the same 8 paths, released 10–992 ms after the abort (DEVLOG 2026-12-01 02:31). The reproduction is in
+  0.95–0.99 s after it, the one beside a stream included; on **b12774**, the pin from 2026-12-01, the farm's cancel
+  test passes the same 8 paths, released 10–992 ms after the abort (DEVLOG 2026-12-01 02:31), and on **b13368**, the pin
+  since 2026-12-18, released 15–1001 ms after it (DEVLOG 2026-12-18). The reproduction is in
   `docs/archive/LLAMACPP_NONSTREAM_CANCEL.md`.
