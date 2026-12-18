@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-18, the chat (11:26).** *"Ok the second spark (59f9) should be good. Yes you can do T14 B over ssh on both
+  spark actually, I can already give you the yes for the switching to basalt"*: T14 part B run by a session on
+  spark-2cb5 and spark-59f9 over SSH, its switch to Basalt and back included (the yes for that run).
 - **2026-12-18, the chat (10:22, 10:28).** *"tag now and test via ssh"*: farm-v0.0.67 tagged before T14 part C, and
   tested on spark-2cb5 over SSH (the yes for that run: the Spark's Farm app updated and restarted, 0 clients). *"ok
   spark-59f9 should be configured aswell"*: its config entry written; its key refused (its side to check).

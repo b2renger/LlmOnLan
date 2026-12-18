@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (11:26–11:36, by day) — T14 part B on both Sparks over SSH: spark-59f9 updated, Basalt's setup started on both
+
+The owner, 11:26: T14 part B on both Sparks, the switch to Basalt included (DECISIONS).
+- **spark-59f9:** SSH works now (`ssh spark-59f9`). It ran farm-v0.0.63 with vLLM (Qwen3.6 NVFP4, 4 seats), 0 clients.
+  Updated as spark-2cb5 was: the 0.0.67 AppImage (digest = GitHub's), SIGTERM to the old app (gone in 8 s, its log
+  *Stopping vLLM … vLLM stopped … Farm stopped*, no vLLM left), 0.0.67 started as `lol-farm-app-0067` with the session
+  read from the running AppImage (`DISPLAY=:1`). Back at 11:29 on vLLM, *vLLM is ready* a few minutes later.
+- **Set up Basalt** through the panel's own route (`POST /lol/admin/basalt-setup`, the Farm app's admin token read on
+  the Spark, never printed): spark-2cb5 at 11:28:33, spark-59f9 at 11:29:07. On each: Basalt v0.8.0's release
+  (93 MB) and its Python packages in under a minute, then the 4-bit Qwen4 pack (34 GB) at about **5 MB/s each** (the
+  two share the school's line): ~95–105 min. The farms keep serving meanwhile.
+- A watcher from the PRO 6000 runs the rest when each setup ends: Serve with Basalt (`POST /lol/admin/backend
+  {engine: external}`, only with 0 clients), a French chat, a picture (a red|blue PNG made in the script), a 300-word
+  answer for the speed, then the farm's own engine again (2cb5: Ollama, 59f9: vLLM).
+
 ## 2026-12-18 (10:22–10:42, by day) — Release Farm app farm-v0.0.67, tested on spark-2cb5 over SSH
 
 The owner, 10:22: *"tag now and test via ssh"* (before T14 part C, which the owner's *"2, yes"* had put first).
