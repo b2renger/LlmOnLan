@@ -97,7 +97,8 @@ The old HUMAN_TESTS held 168 tests and 41 ★ never run by a person; the owner's
    unpacked app from a scratch profile over CDP: the welcome screen alone, its words against the installer's model, the
    Electron it pins, nothing started before its button, and its Check for updates (J20 step 3, N4); passed 2026-12-05).
    Left, each a download (the owner's yes): the Python swap served locally, LiteLLM's pip (J18), the first boot after a
-   pin bump (J23); the wizard's phases (N1) and a set-up app's drawer (J20) need a machine that is no farm.
+   pin bump (J23; its boot path run on b13368 with the zips already on disk, 2026-12-18 night n° 38: the farm serves
+   first, Document search unpacks the new build and comes up; the download itself not run); the wizard's phases (N1) and a set-up app's drawer (J20) need a machine that is no farm.
 5. **vLLM on a trial root (M). Started 2026-12-05** beside production (Gemma 4 12B, a 3 GiB pool): Apply's dry runs,
    a change without restart and one with, Stop and Start through the API (J3, J17 but Update and Use this), the panel
    photographed serving (`docs/reviews/shots-2026-12-05/`). With the whole card the same night (the Farm app

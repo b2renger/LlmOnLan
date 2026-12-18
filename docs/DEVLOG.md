@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-18 (02:29–02:32, night n° 38) — b13368's first boot on a farm (J23's path, TEST_AUTOMATION step 4)
+
+As night n° 23 did for b12774: a copy of `farm/` (code and `node_modules`) in scratch, so its `.llamacpp` and `.models`
+are its own; in its `.models`, hard links to the embedding model and to the two zips downloaded and checked tonight
+(so the boot downloads nothing, as on a farm whose zips are on disk); the fake Ollama on 11500; the skill's scratch
+ports, Document search on 8996 (the live farm holds 8894), beacon off, LiteLLM from the repo's venv.
+
+- `lol up` (02:30:08): the gate listed its model first; then *Document search: preparing embeddinggemma-2 on
+  llama-server … a first start downloads llama.cpp and the model*, the build unpacked from the zips in place (no
+  fetch line), `.llamacpp/.installed-build` **b13368**, *Document search up (embeddinggemma-2, 768 numbers per text)*,
+  all before 02:31:53. `/lol/self` advertised `embeddinggemma-2/768/v1`; `/v1/embeddings` with its key gave 768
+  numbers, without it 401.
+- `lol down` stopped LiteLLM and Document search; the fake Ollama stopped by its PID, checked first; nothing of the run
+  listens.
+
+Not run: the download itself (230 MB from GitHub, checked by digest above), and the Spark's.
+
 ## 2026-12-18 (02:20–02:28, night n° 38) — llama.cpp b12774 → b13368, the build that serves Qwen4 (plans *1. Now* item 8)
 
 The owner, 2026-12-16 13:13: *"we should update llamacpp then"*. **b13368** is v1.2.0 (2026-12-16; the release's
