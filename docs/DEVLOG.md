@@ -9,6 +9,44 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (17:55–20:57, by day and evening) — The coding lab starts: Nano and Glimmer on llama.cpp, Basalt v0.10.0, two new benches
+
+The owner's asks of the day are in DECISIONS (17:55 Unsloth's Nano GGUF on llama.cpp; 19:44 Muse Glimmer 1.5; 20:04 a
+near-frontier model for a coding lab beside classes of 30; 20:15 the mandate until 2026-12-20 14:00). Plan:
+[CODING_LAB_PLAN](plans/CODING_LAB_PLAN.md). Numbers go to RESULTS when the three models' runs are whole.
+
+- **The PRO 6000's farm closed 19:26:13** by its window (read just before: 0.0.65, Basalt Qwen4 MXFP8, 524,288, 48
+  seats, 0 clients, five plugins healthy, 50.0 GB; `m5scripts/self-before.json` in the scratch): the weekend rule. It
+  stays closed for the run.
+- **Mistral 5 Nano on llama.cpp b13507** (Windows CUDA 13.5 zip, sha256 = the release's; Unsloth's `UD-Q4_K_XL` at
+  revision `230bd636`, `mmproj-BF16`, the MTP drafter, sha256 = the Hub's; 16 slots, 262,144 unified): French, the
+  tool call and both pictures right; the gate's 28 **28/28 at low (28 s) and high (46 s)**; one person **145 tok/s**
+  (first token 0.94 s), 2 → 123, 4 → 75, 8 → 42, 16 → 21 each (325 in all), 4 people by the rule (first-round first
+  token); the agent **44/45**, median 20.3 s. **MTP slows it** (`--spec-type draft-mtp -md`): 69 tok/s for one, 6 each
+  at 16; 38 % of drafts kept at both draft lengths tried (3 and 2).
+- **Basalt v0.10.0** (released 16:37 UTC, after the day's check: Muse Glimmer 1.5, faster Nano). Windows zip, sha256 =
+  the release's, the `.venv` copied from v0.9.0's (`pyproject` pins unchanged), `doctor`: no problems. **Nano on it**
+  (the same pack, 16 slots × 262,144): 28/28 twice (18 s, 42 s); one person **249 tok/s** (first token 0.27 s), 16 →
+  38 each, **578 in all**, 16 people by the rule; the agent **44/45**, median 12.5 s. v0.9.0 last night: 255, 545, 44/45
+  at 12.4 s: the same within a run's noise.
+- **Muse Glimmer 1.5 on llama.cpp b13507** (Unsloth's `UD-Q4_K_XL` at `2f2d818a`, 15.7 GB, `mmproj` BF16, the DFlash 2
+  drafter; Meta's sampling): French, the tool call and both pictures right; **28/28 twice** (31 s, 88 s); one person
+  **84 tok/s**, 16 → 21 each (341 in all), 4 by the rule; the agent **44/45**, median 26.6 s. **Its drafter helps**
+  (`--spec-type draft-dflash2 -md`): 133 tok/s for one on the bench's prompts, 172–179 on short ones.
+- **Found: LOL Vibe's agent never runs its code.** Its tools in tonight's runs: skill, glob, read, grep, edit, write,
+  todo_write (client.md: *no shell*). Claude Code runs the tests it writes. A comparison of models through the two
+  tools compares the tools as much; the lab needs both measures.
+- **A script fault of mine:** a setting named `TEMP` in the Spark's job took Windows' temp folder as the sampling
+  temperature, so Nano's gate and speed steps on spark-2cb5 failed at once (the other steps ran); renamed, rerun queued.
+- **Built:** the Blender bench ([docs/spike/blender](spike/blender/README.md): Blender Lab's MCP server from the
+  client's wheel, its add-on 1.0.3 in `blender --background --factory-startup`, 11 tasks checked in Blender; selftest
+  11/11; a smoke run on Nano on the Spark: 2/2) and the lab tier ([LAB_TIER](spike/ide/LAB_TIER.md): `t27`–`t32`,
+  hidden tests, selftest 6/6), plus `ide/cc-run.js` (Claude Code headless on the same tasks, on Claude or on a local
+  Anthropic-compatible server).
+- **Running at 20:57:** Qwen4 then Nano then Glimmer on Basalt v0.10.0 on the PRO 6000 (64 slots); Nano then Qwen4 on
+  spark-2cb5 (its Nano 0.9.0 unit stopped for it, started again by the job); Glimmer's pack downloading to spark-59f9;
+  DeepSeek-V4.1-Flash's 260 GB pack to `F:\lol-coding-lab` (MIT; about 03:30).
+
 ## 2026-12-19 (04:24–04:41, night n° 39) — Mistral 5 Nano in French and over a long text (spark-2cb5, through its farm)
 
 MISTRAL5_PLAN's measurement, the two rows Qwen4 had and Nano lacked (RESULTS):
