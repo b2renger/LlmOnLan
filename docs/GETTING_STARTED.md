@@ -177,7 +177,7 @@ The banner also prints the **admin panel** URL — `http://<box-ip>:41997/lol/ad
 **token** (regenerated each run; set a fixed one with `"admin": { "token": "…" }` in `lol.config.json`).
 From any browser on the LAN, that panel is where the farm is run: a **preset** for the session, which
 **engine** serves (Ollama, llama.cpp or vLLM, which the panel installs and starts itself) and which model it
-loads, the **name users see**, **how many people** it serves at once, the **context window**, the farm
+loads, the **name chats use**, **how many people** it serves at once, the **context window**, the farm
 **password**, the **Ollama catalog** (download / offer / delete), the folder that holds the models (**Model
 storage**), the **plugins** (web search, OCR, document search, voice, speech to text, Classify, the message bus),
 and who is **connected** right now. **Plan capacity ↗** (open without the token, at `/lol/capacity`) says which hardware and model serve how
