@@ -294,6 +294,12 @@ async def main():
     finally:
         if proc:
             proc.terminate()
+        elif a.live_port:
+            # Leave the person's Blender as a new one opens: the start-up scene, nothing unsaved (so the next run may start).
+            try:
+                in_blender("import bpy\nbpy.ops.wm.read_homefile(use_factory_startup=True)\nresult = {}")
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":
