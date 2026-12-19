@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (03:06–03:14, night n° 39) — The class rehearsal
+
+`REH_SIDECAR=<v0.2.30's sidecar> node test/rehearsal/run.js --clients 2 --minutes 3` (from `shell/`, after tonight's
+build; it started its own Ollama on 11500 and removed it): per client **0 farm moves, no *keeps exiting***, ready at
+**31.2 and 16.2 s**, first chats at **19.8 and 17.3 s**, CORS foreign refused and own allowed, **`sealHeard` 0**; its
+folder removed after the clean run. 457 s in all. Night n° 38: ready 44.2 and 31.0 s, first chats 33.3 and 31.9 s.
+Report: `docs/spike/results/rehearsal-2026-12-190214-2c.json`.
+
 ## 2026-12-19 (02:29–02:58, night n° 39) — The two test builds, 0.2.30+n39 and 0.0.67+n39: the real-farm set and two release checks pass
 
 - **The scratch farm** (`d1219/rc`, the skill `lol-scratch-farm`): the harness's slot-0 ports (gate 4009, `/lol/self`
