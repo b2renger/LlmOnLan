@@ -2910,6 +2910,18 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   Spark's IPv4 (10.10.16.218): with the name `spark-2cb5`, which also resolves to IPv6, the agent's runtime failed every
   task in 1.4 s without falling back to IPv4 (a client uses the farm's IPv4 from its beacon; DEVLOG).
   Files: `results/n39-mistral5-nano-basalt090-spark-gate*`.
+- **On the RTX PRO 6000, Basalt v0.9.0 windows-x64** (MISTRAL5_PLAN step 4; 2026-12-19 03:49–04:07, the card to
+  itself: the Farm app closed by the night rule, 0 clients; the same pack copied from the Spark, sha256 checked; 16
+  slots × 262,144, MTP on, direct on loopback). Basalt placed each expert's home in page-locked RAM (47.7 GB) and the
+  dense part on the card (4.3 GB), copies of experts filling the card beside (55–59 GB used in all). **One person 243–267
+  tok/s**, first token 0.07–0.59 s; French, `write_note` and both pictures right (0.7 s each). The gate's 28: **28/28 at
+  low (17 s)** and **at high (40 s)**. `bench --profile chat` (~4k-token prompts, effort low): 1 → **255 tok/s** (first
+  token 0.28 s), 2 → 177 each, 4 → 102 (376 in all), 8 → 62 (448), **16 → 34 each (545 in all, first token p95 3.2 s):
+  16 people pass**, every slot given; past the slots (48, 64) requests queue and fail the rule. Against the farm's Qwen4
+  MXFP8 on the same card (night n° 35: one person 435 tok/s, 48 seats): about 0.6× its speed for one person. **The
+  coding agent's 5 × 9: 44/45** (t5-tdd once: its tests failed an assertion), median **12.4 s** a task (t1 6.6, t2 22.9,
+  t3 12.4, t4 12.6, t5 12.4), 330 tool calls, none failed (the Spark: 45/45 at 48 s; Qwen4 on Ollama here: 43/45 at 27 s).
+  Files: `results/n39-mistral5-nano-basalt090-pro6000*`.
 - Files: `results/n38-mistral5-nano-basalt-pr3023-spark__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,

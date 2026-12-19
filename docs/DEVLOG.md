@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (03:46–04:09, night n° 39) — Mistral 5 Nano on the RTX PRO 6000 (MISTRAL5_PLAN step 4): Basalt v0.9.0, the Farm app closed 20 min
+
+- **The model here:** the pack copied from spark-2cb5 by `scp` (02:22–03:46, ~12 MB/s on this PC's 100 Mbps link),
+  59,214,119,810 bytes, sha256 `f7c3ce6b…4523` = the Spark's. Basalt v0.9.0 windows-x64 (sha256 = its `release.json`),
+  its `.venv` from the farm's Python 3.12.10 at `pyproject.toml`'s pins; `basalt doctor`: the RTX PRO 6000 (12.0),
+  cuBLAS 13.4, *"no problems found"*.
+- **The farm people use:** 03:48:13 read (0.0.65, Basalt Qwen4 MXFP8, 524,288, 48 seats, **0 clients**, five plugins
+  healthy, 50.4 GB); **closed by its window 03:48:24** (gone in 11 s, the GPU 1.4 GB); started again through Explorer
+  04:07:13, healthy 04:08:13; 04:09:20 the same as before (0.0.65, the same model, 524,288, 48 seats, the five plugins
+  healthy, 50.1 GB). Saturday, the night rule (start and stop only).
+- **The test** (`d1219/basalt090win/serve-nano.sh`: loopback 18311, its own key file, 16 slots × 262,144, pictures on,
+  `--vram-reserve-mib 4096`): healthy in ~48 s; Basalt put each expert's home in page-locked RAM (47.7 GB) and copies on
+  the card. One person **243–267 tok/s**; the gate's 28 **28/28** at low (17 s) and high (40 s); 16 at once **34 each,
+  545 in all, all passing**; the coding agent **44/45**, median **12.4 s** a task. RESULTS.
+- Stopped by TaskStop at 04:06; one `basalt.exe` was still listed for a few seconds, gone by the next look (only
+  TIME_WAIT sockets on 18311). No process of the test left.
+
 ## 2026-12-19 (03:06–03:14, night n° 39) — The class rehearsal
 
 `REH_SIDECAR=<v0.2.30's sidecar> node test/rehearsal/run.js --clients 2 --minutes 3` (from `shell/`, after tonight's

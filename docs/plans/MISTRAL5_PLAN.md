@@ -16,13 +16,12 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 
 ## Steps
 
-**Where it stands (2026-12-19 02:14):** steps 1 and 2 done on spark-2cb5 (28/28 at low and high effort, the picture
-and a tool call right, one person 21.6 tok/s, **the coding agent 45/45**: RESULTS). Step 3: **Basalt v0.9.0 runs Nano**
-(released 2026-12-18; TOOL_UPDATES_2026-12-19), and since 02:12 spark-2cb5's farm serves it from that release (the pack
-converted on the Spark loads as it is; pictures with no patch; started by hand, 4 slots, the farm at 1 seat):
-**48–52 tok/s for one person** (the PR build 27–35, llama.cpp 21.6). spark-59f9's serves Qwen4 on Basalt. Still to
-run on v0.9.0's Nano: the gate's 28, the agent's 5 × 9, speed at 1/2/4 people. Step 4 has its engines (Basalt v0.9.0
-windows-x64, llama.cpp b13467+), waiting for the model on this PC and a night. DEVLOG 2026-12-18, 2026-12-19.
+**Where it stands (2026-12-19 04:09):** steps 1–4 done. **On spark-2cb5** (Basalt v0.9.0 since 02:12, through its
+farm): 28/28 at low and high, one person 48.7 tok/s, four 22.6 each, **the coding agent 45/45** (48 s a task); its farm
+serves it to the owner (1 seat). **On the RTX PRO 6000** (Basalt v0.9.0 windows-x64, the Farm app closed 03:48–04:08):
+28/28 at both efforts, **one person 255 tok/s, 16 at once 34 each (545 in all)**, the agent **44/45** (12.4 s a task).
+llama.cpp (b13467+) serves it too (21.6 tok/s on the Spark). **Step 5 is next: the question for the owner** (below), with
+these numbers. DEVLOG and RESULTS, 2026-12-18 and 2026-12-19.
 
 **For a farm entry later (a plan, not now):** the farm's `basaltArgs` passes `--ple-io` to every pack, and v0.9.0
 still declares it for Qwen4, DeepSeek and Hy4 only (`data/flags.toml` line 52, read 2026-12-19): a Nano pack started by
