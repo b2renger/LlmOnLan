@@ -19,7 +19,8 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 **Where it stands (2026-12-19 04:09):** steps 1–4 done. **On spark-2cb5** (Basalt v0.9.0 since 02:12, through its
 farm): 28/28 at low and high, one person 48.7 tok/s, four 22.6 each, **the coding agent 45/45** (48 s a task); its farm
 serves it to the owner (1 seat). **On the RTX PRO 6000** (Basalt v0.9.0 windows-x64, the Farm app closed 03:48–04:08):
-28/28 at both efforts, **one person 255 tok/s, 16 at once 34 each (545 in all)**, the agent **44/45** (12.4 s a task).
+28/28 at both efforts, **one person 255 tok/s** (Qwen4 on Basalt there: 435), 16 at once 34 each (the 16 slots given: the
+ceiling not measured), the agent **44/45** at 12.4 s a task (Qwen4 on Basalt: 43/45 at 6.4 s: a tie, Qwen4 twice as fast).
 llama.cpp (b13467+) serves it too (21.6 tok/s on the Spark). **Step 5 is next: the question for the owner** (below), with
 these numbers. DEVLOG and RESULTS, 2026-12-18 and 2026-12-19.
 

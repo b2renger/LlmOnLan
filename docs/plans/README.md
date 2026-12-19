@@ -53,8 +53,8 @@ file stays the whole list.
 00. **[MISTRAL5_PLAN](MISTRAL5_PLAN.md): Mistral 5 Nano tested as soon as it runs, the Sparks as the playground** (the
    owner, 2026-12-18 12:12: *"we need to be active about this to be able to test as soon as possible, basalt is fast
    and promising … it may be a good playground"*). **Steps 1–4 done by 2026-12-19 04:09** (llama.cpp on the Spark;
-   Basalt v0.9.0, the first release with Nano, on the Spark and on the PRO 6000: one person 255 tok/s there, 16 at once
-   34 each, the gate 28/28, the coding agent 44–45/45; RESULTS). spark-2cb5's farm serves it to the owner. **Step 5: the
+   Basalt v0.9.0, the first release with Nano, on the Spark and on the PRO 6000: one person 255 tok/s there against
+   Qwen4-on-Basalt's 435, the gate 28/28 and the coding agent 44–45/45 like Qwen4's 43/45 but at twice its time; RESULTS). spark-2cb5's farm serves it to the owner. **Step 5: the
    owner's question** (Nano in the farm's library, a default, or neither), asked 2026-12-19.
 0. **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (approved 2026-12-17
    16:05, *"I want you to build the spark version so I can test"*): a Set up Basalt job, a shared-memory reserve floor,

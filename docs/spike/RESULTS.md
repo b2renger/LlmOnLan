@@ -2910,9 +2910,9 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   IPv4 (10.10.16.218). A first start by the name `spark-2cb5` lost its first two tasks in 1.4 s with no tool call (`end:
   error`), then passed the next five by the same name; the cause was not found (a later run by the name passed too). I
   first blamed IPv6 there: wrong (DEVLOG 2026-12-19 04:16). **French** (`fr_probe.py`, effort low, 04:24–04:26):
-  **5/5 French**, English 0.0, **no slip into another script** (Qwen4: one, *préposition引入*), the tool call right in
+  **5/5 French**, English 0.0, **no slip into another script** (Qwen4: none on Basalt, one on Ollama), the tool call right in
   1.2 s. **Long text** (`longtext_check.mjs`, ~54.7k tokens, 20 questions from start to end, through the farm):
-  **20/20** with 4,096 for the answer (04:33–04:41; Qwen4 19/20, Qwen3.6 20/20 at ~60k). With the check's usual 24
+  **20/20** with 4,096 for the answer (04:33–04:41; Qwen4 20/20 on Basalt, 19/20 on Ollama; Qwen3.6 20/20 at ~60k). With the check's usual 24
   tokens it scored 0/20, every answer empty: Nano always reasons first and spent the 24 thinking, so the check now
   takes the answer's room as a seventh argument (default 24, the earlier runs unchanged).
   Files: `results/n39-mistral5-nano-basalt090-spark-gate*`.
@@ -2923,10 +2923,13 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   tok/s**, first token 0.07–0.59 s; French, `write_note` and both pictures right (0.7 s each). The gate's 28: **28/28 at
   low (17 s)** and **at high (40 s)**. `bench --profile chat` (~4k-token prompts, effort low): 1 → **255 tok/s** (first
   token 0.28 s), 2 → 177 each, 4 → 102 (376 in all), 8 → 62 (448), **16 → 34 each (545 in all, first token p95 3.2 s):
-  16 people pass**, every slot given; past the slots (48, 64) requests queue and fail the rule. Against the farm's Qwen4
-  MXFP8 on the same card (night n° 35: one person 435 tok/s, 48 seats): about 0.6× its speed for one person. **The
+  16 people pass**: 16 is the slots I gave (`--max-running 16`), not a ceiling measured; past them (48, 64) requests
+  queue and fail the rule. The card was the test's alone, plus ~48 GB of page-locked RAM: not measured beside the farm's
+  plugins. **Against Qwen4 on Basalt on the same card** (night n° 35, the table above: one person 435 tok/s, 48 seats at
+  512k, 28/28, the agent 43/45 at 6.4 s): Nano writes at **0.59×** its speed. **The
   coding agent's 5 × 9: 44/45** (t5-tdd once: its tests failed an assertion), median **12.4 s** a task (t1 6.6, t2 22.9,
-  t3 12.4, t4 12.6, t5 12.4), 330 tool calls, none failed (the Spark: 45/45 at 48 s; Qwen4 on Ollama here: 43/45 at 27 s).
+  t3 12.4, t4 12.6, t5 12.4), 330 tool calls, none failed: **a tie with Qwen4 on Basalt here (43/45 at 6.4 s), at twice
+  its time a task**; one run each, not ABBA (the bench swings a few tasks a set). The Spark: 45/45 at 48 s.
   Files: `results/n39-mistral5-nano-basalt090-pro6000*`.
 - Files: `results/n38-mistral5-nano-basalt-pr3023-spark__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,

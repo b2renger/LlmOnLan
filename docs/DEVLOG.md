@@ -50,7 +50,9 @@ rig): 3 of 3 passed (537–683 words), the new path not reached; `node --check`,
 - **The test** (`d1219/basalt090win/serve-nano.sh`: loopback 18311, its own key file, 16 slots × 262,144, pictures on,
   `--vram-reserve-mib 4096`): healthy in ~48 s; Basalt put each expert's home in page-locked RAM (47.7 GB) and copies on
   the card. One person **243–267 tok/s**; the gate's 28 **28/28** at low (17 s) and high (40 s); 16 at once **34 each,
-  545 in all, all passing**; the coding agent **44/45**, median **12.4 s** a task. RESULTS.
+  545 in all, all passing** (16 = the slots given, the ceiling not measured); the coding agent **44/45**, median **12.4 s**
+  a task. Against Qwen4 on Basalt on this card (night n° 35): 0.59× its speed, its agent 43/45 at 6.4 s (a tie, twice the
+  time). RESULTS. (Corrected 04:44 on the advisor's word: first compared with Qwen4 on Ollama.)
 - Stopped by TaskStop at 04:06; one `basalt.exe` was still listed for a few seconds, gone by the next look (only
   TIME_WAIT sockets on 18311). No process of the test left.
 
