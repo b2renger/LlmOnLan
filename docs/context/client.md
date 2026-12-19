@@ -287,7 +287,10 @@ pill · surface switch Open WebUI / LOL Vibe / Computer · theme · gear) over t
 (`· 2/3 free`, plus `· 12 waiting` with a tooltip when the engine reports a queue); amber = connecting, seats full,
 a queue at the engine, not responding or password needed; red = a server problem.
 Clicking it opens **Servers on your network**: farm cards with live load, password entry, "Manage this
-farm ↗" (`/lol/admin`), add-by-address, auto-search and Rescan. **The connection overlay** covers OWUI
+farm ↗" (`/lol/admin`), add-by-address, auto-search and Rescan. Each card names the real model and its checkpoint (*Qwen4-35B-A3B-MXFP8 ·
+Basalt ★*, the owner's rule of 2026-12-18, not the id chats are bound to), and its lines wrap whole in a 440 px panel
+(never wider than the window less 32 px), the list up to `min(60vh, 520px)` then scrolling (the owner, 2026-12-18:
+*"the pill information is often truncated"*; `styles.css` `.popover`, `.farm-meta`, `.farm-hw`; not released yet). **The connection overlay** covers OWUI
 while it starts, reconnects, fails (Retry) or downloads the engine on first run. The gear opens
 **Preferences**.
 
