@@ -2041,15 +2041,18 @@ test('seat gate: forwards only the routes the farm serves; LiteLLM\'s pass-throu
     }
 });
 
-test('seat gate names only the default `assistant` (MODEL_NAMES_PLAN): a name the operator gave shows as given', () => {
+test('seat gate names every id with its real model and checkpoint (the owner, 2026-12-18), the id kept as set', () => {
     const { ConfigSchema } = require('../src/config');
     const { gateNames } = require('../src/snapshot');
     const lit = require('../src/litellm');
     const cfg = (o) => ConfigSchema.parse({ models: [{ id: 'gemma4:26b', default: true }], ...o });
     const vllm = { enabled: true, root: '/x', model: 'qwen3.6-35b-a3b' };
     assert.deepEqual(gateNames(cfg({ vllm })), { assistant: 'Qwen3.6 35B-A3B · NVFP4' }, 'vLLM not renamed: the model behind assistant');
-    assert.deepEqual(gateNames(cfg({ vllm: { ...vllm, alias: 'Studio Assistant' } })), {}, 'vLLM renamed: the name as given');
-    assert.deepEqual(gateNames(cfg({ modelAlias: 'tutor' })), {}, 'Ollama named tutor: the name as given');
+    // A typed name no longer hides the model (spark-59f9 served Qwen4 as "nemotron", 2026-12-18): the id stays, chats
+    // are bound to it, and the menu shows the model.
+    assert.deepEqual(gateNames(cfg({ vllm: { ...vllm, alias: 'Studio Assistant' } })), { 'Studio Assistant': 'Qwen3.6 35B-A3B · NVFP4' }, 'vLLM renamed: the model behind it');
+    assert.deepEqual(gateNames(cfg({ modelAlias: 'tutor' })), { tutor: 'gemma4:26b' }, 'Ollama named tutor: its tag');
+    assert.deepEqual(gateNames(cfg({ external: { enabled: true, alias: 'nemotron', basalt: { root: '/b', pack: '/m/Qwen4-35B-A3B-NVFP4.basalt' } } })), { nemotron: 'Qwen4-35B-A3B-NVFP4 · Basalt' }, 'Basalt under an old name: the pack');
     assert.deepEqual(gateNames(cfg({})), {}, 'Ollama not named: the id is the model');
     assert.deepEqual(gateNames(cfg({ llamacpp: { enabled: true, model: 'https://h/x/Qwen3-8B-Q4_K_M.gguf' } })), { assistant: 'Qwen3-8B-Q4_K_M' }, 'llama.cpp not renamed');
     const fell = cfg({ vllm });
@@ -6983,7 +6986,7 @@ test('panel: vLLM\'s rows, its trade line and the Apply text; Apply asks the far
     // Every share it keeps is named, speech to text's too (review 2026-11-05).
     assert.ok(render(vllmState({ embedReserveGib: 1.5, sttReserveGib: 2 })).includes('less the model, 9 GB for document reading, 1.5 GB for document search, 2 GB for speech to text and a safety margin'));
     assert.ok(html.includes('memory vLLM keeps for everyone\'s conversations. Automatic is worked out again at each start.'));
-    assert.ok(html.includes('what appears in the model picker. Renaming takes a few seconds; vLLM keeps running.'));
+    assert.ok(html.includes('the name chats are bound to; Open WebUI\'s menu shows the model itself. Renaming takes a few seconds; vLLM keeps running.'));
     // The trade line, as configured: vLLM's own count of whole conversations, and what was measured.
     assert.ok(html.includes('Each person gets <b>64k</b> of context. The memory for conversations holds <b>65</b> people at that size. Measured on this card with this model: 48 at 64k when everyone writes at once, ≥ 64 in normal use.'), html.slice(html.indexOf('id="trade"'), html.indexOf('id="trade"') + 500));
     assert.ok(html.includes('Open WebUI reads attached documents whole.'));
@@ -7075,7 +7078,7 @@ test('panel: Access holds what every engine shares (the name users see, the idle
     for (const [state, id] of [[lcServing, 'llamacpp'], [vllmState(), 'vllm'], [adminState(), 'ollama']]) {
         const html = render(state);
         const acc = accessCard(html);
-        for (const needle of ['<h2>Access</h2>', 'id="idle-sel"', 'id="sec-in"', 'id="settings-apply"', 'Name users see']) assert.ok(acc.includes(needle), `${id}: Access has ${needle}`);
+        for (const needle of ['<h2>Access</h2>', 'id="idle-sel"', 'id="sec-in"', 'id="settings-apply"', 'Name chats use']) assert.ok(acc.includes(needle), `${id}: Access has ${needle}`);
         for (const needle of ['id="slots-sel"', 'id="ctx-sel"', 'id="kv-sel"', 'id="trade"']) assert.ok(!acc.includes(needle), `${id}: ${needle} is not in Access`);
         const sec = engSection(html, id);
         for (const needle of ['id="slots-sel"', 'id="ctx-sel"', 'id="trade"', '<h2>People and context</h2>']) assert.ok(sec.includes(needle), `${id}: ${needle} in its section`);

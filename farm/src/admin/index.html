@@ -331,11 +331,11 @@ function render(s) {
     // On the Ollama engine names live on the model rows (per-model Rename); a
     // global field here silently fought them (owner report 2026-08-31).
     + (be.engine === 'llama.cpp' || isV
-      ? `<div class="row"><span></span><span><div class="mname">Name users see</div>`
-        + `<div class="meta">${isV ? 'what appears in the model picker. Renaming takes a few seconds; vLLM keeps running.' : 'what appears in the model picker — not the checkpoint\'s technical name'}</div></span>`
+      ? `<div class="row"><span></span><span><div class="mname">Name chats use</div>`
+        + `<div class="meta">${isV ? 'the name chats are bound to; Open WebUI\'s menu shows the model itself. Renaming takes a few seconds; vLLM keeps running.' : 'the name chats are bound to; Open WebUI\'s menu shows the model itself'}</div></span>`
         + `<span class="badges"><input id="name-in" type="text" maxlength="48" spellcheck="false" value="${esc(be.alias || '')}" data-orig="${esc(be.alias || '')}" /></span></div>`
       : be.engine === 'ollama'
-      ? '<div class="row"><span></span><span><div class="mname">Name users see</div><div class="meta">on Ollama each model has its own: <b>Rename</b> on its row, in the Ollama section above</div></span><span></span></div>'
+      ? '<div class="row"><span></span><span><div class="mname">Name chats use</div><div class="meta">on Ollama each model has its own: <b>Rename</b> on its row, in the Ollama section above</div></span><span></span></div>'
       : '')
 
     // The seat hold (proxy.seatIdleSec, owner 2026-10-04): short for a class, back to
@@ -482,7 +482,7 @@ function render(s) {
     // Not on the default row while llama.cpp or vLLM serves: a switch back gives the
     // default that engine's name (so bound chats survive), so it is renamed in Access.
     const rnBtn = m.served && !((be.engine === 'llama.cpp' || be.engine === 'vllm') && m.isDefault)
-      ? `<button data-rn="${esc(m.id)}" data-cur="${esc(m.servedAs || m.id)}" title="The name users see for this model"${jobRunning ? ' disabled' : ''}>Rename</button>` : '';
+      ? `<button data-rn="${esc(m.id)}" data-cur="${esc(m.servedAs || m.id)}" title="The name chats use for this model (Open WebUI's menu shows the model itself)"${jobRunning ? ' disabled' : ''}>Rename</button>` : '';
     const metaLine = [renamed ? `checkpoint ${m.id}` : '', meta].filter(Boolean).join(' · ');
     return `<div class="row"><span class="${dotCls}"></span>`
       + `<span><div class="mname">${esc(renamed ? m.servedAs : m.id)}</div>${metaLine ? `<div class="meta">${esc(metaLine)}</div>` : ''}</span>`

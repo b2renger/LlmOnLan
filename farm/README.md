@@ -143,7 +143,7 @@ engine, its alias is the only model routed or advertised, and the Ollama catalog
 installed and ready for an engine switch, and used internally by document OCR (which talks raw Ollama,
 never the proxy). Two engines advertising at once read as "both are running", and on a 12 GB card a
 client picking an Ollama model next to a resident llama-server overcommitted VRAM and crawled. A
-**name you gave the model** (**Rename** / **Name users see**) **survives an engine switch and a
+**name you gave the model** (**Rename** / **Name chats use**) **survives an engine switch and a
 fallback** (`carryNameAcross`), so bound chats keep working: switching to llama.cpp makes the Ollama
 default's served name (its own **Rename**, else `modelAlias`) the `llamacpp.alias`; switching back
 writes `llamacpp.alias` onto the default's own name if it has one, else into `modelAlias`. An
@@ -191,7 +191,7 @@ the browser). Each section holds everything about its engine: its models, its pa
 serves its **People and context** and its Performance, and otherwise, at its end, **Serve with <engine>**, which
 stops the current engine, loads the model and regenerates the routing, in about a minute (about 2 for vLLM). It
 is also written to `lol.config.json`, so it survives a restart. Under the sections, **Access** holds what every
-engine shares: the name users see, **Free an idle seat after**, the farm password, and the one **Apply changes**.
+engine shares: the name chats use, **Free an idle seat after**, the farm password, and the one **Apply changes**.
 
 Clients see the same thing from the outside: each farm card in the desktop app shows
 `llama.cpp · Qwen3.8-27B-UD-IQ2_S` under the farm name, so a user can tell two boxes apart without
@@ -341,7 +341,7 @@ keeps its share of the GPU.
 
 **Its settings**, under the panel's one **Apply changes** (which asks the farm first, and asks the operator only
 when vLLM would restart):
-- **Name users see** — renaming bounces LiteLLM only; vLLM keeps running (its own `--served-model-name` is the
+- **Name chats use** — renaming bounces LiteLLM only; vLLM keeps running (its own `--served-model-name` is the
   list's id).
 - **People served at once** (`vllm.parallel`, the seat gate's seats). Automatic: what was measured on this card
   with this model at this context (or the nearest measured context above), never more than the memory holds;
@@ -1033,13 +1033,14 @@ Three things to get right when choosing weights:
 
 Old `.gguf`s stay in `farm/.models/` at several GB each; delete the ones you're done with by hand.
 
-### The name users see
+### The name chats use, and the name people see
 
-The name is the served **id**, the alias a chat binds to, not a label bolted on top. The seat gate's `GET /v1/models`
-also gives the engine's default name, `assistant`, a display `name`: the model behind it (*Qwen3.6 35B-A3B · NVFP4*, or
-the GGUF's name), which Open WebUI's menu shows. A name given here is shown as given, in Open WebUI and in LOL Vibe's
-chip (`snapshot.js` `gateNames`, MODEL_NAMES_PLAN, the owner's yes of 2026-12-14; since farm-v0.0.64: farm-v0.0.63
-named every id, so there Open WebUI showed *gemma4:26b* for a model renamed *tutor*). Set it in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name users see**
+The name is the served **id**, the alias a chat binds to, not a label bolted on top. **What people see is the real
+model and its checkpoint** (the owner, 2026-12-18: *"for the names I just want the real names of the models and
+checkpoint versions"*): the seat gate's `GET /v1/models` gives every id a display `name`, the model behind it
+(*Qwen3.6 35B-A3B · NVFP4*, *Qwen4-35B-A3B-MXFP8 · Basalt*, the GGUF's name, or the Ollama tag behind a name given),
+which Open WebUI's menu and LOL Vibe's chip show (`snapshot.js` `gateNames`; farm-v0.0.64 to 0.0.67 showed a typed name
+as typed, MODEL_NAMES_PLAN). Set the id in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name chats use**
 (`llamacpp.alias`, `vllm.alias`; on vLLM only the proxy restarts, vLLM keeps running); on Ollama, the
 **Rename** button on each model row (`models[].alias`). `modelAlias` is config-file only. While llama.cpp
 or vLLM serves, the Ollama default's row has no Rename: a switch back gives it that engine's name, so it is
@@ -1558,7 +1559,7 @@ computer, used where it is); `llamacpp.model` and `mmproj` take either.
 > back to the checkpoint name), which writes the per-model `"alias"` in `models` and enforces
 > uniqueness — the name IS the id clients request, so a duplicate would silently merge two models
 > into one route. Precedence: a per-model alias > the global `modelAlias` (which only names the
-> default model and is config-file only; *Access* ▸ **Name users see** shows on llama.cpp and vLLM and
+> default model and is config-file only; *Access* ▸ **Name chats use** shows on llama.cpp and vLLM and
 > sets `llamacpp.alias` or `vllm.alias`). A name you gave the model survives an engine switch and a fallback
 > (`carryNameAcross`), so bound chats keep working; an unnamed default is served under its raw id on
 > Ollama, under `llamacpp.alias` on llama.cpp, and under `vllm.alias` on vLLM, so name the model first if chats should survive a
@@ -1728,7 +1729,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   beacon `httpPort`) from any browser on the LAN — or click **"Manage this farm"** in the desktop
   client's fleet popover. The Farm app shows the same page as its own window. It is where the farm is
   run: its **[presets](#presets)** (Balanced, Documents, LOL Vibe, Computer), which **engine** serves (Ollama, llama.cpp or vLLM) and which `.gguf` or vLLM model it loads, vLLM's
-  install, downloads, Start and Stop (the vLLM section), the **name users see**, **how many people**
+  install, downloads, Start and Stop (the vLLM section), the **name chats use**, **how many people**
   it serves at once, the **context window** (applied to whichever engine is serving), the **Ollama
   catalog** (download / offer / delete / make default), the **plugins** (web search / voice / OCR) and
   the Blender recommendation, and the **connected clients** (hostname, IP, app version, idle time —

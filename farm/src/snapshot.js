@@ -15,7 +15,6 @@ const { vllmEntry, flagMap } = require('./vllm');
 const { farmId } = require('./identity');
 const { normIp } = require('./seats');
 const { MODEL: EMBED_MODEL } = require('./embed');
-const { DEFAULT_ALIAS } = require('./config');
 
 const PKG_VERSION = require('../package.json').version;
 
@@ -68,13 +67,14 @@ function servedModels(config) {
     return lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
 }
 
-// PURE: the names the seat gate adds to the model list: only the engines' own default name (`assistant`) gets the model
-// behind it. A name the operator gave is shown as given (MODEL_NAMES_PLAN, the owner 2026-12-14); an Ollama model served
-// under its own id needs none. An Ollama farm standing in for vLLM serves `assistant` (litellm.js engineFallback), and
-// that one is named too.
+// PURE: the names the seat gate adds to the model list: every id gets the model behind it and its checkpoint (the owner,
+// 2026-12-18: "for the names I just want the real names of the models and checkpoint versions", in place of
+// MODEL_NAMES_PLAN's typed name shown as typed). The id stays what the operator set: chats are bound to it; Open WebUI's
+// menu shows the name. An Ollama model served under its own id needs none (the id is its tag); an Ollama farm standing in
+// for vLLM serves `assistant` (litellm.js engineFallback), named too.
 function gateNames(config) {
     return Object.fromEntries(servedModels(config)
-        .filter((m) => m.underlying && m.id === DEFAULT_ALIAS)
+        .filter((m) => m.underlying && String(m.underlying) !== m.id)
         .map((m) => [m.id, String(m.underlying)]));
 }
 

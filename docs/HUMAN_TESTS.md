@@ -48,9 +48,11 @@ did not load. T11's last line holds now.
 3. **The two PDFs again:** attach both, ask for a summary of each, then *"save this as a note"*. The note is saved
    (Open WebUI's notes), with no *"malformed or incomplete JSON"*: the window is now 512k, not 64k.
 4. **A picture in LOL Vibe:** drop the photo in a chat and ask about it. It answers about the photo.
-5. **Your model's name** (farm-v0.0.64's change): the panel ▸ **Access** ▸ **Name users see**: type `Atelier`, then
-   **Apply changes**.
-   - Open WebUI restarts by itself (about 12 s), and its picker shows **Atelier**.
+5. **Your model's name** (farm-v0.0.64's change; on vLLM or llama.cpp only: while Basalt serves, the panel has no name
+   field, plans ▸ 2): the panel ▸ **Access** ▸ **Name users see** (**Name chats use** from farm-v0.0.68): type
+   `Atelier`, then **Apply changes**.
+   - Open WebUI restarts by itself (about 12 s), and its picker shows **Atelier** (from farm-v0.0.68: the model itself, on vLLM
+     *Qwen3.6 35B-A3B · NVFP4*, your rule of 2026-12-18; `Atelier` is then only the name chats are bound to).
    - Put `assistant` back, **Apply changes**.
 6. **Plan capacity ↗** (top of the panel): a row **Qwen4-35B-A3B** (*57B · 3.0B active*).
 7. Leave Basalt serving, or go back with **Serve with vLLM** (about 2 minutes). Left serving, a later start of the Farm

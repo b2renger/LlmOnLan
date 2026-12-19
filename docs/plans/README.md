@@ -440,11 +440,10 @@ needs a check that the server takes a picture, else people get LiteLLM's raw err
 
 **The real names of the models and their checkpoint versions** (the owner, 2026-12-18 18:45: *"for the names I just
 want the real names of th models and checkpoint versions"*; DECISIONS; replaces MODEL_NAMES_PLAN's rule that a typed
-name shows as typed). **Decided; the build is the next session's** (a short plan first: the advisor's reading keeps each
-served **id** as it is, chats are bound to it, and changes only the gate's `name` on `/v1/models`, which Open WebUI
-shows, to the model's real name and checkpoint for every id; the client's farm card shows the same instead of
-*"assistant (…)"*). Open in it: what the panel's rename fields become (the owner said nothing of them). **S**. Farm,
-client.
+name shows as typed). **Built 2026-12-19 (night n° 39), for the next releases:** each served **id** stays as set
+(chats are bound to it); the gate's `name` on `/v1/models`, which Open WebUI and LOL Vibe show, is the real model and
+checkpoint for every id (`snapshot.js` `gateNames`); the client's farm card shows the same instead of *"assistant
+(…)"*; the panel's fields stay (the default of 2026-12-19), labelled **Name chats use**. **S**. Farm, client.
 
 **The name a Basalt farm shows** (the owner, 2026-12-18 18:29: *"I noticed when using qwen4 that the model name was
 nemtron in the interface"*). spark-59f9 served Qwen4 on Basalt as `nemotron`: a name typed while vLLM served Nemotron

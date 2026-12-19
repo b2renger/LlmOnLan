@@ -1,5 +1,9 @@
 # MODEL_NAMES_PLAN: a name the operator gave shows in Open WebUI's menu again
 
+**Superseded 2026-12-18 by the owner's *"for the names I just want the real names of the models and checkpoint
+versions"*** (DECISIONS; built 2026-12-19, night n° 39: every id is named with its model, `snapshot.js` `gateNames`).
+What follows is the rule it replaced.
+
 **Status: approved by the owner, 2026-12-14** (summary n° 33, question 5: *"5 yes"*, the chat 11:48). Written
 2026-12-14 by session n° 33. **Built by day the same day (n° 33), unreleased: the next Farm app** (DEVLOG).
 

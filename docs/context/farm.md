@@ -231,10 +231,13 @@
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI
     0.13.3 shows `name` in its own picker (`routers/openai.py:750`), and so does 0.14.0 (`routers/openai.py:801`, read
     2026-12-14 in the released engine); the id stays the alias. `seats.js` `nameModels`,
-    farm test *the model list names each model*. Since farm-v0.0.64 (MODEL_NAMES_PLAN, the owner's yes 2026-12-14):
-    only the engines' own default `assistant` gets a `name` (`snapshot.js` `gateNames`, `config.js` `DEFAULT_ALIAS`), so a
-    name the operator gave shows as given; an Ollama farm standing in for vLLM serves `assistant` and is named. Farm
-    test *seat gate names only the default `assistant`*, six configs.
+    farm test *the model list names each model*. From farm-v0.0.64 to 0.0.67 (MODEL_NAMES_PLAN) only the default
+    `assistant` got a `name`, so a typed one showed as typed (spark-59f9 showed Qwen4 as *nemotron*, 2026-12-18). **Since
+    2026-12-19 (`main`, the owner's *"for the names I just want the real names of the models and checkpoint
+    versions"*), every id gets the model behind it and its checkpoint** (`snapshot.js` `gateNames`: any id whose model
+    differs from it; an Ollama model served under its own tag needs none); the id stays what the operator set, the
+    name chats are bound to. The client's farm card shows the same. Farm test *seat gate names every id with its real
+    model*, seven configs.
   - `proxy.masterKey` = the shared **farm password** (LiteLLM `master_key`; panel-settable; clients prompt
     once, verify, remember per farm). Discovery, `/health/liveliness` and the admin token stay separate. With no
     password, the generated config sets `dangerously_permit_weak_or_unset_master_key` (LiteLLM refuses to start keyless
@@ -255,7 +258,7 @@
     the 5 s rebuild, which also gives the keyboard focus back). Every section but the serving one ends with **Serve
     with <engine>** (`engineClick`: the same question and `/lol/admin/backend` as the old engine buttons; vLLM's off
     until it is set up, replaced by the take-over offer when there is one); opening a section never switches; opening
-    vLLM's checks this computer once per page. Then **Access** (the name users see, Free an idle seat after, the farm
+    vLLM's checks this computer once per page. Then **Access** (the name chats use, Free an idle seat after, the farm
     password, the ONE Apply changes), Model storage, Plugins, Clients, This box. In the sections: Ollama's catalog
     (download/offer/stop/delete/Make default/Rename); the `.gguf` library (add by URL — split files too — / Use this,
     with rollback; while another engine serves, Use this chooses and downloads what Serve with llama.cpp will serve,
@@ -267,7 +270,7 @@
     meter is a tap beside the reply's pipe that counts the stream's text events, or reads its `usage`, keeps no text,
     and gives the median of the last three replies, none under 20 events; a tool call's arguments count as text, since
     Ollama sends them in one event when the call is written: timed on the text alone, a coding agent's reply read
-    1,776 tok/s for 91, fixed 2026-12-15, in farm-v0.0.64). The name users see (llama.cpp, vLLM) or per-model
+    1,776 tok/s for 91, fixed 2026-12-15, in farm-v0.0.64). The name chats use (llama.cpp, vLLM) or per-model
     **Rename** (Ollama); people served at once, the context window (Automatic on Ollama and llama.cpp; on vLLM the
     context is a number, and people at once and GPU memory for conversations are Automatic) and the farm
     password under ONE **Apply changes** (one restart; on vLLM a dry run first, and vLLM restarts only for a new

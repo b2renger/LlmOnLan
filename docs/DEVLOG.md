@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (02:03–02:29, night n° 39) — The client's five fixes applied; the whole harness 445/0; real names for every model
+
+- **The five patches applied on `main`** (v0.2.30 tagged, so the client's freeze is over; night n° 38's objective),
+  each `git apply --check` clean first: the review's M1 (`pageCheck.ts`, WebRTC), L2 (the preload's comment), L4 (the
+  Project panel's listeners), a sketch's syntax-error line (`runner.html`), Read the news' credit
+  (`read-the-news.mjs`), with their tests (`c3`, `k24`, `k32`, `r1`, `no-code.test.mjs`). `test:chat` **2099/0/1**
+  (n38: 2098 + the new unit test), lint 0 in 303 files. Commit `9e231fc`.
+- **The whole harness: 445 passed, 0 failed** (02:06–02:26, alone on the machine), n38's 444 plus one.
+- **Real names for every model** (the owner, 2026-12-18 18:45: *"for the names I just want the real names of the
+  models and checkpoint versions"*; plans ▸ 2): `snapshot.js` `gateNames` names **every** id whose model differs from it
+  (it named only `assistant` since farm-v0.0.64, MODEL_NAMES_PLAN, now marked superseded), so Open WebUI's menu and LOL
+  Vibe's chip show *Qwen3.6 35B-A3B · NVFP4* behind `Studio Assistant`, *gemma4:26b* behind `tutor`, and the Basalt pack
+  behind a stale `nemotron`; the id is kept (chats are bound to it). The client's farm card shows the model instead of
+  *"assistant (…)"* (`app.js`). The panel's field stays (tonight's default 3), relabelled **Name chats use**, its text
+  *"the name chats are bound to; Open WebUI's menu shows the model itself"*; README, farm.md and HUMAN_TESTS T14 step 5
+  follow (the step also says the field is absent while Basalt serves). Farm test *seat gate names every id with its real
+  model* (seven configs); farm **338** on Node 26 and on the Farm app's Node 24; client unit 37, `test:chat` 2099/0/1.
+
 ## 2026-12-19 (02:08–02:14, night n° 39) — Mistral 5 Nano on Basalt v0.9.0 on spark-2cb5: the release, 48–52 tok/s, pictures as shipped
 
 Tonight's watch (TOOL_UPDATES_2026-12-19): Basalt **v0.9.0** (12-18 17:29 UTC) runs Mistral 5 Nano with pictures,

@@ -961,13 +961,10 @@ function renderPopover() {
     const row = document.createElement('div');
     row.className = 'farm' + (isActive ? ' active' : '');
     const dotCls = f.healthy && !f._stale ? 'ready' : (f._stale ? 'busy' : 'error');
-    // Show the served name AND the real model behind it (alias mode), so each box
-    // reveals what model it actually runs — e.g. "assistant (qwen3.6:30b) ★". The
-    // whole string is esc()'d where it's rendered below, so keep raw here.
-    const models = (f.models || []).map((m) => {
-      const real = m.underlying && m.underlying !== m.id ? ` (${m.underlying})` : '';
-      return m.id + real + (m.default ? ' ★' : '');
-    }).join(', ') || 'no models';
+    // The real model and its checkpoint, not the name chats are bound to (the owner, 2026-12-18: "for the names I just
+    // want the real names of the models and checkpoint versions"): "Qwen4-35B-A3B-MXFP8 · Basalt ★", as Open WebUI's
+    // menu shows it (the farm's gate names each id the same way). The whole string is esc()'d where it's rendered below.
+    const models = (f.models || []).map((m) => (m.underlying || m.id) + (m.default ? ' ★' : '')).join(', ') || 'no models';
     // Fleet view: everything the beacon tells us about the box, per row.
     // Badges: how we found it + special roles.
     const badges =
