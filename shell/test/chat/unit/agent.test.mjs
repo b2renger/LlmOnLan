@@ -232,6 +232,9 @@ export default (test) => {
     assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4').tried, '3 of 5 tasks on 15 November (10–11 of 15 before)', 'the panel says it was tried (review M3)');
     assert.equal(pickEditor('Qwen3.6 35B-A3B · NVFP4', [{ id: 'Qwen3.6 35B-A3B · NVFP4' }, { id: 'Gemma 4 26B-A4B · NVFP4' }], false), 'Gemma 4 26B-A4B · NVFP4', 'tried is not good: Gemma 4 26B stays the coding model');
     assert.equal(profileFor('gemma4:12b', 32768).maxTokens, 4096);
+    // Qwen4 (QWEN4_RECIPES_PLAN step 2's client row): 43/45 with the eight skills; 32768 a step, by Ollama's or Basalt's name.
+    for (const name of ['qwen4:35b-a3b', 'Qwen4-35B-A3B-MXFP8 · Basalt', 'Qwen4-35B-A3B-NVFP4 · Basalt']) assert.deepEqual(profileFor(name, 8192), { edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }, name);
+    assert.equal(pickEditor('assistant', [{ id: 'assistant', underlying: 'Qwen4-35B-A3B-MXFP8 · Basalt' }], false), 'assistant', 'good behind Basalt\'s alias');
   });
 
   test('models: a project chat moves off a weak default to a good model the farm serves — never off a person\'s pick', () => {

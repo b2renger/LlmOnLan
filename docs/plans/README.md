@@ -68,7 +68,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    there); until then on what serves it now (the farm's Ollama v0.40.21, llama.cpp past our pin). **Step 1 and the
    farm's rows done in night n° 34 (2026-12-15)**: the coding agent 43/45, the skills 35/39, r1 12 of 13; Qwen4 in the
    capacity catalog and among LOL Vibe's proven models (unreleased). Left: a client row after the v0.2.29 tag (LOL
-   Vibe's label for Qwen4; its budget already comes from the farm, 32,768 a step), and step 3 on vLLM v0.36.0.
+   Vibe's label for Qwen4: **done night n° 39**, *good at edits*, 32,768 a step, not in the test build 0.2.30+n39), and
+   step 3 on vLLM v0.36.0.
 2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
    Open WebUI's menu again. **S**. Farm. **Built by day 2026-12-14 (n° 33); released in farm-v0.0.64, 2026-12-16;
    superseded 2026-12-18 by the owner's real names (2. Next; built night n° 39, in the test build 0.0.67+n39).**

@@ -23,6 +23,11 @@ const KNOWN = [
   // must keep giving way to Gemma 4 26B where the farm serves both.
   { re: /^qwen3\.6/i, edits: 'unknown', maxTokens: 24576, measured: 'a 32 KB page written anew in one step: 3 of 3 cut at 8192, done at 24576, 2026-12-09',
     tried: '3 of 5 tasks on 15 November (10–11 of 15 before)' },
+  // Qwen4 35B-A3B (QWEN4_RECIPES_PLAN step 2's client row, due after the v0.2.29 tag): 43/45 on the five agent tasks with
+  // the eight skills (night n° 34, 2026-12-15, Ollama, 64k a seat). 32768, not 24576: it thinks long before a big write,
+  // and the skills' benches lost 4 runs to max-tokens at 24576 and passed at 32768 (RESULTS "Qwen4 … as a person would
+  // meet it"). Matches Ollama's `qwen4:35b-a3b` and Basalt's "Qwen4-35B-A3B-MXFP8 · Basalt".
+  { re: /^qwen4/i, edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' },
 ];
 /** A model no one has measured, on a farm that does not say how long a reply may be. */
 const UNKNOWN = { edits: 'unknown', maxTokens: 8192, measured: '' };

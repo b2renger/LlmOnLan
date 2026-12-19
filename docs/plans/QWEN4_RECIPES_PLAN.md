@@ -52,7 +52,7 @@ Ollama the farm reads with its served vision default), so nothing was pulled.
 | Classify on the farm's model | `farm/src/pysvc/classify_server.py` `VLLM_MODELS` (`qwen3.6`, `qwen3.8`) | on vLLM only, once its decision endpoint is measured on Qwen4 against Laya (CLASSIFY_VLLM_PLAN's set) |
 | vLLM's library entry | `farm/src/config.js` `VLLM_LIBRARY`, `farm/src/vllm.js` `familyArgs` | vLLM v0.36.0: the recipe's flags (QWEN4 ▸ *vLLM's recipe on 2026-12-14*), its seats measured (the runbook) |
 | Pictures | `farm/src/litellm.js` `VISION_MODEL_RX` | only if Ollama's `/api/show` does not say `vision` for it (`learnVision` reads that first) |
-| LOL Vibe's model profile | `shell/renderer/chat/projects/models.mjs` (no Qwen4 row: it asks the farm's reply limit) | after the tag: a row once step 1 shows its edits and the room a page needs |
+| LOL Vibe's model profile | `shell/renderer/chat/projects/models.mjs` (a Qwen4 row since 2026-12-19: good at edits, 32,768 a step) | after the tag: a row once step 1 shows its edits and the room a page needs (**done**, night n° 39) |
 | The Computer's thinking rules | `shell/renderer/chat/core/types.mjs` `DEFAULT_THINK`, `THINKING_TASKS`; the Condition's budget | after the tag, only if step 1's templates fail on Qwen4 where Qwen3.6 passes |
 
 *Done when:* each row is changed with its test, or says *unchanged: <its number>*.
@@ -68,7 +68,9 @@ Ollama the farm reads with its served vision default), so nothing was pulled.
   answered r1's two Classify scenarios (5/5; in the news template Laya labelled 24 and the model the other 6).
 - **vLLM's library entry: unchanged: v0.35.0** is still the newest release.
 - **Pictures: unchanged: `/api/show` says `vision`** (with `tools` and `thinking`), and r1's picture was read.
-- **LOL Vibe's model profile: its budget needs no change; a row only for its label, after the tag.** With no row,
+- **LOL Vibe's model profile: done night n° 39 (2026-12-19), after v0.2.29 and v0.2.30:** `{ re: /^qwen4/i, edits: 'good',
+  maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }`, by Ollama's or Basalt's name
+  (unit test; `test:chat` 2099/0/1). **Its budget needed no change; a row only for its label, after the tag.** With no row,
   Qwen4 gets the farm's reply limit, 32,768 a step on a 64k seat (`profileFor`, `agentMaxTokens`), where t16 passed
   3/3 and t22 2/3, slowly (t16 181–500 s). At 24,576 (Qwen3.6's row, which the bench used first) both cut 2 of 3. A
   row would add *good at editing code* (43/45) and its measured line; lowering its thinking for a whole-file write is
