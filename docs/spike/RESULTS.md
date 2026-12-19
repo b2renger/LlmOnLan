@@ -2899,7 +2899,13 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
 - **On the Basalt v0.9.0 release** (2026-12-19 02:12–02:13, the same Spark, the same pack and test script; 4 slots,
   one request at a time): effort low **48.4 tok/s** (first token 0.58 s), high 48.2 (0.25 s), a 2,739-token story
   **52.5**; French, `write_note` and both pictures right, pictures with no patch. **About 1.5× the PR build** on these
-  short prompts, 2.2–2.4× llama.cpp's one person. The ~4k-prompt bench, the gate's 28 and the agent: not run on it yet.
+  short prompts, 2.2–2.4× llama.cpp's one person. **Through the Spark's farm** (gate port 4000, farm-v0.0.67, one IP;
+  02:15–02:21): the gate's 28 **28/28 at effort low (80 s)** and **28/28 at high (186 s)** (llama.cpp 148 s and 259 s);
+  `bench --profile chat` (~3.3k-token prompts, effort low, `--warmup-burst 2`): one person first token **1.35 s**,
+  **48.7 tok/s**; two 32.5 each (58.8 in all); four **22.6 each (84.7 in all)**, the first simultaneous round's first
+  token p95 5.03 s (the rule's 5 s: 2 people by the rule, 4 pass steady). llama.cpp: 21.6 / 19.8 / 13.8 each. The bench's
+  `vram` column is the PRO 6000's (its `nvidia-smi`), not the Spark's. The agent's 5 × 9 on it: not run yet.
+  Files: `results/n39-mistral5-nano-basalt090-spark-gate*`.
 - Files: `results/n38-mistral5-nano-basalt-pr3023-spark__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,
