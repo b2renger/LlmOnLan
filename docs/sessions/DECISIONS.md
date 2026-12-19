@@ -28,6 +28,13 @@ its date, before anything else, and commits it. An unanswered question's default
     domains, on tool calling and on Blender through MCP.
   - 20:25: *"you can access the sparks via ssh to make the tests"* (the yes for stopping, loading and installing on
     both Sparks for this run; no sudo). 20:39: *"blender is running on this machine, you can use it"*.
+  - 20:48, on LOL Vibe's agent never running its code: *"maybe we should add this possibility"*. A direction, not a
+    go: it is measured in this run (the same model with and without a tool that runs code) and written as a plan for
+    the owner's yes, because it runs model-written code on a person's computer (IDE_PLAN §5 C: *after a measured
+    sandbox review and the owner's decision on a shell*).
+  - 21:27: *"Compare the results of our local models with claude sonnet but also with claude opus"*. The yes for
+    Claude Code runs on the account this computer is signed in to, for the comparison: Sonnet and Opus on the lab
+    tier (three runs each) and once on the five tasks and the 21 design tasks; their cost is in the report.
   - What the session took from it without asking: the PRO 6000's farm stays closed for the tests (a Saturday night and
     a Sunday morning: the weekend rule), the night's review session (n° 40) moves to the next night, DeepSeek's 260 GB
     pack goes to `F:\lol-coding-lab\` (not the farm's own folder). The five questions of 2026-12-19 04:51 have no
