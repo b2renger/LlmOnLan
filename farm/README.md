@@ -1039,8 +1039,9 @@ The name is the served **id**, the alias a chat binds to, not a label bolted on 
 model and its checkpoint** (the owner, 2026-12-18: *"for the names I just want the real names of the models and
 checkpoint versions"*): the seat gate's `GET /v1/models` gives every id a display `name`, the model behind it
 (*Qwen3.6 35B-A3B · NVFP4*, *Qwen4-35B-A3B-MXFP8 · Basalt*, the GGUF's name, or the Ollama tag behind a name given),
-which Open WebUI's menu and LOL Vibe's chip show (`snapshot.js` `gateNames`; farm-v0.0.64 to 0.0.67 showed a typed name
-as typed, MODEL_NAMES_PLAN). Set the id in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name chats use**
+which Open WebUI's menu shows (`snapshot.js` `gateNames`; farm-v0.0.64 to 0.0.67 showed a typed name there as typed,
+MODEL_NAMES_PLAN). LOL Vibe's chip shows the same model, the part before " · ", from the farm's own list
+(`/lol/self`'s `models[].underlying`, the client's `model-chip.mjs` `nameOf`), as it always did. Set the id in the panel: on llama.cpp and on vLLM, *Access* ▸ **Name chats use**
 (`llamacpp.alias`, `vllm.alias`; on vLLM only the proxy restarts, vLLM keeps running); on Ollama, the
 **Rename** button on each model row (`models[].alias`). `modelAlias` is config-file only. While llama.cpp
 or vLLM serves, the Ollama default's row has no Rename: a switch back gives it that engine's name, so it is

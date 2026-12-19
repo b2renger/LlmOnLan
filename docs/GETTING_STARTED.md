@@ -113,14 +113,14 @@ So a fresh install already gives you a working farm with the model downloaded an
 
 ### Configure (optional: the panel does it once the farm runs)
 
-The defaults already give you a working farm (model + web search). Change them in the farm panel (§5), not in a file: the engine (Ollama, llama.cpp or vLLM), the name users see, people served at once, the context window, the password, the Ollama catalog and the plugins are all there, and the panel writes `farm/lol.config.json` for you (the plugin switches too: they are kept for the next start). The keys below are the developer reference, for what the panel does not have (ports, several Ollama hosts, coordinator mode); every key is in [`farm/README.md`](../farm/README.md#config--lolconfigjson):
+The defaults already give you a working farm (model + web search). Change them in the farm panel (§5), not in a file: the engine (Ollama, llama.cpp or vLLM), the name chats use, people served at once, the context window, the password, the Ollama catalog and the plugins are all there, and the panel writes `farm/lol.config.json` for you (the plugin switches too: they are kept for the next start). The keys below are the developer reference, for what the panel does not have (ports, several Ollama hosts, coordinator mode); every key is in [`farm/README.md`](../farm/README.md#config--lolconfigjson):
 
 ```jsonc
 {
   "name": "Studio Farm",                 // shown in the client
   "llamacpp": {                          // the OPT-IN speed engine (off by default —
     "enabled": true,                     //   the default farm serves gemma4:26b on Ollama)
-    "alias": "assistant",                //   the name users see — rename it to anything you like
+    "alias": "assistant",                //   the name chats use (the menu shows the model itself)
     "model": "https://…/Qwen3.8-27B-GGUF/resolve/main/Qwen3.8-27B-UD-IQ2_S.gguf",
     "contextLength": "auto",             //   DEFAULT: the largest that fits this GPU (a number pins it); one pool shared by the slots below (kvUnified)
     "parallel": 1                        //   how many people it answers at once — see §4
@@ -439,7 +439,7 @@ then **Apply** sets the farm up for a kind of session, and a setting changed by 
 what users' model is called, and which engine is behind it. Under it, **one section per engine** — Ollama,
 llama.cpp, vLLM — each opened and closed by its line, which says its state without opening it (*serving*,
 *standby*, *not installed*, *cannot run on this computer* …); the serving one is open. Then **Access**: what every
-engine shares (the name users see, the idle seat, the farm password) and the one **Apply changes**. Then **Model
+engine shares (the name chats use, the idle seat, the farm password) and the one **Apply changes**. Then **Model
 storage**, **Plugins**, **Clients** and **This box**.
 
 **Put the models on another drive.** In *Model storage*, type a folder (or **Browse…** in the Farm app), then
@@ -449,13 +449,14 @@ best. On Windows, vLLM's models live in WSL's Linux disk, which
 moves from the vLLM section. Details:
 [farm/README.md ▸ Model storage](../farm/README.md#where-the-models-are-on-disk-model-storage).
 
-**Rename what users see.** On llama.cpp or vLLM: *Access* ▸ **Name users see** → type e.g. `Studio Assistant`
+**Rename what users see.** On llama.cpp or vLLM: *Access* ▸ **Name chats use** → type e.g. `Studio Assistant`
 → Apply changes. On Ollama: the **Rename** button on the model's row.
 Because the name *is* the model id that clients request, renaming takes a few seconds and chats started
 under the old name will ask their user to re-pick the model; new chats are unaffected.
-**What Open WebUI shows:** a name you typed shows as you typed it; the default name `assistant` shows as the model
-behind it (*Qwen3.6 35B-A3B · NVFP4*). That is since farm-v0.0.64; farm-v0.0.63 shows the model
-behind every name, *gemma4:26b* for a model you renamed *tutor*. LOL Vibe shows both.
+**What Open WebUI shows:** from farm-v0.0.68, always the real model and its checkpoint (*Qwen3.6 35B-A3B · NVFP4*,
+*gemma4:26b* for a model you named *tutor*; the owner's rule of 2026-12-18): the name you type is the one chats are
+bound to. farm-v0.0.64 to 0.0.67 showed a typed name as you typed it, and the model only behind `assistant`. LOL
+Vibe's chip has always shown the model.
 
 **Name each model.** Every model in the *Ollama* section is offered under its **checkpoint name**
 (e.g. `gemma4:26b`) until you press its **Rename** button — give each one whatever people should see
@@ -487,7 +488,7 @@ model as fast as the hardware can, for a few people; vLLM serves one model to ma
 card (Windows with WSL, or Linux such as a DGX Spark; opening its section checks this computer first, and the section
 installs vLLM and its models, about 45 minutes the first time); Ollama serves its catalog, so people can choose
 between several models. The others go **standby** — invisible to clients; in the panel their sections' lines say
-*standby*. A name you gave the model (**Rename** / **Name users see**) survives the
+*standby*. A name you gave the model (**Rename** / **Name chats use**) survives the
 switch, so existing chats keep working; an unnamed default is served under its raw id on Ollama
 (`gemma4:26b`) and under the engine's own name (`assistant`) on llama.cpp and vLLM, so name the model first if
 chats should survive a switch. About a minute for Ollama or llama.cpp, about 2 minutes for vLLM (longer the very
