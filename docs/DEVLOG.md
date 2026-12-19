@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (04:10–04:13, night n° 39) — A flake of the real-farm set: the model's thinking budget, not the client
+
+`r1-a-person-s-chat-cuts-a-running-program-…` failed once in three tonight (02:38) because Qwen3.6 *"used all 8192
+tokens thinking"* on the 600-word story the Ask box writes after giving way; the client said so in its own words
+(`computer-gen.en.mjs` `errCutOffThinking`: *"… Run it again …"*). The scenario now does what the sentence says, once,
+when every error of the re-run is that one; any other error still fails it. On the scratch vLLM farm again (the same
+rig): 3 of 3 passed (537–683 words), the new path not reached; `node --check`, the real-farm list (14), lint 0.
+
 ## 2026-12-19 (03:46–04:09, night n° 39) — Mistral 5 Nano on the RTX PRO 6000 (MISTRAL5_PLAN step 4): Basalt v0.9.0, the Farm app closed 20 min
 
 - **The model here:** the pack copied from spark-2cb5 by `scp` (02:22–03:46, ~12 MB/s on this PC's 100 Mbps link),

@@ -388,7 +388,16 @@ export default [
 
             await h.waitFor(() => (window.LolChat.app.gov.state().foreground === 'idle' ? true : null), { timeout: 30000 });
             const t0 = Date.now();
-            const again = await h.graph.run();
+            let again = await h.graph.run();
+            // The model may spend its whole thinking budget on the story (Qwen3.6 on vLLM, 1 run in 3, 2026-12-19): the
+            // client says so in its own words (computer-gen errCutOffThinking: "… Run it again …"), the model's doing, not
+            // the run's giving way. The scenario does what the sentence says, once; any other error still fails it.
+            const cutOffThinking = (/** @type {any} */ r) => r.errors.length > 0
+                && r.errors.every((/** @type {any} */ e) => /tokens thinking before it finished/.test(String(e && e.message)));
+            if (cutOffThinking(again)) {
+                h.note('the model used its whole thinking budget on the story: run again, as the message says');
+                again = await h.graph.run();
+            }
             h.eq(again.yielded, false, 'pressed again, the run is not cut');
             h.eq(again.errors.length, 0, `and ends without an error: ${JSON.stringify(again.errors).slice(0, 200)}`);
             const done = (await h.graph.state()).parts.find((/** @type {any} */ p) => p.id === ask);
