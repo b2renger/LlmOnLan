@@ -79,3 +79,30 @@ Against the night's check (01:06 UTC). Read 12:03–12:05 UTC.
   other engine) has a ready GGUF: no conversion of our own.
 - **Qwen4 checkpoints** (`/api/models?author=…&search=Qwen4`): Qwen 2, nvidia 1, RadixArk 2, RedHatAI 2, all noted
   before.
+
+## Found by day, 2026-12-19 19:50: Basalt v0.10.0, Muse Glimmer 1.5, DeepSeek's pack
+
+Read for the coding lab ([CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md)), after the 13:05 check.
+
+- **Basalt v0.10.0** (released 16:37 UTC; `gh api repos/jesdga95/basalt/releases`, its notes): **Muse Glimmer 1.5 30B
+  runs** (text, images, video, Meta's DFlash 2 drafter on by default with `--spec 16`, up to 64 requests at once, a
+  17.98 GiB pack built from Meta's NVFP4 release: `jesdga/Muse-Glimmer-1.5-Basalt`, sha256 `81e22de2…385e`, *"Needs
+  Basalt 0.10.0 or later"*); its own figures on one RTX 5090: 91 tok/s without the drafter, 292 in conversation with
+  it. **Mistral 5 Nano**: faster attention and drafting, long prompts on a full card, `--gpu-mode peer` up to six
+  cards. `/v1/models` names each model's effort tiers (`xhigh` at the top for Glimmer and Qwen4). Assets for
+  linux-x64, linux-arm64, windows-x64, windows-arm64 with digests. The farm pins v0.8.0; a bump is a question.
+- **Muse Glimmer 1.5** (Meta, `meta-models/Muse-Glimmer-1.5-30B`, Apache-2.0 with a `USAGE_POLICY.md`: *"Muse Glimmer
+  is not intended for individuals under the age of 18"*): 29.6B dense, a 1.8B vision encoder, 1M context, efforts low
+  to xhigh (default xhigh). Meta's own table puts it above Qwen4-35B-A3B on agentic coding (Terminal-Bench 4.1 34.9
+  against 21.2, DeepSWE 74.1 against 63.0): claims, measured here in the lab's runs. Unsloth's guide and GGUFs
+  (`unsloth/Muse-Glimmer-1.5-30B-GGUF`: `UD-Q4_K_XL` 15.7 GB from Meta's INT4 QAT checkpoint, an NVFP4 GGUF, `mmproj`,
+  a DFlash 2 drafter GGUF); llama.cpp b13507 runs it with its vision. Ollama v0.40.25-rc0 has it in the MLX runner only.
+- **DeepSeek-V4.1-Flash on Basalt**: `jesdga/DeepSeek-V4.1-Flash-1214-Basalt`, MIT like the model
+  (`deepseek-ai/DeepSeek-V4.1-Flash-1214`, 510 GB); the `UD-IQ1_M` pack is one file of 259,957,052,610 bytes, sha256
+  `2417c22e…b4c3`, with the DSpark drafter and vision. Basalt's page: 62–65 tok/s for one person on two cards with
+  121 GiB of RAM; 2.8 tok/s when 173 GiB of experts stay on the SSD.
+- **Two Sparks** (`docs.nvidia.com/dgx/dgx-spark/spark-clustering.html`, `hardware.html`, read 19:57): two QSFP ports,
+  *"Ethernet configuration only"*, *"capped at 200 Gb/s"*, two or three units by direct cable, four with a switch; no
+  NVLink between units on any page; one Spark's memory 273 GB/s; *"405B for dual-Spark configuration"* on the hardware
+  page, 400B on the product page. No engine is named for a model split over two Sparks. Basalt's docs and code have
+  no multi-machine mode (its `split` and `peer` modes are cards in one computer).
