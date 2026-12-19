@@ -1,0 +1,1 @@
+Crée 12 colonnes cylindriques de 0,3 m de rayon et de 3 m de haut, posées sur le sol, réparties régulièrement sur un cercle de 5 m de rayon centré sur l'origine. Nomme-les Colonne_01 à Colonne_12.

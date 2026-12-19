@@ -1,0 +1,1 @@
+Set the scene up to render the object named Hero: add a camera 8 m away from it that looks straight at it and make it the scene's camera, add a sun light and an area light, and set the render to 1920 by 1080 with the Cycles engine and 64 samples.

@@ -1,0 +1,1 @@
+Sur l'objet Bloc, ajoute un biseau (bevel) de 5 cm avec 3 segments, puis une subdivision de surface de niveau 2. Ne les applique pas : je veux pouvoir encore les régler.

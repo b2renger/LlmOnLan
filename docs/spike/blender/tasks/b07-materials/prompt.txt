@@ -1,0 +1,1 @@
+The objects Chair_Seat, Chair_Back and Chair_Legs all use the same material, so when I change the colour of one they all change. Give each of them its own material: the seat blue, the back green and the legs dark grey.

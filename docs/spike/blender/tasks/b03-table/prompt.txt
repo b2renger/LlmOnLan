@@ -1,0 +1,1 @@
+Build a simple table from five boxes: a top 2 m by 1 m and 0.1 m thick, whose upper face is at z = 0.8 m, and four legs 0.1 m by 0.1 m, one under each corner of the top, standing on the ground (z = 0) and reaching the underside of the top. Name the top Table_Top and the legs Table_Leg_1 to Table_Leg_4, and parent the legs to the top.

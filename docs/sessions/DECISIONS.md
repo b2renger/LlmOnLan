@@ -11,6 +11,28 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-19, the chat (17:55–20:39), the coding lab.** In the owner's words:
+  - 17:55: *"Try Unsloth's Nano GGUF on the A6000PRO with llama.cpp"*. 19:44: *"we could also benchmark and consider
+    muse glimmer 1.5 especially for coding"*. 19:48: *"we want to bench glimmer against nano mistral, if nano mistral
+    runs on basalt and muse aswell we can compare."*
+  - 20:04, **the aim**: *"I am looking to run a near frontier model for local coding … I have a lab and I would like
+    to test local coding to the better level we can to compare to claude. But I also need to keep the possibility to
+    serve smaller models to people for basic research and coding."*
+  - 20:15, **the mandate for this run** (until 2026-12-20 14:00): *"yes write the near-frontier coding lab plan; You
+    can run continuously to work on all this, you need to commit, document, and test … You can extend the coding
+    bench. We need to test nano, qwen4, glimmer1.5 on the A6000 pro and on the sparks. We need to test deepseek on the
+    A6000. I would like a report on all those tasks which should have a tl;dr."*
+  - 20:15, **what the school needs, standing**: *"Remember we are a design school, we want to server small groups of
+    users or a class of 30 at least, through LRM and AI assisted coding in specifics domain. We also like tool calling
+    and blender mcp."* A model or an engine is judged on a class of 30 at least, on coding in the school's own
+    domains, on tool calling and on Blender through MCP.
+  - 20:25: *"you can access the sparks via ssh to make the tests"* (the yes for stopping, loading and installing on
+    both Sparks for this run; no sudo). 20:39: *"blender is running on this machine, you can use it"*.
+  - What the session took from it without asking: the PRO 6000's farm stays closed for the tests (a Saturday night and
+    a Sunday morning: the weekend rule), the night's review session (n° 40) moves to the next night, DeepSeek's 260 GB
+    pack goes to `F:\lol-coding-lab\` (not the farm's own folder). The five questions of 2026-12-19 04:51 have no
+    answer yet: their defaults hold meanwhile (no tag, Nano stays the Sparks' playground, EXTERNAL_PICTURES_PLAN
+    waits, spark-2cb5 keeps 1 seat, the Nano pack is kept).
 - **2026-12-19, default taken (02:00), the four questions of 2026-12-18 19:28, no answer:**
   - (1) The release: the next session prepares farm-v0.0.68 (the blind models out, refused at Add and take-over) and
     client v0.2.31 (the pill panel, with night n° 38's five client patches applied and tested) as builds to test, and

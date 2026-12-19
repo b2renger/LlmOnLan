@@ -1,0 +1,1 @@
+Delete every sphere in the scene and keep everything else.

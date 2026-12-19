@@ -1,0 +1,1 @@
+Make a spiral staircase of 16 steps around the Z axis. Each step is a box 1.2 m long, 0.3 m deep and 0.05 m thick, lying along the radius, with its inner end 0.2 m from the axis. Step n (counting from 0) has its top face at a height of 0.2 × (n + 1) m and is turned 22.5° × n around Z. Name the steps Step_00 to Step_15 and put them in a new collection called Staircase.
