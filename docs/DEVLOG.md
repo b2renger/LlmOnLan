@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (04:24–04:41, night n° 39) — Mistral 5 Nano in French and over a long text (spark-2cb5, through its farm)
+
+MISTRAL5_PLAN's measurement, the two rows Qwen4 had and Nano lacked (RESULTS):
+- **`fr_probe.py`** (effort low): 5/5 French, English 0.0, no other script, the tool call right in 1.2 s.
+- **`longtext_check.mjs`** at ~54.7k tokens: **0/20 first, every answer empty**: the check asks with `max_tokens: 24`, and
+  an always-reasoning model spends them thinking. The check gains a seventh argument, the answer's room (default 24,
+  earlier runs unchanged); with 4,096: **20/20**, every depth. Both result files kept.
+
 ## 2026-12-19 (04:17–04:24, night n° 39) — Qwen4's profile in LOL Vibe; the test build 0.2.30+n39.2
 
 - **QWEN4_RECIPES_PLAN step 2's client row**, due after the tag (plans ▸ 1, item 1): `projects/models.mjs` gains

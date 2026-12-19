@@ -2909,7 +2909,12 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   107), 309 tool calls, 2 failed and recovered within their task (a read of a file not yet written). Run on the Spark's
   IPv4 (10.10.16.218). A first start by the name `spark-2cb5` lost its first two tasks in 1.4 s with no tool call (`end:
   error`), then passed the next five by the same name; the cause was not found (a later run by the name passed too). I
-  first blamed IPv6 there: wrong (DEVLOG 2026-12-19 04:16).
+  first blamed IPv6 there: wrong (DEVLOG 2026-12-19 04:16). **French** (`fr_probe.py`, effort low, 04:24–04:26):
+  **5/5 French**, English 0.0, **no slip into another script** (Qwen4: one, *préposition引入*), the tool call right in
+  1.2 s. **Long text** (`longtext_check.mjs`, ~54.7k tokens, 20 questions from start to end, through the farm):
+  **20/20** with 4,096 for the answer (04:33–04:41; Qwen4 19/20, Qwen3.6 20/20 at ~60k). With the check's usual 24
+  tokens it scored 0/20, every answer empty: Nano always reasons first and spent the 24 thinking, so the check now
+  takes the answer's room as a seventh argument (default 24, the earlier runs unchanged).
   Files: `results/n39-mistral5-nano-basalt090-spark-gate*`.
 - **On the RTX PRO 6000, Basalt v0.9.0 windows-x64** (MISTRAL5_PLAN step 4; 2026-12-19 03:49–04:07, the card to
   itself: the Farm app closed by the night rule, 0 clients; the same pack copied from the Spark, sha256 checked; 16

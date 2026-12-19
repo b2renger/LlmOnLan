@@ -3,14 +3,17 @@
 // tokens made of numbered records, then questions about records spread evenly from its start to its end, each asked
 // once after the whole document. The same seed gives the same document and questions, so two servers compare like for
 // like. Thinking off (both switches, as the quality gate), the farm's sampling (temperature 0.6, top_p 0.95).
-//   node longtext_check.mjs <base /v1 URL> <model> <tokens> <label> [samples=20] [concurrency=4]
+//   node longtext_check.mjs <base /v1 URL> <model> <tokens> <label> [samples=20] [concurrency=4] [maxTokens=24]
+// maxTokens: room for the answer; a model that always reasons first (Mistral 5 Nano, 2026-12-19) spends 24 thinking and
+// answers nothing, so give it a few thousand.
 // Writes docs/spike/results/<label>-longtext-<tokens>.json and prints correct/total. A document longer than the
 // server's window prints the server's refusal, as a person's chat would get it.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const [base, model, tokensArg, label, samplesArg = '20', concArg = '4'] = process.argv.slice(2);
+const [base, model, tokensArg, label, samplesArg = '20', concArg = '4', maxArg = '24'] = process.argv.slice(2);
+const maxTokens = Math.max(1, Number(maxArg) || 24);
 if (!base || !model || !tokensArg || !label) { console.error('usage: longtext_check.mjs <base /v1 URL> <model> <tokens> <label> [samples] [concurrency]'); process.exit(2); }
 const target = Number(tokensArg), samples = Number(samplesArg), conc = Number(concArg);
 const root = base.replace(/\/v1\/?$/, '');
@@ -55,7 +58,7 @@ async function one(k) {
     const res = await fetch(`${base.replace(/\/$/, '')}/chat/completions`, {
         method: 'POST', headers: { 'content-type': 'application/json' },
         // `think` is Ollama's own switch (the farm's LiteLLM maps it there; vLLM ignores it), as the quality gate sends it.
-        body: JSON.stringify({ model, messages: [{ role: 'user', content: ask(r) }], max_tokens: 24, temperature: 0.6, top_p: 0.95,
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: ask(r) }], max_tokens: maxTokens, temperature: 0.6, top_p: 0.95,
             think: false, chat_template_kwargs: { enable_thinking: false } }),
     });
     const secs = (Date.now() - t0) / 1000;
