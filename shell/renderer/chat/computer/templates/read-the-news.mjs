@@ -295,7 +295,8 @@ const SNAPSHOT = {
 };
 
 const COUNT = `// Every number in the chart is counted HERE, from the website's data. Laya and the model only chose
-// labels: Laya's when it was sure, the model's for the rest.
+// labels: Laya's when it was sure, the model's for the rest. (On a farm whose own model answers the Classify box,
+// its sure labels are the model's: the box says who answered, in its by.)
 // Another website has another shape: wire "＋ → Think → Write code" into this box's code port and say
 // in words what to count.
 const page = inputs.in.find((v) => v && Array.isArray(v.hits)) || { hits: [] };
@@ -316,11 +317,12 @@ const fromModel = new Map(model.labels.map((l) => [Number(l.id), l]));
 const rows = new Map(cats.map((c) => [c, { topic: c, stories: 0, points: 0, comments: 0 }]));
 const unsure = [];
 const by = { laya: 0, model: 0 };
+const classifier = laya.by === 'laya' ? 'laya' : 'model';
 for (const s of stories) {
   const l = fromLaya.get(s.id);
   const m = fromModel.get(s.id);
   let topic = l ? String(l.label || '').toLowerCase() : m ? String(m.topic || '').trim().toLowerCase() : '';
-  if (l) by.laya += 1; else if (m) by.model += 1;
+  if (l) by[classifier] += 1; else if (m) by.model += 1;
   if (!rows.has(topic)) {
     unsure.push({ id: s.id, title: s.title, why: topic ? 'not one of your topics: ' + topic : 'no label' });
     topic = 'other';

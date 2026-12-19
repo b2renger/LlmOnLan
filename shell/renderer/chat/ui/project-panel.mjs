@@ -379,7 +379,9 @@ function createPanel(host, app) {
   const setMore = (open) => { moreMenu.hidden = !open; moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
   moreMenu.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('button')) setMore(false); });
   moreMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setMore(false); moreBtn.focus(); } });
-  doc.addEventListener('pointerdown', (e) => { if (!moreMenu.hidden && !(e.target instanceof Node && moreWrap.contains(e.target))) setMore(false); }, true);
+  // Named, so destroy() takes it off the document again (review 2026-12-16 L4: each opening added one more).
+  const onDownMore = (/** @type {Event} */ e) => { if (!moreMenu.hidden && !(e.target instanceof Node && moreWrap.contains(e.target))) setMore(false); };
+  doc.addEventListener('pointerdown', onDownMore, true);
   bar.append(nameEl, other, folder, browser, shareBtn, moreWrap);
   const skillsBox = make('div', 'chat-proj-skills-box');
   skillsBox.hidden = true;
@@ -477,7 +479,8 @@ function createPanel(host, app) {
   const setFiles = (open) => { filesPop.hidden = !open; filesBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
   fileList.addEventListener('click', (e) => { if (e.target instanceof Element && e.target.closest('button')) setFiles(false); });
   filesPop.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setFiles(false); filesBtn.focus(); } });
-  doc.addEventListener('pointerdown', (e) => { if (!filesPop.hidden && !(e.target instanceof Node && filesWrap.contains(e.target))) setFiles(false); }, true);
+  const onDownFiles = (/** @type {Event} */ e) => { if (!filesPop.hidden && !(e.target instanceof Node && filesWrap.contains(e.target))) setFiles(false); };
+  doc.addEventListener('pointerdown', onDownFiles, true);
   const tabs = make('div', 'chat-proj-tabs');
   tabs.setAttribute('role', 'tablist');
   /** @type {Record<string, HTMLButtonElement>} */ const tabBtn = {};
@@ -848,7 +851,8 @@ function createPanel(host, app) {
     frame.style.left = `${Math.max(0, Math.round((box.width - s.w * k) / 2))}px`;
     sizeShown.textContent = t('project.sizeShown', { w: s.w, h: s.h, pct: Math.round(k * 100) });
   }
-  if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (frame && sizeNow()) applySize(); }).observe(frameWrap);
+  const sizeWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (frame && sizeNow()) applySize(); }) : null;
+  if (sizeWatch) sizeWatch.observe(frameWrap);
 
   function unmountFrame() {
     closeAnnotate();
@@ -1209,6 +1213,9 @@ function createPanel(host, app) {
       offSchedules();
       doc.removeEventListener('lolchat:model', onModel);
       doc.removeEventListener('lolchat:project-files', onRefs);
+      doc.removeEventListener('pointerdown', onDownMore, true);
+      doc.removeEventListener('pointerdown', onDownFiles, true);
+      if (sizeWatch) sizeWatch.disconnect();
       closeAnnotate();
       host.replaceChildren();
     },

@@ -152,16 +152,22 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     // nothing, before any of its own scripts (Chromium's Page.addScriptToEvaluateOnNewDocument). Without that, no check.
     // The window has no renderer before its first load, and a command sent then never answers: about:blank first, and
     // every step of this setup bounded, so the check can never hold the app.
+    // WebRTC goes round onBeforeRequest: a STUN packet or a TURN connection is not a request it sees (review 2026-12-16:
+    // a page here sent both). This window has no preload, so the same script takes RTCPeerConnection and its kin away in
+    // every frame, a fresh iframe's too, as the preload does for every frame but the app's own (STRIP_WEBRTC); and the
+    // main window's policy keeps UDP off besides. A page that uses WebRTC is then told so, as in its Preview.
+    const NO_PRINT_NO_RTC = 'window.print = function () {}; for (const n of Object.getOwnPropertyNames(window)) { if (/^(webkit)?RTC/.test(n)) delete window[n]; }';
     const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
     try {
         await within(wc.loadURL('about:blank'), 3000);
         wc.debugger.attach('1.3');
         await within(wc.debugger.sendCommand('Page.enable'), 3000);
-        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: 'window.print = function () {};' }), 3000);
+        await within(wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }), 3000);
     } catch {
         try { win.destroy(); } catch { /* already gone */ }
         return null;
     }
+    wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
     wc.setAudioMuted(true);
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     wc.on('will-navigate', (e) => e.preventDefault());

@@ -897,4 +897,36 @@ export default [
             h.eq(await h.eval(() => !!document.querySelector('#lolchat .chat-proj-annot-layer')), false, 'the layer closed with the send');
         },
     },
+
+    {
+        // Review 2026-12-16 L4: each opening runs createPanel again, which put two pointerdown listeners on the whole
+        // document that destroy() never took off; each kept the closed panel alive. Opened and closed three times
+        // (switching to the Page panel destroys it), the document's pointerdown listeners must not grow.
+        name: 'k24-the-project-panel-leaves-no-document-listener-behind-when-it-closes',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+            await h.eval(() => {
+                const d = /** @type {any} */ (document); const live = new Set();
+                const add = d.addEventListener.bind(d), rem = d.removeEventListener.bind(d);
+                d.addEventListener = (/** @type {string} */ type, /** @type {any} */ fn, /** @type {any} */ o) => { if (type === 'pointerdown') live.add(fn); return add(type, fn, o); };
+                d.removeEventListener = (/** @type {string} */ type, /** @type {any} */ fn, /** @type {any} */ o) => { if (type === 'pointerdown') live.delete(fn); return rem(type, fn, o); };
+                /** @type {any} */ (window).__pointerdownLive = live;
+                return true;
+            });
+            const counts = [];
+            for (let i = 0; i < 3; i++) {
+                await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
+                await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-more-wrap') ? true : null));
+                await h.eval(() => { window.LolChat.app.work.open('page'); return true; });
+                await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-more-wrap') ? null : true));
+                counts.push(await h.eval(() => /** @type {any} */ (window).__pointerdownLive.size));
+            }
+            h.eq(counts[2], counts[0], `the document's pointerdown listeners after each close: ${counts.join(', ')}`);
+            h.note(`after each close: ${counts.join(', ')}`);
+        },
+    },
 ];

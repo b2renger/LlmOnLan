@@ -392,6 +392,30 @@ export default [
             h.eq(thrown.error.line, 3, `the error names the line the human wrote it on (got ${thrown.error.line})`);
             h.assert(!/file:|blob:/.test(thrown.error.stack), `a path leaked into the stack: ${thrown.error.stack}`);
 
+            // A sketch that does not PARSE (night n° 38: "Unexpected token '.'" came back without its line) names
+            // its line too, and the runner's way of finding it leaves no error of its own behind.
+            const before = await h.eval(() => /** @type {any} */ (window).__c3.sb.errors().length);
+            const unparsed = await h.eval(() => /** @type {any} */ (window).__c3.sb.run({
+                kind: 'dom',
+                code: 'const a = 1;\nconst b = a..x;\nreturn b;\n',
+            }));
+            h.eq(unparsed.ok, false, 'the sketch that does not parse reported failure');
+            h.assert(/Unexpected/.test(unparsed.error.message), `a syntax error: ${unparsed.error.message}`);
+            h.eq(unparsed.error.line, 2, `the syntax error names its line (got ${unparsed.error.line})`);
+            await h.eval(() => new Promise((r) => setTimeout(r, 120)));
+            const after = await h.eval(() => /** @type {any} */ (window).__c3.sb.errors().map((/** @type {any} */ e) => e.message));
+            h.eq(after.length, before, `finding the line reported nothing else: ${JSON.stringify(after.slice(before))}`);
+            // A stray closing that would end a wrapper early is only compiled, never run: nothing of it happens.
+            const stray = await h.eval(() => /** @type {any} */ (window).__c3.sb.run({
+                kind: 'dom',
+                code: 'const a = 1;\n}); console.log("stray-ran");\n',
+            }));
+            h.eq(stray.ok, false, 'the stray closing does not parse');
+            h.eq(stray.error.line, 2, `its line (got ${stray.error.line})`);
+            await h.eval(() => new Promise((r) => setTimeout(r, 120)));
+            const strayLogs = await h.eval(() => /** @type {any} */ (window).__c3.sb.logs().filter((/** @type {any} */ l) => /stray-ran/.test(l.text)).length);
+            h.eq(strayLogs, 0, 'nothing after the stray closing ran');
+
             // console output comes back as data, with the level, and rate-limited.
             const logged = await h.eval(async () => {
                 const sb = /** @type {any} */ (window).__c3.sb;

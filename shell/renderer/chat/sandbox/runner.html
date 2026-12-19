@@ -70,6 +70,20 @@
     }
   }());
 
+  // A sketch that does not parse throws from `new Function` itself, with no frame to read its line from (night
+  // n° 38: "Unexpected token '.'" said without a line, so a person and Try to fix got none). Its line is the first
+  // whose prefix fails the same way: each prefix is only compiled, never run, nothing is inserted anywhere. A prefix
+  // cut mid-statement fails otherwise ("Unexpected end of input"), and that failure of the whole sketch is its end.
+  function syntaxLine(code, message) {
+    var lines = String(code).split('\n');
+    if (/end of input/i.test(String(message))) return lines.length;
+    for (var n = 1; n <= lines.length; n++) {
+      try { new Function('lol', '"use strict";\n' + lines.slice(0, n).join('\n')); }
+      catch (e2) { if (e2 && e2.message === message) return n; }
+    }
+    return 0;
+  }
+
   function errOf(e, phase) {
     if (!e) return null;
     var at = stackLine(e && e.stack);
@@ -748,7 +762,9 @@
       send('ran', { id: msg.id, ok: true, ms: Date.now() - t0, error: null });
     } catch (e) {
       queued = null;
-      send('ran', { id: msg.id, ok: false, ms: Date.now() - t0, error: errOf(e, 'run') });
+      var err = errOf(e, 'run');
+      if (err && !err.line && e instanceof SyntaxError && code) err.line = syntaxLine(code, e.message);
+      send('ran', { id: msg.id, ok: false, ms: Date.now() - t0, error: err });
     }
   }
 

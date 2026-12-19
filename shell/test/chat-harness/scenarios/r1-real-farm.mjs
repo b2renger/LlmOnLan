@@ -552,11 +552,9 @@ export default [
         // sure of, the model the rest; the code counts all 30; the chart's words carry no digit the model wrote.
         name: 'r1-read-the-news-laya-labels-first-the-model-the-rest-the-code-counts',
         needsFarm: 'real',
-        // Laya answers only where the farm serves no Qwen3.6 or Qwen3.8 on vLLM (J21's scenario above checks the other
-        // path); on such a farm this run is not the one this scenario measures (night n° 38: it failed there on "laya").
-        skipIf: (/** @type {any} */ snap) => (!(snap.classify && snap.classify.url) ? 'no Classify on this farm (classify.enabled)'
-            : snap.backend && snap.backend.engine === 'vllm' && /qwen3[.-]?[68]/i.test(`${snap.backend.model} ${(snap.models || []).map((/** @type {any} */ m) => m.id).join(' ')}`)
-                ? 'this farm\'s Classify answers with its vLLM, not Laya' : null),
+        // Where the farm serves Qwen3.6 or Qwen3.8 on vLLM its model answers the Classify box (J21), so every label is
+        // the model's and the chart must say so (night n° 38: the count credited Laya with them).
+        skipIf: (/** @type {any} */ snap) => (snap.classify && snap.classify.url ? null : 'no Classify on this farm (classify.enabled)'),
         timeoutMs: 4 * LONG,
         allowConsoleErrors: FARM_ERRORS,
         async run(h) {
@@ -586,12 +584,19 @@ export default [
             const bad = doc.parts.filter((/** @type {any} */ p) => kinds.includes(p.type) && p.state !== 'done');
             h.eq(bad.map((/** @type {any} */ p) => `${p.type} ${p.id}: ${p.error}`), [], 'every box ran on the real farm');
             const laya = doc.parts.find((/** @type {any} */ p) => p.type === 'classify');
-            h.eq(laya.value.data.by, 'laya', 'Laya answered (a farm not on vLLM with Qwen)');
-            const sure = laya.value.data.labels.filter((/** @type {any} */ l) => l.sure).length;
-            h.assert(sure > 0, `Laya was sure of some stories: ${sure}/30`);
+            const snap = await self(h);
+            const viaVllm = snap.backend.engine === 'vllm' && /qwen3[.-]?[68]/i.test(`${snap.backend.model} ${(snap.models || []).map((/** @type {any} */ m) => m.id).join(' ')}`);
             const count = doc.parts.find((/** @type {any} */ p) => p.type === 'code' && /labelledBy/.test(p.settings.code) && /counted HERE/.test(p.settings.code));
             const by = count.value.data.labelledBy || {};
-            h.eq(by.laya, sure, 'the stories Laya was sure of keep its label');
+            if (viaVllm) {
+                h.assert(!['laya', 'none'].includes(laya.value.data.by), `the farm's model answered the Classify box: by ${laya.value.data.by}`);
+                h.eq(by.laya || 0, 0, 'no label is credited to Laya, who answered none');
+            } else {
+                h.eq(laya.value.data.by, 'laya', 'Laya answered (a farm not on vLLM with Qwen)');
+                const sure = laya.value.data.labels.filter((/** @type {any} */ l) => l.sure).length;
+                h.assert(sure > 0, `Laya was sure of some stories: ${sure}/30`);
+                h.eq(by.laya, sure, 'the stories Laya was sure of keep its label');
+            }
             h.eq((by.laya || 0) + (by.model || 0), 30, 'the model labelled the rest: every story has one label');
             h.eq(count.value.data.byTopic.reduce((/** @type {number} */ a, /** @type {any} */ r) => a + r.stories, 0), 30, 'the code counted every story once');
             const svg = await h.eval((id) => {

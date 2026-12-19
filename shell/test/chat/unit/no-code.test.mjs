@@ -54,6 +54,19 @@ export default (test) => {
     assert.deepEqual(out.unsure.slice(0, 2).map((/** @type {any} */ u) => u.why), ['not one of your topics: gardening', 'neither Laya nor the model was sure (science)']);
   });
 
+  test('Read the news, Count: a sure label is Laya\'s only when Laya answered the Classify box; on a farm whose model answers it, the model\'s (night n° 38)', () => {
+    const tpl = /** @type {any} */ (templateById('read-the-news'));
+    const part = (/** @type {string} */ id) => tpl.doc.parts.find((/** @type {any} */ p) => p.id === id);
+    const page = { hits: [{ title: 'A', points: 5, num_comments: 1 }, { title: 'B', points: 3, num_comments: 2 }, { title: 'C', points: 1, num_comments: 0 }] };
+    const rows = [{ id: 1 }, { id: 2 }, { id: 3 }];
+    const answers = [{ choice: 'ai', confidence: 0.9 }, { choice: 'science', confidence: 0.8 }, { choice: 'ai', confidence: 0.3 }];
+    const model = { labels: [{ id: 3, topic: 'ai', sure: true }] };
+    const count = new Function('inputs', part('n_count').settings.code);
+    const by = (/** @type {string} */ who) => count({ in: [page, labelsFrom(rows, answers, 0.6, 10, who), model, 'ai, science'] }).labelledBy;
+    assert.deepEqual(by('laya'), { laya: 2, model: 1 }, 'Laya answered: its two sure labels are Laya\'s');
+    assert.deepEqual(by('qwen3.6-35b-a3b'), { laya: 0, model: 3 }, 'the farm\'s model answered: every label is the model\'s, so the chart never says "by Laya"');
+  });
+
   test('Code: a program on the `code` port runs, unfenced; the guest never sees it as data', async () => {
     const out = /** @type {any} */ (await runCode({ code: 'return 1;' }, {
       in: [valueOf('json', { hits: [] })],

@@ -9,6 +9,9 @@
 // The run's safety (zero requests out, permissions, a page that loops) is checked in the client's Electron by
 // docs/spike/ide/pictures/page-check.js.
 
+import dgram from 'node:dgram';
+import net from 'node:net';
+
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 
 /** Send in the CURRENT thread (h.submit starts a new one, which would unbind the project). */
@@ -128,6 +131,32 @@ export default [
             }, { timeout: 25000 });
             h.eq(offline, 'The check runs the page offline: what it gets from example.org was not loaded, and the code that uses it did not run.');
             h.eq((await row(h, 5)).fixShown, false, 'nothing to fix: the page ran clean');
+
+            // 6. WebRTC goes round the cancelled requests (review 2026-12-16): the check's window has no preload, so it takes
+            //    RTCPeerConnection away itself, in every frame (a fresh iframe's too), as the preload does for a sandbox
+            //    guest (c3-sandbox-webrtc). Before the fix this page sent STUN packets and opened a TURN connection. The page
+            //    runs its WebRTC only inside the check (whose print() is not the browser's own): the Preview beside it is a
+            //    page with the web open, where WebRTC adds no way out, and would be counted too.
+            const udp = dgram.createSocket('udp4');
+            /** @type {string[]} */ const packets = [];
+            udp.on('message', (m, from) => packets.push(`udp ${from.address}:${from.port} ${m.length} B`));
+            await new Promise((/** @type {any} */ r) => udp.bind(0, '127.0.0.1', r));
+            const tcp = net.createServer((c) => { packets.push('tcp connection'); c.destroy(); });
+            await new Promise((/** @type {any} */ r) => tcp.listen(0, '127.0.0.1', r));
+            try {
+                const stun = `stun:127.0.0.1:${udp.address().port}`;
+                const turn = `turn:127.0.0.1:${/** @type {any} */ (tcp.address()).port}?transport=tcp`;
+                await send(h, 'write index.html: <p>rtc</p>'
+                    + `<script>if (!/native code/.test(String(window.print))) { const f = document.createElement('iframe'); document.body.appendChild(f); const P = f.contentWindow.RTCPeerConnection; const b = new P({ iceServers: [{ urls: '${turn}', username: 'u', credential: 'p' }], iceTransportPolicy: 'relay' }); b.createDataChannel('y'); b.createOffer().then((o) => b.setLocalDescription(o)); }</script>`
+                    + `<script>if (!/native code/.test(String(window.print))) { const a = new RTCPeerConnection({ iceServers: [{ urls: '${stun}' }] }); a.createDataChannel('x'); a.createOffer().then((o) => a.setLocalDescription(o)); }</script>`);
+                await row(h, 6);
+                // The check's whole run (it ends at most 10 s after the reply), then what it sent and what it says.
+                await h.sleep(12000);
+                const rtc = (await row(h, 6)).note;
+                h.note(`webrtc page: ${JSON.stringify(rtc)}, ${packets.length} packets`);
+                h.eq(packets.length, 0, `the page check reached the network over WebRTC: ${packets.join(', ')}`);
+                h.assert(/RTCPeerConnection is not defined/.test(rtc), `the note names the missing RTCPeerConnection: ${JSON.stringify(rtc)}`);
+            } finally { udp.close(); tcp.close(); }
         },
     },
 ];
