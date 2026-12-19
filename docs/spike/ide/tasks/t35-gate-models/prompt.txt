@@ -1,0 +1,5 @@
+This project is the farm of LlmOnLan (Node, CommonJS): its code is in farm/src, its tests in farm/test/run.js.
+
+A teacher's bug report: on a farm that has a password, a client with a wrong password, or with none, gets a confusing answer when it asks for the model list. The request for /v1/models goes past the farm's seat gate straight to LiteLLM, which answers a bare 500 or a 400 "No connected db.", and no client reads that as a password problem.
+
+Fix it in the seat gate. The model list must be refused the way a generation is: without the right key it gets the gate's own 401, with the same JSON as for a generation (error.code is invalid_api_key), and nothing reaches LiteLLM; with the right key the list comes through as before. Two things must stay open without a password: the liveness check (/health/liveliness) and a browser's preflight (an OPTIONS request, which never carries a key). A refused model list is not counted as a refused generation in the gate's statistics. Do not weaken or remove existing tests.

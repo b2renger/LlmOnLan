@@ -49,6 +49,8 @@ const BIN = findBinary();
 function childEnv() {
     const env = {};
     for (const [k, v] of Object.entries(process.env)) if (!/^(CLAUDE|ANTHROPIC|ELECTRON_RUN_AS_NODE$|NODE_OPTIONS$)/i.test(k)) env[k] = v;
+    // The repo tier's projects are the farm's tree without its node_modules: its tests find them here when run.
+    env.NODE_PATH = path.join(ROOT, 'farm', 'node_modules');
     if (baseUrl) {
         const key = keyFile ? fs.readFileSync(keyFile, 'utf8').trim() : 'none';
         Object.assign(env, {
@@ -74,6 +76,12 @@ function runTask(task) {
         for (const rel of fs.readFileSync(fromRepo, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) fs.copyFileSync(path.join(ROOT, rel), path.join(dir, path.basename(rel)));
     }
     if (fs.existsSync(path.join(TASKS, task, 'vendor-three.txt'))) studio().ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
+    // The repo tier: the project is the repository's own tree as it was at a commit (tasks/_checks/repo.js).
+    if (fs.existsSync(path.join(TASKS, task, 'seed-git.txt'))) {
+        const R = require(path.join(TASKS, '_checks', 'repo.js'));
+        const s = R.seedOf(path.join(TASKS, task));
+        R.materialize(s.commit, s.paths, dir);
+    }
     if (withSkills) fs.cpSync(path.join(ROOT, 'shell', 'assets', 'skills'), path.join(dir, '.claude', 'skills'), { recursive: true });
     const prompt = fs.readFileSync(path.join(TASKS, task, 'prompt.txt'), 'utf8').trim();
     const t0 = Date.now();

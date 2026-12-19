@@ -1,0 +1,5 @@
+This project is the farm of LlmOnLan (Node, CommonJS): its code is in farm/src, its tests in farm/test/run.js.
+
+A review finding on the SVG tracer's gate (the small HTTP server the farm puts in front of the tracer's model): two kinds of request end the whole process, so the tracer restarts for everyone. One is a request whose URL cannot be parsed, such as "GET //[", which needs no key. The other is a client that hangs up in the middle of an upload to POST /trace.
+
+Make the gate survive both. A bad request gets a 400 when an answer can still be sent; otherwise the connection is simply closed. After either, the gate must still answer /health and still trace. Do not weaken or remove existing tests.

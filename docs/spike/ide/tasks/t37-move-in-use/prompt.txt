@@ -1,0 +1,5 @@
+This project is the farm of LlmOnLan (Node, CommonJS): its code is in farm/src, its tests in farm/test/run.js.
+
+A review finding on the panel's model storage: when an operator moves a llama.cpp model into the farm's folder (the storage's "move in" job), each original file is deleted once its copy is made. On Windows a file that another program holds open cannot be deleted. Today that failure is swallowed: the job says only "Moved into <folder>: <names>. They are in the llama.cpp list." and the operator never learns that an original stayed behind.
+
+Keep the job succeeding (the copy serves), delete the originals that can be deleted, and name the ones that could not: right after the sentence above, the job's message must add " Still in use, so not deleted (delete them once nothing uses them): " followed by their full paths separated by ", " and a final full stop. Do not weaken or remove existing tests.

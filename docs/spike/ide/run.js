@@ -69,6 +69,13 @@ async function runTask(task) {
             fs.copyFileSync(path.join(ROOT, rel), path.join(dir, path.basename(rel)));
         }
     }
+    // A task on a real tree (the repo tier, tasks/_checks/repo.js): seed-git.txt names a commit and the repository's
+    // paths the project starts with, as they were at that commit.
+    if (fs.existsSync(path.join(TASKS, task, 'seed-git.txt'))) {
+        const R = require(path.join(TASKS, '_checks', 'repo.js'));
+        const s = R.seedOf(path.join(TASKS, task));
+        R.materialize(s.commit, s.paths, dir);
+    }
     // A task whose project already holds three.js (a page's second turn: the Preview copied it at the first), as the
     // client's Preview leaves it (LOLVIBE_SKILLS_PLAN step 2).
     if (fs.existsSync(path.join(TASKS, task, 'vendor-three.txt'))) S.ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
