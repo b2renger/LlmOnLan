@@ -26,7 +26,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n39 (3 min)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
@@ -96,6 +96,18 @@ search comes back, so not during a lesson.
 
 *Expect:* as written.
 
+**Part D, the test build 0.0.67+n39 (3 min, at a quiet hour, after part C or in its place):**
+`farm-app\dist\LlmOnLan-Farm-Setup-0.0.67+n39.exe` (unsigned; it installs over 0.0.65 or 0.0.67, and the next release
+over it). It holds your two rules of 2026-12-18: **every model the farm lists sees pictures** (Nemotron 3.5 Lightning and
+Flint leave the vLLM list; a folder the check finds blind is refused when added) and **the real model names** (every
+name in Open WebUI's menu is the model and its checkpoint). Checked: farm 338 on both Nodes, the Farm app 15 + 3, its
+files as the second farm of the client's release check (DEVLOG 2026-12-19).
+1. Install it; the window says *v0.0.67+n39*; the farm comes back on the engine it had.
+2. The panel's vLLM section lists five models, every one *Sees images*; no Nemotron, no Flint.
+3. On a laptop, Open WebUI's model menu shows the model itself (*Qwen4-35B-A3B-MXFP8 · Basalt* on Basalt).
+*Expect:* as written; your farm's own list loses its Nemotron entry at this start (it serves Qwen3.6 or Basalt, so
+nothing changes for anyone).
+
 **Earlier on this test:**
 - **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,
   Serve with Basalt in 25 s, 8 seats at 512k, French right, the picture read, 69 tok/s for one person, back on Ollama in
@@ -113,7 +125,7 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n39 (2 min)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
 `LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
@@ -140,6 +152,17 @@ I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.3
 2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 seat in use* while you chat.
 *Expect:* both. Checked before the tag on this PC (the release check, `--endpoint-only`: the farm counted the client
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
+- [ ] Done · Found:
+
+**Part C, the test build 0.2.30+n39 (2 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n39-windows-x64.exe`
+(unsigned: *More info ▸ Run anyway*; it installs over 0.2.30 and keeps your data folder; the next release installs over
+it). It holds the panel fix of 2026-12-18 (*"the pill information is often truncated"*), the real model names, and the
+five small fixes (night n° 38's patches). Checked on the packed build: the whole harness 445/0, the real-farm set
+12/0, the release check passed with a second farm from the Farm app's own files (DEVLOG 2026-12-19).
+1. Click the pill: the panel is wider; every line of each farm's card is whole (the model, the seats, the GPU, the
+   plugins), wrapped where long, nothing cut with "…"; all your farms show, the list scrolls past a screenful.
+2. Each card names the model itself, e.g. *Qwen4-35B-A3B-MXFP8 · Basalt ★*, not *assistant (…)*.
+*Expect:* both. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)

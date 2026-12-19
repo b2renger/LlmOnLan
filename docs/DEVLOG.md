@@ -9,6 +9,37 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (02:29–02:58, night n° 39) — The two test builds, 0.2.30+n39 and 0.0.67+n39: the real-farm set and two release checks pass
+
+- **The scratch farm** (`d1219/rc`, the skill `lol-scratch-farm`): the harness's slot-0 ports (gate 4009, `/lol/self`
+  41987), its own vLLM 0.33.0 from the trial root `~/lol-vllm-033` on production's Qwen3.6 folder (read only) at 0.35 of
+  the GPU, 2 × 64k, the reader and document search on; production's port 8100 no longer answers (production is Basalt),
+  and Basalt's key is never read. First with the fake Ollama, then (02:41) a scratch Ollama v0.40.21 on 11520 with
+  gemma4:12b copied from the farm's store (7 blobs, each = its digest) for the reader's scans. The GPU: 50.4 GB
+  (production) → 81.2 (+ vLLM) → 90.5 GB (+ gemma4 once loaded).
+- **The real-farm set** (`run.js --real-farm`): first **10/2 failed**: (1) *a person's chat cuts a running program*:
+  Qwen3.6 *"used all 8192 tokens thinking"* once; alone again twice, it passed both (502 and 605 words after giving
+  way): the model's sampling, one in three; (2) the scanned page read as *"fake page text"*: the fake Ollama has no
+  eyes (night n° 29 used gemma4); with gemma4:12b it read *"HERON 3871"*. Then the whole set again: **12 passed, 0
+  failed, 2 skipped** (Classify and Read the news skip a vLLM farm with Qwen, by design).
+- **Client test build `0.2.30+n39`** (`shell/dist/LlmOnLan-Setup-0.2.30+n39-windows-x64.exe`, 120.6 MB, 32 s): its
+  `app.asar` says `0.2.30+n39` and holds the panel's 440 px and wrap rules, the title row's wrap, the real-name card,
+  and each patch's own line (`NO_PRINT_NO_RTC`, `syntaxLine`, the classifier credit, `onDownMore`); `Electron/45.7.0`.
+- **Its release check passed** (02:47–02:50, `--farm 41987`, the released v0.2.30 sidecar): Open WebUI ready 34.2 s, a
+  chat, the PDF read by the farm (*7351*), the farm's EmbeddingGemma 2 and nothing under MiniLM, LOL Vibe 1 s, the
+  Computer 0.6 s, the coding agent 4.6 s and its fence (the secret in no reply, no log), the quit while starting
+  (6.8 s), A5 at the quit (899 characters kept, interrupted) and at the kill, B2 ready again in 12.4 s, the database
+  repaired (44.9 s); `errors` empty.
+- **Farm app test build `0.0.67+n39`** (`farm-app/dist/LlmOnLan-Farm-Setup-0.0.67+n39.exe`, 114.3 MB): its
+  `resources/farm` has no Nemotron or Flint built-in, the Add refusal, the new `gateNames`, *Name chats use*, the
+  recommender's rule; no `lol.config.json`, `.venv` or runtime file; `Electron/45.7.0`. The Farm app's tests 15 + 3.
+- **The release check with the Farm app's files as `--farm2`** (02:54–02:57, release.md's way: `resources/farm` copied
+  to scratch with copies of `farm/.venv`, `farm/.extract`, `farm/.llamacpp` and the embedding model, started with
+  Electron's Node, an external engine on the scratch vLLM, gemma4 for its reader): **passed**, the farm chosen while
+  Open WebUI started (ready on it 30.1 s), the PDF read by *that* farm (its log: one `PUT /process`), B2 12.1 s,
+  `errors` empty.
+- HUMAN_TESTS: **T13 part C** (the client build, 2 min) and **T14 part D** (the Farm app build, 3 min); still five open.
+
 ## 2026-12-19 (02:03–02:29, night n° 39) — The client's five fixes applied; the whole harness 445/0; real names for every model
 
 - **The five patches applied on `main`** (v0.2.30 tagged, so the client's freeze is over; night n° 38's objective),
