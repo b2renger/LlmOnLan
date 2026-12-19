@@ -24,8 +24,10 @@ converted on the Spark loads as it is; pictures with no patch; started by hand, 
 run on v0.9.0's Nano: the gate's 28, the agent's 5 × 9, speed at 1/2/4 people. Step 4 has its engines (Basalt v0.9.0
 windows-x64, llama.cpp b13467+), waiting for the model on this PC and a night. DEVLOG 2026-12-18, 2026-12-19.
 
-**For a farm entry later (a plan, not now):** the farm's `basaltArgs` passes `--ple-io` to every pack (the PR refused
-it for mistral5; v0.9.0 not checked yet) and `--max-running` (v0.9.0 takes it: 64 slots), and `vision` per pack.
+**For a farm entry later (a plan, not now):** the farm's `basaltArgs` passes `--ple-io` to every pack, and v0.9.0
+still declares it for Qwen4, DeepSeek and Hy4 only (`data/flags.toml` line 52, read 2026-12-19): a Nano pack started by
+the farm would be refused at start until `--ple-io` goes only to a pack that takes it. `--max-running`: v0.9.0 takes it
+for mistral5 (its exception list is ERNIE and GLM now, line 211). `vision` per pack.
 
 1. **Now: the model and an engine that reads it, on spark-2cb5.**
    - ggml-org's GGUF, `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` (59.9 GB, the original MXFP4 experts, its MTP head)
