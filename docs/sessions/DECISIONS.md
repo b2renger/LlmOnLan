@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-19, default taken (02:00), the four questions of 2026-12-18 19:28, no answer:**
+  - (1) The release: the next session prepares farm-v0.0.68 (the blind models out, refused at Add and take-over) and
+    client v0.2.31 (the pill panel, with night n° 38's five client patches applied and tested) as builds to test, and
+    asks for the owner's go before anything is tagged.
+  - (2) The pill: the panel it opens is what was cut (fixed 2026-12-18); a screenshot from the Mac if it is the line.
+  - (3) The panel's rename fields stay (they change only the id chats use) while the menu shows the real names.
+  - (4) spark-2cb5 keeps the hand-started Basalt Nano (1 seat) until the owner says otherwise.
 - **2026-12-18, the chat (18:45), the two questions of 18:36 and the pill.** *"1, yes remove the blind models"*: the
   vLLM library loses Nemotron 3.5 Lightning and Flint (the two `vision: false` entries), and nothing a farm lists or
   recommends is blind. (A server set by hand, `external.vision` false by default: the question was asked with it, but
