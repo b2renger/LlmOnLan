@@ -66,7 +66,7 @@ Report: `docs/spike/results/rehearsal-2026-12-190214-2c.json`.
   follow (the step also says the field is absent while Basalt serves). Farm test *seat gate names every id with its real
   model* (seven configs); farm **338** on Node 26 and on the Farm app's Node 24; client unit 37, `test:chat` 2099/0/1.
 
-## 2026-12-19 (02:08–02:14, night n° 39) — Mistral 5 Nano on Basalt v0.9.0 on spark-2cb5: the release, 48–52 tok/s, pictures as shipped
+## 2026-12-19 (02:08–03:44, night n° 39) — Mistral 5 Nano on Basalt v0.9.0 on spark-2cb5: the release, 48–52 tok/s, pictures as shipped, the agent 45/45
 
 Tonight's watch (TOOL_UPDATES_2026-12-19): Basalt **v0.9.0** (12-18 17:29 UTC) runs Mistral 5 Nano with pictures,
 tools, MTP and 64 slots; PR #3023 closed without a merge. MISTRAL5_PLAN step 3's own trigger (*"when it lands in a
@@ -85,6 +85,13 @@ release"*); the owner's default of tonight keeps Nano on spark-2cb5 (DECISIONS 2
 - **The farm's label** now names it (*Mistral 5 Nano preview · MXFP4 · Basalt 0.9.0*): `external.label` changed, the
   Farm app quit (9 s) and started as `lol-farm-app-0067g`; `/v1/models` gives `assistant` with that name. Its seat stays
   one (the default); v0.9.0 offers four.
+- **Through the farm** (02:15–03:44): the gate's 28 **28/28** at low (80 s) and high (186 s); one person 48.7 tok/s, first
+  token 1.35 s, four 22.6 each; **the coding agent 45/45**, median 48 s a task (llama.cpp 107), 2 of 309 calls failed and
+  recovered. **Found:** the bench first failed every task in 1.4 s with zero calls; the URL used the name `spark-2cb5`,
+  which also resolves to IPv6 (SPARK_SSH's `AddressFamily inet`), and the coding agent's runtime did not fall back to
+  IPv4 (one task on `10.10.16.218` passed in 24.7 s). People are not concerned: a client reaches a farm by the IPv4 its
+  beacon gives. The pack's sha256 on the Spark: `f7c3ce6b…4523`, not the author's `a4112e81…` (another converter run;
+  both load in v0.9.0).
 
 ## 2026-12-18 (18:51–19:28, by day) — The blind models leave the farm: every model on the list sees pictures
 

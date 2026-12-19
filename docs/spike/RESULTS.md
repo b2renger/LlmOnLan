@@ -2904,7 +2904,11 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   `bench --profile chat` (~3.3k-token prompts, effort low, `--warmup-burst 2`): one person first token **1.35 s**,
   **48.7 tok/s**; two 32.5 each (58.8 in all); four **22.6 each (84.7 in all)**, the first simultaneous round's first
   token p95 5.03 s (the rule's 5 s: 2 people by the rule, 4 pass steady). llama.cpp: 21.6 / 19.8 / 13.8 each. The bench's
-  `vram` column is the PRO 6000's (its `nvidia-smi`), not the Spark's. The agent's 5 × 9 on it: not run yet.
+  `vram` column is the PRO 6000's (its `nvidia-smi`), not the Spark's. **The coding agent's 5 × 9 through the farm
+  (03:04–03:44): 45/45** (each task 9/9), median **48 s** a task (t1 23, t2 76, t3 53, t4 46, t5 45; llama.cpp's
+  107), 309 tool calls, 2 failed and recovered within their task (a read of a file not yet written). Its address was the
+  Spark's IPv4 (10.10.16.218): with the name `spark-2cb5`, which also resolves to IPv6, the agent's runtime failed every
+  task in 1.4 s without falling back to IPv4 (a client uses the farm's IPv4 from its beacon; DEVLOG).
   Files: `results/n39-mistral5-nano-basalt090-spark-gate*`.
 - Files: `results/n38-mistral5-nano-basalt-pr3023-spark__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
