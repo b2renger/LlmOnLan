@@ -3,12 +3,13 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-17) — released: client `v0.2.29` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.66`
+## Build status (2026-12-19) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.67`
 
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release: Farm app farm-v0.0.66, 2026-12-17 16:43, on the owner's "Yes you can tag and publish
-> a new farm version for the spark"; client v0.2.29 and Farm app farm-v0.0.65, 2026-12-17 09:36, on the owner's "I want
+> `origin/main` = the last release: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm
+> app farm-v0.0.67, 2026-12-18 10:23, on the owner's "tag now and test via ssh"; Farm app farm-v0.0.66, 2026-12-17 16:43,
+> on the owner's "Yes you can tag and publish a new farm version for the spark"; client v0.2.29 and Farm app farm-v0.0.65, 2026-12-17 09:36, on the owner's "I want
 > you to publish the farm 65 and the client 29"; before them Farm app farm-v0.0.64,
 > 2026-12-16 17:00, on the owner's "commit tag release a new version so that I can test basalt"; client v0.2.28 and Farm app farm-v0.0.63, 2026-12-10 10:22–10:23, cut by day by the
 > session on the owner's "yes release" and "let build all these and then cut the new releases"; client v0.2.27 and Farm
@@ -18,6 +19,18 @@
 > committed on `main` in the owner's checkout, backed up to the `night` branch, and pushed to `main` only at a release
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
+
+**On `main`, not released yet (night n° 39, 2026-12-19), in the test builds 0.2.30+n39 and 0.0.67+n39** (HUMAN_TESTS T13
+part C and T14 part D; DEVLOG 2026-12-19):
+- **Client:** the pill's panel shows each farm's lines whole (440 px, wrapped, a taller list; the owner's *"the pill
+  information is often truncated"*); a farm card names the real model; the five patches of the 12-16 review and night
+  n° 38 (the page check's WebRTC, the preload's comment, the Project panel's listeners, a sketch's syntax-error line,
+  Read the news' credit). `test:chat` 2099/0/1, the whole harness 445/0, the real-farm set 12/0, the release check
+  passed on the packed build, alone and with the Farm app's files as the second farm.
+- **Farm:** every model the farm lists or recommends sees pictures (Nemotron 3.5 Lightning and Flint out of the vLLM
+  list, a saved list drops blind entries, Add and the take-over never bring one in; the owner's *"remove the blind
+  models"*); every id in the model list named with its real model and checkpoint (the owner's *"the real names of the
+  models and checkpoint versions"*), the panel's field **Name chats use**. Farm 338 on Node 26 and the Farm app's Node 24.
 
 **Client v0.2.29** (2026-12-17 09:36, `fc48b1f`, on the owner's go; the test build 0.2.28+n33's code, the client's
 freeze diff from `68fc622` empty; CI green at 10:19: 27 files with v0.2.28's names, `latest.yml` 0.2.29, the sidecar
