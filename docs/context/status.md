@@ -20,12 +20,12 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (night n° 39, 2026-12-19), in the test builds 0.2.30+n39 and 0.0.67+n39** (HUMAN_TESTS T13
+**On `main`, not released yet (night n° 39, 2026-12-19), in the test builds 0.2.30+n39.2 and 0.0.67+n39** (HUMAN_TESTS T13
 part C and T14 part D; DEVLOG 2026-12-19):
 - **Client:** the pill's panel shows each farm's lines whole (440 px, wrapped, a taller list; the owner's *"the pill
   information is often truncated"*); a farm card names the real model; the five patches of the 12-16 review and night
   n° 38 (the page check's WebRTC, the preload's comment, the Project panel's listeners, a sketch's syntax-error line,
-  Read the news' credit). `test:chat` 2099/0/1, the whole harness 445/0, the real-farm set 12/0, the release check
+  Read the news' credit); LOL Vibe's profile for Qwen4 (good at edits, 32,768 a step). `test:chat` 2099/0/1, the whole harness 445/0, the real-farm set 12/0, the release check
   passed on the packed build, alone and with the Farm app's files as the second farm.
 - **Farm:** every model the farm lists or recommends sees pictures (Nemotron 3.5 Lightning and Flint out of the vLLM
   list, a saved list drops blind entries, Add and the take-over never bring one in; the owner's *"remove the blind
