@@ -16,15 +16,16 @@ night. A Spark has 128 GB of shared memory, SSH since 2026-12-18, and Basalt set
 
 ## Steps
 
-**Where it stands (2026-12-18 18:28):** steps 1 and 2 done on spark-2cb5 (28/28 at low and high effort, the picture
-and a tool call right, one person 21.6 tok/s, **the coding agent 45/45**: RESULTS). Step 3 started on the owner's ask
-(16:08, *"serve mistral nano and qwen4 on each spark with basalt"*). **Since 17:46 spark-2cb5's farm serves Nano on
-Basalt** (PR #3023 built there, the pack converted from Mistral's release; started by hand because the PR refuses two
-flags the farm always passes; 1 seat; pictures since 18:26 after a one-line local change to the PR's server; 27–35 tok/s) and **spark-59f9's serves Qwen4 on Basalt**. Still
-to run on Basalt's Nano: the gate's 28 and the agent's 5 × 9. DEVLOG 2026-12-18.
+**Where it stands (2026-12-19 02:14):** steps 1 and 2 done on spark-2cb5 (28/28 at low and high effort, the picture
+and a tool call right, one person 21.6 tok/s, **the coding agent 45/45**: RESULTS). Step 3: **Basalt v0.9.0 runs Nano**
+(released 2026-12-18; TOOL_UPDATES_2026-12-19), and since 02:12 spark-2cb5's farm serves it from that release (the pack
+converted on the Spark loads as it is; pictures with no patch; started by hand, 4 slots, the farm at 1 seat):
+**48–52 tok/s for one person** (the PR build 27–35, llama.cpp 21.6). spark-59f9's serves Qwen4 on Basalt. Still to
+run on v0.9.0's Nano: the gate's 28, the agent's 5 × 9, speed at 1/2/4 people. Step 4 has its engines (Basalt v0.9.0
+windows-x64, llama.cpp b13467+), waiting for the model on this PC and a night. DEVLOG 2026-12-18, 2026-12-19.
 
-**For a farm entry later (a plan, not now):** the farm's `basaltArgs` passes `--ple-io` and `--max-running` to every
-pack; a Basalt release with Nano would need them per model (mistral5 takes neither), and `vision` per pack.
+**For a farm entry later (a plan, not now):** the farm's `basaltArgs` passes `--ple-io` to every pack (the PR refused
+it for mistral5; v0.9.0 not checked yet) and `--max-running` (v0.9.0 takes it: 64 slots), and `vision` per pack.
 
 1. **Now: the model and an engine that reads it, on spark-2cb5.**
    - ggml-org's GGUF, `NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf` (59.9 GB, the original MXFP4 experts, its MTP head)

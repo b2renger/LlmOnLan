@@ -2896,6 +2896,10 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   under its own thinking budget (*"thinking budget 269 tokens, output cap 538 (answer-room auto)"*, from `max_tokens`)
   where the bench asks `ignore_eos`, so replies were 266–423 tokens, not ~500. The gate's 28 and the agent not run on
   it yet.
+- **On the Basalt v0.9.0 release** (2026-12-19 02:12–02:13, the same Spark, the same pack and test script; 4 slots,
+  one request at a time): effort low **48.4 tok/s** (first token 0.58 s), high 48.2 (0.25 s), a 2,739-token story
+  **52.5**; French, `write_note` and both pictures right, pictures with no patch. **About 1.5× the PR build** on these
+  short prompts, 2.2–2.4× llama.cpp's one person. The ~4k-prompt bench, the gate's 28 and the agent: not run on it yet.
 - Files: `results/n38-mistral5-nano-basalt-pr3023-spark__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,

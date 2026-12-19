@@ -9,6 +9,26 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (02:08–02:14, night n° 39) — Mistral 5 Nano on Basalt v0.9.0 on spark-2cb5: the release, 48–52 tok/s, pictures as shipped
+
+Tonight's watch (TOOL_UPDATES_2026-12-19): Basalt **v0.9.0** (12-18 17:29 UTC) runs Mistral 5 Nano with pictures,
+tools, MTP and 64 slots; PR #3023 closed without a merge. MISTRAL5_PLAN step 3's own trigger (*"when it lands in a
+release"*); the owner's default of tonight keeps Nano on spark-2cb5 (DECISIONS 2026-12-19).
+- `basalt-v0.9.0-linux-arm64.tar.gz` (99,288,803 bytes) and `release.json` to `~/lol-session-mistral5/basalt-090/`;
+  sha256 `a03497ca…684a` = the manifest's. `.venv` by pip at its `pyproject.toml`'s pins (the farm's setup's way).
+- **The pack built with the PR's converter loads as it is** (`Mistral-5-Nano-Preview-MXFP4.basalt`, 55.147 GiB):
+  0 clients on the Spark; `lol-m5-basalt` (the PR build) stopped and started again on v0.9.0, the same port, key and
+  reserve, `--vision dynamic` and `--max-running 4`: healthy in 12 s, *"slots 4 × up to 262144 ctx"*, `images=on`
+  (no local patch: v0.9.0's #3049 *"the embedded vision encoder recognized by the server"*). The script would have put the
+  PR build back had it not come up.
+- **Measured** (direct, loopback, the key read on the Spark; one person): effort low 48.4 tok/s (first token 0.58 s),
+  high 48.2 (0.25 s), a 2,739-token story **52.5 tok/s**; French right at both; `write_note` both fields (1.8 s); the
+  red|blue square and the dashboard (*"1,240 kWh"*, *"Main hall — 520 kWh"*) right in 2.2 and 2.4 s. The PR build gave
+  27.5–34.6 the same way (2026-12-18 17:43).
+- **The farm's label** now names it (*Mistral 5 Nano preview · MXFP4 · Basalt 0.9.0*): `external.label` changed, the
+  Farm app quit (9 s) and started as `lol-farm-app-0067g`; `/v1/models` gives `assistant` with that name. Its seat stays
+  one (the default); v0.9.0 offers four.
+
 ## 2026-12-18 (18:51–19:28, by day) — The blind models leave the farm: every model on the list sees pictures
 
 The owner, 18:45: *"1, yes remove the blind models"* (after 18:29: *"We should definitely have vision whatever the
