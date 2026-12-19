@@ -30,6 +30,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -234,7 +235,8 @@ async def main():
     names = [t for t in a.tasks.split(",") if t] or sorted(d.name for d in TASKS.iterdir() if d.is_dir())
     os.environ["BLENDER_MCP_HOST"], os.environ["BLENDER_MCP_PORT"] = "127.0.0.1", str(a.bridge_port)
     out = Path(a.out) if a.out else HERE.parent / "results" / ("%s__blender.jsonl" % a.label)
-    proc = start_bridge(a.bridge_port, out.with_suffix(".blender.log") if not a.selftest else HERE / "selftest.blender.log")
+    # Blender's own output is a log: in the temp folder, never beside the results.
+    proc = start_bridge(a.bridge_port, Path(tempfile.gettempdir()) / ("lol-blender-bench-%d.log" % a.bridge_port))
     try:
         if a.selftest:
             bad = selftest(names)
