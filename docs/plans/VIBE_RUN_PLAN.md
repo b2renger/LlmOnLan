@@ -1,0 +1,79 @@
+# VIBE_RUN_PLAN: LOL Vibe's agent runs what it writes
+
+**Status: proposed, 2026-12-20.** The owner's word is a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
+Vibe's agent has no shell and never runs its code, unlike Claude Code"*): *"maybe we should add this possibility"*.
+This plan says what it would be, what it was measured to bring, and what it risks. Nothing is built.
+
+It answers the question [IDE_PLAN](IDE_PLAN.md) §5 C left open on 2026-09-28: *"C only after a measured sandbox
+review and your decision on the shell question."* The measurement is below; the sandbox review is step 1.
+
+## What happens today
+
+LOL Vibe's agent (dsh) reads, searches and writes files (`read`, `write`, `edit`, `glob`, `grep`, `read_image`),
+keeps a to-do list and loads a skill; in the lab's runs it used nothing else. `studio.ts` switches off dsh's
+`tool-bash`, `tool-pwsh` and `tool-jobs`. So the agent writes a program and never runs it: a test file it wrote has
+never been run when it says *done*; an error only shows when the person opens the Preview, and only for a page.
+
+Claude Code, on the same request, runs the example, reads the error, and corrects itself before it answers.
+
+## What it was measured to bring (2026-12-19, [CODING_LAB_REPORT](../research/CODING_LAB_REPORT_2026-12-20.md))
+
+The same local model, the same six tasks with hidden tests (the lab tier, three runs each), through LOL Vibe's agent
+and through Claude Code driven by that model (which may run `node …` and nothing else):
+
+| Model (RTX PRO 6000, Basalt) | LOL Vibe's agent, runs nothing | Claude Code on the same model, runs `node` |
+|---|---|---|
+| Muse Glimmer 1.5 | **15/18** (a colour conversion wrong three times of three) | **18/18** |
+| Mistral 5 Nano | 17/18 | 18/18 |
+
+Where the model was wrong, running its own code was enough for it to see it and repair it. Where it was already
+right, running cost nothing: the median time a task went *down* (Glimmer 26 s → 24 s, Nano 66 s → 60 s). On the two
+larger project tasks both tools gave 6/6 with Glimmer. These are small numbers (18 runs a cell); the direction is the
+same for both models and it is the one a person would expect.
+
+## What to build, from the smallest
+
+1. **A sandbox review, measured** (IDE_PLAN's condition). On Windows, macOS and Linux: what dsh's own sandbox for
+   its shell tools stops (dsh has a Windows-ACL and a Seatbelt sandbox; on Windows today its hook sandbox does not
+   start everywhere, `client.md`), tried with a list of things a wrong or hostile command would do: write outside the
+   project, read the person's documents, reach the network, start a program that stays. The result decides which of
+   the next two is possible. *Done when* a table says, per OS, what is stopped and what is not. **S**, no product
+   change.
+2. **A `run` tool, not a shell: one program, one folder, one minute.** The agent may run a file of its project with
+   the agent's own Node (`node <file>`, `node --test`), with the project as the only folder it can write, no
+   network, a time limit, its output cut to a few thousand characters. No other command. Off by default, a switch
+   in the project panel (*"Let the agent run its code"*), with the sentence that says what that means. This is what
+   the measurement above used (`Bash(node:*)`), and what the lab tier's tasks need. **M**.
+3. **Python where it is there** (the same rule, the person's own Python): a design school's scripts are often Python
+   (Blender, data). **S** after 2.
+4. **Not proposed: a general shell.** `git`, `npm install`, `curl`: each reaches the network or the whole disk. The
+   lab can have that today with another tool (below), on a computer chosen for it.
+
+## What it risks, and what keeps it small
+
+- **Model-written code runs on a person's own computer.** Today nothing the agent writes runs outside the Preview's
+  sandboxed page. A program run by Node can read and write any file the person can, and reach the network, unless
+  the operating system stops it. That is why step 1 comes first and why the tool is one program in one folder.
+- **A document or a web page the agent read can carry instructions.** With a run tool, a poisoned file could make
+  the agent run something. The fence (no network, the project folder only) is what limits the damage; the switch
+  being off by default is what limits the exposure.
+- **A class.** Thirty agents each running tests is thirty processes on thirty laptops, not on the farm: no load on
+  the farm, but a slow laptop will feel it. The time limit bounds it.
+- **The privacy boundary does not move**: nothing new leaves the computer. `privacy.md` gains a line all the same
+  (what runs, where), with the owner's yes.
+
+## What the lab can do today, with no change
+
+Claude Code runs on a farm's model: Basalt answers Anthropic's API (`docs/spike/ide/cc-run.js` shows the settings:
+`ANTHROPIC_BASE_URL` to the engine, a config folder of its own, nonessential traffic off). On a lab computer the
+owner controls, that is a coding agent with a shell on a local model, tonight. It is not a product surface: it needs
+the engine reachable without the farm's seat gate in between, or the gate to pass Anthropic's route (a farm change
+of its own, not proposed here).
+
+## Questions for the owner
+
+1. **Go for step 1 (the sandbox review)?** It builds nothing people see. *Recommended: yes.*
+2. **After it, the `run` tool as described (step 2), off by default?** *Recommended: yes if step 1 shows the folder
+   and the network can be closed on Windows, the OS most of the school's laptops run; otherwise the tool waits.*
+3. **Should a farm let Claude Code through to its model (Anthropic's route behind the seat gate)?** It would give
+   the lab its tool on every farm. *Recommended: not yet; a plan of its own if the lab asks for it.*
