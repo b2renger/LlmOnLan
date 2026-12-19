@@ -44,8 +44,11 @@ function read(text, opt) {
     let down = false, x = 0, y = 0; const strokes = [];
     const num = /^-?\d+(\.\d{1,3})?$/;
     lines.slice(3, -1).forEach((l) => {
-        if (l === opt.penUp) { if (!down) say('the pen is lifted twice'); down = false; return; }
-        if (l === opt.penDown) { if (down) say('the pen is lowered twice'); down = true; strokes.push([[x, y]]); return; }
+        // Lifting a pen that is up, or lowering one that is down, draws nothing wrong and no rule forbids it: let it pass.
+        // (Claude Code's first answer lifted twice on an empty drawing, 2026-12-19.) Rule 6 is still held: a lift and a
+        // lowering between two polylines that touch make two strokes where the rules give one.
+        if (l === opt.penUp) { down = false; return; }
+        if (l === opt.penDown) { if (!down) { down = true; strokes.push([[x, y]]); } return; }
         const m = /^(G0|G1) X(\S+) Y(\S+) F(\S+)$/.exec(l);
         if (!m) say('a line that is none of the commands: ' + l);
         for (const v of [m[2], m[3], m[4]]) if (!num.test(v) || (v.includes('.') && v.endsWith('0'))) say(`a number with more than three decimals or with trailing zeros: ${v} in "${l}"`);
