@@ -21,6 +21,12 @@ const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const baseUrl = opt('--base-url');
 const keyFile = opt('--key-file');
+// --skills: LOL Vibe's bundled skills (shell/assets/skills) go into the project as Claude Code's own project skills,
+// for the tasks whose answer depends on them (a box for the Computer, a board's sketch): the same help for both tools.
+const withSkills = (() => { const i = args.indexOf('--skills'); if (i < 0) return false; args.splice(i, 1); return true; })();
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const THREE_LIB = path.join(ROOT, 'shell', 'assets', 'three-r187');
+const studio = () => require(path.join(ROOT, 'shell', 'build', 'main', 'studio.js'));
 const [label, model, taskArg, repArg] = args;
 if (!taskArg) { console.log('usage: node cc-run.js <label> <model> <task,...> [rep] [--base-url <url> --key-file <file>]'); process.exit(2); }
 const rep = repArg || '1';
@@ -62,12 +68,20 @@ function runTask(task) {
     const dir = path.join(dataDir, 'projects', `${task}-${rand()}`);
     const seed = path.join(TASKS, task, 'seed');
     if (fs.existsSync(seed)) copyDir(seed, dir); else fs.mkdirSync(dir, { recursive: true });
+    // As run.js does: the files a task takes from the repo, and three.js where the client's Preview would have put it.
+    const fromRepo = path.join(TASKS, task, 'from-repo.txt');
+    if (fs.existsSync(fromRepo)) {
+        for (const rel of fs.readFileSync(fromRepo, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) fs.copyFileSync(path.join(ROOT, rel), path.join(dir, path.basename(rel)));
+    }
+    if (fs.existsSync(path.join(TASKS, task, 'vendor-three.txt'))) studio().ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
+    if (withSkills) fs.cpSync(path.join(ROOT, 'shell', 'assets', 'skills'), path.join(dir, '.claude', 'skills'), { recursive: true });
     const prompt = fs.readFileSync(path.join(TASKS, task, 'prompt.txt'), 'utf8').trim();
     const t0 = Date.now();
     const c = spawnSync(BIN, ['-p', prompt, '--model', model, '--output-format', 'json', '--max-turns', '80', '--permission-mode', 'acceptEdits',
-        '--allowedTools', 'Read,Write,Edit,MultiEdit,Glob,Grep,LS,TodoWrite,Bash(node:*)'],
+        '--allowedTools', 'Read,Write,Edit,MultiEdit,Glob,Grep,LS,TodoWrite,Bash(node:*)' + (withSkills ? ',Skill' : '')],
     { cwd: dir, env: childEnv(), encoding: 'utf8', timeout: 25 * 60000, maxBuffer: 64 * 1024 * 1024, windowsHide: true });
     const wallS = (Date.now() - t0) / 1000;
+    try { if (/vendor\/three\//.test(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'))) studio().ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB); } catch { /* no page */ }
     let out = null;
     try { out = JSON.parse(String(c.stdout).trim().split('\n').pop()); } catch { /* not JSON: an error text */ }
     const k = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
