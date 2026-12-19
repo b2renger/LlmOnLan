@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (04:17–04:24, night n° 39) — Qwen4's profile in LOL Vibe; the test build 0.2.30+n39.2
+
+- **QWEN4_RECIPES_PLAN step 2's client row**, due after the tag (plans ▸ 1, item 1): `projects/models.mjs` gains
+  `{ re: /^qwen4/i, edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }`.
+  32,768, not 24,576: the skills' benches lost 4 runs to max-tokens at 24,576 and passed at 32,768, which an unmeasured
+  Qwen4 already got from the farm (RESULTS). Unit test (`agent.test.mjs`: Ollama's and both Basalt names, `pickEditor`
+  behind Basalt's alias); `test:chat` 2099/0/1, lint 0.
+- **The test build `0.2.30+n39.2`** (`shell/dist/LlmOnLan-Setup-0.2.30+n39.2-windows-x64.exe`, 120.6 MB): its asar holds
+  the row, the panel and the real-name card; `Electron/45.7.0`. **Its release check passed** (04:21–04:23, the scratch
+  vLLM farm again): ready 27.3 s, the PDF by the farm, the agent 4.5 s, B2 12.3 s, `errors` empty. HUMAN_TESTS T13 part
+  C names it, with a third step (the IDE's model line for Qwen4). The farm and Ollama stopped after; the GPU 50.1 GB.
+
 ## 2026-12-19 (04:10–04:13, night n° 39) — A flake of the real-farm set: the model's thinking budget, not the client
 
 `r1-a-person-s-chat-cuts-a-running-program-…` failed once in three tonight (02:38) because Qwen3.6 *"used all 8192

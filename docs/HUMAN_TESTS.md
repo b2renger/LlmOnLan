@@ -125,7 +125,7 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n39 (2 min)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n39.2 (3 min)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
 `LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
@@ -154,15 +154,18 @@ I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.3
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
 
-**Part C, the test build 0.2.30+n39 (2 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n39-windows-x64.exe`
+**Part C, the test build 0.2.30+n39.2 (3 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n39.2-windows-x64.exe`
 (unsigned: *More info ▸ Run anyway*; it installs over 0.2.30 and keeps your data folder; the next release installs over
 it). It holds the panel fix of 2026-12-18 (*"the pill information is often truncated"*), the real model names, and the
-five small fixes (night n° 38's patches). Checked on the packed build: the whole harness 445/0, the real-farm set
+five small fixes (night n° 38's patches), and LOL Vibe's profile for Qwen4. Checked on the packed build (n39, then
+n39.2 with the Qwen4 row: its release check passed again): the whole harness 445/0, the real-farm set
 12/0, the release check passed with a second farm from the Farm app's own files (DEVLOG 2026-12-19).
 1. Click the pill: the panel is wider; every line of each farm's card is whole (the model, the seats, the GPU, the
    plugins), wrapped where long, nothing cut with "…"; all your farms show, the list scrolls past a screenful.
 2. Each card names the model itself, e.g. *Qwen4-35B-A3B-MXFP8 · Basalt ★*, not *assistant (…)*.
-*Expect:* both. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
+3. On your PRO 6000 farm (Qwen4), a LOL Vibe project chat: the IDE's model line says Qwen4 is good at editing code
+   (*43/45 agent tasks with the eight skills*), no longer untried.
+*Expect:* all three. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
