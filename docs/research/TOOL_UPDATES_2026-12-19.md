@@ -42,3 +42,40 @@ tags and closed pulls (kept by `merged_at`, never `gh search prs`), Hugging Face
   the card to itself (the night rule).
 - **The farm and Basalt v0.9.0:** the farm's Basalt setup downloads a pinned release; whether v0.9.0 still refuses
   `--ple-io` and `--max-running` for Mistral 5 (the PR did: DEVLOG 2026-12-18 17:39) is to check before any farm change.
+
+## The daily open-weights check, 2026-12-19 13:05
+
+Against the night's check (01:06 UTC). Read 12:03–12:05 UTC.
+
+- **vLLM: still no release with Qwen4.** Releases (`gh api …/releases?per_page=3`): v0.35.0 the newest; tags
+  (`…/tags?per_page=6`): `v0.36.0rc1` the newest, as at night.
+- **Merged since the night check:** 19, among the 300 closed pulls most recently updated (`…/pulls?state=closed&
+  sort=updated`, three pages, the oldest updated 12-17, kept by `merged_at`). Naming Qwen4: only #74504 (*Support
+  Cloudflare/clef-2 on /v1/systemone*, a schema head on a Qwen4 backbone; nothing for serving Qwen4 chat). None touches
+  SM120: the pulls that name Blackwell were tested on GB200/B200 (SM100) or, for #73801 (Nemotron Colembed), an RTX 5090.
+  Also #75716 *Rename Mistral Large 5 to Mistral 5*. Qwen4's recipe (`recipes/models/Qwen/Qwen4-35B-A3B.yaml`): last
+  commit `0e10d767`, 2026-12-17 03:13 UTC, unchanged. A new recipe, `recipes/models/PrimeIntellect/INTELLECT-4.yaml`
+  (#75484; the model noted 12-17: 284B, 13B active, `min_vllm_version: "0.37.0"`, datacenter cards only): not for us.
+- **Ollama:** **v0.40.25-rc0** (pre-release, 09:09 UTC; release notes): NemoChonk (Mistral 5) in the **MLX runner**
+  (Apple only, #20649), Meta's Muse Glimmer 1.5 (#20680, MLX runner and its parser), llama.cpp bumped to b13494 (past
+  b13467, the first build with Mistral 5). Whether its GGUF path serves Mistral 5: not checked. `ollama.com/library/`
+  `nemochonk`, `mistral5`, `mistral-5`: 404; its search for "nemochonk" lists no model. `ollama.com/library/qwen4/tags`:
+  the same eight tags.
+- **SGLang:** v1.0.0 still the newest release; PR #55182 closed without a merge (2026-12-17), unchanged.
+- **llama.cpp:** newest build **b13507** (12:03 UTC).
+- **Basalt:** no release after v0.9.0 (12-18 17:29 UTC). Its README: three commits since the night (11:35–11:38 UTC), all
+  about Windows: the prebuilt archives need the Visual C++ v14 runtime (else `basalt.exe doctor` exits silently with
+  `0xC0000135`), and the cuBLAS 13 DLLs from NVIDIA's `libcublas` redist zip; no model added to its table.
+- **The author's Nano pack is uploaded:** the Hub repository was renamed to `jesdga/Mistral-5-Nano-Basalt` (the old name
+  redirects); `Mistral-5-Nano-Preview-MXFP4.basalt`, **59,214,119,810 bytes**, sha256 `a4112e81…c200` (Hub API,
+  `?blobs=true`). Ours, converted on spark-2cb5, has the **same byte count** and another hash (`f7c3ce6b…4523`).
+- **Unsloth: a new guide, [Mistral 5 NemoChonk](https://unsloth.ai/docs/models/mistral-5-nemochonk)** (the `.md` of the
+  page). Mistral 5 Nano Preview, 95.2B parameters, 6.7B active; text and images, tools, 1M context; reasoning effort
+  low/high (default)/max. GGUFs `unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF` (created 12-18 11:27 UTC): UD-IQ2_XXS
+  26.8 GB, UD-Q2_K_XL 38.3, UD-IQ3_XXS 41.4, UD-Q3_K_XL 49.9, **UD-Q4_K_XL 53.4 GB** (keeps Mistral's MXFP4 experts,
+  the rest Q8_0; top-1 98.28 %, KLD 0.0016 against the lossless UD-Q8_K_XL, 58.0 GB); `mmproj` BF16/F16 (~3.4 GB) for
+  pictures; an **MTP drafter** GGUF (Q8_0 3.53 GB, BF16 5.11 GB). Their number: 172 tok/s on one RTX 5090 through
+  their desktop app. The guide runs it with the latest llama.cpp release. So the llama.cpp road (MISTRAL5_PLAN step 4's
+  other engine) has a ready GGUF: no conversion of our own.
+- **Qwen4 checkpoints** (`/api/models?author=…&search=Qwen4`): Qwen 2, nvidia 1, RadixArk 2, RedHatAI 2, all noted
+  before.
