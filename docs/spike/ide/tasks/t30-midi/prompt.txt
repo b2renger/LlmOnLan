@@ -1,0 +1,12 @@
+Write midi.js, a CommonJS module that exports createParser(onMessage) for our interactive installations. It returns { push(bytes) }: bytes is an array of numbers or a Uint8Array, a piece of what a MIDI cable delivers, cut anywhere (one message can arrive over several pushes). onMessage is called once for each complete message, in order, with an object:
+
+- channel messages, with channel from 1 to 16: { type: 'noteOff', channel, note, velocity }, { type: 'noteOn', channel, note, velocity }, { type: 'polyAftertouch', channel, note, pressure }, { type: 'controlChange', channel, controller, value }, { type: 'programChange', channel, program }, { type: 'channelAftertouch', channel, pressure }, { type: 'pitchBend', channel, value } with value from -8192 to 8191 (0 at rest);
+- a note-on with velocity 0 is reported as a noteOff with velocity 0;
+- running status: data bytes that follow a complete channel message, with no new status byte, make another message of the same kind;
+- real-time bytes can arrive anywhere, even inside another message, and are reported at once without disturbing it or the running status: { type: 'clock' } (0xF8), 'start' (0xFA), 'continue' (0xFB), 'stop' (0xFC), 'activeSensing' (0xFE), 'reset' (0xFF); 0xF9 and 0xFD mean nothing and are ignored;
+- system exclusive: 0xF0, data bytes, 0xF7 is reported as { type: 'sysex', data: [the bytes between] }; if another status byte (not a real-time one) arrives before the 0xF7, the unfinished sysex is dropped and that status byte is handled normally;
+- system common: 0xF1 and one data byte is { type: 'mtc', value }; 0xF2 and two data bytes (low then high, 7 bits each) is { type: 'songPosition', value }; 0xF3 and one data byte is { type: 'songSelect', value }; 0xF6 is { type: 'tuneRequest' };
+- every status byte from 0xF0 to 0xF7 cancels the running status (0xF4, 0xF5 and a 0xF7 with no sysex open do nothing else);
+- a status byte that arrives before a message is complete drops the unfinished message; data bytes with no status to belong to are ignored.
+
+No dependency. example.js shows how the installation's script uses it.

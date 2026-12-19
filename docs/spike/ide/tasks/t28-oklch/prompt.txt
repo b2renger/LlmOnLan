@@ -1,0 +1,7 @@
+Write oklch.js, a CommonJS module for the colour tools of our design course. It works in OKLCH (Björn Ottosson's OKLab, in its polar form) and exports three functions:
+
+- srgbToOklch([r, g, b]) with r, g, b from 0 to 255: returns { l, c, h } with l from 0 to 1, c the chroma (0 for a grey) and h the hue in degrees, from 0 up to but not including 360. A grey (c below 0.0001) has h = 0.
+- oklchToSrgb({ l, c, h }): returns { rgb: [r, g, b], inGamut } with whole numbers from 0 to 255. inGamut says whether the colour itself fits in sRGB. When it does not, keep l and h and lower the chroma to the largest one that fits (to within 0.0005), and return that colour.
+- mix(a, b, t): a and b are [r, g, b], t goes from 0 (a) to 1 (b). Mix in OKLCH: l and c in a straight line, the hue along the shorter way round the circle. A grey has no hue of its own: it takes the other colour's. Returns [r, g, b], brought into sRGB the same way.
+
+No dependency. example.js shows how the course's page calls it.

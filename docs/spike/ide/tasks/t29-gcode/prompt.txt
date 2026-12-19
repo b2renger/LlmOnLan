@@ -1,0 +1,12 @@
+Write plot.js, a CommonJS module that exports toGcode(polylines, options) for our pen plotter. polylines is an array of polylines, each an array of [x, y] points in millimetres. options is { bed: { width, height }, feed, travel, penUp, penDown }: the bed's size in mm, the drawing speed and the pen-up speed in mm/min, and the two commands that lift and lower the pen (for example "M5" and "M3 S90"). It returns the G-code as one string, one command a line.
+
+The rules:
+1. The file starts with G21, then G90, then the pen-up command. It ends with the pen up, then "G0 X0 Y0 F<travel>".
+2. A polyline with fewer than two points is skipped.
+3. A point outside the bed (x below 0 or above width, y below 0 or above height) makes toGcode throw a RangeError whose message holds that point as "x,y". Nothing is drawn in that case, whatever the order.
+4. The pen starts at 0,0. The next polyline drawn is always the one with an end nearest to the pen, and it is drawn from that end: backwards when its last point is the nearer. On a tie, the polyline that comes first in the input wins, and its first point wins over its last.
+5. To reach a polyline's start: "G0 X<x> Y<y> F<travel>" with the pen up, then the pen-down command, then "G1 X<x> Y<y> F<feed>" for each next point.
+6. When the next polyline starts where the pen already is (less than 0.001 mm away), the pen stays down: no pen-up, no G0, no pen-down between the two.
+7. Numbers have at most three decimals and no trailing zeros ("12.5", not "12.500"; "3", not "3.0").
+
+No dependency. example.js shows a call.

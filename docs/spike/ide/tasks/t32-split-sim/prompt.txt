@@ -1,0 +1,9 @@
+sketch.js is the murmuration we project in the hall (p5.js). Its simulation and its drawing are tangled in global variables, so I cannot test it, and I cannot reuse the flock in another piece. Split it.
+
+Put the simulation in a new file sim.js, with no p5.js in it and no global state, and make sketch.js draw from it. sim.js must work both ways: loaded in the page by a plain script tag (it then defines a global named Sim), and in Node with require('./sim.js') (which gives the same object). It offers:
+- Sim.create({ seed, width, height, count }): a new simulation, independent of any other;
+- sim.step(): one frame further;
+- sim.scatter(): what a mouse press does today;
+- sim.dots: the array of dots, each { x, y, vx, vy, hue }.
+
+The motion must not change at all: with the same seed, size and count, every dot must be exactly where it is today after any number of frames, to the last decimal. Update index.html so the page loads sim.js before sketch.js.

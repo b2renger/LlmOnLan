@@ -1,0 +1,5 @@
+Write pathbounds.js, a CommonJS module that exports pathBounds(d): given the text of an SVG path's d attribute, it returns { minX, minY, maxX, maxY }, the exact bounding box of the line the path draws (the curve itself, not its control points), or null when the path draws nothing. I use it to place drawings on our pen plotter's bed.
+
+It must take every path command of SVG 1.1: M, L, H, V, C, S, Q, T, A and Z, in capitals (absolute) and in small letters (relative), with several sets of numbers after one letter, and the compact ways SVG lets numbers be written ("10-5", ".5.5", "1e-3", and an arc's two flags stuck together or to the next number, as in "a5 5 0 0110 10"). Follow the SVG specification for the details: the smooth commands S and T, what follows a Z, an arc whose radii are too small or zero, the numbers after an M.
+
+No dependency. example.js shows how I call it.

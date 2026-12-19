@@ -1,0 +1,1 @@
+tween.js is the small animation library our students use in their sketches and installations. Three bug reports came in this week: they are in REPORTS.md, in the students' own words. Find the three bugs in tween.js and fix them. Keep the library's API and its behaviour everywhere else: other sketches depend on it.
