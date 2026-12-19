@@ -112,10 +112,10 @@ release"*); the owner's default of tonight keeps Nano on spark-2cb5 (DECISIONS 2
   one (the default); v0.9.0 offers four.
 - **Through the farm** (02:15–03:44): the gate's 28 **28/28** at low (80 s) and high (186 s); one person 48.7 tok/s, first
   token 1.35 s, four 22.6 each; **the coding agent 45/45**, median 48 s a task (llama.cpp 107), 2 of 309 calls failed and
-  recovered. **Found:** the bench first failed every task in 1.4 s with zero calls; the URL used the name `spark-2cb5`,
-  which also resolves to IPv6 (SPARK_SSH's `AddressFamily inet`), and the coding agent's runtime did not fall back to
-  IPv4 (one task on `10.10.16.218` passed in 24.7 s). People are not concerned: a client reaches a farm by the IPv4 its
-  beacon gives. The pack's sha256 on the Spark: `f7c3ce6b…4523`, not the author's `a4112e81…` (another converter run;
+  recovered. A first start by the name `spark-2cb5` lost its first two tasks in 1.4 s with no tool call; I stopped it,
+  blamed IPv6 and ran the 45 on the IPv4 address. **That was wrong** (04:16): the same run had passed its next five tasks
+  by the name, and a single task by the name passed at 03:03 (unread then); `localhost` (`::1` then 127.0.0.1) passes
+  too. The two failures' cause was not found (no log of it: `run.js` keeps no error text). The pack's sha256 on the Spark: `f7c3ce6b…4523`, not the author's `a4112e81…` (another converter run;
   both load in v0.9.0).
 
 ## 2026-12-18 (18:51–19:28, by day) — The blind models leave the farm: every model on the list sees pictures

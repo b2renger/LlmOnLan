@@ -2906,9 +2906,10 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   token p95 5.03 s (the rule's 5 s: 2 people by the rule, 4 pass steady). llama.cpp: 21.6 / 19.8 / 13.8 each. The bench's
   `vram` column is the PRO 6000's (its `nvidia-smi`), not the Spark's. **The coding agent's 5 × 9 through the farm
   (03:04–03:44): 45/45** (each task 9/9), median **48 s** a task (t1 23, t2 76, t3 53, t4 46, t5 45; llama.cpp's
-  107), 309 tool calls, 2 failed and recovered within their task (a read of a file not yet written). Its address was the
-  Spark's IPv4 (10.10.16.218): with the name `spark-2cb5`, which also resolves to IPv6, the agent's runtime failed every
-  task in 1.4 s without falling back to IPv4 (a client uses the farm's IPv4 from its beacon; DEVLOG).
+  107), 309 tool calls, 2 failed and recovered within their task (a read of a file not yet written). Run on the Spark's
+  IPv4 (10.10.16.218). A first start by the name `spark-2cb5` lost its first two tasks in 1.4 s with no tool call (`end:
+  error`), then passed the next five by the same name; the cause was not found (a later run by the name passed too). I
+  first blamed IPv6 there: wrong (DEVLOG 2026-12-19 04:16).
   Files: `results/n39-mistral5-nano-basalt090-spark-gate*`.
 - **On the RTX PRO 6000, Basalt v0.9.0 windows-x64** (MISTRAL5_PLAN step 4; 2026-12-19 03:49–04:07, the card to
   itself: the Farm app closed by the night rule, 0 clients; the same pack copied from the Spark, sha256 checked; 16
