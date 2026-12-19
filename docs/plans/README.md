@@ -435,8 +435,9 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 farm etc. People expect it."*, then 18:45 *"1, yes remove the blind models"*; DECISIONS). **Built 2026-12-18 by day,
 for the next Farm app** (DEVLOG 2026-12-18 18:51): Nemotron 3.5 Lightning and Flint out of vLLM's list, a saved list drops any
 entry marked blind, the capacity page recommends no blind model for any use; farm 338/338. Every running farm sees
-(checked 18:31). **Left, a plan:** an external server set by hand (`external.vision` defaults to false): turning it on
-needs a check that the server takes a picture, else people get LiteLLM's raw error (as the owner did at 18:25).
+(checked 18:31). **Left:** an external server set by hand (`external.vision` defaults to false): the plan is written,
+[EXTERNAL_PICTURES_PLAN](EXTERNAL_PICTURES_PLAN.md) (the farm asks the server once, with a picture of its own), and
+waits on the owner (its question: serve a blind server with a warning, or not at all).
 
 **The real names of the models and their checkpoint versions** (the owner, 2026-12-18 18:45: *"for the names I just
 want the real names of th models and checkpoint versions"*; DECISIONS; replaces MODEL_NAMES_PLAN's rule that a typed
