@@ -5,9 +5,11 @@ const { spawnSync } = require('child_process'); const fs = require('fs'); const 
 const ref = require(path.join(__dirname, 'ref', 'sheet.js'));
 const dir = process.argv[2];
 const seq = (n, f) => Object.fromEntries(Array.from({ length: n }, (_, i) => f(i + 1)));
+// Left out on purpose: a sign right after `^` (`2^-1`). SHEET.md says a sign is looser than `^` and does not say whether an
+// exponent may carry one: Claude Sonnet read it as an error, the reference as 0.5 (2026-12-19). Two readings, no case.
 const SHEETS = [
     { A1: '12', A2: ' -3.5 ', A3: '.5', A4: '1e3', A5: 'true', A6: 'False', A7: 'hello', A8: '  padded  ', A9: '' },
-    { A1: '=1+2*3', A2: '=(1+2)*3', A3: '=10/4', A4: '=2^3^2', A5: '=-2^2', A6: '=2^-1', A7: '=10-4-3', A8: '=100/10/5', A9: '=+5 - -3' },
+    { A1: '=1+2*3', A2: '=(1+2)*3', A3: '=10/4', A4: '=2^3^2', A5: '=-2^2', A7: '=10-4-3', A8: '=100/10/5', A9: '=+5 - -3' },
     { A1: '5', B1: '=a1*2', C1: '=$A$1+$B1+B$1', d1: '=C1' },
     { A1: '=B1+1', A2: '=B1', A3: '=B1&"x"', A4: '=SUM(B1:B3)', A5: '=COUNT(B1:B3)' },
     { A1: '="a ""quoted"" word"', A2: '="x"&1&TRUE&2.5', A3: '=1&2', A4: '=LEN("hello")', A5: '=UPPER("abc")&LEN(12345)', A6: '=CONCAT("a",1,"b")' },
@@ -36,7 +38,7 @@ const SHEETS = [
     { A1: '="b">"A"', A2: '="abc"<"abd"', A3: '="Z"<"a"' },
     { A1: '=SUM(A2:A3)', A2: '=A1', A3: '1', B1: '=A3+1' },
     { A1: '=""', A2: '=LEN("")', A3: '="say ""hi"""', A4: '=LEN(A3)' },
-    { A1: '=-3^2+1', A2: '=(-3)^2', A3: '=2^0.5*2^0.5', A4: '=4^-0.5' },
+    { A1: '=-3^2+1', A2: '=(-3)^2', A3: '=2^0.5*2^0.5' },
     { ...seq(20, (i) => ['A' + i, String(i)]), B1: '=SUM(A1:A20)', B2: '=AVERAGE(A1:A20)', B3: '=COUNT(A1:A99)', B4: '=MAX(A1:A20)-MIN(A1:A20)' },
     { A1: '8', A2: '=A1/2/2', A3: '=A1/(2/2)', A4: '=A1*2/4*3' },
     { A1: '="=1+1"', A2: '=LEN(A1)' },
@@ -48,7 +50,7 @@ const SHEETS = [
     { A1: 'Lina', B1: '14', C1: '16.5', A2: 'Tom', B2: '9', C2: '11', A3: 'Inès', B3: '', C3: '18', D1: '=ROUND(AVERAGE(B1:C1),1)', D2: '=ROUND(AVERAGE(B2:C2),1)', D3: '=ROUND(AVERAGE(B3:C3),1)',
         E1: '=IF(D1>=10,"pass","fail")', E2: '=IF(D2>=10,"pass","fail")', E3: '=IF(COUNT(B3:C3)<2,"incomplete",IF(D3>=10,"pass","fail"))', A5: '=CONCAT(A1:A3)', B5: '=UPPER(A2)&": "&D2', C5: '=MAX(D1:D3)' },
 ];
-const HAND = [[1, { A1: 7, A2: 9, A3: 2.5, A4: 512, A5: -4, A6: 0.5, A7: 3, A8: 2, A9: 8 }],
+const HAND = [[1, { A1: 7, A2: 9, A3: 2.5, A4: 512, A5: -4, A7: 3, A8: 2, A9: 8 }],
     [11, { A1: '#CYCLE!', B1: '#CYCLE!', B2: '#CYCLE!', B3: '#CYCLE!', C1: '#CYCLE!', D1: 5, D2: 5 }],
     [12, { A1: 1, A2: 2, A3: 'x', A4: true, B1: 3, B2: 1.5, B3: 1, B4: 2, B5: 2, B6: 14, B7: 1, B8: 0, B9: 1 }],
     [17, { A1: 3, A2: -3, A3: 1200, A4: 3.14, A5: 7.5, A6: 1200, A7: '#VALUE!', A8: 3 }],
