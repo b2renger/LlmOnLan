@@ -1,0 +1,1 @@
+Give the object Lamp_Shade a new material named Glow that makes it emit light: an Emission shader, orange, with a strength of 5, plugged into the material's output. It must be the object's only material.

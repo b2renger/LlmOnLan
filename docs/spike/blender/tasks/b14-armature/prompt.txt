@@ -1,0 +1,1 @@
+Make an armature object named Arm with three bones in a chain going straight up from the origin: Upper from z = 0 to z = 1, Lower from z = 1 to z = 2, Hand from z = 2 to z = 2.5. Each bone is the child of the one below it and connected to it.

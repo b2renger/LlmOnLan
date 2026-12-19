@@ -1,0 +1,1 @@
+My render comes out black. I should see the object Statue, lit, in the middle of the picture. Find out what is wrong in this scene and fix it, without replacing my objects.

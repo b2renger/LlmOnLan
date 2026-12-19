@@ -1,0 +1,1 @@
+Link two objects with a driver: the Z location of the object Follower must always be twice the X location of the object Leader, whenever I move Leader.

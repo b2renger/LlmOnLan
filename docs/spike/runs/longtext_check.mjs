@@ -17,6 +17,8 @@ const maxTokens = Math.max(1, Number(maxArg) || 24);
 if (!base || !model || !tokensArg || !label) { console.error('usage: longtext_check.mjs <base /v1 URL> <model> <tokens> <label> [samples] [concurrency]'); process.exit(2); }
 const target = Number(tokensArg), samples = Number(samplesArg), conc = Number(concArg);
 const root = base.replace(/\/v1\/?$/, '');
+// A server that wants a key (Basalt started by hand): SPIKE_API_KEY, as spike_bench.py reads it.
+const HEADERS = { 'content-type': 'application/json', ...(process.env.SPIKE_API_KEY ? { authorization: `Bearer ${process.env.SPIKE_API_KEY}` } : {}) };
 
 let s = 42;   // mulberry32: the same records on every run
 const rnd = () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -31,10 +33,10 @@ function record(n) {
 // A server with no /tokenize (a farm's gate in front of Ollama, 2026-12-15): the prompt's tokens as a one-token reply
 // counts them (usage.prompt_tokens; the chat template adds a few, which sizing the document does not mind).
 const tokenize = async (prompt) => {
-    const r = await fetch(`${root}/tokenize`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, prompt }) });
+    const r = await fetch(`${root}/tokenize`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ model, prompt }) });
     if (r.ok) return (await r.json()).count;
     const c = await fetch(`${base.replace(/\/$/, '')}/chat/completions`, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: HEADERS,
         body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: 1, think: false, chat_template_kwargs: { enable_thinking: false } }),
     });
     if (!c.ok) throw new Error(`tokenize: HTTP ${r.status}, and a one-token reply: HTTP ${c.status} ${await c.text()}`);
@@ -56,7 +58,7 @@ const out = [];
 async function one(k) {
     const i = picks[k], r = records[i], t0 = Date.now();
     const res = await fetch(`${base.replace(/\/$/, '')}/chat/completions`, {
-        method: 'POST', headers: { 'content-type': 'application/json' },
+        method: 'POST', headers: HEADERS,
         // `think` is Ollama's own switch (the farm's LiteLLM maps it there; vLLM ignores it), as the quality gate sends it.
         body: JSON.stringify({ model, messages: [{ role: 'user', content: ask(r) }], max_tokens: maxTokens, temperature: 0.6, top_p: 0.95,
             think: false, chat_template_kwargs: { enable_thinking: false } }),

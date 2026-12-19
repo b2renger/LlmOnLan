@@ -1,6 +1,6 @@
 # The Blender tool-calling bench
 
-Does a local model drive Blender well enough, through the tools a person's chat has? Eleven tasks, each a sentence a
+Does a local model drive Blender well enough, through the tools a person's chat has? Sixteen tasks, each a sentence a
 teacher or a student could type, each checked in Blender itself. Added 2026-12-19 for the coding lab
 ([CODING_LAB_PLAN](../../plans/CODING_LAB_PLAN.md)); the owner: *"We also like tool calling and blender mcp."*
 
@@ -36,6 +36,14 @@ here; a pass with an open Blender is a separate measure.
 | `b09-spiral-stairs` | sixteen steps, each placed and turned by a rule | a rule followed sixteen times |
 | `b10-high-collection` | move the objects above 2 m to a new collection, and say how many | the scene, then the count in the answer |
 | `b11-bonhomme` (French) | a snowman, with a carrot nose and a black hat | an open request |
+| `b12-scatter` | 200 instances of an object over another, with a Geometry Nodes modifier | building a node tree from Python |
+| `b13-glow` | an emission material, orange, strength 5 | shader nodes and their links |
+| `b14-armature` | three connected bones, placed | edit mode from a script |
+| `b15-driver` | one object's Z driven by twice another's X | drivers and their variables |
+| `b16-black-render` | "my render comes out black": find out why and fix it | three faults to find in the scene (hidden from the render, a light at 0, a camera turned away) |
+
+`b01`–`b11` came first; Qwen4 passed 32 of 33 in about 2 s each, so `b12`–`b16` were added the same evening to go deeper into
+Blender's API.
 
 A task is `prompt.txt`, `seed.py` (the scene before, if any), `check.py` (run in Blender after the model's last
 answer, with `tasks/_lib.py` before it: it leaves `result = {"pass": …, "fails": […]}`) and `ref.py`, one way to do it.
@@ -51,7 +59,7 @@ python -m venv <venv> && <venv>/python -m pip install shell/assets/blender-mcp/b
 ```
 
 - `--selftest` needs no model: for every task the seed must **fail** the check and `ref.py` must **pass** it. Run it
-  after touching a task. (2026-12-19: 11 of 11.)
+  after touching a task. (2026-12-19: 16 of 16.)
 - A run does every task `--reps` times (3), one JSON line each in `docs/spike/results/<label>__blender.jsonl`: pass,
   what failed, the steps, the tools called, the calls that failed, the seconds, the tokens.
 - Sampling is the model's own unless `--temperature`, `--top-p`, `--top-k` say otherwise; `--effort` sends a

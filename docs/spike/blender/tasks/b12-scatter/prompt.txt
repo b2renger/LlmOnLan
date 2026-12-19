@@ -1,0 +1,1 @@
+Scatter about 200 copies of the object Pebble over the surface of the object Ground with a Geometry Nodes modifier on Ground, named Scatter. The ground itself must stay visible, and the copies must be instances, not real objects.
