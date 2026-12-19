@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19 (20:57–23:40, evening) — The coding lab: three tiers of harder tasks, Claude Code as the second tool, Claude's own scores
+
+The owner, 20:48 and 21:27 (DECISIONS): a tool that runs code for LOL Vibe's agent, *"maybe"*; and *"Compare the
+results of our local models with claude sonnet but also with claude opus"*. Numbers below are from the result files
+(`docs/spike/results/s0219-*`); the tables go to RESULTS and the report when the runs are whole.
+
+- **Claude Code runs on a local model.** Basalt serves Anthropic's Messages API on its OpenAI port (no `/v1`):
+  `ide/cc-run.js` starts the VS Code extension's `claude.exe` headless (`-p`, `--permission-mode acceptEdits`, tools
+  Read/Write/Edit/Glob/Grep/TodoWrite and `Bash(node:*)`), with `ANTHROPIC_BASE_URL`, a config folder of its own and
+  nonessential traffic off. With Qwen4 behind it: `t1-median` fixed in 4.1 s, the tests run by the model (21:06).
+  The same script without `--base-url` is Claude itself, on the account this computer is signed in to.
+- **The Blender bench grew to 16 tasks** (geometry nodes, shader nodes, an armature, a driver, a black render to
+  debug; selftest 16/16) and got `--live-port`: the Blender that is open on the computer, with the window's tools; it
+  refuses a scene that holds work and leaves the start-up scene. Headless on the PRO 6000: Nano **48/48** (median 6 s),
+  Glimmer **47/48** (7 s), Qwen4 **32/33** on the first eleven (2 s). In the owner's open Blender: Nano 16/16, Glimmer
+  15/16.
+- **Three tiers of harder tasks, because each was passed.** The lab tier (`t27`–`t32`, hidden tests) was passed by
+  Claude Sonnet 18/18 and by Nano 17/18 through LOL Vibe's agent, which runs nothing. So: the project tier (`t33` a
+  turtle-language interpreter, 56 cases; `t34` a sheet's formula engine, 40 sheets; graded), then the repo tier
+  (`t35`–`t37`: three bugs of this repository's farm, the project being `farm/` before the fix and the check the
+  farm's tests as they were at the fix: one test newly passing, ~305 still passing). `ide/selftest.js`: all right.
+- **Two checks of mine were stricter than the rules they check**, and Claude's first answers showed it: `t29` refused
+  a pen lifted twice (no rule forbids it), `t34` wanted `2^-1` to be 0.5 where SHEET.md allows an error. Both
+  corrected before any local model ran them, the old answers checked again from their folders.
+- **Claude's scores** (Claude Code, three runs a task; cost as Claude Code reports it):
+
+  | | Lab tier | Project tier | Repo tier | Five tasks + 21 design tasks (once, with LOL Vibe's skills) |
+  |---|---|---|---|---|
+  | Sonnet | 18/18, median 30 s, $3.33 | 5/6 (sheet 98 %), 128 s, $2.21 | 9/9, 122 s, $2.52 | 23/26, 19 s, $4.05 |
+  | Opus | 18/18, 87 s, $12.78 | 6/6, 308 s, $8.35 | 9/9, 165 s, $11.94 | 25/26, 111 s, $27.81 |
+
+  $72.99 in all. Sonnet's three misses on the design tasks: a scene's colour, and two slide decks without the 16:9
+  size and print style LOL's slides skill asks for.
+- **The class models so far on the PRO 6000 (Basalt v0.10.0, 64 slots):** Qwen4 458 tok/s for one, 64 people by the
+  rule in steady use (26 each), the agent 45/45 at 7.9 s; Glimmer 224 tok/s, 48 in steady use, 45/45 at 10.3 s, the
+  gate 28/28 twice, long text 20/20; Nano 155 tok/s at 64 slots (249 at 16), 32 in steady use, 44/45 at 12.5 s. All
+  at the same instant, each passes at 16 and misses the first-word limit at 32. The lab tier by LOL Vibe's agent:
+  Nano 17/18 (66 s), Glimmer **15/18** (26 s; OKLCH wrong three times of three, its constants misremembered); by
+  Claude Code on Nano: 18/18 (60 s).
+- **A fault of mine:** a scripted patch of `blender/run.py` failed in `write_text` after the file was opened, and
+  left it empty minutes before a queued step needed it; restored from the copy taken just before, and since then a
+  patch goes to a staged copy that is tested and moved in.
+
 ## 2026-12-19 (17:55–20:57, by day and evening) — The coding lab starts: Nano and Glimmer on llama.cpp, Basalt v0.10.0, two new benches
 
 The owner's asks of the day are in DECISIONS (17:55 Unsloth's Nano GGUF on llama.cpp; 19:44 Muse Glimmer 1.5; 20:04 a
