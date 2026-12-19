@@ -60,3 +60,16 @@ python -m venv <venv> && <venv>/python -m pip install shell/assets/blender-mcp/b
   `BLENDER_MCP_ADDON` name them when they are elsewhere. Two runs at once need two `--bridge-port`s.
 - **Model-written Python runs in that Blender, on that computer.** The add-on's sandbox stops a few calls (quitting,
   resetting preferences), not file access.
+
+## With an open Blender: `--live-port`
+
+`--live-port 9876` uses the Blender that is **open** on the computer (the MCP extension's own port) in place of a
+background one. The model then gets the window's tools too (screenshots, jumps, renders: 20 tools, all but the
+`_for_cli` ones, as in a person's chat), and can look at what it made. Results go to `<label>__blender-live.jsonl`.
+
+- Each task empties the scene: the run **refuses to start** when the open Blender holds a file or unsaved changes.
+  Open a new, empty Blender for it.
+- A tool's picture cannot ride in a tool message (text only): the harness hands it to the model in a message of its
+  own, right after the tool results. That is the bench's choice; what Open WebUI does with a tool's picture was not
+  checked.
+- One run at a time: there is one open Blender.

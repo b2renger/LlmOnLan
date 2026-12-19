@@ -144,10 +144,14 @@ def chat(base, key, body, timeout):
         return json.load(r)
 
 
-def tool_text(res):
+def tool_result(res):
+    """A tool's result as (text, pictures): pictures are (mime type, base64) pairs, from the screenshot tools."""
     content = res[0] if isinstance(res, tuple) else res
-    parts = [getattr(c, "text", None) for c in (content if isinstance(content, (list, tuple)) else [content])]
-    return "\n".join(p for p in parts if p) or str(res)
+    blocks = content if isinstance(content, (list, tuple)) else [content]
+    parts = [getattr(c, "text", None) for c in blocks]
+    pictures = [(getattr(c, "mimeType", "image/png"), c.data) for c in blocks if getattr(c, "type", "") == "image" and getattr(c, "data", None)]
+    text = "\n".join(p for p in parts if p)
+    return (text or ("(a picture: it follows)" if pictures else str(res))), pictures
 
 
 async def run_task(mcp, tools, allowed, name, rep, a, key):
@@ -184,6 +188,7 @@ async def run_task(mcp, tools, allowed, name, rep, a, key):
         if not calls:
             rec["end"], rec["final"] = "answer", (m.get("content") or "")
             break
+        shown = []
         for n, c in enumerate(calls):
             fn = c.get("function") or {}
             tname = fn.get("name") or ""
@@ -193,7 +198,8 @@ async def run_task(mcp, tools, allowed, name, rep, a, key):
                 if tname not in allowed:
                     text = "Error: there is no tool named %s" % tname
                 else:
-                    text = tool_text(await mcp.call_tool(tname, args))
+                    text, pictures = tool_result(await mcp.call_tool(tname, args))
+                    shown += [(tname, mime, data) for mime, data in pictures]
             except json.JSONDecodeError as e:
                 text = "Error: the tool's arguments are not valid JSON (%s)" % e
             except Exception as e:  # the server's own refusal of the arguments, or Blender gone
@@ -201,6 +207,11 @@ async def run_task(mcp, tools, allowed, name, rep, a, key):
             if text.startswith("Error") or re.search(r'"status":\s*"error"', text[:400]):
                 rec["failed_calls"] += 1
             messages.append({"role": "tool", "tool_call_id": c.get("id") or "call_%d_%d" % (rec["steps"], n), "content": text[:MAX_RESULT_CHARS]})
+        # A tool message holds text only: a tool's pictures follow in a message of their own (the bench's own choice).
+        if shown:
+            rec["pictures"] = rec.get("pictures", 0) + len(shown)
+            messages.append({"role": "user", "content": [{"type": "text", "text": "The picture(s) returned by %s:" % ", ".join(sorted({t for t, _m, _d in shown}))}]
+                             + [{"type": "image_url", "image_url": {"url": "data:%s;base64,%s" % (mime, data)}} for _t, mime, data in shown]})
     rec["wall_s"] = round(time.time() - t0, 1)
     res = check(task)
     fails = list(res.get("fails") or [])
@@ -223,6 +234,8 @@ async def main():
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--out", default="", help="results file, one JSON line a run (default: results/<label>__blender.jsonl beside the spike's results)")
     p.add_argument("--bridge-port", type=int, default=19876)
+    p.add_argument("--live-port", type=int, default=0, help="use the Blender that is OPEN on this computer (its MCP add-on's port, 9876 by default "
+                   "in Blender) instead of a background one: the window's tools are given too, and each task empties its scene")
     p.add_argument("--max-steps", type=int, default=30)
     p.add_argument("--max-tokens", type=int, default=16384)
     p.add_argument("--task-minutes", type=float, default=15)
@@ -233,10 +246,19 @@ async def main():
     p.add_argument("--effort", default="", help="reasoning_effort to send (default: none, the model's own)")
     a = p.parse_args()
     names = [t for t in a.tasks.split(",") if t] or sorted(d.name for d in TASKS.iterdir() if d.is_dir())
-    os.environ["BLENDER_MCP_HOST"], os.environ["BLENDER_MCP_PORT"] = "127.0.0.1", str(a.bridge_port)
-    out = Path(a.out) if a.out else HERE.parent / "results" / ("%s__blender.jsonl" % a.label)
-    # Blender's own output is a log: in the temp folder, never beside the results.
-    proc = start_bridge(a.bridge_port, Path(tempfile.gettempdir()) / ("lol-blender-bench-%d.log" % a.bridge_port))
+    os.environ["BLENDER_MCP_HOST"], os.environ["BLENDER_MCP_PORT"] = "127.0.0.1", str(a.live_port or a.bridge_port)
+    out = Path(a.out) if a.out else HERE.parent / "results" / ("%s__blender%s.jsonl" % (a.label, "-live" if a.live_port else ""))
+    proc = None
+    if a.live_port:
+        # A person's own Blender: never empty a scene that holds work.
+        r = in_blender("import bpy\nresult = {'file': bpy.data.filepath, 'dirty': bpy.data.is_dirty}")
+        if r.get("status") != "ok":
+            sys.exit("no Blender with the MCP add-on answers on port %d: %s" % (a.live_port, str(r)[:200]))
+        if r["result"]["file"] or r["result"]["dirty"]:
+            sys.exit("the open Blender holds a file or unsaved changes: not touched. Open a new, empty Blender for the bench.")
+    else:
+        # Blender's own output is a log: in the temp folder, never beside the results.
+        proc = start_bridge(a.bridge_port, Path(tempfile.gettempdir()) / ("lol-blender-bench-%d.log" % a.bridge_port))
     try:
         if a.selftest:
             bad = selftest(names)
@@ -246,7 +268,8 @@ async def main():
             p.error("--base-url and --model are needed")
         key = Path(a.key_file).read_text(encoding="utf-8").strip() if a.key_file else ""
         mcp = load_server()
-        listed = [t for t in await mcp.list_tools() if not HIDDEN.search(t.name)]
+        hidden = re.compile(r"_for_cli$") if a.live_port else HIDDEN
+        listed = [t for t in await mcp.list_tools() if not hidden.search(t.name)]
         tools = [{"type": "function", "function": {"name": t.name, "description": (t.description or "").strip(), "parameters": t.inputSchema}} for t in listed]
         allowed = {t.name for t in listed}
         recs = []
@@ -269,7 +292,8 @@ async def main():
         print("   " + " | ".join("%s %d/%d" % (t.split("-")[0], sum(r["pass"] for r in rs), len(rs)) for t, rs in sorted(by.items())))
         return 0
     finally:
-        proc.terminate()
+        if proc:
+            proc.terminate()
 
 
 if __name__ == "__main__":
