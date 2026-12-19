@@ -52,12 +52,14 @@ file stays the whole list.
 
 00. **[MISTRAL5_PLAN](MISTRAL5_PLAN.md): Mistral 5 Nano tested as soon as it runs, the Sparks as the playground** (the
    owner, 2026-12-18 12:12: *"we need to be active about this to be able to test as soon as possible, basalt is fast
-   and promising … it may be a good playground"*). Step 1 started 12:15 on spark-2cb5: ggml-org's MXFP4 GGUF and
-   llama.cpp `master` (Nano merged, no release yet) built in `~/lol-session-mistral5`. Basalt's PR #3023 watched.
+   and promising … it may be a good playground"*). **Steps 1–4 done by 2026-12-19 04:09** (llama.cpp on the Spark;
+   Basalt v0.9.0, the first release with Nano, on the Spark and on the PRO 6000: one person 255 tok/s there, 16 at once
+   34 each, the gate 28/28, the coding agent 44–45/45; RESULTS). spark-2cb5's farm serves it to the owner. **Step 5: the
+   owner's question** (Nano in the farm's library, a default, or neither), asked 2026-12-19.
 0. **[BASALT_SPARK_PLAN](BASALT_SPARK_PLAN.md): Basalt on the DGX Spark, set up from the panel** (approved 2026-12-17
    16:05, *"I want you to build the spark version so I can test"*): a Set up Basalt job, a shared-memory reserve floor,
    the 4-bit pack on the Spark; the owner tests on spark-2cb5. **M**, farm only. **Built 2026-12-17; released in farm-v0.0.66
-   (16:48). The owner's test on spark-2cb5 is HUMAN_TESTS T14 part B.**
+   (16:48). T14 part B passed on both Sparks, run over SSH on the owner's yes, 2026-12-18.** Done.
 
 **The order since 2026-12-14 11:48** (the owner: *"We need to focus on the chat and the purely digital part (owui,
 lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to it."*; DECISIONS):
@@ -68,8 +70,11 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    capacity catalog and among LOL Vibe's proven models (unreleased). Left: a client row after the v0.2.29 tag (LOL
    Vibe's label for Qwen4; its budget already comes from the farm, 32,768 a step), and step 3 on vLLM v0.36.0.
 2. **[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)** (approved 2026-12-14, *"5 yes"*): a name the operator gave shows in
-   Open WebUI's menu again. **S**. Farm. **Built by day 2026-12-14 (n° 33); released in farm-v0.0.64, 2026-12-16.**
-3. **Client v0.2.29: released 2026-12-17 09:36** (the owner's go; T13 runs on the release).
+   Open WebUI's menu again. **S**. Farm. **Built by day 2026-12-14 (n° 33); released in farm-v0.0.64, 2026-12-16;
+   superseded 2026-12-18 by the owner's real names (2. Next; built night n° 39, in the test build 0.0.67+n39).**
+3. **Client v0.2.29: released 2026-12-17 09:36** (the owner's go; T13 runs on the release). **The five patches below:
+   applied on `main` in night n° 39 (2026-12-19, after v0.2.30), with the pill's panel and the real names: the test build
+   0.2.30+n39 (the whole harness 445/0, the real-farm set 12/0, the release check passed; HUMAN_TESTS T13 part C).**
    **Due now, the tag is out** (review 2026-12-16 M1, a review finding): the page check's WebRTC fix and its test,
    [the patch](../reviews/SESSION_REVIEW_2026-12-16.pagecheck-webrtc.patch) (it applies to `main`: `git apply --check`
    clean, 2026-12-18 night n° 38), with the preload's comment (L2: **patch ready**,
@@ -125,7 +130,7 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - **Still open: when `install.sh`'s `VER` reaches 0.35,** drop `--mamba-cache-mode align` from `serve.sh`'s fallback
      `ARGS` (the one a hand-run start and the Spark's `lol-vllm.service` use), and the golden adoption test that reads it.
 8. ~~**The farm's llama.cpp to a build that serves Qwen4**~~ (the owner, 2026-12-16 13:13: *"we should update llamacpp
-   then"*). **Built night n° 38 (2026-12-18), unreleased:** `PINNED_BUILD` and the Spark workflow's `LLAMACPP_BUILD`
+   then"*). **Built night n° 38 (2026-12-18), released in farm-v0.0.67:** `PINNED_BUILD` and the Spark workflow's `LLAMACPP_BUILD`
    b12774 → **b13368** (v1.2.0, 399 commits after #33626); checked as at the last bump (DEVLOG 2026-12-18), the four
    quality runs on the default Qwen3.8 against b12774 the same night (13 misses each: it holds; RESULTS), and Ollama's
    Qwen4 GGUF chats and calls a tool on it (b12774: *unknown pre-tokenizer type: 'qwen4'*, which the panel now
