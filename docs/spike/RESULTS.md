@@ -2935,3 +2935,134 @@ farm beside it (its Ollama, 0 clients for the measurements). Detail: DEVLOG 2026
   `results/n38-mistral5-nano-lcpp-2af3213-spark-effort-{low,high}__quality__*.json`,
   `results/n38-mistral5-nano-lcpp-spark-mtp{off,on}__bench__chat__*.json`,
   `results/n38-mistral5-nano-lcpp-2af3213-spark__ide-45.jsonl`.
+
+---
+
+# The coding lab: four models on Basalt v0.10.0, on the RTX PRO 6000 and two DGX Sparks, with Claude beside them (2026-12-19/20)
+
+[CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) steps 1 to 4 (the owner, 2026-12-19 20:15); what it means is in
+[the report](../research/CODING_LAB_REPORT_2026-12-20.md). This section says how each number was taken. Raw files:
+`results/s0219-*` (the label says model, pack, engine and machine).
+
+**The machines.** The RTX PRO 6000 **alone**: the Farm app closed from 2026-12-19 19:26 (a Saturday evening: the
+weekend rule), 0 clients before, ~1.5 GB of the card held by the desktop. spark-2cb5 with its farm's own engine (the
+hand-started Nano) stopped for the runs and put back after; spark-59f9 with **its farm's Qwen4 left loaded and
+idle beside the test** (0 clients): its numbers are a Spark shared with a loaded farm, not a Spark alone.
+
+**The engine.** Basalt **v0.10.0** (released 2026-12-19 16:37 UTC), `windows-x64` on the PRO 6000 and `linux-arm64`
+on the Sparks (each archive checked against the release's digest), started by hand on loopback and reached directly
+(a Spark through an SSH tunnel from the PRO 6000, where every client script ran): **no LiteLLM, no seat gate**.
+`--max-context 262144`, pictures on (`--vision dynamic`), `--health-loading 503`; on the PRO 6000 64 slots
+(`--max-running 64`) and `--vram-reserve-mib 4096` unless a label says 16 or 32 slots; on a Spark 16 slots and a
+12,288 MiB reserve.
+
+| Model | Pack | Flags beside those | Sampling |
+|---|---|---|---|
+| Qwen4-35B-A3B | `Qwen4-35B-A3B-MXFP8.basalt` (62 GB, the farm's file, read only); NVFP4 on a Spark | `--kv int8 --ple-io ram` (`direct` on a Spark), as the farm serves it | temp 0.6, top_p 0.95, top_k 20 |
+| Mistral 5 Nano (preview) | `Mistral-5-Nano-Preview-MXFP4.basalt` (59 GB, sha256 `f7c3ce6b…`, converted on spark-2cb5: MISTRAL5_PLAN) | none; MTP on | temp 1, top_p 1 |
+| Muse Glimmer 1.5 30B | `Muse-Glimmer-1.5-30B-NVFP4.basalt` (19 GB, sha256 `81e22de2…`, `jesdga/Muse-Glimmer-1.5-Basalt`, built from Meta's NVFP4 release) | `--kv int8`; its DFlash 2 drafter on (`--spec 16`, the default) | temp 1, top_p 0.95, top_k 64 |
+| DeepSeek-V4.1-Flash-1214 | `UD-IQ1_M` (260 GB, sha256 `2417c22e…`, on an NVMe disk) | 4 slots, `--ram-reserve-mib 12288` | temp 1, top_p 1 |
+
+Nano and Glimmer also on **llama.cpp b13507** (win CUDA 13.5, Unsloth's `UD-Q4_K_XL` GGUFs with their `mmproj`, 16
+slots, 262,144 of unified KV): the labels with `lcpp13507`.
+
+**The measures.** `spike_bench.py quality` (the gate's 28, `reasoning_effort` low then high, 4 at a time);
+`spike_bench.py bench --profile chat` (~4k-token prompts, effort low, `--warmup-burst 2`; the class rule: first word
+p95 under 5 s and decode p10 of 15 tok/s; *every round* counts the first one, where all start in the same instant;
+*later rounds* is the bench's `steady`); `runs/fr_probe.py` (five classroom prompts and a tool call) and
+`runs/longtext_check.mjs` (~55k tokens, 20 questions, 4,096 tokens to answer); `ide/run.js` (LOL Vibe's agent: the
+five tasks × 9, the 21 design tasks `t6`–`t26` once with pictures declared, the tiers of `ide/LAB_TIER.md` with
+32,768 tokens a reply); `ide/cc-run.js` (Claude Code 2.1.353 headless, `Bash(node:*)` its only shell: on Claude, or on
+the local model through Basalt's Anthropic route); `blender/run.py` (16 requests through Blender Lab's MCP server into
+Blender 5.1.1, headless × 3 on the PRO 6000 and × 2 on a Spark, and once in the Blender open on the desk, with its
+window tools).
+
+<!-- coding-lab tables: generated from the result files -->
+
+**Speed** (`bench --profile chat`, ~4k-token prompts, effort low; each cell: tokens a second for each person · first word p95 in s, every round (later rounds)):
+
+| Run | 1 | 2 | 4 | 8 | 16 | 32 | 48 | 64 | All at once, most | By the rule: every round / later rounds |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `mistral5-nano-basalt0100-pro6000` | 249 · 0.3 (0.3) | 169 · 0.3 (0.3) | 102 · 0.5 (0.3) | 63 · 0.7 (0.6) | 38 · 3.2 (0.9) |  | 27 · 27.6 (27.8) | 30 · 37.3 (39.9) | 578 at 16 | 16 / 16 |
+| `mistral5-nano-basalt0100-pro6000-32slots` | 250 · 0.3 (0.3) | 176 · 0.3 (0.3) | 102 · 0.5 (0.3) | 65 · 0.7 (0.6) | 40 · 3.1 (0.9) | 22 · 7.9 (2.0) |  |  | 659 at 32 | 16 / 32 |
+| `mistral5-nano-basalt0100-pro6000-64slots` | 155 · 0.4 (0.3) | 134 · 0.3 (0.3) | 95 · 0.7 (0.7) | 58 · 0.7 (0.3) | 38 · 3.4 (1.5) | 21 · 8.2 (1.3) | 15 · 11.9 (2.5) | 9 · 15.7 (3.9) | 674 at 48 | 16 / 32 |
+| `mistral5-nano-basalt0100-spark` | 45 · 1.6 (1.6) | 33 · 2.9 (3.1) | 23 · 5.6 (1.8) | 15 · 11.8 (3.3) | 9 · 23.2 (3.6) |  |  |  | 137 at 16 | 2 / 4 |
+| `mistral5-nano-lcpp13507-ud-q4kxl-pro6000-mtp` | 69 · 1.0 (1.0) | 37 · 1.2 (1.2) | 21 · 3.7 (1.5) | 11 · 6.8 (2.3) | 6 · 18.9 (4.3) |  |  |  | 94 at 16 | 4 / 4 |
+| `mistral5-nano-lcpp13507-ud-q4kxl-pro6000-nomtp` | 145 · 0.9 (0.9) | 123 · 1.9 (1.9) | 75 · 3.5 (1.1) | 42 · 7.2 (1.8) | 21 · 15.3 (2.6) |  |  |  | 325 at 16 | 4 / 16 |
+| `muse-glimmer15-lcpp13507-ud-q4kxl-pro6000-dflash2` | 133 · 1.1 (1.1) | 111 · 1.2 (1.2) | 78 · 3.4 (1.2) |  |  |  |  |  | 270 at 4 | 4 / 4 |
+| `muse-glimmer15-lcpp13507-ud-q4kxl-pro6000-plain` | 84 · 1.1 (1.1) | 69 · 1.1 (1.1) | 62 · 3.5 (1.2) | 42 · 6.1 (1.3) | 21 · 15.0 (2.5) |  |  |  | 341 at 16 | 4 / 16 |
+| `muse-glimmer15-nvfp4-basalt0100-pro6000` | 224 · 0.3 (0.3) | 157 · 0.5 (0.5) | 106 · 0.7 (0.5) | 62 · 1.3 (0.8) | 41 · 4.5 (3.7) | 24 · 11.1 (1.6) | 16 · 17.3 (3.3) | 12 · 23.9 (2.8) | 771 at 64 | 16 / 48 |
+| `muse-glimmer15-nvfp4-basalt0100-spark` | 37 · 1.8 (1.8) | 24 · 3.7 (2.3) | 19 · 6.9 (6.0) | 13 · 14.3 (3.5) | 7 · 29.7 (7.8) |  |  |  | 113 at 16 | 2 / 2 |
+| `qwen4-mxfp8-basalt0100-pro6000` | 458 · 0.2 (0.2) | 345 · 0.2 (0.2) | 177 · 0.3 (0.2) | 134 · 0.7 (0.7) | 69 · 1.2 (0.4) | 49 · 5.1 (1.2) | 34 · 7.5 (1.6) | 26 · 9.9 (2.1) | 1536 at 64 | 16 / 64 |
+| `qwen4-nvfp4-basalt0100-spark` | 105 · 0.7 (0.7) | 66 · 0.8 (0.8) | 52 · 2.0 (1.3) | 32 · 2.7 (0.9) | 20 · 8.2 (2.0) |  |  |  | 323 at 16 | 8 / 16 |
+
+**What each answers** (the gate's 28 at low / high effort with its time; passes of runs and the median time of a task):
+
+| | Gate's 28 | French, tool call | 55k text | Five tasks × 9 | 21 design tasks | Blender, headless | Blender, open |
+|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B, PRO 6000 | 28/28 (12 s) / 27/28 (17 s) | 4/5, yes | 20/20 | 45/45, 7.9 s | 20/21, 22.3 s | 46/48, 2.3 s | 16/16, 2.4 s |
+| Mistral 5 Nano, PRO 6000 | 28/28 (18 s) / 28/28 (42 s) | 5/5, yes | 18/20 | 44/45, 12.5 s | 20/21, 45 s | 48/48, 5.6 s | 16/16, 8.1 s |
+| Muse Glimmer 1.5, PRO 6000 | 28/28 (11 s) / 28/28 (33 s) | 5/5, yes | 20/20 | 45/45, 10.3 s | 21/21, 17.1 s | 47/48, 6.5 s | 15/16, 5.6 s |
+| Qwen4-35B-A3B, spark-2cb5 | 27/28 (35 s) / 28/28 (50 s) |  |  | 42/45, 23.1 s |  | 32/32, 7.6 s |  |
+| Mistral 5 Nano, spark-2cb5 | 28/28 (82 s) / 28/28 (185 s) |  |  | 42/45, 52 s | 19/21, 217 s | 32/32, 26.4 s |  |
+| Muse Glimmer 1.5, spark-59f9 | 27/28 (67 s) / 28/28 (175 s) |  |  | 45/45, 41.3 s | 15/21, 60.4 s; pictures again 5/6, 118 s | 31/32, 34.4 s |  |
+| Nano, llama.cpp, PRO 6000 | 28/28 (28 s) / 28/28 (46 s) |  |  | 44/45, 20.3 s |  |  |  |
+| Glimmer, llama.cpp, PRO 6000 | 28/28 (31 s) / 28/28 (88 s) |  |  | 44/45, 26.6 s |  |  |  |
+| Claude Sonnet |  |  |  |  | 23/26, 18.9 s |  |  |
+| Claude Opus |  |  |  |  | 25/26, 111.4 s |  |  |
+
+**The harder tiers** (passes of runs, median time of a task; the project tier with the mean share of hidden cases, turtle then sheet):
+
+| Model, tool | Lab tier | Project tier | Repo tier | Harder repo tier |
+|---|---|---|---|---|
+| Qwen4-35B-A3B, PRO 6000, LOL Vibe's agent | 14/18, 41 s | 1/6, 200 s (91 %, 61 %) |  |  |
+| Qwen4-35B-A3B, PRO 6000, Claude Code on it | 17/18, 65 s | 5/6, 228 s (99 %, 100 %) |  |  |
+| Mistral 5 Nano, PRO 6000, LOL Vibe's agent | 17/18, 65 s |  |  |  |
+| Mistral 5 Nano, PRO 6000, Claude Code on it | 18/18, 60 s |  |  |  |
+| Muse Glimmer 1.5, PRO 6000, LOL Vibe's agent | 15/18, 26 s | 6/6, 167 s (100 %, 100 %) |  |  |
+| Muse Glimmer 1.5, PRO 6000, Claude Code on it | 18/18, 24 s | 6/6, 120 s (100 %, 100 %) |  |  |
+| Qwen4-35B-A3B, spark-2cb5, LOL Vibe's agent | 4/6, 183 s |  |  |  |
+| Mistral 5 Nano, spark-2cb5, LOL Vibe's agent | 6/6, 427 s |  |  |  |
+| Mistral 5 Nano, spark-2cb5, Claude Code on it | 6/6, 344 s |  |  |  |
+| Muse Glimmer 1.5, spark-59f9, LOL Vibe's agent | 6/6, 135 s |  |  |  |
+| Muse Glimmer 1.5, spark-59f9, Claude Code on it | 6/6, 166 s |  |  |  |
+| Claude Sonnet, Claude Code | 18/18, 30 s · 3.33 $ | 5/6, 128 s (100 %, 98 %) · 2.21 $ | 9/9, 122 s · 2.52 $ |  |
+| Claude Opus, Claude Code | 18/18, 87 s · 12.78 $ | 6/6, 308 s (100 %, 100 %) · 8.35 $ | 9/9, 165 s · 11.94 $ |  |
+
+<!-- end of the generated tables -->
+
+**Read with the tables:**
+
+- **Qwen4 on the PRO 6000** gives 1,536 tok/s to 64 people (26 each). At 32 in the same instant its first word p95 is
+  5.06 s against the rule's 5 s: the *every round* figure stops at 16 for that 0.06 s. One answer of the gate at high
+  effort was wrong (27/28). French: four answers clean, the fifth (a lesson plan, 574 words) holds two Chinese
+  characters, *"6比较"*: the slip of 2026-12-04 and of night n° 34 on Ollama, on Basalt too.
+- **Nano pays for slots it cannot fill:** one person gets 249–250 tok/s with 16 or 32 slots and 155 with 64; 48 at
+  once fail the rule either way. With 16 slots, the 48 and 64 levels queue behind the
+  slots (first word 28–37 s): that row's last two cells are the queue, not the model.
+- **Glimmer's DFlash 2 drafter** is on in Basalt by default; on llama.cpp it lifts one person from 84 to 133 tok/s and
+  was not measured past 4 people. **Nano's MTP on llama.cpp slows it** (69 against 145 for one).
+- **The Sparks' runs came through an SSH tunnel** from the PRO 6000 while it ran its own tests: the client's
+  computer was busy, the Spark's GPU was the test's. spark-59f9 held its farm's Qwen4 beside Glimmer the whole time:
+  with 16 slots Glimmer's cache took the memory left and every picture was refused (*"no device memory for the image
+  encoder"*: the six picture tasks of the 21, and the row's 15/21); with 4 slots × 131,072 and 8 GB kept free both
+  test pictures were read and five of those six tasks pass (`…-spark-4slots__ide-pictures`).
+- **The agent's misses.** On the PRO 6000: Qwen4 `t16-rewrite-big-page`; Nano `t5-tdd` once of nine and
+  `t11-scene-rings`; Glimmer none. On a Spark: Nano `t5-tdd` three times of nine, `t10-scene-desk` and
+  `t11-scene-rings`; Qwen4 `t2-p5` once and `t3-tests` twice of nine; Glimmer none of the five tasks. Blender: Qwen4 `b09-spiral-stairs` and
+  `b16-black-render` once each, Glimmer `b12-scatter` once headless and once in the open Blender, Nano none.
+- **The lab tier's misses by LOL Vibe's agent:** Glimmer `t28-oklch` three times of three (its conversion constants
+  wrong: pure red comes out at chroma 0.34 and hue 70°, where OKLCH gives 0.26 and 29°); Qwen4 `t27-svg-bounds` twice (arcs wrong; one answer never returned
+  and the check stopped it), `t29-gcode` and `t30-midi` once each; Nano `t30-midi` once. Through Claude Code, which
+  runs `node`, the same models miss one run in 54 (Qwen4, `t29`).
+- **The project tier** is graded: the turtle language on 56 hidden programs, the sheet engine on 40 hidden sheets; a
+  run passes at 100 %. Qwen4 by LOL Vibe's agent: 43, 56 and 54 of 56, and 32, 34 and 7 of 40 (the last returned
+  `undefined` for every cell).
+- **Claude's cost** is what Claude Code reports for each run, summed. The five tasks and the 21 design tasks with
+  Claude (the column *21 design tasks* holds all 26 for it) ran once, with LOL Vibe's skills copied in as Claude
+  Code's project skills: Sonnet 4.05 $, Opus 27.81 $. All Claude runs: 72.99 $.
+- **Two checks were corrected after Claude's first answers** showed them stricter than their own rules (`t29`: a pen
+  lifted twice; `t34`: `2^-1`); the old answers were checked again from their folders. No local model had run them.
+- **A race in Basalt's health route** (2026-12-20 02:03): with `--health-loading 503` the first probe, two seconds
+  after the start, got 200 before the load began. The speed test that followed is clean (its warm-up waited for the
+  load); later runs wait for a real chat answer first.

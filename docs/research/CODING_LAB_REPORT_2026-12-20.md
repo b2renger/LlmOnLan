@@ -122,7 +122,7 @@ What the table says:
 - **Glimmer 1.5 with a tool that runs code matches Claude Sonnet on every tier measured so far, as fast or faster.**
   It runs on one card that also serves a class.
 - **The losses of LOL Vibe's agent are the kind a test run catches:** Glimmer's three failures are one task (OKLCH)
-  with slightly wrong constants, three times; Qwen4's spreadsheet engine returned `undefined` for every cell in one
+  with its conversion constants wrong, three times; Qwen4's spreadsheet engine returned `undefined` for every cell in one
   run, and one of its answers looped for ever. Through Claude Code the same models ran their code, saw it, and fixed
   it. The two arms differ by the whole tool, not only by the shell, so this is evidence, not proof.
 - **Qwen4 is the weakest coder of the three** (the project tier separates them), and the fastest. It stays the class
