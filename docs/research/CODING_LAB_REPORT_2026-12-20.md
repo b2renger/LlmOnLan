@@ -179,12 +179,13 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 
 | | alone | 4 | 8 | 16 | People by the rule: cold / under way | Five tasks × 9 | Lab tier, LOL Vibe / Claude Code |
 |---|---|---|---|---|---|---|---|
-| Qwen4-35B-A3B | 105 | 52 | 32 | 20 | **8 / 16** | 42/45, 23 s | *(running)* |
+| Qwen4-35B-A3B | 105 | 52 | 32 | 20 | **8 / 16** | 42/45, 23 s | 4/6, 183 s / 6/6, 447 s |
 | Mistral 5 Nano | 45 | 23 | 15 | 9 | 2 / 4 | 42/45, 52 s | 6/6, 427 s / 6/6, 344 s |
 | Muse Glimmer 1.5 (beside the farm's loaded Qwen4) | 37 | 19 | 13 | 7 | 2 / 2 | 45/45, 41 s | 6/6, 135 s / 6/6, 166 s |
 
 - **Qwen4 on a Spark serves a group of 8** (16 under way, at 20 tokens a second each). Two Sparks: 16 to 32 people
-  while the PRO 6000 does something else.
+  while the PRO 6000 does something else. It passed the 21 design tasks there, 21 of 21 (65 s a task), and Blender
+  32 of 32 (8 s a request).
 - **Glimmer on a Spark is a seat for one or two coders**: the same answers as on the PRO 6000 (lab tier 6/6 by both
   tools), five to six times slower (135 s a task against 26 s).
 - **Two models on one Spark need their memory bounded.** Glimmer beside the farm's Qwen4 first failed every picture
