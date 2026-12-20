@@ -48,6 +48,14 @@ its date, before anything else, and commits it. An unanswered question's default
     spark-59f9 loaded with a second model beside its farm's own (Glimmer, then Qwen4 on Basalt v0.10.0), the farm
     never touched; two bugs fixed as work approved in advance, each with its check (the panel's speed for Basalt, read
     from the wrong counter; the bench harness ending the task after one it had cut).
+  - Taken on 2026-12-20 between 05:51 and 11:10, without asking (the same mandate, no message from the owner): the PRO
+    6000's queue reordered three times as the runs came in (DeepSeek's repo tier ahead of the class models' second
+    passes; Nano's second pass on this card dropped); **two measures the plan did not name**, both on the school's
+    yardstick of a class of 30: a class of 28 chatting while four people code on the same engine, and two engines
+    loaded together on the one card (Qwen4 for the class, Glimmer for the coders), each from the session's scratch
+    folder with the farm closed; spark-2cb5's own engine stopped once more (08:30–08:47) to run two voided runs again,
+    and started again as it was; the day's watch of releases done at 07:47 in place of the night's; no new Claude run
+    (the total stays 83.70 $). The card is the farm's again at 12:45 at the latest, whatever is still running.
 - **2026-12-19, default taken (02:00), the four questions of 2026-12-18 19:28, no answer:**
   - (1) The release: the next session prepares farm-v0.0.68 (the blind models out, refused at Add and take-over) and
     client v0.2.31 (the pill panel, with night n° 38's five client patches applied and tested) as builds to test, and
