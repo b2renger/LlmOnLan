@@ -35,8 +35,8 @@ part C and T14 part D; DEVLOG 2026-12-19):
   panel's speed for a Basalt engine is the generated tokens over `basalt_decode_seconds_total`; it was read from a
   histogram that takes one value a reply and showed 14,362 tok/s on a Spark's panel (farm-v0.0.64 to 0.0.67 carry that
   reading). Farm 338 on both Nodes, with the mutation; again at 12:33 with the Farm app's 15 + 3. The build's farm
-  files are 0.0.67+n39's by hash but for `src/perf.js`, its test and the README. Before farm-v0.0.68 is tagged, the
-  release check runs with this build's files as the second farm (it passed with 0.0.67+n39's).
+  files are 0.0.67+n39's by hash but for `src/perf.js`, its test and the README, and the client's release check
+  passed with them as the second farm (12:50–12:52 that day, the packed client 0.2.30+n39.2).
 
 **Client v0.2.29** (2026-12-17 09:36, `fc48b1f`, on the owner's go; the test build 0.2.28+n33's code, the client's
 freeze diff from `68fc622` empty; CI green at 10:19: 27 files with v0.2.28's names, `latest.yml` 0.2.29, the sidecar

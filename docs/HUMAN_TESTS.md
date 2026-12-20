@@ -102,10 +102,9 @@ over it). It holds your two rules of 2026-12-18: **every model the farm lists se
 Flint leave the vLLM list; a folder the check finds blind is refused when added) and **the real model names** (every
 name in Open WebUI's menu is the model and its checkpoint), and one fix of 2026-12-20: **the panel's speed for a
 Basalt engine** (it read 14,362 tok/s on a Spark's panel). Built 2026-12-20 12:31 in place of 0.0.67+n39, which lacks
-that fix. Checked: farm 338 on both Nodes and the Farm app 15 + 3 (2026-12-20 12:33); inside, as release.md asks.
-The release check with the Farm app's files as the second farm passed on 0.0.67+n39 (DEVLOG 2026-12-19) and was not
-run again: this build's 746 farm files are that build's, compared by hash, but for `src/perf.js`, its test and the
-README.
+that fix. Checked: farm 338 on both Nodes and the Farm app 15 + 3 (2026-12-20 12:33); inside, as release.md asks;
+**the client's release check with this build's files as the second farm passed** (2026-12-20 12:50–12:52, DEVLOG).
+Its 746 farm files are 0.0.67+n39's, compared by hash, but for `src/perf.js`, its test and the README.
 1. Install it; the window says *v0.0.67+n40*; the farm comes back on the engine it had.
 2. The panel's vLLM section lists five models, every one *Sees images*; no Nemotron, no Flint.
 3. On a laptop, Open WebUI's model menu shows the model itself (*Qwen4-35B-A3B-MXFP8 · Basalt* on Basalt).

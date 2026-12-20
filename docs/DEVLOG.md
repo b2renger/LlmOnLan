@@ -9,6 +9,42 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (12:35–12:54) — The release check with 0.0.67+n40's files passes; the daily check finds a model the watch had missed
+
+- **The client's release check with the Farm app test build's files as the second farm: passed** (12:50:27–12:52:45,
+  exit 0, release.md's way, as on 2026-12-19). Farm A: a scratch farm from the repository (`d1219/rc40`, the
+  harness's ports 41987 and 4009), its own vLLM 0.33.0 from the trial root `~/lol-vllm-033` on production's Qwen3.6
+  folder (read only) at 0.35 of the card, the reader and document search on, the stand-in Ollama as its host (up at
+  12:49:53). Farm B: `farm-app/dist/win-unpacked/resources/farm` of **0.0.67+n40** copied to scratch with copies of
+  `farm/.venv`, `.extract`, `.llamacpp` and the embedding model, started the Farm app's way
+  (`ELECTRON_RUN_AS_NODE=1 …/electron.exe <copy>/bin/lol.js up --no-pick`), an external engine on farm A's vLLM (up at
+  12:50:16). The packed client `0.2.30+n39.2`, the released v0.2.30 sidecar: farm B chosen while Open WebUI was
+  starting and ready on it in **25.7 s**; a chat; **the PDF read by farm B** (*7351*; B's log has the one
+  `PUT /process`, A's none); LOL Vibe 1 s; the coding agent 11.2 s and its fence (the secret in no reply); the
+  Computer 0.7 s; A5 at the quit (907 characters kept, interrupted) and at the kill; B2 ready again in 10.2 s; the
+  database broken and repaired (ready 34 s after); `errors` empty. Farm B's `/lol/self` afterwards, from the packaged
+  `perf.js` on its vLLM path: 247.7 tok/s while generating, 172 in all.
+- **It ran the release check's own `path.resolve` line** (the morning's fix, with `REH_SIDECAR` written `C:/…`),
+  which the entry below left unrun.
+- **Stopped and checked** (12:53:07–12:53:41): `lol down` from each farm's folder (the vLLM stopped by its farm), the
+  stand-in Ollama by its own pid after reading its command line, the copy removed. The card 50.1 → 81.0 → 82.1 →
+  50.2 GB. WSL holds the live farm's SVG vLLM only, the same pids as before; the trial root's `run/` folder as it
+  was; no listener on the twelve scratch ports; the live farm as before (0.0.65, Qwen4 on Basalt, 48 seats, five
+  plugins healthy, 0 clients).
+- **Basalt 0.8.0 has the counter the panel fix reads** (the gap the 02:41 entry left): `serve/prometheus.py` of the
+  live farm's own Basalt v0.8.0 defines `basalt_decode_seconds_total` (*"Total time spent in token generation in
+  seconds."*) on the same line as v0.10.0's, where its values were read. Read from the file, not from the running
+  engine (its `/metrics` wants the farm's key).
+- **The daily check, ahead of its 13:03 cron** ([TOOL_UPDATES](research/TOOL_UPDATES_2026-12-20.md), 12:41–12:43):
+  no release of vLLM, Ollama, SGLang, Basalt, Open WebUI, Electron or LiteLLM since the morning; llama.cpp b13542
+  (15 commits, none on our models); Unsloth's page unchanged. **Missed for two days: NVIDIA's Nemotron-Labs
+  Cascade-3-30B-A3B** (2026-12-18), a coding model of Glimmer's size; found by listing NVIDIA's own uploads, which
+  the watch did not do. The `lol-session` skill now lists each watched organisation's newest uploads; CODING_LAB_PLAN
+  names the model as a candidate for the lab's tiers once a GGUF from Unsloth or bartowski exists. Not measured.
+- **The report against its tables, line by line:** one overstatement found and corrected: Glimmer does not pass
+  DeepSeek's tasks "in a sixth of the time" on every tier; it is six times on the lab tier and the projects, three
+  to four on the repo tier. The report, the plan and the summary now say *three to six times faster*.
+
 ## 2026-12-20 (10:18–12:35) — The coding lab's last runs, the farm reopened, the rehearsal, the Farm app's test build 0.0.67+n40
 
 - **Glimmer's repo tier on the PRO 6000, once by each tool** (queue 9, ended 10:43:52): through Claude Code the three
