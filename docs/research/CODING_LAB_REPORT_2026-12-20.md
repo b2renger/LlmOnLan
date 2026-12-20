@@ -166,7 +166,7 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 | Qwen4-35B-A3B | 46/48, 2.3 s a request | 16/16, 2.4 s | 32/32, 7.6 s |
 | Mistral 5 Nano | 48/48, 5.6 s | 16/16, 8.1 s | 32/32, 26 s |
 | Muse Glimmer 1.5 | 47/48, 6.5 s | 15/16, 5.6 s | 31/32, 34 s |
-| DeepSeek-V4.1-Flash | *(running)* | | |
+| DeepSeek-V4.1-Flash (16 × 2) | 32/32, 18 s a request | | |
 
 - Every model did the work through tool calls, with no malformed call that stopped a run. A failed call (a Python
   error in Blender) was read and corrected in the same request: 2 to 7 of those a pass.
@@ -192,6 +192,23 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 - **Two models on one Spark need their memory bounded.** Glimmer beside the farm's Qwen4 first failed every picture
   ("no device memory for the image encoder"): its cache had taken the free memory. With 4 seats of 131,072 tokens it
   read both pictures and passed five of the six picture tasks. The farm's own Qwen4 answered as before, throughout.
+
+**The harder tiers on a Spark**, each task once (passes, median time for a task):
+
+| | Project tier (2) | Repo tier, 3 bugs | Repo tier, a feature to a contract (3) |
+|---|---|---|---|
+| Muse Glimmer 1.5 on spark-59f9, Claude Code | 2/2 (100 %, 100 %), 737 s | 3/3, 353 s | 3/3, 427 s |
+| Muse Glimmer 1.5 on spark-59f9, LOL Vibe | 2/2 (100 %, 100 %), 1,019 s | 3/3, 520 s | 3/3, 642 s |
+| Qwen4-35B-A3B on spark-2cb5, Claude Code | | 3/3, 405 s | 3/3, 859 s |
+| Qwen4-35B-A3B on spark-2cb5, LOL Vibe | | 2/3, 540 s | 1 of 2 (the third run is void) |
+| Mistral 5 Nano on spark-2cb5 | | *(running)* | *(running)* |
+
+- **Glimmer on a Spark passed everything Claude passed on these three tiers, by both tools**, at 6 to 17 minutes a
+  task: slow, and right. It did so beside the farm's own loaded Qwen4.
+- **Qwen4 with a tool that runs code passed all six repo tasks; with LOL Vibe's agent it lost two** by thinking past
+  its limit before a large write (32,768 tokens in one step, the habit night n° 34 measured). One of its runs is void:
+  our bench stopped it after one second, a fault of the bench that follows a task cut at the 20-minute limit (seen
+  once in 1,186 agent runs; fixed at 05:48, `LAB_TIER.md` has its check).
 
 **Linking the two Sparks** was not measured, and nothing here asks for it: each of the three class models fits in
 one Spark with room to spare; DeepSeek's 260 GB pack does not fit in two (2 × 128 GB, shared with the systems);
@@ -242,12 +259,14 @@ would wait on its slow reading. Its coding tiers and Blender: *(running)*.
 
 ## 8. What was not measured
 
-- **Through a farm.** Every number is the engine reached directly. A farm adds LiteLLM and the seat gate; night
-  n° 35 measured that path for Qwen4 (48 seats). Claude Code through a farm's gate was not tried.
+- **Through a farm.** Every number but one is the engine reached directly. A farm adds LiteLLM and the seat gate;
+  night n° 35 measured that path for Qwen4 (48 seats), and this run sent Claude Code through one Spark's farm (§3),
+  for one person. A class through a farm on Glimmer or Nano was not measured.
 - **Real people.** The class figures are a script's 4,000-token prompts, not a room.
 - **Glimmer and Nano at the seat count a farm would give them**, and Glimmer alone on a Spark (it ran beside the
   farm's loaded Qwen4).
-- **The project and repo tiers on a Spark** (hours at a Spark's speed).
+- **A second pass of the harder tiers on a Spark:** each task ran once there (hours at a Spark's speed), so those
+  rows say "it can", not how often.
 - **How a result looks** (a Blender scene, a web page): the checks read structure.
 - **What Anthropic's terms say about Claude Code on another model.** We used it as a measuring tool; a lab that
   wants it daily should read them, or use an open tool with the same loop.

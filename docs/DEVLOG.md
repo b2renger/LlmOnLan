@@ -9,6 +9,48 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (02:41–05:48, night) — The coding lab: three contract tasks, Claude Code through a farm's gate, DeepSeek loaded, the Sparks' harder tiers, a fault in the agent harness
+
+- **Three new repo-tier tasks, `t38`–`t40`: a feature to a written contract** (`LAB_TIER.md`). Claude had fixed the
+  three bugs every time (18 of 18), so the tier had no room. Each task is a commit of `farm/` that added 50 to 70
+  lines and its tests: the request states the functions' names, arguments and rules; the commit's tests are hidden.
+  `repo-expected.js` computed what must pass before and after (about 20 minutes for the three, under load);
+  `selftest.js` all right at 02:50. Claude on them: **Sonnet 6/6, 166 s a task; Opus 3/3, 396 s** (10.71 $ in all,
+  with one void Sonnet run: its first answer to `t39` kept a `null` the test wants gone, which the request had not
+  said; one sentence added, that run set aside). Claude's runs for the lab: 83.70 $.
+- **Claude Code through a farm's gate** (spark-59f9, farm-v0.0.67 as released, Qwen4 on Basalt 0.8.0; base URL
+  `http://<farm>:4000`, model `assistant`): the seat gate's allow-list already has `POST /v1/messages` and LiteLLM
+  translates. `t1-median` in 12.6 s; the lab tier **6/6**, median 343 s (`t27` stopped at the tool's 25-minute limit
+  with a file that passes). The farm after: 8 slots, 0 clients. VIBE_RUN_PLAN's third question became one of
+  documentation.
+- **The PRO 6000's queue was reordered at 02:44**: DeepSeek before the class models' last runs, so a failed load
+  would leave time for a second try. Its pack: 259,957,052,610 bytes, downloaded 03:27, sha256 right at 03:33.
+- **DeepSeek-V4.1-Flash-1214 on the PRO 6000** (Basalt v0.10.0, `UD-IQ1_M`, 4 slots × 262,144, 12 GB of RAM kept
+  free): loaded in about **65 s**, 131.9 GiB placed (the card full, 60.9 GB of RAM for the experts), the rest read
+  from the NVMe disk; the card's expert cache answered about 97 % of the look-ups. One person **120 tok/s** (first
+  word 2.9 s on 4,000 tokens), two 56 each, four **34 each** (10.3 s to the first word from a cold start, 2.8 s
+  under way). The gate's 28: **28** at low effort (90 s), 27 at high (101 s). French 5 clean, the tool call right,
+  both pictures read, the 55,000-token text 20/20. Blender **32/32**, 18 s a request (201 tool calls, 17 failed and
+  corrected). The card while it works: 92.3 GB, 530 W. Its coding tiers follow.
+- **Nano with 32 slots on the PRO 6000** (queue 4, done 04:16): the project tier 5/6 by LOL Vibe's agent (984 s a
+  task: one run cut at the 20-minute limit at 97.5 % of the hidden cases) and 5/6 by Claude Code on Nano (374 s).
+- **The Sparks, each task once.** Glimmer on spark-59f9 (4 slots × 131,072, beside the farm's loaded Qwen4): the
+  project tier 2/2 by both tools (1,019 s and 737 s), the three bugs **3/3 and 3/3** (520 s, 353 s), the three
+  contract tasks **3/3 and 3/3** (642 s, 427 s); the unit stopped at 05:41, the farm healthy with 0 clients. Qwen4 on
+  spark-2cb5 (16 slots): the bugs 2/3 by LOL Vibe's agent (`t35` ended on `max-tokens`) and 3/3 by Claude Code
+  (405 s); the contract tasks 3/3 by Claude Code (859 s), and by the agent one pass (`t39`, a passing file at the
+  20-minute limit), one `max-tokens` (`t38`) and one void run. Nano follows there.
+- **The void run was the harness's fault, fixed at 05:48** (`docs/spike/ide/run.js`). A task cut at the 20-minute
+  limit is stopped; the studio emits that turn's `done` after its commit; the harness's listener named no turn, so
+  on a repo-tier project (the commit outlasts the stop) the `done` landed in the next task's listener: `t40`
+  `stopped` after 1.1 s with no step. `run.js` now waits for the cut turn's own `done` (60 s at most), and reads its
+  limit from `IDE_TIMEOUT_S` so the fault can be shown in a minute. **Check** (Qwen4 through spark-59f9's farm, 30 s
+  limit, `t39` then `t40`): before, `t40` `stopped`, 1.0 s, 0 steps; after, `harness-timeout`, 31.8 s, 6 steps. One
+  run lost of 1,186 on record; the six other cuts lost nothing. The client is not concerned: its page keys every
+  message on `turnId` (`projects/agent.mjs`).
+- Not done yet: the class models' repo tier and the mixed test (28 chatting while 4 code) on the PRO 6000, after
+  DeepSeek's cycle.
+
 ## 2026-12-20 (02:35–02:41, night) — Farm: Basalt's speed on the panel was read from the wrong counter
 
 Found while Claude Code ran through spark-59f9's farm (farm-v0.0.67, Basalt 0.8.0): `/lol/self` gave

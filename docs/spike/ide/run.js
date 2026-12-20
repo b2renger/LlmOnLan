@@ -41,6 +41,13 @@ const studio = S.createStudio({
 });
 
 const rand = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0');
+// A task's limit: 20 minutes; IDE_TIMEOUT_S shortens it (the check of stopAtLimit, LAB_TIER.md).
+const LIMIT_MS = Number(process.env.IDE_TIMEOUT_S || 1200) * 1000;
+const atLimit = () => new Promise((resolve) => setTimeout(() => resolve({ reason: 'harness-timeout' }), LIMIT_MS));
+// A turn cut at the limit: stop it, then wait for ITS `done`. studio.ts emits it after the turn's commit, and the
+// harness names no turn in its listener: left unawaited on a large project, it landed in the next task's listener and
+// ended that task at once (2026-12-20: t40 "stopped" after 1.1 s with no step, right after t39's limit).
+const stopAtLimit = async (done) => { await studio.stop(); await Promise.race([done, new Promise((r) => setTimeout(r, 60000))]); };
 
 // VIBE_PAGE_ERRORS_PLAN: the client's own page check, in the client's own Electron (pictures/page-check.js loads
 // shell/build/main/pageCheck.js), and the client's own note (projects/agent.mjs pageNote) for what the button sends.
@@ -94,9 +101,8 @@ async function runTask(task) {
     const ask = { projectId: id, threadId, model, maxTokens: Number(maxTokArg), vision: process.env.IDE_VISION === '1' };
     const r = await studio.prompt({ ...ask, text: prompt });
     if (!r.ok) return { task, rep, error: r.message };
-    const timeout = new Promise((resolve) => setTimeout(() => resolve({ reason: 'harness-timeout' }), 20 * 60000));
-    const end = await Promise.race([done, timeout]);
-    if (end.reason === 'harness-timeout') await studio.stop();
+    const end = await Promise.race([done, atLimit()]);
+    if (end.reason === 'harness-timeout') await stopAtLimit(done);
     const wallS = (Date.now() - t0) / 1000;
     const runCheck = () => {
         const c = spawnSync(process.execPath, [path.join(TASKS, task, 'check.js'), dir], { encoding: 'utf8', timeout: 120000 });
@@ -123,8 +129,8 @@ async function runTask(task) {
             const done2 = new Promise((resolve) => { onEmit = (m) => { if (m.done) resolve(m.done); }; });
             const r2 = await studio.prompt({ ...ask, text: note.fix });
             if (r2.ok) {
-                const end2 = await Promise.race([done2, new Promise((resolve) => setTimeout(() => resolve({ reason: 'harness-timeout' }), 20 * 60000))]);
-                if (end2.reason === 'harness-timeout') await studio.stop();
+                const end2 = await Promise.race([done2, atLimit()]);
+                if (end2.reason === 'harness-timeout') await stopAtLimit(done2);
                 page.after = pageCheck(dir);
                 page.check2 = runCheck();
             } else page.error = r2.message;
