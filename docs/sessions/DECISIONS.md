@@ -56,7 +56,7 @@ its date, before anything else, and commits it. An unanswered question's default
     folder with the farm closed; spark-2cb5's own engine stopped once more (08:30–08:47) to run two voided runs again,
     and started again as it was; the day's watch of releases done at 07:47 in place of the night's; no new Claude run
     (the total stays 83.70 $). The card is the farm's again at 12:45 at the latest, whatever is still running.
-  - Taken on 2026-12-20 between 11:10 and 13:10, without asking (the same mandate, no message from the owner): the
+  - Taken on 2026-12-20 between 11:10 and 13:15, without asking (the same mandate, no message from the owner): the
     card given back at 12:14, when the last run ended; **the PRO 6000's Farm app opened again at 12:15**, as it was
     closed, by its window; **the Farm app's test build made again as 0.0.67+n40** so that it holds the panel fix of
     02:41, and HUMAN_TESTS T14 part D pointed at it (0.0.67+n39 stays in `farm-app\dist`); the release check run

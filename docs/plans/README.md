@@ -951,8 +951,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   release check's own sign-in gets 403 without an `Origin` and no token with one; the check and the three settings
   calls answer 200 from the page with the cookie alone. So the bump needs a change in our shell (send no token; the
   release check's sign-in), which by the prime directive is the owner's to approve: asked in the summary of
-  2026-12-20. On a yes: a short plan first (does the cookie-only form also work on 0.14.0; the three writes; the
-  release check; folders migrate one way), then the bump with both release checks. **S** plan, **S–M** build. The
+  2026-12-20. The cookie-only form answers on 0.14.0 as well (measured 13:13: 0.14.0 already sets the cookie). On a
+  yes: a short plan first (what replaces the wait for the token; the three writes; the release check's sign-in;
+  folders migrate one way), then the bump with both release checks. **S** plan, **S–M** build. The
   client shell.
 - **Muse Glimmer 1.5 on a farm** (2026-12-20, [the coding lab's report](../research/CODING_LAB_REPORT_2026-12-20.md)):
   the lab's strongest coder of the three class models. Three roads: Basalt (measured: the fastest; the farm's setup

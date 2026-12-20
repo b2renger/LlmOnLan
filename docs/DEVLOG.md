@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-20 (12:56–13:10) — Open WebUI 0.14.3 under the released client: it never gets past "Finishing sign-in"
+## 2026-12-20 (12:56–13:15) — Open WebUI 0.14.3 under the released client: it never gets past "Finishing sign-in"
 
 - **Built in scratch, the pin untouched:** `scratchpad/ow0143/` holds a copy of `sidecar/build-sidecar.mjs`,
   `launcher.py` and `BUNDLE_REV` beside an `OPENWEBUI_VERSION` of 0.14.3; `node build-sidecar.mjs` there
@@ -33,6 +33,15 @@ commit so the history records that a feature was tested + documented before it w
   first), the profile's junction unlinked before the profile went (the built sidecar whole), `lol down` for the
   scratch farm, the stand-in Ollama by its pid. No listener on the scratch ports, 8080 or 9371; the card at 50.2 GB;
   WSL with the live farm's SVG vLLM only; the live farm as before, 0 clients.
+- **The same probes on the released 0.14.0** (13:11:35–13:13:59, `--keep` again; output in
+  `d1219/owui-token-probe-0140.txt`): the sign-in answers 200 with or without an `Origin`, with `token` in the JSON
+  **and** `Set-Cookie: token; HttpOnly`; the page has `localStorage.token`; and with the cookie alone the check, the
+  settings read (`ui`: `system`, `lolDateLineSeeded`) and the settings write answer 200 (401 with a false bearer).
+  So a client that sends no token passes on both versions. **That run's release check itself failed, by my doing:**
+  I started it 7 s after the scratch farm's gate listed its model, while the vLLM was still loading (*"This farm's
+  model is starting: about 2 minutes"*, HTTP 503 on the chat and the document); the run of 12:50 on the same 0.14.0
+  passed. The kept client, the farm and the stand-in Ollama stopped the same way (all read again at 13:14:45: no
+  scratch listener, the card at 50.2 GB, the released sidecar whole).
 - **Written up:** TOOL_UPDATES' last section (each call), the plans' section 4 (the item, with what a plan must
   answer), the summary's question 2. The built sidecar stays in scratch (2.8 GB) for the plan's measurements.
 

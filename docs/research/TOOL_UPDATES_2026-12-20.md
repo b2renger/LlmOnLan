@@ -156,8 +156,10 @@ client over its debug port. Every call below was made in the check's own scratch
 **What it means.** The security releases cannot be taken by moving the pin. The released client would not show Open
 WebUI for minutes at least, and the date line, the web-search undo and the Blender selection would not be written
 (each of the five places returns early without a token). A client that sent no token for the check and the three
-settings calls would pass this point on 0.14.3; whether that also works on 0.14.0 was not tried. The release check's
-own sign-in would need the `Origin` header and the cookie. A bump that needs a change in our shell is, by the prime
+settings calls would pass this point on 0.14.3, **and on 0.14.0 too** (the same probes on the released 0.14.0
+sidecar, 13:13: its sign-in already sets the `HttpOnly` cookie `token` beside the token in the JSON and in
+`localStorage`, and the check, the settings read and the settings write answer 200 from the page with the cookie
+alone). The release check's own sign-in would need the `Origin` header and the cookie. A bump that needs a change in our shell is, by the prime
 directive, a redesign for the owner to approve: the question is in
 [the session's summary](../sessions/2026-12-19-n40.md).
 
