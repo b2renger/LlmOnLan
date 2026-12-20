@@ -21,8 +21,9 @@ like tool calling and blender mcp."*
    for the coders loads and works, but the class's speed falls to a third.
 3. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
-   code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), and
-   on a Spark it fixed the three real bugs and added the three features, by both tools.
+   code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s). It
+   fixed the three real bugs and added the three features of the repo tier by both tools, on the PRO 6000 in one to
+   four minutes each (Sonnet: 2 to 3) and on a Spark in 6 to 11.
 4. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
    wrote in a day and a night (Sonnet 38 of 39 runs on the four harder tiers, Opus 36 of 36). The bench shows where
    the local models stop; it cannot show how far above them Claude goes on long work in a large code base.
@@ -153,8 +154,8 @@ on the Sparks for the three class models (§5), on the PRO 6000 for DeepSeek and
 |---|---|---|---|---|
 | Claude Opus, Claude Code | 18/18, 87 s | 6/6 (100 %, 100 %), 308 s | 9/9, 165 s | 3/3, 396 s |
 | Claude Sonnet, Claude Code | 18/18, 30 s | 5/6 (100 %, 98 %), 128 s | 9/9, 122 s | 6/6, 166 s |
-| Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | *(running)* | *(running)* |
-| Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | *(running)* | *(running)* |
+| Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | **3/3** (once each), 94 s | **3/3** (once each), 129 s |
+| Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | 3/3 (once each), 79 s | 3/3 (once each), 127 s |
 | Mistral 5 Nano, Claude Code | 18/18, 60 s | 5/6 (100 %, 99 %), 374 s | on a Spark: §5 | on a Spark: §5 |
 | Mistral 5 Nano, LOL Vibe | 17/18, 66 s | 5/6 (100 %, 99 %), 984 s | on a Spark: §5 | on a Spark: §5 |
 | Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | on a Spark: §5 | on a Spark: §5 |
@@ -164,8 +165,9 @@ on the Sparks for the three class models (§5), on the PRO 6000 for DeepSeek and
 
 What the table says:
 
-- **Glimmer 1.5 with a tool that runs code matches Claude Sonnet on every tier measured so far, as fast or faster.**
-  It runs on one card that also serves a class.
+- **Glimmer 1.5 with a tool that runs code matches Claude Sonnet on every tier, as fast or faster.** It runs on one
+  card that also serves a class. On the repo tier it lost nothing by LOL Vibe's agent either: twelve runs, twelve
+  passes.
 - **The losses of LOL Vibe's agent are the kind a test run catches:** Glimmer's three failures are one task (OKLCH)
   with its conversion constants wrong, three times; Qwen4's spreadsheet engine returned `undefined` for every cell in one
   run, and one of its answers looped for ever. Through Claude Code the same models ran their code, saw it, and fixed
