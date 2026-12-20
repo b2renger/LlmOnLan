@@ -85,8 +85,8 @@ five places (lines 583, 617, 648, 728, 763): it waits for it before it shows the
 `GET /api/v1/auths/`, and sends it with the three user-settings writes the contract lists
 ([owui-contract](../context/owui-contract.md), the *Webview* row). If 0.14.2 no longer puts a token in `localStorage`,
 the client would wait and then show Open WebUI unchecked, and the date line, the web-search undo and the Blender
-selection would not be written. **Not checked:** what 0.14.2 leaves in `localStorage` (the notes do not say); nothing
-was run on 0.14.x. By the prime directive a bump that needs a change in our shell is a separation defect to redesign,
+selection would not be written. **Not checked** at the time of this note: what 0.14.2 leaves in `localStorage` (the
+notes do not say). **Measured the same day on 0.14.3: the section at the end of this file.** By the prime directive a bump that needs a change in our shell is a separation defect to redesign,
 so this is a question for the owner before any bump: [plans](../plans/README.md) ▸ 4.
 
 ## The daily check, 12:41–12:43 local (11:41–11:43 UTC): what changed since 06:50 UTC
@@ -128,3 +128,38 @@ yet, and it had missed the first item below for two days.
   mistralai or deepseek-ai (the newest: Unsloth's Glimmer GGUF, 12-19 23:57 UTC, already noted). The searches by
   name (Qwen4, Glimmer, Mistral 5, DeepSeek V4.1: 400 entries each, reaching back before the morning's check) show
   only community fine-tunes and re-quantizations since then.
+
+## Open WebUI 0.14.3 under the released client, measured (12:56–13:06 local)
+
+**How.** A 0.14.3 sidecar built in the session's scratch folder: a copy of `sidecar/build-sidecar.mjs`, `launcher.py`
+and `BUNDLE_REV` beside an `OPENWEBUI_VERSION` that says 0.14.3 (12:56:06–13:00:03; `pip show open-webui`: 0.14.3; the
+repository's pin was not touched). Then the client's release check on it (`REH_SIDECAR=<that folder>`, the packed
+client 0.2.30+n39.2, a scratch farm on Qwen3.6): once to its end, once with `--keep` to look inside the running
+client over its debug port. Every call below was made in the check's own scratch profile.
+
+- **Open WebUI 0.14.3 starts under the client** (ready 11.4 s and 9.7 s after a first start, health 200).
+- **The release check fails at its first step inside Open WebUI:** *"its sign-in with no password gave no token in
+  20 s"*. `POST /api/v1/auths/signin` with no `Origin` header answers **403**, *"Invalid request origin."* With
+  `Origin` set to Open WebUI's own address it answers 200, and the reply holds **no `token`** (its keys: `id`, `name`,
+  `role`, `email`, `profile_image_url`, `expires_at`, `permissions`): the token comes as two cookies, `token` and
+  `refresh_token`, both `HttpOnly`.
+- **In the client's Open WebUI page there is no `localStorage.token`** (the keys there: `theme`, `sidebar`,
+  `showTabs`, `locale`), and a script sees no cookie.
+- **The client stays on *"Starting your local chat… Finishing sign-in to Open WebUI."*, with Open WebUI hidden.**
+  Read every 20 s: still so at 13:05:35, 3 min 40 s after Open WebUI was ready (13:01:55). Not watched longer. The
+  code shows the page after four reloads without a token (`MAX_AUTH_RELOADS`, a wait of up to 20 s each); why it had
+  not by then was not looked into.
+- **The same calls answer from that page with the cookie alone:** `GET /api/v1/auths/` 200,
+  `GET /api/v1/users/user/settings` 200, `POST /api/v1/users/user/settings/update` 200; with an `Authorization`
+  header that carries no real token, 401. The page is signed in; it is our read of the token that finds nothing.
+
+**What it means.** The security releases cannot be taken by moving the pin. The released client would not show Open
+WebUI for minutes at least, and the date line, the web-search undo and the Blender selection would not be written
+(each of the five places returns early without a token). A client that sent no token for the check and the three
+settings calls would pass this point on 0.14.3; whether that also works on 0.14.0 was not tried. The release check's
+own sign-in would need the `Origin` header and the cookie. A bump that needs a change in our shell is, by the prime
+directive, a redesign for the owner to approve: the question is in
+[the session's summary](../sessions/2026-12-19-n40.md).
+
+Kept for the next measurement: the built sidecar (about 2.8 GB) in `C:\Users\ateliernum\AppData\Local\Temp\claude\bbadc7d622caa5ae\2293c17f-df33-4d3c-b08d-1ee9ddc9f066\scratchpad\ow0143\build\sidecar`.
+

@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (12:56–13:10) — Open WebUI 0.14.3 under the released client: it never gets past "Finishing sign-in"
+
+- **Built in scratch, the pin untouched:** `scratchpad/ow0143/` holds a copy of `sidecar/build-sidecar.mjs`,
+  `launcher.py` and `BUNDLE_REV` beside an `OPENWEBUI_VERSION` of 0.14.3; `node build-sidecar.mjs` there
+  (12:56:06–13:00:03, CPython 3.12.16 of python-build-standalone 20261215, `pip show open-webui`: 0.14.3, the
+  recording check passed). `sidecar/OPENWEBUI_VERSION` in the repository still says 0.14.0.
+- **The release check on it** (`REH_SIDECAR=<that folder> … --farm 41987`, the packed client 0.2.30+n39.2, the scratch
+  farm `rc40` up again at 13:00): Open WebUI 0.14.3 ready after 11.4 s, then **FAILED**: *"Open WebUI: its sign-in
+  with no password gave no token in 20 s"* (exit 1, 13:00:16–13:00:48; everything it started stopped by itself).
+- **A look inside, with `--keep`** (13:01:45; two read-only scripts over the client's debug port, in the check's
+  own scratch profile; `d1219/owui-token-probe*.js`, their output in `d1219/owui-token-probe-0143.txt`):
+  - `POST /api/v1/auths/signin` with no `Origin`: 403 *"Invalid request origin."*; with `Origin` = Open WebUI's own
+    address: 200, no `token` in the JSON (`id,name,role,email,profile_image_url,expires_at,permissions`),
+    `Set-Cookie: token` and `refresh_token`, both `HttpOnly`.
+  - In the page: `localStorage` holds `theme, sidebar, showTabs, locale`, **no `token`**; no cookie visible to script;
+    `GET /api/v1/auths/` 200, `GET /api/v1/users/user/settings` 200 and `POST …/settings/update` 200 with the cookie
+    alone; 401 with an `Authorization` header that carries no real token.
+  - The client's window: *"Starting your local chat… Finishing sign-in to Open WebUI."*, the webview hidden, at each
+    of ten reads from 13:02:21 to 13:05:35 (Open WebUI ready at 13:01:55). `app.js` gives up after
+    `MAX_AUTH_RELOADS` = 4; it had not by then, and why was not looked into.
+- **Stopped and checked** (after 13:05:35, all read again at 13:09:04): the kept client by its own process tree (its path and profile read
+  first), the profile's junction unlinked before the profile went (the built sidecar whole), `lol down` for the
+  scratch farm, the stand-in Ollama by its pid. No listener on the scratch ports, 8080 or 9371; the card at 50.2 GB;
+  WSL with the live farm's SVG vLLM only; the live farm as before, 0 clients.
+- **Written up:** TOOL_UPDATES' last section (each call), the plans' section 4 (the item, with what a plan must
+  answer), the summary's question 2. The built sidecar stays in scratch (2.8 GB) for the plan's measurements.
+
 ## 2026-12-20 (12:35–12:54) — The release check with 0.0.67+n40's files passes; the daily check finds a model the watch had missed
 
 - **The client's release check with the Farm app test build's files as the second farm: passed** (12:50:27–12:52:45,

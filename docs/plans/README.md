@@ -945,11 +945,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (found 2026-12-20, [TOOL_UPDATES](../research/TOOL_UPDATES_2026-12-20.md); the pin is 0.14.0). Each release's notes
   say it holds security fixes not yet listed. 0.14.2's say browser tokens now live in HTTP-only cookies and that a
   browser sign-in no longer returns a token; `shell/renderer/app.js` reads `localStorage.token` in the webview in five
-  places (the wait before the webview shows, the check, the three user-settings writes). Not checked on a running
-  0.14.x. First a measurement, which a session may take (no pin changes): a 0.14.3 sidecar built in the scratch folder,
-  the client's suites and the release check run on it, to say exactly what breaks. If the token read breaks, the
-  redesign is the owner's (the prime directive: an upgrade that forces a change in our shell is a separation defect);
-  the same-origin calls from the webview may need no token at all. **S** to measure. The client shell.
+  places (the wait before the webview shows, the check, the three user-settings writes). **Measured on 0.14.3 the
+  same day** (a sidecar built in scratch, the release check on it; TOOL_UPDATES' last section): the page has no
+  `localStorage.token`, the released client stays on *Finishing sign-in to Open WebUI* (3 min 40 s watched), the
+  release check's own sign-in gets 403 without an `Origin` and no token with one; the check and the three settings
+  calls answer 200 from the page with the cookie alone. So the bump needs a change in our shell (send no token; the
+  release check's sign-in), which by the prime directive is the owner's to approve: asked in the summary of
+  2026-12-20. On a yes: a short plan first (does the cookie-only form also work on 0.14.0; the three writes; the
+  release check; folders migrate one way), then the bump with both release checks. **S** plan, **S–M** build. The
+  client shell.
 - **Muse Glimmer 1.5 on a farm** (2026-12-20, [the coding lab's report](../research/CODING_LAB_REPORT_2026-12-20.md)):
   the lab's strongest coder of the three class models. Three roads: Basalt (measured: the fastest; the farm's setup
   knows one pack), Ollama (its library has `muse-glimmer-1.5`, which v0.40.25 adds; the Farm app pins v0.40.21; not
