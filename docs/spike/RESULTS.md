@@ -2977,6 +2977,9 @@ the local model through Basalt's Anthropic route); `blender/run.py` (16 requests
 Blender 5.1.1, headless × 3 on the PRO 6000 and × 2 on a Spark, and once in the Blender open on the desk, with its
 window tools).
 
+*The tables below are the output of `node docs/spike/runs/coding_lab_tables.js`, which reads the result files: a figure
+changes there, never by hand here.*
+
 <!-- coding-lab tables: generated from the result files -->
 
 **Speed** (`bench --profile chat`, ~4k-token prompts, effort low; each cell: tokens a second for each person · first word p95 in s, every round (later rounds)):
