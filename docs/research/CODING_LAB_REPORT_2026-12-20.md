@@ -20,7 +20,7 @@ like tool calling and blender mcp."*
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), on
    the PRO 6000, at no cost a task.
 3. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
-   wrote in a day (51 and 58 of 59 runs on the three harder tiers). The bench shows where the local models stop; it
+   wrote in a day and a night (Sonnet 38 of 39 runs on the four harder tiers, Opus 36 of 36). The bench shows where the local models stop; it
    cannot show how far above them Claude goes on long work in a large code base.
 4. **The tool counts as much as the model.** LOL Vibe's agent cannot run the code it writes. The same model, on the
    same tasks, through Claude Code pointed at our own server: Glimmer 15/18 → 18/18, Nano 17/18 → 18/18, Qwen4
@@ -61,7 +61,9 @@ The measures, the same scripts for every model:
   the **lab tier** (six tasks from a design school's code: an SVG path's bounds, OKLCH colours, pen-plotter G-code, a
   MIDI parser, a tween library's bugs, a splitting simulation); the **project tier** (a turtle-graphics language and a
   spreadsheet engine, each from a written specification, graded on 56 and 40 hidden cases); the **repo tier** (three
-  bugs taken from this repository's own history, the fix's test hidden).
+  bugs taken from this repository's own history, the fix's test hidden; then, added in the night because Claude
+  fixed all three every time, three features of 50 to 70 lines to add to the same code from a written contract,
+  checked by the tests the real commit added).
 - **Two tools on those tiers:** LOL Vibe's agent as the client ships it (it reads, writes and edits files; it cannot
   run them), and Claude Code headless (it runs `node`), on Claude Sonnet, on Claude Opus, and on the local model
   through Basalt's Anthropic-compatible port.
@@ -105,17 +107,17 @@ and Glimmer did not do it in these five answers; five answers do not make a rate
 Passes of all runs, and the median time for a task. *LOL Vibe* is our agent (no way to run code); *Claude Code* is
 Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local models.
 
-| Model, tool | Lab tier (6 tasks × 3) | Project tier (2 × 3; share of the hidden cases) | Repo tier (3 bugs) |
-|---|---|---|---|
-| Claude Opus, Claude Code | 18/18, 87 s | 6/6 (100 %, 100 %), 308 s | 9/9, 165 s |
-| Claude Sonnet, Claude Code | 18/18, 30 s | 5/6 (100 %, 98 %), 128 s | 9/9, 122 s |
-| Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | *(running)* |
-| Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | *(running)* |
-| Mistral 5 Nano, Claude Code | 18/18, 60 s | *(running)* | *(running)* |
-| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | *(running)* | *(running)* |
-| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* |
-| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* |
-| DeepSeek-V4.1-Flash | *(running)* | *(running)* | *(running)* |
+| Model, tool | Lab tier (6 tasks × 3) | Project tier (2 × 3; share of the hidden cases) | Repo tier (3 bugs) | Repo tier, a feature to a contract (3) |
+|---|---|---|---|---|
+| Claude Opus, Claude Code | 18/18, 87 s | 6/6 (100 %, 100 %), 308 s | 9/9, 165 s | 3/3, 396 s |
+| Claude Sonnet, Claude Code | 18/18, 30 s | 5/6 (100 %, 98 %), 128 s | 9/9, 122 s | 6/6, 166 s |
+| Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | *(running)* | *(running)* |
+| Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | *(running)* | *(running)* |
+| Mistral 5 Nano, Claude Code | 18/18, 60 s | *(running)* | *(running)* | |
+| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | *(running)* | *(running)* | |
+| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* | |
+| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* | |
+| DeepSeek-V4.1-Flash | *(running)* | *(running)* | *(running)* | *(running)* |
 
 What the table says:
 
@@ -130,8 +132,8 @@ What the table says:
 - **The card's cost:** it draws about 420 W while one agent works (`nvidia-smi`, Nano on the PRO 6000; the whole
   computer was not measured). Four hours of that is about 1.7 kWh.
 - **Claude's cost for these runs** (what Claude Code reported): Sonnet 0.19 $ a lab task, 0.37 $ a project, 0.28 $ a
-  repo bug; Opus 0.71 $, 1.39 $ and 1.33 $. All the Claude runs of this report: 72.99 $ (Sonnet 12.11 $, Opus
-  60.88 $). As arithmetic, not a measurement: 30 students × 20 tasks of this size is about 150 $ a session on Sonnet
+  repo bug, 0.45 $ a feature; Opus 0.71 $, 1.39 $, 1.33 $ and 2.58 $. All the Claude runs of this report: 83.70 $
+  (Sonnet 15.08 $, Opus 68.62 $). As arithmetic, not a measurement: 30 students × 20 tasks of this size is about 150 $ a session on Sonnet
   and 600 $ on Opus at these prices; a subscription changes the sum.
 - **On the 26 everyday tasks** (the five and the 21 design tasks, with LOL Vibe's skills): Claude Opus 25/26, Claude
   Sonnet 23/26; through LOL Vibe's agent, Glimmer 26/26 once (45/45 on the five), Qwen4 25/26, Nano 24–25/26. These
