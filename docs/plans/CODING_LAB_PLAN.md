@@ -108,6 +108,6 @@ how its numbers were taken, in [RESULTS](../spike/RESULTS.md) ▸ *The coding la
    were not measured, and the report says why nothing asks for it.
 
 Added to the plan's measures on the way: a class of 28 chatting while four people code, on one engine and on two.
-**Steps 6 to 8 wait on the report's five questions** (§9). Step 6's answer changed with the measures: a class and
-a few coders share one engine without a switch, so "lab hours" is a choice of model for a session, not a schedule
-to build.
+**Steps 6 to 8 wait on the report's five questions** (§9). The session's reading for step 6, the owner's to
+confirm: a class and a few coders share one engine without a switch, so "lab hours" may be a choice of model for a
+session and not a schedule to build.
