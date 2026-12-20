@@ -223,7 +223,8 @@ llama.cpp (69 tokens a second alone): leave it off there.
 
 A model of 510 GB in its makers' files, here in Basalt's `UD-IQ1_M` pack: 260 GB on an NVMe disk, for a card of
 96 GB and 125 GB of RAM. Basalt loaded it in **65 s**: 132 GiB in memory (the card full, 61 GB of RAM), the rest left
-on the disk and fetched when a request needs it, which was about 3 % of the time in these runs.
+on the disk. In these runs the card's own copy answered about 97 % of the look-ups of the model's experts; the others
+came from RAM or the disk (Basalt's log does not say which).
 
 | | |
 |---|---|
