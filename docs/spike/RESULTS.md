@@ -2983,6 +2983,7 @@ window tools).
 
 | Run | 1 | 2 | 4 | 8 | 16 | 32 | 48 | 64 | All at once, most | By the rule: every round / later rounds |
 |---|---|---|---|---|---|---|---|---|---|---|
+| `deepseek41-flash-iq1m-basalt0100-pro6000` | 120 · 2.9 (2.9) | 56 · 4.0 (2.8) | 34 · 10.3 (2.8) |  |  |  |  |  | 117 at 4 | 2 / 4 |
 | `mistral5-nano-basalt0100-pro6000` | 249 · 0.3 (0.3) | 169 · 0.3 (0.3) | 102 · 0.5 (0.3) | 63 · 0.7 (0.6) | 38 · 3.2 (0.9) |  | 27 · 27.6 (27.8) | 30 · 37.3 (39.9) | 578 at 16 | 16 / 16 |
 | `mistral5-nano-basalt0100-pro6000-32slots` | 250 · 0.3 (0.3) | 176 · 0.3 (0.3) | 102 · 0.5 (0.3) | 65 · 0.7 (0.6) | 40 · 3.1 (0.9) | 22 · 7.9 (2.0) |  |  | 659 at 32 | 16 / 32 |
 | `mistral5-nano-basalt0100-pro6000-64slots` | 155 · 0.4 (0.3) | 134 · 0.3 (0.3) | 95 · 0.7 (0.7) | 58 · 0.7 (0.3) | 38 · 3.4 (1.5) | 21 · 8.2 (1.3) | 15 · 11.9 (2.5) | 9 · 15.7 (3.9) | 674 at 48 | 16 / 32 |
@@ -2992,8 +2993,13 @@ window tools).
 | `muse-glimmer15-lcpp13507-ud-q4kxl-pro6000-dflash2` | 133 · 1.1 (1.1) | 111 · 1.2 (1.2) | 78 · 3.4 (1.2) |  |  |  |  |  | 270 at 4 | 4 / 4 |
 | `muse-glimmer15-lcpp13507-ud-q4kxl-pro6000-plain` | 84 · 1.1 (1.1) | 69 · 1.1 (1.1) | 62 · 3.5 (1.2) | 42 · 6.1 (1.3) | 21 · 15.0 (2.5) |  |  |  | 341 at 16 | 4 / 16 |
 | `muse-glimmer15-nvfp4-basalt0100-pro6000` | 224 · 0.3 (0.3) | 157 · 0.5 (0.5) | 106 · 0.7 (0.5) | 62 · 1.3 (0.8) | 41 · 4.5 (3.7) | 24 · 11.1 (1.6) | 16 · 17.3 (3.3) | 12 · 23.9 (2.8) | 771 at 64 | 16 / 48 |
+| `muse-glimmer15-nvfp4-basalt0100-pro6000-with4coding` — 28: 25 · 9.6 (1.6) |  |  |  |  |  |  |  |  | 724 at 28 | 0 / 28 |
+| `muse-glimmer15-nvfp4-basalt0100-pro6000-with4coding-long` — 28: 23 · 1.7 (1.2) |  |  |  |  |  |  |  |  | 618 at 28 | 28 / 28 |
 | `muse-glimmer15-nvfp4-basalt0100-spark` | 37 · 1.8 (1.8) | 24 · 3.7 (2.3) | 19 · 6.9 (6.0) | 13 · 14.3 (3.5) | 7 · 29.7 (7.8) |  |  |  | 113 at 16 | 2 / 2 |
+| `qwen4-class-glimmer-coders-basalt0100-pro6000-with4coding-two` — 28: 18 · 2.2 (1.7) |  |  |  |  |  |  |  |  | 514 at 28 | 28 / 28 |
 | `qwen4-mxfp8-basalt0100-pro6000` | 458 · 0.2 (0.2) | 345 · 0.2 (0.2) | 177 · 0.3 (0.2) | 134 · 0.7 (0.7) | 69 · 1.2 (0.4) | 49 · 5.1 (1.2) | 34 · 7.5 (1.6) | 26 · 9.9 (2.1) | 1536 at 64 | 16 / 64 |
+| `qwen4-mxfp8-basalt0100-pro6000-with4coding` — 28: 52 · 4.5 (1.2) |  |  |  |  |  |  |  |  | 1283 at 28 | 28 / 28 |
+| `qwen4-mxfp8-basalt0100-pro6000-with4coding-long` — 28: 36 · 0.8 (0.8) |  |  |  |  |  |  |  |  | 969 at 28 | 28 / 28 |
 | `qwen4-nvfp4-basalt0100-spark` | 105 · 0.7 (0.7) | 66 · 0.8 (0.8) | 52 · 2.0 (1.3) | 32 · 2.7 (0.9) | 20 · 8.2 (2.0) |  |  |  | 323 at 16 | 8 / 16 |
 
 **What each answers** (the gate's 28 at low / high effort with its time; passes of runs and the median time of a task):
@@ -3003,7 +3009,8 @@ window tools).
 | Qwen4-35B-A3B, PRO 6000 | 28/28 (12 s) / 27/28 (17 s) | 4/5, yes | 20/20 | 45/45, 7.9 s | 20/21, 22.3 s | 46/48, 2.3 s | 16/16, 2.4 s |
 | Mistral 5 Nano, PRO 6000 | 28/28 (18 s) / 28/28 (42 s) | 5/5, yes | 18/20 | 44/45, 12.5 s | 20/21, 45 s | 48/48, 5.6 s | 16/16, 8.1 s |
 | Muse Glimmer 1.5, PRO 6000 | 28/28 (11 s) / 28/28 (33 s) | 5/5, yes | 20/20 | 45/45, 10.3 s | 21/21, 17.1 s | 47/48, 6.5 s | 15/16, 5.6 s |
-| Qwen4-35B-A3B, spark-2cb5 | 27/28 (35 s) / 28/28 (50 s) |  |  | 42/45, 23.1 s |  | 32/32, 7.6 s |  |
+| DeepSeek-V4.1-Flash, PRO 6000 | 28/28 (90 s) / 27/28 (101 s) | 5/5, yes | 20/20 |  |  | 32/32, 16.9 s |  |
+| Qwen4-35B-A3B, spark-2cb5 | 27/28 (35 s) / 28/28 (50 s) |  |  | 42/45, 23.1 s | 21/21, 65 s | 32/32, 7.6 s |  |
 | Mistral 5 Nano, spark-2cb5 | 28/28 (82 s) / 28/28 (185 s) |  |  | 42/45, 52 s | 19/21, 217 s | 32/32, 26.4 s |  |
 | Muse Glimmer 1.5, spark-59f9 | 27/28 (67 s) / 28/28 (175 s) |  |  | 45/45, 41.3 s | 15/21, 60.4 s; pictures again 5/6, 118 s | 31/32, 34.4 s |  |
 | Nano, llama.cpp, PRO 6000 | 28/28 (28 s) / 28/28 (46 s) |  |  | 44/45, 20.3 s |  |  |  |
@@ -3013,21 +3020,37 @@ window tools).
 
 **The harder tiers** (passes of runs, median time of a task; the project tier with the mean share of hidden cases, turtle then sheet):
 
-| Model, tool | Lab tier | Project tier | Repo tier | Harder repo tier |
+| Model, tool | Lab tier | Project tier | Repo tier, 3 bugs | Repo tier, a feature to a contract |
 |---|---|---|---|---|
 | Qwen4-35B-A3B, PRO 6000, LOL Vibe's agent | 14/18, 41 s | 1/6, 200 s (91 %, 61 %) |  |  |
 | Qwen4-35B-A3B, PRO 6000, Claude Code on it | 17/18, 65 s | 5/6, 228 s (99 %, 100 %) |  |  |
-| Mistral 5 Nano, PRO 6000, LOL Vibe's agent | 17/18, 65 s |  |  |  |
-| Mistral 5 Nano, PRO 6000, Claude Code on it | 18/18, 60 s |  |  |  |
-| Muse Glimmer 1.5, PRO 6000, LOL Vibe's agent | 15/18, 26 s | 6/6, 167 s (100 %, 100 %) |  |  |
-| Muse Glimmer 1.5, PRO 6000, Claude Code on it | 18/18, 24 s | 6/6, 120 s (100 %, 100 %) |  |  |
-| Qwen4-35B-A3B, spark-2cb5, LOL Vibe's agent | 4/6, 183 s |  |  |  |
-| Mistral 5 Nano, spark-2cb5, LOL Vibe's agent | 6/6, 427 s |  |  |  |
-| Mistral 5 Nano, spark-2cb5, Claude Code on it | 6/6, 344 s |  |  |  |
-| Muse Glimmer 1.5, spark-59f9, LOL Vibe's agent | 6/6, 135 s |  |  |  |
-| Muse Glimmer 1.5, spark-59f9, Claude Code on it | 6/6, 166 s |  |  |  |
-| Claude Sonnet, Claude Code | 18/18, 30 s · 3.33 $ | 5/6, 128 s (100 %, 98 %) · 2.21 $ | 9/9, 122 s · 2.52 $ |  |
-| Claude Opus, Claude Code | 18/18, 87 s · 12.78 $ | 6/6, 308 s (100 %, 100 %) · 8.35 $ | 9/9, 165 s · 11.94 $ |  |
+| Mistral 5 Nano, PRO 6000, LOL Vibe's agent | 17/18, 65 s | 5/6, 984 s (100 %, 99 %) |  |  |
+| Mistral 5 Nano, PRO 6000, Claude Code on it | 18/18, 60 s | 5/6, 374 s (100 %, 99 %) |  |  |
+| Muse Glimmer 1.5, PRO 6000, LOL Vibe's agent | 15/18, 26 s | 6/6, 167 s (100 %, 100 %) | 3/3, 79 s | 3/3, 127 s |
+| Muse Glimmer 1.5, PRO 6000, Claude Code on it | 18/18, 24 s | 6/6, 120 s (100 %, 100 %) | 3/3, 94 s | 3/3, 129 s |
+| DeepSeek-V4.1-Flash, PRO 6000, LOL Vibe's agent | 12/12, 144 s | 3/4, 1201 s (100 %, 65 %) |  |  |
+| DeepSeek-V4.1-Flash, PRO 6000, Claude Code on it | 18/18, 140 s | 4/4, 736 s (100 %, 100 %) | 3/3, 387 s | 3/3, 400 s |
+| Qwen4-35B-A3B, spark-2cb5, LOL Vibe's agent | 4/6, 183 s |  | 2/3, 540 s | 1/2, 1007 s (+1 void) |
+| Qwen4-35B-A3B, spark-2cb5, Claude Code on it | 6/6, 447 s |  | 3/3, 405 s | 3/3, 859 s |
+| Qwen4-35B-A3B, spark-59f9 (4 slots, beside the farm's own), LOL Vibe's agent |  | 1/2, 1047 s (100 %, 98 %) |  | 1/3, 1016 s |
+| Qwen4-35B-A3B, spark-59f9 (4 slots, beside the farm's own), Claude Code on it |  | 2/2, 766 s (100 %, 100 %) |  |  |
+| Mistral 5 Nano, spark-2cb5, LOL Vibe's agent | 6/6, 427 s |  | 3/3, 486 s (+2 void) | 0/3, 1201 s |
+| Mistral 5 Nano, spark-2cb5, Claude Code on it | 6/6, 344 s |  | 3/3, 395 s | 3/3, 1196 s |
+| Muse Glimmer 1.5, spark-59f9, LOL Vibe's agent | 6/6, 135 s | 2/2, 1019 s (100 %, 100 %) | 3/3, 520 s | 3/3, 642 s |
+| Muse Glimmer 1.5, spark-59f9, Claude Code on it | 6/6, 166 s | 2/2, 737 s (100 %, 100 %) | 3/3, 353 s | 3/3, 427 s |
+| Qwen4 through spark-59f9's farm, Claude Code on it | 6/6, 343 s |  |  |  |
+| Claude Sonnet, Claude Code | 18/18, 30 s · 3.33 $ | 5/6, 128 s (100 %, 98 %) · 2.21 $ | 9/9, 122 s · 2.52 $ | 6/6, 166 s · 2.67 $ |
+| Claude Opus, Claude Code | 18/18, 87 s · 12.78 $ | 6/6, 308 s (100 %, 100 %) · 8.35 $ | 9/9, 165 s · 11.94 $ | 3/3, 396 s · 7.74 $ |
+
+**A class chatting while people code, on one card** (the chat sessions' numbers, then the coding runs'; the pass is the first round's first word under 5 s and the slowest tenth at 15 tok/s, or the same from the second round on):
+
+| Run | Chatting | Requests, time | Each, tok/s (p10) | First word p95: first round / later | Passes the rule | The coding runs |
+|---|---|---|---|---|---|---|
+| `muse-glimmer15-nvfp4-basalt0100-pro6000-with4coding` | 28 | 56, 40 s | 25 (23) | 10.1 / 1.6 | later rounds | 4/4, 254 s (100 %, 100 %) |
+| `muse-glimmer15-nvfp4-basalt0100-pro6000-with4coding-long` | 28 | 560, 368 s | 23 (22) | 10.5 / 1.2 | later rounds | 4/4, 479 s (100 %, 100 %) |
+| `qwen4-class-glimmer-coders-basalt0100-pro6000-with4coding-two` | 28 | 840, 523 s | 18 (16) | 10.5 / 1.7 | later rounds | 4/4, 433 s (100 %, 100 %) |
+| `qwen4-mxfp8-basalt0100-pro6000-with4coding` | 28 | 56, 19 s | 52 (38) | 4.6 / 1.2 | yes | 2/4, 498 s (97 %, 100 %) |
+| `qwen4-mxfp8-basalt0100-pro6000-with4coding-long` | 28 | 1680, 586 s | 36 (34) | 4.5 / 0.8 | yes | 4/4, 1009 s (100 %, 100 %) |
 
 <!-- end of the generated tables -->
 
@@ -3060,7 +3083,8 @@ window tools).
   `undefined` for every cell).
 - **Claude's cost** is what Claude Code reports for each run, summed. The five tasks and the 21 design tasks with
   Claude (the column *21 design tasks* holds all 26 for it) ran once, with LOL Vibe's skills copied in as Claude
-  Code's project skills: Sonnet 4.05 $, Opus 27.81 $. All Claude runs: 72.99 $.
+  Code's project skills: Sonnet 4.05 $, Opus 27.81 $. All Claude runs: 83.70 $ (Sonnet 15.08 $, Opus 68.62 $); the
+  result files hold 83.40 $ of it, one Sonnet run on `t39` having been set aside (0.30 $; LAB_TIER says why).
 - **Two checks were corrected after Claude's first answers** showed them stricter than their own rules (`t29`: a pen
   lifted twice; `t34`: `2^-1`); the old answers were checked again from their folders. No local model had run them.
 - **A race in Basalt's health route** (2026-12-20 02:03): with `--health-loading 503` the first probe, two seconds
