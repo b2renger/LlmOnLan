@@ -24,6 +24,16 @@ ceiling not measured), the agent **44/45** at 12.4 s a task (Qwen4 on Basalt: 43
 llama.cpp (b13467+) serves it too (21.6 tok/s on the Spark). **Step 5 is next: the question for the owner** (below), with
 these numbers. DEVLOG and RESULTS, 2026-12-18 and 2026-12-19.
 
+**After the coding lab (2026-12-20, Basalt v0.10.0; the report:
+[CODING_LAB_REPORT](../research/CODING_LAB_REPORT_2026-12-20.md)):** beside Qwen4 and Muse Glimmer 1.5 on the same
+card and the same scripts, Nano is **neither the class model nor the lab's**. For a class on the PRO 6000 it gives 32
+people 22 tokens a second each where Qwen4 gives 49, and it wants 32 seats, not 64 (one person alone: 250 tok/s with
+32 seats, 155 with 64). For coding it passes what Glimmer passes (the lab tier 18/18 through a tool that runs code,
+the projects 5/6) at two to three times Glimmer's time (60 s a lab task against 24 s; 374 s a project against 120 s).
+Where it leads: French (5 answers of 5 clean, where Qwen4 let two Chinese characters into one) and Blender (48/48).
+On a Spark it serves 2 to 4 people by the class rule (Qwen4: 8 to 16). For step 5's question the session
+recommends *neither*: Nano stays the Sparks' playground, no farm entry. The owner decides; that is also the default.
+
 **For a farm entry later (a plan, not now):** the farm's `basaltArgs` passes `--ple-io` to every pack, and v0.9.0
 still declares it for Qwen4, DeepSeek and Hy4 only (`data/flags.toml` line 52, read 2026-12-19): a Nano pack started by
 the farm would be refused at start until `--ple-io` goes only to a pack that takes it. `--max-running`: v0.9.0 takes it
