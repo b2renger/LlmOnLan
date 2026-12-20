@@ -40,6 +40,14 @@ its date, before anything else, and commits it. An unanswered question's default
     pack goes to `F:\lol-coding-lab\` (not the farm's own folder). The five questions of 2026-12-19 04:51 have no
     answer yet: their defaults hold meanwhile (no tag, Nano stays the Sparks' playground, EXTERNAL_PICTURES_PLAN
     waits, spark-2cb5 keeps 1 seat, the Nano pack is kept).
+  - Taken on 2026-12-20 between 02:00 and 05:51, without asking (the mandate running, no message from the owner):
+    the 02:00 cron's session **is** this run (its summary is `2026-12-19-n40.md`, and the review that n° 40 owed is
+    the next session's objective); three more Claude runs on three new tasks, under the 21:27 yes for the comparison
+    (10.71 $; Claude's runs for the lab: 83.70 $); the PRO 6000's queue reordered so DeepSeek loads first; spark-2cb5's
+    own Nano engine stopped from 03:31 for its repo tiers and started again as it was by the job's last line;
+    spark-59f9 loaded with a second model beside its farm's own (Glimmer, then Qwen4 on Basalt v0.10.0), the farm
+    never touched; two bugs fixed as work approved in advance, each with its check (the panel's speed for Basalt, read
+    from the wrong counter; the bench harness ending the task after one it had cut).
 - **2026-12-19, default taken (02:00), the four questions of 2026-12-18 19:28, no answer:**
   - (1) The release: the next session prepares farm-v0.0.68 (the blind models out, refused at Add and take-over) and
     client v0.2.31 (the pill panel, with night n° 38's five client patches applied and tested) as builds to test, and

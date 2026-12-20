@@ -943,9 +943,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **[VIBE_RUN_PLAN](VIBE_RUN_PLAN.md): LOL Vibe's agent runs what it writes** (2026-12-20; the owner, 2026-12-19
   20:48: *"maybe we should add this possibility"*). Measured in the coding lab: the same model through LOL Vibe's
   agent (which runs nothing) and through Claude Code (which may run `node`): Muse Glimmer 1.5 15/18 against 18/18 on
-  the lab tier, Mistral 5 Nano 17/18 against 18/18. Proposed: a measured sandbox review first (IDE_PLAN §5 C's
-  condition), then a `run` tool for one program in the project's folder, no network, off by default. Three questions.
-  **S** then **M**. LOL Vibe.
+  the lab tier, Mistral 5 Nano 17/18 against 18/18, Qwen4 14/18 against 17/18, and on the two-file projects Qwen4
+  1/6 against 5/6. Proposed: a measured sandbox review first (IDE_PLAN §5 C's condition), then a `run` tool for one
+  program in the project's folder, no network, off by default. Three questions; the third is now whether the docs
+  should say how to point a coding tool at a farm, which a farm as released already serves (measured through
+  spark-59f9's gate, 2026-12-20). **S** then **M**. LOL Vibe.
 - **[BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md): Basalt's window (to 1M), seats and pictures from the panel**
   (2026-12-16, n° 36, from the owner's 21:17 direction). Today they are set in the config file only, and the panel
   refuses a change for an external engine. **S–M**, farm only; LOL Vibe's and the agent's 256k stay a client question.
