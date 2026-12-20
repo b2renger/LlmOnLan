@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (07:53–10:18) — The coding lab: DeepSeek's harder tiers, both Sparks finished, a class and coders on one card, two engines on it
+
+- **DeepSeek-V4.1-Flash, the rest of its tiers through Claude Code:** the projects **4/4** at 100 % (08:09–08:56,
+  736 s a task), the repo tier's three bugs **3/3** (09:13–09:31, 387 s), the three features to a contract **3/3**
+  (09:31–09:56, 400 s). By LOL Vibe's agent the projects 3/4, three of the four runs cut at 20 minutes (it produces
+  about 110,000 tokens a project, Glimmer 32,000). Its first load ended at 08:56:29 (the card back to 1.5 GB), its
+  second ran 09:12:29–09:56:45.
+- **spark-2cb5 finished** (08:47): Nano's three contract tasks by LOL Vibe's agent 0/3, each cut at 20 minutes (the
+  fixed harness: three cuts in a row, each task its full time and its steps); its two voided repo runs again, both
+  pass (the tier 3/3, 486 s a task). Its own engine started again by the job's last line; checked at 08:48 over SSH
+  (`lol-m5-basalt` active, the farm 0.0.67 healthy, *Mistral 5 Nano preview · MXFP4 · Basalt 0.9.0*, 1 seat, 0
+  clients, no tunnel left here). A time corrected in the report: 486 s, not 243 (the quick summary took a median over
+  the void rows too; the tables never did).
+- **A class chatting while four people code** (new: four `cc-run.js` runs on the two projects, then
+  `spike_bench.py bench --levels 28` on the same engine; RESULTS has each figure). Two rounds: Qwen4 52 tok/s each,
+  the class rule passed both ways, the coders 2/4; Glimmer 25 each, passed under way, the coders 4/4. Twenty rounds
+  on Glimmer (560 requests, six minutes): 23 each, 0 errors, the coders 4/4 at 8 minutes a project (2 alone).
+- **Two engines on the one card** (new: Glimmer on 18314 with 4 slots, then Qwen4 on 18311 with 32 slots and 16 GB
+  of the card kept free): both load in 40 s, 66.6 GB at the peak, 840 requests with no error, the four projects
+  right; the class on Qwen4 at **17.7 tok/s each**, a third of its speed on one engine. Not a road.
+- **The PRO 6000's queue, three times more:** queue 8's last step replaced before it ran (09:16, a staged file moved
+  in; the old one kept), queues 9 and 10 added as DeepSeek ran ahead of its hours: the two engines, Glimmer's two repo
+  sets on this card, Qwen4 with a class that keeps writing, DeepSeek's repo tier by LOL Vibe's agent. The card is
+  the farm's again at 12:45.
+- **The report's TL;DR rewritten** on these results, with what was not measured and five questions.
+
 ## 2026-12-20 (05:48–07:53) — The coding lab: DeepSeek's lab tier by both tools, the Sparks' last tiers, the PRO 6000's queue reordered, the day's watch
 
 - **DeepSeek-V4.1-Flash on the PRO 6000, the lab tier:** through Claude Code **18/18**, 140 s a task (04:48–06:05;
