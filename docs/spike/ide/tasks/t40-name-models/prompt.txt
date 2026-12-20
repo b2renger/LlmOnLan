@@ -1,0 +1,9 @@
+This project is the farm of LlmOnLan (Node, CommonJS): its code is in farm/src, its tests in farm/test/run.js.
+
+A request from the owner: in Open WebUI's model picker the farm's model is called "assistant", the alias LiteLLM serves, and nobody knows which model that is. Open WebUI shows a model's `name` when the model list carries one. Make the farm's seat gate (farm/src/seats.js) add the names to the list as it passes.
+
+1. Export the pure function nameModels(body, names). `body` is the text of a model list ({"object":"list","data":[{"id": ...}, ...]}), `names` an object from a model's id to its name. It returns the list's JSON text with `name` added to each model whose id is one of names' own keys, or null when nothing changes: a body that is not JSON, no `data` list, names that is null, no id known. A name the server already gave is kept; a name equal to its id is not added.
+2. startSeatGate takes a new option `names`: a function returning that object (default: a function returning null), called at each list so that a change of model shows at once. For a GET of the model list (/v1/models or /models; a final slash or a query is allowed) the gate asks the upstream WITHOUT the client's accept-encoding header, so that it can read the answer. When the answer is a 200 that is not compressed, it sends the client the named list, or the list as it came when nameModels returns null, with a content-length that is the new body's length in bytes. Every other route, a single model's (/v1/models/<id>) included, passes exactly as before, with the client's accept-encoding kept.
+3. In farm/src/commands/up.js give the gate its names: for each id the farm serves, the name of the model behind it. The snapshot already knows both (farm/src/snapshot.js builds its `models` list with `id` and `underlying`).
+
+Do not weaken or remove existing tests.

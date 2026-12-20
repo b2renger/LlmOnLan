@@ -1,0 +1,19 @@
+This project is the farm of LlmOnLan (Node, CommonJS): its code is in farm/src, its tests in farm/test/run.js.
+
+A review finding, high. The farm records the process numbers of the services it starts in .lol-runtime.json, and `lol down` (and the clean-up at the start of `lol up`) tree-kills every recorded number that is alive. But a restart or a logout of Windows never runs `lol down`, and Windows gives a number again as soon as its process has ended: after a restart the recorded numbers belong to other programs, and the next `lol down` killed a person's editor and its children.
+
+Fix it in farm/src/proc.js, and use the fix in farm/src/commands/down.js and up.js: a recorded number is this farm's only while the program holding it was started from this farm's folder.
+
+1. Export commandLines(pids, opts): a Promise of a Map from each pid (positive integers only, each once) to the command line it runs now, or null where that cannot be read. opts exist for the tests: { platform (default process.platform), run (default child_process.execFile), readFile (default fs.readFileSync) }.
+   - On 'linux': read the file /proc/<pid>/cmdline with readFile(path, 'utf8'). Its arguments are separated by NUL characters: join them with one space and trim the result.
+   - On 'win32': ONE call run('powershell.exe', args, options, callback) for all the pids together. Its output, the second argument of callback(err, stdout), has one line for each process it could read: the pid, a TAB, the command line. Lines may end with CR LF. A pid with no line stays null.
+   - On any other platform: one call of `ps` whose lines are the pid, spaces, the command.
+2. Export ownRuntime(rt, opts): a Promise of { rt, strangers }. opts: { root (default: the farm's folder, the parent of src), alive (default: this file's isAlive) }, and commandLines' platform, run and readFile, passed on.
+   - `rt` is the runtime record. Every key whose name ends in "Pid" and holds a positive integer is a recorded number; `ollamaPids` is a list of such numbers. Everything else in the record (for instance `vllm`) is returned untouched. The record given is not modified; a record that is null or not an object is returned as it is, with no strangers.
+   - A number under a "...Pid" key stays only if its command line contains the farm's folder followed by a path separator. Compare as a command line may spell a path: any letter case, either kind of slash. A folder whose name merely begins like the farm's (farm-old) is not the farm. A number that does not stay becomes null.
+   - A number in `ollamaPids` stays only if its command line names ollama and has the word serve: on Windows the farm's own Ollama is `cmd.exe /d /s /c "ollama serve"`, and the Ollama app (`ollama app.exe`) is never the farm's. A number that does not stay is taken out of the list (the list returned holds only the numbers that stay, in their order).
+   - A number whose command line cannot be read does not stay.
+   - `strangers` lists the numbers that did not stay and are still alive (alive(pid) is true), in any order.
+3. isOllamaProcess(pid, opts) must answer from the command line, by the rule above, and no longer from the process name: false for a number that is not alive; when the command line cannot be read, yes if the number is alive, as before.
+
+In `lol down` and at the start of `lol up`, pass the record through ownRuntime before anything is killed or counted as a running farm, and log one warning line for each stranger. Do not weaken or remove existing tests.

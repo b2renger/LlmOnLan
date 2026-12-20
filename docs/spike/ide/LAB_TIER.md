@@ -1,4 +1,4 @@
-# The lab tier: harder tasks for the coding agent (`t27`–`t34`)
+# The lab tier: harder tasks for the coding agent (`t27`–`t40`)
 
 Added 2026-12-19 for the coding lab ([CODING_LAB_PLAN](../../plans/CODING_LAB_PLAN.md) step 3). The five tasks × 9
 no longer tell models apart: Qwen4, Mistral 5 Nano and others score 43 to 45 of 45. These six are meant to be failed
@@ -55,13 +55,35 @@ The change that fixes it is small; finding where it goes is the work.
 - Limits: three tasks, one codebase, JavaScript only; the hidden test's sentence is quoted in `t37`'s request, as an
   issue would quote it.
 
+## The repo tier, a feature to a written contract (`t38`–`t40`)
+
+Added 2026-12-20, when Claude Sonnet and Claude Opus had fixed the three bugs above nine times of nine. The same farm
+tree, a larger piece of work: the request describes a feature, and gives the names and the behaviour its tests will
+call, as a written contract. The hidden tests are the ones the real commit added.
+
+| Task | The request | The change it had |
+|---|---|---|
+| `t38-reply-meter` | measure a reply's speed at the seat gate for an engine that has no metrics, and say how busy it is | `baeb188`: `seats.js` (+68), `perf.js` (+24), `up.js` (+23) |
+| `t39-own-pids` | kill a recorded process number only while this farm's program still holds it | `cd7bf61`: `proc.js` (+72), `down.js`, `up.js` |
+| `t40-name-models` | the gate adds each model's name to the model list it forwards | `f12b268`: `seats.js` (+53), `snapshot.js`, `up.js` |
+
+- Unlike `t35`–`t37`, these tests call functions the commit added, so the request states their names, their arguments
+  and their rules, and nothing of how to write them. What is measured: reading a contract closely, and fitting it into
+  an 11,000-line codebase without breaking its other tests.
+- The wiring each request asks for in `up.js` is outside the hidden tests, as it was outside the commit's own: a run
+  can pass with it missing.
+- A contract is fair only if it says everything its test asks. Claude Sonnet's first answer to `t39` kept a `null` in
+  `ollamaPids` where the test wants the number gone: the request had said *"becomes null"* for a key and nothing for
+  the list. One sentence added (02:50), that run discarded and run again; `t38` it had passed as written.
+- `node docs/spike/ide/selftest.js` (2026-12-20 02:50): all right, the 8 reference tasks and the 6 repo tasks.
+
 **Hidden tests.** Each `check.js` holds its cases and says only pass or fail with the first few misses: the agent's
 project gets `seed/` alone (the client's project fence keeps it out of the rest). Where a check needs its own
 implementation (the SVG walk, OKLCH, the MIDI parser), it first holds that implementation against values written by
 hand and stops with code 2 if they disagree.
 
 **References.** `ref/` in each task is one solution. `node docs/spike/ide/selftest.js` lays it over the seed: the check
-must fail before and pass after (2026-12-19: 8 of 8, and the three repo-tier tasks).
+must fail before and pass after (2026-12-20: 8 of 8, and the six repo-tier tasks).
 
 **Running them:** as any task, `node docs/spike/ide/run.js <label> <farm /v1> 65536 <model> 32768 t27-svg-bounds,t28-oklch,t29-gcode,t30-midi,t31-tween-bugs,t32-split-sim <rep>`.
 
