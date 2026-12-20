@@ -22,8 +22,8 @@ like tool calling and blender mcp."*
 3. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s). It
-   fixed the three real bugs and added the three features of the repo tier by both tools, on the PRO 6000 in one to
-   four minutes each (Sonnet: 2 to 3) and on a Spark in 6 to 11.
+   fixed the three real bugs and added the three features of the repo tier by both tools, on the PRO 6000 in under
+   four minutes each (Sonnet: 2 to 3 minutes) and on a Spark in 6 to 11.
 4. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
    wrote in a day and a night (Sonnet 38 of 39 runs on the four harder tiers, Opus 36 of 36). The bench shows where
    the local models stop; it cannot show how far above them Claude goes on long work in a large code base.
