@@ -47,7 +47,7 @@ the machine's farm closed or idle:
 | Qwen4-35B-A3B | MXFP8, 62 GB (PRO 6000); NVFP4 (Spark) | Apache-2.0 | PRO 6000, spark-2cb5 |
 | Mistral 5 Nano (preview) | MXFP4, 59 GB | see [MISTRAL5_PLAN](../plans/MISTRAL5_PLAN.md) | PRO 6000, spark-2cb5 |
 | Muse Glimmer 1.5 30B | NVFP4, 19 GB | Apache-2.0, with a usage policy | PRO 6000, spark-59f9 |
-| DeepSeek-V4.1-Flash-1214 | UD-IQ1_M, 260 GB | MIT | PRO 6000 *(running)* |
+| DeepSeek-V4.1-Flash-1214 | UD-IQ1_M, 260 GB | MIT | PRO 6000 |
 
 Nano and Glimmer were also run on llama.cpp b13507 with Unsloth's GGUFs, the engine a farm already manages (§6).
 
@@ -125,7 +125,8 @@ two projects on the local model, and 20 s later 28 chat sessions send their 4,00
 ## 3. The lab: coding, against Claude
 
 Passes of all runs, and the median time for a task. *LOL Vibe* is our agent (no way to run code); *Claude Code* is
-Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local models.
+Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local models; the repo tier's two sets ran
+on the Sparks for the three class models (§5), on the PRO 6000 for DeepSeek and Glimmer.
 
 | Model, tool | Lab tier (6 tasks × 3) | Project tier (2 × 3; share of the hidden cases) | Repo tier (3 bugs) | Repo tier, a feature to a contract (3) |
 |---|---|---|---|---|
@@ -133,10 +134,10 @@ Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local 
 | Claude Sonnet, Claude Code | 18/18, 30 s | 5/6 (100 %, 98 %), 128 s | 9/9, 122 s | 6/6, 166 s |
 | Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | *(running)* | *(running)* |
 | Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | *(running)* | *(running)* |
-| Mistral 5 Nano, Claude Code | 18/18, 60 s | 5/6 (100 %, 99 %), 374 s | *(running)* | *(running)* |
-| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | 5/6 (100 %, 99 %), 984 s | *(running)* | *(running)* |
-| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* | *(running)* |
-| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* | *(running)* |
+| Mistral 5 Nano, Claude Code | 18/18, 60 s | 5/6 (100 %, 99 %), 374 s | on a Spark: §5 | on a Spark: §5 |
+| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | 5/6 (100 %, 99 %), 984 s | on a Spark: §5 | on a Spark: §5 |
+| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | on a Spark: §5 | on a Spark: §5 |
+| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | on a Spark: §5 | on a Spark: §5 |
 | DeepSeek-V4.1-Flash, Claude Code | 18/18, 140 s | 4/4 (2 × 2; 100 %, 100 %), 736 s | 3/3 (once each), 387 s | *(running)* |
 | DeepSeek-V4.1-Flash, LOL Vibe | **12/12** (6 × 2), 144 s | 3/4 (2 × 2; 100 %, 65 %), 1,201 s | | |
 
@@ -150,6 +151,9 @@ What the table says:
   it. The two arms differ by the whole tool, not only by the shell, so this is evidence, not proof.
 - **Qwen4 is the weakest coder of the three** (the project tier separates them), and the fastest. It stays the class
   model; it is not the lab's.
+- **DeepSeek-V4.1-Flash passes everything it was given through Claude Code, and is the only model with no miss on
+  the lab tier by LOL Vibe's agent.** It takes about six times Glimmer's time for the same passes (§7), and the whole
+  card.
 - **The card's cost:** it draws about 420 W while one agent works (`nvidia-smi`, Nano on the PRO 6000; the whole
   computer was not measured). Four hours of that is about 1.7 kWh.
 - **Claude's cost for these runs** (what Claude Code reported): Sonnet 0.19 $ a lab task, 0.37 $ a project, 0.28 $ a
