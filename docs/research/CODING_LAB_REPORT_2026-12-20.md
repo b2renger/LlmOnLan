@@ -127,6 +127,8 @@ What the table says:
   it. The two arms differ by the whole tool, not only by the shell, so this is evidence, not proof.
 - **Qwen4 is the weakest coder of the three** (the project tier separates them), and the fastest. It stays the class
   model; it is not the lab's.
+- **The card's cost:** it draws about 420 W while one agent works (`nvidia-smi`, Nano on the PRO 6000; the whole
+  computer was not measured). An afternoon of that is cents of electricity.
 - **Claude's cost for these runs** (what Claude Code reported): Sonnet 0.19 $ a lab task, 0.37 $ a project, 0.28 $ a
   repo bug; Opus 0.71 $, 1.39 $ and 1.33 $. All the Claude runs of this report: 72.99 $ (Sonnet 12.11 $, Opus
   60.88 $). As arithmetic, not a measurement: 30 students × 20 tasks of this size is about 150 $ a session on Sonnet
@@ -135,6 +137,13 @@ What the table says:
   Sonnet 23/26; through LOL Vibe's agent, Glimmer 26/26 once (45/45 on the five), Qwen4 25/26, Nano 24–25/26. These
   tasks are tuned to our agent and its skills; they show that none of the local three is behind on a design
   student's ordinary requests.
+
+**A coding tool on the farm, today.** Claude Code does not need the engine's own port: the farm's seat gate already
+forwards Anthropic's `/v1/messages`, and LiteLLM translates it. With one setting
+(`ANTHROPIC_BASE_URL=http://<the farm>:4000`) on a Spark's farm as released (farm-v0.0.67, Qwen4 on Basalt), it fixed
+the bench's first task in 12.6 s and ran its tests; the six lab tasks that way: *(running)*. So the lab can try local
+coding with a tool that runs code before LOL Vibe's agent learns to. Not read: what that tool's terms say about
+another model behind it.
 
 **The limit of this comparison.** Each task is one to four files and a few minutes of work. Claude passes nearly all
 of them, so the bench has no room above the local models. What it does not measure: hours of autonomous work, a code
