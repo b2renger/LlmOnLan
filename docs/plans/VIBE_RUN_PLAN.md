@@ -69,16 +69,19 @@ to run code; the direction is the same for the three models and it is the one a 
 
 ## What the lab can do today, with no change
 
-Claude Code runs on a farm's model: Basalt answers Anthropic's API (`docs/spike/ide/cc-run.js` shows the settings:
-`ANTHROPIC_BASE_URL` to the engine, a config folder of its own, nonessential traffic off). On a lab computer the
-owner controls, that is a coding agent with a shell on a local model, tonight. It is not a product surface: it needs
-the engine reachable without the farm's seat gate in between, or the gate to pass Anthropic's route (a farm change
-of its own, not proposed here).
+Claude Code runs on a farm's model, **through the farm as released**: the seat gate's allow-list has Anthropic's
+`POST /v1/messages` (`farm/src/seats.js`, since the multi-user plan) and LiteLLM translates it. Measured 2026-12-20
+02:11–03:00 on spark-59f9's farm (farm-v0.0.67, Qwen4 on Basalt): `ANTHROPIC_BASE_URL=http://<the farm>:4000` and
+nothing else; the lab tier 6 of 6 (`docs/spike/ide/cc-run.js` shows the other settings: a config folder of its own,
+nonessential traffic off). On a lab computer the owner controls, that is a coding agent with a shell on a local
+model, today, with a seat like any chat. It is not a product surface, and what that tool's terms say about a model
+that is not Anthropic's was not read.
 
 ## Questions for the owner
 
 1. **Go for step 1 (the sandbox review)?** It builds nothing people see. *Recommended: yes.*
 2. **After it, the `run` tool as described (step 2), off by default?** *Recommended: yes if step 1 shows the folder
    and the network can be closed on Windows, the OS most of the school's laptops run; otherwise the tool waits.*
-3. **Should a farm let Claude Code through to its model (Anthropic's route behind the seat gate)?** It would give
-   the lab its tool on every farm. *Recommended: not yet; a plan of its own if the lab asks for it.*
+3. **Should the docs say how to point a coding tool at a farm?** The farm already lets one through (above). A page
+   for the lab's own computers would name the one setting and its limits. *Recommended: yes, once you have read that
+   tool's terms; until then it stays a measuring tool of the sessions.*
