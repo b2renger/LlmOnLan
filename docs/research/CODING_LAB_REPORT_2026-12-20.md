@@ -113,10 +113,10 @@ Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local 
 | Claude Sonnet, Claude Code | 18/18, 30 s | 5/6 (100 %, 98 %), 128 s | 9/9, 122 s | 6/6, 166 s |
 | Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | *(running)* | *(running)* |
 | Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | *(running)* | *(running)* |
-| Mistral 5 Nano, Claude Code | 18/18, 60 s | *(running)* | *(running)* | |
-| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | *(running)* | *(running)* | |
-| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* | |
-| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* | |
+| Mistral 5 Nano, Claude Code | 18/18, 60 s | 5/6 (100 %, 99 %), 374 s | *(running)* | *(running)* |
+| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | 5/6 (100 %, 99 %), 984 s | *(running)* | *(running)* |
+| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* | *(running)* |
+| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* | *(running)* |
 | DeepSeek-V4.1-Flash | *(running)* | *(running)* | *(running)* | *(running)* |
 
 What the table says:
