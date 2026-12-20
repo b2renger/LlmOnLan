@@ -111,3 +111,10 @@ Added to the plan's measures on the way: a class of 28 chatting while four peopl
 **Steps 6 to 8 wait on the report's five questions** (§9). The session's reading for step 6, the owner's to
 confirm: a class and a few coders share one engine without a switch, so "lab hours" may be a choice of model for a
 session and not a schedule to build.
+
+**A new candidate for the lab's coder seat, found by the daily check of 2026-12-20:** NVIDIA's Nemotron-Labs
+Cascade-3-30B-A3B (2026-12-18), a coding model of Glimmer's size
+([TOOL_UPDATES](../research/TOOL_UPDATES_2026-12-20.md) has what its card says and needs). A session's own work
+under the watch's rule (a new model worth it is measured within days): the lab's tiers on llama.cpp, once a GGUF
+from Unsloth or bartowski exists. Not on vLLM without the owner (it runs the repository's code), and not a model a
+farm lists (its card has no word on pictures).

@@ -88,3 +88,43 @@ the client would wait and then show Open WebUI unchecked, and the date line, the
 selection would not be written. **Not checked:** what 0.14.2 leaves in `localStorage` (the notes do not say); nothing
 was run on 0.14.x. By the prime directive a bump that needs a change in our shell is a separation defect to redesign,
 so this is a question for the owner before any bump: [plans](../plans/README.md) ▸ 4.
+
+## The daily check, 12:41–12:43 local (11:41–11:43 UTC): what changed since 06:50 UTC
+
+Done ahead of the 13:03 cron, with the lab's last run ended. The same sources, plus one that was missing: **each
+watched organisation's own newest uploads** on the Hub (`api/models?author=<org>&sort=lastModified` for nvidia,
+RadixArk, unsloth, Qwen, mistralai, deepseek-ai). A search by a model's name cannot find a model nobody has named
+yet, and it had missed the first item below for two days.
+
+- **NVIDIA's Nemotron-Labs Cascade-3-30B-A3B** (`nvidia/Nemotron-Labs-Cascade-3-30B-A3B`, created 2026-12-18 05:31
+  UTC, 4,868 downloads): *"an open 30B Mixture-of-Experts (MoE) model with 3B activated parameters that delivers
+  best-in-class agentic coding capabilities"*, post-trained from Nemotron 3 Nano's base, under the OpenMDW 1.1
+  licence; its card's table gives a context limit of 1,048,576 tokens. **A coder of Glimmer's size, from the maker
+  of our cards.** The card's own results table (its makers' numbers, not ours) has a column *Qwen4 35B-A3B* and a
+  column *Muse Glimmer-30B* (the card does not say which Glimmer; ours is 1.5): SWE Verified 75.7 (that Glimmer
+  76.0), SWE Multilingual 73.1 (66.9), SWE Pro V1 59.4 (51.2), Terminal Bench 2.1 85.3 (Glimmer 51.7, Qwen4 85.7),
+  DeepSWE v1.1 55.4 (Qwen4 61.8), NL2Repo 55.6 (Qwen4 51.7). On Terminal Bench 2.1 that table has Qwen4 far above
+  its Glimmer column, the opposite of our tiers, where Glimmer 1.5 is the coder: another version perhaps, and our
+  tasks are small and near their ceiling ([the report](CODING_LAB_REPORT_2026-12-20.md), point 4).
+  **What it needs, by its card:** `vllm>=0.25.1` with **`--trust-remote-code`** and a reasoning parser file fetched
+  from the repository (`scripts/nano_v3_reasoning_parser.py`), `--tool-call-parser qwen3_coder`, temperature 1.0 and
+  top_p 0.95. Its `pipeline_tag` is `text-generation` and the card has no word on pictures (not checked beyond the
+  card). GGUFs exist from community accounts only (the two most downloaded: `Jpluethe/…-GGUF`, `netprojects/…-GGUF`);
+  none from Unsloth, bartowski or NVIDIA, no NVFP4 and no Basalt pack seen. **For us:** a candidate for the lab's
+  coder seat beside Glimmer, to run on the lab's own tiers once a GGUF from a source we already use exists
+  (Cascade 2, on the same base, has a bartowski GGUF; Cascade 3 on llama.cpp was not run here). Not a model a farm lists (the owner's rule of
+  2026-12-18: every model a farm lists sees pictures), and on vLLM it runs the repository's code, which stays the
+  owner's call. **Not measured, not downloaded.**
+- **No release since the morning:** vLLM (v0.35.0; the tag v0.36.0rc1; #71879 open, untouched since 12-13; Glimmer's
+  model pull #75696 open), Ollama (v0.40.25), SGLang (v1.0.0), Basalt (v0.10.0), Open WebUI (v0.14.3), Electron
+  (45.8.2), LiteLLM (1.108.33 on the LTS line).
+- **vLLM's merges since 06:50 UTC** (`pulls?state=closed`, kept by `merged_at`): one that touches the words we
+  follow, #75922 *"Fix MoE LoRA on mxfp4 triton and WNA16 triton experts"*: not ours (no LoRA here).
+- **llama.cpp b13527 → b13542:** 15 commits, mostly OpenCL and Metal; one on a drafter we use by hand, #35226
+  *"check draft devices for DFlash feature buffer access"*. Nothing on Qwen4, Glimmer or Mistral 5.
+- **Basalt's `main`:** 192 commits ahead of v0.10.0 (149 this morning), on Mistral 5 and MXFP4 prefill; no release.
+- **Unsloth's models page:** byte for byte this morning's copy (19,972 bytes).
+- **The Hub, by organisation:** nothing newer than this morning's check from nvidia, RadixArk, Unsloth, Qwen,
+  mistralai or deepseek-ai (the newest: Unsloth's Glimmer GGUF, 12-19 23:57 UTC, already noted). The searches by
+  name (Qwen4, Glimmer, Mistral 5, DeepSeek V4.1: 400 entries each, reaching back before the morning's check) show
+  only community fine-tunes and re-quantizations since then.

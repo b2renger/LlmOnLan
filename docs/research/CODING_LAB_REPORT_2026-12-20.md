@@ -354,6 +354,8 @@ people: it takes the whole card and most of the RAM, and a class would wait on i
 - **Two engines on the card at other settings** (fewer seats, the other order of loading): one setting was tried.
 - **Glimmer on Ollama.** Ollama's library gained `muse-glimmer-1.5` with v0.40.25, found the morning of these runs
   ([TOOL_UPDATES](TOOL_UPDATES_2026-12-20.md)): the engine a farm runs by default, not measured.
+- **NVIDIA's Nemotron-Labs Cascade-3-30B-A3B,** a coding model of Glimmer's size released on 2026-12-18: the daily
+  check found it on 2026-12-20 at midday, after the runs ([TOOL_UPDATES](TOOL_UPDATES_2026-12-20.md)). Not run.
 - **How a result looks** (a Blender scene, a web page): the checks read structure.
 - **What Anthropic's terms say about Claude Code on another model.** We used it as a measuring tool; a lab that
   wants it daily should read them, or use an open tool with the same loop.

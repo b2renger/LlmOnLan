@@ -73,6 +73,10 @@ The objective is one of these kinds of work; stay on it until its *Done when* ho
     MTP and quant quality;
   - Basalt's releases and its README's model table ([BASALT_2026-12-16](../../../docs/research/BASALT_2026-12-16.md));
   - vLLM's `recipes/models/` folder on `main`: a recipe lands before the release.
+  - each watched organisation's own newest uploads on the Hub
+    (`https://huggingface.co/api/models?author=<org>&sort=lastModified&direction=-1` for nvidia, RadixArk, unsloth,
+    Qwen, mistralai, deepseek-ai): a search by a model's name cannot find a model nobody has named yet, and it missed
+    NVIDIA's Nemotron-Labs Cascade 3 for two days (2026-12-20).
   - "What merged" comes from `gh api repos/<o>/<r>/pulls?state=closed&sort=updated`, filtered on `merged_at`, never
     `gh search prs`, which missed six Qwen4Exp merges (2026-12-16).
   - A new model worth it is measured within days on Ollama or llama.cpp with Unsloth's GGUF (QWEN4_RECIPES_PLAN
