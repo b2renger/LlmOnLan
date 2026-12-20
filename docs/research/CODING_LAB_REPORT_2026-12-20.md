@@ -15,11 +15,11 @@ like tool calling and blender mcp."*
    as fast as the others: 32 people writing at once get 49 tokens a second each, 64 get 26. Muse Glimmer 1.5 gives 32
    people 24 each, Mistral 5 Nano 22 each. All three read pictures, answer in French and call tools (Qwen4 let two
    Chinese characters into one long French answer of five).
-2. **A class and a few coders can share that card, on one model.** With 28 people writing without a pause, four
-   people coding on the same engine cost the class nothing it can see; the coders pay (a project takes them two to
-   four times as long, and still comes out right; on Qwen4 the class keeps three quarters of its speed). **Not on
-   two models at once:** Qwen4 for the class beside Glimmer for the coders loads and works, but the class's speed
-   falls by half.
+2. **A class and a few coders can share that card, on one model.** With 28 people writing without a pause and four
+   people coding on the same engine, the class keeps its speed on Glimmer (23 tokens a second each) and three
+   quarters of it on Qwen4 (36). The coders pay: a project takes them about four times as long, and still comes out
+   right. **Not on two models at once:** Qwen4 for the class beside Glimmer for the coders loads and works, but the
+   class's speed falls by half.
 3. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s). It
