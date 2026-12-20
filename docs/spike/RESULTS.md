@@ -3087,3 +3087,13 @@ window tools).
   in memory in all, the rest of the 260 GB pack left on the NVMe disk). Its Blender time is the median of 32 requests
   (16.95 s; the runner's own line prints the upper middle value, 18). Its lab tier by LOL Vibe's agent ran twice
   (12 runs), not three times: the night's hours.
+- **A class chatting while four code** (`…-with4coding__bench__chat…json` and `…__cc-with28chatting.jsonl`, Qwen4 and
+  Glimmer on the PRO 6000, 64 slots). Four `ide/cc-run.js` runs start together on the local model, each in its own
+  folder (`t33-turtle`, `t34-sheet`, twice); 20 s later `spike_bench.py bench --profile chat --levels 28 --extend ""
+  --warmup-burst 2` holds 28 sessions for two rounds. Qwen4: 56 requests, 0 errors, decode median 52.5 and p10 37.7
+  tok/s, first word p95 4.52 s (the first round 4.59 s, the second 1.19 s), 1,283 tok/s in all, 19 s of wall time,
+  50.2 GB of the card at the bench's peak; the coders 380, 629, 453 and 542 s (alone: 228 s), `t33` 55 and 54 of 56,
+  `t34` 40 of 40 twice. Glimmer: decode 25.2 and 22.6, first word 9.62 s (10.05 s, then 1.65 s), 724 tok/s, 40 s,
+  31.7 GB; the coders 197, 263, 260 and 248 s (alone: 120 s), all four at 100 %. The class's rounds overlap only the
+  first 19 and 40 s of the coding runs: the chat figures are under coding load, the coders' times mostly are not
+  under chat load.
