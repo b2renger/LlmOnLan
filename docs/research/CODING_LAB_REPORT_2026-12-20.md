@@ -17,8 +17,9 @@ like tool calling and blender mcp."*
    Chinese characters into one long French answer of five).
 2. **A class and a few coders can share that card, on one model.** With 28 people writing without a pause, four
    people coding on the same engine cost the class nothing it can see; the coders pay (a project takes them two to
-   four times as long, and still comes out right). **Not on two models at once:** Qwen4 for the class beside Glimmer
-   for the coders loads and works, but the class's speed falls to a third.
+   four times as long, and still comes out right; on Qwen4 the class keeps three quarters of its speed). **Not on
+   two models at once:** Qwen4 for the class beside Glimmer for the coders loads and works, but the class's speed
+   falls by half.
 3. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s). It
@@ -122,27 +123,33 @@ moment its answer ends.
 | | The class of 28: tokens a second each (median / slowest tenth) | First word p95: all at once / under way | The class rule | The four coders: passes, time (one coder alone) |
 |---|---|---|---|---|
 | Qwen4-35B-A3B, the class writing for 19 s | 52 / 38 | 4.6 s / 1.2 s | passed, both ways | 2/4 (97 %, 100 %), 380 to 629 s (228 s) |
+| Qwen4-35B-A3B, the class writing for 10 minutes (1,680 requests) | 36 / 34 | 4.5 s / 0.8 s | passed, both ways | 4/4 (100 %, 100 %), 954 to 1,386 s (228 s) |
 | Muse Glimmer 1.5, the class writing for 40 s | 25 / 23 | 10.1 s / 1.6 s | passed under way | 4/4 (100 %, 100 %), 197 to 263 s (120 s) |
 | Muse Glimmer 1.5, the class writing for 6 minutes (560 requests) | 23 / 22 | 10.5 s / 1.2 s | passed under way | 4/4 (100 %, 100 %), 470 to 522 s (120 s) |
 | **Two engines on the card:** Qwen4 for the class, Glimmer for the coders, the class writing for 9 minutes (840 requests) | 18 / 16 | 10.5 s / 1.7 s | passed under way, by one token a second | 4/4 (100 %, 100 %), 406 to 479 s (120 s) |
 
-- **For the engine a coder is one more seat.** The class of 28 got what 32 plain chat sessions get (49 tokens a second
-  each on Qwen4, 24 on Glimmer): four people coding cost the class nothing it can see, for 40 seconds or for six
-  minutes.
-- **The coders pay.** With a class that never pauses, a project takes each of four coders 8 minutes where one coder
-  alone takes 2; with a class that writes for 40 seconds, 4 minutes. Half of that is the four of them sharing the
-  card with each other (four streams get 106 tokens a second each on Glimmer against 224 alone, 177 against 458 on
-  Qwen4). Every project still came out right.
-- **The same split as everywhere in this report:** Qwen4 serves the class twice as fast and codes less well (its two
-  turtle languages missed one and two of the 56 hidden programs); Glimmer's eight projects are all right.
+- **The class keeps its speed, or most of it.** On Glimmer the class of 28 got what 32 plain chat sessions get (23
+  tokens a second each against 24), for 40 seconds or for six minutes: there a coder is one more seat. On Qwen4 ten
+  minutes of four coders cost the class a quarter of its speed (36 each against 49), still more than twice the rule's
+  15, with the first word in under a second.
+- **The coders pay.** With a class that never pauses, a project takes each of four coders 8 minutes on Glimmer where
+  one coder alone takes 2, and 17 minutes on Qwen4 where one alone takes 4. About half of that is the four of them
+  sharing the card with each other (four streams get 106 tokens a second each on Glimmer against 224 alone, 177
+  against 458 on Qwen4).
+- **The same split as everywhere in this report:** Qwen4 serves the class faster and codes less well (two of its
+  eight projects missed one and two of the 56 hidden programs); Glimmer's eight projects are all right, in half the
+  time.
 - **Two engines on the one card work, and are worse than one.** Qwen4 (32 seats) and Glimmer (4 seats) load together
   in 40 s and hold 67 GB of the 96 at their fullest; no request failed and every project came out right. But the
-  class on Qwen4 got 18 tokens a second each, a third of what Qwen4 gives it when the coders are on Qwen4 too, and
+  class on Qwen4 got 18 tokens a second each: half of what Qwen4 gives it when the coders are on Qwen4 too (36), and
   less than Glimmer alone gives the same class with the same coders (23). The coders gained a minute in eight. The
   likely reason, not checked: one engine batches all its streams, two processes take turns on the card. So: one
   model on the card at a time, and the second model on another machine.
+- **So, for a class with a few coders on this card:** Glimmer for everyone (the class at 23 tokens a second each,
+  the coders' projects right in 8 minutes) or Qwen4 for everyone (the class at 36, the coders' projects in 17 minutes
+  and less sure). Not both at once.
 - **Read it as a ceiling on the load:** 28 sessions that each send a new 4,000-token prompt the instant the last
-  answer ends are a harder class than a real one, where people read and type. Qwen4's class wrote for 19 s only.
+  answer ends are a harder class than a real one, where people read and type.
 
 ## 3. The lab: coding, against Claude
 

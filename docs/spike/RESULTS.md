@@ -3108,3 +3108,8 @@ window tools).
   word p95 2.17 s (the first round 10.5 s, later 1.71 s), 514 tok/s in all, the card at 98 %; meanwhile four
   `cc-run.js` runs on Glimmer: 406, 479, 406 and 459 s, all four at 100 %. The likely reason for the class's drop,
   not checked: two processes take turns on the card where one engine batches all its streams.
+- **Qwen4 with a class that keeps writing** (`--rounds 60`, 64 slots, the same files with `long`): 1,680 requests in
+  586 s, 0 errors, decode median 36.1 and p10 33.6 tok/s, first word p95 0.79 s over all rounds (the first 4.54 s, the
+  later ones 0.77 s), 969 tok/s in all, 52.6 GB at the bench's peak (87.2 GB when the coders ended); the coders 1,050,
+  1,386, 954 and 968 s (alone: 228 s), all four at 100 %. The class wrote for the first ten minutes of the coders' 16
+  to 23. Like for like, the two-engine class on Qwen4 (17.7) is half this one.
