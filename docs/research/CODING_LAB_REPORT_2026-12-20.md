@@ -14,7 +14,8 @@ like tool calling and blender mcp."*
 1. **A class of 30 is served by the RTX PRO 6000 alone, with any of the three class models.** Qwen4-35B-A3B is twice
    as fast as the others: 32 people writing at once get 49 tokens a second each, 64 get 26. Muse Glimmer 1.5 gives 32
    people 24 each, Mistral 5 Nano 22 each. All three read pictures, answer in French and call tools (Qwen4 let two
-   Chinese characters into one long French answer of five).
+   Chinese characters into one long French answer of five). Four people coding on the same card cost the class
+   nothing it can see (measured with Qwen4 and with Glimmer: 28 chatting while 4 code).
 2. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), on
@@ -102,6 +103,24 @@ twice: **from a cold start** (the whole class presses Enter in the same second o
 All three made the tool call asked for, and read the two test pictures. Qwen4's slip is the one seen before on
 Ollama (night n° 34): in a long French answer, a word comes out in Chinese (*"6比较"* in a 574-word lesson plan). Nano
 and Glimmer did not do it in these five answers; five answers do not make a rate.
+
+**A class chatting while four people code**, on the one card (PRO 6000, 64 seats): four Claude Code runs start the
+two projects on the local model, and 20 s later 28 chat sessions send their 4,000-token prompts, twice.
+
+| | The class of 28: tokens a second each (median / slowest tenth) | First word p95: all at once / under way | The class rule | The four coders: passes, time (one coder alone) |
+|---|---|---|---|---|
+| Qwen4-35B-A3B | 52 / 38 | 4.6 s / 1.2 s | passed, both ways | 2/4 (97 %, 100 %), 380 to 629 s (228 s) |
+| Muse Glimmer 1.5 | 25 / 23 | 10.1 s / 1.6 s | passed under way | 4/4 (100 %, 100 %), 197 to 263 s (120 s) |
+
+- **For the engine a coder is one more seat.** The class of 28 got what 32 plain chat sessions get (49 tokens a second
+  each on Qwen4, 24 on Glimmer): four people coding cost the class nothing it can see.
+- **The coders take about twice their time**, and most of that is the four of them sharing the card with each other
+  (four streams get 177 tokens a second each on Qwen4 against 458 alone, 106 against 224 on Glimmer).
+- **The same split as everywhere in this report:** Qwen4 serves the class twice as fast and codes less well (its two
+  turtle languages missed one and two of the 56 hidden programs); Glimmer's four projects are all right.
+- **The limit of this test:** the class's two rounds lasted 19 s on Qwen4 and 40 s on Glimmer, inside coding runs of 3
+  to 10 minutes. It says what a class gets while four people code. It does not say what the coders lose under a class
+  that writes for an hour.
 
 ## 3. The lab: coding, against Claude
 
@@ -262,9 +281,20 @@ came from RAM or the disk (Basalt's log does not say which).
 | A 55,000-token text, 20 questions | 20 |
 | Pictures | both test pictures read |
 
-So it answers like a class model and writes faster than Nano or Glimmer for one person, on a pack at one to two bits
-a weight. It is a lab's model, for two to four people: it takes the whole card and most of the RAM, and a class
-would wait on its slow reading. Its coding tiers and Blender: *(running)*.
+So it answers like a class model, on a pack at one to two bits a weight. It is a lab's model, for two to four
+people: it takes the whole card and most of the RAM, and a class would wait on its slow reading.
+
+**Its coding** (§3, §4):
+
+- **The lab tier: no miss by either tool.** 18/18 through Claude Code and 12/12 by LOL Vibe's agent, the only one
+  of the four models that loses nothing when it cannot run its code (Glimmer 15/18, Nano 17/18, Qwen4 14/18).
+- **The projects:** 4/4 through Claude Code, every hidden case right. By LOL Vibe's agent 3/4, with three of the
+  four runs cut at the 20-minute limit.
+- **Blender:** 32/32, 17 s a request.
+- **It passes what Glimmer passes, and takes six times as long:** 140 s a lab task against 24 s, 736 s a project
+  against 120 s. It produces about three times the tokens for the same task (22,000 against 8,000 on a lab task,
+  110,000 against 32,000 on a project, thinking included) and writes them at about half Glimmer's speed.
+- **The repo tier:** *(running)*.
 
 ## 8. What was not measured
 
