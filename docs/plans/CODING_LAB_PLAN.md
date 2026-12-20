@@ -102,8 +102,8 @@ how its numbers were taken, in [RESULTS](../spike/RESULTS.md) ▸ *The coding la
 3. The bench: the Blender bench grew to 16 requests; the lab tier became four tiers (`ide/LAB_TIER.md`, `t27`–`t40`)
    and `ide/cc-run.js` runs them through Claude Code, on Claude or on a local model.
 4. DeepSeek-V4.1-Flash on the PRO 6000: done. It passes every tier through a tool that runs code and does not earn
-   the card against Glimmer on these tasks (a sixth of the time for the same passes); a larger tier would say more
-   (step 8).
+   the card against Glimmer on these tasks (Glimmer: a third to a sixth of the time for the same passes); a larger
+   tier would say more (step 8).
 5. The report: written, with Claude Sonnet's and Opus's baselines on every tier (83.70 $). The two Sparks linked
    were not measured, and the report says why nothing asks for it.
 

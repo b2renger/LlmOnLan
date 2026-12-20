@@ -1,7 +1,7 @@
 # The coding lab: three machines, four local models, and Claude beside them
 
-**Status: draft, 2026-12-20 02:09.** The measurements still running are marked *(running)*; this line goes when the
-last one is in. Plan: [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) (the owner, 2026-12-19 20:15). Raw results:
+**Status: complete, 2026-12-20 12:36.** The runs went from 2026-12-19 20:15 to 2026-12-20 12:14; every number below
+is in a result file. Plan: [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) (the owner, 2026-12-19 20:15). Raw results:
 `docs/spike/results/s0219-*`. How each number was taken: [RESULTS](../spike/RESULTS.md) ▸ *The coding lab*.
 
 The question (the owner, 2026-12-19): *"I am looking to run a near frontier model for local coding … to compare to
@@ -21,7 +21,7 @@ like tool calling and blender mcp."*
    right. **Not on two models at once:** Qwen4 for the class beside Glimmer for the coders loads and works, but the
    class's speed falls by half.
 3. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
-   two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
+   two-file projects graded on hidden cases it scores 6 of 6 by our agent, where Qwen4 scores 1 of 6. Through a tool that runs its
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s). It
    fixed the three real bugs and added the three features of the repo tier by both tools, on the PRO 6000 in under
    four minutes each (Sonnet: 2 to 3 minutes) and on a Spark in 6 to 11.
@@ -34,9 +34,9 @@ like tool calling and blender mcp."*
 6. **DeepSeek-V4.1-Flash, the near-frontier candidate, runs on the PRO 6000 and passes everything we gave it** through
    a tool that runs code (lab tier 18/18, projects 4/4, the three bugs, the three features), and it is the only model
    with no miss on the lab tier by our own agent, where Glimmer misses one task of the six; its one miss on the
-   coding tiers is a project by our agent. **With a tool that runs code, Glimmer passes the same tasks in a sixth of
-   the time**, and DeepSeek needs the whole card (120 tokens a second for one person, 34 each for four; 260 GB on a
-   disk). Two models that both pass everything cannot be ranked by this bench (point 4); on what it measures,
+   coding tiers is a project by our agent. **With a tool that runs code, Glimmer passes the same tasks three to six
+   times faster**, and DeepSeek needs the whole card (120 tokens a second for one person, 34 each for four; 260 GB on
+   a disk). Two models that both pass everything cannot be ranked by this bench (point 4); on what it measures,
    Glimmer is the lab's model on this hardware.
 7. **Blender through MCP works with all four**, on the chain the client ships (Blender Lab's server, the add-on, a
    real Blender 5.1): 46 to 48 of 48 requests done and checked in Blender for the three class models, Qwen4 in 2 s a
@@ -186,8 +186,8 @@ What the table says:
   model; it is not the lab's.
 - **DeepSeek-V4.1-Flash passes everything it was given through Claude Code, and is the only model with no miss on
   the lab tier by LOL Vibe's agent.** By our agent it also passed the repo tier's six tasks, as Glimmer did; its one
-  miss on the coding tiers is a project our agent left at 65 % of the hidden cases. It takes about six times Glimmer's
-  time for the same passes (§7), and the whole card.
+  miss on the coding tiers is a project our agent left at 65 % of the hidden cases. It takes three to six times
+  Glimmer's time for the same passes (§7), and the whole card.
 - **The card's cost:** it draws about 420 W while one agent works (`nvidia-smi`, Nano on the PRO 6000; the whole
   computer was not measured). Four hours of that is about 1.7 kWh.
 - **Claude's cost for these runs** (what Claude Code reported): Sonnet 0.19 $ a lab task, 0.37 $ a project, 0.28 $ a
@@ -330,8 +330,8 @@ people: it takes the whole card and most of the RAM, and a class would wait on i
 - **The projects:** 4/4 through Claude Code, every hidden case right. By LOL Vibe's agent 3/4, with three of the
   four runs cut at the 20-minute limit.
 - **Blender:** 32/32, 17 s a request.
-- **It passes what Glimmer passes, and takes six times as long:** 140 s a lab task against 24 s, 736 s a project
-  against 120 s. It produces about three times the tokens for the same task (22,000 against 8,000 on a lab task,
+- **It passes what Glimmer passes, and takes three to six times as long:** 140 s a lab task against 24 s, 736 s a
+  project against 120 s, 387 s a bug against 94 s, 400 s a feature against 129 s. It produces about three times the tokens for the same task (22,000 against 8,000 on a lab task,
   110,000 against 32,000 on a project, thinking included) and writes them at about half Glimmer's speed.
 - **The repo tier, through Claude Code:** the three bugs 3/3 (387 s a task) and the three features to a contract
   3/3 (400 s a task; Claude Opus 396 s, Claude Sonnet 166 s).
