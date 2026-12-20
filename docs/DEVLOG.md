@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (02:35–02:41, night) — Farm: Basalt's speed on the panel was read from the wrong counter
+
+Found while Claude Code ran through spark-59f9's farm (farm-v0.0.67, Basalt 0.8.0): `/lol/self` gave
+`perf.lastGenTokSec` **14362.1** beside `lastThroughputTokSec` 117. `perf.js` `basaltSample` divided the generated
+tokens by `basalt_time_per_output_token_seconds_sum`, read as a sum of per-token times, as vLLM's inter-token sum is.
+
+- **What the counters are** (Basalt v0.10.0 on the PRO 6000, read before and after replies): one non-streamed reply of
+  274 tokens adds **1** to the histogram's count and **0.0040 s** to its sum (the reply's mean seconds a token), and
+  1.107 s to `basalt_decode_seconds_total`. Four replies at once (2,148 tokens over 4.40 s of wall clock) add 4 and
+  0.0276 s to the histogram and **14.78 s** to the decode counter: 145 tok/s each, which is what they ran at. The old
+  division gives 77,740 tok/s there. BASALT_ENGINE_PLAN step 5 named the decode counter; the code took the histogram first.
+- **The fix:** `predSec` is `basalt_decode_seconds_total` alone; an engine without it gives no speed, not a wrong one.
+  The test's metrics text now carries both series as Basalt gives them (a histogram of a few milliseconds a reply)
+  and a window without the counter. Mutation: the old line back, the test fails (337 passed, 1 FAILED); with the fix
+  `node test/run.js` **338 passed**, exit 0 (this computer's Node; Electron's Node not run for this one line).
+- Not read: Basalt 0.8.0's own counters (its `/metrics` wants the farm's key, which a session does not read); the
+  Spark's panel number is the evidence for 0.8.0. `docs/context/farm.md` says which counter.
+
 ## 2026-12-19/20 (23:40–02:12, night) — The coding lab: the class models' harder tiers, the Sparks' second rounds, the report's draft
 
 The 02:00 cron asked for a session; it would be n° 40, a review. The owner's mandate of 20:15 holds for this night

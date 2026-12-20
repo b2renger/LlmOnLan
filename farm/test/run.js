@@ -2736,11 +2736,16 @@ test('Basalt\'s /metrics feed the load and the speeds as a vLLM\'s do, asked as 
     const perf = require('../src/perf');
     const http = require('http');
     const { makePerfSampler } = require('../src/commands/up');
-    const text = ({ gen = 1000, tpot = 10, run = 2, wait = 0 } = {}) => [
+    // As Basalt v0.10.0 answers (its counters read on the PRO 6000, 2026-12-20): decode_seconds_total is each stream's
+    // own time, summed; the time_per_output_token histogram takes ONE value a reply (its mean seconds a token), so it
+    // is no time to divide tokens by. The farm did, and showed 14,362 tok/s (spark-59f9's panel, farm-v0.0.67 on 0.8.0).
+    const text = ({ gen = 1000, decode = 10, replies = 5, run = 2, wait = 0 } = {}) => [
         '# HELP basalt_generation_tokens_total Number of generation tokens processed.',
         '# TYPE basalt_generation_tokens_total counter',
         `basalt_generation_tokens_total{model_name="assistant"} ${gen}`,
-        `basalt_time_per_output_token_seconds_sum{model_name="assistant"} ${tpot}`,
+        `basalt_decode_seconds_total{model_name="assistant"} ${decode}`,
+        `basalt_time_per_output_token_seconds_sum{model_name="assistant"} ${replies * 0.005}`,
+        `basalt_time_per_output_token_seconds_count{model_name="assistant"} ${replies}`,
         `basalt_requests_running{model_name="assistant"} ${run}`,
         `basalt_requests_waiting{model_name="assistant"} ${wait}`,
         'basalt_request_slots{model_name="assistant"} 48',
@@ -2772,10 +2777,14 @@ test('Basalt\'s /metrics feed the load and the speeds as a vLLM\'s do, asked as 
         assert.equal(health.perf.engine, 'basalt');
         assert.ok(/text\/plain/.test(accepts[0]), 'Prometheus text is asked for');
         t = 11000;
-        body = text({ gen: 3000, tpot: 20, run: 3, wait: 1 });
+        body = text({ gen: 3000, decode: 20, replies: 9, run: 3, wait: 1 });
         const p = await sampler.sample();
         assert.deepEqual([p.busySlots, p.queued, p.lastGenTokSec, p.lastThroughputTokSec], [3, 1, 200, 200],
-            "2,000 tokens over 10 s of each stream's own time (a person's speed), and over the 10 s window (everyone's)");
+            "2,000 tokens over 10 s of each stream's own time (a person's speed: never 2,000 over the histogram's 0.02 s), and over the 10 s window (everyone's)");
+        // An engine that gives no decode time gives no speed, not a wrong one.
+        t = 21000;
+        body = text({ gen: 5000, decode: 30, replies: 12 }).split('\n').filter((l) => !l.startsWith('basalt_decode_seconds_total')).join('\n');
+        assert.equal((await sampler.sample()).genTokSec, null, 'no decode seconds: this window has no speed');
     } finally { Date.now = realNow; fake.close(); }
 });
 

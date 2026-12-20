@@ -160,16 +160,18 @@ function vllmSample(m, ts) {
 
 // One Basalt sample in vllmSample's shape (BASALT_ENGINE_PLAN), from its Prometheus /metrics: Basalt answers JSON unless
 // asked `Accept: text/plain`, and names every series basalt_* (read from Basalt 0.8.0's own /metrics, 2026-12-16).
-// predSec is the per-token time summed over every stream (basalt_time_per_output_token_seconds_sum, as vLLM's
-// inter-token sum), so tok/s is a person's while generating; basalt_decode_seconds_total stands in when the histogram
-// is absent. null when the map is not Basalt's.
+// predSec is basalt_decode_seconds_total: each stream's own generating time, summed over the streams, so tok/s is a
+// person's while generating (four replies at once over 4.4 s add 14.8 s to it: Basalt v0.10.0, 2026-12-20). NOT
+// basalt_time_per_output_token_seconds_sum: that histogram takes one value a reply (the reply's mean seconds a token),
+// so tokens over it read 14,362 tok/s on a Spark's panel (farm-v0.0.67, Basalt 0.8.0). Without the counter: no speed.
+// null when the map is not Basalt's.
 function basaltSample(m, ts) {
     if (!m || !Object.keys(m).some((k) => k.startsWith('basalt_'))) return null;
     return {
         ts,
         basalt: true,
         predTok: vSum(m, 'basalt_generation_tokens_total'),
-        predSec: vSum(m, 'basalt_time_per_output_token_seconds_sum', 'basalt_decode_seconds_total'),
+        predSec: vSum(m, 'basalt_decode_seconds_total'),
         promptTok: vSum(m, 'basalt_prompt_tokens_total'),
         promptSec: vSum(m, 'basalt_prompt_seconds_total'),
         cachedTok: vSum(m, 'basalt_prefix_cache_hit_tokens_total'),
