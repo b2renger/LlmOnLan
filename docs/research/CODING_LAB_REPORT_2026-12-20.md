@@ -1,0 +1,225 @@
+# The coding lab: three machines, four local models, and Claude beside them
+
+**Status: draft, 2026-12-20 02:09.** The measurements still running are marked *(running)*; this line goes when the
+last one is in. Plan: [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) (the owner, 2026-12-19 20:15). Raw results:
+`docs/spike/results/s0219-*`. How each number was taken: [RESULTS](../spike/RESULTS.md) ▸ *The coding lab*.
+
+The question (the owner, 2026-12-19): *"I am looking to run a near frontier model for local coding … to compare to
+claude. But I also need to keep the possibility to serve smaller models to people for basic research and coding."* For
+a design school: *"small groups of users or a class of 30 at least … AI assisted coding in specifics domain. We also
+like tool calling and blender mcp."*
+
+## TL;DR
+
+1. **A class of 30 is served by the RTX PRO 6000 alone, with any of the three class models.** Qwen4-35B-A3B is twice
+   as fast as the others: 32 people writing at once get 49 tokens a second each, 64 get 26. Muse Glimmer 1.5 gives 32
+   people 24 each, Mistral 5 Nano 22 each. All three read pictures, answer in French and call tools.
+2. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
+   two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
+   code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), on
+   the PRO 6000, at no cost a task.
+3. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
+   wrote in a day (51 and 58 of 59 runs on the three harder tiers). The bench shows where the local models stop; it
+   cannot show how far above them Claude goes on long work in a large code base.
+4. **The tool counts as much as the model.** LOL Vibe's agent cannot run the code it writes. The same model, on the
+   same tasks, through Claude Code pointed at our own server: Glimmer 15/18 → 18/18, Nano 17/18 → 18/18, Qwen4
+   14/18 → 17/18, and Qwen4's projects 1/6 → 5/6. A proposal follows from it: [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md).
+5. **Blender through MCP works with all three**, on the chain the client ships (Blender Lab's server, the add-on, a
+   real Blender 5.1): 46 to 48 of 48 requests done and checked in Blender, Qwen4 in 2 s a request.
+6. **A Spark is a group's machine, not a class's.** With Qwen4 one Spark serves 8 people by the class rule (16 once
+   a session is under way); with Nano or Glimmer, 2 to 4. Keep the two apart: no model here gains from linking them.
+7. **DeepSeek-V4.1-Flash on the PRO 6000:** *(running; its 260 GB pack finishes downloading about 03:30)*.
+8. **What we would set up:** the PRO 6000 on Qwen4 for classes, as today; Glimmer 1.5 as the coding model, on the PRO
+   6000 during lab hours or on one Spark for one or two people; the other Spark on Qwen4 for a group. Three decisions
+   are the owner's: Glimmer's usage policy (*"not intended for individuals under the age of 18"*), whether LOL Vibe's
+   agent may run code, and DeepSeek's place *(after its numbers)*.
+
+## 1. What was measured
+
+Four models, each served by Basalt v0.10.0 (the first release that runs all four), reached directly on the machine,
+the machine's farm closed or idle:
+
+| Model | Pack | Licence | Where |
+|---|---|---|---|
+| Qwen4-35B-A3B | MXFP8, 62 GB (PRO 6000); NVFP4 (Spark) | Apache-2.0 | PRO 6000, spark-2cb5 |
+| Mistral 5 Nano (preview) | MXFP4, 59 GB | see [MISTRAL5_PLAN](../plans/MISTRAL5_PLAN.md) | PRO 6000, spark-2cb5 |
+| Muse Glimmer 1.5 30B | NVFP4, 19 GB | Apache-2.0, with a usage policy | PRO 6000, spark-59f9 |
+| DeepSeek-V4.1-Flash-1214 | UD-IQ1_M, 260 GB | MIT | PRO 6000 *(running)* |
+
+Nano and Glimmer were also run on llama.cpp b13507 with Unsloth's GGUFs, the engine a farm already manages (§6).
+
+The measures, the same scripts for every model:
+
+- **The class:** the gate's 28 checks at low and high reasoning effort; speed with 1 to 64 people at once on prompts
+  of about 4,000 tokens; French answers, one tool call, two pictures, a 55,000-token text.
+- **The coding agent** (`docs/spike/ide`): five tasks × 9, and 21 design tasks once each (a page from a picture,
+  three.js scenes, shaders, slides and a poster in French and English, boxes for the Computer, an Arduino, an ESP32).
+- **New, the Blender bench** (`docs/spike/blender`): 16 requests in French and English, driven through Blender Lab's
+  MCP server into a real Blender, each checked in Blender.
+- **New, three harder tiers** (`docs/spike/ide/LAB_TIER.md`), each with hidden tests:
+  the **lab tier** (six tasks from a design school's code: an SVG path's bounds, OKLCH colours, pen-plotter G-code, a
+  MIDI parser, a tween library's bugs, a splitting simulation); the **project tier** (a turtle-graphics language and a
+  spreadsheet engine, each from a written specification, graded on 56 and 40 hidden cases); the **repo tier** (three
+  bugs taken from this repository's own history, the fix's test hidden).
+- **Two tools on those tiers:** LOL Vibe's agent as the client ships it (it reads, writes and edits files; it cannot
+  run them), and Claude Code headless (it runs `node`), on Claude Sonnet, on Claude Opus, and on the local model
+  through Basalt's Anthropic-compatible port.
+
+## 2. The class: 30 people at once
+
+The class rule: the first word within 5 s for 95 % of people, and 15 tokens a second for 90 %. The bench reports it
+twice: **from a cold start** (the whole class presses Enter in the same second on a new 4,000-token prompt) and
+**under way** (people write at their own pace, the later rounds).
+
+**RTX PRO 6000, Basalt v0.10.0, 64 seats** (tokens a second for each person; first word p95 cold / under way):
+
+| | alone | 16 at once | 32 at once | 48 | 64 | People by the rule: cold / under way |
+|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B | 458 | 69 | **49** (5.1 s / 1.2 s) | 34 | 26 | 16 / **64** |
+| Muse Glimmer 1.5 | 224 | 41 | **24** (11.1 s / 1.6 s) | 16 | 12 | 16 / **48** |
+| Mistral 5 Nano (32 seats) | 250 | 40 | **22** (7.9 s / 2.0 s) | | | 16 / **32** |
+| Mistral 5 Nano (64 seats) | 155 | 38 | 21 (8.2 s / 1.3 s) | 15 | 9 | 16 / 32 |
+
+- Qwen4 misses "32 from a cold start" by 0.06 s on the first word, and passes everything else up to 64: it is the
+  model for a full room. The whole card gives 1,536 tokens a second with 64 people.
+- Glimmer and Nano serve a class of 30 once it is under way, at half Qwen4's speed. A room where everyone sends the
+  same long prompt in the same second waits 8 to 11 s for the first word.
+- Nano pays for seats it cannot fill: with 64 seats one person alone gets 155 tokens a second, with 32 seats 250,
+  and 48 people fail the rule either way. Give it 32.
+
+**What each one answers** (PRO 6000):
+
+| | The gate's 28 (low / high effort) | Five tasks × 9 | 21 design tasks | French (5 answers) | 55,000-token text (20 questions) |
+|---|---|---|---|---|---|
+| Qwen4-35B-A3B | 28 / 27 | 45/45, 7.9 s | 20/21 | French, 1–7 s | 20 |
+| Muse Glimmer 1.5 | 28 / 28 | 45/45, 10.3 s | 21/21 | French, 1–4 s | 20 |
+| Mistral 5 Nano | 28 / 28 | 44/45, 12.5 s | 20/21 | French, 1–6 s | 18 |
+
+All three made the tool call asked for, and read the two test pictures.
+
+## 3. The lab: coding, against Claude
+
+Passes of all runs, and the median time for a task. *LOL Vibe* is our agent (no way to run code); *Claude Code* is
+Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local models.
+
+| Model, tool | Lab tier (6 tasks × 3) | Project tier (2 × 3; share of the hidden cases) | Repo tier (3 bugs) |
+|---|---|---|---|
+| Claude Opus, Claude Code | 18/18, 87 s | 6/6 (100 %, 100 %), 308 s | 9/9, 165 s |
+| Claude Sonnet, Claude Code | 18/18, 30 s | 5/6 (100 %, 98 %), 128 s | 9/9, 122 s |
+| Muse Glimmer 1.5, Claude Code | **18/18, 24 s** | **6/6 (100 %, 100 %), 120 s** | *(running)* |
+| Muse Glimmer 1.5, LOL Vibe | 15/18, 26 s | 6/6 (100 %, 100 %), 167 s | *(running)* |
+| Mistral 5 Nano, Claude Code | 18/18, 60 s | *(running)* | *(running)* |
+| Mistral 5 Nano, LOL Vibe | 17/18, 66 s | *(running)* | *(running)* |
+| Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* |
+| Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* |
+| DeepSeek-V4.1-Flash | *(running)* | *(running)* | *(running)* |
+
+What the table says:
+
+- **Glimmer 1.5 with a tool that runs code matches Claude Sonnet on every tier measured so far, as fast or faster.**
+  It runs on one card that also serves a class.
+- **The losses of LOL Vibe's agent are the kind a test run catches:** Glimmer's three failures are one task (OKLCH)
+  with slightly wrong constants, three times; Qwen4's spreadsheet engine returned `undefined` for every cell in one
+  run, and one of its answers looped for ever. Through Claude Code the same models ran their code, saw it, and fixed
+  it. The two arms differ by the whole tool, not only by the shell, so this is evidence, not proof.
+- **Qwen4 is the weakest coder of the three** (the project tier separates them), and the fastest. It stays the class
+  model; it is not the lab's.
+- **Claude's cost for these runs** (what Claude Code reported): Sonnet 0.19 $ a lab task, 0.37 $ a project, 0.28 $ a
+  repo bug; Opus 0.71 $, 1.39 $ and 1.33 $. All the Claude runs of this report: 72.99 $ (Sonnet 12.11 $, Opus
+  60.88 $). As arithmetic, not a measurement: 30 students × 20 tasks of this size is about 150 $ a session on Sonnet
+  and 600 $ on Opus at these prices; a subscription changes the sum.
+- **On the 26 everyday tasks** (the five and the 21 design tasks, with LOL Vibe's skills): Claude Opus 25/26, Claude
+  Sonnet 23/26; through LOL Vibe's agent, Glimmer 26/26 once (45/45 on the five), Qwen4 25/26, Nano 24–25/26. These
+  tasks are tuned to our agent and its skills; they show that none of the local three is behind on a design
+  student's ordinary requests.
+
+**The limit of this comparison.** Each task is one to four files and a few minutes of work. Claude passes nearly all
+of them, so the bench has no room above the local models. What it does not measure: hours of autonomous work, a code
+base of hundreds of files, a vague request, a review of someone else's code, a language other than JavaScript and
+Python. A lab that wants to know where Claude is still ahead needs tasks of that size; the repo tier is the first
+step (real bugs, real tests) and can grow from this repository's history.
+
+## 4. Blender and tool calling
+
+The Blender bench runs the chain a person uses: the model receives the MCP server's tools, calls them, the add-on
+executes in Blender, and a script in Blender checks the scene (16 requests: objects, materials, modifiers, a camera
+and lights, an animation, an armature, a driver, a scatter with geometry nodes, a render setting).
+
+| | PRO 6000, headless (16 × 3) | PRO 6000, in an open Blender with pictures (16) | A Spark, headless (16 × 2) |
+|---|---|---|---|
+| Qwen4-35B-A3B | 46/48, 2.3 s a request | 16/16, 2.4 s | 32/32, 7.6 s |
+| Mistral 5 Nano | 48/48, 5.6 s | 16/16, 8.1 s | 32/32, 26 s |
+| Muse Glimmer 1.5 | 47/48, 6.5 s | 15/16, 5.6 s | 31/32, 34 s |
+| DeepSeek-V4.1-Flash | *(running)* | | |
+
+- Every model did the work through tool calls, with no malformed call that stopped a run. A failed call (a Python
+  error in Blender) was read and corrected in the same request: 2 to 7 of those a pass.
+- The three misses are three different requests (a spiral staircase, a black render background, the geometry-nodes
+  scatter): no request defeats a model every time.
+- The bench does not judge how the result looks, only that the scene holds what was asked.
+
+## 5. The machines
+
+**One Spark** (Basalt v0.10.0, 16 seats; tokens a second each):
+
+| | alone | 4 | 8 | 16 | People by the rule: cold / under way | Five tasks × 9 | Lab tier, LOL Vibe / Claude Code |
+|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B | 105 | 52 | 32 | 20 | **8 / 16** | 42/45, 23 s | *(running)* |
+| Mistral 5 Nano | 45 | 23 | 15 | 9 | 2 / 4 | 42/45, 52 s | 6/6, 427 s / 6/6, 344 s |
+| Muse Glimmer 1.5 (beside the farm's loaded Qwen4) | 37 | 19 | 13 | 7 | 2 / 2 | 45/45, 41 s | 6/6, 135 s / 6/6, 166 s |
+
+- **Qwen4 on a Spark serves a group of 8** (16 under way, at 20 tokens a second each). Two Sparks: 16 to 32 people
+  while the PRO 6000 does something else.
+- **Glimmer on a Spark is a seat for one or two coders**: the same answers as on the PRO 6000 (lab tier 6/6 by both
+  tools), five to six times slower (135 s a task against 26 s).
+- **Two models on one Spark need their memory bounded.** Glimmer beside the farm's Qwen4 first failed every picture
+  ("no device memory for the image encoder"): its cache had taken the free memory. With 4 seats of 131,072 tokens it
+  read both pictures and passed five of the six picture tasks. The farm's own Qwen4 answered as before, throughout.
+
+**Linking the two Sparks** was not measured, and nothing here asks for it: each of the three class models fits in
+one Spark with room to spare; DeepSeek's 260 GB pack does not fit in two (2 × 128 GB, shared with the systems);
+Basalt does not span machines; and NVIDIA's pages name a 200 Gb/s Ethernet link between two units, not NVLink
+([TOOL_UPDATES 2026-12-19](TOOL_UPDATES_2026-12-19.md)). Apart, they are two rooms, or one room and a spare.
+
+**The PRO 6000 between the class and the lab** is the open design (the plan's step 6): the three class models load in
+15 to 75 s, so the operator can already change model between a class and a lab session from the panel. What is
+missing is the farm's own entry for Glimmer and Nano on Basalt (the farm's setup knows Qwen4's pack only).
+
+## 6. The engines
+
+Same model, same card, Basalt v0.10.0 against llama.cpp b13507 with Unsloth's `UD-Q4_K_XL` GGUF (tokens a second
+each):
+
+| | alone | 16 at once | People by the rule: cold / under way | Five tasks × 9 |
+|---|---|---|---|---|
+| Nano, Basalt (16 seats) | 249 | 38 | 16 / 16 | 44/45, 12.5 s |
+| Nano, llama.cpp | 145 | 21 | 4 / 16 | 44/45, 20.3 s |
+| Glimmer, Basalt (64 seats) | 224 | 41 | 16 / 48 | 45/45, 10.3 s |
+| Glimmer, llama.cpp | 84 (133 with its DFlash 2 drafter) | 21 | 4 / 16 | 44/45, 26.6 s |
+
+Basalt is 1.7 to 2.7 times faster and holds three times the people; llama.cpp still serves a group of 16 under way.
+Basalt runs on Blackwell cards only (the PRO 6000, the Sparks) and is one author's project, released the day of
+these runs: what that means for a farm is in [BASALT_2026-12-16](BASALT_2026-12-16.md). Nano's MTP drafter slowed
+llama.cpp (69 tokens a second alone): leave it off there.
+
+## 7. DeepSeek-V4.1-Flash on the PRO 6000
+
+*(running: the pack is 260 GB for a 96 GB card and 125 GB of RAM, so part of it is read from the NVMe disk as it
+runs. This section gets its load time, its speed for 1, 2 and 4 people, the gate, French, and its line in §3 and §4.)*
+
+## 8. What was not measured
+
+- **Through a farm.** Every number is the engine reached directly. A farm adds LiteLLM and the seat gate; night
+  n° 35 measured that path for Qwen4 (48 seats). Claude Code through a farm's gate was not tried.
+- **Real people.** The class figures are a script's 4,000-token prompts, not a room.
+- **Glimmer and Nano at the seat count a farm would give them**, and Glimmer alone on a Spark (it ran beside the
+  farm's loaded Qwen4).
+- **The project and repo tiers on a Spark** (hours at a Spark's speed).
+- **How a result looks** (a Blender scene, a web page): the checks read structure.
+- **What Anthropic's terms say about Claude Code on another model.** We used it as a measuring tool; a lab that
+  wants it daily should read them, or use an open tool with the same loop.
+- **Two Sparks linked**, and any model split across machines.
+
+## 9. Questions for the owner
+
+*(written at the end of the run, with the DeepSeek numbers.)*
