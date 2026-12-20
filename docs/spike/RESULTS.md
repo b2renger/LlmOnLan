@@ -3097,3 +3097,14 @@ window tools).
   31.7 GB; the coders 197, 263, 260 and 248 s (alone: 120 s), all four at 100 %. The class's rounds overlap only the
   first 19 and 40 s of the coding runs: the chat figures are under coding load, the coders' times mostly are not
   under chat load.
+- **The same with a class that keeps writing** (`--rounds 20`; `…-with4coding-long…`, `…__cc-with28chatting-long.jsonl`),
+  Glimmer, 64 slots: 560 requests in 368 s, 0 errors, decode median 23.0 and p10 22.1 tok/s, first word p95 1.69 s
+  over all rounds (the first 10.5 s, the later ones 1.24 s), 618 tok/s in all, 32.4 GB; the coders 487, 471, 470 and
+  522 s, all four at 100 %. The class wrote from 20 s after the coders' start to about 100 s before their end.
+- **Two engines on the one card** (`s0219-qwen4-class-glimmer-coders-basalt0100-pro6000…`, tag `two`). Glimmer first
+  (port 18314, 4 slots × 131,072, `--kv int8`, reserve 4,096 MiB: 20.4 GB), then Qwen4 (port 18311, 32 slots ×
+  262,144, `--kv int8 --ple-io ram`, **reserve 16,384 MiB**: 57.9 GB with both loaded, 66.6 GB at the peak). 28
+  sessions on Qwen4 for 30 rounds (840 requests in 523 s, 0 errors): decode median 17.7 and p10 16.0 tok/s, first
+  word p95 2.17 s (the first round 10.5 s, later 1.71 s), 514 tok/s in all, the card at 98 %; meanwhile four
+  `cc-run.js` runs on Glimmer: 406, 479, 406 and 459 s, all four at 100 %. Windows has no shared GPU context for two
+  processes here: they take turns.

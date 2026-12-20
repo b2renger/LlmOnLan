@@ -113,6 +113,7 @@ moment its answer ends.
 | Qwen4-35B-A3B, the class writing for 19 s | 52 / 38 | 4.6 s / 1.2 s | passed, both ways | 2/4 (97 %, 100 %), 380 to 629 s (228 s) |
 | Muse Glimmer 1.5, the class writing for 40 s | 25 / 23 | 10.1 s / 1.6 s | passed under way | 4/4 (100 %, 100 %), 197 to 263 s (120 s) |
 | Muse Glimmer 1.5, the class writing for 6 minutes (560 requests) | 23 / 22 | 10.5 s / 1.2 s | passed under way | 4/4 (100 %, 100 %), 470 to 522 s (120 s) |
+| **Two engines on the card:** Qwen4 for the class, Glimmer for the coders, the class writing for 9 minutes (840 requests) | 18 / 16 | 10.5 s / 1.7 s | passed under way, by one token a second | 4/4 (100 %, 100 %), 406 to 479 s (120 s) |
 
 - **For the engine a coder is one more seat.** The class of 28 got what 32 plain chat sessions get (49 tokens a second
   each on Qwen4, 24 on Glimmer): four people coding cost the class nothing it can see, for 40 seconds or for six
@@ -123,6 +124,12 @@ moment its answer ends.
   Qwen4). Every project still came out right.
 - **The same split as everywhere in this report:** Qwen4 serves the class twice as fast and codes less well (its two
   turtle languages missed one and two of the 56 hidden programs); Glimmer's eight projects are all right.
+- **Two engines on the one card work, and are worse than one.** Qwen4 (32 seats) and Glimmer (4 seats) load together
+  in 40 s and hold 67 GB of the 96 at their fullest; no request failed and every project came out right. But the
+  class on Qwen4 got 18 tokens a second each, a third of what Qwen4 gives it when the coders are on Qwen4 too, and
+  less than Glimmer alone gives the same class with the same coders (23). The coders gained a minute in eight. The
+  card runs one engine's batch well and takes turns between two. So: one model on the card at a time, and the second
+  model on another machine.
 - **Read it as a ceiling on the load:** 28 sessions that each send a new 4,000-token prompt the instant the last
   answer ends are a harder class than a real one, where people read and type. Qwen4's class wrote for 19 s only.
 
