@@ -205,7 +205,7 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 | Qwen4-35B-A3B on spark-59f9 (a second copy beside the farm's own), Claude Code | 2/2 (100 %, 100 %), 766 s | | |
 | Qwen4-35B-A3B on spark-59f9, LOL Vibe | 1/2 (100 %, 98 %), 1,047 s | | 1/3, 1,016 s |
 | Mistral 5 Nano on spark-2cb5, Claude Code | | 3/3, 395 s | 3/3, 1,196 s |
-| Mistral 5 Nano on spark-2cb5, LOL Vibe | | *(running)* | 0/3, each cut at the 20-minute limit |
+| Mistral 5 Nano on spark-2cb5, LOL Vibe | | 3/3, 243 s | 0/3, each cut at the 20-minute limit |
 
 - **Glimmer on a Spark passed everything Claude passed on these three tiers, by both tools**, at 6 to 17 minutes a
   task: slow, and right. It did so beside the farm's own loaded Qwen4.
@@ -213,9 +213,11 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
   of eight repo runs**, each time by thinking past its limit before a large write (32,768 tokens in one step, the
   habit night n° 34 measured), and one project by one hidden case of 40.
 - **Nano with a tool that runs code passed all six repo tasks too**, the slowest of the three (20 minutes a feature;
-  one run was cut at the 25-minute limit with files that pass).
+  one run was cut at the 25-minute limit with files that pass). By LOL Vibe's agent it fixed the three bugs and
+  finished none of the three features inside 20 minutes: at a Spark's speed the limit decides, not the model.
 - **Three runs are void**: our bench stopped each after one second, a fault of the bench that follows a task cut at
-  the 20-minute limit (fixed at 05:48, `LAB_TIER.md` has its check). They are not counted.
+  the 20-minute limit (fixed at 05:48, `LAB_TIER.md` has its check). They are not counted; Nano's two ran again
+  and passed, Qwen4's three contract tasks ran again on the other Spark.
 
 **Linking the two Sparks** was not measured, and nothing here asks for it: each of the three class models fits in
 one Spark with room to spare; DeepSeek's 260 GB pack does not fit in two (2 × 128 GB, shared with the systems);
