@@ -29,7 +29,8 @@ like tool calling and blender mcp."*
    real Blender 5.1): 46 to 48 of 48 requests done and checked in Blender, Qwen4 in 2 s a request.
 6. **A Spark is a group's machine, not a class's.** With Qwen4 one Spark serves 8 people by the class rule (16 once
    a session is under way); with Nano or Glimmer, 2 to 4. Keep the two apart: no model here gains from linking them.
-7. **DeepSeek-V4.1-Flash on the PRO 6000:** *(running; its 260 GB pack finishes downloading about 03:30)*.
+7. **DeepSeek-V4.1-Flash runs on the PRO 6000, and fast:** 120 tokens a second for one person, 34 each for four,
+   from a 260 GB pack on a 96 GB card. It answers the class checks like the others. Its coding tiers: *(running)*.
 8. **What we would set up:** the PRO 6000 on Qwen4 for classes, as today; Glimmer 1.5 as the coding model, on the PRO
    6000 during lab hours or on one Spark for one or two people; the other Spark on Qwen4 for a group. Three decisions
    are the owner's: Glimmer's usage policy (*"not intended for individuals under the age of 18"*), whether LOL Vibe's
@@ -220,8 +221,23 @@ llama.cpp (69 tokens a second alone): leave it off there.
 
 ## 7. DeepSeek-V4.1-Flash on the PRO 6000
 
-*(running: the pack is 260 GB for a 96 GB card and 125 GB of RAM, so part of it is read from the NVMe disk as it
-runs. This section gets its load time, its speed for 1, 2 and 4 people, the gate, French, and its line in §3 and §4.)*
+A model of 510 GB in its makers' files, here in Basalt's `UD-IQ1_M` pack: 260 GB on an NVMe disk, for a card of
+96 GB and 125 GB of RAM. Basalt loaded it in **65 s**: 132 GiB in memory (the card full, 61 GB of RAM), the rest left
+on the disk and fetched when a request needs it, which was about 3 % of the time in these runs.
+
+| | |
+|---|---|
+| One person | **120 tokens a second**; the first word after 2.9 s on a 4,000-token prompt (it reads slowly: the three class models start in 0.2 to 0.4 s) |
+| Two at once | 56 each |
+| Four at once (the 4 seats given) | 34 each; the first word after 10.3 s when all four send together, 2.8 s once under way |
+| The gate's 28 | 28 at low effort (90 s), 27 at high (101 s) |
+| French, five answers | 5 clean; the tool call right |
+| A 55,000-token text, 20 questions | 20 |
+| Pictures | both test pictures read |
+
+So it answers like a class model and writes faster than Nano or Glimmer for one person, on a pack at one to two bits
+a weight. It is a lab's model, for two to four people: it takes the whole card and most of the RAM, and a class
+would wait on its slow reading. Its coding tiers and Blender: *(running)*.
 
 ## 8. What was not measured
 
