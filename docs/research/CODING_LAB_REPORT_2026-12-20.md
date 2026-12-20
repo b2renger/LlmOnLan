@@ -105,22 +105,26 @@ Ollama (night n° 34): in a long French answer, a word comes out in Chinese (*"6
 and Glimmer did not do it in these five answers; five answers do not make a rate.
 
 **A class chatting while four people code**, on the one card (PRO 6000, 64 seats): four Claude Code runs start the
-two projects on the local model, and 20 s later 28 chat sessions send their 4,000-token prompts, twice.
+two projects on the local model, and 20 s later 28 chat sessions send their 4,000-token prompts, each a new one the
+moment its answer ends.
 
 | | The class of 28: tokens a second each (median / slowest tenth) | First word p95: all at once / under way | The class rule | The four coders: passes, time (one coder alone) |
 |---|---|---|---|---|
-| Qwen4-35B-A3B | 52 / 38 | 4.6 s / 1.2 s | passed, both ways | 2/4 (97 %, 100 %), 380 to 629 s (228 s) |
-| Muse Glimmer 1.5 | 25 / 23 | 10.1 s / 1.6 s | passed under way | 4/4 (100 %, 100 %), 197 to 263 s (120 s) |
+| Qwen4-35B-A3B, the class writing for 19 s | 52 / 38 | 4.6 s / 1.2 s | passed, both ways | 2/4 (97 %, 100 %), 380 to 629 s (228 s) |
+| Muse Glimmer 1.5, the class writing for 40 s | 25 / 23 | 10.1 s / 1.6 s | passed under way | 4/4 (100 %, 100 %), 197 to 263 s (120 s) |
+| Muse Glimmer 1.5, the class writing for 6 minutes (560 requests) | 23 / 22 | 10.5 s / 1.2 s | passed under way | 4/4 (100 %, 100 %), 470 to 522 s (120 s) |
 
 - **For the engine a coder is one more seat.** The class of 28 got what 32 plain chat sessions get (49 tokens a second
-  each on Qwen4, 24 on Glimmer): four people coding cost the class nothing it can see.
-- **The coders take about twice their time**, and most of that is the four of them sharing the card with each other
-  (four streams get 177 tokens a second each on Qwen4 against 458 alone, 106 against 224 on Glimmer).
+  each on Qwen4, 24 on Glimmer): four people coding cost the class nothing it can see, for 40 seconds or for six
+  minutes.
+- **The coders pay.** With a class that never pauses, a project takes each of four coders 8 minutes where one coder
+  alone takes 2; with a class that writes for 40 seconds, 4 minutes. Half of that is the four of them sharing the
+  card with each other (four streams get 106 tokens a second each on Glimmer against 224 alone, 177 against 458 on
+  Qwen4). Every project still came out right.
 - **The same split as everywhere in this report:** Qwen4 serves the class twice as fast and codes less well (its two
-  turtle languages missed one and two of the 56 hidden programs); Glimmer's four projects are all right.
-- **The limit of this test:** the class's two rounds lasted 19 s on Qwen4 and 40 s on Glimmer, inside coding runs of 3
-  to 10 minutes. It says what a class gets while four people code. It does not say what the coders lose under a class
-  that writes for an hour.
+  turtle languages missed one and two of the 56 hidden programs); Glimmer's eight projects are all right.
+- **Read it as a ceiling on the load:** 28 sessions that each send a new 4,000-token prompt the instant the last
+  answer ends are a harder class than a real one, where people read and type. Qwen4's class wrote for 19 s only.
 
 ## 3. The lab: coding, against Claude
 
@@ -138,7 +142,7 @@ on the Sparks for the three class models (§5), on the PRO 6000 for DeepSeek and
 | Mistral 5 Nano, LOL Vibe | 17/18, 66 s | 5/6 (100 %, 99 %), 984 s | on a Spark: §5 | on a Spark: §5 |
 | Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | on a Spark: §5 | on a Spark: §5 |
 | Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | on a Spark: §5 | on a Spark: §5 |
-| DeepSeek-V4.1-Flash, Claude Code | 18/18, 140 s | 4/4 (2 × 2; 100 %, 100 %), 736 s | 3/3 (once each), 387 s | *(running)* |
+| DeepSeek-V4.1-Flash, Claude Code | 18/18, 140 s | 4/4 (2 × 2; 100 %, 100 %), 736 s | 3/3 (once each), 387 s | 3/3 (once each), 400 s |
 | DeepSeek-V4.1-Flash, LOL Vibe | **12/12** (6 × 2), 144 s | 3/4 (2 × 2; 100 %, 65 %), 1,201 s | | |
 
 What the table says:
@@ -298,7 +302,8 @@ people: it takes the whole card and most of the RAM, and a class would wait on i
 - **It passes what Glimmer passes, and takes six times as long:** 140 s a lab task against 24 s, 736 s a project
   against 120 s. It produces about three times the tokens for the same task (22,000 against 8,000 on a lab task,
   110,000 against 32,000 on a project, thinking included) and writes them at about half Glimmer's speed.
-- **The repo tier:** *(running)*.
+- **The repo tier, through Claude Code:** the three bugs 3/3 (387 s a task) and the three features to a contract
+  3/3 (400 s a task; Claude Opus 396 s, Claude Sonnet 166 s). Not run by LOL Vibe's agent: the morning's hours.
 
 ## 8. What was not measured
 
