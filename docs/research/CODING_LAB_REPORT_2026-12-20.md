@@ -119,7 +119,7 @@ Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local 
 | Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* | *(running)* |
 | Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* | *(running)* |
 | DeepSeek-V4.1-Flash, Claude Code | 18/18, 140 s | *(running)* | *(running)* | *(running)* |
-| DeepSeek-V4.1-Flash, LOL Vibe | *(running)* | *(running)* | *(running)* | |
+| DeepSeek-V4.1-Flash, LOL Vibe | **12/12** (6 × 2), 144 s | *(running)* | *(running)* | |
 
 What the table says:
 
@@ -167,7 +167,7 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 | Qwen4-35B-A3B | 46/48, 2.3 s a request | 16/16, 2.4 s | 32/32, 7.6 s |
 | Mistral 5 Nano | 48/48, 5.6 s | 16/16, 8.1 s | 32/32, 26 s |
 | Muse Glimmer 1.5 | 47/48, 6.5 s | 15/16, 5.6 s | 31/32, 34 s |
-| DeepSeek-V4.1-Flash (16 × 2) | 32/32, 18 s a request | | |
+| DeepSeek-V4.1-Flash (16 × 2) | 32/32, 17 s a request | | |
 
 - Every model did the work through tool calls, with no malformed call that stopped a run. A failed call (a Python
   error in Blender) was read and corrected in the same request: 2 to 7 of those a pass.
@@ -202,14 +202,20 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 | Muse Glimmer 1.5 on spark-59f9, LOL Vibe | 2/2 (100 %, 100 %), 1,019 s | 3/3, 520 s | 3/3, 642 s |
 | Qwen4-35B-A3B on spark-2cb5, Claude Code | | 3/3, 405 s | 3/3, 859 s |
 | Qwen4-35B-A3B on spark-2cb5, LOL Vibe | | 2/3, 540 s | 1 of 2 (the third run is void) |
-| Mistral 5 Nano on spark-2cb5 | | *(running)* | *(running)* |
+| Qwen4-35B-A3B on spark-59f9 (a second copy beside the farm's own), Claude Code | 2/2 (100 %, 100 %), 766 s | | |
+| Qwen4-35B-A3B on spark-59f9, LOL Vibe | 1/2 (100 %, 98 %), 1,047 s | | 1/3, 1,016 s |
+| Mistral 5 Nano on spark-2cb5, Claude Code | | 3/3, 395 s | 3/3, 1,196 s |
+| Mistral 5 Nano on spark-2cb5, LOL Vibe | | *(running)* | *(running)* |
 
 - **Glimmer on a Spark passed everything Claude passed on these three tiers, by both tools**, at 6 to 17 minutes a
   task: slow, and right. It did so beside the farm's own loaded Qwen4.
-- **Qwen4 with a tool that runs code passed all six repo tasks; with LOL Vibe's agent it lost two** by thinking past
-  its limit before a large write (32,768 tokens in one step, the habit night n° 34 measured). One of its runs is void:
-  our bench stopped it after one second, a fault of the bench that follows a task cut at the 20-minute limit (seen
-  once in 1,186 agent runs; fixed at 05:48, `LAB_TIER.md` has its check).
+- **Qwen4 with a tool that runs code passed all six repo tasks and both projects; with LOL Vibe's agent it lost four
+  of eight repo runs**, each time by thinking past its limit before a large write (32,768 tokens in one step, the
+  habit night n° 34 measured), and one project by one hidden case of 40.
+- **Nano with a tool that runs code passed all six repo tasks too**, the slowest of the three (20 minutes a feature;
+  one run was cut at the 25-minute limit with files that pass).
+- **Three runs are void**: our bench stopped each after one second, a fault of the bench that follows a task cut at
+  the 20-minute limit (fixed at 05:48, `LAB_TIER.md` has its check). They are not counted.
 
 **Linking the two Sparks** was not measured, and nothing here asks for it: each of the three class models fits in
 one Spark with room to spare; DeepSeek's 260 GB pack does not fit in two (2 × 128 GB, shared with the systems);

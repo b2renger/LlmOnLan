@@ -30,7 +30,7 @@ commit so the history records that a feature was tested + documented before it w
   from the NVMe disk; the card's expert cache answered about 97 % of the look-ups. One person **120 tok/s** (first
   word 2.9 s on 4,000 tokens), two 56 each, four **34 each** (10.3 s to the first word from a cold start, 2.8 s
   under way). The gate's 28: **28** at low effort (90 s), 27 at high (101 s). French 5 clean, the tool call right,
-  both pictures read, the 55,000-token text 20/20. Blender **32/32**, 18 s a request (201 tool calls, 17 failed and
+  both pictures read, the 55,000-token text 20/20. Blender **32/32**, 17 s a request (201 tool calls, 17 failed and
   corrected). The card while it works: 92.3 GB, 530 W. Its coding tiers follow.
 - **Nano with 32 slots on the PRO 6000** (queue 4, done 04:16): the project tier 5/6 by LOL Vibe's agent (984 s a
   task: one run cut at the 20-minute limit at 97.5 % of the hidden cases) and 5/6 by Claude Code on Nano (374 s).

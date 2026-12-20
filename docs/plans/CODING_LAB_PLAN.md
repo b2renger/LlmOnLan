@@ -83,6 +83,14 @@ for a Spark), the machine's farm closed or idle:
    people, clients are told). A design after the owner's read of the report.
 7. **Proposed: a farm entry for each model that earns it** (Basalt's setup knows one pack, Qwen4's; Nano and Glimmer
    need theirs, and Nano needs the farm not to pass `--ple-io`). After the owner's choice of models.
+8. **Proposed (2026-12-20): a tier with room above the local models.** Claude passes nearly every task of the four
+   tiers, and so does Glimmer through a tool that runs code: the bench shows where a local model stops, not how far
+   Claude goes beyond. The next tier is larger work taken from this repository's own history, each a real commit with
+   the tests it added, the contract written from its docs. Candidates, by what each added under `farm/src`: `f5937af`
+   (the SVG plugin: 431 lines in 8 files), `ce2818c` (the Basalt engine: 334 in 8), `1d85448` (Basalt's setup: 297 in
+   6), `d5fcfdd` (a plugin's progress: 265 in 8); tonight's three contract tasks are 50 to 70 lines each. Each is
+   hours of a local model and several dollars of Claude Opus a run, so it is a question first: how many Claude runs,
+   and how many of the PRO 6000's hours.
 
 ## Where it stands
 
