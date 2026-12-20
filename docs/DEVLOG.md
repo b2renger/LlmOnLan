@@ -9,6 +9,36 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (05:48–07:53) — The coding lab: DeepSeek's lab tier by both tools, the Sparks' last tiers, the PRO 6000's queue reordered, the day's watch
+
+- **DeepSeek-V4.1-Flash on the PRO 6000, the lab tier:** through Claude Code **18/18**, 140 s a task (04:48–06:05;
+  `t27` 756 s); by LOL Vibe's agent, twice, **12/12**, 144 s (06:05–06:52): the first local model with no miss by our
+  agent on that tier (Glimmer 15/18, Nano 17/18, Qwen4 14/18). Its project tier by the agent, first pass: both tasks
+  ran to the 20-minute limit, `t33` passing on what was written, `t34` at 30 % of the hidden sheets.
+- **spark-59f9, a second copy of Qwen4** beside the farm's own (4 slots × 131,072, 33.6 GiB, 0 clients, 05:50–07:39):
+  the three contract tasks again by LOL Vibe's agent, with the fixed harness: 1/3 (`t39`; `t38` and `t40` ended
+  `max-tokens`); the project tier once: the agent 1/2 (`t34` 39 of 40 sheets: `=1/0+FOO(1)` gave `#ERROR!`), Claude
+  Code on it 2/2, 766 s a task. Stopped at 07:39:22: the unit inactive, 64 GiB free, the farm healthy, 0 clients.
+- **spark-2cb5, Nano** (16 slots, from 05:39): the repo tier through Claude Code 3/3 (395 s a task), the contract
+  tasks 3/3 (1,196 s; `t38` cut at 25 minutes with files that pass). By LOL Vibe's agent the repo tier lost two runs
+  of three to the harness fault: that process had started at 05:39:52, before the fix went in at 05:48 (`t35` passed
+  at the limit, then `t36` and `t37` ended after 1.0 s each). A job runs those two again after the Spark's queue, and
+  puts its own engine back with the same command (the line compared with `diff`).
+- **The PRO 6000's queue reordered at 07:43.** DeepSeek's project tier is slow enough that its own hours would skip
+  its repo tier, and the queue after it would have spent the morning on the class models' second passes. The waiting
+  queue was stopped while idle (its process checked gone) and replaced: Glimmer with a class of 28 chatting while 4
+  code, Qwen4 the same, DeepSeek loaded again for the repo tier and the contract tasks through Claude Code, then
+  Glimmer's two repo sets once by each tool. Nano's second pass on this card is dropped.
+- **DeepSeek's Blender time is 17 s a request, not 18:** the runner's own line prints the upper middle value of 32;
+  the tables take the median (16.95). The report and the entry below corrected.
+- **The day's watch** ([TOOL_UPDATES](research/TOOL_UPDATES_2026-12-20.md), 07:47–07:52): Ollama's library has Muse
+  Glimmer 1.5 and v0.40.25 is released; vLLM's `main` has recipes that name the PRO 6000 and the Spark for Glimmer
+  and Nano, in no release; no Qwen4 release. **Open WebUI 0.14.1 to 0.14.3 are security releases, and 0.14.2 keeps
+  the browser's token in an HTTP-only cookie**: the client reads `localStorage.token` in five places. Filed in the
+  plans (section 4) with the measurement to take first.
+- **Not run:** the Farm app's test build rebuilt with the panel's speed fix, and its release check: the check needs a
+  model on the card, and DeepSeek holds 90.6 of its 96 GB.
+
 ## 2026-12-20 (02:41–05:48, night) — The coding lab: three contract tasks, Claude Code through a farm's gate, DeepSeek loaded, the Sparks' harder tiers, a fault in the agent harness
 
 - **Three new repo-tier tasks, `t38`–`t40`: a feature to a written contract** (`LAB_TIER.md`). Claude had fixed the
