@@ -165,3 +165,33 @@ directive, a redesign for the owner to approve: the question is in
 
 Kept for the next measurement: the built sidecar (about 2.8 GB) in `C:\Users\ateliernum\AppData\Local\Temp\claude\bbadc7d622caa5ae\2293c17f-df33-4d3c-b08d-1ee9ddc9f066\scratchpad\ow0143\build\sidecar`.
 
+## The daily open-weights check, 2026-12-20 13:16–13:17 local (12:16–12:17 UTC)
+
+The cron's own check, 35 minutes after the one above; against 06:50 UTC for the merges.
+
+- **vLLM: still no release with Qwen4.** v0.35.0 the newest release (`gh api …/releases?per_page=3`); the newest tag
+  `v0.36.0rc1`, as noted on 12-19 (`…/tags?per_page=6`). `Qwen4MoeForConditionalGeneration` is in `registry.py` at
+  that tag and on `main` (`…/contents/vllm/model_executor/models/registry.py?ref=`), as since #71659; PyPI's newest
+  is 0.35.0 with no 0.36 pre-release (`pypi.org/pypi/vllm/json`); Docker Hub has no `v0.36.0rc1` or `rc0` tag (404)
+  and still has `vllm/vllm-openai:qwen4` (200). #71879 (Qwen4's tokenizer without remote code) open, untouched since
+  12-13.
+- **Merged since 06:50 UTC:** 11 pulls (three pages of `pulls?state=closed&sort=updated`, 300 entries, back to
+  12-17; kept by `merged_at`). **None names Qwen4** in its title or body. Two touch words we follow: #75922 (above)
+  and **#70823** (12:08 UTC), *"Prefer Humming over Marlin for NVFP4 W4A16 on SM121"*: on the DGX Spark, a
+  weight-only NVFP4 model under `--linear-backend auto` takes the Humming kernels; its author's numbers,
+  *"Muse-Glimmer-30B-NVFP4 prefill -39 % at 512 tokens and -38 % at 2048, decode +1-3 %"*, and *"SM120 and every
+  other device unchanged"*. For us: Glimmer's NVFP4 on a Spark would read prompts faster on vLLM, on `main` only and
+  with `humming-kernels` installed; not the PRO 6000. Not run.
+- **Qwen4's recipe** (`recipes/models/Qwen/Qwen4-35B-A3B.yaml`): last commit `0e10d767`, 2026-12-17 (#73077, ROCm),
+  unchanged (`…/commits?path=`).
+- **Ollama:** v0.40.25 the newest (`…/releases`); `ollama.com/library/qwen4/tags` lists the same eight tags as on
+  12-16, 12-18 and 12-19 (`latest`, `35b-a3b`, `-q4_K_M`, `-bf16`, `-gguf-bf16`, `-mlx-bf16`, `-nvfp4`,
+  `-dflash2-nvfp4`; compared with the three saved copies).
+- **SGLang:** v1.0.0 the newest; #55182 closed without a merge, as on 12-18. **llama.cpp:** b13544 (12:10 UTC).
+- **Basalt:** v0.10.0 the newest; its README is byte for byte the copy of 12-19 (13,970 bytes), so its model table
+  has no new model (`gh api repos/jesdga95/basalt/readme`).
+- **Unsloth's model guides:** the page is byte for byte this morning's (19,972 bytes): no new guide.
+- **Qwen4 checkpoints on the Hub** (`/api/models?author=<a>&search=Qwen4`): Qwen 2 (the model and its FP8, 12-08),
+  nvidia 1 (NVFP4, 12-17), RadixArk 2 (NVFP4 and Dflash2, 12-07), RedHatAI 2 (MXFP4xFP8 and NVFP4, 12-11): nothing
+  newer than the last check.
+
