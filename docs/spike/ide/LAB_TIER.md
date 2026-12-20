@@ -90,8 +90,11 @@ must fail before and pass after (2026-12-20: 8 of 8, and the six repo-tier tasks
 **The limit, and its check.** `run.js` cuts a task after 20 minutes (`harness-timeout`), stops the agent and checks
 what it left. Until 2026-12-20 05:48 the task after a cut one could end at once (`stopped`, about 1 s, no step): the
 cut turn's `done` comes after its commit, the harness's listener names no turn, and on a repo-tier project the commit
-outlasts the stop. One run was lost to it of 1,186 (Qwen4 on a Spark, `t40` after `t39`); of the six other cuts on
-record, none was followed by a lost task. `run.js` now waits for the cut turn's own `done`. To check it, on any
+outlasts the stop. Three runs were lost to it: one of the 1,186 on record at the fix (Qwen4 on a Spark, `t40` after
+`t39`; of the six other cuts then on record, none was followed by a lost task), and two that same morning in a series
+started nine minutes before the fix (Nano on a Spark, `t36` then `t37` after `t35`: a lost task's own late `done`
+ends the next one too). Such a row is void, and the tables leave it out. `run.js` now waits for the cut turn's own
+`done`. To check it, on any
 farm, with a 30-second limit (`IDE_TIMEOUT_S`):
 `IDE_TIMEOUT_S=30 node docs/spike/ide/run.js limit <farm /v1> 65536 <model> 32768 t39-own-pids,t40-name-models 1`:
 both lines must end `harness-timeout` after about 31 s, with steps. Before the fix: `t40` `stopped`, 1.0 s, 0 steps;

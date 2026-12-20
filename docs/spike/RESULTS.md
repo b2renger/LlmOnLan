@@ -3066,3 +3066,24 @@ window tools).
 - **A race in Basalt's health route** (2026-12-20 02:03): with `--health-loading 503` the first probe, two seconds
   after the start, got 200 before the load began. The speed test that followed is clean (its warm-up waited for the
   load); later runs wait for a real chat answer first.
+- **The limits.** `ide/run.js` cuts a task after 20 minutes and `ide/cc-run.js` after 25; a cut run is checked on the
+  files it left, so a row can pass at the limit (its time then reads 1,200 or 1,500 s).
+- **The repo tier** is two sets on this repository's own farm code (`ide/LAB_TIER.md`): three bugs from its history
+  (`t35`–`t37`, the fix's test hidden), and, added on 2026-12-20 at 02:50 because Claude fixed every bug every time,
+  three features of 50 to 70 lines to add from a written contract (`t38`–`t40`, checked by the tests the real commit
+  added). Claude on the three features: Sonnet 6/6 at 166 s (2.67 $), Opus 3/3 at 396 s (7.74 $).
+- **Void rows.** A fault of `ide/run.js` ended the task after a cut one at once (`stopped`, about 1 s, no step): three
+  rows, Qwen4's `t40` on spark-2cb5 and Nano's `t36` and `t37` there. Fixed at 05:48 with its check (LAB_TIER); the
+  rows stay in their files and the tables count them apart (*+N void*). Qwen4's three contract tasks ran again on
+  spark-59f9 with the fixed harness.
+- **The Sparks' harder tiers ran once a task** (hours at a Spark's speed). Glimmer on spark-59f9 with 4 slots ×
+  131,072 beside the farm's loaded Qwen4, as its pictures run. Qwen4's project tier and its second pass of the
+  contract tasks on spark-59f9 too: a second copy of the model (the farm's own pack, read only, 4 slots × 131,072,
+  33.6 GiB) beside the farm's loaded one, 0 clients.
+- **Claude Code through a farm** (`qwen4-nvfp4-farm0067-gate-spark`): `--base-url http://<spark-59f9>:4000`, model
+  `assistant`, the farm as released (farm-v0.0.67: the seat gate, LiteLLM at that release's pin, 1.108.19, Qwen4 on Basalt 0.8.0, 8 slots).
+  The lab tier once: 6/6, 343 s a task; `t27` was cut at 25 minutes with a file that passes.
+- **DeepSeek-V4.1-Flash-1214** (the PRO 6000 alone, 4 slots × 262,144): loaded in 65 s (89.8 GB of the card, 132 GiB
+  in memory in all, the rest of the 260 GB pack left on the NVMe disk). Its Blender time is the median of 32 requests
+  (16.95 s; the runner's own line prints the upper middle value, 18). Its lab tier by LOL Vibe's agent ran twice
+  (12 runs), not three times: the night's hours.
