@@ -23,7 +23,8 @@ tokens by `basalt_time_per_output_token_seconds_sum`, read as a sum of per-token
 - **The fix:** `predSec` is `basalt_decode_seconds_total` alone; an engine without it gives no speed, not a wrong one.
   The test's metrics text now carries both series as Basalt gives them (a histogram of a few milliseconds a reply)
   and a window without the counter. Mutation: the old line back, the test fails (337 passed, 1 FAILED); with the fix
-  `node test/run.js` **338 passed**, exit 0 (this computer's Node; Electron's Node not run for this one line).
+  **338 passed**, exit 0, twice: `node test/run.js` (this computer's Node 26.13.0) and `npm test` (the Farm app's Node
+  24.23.0 on Electron 45.7.0).
 - Not read: Basalt 0.8.0's own counters (its `/metrics` wants the farm's key, which a session does not read); the
   Spark's panel number is the evidence for 0.8.0. `docs/context/farm.md` says which counter.
 
