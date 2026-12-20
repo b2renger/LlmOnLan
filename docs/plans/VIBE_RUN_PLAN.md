@@ -23,13 +23,18 @@ and through Claude Code driven by that model (which may run `node …` and nothi
 
 | Model (RTX PRO 6000, Basalt) | LOL Vibe's agent, runs nothing | Claude Code on the same model, runs `node` |
 |---|---|---|
-| Muse Glimmer 1.5 | **15/18** (a colour conversion wrong three times of three) | **18/18** |
-| Mistral 5 Nano | 17/18 | 18/18 |
+| Muse Glimmer 1.5, lab tier | **15/18** (a colour conversion wrong three times of three), 26 s | **18/18**, 24 s |
+| Mistral 5 Nano, lab tier | 17/18, 66 s | 18/18, 60 s |
+| Qwen4-35B-A3B, lab tier | 14/18, 41 s | 17/18, 65 s |
+| Qwen4-35B-A3B, the two projects | **1/6** (one answer returned `undefined` for every cell) | **5/6** |
+| Mistral 5 Nano, the two projects | 5/6, 984 s | 5/6, 374 s |
+| Muse Glimmer 1.5, the two projects | 6/6, 167 s | 6/6, 120 s |
 
 Where the model was wrong, running its own code was enough for it to see it and repair it. Where it was already
-right, running cost nothing: the median time a task went *down* (Glimmer 26 s → 24 s, Nano 66 s → 60 s). On the two
-larger project tasks both tools gave 6/6 with Glimmer. These are small numbers (18 runs a cell); the direction is the
-same for both models and it is the one a person would expect.
+right, running cost little: the median time a task went down for Glimmer and Nano and up for Qwen4 on the lab tier.
+These are small numbers (18 or 6 runs a cell), and the two columns differ by the whole tool, not only by the right
+to run code; the direction is the same for the three models and it is the one a person would expect. (Updated
+2026-12-20 04:30 with Qwen4's rows and the projects.)
 
 ## What to build, from the smallest
 
