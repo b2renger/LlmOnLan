@@ -14,28 +14,38 @@ like tool calling and blender mcp."*
 1. **A class of 30 is served by the RTX PRO 6000 alone, with any of the three class models.** Qwen4-35B-A3B is twice
    as fast as the others: 32 people writing at once get 49 tokens a second each, 64 get 26. Muse Glimmer 1.5 gives 32
    people 24 each, Mistral 5 Nano 22 each. All three read pictures, answer in French and call tools (Qwen4 let two
-   Chinese characters into one long French answer of five). Four people coding on the same card cost the class
-   nothing it can see (measured with Qwen4 and with Glimmer: 28 chatting while 4 code).
-2. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
+   Chinese characters into one long French answer of five).
+2. **A class and a few coders can share that card, on one model.** With 28 people writing without a pause, four
+   people coding on the same engine cost the class nothing it can see; the coders pay (a project takes them two to
+   four times as long, and still comes out right). **Not on two models at once:** Qwen4 for the class beside Glimmer
+   for the coders loads and works, but the class's speed falls to a third.
+3. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
-   code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), on
-   the PRO 6000, at no cost a task.
-3. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
-   wrote in a day and a night (Sonnet 38 of 39 runs on the four harder tiers, Opus 36 of 36). The bench shows where the local models stop; it
-   cannot show how far above them Claude goes on long work in a large code base.
-4. **The tool counts as much as the model.** LOL Vibe's agent cannot run the code it writes. The same model, on the
+   code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), and
+   on a Spark it fixed the three real bugs and added the three features, by both tools.
+4. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
+   wrote in a day and a night (Sonnet 38 of 39 runs on the four harder tiers, Opus 36 of 36). The bench shows where
+   the local models stop; it cannot show how far above them Claude goes on long work in a large code base.
+5. **The tool counts as much as the model.** LOL Vibe's agent cannot run the code it writes. The same model, on the
    same tasks, through Claude Code pointed at our own server: Glimmer 15/18 → 18/18, Nano 17/18 → 18/18, Qwen4
    14/18 → 17/18, and Qwen4's projects 1/6 → 5/6. A proposal follows from it: [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md).
-5. **Blender through MCP works with all three**, on the chain the client ships (Blender Lab's server, the add-on, a
-   real Blender 5.1): 46 to 48 of 48 requests done and checked in Blender, Qwen4 in 2 s a request.
-6. **A Spark is a group's machine, not a class's.** With Qwen4 one Spark serves 8 people by the class rule (16 once
-   a session is under way); with Nano or Glimmer, 2 to 4. Keep the two apart: no model here gains from linking them.
-7. **DeepSeek-V4.1-Flash runs on the PRO 6000, and fast:** 120 tokens a second for one person, 34 each for four,
-   from a 260 GB pack on a 96 GB card. It answers the class checks like the others. Its coding tiers: *(running)*.
-8. **What we would set up:** the PRO 6000 on Qwen4 for classes, as today; Glimmer 1.5 as the coding model, on the PRO
-   6000 during lab hours or on one Spark for one or two people; the other Spark on Qwen4 for a group. Three decisions
-   are the owner's: Glimmer's usage policy (*"not intended for individuals under the age of 18"*), whether LOL Vibe's
-   agent may run code, and DeepSeek's place *(after its numbers)*.
+6. **DeepSeek-V4.1-Flash, the near-frontier candidate, runs on the PRO 6000 and passes everything we gave it** through
+   a tool that runs code (lab tier 18/18, projects 4/4, the three bugs, the three features), and it is the only model
+   with no miss on the lab tier by our own agent, where Glimmer misses one task of the six. **With a tool that runs
+   code, Glimmer passes the same tasks in a sixth of the time**, and DeepSeek needs the whole card (120 tokens a
+   second for one person, 34 each for four; 260 GB on a disk). Two models that both pass everything cannot be ranked
+   by this bench (point 4); on what it measures, Glimmer is the lab's model on this hardware.
+7. **Blender through MCP works with all four**, on the chain the client ships (Blender Lab's server, the add-on, a
+   real Blender 5.1): 46 to 48 of 48 requests done and checked in Blender for the three class models, Qwen4 in 2 s a
+   request; DeepSeek 32 of 32.
+8. **A Spark is a group's machine, not a class's.** With Qwen4 one Spark serves 8 people by the class rule (16 once
+   a session is under way); with Nano or Glimmer, 2 to 4, or one or two coders. Keep the two apart: no model here
+   gains from linking them.
+9. **What we would set up:** the PRO 6000 on Qwen4 for classes, as today; Glimmer 1.5 as the coding model on one
+   Spark, for one or two people at a time, and on the PRO 6000 for a lab session (it serves that session's class
+   too); the other Spark on Qwen4 for a group. The decisions are the owner's (§9): Glimmer's usage policy (*"not
+   intended for individuals under the age of 18"*), whether LOL Vibe's agent may run code, a tier of larger tasks,
+   and DeepSeek's 260 GB.
 
 ## 1. What was measured
 
@@ -321,7 +331,12 @@ people: it takes the whole card and most of the RAM, and a class would wait on i
 - **Glimmer and Nano at the seat count a farm would give them**, and Glimmer alone on a Spark (it ran beside the
   farm's loaded Qwen4).
 - **A second pass of the harder tiers on a Spark:** each task ran once there (hours at a Spark's speed), so those
-  rows say "it can", not how often.
+  rows say "it can", not how often. The same for DeepSeek's repo tier.
+- **The repo tier on the PRO 6000 for Qwen4 and Nano**; their rows are a Spark's.
+- **DeepSeek on the five tasks × 9 and the 21 design tasks**: its hours went to the harder tiers.
+- **Two engines on the card at other settings** (fewer seats, the other order of loading): one setting was tried.
+- **Glimmer on Ollama.** Ollama's library gained `muse-glimmer-1.5` with v0.40.25, found the morning of these runs
+  ([TOOL_UPDATES](TOOL_UPDATES_2026-12-20.md)): the engine a farm runs by default, not measured.
 - **How a result looks** (a Blender scene, a web page): the checks read structure.
 - **What Anthropic's terms say about Claude Code on another model.** We used it as a measuring tool; a lab that
   wants it daily should read them, or use an open tool with the same loop.
@@ -329,4 +344,18 @@ people: it takes the whole card and most of the RAM, and a class would wait on i
 
 ## 9. Questions for the owner
 
-*(written at the end of the run, with the DeepSeek numbers.)*
+1. **Glimmer's usage policy.** The licence is Apache-2.0; the policy beside it says the model *"is not intended for
+   individuals under the age of 18"*. Is every person who would use it at the school an adult, and is that policy
+   acceptable? Nothing below happens without a yes.
+2. **Glimmer on a farm.** Today it is started by hand. Three roads to a farm entry: Basalt (the fastest here; the
+   farm's setup knows one pack), Ollama (in its library, added with v0.40.25; the farm's default engine; not measured),
+   llama.cpp (measured; half Basalt's speed). We recommend measuring Ollama's first, on a scratch farm.
+3. **A Spark for the coders.** spark-2cb5 serves Nano today, which is neither the class's model nor the lab's.
+   Glimmer there instead, started by hand as Nano is, would give the lab one or two seats that pass every tier.
+4. **May LOL Vibe's agent run the code it writes?** [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md): a measured sandbox
+   review first, then one `run` tool, off by default.
+5. **A tier of larger tasks** ([CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) step 8), to see where Claude is still
+   ahead and whether DeepSeek earns its card: four commits of this repository of 265 to 431 lines each. It costs
+   Claude runs (tens of dollars: a feature of 50 to 70 lines cost 0.45 $ on Sonnet and 2.58 $ on Opus here, and
+   these are five times larger) and a weekend night of the PRO 6000. DeepSeek's 260 GB pack stays on `F:` until
+   this is answered.
