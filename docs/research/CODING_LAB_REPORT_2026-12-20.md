@@ -281,7 +281,7 @@ Basalt does not span machines; and NVIDIA's pages name a 200 Gb/s Ethernet link 
 
 **The PRO 6000 between the class and the lab** (the plan's step 6): the three class models load in 15 to 75 s, and a
 class with a few coders shares one engine (§2), so a lab session is a choice of model for that session, made from
-the panel, with no schedule to build. What is missing is a farm's own entry for Glimmer: the farm's Basalt setup
+the panel; a schedule may not be needed. What is missing is a farm's own entry for Glimmer: the farm's Basalt setup
 knows Qwen4's pack only, and its Ollama and llama.cpp are older than the releases that run Glimmer (§9).
 
 ## 6. The engines
