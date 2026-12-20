@@ -118,7 +118,7 @@ Anthropic's tool, on Claude or on the local model named. PRO 6000 for the local 
 | Mistral 5 Nano, LOL Vibe | 17/18, 66 s | 5/6 (100 %, 99 %), 984 s | *(running)* | *(running)* |
 | Qwen4-35B-A3B, Claude Code | 17/18, 65 s | 5/6 (99 %, 100 %), 228 s | *(running)* | *(running)* |
 | Qwen4-35B-A3B, LOL Vibe | 14/18, 41 s | 1/6 (91 %, 61 %), 200 s | *(running)* | *(running)* |
-| DeepSeek-V4.1-Flash, Claude Code | 18/18, 140 s | *(running)* | *(running)* | *(running)* |
+| DeepSeek-V4.1-Flash, Claude Code | 18/18, 140 s | 4/4 (2 × 2; 100 %, 100 %), 736 s | *(running)* | *(running)* |
 | DeepSeek-V4.1-Flash, LOL Vibe | **12/12** (6 × 2), 144 s | 3/4 (2 × 2; 100 %, 65 %), 1,201 s | | |
 
 What the table says:
