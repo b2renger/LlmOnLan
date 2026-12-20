@@ -205,7 +205,7 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 | Qwen4-35B-A3B on spark-59f9 (a second copy beside the farm's own), Claude Code | 2/2 (100 %, 100 %), 766 s | | |
 | Qwen4-35B-A3B on spark-59f9, LOL Vibe | 1/2 (100 %, 98 %), 1,047 s | | 1/3, 1,016 s |
 | Mistral 5 Nano on spark-2cb5, Claude Code | | 3/3, 395 s | 3/3, 1,196 s |
-| Mistral 5 Nano on spark-2cb5, LOL Vibe | | *(running)* | *(running)* |
+| Mistral 5 Nano on spark-2cb5, LOL Vibe | | *(running)* | 0/3, each cut at the 20-minute limit |
 
 - **Glimmer on a Spark passed everything Claude passed on these three tiers, by both tools**, at 6 to 17 minutes a
   task: slow, and right. It did so beside the farm's own loaded Qwen4.
