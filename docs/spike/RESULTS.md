@@ -3106,5 +3106,5 @@ window tools).
   262,144, `--kv int8 --ple-io ram`, **reserve 16,384 MiB**: 57.9 GB with both loaded, 66.6 GB at the peak). 28
   sessions on Qwen4 for 30 rounds (840 requests in 523 s, 0 errors): decode median 17.7 and p10 16.0 tok/s, first
   word p95 2.17 s (the first round 10.5 s, later 1.71 s), 514 tok/s in all, the card at 98 %; meanwhile four
-  `cc-run.js` runs on Glimmer: 406, 479, 406 and 459 s, all four at 100 %. Windows has no shared GPU context for two
-  processes here: they take turns.
+  `cc-run.js` runs on Glimmer: 406, 479, 406 and 459 s, all four at 100 %. The likely reason for the class's drop,
+  not checked: two processes take turns on the card where one engine batches all its streams.
