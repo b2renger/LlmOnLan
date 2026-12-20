@@ -9,6 +9,44 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-19/20 (23:40–02:12, night) — The coding lab: the class models' harder tiers, the Sparks' second rounds, the report's draft
+
+The 02:00 cron asked for a session; it would be n° 40, a review. The owner's mandate of 20:15 holds for this night
+(DECISIONS): the lab goes on, its summary will be the session's, and the review is the next session's objective.
+
+- **Glimmer 1.5's whole cycle on the PRO 6000** (Basalt v0.10.0, 64 slots): the project tier **6/6 by both tools**
+  (LOL Vibe's agent 167 s a task, Claude Code on Glimmer 120 s), the 21 design tasks 21/21 (17 s), French 5/5, the
+  long text 20/20. **Qwen4's**: Blender 46/48 (2 s) and 16/16 in the open Blender, French 5/5, long text 20/20, the
+  lab tier **14/18** by LOL Vibe's agent and **17/18** by Claude Code on Qwen4, the project tier **1/6** by the agent
+  (91 % of the turtle's cases, 61 % of the sheet's: one run returned `undefined` for every cell, one answer of the lab
+  tier never returned) and **5/6** by Claude Code (99 %, 100 %). The project tier is the first that separates the
+  three class models.
+- **Nano at 32 slots** (02:03–02:05): one person **250 tok/s** (155 at 64 slots, 249 at 16), 32 at once 22 each (659
+  in all), first word p95 7.9 s at the same instant and 2.0 s after. 64 slots cost one person a third of the speed
+  and add nobody: 48 fail the rule either way.
+- **spark-59f9, Glimmer beside the farm's loaded Qwen4** (Basalt v0.10.0 from `~/lol-session-lab`, 16 slots): 37
+  tok/s for one, 2 people by the rule, the gate 27/28 and 28/28, the agent 45/45 (41 s), Blender 31/32 (34 s), the lab
+  tier 6/6 by both tools (135 s, 166 s). Its six picture tasks failed, *"no device memory for the image encoder"*:
+  Basalt's cache had grown into the memory left beside the farm's engine. With 4 slots × 131,072 and 8 GB kept free
+  (00:26): both pictures read, five of the six tasks pass. The Spark's farm answered as before, start to end.
+- **spark-2cb5** (its own Nano unit stopped for the queue, restarted by the queue's last line): Nano's Blender 32/32
+  (26 s), the lab tier 6/6 by both tools (427 s, 344 s), the design tasks 19/21 (217 s); Qwen4's Blender **32/32
+  (8 s)**; its lab tier is running.
+- **A race in Basalt's health route** (02:03): `--health-loading 503` answers 503 while the weights load, but the
+  first probe, two seconds after the start, got **200** before the load began; the speed test started 30 s early (its
+  warm-up absorbed it: one person measured 250 tok/s, first word 0.27 s). For the runs still to start (the repo tier,
+  DeepSeek, whose load is minutes long) the steps now wait for a real chat answer (`wait-ready.sh` in the session's
+  scratch, tested both ways, moved in as a staged copy of the two scripts no job had open).
+- **Claude Code through a farm's own gate** (02:11): the seat gate already forwards Anthropic's `/v1/messages`
+  (`farm/src/seats.js`, the allow-list), LiteLLM translates it. With `ANTHROPIC_BASE_URL=http://<spark-59f9>:4000`
+  and no other setting, on farm-v0.0.67 serving Qwen4 on Basalt: `t1-median` fixed in **12.6 s**, five turns, the
+  tests run by the model. The lab tier that way is running. So a student's Claude Code can use a farm today; what the
+  terms of that tool say about another model was not read.
+- **The report's draft** is in `docs/research/CODING_LAB_REPORT_2026-12-20.md`, the cells still running marked.
+
+Still to run on the PRO 6000: Nano's project tier, the repo tier for the three, then DeepSeek (its pack at 200 of
+260 GB at 02:00).
+
 ## 2026-12-19 (20:57–23:40, evening) — The coding lab: three tiers of harder tasks, Claude Code as the second tool, Claude's own scores
 
 The owner, 20:48 and 21:27 (DECISIONS): a tool that runs code for LOL Vibe's agent, *"maybe"*; and *"Compare the
