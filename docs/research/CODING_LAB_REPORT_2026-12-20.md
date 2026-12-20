@@ -13,7 +13,8 @@ like tool calling and blender mcp."*
 
 1. **A class of 30 is served by the RTX PRO 6000 alone, with any of the three class models.** Qwen4-35B-A3B is twice
    as fast as the others: 32 people writing at once get 49 tokens a second each, 64 get 26. Muse Glimmer 1.5 gives 32
-   people 24 each, Mistral 5 Nano 22 each. All three read pictures, answer in French and call tools.
+   people 24 each, Mistral 5 Nano 22 each. All three read pictures, answer in French and call tools (Qwen4 let two
+   Chinese characters into one long French answer of five).
 2. **For coding, Muse Glimmer 1.5 is the strongest of the three, and on our tasks it equals Claude Sonnet.** On the
    two-file projects graded on hidden cases it scores 6 of 6 where Qwen4 scores 1 of 6. Through a tool that runs its
    code, it solves the lab tier 18/18 in 24 s a task (Claude Sonnet: 18/18 in 30 s; Claude Opus: 18/18 in 87 s), on
@@ -91,11 +92,13 @@ twice: **from a cold start** (the whole class presses Enter in the same second o
 
 | | The gate's 28 (low / high effort) | Five tasks × 9 | 21 design tasks | French (5 answers) | 55,000-token text (20 questions) |
 |---|---|---|---|---|---|
-| Qwen4-35B-A3B | 28 / 27 | 45/45, 7.9 s | 20/21 | French, 1–7 s | 20 |
-| Muse Glimmer 1.5 | 28 / 28 | 45/45, 10.3 s | 21/21 | French, 1–4 s | 20 |
-| Mistral 5 Nano | 28 / 28 | 44/45, 12.5 s | 20/21 | French, 1–6 s | 18 |
+| Qwen4-35B-A3B | 28 / 27 | 45/45, 7.9 s | 20/21 | 4 clean; two Chinese characters in the longest | 20 |
+| Muse Glimmer 1.5 | 28 / 28 | 45/45, 10.3 s | 21/21 | 5 clean | 20 |
+| Mistral 5 Nano | 28 / 28 | 44/45, 12.5 s | 20/21 | 5 clean | 18 |
 
-All three made the tool call asked for, and read the two test pictures.
+All three made the tool call asked for, and read the two test pictures. Qwen4's slip is the one seen before on
+Ollama (night n° 34): in a long French answer, a word comes out in Chinese (*"6比较"* in a 574-word lesson plan). Nano
+and Glimmer did not do it in these five answers; five answers do not make a rate.
 
 ## 3. The lab: coding, against Claude
 

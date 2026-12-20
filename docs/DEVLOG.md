@@ -16,7 +16,8 @@ The 02:00 cron asked for a session; it would be n° 40, a review. The owner's ma
 
 - **Glimmer 1.5's whole cycle on the PRO 6000** (Basalt v0.10.0, 64 slots): the project tier **6/6 by both tools**
   (LOL Vibe's agent 167 s a task, Claude Code on Glimmer 120 s), the 21 design tasks 21/21 (17 s), French 5/5, the
-  long text 20/20. **Qwen4's**: Blender 46/48 (2 s) and 16/16 in the open Blender, French 5/5, long text 20/20, the
+  long text 20/20. **Qwen4's**: Blender 46/48 (2 s) and 16/16 in the open Blender, French 4/5 (the lesson plan, 574 words, has two Chinese
+  characters in it, *"6比较"*; Nano and Glimmer: none), long text 20/20, the
   lab tier **14/18** by LOL Vibe's agent and **17/18** by Claude Code on Qwen4, the project tier **1/6** by the agent
   (91 % of the turtle's cases, 61 % of the sheet's: one run returned `undefined` for every cell, one answer of the lab
   tier never returned) and **5/6** by Claude Code (99 %, 100 %). The project tier is the first that separates the
