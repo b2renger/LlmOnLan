@@ -94,5 +94,20 @@ for a Spark), the machine's farm closed or idle:
 
 ## Where it stands
 
-Kept in the report and the DEVLOG; this line is the pointer: **2026-12-19 20:44**, steps 1 and 2 running, step 3's
-Blender bench built, DeepSeek's pack downloading (done about 03:30).
+**2026-12-20 10:45: steps 1 to 5 are done**, each in [the report](../research/CODING_LAB_REPORT_2026-12-20.md) and, for
+how its numbers were taken, in [RESULTS](../spike/RESULTS.md) ▸ *The coding lab*:
+
+1. The three class models on the PRO 6000: done (Qwen4 for a class; all three serve 30 once under way).
+2. The same on a Spark: done, with the harder tiers once a task; both Sparks' farms answer as before.
+3. The bench: the Blender bench grew to 16 requests; the lab tier became four tiers (`ide/LAB_TIER.md`, `t27`–`t40`)
+   and `ide/cc-run.js` runs them through Claude Code, on Claude or on a local model.
+4. DeepSeek-V4.1-Flash on the PRO 6000: done. It passes every tier through a tool that runs code and does not earn
+   the card against Glimmer on these tasks (a sixth of the time for the same passes); a larger tier would say more
+   (step 8).
+5. The report: written, with Claude Sonnet's and Opus's baselines on every tier (83.70 $). The two Sparks linked
+   were not measured, and the report says why nothing asks for it.
+
+Added to the plan's measures on the way: a class of 28 chatting while four people code, on one engine and on two.
+**Steps 6 to 8 wait on the report's five questions** (§9). Step 6's answer changed with the measures: a class and
+a few coders share one engine without a switch, so "lab hours" is a choice of model for a session, not a schedule
+to build.

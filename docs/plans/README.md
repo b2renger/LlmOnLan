@@ -53,10 +53,11 @@ file stays the whole list.
 000. **[CODING_LAB_PLAN](CODING_LAB_PLAN.md): a near-frontier model for the coding lab, and classes of 30 still
    served** (the owner, 2026-12-19 20:15: *"yes write the near-frontier coding lab plan … You can extend the coding
    bench. We need to test nano, qwen4, glimmer1.5 on the A6000 pro and on the sparks. We need to test deepseek on the
-   A6000. I would like a report on all those tasks which should have a tl;dr."*). Steps 1–5 approved and running
-   through 2026-12-20 14:00: the three class models on Basalt v0.10.0 on the PRO 6000 and the Sparks, a Blender
-   tool-calling bench on the real MCP chain (built, selftest 11/11), a harder coding tier, DeepSeek-V4.1-Flash on the
-   PRO 6000, the report. Steps 6–7 (lab hours on the PRO 6000, farm entries) are proposed.
+   A6000. I would like a report on all those tasks which should have a tl;dr."*). **Steps 1–5 done, 2026-12-20:**
+   [the report](../research/CODING_LAB_REPORT_2026-12-20.md) (the three class models and DeepSeek-V4.1-Flash on
+   Basalt v0.10.0, on the PRO 6000 and the Sparks; a Blender bench on the real MCP chain; four harder coding tiers;
+   Claude Sonnet and Opus beside them; a class chatting while four people code). Steps 6–8 (lab hours, farm entries,
+   a tier of larger tasks) are proposed and wait on the report's five questions (section 4 has Glimmer's).
 00. **[MISTRAL5_PLAN](MISTRAL5_PLAN.md): Mistral 5 Nano tested as soon as it runs, the Sparks as the playground** (the
    owner, 2026-12-18 12:12: *"we need to be active about this to be able to test as soon as possible, basalt is fast
    and promising … it may be a good playground"*). **Steps 1–4 done by 2026-12-19 04:09** (llama.cpp on the Spark;
