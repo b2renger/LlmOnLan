@@ -40,7 +40,8 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? proces
 const CLIENTS = Number(arg('--clients', '2'));
 const MINUTES = Number(arg('--minutes', '6'));
 const [OUT_ON, OUT_OFF] = String(arg('--outage', '20/40')).split('/').map(Number);   // farm A silent ON s every ON+OFF s
-const SIDECAR = process.env.REH_SIDECAR;
+// path.resolve: mklink /J wants backslashes, and a C:/… path (Git Bash) made it fail (rehearsal, 2026-12-20).
+const SIDECAR = process.env.REH_SIDECAR && path.resolve(process.env.REH_SIDECAR);
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-rehearsal-'));
 const EXTERNAL = arg('--farm', null) == null ? null : Number(arg('--farm'));
 const SEATS = process.argv.includes('--seats');

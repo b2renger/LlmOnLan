@@ -75,7 +75,8 @@ const KEEP = process.argv.includes('--keep');
 // on another subnet does (no beacon heard, no sweep, no manual entry). The farm must still count it as a client: its
 // discovery polls the farm Open WebUI is pointed at (discovery.ts setInUse), so the pill and the presence ping follow.
 const ENDPOINT_ONLY = process.argv.includes('--endpoint-only');
-const SIDECAR = process.env.REH_SIDECAR;
+// path.resolve: mklink /J wants backslashes, and a C:/… path (Git Bash) made it fail (rehearsal, 2026-12-20).
+const SIDECAR = process.env.REH_SIDECAR && path.resolve(process.env.REH_SIDECAR);
 const t0 = Date.now();
 const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
 const log = (m) => console.log(`[${sec()}s] ${m}`);

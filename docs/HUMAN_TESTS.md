@@ -26,7 +26,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n39 (3 min)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n40 (3 min)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
@@ -96,15 +96,21 @@ search comes back, so not during a lesson.
 
 *Expect:* as written.
 
-**Part D, the test build 0.0.67+n39 (3 min, at a quiet hour, after part C or in its place):**
-`farm-app\dist\LlmOnLan-Farm-Setup-0.0.67+n39.exe` (unsigned; it installs over 0.0.65 or 0.0.67, and the next release
+**Part D, the test build 0.0.67+n40 (3 min, at a quiet hour, after part C or in its place):**
+`farm-app\dist\LlmOnLan-Farm-Setup-0.0.67+n40.exe` (unsigned; it installs over 0.0.65 or 0.0.67, and the next release
 over it). It holds your two rules of 2026-12-18: **every model the farm lists sees pictures** (Nemotron 3.5 Lightning and
 Flint leave the vLLM list; a folder the check finds blind is refused when added) and **the real model names** (every
-name in Open WebUI's menu is the model and its checkpoint). Checked: farm 338 on both Nodes, the Farm app 15 + 3, its
-files as the second farm of the client's release check (DEVLOG 2026-12-19).
-1. Install it; the window says *v0.0.67+n39*; the farm comes back on the engine it had.
+name in Open WebUI's menu is the model and its checkpoint), and one fix of 2026-12-20: **the panel's speed for a
+Basalt engine** (it read 14,362 tok/s on a Spark's panel). Built 2026-12-20 12:31 in place of 0.0.67+n39, which lacks
+that fix. Checked: farm 338 on both Nodes and the Farm app 15 + 3 (2026-12-20 12:33); inside, as release.md asks.
+The release check with the Farm app's files as the second farm passed on 0.0.67+n39 (DEVLOG 2026-12-19) and was not
+run again: this build's 746 farm files are that build's, compared by hash, but for `src/perf.js`, its test and the
+README.
+1. Install it; the window says *v0.0.67+n40*; the farm comes back on the engine it had.
 2. The panel's vLLM section lists five models, every one *Sees images*; no Nemotron, no Flint.
 3. On a laptop, Open WebUI's model menu shows the model itself (*Qwen4-35B-A3B-MXFP8 · Basalt* on Basalt).
+4. After a chat, the panel's Performance card reads a person's speed, *tok/s while generating*: hundreds at most (one
+   person alone measured 458 on this card with Basalt v0.10.0), never thousands.
 *Expect:* as written; your farm's own list loses its Nemotron entry at this start (it serves Qwen3.6 or Basalt, so
 nothing changes for anyone).
 

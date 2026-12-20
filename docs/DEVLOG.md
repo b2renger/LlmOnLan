@@ -9,6 +9,51 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-20 (10:18–12:35) — The coding lab's last runs, the farm reopened, the rehearsal, the Farm app's test build 0.0.67+n40
+
+- **Glimmer's repo tier on the PRO 6000, once by each tool** (queue 9, ended 10:43:52): through Claude Code the three
+  bugs 3/3 (94 s a task) and the three features to a contract 3/3 (129 s); by LOL Vibe's agent 3/3 (79 s) and 3/3
+  (127 s). Twelve runs, twelve passes.
+- **Qwen4 with a class that keeps writing while four code** (queue 10, 10:44:30–11:07:36, 64 seats): 28 people for
+  60 rounds, 1,680 requests, 0 errors, **36.1 tok/s each** (p10 33.6), the first word p95 4.5 s in the first round
+  and 0.8 s over the run, 969 tok/s in all; the four projects right, 954 to 1,386 s each (228 s alone).
+- **A correction to the entry below:** it says the class on Qwen4 beside a second engine fell to *a third* of its
+  speed on one engine (17.7 against 52). The 52 is a two-round test; the two-engine run kept the class writing for
+  thirty rounds. Like for like (36.1 on one engine, the line above) it is **half**. The report, RESULTS and the
+  summary say half.
+- **DeepSeek-V4.1-Flash's repo tier by LOL Vibe's agent** (queue 10, a third load of the pack, 11:07:45–12:13:59):
+  the three bugs **3/3** (428, 179 and 50 s) and the three features **3/3**. `t38` and `t39` were stopped by the
+  harness at 20 minutes with the agent still working (49 and 57 steps), and the hidden tests passed on the files as
+  they stood; `t40` ended by itself in 680 s. Its one miss on the coding tiers stays the project of 65 %.
+- **The lab's tables come from a file in the repository** (`docs/spike/runs/coding_lab_tables.js`, `a8270cbe`): its
+  output is RESULTS' block, byte for byte what the scratch copy gave.
+- **The card given back at 12:13:59** (1.5 GB in use, no listener on 18311 or 18314, no `basalt.exe`, `node.exe` or
+  `ssh.exe` left). **The PRO 6000's Farm app reopened at 12:15:37** through Explorer, as a person opens it: healthy
+  at 12:16:42, the SVG tracer at 12:17:48, then `/lol/self` field for field what it was before the lab closed it on
+  2026-12-19 at 19:26 (0.0.65, external, *Qwen4-35B-A3B-MXFP8 · Basalt*, 524,288, 48 seats, websearch, ocr, embed,
+  classify and svg healthy, 0 clients; 50.1 GB of the card). Both Sparks read over SSH at 12:17: spark-2cb5
+  `lol-m5-basalt` active, farm 0.0.67 healthy on Nano, 1 seat; spark-59f9 farm 0.0.67 healthy on Qwen4 NVFP4, 8
+  seats; no lab unit, no lab port, 0 clients on either.
+- **The class rehearsal, and a fault of the harness found by a mistake of mine.** The first run (12:18) died at
+  `mklink /J` after its farms were up: I had given `REH_SIDECAR` as `C:/…`, and `mklink` takes backslashes only. It
+  left no process, and a 1.1 GB folder of its own in the temp folder (removed, after checking it held no junction).
+  Fixed in both places that make that junction (`shell/test/rehearsal/run.js`, `shell/test/release-check/run.js`):
+  the path goes through `path.resolve`. The check: the rehearsal again with the same `C:/…` path, which passed
+  (12:20–12:25). That run's times were slow (ready 47.8 and 33.6 s, first chats 37.4 and 35.2 s) because a `du` of
+  mine was reading the sidecar's folder at the same time; alone (12:26–12:31): **0 moves, no *keeps exiting*, ready
+  30.5 and 19.9 s, first chats 21.0 and 20.4 s, `sealHeard` 0**, every connection to 127.0.0.1 (n39: ready 31.2 and
+  16.2 s, first chats 19.8 and 17.3 s). Both reports are in `docs/spike/results/` (`rehearsal-2026-12-201125-2c.json`
+  the disturbed one, `…201130-2c.json` the clean one). The release check's own line was not run today.
+- **Farm app test build `0.0.67+n40`** (`farm-app/dist/LlmOnLan-Farm-Setup-0.0.67+n40.exe`, 12:31, 114.3 MB, sha256
+  `69665e54…`), release.md's way, to carry the panel fix of 02:41 (`fd327a2`) that 0.0.67+n39 lacks. Inside: `app.asar`
+  says `0.0.67+n40`; `resources/farm/src/perf.js` and `test/run.js` are HEAD's; no `lol.config.json`, `.venv` or
+  runtime file; `Electron/45.7.0`. **Its 746 farm files against 0.0.67+n39's, by sha256** (taken from `win-unpacked`
+  before and after the build): the same names, and three differ, `README.md`, `src/perf.js`, `test/run.js`. Farm
+  **338 passed** on the Farm app's Node 24.23.0 (Electron 45.7) and on Node 26.13.0; the Farm app 15 + 3 (12:32–12:33,
+  each exit 0). **Not run: the release check with these files as the second farm** (it passed with 0.0.67+n39's on
+  2026-12-19; night n° 39's scratch setup is gone and takes about half an hour to make again). HUMAN_TESTS T14 part D
+  and status.md name the new build and say this; part D gains a step for the panel's speed.
+
 ## 2026-12-20 (07:53–10:18) — The coding lab: DeepSeek's harder tiers, both Sparks finished, a class and coders on one card, two engines on it
 
 - **DeepSeek-V4.1-Flash, the rest of its tiers through Claude Code:** the projects **4/4** at 100 % (08:09–08:56,

@@ -20,7 +20,7 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (night n° 39, 2026-12-19), in the test builds 0.2.30+n39.2 and 0.0.67+n39** (HUMAN_TESTS T13
+**On `main`, not released yet (night n° 39, 2026-12-19), in the test builds 0.2.30+n39.2 and 0.0.67+n40** (HUMAN_TESTS T13
 part C and T14 part D; DEVLOG 2026-12-19):
 - **Client:** the pill's panel shows each farm's lines whole (440 px, wrapped, a taller list; the owner's *"the pill
   information is often truncated"*); a farm card names the real model; the five patches of the 12-16 review and night
@@ -31,10 +31,12 @@ part C and T14 part D; DEVLOG 2026-12-19):
   list, a saved list drops blind entries, Add and the take-over never bring one in; the owner's *"remove the blind
   models"*); every id in the model list named with its real model and checkpoint (the owner's *"the real names of the
   models and checkpoint versions"*), the panel's field **Name chats use**. Farm 338 on Node 26 and the Farm app's Node 24.
-- **Farm, after those builds (2026-12-20, `fd327a2`, not in 0.0.67+n39):** the panel's speed for a Basalt engine is
-  the generated tokens over `basalt_decode_seconds_total`; it was read from a histogram that takes one value a reply
-  and showed 14,362 tok/s on a Spark's panel (farm-v0.0.64 to 0.0.67 carry that reading). Farm 338 on both Nodes, with
-  the mutation. Before farm-v0.0.68 is tagged, the Farm app's test build is rebuilt and its release check run again.
+- **Farm, 2026-12-20 (`fd327a2`, in the test build 0.0.67+n40, built that day at 12:31 in place of 0.0.67+n39):** the
+  panel's speed for a Basalt engine is the generated tokens over `basalt_decode_seconds_total`; it was read from a
+  histogram that takes one value a reply and showed 14,362 tok/s on a Spark's panel (farm-v0.0.64 to 0.0.67 carry that
+  reading). Farm 338 on both Nodes, with the mutation; again at 12:33 with the Farm app's 15 + 3. The build's farm
+  files are 0.0.67+n39's by hash but for `src/perf.js`, its test and the README. Before farm-v0.0.68 is tagged, the
+  release check runs with this build's files as the second farm (it passed with 0.0.67+n39's).
 
 **Client v0.2.29** (2026-12-17 09:36, `fc48b1f`, on the owner's go; the test build 0.2.28+n33's code, the client's
 freeze diff from `68fc622` empty; CI green at 10:19: 27 files with v0.2.28's names, `latest.yml` 0.2.29, the sidecar
