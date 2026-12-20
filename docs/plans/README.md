@@ -940,6 +940,20 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Open WebUI 0.14.1 to 0.14.3 are security releases, and 0.14.2 moves the browser's token out of our reach**
+  (found 2026-12-20, [TOOL_UPDATES](../research/TOOL_UPDATES_2026-12-20.md); the pin is 0.14.0). Each release's notes
+  say it holds security fixes not yet listed. 0.14.2's say browser tokens now live in HTTP-only cookies and that a
+  browser sign-in no longer returns a token; `shell/renderer/app.js` reads `localStorage.token` in the webview in five
+  places (the wait before the webview shows, the check, the three user-settings writes). Not checked on a running
+  0.14.x. First a measurement, which a session may take (no pin changes): a 0.14.3 sidecar built in the scratch folder,
+  the client's suites and the release check run on it, to say exactly what breaks. If the token read breaks, the
+  redesign is the owner's (the prime directive: an upgrade that forces a change in our shell is a separation defect);
+  the same-origin calls from the webview may need no token at all. **S** to measure. The client shell.
+- **Muse Glimmer 1.5 on a farm** (2026-12-20, [the coding lab's report](../research/CODING_LAB_REPORT_2026-12-20.md)):
+  the lab's strongest coder of the three class models. Three roads: Basalt (measured: the fastest; the farm's setup
+  knows one pack), Ollama (its library has `muse-glimmer-1.5`, which v0.40.25 adds; the Farm app pins v0.40.21; not
+  measured), llama.cpp (measured on b13507; the farm pins b13368). First the owner's read of its usage policy (*"not
+  intended for individuals under the age of 18"*). CODING_LAB_PLAN step 7.
 - **[VIBE_RUN_PLAN](VIBE_RUN_PLAN.md): LOL Vibe's agent runs what it writes** (2026-12-20; the owner, 2026-12-19
   20:48: *"maybe we should add this possibility"*). Measured in the coding lab: the same model through LOL Vibe's
   agent (which runs nothing) and through Claude Code (which may run `node`): Muse Glimmer 1.5 15/18 against 18/18 on
