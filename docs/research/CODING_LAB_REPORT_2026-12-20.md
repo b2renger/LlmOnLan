@@ -1,7 +1,7 @@
 # The coding lab: three machines, four local models, and Claude beside them
 
-**Status: complete, 2026-12-20 12:36.** The runs went from 2026-12-19 20:15 to 2026-12-20 12:14; every number below
-is in a result file. Plan: [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) (the owner, 2026-12-19 20:15). Raw results:
+**Status: complete, 2026-12-20 12:36.** The runs went from 2026-12-19 20:15 to 2026-12-20 12:14; nothing is still
+running. Plan: [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) (the owner, 2026-12-19 20:15). Raw results:
 `docs/spike/results/s0219-*`. How each number was taken: [RESULTS](../spike/RESULTS.md) ▸ *The coding lab*.
 
 The question (the owner, 2026-12-19): *"I am looking to run a near frontier model for local coding … to compare to
