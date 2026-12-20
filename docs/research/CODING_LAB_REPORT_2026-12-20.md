@@ -26,7 +26,7 @@ like tool calling and blender mcp."*
    fixed the three real bugs and added the three features of the repo tier by both tools, on the PRO 6000 in under
    four minutes each (Sonnet: 2 to 3 minutes) and on a Spark in 6 to 11.
 4. **That sentence has a limit: Claude is at the ceiling of our tasks.** Sonnet and Opus pass nearly everything we
-   wrote in a day and a night (Sonnet 38 of 39 runs on the four harder tiers, Opus 36 of 36). The bench shows where
+   wrote in a day and a night (Sonnet 38 of 39 runs on the harder tiers, Opus 36 of 36). The bench shows where
    the local models stop; it cannot show how far above them Claude goes on long work in a large code base.
 5. **The tool counts as much as the model.** LOL Vibe's agent cannot run the code it writes. The same model, on the
    same tasks, through Claude Code pointed at our own server: Glimmer 15/18 → 18/18, Nano 17/18 → 18/18, Qwen4
@@ -81,6 +81,8 @@ The measures, the same scripts for every model:
 - **Two tools on those tiers:** LOL Vibe's agent as the client ships it (it reads, writes and edits files; it cannot
   run them), and Claude Code headless (it runs `node`), on Claude Sonnet, on Claude Opus, and on the local model
   through Basalt's Anthropic-compatible port.
+- **New, a class while people code:** 28 chat sessions and four Claude Code runs at once, on one engine and on two
+  engines loaded together on the one card (§2).
 
 ## 2. The class: 30 people at once
 
@@ -277,9 +279,10 @@ one Spark with room to spare; DeepSeek's 260 GB pack does not fit in two (2 × 1
 Basalt does not span machines; and NVIDIA's pages name a 200 Gb/s Ethernet link between two units, not NVLink
 ([TOOL_UPDATES 2026-12-19](TOOL_UPDATES_2026-12-19.md)). Apart, they are two rooms, or one room and a spare.
 
-**The PRO 6000 between the class and the lab** is the open design (the plan's step 6): the three class models load in
-15 to 75 s, so the operator can already change model between a class and a lab session from the panel. What is
-missing is the farm's own entry for Glimmer and Nano on Basalt (the farm's setup knows Qwen4's pack only).
+**The PRO 6000 between the class and the lab** (the plan's step 6): the three class models load in 15 to 75 s, and a
+class with a few coders shares one engine (§2), so a lab session is a choice of model for that session, made from
+the panel, with no schedule to build. What is missing is a farm's own entry for Glimmer: the farm's Basalt setup
+knows Qwen4's pack only, and its Ollama and llama.cpp are older than the releases that run Glimmer (§9).
 
 ## 6. The engines
 
