@@ -3031,7 +3031,7 @@ changes there, never by hand here.*
 | Mistral 5 Nano, PRO 6000, Claude Code on it | 18/18, 60 s | 5/6, 374 s (100 %, 99 %) |  |  |
 | Muse Glimmer 1.5, PRO 6000, LOL Vibe's agent | 15/18, 26 s | 6/6, 167 s (100 %, 100 %) | 3/3, 79 s | 3/3, 127 s |
 | Muse Glimmer 1.5, PRO 6000, Claude Code on it | 18/18, 24 s | 6/6, 120 s (100 %, 100 %) | 3/3, 94 s | 3/3, 129 s |
-| DeepSeek-V4.1-Flash, PRO 6000, LOL Vibe's agent | 12/12, 144 s | 3/4, 1201 s (100 %, 65 %) |  |  |
+| DeepSeek-V4.1-Flash, PRO 6000, LOL Vibe's agent | 12/12, 144 s | 3/4, 1201 s (100 %, 65 %) | 3/3, 179 s | 3/3, 1201 s |
 | DeepSeek-V4.1-Flash, PRO 6000, Claude Code on it | 18/18, 140 s | 4/4, 736 s (100 %, 100 %) | 3/3, 387 s | 3/3, 400 s |
 | Qwen4-35B-A3B, spark-2cb5, LOL Vibe's agent | 4/6, 183 s |  | 2/3, 540 s | 1/2, 1007 s (+1 void) |
 | Qwen4-35B-A3B, spark-2cb5, Claude Code on it | 6/6, 447 s |  | 3/3, 405 s | 3/3, 859 s |
@@ -3113,7 +3113,11 @@ changes there, never by hand here.*
 - **DeepSeek-V4.1-Flash-1214** (the PRO 6000 alone, 4 slots × 262,144): loaded in 65 s (89.8 GB of the card, 132 GiB
   in memory in all, the rest of the 260 GB pack left on the NVMe disk). Its Blender time is the median of 32 requests
   (16.95 s; the runner's own line prints the upper middle value, 18). Its lab tier by LOL Vibe's agent ran twice
-  (12 runs), not three times: the night's hours.
+  (12 runs), not three times: the night's hours. Its repo tier by LOL Vibe's agent ran once (11:08 to 12:13 on
+  2026-12-20, a third load of the pack): the three bugs 428, 179 and 50 s; of the three features, `t38` and `t39`
+  were stopped by the harness at its 20-minute limit while the agent still worked (49 and 57 steps), and the hidden
+  tests passed on the files as they stood; `t40` ended by itself in 680 s. 319 tool calls on the three features, 5
+  of them failed (a read past a file's end, four reads at a wrong path).
 - **A class chatting while four code** (`…-with4coding__bench__chat…json` and `…__cc-with28chatting.jsonl`, Qwen4 and
   Glimmer on the PRO 6000, 64 slots). Four `ide/cc-run.js` runs start together on the local model, each in its own
   folder (`t33-turtle`, `t34-sheet`, twice); 20 s later `spike_bench.py bench --profile chat --levels 28 --extend ""
