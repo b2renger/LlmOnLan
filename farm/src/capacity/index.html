@@ -82,6 +82,24 @@ details.adv { border-top: 1px dashed var(--line); padding-top: 10px }
 details.adv summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 500 }
 details.adv .row { margin-top: 10px }
 .hint { font-size: 12px; color: var(--muted); max-width: 70ch }
+.glance h2 { margin: 0 }
+.glance h3.sub { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em }
+.glance .here { font-size: 15px; line-height: 1.5 }
+.glance .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px }
+.glance .model { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0 }
+.glance .model h3 { margin: 0; font-size: 15px; text-transform: none; letter-spacing: -0.005em; color: var(--ink) }
+.glance .model .head { font-weight: 600 }
+.glance .model .people { font-family: var(--mono); font-size: 12.5px }
+.glance .model p { margin: 0; font-size: 13px; color: var(--muted) }
+.glance .model .off { color: var(--warn) }
+.glance table.q td:first-child { white-space: nowrap }
+details.more { display: grid; gap: 16px }
+details.more > summary { cursor: pointer; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; list-style: none; padding: 8px 0 }
+details.more > summary::-webkit-details-marker { display: none }
+details.more > summary h2 { margin: 0; font-size: 17px }
+details.more > summary h2::before { content: '▸ '; color: var(--muted) }
+details.more[open] > summary h2::before { content: '▾ ' }
+details.more[open] > :not(summary) { margin-top: 12px }
 
 /* Matrix */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 12px; min-width: 0 }
@@ -154,10 +172,15 @@ footer a, .detail a, .farm a { color: var(--accent) }
 <div class="wrap">
   <header>
     <h1>LlmOnLan Capacity Explorer</h1>
-    <p class="lede">Which model, how much context per person, on which hardware: how many people at once, how fast, at what price. The RTX PRO 6000 and one DGX Spark were measured with vLLM (October and November 2026); every other figure is calibrated on them or estimated, and says so. What was measured with Basalt (December 2026) is shown apart, as measured.</p>
+    <p class="lede">How many people a farm serves, with which model, on which machine. At a glance first, from what was measured; then the details: the estimates for other cards and other models.</p>
   </header>
   <p class="farm" id="farm" aria-live="polite"></p>
 
+  <!-- The owner, 2026-12-21: "I need more macro informations first then details to explain the macro." -->
+  <section class="panel glance" id="glance" aria-labelledby="h-glance"></section>
+
+  <details class="more" id="more">
+  <summary><h2>The details</h2><span class="hint">the estimates for each use, card and model, how they are worked out, and the assumptions you can change</span></summary>
   <section class="facts" aria-label="What the measurements say">
     <div class="fact"><b>8–16×</b><span>the people one RTX PRO 6000 serves compared with one DGX Spark, on the same models (measured).</span></div>
     <div class="fact"><b>€138–184 vs €825</b><span>price per person at 32k with Qwen3.6: RTX PRO 6000 vs DGX Spark (card only; the PRO 6000 also needs a host PC).</span></div>
@@ -230,6 +253,7 @@ footer a, .detail a, .farm a { color: var(--accent) }
   </section>
 
   <section class="panel detail" id="detail" aria-live="polite"></section>
+  </details>
 
   <footer>
     <p><b>Where the numbers come from.</b> Measured cells are the spike runs: vLLM 0.30 with NVFP4 checkpoints and an fp8 KV cache, each person's own conversation already in the cache, a 256-token reply, one run per box (RTX PRO 6000 on 2026-10-04, DGX Spark on 2026-10-05/06). Three more models were measured on the PRO 6000 in the same way: Gemma 4 12B and Qwen3-Omni (BF16 made FP8 as it loads) on 2026-10-09, and Flint on vLLM 0.33.0 with a bf16 KV cache, the only one it runs (2026-11-02). Calibrated cells use those models' fitted speeds scaled to the other box. Estimated cells derive bytes read per token from active parameters × bits and the attention cache, scaled by memory bandwidth and compute. Calibrated on the PRO 6000 alone, the method predicted the Spark's measured people within the measured range in 17 of 18 cases (mean error 1 %).</p>
@@ -327,6 +351,49 @@ footer a, .detail a, .farm a { color: var(--accent) }
     // Basalt sits in the external slot, and its model's name already says "· Basalt".
     if (be.model) html += ' It serves ' + esc(be.model) + (!be.engine || (be.engine === 'external' && / · Basalt$/.test(be.model)) ? '' : ' on ' + esc(be.engine === 'external' ? 'an external server' : be.engine))
       + (SERVED ? ' (' + esc(Sc.modelName(SERVED)) + ' in the catalog)' : '') + '.';
+    el.innerHTML = html;
+  })();
+
+  /* ---- at a glance (macro first): this farm, which model for what, the machines; all from what was measured ---- */
+  (function renderGlance() {
+    const el = document.getElementById('glance');
+    const lib = (BASALT && Array.isArray(BASALT.models) && BASALT.models) || [];
+    const rows = Sc.basaltRows(BASALT, CAT);
+    if (!lib.length && !rows.length) { el.hidden = true; return; }
+    const kind = FARM && FARM.id === 'dgx-spark' ? 'unified' : FARM && /rtx-pro-6000/.test(FARM.id) ? 'big' : null;
+    let html = '<h2 id="h-glance">At a glance</h2>';
+    // This farm, in one sentence, from its own status and what was measured on its GPU with the model it serves.
+    if (SELF && SELF.backend && SELF.backend.model) {
+      const be = SELF.backend, servedId = Sc.basaltModelOf(BASALT, be.model), m = lib.find((x) => x.id === servedId);
+      const row = rows.find((x) => FARM && x.hw.id === FARM.id && x.model.id === servedId);
+      html += '<p class="here"><b>This farm' + (SELF.name ? ', ' + esc(SELF.name) : '') + '</b> serves <b>' + esc(m ? m.name : String(be.model).replace(/ · Basalt$/, ''))
+        + '</b>' + (be.engine === 'external' && servedId ? ' on Basalt' : be.engine ? ' on ' + esc(be.engine) : '')
+        + (be.slots ? ', <b>' + fmt(be.slots) + ' people at once</b>' : '') + (be.contextLength ? ', ' + fmtK(be.contextLength) + ' tokens each' : '') + '. '
+        + (row ? 'Measured on this GPU: ' + esc(row.row.says.people) + '.' : (m ? '' : 'Below: what the estimates give for it.')) + '</p>';
+    }
+    // Which model for what: the library's words (the panel's Basalt section shows the same), the people on this GPU first.
+    if (lib.length) {
+      html += '<h3 class="sub">Which model for what</h3><div class="models">' + lib.map((m) => {
+        const r = m.recommend || {}, p = r.people || {};
+        const people = kind ? p[kind] : [p.big && 'RTX PRO 6000: ' + p.big, p.unified && 'DGX Spark: ' + p.unified].filter(Boolean).join(' · ');
+        return '<article class="model"><h3>' + esc(m.name) + '</h3><div class="head">' + esc(r.headline || '') + '</div>'
+          + (people ? '<div class="people">' + esc(people) + '</div>' : '')
+          + '<p><b>Good for:</b> ' + esc(r.goodFor || '') + '</p><p><b>Watch:</b> ' + esc(r.watch || '') + '</p>'
+          + (m.hidden ? '<p class="off">Not offered in the farm\'s panel yet: its usage policy waits for the owner\'s answer.</p>' : '')
+          + '</article>';
+      }).join('') + '</div>';
+    }
+    // The machines, as measured with Basalt: people from a cold start and once under way.
+    if (rows.length) {
+      // Grouped by GPU (this farm's first), each GPU's models in the library's order; "this farm" on the model it serves.
+      const servedNow = SELF && SELF.backend ? Sc.basaltModelOf(BASALT, SELF.backend.model) : null;
+      const at = (id) => { const i = lib.findIndex((m) => m.id === id); return i < 0 ? 99 : i; };
+      rows.sort((a, b) => (FARM && b.hw.id === FARM.id) - (FARM && a.hw.id === FARM.id) || a.hw.id.localeCompare(b.hw.id) || at(a.model.id) - at(b.model.id));
+      html += '<h3 class="sub">The machines, as measured</h3><div class="scroll"><table class="q"><thead><tr><th>GPU</th><th>Model</th><th>People at once</th><th>Measured</th></tr></thead><tbody>'
+        + rows.map((x) => '<tr><td>' + esc(Sc.hwName(x.hw)) + '</td><td>' + esc(x.model.name) + (FARM && FARM.id === x.hw.id && servedNow === x.model.id ? ' <span class="tag">this farm</span>' : '') + '</td><td>'
+          + (x.row.farm ? fmt(x.row.farm) + ' through a farm; ' : '') + fmt(x.row.underWay) + ' once under way, ' + fmt(x.row.cold) + ' when everyone starts together</td><td>' + esc(x.row.measured) + '</td></tr>').join('')
+        + '</tbody></table></div><p class="hint">People pass when 95 % get the first word within 5 s and 90 % of answers come at 15 tokens a second or more. Other cards and engines (Ollama, llama.cpp, vLLM): the details below.</p>';
+    }
     el.innerHTML = html;
   })();
 

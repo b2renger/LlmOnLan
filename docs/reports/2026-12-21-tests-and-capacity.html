@@ -62,6 +62,11 @@
   .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); white-space:nowrap; }
   .ok { color:var(--green); font-weight:600; } .warn { color:var(--amber); font-weight:600; } .bad { color:var(--danger); font-weight:600; }
   .note { color:var(--muted); font-size:13px; max-width:78ch; }
+  .cards.models { grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); }
+  .card.model { display:grid; gap:6px; align-content:start; }
+  .card .mname { font-weight:650; font-size:16px; }
+  .card .mhead { font-weight:600; }
+  .card .note { margin:0; }
   .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:14px; }
   .two > * { min-width:0; }
   /* Charts */
@@ -94,7 +99,7 @@
   the measurements of the last seven weeks in one place, says what they mean for each machine and each preset, and lists what a build is
   checked against before anyone installs it.</p>
   <nav class="toc" aria-label="Sections">
-    <a href="#short">In short</a><a href="#set">What to set</a><a href="#presets">The four presets</a><a href="#gap">What the farm says today</a>
+    <a href="#short">In short</a><a href="#models">Which model</a><a href="#set">What to set</a><a href="#presets">The four presets</a><a href="#gap">What the farm says today</a>
     <a href="#class">A class</a><a href="#coding">Coding</a><a href="#blender">Blender</a><a href="#engines">Engines</a>
     <a href="#tests">What is tested</a><a href="#limits">Not measured</a>
   </nav>
@@ -121,6 +126,23 @@
     <li><b>Every number here is a script's load, not a room of people.</b> A real class reads and types between questions, so these are
       ceilings on the load.</li>
   </ol>
+</section>
+
+<section id="models">
+  <h2>Which model for what</h2>
+  <p>The farm's Basalt section lists these three, with the same words, and switches between them with one button (built on
+  21 December, for the next Farm app).</p>
+  <div class="cards models">
+    <div class="card model"><div class="mname">Qwen4 35B-A3B</div><div class="mhead">The class model: the fastest, and the one the school&#x27;s farms serve.</div>
+      <div class="note"><b>RTX PRO 6000:</b> 48 people at once on an RTX PRO 6000, through the farm.<br><b>DGX Spark:</b> 16 people once a session is under way on a DGX Spark, 8 when everyone starts together.</div>
+      <p class="note"><b>Good for:</b> A class chatting; documents of hundreds of pages (512k tokens a person, up to 1M); pictures; tool calls and Blender (46 of 48 requests, 2.3 s each).</p><p class="note"><b>Watch:</b> Weaker on larger code: 1 of 6 two-file projects by LOL Vibe&#x27;s agent (5 of 6 with a tool that runs its code). In a long French answer a word in Chinese can slip in.</p></div>
+    <div class="card model"><div class="mname">Muse Glimmer 1.5 30B</div><div class="mhead">The coding model: on our coding tasks it equals Claude Sonnet.</div>
+      <div class="note"><b>RTX PRO 6000:</b> 48 people once a session is under way on an RTX PRO 6000 (16 when everyone starts together), at half Qwen4&#x27;s speed.<br><b>DGX Spark:</b> 1 or 2 coders on a DGX Spark.</div>
+      <p class="note"><b>Good for:</b> A coding lab: 6 of 6 two-file projects and the three real bugs by LOL Vibe&#x27;s agent; 18 of 18 lab tasks with a tool that runs its code; 26 of 26 everyday design tasks; clean French.</p><p class="note"><b>Watch:</b> A class gets half Qwen4&#x27;s speed. Meta&#x27;s usage policy: not for people under 18. Needs Basalt 0.10.0 or later.</p><p class="note warn">Not offered in the farm's panel yet: its usage policy waits for your answer.</p></div>
+    <div class="card model"><div class="mname">Mistral 5 Nano (preview)</div><div class="mhead">A second opinion, from Mistral: a preview, neither the class model nor the lab&#x27;s.</div>
+      <div class="note"><b>RTX PRO 6000:</b> 32 people on an RTX PRO 6000, at under half Qwen4&#x27;s speed (give it 32 seats, not 64).<br><b>DGX Spark:</b> 4 people once under way on a DGX Spark, 2 when everyone starts together.</div>
+      <p class="note"><b>Good for:</b> Clean French, tool calls, Blender (48 of 48 requests).</p><p class="note"><b>Watch:</b> Qwen4 serves a class twice as fast; Glimmer codes better. A preview. Its licence asks a &quot;Model as a Service&quot; business for a separate licence (a school&#x27;s own farm reads as neither). This pack is the Hub&#x27;s: the one measured was converted on a Spark from the same checkpoint.</p></div>
+  </div>
 </section>
 
 <section id="set">

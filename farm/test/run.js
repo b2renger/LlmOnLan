@@ -5275,6 +5275,11 @@ test('capacity page: Basalt\'s measured rows are shown beside the estimates, for
     const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
     assert.ok(html.includes('<script id="basalt-data" type="application/json"></script>'), 'the standalone page can carry the rows');
     assert.ok(html.includes('The picks below are vLLM\\\'s.') && html.includes('Measured on Basalt'), 'said on the page');
+    // Macro first (the owner, 2026-12-21: "more macro informations first then details to explain the macro"): the glance
+    // block comes before the details, which fold the estimates, the controls and the table.
+    const glance = html.indexOf('id="glance"'), more = html.indexOf('<details class="more" id="more">'), cards = html.indexOf('id="scenarios"'), matrix = html.indexOf('id="matrix"');
+    assert.ok(glance > 0 && glance < more && more < cards && cards < matrix && html.indexOf('</details>', matrix) > matrix, 'at a glance, then the details holding the cards and the table');
+    for (const t of ['At a glance', 'Which model for what', 'The machines, as measured']) assert.ok(html.includes(t), t);
 });
 
 test('capacity scenarios: needs filter the models, the picks cover the head count with room to spare, the answers are sane and stable', () => {
