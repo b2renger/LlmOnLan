@@ -44,6 +44,9 @@ processed in a cloud; the code follows the ponytail ladder.
 - [COMFYQ_PLAN.md](COMFYQ_PLAN.md) — **ComfyQ's machines found on the network, and generating from the chat** (the
   owner's ask of 2026-12-21). Step 1, the farm finds them, is built on `main`; steps 2 and 3 wait for five answers,
   one a line of `privacy.md`.
+- [OWUI_COOKIE_PLAN.md](OWUI_COOKIE_PLAN.md) — **Open WebUI 0.14.2 and later under the client, with no sign-in**
+  (the owner's yes of 2026-12-21 to a plan): the page's calls send the token when there is one, else the cookie; the
+  release check the same; then the pin moves. Written, for the owner to read.
 - [MODEL_LABELS_PLAN.md](MODEL_LABELS_PLAN.md) — **LOL Vibe's label for a model follows the model, not the first
   letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
   finding's fix, written 2026-12-21, to build after the tags of client v0.2.31 and farm-v0.0.68.
@@ -71,8 +74,8 @@ file stays the whole list.
      pair. **S**. Farm.
    - **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), step 2** (the owner's yes): below, in item 0000's M3. **S–M**. Client.
    - **A plan for Open WebUI 0.14.2 and later under the client, with no sign-in** (the owner's yes, bounded:
-     *"I dont really want a signin"*): what replaces the wait for the token, the three settings writes, the release
-     check; for finding M4, a port per install or nothing. The plan only; the owner reads it before code. **S**.
+     *"I dont really want a signin"*): **written 2026-12-21, [OWUI_COOKIE_PLAN](OWUI_COOKIE_PLAN.md)**, two questions
+     (build it and move the pin; a port per install for M4). The owner reads it before code.
    - **The tests' report in HTML, with the capacity plan and the four presets' recommendations** (the owner's ask):
      **written 2026-12-21**, [the report](../reports/2026-12-21-tests-and-capacity.html).
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
