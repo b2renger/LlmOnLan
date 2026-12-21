@@ -195,6 +195,15 @@
       elastic pool, each able to reach the whole window: on the PRO 6000 at 524,288 Basalt granted all 48 and a
       7,646,208-token ceiling (its `/metrics`), the experts moving to RAM past what the free VRAM holds. A 492k-token
       prompt answered its hidden fact with the first token at 21.4 s (2026-12-16, n° 36).
+    - **Models, settings, update and restart from the panel** (*on `main`, not released yet*; BASALT_SETTINGS_PLAN and
+      the model switch, the owner 2026-12-21): `capacity/basalt.json` `models` is the library (each pack pinned by
+      Hub revision and sha256; `engine`: seats per kind of GPU, window, presence penalty, KV format, n-gram table;
+      `recommend`: the panel's words; `hidden`: Glimmer). `basaltSetup.js` `modelBlock`, `modelPack`, `runsModel`,
+      `settingsPatch`, `ensureRelease`, `ensurePack`; `up.js` `basaltServeModel` (also Start, for the model it serves
+      when Basalt is down), `basaltDownloadModel`, `basaltUpdate`, `basaltSettings`, `applyBasalt` (stop, write, start,
+      the proxy's new key; put back on failure), `onBasaltDown` (one restart in 5 minutes, never after `lol down`).
+      Routes `/lol/admin/basalt-model`, `basalt-update`, `basalt-settings`. Basalt pinned at **v0.10.0** (min driver
+      580); `--kv` and `--ple-io` passed only when the model has them (both nullable in the config).
     - **Set up from the panel** (since farm-v0.0.66, BASALT_SPARK_PLAN, the owner's yes 2026-12-17; `src/basaltSetup.js`):
       on a Blackwell farm with no Basalt and no developer's external server, **Set up Basalt** is a download job.
       - Basalt v0.8.0's release for this computer (`linux-arm64` on a DGX Spark, `windows-x64`, `linux-x64`), its

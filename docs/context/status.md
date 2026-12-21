@@ -23,6 +23,13 @@
 > (a table above the cards, a line on each card for this farm's GPU). Tested: the suite, 346 on both Nodes; the page
 > served by the farm's own code with a stand-in status and looked at. Not tested: on a real farm's page.
 >
+> **On `main`, not released (2026-12-21, by day): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
+> switch): the model library (Qwen4, Mistral 5 Nano; Glimmer hidden), Download, Serve, Update Basalt (v0.10.0), the
+> window, seats and pictures with one Apply, a restart when Basalt stops by itself, Start. **Tested:** the farm's
+> suite, 348 on both Nodes; on this computer's real Basalt from a scratch farm (the Farm app closed 12:58–13:09):
+> each path, with a picture chat through the gate. **Not tested:** the Farm app's own build of it; a Spark; Nano's
+> Hub pack (downloading).
+>
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
 > `origin/main` = the last release: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm

@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (12:38–13:11) — By day: **Basalt from the panel: a model library, the switch, settings, update, restart** (BASALT_SETTINGS_PLAN, the owner's asks of 12:22)
+
+- **The library** (`farm/src/capacity/basalt.json` `models`, one data source for the panel, the presets and the
+  capacity page): Qwen4 35B-A3B (two packs), Muse Glimmer 1.5 30B (**hidden**: Meta's usage policy, asked), Mistral 5
+  Nano (the Hub's pack `a4112e81…`, which is **not** the file the lab measured, `f7c3ce6b…`, converted on spark-2cb5:
+  its download runs, to be measured). Each pack pinned by Hub revision and sha256 (read from the Hub's file lists
+  today); each model's settings per kind of GPU from the measurements; its recommendation in plain words (headline,
+  people on this GPU, good for, watch). Four lab rows added to the measured rows.
+- **Basalt v0.10.0:** its `release.json` signed with the key the farm pins (checked with the farm's own
+  `verifyMinisign`: *basalt v0.10.0*; the fixtures replaced); the flags the farm passes read in v0.10.0's own help;
+  its Python pins equal v0.8.0's.
+- **The farm:** Download (a pack, checked whole, beside the served one), Serve (the model's own settings; Start when
+  it is the served model and Basalt is down), Update Basalt, Apply (window, seats, pictures: `settingsPatch`, which
+  converts nothing), `applyBasalt` (stop, write memory and file, start, the proxy's new key; settings that do not start
+  are put back), `onBasaltDown` (the owner's yes of 11:19: one restart, a second stop within 5 minutes leaves it down,
+  never after `lol down`). `--kv`/`--ple-io` only when the model has them.
+- **Tried for real** (a scratch farm from `main`, its own ports, the live farm's Qwen4 pack read only, Glimmer's pack
+  copied into the farm's models folder, sha256 checked; **the Farm app closed 12:58:32 to 13:08:38**, 0 clients, the
+  holidays; its log copied first): **Update** from v0.8.0 (40 s, into `F:\LlmOnLan\basalt\basalt-v0.10.0-windows-x64`,
+  the old folder kept); **Apply** 128k and 16 seats (45 s, the command line and `/lol/self` say so); a picture chat
+  (*"Red blue"*); **Basalt ended by its PID** (mine): *"Basalt stopped by itself (code 1): the farm starts it again"*,
+  serving 42 s later; **a second end**: left down, unhealthy, *"not started again"*; **found**: no button then (Start
+  added, tested, committed `130aa5b4`); **the switch to Glimmer** (21 s: 48 seats, 262,144, `--kv int8`, no
+  `--ple-io`, no presence penalty in the routing; *"red blue"*); **back to Qwen4** (41 s: 48, 524,288, `--ple-io ram`,
+  presence 1.5; the file holds exactly that); **Start** after two ends (49 s, *"Red Blue"*). Glimmer was unhidden in
+  the working copy for the switch only, and restored before anything else (`git checkout`).
+- **The live farm after:** reopened through Explorer 13:08:38, healthy 13:09:33, at 13:10:39 the 12:28 read field for
+  field (0.0.65, Qwen4 MXFP8 on Basalt, 48, 524,288, the five plugins, 50.3 GB). It still runs its own v0.8.0: the new
+  folder and Glimmer's pack beside it are used only by a farm from `main`.
+- **Checked:** the farm's suite 348 on both Nodes (two new tests: the library, the settings, the release, the args,
+  the routes and the restart's rules; the panel's section).
+- **Not checked:** the Farm app's own build; a Spark; the panel clicked in a browser (the admin API was used).
+
 ## 2026-12-21 (12:22–12:40) — By day: the owner's answers; night n° 42's objective replaced; **16 seats on a DGX Spark, measured through its own farm**
 
 - **The answers of 12:22** (DECISIONS): the ComfyQ privacy line yes; ComfyQ not touched, the person told its place in

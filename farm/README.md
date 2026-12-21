@@ -633,6 +633,30 @@ with the farm's own Python, downloads a Qwen4 pack chosen for the card (4-bit on
 checks each file, runs `basalt doctor`, and writes the block above. The farm keeps serving meanwhile; a 34 GB pack takes
 about 95 minutes at 6 MB/s, and an interrupted download starts over. Presets with Basalt's measured seats are still to come.
 
+**Models, settings and updates from the panel** (*on `main`, not released yet*; BASALT_SETTINGS_PLAN, the owner's
+yes and *"button to switch models"* of 2026-12-21). The Basalt section lists the models of the farm's Basalt library
+(`src/capacity/basalt.json` `models`): **Qwen4 35B-A3B** (the class model; 8-bit on a card of 80 GB and more, 4-bit on
+a Spark or a smaller card), **Mistral 5 Nano** (a preview; its licence asks a "Model as a Service" business for a
+separate licence) and **Muse Glimmer 1.5** (the coding model; hidden until the owner answers on Meta's usage policy,
+*"not intended for individuals under the age of 18"*). Each row says first what the model is for and how many people
+it serves on this GPU, then what it is good for and what to watch, from the measurements.
+- **Download** fetches a model's pack beside the one Basalt serves, from Hugging Face at a pinned revision, checked
+  whole by its sha256 (the download slot: the farm keeps serving).
+- **Serve** switches Basalt to it with that model's own settings for this GPU: its seats (Qwen4 48 on a PRO 6000 and
+  16 on a Spark, Nano 32 and 4, Glimmer 48 and 4), its window (Qwen4 524,288, the others 262,144), Qwen's presence
+  penalty for Qwen4 only, `--ple-io` only for a pack with an n-gram table (Qwen4's), `--kv int8` where the model was
+  measured with it. Basalt restarts once (20 to 45 s on the PRO 6000), people told *starting* meanwhile.
+- **Update Basalt** appears when the farm's release is older than the one the farm pins (v0.10.0: Glimmer needs it,
+  Nano 0.9.0): the release beside the old one, its sha256 the one Basalt signed, its Python side; used from Basalt's
+  next start.
+- **Settings:** each person's window (64k to the model's 1M), people at once (1 to 64), pictures: one **Apply**, one
+  restart. Settings that do not start are put back, in the file too, and Basalt starts again with them.
+- **Basalt stopped by itself** is started again once; a second stop within 5 minutes leaves it down, and its model's
+  row shows **Start**.
+- Tried on this computer's real Basalt (2026-12-21, the Farm app closed 12:58 to 13:09): Update from v0.8.0, Apply
+  128k and 16 seats, two stops, a switch to Glimmer and back to Qwen4, Start; each with a picture chat through the
+  farm's gate.
+
 ## External: a vLLM you run yourself
 
 **For a developer, not an operator.** To serve vLLM on this computer, an operator uses the panel's **vLLM**

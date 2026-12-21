@@ -1,6 +1,8 @@
 # Basalt's context, seats and pictures from the panel
 
-Status: written 2026-12-16 (session n° 36, by evening), waiting on the owner.
+Status: approved by the owner, 2026-12-21 (the chat, 12:22: *"4, yes"*); **built on `main` the same day**, with the
+model switch the owner asked for at the same time (*"In basalt we need to be able to have button to switch models"*):
+farm/README ▸ *Basalt, run by the farm*, and DEVLOG 2026-12-21. Written 2026-12-16 (session n° 36, by evening).
 
 **The owner, 2026-12-16 21:17:** *"64k is short when working with almost anything, how far can we go ? i'd say we
 would need at least 512k (default) and we should be able to push to the full to 1M even if it means reducing the number
