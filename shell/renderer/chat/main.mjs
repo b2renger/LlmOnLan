@@ -111,6 +111,8 @@ const MODULES = [
   // DROP_TO_MESSAGE_PLAN (owner, 2026-12-08): a picture dropped, pasted or picked goes with the message; Shift into the
   // project → app.pictures (the controller reaches it lazily, so a broken one costs pictures alone).
   { key: 'pictures',   path: './app/pictures.mjs',      role: 'feature',   fake: null,         phase: 'P5' },
+  // COMFYQ_PLAN step 2 (owner, 2026-12-21): Generate with ComfyQ, its list and guides from ComfyQ's own data → app.comfyq.
+  { key: 'comfyq',     path: './app/comfyq.mjs',        role: 'feature',   fake: null,         phase: 'P5' },
   // VIBE_PAGE_PLAN (owner, 2026-11-18): a page from an answer beside the chat, its code edited live → app.page.
   { key: 'pagePanel',  path: './render/page-panel.mjs', role: 'feature',   fake: null,         phase: 'P5' },
   // C1's `computer` row is GONE (K1 landing, COMPUTER_PLAN §11). The Computer stopped being a

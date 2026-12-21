@@ -104,6 +104,12 @@ export function capsFromBridge(bridge) {
     traceOn: !!(b && b.plugins && b.plugins.svg && b.plugins.svg.enabled === true),
     // P3b: the farm's message bus (MQTT · WebSocket · OSC); the Computer talks to its WebSocket hub.
     bus: b && b.bus && b.bus.ws ? { ws: b.bus.ws, mqtt: b.bus.mqtt || null, osc: b.bus.osc || null, auth: !!b.bus.auth } : null,
+    // COMFYQ_PLAN step 2: ComfyQ's machines open for bookings, by the farm's count (/lol/self `comfyq`), and the farm's own
+    // server (its /lol/self port), where LOL Vibe asks for their models.
+    comfyq: b && b.comfyq && Number.isInteger(b.comfyq.machines) && Number.isInteger(b.comfyq.models)
+      ? { machines: b.comfyq.machines, models: b.comfyq.models } : null,
+    selfUrl: b && typeof b.host === 'string' && b.host && Number.isInteger(b.httpPort)
+      ? `http://${b.host.includes(':') ? `[${b.host}]` : b.host}:${b.httpPort}` : null,
   });
 }
 

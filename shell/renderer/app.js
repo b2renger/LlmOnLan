@@ -1158,6 +1158,8 @@ function publishFarm() {
       // SVG_TRACE_PLAN: the farm's SVG tracer, for the Computer's Trace box.
       svg: f.svg && f.svg.url && f.svg.key ? { url: f.svg.url, key: f.svg.key } : null,
       bus: f.bus && f.bus.ws ? { ws: f.bus.ws, mqtt: f.bus.mqtt || null, osc: f.bus.osc || null, auth: !!f.bus.auth } : null,
+      // COMFYQ_PLAN step 2: ComfyQ's machines open for bookings, as the farm counts them (LOL Vibe's Generate pill).
+      comfyq: f.comfyq && Number.isInteger(f.comfyq.machines) ? { machines: f.comfyq.machines, models: f.comfyq.models } : null,
     }
     : (sidecarState && sidecarState.endpoint ? { name: 'farm', openaiBaseUrl: sidecarState.endpoint, defaultModel: null } : null);
   if (window.__lolChatRefresh) window.__lolChatRefresh();

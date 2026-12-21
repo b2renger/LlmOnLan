@@ -467,6 +467,12 @@ export function createController(app) {
             error: null,
           });
         }
+        // COMFYQ_PLAN step 2: with Generate on, the reply comes from ComfyQ's own data (app/comfyq.mjs), not from the
+        // chat's model: no request to the model, no seat. A continue or a regenerate is the model's, as before.
+        if (mode === 'new' && !how.into && app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active()) {
+          const said = o.draft && typeof o.draft.text === 'string' ? o.draft.text : '';
+          return await localNote(target, how, { status: 'local', content: await app.comfyq.answer(threadId, said, c), error: null });
+        }
         if (c.keyMissing) {
           return await localNote(target, how, {
             status: 'error',

@@ -30,6 +30,10 @@
 > each path, with a picture chat through the gate. **Not tested:** the Farm app's own build of it; a Spark; Nano's
 > Hub pack (downloading).
 >
+> **On `main`, not released (2026-12-21, by day): ComfyQ step 2:** LOL Vibe's Generate pill lists the models ComfyQ's
+> machines serve now and gives each one's guide, from ComfyQ's own data through the farm (`/lol/comfyq`). Tested: the
+> farm's suite 349, the client's chat suite 2,104 and its lint. Not tested: in the client's window.
+>
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
 > `origin/main` = the last release: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm

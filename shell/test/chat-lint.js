@@ -226,7 +226,8 @@ const DOORS = [
         // Ecosystem plan v2 §3.2: net/classify.mjs is the ONE door to the farm's Laya service (POST
         // {classify.url}/classify) — one file, one POST, like net/extract.mjs.
         // SVG_TRACE_PLAN: net/trace.mjs is the ONE door to the farm's SVG tracer (POST {svg.url}/trace) — one file, one POST.
-        allow: ['net/farm.mjs', 'net/run.mjs', 'core/fakes.mjs', 'app/caps.mjs', 'sandbox/libs.mjs', 'net/extract.mjs', 'net/classify.mjs', 'net/stt.mjs', 'net/tts.mjs', 'net/bus.mjs', 'net/trace.mjs'],
+        // COMFYQ_PLAN step 2: net/comfyq.mjs is the ONE door to ComfyQ through the farm (two GETs on its own server).
+        allow: ['net/farm.mjs', 'net/run.mjs', 'core/fakes.mjs', 'app/caps.mjs', 'sandbox/libs.mjs', 'net/extract.mjs', 'net/classify.mjs', 'net/stt.mjs', 'net/tts.mjs', 'net/bus.mjs', 'net/trace.mjs', 'net/comfyq.mjs'],
         patterns: [/\bfetch\s*\(/g, /new\s+XMLHttpRequest\b/g, /new\s+EventSource\b/g, /navigator\s*\.\s*sendBeacon\b/g, /new\s+WS\s*\(/g, /new\s+WebSocket\b/g],
     },
     {

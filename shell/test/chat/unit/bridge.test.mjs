@@ -100,6 +100,7 @@ const expectedBridge = (patch = {}) => ({
     stt: null,
     svg: null,
     bus: null,
+    comfyq: null,                          // COMFYQ_PLAN step 2: the farm's count, when it lists ComfyQ's machines
     ...patch,
 });
 

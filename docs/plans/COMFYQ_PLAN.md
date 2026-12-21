@@ -59,7 +59,18 @@ twelve seconds of listening:
      **Left:** the panel's field for an added address (today `comfyq.hosts` in the config file), and a run inside a
      real farm at night.
    **M.** Farm.
-2. **The toggle in LOL Vibe, reading only.** With the farm's plugin on, a **Generate** pill in the composer. On, and
+2. **Built on `main`, 2026-12-21 (the farm's two routes, LOL Vibe's pill and replies):** the farm's
+   `GET /lol/comfyq` and `GET /lol/comfyq/guide` (open and read-only like `/lol/self`, as ComfyQ's own lists are;
+   only machines its plugin listed, ComfyQ's workflow paths, 4 s and 256 KiB, read strictly, every failure answered
+   in the handler). LOL Vibe's **Generate** pill (shown when the farm counts ComfyQ models open now): with it on, a
+   message is answered by the app from ComfyQ's data, not by the chat's model (a local reply, no seat): the models
+   numbered by kind; a number gives that model's guide. Another machine's words are escaped (no link, picture,
+   formatting or bare address); a guide's link only when it is https. **Not tried in the client's window yet**
+   (unit tests and the six real models' guides through the farm's reader). The client already had, since v0.2.15,
+   two tools of the Computer's MCP server for Open WebUI (`comfyq_models`, `comfyq_prompt_guide`), from a bundled
+   snapshot of ComfyQ's workflows: those help write a prompt and never reach a machine; Generate reads what the
+   machines serve now. The first wording follows.
+   **The toggle in LOL Vibe, reading only.** With the farm's plugin on, a **Generate** pill in the composer. On, and
    asked to generate, the model lists the models served (title, kind, how long). When the person picks one, the reply
    is built from that model's own text: what it does in two sentences, its prompt guides with their links, then
    **what to give and in which order** (*1. the picture to edit; 2. what to change*), then the optional settings with
@@ -69,7 +80,15 @@ twelve seconds of listening:
    folder with the chat. A job can be cancelled. **M–L.** Client and farm. It needs the answers below.
 4. **Later, not asked:** a box in the Computer; the same tool in Open WebUI's own chat.
 
-## Questions for the owner (steps 2 and 3)
+## Answered (2026-12-21 12:22)
+
+1. `privacy.md`: yes (the line is in, with *through the farm, which keeps nothing*). 2. The name: `LlmOnLan` (default).
+3. The farm relays (default). 4. **ComfyQ is not touched** (the owner has an agent building it): booking goes through
+ComfyQ's Socket.IO events from our side; a LlmOnLan job takes no priority (no `scheduledTime`), and the person is
+told its place in the queue (a count and an estimated start, never another person's name or prompt). Socket.IO by
+hand (no dependency) is the default until the owner says otherwise. 5. LOL Vibe (default).
+
+## Questions for the owner (steps 2 and 3), as first asked
 
 1. **`privacy.md`.** A generation sends the prompt, the attached files and a name to a ComfyQ machine on the school's
    network. That machine **keeps** them (its history, with no automatic deletion), and **shows the name and the start

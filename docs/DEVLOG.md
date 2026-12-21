@@ -9,6 +9,30 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (13:15–13:30) — By day: **ComfyQ step 2: Generate in LOL Vibe lists the models and gives each one's guide** (COMFYQ_PLAN)
+
+- **The farm** (`farm/src/comfyq.js` `openMachines`, `readGuide`, `guideFrom`; `selfServer.js`): `GET /lol/comfyq`
+  and `GET /lol/comfyq/guide?machine=&model=`, open and read-only like `/lol/self`. The guide is asked only of a
+  machine of the plugin's own list that serves that model now, on ComfyQ's two workflow paths, 4 s and 256 KiB at
+  most; it is read strictly (an https link or none; inputs in ComfyQ's order, an unknown type or a bad key left out;
+  nothing converted). Every failure answers inside the handler, the server going on (tested): the H1 fix is not on
+  `main`. Read against the network's six real models (GET only): each guide and its inputs came through.
+- **LOL Vibe** (`app/comfyq.mjs`, `net/comfyq.mjs`, `strings/comfyq.en.mjs`, the controller): a **Generate** pill
+  when the farm counts ComfyQ models open now (`/lol/self` `comfyq`, through `publishFarm` and `capsFromBridge`, with
+  the farm's own server as `selfUrl`). With it on, the controller answers a new message with a local reply (no model
+  request, no seat): the models numbered by kind; a number gives the guide (what it does, ComfyQ's prompt guides,
+  what to give in order, what LOL Vibe cannot send yet: a video, a sound, a mask, a 3D file; the settings and their
+  defaults; that generating comes next). Another machine's words are escaped: no link, picture, formatting, HTML or
+  bare web address (the renderer's autolink would make one).
+- **Found on the way:** the client has had since v0.2.15 two MCP tools for Open WebUI built from a bundled snapshot of
+  ComfyQ's workflows (`comfyqPrompts.ts`), which the explorer had missed; Generate is the live, served-now side.
+- **Checked:** the farm's suite 349 on both Nodes (one new test with a stand-in ComfyQ); the client's chat suite 2,104
+  on Electron's Node (one new file: the escaping checked with the chat's own markdown parser, inline nodes included,
+  after a first version of the test walked only the blocks and would have passed vacuously; the list and the number;
+  the guide; the caps; `answer` with the farm stubbed; the bridge's expected object), the lint clean (a new `net/` door
+  allow-listed, literal string maps).
+- **Not checked:** the pill and the replies in the client's window (a scratch farm with the plugin on and a dev client).
+
 ## 2026-12-21 (12:38–13:11) — By day: **Basalt from the panel: a model library, the switch, settings, update, restart** (BASALT_SETTINGS_PLAN, the owner's asks of 12:22)
 
 - **The library** (`farm/src/capacity/basalt.json` `models`, one data source for the panel, the presets and the

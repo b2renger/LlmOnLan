@@ -26,7 +26,8 @@
  *   search: {url}|null, tts: {url, voice, model}|null, ocr: {url, key}|null,
  *   classify?: {url: string, key: string|null}|null, stt?: {url: string, key: string|null}|null,
  *   trace?: {url: string, key: string|null}|null, traceOn?: boolean,
- *   bus?: {ws: string, mqtt: string|null, osc: string|null, auth: boolean}|null }} FarmCaps
+ *   bus?: {ws: string, mqtt: string|null, osc: string|null, auth: boolean}|null,
+ *   comfyq?: {machines: number, models: number}|null, selfUrl?: string|null }} FarmCaps
  */
 
 // ---------------------------------------------------------------------------------------------
