@@ -143,11 +143,13 @@ const DESCRIPTORS = [
         enabled: (c) => !!(c.comfyq && c.comfyq.enabled),
         port: () => comfyq.PORT,
         // What its process last told the farm (`machines`), and whether it has spoken yet (`ready`).
-        makeCtx: () => ({ machines: [], ready: false }),
+        // `rpc`: the farm's questions to that process (COMFYQ_PLAN step 3: book, a job's state, cancel), our job only.
+        makeCtx: () => { const ctx = { machines: [], ready: false, child: null }; ctx.rpc = comfyq.makeRpc(() => ctx.child); return ctx; },
         ensure: async () => true,
         spawn: (c, ctx) => {
             const child = comfyq.spawnComfyq(c);
-            child.on('message', (m) => { const l = comfyq.listFrom(m); if (l) { ctx.machines = l; ctx.ready = true; } });
+            ctx.child = child;
+            child.on('message', (m) => { const l = comfyq.listFrom(m); if (l) { ctx.machines = l; ctx.ready = true; } else ctx.rpc.onMessage(m); });
             return child;
         },
         stepMessage: () => `ComfyQ: listening for its machines on udp ${comfyq.PORT} …`,

@@ -4317,6 +4317,132 @@ test('comfyq: LOL Vibe\'s list and a model\'s guide through the farm (COMFYQ_PLA
     } finally { await new Promise((r) => srv.close(r)); }
 });
 
+// A stand-in ComfyQ for step 3: Socket.IO's polling transport (Engine.IO v4) as ComfyQ's server answers it, its REST
+// jobs (another person's job beside ours, with a name and a prompt that must never leave the plugin's process), /upload
+// and /download. Made up: no machine's, no person's.
+async function standInComfyq() {
+    const http = require('http');
+    const seen = { book: null, cancel: [], register: [], uploads: [], closed: 0 };
+    const out = new Map();   // sid → packets waiting for the next poll
+    let job = { id: 'job-ours', user_id: 'LlmOnLan', status: 'scheduled', phase: 'scheduled', time_slot: 2000, workflow_id: 'image_flux3_klein_t2i', progress: null, outputs: [], error_reason: null };
+    const other = { id: 'job-other', user_id: 'Alice Secretname', status: 'processing', phase: 'executing', time_slot: 1000, workflow_id: 'image_flux3_klein_t2i', prompt: 'a private prompt nobody else may read', outputs: [] };
+    const srv = http.createServer((req, res) => {
+        let raw = []; req.on('data', (c) => raw.push(c));
+        req.on('end', () => {
+            const body = Buffer.concat(raw);
+            const u = new URL(req.url, 'http://x');
+            if (u.pathname === '/socket.io/') {
+                const sid = u.searchParams.get('sid');
+                if (!sid) { const id = `s${out.size + 1}`; out.set(id, []); res.writeHead(200); return res.end(`0${JSON.stringify({ sid: id, upgrades: [], pingInterval: 25000, pingTimeout: 20000 })}`); }
+                if (req.method === 'POST') {
+                    for (const p of body.toString('utf8').split('\x1e')) {
+                        if (p === '40') out.get(sid).push(`40${JSON.stringify({ sid: 'x' + sid })}`, `42${JSON.stringify(['state_update', { jobs: [other], users: ['Alice Secretname'] }])}`, '2');
+                        else if (p.startsWith('420')) { seen.book = JSON.parse(p.slice(3))[1]; out.get(sid).push(`42${JSON.stringify(['state_patch', { jobs: [other] }])}`, `430${JSON.stringify([{ ok: true, jobId: 'job-ours' }])}`); }
+                        else if (p.startsWith('42')) { const [ev, arg] = JSON.parse(p.slice(2)); (ev === 'register_user' ? seen.register : seen.cancel).push(arg); }
+                        else if (p === '41\x1e1' || p === '41' || p === '1') seen.closed++;
+                    }
+                    res.writeHead(200); return res.end('ok');
+                }
+                const q = out.get(sid) || []; out.set(sid, []);
+                res.writeHead(200); return res.end(q.length ? q.join('\x1e') : '6');
+            }
+            const j = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+            if (u.pathname === '/jobs/job-ours') return j({ job });
+            if (u.pathname === '/jobs') return j({ jobs: [other, job] });
+            if (u.pathname === '/upload' && req.method === 'POST') { seen.uploads.push({ type: req.headers['content-type'], body: body.toString('latin1') }); return j({ filename: 'comfyq_session__1__llmonlan.png' }); }
+            if (u.pathname === '/download/out/llmonlan_1.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(Buffer.from('PNGBYTES')); }
+            res.writeHead(404); res.end();
+        });
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    return { srv, port: srv.address().port, seen, setJob: (o) => { job = { ...job, ...o }; } };
+}
+
+test('comfyq step 3: a booking through Socket.IO\'s polling by hand (no time slot: no priority), our job\'s state with only a count of the jobs ahead, a cancel under our name, a picture up under a name of ours', async () => {
+    const st = await standInComfyq();
+    const m = { name: 'AN-TEST', address: '127.0.0.1', port: st.port, open: true, stale: false, models: [{ id: 'image_flux3_klein_t2i' }] };
+    try {
+        assert.deepEqual(comfyqM.bookPayload('image_flux3_klein_t2i', 'a cat', { prompt: 'a cat', seed: 7, bad: { x: 1 }, '../k': 'v', image: 'comfyq_session__1__llmonlan.png' }),
+            { prompt: 'a cat', params: { prompt: 'a cat', seed: 7, image: 'comfyq_session__1__llmonlan.png' }, user_id: 'LlmOnLan', workflow_id: 'image_flux3_klein_t2i' }, 'no scheduledTime: the next free slot, after the jobs already waiting');
+        const b = await comfyqM.book(m, 'image_flux3_klein_t2i', 'a cat', { seed: 7 });
+        assert.deepEqual(b, { ok: true, job: 'job-ours' });
+        assert.deepEqual(st.seen.book, { prompt: 'a cat', params: { seed: 7 }, user_id: 'LlmOnLan', workflow_id: 'image_flux3_klein_t2i' });
+        assert.ok(st.seen.closed >= 1, 'the session closed after');
+        const v = await comfyqM.jobState(m, 'job-ours');
+        assert.deepEqual(v, { status: 'scheduled', phase: 'scheduled', progress: null, startsAt: 2000, ahead: 1, outputs: [], error: null });
+        assert.ok(!JSON.stringify(v).includes('Alice') && !JSON.stringify(v).includes('private'), 'another person\'s name and prompt never leave');
+        st.setJob({ status: 'processing', phase: 'executing', progress: { stepsDone: 12, stepsTotal: 50 } });
+        assert.deepEqual((await comfyqM.jobState(m, 'job-ours')).progress, { done: 12, total: 50 });
+        st.setJob({ status: 'completed', phase: 'completed', progress: null, outputs: [{ kind: 'image', mime: 'image/png', filename: 'out/llmonlan_1.png', sizeBytes: 8 }, { kind: 'image', filename: '../etc/x' }, { kind: 'evil', mime: 'x', filename: 'a b.mp4' }] });
+        assert.deepEqual((await comfyqM.jobState(m, 'job-ours')).outputs, [{ kind: 'image', mime: 'image/png', file: 'out/llmonlan_1.png', bytes: 8 }, { kind: 'binary', mime: 'application/octet-stream', file: 'a b.mp4', bytes: null }], 'a path that climbs is left out');
+        assert.equal((await comfyqM.jobState(m, 'job-ours')).ahead, null, 'done: nothing ahead to count');
+        assert.match((await comfyqM.jobState(m, 'nope')).error, /does not know/);
+        assert.deepEqual(await comfyqM.cancel(m, 'job-ours'), { ok: true });
+        assert.deepEqual([st.seen.register, st.seen.cancel], [['LlmOnLan'], ['job-ours']], 'registered under the name the job was booked with, then cancelled');
+        const up = await comfyqM.upload(m, 'image/png', Buffer.from('PICTURE'));
+        assert.deepEqual(up, { ok: true, file: 'comfyq_session__1__llmonlan.png' });
+        assert.ok(st.seen.uploads[0].type.startsWith('multipart/form-data; boundary=') && st.seen.uploads[0].body.includes('filename="llmonlan.png"') && st.seen.uploads[0].body.includes('PICTURE'), 'the file field, under our name');
+        assert.match((await comfyqM.upload(m, 'image/gif', Buffer.from('x'))).error, /PNG, JPEG or WebP/);
+        assert.match((await comfyqM.upload(m, 'image/png', Buffer.alloc(0))).error, /30 MB/);
+        // The plugin process's answers: a machine of its own list only, a model it serves only.
+        const table = { list: () => [m] };
+        assert.match((await comfyqM.handleRpc(table, { op: 'book', machine: '10.0.0.1:3000', model: 'image_flux3_klein_t2i' })).error, /not open/);
+        assert.match((await comfyqM.handleRpc(table, { op: 'book', machine: `127.0.0.1:${st.port}`, model: 'other' })).error, /does not serve/);
+        assert.deepEqual(await comfyqM.handleRpc(table, { op: 'book', machine: `127.0.0.1:${st.port}`, model: 'image_flux3_klein_t2i', prompt: 'x' }), { ok: true, job: 'job-ours' });
+    } finally { await new Promise((r) => st.srv.close(r)); }
+});
+
+test('comfyq step 3, the farm\'s routes: the password when set, the job\'s state, cancel and result for the address that booked it only, the preflight answered, a failure answered', async () => {
+    const { startSelfServer } = require('../src/selfServer');
+    const st = await standInComfyq();
+    const machine = { name: 'AN-TEST', address: '127.0.0.1', port: st.port, open: true, stale: false, mode: 'student', models: [{ id: 'image_flux3_klein_t2i', title: 'T' }] };
+    let password = null;
+    const table = { list: () => [machine] };
+    const rpc = { call: (msg) => comfyqM.handleRpc(table, msg) };
+    const gen = comfyqM.makeGenerate({ machines: () => [machine], rpc: () => rpc, password: () => password });
+    const self = startSelfServer({ httpPort: 0, getSnapshot: () => ({ name: 'T' }), host: '127.0.0.1', comfyq: { ...gen, list: () => comfyqM.openMachines([machine]), guide: async () => ({}) } });
+    await new Promise((r) => { if (self.listening) r(); else self.once('listening', r); });
+    const base = `http://127.0.0.1:${self.address().port}`;
+    const key = `127.0.0.1:${st.port}`;
+    const post = (p, body, headers = {}) => fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    try {
+        const pre = await fetch(`${base}/lol/comfyq/book`, { method: 'OPTIONS' });
+        assert.deepEqual([pre.status, pre.headers.get('access-control-allow-origin'), pre.headers.get('access-control-allow-headers')], [204, '*', 'authorization, content-type']);
+        const up = await fetch(`${base}/lol/comfyq/upload?machine=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'content-type': 'image/png' }, body: Buffer.from('PICTURE') });
+        assert.deepEqual([up.status, (await up.json()).file], [200, 'comfyq_session__1__llmonlan.png']);
+        const bk = await post('/lol/comfyq/book', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'a cat', params: { image: 'comfyq_session__1__llmonlan.png' } });
+        assert.deepEqual([bk.status, await bk.json()], [200, { ok: true, job: 'job-ours' }]);
+        st.setJob({ status: 'completed', phase: 'completed', outputs: [{ kind: 'image', mime: 'image/png', filename: 'out/llmonlan_1.png', sizeBytes: 8 }] });
+        const jb = await fetch(`${base}/lol/comfyq/job?machine=${encodeURIComponent(key)}&job=job-ours`);
+        assert.deepEqual([jb.status, (await jb.json()).outputs.map((o) => o.file)], [200, ['out/llmonlan_1.png']]);
+        const res = await fetch(`${base}/lol/comfyq/output?machine=${encodeURIComponent(key)}&job=job-ours&file=${encodeURIComponent('out/llmonlan_1.png')}`);
+        assert.deepEqual([res.status, res.headers.get('content-type'), Buffer.from(await res.arrayBuffer()).toString()], [200, 'image/png', 'PNGBYTES'], 'the result, relayed');
+        assert.equal((await fetch(`${base}/lol/comfyq/output?machine=${encodeURIComponent(key)}&job=job-ours&file=${encodeURIComponent('out/other.png')}`)).status, 404, 'a file the job did not list');
+        // Another address: not its job (the gate's own rule, an address a person).
+        const other = comfyqM.makeGenerate({ machines: () => [machine], rpc: () => rpc });
+        assert.match((await other.job('192.0.2.77', key, 'job-ours')).error, /No such job of yours/);
+        assert.deepEqual([gen.output('192.0.2.77', key, 'job-ours', 'out/llmonlan_1.png'), (await gen.cancel('192.0.2.77', key, 'job-ours')).ok], [null, false]);
+        const cn = await post('/lol/comfyq/cancel', { machine: key, job: 'job-ours' });
+        assert.equal(cn.status, 200);
+        // The password: none → open; set → a request without it is refused, with it taken.
+        password = 'pw-farm';
+        assert.equal((await post('/lol/comfyq/book', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'x' })).status, 401);
+        assert.equal((await post('/lol/comfyq/book', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'x' }, { authorization: 'Bearer pw-farm' })).status, 200);
+        // A body past the cap, bad JSON, a thrown handler: answered, the server going on.
+        assert.equal((await fetch(`${base}/lol/comfyq/upload?machine=${encodeURIComponent(key)}`, { method: 'POST', headers: { authorization: 'Bearer pw-farm', 'content-type': 'image/png' }, body: Buffer.alloc(31 * 1024 * 1024) })).status, 413);
+        assert.equal((await fetch(`${base}/lol/comfyq/book`, { method: 'POST', headers: { authorization: 'Bearer pw-farm' }, body: '[1,2' })).status, 400);
+    } finally { self.close(); await new Promise((r) => st.srv.close(r)); }
+    const boom = startSelfServer({ httpPort: 0, getSnapshot: () => ({ name: 'T' }), host: '127.0.0.1', comfyq: { list: () => [{}], password: () => null, book: async () => { throw new Error('boom'); } } });
+    await new Promise((r) => { if (boom.listening) r(); else boom.once('listening', r); });
+    const b2 = `http://127.0.0.1:${boom.address().port}`;
+    try {
+        const r = await fetch(`${b2}/lol/comfyq/book`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+        assert.deepEqual([r.status, (await r.json()).error], [500, 'internal error']);
+        assert.equal((await fetch(`${b2}/lol/comfyq/job?machine=a&job=b`)).status, 500, 'a missing handler is a throw too: answered');
+        assert.equal((await fetch(`${b2}/lol/self`)).status, 200, 'the server goes on');
+    } finally { boom.close(); }
+});
+
 test('panel: the ComfyQ row says what the plugin does and does not do yet, and lists the machines heard, another machine\'s words escaped', () => {
     const render = loadPanel();
     const plug = (on) => ({ comfyq: { label: 'ComfyQ (pictures, video, sound)', runsOn: 'farm', enabled: on, healthy: on } });

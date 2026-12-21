@@ -109,6 +109,45 @@ function readJson(req, limit = 1 << 20) {
     });
 }
 
+// A request's body as bytes, or null past `limit`: the rest is read and dropped, so the client gets its answer (a body
+// past twice the limit is cut).
+function readBytes(req, limit) {
+    return new Promise((resolve) => {
+        const parts = []; let size = 0; let done = false;
+        const finish = (v) => { if (!done) { done = true; resolve(v); } };
+        req.on('data', (c) => {
+            size += c.length;
+            if (size > 2 * limit) { req.destroy(); finish(null); } else if (size <= limit) parts.push(c);
+        });
+        req.on('end', () => finish(size > limit ? null : Buffer.concat(parts)));
+        req.on('error', () => finish(null));
+    });
+}
+// The farm password, as the seat gate checks it (seats.js keyOk): Bearer or x-api-key, hashed, constant time. None set: open.
+function passOk(req, password) {
+    if (!password) return true;
+    const m = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
+    const given = m ? m[1].trim() : String(req.headers['x-api-key'] || '');
+    const h = (s) => crypto.createHash('sha256').update(String(s)).digest();
+    return crypto.timingSafeEqual(h(given), h(password));
+}
+// One result file of ComfyQ's, streamed to the client that booked it (300 MB at most; nothing kept).
+function relayResult(t, res, cors, answer) {
+    return new Promise((resolve) => {
+        const up = http.get({ host: t.host, port: t.port, path: t.path, timeout: 60000 }, (r) => {
+            if (r.statusCode !== 200) { r.resume(); answer(502, { error: 'ComfyQ did not give the result.' }); return resolve(); }
+            const ct = String(r.headers['content-type'] || '');
+            res.writeHead(200, { ...cors, 'content-type': /^[\w.+-]+\/[\w.+-]+(;.*)?$/.test(ct) ? ct : 'application/octet-stream', 'cache-control': 'no-store' });
+            let size = 0;
+            r.on('data', (c) => { size += c.length; if (size > 300 * 1024 * 1024) { up.destroy(); res.destroy(); } else res.write(c); });
+            r.on('end', () => { res.end(); resolve(); });
+            r.on('error', () => { res.destroy(); resolve(); });
+        });
+        up.on('timeout', () => up.destroy());
+        up.on('error', () => { try { if (!res.headersSent) answer(502, { error: 'ComfyQ did not give the result.' }); else res.destroy(); } catch { /* gone */ } resolve(); });
+    });
+}
+
 function sendJson(res, status, obj) {
     res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify(obj));
@@ -151,6 +190,54 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                 const r = await comfyq.guide(q.get('machine') || '', q.get('model') || '');
                 return answer(r && !r.error ? 200 : 404, r || { error: 'no answer' });
             } catch { try { return answer(500, { error: 'internal error' }); } catch { return undefined; } }
+        }
+
+        // COMFYQ_PLAN step 3 (generating, from LOL Vibe): a picture up, a booking, a job's state, a cancel, a result. Behind
+        // the farm password when one is set; a job's state, its cancel and its results for the address that booked it
+        // only (up.js). Cross-origin for LOL Vibe, its preflight answered. Every failure answers here; nothing of a prompt
+        // or a picture is logged.
+        if (pathOnly.startsWith('/lol/comfyq/') && ['upload', 'book', 'job', 'cancel', 'output'].includes(pathOnly.slice(12))) {
+            const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' };
+            const answer = (status, obj) => { res.writeHead(status, { ...cors, 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+            try {
+                if (method === 'OPTIONS') { res.writeHead(204, { ...cors, 'access-control-max-age': '600' }); return res.end(); }
+                if (!comfyq || !comfyq.list()) return answer(404, { error: 'ComfyQ is off on this farm.' });
+                if (!passOk(req, comfyq.password && comfyq.password())) return answer(401, { error: 'This farm needs its password.' });
+                const ip = String((req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
+                const q = new URLSearchParams((req.url || '').split('?')[1] || '');
+                const what = pathOnly.slice(12);
+                if (what === 'upload' && method === 'POST') {
+                    const bytes = await readBytes(req, 30 * 1024 * 1024);
+                    if (!bytes) return answer(413, { ok: false, error: 'A picture of 30 MB at most.' });
+                    const mime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+                    const r = await comfyq.upload(q.get('machine') || '', mime, bytes);
+                    return answer(r && r.ok ? 200 : 400, r || { ok: false, error: 'no answer' });
+                }
+                if (what === 'book' && method === 'POST') {
+                    const b = await readJson(req, 65536);
+                    if (!b || typeof b !== 'object' || Array.isArray(b)) return answer(400, { ok: false, error: 'bad json' });
+                    const r = await comfyq.book(ip, {
+                        machine: typeof b.machine === 'string' ? b.machine : '', model: typeof b.model === 'string' ? b.model : '',
+                        prompt: typeof b.prompt === 'string' ? b.prompt : '', params: b.params && typeof b.params === 'object' && !Array.isArray(b.params) ? b.params : {},
+                    });
+                    return answer(r && r.ok ? 200 : 400, r || { ok: false, error: 'no answer' });
+                }
+                if (what === 'job' && method === 'GET') {
+                    const r = await comfyq.job(ip, q.get('machine') || '', q.get('job') || '');
+                    return answer(r && !r.error ? 200 : 404, r || { error: 'no answer' });
+                }
+                if (what === 'cancel' && method === 'POST') {
+                    const b = await readJson(req, 4096);
+                    const r = await comfyq.cancel(ip, b && typeof b.machine === 'string' ? b.machine : '', b && typeof b.job === 'string' ? b.job : '');
+                    return answer(r && r.ok ? 200 : 400, r || { ok: false, error: 'no answer' });
+                }
+                if (what === 'output' && method === 'GET') {
+                    const t = comfyq.output(ip, q.get('machine') || '', q.get('job') || '', q.get('file') || '');
+                    if (!t) return answer(404, { error: 'No such result of yours.' });
+                    return await relayResult(t, res, cors, answer);
+                }
+                return answer(405, { error: 'not this method' });
+            } catch { try { if (!res.headersSent) return answer(500, { error: 'internal error' }); res.destroy(); } catch { /* the socket is gone */ } return undefined; }
         }
 
         // Desktop-client presence heartbeat (open, like /lol/self — trusted LAN; the

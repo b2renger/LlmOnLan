@@ -218,6 +218,270 @@ async function guideFrom(list, machineKey, modelId) {
     return { machine: m.name, model: modelId, ...readGuide(wf, params) };
 }
 
+// ---- COMFYQ_PLAN step 3: a booking, a job's state, a cancel. In the plugin's own process: what ComfyQ answers about
+// its queue carries every person's name and the start of their prompt, and none of it leaves this process. Only our
+// own job's state goes to the farm: its status, progress, outputs, how many jobs are ahead of it and when it starts.
+
+const USER = 'LlmOnLan';   // the one name on every LlmOnLan job (the owner's default, 2026-12-21)
+const OUTPUT_KINDS = new Set(['image', 'video', 'audio', 'model3d', 'splat', 'json', 'binary', 'text']);
+
+/** One HTTP exchange with a listed machine: `{status, text}`, or null on any failure. Never rejects. */
+function exchange(host, port, method, path, body = null, { timeoutMs = 10000, maxBytes = 1048576, headers = {} } = {}) {
+    return new Promise((resolve) => {
+        const req = http.request({ host, port, method, path, timeout: timeoutMs,
+            headers: { ...headers, ...(body != null ? { 'content-length': Buffer.byteLength(body) } : {}) } }, (res) => {
+            const parts = []; let size = 0;
+            res.on('data', (c) => { size += c.length; if (size > maxBytes) { req.destroy(); resolve(null); } else parts.push(c); });
+            res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(parts).toString('utf8') }));
+            res.on('error', () => resolve(null));
+        });
+        req.on('timeout', () => { req.destroy(); resolve(null); });
+        req.on('error', () => resolve(null));
+        req.end(body != null ? body : undefined);
+    });
+}
+
+/**
+ * PURE: the packets of one Engine.IO v4 polling body (separated by \x1e): `{type, data}` with Socket.IO's own type for
+ * a message ('4' + its packet). Only what we read: '0' open, '2' ping, '40' connected, '42' an event, '43' an ack, '44' a
+ * connect error. Anything else is kept as `{type: 'other'}`.
+ */
+function packetsOf(body) {
+    const out = [];
+    for (const p of String(body || '').split('\x1e')) {
+        if (!p) continue;
+        if (p[0] === '0') out.push({ type: 'open', data: p.slice(1) });
+        else if (p === '2') out.push({ type: 'ping' });
+        else if (p.startsWith('40')) out.push({ type: 'connected', data: p.slice(2) });
+        else if (p.startsWith('44')) out.push({ type: 'refused', data: p.slice(2) });
+        else if (p.startsWith('43')) { const m = /^43(\d+)(.*)$/s.exec(p); out.push({ type: 'ack', id: m ? Number(m[1]) : null, data: m ? m[2] : '' }); }
+        else if (p.startsWith('42')) out.push({ type: 'event' });   // another person's data, in ComfyQ's broadcasts: not read
+        else out.push({ type: 'other' });
+    }
+    return out;
+}
+
+/**
+ * Talk to a ComfyQ machine's Socket.IO over its polling transport, by hand (no dependency: the owner's default): open,
+ * connect, send `packets` (already encoded), and, with `ackId`, wait for that ack and return its first argument. Pings
+ * are answered. Broadcast events (every person's queue) are skipped unread. → {ok: true, ack} | {ok: false, error}.
+ */
+async function socketTalk(host, port, packets, { ackId = null, waitMs = 20000, accessToken = null } = {}) {
+    const base = '/socket.io/?EIO=4&transport=polling';
+    const open = await exchange(host, port, 'GET', `${base}&t=${Date.now().toString(36)}`, null, { timeoutMs: 8000 });
+    const first = open && open.status === 200 ? packetsOf(open.text).find((x) => x.type === 'open') : null;
+    let sid = null;
+    try { sid = first ? JSON.parse(first.data).sid : null; } catch { sid = null; }
+    if (typeof sid !== 'string' || !/^[\w-]{1,64}$/.test(sid)) return { ok: false, error: 'ComfyQ\'s machine did not open a session.' };
+    const q = `${base}&sid=${encodeURIComponent(sid)}`;
+    const post = (body) => exchange(host, port, 'POST', q, body, { timeoutMs: 8000, headers: { 'content-type': 'text/plain;charset=UTF-8' } });
+    const poll = () => exchange(host, port, 'GET', `${q}&t=${Date.now().toString(36)}`, null, { timeoutMs: 30000, maxBytes: 8388608 });
+    const close = () => post('41\x1e1').catch(() => null);
+    try {
+        if (!(await post(accessToken ? `40${JSON.stringify({ accessToken })}` : '40'))) return { ok: false, error: 'ComfyQ\'s machine did not take the session.' };
+        const deadline = Date.now() + waitMs;
+        let connected = false; let sent = false;
+        while (Date.now() < deadline) {
+            if (connected && !sent) {
+                if (!(await post(packets.join('\x1e')))) return { ok: false, error: 'ComfyQ\'s machine did not take the request.' };
+                sent = true;
+                if (ackId == null) return { ok: true, ack: null };
+            }
+            const r = await poll();
+            if (!r || r.status !== 200) return { ok: false, error: 'ComfyQ\'s machine closed the session.' };
+            for (const pk of packetsOf(r.text)) {
+                if (pk.type === 'ping') await post('3');
+                else if (pk.type === 'connected') connected = true;
+                else if (pk.type === 'refused') return { ok: false, error: 'ComfyQ\'s machine refused the session (a password?).' };
+                else if (pk.type === 'ack' && pk.id === ackId) {
+                    let args = null; try { args = JSON.parse(pk.data); } catch { args = null; }
+                    return { ok: true, ack: Array.isArray(args) ? args[0] : null };
+                }
+            }
+        }
+        return { ok: false, error: 'ComfyQ\'s machine did not answer in time.' };
+    } finally { await close(); }
+}
+
+/** PURE: what a booking sends: no time slot (the next free one after the jobs already waiting: no priority). */
+function bookPayload(model, prompt, params) {
+    const p = {};
+    for (const [k, v] of Object.entries(params && typeof params === 'object' ? params : {})) {
+        if (/^[\w.-]{1,80}$/.test(k) && (typeof v === 'string' ? v.length <= 4000 : typeof v === 'number' ? Number.isFinite(v) : typeof v === 'boolean')) p[k] = v;
+    }
+    return { prompt: typeof prompt === 'string' ? prompt.slice(0, 4000) : '', params: p, user_id: USER, workflow_id: model };
+}
+
+/** Book a job on a listed machine serving `model`. → {ok: true, job} | {ok: false, error}. */
+async function book(m, model, prompt, params) {
+    const r = await socketTalk(m.address, m.port, [`420${JSON.stringify(['book_job', bookPayload(model, prompt, params)])}`], { ackId: 0 });
+    if (!r.ok) return r;
+    const a = r.ack && typeof r.ack === 'object' ? r.ack : {};
+    if (a.ok === true && typeof a.jobId === 'string' && /^[\w-]{1,80}$/.test(a.jobId)) return { ok: true, job: a.jobId };
+    return { ok: false, error: text(a.error, 300) || 'ComfyQ refused the booking.' };
+}
+
+/** Cancel one of our jobs (ComfyQ checks the name it was booked under: ours). → {ok}. */
+async function cancel(m, jobId) {
+    if (typeof jobId !== 'string' || !/^[\w-]{1,80}$/.test(jobId)) return { ok: false, error: 'No such job.' };
+    const r = await socketTalk(m.address, m.port, [`42${JSON.stringify(['register_user', USER])}`, `42${JSON.stringify(['cancel_job', jobId])}`]);
+    return r.ok ? { ok: true } : r;
+}
+
+/**
+ * PURE: our job's state from ComfyQ's GET /jobs/<id> and, while it waits or runs, GET /jobs (every recent job): its status,
+ * progress, outputs (kind, mime, file, size), when it starts, and how many jobs of the same model are ahead of it. Nothing
+ * of another job leaves this function but that count.
+ */
+function jobView(one, all, jobId) {
+    const j = one && typeof one === 'object' && one.job && typeof one.job === 'object' ? one.job : null;
+    if (!j || j.id !== jobId) return { error: 'ComfyQ does not know this job (any more).' };
+    const status = ['scheduled', 'processing', 'completed', 'failed', 'cancelled'].includes(j.status) ? j.status : 'unknown';
+    const pr = j.progress && typeof j.progress === 'object' ? j.progress : null;
+    const done = pr ? (Number.isFinite(pr.stepsDone) ? pr.stepsDone : Number.isFinite(pr.value) ? pr.value : null) : null;
+    const total = pr ? (Number.isFinite(pr.stepsTotal) ? pr.stepsTotal : Number.isFinite(pr.max) ? pr.max : null) : null;
+    const outputs = [];
+    for (const o of Array.isArray(j.outputs) ? j.outputs.slice(0, 16) : []) {
+        if (!o || typeof o !== 'object') continue;
+        const file = text(o.filename, 300);
+        if (!/^[\w][\w .\/-]*$/.test(file) || file.includes('..')) continue;
+        outputs.push({ kind: OUTPUT_KINDS.has(o.kind) ? o.kind : 'binary', mime: /^[\w.+-]+\/[\w.+-]+$/.test(text(o.mime, 80)) ? text(o.mime, 80) : 'application/octet-stream',
+            file, bytes: Number.isFinite(o.sizeBytes) ? o.sizeBytes : null });
+    }
+    let ahead = null;
+    const slot = Number.isFinite(j.time_slot) ? j.time_slot : null;
+    if ((status === 'scheduled' || status === 'processing') && all && Array.isArray(all.jobs)) {
+        ahead = all.jobs.filter((x) => x && x.id !== jobId && x.workflow_id === j.workflow_id && (x.status === 'scheduled' || x.status === 'processing')
+            && (x.status === 'processing' || (Number.isFinite(x.time_slot) && slot != null && x.time_slot < slot))).length;
+    }
+    return { status, phase: text(j.phase, 40), progress: done != null && total ? { done, total } : null, startsAt: slot, ahead,
+        outputs: status === 'completed' ? outputs : [], error: status === 'failed' ? text(j.error_reason, 300) || 'ComfyQ says it failed.' : null };
+}
+
+/** Our job's state, asked of a listed machine. */
+async function jobState(m, jobId) {
+    if (typeof jobId !== 'string' || !/^[\w-]{1,80}$/.test(jobId)) return { error: 'No such job.' };
+    const one = await getJson(m.address, m.port, `/jobs/${encodeURIComponent(jobId)}`, { maxBytes: 1048576 });
+    const j = one && one.job;
+    const waiting = j && (j.status === 'scheduled' || j.status === 'processing');
+    const all = waiting ? await getJson(m.address, m.port, `/jobs?since=${Date.now() - 12 * 3600e3}&limit=500`, { maxBytes: 8388608 }) : null;
+    return jobView(one, all, jobId);
+}
+
+/**
+ * The plugin process's answers to the farm (op: book | job | cancel), for a machine of ITS list only, open now.
+ * → the answer, never a throw.
+ */
+async function handleRpc(table, msg) {
+    try {
+        const key = typeof msg.machine === 'string' ? msg.machine : '';
+        const m = table.list().find((x) => x.open && !x.stale && `${x.address}:${x.port}` === key);
+        if (!m) return { ok: false, error: 'That ComfyQ machine is not open for bookings now.' };
+        if (msg.op === 'book') {
+            if (typeof msg.model !== 'string' || !(m.models || []).some((w) => w.id === msg.model)) return { ok: false, error: 'That machine does not serve this model now.' };
+            return await book(m, msg.model, msg.prompt, msg.params);
+        }
+        if (msg.op === 'job') return await jobState(m, msg.job);
+        if (msg.op === 'cancel') return await cancel(m, msg.job);
+        return { ok: false, error: 'unknown op' };
+    } catch (e) { return { ok: false, error: `ComfyQ: ${String((e && e.message) || e).slice(0, 200)}` }; }
+}
+
+// What LOL Vibe sends to a model's picture input: the formats ComfyQ takes and its own cap for a picture (30 MB).
+const UPLOAD_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const UPLOAD_MAX = 30 * 1024 * 1024;
+/**
+ * One picture to a listed machine's POST /upload (multipart, its `file` field), under a name of ours: the person's file
+ * name is never sent. → {ok: true, file} (ComfyQ's name for it, which a model's picture input takes) | {ok: false, error}.
+ */
+async function upload(m, mime, bytes) {
+    const ext = UPLOAD_TYPES[mime];
+    if (!ext) return { ok: false, error: 'ComfyQ takes PNG, JPEG or WebP pictures from LOL Vibe.' };
+    if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > UPLOAD_MAX) return { ok: false, error: 'A picture of 30 MB at most.' };
+    const b = `----llmonlan${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    const body = Buffer.concat([
+        Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="file"; filename="llmonlan.${ext}"\r\nContent-Type: ${mime}\r\n\r\n`),
+        bytes, Buffer.from(`\r\n--${b}--\r\n`),
+    ]);
+    const r = await new Promise((resolve) => {
+        const req = http.request({ host: m.address, port: m.port, method: 'POST', path: '/upload', timeout: 60000,
+            headers: { 'content-type': `multipart/form-data; boundary=${b}`, 'content-length': body.length } }, (res) => {
+            const parts = []; let size = 0;
+            res.on('data', (c) => { size += c.length; if (size <= 65536) parts.push(c); });
+            res.on('end', () => resolve({ status: res.statusCode, text: Buffer.concat(parts).toString('utf8') }));
+            res.on('error', () => resolve(null));
+        });
+        req.on('timeout', () => { req.destroy(); resolve(null); });
+        req.on('error', () => resolve(null));
+        req.end(body);
+    });
+    if (!r) return { ok: false, error: `${m.name} did not take the picture.` };
+    let j = null; try { j = JSON.parse(r.text); } catch { j = null; }
+    const file = j && typeof j.filename === 'string' ? j.filename : '';
+    if (r.status !== 200 || !/^[\w][\w.-]{0,250}$/.test(file)) return { ok: false, error: `${m.name} refused the picture${j && typeof j.error === 'string' ? `: ${text(j.error, 200)}` : ''}.` };
+    return { ok: true, file };
+}
+
+/** PURE: the path of one of our job's result files on its machine (each part of its name escaped). */
+const outputPath = (file) => `/download/${String(file).split('/').map(encodeURIComponent).join('/')}`;
+
+/**
+ * The farm's routes for generating (selfServer.js), over the plugin's process (`rpc`) and the machines it listed
+ * (`machines()`): who booked which job is kept by the address it came from, so a job's state, its cancel and its results
+ * go to that client only. Memory only, the 500 newest; nothing of a prompt or a picture is kept.
+ */
+function makeGenerate({ machines, rpc, password = () => null }) {
+    const jobs = new Map();
+    const open = (key) => (machines() || []).find((m) => m && m.open && !m.stale && `${m.address}:${m.port}` === key) || null;
+    const own = (ip, machine, id) => { const j = typeof id === 'string' ? jobs.get(id) : null; return j && j.ip === ip && j.machine === machine ? j : null; };
+    return {
+        password,
+        upload: async (machine, mime, bytes) => { const m = open(machine); return m ? upload(m, mime, bytes) : { ok: false, error: 'That ComfyQ machine is not open for bookings now.' }; },
+        book: async (ip, b) => {
+            const r = await rpc().call({ op: 'book', machine: b.machine, model: b.model, prompt: b.prompt, params: b.params });
+            if (r && r.ok && typeof r.job === 'string') {
+                jobs.set(r.job, { machine: b.machine, ip, files: new Set() });
+                while (jobs.size > 500) jobs.delete(jobs.keys().next().value);
+            }
+            return r;
+        },
+        job: async (ip, machine, id) => {
+            const j = own(ip, machine, id);
+            if (!j) return { error: 'No such job of yours on this farm.' };
+            const r = await rpc().call({ op: 'job', machine, job: id });
+            if (r && Array.isArray(r.outputs)) for (const o of r.outputs) j.files.add(o.file);
+            return r;
+        },
+        cancel: async (ip, machine, id) => (own(ip, machine, id) ? rpc().call({ op: 'cancel', machine, job: id }) : { ok: false, error: 'No such job of yours on this farm.' }),
+        // A result file of one of this client's jobs, as the job's state listed it: where to fetch it, or null.
+        output: (ip, machine, id, file) => {
+            const j = own(ip, machine, id); const m = open(machine);
+            return j && m && typeof file === 'string' && j.files.has(file) ? { host: m.address, port: m.port, path: outputPath(file) } : null;
+        },
+    };
+}
+
+/** The farm's side: ask the plugin's process and wait for its answer (`timeoutMs`). Never rejects. */
+function makeRpc(childOf) {
+    let n = 0; const waiting = new Map();
+    return {
+        onMessage(m) {
+            if (!m || typeof m !== 'object' || !Number.isInteger(m.rpc) || !waiting.has(m.rpc)) return;
+            const w = waiting.get(m.rpc); waiting.delete(m.rpc); clearTimeout(w.t); w.resolve(m.result || { ok: false, error: 'no answer' });
+        },
+        call(msg, timeoutMs = 45000) {
+            const child = childOf();
+            if (!child || !child.connected) return Promise.resolve({ ok: false, error: 'ComfyQ is off on this farm.' });
+            return new Promise((resolve) => {
+                const id = ++n;
+                const t = setTimeout(() => { waiting.delete(id); resolve({ ok: false, error: 'ComfyQ did not answer in time.' }); }, timeoutMs);
+                waiting.set(id, { resolve, t });
+                try { child.send({ ...msg, rpc: id }); } catch { clearTimeout(t); waiting.delete(id); resolve({ ok: false, error: 'ComfyQ is off on this farm.' }); }
+            });
+        },
+    };
+}
+
 // Its own process, as the message bus (bus.js spawnBus): a flood or a parser fault there never reaches the seat gate.
 // It tells the farm what it hears over the IPC channel, every 5 s.
 function spawnComfyq(config, forkFn = fork) {
@@ -244,6 +508,11 @@ if (require.main === module) {
         if (Array.isArray(h)) hosts = h.filter((x) => typeof x === 'string').slice(0, 32);
     } catch { /* none */ }
     const q = start({ hosts, log: (m) => console.error(m) });
+    // The farm's questions (step 3): answered from this process, our own job only.
+    process.on('message', (m) => {
+        if (!m || typeof m !== 'object' || !Number.isInteger(m.rpc)) return;
+        handleRpc({ list: () => q.list() }, m).then((result) => { try { if (process.connected) process.send({ rpc: m.rpc, result }); } catch { /* the farm is going away */ } });
+    });
     const tell = () => { try { if (process.connected) process.send({ machines: q.list() }); } catch { /* the farm is going away */ } };
     console.log(`listening for ComfyQ's announcements on udp ${PORT}${hosts.length ? `; asking ${hosts.length} added address${hosts.length > 1 ? 'es' : ''}` : ''}`);
     tell();
@@ -254,4 +523,5 @@ if (require.main === module) {
 module.exports = {
     GROUP, PORT, API_PORT, STALE_MS, DROP_MS, MAX_BYTES, MAX_MACHINES, MAX_MODELS,
     readStatus, makeTable, summaryOf, hostOf, ask, start, spawnComfyq, listFrom, openMachines, readGuide, guideFrom,
+    USER, packetsOf, socketTalk, bookPayload, book, cancel, jobView, jobState, handleRpc, makeRpc, upload, outputPath, UPLOAD_TYPES, UPLOAD_MAX, makeGenerate,
 };

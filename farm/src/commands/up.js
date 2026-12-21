@@ -2353,7 +2353,14 @@ async function run(args) {
     });
     await panelHold.release();   // then the panel listens at once on the port the hold kept (no other step between)
     // COMFYQ_PLAN step 2: what LOL Vibe reads of ComfyQ through the farm, from the machines its plugin listed (null: off).
+    // Step 3 (generating): comfyq.js makeGenerate keeps who booked which job (memory only) and answers for that client.
+    const comfyqGen = comfyqMod.makeGenerate({
+        machines: () => (svcById.comfyq.up ? svcById.comfyq.ctx.machines || [] : []),
+        rpc: () => svcById.comfyq.ctx.rpc,
+        password: () => config.proxy.masterKey || null,
+    });
     const comfyqApi = {
+        ...comfyqGen,
         list: () => (svcById.comfyq.up ? comfyqMod.openMachines(svcById.comfyq.ctx.machines || []) : null),
         guide: (machine, model) => comfyqMod.guideFrom(svcById.comfyq.ctx.machines || [], machine, model),
     };
