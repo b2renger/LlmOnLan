@@ -59,7 +59,7 @@ file stays the whole list.
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    0 high, 5 medium, 8 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
-   Left, in this order: M5 (its patch is ready), M3's step 2, L5. As filed:
+   Left, in this order: M5 and L5 (both patches ready, to apply after the tags), M3's step 2, L8. As filed:
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
      it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **Patch ready:**
      [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the
@@ -94,8 +94,9 @@ file stays the whole list.
      client's rows refuse a name with other words than the measured model's (the farm's `PLAIN_WORD` rule) and take a
      publisher's prefix. **[MODEL_LABELS_PLAN](MODEL_LABELS_PLAN.md), written 2026-12-21:** the farm says which
      catalog model a served name is and whether it is that model and nothing else (two optional fields of
-     `/lol/self`'s models, one rule in one place); the client's rows are keyed by that id first. After the tags.
-     **S** on each side. Farm, client.
+     `/lol/self`'s models, one rule in one place); the client's rows are keyed by that id first. **Patch ready, off
+     `main`:** [the patch](../reviews/2026-12-21-n41.model-labels.patch) (both suites pass with it in a worktree;
+     it applies beside M5's). After the tags. **S** on each side. Farm, client.
    - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
    - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
      with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,

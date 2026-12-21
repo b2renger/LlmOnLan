@@ -13,7 +13,8 @@ screens in LOL Vibe, walked on the packed test build.*
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
-small step and L6, in two new test builds. **Left:** M5 (its tested patch is ready, off `main`), M3's second step (a plan is written), M4, L5, L7 and L8.
+small step and L6, in two new test builds. **Left:** M5 and L5 (a tested patch each, off `main` until the tags), M3's second step (a plan is written), M4, L7
+and L8.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
 summarised). The findings below were not read by a second model; each carries its own proof.
@@ -199,8 +200,10 @@ the farm and *Nobody has tried* for the client, with 8,192 tokens a step for a m
 write. *Fix proposed:* not simply the farm's word carried to the client: the two lists do not mean the same
 (Qwen3.6 is *proven* for the farm's LOL Vibe preset and only *tried* for the client, on purpose: `models.mjs`'s own
 comment). The least: the client's rows refuse a name that carries other words than the measured model's, as the
-farm does since night n° 38 (`presets.js` `PLAIN_WORD`), and take a publisher's prefix (`hf.co/unsloth/…`). A short
-plan first, since the same rule would then live in two places.
+farm does since night n° 38 (`presets.js` `PLAIN_WORD`), and take a publisher's prefix (`hf.co/unsloth/…`). So that
+the rule lives in one place, the farm says which model a name is: [MODEL_LABELS_PLAN](../plans/MODEL_LABELS_PLAN.md),
+and [its patch](2026-12-21-n41.model-labels.patch), written the same night and kept off `main` (both suites pass
+with it in a worktree).
 
 **L6 · `shell/renderer/chat/strings/project.en.mjs:141` (`modelWeak`) · the hint names a model the farm retired and
 not the one the school serves · filed (the client is frozen).** *If the farm serves Gemma 4 26B, qwen3.8 or nemotron,

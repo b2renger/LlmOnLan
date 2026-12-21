@@ -1,8 +1,12 @@
 # LOL Vibe's label for a model follows the model, not the first letters of its name
 
 **Status: the fix of a review finding ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md) L5),
-written 2026-12-21. Work approved in advance (CLAUDE.md ▸ *Build only what the owner approved*: a review's findings);
-to build after the tags of client v0.2.31 and farm-v0.0.68, so the builds under test stay as checked.**
+written 2026-12-21. Work approved in advance (CLAUDE.md ▸ *Build only what the owner approved*: a review's findings).
+Built the same night as [a patch kept off `main`](../reviews/2026-12-21-n41.model-labels.patch), to apply after the
+tags of client v0.2.31 and farm-v0.0.68, so the builds under test stay as checked. In a scratch worktree: the farm's
+suite and the client's `test:chat` (2,100/0/1) pass with it, the harness's IDE scenarios 9 of 9; it applies to
+`main` alone and beside the vLLM patch. Left when it is applied: the whole harness, a release check, `farm.md`,
+`client.md` and the contract's example file.**
 
 ## What is wrong
 
@@ -37,8 +41,11 @@ judgement of each model. What it should take from the farm is **which model a na
    name is a quantization, a format, a size, the instruct build or a drafter: `presets.js` `PLAIN_WORD`, the rule
    the farm already has). One rule, in one place.
 2. **LOL Vibe's rows are keyed by catalog id first.** `profileFor` takes the model's entry: with `catalog` and
-   `plain: true` it reads the row of that id; with `plain: false` the model is *nobody has tried*, whatever its
-   name starts with; with neither field (a farm before this one) it reads the name as today.
+   `plain: true` it reads the row of that id; with `plain: false` a row's *good* is not given (the model is *nobody
+   has tried*, with the farm's own room for a reply), whatever its name starts with; with neither field (a farm
+   before this one) it reads the name as today. **As built:** a warning (*weak*) and a *tried* are kept either way,
+   since they cost a person nothing when wrong; and gemma4's *weak* row stays on Ollama's tag only (vLLM's 12B was
+   never measured weak, and an existing test holds its room).
 3. `net/farm.mjs` carries the two fields; the model chip and `pickEditor` pass the entry, not only the name.
 
 ## Tests

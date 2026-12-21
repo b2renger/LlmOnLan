@@ -1,0 +1,323 @@
+diff --git a/farm/contract/snapshot.schema.json b/farm/contract/snapshot.schema.json
+index f3813d99..b6568c39 100644
+--- a/farm/contract/snapshot.schema.json
++++ b/farm/contract/snapshot.schema.json
+@@ -25,7 +25,9 @@
+         "properties": {
+           "id": { "type": "string", "description": "The served name a chat binds to." },
+           "underlying": { "type": "string", "description": "The real weights behind it. Farm cards and LOL Vibe's picker." },
+-          "default": { "type": "boolean", "description": "The model clients select by default (Open WebUI's DEFAULT_MODELS, LOL Vibe)." }
++          "default": { "type": "boolean", "description": "The model clients select by default (Open WebUI's DEFAULT_MODELS, LOL Vibe)." },
++          "catalog": { "type": "string", "description": "The capacity catalog's id of the model the name holds (qwen4-35b-a3b), when it holds one. LOL Vibe's label for the model (MODEL_LABELS_PLAN)." },
++          "plain": { "type": "boolean", "description": "The name is that catalog model and nothing else: every other word is a quantization, a format, a size, the instruct build or a drafter. False for a fine-tune, another size, or a name the catalog does not know." }
+         }
+       }
+     },
+diff --git a/farm/src/presets.js b/farm/src/presets.js
+index e4d15b56..d7055289 100644
+--- a/farm/src/presets.js
++++ b/farm/src/presets.js
+@@ -98,9 +98,16 @@ const PROVEN_TEXT = (() => { const t = Object.keys(AGENT_PROVEN).map(provenText)
+ // ponytail: a closed list of the words quantizers put in a name. A word missing costs a proof, never gives one: add it
+ // with its row in the test (run.js *proof is for the model and nothing else*).
+ const PLAIN_WORD = /^(?:(?:nv|mx)?fp\d+(?:x(?:nv|mx)?fp\d+)?|b?f(?:16|32)|int\d+|w\d+a\d+|\d+bits?|awq|gptq|gguf|mlx|basalt|dynamic|i?q\d|\d|k|xl|xs|xxs|nl|s|m|l|ud|\d+b|a\d+b|it|instruct|latest|mtp|dflash\d*)$/;
+-const provenOf = (served) => {
++// Which catalog model a served name is, and whether the name is that model and nothing else (MODEL_LABELS_PLAN: the
++// client's own labels follow this, where they followed a name's first letters). `catalog` null: no model of the
++// catalog is in the name. PURE.
++const identityOf = (served) => {
+     const w = S.matchModelWhole(CATALOG, served || '');
+-    return (w && w.rest && w.rest.every((x) => PLAIN_WORD.test(x)) && AGENT_PROVEN[w.model.id]) || null;
++    return w ? { catalog: w.model.id, plain: !!(w.rest && w.rest.every((x) => PLAIN_WORD.test(x))) } : { catalog: null, plain: false };
++};
++const provenOf = (served) => {
++    const i = identityOf(served);
++    return (i.plain && AGENT_PROVEN[i.catalog]) || null;
+ };
+ 
+ // The four presets. `card` = the capacity page's scenario card whose use and head count it is picked for
+@@ -369,4 +376,4 @@ function statusOf(stored, cur, picks, label) {
+     return { id, label: (PRESETS.find((x) => x.id === id) || {}).label, recorded: !!(stored && stored.id === id), changed };
+ }
+ 
+-module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
++module.exports = { PRESETS, IDS, provenOf, identityOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
+diff --git a/farm/src/snapshot.js b/farm/src/snapshot.js
+index 8bb27f85..bb678d22 100644
+--- a/farm/src/snapshot.js
++++ b/farm/src/snapshot.js
+@@ -15,6 +15,7 @@ const { vllmEntry, flagMap } = require('./vllm');
+ const { farmId } = require('./identity');
+ const { normIp } = require('./seats');
+ const { MODEL: EMBED_MODEL } = require('./embed');
++const { identityOf } = require('./presets');
+ 
+ const PKG_VERSION = require('../package.json').version;
+ 
+@@ -64,7 +65,13 @@ function servedEngineModel(config) {
+ // adds to that list (VIBE_REDESIGN_PLAN A2: Open WebUI's picker shows `name`).
+ function servedModels(config) {
+     const lc = servedEngineModel(config);
+-    return lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
++    const list = lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
++    // Which model each name is (MODEL_LABELS_PLAN): the capacity catalog's id when the name holds one, and whether the
++    // name is that model and nothing else (a fine-tune, another size or a name the catalog does not know: false).
++    return list.map((m) => {
++        const who = identityOf(m.underlying || m.id);
++        return { ...m, ...(who.catalog ? { catalog: who.catalog } : {}), plain: who.plain };
++    });
+ }
+ 
+ // PURE: the names the seat gate adds to the model list: every id gets the model behind it and its checkpoint (the owner,
+diff --git a/farm/test/run.js b/farm/test/run.js
+index 593f00ca..76129af7 100644
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -267,8 +267,8 @@ test('multi-alias flows into litellm model_names and the snapshot', () => {
+     assert.deepEqual(names, ['assistant', 'coder']);
+     const snap = buildSnapshot(c, { proxyUp: true, hostsUp: 1 });
+     assert.deepEqual(snap.models, [
+-        { id: 'assistant', underlying: 'gemma4:12b', default: true },
+-        { id: 'coder', underlying: 'qwen2.5-coder:14b', default: false },
++        { id: 'assistant', underlying: 'gemma4:12b', default: true, catalog: 'gemma-4-12b', plain: true },
++        { id: 'coder', underlying: 'qwen2.5-coder:14b', default: false, plain: false },
+     ]);
+ });
+ 
+@@ -407,11 +407,26 @@ test('alias mode: snapshot advertises the alias id, stable across model swaps',
+     c.llamacpp.enabled = false;   // this test pins the Ollama alias path
+     c.modelAlias = 'assistant';
+     c.models = [{ id: 'qwen3.6:35b', default: true }];
+-    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'qwen3.6:35b', default: true }]);
++    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'qwen3.6:35b', default: true, catalog: 'qwen3.6-35b-a3b', plain: true }]);
+     // switch the underlying model → the advertised alias id stays constant (chats
+     // don't break), but `underlying` reflects the real model now running.
+     c.models = [{ id: 'gemma4:12b', default: true }];
+-    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'gemma4:12b', default: true }]);
++    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'gemma4:12b', default: true, catalog: 'gemma-4-12b', plain: true }]);
++    // Which model a name is, for the client's own labels (MODEL_LABELS_PLAN, review 2026-12-21 L5): the catalog's id when
++    // the name holds one, and `plain` only when the name is that model and nothing else.
++    const { identityOf } = require('../src/presets');
++    assert.deepEqual(identityOf('qwen4:35b-a3b'), { catalog: 'qwen4-35b-a3b', plain: true });
++    assert.deepEqual(identityOf('Qwen4-35B-A3B-MXFP8 · Basalt'), { catalog: 'qwen4-35b-a3b', plain: true });
++    assert.deepEqual(identityOf('hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M'), { catalog: 'qwen4-35b-a3b', plain: true }, 'the measured model, pulled from the Hub');
++    assert.deepEqual(identityOf('Qwen4-35B-A3B-Uncensored-Q4_K_M'), { catalog: 'qwen4-35b-a3b', plain: false }, 'a fine-tune is another model');
++    assert.equal(identityOf('qwen4-35b-a3b-abliterated:q4_k_m').plain, false);
++    assert.equal(identityOf('Qwen4-8B-Q4_K_M').plain, false, 'another size is not the measured model');
++    assert.deepEqual(identityOf('fake-ollama:1b'), { catalog: null, plain: false }, 'a name the catalog does not know');
++    c.models = [{ id: 'Qwen4-35B-A3B-Uncensored-Q4_K_M', default: true }];
++    c.modelAlias = null;
++    const fine = buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models;
++    assert.deepEqual([fine[0].catalog, fine[0].plain], ['qwen4-35b-a3b', false], 'the snapshot says it of each served name');
++    assert.deepEqual(schemaErrors(SNAPSHOT_SCHEMA, JSON.parse(JSON.stringify(buildSnapshot(c, { proxyUp: true, hostsUp: 1 })))), [], 'the contract schema has both fields');
+ });
+ 
+ test('llamacpp backend: its alias is the ONLY advertised model (one engine at a time)', () => {
+@@ -5265,7 +5280,7 @@ test('vLLM in the snapshot: the engine, its seats and window, its one name; heal
+     c.vllm.parallelResolved = 48;
+     const job = { kind: 'engine', label: 'Starting vLLM', message: 'reading the model', percent: null, done: false };
+     const starting = buildSnapshot(c, { proxyUp: true, engineUp: true, getJob: () => job });
+-    assert.deepEqual(starting.models, [{ id: 'Qwen3.6', underlying: 'Qwen3.6 35B-A3B · NVFP4', default: true }], 'one model; the Ollama catalog is standby');
++    assert.deepEqual(starting.models, [{ id: 'Qwen3.6', underlying: 'Qwen3.6 35B-A3B · NVFP4', default: true, catalog: 'qwen3.6-35b-a3b', plain: true }], 'one model; the Ollama catalog is standby');
+     assert.equal(starting.healthy, true, 'a planned start keeps clients on this farm');
+     assert.deepEqual(starting.busy, { kind: 'engine', label: 'Starting vLLM', message: 'reading the model', percent: null });
+     assert.equal(starting.capacity.slots, 48);
+diff --git a/shell/renderer/chat/app/controller.mjs b/shell/renderer/chat/app/controller.mjs
+index a1830d6f..ea2a4dd4 100644
+--- a/shell/renderer/chat/app/controller.mjs
++++ b/shell/renderer/chat/app/controller.mjs
+@@ -646,7 +646,7 @@ export function createController(app) {
+             recap: agentMod.buildRecap(path.slice(0, -1)),
+             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know
+             // gets the farm's own reply limit.
+-            maxTokens: modelsMod.profileFor((info && info.underlying) || model, c.replyTokens).maxTokens,
++            maxTokens: modelsMod.profileFor((info && info.underlying) || model, c.replyTokens, info).maxTokens,
+             // "Keep going until done": a person's switch in the Project panel (off by default, forgotten at restart).
+             goal: agentMod.keepGoing(projectId),
+             // "Use the Computer": the same kind of switch, for the Computer's MCP tools.
+diff --git a/shell/renderer/chat/core/types.mjs b/shell/renderer/chat/core/types.mjs
+index 75d832a8..86185ea3 100644
+--- a/shell/renderer/chat/core/types.mjs
++++ b/shell/renderer/chat/core/types.mjs
+@@ -11,7 +11,7 @@
+  *  adds them additively inside publishFarm()).
+  * @typedef {{ name, openaiBaseUrl, defaultModel, busy, apiKey,
+  *   id?, requiresKey?, healthy?, stale?, lastSeen?, host?, httpPort?,
+- *   models?: {id, underlying, default}[],
++ *   models?: {id, underlying, default, catalog?, plain?}[],
+  *   backend?: {engine, alias, contextLength, contextPerSlot, slots, replyTokens?} | null,
+  *   capacity?: {slots, clients, seatsUsed, seatIdleSec, busy?, queued?, mine?} | null,
+  *   perf?: object|null, usage?: {gpuUtil}|null, searxngUrl?, ttsUrl?, ttsVoice?, ttsModel?,
+@@ -20,7 +20,7 @@
+ 
+ /** Normalised farm capabilities (net/farm.mjs capsFromBridge). `present:false` = no farm.
+  * @typedef {{ present, id, name, baseUrl, proxyRoot, apiKey, requiresKey, keyMissing, healthy, stale, lastSeen,
+- *   defaultModel, models: {id, underlying, default}[], engine: 'ollama'|'llama.cpp'|'vllm'|'external'|null,
++ *   defaultModel, models: {id, underlying, default, catalog?: string|null, plain?: boolean|null}[], engine: 'ollama'|'llama.cpp'|'vllm'|'external'|null,
+  *   budget: {tokens, advertised, source: 'advertised'|'default'}, replyTokens?: number|null,
+  *   seats: {used, slots, clients, idleSec, mine}|null, busy: {label, percent}|null, perf, gpuUtil,
+  *   search: {url}|null, tts: {url, voice, model}|null, ocr: {url, key}|null,
+diff --git a/shell/renderer/chat/net/farm.mjs b/shell/renderer/chat/net/farm.mjs
+index c8f18229..22be4fe8 100644
+--- a/shell/renderer/chat/net/farm.mjs
++++ b/shell/renderer/chat/net/farm.mjs
+@@ -50,7 +50,9 @@ export function capsFromBridge(bridge) {
+   const models = b && Array.isArray(b.models)
+     ? b.models
+       .filter((/** @type {any} */ m) => m && typeof m.id === 'string')
+-      .map((/** @type {any} */ m) => ({ id: m.id, underlying: m.underlying || null, default: !!m.default }))
++      // catalog, plain: which model the farm says the name is (MODEL_LABELS_PLAN); null from a farm before it.
++      .map((/** @type {any} */ m) => ({ id: m.id, underlying: m.underlying || null, default: !!m.default,
++        catalog: typeof m.catalog === 'string' ? m.catalog : null, plain: typeof m.plain === 'boolean' ? m.plain : null }))
+     : [];
+ 
+   return /** @type {FarmCaps} */ ({
+diff --git a/shell/renderer/chat/projects/models.mjs b/shell/renderer/chat/projects/models.mjs
+index e7d88538..cba79313 100644
+--- a/shell/renderer/chat/projects/models.mjs
++++ b/shell/renderer/chat/projects/models.mjs
+@@ -6,13 +6,18 @@
+ 
+ /** @typedef {{edits: 'good'|'weak'|'unknown', maxTokens: number, measured: string, tried?: string}} ModelProfile */
+ 
+-/** First match wins; ids are matched on the name the farm serves, or the model behind its alias (`underlying`). */
++/**
++ * First match wins; ids are matched on the name the farm serves, or the model behind its alias (`underlying`).
++ * `catalog`: the farm's capacity-catalog id of the measured model (MODEL_LABELS_PLAN). A farm that says which model a
++ * name is (its `/lol/self` models' `catalog` and `plain`) is believed before the name's first letters: see profileFor.
++ * Only on the rows whose label holds for that model on every engine (not gemma4's *weak*, measured on Ollama's tag).
++ */
+ const KNOWN = [
+-  { re: /^qwen3\.8/i, edits: 'good', maxTokens: 8192, measured: '3/3 edits, 2026-09-28' },
+-  { re: /^nemotron/i, edits: 'good', maxTokens: 8192, measured: '3/3 edits, 2026-09-28' },
++  { re: /^qwen3\.8/i, catalog: 'qwen3.8-27b', edits: 'good', maxTokens: 8192, measured: '3/3 edits, 2026-09-28' },
++  { re: /^nemotron/i, catalog: 'nemotron-3.5-lightning-30b-a3b', edits: 'good', maxTokens: 8192, measured: '3/3 edits, 2026-09-28' },
+   { re: /^ornith/i, edits: 'unknown', maxTokens: 8192, measured: '2/3 edits, 2026-09-28' },
+   // Gemma 4 26B, the farm's coding model since 2026-11-09: two of its passing runs needed most of 32,768 (RESULTS "Model trials").
+-  { re: /^gemma[ -]?4[ :-]?26b/i, edits: 'good', maxTokens: 32768, measured: '12/15 agent tasks, 2026-11-06' },
++  { re: /^gemma[ -]?4[ :-]?26b/i, catalog: 'gemma-4-26b-a4b', edits: 'good', maxTokens: 32768, measured: '12/15 agent tasks, 2026-11-06' },
+   { re: /^gemma4/i, edits: 'weak', maxTokens: 4096, measured: '1/3 edits: it thinks itself out of budget, 2026-09-28' },
+   // The farm's vLLM default, as its list names it ("Qwen3.6 35B-A3B · NVFP4"). 8192 held on the five small bench tasks
+   // (2026-10-23), but a page written anew in one step does not fit: the owner's debug panel stopped twice at max-tokens
+@@ -21,13 +26,13 @@ const KNOWN = [
+   // two (32768 would leave 28.7k, about 8k past one read; DEVLOG 2026-12-09).
+   // `tried`: the panel's line for a model measured but mixed (review 2026-11-15, M3). Still `unknown`, never `good`: pickEditor
+   // must keep giving way to Gemma 4 26B where the farm serves both.
+-  { re: /^qwen3\.6/i, edits: 'unknown', maxTokens: 24576, measured: 'a 32 KB page written anew in one step: 3 of 3 cut at 8192, done at 24576, 2026-12-09',
++  { re: /^qwen3\.6/i, catalog: 'qwen3.6-35b-a3b', edits: 'unknown', maxTokens: 24576, measured: 'a 32 KB page written anew in one step: 3 of 3 cut at 8192, done at 24576, 2026-12-09',
+     tried: '3 of 5 tasks on 15 November (10–11 of 15 before)' },
+   // Qwen4 35B-A3B (QWEN4_RECIPES_PLAN step 2's client row, due after the v0.2.29 tag): 43/45 on the five agent tasks with
+   // the eight skills (night n° 34, 2026-12-15, Ollama, 64k a seat). 32768, not 24576: it thinks long before a big write,
+   // and the skills' benches lost 4 runs to max-tokens at 24576 and passed at 32768 (RESULTS "Qwen4 … as a person would
+   // meet it"). Matches Ollama's `qwen4:35b-a3b` and Basalt's "Qwen4-35B-A3B-MXFP8 · Basalt".
+-  { re: /^qwen4/i, edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' },
++  { re: /^qwen4/i, catalog: 'qwen4-35b-a3b', edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' },
+ ];
+ /** A model no one has measured, on a farm that does not say how long a reply may be. */
+ const UNKNOWN = { edits: 'unknown', maxTokens: 8192, measured: '' };
+@@ -42,7 +47,7 @@ const UNKNOWN = { edits: 'unknown', maxTokens: 8192, measured: '' };
+  */
+ export function pickEditor(current, catalog, chosen) {
+   const list = Array.isArray(catalog) ? catalog : [];
+-  const good = (/** @type {any} */ m) => profileFor((m && m.underlying) || (m && m.id)).edits === 'good';
++  const good = (/** @type {any} */ m) => profileFor((m && m.underlying) || (m && m.id), null, m).edits === 'good';
+   if (chosen && current) return current;
+   if (current && good(list.find((m) => m.id === current) || { id: current })) return current;
+   const alt = list.find(good);
+@@ -54,11 +59,18 @@ export function pickEditor(current, catalog, chosen) {
+  * after farm-v0.0.49) when that is more than the default: a heavy thinker cut at 8192 lost the task (Flint ran out on
+  * 8 of 9 p5 tasks there, 2026-10-23), and main's agentMaxTokens keeps the room inside what the window can compact
+  * around. A measured model keeps its own.
+- * @param {string|null|undefined} model @param {number|null} [farmReply] @returns {ModelProfile}
++ * `who`: what the farm says of the name (MODEL_LABELS_PLAN; a farm before it says nothing, and the name is read as
++ * before). A name that IS a catalog model and nothing else (`plain`) takes that model's row, whatever it starts with
++ * (`hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M`). A name that is not (a fine-tune, another size) loses a row's *good*:
++ * it was never measured. It keeps a warning (*weak*) and a *tried*: those cost a person nothing when wrong.
++ * @param {string|null|undefined} model @param {number|null} [farmReply]
++ * @param {{catalog?: string|null, plain?: boolean|null}|null} [who] @returns {ModelProfile}
+  */
+-export function profileFor(model, farmReply = null) {
++export function profileFor(model, farmReply = null, who = null) {
+   const id = String(model || '');
+-  const hit = KNOWN.find((k) => k.re.test(id));
++  const byModel = who && who.plain === true && who.catalog ? KNOWN.find((k) => k.catalog === who.catalog) : null;
++  let hit = byModel || KNOWN.find((k) => k.re.test(id));
++  if (hit && hit.edits === 'good' && who && who.plain === false) hit = undefined;
+   if (hit) return { edits: /** @type {any} */ (hit.edits), maxTokens: hit.maxTokens, measured: hit.measured, ...(hit.tried ? { tried: hit.tried } : {}) };
+   const room = Math.floor(Number(farmReply));
+   return { ...UNKNOWN, maxTokens: Number.isFinite(room) && room > UNKNOWN.maxTokens ? room : UNKNOWN.maxTokens };
+diff --git a/shell/renderer/chat/ui/project-panel.mjs b/shell/renderer/chat/ui/project-panel.mjs
+index 498523b2..23fe221d 100644
+--- a/shell/renderer/chat/ui/project-panel.mjs
++++ b/shell/renderer/chat/ui/project-panel.mjs
+@@ -652,7 +652,7 @@ function createPanel(host, app) {
+     // Judge the model behind a farm alias ("assistant" on llama.cpp), named as the farm names it.
+     const info = shown && app.farm && typeof app.farm.modelInfo === 'function' ? app.farm.modelInfo(shown) : null;
+     const m = (info && info.underlying) || shown;
+-    const p = profileFor(m);
++    const p = profileFor(m, null, info);
+     model.textContent = !m ? '' : p.edits === 'good' ? t('project.modelGood', { model: m })
+       : p.edits === 'weak' ? t('project.modelWeak', { model: m })
+       : p.tried ? t('project.modelTried', { model: m, tried: p.tried }) : t('project.modelUnknown', { model: m });
+diff --git a/shell/src/main/types.ts b/shell/src/main/types.ts
+index 01a496bb..c1c1d448 100644
+--- a/shell/src/main/types.ts
++++ b/shell/src/main/types.ts
+@@ -13,7 +13,8 @@ export interface FarmSnapshot {
+     endpoint?: string;       // http://<ip>:<proxyPort>
+     openaiBaseUrl: string;   // http://<ip>:<proxyPort>/v1  — exactly what OWUI wants
+     requiresKey: boolean;
+-    models: { id: string; default?: boolean; underlying?: string }[];
++    // catalog, plain: which model the farm says the name is (MODEL_LABELS_PLAN); absent from a farm before it.
++    models: { id: string; default?: boolean; underlying?: string; catalog?: string; plain?: boolean }[];
+     healthy: boolean;
+     version?: string;
+     health?: {
+diff --git a/shell/test/chat/unit/agent.test.mjs b/shell/test/chat/unit/agent.test.mjs
+index e1a9d16f..b9844f91 100644
+--- a/shell/test/chat/unit/agent.test.mjs
++++ b/shell/test/chat/unit/agent.test.mjs
+@@ -232,6 +232,24 @@ export default (test) => {
+     assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4').tried, '3 of 5 tasks on 15 November (10–11 of 15 before)', 'the panel says it was tried (review M3)');
+     assert.equal(pickEditor('Qwen3.6 35B-A3B · NVFP4', [{ id: 'Qwen3.6 35B-A3B · NVFP4' }, { id: 'Gemma 4 26B-A4B · NVFP4' }], false), 'Gemma 4 26B-A4B · NVFP4', 'tried is not good: Gemma 4 26B stays the coding model');
+     assert.equal(profileFor('gemma4:12b', 32768).maxTokens, 4096);
++    // MODEL_LABELS_PLAN (review 2026-12-21 L5): the farm says which model a name is, and that is believed before the
++    // name's first letters. A farm before it says nothing, and every answer above stays.
++    const q4 = { catalog: 'qwen4-35b-a3b', plain: true };
++    assert.deepEqual(profileFor('hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M', 8192, q4), { edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }, 'the measured model under a publisher\'s name');
++    assert.equal(profileFor('hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M', 8192).edits, 'unknown', 'which the name alone did not say');
++    const fine = { catalog: 'qwen4-35b-a3b', plain: false };
++    assert.deepEqual(profileFor('Qwen4-35B-A3B-Uncensored-Q4_K_M', 16384, fine), { edits: 'unknown', maxTokens: 16384, measured: '' }, 'a fine-tune was never measured: the farm\'s own room');
++    assert.equal(profileFor('Qwen4-35B-A3B-Uncensored-Q4_K_M', 16384).edits, 'good', 'an older farm says nothing: the name is read as before');
++    assert.equal(profileFor('Qwen4-8B-Q4_K_M', null, { catalog: null, plain: false }).edits, 'unknown', 'another size is not the measured model');
++    assert.equal(profileFor('qwen3.8-27b-abliterated', null, { catalog: 'qwen3.8-27b', plain: false }).edits, 'unknown');
++    // A warning and a "tried" are kept either way, and the weak row stays Ollama's tag only (vLLM's 12B keeps the farm's room).
++    assert.equal(profileFor('gemma4:12b', null, { catalog: 'gemma-4-12b', plain: true }).edits, 'weak');
++    assert.equal(profileFor('gemma4:12b-abliterated', null, { catalog: 'gemma-4-12b', plain: false }).edits, 'weak', 'a warning is not taken away');
++    assert.equal(profileFor('Gemma 4 12B · NVFP4', 32768, { catalog: 'gemma-4-12b', plain: true }).maxTokens, 32768);
++    assert.equal(profileFor('assistant-of-the-school', null, { catalog: 'qwen3.6-35b-a3b', plain: true }).tried, '3 of 5 tasks on 15 November (10–11 of 15 before)', 'a name that says nothing, by its catalog id');
++    // A project chat no longer starts on a fine-tune, and does start on the measured model under any name.
++    assert.equal(pickEditor('gemma4:12b', [{ id: 'gemma4:12b', catalog: 'gemma-4-12b', plain: true }, { id: 'Qwen4-35B-A3B-Uncensored-Q4_K_M', ...fine }], false), 'gemma4:12b');
++    assert.equal(pickEditor('gemma4:12b', [{ id: 'gemma4:12b' }, { id: 'tutor', underlying: 'hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M', ...q4 }], false), 'tutor');
+     // Qwen4 (QWEN4_RECIPES_PLAN step 2's client row): 43/45 with the eight skills; 32768 a step, by Ollama's or Basalt's name.
+     for (const name of ['qwen4:35b-a3b', 'Qwen4-35B-A3B-MXFP8 · Basalt', 'Qwen4-35B-A3B-NVFP4 · Basalt']) assert.deepEqual(profileFor(name, 8192), { edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }, name);
+     assert.equal(pickEditor('assistant', [{ id: 'assistant', underlying: 'Qwen4-35B-A3B-MXFP8 · Basalt' }], false), 'assistant', 'good behind Basalt\'s alias');
+diff --git a/shell/test/chat/unit/farm.test.mjs b/shell/test/chat/unit/farm.test.mjs
+index 6b51caa8..540e11c7 100644
+--- a/shell/test/chat/unit/farm.test.mjs
++++ b/shell/test/chat/unit/farm.test.mjs
+@@ -296,7 +296,13 @@ export default (test) => {
+     const { app } = stubApp();
+     const farm = createFarmModel(app);
+     farm.update(fullBridge());
+-    assert.deepEqual(farm.modelInfo('assistant'), { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: true });
++    // catalog and plain: which model the farm says the name is (MODEL_LABELS_PLAN); null from a farm that does not say.
++    assert.deepEqual(farm.modelInfo('assistant'), { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: true, catalog: null, plain: null });
++    const said = fullBridge(); said.models = [{ id: 'assistant', underlying: 'qwen4:35b-a3b', default: true, catalog: 'qwen4-35b-a3b', plain: true }, { id: 'odd', catalog: 7, plain: 'yes' }];
++    farm.update(said);
++    assert.deepEqual(farm.modelInfo('assistant'), { id: 'assistant', underlying: 'qwen4:35b-a3b', default: true, catalog: 'qwen4-35b-a3b', plain: true });
++    assert.deepEqual(farm.modelInfo('odd'), { id: 'odd', underlying: null, default: false, catalog: null, plain: null }, 'anything but a string and a boolean is not taken');
++    farm.update(fullBridge());
+     assert.equal(farm.modelInfo('nope'), null);
+     assert.equal(farm.cap('gemma4:12b', 'vision'), 'unknown', 'no resolver installed yet');
+     farm.setCapResolver((underlying, name) => (underlying === 'gemma4:12b' && name === 'vision' ? 'yes' : 'no'));
