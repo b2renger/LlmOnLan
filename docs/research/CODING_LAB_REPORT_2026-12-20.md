@@ -228,8 +228,11 @@ and lights, an animation, an armature, a driver, a scatter with geometry nodes, 
 
 - Every model did the work through tool calls, with no malformed call that stopped a run. A failed call (a Python
   error in Blender) was read and corrected in the same request: 2 to 7 of those a pass.
-- The three misses are three different requests (a spiral staircase, a black render background, the geometry-nodes
-  scatter): no request defeats a model every time.
+- The five misses fall on three requests. Qwen4 missed a spiral staircase and a black render background, once each
+  in three tries. **Glimmer missed the geometry-nodes scatter three times of the six it met it**, once in each
+  setting (the PRO 6000 headless, the open Blender, a Spark), each time at the bench's limit of 30 steps, and
+  nothing else. No request defeated a model every time. (Corrected 2026-12-21, from the result files: this line
+  said *three misses*, and did not say that Glimmer's three were the same request.)
 - The bench does not judge how the result looks, only that the scene holds what was asked.
 
 ## 5. The machines

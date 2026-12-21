@@ -449,7 +449,7 @@ best. On Windows, vLLM's models live in WSL's Linux disk, which
 moves from the vLLM section. Details:
 [farm/README.md ▸ Model storage](../farm/README.md#where-the-models-are-on-disk-model-storage).
 
-**Rename what users see.** On llama.cpp or vLLM: *Access* ▸ **Name chats use** → type e.g. `Studio Assistant`
+**Rename the name chats use.** On llama.cpp or vLLM: *Access* ▸ **Name chats use** → type e.g. `Studio Assistant`
 → Apply changes. On Ollama: the **Rename** button on the model's row.
 Because the name *is* the model id that clients request, renaming takes a few seconds and chats started
 under the old name will ask their user to re-pick the model; new chats are unaffected.

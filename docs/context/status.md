@@ -28,8 +28,10 @@ part C and T14 part D; DEVLOG 2026-12-19):
   Read the news' credit); LOL Vibe's profile for Qwen4 (good at edits, 32,768 a step). `test:chat` 2099/0/1, the whole harness 445/0, the real-farm set 12/0, the release check
   passed on the packed build, alone and with the Farm app's files as the second farm.
 - **Farm:** every model the farm lists or recommends sees pictures (Nemotron 3.5 Lightning and Flint out of the vLLM
-  list, a saved list drops blind entries, Add and the take-over never bring one in; the owner's *"remove the blind
-  models"*); every id in the model list named with its real model and checkpoint (the owner's *"the real names of the
+  list, a saved list drops blind entries, Add refuses a blind folder or path and the take-over never marks one; the
+  owner's *"remove the blind models"*. **One door is still open** (review 2026-12-21): a model added by its Hub name
+  is not known blind until it is downloaded, and can then be chosen and served; a tested fix is ready, not applied:
+  [the patch](../reviews/2026-12-21-n41.blind-by-name.patch)); every id in the model list named with its real model and checkpoint (the owner's *"the real names of the
   models and checkpoint versions"*), the panel's field **Name chats use**. Farm 338 on Node 26 and the Farm app's Node 24.
 - **Farm, 2026-12-20 (`fd327a2`, in the test build 0.0.67+n40, built that day at 12:31 in place of 0.0.67+n39):** the
   panel's speed for a Basalt engine is the generated tokens over `basalt_decode_seconds_total`; it was read from a

@@ -25,18 +25,21 @@ speed. Open WebUI's own model picker shows the same name on a farm of farm-v0.0.
 The model: two models are proven with this agent on its five real tasks: **Qwen3.6** (the farm's vLLM default; 11 of 15
 on 2026-10-23) and **Gemma 4 26B** (12 of 15 on vLLM 0.33.0, 2026-11-06; on Ollama, where it is the farm's default, 14
 of 15 on 2026-11-10 and 43 of 45 on 2026-11-22). The farm's **LOL Vibe** preset serves one of them where vLLM is set up.
-A third from the next Farm app on (*not released yet*): **Qwen4 35B-A3B**, 43 of 45 with the eight skills on Ollama
+A third since farm-v0.0.64 (2026-12-16): **Qwen4 35B-A3B**, 43 of 45 with the eight skills on Ollama
 0.40.21 (2026-12-15), where Qwen3.6 passed 33 of 45 the day before; no vLLM release serves it yet, so today that means a
-farm whose Ollama default is `qwen4:35b-a3b`. The client has no line for it yet, so a project on it reads *Nobody has
-tried …* and gets the farm's own reply room (32,768 tokens a step on a 64k seat). It thinks long before writing a whole
-page: a 32 KB page rewritten in one go took 3 to 8 minutes there, and 1 poster of 3 stopped at *max-tokens*
-(2026-12-15).
-A project chat starts on a model the panel calls *good at editing code* when the farm serves one: Gemma 4 26B, or
-**qwen3.8** or **nemotron** (each passed a single edit test, 3 of 3, 2026-09-28). The line under the project's name says
-how the chosen model did on code edits: Gemma 4 26B *is good at editing code*; **gemma4** (12B) *is weak at editing code:
-it often runs out of room before it finishes*; Qwen3.6 was *tried on code: 3 of 5 tasks on 15 November (10–11 of 15
-before). Ask for one change at a time.* A model nobody measured reads *Nobody has tried … on code edits yet*: Flint among
-them (13 of 15 on vLLM 0.33.0, 2026-11-02), which the preset no longer offers since Gemma 4 26B took its place.
+farm on Basalt (*Qwen4-35B-A3B-MXFP8 · Basalt*) or one whose Ollama default is `qwen4:35b-a3b`. Up to v0.2.30 the client
+has no line for it, so a project on it reads *Nobody has tried …* and gets the farm's own reply room (32,768 tokens a
+step on a 64k seat); the next client (*not released yet*) calls it *good at editing code*, with 32,768 a step. It thinks
+long before writing a whole page: a 32 KB page rewritten in one go took 3 to 8 minutes there, and 1 poster of 3 stopped
+at *max-tokens* (2026-12-15).
+A project chat starts on a model the client calls *good at editing code* when the farm serves one: Gemma 4 26B, or
+**qwen3.8** or **nemotron** (each passed a single edit test, 3 of 3, 2026-09-28). How the chosen model did on code edits
+is the last line of the model chip's menu (click the model's name at the top right of the chat; *since v0.2.28*): Gemma
+4 26B *is good at editing code*; Qwen3.6 was *tried on code: 3 of 5 tasks on 15 November (10–11 of 15 before). Ask for
+one change at a time.* A model nobody measured reads *Nobody has tried … on code edits yet*: Flint among them (13 of 15
+on vLLM 0.33.0, 2026-11-02), which the preset no longer offers since Gemma 4 26B took its place. Only a model that is
+weak at edits is also said under the project's name: **gemma4** (12B) *is weak at editing code: it often runs out of
+room before it finishes*.
 
 ## 2. Ask
 
@@ -340,7 +343,7 @@ A Gitea on your LAN works the same way (an `https://` address).
 |---|---|
 | *The coding agent is not installed on this computer yet* | Press **Install the coding agent (about 120 MB)** (the panel). |
 | *No farm is connected* | The pill at the top: pick a farm. |
-| *The model ran out of room before it finished* | Ask for a smaller change, or pick a model the Project panel calls *good at editing code* in the model menu (Gemma 4 26B, qwen3.8 or nemotron, when the farm serves one). |
+| *The model ran out of room before it finished* | Ask for a smaller change, or pick a model whose line in the model menu says *good at editing code* (Gemma 4 26B, qwen3.8 or nemotron, when the farm serves one; Qwen4 from the next client on). |
 | *The coding agent cannot work in this folder …* | Windows only: the data folder is on a second drive, a USB stick or a network folder. Move it into your user folder (Preferences ▸ Data location), then send again. |
 | *This file changed since you opened it … so it was not saved* | The agent edited it meanwhile. Copy your changes, click the file in the list (the new version opens), paste them back, **Save**. |
 | *The coding agent stopped before it answered* | Ask again: it restarts, and it gets a short recap of the chat. |

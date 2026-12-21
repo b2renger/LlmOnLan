@@ -71,7 +71,15 @@
     not trusted, 2026-11-14); Update at the same version
     reinstalls into `.venv` itself, a repair). A flag a newer vLLM refuses leaves the command by the installed version
     (`vllm.js` `withoutDropped`: `--mamba-cache-mode` from 0.35.0, which rc0 refuses; night n° 38), in the launch and in
-    the adoption check alike, so the built-in entries start on 0.33.0 and after an Update. Each install and Update also puts in **FlashInfer's precompiled kernels**
+    the adoption check alike, so the built-in entries start on 0.33.0 and after an Update. **What a request may name,
+    on vLLM (review 2026-12-21, measured on a scratch farm, vLLM 0.33.0; the fix is filed in the plans, not built):**
+    a chat request that gives a picture as a web address makes the farm's vLLM fetch that address itself, from the
+    farm's computer, and the model answers about what it found there (seen with a listener of the session's own on
+    the farm's computer); a `file:` address is refused (no `--allowed-local-media-path`). Open
+    WebUI and LOL Vibe send pictures inside the request, so nothing of ours needs the fetch. With
+    `--allowed-media-domains <a name no address has>` the same request is refused and a picture inside the request
+    still answers (measured the same night). Basalt has the like since farm-v0.0.65 (`--image-remote-only`, below);
+    an Ollama farm did not fetch (LiteLLM 1.108.19 with a stand-in Ollama); llama.cpp was not checked. Each install and Update also puts in **FlashInfer's precompiled kernels**
     for a compute-capability 12.x card (`install.sh` step `gpu-kernels`, FARM_START step 3, 2026-11-25): the shim
     `flashinfer-jit-cache` and the provider `flashinfer-jit-cache-sm120f`, `--no-deps`, at FlashInfer's own version and
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM

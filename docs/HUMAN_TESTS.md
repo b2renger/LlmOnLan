@@ -62,7 +62,8 @@ did not load. T11's last line holds now.
 word can wait about 15 s until it is read (RESULTS, n° 36); a follow-up on the same document is fast.
 
 **Part B, on spark-2cb5: Basalt set up from the panel** (farm-v0.0.66, released 2026-12-17 16:48; BASALT_SPARK_PLAN).
-No session can reach the Spark yet (docs/SPARK_SSH.md would change that), so this part is yours.
+**Done on both Sparks on 2026-12-18, by a session over SSH (*Earlier on this test*, below): nothing here is left for
+you.** The steps stay for the record.
 1. spark-2cb5 already runs farm-v0.0.67 (updated over SSH by a session, 2026-12-18 10:39; its window says
    *v0.0.67*). The panel's
    section **Basalt** reads *not set up*, and says Basalt runs only on
@@ -168,8 +169,12 @@ n39.2 with the Qwen4 row: its release check passed again): the whole harness 445
 1. Click the pill: the panel is wider; every line of each farm's card is whole (the model, the seats, the GPU, the
    plugins), wrapped where long, nothing cut with "…"; all your farms show, the list scrolls past a screenful.
 2. Each card names the model itself, e.g. *Qwen4-35B-A3B-MXFP8 · Basalt ★*, not *assistant (…)*.
-3. On your PRO 6000 farm (Qwen4), a LOL Vibe project chat: the IDE's model line says Qwen4 is good at editing code
-   (*43/45 agent tasks with the eight skills*), no longer untried.
+3. On your PRO 6000 farm (Qwen4), a LOL Vibe project chat: click the model's name at the top right of the chat. The
+   last line of the menu that opens reads *Qwen4-35B-A3B-MXFP8 · Basalt is good at editing code.* (v0.2.30 says
+   *Nobody has tried Qwen4-35B-A3B-MXFP8 · Basalt on code edits yet: it may do well, or not.*). Nothing shows under
+   the project's name: that line is only for a model that is weak at edits (seen on the test build on a scratch
+   farm serving Qwen3.6, 2026-12-21: its own sentence was in that menu and nowhere else; Qwen4's is read from the
+   code).
 *Expect:* all three. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
 - [ ] Done · Found:
 

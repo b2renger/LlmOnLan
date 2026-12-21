@@ -3076,7 +3076,9 @@ changes there, never by hand here.*
 - **The agent's misses.** On the PRO 6000: Qwen4 `t16-rewrite-big-page`; Nano `t5-tdd` once of nine and
   `t11-scene-rings`; Glimmer none. On a Spark: Nano `t5-tdd` three times of nine, `t10-scene-desk` and
   `t11-scene-rings`; Qwen4 `t2-p5` once and `t3-tests` twice of nine; Glimmer none of the five tasks. Blender: Qwen4 `b09-spiral-stairs` and
-  `b16-black-render` once each, Glimmer `b12-scatter` once headless and once in the open Blender, Nano none.
+  `b16-black-render` once each (PRO 6000, headless), Glimmer `b12-scatter` once headless and once in the open Blender
+  on the PRO 6000 and once on a Spark (three of the six times it met it, each at the bench's 30 steps; the Spark's
+  miss was left out of this line until 2026-12-21), Nano none.
 - **The lab tier's misses by LOL Vibe's agent:** Glimmer `t28-oklch` three times of three (its conversion constants
   wrong: pure red comes out at chroma 0.34 and hue 70°, where OKLCH gives 0.26 and 29°); Qwen4 `t27-svg-bounds` twice (arcs wrong; one answer never returned
   and the check stopped it), `t29-gcode` and `t30-midi` once each; Nano `t30-midi` once. Through Claude Code, which

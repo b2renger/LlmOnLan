@@ -267,7 +267,11 @@ extras) installs into `.venv` itself. A model of the list that needs a newer vLL
 
 **The models** are a list in the vLLM section, and **every one sees pictures** (the owner, 2026-12-18: *"We should
 definitely have vision whatever the model"*, then *"remove the blind models"*): Nemotron 3.5 Lightning and Flint left the
-list that day, a list a farm saved drops any entry marked blind, and **Add** refuses a folder the check finds blind (*"… does not read pictures, and every model this farm serves must"*); a farm that served one is asked to pick another
+list that day, a list a farm saved drops any entry marked blind, and **Add** refuses a folder the check finds blind (*"… does not read pictures, and every model this farm serves must"*).
+**Not closed yet: a model added by its Hub name.** Nothing is known of it until it is downloaded, so Add takes it, and
+once downloaded it can be chosen and served even when the check of its folder says it is blind (review 2026-12-21:
+the retired Nemotron came back by its name on a scratch farm; a tested fix, which refuses it when it is chosen, is
+in [docs/reviews](../docs/reviews/2026-12-21-n41.blind-by-name.patch), not applied). A farm that served a blind model is asked to pick another
 (*"not in the vLLM list: pick one there"*), never switched on its own. Their measurements stay in RESULTS and the
 capacity page. On the list: the NVFP4 checkpoints the spike measured, with the flags it ran them with, two added on
 2026-10-09 that hear sound in a chat message (measured the same way on the PRO 6000,
@@ -1159,21 +1163,21 @@ can run:
 - **vLLM** is picked where it is set up (installed, per the last check) on a GPU the capacity page knows for a group
   (an RTX PRO 6000 / 5500 / 5000, a DGX Spark): people at once and GPU memory **Automatic**. On the RTX PRO 6000:
   Balanced = Qwen3.6 128k (24, measured on vLLM 0.33.0), Documents = Qwen3.6 64k (~63 out of step, 48 when everyone asks at the same moment,
-  measured), LOL Vibe = Qwen3.6 64k (~64), Computer = Qwen3.6 32k (~100). For Documents, Nemotron 3.5 Lightning's 64
-  against Qwen3.6's 63 at 64k is a tie (both passed 64, the spike's highest level; when everyone asks together Nemotron
-  passes 16 against 48), and a tie goes to the better model; HUMAN_TESTS Q4 measures Nemotron past 64 on the farm, and a
-  lead of 10 % or more there makes it the pick by itself. On a Max-Q, 5500 or 5000 (estimated, not measured) Nemotron's
-  lead at 64k is real and it is the Documents pick. On a DGX Spark: Qwen3.6 for all four (8 at 64k; Nemotron ties it;
-  Qwen3.8 serves fewer than 8 there).
+  measured), LOL Vibe = Qwen3.6 64k (~64), Computer = Qwen3.6 32k (~100). Until 2026-12-18 Nemotron 3.5 Lightning was a
+  candidate for Documents (its 64 against Qwen3.6's 63 at 64k was a tie the better model won on the PRO 6000, and its
+  lead on a Max-Q, 5500 or 5000 made it the pick there). It does not read pictures, and since that day no model that
+  does not is a candidate for any use, on any card (`capacity/scenarios.js` `unmet`; the owner: *"remove the blind
+  models"*): the pick is made among the models that see. On a DGX Spark: Qwen3.6 for all four (8 at 64k; Qwen3.8
+  serves fewer than 8 there).
 - **Documents' quality floor** (`GATE_FLOOR`): 25/28 or more on every run of the spike's 28-item check, thinking on
-  and off, so a weak model is never picked for its head count alone. Qwen3.6 (26–28), Nemotron 3.5 Lightning (25–27)
-  and Qwen3.8 27B (26–28) pass; Gemma 4 12B (22 with thinking on) and Qwen3-Omni (never run on it) do not. Nemotron does
-  not read images: documents reach it as text, and scanned pages go through document reading (OCR), a model of its own.
+  and off, so a weak model is never picked for its head count alone. Qwen3.6 (26–28) and Qwen3.8 27B (26–28) pass;
+  Gemma 4 12B (22 with thinking on) and Qwen3-Omni (never run on it) do not. (Nemotron 3.5 Lightning passed too, 25–27;
+  it left the list on 2026-12-18 with the models that do not read pictures.)
 - **LOL Vibe's list** (`AGENT_PROVEN`): models proven with the IDE's own coding agent on its five tasks
   (`docs/spike/ide`); the estimator has no agent data. Qwen3.6 (11/15, `docs/spike/RESULTS.md`, *The coding agent: five
   tasks*) and, since 2026-11-09 (owner), **Gemma 4 26B** in Flint's place: on the farm's vLLM 0.33.0 (2026-11-06) it passed
-  12/15 of the five tasks, level with Flint's 12–13, with pictures and a clear licence (Flint stays in vLLM's list, no longer
-  proven), and on Ollama 0.33.0 it passed 14/15 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch
+  12/15 of the five tasks, level with Flint's 12–13, with pictures and a clear licence (Flint left vLLM's list on
+  2026-12-18: it does not read pictures), and on Ollama 0.33.0 it passed 14/15 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch
   it). Since farm-v0.0.64 (2026-12-15), **Qwen4 35B-A3B**: 43/45 of the five tasks with LOL Vibe's eight skills on
   Ollama 0.40.21, where Qwen3.6 passed 33/45 the day before (RESULTS, *Qwen4 on Ollama: the recipes' check*). No vLLM
   release serves it yet. It counts wherever the served model matches the catalog's Qwen4 (Ollama's `qwen4:35b-a3b`, or
