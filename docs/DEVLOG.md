@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (13:47–13:48) — By day: **Open WebUI gets only the variables a program needs** (SIDECAR_ENV_PLAN step 1, the owner's yes); a plan for Open WebUI 0.14.2+ with no sign-in
+
+- **OWUI_COOKIE_PLAN** written (the owner's yes to a plan, with no sign-in): one helper sends the token when the page
+  has one, else the cookie goes by itself (measured to answer on 0.14.0 and 0.14.3); the five places and the release
+  check use it; then the pin moves. Two questions in it. Nothing built.
+- **`sidecar.ts` `inheritedEnv`** keeps the plan's names per platform (compared without case) in place of dropping
+  seven; its unit test now sets the hostile names (Open WebUI's own, Python's, Electron's `ELECTRON_RUN_AS_NODE`, the
+  client's `LOL_FED_PORT`) and checks Windows' and the Mac's lists. The client's chat suite: the shell-main file 111.
+- **Real check on Windows** (`scratchpad/d1221/env-probe2.js`, the built client's own filter required from
+  `shell/build/main/sidecar.js`, the released 0.14.0 sidecar): with `PYTHONHOME`, `PYTHONPATH`, `DATABASE_URL`, the
+  plural `OPENAI_API_*`, `STORAGE_PROVIDER=s3`, `WEBUI_NAME`, `UVICORN_WORKERS=4` and `ENABLE_SIGNUP` set, nineteen
+  names passed; Open WebUI ready in 28 s, signed in, the farm's model only (the stray server asked nothing), its name
+  *"Open WebUI"*, its database in the data folder, none at the stray place. Nothing of the probe left running.
+- **Not run:** the Mac, Linux; the packed client's release check with a hostile environment (the plan's step 2, for
+  the 23rd–27th).
+
 ## 2026-12-21 (13:31–13:44) — By day: **ComfyQ step 3: generating from LOL Vibe, through the farm, ComfyQ untouched**
 
 The owner, 12:22: *"no do not touch comfyQ … we cannot take a priority to other comfyQ jobs - that means we will have to

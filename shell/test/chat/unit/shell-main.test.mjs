@@ -2388,13 +2388,17 @@ export default (test) => {
   // Measured on the released 0.14.0 sidecar: DATABASE_URL moved the database out of the data folder, the plural
   // OPENAI_API_BASE_URLS/KEYS sent the model list to another server, PYTHONHOME stopped the start, and PYTHONPATH or a
   // person's `pip install --user` packages were imported in place of the bundle's.
-  test('the sidecar\'s environment: the person\'s own, without the names Open WebUI or its Python must never take from it', () => {
+  test('the sidecar\'s environment: only the variables a program needs, by name (SIDECAR_ENV_PLAN), nothing else of the person\'s', () => {
     const { inheritedEnv } = require(path.join(BUILD, 'sidecar.js'));
-    const mine = { Path: 'C:\\Windows', SystemRoot: 'C:\\Windows', HF_HOME: 'D:\\hf', HTTPS_PROXY: 'http://proxy:3128', OPENAI_API_KEY: 'sk-mine',
+    const mine = { Path: 'C:\\Windows', SystemRoot: 'C:\\Windows', HF_HOME: 'D:\\hf', HTTPS_PROXY: 'http://proxy:3128', https_proxy: 'http://p2', OPENAI_API_KEY: 'sk-mine',
       PYTHONHOME: 'C:\\Python39', pythonpath: 'C:\\mine', PythonStartup: 'x.py', PYTHONUSERBASE: 'C:\\u', DATABASE_URL: 'postgres://dev', database_url: 'sqlite:///x',
-      OPENAI_API_BASE_URLS: 'https://api.example/v1', OPENAI_API_KEYS: 'sk-a;sk-b' };
+      OPENAI_API_BASE_URLS: 'https://api.example/v1', OPENAI_API_KEYS: 'sk-a;sk-b', STORAGE_PROVIDER: 's3', S3_BUCKET_NAME: 'b', WEBUI_NAME: 'Not Open WebUI',
+      UVICORN_WORKERS: '4', ENABLE_SIGNUP: 'true', REDIS_URL: 'redis://x', ELECTRON_RUN_AS_NODE: '1', LOL_FED_PORT: '1', HOME: '/home/x', LANG: 'fr_FR.UTF-8' };
+    assert.deepEqual(Object.keys(inheritedEnv(mine, 'win32')).sort(), ['HF_HOME', 'HTTPS_PROXY', 'Path', 'SystemRoot', 'https_proxy'],
+      'Windows: the listed names in any case; Open WebUI\'s own, Python\'s, Electron\'s and the client\'s are not passed (the client sets its own)');
+    assert.deepEqual(Object.keys(inheritedEnv(mine, 'darwin')).sort(), ['HF_HOME', 'HOME', 'HTTPS_PROXY', 'LANG', 'Path', 'https_proxy'], 'the Mac: HOME and LANG, no Windows names');
     const out = inheritedEnv(mine);
-    assert.deepEqual(Object.keys(out).sort(), ['HF_HOME', 'HTTPS_PROXY', 'OPENAI_API_KEY', 'Path', 'SystemRoot'], 'the seven names are gone, in any case; the rest stays (the cache folders and the proxy are read on purpose; the client sets OPENAI_API_KEY itself, over this one)');
+    assert.ok(!('WEBUI_NAME' in out) && !('UVICORN_WORKERS' in out) && !('STORAGE_PROVIDER' in out) && !('DATABASE_URL' in out), 'this platform\'s list too: none of Open WebUI\'s own names');
     assert.deepEqual(mine.PYTHONHOME, 'C:\\Python39', 'the person\'s own environment is not touched');
     // start() lays the client's variables over it, and turns Python's user folder off.
     const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'sidecar.ts'), 'utf8');

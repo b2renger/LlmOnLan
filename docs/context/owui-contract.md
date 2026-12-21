@@ -103,32 +103,24 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   start). Without Redis, OWUI fetches an OpenAPI server's spec again at each tool listing, so mcpo may come up after
   OWUI. Admin-only (no `access_grants`), which the one local user is. Checked on a real 0.13.3 with a stand-in mcpo
   (DEVLOG 2026-11-27 02:35): listed once it answers, and a chat's tool call run by OWUI against it, the bearer sent.
-- The supervisor adds `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and `PYTHONNOUSERSITE=1`, and otherwise inherits the
-  shell's environment **without seven names** (`sidecar.ts` `inheritedEnv`, compared without case; review 2026-12-21
-  M3, *not released yet*: up to v0.2.30 the whole environment is inherited). Each was measured on the released 0.14.0
-  sidecar started with the client's own variables: `DATABASE_URL` put the database outside the data folder;
-  `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS` (the plural pair, which Open WebUI prefers to the singular the client
-  sets) sent the model list to another server than the farm; `PYTHONHOME` stopped the start; `PYTHONPATH` and a
-  person's own Python 3.12 packages (`pip install --user`: Python puts that folder ahead of the bundle's) were
-  imported in place of the bundle's modules; `PYTHONSTARTUP` and `PYTHONUSERBASE` go with them. **Still inherited:
-  every other name.** A variable Open WebUI reads that the client does not set, and that nobody has measured, still
-  takes effect; the plan is to give it only what a program needs to run (plans, *1. Now*).
-  It also sets **`CORS_ALLOW_ORIGIN`** = `http://127.0.0.1:<its port>;http://localhost:<its port>` (`sidecar.ts`, from
-  the same `url` the webview loads, at each start; review 2026-11-29 H1): only Open WebUI's own page may call its API
-  from a browser. Its default is `*`, and with `WEBUI_AUTH=false` that let a page of any other origin act as its admin.
-  Every call the shell makes runs inside that page (`app.js` `executeJavaScript`) or from main, which sends no Origin;
-  socket.io takes the same list (`socket/main.py`). Checked on the released 0.13.3: a page of another origin is refused,
-  and a chat streams in Open WebUI's own page (DEVLOG 2026-11-29 02:17). **Re-check on every pin bump** that
-  `CORS_ALLOW_ORIGIN` still governs both: the class rehearsal does it at each run on the released sidecar
-  (`test/rehearsal/run.js` `corsOf`: a foreign origin's preflight gets no CORS header, Open WebUI's own gets its own;
-  the report's `owuiSignIn.cors`).
-  **What this does not cover** (review 2026-12-21; filed in the plans, the owner's call): CORS is the browser's rule
-  between origins. A page the browser takes for Open WebUI's own origin, because the name it was loaded from now
-  points at this computer, is not stopped by it, and Open WebUI does not look at the `Host` it is asked under:
-  measured on the released 0.14.0 and on 0.14.3, a sign-in and the chat list asked with another site's `Host` and
-  `Origin` both answered 200. The client's own servers refuse such a `Host` (the Preview's, the Computer's MCP
-  listener); for Open WebUI the browser's own guard against pages reaching this computer is the only one.
-
+- The supervisor adds `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and `PYTHONNOUSERSITE=1`, and takes from the shell's
+  environment **only the variables a program needs to run, by name** (`sidecar.ts` `inheritedEnv`, compared without
+  case; SIDECAR_ENV_PLAN, approved by the owner 2026-12-21, *on `main`, not released yet*: up to v0.2.30 the whole
+  environment is inherited, and the test build 0.2.30+n41 drops seven measured names). Windows: `SystemRoot`, `windir`,
+  `SystemDrive`, `PATH`, `PATHEXT`, `ComSpec`, `TEMP`, `TMP`, `USERPROFILE`, `HOMEDRIVE`, `HOMEPATH`, `APPDATA`,
+  `LOCALAPPDATA`, `ProgramData`, `NUMBER_OF_PROCESSORS`, `PROCESSOR_ARCHITECTURE`, `OS`, `USERNAME`, `COMPUTERNAME`; the
+  Mac and Linux: `PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `TMPDIR`, `LANG`, `LC_ALL`, `LC_CTYPE`, `TZ`, `XDG_RUNTIME_DIR`,
+  `XDG_DATA_HOME`, `XDG_CONFIG_HOME`; everywhere, what the client reads on purpose too: the model cache's place
+  (`HF_HOME`, `HF_HUB_CACHE`, `SENTENCE_TRANSFORMERS_HOME`, `XDG_CACHE_HOME`) and a network's proxy and certificates
+  (`HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, `NO_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`, `REQUESTS_CA_BUNDLE`,
+  `CURL_CA_BUNDLE`). **So an Open WebUI variable a person set on their computer has no effect on the chat** (Preferences
+  is where the client is set). Why (review 2026-12-21 M3, measured on the released 0.14.0): `DATABASE_URL` put the
+  database outside the data folder, the plural `OPENAI_API_BASE_URLS`/`OPENAI_API_KEYS` sent the model list to another
+  server, `PYTHONHOME` stopped the start, `PYTHONPATH` and a person's own packages replaced the bundle's; and 0.14.0
+  reads 983 names. **Checked on Windows (2026-12-21 13:5x):** the released sidecar through the built client's filter,
+  with those and `STORAGE_PROVIDER=s3`, `WEBUI_NAME`, `UVICORN_WORKERS=4`, `ENABLE_SIGNUP` set: ready in 28 s, signed
+  in, the farm's model only, *"Open WebUI"* from `/api/config`, its database in the data folder. **Not run:** the Mac,
+  Linux (a human test on the Mac before a release carries it).
 - **Gotcha #1 — persisted URLs beat env.** Connection URLs saved via the admin UI go to OWUI's DB
   and **take precedence over env on later starts.** The shipped strategy: `ENABLE_PERSISTENT_CONFIG=false`
   — env is authoritative on **every** launch, so repointing the farm is just a sidecar restart with new

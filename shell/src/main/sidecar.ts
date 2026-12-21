@@ -116,19 +116,26 @@ export function owuiLog(lines: string[]): void {
     } catch { /* the log is a convenience */ }
 }
 
-// What of the person's own environment Open WebUI starts with: everything but the names below (review 2026-12-21 M3,
-// each measured on the released 0.14.0 sidecar). Python's own: PYTHONHOME stopped the bundled Python, PYTHONPATH and a
-// person's `pip install --user` packages (their folder comes BEFORE the bundle's: PYTHONNOUSERSITE, set by start())
-// were imported in place of Open WebUI's modules. Open WebUI's: DATABASE_URL put the database outside the data folder
-// (invariant 3), and the plural OPENAI_API_BASE_URLS / OPENAI_API_KEYS, which it prefers to the singular pair the
-// client sets, sent the chat to another server than the farm. Names are compared without case, as Windows reads them.
-// ponytail: a list of what was measured. Upgrade path: give Open WebUI only the variables a program needs to run
-// (plans, *1. Now*), checked on the Mac and Linux.
-const ENV_DROP = new Set(['PYTHONHOME', 'PYTHONPATH', 'PYTHONSTARTUP', 'PYTHONUSERBASE', 'DATABASE_URL', 'OPENAI_API_BASE_URLS', 'OPENAI_API_KEYS']);
-/** PURE: `env` without the names Open WebUI must never take from the person's environment. */
-export function inheritedEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+// What of the person's own environment Open WebUI starts with (SIDECAR_ENV_PLAN, approved by the owner 2026-12-21):
+// only the variables a program needs to run, by name, and nothing else of the person's. Before, it took everything but
+// seven measured names (review 2026-12-21 M3: PYTHONHOME stopped it, PYTHONPATH and a person's own packages replaced
+// its modules, DATABASE_URL moved the database out of the data folder, the plural OPENAI_API_* sent the chat elsewhere);
+// Open WebUI 0.14.0 reads 983 names (STORAGE_PROVIDER, WEBUI_NAME, UVICORN_WORKERS, ENABLE_SIGNUP, OAuth, …), and a
+// later one more. Kept on every platform: what the client reads on purpose too (the model cache's place, configBridge.ts
+// hfHubDir and miniLmRoot; a network's proxy and its certificates). Names compared without case, as Windows reads them.
+// Measured on Windows (2026-12-21 03:55): the released sidecar with only the Windows names was ready in 13 s, signed in,
+// listed the farm's model and wrote its database in the data folder. The Mac and Linux lists are read, not run.
+const ENV_KEEP_ALL = ['PATH', 'HF_HOME', 'HF_HUB_CACHE', 'SENTENCE_TRANSFORMERS_HOME', 'XDG_CACHE_HOME',
+    'HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'NO_PROXY', 'SSL_CERT_FILE', 'SSL_CERT_DIR', 'REQUESTS_CA_BUNDLE', 'CURL_CA_BUNDLE'];
+const ENV_KEEP_WIN = ['SYSTEMROOT', 'WINDIR', 'SYSTEMDRIVE', 'PATHEXT', 'COMSPEC', 'TEMP', 'TMP', 'USERPROFILE', 'HOMEDRIVE',
+    'HOMEPATH', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA', 'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'OS', 'USERNAME', 'COMPUTERNAME'];
+const ENV_KEEP_POSIX = ['HOME', 'USER', 'LOGNAME', 'SHELL', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ',
+    'XDG_RUNTIME_DIR', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'];
+/** PURE: the variables of `env` Open WebUI starts with: the listed names only (the client's own are laid over them). */
+export function inheritedEnv(env: NodeJS.ProcessEnv, platform: string = process.platform): NodeJS.ProcessEnv {
+    const keep = new Set([...ENV_KEEP_ALL, ...(platform === 'win32' ? ENV_KEEP_WIN : ENV_KEEP_POSIX)]);
     const out: NodeJS.ProcessEnv = {};
-    for (const [k, v] of Object.entries(env)) if (!ENV_DROP.has(k.toUpperCase())) out[k] = v;
+    for (const [k, v] of Object.entries(env)) if (keep.has(k.toUpperCase())) out[k] = v;
     return out;
 }
 
