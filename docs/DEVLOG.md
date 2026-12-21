@@ -23,6 +23,13 @@ commit so the history records that a feature was tested + documented before it w
   was not watched (the farm logs no job id, by design). Fixed; reading only passes again. No second job booked.
 - **Stopped and checked** (17:23): the farm by `lol down`, the stand-in by its task; nothing of mine running, no port
   of slot 0 or UDP 41999 held, the card at 50.3 GB, the farm people use as before.
+- **After the advisor's review** (17:27–17:33): `r3-comfyq-real` skips a farm that hears no ComfyQ machine (the
+  real-farm set runs every real scenario); my notes about the H1 fix rewritten (a local commit, never applied on
+  `main`); **the class rehearsal run once** on the changed scripts (its sign-in through `test/owui-signin.js`, no 8080
+  hold), this checkout's client, the released 0.14.0 sidecar: 0 farm moves, no *keeps exiting*, ready 35.0 and 20.8 s,
+  first chats 24.2 and 21.7 s, `sealHeard` empty, both signed in, CORS as before (a foreign origin refused, its own
+  allowed), each Open WebUI on its own drawn port (27226, 29505)
+  (`results/rehearsal-2026-12-211633-2c.json`; its `model` fields empty as in the three reports before it).
 
 ## 2026-12-21 (16:50–17:17) — By day: **OWUI_COOKIE_PLAN built, a port per install (M4), Open WebUI pinned at 0.14.3**
 
@@ -53,8 +60,9 @@ commit so the history records that a feature was tested + documented before it w
 - **The pin-bump checklist** (INTEGRATION_BRIEF): `owui_doc_check.sh` PASS on 0.14.3 and 0.14.0 (its first 0.14.3 run
   failed at its own sign-in, the 403 above); a 0.14.0 folder with a chat and a user setting started on 0.14.3, both kept
   (`scratchpad/d1221/upgrade143/upgrade.js`); no env name the client sets dropped; `alembic.ini`, huggingface_hub,
-  onnxruntime unchanged; the new native dependencies have cp312 wheels for the five CI platforms (PyPI). Then the
-  pin: `sidecar/OPENWEBUI_VERSION` 0.14.3 and the docs, no code (invariant 5).
+  onnxruntime unchanged; the new native dependencies have cp312 wheels for the five CI platforms (PyPI); the MCP
+  tool-server entry with bearer auth only **read** in 0.14.3's `utils/tools.py`, not run in a chat (said in the
+  brief's note and in status). Then the pin: `sidecar/OPENWEBUI_VERSION` 0.14.3 and the docs, no code (invariant 5).
 - **Stopped and checked** (17:16): both scratch farms by `lol down`, the stand-in by its task; nothing of mine running,
   the card at 50.3 GB, the farm people use as before.
 

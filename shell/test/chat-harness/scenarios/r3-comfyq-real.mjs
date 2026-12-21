@@ -52,6 +52,8 @@ export default [
     needsFarm: 'real',
     timeoutMs: 20 * 60000,   // a booked job waits for the jobs ahead of it on that machine
     allowConsoleErrors: FARM_ERRORS,
+    // The real-farm set runs every 'real' scenario: a farm without ComfyQ, or whose machines are off, skips this one.
+    skipIf: (/** @type {any} */ snap) => (snap.comfyq && snap.comfyq.machines > 0 ? null : 'no ComfyQ machine heard by this farm (comfyq.enabled, the machines on)'),
     async run(/** @type {any} */ h) {
       const farm = await (await fetch(`http://127.0.0.1:${h.ports.self}/lol/self`)).json();
       h.assert(farm.comfyq && farm.comfyq.machines > 0, `the farm hears ComfyQ machines (comfyq.enabled, the same network): ${JSON.stringify(farm.comfyq)}`);

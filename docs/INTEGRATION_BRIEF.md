@@ -126,14 +126,16 @@ new pin's source and on one box:
 > date line written, the PDF read by the farm, the quit, the kill, the repair) and with 0.14.0; `owui_doc_check.sh`
 > PASS on both; a 0.14.0 folder with a chat and a user setting started on 0.14.3: both kept (migrations to
 > `a8c3e5f2d917`); no env name the client sets is read by 0.14.0 and not by 0.14.3; `alembic.ini` and
-> huggingface_hub (1.33.0) unchanged, onnxruntime still `==1.26.0`. **New dependencies with native code**
+> huggingface_hub (1.33.0) unchanged, onnxruntime still `==1.26.0`; `TOOL_SERVER_CONNECTIONS`' `type: "mcp"` entry
+> with `auth_type: "bearer"` still has its branches in `utils/tools.py` (read; the lines changed around it are a retry
+> cooldown and MCP named as a source). **New dependencies with native code**
 > (`python3-saml` with `xmlsec` 1.3.18 and `lxml` 6.1.1, `python-calamine` 0.10.0, `jiter` 0.19.0, `datasets` with
 > `pyarrow` 20.0.0 and `xxhash`): cp312 wheels for the five platforms CI builds (PyPI, read 2026-12-21). Gone from the
 > requirements: `python-docx`, `python-pptx`, `openpyxl`, `xlrd` and the langchain packages: 0.14.3 reads Word and
 > PowerPoint with its own loaders (`retrieval/loaders/local.py`) and spreadsheets with calamine; the client sends
 > documents to the farm's reader when the farm has one. **Not checked:** the Mac and Linux (CI builds them at the
 > tag), Open WebUI's own Word, PowerPoint and spreadsheet reading without a farm reader, `reloadIfFarmBack`'s
-> premise. **One way:** 0.14.0 cannot be put back on a folder 0.14.3 migrated (the client keeps
+> premise, a chat in Open WebUI calling the Computer's MCP tools or Blender's on 0.14.3 (only read in the source). **One way:** 0.14.0 cannot be put back on a folder 0.14.3 migrated (the client keeps
 > `webui.db.before-owui-0.14.3`); a laptop on a client older than the cookie sign-in that clicks *Check for
 > chat-engine update* gets 0.14.3 and waits long for its chat (every other laptop updates the client first).
 >

@@ -29,7 +29,8 @@
 > goes by itself; the chat shown 1.9 s after Open WebUI is ready on 0.14.3 (minutes before); Open WebUI's port drawn
 > at random once per install (review M4). **Tested:** the release check on the packed client with 0.14.3 and with
 > 0.14.0, `owui_doc_check` on both, a 0.14.0 folder upgraded; unit.js 42, the chat suite 2,107. Not tested: the Mac,
-> Linux, a laptop (HUMAN_TESTS when a test build is made).
+> Linux, a laptop (HUMAN_TESTS when a test build is made), a chat in Open WebUI calling the Computer's or Blender's MCP
+> tools on 0.14.3 (their entry only read in its source).
 >
 > **On `main`, not released (2026-12-21, by day): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
 > switch): the model library (Qwen4, Mistral 5 Nano, Muse Glimmer 1.5, shown since the owner's yes at 16:29 with Meta's under-18 line), Download, Serve, Update Basalt (v0.10.0), the
