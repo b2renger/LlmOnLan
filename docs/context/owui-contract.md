@@ -121,6 +121,22 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   with those and `STORAGE_PROVIDER=s3`, `WEBUI_NAME`, `UVICORN_WORKERS=4`, `ENABLE_SIGNUP` set: ready in 28 s, signed
   in, the farm's model only, *"Open WebUI"* from `/api/config`, its database in the data folder. **Not run:** the Mac,
   Linux (a human test on the Mac before a release carries it).
+  It also sets **`CORS_ALLOW_ORIGIN`** = `http://127.0.0.1:<its port>;http://localhost:<its port>` (`sidecar.ts`, from
+  the same `url` the webview loads, at each start; review 2026-11-29 H1): only Open WebUI's own page may call its API
+  from a browser. Its default is `*`, and with `WEBUI_AUTH=false` that let a page of any other origin act as its admin.
+  Every call the shell makes runs inside that page (`app.js` `executeJavaScript`) or from main, which sends no Origin;
+  socket.io takes the same list (`socket/main.py`). Checked on the released 0.13.3: a page of another origin is refused,
+  and a chat streams in Open WebUI's own page (DEVLOG 2026-11-29 02:17). **Re-check on every pin bump** that
+  `CORS_ALLOW_ORIGIN` still governs both: the class rehearsal does it at each run on the released sidecar
+  (`test/rehearsal/run.js` `corsOf`: a foreign origin's preflight gets no CORS header, Open WebUI's own gets its own;
+  the report's `owuiSignIn.cors`).
+  **What this does not cover** (review 2026-12-21; filed in the plans, the owner's call): CORS is the browser's rule
+  between origins. A page the browser takes for Open WebUI's own origin, because the name it was loaded from now
+  points at this computer, is not stopped by it, and Open WebUI does not look at the `Host` it is asked under:
+  measured on the released 0.14.0 and on 0.14.3, a sign-in and the chat list asked with another site's `Host` and
+  `Origin` both answered 200. The client's own servers refuse such a `Host` (the Preview's, the Computer's MCP
+  listener); for Open WebUI the browser's own guard against pages reaching this computer is the only one.
+
 - **Gotcha #1 — persisted URLs beat env.** Connection URLs saved via the admin UI go to OWUI's DB
   and **take precedence over env on later starts.** The shipped strategy: `ENABLE_PERSISTENT_CONFIG=false`
   — env is authoritative on **every** launch, so repointing the farm is just a sidecar restart with new
