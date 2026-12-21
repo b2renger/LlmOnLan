@@ -11,6 +11,31 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-21, the chat (12:22), the four questions of 12:05, the holidays, and three asks.** *"1, yes; 2, no do not
+  touch comfyQ (I have an agent building it) - if you want something change you need to explain it to me I will
+  weight, but basically we cannot take a priority to other comfyQ jobs - that means we will have to inform the user
+  about it's place in the queue. 3, yes you can even do it right now. 4, yes."*
+  - (1) **`privacy.md` gets the ComfyQ line** proposed in [COMFYQ_PLAN](../plans/COMFYQ_PLAN.md): the prompt, the
+    attached files and the name *LlmOnLan* go to the chosen ComfyQ machine, which keeps them until its operator clears
+    them and shows the start of the prompt to the network while the job runs.
+  - (2) **ComfyQ is not touched** (the owner has an agent building it). A change we would need is explained to the
+    owner, who weighs it. **A job from LlmOnLan takes no priority over other ComfyQ jobs: the person is told its place
+    in the queue.** So booking goes through what ComfyQ offers today (its Socket.IO events), from our side only.
+  - (3) **The Spark measurement, now:** 16 seats through a Spark's own farm at 524,288 tokens, over SSH, loading that
+    Spark; new setups get 16 if it passes.
+  - (4) **[BASALT_SETTINGS_PLAN](../plans/BASALT_SETTINGS_PLAN.md) approved:** Basalt's window, seats and pictures
+    from the panel.
+  - The plan's own defaults taken, as said at 12:05 with no objection: one name for everyone (`LlmOnLan`), the toggle
+    in LOL Vibe. (The farm relaying every request was the third; see the session's note when it is decided.)
+  - **The holidays:** *"it's holliday time so no students or user are here we are basically free to run whatever we
+    want. I wan to use today and tomorrow to developp new features. And from the 23, 24, 25, 26, to 27 we need to
+    test, consolidate, document etc. to have something clean and robust."* So 21–22 December: new features; 23–27:
+    tests, consolidation, docs. The farms may be stopped, restarted and reconfigured for the work in that time (the
+    owner's *"free to run whatever we want"*; the session's reading: the farm people use included, each change said
+    in the summary and put back by the 27th).
+  - **Asks:** *"I find the plan capacity to detailed I need more macro informations first then details to explain the
+    macro. In basalt we need to be able to have button to switch models. I would also like you to create better
+    recommandation per models. You can start workin right now, keep me in the loop."*
 - **2026-12-21, the chat (11:19), the five questions of 05:18 (n° 41's).** *"1, yes; 2, yes but I dont really want a
   signin, we don't really need one the way we work, 3, yes; 4, yes;"*
   - (1) **The tags wait one night.** Night n° 42 puts the high finding's fix and the three other patches on `main`,
