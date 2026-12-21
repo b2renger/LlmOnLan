@@ -98,3 +98,43 @@ client's code gives up after four reloads (`app.js` `MAX_AUTH_RELOADS`), so it w
 
 - The merged pulls since 2026-12-20 12:16 UTC on vLLM's `main`, Ollama's `qwen4` tags, Unsloth's models page, the
   watched organisations' newest uploads beyond NVIDIA, Unsloth and bartowski: the 13:03 job.
+
+## The daily open-weights check, 2026-12-21 14:55–14:57 local (13:55–13:57 UTC)
+
+The cron's own check, against yesterday's (2026-12-20 13:16 local, 12:16 UTC) for the merges.
+
+- **vLLM: still no release with Qwen4.** v0.35.0 the newest release (`gh api …/releases?per_page=3`); the newest tag
+  `v0.36.0rc1`, as on 12-19 (`…/tags?per_page=6`); PyPI's newest 0.35.0, no 0.36 pre-release (`pypi.org/pypi/vllm/json`).
+- **Merged since 12:16 UTC yesterday:** 68 pulls (two pages of `pulls?state=closed&sort=updated`, kept by
+  `merged_at`). Four name Qwen4:
+  - **#71075** and **#76217**: speed for the GDN layers' fused MTP decode (mixed batches; streaming stores for the
+    draft states); the first measured on `Qwen/Qwen3.8-…` on an H200 (+11.7 % / +4.1 % mixed-batch throughput, its
+    author's numbers).
+  - **#75415**: warmup KV blocks never shared between cache groups (fixes #72074): a start with little free GPU
+    memory, the case of a vLLM beside other engines on one card.
+  - **#74773**: Qwen4**Exp**'s split-K sparse attention takes its partials from a reserved workspace (fixes #74709);
+    `qwen4_exp/nvidia`, not the Qwen4-35B-A3B we serve.
+  - Recipe `recipes/models/Qwen/Qwen4-35B-A3B.yaml`: last commit `0e10d767`, 2026-12-17 (#73077, ROCm), unchanged
+    (`…/commits?path=`).
+- **New in vLLM's `main` for a model we measured: Muse Glimmer 1.5** (#75696, 00:31 UTC: *"1.5 vision & video
+  support … Hybrid INT4 global / FP16 SWA KV cache"*), with its recipe
+  `recipes/models/meta-models/Muse-Glimmer-1.5-30B.yaml` (#75897; RTX 5090, RTX PRO 6000 and DGX Spark added in
+  #75925; RTX 4090 in #75957), a parser (#76077), 3.7 GiB less vision memory (#76099). Not in a release; not run.
+  Glimmer stays hidden in the farm until the owner answers on its usage policy (DECISIONS).
+- **SM12x:** #65676 (Humming over Marlin for int4 g128 on SM12x) and #71093 (the same for gpt-oss's MXFP4 MoE on
+  SM12x): kernels the RTX PRO 6000 and the Spark take; neither is a model we serve.
+- **Ollama:** v0.40.25 the newest (`…/releases`); `ollama.com/library/qwen4/tags` lists the same eight tags.
+- **SGLang:** v1.0.0 the newest; #55182 closed without a merge. **llama.cpp:** b13569 (13:10 UTC; our pin b13368).
+- **Basalt:** v0.10.0 the newest (`…/releases`). Its README changed (14,472 bytes against 13,970): no new model in its
+  table; **small "STQ" packs for Muse Glimmer 1.5** (dense per-projection, 2.00–3.50 bits a weight for the MLP,
+  for single 12–24 GB cards and `--gpu-mode split`), and Qwen4's (`v3`, 2.00–4.00 bits, 6–24 GB) described with their
+  precision pages (`gh api repos/jesdga95/basalt/readme`, diffed with yesterday's copy). Blackwell only, as before.
+- **Unsloth's model guides:** `unsloth.ai/docs/models` now serves the Qwen4 guide's page; its sidebar lists the same
+  42 guides as yesterday's copy: no new guide. Unsloth uploaded `Muse-Glimmer-1.5-30B-GGUF` (00:34 UTC) and its
+  `-unsloth-bnb-4bit` (11:15 UTC).
+- **Qwen4 checkpoints on the Hub** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 1, RadixArk 2, RedHatAI 2,
+  unsloth 5, none newer than the last check. **The organisations' newest uploads** since yesterday 12:16 UTC: nvidia
+  `scenefields` (not a language model), mistralai `NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Nano: a README update,
+  `001e8a39`, the weights unchanged), Qwen, deepseek-ai and RadixArk nothing. **No Nemotron 4** (a search of nvidia's
+  models for it lists Nemotron 3.5's only).
+
