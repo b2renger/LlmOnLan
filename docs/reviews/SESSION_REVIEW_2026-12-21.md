@@ -255,10 +255,16 @@ the summary), the Farm app was reopened at 04:38:06, and `farm.log` now begins a
 and the Farm app wrote when they stopped is gone, and the cause could not be established. *Fix:* the old file is
 moved aside (`farm.log.1`, one kept) in place of being emptied, and emptied as before only when it cannot be
 renamed. [The patch](2026-12-21-n41.farm-log-kept.patch), with its test: a 6 MB log is whole in `farm.log.1` after
-the next start's first line, a small one is appended to, a second `farm.log.1` replaces the first. The Farm app's
-suite passes with it (16 + 3), and the new test fails on the code as released (*no such file … farm.log.1*). Kept
-off `main` like M5's: it changes `farm-app/src` after the build was checked; it touches no file the two other
-patches touch.
+the next start's first line, a small one is appended to, a second `farm.log.1` replaces the first. **And two
+things the log never held** (read in the code while looking for tonight's cause): when the farm's process exits,
+the Farm app starts it again, five times at most, and said so with `console.warn` only, which a packaged app shows
+nobody (`farmSupervisor.ts` `onChildExit`); and a Farm app that closes wrote nothing, so one that was closed
+cannot be told from one that was killed. The patch writes one line for each: *The farm's process exited (code N).
+The Farm app starts it again (i of 5).*, *… and is not started again: 5 restarts are used up.*, *The Farm app is
+closing (its window closed, or Quit): the farm stops first.* The Farm app's suite passes with it (16 + 3); on the
+code as released the new test fails (*no such file … farm.log.1*) and so do the three tests that now ask for
+those lines. Kept off `main` like M5's: it changes `farm-app/src` after the build was checked; it touches no file
+the two other patches touch.
 
 **A correction of 2026-12-20's own finding** (no severity: the pin is 0.14.0): the released client does not stay
 on *Finishing sign-in* for ever under Open WebUI 0.14.2 and later. Its gate gives up after four waits

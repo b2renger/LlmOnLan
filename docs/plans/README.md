@@ -101,9 +101,10 @@ file stays the whole list.
    - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
    - **L10, the Farm app: `farm.log` is emptied when a farm that ran long is started again** (over 5 MB, the
      whole file goes: `farmLog.ts`; on 2026-12-21 it took the only record of why the farm had stopped). Keep the old
-     file beside it (`farm.log.1`) in place of emptying it, with its test. **Patch ready, off `main`:**
-     [the patch](../reviews/2026-12-21-n41.farm-log-kept.patch) (the Farm app's suite 16 + 3 with it; its test
-     fails on today's code). After the tags. **S**. Farm app.
+     file beside it (`farm.log.1`) in place of emptying it, and write the two things the log never held: that the
+     farm's process exited (its code, the restart's number), and that the Farm app is closing. **Patch ready, off
+     `main`:** [the patch](../reviews/2026-12-21-n41.farm-log-kept.patch) (the Farm app's suite 16 + 3 with it;
+     four tests fail on today's code). After the tags. **S**. Farm app.
    - **L9, the client: the Project panel's Files menu misses what the Preview copied** (three.js under
      `vendor/three/`, until the panel is closed and opened again; seen on the test build, 2026-12-21). List the
      files again when the Preview's page has loaded, with a harness check (k41 has the page). After the tags.

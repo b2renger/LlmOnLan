@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (05:00–05:05) — Night n° 41: the log patch says what the Farm app knew and never wrote; the vLLM fix's docs ready
+
+- **Read while looking for the outage's cause:** `farm/src/commands/up.js` `onProxyExit`: when LiteLLM exits
+  unexpectedly the farm's process tears down what it owns and exits with LiteLLM's code; `farmSupervisor.ts`
+  `onChildExit` then starts the farm again (five times at most) and says so with `console.warn` only. A packaged
+  app's console is shown to nobody, so `farm.log` never held *that* the farm exited, its code, or the restart; and
+  `index.ts` `before-quit` wrote nothing either, so a Farm app that was closed looks like one that was killed.
+- **Added to `docs/reviews/2026-12-21-n41.farm-log-kept.patch`** (now four files, +60 −4): three `appendFarmLog`
+  lines (*The farm's process exited (code N). The Farm app starts it again (i of 5).*; *… and is not started again:
+  5 restarts are used up.*; *The Farm app is closing (its window closed, or Quit): the farm stops first.*). Tests:
+  the suite's `farmLog` stub records what is written; the crash-restart test and the kept-crashing test ask for
+  their lines, the source-text test of the quit path asks for the closing line.
+- **Run** in a scratch worktree of `ff65b560` (junction unlinked before removal): `npm test` in `farm-app/`, exit 0,
+  **16 + 3 passed**; with `farmSupervisor.ts` and `index.ts` put back to the released code, 13 passed and those
+  three tests failed. `git apply --check` on `main`: applies. Still off `main` (the freeze).
+- **The vLLM fix's doc changes** (`docs/reviews/2026-12-21-n41.vllm-no-web-media.docs.patch`: `farm.md`'s paragraph
+  turned from *vLLM fetches* to *the farm refuses*, a paragraph in the README's vLLM section): written against the
+  code patch, applies to `main`. One sentence is marked *not run*: an operator's own `--allowed-media-domains` in
+  `vllm.extraArgs` comes later in the command; whether vLLM then keeps the last value or both was not tried (in
+  both cases the operator's domains are allowed).
+- **Checked, sound:** the IDE guide still naming nemotron *good at editing code* is the client's own row
+  (`projects/models.mjs` `/^nemotron/`); five human tests open (the limit); both test installers on disk with the
+  recorded sizes and hashes; the watch at 05:02 as at 02:48 (vLLM v0.35.0, #71879 open, Open WebUI v0.14.3, Ollama
+  v0.40.25, llama.cpp b13559).
+- **Not done on purpose:** the Files menu's fix (L9) needs the client run under the harness; no Electron of mine
+  starts again tonight on the computer whose farm fell an hour ago for a reason I do not know.
+
 ## 2026-12-21 (04:55–04:59) — Night n° 41: what the disk still says about the outage (reads only; the cause stays unknown)
 
 Nothing was run for this: Windows' event logs, the Farm app's data folder, this session's own scratch logs and its
