@@ -97,6 +97,8 @@ search comes back, so not during a lesson.
 
 *Expect:* as written.
 
+**Part D, the test build 0.0.67+n41: WAITING, do not run it** (2026-12-21 by day: `main` has moved on, and the builds to
+test come with the 23rd–27th consolidation; this part will point at them).
 **Part D, the test build 0.0.67+n41 (3 min, at a quiet hour, after part C or in its place):**
 `farm-app\dist\LlmOnLan-Farm-Setup-0.0.67+n41.exe` (unsigned; it installs over 0.0.65 or 0.0.67, and the next release
 over it; built 2026-12-21 03:26 in place of 0.0.67+n40, with one fix of that night's review: a model added by its
@@ -165,6 +167,8 @@ I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.3
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
 
+**Part C: WAITING, do not run it** (2026-12-21 by day: `main` has moved on; the builds to test come with the 23rd–27th
+consolidation, and this part will point at them).
 **Part C, the test build 0.2.30+n41 (3 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n41-windows-x64.exe`
 (unsigned: *More info ▸ Run anyway*; it installs over 0.2.30 and keeps your data folder; the next release installs over
 it). It holds the panel fix of 2026-12-18 (*"the pill information is often truncated"*), the real model names, the
