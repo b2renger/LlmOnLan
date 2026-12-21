@@ -195,8 +195,7 @@
           "other": 16
         }
       },
-      "hidden": true,
-      "hiddenWhy": "Meta's usage policy says it \"is not intended for individuals under the age of 18\": shown once the owner says every person who would use it is an adult.",
+      "hidden": false,
       "recommend": {
         "headline": "The coding model: on our coding tasks it equals Claude Sonnet.",
         "people": {

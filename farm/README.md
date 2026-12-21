@@ -637,8 +637,8 @@ about 95 minutes at 6 MB/s, and an interrupted download starts over. Presets wit
 yes and *"button to switch models"* of 2026-12-21). The Basalt section lists the models of the farm's Basalt library
 (`src/capacity/basalt.json` `models`): **Qwen4 35B-A3B** (the class model; 8-bit on a card of 80 GB and more, 4-bit on
 a Spark or a smaller card), **Mistral 5 Nano** (a preview; its licence asks a "Model as a Service" business for a
-separate licence) and **Muse Glimmer 1.5** (the coding model; hidden until the owner answers on Meta's usage policy,
-*"not intended for individuals under the age of 18"*). Each row says first what the model is for and how many people
+separate licence) and **Muse Glimmer 1.5** (the coding model; shown since the owner's yes of 2026-12-21, with Meta's usage policy,
+*"not intended for individuals under the age of 18"*, in its *Watch* line: a farm for minors does not serve it). Each row says first what the model is for and how many people
 it serves on this GPU, then what it is good for and what to watch, from the measurements.
 - **Download** fetches a model's pack beside the one Basalt serves, from Hugging Face at a pinned revision, checked
   whole by its sha256 (the download slot: the farm keeps serving).

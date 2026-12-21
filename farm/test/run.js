@@ -2887,8 +2887,10 @@ test('Basalt\'s models (the owner, 2026-12-21: a switch, recommendations per mod
     const pro = { gpu: 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition', computeCap: '12.0', vramGb: 96, unified: false };
     const g5090 = { gpu: 'NVIDIA GeForce RTX 5090', computeCap: '12.0', vramGb: 32, unified: false };
     // The library: every pack pinned (a 40-hex revision, a 64-hex sha256, a size), each model's words said, pictures on.
-    assert.deepEqual(s.LIBRARY.map((m) => [m.id, !!m.hidden]), [['qwen4-35b-a3b', false], ['muse-glimmer-1.5-30b', true], ['mistral-5-nano', false]],
-        'Glimmer hidden until the owner answers on its usage policy');
+    assert.deepEqual(s.LIBRARY.map((m) => [m.id, !!m.hidden]), [['qwen4-35b-a3b', false], ['muse-glimmer-1.5-30b', false], ['mistral-5-nano', false]],
+        'Glimmer shown (the owner, 2026-12-21 16:29)');
+    assert.match(s.LIBRARY.find((m) => m.id === 'muse-glimmer-1.5-30b').recommend.watch, /Meta's usage policy: not for people under 18\./,
+        'Meta\'s age line stays in the panel\'s Watch line beside Glimmer (other schools install this farm)');
     for (const m of s.LIBRARY) {
         for (const p of m.packs) {
             assert.ok(/^[0-9a-f]{40}$/.test(p.rev) && /^[0-9a-f]{64}$/.test(p.sha256) && p.bytes > 1e9 && /\.basalt$/.test(p.file) && /^jesdga\//.test(p.repo), `${m.id} ${p.id}`);

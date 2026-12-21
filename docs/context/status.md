@@ -25,7 +25,7 @@
 > served by the farm's own code with a stand-in status and looked at. Not tested: on a real farm's page.
 >
 > **On `main`, not released (2026-12-21, by day): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
-> switch): the model library (Qwen4, Mistral 5 Nano; Glimmer hidden), Download, Serve, Update Basalt (v0.10.0), the
+> switch): the model library (Qwen4, Mistral 5 Nano, Muse Glimmer 1.5, shown since the owner's yes at 16:29 with Meta's under-18 line), Download, Serve, Update Basalt (v0.10.0), the
 > window, seats and pictures with one Apply, a restart when Basalt stops by itself, Start. **Tested:** the farm's
 > suite, 348 on both Nodes; on this computer's real Basalt from a scratch farm (the Farm app closed 12:58–13:09):
 > each path, with a picture chat through the gate; **clicked in the panel** at 14:43–14:45 (Serve, the settings'

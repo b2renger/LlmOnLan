@@ -198,7 +198,7 @@
     - **Models, settings, update and restart from the panel** (*on `main`, not released yet*; BASALT_SETTINGS_PLAN and
       the model switch, the owner 2026-12-21): `capacity/basalt.json` `models` is the library (each pack pinned by
       Hub revision and sha256; `engine`: seats per kind of GPU, window, presence penalty, KV format, n-gram table;
-      `recommend`: the panel's words; `hidden`: Glimmer). `basaltSetup.js` `modelBlock`, `modelPack`, `runsModel`,
+      `recommend`: the panel's words; `hidden`: none since 2026-12-21, Glimmer shown with Meta's under-18 line in its `watch`). `basaltSetup.js` `modelBlock`, `modelPack`, `runsModel`,
       `settingsPatch`, `ensureRelease`, `ensurePack`; `up.js` `basaltServeModel` (also Start, for the model it serves
       when Basalt is down), `basaltDownloadModel`, `basaltUpdate`, `basaltSettings`, `applyBasalt` (stop, write, start,
       the proxy's new key; put back on failure), `onBasaltDown` (one restart in 5 minutes, never after `lol down`).
