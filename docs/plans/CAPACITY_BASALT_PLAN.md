@@ -58,7 +58,8 @@ Read in the code and run on 2026-12-21:
    page says so. Why not as picks: a row was measured in its own conditions (4,000-token prompts and 8,000-token
    conversations), which are not a card's 32k, 64k or 128k each, so ranking it among the cards' picks would claim
    a cover nobody measured. Its test, and the page looked at on a stand-in status of a PRO 6000 serving Basalt.
-3. **16 seats on a DGX Spark** for a new Basalt setup (`blockFor`), with its test and the README's line. A Spark
+3. **16 seats on a DGX Spark** for a new Basalt setup (`blockFor`), with its test and the README's line. **Measured and
+   built 2026-12-21** (through spark-59f9's farm: 16 pass under way, 8 from a cold start; RESULTS). A Spark
    already set up keeps its 8 until step 4, or until the owner changes its file. **Not measured through a farm's gate
    on a Spark, nor at the farm's window of 524,288:** to measure first, at night over SSH (it loads the Spark: the
    owner's yes for that run). **S.**

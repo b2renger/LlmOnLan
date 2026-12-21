@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (12:22–12:40) — By day: the owner's answers; night n° 42's objective replaced; **16 seats on a DGX Spark, measured through its own farm**
+
+- **The answers of 12:22** (DECISIONS): the ComfyQ privacy line yes; ComfyQ not touched, the person told its place in
+  the queue; the Spark measurement now; BASALT_SETTINGS_PLAN approved. The holidays: features on the 21st and 22nd,
+  tests and consolidation from the 23rd to the 27th.
+- **Night n° 42's objective replaced** (n° 41's summary): it applied the held-back H1 patch on `main` and pushed it to
+  `night`, which would publish the fix days before a release now that the release moves past the 27th's
+  consolidation. It now leaves that patch in the notes folder, makes no test builds, and continues the features. Asked
+  in the chat.
+- **The Spark:** RESULTS ▸ *Basalt's 16 seats on a DGX Spark, through its own farm*. spark-59f9's farm set from 8 to 16
+  seats (its log and config copied first; its unit restarted at 12:29:36), and a class bench run on the Spark itself
+  through the gate, each person from its own 127.0.0.n (`docs/spike/class-bench/class-bench.mjs`): **16 people pass
+  once under way** (first word p95 0.65 and 0.68 s, the slowest tenth at 21 to 22 tok/s, twice), **8 from a cold start**
+  (4.99 s), 16 from a cold start wait 7.8 s. So `basaltSetup.js` `blockFor` writes 16 on a Spark (it wrote 8), the
+  Spark's row in `capacity/basalt.json` is now through a farm, and spark-59f9 stays at 16.
+- **Checked:** the farm's suite 346 on both Nodes (the Basalt block's test and the two that read the Spark's row
+  updated to the measurement).
+- **Seen, not looked into:** spark-59f9's farm also starts beside an Ollama it did not start.
+
 ## 2026-12-21 (11:55–12:01) — By day: **the capacity page shows what was measured with Basalt** (CAPACITY_BASALT_PLAN step 2), on `main`
 
 The owner, 11:19: *"update the plan capacity we have in the farm with the new data and new recommendation"*.

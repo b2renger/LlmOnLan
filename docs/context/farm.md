@@ -205,8 +205,8 @@
       - A Qwen4 pack at a pinned Hub revision, checked whole: 4-bit on a shared-memory GPU or a card under 80 GB,
         8-bit on 80 GB and more.
       - `basalt doctor`, whose lines are the job's error on a failure.
-      - Then the `external` block, switched off: 524,288, vision, `presencePenalty` 1.5; 48 seats on 80 GB, 8 on a
-        Spark (unmeasured there), 16 otherwise.
+      - Then the `external` block, switched off: 524,288, vision, `presencePenalty` 1.5; 48 seats on 80 GB, 16
+        otherwise (a DGX Spark measured at 16 through its own farm on 2026-12-21, *on `main`*; farm-v0.0.67 writes 8).
       - Files: `<storage>/basalt` (else `farm/.basalt`, which a Farm app update keeps and the installer leaves out).
       - Measured on this PC (scratch storage, the 8-bit pack hardlinked): the whole job in about a minute, `doctor`
         passed, and the made `.venv` ran Basalt's mock server.

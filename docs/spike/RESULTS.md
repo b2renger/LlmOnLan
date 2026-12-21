@@ -3146,3 +3146,40 @@ changes there, never by hand here.*
   later ones 0.77 s), 969 tok/s in all, 52.6 GB at the bench's peak (87.2 GB when the coders ended); the coders 1,050,
   1,386, 954 and 968 s (alone: 228 s), all four at 100 %. The class wrote for the first ten minutes of the coders' 16
   to 23. Like for like, the two-engine class on Qwen4 (17.7) is half this one.
+
+# Basalt's 16 seats on a DGX Spark, through its own farm (spark-59f9, 2026-12-21 12:28–12:37, by day)
+
+**Why:** the owner, 2026-12-21 12:22: *"3, yes you can even do it right now"* (the question: may a session load one
+Spark to measure 16 seats through its own farm at 524,288, and give new setups 16 if it passes). The farm's Basalt setup
+wrote 8 on a Spark, chosen before Basalt was measured there.
+
+**How it ran.** spark-59f9 as it serves: farm-v0.0.67 (its Farm app as the user unit `lol-farm-app-0067r`), the farm's own
+Basalt v0.8.0, `Qwen4-35B-A3B-NVFP4.basalt`, 524,288 tokens a person, pictures on, `pleIo direct`, no password, 0
+clients, the holidays. Its `farm.log` (5.26 MB, which a restart empties) and config copied first to
+`~/lol-session-d1221/`. One run at the 8 seats it had, then `external.parallel` 8 → 16 in its config and the unit
+restarted (12:29:36; Basalt served at 12:30:03, the gate *16 seat(s)* at 12:30:10). The bench ran **on the Spark**,
+through the farm's seat gate on port 4000, each person from its own 127.0.0.<n> (the gate seats an address): turn 1,
+everyone at once on a new ~4,000-token text of varied words (*from a cold start*); turns 2 and 3, each person asks again
+in the same conversation as soon as the last answer ends (*once under way*); replies of 32 to 283 tokens, median about
+110, thinking off. Script: `docs/spike/class-bench/class-bench.mjs`.
+
+| Seats | People | From a cold start: first word p95, slowest tenth | Once under way: first word p95, slowest tenth |
+|---|---|---|---|
+| 8 | 8 | 5.57 s, 29.6 tok/s: fails by 0.6 s | 1.38 s, 26.3: passes |
+| 16 | 8 | 4.99 s, 21.2: passes, at the line | 0.36 s, 32.1: passes |
+| 16 | 12 | 6.20 s, 25.4: fails | 0.51 s, 29.6: passes |
+| 16 | 16 | 7.90 s, 21.4: fails | 0.65 s, 21.2: passes |
+| 16 | 16, again | 7.78 s, 22.3: fails | 0.68 s, 22.5: passes |
+
+- **16 people pass once a session is under way; 8 from a cold start.** The same as the coding lab's engine alone (16
+  seats, 262,144): the farm's gate and LiteLLM, and the window of 524,288, change nothing that shows here.
+- **From a cold start every first word arrives together** (p50 = p95): Basalt reads all the new texts, then writes for
+  everyone. 16 new 4,000-token texts take about 7.8 s to read on a Spark.
+- **So 16 seats:** a ninth person is no longer refused a seat the Spark can serve. A room where everyone sends a new
+  long text in the same second waits up to 8 s for the first word; a group working at its own pace does not.
+- **spark-59f9 stays at 16.** Its config before: `~/lol-session-d1221/lol.config.before-16-seats.json`. The farm's
+  setup writes 16 on a Spark from now (`basaltSetup.js` `blockFor`, *on `main`*).
+- **Seen in passing:** the Spark's farm log says *Ollama was ALREADY RUNNING on http://127.0.0.1:11434 — this farm did
+  not start it* at its start, the same message the PRO 6000's farm gives since the night of 2026-12-21. Not looked into.
+- **Not measured:** Basalt v0.10.0 (the farm pins v0.8.0); every plugin on; replies of a thousand tokens.
+- Files: `results/spark59f9-farm067-basalt080-qwen4nvfp4-524k-class-*-20261221.json` (no reply text kept).

@@ -51,8 +51,8 @@ function packFor(hw) {
 /**
  * PURE: the `external` block the setup writes, switched off. 524,288 tokens a person and pictures on (DECISIONS
  * 2026-12-16/17); `presencePenalty` 1.5 (Qwen's non-thinking setting, RESULTS). Seats: 48 on an 80 GB card (measured,
- * RESULTS n° 36-37); 8 on a shared-memory GPU (the Spark's vLLM held 8 at 32k, RESULTS ▸ DGX Spark; Basalt there is not
- * measured); 16 otherwise. On shared memory the n-gram table is read from the disk (`direct`): `ram` locks ~11 GB of
+ * RESULTS n° 36-37); 16 on a shared-memory GPU (measured 2026-12-21 through spark-59f9's own farm at 524,288: 16 people
+ * pass once under way, 8 from a cold start; RESULTS ▸ Basalt's 16 seats on a DGX Spark); 16 otherwise. On shared memory the n-gram table is read from the disk (`direct`): `ram` locks ~11 GB of
  * the one pool.
  */
 function blockFor(hw, root, packPath) {
@@ -60,7 +60,7 @@ function blockFor(hw, root, packPath) {
     const big = !unified && Number(hw && hw.vramGb) >= 80;
     return {
         enabled: false,
-        parallel: unified ? 8 : big ? 48 : 16,
+        parallel: big ? 48 : 16,
         contextLength: 524288,
         presencePenalty: 1.5,
         vision: true,

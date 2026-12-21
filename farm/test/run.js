@@ -2852,7 +2852,7 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
     assert.equal(s.packFor({ gpu: 'NVIDIA GeForce RTX 5090', computeCap: '12.0', vramGb: 32, unified: false }), s.PACKS.nvfp4);
     const bs = s.blockFor(spark, '/r', '/p');
     assert.deepEqual([bs.enabled, bs.parallel, bs.contextLength, bs.presencePenalty, bs.vision, bs.basalt.pleIo, bs.basalt.kv, bs.basalt.port],
-        [false, 8, 524288, 1.5, true, 'direct', 'int8', 8781], 'the Spark: off until Serve, 8 seats, 512k, pictures, the n-gram table read from disk');
+        [false, 16, 524288, 1.5, true, 'direct', 'int8', 8781], 'the Spark: off until Serve, 16 seats (measured 2026-12-21), 512k, pictures, the n-gram table read from disk');
     const bp = s.blockFor(pro, 'r', 'p');
     assert.deepEqual([bp.parallel, bp.basalt.pleIo], [48, 'ram'], 'a 96 GB card: the measured 48 seats');
     assert.doesNotThrow(() => ConfigSchema.parse({ external: bs }), "the block passes the config's own schema");
@@ -5166,7 +5166,7 @@ test('capacity page: Basalt\'s measured rows are shown beside the estimates, for
     const cat = require(path.join(dir, 'catalog.json'));
     const basalt = require(path.join(dir, 'basalt.json'));
     const rows = Sc.basaltRows(basalt, cat);
-    assert.deepEqual(rows.map((x) => [x.hw.id, x.model.id, x.row.farm, x.row.cold, x.row.underWay]), [['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 16, 64], ['dgx-spark', 'qwen4-35b-a3b', null, 8, 16]]);
+    assert.deepEqual(rows.map((x) => [x.hw.id, x.model.id, x.row.farm, x.row.cold, x.row.underWay]), [['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 16, 64], ['dgx-spark', 'qwen4-35b-a3b', 16, 8, 16]]);
     const pro = Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class');
     assert.ok(pro.text.startsWith('Qwen4-35B-A3B on Basalt, measured (2026-12-16 to 2026-12-20), not estimated: 48 people at once passed the class rule through the farm'), pro.text);
     assert.ok(pro.text.endsWith('For this use: it passed the gate\'s 28 checks, reads pictures and calls tools.'), pro.text);
@@ -9134,7 +9134,7 @@ test('presets: on a farm that runs Basalt a preset keeps the engine, its model, 
     assert.ok(by.computer.reasons.some((r) => r.includes('46 of 48 Blender requests')));
     // A DGX Spark has its own row, and says so where a use was not measured there.
     const spark = PR.picksFor(prBox('NVIDIA GB10', 120, {}, { basalt: { alias: 'assistant', label: 'Qwen4-35B-A3B-NVFP4', context: 524288, people: 8 } }));
-    assert.ok(spark[0].reasons[1].includes('8 people passed the class rule from a cold start and 16 once under way'), spark[0].reasons[1]);
+    assert.ok(spark[0].reasons[1].startsWith('Measured on this GPU (2026-12-19 to 2026-12-21): 16 people passed the class rule through the farm once a session is under way'), spark[0].reasons[1]);
     assert.ok(spark.find((p) => p.id === 'rag').reasons.includes('This use was not measured on this GPU.'));
     // A GPU or a model with no row gets no figure.
     const none = 'Basalt was not measured on this GPU with this model: no figure is given.';
