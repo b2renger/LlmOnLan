@@ -1,0 +1,86 @@
+diff --git a/farm/src/vllm.js b/farm/src/vllm.js
+index 8c119e34..a43f9196 100644
+--- a/farm/src/vllm.js
++++ b/farm/src/vllm.js
+@@ -446,6 +446,15 @@ function installedVersion(st, root) {
+     return (inst && inst.version) || null;
+ }
+ 
++// A picture reaches vLLM only inside a request (review 2026-12-21 M5). vLLM fetches whatever web address a request
++// names as a picture, a sound or a video, from the farm's own computer: any laptop the gate lets in could have the farm
++// read an address of its choice (measured on 0.33.0: a listener on the farm's computer was fetched, `ua=vLLM/0.33.0`).
++// With one allowed domain that no address has, every web address is refused (*"The URL must be from one of the allowed
++// domains"*) and a picture inside the request (`data:`, as Open WebUI and LOL Vibe send them) still answers. First
++// among the flags: a model's own or an operator's `--allowed-media-domains` (extraArgs) comes later and wins, as vLLM
++// keeps a repeated flag's last value. The setting is in vLLM 0.30.0's config too (read, not run).
++const NO_WEB_MEDIA = ['--allowed-media-domains', 'lol-no-web-media.invalid'];
++
+ function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false, vllmVersion = null } = {}) {
+     const own = withoutDropped([...(entry.args || [])], vllmVersion);
+     let gen = {};
+@@ -459,6 +468,7 @@ function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false, vllmVersion = n
+         '--max-model-len', String(s.ctx),
+         '--max-num-seqs', String(maxNumSeqs),
+         '--kv-cache-memory-bytes', String(Math.round(kvGib * GIB)),
++        ...NO_WEB_MEDIA,
+         ...own,
+         ...(Object.keys(gen).length ? ['--override-generation-config', JSON.stringify(gen)] : []),
+         ...(unified ? ['--gpu-memory-utilization', String(UNIFIED_UTIL)] : []),
+@@ -568,7 +578,12 @@ function adoptable(config, running, { unified = false, gpuName = null, root = co
+     const seats = v.parallel === 'auto' ? seatsAuto(entry, gpuName, s.ctx, peopleFit(kvGib, s.ctx, facts(entry))).seats : v.parallel;
+     const maxNumSeqs = v.maxNumSeqs === 'auto' ? maxNumSeqsAuto(seats) : v.maxNumSeqs;
+     const want = flagMap(argvFor(entry, s, kvGib, maxNumSeqs, { vllmVersion }));
+-    for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) if (stable(want[k]) !== stable(have[k])) diff.push(k);
++    for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) {
++        // A server that runs without NO_WEB_MEDIA (started by hand, or by a farm from before the flag) is kept as it
++        // runs: the farm's next start of it adds the flag. One that runs with a value of its own differs, as any flag.
++        if (k === NO_WEB_MEDIA[0] && !(k in have)) continue;
++        if (stable(want[k]) !== stable(have[k])) diff.push(k);
++    }
+     if ((running.minFreeGb ?? null) !== minFreeOf(v.minFreeGb, unified)) diff.push('minFreeGb');
+     return { ok: diff.length === 0, resolved: { kvGib, maxNumSeqs, seats }, diff };
+ }
+@@ -1546,7 +1561,7 @@ module.exports = {
+     supported, decodeWsl, parseWslList, defaultDistro, scriptCommand,
+     parseStatus, memOf, vllmEntry, folderOf, modelDir, configDir, diskOf, resolveRoot, facts, draftOf, peopleFit, measuredFor, seatsAuto, maxNumSeqsAuto, poolGib,
+     familyArgs, isGeneric, repoOf, newLibraryEntry, syncFolderEntries, applyChange, ocrFit,
+-    settingsOf, argvFor, withoutDropped, versionBelow, installedVersion, planFor, flagMap, adoptable,
++    settingsOf, argvFor, NO_WEB_MEDIA, withoutDropped, versionBelow, installedVersion, planFor, flagMap, adoptable,
+     bootDecision, unanswered, keepRunning, gpuFit, hostGpuOf, downDecision, isOrphan, takeOverPlan, startPhase, logOffset, explainFailure, installStepText, downloadFailure, problemsFrom, tooOld, diskCheck, baseUrl,
+     answers, runCmd, linuxCmd, spawnScript, wslDistros, wslAnswer, lxssBasePath, hostDiskFree, status, probe, targetOf, logFile, readLog,
+     start, waitReady, stop, stopInstall, folderBytes, install, removeFolder, takeOverProbe, setMarker,
+diff --git a/farm/test/run.js b/farm/test/run.js
+index 593f00ca..ff9c9eb1 100644
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -5348,8 +5348,22 @@ test('vLLM launch: the farm\'s whole argv, its environment, and how a script run
+     assert.ok(p.ok, p.reason);
+     assert.equal(p.folderPath, '/home/me/lol-vllm/hf/Qwen3.6-35B-A3B-NVFP4');
+     assert.deepEqual([p.seats, p.seatsSource, p.maxNumSeqs, p.kvGib, p.peopleFit], [48, 'measured', 128, 52, 69]);
++    // A web address a request names is never fetched (review 2026-12-21 M5): one allowed domain that no address has,
++    // ahead of the model's own flags.
+     assert.deepEqual(p.argv, ['--served-model-name', 'qwen3.6-35b-a3b', '--max-model-len', '65536', '--max-num-seqs', '128', '--kv-cache-memory-bytes', String(52 * GIB),
++        '--allowed-media-domains', 'lol-no-web-media.invalid',
+         ...c.vllm.library[0].args, '--override-generation-config', '{"max_new_tokens":32768}']);
++    assert.deepEqual(V.NO_WEB_MEDIA, ['--allowed-media-domains', 'lol-no-web-media.invalid']);
++    // An operator who names a domain in the farm's extra arguments keeps it: vLLM takes a repeated flag's last value.
++    const own = JSON.parse(JSON.stringify(c)); own.vllm.extraArgs = ['--allowed-media-domains', 'pictures.school.example'];
++    assert.equal(V.flagMap(V.planFor(own, st, mem).argv)['--allowed-media-domains'], 'pictures.school.example');
++    // A server that runs without the flag (started by hand, or by a farm from before it) is kept as it runs; one that
++    // runs with a domain of its own differs from the farm's, as any other flag would.
++    const sAd = V.settingsOf(c, '/home/me/lol-vllm');
++    const without = p.argv.filter((a, i, all) => a !== '--allowed-media-domains' && all[i - 1] !== '--allowed-media-domains');
++    assert.ok(!without.includes('lol-no-web-media.invalid') && without.length === p.argv.length - 2);
++    assert.deepEqual(V.adoptable(c, { argv: [sAd.modelPath, ...without], port: 8100, minFreeGb: 'auto' === c.vllm.minFreeGb ? 8 : c.vllm.minFreeGb }, { root: '/home/me/lol-vllm' }).diff.filter((k) => k === '--allowed-media-domains'), [], 'kept without it');
++    assert.ok(V.adoptable(c, { argv: [sAd.modelPath, ...without, '--allowed-media-domains', 'elsewhere.example'], port: 8100, minFreeGb: 8 }, { root: '/home/me/lol-vllm' }).diff.includes('--allowed-media-domains'), 'a domain of its own is a difference');
+     assert.deepEqual(Buffer.from(p.env.LOL_VLLM_ARGS_B64, 'base64').toString('utf8').split('\0'), p.argv, 'serve.sh decodes exactly this');
+     assert.deepEqual({ ...p.env, LOL_VLLM_ARGS_B64: undefined }, { LOL_VLLM_DAEMON: '1', LOL_VLLM_ROOT: '/home/me/lol-vllm', LOL_VLLM_PORT: '8100', LOL_VLLM_MODEL: p.folderPath, LOL_VLLM_ARGS_B64: undefined });
+     c.proxy.maxReplyTokens = null; c.vllm.extraArgs = ['--enforce-eager'];
+@@ -6473,6 +6487,7 @@ test('vLLM list, Flint (2026-11-02): one GGUF file with another repo\'s config,
+     const argv = V.argvFor(e, s, 40, 32);   // Automatic people at once: 4 to start with (no measurement), so 32
+     assert.deepEqual(V.flagMap(argv), {
+         '--served-model-name': 'flint', '--max-model-len': '131072', '--max-num-seqs': '32', '--kv-cache-memory-bytes': String(40 * GIB),
++        '--allowed-media-domains': 'lol-no-web-media.invalid',
+         '--enable-prefix-caching': true, '--reasoning-parser': 'glm47', '--enable-auto-tool-choice': true, '--tool-call-parser': 'glm47',
+         '--exclude-tools-when-tool-choice-none': true, '--hf-config-path': '/h/lol-vllm/hf/flint-nvfp4-gguf/config',
+         '--tokenizer': '/h/lol-vllm/hf/flint-nvfp4-gguf/config', '--override-generation-config': { max_new_tokens: 32768 },

@@ -53,7 +53,7 @@ file stays the whole list.
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    0 high, 5 medium, 7 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
-   Left, in this order: M3's step 2, M5, L5. As filed:
+   Left, in this order: M5 (its patch is ready), M3's step 2, L5. As filed:
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
      it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **Patch ready:**
      [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the
@@ -69,10 +69,14 @@ file stays the whole list.
      Open WebUI names measured; the release check run with those variables set must pass. **S**. Client.
      Step 2, a plan: give Open WebUI only the variables a program needs (a short list by platform), checked on the
      Mac and Linux. **M**. Client.
-   - **M5, the farm: vLLM fetches a web address a request names.** `--allowed-media-domains <a name no address has>`
-     in every vLLM start refuses it and keeps pictures sent inside a request (measured on 0.33.0). The adoption check
-     and the take-over must learn the flag first (a server started before it, or by hand, runs without it), each
-     with its test; llama.cpp to be checked the same way. **S–M**. Farm.
+   - **M5, the farm: vLLM fetches a web address a request names.** **Patch ready, kept off `main` by the test
+     build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch) (`git apply --check` clean on
+     `main`, 2026-12-21 03:50): every vLLM start names one allowed media domain that no address has
+     (`vllm.js` `NO_WEB_MEDIA`, ahead of the model's and the operator's own flags, which win); the adoption check
+     keeps a server that runs without it (the take-over too: with that tolerance taken out, six of the suite's
+     tests fail, production's golden adoption among them). The farm's suite passes with it; live, a scratch farm
+     started from the patched code refused a web address and answered the same picture sent inside the request.
+     To do when it is applied: `farm.md` and the README's vLLM section; llama.cpp checked the same way. **S**. Farm.
    - **L5, the farm says what is proven, the client stops guessing by a name's first letters:** `/lol/self`'s
      models carry the farm's own proof (`presets.js` `provenOf`), and `projects/models.mjs` reads it where a farm
      gives it (its own rows stay for older farms). Today a fine-tune named `Qwen4-…-Uncensored` is *good at editing

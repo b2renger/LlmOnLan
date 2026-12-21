@@ -34,7 +34,7 @@ DEVLOG 2026-12-19 and 2026-12-21):
   on the packed client alone, with the stray variables, and with the Farm app's files as the second farm, the
   real-farm set 11 passed (1 failed on the scratch farm's stand-in reader, 2 skipped). **Still open from that
   review:** every other inherited name (a plan), Open WebUI answering under another site's `Host` (the owner's
-  call), vLLM fetching a web address a request names (filed), LOL Vibe's labels by a name's first letters (filed).
+  call), vLLM fetching a web address a request names (a tested patch ready, off `main`), LOL Vibe's labels by a name's first letters (filed).
 - **Client:** the pill's panel shows each farm's lines whole (440 px, wrapped, a taller list; the owner's *"the pill
   information is often truncated"*); a farm card names the real model; the five patches of the 12-16 review and night
   n° 38 (the page check's WebRTC, the preload's comment, the Project panel's listeners, a sketch's syntax-error line,

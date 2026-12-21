@@ -13,7 +13,7 @@ screens in LOL Vibe, walked on the packed test build.*
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
-small step and L6, in two new test builds. **Left:** M3's second step, M4, M5, L5 and L7.
+small step and L6, in two new test builds. **Left:** M5 (its tested patch is ready, off `main`), M3's second step, M4, L5 and L7.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
 summarised). The findings below were not read by a second model; each carries its own proof.
@@ -135,7 +135,7 @@ in; it must keep the existing `admin@localhost` user and its chats, to be proved
 (b) Less: a port chosen per install in place of 8080, which makes a page guess it.
 
 **M5 · `farm/src/vllm.js` `argvFor` · on a vLLM farm, a chat request that names a picture by a web address makes
-the farm fetch it · older than this review's scope · filed, with a measured remedy.**
+the farm fetch it · older than this review's scope · tested patch ready, off `main`.**
 
 *What.* vLLM fetches the pictures a request names. The farm's gate lets any laptop of the network send a request
 (with the farm's password where one is set), so a laptop can have the farm's computer read a web address the laptop
@@ -151,10 +151,14 @@ this session on the same computer was answered *"Red"*, and the listener logged 
 the allowed domains"*), the listener saw nothing, and the same picture inside the request still answered. An Ollama
 farm (LiteLLM 1.108.19, a stand-in Ollama) did not fetch. **Not checked: llama.cpp.**
 
-*Fix proposed.* The flag in every vLLM start (`argvFor`). It is not one line: the adoption check and the take-over
-compare a running server's flags with the farm's, so a vLLM started before it would be restarted at the update, and
-a hand-started one could no longer be taken over, unless both are taught the flag (as `withoutDropped` was for
-`--mamba-cache-mode`). A plan line, with its tests.
+*Fix.* The flag in every vLLM start (`argvFor`). It is not one line: the adoption check and the take-over compare a
+running server's flags with the farm's, so a hand-started server could no longer be taken over unless they are
+taught it. [The patch](2026-12-21-n41.vllm-no-web-media.patch), written the same night and **kept off `main`** (the
+farm's test build had just been made and checked again): `NO_WEB_MEDIA` ahead of the model's and the operator's
+own flags, and an adoption check that keeps a server running without it. The farm's suite passes with it; with the
+tolerance taken out, six tests fail (production's golden adoption and take-over among them). Live at 03:53, a
+scratch farm started from the patched code: a web address refused, the listener silent, the same picture inside the
+request answered. The setting is in vLLM 0.30.0's config too (read, not run).
 
 ### Low
 
