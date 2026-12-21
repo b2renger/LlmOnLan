@@ -28,6 +28,8 @@ summarised). The findings below were not read by a second model; each carries it
 - **The release check on the packed client 0.2.30+n39.2**, against a scratch farm managing vLLM 0.33.0 (Qwen3.6):
   passed three times (02:33–02:39).
 - **Not run:** `e2e.js` (it cannot run on this computer); the Mac and Linux clients.
+- **k25 was not reproduced** on purpose: alone four times and with its group three times, under 24 to 28 busy
+  processes on this 32-thread computer, it passed each time (3.03 %). Load alone is not its trigger.
 
 ## Findings, by severity
 

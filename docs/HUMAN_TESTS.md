@@ -104,7 +104,9 @@ Hub name is refused when chosen once its folder is known not to read pictures). 
 Flint leave the vLLM list; a folder the check finds blind is refused when added) and **the real model names** (every
 name in Open WebUI's menu is the model and its checkpoint), and one fix of 2026-12-20: **the panel's speed for a
 Basalt engine** (it read 14,362 tok/s on a Spark's panel). Checked on 0.0.67+n41: farm 338 on both Nodes and the Farm app 15 + 3 (2026-12-21 02:58); inside, as release.md
-asks (its 746 farm files are the checkout's, compared by hash; no config, venv or runtime file; Electron 45.7.0);
+asks (its 746 farm files were the checkout's by hash when it was built; since then only `README.md` differs, a doc
+line corrected after the build, which the release takes from the tag; no config, venv or runtime file; Electron
+45.7.0);
 **the client's release check with this build's files as the second farm passed** (2026-12-21 03:33–03:34, the
 packed client 0.2.30+n41; DEVLOG).
 1. Install it; the window says *v0.0.67+n41*; the farm comes back on the engine it had.

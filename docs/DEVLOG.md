@@ -62,7 +62,8 @@ shell and Open WebUI's contract in depth). How each finding was proved:
 - **The test builds** (03:25:55–03:26:58): `LlmOnLan-Setup-0.2.30+n41-windows-x64.exe` (120,599,519 bytes, sha256
   `37c807fa…`) and `LlmOnLan-Farm-Setup-0.0.67+n41.exe` (114,300,416 bytes, `3f0d7ab4…`). Inside: the versions, the
   four changes in the client's `app.asar`, Electron 45.7.0 in both, the Farm app's 746 farm files equal to the
-  checkout by sha256, no config, venv, runtime or key file.
+  checkout by sha256 (at 03:27; its `README.md` was corrected after the build, so 745 of 746 since), no config,
+  venv, runtime or key file.
 - **The release check on the packed 0.2.30+n41:** passed alone (03:27:31–03:29:43: ready 18.0 s, the PDF read by the
   farm, the coding agent 3.6 s, the quit, the kill and the repair); **passed with `DATABASE_URL`, the plural pair,
   `PYTHONHOME`, `PYTHONPATH` and `PYTHONSTARTUP` set around it** (03:29:55–03:32:09: the stray server asked nothing,
