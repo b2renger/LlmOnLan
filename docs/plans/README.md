@@ -50,6 +50,35 @@ file stays the whole list.
 
 ## 1. Now
 
+0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
+   0 high, 5 medium, 7 low; review findings are work approved in advance). In this order:
+   - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
+     it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **Patch ready:**
+     [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the
+     end; `c3` 29/29 with it, its new check fails on `main`). **S**. Client.
+   - **M1, the farm: a model that does not read pictures comes in by its Hub name and is served** (the rule of
+     2026-12-18 has one door open; in the test build 0.0.67+n40). **Patch ready:**
+     [the patch](../reviews/2026-12-21-n41.blind-by-name.patch) (refused when chosen, once its folder is known blind;
+     the farm's suite passes with it). **S**. Farm.
+   - **M3, the client: Open WebUI starts with the person's whole environment** (measured on the released sidecar:
+     `DATABASE_URL` moves the database out of the data folder, `OPENAI_API_BASE_URLS` the model calls off the farm,
+     `PYTHONHOME` stops the start, a person's own Python 3.12 packages are imported in place of the bundle's).
+     Step 1, small: one tested function that drops Python's own four, sets `PYTHONNOUSERSITE=1` and drops the three
+     Open WebUI names measured; the release check run with those variables set must pass. **S**. Client.
+     Step 2, a plan: give Open WebUI only the variables a program needs (a short list by platform), checked on the
+     Mac and Linux. **M**. Client.
+   - **M5, the farm: vLLM fetches a web address a request names.** `--allowed-media-domains <a name no address has>`
+     in every vLLM start refuses it and keeps pictures sent inside a request (measured on 0.33.0). The adoption check
+     and the take-over must learn the flag first (a server started before it, or by hand, runs without it), each
+     with its test; llama.cpp to be checked the same way. **S–M**. Farm.
+   - **L5, the farm says what is proven, the client stops guessing by a name's first letters:** `/lol/self`'s
+     models carry the farm's own proof (`presets.js` `provenOf`), and `projects/models.mjs` reads it where a farm
+     gives it (its own rows stay for older farms). Today a fine-tune named `Qwen4-…-Uncensored` is *good at editing
+     code* for the client and unproven for the farm. **S**. Farm, client.
+   - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
+   - **The release check's `--keep`** left no client alive (three runs, 2026-12-21): find why the detached client
+     dies with the script here, or say in its header how to keep one (it was relaunched by hand with the same seal).
+   - Waiting on the owner (section 4): M4 (who may reach Open WebUI on this computer) and L7 (a line of `privacy.md`).
 000. **[CODING_LAB_PLAN](CODING_LAB_PLAN.md): a near-frontier model for the coding lab, and classes of 30 still
    served** (the owner, 2026-12-19 20:15: *"yes write the near-frontier coding lab plan … You can extend the coding
    bench. We need to test nano, qwen4, glimmer1.5 on the A6000 pro and on the sparks. We need to test deepseek on the
@@ -941,6 +970,17 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Open WebUI answers its API to a request whose `Host` is another site's** (review 2026-12-21 M4; measured on the
+  released 0.14.0 and on 0.14.3: the security releases do not change it). With no login, a page the browser takes
+  for Open WebUI's own origin is the one local user. The browser's own guard and the port stand in the way today;
+  the client's own servers check `Host`, Open WebUI does not and is not ours to change. Two directions for a plan,
+  neither tested: Open WebUI with its login on and the client signing its own window in by a header only it sends
+  (an env setting of Open WebUI's and a header added by Electron; the existing user and chats must be kept), or, less,
+  a port chosen per install. It changes how Open WebUI is started: the owner's yes, asked in the summary of
+  2026-12-21. **M** plan.
+- **`privacy.md` line 98 says *Not checked yet*** for Basalt's outward connections, looked at once on 2026-12-16
+  (review 2026-12-21 L7). Proposed: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched
+  over time.* The file is the owner's to reword.
 - **Open WebUI 0.14.1 to 0.14.3 are security releases, and 0.14.2 moves the browser's token out of our reach**
   (found 2026-12-20, [TOOL_UPDATES](../research/TOOL_UPDATES_2026-12-20.md); the pin is 0.14.0). Each release's notes
   say it holds security fixes not yet listed. 0.14.2's say browser tokens now live in HTTP-only cookies and that a

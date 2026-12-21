@@ -1,0 +1,53 @@
+diff --git a/shell/renderer/chat/sandbox/runner.html b/shell/renderer/chat/sandbox/runner.html
+index 95bc7146..fe37084f 100644
+--- a/shell/renderer/chat/sandbox/runner.html
++++ b/shell/renderer/chat/sandbox/runner.html
+@@ -71,17 +71,23 @@
+   }());
+ 
+   // A sketch that does not parse throws from `new Function` itself, with no frame to read its line from (night
+-  // n° 38: "Unexpected token '.'" said without a line, so a person and Try to fix got none). Its line is the first
+-  // whose prefix fails the same way: each prefix is only compiled, never run, nothing is inserted anywhere. A prefix
+-  // cut mid-statement fails otherwise ("Unexpected end of input"), and that failure of the whole sketch is its end.
++  // n° 38: "Unexpected token '.'" said without a line, so a person and Try to fix got none). Every prefix that holds
++  // the broken line fails as the whole sketch does, so its line is where, read from the END, that stops being true:
++  // each prefix is only compiled, never run, nothing is inserted anywhere. Read from the start, a call written over
++  // several lines was blamed instead: cut after `createCanvas(` and `400`, it too is "missing ) after argument list"
++  // (review 2026-12-21). A sketch whose failure is "Unexpected end of input" is broken at its end.
+   function syntaxLine(code, message) {
+     var lines = String(code).split('\n');
+     if (/end of input/i.test(String(message))) return lines.length;
+-    for (var n = 1; n <= lines.length; n++) {
++    var at = 0;
++    for (var n = lines.length; n >= 1; n--) {
++      var same = false;
+       try { new Function('lol', '"use strict";\n' + lines.slice(0, n).join('\n')); }
+-      catch (e2) { if (e2 && e2.message === message) return n; }
++      catch (e2) { same = !!e2 && e2.message === message; }
++      if (!same) break;
++      at = n;
+     }
+-    return 0;
++    return at;
+   }
+ 
+   function errOf(e, phase) {
+diff --git a/shell/test/chat-harness/scenarios/c3-sandbox.mjs b/shell/test/chat-harness/scenarios/c3-sandbox.mjs
+index c46844d9..6fecb681 100644
+--- a/shell/test/chat-harness/scenarios/c3-sandbox.mjs
++++ b/shell/test/chat-harness/scenarios/c3-sandbox.mjs
+@@ -405,6 +405,14 @@ export default [
+             await h.eval(() => new Promise((r) => setTimeout(r, 120)));
+             const after = await h.eval(() => /** @type {any} */ (window).__c3.sb.errors().map((/** @type {any} */ e) => e.message));
+             h.eq(after.length, before, `finding the line reported nothing else: ${JSON.stringify(after.slice(before))}`);
++            // A call written over several lines BEFORE the mistake is not blamed for it (review 2026-12-21: read from
++            // the start, the cut call failed with the same words, and line 4 was named for a mistake on line 6).
++            const spread = await h.eval(() => /** @type {any} */ (window).__c3.sb.run({
++                kind: 'dom',
++                code: 'function setup() {\n  createCanvas(\n    400,\n    400\n  );\n  background(220 10);\n}\n',
++            }));
++            h.eq(spread.ok, false, 'the sketch with a mistake after a spread-out call does not parse');
++            h.eq(spread.error.line, 6, `the mistake's own line, not the call's above it (got ${spread.error.line})`);
+             // A stray closing that would end a wrapper early is only compiled, never run: nothing of it happens.
+             const stray = await h.eval(() => /** @type {any} */ (window).__c3.sb.run({
+                 kind: 'dom',
