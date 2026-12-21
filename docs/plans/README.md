@@ -38,6 +38,9 @@ processed in a cloud; the code follows the ponytail ladder.
   **on hold** (owner 2026-11-06): a request from the school's administrators; nothing starts before they and IT say go.
   The school has no Google Workspace.
 - [IDE_PLAN.md](IDE_PLAN.md) — LOL Vibe's IDE. Slice 7 and §5 B/C are open.
+- [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
+  2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
+  **proposed 2026-12-21, waits for the owner's yes** (it changes a line of Open WebUI's contract).
 - [INSIGHTS_PLAN.md](INSIGHTS_PLAN.md) — opt-in usage statistics, so the sessions can see how the apps are used
   (owner 2026-11-12). Nothing built: it changes the promise "the farm stores nothing", so it **waits for the owner's
   decisions** (its §6). A first step that sends nothing is proposed there.
@@ -67,8 +70,10 @@ file stays the whole list.
      `PYTHONHOME` stops the start, a person's own Python 3.12 packages are imported in place of the bundle's).
      Step 1, small: one tested function that drops Python's own four, sets `PYTHONNOUSERSITE=1` and drops the three
      Open WebUI names measured; the release check run with those variables set must pass. **S**. Client.
-     Step 2, a plan: give Open WebUI only the variables a program needs (a short list by platform), checked on the
-     Mac and Linux. **M**. Client.
+     Step 2, **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), proposed 2026-12-21**: give Open WebUI only the variables a
+     program needs (a list by platform; on Windows the released sidecar started with nineteen names, and with
+     `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract: the owner's yes
+     (section 4). **S–M**. Client.
    - **M5, the farm: vLLM fetches a web address a request names.** **Patch ready, kept off `main` by the test
      build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch) (`git apply --check` clean on
      `main`, 2026-12-21 03:50): every vLLM start names one allowed media domain that no address has
@@ -984,6 +989,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (an env setting of Open WebUI's and a header added by Electron; the existing user and chats must be kept), or, less,
   a port chosen per install. It changes how Open WebUI is started: the owner's yes, asked in the summary of
   2026-12-21. **M** plan.
+- **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md): Open WebUI gets only the variables a program needs, by name**
+  (review 2026-12-21 M3, step 2; step 1, the seven measured names, is built). Open WebUI 0.14.0 reads 983 names; the
+  client sets about sixty; the rest of a person's environment still reaches it. Yes or no to the list: asked in the
+  summary of 2026-12-21. **S–M**.
 - **`privacy.md` line 98 says *Not checked yet*** for Basalt's outward connections, looked at once on 2026-12-16
   (review 2026-12-21 L7). Proposed: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched
   over time.* The file is the owner's to reword.
