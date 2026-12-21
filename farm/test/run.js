@@ -4251,6 +4251,72 @@ test('comfyq: the registry runs it as its own process, off by default; the farm\
     assert.equal(svc.up, false);
 });
 
+test('comfyq: LOL Vibe\'s list and a model\'s guide through the farm (COMFYQ_PLAN step 2): only open machines, only the farm\'s own list asked, the guide read strictly, every failure answered', async () => {
+    const http = require('http');
+    const { startSelfServer } = require('../src/selfServer');
+    // A stand-in ComfyQ: its /workflows/<id> and /parameters as ComfyQ shapes them (made up), and a hostile model.
+    const asked = [];
+    const wf = { id: 'image_flux3_klein_t2i', summary: { title: 'Make a picture, slower but finer', summary: 'Write a detailed description.', description: 'd'.repeat(3000),
+        category: 't2i', estimatedDurationSec: 39.4, promptGuides: [{ label: 'Prompting basics', url: 'https://docs.example/prompting', tip: 'Medium first, then the scene.' },
+            { label: 'Bad link', url: 'javascript:alert(1)', tip: 't' }, { label: 'Spaces', url: 'https://x y', tip: '' }, null, 5] } };
+    const params = { parameters: [
+        { key: 'seed', type: 'number', label: 'Seed', order: 7, default: 42 },
+        { key: 'image', type: 'image', label: 'Picture to edit', order: 0, required: true },
+        { key: 'prompt', type: 'textarea', label: 'Prompt', order: 1, required: true, default: 'a cat' },
+        { key: 'off', type: 'text', label: 'Off', order: 2, enabled: false },
+        { key: '../x', type: 'text', order: 3 }, { key: 'weird', type: 'script', order: 4 }, { key: 'size', type: 'select', label: 'Size', order: 5, options: ['1:1', { a: 1 }, 2] },
+        { key: 'objdef', type: 'text', label: 'Obj', order: 6, default: { toString: 1 } },
+    ] };
+    const srv = http.createServer((req, res) => {
+        asked.push(req.url);
+        if (req.url === '/workflows/image_flux3_klein_t2i') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(wf)); }
+        if (req.url === '/workflows/image_flux3_klein_t2i/parameters') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(params)); }
+        if (req.url.startsWith('/workflows/huge')) { res.writeHead(200); return res.end('x'.repeat(300000)); }
+        res.writeHead(404); res.end();
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const port = srv.address().port;
+    const machine = (over) => ({ id: 'i', name: 'AN-TEST', address: '127.0.0.1', port, mode: 'student', locked: false, open: true, stale: false,
+        models: [{ id: 'image_flux3_klein_t2i', title: 'Make a picture', summary: '', kind: 't2i', busy: false, seconds: 39 }, { id: 'huge', title: 'H', summary: '', kind: '', busy: false, seconds: null }], ...over });
+    const list = [machine(), machine({ address: '192.0.2.9', name: 'SETUP', mode: 'admin', open: false }), machine({ address: '192.0.2.10', name: 'GONE', stale: true })];
+    try {
+        assert.deepEqual(comfyqM.openMachines(list).map((m) => [m.key, m.name, m.models.length]), [[`127.0.0.1:${port}`, 'AN-TEST', 2]], 'open and heard now only');
+        const g = await comfyqM.guideFrom(list, `127.0.0.1:${port}`, 'image_flux3_klein_t2i');
+        assert.deepEqual([g.machine, g.model, g.title, g.kind, g.seconds, g.description.length], ['AN-TEST', 'image_flux3_klein_t2i', 'Make a picture, slower but finer', 't2i', 39, 1500]);
+        assert.deepEqual(g.guides, [{ label: 'Prompting basics', url: 'https://docs.example/prompting', tip: 'Medium first, then the scene.' }, { label: 'Bad link', url: null, tip: 't' }, { label: 'Spaces', url: null, tip: '' }],
+            'a link is kept only when it is https; nothing else is a link');
+        assert.deepEqual(g.inputs.map((i) => [i.key, i.type, i.required]), [['image', 'image', true], ['prompt', 'textarea', true], ['size', 'select', false], ['objdef', 'text', false], ['seed', 'number', false]],
+            'in ComfyQ\'s order; a disabled, a bad key and an unknown type left out');
+        assert.deepEqual([g.inputs.find((i) => i.key === 'size').options, g.inputs.find((i) => i.key === 'objdef').default], [['1:1', 2], null], 'an object is never a value');
+        // Only a machine of the farm's own list, open now, serving that model.
+        for (const [k, id, why] of [['192.0.2.9:' + port, 'image_flux3_klein_t2i', /not open/], [`127.0.0.1:${port}`, 'not_served', /does not serve/], [`127.0.0.1:${port}`, { a: 1 }, /does not serve/], ['10.0.0.1:3000', 'image_flux3_klein_t2i', /not open/]]) {
+            assert.match((await comfyqM.guideFrom(list, k, id)).error, why, `${k} ${id}`);
+        }
+        assert.match((await comfyqM.guideFrom(list, `127.0.0.1:${port}`, 'huge')).error, /did not answer/, 'a body past the cap is no answer');
+        assert.ok(!asked.some((u) => !u.startsWith('/workflows/')), 'nothing but ComfyQ\'s workflow paths');
+        // The farm's routes: open, cross-origin, and a guide that throws answers 500 while the server goes on.
+        let boom = false;
+        const api = { list: () => comfyqM.openMachines(list), guide: async (m, id) => { if (boom) throw new Error('boom'); return comfyqM.guideFrom(list, m, id); } };
+        const self = startSelfServer({ httpPort: 0, getSnapshot: () => ({ name: 'T' }), host: '127.0.0.1', comfyq: api });
+        await new Promise((r) => { if (self.listening) r(); else self.once('listening', r); });
+        const base = `http://127.0.0.1:${self.address().port}`;
+        try {
+            const l = await fetch(`${base}/lol/comfyq`);
+            assert.deepEqual([l.status, l.headers.get('access-control-allow-origin'), (await l.json()).machines.length], [200, '*', 1]);
+            const gr = await fetch(`${base}/lol/comfyq/guide?machine=${encodeURIComponent(`127.0.0.1:${port}`)}&model=image_flux3_klein_t2i`);
+            assert.deepEqual([gr.status, (await gr.json()).title], [200, 'Make a picture, slower but finer']);
+            assert.equal((await fetch(`${base}/lol/comfyq/guide?machine=x&model=y`)).status, 404);
+            boom = true;
+            const b = await fetch(`${base}/lol/comfyq/guide?machine=a&model=b`);
+            assert.deepEqual([b.status, (await b.json()).error], [500, 'internal error']);
+            assert.equal((await fetch(`${base}/lol/comfyq`)).status, 200, 'the server goes on');
+        } finally { self.close(); }
+        const off = startSelfServer({ httpPort: 0, getSnapshot: () => ({ name: 'T' }), host: '127.0.0.1', comfyq: { list: () => null, guide: async () => ({}) } });
+        await new Promise((r) => { if (off.listening) r(); else off.once('listening', r); });
+        try { assert.equal((await fetch(`http://127.0.0.1:${off.address().port}/lol/comfyq`)).status, 404, 'the plugin off: nothing listed'); } finally { off.close(); }
+    } finally { await new Promise((r) => srv.close(r)); }
+});
+
 test('panel: the ComfyQ row says what the plugin does and does not do yet, and lists the machines heard, another machine\'s words escaped', () => {
     const render = loadPanel();
     const plug = (on) => ({ comfyq: { label: 'ComfyQ (pictures, video, sound)', runsOn: 'farm', enabled: on, healthy: on } });

@@ -123,7 +123,7 @@ async function refuse(res) {
     return sendJson(res, 401, { error: 'unauthorized' });
 }
 
-function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = null, adminToken = null, onClientPing = null, getPluginKeys = null }) {
+function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = null, adminToken = null, onClientPing = null, getPluginKeys = null, comfyq = null }) {
     const server = http.createServer(async (req, res) => {
         const pathOnly = (req.url || '').split('?')[0].replace(/\/+$/, '') || '/';
         const method = req.method || 'GET';
@@ -136,6 +136,21 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
             catch { res.writeHead(500); return res.end('{"error":"snapshot"}'); }
             res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
             return res.end(body);
+        }
+
+        // ComfyQ's models on this network, and one model's guide (COMFYQ_PLAN step 2, for LOL Vibe's Generate): open and
+        // read-only like /lol/self (ComfyQ serves the same lists openly), cross-origin fetchable. Only machines the farm
+        // listed are asked (comfyq.js guideFrom). Every failure answers here: nothing is thrown out of this handler.
+        if (method === 'GET' && (pathOnly === '/lol/comfyq' || pathOnly === '/lol/comfyq/guide')) {
+            const answer = (status, obj) => { res.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+            try {
+                const machines = comfyq ? comfyq.list() : null;
+                if (!machines) return answer(404, { error: 'ComfyQ is off on this farm.' });
+                if (pathOnly === '/lol/comfyq') return answer(200, { machines });
+                const q = new URLSearchParams((req.url || '').split('?')[1] || '');
+                const r = await comfyq.guide(q.get('machine') || '', q.get('model') || '');
+                return answer(r && !r.error ? 200 : 404, r || { error: 'no answer' });
+            } catch { try { return answer(500, { error: 'internal error' }); } catch { return undefined; } }
         }
 
         // Desktop-client presence heartbeat (open, like /lol/self — trusted LAN; the

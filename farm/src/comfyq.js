@@ -143,6 +143,81 @@ function start({ hosts = [], port = PORT, group = GROUP, probeMs = PROBE_MS, log
     return { list: (now) => table.list(now), stop() { clearInterval(timer); close(); } };
 }
 
+// ---- COMFYQ_PLAN step 2: what LOL Vibe reads of ComfyQ through the farm (the farm relays; the owner's default) ----
+
+/** PURE: the machines a person may use now (open for bookings, heard in the last 30 s), as LOL Vibe lists them. */
+function openMachines(list) {
+    return (Array.isArray(list) ? list : []).filter((m) => m && m.open && !m.stale).map((m) => ({
+        key: `${m.address}:${m.port}`, name: m.name,
+        models: (m.models || []).map((w) => ({ id: w.id, title: w.title, summary: w.summary, kind: w.kind, seconds: w.seconds, busy: !!w.busy })),
+    }));
+}
+
+const INPUT_TYPES = new Set(['text', 'textarea', 'number', 'select', 'checkbox', 'image', 'video', 'audio', 'mask', 'lora', 'model3d', 'camera']);
+const scalar = (v) => (typeof v === 'string' ? v.slice(0, 300) : typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'boolean' ? v : null);
+/**
+ * PURE: one model's guide from ComfyQ's GET /workflows/<id> and GET /workflows/<id>/parameters (parsed JSON), read
+ * strictly: texts cut, a link kept only when it is https, the inputs in ComfyQ's order (its `order`), each with whether
+ * it is required. Nothing is converted from another type; anything unexpected is left out.
+ */
+function readGuide(wf, params) {
+    const sum = wf && typeof wf === 'object' && wf.summary && typeof wf.summary === 'object' ? wf.summary : {};
+    const guides = [];
+    for (const g of Array.isArray(sum.promptGuides) ? sum.promptGuides.slice(0, 8) : []) {
+        if (!g || typeof g !== 'object') continue;
+        const url = text(g.url, 300);
+        guides.push({ label: text(g.label, 120), url: /^https:\/\/[^\s()<>]+$/.test(url) ? url : null, tip: text(g.tip, 500) });
+    }
+    const inputs = [];
+    const list = params && typeof params === 'object' && Array.isArray(params.parameters) ? params.parameters.slice(0, 40) : [];
+    for (const p of list) {
+        if (!p || typeof p !== 'object' || p.enabled === false) continue;
+        const key = text(p.key, 80);
+        const type = typeof p.type === 'string' && INPUT_TYPES.has(p.type) ? p.type : null;
+        if (!/^[\w.-]+$/.test(key) || !type) continue;
+        inputs.push({
+            key, type, label: text(p.label, 200) || key, required: p.required === true,
+            order: Number.isFinite(p.order) ? p.order : 999, default: scalar(p.default),
+            options: Array.isArray(p.options) ? p.options.slice(0, 20).map((o) => scalar(o)).filter((o) => o != null) : null,
+        });
+    }
+    inputs.sort((a, b) => a.order - b.order);
+    return {
+        title: text(sum.title, 200) || text(sum.name, 200), summary: text(sum.summary, 600), description: text(sum.description, 1500),
+        kind: text(sum.category, 40), seconds: Number.isFinite(sum.estimatedDurationSec) && sum.estimatedDurationSec > 0 ? Math.round(sum.estimatedDurationSec) : null,
+        guides, inputs: inputs.map(({ order, ...x }) => x),
+    };
+}
+
+/** GET a JSON body of a listed machine: 4 s and 256 KiB at most. → parsed, or null. Never rejects. */
+function getJson(host, port, path, { timeoutMs = 4000, maxBytes = 262144 } = {}) {
+    return new Promise((resolve) => {
+        const req = http.get({ host, port, path, timeout: timeoutMs }, (res) => {
+            if (res.statusCode !== 200) { res.resume(); return resolve(null); }
+            const parts = []; let size = 0;
+            res.on('data', (c) => { size += c.length; if (size > maxBytes) { req.destroy(); resolve(null); } else parts.push(c); });
+            res.on('end', () => { try { resolve(JSON.parse(Buffer.concat(parts).toString('utf8'))); } catch { resolve(null); } });
+            res.on('error', () => resolve(null));
+        });
+        req.on('timeout', () => { req.destroy(); resolve(null); });
+        req.on('error', () => resolve(null));
+    });
+}
+
+/**
+ * One model's guide, from a machine of `list` (the farm's own, never an address a caller names) that serves that model
+ * now. → {machine, model, ...readGuide} | {error}. Never rejects.
+ */
+async function guideFrom(list, machineKey, modelId) {
+    const m = (Array.isArray(list) ? list : []).find((x) => x && x.open && !x.stale && `${x.address}:${x.port}` === machineKey);
+    if (!m) return { error: 'That ComfyQ machine is not open for bookings now.' };
+    if (typeof modelId !== 'string' || !(m.models || []).some((w) => w.id === modelId)) return { error: 'That machine does not serve this model now.' };
+    const id = encodeURIComponent(modelId);
+    const [wf, params] = await Promise.all([getJson(m.address, m.port, `/workflows/${id}`), getJson(m.address, m.port, `/workflows/${id}/parameters`)]);
+    if (!wf) return { error: `${m.name} did not answer for this model.` };
+    return { machine: m.name, model: modelId, ...readGuide(wf, params) };
+}
+
 // Its own process, as the message bus (bus.js spawnBus): a flood or a parser fault there never reaches the seat gate.
 // It tells the farm what it hears over the IPC channel, every 5 s.
 function spawnComfyq(config, forkFn = fork) {
@@ -178,5 +253,5 @@ if (require.main === module) {
 
 module.exports = {
     GROUP, PORT, API_PORT, STALE_MS, DROP_MS, MAX_BYTES, MAX_MACHINES, MAX_MODELS,
-    readStatus, makeTable, summaryOf, hostOf, ask, start, spawnComfyq, listFrom,
+    readStatus, makeTable, summaryOf, hostOf, ask, start, spawnComfyq, listFrom, openMachines, readGuide, guideFrom,
 };
