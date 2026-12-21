@@ -9,6 +9,34 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (11:48–11:53) — By day: **a preset applies on a Basalt farm** (CAPACITY_BASALT_PLAN step 1), on `main`
+
+The owner, 11:19: *"new recommandation fo the use case / presets we have (balanced, documents, vibe and computer)"*.
+On the school's three farms the Presets card refused: Basalt sits in the external slot, and every engine control
+refuses an external server.
+
+- **The rule:** where the farm runs Basalt and serves it now, a preset's pick keeps the engine, the model, the seats
+  and the window (`presets.js` `basaltPick`: `context`, `people` and `memory` null, as `settingsOf` reads an external
+  engine, so the only differences are plugins), and switches the plugins. LOL Vibe keeps document reading on there
+  (48 seats were measured with the plugins' 20 GB kept free: RESULTS, night n° 37), so on Basalt it turns on what
+  Balanced and Documents do; Computer turns everything on.
+- **The reasons are measured or absent:** `farm/src/capacity/basalt.json` holds one row for a box and a model (the
+  PRO 6000 and the Spark, Qwen4), each with its dates, its RESULTS sections and one sentence for the people and for
+  each preset. A GPU or a model with no row gets *"Basalt was not measured on this GPU with this model: no figure
+  is given"*; a use with no measure on that GPU says so. No estimate: the estimator models vLLM's batching.
+- **In `up.js`:** the presets' box gains `basalt` (only while `external.basalt` is set and the external engine
+  serves); the refusal is now `presets.js` `refusedOnExternal` (a pick that keeps the external engine is not
+  refused; an operator's own server still is, as is a file naming one while a fallback serves); the engine step
+  returns at once for such a pick; the card's line shows *Basalt*, the farm's own window and seats.
+- **Checked:** the farm's suite **345 passed** on Node 26.13 and on the Farm app's Node 24.23.0 (one new test: the
+  four picks on a PRO 6000 and a Spark, the proof for LOL Vibe following the pack's name, a GPU and a model with
+  no row, the data's rows against the catalog, the dry run's four plugin lines and *Nothing restarts*, Apply's
+  calls through the stubbed controls: four plugins and the record, no engine control, the refusal's four cases,
+  the card's line through the panel's own script).
+- **Not checked:** Review and Apply pressed on a farm really serving Basalt (by day a scratch Basalt would be a
+  second engine on the card); the new test against the old code (it reads fields the old code does not have).
+- **Not built:** the capacity page's own rows (step 2), 16 seats on a Spark (step 3, to measure first).
+
 ## 2026-12-21 (11:35–11:47) — By day: **the farm finds ComfyQ's machines** (COMFYQ_PLAN step 1), on `main`, off by default
 
 The owner, 11:19: *"start working on discovering comfyQ machines on the network … a toggle activable in the ui and in

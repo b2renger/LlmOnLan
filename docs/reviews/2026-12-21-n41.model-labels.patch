@@ -40,8 +40,8 @@ index e4d15b56..d7055289 100644
      return { id, label: (PRESETS.find((x) => x.id === id) || {}).label, recorded: !!(stored && stored.id === id), changed };
  }
  
--module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
-+module.exports = { PRESETS, IDS, provenOf, identityOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
+-module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, BASALT, refusedOnExternal, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
++module.exports = { PRESETS, IDS, provenOf, identityOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, BASALT, refusedOnExternal, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
 diff --git a/farm/src/snapshot.js b/farm/src/snapshot.js
 index 8bb27f85..bb678d22 100644
 --- a/farm/src/snapshot.js

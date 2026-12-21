@@ -13,6 +13,11 @@
 //             document reading off
 //   computer  the Computer: the most people at 32k with a model that sees pictures and does tools well, every plugin on
 //
+// On a farm that runs Basalt (CAPACITY_BASALT_PLAN step 1, the owner 2026-12-21) the engine, its model, its seats and
+// its window stay as they are: one setting serves every use there (524,288 tokens a person cost no seat on the card it
+// was measured on), and the panel does not set them yet (BASALT_SETTINGS_PLAN). So a preset there switches the plugins
+// only, and its reasons quote what was measured on this box (capacity/basalt.json), never an estimate.
+//
 // The picks are worked out for THIS box (its GPU: systemInfo's detectHardware, the snapshot's host) from the capacity
 // page's own data and code (capacity/scenarios.js recommend() over the spike's measurements and the estimator), never
 // copied here, and only among what this farm can run: vLLM's list when vLLM is set up here, else Ollama's default model
@@ -23,6 +28,7 @@ const E = require('./capacity/estimator');
 const S = require('./capacity/scenarios');
 const CATALOG = require('./capacity/catalog.json');
 const MEASURED = require('./capacity/measured.json');
+const BASALT = require('./capacity/basalt.json');
 const { defaultConfig, VLLM_LIBRARY } = require('./config');
 const { draftOf } = require('./vllm');
 const { engineOf, defaultModelEntry } = require('./litellm');
@@ -181,12 +187,41 @@ function vllmPair(sc, hw, box, keep = () => true) {
 
 const peopleOf = (r) => (r.people.low === r.people.high ? `${r.people.mid}` : `${r.people.mid} (${r.people.low}–${r.people.high})`);
 
+// A Basalt farm's pick: the engine and its settings kept (context, people and memory null, as settingsOf reads an
+// external engine, so the only differences are plugins), the preset's plugins, and the measured row's words.
+// LOL Vibe keeps document reading on here: Basalt's seats were measured with the plugins' memory kept free.
+function basaltPick(p, out, box) {
+    const b = box.basalt;
+    const hw = boxOf(box.host);
+    const cat = S.matchModel(CATALOG, b.label || '');
+    const row = hw && cat ? BASALT.rows.find((r) => r.box === hw.id && r.model === cat.id) || null : null;
+    const plugins = p.id === 'vibe' ? { ...p.plugins, ocr: true } : { ...p.plugins };
+    Object.assign(out, {
+        engine: 'external', engineLabel: 'Basalt', model: b.alias, modelLabel: b.label, context: null, people: null, memory: null,
+        shown: { context: b.context, people: b.people }, plugins,
+    });
+    out.reasons.push(`${b.label} on Basalt stays as it is, ${fmtK(b.context)} each for ${b.people} people at once: one setting serves every preset here, so this one changes the plugins only.`);
+    if (row) {
+        out.reasons.push(`Measured on this GPU (${row.measured}): ${row.says.people}.`);
+        const use = row.says[p.id];
+        if (use) out.reasons.push(`For this use: ${use}.`);
+        else out.reasons.push('This use was not measured on this GPU.');
+    } else out.reasons.push('Basalt was not measured on this GPU with this model: no figure is given.');
+    const proof = p.id === 'vibe' ? provenOf(b.label) : null;
+    if (proof) out.reasons.push(`Proven with the IDE's coding agent (${proof}).`);
+    out.reasons.push(p.id === 'vibe'
+        ? 'Web search and document reading on (on Basalt the seats were measured with the plugins\' memory kept free, so document reading stays); voice, Classify, speech to text and the message bus off. Document search stays as it is.'
+        : pluginReason(p, 'external'));
+    return out;
+}
+
 // One preset's picks for this box. `box` (up.js gathers it; the tests build it):
 //   host     {gpu, vramGb}
 //   vllm     {supported, checked, installed, current, library: [{id, label, catalog, repo, sizeGb, downloaded}]}
 //   llamacpp {available, model, id, label, sizeGb, downloaded}
 //   ollama   {model, installed (true | false | null = unknown), names, vision (does `model` read pictures; null = unknown)}
 //   plugins  {websearch: {installed}, …}: installed false = its first start installs it
+//   basalt   null, or on a farm that runs Basalt and serves it now {alias, label, context, people}
 // → {id, label, what, engine, model, modelLabel, context, people, memory, plugins, reasons, needs, people estimate}
 function pickFor(id, box) {
     const p = PRESETS.find((x) => x.id === id);
@@ -194,6 +229,7 @@ function pickFor(id, box) {
     const sc = scenarioOf(p);
     const hw = boxOf(box.host);
     const out = { id: p.id, label: p.label, what: p.what, card: sc.title, headCount: sc.people, plugins: { ...p.plugins }, reasons: [], needs: [], estimate: null };
+    if (box.basalt) return basaltPick(p, out, box);
     const vllmUp = !!(box.vllm && box.vllm.supported && box.vllm.installed);
 
     // vLLM, where it is set up and this GPU is one the capacity page knows for a group.
@@ -304,6 +340,10 @@ function pluginReason(p, engine) {
 
 const picksFor = (box) => IDS.map((id) => pickFor(id, box));
 
+// Whether a pick is refused because an external server holds the farm: one the farm does not run (its model, window
+// and seats are its own), now or by the file while a fallback serves. A Basalt farm's pick keeps the engine: not refused.
+const refusedOnExternal = (pick, serving, fileExternal) => pick.engine !== 'external' && (serving === 'external' || !!fileExternal);
+
 // What the farm is set to now, from the config FILE parsed (memory can hold a fallback's engine): the engine, its
 // model, context, people at once and (vLLM) memory, and each plugin. The same shape as pickSettings.
 function settingsOf(config) {
@@ -369,4 +409,4 @@ function statusOf(stored, cur, picks, label) {
     return { id, label: (PRESETS.find((x) => x.id === id) || {}).label, recorded: !!(stored && stored.id === id), changed };
 }
 
-module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
+module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, BASALT, refusedOnExternal, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };

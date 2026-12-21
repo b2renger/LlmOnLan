@@ -1186,6 +1186,13 @@ can run:
   Ollama's default model with Automatic context and its 2 at once, except **LOL Vibe**, which serves a proven model when
   llama.cpp's or Ollama's is one, else llama.cpp's model (Qwen3.8 27B UD-IQ2_S by default) when llama.cpp can run here,
   and says that no proven model is available. A box that could run vLLM says what it would give.
+- **On a farm that runs Basalt** (*on `main`, not released yet*): the engine, its model, its seats and its window
+  stay as they are, and a preset switches the plugins only. One setting serves every use there: on an RTX PRO 6000,
+  48 people passed the class rule at 64k and at 524,288 tokens a person alike. The reasons quote what was measured
+  on this GPU with this model (`src/capacity/basalt.json`, from RESULTS), or say that nothing was; no estimate is
+  made. **LOL Vibe keeps document reading on** there (its seats were measured with the plugins' memory kept free),
+  so on Basalt it turns on what Balanced and Documents do; **Computer** turns every plugin on. Nothing restarts. A
+  server the farm does not run is still refused. Basalt's seats and window are not set from the panel yet.
 - **Document search is never switched** by a preset: a laptop whose data folder uses it would fail every upload.
 - **Review…** is a dry run: why each pick, exactly what changes (engine, model, context, people at once, memory, each
   plugin, with what a first start installs), what restarts and for how long, and what must be downloaded first

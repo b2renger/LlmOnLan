@@ -413,4 +413,4 @@ function buildSnapshot(config, health = {}, callerIp = null) {
     };
 }
 
-module.exports = { buildSnapshot, backendInfo, ggufName, servedModels, gateNames, PKG_VERSION, farmVersion };
+module.exports = { buildSnapshot, backendInfo, ggufName, externalLabel, servedModels, gateNames, PKG_VERSION, farmVersion };

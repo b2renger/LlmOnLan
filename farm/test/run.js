@@ -9087,6 +9087,69 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     assert.ok(PR.pickFor('computer', { ...nv, ollama: { ...nv.ollama, vision: false } }).reasons.includes('gemma4:12b on Ollama: one model for chat and for reading scanned pages and pictures.'));
 });
 
+test('presets: on a farm that runs Basalt a preset keeps the engine, its model, seats and window, and switches the plugins; its reasons quote what was measured on this GPU (CAPACITY_BASALT_PLAN step 1)', async () => {
+    const PRO = 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition';
+    const basalt = { alias: 'assistant', label: 'Qwen4-35B-A3B-MXFP8', context: 524288, people: 48 };
+    const box = prBox(PRO, 96, {}, { basalt });
+    const picks = PR.picksFor(box);
+    for (const p of picks) {
+        assert.deepEqual([p.engine, p.engineLabel, p.model, p.modelLabel, p.context, p.people, p.memory], ['external', 'Basalt', 'assistant', 'Qwen4-35B-A3B-MXFP8', null, null, null], p.id);
+        assert.deepEqual(p.shown, { context: 524288, people: 48 }, 'what the card shows: the farm\'s own window and seats');
+        assert.deepEqual(p.needs, []);
+        assert.equal(p.estimate, null, 'measured or nothing: never an estimate');
+        assert.ok(p.reasons[0].startsWith('Qwen4-35B-A3B-MXFP8 on Basalt stays as it is, 512k each for 48 people at once: one setting serves every preset here'), p.reasons[0]);
+        assert.ok(p.reasons[1].startsWith('Measured on this GPU (2026-12-16 to 2026-12-20): 48 people at once passed the class rule through the farm'), p.reasons[1]);
+    }
+    const by = Object.fromEntries(picks.map((p) => [p.id, p]));
+    const on = (p) => PR.PLUGINS.filter((k) => p.plugins[k]);
+    assert.deepEqual(on(by.balanced), ['websearch', 'ocr']);
+    assert.deepEqual(on(by.rag), ['websearch', 'ocr']);
+    assert.deepEqual(on(by.vibe), ['websearch', 'ocr'], 'LOL Vibe keeps document reading on a Basalt farm');
+    assert.deepEqual(on(by.computer), PR.PLUGINS);
+    assert.ok(by.rag.reasons.some((r) => r.includes('a 492,000-token document is read in 21 s')));
+    assert.ok(by.vibe.reasons.some((r) => r.startsWith('Proven with the IDE\'s coding agent (43/45')), 'the proof follows the pack\'s name');
+    assert.ok(by.vibe.reasons.some((r) => r.includes('so document reading stays')));
+    assert.ok(by.computer.reasons.some((r) => r.includes('46 of 48 Blender requests')));
+    // A DGX Spark has its own row, and says so where a use was not measured there.
+    const spark = PR.picksFor(prBox('NVIDIA GB10', 120, {}, { basalt: { alias: 'assistant', label: 'Qwen4-35B-A3B-NVFP4', context: 524288, people: 8 } }));
+    assert.ok(spark[0].reasons[1].includes('8 people passed the class rule from a cold start and 16 once under way'), spark[0].reasons[1]);
+    assert.ok(spark.find((p) => p.id === 'rag').reasons.includes('This use was not measured on this GPU.'));
+    // A GPU or a model with no row gets no figure.
+    const none = 'Basalt was not measured on this GPU with this model: no figure is given.';
+    assert.ok(PR.pickFor('balanced', prBox('NVIDIA GeForce RTX 5090', 32, {}, { basalt })).reasons.includes(none));
+    assert.ok(PR.pickFor('balanced', prBox(PRO, 96, {}, { basalt: { ...basalt, label: 'Some-Other-Model-NVFP4' } })).reasons.includes(none));
+    // The data: every row names a box and a model the capacity page knows, and says something of the people.
+    const CAT = require('../src/capacity/catalog.json');
+    for (const r of PR.BASALT.rows) {
+        assert.ok(CAT.hardware.some((h) => h.id === r.box) && CAT.models.some((m) => m.id === r.model), `${r.box} ${r.model}`);
+        assert.ok(r.says && typeof r.says.people === 'string' && r.measured && r.source, r.box);
+    }
+    // The dry run and Apply: plugins, and no engine control.
+    const cur = { engine: 'external', model: 'assistant', context: null, people: null, memory: null, plugins: { websearch: true, ocr: true, tts: false, classify: false, stt: false, bus: false } };
+    const rig = presetRig({ engine: 'external', cur, box });
+    const dry = await rig.ops.dryRun('computer');
+    assert.deepEqual(dry.changes, ['Voice (Kokoro): off → on', 'Classify (Laya): off → on', 'Speech to text: off → on', 'Message bus: off → on']);
+    assert.deepEqual([dry.restart, dry.refusal, dry.estimate], ['Nothing restarts.', null, null]);
+    const same = await rig.ops.dryRun('vibe');
+    assert.deepEqual([same.changes, same.restart], [[], 'Nothing to change: the farm is already set up this way.'], 'LOL Vibe on Basalt is Balanced\'s plugins');
+    const a = await rig.ops.apply('computer');
+    assert.ok(a.ok && a.started, JSON.stringify(a));
+    const j = await rig.done();
+    assert.ok(j.ok, j.error);
+    assert.deepEqual(rig.calls, [['plugin', 'tts', true], ['plugin', 'classify', true], ['plugin', 'stt', true], ['plugin', 'bus', true], ['record', 'computer']], 'no engine control is touched');
+    assert.equal(j.message, 'The Computer preset is applied: Voice (Kokoro) on · Classify (Laya) on · Speech to text on · Message bus on.');
+    // The refusal stays for a server the farm does not run.
+    const own = PR.pickFor('balanced', PR_BOX.pro6000());
+    assert.equal(PR.refusedOnExternal(by.balanced, 'external', true), false, 'Basalt: the pick keeps the engine');
+    assert.equal(PR.refusedOnExternal(own, 'external', true), true, 'an operator\'s own server serves');
+    assert.equal(PR.refusedOnExternal(own, 'ollama', true), true, 'the file names one while a fallback serves');
+    assert.equal(PR.refusedOnExternal(own, 'vllm', false), false);
+    // The card's line names Basalt, the farm's window and its seats.
+    const html = loadPanel()(adminState({ presets: { status: { id: 'balanced', label: 'Balanced', recorded: false, changed: [] }, gpu: PRO, vllmUnchecked: false,
+        presets: [{ id: 'balanced', label: 'Balanced', what: 'The farm as it ships.', engine: 'Basalt', model: 'Qwen4-35B-A3B-MXFP8', context: 524288, people: 48, estimate: null, needs: [] }] } }));
+    assert.ok(html.includes('Basalt · Qwen4-35B-A3B-MXFP8 · 512k each · 48 at once'), 'the line a person reads');
+});
+
 test('presets: proof is for the model and nothing else — its quantizations, formats and drafters, never a fine-tune (PROVEN_NAMES_PLAN)', () => {
     const SC = require('../src/capacity/scenarios.js');
     const CAT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'capacity', 'catalog.json'), 'utf8'));
@@ -9225,7 +9288,7 @@ function presetRig({ engine = 'ollama', cur = null, box = PR_BOX.pro6000(), fail
     const ops = upMod.makePresets({
         config, jobs,
         gather: async () => box,
-        now: () => ({ cur: curNow, ollamaPeople: 2 }), label: (m) => m, engineNow: () => (config.vllm.enabled ? 'vllm' : 'ollama'),
+        now: () => ({ cur: curNow, ollamaPeople: 2 }), label: (m) => m, engineNow: () => (engine === 'external' ? 'external' : config.vllm.enabled ? 'vllm' : 'ollama'),
         refusal: () => null,
         setBackend: async (e, inJob) => { calls.push(['switch', e, typeof inJob === 'function', ['ocr', 'stt'].map((k) => config[k].enabled)]); return failSwitch ? { ok: false, error: 'It did not start.' } : { ok: true, message: 'ok' }; },
         applyFarmSettings: async (body, inJob) => { calls.push(['apply', body, typeof inJob === 'function']); return { ok: true, message: 'Applied.' }; },

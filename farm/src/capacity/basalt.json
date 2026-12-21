@@ -1,0 +1,42 @@
+{
+  "about": "Basalt as measured: one row for a box and a model. presets.js quotes a row in a Basalt farm's reasons; the capacity page will list them (docs/plans/CAPACITY_BASALT_PLAN.md step 2). No estimate is made from these rows: the estimator models vLLM's batching, not Basalt's.",
+  "rule": "People pass when the first word comes within 5 s for 95 % of them and 90 % of answers are written at 15 tokens a second or more.",
+  "rows": [
+    {
+      "box": "rtx-pro-6000-ws",
+      "model": "qwen4-35b-a3b",
+      "pack": "MXFP8",
+      "farm": 48,
+      "cold": 16,
+      "underWay": 64,
+      "aloneTps": 435,
+      "measured": "2026-12-16 to 2026-12-20",
+      "source": "docs/spike/RESULTS.md: Basalt on the RTX PRO 6000; Basalt at 524,288 tokens; Basalt started the way the live farm would boot on it; The coding lab",
+      "says": {
+        "people": "48 people at once passed the class rule through the farm, at 64k and at 524,288 tokens a person alike, with the plugins' 20 GB kept free; 32 at once get 49 tokens a second each",
+        "balanced": "it passed the gate's 28 checks, reads pictures and calls tools",
+        "rag": "a 492,000-token document is read in 21 s and a second question on it answers in 0.2 s; while one person's new long document is read, the others' first word waits 12 to 15 s",
+        "vibe": "45 of 45 on the coding agent's five tasks and 20 of 21 design tasks, 8 s a task; on two-file projects it is weaker (1 of 6 by the agent)",
+        "computer": "46 of 48 Blender requests done through tool calls, 2.3 s each; not measured with voice and speech to text loaded beside it"
+      }
+    },
+    {
+      "box": "dgx-spark",
+      "model": "qwen4-35b-a3b",
+      "pack": "NVFP4",
+      "farm": null,
+      "cold": 8,
+      "underWay": 16,
+      "aloneTps": 105,
+      "measured": "2026-12-19 to 2026-12-20",
+      "source": "docs/spike/RESULTS.md: The coding lab",
+      "says": {
+        "people": "8 people passed the class rule from a cold start and 16 once under way (20 tokens a second each), the engine reached directly with 16 seats and a window of 262,144 tokens; not measured through a farm's gate here",
+        "balanced": "it passed 27 and 28 of the gate's 28 checks",
+        "rag": null,
+        "vibe": "42 of 45 on the coding agent's five tasks, 23 s a task, and 21 of 21 design tasks",
+        "computer": "32 of 32 Blender requests done through tool calls, 7.6 s each"
+      }
+    }
+  ]
+}

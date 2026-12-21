@@ -23,7 +23,7 @@ const {
     writeLitellmConfig, buildLitellmConfig, servedEntries, ollamaServes, defaultModelEntry,
     carryNameAcross, applyNamePlan, engineFallback, engineOf, noteCapabilities, modelSupportsVision,
 } = require('../litellm');
-const { buildSnapshot, backendInfo, ggufName, gateNames } = require('../snapshot');
+const { buildSnapshot, backendInfo, ggufName, externalLabel, gateNames } = require('../snapshot');
 const { patchSection, patchConfigFile, readRawConfig, takeOverFile, undoTakeOverFile } = require('../configFile');
 const { detectHardware, gpuLiveStats, gpuFreeGb, untilSteady } = require('../systemInfo');
 const perfMod = require('../perf');
@@ -4369,6 +4369,13 @@ async function run(args) {
             ollama: { model: def ? def.id : null, installed: ollamaNames && def ? ollamaNames.some((n) => norm(n) === norm(def.id)) : null, names: ollamaNames,
                 vision: def ? modelSupportsVision(def) : null },
             plugins: Object.fromEntries(presetsMod.PLUGINS.map((k) => [k, { installed: svcById[k].installed(config) }])),
+            // A farm that runs Basalt and serves it now (CAPACITY_BASALT_PLAN step 1): a preset keeps the engine and its
+            // settings, and switches the plugins. Its model by its pack's name ("… · Basalt" is the engine's, said apart).
+            basalt: (() => {
+                const x = (fileConfig() || config).external;
+                if (!x.enabled || !x.basalt || engineOf(config) !== 'external') return null;
+                return { alias: x.alias, label: externalLabel(x).replace(/ · Basalt$/, ''), context: x.contextLength, people: x.parallel };
+            })(),
         };
     }
     function presetNow() {
@@ -4394,7 +4401,8 @@ async function run(args) {
             // A GPU the capacity page knows, with vLLM possible here but never checked: a Review checks it first.
             vllmUnchecked: box.vllm.supported && !box.vllm.checked && !!presetsMod.boxOf(box.host),
             presets: picks.map((p) => ({
-                id: p.id, label: p.label, what: p.what, engine: p.engine, model: p.modelLabel, context: p.context, people: p.people,
+                id: p.id, label: p.label, what: p.what, engine: p.engineLabel || p.engine, model: p.modelLabel,
+                context: p.shown ? p.shown.context : p.context, people: p.shown ? p.shown.people : p.people,
                 estimate: p.estimate, needs: p.needs.map((n) => n.text),
             })),
         };
@@ -4488,7 +4496,8 @@ async function run(args) {
         },
         now: presetNow, label: modelLabelOf, engineNow: () => engineOf(config),
         refusal: (pick) => {
-            if (engineOf(config) === 'external' || (fileConfig() || config).external.enabled) return externalRefusal().error;
+            // A server the farm does not run: refused. Basalt, which it runs: the pick keeps the engine (presets.js).
+            if (presetsMod.refusedOnExternal(pick, engineOf(config), (fileConfig() || config).external.enabled)) return externalRefusal().error;
             if (pick.engine === 'vllm') {
                 if (wslMoving) return 'WSL\'s Linux disk is moving: wait for it to finish.';
                 const d = jobs.downloading();
@@ -4719,6 +4728,7 @@ function makePresets(ctx) {
     // (one start); a switch that fails puts them back. The same engine: the one Apply, with its own restart rules.
     async function engineStep(p, progress) {
         const { pick, cur, reserves } = p;
+        if (pick.engine === 'external') return { ok: true, said: null };   // a Basalt farm: the engine and its settings stay
         if (ctx.engineNow() !== pick.engine) {
             const prep = ctx.prepareEngine(pick);
             if (!prep.ok) return prep;

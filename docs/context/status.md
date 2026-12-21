@@ -13,6 +13,13 @@
 > the listener run for real, four machines in 8 s. **Not tested:** inside a running farm (a scratch farm at night),
 > the panel's row on a real farm, a machine added by its address on the other subnet.
 >
+> **On `main`, not released (2026-12-21, by day): a preset applies on a Basalt farm**
+> ([CAPACITY_BASALT_PLAN](../plans/CAPACITY_BASALT_PLAN.md) step 1): the engine, its model, seats and window kept,
+> the plugins switched, the reasons from what was measured on that GPU (`farm/src/capacity/basalt.json`).
+> **Tested:** the farm's suite, 345 on both Nodes (the picks for a PRO 6000 and a Spark on Basalt, the dry run,
+> Apply through stubbed controls: plugins only; the refusal for an operator's own server; the card's line).
+> **Not tested:** Review and Apply pressed in the panel of a farm really serving Basalt.
+>
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
 > `origin/main` = the last release: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm
