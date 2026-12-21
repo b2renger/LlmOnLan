@@ -9,12 +9,12 @@ the owner's tests, client 0.2.30+n39.2 and Farm app 0.0.67+n40.*
 Open WebUI, what environment it gives it, what reaches its API), with the last review's leftover, a person's first
 screens in LOL Vibe, walked on the packed test build.*
 
-**In numbers:** 0 high, 5 medium, 8 low, 3 questions. Of the medium ones, two are in the work since the last
+**In numbers:** 0 high, 5 medium, 9 low, 3 questions. Of the medium ones, two are in the work since the last
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
-small step and L6, in two new test builds. **Left:** M5 and L5 (a tested patch each, off `main` until the tags), M3's second step (a plan is written), M4, L7
-and L8.
+small step and L6, in two new test builds. **Left:** M5 and L5 (a tested patch each, off `main` until the tags), M3's second step (a plan is written), M4, L7,
+L8 and L9.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
 summarised). The findings below were not read by a second model; each carries its own proof.
@@ -29,7 +29,10 @@ summarised). The findings below were not read by a second model; each carries it
   passed three times (02:33–02:39).
 - **Not run:** `e2e.js` (it cannot run on this computer); the Mac and Linux clients.
 - **k25 was not reproduced** on purpose: alone four times and with its group three times, under 24 to 28 busy
-  processes on this 32-thread computer, it passed each time (3.03 %). Load alone is not its trigger.
+  processes on this 32-thread computer, it passed each time (3.03 %). Load alone is not its trigger. **That hunt
+  cost more than it found: the farm people use went down during it** (about 04:28 to 04:39, 0 clients; the Farm
+  app reopened by the session; the cause not established, the farm's own log lost at the reopening: DEVLOG and the
+  session's summary). No load test belongs on a computer that serves people.
 
 ## Findings, by severity
 
@@ -230,6 +233,17 @@ a `<file>.sha256` beside each of the two archives (one more line in two steps of
 compared before `tar`; a release without one (the older ones) installs as today. It changes the release pipeline:
 to try on a tag the owner cuts.
 
+**L9 · `shell/renderer/chat/ui/project-panel.mjs` (`paintFiles`, its list) · the Project panel's Files menu does not
+show what the Preview copied into the project · older than this review's scope (v0.2.29) · the human test corrected,
+the list filed.** A person's first project on the packed test build, on a real farm (04:33: *make a three.js page
+with a rotating cube*, the panel's own example): the agent wrote `index.html` in 8 s, the Preview drew the cube, and
+the folder then held `vendor/three/` (nine files, copied by the client when the page first asked for them).
+**Files ▾** listed `index.html` alone, and still did after **Reload** and after a look at **Code**; closed and
+opened again, the panel listed all ten (`window.lol.projects.listFiles` returned ten throughout). HUMAN_TESTS T13
+step 1 told the owner *Files ▾ now lists vendor/three/*: it now says when it does. *Fix proposed:* list the files
+again when the Preview's page has loaded (the panel already does after a reply); one line and a harness check,
+with the next client batch.
+
 **A correction of 2026-12-20's own finding** (no severity: the pin is 0.14.0): the released client does not stay
 on *Finishing sign-in* for ever under Open WebUI 0.14.2 and later. Its gate gives up after four waits
 (`app.js:554`), each written as 20 s and each lasting minutes, because its 80 timers run inside the hidden page,
@@ -288,6 +302,11 @@ detach under `--keep` (the test script, this session).
   call into Open WebUI (`/health`; from its page, `GET /api/v1/auths/`, the settings read and the three settings
   writes), reads one `localStorage` key (`token`), touches no cookie and inserts no CSS.
 - **An Ollama farm does not fetch a web address a request names** (above, M5).
+- **A first project in LOL Vibe** (the test build, a real farm, the coding agent's runtime as this checkout builds
+  it): the panel's own example request gave a page in 8 s, the Preview drew it with the client's own three.js (no
+  address outside the project in the page), **History** names the turn and shows its diff, **Changes** says *New
+  file: index.html*, the composer offers **Plan first** and **Keep going until done**, and the chat's reply says
+  what the page shows and how to change it. No *Try to fix the errors*. The one thing off is L9.
 - **First screens in LOL Vibe** (the test build): the empty chat's *press Project at the top* leads to a panel with
   *New project name*, **New project** and the list; **+** beside the message box offers *Add a picture to the
   message* and *… to the project's code*, as the panel's text says; **Plan first** is beside the message box; a new
@@ -335,5 +354,6 @@ detach under `--keep` (the test script, this session).
 - The farm panel's page by eye (its API only), the Farm app's wizard, the Computer's lessons (not this rotation).
 - Whether a laptop of a past class failed for M3's reason.
 
-**Left for the next review** (LOL Vibe and the IDE): the coding agent's own first run on a laptop (the 120 MB
-install, the first answer), which this walk stopped before; and the page check's messages as a person reads them.
+**Left for the next review** (LOL Vibe and the IDE): the coding agent's install on a laptop that has none (the
+120 MB download itself, not run here), a second and a third turn on the same project, and the page check's
+messages as a person reads them.

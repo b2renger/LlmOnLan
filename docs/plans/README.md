@@ -57,7 +57,7 @@ file stays the whole list.
 ## 1. Now
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
-   0 high, 5 medium, 8 low; review findings are work approved in advance). **Done the same night, in the test
+   0 high, 5 medium, 9 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
    Left, in this order: M5 and L5 (both patches ready, to apply after the tags), M3's step 2, L8. As filed:
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
@@ -98,6 +98,10 @@ file stays the whole list.
      `main`:** [the patch](../reviews/2026-12-21-n41.model-labels.patch) (both suites pass with it in a worktree;
      it applies beside M5's). After the tags. **S** on each side. Farm, client.
    - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
+   - **L9, the client: the Project panel's Files menu misses what the Preview copied** (three.js under
+     `vendor/three/`, until the panel is closed and opened again; seen on the test build, 2026-12-21). List the
+     files again when the Preview's page has loaded, with a harness check (k41 has the page). After the tags.
+     **S**. Client.
    - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
      with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,
      compared in `sidecarManager.ts` `installFrom` before `tar`; a release without one installs as today. It changes

@@ -31,6 +31,12 @@ its date, before anything else, and commits it. An unanswered question's default
     on Qwen3.6 at a third of the card, 81 GB at the most; the live farm never touched); four profiles the release
     check kept in the temp folder removed, each junction unlinked first. Not done without the owner: `privacy.md`
     (one stale line, proposed), anything about Open WebUI's login (a plan is asked for).
+  - **The same night, 04:38:06: the PRO 6000's Farm app reopened through Explorer** (the night rule of 2026-12-02:
+    start and stop only), after I found the farm people use down at 04:35:59. It had gone down at about 04:28,
+    during a load test of mine (28 busy processes for a flaky test); 0 clients; healthy again at 04:39:05 and equal
+    to the start's read at 04:41:50 (DEVLOG). **Left alone, for the owner:** an Ollama of the farm's own runtime,
+    left running by the instance that died (started 04:28:30), which the reopened farm uses and says it did not
+    start; I did not start it, so I did not stop it.
 - **2026-12-19, the chat (17:55–20:39), the coding lab.** In the owner's words:
   - 17:55: *"Try Unsloth's Nano GGUF on the A6000PRO with llama.cpp"*. 19:44: *"we could also benchmark and consider
     muse glimmer 1.5 especially for coding"*. 19:48: *"we want to bench glimmer against nano mistral, if nano mistral

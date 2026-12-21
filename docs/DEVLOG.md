@@ -9,6 +9,58 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (03:45–04:47) — Night n° 41, after the builds: two patches kept off `main`, a first project walked, and **the farm people use down for about ten minutes under a load test of mine**
+
+**The farm people use went down at about 04:28 and was back at 04:39. 0 clients before and after.** What is known:
+- 04:14:18: healthy, 50,162 MiB of the card (my read after stopping a scratch farm).
+- 04:26:5x to 04:28:36: to hunt the harness's flaky scenario k25 I ran 24, then 28, busy `node` processes on this
+  32-thread computer with the scenario and its group (seven runs, all passed), and ended them with the shell's
+  `kill` on their job numbers. **I did not read the live farm after that.**
+- 04:28:30: an Ollama of the live farm's own runtime shows this start time (it still runs; its recorded parent,
+  8860, is gone): the Farm app's supervisor was starting the farm's process again, as it does when that process
+  exits. The farm's folder last changed at 04:28 and Basalt's key file was not rewritten: the restarted farm never
+  reached Basalt.
+- 04:35:59: my next read of the card: 1.5 GB. No Farm app process, no answer on 41997, nothing on its ports but
+  that Ollama on 11434. No crash in Windows' Application log, no dump file.
+- 04:38:06: the Farm app reopened through Explorer, as a person opens it (the night rule of 2026-12-02). 04:39:05:
+  healthy. 04:41:50: its `/lol/self` equal to the 02:01 read field for field (112 fields, `ts` alone differs),
+  50,164 MiB, the tracer's vLLM back in WSL. 04:46: healthy, the five plugins, 0 clients, its gate lists its model.
+- **Down from about 04:28:30 to 04:39:05, about ten and a half minutes.**
+- **The cause is not established.** It coincides with the load test and with nothing else of mine. Two things I
+  suspected are cleared by experiments on processes of my own: `taskkill /T` does not take an orphan whose recorded
+  parent number was given again to its target (`treekill-probe.js`: the orphan, born before the target, stayed
+  alive), and Git Bash's `kill` does not touch a Windows process it did not start (*No such process*, the sleeper
+  alive). **The farm's own record is lost:** `%APPDATA%\LlmOnLan Farm\farm.log` is truncated at each start, and I
+  reopened the Farm app before copying it.
+- **One thing is not as before:** the reopened farm found that Ollama already running and says so in its log
+  (*"Ollama was ALREADY RUNNING on http://127.0.0.1:11434 — this farm did not start it"*); it uses it (document
+  reading is healthy) and will not stop it when the Farm app closes. I did not start that process and left it.
+- Between 04:28 and 04:35 I worked without knowing: a scratch farm (04:29–04:35), a release check and the
+  first-project walk ran beside a farm that was down.
+
+**Before that, after the summary's first commit:**
+- **Open WebUI 0.14.3 under the client, watched for seven minutes** (04:03–04:14, a scratch farm): the sign-in wait
+  does end, after its four rounds, each slowed by the hidden page's timers (eight 250 ms timers: 106 s); then a
+  working 0.14.3, a chat answered through its own API with the cookie alone (TOOL_UPDATES of the day).
+- **llama.cpp b13368 alone** (04:00, Qwen3.8 UD-IQ2_S with its projector, a scratch port): a picture named by
+  `127.0.0.1`, `localhost`, a private address or `file:` is refused; one inside the request answered.
+- **[SIDECAR_ENV_PLAN](plans/SIDECAR_ENV_PLAN.md)** (03:56): the released sidecar starts with nineteen inherited
+  names on Windows, and with `SystemRoot` alone (13 s and 12 s to ready, the farm's model listed).
+- **M5's patch, off `main`** (03:47–03:55, a scratch worktree): `NO_WEB_MEDIA` in every vLLM start, the adoption
+  check keeping a server that runs without it; the farm's suite passes, six tests fail with the tolerance taken
+  out; a scratch farm started from the patched code refused a web address and answered an inline picture. (That
+  worktree's farm installed the document reader's packages into scratch, 315 MB from PyPI: its `.extract` is a
+  tracked folder and could not be linked.)
+- **[MODEL_LABELS_PLAN](plans/MODEL_LABELS_PLAN.md) and its patch, off `main`** (04:17–04:27): `/lol/self`'s models
+  say `catalog` and `plain`; LOL Vibe's rows by that id; farm suite and `test:chat` 2,100/0/1 in the worktree, the
+  IDE scenarios 9 of 9; it applies beside M5's.
+- **A first project on the packed test build** (04:31–04:35, a scratch farm, the checkout's coding-agent runtime;
+  the release check passed once more first, `--keep` holding): the panel's own example gave a three.js page in
+  8 s, drawn by the Preview with the client's own library. **Found:** the panel's Files menu lists `index.html`
+  alone until the panel is closed and opened again (review L9; T13's step 1 corrected).
+- **The Farm app test build's packaged README** is one doc line behind the checkout (745 of 746 files equal by
+  hash): corrected in HUMAN_TESTS, the summary and the entry below.
+
 ## 2026-12-21 (02:00–03:44) — Night n° 41: the review owed since n° 40, then its small findings fixed and both test builds made again
 
 **The review** ([SESSION_REVIEW_2026-12-21](reviews/SESSION_REVIEW_2026-12-21.md): 0 high, 5 medium, 7 low; the client
