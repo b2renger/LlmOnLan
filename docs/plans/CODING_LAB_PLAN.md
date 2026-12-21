@@ -118,3 +118,9 @@ Cascade-3-30B-A3B (2026-12-18), a coding model of Glimmer's size
 under the watch's rule (a new model worth it is measured within days): the lab's tiers on llama.cpp, once a GGUF
 from Unsloth or bartowski exists. Not on vLLM without the owner (it runs the repository's code), and not a model a
 farm lists (its card has no word on pictures).
+
+**Set aside by the owner (2026-12-21, 11:06, the chat):** *"for me it has no vision module, and nvidia will release
+nemotron4 soon I think"*. Checked the same hour in the repository itself: its `config.json` has no vision part
+(`NemotronHForCausalLM`, no key naming pictures) and it ships no image processor file, so it reads text only. It is
+**not run on the lab's tiers**, with or without a GGUF; what is watched in its place is Nemotron 4
+([TOOL_UPDATES](../research/TOOL_UPDATES_2026-12-21.md)).

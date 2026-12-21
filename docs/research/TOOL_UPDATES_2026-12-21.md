@@ -18,6 +18,41 @@ Nothing in a release. Seen:
   it is not run on the lab's tiers yet (CODING_LAB_PLAN).
 - **Unsloth** touched `Muse-Glimmer-1.5-30B-GGUF` on 2026-12-21 (its newest upload; what changed was not read).
 
+## The owner on Cascade 3, and Nemotron 4 (looked at 11:10)
+
+The owner, in the chat at 11:06, on the line that the watch had found Cascade 3 and not measured it: *"for me it has
+no vision module, and nvidia will release nemotron4 soon I think"*. Both read at the source:
+
+- **Cascade 3 reads text only: confirmed in its own files** (`nvidia/Nemotron-Labs-Cascade-3-30B-A3B`, Hugging Face's
+  API and the repository's `config.json`): architecture `NemotronHForCausalLM`, model type `nemotron_h`,
+  `pipeline_tag` `text-generation`; no key of `config.json` names a picture, vision or audio; its 31 files hold no
+  `preprocessor_config.json` and no processor (the one picture is the card's results figure). Yesterday's note said
+  only that *the card has no word on pictures*: this is the stronger fact, and the one to read first next time.
+  Still no GGUF from Unsloth or bartowski (bartowski's one hit is Cascade 2). **It leaves the queue: not downloaded,
+  not run on the lab's tiers** ([DECISIONS](../sessions/DECISIONS.md), [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md)).
+- **Nemotron 4 is announced, and has no weights yet.** NVIDIA's newsroom page (1 December 2026, GTC Washington,
+  D.C.), read through a fetch tool that returns extracts, so the words below are close to the page and not checked
+  letter for letter: *"NVIDIA Nemotron 4 is a family of open, frontier multimodal models built for long-running
+  coding and knowledge work agents"*; *"Nemotron 4 Super will be the first to debut … coming in early 2027"*,
+  *"followed by Ultra and Lightning"*. The page gives **no size, no licence, no hardware and no engine, and does not
+  say which inputs "multimodal" covers** (pictures are likely and not stated).
+- **Its sizes, from news outlets only** (a search's summary of them; their pages were not read here, one refused the
+  fetch): Super 422 B parameters with 24 B active, Ultra about 2 T with about 100 B active, Lightning *"cost-efficient
+  high-volume"* with no size. **Not checked.** If they hold, Super at 4 bits a weight is about 211 GB by arithmetic:
+  the class of the DeepSeek pack kept on `F:` (260 GB), not of the one 96 GB card a class is served from; Lightning,
+  whose size nobody gives, is the one that could serve a farm.
+- **On the Hub (11:07):** none of nvidia's 40 newest uploads is a Nemotron 4; its newest Nemotron repository by
+  creation is Cascade 3 (12-18), before it Nemotron 3.5 Bolt E2B (11-18). **A trap for the watch:** a search for
+  `Nemotron-4` finds `nvidia/Nemotron-4-340B-Instruct`, `-Base` and `-Reward`, created 2024-06-13 (touched
+  2026-12-02): the old family that carries the number. The new one is told by its creation date and by the listing
+  of nvidia's own uploads, which the daily check already reads.
+
+Sources: [the repository](https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B) and
+`https://huggingface.co/api/models?author=nvidia&sort=lastModified&direction=-1`;
+[NVIDIA's announcement](https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries);
+for the sizes, [Constellation Research](https://www.constellationr.com/insights/news/nvidia-launches-nemotron-4-family)
+and [The New Stack](https://thenewstack.io/nvidia-nemotron-4-models/) as a search summarised them.
+
 ## Two facts read for the review (SESSION_REVIEW_2026-12-21), kept here with their sources
 
 - **vLLM has `--allowed-media-domains`** (its own help, 0.33.0, read in the trial root: *"If set, only media URLs that

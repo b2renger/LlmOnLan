@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-21, the chat (11:06), Cascade 3 and Nemotron 4.** On the line that the watch had found NVIDIA's
+  Nemotron-Labs Cascade 3 (a coder of Glimmer's size) and had not measured it: *"for me it has no vision module, and
+  nvidia will release nemotron4 soon I think"*. The session's reading, the owner's to overturn: **Cascade 3 is set
+  aside**, for the lab's coder seat as for a farm's list: not downloaded, not run on the lab's tiers, with or without
+  a GGUF. **A model that takes no pictures is not queued for a measurement** (the rule of 2026-12-18, applied to the
+  watch: one line that it exists and is blind, nothing planned). **At NVIDIA the watch looks for Nemotron 4**
+  (announced 2026-12-01, Super first in early 2027, no weights on the Hub this day). Checked the same hour: Cascade
+  3's own files have no vision part ([TOOL_UPDATES](../research/TOOL_UPDATES_2026-12-21.md)).
 - **2026-12-21, default taken (02:00), the five questions of 2026-12-20 13:16 (n° 40's), no answer:**
   - (1) The release: **no tag**. Client v0.2.31 (the test build 0.2.30+n39.2) and farm-v0.0.68 (0.0.67+n40) wait on
     `main` for HUMAN_TESTS T13 part C, T14 part D and the owner's go.

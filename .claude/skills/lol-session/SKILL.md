@@ -77,6 +77,12 @@ The objective is one of these kinds of work; stay on it until its *Done when* ho
     (`https://huggingface.co/api/models?author=<org>&sort=lastModified&direction=-1` for nvidia, RadixArk, unsloth,
     Qwen, mistralai, deepseek-ai): a search by a model's name cannot find a model nobody has named yet, and it missed
     NVIDIA's Nemotron-Labs Cascade 3 for two days (2026-12-20).
+  - **A model that takes no pictures is not a candidate** (owner, 2026-12-18, and 2026-12-21 on Cascade 3: *"for me
+    it has no vision module"*): before a model is written up, read its repository's `config.json` and file list for
+    a vision part, not only its card. A blind one gets one line (it exists, it is blind) and no queue item.
+  - **NVIDIA's Nemotron 4** (owner, 2026-12-21: *"nvidia will release nemotron4 soon I think"*; announced
+    2026-12-01, Super first in early 2027, then Ultra and Lightning): its first weights, their sizes, and whether they
+    take pictures. `nvidia/Nemotron-4-340B-*` on the Hub are the 2024 family: judge by the creation date.
   - "What merged" comes from `gh api repos/<o>/<r>/pulls?state=closed&sort=updated`, filtered on `merged_at`, never
     `gh search prs`, which missed six Qwen4Exp merges (2026-12-16).
   - A new model worth it is measured within days on Ollama or llama.cpp with Unsloth's GGUF (QWEN4_RECIPES_PLAN
