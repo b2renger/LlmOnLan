@@ -1411,6 +1411,7 @@ async function run(args) {
         child.stdout.on('data', tap);
         child.stderr.on('data', tap);
         let exited = false;
+        let served = false;   // it became ready: an exit after that is Basalt stopping by itself
         child.on('error', () => { exited = true; });
         child.on('exit', (code) => {
             exited = true;
@@ -1418,6 +1419,7 @@ async function run(args) {
             basaltChild = null;
             basaltMod.removeKeyFile(BASALT_KEY_FILE);
             log.err(`Basalt exited (code ${code}).`);
+            if (served) onBasaltDown(code);
         });
         basaltChild = child;
         ex.baseUrl = basaltMod.baseUrlOf(b);
@@ -1430,8 +1432,32 @@ async function run(args) {
             await stopBasalt();
             return { ok: false, message: `Basalt did not become ready${why ? `: ${why}` : ''}.` };
         }
+        served = true;
         log.ok(`Basalt serves ${pathMod.basename(b.pack)} on 127.0.0.1:${b.port}. ${basaltMod.blackwellNote(hw.gpu, hw.computeCap)}`);
         return { ok: true };
+    }
+    // Basalt stopped by itself while it served (the owner's yes of 2026-12-21, review question 2: "as for vLLM"): the
+    // farm starts it again, once; a second stop within 5 minutes leaves it down, and the farm says so (Serve with Basalt
+    // in the panel starts it). A `lol down` from another shell is not a crash (downAsked, as for vLLM). In serialize, so
+    // a job running meanwhile (a switch, an Apply) goes first and decides. Its restart key is new: the proxy learns it.
+    let basaltLastRestart = 0;
+    function onBasaltDown(code) {
+        if (stopping || engineOf(config) !== 'external' || !config.external.basalt) return;
+        if (downAsked()) return;
+        if (Date.now() - basaltLastRestart < 5 * 60 * 1000) {
+            log.err('Basalt stopped by itself twice in 5 minutes: it is not started again. Serve with Basalt in the panel starts it; the farm log above says why it stopped.');
+            return;
+        }
+        log.warn(`Basalt stopped by itself (code ${code}): the farm starts it again.`);
+        basaltLastRestart = Date.now();
+        serialize(async () => {
+            if (stopping || basaltChild || engineOf(config) !== 'external' || !config.external.basalt) return;   // handled meanwhile
+            const r = await startBasalt();
+            if (!r.ok) { log.err(`Basalt did not start again: ${r.message}`); return; }
+            if (!(await restartProxy())) log.err('Basalt started again, but the proxy did not come back.');
+            else log.ok('Basalt serves again.');
+            if (beacon) beacon.kick();
+        }).catch((e) => log.err(`Basalt's restart failed: ${(e && e.message) || e}`));
     }
     async function stopBasalt() {
         const child = basaltChild;
@@ -1467,6 +1493,113 @@ async function run(args) {
             if (beacon) beacon.kick();
             return { ok: true, message: `Basalt is set up (${pathMod.basename(block.basalt.pack)})${warn || ''}: press Serve with Basalt to start it.` };
         });
+    }
+
+    // Basalt's models and settings from the panel (BASALT_SETTINGS_PLAN, approved 2026-12-21; the owner the same day:
+    // "In basalt we need to be able to have button to switch models"). The library is capacity/basalt.json's `models`:
+    // a model's pack downloads beside the one Basalt serves (the download slot: the farm keeps serving), Serve switches
+    // to it with that model's own settings for this GPU, Update Basalt brings the release its newer models need, and
+    // Apply changes the window, the seats and pictures. Serve and Apply restart Basalt once (its pack loads: a minute
+    // or two), the gate answering "starting" meanwhile; settings that do not start are put back and started again.
+    const basaltModelsDir = () => pathMod.dirname(config.external.basalt.pack);
+    const basaltDeps = (progress) => ({
+        download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
+        freeBytes: storageMod.freeBytes, resolvePython, basalt: basaltMod, say: (t, pct) => progress(t, pct),
+    });
+    const sizeIs = (p, bytes) => { try { return fsMod.statSync(p).size === bytes; } catch { return false; } };
+    function basaltModelById(id) {
+        return basaltSetupMod.LIBRARY.find((m) => m.id === id && !m.hidden) || null;
+    }
+    // The panel's list: the library's models for this GPU, what each needs, and the one Basalt serves.
+    function basaltLibraryView() {
+        const b = config.external.basalt;
+        if (!b) return null;
+        const kind = basaltSetupMod.kindOf(hw);
+        const cur = basaltSetupMod.modelOfPack(b.pack);
+        return basaltSetupMod.LIBRARY.filter((m) => !m.hidden).map((m) => {
+            const pack = basaltSetupMod.modelPack(m, hw);
+            return {
+                id: m.id, name: m.name, maker: m.maker, licence: m.licence, pack: pack.label, gb: Math.round(pack.bytes / 1e9),
+                onDisk: sizeIs(pathMod.join(basaltModelsDir(), pack.file), pack.bytes),
+                current: !!(cur && cur.id === m.id), runs: basaltSetupMod.runsModel(b.root, m), minVersion: m.minVersion,
+                seats: m.engine.seats[kind], window: m.engine.window,
+                headline: m.recommend.headline, people: m.recommend.people[kind] || null, goodFor: m.recommend.goodFor, watch: m.recommend.watch,
+            };
+        });
+    }
+    // Stop Basalt if it serves, write the settings (memory and file), start it again with them and tell the proxy its
+    // new key; settings that do not start are put back (file too) and started again. Inside a job.
+    async function applyBasalt(patch, progress, said) {
+        const keys = Object.keys(patch);
+        const before = { ...config.external, basalt: { ...config.external.basalt } };
+        const save = (from) => persist('external', Object.fromEntries(keys.map((k) => [k, k === 'basalt' ? { ...from.basalt } : from[k]])));
+        const serving = engineOf(config) === 'external' && !!config.external.basalt;
+        if (serving) { progress('stopping Basalt', null); await stopBasalt(); }
+        Object.assign(config.external, patch, patch.basalt ? { basalt: { ...before.basalt, ...patch.basalt } } : {});
+        const warn = save(config.external);
+        if (!serving) { if (beacon) beacon.kick(); return { ok: true, message: `Saved${warn || ''}: Basalt starts with them when it serves (Serve with Basalt).` }; }
+        const r = await startBasalt(progress);
+        if (r.ok) {
+            progress('the proxy learns Basalt\'s new key', null);
+            const p = await restartProxy();
+            if (beacon) beacon.kick();
+            return p ? { ok: true, message: `${said}${warn || ''}.` } : { ok: false, error: `${said}, but the proxy did not come back: see the farm log.` };
+        }
+        Object.assign(config.external, before);
+        save(before);
+        progress('putting the previous settings back', null);
+        const back = await startBasalt(progress);
+        await restartProxy();
+        if (beacon) beacon.kick();
+        return { ok: false, error: `${r.message} The previous settings are back${back.ok ? ' and Basalt serves with them' : ', and Basalt did not start with them either: see the farm log'}.` };
+    }
+    function basaltDownloadModel(id) {
+        const b = config.external.basalt;
+        if (!b) return { ok: false, error: 'Basalt is not set up on this farm.' };
+        const m = basaltModelById(id);
+        if (!m) return { ok: false, error: 'Pick a model of the list.' };
+        const pack = basaltSetupMod.modelPack(m, hw);
+        if (sizeIs(pathMod.join(basaltModelsDir(), pack.file), pack.bytes)) return { ok: true, already: true, message: `${m.name} is already on this computer: press Serve.` };
+        return runDownload('basalt', `Downloading ${m.name} (${Math.round(pack.bytes / 1e9)} GB)`, async (progress) => {
+            await basaltSetupMod.ensurePack(pack, basaltModelsDir(), basaltDeps(progress));
+            return { ok: true, message: `${m.name} is downloaded and checked: press Serve to switch to it.` };
+        });
+    }
+    function basaltServeModel(id) {
+        const b = config.external.basalt;
+        if (!b) return { ok: false, error: 'Basalt is not set up on this farm.' };
+        const m = basaltModelById(id);
+        if (!m) return { ok: false, error: 'Pick a model of the list.' };
+        if (!basaltSetupMod.runsModel(b.root, m)) return { ok: false, error: `${m.name} needs Basalt ${m.minVersion} or later: press Update Basalt first.` };
+        const pack = basaltSetupMod.modelPack(m, hw);
+        const packPath = pathMod.join(basaltModelsDir(), pack.file);
+        if (!sizeIs(packPath, pack.bytes)) return { ok: false, error: `Download ${m.name} first.` };
+        const block = basaltSetupMod.modelBlock(m, hw, b.root, packPath, b.port);
+        block.basalt.cudaBin = b.cudaBin;
+        return runJob('engine', `Switching Basalt to ${m.name}`, (progress) => applyBasalt(block, progress, `Basalt serves ${m.name}`));
+    }
+    function basaltUpdate() {
+        const b = config.external.basalt;
+        if (!b) return { ok: false, error: 'Basalt is not set up on this farm.' };
+        const want = basaltSetupMod.versionOf(basaltSetupMod.VERSION);
+        if (basaltSetupMod.versionOf(b.root) === want) return { ok: true, already: true, message: `This farm already has Basalt ${want}.` };
+        if (!basaltSetupMod.assetFor()) return { ok: false, error: `Basalt has no build for this computer (${process.platform} ${process.arch}).` };
+        return runDownload('basalt', `Updating Basalt to ${basaltSetupMod.VERSION}`, async (progress) => {
+            const root = await basaltSetupMod.ensureRelease({ dir: pathMod.dirname(b.root) }, basaltDeps(progress));
+            config.external.basalt = { ...config.external.basalt, root };
+            const warn = persist('external', { basalt: { ...config.external.basalt } });
+            return { ok: true, message: `Basalt ${want} is ready${warn || ''}. It is used from Basalt's next start (Apply, or a model's Serve); the old folder is kept.` };
+        });
+    }
+    function basaltSettings(body) {
+        const b = config.external.basalt;
+        if (!b) return { ok: false, error: 'Basalt is not set up on this farm.' };
+        const r = basaltSetupMod.settingsPatch(body, config.external, basaltSetupMod.modelOfPack(b.pack));
+        if (r.error) return { ok: false, error: r.error };
+        if (r.same) return { ok: true, already: true, message: 'Nothing to change.' };
+        const { contextLength: ctx, parallel: seats, vision } = r.patch;
+        return runJob('engine', 'Applying Basalt\'s settings', (progress) => applyBasalt(r.patch, progress,
+            `Basalt restarted: ${Math.round(ctx / 1024)}k tokens each, ${seats} at once, pictures ${vision ? 'on' : 'off'}`));
     }
 
     // Before vLLM or llama.cpp starts, every model loaded on a local Ollama leaves the GPU (a switch from Ollama
@@ -2120,6 +2253,10 @@ async function run(args) {
         recommendClientPlugin: () => ({ ok: false, error: 'farm still starting' }),
         setBackend: async () => ({ ok: false, error: 'farm still starting' }),
         setupBasalt: () => ({ ok: false, error: 'farm still starting' }),
+        basaltDownloadModel: () => ({ ok: false, error: 'farm still starting' }),
+        basaltServeModel: () => ({ ok: false, error: 'farm still starting' }),
+        basaltUpdate: () => ({ ok: false, error: 'farm still starting' }),
+        basaltSettings: () => ({ ok: false, error: 'farm still starting' }),
         setLlamacppModel: async () => ({ ok: false, error: 'farm still starting' }),
         addLibraryModel: async () => ({ ok: false, error: 'farm still starting' }),
         removeLibraryModel: async () => ({ ok: false, error: 'farm still starting' }),
@@ -2698,9 +2835,15 @@ async function run(args) {
                 blackwell: basaltMod.isBlackwell(hw.computeCap),
                 only: basaltMod.BLACKWELL_ONLY,
                 gpu: basaltMod.gpuLine(hw.gpu, hw.computeCap),
-                // What it was set up with (the config only, phase 1): whether it reads pictures, and each person's window.
+                // What it serves with (the config): pictures, each person's window, people at once; the window's ceiling
+                // for this model; the library (BASALT_SETTINGS_PLAN, the model switch) and its release.
                 vision: !!config.external.vision,
                 contextLength: config.external.contextLength,
+                parallel: config.external.parallel,
+                maxWindow: (basaltSetupMod.modelOfPack(config.external.basalt.pack) || { engine: { maxWindow: 1048576 } }).engine.maxWindow,
+                visionAvailable: !!(basaltSetupMod.modelOfPack(config.external.basalt.pack) || { engine: { vision: true } }).engine.vision,
+                models: basaltLibraryView(),
+                release: { version: basaltSetupMod.versionOf(config.external.basalt.root), latest: basaltSetupMod.versionOf(basaltSetupMod.VERSION) },
             } : null,
             // BASALT_SPARK_PLAN: on a Blackwell farm with no Basalt yet (and no developer's external server), what Set up
             // Basalt would download and where; null otherwise, so the panel says nothing of Basalt there.
@@ -4614,6 +4757,10 @@ async function run(args) {
         // swap behind a download would hide it from the operator for minutes.
         setBackend,
         setupBasalt,
+        basaltDownloadModel,
+        basaltServeModel,
+        basaltUpdate,
+        basaltSettings,
         setLlamacppModel,
         addLibraryModel: (e) => busy() ? busyErr() : serialize(() => addLibraryModel(e)),
         removeLibraryModel: (id) => busy() ? busyErr() : serialize(() => removeLibraryModel(id)),

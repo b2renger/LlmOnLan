@@ -2876,6 +2876,70 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
     assert.ok(/function externalConfigured\(\) \{\n\s*const raw = readRawConfig\(configPath\);/.test(up), 'externalConfigured reads the config file, not a value from the start');
 });
 
+test('Basalt\'s models (the owner, 2026-12-21: a switch, recommendations per model): the library\'s pins and words, each model\'s settings for a card, the release it needs, the panel\'s Apply checked as it comes', () => {
+    const s = require('../src/basaltSetup');
+    const b = require('../src/basalt');
+    const { ConfigSchema } = require('../src/config');
+    const spark = { gpu: 'NVIDIA GB10', computeCap: '12.1', vramGb: 119, unified: true };
+    const pro = { gpu: 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition', computeCap: '12.0', vramGb: 96, unified: false };
+    const g5090 = { gpu: 'NVIDIA GeForce RTX 5090', computeCap: '12.0', vramGb: 32, unified: false };
+    // The library: every pack pinned (a 40-hex revision, a 64-hex sha256, a size), each model's words said, pictures on.
+    assert.deepEqual(s.LIBRARY.map((m) => [m.id, !!m.hidden]), [['qwen4-35b-a3b', false], ['muse-glimmer-1.5-30b', true], ['mistral-5-nano', false]],
+        'Glimmer hidden until the owner answers on its usage policy');
+    for (const m of s.LIBRARY) {
+        for (const p of m.packs) {
+            assert.ok(/^[0-9a-f]{40}$/.test(p.rev) && /^[0-9a-f]{64}$/.test(p.sha256) && p.bytes > 1e9 && /\.basalt$/.test(p.file) && /^jesdga\//.test(p.repo), `${m.id} ${p.id}`);
+            assert.ok(s.packUrl(p).startsWith(`https://huggingface.co/${p.repo}/resolve/${p.rev}/`), 'the pack at its pinned revision');
+        }
+        assert.ok(m.engine.vision, `${m.id}: the library lists only models whose pictures were confirmed`);
+        for (const k of ['headline', 'goodFor', 'watch']) assert.ok(typeof m.recommend[k] === 'string' && m.recommend[k].length > 20, `${m.id} ${k}`);
+        assert.ok(m.recommend.people.big && m.recommend.people.unified, `${m.id}: what it serves on a PRO 6000 and a Spark`);
+    }
+    const [qwen, glimmer, nano] = s.LIBRARY;
+    assert.equal(qwen.packs.find((p) => p.for === 'big').sha256, s.PACKS.mxfp8.sha256, 'the setup\'s 8-bit pack is the library\'s');
+    // Each model's settings for a card: its seats, its window, Qwen's presence penalty and n-gram table for Qwen4 only.
+    const q = s.modelBlock(qwen, pro, '/r', '/p/Q.basalt');
+    assert.deepEqual([q.parallel, q.contextLength, q.presencePenalty, q.vision, q.basalt.kv, q.basalt.pleIo], [48, 524288, 1.5, true, 'int8', 'ram']);
+    assert.deepEqual([s.modelBlock(qwen, spark, 'r', 'p').parallel, s.modelBlock(qwen, spark, 'r', 'p').basalt.pleIo], [16, 'direct'], 'a Spark: 16 seats, the table from disk');
+    const gl = s.modelBlock(glimmer, pro, '/r', '/p/G.basalt');
+    assert.deepEqual([gl.parallel, gl.contextLength, gl.presencePenalty, gl.basalt.kv, gl.basalt.pleIo], [48, 262144, null, 'int8', null], 'no presence penalty, no n-gram table');
+    const na = s.modelBlock(nano, pro, '/r', '/p/N.basalt');
+    assert.deepEqual([na.parallel, na.basalt.kv, na.basalt.pleIo, s.modelBlock(nano, spark, 'r', 'p').parallel], [32, null, null, 4], 'Nano: 32 seats on a PRO 6000, Basalt\'s own KV format');
+    assert.doesNotThrow(() => ConfigSchema.parse({ external: { enabled: true, ...na } }), 'a null KV format and no n-gram table pass the config\'s schema');
+    // basaltArgs: --kv and --ple-io only when the model has them.
+    const args = b.basaltArgs({ alias: 'assistant', parallel: 32, contextLength: 262144, vision: true, basalt: na.basalt }, 'k');
+    assert.ok(!args.includes('--kv') && !args.includes('--ple-io'), args.join(' '));
+    const qargs = b.basaltArgs({ alias: 'assistant', parallel: 48, contextLength: 524288, vision: true, basalt: q.basalt }, 'k');
+    assert.deepEqual([qargs[qargs.indexOf('--kv') + 1], qargs[qargs.indexOf('--ple-io') + 1]], ['int8', 'ram']);
+    // A model's pack for a card, and a pack's model.
+    assert.deepEqual([s.modelPack(qwen, pro).label, s.modelPack(qwen, spark).label, s.modelPack(qwen, g5090).label, s.modelPack(glimmer, spark).label], ['8-bit', '4-bit', '4-bit', '4-bit']);
+    assert.equal(s.modelOfPack('F:\\LlmOnLan\\basalt\\models\\Qwen4-35B-A3B-MXFP8.basalt').id, 'qwen4-35b-a3b');
+    assert.equal(s.modelOfPack('/home/x/.basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt').id, 'mistral-5-nano');
+    assert.equal(s.modelOfPack('/x/Other.basalt'), null);
+    // The release a model needs: v0.8.0 serves Qwen4, not Glimmer (0.10.0) nor Nano (0.9.0); v0.10.0 serves all.
+    assert.deepEqual([s.versionOf('F:\\LlmOnLan\\basalt\\basalt-v0.8.0-windows-x64'), s.versionOf('v0.10.0'), s.versionOf('/x/nothing')], ['0.8.0', '0.10.0', null]);
+    assert.deepEqual(s.LIBRARY.map((m) => s.runsModel('/x/basalt-v0.8.0-linux-arm64', m)), [true, false, false]);
+    assert.deepEqual(s.LIBRARY.map((m) => s.runsModel('/x/basalt-v0.10.0-linux-arm64', m)), [true, true, true]);
+    assert.equal(s.versionAtMost('0.9.0', '0.10.0'), true, 'compared as numbers, not text');
+    // The panel's Apply, checked as it comes: a number is a number, nothing converted.
+    const ex = { contextLength: 524288, parallel: 48, vision: true };
+    assert.deepEqual(s.settingsPatch({ contextLength: 1048576, parallel: 16, vision: true }, ex, qwen), { patch: { contextLength: 1048576, parallel: 16, vision: true } });
+    assert.deepEqual(s.settingsPatch({ contextLength: 524288, parallel: 48, vision: true }, ex, qwen), { same: true });
+    for (const bad of [null, 5, {}, { contextLength: '524288', parallel: 48, vision: true }, { contextLength: 500000, parallel: 48, vision: true },
+        { contextLength: 524288, parallel: 0, vision: true }, { contextLength: 524288, parallel: 65, vision: true }, { contextLength: 524288, parallel: 4.5, vision: true },
+        { contextLength: 524288, parallel: '8', vision: true }, { contextLength: 524288, parallel: 8, vision: 'true' }, { contextLength: { toString: 1 }, parallel: 8, vision: true }]) {
+        assert.ok(s.settingsPatch(bad, ex, qwen).error, JSON.stringify(bad));
+    }
+    assert.match(s.settingsPatch({ contextLength: 2097152, parallel: 8, vision: true }, ex, qwen).error, /64k to 1024k/);
+    // up.js: the routes, the controls, the restart after a stop by itself (once in 5 minutes, never after `lol down`).
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    const self = fs.readFileSync(path.join(__dirname, '..', 'src', 'selfServer.js'), 'utf8');
+    for (const r of ["'/lol/admin/basalt-model'", "'/lol/admin/basalt-update'", "'/lol/admin/basalt-settings'"]) assert.ok(self.includes(r), r);
+    assert.ok(/if \(served\) onBasaltDown\(code\);/.test(up), 'only a Basalt that served is started again');
+    assert.ok(/function onBasaltDown\(code\) \{\n\s*if \(stopping \|\| engineOf\(config\) !== 'external' \|\| !config\.external\.basalt\) return;\n\s*if \(downAsked\(\)\) return;\n\s*if \(Date\.now\(\) - basaltLastRestart < 5 \* 60 \* 1000\)/.test(up), 'not while stopping, not after lol down, once in 5 minutes');
+    assert.ok(/settings that do not start are put back/.test(up) && /Object\.assign\(config\.external, before\);\n\s*save\(before\);/.test(up), 'settings that do not start are put back, in the file too');
+});
+
 test('Basalt setup job: refuses another GPU, a full disk and a download that is not the signed file (nothing kept)', async () => {
     const s = require('../src/basaltSetup');
     const b = require('../src/basalt');
@@ -2910,6 +2974,29 @@ test('panel: a Blackwell farm with no Basalt is offered Set up Basalt (what it d
     const busy = render(adminState({ backend: ollamaBackend, basaltSetup, download: { label: 'Downloading a model', done: false } }));
     assert.ok(/data-basalt-setup="1" disabled>/.test(busy), 'off while another download runs');
     assert.ok(!render(adminState({ backend: ollamaBackend })).includes('Set up Basalt'), 'no offer: nothing of Basalt');
+});
+
+test('panel: Basalt\'s section lists its models with their recommendation for this GPU and Serve, Download or Update Basalt; its settings have one Apply', () => {
+    const render = loadPanel();
+    const be = { engine: 'external', alias: 'assistant', model: 'Qwen4-35B-A3B-MXFP8 · Basalt', contextLength: 524288, contextPerSlot: 524288, slots: 48, slotsVerified: false };
+    const model = (over) => ({ id: 'qwen4-35b-a3b', name: 'Qwen4 35B-A3B', maker: 'Qwen (Alibaba)', licence: 'Apache-2.0', pack: '8-bit', gb: 62, onDisk: true, current: true, runs: true,
+        minVersion: '0.8.0', seats: 48, window: 524288, headline: 'The class model.', people: '48 people at once on an RTX PRO 6000, through the farm', goodFor: 'A class chatting.', watch: 'Weaker on larger code.', ...over });
+    const basalt = { pack: 'Qwen4-35B-A3B-MXFP8.basalt', port: 8781, starting: false, blackwell: true, only: 'Basalt runs only on NVIDIA Blackwell GPUs.', gpu: 'This computer\'s GPU is one.',
+        vision: true, contextLength: 524288, parallel: 48, maxWindow: 1048576, visionAvailable: true, release: { version: '0.8.0', latest: '0.10.0' },
+        models: [model(), model({ id: 'mistral-5-nano', name: 'Mistral 5 Nano (preview)', pack: '4-bit', gb: 59, onDisk: false, current: false, runs: false, minVersion: '0.9.0', seats: 32, window: 262144 }),
+            model({ id: 'other', name: 'Another', onDisk: true, current: false, runs: true })] };
+    const out = render(adminState({ backend: be, basalt, externalConfigured: true }));
+    assert.ok(out.includes('<div class="mname">Qwen4 35B-A3B <span class="badge">8-bit</span></div>') && out.includes('<span class="badge on">serving</span>'), 'the one it serves');
+    assert.ok(out.includes('<b>The class model.</b> 48 people at once on an RTX PRO 6000, through the farm.') && out.includes('Good for: A class chatting.') && out.includes('Watch: Weaker on larger code.'), 'its recommendation, macro first');
+    assert.ok(out.includes('<span class="meta">needs Basalt 0.9.0</span>'), 'a model the release cannot run: said, no button');
+    assert.ok(out.includes('data-bserve="other"'), 'Serve for one on this computer');
+    assert.ok(out.includes('Update Basalt') && out.includes('This farm has Basalt 0.8.0; 0.10.0 runs every model above.') && out.includes('data-bupdate="1"'), 'the update offered');
+    assert.ok(out.includes('<option value="524288" selected>512k tokens</option>') && out.includes('<option value="1048576">1M tokens</option>'), 'the window, up to the model\'s ceiling');
+    assert.ok(out.includes('id="bseats" type="number" min="1" max="64" value="48"') && /id="bvis" type="checkbox" checked/.test(out), 'seats and pictures');
+    assert.ok(/data-bapply="1" disabled/.test(out), 'Apply waits for a change');
+    assert.ok(render(adminState({ backend: be, basalt: { ...basalt, vision: false }, externalConfigured: true })).includes('Pictures: not read (Pictures is off in the Settings below)'), 'why a picture is refused, where it is set now');
+    const current = render(adminState({ backend: be, basalt: { ...basalt, release: { version: '0.10.0', latest: '0.10.0' }, models: [model(), model({ id: 'mistral-5-nano', name: 'Mistral 5 Nano (preview)', onDisk: false, current: false, gb: 59 })] }, externalConfigured: true }));
+    assert.ok(!current.includes('data-bupdate') && current.includes('data-bdl="mistral-5-nano"') && current.includes('Download 59 GB'), 'up to date: no update; a model not here: its download and size');
 });
 
 test('panel: llama.cpp standby hides Offer/Default, and Rename on the default row', () => {

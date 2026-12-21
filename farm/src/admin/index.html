@@ -122,6 +122,9 @@
     .badges { flex: 1 1 calc(100% - 20px); flex-wrap: wrap; justify-content: flex-start; margin-left: 20px; }
     .badges input[type=text], .badges input[type=password] { min-width: 0; flex: 1 1 180px; }
   }
+  .subh { font-size: 13px; font-weight: 600; margin: 14px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .row label { margin-right: 12px; white-space: nowrap; }
+  .row input[type=number] { width: 64px; }
 </style>
 </head>
 <body>
@@ -514,8 +517,9 @@ function render(s) {
             // The owner could not read the first wording ("runs it itself, on this computer only (127.0.0.1:8781)").
             + `<div class="meta">Model: ${esc(s.basalt.pack)}${s.basalt.starting ? ' · <b>loading…</b>' : ''}. `
             + `The farm starts and stops Basalt itself. Laptops never talk to Basalt: they talk to the farm, and only this computer can reach Basalt (port ${esc(String(s.basalt.port))}). `
-            + `Pictures: ${s.basalt.vision ? 'read' : 'not read (<code>external.vision</code> is off in the farm\'s settings file)'}. `
+            + `Pictures: ${s.basalt.vision ? 'read' : (s.basalt.parallel != null ? 'not read (Pictures is off in the Settings below)' : 'not read (<code>external.vision</code> is off in the farm\'s settings file)')}. `
             + `Each person's window: ${esc(fmtK(s.basalt.contextLength))} tokens.</div>`
+            + basaltModelsBlock(s, jobRunning) + basaltSettingsBlock(s, jobRunning)
           : '<div class="hint">A server this farm does not run, set up by a developer.</div>')
         + (be.engine === 'external' ? capacity + perfBlock : serveRow(s, 'external', jobRunning)))
       : '');
@@ -655,6 +659,7 @@ function render(s) {
   app.querySelectorAll('button[data-ract]').forEach((b) => { b.onclick = () => recommendAct(b.dataset.ract, b.dataset.id, b); });
   app.querySelectorAll('button[data-serve]').forEach((b) => { b.onclick = () => engineClick(s, b.dataset.serve, b); });
   app.querySelectorAll('button[data-basalt-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/basalt-setup', {}, b, 'Setting up Basalt: its progress shows at the top'); });
+  wireBasalt(s);
   wirePresets(s);
   // A person's click on a section's summary (a toggle the render itself caused matches data-open and is not one).
   app.querySelectorAll('details[data-eng]').forEach((d) => d.addEventListener('toggle', () => {
@@ -1078,6 +1083,75 @@ function section(s, id, body) {
 // The line says what it costs (the question without its "Switch to …?"), or why it cannot go ahead.
 // The engine's name in the panel: Basalt when the farm runs it in the external slot (BASALT_ENGINE_PLAN).
 const engineLabel = (s, id) => (id === 'external' && (s.basalt || s.basaltSetup) ? 'Basalt' : ENGINE_LABEL[id]);
+// Basalt's models (the owner, 2026-12-21: "In basalt we need to be able to have button to switch models"; capacity/basalt.json):
+// one row a model, its recommendation for this GPU first, then Serve (on this computer), Download (its size) or Update
+// Basalt (a release too old for it). The farm's own words; nothing here is the model's.
+function basaltModelsBlock(s, jobRunning) {
+  const b = s.basalt;
+  if (!b || !Array.isArray(b.models) || !b.models.length) return '';
+  const dlBusy = !!(s.download && !s.download.done);
+  const old = b.release && b.release.version && b.release.latest && b.release.version !== b.release.latest;
+  const rows = b.models.map((m) => {
+    let btn;
+    if (m.current) btn = `<span class="badge on">serving</span>`;
+    else if (!m.runs) btn = `<span class="meta">needs Basalt ${esc(m.minVersion)}</span>`;
+    else if (m.onDisk) btn = `<button class="start" data-bserve="${esc(m.id)}"${jobRunning ? ' disabled' : ''}>Serve</button>`;
+    else btn = `<button class="start" data-bdl="${esc(m.id)}"${dlBusy ? ' disabled' : ''}>Download ${esc(String(m.gb))} GB</button>`;
+    return `<div class="row"><span class="dot${m.current ? ' served' : ''}"></span><span>`
+      + `<div class="mname">${esc(m.name)} <span class="badge">${esc(m.pack)}</span></div>`
+      + `<div class="meta"><b>${esc(m.headline)}</b>${m.people ? ` ${esc(m.people)}.` : ''}</div>`
+      + `<div class="meta">Good for: ${esc(m.goodFor)}</div>`
+      + `<div class="meta">Watch: ${esc(m.watch)}</div>`
+      + `<div class="meta">${esc(m.maker)} · ${esc(m.licence)} · served with ${esc(String(m.seats))} at once, ${esc(fmtK(m.window))} tokens each${m.onDisk || m.current ? '' : ` · ${esc(String(m.gb))} GB from Hugging Face, checked whole`}</div>`
+      + `</span><span class="badges">${btn}</span></div>`;
+  }).join('');
+  const update = old
+    ? `<div class="row"><span></span><span><div class="mname">Update Basalt</div><div class="meta">This farm has Basalt ${esc(b.release.version)}; ${esc(b.release.latest)} runs every model above. It downloads beside the old one (about 100 MB, from GitHub, checked) and is used from Basalt's next start.</div></span>`
+      + `<span class="badges"><button class="start" data-bupdate="1"${dlBusy ? ' disabled' : ''}>Update Basalt</button></span></div>`
+    : '';
+  return `<h3 class="subh">Models</h3><div class="hint">Serve switches Basalt to that model with its own settings for this GPU: Basalt restarts once (its model loads, a minute or two) and people are told it is starting meanwhile.</div>${update}${rows}`;
+}
+// Basalt's window, people at once and pictures (BASALT_SETTINGS_PLAN, approved 2026-12-21): one Apply, one restart.
+// What a person changes is kept across the 5 s rebuild until Apply or Reset.
+let basaltEdit = null;
+function basaltSettingsBlock(s, jobRunning) {
+  const b = s.basalt;
+  if (!b || b.parallel == null) return '';
+  const v = basaltEdit || { contextLength: b.contextLength, parallel: b.parallel, vision: !!b.vision };
+  const windows = [65536, 131072, 262144, 524288, 1048576].filter((w) => w <= (b.maxWindow || 1048576));
+  const changed = !!basaltEdit && (basaltEdit.contextLength !== b.contextLength || basaltEdit.parallel !== b.parallel || basaltEdit.vision !== !!b.vision);
+  return `<h3 class="subh">Settings</h3>`
+    + `<div class="row"><span></span><span><div class="meta">`
+    + `<label>Each person's window <select id="bwin">${windows.map((w) => `<option value="${w}"${w === v.contextLength ? ' selected' : ''}>${esc(fmtK(w))} tokens</option>`).join('')}</select></label> `
+    + `<label>People at once <input id="bseats" type="number" min="1" max="64" value="${esc(String(v.parallel))}"></label> `
+    + `<label><input id="bvis" type="checkbox"${v.vision ? ' checked' : ''}${b.visionAvailable ? '' : ' disabled'}> Pictures</label></div>`
+    + `<div class="meta">The seats share Basalt's memory, and each person can use the whole window: a longer window does not cost seats, but long conversations at once fill the GPU, and Basalt slows past it. Apply restarts Basalt once (a minute or two).</div></span>`
+    + `<span class="badges"><button class="start" data-bapply="1"${changed && !jobRunning ? '' : ' disabled'}>Apply</button>${changed ? '<button class="stop" data-breset="1">Reset</button>' : ''}</span></div>`;
+}
+function wireBasalt(s) {
+  app.querySelectorAll('button[data-bserve]').forEach((x) => { x.onclick = () => {
+    const m = ((s.basalt && s.basalt.models) || []).find((y) => y.id === x.dataset.bserve);
+    if (!confirm(`Switch Basalt to ${m ? m.name : 'this model'}? Basalt restarts: a minute or two during which nobody can start a chat.`)) return;
+    post('/lol/admin/basalt-model', { id: x.dataset.bserve, action: 'serve' }, x, 'Switching Basalt: its progress shows at the top');
+  }; });
+  app.querySelectorAll('button[data-bdl]').forEach((x) => { x.onclick = () => post('/lol/admin/basalt-model', { id: x.dataset.bdl, action: 'download' }, x, 'Downloading: its progress shows at the top; the farm keeps serving'); });
+  app.querySelectorAll('button[data-bupdate]').forEach((x) => { x.onclick = () => post('/lol/admin/basalt-update', {}, x, 'Updating Basalt: its progress shows at the top'); });
+  const edit = () => {
+    const b = s.basalt;
+    basaltEdit = { contextLength: Number(app.querySelector('#bwin').value), parallel: Number(app.querySelector('#bseats').value), vision: !!app.querySelector('#bvis').checked };
+    if (basaltEdit.contextLength === b.contextLength && basaltEdit.parallel === b.parallel && basaltEdit.vision === !!b.vision) basaltEdit = null;
+    render(s);
+  };
+  for (const id of ['#bwin', '#bseats', '#bvis']) { const el = app.querySelector(id); if (el) el.addEventListener('change', edit); }
+  app.querySelectorAll('button[data-breset]').forEach((x) => { x.onclick = () => { basaltEdit = null; render(s); }; });
+  app.querySelectorAll('button[data-bapply]').forEach((x) => { x.onclick = async () => {
+    if (!basaltEdit) return;
+    if (!confirm('Apply Basalt\'s settings? Basalt restarts: a minute or two during which nobody can start a chat.')) return;
+    const body = basaltEdit;
+    basaltEdit = null;
+    await post('/lol/admin/basalt-settings', body, x, 'Applying: Basalt restarts');
+  }; });
+}
 // BASALT_SPARK_PLAN: a Blackwell farm with no Basalt yet is offered Set up Basalt, which says what it downloads, where,
 // and how long it can take; the farm keeps serving meanwhile, and the download slot shows its progress.
 function basaltSetupBody(s) {

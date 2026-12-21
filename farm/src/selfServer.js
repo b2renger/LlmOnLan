@@ -15,6 +15,9 @@
 //   POST /lol/admin/context      → the context window, {tokens} (token)
 //   POST /lol/admin/backend      → switch inference engine (token)
 //   POST /lol/admin/basalt-setup → set Basalt up on a Blackwell farm: a download job (token)
+//   POST /lol/admin/basalt-model → a model of Basalt's library: {id, action: download (a download job) | serve (a job)} (token)
+//   POST /lol/admin/basalt-update → Basalt's release the farm pins, beside the old one: a download job (token)
+//   POST /lol/admin/basalt-settings → each person's window, people at once, pictures: one restart of Basalt (token)
 //   POST /lol/admin/name         → the model name users see (token)
 //   POST /lol/admin/security     → set/clear the shared farm password (token)
 //   POST /lol/admin/slots        → how many people served at once (token)
@@ -219,6 +222,10 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                 const POSTS = {
                     '/lol/admin/backend': (b) => control.setBackend(b.engine),
                     '/lol/admin/basalt-setup': () => control.setupBasalt(),
+                    // Basalt's models and settings (BASALT_SETTINGS_PLAN): {id, action: 'download'|'serve'}; the release; {contextLength, parallel, vision}.
+                    '/lol/admin/basalt-model': (b) => (b.action === 'download' ? control.basaltDownloadModel(b.id) : control.basaltServeModel(b.id)),
+                    '/lol/admin/basalt-update': () => control.basaltUpdate(),
+                    '/lol/admin/basalt-settings': (b) => control.basaltSettings(b),
                     '/lol/admin/name': (b) => control.setAdvertisedName(b.name),
                     '/lol/admin/model/alias': (b) => control.setModelAlias(b.id, b.alias),
                     '/lol/admin/security': (b) => control.setFarmPassword(b.password),

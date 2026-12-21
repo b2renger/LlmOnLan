@@ -210,10 +210,30 @@ async function ensureRelease({ dir, platform = process.platform, arch = process.
     return root;
 }
 
-/** A pack into `<dir>/models`, checked whole (a file already there with the right size is checked, not downloaded). → its path. */
-async function ensurePack(pack, dir, { download, sha256File, freeBytes, say = () => {} }) {
-    const packPath = path.join(dir, 'models', pack.file);
-    fs.mkdirSync(path.join(dir, 'models'), { recursive: true });
+// The windows the panel offers (BASALT_SETTINGS_PLAN: 512k recommended, 1M the most a model here reads).
+const WINDOWS = [65536, 131072, 262144, 524288, 1048576];
+/**
+ * PURE: the panel's Apply → {patch} (contextLength, parallel, vision) | {same: true} | {error}. `ex` = config.external,
+ * `model` = the library model it serves (null: an unknown pack, whose ceiling is 1M and whose pictures are taken as read).
+ * Every value is checked as it comes (a number is a number, nothing is converted from another type).
+ */
+function settingsPatch(body, ex, model) {
+    const maxWindow = model ? model.engine.maxWindow : 1048576;
+    const b = body && typeof body === 'object' ? body : {};
+    const ctx = b.contextLength; const seats = b.parallel; const vision = b.vision;
+    if (typeof ctx !== 'number' || !WINDOWS.includes(ctx) || ctx > maxWindow) return { error: `Each person's window: 64k to ${Math.round(maxWindow / 1024)}k tokens.` };
+    if (typeof seats !== 'number' || !Number.isInteger(seats) || seats < 1 || seats > 64) return { error: 'People at once: 1 to 64.' };
+    if (typeof vision !== 'boolean') return { error: 'Pictures: on or off.' };
+    if (vision && model && !model.engine.vision) return { error: `${model.name} does not read pictures.` };
+    if (ex.contextLength === ctx && ex.parallel === seats && !!ex.vision === vision) return { same: true };
+    return { patch: { contextLength: ctx, parallel: seats, vision } };
+}
+
+/** A pack into the folder `modelsDir`, checked whole (a file already there with the right size is checked, not downloaded). → its path. */
+async function ensurePack(pack, modelsDir, { download, sha256File, freeBytes, say = () => {} }) {
+    const packPath = path.join(modelsDir, pack.file);
+    const dir = modelsDir;
+    fs.mkdirSync(modelsDir, { recursive: true });
     const there = (() => { try { return fs.statSync(packPath).size === pack.bytes; } catch { return false; } })();
     if (!there) {
         const free = freeBytes ? await freeBytes(dir) : null;
@@ -250,7 +270,7 @@ async function setup({ hw, storageDir, farmDir, platform = process.platform, arc
     // 1-2. The release, its sha256 the one Basalt signed, and its Python side (ensureRelease).
     await ensureRelease({ dir, platform, arch }, deps);
     // 3. The pack, checked whole (a few minutes for 34-62 GB; ensurePack).
-    const packPath = await ensurePack(pack, dir, { ...deps, freeBytes: null });
+    const packPath = await ensurePack(pack, path.join(dir, 'models'), { ...deps, freeBytes: null });
 
     // 4. Basalt's own check of this computer: the driver, the GPU, cuBLAS 13 and the Python packages. Its lines are the
     // job's error when something is missing: on a Spark, they are what the operator can act on.
@@ -267,5 +287,5 @@ async function setup({ hw, storageDir, farmDir, platform = process.platform, arc
 module.exports = {
     VERSION, PUBLIC_KEY, ASSETS, PACKS, PACK_REPO, PACK_REV, LIBRARY,
     assetFor, assetUrl, folderOf, packFor, packUrl, blockFor, setupDir, pyDeps, verifyMinisign, runCapture, setup,
-    kindOf, modelPack, modelOfPack, versionOf, versionAtMost, runsModel, modelBlock, ensureRelease, ensurePack,
+    kindOf, modelPack, modelOfPack, versionOf, versionAtMost, runsModel, modelBlock, ensureRelease, ensurePack, WINDOWS, settingsPatch,
 };

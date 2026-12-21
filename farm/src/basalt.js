@@ -58,8 +58,10 @@ function basaltArgs(ex, keyFile, { reserveMib = 0 } = {}) {
         // The gate's seats: Basalt's own default is ONE request at a time.
         '--max-running', String(Math.min(64, Math.max(1, ex.parallel))),
         '--max-context', String(ex.contextLength),
-        '--kv', b.kv,
-        '--ple-io', b.pleIo || 'ram',
+        // The model's own (capacity/basalt.json `engine`): null leaves Basalt's default, and a pack with no n-gram
+        // table gets no --ple-io.
+        ...(b.kv ? ['--kv', b.kv] : []),
+        ...(b.pleIo ? ['--ple-io', b.pleIo] : []),
         // Every request reaches Basalt through LiteLLM on this computer, so Basalt takes each one for this computer's
         // own and lets it name any file or web address as an image or a document (its docs/configuration/image-sources.md:
         // "LiteLLM and similar ... makes them look local. Set --image-remote-only there"). Without it, a laptop's
