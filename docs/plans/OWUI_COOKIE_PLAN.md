@@ -1,6 +1,9 @@
 # Open WebUI 0.14.2 and later under the client, with no sign-in
 
-**Status: written 2026-12-21 (by day), for the owner to read; nothing is built before.** The owner, 2026-12-21 11:19
+Status: approved by the owner, 2026-12-21 (16:29, the chat: *"yes plan and move and apply the plan"*; both questions
+below answered yes: build it and move the pin; a port chosen at random per install).
+
+**Written 2026-12-21 (by day).** The owner, 2026-12-21 11:19
 (DECISIONS): *"2, yes but I dont really want a signin, we don't really need one the way we work"*. So Open WebUI stays
 with no login (`WEBUI_AUTH=false`), and this plan only makes the client work with how 0.14.2 and later keep that
 automatic sign-in: in a cookie the page sends by itself, not in a token the client reads.

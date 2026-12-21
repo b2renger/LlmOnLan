@@ -11,6 +11,21 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-21, the chat (16:29), n° 42's five questions: all yes.**
+  - (1) **Muse Glimmer 1.5 is shown in the panel's Basalt switch** (*"=> yes"* to *"show it if everyone who would
+    use it is an adult"*). Meta's line (*"not intended for individuals under the age of 18"*) stays on screen beside it,
+    as Nano's licence note does: other schools install this farm.
+  - (2) **The H1 fix ships in a farm-only release** (*"yes farm only release"*), not after the 27th. The release
+    script tags from `main`, so the tag carries every farm and Farm app change since farm-v0.0.67: the session lists
+    them in the RELEASE READY line, gives the owner the test build first, and tags on the owner's go. The fix itself stays off
+    `main` and `night` until that push.
+  - (3) **One real test job on a ComfyQ machine:** *"yes"*. On AN-A6000, its 39-second picture model, a prompt that
+    says it is a test; ComfyQ's queue respected (no priority), nothing of anyone else's cancelled.
+  - (4) **spark-59f9's Basalt moves to v0.10.0 and its 16 seats are measured again:** *"yes"* (loading and
+    installing on that Spark for this run; never sudo; its config and log copied first).
+  - (5) **[OWUI_COOKIE_PLAN](../plans/OWUI_COOKIE_PLAN.md): built, the pin moved, and a port chosen at random per
+    install** (finding M4): *"yes plan and move and apply the plan"*. The plan's two questions are both answered by
+    it. The code lands first on 0.14.0 with its release check; the pin moves after, alone (invariant 5).
 - **2026-12-21, the chat (12:22), the four questions of 12:05, the holidays, and three asks.** *"1, yes; 2, no do not
   touch comfyQ (I have an agent building it) - if you want something change you need to explain it to me I will
   weight, but basically we cannot take a priority to other comfyQ jobs - that means we will have to inform the user
