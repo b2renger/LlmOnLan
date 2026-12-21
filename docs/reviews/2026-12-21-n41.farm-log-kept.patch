@@ -1,0 +1,82 @@
+diff --git a/farm-app/src/main/farmLog.ts b/farm-app/src/main/farmLog.ts
+index f52f9948..1c1304d4 100644
+--- a/farm-app/src/main/farmLog.ts
++++ b/farm-app/src/main/farmLog.ts
+@@ -6,14 +6,17 @@
+ // directory with nothing to read. An operator whose farm won't start dead-ended
+ // with nothing to paste into a bug report. (Audit round 2, finding #1.)
+ //
+-// Deliberately simple: append-only, size-capped by truncation-on-open when huge.
++// Deliberately simple: append-only; when it has grown past MAX_BYTES at an app start, the old file is kept beside
++// it as farm.log.1 (one of them) and a new one begins. It used to be emptied: a farm that had served for a day was
++// over the cap, so starting it again after trouble destroyed the record of the trouble (review 2026-12-21 L10: the
++// night the PRO 6000's farm stopped, the log began again at the restart and the cause could not be read).
+ // This is a diagnostic breadcrumb trail, not an observability system.
+ 
+ import * as fs from 'fs';
+ import * as path from 'path';
+ import { app } from 'electron';
+ 
+-const MAX_BYTES = 5 * 1024 * 1024;   // ~a week of chatty bootstraps; truncate beyond
++const MAX_BYTES = 5 * 1024 * 1024;   // ~a week of chatty bootstraps; past it, set aside as farm.log.1
+ let checked = false;
+ 
+ export function farmLogFile(): string {
+@@ -26,7 +29,10 @@ export function appendFarmLog(text: string): void {
+         if (!checked) {
+             checked = true;
+             try {
+-                if (fs.existsSync(f) && fs.statSync(f).size > MAX_BYTES) fs.truncateSync(f, 0);
++                if (fs.existsSync(f) && fs.statSync(f).size > MAX_BYTES) {
++                    // Kept, not emptied; a file something holds open cannot be renamed: then, as before, emptied.
++                    try { fs.renameSync(f, `${f}.1`); } catch { fs.truncateSync(f, 0); }
++                }
+             } catch { /* best-effort */ }
+         }
+         const stamp = new Date().toISOString();
+diff --git a/farm-app/test/supervisor.test.js b/farm-app/test/supervisor.test.js
+index 2059ff03..2c065dd5 100644
+--- a/farm-app/test/supervisor.test.js
++++ b/farm-app/test/supervisor.test.js
+@@ -242,6 +242,41 @@ test('the wizard run again keeps the farm\'s config (its model folder above all)
+     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+ });
+ 
++// Review 2026-12-21 L10: a log over 5 MB was emptied at an app start, and with it the record of why a farm that had
++// served for a day stopped. It is kept beside the new one, once.
++test('farm.log past its size is kept as farm.log.1 at a start, not emptied; a small one is appended to', () => {
++    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-farmlog-test-'));
++    const f = path.join(dir, 'farm.log');
++    stub('electron', { app: { getVersion: () => '0.0.0-test', getPath: () => dir } });
++    const realFarmLog = () => { const p = path.join(BUILD, 'farmLog.js'); delete require.cache[p]; return require(p); };
++    try {
++        // A small log: appended to, nothing set aside.
++        fs.writeFileSync(f, 'yesterday: the farm stopped because of X\n');
++        realFarmLog().appendFarmLog('a new start');
++        assert.match(fs.readFileSync(f, 'utf8'), /^yesterday: the farm stopped because of X\n\S+ a new start\n$/);
++        assert.ok(!fs.existsSync(`${f}.1`));
++        // Past the cap: the old file is beside the new one, whole; the new one holds only this start.
++        const old = `the last lines before the farm stopped\n${'x'.repeat(6 * 1024 * 1024)}\n`;
++        fs.writeFileSync(f, old);
++        const L = realFarmLog();
++        L.appendFarmLog('a start after trouble');
++        assert.equal(fs.readFileSync(`${f}.1`, 'utf8'), old, 'what the farm wrote before it stopped can still be read');
++        assert.match(fs.readFileSync(f, 'utf8'), /^\S+ a start after trouble\n$/);
++        // Once per app run: a second line is appended, nothing moves again.
++        L.appendFarmLog('and it goes on');
++        assert.equal(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).length, 2);
++        // An older farm.log.1 is replaced by the newer one, never piled up.
++        fs.writeFileSync(f, `newer${'y'.repeat(6 * 1024 * 1024)}`);
++        realFarmLog().appendFarmLog('again');
++        assert.ok(fs.readFileSync(`${f}.1`, 'utf8').startsWith('newer'));
++        assert.deepEqual(fs.readdirSync(dir).sort(), ['farm.log', 'farm.log.1']);
++    } finally {
++        stub('electron', { app: { getVersion: () => '0.0.0-test', getPath: () => farmDir } });
++        stub('farmLog', { appendFarmLog: () => {} });
++        fs.rmSync(dir, { recursive: true, force: true });
++    }
++});
++
+ test('the update check reads the releases feed, and the GitHub API only when the feed holds no farm release (2026-11-10: a 403)', async () => {
+     const { checkFarmUpdate } = fresh('updater');
+     const REL = 'https://github.com/b2renger/LlmOnLan/releases/tag/';

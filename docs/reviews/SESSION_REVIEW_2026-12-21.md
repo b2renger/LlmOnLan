@@ -9,12 +9,12 @@ the owner's tests, client 0.2.30+n39.2 and Farm app 0.0.67+n40.*
 Open WebUI, what environment it gives it, what reaches its API), with the last review's leftover, a person's first
 screens in LOL Vibe, walked on the packed test build.*
 
-**In numbers:** 0 high, 5 medium, 9 low, 3 questions. Of the medium ones, two are in the work since the last
+**In numbers:** 0 high, 5 medium, 10 low, 3 questions. Of the medium ones, two are in the work since the last
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
-small step and L6, in two new test builds. **Left:** M5 and L5 (a tested patch each, off `main` until the tags), M3's second step (a plan is written), M4, L7,
-L8 and L9.
+small step and L6, in two new test builds. **Left:** M5, L5 and L10 (a tested patch each, off `main` until the
+tags), M3's second step (a plan is written), M4, L7, L8 and L9.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
 summarised). The findings below were not read by a second model; each carries its own proof.
@@ -155,7 +155,8 @@ this session on the same computer was answered *"Red"*, and the listener logged 
 `file:` address was refused (vLLM's `--allowed-local-media-path` is unset). **The remedy, measured at 02:47:** with
 `--allowed-media-domains` set to a name no address has, the same request was refused (*"The URL must be from one of
 the allowed domains"*), the listener saw nothing, and the same picture inside the request still answered. An Ollama
-farm (LiteLLM 1.108.19, a stand-in Ollama) did not fetch. **llama.cpp b13368**, the farm's pin (one server alone, Qwen3.8 with its projector, 04:00): it refuses this computer
+farm (LiteLLM 1.108.19, a stand-in Ollama) did not fetch. **llama.cpp b13368**, the farm's pin (one server alone,
+Qwen3.8 with its projector, 04:00): it refuses this computer
 (by `127.0.0.1` and by the name `localhost`), the computer's own LAN address and another private one (*"host is not a
 public address"*), and a `file:` address (*"not allowed unless --media-path is specified"*, which the farm never
 passes); a picture inside the request answered. A public web address is what it would fetch: not tried (it would
@@ -243,6 +244,21 @@ opened again, the panel listed all ten (`window.lol.projects.listFiles` returned
 step 1 told the owner *Files ▾ now lists vendor/three/*: it now says when it does. *Fix proposed:* list the files
 again when the Preview's page has loaded (the panel already does after a reply); one line and a harness check,
 with the next client batch.
+
+**L10 · `farm-app/src/main/farmLog.ts:27-31` · the Farm app empties `farm.log` when a long-running farm is started
+again · older than this review's scope · a tested patch, off `main`.** Every error screen of the Farm app says
+*see the log*. The log is append-only and *size-capped by truncation-on-open when huge*: at an app start, a file
+over 5 MB is cut to nothing.
+A farm that has served for a day or more is over 5 MB, so starting it again after trouble destroys the record of
+the trouble. Seen tonight, at a cost: the farm people use stopped at about 04:28 (a load test of the session's:
+the summary), the Farm app was reopened at 04:38:06, and `farm.log` now begins at 04:38:06 (29 KB): what the farm
+and the Farm app wrote when they stopped is gone, and the cause could not be established. *Fix:* the old file is
+moved aside (`farm.log.1`, one kept) in place of being emptied, and emptied as before only when it cannot be
+renamed. [The patch](2026-12-21-n41.farm-log-kept.patch), with its test: a 6 MB log is whole in `farm.log.1` after
+the next start's first line, a small one is appended to, a second `farm.log.1` replaces the first. The Farm app's
+suite passes with it (16 + 3), and the new test fails on the code as released (*no such file … farm.log.1*). Kept
+off `main` like M5's: it changes `farm-app/src` after the build was checked; it touches no file the two other
+patches touch.
 
 **A correction of 2026-12-20's own finding** (no severity: the pin is 0.14.0): the released client does not stay
 on *Finishing sign-in* for ever under Open WebUI 0.14.2 and later. Its gate gives up after four waits

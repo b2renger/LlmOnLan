@@ -9,6 +9,28 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (04:49–04:54) — Night n° 41: the Farm app's log kept at a restart, as a tested patch off `main` (review L10)
+
+- **Why:** the outage below left no record. `farm-app/src/main/farmLog.ts` empties `farm.log` at the first line of
+  an app run once the file is over 5 MB, and a farm that has served for a day is over it: the Farm app reopened
+  after trouble wipes what the farm wrote when it stopped.
+- **The change** (`docs/reviews/2026-12-21-n41.farm-log-kept.patch`, two files, +44 −3): the file over the cap is
+  renamed to `farm.log.1` (one kept; an older one is replaced) and a new `farm.log` begins; only when the rename
+  fails (something holds the file) is it emptied as before. Nothing else moves: the cap, the once-per-run check and
+  the append are as they were.
+- **Its test** (`farm-app/test/supervisor.test.js`, on the real `farmLog` with Electron's `app` stubbed to a
+  temporary folder): a small log is appended to and nothing is set aside; a 6 MB log is whole in `farm.log.1` after
+  the next run's first line, and the new `farm.log` holds that line only; a second line of the same run moves
+  nothing; a second oversized log replaces `farm.log.1`; the folder holds two files, never three.
+- **Run** in a scratch worktree of `a37e8322` (its `farm-app/node_modules` a junction, unlinked before the worktree
+  was removed): `npm test` in `farm-app/`, exit 0, **16 passed + 3 passed** (15 + 3 before). With `farmLog.ts` put
+  back to the released code the new test fails (*ENOENT … farm.log.1*) and the other 15 pass: the test catches the
+  regression. `git apply --check` on `main`: applies; it shares no file with the two other patches kept off `main`.
+- **Kept off `main`:** it changes `farm-app/src` after the test build 0.0.67+n41 was checked (the freeze line stays
+  empty). Filed in the plans (item 0000, L10) for the batch after the tags.
+- **Not run:** the Farm app itself with the patch (no packed build was made; the change is one branch of one
+  function, and its test runs the built `farmLog.js`).
+
 ## 2026-12-21 (03:45–04:47) — Night n° 41, after the builds: two patches kept off `main`, a first project walked, and **the farm people use down for about ten minutes under a load test of mine**
 
 **The farm people use went down at about 04:28 and was back at 04:39. 0 clients before and after.** What is known:
@@ -30,8 +52,9 @@ commit so the history records that a feature was tested + documented before it w
   suspected are cleared by experiments on processes of my own: `taskkill /T` does not take an orphan whose recorded
   parent number was given again to its target (`treekill-probe.js`: the orphan, born before the target, stayed
   alive), and Git Bash's `kill` does not touch a Windows process it did not start (*No such process*, the sleeper
-  alive). **The farm's own record is lost:** `%APPDATA%\LlmOnLan Farm\farm.log` is truncated at each start, and I
-  reopened the Farm app before copying it.
+  alive). **The farm's own record is lost:** `%APPDATA%\LlmOnLan Farm\farm.log` is emptied at an app start once it is
+  over 5 MB (`farm-app/src/main/farmLog.ts`: *truncation-on-open when huge*), which the log of a farm running since
+  2026-12-20 12:15 was; I reopened the Farm app before copying it, and the file now starts at 04:38:06 (review L10).
 - **One thing is not as before:** the reopened farm found that Ollama already running and says so in its log
   (*"Ollama was ALREADY RUNNING on http://127.0.0.1:11434 — this farm did not start it"*); it uses it (document
   reading is healthy) and will not stop it when the Farm app closes. I did not start that process and left it.
