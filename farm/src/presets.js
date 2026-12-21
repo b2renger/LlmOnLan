@@ -104,9 +104,16 @@ const PROVEN_TEXT = (() => { const t = Object.keys(AGENT_PROVEN).map(provenText)
 // ponytail: a closed list of the words quantizers put in a name. A word missing costs a proof, never gives one: add it
 // with its row in the test (run.js *proof is for the model and nothing else*).
 const PLAIN_WORD = /^(?:(?:nv|mx)?fp\d+(?:x(?:nv|mx)?fp\d+)?|b?f(?:16|32)|int\d+|w\d+a\d+|\d+bits?|awq|gptq|gguf|mlx|basalt|dynamic|i?q\d|\d|k|xl|xs|xxs|nl|s|m|l|ud|\d+b|a\d+b|it|instruct|latest|mtp|dflash\d*)$/;
-const provenOf = (served) => {
+// Which catalog model a served name is, and whether the name is that model and nothing else (MODEL_LABELS_PLAN: the
+// client's own labels follow this, where they followed a name's first letters). `catalog` null: no model of the
+// catalog is in the name. PURE.
+const identityOf = (served) => {
     const w = S.matchModelWhole(CATALOG, served || '');
-    return (w && w.rest && w.rest.every((x) => PLAIN_WORD.test(x)) && AGENT_PROVEN[w.model.id]) || null;
+    return w ? { catalog: w.model.id, plain: !!(w.rest && w.rest.every((x) => PLAIN_WORD.test(x))) } : { catalog: null, plain: false };
+};
+const provenOf = (served) => {
+    const i = identityOf(served);
+    return (i.plain && AGENT_PROVEN[i.catalog]) || null;
 };
 
 // The four presets. `card` = the capacity page's scenario card whose use and head count it is picked for
@@ -413,4 +420,4 @@ function statusOf(stored, cur, picks, label) {
     return { id, label: (PRESETS.find((x) => x.id === id) || {}).label, recorded: !!(stored && stored.id === id), changed };
 }
 
-module.exports = { PRESETS, IDS, provenOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, BASALT, refusedOnExternal, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };
+module.exports = { PRESETS, IDS, provenOf, identityOf, PLUGINS, PLUGIN_LABEL, ENGINE, RESTART, BASALT, refusedOnExternal, pickFor, picksFor, settingsOf, pickSettings, differences, changesFor, statusOf, boxOf, scenarioOf, fmtK };

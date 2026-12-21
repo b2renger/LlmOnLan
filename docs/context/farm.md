@@ -72,13 +72,17 @@
     reinstalls into `.venv` itself, a repair). A flag a newer vLLM refuses leaves the command by the installed version
     (`vllm.js` `withoutDropped`: `--mamba-cache-mode` from 0.35.0, which rc0 refuses; night n° 38), in the launch and in
     the adoption check alike, so the built-in entries start on 0.33.0 and after an Update. **What a request may name,
-    on vLLM (review 2026-12-21, measured on a scratch farm, vLLM 0.33.0; the fix is filed in the plans, not built):**
-    a chat request that gives a picture as a web address makes the farm's vLLM fetch that address itself, from the
-    farm's computer, and the model answers about what it found there (seen with a listener of the session's own on
-    the farm's computer); a `file:` address is refused (no `--allowed-local-media-path`). Open
-    WebUI and LOL Vibe send pictures inside the request, so nothing of ours needs the fetch. With
-    `--allowed-media-domains <a name no address has>` the same request is refused and a picture inside the request
-    still answers (measured the same night). Basalt has the like since farm-v0.0.65 (`--image-remote-only`, below);
+    on vLLM (review 2026-12-21 M5; `vllm.js` `NO_WEB_MEDIA`):** the farm starts every vLLM with
+    `--allowed-media-domains lol-no-web-media.invalid`, a name no address has, so a picture, a sound or a video
+    reaches the model only inside the request, as Open WebUI and LOL Vibe send them. A request that names a web
+    address is refused (a 400, *"The URL must be from one of the allowed domains"*), and a `file:` address is
+    refused as before (no `--allowed-local-media-path`). Without the flag vLLM fetched the address itself, from the
+    farm's computer, for any laptop the gate let in, and the model answered about what it found (measured on a
+    scratch farm, vLLM 0.33.0, with a listener of the session's own; the refusal and a picture inside the request
+    still answering, measured the same night). The flag comes before a model's own arguments and the config's
+    `vllm.extraArgs`: the domains an `--allowed-media-domains` given there names are allowed (not run). A vLLM
+    that already runs without the flag (started by hand, or by a farm from before it) is adopted as it runs; the
+    farm's next start of it adds the flag. Basalt has the like since farm-v0.0.65 (`--image-remote-only`, below);
     an Ollama farm did not fetch (LiteLLM 1.108.19 with a stand-in Ollama); llama.cpp b13368 refuses this computer, a
     private address and a `file:` address by itself (*"host is not a public address"*; measured alone, 2026-12-21),
     and would fetch a public one (not tried). Each install and Update also puts in **FlashInfer's precompiled kernels**

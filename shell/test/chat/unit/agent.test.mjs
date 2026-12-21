@@ -232,6 +232,24 @@ export default (test) => {
     assert.equal(profileFor('Qwen3.6 35B-A3B · NVFP4').tried, '3 of 5 tasks on 15 November (10–11 of 15 before)', 'the panel says it was tried (review M3)');
     assert.equal(pickEditor('Qwen3.6 35B-A3B · NVFP4', [{ id: 'Qwen3.6 35B-A3B · NVFP4' }, { id: 'Gemma 4 26B-A4B · NVFP4' }], false), 'Gemma 4 26B-A4B · NVFP4', 'tried is not good: Gemma 4 26B stays the coding model');
     assert.equal(profileFor('gemma4:12b', 32768).maxTokens, 4096);
+    // MODEL_LABELS_PLAN (review 2026-12-21 L5): the farm says which model a name is, and that is believed before the
+    // name's first letters. A farm before it says nothing, and every answer above stays.
+    const q4 = { catalog: 'qwen4-35b-a3b', plain: true };
+    assert.deepEqual(profileFor('hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M', 8192, q4), { edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }, 'the measured model under a publisher\'s name');
+    assert.equal(profileFor('hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M', 8192).edits, 'unknown', 'which the name alone did not say');
+    const fine = { catalog: 'qwen4-35b-a3b', plain: false };
+    assert.deepEqual(profileFor('Qwen4-35B-A3B-Uncensored-Q4_K_M', 16384, fine), { edits: 'unknown', maxTokens: 16384, measured: '' }, 'a fine-tune was never measured: the farm\'s own room');
+    assert.equal(profileFor('Qwen4-35B-A3B-Uncensored-Q4_K_M', 16384).edits, 'good', 'an older farm says nothing: the name is read as before');
+    assert.equal(profileFor('Qwen4-8B-Q4_K_M', null, { catalog: null, plain: false }).edits, 'unknown', 'another size is not the measured model');
+    assert.equal(profileFor('qwen3.8-27b-abliterated', null, { catalog: 'qwen3.8-27b', plain: false }).edits, 'unknown');
+    // A warning and a "tried" are kept either way, and the weak row stays Ollama's tag only (vLLM's 12B keeps the farm's room).
+    assert.equal(profileFor('gemma4:12b', null, { catalog: 'gemma-4-12b', plain: true }).edits, 'weak');
+    assert.equal(profileFor('gemma4:12b-abliterated', null, { catalog: 'gemma-4-12b', plain: false }).edits, 'weak', 'a warning is not taken away');
+    assert.equal(profileFor('Gemma 4 12B · NVFP4', 32768, { catalog: 'gemma-4-12b', plain: true }).maxTokens, 32768);
+    assert.equal(profileFor('assistant-of-the-school', null, { catalog: 'qwen3.6-35b-a3b', plain: true }).tried, '3 of 5 tasks on 15 November (10–11 of 15 before)', 'a name that says nothing, by its catalog id');
+    // A project chat no longer starts on a fine-tune, and does start on the measured model under any name.
+    assert.equal(pickEditor('gemma4:12b', [{ id: 'gemma4:12b', catalog: 'gemma-4-12b', plain: true }, { id: 'Qwen4-35B-A3B-Uncensored-Q4_K_M', ...fine }], false), 'gemma4:12b');
+    assert.equal(pickEditor('gemma4:12b', [{ id: 'gemma4:12b' }, { id: 'tutor', underlying: 'hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M', ...q4 }], false), 'tutor');
     // Qwen4 (QWEN4_RECIPES_PLAN step 2's client row): 43/45 with the eight skills; 32768 a step, by Ollama's or Basalt's name.
     for (const name of ['qwen4:35b-a3b', 'Qwen4-35B-A3B-MXFP8 · Basalt', 'Qwen4-35B-A3B-NVFP4 · Basalt']) assert.deepEqual(profileFor(name, 8192), { edits: 'good', maxTokens: 32768, measured: '43/45 agent tasks with the eight skills, 2026-12-15' }, name);
     assert.equal(pickEditor('assistant', [{ id: 'assistant', underlying: 'Qwen4-35B-A3B-MXFP8 · Basalt' }], false), 'assistant', 'good behind Basalt\'s alias');

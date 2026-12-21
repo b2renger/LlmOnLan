@@ -25,7 +25,9 @@
         "properties": {
           "id": { "type": "string", "description": "The served name a chat binds to." },
           "underlying": { "type": "string", "description": "The real weights behind it. Farm cards and LOL Vibe's picker." },
-          "default": { "type": "boolean", "description": "The model clients select by default (Open WebUI's DEFAULT_MODELS, LOL Vibe)." }
+          "default": { "type": "boolean", "description": "The model clients select by default (Open WebUI's DEFAULT_MODELS, LOL Vibe)." },
+          "catalog": { "type": "string", "description": "The capacity catalog's id of the model the name holds (qwen4-35b-a3b), when it holds one. LOL Vibe's label for the model (MODEL_LABELS_PLAN)." },
+          "plain": { "type": "boolean", "description": "The name is that catalog model and nothing else: every other word is a quantization, a format, a size, the instruct build or a drafter. False for a fine-tune, another size, or a name the catalog does not know." }
         }
       }
     },

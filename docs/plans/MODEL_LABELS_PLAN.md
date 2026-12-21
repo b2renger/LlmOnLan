@@ -2,8 +2,8 @@
 
 **Status: the fix of a review finding ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md) L5),
 written 2026-12-21. Work approved in advance (CLAUDE.md ▸ *Build only what the owner approved*: a review's findings).
-Built the same night as [a patch kept off `main`](../reviews/2026-12-21-n41.model-labels.patch), to apply after the
-tags of client v0.2.31 and farm-v0.0.68, so the builds under test stay as checked. In a scratch worktree: the farm's
+Built the same night as [a patch kept off `main`](../reviews/2026-12-21-n41.model-labels.patch); **applied on `main`
+2026-12-21 at 16:37** (by day, with M5's and L10's: the farm's suite 352 on both Nodes, the chat suite 2,106). In a scratch worktree: the farm's
 suite and the client's `test:chat` (2,100/0/1) pass with it, the harness's IDE scenarios 9 of 9; it applies to
 `main` alone and beside the vLLM patch. Left when it is applied: the whole harness, a release check, `farm.md`,
 `client.md` and the contract's example file.**

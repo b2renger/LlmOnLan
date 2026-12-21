@@ -224,6 +224,9 @@ export class FarmSupervisor extends EventEmitter {
         if (this.crashRestarts < MAX_CRASH_RESTARTS) {
             this.crashRestarts++;
             console.warn(`[farm] exited (code ${code}); restart ${this.crashRestarts}/${MAX_CRASH_RESTARTS}`);
+            // Into the log people are sent to (review 2026-12-21 L10): the farm's own last lines say why it exited;
+            // this one says that it did, with which code, and that the Farm app started it again.
+            appendFarmLog(`The farm's process exited (code ${code}). The Farm app starts it again (${this.crashRestarts} of ${MAX_CRASH_RESTARTS}).\n`);
             this.setState({ status: 'restarting', message: `Farm restarted (${this.crashRestarts}/${MAX_CRASH_RESTARTS})` });
             // What the dead `lol up` recorded can outlive it (its LiteLLM on Windows, its detached plugins) and would
             // make the next one refuse to start ("Farm already running"): reap it first. vLLM is not among it: the
@@ -231,6 +234,7 @@ export class FarmSupervisor extends EventEmitter {
             const gen = this.gen;
             void reapStaleFarm().then(() => { if (gen === this.gen && !this.child) return this.start(); });
         } else {
+            appendFarmLog(`The farm's process exited (code ${code}) and is not started again: ${MAX_CRASH_RESTARTS} restarts are used up.\n`);
             this.setState({ status: 'error', message: `The farm keeps exiting (code ${code}). Check the log.` });
         }
     }

@@ -267,8 +267,8 @@ test('multi-alias flows into litellm model_names and the snapshot', () => {
     assert.deepEqual(names, ['assistant', 'coder']);
     const snap = buildSnapshot(c, { proxyUp: true, hostsUp: 1 });
     assert.deepEqual(snap.models, [
-        { id: 'assistant', underlying: 'gemma4:12b', default: true },
-        { id: 'coder', underlying: 'qwen2.5-coder:14b', default: false },
+        { id: 'assistant', underlying: 'gemma4:12b', default: true, catalog: 'gemma-4-12b', plain: true },
+        { id: 'coder', underlying: 'qwen2.5-coder:14b', default: false, plain: false },
     ]);
 });
 
@@ -407,11 +407,26 @@ test('alias mode: snapshot advertises the alias id, stable across model swaps', 
     c.llamacpp.enabled = false;   // this test pins the Ollama alias path
     c.modelAlias = 'assistant';
     c.models = [{ id: 'qwen3.6:35b', default: true }];
-    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'qwen3.6:35b', default: true }]);
+    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'qwen3.6:35b', default: true, catalog: 'qwen3.6-35b-a3b', plain: true }]);
     // switch the underlying model → the advertised alias id stays constant (chats
     // don't break), but `underlying` reflects the real model now running.
     c.models = [{ id: 'gemma4:12b', default: true }];
-    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'gemma4:12b', default: true }]);
+    assert.deepEqual(buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models, [{ id: 'assistant', underlying: 'gemma4:12b', default: true, catalog: 'gemma-4-12b', plain: true }]);
+    // Which model a name is, for the client's own labels (MODEL_LABELS_PLAN, review 2026-12-21 L5): the catalog's id when
+    // the name holds one, and `plain` only when the name is that model and nothing else.
+    const { identityOf } = require('../src/presets');
+    assert.deepEqual(identityOf('qwen4:35b-a3b'), { catalog: 'qwen4-35b-a3b', plain: true });
+    assert.deepEqual(identityOf('Qwen4-35B-A3B-MXFP8 · Basalt'), { catalog: 'qwen4-35b-a3b', plain: true });
+    assert.deepEqual(identityOf('hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M'), { catalog: 'qwen4-35b-a3b', plain: true }, 'the measured model, pulled from the Hub');
+    assert.deepEqual(identityOf('Qwen4-35B-A3B-Uncensored-Q4_K_M'), { catalog: 'qwen4-35b-a3b', plain: false }, 'a fine-tune is another model');
+    assert.equal(identityOf('qwen4-35b-a3b-abliterated:q4_k_m').plain, false);
+    assert.equal(identityOf('Qwen4-8B-Q4_K_M').plain, false, 'another size is not the measured model');
+    assert.deepEqual(identityOf('fake-ollama:1b'), { catalog: null, plain: false }, 'a name the catalog does not know');
+    c.models = [{ id: 'Qwen4-35B-A3B-Uncensored-Q4_K_M', default: true }];
+    c.modelAlias = null;
+    const fine = buildSnapshot(c, { proxyUp: true, hostsUp: 1 }).models;
+    assert.deepEqual([fine[0].catalog, fine[0].plain], ['qwen4-35b-a3b', false], 'the snapshot says it of each served name');
+    assert.deepEqual(schemaErrors(SNAPSHOT_SCHEMA, JSON.parse(JSON.stringify(buildSnapshot(c, { proxyUp: true, hostsUp: 1 })))), [], 'the contract schema has both fields');
 });
 
 test('llamacpp backend: its alias is the ONLY advertised model (one engine at a time)', () => {
@@ -5809,7 +5824,7 @@ test('vLLM in the snapshot: the engine, its seats and window, its one name; heal
     c.vllm.parallelResolved = 48;
     const job = { kind: 'engine', label: 'Starting vLLM', message: 'reading the model', percent: null, done: false };
     const starting = buildSnapshot(c, { proxyUp: true, engineUp: true, getJob: () => job });
-    assert.deepEqual(starting.models, [{ id: 'Qwen3.6', underlying: 'Qwen3.6 35B-A3B · NVFP4', default: true }], 'one model; the Ollama catalog is standby');
+    assert.deepEqual(starting.models, [{ id: 'Qwen3.6', underlying: 'Qwen3.6 35B-A3B · NVFP4', default: true, catalog: 'qwen3.6-35b-a3b', plain: true }], 'one model; the Ollama catalog is standby');
     assert.equal(starting.healthy, true, 'a planned start keeps clients on this farm');
     assert.deepEqual(starting.busy, { kind: 'engine', label: 'Starting vLLM', message: 'reading the model', percent: null });
     assert.equal(starting.capacity.slots, 48);
@@ -5892,8 +5907,22 @@ test('vLLM launch: the farm\'s whole argv, its environment, and how a script run
     assert.ok(p.ok, p.reason);
     assert.equal(p.folderPath, '/home/me/lol-vllm/hf/Qwen3.6-35B-A3B-NVFP4');
     assert.deepEqual([p.seats, p.seatsSource, p.maxNumSeqs, p.kvGib, p.peopleFit], [48, 'measured', 128, 52, 69]);
+    // A web address a request names is never fetched (review 2026-12-21 M5): one allowed domain that no address has,
+    // ahead of the model's own flags.
     assert.deepEqual(p.argv, ['--served-model-name', 'qwen3.6-35b-a3b', '--max-model-len', '65536', '--max-num-seqs', '128', '--kv-cache-memory-bytes', String(52 * GIB),
+        '--allowed-media-domains', 'lol-no-web-media.invalid',
         ...c.vllm.library[0].args, '--override-generation-config', '{"max_new_tokens":32768}']);
+    assert.deepEqual(V.NO_WEB_MEDIA, ['--allowed-media-domains', 'lol-no-web-media.invalid']);
+    // An operator who names a domain in the farm's extra arguments keeps it: vLLM takes a repeated flag's last value.
+    const own = JSON.parse(JSON.stringify(c)); own.vllm.extraArgs = ['--allowed-media-domains', 'pictures.school.example'];
+    assert.equal(V.flagMap(V.planFor(own, st, mem).argv)['--allowed-media-domains'], 'pictures.school.example');
+    // A server that runs without the flag (started by hand, or by a farm from before it) is kept as it runs; one that
+    // runs with a domain of its own differs from the farm's, as any other flag would.
+    const sAd = V.settingsOf(c, '/home/me/lol-vllm');
+    const without = p.argv.filter((a, i, all) => a !== '--allowed-media-domains' && all[i - 1] !== '--allowed-media-domains');
+    assert.ok(!without.includes('lol-no-web-media.invalid') && without.length === p.argv.length - 2);
+    assert.deepEqual(V.adoptable(c, { argv: [sAd.modelPath, ...without], port: 8100, minFreeGb: 'auto' === c.vllm.minFreeGb ? 8 : c.vllm.minFreeGb }, { root: '/home/me/lol-vllm' }).diff.filter((k) => k === '--allowed-media-domains'), [], 'kept without it');
+    assert.ok(V.adoptable(c, { argv: [sAd.modelPath, ...without, '--allowed-media-domains', 'elsewhere.example'], port: 8100, minFreeGb: 8 }, { root: '/home/me/lol-vllm' }).diff.includes('--allowed-media-domains'), 'a domain of its own is a difference');
     assert.deepEqual(Buffer.from(p.env.LOL_VLLM_ARGS_B64, 'base64').toString('utf8').split('\0'), p.argv, 'serve.sh decodes exactly this');
     assert.deepEqual({ ...p.env, LOL_VLLM_ARGS_B64: undefined }, { LOL_VLLM_DAEMON: '1', LOL_VLLM_ROOT: '/home/me/lol-vllm', LOL_VLLM_PORT: '8100', LOL_VLLM_MODEL: p.folderPath, LOL_VLLM_ARGS_B64: undefined });
     c.proxy.maxReplyTokens = null; c.vllm.extraArgs = ['--enforce-eager'];
@@ -7017,6 +7046,7 @@ test('vLLM list, Flint (2026-11-02): one GGUF file with another repo\'s config, 
     const argv = V.argvFor(e, s, 40, 32);   // Automatic people at once: 4 to start with (no measurement), so 32
     assert.deepEqual(V.flagMap(argv), {
         '--served-model-name': 'flint', '--max-model-len': '131072', '--max-num-seqs': '32', '--kv-cache-memory-bytes': String(40 * GIB),
+        '--allowed-media-domains': 'lol-no-web-media.invalid',
         '--enable-prefix-caching': true, '--reasoning-parser': 'glm47', '--enable-auto-tool-choice': true, '--tool-call-parser': 'glm47',
         '--exclude-tools-when-tool-choice-none': true, '--hf-config-path': '/h/lol-vllm/hf/flint-nvfp4-gguf/config',
         '--tokenizer': '/h/lol-vllm/hf/flint-nvfp4-gguf/config', '--override-generation-config': { max_new_tokens: 32768 },

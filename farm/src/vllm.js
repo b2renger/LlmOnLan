@@ -446,6 +446,15 @@ function installedVersion(st, root) {
     return (inst && inst.version) || null;
 }
 
+// A picture reaches vLLM only inside a request (review 2026-12-21 M5). vLLM fetches whatever web address a request
+// names as a picture, a sound or a video, from the farm's own computer: any laptop the gate lets in could have the farm
+// read an address of its choice (measured on 0.33.0: a listener on the farm's computer was fetched, `ua=vLLM/0.33.0`).
+// With one allowed domain that no address has, every web address is refused (*"The URL must be from one of the allowed
+// domains"*) and a picture inside the request (`data:`, as Open WebUI and LOL Vibe send them) still answers. First
+// among the flags: a model's own or an operator's `--allowed-media-domains` (extraArgs) comes later and wins, as vLLM
+// keeps a repeated flag's last value. The setting is in vLLM 0.30.0's config too (read, not run).
+const NO_WEB_MEDIA = ['--allowed-media-domains', 'lol-no-web-media.invalid'];
+
 function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false, vllmVersion = null } = {}) {
     const own = withoutDropped([...(entry.args || [])], vllmVersion);
     let gen = {};
@@ -459,6 +468,7 @@ function argvFor(entry, s, kvGib, maxNumSeqs, { unified = false, vllmVersion = n
         '--max-model-len', String(s.ctx),
         '--max-num-seqs', String(maxNumSeqs),
         '--kv-cache-memory-bytes', String(Math.round(kvGib * GIB)),
+        ...NO_WEB_MEDIA,
         ...own,
         ...(Object.keys(gen).length ? ['--override-generation-config', JSON.stringify(gen)] : []),
         ...(unified ? ['--gpu-memory-utilization', String(UNIFIED_UTIL)] : []),
@@ -568,7 +578,12 @@ function adoptable(config, running, { unified = false, gpuName = null, root = co
     const seats = v.parallel === 'auto' ? seatsAuto(entry, gpuName, s.ctx, peopleFit(kvGib, s.ctx, facts(entry))).seats : v.parallel;
     const maxNumSeqs = v.maxNumSeqs === 'auto' ? maxNumSeqsAuto(seats) : v.maxNumSeqs;
     const want = flagMap(argvFor(entry, s, kvGib, maxNumSeqs, { vllmVersion }));
-    for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) if (stable(want[k]) !== stable(have[k])) diff.push(k);
+    for (const k of new Set([...Object.keys(want), ...Object.keys(have)])) {
+        // A server that runs without NO_WEB_MEDIA (started by hand, or by a farm from before the flag) is kept as it
+        // runs: the farm's next start of it adds the flag. One that runs with a value of its own differs, as any flag.
+        if (k === NO_WEB_MEDIA[0] && !(k in have)) continue;
+        if (stable(want[k]) !== stable(have[k])) diff.push(k);
+    }
     if ((running.minFreeGb ?? null) !== minFreeOf(v.minFreeGb, unified)) diff.push('minFreeGb');
     return { ok: diff.length === 0, resolved: { kvGib, maxNumSeqs, seats }, diff };
 }
@@ -1546,7 +1561,7 @@ module.exports = {
     supported, decodeWsl, parseWslList, defaultDistro, scriptCommand,
     parseStatus, memOf, vllmEntry, folderOf, modelDir, configDir, diskOf, resolveRoot, facts, draftOf, peopleFit, measuredFor, seatsAuto, maxNumSeqsAuto, poolGib,
     familyArgs, isGeneric, repoOf, newLibraryEntry, syncFolderEntries, applyChange, ocrFit,
-    settingsOf, argvFor, withoutDropped, versionBelow, installedVersion, planFor, flagMap, adoptable,
+    settingsOf, argvFor, NO_WEB_MEDIA, withoutDropped, versionBelow, installedVersion, planFor, flagMap, adoptable,
     bootDecision, unanswered, keepRunning, gpuFit, hostGpuOf, downDecision, isOrphan, takeOverPlan, startPhase, logOffset, explainFailure, installStepText, downloadFailure, problemsFrom, tooOld, diskCheck, baseUrl,
     answers, runCmd, linuxCmd, spawnScript, wslDistros, wslAnswer, lxssBasePath, hostDiskFree, status, probe, targetOf, logFile, readLog,
     start, waitReady, stop, stopInstall, folderBytes, install, removeFolder, takeOverProbe, setMarker,

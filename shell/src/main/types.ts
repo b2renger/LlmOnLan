@@ -13,7 +13,8 @@ export interface FarmSnapshot {
     endpoint?: string;       // http://<ip>:<proxyPort>
     openaiBaseUrl: string;   // http://<ip>:<proxyPort>/v1  — exactly what OWUI wants
     requiresKey: boolean;
-    models: { id: string; default?: boolean; underlying?: string }[];
+    // catalog, plain: which model the farm says the name is (MODEL_LABELS_PLAN); absent from a farm before it.
+    models: { id: string; default?: boolean; underlying?: string; catalog?: string; plain?: boolean }[];
     healthy: boolean;
     version?: string;
     health?: {

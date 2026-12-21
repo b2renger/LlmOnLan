@@ -15,6 +15,7 @@ const { vllmEntry, flagMap } = require('./vllm');
 const { farmId } = require('./identity');
 const { normIp } = require('./seats');
 const { MODEL: EMBED_MODEL } = require('./embed');
+const { identityOf } = require('./presets');
 
 const PKG_VERSION = require('../package.json').version;
 
@@ -64,7 +65,13 @@ function servedEngineModel(config) {
 // adds to that list (VIBE_REDESIGN_PLAN A2: Open WebUI's picker shows `name`).
 function servedModels(config) {
     const lc = servedEngineModel(config);
-    return lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
+    const list = lc ? [lc] : servedEntries(config).map((e) => ({ id: e.servedName, underlying: e.underlying, default: e.isDefault }));
+    // Which model each name is (MODEL_LABELS_PLAN): the capacity catalog's id when the name holds one, and whether the
+    // name is that model and nothing else (a fine-tune, another size or a name the catalog does not know: false).
+    return list.map((m) => {
+        const who = identityOf(m.underlying || m.id);
+        return { ...m, ...(who.catalog ? { catalog: who.catalog } : {}), plain: who.plain };
+    });
 }
 
 // PURE: the names the seat gate adds to the model list: every id gets the model behind it and its checkpoint (the owner,

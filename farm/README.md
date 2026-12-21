@@ -580,6 +580,13 @@ sent) were replayed straight to vLLM, 2 to 8 times each, with a 32,768-token lim
   refuses with or without a limit. In a separate check through the same stack, a 39,223-token prompt with no
   `max_tokens` was answered, and the same prompt sending `max_tokens: 32768` got vLLM's 400.
 
+**What a request may name.** The farm always starts vLLM with `--allowed-media-domains lol-no-web-media.invalid`, a
+name no address has: a picture, a sound or a video must travel inside the request, as Open WebUI and LOL Vibe send
+them. Without it, vLLM fetches any web address a request names, from the farm's own computer, for every laptop the
+farm lets in. If a tool of yours must name pictures by address, give the domains it may use in
+`vllm.extraArgs` (`--allowed-media-domains example.org`): it comes later in the command. A vLLM that
+already runs without the flag is kept as it runs; the farm's next start of it adds the flag.
+
 ## Basalt, run by the farm (NVIDIA Blackwell only)
 
 Since farm-v0.0.64 ([BASALT_ENGINE_PLAN](../docs/plans/BASALT_ENGINE_PLAN.md), phase 1); `--image-remote-only` (below)

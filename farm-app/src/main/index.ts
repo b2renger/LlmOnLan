@@ -20,6 +20,7 @@ import { farmInstalled } from './paths';
 import { runSetup, setShareMode, ensurePluginPorts, refreshFarmCodeIfUpdated } from './installer';
 import { reapStaleFarm } from './farmProcess';
 import { FarmSupervisor } from './farmSupervisor';
+import { appendFarmLog } from './farmLog';
 import { autostartEntry } from './util';
 import { initUpdateCheck, checkFarmUpdate, setUpdateNotifier } from './updater';
 import { FarmSettings, FarmState, SetupProgress } from './types';
@@ -315,6 +316,8 @@ app.on('before-quit', (e) => {
     e.preventDefault();
     if (quitting) return;
     quitting = true;
+    // A line in the log (review 2026-12-21 L10): a Farm app that was closed is told from one that was killed or fell.
+    appendFarmLog('The Farm app is closing (its window closed, or Quit): the farm stops first.\n');
     if (win && !win.isDestroyed()) win.show();
     void supervisor.stop().finally(() => app.exit(0));
 });

@@ -30,7 +30,9 @@ stub('paths', {
     farmRoot: () => farmDir, lolEntry: () => path.join(farmDir, 'bin', 'lol.js'),
     bundledPython: () => 'python', pythonDir: () => farmDir, ollamaDir: () => farmDir,
 });
-stub('farmLog', { appendFarmLog: () => {} });
+const logged = [];   // what the supervisor writes to farm.log
+const FARM_LOG_STUB = { appendFarmLog: (t) => { logged.push(String(t)); } };
+stub('farmLog', FARM_LOG_STUB);
 const UTIL_STUB = {
     killTree: async (pid) => { calls.push(['killTree', pid]); },
     killOne: async (pid) => { calls.push(['killOne', pid]); },
@@ -97,9 +99,12 @@ test('a crash of `lol up` is restarted only after the dead run\'s processes are 
     await sup.start();
     const dead = spawned[spawned.length - 1];
     calls.length = 0;
+    logged.length = 0;
     dead.emit('exit', 1);
     await settle();
     assert.deepEqual(calls.map((c) => c[0]), ['reap', 'spawn'], JSON.stringify(calls));
+    assert.ok(logged.some((l) => /The farm's process exited \(code 1\)\. The Farm app starts it again \(1 of 5\)\.\n$/.test(l)),
+        `the exit and the restart are in the log people are sent to (review 2026-12-21 L10): ${JSON.stringify(logged)}`);
     assert.ok(!calls.some((c) => c[0] === 'lolDown' || c[0] === 'killTree'), 'a crash stops nothing: the next `lol up` keeps vLLM');
     await settle();
     assert.equal(sup.getState().status, 'ready');
@@ -117,7 +122,9 @@ test('Quit after the farm kept crashing still runs `lol down`: a `lol up` that k
     const sup = new FarmSupervisor();
     await sup.start();
     sup.crashRestarts = 5;   // the restarts used up (each reaped the dead run's runtime file)
+    logged.length = 0;
     spawned[spawned.length - 1].emit('exit', 1);
+    assert.ok(logged.some((l) => /exited \(code 1\) and is not started again: 5 restarts are used up/.test(l)), JSON.stringify(logged));
     await settle();
     assert.equal(sup.getState().status, 'error', 'it gave up after 5 restarts');
     assert.ok(!fs.existsSync(path.join(farmDir, '.lol-runtime.json')), 'no runtime file, no child');
@@ -154,6 +161,7 @@ test('the share toggle in index.ts keeps the engine; Quit and Stop do not; Quit 
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'index.ts'), 'utf8');
     assert.ok(/set-share-network[\s\S]*?supervisor\.stop\(\{ keepState: true, keepEngine: true \}\)/.test(src));
     assert.ok(/before-quit[\s\S]*?supervisor\.stop\(\)\.finally\(\(\) => app\.exit\(0\)\)/.test(src) && /farm-stop', async \(\) => \{ await supervisor\.stop\(\);/.test(src));
+    assert.ok(/before-quit[\s\S]*?quitting = true;[\s\S]*?appendFarmLog\('The Farm app is closing/.test(src), 'a Quit leaves its line in the log: a closed Farm app is told from a killed one');
     assert.ok(/win\.on\('close', \(e\) => \{ if \(process\.platform !== 'darwin'\) \{ e\.preventDefault\(\); app\.quit\(\); \} \}\)/.test(src), 'closing the window goes through Quit, the window kept');
     assert.ok(/win\.on\('closed', \(\) => \{ win = null; \}\)/.test(src) && /second-instance', \(\) => \{ if \(win && !win\.isDestroyed\(\)\)/.test(src), 'a second launch during a stop never touches a destroyed window');
     const ui = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
@@ -240,6 +248,41 @@ test('the wizard run again keeps the farm\'s config (its model folder above all)
         assert.deepEqual(ollamaModelsEnv(JSON.stringify({ storage: { dir, ollama: 'E:\\ollama' } })), { OLLAMA_MODELS: 'E:\\ollama', OLLAMA_NOPRUNE: '1' });
         assert.deepEqual(ollamaModelsEnv(JSON.stringify({})), {});
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Review 2026-12-21 L10: a log over 5 MB was emptied at an app start, and with it the record of why a farm that had
+// served for a day stopped. It is kept beside the new one, once.
+test('farm.log past its size is kept as farm.log.1 at a start, not emptied; a small one is appended to', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-farmlog-test-'));
+    const f = path.join(dir, 'farm.log');
+    stub('electron', { app: { getVersion: () => '0.0.0-test', getPath: () => dir } });
+    const realFarmLog = () => { const p = path.join(BUILD, 'farmLog.js'); delete require.cache[p]; return require(p); };
+    try {
+        // A small log: appended to, nothing set aside.
+        fs.writeFileSync(f, 'yesterday: the farm stopped because of X\n');
+        realFarmLog().appendFarmLog('a new start');
+        assert.match(fs.readFileSync(f, 'utf8'), /^yesterday: the farm stopped because of X\n\S+ a new start\n$/);
+        assert.ok(!fs.existsSync(`${f}.1`));
+        // Past the cap: the old file is beside the new one, whole; the new one holds only this start.
+        const old = `the last lines before the farm stopped\n${'x'.repeat(6 * 1024 * 1024)}\n`;
+        fs.writeFileSync(f, old);
+        const L = realFarmLog();
+        L.appendFarmLog('a start after trouble');
+        assert.equal(fs.readFileSync(`${f}.1`, 'utf8'), old, 'what the farm wrote before it stopped can still be read');
+        assert.match(fs.readFileSync(f, 'utf8'), /^\S+ a start after trouble\n$/);
+        // Once per app run: a second line is appended, nothing moves again.
+        L.appendFarmLog('and it goes on');
+        assert.equal(fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).length, 2);
+        // An older farm.log.1 is replaced by the newer one, never piled up.
+        fs.writeFileSync(f, `newer${'y'.repeat(6 * 1024 * 1024)}`);
+        realFarmLog().appendFarmLog('again');
+        assert.ok(fs.readFileSync(`${f}.1`, 'utf8').startsWith('newer'));
+        assert.deepEqual(fs.readdirSync(dir).sort(), ['farm.log', 'farm.log.1']);
+    } finally {
+        stub('electron', { app: { getVersion: () => '0.0.0-test', getPath: () => farmDir } });
+        stub('farmLog', FARM_LOG_STUB);
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 test('the update check reads the releases feed, and the GitHub API only when the feed holds no farm release (2026-11-10: a 403)', async () => {

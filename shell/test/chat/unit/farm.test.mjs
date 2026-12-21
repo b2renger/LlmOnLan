@@ -296,7 +296,13 @@ export default (test) => {
     const { app } = stubApp();
     const farm = createFarmModel(app);
     farm.update(fullBridge());
-    assert.deepEqual(farm.modelInfo('assistant'), { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: true });
+    // catalog and plain: which model the farm says the name is (MODEL_LABELS_PLAN); null from a farm that does not say.
+    assert.deepEqual(farm.modelInfo('assistant'), { id: 'assistant', underlying: 'Qwen3.8-27B-UD-Q2_K_XL', default: true, catalog: null, plain: null });
+    const said = fullBridge(); said.models = [{ id: 'assistant', underlying: 'qwen4:35b-a3b', default: true, catalog: 'qwen4-35b-a3b', plain: true }, { id: 'odd', catalog: 7, plain: 'yes' }];
+    farm.update(said);
+    assert.deepEqual(farm.modelInfo('assistant'), { id: 'assistant', underlying: 'qwen4:35b-a3b', default: true, catalog: 'qwen4-35b-a3b', plain: true });
+    assert.deepEqual(farm.modelInfo('odd'), { id: 'odd', underlying: null, default: false, catalog: null, plain: null }, 'anything but a string and a boolean is not taken');
+    farm.update(fullBridge());
     assert.equal(farm.modelInfo('nope'), null);
     assert.equal(farm.cap('gemma4:12b', 'vision'), 'unknown', 'no resolver installed yet');
     farm.setCapResolver((underlying, name) => (underlying === 'gemma4:12b' && name === 'vision' ? 'yes' : 'no'));

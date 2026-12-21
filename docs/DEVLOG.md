@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (16:29–16:38) — By day: the owner's five yeses; **Glimmer shown**; three of review n° 41's held patches on `main`
+
+- **The answers** (16:29, all yes) in DECISIONS, the cookie plan's status line set to approved.
+- **Muse Glimmer 1.5 shown** in the panel's Basalt library (`capacity/basalt.json` `hidden: false`, `hiddenWhy` gone).
+  Meta's line stays on screen: its `recommend.watch` (*"Meta's usage policy: not for people under 18."*) is the
+  panel's *Watch* line; the library test now asserts Glimmer listed and that sentence there (other schools install
+  this farm). Farm suite 352 (`4228b106`).
+- **M5, L5 and L10 on `main`** (their patches of night n° 41, `git apply` clean): vLLM starts with one allowed media
+  domain no address has (M5, its docs too); `/lol/self`'s models say which catalog model a name is (`catalog`,
+  `plain`) and LOL Vibe's labels follow it (L5, MODEL_LABELS_PLAN); the Farm app keeps `farm.log.1` in place of
+  emptying it and logs the farm's exit and its own closing (L10). **Checked:** the farm's suite 352 on Node 26 and on
+  Electron's Node 24.23; the Farm app's 16 + 3; the chat suite 2,106 passed, 1 skipped, lint 0 (306 files). The
+  patches add checks inside existing tests, so the counts did not move; each was shown failing on the code before it
+  when it was made (n° 41).
+- **Not on `main`: the H1 fix.** It goes on a local branch that nothing pushes, for the farm-only release's test build;
+  `main` and `night` get it only with the release push (DECISIONS 16:29).
+
 ## 2026-12-21 (14:37–14:50) — By day: **the farm's panel walked on a real Basalt farm**; six things it said wrong, fixed
 
 The night's second objective, done by day. **The farm people use** (this computer) was closed by its window at 14:37:17

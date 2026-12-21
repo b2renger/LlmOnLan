@@ -50,7 +50,9 @@ export function capsFromBridge(bridge) {
   const models = b && Array.isArray(b.models)
     ? b.models
       .filter((/** @type {any} */ m) => m && typeof m.id === 'string')
-      .map((/** @type {any} */ m) => ({ id: m.id, underlying: m.underlying || null, default: !!m.default }))
+      // catalog, plain: which model the farm says the name is (MODEL_LABELS_PLAN); null from a farm before it.
+      .map((/** @type {any} */ m) => ({ id: m.id, underlying: m.underlying || null, default: !!m.default,
+        catalog: typeof m.catalog === 'string' ? m.catalog : null, plain: typeof m.plain === 'boolean' ? m.plain : null }))
     : [];
 
   return /** @type {FarmCaps} */ ({

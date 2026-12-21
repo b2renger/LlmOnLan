@@ -652,7 +652,7 @@ function createPanel(host, app) {
     // Judge the model behind a farm alias ("assistant" on llama.cpp), named as the farm names it.
     const info = shown && app.farm && typeof app.farm.modelInfo === 'function' ? app.farm.modelInfo(shown) : null;
     const m = (info && info.underlying) || shown;
-    const p = profileFor(m);
+    const p = profileFor(m, null, info);
     model.textContent = !m ? '' : p.edits === 'good' ? t('project.modelGood', { model: m })
       : p.edits === 'weak' ? t('project.modelWeak', { model: m })
       : p.tried ? t('project.modelTried', { model: m, tried: p.tried }) : t('project.modelUnknown', { model: m });

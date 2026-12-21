@@ -46,10 +46,11 @@ processed in a cloud; the code follows the ponytail ladder.
   one a line of `privacy.md`.
 - [OWUI_COOKIE_PLAN.md](OWUI_COOKIE_PLAN.md) — **Open WebUI 0.14.2 and later under the client, with no sign-in**
   (the owner's yes of 2026-12-21 to a plan): the page's calls send the token when there is one, else the cookie; the
-  release check the same; then the pin moves. Written, for the owner to read.
+  release check the same; then the pin moves; a port chosen at random per install (M4). **Approved by the owner,
+  2026-12-21 16:29**; built the 21st and 22nd.
 - [MODEL_LABELS_PLAN.md](MODEL_LABELS_PLAN.md) — **LOL Vibe's label for a model follows the model, not the first
   letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
-  finding's fix, written 2026-12-21, to build after the tags of client v0.2.31 and farm-v0.0.68.
+  finding's fix, written 2026-12-21; **its patch on `main` since 2026-12-21 16:37** (both suites).
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
   **approved by the owner, 2026-12-21** (it changes a line of Open WebUI's contract, in the same commit).
@@ -116,15 +117,15 @@ file stays the whole list.
      `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract, in the same
      commit. **S–M**. Client. **Its step 1 built on `main` the same day** (checked on Windows with a hostile
      environment); left: the release check with one, and the Mac.
-   - **M5, the farm: vLLM fetches a web address a request names.** **Patch ready, kept off `main` by the test
-     build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch), and
+   - **M5, the farm: vLLM fetches a web address a request names.** **On `main` since 2026-12-21 16:37, with its
+     docs** (the farm's suite 352 on both Nodes): [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch), and
      [its doc changes](../reviews/2026-12-21-n41.vllm-no-web-media.docs.patch) (`farm.md`, the README)
      (`git apply --check` clean on `main`, 2026-12-21 03:50): every vLLM start names one allowed media domain that no address has
      (`vllm.js` `NO_WEB_MEDIA`, ahead of the model's and the operator's own flags, which win); the adoption check
      keeps a server that runs without it (the take-over too: with that tolerance taken out, six of the suite's
      tests fail, production's golden adoption among them). The farm's suite passes with it; live, a scratch farm
      started from the patched code refused a web address and answered the same picture sent inside the request.
-     To do when it is applied: `farm.md` and the README's vLLM section. llama.cpp b13368 was checked the same night:
+     Its docs went in with it. llama.cpp b13368 was checked the same night:
      it refuses this computer, private addresses and `file:` by itself, and would fetch a public web address (its own
      switch for that, if it has one, not looked for). **S**. Farm.
    - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
@@ -134,16 +135,16 @@ file stays the whole list.
      client's rows refuse a name with other words than the measured model's (the farm's `PLAIN_WORD` rule) and take a
      publisher's prefix. **[MODEL_LABELS_PLAN](MODEL_LABELS_PLAN.md), written 2026-12-21:** the farm says which
      catalog model a served name is and whether it is that model and nothing else (two optional fields of
-     `/lol/self`'s models, one rule in one place); the client's rows are keyed by that id first. **Patch ready, off
-     `main`:** [the patch](../reviews/2026-12-21-n41.model-labels.patch) (both suites pass with it in a worktree;
-     it applies beside M5's). After the tags. **S** on each side. Farm, client.
+     `/lol/self`'s models, one rule in one place); the client's rows are keyed by that id first. **On `main` since
+     2026-12-21 16:37:** [the patch](../reviews/2026-12-21-n41.model-labels.patch) (the farm's suite 352, the chat
+     suite 2,106). **S** on each side. Farm, client.
    - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
    - **L10, the Farm app: `farm.log` is emptied when a farm that ran long is started again** (over 5 MB, the
      whole file goes: `farmLog.ts`; on 2026-12-21 it took the only record of why the farm had stopped). Keep the old
      file beside it (`farm.log.1`) in place of emptying it, and write the two things the log never held: that the
-     farm's process exited (its code, the restart's number), and that the Farm app is closing. **Patch ready, off
-     `main`:** [the patch](../reviews/2026-12-21-n41.farm-log-kept.patch) (the Farm app's suite 16 + 3 with it;
-     four tests fail on today's code). After the tags. **S**. Farm app.
+     farm's process exited (its code, the restart's number), and that the Farm app is closing. **On `main` since
+     2026-12-21 16:37:** [the patch](../reviews/2026-12-21-n41.farm-log-kept.patch) (the Farm app's suite 16 + 3;
+     four tests fail on the code before it). **S**. Farm app.
    - **The farm's stop of 2026-12-21 04:28, to reproduce** (a test, nothing to build; the cause is not known:
      DEVLOG 2026-12-21, three entries). Only on a weekend night, **the farm people use stopped first** (the owner's
      rule of 2026-11-14), and started again after, its page compared. In this order: (1) a scratch `lol up` with its
