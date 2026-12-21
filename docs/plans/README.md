@@ -51,7 +51,9 @@ file stays the whole list.
 ## 1. Now
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
-   0 high, 5 medium, 7 low; review findings are work approved in advance). In this order:
+   0 high, 5 medium, 7 low; review findings are work approved in advance). **Done the same night, in the test
+   builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
+   Left, in this order: M3's step 2, M5, L5. As filed:
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
      it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **Patch ready:**
      [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the

@@ -268,10 +268,9 @@ extras) installs into `.venv` itself. A model of the list that needs a newer vLL
 **The models** are a list in the vLLM section, and **every one sees pictures** (the owner, 2026-12-18: *"We should
 definitely have vision whatever the model"*, then *"remove the blind models"*): Nemotron 3.5 Lightning and Flint left the
 list that day, a list a farm saved drops any entry marked blind, and **Add** refuses a folder the check finds blind (*"… does not read pictures, and every model this farm serves must"*).
-**Not closed yet: a model added by its Hub name.** Nothing is known of it until it is downloaded, so Add takes it, and
-once downloaded it can be chosen and served even when the check of its folder says it is blind (review 2026-12-21:
-the retired Nemotron came back by its name on a scratch farm; a tested fix, which refuses it when it is chosen, is
-in [docs/reviews](../docs/reviews/2026-12-21-n41.blind-by-name.patch), not applied). A farm that served a blind model is asked to pick another
+A model added by its Hub name cannot be checked at Add (nothing is known of it until it is downloaded): it is
+refused when it is chosen (**Use this**), with the same sentence, once the check of its folder says it is blind
+(`vllm.js` `applyChange`; review 2026-12-21, *not released yet*: up to farm-v0.0.67 it was served). A farm that served a blind model is asked to pick another
 (*"not in the vLLM list: pick one there"*), never switched on its own. Their measurements stay in RESULTS and the
 capacity page. On the list: the NVFP4 checkpoints the spike measured, with the flags it ran them with, two added on
 2026-10-09 that hear sound in a chat message (measured the same way on the PRO 6000,

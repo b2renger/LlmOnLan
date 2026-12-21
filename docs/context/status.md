@@ -20,18 +20,30 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (night n° 39, 2026-12-19), in the test builds 0.2.30+n39.2 and 0.0.67+n40** (HUMAN_TESTS T13
-part C and T14 part D; DEVLOG 2026-12-19):
+**On `main`, not released yet (nights n° 39 to n° 41), in the test builds 0.2.30+n41 and 0.0.67+n41** (built
+2026-12-21 03:26 from `8525a001`, in place of 0.2.30+n39.2 and 0.0.67+n40; HUMAN_TESTS T13 part C and T14 part D;
+DEVLOG 2026-12-19 and 2026-12-21):
+- **The review of 2026-12-21's fixes** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md)).
+  Client: a sketch's syntax error is found from the end of the sketch, so a call written over several lines above
+  it is not blamed; Open WebUI starts without seven names of the person's environment (`sidecar.ts` `inheritedEnv`:
+  Python's four, `DATABASE_URL`, the plural `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS`) and with
+  `PYTHONNOUSERSITE=1` (the old build, with them set, failed its release check: no database in the data folder, the
+  model list asked of another server; the new one passes it); the weak-model hint names Qwen4. Farm: a model added
+  by its Hub name is refused when chosen once its folder is known blind. Checked: `test:chat` 2,100/0/1, farm 338 on
+  both Nodes, the Farm app 15 + 3, the whole harness 444 and one scenario's own fault (corrected), the release check
+  on the packed client alone, with the stray variables, and with the Farm app's files as the second farm, the
+  real-farm set 11 passed (1 failed on the scratch farm's stand-in reader, 2 skipped). **Still open from that
+  review:** every other inherited name (a plan), Open WebUI answering under another site's `Host` (the owner's
+  call), vLLM fetching a web address a request names (filed), LOL Vibe's labels by a name's first letters (filed).
 - **Client:** the pill's panel shows each farm's lines whole (440 px, wrapped, a taller list; the owner's *"the pill
   information is often truncated"*); a farm card names the real model; the five patches of the 12-16 review and night
   n° 38 (the page check's WebRTC, the preload's comment, the Project panel's listeners, a sketch's syntax-error line,
   Read the news' credit); LOL Vibe's profile for Qwen4 (good at edits, 32,768 a step). `test:chat` 2099/0/1, the whole harness 445/0, the real-farm set 12/0, the release check
   passed on the packed build, alone and with the Farm app's files as the second farm.
 - **Farm:** every model the farm lists or recommends sees pictures (Nemotron 3.5 Lightning and Flint out of the vLLM
-  list, a saved list drops blind entries, Add refuses a blind folder or path and the take-over never marks one; the
-  owner's *"remove the blind models"*. **One door is still open** (review 2026-12-21): a model added by its Hub name
-  is not known blind until it is downloaded, and can then be chosen and served; a tested fix is ready, not applied:
-  [the patch](../reviews/2026-12-21-n41.blind-by-name.patch)); every id in the model list named with its real model and checkpoint (the owner's *"the real names of the
+  list, a saved list drops blind entries, Add refuses a blind folder or path, a model added by its Hub name is
+  refused when chosen once its folder is known blind (review 2026-12-21), and the take-over never marks one; the
+  owner's *"remove the blind models"*); every id in the model list named with its real model and checkpoint (the owner's *"the real names of the
   models and checkpoint versions"*), the panel's field **Name chats use**. Farm 338 on Node 26 and the Farm app's Node 24.
 - **Farm, 2026-12-20 (`fd327a2`, in the test build 0.0.67+n40, built that day at 12:31 in place of 0.0.67+n39):** the
   panel's speed for a Basalt engine is the generated tokens over `basalt_decode_seconds_total`; it was read from a

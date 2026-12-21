@@ -26,7 +26,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n40 (3 min)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n41 (3 min)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
@@ -97,16 +97,17 @@ search comes back, so not during a lesson.
 
 *Expect:* as written.
 
-**Part D, the test build 0.0.67+n40 (3 min, at a quiet hour, after part C or in its place):**
-`farm-app\dist\LlmOnLan-Farm-Setup-0.0.67+n40.exe` (unsigned; it installs over 0.0.65 or 0.0.67, and the next release
-over it). It holds your two rules of 2026-12-18: **every model the farm lists sees pictures** (Nemotron 3.5 Lightning and
+**Part D, the test build 0.0.67+n41 (3 min, at a quiet hour, after part C or in its place):**
+`farm-app\dist\LlmOnLan-Farm-Setup-0.0.67+n41.exe` (unsigned; it installs over 0.0.65 or 0.0.67, and the next release
+over it; built 2026-12-21 03:26 in place of 0.0.67+n40, with one fix of that night's review: a model added by its
+Hub name is refused when chosen once its folder is known not to read pictures). It holds your two rules of 2026-12-18: **every model the farm lists sees pictures** (Nemotron 3.5 Lightning and
 Flint leave the vLLM list; a folder the check finds blind is refused when added) and **the real model names** (every
 name in Open WebUI's menu is the model and its checkpoint), and one fix of 2026-12-20: **the panel's speed for a
-Basalt engine** (it read 14,362 tok/s on a Spark's panel). Built 2026-12-20 12:31 in place of 0.0.67+n39, which lacks
-that fix. Checked: farm 338 on both Nodes and the Farm app 15 + 3 (2026-12-20 12:33); inside, as release.md asks;
-**the client's release check with this build's files as the second farm passed** (2026-12-20 12:50–12:52, DEVLOG).
-Its 746 farm files are 0.0.67+n39's, compared by hash, but for `src/perf.js`, its test and the README.
-1. Install it; the window says *v0.0.67+n40*; the farm comes back on the engine it had.
+Basalt engine** (it read 14,362 tok/s on a Spark's panel). Checked on 0.0.67+n41: farm 338 on both Nodes and the Farm app 15 + 3 (2026-12-21 02:58); inside, as release.md
+asks (its 746 farm files are the checkout's, compared by hash; no config, venv or runtime file; Electron 45.7.0);
+**the client's release check with this build's files as the second farm passed** (2026-12-21 03:33–03:34, the
+packed client 0.2.30+n41; DEVLOG).
+1. Install it; the window says *v0.0.67+n41*; the farm comes back on the engine it had.
 2. The panel's vLLM section lists five models, every one *Sees images*; no Nemotron, no Flint.
 3. On a laptop, Open WebUI's model menu shows the model itself (*Qwen4-35B-A3B-MXFP8 · Basalt* on Basalt).
 4. After a chat, the panel's Performance card reads a person's speed, *tok/s while generating*: hundreds at most (one
@@ -131,7 +132,7 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n39.2 (3 min)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n41 (3 min)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
 `LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
@@ -160,12 +161,19 @@ I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.3
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
 
-**Part C, the test build 0.2.30+n39.2 (3 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n39.2-windows-x64.exe`
+**Part C, the test build 0.2.30+n41 (3 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n41-windows-x64.exe`
 (unsigned: *More info ▸ Run anyway*; it installs over 0.2.30 and keeps your data folder; the next release installs over
-it). It holds the panel fix of 2026-12-18 (*"the pill information is often truncated"*), the real model names, and the
-five small fixes (night n° 38's patches), and LOL Vibe's profile for Qwen4. Checked on the packed build (n39, then
-n39.2 with the Qwen4 row: its release check passed again): the whole harness 445/0, the real-farm set
-12/0, the release check passed with a second farm from the Farm app's own files (DEVLOG 2026-12-19).
+it). It holds the panel fix of 2026-12-18 (*"the pill information is often truncated"*), the real model names, the
+five small fixes (night n° 38's patches), LOL Vibe's profile for Qwen4, and **three fixes of the review of
+2026-12-21** (built that night at 03:26 in place of 0.2.30+n39.2): a sketch's syntax error names its own line when a
+call is written over several lines above it; Open WebUI no longer takes seven variables, nor your own Python
+packages, from your computer's environment (with one of them set, the chat did not start, or wrote its database
+outside your data folder); the hint for a model weak at edits names Qwen4. Checked on the packed 0.2.30+n41
+(DEVLOG 2026-12-21): `test:chat` 2,100/0/1; the whole harness 444 and one scenario whose own yardstick was at fault
+(corrected, 6 of 6 alone); the release check passed alone, with those variables set around the client (the old
+build failed that run), and with a second farm from the Farm app 0.0.67+n41's own files; the real-farm set 11
+passed, 2 skipped (no Classify on the scratch farm) and 1 failed for the scratch farm's reason (its document
+reader is a stand-in, and the scanned page came back as the stand-in's words).
 1. Click the pill: the panel is wider; every line of each farm's card is whole (the model, the seats, the GPU, the
    plugins), wrapped where long, nothing cut with "…"; all your farms show, the list scrolls past a screenful.
 2. Each card names the model itself, e.g. *Qwen4-35B-A3B-MXFP8 · Basalt ★*, not *assistant (…)*.

@@ -22,6 +22,15 @@ its date, before anything else, and commits it. An unanswered question's default
     step 1 included.
   - (5) [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) step 8 (a tier of larger tasks): **not built**; DeepSeek's
     260 GB pack stays on `F:\lol-coding-lab` until the owner answers.
+  - Taken in night n° 41 (2026-12-21, 02:00 on), without asking, no message from the owner: the review that n° 40
+    owed, then, its file written, **the review's small findings fixed as work approved in advance** (a blind model by
+    its Hub name, a sketch's wrong line, Open WebUI's inherited environment, one in-app sentence, two test
+    scripts), each with its test; **both test builds made again as 0.2.30+n41 and 0.0.67+n41** with every release
+    check run again, and HUMAN_TESTS T13 part C and T14 part D pointed at them (the n39.2 and n40 installers stay in
+    `dist`); scratch farms started and stopped beside the live farm on a Monday night with 0 clients (a vLLM 0.33.0
+    on Qwen3.6 at a third of the card, 81 GB at the most; the live farm never touched); four profiles the release
+    check kept in the temp folder removed, each junction unlinked first. Not done without the owner: `privacy.md`
+    (one stale line, proposed), anything about Open WebUI's login (a plan is asked for).
 - **2026-12-19, the chat (17:55–20:39), the coding lab.** In the owner's words:
   - 17:55: *"Try Unsloth's Nano GGUF on the A6000PRO with llama.cpp"*. 19:44: *"we could also benchmark and consider
     muse glimmer 1.5 especially for coding"*. 19:48: *"we want to bench glimmer against nano mistral, if nano mistral

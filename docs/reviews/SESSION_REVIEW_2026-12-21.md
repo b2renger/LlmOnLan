@@ -11,7 +11,9 @@ screens in LOL Vibe, walked on the packed test build.*
 
 **In numbers:** 0 high, 5 medium, 7 low, 3 questions. Of the medium ones, two are in the work since the last
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
-under it; the docs findings are corrected in this session's commits.
+under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
+first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
+small step and L6, in two new test builds. **Left:** M3's second step, M4, M5, L5 and L7.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
 summarised). The findings below were not read by a second model; each carries its own proof.
@@ -255,6 +257,28 @@ detach under `--keep` (the test script, this session).
   project says *There is no index.html yet. Ask the agent to make one.* With the screen locked the panel stays empty
   by design (a hidden page starts nothing): the walk needs the harness's `forcePageVisible`.
 - **Preferences ▸ About**: *LlmOnLan v0.2.30+n39.2 · Open WebUI v0.14.0 · Chat experience powered by Open WebUI*.
+- **What the scope put in a public repository:** the 442 files added or changed since the last review (369 new, most
+  of them the lab's result files) hold no key, token or private-key pattern (a scan by pattern, not a reading); the
+  e-mail addresses in them are fixtures (`example.com`, `school.org`) and one package author's.
+
+## Fixed after the review, the same night (commit `8525a001`, then the test builds 0.2.30+n41 and 0.0.67+n41)
+
+- **M1** (farm): the patch applied. The farm's suite 338 on both Nodes.
+- **M2** (client): the patch applied. `c3` 29 of 29; its new check fails on the old runner (*got 4, want 6*).
+- **M3, the small step** (client, `sidecar.ts` `inheritedEnv`): Open WebUI starts without `PYTHONHOME`, `PYTHONPATH`,
+  `PYTHONSTARTUP`, `PYTHONUSERBASE`, `DATABASE_URL`, `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS` (compared without
+  case), and with `PYTHONNOUSERSITE=1`. A unit test; and the release check with six of those names set around the
+  packed client: **the old build failed it twice (above), the new build passed it** (03:29–03:32), the stray server
+  asked nothing, no database at the stray address. Every other name is still inherited: the second step.
+- **L6** (client): the hint reads *If the farm serves Qwen4, Gemma 4 26B or qwen3.8 …*.
+- **Two test scripts:** the release check's `--keep` (above; seen holding at 03:34), and `k24`'s listener count,
+  which compared the first close with the third and failed when another module's one listener reached the document
+  between them (two runs of five alone: *0, 1, 1*); it now compares the second and third, which still catches the
+  leak it was written for (3, 5, 7).
+- **The builds' checks** (DEVLOG 2026-12-21): `test:chat` 2,100 / 0 / 1; the whole harness 444 and `k24`'s own
+  fault (6 of 6 alone once fixed); the release check on the packed 0.2.30+n41 alone, with the stray variables, and
+  with the Farm app 0.0.67+n41's own files as the second farm; the real-farm set (the session's summary has its
+  count); inside both installers as `release.md` asks.
 
 ## Not checked
 

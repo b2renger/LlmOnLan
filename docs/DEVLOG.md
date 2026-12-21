@@ -9,6 +9,80 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (02:00–03:44) — Night n° 41: the review owed since n° 40, then its small findings fixed and both test builds made again
+
+**The review** ([SESSION_REVIEW_2026-12-21](reviews/SESSION_REVIEW_2026-12-21.md): 0 high, 5 medium, 7 low; the client
+shell and Open WebUI's contract in depth). How each finding was proved:
+- **Suites at the start** (02:01–02:05): farm 338 on Node 26.13 and on the Farm app's Electron Node, the Farm app
+  15 + 3, `test:chat` 2,099/0/1. **The whole harness** (02:05:33–02:24:46): 444 passed, k25 failed (*0.00 % of the
+  pixels changed*) while a probe of mine held a core; alone twice, 3.03 %.
+- **A blind model by its Hub name (M1):** `newLibraryEntry` and `applyChange` run on the retired Nemotron's name:
+  added with `vision: null`, kept by the config's transform, chosen with a folder checked `vision: false`. Live at
+  02:33 on a scratch farm (`d1219/rc40`: this checkout's farm, vLLM 0.33.0 on Qwen3.6 at 0.35 of the card, 81.0 GB
+  with the live farm's 50.2): the panel's Add answered *"… is in the list. Press Download, then Use this."*; removed.
+- **A sketch's wrong line (M2):** the runner's `syntaxLine`, the Preview's scanner and V8 on one sketch (a call over
+  four lines, then `background(220 10);`): 4, 6 and 6. In the sandbox: `c3-sandbox-errors` with a new check, *got 4,
+  want 6*. Its cost on 4,001 lines: 9.3 s (the old order, a mistake at the end).
+- **Open WebUI's inherited environment (M3):** `env-probe.js` (scratch) starts the released sidecar with the
+  client's variables over an environment holding `DATABASE_URL` and the plural `OPENAI_API_BASE_URLS`/`KEYS`
+  (02:24): the model list was *model-of-the-stray*, the farm asked nothing, no `webui.db` in the data folder,
+  958,464 bytes at the stray address; the control without them: the farm asked, the database in the data folder.
+  `PYTHONHOME`: the bundle's Python does not start. A stand-in `typing_extensions.py` in a scratch user folder
+  (`APPDATA` set for that one process): imported in place of the bundle's (*order on the path: USER, bundle*).
+  **Through the packed client 0.2.30+n39.2** (the release check with the variables set around it, 03:00:57–03:02:04
+  and 03:02:19–03:03:26): FAILED both times, *no webui.db 60 s into the first start*; the stray database written,
+  the stray server asked twice; with `PYTHONHOME`, Open WebUI's log: *No module named 'encodings'*.
+- **Open WebUI's `Host` (M4):** on the released 0.14.0 and the scratch 0.14.3 sidecars, a sign-in and the chat list
+  sent with another site's `Host` and `Origin` and a browser's same-origin headers: 200 and 200 on both (02:26).
+- **vLLM fetching (M5):** on the scratch farm, a chat request naming a picture on a listener of mine (127.0.0.1):
+  *"Red"*, the listener logged `ua=vLLM/0.33.0`; `file:` refused. With `--allowed-media-domains
+  lol-no-web-media.invalid` in the scratch config's `extraArgs` (02:44–02:47): refused, the listener silent, the
+  same picture inside the request answered. An Ollama scratch farm (LiteLLM 1.108.19, the stand-in Ollama, its own
+  ports): answered, the listener silent.
+- **The walk** on the packed test build (02:39–02:43, relaunched by hand with the release check's seal, the page
+  forced visible: the screen is locked at night and a hidden page starts no panel): the pill's panel with six farms
+  at 1264 × 821 and 900 × 600 (inside the window, the list scrolls, nothing clipped); Open WebUI's menu shows
+  *Qwen3.6 35B-A3B · NVFP4* for `assistant`; LOL Vibe's empty chat, Project panel, **+** menu and a new project;
+  the model's sentence is in the chip's menu, hidden under the project's name (T13 part C's step 3 said otherwise).
+- **The release check on the packed 0.2.30+n39.2** against that farm: passed three times (02:33:28–02:39:02).
+- **Four explorers** (Haiku: the shell's Open WebUI surface from the code, the contract docs' claims, leftovers of
+  the retired names, the lab report against RESULTS' tables): their lists compared here; the report had no
+  mismatched number, and one sentence wrong against the result files (five Blender misses, Glimmer's three on one
+  request).
+
+**Then the fixes** (work approved in advance; commit `8525a001`, 03:06):
+- M1 and M2 as the two patches in `docs/reviews`; M3's small step (`sidecar.ts` `inheritedEnv`: seven names dropped
+  without case, `PYTHONNOUSERSITE=1`) with a unit test; `project.modelWeak` names Qwen4.
+- Two test scripts: the release check's `--keep` (its two relaunches were not detached: a passed check's kept
+  client died with the script; seen holding at 03:34), and `k24`'s listener count (it compared the first close with
+  the third; *0, 1, 1* failed two runs of five alone; the second and third now; 6 of 6).
+- **Checked on the fixed code:** `test:chat` 2,100/0/1 (03:05); farm 338 on both Nodes, the Farm app 15 + 3
+  (02:58); the whole harness 444 passed and `k24` failed on its own yardstick (03:06–03:25, the second port slot:
+  the scratch farm held the mock's ports); k25 passed in it.
+- **The test builds** (03:25:55–03:26:58): `LlmOnLan-Setup-0.2.30+n41-windows-x64.exe` (120,599,519 bytes, sha256
+  `37c807fa…`) and `LlmOnLan-Farm-Setup-0.0.67+n41.exe` (114,300,416 bytes, `3f0d7ab4…`). Inside: the versions, the
+  four changes in the client's `app.asar`, Electron 45.7.0 in both, the Farm app's 746 farm files equal to the
+  checkout by sha256, no config, venv, runtime or key file.
+- **The release check on the packed 0.2.30+n41:** passed alone (03:27:31–03:29:43: ready 18.0 s, the PDF read by the
+  farm, the coding agent 3.6 s, the quit, the kill and the repair); **passed with `DATABASE_URL`, the plural pair,
+  `PYTHONHOME`, `PYTHONPATH` and `PYTHONSTARTUP` set around it** (03:29:55–03:32:09: the stray server asked nothing,
+  no database at the stray address); passed with the Farm app 0.0.67+n41's own files as the second farm
+  (03:33:04–03:34:47, `--keep`: the farm chosen while Open WebUI started, ready on it in 29.4 s, the PDF read by
+  that farm's reader).
+- **The real-farm set** (03:35–03:38): 11 passed, 2 skipped (no Classify on the scratch farm), 1 failed: the
+  scanned-page half of the PDF scenario read *"fake page text"*, the scratch farm's stand-in reader's words (a real
+  vision model reads scans; none was loaded).
+- **The class rehearsal** (03:38:47–03:43:35, this checkout's client, the released sidecar): 0 moves, no *keeps
+  exiting*, ready 34.3 s (one restart after its first start, by design: the farm was heard 0.3 s after Open WebUI
+  began) and 19.6 s, first chats 23.5 and 20.7 s, `sealHeard` empty, connections 127.0.0.1 only
+  (`results/rehearsal-2026-12-210243-2c.json`).
+- **Docs to the code:** HUMAN_TESTS (T13 part C's step 3 and builds, T14 part B done, part D's build), the IDE
+  guide, the farm README (the presets without blind models; Add by name), GETTING_STARTED's heading, the lab report
+  and RESULTS (the Blender misses), the contract and farm modules (the three measured limits), status.
+- **Left as it was found:** the live farm (0.0.65, Basalt Qwen4, 0 clients, 50.2 GB) read at the start and at each
+  stop of a scratch farm; nothing of the session listening; the worktree and the four kept profiles removed, each
+  junction unlinked first.
+
 ## 2026-12-20 (12:56–13:15) — Open WebUI 0.14.3 under the released client: it never gets past "Finishing sign-in"
 
 - **Built in scratch, the pin untouched:** `scratchpad/ow0143/` holds a copy of `sidecar/build-sidecar.mjs`,
