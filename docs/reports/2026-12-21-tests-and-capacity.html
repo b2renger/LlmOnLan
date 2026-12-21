@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LlmOnLan: tests and capacity, December 2026</title>
+<style>
+  /* The shell's own tokens (docs/context/design.md), light first; the three series colours are the chart palette's
+     first three slots, checked on both surfaces (colour-blind separation and contrast). */
+  :root {
+    --bg:#fafafa; --surface:#ffffff; --surface-2:#f4f4f5; --border:#e4e4e7;
+    --text:#18181b; --muted:#52525b; --grey:#71717a;
+    --green:#15803d; --amber:#a16207; --danger:#b91c1c;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#09090b; --surface:#18181b; --surface-2:#1f1f23; --border:#27272a;
+      --text:#e4e4e7; --muted:#a1a1aa; --grey:#71717a;
+      --green:#10b981; --amber:#f59e0b; --danger:#ef4444;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#09090b; --surface:#18181b; --surface-2:#1f1f23; --border:#27272a;
+    --text:#e4e4e7; --muted:#a1a1aa; --grey:#71717a;
+    --green:#10b981; --amber:#f59e0b; --danger:#ef4444;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  main { max-width:1080px; margin:0 auto; padding-block:40px 80px; padding-left:max(20px, env(safe-area-inset-left, 0px)); padding-right:max(20px, env(safe-area-inset-right, 0px)); }
+  header.top { border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:28px; }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 8px; letter-spacing:-0.01em; text-wrap:balance; }
+  h2 { font-size:20px; margin:44px 0 6px; letter-spacing:-0.005em; text-wrap:balance; }
+  h3 { font-size:15px; margin:26px 0 6px; }
+  p { margin:8px 0; max-width:74ch; }
+  .lede { color:var(--muted); max-width:70ch; }
+  .meta { color:var(--grey); font-size:13px; }
+  a { color:inherit; text-decoration-color:var(--grey); text-underline-offset:2px; }
+  nav.toc { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  nav.toc a { font-size:13px; padding:4px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface); text-decoration:none; }
+  ul, ol { margin:8px 0; padding-left:22px; max-width:74ch; }
+  li { margin:5px 0; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin:18px 0; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; }
+  .card .n { font-size:26px; font-weight:650; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+  .card .l { color:var(--muted); font-size:13px; line-height:1.4; margin-top:2px; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin:14px 0; min-width:0; }
+  .scroll { overflow-x:auto; margin:12px 0; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; vertical-align:top; padding:8px 12px; border-bottom:1px solid var(--border); }
+  tr:last-child td { border-bottom:0; }
+  th { font-weight:600; color:var(--muted); background:var(--surface-2); white-space:nowrap; }
+  td.num, th.num { text-align:right; white-space:nowrap; }
+  td b { font-weight:650; }
+  table.wide td:nth-child(2) { min-width:230px; } table.wide td:nth-child(3) { min-width:250px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); white-space:nowrap; }
+  .ok { color:var(--green); font-weight:600; } .warn { color:var(--amber); font-weight:600; } .bad { color:var(--danger); font-weight:600; }
+  .note { color:var(--muted); font-size:13px; max-width:78ch; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:14px; }
+  .two > * { min-width:0; }
+  /* Charts */
+  .chart h3 { margin:0 0 2px; }
+  .chart .sub { color:var(--muted); font-size:13px; margin:0 0 8px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin:4px 0 2px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .plot { position:relative; }
+  .plot svg { display:block; width:100%; height:auto; overflow:visible; }
+  .plot .grid { stroke:var(--border); stroke-width:1; }
+  .plot .axis { fill:var(--grey); font-size:12px; }
+  .plot .ref { stroke:var(--muted); stroke-width:1.5; stroke-dasharray:6 4; }
+  .plot .reft { fill:var(--muted); font-size:12px; }
+  .plot .end { fill:var(--text); font-size:12.5px; font-weight:600; }
+  .plot .cross { stroke:var(--grey); stroke-width:1; opacity:0; }
+  .tip { position:absolute; pointer-events:none; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 10px;
+    font-size:12.5px; line-height:1.5; box-shadow:0 4px 14px rgb(0 0 0 / .12); opacity:0; min-width:150px; white-space:nowrap; }
+  .tip b { font-variant-numeric:tabular-nums; }
+  .tip i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+  @media print { body { background:#fff; } .tip { display:none; } nav.toc { display:none; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <div class="meta">LlmOnLan · 21 December 2026 · measurements of 4 November to 21 December</div>
+  <h1>What is tested, what was measured, and what to set on each farm</h1>
+  <p class="lede">The school's yardstick is a class of 30 people at once, coding in its own domains, tool calling and Blender. This page puts
+  the measurements of the last seven weeks in one place, says what they mean for each machine and each preset, and lists what a build is
+  checked against before anyone installs it.</p>
+  <nav class="toc" aria-label="Sections">
+    <a href="#short">In short</a><a href="#set">What to set</a><a href="#presets">The four presets</a><a href="#gap">What the farm says today</a>
+    <a href="#class">A class</a><a href="#coding">Coding</a><a href="#blender">Blender</a><a href="#engines">Engines</a>
+    <a href="#tests">What is tested</a><a href="#limits">Not measured</a>
+  </nav>
+</header>
+
+<section id="short">
+  <h2>In short</h2>
+  <div class="cards">
+    <div class="card"><div class="n">48</div><div class="l">people at once pass the class rule on the RTX PRO 6000, through the farm (Qwen4 on Basalt)</div></div>
+    <div class="card"><div class="n">49 tok/s</div><div class="l">for each of 32 people writing at once on that card; the rule asks for 15</div></div>
+    <div class="card"><div class="n">8 to 16</div><div class="l">people on one DGX Spark with the same model: a group, not a class</div></div>
+    <div class="card"><div class="n">524,288</div><div class="l">tokens for each person at no cost in seats: a 492,000-token document is read in 21 s</div></div>
+  </div>
+  <ol>
+    <li><b>One setting now serves every use on the school's cards.</b> Qwen4-35B-A3B on Basalt gives the RTX PRO 6000 48 seats of 524,288
+      tokens each. Before, on vLLM, a farm had to choose between people and context (48 people at 64k, or 24 at 128k).</li>
+    <li><b>So the four presets no longer need different models or windows there.</b> On a Basalt farm they differ only by the plugins they
+      turn on.</li>
+    <li><b>The farm's own capacity page and presets do not know this yet.</b> They were fitted in October on vLLM, recommend Qwen3.6 for a
+      class, and the Presets card refuses on a Basalt farm. Bringing them up to date is the next farm work (<a href="#gap">below</a>).</li>
+    <li><b>A DGX Spark should get 16 seats, not the 8 the farm gives it.</b> The 8 was chosen before Basalt was measured there.</li>
+    <li><b>For a coding lab, Muse Glimmer 1.5 is the strongest of the local models</b>, and Qwen4 the fastest. Glimmer on a farm waits for a
+      decision on its usage policy.</li>
+    <li><b>Every number here is a script's load, not a room of people.</b> A real class reads and types between questions, so these are
+      ceilings on the load.</li>
+  </ol>
+</section>
+
+<section id="set">
+  <h2>What to set, machine by machine</h2>
+  <p>This is the capacity plan the measurements support today. <i>People</i> means the class rule: for 95 % of people the first word comes
+  within 5 seconds, and 90 % of answers are written at 15 tokens a second or more.</p>
+  <div class="scroll"><table class="wide">
+    <thead><tr><th>Machine</th><th>Set it to</th><th>People it serves</th><th>Measured</th></tr></thead>
+    <tbody>
+      <tr><td><b>RTX PRO 6000</b><br><span class="note">96 GB</span></td>
+        <td>Basalt · Qwen4-35B-A3B (8-bit pack)<br><b>48 seats</b>, 524,288 tokens each<br><span class="note">what the school's farm runs today</span></td>
+        <td><b>A class of 30, with room.</b> 48 pass the rule through the farm when everyone sends at once; 64 pass once a session is under way.</td>
+        <td>16–17 Dec, through the farm<br>19–20 Dec, the engine alone</td></tr>
+      <tr><td><b>DGX Spark</b><br><span class="note">128 GB, shared with the system</span></td>
+        <td>Basalt · Qwen4-35B-A3B (4-bit pack)<br><b>16 seats</b>, 524,288 tokens each<br><span class="note">the farm sets 8 today</span></td>
+        <td><b>A group of 8</b> from a cold start, 16 once under way at 20 tokens a second each.</td>
+        <td>19–20 Dec, the engine alone, 16 seats</td></tr>
+      <tr><td><b>Two DGX Sparks</b></td>
+        <td>Apart, each with its own farm</td>
+        <td>Two groups of 8 to 16. Linking them gains nothing for these models.</td>
+        <td>Not linked, not measured</td></tr>
+      <tr><td><b>A card of 24 GB or more</b><br><span class="note">where Basalt does not run</span></td>
+        <td>Ollama · Gemma 4 26B<br>2 seats, context Automatic</td>
+        <td>2 people, about 48,000 tokens each on 24 GB.</td>
+        <td>10 Nov</td></tr>
+      <tr><td><b>A large card on vLLM</b><br><span class="note">no Basalt set up</span></td>
+        <td>vLLM · Qwen3.6-35B-A3B<br>128k, seats Automatic</td>
+        <td>On an RTX PRO 6000: 24 people at 128k, or 48 at 64k.</td>
+        <td>14 Nov to 6 Dec</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Basalt runs only on NVIDIA's Blackwell cards, and was measured here on the RTX PRO 6000 and the DGX Spark. It is one
+  author's project: what that means for a farm is in <a href="../research/BASALT_2026-12-16.md">the note of 16 December</a>.</p>
+</section>
+
+<section id="presets">
+  <h2>The four presets</h2>
+  <p>On a farm that serves Qwen4 on Basalt, the model, the seats and the window are the same for all four. What a preset should change is
+  the plugins.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Preset</th><th>Model and engine</th><th>Seats<br><span class="note">PRO 6000 / Spark</span></th><th>Plugins on</th><th>What the measurements say</th></tr></thead>
+    <tbody>
+      <tr><td><b>Balanced</b><br><span class="note">a class chatting</span></td>
+        <td>Qwen4 · Basalt, 524,288 each</td><td class="num">48 / 16</td>
+        <td>Web search, document reading</td>
+        <td>28 of the gate's 28 checks. Pictures read, tool calls right. 32 people at once get 49 tokens a second each. In long French answers
+          a word in Chinese can slip in (two characters in one answer of five).</td></tr>
+      <tr><td><b>Documents</b></td>
+        <td>Qwen4 · Basalt, 524,288 each<br><span class="note">1,048,576 for a small group</span></td><td class="num">48 / 16</td>
+        <td>Web search, document reading</td>
+        <td>20 of 20 questions on a 55,000-token text. A 492,000-token document is read in 21 s, and a second question on it answers in 0.2 s.
+          <span class="warn">While one person's new long document is read, the others' first word waits 12 to 15 s.</span></td></tr>
+      <tr><td><b>LOL Vibe</b><br><span class="note">the coding agent</span></td>
+        <td>Qwen4 · Basalt, 524,288 each</td><td class="num">48 / 16</td>
+        <td>Web search. Document reading can stay on: memory is not short.</td>
+        <td>45 of 45 on the agent's five tasks, 20 of 21 design tasks, 8 s a task. Its weak point is larger writes: 1 of 6 two-file projects by
+          our agent, where Muse Glimmer 1.5 passes 6 of 6.</td></tr>
+      <tr><td><b>Computer</b></td>
+        <td>Qwen4 · Basalt, 524,288 each</td><td class="num">48 / 16</td>
+        <td>All of them</td>
+        <td>Short asks with tools and pictures are what it is fastest at: 46 of 48 Blender requests done at 2.3 s each. Not measured with
+          voice and speech to text loaded beside it.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Three things that follow</h3>
+  <ul>
+    <li><b>LOL Vibe no longer needs document reading off.</b> On vLLM the preset turned it off to give 9 GB back to conversations. Basalt
+      started with 20 GB kept free for the plugins still granted 48 seats, and 48 people passed.</li>
+    <li><b>A coding lab is a choice of model for a session, not a schedule.</b> Glimmer for everyone gives a class of 28 about 23 tokens a
+      second each while four people code, and their projects come out right. Qwen4 for everyone gives the class 36 and the coders less
+      sure results. Two models on the card at once halve the class's speed.</li>
+    <li><b>Elsewhere the presets stay as they are.</b> On a vLLM farm they still choose between people and context; on Ollama they keep
+      Gemma 4 26B for two people.</li>
+  </ul>
+</section>
+
+<section id="gap">
+  <h2>What the farm says today, and what changes</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>In the farm today</th><th>What the measurements say</th><th>The change</th></tr></thead>
+    <tbody>
+      <tr><td>The capacity page (<i>Plan capacity</i>) was fitted on vLLM in October. For a class of 30 on an RTX PRO 6000 it recommends
+        Qwen3.6 on vLLM; on a DGX Spark, Gemma 4 12B for about 11 people, an estimate.</td>
+        <td>Qwen4 on Basalt: 48 seats on the PRO 6000, 8 to 16 people on a Spark, each with 524,288 tokens.</td>
+        <td>The page shows Basalt's measured rows and recommends it on the cards it runs on.</td></tr>
+      <tr><td>The Presets card refuses on a Basalt farm: it treats Basalt as a server the farm does not run.</td>
+        <td>The school's three farms all serve Basalt, so no preset can be applied on any of them.</td>
+        <td>On a Basalt farm a preset keeps the engine and switches the plugins.</td></tr>
+      <tr><td>Basalt's seats and window are set in the config file only; the panel refuses the change.</td>
+        <td>The window can go to 1,048,576 for a small group, and the Spark's seats should change.</td>
+        <td>The panel sets them (a plan written on 16 December, waiting for a yes).</td></tr>
+      <tr><td>Setting Basalt up on a DGX Spark gives it 8 seats.</td>
+        <td>16 pass once under way, at 20 tokens a second each. With 8, a ninth person is refused a seat the machine could serve.</td>
+        <td>16 seats on a Spark.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The plan for these four changes: <a href="../plans/CAPACITY_BASALT_PLAN.md">CAPACITY_BASALT_PLAN</a>.</p>
+</section>
+
+<section id="class">
+  <h2>A class: how fast each person is served as the room fills</h2>
+  <p>Each person sends a new prompt of about 4,000 tokens. The engine is reached directly (Basalt v0.10.0), with no farm in front.</p>
+  <div class="two">
+    <div class="panel chart" id="c-pro"></div>
+    <div class="panel chart" id="c-spark"></div>
+  </div>
+  <h3>RTX PRO 6000, the engine alone (19–20 December)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th class="num">Alone</th><th class="num">16 at once</th><th class="num">32</th><th class="num">48</th><th class="num">64</th>
+      <th>First word at 32<br><span class="note">all at once / under way</span></th><th>People by the rule<br><span class="note">cold / under way</span></th></tr></thead>
+    <tbody>
+      <tr><td><b>Qwen4-35B-A3B</b></td><td class="num">458</td><td class="num">69</td><td class="num"><b>49</b></td><td class="num">34</td><td class="num">26</td><td>5.1 s / 1.2 s</td><td>16 / <b>64</b></td></tr>
+      <tr><td><b>Muse Glimmer 1.5</b></td><td class="num">224</td><td class="num">41</td><td class="num"><b>24</b></td><td class="num">16</td><td class="num">12</td><td>11.1 s / 1.6 s</td><td>16 / <b>48</b></td></tr>
+      <tr><td><b>Mistral 5 Nano</b>, 64 seats</td><td class="num">155</td><td class="num">38</td><td class="num"><b>21</b></td><td class="num">15</td><td class="num">9</td><td>8.2 s / 1.3 s</td><td>16 / <b>32</b></td></tr>
+      <tr><td>Mistral 5 Nano, 32 seats</td><td class="num">250</td><td class="num">40</td><td class="num">22</td><td class="num"></td><td class="num"></td><td>7.9 s / 2.0 s</td><td>16 / 32</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Tokens a second for each person. <i>Cold</i>: the whole room presses Enter in the same second on a new prompt.
+  <i>Under way</i>: people write at their own pace. Qwen4 misses 32 from a cold start by 0.06 s on the first word.</p>
+
+  <h3>RTX PRO 6000, through the farm (Qwen4 on Basalt, 16–17 December)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>One person</td><td>First word in 0.24 s, then <b>435 tokens a second</b>. Qwen3.6 on vLLM, the engine before: 254.</td></tr>
+      <tr><td>30 people, each from its own address, short questions</td><td>First word within 0.7 s for 95 %, <b>113 tokens a second each</b>. 64 people: 1.3 s, 60 each, none refused.</td></tr>
+      <tr><td>Conversations of 8,000 tokens, everyone at once, window 64k</td><td>30: first word 2.1 s. <b>48: 3.4 s, passes.</b> 64: 5.9 s, <span class="warn">over the 5 s line</span>.</td></tr>
+      <tr><td>The same with a window of 524,288</td><td>30: 2.1 s. <b>48: 3.3 s, passes</b>, as at 64k.</td></tr>
+      <tr><td>The same, the farm started with its plugins' 20 GB kept free</td><td>48 seats granted, <b>48 pass</b> (the slowest tenth at 39 tokens a second).</td></tr>
+      <tr><td>One document of 492,000 tokens</td><td>A fact at 60 % found; first word after <b>21 s</b>.</td></tr>
+      <tr><td>One document of 983,000 tokens (window 1,048,576)</td><td>Found; first word after 53 s. Asked again: 0.2 s.</td></tr>
+      <tr><td>30 people while one person sends new 300,000-token documents back to back</td><td><span class="bad">Fails</span>: the others' first word waits up to 15 s. Their writing speed stays above the rule.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>One DGX Spark, the engine alone, 16 seats (19–20 December)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th class="num">Alone</th><th class="num">2</th><th class="num">4</th><th class="num">8</th><th class="num">16</th><th>People by the rule<br><span class="note">cold / under way</span></th></tr></thead>
+    <tbody>
+      <tr><td><b>Qwen4-35B-A3B</b> (4-bit pack)</td><td class="num">105</td><td class="num">66</td><td class="num">52</td><td class="num">32</td><td class="num">20</td><td><b>8 / 16</b></td></tr>
+      <tr><td><b>Mistral 5 Nano</b></td><td class="num">45</td><td class="num">33</td><td class="num">23</td><td class="num">15</td><td class="num">9</td><td>2 / 4</td></tr>
+      <tr><td><b>Muse Glimmer 1.5</b>, beside the farm's loaded Qwen4</td><td class="num">37</td><td class="num">24</td><td class="num">19</td><td class="num">13</td><td class="num">7</td><td>2 / 2</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>A class of 28 chatting while four people code, on the one RTX PRO 6000</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Setting</th><th class="num">The class, each</th><th>The class rule</th><th>The four coders' projects</th></tr></thead>
+    <tbody>
+      <tr><td>Qwen4 for everyone, 10 minutes</td><td class="num"><b>36</b></td><td class="ok">passed, both ways</td><td>4 of 4 right, 16 to 23 minutes each (4 alone)</td></tr>
+      <tr><td>Glimmer for everyone, 6 minutes</td><td class="num"><b>23</b></td><td class="ok">passed under way</td><td>4 of 4 right, 8 to 9 minutes each (2 alone)</td></tr>
+      <tr><td>Two engines: Qwen4 for the class, Glimmer for the coders</td><td class="num">18</td><td class="warn">passed under way, by one token a second</td><td>4 of 4 right, 7 to 8 minutes each</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Median tokens a second for each of the 28. One model on the card at a time; a second model belongs on another machine.</p>
+</section>
+
+<section id="coding">
+  <h2>Coding, with Claude beside the local models</h2>
+  <p>Passes out of runs, and the median time for a task. <i>LOL Vibe</i> is our agent, which cannot run the code it writes. <i>Claude Code</i>
+  runs it. Local models on the RTX PRO 6000.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Model, tool</th><th>Lab tier<br><span class="note">6 tasks × 3</span></th><th>Two-file projects<br><span class="note">2 × 3, hidden cases</span></th><th>Three real bugs</th><th>Three features to a contract</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Opus, Claude Code</td><td>18/18, 87 s</td><td>6/6, 308 s</td><td>9/9, 165 s</td><td>3/3, 396 s</td></tr>
+      <tr><td>Claude Sonnet, Claude Code</td><td>18/18, 30 s</td><td>5/6, 128 s</td><td>9/9, 122 s</td><td>6/6, 166 s</td></tr>
+      <tr><td><b>Muse Glimmer 1.5</b>, Claude Code</td><td><b>18/18, 24 s</b></td><td><b>6/6, 120 s</b></td><td>3/3, 94 s</td><td>3/3, 129 s</td></tr>
+      <tr><td><b>Muse Glimmer 1.5</b>, LOL Vibe</td><td>15/18, 26 s</td><td>6/6, 167 s</td><td>3/3, 79 s</td><td>3/3, 127 s</td></tr>
+      <tr><td>Mistral 5 Nano, Claude Code</td><td>18/18, 60 s</td><td>5/6, 374 s</td><td colspan="2" class="note">on a Spark: 3/3 and 3/3, 7 to 20 minutes a task</td></tr>
+      <tr><td>Mistral 5 Nano, LOL Vibe</td><td>17/18, 66 s</td><td>5/6, 984 s</td><td colspan="2" class="note">on a Spark: 3/3, then 0/3 at the 20-minute limit</td></tr>
+      <tr><td><b>Qwen4-35B-A3B</b>, Claude Code</td><td>17/18, 65 s</td><td>5/6, 228 s</td><td colspan="2" class="note">on a Spark: 3/3 and 3/3</td></tr>
+      <tr><td><b>Qwen4-35B-A3B</b>, LOL Vibe</td><td>14/18, 41 s</td><td><span class="warn">1/6</span>, 200 s</td><td colspan="2" class="note">on a Spark: 2/3, then 1 of 2</td></tr>
+      <tr><td>DeepSeek-V4.1-Flash, Claude Code</td><td>18/18, 140 s</td><td>4/4, 736 s</td><td>3/3, 387 s</td><td>3/3, 400 s</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>The tool counts as much as the model.</b> The same model through a tool that runs its code: Glimmer 15 → 18 of 18, Qwen4 14 → 17,
+      and Qwen4's projects 1 → 5 of 6.</li>
+    <li><b>Claude is at the ceiling of these tasks</b>, so the table shows where the local models stop, not how far Claude goes beyond them
+      on long work in a large code base.</li>
+    <li><b>On a design student's everyday requests</b> (the agent's five tasks and 21 design tasks): Glimmer 26 of 26, Qwen4 25, Nano 24 to
+      25, Claude Opus 25, Claude Sonnet 23.</li>
+    <li><b>DeepSeek-V4.1-Flash passes what Glimmer passes</b>, three to six times slower, and takes the whole card and 260 GB of disk.</li>
+  </ul>
+</section>
+
+<section id="blender">
+  <h2>Blender and tool calling</h2>
+  <p>16 requests in French and English, sent through the Blender tools the client ships into a real Blender 5.1, each checked in the scene.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Model</th><th>PRO 6000, headless (16 × 3)</th><th>PRO 6000, an open Blender with pictures (16)</th><th>A Spark, headless (16 × 2)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Qwen4-35B-A3B</b></td><td>46/48, <b>2.3 s</b> a request</td><td>16/16, 2.4 s</td><td>32/32, 7.6 s</td></tr>
+      <tr><td><b>Mistral 5 Nano</b></td><td>48/48, 5.6 s</td><td>16/16, 8.1 s</td><td>32/32, 26 s</td></tr>
+      <tr><td><b>Muse Glimmer 1.5</b></td><td>47/48, 6.5 s</td><td>15/16, 5.6 s</td><td>31/32, 34 s</td></tr>
+      <tr><td>DeepSeek-V4.1-Flash (16 × 2)</td><td>32/32, 17 s</td><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">No malformed tool call stopped a run. Glimmer's three misses are the same request, a scatter with geometry nodes. The check
+  reads what the scene holds, not how it looks.</p>
+</section>
+
+<section id="engines">
+  <h2>The engines, same model and same card</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Qwen4-35B-A3B on the RTX PRO 6000</th><th class="num">One person</th><th>More people</th><th>The gate's 28</th><th>Card memory</th></tr></thead>
+    <tbody>
+      <tr><td><b>Basalt</b> (8-bit pack), through the farm</td><td class="num"><b>435</b></td><td>48 seats pass the rule</td><td>28</td><td>50 to 58 GB with the plugins</td></tr>
+      <tr><td>llama.cpp b13368 (Q4_K_M)</td><td class="num">205</td><td>2 by the rule; 8 at once get 38 each</td><td>28</td><td>24.5 GB</td></tr>
+      <tr><td>Ollama v0.40.21 (Q4_K_M)</td><td class="num">99</td><td>2 at once get 60 each</td><td>27</td><td>66 GB at 1M a seat</td></tr>
+      <tr><td>vLLM</td><td colspan="4" class="note">No release serves Qwen4 yet (the watch looks every day).</td></tr>
+    </tbody>
+  </table></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Basalt v0.10.0 against llama.cpp b13507</th><th class="num">Alone</th><th class="num">16 at once</th><th>People by the rule<br><span class="note">cold / under way</span></th><th>Five tasks × 9</th></tr></thead>
+    <tbody>
+      <tr><td>Mistral 5 Nano, Basalt</td><td class="num">249</td><td class="num">38</td><td>16 / 16</td><td>44/45, 12.5 s</td></tr>
+      <tr><td>Mistral 5 Nano, llama.cpp</td><td class="num">145</td><td class="num">21</td><td>4 / 16</td><td>44/45, 20.3 s</td></tr>
+      <tr><td>Muse Glimmer 1.5, Basalt</td><td class="num">224</td><td class="num">41</td><td>16 / 48</td><td>45/45, 10.3 s</td></tr>
+      <tr><td>Muse Glimmer 1.5, llama.cpp</td><td class="num">84</td><td class="num">21</td><td>4 / 16</td><td>44/45, 26.6 s</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Basalt is 1.7 to 2.7 times faster and holds three times the people. llama.cpp still serves a group of 16 once under way.</p>
+</section>
+
+<section id="tests">
+  <h2>What is tested</h2>
+  <h3>At every build, by a script</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Check</th><th>What it covers</th><th>Last result <span class="note">(21 December, the test builds)</span></th></tr></thead>
+    <tbody>
+      <tr><td><b>The farm's suite</b></td><td>The config, each engine's start line, the seat gate, the presets, the capacity page, the plugins, the beacon, the panel. Run on two versions of Node: this computer's and the one inside the Farm app.</td><td><span class="ok">338 passed</span> on both</td></tr>
+      <tr><td><b>The Farm app's suite</b></td><td>Starting, stopping and restarting the farm's process; copying its files.</td><td><span class="ok">15 + 3 passed</span></td></tr>
+      <tr><td><b>The client's unit tests</b></td><td>LOL Vibe's chat, the coding agent's fence, the Computer's boxes and runs.</td><td><span class="ok">2,100 passed</span>, 1 skipped</td></tr>
+      <tr><td><b>The client driven for real</b></td><td>The app opened and clicked through by a script against a stand-in farm: chats, the IDE, the Computer, the Files menu.</td><td><span class="ok">444 passed</span>; 1 scenario's own yardstick was wrong, corrected</td></tr>
+      <tr><td><b>The release check</b></td><td>The packed installer started on the released Open WebUI: sign-in, a chat, the farm found, the data folder.</td><td><span class="ok">Passed</span> three ways: alone, with stray environment variables set, and with the Farm app's files as a second farm</td></tr>
+      <tr><td><b>The class rehearsal</b></td><td>Two clients for three minutes on one farm: does a client change farm, does the chat keep exiting.</td><td><span class="ok">0 farm moves</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>On a model, before it is recommended</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Measure</th><th>What it asks</th></tr></thead>
+    <tbody>
+      <tr><td><b>The class rule</b></td><td>1 to 64 people at once on 4,000-token prompts, and 8,000-token and 50,000-token conversations: the first word within 5 s for 95 %, 15 tokens a second for 90 %.</td></tr>
+      <tr><td><b>The gate's 28</b></td><td>10 code items, 7 exact answers, 11 tool round trips, with reasoning low and high.</td></tr>
+      <tr><td><b>The coding agent</b></td><td>Five tasks × 9 with LOL Vibe's eight skills, and 21 design tasks: a page from a picture, three.js scenes, shaders, slides, a poster, boxes for the Computer, an Arduino, an ESP32.</td></tr>
+      <tr><td><b>The harder tiers</b></td><td>Six lab tasks, two projects graded on 96 hidden cases, three real bugs and three features taken from this repository, each with hidden tests.</td></tr>
+      <tr><td><b>Blender</b></td><td>16 requests through the real tool chain, each checked in the scene.</td></tr>
+      <tr><td><b>What people attach</b></td><td>Two pictures, five French answers, a 55,000-token text with 20 questions, documents of 300,000 to 983,000 tokens.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What only a person can check</h3>
+  <p>Five tests are open in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>, each a few minutes with its steps written out. The two that gate the
+  next release are T13 part C (the client) and T14 part D (the Farm app).</p>
+</section>
+
+<section id="limits">
+  <h2>What was not measured</h2>
+  <ul>
+    <li><b>A real room.</b> Every class figure is a script. People read and type between questions.</li>
+    <li><b>A class through a Spark's farm.</b> The Spark's figures are the engine reached directly, with 16 seats.</li>
+    <li><b>Glimmer and Nano through a farm</b>, at the seats a farm would give them. A farm's Basalt setup knows Qwen4's pack only.</li>
+    <li><b>Every plugin on at once</b> beside Basalt (voice and speech to text were not loaded).</li>
+    <li><b>The harder coding tiers a second time on a Spark.</b> Each task ran once there: those rows say <i>it can</i>, not how often.</li>
+    <li><b>How a result looks.</b> The Blender and page checks read structure.</li>
+    <li><b>Two Sparks linked</b>, or any model split across machines.</li>
+    <li><b>NVIDIA's Nemotron-Labs Cascade 3</b>, set aside on 21 December: it reads no pictures. Nemotron 4 is announced for early 2027.</li>
+  </ul>
+  <p class="note">Sources, with how each number was taken: <a href="../spike/RESULTS.md">docs/spike/RESULTS.md</a> (sections of 14 November to 20 December),
+  <a href="../research/CODING_LAB_REPORT_2026-12-20.md">the coding lab's report</a>, and
+  <a href="../sessions/2026-12-21-n41.md">the session summary of 21 December</a>. Raw result files: <code>docs/spike/results/</code>.</p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  // One line chart: measured points only, joined in order. cfg: {title, sub, x: [labels], yMax, yStep, series: [{name, color, values}]}
+  function lineChart(host, cfg) {
+    var W = 520, H = 300, m = { l: 40, r: 132, t: 12, b: 40 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b, n = cfg.x.length;
+    var X = function (i) { return m.l + (n === 1 ? pw / 2 : i * pw / (n - 1)); };
+    var Y = function (v) { return m.t + ph - v / cfg.yMax * ph; };
+    var h3 = document.createElement('h3'); h3.textContent = cfg.title;
+    var sub = document.createElement('p'); sub.className = 'sub'; sub.textContent = cfg.sub;
+    var legend = document.createElement('div'); legend.className = 'legend';
+    cfg.series.forEach(function (s) {
+      var item = document.createElement('span'), dot = document.createElement('i');
+      dot.style.background = 'var(' + s.color + ')'; item.appendChild(dot); item.appendChild(document.createTextNode(s.name)); legend.appendChild(item);
+    });
+    var plot = document.createElement('div'); plot.className = 'plot';
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': cfg.title + '. ' + cfg.sub + ' The table below holds every value.' });
+    for (var v = 0; v <= cfg.yMax; v += cfg.yStep) {
+      svg.appendChild(el('line', { class: 'grid', x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v) }));
+      svg.appendChild(el('text', { class: 'axis', x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, String(v)));
+    }
+    cfg.x.forEach(function (lab, i) { svg.appendChild(el('text', { class: 'axis', x: X(i), y: m.t + ph + 18, 'text-anchor': 'middle' }, String(lab))); });
+    svg.appendChild(el('text', { class: 'axis', x: m.l + pw / 2, y: H - 4, 'text-anchor': 'middle' }, 'people at once'));
+    // The rule's line: 15 tokens a second, across the whole plot.
+    svg.appendChild(el('line', { class: 'ref', x1: m.l, x2: m.l + pw, y1: Y(15), y2: Y(15) }));
+    svg.appendChild(el('text', { class: 'reft', x: m.l + 4, y: Y(15) - 6 }, 'the rule: 15'));
+    var cross = el('line', { class: 'cross', y1: m.t, y2: m.t + ph, x1: 0, x2: 0 }); svg.appendChild(cross);
+    cfg.series.forEach(function (s) {
+      var d = s.values.map(function (val, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(val).toFixed(1); }).join(' ');
+      svg.appendChild(el('path', { d: d, fill: 'none', stroke: 'var(' + s.color + ')', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      s.values.forEach(function (val, i) {
+        svg.appendChild(el('circle', { cx: X(i), cy: Y(val), r: 4.5, fill: 'var(' + s.color + ')', stroke: 'var(--surface)', 'stroke-width': 2 }));
+      });
+    });
+    // End labels: the name and the last value, nudged apart so none overlaps.
+    var ends = cfg.series.map(function (s) { return { s: s, y: Y(s.values[n - 1]) }; }).sort(function (a, b) { return a.y - b.y; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    var over = ends.length ? ends[ends.length - 1].y - (m.t + ph + 4) : 0;
+    if (over > 0) ends.forEach(function (e) { e.y -= over; });
+    ends.forEach(function (e) {
+      svg.appendChild(el('text', { class: 'end', x: m.l + pw + 12, y: e.y + 4 }, e.s.short + '  ' + e.s.values[n - 1]));
+    });
+    var tip = document.createElement('div'); tip.className = 'tip';
+    plot.appendChild(svg); plot.appendChild(tip);
+    function show(i) {
+      cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.style.opacity = 1;
+      tip.textContent = '';
+      var head = document.createElement('div'); head.style.color = 'var(--muted)';
+      head.textContent = cfg.x[i] + (cfg.x[i] === 1 ? ' person' : ' people at once'); tip.appendChild(head);
+      cfg.series.forEach(function (s) {
+        var row = document.createElement('div'), dot = document.createElement('i'), b = document.createElement('b');
+        dot.style.background = 'var(' + s.color + ')'; b.textContent = s.values[i] + ' tok/s each';
+        row.appendChild(dot); row.appendChild(document.createTextNode(s.short + '  ')); row.appendChild(b); tip.appendChild(row);
+      });
+      var box = svg.getBoundingClientRect(), px = X(i) / W * box.width;
+      tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, px + 12)) + 'px'; tip.style.top = '8px'; tip.style.opacity = 1;
+    }
+    function hide() { cross.style.opacity = 0; tip.style.opacity = 0; }
+    svg.addEventListener('pointermove', function (ev) {
+      var box = svg.getBoundingClientRect(), x = (ev.clientX - box.left) / box.width * W, best = 0;
+      for (var i = 1; i < n; i++) if (Math.abs(X(i) - x) < Math.abs(X(best) - x)) best = i;
+      show(best);
+    });
+    svg.addEventListener('pointerleave', hide);
+    host.appendChild(h3); host.appendChild(sub); host.appendChild(legend); host.appendChild(plot);
+  }
+  lineChart(document.getElementById('c-pro'), {
+    title: 'RTX PRO 6000', sub: 'Tokens a second for each person, Basalt v0.10.0, 64 seats.',
+    x: [16, 32, 48, 64], yMax: 80, yStep: 20,
+    series: [
+      { name: 'Qwen4-35B-A3B', short: 'Qwen4', color: '--s1', values: [69, 49, 34, 26] },
+      { name: 'Muse Glimmer 1.5', short: 'Glimmer', color: '--s2', values: [41, 24, 16, 12] },
+      { name: 'Mistral 5 Nano', short: 'Nano', color: '--s3', values: [38, 21, 15, 9] },
+    ],
+  });
+  lineChart(document.getElementById('c-spark'), {
+    title: 'One DGX Spark', sub: 'Tokens a second for each person, Basalt v0.10.0, 16 seats.',
+    x: [1, 2, 4, 8, 16], yMax: 120, yStep: 30,
+    series: [
+      { name: 'Qwen4-35B-A3B', short: 'Qwen4', color: '--s1', values: [105, 66, 52, 32, 20] },
+      { name: 'Mistral 5 Nano', short: 'Nano', color: '--s3', values: [45, 33, 23, 15, 9] },
+      { name: 'Muse Glimmer 1.5', short: 'Glimmer', color: '--s2', values: [37, 24, 19, 13, 7] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

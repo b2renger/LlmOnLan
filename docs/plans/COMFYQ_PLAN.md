@@ -1,0 +1,94 @@
+# ComfyQ: finding its machines on the network, and generating from the chat
+
+**Status: asked by the owner, 2026-12-21** (the chat, 11:19, in [DECISIONS](../sessions/DECISIONS.md)): *"start working
+on discovering comfyQ machines on the network … a toggle activable in the ui and in the farm backend to allow us to
+generate with comfyQ. When the user activates the tool and ask to generate, the model should list the models served by
+comfyQ. When the user chooses a model, we should answer with a small text explaining the basics and the prompt guides;
+and tell the user what it needs to provide and in which order. Then the user can attach files and write the prompt to
+start the generation."* Step 1 sends nothing about a person and can be built. **Steps 2 and 3 wait for the owner's
+answers at the end**: one of them is a line of `privacy.md`.
+
+[ComfyQ](https://github.com/b2renger/ComfyQ) is the owner's own tool: a queue in front of ComfyUI, one server per
+machine, with a library of ready workflows (pictures, video, sound, 3D). It runs on the school's network beside the
+farms. Everything below stays on that network: nothing here reaches a cloud service.
+
+## What ComfyQ offers, read in its code and on the network (2026-12-21)
+
+ComfyQ at commit `94fd022` (the checkout on the development computer), and four machines heard from that computer in
+twelve seconds of listening:
+
+- **It announces itself.** Every ComfyQ server sends a JSON status every 5 s by UDP to the group `239.255.42.99`, port
+  `41999`, and as a broadcast (`server/federation/beacon.js`). The same status answers `GET /federation/self` on its
+  port 3000, with no password. Heard today: two machines in *student* mode (the one that takes bookings) serving five
+  models between them, and two in *admin* mode (set-up; no bookings).
+- **The status names what a person needs:** the machine's name and addresses, its mode, whether it is locked by a
+  password, and `servedWorkflows`: each model it serves now, with a plain title (*"Make a picture, slower but finer"*),
+  a summary, its kind (picture, picture edit, video, sound…), whether it is busy and how long a run takes.
+- **Each model describes itself.** `GET /workflows/<id>` gives its description and its **prompt guides** (a label, a
+  link, a tip: *"medium first, then the scene, the light, the camera…"*). `GET /workflows/<id>/parameters` gives its
+  inputs **in order**, each with a label, a type (text, picture, video, sound, number, choice), whether it is
+  required, and a default. Read today for two models: a prompt alone for the first; a picture then a prompt for the
+  second; six optional settings after.
+- **A file is sent with `POST /upload`** (150 MB at most; a picture 30 MB and 2048 × 2048).
+- **A job is booked over Socket.IO only** (`register_user`, then `book_job` with an acknowledgement). There is no
+  HTTP route to book one. Its progress comes on the same socket, or from `GET /jobs/<id>`; its results from
+  `/images/…`, `/media/…` or `/download/…`.
+- **What a ComfyQ machine keeps, and shows:** the job (the name given, the prompt, the settings, the uploaded files,
+  the results) in its own database and folders, with no automatic deletion; and **its status, sent to the whole
+  network every 5 s, carries the name and the first 160 characters of the prompt of each job waiting or running**.
+- **Its password,** when one is set, gives a token that the booking, the upload and the socket ask for. None is set
+  on the four machines heard.
+
+## Steps
+
+1. **The farm finds ComfyQ machines** (the owner's *"start working on discovering"*). A plugin of the farm, **off by
+   default**, with its toggle in the panel beside the others:
+   - it listens on ComfyQ's group and port (it never sends there), and asks `GET /federation/self` of an address
+     added by hand, for a machine on another part of the network (announcements do not cross the school's two
+     subnets; a direct request does);
+   - it keeps the machines in memory (stale after 30 s, dropped after 120 s, ComfyQ's own values), and nothing on disk;
+   - the panel lists them: name, open for bookings or not, the models served;
+   - the farm's own status (`/lol/self`) says ComfyQ is on and how many models are served, so a client can show its
+     toggle; a route gives the list to a client.
+   - **What it sends:** a request with no content to a machine that announced itself or that the operator named.
+     Nothing about a person. **What it takes in is not trusted:** any device can send a datagram, so the status is
+     read with size limits and a strict shape, and a bad one is dropped (the lesson of review 2026-12-21's first
+     finding). One runnable check: a stand-in ComfyQ on loopback, a malformed datagram, a machine going stale.
+   **M.** Farm.
+2. **The toggle in LOL Vibe, reading only.** With the farm's plugin on, a **Generate** pill in the composer. On, and
+   asked to generate, the model lists the models served (title, kind, how long). When the person picks one, the reply
+   is built from that model's own text: what it does in two sentences, its prompt guides with their links, then
+   **what to give and in which order** (*1. the picture to edit; 2. what to change*), then the optional settings with
+   their defaults. Still nothing about the person leaves. **M.** Client.
+3. **Generating.** The person attaches the files and writes the prompt; the files are uploaded, the job booked, its
+   progress shown, and the result (a picture, a video, a sound, a 3D file) shown in the chat and kept in the data
+   folder with the chat. A job can be cancelled. **M–L.** Client and farm. It needs the answers below.
+4. **Later, not asked:** a box in the Computer; the same tool in Open WebUI's own chat.
+
+## Questions for the owner (steps 2 and 3)
+
+1. **`privacy.md`.** A generation sends the prompt, the attached files and a name to a ComfyQ machine on the school's
+   network. That machine **keeps** them (its history, with no automatic deletion), and **shows the name and the start
+   of the prompt to the network** while the job waits or runs. The farm keeps nothing. *Proposed line:* "With
+   *Generate* on, the prompt, the files you attach and the name *LlmOnLan* go to the ComfyQ machine you choose, on
+   this network. That machine keeps them with the result until its operator clears them, and its status shows the
+   start of the prompt to this network while the job runs." *Recommended: yes to this line.* *Default if no answer:*
+   steps 2 and 3 are not built.
+2. **The name on a job.** ComfyQ asks for one and shows it. *Recommended:* one name for everyone, `LlmOnLan`: no
+   person is named (the farm tracks which client booked which job, so a person can cancel only their own).
+   *Default if no answer:* that.
+3. **Who talks to ComfyQ: the farm, or each client?** *Recommended: the farm relays* (it passes the request on and
+   keeps nothing): clients on the other subnet reach ComfyQ, there is one place to turn it off, and ComfyQ sees one
+   address. *Default if no answer:* the farm relays.
+4. **How a job is booked.** ComfyQ books over Socket.IO only. Three ways: (a) a small `POST /jobs` route added to
+   ComfyQ itself, your own project, in its repository; (b) the `socket.io-client` package added to the farm, a new
+   dependency; (c) Socket.IO's plain-HTTP fallback written by hand in the farm, with no dependency and more to keep
+   working. *Recommended: (a).* *Default if no answer:* none is built; step 3 waits.
+5. **Where the toggle lives.** *Recommended: LOL Vibe*, our own chat, where attachments and results are ours to
+   handle. Open WebUI's chat is not touched (your rule of 2026-11-05). *Default if no answer:* LOL Vibe.
+
+## Not in this plan
+
+- Changing a ComfyQ machine's settings, its queue for other people, or its library.
+- A ComfyQ machine with a password (its token would be a secret in the farm's config): asked when one is set.
+- Machines in *admin* mode: listed as not open for bookings.

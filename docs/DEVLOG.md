@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (11:19–11:34) — By day: the owner's answers; the tests' report in HTML; two plans (the capacity page and presets on Basalt, ComfyQ)
+
+The owner answered four of n° 41's five questions at 11:19 and asked for three things (DECISIONS). Nothing was run on
+this computer but reads, one page rendered by a headless browser, and twelve seconds of listening on one UDP port.
+
+- **The report:** [docs/reports/2026-12-21-tests-and-capacity.html](reports/2026-12-21-tests-and-capacity.html), one
+  self-contained page (no font or script from outside): what to set on each machine, the four presets, what the farm
+  says today against the measurements, the class, coding, Blender and engine tables, what a build is checked against,
+  what was not measured. Every number is copied from RESULTS, the coding lab's report or n° 41's summary. Its two
+  charts use three colours checked on both backgrounds (`validate_palette.js`: every check passed in dark; in light
+  two colours are under 3:1 on white, so each line is named at its end and the tables carry every value). Rendered
+  with headless Edge at 1200 and 520 px, light and dark, and looked at: one fault found and fixed (a model had two
+  colours across the two charts).
+- **What the farm's own code says today**, run from `farm/` (`recommend()` over the shipped catalog): for a class of
+  30, on an RTX PRO 6000 *Qwen3.6 on vLLM, 96 people, measured*; on a DGX Spark *Gemma 4 12B, 11, estimated*. The
+  estimator's data line reads *measured.json 2026-10-07*. And read in `up.js`: the Presets card refuses on any
+  external engine, Basalt included, so on the school's three farms no preset applies. Hence
+  [CAPACITY_BASALT_PLAN](plans/CAPACITY_BASALT_PLAN.md).
+- **ComfyQ, read and heard:** its code at `94fd022` mapped by an explorer, the facts the plan builds on then checked
+  by hand in the files (the group and port, `/federation/self`, the socket's `book_job`, `POST /upload`,
+  `promptGuides`). From this computer, twelve seconds on UDP 41999: **four machines heard** (two in student mode
+  serving five models, two in admin mode), none locked. Two models' descriptions and inputs read from one of them by
+  `GET` (a title, a summary, prompt guides with tips, the inputs in order with *required*). Nothing was sent to them
+  but those requests. Hence [COMFYQ_PLAN](plans/COMFYQ_PLAN.md): step 1 buildable, steps 2 and 3 on five answers.
+- **Not done:** no code. The live farm was read before and after (0.0.65, Qwen4 on Basalt, 524,288 a person).
+
 ## 2026-12-21 (05:08–05:16) — Night n° 41: **a high finding, late: one request ends a farm** (review H1); fixed and tested as a patch held out of the repository
 
 - **How it was found:** reading on from the outage, for what can end the farm's process. `lol up` ends by itself in
