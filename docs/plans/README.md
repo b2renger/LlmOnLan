@@ -85,8 +85,9 @@ file stays the whole list.
      step 3, 16 seats on a Spark (**S**, measured through its farm first: the owner's yes for that run).
    - **ComfyQ** ([COMFYQ_PLAN](COMFYQ_PLAN.md), the owner's ask): **step 1, the farm finds its machines, built on
      `main` 2026-12-21** (off by default; nothing about a person is sent). Left of it: the panel's field for an
-     added address (**S**), and a run inside a scratch farm at night. Steps 2 and 3 wait for the plan's five
-     answers.
+     added address (**S**), and a run inside a scratch farm at night. **Steps 2 and 3 built on `main` the same day**
+     (the owner's answers of 12:22: Generate in LOL Vibe, ComfyQ untouched, no priority), walked in the client's
+     window by the harness (`k44-comfyq-generate`); left: a job on a real ComfyQ machine (the owner's yes).
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test
@@ -95,14 +96,14 @@ file stays the whole list.
    - **H1, the farm: one request that needs no password ends the farm's process** (nothing catches what a request
      handler throws; every release through farm-v0.0.67). **Fixed and tested as a patch, held out of this public
      repository until a release carries it** (on the development computer, with the session's notes): both servers
-     answer 500 and go on; the open route takes texts and numbers only. **Night n° 42 puts it on `main` first**,
-     with the patches below, and makes the builds again when the tags are not out. **S**. Farm.
+     answer 500 and go on; the open route takes texts and numbers only. **It stays off the public branches until a
+     release is about to carry it** (the owner's schedule, 2026-12-21 12:22: the release after the 23rd–27th). **S**. Farm.
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
-     it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **Patch ready:**
+     it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **On `main` (`8525a001`):**
      [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the
      end; `c3` 29/29 with it, its new check fails on `main`). **S**. Client.
    - **M1, the farm: a model that does not read pictures comes in by its Hub name and is served** (the rule of
-     2026-12-18 has one door open; in the test build 0.0.67+n40). **Patch ready:**
+     2026-12-18 has one door open; in the test build 0.0.67+n40). **On `main` (`8525a001`):**
      [the patch](../reviews/2026-12-21-n41.blind-by-name.patch) (refused when chosen, once its folder is known blind;
      the farm's suite passes with it). **S**. Farm.
    - **M3, the client: Open WebUI starts with the person's whole environment** (measured on the released sidecar:
@@ -113,7 +114,8 @@ file stays the whole list.
      Step 2, **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), approved by the owner 2026-12-21**: give Open WebUI only
      the variables a program needs (a list by platform; on Windows the released sidecar started with nineteen names, and with
      `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract, in the same
-     commit. **S–M**. Client.
+     commit. **S–M**. Client. **Its step 1 built on `main` the same day** (checked on Windows with a hostile
+     environment); left: the release check with one, and the Mac.
    - **M5, the farm: vLLM fetches a web address a request names.** **Patch ready, kept off `main` by the test
      build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch), and
      [its doc changes](../reviews/2026-12-21-n41.vllm-no-web-media.docs.patch) (`farm.md`, the README)
