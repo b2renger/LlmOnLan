@@ -150,6 +150,10 @@ const DESCRIPTORS = [
             const child = comfyq.spawnComfyq(c);
             ctx.child = child;
             child.on('message', (m) => { const l = comfyq.listFrom(m); if (l) { ctx.machines = l; ctx.ready = true; } else ctx.rpc.onMessage(m); });
+            // Gone: no question waits for it, and none is sent to it (its channel may look open for a moment).
+            const gone = () => { if (ctx.child === child) { ctx.child = null; ctx.machines = []; } ctx.rpc.closeAll(); };
+            child.on('exit', gone);
+            child.on('disconnect', gone);
             return child;
         },
         stepMessage: () => `ComfyQ: listening for its machines on udp ${comfyq.PORT} …`,

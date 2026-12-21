@@ -4323,6 +4323,7 @@ test('comfyq: LOL Vibe\'s list and a model\'s guide through the farm (COMFYQ_PLA
 async function standInComfyq() {
     const http = require('http');
     const seen = { book: null, cancel: [], register: [], uploads: [], closed: 0 };
+    const knobs = { confirm: true, outputType: 'image/png', jobId: 'job-ours' };
     const out = new Map();   // sid → packets waiting for the next poll
     let job = { id: 'job-ours', user_id: 'LlmOnLan', status: 'scheduled', phase: 'scheduled', time_slot: 2000, workflow_id: 'image_flux3_klein_t2i', progress: null, outputs: [], error_reason: null };
     const other = { id: 'job-other', user_id: 'Alice Secretname', status: 'processing', phase: 'executing', time_slot: 1000, workflow_id: 'image_flux3_klein_t2i', prompt: 'a private prompt nobody else may read', outputs: [] };
@@ -4337,7 +4338,7 @@ async function standInComfyq() {
                 if (req.method === 'POST') {
                     for (const p of body.toString('utf8').split('\x1e')) {
                         if (p === '40') out.get(sid).push(`40${JSON.stringify({ sid: 'x' + sid })}`, `42${JSON.stringify(['state_update', { jobs: [other], users: ['Alice Secretname'] }])}`, '2');
-                        else if (p.startsWith('420')) { seen.book = JSON.parse(p.slice(3))[1]; out.get(sid).push(`42${JSON.stringify(['state_patch', { jobs: [other] }])}`, `430${JSON.stringify([{ ok: true, jobId: 'job-ours' }])}`); }
+                        else if (p.startsWith('420')) { seen.book = JSON.parse(p.slice(3))[1]; out.get(sid).push(`42${JSON.stringify(['state_patch', { jobs: [other] }])}`, `430${JSON.stringify([{ ok: true, jobId: knobs.jobId }])}`); }
                         else if (p.startsWith('42')) { const [ev, arg] = JSON.parse(p.slice(2)); (ev === 'register_user' ? seen.register : seen.cancel).push(arg); }
                         else if (p === '41\x1e1' || p === '41' || p === '1') seen.closed++;
                     }
@@ -4347,15 +4348,19 @@ async function standInComfyq() {
                 res.writeHead(200); return res.end(q.length ? q.join('\x1e') : '6');
             }
             const j = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+            if (u.pathname === '/federation/self') {
+                if (!knobs.confirm) { res.writeHead(404); return res.end(); }
+                return j({ v: 1, id: 'standin-1', name: 'AN-TEST', mode: 'student', apiPort: srv.address().port, accessLocked: false, servedWorkflows: [{ id: 'image_flux3_klein_t2i', title: 'T' }] });
+            }
             if (u.pathname === '/jobs/job-ours') return j({ job });
             if (u.pathname === '/jobs') return j({ jobs: [other, job] });
             if (u.pathname === '/upload' && req.method === 'POST') { seen.uploads.push({ type: req.headers['content-type'], body: body.toString('latin1') }); return j({ filename: 'comfyq_session__1__llmonlan.png' }); }
-            if (u.pathname === '/download/out/llmonlan_1.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end(Buffer.from('PNGBYTES')); }
+            if (u.pathname === '/download/out/llmonlan_1.png') { res.writeHead(200, { 'content-type': knobs.outputType }); return res.end(Buffer.from('PNGBYTES')); }
             res.writeHead(404); res.end();
         });
     });
     await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-    return { srv, port: srv.address().port, seen, setJob: (o) => { job = { ...job, ...o }; } };
+    return { srv, port: srv.address().port, seen, knobs, setJob: (o) => { job = { ...job, ...o }; } };
 }
 
 test('comfyq step 3: a booking through Socket.IO\'s polling by hand (no time slot: no priority), our job\'s state with only a count of the jobs ahead, a cancel under our name, a picture up under a name of ours', async () => {
@@ -4383,6 +4388,12 @@ test('comfyq step 3: a booking through Socket.IO\'s polling by hand (no time slo
         assert.deepEqual(up, { ok: true, file: 'comfyq_session__1__llmonlan.png' });
         assert.ok(st.seen.uploads[0].type.startsWith('multipart/form-data; boundary=') && st.seen.uploads[0].body.includes('filename="llmonlan.png"') && st.seen.uploads[0].body.includes('PICTURE'), 'the file field, under our name');
         assert.match((await comfyqM.upload(m, 'image/gif', Buffer.from('x'))).error, /PNG, JPEG or WebP/);
+        // A machine that does not confirm itself (its /federation/self silent: a forged datagram's address): nothing goes.
+        st.knobs.confirm = false;
+        assert.match((await comfyqM.upload(m, 'image/png', Buffer.from('PICTURE'))).error, /did not confirm/);
+        assert.match((await comfyqM.handleRpc({ list: () => [m] }, { op: 'book', machine: `127.0.0.1:${st.port}`, model: 'image_flux3_klein_t2i' })).error, /did not confirm/);
+        assert.equal(st.seen.uploads.length, 1, 'no second picture went');
+        st.knobs.confirm = true;
         assert.match((await comfyqM.upload(m, 'image/png', Buffer.alloc(0))).error, /30 MB/);
         // The plugin process's answers: a machine of its own list only, a model it serves only.
         const table = { list: () => [m] };
@@ -4417,6 +4428,11 @@ test('comfyq step 3, the farm\'s routes: the password when set, the job\'s state
         assert.deepEqual([jb.status, (await jb.json()).outputs.map((o) => o.file)], [200, ['out/llmonlan_1.png']]);
         const res = await fetch(`${base}/lol/comfyq/output?machine=${encodeURIComponent(key)}&job=job-ours&file=${encodeURIComponent('out/llmonlan_1.png')}`);
         assert.deepEqual([res.status, res.headers.get('content-type'), Buffer.from(await res.arrayBuffer()).toString()], [200, 'image/png', 'PNGBYTES'], 'the result, relayed');
+        assert.deepEqual([res.headers.get('x-content-type-options'), res.headers.get('content-disposition')], ['nosniff', 'attachment']);
+        st.knobs.outputType = 'text/html';
+        const html = await fetch(`${base}/lol/comfyq/output?machine=${encodeURIComponent(key)}&job=job-ours&file=${encodeURIComponent('out/llmonlan_1.png')}`);
+        assert.equal(html.headers.get('content-type'), 'application/octet-stream', 'a picture the machine calls a page is never served as one on the panel\'s origin');
+        await html.arrayBuffer();
         assert.equal((await fetch(`${base}/lol/comfyq/output?machine=${encodeURIComponent(key)}&job=job-ours&file=${encodeURIComponent('out/other.png')}`)).status, 404, 'a file the job did not list');
         // Another address: not its job (the gate's own rule, an address a person).
         const other = comfyqM.makeGenerate({ machines: () => [machine], rpc: () => rpc });
@@ -4424,6 +4440,17 @@ test('comfyq step 3, the farm\'s routes: the password when set, the job\'s state
         assert.deepEqual([gen.output('192.0.2.77', key, 'job-ours', 'out/llmonlan_1.png'), (await gen.cancel('192.0.2.77', key, 'job-ours')).ok], [null, false]);
         const cn = await post('/lol/comfyq/cancel', { machine: key, job: 'job-ours' });
         assert.equal(cn.status, 200);
+        // One job waiting or running per address: a second booking while the first waits is refused.
+        st.setJob({ status: 'scheduled', phase: 'scheduled', outputs: [] });
+        const gen2 = comfyqM.makeGenerate({ machines: () => [machine], rpc: () => rpc });
+        assert.equal((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'a' })).ok, true);
+        assert.match((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b' })).error, /a job waiting or running/);
+        st.knobs.jobId = 'job-other-person';
+        assert.deepEqual(await gen2.book('192.0.2.31', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'c' }), { ok: true, job: 'job-other-person' }, 'another address is another person');
+        assert.match((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b2' })).error, /a job waiting or running/, 'the first still waits');
+        assert.equal((await gen2.cancel('192.0.2.30', key, 'job-ours')).ok, true);
+        st.knobs.jobId = 'job-third';
+        assert.deepEqual(await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'd' }), { ok: true, job: 'job-third' }, 'cancelled: it may book again');
         // The password: none → open; set → a request without it is refused, with it taken.
         password = 'pw-farm';
         assert.equal((await post('/lol/comfyq/book', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'x' })).status, 401);
@@ -4441,6 +4468,28 @@ test('comfyq step 3, the farm\'s routes: the password when set, the job\'s state
         assert.equal((await fetch(`${b2}/lol/comfyq/job?machine=a&job=b`)).status, 500, 'a missing handler is a throw too: answered');
         assert.equal((await fetch(`${b2}/lol/self`)).status, 200, 'the server goes on');
     } finally { boom.close(); }
+});
+
+test('comfyq step 3, the real path: the plugin\'s own process, started by the registry, books through its IPC channel for the farm (a machine added by its address)', async () => {
+    const st = await standInComfyq();
+    const key = `127.0.0.1:${st.port}`;
+    const c = defaultConfig();
+    c.comfyq = { enabled: true, hosts: [key] };
+    const svc = makeServices().find((x) => x.id === 'comfyq');
+    const log = { step() {}, ok() {}, warn() {}, err() {}, childPrefix: () => () => {} };
+    const res = await svc.start(c, { log });
+    try {
+        assert.equal(res.ok, true, res.message);
+        await waitFor(() => (svc.ctx.machines || []).some((m) => `${m.address}:${m.port}` === key), 12000, 'the added address to be listed');
+        const r = await svc.ctx.rpc.call({ op: 'book', machine: key, model: 'image_flux3_klein_t2i', prompt: 'a cube', params: { seed: 3 } });
+        assert.deepEqual(r, { ok: true, job: 'job-ours' });
+        assert.deepEqual(st.seen.book, { prompt: 'a cube', params: { seed: 3 }, user_id: 'LlmOnLan', workflow_id: 'image_flux3_klein_t2i' });
+        const j = await svc.ctx.rpc.call({ op: 'job', machine: key, job: 'job-ours' });
+        assert.deepEqual([j.status, j.ahead], ['scheduled', 1]);
+        assert.ok(!JSON.stringify(j).includes('Alice'), 'nothing of another person crosses the channel');
+        assert.match((await svc.ctx.rpc.call({ op: 'book', machine: '10.0.0.9:3000', model: 'x' })).error, /not open/);
+    } finally { await svc.stop(); await new Promise((r) => st.srv.close(r)); }
+    assert.match((await svc.ctx.rpc.call({ op: 'job', machine: key, job: 'job-ours' })).error, /off on this farm/, 'stopped: an answer, not a wait');
 });
 
 test('panel: the ComfyQ row says what the plugin does and does not do yet, and lists the machines heard, another machine\'s words escaped', () => {

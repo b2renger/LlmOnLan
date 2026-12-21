@@ -136,8 +136,12 @@ function relayResult(t, res, cors, answer) {
     return new Promise((resolve) => {
         const up = http.get({ host: t.host, port: t.port, path: t.path, timeout: 60000 }, (r) => {
             if (r.statusCode !== 200) { r.resume(); answer(502, { error: 'ComfyQ did not give the result.' }); return resolve(); }
-            const ct = String(r.headers['content-type'] || '');
-            res.writeHead(200, { ...cors, 'content-type': /^[\w.+-]+\/[\w.+-]+(;.*)?$/.test(ct) ? ct : 'application/octet-stream', 'cache-control': 'no-store' });
+            // The type is the result's kind, never what the machine says (this is the admin panel's origin: no HTML from
+            // another machine is ever served here), never sniffed, and as an attachment.
+            const ct = String(r.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+            const kind = t.kind === 'image' || t.kind === 'video' || t.kind === 'audio' ? t.kind : null;
+            const type = kind && /^[a-z]+\/[\w.+-]+$/.test(ct) && ct.startsWith(`${kind}/`) ? ct : 'application/octet-stream';
+            res.writeHead(200, { ...cors, 'content-type': type, 'x-content-type-options': 'nosniff', 'content-disposition': 'attachment', 'cache-control': 'no-store' });
             let size = 0;
             r.on('data', (c) => { size += c.length; if (size > 300 * 1024 * 1024) { up.destroy(); res.destroy(); } else res.write(c); });
             r.on('end', () => { res.end(); resolve(); });
@@ -163,6 +167,7 @@ async function refuse(res) {
 }
 
 function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = null, adminToken = null, onClientPing = null, getPluginKeys = null, comfyq = null }) {
+    let uploading = 0;   // ComfyQ pictures being read or sent now: two at a time (each up to 30 MB in memory)
     const server = http.createServer(async (req, res) => {
         const pathOnly = (req.url || '').split('?')[0].replace(/\/+$/, '') || '/';
         const method = req.method || 'GET';
@@ -207,10 +212,15 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                 const q = new URLSearchParams((req.url || '').split('?')[1] || '');
                 const what = pathOnly.slice(12);
                 if (what === 'upload' && method === 'POST') {
-                    const bytes = await readBytes(req, 30 * 1024 * 1024);
-                    if (!bytes) return answer(413, { ok: false, error: 'A picture of 30 MB at most.' });
-                    const mime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-                    const r = await comfyq.upload(q.get('machine') || '', mime, bytes);
+                    if (uploading >= 2) return answer(429, { ok: false, error: 'Two pictures are being sent to ComfyQ already: try again in a moment.' });
+                    uploading++;
+                    let r;
+                    try {
+                        const bytes = await readBytes(req, 30 * 1024 * 1024);
+                        if (!bytes) return answer(413, { ok: false, error: 'A picture of 30 MB at most.' });
+                        const mime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+                        r = await comfyq.upload(q.get('machine') || '', mime, bytes);
+                    } finally { uploading--; }
                     return answer(r && r.ok ? 200 : 400, r || { ok: false, error: 'no answer' });
                 }
                 if (what === 'book' && method === 'POST') {

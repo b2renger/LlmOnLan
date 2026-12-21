@@ -71,7 +71,7 @@ export default (/** @type {any} */ test) => {
     assert.ok(give.includes('1. Picture to edit: a picture, required') && give.includes('2. What to change: text, required') && give.includes('3. A clip: a video, optional'), give);
     assert.ok(md.includes('From LOL Vibe you can give the text and pictures.'), 'the required inputs are text and a picture');
     assert.ok(md.includes('Steps: 50'), 'a setting with its default');
-    assert.ok(md.includes('To generate: attach the pictures above, if any, and write your prompt as a message.') && md.includes('LOL Vibe tells you its place'), 'how to generate, and that the job waits its turn');
+    assert.ok(md.includes('To generate: attach the pictures above, if any, and write your prompt as a message.') && md.includes('**Your next message books a real job on AN\\-ONE**') && md.includes('write “list”'), 'how to generate, that the next message books a real job, and how to go back');
     const video = guideMarkdown({ ...guide, inputs: [{ key: 'v', type: 'video', label: 'Clip', required: true }, { key: 'a', type: 'audio', label: 'Song', required: true }] });
     assert.ok(video.includes('This model needs a video, a sound file, which LOL Vibe cannot send yet'), video);
   });
@@ -169,6 +169,9 @@ export default (/** @type {any} */ test) => {
       assert.deepEqual(last.parts, [{ type: 'image', attId: 'att-1' }], 'the picture kept with the chat, as the reply\'s part');
       assert.deepEqual([kept[0].threadId, kept[0].name, kept[0].mime], ['g', 'a.png', 'image/png']);
       assert.match(await answer('g', 'cancel', caps), /No job of this chat is waiting or running/, 'done: nothing to cancel');
+      assert.match(await answer('g', 'list', caps), /^\*\*ComfyQ on this network:\*\*/, '"list": the models again, the chosen one set aside');
+      assert.match(await answer('g', 'a cat', caps), /^\*\*ComfyQ on this network:\*\*/, 'and a message no longer books');
+      await answer('g', '1', caps);
       // A job still waiting: "cancel" asks the farm.
       polls = -1000;
       await answer('g', 'again', caps, { draft: { text: 'again', parts: [{ type: 'image', dataUrl: png }] }, update });

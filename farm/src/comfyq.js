@@ -9,8 +9,9 @@
 // What comes in is not trusted: any device on the network can send a datagram. A status is read with size limits and
 // a strict shape (a text is a text, a number a number: nothing is converted), and a bad one is dropped. A machine is
 // listed at the address its datagram CAME FROM, never at one it claims. Checked by test/run.js ("comfyq").
-// ponytail: a listed machine is not asked to confirm itself. Before anything of a person's goes there (step 3), the
-// farm asks that machine's own /federation/self first.
+// Before anything of a person's goes to a listed machine (a picture, a booking), the farm asks that address's own
+// GET /federation/self over TCP and goes on only when a ComfyQ open for bookings answers there (confirm(), below): a
+// datagram's sender address can be forged, a TCP answer cannot.
 
 const { fork } = require('child_process');
 const dgram = require('dgram');
@@ -368,6 +369,14 @@ async function jobState(m, jobId) {
     return jobView(one, all, jobId);
 }
 
+/** A real ComfyQ answers at this machine's address, open for bookings (and serving `model`, when named). → its fresh status or null. */
+async function confirm(m, model = null) {
+    const live = await ask(`${m.address}:${m.port}`, { timeoutMs: 2000 });
+    if (!live || live.mode !== 'student' || live.locked) return null;
+    if (model != null && !live.models.some((w) => w.id === model)) return null;
+    return live;
+}
+
 /**
  * The plugin process's answers to the farm (op: book | job | cancel), for a machine of ITS list only, open now.
  * → the answer, never a throw.
@@ -379,6 +388,7 @@ async function handleRpc(table, msg) {
         if (!m) return { ok: false, error: 'That ComfyQ machine is not open for bookings now.' };
         if (msg.op === 'book') {
             if (typeof msg.model !== 'string' || !(m.models || []).some((w) => w.id === msg.model)) return { ok: false, error: 'That machine does not serve this model now.' };
+            if (!(await confirm(m, msg.model))) return { ok: false, error: `${m.name} did not confirm that it takes this booking now.` };
             return await book(m, msg.model, msg.prompt, msg.params);
         }
         if (msg.op === 'job') return await jobState(m, msg.job);
@@ -398,6 +408,7 @@ async function upload(m, mime, bytes) {
     const ext = UPLOAD_TYPES[mime];
     if (!ext) return { ok: false, error: 'ComfyQ takes PNG, JPEG or WebP pictures from LOL Vibe.' };
     if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > UPLOAD_MAX) return { ok: false, error: 'A picture of 30 MB at most.' };
+    if (!(await confirm(m))) return { ok: false, error: `${m.name} did not confirm that it takes bookings now.` };
     const b = `----llmonlan${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
     const body = Buffer.concat([
         Buffer.from(`--${b}\r\nContent-Disposition: form-data; name="file"; filename="llmonlan.${ext}"\r\nContent-Type: ${mime}\r\n\r\n`),
@@ -434,13 +445,17 @@ function makeGenerate({ machines, rpc, password = () => null }) {
     const jobs = new Map();
     const open = (key) => (machines() || []).find((m) => m && m.open && !m.stale && `${m.address}:${m.port}` === key) || null;
     const own = (ip, machine, id) => { const j = typeof id === 'string' ? jobs.get(id) : null; return j && j.ip === ip && j.machine === machine ? j : null; };
+    // One job waiting or running per address (the owner: no priority over ComfyQ's other jobs; one script must not fill
+    // its queue under LlmOnLan's name). A job counts until its state says it ended, or for an hour at most.
+    const busy = (ip) => [...jobs.values()].some((j) => j.ip === ip && !j.ended && Date.now() - j.at < 3600e3);
     return {
         password,
         upload: async (machine, mime, bytes) => { const m = open(machine); return m ? upload(m, mime, bytes) : { ok: false, error: 'That ComfyQ machine is not open for bookings now.' }; },
         book: async (ip, b) => {
+            if (busy(ip)) return { ok: false, error: 'You have a job waiting or running on ComfyQ: wait for it, or write “cancel”.' };
             const r = await rpc().call({ op: 'book', machine: b.machine, model: b.model, prompt: b.prompt, params: b.params });
             if (r && r.ok && typeof r.job === 'string') {
-                jobs.set(r.job, { machine: b.machine, ip, files: new Set() });
+                jobs.set(r.job, { machine: b.machine, ip, files: new Map(), at: Date.now(), ended: false });
                 while (jobs.size > 500) jobs.delete(jobs.keys().next().value);
             }
             return r;
@@ -449,14 +464,21 @@ function makeGenerate({ machines, rpc, password = () => null }) {
             const j = own(ip, machine, id);
             if (!j) return { error: 'No such job of yours on this farm.' };
             const r = await rpc().call({ op: 'job', machine, job: id });
-            if (r && Array.isArray(r.outputs)) for (const o of r.outputs) j.files.add(o.file);
+            if (r && Array.isArray(r.outputs)) for (const o of r.outputs) j.files.set(o.file, o.kind);
+            if (r && ['completed', 'failed', 'cancelled', 'unknown'].includes(r.status)) j.ended = true;
             return r;
         },
-        cancel: async (ip, machine, id) => (own(ip, machine, id) ? rpc().call({ op: 'cancel', machine, job: id }) : { ok: false, error: 'No such job of yours on this farm.' }),
+        cancel: async (ip, machine, id) => {
+            const j = own(ip, machine, id);
+            if (!j) return { ok: false, error: 'No such job of yours on this farm.' };
+            const r = await rpc().call({ op: 'cancel', machine, job: id });
+            if (r && r.ok) j.ended = true;
+            return r;
+        },
         // A result file of one of this client's jobs, as the job's state listed it: where to fetch it, or null.
         output: (ip, machine, id, file) => {
             const j = own(ip, machine, id); const m = open(machine);
-            return j && m && typeof file === 'string' && j.files.has(file) ? { host: m.address, port: m.port, path: outputPath(file) } : null;
+            return j && m && typeof file === 'string' && j.files.has(file) ? { host: m.address, port: m.port, path: outputPath(file), kind: j.files.get(file) } : null;
         },
     };
 }
@@ -465,6 +487,10 @@ function makeGenerate({ machines, rpc, password = () => null }) {
 function makeRpc(childOf) {
     let n = 0; const waiting = new Map();
     return {
+        // The process exited: every question still waiting gets its answer now, not at its timeout.
+        closeAll() {
+            for (const [id, w] of waiting) { clearTimeout(w.t); w.resolve({ ok: false, error: 'ComfyQ is off on this farm.' }); waiting.delete(id); }
+        },
         onMessage(m) {
             if (!m || typeof m !== 'object' || !Number.isInteger(m.rpc) || !waiting.has(m.rpc)) return;
             const w = waiting.get(m.rpc); waiting.delete(m.rpc); clearTimeout(w.t); w.resolve(m.result || { ok: false, error: 'no answer' });
@@ -523,5 +549,5 @@ if (require.main === module) {
 module.exports = {
     GROUP, PORT, API_PORT, STALE_MS, DROP_MS, MAX_BYTES, MAX_MACHINES, MAX_MODELS,
     readStatus, makeTable, summaryOf, hostOf, ask, start, spawnComfyq, listFrom, openMachines, readGuide, guideFrom,
-    USER, packetsOf, socketTalk, bookPayload, book, cancel, jobView, jobState, handleRpc, makeRpc, upload, outputPath, UPLOAD_TYPES, UPLOAD_MAX, makeGenerate,
+    USER, packetsOf, socketTalk, bookPayload, book, cancel, jobView, jobState, handleRpc, makeRpc, upload, outputPath, UPLOAD_TYPES, UPLOAD_MAX, makeGenerate, confirm,
 };

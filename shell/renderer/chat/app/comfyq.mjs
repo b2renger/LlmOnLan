@@ -22,6 +22,8 @@ const KINDS = ['t2i', 'image-edit', 'i2i', 'i2v', 'video-edit', 'preprocessor', 
 /** Inputs LOL Vibe can send today: the text of the message, and pictures. */
 const CAN_GIVE = new Set(['text', 'textarea', 'image']);
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
+/** The largest result LOL Vibe keeps with a chat (a data URL is about a third larger in the page). */
+const RESULT_MAX = 50 * 1048576;
 /** A kind's name for a person. */
 const KIND_KEY = {
   t2i: 'comfyq.kind_t2i', 'image-edit': 'comfyq.kind_image_edit', i2i: 'comfyq.kind_i2i', i2v: 'comfyq.kind_i2v',
@@ -189,7 +191,10 @@ export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
           /** @type {any[]} */ const parts = []; /** @type {string[]} */ const notes = [];
           for (const o of (Array.isArray(s.outputs) ? s.outputs : []).slice(0, 4)) {
             if (!['image', 'video', 'audio'].includes(o.kind)) { notes.push(t('comfyq.resultOther', { kind: escapeMd(o.kind) })); continue; }
+            // LOL Vibe keeps a result with the chat, in its data folder, and shows it from there: one over 50 MB stays on ComfyQ.
+            if (Number.isFinite(o.bytes) && o.bytes > RESULT_MAX) { notes.push(t('comfyq.resultBig', { mb: RESULT_MAX / 1048576, machine: escapeMd(g.machine) })); continue; }
             const blob = await getComfyqBlob(`${self}/lol/comfyq/output?${q}&file=${encodeURIComponent(o.file)}`, key);
+            if (blob && blob.size > RESULT_MAX) { notes.push(t('comfyq.resultBig', { mb: RESULT_MAX / 1048576, machine: escapeMd(g.machine) })); continue; }
             if (!blob || !app.repo || typeof app.repo.putAttachment !== 'function') { notes.push(t('comfyq.resultLost', { machine: escapeMd(g.machine) })); continue; }
             const name = String(o.file).split('/').pop() || 'result';
             const id = await app.repo.putAttachment({ threadId, name, mime: blob.type || o.mime, size: blob.size, sha256: null, status: 'ready', blob });
@@ -245,6 +250,8 @@ export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
         const r = await postComfyq(`${self}/lol/comfyq/cancel`, { machine: f.machine, job: f.job }, caps.apiKey || null);
         return r.status === 200 ? t('comfyq.cancelAsked', { machine: escapeMd(f.name) }) : t('comfyq.refused', { why: escapeMd((r.json && r.json.error) || r.error || `HTTP ${r.status}`) });
       }
+      // "list": back to the models (a chosen model is set aside).
+      if (/^\s*(list|liste|models?)\s*$/i.test(String(text || ''))) chosen.delete(threadId);
       const pick = pickOf(text, shown.get(threadId));
       if (pick) {
         const g = await getComfyq(`${self}/lol/comfyq/guide?machine=${encodeURIComponent(pick.machine)}&model=${encodeURIComponent(pick.model)}`);

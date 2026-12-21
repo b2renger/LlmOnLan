@@ -2388,6 +2388,11 @@ export default (test) => {
   // Measured on the released 0.14.0 sidecar: DATABASE_URL moved the database out of the data folder, the plural
   // OPENAI_API_BASE_URLS/KEYS sent the model list to another server, PYTHONHOME stopped the start, and PYTHONPATH or a
   // person's `pip install --user` packages were imported in place of the bundle's.
+  // A stand-in Open WebUI that exits at once: plain Node (`node serve --host …`, no such file). On Electron's Node (the
+  // suite's own runner) `process.execPath` is Electron, which runs as Node only with ELECTRON_RUN_AS_NODE, and the
+  // sidecar's environment no longer passes it (SIDECAR_ENV_PLAN): the `node` on PATH then.
+  const PLAIN_NODE = process.versions.electron ? 'node' : process.execPath;
+
   test('the sidecar\'s environment: only the variables a program needs, by name (SIDECAR_ENV_PLAN), nothing else of the person\'s', () => {
     const { inheritedEnv } = require(path.join(BUILD, 'sidecar.js'));
     const mine = { Path: 'C:\\Windows', SystemRoot: 'C:\\Windows', HF_HOME: 'D:\\hf', HTTPS_PROXY: 'http://proxy:3128', https_proxy: 'http://p2', OPENAI_API_KEY: 'sk-mine',
@@ -2458,7 +2463,7 @@ export default (test) => {
     sup.on('state', () => {});
     util.waitForHttp = async () => true;   // Open WebUI healthy at once (Node stands in for it)
     try {
-      await withEnv({ LOL_SIDECAR_CMD: process.execPath }, () => sup.start({ endpoint: null, dataDir: d }));
+      await withEnv({ LOL_SIDECAR_CMD: PLAIN_NODE }, () => sup.start({ endpoint: null, dataDir: d }));
     } finally { util.waitForHttp = real; await sup.stop(); }
     assert.ok(fs.existsSync(path.join(d, FIRST_START_MARKER)), 'the marker is still there');
     assert.ok(fs.existsSync(path.join(d, READY_RECORD)), 'Open WebUI said it was ready: recorded');
@@ -2489,7 +2494,7 @@ export default (test) => {
     const sup = new SidecarSupervisor();
     sup.on('state', () => {});
     try {
-      await withEnv({ LOL_SIDECAR_CMD: process.execPath }, () => sup.start({ endpoint: null, dataDir: tempDir('cors') }));
+      await withEnv({ LOL_SIDECAR_CMD: PLAIN_NODE }, () => sup.start({ endpoint: null, dataDir: tempDir('cors') }));
       const url = sup.getState().url;
       assert.match(String(url), /^http:\/\/127\.0\.0\.1:\d+$/, 'ready at its loopback address');
       const port = new URL(url).port;
@@ -2541,7 +2546,7 @@ export default (test) => {
     // Node as the "sidecar": `node serve --host …` exits at once (no such file).
     util.waitForHttp = async () => { while (sup.child) await new Promise((r) => setTimeout(r, 20)); return false; };
     try {
-      await withEnv({ LOL_SIDECAR_CMD: process.execPath }, () => sup.start({ endpoint: null, dataDir: tempDir('exitwait') }));
+      await withEnv({ LOL_SIDECAR_CMD: PLAIN_NODE }, () => sup.start({ endpoint: null, dataDir: tempDir('exitwait') }));
     } finally { util.waitForHttp = real; }
     assert.equal(sup.getState().status, 'error');
     assert.match(sup.getState().message, /keeps exiting/);
