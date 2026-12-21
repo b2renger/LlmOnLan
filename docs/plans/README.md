@@ -81,7 +81,9 @@ file stays the whole list.
      keeps a server that runs without it (the take-over too: with that tolerance taken out, six of the suite's
      tests fail, production's golden adoption among them). The farm's suite passes with it; live, a scratch farm
      started from the patched code refused a web address and answered the same picture sent inside the request.
-     To do when it is applied: `farm.md` and the README's vLLM section; llama.cpp checked the same way. **S**. Farm.
+     To do when it is applied: `farm.md` and the README's vLLM section. llama.cpp b13368 was checked the same night:
+     it refuses this computer, private addresses and `file:` by itself, and would fetch a public web address (its own
+     switch for that, if it has one, not looked for). **S**. Farm.
    - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
      *good at editing code* for the client and unproven for the farm, another size of Qwen4 would get the 35B's
      label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean

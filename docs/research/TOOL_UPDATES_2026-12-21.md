@@ -35,6 +35,11 @@ Nothing in a release. Seen:
   headers of its own, `sec-fetch-mode` among them: a guess). So *"a browser sign-in no longer returns a token"*
   (0.14.2's notes) holds for requests that look like a browser's, not for every client (review M4).
 
+- **llama.cpp b13368 refuses non-public addresses for a picture a request names** (one server alone, Qwen3.8
+  UD-IQ2_S with `mmproj-F16.gguf`, 04:00): `127.0.0.1`, `localhost`, `10.10.17.145`, `192.168.1.20`: *400 "host is not
+  a public address: …"*; `file:`: *"file:// URLs are not allowed unless --media-path is specified"*; a picture inside
+  the request: answered. A public address is what is left; not tried.
+
 ## Not checked
 
 - The merged pulls since 2026-12-20 12:16 UTC on vLLM's `main`, Ollama's `qwen4` tags, Unsloth's models page, the

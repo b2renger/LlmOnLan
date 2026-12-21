@@ -79,7 +79,9 @@
     WebUI and LOL Vibe send pictures inside the request, so nothing of ours needs the fetch. With
     `--allowed-media-domains <a name no address has>` the same request is refused and a picture inside the request
     still answers (measured the same night). Basalt has the like since farm-v0.0.65 (`--image-remote-only`, below);
-    an Ollama farm did not fetch (LiteLLM 1.108.19 with a stand-in Ollama); llama.cpp was not checked. Each install and Update also puts in **FlashInfer's precompiled kernels**
+    an Ollama farm did not fetch (LiteLLM 1.108.19 with a stand-in Ollama); llama.cpp b13368 refuses this computer, a
+    private address and a `file:` address by itself (*"host is not a public address"*; measured alone, 2026-12-21),
+    and would fetch a public one (not tried). Each install and Update also puts in **FlashInfer's precompiled kernels**
     for a compute-capability 12.x card (`install.sh` step `gpu-kernels`, FARM_START step 3, 2026-11-25): the shim
     `flashinfer-jit-cache` and the provider `flashinfer-jit-cache-sm120f`, `--no-deps`, at FlashInfer's own version and
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM

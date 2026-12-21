@@ -149,7 +149,11 @@ this session on the same computer was answered *"Red"*, and the listener logged 
 `file:` address was refused (vLLM's `--allowed-local-media-path` is unset). **The remedy, measured at 02:47:** with
 `--allowed-media-domains` set to a name no address has, the same request was refused (*"The URL must be from one of
 the allowed domains"*), the listener saw nothing, and the same picture inside the request still answered. An Ollama
-farm (LiteLLM 1.108.19, a stand-in Ollama) did not fetch. **Not checked: llama.cpp.**
+farm (LiteLLM 1.108.19, a stand-in Ollama) did not fetch. **llama.cpp b13368**, the farm's pin (one server alone, Qwen3.8 with its projector, 04:00): it refuses this computer
+(by `127.0.0.1` and by the name `localhost`), the computer's own LAN address and another private one (*"host is not a
+public address"*), and a `file:` address (*"not allowed unless --media-path is specified"*, which the farm never
+passes); a picture inside the request answered. A public web address is what it would fetch: not tried (it would
+send a request outside).
 
 *Fix.* The flag in every vLLM start (`argvFor`). It is not one line: the adoption check and the take-over compare a
 running server's flags with the farm's, so a hand-started server could no longer be taken over unless they are
@@ -284,6 +288,11 @@ detach under `--keep` (the test script, this session).
   its own markup, and nothing creates another. There is no `will-attach-webview` guard (Electron's checklist names
   one): what could attach a second webview is the app's own page, which already holds the `lol` door, so none was
   filed.
+- **The lab's second harness** (`docs/spike/ide/cc-run.js`, read): Claude Code headless in a fresh folder outside
+  the repository, `acceptEdits`, its tools limited to the file tools and `Bash(node:*)`; a local server's key read
+  from a file into the child's environment only, never into a result row. `node` is not a confinement (it can do
+  what the account can): right for a bench a session runs on tasks it wrote, and not a model for LOL Vibe's agent,
+  as VIBE_RUN_PLAN already says.
 - **What the scope put in a public repository:** the 442 files added or changed since the last review (369 new, most
   of them the lab's result files) hold no key, token or private-key pattern (a scan by pattern, not a reading); the
   e-mail addresses in them are fixtures (`example.com`, `school.org`) and one package author's.
@@ -310,7 +319,7 @@ detach under `--keep` (the test script, this session).
 ## Not checked
 
 - The Mac and Linux clients, and `e2e.js`.
-- M4 in a browser; M5 on llama.cpp.
+- M4 in a browser; whether llama.cpp fetches a public web address (M5: the private ones it refuses).
 - The farm panel's page by eye (its API only), the Farm app's wizard, the Computer's lessons (not this rotation).
 - Whether a laptop of a past class failed for M3's reason.
 
