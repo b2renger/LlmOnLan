@@ -405,6 +405,14 @@ export default [
             await h.eval(() => new Promise((r) => setTimeout(r, 120)));
             const after = await h.eval(() => /** @type {any} */ (window).__c3.sb.errors().map((/** @type {any} */ e) => e.message));
             h.eq(after.length, before, `finding the line reported nothing else: ${JSON.stringify(after.slice(before))}`);
+            // A call written over several lines BEFORE the mistake is not blamed for it (review 2026-12-21: read from
+            // the start, the cut call failed with the same words, and line 4 was named for a mistake on line 6).
+            const spread = await h.eval(() => /** @type {any} */ (window).__c3.sb.run({
+                kind: 'dom',
+                code: 'function setup() {\n  createCanvas(\n    400,\n    400\n  );\n  background(220 10);\n}\n',
+            }));
+            h.eq(spread.ok, false, 'the sketch with a mistake after a spread-out call does not parse');
+            h.eq(spread.error.line, 6, `the mistake's own line, not the call's above it (got ${spread.error.line})`);
             // A stray closing that would end a wrapper early is only compiled, never run: nothing of it happens.
             const stray = await h.eval(() => /** @type {any} */ (window).__c3.sb.run({
                 kind: 'dom',

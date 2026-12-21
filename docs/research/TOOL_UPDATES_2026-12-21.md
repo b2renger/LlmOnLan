@@ -1,0 +1,41 @@
+# Tool updates, 2026-12-21 (session n° 41, the review night)
+
+The Qwen4 watch (the `lol-session` skill), looked at 02:48 local (01:48 UTC) against
+[yesterday's last check](TOOL_UPDATES_2026-12-20.md) (13:16 local). Sources: `gh api` on each repository's releases
+and tags, PyPI's JSON, Hugging Face's API. The full daily check (the merged pulls, Ollama's tags, Unsloth's page, the
+organisations' uploads) is the 13:03 job's; this is the night's look.
+
+## What changed for us
+
+Nothing in a release. Seen:
+
+- **vLLM:** newest release v0.35.0 (2026-12-08); tags `v0.36.0rc1`, `v0.36.0rc0`; PyPI's newest is 0.35.0; #71879
+  (Qwen4's own tokenizer) open, untouched since 2026-12-13. Still no release that serves Qwen4.
+- **Ollama** v0.40.25, **SGLang** v1.0.0, **Basalt** v0.10.0, **Open WebUI** v0.14.3: as yesterday. **llama.cpp**
+  b13559 (its rolling builds; our pin is b13368).
+- **NVIDIA's Cascade 3** (found 2026-12-20): still no GGUF from Unsloth or bartowski on the Hub (a search by its
+  name: NVIDIA's own repository and community conversions only, the most downloaded from accounts we do not use). So
+  it is not run on the lab's tiers yet (CODING_LAB_PLAN).
+- **Unsloth** touched `Muse-Glimmer-1.5-30B-GGUF` on 2026-12-21 (its newest upload; what changed was not read).
+
+## Two facts read for the review (SESSION_REVIEW_2026-12-21), kept here with their sources
+
+- **vLLM has `--allowed-media-domains`** (its own help, 0.33.0, read in the trial root: *"If set, only media URLs that
+  belong to this domain can be used for multi-modal inputs. (default: None)"*) beside `--allowed-local-media-path`
+  (*"a security risk … (default: )"*). Measured on a scratch farm: without it vLLM fetched a web address a chat
+  request named (`ua=vLLM/0.33.0`); with it set to a name no address has, the request was refused (*"The URL must be
+  from one of the allowed domains"*) and a picture sent inside the request still answered. The farm passes neither
+  flag today (review M5; plans, *1. Now*).
+- **Open WebUI 0.14.3 does not look at the `Host` it is asked under, as 0.14.0 does not** (measured on the released
+  0.14.0 sidecar and the 0.14.3 one built in scratch on 2026-12-20): a sign-in and the chat list sent with another
+  site's `Host` and `Origin` answered 200 on both (0.14.0 gives the token in the answer; 0.14.3 sets cookies and gives
+  none). And a note on yesterday's measurement: 0.14.3's *403 "Invalid request origin."* came for a sign-in sent by
+  Node's `fetch` with no `Origin`; tonight a sign-in sent by Node's `http.request`, with no `Origin` either, got 200
+  and a token in the answer on 0.14.3. The difference between the two was not looked for (Node's `fetch` adds
+  headers of its own, `sec-fetch-mode` among them: a guess). So *"a browser sign-in no longer returns a token"*
+  (0.14.2's notes) holds for requests that look like a browser's, not for every client (review M4).
+
+## Not checked
+
+- The merged pulls since 2026-12-20 12:16 UTC on vLLM's `main`, Ollama's `qwen4` tags, Unsloth's models page, the
+  watched organisations' newest uploads beyond NVIDIA, Unsloth and bartowski: the 13:03 job.

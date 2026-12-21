@@ -103,14 +103,16 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   start). Without Redis, OWUI fetches an OpenAPI server's spec again at each tool listing, so mcpo may come up after
   OWUI. Admin-only (no `access_grants`), which the one local user is. Checked on a real 0.13.3 with a stand-in mcpo
   (DEVLOG 2026-11-27 02:35): listed once it answers, and a chat's tool call run by OWUI against it, the bearer sent.
-- The supervisor adds `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and otherwise inherits the shell's environment.
-  **That inheritance is a known hole** (review 2026-12-21, measured on the released 0.14.0 sidecar started with the
-  client's own variables; the fix is filed in the plans, not built): a variable in the person's environment that
-  Open WebUI or its Python reads, and that the client does not set, still takes effect. `DATABASE_URL` put the
-  database outside the data folder; `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS` (the plural pair, which Open WebUI
-  prefers to the singular the client sets) sent the model list to another server than the farm; `PYTHONHOME` stopped
-  the start; `PYTHONPATH`, and a person's own Python 3.12 packages (`pip install --user`: Python puts that folder
-  ahead of the bundle's), are imported in place of the bundle's modules.
+- The supervisor adds `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and `PYTHONNOUSERSITE=1`, and otherwise inherits the
+  shell's environment **without seven names** (`sidecar.ts` `inheritedEnv`, compared without case; review 2026-12-21
+  M3, *not released yet*: up to v0.2.30 the whole environment is inherited). Each was measured on the released 0.14.0
+  sidecar started with the client's own variables: `DATABASE_URL` put the database outside the data folder;
+  `OPENAI_API_BASE_URLS` and `OPENAI_API_KEYS` (the plural pair, which Open WebUI prefers to the singular the client
+  sets) sent the model list to another server than the farm; `PYTHONHOME` stopped the start; `PYTHONPATH` and a
+  person's own Python 3.12 packages (`pip install --user`: Python puts that folder ahead of the bundle's) were
+  imported in place of the bundle's modules; `PYTHONSTARTUP` and `PYTHONUSERBASE` go with them. **Still inherited:
+  every other name.** A variable Open WebUI reads that the client does not set, and that nobody has measured, still
+  takes effect; the plan is to give it only what a program needs to run (plans, *1. Now*).
   It also sets **`CORS_ALLOW_ORIGIN`** = `http://127.0.0.1:<its port>;http://localhost:<its port>` (`sidecar.ts`, from
   the same `url` the webview loads, at each start; review 2026-11-29 H1): only Open WebUI's own page may call its API
   from a browser. Its default is `*`, and with `WEBUI_AUTH=false` that let a page of any other origin act as its admin.

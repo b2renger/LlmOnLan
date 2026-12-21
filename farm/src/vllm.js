@@ -595,6 +595,10 @@ function applyChange(config, body = {}, { st = null, launch = null, root = confi
         if (!m || m.partial) return { error: e.path ? `${e.label} is not in ${e.path} any more.` : `${e.label} is not downloaded yet: press Download next to it.` };
         const old = tooOld(e, installedVersion(st, root));
         if (old) return { error: old };
+        // Every model the farm serves reads pictures: one added by its Hub name is known blind only once it is on the
+        // disk, so the door is here too (review 2026-12-21: Add refused the folder and the path, never the name, and the
+        // retired Nemotron came back that way). A built-in keeps its own word, whatever the check of the folder says.
+        if (e.vision !== true && m.vision === false) return { error: blindRefusal(e.label) };
         patch.model = e.id;
     }
     const entry = vllmEntry({ vllm: { ...v, ...patch } });

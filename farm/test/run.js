@@ -5167,6 +5167,16 @@ test('vLLM config: its defaults, the three measured models, and what it refuses 
     assert.equal(Vm.newLibraryEntry({ folder: 'text-only' }, v.library, [{ folder: 'text-only', gb: 12, vision: false }]).error, 'text-only does not read pictures, and every model this farm serves must. Add a model that sees images.');
     assert.match(Vm.newLibraryEntry({ path: '/srv/models/text-only' }, v.library).error || '', /^$/, 'a path with nothing found: vision unknown, accepted');
     assert.equal(Vm.newLibraryEntry({ path: '/srv/models/text-only', found: { vision: false } }, v.library).error, 'text-only does not read pictures, and every model this farm serves must. Add a model that sees images.');
+    // By its Hub name nothing is known of a model until it is on the disk: choosing it is refused then (review
+    // 2026-12-21: the retired Nemotron came back by its name, and the farm served it). A built-in keeps its own word.
+    const byName = Vm.newLibraryEntry({ repo: 'nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4' }, v.library, []).entry;
+    assert.equal(byName.vision, null, 'unknown when added by name');
+    const withIt = ConfigSchema.parse({ vllm: { library: [...v.library, byName] } });
+    const onDisk = (entry, vision) => ({ root: withIt.vllm.root, installs: [], models: [{ folder: Vm.folderOf(entry), gb: 21.6, vision, native: 262144, partial: false }] });
+    assert.equal(Vm.applyChange(withIt, { model: byName.id }, { st: onDisk(byName, false) }).error, 'NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 does not read pictures, and every model this farm serves must. Add a model that sees images.');
+    assert.equal(Vm.applyChange(withIt, { model: byName.id }, { st: onDisk(byName, true) }).patch.model, byName.id, 'the same folder seen to read pictures is chosen');
+    const builtIn = withIt.vllm.library.find((e) => e.id === 'qwen3.8-27b-nvfp4');
+    assert.equal(Vm.applyChange(withIt, { model: builtIn.id }, { st: onDisk(builtIn, false) }).patch.model, builtIn.id, 'a built-in is never refused on the folder check');
     const blindQwen = ConfigSchema.parse({ vllm: { library: [{ ...v.library[0], vision: false }] } }).vllm.library;
     assert.deepEqual([blindQwen[0].id, blindQwen[0].vision, blindQwen.filter((e) => e.id === 'qwen3.6-35b-a3b').length], ['qwen3.6-35b-a3b', true, 1]);
     assert.equal(v.library[0].args.join(' '), '--kv-cache-dtype fp8 --enable-prefix-caching --mamba-cache-mode align --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_xml --safetensors-load-strategy prefetch', 'the spike\'s flags, as serve.sh runs them');
@@ -6355,7 +6365,7 @@ test('vLLM Apply: what restarts it is decided against what it runs with — 48 �
     // Another model that reads less than the context per person: refused, unless the context comes with it.
     const small = { id: 'small', label: 'Small', folder: 'small', repo: null, args: ['--enable-prefix-caching'] };
     const c2 = { ...c, vllm: { ...c.vllm, library: [...c.vllm.library, small] } };
-    const st2 = { ...st, models: [...st.models, { folder: 'small', gb: 1, vision: false, native: 4096, partial: false }] };
+    const st2 = { ...st, models: [...st.models, { folder: 'small', gb: 1, vision: true, native: 4096, partial: false }] };
     assert.equal(V.applyChange(c2, { model: 'small' }, { st: st2, launch }).error, 'Small reads at most 4096 tokens: choose a context per person of 4096 or less with it.');
     assert.deepEqual(V.applyChange(c2, { model: 'small', context: 4096 }, { st: st2, launch }).patch, { model: 'small', contextLength: 4096 });
     // up.js runs exactly this decision (the logic lives in vllm.js, §3.5).
@@ -6474,15 +6484,18 @@ test('vLLM list, Flint (2026-11-02): one GGUF file with another repo\'s config, 
     // A server started so is kept at the next start (adoption compares the file and the flags).
     assert.ok(V.adoptable(c, { argv: [s.modelPath, ...argv], port: 8100, minFreeGb: null }, { root: '/h/lol-vllm' }).ok);
     // The checklist and Use this: refused on an older vLLM, before anything stops (status.sh lists the folder by its GGUF).
-    const st = (ver) => V.parseStatus(['home=/h', 'root=/h/lol-vllm', 'arch=x86_64', 'curl=/usr/bin/curl', 'cc=/usr/bin/gcc', `gpu=${PRO}, 97887, 95000, 12.0`,
-        'disk_free_kb=500000000', `install=/h/lol-vllm ${ver}`, 'model=flint-nvfp4-gguf 22400000 vision=0 native=262144 partial=0',
+    const st = (ver, vision = 0) => V.parseStatus(['home=/h', 'root=/h/lol-vllm', 'arch=x86_64', 'curl=/usr/bin/curl', 'cc=/usr/bin/gcc', `gpu=${PRO}, 97887, 95000, 12.0`,
+        'disk_free_kb=500000000', `install=/h/lol-vllm ${ver}`, `model=flint-nvfp4-gguf 22400000 vision=${vision} native=262144 partial=0`,
         'model=Qwen3.6-35B-A3B-NVFP4 22880000 vision=1 native=262144 partial=0'].join('\n'));
     const OLD = 'Flint 40B-A2.5B · NVFP4 needs vLLM 0.33.0 or newer, and this computer has vLLM 0.30.0: press Update vLLM first.';
     assert.ok(V.problemsFrom({ platform: 'linux', arch: 'x64', st: st('0.30.0') }, c).problems.includes(OLD));
     assert.deepEqual(V.problemsFrom({ platform: 'linux', arch: 'x64', st: st('0.33.0') }, c).problems, []);
     const q = withFlint(); q.vllm.root = '/h/lol-vllm';
     assert.equal(V.applyChange(q, { model: 'flint' }, { st: st('0.30.0'), root: '/h/lol-vllm' }).error, OLD);
-    assert.deepEqual(V.applyChange(q, { model: 'flint' }, { st: st('0.33.0'), root: '/h/lol-vllm' }).patch, { model: 'flint' });
+    // New enough, it is refused for what the check of its folder says: Flint does not read pictures (review 2026-12-21:
+    // a model added by its name is known blind only on the disk). The same one-file model, seeing, is chosen.
+    assert.equal(V.applyChange(q, { model: 'flint' }, { st: st('0.33.0'), root: '/h/lol-vllm' }).error, 'Flint 40B-A2.5B · NVFP4 does not read pictures, and every model this farm serves must. Add a model that sees images.');
+    assert.deepEqual(V.applyChange(q, { model: 'flint' }, { st: st('0.33.0', 1), root: '/h/lol-vllm' }).patch, { model: 'flint' });
     assert.equal(V.tooOld(e, '0.34.1'), null); assert.equal(V.tooOld(e, '0.33.0'), null); assert.ok(V.tooOld(e, '0.32.9'));
     assert.equal(V.tooOld(V.vllmEntry(defaultConfig()), '0.20.0'), null, 'a model that names no version: never');
     // Its template has no thinking switch: the route drops it (enable_thinking false made the glm47 parser leave Flint's

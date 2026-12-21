@@ -116,6 +116,22 @@ export function owuiLog(lines: string[]): void {
     } catch { /* the log is a convenience */ }
 }
 
+// What of the person's own environment Open WebUI starts with: everything but the names below (review 2026-12-21 M3,
+// each measured on the released 0.14.0 sidecar). Python's own: PYTHONHOME stopped the bundled Python, PYTHONPATH and a
+// person's `pip install --user` packages (their folder comes BEFORE the bundle's: PYTHONNOUSERSITE, set by start())
+// were imported in place of Open WebUI's modules. Open WebUI's: DATABASE_URL put the database outside the data folder
+// (invariant 3), and the plural OPENAI_API_BASE_URLS / OPENAI_API_KEYS, which it prefers to the singular pair the
+// client sets, sent the chat to another server than the farm. Names are compared without case, as Windows reads them.
+// ponytail: a list of what was measured. Upgrade path: give Open WebUI only the variables a program needs to run
+// (plans, *1. Now*), checked on the Mac and Linux.
+const ENV_DROP = new Set(['PYTHONHOME', 'PYTHONPATH', 'PYTHONSTARTUP', 'PYTHONUSERBASE', 'DATABASE_URL', 'OPENAI_API_BASE_URLS', 'OPENAI_API_KEYS']);
+/** PURE: `env` without the names Open WebUI must never take from the person's environment. */
+export function inheritedEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+    const out: NodeJS.ProcessEnv = {};
+    for (const [k, v] of Object.entries(env)) if (!ENV_DROP.has(k.toUpperCase())) out[k] = v;
+    return out;
+}
+
 // What start() takes — and what launchOpts() hands back, field for field.
 export interface SidecarStartOpts {
     endpoint: string | null;
@@ -270,13 +286,15 @@ export class SidecarSupervisor extends EventEmitter {
 
         const built = buildSidecarEnv({ ...this.launchOpts(), embed });
         const env = {
-            ...process.env,
+            ...inheritedEnv(process.env),
             ...built,
             ...(hubOffline ? { HF_HUB_OFFLINE: '1' } : {}),
             // OWUI logs Unicode (loguru/rich) → force UTF-8 so it doesn't crash a
             // Windows cp1252 console (same class of bug as LiteLLM's banner).
             PYTHONUTF8: '1',
             PYTHONIOENCODING: 'utf-8',
+            // The bundle's own packages only, never the person's `pip install --user` ones (inheritedEnv, above).
+            PYTHONNOUSERSITE: '1',
             // Only Open WebUI's own page may call its API (review 2026-11-29 H1): with no login (WEBUI_AUTH=false) and
             // Open WebUI's default CORS (`*`), a page of any other origin (a project's Preview, a page in the system
             // browser) was answered as its admin. Its own origin is the address the webview loads (`url`); every call

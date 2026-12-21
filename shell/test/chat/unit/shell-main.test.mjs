@@ -2384,6 +2384,26 @@ export default (test) => {
     assert.equal(env.ENABLE_DIRECT_INTEGRATIONS, 'true');
   });
 
+  // Review 2026-12-21 M3: Open WebUI was started with the person's whole environment under the client's own variables.
+  // Measured on the released 0.14.0 sidecar: DATABASE_URL moved the database out of the data folder, the plural
+  // OPENAI_API_BASE_URLS/KEYS sent the model list to another server, PYTHONHOME stopped the start, and PYTHONPATH or a
+  // person's `pip install --user` packages were imported in place of the bundle's.
+  test('the sidecar\'s environment: the person\'s own, without the names Open WebUI or its Python must never take from it', () => {
+    const { inheritedEnv } = require(path.join(BUILD, 'sidecar.js'));
+    const mine = { Path: 'C:\\Windows', SystemRoot: 'C:\\Windows', HF_HOME: 'D:\\hf', HTTPS_PROXY: 'http://proxy:3128', OPENAI_API_KEY: 'sk-mine',
+      PYTHONHOME: 'C:\\Python39', pythonpath: 'C:\\mine', PythonStartup: 'x.py', PYTHONUSERBASE: 'C:\\u', DATABASE_URL: 'postgres://dev', database_url: 'sqlite:///x',
+      OPENAI_API_BASE_URLS: 'https://api.example/v1', OPENAI_API_KEYS: 'sk-a;sk-b' };
+    const out = inheritedEnv(mine);
+    assert.deepEqual(Object.keys(out).sort(), ['HF_HOME', 'HTTPS_PROXY', 'OPENAI_API_KEY', 'Path', 'SystemRoot'], 'the seven names are gone, in any case; the rest stays (the cache folders and the proxy are read on purpose; the client sets OPENAI_API_KEY itself, over this one)');
+    assert.deepEqual(mine.PYTHONHOME, 'C:\\Python39', 'the person\'s own environment is not touched');
+    // start() lays the client's variables over it, and turns Python's user folder off.
+    const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'sidecar.ts'), 'utf8');
+    const env = src.slice(src.indexOf('const env = {'), src.indexOf('this.launchedTools'));
+    assert.ok(env.indexOf('...inheritedEnv(process.env)') > 0 && env.indexOf('...inheritedEnv(process.env)') < env.indexOf('...built'), 'the person\'s first, the client\'s over it');
+    assert.ok(!/\.\.\.process\.env\b/.test(env), 'never the whole environment');
+    assert.ok(/PYTHONNOUSERSITE: '1'/.test(env), 'the bundle\'s own packages only');
+  });
+
   test('OWUI\'s one-way migration: the chats are copied once before a new Open WebUI version first starts on a folder', () => {
     const { keepDbBeforeEngine } = require(path.join(BUILD, 'sidecar.js'));
     const d = tempDir('keepdb');
