@@ -105,6 +105,14 @@ file stays the whole list.
      farm's process exited (its code, the restart's number), and that the Farm app is closing. **Patch ready, off
      `main`:** [the patch](../reviews/2026-12-21-n41.farm-log-kept.patch) (the Farm app's suite 16 + 3 with it;
      four tests fail on today's code). After the tags. **S**. Farm app.
+   - **The farm's stop of 2026-12-21 04:28, to reproduce** (a test, nothing to build; the cause is not known:
+     DEVLOG 2026-12-21, three entries). Only on a weekend night, **the farm people use stopped first** (the owner's
+     rule of 2026-11-14), and started again after, its page compared. In this order: (1) a scratch `lol up` with its
+     log kept, and the same load beside it (28 busy processes, the harness's k25 group three times, forty seconds):
+     does its LiteLLM exit, does the farm's process exit, with which code and which last lines? (2) only if (1)
+     shows it: the test build's Farm app from a scratch data folder, with the log patch, under the same load: does
+     it restart the farm, does it end, and what do its three new lines say? Whatever it shows is a finding with its
+     log; a bug it reproduces is fixed with that run as its test. **S**. Farm, Farm app.
    - **L9, the client: the Project panel's Files menu misses what the Preview copied** (three.js under
      `vendor/three/`, until the panel is closed and opened again; seen on the test build, 2026-12-21). List the
      files again when the Preview's page has loaded, with a harness check (k41 has the page). After the tags.
