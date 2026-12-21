@@ -140,7 +140,8 @@ export function install(app) {
   async function toMessage(files, c) {
     if (!files.length || !app.composer) return;
     // With Generate on (app/comfyq.mjs) the picture is for a ComfyQ model, not for the chat's: it goes in whatever the chat's
-    // model sees. Sent to a blind chat model later (Generate off), the request carries a placeholder (fitPictures).
+    // model sees. Sent to a blind model later (Generate off), a plain chat's request carries a placeholder (fitPictures)
+    // and a project chat's agent gets no picture (forAgent's own check).
     const forComfyq = !!(app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active());
     if (c.verdict !== 'yes' && !forComfyq) { sayBlind(c); return; }
     const held = (app.composer.getDraft().parts || []).filter((/** @type {any} */ p) => p && p.type === 'image').length;

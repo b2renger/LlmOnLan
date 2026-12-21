@@ -93,11 +93,14 @@
 <main>
 
 <header class="top">
-  <div class="meta">LlmOnLan · 21 December 2026 · measurements of 4 November to 21 December</div>
+  <div class="meta">LlmOnLan · 21 December 2026, updated the same afternoon · measurements of 4 November to 21 December</div>
   <h1>What is tested, what was measured, and what to set on each farm</h1>
   <p class="lede">The school's yardstick is a class of 30 people at once, coding in its own domains, tool calling and Blender. This page puts
   the measurements of the last seven weeks in one place, says what they mean for each machine and each preset, and lists what a build is
   checked against before anyone installs it.</p>
+  <p class="note"><b>Updated the afternoon of 21 December:</b> a DGX Spark measured through its own farm (16 seats); the farm's
+  capacity page, presets and Basalt panel brought up to date and pressed on a real Basalt farm; Mistral 5 Nano's published pack
+  served through a farm; LOL Vibe's Generate (ComfyQ) walked in the client. The lines that changed say so.</p>
   <nav class="toc" aria-label="Sections">
     <a href="#short">In short</a><a href="#models">Which model</a><a href="#set">What to set</a><a href="#presets">The four presets</a><a href="#gap">What the farm says today</a>
     <a href="#class">A class</a><a href="#coding">Coding</a><a href="#blender">Blender</a><a href="#engines">Engines</a>
@@ -118,9 +121,11 @@
       tokens each. Before, on vLLM, a farm had to choose between people and context (48 people at 64k, or 24 at 128k).</li>
     <li><b>So the four presets no longer need different models or windows there.</b> On a Basalt farm they differ only by the plugins they
       turn on.</li>
-    <li><b>The farm's own capacity page and presets do not know this yet.</b> They were fitted in October on vLLM, recommend Qwen3.6 for a
-      class, and the Presets card refuses on a Basalt farm. Bringing them up to date is the next farm work (<a href="#gap">below</a>).</li>
-    <li><b>A DGX Spark should get 16 seats, not the 8 the farm gives it.</b> The 8 was chosen before Basalt was measured there.</li>
+    <li><b>The farm's own capacity page and presets now know this</b> (afternoon, on <code>main</code> for the next Farm app): the
+      page shows what was measured first, and a preset on a Basalt farm switches the plugins only (<a href="#gap">below</a>). The
+      released Farm app still recommends Qwen3.6 on vLLM for a class and refuses presets on a Basalt farm.</li>
+    <li><b>A DGX Spark gets 16 seats, not 8.</b> Measured through a Spark's own farm in the afternoon: 16 people pass once a session
+      is under way, 8 from a cold start. New setups get 16 (on <code>main</code>); spark-59f9 was set to 16 by hand.</li>
     <li><b>For a coding lab, Muse Glimmer 1.5 is the strongest of the local models</b>, and Qwen4 the fastest. Glimmer on a farm waits for a
       decision on its usage policy.</li>
     <li><b>Every number here is a script's load, not a room of people.</b> A real class reads and types between questions, so these are
@@ -157,9 +162,9 @@
         <td><b>A class of 30, with room.</b> 48 pass the rule through the farm when everyone sends at once; 64 pass once a session is under way.</td>
         <td>16–17 Dec, through the farm<br>19–20 Dec, the engine alone</td></tr>
       <tr><td><b>DGX Spark</b><br><span class="note">128 GB, shared with the system</span></td>
-        <td>Basalt · Qwen4-35B-A3B (4-bit pack)<br><b>16 seats</b><br><span class="note">the farm sets 8 today, with 524,288 tokens each</span></td>
+        <td>Basalt · Qwen4-35B-A3B (4-bit pack)<br><b>16 seats</b>, 524,288 tokens each<br><span class="note">the released Farm app sets 8; new setups get 16 on <code>main</code></span></td>
         <td><b>A group of 8</b> from a cold start, 16 once under way at 20 tokens a second each.</td>
-        <td>19–20 Dec, the engine alone, 16 seats, a window of 262,144 tokens. <span class="warn">Not measured at 524,288, nor through the Spark's farm.</span></td></tr>
+        <td>19–20 Dec, the engine alone<br>21 Dec, through spark-59f9's farm at 524,288: 16 pass under way (first word 0.7 s, 21 tokens a second for the slowest tenth); from a cold start 8 pass (5.0 s), 12 do not (6.2 s)</td></tr>
       <tr><td><b>Two DGX Sparks</b></td>
         <td>Apart, each with its own farm</td>
         <td>Two groups of 8 to 16. Linking them gains nothing for these models.</td>
@@ -207,8 +212,8 @@
           voice and speech to text loaded beside it.</td></tr>
     </tbody>
   </table></div>
-  <p class="note">The Spark's 16 seats were measured with a window of 262,144 tokens, the engine reached directly. With the farm's 524,288 and
-  through its gate they are still to measure.</p>
+  <p class="note">The Spark's 16 seats were measured first with a window of 262,144 tokens, the engine reached directly; on the
+  afternoon of 21 December again through a Spark's own farm, at 524,288: 16 pass once a session is under way, 8 from a cold start.</p>
   <h3>Three things that follow</h3>
   <ul>
     <li><b>LOL Vibe no longer needs document reading off.</b> On vLLM the preset turned it off to give 9 GB back to conversations. Basalt
@@ -232,13 +237,16 @@
         <td>The page shows Basalt's measured rows, apart from its vLLM picks and as measured. <span class="ok">Built the same day</span>, for the next Farm app.</td></tr>
       <tr><td>The Presets card refuses on a Basalt farm: it treats Basalt as a server the farm does not run.</td>
         <td>The school's three farms all serve Basalt, so no preset can be applied on any of them.</td>
-        <td>On a Basalt farm a preset keeps the engine and switches the plugins. <span class="ok">Built the same day</span>, for the next Farm app; still to press on a real farm.</td></tr>
+        <td>On a Basalt farm a preset keeps the engine and switches the plugins. <span class="ok">Built the same day</span>, for the next Farm app; <span class="ok">pressed on a real Basalt farm</span> the same afternoon (Review, then Apply: the plugins only, 11 s).</td></tr>
       <tr><td>Basalt's seats and window are set in the config file only; the panel refuses the change.</td>
         <td>The window can go to 1,048,576 for a small group, and the Spark's seats should change.</td>
-        <td>The panel sets them (a plan written on 16 December, waiting for a yes).</td></tr>
+        <td>The panel sets them (<span class="ok">approved and built</span> on 21 December, for the next Farm app; pressed on this computer's Basalt: 41 s).</td></tr>
+      <tr><td>Basalt's model is changed in the config file only.</td>
+        <td>Qwen4 for a class, Glimmer for a coding lab, Nano as a second opinion: the model is a choice for a session.</td>
+        <td>A <b>Serve</b> button per model of Basalt's library, its seats and window for that card from what was measured (<span class="ok">built</span> on 21 December; a switch takes 21 to 74 s, a picture read after each).</td></tr>
       <tr><td>Setting Basalt up on a DGX Spark gives it 8 seats.</td>
         <td>16 pass once under way, at 20 tokens a second each. With 8, a ninth person is refused a seat the machine could serve.</td>
-        <td>16 seats on a Spark.</td></tr>
+        <td>16 seats on a Spark (<span class="ok">built</span> for new setups; spark-59f9 set to 16 by hand).</td></tr>
     </tbody>
   </table></div>
   <p class="note">The plan for these four changes: <a href="../plans/CAPACITY_BASALT_PLAN.md">CAPACITY_BASALT_PLAN</a>.</p>
@@ -375,12 +383,12 @@
   <h2>What is tested</h2>
   <h3>At every build, by a script</h3>
   <div class="scroll"><table>
-    <thead><tr><th>Check</th><th>What it covers</th><th>Last result <span class="note">(21 December, the test builds)</span></th></tr></thead>
+    <thead><tr><th>Check</th><th>What it covers</th><th>Last result <span class="note">(21 December: <code>main</code> at the afternoon's end; the release check and the rehearsal on the morning's test builds)</span></th></tr></thead>
     <tbody>
-      <tr><td><b>The farm's suite</b></td><td>The config, each engine's start line, the seat gate, the presets, the capacity page, the plugins, the beacon, the panel. Run on two versions of Node: this computer's and the one inside the Farm app.</td><td><span class="ok">338 passed</span> on both</td></tr>
+      <tr><td><b>The farm's suite</b></td><td>The config, each engine's start line, the seat gate, the presets, the capacity page, the plugins, the beacon, the panel. Run on two versions of Node: this computer's and the one inside the Farm app.</td><td><span class="ok">352 passed</span> on both</td></tr>
       <tr><td><b>The Farm app's suite</b></td><td>Starting, stopping and restarting the farm's process; copying its files.</td><td><span class="ok">15 + 3 passed</span></td></tr>
-      <tr><td><b>The client's unit tests</b></td><td>LOL Vibe's chat, the coding agent's fence, the Computer's boxes and runs.</td><td><span class="ok">2,100 passed</span>, 1 skipped</td></tr>
-      <tr><td><b>The client driven for real</b></td><td>The app opened and clicked through by a script against a stand-in farm: chats, the IDE, the Computer, the Files menu.</td><td><span class="ok">444 passed</span>; 1 scenario's own yardstick was wrong, corrected</td></tr>
+      <tr><td><b>The client's unit tests</b></td><td>LOL Vibe's chat, the coding agent's fence, the Computer's boxes and runs.</td><td><span class="ok">2,106 passed</span>, 1 skipped</td></tr>
+      <tr><td><b>The client driven for real</b></td><td>The app opened and clicked through by a script against a stand-in farm: chats, the IDE, the Computer, the Files menu, and Generate with a stand-in ComfyQ.</td><td><span class="ok">446 passed</span>, 0 failed</td></tr>
       <tr><td><b>The release check</b></td><td>The packed installer started on the released Open WebUI: sign-in, a chat, the farm found, the data folder.</td><td><span class="ok">Passed</span> three ways: alone, with stray environment variables set, and with the Farm app's files as a second farm</td></tr>
       <tr><td><b>The class rehearsal</b></td><td>Two clients for three minutes on one farm: does a client change farm, does the chat keep exiting.</td><td><span class="ok">0 farm moves</span></td></tr>
     </tbody>
@@ -401,15 +409,18 @@
 
   <h3>What only a person can check</h3>
   <p>Five tests are open in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>, each a few minutes with its steps written out. The two that gate the
-  next release are T13 part C (the client) and T14 part D (the Farm app).</p>
+  next release are T13 part C (the client) and T14 part D (the Farm app); they wait for the builds of 23 to 27 December.</p>
 </section>
 
 <section id="limits">
   <h2>What was not measured</h2>
   <ul>
     <li><b>A real room.</b> Every class figure is a script. People read and type between questions.</li>
-    <li><b>A class through a Spark's farm.</b> The Spark's figures are the engine reached directly, with 16 seats.</li>
-    <li><b>Glimmer and Nano through a farm</b>, at the seats a farm would give them. A farm's Basalt setup knows Qwen4's pack only.</li>
+    <li><b>A Spark on Basalt 0.10.0.</b> Its farm's figures are on 0.8.0, the version its Farm app pins.</li>
+    <li><b>Glimmer through a farm</b> (a switch and a picture only), and Nano through a Spark's farm. Nano's published pack was
+      measured through a farm on the RTX PRO 6000: 32 once under way, 16 from a cold start, 28 of the gate's 28.</li>
+    <li><b>Generate on a real ComfyQ machine.</b> Tested against a stand-in ComfyQ; no job is booked on the school's machines
+      without the owner's yes.</li>
     <li><b>Every plugin on at once</b> beside Basalt (voice and speech to text were not loaded).</li>
     <li><b>The harder coding tiers a second time on a Spark.</b> Each task ran once there: those rows say <i>it can</i>, not how often.</li>
     <li><b>How a result looks.</b> The Blender and page checks read structure.</li>
