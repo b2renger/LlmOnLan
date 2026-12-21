@@ -1010,7 +1010,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   browser sign-in no longer returns a token; `shell/renderer/app.js` reads `localStorage.token` in the webview in five
   places (the wait before the webview shows, the check, the three user-settings writes). **Measured on 0.14.3 the
   same day** (a sidecar built in scratch, the release check on it; TOOL_UPDATES' last section): the page has no
-  `localStorage.token`, the released client stays on *Finishing sign-in to Open WebUI* (3 min 40 s watched), the
+  `localStorage.token`, the released client stays on *Finishing sign-in to Open WebUI* (3 min 40 s watched; **watched
+  again on 2026-12-21**, TOOL_UPDATES of that day: the wait does end, after many minutes, because its timers run in
+  the hidden page and Chromium slows them, eight 250 ms timers in 106 s; after it the window shows a working
+  0.14.3, a chat answered, the three settings writes not done), the
   release check's own sign-in gets 403 without an `Origin` and no token with one; the check and the three settings
   calls answer 200 from the page with the cookie alone. So the bump needs a change in our shell (send no token; the
   release check's sign-in), which by the prime directive is the owner's to approve: asked in the summary of

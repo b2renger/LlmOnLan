@@ -40,6 +40,25 @@ Nothing in a release. Seen:
   a public address: …"*; `file:`: *"file:// URLs are not allowed unless --media-path is specified"*; a picture inside
   the request: answered. A public address is what is left; not tried.
 
+## Open WebUI 0.14.3 under the client, measured further (04:03–04:14): the wait does end, far too late, and the chat then works
+
+Yesterday's note said the released client *stays* on *"Finishing sign-in to Open WebUI"* (3 min 40 s watched). The
+client's code gives up after four reloads (`app.js` `MAX_AUTH_RELOADS`), so it was watched longer tonight (the packed
+0.2.30+n41 on the scratch 0.14.3 sidecar, the release check's `--keep` after its expected failure):
+- **Seven minutes:** still *Finishing sign-in*, the gate's counter at 1, then 2 after 60 s, then 2 to the end.
+- **Why:** each wait is 80 timers of 250 ms run **inside Open WebUI's page while the webview is hidden**, and Chromium
+  slows a hidden page's timers: eight of them took **106 s** there (2 s on a visible page). A round written as 20 s
+  lasts minutes; four rounds, tens of minutes. On 0.14.0 the token is there at the first or second timer, so this
+  never shows.
+- **What comes after the wait** (the counter set to its limit by hand in the test client, then one reload): the
+  window shows Open WebUI 0.14.3, signed in by its cookie (`GET /api/v1/auths/` 200, no `localStorage.token`), the
+  farm's model listed under its real name, and **a chat answered** (*"Yellow"*, through the page's own
+  `/api/chat/completions`). The client's three settings writes did not run (they need the token).
+- **So, precisely:** with the pin moved to 0.14.2 or later and no change in the client, a person waits many minutes
+  on *Finishing sign-in*, then gets a working chat without the date line, the web-search undo and the Blender tool
+  registration. The change the client needs is small and is the same as measured yesterday: ask Open WebUI whether
+  the page is signed in (the cookie answers) in place of reading a token; the plan for it waits for the owner's yes.
+
 ## Not checked
 
 - The merged pulls since 2026-12-20 12:16 UTC on vLLM's `main`, Ollama's `qwen4` tags, Unsloth's models page, the

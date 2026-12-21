@@ -225,6 +225,13 @@ a `<file>.sha256` beside each of the two archives (one more line in two steps of
 compared before `tar`; a release without one (the older ones) installs as today. It changes the release pipeline:
 to try on a tag the owner cuts.
 
+**A correction of 2026-12-20's own finding** (no severity: the pin is 0.14.0): the released client does not stay
+on *Finishing sign-in* for ever under Open WebUI 0.14.2 and later. Its gate gives up after four waits
+(`app.js:554`), each written as 20 s and each lasting minutes, because its 80 timers run inside the hidden page,
+where Chromium slows them (eight 250 ms timers: 106 s, measured 04:11). After them the window shows a working
+0.14.3 (signed in by its cookie, the farm's model listed, a chat answered), without the client's three settings
+writes. [TOOL_UPDATES_2026-12-21](../research/TOOL_UPDATES_2026-12-21.md) has the measure.
+
 **Also seen** (no finding of its own): HUMAN_TESTS T14 part B still said *no session can reach the Spark yet, so
 this part is yours*, above the line that says a session did it on both Sparks on 2026-12-18: corrected. The release
 check's `--keep` did not hold tonight: the client it leaves died with the script each of three times. Found by
