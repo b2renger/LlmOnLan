@@ -78,8 +78,9 @@ file stays the whole list.
      `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract: the owner's yes
      (section 4). **S–M**. Client.
    - **M5, the farm: vLLM fetches a web address a request names.** **Patch ready, kept off `main` by the test
-     build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch) (`git apply --check` clean on
-     `main`, 2026-12-21 03:50): every vLLM start names one allowed media domain that no address has
+     build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch), and
+     [its doc changes](../reviews/2026-12-21-n41.vllm-no-web-media.docs.patch) (`farm.md`, the README)
+     (`git apply --check` clean on `main`, 2026-12-21 03:50): every vLLM start names one allowed media domain that no address has
      (`vllm.js` `NO_WEB_MEDIA`, ahead of the model's and the operator's own flags, which win); the adoption check
      keeps a server that runs without it (the take-over too: with that tolerance taken out, six of the suite's
      tests fail, production's golden adoption among them). The farm's suite passes with it; live, a scratch farm
