@@ -9,6 +9,34 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (04:55–04:59) — Night n° 41: what the disk still says about the outage (reads only; the cause stays unknown)
+
+Nothing was run for this: Windows' event logs, the Farm app's data folder, this session's own scratch logs and its
+transcript, and the code.
+
+- **The times, exact** (the transcript's clock and each command's own `date`): 24 busy `node` processes with one
+  harness scenario four times, 04:27:50 to 04:28:03; 28 busy processes with the harness's four k25 scenarios three
+  times, 04:28:10 to 04:28:36 (all passed). About forty seconds of load in all, not the two minutes written before.
+  The leftover `ollama.exe` was born at 04:28:30, inside the second.
+- **A sign I missed:** scratch farm A's log (`farmA5.log`), `[vllm] [serve] GPU before start: 2702 MiB` at
+  04:29:45: the live farm's 50 GB were already gone when I started a scratch farm beside it. The first look at the
+  live farm was 04:35:59, six minutes later. *Rule taken:* `/lol/self` and `nvidia-smi` before every scratch start,
+  not only at the session's start and end.
+- **Windows' logs:** System, 04:20 to 04:42: no event before 04:38:06 (then the Hyper-V switch lines of a new WSL
+  machine at the Farm app's reopening): no power, driver, service or resource event. Application: nothing of the
+  farm's (two lines of this session's own unit tests, one of WSL at 04:38:08). No new WSL machine at 04:28 or 04:29:
+  the one that ran my vLLM from 04:29:45 was the old one, so WSL did not fall at 04:28.
+- **The reopened Farm app's first lines** (`farm.log` from 04:38:06): *Bringing up*, then *Ollama was ALREADY
+  RUNNING*; no line about a stale farm. The dead instance's record did not hold that Ollama, or there was no record.
+- **The code, read:** Basalt is the farm process's own child (`farm/src/basalt.js` `spawn`), not a WSL program.
+  The Farm app answers an exit of the farm's process by cleaning up and starting it again, five times at most
+  (`farmSupervisor.ts` `onChildExit`); it quits when its window closes, the farm stopped first, exit code 0
+  (`index.ts` `before-quit`): a quit that leaves no crash record. A farm process started at 04:28:30 fits a restart
+  after an exit; the Farm app's own end one minute later fits a quit or a kill from outside; nothing says which,
+  nor why the farm's process had exited.
+- **Not established, still.** The next step is not more reading: it is the same load on a scratch copy of the Farm
+  app carrying the log patch, on a weekend night with the farm people use stopped first (the summary's queue).
+
 ## 2026-12-21 (04:49–04:54) — Night n° 41: the Farm app's log kept at a restart, as a tested patch off `main` (review L10)
 
 - **Why:** the outage below left no record. `farm-app/src/main/farmLog.ts` empties `farm.log` at the first line of
