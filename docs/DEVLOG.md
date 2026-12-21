@@ -33,6 +33,11 @@ commit so the history records that a feature was tested + documented before it w
   (`projects/models.mjs` `/^nemotron/`); five human tests open (the limit); both test installers on disk with the
   recorded sizes and hashes; the watch at 05:02 as at 02:48 (vLLM v0.35.0, #71879 open, Open WebUI v0.14.3, Ollama
   v0.40.25, llama.cpp b13559).
+- **Final reads (05:07):** the farm people use answers as at the start (0.0.65, Basalt, *Qwen4-35B-A3B-MXFP8 ·
+  Basalt*, the five plugins healthy, 0 clients, its gate 200), the card at 50,171 MiB; nothing of this session
+  listening or running (the process list holds the Farm app's own and the leftover `ollama.exe` 36096, born
+  04:28:30); one worktree, no kept profile; both freeze lines from `8525a001` empty; the pin 0.14.0; 166 commits
+  ahead of `origin/main`; both scheduled jobs present (the daily check 13:03, the night session 2026-12-22 02:00).
 - **Not done on purpose:** the Files menu's fix (L9) needs the client run under the harness; no Electron of mine
   starts again tonight on the computer whose farm fell an hour ago for a reason I do not know.
 
