@@ -23,3 +23,46 @@ export async function getComfyq(url) {
     return { status: 0, json: null, error: String((e && /** @type {any} */ (e).message) || e).slice(0, 120) };
   }
 }
+
+// Step 3 (generating), the same door, the farm's password when it has one:
+//   POST {selfUrl}/lol/comfyq/upload?machine=   body: a picture (png, jpeg, webp; 30 MB)  → {ok, file} | {ok: false, error}
+//   POST {selfUrl}/lol/comfyq/book              {machine, model, prompt, params}        → {ok, job} | {ok: false, error}
+//   GET  {selfUrl}/lol/comfyq/job?machine=&job=                                         → {status, phase, progress, startsAt, ahead, outputs, error}
+//   POST {selfUrl}/lol/comfyq/cancel            {machine, job}                          → {ok}
+//   GET  {selfUrl}/lol/comfyq/output?machine=&job=&file=                                → the result's bytes
+// A job's state, cancel and results answer only the address that booked it (the farm's rule).
+
+/** @param {string|null} key @returns {Record<string, string>} */
+const auth = (key) => (key ? { authorization: `Bearer ${key}` } : {});
+
+/** POST JSON or bytes; never rejects. @returns {Promise<{status: number, json: any, error?: string}>} */
+export async function postComfyq(/** @type {string} */ url, /** @type {any} */ body, /** @type {string|null} */ key, /** @type {string} */ type = 'application/json') {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': type, ...auth(key) }, body: type === 'application/json' ? JSON.stringify(body) : body });
+    let json = null;
+    try { json = await r.json(); } catch { json = null; }
+    return { status: r.status, json };
+  } catch (e) {
+    return { status: 0, json: null, error: String((e && /** @type {any} */ (e).message) || e).slice(0, 120) };
+  }
+}
+
+/** GET with the farm's password; never rejects. */
+export async function getComfyqAuth(/** @type {string} */ url, /** @type {string|null} */ key) {
+  try {
+    const r = await fetch(url, { cache: 'no-store', headers: auth(key) });
+    let json = null;
+    try { json = await r.json(); } catch { json = null; }
+    return { status: r.status, json };
+  } catch (e) {
+    return { status: 0, json: null, error: String((e && /** @type {any} */ (e).message) || e).slice(0, 120) };
+  }
+}
+
+/** A result's bytes as a Blob (its type the farm's), or null. Never rejects. */
+export async function getComfyqBlob(/** @type {string} */ url, /** @type {string|null} */ key) {
+  try {
+    const r = await fetch(url, { cache: 'no-store', headers: auth(key) });
+    return r.status === 200 ? await r.blob() : null;
+  } catch { return null; }
+}

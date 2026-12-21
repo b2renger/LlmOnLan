@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (13:31–13:44) — By day: **ComfyQ step 3: generating from LOL Vibe, through the farm, ComfyQ untouched**
+
+The owner, 12:22: *"no do not touch comfyQ … we cannot take a priority to other comfyQ jobs - that means we will have to
+inform the user about it's place in the queue"*.
+- **Read in ComfyQ's code first** (`e:\ComfyQ`, read only): a booking with no `scheduledTime` goes to the next free slot
+  after the jobs already waiting (`realtimeBus.js` `book_job`): sending none is how a LlmOnLan job takes no priority.
+  Its Socket.IO server keeps the default transports, so the polling one serves a booking. A job's state and the queue
+  are plain HTTP (`GET /jobs/:id`, `GET /jobs`); a cancel checks the name the job was booked under.
+- **The plugin's process** (`comfyq.js` `socketTalk`, `book`, `cancel`, `jobState`, `jobView`, `handleRpc`, `makeRpc`):
+  Engine.IO v4 polling by hand (open, connect, the event with its ack, pings answered, ComfyQ's broadcasts skipped
+  unread, the session closed); our job's status, progress, outputs (a path that climbs left out), its start and the
+  count of jobs ahead; the farm asks over the IPC channel, a machine of the plugin's own list only.
+- **The farm** (`comfyq.js` `upload`, `makeGenerate`; `selfServer.js` five routes): a picture up under a name of ours
+  (the person's file name is never sent), a booking, a job's state, a cancel, a result down; behind the farm password
+  when one is set; a job's state, cancel and results for the address that booked it only; the CORS preflight answered;
+  an oversized body read and dropped so the client gets its 413; every failure answered in the handler.
+- **LOL Vibe** (`app/comfyq.mjs` `planFor`, `stateText`, `generate`, `follow`; `net/comfyq.mjs`; the controller's
+  `update`; `thread-view.mjs` an assistant row's media parts): once a model is chosen, a message generates with it; the
+  reply is rewritten as the job waits (its place, its start), runs (its progress), ends; the result is kept with the
+  chat (IndexedDB attachments, the data folder) and shown (pictures by the existing renderer, video and sound by a new
+  one, a data URL as the lint asks); "cancel" takes the job out.
+- **The private H1 patch rebased** (today's routes moved `selfServer.js`): in a worktree, the farm's suite 348 + 4 with
+  it; `git apply --check` clean on `main`; the notes folder holds it (its note updated).
+- **Checked:** the farm's suite **351** on both Nodes (two new tests against a stand-in ComfyQ that speaks the polling
+  transport and whose broadcast carries another person's name and prompt: they never leave); the client's chat suite
+  **2,106** on Electron's Node (two new tests: the plan for a message, the state's text, the whole flow with the farm
+  stubbed, the follow ending before the stub goes, cancel), the lint clean.
+- **Not checked:** a real ComfyQ machine (no job booked on the owner's machines without asking); the client's window.
+
 ## 2026-12-21 (13:15–13:30) — By day: **ComfyQ step 2: Generate in LOL Vibe lists the models and gives each one's guide** (COMFYQ_PLAN)
 
 - **The farm** (`farm/src/comfyq.js` `openMachines`, `readGuide`, `guideFrom`; `selfServer.js`): `GET /lol/comfyq`

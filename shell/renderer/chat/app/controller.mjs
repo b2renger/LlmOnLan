@@ -471,7 +471,16 @@ export function createController(app) {
         // chat's model: no request to the model, no seat. A continue or a regenerate is the model's, as before.
         if (mode === 'new' && !how.into && app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active()) {
           const said = o.draft && typeof o.draft.text === 'string' ? o.draft.text : '';
-          return await localNote(target, how, { status: 'local', content: await app.comfyq.answer(threadId, said, c), error: null });
+          const row = target;
+          // A job followed after this reply rewrites it as it waits, runs and ends (its results as the row's parts).
+          const update = async (/** @type {string} */ content, /** @type {any[]|null} */ parts) => {
+            row.content = content;
+            if (Array.isArray(parts)) row.parts = parts;
+            row.updatedAt = app.now();
+            await repo().finalize(row);
+            if (app.view && onScreen(row.threadId)) app.view.upsert(row);
+          };
+          return await localNote(target, how, { status: 'local', content: await app.comfyq.answer(threadId, said, c, { draft: o.draft || null, update }), error: null });
         }
         if (c.keyMissing) {
           return await localNote(target, how, {

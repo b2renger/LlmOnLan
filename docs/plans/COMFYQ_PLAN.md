@@ -75,7 +75,18 @@ twelve seconds of listening:
    is built from that model's own text: what it does in two sentences, its prompt guides with their links, then
    **what to give and in which order** (*1. the picture to edit; 2. what to change*), then the optional settings with
    their defaults. Still nothing about the person leaves. **M.** Client.
-3. **Generating.** The person attaches the files and writes the prompt; the files are uploaded, the job booked, its
+3. **Built on `main`, 2026-12-21 (ComfyQ untouched):** the plugin's own process books through ComfyQ's Socket.IO
+   polling transport, written by hand (no dependency), with **no time slot** (the next free one after the jobs already
+   waiting: no priority), under the name `LlmOnLan`; it reads our job's state and **counts the jobs ahead**, another
+   person's name and prompt never leaving that process; it cancels under the name it booked with. The farm relays a
+   picture up (PNG, JPEG or WebP, 30 MB, under a name of ours) and a result down (only a file the job listed, 300 MB),
+   behind the farm password when one is set; a job's state, cancel and results go to the address that booked it only
+   (memory only). In LOL Vibe, once a model is chosen, a message generates with it: its text into the model's prompt,
+   its pictures into the picture inputs in ComfyQ's order; what is missing is said; the reply says the place in the
+   queue and the start time, then the progress, then keeps the result (pictures, video, sound) with the chat as the
+   reply's parts; "cancel" takes the job out. **Not tried against a real ComfyQ machine** (no job booked on the
+   owner's machines: a stand-in ComfyQ in both suites), nor in the client's window.
+   The first wording follows. **Generating.** The person attaches the files and writes the prompt; the files are uploaded, the job booked, its
    progress shown, and the result (a picture, a video, a sound, a 3D file) shown in the chat and kept in the data
    folder with the chat. A job can be cancelled. **M–L.** Client and farm. It needs the answers below.
 4. **Later, not asked:** a box in the Computer; the same tool in Open WebUI's own chat.

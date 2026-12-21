@@ -348,14 +348,16 @@ export function createThreadView(app, el) {
       : (ms === null || ms === undefined ? t('render.thought') : t('render.thoughtFor', { s }));
   }
 
-  /** Render one message's parts through PART_RENDERERS (user rows). */
+  /** Render one message's parts through PART_RENDERERS: a user row's, and an assistant row's media only (COMFYQ_PLAN
+   *  step 3: a generated picture, video or sound; its text is the row's body). */
   function fillParts(row, msg) {
     const list = Array.isArray(msg.parts) && msg.parts.length
       ? msg.parts
       : (msg.role === 'user' && msg.content ? [{ type: 'text', text: msg.content }] : []);
     row.parts.replaceChildren();
-    if (msg.role !== 'user' || !list.length) return;
+    if (!list.length) return;
     for (const part of list) {
+      if (msg.role !== 'user' && !(part && (part.type === 'image' || part.type === 'comfyq-media'))) continue;
       const r = app.registry.list(app.SLOTS.PART_RENDERERS).find((x) => x.type === part.type);
       if (!r) continue;
       try {

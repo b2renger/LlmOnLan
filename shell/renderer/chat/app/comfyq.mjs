@@ -14,7 +14,8 @@
 // is one only when it is https (the farm keeps no other; the renderer's safeHref refuses the rest again).
 import { t } from '../core/i18n.mjs';
 import '../strings/comfyq.en.mjs';
-import { getComfyq } from '../net/comfyq.mjs';
+import { getComfyq, postComfyq, getComfyqAuth, getComfyqBlob } from '../net/comfyq.mjs';
+import { dataUrlOf } from './pictures.mjs';
 
 /** Kinds in the order a person meets them (ComfyQ's `category`). */
 const KINDS = ['t2i', 'image-edit', 'i2i', 'i2v', 'video-edit', 'preprocessor', 'audio', '3d', 'description'];
@@ -114,27 +115,145 @@ export function guideMarkdown(g) {
     lines.push('', t('comfyq.settings'));
     lines.push(settings.map((i) => `${escapeMd(i.label)}: ${escapeMd(String(i.default).slice(0, 60))}`).join(' · '));
   }
-  lines.push('', `_${t('comfyq.notYet')}_`);
+  lines.push('', `_${t('comfyq.nextStep', { machine: escapeMd(g.machine) })}_`);
   return lines.join('\n');
 }
 
-export function install(/** @type {any} */ app) {
+/**
+ * PURE: what a message gives a chosen model: its prompt into the model's first text input (a required one first), its
+ * pictures into its picture inputs in ComfyQ's order (the required ones first). → {prompt: {key, text}|null, pictures:
+ * [{key, index}], error: string|null}. An input LOL Vibe cannot send that the model requires is an error.
+ * @param {any} g the guide @param {string} text @param {number} pictures how many pictures the message carries
+ */
+export function planFor(g, text, pictures) {
+  const inputs = Array.isArray(g.inputs) ? g.inputs : [];
+  const missing = [...new Set(inputs.filter((i) => i.required && !CAN_GIVE.has(i.type)).map((i) => typeName(i.type)))];
+  if (missing.length) return { prompt: null, pictures: [], error: t('comfyq.cannotGive', { what: missing.join(', ') }) };
+  const texts = inputs.filter((i) => i.type === 'textarea' || i.type === 'text');
+  const p = texts.find((i) => i.required) || texts.find((i) => i.type === 'textarea') || null;
+  const title = escapeMd(g.title || g.model);
+  if (p && p.required && !String(text || '').trim()) return { prompt: null, pictures: [], error: t('comfyq.needText', { title }) };
+  const imgs = inputs.filter((i) => i.type === 'image');
+  const ordered = [...imgs.filter((i) => i.required), ...imgs.filter((i) => !i.required)];
+  const need = imgs.filter((i) => i.required).length;
+  if (pictures < need) return { prompt: null, pictures: [], error: t('comfyq.needPictures', { title, n: need }) };
+  return { prompt: p ? { key: p.key, text: String(text || '').trim() } : null, pictures: ordered.slice(0, pictures).map((i, k) => ({ key: i.key, index: k })), error: null };
+}
+
+/** PURE: the state of a followed job, as the reply's text. `head` names the job. */
+export function stateText(head, s, now = Date.now()) {
+  if (!s || (s.error && !s.status)) return `${head}\n\n${t('comfyq.lostTrack', { why: escapeMd((s && s.error) || 'no answer') })}`;
+  if (s.status === 'scheduled') {
+    const at = Number.isFinite(s.startsAt) && s.startsAt > now ? new Date(s.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+    return `${head}\n\n${s.ahead > 0 && at ? t('comfyq.waiting', { ahead: s.ahead, at }) : t('comfyq.waitingSoon')}`;
+  }
+  if (s.status === 'processing') {
+    const pr = s.progress && s.progress.total ? ` (${Math.round((100 * s.progress.done) / s.progress.total)} %)` : '';
+    return `${head}\n\n${t('comfyq.running', { progress: pr })}`;
+  }
+  if (s.status === 'cancelled') return `${head}\n\n${t('comfyq.cancelled')}`;
+  if (s.status === 'failed') return `${head}\n\n${t('comfyq.failedShort', { why: escapeMd(s.error || '') })}`;
+  return head;
+}
+
+/** PURE: the bytes of a data: URL and its type, or null. */
+function bytesOfDataUrl(/** @type {string} */ u) {
+  const m = /^data:([\w.+-]+\/[\w.+-]+);base64,(.*)$/s.exec(String(u || ''));
+  if (!m) return null;
+  const bin = atob(m[2]);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return { mime: m[1].toLowerCase(), bytes: out };
+}
+
+export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
   let on = false;
   /** Per chat: the list it was last shown, for a number. In memory, as the project switches are. @type {Map<string, any[]>} */
   const shown = new Map();
+  /** Per chat: the model chosen (its guide, with the machine's key). @type {Map<string, any>} */
+  const chosen = new Map();
+  /** Per chat: the job followed now. @type {Map<string, {machine: string, job: string, name: string}>} */
+  const following = new Map();
+  const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+
+  /** Follow one job until it ends (an hour at most), the reply rewritten as it changes; its results kept with the chat. */
+  async function follow(/** @type {string} */ threadId, /** @type {any} */ caps, /** @type {any} */ g, /** @type {string} */ job, /** @type {string} */ head, /** @type {any} */ update) {
+    const self = selfUrlOf(caps); const key = caps.apiKey || null;
+    const q = `machine=${encodeURIComponent(g.key)}&job=${encodeURIComponent(job)}`;
+    let last = ''; const started = Date.now();
+    try {
+      while (Date.now() - started < 3600e3) {
+        const r = await getComfyqAuth(`${self}/lol/comfyq/job?${q}`, key);
+        const s = r.status === 200 ? r.json : { error: (r.json && r.json.error) || r.error || `HTTP ${r.status}` };
+        if (s && s.status === 'completed') {
+          /** @type {any[]} */ const parts = []; /** @type {string[]} */ const notes = [];
+          for (const o of (Array.isArray(s.outputs) ? s.outputs : []).slice(0, 4)) {
+            if (!['image', 'video', 'audio'].includes(o.kind)) { notes.push(t('comfyq.resultOther', { kind: escapeMd(o.kind) })); continue; }
+            const blob = await getComfyqBlob(`${self}/lol/comfyq/output?${q}&file=${encodeURIComponent(o.file)}`, key);
+            if (!blob || !app.repo || typeof app.repo.putAttachment !== 'function') { notes.push(t('comfyq.resultLost', { machine: escapeMd(g.machine) })); continue; }
+            const name = String(o.file).split('/').pop() || 'result';
+            const id = await app.repo.putAttachment({ threadId, name, mime: blob.type || o.mime, size: blob.size, sha256: null, status: 'ready', blob });
+            if (id) parts.push(o.kind === 'image' ? { type: 'image', attId: String(id) } : { type: 'comfyq-media', attId: String(id), kind: o.kind, mime: blob.type || o.mime });
+          }
+          await update([head, '', t('comfyq.done', { seconds: Math.round((Date.now() - started) / 1000) }), ...notes].join('\n'), parts);
+          return;
+        }
+        const txt = stateText(head, s);
+        if (txt !== last) { last = txt; await update(txt, null); }
+        if (!s || !s.status || s.status === 'failed' || s.status === 'cancelled' || s.status === 'unknown') return;
+        await sleep(followMs);
+      }
+    } catch (e) {
+      await update(`${head}\n\n${t('comfyq.lostTrack', { why: escapeMd(String((e && /** @type {any} */ (e).message) || e).slice(0, 120)) })}`, null);
+    } finally { if ((following.get(threadId) || {}).job === job) following.delete(threadId); }
+  }
+
+  /** Generate with the chosen model: the pictures up, the job booked, its first state; then follow() it. */
+  async function generate(/** @type {string} */ threadId, /** @type {string} */ text, /** @type {any} */ caps, /** @type {any} */ ctx) {
+    const g = chosen.get(threadId); const self = selfUrlOf(caps); const key = caps.apiKey || null;
+    const pics = ((ctx && ctx.draft && Array.isArray(ctx.draft.parts)) ? ctx.draft.parts : []).filter((/** @type {any} */ p) => p && p.type === 'image' && p.dataUrl);
+    const plan = planFor(g, text, pics.length);
+    if (plan.error) return plan.error;
+    /** @type {Record<string, any>} */ const params = {};
+    if (plan.prompt) params[plan.prompt.key] = plan.prompt.text;
+    for (const p of plan.pictures) {
+      const d = bytesOfDataUrl(pics[p.index].dataUrl);
+      if (!d) return t('comfyq.refused', { why: 'a picture LOL Vibe could not read' });
+      const up = await postComfyq(`${self}/lol/comfyq/upload?machine=${encodeURIComponent(g.key)}`, d.bytes, key, d.mime);
+      if (up.status !== 200 || !up.json || !up.json.ok) return t('comfyq.refused', { why: escapeMd((up.json && up.json.error) || up.error || `HTTP ${up.status}`) });
+      params[p.key] = up.json.file;
+    }
+    const b = await postComfyq(`${self}/lol/comfyq/book`, { machine: g.key, model: g.model, prompt: plan.prompt ? plan.prompt.text : '', params }, key);
+    if (b.status !== 200 || !b.json || !b.json.ok) return t('comfyq.refused', { why: escapeMd((b.json && b.json.error) || b.error || `HTTP ${b.status}`) });
+    const head = t('comfyq.booked', { title: escapeMd(g.title || g.model), machine: escapeMd(g.machine) });
+    following.set(threadId, { machine: g.key, job: b.json.job, name: g.machine });
+    const first = await getComfyqAuth(`${self}/lol/comfyq/job?machine=${encodeURIComponent(g.key)}&job=${encodeURIComponent(b.json.job)}`, key);
+    const now = stateText(head, first.status === 200 ? first.json : { status: 'scheduled', ahead: 0 });
+    if (ctx && typeof ctx.update === 'function') setTimeout(() => { void follow(threadId, caps, g, b.json.job, head, ctx.update); }, followMs);
+    return now;
+  }
 
   /** The reply to a message while Generate is on. Never throws: a failure is a sentence. */
-  async function answer(/** @type {string} */ threadId, /** @type {string} */ text, /** @type {any} */ caps) {
+  async function answer(/** @type {string} */ threadId, /** @type {string} */ text, /** @type {any} */ caps, /** @type {any} */ ctx = null) {
     const self = selfUrlOf(caps);
     if (!self) return t('comfyq.off');
     try {
+      // "cancel" while a job of this chat waits or runs.
+      if (/^\s*(cancel|stop|annuler)\s*$/i.test(String(text || ''))) {
+        const f = following.get(threadId);
+        if (!f) return t('comfyq.nothingToCancel');
+        const r = await postComfyq(`${self}/lol/comfyq/cancel`, { machine: f.machine, job: f.job }, caps.apiKey || null);
+        return r.status === 200 ? t('comfyq.cancelAsked', { machine: escapeMd(f.name) }) : t('comfyq.refused', { why: escapeMd((r.json && r.json.error) || r.error || `HTTP ${r.status}`) });
+      }
       const pick = pickOf(text, shown.get(threadId));
       if (pick) {
         const g = await getComfyq(`${self}/lol/comfyq/guide?machine=${encodeURIComponent(pick.machine)}&model=${encodeURIComponent(pick.model)}`);
-        if (g.status === 200 && g.json && !g.json.error) return guideMarkdown(g.json);
+        if (g.status === 200 && g.json && !g.json.error) { chosen.set(threadId, { ...g.json, key: pick.machine }); return guideMarkdown(g.json); }
         if (g.status !== 404 || !g.json || !g.json.error) return t('comfyq.unreachable', { why: g.error || `HTTP ${g.status}` });
         // The machine or the model left meanwhile: the list again, as it is now.
       }
+      // A model chosen in this chat: this message (its text, its pictures) generates with it.
+      if (chosen.has(threadId)) return await generate(threadId, text, caps, ctx);
       const l = await getComfyq(`${self}/lol/comfyq`);
       if (l.status === 404) return t('comfyq.off');
       if (l.status !== 200 || !l.json || !Array.isArray(l.json.machines)) return t('comfyq.unreachable', { why: l.error || `HTTP ${l.status}` });
@@ -147,6 +266,18 @@ export function install(/** @type {any} */ app) {
   }
 
   app.comfyq = { active: () => on, answer };
+
+  // A generated video or sound in the reply (a picture uses the 'image' part's renderer).
+  app.registry.add(app.SLOTS.PART_RENDERERS, {
+    type: 'comfyq-media',
+    render: (/** @type {any} */ part) => {
+      const el = document.createElement(part && part.kind === 'audio' ? 'audio' : 'video');
+      el.className = 'chat-part-media';
+      el.controls = true;
+      if (part && part.attId && app.repo) void app.repo.getAttachment(String(part.attId)).then((/** @type {any} */ att) => (att && att.blob ? dataUrlOf(att.blob) : '')).then((/** @type {string} */ url) => { if (url) el.src = url; });
+      return el;
+    },
+  });
 
   app.registry.add(app.SLOTS.COMPOSER_ACTIONS, {
     id: 'comfyq-generate', order: 8,

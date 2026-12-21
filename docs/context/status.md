@@ -30,6 +30,9 @@
 > each path, with a picture chat through the gate. **Not tested:** the Farm app's own build of it; a Spark; Nano's
 > Hub pack (downloading).
 >
+> **On `main`, not released (2026-12-21, by day): ComfyQ step 3: generating from LOL Vibe** (ComfyQ untouched, no
+> priority, the place in the queue said, the result kept with the chat). Tested against a stand-in ComfyQ (farm 351,
+> chat 2,106). Not tested: a real ComfyQ machine, the client's window.
 > **On `main`, not released (2026-12-21, by day): ComfyQ step 2:** LOL Vibe's Generate pill lists the models ComfyQ's
 > machines serve now and gives each one's guide, from ComfyQ's own data through the farm (`/lol/comfyq`). Tested: the
 > farm's suite 349, the client's chat suite 2,104 and its lint. Not tested: in the client's window.

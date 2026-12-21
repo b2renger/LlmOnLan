@@ -3,7 +3,7 @@
 // the farm: the models, numbered; a number gives that model's guide. Another machine's words never become a link, a
 // picture or formatting in the chat.
 import assert from 'node:assert/strict';
-import { escapeMd, listMarkdown, pickOf, guideMarkdown, selfUrlOf, install } from '../../../renderer/chat/app/comfyq.mjs';
+import { escapeMd, listMarkdown, pickOf, guideMarkdown, selfUrlOf, install, planFor, stateText } from '../../../renderer/chat/app/comfyq.mjs';
 import { parseBlocks } from '../../../renderer/chat/render/md-block.mjs';
 import { parseInline } from '../../../renderer/chat/render/md-inline.mjs';
 import { capsFromBridge } from '../../../renderer/chat/net/farm.mjs';
@@ -71,7 +71,7 @@ export default (/** @type {any} */ test) => {
     assert.ok(give.includes('1. Picture to edit: a picture, required') && give.includes('2. What to change: text, required') && give.includes('3. A clip: a video, optional'), give);
     assert.ok(md.includes('From LOL Vibe you can give the text and pictures.'), 'the required inputs are text and a picture');
     assert.ok(md.includes('Steps: 50'), 'a setting with its default');
-    assert.ok(md.includes('Generating from LOL Vibe comes next'), 'step 3 is not built: said');
+    assert.ok(md.includes('To generate: attach the pictures above, if any, and write your prompt as a message.') && md.includes('LOL Vibe tells you its place'), 'how to generate, and that the job waits its turn');
     const video = guideMarkdown({ ...guide, inputs: [{ key: 'v', type: 'video', label: 'Clip', required: true }, { key: 'a', type: 'audio', label: 'Song', required: true }] });
     assert.ok(video.includes('This model needs a video, a sound file, which LOL Vibe cannot send yet'), video);
   });
@@ -106,10 +106,81 @@ export default (/** @type {any} */ test) => {
       assert.equal(asked[1], 'http://10.0.0.5:41997/lol/comfyq/guide?machine=192.0.2.5%3A3000&model=image_flux3_klein_t2i', 'the machine and model shown, nothing typed');
       assert.match(await answer('t2', '1', caps), /^\*\*ComfyQ on this network:\*\*/, 'another chat has seen no list: the list');
       mode = 'off';
-      assert.match(await answer('t1', 'x', caps), /ComfyQ plugin is off/);
+      assert.match(await answer('t3', 'x', caps), /ComfyQ plugin is off/);
       mode = 'down';
-      assert.match(await answer('t1', 'x', caps), /did not answer about ComfyQ \(connect ECONNREFUSED\)/);
-      assert.match(await answer('t1', 'x', { ...caps, selfUrl: null }), /ComfyQ plugin is off/);
+      assert.match(await answer('t3', 'x', caps), /did not answer about ComfyQ \(connect ECONNREFUSED\)/);
+      assert.match(await answer('t3', 'x', { ...caps, selfUrl: null }), /ComfyQ plugin is off/);
+    } finally { globalThis.fetch = was; }
+  });
+
+  test('comfyq step 3: a message gives the chosen model its prompt and pictures in ComfyQ\'s order, or says what is missing', () => {
+    assert.deepEqual(planFor(guide, ' a red top ', 1), { prompt: { key: 'prompt', text: 'a red top' }, pictures: [{ key: 'image', index: 0 }], error: null });
+    assert.match(planFor(guide, '', 1).error, /needs a prompt/);
+    assert.match(planFor(guide, 'x', 0).error, /needs 1 picture\(s\)/);
+    const two = { ...guide, inputs: [{ key: 'opt', type: 'image', required: false }, { key: 'req', type: 'image', required: true }, { key: 'p', type: 'textarea', required: true }] };
+    assert.deepEqual(planFor(two, 'p', 2).pictures, [{ key: 'req', index: 0 }, { key: 'opt', index: 1 }], 'the required picture first');
+    assert.match(planFor({ ...guide, inputs: [{ key: 'v', type: 'video', required: true }] }, 'x', 0).error, /needs a video/);
+    const head = '**T** on M: booked.';
+    assert.match(stateText(head, { status: 'scheduled', ahead: 2, startsAt: 5e12 }, 0), /Waiting: 2 job\(s\) ahead, starts about/);
+    assert.match(stateText(head, { status: 'scheduled', ahead: 0 }), /next in line/);
+    assert.match(stateText(head, { status: 'processing', progress: { done: 12, total: 50 } }), /Running \(24 %\)\./);
+    assert.match(stateText(head, { status: 'failed', error: 'out of [memory](http://x)' }), /It failed: out of \\\[memory\\\]/);
+    assert.match(stateText(head, { error: 'No such job' }), /lost track of the job/);
+  });
+
+  test('comfyq step 3: generating through the farm: pictures up, the job booked, its place said, followed until its result is kept with the chat; cancel', async () => {
+    /** @type {any[]} */ const added = [];
+    /** @type {any[]} */ const kept = [];
+    const app = { registry: { add: (/** @type {any} */ _s, /** @type {any} */ item) => added.push(item) }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' },
+      repo: { putAttachment: async (/** @type {any} */ a) => { kept.push(a); return `att-${kept.length}`; } } };
+    install(app, { followMs: 5 });
+    const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 2 } });
+    /** @type {{url: string, method: string, auth: any, body: any}[]} */ const calls = [];
+    let polls = 0; let cancelled = false;
+    const was = globalThis.fetch;
+    globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url, /** @type {any} */ init = {}) => {
+      calls.push({ url, method: init.method || 'GET', auth: init.headers && init.headers.authorization, body: init.body });
+      const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o, blob: async () => new Blob(['PNG'], { type: 'image/png' }) });
+      if (url.endsWith('/lol/comfyq')) return j({ machines });
+      if (url.includes('/lol/comfyq/guide')) return j(guide);
+      if (url.includes('/lol/comfyq/upload')) return j({ ok: true, file: 'comfyq_session__1__llmonlan.png' });
+      if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
+      if (url.endsWith('/lol/comfyq/cancel')) { cancelled = true; return j({ ok: true }); }
+      if (url.includes('/lol/comfyq/job')) { polls++; if (cancelled) return j({ status: 'cancelled' }); return j(polls < 3 ? { status: 'scheduled', ahead: 1, startsAt: Date.now() + 60000 } : { status: 'completed', outputs: [{ kind: 'image', mime: 'image/png', file: 'out/a.png' }, { kind: 'model3d', file: 'out/b.glb' }] }); }
+      if (url.includes('/lol/comfyq/output')) return j(null);
+      return j({}, 404);
+    });
+    try {
+      const answer = /** @type {any} */ (app).comfyq.answer;
+      await answer('g', 'hello', caps);
+      await answer('g', '1', caps);   // the list's first: the picture model, whose guide is `guide`
+      /** @type {any[]} */ const updates = [];
+      const update = async (/** @type {string} */ content, /** @type {any} */ parts) => { updates.push({ content, parts }); };
+      const png = 'data:image/png;base64,' + Buffer.from('PICTURE').toString('base64');
+      const first = await answer('g', 'make her top red', caps, { draft: { text: 'make her top red', parts: [{ type: 'image', dataUrl: png }] }, update });
+      assert.match(first, /^\*\*Edit a picture, slower but finer\*\* on AN\\-ONE: booked\.\n\nWaiting: 1 job\(s\) ahead, starts about/);
+      const up = calls.find((c) => c.url.includes('/upload'));
+      assert.deepEqual([up.method, up.auth, Buffer.from(up.body).toString()], ['POST', 'Bearer pw', 'PICTURE'], 'the picture\'s bytes, with the farm\'s password');
+      const book = JSON.parse(calls.find((c) => c.url.endsWith('/book')).body);
+      assert.deepEqual(book, { machine: '192.0.2.5:3000', model: 'image_edit', prompt: 'make her top red', params: { prompt: 'make her top red', image: 'comfyq_session__1__llmonlan.png' } });
+      for (let i = 0; i < 100 && !updates.some((u) => u.parts); i++) await new Promise((r) => setTimeout(r, 10));
+      const last = updates[updates.length - 1];
+      assert.ok(last.content.includes('Done in about') && last.content.includes('A result LOL Vibe does not show (model3d)'), last.content);
+      assert.deepEqual(last.parts, [{ type: 'image', attId: 'att-1' }], 'the picture kept with the chat, as the reply\'s part');
+      assert.deepEqual([kept[0].threadId, kept[0].name, kept[0].mime], ['g', 'a.png', 'image/png']);
+      assert.match(await answer('g', 'cancel', caps), /No job of this chat is waiting or running/, 'done: nothing to cancel');
+      // A job still waiting: "cancel" asks the farm.
+      polls = -1000;
+      await answer('g', 'again', caps, { draft: { text: 'again', parts: [{ type: 'image', dataUrl: png }] }, update });
+      assert.match(await answer('g', 'Cancel', caps), /Asked AN\\-ONE to cancel it/);
+      assert.deepEqual(JSON.parse(calls.filter((c) => c.url.endsWith('/cancel')).pop().body), { machine: '192.0.2.5:3000', job: 'job-1' });
+      // Its follow ends with ComfyQ's "cancelled", before the stub goes (no poll may reach a real address).
+      for (let i = 0; i < 200 && !updates.some((u) => /Cancelled\./.test(u.content)); i++) await new Promise((r) => setTimeout(r, 10));
+      assert.ok(updates.some((u) => /Cancelled\./.test(u.content)), 'the reply says it was cancelled');
+      const n = calls.length;
+      await new Promise((r) => setTimeout(r, 50));
+      assert.equal(calls.length, n, 'nothing polls after a job ended');
+      assert.ok(added.some((x) => x.type === 'comfyq-media'), 'a renderer for a video or a sound');
     } finally { globalThis.fetch = was; }
   });
 };

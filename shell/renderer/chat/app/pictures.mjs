@@ -99,7 +99,7 @@ function bytesOf(b64) {
 }
 
 /** @param {Blob} b @returns {Promise<string>} */
-function dataUrlOf(b) {
+export function dataUrlOf(b) {
   return new Promise((resolve) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result || ''));
