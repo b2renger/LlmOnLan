@@ -37,6 +37,12 @@ its date, before anything else, and commits it. An unanswered question's default
     to the start's read at 04:41:50 (DEVLOG). **Left alone, for the owner:** an Ollama of the farm's own runtime,
     left running by the instance that died (started 04:28:30), which the reopened farm uses and says it did not
     start; I did not start it, so I did not stop it.
+  - **The same night, 05:15: a high finding's patch held out of this public repository** (the review's H1: one
+    request with no password ends a farm's process; every released farm). The default of 2026-12-01 applied: the
+    review names the finding and its fix, not the way in; the tested patch is on the development computer with the
+    session's notes until it goes on `main` with the release work. **And question 1's default turned round:** with
+    no answer, night n° 42 puts that patch and the three others on `main` and makes both test builds again, in
+    place of leaving the n41 builds untouched (no tag either way without the owner's go).
 - **2026-12-19, the chat (17:55–20:39), the coding lab.** In the owner's words:
   - 17:55: *"Try Unsloth's Nano GGUF on the A6000PRO with llama.cpp"*. 19:44: *"we could also benchmark and consider
     muse glimmer 1.5 especially for coding"*. 19:48: *"we want to bench glimmer against nano mistral, if nano mistral

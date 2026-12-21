@@ -9,11 +9,13 @@ the owner's tests, client 0.2.30+n39.2 and Farm app 0.0.67+n40.*
 Open WebUI, what environment it gives it, what reaches its API), with the last review's leftover, a person's first
 screens in LOL Vibe, walked on the packed test build.*
 
-**In numbers:** 0 high, 5 medium, 10 low, 3 questions. Of the medium ones, two are in the work since the last
+**In numbers:** 1 high (found last, at 05:08, by reading on from the night's outage), 5 medium, 10 low, 3
+questions. Of the medium ones, two are in the work since the last
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
-small step and L6, in two new test builds. **Left:** M5, L5 and L10 (a tested patch each, off `main` until the
+small step and L6, in two new test builds. **Left:** H1 (a tested patch, held out of this public repository until
+a release carries it); M5, L5 and L10 (a tested patch each, off `main` until the
 tags), M3's second step (a plan is written), M4, L7, L8 and L9.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
@@ -35,6 +37,29 @@ summarised). The findings below were not read by a second model; each carries it
   session's summary). No load test belongs on a computer that serves people.
 
 ## Findings, by severity
+
+### High
+
+**H1 · the farm (`lol up`), every release through farm-v0.0.67 · one request ends the farm · older than this
+review's scope · a tested patch, held back.**
+The farm's process has no net under its two HTTP servers: what a request handler throws is caught nowhere, and Node
+ends a process on it. One of the farm's open routes (no password, by design) can be made to throw by one malformed
+request, so any device on the farm's network can stop the farm for everyone, with one request. The Farm app starts
+the farm again, five times at most, each time a model load; one request more and it stays down until a person
+reopens the Farm app. A farm run from the command line (`lol up` on a Linux box) is not started again at all. A web
+page cannot send it (the route refuses what a browser sends without asking first).
+*Proof* (05:09 and 05:14, on loopback, no farm started): the farm's own server module and its own handler, cut from
+the source, in a script: a well-formed request was answered 200; the malformed one got no answer and the process
+exited with code 1 on a `TypeError`, on Node 26.13 and on the Farm app's Node 24.23 (Electron 45.7.0). No such
+request is known to have reached a real farm, and the night's outage is not explained by it: nothing sent one.
+*Fix, written and tested:* both servers answer 500 when a handler throws and go on serving (the panel's server, and
+the seat gate, for which no throwing request is known); the open route keeps a field only when it is a text or a
+number. One test, which fails on the released code. The farm's suite with it: 335 passed, 4 skipped (a worktree's),
+on both Nodes, alone and together with the other patches of this night.
+**The patch is not in this repository.** The repository is public, and every farm in use has the weakness until a
+release carries the fix: the finding and its fix are named here, not the way in (the rule taken on 2026-12-01 for
+the last finding of this kind, DECISIONS). The patch is kept on the development computer with the session's notes;
+night n° 42 puts it on `main` with the others, and the builds made from that carry it.
 
 ### Medium
 

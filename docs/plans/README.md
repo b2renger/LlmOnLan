@@ -57,9 +57,14 @@ file stays the whole list.
 ## 1. Now
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
-   0 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test
+   1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
-   Left, in this order: M5 and L5 (both patches ready, to apply after the tags), M3's step 2, L8. As filed:
+   Left, in this order: H1, then M5, L5 and L10 (patches ready), M3's step 2, L8, L9. As filed:
+   - **H1, the farm: one request that needs no password ends the farm's process** (nothing catches what a request
+     handler throws; every release through farm-v0.0.67). **Fixed and tested as a patch, held out of this public
+     repository until a release carries it** (on the development computer, with the session's notes): both servers
+     answer 500 and go on; the open route takes texts and numbers only. **Night n° 42 puts it on `main` first**,
+     with the patches below, and makes the builds again when the tags are not out. **S**. Farm.
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
      it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **Patch ready:**
      [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the

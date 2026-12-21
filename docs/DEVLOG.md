@@ -9,6 +9,40 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (05:08–05:16) — Night n° 41: **a high finding, late: one request ends a farm** (review H1); fixed and tested as a patch held out of the repository
+
+- **How it was found:** reading on from the outage, for what can end the farm's process. `lol up` ends by itself in
+  two places, and has no handler for an unhandled rejection or an uncaught exception (`grep` over `farm/src` and
+  `farm/bin`: none). The panel's server takes each request in an `async` function, so what that function throws
+  becomes an unhandled rejection, and Node ends the process on one. One open route's handler throws on one
+  malformed request.
+- **Proof** (loopback, port 46151, two `node` processes for two seconds, no farm): a script loads the farm's real
+  `selfServer.js` and the real text of the route's handler cut from `up.js`; a well-formed request → 200; the
+  malformed one → no answer (connection reset), the server process exited with code 1, a `TypeError` on its stderr.
+  The same on the Farm app's runtime (Node 24.23.0, Electron 45.7.0, 05:14). Then the seat gate's handler was read
+  for the like: its parsing is guarded (the path, the password, the model list's rewrite); no throwing request is
+  known there (reasoned, not fuzzed).
+- **The fix** (four files, +75 −3): the panel's server and the seat gate each catch what their handler throws,
+  answer 500 and go on (one line in the log, no text of a person); the route keeps a field only when it is a text
+  or a number. **Its test** drives both real servers with a handler made to throw (500, then the next request is
+  served, nothing reaches the process) and the real handler text with the malformed shapes.
+- **Run** in a scratch worktree of `bb343269` (junctions for `farm/node_modules` and `farm-app/node_modules`,
+  unlinked before removal): `node test/run.js` with the fix, exit 0, **335 passed, 4 skipped** (SearXNG and the
+  Python services are not in a worktree), 38 s; with the three source files put back to the released code, exit 1,
+  334 passed and the new test FAILED; with **all five patches
+  together** (this one, the vLLM fix and its docs, the model labels, the Farm app's log), exit 0, 335 passed, on
+  Node 26.13 and through `test/on-electron.js` on Node 24.23.0 (Electron 45.7.0).
+- **Where it is:** not in this repository. It is public, and every farm in use has the weakness until a release
+  carries the fix; DECISIONS' default of 2026-12-01 keeps the way in out of the repository. The review, the plans,
+  the status module and the summary name the finding and the fix. The patch is on the development computer with
+  the session's notes (136 lines, sha256 `e5a999b8…`, `git apply --check` clean on `main`).
+- **What it changes:** the summary no longer advises tagging tonight's builds as they are; night n° 42 puts the four
+  patches on `main` and makes the builds again (question 1's default). The live farm was read after the runs
+  (05:15): answering, 50,160 MiB.
+- **Not this night's outage, as far as is known:** nothing sent such a request at 04:28. What tonight shows is the
+  wider fact: anything thrown in the farm's process, by a request or not, ends it, and until tonight's log patch
+  nothing kept the reason.
+
 ## 2026-12-21 (05:00–05:05) — Night n° 41: the log patch says what the Farm app knew and never wrote; the vLLM fix's docs ready
 
 - **Read while looking for the outage's cause:** `farm/src/commands/up.js` `onProxyExit`: when LiteLLM exits

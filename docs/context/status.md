@@ -33,7 +33,9 @@ DEVLOG 2026-12-19 and 2026-12-21):
   both Nodes, the Farm app 15 + 3, the whole harness 444 and one scenario's own fault (corrected), the release check
   on the packed client alone, with the stray variables, and with the Farm app's files as the second farm, the
   real-farm set 11 passed (1 failed on the scratch farm's stand-in reader, 2 skipped). **Still open from that
-  review:** every other inherited name (a plan), Open WebUI answering under another site's `Host` (the owner's
+  review:** a farm that one request with no password can end (the high finding, every released farm: fixed and
+  tested as a patch held out of this repository until a release carries it; night n° 42 puts it on `main`), every
+  other inherited name (a plan), Open WebUI answering under another site's `Host` (the owner's
   call), and three tested patches kept off `main` until the tags (`docs/reviews/2026-12-21-n41.*.patch`): vLLM
   fetching a web address a request names, LOL Vibe's labels by a name's first letters, and the Farm app emptying
   `farm.log` when a farm that ran long is started again (it took the record of the farm's stop of 2026-12-21
