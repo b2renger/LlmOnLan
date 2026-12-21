@@ -33,6 +33,12 @@ commit so the history records that a feature was tested + documented before it w
   (`projects/models.mjs` `/^nemotron/`); five human tests open (the limit); both test installers on disk with the
   recorded sizes and hashes; the watch at 05:02 as at 02:48 (vLLM v0.35.0, #71879 open, Open WebUI v0.14.3, Ollama
   v0.40.25, llama.cpp b13559).
+- **One more lead read, sound (05:07):** the farm's process ends by itself in two places only (`up.js`: its shutdown
+  on a signal or `lol down`, and `onProxyExit` when LiteLLM exits unexpectedly), and its health timer, the one
+  task that runs through an overloaded minute, is whole inside a `try`/`catch` and skips a tick while the last one
+  runs: it cannot throw. `lol up` has no handler for an unhandled rejection: one in a request handler or a
+  child's event would end it with code 1 and a stack on stderr, which goes to `farm.log` (lost here). Not read:
+  every request handler of the seat gate and the panel for such a path (the next review's, with the log kept).
 - **Final reads (05:07):** the farm people use answers as at the start (0.0.65, Basalt, *Qwen4-35B-A3B-MXFP8 ·
   Basalt*, the five plugins healthy, 0 clients, its gate 200), the card at 50,171 MiB; nothing of this session
   listening or running (the process list holds the Farm app's own and the leftover `ollama.exe` 36096, born
