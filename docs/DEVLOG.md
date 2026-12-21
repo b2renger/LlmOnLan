@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (13:53–14:17) — By day: ComfyQ step 3 hardened; the Hub's Nano pack checked and switched to from the panel
+
+- **ComfyQ, after the advisor's review:** the hand-written Socket.IO run against the **real `socket.io` library** from
+  ComfyQ's own checkout (`E:/ComfyQ/server/node_modules`, loopback, ComfyQ's code not run): booked and acked in 12 ms,
+  the cancel registered under our name, no session left open. Read in ComfyQ (read only): a parameter a booking leaves
+  out gets its default (`localComfyUIWorker.js:468`); `GET /jobs?since=` filters on the time slot. Fixed: the machine's
+  own `/federation/self` must confirm over TCP before a picture or a booking; one job waiting or running per address; a
+  result served with its kind's type only, `nosniff`, as an attachment (the admin panel's origin); two uploads at a
+  time; the plugin's process tested for real over its IPC channel, its waiting questions answered when it exits (a
+  race seen once on Node 26 and fixed); LOL Vibe keeps results up to 50 MB, its guide says the next message books a
+  real job, "list" goes back. **Found by the client's suite on Electron's Node:** three sidecar tests ran Electron
+  itself as a stand-in Open WebUI, which needs `ELECTRON_RUN_AS_NODE`, which the new environment filter rightly drops:
+  the stand-in is plain Node now. The private patch rebased again (`selfServer.js` moved), its suite 349 + 4.
+- **HUMAN_TESTS** T13 part C and T14 part D marked WAITING (the n41 builds are superseded).
+- **The Hub's Nano pack** (RESULTS ▸ *Mistral 5 Nano, the Hub's Basalt pack*): sha256 the Hub's; switched to from the
+  panel's Serve on a scratch farm (74 s, 32 seats, 262,144); a picture, the gate 28/28, 273 tok/s alone, 32 people once
+  under way. The library's words for Nano no longer say the pack is unchecked. The Farm app closed 14:11:22–14:15:36,
+  back with its five plugins at 14:17:32 (0.0.65, 48, 524,288, 50.3 GB).
+- **Checked:** farm 352 on both Nodes (three runs on Node 26); chat 2,105 + the fixed sidecar tests (shell-main 111 on
+  both Nodes); the lint clean.
+
 ## 2026-12-21 (13:47–13:48) — By day: **Open WebUI gets only the variables a program needs** (SIDECAR_ENV_PLAN step 1, the owner's yes); a plan for Open WebUI 0.14.2+ with no sign-in
 
 - **OWUI_COOKIE_PLAN** written (the owner's yes to a plan, with no sign-in): one helper sends the token when the page

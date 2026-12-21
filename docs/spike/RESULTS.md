@@ -3183,3 +3183,30 @@ in the same conversation as soon as the last answer ends (*once under way*); rep
   not start it* at its start, the same message the PRO 6000's farm gives since the night of 2026-12-21. Not looked into.
 - **Not measured:** Basalt v0.10.0 (the farm pins v0.8.0); every plugin on; replies of a thousand tokens.
 - Files: `results/spark59f9-farm067-basalt080-qwen4nvfp4-524k-class-*-20261221.json` (no reply text kept).
+
+# Mistral 5 Nano, the Hub's Basalt pack, switched to from the panel (RTX PRO 6000, 2026-12-21 14:11–14:17, by day)
+
+**Why:** the farm's Basalt library (2026-12-21) lists the Hub's Nano pack (`jesdga/Mistral-5-Nano-Basalt` at `3a568342`,
+sha256 `a4112e81…`), which is **not** the file the coding lab measured (`f7c3ce6b…`, converted on spark-2cb5). The
+holidays: the Farm app closed 14:11:22 to 14:15:36 (0 clients; its log copied first), back with its five plugins at
+14:17:32, 50.3 GB of the card as before.
+
+**How it ran.** The pack downloaded from the Hub at its pinned revision (55.14 GiB in 1 h 26, 10.9 MB/s), its sha256 the
+Hub's. A scratch farm from `main` (its own ports, Basalt v0.10.0, the stand-in Ollama) **switched to it with the panel's
+own Serve** (`POST /lol/admin/basalt-model`): 74 s, 32 seats and 262,144 tokens a person, as the library says for this
+card. Everything through the farm's gate: a picture, the 28-item gate (thinking off, temperature 1, top_p 1), and the class
+bench (`docs/spike/class-bench/class-bench.mjs`, each person from its own 127.0.0.n, ~4,000-token texts).
+
+| Check | The Hub's pack, through a farm | The lab's pack, the engine alone (2026-12-19/20) |
+|---|---|---|
+| A picture (red left, blue right) | *"Red blue"*, 1.6 s | both test pictures read |
+| The gate's 28, thinking off | **28/28** (17 s) | 28/28 |
+| One person | **273 tok/s**, first word 0.28 s | 250 (32 seats) |
+| 16 at once | 45.7 tok/s each; first word 3.45 s from a cold start, 0.65 s under way: **passes both** | 40 each; 16 cold / 32 under way |
+| 32 at once | under way: first word 1.01 s, the slowest tenth 19.9 tok/s: **passes**; from a cold start 6.7 s: fails | 22 each; passes under way |
+
+- **The Hub's pack serves as the lab's did:** a class of 32 once under way, 16 from a cold start.
+- One of the 32 was refused a seat at the cold round: my own quality run, from 127.0.0.1, still held one (the gate keeps
+  a seat 15 minutes).
+- Files: `results/pro6000-basalt0100-mistral5nano-hubpack-mxfp4__quality__think-off__20261221-141405.json`,
+  `results/pro6000-scratchfarm-basalt0100-mistral5nano-hubpack-mxfp4-262k-class-*people-20261221.json`.
