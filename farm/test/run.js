@@ -2994,6 +2994,8 @@ test('panel: Basalt\'s section lists its models with their recommendation for th
     assert.ok(out.includes('<option value="524288" selected>512k tokens</option>') && out.includes('<option value="1048576">1M tokens</option>'), 'the window, up to the model\'s ceiling');
     assert.ok(out.includes('id="bseats" type="number" min="1" max="64" value="48"') && /id="bvis" type="checkbox" checked/.test(out), 'seats and pictures');
     assert.ok(/data-bapply="1" disabled/.test(out), 'Apply waits for a change');
+    const down = render(adminState({ backend: be, basalt: { ...basalt, running: false }, externalConfigured: true }));
+    assert.ok(/data-bserve="qwen4-35b-a3b">Start<\/button>/.test(down) && !down.includes('badge on">serving'), 'Basalt down: Start on the model it serves');
     assert.ok(render(adminState({ backend: be, basalt: { ...basalt, vision: false }, externalConfigured: true })).includes('Pictures: not read (Pictures is off in the Settings below)'), 'why a picture is refused, where it is set now');
     const current = render(adminState({ backend: be, basalt: { ...basalt, release: { version: '0.10.0', latest: '0.10.0' }, models: [model(), model({ id: 'mistral-5-nano', name: 'Mistral 5 Nano (preview)', onDisk: false, current: false, gb: 59 })] }, externalConfigured: true }));
     assert.ok(!current.includes('data-bupdate') && current.includes('data-bdl="mistral-5-nano"') && current.includes('Download 59 GB'), 'up to date: no update; a model not here: its download and size');

@@ -1093,7 +1093,8 @@ function basaltModelsBlock(s, jobRunning) {
   const old = b.release && b.release.version && b.release.latest && b.release.version !== b.release.latest;
   const rows = b.models.map((m) => {
     let btn;
-    if (m.current) btn = `<span class="badge on">serving</span>`;
+    if (m.current && b.running === false && s.backend && s.backend.engine === 'external') btn = `<button class="start" data-bserve="${esc(m.id)}"${jobRunning ? ' disabled' : ''}>Start</button>`;
+    else if (m.current) btn = `<span class="badge on">serving</span>`;
     else if (!m.runs) btn = `<span class="meta">needs Basalt ${esc(m.minVersion)}</span>`;
     else if (m.onDisk) btn = `<button class="start" data-bserve="${esc(m.id)}"${jobRunning ? ' disabled' : ''}>Serve</button>`;
     else btn = `<button class="start" data-bdl="${esc(m.id)}"${dlBusy ? ' disabled' : ''}>Download ${esc(String(m.gb))} GB</button>`;
@@ -1131,7 +1132,7 @@ function basaltSettingsBlock(s, jobRunning) {
 function wireBasalt(s) {
   app.querySelectorAll('button[data-bserve]').forEach((x) => { x.onclick = () => {
     const m = ((s.basalt && s.basalt.models) || []).find((y) => y.id === x.dataset.bserve);
-    if (!confirm(`Switch Basalt to ${m ? m.name : 'this model'}? Basalt restarts: a minute or two during which nobody can start a chat.`)) return;
+    if (!(m && m.current) && !confirm(`Switch Basalt to ${m ? m.name : 'this model'}? Basalt restarts: a minute or two during which nobody can start a chat.`)) return;
     post('/lol/admin/basalt-model', { id: x.dataset.bserve, action: 'serve' }, x, 'Switching Basalt: its progress shows at the top');
   }; });
   app.querySelectorAll('button[data-bdl]').forEach((x) => { x.onclick = () => post('/lol/admin/basalt-model', { id: x.dataset.bdl, action: 'download' }, x, 'Downloading: its progress shows at the top; the farm keeps serving'); });

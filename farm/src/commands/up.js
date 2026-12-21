@@ -1445,7 +1445,7 @@ async function run(args) {
         if (stopping || engineOf(config) !== 'external' || !config.external.basalt) return;
         if (downAsked()) return;
         if (Date.now() - basaltLastRestart < 5 * 60 * 1000) {
-            log.err('Basalt stopped by itself twice in 5 minutes: it is not started again. Serve with Basalt in the panel starts it; the farm log above says why it stopped.');
+            log.err('Basalt stopped by itself twice in 5 minutes: it is not started again. Start, in the panel\'s Basalt section, starts it; the farm log above says why it stopped.');
             return;
         }
         log.warn(`Basalt stopped by itself (code ${code}): the farm starts it again.`);
@@ -1573,6 +1573,19 @@ async function run(args) {
         if (!basaltSetupMod.runsModel(b.root, m)) return { ok: false, error: `${m.name} needs Basalt ${m.minVersion} or later: press Update Basalt first.` };
         const pack = basaltSetupMod.modelPack(m, hw);
         const packPath = pathMod.join(basaltModelsDir(), pack.file);
+        // The model it serves, with Basalt down (it stopped by itself twice): Start, with the settings it has.
+        const cur = basaltSetupMod.modelOfPack(b.pack);
+        if (cur && cur.id === m.id) {
+            if (basaltChild || basaltState.starting) return { ok: true, already: true, message: `Basalt already serves ${m.name}.` };
+            if (engineOf(config) !== 'external') return { ok: false, error: 'Basalt is not this farm\'s engine now: Serve with Basalt switches to it.' };
+            return runJob('engine', `Starting Basalt (${m.name})`, async (progress) => {
+                const r = await startBasalt(progress);
+                if (!r.ok) return { ok: false, error: r.message };
+                if (!(await restartProxy())) return { ok: false, error: 'Basalt started, but the proxy did not come back: see the farm log.' };
+                if (beacon) beacon.kick();
+                return { ok: true, message: `Basalt serves ${m.name} again.` };
+            });
+        }
         if (!sizeIs(packPath, pack.bytes)) return { ok: false, error: `Download ${m.name} first.` };
         const block = basaltSetupMod.modelBlock(m, hw, b.root, packPath, b.port);
         block.basalt.cudaBin = b.cudaBin;
@@ -2843,6 +2856,8 @@ async function run(args) {
                 maxWindow: (basaltSetupMod.modelOfPack(config.external.basalt.pack) || { engine: { maxWindow: 1048576 } }).engine.maxWindow,
                 visionAvailable: !!(basaltSetupMod.modelOfPack(config.external.basalt.pack) || { engine: { vision: true } }).engine.vision,
                 models: basaltLibraryView(),
+                // Whether Basalt runs now (its process, or loading): a farm on Basalt with it down shows Start.
+                running: !!basaltChild || basaltState.starting,
                 release: { version: basaltSetupMod.versionOf(config.external.basalt.root), latest: basaltSetupMod.versionOf(basaltSetupMod.VERSION) },
             } : null,
             // BASALT_SPARK_PLAN: on a Blackwell farm with no Basalt yet (and no developer's external server), what Set up
