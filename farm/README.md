@@ -1780,7 +1780,10 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   `127.0.0.1`), open `http://<its LAN address>:41997/lol/admin` there and paste the token. The HTTP
   routes are listed under [Admin HTTP API](#admin-http-api). Its **Plan capacity ↗** link (no token
   needed) opens the capacity explorer at `/lol/capacity`: usage scenarios (documents for 5, vibe-coding
-  for 10, a class of 30…) with the hardware and model that serve them, and this box marked.
+  for 10, a class of 30…) with the hardware and model that serve them, and this box marked. Its picks are
+  worked out for vLLM. **What was measured with Basalt is shown apart, as measured** (*on `main`, not released
+  yet*; `src/capacity/basalt.json`): a table above the cards, and on each card what was measured on this
+  farm's GPU; a farm that serves Basalt gets no estimated line for its own model.
 - **Multiple GPU boxes:** either list every box in `ollama.hosts` (one farm balances them all), or run
   `lol up` per box and let clients auto‑spread (they pick the least‑loaded farm), or run one box with
   `--coordinator` to aggregate the others behind a single endpoint that clients prefer.

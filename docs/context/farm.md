@@ -331,7 +331,10 @@
     `lol.config.json` (`configFile.js` raw patch — never the schema-parsed config) **except** the Blender
     recommendation (the plugin switches persist since 2026-10-27, `<plugin>.enabled`, written once the plugin came up or
     stopped); Ollama's slot count applies after a farm restart. The header's
-    **Plan capacity ↗** opens `/lol/capacity` (2026-10-07, `farm/src/capacity/`, open like `/lol/self`, offline):
+    **Plan capacity ↗** opens `/lol/capacity` (2026-10-07, `farm/src/capacity/`, open like `/lol/self`, offline;
+    *on `main`, not released yet*, CAPACITY_BASALT_PLAN: Basalt's measured rows, `capacity/basalt.json`, are shown
+    apart, above the cards and on each card for this farm's GPU, never as an estimate, and a preset applies on a
+    Basalt farm by switching the plugins only):
     the capacity explorer with this farm's box and model marked, and usage scenarios (documents for 5, vibe-coding
     for 10, a class of 30, …) whose picks come from the spike's measurements and the calibrated estimator
     (`scenarios.js`; the GeForce cards count as one-person boxes; the model served now comes first when it covers; a card

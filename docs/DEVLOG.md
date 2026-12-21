@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (11:55–12:01) — By day: **the capacity page shows what was measured with Basalt** (CAPACITY_BASALT_PLAN step 2), on `main`
+
+The owner, 11:19: *"update the plan capacity we have in the farm with the new data and new recommendation"*.
+
+- **What changed:** `/lol/capacity` loads `capacity/basalt.json` (a new entry in the farm's fixed list of the
+  page's files) and shows it two ways: a table above the cards (*Measured on Basalt, not estimated*: the GPU, the
+  model and its pack, people at once through a farm, from a cold start, once under way, tokens a second alone, the
+  dates), and on each card a line for this farm's GPU with the use that was measured for that card
+  (`scenarios.js` `basaltRows`, `basaltNote`, pure). A farm that serves Basalt no longer gets the estimator's line
+  for its own model: that line gave Qwen4 on the PRO 6000 *58 people, 173 tok/s alone, estimated*, as if vLLM
+  served it, under a measured 48 and 435. The page's opening sentence says the October and November figures are
+  vLLM's and that Basalt's are shown apart.
+- **Narrower than the plan's first wording, on purpose:** Basalt's rows are not ranked among a card's picks. A row
+  was measured on 4,000-token prompts and 8,000-token conversations; a card asks for 32k, 64k or 128k each. Putting
+  the row among the picks would say *covers your 30 at 32k* of something nobody measured. The plan says so now.
+- **A fault the new test found in my own function:** a missing row in the data made `basaltRows` throw (it read
+  `.box` of null). Fixed: a row that is not an object is left out.
+- **Checked:** the farm's suite **346 passed** on Node 26.13 and on the Farm app's Node 24.23.0 (one new test, and
+  the page's list of what it loads now names `basalt.json`). **The page looked at:** served by the farm's own
+  `startSelfServer` on loopback with a stand-in status (a PRO 6000 serving *Qwen4-35B-A3B-MXFP8 · Basalt*), rendered
+  by headless Edge at 1300 px, twice: the table, the *this farm* tag, the line on each card, no estimated line for
+  the farm's own model the second time.
+- **Not checked:** the page on a real farm; at a phone's width; the standalone page (`build_page.js` now inlines the
+  rows: not run). The estimator's own numbers are untouched.
+
 ## 2026-12-21 (11:48–11:53) — By day: **a preset applies on a Basalt farm** (CAPACITY_BASALT_PLAN step 1), on `main`
 
 The owner, 11:19: *"new recommandation fo the use case / presets we have (balanced, documents, vibe and computer)"*.

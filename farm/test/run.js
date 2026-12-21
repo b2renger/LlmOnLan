@@ -5134,7 +5134,7 @@ test('capacity explorer: /lol/capacity serves its page, scripts and data, open, 
         assert.ok(!/https?:\/\//i.test(html), 'no outside address (fonts, CDN): the page must work on a farm cut off from the internet');
         // Everything it loads comes from this server, with its type.
         const refs = [...new Set([...html.matchAll(/(?:src="|get\(')(\/lol\/capacity\/[^"']+)/g)].map((m) => m[1]))].sort();
-        assert.deepEqual(refs, ['/lol/capacity/catalog.json', '/lol/capacity/estimator.js', '/lol/capacity/measured.json', '/lol/capacity/scenarios.js']);
+        assert.deepEqual(refs, ['/lol/capacity/basalt.json', '/lol/capacity/catalog.json', '/lol/capacity/estimator.js', '/lol/capacity/measured.json', '/lol/capacity/scenarios.js']);
         for (const ref of refs) {
             const r = await fetch(base + ref);
             assert.equal(r.status, 200, ref);
@@ -5158,6 +5158,28 @@ test('capacity explorer: /lol/capacity serves its page, scripts and data, open, 
         assert.ok(/'web-contents-created'[^\n]*'webview'[^\n]*openLinksOutside/.test(fs.readFileSync(path.join(farmApp, 'src', 'main', 'index.ts'), 'utf8')),
             'the Farm app sends the webview\'s new-tab links to the system browser');
     }
+});
+
+test('capacity page: Basalt\'s measured rows are shown beside the estimates, for the GPU they were measured on, and never as an estimate (CAPACITY_BASALT_PLAN step 2)', () => {
+    const dir = path.join(__dirname, '..', 'src', 'capacity');
+    const Sc = require(path.join(dir, 'scenarios.js'));
+    const cat = require(path.join(dir, 'catalog.json'));
+    const basalt = require(path.join(dir, 'basalt.json'));
+    const rows = Sc.basaltRows(basalt, cat);
+    assert.deepEqual(rows.map((x) => [x.hw.id, x.model.id, x.row.farm, x.row.cold, x.row.underWay]), [['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 16, 64], ['dgx-spark', 'qwen4-35b-a3b', null, 8, 16]]);
+    const pro = Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class');
+    assert.ok(pro.text.startsWith('Qwen4-35B-A3B on Basalt, measured (2026-12-16 to 2026-12-20), not estimated: 48 people at once passed the class rule through the farm'), pro.text);
+    assert.ok(pro.text.endsWith('For this use: it passed the gate\'s 28 checks, reads pictures and calls tools.'), pro.text);
+    assert.ok(Sc.basaltNote(basalt, cat, 'dgx-spark', 'xr').text.includes('For this use: 42 of 45 on the coding agent\'s five tasks'));
+    assert.ok(!Sc.basaltNote(basalt, cat, 'dgx-spark', 'rag').text.includes('For this use'), 'a use not measured on that GPU: the people only');
+    assert.ok(!Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'own').text.includes('For this use'), 'a card of one\'s own: the people only');
+    assert.equal(Sc.basaltNote(basalt, cat, 'rtx-5090', 'class'), null, 'no row for this GPU: nothing is said');
+    assert.equal(Sc.basaltNote(null, cat, 'rtx-pro-6000-ws', 'class'), null, 'no data: the page works without it');
+    assert.deepEqual(Sc.basaltRows({ rows: [{ box: 'nope', model: 'qwen4-35b-a3b', says: { people: 'x' } }, { box: 'dgx-spark', model: 'qwen4-35b-a3b' }, null] }, cat), [], 'a row the catalog does not know, or with nothing to say, is left out');
+    // The estimator is untouched by it: a class of 30 on a PRO 6000 is still vLLM's pick, and the page says whose the picks are.
+    const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+    assert.ok(html.includes('<script id="basalt-data" type="application/json"></script>'), 'the standalone page can carry the rows');
+    assert.ok(html.includes('The picks below are vLLM\\\'s.') && html.includes('Measured on Basalt'), 'said on the page');
 });
 
 test('capacity scenarios: needs filter the models, the picks cover the head count with room to spare, the answers are sane and stable', () => {

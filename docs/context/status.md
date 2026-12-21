@@ -19,6 +19,9 @@
 > **Tested:** the farm's suite, 345 on both Nodes (the picks for a PRO 6000 and a Spark on Basalt, the dry run,
 > Apply through stubbed controls: plugins only; the refusal for an operator's own server; the card's line).
 > **Not tested:** Review and Apply pressed in the panel of a farm really serving Basalt.
+> **And its step 2, the same day:** the capacity page shows Basalt's measured rows apart from the estimator's picks
+> (a table above the cards, a line on each card for this farm's GPU). Tested: the suite, 346 on both Nodes; the page
+> served by the farm's own code with a stand-in status and looked at. Not tested: on a real farm's page.
 >
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).

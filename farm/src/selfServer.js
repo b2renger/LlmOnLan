@@ -75,6 +75,7 @@ const CAPACITY = {
     '/lol/capacity/scenarios.js': ['scenarios.js', 'text/javascript; charset=utf-8'],
     '/lol/capacity/catalog.json': ['catalog.json', 'application/json'],
     '/lol/capacity/measured.json': ['measured.json', 'application/json'],
+    '/lol/capacity/basalt.json': ['basalt.json', 'application/json'],
 };
 const _capacityCache = {};
 function capacityFile(file) {

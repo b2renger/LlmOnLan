@@ -59,6 +59,8 @@ header .lede { color: var(--muted); max-width: 78ch }
 .rec .rw { font-size: 12px; color: var(--muted) }
 .here-line { font-size: 12.5px; border-left: 3px solid var(--accent); padding: 2px 0 2px 8px }
 .here-line .rec { margin-top: 4px }
+.here-line.basalt { margin-bottom: 8px }
+.sc.basalt { grid-column: 1 / -1 }
 .whynot { font-size: 12px; color: var(--warn) }
 .none { font-size: 12.5px; color: var(--muted) }
 .custom .row { gap: 10px 14px }
@@ -152,7 +154,7 @@ footer a, .detail a, .farm a { color: var(--accent) }
 <div class="wrap">
   <header>
     <h1>LlmOnLan Capacity Explorer</h1>
-    <p class="lede">Which model, how much context per person, on which hardware: how many people at once, how fast, at what price. The RTX PRO 6000 and one DGX Spark were measured (October and November 2026); every other figure is calibrated on them or estimated, and says so.</p>
+    <p class="lede">Which model, how much context per person, on which hardware: how many people at once, how fast, at what price. The RTX PRO 6000 and one DGX Spark were measured with vLLM (October and November 2026); every other figure is calibrated on them or estimated, and says so. What was measured with Basalt (December 2026) is shown apart, as measured.</p>
   </header>
   <p class="farm" id="farm" aria-live="polite"></p>
 
@@ -239,6 +241,7 @@ footer a, .detail a, .farm a { color: var(--accent) }
 
 <script id="catalog-data" type="application/json"></script>
 <script id="measured-data" type="application/json"></script>
+<script id="basalt-data" type="application/json"></script>
 <script src="/lol/capacity/estimator.js"></script>
 <script src="/lol/capacity/scenarios.js"></script>
 <script>
@@ -256,6 +259,9 @@ footer a, .detail a, .farm a { color: var(--accent) }
     document.getElementById('scenarios').innerHTML = '<p class="bad">Could not load the catalog (' + esc(e.message) + ').</p>';
     return;
   }
+  // Basalt as measured (CAPACITY_BASALT_PLAN step 2): shown beside the estimates. Missing, the page works without it.
+  let BASALT = null;
+  try { BASALT = inline('basalt-data') || await get('/lol/capacity/basalt.json'); } catch (e) { BASALT = null; }
   // This farm: its snapshot says which GPU it has and what it serves (same origin; open, like the beacon).
   let SELF = null;
   if (!STANDALONE) { try { SELF = await get('/lol/self'); } catch (e) { /* not served by a farm */ } }
@@ -318,7 +324,8 @@ footer a, .detail a, .farm a { color: var(--accent) }
     if (!FARM) html += esc(host.gpu && !/unknown/i.test(host.gpu) ? host.gpu + ' (' + (host.vramGb || '?') + ' GB) is not in the catalog.' : 'its GPU could not be read.');
     else html += esc(FARM.gpu + ' (' + FARM.vramGb + ' GB)') + ' → the <b>' + esc(Sc.SHORT[FARM.id]) + '</b> column'
       + (FARM.exact ? '' : ', the catalog box closest to it by memory (its speed will differ)') + '.';
-    if (be.model) html += ' It serves ' + esc(be.model) + (be.engine ? ' on ' + esc(be.engine === 'external' ? 'an external server' : be.engine) : '')
+    // Basalt sits in the external slot, and its model's name already says "· Basalt".
+    if (be.model) html += ' It serves ' + esc(be.model) + (!be.engine || (be.engine === 'external' && / · Basalt$/.test(be.model)) ? '' : ' on ' + esc(be.engine === 'external' ? 'an external server' : be.engine))
       + (SERVED ? ' (' + esc(Sc.modelName(SERVED)) + ' in the catalog)' : '') + '.';
     el.innerHTML = html;
   })();
@@ -345,11 +352,29 @@ footer a, .detail a, .farm a { color: var(--accent) }
     const res = Sc.recommend(E, CAT, sc, { hwId: FARM && FARM.id, servedId: SERVED && SERVED.id, assume: scAssume() });
     let html = res.picks.length ? '<ol class="recs">' + res.picks.map((p, i) => '<li>' + recButton(sc, p, i + 1) + '</li>').join('') + '</ol>'
       : '<p class="none">No box in the catalog serves ' + sc.people + ' people this way with room to spare. Try fewer people, a shorter context, or several boxes behind one farm.</p>';
-    const f = res.thisFarm, at = res.picks.indexOf(f);
+    // What was measured on this farm's GPU with Basalt comes first: the picks below are the estimator's, which models vLLM.
+    const bn = FARM ? Sc.basaltNote(BASALT, CAT, FARM.id, sc.id) : null;
+    if (bn) html = '<div class="here-line basalt"><b>On this farm\'s GPU, with Basalt:</b> ' + esc(bn.text) + ' The picks below are vLLM\'s.</div>' + html;
+    // A farm that serves Basalt: the measured line above is what it does. The estimator's line for "this farm" would give
+    // the same model a second, estimated figure as if vLLM served it: left out.
+    const onBasalt = !!(bn && SELF && SELF.backend && / · Basalt$/.test(SELF.backend.model || ''));
+    const f = onBasalt ? null : res.thisFarm, at = res.picks.indexOf(f);
     if (f) html += '<div class="here-line"><b>On this farm (' + esc(Sc.hwName(f.hw)) + ')</b>' + (f.served ? ', with the model it serves now' : '')
       + (f.none ? ': no model that meets these needs fits it.' : at >= 0 ? ': pick ' + (at + 1) + ' above.' : ':' + recButton(sc, f, 0)) + '</div>';
     for (const w of res.whyNot) html += '<p class="whynot">' + esc(w.text) + '</p>';
     return html;
+  }
+  // Basalt's measured rows, above the cards: what was measured, where and when. People pass by the page's own rule.
+  function basaltBlock() {
+    const rows = Sc.basaltRows(BASALT, CAT);
+    if (!rows.length) return '';
+    const n = (v) => (v == null ? '<span class="muted">not measured</span>' : fmt(v));
+    return '<article class="sc basalt" aria-labelledby="sc-basalt"><div class="sc-head"><h3 id="sc-basalt">Measured on Basalt</h3><span class="who">not estimated</span></div>'
+      + '<p class="what">Basalt is an engine for NVIDIA\'s Blackwell GPUs. These rows are what was measured with it, each in its own conditions; the cards\' picks are worked out for vLLM and do not count it.</p>'
+      + '<div class="scroll"><table class="q"><thead><tr><th>GPU</th><th>Model</th><th>People at once, through a farm</th><th>From a cold start</th><th>Once under way</th><th>Tokens a second, alone</th><th>Measured</th></tr></thead><tbody>'
+      + rows.map((x) => '<tr><td>' + esc(Sc.hwName(x.hw)) + (FARM && FARM.id === x.hw.id ? ' <span class="tag">this farm</span>' : '') + '</td><td>' + esc(Sc.modelName(x.model)) + ' (' + esc(x.row.pack) + ')</td><td>'
+        + n(x.row.farm) + '</td><td>' + n(x.row.cold) + '</td><td>' + n(x.row.underWay) + '</td><td>' + n(x.row.aloneTps) + '</td><td>' + esc(x.row.measured) + '</td></tr>').join('')
+      + '</tbody></table></div></article>';
   }
   function renderScenarios() {
     const el = document.getElementById('scenarios');
@@ -358,6 +383,7 @@ footer a, .detail a, .farm a { color: var(--accent) }
       return '<article class="sc" aria-labelledby="sc-' + c.id + '"><div class="sc-head"><h3 id="sc-' + c.id + '">' + esc(c.title) + '</h3><span class="who">' + sc.people + ' ' + (sc.people === 1 ? 'person' : 'people') + '</span></div>'
         + '<p class="what">' + esc(sc.what) + '</p><p class="setup">' + esc(setupLine(sc)) + '</p>' + results(sc) + '</article>';
     }).join('');
+    html = basaltBlock() + html;
     html += '<article class="sc custom" aria-labelledby="sc-own"><div class="sc-head"><h3 id="sc-own">Your own</h3></div><div class="row">'
       + '<div class="ctl"><label for="ownPeople">People</label><input id="ownPeople" type="number" min="1" max="500" value="' + S.own.people + '"></div>'
       + '<div class="ctl"><label for="ownUse">What they do</label><select id="ownUse">' + Object.entries(Sc.USES).map(([k, u]) => '<option value="' + k + '"' + (k === S.own.use ? ' selected' : '') + '>' + esc(u.label) + '</option>').join('') + '</select></div>'

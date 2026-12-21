@@ -269,7 +269,28 @@
     return { model: b.model, rest };
   }
 
-  const api = { USES, SCENARIOS, scenario, card, recommend, unmet, score, matchHardware, matchModel, matchModelWhole, SHORT, hwName, modelName };
+  // ---- Basalt, as measured (basalt.json; CAPACITY_BASALT_PLAN step 2). Shown beside the estimates, never turned into
+  // one: the estimator models vLLM's batching, and a Basalt row says what was measured on one box with one model, in
+  // its own conditions (its window, its prompts), which are not a card's.
+  const BASALT_USE = { class: 'balanced', rag: 'rag', xr: 'vibe', workshop: 'computer' };   // a card → the use measured for it
+  // The rows the catalog knows both ends of: { row, hw, model }.
+  function basaltRows(basalt, catalog) {
+    return ((basalt && Array.isArray(basalt.rows) && basalt.rows) || []).map((row) => {
+      if (!row || typeof row !== 'object') return null;
+      const hw = catalog.hardware.find((h) => h.id === row.box), model = catalog.models.find((m) => m.id === row.model);
+      return hw && model && row.says && typeof row.says.people === 'string' ? { row, hw, model } : null;
+    }).filter(Boolean);
+  }
+  // What was measured on one box, for one card: the people, and that use where it was measured. null: no row.
+  function basaltNote(basalt, catalog, hwId, cardId) {
+    const hit = basaltRows(basalt, catalog).find((x) => x.hw.id === hwId);
+    if (!hit) return null;
+    const use = hit.row.says[BASALT_USE[cardId]];
+    return Object.assign({}, hit, { text: modelName(hit.model) + ' on Basalt, measured (' + hit.row.measured + '), not estimated: '
+      + hit.row.says.people + '.' + (typeof use === 'string' ? ' For this use: ' + use + '.' : '') });
+  }
+
+  const api = { USES, SCENARIOS, scenario, card, recommend, unmet, score, matchHardware, matchModel, matchModelWhole, SHORT, hwName, modelName, basaltRows, basaltNote };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.Scenarios = api;
   else root.Scenarios = api;

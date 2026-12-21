@@ -41,6 +41,8 @@ const script = (f) => '<script>' + safe(fs.readFileSync(path.join(farm, f), 'utf
 html = swap(html, '<script id="catalog-data" type="application/json"></script>',
   '<script id="catalog-data" type="application/json">' + safe(fs.readFileSync(path.join(farm, 'catalog.json'), 'utf8').trim()) + '</script>');
 html = swap(html, '<script id="measured-data" type="application/json"></script>', '<script id="measured-data" type="application/json">' + safe(data) + '</script>');
+html = swap(html, '<script id="basalt-data" type="application/json"></script>',
+  '<script id="basalt-data" type="application/json">' + safe(fs.readFileSync(path.join(farm, 'basalt.json'), 'utf8').trim()) + '</script>');
 html = swap(html, '<script src="/lol/capacity/estimator.js"></script>', script('estimator.js'));
 html = swap(html, '<script src="/lol/capacity/scenarios.js"></script>', script('scenarios.js'));
 const out = path.resolve(process.argv[2] || path.join(here, 'explorer.html'));

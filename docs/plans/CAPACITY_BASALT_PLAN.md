@@ -52,6 +52,12 @@ Read in the code and run on 2026-12-21:
    Basalt). Models a farm cannot serve yet (Glimmer, Nano) are listed as measured, not recommended. One runnable check:
    a class of 30 on a PRO 6000 picks Qwen4 on Basalt with 48; a Spark answers 8 to 16 and does not cover 30.
    **M.** Farm (`capacity/`, its page, the suite's *capacity scenarios*).
+   **Built on `main`, 2026-12-21, more narrowly than written above:** the rows are shown **apart**, a table above
+   the cards and one line on each card for this farm's GPU (*"measured, not estimated"*), and a farm that serves
+   Basalt gets no estimated line for its own model. The numbered picks stay the estimator's, for vLLM, and the
+   page says so. Why not as picks: a row was measured in its own conditions (4,000-token prompts and 8,000-token
+   conversations), which are not a card's 32k, 64k or 128k each, so ranking it among the cards' picks would claim
+   a cover nobody measured. Its test, and the page looked at on a stand-in status of a PRO 6000 serving Basalt.
 3. **16 seats on a DGX Spark** for a new Basalt setup (`blockFor`), with its test and the README's line. A Spark
    already set up keeps its 8 until step 4, or until the owner changes its file. **Not measured through a farm's gate
    on a Spark, nor at the farm's window of 524,288:** to measure first, at night over SSH (it loads the Spark: the

@@ -77,7 +77,8 @@ file stays the whole list.
      **written 2026-12-21**, [the report](../reports/2026-12-21-tests-and-capacity.html).
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
      1, a preset applies on a Basalt farm, **built on `main` 2026-12-21** (left: Review and Apply pressed on a real
-     Basalt farm, at night); step 2, the capacity page shows Basalt's measured rows (**M**);
+     Basalt farm, at night); step 2, the capacity page shows Basalt's measured rows, **built on `main` 2026-12-21**
+     (apart from the estimator's picks, as measured);
      step 3, 16 seats on a Spark (**S**, measured through its farm first: the owner's yes for that run).
    - **ComfyQ** ([COMFYQ_PLAN](COMFYQ_PLAN.md), the owner's ask): **step 1, the farm finds its machines, built on
      `main` 2026-12-21** (off by default; nothing about a person is sent). Left of it: the panel's field for an
