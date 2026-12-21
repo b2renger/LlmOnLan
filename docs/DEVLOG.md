@@ -39,6 +39,11 @@ commit so the history records that a feature was tested + documented before it w
 - **What it changes:** the summary no longer advises tagging tonight's builds as they are; night n° 42 puts the four
   patches on `main` and makes the builds again (question 1's default). The live farm was read after the runs
   (05:15): answering, 50,160 MiB.
+- **Read for the like, nothing more found (05:17):** the beacon's periodic send builds its snapshot inside a `try`;
+  the farm listens to other machines' announcements only in coordinator mode, at its start (`up.js`
+  `discoverPeers`), and parses them inside a `try`; the client checks an announcement before it uses it
+  (`discovery.ts` `validSnapshot`: seen, its depth not read again tonight). Not read: the plugins' own servers
+  (each a process of its own: one that falls takes its plugin, not the farm) and the bus.
 - **Not this night's outage, as far as is known:** nothing sent such a request at 04:28. What tonight shows is the
   wider fact: anything thrown in the farm's process, by a request or not, ends it, and until tonight's log patch
   nothing kept the reason.
