@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-21, default taken (02:00), the five questions of 2026-12-20 13:16 (n° 40's), no answer:**
+  - (1) The release: **no tag**. Client v0.2.31 (the test build 0.2.30+n39.2) and farm-v0.0.68 (0.0.67+n40) wait on
+    `main` for HUMAN_TESTS T13 part C, T14 part D and the owner's go.
+  - (2) Open WebUI's security releases (0.14.1 to 0.14.3): **the pin stays 0.14.0**; no plan is written and nothing
+    is built for the client without its token.
+  - (3) Muse Glimmer 1.5: **nothing more is done with it**; its pack is kept; spark-2cb5 stays on Mistral 5 Nano,
+    1 seat.
+  - (4) [VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md) (LOL Vibe's agent running its code): **the plan waits**, its
+    step 1 included.
+  - (5) [CODING_LAB_PLAN](../plans/CODING_LAB_PLAN.md) step 8 (a tier of larger tasks): **not built**; DeepSeek's
+    260 GB pack stays on `F:\lol-coding-lab` until the owner answers.
 - **2026-12-19, the chat (17:55–20:39), the coding lab.** In the owner's words:
   - 17:55: *"Try Unsloth's Nano GGUF on the A6000PRO with llama.cpp"*. 19:44: *"we could also benchmark and consider
     muse glimmer 1.5 especially for coding"*. 19:48: *"we want to bench glimmer against nano mistral, if nano mistral
