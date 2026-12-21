@@ -38,6 +38,9 @@ processed in a cloud; the code follows the ponytail ladder.
   **on hold** (owner 2026-11-06): a request from the school's administrators; nothing starts before they and IT say go.
   The school has no Google Workspace.
 - [IDE_PLAN.md](IDE_PLAN.md) — LOL Vibe's IDE. Slice 7 and §5 B/C are open.
+- [MODEL_LABELS_PLAN.md](MODEL_LABELS_PLAN.md) — **LOL Vibe's label for a model follows the model, not the first
+  letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
+  finding's fix, written 2026-12-21, to build after the tags of client v0.2.31 and farm-v0.0.68.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
   **proposed 2026-12-21, waits for the owner's yes** (it changes a line of Open WebUI's contract).
@@ -89,7 +92,10 @@ file stays the whole list.
      label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean
      the same (Qwen3.6 is proven for the farm's preset and only *tried* for the client, on purpose). The least: the
      client's rows refuse a name with other words than the measured model's (the farm's `PLAIN_WORD` rule) and take a
-     publisher's prefix. A short plan first (one rule in two places, or one place). **S**. Client, maybe farm.
+     publisher's prefix. **[MODEL_LABELS_PLAN](MODEL_LABELS_PLAN.md), written 2026-12-21:** the farm says which
+     catalog model a served name is and whether it is that model and nothing else (two optional fields of
+     `/lol/self`'s models, one rule in one place); the client's rows are keyed by that id first. After the tags.
+     **S** on each side. Farm, client.
    - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
    - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
      with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,
