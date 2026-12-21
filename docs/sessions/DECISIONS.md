@@ -25,8 +25,11 @@ its date, before anything else, and commits it. An unanswered question's default
     Spark; new setups get 16 if it passes.
   - (4) **[BASALT_SETTINGS_PLAN](../plans/BASALT_SETTINGS_PLAN.md) approved:** Basalt's window, seats and pictures
     from the panel.
-  - The plan's own defaults taken, as said at 12:05 with no objection: one name for everyone (`LlmOnLan`), the toggle
-    in LOL Vibe. (The farm relaying every request was the third; see the session's note when it is decided.)
+  - **Defaults taken** (said at 12:05 with no objection): one name for everyone (`LlmOnLan`) on ComfyQ, **the farm
+    relays** what goes to ComfyQ (it passes it on and keeps nothing), the toggle in LOL Vibe.
+  - **Taken without asking (12:30):** the held-back patch of review H1 stays off `main` and off `night` until a release
+    is about to carry it (the 23rd–27th consolidation moves the release past the 22nd); night n° 42's objective is
+    replaced so that it does not apply it (n° 41's summary). Asked in the chat the same hour.
   - **The holidays:** *"it's holliday time so no students or user are here we are basically free to run whatever we
     want. I wan to use today and tomorrow to developp new features. And from the 23, 24, 25, 26, to 27 we need to
     test, consolidate, document etc. to have something clean and robust."* So 21–22 December: new features; 23–27:
