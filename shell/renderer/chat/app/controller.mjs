@@ -472,6 +472,8 @@ export function createController(app) {
         if (mode === 'new' && !how.into && app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active()) {
           const said = o.draft && typeof o.draft.text === 'string' ? o.draft.text : '';
           const row = target;
+          // Its text is markdown (a numbered list, a guide with links): drawn as a body, still a note (render/thread-view.mjs).
+          row.markdown = true;
           // A job followed after this reply rewrites it as it waits, runs and ends (its results as the row's parts).
           const update = async (/** @type {string} */ content, /** @type {any[]|null} */ parts) => {
             row.content = content;

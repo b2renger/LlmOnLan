@@ -45,6 +45,7 @@ function snapshot(store, { proxyPort, httpPort, host = '127.0.0.1' } = {}) {
         stt: s.stt,
         svg: s.svg,
         bus: s.bus,
+        comfyq: s.comfyq ? { machines: 1, models: COMFYQ_MACHINES[0].models.length } : null,
         plugins: s.plugins,
         recommendedClientPlugins: s.recommendedClientPlugins,
         ts: Date.now(),
@@ -210,6 +211,91 @@ async function ocrProcess(req, res, store) {
     return json(res, 200, out);
 }
 
+// COMFYQ_PLAN: one stand-in ComfyQ machine, as the farm relays it (farm/src/comfyq.js listFrom / guideFrom / jobView).
+const COMFYQ_KEY = '127.0.0.1:3999';
+const COMFYQ_MACHINES = [{
+    key: COMFYQ_KEY, name: 'MOCK-COMFYQ',
+    models: [
+        { id: 'flux-dev', title: 'Flux Dev', summary: 'A picture from words', kind: 't2i', seconds: 20, busy: false },
+        { id: 'qwen-edit', title: 'Qwen Image Edit', summary: 'Change a picture with words', kind: 'image-edit', seconds: 40, busy: true },
+    ],
+}];
+const COMFYQ_GUIDES = {
+    'flux-dev': {
+        description: 'Draws one picture from a description.',
+        guides: [{ label: 'Flux prompting', url: 'https://example.org/flux', tip: 'Describe the subject first, then the light.' }],
+        inputs: [
+            { key: 'prompt', type: 'textarea', label: 'Prompt', required: true, default: null, options: null },
+            { key: 'steps', type: 'number', label: 'Steps', required: false, default: 20, options: null },
+        ],
+    },
+    'qwen-edit': {
+        description: 'Changes the picture you give it as your words say.',
+        guides: [{ label: null, url: null, tip: 'Say what to change, not the whole picture.' }],
+        inputs: [
+            { key: 'image', type: 'image', label: 'Your picture', required: true, default: null, options: null },
+            { key: 'prompt', type: 'textarea', label: 'What to change', required: true, default: null, options: null },
+            { key: 'seed', type: 'number', label: 'Seed', required: false, default: 7, options: null },
+        ],
+    },
+};
+// A 1×1 red PNG: the stand-in's result (a real picture the client stores and shows).
+const COMFYQ_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+
+/**
+ * GET/POST /lol/comfyq* as the farm answers them. A job moves one step at each GET of its state: waiting (one job
+ * ahead), running (10 of 20), then done with one picture; "cancel" ends it. `state.comfyq` null → 404 everywhere.
+ */
+async function comfyqMock(req, res, store, pathOnly, method, q, entry) {
+    if (!store.state.comfyq) return json(res, 404, { error: 'ComfyQ is off on this farm.' });
+    const known = (m) => m === COMFYQ_KEY;
+    if (pathOnly === '/lol/comfyq' && method === 'GET') return json(res, 200, { machines: COMFYQ_MACHINES });
+    if (pathOnly === '/lol/comfyq/guide' && method === 'GET') {
+        const model = COMFYQ_MACHINES[0].models.find((m) => m.id === q.get('model'));
+        if (!known(q.get('machine')) || !model) return json(res, 404, { error: 'That model is not listed now.' });
+        return json(res, 200, { machine: 'MOCK-COMFYQ', model: model.id, title: model.title, summary: model.summary, kind: model.kind, seconds: model.seconds, ...COMFYQ_GUIDES[model.id] });
+    }
+    if (pathOnly === '/lol/comfyq/upload' && method === 'POST') {
+        const bytes = await readBytes(req, 31 * 1048576);
+        if (entry) entry.bytes = bytes.length;
+        if (!known(q.get('machine'))) return json(res, 404, { ok: false, error: 'No such machine.' });
+        return json(res, 200, { ok: true, file: `comfyq_session__${store.comfyqJobs.size + 1}__llmonlan.png` });
+    }
+    if (pathOnly === '/lol/comfyq/book' && method === 'POST') {
+        let body = null;
+        try { body = JSON.parse(await readBody(req)); } catch { body = null; }
+        if (entry) entry.body = body;
+        if (!body || !known(body.machine)) return json(res, 404, { ok: false, error: 'No such machine.' });
+        const id = `mock-job-${store.comfyqJobs.size + 1}`;
+        store.comfyqJobs.set(id, { polls: 0, cancelled: false, body });
+        return json(res, 200, { ok: true, job: id });
+    }
+    if (pathOnly === '/lol/comfyq/cancel' && method === 'POST') {
+        let body = null;
+        try { body = JSON.parse(await readBody(req)); } catch { body = null; }
+        const j = body && store.comfyqJobs.get(body.job);
+        if (!j) return json(res, 404, { ok: false, error: 'No such job.' });
+        j.cancelled = true;
+        return json(res, 200, { ok: true });
+    }
+    const j = store.comfyqJobs.get(q.get('job') || '');
+    if (pathOnly === '/lol/comfyq/job' && method === 'GET') {
+        if (!j) return json(res, 404, { error: 'ComfyQ does not know this job (any more).' });
+        const n = j.polls++;
+        const base = { phase: null, progress: null, startsAt: null, ahead: null, outputs: [], error: null };
+        if (j.cancelled) return json(res, 200, { ...base, status: 'cancelled' });
+        if (n === 0) return json(res, 200, { ...base, status: 'scheduled', ahead: 1, startsAt: Date.now() + 60e3 });
+        if (n === 1) return json(res, 200, { ...base, status: 'processing', phase: 'sampling', progress: { done: 10, total: 20 }, ahead: 0 });
+        return json(res, 200, { ...base, status: 'completed', outputs: [{ kind: 'image', mime: 'image/png', file: 'out/mock-result.png', bytes: COMFYQ_PNG.length }] });
+    }
+    if (pathOnly === '/lol/comfyq/output' && method === 'GET') {
+        if (!j || q.get('file') !== 'out/mock-result.png') return json(res, 404, { error: 'No such result.' });
+        res.writeHead(200, { 'content-type': 'image/png', 'x-content-type-options': 'nosniff', 'content-disposition': 'attachment', ...CORS });
+        return res.end(COMFYQ_PNG);
+    }
+    return json(res, 404, { error: `no mock route for ${method} ${pathOnly}` });
+}
+
 function json(res, status, obj) {
     res.writeHead(status, { 'content-type': 'application/json', ...CORS });
     res.end(obj === undefined ? '' : JSON.stringify(obj));
@@ -296,6 +382,7 @@ function createServicesHandler({ store, snapshotFn, role }) {
         if (pathOnly === '/svg/trace' && method === 'POST') return svgMock(req, res, store, url);
         if (pathOnly === '/tts/v1/audio/speech' && method === 'POST') return ttsMock(req, res, store, logged);
         if (pathOnly === '/tts/v1/audio/voices' && method === 'GET') return ttsVoicesMock(res);
+        if (pathOnly === '/lol/comfyq' || pathOnly.startsWith('/lol/comfyq/')) return comfyqMock(req, res, store, pathOnly, method, q, logged);
 
         return json(res, 404, { ok: false, error: `no mock route for ${method} ${pathOnly}` });
     };

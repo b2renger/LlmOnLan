@@ -71,6 +71,9 @@ function defaults() {
         stt: null,
         sttDown: false,
         // SVG_TRACE_PLAN: the SVG tracer at POST /svg/trace (a scenario sets `svg`); `svgDown` answers 503 (starting).
+        // COMFYQ_PLAN: ComfyQ as the farm relays it (/lol/self `comfyq` {machines, models} and GET/POST /lol/comfyq*,
+        // services.js comfyqMock). null = the farm's plugin is off (the routes answer 404, as the real farm's do).
+        comfyq: null,
         svg: null,
         svgDown: false,
         svgSlowMs: 0,   // > 0: the tracer pauses that long before its SVG, cut short when the client hangs up (a Stop mid-trace)
@@ -101,6 +104,7 @@ function createStore() {
         log,
         lastBody: null,          // the raw text of the last POST /v1/chat/completions
         verdictAt: 0,            // K3: how far through `state.verdicts` mock-verdict has got
+        comfyqJobs: new Map(),   // COMFYQ_PLAN: the jobs booked on the stand-in ComfyQ (id -> {polls, cancelled, body})
         beacon: false,           // reported by GET /mock/health
         warnings: [],            // e.g. a missing fixture file
         maxLog: 500,
@@ -125,6 +129,7 @@ function createStore() {
             log.length = 0;
             store.lastBody = null;
             store.verdictAt = 0;
+            store.comfyqJobs.clear();
             store.warnings.length = 0;
             return state;
         },

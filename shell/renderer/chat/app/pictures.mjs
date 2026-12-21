@@ -139,7 +139,10 @@ export function install(app) {
   /** Pictures as chips above the message box: they go with the next Send. @param {any[]} files @param {any} c */
   async function toMessage(files, c) {
     if (!files.length || !app.composer) return;
-    if (c.verdict !== 'yes') { sayBlind(c); return; }
+    // With Generate on (app/comfyq.mjs) the picture is for a ComfyQ model, not for the chat's: it goes in whatever the chat's
+    // model sees. Sent to a blind chat model later (Generate off), the request carries a placeholder (fitPictures).
+    const forComfyq = !!(app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active());
+    if (c.verdict !== 'yes' && !forComfyq) { sayBlind(c); return; }
     const held = (app.composer.getDraft().parts || []).filter((/** @type {any} */ p) => p && p.type === 'image').length;
     const room = Math.max(0, PICTURES_MAX - held);
     if (files.length > room) say(t('pictures.tooMany', { max: PICTURES_MAX }));

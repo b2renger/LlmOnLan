@@ -32,10 +32,12 @@
 >
 > **On `main`, not released (2026-12-21, by day): ComfyQ step 3: generating from LOL Vibe** (ComfyQ untouched, no
 > priority, the place in the queue said, the result kept with the chat). Tested against a stand-in ComfyQ (farm 351,
-> chat 2,106). Not tested: a real ComfyQ machine, the client's window.
+> chat 2,106). Not tested: a real ComfyQ machine. **Walked in the client's window** (14:31, the harness scenario
+> `k44-comfyq-generate`, steps 2 and 3 end to end against a stand-in): it found two bugs, fixed: Generate's replies were
+> drawn as plain notes (their markdown shown as text), and a picture for ComfyQ was refused when the chat's model is blind.
 > **On `main`, not released (2026-12-21, by day): ComfyQ step 2:** LOL Vibe's Generate pill lists the models ComfyQ's
 > machines serve now and gives each one's guide, from ComfyQ's own data through the farm (`/lol/comfyq`). Tested: the
-> farm's suite 349, the client's chat suite 2,104 and its lint. Not tested: in the client's window.
+> farm's suite 349, the client's chat suite 2,104 and its lint. In the client's window: see step 3's note above.
 >
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).

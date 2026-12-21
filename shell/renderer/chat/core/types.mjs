@@ -50,7 +50,8 @@
  *   model, underlying, farmName, farmId, params: Params|null, recipeId, vars?: object,
  *   stats: {promptTokens, completionTokens, ttftMs, tokPerSec, finishReason, text}|null,
  *   status: 'streaming'|'done'|'aborted'|'error'|'interrupted'|'waiting'|'local',
- *   error: {kind, code, message, retryAfter}|null, pinned: boolean, structuredState?: object }} Message
+ *   error: {kind, code, message, retryAfter}|null, pinned: boolean, structuredState?: object,
+ *   markdown?: boolean }} Message
  */
 
 /** @typedef {{ id, threadId, name, mime, size, sha256, blob: Blob|null, width?, height?, thumbDataUrl?,

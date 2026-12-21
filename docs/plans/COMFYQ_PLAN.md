@@ -65,8 +65,11 @@ twelve seconds of listening:
    in the handler). LOL Vibe's **Generate** pill (shown when the farm counts ComfyQ models open now): with it on, a
    message is answered by the app from ComfyQ's data, not by the chat's model (a local reply, no seat): the models
    numbered by kind; a number gives that model's guide. Another machine's words are escaped (no link, picture,
-   formatting or bare address); a guide's link only when it is https. **Not tried in the client's window yet**
-   (unit tests and the six real models' guides through the farm's reader). The client already had, since v0.2.15,
+   formatting or bare address); a guide's link only when it is https. **Walked in the client's window** (the harness
+   scenario `k44-comfyq-generate`, a stand-in farm and ComfyQ in `shell/test/mock`): it found that a Generate reply,
+   a `local` reply, was drawn as a plain note (the list and guide showed their markdown as text); it is now marked
+   `markdown` and drawn as a body, still never sent to the model as history. The six real models' guides went through
+   the farm's reader. The client already had, since v0.2.15,
    two tools of the Computer's MCP server for Open WebUI (`comfyq_models`, `comfyq_prompt_guide`), from a bundled
    snapshot of ComfyQ's workflows: those help write a prompt and never reach a machine; Generate reads what the
    machines serve now. The first wording follows.
@@ -85,7 +88,11 @@ twelve seconds of listening:
    its pictures into the picture inputs in ComfyQ's order; what is missing is said; the reply says the place in the
    queue and the start time, then the progress, then keeps the result (pictures, video, sound) with the chat as the
    reply's parts; "cancel" takes the job out. **Not tried against a real ComfyQ machine** (no job booked on the
-   owner's machines: a stand-in ComfyQ in both suites), nor in the client's window.
+   owner's machines: a stand-in ComfyQ in both suites). **Walked in the client's window** by the same scenario: a
+   picture pasted, uploaded, the job booked with its place in the queue, running, done, the result shown from the
+   chat's store; "list"; "cancel". It found that a picture for ComfyQ was refused when the chat's own model does not
+   see pictures; with Generate on it is taken (sent later to a blind chat model, the request carries a placeholder,
+   as before). Each of the two fixes, reverted alone, makes the scenario fail.
    The first wording follows. **Generating.** The person attaches the files and writes the prompt; the files are uploaded, the job booked, its
    progress shown, and the result (a picture, a video, a sound, a 3D file) shown in the chat and kept in the data
    folder with the chat. A job can be cancelled. **M–L.** Client and farm. It needs the answers below.

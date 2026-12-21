@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (14:19–14:36) — By day: **Generate walked in the client's window** (a harness scenario); two bugs it found, fixed
+
+The night's first objective, done by day (the owner: *"keep me in the loop"*; the holidays).
+
+- **The stand-in farm serves ComfyQ** (`shell/test/mock`): `comfyq` in its `/lol/self` while a scenario sets
+  `state.comfyq`, and the six `/lol/comfyq*` routes answered as the farm's relay answers them (one machine, two models:
+  a text-to-picture one and a picture edit that needs a picture; a job waits with one ahead, runs at 10 of 20, ends
+  with a real PNG; cancel). 404 everywhere when `state.comfyq` is null, as the real farm's.
+- **The scenario** (`shell/test/chat-harness/scenarios/k44-comfyq-generate.mjs`, 18 s): the pill appears with the
+  farm's status; on, a message lists the models (no request to the chat model); "2" gives the guide (the model's tip,
+  the inputs in order, the settings' defaults, the warning that the next message books a real job); a prompt without
+  the picture is told what is missing and books nothing; a picture pasted into the message box and the prompt upload
+  the picture to the chosen machine and book the job (`params.image` = ComfyQ's file name, `params.prompt` = the
+  text); the reply says the place in the queue, then running, then done, and shows the picture from the chat's own
+  store; "list", "1", a prompt, "cancel": cancelled; off again, a message goes to the chat model.
+- **Bug 1, found by the scenario:** a Generate reply is a `local` row, which the view draws as a plain note: the list
+  and the guide showed their markdown as text (`**`, `\-`). Now the controller marks it `markdown: true` and
+  `render/thread-view.mjs` draws such a row as a body (still `local`: never history, never continued or regenerated).
+- **Bug 2, found by the scenario:** a picture pasted with Generate on was refused when the chat's own model does not
+  see pictures (the stand-in's default model is blind), with a sentence telling the person to change the chat model.
+  The picture is for ComfyQ: `app/pictures.mjs` takes it while Generate is on. Sent later to a blind chat model
+  (Generate off), the request still carries a placeholder (`fitPictures`, unchanged).
+- **Each fix reverted alone makes the scenario fail** (the list never shows; the picture never reaches the box).
+- **Checked:** the scenario passes (two runs); the chat suite **2,106** passed, its lint 0 violations (306 files);
+  the whole harness: below when it ends. Docs: COMFYQ_PLAN steps 2 and 3, `client.md` (Generate described, it was
+  missing), `status.md`.
+
 ## 2026-12-21 (13:53–14:17) — By day: ComfyQ step 3 hardened; the Hub's Nano pack checked and switched to from the panel
 
 - **ComfyQ, after the advisor's review:** the hand-written Socket.IO run against the **real `socket.io` library** from

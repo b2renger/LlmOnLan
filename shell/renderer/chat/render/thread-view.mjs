@@ -450,14 +450,17 @@ export function createThreadView(app, el) {
     // makes `.chat-msg-parts` the user surface (P3 hangs image/doc chips there), so painting
     // `content` into `.chat-body` as well showed every user message TWICE.
     const paintedParts = msg.role === 'user' && row.parts.childNodes.length > 0;
-    const bodyText = (msg.status === 'local' || paintedParts) ? '' : (msg.content || '');
+    // A 'local' message marked `markdown` (Generate's replies, app/comfyq.mjs: a list, a guide, a job's state) is the
+    // client's own text too, never history, but written as markdown: it is drawn as a body, not as a plain note.
+    const mdLocal = msg.status === 'local' && msg.markdown === true;
+    const bodyText = ((msg.status === 'local' && !mdLocal) || paintedParts) ? '' : (msg.content || '');
     renderBody(row, bodyText, msg);
     row.body.classList.toggle('hidden', paintedParts);
 
     // note
     const noteKey = NOTE_FOR[msg.status];
     let note = '';
-    if (msg.status === 'local') note = msg.content || '';
+    if (msg.status === 'local') note = mdLocal ? '' : (msg.content || '');
     // 'waiting' is the seat-wait row (P2-U1): §3.5 lists it among the notes, and its text is the
     // FARM's sentence, so it comes from msg.error.message exactly like an error's — but with no
     // generic fallback, because a waiting row without a message has nothing to say yet.
@@ -758,7 +761,7 @@ export function createThreadView(app, el) {
             raf = 0;
           }
           const finalMsg = m || row.msg || msg;
-          const finalText = finalMsg.status === 'local' ? '' : (finalMsg.content || '');
+          const finalText = finalMsg.status === 'local' && finalMsg.markdown !== true ? '' : (finalMsg.content || '');
           // One last parseBlocks compare (§3.8). The parser only ever moves forward; if the
           // controller replaced the content wholesale (an error path), fall back to a full render.
           try {

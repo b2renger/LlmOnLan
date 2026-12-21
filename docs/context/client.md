@@ -57,7 +57,14 @@
   which dsh keeps in `DSH_HOME/attachments/v1/objects/` and resends with each request of that session
   (`pruneAttachments` removes them at 30 days, beside `pruneSessions`). Only when the farm says the model sees pictures
   (`pictureVerdict`); otherwise a notice names the model behind the alias (`modelLabel`, *assistant: Qwen3.6 35B-A3B
-  · NVFP4*), and says apart "does not see" from "the farm does not say". **Shift + drop, Add to project's code, or the
+  · NVFP4*), and says apart "does not see" from "the farm does not say"; with **Generate** on, a picture is taken
+  whatever the chat's model sees (it is for a ComfyQ model). **Generate** (COMFYQ_PLAN steps 2 and 3, on `main`
+  2026-12-21, `app/comfyq.mjs`): a pill beside Send when the farm counts ComfyQ models open (`/lol/self` `comfyq`); on,
+  a message is answered by the app from ComfyQ's data through the farm (`net/comfyq.mjs`, `/lol/comfyq*`), not by the
+  chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
+  number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
+  the reply follows it (the place in the queue, the progress, the result kept as the reply's parts); "list", "cancel".
+  Walked by the harness scenario `k44-comfyq-generate`. **Shift + drop, Add to project's code, or the
   chip's menu** put it in the project's `refs/` with the sentence naming it (`projects/handover.mjs`, PICTURE_TO_PAGE
   step 2, in v0.2.23, where every paste and drop went until 2026-12-08); an SVG goes to `refs/` in a project chat with or
   without Shift. `dragover` answers `copy` (Chromium starts an external drag at `copy`, Shift or not: a Shift-drag from
