@@ -49,9 +49,13 @@ head = c.execute('select version_num from alembic_version').fetchone()[0]
 src = lambda rev: open(os.path.join(versions, [n for n in os.listdir(versions) if n.startswith(rev + '_')][0]), encoding='utf-8').read()
 down_of = lambda rev: re.search(r'^down_revision[^=]*=[^0-9a-f]*([0-9a-f]{6,})', src(rev), re.M).group(1)
 # Back to before the newest migration that adds a table, a column or an index without looking first: run again, it fails
-# on what it already made, as after a kill inside it. A data-only one (0.14.0's newest, "hash api keys") just runs again.
+# on what it already made, as after a kill inside it. A data-only one (0.14.0's newest, "hash api keys") just runs again,
+# and so does one that looks first (0.14.3's newest, which ask get_table_names: the check timed out on 2026-12-21). Only
+# upgrade() is read: a downgrade() that makes a table back is no sign (0.14.3's resource_pin).
+up = lambda rev: (re.search(r'^def upgrade\(.*?(?=^def |\Z)', src(rev), re.M | re.S) or re.search(r'\A', '')).group(0)
+blind = lambda u: re.search(r'^    op\.(create_table|add_column|create_index)\(', u, re.M) and not re.search(r'inspect\(|get_table_names|get_columns|get_indexes|has_table|has_column|if_not_exists', u)
 rev = head
-while not re.search(r'^    op\.(create_table|add_column|create_index)\(', src(rev), re.M): rev = down_of(rev)
+while not blind(up(rev)): rev = down_of(rev)
 down = down_of(rev)
 c.execute('update alembic_version set version_num = ?', (down,)); c.commit(); c.close()
 print(head + ' -> ' + down)
@@ -325,6 +329,25 @@ async function main() {
             const tok = await owuiSignIn(owuiUrl);
             if (!tok) throw new Error('Open WebUI: its sign-in with no password gave no token in 20 s');
             const auth = { authorization: `Bearer ${tok}` };
+            // OWUI_COOKIE_PLAN: the client shows Open WebUI once its page is signed in (a token up to 0.14.1, a cookie
+            // from 0.14.2: on 0.14.3 it waited minutes), and the page's settings writes land: the date line, read back in
+            // the one user's settings (WEBUI_AUTH=false: the script's sign-in is that user). And review M4: the port is
+            // the one drawn for this install and kept in its settings.
+            try {
+                await until('Open WebUI shown (its page signed in)', `(() => { const w = document.querySelector('webview'); return !!(w && !w.classList.contains('hidden')); })()`, 120000);
+                result.owuiShownS = Number(sec());
+            } catch (e) { result.errors.push(String(e.message || e)); }
+            let ui = null;
+            for (let i = 0; i < 30 && !(ui && ui.lolDateLineSeeded); i++) {
+                const got = await fetch(`${owuiUrl}/api/v1/users/user/settings`, { headers: auth }).then((r) => r.json()).catch(() => null);
+                ui = (got && got.ui) || null;
+                if (!(ui && ui.lolDateLineSeeded)) await sleep(1000);
+            }
+            if (!(ui && ui.lolDateLineSeeded && /^Today is /.test(ui.system || ''))) result.errors.push(`Open WebUI's page did not write the date line: ${JSON.stringify(ui).slice(0, 160)}`);
+            const owuiPort = Number(new URL(owuiUrl).port);
+            const keptPort = (() => { try { return JSON.parse(fs.readFileSync(path.join(ud, 'shell-settings.json'), 'utf8')).owuiPort; } catch { return null; } })();
+            if (!(owuiPort >= 20000 && owuiPort < 32000 && keptPort === owuiPort)) result.errors.push(`Open WebUI's port ${owuiPort} is not the one drawn and kept for this install (${keptPort})`);
+            log(`Open WebUI shown at ${result.owuiShownS} s; its page wrote the date line (${JSON.stringify(ui && ui.system)}); port ${owuiPort}, kept ${keptPort}`);
             const models = await (await fetch(`${owuiUrl}/api/models`, { headers: auth })).json();
             result.owuiModels = (models.data || models || []).map((m) => m.id);
             const owuiAsk = async (content, files) => {

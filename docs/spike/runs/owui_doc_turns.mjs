@@ -2,11 +2,15 @@
 // to the first word of each. Run once with Open WebUI started RAG_SYSTEM_CONTEXT=false, once =true.
 //   node owui_doc_turns.mjs <owui base, e.g. http://127.0.0.1:8197> <model> <label> <document .txt> <answers .json>
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 const [base, model, label, docPath, answersPath] = process.argv.slice(2);
 const answers = JSON.parse(readFileSync(answersPath, 'utf8'));   // [{id, code}] three pupils, early / middle / late
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const tok = (await (await fetch(`${base}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: '', password: '' }) })).json()).token;
+// A script's sign-in, not a browser's: Open WebUI 0.14.2+ refuses Node's fetch here (its Sec-Fetch-* headers), 403
+// (shell/test/owui-signin.js, OWUI_COOKIE_PLAN).
+const { owuiSignIn } = createRequire(import.meta.url)('../../../shell/test/owui-signin.js');
+const tok = await owuiSignIn(base);
 const H = { authorization: `Bearer ${tok}` };
 const fd = new FormData();
 fd.append('file', new Blob([readFileSync(docPath)], { type: 'text/plain' }), 'lockers.txt');
