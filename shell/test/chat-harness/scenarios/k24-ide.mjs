@@ -925,7 +925,11 @@ export default [
                 await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-more-wrap') ? null : true));
                 counts.push(await h.eval(() => /** @type {any} */ (window).__pointerdownLive.size));
             }
-            h.eq(counts[2], counts[0], `the document's pointerdown listeners after each close: ${counts.join(', ')}`);
+            // The second and third closes are compared, not the first: one listener of another module's reaches the
+            // document whenever that module first runs, before the first close, after it, or not at all (five runs
+            // alone on 2026-12-21: 0, 1, 1 twice, 1, 1, 1 twice, 0, 0, 0 once; the first close as the yardstick failed
+            // two of them). The panel's own leak grew at EVERY close (3, 5, 7 before the fix), which this still catches.
+            h.eq(counts[2], counts[1], `the document's pointerdown listeners after each close: ${counts.join(', ')}`);
             h.note(`after each close: ${counts.join(', ')}`);
         },
     },

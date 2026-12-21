@@ -576,7 +576,8 @@ async function main() {
                 try { execFileSync('taskkill', ['/PID', String(victim), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
                 try { cdp.close(); } catch { /* killed */ }
                 for (let i = 0; i < 120 && mainPid(); i++) await sleep(250);
-                const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true });
+                const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true, detached: KEEP });
+                if (KEEP) again.unref();   // --keep: this one too must outlive the script (2026-12-21: the client a passed check left died with it)
                 kids.push(again);
                 again.on('error', onSpawnError);
                 relaunched = again.pid;
@@ -703,7 +704,8 @@ async function main() {
             const broke = execFileSync(path.join(SIDECAR, 'python', 'python.exe'), ['-I', path.join(root, 'break-db.py'),
                 path.join(owuiData, 'webui.db'), path.join(owuiData, `webui.db.before-owui-${v}`),
                 path.join(SIDECAR, 'python', 'Lib', 'site-packages', 'open_webui', 'migrations', 'versions')]).toString().trim();
-            const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true });
+            const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true, detached: KEEP });
+            if (KEEP) again.unref();   // --keep: this one too must outlive the script (2026-12-21: the client a passed check left died with it)
             kids.push(again);
             again.on('error', onSpawnError);
             relaunched = again.pid;

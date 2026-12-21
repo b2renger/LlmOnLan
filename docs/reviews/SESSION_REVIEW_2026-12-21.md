@@ -98,8 +98,12 @@ with a Python traceback would say).
 *Proof.* The probes are this session's (`env-probe.js`, the scratch folder): with the two stray variables, *the
 models Open WebUI lists: `model-of-the-stray`*, the farm asked nothing, `webui.db` absent from the data folder and
 958,464 bytes at the stray address; the control without them: the farm asked, the database in the data folder.
-`PYTHONHOME` and the user folder: the bundle's `python.exe` run directly. **Not run through the client itself**: the
-client's part is read in `sidecar.ts` (the spread of `process.env`) and `configBridge.ts` (none of these names set).
+`PYTHONHOME` and the user folder: the bundle's `python.exe` run directly. **Then through the client itself**
+(03:00–03:03, the release check on the packed test build 0.2.30+n39.2, the variables set around it): with
+`DATABASE_URL` and the plural pair it **failed** (*no webui.db 60 s into the first start*), the database was at the
+stray address (958,464 bytes) and the stray server was asked for its models twice, with the stray key; with
+`PYTHONHOME` it failed the same way, Open WebUI's own log saying *Fatal Python error … No module named
+'encodings'*.
 
 *Fix proposed.* Two steps. Now, small: drop Python's own (`PYTHONHOME`, `PYTHONPATH`, `PYTHONSTARTUP`,
 `PYTHONUSERBASE`), set `PYTHONNOUSERSITE=1`, and drop the three Open WebUI names measured, in one tested function.
@@ -196,8 +200,10 @@ wording: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; no
 
 **Also seen** (no finding of its own): HUMAN_TESTS T14 part B still said *no session can reach the Spark yet, so
 this part is yours*, above the line that says a session did it on both Sparks on 2026-12-18: corrected. The release
-check's `--keep` did not hold tonight: the client it leaves died with the script each of three times, though it is
-started detached; relaunched by hand with the same seal. Not understood; a harness matter, filed.
+check's `--keep` did not hold tonight: the client it leaves died with the script each of three times. Found by
+reading: the first client is started detached, the two the check starts again after its kill and its repair are
+not (`run.js:579`, `:707`), so `--keep` held only for a check that stopped early (2026-12-20's did). Both now
+detach under `--keep` (the test script, this session).
 
 ## Questions for the owner
 
@@ -253,7 +259,7 @@ started detached; relaunched by hand with the same seal. Not understood; a harne
 ## Not checked
 
 - The Mac and Linux clients, and `e2e.js`.
-- M3 through the client itself (the sidecar and the code only); M4 in a browser; M5 on llama.cpp.
+- M4 in a browser; M5 on llama.cpp.
 - The farm panel's page by eye (its API only), the Farm app's wizard, the Computer's lessons (not this rotation).
 - Whether a laptop of a past class failed for M3's reason.
 
