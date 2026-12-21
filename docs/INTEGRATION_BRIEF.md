@@ -21,8 +21,8 @@
 > PyInstaller packaging (never built: a standalone CPython, downloaded on first run). Also out of date, checked against
 > the code on 2026-12-04: §1's table (its pin is 0.10.1's; and there is no `python -m open_webui`, so
 > `sidecar/launcher.py` drives Open WebUI's Typer app), `WEBUI_AUTH` (always `false`, not optional), and §5's ports and
-> spawn (LiteLLM runs on the farm, never beside the client; Open WebUI takes 8080 when it is free, else a port the system gives, `sidecar.ts`
-> `findFreePort`; the sidecar is downloaded into `<userData>/sidecar`, not shipped in the installer).
+> spawn (LiteLLM runs on the farm, never beside the client; Open WebUI takes a port drawn at random once per install and kept, 20000–31999, since
+> 2026-12-21 (8080 before; review M4), else a port the system gives, `sidecar.ts` `owuiPortOf` and `findFreePort`; the sidecar is downloaded into `<userData>/sidecar`, not shipped in the installer).
 
 **Project:** Electron client that bundles a pinned, UNMODIFIED Open WebUI and connects it to a LAN LiteLLM + Ollama farm.
 **Brief date basis:** mid-2026 verified findings. Every "exact value" below carries a confidence + source note. Treat anything tagged **medium** or flagged in §7 as guidance to re-verify on the rig.

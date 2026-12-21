@@ -158,13 +158,29 @@ test('the function extractor reads a CRLF copy of app.js as the LF one', () => {
     assert.equal(functionIn(APP_JS.replace(/\r?\n/g, '\r\n'), name), appFunction(name));
 });
 
-function fakeOwui(version, ui, { token = 't', readFails = false, readNotJson = false, writeOk = true, slow = false } = {}) {
+// The page's sign-in, as app.js runs it (OWUI_COOKIE_PLAN): the headers' text and the probe, verbatim.
+function appSignIn() {
+    const a = APP_JS.indexOf('const OWUI_AUTH_HEADERS_JS = ');
+    const b = APP_JS.indexOf('const probeOwuiAuth = ');
+    const c = APP_JS.indexOf('\n', APP_JS.indexOf('})()`);', b));
+    assert.ok(a > 0 && b > a && c > b, 'the sign-in text moved: update the extraction anchors');
+    return `${APP_JS.slice(a, APP_JS.indexOf('\n', a))}\n${APP_JS.slice(b, c)}\n`;
+}
+
+// A fake Open WebUI page. Its sign-in: `token` in localStorage (up to 0.14.1) and/or a `cookie` the page's fetch sends
+// by itself (0.14.0 sets one too; 0.14.2 and later keep the sign-in there only). A request with a token is answered when
+// it is the page's valid token; one with no header when the cookie is there; anything else gets 401.
+function fakeOwui(version, ui, { token = 't', tokenValid = true, cookie = false, readFails = false, readNotJson = false, writeOk = true, slow = false } = {}) {
     const clone = (o) => JSON.parse(JSON.stringify(o));
-    const owui = { ui: clone(ui), writes: 0, onRead: null };
+    const owui = { ui: clone(ui), writes: 0, onRead: null, cookie, sent: [] };
     const fetch = async (url, opts = {}) => {
+        const auth = (opts.headers || {}).authorization;
+        owui.sent.push(auth || null);
+        const signedIn = auth ? auth === `Bearer ${token}` && tokenValid : owui.cookie;
         if (url === '/api/v1/users/user/settings' && !opts.method && owui.onRead) owui.onRead();
         if (slow) await new Promise(setImmediate);
-        if (url === '/api/v1/auths/' && !opts.method) return { ok: true };
+        if (url === '/api/v1/auths/' && !opts.method) return { ok: signedIn, status: signedIn ? 200 : 401 };
+        if (!signedIn) return { ok: false, status: 401, json: async () => ({ detail: 'Not authenticated' }) };
         if (url === '/api/v1/users/user/settings' && !opts.method) {
             if (readFails) return { ok: false, json: async () => ({ detail: 'Unauthorized' }) };
             if (readNotJson) return { ok: true, json: async () => { throw new SyntaxError("Unexpected token '<'"); } };
@@ -180,9 +196,13 @@ function fakeOwui(version, ui, { token = 't', readFails = false, readNotJson = f
         }
         throw new Error(`unexpected request ${opts.method || 'GET'} ${url}`);
     };
-    const window = { localStorage: token ? { token } : {} };
-    owui.page = { executeJavaScript: (code) => new Function('window', 'fetch', `return ${code}`)(window, fetch) };
-    const extract = (name) => new Function('els', `const onOwui = () => true; ${appFunction(name)}; return ${name};`)({ webview: owui.page });
+    const storage = token ? { token } : {};
+    Object.defineProperty(storage, 'removeItem', { value: (k) => { delete storage[k]; } });
+    const window = { localStorage: storage };
+    owui.storage = storage;
+    // An expression's value, as executeJavaScript gives; a statement (the token's removal) just runs.
+    owui.page = { executeJavaScript: async (code) => new Function('window', 'fetch', /^\s*\(/.test(code) ? `return ${code}` : code)(window, fetch) };
+    const extract = (name) => new Function('els', `const onOwui = () => true; ${appSignIn()} ${appFunction(name)}; return ${name};`)({ webview: owui.page });
     owui.run = extract('unseedWebSearch');
     owui.seedDate = extract('seedDateLine');
     owui.seedBlender = extract('seedBlenderToolServer');
@@ -234,10 +254,12 @@ for (const version of ['0.11', '0.10']) {
     });
 }
 
-test('web search: no token, a failed read or a refused write changes nothing and reloads nothing', async () => {
+test('web search: not signed in, a failed read or a refused write changes nothing and reloads nothing', async () => {
     const seeded = { webSearch: 'always', lolWebSearchSeeded: true, theme: 'dark' };
+    // No token and no cookie: since 0.14.2 a missing token is normal (OWUI_COOKIE_PLAN), so the read is sent and Open
+    // WebUI refuses it; like a failed read, nothing is written.
     const noToken = fakeOwui('0.10', seeded, { token: null });
-    assert.equal(await noToken.run(), 'na');
+    assert.equal(await noToken.run(), 'already');
     // A failed read must not write: on 0.10 our `ui` would replace the person's whole settings.
     const readFails = fakeOwui('0.10', seeded, { readFails: true });
     assert.equal(await readFails.run(), 'already');
@@ -335,7 +357,7 @@ function fakeShell(owui, { blender = { url: 'http://127.0.0.1:8000', apiKey: 'k'
     const els = { webview: { ...owui.page, reload: () => { sh.reloads++; } } };
     const window = { lol: { getBlenderConnection: async () => (typeof blender === 'function' ? blender() : blender), ...(state ? { getBlenderState: async () => state } : {}) } };
     const scope = new Function('els', 'window', 'renderSidecar', ...Object.keys(fakes),
-        `const onOwui = () => true;\n${APP_JS.slice(stateStart, stateEnd)}\n${names.map(appFunction).join('\n')}\nreturn { ensureAuthenticated, maybeSeedBlender };`);
+        `const onOwui = () => true;\n${appSignIn()}${APP_JS.slice(stateStart, stateEnd)}\n${names.map(appFunction).join('\n')}\nreturn { ensureAuthenticated, maybeSeedBlender };`);
     return Object.assign(sh, scope(els, window, () => { sh.renders++; }, ...Object.values(fakes)));
 }
 
@@ -437,6 +459,56 @@ test('Blender tools on: a write that lands while Open WebUI restarts is tried ag
     owui.down = false;
     await sh.ensureAuthenticated();               // the restarted page's load (same port: a reload, still signed in)
     assert.deepEqual(owui.ui.tools, ['server:lol-blender'], 'selected at the next load');
+});
+
+// OWUI_COOKIE_PLAN (the owner's yes of 2026-12-21): Open WebUI 0.14.2 and later keep the sign-in in a cookie only.
+test('the page\'s sign-in headers: the token when there is one, else none (the cookie goes by itself)', () => {
+    const line = appSignIn().split('\n')[0];
+    const headers = (storage) => new Function('window', `${line}\nconst text = OWUI_AUTH_HEADERS_JS; return eval(text + '; H');`)({ localStorage: storage });
+    // OWUI_AUTH_HEADERS_JS is text run in Open WebUI's page: evaluate it there, with and without a token.
+    assert.deepEqual(headers({ token: 'abc' }), { authorization: 'Bearer abc' }, 'up to 0.14.1: the token');
+    assert.deepEqual(headers({}), {}, '0.14.2 and later: no header, the cookie is sent by the page itself');
+    assert.deepEqual(headers(undefined), {}, 'no localStorage at all: no header');
+});
+
+for (const version of ['0.11', '0.10']) {
+    test(`a page signed in by its cookie only (OWUI ${version} shape, as 0.14.2+): the three writes run, with no header`, async () => {
+        const owui = fakeOwui(version, { webSearch: 'always', lolWebSearchSeeded: true, theme: 'dark' }, { token: null, cookie: true });
+        assert.equal(await owui.run(), 'set', 'web search undone');
+        assert.equal(await owui.seedDate(), 'set', 'the date line written');
+        assert.equal(await owui.seedBlender(), 'set', 'the Blender tools selected');
+        assert.equal(owui.ui.webSearch ?? null, null);
+        assert.equal(owui.ui.system, DATE_LINE);
+        assert.deepEqual(owui.ui.tools, ['server:lol-blender']);
+        assert.equal(owui.ui.theme, 'dark');
+        assert.ok(owui.sent.length >= 6 && owui.sent.every((h) => h === null), 'no authorization header was sent');
+    });
+}
+
+test('the sign-in on 0.14.2+: a page signed in by its cookie is shown at its first load, with no reload', async () => {
+    const owui = fakeOwui('0.11', { lolWebSearchSeeded: true, lolWebSearchUnseeded: true, lolDateLineSeeded: true, system: 'x' }, { token: null, cookie: true });
+    const sh = fakeShell(owui, { blender: null });
+    await sh.ensureAuthenticated();
+    assert.deepEqual([sh.reloads, sh.renders], [0, 1], 'shown at once (it waited minutes for a token that never comes)');
+});
+
+test('the sign-in not there yet: the client asks again from its own page, then reloads once it lands; a refused token is dropped', async () => {
+    const owui = fakeOwui('0.11', { lolWebSearchSeeded: true, lolWebSearchUnseeded: true, lolDateLineSeeded: true, system: 'x' }, { token: null, cookie: false });
+    const sh = fakeShell(owui, { blender: null });
+    const asked = () => owui.sent.length;
+    setTimeout(() => { owui.cookie = true; }, 600); // the page's automatic sign-in lands after a few of the client's asks
+    const t0 = Date.now();
+    await sh.ensureAuthenticated();
+    assert.ok(Date.now() - t0 < 3000, 'it stopped waiting when the sign-in landed, not after 20 s');
+    assert.ok(asked() >= 3, `asked again while waiting (${asked()} requests)`);
+    assert.deepEqual([sh.reloads, sh.renders], [1, 0], 'one reload, so Open WebUI boots signed in');
+    await sh.ensureAuthenticated(); // the reload's load
+    assert.deepEqual([sh.reloads, sh.renders], [1, 1], 'then shown');
+    // A token Open WebUI refuses (an older secret, a reset database): dropped, and the page reloaded to sign in again.
+    const stale = fakeOwui('0.11', {}, { token: 'old', tokenValid: false });
+    const sh2 = fakeShell(stale, { blender: null });
+    await sh2.ensureAuthenticated();
+    assert.deepEqual([stale.storage.token, sh2.reloads, sh2.renders], [undefined, 1, 0], 'the token removed, one reload');
 });
 
 test('Blender tools: a read that fails or is not JSON writes nothing', async () => {

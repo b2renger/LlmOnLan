@@ -81,6 +81,7 @@ const t0 = Date.now();
 const sec = () => ((Date.now() - t0) / 1000).toFixed(1);
 const log = (m) => console.log(`[${sec()}s] ${m}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { owuiSignIn } = require('../owui-signin.js');
 
 // HUMAN_TESTS archive I2: a client on a farm with document search never fetches MiniLM, Open WebUI's own embedding
 // model, into the machine's Hugging Face cache (where the client leaves it: configBridge.ts hfHubDir).
@@ -321,14 +322,7 @@ async function main() {
         // and a PDF it hands to the farm's document reader (when the farm in use offers one), then a question about it.
         if (!owuiUrl) result.errors.push(`Open WebUI: no address in the shell's state ${JSON.stringify(sc).slice(0, 120)}`);
         else {
-            // Its page signs in at the same moment on a first start, both making the one user: the loser gets a 503 (seen
-            // 2026-12-05). A few tries, then a plain error.
-            let tok = null;
-            for (let i = 0; i < 20 && !tok; i++) {
-                const r = await fetch(`${owuiUrl}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) });
-                tok = r.ok ? (await r.json()).token : null;
-                if (!tok) await sleep(1000);
-            }
+            const tok = await owuiSignIn(owuiUrl);
             if (!tok) throw new Error('Open WebUI: its sign-in with no password gave no token in 20 s');
             const auth = { authorization: `Bearer ${tok}` };
             const models = await (await fetch(`${owuiUrl}/api/models`, { headers: auth })).json();
@@ -521,12 +515,7 @@ async function main() {
             const urlD = readyD4 ? (readyD4.url || `http://127.0.0.1:${readyD4.port}`) : null;
             let chatD = 'no Open WebUI';
             if (urlD) {
-                let tokD = null;
-                for (let i = 0; i < 20 && !tokD; i++) {
-                    const r = await fetch(`${urlD}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) }).catch(() => null);
-                    tokD = r && r.ok ? (await r.json()).token : null;
-                    if (!tokD) await sleep(1000);
-                }
+                const tokD = await owuiSignIn(urlD);
                 const authD = { authorization: `Bearer ${tokD}` };
                 const mD = await (await fetch(`${urlD}/api/models`, { headers: authD })).json().catch(() => ({}));
                 const firstModel = ((mD.data || mD || [])[0] || {}).id;
@@ -605,14 +594,7 @@ async function main() {
             // Archive I1 (★): a folder on MiniLM with a knowledge base meets a farm with document search. Told once, it
             // takes the farm's model; Open WebUI's Reindex (its button's own route) embeds the base again; an English
             // search then finds the French passage (the vectors queried, not a chat that may read the file whole).
-            const signin = async (url) => {
-                for (let i = 0; i < 20; i++) {
-                    const r = await fetch(`${url}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) }).catch(() => null);
-                    if (r && r.ok) return (await r.json()).token;
-                    await sleep(1000);
-                }
-                return null;
-            };
+            const signin = owuiSignIn;
             const json = { 'content-type': 'application/json' };
             const sA = await ev('window.lol.getSidecarState()');
             const urlA = sA.url || `http://127.0.0.1:${sA.port}`;
@@ -656,12 +638,7 @@ async function main() {
             const chosen3 = await ev(`window.lol.selectFarm(${JSON.stringify(snap3.id)})`);
             const s3 = await until('Open WebUI ready on the farm without document search', `window.lol.getSidecarState().then((s) => (s && s.status === 'ready' && String(s.endpoint || '').includes(':${snap3.proxyPort}/') ? s : null))`, 240000);
             const url3 = s3.url || (s3.port ? `http://127.0.0.1:${s3.port}` : null);
-            let tok3 = null;
-            for (let i = 0; i < 20 && !tok3; i++) {
-                const r = await fetch(`${url3}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: '' }) }).catch(() => null);
-                tok3 = r && r.ok ? (await r.json()).token : null;
-                if (!tok3) await sleep(1000);
-            }
+            const tok3 = await owuiSignIn(url3);
             const auth3 = { authorization: `Bearer ${tok3}` };
             const fd3 = new FormData();
             fd3.append('file', new Blob([textPdf('The library opens at nine.')], { type: 'application/pdf' }), 'library.pdf');

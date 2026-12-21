@@ -2413,6 +2413,25 @@ export default (test) => {
     assert.ok(/PYTHONNOUSERSITE: '1'/.test(env), 'the bundle\'s own packages only');
   });
 
+  test('Open WebUI\'s port: chosen at random once per install and kept (review 2026-12-21 M4), never the fixed 8080', () => {
+    const { owuiPortOf, OWUI_PORT_MIN, OWUI_PORT_MAX } = require(path.join(BUILD, 'sidecar.js'));
+    assert.equal(owuiPortOf(null, () => 0), OWUI_PORT_MIN, 'none saved: the lowest of the range for the lowest draw');
+    assert.equal(owuiPortOf(null, () => 0.999999), OWUI_PORT_MAX - 1, 'and the highest for the highest');
+    assert.ok(OWUI_PORT_MIN > 8080 && OWUI_PORT_MAX <= 32768, 'above the fixed ports, below every system\'s temporary ones');
+    assert.equal(owuiPortOf(24817, () => 0), 24817, 'a saved port is kept: the page\'s address does not move');
+    for (const bad of [8080, 19999, 32000, 24817.5, '24817', -1, undefined]) {
+      const p = owuiPortOf(bad, () => 0.5);
+      assert.equal(p, OWUI_PORT_MIN + (OWUI_PORT_MAX - OWUI_PORT_MIN) / 2, `${String(bad)}: replaced by a draw`);
+    }
+    const draws = new Set(Array.from({ length: 50 }, () => owuiPortOf(null)));
+    assert.ok(draws.size > 40, 'Math.random by default: two installs rarely share a port');
+    // start() asks for the saved port (saved once), and Open WebUI's CORS follows the port it got.
+    const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'sidecar.ts'), 'utf8');
+    assert.ok(/const want = owuiPortOf\(saved\);\s*if \(want !== saved\) updateSettings\(\{ owuiPort: want \}\);\s*this\.port = await findFreePort\(want\);/.test(src), 'start() keeps the drawn port in the settings');
+    assert.ok(!/findFreePort\(8080\)/.test(src), 'no fixed port left');
+    assert.ok(/CORS_ALLOW_ORIGIN: `\$\{url\};http:\/\/localhost:\$\{this\.port\}`/.test(src), 'the CORS rule names the port it got');
+  });
+
   test('OWUI\'s one-way migration: the chats are copied once before a new Open WebUI version first starts on a folder', () => {
     const { keepDbBeforeEngine } = require(path.join(BUILD, 'sidecar.js'));
     const d = tempDir('keepdb');

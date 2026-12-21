@@ -574,14 +574,18 @@ let blenderSeeded = false;   // register the Blender tool server with OWUI at mo
 const onOwui = () => {
   try { return new URL(els.webview.getURL()).origin === new URL(sidecarState.url).origin; } catch { return false; }
 };
+// The page's sign-in, for the calls below (OWUI_COOKIE_PLAN, the owner's yes of 2026-12-21): Open WebUI up to 0.14.1
+// keeps it in localStorage.token, and 0.14.2 and later in an HTTP-only cookie only, which a same-origin fetch sends by
+// itself. So the token is sent when there is one, else no header: both versions answer (measured on 0.14.0 and 0.14.3).
+// Text run inside Open WebUI's page (executeJavaScript); it declares `t` (the token or nothing) and `H` (the headers).
+const OWUI_AUTH_HEADERS_JS = "const t = window.localStorage && window.localStorage.token; const H = t ? { authorization: 'Bearer ' + t } : {};";
 
 async function unseedWebSearch() {
   if (!onOwui()) return 'na';
   try {
     return await els.webview.executeJavaScript(`(async () => {
       try {
-        const t = window.localStorage && window.localStorage.token; if (!t) return 'na';
-        const H = { authorization: 'Bearer ' + t };
+        ${OWUI_AUTH_HEADERS_JS}
         const cur = await (await fetch('/api/v1/users/user/settings', { headers: H })).json().catch(() => null);
         const ui = (cur && cur.ui) || {};
         if (!ui.lolWebSearchSeeded || ui.lolWebSearchUnseeded) return 'already';
@@ -614,8 +618,7 @@ async function seedDateLine() {
   try {
     return await els.webview.executeJavaScript(`(async () => {
       try {
-        const t = window.localStorage && window.localStorage.token; if (!t) return 'na';
-        const H = { authorization: 'Bearer ' + t };
+        ${OWUI_AUTH_HEADERS_JS}
         const got = await fetch('/api/v1/users/user/settings', { headers: H });
         if (!got.ok) return 'na';
         const cur = await got.json();
@@ -645,8 +648,7 @@ async function seedBlenderToolServer(on = true) {
   try {
     return await els.webview.executeJavaScript(`(async () => {
       try {
-        const t = window.localStorage && window.localStorage.token; if (!t) return 'na';
-        const H = { authorization: 'Bearer ' + t };
+        ${OWUI_AUTH_HEADERS_JS}
         const ID = 'lol-blender', SEL = 'server:' + ID, ON = ${on ? 'true' : 'false'};
         const got = await fetch('/api/v1/users/user/settings', { headers: H });
         if (!got.ok) return 'na';
@@ -719,18 +721,21 @@ async function maybeSeedBlender() {
   return false;
 }
 
+// Is Open WebUI's page signed in? 'valid' | 'invalid' (a token it refuses) | 'none' (not yet: no token and no cookie it
+// takes) | 'pending' (no answer). One request, whatever holds the sign-in (OWUI_AUTH_HEADERS_JS).
+const probeOwuiAuth = () => els.webview.executeJavaScript(`(async () => {
+  ${OWUI_AUTH_HEADERS_JS}
+  try { const r = await fetch('/api/v1/auths/', { headers: H });
+        return r.ok ? 'valid' : (t ? 'invalid' : 'none'); }
+  catch { return 'pending'; }
+})()`);
+
 async function ensureAuthenticated() {
   if (!onOwui()) return;
   try {
     // 'valid' → reveal. 'invalid' → drop the stale token so the reload re-runs
-    // auto-login. 'none'/'pending' → wait for the auto-login token, then reload once.
-    const status = await els.webview.executeJavaScript(`(async () => {
-      const t = window.localStorage && window.localStorage.token;
-      if (!t) return 'none';
-      try { const r = await fetch('/api/v1/auths/', { headers: { authorization: 'Bearer ' + t } });
-            return r.ok ? 'valid' : 'invalid'; }
-      catch { return 'pending'; }
-    })()`);
+    // auto-login. 'none'/'pending' → wait for the automatic sign-in, then reload once.
+    const status = await probeOwuiAuth();
     if (status === 'valid') {
       webviewAuthed = true; authReloads = 0;
       // First authed load per session: switch off the web-search default an older client
@@ -758,10 +763,16 @@ async function ensureAuthenticated() {
       try { els.webview.reload(); } catch { /* webview not ready */ }
       return;
     }
-    // Wait (≤20s) for auto-login to persist a token, then reload so OWUI boots authed.
-    await els.webview.executeJavaScript(
-      '(async()=>{for(let i=0;i<80;i++){if(window.localStorage&&window.localStorage.token)return true;await new Promise(r=>setTimeout(r,250));}return false;})()'
-    );
+    // Wait (≤20 s) for the automatic sign-in to land (a token up to 0.14.1, a cookie from 0.14.2), then reload so Open
+    // WebUI boots signed in. The waiting is done here, one request at a time: the hidden page's own timers run slowly
+    // (Chromium), and 80 of them there made a person wait minutes on 0.14.3 (OWUI_COOKIE_PLAN).
+    for (let i = 0; i < 80; i++) {
+      await new Promise((r) => setTimeout(r, 250));
+      if (!onOwui()) return;
+      let s = 'pending';
+      try { s = await probeOwuiAuth(); } catch { /* navigating */ }
+      if (s === 'valid') break;
+    }
     try { els.webview.reload(); } catch { /* webview not ready */ }
   } catch { /* webview navigating / not attached yet */ }
 }

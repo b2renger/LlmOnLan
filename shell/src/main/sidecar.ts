@@ -13,6 +13,7 @@ import { bundledOwuiVersion, resolveSidecarCommand, sidecarExists } from './path
 import { app, net } from 'electron';
 import { adoptEmbedding, buildSidecarEnv, embedAnswers, embeddingBlocked, embeddingContract, envProxy, FarmEmbed, FarmStt, folderContract, hubAnswers, miniLmState, repairMiniLm } from './configBridge';
 import { findFreePort, killTree, waitForHttp } from './util';
+import { loadSettings, updateSettings } from './store';
 import { SidecarState } from './types';
 
 const HOST = '127.0.0.1';
@@ -132,6 +133,18 @@ const ENV_KEEP_WIN = ['SYSTEMROOT', 'WINDIR', 'SYSTEMDRIVE', 'PATHEXT', 'COMSPEC
 const ENV_KEEP_POSIX = ['HOME', 'USER', 'LOGNAME', 'SHELL', 'TMPDIR', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ',
     'XDG_RUNTIME_DIR', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'];
 /** PURE: the variables of `env` Open WebUI starts with: the listed names only (the client's own are laid over them). */
+// Open WebUI's port: one chosen at random per install and kept (review 2026-12-21 M4, the owner's yes of 2026-12-21).
+// Open WebUI has no login (WEBUI_AUTH=false) and its CORS admits its own page only; at a port no web page can guess,
+// a request sent under another site's name has nowhere to go. Below every system's range of temporary ports (Linux's
+// starts at 32768) and above the fixed ones; a port that is busy at a start is replaced for that start only
+// (findFreePort), so the page's address, and what it keeps under it, stays the same from one start to the next.
+export const OWUI_PORT_MIN = 20000;
+export const OWUI_PORT_MAX = 32000; // exclusive
+export function owuiPortOf(saved: unknown, rand: () => number = Math.random): number {
+    if (Number.isInteger(saved) && (saved as number) >= OWUI_PORT_MIN && (saved as number) < OWUI_PORT_MAX) return saved as number;
+    return OWUI_PORT_MIN + Math.floor(rand() * (OWUI_PORT_MAX - OWUI_PORT_MIN));
+}
+
 export function inheritedEnv(env: NodeJS.ProcessEnv, platform: string = process.platform): NodeJS.ProcessEnv {
     const keep = new Set([...ENV_KEEP_ALL, ...(platform === 'win32' ? ENV_KEEP_WIN : ENV_KEEP_POSIX)]);
     const out: NodeJS.ProcessEnv = {};
@@ -243,7 +256,10 @@ export class SidecarSupervisor extends EventEmitter {
         if (this.child) { const old = this.child; this.child = null; await killTree(old.pid); }
         if (myGen !== this.gen) return; // superseded while awaiting the kill
 
-        this.port = await findFreePort(8080);
+        const saved = loadSettings().owuiPort;
+        const want = owuiPortOf(saved);
+        if (want !== saved) updateSettings({ owuiPort: want });
+        this.port = await findFreePort(want);
         if (myGen !== this.gen) return;
         const url = `http://${HOST}:${this.port}`;
         this.migrationBroken = false;

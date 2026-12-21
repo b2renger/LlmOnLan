@@ -33,6 +33,7 @@ const net = require('net');
 const dgram = require('dgram');
 const { spawn, execFileSync, spawnSync } = require('child_process');
 const { removeTree } = require('./remove-tree.js');
+const { signInOnce } = require('../owui-signin.js');
 
 const SHELL = path.join(__dirname, '..', '..');
 const REPO = path.join(SHELL, '..');
@@ -115,8 +116,8 @@ async function signIn(r) {
     if (!ready) return { error: 'no Open WebUI ready' };
     const url = ready.url.replace(/\/+$/, '');
     try {
-        const s = await fetch(`${url}/api/v1/auths/signin`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'admin@localhost', password: 'admin' }) });
-        const token = s.ok ? (await s.json()).token : null;
+        const s = await signInOnce(url);   // a script's sign-in, not a browser's (test/owui-signin.js, OWUI_COOKIE_PLAN)
+        const token = s.token;
         if (!token) return { url, error: `sign-in ${s.status}` };
         const m = await (await fetch(`${url}/api/models`, { headers: { authorization: `Bearer ${token}` } })).json();
         const ids = (m.data || []).map((x) => x.id);
@@ -296,10 +297,8 @@ async function main() {
             spawnSync('powershell.exe', ['-NoProfile', '-Command', fresh.map((pid) => `try { (Get-Process -Id ${pid} -ErrorAction Stop).ProcessorAffinity = 1 } catch {}`).join('; ')]);
         }, 1000);
     }
-    // N clients on one machine race for Open WebUI's preferred port 8080 (findFreePort checks, Open WebUI binds ~10 s
-    // later): held here, each gets its own from the system. A laptop runs one Open WebUI and has no such race.
-    // Taken already (the owner's client's Open WebUI on this computer): then nobody here races for it either.
-    const hold8080 = net.createServer().on('error', (e) => log(`8080 not held (${e.code}): another program has it`)).listen(8080, '127.0.0.1');
+    // Each client's profile draws its own Open WebUI port (sidecar.ts owuiPortOf, since 2026-12-21): the old race for a
+    // shared preferred port (8080, held here before) is gone.
     // 6. The clients: fresh userData (its sidecar/ a junction to the released one) and fresh data folders, started at once.
     const results = [];
     for (let i = 0; i < CLIENTS; i++) {
@@ -432,7 +431,7 @@ async function main() {
     // 9. Stop: the clients (each stops its Open WebUI), the relay, the farms (lol down), the scratch Ollama.
     for (const r of results) { try { r.proc.stdin.write('stop\n'); } catch { /* gone */ } }
     await sleep(15000);
-    clearInterval(relayTimer); relay.close(); hold8080.close(() => {}); office.close(); for (const s of servers) s.close();
+    clearInterval(relayTimer); relay.close(); office.close(); for (const s of servers) s.close();
     for (const f of FARMS.filter((x) => !x.external)) spawnSync(process.execPath, [path.join(f.code, 'bin', 'lol.js'), 'down'], { cwd: f.dir, stdio: 'ignore', env: { ...process.env, ELECTRON_RUN_AS_NODE: '' } });
     for (const c of children) { try { c.kill(); } catch { /* gone */ } }
 

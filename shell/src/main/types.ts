@@ -153,4 +153,7 @@ export interface ShellSettings {
     // The Computer's MCP server's bearer (src/main/mcp.ts), made once per install; Open WebUI gets it in
     // TOOL_SERVER_CONNECTIONS. null until the first launch that serves it.
     mcpToken: string | null;
+    // Open WebUI's port on this computer, chosen at random once per install (sidecar.ts owuiPortOf; review 2026-12-21
+    // M4, the owner's yes of 2026-12-21): a web page cannot know where to send. null until the first start.
+    owuiPort: number | null;
 }
