@@ -5,8 +5,8 @@ on discovering comfyQ machines on the network … a toggle activable in the ui a
 generate with comfyQ. When the user activates the tool and ask to generate, the model should list the models served by
 comfyQ. When the user chooses a model, we should answer with a small text explaining the basics and the prompt guides;
 and tell the user what it needs to provide and in which order. Then the user can attach files and write the prompt to
-start the generation."* Step 1 sends nothing about a person and can be built. **Steps 2 and 3 wait for the owner's
-answers at the end**: one of them is a line of `privacy.md`.
+start the generation."* **Step 1 is built on `main` (2026-12-21), except the panel's field for an added address.**
+**Steps 2 and 3 wait for the owner's answers at the end**: one of them is a line of `privacy.md`.
 
 [ComfyQ](https://github.com/b2renger/ComfyQ) is the owner's own tool: a queue in front of ComfyUI, one server per
 machine, with a library of ready workflows (pictures, video, sound, 3D). It runs on the school's network beside the
@@ -48,12 +48,16 @@ twelve seconds of listening:
      subnets; a direct request does);
    - it keeps the machines in memory (stale after 30 s, dropped after 120 s, ComfyQ's own values), and nothing on disk;
    - the panel lists them: name, open for bookings or not, the models served;
-   - the farm's own status (`/lol/self`) says ComfyQ is on and how many models are served, so a client can show its
-     toggle; a route gives the list to a client.
+   - the farm's own status (`/lol/self`) says ComfyQ is on and how many machines and models are open, so a client
+     can show its toggle. The list itself goes to a client with step 2, when one reads it.
    - **What it sends:** a request with no content to a machine that announced itself or that the operator named.
      Nothing about a person. **What it takes in is not trusted:** any device can send a datagram, so the status is
      read with size limits and a strict shape, and a bad one is dropped (the lesson of review 2026-12-21's first
      finding). One runnable check: a stand-in ComfyQ on loopback, a malformed datagram, a machine going stale.
+   - **Built 2026-12-21** (`farm/src/comfyq.js`, its own process as the message bus; five tests in the farm's suite;
+     run for real from the development computer: four machines listed in 8 s, two open with five models).
+     **Left:** the panel's field for an added address (today `comfyq.hosts` in the config file), and a run inside a
+     real farm at night.
    **M.** Farm.
 2. **The toggle in LOL Vibe, reading only.** With the farm's plugin on, a **Generate** pill in the composer. On, and
    asked to generate, the model lists the models served (title, kind, how long). When the person picks one, the reply

@@ -767,10 +767,10 @@ test('registry: speech to text counts as installed on the CPU too, for the prese
     } finally { Object.assign(sttM, was); }
 });
 
-test('registry: eight farm services, config-gated (websearch+ocr on, tts+classify+stt+svg+bus off, document search automatic)', () => {
+test('registry: nine farm services, config-gated (websearch+ocr on, tts+classify+stt+svg+bus+comfyq off, document search automatic)', () => {
     const c = defaultConfig();
     const svcs = makeServices();
-    assert.deepEqual(svcs.map((s) => s.id), ['websearch', 'tts', 'ocr', 'bus', 'embed', 'classify', 'stt', 'svg']);
+    assert.deepEqual(svcs.map((s) => s.id), ['websearch', 'tts', 'ocr', 'bus', 'comfyq', 'embed', 'classify', 'stt', 'svg']);
     assert.equal(svcs.find((s) => s.id === 'svg').enabled(c), false, 'the SVG tracer off by default (~10 GB of the GPU)');
     assert.equal(c.embed.enabled, 'auto', 'document search: automatic until the boot looks at the GPU');
     assert.equal(svcs.find((s) => s.id === 'embed').enabled(c), false, 'automatic is not on until resolved');
@@ -3642,8 +3642,8 @@ test('classify + stt start AFTER the farm is public, and their installs never bl
     // "Its first download is ahead", whatever this machine downloaded before: an empty llama.cpp folder (a run of
     // vllm-lifecycle.js leaves document search's model in farm/.models, which made this test fail).
     c.llamacpp.binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-nobin-'));
-    assert.deepEqual(svcs.filter((s) => s.desc.late === true).map((s) => s.id), ['bus', 'classify', 'svg'], 'the heavy first start is late, and the quick bus before it');
-    assert.deepEqual(svcs.filter((s) => s.isLate(c)).map((s) => s.id), ['bus', 'embed', 'classify', 'stt', 'svg'], 'document search too while its first download is ahead');
+    assert.deepEqual(svcs.filter((s) => s.desc.late === true).map((s) => s.id), ['bus', 'comfyq', 'classify', 'svg'], 'the heavy first start is late, and the quick bus and ComfyQ\'s listener before it');
+    assert.deepEqual(svcs.filter((s) => s.isLate(c)).map((s) => s.id), ['bus', 'comfyq', 'embed', 'classify', 'stt', 'svg'], 'document search too while its first download is ahead');
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     const boot = upSrc.indexOf('if (!svc.enabled(config) || svc.isLate(config) || svc.isEarly(config)) continue;');
     const late = upSrc.indexOf('if (!svc.isLate(config) || !svc.enabled(config)) continue;');
@@ -4012,6 +4012,180 @@ test('classify + stt services: refusals and bookkeeping; OCR vision calls take t
     if (!py) { console.log('       (skipped: no Python with fastapi + httpx; set LOL_PYSVC_PYTHON)'); return 'skip'; }
     const r = spawnSync(py, ['-W', 'ignore', path.join(__dirname, '..', 'src', 'pysvc', 'check_services.py')], { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }, timeout: 120000 });
     assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+// ---- ComfyQ's machines on the network (src/comfyq.js, COMFYQ_PLAN step 1) ----------------------------
+const comfyqM = require('../src/comfyq');
+// A status as ComfyQ sends it (its statusSnapshot.js buildSnapshot). Made up: no machine's, no person's.
+const comfyqStatus = (over = {}) => ({
+    v: 1, id: '6f1c0f0e-1111-4222-8333-444455556666', name: 'AN-TEST', hostname: 'an-test', ips: ['192.0.2.7'], apiPort: 3000, uiPort: 5173,
+    mode: 'student', gpu: 'A GPU', vramGb: 24, accessLocked: false,
+    servedWorkflows: [
+        { id: 'image_flux3_klein_t2i', name: 'flux3', title: 'Make a picture, slower but finer', summary: 'Write a detailed description.', category: 't2i', estimatedDurationSec: 39, primary: true, busy: false, port: 8188 },
+        { id: 'audio_stable_audio_3_medium', title: 'Make a sound', summary: '', category: 'audio', estimatedDurationSec: 20.4, busy: true },
+    ],
+    jobs: { running: null, runningAll: [{ id: 'j1', user: 'someone', prompt: 'a prompt that is not ours to keep' }], scheduled: [] },
+    ...over,
+});
+
+test('comfyq: a status is read strictly: its own shape, the sender\'s address, nothing of a job or a person; anything else is dropped, never thrown', () => {
+    const m = comfyqM.readStatus(Buffer.from(JSON.stringify(comfyqStatus())), '192.0.2.50');
+    assert.deepEqual(m, {
+        id: '6f1c0f0e-1111-4222-8333-444455556666', name: 'AN-TEST', address: '192.0.2.50', port: 3000, mode: 'student', locked: false,
+        models: [
+            { id: 'image_flux3_klein_t2i', title: 'Make a picture, slower but finer', summary: 'Write a detailed description.', kind: 't2i', busy: false, seconds: 39 },
+            { id: 'audio_stable_audio_3_medium', title: 'Make a sound', summary: '', kind: 'audio', busy: true, seconds: 20 },
+        ],
+    });
+    const kept = JSON.stringify(m);
+    assert.ok(!kept.includes('someone') && !kept.includes('not ours'), 'a job\'s name and prompt are not kept');
+    assert.ok(!kept.includes('192.0.2.7'), 'the address it claims is not used: the one it came from is');
+    assert.deepEqual(comfyqM.readStatus(JSON.stringify(comfyqStatus()), '192.0.2.50'), m, 'a text as a datagram\'s bytes');
+    const bad = [
+        'not json', '[]', 'null', '{}', '5', JSON.stringify({ v: '1', id: 'a', mode: 'student' }),
+        JSON.stringify(comfyqStatus({ id: { toString: 1 } })), JSON.stringify(comfyqStatus({ id: 'a b' })), JSON.stringify(comfyqStatus({ id: '' })),
+        JSON.stringify(comfyqStatus({ mode: 'other' })), JSON.stringify(comfyqStatus({ mode: ['student'] })),
+        'x'.repeat(comfyqM.MAX_BYTES + 1), Buffer.alloc(comfyqM.MAX_BYTES + 1, 0x20),
+    ];
+    for (const b of bad) assert.equal(comfyqM.readStatus(b, '192.0.2.50'), null, String(b).slice(0, 40));
+    assert.equal(comfyqM.readStatus(JSON.stringify(comfyqStatus()), undefined), null, 'no sender, no machine');
+    assert.equal(comfyqM.readStatus({ v: 1 }, '192.0.2.50'), null, 'neither a text nor bytes');
+    // Wrong types inside are left out or take the default: nothing is converted (review 2026-12-21's first finding).
+    const odd = comfyqM.readStatus(JSON.stringify(comfyqStatus({
+        name: { toString: 1 }, hostname: 7, apiPort: '3000', accessLocked: 'yes',
+        servedWorkflows: [null, 5, { id: { a: 1 } }, { id: '../etc' }, { id: 'ok_1', title: 9, category: {}, busy: 'true', estimatedDurationSec: '3' },
+            { id: 'long', title: 't'.repeat(500), summary: 's'.repeat(5000) }, ...Array.from({ length: 50 }, (_, i) => ({ id: `w${i}` }))],
+    })), '192.0.2.50');
+    assert.equal(odd.name, '192.0.2.50', 'no name that is a text: the address');
+    assert.deepEqual([odd.port, odd.locked], [3000, false]);
+    assert.deepEqual(odd.models[0], { id: 'ok_1', title: 'ok_1', summary: '', kind: '', busy: false, seconds: null });
+    assert.deepEqual([odd.models[1].title.length, odd.models[1].summary.length], [200, 600], 'texts are cut');
+    assert.equal(odd.models.length, comfyqM.MAX_MODELS - 4, 'the first 32 entries are read, the four bad ones left out');
+});
+
+test('comfyq: the table keeps one entry for an address, marks it stale after 30 s, drops it after 120 s, and never grows past its cap', () => {
+    const m = comfyqM.readStatus(JSON.stringify(comfyqStatus()), '192.0.2.50');
+    const t = comfyqM.makeTable();
+    assert.equal(t.heard(m, 1000), true);
+    assert.equal(t.heard({ ...m, id: 'another-id' }, 2000), true, 'the same address again, whatever id it claims');
+    assert.equal(t.list(2000).length, 1);
+    assert.deepEqual([t.list(2000)[0].open, t.list(2000)[0].stale], [true, false]);
+    assert.equal(t.list(2000 + comfyqM.STALE_MS + 1)[0].stale, true);
+    assert.equal(t.list(2000 + comfyqM.DROP_MS + 1).length, 0);
+    for (let i = 0; i < comfyqM.MAX_MACHINES + 10; i++) t.heard({ ...m, address: `198.51.100.${i}` }, 500000);
+    assert.equal(t.list(500000).length, comfyqM.MAX_MACHINES, 'a flood of senders cannot grow it');
+    // Open for bookings: ComfyQ's student mode and no password. The farm's status counts those, and not a stale one.
+    const t2 = comfyqM.makeTable();
+    t2.heard({ ...m, address: 'a', name: 'B-setup', mode: 'admin' }, 0);
+    t2.heard({ ...m, address: 'b', name: 'A-locked', locked: true }, 0);
+    t2.heard({ ...m, address: 'c', name: 'C-open' }, 0);
+    assert.deepEqual(t2.list(0).map((x) => [x.name, x.open]), [['A-locked', false], ['B-setup', false], ['C-open', true]]);
+    assert.deepEqual(comfyqM.summaryOf(t2.list(0)), { machines: 1, models: 2 });
+    assert.deepEqual(comfyqM.summaryOf(t2.list(comfyqM.STALE_MS + 1)), { machines: 0, models: 0 });
+});
+
+test('comfyq: an added address is a host or host:port and nothing else, in the file as when it is asked', () => {
+    assert.deepEqual(comfyqM.hostOf('10.10.16.58'), { host: '10.10.16.58', port: 3000 });
+    assert.deepEqual(comfyqM.hostOf(' an-a6000:3001 '), { host: 'an-a6000', port: 3001 });
+    for (const bad of ['', 'http://x', 'x/y', 'x:0', 'x:70000', 'x:', '-x', 'a b', null, 5, {}]) assert.equal(comfyqM.hostOf(bad), null, String(bad));
+    assert.equal(ConfigSchema.safeParse({ comfyq: { enabled: true, hosts: ['10.10.16.58', 'an-a6000:3001'] } }).success, true);
+    assert.equal(ConfigSchema.safeParse({ comfyq: { hosts: ['http://10.10.16.58:3000'] } }).success, false, 'a URL is said, not kept');
+    assert.equal(ConfigSchema.safeParse({ comfyq: { host: 'x' } }).success, false, 'strict, as every section');
+    assert.deepEqual(defaultConfig().comfyq, { enabled: false, hosts: [] }, 'off by default');
+});
+
+test('comfyq: a datagram lists the machine at the address it came from; a bad one changes nothing; an added address is asked', async () => {
+    const http = require('http');
+    const dgram = require('dgram');
+    let body = JSON.stringify(comfyqStatus({ name: 'AN-ASKED', apiPort: 9 }));
+    const srv = http.createServer((req, res) => {
+        if (req.url !== '/federation/self') { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { 'content-type': 'application/json' }); res.end(body);
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const apiPort = srv.address().port;
+    const probe = dgram.createSocket('udp4');
+    await new Promise((r) => probe.bind(0, '127.0.0.1', r));
+    const udpPort = probe.address().port;
+    await new Promise((r) => probe.close(r));
+    const said = [];
+    const q = comfyqM.start({ hosts: [`127.0.0.1:${apiPort}`, 'not a host'], port: udpPort, probeMs: 600000, log: (l) => said.push(l) });
+    const send = (buf) => new Promise((res, rej) => { const s = dgram.createSocket('udp4'); s.send(buf, udpPort, '127.0.0.1', (e) => { s.close(); if (e) rej(e); else res(); }); });
+    try {
+        await waitFor(() => q.list().length === 1, 3000, 'the added address to answer');
+        assert.deepEqual(q.list().map((m) => [m.name, m.address, m.port]), [['AN-ASKED', '127.0.0.1', apiPort]], 'listed at the port that answered, not the one it claims');
+        for (const junk of ['{"v":1,"id":{"toString":1},"mode":"student"}', 'garbage', '', '[1,2,3]']) await send(Buffer.from(junk));
+        await send(Buffer.alloc(60000, 0x41));
+        await send(Buffer.from(JSON.stringify(comfyqStatus({ name: 'AN-HEARD' }))));
+        await waitFor(() => q.list().length === 2, 3000, 'the datagram to be heard');
+        assert.deepEqual(q.list().map((m) => [m.name, m.address, m.port, m.open]), [['AN-ASKED', '127.0.0.1', apiPort, true], ['AN-HEARD', '127.0.0.1', 3000, true]]);
+        assert.deepEqual(said, [], 'nothing to say');
+        // What an asked address may answer: a status under the cap, or nothing.
+        body = 'x'.repeat(comfyqM.MAX_BYTES + 10);
+        assert.equal(await comfyqM.ask(`127.0.0.1:${apiPort}`), null, 'a body past the cap');
+        body = '{"v":1}';
+        assert.equal(await comfyqM.ask(`127.0.0.1:${apiPort}`), null, 'not a status');
+        assert.equal(await comfyqM.ask('http://127.0.0.1/'), null, 'not an address');
+    } finally {
+        q.stop();
+        await new Promise((r) => srv.close(r));
+    }
+    assert.equal(await comfyqM.ask(`127.0.0.1:${apiPort}`), null, 'nothing listening there any more');
+});
+
+test('comfyq: the registry runs it as its own process, off by default; the farm\'s status counts its open machines only while it is up', async () => {
+    const c = defaultConfig();
+    const svc = makeServices().find((s) => s.id === 'comfyq');
+    assert.equal(svc.enabled(c), false, 'off by default (one more port listened on)');
+    assert.equal(svc.isLate(c), true, 'started once the farm is public');
+    // The farm's side of its channel: a list, capped; anything else changes nothing.
+    assert.equal(comfyqM.listFrom(null), null);
+    assert.equal(comfyqM.listFrom({ machines: 'x' }), null);
+    assert.deepEqual(comfyqM.listFrom({ machines: [null, { name: 1 }, { name: 'A', address: 'a', models: [] }] }), [{ name: 'A', address: 'a', models: [] }]);
+    assert.equal(comfyqM.listFrom({ machines: Array.from({ length: 500 }, () => ({ name: 'A', address: 'a', models: [] })) }).length, comfyqM.MAX_MACHINES);
+    const on = { ...c, comfyq: { enabled: true, hosts: [] } };
+    assert.equal(buildSnapshot(on, { proxyUp: true, hostsUp: 1, comfyqUp: false, comfyq: { machines: 2, models: 5 } }).comfyq, null, 'down → not advertised');
+    assert.equal(buildSnapshot(c, { proxyUp: true, hostsUp: 1, comfyqUp: true, comfyq: { machines: 2, models: 5 } }).comfyq, null, 'off → not advertised');
+    assert.deepEqual(buildSnapshot(on, { proxyUp: true, hostsUp: 1, comfyqUp: true, comfyq: { machines: 2, models: 5 } }).comfyq, { machines: 2, models: 5 });
+    assert.deepEqual(buildSnapshot(on, { proxyUp: true, hostsUp: 1, comfyqUp: true }).comfyq, { machines: 0, models: 0 }, 'up, none heard yet');
+    // Its real process: it speaks to the farm at once, its log reaches the farm's, and a stop ends it.
+    const out = [];
+    const log = { step() {}, ok() {}, warn() {}, err() {}, childPrefix: () => (d) => out.push(String(d)) };
+    const res = await svc.start(on, { log });
+    try {
+        assert.equal(res.ok, true, res.message);
+        assert.ok(svc.pid && svc.pid !== process.pid, 'its own process');
+        assert.ok(Array.isArray(svc.ctx.machines), 'its list reached the farm');
+        await waitFor(() => out.join('').includes('listening for ComfyQ\'s announcements on udp 41999'), 3000, 'its first log line');
+    } finally { await svc.stop(); }
+    assert.equal(svc.pid, null);
+    assert.equal(svc.up, false);
+});
+
+test('panel: the ComfyQ row says what the plugin does and does not do yet, and lists the machines heard, another machine\'s words escaped', () => {
+    const render = loadPanel();
+    const plug = (on) => ({ comfyq: { label: 'ComfyQ (pictures, video, sound)', runsOn: 'farm', enabled: on, healthy: on } });
+    const off = render(adminState({ plugins: plug(false), comfyq: null }));
+    assert.ok(off.includes('sends them nothing about a person'), 'what it sends, before a press');
+    assert.ok(off.includes('generating from the chat is not built yet'), 'and what it does not do yet');
+    assert.ok(!off.includes('No ComfyQ machine heard yet'), 'off: no list');
+    const none = render(adminState({ plugins: plug(true), comfyq: { machines: [] } }));
+    assert.ok(none.includes('No ComfyQ machine heard yet (each one announces itself every 5 seconds).'));
+    const m = (over) => ({
+        id: 'i', name: 'AN-ONE', address: '192.0.2.5', port: 3000, mode: 'student', locked: false, open: true, stale: false,
+        models: [{ id: 'a', title: 'Make a picture', summary: '', kind: 't2i', busy: false, seconds: 39 }, { id: 'b', title: 'Make a sound', summary: '', kind: 'audio', busy: false, seconds: 6 }],
+        ...over,
+    });
+    const some = render(adminState({ plugins: plug(true), comfyq: { machines: [
+        m(), m({ name: 'AN-SETUP', mode: 'admin', open: false }), m({ name: 'AN-LOCKED', locked: true, open: false }), m({ name: 'AN-GONE', stale: true }),
+        m({ name: '<img src=x onerror=1>', models: [{ id: 'c', title: '<script>alert(1)</script>', summary: '', kind: '', busy: false, seconds: null }] }),
+    ] } }));
+    assert.ok(some.includes('<b>AN-ONE</b>: 2 models (Make a picture, Make a sound)'));
+    assert.ok(some.includes('<b>AN-SETUP</b>: being set up, takes no bookings'));
+    assert.ok(some.includes('<b>AN-LOCKED</b>: locked by a password'));
+    assert.ok(some.includes('<b>AN-GONE</b>: not heard for 30 seconds'));
+    assert.ok(some.includes('<b>&lt;img src=x onerror=1&gt;</b>: 1 model (&lt;script&gt;alert(1)&lt;/script&gt;)'), 'a name and a title are text');
+    assert.ok(!some.includes('<img src=x') && !some.includes('<script>alert'), 'never markup');
 });
 
 // ---- the message bus (src/bus.js, plan §8d P3b) ------------------------------------------------

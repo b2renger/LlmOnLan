@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (11:35–11:47) — By day: **the farm finds ComfyQ's machines** (COMFYQ_PLAN step 1), on `main`, off by default
+
+The owner, 11:19: *"start working on discovering comfyQ machines on the network … a toggle activable in the ui and in
+the farm backend"*. Built in a scratch worktree, then put on `main` as one diff once green.
+
+- **What it is:** `farm/src/comfyq.js` and a ninth farm service, `comfyq`, off by default, with its switch in the
+  panel's Plugins like the others (the registry, `setPlugin` and the panel's loop are generic: no new route).
+  - **Its own process, as the message bus:** it listens on ComfyQ's port (UDP 41999, the group 239.255.42.99) and
+    tells the farm its list over the IPC channel every 5 s. What any device sends to that port is parsed there, never
+    in the process that holds the seat gate.
+  - **A status is read strictly** (`readStatus`): 64 KiB at most, a text is a text and a number a number, nothing is
+    converted (review 2026-12-21's first finding was a `String()` of a request's value), 32 models at most, texts cut;
+    of a status it keeps the machine's name, mode, lock and its models' ids, titles, summaries, kinds and durations,
+    and **nothing of its jobs** (ComfyQ's status carries each waiting job's user name and the start of its prompt).
+  - **A machine is listed at the address its datagram came from**, never one it claims; one entry for an address and
+    port, 64 at most, stale after 30 s, dropped after 120 s (ComfyQ's own Discovery app's values). Memory only.
+  - **A machine added by hand** (`comfyq.hosts` in the config, `host` or `host:port`): asked
+    `GET /federation/self` every 30 s, 1.5 s and 64 KiB at most, listed at the port that answered.
+  - **What people see:** the panel's row says what the plugin does and that generating is not built, then one phrase
+    for each machine (its models' titles, or *being set up*, *locked by a password*, *not heard for 30 seconds*),
+    escaped. `/lol/self` gains `comfyq {machines, models}` (open machines and their distinct models), null when
+    off or down, declared in `contract/snapshot.schema.json` (its test refused the field until it was).
+- **Checked:**
+  - The farm's suite on `main`: **344 passed** on this machine's Node 26.13 and on the Farm app's Node 24.23.0
+    (Electron 45.7.0); it was 338. Six new tests: the reader (a real status's shape made up, thirteen bad inputs,
+    wrong types inside), the table (one entry for an address, stale, dropped, the cap, *open*), an added address's
+    form in the file and when asked, **a real datagram and a stand-in ComfyQ on loopback** (junk datagrams change
+    nothing; a body past the cap, a non-status and a closed port give nothing), **its real process started and
+    stopped through the registry**, the panel's row with a hostile name and title.
+  - The client's contract test (`node test/chat-unit.js farm-contract`, against the change in the worktree, the
+    checkout's compiled client): 5 passed.
+  - **For real, from this computer:** the listener heard **four machines in 8 s**, two open for bookings with five
+    models (*"Make a picture, slower but finer"*, *"Make music or sound effects"*, …), two being set up.
+  - **Tonight's five patches still apply on top**, each alone and all together, and with all five the suite gave 340
+    passed, 4 skipped in the worktree (339 there without them). The held-back fix was taken off the worktree before
+    the diff was made; the diff was searched for it (nothing).
+- **Not checked:** the plugin turned on inside a running farm (a scratch farm, at night); the panel's row on a real
+  farm; a machine on the other subnet added by its address; the ComfyQ app listening on the same computer at once
+  (the socket is opened with address reuse, as ComfyQ's own app does: not tried). The whole client suite was not
+  run: the client's code did not change.
+- **Not built:** the panel's field for an added address; anything that generates. The live farm read before and
+  after: 0.0.65, Qwen4 on Basalt, 48 seats, 0 clients, five plugins, 50.2 GB of the card.
+
 ## 2026-12-21 (11:19–11:34) — By day: the owner's answers; the tests' report in HTML; two plans (the capacity page and presets on Basalt, ComfyQ)
 
 The owner answered four of n° 41's five questions at 11:19 and asked for three things (DECISIONS). Nothing was run on

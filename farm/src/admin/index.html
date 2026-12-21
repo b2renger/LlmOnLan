@@ -538,6 +538,17 @@ function render(s) {
     // restart before a press (svg.js RESERVE_GIB, its 6.7 GB; up.js startFailure keeps the switch on for the restart).
     svg: 'The Computer’s Trace box sends a picture here to be redrawn as an SVG. Nothing is kept on this farm. Needs a Windows farm with vLLM installed (in WSL); the first Enable downloads 6.7 GB. Uses about 10 GB of GPU memory: when the GPU lacks it, the switch stays on and the job bar says what makes the room.',
   };
+  PLUGIN_NOTES.comfyq = 'Lists the ComfyQ machines on this network and the models each one serves, from their own announcements. This farm listens on one more port (UDP 41999) and sends them nothing about a person. For now it only lists them here: generating from the chat is not built yet.';
+  // COMFYQ_PLAN step 1: the machines heard, one phrase each (their names and titles are another machine's words: escaped).
+  const comfyqLine = (() => {
+    if (!plugins.comfyq || !plugins.comfyq.enabled || !s.comfyq) return '';
+    const l = s.comfyq.machines || [];
+    if (!l.length) return 'No ComfyQ machine heard yet (each one announces itself every 5 seconds).';
+    return l.map((m) => `<b>${esc(m.name)}</b>: ` + (m.stale ? 'not heard for 30 seconds'
+      : m.locked ? 'locked by a password'
+      : !m.open ? 'being set up, takes no bookings'
+      : `${m.models.length} model${m.models.length === 1 ? '' : 's'}${m.models.length ? ' (' + m.models.map((w) => esc(w.title)).join(', ') + ')' : ''}`)).join(' · ');
+  })();
   const pluginRows = Object.keys(plugins).map((k) => {
     const p = plugins[k] || {};
     const on = !!p.enabled;
@@ -552,7 +563,7 @@ function render(s) {
       : `<button class="start" data-pact="enable" data-id="${esc(k)}" aria-label="Enable ${esc(p.label || k)}">Enable</button>`;
     return `<div class="row"><span class="${dotCls}"></span>`
       + `<span><div class="mname">${esc(p.label || k)} <span class="badge">farm</span></div>`
-      + `<div class="meta">runs on this box · ${state}</div>${PLUGIN_NOTES[k] ? `<div class="meta">${PLUGIN_NOTES[k]}</div>` : ''}</span>`
+      + `<div class="meta">runs on this box · ${state}</div>${PLUGIN_NOTES[k] ? `<div class="meta">${PLUGIN_NOTES[k]}</div>` : ''}${k === 'comfyq' && comfyqLine ? `<div class="meta">${comfyqLine}</div>` : ''}</span>`
       + `<span class="badges">${btn}</span></div>`;
   }).join('');
   // Client-side plugin (Blender) — the farm can only RECOMMEND it to the fleet.

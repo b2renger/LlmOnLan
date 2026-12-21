@@ -42,8 +42,8 @@ processed in a cloud; the code follows the ponytail ladder.
   (the owner's ask of 2026-12-21): a preset applies on a Basalt farm, the page shows Basalt's measured rows, 16 seats
   on a Spark. The recommendations are in [the report](../reports/2026-12-21-tests-and-capacity.html).
 - [COMFYQ_PLAN.md](COMFYQ_PLAN.md) — **ComfyQ's machines found on the network, and generating from the chat** (the
-  owner's ask of 2026-12-21). Step 1, the farm finds them, can be built; steps 2 and 3 wait for five answers, one a
-  line of `privacy.md`.
+  owner's ask of 2026-12-21). Step 1, the farm finds them, is built on `main`; steps 2 and 3 wait for five answers,
+  one a line of `privacy.md`.
 - [MODEL_LABELS_PLAN.md](MODEL_LABELS_PLAN.md) — **LOL Vibe's label for a model follows the model, not the first
   letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
   finding's fix, written 2026-12-21, to build after the tags of client v0.2.31 and farm-v0.0.68.
@@ -78,8 +78,10 @@ file stays the whole list.
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
      1, a preset applies on a Basalt farm (**M**); step 2, the capacity page shows Basalt's measured rows (**M**);
      step 3, 16 seats on a Spark (**S**, measured through its farm first: the owner's yes for that run).
-   - **ComfyQ** ([COMFYQ_PLAN](COMFYQ_PLAN.md), the owner's ask): step 1, the farm finds its machines (**M**, nothing
-     about a person is sent); steps 2 and 3 wait for the plan's five answers.
+   - **ComfyQ** ([COMFYQ_PLAN](COMFYQ_PLAN.md), the owner's ask): **step 1, the farm finds its machines, built on
+     `main` 2026-12-21** (off by default; nothing about a person is sent). Left of it: the panel's field for an
+     added address (**S**), and a run inside a scratch farm at night. Steps 2 and 3 wait for the plan's five
+     answers.
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test

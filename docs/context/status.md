@@ -5,6 +5,14 @@
 
 ## Build status (2026-12-19) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.67`
 
+> **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
+> off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
+> Plugins, and `comfyq {machines, models}` in `/lol/self`); nothing is generated and no client reads it yet.
+> **Tested:** the farm's suite, 344 on both Nodes (six new tests: the strict reader, the table's limits, a real
+> datagram and a stand-in ComfyQ on loopback, its own process, the panel's row); the client's contract test, 5 of 5;
+> the listener run for real, four machines in 8 s. **Not tested:** inside a running farm (a scratch farm at night),
+> the panel's row on a real farm, a machine added by its address on the other subnet.
+>
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
 > `origin/main` = the last release: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm

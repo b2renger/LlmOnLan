@@ -98,9 +98,19 @@
         "auth": { "type": "boolean", "description": "The farm password is required on the bus. The password itself is never here." }
       }
     },
+    "comfyq": {
+      "type": ["object", "null"],
+      "description": "ComfyQ on this network (docs/plans/COMFYQ_PLAN.md step 1), null when its plugin is off or down. No client reads it yet: LOL Vibe's Generate toggle will (step 2).",
+      "required": ["machines", "models"],
+      "additionalProperties": false,
+      "properties": {
+        "machines": { "type": "integer", "description": "ComfyQ machines that take bookings now: student mode, no password, heard in the last 30 s." },
+        "models": { "type": "integer", "description": "The distinct models those machines serve." }
+      }
+    },
     "plugins": {
       "type": "object",
-      "description": "Farm plugin states by id (websearch, tts, ocr, bus, embed, classify, stt), from registry.js pluginsSummary. The client's farm cards.",
+      "description": "Farm plugin states by id (websearch, tts, ocr, bus, comfyq, embed, classify, stt, svg), from registry.js pluginsSummary. The client's farm cards.",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,

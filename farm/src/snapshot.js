@@ -335,6 +335,11 @@ function buildSnapshot(config, health = {}, callerIp = null) {
                 auth: keyed,
             }
             : null,
+        // ComfyQ (null when off/down; COMFYQ_PLAN step 1): how many of its machines take bookings now and how many
+        // models they serve. The machines themselves are not here.
+        comfyq: (config.comfyq?.enabled && health.comfyqUp)
+            ? { machines: (health.comfyq && health.comfyq.machines) || 0, models: (health.comfyq && health.comfyq.models) || 0 }
+            : null,
         // Farm-side plugin state (web search, voice, OCR, the bus, document search, Classify, speech to text): { id: {label, runsOn, enabled,
         // healthy} }. Bespoke fields above (searxngUrl/ttsUrl/extract) stay for back-compat;
         // this is the generic map the admin page + clients read.

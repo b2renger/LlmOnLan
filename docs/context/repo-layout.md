@@ -62,7 +62,7 @@ LlmOnLan/
     bin/lol.js           #   CLI entry
     src/                 #   beacon.js, selfServer.js (+ admin/ panel page, capacity/ the Plan capacity page), snapshot.js, seats.js,
                          #   plugins/ (registry), pysvc/ (the OCR, Classify and speech-to-text services), extract.js,
-                         #   embed.js (document search), stt.js, classify.js, kokoro.js, searxng.js, bus.js,
+                         #   embed.js (document search), stt.js, classify.js, kokoro.js, searxng.js, bus.js, comfyq.js (ComfyQ's machines),
                          #   llamacpp.js/gguf.js, vllm.js, svg.js (the SVG tracer), storage.js (where the models are; Move here), ollamaApp.js (the
                          #   Ollama app's Model location), presets.js, proxy.js, systemInfo.js,
                          #   litellm.js/ollama.js, config.js (every default), configFile.js, commands/ (up/down/install/...),

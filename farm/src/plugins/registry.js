@@ -20,6 +20,7 @@ const classify = require('../classify');
 const stt = require('../stt');
 const svg = require('../svg');
 const bus = require('../bus');
+const comfyq = require('../comfyq');
 const embed = require('../embed');
 const { serviceHosts } = require('../net');
 const storage = require('../storage');
@@ -132,6 +133,30 @@ const DESCRIPTORS = [
             return { ok: false, level: 'warn', message: `Message bus did not start (a port already in use? see the [bus] log). Continuing without it.` };
         },
         alive: (c) => bus.busAlive(c.bus.wsPort, probeHost(c)),
+    },
+    {
+        // COMFYQ_PLAN step 1 (the owner, 2026-12-21): ComfyQ's machines on this network, heard from their own
+        // announcements (src/comfyq.js). Node only: nothing to install. Its own process, as the bus: what any device
+        // sends to that port never reaches the seat gate. It listens and asks; it sends nothing about a person.
+        id: 'comfyq', label: 'ComfyQ (pictures, video, sound)', logPrefix: 'comfyq', configKey: 'comfyq', healthKey: 'comfyqUp', runsOn: 'farm',
+        late: true,
+        enabled: (c) => !!(c.comfyq && c.comfyq.enabled),
+        port: () => comfyq.PORT,
+        // What its process last told the farm (`machines`), and whether it has spoken yet (`ready`).
+        makeCtx: () => ({ machines: [], ready: false }),
+        ensure: async () => true,
+        spawn: (c, ctx) => {
+            const child = comfyq.spawnComfyq(c);
+            child.on('message', (m) => { const l = comfyq.listFrom(m); if (l) { ctx.machines = l; ctx.ready = true; } });
+            return child;
+        },
+        stepMessage: () => `ComfyQ: listening for its machines on udp ${comfyq.PORT} …`,
+        waitReady: async (c, ctx, isDead) => {
+            for (let i = 0; i < 40 && !ctx.ready && !isDead(); i++) await new Promise((r) => setTimeout(r, 250));
+            if (ctx.ready) return { ok: true, level: 'ok', message: 'ComfyQ: listening. Its machines appear in the panel as they announce themselves (every 5 s).' };
+            return { ok: false, level: 'warn', message: 'ComfyQ\'s listener did not start (see the [comfyq] log). Continuing without it.' };
+        },
+        alive: async () => true,   // its exit is what ends it (FarmService's exit listener)
     },
     {
         // Document search (owner, 2026-10-08; src/embed.js): the laptops' document text in, vectors out, nothing kept.

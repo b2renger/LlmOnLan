@@ -635,6 +635,14 @@ const BusSchema = z.object({
     oscPort: z.number().int().positive().max(65535).default(9001),   // UDP
 }).strict();
 
+// ComfyQ's machines on the network (docs/plans/COMFYQ_PLAN.md step 1; src/comfyq.js): the farm listens to their own
+// announcements (UDP 41999, ComfyQ's port) and lists them. OFF by default: one more port listened on. `hosts`: addresses
+// added by hand ("host" or "host:port"), for a machine whose announcements do not reach this farm (another subnet).
+const ComfyqSchema = z.object({
+    enabled: z.boolean().default(false),
+    hosts: z.array(z.string().regex(/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{1,5})?$/i)).max(32).default([]),
+}).strict();
+
 const OcrSchema = z.object({
     // One shared "lol-extract" document-extraction service on this box; clients
     // discover it via the beacon (snapshot.extract) and OWUI uses it as its
@@ -746,6 +754,7 @@ const ConfigSchema = z.object({
     stt: SttSchema.default({}),
     svg: SvgSchema.default({}),
     bus: BusSchema.default({}),
+    comfyq: ComfyqSchema.default({}),
     ocr: OcrSchema.default({}),
     embed: EmbedSchema.default({}),
     storage: StorageSchema.default({}),

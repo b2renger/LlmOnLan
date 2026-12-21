@@ -416,7 +416,11 @@
     Call mode on the laptops — the farm decides which server and model transcribe; it accepts the chunked uploads
     Open WebUI sends), and the **message bus** (`bus.js`, Node stdlib, OFF: an MQTT
     3.1.1 broker :1883, a WebSocket hub :8893 and an OSC relay :9001 sharing one topic space, tied to the farm
-    password — MQTT user `lol`, `?key=`, `/lol/listen <filter> <pw>`; never logs a payload), and since 2026-10-08
+    password — MQTT user `lol`, `?key=`, `/lol/listen <filter> <pw>`; never logs a payload), **ComfyQ's machines**
+    (`comfyq.js`, Node stdlib, OFF, *on `main`, not released yet*: COMFYQ_PLAN step 1; its own process listens to
+    ComfyQ's announcements on UDP 41999 and asks hand-added `comfyq.hosts` `GET /federation/self`; a status is read
+    strictly and listed at its sender's address; the panel lists the machines, `/lol/self` carries
+    `comfyq {machines, models}`; it sends nothing about a person and generates nothing yet), and since 2026-10-08
     **document search** (`embed.js`: llama-server `--embeddings` with ONE pinned EmbeddingGemma 2 GGUF — ggml-org's
     BF16 conversion of google/embeddinggemma-2, pinned by revision and sha256 — 768 numbers, contract
     `embeddinggemma-2/768/v1`; port 8894, 8 slots of 2048 tokens, ~1.2 GB of GPU memory; its key in `LLAMA_API_KEY`,

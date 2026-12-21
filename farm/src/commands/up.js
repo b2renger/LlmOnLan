@@ -40,6 +40,7 @@ const svgMod = require('../svg');
 const storageMod = require('../storage');
 const presetsMod = require('../presets');
 const { sendKey: sendBusKey } = require('../bus');
+const { summaryOf: comfyqSummary } = require('../comfyq');
 const { farmId, pluginKey } = require('../identity');
 const { startSelfServer } = require('../selfServer');
 const { holdPort, answers: portAnswers, bannerHosts } = require('../net');
@@ -2303,6 +2304,8 @@ async function run(args) {
             // re-probed to flip its stale advertisement off (probe() handles the null child).
             for (const svc of services) { if (svc.wasUp) liveHealth[svc.healthKey] = await svc.probe(config); }
             liveHealth.plugins = pluginsSummary(services, config);
+            // ComfyQ's machines, as its process last told them (COMFYQ_PLAN step 1): their count for the farm's status.
+            liveHealth.comfyq = svcById.comfyq.up ? comfyqSummary(svcById.comfyq.ctx.machines || []) : null;
             // The bus checks the farm password itself: hand it the current one (unchanged = nothing happens;
             // changed = every session made with the old one ends).
             sendBusKey(svcById.bus.child, config.proxy.masterKey);
@@ -2718,6 +2721,8 @@ async function run(args) {
             // rides along rather than needing a socket.
             job: jobView(),
             plugins: pluginsSummary(services, config),
+            // ComfyQ's machines heard on the network (null while its plugin is off or down): the panel lists them.
+            comfyq: svcById.comfyq.up ? { machines: svcById.comfyq.ctx.machines || [] } : null,
             recommendedClientPlugins: config.recommendedClientPlugins || [],
             clients: freshClients(),   // desktop clients heartbeating us (most-active first)
             health: {

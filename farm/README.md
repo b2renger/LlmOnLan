@@ -1439,6 +1439,28 @@ ws.onopen = () => ws.send(JSON.stringify({ sub: 'sensors/#' }));
 An ESP32 that publishes a light reading and takes its LED from the bus:
 [`docs/examples/arduino/lol_mqtt`](../docs/examples/arduino/lol_mqtt/lol_mqtt.ino).
 
+## ComfyQ's machines
+
+*On `main`, not released yet.* [ComfyQ](https://github.com/b2renger/ComfyQ) is a queue in front of ComfyUI: machines on
+the same network that make pictures, video, sound and 3D files. With the **ComfyQ** plugin on (off by default; its
+switch is in the panel's Plugins), the farm lists them: each machine's name, whether it takes bookings, and the models
+it serves with their titles. This is the first step of [COMFYQ_PLAN](../docs/plans/COMFYQ_PLAN.md): **nothing is
+generated yet**, and no client reads the list.
+
+- **How it finds them.** Every ComfyQ server announces itself every 5 seconds on UDP port 41999 (the group
+  `239.255.42.99`, and as a broadcast). The farm listens there and never sends there. A machine not heard for 30 s is
+  marked, and dropped after 120 s. Nothing is written to disk.
+- **A machine on another part of the network** (announcements do not cross subnets) is added by its address in the
+  config file, `"comfyq": { "enabled": true, "hosts": ["10.10.16.58", "an-a6000:3000"] }`: the farm then asks it
+  `GET /federation/self` every 30 s. The panel has no field for it yet.
+- **What the farm sends:** that request, with no content, to an address the operator added. Nothing about a person.
+- **What it takes in is not trusted.** Any device can send a datagram to that port, so a status is read with size
+  limits and a strict shape, and a machine is listed at the address its datagram came from, never one it claims. The
+  listener runs in its own process, as the message bus does: what it receives never reaches the part of the farm that
+  serves people.
+- **What clients see:** `comfyq` in `GET /lol/self`, `{ "machines": 2, "models": 5 }` (the machines open for bookings
+  now and the models they serve), or `null` while the plugin is off.
+
 ## Admin HTTP API
 
 The panel is a thin page over these routes on `beacon.httpPort` (41997), bound to `proxy.host`. Every
@@ -1729,6 +1751,9 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   topic space, so boards and Computers on the LAN meet at the farm.
   `"bus": { "enabled": true, "mqttPort": 1883, "wsPort": 8893, "oscPort": 9001 }`. Nothing to install. See
   [Message bus](#message-bus).
+- **ComfyQ's machines (OFF by default, on `main`, not released yet):** the farm lists the ComfyQ machines on the
+  network and the models each serves, from their own announcements. `"comfyq": { "enabled": true, "hosts": [] }`.
+  Nothing to install. See [ComfyQ's machines](#comfyqs-machines).
 - **Admin panel (running the farm):** while `lol up` runs, open `http://<box>:41997/lol/admin` (the
   beacon `httpPort`) from any browser on the LAN — or click **"Manage this farm"** in the desktop
   client's fleet popover. The Farm app shows the same page as its own window. It is where the farm is
