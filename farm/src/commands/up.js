@@ -4570,7 +4570,8 @@ async function run(args) {
             status: presetsMod.statusOf(stored, cur, picks, modelLabelOf),
             gpu: hw.gpu,
             // A GPU the capacity page knows, with vLLM possible here but never checked: a Review checks it first.
-            vllmUnchecked: box.vllm.supported && !box.vllm.checked && !!presetsMod.boxOf(box.host),
+            // Not on a Basalt farm: its presets keep the engine (vLLM is never picked there).
+            vllmUnchecked: !box.basalt && box.vllm.supported && !box.vllm.checked && !!presetsMod.boxOf(box.host),
             presets: picks.map((p) => ({
                 id: p.id, label: p.label, what: p.what, engine: p.engineLabel || p.engine, model: p.modelLabel,
                 context: p.shown ? p.shown.context : p.context, people: p.shown ? p.shown.people : p.people,

@@ -193,13 +193,17 @@ const peopleOf = (r) => (r.people.low === r.people.high ? `${r.people.mid}` : `$
 function basaltPick(p, out, box) {
     const b = box.basalt;
     const hw = boxOf(box.host);
-    const cat = S.matchModel(CATALOG, b.label || '');
-    const row = hw && cat ? BASALT.rows.find((r) => r.box === hw.id && r.model === cat.id) || null : null;
+    // The rows name Basalt's library models (basalt.json), which the capacity catalog does not all hold (Nano, Glimmer):
+    // the served pack's name → its library model, as the capacity page reads it (the panel walked, 2026-12-21).
+    const modelId = S.basaltModelOf(BASALT, b.label || '');
+    const row = hw && modelId ? BASALT.rows.find((r) => r.box === hw.id && r.model === modelId) || null : null;
     const plugins = p.id === 'vibe' ? { ...p.plugins, ocr: true } : { ...p.plugins };
     Object.assign(out, {
         engine: 'external', engineLabel: 'Basalt', model: b.alias, modelLabel: b.label, context: null, people: null, memory: null,
         shown: { context: b.context, people: b.people }, plugins,
     });
+    // LOL Vibe's own sentence names a window ("64k each"): on Basalt the window is Basalt's, one for every preset.
+    if (p.id === 'vibe') out.what = 'Chat and the IDE\'s coding agent in LOL Vibe for the most people, with long replies, on the model and window Basalt serves.';
     out.reasons.push(`${b.label} on Basalt stays as it is, ${fmtK(b.context)} each for ${b.people} people at once: one setting serves every preset here, so this one changes the plugins only.`);
     if (row) {
         out.reasons.push(`Measured on this GPU (${row.measured}): ${row.says.people}.`);

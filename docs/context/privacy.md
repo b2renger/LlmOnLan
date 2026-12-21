@@ -69,8 +69,8 @@
   command only while a person allowed home commands). A board on this computer's USB cable (Send by USB, Receive) stays
   on this computer; the farm's message bus carries what a graph publishes (armed) to whoever subscribed on the
   LAN, and keeps nothing.
-- **A ComfyQ machine, only with *Generate* on** (the owner's yes, 2026-12-21 12:22; *not built yet*: COMFYQ_PLAN
-  steps 2–3): the prompt, the files a person attaches and the name *LlmOnLan* go, through the farm, which keeps
+- **A ComfyQ machine, only with *Generate* on** (the owner's yes, 2026-12-21 12:22; built on `main` the same day, not
+  released: COMFYQ_PLAN steps 2–3): the prompt, the files a person attaches and the name *LlmOnLan* go, through the farm, which keeps
   nothing, to the ComfyQ machine the person chooses, on this network. That machine keeps them with the result until its
   operator clears them, and its status shows the start of the prompt to this network while the job runs. The result
   is kept in the person's data folder with the chat. Finding the machines (COMFYQ_PLAN step 1, built) sends nothing

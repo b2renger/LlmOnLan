@@ -1475,8 +1475,8 @@ An ESP32 that publishes a light reading and takes its LED from the bus:
 *On `main`, not released yet.* [ComfyQ](https://github.com/b2renger/ComfyQ) is a queue in front of ComfyUI: machines on
 the same network that make pictures, video, sound and 3D files. With the **ComfyQ** plugin on (off by default; its
 switch is in the panel's Plugins), the farm lists them: each machine's name, whether it takes bookings, and the models
-it serves with their titles. This is the first step of [COMFYQ_PLAN](../docs/plans/COMFYQ_PLAN.md): **nothing is
-generated yet**, and no client reads the list.
+it serves with their titles. On it too, LOL Vibe's **Generate** reads that list and generates through the farm
+([COMFYQ_PLAN](../docs/plans/COMFYQ_PLAN.md) steps 2 and 3; ComfyQ itself is not changed).
 
 - **How it finds them.** Every ComfyQ server announces itself every 5 seconds on UDP port 41999 (the group
   `239.255.42.99`, and as a broadcast). The farm listens there and never sends there. A machine not heard for 30 s is
@@ -1484,7 +1484,15 @@ generated yet**, and no client reads the list.
 - **A machine on another part of the network** (announcements do not cross subnets) is added by its address in the
   config file, `"comfyq": { "enabled": true, "hosts": ["10.10.16.58", "an-a6000:3000"] }`: the farm then asks it
   `GET /federation/self` every 30 s. The panel has no field for it yet.
-- **What the farm sends:** that request, with no content, to an address the operator added. Nothing about a person.
+- **What the farm sends to find them:** that request, with no content, to an address the operator added. Nothing
+  about a person.
+- **Generating** (LOL Vibe's Generate): a person's prompt, the pictures they attach and the name `LlmOnLan` go through
+  the farm, which keeps nothing (in memory only: which address booked which job), to the ComfyQ machine they chose.
+  That machine keeps them with the result and shows the start of the prompt to its network while the job waits or
+  runs ([privacy](../docs/context/privacy.md)). The job is booked with **no time slot**: ComfyQ's next free one,
+  after the jobs already waiting, never ahead of them; the reply says how many are ahead. Before a picture or a
+  booking the machine must confirm itself over TCP (`/federation/self`), so a forged announcement gets nothing; one
+  job waiting or running per address; two pictures sent at a time.
 - **What it takes in is not trusted.** Any device can send a datagram to that port, so a status is read with size
   limits and a strict shape, and a machine is listed at the address its datagram came from, never one it claims. The
   listener runs in its own process, as the message bus does: what it receives never reaches the part of the farm that
@@ -1507,6 +1515,8 @@ get *"the farm is busy"*).
 | `POST /lol/client-ping` | Client presence heartbeat (open). |
 | `GET /lol/plugin-keys` | On a farm with a password: the OCR, document search, Classify and speech-to-text keys (`Authorization: Bearer <farm password>`; 401 otherwise, 404 on an open farm, whose keys are in `/lol/self`). |
 | `GET /lol/admin` | The panel page (open — it asks for the token). |
+| `GET /lol/comfyq`, `GET /lol/comfyq/guide?machine=&model=` | ComfyQ's machines and models, and one model's guide (open, read-only, CORS `*`; 404 while the plugin is off). Only machines the plugin listed are asked. |
+| `POST /lol/comfyq/upload?machine=`, `POST /lol/comfyq/book`, `GET /lol/comfyq/job?machine=&job=`, `POST /lol/comfyq/cancel`, `GET /lol/comfyq/output?machine=&job=&file=` | Generating (the farm password when it has one): a picture up (PNG, JPEG or WebP, 30 MB), a job booked `{machine, model, prompt, params}` with no time slot, its state with the jobs ahead, cancel, a result down (only a file the job listed, its kind's type, `nosniff`, as an attachment, 300 MB). A job answers only the address that booked it. |
 | `GET /lol/capacity` | The capacity explorer (open, read-only): usage scenarios and a models × hardware table, this box marked from `/lol/self`. Its scripts and data are `/lol/capacity/{estimator.js,scenarios.js,catalog.json,measured.json}` (`src/capacity/`); it asks nothing off the farm. How to rebuild: [docs/spike/explorer](../docs/spike/explorer/README.md). |
 | `GET /lol/admin/state` | Everything the panel renders. |
 | `POST /lol/admin/apply` | `{ name?, slots?, password?, context?, seatIdleSec? }` — the one **Apply changes**, one restart; `seatIdleSec` (60–3600) alone applies live, no restart. With vLLM also `{ model?, kvCacheGib?, dryRun? }`: `dryRun` answers `{ restart, changes }` and changes nothing. |

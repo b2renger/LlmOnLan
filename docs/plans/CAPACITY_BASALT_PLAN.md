@@ -43,8 +43,11 @@ Read in the code and run on 2026-12-21:
    Spark; Apply changes plugins only and touches no engine control; the refusal stays for an operator's own server.
    **M.** Farm (`presets.js`, `up.js`, the panel's card text, `farm/README.md` ▸ *Presets*).
    **Built on `main`, 2026-12-21:** the measured rows are data (`farm/src/capacity/basalt.json`, the rows step 2
-   will list); the farm's suite 345 on both Nodes with its test. **Left:** Review and Apply pressed on a real
-   Basalt farm (a scratch farm on Basalt at night: by day it would be a second engine on the card).
+   will list); the farm's suite 345 on both Nodes with its test. **Pressed in the panel of a real Basalt farm**
+   (2026-12-21 14:42–14:43, a scratch farm, the Farm app closed): Review shows the plugins only, Apply took 11 s and
+   restarted nothing. It found that a pick looked the served model up in the capacity catalog, which holds Qwen4 but
+   not Nano or Glimmer: their measured rows were never quoted. It now uses Basalt's library (`basaltModelOf`, as the
+   capacity page does), and LOL Vibe's sentence no longer names a 64k window on Basalt.
 2. **The capacity page shows Basalt's measured rows and recommends from them.** A data file beside `measured.json`
    with one row per box, model and setting (people from a cold start and under way, tokens a second alone, the first
    word, the date, the RESULTS section). On a card where Basalt was measured, *A class chatting* and the other cards

@@ -250,10 +250,14 @@ function render(s) {
   noteServing(serving);
   // A server this farm does not run (set up by a developer): its model, context and
   // people at once are its own, so none of the controls below apply to it (§7.7).
-  const externalRow = be.engine === 'external'
+  // Basalt is the farm's own (it starts and stops it, its settings are in its section): not "a server this farm does
+  // not run" (the panel walked on a Basalt farm, 2026-12-21).
+  const externalRow = be.engine === 'external' && s.basalt
+    ? `<div class="hint">Serving with Basalt, which this farm starts and stops. Its model, each person's window and people at once are set in the Basalt section below.</div>`
+    : be.engine === 'external'
     ? `<div class="warnline">Serving through a server this farm does not run, at <b>${esc(be.baseUrl || '')}</b>. `
       + `Its model, context and people at once are set where that server runs. `
-      + `To serve from this farm instead, press Serve with in the Ollama, llama.cpp or vLLM section below.</div>`
+      + `To serve from this farm instead, press Serve in the Ollama, llama.cpp or vLLM section below.</div>`
     : '';
   const perSlot = be.contextPerSlot || be.contextLength || 0;
   const slotLine = isV
@@ -542,7 +546,7 @@ function render(s) {
     // restart before a press (svg.js RESERVE_GIB, its 6.7 GB; up.js startFailure keeps the switch on for the restart).
     svg: 'The Computer’s Trace box sends a picture here to be redrawn as an SVG. Nothing is kept on this farm. Needs a Windows farm with vLLM installed (in WSL); the first Enable downloads 6.7 GB. Uses about 10 GB of GPU memory: when the GPU lacks it, the switch stays on and the job bar says what makes the room.',
   };
-  PLUGIN_NOTES.comfyq = 'Lists the ComfyQ machines on this network and the models each one serves, from their own announcements. This farm listens on one more port (UDP 41999) and sends them nothing about a person. For now it only lists them here: generating from the chat is not built yet.';
+  PLUGIN_NOTES.comfyq = 'Lists the ComfyQ machines on this network and the models each one serves, from their own announcements (this farm listens on one more port, UDP 41999). With it on, LOL Vibe\'s Generate sends a person\'s prompt, the pictures they attach and the name LlmOnLan through this farm, which keeps nothing, to the ComfyQ machine they choose. That machine keeps them with the result, and shows the start of the prompt to this network while the job waits or runs.';
   // COMFYQ_PLAN step 1: the machines heard, one phrase each (their names and titles are another machine's words: escaped).
   const comfyqLine = (() => {
     if (!plugins.comfyq || !plugins.comfyq.enabled || !s.comfyq) return '';
@@ -861,7 +865,7 @@ function tradeLine(s, slots, ctx) {
   }
   const each = perPerson(be.engine, win, slots);
   const lead = `${edited ? 'After Apply, each' : 'Each'} person gets ${isLc && slots > 1 && be.kvUnified ? 'at least ' : ''}<b>${fmtK(each)}</b> of context`;
-  const how = ext ? ', as that server was set up.'
+  const how = ext ? (s.basalt ? ', as Basalt is set up below.' : ', as that server was set up.')
     : !isLc ? ': Ollama gives every request the whole window.'
     : slots > 1 ? (be.kvUnified ? `: ${fmtK(win)} shared by ${slots}, all of it for a person alone.` : `: ${fmtK(win)} split across ${slots}.`)
     : '.';
@@ -1222,7 +1226,7 @@ const SUMMARY = {
   external(s, serving) {
     const be = s.backend || {};
     if (s.basaltSetup && !s.basalt) return { state: 'not set up', tone: '', fact: 'NVIDIA Blackwell only' };
-    return { state: serving ? 'serving' : 'standby', tone: serving ? 'served' : '', fact: serving ? `at ${be.baseUrl || ''}` : 'a server this farm does not run' };
+    return { state: serving ? 'serving' : 'standby', tone: serving ? 'served' : '', fact: serving ? `at ${be.baseUrl || ''}` : s.basalt ? '' : 'a server this farm does not run' };
   },
 };
 // What has the keyboard's focus, as a selector that finds it again after the rebuild (null: nothing to give back).

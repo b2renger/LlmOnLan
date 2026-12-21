@@ -2806,6 +2806,9 @@ test('panel: Basalt in the external slot is named, and says in plain words it ru
     assert.ok(!out.includes('keeps running and keeps its share of the GPU'), 'switching away stops the Basalt the farm runs: never said to keep running');
     const loading = render(adminState({ backend, capacity, basalt: { ...basalt, starting: true }, externalConfigured: true }));
     assert.ok(loading.includes('<b>loading…</b>'), 'a pack that loads says so');
+    // Basalt is the farm's own: never "a server this farm does not run" (the panel walked on a Basalt farm, 2026-12-21).
+    assert.ok(out.includes('Serving with Basalt, which this farm starts and stops.') && !out.includes('a server this farm does not run'), 'the Serving card');
+    assert.ok(out.includes('of context, as Basalt is set up below.') && !out.includes('as that server was set up'), 'People and context');
     const plain = render(adminState({ externalConfigured: true }));
     assert.ok(!plain.includes('Basalt'), 'an operator-run server is not called Basalt');
     // Standby (vLLM serves): its switch is named, and on another GPU it is disabled with the sentence.
@@ -4492,12 +4495,14 @@ test('comfyq step 3, the real path: the plugin\'s own process, started by the re
     assert.match((await svc.ctx.rpc.call({ op: 'job', machine: key, job: 'job-ours' })).error, /off on this farm/, 'stopped: an answer, not a wait');
 });
 
-test('panel: the ComfyQ row says what the plugin does and does not do yet, and lists the machines heard, another machine\'s words escaped', () => {
+test('panel: the ComfyQ row says what the plugin does and what Generate sends, and lists the machines heard, another machine\'s words escaped', () => {
     const render = loadPanel();
     const plug = (on) => ({ comfyq: { label: 'ComfyQ (pictures, video, sound)', runsOn: 'farm', enabled: on, healthy: on } });
     const off = render(adminState({ plugins: plug(false), comfyq: null }));
-    assert.ok(off.includes('sends them nothing about a person'), 'what it sends, before a press');
-    assert.ok(off.includes('generating from the chat is not built yet'), 'and what it does not do yet');
+    // What Generate sends, as privacy.md says it (the panel walked on 2026-12-21 still said "nothing about a person").
+    assert.ok(off.includes('the pictures they attach and the name LlmOnLan through this farm, which keeps nothing, to the ComfyQ machine they choose'), 'what it sends, before a press');
+    assert.ok(off.includes('shows the start of the prompt to this network while the job waits or runs'), 'and what that machine keeps and shows');
+    assert.ok(!off.includes('nothing about a person') && !off.includes('not built yet'), 'no sentence the step 3 made false');
     assert.ok(!off.includes('No ComfyQ machine heard yet'), 'off: no list');
     const none = render(adminState({ plugins: plug(true), comfyq: { machines: [] } }));
     assert.ok(none.includes('No ComfyQ machine heard yet (each one announces itself every 5 seconds).'));
@@ -7208,7 +7213,7 @@ test('panel: one section per engine — Ollama, llama.cpp, vLLM in that order, E
         externalConfigured: true, vllm: vllmPanel({ enabled: false, phase: null }) }));
     assert.ok(/data-serve="ollama">/.test(extServing) && /data-serve="vllm">/.test(extServing) && !extServing.includes('data-serve="external"'), 'not disabled under an external server');
     assert.equal(engSummary(extServing, 'external'), 'External serverserving · at http://127.0.0.1:8100/v1');
-    assert.ok(extServing.includes('Serving through a server this farm does not run, at <b>http://127.0.0.1:8100/v1</b>. Its model, context and people at once are set where that server runs. To serve from this farm instead, press Serve with in the Ollama, llama.cpp or vLLM section below.'));
+    assert.ok(extServing.includes('Serving through a server this farm does not run, at <b>http://127.0.0.1:8100/v1</b>. Its model, context and people at once are set where that server runs. To serve from this farm instead, press Serve in the Ollama, llama.cpp or vLLM section below.'));
     // What each switch costs, said before it (§7.1, §1.2).
     const sc = render.switchConfirm;
     assert.equal(sc(ollamaWithVllm(), 'vllm'), 'Switch to vLLM? Chat stops for about 2 minutes while vLLM loads the model (longer the very first time, while it prepares the GPU).');
@@ -9472,6 +9477,7 @@ test('presets: on a farm that runs Basalt a preset keeps the engine, its model, 
     assert.ok(by.rag.reasons.some((r) => r.includes('a 492,000-token document is read in 21 s')));
     assert.ok(by.vibe.reasons.some((r) => r.startsWith('Proven with the IDE\'s coding agent (43/45')), 'the proof follows the pack\'s name');
     assert.ok(by.vibe.reasons.some((r) => r.includes('so document reading stays')));
+    assert.ok(!/64k/.test(by.vibe.what) && by.vibe.what.includes('on the model and window Basalt serves'), `LOL Vibe's sentence names no window of its own on Basalt: ${by.vibe.what}`);
     assert.ok(by.computer.reasons.some((r) => r.includes('46 of 48 Blender requests')));
     // A DGX Spark has its own row, and says so where a use was not measured there.
     const spark = PR.picksFor(prBox('NVIDIA GB10', 120, {}, { basalt: { alias: 'assistant', label: 'Qwen4-35B-A3B-NVFP4', context: 524288, people: 8 } }));
@@ -9481,6 +9487,9 @@ test('presets: on a farm that runs Basalt a preset keeps the engine, its model, 
     const none = 'Basalt was not measured on this GPU with this model: no figure is given.';
     assert.ok(PR.pickFor('balanced', prBox('NVIDIA GeForce RTX 5090', 32, {}, { basalt })).reasons.includes(none));
     assert.ok(PR.pickFor('balanced', prBox(PRO, 96, {}, { basalt: { ...basalt, label: 'Some-Other-Model-NVFP4' } })).reasons.includes(none));
+    // A model of Basalt's library the capacity catalog does not hold has its own row (the panel walked on Nano, 2026-12-21).
+    const nano = PR.pickFor('balanced', prBox(PRO, 96, {}, { basalt: { ...basalt, label: 'Mistral-5-Nano-Preview-MXFP4', people: 32, context: 262144 } }));
+    assert.ok(nano.reasons[1].startsWith('Measured on this GPU (2026-12-19 to 2026-12-21): '), nano.reasons[1]);
     // The data: every row names a box and a model the capacity page knows, and says something of the people.
     const CAT = require('../src/capacity/catalog.json');
     for (const r of PR.BASALT.rows) {

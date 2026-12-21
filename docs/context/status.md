@@ -7,7 +7,7 @@
 
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
-> Plugins, and `comfyq {machines, models}` in `/lol/self`); nothing is generated and no client reads it yet.
+> Plugins, and `comfyq {machines, models}` in `/lol/self`); steps 2 and 3 (below) read it and generate.
 > **Tested:** the farm's suite, 344 on both Nodes (six new tests: the strict reader, the table's limits, a real
 > datagram and a stand-in ComfyQ on loopback, its own process, the panel's row); the client's contract test, 5 of 5;
 > the listener run for real, four machines in 8 s. **Not tested:** inside a running farm (a scratch farm at night),
@@ -18,7 +18,8 @@
 > the plugins switched, the reasons from what was measured on that GPU (`farm/src/capacity/basalt.json`).
 > **Tested:** the farm's suite, 345 on both Nodes (the picks for a PRO 6000 and a Spark on Basalt, the dry run,
 > Apply through stubbed controls: plugins only; the refusal for an operator's own server; the card's line).
-> **Not tested:** Review and Apply pressed in the panel of a farm really serving Basalt.
+> **Pressed in the panel of a farm really serving Basalt** (14:42–14:43): Review, Apply (plugins only, 11 s); it found
+> Nano's and Glimmer's measured rows never quoted (looked up in the wrong catalog), fixed.
 > **And its step 2, the same day:** the capacity page shows Basalt's measured rows apart from the estimator's picks
 > (a table above the cards, a line on each card for this farm's GPU). Tested: the suite, 346 on both Nodes; the page
 > served by the farm's own code with a stand-in status and looked at. Not tested: on a real farm's page.
@@ -27,8 +28,9 @@
 > switch): the model library (Qwen4, Mistral 5 Nano; Glimmer hidden), Download, Serve, Update Basalt (v0.10.0), the
 > window, seats and pictures with one Apply, a restart when Basalt stops by itself, Start. **Tested:** the farm's
 > suite, 348 on both Nodes; on this computer's real Basalt from a scratch farm (the Farm app closed 12:58–13:09):
-> each path, with a picture chat through the gate. **Not tested:** the Farm app's own build of it; a Spark; Nano's
-> Hub pack (downloading).
+> each path, with a picture chat through the gate; **clicked in the panel** at 14:43–14:45 (Serve, the settings'
+> Apply), which found four panel sentences false on a Basalt farm or since ComfyQ's step 3, fixed. **Not tested:** the
+> Farm app's own build of it; a Spark.
 >
 > **On `main`, not released (2026-12-21, by day): ComfyQ step 3: generating from LOL Vibe** (ComfyQ untouched, no
 > priority, the place in the queue said, the result kept with the chat). Tested against a stand-in ComfyQ (farm 351,

@@ -9,6 +9,39 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (14:37–14:50) — By day: **the farm's panel walked on a real Basalt farm**; six things it said wrong, fixed
+
+The night's second objective, done by day. **The farm people use** (this computer) was closed by its window at 14:37:17
+(0 clients, its log copied first) and reopened at 14:47:27: healthy at 14:48:18 with the same version, model, 48 seats,
+524,288 tokens and five plugins. A scratch farm from `main` (its own ports, beacon off, the Ollama stand-in, Basalt
+v0.10.0) and a headless Edge with a scratch profile driven over the DevTools protocol (`walk.cjs` in the session's
+scratch folder: navigate, click, read, screenshot).
+
+- **Walked:** the panel signed in; the presets' **Review…** on LOL Vibe (the dry run: the plugins only, *"Nothing
+  restarts"*) and **Apply** (11 s, web search and document reading on, Basalt untouched, the card then *"Set up as LOL
+  Vibe"*); **Serve** Qwen4 while Nano served (43 s, 48 seats and 524,288 as the library says; a picture read *"Red
+  Blue"* in 1.15 s through the gate); the settings form at 256k and 24 seats, **Apply** (41 s, *"Basalt restarted: 256k
+  tokens each, 24 at once, pictures on"*); the capacity page this farm serves (the big picture first, as the owner
+  asked: read, nothing wrong). Then the farm restarted on the corrected code and each corrected sentence read on screen.
+- **Found and fixed** (the in-app text and one lookup; no behaviour changed):
+  1. **ComfyQ's plugin row** said the farm *"sends them nothing about a person"* and *"generating from the chat is not
+     built yet"*, false since step 3. It now says what Generate sends, as `privacy.md` says it (whose own status marker
+     still read *"not built yet"*: corrected too). The farm README's ComfyQ section had the same two sentences: rewritten
+     from the code, with the seven routes in its table.
+  2. **Serving** called Basalt *"a server this farm does not run"*, its settings *"set where that server runs"* (and
+     *"press Serve with in"*). On a Basalt farm: *"Serving with Basalt, which this farm starts and stops…"*; the typo
+     fixed for a real external server.
+  3. **People and context** said *"as that server was set up"*: on Basalt, *"as Basalt is set up below"*.
+  4. **The LOL Vibe preset** said *"64k each"* above a line saying 256k: on Basalt its sentence names no window.
+  5. **The presets' vLLM hint** (*"Review… checks it first"*) showed on a Basalt farm, whose presets never pick vLLM.
+  6. **A preset's reasons** said *"Basalt was not measured on this GPU with this model"* for Nano, measured on this card
+     twice: the pick looked the served model up in the capacity catalog, which holds Qwen4 but not Nano or Glimmer.
+     It now uses Basalt's library (`basaltModelOf`, as the capacity page does).
+- **Checked:** the farm's suite **352** on this machine's Node and on Electron's (24.23.0), with new assertions (the
+  ComfyQ row's words, the Serving and context sentences on Basalt, LOL Vibe's sentence, Nano's measured row); every
+  process of the walk stopped by its PID (the scratch farm by `lol down`, Edge by its profile path, the stand-in).
+- **Left:** the vLLM hint's one-line change in `up.js` has no test of its own (the view is built inside `up.js`).
+
 ## 2026-12-21 (14:19–14:36) — By day: **Generate walked in the client's window** (a harness scenario); two bugs it found, fixed
 
 The night's first objective, done by day (the owner: *"keep me in the loop"*; the holidays).
@@ -33,7 +66,7 @@ The night's first objective, done by day (the owner: *"keep me in the loop"*; th
   (Generate off), the request still carries a placeholder (`fitPictures`, unchanged).
 - **Each fix reverted alone makes the scenario fail** (the list never shows; the picture never reaches the box).
 - **Checked:** the scenario passes (two runs); the chat suite **2,106** passed, its lint 0 violations (306 files);
-  the whole harness: below when it ends. Docs: COMFYQ_PLAN steps 2 and 3, `client.md` (Generate described, it was
+  the whole harness **446 passed, 0 failed** (14:27–14:50, this scenario among them). Docs: COMFYQ_PLAN steps 2 and 3, `client.md` (Generate described, it was
   missing), `status.md`.
 
 ## 2026-12-21 (13:53–14:17) — By day: ComfyQ step 3 hardened; the Hub's Nano pack checked and switched to from the panel
