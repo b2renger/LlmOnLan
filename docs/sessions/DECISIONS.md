@@ -11,6 +11,32 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-21, the chat (11:19), the five questions of 05:18 (n° 41's).** *"1, yes; 2, yes but I dont really want a
+  signin, we don't really need one the way we work, 3, yes; 4, yes;"*
+  - (1) **The tags wait one night.** Night n° 42 puts the high finding's fix and the three other patches on `main`,
+    makes both builds again with every check, and the owner tests once. No tag without the owner's go.
+  - (2) **The plan may be written, and it holds no sign-in:** *"I dont really want a signin, we don't really need one
+    the way we work"*. Open WebUI stays without a login. The plan says what replaces the client's wait for the
+    token on Open WebUI 0.14.2 and later, the three settings writes and the release check's sign-in. The session's
+    reading, the owner's to overturn: the review's first direction for finding M4 (Open WebUI's login turned on,
+    the client signing its own window in) is **out**; what the plan may still propose for M4 is the lesser one (a
+    port chosen per install) or nothing. Nothing is built before the owner reads the plan.
+  - (3) **[SIDECAR_ENV_PLAN](../plans/SIDECAR_ENV_PLAN.md): approved.** Open WebUI gets only the variables a program
+    needs, by name; the contract's line changes with it.
+  - (4) **The farm starts Basalt again when it stops by itself**, as it does vLLM, with its test (this replaces
+    BASALT_ENGINE_PLAN's *a crash marks the engine down*).
+  - (5) The farm's leftover Ollama: **no answer**; the default is night n° 42's to take at 02:00 (it stays as it is).
+- **2026-12-21, the chat (11:19), a report and the farm's capacity plan.** *"I want you to do a html reports of the
+  tests you cover and update the plan capacity we have in the farm with the new data and new recommendation. Aswell
+  as new recommandation fo the use case / presets we have (balanced, documents, vibe and computer)."*
+- **2026-12-21, the chat (11:19), ComfyQ.** *"I would also like you to start working on discovering comfyQ machines
+  on the network. https://github.com/b2renger/ComfyQ It should be a toggle activable in the ui and in the farm
+  backend to allow us to generate with comfyQ. When the user activates the tool and ask to generate, the model should
+  list the models served by comfyQ. When the user chooses a model, we should answer with a small text explaining the
+  basics and the prompt guides; and tell the user what it needs to provide and in which order. Then the user can
+  attach files and write the prompt to start the generation."* A feature the owner asks for; its plan comes first
+  ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)), with the line of `privacy.md` it needs (a prompt and attached files go to
+  a ComfyQ machine on the network) put to the owner before anything sends.
 - **2026-12-21, the chat (11:06), Cascade 3 and Nemotron 4.** On the line that the watch had found NVIDIA's
   Nemotron-Labs Cascade 3 (a coder of Glimmer's size) and had not measured it: *"for me it has no vision module, and
   nvidia will release nemotron4 soon I think"*. The session's reading, the owner's to overturn: **Cascade 3 is set

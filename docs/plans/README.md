@@ -43,7 +43,7 @@ processed in a cloud; the code follows the ponytail ladder.
   finding's fix, written 2026-12-21, to build after the tags of client v0.2.31 and farm-v0.0.68.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
-  **proposed 2026-12-21, waits for the owner's yes** (it changes a line of Open WebUI's contract).
+  **approved by the owner, 2026-12-21** (it changes a line of Open WebUI's contract, in the same commit).
 - [INSIGHTS_PLAN.md](INSIGHTS_PLAN.md) — opt-in usage statistics, so the sessions can see how the apps are used
   (owner 2026-11-12). Nothing built: it changes the promise "the farm stores nothing", so it **waits for the owner's
   decisions** (its §6). A first step that sends nothing is proposed there.
@@ -55,6 +55,23 @@ file stays the whole list.
 ---
 
 ## 1. Now
+
+00000. **The owner's answers and asks of 2026-12-21, 11:19** ([DECISIONS](../sessions/DECISIONS.md)). In this order:
+   - **Night n° 42: the four patches on `main` and both builds made again** (the owner: the tags wait one night),
+     as item 0000 says; the owner tests once, then says go.
+   - **The farm starts Basalt again when it stops by itself** (the owner's yes; review 2026-12-21, question 2):
+     as for vLLM (`up.js`'s engine supervision), with its test; BASALT_ENGINE_PLAN's *a crash marks the engine
+     down* and the farm's docs change with it. In the builds n° 42 makes if it is tested by then, else in the next
+     pair. **S**. Farm.
+   - **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), step 2** (the owner's yes): below, in item 0000's M3. **S–M**. Client.
+   - **A plan for Open WebUI 0.14.2 and later under the client, with no sign-in** (the owner's yes, bounded:
+     *"I dont really want a signin"*): what replaces the wait for the token, the three settings writes, the release
+     check; for finding M4, a port per install or nothing. The plan only; the owner reads it before code. **S**.
+   - **The tests' report in HTML, the farm's capacity plan and the four presets' recommendations with the new
+     measurements** (the owner's ask): [docs/reports/](../reports/). Docs and, where the farm's own numbers change,
+     code with its tests.
+   - **ComfyQ: finding its machines on the network, and generating from the chat** (the owner's ask):
+     [COMFYQ_PLAN](COMFYQ_PLAN.md) first; the line of `privacy.md` it needs is the owner's.
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test
@@ -78,10 +95,10 @@ file stays the whole list.
      `PYTHONHOME` stops the start, a person's own Python 3.12 packages are imported in place of the bundle's).
      Step 1, small: one tested function that drops Python's own four, sets `PYTHONNOUSERSITE=1` and drops the three
      Open WebUI names measured; the release check run with those variables set must pass. **S**. Client.
-     Step 2, **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), proposed 2026-12-21**: give Open WebUI only the variables a
-     program needs (a list by platform; on Windows the released sidecar started with nineteen names, and with
-     `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract: the owner's yes
-     (section 4). **S–M**. Client.
+     Step 2, **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), approved by the owner 2026-12-21**: give Open WebUI only
+     the variables a program needs (a list by platform; on Windows the released sidecar started with nineteen names, and with
+     `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract, in the same
+     commit. **S–M**. Client.
    - **M5, the farm: vLLM fetches a web address a request names.** **Patch ready, kept off `main` by the test
      build's freeze:** [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch), and
      [its doc changes](../reviews/2026-12-21-n41.vllm-no-web-media.docs.patch) (`farm.md`, the README)
@@ -1026,12 +1043,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   the client's own servers check `Host`, Open WebUI does not and is not ours to change. Two directions for a plan,
   neither tested: Open WebUI with its login on and the client signing its own window in by a header only it sends
   (an env setting of Open WebUI's and a header added by Electron; the existing user and chats must be kept), or, less,
-  a port chosen per install. It changes how Open WebUI is started: the owner's yes, asked in the summary of
-  2026-12-21. **M** plan.
-- **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md): Open WebUI gets only the variables a program needs, by name**
-  (review 2026-12-21 M3, step 2; step 1, the seven measured names, is built). Open WebUI 0.14.0 reads 983 names; the
-  client sets about sixty; the rest of a person's environment still reaches it. Yes or no to the list: asked in the
-  summary of 2026-12-21. **S–M**.
+  a port chosen per install. **The owner, 2026-12-21: a plan may be written, with no sign-in** (*"I dont really
+  want a signin, we don't really need one the way we work"*): the first direction is out; the plan (section 1,
+  item 00000) may propose the port, or nothing. **S** in that plan.
 - **`privacy.md` line 98 says *Not checked yet*** for Basalt's outward connections, looked at once on 2026-12-16
   (review 2026-12-21 L7). Proposed: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched
   over time.* The file is the owner's to reword.
@@ -1048,8 +1062,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   release check's own sign-in gets 403 without an `Origin` and no token with one; the check and the three settings
   calls answer 200 from the page with the cookie alone. So the bump needs a change in our shell (send no token; the
   release check's sign-in), which by the prime directive is the owner's to approve: asked in the summary of
-  2026-12-20. The cookie-only form answers on 0.14.0 as well (measured 13:13: 0.14.0 already sets the cookie). On a
-  yes: a short plan first (what replaces the wait for the token; the three writes; the release check's sign-in;
+  2026-12-20. The cookie-only form answers on 0.14.0 as well (measured 13:13: 0.14.0 already sets the cookie).
+  **The owner's yes to the plan, 2026-12-21, with no sign-in for people** (section 1, item 00000):
+  a short plan first (what replaces the wait for the token; the three writes; the release check's sign-in;
   folders migrate one way), then the bump with both release checks. **S** plan, **S–M** build. The
   client shell.
 - **Muse Glimmer 1.5 on a farm** (2026-12-20, [the coding lab's report](../research/CODING_LAB_REPORT_2026-12-20.md)):
