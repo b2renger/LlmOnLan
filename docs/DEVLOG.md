@@ -9,6 +9,40 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (16:50–17:17) — By day: **OWUI_COOKIE_PLAN built, a port per install (M4), Open WebUI pinned at 0.14.3**
+
+- **The client** (`e01a0b01`, before the pin moved, on 0.14.0): `app.js` `OWUI_AUTH_HEADERS_JS`, one text the page runs:
+  the token when there is one, else no header (the page's HTTP-only cookie goes by itself); the three settings writes
+  and `probeOwuiAuth` use it; the wait for the sign-in asks from the client's own page every 250 ms for 20 s (the
+  hidden page's timers had made it minutes on 0.14.3). `sidecar.ts` `owuiPortOf`: Open WebUI's port drawn once per
+  install in 20000–31999 and kept (`shell-settings.json` `owuiPort`); a busy one is replaced for that start only.
+  **Tests:** `unit.js` 42 (the fake page now signs in by token or cookie and refuses the rest: a page signed in by its
+  cookie runs the three writes with no header; shown at once; a sign-in that lands late, asked again from the host,
+  one reload; a refused token dropped; the headers' text evaluated with and without a token); the chat suite 2,107
+  (the port test), lint 0. One expectation moved: with no token and no cookie the web-search undo now reads a 401 and
+  writes nothing (`'already'`, as a failed read), where no token meant "not signed in" before 0.14.2.
+- **The scripts:** 0.14.3 refuses a sign-in that looks like a browser's (`utils/asgi_middleware.py`: a write with a
+  session cookie, or a sign-in carrying `Sec-Fetch-*`, `Origin` or `Referer`, must be same-origin; Node's fetch sends
+  `Sec-Fetch-Mode`): the release check, the rehearsal and the document check's driver sign in through
+  `shell/test/owui-signin.js` (`http.request`, the token from the answer or its cookie). The release check now times
+  the chat shown, reads back the date line the page wrote and checks the port was drawn and kept; its broken-database
+  step reads only `upgrade()` and skips a migration that looks first (0.14.3's newest all do: the first 0.14.3 run
+  timed out waiting for *keeps exiting*; the old rule had matched `resource_pin` by its downgrade's `create_table`).
+  The rehearsal no longer holds 8080.
+- **The release checks** (the packed client `0.2.30+n42` from `main`, farm A the scratch vLLM farm of 2026-12-19, farm B
+  the Farm app test build's files): **0.14.0** passed three times (16:58, 17:04 with the new checks: shown 2.3 s after
+  ready, port 23509 kept; 17:13 with the new broken-database rule, which picks the same migration there); **0.14.3**
+  passed (17:11: ready 14.9 s, **shown at 16.0 s**, the date line written, port 30813 kept, the PDF read by the farm,
+  LOL Vibe 1 s, the agent 4.1 s and its fence, the Computer, A5 at the quit and the kill, B2 5.7 s, the repair offered
+  and done, ready 24.8 s after).
+- **The pin-bump checklist** (INTEGRATION_BRIEF): `owui_doc_check.sh` PASS on 0.14.3 and 0.14.0 (its first 0.14.3 run
+  failed at its own sign-in, the 403 above); a 0.14.0 folder with a chat and a user setting started on 0.14.3, both kept
+  (`scratchpad/d1221/upgrade143/upgrade.js`); no env name the client sets dropped; `alembic.ini`, huggingface_hub,
+  onnxruntime unchanged; the new native dependencies have cp312 wheels for the five CI platforms (PyPI). Then the
+  pin: `sidecar/OPENWEBUI_VERSION` 0.14.3 and the docs, no code (invariant 5).
+- **Stopped and checked** (17:16): both scratch farms by `lol down`, the stand-in by its task; nothing of mine running,
+  the card at 50.3 GB, the farm people use as before.
+
 ## 2026-12-21 (16:38–16:54) — By day: **the farm-only release's test build `0.0.67+n42`**, with the H1 fix, checked
 
 - **The fix is on a local branch, `h1-release`, that nothing pushes** (one commit over `main`'s `f4b8cfb3`): `main` and

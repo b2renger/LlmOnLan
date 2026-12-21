@@ -24,6 +24,13 @@
 > (a table above the cards, a line on each card for this farm's GPU). Tested: the suite, 346 on both Nodes; the page
 > served by the farm's own code with a stand-in status and looked at. Not tested: on a real farm's page.
 >
+> **On `main`, not released (2026-12-21, by day): Open WebUI 0.14.3 with no sign-in, and a port per install**
+> (OWUI_COOKIE_PLAN, the owner's yes of 16:29): the page's calls send the token when there is one, else the cookie
+> goes by itself; the chat shown 1.9 s after Open WebUI is ready on 0.14.3 (minutes before); Open WebUI's port drawn
+> at random once per install (review M4). **Tested:** the release check on the packed client with 0.14.3 and with
+> 0.14.0, `owui_doc_check` on both, a 0.14.0 folder upgraded; unit.js 42, the chat suite 2,107. Not tested: the Mac,
+> Linux, a laptop (HUMAN_TESTS when a test build is made).
+>
 > **On `main`, not released (2026-12-21, by day): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
 > switch): the model library (Qwen4, Mistral 5 Nano, Muse Glimmer 1.5, shown since the owner's yes at 16:29 with Meta's under-18 line), Download, Serve, Update Basalt (v0.10.0), the
 > window, seats and pictures with one Apply, a restart when Basalt stops by itself, Start. **Tested:** the farm's
