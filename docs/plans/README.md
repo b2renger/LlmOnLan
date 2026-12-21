@@ -75,8 +75,9 @@ file stays the whole list.
      pair. **S**. Farm.
    - **[SIDECAR_ENV_PLAN](SIDECAR_ENV_PLAN.md), step 2** (the owner's yes): below, in item 0000's M3. **S–M**. Client.
    - **A plan for Open WebUI 0.14.2 and later under the client, with no sign-in** (the owner's yes, bounded:
-     *"I dont really want a signin"*): **written 2026-12-21, [OWUI_COOKIE_PLAN](OWUI_COOKIE_PLAN.md)**, two questions
-     (build it and move the pin; a port per install for M4). The owner reads it before code.
+     *"I dont really want a signin"*): **[OWUI_COOKIE_PLAN](OWUI_COOKIE_PLAN.md), approved 16:29 and built on `main`
+     the same evening**: the cookie sign-in, a port drawn per install (review M4), the pin at **0.14.3**; the release
+     check passed on 0.14.3 and on 0.14.0. Left: a test build for a laptop and the Mac (the 23rd–27th).
    - **The tests' report in HTML, with the capacity plan and the four presets' recommendations** (the owner's ask):
      **written 2026-12-21**, [the report](../reports/2026-12-21-tests-and-capacity.html).
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
@@ -88,7 +89,11 @@ file stays the whole list.
      `main` 2026-12-21** (off by default; nothing about a person is sent). Left of it: the panel's field for an
      added address (**S**), and a run inside a scratch farm at night. **Steps 2 and 3 built on `main` the same day**
      (the owner's answers of 12:22: Generate in LOL Vibe, ComfyQ untouched, no priority), walked in the client's
-     window by the harness (`k44-comfyq-generate`); left: a job on a real ComfyQ machine (the owner's yes).
+     window by the harness (`k44-comfyq-generate`). **On the real network (2026-12-21 17:20, the owner's yes for one
+     job):** `r3-comfyq-real` read the list (six models, three machines) and a guide, and booked one test job on
+     AN-A6000 (*next in line*; it ran 17:21–17:22); the scenario's own check of the queue's words failed after the
+     booking (fixed), so the result was not watched back into LOL Vibe. Left: that last step (one more job, the
+     owner's yes), the panel's field for an added address.
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test

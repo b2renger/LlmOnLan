@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (17:17–17:23) — By day: **Generate on the real ComfyQ network: the list, a guide, one test job**
+
+- **A scratch farm with ComfyQ on** (`d1221/comfyq-real`, slot 0's ports, the stand-in Ollama, beacon off): it heard
+  three machines and six models in 20 s (AN-4090-2, AN-5090-2, AN-A6000 on 10.10.17.x).
+- **`r3-comfyq-real`** (new, needsFarm `real`): reading only unless `LOL_COMFYQ_BOOK=<machine>/<model id>`. Reading
+  only, twice: passed (the six models numbered in LOL Vibe's window, a guide with *your next message books a real
+  job on …*). **With the owner's yes (16:29), one job** (17:20:43): AN-A6000, `image_flux3_klein_t2i` (*Make a
+  picture, slower but finer*, 39 s), the prompt *"TEST from LlmOnLan (a session checking its Generate button; please
+  ignore): a small red cube on a white table, soft daylight"*: **booked, *Waiting: next in line***; the farm's list
+  showed that model busy 17:21:01–~17:22:00, then free. **The scenario failed after the booking on its own check**
+  (its pattern knew *N job(s) ahead*, not *next in line*): the window closed, so the result coming back into the chat
+  was not watched (the farm logs no job id, by design). Fixed; reading only passes again. No second job booked.
+- **Stopped and checked** (17:23): the farm by `lol down`, the stand-in by its task; nothing of mine running, no port
+  of slot 0 or UDP 41999 held, the card at 50.3 GB, the farm people use as before.
+
 ## 2026-12-21 (16:50–17:17) — By day: **OWUI_COOKIE_PLAN built, a port per install (M4), Open WebUI pinned at 0.14.3**
 
 - **The client** (`e01a0b01`, before the pin moved, on 0.14.0): `app.js` `OWUI_AUTH_HEADERS_JS`, one text the page runs:

@@ -69,7 +69,12 @@ twelve seconds of listening:
    scenario `k44-comfyq-generate`, a stand-in farm and ComfyQ in `shell/test/mock`): it found that a Generate reply,
    a `local` reply, was drawn as a plain note (the list and guide showed their markdown as text); it is now marked
    `markdown` and drawn as a body, still never sent to the model as history. The six real models' guides went through
-   the farm's reader. The client already had, since v0.2.15,
+   the farm's reader. **On the real network** (2026-12-21 17:20, the owner's yes for one test job): the harness's
+   `r3-comfyq-real` (reading only unless `LOL_COMFYQ_BOOK=<machine>/<model>`) listed the network's six models on three
+   machines, read a guide, and booked one job on AN-A6000's *Make a picture, slower but finer* with a prompt that says
+   it is a test: *booked, next in line*; the model ran 17:21–17:22 (the farm's list showed it busy). The scenario then
+   failed on its own check of the queue's words (it knew *N job(s) ahead*, not *next in line*; fixed), so the result
+   coming back into the chat was not watched on a real machine (it was on the stand-in). The client already had, since v0.2.15,
    two tools of the Computer's MCP server for Open WebUI (`comfyq_models`, `comfyq_prompt_guide`), from a bundled
    snapshot of ComfyQ's workflows: those help write a prompt and never reach a machine; Generate reads what the
    machines serve now. The first wording follows.
