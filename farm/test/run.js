@@ -755,6 +755,55 @@ test('selfServer: /lol/client-ping is open, forwards body + remote ip; bad json 
     }
 });
 
+// Review 2026-12-21 H1: `lol up` has no net under its servers, so what a request handler threw ended the farm's
+// process. One ping did it, open to the LAN: `{"id":{"toString":1}}` (String() cannot make it into text).
+test('no request ends the farm: a handler that throws answers 500 and the server goes on; a ping holds only text and numbers', async () => {
+    const http = require('http');
+    let unhandled = 0;
+    const onUnhandled = () => { unhandled++; };
+    process.on('unhandledRejection', onUnhandled);
+    // 1. The real ping handler, cut from up.js (it lives inside `up`): what a device sends never makes it throw.
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    const a = src.indexOf('    const clients = new Map();');
+    const b = src.indexOf('    // Plugin keys are tied to the farm password', a);
+    assert.ok(a > 0 && b > a, 'up.js: the ping handler is where this test cuts it');
+    const onClientPing = new Function('liveHealth', `${src.slice(a, b)}\n return onClientPing;`)({});
+    assert.deepEqual(onClientPing({ id: { toString: 1 } }, '10.0.0.5'), { ok: false }, 'an id that is not a text is no client');
+    assert.deepEqual(onClientPing({ id: 'c1', name: { toString: 1 }, platform: ['x'], version: { valueOf: 1 } }, '10.0.0.5'), { ok: true });
+    assert.deepEqual(onClientPing({ id: 7, name: 'desk' }, { toString: 1 }), { ok: true }, 'a number is a text');
+    for (const junk of [null, 5, 'x', [], [{ id: { toString: 1 } }]]) assert.equal(onClientPing(junk, '').ok, false);
+    // 2. The panel's server: a handler that throws all the same answers 500, and the next request is served.
+    const server = startSelfServer({ httpPort: 0, getSnapshot: () => ({}), host: '127.0.0.1',
+        onClientPing: (body) => { if (body.boom) throw new TypeError('Cannot convert object to primitive value'); return { ok: true }; } });
+    await new Promise((r) => { if (server.listening) r(); else server.once('listening', r); });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const ping = (body) => fetch(`${base}/lol/client-ping`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(3000) });
+    // 3. The seat gate: the same, with a seat counter that throws.
+    const upstream = http.createServer((req, res) => { req.resume(); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    let boom = true;
+    const real = seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, idleReleaseSec: () => 900,
+        seats: { ...real, admit: (ip) => { if (boom) throw new Error('boom'); return real.admit(ip); } } });
+    const chat = () => fetch(`http://127.0.0.1:${gate.address().port}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(3000) });
+    try {
+        const bad = await ping({ boom: 1 });
+        assert.equal(bad.status, 500, 'the caller is told, in place of a connection cut by a dead farm');
+        assert.deepEqual(await bad.json(), { error: 'internal error' });
+        assert.equal((await ping({ id: 'c1' })).status, 200, 'and the next ping is served');
+        const g = await chat();
+        assert.equal(g.status, 500);
+        assert.equal((await g.json()).error.code, 'lol_internal');
+        boom = false;
+        assert.equal((await chat()).status, 200, 'and the next chat is served');
+        await new Promise((r) => setTimeout(r, 20));
+        assert.equal(unhandled, 0, 'nothing a request threw reached the process');
+    } finally {
+        process.removeListener('unhandledRejection', onUnhandled);
+        server.close(); gate.close(); upstream.close();
+    }
+});
+
 test('snapshot usage.clients mirrors clientsConnected (null on older farms)', () => {
     const c = defaultConfig();
     assert.equal(buildSnapshot(c, { proxyUp: true, clientsConnected: 3 }).usage.clients, 3);

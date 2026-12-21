@@ -2317,7 +2317,9 @@ async function run(args) {
             .map(([id, c]) => ({ id, ...c, lastSeenSec: Math.round((now - c.lastSeen) / 1000) }))
             .sort((a, b) => (a.idleSec ?? Infinity) - (b.idleSec ?? Infinity));
     };
-    const strCap = (v, max) => String(v == null ? '' : v).slice(0, max).trim();
+    // A text or a number, nothing else (review 2026-12-21 H1): String() throws on an object that cannot be made into
+    // text (`{"toString":1}`), and a ping is whatever a device on the LAN sent.
+    const strCap = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').slice(0, max).trim();
     function onClientPing(body, ip) {
         if (!body || typeof body !== 'object') return { ok: false };
         const id = strCap(body.id, 64);

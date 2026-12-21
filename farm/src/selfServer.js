@@ -168,7 +168,7 @@ async function refuse(res) {
 
 function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = null, adminToken = null, onClientPing = null, getPluginKeys = null, comfyq = null }) {
     let uploading = 0;   // ComfyQ pictures being read or sent now: two at a time (each up to 30 MB in memory)
-    const server = http.createServer(async (req, res) => {
+    const handle = async (req, res) => {
         const pathOnly = (req.url || '').split('?')[0].replace(/\/+$/, '') || '/';
         const method = req.method || 'GET';
 
@@ -401,6 +401,15 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
 
         res.writeHead(404, { 'content-type': 'text/plain' });
         res.end('not found');
+    };
+    // No request ends the farm (review 2026-12-21 H1). The handler is async and `lol up` has no net under it: what it
+    // threw became an unhandled rejection, and that ends a Node process. One ping did it, from any device on the LAN,
+    // with no password (its id an object that cannot be made into text). The caller gets a 500; the farm goes on.
+    const server = http.createServer((req, res) => {
+        handle(req, res).catch((e) => {
+            console.warn(`[self] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
+            try { if (res.headersSent) res.destroy(); else sendJson(res, 500, { error: 'internal error' }); } catch { /* the socket is gone */ }
+        });
     });
 
     server.on('error', (e) => {

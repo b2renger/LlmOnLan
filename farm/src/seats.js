@@ -347,7 +347,7 @@ function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}
 }
 
 function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null }) {
-    const server = http.createServer((req, res) => {
+    const handle = (req, res) => {
         const t0 = Date.now();
         const ip = (req.socket && req.socket.remoteAddress) || '';
         // Before anything else: a route the farm does not serve never reaches LiteLLM, nor a seat.
@@ -483,6 +483,18 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
             }
         });
         req.pipe(up);
+    };
+    // No request ends the farm (review 2026-12-21 H1: the panel's server fell to one ping). No request is known to make
+    // this door throw; it is the one every chat comes through, so what throws here costs that caller a 500, never the
+    // farm. What a response's own events throw later is outside this: each of them catches its own.
+    const server = http.createServer((req, res) => {
+        try { handle(req, res); } catch (e) {
+            console.warn(`[gate] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
+            try {
+                if (res.headersSent) res.destroy();
+                else { res.writeHead(500, OWN_HEADERS); res.end(JSON.stringify({ error: { message: 'The farm could not handle this request.', type: 'api_error', code: 'lol_internal' } })); }
+            } catch { /* the socket is gone */ }
+        }
     });
     return new Promise((resolve, reject) => {
         server.once('error', reject);
