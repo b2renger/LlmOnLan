@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-21 (16:38–16:54) — By day: **the farm-only release's test build `0.0.67+n42`**, with the H1 fix, checked
+
+- **The fix is on a local branch, `h1-release`, that nothing pushes** (one commit over `main`'s `f4b8cfb3`): `main` and
+  `night` get it with the release push only (DECISIONS 16:29; the advisor: one backup push of `main` would publish it).
+  The farm's suite **353 on Node 26 and on Electron's Node 24.23**; with the source files put back and the test kept,
+  352 passed and **its test failed**.
+- **The test build** (16:41, from that branch): `farm-app/dist/LlmOnLan-Farm-Setup-0.0.67+n42.exe`, 114,344,519 bytes,
+  sha256 `390c430a6b76ffec…`. Inside: 748 farm files, equal to the checkout by sha256, no `lol.config.json`, `.venv`,
+  runtime file or `admin.token`; Electron 45.7.0.
+- **Those files, started the Farm app's way** (a copy in scratch with copies of `.venv`, `.extract`, `.llamacpp` and
+  the embedding model; `ELECTRON_RUN_AS_NODE=1 …/electron.exe <copy>/bin/lol.js up --no-pick`, beacon off): the request
+  that ends every released farm was answered and the farm went on (`/lol/self` 200 after it). The probe is in the
+  session's scratch only.
+- **The client's release check with those files as the second farm: passed** (16:49–16:53, exit 0, release.md's way).
+  Farm A: the scratch farm of 2026-12-19 (`d1219/rc40`, the harness's ports, its own vLLM 0.33.0 from the trial root on
+  production's Qwen3.6 folder at 0.35 of the card, the reader and document search on, the stand-in Ollama). The packed
+  client `0.2.30+n41`, the released 0.14.0 sidecar: farm B chosen while Open WebUI was starting, ready on it in 48.5 s;
+  a chat; **the PDF read by farm B** (one `PUT /process` in B's log, none in A's); LOL Vibe 1 s; the coding agent 13.2 s
+  and its fence; the Computer 0.9 s; A5 at the quit and at the kill; B2 ready again in 12.3 s; the database broken and
+  repaired (ready 38.6 s after).
+- **Stopped and checked** (16:53): `lol down` from each folder (A's vLLM stopped by its farm), the stand-in by its task;
+  no process of mine left, none of the twelve ports listening, the card back at 50.3 GB, the farm people use as before
+  (0.0.65, Qwen4 on Basalt, 0 clients).
+- HUMAN_TESTS T14 part D now points at this build (10 minutes, this computer); the tag waits for the owner's go.
+
 ## 2026-12-21 (16:29–16:38) — By day: the owner's five yeses; **Glimmer shown**; three of review n° 41's held patches on `main`
 
 - **The answers** (16:29, all yes) in DECISIONS, the cookie plan's status line set to approved.
