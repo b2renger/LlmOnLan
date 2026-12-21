@@ -54,7 +54,7 @@ file stays the whole list.
 ## 1. Now
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
-   0 high, 5 medium, 7 low; review findings are work approved in advance). **Done the same night, in the test
+   0 high, 5 medium, 8 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
    Left, in this order: M5 (its patch is ready), M3's step 2, L5. As filed:
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
@@ -82,11 +82,17 @@ file stays the whole list.
      tests fail, production's golden adoption among them). The farm's suite passes with it; live, a scratch farm
      started from the patched code refused a web address and answered the same picture sent inside the request.
      To do when it is applied: `farm.md` and the README's vLLM section; llama.cpp checked the same way. **S**. Farm.
-   - **L5, the farm says what is proven, the client stops guessing by a name's first letters:** `/lol/self`'s
-     models carry the farm's own proof (`presets.js` `provenOf`), and `projects/models.mjs` reads it where a farm
-     gives it (its own rows stay for older farms). Today a fine-tune named `Qwen4-…-Uncensored` is *good at editing
-     code* for the client and unproven for the farm. **S**. Farm, client.
+   - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
+     *good at editing code* for the client and unproven for the farm, another size of Qwen4 would get the 35B's
+     label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean
+     the same (Qwen3.6 is proven for the farm's preset and only *tried* for the client, on purpose). The least: the
+     client's rows refuse a name with other words than the measured model's (the farm's `PLAIN_WORD` rule) and take a
+     publisher's prefix. A short plan first (one rule in two places, or one place). **S**. Client, maybe farm.
    - **L6, the client:** `project.modelWeak` names Qwen4 and no longer nemotron. With M2's batch.
+   - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
+     with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,
+     compared in `sidecarManager.ts` `installFrom` before `tar`; a release without one installs as today. It changes
+     CI: tried on a tag the owner cuts. **S**. Client, CI.
    - **The release check's `--keep`** left no client alive (three runs, 2026-12-21): find why the detached client
      dies with the script here, or say in its header how to keep one (it was relaunched by hand with the same seal).
    - Waiting on the owner (section 4): M4 (who may reach Open WebUI on this computer) and L7 (a line of `privacy.md`).

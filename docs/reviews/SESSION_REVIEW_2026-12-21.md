@@ -9,11 +9,11 @@ the owner's tests, client 0.2.30+n39.2 and Farm app 0.0.67+n40.*
 Open WebUI, what environment it gives it, what reaches its API), with the last review's leftover, a person's first
 screens in LOL Vibe, walked on the packed test build.*
 
-**In numbers:** 0 high, 5 medium, 7 low, 3 questions. Of the medium ones, two are in the work since the last
+**In numbers:** 0 high, 5 medium, 8 low, 3 questions. Of the medium ones, two are in the work since the last
 review (M1, M2), three are older than it and were found by going deep (M3, M4, M5). What was done with each is said
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
-small step and L6, in two new test builds. **Left:** M5 (its tested patch is ready, off `main`), M3's second step, M4, L5 and L7.
+small step and L6, in two new test builds. **Left:** M5 (its tested patch is ready, off `main`), M3's second step (a plan is written), M4, L5, L7 and L8.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was
 summarised). The findings below were not read by a second model; each carries its own proof.
@@ -192,7 +192,11 @@ The farm's proof is for the model and nothing else since night n° 38 (PROVEN_NA
 `qwen4-…-abliterated` are *good at editing code* for the client and unproven for the farm; `Qwen4-8B-Q4_K_M`
 (another size, should one appear) gets the 35B's label; `hf.co/unsloth/Qwen4-35B-A3B-GGUF:Q4_K_M` is proven for
 the farm and *Nobody has tried* for the client, with 8,192 tokens a step for a model that thinks long before a
-write. The fix is the farm saying it (a field of `/lol/self`'s models), not a second list in the client: a plan line.
+write. *Fix proposed:* not simply the farm's word carried to the client: the two lists do not mean the same
+(Qwen3.6 is *proven* for the farm's LOL Vibe preset and only *tried* for the client, on purpose: `models.mjs`'s own
+comment). The least: the client's rows refuse a name that carries other words than the measured model's, as the
+farm does since night n° 38 (`presets.js` `PLAIN_WORD`), and take a publisher's prefix (`hf.co/unsloth/…`). A short
+plan first, since the same rule would then live in two places.
 
 **L6 · `shell/renderer/chat/strings/project.en.mjs:141` (`modelWeak`) · the hint names a model the farm retired and
 not the one the school serves · filed (the client is frozen).** *If the farm serves Gemma 4 26B, qwen3.8 or nemotron,
@@ -203,6 +207,19 @@ the PRO 6000 and a Spark serve.
 is the owner's.** *Whether Basalt itself opens any connection outward while it serves*: looked at once on 2026-12-16
 (DEVLOG, n° 36: one socket listening on 127.0.0.1, no outbound one, no UDP; *one look, not a watch*). Proposed
 wording: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched over time.*
+
+**L8 · `shell/src/main/sidecarManager.ts:137` (`installFrom`) · the Open WebUI bundle and the coding agent's runtime
+are unpacked and run with no checksum · older than this review's scope · filed.** The client downloads
+`owui-sidecar-<platform>.tar.gz` (771 MB on Windows) at its first start and at a chat-engine update, and
+`dsh-runtime-<platform>.tar.gz` (about 120 MB) at *Install the coding agent*, from this repository's release over
+HTTPS, and runs what it unpacked. Nothing compares the file with a sum: the release's manifest is
+`{"owuiVersion":"0.14.0","bundleRev":"2"}` (read from v0.2.30's assets), `release.yml` writes no sum, `installFrom`
+reads none (its three callers: `sidecarManager.ts:241`, `:307`, `index.ts:952`). The installer itself is checked by
+the updater (`latest.yml`'s sha512). A file cut short fails at `tar`; one swapped or damaged in a way that still
+unpacks does not. The same release would carry the sum, so this guards the file, not the release. *Fix proposed:*
+a `<file>.sha256` beside each of the two archives (one more line in two steps of `release.yml`), fetched and
+compared before `tar`; a release without one (the older ones) installs as today. It changes the release pipeline:
+to try on a tag the owner cuts.
 
 **Also seen** (no finding of its own): HUMAN_TESTS T14 part B still said *no session can reach the Spark yet, so
 this part is yours*, above the line that says a session did it on both Sparks on 2026-12-18: corrected. The release
@@ -261,6 +278,12 @@ detach under `--keep` (the test script, this session).
   project says *There is no index.html yet. Ask the agent to make one.* With the screen locked the panel stays empty
   by design (a hidden page starts nothing): the walk needs the harness's `forcePageVisible`.
 - **Preferences ▸ About**: *LlmOnLan v0.2.30+n39.2 · Open WebUI v0.14.0 · Chat experience powered by Open WebUI*.
+- **The Open WebUI webview** (`index.ts:716-745`, read): it stays on Open WebUI's own address; a window it opens is
+  kept only for Open WebUI's own pages and its community site; other links go to the system browser; the
+  microphone, camera and clipboard are granted to its own origin only. The page holds one `<webview>`, written in
+  its own markup, and nothing creates another. There is no `will-attach-webview` guard (Electron's checklist names
+  one): what could attach a second webview is the app's own page, which already holds the `lol` door, so none was
+  filed.
 - **What the scope put in a public repository:** the 442 files added or changed since the last review (369 new, most
   of them the lab's result files) hold no key, token or private-key pattern (a scan by pattern, not a reading); the
   e-mail addresses in them are fixtures (`example.com`, `school.org`) and one package author's.
