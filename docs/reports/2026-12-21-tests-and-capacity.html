@@ -106,7 +106,7 @@
     <div class="card"><div class="n">48</div><div class="l">people at once pass the class rule on the RTX PRO 6000, through the farm (Qwen4 on Basalt)</div></div>
     <div class="card"><div class="n">49 tok/s</div><div class="l">for each of 32 people writing at once on that card; the rule asks for 15</div></div>
     <div class="card"><div class="n">8 to 16</div><div class="l">people on one DGX Spark with the same model: a group, not a class</div></div>
-    <div class="card"><div class="n">524,288</div><div class="l">tokens for each person at no cost in seats: a 492,000-token document is read in 21 s</div></div>
+    <div class="card"><div class="n">524,288</div><div class="l">tokens for each person on the RTX PRO 6000, at no cost in seats: a 492,000-token document is read in 21 s</div></div>
   </div>
   <ol>
     <li><b>One setting now serves every use on the school's cards.</b> Qwen4-35B-A3B on Basalt gives the RTX PRO 6000 48 seats of 524,288
@@ -135,9 +135,9 @@
         <td><b>A class of 30, with room.</b> 48 pass the rule through the farm when everyone sends at once; 64 pass once a session is under way.</td>
         <td>16–17 Dec, through the farm<br>19–20 Dec, the engine alone</td></tr>
       <tr><td><b>DGX Spark</b><br><span class="note">128 GB, shared with the system</span></td>
-        <td>Basalt · Qwen4-35B-A3B (4-bit pack)<br><b>16 seats</b>, 524,288 tokens each<br><span class="note">the farm sets 8 today</span></td>
+        <td>Basalt · Qwen4-35B-A3B (4-bit pack)<br><b>16 seats</b><br><span class="note">the farm sets 8 today, with 524,288 tokens each</span></td>
         <td><b>A group of 8</b> from a cold start, 16 once under way at 20 tokens a second each.</td>
-        <td>19–20 Dec, the engine alone, 16 seats</td></tr>
+        <td>19–20 Dec, the engine alone, 16 seats, a window of 262,144 tokens. <span class="warn">Not measured at 524,288, nor through the Spark's farm.</span></td></tr>
       <tr><td><b>Two DGX Sparks</b></td>
         <td>Apart, each with its own farm</td>
         <td>Two groups of 8 to 16. Linking them gains nothing for these models.</td>
@@ -152,7 +152,7 @@
         <td>14 Nov to 6 Dec</td></tr>
     </tbody>
   </table></div>
-  <p class="note">Basalt runs only on NVIDIA's Blackwell cards, and was measured here on the RTX PRO 6000 and the DGX Spark. It is one
+  <p class="note">On the RTX PRO 6000 the window costs no seat: 48 people passed at 64k and at 524,288 alike. Basalt runs only on NVIDIA's Blackwell cards, and was measured here on the RTX PRO 6000 and the DGX Spark. It is one
   author's project: what that means for a farm is in <a href="../research/BASALT_2026-12-16.md">the note of 16 December</a>.</p>
 </section>
 
@@ -185,6 +185,8 @@
           voice and speech to text loaded beside it.</td></tr>
     </tbody>
   </table></div>
+  <p class="note">The Spark's 16 seats were measured with a window of 262,144 tokens, the engine reached directly. With the farm's 524,288 and
+  through its gate they are still to measure.</p>
   <h3>Three things that follow</h3>
   <ul>
     <li><b>LOL Vibe no longer needs document reading off.</b> On vLLM the preset turned it off to give 9 GB back to conversations. Basalt
@@ -222,7 +224,8 @@
 
 <section id="class">
   <h2>A class: how fast each person is served as the room fills</h2>
-  <p>Each person sends a new prompt of about 4,000 tokens. The engine is reached directly (Basalt v0.10.0), with no farm in front.</p>
+  <p>Each person sends a new prompt of about 4,000 tokens. The engine is reached directly (Basalt v0.10.0, a window of 262,144 tokens),
+  with no farm in front.</p>
   <div class="two">
     <div class="panel chart" id="c-pro"></div>
     <div class="panel chart" id="c-spark"></div>

@@ -21,7 +21,8 @@ Read in the code and run on 2026-12-21:
 - **Basalt's seats and window are set in the config file only** (BASALT_SETTINGS_PLAN).
 - **Setting Basalt up on a DGX Spark writes 8 seats** (`basaltSetup.js` `blockFor`: *the Spark's vLLM held 8 at 32k;
   Basalt there is not measured*). It is measured now: 8 people from a cold start, 16 once under way at 20 tokens a
-  second each (RESULTS ▸ *The coding lab*, the engine reached directly with 16 seats).
+  second each (RESULTS ▸ *The coding lab*: the engine reached directly, 16 seats, a window of 262,144 tokens, not
+  the farm's 524,288).
 
 ## What the measurements say (the report has the tables)
 
@@ -50,7 +51,8 @@ Read in the code and run on 2026-12-21:
    **M.** Farm (`capacity/`, its page, the suite's *capacity scenarios*).
 3. **16 seats on a DGX Spark** for a new Basalt setup (`blockFor`), with its test and the README's line. A Spark
    already set up keeps its 8 until step 4, or until the owner changes its file. **Not measured through a farm's gate
-   on a Spark:** to measure first, at night over SSH (it loads the Spark: the owner's yes for that run). **S.**
+   on a Spark, nor at the farm's window of 524,288:** to measure first, at night over SSH (it loads the Spark: the
+   owner's yes for that run). **S.**
 4. **Basalt's seats and window from the panel** ([BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md), waiting for its yes).
    With it the Documents preset can offer 1,048,576 tokens for a small group.
 5. **The docs with each step:** `farm/README.md` (*Presets*, *Multiple users & capacity*), `docs/context/farm.md`, the
