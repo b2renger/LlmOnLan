@@ -275,22 +275,34 @@
   const BASALT_USE = { class: 'balanced', rag: 'rag', xr: 'vibe', workshop: 'computer' };   // a card → the use measured for it
   // The rows the catalog knows both ends of: { row, hw, model }.
   function basaltRows(basalt, catalog) {
+    const lib = (basalt && Array.isArray(basalt.models) && basalt.models) || [];
     return ((basalt && Array.isArray(basalt.rows) && basalt.rows) || []).map((row) => {
       if (!row || typeof row !== 'object') return null;
-      const hw = catalog.hardware.find((h) => h.id === row.box), model = catalog.models.find((m) => m.id === row.model);
+      // The model by Basalt's library (its name), else the catalog's: Glimmer and Nano are not in the catalog.
+      const l = lib.find((m) => m && m.id === row.model);
+      const hw = catalog.hardware.find((h) => h.id === row.box), model = l ? { id: l.id, name: l.name } : catalog.models.find((m) => m.id === row.model);
       return hw && model && row.says && typeof row.says.people === 'string' ? { row, hw, model } : null;
     }).filter(Boolean);
   }
+  // The library model a served name belongs to ("Qwen4-35B-A3B-MXFP8 · Basalt" → qwen4-35b-a3b), by its packs' files.
+  function basaltModelOf(basalt, served) {
+    const name = String(served || '').replace(/ · Basalt$/, '');
+    const lib = (basalt && Array.isArray(basalt.models) && basalt.models) || [];
+    const m = lib.find((x) => x && Array.isArray(x.packs) && x.packs.some((p) => p && String(p.file).replace(/\.basalt$/i, '') === name));
+    return m ? m.id : null;
+  }
   // What was measured on one box, for one card: the people, and that use where it was measured. null: no row.
-  function basaltNote(basalt, catalog, hwId, cardId) {
-    const hit = basaltRows(basalt, catalog).find((x) => x.hw.id === hwId);
+  // `modelId`: the model the farm serves (its row first), else the box's first row (Qwen4, the farm's default).
+  function basaltNote(basalt, catalog, hwId, cardId, modelId) {
+    const rows = basaltRows(basalt, catalog).filter((x) => x.hw.id === hwId);
+    const hit = rows.find((x) => x.model.id === modelId) || rows[0];
     if (!hit) return null;
     const use = hit.row.says[BASALT_USE[cardId]];
     return Object.assign({}, hit, { text: modelName(hit.model) + ' on Basalt, measured (' + hit.row.measured + '), not estimated: '
       + hit.row.says.people + '.' + (typeof use === 'string' ? ' For this use: ' + use + '.' : '') });
   }
 
-  const api = { USES, SCENARIOS, scenario, card, recommend, unmet, score, matchHardware, matchModel, matchModelWhole, SHORT, hwName, modelName, basaltRows, basaltNote };
+  const api = { USES, SCENARIOS, scenario, card, recommend, unmet, score, matchHardware, matchModel, matchModelWhole, SHORT, hwName, modelName, basaltRows, basaltNote, basaltModelOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.Scenarios = api;
   else root.Scenarios = api;

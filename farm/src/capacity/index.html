@@ -353,7 +353,7 @@ footer a, .detail a, .farm a { color: var(--accent) }
     let html = res.picks.length ? '<ol class="recs">' + res.picks.map((p, i) => '<li>' + recButton(sc, p, i + 1) + '</li>').join('') + '</ol>'
       : '<p class="none">No box in the catalog serves ' + sc.people + ' people this way with room to spare. Try fewer people, a shorter context, or several boxes behind one farm.</p>';
     // What was measured on this farm's GPU with Basalt comes first: the picks below are the estimator's, which models vLLM.
-    const bn = FARM ? Sc.basaltNote(BASALT, CAT, FARM.id, sc.id) : null;
+    const bn = FARM ? Sc.basaltNote(BASALT, CAT, FARM.id, sc.id, Sc.basaltModelOf(BASALT, SELF && SELF.backend && SELF.backend.model)) : null;
     if (bn) html = '<div class="here-line basalt"><b>On this farm\'s GPU, with Basalt:</b> ' + esc(bn.text) + ' The picks below are vLLM\'s.</div>' + html;
     // A farm that serves Basalt: the measured line above is what it does. The estimator's line for "this farm" would give
     // the same model a second, estimated figure as if vLLM served it: left out.

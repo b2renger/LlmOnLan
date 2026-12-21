@@ -1,5 +1,5 @@
 {
-  "about": "Basalt as measured: one row for a box and a model. presets.js quotes a row in a Basalt farm's reasons; the capacity page will list them (docs/plans/CAPACITY_BASALT_PLAN.md step 2). No estimate is made from these rows: the estimator models vLLM's batching, not Basalt's.",
+  "about": "Basalt's models, as the farm offers them and as they were measured. `models`: the library the panel's Basalt section lists (each pack pinned by Hub revision and sha256; the engine's settings for each kind of GPU; what the model is for, in plain words). `rows`: what was measured, one row for a box and a model. presets.js and the capacity page read both. No estimate is made from these rows: the estimator models vLLM's batching, not Basalt's.",
   "rule": "People pass when the first word comes within 5 s for 95 % of them and 90 % of answers are written at 15 tokens a second or more.",
   "rows": [
     {
@@ -36,6 +36,221 @@
         "rag": null,
         "vibe": "42 of 45 on the coding agent's five tasks, 23 s a task, and 21 of 21 design tasks",
         "computer": "32 of 32 Blender requests done through tool calls, 7.6 s each"
+      }
+    },
+    {
+      "box": "rtx-pro-6000-ws",
+      "model": "muse-glimmer-1.5-30b",
+      "pack": "NVFP4",
+      "farm": null,
+      "cold": 16,
+      "underWay": 48,
+      "aloneTps": 224,
+      "measured": "2026-12-19 to 2026-12-20",
+      "source": "docs/spike/RESULTS.md: The coding lab",
+      "says": {
+        "people": "48 people passed the class rule once a session is under way and 16 from a cold start, the engine reached directly with 64 seats; 32 at once get 24 tokens a second each",
+        "balanced": "it passed the gate's 28 checks at both efforts, reads pictures, calls tools, and answered five French answers clean",
+        "rag": "20 of 20 questions on a 55,000-token text",
+        "vibe": "45 of 45 on the coding agent's five tasks, 21 of 21 design tasks, and 6 of 6 two-file projects",
+        "computer": "47 of 48 Blender requests through tool calls, 6.5 s each"
+      }
+    },
+    {
+      "box": "rtx-pro-6000-ws",
+      "model": "mistral-5-nano",
+      "pack": "MXFP4",
+      "farm": null,
+      "cold": 16,
+      "underWay": 32,
+      "aloneTps": 250,
+      "measured": "2026-12-19 to 2026-12-20",
+      "source": "docs/spike/RESULTS.md: The coding lab (a pack converted on spark-2cb5, not the Hub's)",
+      "says": {
+        "people": "32 people passed the class rule once a session is under way and 16 from a cold start, the engine reached directly with 32 seats; 32 at once get 22 tokens a second each",
+        "balanced": "it passed the gate's 28 checks at both efforts and answered five French answers clean",
+        "rag": "18 of 20 questions on a 55,000-token text",
+        "vibe": "44 of 45 on the coding agent's five tasks, 12.5 s a task",
+        "computer": "48 of 48 Blender requests through tool calls, 5.6 s each"
+      }
+    },
+    {
+      "box": "dgx-spark",
+      "model": "muse-glimmer-1.5-30b",
+      "pack": "NVFP4",
+      "farm": null,
+      "cold": 2,
+      "underWay": 2,
+      "aloneTps": 37,
+      "measured": "2026-12-19 to 2026-12-20",
+      "source": "docs/spike/RESULTS.md: The coding lab (beside the farm's loaded Qwen4)",
+      "says": {
+        "people": "2 people passed the class rule, beside the farm's own loaded Qwen4 (not alone); one coder alone gets 37 tokens a second",
+        "vibe": "6 of 6 lab tasks by LOL Vibe's agent and both two-file projects, 6 to 17 minutes a task"
+      }
+    },
+    {
+      "box": "dgx-spark",
+      "model": "mistral-5-nano",
+      "pack": "MXFP4",
+      "farm": null,
+      "cold": 2,
+      "underWay": 4,
+      "aloneTps": 45,
+      "measured": "2026-12-19 to 2026-12-20",
+      "source": "docs/spike/RESULTS.md: The coding lab",
+      "says": {
+        "people": "4 people passed the class rule once under way and 2 from a cold start, the engine reached directly with 16 seats",
+        "vibe": "42 of 45 on the coding agent's five tasks, 52 s a task"
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4 35B-A3B",
+      "maker": "Qwen (Alibaba)",
+      "licence": "Apache-2.0",
+      "minVersion": "0.8.0",
+      "packs": [
+        {
+          "id": "qwen4-35b-a3b-mxfp8",
+          "label": "8-bit",
+          "for": "big",
+          "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+          "rev": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
+          "file": "Qwen4-35B-A3B-MXFP8.basalt",
+          "bytes": 61871688510,
+          "sha256": "70435cdeaa6df633b8244d4b0ae115926338e8c713f7007f22d8def74e6b73c6"
+        },
+        {
+          "id": "qwen4-35b-a3b-nvfp4",
+          "label": "4-bit",
+          "for": "small",
+          "repo": "jesdga/Qwen4-35B-A3B-Basalt",
+          "rev": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
+          "file": "Qwen4-35B-A3B-NVFP4.basalt",
+          "bytes": 34384266513,
+          "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0"
+        }
+      ],
+      "engine": {
+        "kv": "int8",
+        "ple": true,
+        "presencePenalty": 1.5,
+        "vision": true,
+        "window": 524288,
+        "maxWindow": 1048576,
+        "seats": {
+          "big": 48,
+          "unified": 16,
+          "other": 16
+        }
+      },
+      "hidden": false,
+      "recommend": {
+        "headline": "The class model: the fastest, and the one the school's farms serve.",
+        "people": {
+          "big": "48 people at once on an RTX PRO 6000, through the farm",
+          "unified": "16 people once a session is under way on a DGX Spark, 8 when everyone starts together"
+        },
+        "goodFor": "A class chatting; documents of hundreds of pages (512k tokens a person, up to 1M); pictures; tool calls and Blender (46 of 48 requests, 2.3 s each).",
+        "watch": "Weaker on larger code: 1 of 6 two-file projects by LOL Vibe's agent (5 of 6 with a tool that runs its code). In a long French answer a word in Chinese can slip in.",
+        "presets": [
+          "balanced",
+          "rag",
+          "computer",
+          "vibe"
+        ]
+      }
+    },
+    {
+      "id": "muse-glimmer-1.5-30b",
+      "name": "Muse Glimmer 1.5 30B",
+      "maker": "Meta",
+      "licence": "Apache-2.0, with Meta's usage policy",
+      "minVersion": "0.10.0",
+      "packs": [
+        {
+          "id": "muse-glimmer-1.5-30b-nvfp4",
+          "label": "4-bit",
+          "for": "any",
+          "repo": "jesdga/Muse-Glimmer-1.5-Basalt",
+          "rev": "cc9927ff66a17699b784c3840ca2537e61a841d3",
+          "file": "Muse-Glimmer-1.5-30B-NVFP4.basalt",
+          "bytes": 19307681408,
+          "sha256": "81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e"
+        }
+      ],
+      "engine": {
+        "kv": "int8",
+        "ple": false,
+        "presencePenalty": null,
+        "vision": true,
+        "window": 262144,
+        "maxWindow": 1048576,
+        "seats": {
+          "big": 48,
+          "unified": 4,
+          "other": 16
+        }
+      },
+      "hidden": true,
+      "hiddenWhy": "Meta's usage policy says it \"is not intended for individuals under the age of 18\": shown once the owner says every person who would use it is an adult.",
+      "recommend": {
+        "headline": "The coding model: on our coding tasks it equals Claude Sonnet.",
+        "people": {
+          "big": "48 people once a session is under way on an RTX PRO 6000 (16 when everyone starts together), at half Qwen4's speed",
+          "unified": "1 or 2 coders on a DGX Spark"
+        },
+        "goodFor": "A coding lab: 6 of 6 two-file projects and the three real bugs by LOL Vibe's agent; 18 of 18 lab tasks with a tool that runs its code; 26 of 26 everyday design tasks; clean French.",
+        "watch": "A class gets half Qwen4's speed. Meta's usage policy: not for people under 18. Needs Basalt 0.10.0 or later.",
+        "presets": [
+          "vibe"
+        ]
+      }
+    },
+    {
+      "id": "mistral-5-nano",
+      "name": "Mistral 5 Nano (preview)",
+      "maker": "Mistral AI",
+      "licence": "Mistral 5 Ecosystem Open-Weight License",
+      "minVersion": "0.9.0",
+      "packs": [
+        {
+          "id": "mistral-5-nano-mxfp4",
+          "label": "4-bit",
+          "for": "any",
+          "repo": "jesdga/Mistral-5-Nano-Basalt",
+          "rev": "3a5683425369909fd2b9cb48fb8793567c6e156b",
+          "file": "Mistral-5-Nano-Preview-MXFP4.basalt",
+          "bytes": 59214119810,
+          "sha256": "a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200"
+        }
+      ],
+      "engine": {
+        "kv": null,
+        "ple": false,
+        "presencePenalty": null,
+        "vision": true,
+        "window": 262144,
+        "maxWindow": 1048576,
+        "seats": {
+          "big": 32,
+          "unified": 4,
+          "other": 16
+        }
+      },
+      "hidden": false,
+      "recommend": {
+        "headline": "A second opinion, from Mistral: a preview, neither the class model nor the lab's.",
+        "people": {
+          "big": "32 people on an RTX PRO 6000, at under half Qwen4's speed (give it 32 seats, not 64)",
+          "unified": "4 people once under way on a DGX Spark, 2 when everyone starts together"
+        },
+        "goodFor": "Clean French, tool calls, Blender (48 of 48 requests).",
+        "watch": "Qwen4 serves a class twice as fast; Glimmer codes better. A preview. Its licence asks a \"Model as a Service\" business for a separate licence (a school's own farm reads as neither). This pack is the Hub's: the one measured was converted on a Spark from the same checkpoint.",
+        "presets": []
       }
     }
   ]

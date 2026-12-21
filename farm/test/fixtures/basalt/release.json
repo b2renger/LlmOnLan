@@ -1,36 +1,36 @@
 {
   "schema": 1,
-  "version": "0.8.0",
-  "tag": "v0.8.0",
-  "commit": "bb70ebecd4fa0a0413aceaa42922f36b3fe810b7",
+  "version": "0.10.0",
+  "tag": "v0.10.0",
+  "commit": "a4cfc94f798402d9895a55a68fdd3fafcc6ec429",
   "min_driver": 580,
   "assets": [
     {
-      "name": "basalt-v0.8.0-linux-arm64.tar.gz",
+      "name": "basalt-v0.10.0-linux-arm64.tar.gz",
       "platform": "linux-arm64",
-      "size": 93423347,
-      "sha256": "c6397456f127008ee101e6bbbccc48f1cf8dfe7c15a2bfc8912432e214801927",
+      "size": 100219145,
+      "sha256": "990e5b1fca0d971cc3c59ab9aca50104a191e9641bcc100cc43fb10123e541f7",
       "cuda_version": "13.0.2"
     },
     {
-      "name": "basalt-v0.8.0-linux-x64.tar.gz",
+      "name": "basalt-v0.10.0-linux-x64.tar.gz",
       "platform": "linux-x64",
-      "size": 95759592,
-      "sha256": "f398fc998b1d54136c400684607c6e0ee2bb2c4169f179c700976c7da0da85bd",
+      "size": 102612356,
+      "sha256": "9770620da927d1cb6e6d3e0a5235f04f3cd12d49457ae837060ded0833251392",
       "cuda_version": "13.0.2"
     },
     {
-      "name": "basalt-v0.8.0-windows-arm64.zip",
+      "name": "basalt-v0.10.0-windows-arm64.zip",
       "platform": "windows-arm64",
-      "size": 90896089,
-      "sha256": "60f8a290701193002f7880507cdf10922acfe0191aee12b3f99f98322cda8e56",
+      "size": 97051989,
+      "sha256": "3dd3399f8b31f5cc1193cab0d4f76a9eb32951583da9b654ccdc639f75c884ee",
       "cuda_version": "13.5.0"
     },
     {
-      "name": "basalt-v0.8.0-windows-x64.zip",
+      "name": "basalt-v0.10.0-windows-x64.zip",
       "platform": "windows-x64",
-      "size": 91517185,
-      "sha256": "2fdcc6b2a0644152b075539fbabb11671398afb20a45163283024eed8b5a26bd",
+      "size": 98286673,
+      "sha256": "4b73a23ae413702caa71bf60c27fcbc089a5cdb1756b135b4dc9d1ab848a19b6",
       "cuda_version": "13.0.2"
     }
   ]

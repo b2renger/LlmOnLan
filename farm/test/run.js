@@ -2830,7 +2830,7 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
     // here, on a Node that has it (this computer's, CI's). Everywhere, the pins must equal the manifest's entries.
     const blake = (() => { try { require('crypto').createHash('blake2b512'); return true; } catch { return false; } })();
     if (blake) {
-        assert.equal(s.verifyMinisign(data, sig), 'basalt v0.8.0', "release.json is Basalt's, signed with its published key");
+        assert.equal(s.verifyMinisign(data, sig), 'basalt v0.10.0', "release.json is Basalt's, signed with its published key");
         const flipped = Buffer.from(data); flipped[20] ^= 1;
         assert.equal(s.verifyMinisign(flipped, sig), null, 'one byte changed: refused');
         assert.equal(s.verifyMinisign(data, sig, 'RWQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'), null, 'another key: refused');
@@ -2841,10 +2841,10 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
         assert.ok(m, `${k} is in the signed manifest`);
         assert.deepEqual([m.sha256, m.size], [a.sha256, a.bytes], `${k}: the pinned sha256 and size are the signed ones`);
     }
-    assert.equal(s.assetFor('linux', 'arm64').file, 'basalt-v0.8.0-linux-arm64.tar.gz', 'the DGX Spark: Linux on Arm');
-    assert.equal(s.assetFor('win32', 'x64').file, 'basalt-v0.8.0-windows-x64.zip');
+    assert.equal(s.assetFor('linux', 'arm64').file, 'basalt-v0.10.0-linux-arm64.tar.gz', 'the DGX Spark: Linux on Arm');
+    assert.equal(s.assetFor('win32', 'x64').file, 'basalt-v0.10.0-windows-x64.zip');
     assert.equal(s.assetFor('darwin', 'arm64'), null, 'a Mac: no Basalt');
-    assert.equal(s.folderOf(s.ASSETS['linux-arm64']), 'basalt-v0.8.0-linux-arm64', "the archive's top folder");
+    assert.equal(s.folderOf(s.ASSETS['linux-arm64']), 'basalt-v0.10.0-linux-arm64', "the archive's top folder");
     const spark = { gpu: 'NVIDIA GB10', computeCap: '12.1', vramGb: 119, ramGb: 119, unified: true };
     const pro = { gpu: 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition', computeCap: '12.0', vramGb: 96, ramGb: 126, unified: false };
     assert.equal(s.packFor(spark), s.PACKS.nvfp4, 'the Spark: the 4-bit pack (the owner, 2026-12-17)');
@@ -2889,9 +2889,9 @@ test('Basalt setup job: refuses another GPU, a full disk and a download that is 
         await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'darwin', arch: 'arm64' }, deps()), /no build for this computer/);
         await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'linux', arch: 'arm64' }, deps({ freeBytes: async () => 10e9 })),
             /Basalt needs about 36 GB free/, 'the 4-bit pack and the release do not fit in 10 GB');
-        const archive = path.join(tmp, 'basalt-v0.8.0-linux-arm64.tar.gz');
+        const archive = path.join(tmp, 'basalt-v0.10.0-linux-arm64.tar.gz');
         const bad = deps({ download: async () => { fs.writeFileSync(archive, 'not it'); return { path: archive }; }, sha256File: async () => 'deadbeef' });
-        await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'linux', arch: 'arm64' }, bad), /not the file Basalt v0\.8\.0 signed/);
+        await assert.rejects(s.setup({ hw: spark, storageDir: tmp, farmDir: tmp, platform: 'linux', arch: 'arm64' }, bad), /not the file Basalt v0\.10\.0 signed/);
         assert.ok(!fs.existsSync(archive), 'the wrong file is deleted');
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
@@ -5166,9 +5166,15 @@ test('capacity page: Basalt\'s measured rows are shown beside the estimates, for
     const cat = require(path.join(dir, 'catalog.json'));
     const basalt = require(path.join(dir, 'basalt.json'));
     const rows = Sc.basaltRows(basalt, cat);
-    assert.deepEqual(rows.map((x) => [x.hw.id, x.model.id, x.row.farm, x.row.cold, x.row.underWay]), [['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 16, 64], ['dgx-spark', 'qwen4-35b-a3b', 16, 8, 16]]);
+    assert.deepEqual(rows.map((x) => [x.hw.id, x.model.id, x.row.farm, x.row.cold, x.row.underWay]), [
+        ['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 16, 64], ['dgx-spark', 'qwen4-35b-a3b', 16, 8, 16],
+        ['rtx-pro-6000-ws', 'muse-glimmer-1.5-30b', null, 16, 48], ['rtx-pro-6000-ws', 'mistral-5-nano', null, 16, 32],
+        ['dgx-spark', 'muse-glimmer-1.5-30b', null, 2, 2], ['dgx-spark', 'mistral-5-nano', null, 2, 4]]);
+    assert.equal(rows[2].model.name, 'Muse Glimmer 1.5 30B', 'a model the catalog does not know is named by Basalt\'s library');
     const pro = Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class');
-    assert.ok(pro.text.startsWith('Qwen4-35B-A3B on Basalt, measured (2026-12-16 to 2026-12-20), not estimated: 48 people at once passed the class rule through the farm'), pro.text);
+    assert.ok(pro.text.startsWith('Qwen4 35B-A3B on Basalt, measured (2026-12-16 to 2026-12-20), not estimated: 48 people at once passed the class rule through the farm'), pro.text);
+    assert.equal(Sc.basaltModelOf(basalt, 'Muse-Glimmer-1.5-30B-NVFP4 · Basalt'), 'muse-glimmer-1.5-30b', 'the served name → the library model');
+    assert.ok(Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class', 'muse-glimmer-1.5-30b').text.startsWith('Muse Glimmer 1.5 30B on Basalt'), 'the model the farm serves first');
     assert.ok(pro.text.endsWith('For this use: it passed the gate\'s 28 checks, reads pictures and calls tools.'), pro.text);
     assert.ok(Sc.basaltNote(basalt, cat, 'dgx-spark', 'xr').text.includes('For this use: 42 of 45 on the coding agent\'s five tasks'));
     assert.ok(!Sc.basaltNote(basalt, cat, 'dgx-spark', 'rag').text.includes('For this use'), 'a use not measured on that GPU: the people only');
@@ -9143,7 +9149,7 @@ test('presets: on a farm that runs Basalt a preset keeps the engine, its model, 
     // The data: every row names a box and a model the capacity page knows, and says something of the people.
     const CAT = require('../src/capacity/catalog.json');
     for (const r of PR.BASALT.rows) {
-        assert.ok(CAT.hardware.some((h) => h.id === r.box) && CAT.models.some((m) => m.id === r.model), `${r.box} ${r.model}`);
+        assert.ok(CAT.hardware.some((h) => h.id === r.box) && PR.BASALT.models.some((m) => m.id === r.model), `${r.box} ${r.model}: a box the capacity page knows, a model of Basalt's library`);
         assert.ok(r.says && typeof r.says.people === 'string' && r.measured && r.source, r.box);
     }
     // The dry run and Apply: plugins, and no engine control.
