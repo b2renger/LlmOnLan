@@ -69,12 +69,16 @@
   command only while a person allowed home commands). A board on this computer's USB cable (Send by USB, Receive) stays
   on this computer; the farm's message bus carries what a graph publishes (armed) to whoever subscribed on the
   LAN, and keeps nothing.
-- **A ComfyQ machine, only with *Generate* on** (the owner's yes, 2026-12-21 12:22; built on `main` the same day, not
-  released: COMFYQ_PLAN steps 2–3): the prompt, the files a person attaches and the name *LlmOnLan* go, through the farm, which keeps
-  nothing, to the ComfyQ machine the person chooses, on this network. That machine keeps them with the result until its
-  operator clears them, and its status shows the start of the prompt to this network while the job runs. The result
-  is kept in the person's data folder with the chat. Finding the machines (COMFYQ_PLAN step 1, built) sends nothing
-  about a person: the farm listens to their announcements and asks an address its operator added.
+- **A ComfyQ machine, only when a person generates with it** (the owner's yes, 2026-12-21 12:22, for LOL Vibe's
+  *Generate*; this wording, which adds Open WebUI's *ComfyQ* tool, the owner's yes, 2026-12-22 17:25: COMFYQ_PLAN steps
+  2–4, on `main`, not released): when you generate with ComfyQ (LOL Vibe's *Generate* button, or the *ComfyQ* tool
+  switched on in an Open WebUI chat, where the model writes the prompt and books the job when you ask), the prompt, the
+  pictures you attach in LOL Vibe and the name *LlmOnLan* go, through the farm, which keeps nothing, to the ComfyQ machine
+  chosen on this network. That machine keeps them with the result until its operator clears them, and its status shows
+  the start of the prompt to this network while the job runs. The result is kept in the person's data folder (with the
+  LOL Vibe chat; from Open WebUI, a picture or a sound in Open WebUI's data, a video in `comfyq-results`). Finding the
+  machines (COMFYQ_PLAN step 1, built) sends nothing about a person: the farm listens to their announcements and asks an
+  address its operator added.
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,

@@ -120,8 +120,8 @@ twelve seconds of listening:
    (`AIOHTTP_CLIENT_TIMEOUT`); an MCP tool gets only the arguments the model writes, never the chat's attached files (so a
    model that needs a picture is refused from Open WebUI, with where to use it; fetching the file back from Open WebUI
    would be a new call into it); only `image` and `audio` results become files of the message. **M.** Client.
-   **Asked of the owner:** the privacy line's wording (it begins *"With Generate on"*; here the model writes the prompt
-   and books when the person asks it to).
+   **The privacy line, answered (2026-12-22 17:25, *"yes change the privacy line"*):** `privacy.md` names both ways
+   (LOL Vibe's *Generate*, Open WebUI's *ComfyQ* tool where the model writes the prompt and books when asked).
    **Built on `main`, 2026-12-22 (16:56–17:05):** `shell/src/main/comfyqTools.ts`, the listener's `/comfyq` and its signed
    files (`mcp.ts`), the entry (`configBridge.ts`); its test `comfyq-tools.test.mjs` (a stand-in farm: list, guide,
    generate with the defaults and a fresh seed, get_result's "call again", a picture as an MCP image, a video kept and

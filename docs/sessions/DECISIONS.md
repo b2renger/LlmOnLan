@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-22, the chat (17:25), the ComfyQ privacy line: *"yes change the privacy line"*.** `privacy.md`'s ComfyQ line
+  covers LOL Vibe's *Generate* and Open WebUI's *ComfyQ* tool (the model writes the prompt and books when the person asks),
+  in the wording proposed at 17:10. In the same message: *"why when I attach and image to the caht it cannot be sent to
+  comfyQ card as an ingredient ? I want to build an mcp comfyQ side for each machine serving. Would it help ? What should we
+  do to enable this ?"* (answered in the chat; COMFYQ_PLAN).
+- **2026-12-22, the chat (16:48), where ComfyQ generates:** *"I do not want to generate in lol vibe, but in OWUI with a
+  tool call : that is what I asked you"*: COMFYQ_PLAN step 4 (question 5's default, LOL Vibe, overturned).
 - **2026-12-22, the chat (09:33), n° 43's four questions: *"yes to all, T14 part D is a pass."***
   - (1) **farm-v0.0.68 is tagged** (the go): `main` with the H1 fix, so it also carries the ComfyQ address field of
     night n° 43. HUMAN_TESTS T14 part D passed on the test build `0.0.67+n42`.
