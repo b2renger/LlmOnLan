@@ -106,7 +106,7 @@ The cron's own check, against tonight's (01:16 UTC, above) for the merges.
   diffed with the 12-21 copy): no new guide.
 - **Qwen4 checkpoints on the Hub** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2 (`-NVFP4` and
   `-FP4-Local`, the latter written up tonight), RadixArk 2, RedHatAI 3 (yesterday's line said 2: the third,
-  `speculator.dflash2`, was created 2026-12-12, so a miscount then, not an upload), unsloth 5; none created after
+  `speculator.dflash2`, was created 2026-12-12: not a new upload; why yesterday's count missed it was not checked), unsloth 5; none created after
   2026-12-17. **The organisations' uploads by creation date since 01:16 UTC** (nvidia, RadixArk, unsloth, Qwen,
   mistralai, deepseek-ai): none. **Nemotron 4: no weights** (nvidia's models searched for `Nemotron-4`, newest first:
   Nemotron 3.5's of 2026-11).
