@@ -972,9 +972,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
-  - the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
+  - ~~the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
     2026-12-16 L3, a review finding; `shell/test/rehearsal/run.js`, 0.6 GB a run left in `%TEMP%`; the 25 old ones
-    deleted 2026-12-16 on the owner's yes);
+    deleted 2026-12-16 on the owner's yes)~~ *built 2026-12-18 (`f6f3113c`: `remove-tree.js`, never through the
+    junctions); seen at work on 2026-12-22 (night n° 43: "scratch removed" after a clean run);*
   - ~~proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review
     2026-12-16 M2)~~ *built night n° 38 (2026-12-18, unreleased): `scenarios.js` `matchModelWhole`, `presets.js`
     `PLAIN_WORD`; of 303 names the farm can meet, exactly the four fine-tunes lost their proof, the 60 capacity picks

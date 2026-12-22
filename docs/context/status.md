@@ -31,9 +31,11 @@
 > (OWUI_COOKIE_PLAN, the owner's yes of 16:29): the page's calls send the token when there is one, else the cookie
 > goes by itself; the chat shown 1.9 s after Open WebUI is ready on 0.14.3 (minutes before); Open WebUI's port drawn
 > at random once per install (review M4). **Tested:** the release check on the packed client with 0.14.3 and with
-> 0.14.0, `owui_doc_check` on both, a 0.14.0 folder upgraded; unit.js 42, the chat suite 2,107. Not tested: the Mac,
-> Linux, a laptop (HUMAN_TESTS when a test build is made), a chat in Open WebUI calling the Computer's or Blender's MCP
-> tools on 0.14.3 (their entry only read in its source).
+> 0.14.0, `owui_doc_check` on both, a 0.14.0 folder upgraded; unit.js 42, the chat suite 2,107; and (night n° 43)
+> with a hostile environment around the client on both (SIDECAR_ENV step 2, `--hostile`). Not tested: the Mac,
+> Linux, a laptop (a test build runs the 0.14.0 a laptop has: a client takes its bundle from a release; the Mac's is
+> built only on a tag), a chat in Open WebUI calling the Computer's or Blender's MCP tools on 0.14.3 (their entry only
+> read in its source).
 >
 > **On `main`, not released (2026-12-21, by day): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
 > switch): the model library (Qwen4, Mistral 5 Nano, Muse Glimmer 1.5, shown since the owner's yes at 16:29 with Meta's under-18 line), Download, Serve, Update Basalt (v0.10.0), the
@@ -79,11 +81,13 @@ DEVLOG 2026-12-19 and 2026-12-21):
   by its Hub name is refused when chosen once its folder is known blind. Checked: `test:chat` 2,100/0/1, farm 338 on
   both Nodes, the Farm app 15 + 3, the whole harness 444 and one scenario's own fault (corrected), the release check
   on the packed client alone, with the stray variables, and with the Farm app's files as the second farm, the
-  real-farm set 11 passed (1 failed on the scratch farm's stand-in reader, 2 skipped). **Still open from that
-  review:** a farm that one request with no password can end (the high finding, every released farm: fixed and
-  tested as a patch held out of this repository until a release carries it; night n° 42 puts it on `main`), every
-  other inherited name (a plan), Open WebUI answering under another site's `Host` (the owner's
-  call), and three tested patches kept off `main` until the tags (`docs/reviews/2026-12-21-n41.*.patch`): vLLM
+  real-farm set 11 passed (1 failed on the scratch farm's stand-in reader, 2 skipped). **Since (2026-12-21 and 22):**
+  the high finding (a farm that one request with no password can end, every released farm) is fixed and tested off
+  this repository, for the farm-only release farm-v0.0.68 (RELEASE READY, n° 42 and n° 43); every other inherited
+  name is closed by the keep-list (SIDECAR_ENV_PLAN, built, and its release check with a hostile environment passed);
+  Open WebUI answering under another site's `Host` is the owner's call; the three tested patches below are on `main`
+  since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`), and llama.cpp fetching a public web picture is open
+  (plans, M5). The three: vLLM
   fetching a web address a request names, LOL Vibe's labels by a name's first letters, and the Farm app emptying
   `farm.log` when a farm that ran long is started again (it took the record of the farm's stop of 2026-12-21
   04:28). Filed: the Project panel's Files menu misses what the Preview copied until the panel is reopened.
