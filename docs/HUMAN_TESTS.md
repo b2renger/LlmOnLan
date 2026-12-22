@@ -119,6 +119,10 @@ the kill and the repair).
 4. After the chat, the Performance card reads hundreds of tok/s at most, never thousands.
 *Expect:* as written. Then say go, and the session tags farm-v0.0.68 (the laptops' client is not touched). A step that
 fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.67.exe` from the release page.
+**Since this build (night n° 43, 2026-12-22):** `main` has one more farm change, which farm-v0.0.68 would carry and this
+build does not: the ComfyQ row's field for a machine added by its address (shown only with the ComfyQ plugin on, which
+is off by default). Checked by the session: the farm's suite 356 on both Nodes, and the field used in a scratch farm's
+panel against the real network (DEVLOG 2026-12-22). Nothing in steps 1–4 touches it.
 
 **Earlier on this test:**
 - **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,
