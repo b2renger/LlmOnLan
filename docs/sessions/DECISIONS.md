@@ -11,7 +11,7 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
-- **2026-12-22, the four questions of n° 42's evening message (17:35): no answer, defaults taken, 2026-12-22.**
+- **2026-12-22, the four questions of n° 42's final message (the evening of 2026-12-21): no answer, defaults taken, 2026-12-22.**
   - (1) One more test job on a ComfyQ machine, to watch the picture come back into LOL Vibe: *default taken*, **no
     job**.
   - (2) spark-59f9's Basalt v0.10.0: *default taken*, **it waits for farm-v0.0.68** and its panel's *Update Basalt*

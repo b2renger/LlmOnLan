@@ -1551,6 +1551,11 @@ get *"the farm is busy"*).
 | `POST /lol/admin/preset` | `{ id: "balanced" | "rag" | "vibe" | "computer", dryRun? }` — a [preset](#presets): `dryRun` answers `{ reasons, changes, restart, needs, refusal }` and changes nothing (it may check this computer for vLLM); without it, Apply as one job. |
 | `POST /lol/admin/plugin/<id>/enable` · `/disable` | Turn a farm plugin on or off, kept in `<id>.enabled` for the next start. A plugin not installed yet answers at once `{started, job}`: its install runs as the panel's job, `kind: 'plugin'`, each step and pip's bytes in `job` of `/lol/admin/state` (PLUGIN_PROGRESS, 2026-11-28). |
 | `POST /lol/admin/plugin/recommend` | `{ id, on }` — recommend a client plugin (Blender) to the fleet (session only). |
+| `POST /lol/admin/basalt-setup` | Set up Basalt on this computer (an NVIDIA Blackwell GPU only), in the download slot. |
+| `POST /lol/admin/basalt-model` | `{ id, action: "download" \| "serve" }` — a model of Basalt's library: download it (checked), or serve it (a job: Basalt restarts on it). |
+| `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start, the old folder kept. |
+| `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
+| `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 
 ## Config — `lol.config.json`
 

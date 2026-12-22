@@ -35,6 +35,11 @@ Basalt v0.10.0, Open WebUI v0.14.3 (our pin since 2026-12-21): as yesterday. lla
   - **Engines:** vLLM (NVIDIA's recipes, `NVIDIA/local-ai-inference-recipes`; the RTX PRO 6000 one serves the FP8
     checkpoint from the `vllm/vllm-openai:qwen4` image we already track, status *experimental*) and **HyperFlare**,
     with prepared cores on the branches `gb202` (RTX PRO 6000, RTX 5090/5080/5070) and `gb10` (the Spark).
+  - **NVIDIA's vLLM recipe for the RTX PRO 6000 passes `--trust-remote-code` too** (its `serve.command`, read whole):
+    the `vllm/vllm-openai:qwen4` image (`backend_version: 0.1.dev26393+gf247de72b`), `Qwen/Qwen4-35B-A3B-FP8`,
+    `--max-num-seqs 16`, MTP with two draft tokens, `--tool-call-parser qwen4 --reasoning-parser qwen4`. So no
+    publisher serves Qwen4 on vLLM without running the checkpoint's own code yet: the blocker of night n° 37 (vLLM
+    #71879) stands.
 - **[NVIDIA HyperFlare](https://github.com/NVIDIA/hyperflare-inference)** (created 2026-10-20, Apache 2.0, v0.7.8
   released 2026-12-21, about 1,050 stars): *"a local inference server for NVIDIA SM103/SM120/SM121 GPUs, built for long
   conversations, coding agents, and repeated tool use"*; *"a research prototype"*; *"not, and will never be, a
