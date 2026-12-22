@@ -63,6 +63,11 @@ Basalt v0.10.0, Open WebUI v0.14.3 (our pin since 2026-12-21): as yesterday. lla
 
 ## Not checked
 
+- **How many people NVIDIA's prepared Qwen4 core serves at once on an RTX PRO 6000.** Its `gb202` branch holds four
+  deployments (`gb202-tp1`, `-tp1-pool`, `-tp2`, `-tp2-pool`) and about 30 GB of weights (an *engram* table of
+  10.2 GB, tiered MoE segments of 4.0 GB each); the first 64 KB of a deployment's `graphs.safetensors` (an HTTP range
+  read, not a download) hold only `{"format":"flare-payload"}`: the capacities are inside Flare's own binary payload.
+  HyperFlare's docs give no figure for many people at once (`performance-work.md`, `windows.md`). Only a run would say.
 - The FP4-Local card's earlier text (only its newest README was read); the cores' sizes on the `gb202` and `gb10`
   branches; HyperFlare's licence for the prepared cores (the code is Apache 2.0; the checkpoint is Apache 2.0).
 - Unsloth's model guides, Ollama's `qwen4` tags, Basalt's README: the 13:03 job.
