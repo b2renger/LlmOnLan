@@ -22,6 +22,12 @@ const KINDS = ['t2i', 'image-edit', 'i2i', 'i2v', 'video-edit', 'preprocessor', 
 /** Inputs LOL Vibe can send today: the text of the message, and pictures. */
 const CAN_GIVE = new Set(['text', 'textarea', 'image']);
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
+/** A setting: a choice or a number with ComfyQ's default (shape, size, duration, steps, seed). Nothing a person must
+ * give: it is sent with its default, as ComfyQ's own batch planner does (its server/batch/batchPlan.js), and a seed is
+ * drawn afresh each time as there (its isSeedParam), or every job would repeat the last. 2026-12-22: the picture-to-video
+ * model's required settings read as "needs text, which LOL Vibe cannot send". */
+const isSetting = (/** @type {any} */ i) => !!i && i.default != null && !FILE_TYPES.has(i.type) && i.type !== 'text' && i.type !== 'textarea';
+const isSeed = (/** @type {any} */ i) => i.type === 'number' && /(^|_)seed(_\d+)*$/i.test(String(i.key || ''));
 /** The largest result LOL Vibe keeps with a chat (a data URL is about a third larger in the page). */
 const RESULT_MAX = 50 * 1048576;
 /** A kind's name for a person. */
@@ -35,6 +41,7 @@ const kindName = (/** @type {string} */ k) => t(KIND_KEY[/** @type {keyof typeof
 const TYPE_KEY = {
   image: 'comfyq.type_image', video: 'comfyq.type_video', audio: 'comfyq.type_audio', mask: 'comfyq.type_mask',
   model3d: 'comfyq.type_model3d', text: 'comfyq.type_text', textarea: 'comfyq.type_textarea',
+  select: 'comfyq.type_select', number: 'comfyq.type_number',
 };
 const typeName = (/** @type {string} */ ty) => t(TYPE_KEY[/** @type {keyof typeof TYPE_KEY} */ (ty in TYPE_KEY ? ty : 'text')]);
 
@@ -105,7 +112,7 @@ export function guideMarkdown(g) {
     }
   }
   const inputs = Array.isArray(g.inputs) ? g.inputs : [];
-  const give = inputs.filter((i) => i && (i.required || FILE_TYPES.has(i.type)));
+  const give = inputs.filter((i) => i && !isSetting(i) && (i.required || FILE_TYPES.has(i.type)));
   if (give.length) {
     lines.push('', t('comfyq.give'));
     give.forEach((i, k) => lines.push(`${k + 1}. ${escapeMd(i.label)}: ${typeName(i.type)}, ${i.required ? t('comfyq.required') : t('comfyq.optional')}`));
@@ -123,23 +130,27 @@ export function guideMarkdown(g) {
 
 /**
  * PURE: what a message gives a chosen model: its prompt into the model's first text input (a required one first), its
- * pictures into its picture inputs in ComfyQ's order (the required ones first). → {prompt: {key, text}|null, pictures:
- * [{key, index}], error: string|null}. An input LOL Vibe cannot send that the model requires is an error.
+ * pictures into its picture inputs in ComfyQ's order (the required ones first), its required settings their defaults (a
+ * seed drawn afresh). → {prompt: {key, text}|null, pictures: [{key, index}], settings: {key: value}, error: string|null}.
+ * An input LOL Vibe cannot send that the model requires, with no default, is an error.
  * @param {any} g the guide @param {string} text @param {number} pictures how many pictures the message carries
+ * @param {() => number} [random] for the seed (tests)
  */
-export function planFor(g, text, pictures) {
+export function planFor(g, text, pictures, random = Math.random) {
   const inputs = Array.isArray(g.inputs) ? g.inputs : [];
-  const missing = [...new Set(inputs.filter((i) => i.required && !CAN_GIVE.has(i.type)).map((i) => typeName(i.type)))];
-  if (missing.length) return { prompt: null, pictures: [], error: t('comfyq.cannotGive', { what: missing.join(', ') }) };
+  const missing = [...new Set(inputs.filter((i) => i.required && !isSetting(i) && !CAN_GIVE.has(i.type)).map((i) => typeName(i.type)))];
+  if (missing.length) return { prompt: null, pictures: [], settings: {}, error: t('comfyq.cannotGive', { what: missing.join(', ') }) };
+  /** @type {Record<string, any>} */ const settings = {};
+  for (const i of inputs.filter((x) => x.required && isSetting(x))) settings[i.key] = isSeed(i) ? Math.floor(random() * 4294967295) : i.default;
   const texts = inputs.filter((i) => i.type === 'textarea' || i.type === 'text');
   const p = texts.find((i) => i.required) || texts.find((i) => i.type === 'textarea') || null;
   const title = escapeMd(g.title || g.model);
-  if (p && p.required && !String(text || '').trim()) return { prompt: null, pictures: [], error: t('comfyq.needText', { title }) };
+  if (p && p.required && !String(text || '').trim()) return { prompt: null, pictures: [], settings: {}, error: t('comfyq.needText', { title }) };
   const imgs = inputs.filter((i) => i.type === 'image');
   const ordered = [...imgs.filter((i) => i.required), ...imgs.filter((i) => !i.required)];
   const need = imgs.filter((i) => i.required).length;
-  if (pictures < need) return { prompt: null, pictures: [], error: t('comfyq.needPictures', { title, n: need }) };
-  return { prompt: p ? { key: p.key, text: String(text || '').trim() } : null, pictures: ordered.slice(0, pictures).map((i, k) => ({ key: i.key, index: k })), error: null };
+  if (pictures < need) return { prompt: null, pictures: [], settings: {}, error: t('comfyq.needPictures', { title, n: need }) };
+  return { prompt: p ? { key: p.key, text: String(text || '').trim() } : null, pictures: ordered.slice(0, pictures).map((i, k) => ({ key: i.key, index: k })), settings, error: null };
 }
 
 /** PURE: the state of a followed job, as the reply's text. `head` names the job. */
@@ -219,7 +230,7 @@ export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
     const pics = ((ctx && ctx.draft && Array.isArray(ctx.draft.parts)) ? ctx.draft.parts : []).filter((/** @type {any} */ p) => p && p.type === 'image' && p.dataUrl);
     const plan = planFor(g, text, pics.length);
     if (plan.error) return plan.error;
-    /** @type {Record<string, any>} */ const params = {};
+    /** @type {Record<string, any>} */ const params = { ...plan.settings };
     if (plan.prompt) params[plan.prompt.key] = plan.prompt.text;
     for (const p of plan.pictures) {
       const d = bytesOfDataUrl(pics[p.index].dataUrl);

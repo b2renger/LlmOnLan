@@ -114,12 +114,38 @@ export default (/** @type {any} */ test) => {
   });
 
   test('comfyq step 3: a message gives the chosen model its prompt and pictures in ComfyQ\'s order, or says what is missing', () => {
-    assert.deepEqual(planFor(guide, ' a red top ', 1), { prompt: { key: 'prompt', text: 'a red top' }, pictures: [{ key: 'image', index: 0 }], error: null });
+    assert.deepEqual(planFor(guide, ' a red top ', 1), { prompt: { key: 'prompt', text: 'a red top' }, pictures: [{ key: 'image', index: 0 }], settings: {}, error: null });
     assert.match(planFor(guide, '', 1).error, /needs a prompt/);
     assert.match(planFor(guide, 'x', 0).error, /needs 1 picture\(s\)/);
     const two = { ...guide, inputs: [{ key: 'opt', type: 'image', required: false }, { key: 'req', type: 'image', required: true }, { key: 'p', type: 'textarea', required: true }] };
     assert.deepEqual(planFor(two, 'p', 2).pictures, [{ key: 'req', index: 0 }, { key: 'opt', index: 1 }], 'the required picture first');
     assert.match(planFor({ ...guide, inputs: [{ key: 'v', type: 'video', required: true }] }, 'x', 0).error, /needs a video/);
+    // 2026-12-22, the owner on a real machine: the picture-to-video model's guide (its inputs as the farm gave them,
+    // the defaults cut) answered "This model needs text, which LOL Vibe cannot send yet": its required settings (a
+    // choice and numbers, each with ComfyQ's default) were counted as inputs to give.
+    const i2v = { ...guide, title: 'Start or end on your picture', inputs: [
+      { key: 'minimaxh3imagetovideo_prompt_105_104', type: 'textarea', label: 'Prompt', required: true, default: 'For the target video…' },
+      { key: 'loadimage_image_136', type: 'image', label: 'First frame — optional', required: false, default: null },
+      { key: 'loadimage_image_300', type: 'image', label: 'Last frame — optional', required: false, default: null },
+      { key: 'resolutionselector_aspect_ratio_143', type: 'select', label: 'Shape of the video', required: true, default: '16:9 (Widescreen)', options: ['1:1 (Square)', '16:9 (Widescreen)'] },
+      { key: 'resolutionselector_megapixels_143', type: 'number', label: 'Size in megapixels', required: true, default: 0.4 },
+      { key: 'primitivefloat_value_105_111', type: 'number', label: 'Duration in seconds', required: true, default: 5 },
+      { key: 'basicscheduler_steps_105_9', type: 'number', label: 'Steps', required: true, default: 8 },
+      { key: 'randomnoise_noise_seed_105_15', type: 'number', label: 'Seed', required: true, default: 793369680225544 },
+    ] };
+    const plan = planFor(i2v, 'a cat turns to the lens', 0, () => 0.5);
+    assert.equal(plan.error, null, 'a prompt alone is enough');
+    assert.deepEqual(plan.prompt, { key: 'minimaxh3imagetovideo_prompt_105_104', text: 'a cat turns to the lens' });
+    assert.deepEqual(plan.settings, { resolutionselector_aspect_ratio_143: '16:9 (Widescreen)', resolutionselector_megapixels_143: 0.4,
+      primitivefloat_value_105_111: 5, basicscheduler_steps_105_9: 8, randomnoise_noise_seed_105_15: 2147483647 }, 'the defaults sent, the seed drawn afresh');
+    assert.notEqual(planFor(i2v, 'x', 0, () => 0.1).settings.randomnoise_noise_seed_105_15, plan.settings.randomnoise_noise_seed_105_15, 'two jobs, two seeds');
+    assert.deepEqual(planFor(i2v, 'x', 1).pictures, [{ key: 'loadimage_image_136', index: 0 }], 'one picture: the first frame');
+    const md = guideMarkdown(i2v);
+    assert.ok(md.includes('From LOL Vibe you can give the text and pictures.') && !md.includes('cannot send'), md);
+    const give = md.slice(md.indexOf('**What to give, in this order**'), md.indexOf('**Settings**'));
+    assert.ok(give.includes('1. Prompt: text, required') && give.includes('3. Last frame — optional: a picture, optional') && !give.includes('Seed'), give);
+    assert.ok(md.includes('Shape of the video: 16:9 \\(Widescreen\\)') && md.includes('Steps: 8'), 'the settings with their defaults');
+    assert.match(planFor({ ...guide, inputs: [{ key: 'm', type: 'select', label: 'Mode', required: true, default: null }] }, 'x', 0).error, /needs a choice/, 'a required choice with no default');
     const head = '**T** on M: booked.';
     assert.match(stateText(head, { status: 'scheduled', ahead: 2, startsAt: 5e12 }, 0), /Waiting: 2 job\(s\) ahead, starts about/);
     assert.match(stateText(head, { status: 'scheduled', ahead: 0 }), /next in line/);

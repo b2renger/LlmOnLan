@@ -205,6 +205,11 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`; not yet on this build
    prompt, and *Your next message books a real job on AN-4090-2*. Write a short prompt (a picture attached is used as
    the first frame). The reply says *booked*, its place in the queue, then *Running*, then shows the video in the chat.
    The layout one's number says it needs a video, which LOL Vibe cannot send yet. Generate off: the chat's model again.
+   **Found by you, 2026-12-22 16:48, on `0.2.30+d1222`:** the picture-to-video one answered *"This model needs text,
+   which LOL Vibe cannot send yet"*: its required settings (shape, size, duration, steps, seed, each with ComfyQ's
+   default) were counted as inputs to give. My checks never wrote a number on the real machine, so the expectation above
+   was not true of this build. Fixed on `main` (the defaults sent, the seed drawn afresh, as ComfyQ's batch planner
+   does), with a test from that model's real inputs; step 4 needs the next test build.
 *Expect:* all four. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
 - [ ] Done · Found:
 
