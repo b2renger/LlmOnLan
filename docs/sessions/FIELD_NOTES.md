@@ -11,6 +11,16 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-22 morning, **the owner, on this computer**, client v0.2.30, the PRO 6000 on the Farm app test build
+  `0.0.67+n42` with the ComfyQ plugin on: *"I do not have generation possibilities with comfyQ, I have the service
+  enabled in the farm, but it does not work in the client."*
+  → 2026-12-22 (09:35, read, nothing changed yet): the farm side works: `/lol/self` counts 2 machines and 2 models, and
+  `/lol/comfyq` lists AN-4090-2's picture-to-video and AN-5090-2's 3D-layout-to-video. The client is the released
+  v0.2.30 (2026-12-18): its `app.asar` holds the two prompt-writing tools Open WebUI uses (`comfyq_prompt_guide`, they never
+  generate) and no Generate (`net/comfyq.mjs`, `/lol/comfyq`: absent). LOL Vibe's Generate pill came on 2026-12-21
+  (`d65b00fc`, `6a2e1368`), on `main` only: it reaches people with the next client release, and the owner with a test
+  build. Of the two models open now, LOL Vibe can drive the picture-to-video one (a prompt alone, or with a first or
+  last picture); the layout one needs a video, which LOL Vibe cannot send yet (it says so, and points to ComfyQ's page).
 - 2026-12-17 morning, **the owner's Mac**, client v0.2.29, the PRO 6000 on farm-v0.0.65 serving Basalt (Qwen4): the
   chat works on that farm, but the client's pill does not show it as connected; the farm panel shows 0 clients, 1 seat
   in use, and does not list the Mac.

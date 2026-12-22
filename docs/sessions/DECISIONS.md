@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-22, the chat (09:33), n° 43's four questions: *"yes to all, T14 part D is a pass."***
+  - (1) **farm-v0.0.68 is tagged** (the go): `main` with the H1 fix, so it also carries the ComfyQ address field of
+    night n° 43. HUMAN_TESTS T14 part D passed on the test build `0.0.67+n42`.
+  - (2) **Open WebUI 0.14.3 reaches the Mac with the client release after the consolidation** (the recommended (A)):
+    then *Check for chat-engine update* on the Mac and a one-minute test. No laptop gets the folder by hand now.
+  - (3) **The farm refuses a picture or a file named by a web address, for every engine** (the gate, the fix of M5's
+    llama.cpp item): a session may build it, with its test. It goes in the farm release after farm-v0.0.68, not in it.
+  - (4) **HyperFlare and NVIDIA's Qwen4 FP4-Local core may be downloaded on the PRO 6000** beside the live farm (about
+    30 to 34 GB), after the release, its many-people mode measured first.
+  - In the same message: *"But I do not have generation possibilities with comfyQ, I have the service enabled in the
+    farm, but it does not work in the client."* (a field note, answered there).
 - **2026-12-22, the four questions of n° 42's final message (the evening of 2026-12-21): no answer, defaults taken, 2026-12-22.**
   - (1) One more test job on a ComfyQ machine, to watch the picture come back into LOL Vibe: *default taken*, **no
     job**.
