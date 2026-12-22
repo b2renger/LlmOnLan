@@ -167,8 +167,11 @@ file stays the whole list.
      with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,
      compared in `sidecarManager.ts` `installFrom` before `tar`; a release without one installs as today. It changes
      CI: tried on a tag the owner cuts. **S**. Client, CI.
-   - **The release check's `--keep`** left no client alive (three runs, 2026-12-21): find why the detached client
-     dies with the script here, or say in its header how to keep one (it was relaunched by hand with the same seal).
+   - **The release check's `--keep`** left no client alive (three runs, 2026-12-21). **Done:** the two relaunches were
+     not detached (fixed in `8525a001`, 2026-12-21 03:06); the kept client held at 04:31 and 13:01 that day, and again
+     on 2026-12-22 (night n° 43: passed with `--keep` on 0.14.3, the client alive after the script, its debug port
+     answering, then stopped by its profile and its junction unlinked). A detached child of the session's shell
+     outlives the command (a `ping` tried the same night): no job object is in the way.
    - Waiting on the owner (section 4): M4 (who may reach Open WebUI on this computer) and L7 (a line of `privacy.md`).
 000. **[CODING_LAB_PLAN](CODING_LAB_PLAN.md): a near-frontier model for the coding lab, and classes of 30 still
    served** (the owner, 2026-12-19 20:15: *"yes write the near-frontier coding lab plan … You can extend the coding
