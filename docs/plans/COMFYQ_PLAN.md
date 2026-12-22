@@ -106,7 +106,30 @@ twelve seconds of listening:
    The first wording follows. **Generating.** The person attaches the files and writes the prompt; the files are uploaded, the job booked, its
    progress shown, and the result (a picture, a video, a sound, a 3D file) shown in the chat and kept in the data
    folder with the chat. A job can be cancelled. **M–L.** Client and farm. It needs the answers below.
-4. **Later, not asked:** a box in the Computer; the same tool in Open WebUI's own chat.
+4. **Asked by the owner, 2026-12-22 16:48: generating from Open WebUI, by a tool call.** *"I do not want to generate in
+   lol vibe, but in OWUI with a tool call : that is what I asked you"* (the 12-21 words were *"When the user activates the
+   tool and ask to generate, the model should list the models"*; LOL Vibe was this plan's default for question 5, not the
+   owner's choice). Open WebUI is not touched: a second MCP server on the Computer's listener (`/comfyq`, the same
+   loopback port and bearer), its own entry in Open WebUI's public `TOOL_SERVER_CONNECTIONS` (*ComfyQ*), which a person
+   switches on in a chat's tools like any tool; nothing selects it for them. Its tools are answered in the client's main
+   process, through the active farm's relay (step 3's routes, unchanged): **list** (live), **guide** (what it does, how to
+   write the prompt, what it needs, its settings and their defaults), **generate** (books under `LlmOnLan`, no priority, and
+   says the place in the queue at once), **result** (waits up to 4 minutes a call: a picture or a sound goes to Open WebUI
+   as the tool's own image or audio, which Open WebUI keeps in its data folder and shows; a video is kept in the client's
+   data folder and linked), **cancel**. Facts read in Open WebUI 0.14.0's own code: a tool call waits 300 s at most
+   (`AIOHTTP_CLIENT_TIMEOUT`); an MCP tool gets only the arguments the model writes, never the chat's attached files (so a
+   model that needs a picture is refused from Open WebUI, with where to use it; fetching the file back from Open WebUI
+   would be a new call into it); only `image` and `audio` results become files of the message. **M.** Client.
+   **Asked of the owner:** the privacy line's wording (it begins *"With Generate on"*; here the model writes the prompt
+   and books when the person asks it to).
+   **Built on `main`, 2026-12-22 (16:56–17:05):** `shell/src/main/comfyqTools.ts`, the listener's `/comfyq` and its signed
+   files (`mcp.ts`), the entry (`configBridge.ts`); its test `comfyq-tools.test.mjs` (a stand-in farm: list, guide,
+   generate with the defaults and a fresh seed, get_result's "call again", a picture as an MCP image, a video kept and
+   served under its signature only, the bearer and the loopback Host). Against Open WebUI 0.14.0 and the real ComfyQ
+   machines through a scratch farm (read only): listed, its instructions in the system prompt, `list_models` run in a
+   chat and answered with the two machines' models. **Not run:** a real job from Open WebUI (the owner's test), a picture
+   or a video result shown by Open WebUI's page.
+5. **Later, not asked:** a box in the Computer.
 
 ## Answered (2026-12-21 12:22)
 

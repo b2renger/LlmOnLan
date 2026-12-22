@@ -14,6 +14,7 @@
 
 import * as http from 'http';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
 
 export const MCP_PORT = 41995;
 export const MCP_PATH = '/mcp';
@@ -32,7 +33,23 @@ export interface McpDeps {
     call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean }>;
     /** Web search v2 for Open WebUI: [{link, title, snippet}], or rejects with a sentence. None: no /web/search. */
     webSearch?: (query: string, count: number) => Promise<object[]>;
+    /** ComfyQ in Open WebUI (comfyqTools.ts, COMFYQ_PLAN step 4): a second MCP server at /comfyq on this listener, and
+     * the videos it keeps, served under a signed link with no bearer (a link opened in a browser carries none). */
+    comfyq?: {
+        tools: () => McpTool[];
+        call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }>;
+        instructions: string;
+        fileFor: (rel: string, sig: string) => { file: string; mime: string } | null;
+    };
 }
+/** Who answers an initialize: the Computer, or another server on this listener. */
+export interface ServerInfo { name: string; title: string; instructions: string }
+const COMPUTER_INFO: ServerInfo = {
+    name: 'llmonlan-computer', title: 'LlmOnLan Computer',
+    instructions: 'Build and run graphs on the LlmOnLan Computer. list_box_types says what each box does; read_graph shows the open graph. When a home is linked, home_devices, home_state and home_command reach its Home Assistant. comfyq_models and comfyq_prompt_guide help write a prompt for one of ComfyQ\'s image, video and audio workflows.',
+};
+export const COMFYQ_MCP_PATH = '/comfyq';
+const COMFYQ_FILES = '/comfyq/files/';
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: any };
 
@@ -40,7 +57,7 @@ const reply = (id: Rpc['id'], result: unknown) => ({ jsonrpc: '2.0', id: id ?? n
 const fail = (id: Rpc['id'], code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
 /** PURE apart from `deps`: one JSON-RPC message → its answer (null for a notification). */
-export async function handleRpc(msg: Rpc, deps: McpDeps): Promise<object | null> {
+export async function handleRpc(msg: Rpc, deps: Pick<McpDeps, 'version' | 'tools' | 'call'>, info: ServerInfo = COMPUTER_INFO): Promise<object | null> {
     if (!msg || typeof msg !== 'object' || typeof msg.method !== 'string') return fail(msg && msg.id, -32600, 'not a JSON-RPC request');
     const isNotification = msg.id === undefined || msg.id === null;
     switch (msg.method) {
@@ -48,8 +65,8 @@ export async function handleRpc(msg: Rpc, deps: McpDeps): Promise<object | null>
             return reply(msg.id, {
                 protocolVersion: typeof msg.params?.protocolVersion === 'string' ? msg.params.protocolVersion : PROTOCOL,
                 capabilities: { tools: { listChanged: false } },
-                serverInfo: { name: 'llmonlan-computer', title: 'LlmOnLan Computer', version: deps.version },
-                instructions: 'Build and run graphs on the LlmOnLan Computer. list_box_types says what each box does; read_graph shows the open graph. When a home is linked, home_devices, home_state and home_command reach its Home Assistant. comfyq_models and comfyq_prompt_guide help write a prompt for one of ComfyQ\'s image, video and audio workflows.',
+                serverInfo: { name: info.name, title: info.title, version: deps.version },
+                instructions: info.instructions,
             });
         case 'ping':
             return reply(msg.id, {});
@@ -61,7 +78,9 @@ export async function handleRpc(msg: Rpc, deps: McpDeps): Promise<object | null>
             const args = msg.params?.arguments && typeof msg.params.arguments === 'object' ? msg.params.arguments : {};
             try {
                 const out = await deps.call(name, args);
-                return reply(msg.id, { content: [{ type: 'text', text: out.text }], isError: !!out.isError });
+                // A picture or a sound joins the text (ComfyQ's results): Open WebUI keeps and shows MCP image and audio items.
+                const more = Array.isArray((out as { content?: object[] }).content) ? (out as { content?: object[] }).content! : [];
+                return reply(msg.id, { content: [{ type: 'text', text: out.text }, ...more], isError: !!out.isError });
             } catch (e) {
                 return reply(msg.id, { content: [{ type: 'text', text: String((e as Error)?.message || e) }], isError: true });
             }
@@ -89,12 +108,28 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
         };
         const path = (req.url || '').split('?')[0];
         const search = path === WEB_SEARCH_PATH && !!deps.webSearch;
-        if (path !== MCP_PATH && !search) return send(404, { error: 'not found' });
+        const comfyq = path === COMFYQ_MCP_PATH && !!deps.comfyq;
+        const file = path.startsWith(COMFYQ_FILES) && !!deps.comfyq && req.method === 'GET';
+        if (path !== MCP_PATH && !search && !comfyq && !file) return send(404, { error: 'not found' });
         // Defence in depth behind the bearer (critic N5; the MCP spec asks servers to check where a request came
         // from): only a request addressed to THIS loopback server — a rebound DNS name carries another Host.
         const bound = (server.address() as { port?: number } | null)?.port;
         const host = String(req.headers.host || '').toLowerCase();
         if (host !== `127.0.0.1:${bound}` && host !== `localhost:${bound}`) return send(403, { error: 'wrong host' });
+        // A kept ComfyQ video: its link's signature stands for the bearer (a browser opening the link has none).
+        if (file) {
+            const sig = new URLSearchParams((req.url || '').split('?')[1] || '').get('sig') || '';
+            let rel = '';
+            try { rel = decodeURIComponent(path.slice(COMFYQ_FILES.length)); } catch { return send(404, { error: 'not found' }); }
+            const hit = deps.comfyq!.fileFor(rel, sig);
+            if (!hit) return send(404, { error: 'not found' });
+            // ponytail: the whole file, no byte ranges (a browser plays it; seeking may not); ranges if it matters.
+            res.writeHead(200, { 'content-type': hit.mime, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; media-src 'self'; img-src 'self'" });
+            const rs = fs.createReadStream(hit.file);
+            rs.on('error', () => res.destroy());
+            rs.pipe(res);
+            return;
+        }
         if (!tokenOk(req.headers.authorization, deps.token)) return send(401, { error: 'unauthorized' });
         if (req.method === 'GET' && !search) return send(405, { error: 'no server-sent stream: every answer comes in the POST' }, { allow: 'POST' });
         if (req.method === 'DELETE' && !search) return send(200, {});
@@ -125,7 +160,9 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             let msg: Rpc | Rpc[];
             try { msg = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, fail(null, -32700, 'not JSON')); }
             const batch = Array.isArray(msg) ? msg : [msg];
-            const answers = (await Promise.all(batch.map((m) => handleRpc(m, deps)))).filter((a) => a !== null);
+            const answers = (await Promise.all(batch.map((m) => (comfyq
+                ? handleRpc(m, { version: deps.version, tools: deps.comfyq!.tools, call: deps.comfyq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: deps.comfyq!.instructions })
+                : handleRpc(m, deps))))).filter((a) => a !== null);
             if (!answers.length) return send(202, null);
             send(200, Array.isArray(msg) ? answers : answers[0]);
         });

@@ -93,6 +93,16 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   info:{id:"lol-computer", name:"LlmOnLan Computer", description:"Build and run graphs on the LlmOnLan Computer, and write prompts for ComfyQ's image, video and audio models (this computer only)."}}]`
   — OWUI 0.11.4's own tool-server setting (config.py), no OWUI change. Set once at boot, before the first spawn, so it
   never makes `repoint`'s env differ (the description's change of 2026-11-02 reaches OWUI at the first start after the update, no extra restart).
+- **ComfyQ as its own tool server** (2026-12-22, [COMFYQ_PLAN](../plans/COMFYQ_PLAN.md) step 4; the same listener and bearer,
+  with the Computer's): a second entry `{type:"mcp", url:"http://127.0.0.1:41995/comfyq", auth_type:"bearer", key:<the same
+  mcpToken>, config:{enable:true}, info:{id:"lol-comfyq", name:"ComfyQ", description:"Make pictures, videos and sounds with
+  ComfyQ's machines on this network (a real job in their shared queue)."}}`. A person switches it on in a chat's tools; nothing
+  selects it. Its five tools (`list_models`, `model_guide`, `generate`, `get_result`, `cancel_job`, `shell/src/main/comfyqTools.ts`)
+  are answered in main through the active farm's `/lol/comfyq*` relay. Read in 0.14.0's code: a tool call waits 300 s at most
+  (`AIOHTTP_CLIENT_TIMEOUT`, so `get_result` waits 4 minutes a call); an MCP tool gets only the model's arguments, never the
+  chat's files; an MCP `image` or `audio` result becomes a file of the message (kept in OWUI's data folder, shown). Checked
+  against 0.14.0 on 2026-12-22: listed as `server:mcp:lol-comfyq`, its instructions in the system prompt, `list_models` run in
+  a chat sent as the page sends it (`d1222rel/owui-comfyq.js`, a scratch script).
 - **Blender's mcpo** (2026-11-27, [BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md); while Preferences' Blender
   switch is on): a second `TOOL_SERVER_CONNECTIONS` entry, `{type:"openapi", url:"http://127.0.0.1:<mcpo's port>/blender"`
   (mcpo's config mounts Blender Lab's server there, since 2026-11-28),

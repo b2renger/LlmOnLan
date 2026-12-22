@@ -27,9 +27,10 @@ import { checkPage } from './pageCheck';
 import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
 import { configureSerial, registerSerialIpc, grantRequest } from './serial';
-import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH } from './mcp';
+import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COMFYQ_MCP_PATH } from './mcp';
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
+import { makeComfyq } from './comfyqTools';
 import { setComputerMcp, setBlenderTools } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
 import {
@@ -61,7 +62,7 @@ let win: BrowserWindow | null = null;
 // The IDE's coding agent (studio.ts): made on first use; a window reload or a quit ends its turn and its runtime.
 let studioApi: Studio | null = null;
 /** The Computer's MCP server when this session holds its port — the coding agent's "Use the Computer". */
-let computerConn: { url: string; token: string } | null = null;
+let computerConn: { url: string; token: string; comfyqUrl?: string } | null = null;
 // Tokens sealed by the OS with safeStorage's async API (Electron 45 deprecates the sync one, 46 removes it). On Windows
 // each reads what the other wrote, both ways, Electron 42 ↔ 45 in one data folder (2026-11-26, DEVLOG): a token kept
 // before still reads, and one kept now still reads after a way back to 42. Only after app 'ready'.
@@ -1413,12 +1414,25 @@ app.whenReady().then(async () => {
         // Home Assistant's tools join the list while a home is linked, and are answered HERE, in main — they need no
         // Computer on screen. So are ComfyQ's two prompt-writing tools (comfyqPrompts.ts: bundled data, no network), and
         // Open WebUI's web search (webSearch.ts), against the active farm's SearXNG.
+        // ComfyQ in Open WebUI (COMFYQ_PLAN step 4): its own server on this listener, through the ACTIVE farm's relay; a
+        // video it fetches is kept in the data folder (comfyq-results), the rest goes to Open WebUI as the tool's result.
+        const comfyq = makeComfyq({
+            farm: () => {
+                const f = discovery?.getFarms().find((x) => x.id === activeFarmId) ?? null;
+                if (!f || !f.httpPort || f._stale) return null;
+                const h = f._host.includes(':') ? `[${f._host}]` : f._host;
+                return { self: `http://${h}:${f.httpPort}`, key: farmKey(f) };
+            },
+            resultsDir: () => path.join(resolveDataDir(), 'comfyq-results'),
+            secret: token, base: `http://127.0.0.1:${MCP_PORT}`,
+        });
         const srv = await startMcpServer({
             token, version: app.getVersion(), ...withComfyq(withHome(home, () => MCP_TOOLS, caller.call)),
             webSearch: (query, count) => searchAndRead(query, count, { searxngUrl: currentSearxng }),
+            comfyq,
         });
         if (srv) {
-            computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token };
+            computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token, comfyqUrl: `http://127.0.0.1:${MCP_PORT}${COMFYQ_MCP_PATH}` };
             setComputerMcp(computerConn);
             console.log(`[mcp] the Computer's MCP server on http://127.0.0.1:${MCP_PORT}${MCP_PATH}`);
         } else console.warn(`[mcp] port ${MCP_PORT} is taken: the Computer's MCP server (and web search v2) is off this session`);

@@ -64,7 +64,11 @@
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
   the reply follows it (the place in the queue, the progress, the result kept as the reply's parts); "list", "cancel".
-  Walked by the harness scenario `k44-comfyq-generate`. **Shift + drop, Add to project's code, or the
+  Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
+  default: shape, size, duration, steps, seed) are sent with their defaults, the seed drawn afresh (2026-12-22). **In Open
+  WebUI, by a tool call** (COMFYQ_PLAN step 4, `src/main/comfyqTools.ts`): the *ComfyQ* tool server (owui-contract), the
+  same relay; a video result is kept in `<data folder>/comfyq-results/<date>/` and linked from the listener under a signed
+  path (`/comfyq/files/…?sig=`, loopback, no bearer); a picture or a sound goes to Open WebUI as the tool's result. **Shift + drop, Add to project's code, or the
   chip's menu** put it in the project's `refs/` with the sentence naming it (`projects/handover.mjs`, PICTURE_TO_PAGE
   step 2, in v0.2.23, where every paste and drop went until 2026-12-08); an SVG goes to `refs/` in a project chat with or
   without Shift. `dragover` answers `copy` (Chromium starts an external drag at `copy`, Shift or not: a Shift-drag from

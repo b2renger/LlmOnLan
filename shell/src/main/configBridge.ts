@@ -244,8 +244,8 @@ export const FULL_CONTEXT_MIN_CTX = 24576;
 // Build the environment Open WebUI is launched with. This is the whole coupling.
 // The Computer's MCP server (src/main/mcp.ts): set once at boot, before the first sidecar spawn, and the
 // same for every launch after — so it never makes the env differ (no extra OWUI restart).
-let computerMcp: { url: string; token: string } | null = null;
-export function setComputerMcp(conn: { url: string; token: string } | null): void { computerMcp = conn; }
+let computerMcp: { url: string; token: string; comfyqUrl?: string } | null = null;
+export function setComputerMcp(conn: { url: string; token: string; comfyqUrl?: string } | null): void { computerMcp = conn; }
 // The Blender tools' local mcpo (mcpoSupervisor.ts) while Preferences' Blender switch is on (BLENDER_TOOLS_ENV_PLAN):
 // set before the sidecar starts, and a change restarts Open WebUI (sidecar.ts reloadToolServers): env is read at start.
 let blenderTools: { url: string; apiKey: string } | null = null;
@@ -258,12 +258,19 @@ export function setBlenderTools(conn: { url: string; apiKey: string } | null): v
  * (WEBUI_AUTH=false). Open WebUI fetches an OpenAPI server's spec again at each tool listing (no Redis here), so mcpo
  * may come up after Open WebUI. Before 0.13.4 Blender was a person's own tool server (`ui.toolServers`), which
  * 0.13.4 dropped. */
-export function toolServerConnections(computer: { url: string; token: string } | null, blender: { url: string; apiKey: string } | null): string | undefined {
+export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string } | null, blender: { url: string; apiKey: string } | null): string | undefined {
     const list: object[] = [];
     if (computer) list.push({
         type: 'mcp', url: computer.url, auth_type: 'bearer', key: computer.token,
         config: { enable: true },
         info: { id: 'lol-computer', name: 'LlmOnLan Computer', description: 'Build and run graphs on the LlmOnLan Computer, and write prompts for ComfyQ\'s image, video and audio models (this computer only).' },
+    });
+    // COMFYQ_PLAN step 4 (the owner, 2026-12-22): ComfyQ as its own tool, on the same listener and bearer: a person
+    // switches it on in a chat's tools to generate with ComfyQ's machines through the farm (comfyqTools.ts).
+    if (computer && computer.comfyqUrl) list.push({
+        type: 'mcp', url: computer.comfyqUrl, auth_type: 'bearer', key: computer.token,
+        config: { enable: true },
+        info: { id: 'lol-comfyq', name: 'ComfyQ', description: 'Make pictures, videos and sounds with ComfyQ\'s machines on this network (a real job in their shared queue).' },
     });
     if (blender) list.push({
         type: 'openapi', url: blender.url, path: '/openapi.json', auth_type: 'bearer', key: blender.apiKey,

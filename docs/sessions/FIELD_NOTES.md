@@ -28,7 +28,9 @@ it went to). A note with no answer is still open.
   the 09:35 answer above (*"LOL Vibe can drive the picture-to-video one"*) was not true of the test build. And: *"I do
   not want to generate in lol vibe, but in OWUI with a tool call : that is what I asked you"* (the owner's 2026-12-21
   words were *"activates the tool … the model should list"*; LOL Vibe was a default taken for the plan's question 5).
-  → [COMFYQ_PLAN](../plans/COMFYQ_PLAN.md) step 4: Open WebUI, a tool call.
+  → 2026-12-22 (16:56–17:05): [COMFYQ_PLAN](../plans/COMFYQ_PLAN.md) step 4 built on `main`: a **ComfyQ** tool server in
+  Open WebUI's tools (list, guide, generate, result, cancel), checked against Open WebUI 0.14.0 and the two real machines
+  (read only); the test build `0.2.30+d1222b` (HUMAN_TESTS T13 C step 5). A real job from Open WebUI: the owner's test.
 - 2026-12-22 morning, **the owner, on this computer**, client v0.2.30, the PRO 6000 on the Farm app test build
   `0.0.67+n42` with the ComfyQ plugin on: *"I do not have generation possibilities with comfyQ, I have the service
   enabled in the farm, but it does not work in the client."*

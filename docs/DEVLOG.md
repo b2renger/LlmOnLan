@@ -9,6 +9,44 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-22 (16:31–17:05) — By day: **ComfyQ in Open WebUI, by a tool call** (COMFYQ_PLAN step 4, the owner's ask); LOL Vibe's Generate refused AN-4090-2's model ("needs text"): fixed
+
+**What the owner found.** On the test build `0.2.30+d1222`: in LOL Vibe, Qwen4 answered a request for ComfyQ itself (it
+offered a ComfyUI through Blender's Python): Generate is a button, not a tool of the model's. Then the button, **1**:
+*"This model needs text, which LOL Vibe cannot send yet"*. And: *"I do not want to generate in lol vibe, but in OWUI with a
+tool call : that is what I asked you"*. The 12-21 words were *"activates the tool … the model should list"*; the plan's
+question 5 had recommended LOL Vibe ("Open WebUI's chat is not touched"), and that default was taken when it was not
+answered. Our own tool server already reaches Open WebUI, so a tool there touches nothing of Open WebUI's.
+
+**The bug.** AN-4090-2's picture-to-video guide (read from the live farm's open `/lol/comfyq/guide`, 16:45) has required
+inputs of type `select` and `number` with ComfyQ's defaults (shape, megapixels, duration, steps, seed). `planFor` and
+`guideMarkdown` counted every required input not in `{text, textarea, image}` as one LOL Vibe cannot send, and
+`typeName` named an unknown type "text". Fixed: an input with a default is a setting, sent with it; a seed (ComfyQ's own
+`isSeedParam` rule) drawn afresh, as ComfyQ's batch planner does (`E:/ComfyQ server/batch/batchPlan.js:507`, read only);
+"a choice", "a number" named. The test from that model's real inputs failed on the code before (11/1) and passes (12/0),
+on Electron's Node. My 16:35 check had stopped at the list: HUMAN_TESTS T13 C step 4 and the 09:35 field-note answer
+corrected (`85f05615`).
+
+**The tool.** `shell/src/main/comfyqTools.ts`: a second MCP server on the Computer's listener (`/comfyq`, same port and
+bearer), declared as `lol-comfyq` "ComfyQ" in `TOOL_SERVER_CONNECTIONS` (a person switches it on in a chat). Tools in
+main through the active farm's relay: `list_models`, `model_guide`, `generate` (books, returns the place in the queue
+at once), `get_result` (waits 4 min a call: Open WebUI 0.14.0 waits 300 s, `AIOHTTP_CLIENT_TIMEOUT`, read in its
+code), `cancel_job`. A picture or a sound: an MCP `image`/`audio` item, which Open WebUI's `process_tool_result` stores in
+its data folder and shows. A video: kept in `<data folder>/comfyq-results/<date>/` and linked from the listener at
+`/comfyq/files/<date>/<name>?sig=<HMAC of the path with the install's token>` (loopback Host, no bearer: a browser has
+none; links still work after a restart). Pictures attached in Open WebUI never reach an MCP tool (its `call_tool` gets the
+model's arguments only): a model that needs one is refused with where to go.
+**Checked.** `comfyq-tools.test.mjs` (a stand-in farm: the whole round, a wrong signature 404, a path out of the folder 404,
+a foreign Host 403, the bearer 401). The first full suite run failed 17 `shell-main` tests: my test had loaded
+`configBridge.js` before `shell-main` stubs Electron (cached with no `app`); its assertion moved into `shell-main`. Then
+`npm run test:chat` **2109 passed, 0 failed**, lint 0. **Open WebUI 0.14.0** (the released sidecar) with the client's own env
+(`buildSidecarEnv`), our listener on 41975 and a scratch farm with ComfyQ on (stand-in Ollama; the two real machines,
+read only): `/api/v1/tools/` lists `server:mcp:lol-comfyq`; a chat sent as the page sends it (a saved chat, `chat_id`, a
+session) with a stand-in model that calls `list_models`: Open WebUI ran it, the real list reached the model, and the
+reply was saved with the call (PASSED). The compiled `model_guide` on AN-4090-2's model gives its real guide.
+**Not run:** a real job from Open WebUI (no booking without the owner), a picture or a video shown by Open WebUI's page,
+Qwen4 choosing the tools. The test build `0.2.30+d1222b` for HUMAN_TESTS T13 C step 5.
+
 ## 2026-12-22 (09:33–09:55) — By day: **farm-v0.0.68 released** (the owner's go); **no Generate in v0.2.30**, read; the client test build `0.2.30+d1222`
 
 **The owner, 09:33:** *"yes to all, T14 part D is a pass. But I do not have generation possibilities with comfyQ, I have

@@ -1,0 +1,250 @@
+// ComfyQ in Open WebUI, by a tool call (COMFYQ_PLAN step 4; the owner, 2026-12-22: "I do not want to generate in lol
+// vibe, but in OWUI with a tool call"). A second MCP server on the Computer's listener (mcp.ts, path /comfyq), its own
+// entry in Open WebUI's public TOOL_SERVER_CONNECTIONS ("ComfyQ"): a person switches it on in a chat's tools, as any tool;
+// nothing switches it on for them.
+//
+//   - Answered HERE, in main, through the ACTIVE farm's relay (farm/src/selfServer.js /lol/comfyq…, which keeps nothing):
+//     the live list, one model's guide, generate (books under ComfyQ's one name for us, `LlmOnLan`, with no priority, and
+//     says the place in the queue at once), result, cancel. The farm answers a job's state, cancel and results only to the
+//     address that booked it: this process, on this computer.
+//   - Open WebUI 0.14.0, read in its code: a tool call waits 300 s at most (AIOHTTP_CLIENT_TIMEOUT), so `get_result` waits
+//     4 minutes and says to call it again; an MCP tool gets only the arguments the model writes, never the chat's
+//     attached files, so a model that needs a picture is refused here with where to use it (fetching the file back from
+//     Open WebUI would be a new call into it: owner, 2026-11-05); a tool's `image` and `audio` results become files of
+//     the message, which Open WebUI keeps in its own data folder and shows. A video is not one of those: it is kept in
+//     this computer's data folder and served from this listener under a signed link (loopback only).
+//   - What a ComfyQ machine says is another machine's words (titles, guides): passed as data, cut; a link only https.
+
+import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
+import type { McpTool } from './mcp';
+
+export const COMFYQ_PATH = '/comfyq';
+export const FILES_PREFIX = `${COMFYQ_PATH}/files/`;
+type Content = { type: 'image' | 'audio'; data: string; mimeType: string };
+export type Out = { text: string; isError?: boolean; content?: Content[] };
+export interface ComfyqDeps {
+    /** The active farm's own server (its /lol/self address) and password, or null when there is none. */
+    farm: () => { self: string; key: string | null } | null;
+    /** Where a video result is kept: a folder in the data folder. */
+    resultsDir: () => string;
+    /** Signs a kept file's link (the listener's per-install token). */
+    secret: string;
+    /** This listener's base address, for a video's link. */
+    base: string;
+    fetch?: typeof fetch;
+    sleep?: (ms: number) => Promise<void>;
+    now?: () => number;
+    random?: () => number;
+}
+
+/** How long one get_result call waits: under Open WebUI's 300 s for a tool call. */
+const WAIT_MS = 240_000;
+const POLL_MS = 3000;
+const IMAGE_MAX = 20 * 1048576;
+const MEDIA_MAX = 300 * 1048576;
+const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
+const KIND = { t2i: 'makes a picture', 'image-edit': 'edits a picture', i2i: 'improves a picture', i2v: 'makes a video', 'video-edit': 'edits a video', preprocessor: 'video tools', audio: 'makes a sound', '3d': 'makes 3D', description: 'describes' } as Record<string, string>;
+
+export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. A picture or a sound appears in the chat by itself; for a video, put the link get_result gives in your answer, as it is. Pictures attached in this chat cannot be sent to ComfyQ from here.';
+
+export const COMFYQ_TOOLS: McpTool[] = [
+    { name: 'list_models', description: 'The ComfyQ models open for bookings on this network now: for each, its machine and model ids, its title, what it makes, how long it takes and whether its machine is busy.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'model_guide', description: 'One model\'s guide, before generating with it: what it does, how to write its prompt (ComfyQ\'s own guides), what it needs, and its settings with their defaults. machine and model come from list_models.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, model: { type: 'string' } }, required: ['machine', 'model'] } },
+    { name: 'generate', description: 'Book a real job on a ComfyQ machine with this prompt, when the person asks for it. settings is optional: {key: value} for the settings model_guide lists (a choice from its options, or a number); the others keep their defaults. Answers at once with the job id and its place in the queue; then call get_result.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, model: { type: 'string' }, prompt: { type: 'string' }, settings: { type: 'object' } }, required: ['machine', 'model', 'prompt'] } },
+    { name: 'get_result', description: 'Wait for a job booked with generate (up to 4 minutes a call) and give its result: a picture or a sound appears in the chat; a video comes as a link to put in your answer. If the job still waits or runs, says so: call it again.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
+    { name: 'cancel_job', description: 'Take a job booked with generate out of the queue, or stop it, when the person asks.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
+];
+const NAMES = new Set(COMFYQ_TOOLS.map((t) => t.name));
+
+const cut = (s: unknown, n: number) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
+const https = (u: unknown) => (typeof u === 'string' && /^https:\/\/[^\s()<>]+$/.test(u) ? u : null);
+
+/** PURE: an input ComfyQ fills from its default (a choice or a number: shape, size, duration, steps, seed): a setting,
+ * sent with its default as ComfyQ's own batch planner does, a seed drawn afresh as there (its isSeedParam). The same
+ * rule as LOL Vibe's (renderer/chat/app/comfyq.mjs isSetting); ponytail: two short copies, one per process. */
+export const isSetting = (i: any) => !!i && i.default != null && !FILE_TYPES.has(i.type) && i.type !== 'text' && i.type !== 'textarea';
+const isSeed = (i: any) => i.type === 'number' && /(^|_)seed(_\d+)*$/i.test(String(i.key || ''));
+
+/** PURE: what generate sends for a guide, a prompt and the model's settings → {params, error}. */
+export function paramsFor(g: any, prompt: string, settings: unknown, random: () => number = Math.random): { params: Record<string, unknown>; error: string | null } {
+    const inputs: any[] = Array.isArray(g && g.inputs) ? g.inputs : [];
+    const need = inputs.filter((i) => i && i.required && !isSetting(i) && i.type !== 'text' && i.type !== 'textarea');
+    if (need.length) {
+        const what = [...new Set(need.map((i) => (i.type === 'image' ? 'a picture' : i.type === 'mask' ? 'a mask' : i.type === 'model3d' ? 'a 3D file' : i.type === 'select' ? 'a choice' : i.type === 'number' ? 'a number' : `a ${i.type}`)))].join(', ');
+        return { params: {}, error: `This model needs ${what}, which cannot be sent from Open WebUI: use it from LOL Vibe's Generate or from ComfyQ's own page (http://${String(g.machineKey || 'its machine')}).` };
+    }
+    const texts = inputs.filter((i) => i && (i.type === 'textarea' || i.type === 'text'));
+    const p = texts.find((i) => i.required) || texts.find((i) => i.type === 'textarea') || null;
+    const text = String(prompt ?? '').trim();
+    if (p && p.required && !text) return { params: {}, error: 'This model needs a prompt.' };
+    const params: Record<string, unknown> = {};
+    for (const i of inputs.filter((x) => x && x.required && isSetting(x))) params[i.key] = isSeed(i) ? Math.floor(random() * 4294967295) : i.default;
+    if (settings != null && (typeof settings !== 'object' || Array.isArray(settings))) return { params: {}, error: 'settings is an object: {key: value}.' };
+    for (const [k, v] of Object.entries((settings as Record<string, unknown>) || {})) {
+        const i = inputs.find((x) => x && x.key === k && isSetting(x));
+        if (!i) return { params: {}, error: `No setting "${cut(k, 80)}" on this model: model_guide lists them (${inputs.filter(isSetting).map((x) => x.key).join(', ') || 'none'}).` };
+        if (i.type === 'select' && Array.isArray(i.options) && !i.options.includes(v)) return { params: {}, error: `"${cut(i.label || k, 80)}" is one of: ${i.options.map((o: unknown) => JSON.stringify(o)).join(', ')}.` };
+        if (i.type === 'number' && !(typeof v === 'number' && Number.isFinite(v))) return { params: {}, error: `"${cut(i.label || k, 80)}" is a number.` };
+        params[k] = v;
+    }
+    if (p) params[p.key] = text.slice(0, 4000);
+    return { params, error: null };
+}
+
+/** PURE: a job's state (the farm's /lol/comfyq/job answer) as a sentence. */
+export function stateLine(s: any, now: number): string {
+    if (!s || (s.error && !s.status)) return `The farm lost track of the job (${cut(s && s.error, 160) || 'no answer'}).`;
+    if (s.status === 'scheduled') {
+        const at = Number.isFinite(s.startsAt) && s.startsAt > now ? new Date(s.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+        return s.ahead > 0 ? `Waiting in ComfyQ's queue: ${s.ahead} job(s) ahead${at ? `, starts about ${at}` : ''}.` : 'Waiting in ComfyQ\'s queue: next in line.';
+    }
+    if (s.status === 'processing') return `Running${s.progress && s.progress.total ? ` (${Math.round((100 * s.progress.done) / s.progress.total)} %)` : ''}.`;
+    if (s.status === 'failed') return `It failed: ${cut(s.error, 200) || 'no reason given'}.`;
+    if (s.status === 'cancelled') return 'It was cancelled.';
+    if (s.status === 'completed') return 'Done.';
+    return `Unknown state (${cut(s.status, 40)}).`;
+}
+
+/** PURE: a kept file's signature, and whether a link's path is one this listener serves. */
+export const signOf = (secret: string, rel: string) => crypto.createHmac('sha256', secret).update(`comfyq-file\n${rel}`).digest('hex').slice(0, 32);
+export const relOk = (rel: string) => /^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(rel) && !rel.includes('..');
+const MIME: Record<string, string> = { mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mkv: 'video/x-matroska', gif: 'image/gif', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', wav: 'audio/wav', mp3: 'audio/mpeg', flac: 'audio/flac', ogg: 'audio/ogg', glb: 'model/gltf-binary' };
+export const mimeOf = (name: string) => MIME[(name.split('.').pop() || '').toLowerCase()] || 'application/octet-stream';
+
+/** The listener's side of a video link: the kept file for a signed path, or null. */
+export function fileFor(deps: Pick<ComfyqDeps, 'resultsDir' | 'secret'>, rel: string, sig: string): { file: string; mime: string } | null {
+    if (!relOk(rel) || typeof sig !== 'string' || sig.length !== 32) return null;
+    const want = Buffer.from(signOf(deps.secret, rel)); const got = Buffer.from(sig);
+    if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return null;
+    const file = path.join(deps.resultsDir(), ...rel.split('/'));
+    try { if (!fs.statSync(file).isFile()) return null; } catch { return null; }
+    return { file, mime: mimeOf(rel) };
+}
+
+export function makeComfyq(deps: ComfyqDeps) {
+    const f = deps.fetch || fetch;
+    const sleep = deps.sleep || ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+    const now = deps.now || Date.now;
+    const auth = (key: string | null): Record<string, string> => (key ? { authorization: `Bearer ${key}` } : {});
+    async function json(url: string, key: string | null, body?: object): Promise<{ status: number; json: any; error?: string }> {
+        try {
+            const r = await f(url, { method: body ? 'POST' : 'GET', headers: { ...auth(key), ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(60_000) });
+            let j: any = null; try { j = await r.json(); } catch { /* not JSON */ }
+            return { status: r.status, json: j };
+        } catch (e) { return { status: 0, json: null, error: cut((e as Error)?.message || e, 160) }; }
+    }
+    const farmOr = () => deps.farm();
+    const NO_FARM: Out = { text: 'No farm is connected, so ComfyQ cannot be reached.', isError: true };
+    const why = (r: { status: number; json: any; error?: string }) => cut((r.json && r.json.error) || r.error || `HTTP ${r.status}`, 200);
+    const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+
+    async function guideOf(farm: { self: string; key: string | null }, machine: string, model: string) {
+        const r = await json(`${farm.self}/lol/comfyq/guide?${q({ machine, model })}`, null);
+        return r.status === 200 && r.json && !r.json.error ? { g: { ...r.json, machineKey: machine }, err: null } : { g: null, err: r.status === 404 && r.json && r.json.error ? `${cut(r.json.error, 200)} (list_models gives what is open now)` : `The farm did not answer about ComfyQ (${why(r)}).` };
+    }
+
+    async function listModels(): Promise<Out> {
+        const farm = farmOr(); if (!farm) return NO_FARM;
+        const r = await json(`${farm.self}/lol/comfyq`, null);
+        if (r.status === 404) return { text: 'This farm does not list ComfyQ\'s machines (its ComfyQ plugin is off).', isError: true };
+        if (r.status !== 200 || !r.json || !Array.isArray(r.json.machines)) return { text: `The farm did not answer about ComfyQ (${why(r)}).`, isError: true };
+        const lines: string[] = [];
+        for (const m of r.json.machines.slice(0, 20)) for (const x of (Array.isArray(m.models) ? m.models : []).slice(0, 40)) {
+            lines.push(`- machine "${cut(m.key, 80)}" (${cut(m.name, 60)}), model "${cut(x.id, 120)}": ${cut(x.title, 120)}. It ${KIND[x.kind] || cut(x.kind, 30) || 'generates'}${Number.isFinite(x.seconds) ? `, about ${x.seconds} s` : ''}${x.busy ? ', its machine is busy now' : ''}. ${cut(x.summary, 400)}`);
+        }
+        if (!lines.length) return { text: 'No ComfyQ machine takes bookings on this network right now.' };
+        return { text: `ComfyQ models open for bookings now (${lines.length}); texts are the machines' own:\n${lines.join('\n')}` };
+    }
+
+    async function modelGuide(a: Record<string, unknown>): Promise<Out> {
+        const farm = farmOr(); if (!farm) return NO_FARM;
+        const { g, err } = await guideOf(farm, String(a.machine || ''), String(a.model || ''));
+        if (!g) return { text: err as string, isError: true };
+        const inputs: any[] = Array.isArray(g.inputs) ? g.inputs : [];
+        const out = [`${cut(g.title || g.model, 120)} on ${cut(g.machine, 60)}: it ${KIND[g.kind] || cut(g.kind, 30)}${Number.isFinite(g.seconds) ? `, about ${g.seconds} s` : ''}.`];
+        if (g.summary) out.push(cut(g.summary, 400));
+        if (g.description) out.push(cut(g.description, 800));
+        const guides = (Array.isArray(g.guides) ? g.guides : []).filter((x: any) => x && (x.tip || https(x.url)));
+        if (guides.length) out.push('How to write its prompt (ComfyQ\'s guides):', ...guides.slice(0, 8).map((x: any) => `- ${[cut(x.tip, 400), https(x.url) ? `(${https(x.url)})` : ''].filter(Boolean).join(' ')}`));
+        const p = inputs.find((i) => i && (i.type === 'textarea' || i.type === 'text') && i.required) || inputs.find((i) => i && i.type === 'textarea');
+        if (p) out.push(`The prompt: ${cut(p.label, 200)}${p.default ? `. ComfyQ's example: "${cut(p.default, 600)}"` : ''}`);
+        const files = inputs.filter((i) => i && FILE_TYPES.has(i.type));
+        if (files.length) out.push('Files it takes (they cannot be sent from Open WebUI):', ...files.map((i) => `- ${cut(i.label, 160)}: ${i.type}, ${i.required ? 'required: this model cannot be used from here' : 'optional: it works without'}`));
+        const sets = inputs.filter(isSetting);
+        if (sets.length) out.push('Settings (generate\'s settings, by key; the others keep these defaults):', ...sets.map((i) => `- ${cut(i.key, 80)}: ${cut(i.label, 160)}; default ${JSON.stringify(i.default)}${Array.isArray(i.options) ? `; one of ${i.options.slice(0, 20).map((o: unknown) => JSON.stringify(o)).join(', ')}` : ''}${isSeed(i) ? ' (drawn afresh for each job unless set)' : ''}`));
+        const { error } = paramsFor(g, 'x', null, () => 0);
+        out.push(error ? error : `generate books a real job on ${cut(g.machine, 60)}: ComfyQ keeps the prompt with the result and shows its start to this network while it runs.`);
+        return { text: out.join('\n') };
+    }
+
+    async function generate(a: Record<string, unknown>): Promise<Out> {
+        const farm = farmOr(); if (!farm) return NO_FARM;
+        const machine = String(a.machine || ''); const model = String(a.model || '');
+        const { g, err } = await guideOf(farm, machine, model);
+        if (!g) return { text: err as string, isError: true };
+        const { params, error } = paramsFor(g, String(a.prompt ?? ''), a.settings, deps.random);
+        if (error) return { text: error, isError: true };
+        const b = await json(`${farm.self}/lol/comfyq/book`, farm.key, { machine, model, prompt: String(a.prompt ?? '').trim().slice(0, 4000), params });
+        if (b.status !== 200 || !b.json || !b.json.ok || typeof b.json.job !== 'string') return { text: `ComfyQ did not take the job: ${why(b)}`, isError: true };
+        const s = await json(`${farm.self}/lol/comfyq/job?${q({ machine, job: b.json.job })}`, farm.key);
+        return { text: `Booked: ${cut(g.title || model, 120)} on ${cut(g.machine, 60)}, job "${b.json.job}". ${stateLine(s.status === 200 ? s.json : { status: 'scheduled', ahead: 0 }, now())} Call get_result with machine "${machine}" and job "${b.json.job}" to wait for it.` };
+    }
+
+    async function getResult(a: Record<string, unknown>): Promise<Out> {
+        const farm = farmOr(); if (!farm) return NO_FARM;
+        const machine = String(a.machine || ''); const job = String(a.job || '');
+        const started = now(); let s: any = null;
+        while (true) {
+            const r = await json(`${farm.self}/lol/comfyq/job?${q({ machine, job })}`, farm.key);
+            s = r.status === 200 ? r.json : { error: why(r) };
+            if (!s || !s.status || ['completed', 'failed', 'cancelled', 'unknown'].includes(s.status) || now() - started >= WAIT_MS) break;
+            await sleep(POLL_MS);
+        }
+        if (!s || s.status !== 'completed') {
+            const line = stateLine(s, now());
+            return { text: s && ['scheduled', 'processing'].includes(s.status) ? `${line} Call get_result again with the same machine and job.` : line, isError: !s || !s.status || s.status === 'failed' || s.status === 'unknown' };
+        }
+        const content: Content[] = []; const notes: string[] = [];
+        for (const o of (Array.isArray(s.outputs) ? s.outputs : []).slice(0, 4)) {
+            const kind = String(o && o.kind || '');
+            if (Number.isFinite(o.bytes) && o.bytes > (kind === 'image' ? IMAGE_MAX : MEDIA_MAX)) { notes.push(`A ${kind} of ${Math.round(o.bytes / 1048576)} MB stays on ComfyQ: open it from its own page.`); continue; }
+            let res: Response;
+            try { res = await f(`${farm.self}/lol/comfyq/output?${q({ machine, job, file: String(o.file) })}`, { headers: auth(farm.key), signal: AbortSignal.timeout(300_000) }); } catch (e) { notes.push(`A ${kind} could not be fetched (${cut((e as Error)?.message || e, 120)}).`); continue; }
+            if (res.status !== 200) { notes.push(`A ${kind} could not be fetched (HTTP ${res.status}).`); continue; }
+            const bytes = Buffer.from(await res.arrayBuffer());
+            const mime = String(res.headers.get('content-type') || o.mime || mimeOf(String(o.file))).split(';')[0];
+            if ((kind === 'image' && bytes.length <= IMAGE_MAX) || kind === 'audio') { content.push({ type: kind as 'image' | 'audio', data: bytes.toString('base64'), mimeType: mime }); continue; }
+            // A video (or a 3D file): kept in this computer's data folder, linked from this listener.
+            const day = new Date(now()).toISOString().slice(0, 10);
+            const name = `${job.replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'job'}-${(String(o.file).split('/').pop() || 'result').replace(/[^A-Za-z0-9._-]/g, '_').replace(/^[^A-Za-z0-9]+/, '').slice(0, 100) || 'result'}`;
+            const rel = `${day}/${name}`;
+            try { fs.mkdirSync(path.join(deps.resultsDir(), day), { recursive: true }); fs.writeFileSync(path.join(deps.resultsDir(), day, name), bytes); } catch (e) { notes.push(`A ${kind} could not be kept (${cut((e as Error)?.message || e, 120)}).`); continue; }
+            notes.push(`The ${kind === 'video' ? 'video' : kind}: [${name}](${deps.base}${FILES_PREFIX}${rel}?sig=${signOf(deps.secret, rel)}) (kept on this computer; it opens in the browser). Put this link in your answer as it is.`);
+        }
+        const shown = content.length ? `${content.length} result(s) shown in the chat. ` : '';
+        return { text: `Done. ${shown}${notes.join(' ')}`.trim(), content };
+    }
+
+    async function cancelJob(a: Record<string, unknown>): Promise<Out> {
+        const farm = farmOr(); if (!farm) return NO_FARM;
+        const r = await json(`${farm.self}/lol/comfyq/cancel`, farm.key, { machine: String(a.machine || ''), job: String(a.job || '') });
+        return r.status === 200 && r.json && r.json.ok ? { text: 'Asked ComfyQ to cancel it.' } : { text: `ComfyQ did not cancel it: ${why(r)}`, isError: true };
+    }
+
+    return {
+        tools: () => COMFYQ_TOOLS,
+        instructions: INSTRUCTIONS,
+        call: async (name: string, args: Record<string, unknown>): Promise<Out> => {
+            if (!NAMES.has(name)) return { text: `no tool named ${name}`, isError: true };
+            const a = args && typeof args === 'object' ? args : {};
+            if (name === 'list_models') return listModels();
+            if (name === 'model_guide') return modelGuide(a);
+            if (name === 'generate') return generate(a);
+            if (name === 'get_result') return getResult(a);
+            return cancelJob(a);
+        },
+        fileFor: (rel: string, sig: string) => fileFor(deps, rel, sig),
+    };
+}

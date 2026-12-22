@@ -160,6 +160,9 @@ export default (test) => {
     } finally { srv.close(); }
     const env = JSON.parse(CB.toolServerConnections({ url: 'http://127.0.0.1:41995/mcp', token: 'secret-token' }, null));
     assert.deepEqual([env[0].type, env[0].auth_type, env[0].key, env[0].config.enable, env[0].info.id], ['mcp', 'bearer', 'secret-token', true, 'lol-computer']);
+    // COMFYQ_PLAN step 4 (2026-12-22): ComfyQ as its own tool server, after the Computer, on the same listener and bearer.
+    const both = JSON.parse(CB.toolServerConnections({ url: 'http://127.0.0.1:41995/mcp', token: 'tk', comfyqUrl: 'http://127.0.0.1:41995/comfyq' }, null));
+    assert.deepEqual(both.map((/** @type {any} */ s) => [s.type, s.info.id, s.info.name, s.url, s.key, s.auth_type]), [['mcp', 'lol-computer', 'LlmOnLan Computer', 'http://127.0.0.1:41995/mcp', 'tk', 'bearer'], ['mcp', 'lol-comfyq', 'ComfyQ', 'http://127.0.0.1:41995/comfyq', 'tk', 'bearer']]);
   });
 
   // BLENDER_TOOLS_ENV_PLAN (2026-11-27): Blender's mcpo reaches Open WebUI by env, as the Computer does, because
