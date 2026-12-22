@@ -78,11 +78,12 @@ file stays the whole list.
      *"I dont really want a signin"*): **[OWUI_COOKIE_PLAN](OWUI_COOKIE_PLAN.md), approved 16:29 and built on `main`
      the same evening**: the cookie sign-in, a port drawn per install (review M4), the pin at **0.14.3**; the release
      check passed on 0.14.3 and on 0.14.0 (and with a hostile environment on both, 2026-12-22). Left: 0.14.3 on a
-     laptop and the Mac. **No test build can bring it** (night n° 43, `sidecarManager.ts` `ensureSidecar`: a client
-     takes its Open WebUI bundle from its own version's release, else the latest, and CI builds the bundles, the Mac's
-     too, only on a tag): a test build runs the 0.14.0 a laptop has. So 0.14.3 reaches a person with the next client
-     release (new installs; a laptop that clicks *Check for chat-engine update*), or a prerelease tag CI would build
-     without making it the latest (a CI change): the owner's question of 2026-12-22.
+     laptop and the Mac. **A test build does not bring it by itself** (night n° 43, `sidecarManager.ts`
+     `ensureSidecar`: a client takes its Open WebUI bundle from its own version's release, else the latest, so a test
+     build runs the 0.14.0 a laptop has). **Windows:** possible by hand, the 0.14.3 folder built on this computer put in
+     the laptop's `<userData>\sidecar` (as the release check does), one way for that laptop's chats. **The Mac:** not
+     before a tag: CI builds its bundle only on a `v*` tag (`release.yml` has no other trigger). So the Mac meets
+     0.14.3 with the next client release (*Check for chat-engine update*): the owner's question of 2026-12-22.
    - **The tests' report in HTML, with the capacity plan and the four presets' recommendations** (the owner's ask):
      **written 2026-12-21**, [the report](../reports/2026-12-21-tests-and-capacity.html).
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
@@ -139,6 +140,18 @@ file stays the whole list.
      Its docs went in with it. llama.cpp b13368 was checked the same night:
      it refuses this computer, private addresses and `file:` by itself, and would fetch a public web address (its own
      switch for that, if it has one, not looked for). **S**. Farm.
+     **Left, llama.cpp (measured 2026-12-22, night n° 43):** a farm on llama.cpp with a vision model **fetches a
+     public web address a request names as a picture**: a request through a scratch farm's gate (the farm's
+     llama-server b13368, Qwen3.8 IQ2_S with its projector) naming a picture of this repository on GitHub, and the
+     farm's log said *"downloading image from 'https://raw.githubusercontent.com/…'"*, *"downloaded 52609 bytes"*.
+     Read in b13368's source (`server-common.cpp` `handle_media`, `download.cpp` `common_remote_get_content`): any
+     `http(s)` address that resolves only to public addresses, 10 MB and 10 s at most, redirects followed by hand with
+     each hop checked again and its address pinned (no way into the school's network); no switch to refuse web
+     pictures (`arg.cpp`: `--media-path`, `--media-allow-private-urls`). Nothing in the farm reads a request's parts
+     before llama.cpp (no LiteLLM hook does). The fix is the farm's: refuse a picture or a file named by an address
+     (not `data:`) before it reaches llama.cpp, as Basalt's `--image-remote-only` and vLLM's flag do; Open WebUI,
+     LOL Vibe and the Computer send pictures inline. A new step in the request path: **the owner's question of
+     2026-12-22** (where it goes, and whether for every engine). **S**. Farm.
    - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
      *good at editing code* for the client and unproven for the farm, another size of Qwen4 would get the 35B's
      label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean

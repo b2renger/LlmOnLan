@@ -85,7 +85,11 @@
     farm's next start of it adds the flag. Basalt has the like since farm-v0.0.65 (`--image-remote-only`, below);
     an Ollama farm did not fetch (LiteLLM 1.108.19 with a stand-in Ollama); llama.cpp b13368 refuses this computer, a
     private address and a `file:` address by itself (*"host is not a public address"*; measured alone, 2026-12-21),
-    and would fetch a public one (not tried). Each install and Update also puts in **FlashInfer's precompiled kernels**
+    and **fetches a public one** (measured 2026-12-22, night n° 43: a request through a scratch farm's gate naming a
+    picture on GitHub made the farm's llama-server download it, *"downloading image from 'https://…'"*, 52,609
+    bytes; 10 MB and 10 s at most, redirects followed by hand with each hop's address checked again, so no way into
+    a private address); b13368 has no switch that refuses web pictures (`--media-path`, `--media-allow-private-urls`
+    only): **open, plans ▸ M5**. Each install and Update also puts in **FlashInfer's precompiled kernels**
     for a compute-capability 12.x card (`install.sh` step `gpu-kernels`, FARM_START step 3, 2026-11-25): the shim
     `flashinfer-jit-cache` and the provider `flashinfer-jit-cache-sm120f`, `--no-deps`, at FlashInfer's own version and
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM

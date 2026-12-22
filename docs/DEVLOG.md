@@ -9,6 +9,38 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-22 (02:49–03:04) — Night n° 43: **a farm on llama.cpp fetches a public web picture a request names** (M5's remainder, measured); the real-farm set; `--keep`; 0.14.3 and a test build
+
+- **llama.cpp and web pictures** (review n° 41's *Not checked*: *"whether llama.cpp fetches a public web address"*).
+  Read first in the pinned build's own source (`gh api …/contents/…?ref=b13368`): `server-common.cpp` `handle_media`
+  downloads any `http(s)` address (10 MB, 10 s), its host resolved and refused unless every address is public;
+  `download.cpp` `common_remote_get_content` follows redirects by hand, checks each hop's host again and pins the
+  address it checked, so a public address cannot lead into a private one; `arg.cpp` has `--media-path` and
+  `--media-allow-private-urls`, no switch that refuses web pictures. **Measured:** the farm's llama-server b13368
+  alone (Qwen3.8 IQ2_S with `mmproj-F16.gguf`, loopback, port 46160), a picture named by its address on GitHub (this
+  repository's `docs/img/e2e-chat.png`, public since the last release): *"downloading image from 'https://raw…'"*,
+  *"downloaded 52609 bytes"*, and the model described it. **Then through a scratch farm's gate** (`d1222/lcpp`, the
+  farm on llama.cpp with the default model, the stand-in Ollama), the request as a laptop sends it to port 4009: the
+  farm's log carries the same two lines. Nothing in the farm reads a request's parts before llama.cpp (no LiteLLM
+  hook, the seat gate does not parse the body). Filed as M5's open item with the fix it needs (refuse a picture or a
+  file named by an address before llama.cpp, as Basalt's `--image-remote-only` and vLLM's flag do); a new step in the
+  request path, so the owner's question. Not built.
+- **The real-farm set on farm A** (`--real-farm`, 02:53–02:56): **11 passed, 1 failed, 3 skipped.** The failure is
+  r1's scanned page read as *"fake page text"*, the stand-in reader's words (farm A's `ocr.model` is the stand-in
+  Ollama's); night n° 39 passed it with a real gemma4:12b (*"HERON 3871"*), and `farm/src/extract.js` has not changed
+  since (`git log --since=2026-12-19T04:00`). Not run again with a real vision model (an 8 GB pull, the card at 82 GB).
+- **The release check's `--keep`** (plans, *1. Now*): fixed by `8525a001` (2026-12-21 03:06); run again on 0.14.3 at
+  02:50 and passed, the client alive after the script and its debug port answering; stopped by its profile, its
+  junction unlinked, the scratch sidecar intact. Its profile folder is left in `%TEMP%` (outside scratch). A detached
+  `ping` started from the session's shell also outlived its command: no job object kills them here.
+- **0.14.3 on a laptop and the Mac** (the 23rd's plan): a packed client takes its Open WebUI bundle from its own
+  version's release, else the latest (`sidecarManager.ts` `ensureSidecar`), and CI builds bundles only on a `v*` tag
+  (`release.yml`'s only trigger). So a test build runs a laptop's 0.14.0; a Windows laptop can be given 0.14.3 by
+  hand (this computer's 0.14.3 folder in its `<userData>\sidecar`, one way for its chats); the Mac cannot before a
+  tag. A packed client reads the version of the bundle it has (`paths.ts` `bundledOwuiVersion`), so a test build on
+  0.14.0 runs as it should. The plans line corrected (the first wording, "no test build can bring it", overclaimed
+  for Windows: the advisor's catch).
+
 ## 2026-12-22 (02:36–02:49) — Night n° 43: **SIDECAR_ENV step 2: the release check in a hostile environment, passed on 0.14.3 and 0.14.0**; every suite and the whole harness
 
 - **Every suite first** (`main` at `e86536b6`): the client's whole harness **446 passed, 0 failed** (02:19–02:36,
