@@ -211,8 +211,9 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`; not yet on this build
    was not true of this build. Fixed on `main` (the defaults sent, the seed drawn afresh, as ComfyQ's batch planner
    does), with a test from that model's real inputs; step 4 needs the next test build.
 5. **ComfyQ in Open WebUI, by a tool call** (the build `shell\dist\LlmOnLan-Setup-0.2.30+d1222b-windows-x64.exe`, built
-   17:05, sha256 `e722f212…`, unsigned, which also carries step 4's fix; it installs over d1222 and keeps your data). In an **Open WebUI** chat on Qwen4: the tools
-   button under the message box (**+**, then the tools), switch on **ComfyQ**. Ask *"What can ComfyQ make?"*: Qwen4 calls
+   17:05, sha256 `e722f212…`, unsigned, which also carries step 4's fix; it installs over d1222 and keeps your data and its Open WebUI 0.14.0). In an **Open WebUI**
+   chat on Qwen4: where you switch on Blender for a chat, switch on **ComfyQ**, and only ComfyQ (the *LlmOnLan Computer*
+   entry has older prompt-writing tools of the same name). Ask *"What can ComfyQ make?"*: Qwen4 calls
    `list_models` and names the two models (AN-4090-2's video from a picture, AN-5090-2's layout to video). Ask for the
    first, with a short scene: it reads `model_guide`, writes the prompt, calls `generate` (a **real job**, in turn with
    everyone's) and tells you its place in the queue, then `get_result` (again while it waits). The video comes as a link

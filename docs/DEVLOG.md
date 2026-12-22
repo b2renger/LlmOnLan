@@ -44,6 +44,10 @@ a foreign Host 403, the bearer 401). The first full suite run failed 17 `shell-m
 read only): `/api/v1/tools/` lists `server:mcp:lol-comfyq`; a chat sent as the page sends it (a saved chat, `chat_id`, a
 session) with a stand-in model that calls `list_models`: Open WebUI ran it, the real list reached the model, and the
 reply was saved with the call (PASSED). The compiled `model_guide` on AN-4090-2's model gives its real guide.
+The same check on **Open WebUI 0.14.3** (the pin on `main`; the owner's install keeps 0.14.0): PASSED. The packed `0.2.30+d1222b`
+(`shell/dist`, 17:05, sha256 `e722f212…`) on a scratch profile and the scratch farm: Open WebUI ready, LOL Vibe's Generate
+lists both models, **1** gives AN-4090-2's guide with *"From LOL Vibe you can give the text and pictures"* (no booking);
+its `/comfyq` listener is not reachable there (41995 is the owner's client's).
 **Not run:** a real job from Open WebUI (no booking without the owner), a picture or a video shown by Open WebUI's page,
 Qwen4 choosing the tools. The test build `0.2.30+d1222b` for HUMAN_TESTS T13 C step 5.
 

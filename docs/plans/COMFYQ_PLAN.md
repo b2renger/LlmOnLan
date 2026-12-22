@@ -127,7 +127,9 @@ twelve seconds of listening:
    generate with the defaults and a fresh seed, get_result's "call again", a picture as an MCP image, a video kept and
    served under its signature only, the bearer and the loopback Host). Against Open WebUI 0.14.0 and the real ComfyQ
    machines through a scratch farm (read only): listed, its instructions in the system prompt, `list_models` run in a
-   chat and answered with the two machines' models. **Not run:** a real job from Open WebUI (the owner's test), a picture
+   chat and answered with the two machines' models; the same on Open WebUI 0.14.3 (the pin on `main`). The packed
+   `0.2.30+d1222b` on a scratch profile: Open WebUI ready, LOL Vibe's Generate lists both models and gives AN-4090-2's
+   guide as sendable (its `/comfyq` listener not reached there: the owner's client holds the port). **Not run:** a real job from Open WebUI (the owner's test), a picture
    or a video result shown by Open WebUI's page.
 5. **Later, not asked:** a box in the Computer.
 

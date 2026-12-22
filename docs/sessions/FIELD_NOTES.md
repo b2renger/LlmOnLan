@@ -13,8 +13,9 @@ it went to). A note with no answer is still open.
 
 - 2026-12-22 afternoon, **the owner, on this computer**, the client test build `0.2.30+d1222` (installed 16:20), the
   PRO 6000 on `0.0.67+n42` with ComfyQ on: *"the client doesn't seem to be able to send work to comfyQ and I don't see a
-  tool"*. In LOL Vibe, with Blender on, the owner asked Qwen4 to generate images with ComfyQ; Qwen4 answered as itself
-  and offered to reach a ComfyUI at 127.0.0.1:8188 through Blender's Python.
+  tool"*. In **Open WebUI** (the paste holds its *profile* avatar text and its `ask_user` question card; the session's
+  16:35 answer below read it as LOL Vibe), with Blender's tools on, the owner asked Qwen4 to generate images with
+  ComfyQ; Qwen4 answered as itself and offered to reach a ComfyUI at 127.0.0.1:8188 through Blender's Python.
   → 2026-12-22 (16:31–16:35, read, nothing changed): Generate is not a tool of the model's: it is the **Generate** button
   under the message box (beside **+** and **Plan first**). While it is on, a message goes to ComfyQ and Qwen4 never sees
   it; while it is off, Qwen4 answers and knows nothing of ComfyQ. The same build on a scratch profile, on a scratch farm
