@@ -77,7 +77,12 @@ file stays the whole list.
    - **A plan for Open WebUI 0.14.2 and later under the client, with no sign-in** (the owner's yes, bounded:
      *"I dont really want a signin"*): **[OWUI_COOKIE_PLAN](OWUI_COOKIE_PLAN.md), approved 16:29 and built on `main`
      the same evening**: the cookie sign-in, a port drawn per install (review M4), the pin at **0.14.3**; the release
-     check passed on 0.14.3 and on 0.14.0. Left: a test build for a laptop and the Mac (the 23rd–27th).
+     check passed on 0.14.3 and on 0.14.0 (and with a hostile environment on both, 2026-12-22). Left: 0.14.3 on a
+     laptop and the Mac. **No test build can bring it** (night n° 43, `sidecarManager.ts` `ensureSidecar`: a client
+     takes its Open WebUI bundle from its own version's release, else the latest, and CI builds the bundles, the Mac's
+     too, only on a tag): a test build runs the 0.14.0 a laptop has. So 0.14.3 reaches a person with the next client
+     release (new installs; a laptop that clicks *Check for chat-engine update*), or a prerelease tag CI would build
+     without making it the latest (a CI change): the owner's question of 2026-12-22.
    - **The tests' report in HTML, with the capacity plan and the four presets' recommendations** (the owner's ask):
      **written 2026-12-21**, [the report](../reports/2026-12-21-tests-and-capacity.html).
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
