@@ -71,3 +71,42 @@ Basalt v0.10.0, Open WebUI v0.14.3 (our pin since 2026-12-21): as yesterday. lla
 - The FP4-Local card's earlier text (only its newest README was read); the cores' sizes on the `gb202` and `gb10`
   branches; HyperFlare's licence for the prepared cores (the code is Apache 2.0; the checkpoint is Apache 2.0).
 - Unsloth's model guides, Ollama's `qwen4` tags, Basalt's README: the 13:03 job.
+
+## The daily open-weights check, 2026-12-22 13:03–13:05 local (12:03–12:05 UTC)
+
+The cron's own check, against tonight's (01:16 UTC, above) for the merges.
+
+- **vLLM: still no release with Qwen4.** v0.35.0 the newest release (`gh api …/releases?per_page=3`); the newest tag
+  `v0.36.0rc1`, as since 12-19 (`…/tags?per_page=6`); PyPI's newest 0.35.0 (`pypi.org/pypi/vllm/json`). **#71879**
+  (Qwen4's own tokenizer): open, untouched since 2026-12-13. Recipe `recipes/models/Qwen/Qwen4-35B-A3B.yaml`: last
+  commit `0e10d767` (2026-12-17), unchanged; the only recipe commit since 01:16 UTC is GLM-5.3's on Hygon (#76688)
+  (`…/commits?path=`).
+- **Merged since 01:16 UTC:** 49 pulls (three pages of `pulls?state=closed&sort=updated`, kept by `merged_at`). Two
+  name Qwen4, neither changes how it is served: **#72293** (the benchmark client now sends `--chat-template-kwargs` to
+  the server; its test ran Qwen4-35B-A3B NVFP4 with a DFlash2 drafter) and **#76128** (partial weight reloads for RL
+  training). **SM12x: #75615** turns on a faster router GEMM on SM12x (RTX PRO 6000, RTX 5090, DGX Spark) for MoE
+  models with FP32 router weights (its body names GLM, ERNIE, MiniMax, Step; not Qwen4). **#75718** fixes Mistral 5's
+  MTP draft layer (it fed the shortcut MoE the wrong residual; #75717): in vLLM only, where we have not run Mistral 5.
+- **SGLang v1.0.1** (published 05:08 UTC today; `gh api repos/sgl-project/sglang/releases`): the **first SGLang
+  release that lists Qwen4-35B-A3B** among its new models, with a cookbook page
+  (`docs.sglang.io/cookbook/autoregressive/Qwen/Qwen4-35B-A3B`) that has recipes for the **RTX PRO 6000** (BF16/FP8;
+  NVFP4 with DFlash2, all experts on the card at `--mem-fraction-static 0.85`) and the **DGX Spark** (GB10). Its
+  tokenizer, reasoning and tool-call parsers are used **with `--trust-remote-code`** (cookbook §3.1, §3.2: *"The
+  checkpoint ships a native Qwen4Tokenizer, loaded with --trust-remote-code, and it is the recommended path"*). On PyPI
+  (`sglang` 1.0.1) and Docker Hub (`lmsysorg/sglang:v1.0.1`, amd64 17.7 GB and arm64 18.0 GB; the tag's
+  `last_updated` reads 2026-12-19). Among its notes: #55888 (Qwen4 NVFP4's weight load 61 → 2.0 ms a tensor on an RTX
+  PRO 6000), #56457 (the Qwen4 reasoning parser keeps `</think>`). **For us:** the farm has no SGLang engine, the owner
+  chose to wait for vLLM's support and no Docker in WSL ([DECISIONS](../sessions/DECISIONS.md), 2026-12-04), and the
+  `--trust-remote-code` default stops a trial that needs the flag (2026-12-07, item 3): no queue item. #55182: closed
+  without a merge, as before.
+- **Ollama:** v0.40.25 the newest (`…/releases`); `ollama.com/library/qwen4/tags` lists the same eight tags.
+  **llama.cpp:** b13604 (11:45 UTC; our pin b13368). **Basalt:** v0.10.0 the newest (`…/releases`); its README
+  14,472 bytes, the size of yesterday's (`…/readme`; not diffed).
+- **Unsloth's model guides:** the same list as yesterday's copy (`unsloth.ai/docs/models`, the `/docs/models/` links
+  diffed with the 12-21 copy): no new guide.
+- **Qwen4 checkpoints on the Hub** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2 (`-NVFP4` and
+  `-FP4-Local`, the latter written up tonight), RadixArk 2, RedHatAI 3 (yesterday's line said 2: the third,
+  `speculator.dflash2`, was created 2026-12-12, so a miscount then, not an upload), unsloth 5; none created after
+  2026-12-17. **The organisations' uploads by creation date since 01:16 UTC** (nvidia, RadixArk, unsloth, Qwen,
+  mistralai, deepseek-ai): none. **Nemotron 4: no weights** (nvidia's models searched for `Nemotron-4`, newest first:
+  Nemotron 3.5's of 2026-11).
