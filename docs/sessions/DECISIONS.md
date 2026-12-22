@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-22, the four questions of n° 42's evening message (17:35): no answer, defaults taken, 2026-12-22.**
+  - (1) One more test job on a ComfyQ machine, to watch the picture come back into LOL Vibe: *default taken*, **no
+    job**.
+  - (2) spark-59f9's Basalt v0.10.0: *default taken*, **it waits for farm-v0.0.68** and its panel's *Update Basalt*
+    (no hand update over SSH).
+  - (3) A client test build with Open WebUI 0.14.3 for a laptop and the Mac: *default taken*, **on the 23rd**.
+  - (4) The session installing the test build `0.0.67+n42` on this computer's farm, running T14 part D itself and
+    tagging farm-v0.0.68: *default taken*, **the tag waits for the owner's own test and go**.
 - **2026-12-21, the chat (16:29), n° 42's five questions: all yes.**
   - (1) **Muse Glimmer 1.5 is shown in the panel's Basalt switch** (*"=> yes"* to *"show it if everyone who would
     use it is an adult"*). Meta's line (*"not intended for individuals under the age of 18"*) stays on screen beside it,
