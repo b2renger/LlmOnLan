@@ -3,7 +3,7 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-19) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.67`
+## Build status (2026-12-22) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.68`
 
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
@@ -82,8 +82,8 @@ DEVLOG 2026-12-19 and 2026-12-21):
   both Nodes, the Farm app 15 + 3, the whole harness 444 and one scenario's own fault (corrected), the release check
   on the packed client alone, with the stray variables, and with the Farm app's files as the second farm, the
   real-farm set 11 passed (1 failed on the scratch farm's stand-in reader, 2 skipped). **Since (2026-12-21 and 22):**
-  the high finding (a farm that one request with no password can end, every released farm) is fixed and tested off
-  this repository, for the farm-only release farm-v0.0.68 (RELEASE READY, n° 42 and n° 43); every other inherited
+  the high finding (a farm that one request with no password can end, every released farm) is fixed and **released in
+  farm-v0.0.68** (2026-12-22 09:51, after the owner's T14 part D; below); every other inherited
   name is closed by the keep-list (SIDECAR_ENV_PLAN, built, and its release check with a hostile environment passed);
   Open WebUI answering under another site's `Host` is the owner's call; the three tested patches below are on `main`
   since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`), and llama.cpp fetching a public web picture is open
@@ -151,6 +151,19 @@ you to build the spark version so I can test"*:
   Python; the packed app's refresh and window checks pass. Not run on a Spark: HUMAN_TESTS T14 part B.
 - Its farm diff from farm-v0.0.65 is this feature alone (12 files). HUMAN_TESTS T14 part B, on spark-2cb5, is the first
   run on a Spark.
+
+**Farm app farm-v0.0.68** (released 2026-12-22 09:51 on the owner's go after HUMAN_TESTS T14 part D; DEVLOG of that
+date): the fix of review n° 41's H1 (no request ends the farm: both servers answer 500 and go on), and everything of
+the farm since farm-v0.0.67: every listed model sees pictures and has its real name; the panel's speed for Basalt;
+Basalt from the panel (Qwen4, Mistral 5 Nano, Muse Glimmer 1.5 with Meta's line; Serve, Download, Update Basalt);
+presets on a Basalt farm; the capacity page's *At a glance*; the ComfyQ plugin, off by default (the machines and
+models listed, LOL Vibe's Generate served through the farm, a machine added by its address); vLLM fetches no web
+address a request names (M5); `farm.log` kept as `farm.log.1` (L10). Checked: the farm's suite 357 on Node 26 and on
+Electron's Node, the Farm app 16 + 3, the packed farm's files equal `main`'s by `diff`, no config, venv or runtime
+file; the client's release check (the test build 0.2.30+d1222) with those files as the second farm passed; the
+request that ended released farms answered there. The owner's own test was the test build `0.0.67+n42` (T14 part D),
+which lacked only the address field. **The client side of Generate is not released**: v0.2.30 has none of it (field
+note 2026-12-22); the test build 0.2.30+d1222 has it (HUMAN_TESTS T13 part C).
 
 **Farm app farm-v0.0.67** (built night n° 38, released 2026-12-18 by day; DEVLOG of that date):
 - **llama.cpp b12774 → b13368** (v1.2.0; plans item 8, the owner's *"we should update llamacpp then"*): it serves

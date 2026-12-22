@@ -6,9 +6,8 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.29** and Farm app **farm-v0.0.66** (2026-12-17; farm-v0.0.65 that morning, the code of the test builds 0.2.28+n33 and
-0.0.64+n36). **Under test:** v0.2.29 (T13) and farm-v0.0.65, Basalt safe with pictures and 512k (T14), both on the
-releases. Write what
+**Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.68** (2026-12-22, the fix of review n° 41's H1,
+after T14 part D). **Under test:** the client test build 0.2.30+d1222 (T13 part C, with Generate). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -123,6 +122,9 @@ fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.67.exe` from
 build does not: the ComfyQ row's field for a machine added by its address (shown only with the ComfyQ plugin on, which
 is off by default). Checked by the session: the farm's suite 356 on both Nodes, and the field used in a scratch farm's
 panel against the real network (DEVLOG 2026-12-22). Nothing in steps 1–4 touches it.
+**Part D passed** (the owner, 2026-12-22 09:33: *"T14 part D is a pass"*). **farm-v0.0.68 tagged 09:51** from `main`
+with the fix: the farm's suite 357 on both Nodes, and the client's release check passed with farm-v0.0.68's own
+packed files as the second farm (DEVLOG 2026-12-22). Your Farm app offers the update: accepting it restarts your farm.
 
 **Earlier on this test:**
 - **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,
@@ -172,21 +174,18 @@ I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.3
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
 
-**Part C: WAITING, do not run it** (2026-12-21 by day: `main` has moved on; the builds to test come with the 23rd–27th
-consolidation, and this part will point at them).
-**Part C, the test build 0.2.30+n41 (3 min, Windows):** `shell\dist\LlmOnLan-Setup-0.2.30+n41-windows-x64.exe`
-(unsigned: *More info ▸ Run anyway*; it installs over 0.2.30 and keeps your data folder; the next release installs over
-it). It holds the panel fix of 2026-12-18 (*"the pill information is often truncated"*), the real model names, the
-five small fixes (night n° 38's patches), LOL Vibe's profile for Qwen4, and **three fixes of the review of
-2026-12-21** (built that night at 03:26 in place of 0.2.30+n39.2): a sketch's syntax error names its own line when a
-call is written over several lines above it; Open WebUI no longer takes seven variables, nor your own Python
-packages, from your computer's environment (with one of them set, the chat did not start, or wrote its database
-outside your data folder); the hint for a model weak at edits names Qwen4. Checked on the packed 0.2.30+n41
-(DEVLOG 2026-12-21): `test:chat` 2,100/0/1; the whole harness 444 and one scenario whose own yardstick was at fault
-(corrected, 6 of 6 alone); the release check passed alone, with those variables set around the client (the old
-build failed that run), and with a second farm from the Farm app 0.0.67+n41's own files; the real-farm set 11
-passed, 2 skipped (no Classify on the scratch farm) and 1 failed for the scratch farm's reason (its document
-reader is a stand-in, and the scanned page came back as the stand-in's words).
+**Part C, the test build 0.2.30+d1222 (5 min, Windows, this computer):**
+`shell\dist\LlmOnLan-Setup-0.2.30+d1222-windows-x64.exe` (built 2026-12-22 09:40 from `main`, sha256 `d655a4a2…`;
+unsigned: *More info ▸ Run anyway*; it installs over 0.2.30 and keeps your data folder and its Open WebUI 0.14.0; the
+next release installs over it). It holds everything of the client since v0.2.30: the panel fix of 2026-12-18 (*"the
+pill information is often truncated"*), the real model names, night n° 38's five small fixes, LOL Vibe's profile for
+Qwen4, the review of 2026-12-21's fixes (a sketch's syntax error names its own line; Open WebUI takes from your
+computer's environment only the names a program needs; the hint for a model weak at edits names Qwen4), the cookie
+sign-in that Open WebUI 0.14.3 will need and a port drawn per install, and **LOL Vibe's Generate with ComfyQ** (your
+field note of 2026-12-22: v0.2.30 has none of it). Checked: the release check on this packed build (2026-12-22
+09:48–09:51: a second farm from farm-v0.0.68's own files chosen while Open WebUI started, the PDF read by that farm,
+the coding agent and its fence, the Computer, the quit, the kill, the repair); its code is the code the whole harness
+passed the night before (446/0, Generate walked against a stand-in ComfyQ: k44) with `--hostile` on 0.14.0 and 0.14.3.
 1. Click the pill: the panel is wider; every line of each farm's card is whole (the model, the seats, the GPU, the
    plugins), wrapped where long, nothing cut with "…"; all your farms show, the list scrolls past a screenful.
 2. Each card names the model itself, e.g. *Qwen4-35B-A3B-MXFP8 · Basalt ★*, not *assistant (…)*.
@@ -196,7 +195,14 @@ reader is a stand-in, and the scanned page came back as the stand-in's words).
    the project's name: that line is only for a model that is weak at edits (seen on the test build on a scratch
    farm serving Qwen3.6, 2026-12-21: its own sentence was in that menu and nowhere else; Qwen4's is read from the
    code).
-*Expect:* all three. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
+4. **Generate** (your PRO 6000 farm, ComfyQ plugin on; it books one real job, in turn with everyone's): in a LOL Vibe
+   chat, click the **Generate** pill among the message box's buttons, then write anything. The reply lists *ComfyQ on this
+   network*, numbered (at 09:35 today: AN-4090-2's *Start or end on your picture*, a video, and AN-5090-2's *Turn a 3D
+   layout animation into a finished shot*). Write the picture-to-video one's number: its guide says how to write the
+   prompt, and *Your next message books a real job on AN-4090-2*. Write a short prompt (a picture attached is used as
+   the first frame). The reply says *booked*, its place in the queue, then *Running*, then shows the video in the chat.
+   The layout one's number says it needs a video, which LOL Vibe cannot send yet. Generate off: the chat's model again.
+*Expect:* all four. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)

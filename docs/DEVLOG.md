@@ -9,6 +9,49 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-22 (09:33–09:55) — By day: **farm-v0.0.68 released** (the owner's go); **no Generate in v0.2.30**, read; the client test build `0.2.30+d1222`
+
+**The owner, 09:33:** *"yes to all, T14 part D is a pass. But I do not have generation possibilities with comfyQ, I have
+the service enabled in the farm, but it does not work in the client."* (DECISIONS, FIELD_NOTES, `8742dc5d`.)
+
+**Read, nothing changed.** The live farm is the test build `0.0.67+n42` (`/lol/self`: `comfyq {machines 2, models 2}`,
+1 client); its installed `resources/farm/src` is `main`'s of 2026-12-21 16:38 plus the H1 fix (`diff -rq`; `seats.js`
+equals `h1-release`'s), so the farm side of Generate is there. `GET /lol/comfyq` answers 200 with AN-4090-2's
+`video_fastvideo_fasth3_i2v` (prompt required, a first and a last picture optional) and AN-5090-2's
+`video_edit_ltx2_5_layout_to_render` (a video required). The owner's client is v0.2.30 (`LlmOnLan.exe` 0.2.30.0, its
+`app.asar` of 2026-12-18 11:53): `comfyq_prompt_guide` 5 hits, `net/comfyq.mjs`, `comfyq.en.mjs` and `/lol/comfyq` 0.
+`d65b00fc` and `6a2e1368` (2026-12-21) are not ancestors of `origin/main`. So: v0.2.30 has only Open WebUI's two
+prompt-writing tools; LOL Vibe's Generate reaches the owner with a test build, people with the next client release.
+
+**farm-v0.0.68.** `git cherry-pick c1c3a1cc` onto `main` (`b073d2e8`; `up.js`, `selfServer.js`, `run.js` auto-merged
+with night n° 43's address field: both changes present, `node --check` clean). The farm's suite **357 passed** on Node
+26.13 and on Electron's Node 24.23 (Electron 45.7.0); the Farm app 16 + 3. `npx electron-builder --win --dir` in
+`farm-app/`: its `resources/farm/src` equals `farm/src` (`diff -rq`, `__pycache__` aside), no `.venv`, config or runtime
+file. Copied to scratch with `.venv`, `.extract`, `.llamacpp` and the embedding model, started the Farm app's way as
+farm B (external on farm A's vLLM 0.33.0 trial at 0.35 of the card, both on the stand-in Ollama 11520). **The release
+check passed** (09:48:37–09:51:12; the test client below, Open WebUI 0.14.0): A28's quit and farm B chosen while Open
+WebUI started (ready on B 30 s), the date line, a chat and the PDF read by farm B, LOL Vibe 1 s, the coding agent 4.6 s
+and its fence, the Computer, A5 (1,099 characters kept after the quit's reopen; 3,378 of 3,428 after the kill), B2
+12.4 s, the repair. Two first runs failed for my setup, not the build: started at 09:41:45 before farm A's vLLM was
+ready, farm A answered through the stand-in (its gate routes there until vLLM is up); farm B, started before that vLLM
+answered, said *External engine … is not answering — serving with the built-in engine instead* and kept the stand-in
+(by design) until restarted. `healthy` in `/lol/self` is not the engine's readiness: wait for the *vLLM is ready* line.
+The scratch H1 probe against farm B only (4789): both pings 200, `/lol/self` 200 after. `npm run release:patch` in
+`farm-app/` at 09:51:32: `8c52bb6b`, tag `farm-v0.0.68`, `main` pushed (`17e3e060..8c52bb6b`), `night` backed up.
+CI `release-farm` 51015213508: **success at 09:55** (Windows, macOS, Linux arm64); the release holds
+`LlmOnLan-Farm-Setup-0.0.68.exe`, the arm64 `.dmg`/`.zip`, the arm64 AppImage and the three update files, as a
+prerelease (by design, `release-farm.yml`: GitHub's *latest* stays the client's v0.2.30).
+
+**The client test build `0.2.30+d1222`** (`shell/dist/LlmOnLan-Setup-0.2.30+d1222-windows-x64.exe`, 09:40, sha256
+`d655a4a2…`): `npm run build && npx electron-builder --win --publish never -c.extraMetadata.version=0.2.30+d1222`. Inside:
+`"version": "0.2.30+d1222"`, `net/comfyq.mjs` 1, `comfyq.en.mjs` 2, `/lol/comfyq` 18, `Electron/45.7.0`. It is the
+build the release check above ran. No client code changed since night n° 43's whole harness (446/0, k44 Generate)
+and its `--hostile` runs (`git log --since 02:15 -- shell ':!shell/test' ':!*.md'` empty). HUMAN_TESTS T13 part C
+rewritten for it, with a Generate step (one real job, booked by the owner).
+
+**Cleanup:** both scratch farms `lol down` (vLLM stopped), the stand-in Ollama stopped; no scratch port listening, no
+runtime file, the card at 50,699 MiB as before; the live farm unchanged (0.0.67+n42, Basalt Qwen4, 1 client).
+
 ## 2026-12-22 (02:49–03:04) — Night n° 43: **a farm on llama.cpp fetches a public web picture a request names** (M5's remainder, measured); the real-farm set; `--keep`; 0.14.3 and a test build
 
 - **llama.cpp and web pictures** (review n° 41's *Not checked*: *"whether llama.cpp fetches a public web address"*).

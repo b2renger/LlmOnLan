@@ -108,8 +108,8 @@ file stays the whole list.
    - **H1, the farm: one request that needs no password ends the farm's process** (nothing catches what a request
      handler throws; every release through farm-v0.0.67). **Fixed and tested as a patch, held out of this public
      repository until a release carries it** (on the development computer, with the session's notes): both servers
-     answer 500 and go on; the open route takes texts and numbers only. **It stays off the public branches until a
-     release is about to carry it** (the owner's schedule, 2026-12-21 12:22: the release after the 23rd–27th). **S**. Farm.
+     answer 500 and go on; the open route takes texts and numbers only. **Released in farm-v0.0.68, 2026-12-22 09:51**
+     (the owner's go after T14 part D; the farm's suite 357 on both Nodes, the release check with its packed files). Farm.
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
      it (a regression of night n° 38's fix, in the test build 0.2.30+n39.2). **On `main` (`8525a001`):**
      [the patch](../reviews/2026-12-21-n41.sketch-line-from-the-end.patch) (`runner.html` reads the prefixes from the
