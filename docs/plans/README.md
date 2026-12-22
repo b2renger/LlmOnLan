@@ -121,7 +121,8 @@ file stays the whole list.
      the variables a program needs (a list by platform; on Windows the released sidecar started with nineteen names, and with
      `SystemRoot` alone, measured), checked on the Mac and Linux. It changes a line of the contract, in the same
      commit. **S–M**. Client. **Its step 1 built on `main` the same day** (checked on Windows with a hostile
-     environment); left: the release check with one, and the Mac.
+     environment); **step 2, the release check with one (`--hostile`), passed 2026-12-22** on 0.14.3 and 0.14.0
+     (night n° 43); left: the Mac (step 3, the owner's test).
    - **M5, the farm: vLLM fetches a web address a request names.** **On `main` since 2026-12-21 16:37, with its
      docs** (the farm's suite 352 on both Nodes): [the patch](../reviews/2026-12-21-n41.vllm-no-web-media.patch), and
      [its doc changes](../reviews/2026-12-21-n41.vllm-no-web-media.docs.patch) (`farm.md`, the README)

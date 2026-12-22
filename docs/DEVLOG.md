@@ -9,6 +9,37 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-22 (02:36–02:49) — Night n° 43: **SIDECAR_ENV step 2: the release check in a hostile environment, passed on 0.14.3 and 0.14.0**; every suite and the whole harness
+
+- **Every suite first** (`main` at `e86536b6`): the client's whole harness **446 passed, 0 failed** (02:19–02:36,
+  alone on the machine); the chat suite **2,107** passed, 1 skipped, with its lint (Electron's Node); `unit.js` **42**;
+  the Farm app **16 + 3**; the farm **356** on both Nodes (above).
+- **The packed client is `main`'s:** `shell/dist/win-unpacked` (packed 2026-12-21 16:57 as `0.2.30+n42`, 17 s after the
+  last client commit `e01a0b01`): its 336 compiled and renderer files equal the checkout's by hash (`@electron/asar`),
+  so no new pack.
+- **`--hostile`** (`shell/test/release-check/run.js`, opt-in; tests for behaviour that exists): fourteen names in the
+  client's own environment only (this script's Python runs `-I`; the farms never see them), each with what would show
+  it reached Open WebUI: `/api/config`'s name; a listener of the script standing for a stranger's OpenAI and S3 server,
+  which must hear nothing; no database where `DATABASE_URL` points; no trace from a `sitecustomize.py` on `PYTHONPATH`;
+  one Python from the sidecar. The two Python traps are fired first on the sidecar's own Python (`pythonPath` and
+  `pythonHome` both `true`), so a dead trap fails the run instead of passing it.
+- **Run** (farm A of n° 42, `d1219/rc40`: the checkout's farm, its own vLLM 0.33.0 on Qwen3.6 at 0.35 of the card,
+  81.2 GB in use with the live Basalt; the stand-in Ollama; no `--farm2`): **passed on Open WebUI 0.14.3** (02:38–02:40:
+  ready 12.3 s, shown 14.2 s, the chat, the PDF read by the farm, `--hostile` all clean, LOL Vibe, the agent and its
+  fence, the Computer, A5, B2 5.4 s, the kill, the repair 25.7 s) **and on 0.14.0** (02:45–02:48: ready 30.2 s, the
+  same; B2 12.4 s, the kill lost about 1.4 s of a reply, the repair passed).
+- **The control** (scratch `d1222/hostile-control.js`: the 0.14.3 sidecar started directly with those names and no
+  filter, as before the keep-list): the database where `DATABASE_URL` points and none in the data folder; only the
+  stranger's model listed, the farm never asked; the PDF `PUT` to the stranger's bucket (`400` to the upload), **a
+  local copy kept as well**, so the data folder's uploads do not tell `STORAGE_PROVIDER` and the stranger's server does
+  (the check's message changed to say only what it checks); the name *"A Stranger (Open WebUI)"*; `enable_signup`
+  `false` (no observable while `WEBUI_AUTH=false`: kept in the list, said so). **`UVICORN_WORKERS=4` unfiltered: Open
+  WebUI never ready in 240 s**, uvicorn's workers each running the bundle's launcher again (*"Started parent process"*
+  over and over, one *"Child process … died"*); stopped by its tree, no Python left. A person's leftover setting would
+  have kept the chat from ever starting; the filter is what stops it.
+- Docs: `release.md` (the option), `owui-contract.md` (the runs), SIDECAR_ENV_PLAN (step 2 done; step 4 was done with
+  step 1), the plans index. Left: the Mac (step 3, the owner's).
+
 ## 2026-12-22 (02:00–02:15) — Night n° 43: **the panel's field for a ComfyQ machine added by its address**
 
 COMFYQ_PLAN step 1's last item: a ComfyQ machine on another part of the network (its announcements do not cross the

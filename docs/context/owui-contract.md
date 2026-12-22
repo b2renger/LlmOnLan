@@ -119,8 +119,12 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   server, `PYTHONHOME` stopped the start, `PYTHONPATH` and a person's own packages replaced the bundle's; and 0.14.0
   reads 983 names. **Checked on Windows (2026-12-21 13:5x):** the released sidecar through the built client's filter,
   with those and `STORAGE_PROVIDER=s3`, `WEBUI_NAME`, `UVICORN_WORKERS=4`, `ENABLE_SIGNUP` set: ready in 28 s, signed
-  in, the farm's model only, *"Open WebUI"* from `/api/config`, its database in the data folder. **Not run:** the Mac,
-  Linux (a human test on the Mac before a release carries it).
+  in, the farm's model only, *"Open WebUI"* from `/api/config`, its database in the data folder. **The release check
+  with `--hostile` passed on the packed client** (2026-12-22, night n° 43, on Open WebUI 0.14.3 and 0.14.0: every phase,
+  the names reaching nothing); started unfiltered, 0.14.3 showed what each would do: *"A Stranger (Open WebUI)"*, the
+  stranger's model only, the PDF sent to the stranger's bucket, the database elsewhere, and with `UVICORN_WORKERS=4` the
+  bundle's launcher started again in each worker, never ready (`ENABLE_SIGNUP` changes nothing while `WEBUI_AUTH=false`).
+  **Not run:** the Mac, Linux (a human test on the Mac before a release carries it).
   It also sets **`CORS_ALLOW_ORIGIN`** = `http://127.0.0.1:<its port>;http://localhost:<its port>` (`sidecar.ts`, from
   the same `url` the webview loads, at each start; review 2026-11-29 H1): only Open WebUI's own page may call its API
   from a browser. Its default is `*`, and with `WEBUI_AUTH=false` that let a page of any other origin act as its admin.

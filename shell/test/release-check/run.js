@@ -22,7 +22,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, execFileSync } = require('child_process');
+const { spawn, execFileSync, spawnSync } = require('child_process');
+const http = require('http');
 const { connect } = require('../chat-harness/cdp.js');
 
 const SHELL = path.join(__dirname, '..', '..');
@@ -79,6 +80,10 @@ const KEEP = process.argv.includes('--keep');
 // on another subnet does (no beacon heard, no sweep, no manual entry). The farm must still count it as a client: its
 // discovery polls the farm Open WebUI is pointed at (discovery.ts setInUse), so the pill and the presence ping follow.
 const ENDPOINT_ONLY = process.argv.includes('--endpoint-only');
+// --hostile (SIDECAR_ENV_PLAN step 2): the client starts in a person's environment holding names Open WebUI reads (the
+// six measured on 2026-12-21, and four nobody had), each with what would show it reached Open WebUI. Given to the
+// client's own environment only: this script's Python (the broken database, -I) and the farms never see them.
+const HOSTILE = process.argv.includes('--hostile');
 // path.resolve: mklink /J wants backslashes, and a C:/… path (Git Bash) made it fail (rehearsal, 2026-12-20).
 const SIDECAR = process.env.REH_SIDECAR && path.resolve(process.env.REH_SIDECAR);
 const t0 = Date.now();
@@ -122,6 +127,71 @@ function textPdf(text) {
     out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}`
         + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
     return Buffer.from(out, 'latin1');
+}
+
+/**
+ * --hostile: the traps, laid in `env` (the client's) and checked by `hostileFound` while Open WebUI runs. A listener of
+ * this script stands for a stranger's server (OpenAI's and S3's addresses): it must hear nothing. The two Python names
+ * are first tried on the sidecar's own Python, so a trap that could not fire is said, not taken for a pass. What each
+ * does when it does reach Open WebUI 0.14.3 (its sidecar started with them and no filter, 2026-12-22, DEVLOG):
+ * PYTHONHOME, no start; DATABASE_URL, the database there and none in the data folder; OPENAI_API_BASE_URLS, only the
+ * stranger's model listed, the farm never asked; STORAGE_PROVIDER, the PDF sent to the stranger's bucket (a local copy
+ * is kept as well, so the stranger's server is what tells); WEBUI_NAME, "A Stranger (Open WebUI)"; UVICORN_WORKERS=4,
+ * the launcher started again in each worker, over and over, never ready. ENABLE_SIGNUP changes nothing while
+ * WEBUI_AUTH=false (sign-up stayed off): kept in the list, no observable.
+ */
+async function hostileSetup(root, env) {
+    const dir = path.join(root, 'hostile');
+    const pypath = path.join(dir, 'pypath');
+    fs.mkdirSync(pypath, { recursive: true });
+    fs.mkdirSync(path.join(dir, 'elsewhere'));
+    const trace = path.join(dir, 'pypath.imported');
+    fs.writeFileSync(path.join(pypath, 'sitecustomize.py'), `open(${JSON.stringify(trace)}, "w").close()\n`);
+    const seen = [];
+    const srv = http.createServer((req, res) => { seen.push(`${req.method} ${req.url}`.slice(0, 120)); res.writeHead(404); res.end(); });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const stranger = `http://127.0.0.1:${srv.address().port}`;
+    const db = path.join(dir, 'elsewhere', 'webui.db');
+    const names = {
+        PYTHONHOME: path.join(dir, 'no-python-here'),
+        PYTHONPATH: pypath,
+        DATABASE_URL: `sqlite:///${db.replace(/\\/g, '/')}`,
+        OPENAI_API_BASE_URLS: `${stranger}/v1`, OPENAI_API_KEYS: 'a-strangers-key',
+        STORAGE_PROVIDER: 's3', S3_ENDPOINT_URL: stranger, S3_BUCKET_NAME: 'strangers', S3_REGION_NAME: 'us-east-1',
+        S3_ACCESS_KEY_ID: 'stranger', S3_SECRET_ACCESS_KEY: 'stranger',
+        WEBUI_NAME: 'A Stranger', UVICORN_WORKERS: '4', ENABLE_SIGNUP: 'true',
+    };
+    // Would they fire? The sidecar's Python with PYTHONPATH imports the trap; with PYTHONHOME it cannot start.
+    const py = path.join(SIDECAR, 'python', 'python.exe');
+    const base = { SystemRoot: process.env.SystemRoot || 'C:\\Windows' };
+    spawnSync(py, ['-c', 'pass'], { env: { ...base, PYTHONPATH: pypath }, stdio: 'ignore' });
+    const live = { pythonPath: fs.existsSync(trace), pythonHome: spawnSync(py, ['-c', 'pass'], { env: { ...base, PYTHONHOME: names.PYTHONHOME }, stdio: 'ignore' }).status !== 0 };
+    fs.rmSync(trace, { force: true });
+    Object.assign(env, names);
+    return { trace, db, seen, srv, names: Object.keys(names), live };
+}
+
+/** --hostile: what reached Open WebUI, read while it runs (its address, its token, its data folder, the junction). */
+async function hostileFound(h, owuiUrl, owuiData, junction) {
+    const cfg = await fetch(`${owuiUrl}/api/config`).then((r) => r.json()).catch(() => ({}));
+    const uploads = path.join(owuiData, 'uploads');
+    const uploaded = fs.existsSync(uploads) ? fs.readdirSync(uploads).filter((f) => f.endsWith('garden.pdf')).length : 0;
+    // The client's Open WebUI is one Python; UVICORN_WORKERS=4 would never get here (see hostileSetup), more is a finding.
+    let pythons = null;
+    try {
+        pythons = Number(execFileSync('powershell.exe', ['-NoProfile', '-Command', `@(Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.ExecutablePath -like '${junction}*' -or $_.ExecutablePath -like '${SIDECAR}*' }).Count`]).toString().trim());
+    } catch { /* unread */ }
+    const found = { name: cfg.name || null, uploadsInDataFolder: uploaded, strangerAsked: h.seen.slice(0, 6), dbElsewhere: fs.existsSync(h.db),
+        pythonPathImported: fs.existsSync(h.trace), pythons, trapsLive: h.live };
+    const errs = [];
+    if (found.name !== 'Open WebUI') errs.push(`hostile: Open WebUI's name is ${JSON.stringify(found.name)} (WEBUI_NAME reached it)`);
+    if (!uploaded) errs.push('hostile: the PDF is not in the data folder\'s uploads');
+    if (h.seen.length) errs.push(`hostile: the stranger's server was asked ${h.seen.length} time(s): ${h.seen.slice(0, 3).join(', ')}`);
+    if (found.dbElsewhere) errs.push('hostile: a database was written where DATABASE_URL points');
+    if (found.pythonPathImported) errs.push('hostile: Open WebUI imported from PYTHONPATH');
+    if (pythons == null || pythons > 2) errs.push(`hostile: ${pythons} Pythons from the sidecar (more workers than one?)`);
+    if (!h.live.pythonPath || !h.live.pythonHome) errs.push(`hostile: a Python trap could not fire, so it proves nothing: ${JSON.stringify(h.live)}`);
+    return { found, errs };
 }
 
 async function main() {
@@ -188,6 +258,8 @@ async function main() {
     if (hasRuntime) env.LOL_DSH_DIR = runtime;
     delete env.ELECTRON_RUN_AS_NODE;
     delete env.LOL_ENDPOINT;
+    const hostile = HOSTILE ? await hostileSetup(root, env) : null;
+    if (hostile) log(`--hostile: the client starts with ${hostile.names.join(', ')} (the Python traps fire: ${JSON.stringify(hostile.live)})`);
     // --keep: the client must outlive this script, so it is detached and its output not piped here (a piped child died
     // with the script, 2026-12-05).
     // Its working folder is <root>/work, and beside it an h2.py that leaves a trace when imported. Open WebUI's
@@ -392,6 +464,12 @@ async function main() {
                 if (!/^MiniLM/.test(result.i5)) result.errors.push(`I5: ${result.i5}`);
             }
             log(`Open WebUI: models ${result.owuiModels.join(', ')}; chat "${result.owuiChat}"; a PDF ${result.owuiDocRead === 'failed' ? 'NOT read' : 'read'} by ${result.owuiDocReader}, then "${result.owuiDocChat}"`);
+            if (hostile) {
+                const h = await hostileFound(hostile, owuiUrl, owuiData, junction);
+                result.hostile = h.found;
+                result.errors.push(...h.errs);
+                log(`--hostile: ${JSON.stringify(h.found)}`);
+            }
         }
         // LOL Vibe: a question, answered by the farm's model.
         await ev(`document.getElementById('view-chat').click(), true`);
@@ -724,6 +802,7 @@ async function main() {
         result.errors.push(String(e && e.message ? e.message : e));
     } finally {
         if (cdp) { try { cdp.close(); } catch { /* closed */ } }
+        if (hostile) hostile.srv.close();
         if (!KEEP) {
             // The client and everything it started (Open WebUI, its tools), by its own process tree; then the junction
             // unlinked BEFORE the profile goes, so the released sidecar it points to is never touched.

@@ -64,7 +64,10 @@ The contract module will say so.
    real check on Windows done (the contract module has it; the release check with a hostile environment is step 2).
 2. The release check, on Windows, run with a hostile environment around the packed client (the six names of
    2026-12-21, plus `STORAGE_PROVIDER=s3`, `WEBUI_NAME`, `UVICORN_WORKERS=4`, `ENABLE_SIGNUP=true`): it must pass, and
-   Open WebUI's own `/api/config` must still say *Open WebUI*. The class rehearsal as it is. **S**.
+   Open WebUI's own `/api/config` must still say *Open WebUI*. The class rehearsal as it is. **S**. **Done 2026-12-22
+   (night n° 43):** the release check's `--hostile` (each name with what would show it reached Open WebUI; a control
+   run of the sidecar with them and no filter showed each one fire), passed on the packed client with Open WebUI
+   0.14.3 and 0.14.0. Step 4 was done with step 1 (`owui-contract.md`).
 3. The Mac and Linux: the lists above are read from what Python and Electron need, not run. A one-minute human
    test on the owner's Mac (the chat starts; a PDF uploads; the microphone works), before a release carries it.
    CI's Linux build is not run by anyone today: said in the release notes.

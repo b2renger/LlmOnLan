@@ -57,7 +57,13 @@ Release flow (in `shell/`):
   database appears and checks the next start sets it aside (A28 steps 4–5); at the end it breaks the database (set back to
   before the newest migration that adds a table, a column or an index: Open WebUI 0.14.0's newest only rewrites data,
   so one step back broke nothing, 2026-12-10) and repairs it from the button's call (A28 step 7); it clicks the chosen farm as the window opens,
-  and fails if the client writes in its working folder or Open WebUI imports a module from that folder's parent. Its
+  and fails if the client writes in its working folder or Open WebUI imports a module from that folder's parent.
+  `--hostile` (SIDECAR_ENV_PLAN step 2, since 2026-12-22) starts the client in an environment holding fourteen names
+  Open WebUI reads (`PYTHONHOME`, `PYTHONPATH`, `DATABASE_URL`, `OPENAI_API_BASE_URLS`/`KEYS`, `STORAGE_PROVIDER` with
+  its `S3_*`, `WEBUI_NAME`, `UVICORN_WORKERS=4`, `ENABLE_SIGNUP`), given to the client only, each with what would show
+  it reached Open WebUI: its name from `/api/config`, a listener standing for a stranger's OpenAI and S3 server that
+  must hear nothing, no database where `DATABASE_URL` points, no import from `PYTHONPATH`, one Python; the two Python
+  traps are first fired on the sidecar's own Python. Its
   result goes in the release's DEVLOG entry, before the owner's tests.
   **Before a Farm app tag, the second farm is the Farm app's own files** (what operators install): in `farm-app/`,
   `npx electron-builder --win --dir --publish never`; copy `dist/win-unpacked/resources/farm` into scratch (it holds no
