@@ -131,7 +131,24 @@ twelve seconds of listening:
    `0.2.30+d1222b` on a scratch profile: Open WebUI ready, LOL Vibe's Generate lists both models and gives AN-4090-2's
    guide as sendable (its `/comfyq` listener not reached there: the owner's client holds the port). **Not run:** a real job from Open WebUI (the owner's test), a picture
    or a video result shown by Open WebUI's page.
-5. **Later, not asked:** a box in the Computer.
+5. **Asked by the owner, 2026-12-22 17:25: a picture attached in Open WebUI as an ingredient, and an MCP server on each
+   ComfyQ machine.** *"why when I attach and image to the caht it cannot be sent to comfyQ card as an ingredient ? I want
+   to build an mcp comfyQ side for each machine serving. Would it help ? What should we do to enable this ?"*
+   **Why (read in Open WebUI 0.14.3's code):** a chat's files go to Open WebUI's own tools and to Python tools installed
+   inside it (`__files__`, `utils/tools.py` 905 and 1163); a tool server, MCP or OpenAPI, which is how anything outside
+   Open WebUI plugs in, gets only the JSON the model writes (`utils/middleware.py`: `call_tool(name, function_args=kwargs)`).
+   The model sees the picture but cannot hand its bytes on. **An MCP server on each ComfyQ machine does not change this**
+   (the limit is Open WebUI's, wherever the server runs); it would also need every machine's address in each client's Open
+   WebUI at its start, reach across the two subnets, and go around the farm relay. What it could help with: a clean booking
+   API on ComfyQ (book with files, a job's state, its result) that our one local server and the farm relay use, in place of
+   the hand-written Socket.IO transport (question 4's option (a)). **Ways to a picture from Open WebUI, for the owner:**
+   (a) a picture of an earlier ComfyQ job as the next job's input (our tool keeps its results; no call into Open WebUI);
+   (b) the picture read from Open WebUI's files API with the person's own session (Open WebUI forwards it to a tool server
+   whose entry says `auth_type: "session"`, a public setting; the model passes the picture's id): a new call into Open
+   WebUI, against the owner's 2026-11-05 rule, so only with the owner's exception; not checked: whether the model can learn
+   a picture's id (Open WebUI's `list_chat_files` lists a chat's files; pictures in it not checked), and how this holds at a
+   pin bump (invariant 5); (c) a picture given to ComfyQ outside Open WebUI (LOL Vibe's Generate, today).
+6. **Later, not asked:** a box in the Computer.
 
 ## Answered (2026-12-21 12:22)
 
