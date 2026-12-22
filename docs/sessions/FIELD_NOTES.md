@@ -11,6 +11,18 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-22 afternoon, **the owner, on this computer**, the client test build `0.2.30+d1222` (installed 16:20), the
+  PRO 6000 on `0.0.67+n42` with ComfyQ on: *"the client doesn't seem to be able to send work to comfyQ and I don't see a
+  tool"*. In LOL Vibe, with Blender on, the owner asked Qwen4 to generate images with ComfyQ; Qwen4 answered as itself
+  and offered to reach a ComfyUI at 127.0.0.1:8188 through Blender's Python.
+  → 2026-12-22 (16:31–16:35, read, nothing changed): Generate is not a tool of the model's: it is the **Generate** button
+  under the message box (beside **+** and **Plan first**). While it is on, a message goes to ComfyQ and Qwen4 never sees
+  it; while it is off, Qwen4 answers and knows nothing of ComfyQ. The same build on a scratch profile, on a scratch farm
+  with ComfyQ on (the same two machines): the button shows, and pressed, *"Can you generate some images?"* is answered
+  with ComfyQ's list (AN-4090-2's picture-to-video, AN-5090-2's 3D layout to video). **No picture model is open on
+  ComfyQ now** (`/lol/comfyq` on the live farm: `video_fastvideo_fasth3_i2v`, `video_edit_ltx2_5_layout_to_render`):
+  pictures need a ComfyQ machine to open one. Asked of the owner: whether Qwen4 should be told the button exists, or
+  should book through a tool of its own (each a plan first).
 - 2026-12-22 morning, **the owner, on this computer**, client v0.2.30, the PRO 6000 on the Farm app test build
   `0.0.67+n42` with the ComfyQ plugin on: *"I do not have generation possibilities with comfyQ, I have the service
   enabled in the farm, but it does not work in the client."*
