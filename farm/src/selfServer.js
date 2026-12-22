@@ -342,6 +342,8 @@ function startSelfServer({ httpPort, getSnapshot, host = '0.0.0.0', control = nu
                     '/lol/admin/model/alias': (b) => control.setModelAlias(b.id, b.alias),
                     '/lol/admin/security': (b) => control.setFarmPassword(b.password),
                     '/lol/admin/slots': (b) => control.setSlots(b.slots),
+                    // ComfyQ machines added by their address (COMFYQ_PLAN step 1): {hosts: [...]}, the whole list.
+                    '/lol/admin/comfyq/hosts': (b) => control.setComfyqHosts(b.hosts),
                     '/lol/admin/llamacpp/model': (b) => control.setLlamacppModel(b),
                     '/lol/admin/llamacpp/library/add': (b) => control.addLibraryModel(b),
                     '/lol/admin/llamacpp/library/remove': (b) => control.removeLibraryModel(b.id),

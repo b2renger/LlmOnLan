@@ -9,6 +9,45 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-22 (02:00–02:15) — Night n° 43: **the panel's field for a ComfyQ machine added by its address**
+
+COMFYQ_PLAN step 1's last item: a ComfyQ machine on another part of the network (its announcements do not cross the
+school's subnets) was added only in the config file. Now from the panel, with the advisor's review of the plan first.
+
+- **`comfyq.hostsFrom(list)`** (pure): trims, keeps `host` or `host:port` (the port only when it is not 3000), once
+  each (case ignored), at most 32, or names the first entry that is not an address. Everything it keeps passes
+  `config.js`'s schema: `hostOf` and the schema's regex disagreed (the schema does not trim and takes `:0` and
+  `:99999`), so a value saved as typed could have stopped the farm's next start, or been kept and never asked.
+- **`POST /lol/admin/comfyq/hosts {hosts}`** (behind the admin token, as every route of the panel) → `up.js`
+  `setComfyqHosts`: the list into `config.comfyq.hosts`, the file (`patchSection`, which keeps `enabled`), and a
+  `{hosts}` message to the running ComfyQ process over its channel. **Not a restart**: that empties the machine list,
+  and a booking under way would hear *ComfyQ is off*. The process asks the new list at once (`start().setHosts`, which
+  resolves when each address answered or not) and tells the farm, so the panel shows it in seconds, not after the
+  30 s probe. The admin state carries `comfyqHosts` from the config, so the field also shows while the plugin starts.
+- **The panel's ComfyQ row** (while the plugin is on): each address with **answers** (a machine listed at that address
+  and port in the last 30 s) or **no answer yet**, and its **Remove**; a field (`#cq-host`, named for a screen reader)
+  with **Add** and Enter. What is typed survives the 5 s rebuild, and stays in the field when the farm refuses it
+  (`post()` gained an `after(r)` that sees the answer before the redraw). The badges keep an address on one line.
+- **Tests** (farm suite **356** on this machine's Node 26.13 and on the Farm app's Node 24.23 in Electron 45.7, exit 0
+  both; **each of the five touched tests fails on the code before**: `git checkout farm/src`, 351 passed and 5
+  failed): the validator and a round trip (saved by `patchSection`, parsed by `ConfigSchema`); an address set while
+  listening is asked at once and a removed one no more; the plugin's real process takes a list over its channel and
+  lists the machine in under 4 s (a list with a bad entry is refused whole); the panel's field, its states, Add and
+  Remove sending the whole list, an empty field sending nothing; the route behind the token.
+- **Run for real** (a scratch farm in the session's scratch folder, slot 0's ports, a stand-in Ollama, ComfyQ on;
+  headless Edge on its panel): three machines heard by their announcements (AN-4090-2, AN-5090-2, and AN-RTX4090
+  being set up; AN-A6000 did not answer tonight). A URL refused with the farm's sentence; ` 10.10.17.170:3000 ` and
+  `192.0.2.1` kept as `10.10.17.170` and `192.0.2.1`, the farm log saying *asking 2 added addresses* with no restart;
+  in the page, `10.10.17.170 · answers` and `192.0.2.1 · no answer yet`; `AN-NOPE:3001` added with Enter (the field
+  emptied, the toast *Added: the farm asks it now, then every 30 seconds.*), `192.0.2.1` removed with its button; a
+  URL typed and refused stayed in the field; the farm stopped and started again read the two addresses from its file.
+  Reading only: `GET /federation/self`, no content, no job. **Not tested:** a machine on the other subnet (the one
+  that answers is on this computer's own).
+- Docs: `farm.md` (and its stale *"sends nothing about a person and generates nothing yet"*, false since step 3),
+  the farm README's ComfyQ section, COMFYQ_PLAN (step 1: nothing left), the plans index, `status.md`.
+- **For the release:** these are the first farm files changed on `main` since the farm-only release's test build
+  `0.0.67+n42`; `release:patch` tags from `main`, so farm-v0.0.68 would carry them beyond what that build holds.
+
 ## 2026-12-21 (17:17–17:23) — By day: **Generate on the real ComfyQ network: the list, a guide, one test job**
 
 - **A scratch farm with ComfyQ on** (`d1221/comfyq-real`, slot 0's ports, the stand-in Ollama, beacon off): it heard

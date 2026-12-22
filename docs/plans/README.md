@@ -86,14 +86,14 @@ file stays the whole list.
      (apart from the estimator's picks, as measured);
      step 3, 16 seats on a Spark (**S**, measured through its farm first: the owner's yes for that run).
    - **ComfyQ** ([COMFYQ_PLAN](COMFYQ_PLAN.md), the owner's ask): **step 1, the farm finds its machines, built on
-     `main` 2026-12-21** (off by default; nothing about a person is sent). Left of it: the panel's field for an
-     added address (**S**), and a run inside a scratch farm at night. **Steps 2 and 3 built on `main` the same day**
+     `main` 2026-12-21** (off by default; nothing about a person is sent); **the panel's field for an added address
+     built 2026-12-22** (night n° 43, used in a scratch farm against the real network). **Steps 2 and 3 built on `main` the same day**
      (the owner's answers of 12:22: Generate in LOL Vibe, ComfyQ untouched, no priority), walked in the client's
      window by the harness (`k44-comfyq-generate`). **On the real network (2026-12-21 17:20, the owner's yes for one
      job):** `r3-comfyq-real` read the list (six models, three machines) and a guide, and booked one test job on
      AN-A6000 (*next in line*; it ran 17:21–17:22); the scenario's own check of the queue's words failed after the
      booking (fixed), so the result was not watched back into LOL Vibe. Left: that last step (one more job, the
-     owner's yes), the panel's field for an added address.
+     owner's yes).
 
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test

@@ -5,7 +5,7 @@ on discovering comfyQ machines on the network … a toggle activable in the ui a
 generate with comfyQ. When the user activates the tool and ask to generate, the model should list the models served by
 comfyQ. When the user chooses a model, we should answer with a small text explaining the basics and the prompt guides;
 and tell the user what it needs to provide and in which order. Then the user can attach files and write the prompt to
-start the generation."* **Step 1 is built on `main` (2026-12-21), except the panel's field for an added address.**
+start the generation."* **Step 1 is built on `main` (2026-12-21; the panel's field for an added address 2026-12-22).**
 **Steps 2 and 3 wait for the owner's answers at the end**: one of them is a line of `privacy.md`.
 
 [ComfyQ](https://github.com/b2renger/ComfyQ) is the owner's own tool: a queue in front of ComfyUI, one server per
@@ -56,8 +56,13 @@ twelve seconds of listening:
      finding). One runnable check: a stand-in ComfyQ on loopback, a malformed datagram, a machine going stale.
    - **Built 2026-12-21** (`farm/src/comfyq.js`, its own process as the message bus; five tests in the farm's suite;
      run for real from the development computer: four machines listed in 8 s, two open with five models).
-     **Left:** the panel's field for an added address (today `comfyq.hosts` in the config file), and a run inside a
-     real farm at night.
+     **The panel's field for an added address, built 2026-12-22 (night n° 43):** Add and Remove in the ComfyQ row,
+     each address checked (`hostsFrom`: what it keeps, the next start parses), kept in `comfyq.hosts`, handed to the
+     running process over its channel and asked at once (no restart, so no booking under way loses its machine); used
+     in a scratch farm's panel in headless Edge against the real network (two machines heard, one added by its
+     address *answers*, one that does not exist *no answer yet*, a URL refused with its sentence and left in the
+     field, the addresses read again at the next start). The run inside a farm: done (a scratch farm on the real
+     network, 2026-12-21 evening and this night). **Nothing left of step 1.**
    **M.** Farm.
 2. **Built on `main`, 2026-12-21 (the farm's two routes, LOL Vibe's pill and replies):** the farm's
    `GET /lol/comfyq` and `GET /lol/comfyq/guide` (open and read-only like `/lol/self`, as ComfyQ's own lists are;

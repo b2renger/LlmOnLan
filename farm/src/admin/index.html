@@ -557,6 +557,26 @@ function render(s) {
       : !m.open ? 'being set up, takes no bookings'
       : `${m.models.length} model${m.models.length === 1 ? '' : 's'}${m.models.length ? ' (' + m.models.map((w) => esc(w.title)).join(', ') + ')' : ''}`)).join(' · ');
   })();
+  // A machine whose announcements do not reach this farm (another part of the network) is added by its address. Shown
+  // while the plugin is on (its addresses come from the config, so also while it starts). What is typed survives the
+  // 5 s rebuild (cqDraft); "answers" when a machine was listed at that address and port in the last 30 s.
+  const comfyqHosts = (() => {
+    if (!plugins.comfyq || !plugins.comfyq.enabled) return '';
+    const hs = Array.isArray(s.comfyqHosts) ? s.comfyqHosts : [];
+    const heard = (s.comfyq && s.comfyq.machines) || [];
+    const answers = (h) => {
+      const i = h.lastIndexOf(':');
+      const host = (i > 0 ? h.slice(0, i) : h).toLowerCase();
+      const port = i > 0 ? Number(h.slice(i + 1)) : 3000;
+      return heard.some((m) => String(m.address).toLowerCase() === host && Number(m.port) === port && !m.stale);
+    };
+    return `<div class="meta">A machine on another part of the network is not heard: add it by its address.`
+      + hs.map((h) => ` <span class="badge${answers(h) ? ' on' : ''}" style="white-space:nowrap">${esc(h)} · ${answers(h) ? 'answers' : 'no answer yet'}</span>`
+        + ` <button data-cqdel="${esc(h)}" aria-label="Remove ${esc(h)}" style="min-width:0">Remove</button>`).join('')
+      + `</div><div class="meta"><input type="text" id="cq-host" maxlength="260" spellcheck="false" value="${esc(cqDraft)}"`
+      + ` placeholder="10.10.16.58, or name:port when not 3000" aria-label="A ComfyQ machine's address" style="min-width:230px">`
+      + ` <button class="start" data-cqadd="1" style="min-width:0">Add</button></div>`;
+  })();
   const pluginRows = Object.keys(plugins).map((k) => {
     const p = plugins[k] || {};
     const on = !!p.enabled;
@@ -571,7 +591,7 @@ function render(s) {
       : `<button class="start" data-pact="enable" data-id="${esc(k)}" aria-label="Enable ${esc(p.label || k)}">Enable</button>`;
     return `<div class="row"><span class="${dotCls}"></span>`
       + `<span><div class="mname">${esc(p.label || k)} <span class="badge">farm</span></div>`
-      + `<div class="meta">runs on this box · ${state}</div>${PLUGIN_NOTES[k] ? `<div class="meta">${PLUGIN_NOTES[k]}</div>` : ''}${k === 'comfyq' && comfyqLine ? `<div class="meta">${comfyqLine}</div>` : ''}</span>`
+      + `<div class="meta">runs on this box · ${state}</div>${PLUGIN_NOTES[k] ? `<div class="meta">${PLUGIN_NOTES[k]}</div>` : ''}${k === 'comfyq' && comfyqLine ? `<div class="meta">${comfyqLine}</div>` : ''}${k === 'comfyq' ? comfyqHosts : ''}</span>`
       + `<span class="badges">${btn}</span></div>`;
   }).join('');
   // Client-side plugin (Blender) — the farm can only RECOMMEND it to the fleet.
@@ -661,6 +681,7 @@ function render(s) {
   app.querySelectorAll('button[data-dact]').forEach((b) => { b.onclick = () => defaultAct(b.dataset.id, b); });
   app.querySelectorAll('button[data-pact]').forEach((b) => { b.onclick = () => pluginAct(b.dataset.pact, b.dataset.id, b); });
   app.querySelectorAll('button[data-ract]').forEach((b) => { b.onclick = () => recommendAct(b.dataset.ract, b.dataset.id, b); });
+  wireComfyqHosts(s);
   app.querySelectorAll('button[data-serve]').forEach((b) => { b.onclick = () => engineClick(s, b.dataset.serve, b); });
   app.querySelectorAll('button[data-basalt-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/basalt-setup', {}, b, 'Setting up Basalt: its progress shows at the top'); });
   wireBasalt(s);
@@ -1871,12 +1892,14 @@ function bindApply(btnSel, inputSel, run) {
 // One POST helper for every control that returns { ok, error, message, job }. Jobs
 // report through /lol/admin/state, so a started job just needs an immediate refresh
 // to put its progress bar on screen.
-async function post(path, body, btn, okMsg) {
+// `after(r)`, when given, sees the farm's answer before the page is drawn again.
+async function post(path, body, btn, okMsg, after) {
   if (busy) return;
   busy = true;
   if (btn) { btn.disabled = true; btn.dataset.was = btn.textContent; btn.textContent = '…'; }
   try {
     const r = await api(path, { method: 'POST', body: JSON.stringify(body) });
+    if (after) after(r);
     if (r && r.ok === false) toast(r.error || 'Action failed');
     else if (r && r.started) toast(okMsg || 'Started');
     else toast((r && r.message) || okMsg || 'Done');
@@ -1912,6 +1935,25 @@ async function contextAct(tokens, btn) {
     if (e.unauthorized) { logout('Session expired — re-enter the token.'); return; }
     toast('Error: ' + (e.message || e));
   } finally { busy = false; await refresh(); }
+}
+
+// ComfyQ's addresses added by hand (COMFYQ_PLAN step 1): Add (or Enter) and Remove send the whole list; the farm checks
+// each address and asks it at once. What is typed stays in the field until the farm took it.
+let cqDraft = '';
+function comfyqHostsSend(hosts, btn, okMsg, typed) {
+  return post('/lol/admin/comfyq/hosts', { hosts }, btn, okMsg, (r) => { if (typed && r && r.ok !== false) cqDraft = ''; });
+}
+function wireComfyqHosts(s) {
+  const hs = Array.isArray(s.comfyqHosts) ? s.comfyqHosts : [];
+  const inp = app.querySelector('#cq-host');
+  const add = app.querySelector('button[data-cqadd]');
+  const send = () => { const v = ((inp && inp.value) || '').trim(); if (v) comfyqHostsSend([...hs, v], add, 'Added: the farm asks it now, then every 30 seconds.', true); };
+  if (inp) {
+    inp.oninput = () => { cqDraft = inp.value; };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
+  }
+  if (add) add.onclick = send;
+  app.querySelectorAll('button[data-cqdel]').forEach((b) => { b.onclick = () => comfyqHostsSend(hs.filter((h) => h !== b.dataset.cqdel), b, 'Removed'); });
 }
 
 // Toggle a farm plugin on/off (spawns/kills the service — can take a few seconds).

@@ -2265,6 +2265,7 @@ async function run(args) {
         stopModel: async () => ({ ok: false, error: 'farm still starting' }),
         setPlugin: async () => ({ ok: false, error: 'farm still starting' }),
         recommendClientPlugin: () => ({ ok: false, error: 'farm still starting' }),
+        setComfyqHosts: () => ({ ok: false, error: 'farm still starting' }),
         setBackend: async () => ({ ok: false, error: 'farm still starting' }),
         setupBasalt: () => ({ ok: false, error: 'farm still starting' }),
         basaltDownloadModel: () => ({ ok: false, error: 'farm still starting' }),
@@ -2894,6 +2895,8 @@ async function run(args) {
             plugins: pluginsSummary(services, config),
             // ComfyQ's machines heard on the network (null while its plugin is off or down): the panel lists them.
             comfyq: svcById.comfyq.up ? { machines: svcById.comfyq.ctx.machines || [] } : null,
+            // The addresses added by hand (COMFYQ_PLAN step 1), from the config: shown while the plugin starts too.
+            comfyqHosts: config.comfyq.hosts || [],
             recommendedClientPlugins: config.recommendedClientPlugins || [],
             clients: freshClients(),   // desktop clients heartbeating us (most-active first)
             health: {
@@ -3168,6 +3171,18 @@ async function run(args) {
         if (beacon) beacon.kick();
         const message = on && svc.lastStart && svc.lastStart.message ? svc.lastStart.message : null;
         return { ok: true, enabled: on, healthy: svc.up, warning: warn || null, message };
+    }
+    // The panel's addresses for ComfyQ machines whose announcements do not reach this farm (COMFYQ_PLAN step 1): kept in
+    // the file, and handed to the running listener over its channel, which asks them at once. Not a restart: that would
+    // empty its list, and a booking under way would hear "ComfyQ is off".
+    function setComfyqHosts(raw) {
+        const r = comfyqMod.hostsFrom(raw);
+        if (r.error) return { ok: false, error: r.error };
+        config.comfyq.hosts = r.hosts;
+        const warn = persist('comfyq', { hosts: r.hosts });
+        const child = svcById.comfyq.ctx && svcById.comfyq.ctx.child;
+        try { if (child && child.connected) child.send({ hosts: r.hosts }); } catch { /* stopping: its next start reads the config */ }
+        return { ok: true, hosts: r.hosts, warning: warn || null };
     }
     // Recommend (or un-recommend) a CLIENT-side plugin (e.g. "blender") to the fleet — the
     // farm can't run it, only advertise the intent; clients auto-apply what they can.
@@ -4779,6 +4794,7 @@ async function run(args) {
         // decided HERE, outside serialize, which runJob takes itself.
         setPlugin: (id, on) => pluginToggle(jobs, svcById[id], on, config, (yes, progress) => setPlugin(id, yes, progress)),
         recommendClientPlugin,                             // trivial array mutation + kick
+        setComfyqHosts,                                    // the config and a message to ComfyQ's listener: quick
         // (engine supervision arms here — see engineDownBox)
         // Structural changes: these persist to lol.config.json and (except the two
         // library edits) run as a JOB, because they reload a model. They guard on

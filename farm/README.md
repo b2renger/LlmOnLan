@@ -1488,9 +1488,12 @@ it serves with their titles. On it too, LOL Vibe's **Generate** reads that list 
 - **How it finds them.** Every ComfyQ server announces itself every 5 seconds on UDP port 41999 (the group
   `239.255.42.99`, and as a broadcast). The farm listens there and never sends there. A machine not heard for 30 s is
   marked, and dropped after 120 s. Nothing is written to disk.
-- **A machine on another part of the network** (announcements do not cross subnets) is added by its address in the
-  config file, `"comfyq": { "enabled": true, "hosts": ["10.10.16.58", "an-a6000:3000"] }`: the farm then asks it
-  `GET /federation/self` every 30 s. The panel has no field for it yet.
+- **A machine on another part of the network** (announcements do not cross subnets) is added by its address: in the
+  panel's ComfyQ row (shown while the plugin is on), type its IP address or name, with `:port` when its port is not
+  3000, and press **Add** (or Enter); **Remove** beside an address takes it away. The farm checks each address, keeps
+  them in the config file (`"comfyq": { "enabled": true, "hosts": ["10.10.16.58", "an-a6000:3001"] }`, which can also
+  be edited by hand), asks a new one `GET /federation/self` at once with no restart, then every 30 s. Each address
+  says **answers** when a machine was listed there in the last 30 s, else **no answer yet**.
 - **What the farm sends to find them:** that request, with no content, to an address the operator added. Nothing
   about a person.
 - **Generating** (LOL Vibe's Generate): a person's prompt, the pictures they attach and the name `LlmOnLan` go through

@@ -28,6 +28,7 @@ const MAX_MACHINES = 64;
 const MAX_MODELS = 32;
 const PROBE_MS = 30000;
 const ASK_MS = 1500;
+const MAX_HOSTS = 32;        // addresses added by hand (config.js ComfyqSchema's max)
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max).trim() : '');
 
@@ -102,6 +103,27 @@ function hostOf(entry) {
     return port > 0 && port < 65536 ? { host: m[1], port } : null;
 }
 
+/**
+ * PURE: the panel's list of added addresses → {hosts} as the config file keeps them ("host", or "host:port" when the
+ * port is not ComfyQ's 3000; trimmed, once each, at most 32: every one passes config.js's schema and is asked), or
+ * {error} naming the first that is not an address.
+ */
+function hostsFrom(raw) {
+    if (!Array.isArray(raw)) return { error: 'Send a list of addresses.' };
+    const hosts = [];
+    for (const e of raw) {
+        const at = hostOf(e);
+        if (!at) {
+            const said = typeof e === 'string' && e.trim() ? `"${e.trim().slice(0, 60)}"` : 'That';
+            return { error: `${said} is not an address: give the machine's IP address or name, with :port when its port is not ${API_PORT} (no http://).` };
+        }
+        const h = at.port === API_PORT ? at.host : `${at.host}:${at.port}`;
+        if (!hosts.some((x) => x.toLowerCase() === h.toLowerCase())) hosts.push(h);
+    }
+    if (hosts.length > MAX_HOSTS) return { error: `At most ${MAX_HOSTS} addresses.` };
+    return { hosts };
+}
+
 /** GET /federation/self of one address → a machine listed at that address and port, or null. Never rejects. */
 function ask(entry, { timeoutMs = ASK_MS } = {}) {
     const at = hostOf(entry);
@@ -137,11 +159,14 @@ function start({ hosts = [], port = PORT, group = GROUP, probeMs = PROBE_MS, log
     sock.bind(port, () => {
         for (const a of ipv4()) { try { sock.addMembership(group, a); } catch { /* an interface that cannot join */ } }
     });
-    const probe = () => { for (const h of hosts) ask(h).then((m) => { if (m && !closed) table.heard(m); }); };
+    let asked = hosts.slice(0, MAX_HOSTS);
+    const probe = () => Promise.all(asked.map((h) => ask(h).then((m) => { if (m && !closed) table.heard(m); })));
     probe();
     const timer = setInterval(probe, probeMs);
     if (timer.unref) timer.unref();
-    return { list: (now) => table.list(now), stop() { clearInterval(timer); close(); } };
+    // The panel's addresses, changed while it runs: asked at once (resolves once each has answered or not), then with the rest.
+    const setHosts = (list) => { asked = list.slice(0, MAX_HOSTS); return probe(); };
+    return { list: (now) => table.list(now), setHosts, stop() { clearInterval(timer); close(); } };
 }
 
 // ---- COMFYQ_PLAN step 2: what LOL Vibe reads of ComfyQ through the farm (the farm relays; the owner's default) ----
@@ -531,15 +556,22 @@ if (require.main === module) {
     let hosts = [];
     try {
         const h = JSON.parse(process.env.LOL_COMFYQ_HOSTS || '[]');
-        if (Array.isArray(h)) hosts = h.filter((x) => typeof x === 'string').slice(0, 32);
+        if (Array.isArray(h)) hosts = h.filter((x) => typeof x === 'string').slice(0, MAX_HOSTS);
     } catch { /* none */ }
     const q = start({ hosts, log: (m) => console.error(m) });
-    // The farm's questions (step 3): answered from this process, our own job only.
+    const tell = () => { try { if (process.connected) process.send({ machines: q.list() }); } catch { /* the farm is going away */ } };
     process.on('message', (m) => {
-        if (!m || typeof m !== 'object' || !Number.isInteger(m.rpc)) return;
+        if (!m || typeof m !== 'object') return;
+        // The panel's addresses changed (up.js setComfyqHosts): asked now, and the farm told what answered.
+        if (Array.isArray(m.hosts)) {
+            const r = hostsFrom(m.hosts);
+            if (r.hosts) { console.log(`asking ${r.hosts.length} added address${r.hosts.length === 1 ? '' : 'es'}`); q.setHosts(r.hosts).then(tell); }
+            return;
+        }
+        // The farm's questions (step 3): answered from this process, our own job only.
+        if (!Number.isInteger(m.rpc)) return;
         handleRpc({ list: () => q.list() }, m).then((result) => { try { if (process.connected) process.send({ rpc: m.rpc, result }); } catch { /* the farm is going away */ } });
     });
-    const tell = () => { try { if (process.connected) process.send({ machines: q.list() }); } catch { /* the farm is going away */ } };
     console.log(`listening for ComfyQ's announcements on udp ${PORT}${hosts.length ? `; asking ${hosts.length} added address${hosts.length > 1 ? 'es' : ''}` : ''}`);
     tell();
     setInterval(tell, 5000);
@@ -547,7 +579,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-    GROUP, PORT, API_PORT, STALE_MS, DROP_MS, MAX_BYTES, MAX_MACHINES, MAX_MODELS,
-    readStatus, makeTable, summaryOf, hostOf, ask, start, spawnComfyq, listFrom, openMachines, readGuide, guideFrom,
+    GROUP, PORT, API_PORT, STALE_MS, DROP_MS, MAX_BYTES, MAX_MACHINES, MAX_MODELS, MAX_HOSTS,
+    readStatus, makeTable, summaryOf, hostOf, hostsFrom, ask, start, spawnComfyq, listFrom, openMachines, readGuide, guideFrom,
     USER, packetsOf, socketTalk, bookPayload, book, cancel, jobView, jobState, handleRpc, makeRpc, upload, outputPath, UPLOAD_TYPES, UPLOAD_MAX, makeGenerate, confirm,
 };

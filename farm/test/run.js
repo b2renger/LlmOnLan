@@ -1232,6 +1232,7 @@ test('selfServer routes every backend/model control, all behind the token', asyn
         removeOllamaModel: rec('olrm'),
         setModelAlias: rec('malias'),
         applyFarmSettings: rec('apply'),
+        setComfyqHosts: rec('cqhosts'),
     };
     const server = startSelfServer({ httpPort: 0, getSnapshot: () => ({}), host: '127.0.0.1', control, adminToken: 'secret' });
     await new Promise((r) => { if (server.listening) r(); else server.once('listening', r); });
@@ -1256,9 +1257,12 @@ test('selfServer routes every backend/model control, all behind the token', asyn
         await post('/lol/admin/ollama/remove', { id: 'gemma4:12b' });
         await post('/lol/admin/model/alias', { id: 'gemma4:12b', alias: 'tutor' });
         await post('/lol/admin/apply', { name: 'Studio', slots: 2, context: 'auto' });
+        assert.equal((await post('/lol/admin/comfyq/hosts', { hosts: ['10.10.16.58'] }, 'nope')).status, 401, 'ComfyQ\'s addresses too');
+        await post('/lol/admin/comfyq/hosts', { hosts: ['10.10.16.58', 'an-a6000:3001'] });
 
         assert.deepEqual(calls.map((c) => c[0]),
-            ['backend', 'name', 'slots', 'lcmodel', 'libadd', 'librm', 'pull', 'olrm', 'malias', 'apply']);
+            ['backend', 'name', 'slots', 'lcmodel', 'libadd', 'librm', 'pull', 'olrm', 'malias', 'apply', 'cqhosts']);
+        assert.deepEqual(calls[10][1], ['10.10.16.58', 'an-a6000:3001'], 'the whole list reaches setComfyqHosts');
         assert.deepEqual(calls[9][1], { name: 'Studio', slots: 2, context: 'auto' }, 'the whole change set reaches applyFarmSettings');
         assert.equal(calls[0][1], 'ollama');
         assert.equal(calls[1][1], 'Studio');
@@ -4203,6 +4207,54 @@ test('comfyq: an added address is a host or host:port and nothing else, in the f
     assert.deepEqual(defaultConfig().comfyq, { enabled: false, hosts: [] }, 'off by default');
 });
 
+test('comfyq: the panel\'s added addresses are kept as the config reads them: trimmed, the port only when not 3000, once each, at most 32, a bad one named; the next start parses the file', () => {
+    assert.deepEqual(comfyqM.hostsFrom([' an-a6000:3001 ', '10.10.16.58:3000', '10.10.16.58', 'AN-A6000:3001', 'x.lan']), { hosts: ['an-a6000:3001', '10.10.16.58', 'x.lan'] });
+    assert.deepEqual(comfyqM.hostsFrom([]), { hosts: [] }, 'the last one removed');
+    const many = Array.from({ length: comfyqM.MAX_HOSTS + 1 }, (_, i) => `h${i}`);
+    for (const bad of [['x:0'], ['x:99999'], ['http://10.10.16.58'], ['a b'], [''], ['  '], [{ toString: 1 }], [null], [5], 'x', null, many]) {
+        const r = comfyqM.hostsFrom(bad);
+        assert.ok(r.error && !r.hosts, `refused: ${String(JSON.stringify(bad)).slice(0, 40)}`);
+    }
+    assert.match(comfyqM.hostsFrom(['ok', 'http://x']).error, /^"http:\/\/x" is not an address: give the machine's IP address or name, with :port when its port is not 3000/);
+    assert.match(comfyqM.hostsFrom([{ toString: 1 }]).error, /^That is not an address/, 'another value is never turned into text');
+    assert.deepEqual(comfyqM.hostsFrom(many.slice(0, 32).concat(['H0'])).hosts.length, 32, 'a repeat does not count');
+    // What the panel saves, the next `lol up` reads, the switch kept (an address the schema refused would stop the farm).
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-cq-'));
+    try {
+        const file = path.join(dir, 'lol.config.json');
+        fs.writeFileSync(file, JSON.stringify({ comfyq: { enabled: true } }));
+        const { hosts } = comfyqM.hostsFrom([' an-a6000:3001 ', '10.10.16.58:3000', 'h:65535', 'h:1']);
+        assert.equal(patchSection(file, 'comfyq', { hosts }).ok, true);
+        assert.deepEqual(ConfigSchema.parse(JSON.parse(fs.readFileSync(file, 'utf8'))).comfyq, { enabled: true, hosts: ['an-a6000:3001', '10.10.16.58', 'h:65535', 'h:1'] });
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('comfyq: an address added while it listens is asked at once (no restart, the list kept); one removed is asked no more', async () => {
+    const http = require('http');
+    const dgram = require('dgram');
+    let asked = 0;
+    const srv = http.createServer((req, res) => {
+        asked++;
+        res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(comfyqStatus({ name: 'AN-LATE' })));
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const key = `127.0.0.1:${srv.address().port}`;
+    const probe = dgram.createSocket('udp4');
+    await new Promise((r) => probe.bind(0, '127.0.0.1', r));
+    const udpPort = probe.address().port;
+    await new Promise((r) => probe.close(r));
+    const q = comfyqM.start({ hosts: [], port: udpPort, probeMs: 600000 });
+    try {
+        assert.deepEqual(q.list(), []);
+        await q.setHosts([key]);
+        assert.deepEqual(q.list().map((m) => m.name), ['AN-LATE'], 'listed as soon as it answered');
+        assert.equal(asked, 1);
+        await q.setHosts([]);
+        assert.equal(asked, 1, 'removed: not asked');
+        assert.deepEqual(q.list().map((m) => m.name), ['AN-LATE'], 'what was heard stays until it goes stale, as a machine that stops announcing');
+    } finally { q.stop(); await new Promise((r) => srv.close(r)); }
+});
+
 test('comfyq: a datagram lists the machine at the address it came from; a bad one changes nothing; an added address is asked', async () => {
     const http = require('http');
     const dgram = require('dgram');
@@ -4510,6 +4562,59 @@ test('comfyq step 3, the real path: the plugin\'s own process, started by the re
         assert.match((await svc.ctx.rpc.call({ op: 'book', machine: '10.0.0.9:3000', model: 'x' })).error, /not open/);
     } finally { await svc.stop(); await new Promise((r) => st.srv.close(r)); }
     assert.match((await svc.ctx.rpc.call({ op: 'job', machine: key, job: 'job-ours' })).error, /off on this farm/, 'stopped: an answer, not a wait');
+});
+
+test('comfyq: the plugin\'s own process takes the panel\'s addresses over its channel and lists what answers in seconds; a bad list changes nothing', async () => {
+    const st = await standInComfyq();
+    const key = `127.0.0.1:${st.port}`;
+    const c = defaultConfig();
+    c.comfyq = { enabled: true, hosts: [] };
+    const svc = makeServices().find((x) => x.id === 'comfyq');
+    const out = [];
+    const log = { step() {}, ok() {}, warn() {}, err() {}, childPrefix: () => (d) => out.push(String(d)) };
+    const res = await svc.start(c, { log });
+    try {
+        assert.equal(res.ok, true, res.message);
+        assert.deepEqual(svc.ctx.machines, []);
+        svc.ctx.child.send({ hosts: ['not an address!', key] });
+        await new Promise((r) => setTimeout(r, 300));
+        assert.ok(!out.join('').includes('asking'), 'a list with a bad entry is refused whole (the farm checks it first)');
+        const t0 = Date.now();
+        svc.ctx.child.send({ hosts: [key] });
+        await waitFor(() => (svc.ctx.machines || []).some((m) => `${m.address}:${m.port}` === key), 4000, 'the added address to be listed');
+        assert.ok(Date.now() - t0 < 4000, 'without waiting for the 30 s probe or a restart');
+        assert.ok(out.join('').includes('asking 1 added address'), 'said in the farm log');
+        const r = await svc.ctx.rpc.call({ op: 'job', machine: key, job: 'job-none' });
+        assert.ok(r && typeof r === 'object', 'the channel still answers the farm\'s questions');
+    } finally { await svc.stop(); await new Promise((r) => st.srv.close(r)); }
+});
+
+test('panel: ComfyQ\'s addresses added by hand: a field while the plugin is on (also while it starts), each address with whether it answers and its Remove; Add and Remove send the whole list', async () => {
+    const posts = [];
+    const render = loadPanel({ fetch: async (url, o) => { posts.push([url, o && o.body]); return { status: 200, json: async () => ({ ok: true }) }; } });
+    const plug = (on) => ({ comfyq: { label: 'ComfyQ (pictures, video, sound)', runsOn: 'farm', enabled: on, healthy: on } });
+    assert.ok(!render(adminState({ plugins: plug(false), comfyq: null, comfyqHosts: ['10.10.16.58'] })).includes('id="cq-host"'), 'off: no field');
+    const starting = render(adminState({ plugins: plug(true), comfyq: null, comfyqHosts: ['10.10.16.58'] }));
+    assert.ok(starting.includes('id="cq-host"') && starting.includes('10.10.16.58 · no answer yet'), 'starting: the field and the address');
+    const machine = { id: 'i', name: 'AN-ONE', address: '10.10.16.58', port: 3000, open: true, stale: false, locked: false, models: [] };
+    const on = adminState({ plugins: plug(true), comfyq: { machines: [machine, { ...machine, name: 'AN-TWO', address: 'an-two', port: 3001, stale: true }] }, comfyqHosts: ['10.10.16.58', 'AN-TWO:3001', 'x.lan'] });
+    const html = render(on);
+    assert.ok(html.includes('10.10.16.58 · answers'), 'heard at that address and port');
+    assert.ok(html.includes('AN-TWO:3001 · no answer yet'), 'stale: no answer for 30 s');
+    assert.ok(html.includes('x.lan · no answer yet'));
+    assert.equal((html.match(/data-cqdel=/g) || []).length, 3, 'a Remove for each');
+    assert.ok(html.includes('aria-label="A ComfyQ machine\'s address"'), 'the field is named');
+    // Add: the typed address after the others; Remove: the list without it. The farm checks and keeps them.
+    const inp = render.el('#app #cq-host');
+    inp.value = ' 10.10.17.79 ';
+    render.el('#app button[data-cqadd]').onclick();
+    await new Promise((r) => setTimeout(r, 10));
+    const sent = posts.filter(([u]) => u === '/lol/admin/comfyq/hosts').map(([, b]) => JSON.parse(b));
+    assert.deepEqual(sent, [{ hosts: ['10.10.16.58', 'AN-TWO:3001', 'x.lan', '10.10.17.79'] }]);
+    inp.value = '';
+    render.el('#app button[data-cqadd]').onclick();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(posts.filter(([u]) => u === '/lol/admin/comfyq/hosts').length, 1, 'an empty field sends nothing');
 });
 
 test('panel: the ComfyQ row says what the plugin does and what Generate sends, and lists the machines heard, another machine\'s words escaped', () => {

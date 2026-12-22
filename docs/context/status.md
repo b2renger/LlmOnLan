@@ -10,8 +10,11 @@
 > Plugins, and `comfyq {machines, models}` in `/lol/self`); steps 2 and 3 (below) read it and generate.
 > **Tested:** the farm's suite, 344 on both Nodes (six new tests: the strict reader, the table's limits, a real
 > datagram and a stand-in ComfyQ on loopback, its own process, the panel's row); the client's contract test, 5 of 5;
-> the listener run for real, four machines in 8 s. **Not tested:** inside a running farm (a scratch farm at night),
-> the panel's row on a real farm, a machine added by its address on the other subnet.
+> the listener run for real, four machines in 8 s. Since tested: inside a running scratch farm on the real network
+> (2026-12-21 evening, and night n° 43), the panel's row on that farm. **Night n° 43 (2026-12-22): the panel's field for
+> a machine added by its address** (Add, Remove, *answers* or *no answer yet*; asked at once, no restart); the farm's
+> suite 356 on both Nodes (four new tests, each failing on the code before). **Not tested:** a machine added by its
+> address on the other subnet (tonight's answering one is on this computer's own subnet).
 >
 > **On `main`, not released (2026-12-21, by day): a preset applies on a Basalt farm**
 > ([CAPACITY_BASALT_PLAN](../plans/CAPACITY_BASALT_PLAN.md) step 1): the engine, its model, seats and window kept,
