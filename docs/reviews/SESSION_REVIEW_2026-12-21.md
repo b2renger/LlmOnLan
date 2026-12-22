@@ -15,7 +15,7 @@ review (M1, M2), three are older than it and were found by going deep (M3, M4, M
 under it; the docs findings are corrected in this session's commits. **Fixed the same night, after this file was
 first written** (work approved in advance, each with its test; *Fixed after the review*, at the end): M1, M2, M3's
 small step and L6, in two new test builds. **Left:** H1 (a tested patch, held out of this public repository until
-a release carries it); M5, L5 and L10 (a tested patch each, off `main` until the
+a release carries it; released in farm-v0.0.68, 2026-12-22); M5, L5 and L10 (a tested patch each, off `main` until the
 tags), M3's second step (a plan is written), M4, L7, L8 and L9.
 
 **The advisor could not be consulted**: its tool is not in this session (it was, before the session's context was

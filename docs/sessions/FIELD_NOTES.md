@@ -21,6 +21,9 @@ it went to). A note with no answer is still open.
   (`d65b00fc`, `6a2e1368`), on `main` only: it reaches people with the next client release, and the owner with a test
   build. Of the two models open now, LOL Vibe can drive the picture-to-video one (a prompt alone, or with a first or
   last picture); the layout one needs a video, which LOL Vibe cannot send yet (it says so, and points to ComfyQ's page).
+  → 2026-12-22 (09:40–10:00): the client test build `0.2.30+d1222` has Generate (`net/comfyq.mjs` inside); its release
+  check passed, and so did an upgrade from the installed v0.2.30 on a scratch profile (the chat and a setting kept,
+  Open WebUI signed in on its new port). HUMAN_TESTS T13 part C, step 4. Not released: the next client release.
 - 2026-12-17 morning, **the owner's Mac**, client v0.2.29, the PRO 6000 on farm-v0.0.65 serving Basalt (Qwen4): the
   chat works on that farm, but the client's pill does not show it as connected; the farm panel shows 0 clients, 1 seat
   in use, and does not list the Mac.

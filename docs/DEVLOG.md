@@ -48,6 +48,12 @@ prerelease (by design, `release-farm.yml`: GitHub's *latest* stays the client's 
 build the release check above ran. No client code changed since night n° 43's whole harness (446/0, k44 Generate)
 and its `--hostile` runs (`git log --since 02:15 -- shell ':!shell/test' ':!*.md'` empty). HUMAN_TESTS T13 part C
 rewritten for it, with a Generate step (one real job, booked by the owner).
+**The owner's upgrade, on a scratch profile** (10:00, `scratchpad/d1222rel/upgrade.js`, a stand-in farm): the
+installed v0.2.30 (`--user-data-dir` a temp folder, the released 0.14.0 sidecar by junction) came ready on 57326 with
+no port saved; a chat and a user setting written through Open WebUI's API; stopped; the test build on the same folder
+drew 26255 and kept it, showed Open WebUI signed in 1.5 s after ready, and the chat, the setting and the date line
+were there, the page itself listing the chat through its own session. Not checked: what Open WebUI keeps only in its
+page's own storage (the address changed). CI: the release push started `release-farm` only.
 
 **Cleanup:** both scratch farms `lol down` (vLLM stopped), the stand-in Ollama stopped; no scratch port listening, no
 runtime file, the card at 50,699 MiB as before; the live farm unchanged (0.0.67+n42, Basalt Qwen4, 1 client).

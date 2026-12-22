@@ -104,10 +104,10 @@ file stays the whole list.
 0000. **The review of 2026-12-21's findings** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md):
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
-   Left, in this order: H1, then M5, L5 and L10 (patches ready), M3's step 2, L8, L9. As filed:
+   **Since:** M5, L5 and L10 on `main` (2026-12-21 16:37), M3's step 2 passed (night n° 43), H1 released in
+   farm-v0.0.68 (2026-12-22). Left: M5's llama.cpp remainder (the owner's yes, below), L8, L9. As filed:
    - **H1, the farm: one request that needs no password ends the farm's process** (nothing catches what a request
-     handler throws; every release through farm-v0.0.67). **Fixed and tested as a patch, held out of this public
-     repository until a release carries it** (on the development computer, with the session's notes): both servers
+     handler throws; every release through farm-v0.0.67). **Fixed:** both servers
      answer 500 and go on; the open route takes texts and numbers only. **Released in farm-v0.0.68, 2026-12-22 09:51**
      (the owner's go after T14 part D; the farm's suite 357 on both Nodes, the release check with its packed files). Farm.
    - **M2, the client: a sketch's syntax error gets a wrong line** where a call is written over several lines above
@@ -150,8 +150,8 @@ file stays the whole list.
      pictures (`arg.cpp`: `--media-path`, `--media-allow-private-urls`). Nothing in the farm reads a request's parts
      before llama.cpp (no LiteLLM hook does). The fix is the farm's: refuse a picture or a file named by an address
      (not `data:`) before it reaches llama.cpp, as Basalt's `--image-remote-only` and vLLM's flag do; Open WebUI,
-     LOL Vibe and the Computer send pictures inline. A new step in the request path: **the owner's question of
-     2026-12-22** (where it goes, and whether for every engine). **S**. Farm.
+     LOL Vibe and the Computer send pictures inline. A new step in the request path: **the owner's yes, 2026-12-22 09:33** (DECISIONS: the gate,
+     every engine, with its test; in the farm release after farm-v0.0.68). **S**. Farm.
    - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
      *good at editing code* for the client and unproven for the farm, another size of Qwen4 would get the 35B's
      label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean

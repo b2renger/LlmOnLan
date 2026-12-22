@@ -184,8 +184,11 @@ computer's environment only the names a program needs; the hint for a model weak
 sign-in that Open WebUI 0.14.3 will need and a port drawn per install, and **LOL Vibe's Generate with ComfyQ** (your
 field note of 2026-12-22: v0.2.30 has none of it). Checked: the release check on this packed build (2026-12-22
 09:48–09:51: a second farm from farm-v0.0.68's own files chosen while Open WebUI started, the PDF read by that farm,
-the coding agent and its fence, the Computer, the quit, the kill, the repair); its code is the code the whole harness
-passed the night before (446/0, Generate walked against a stand-in ComfyQ: k44) with `--hostile` on 0.14.0 and 0.14.3.
+the coding agent and its fence, the Computer, the quit, the kill, the repair); **your upgrade, on a scratch profile**
+(10:00): the installed v0.2.30 made a folder with a chat and a setting, then this build opened it: Open WebUI signed
+in on its new port, the chat and the setting kept, its page lists the chat. Its code is the code of the night
+before's whole harness (446/0, Generate walked against a stand-in ComfyQ: k44) and of the release check `--hostile`
+on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`; not yet on this build).
 1. Click the pill: the panel is wider; every line of each farm's card is whole (the model, the seats, the GPU, the
    plugins), wrapped where long, nothing cut with "…"; all your farms show, the list scrolls past a screenful.
 2. Each card names the model itself, e.g. *Qwen4-35B-A3B-MXFP8 · Basalt ★*, not *assistant (…)*.
