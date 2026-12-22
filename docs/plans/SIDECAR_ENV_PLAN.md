@@ -21,12 +21,13 @@ Measured on the released sidecar (Open WebUI 0.14.0), and through the packed cli
 | `PYTHONHOME` | Open WebUI did not start (*No module named 'encodings'*); Repair cannot help. |
 | `PYTHONPATH`, or a person's own Python 3.12 packages (`pip install --user`) | Imported in place of the bundle's modules. |
 
-**Step 1 is built** (commit `8525a001`, in the test build 0.2.30+n41): those names are dropped (`sidecar.ts`
-`inheritedEnv`: Python's four, `DATABASE_URL`, the plural pair) and Python's user folder is off
-(`PYTHONNOUSERSITE=1`). It closes what was measured. It does not close the names nobody has measured:
+**First, a drop list** (commit `8525a001`, in the test build 0.2.30+n41): those names dropped (`sidecar.ts`
+`inheritedEnv`: Python's four, `DATABASE_URL`, the plural pair) and Python's user folder off (`PYTHONNOUSERSITE=1`).
+It closed what was measured, not the names nobody has measured:
 `STORAGE_PROVIDER` and its `S3_*` (uploads to a bucket), `REDIS_URL`, `WEBUI_NAME` (the prime directive's second
 line), `UVICORN_WORKERS` (the worker count we never raise), `ENABLE_SIGNUP`, the OAuth and LDAP names, and whatever a
-later Open WebUI adds.
+later Open WebUI adds. **The proposal below replaced it on `main` the same day** (commit `d02b5c8a`, step 1 of
+*Steps*): the drop list is gone.
 
 ## The proposal
 

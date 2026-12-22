@@ -2,7 +2,7 @@
 
 LlmOnLan has **two pieces**:
 
-- **The farm** — the `lol` CLI (or the Farm app) running on one or more **GPU boxes**. It serves the model(s) over the LAN — through **Ollama** by default (`gemma4:26b`, Gemma 4 26B, vision included, for GPUs of 24 GB and above), the opt-in **llama.cpp** speed engine, or **vLLM** for many people at once on a big NVIDIA card (Windows with WSL, or Linux such as a DGX Spark; installed and run by the farm), all chosen in the farm's panel — hosts shared **web search**, **document OCR** and **document search** (and, opt-in, **neural voice**, **speech to text**, **Classify** and a **message bus** for the Computer), and **broadcasts itself** so clients find it automatically.
+- **The farm** — the `lol` CLI (or the Farm app) running on one or more **GPU boxes**. It serves the model(s) over the LAN — through **Ollama** by default (`gemma4:26b`, Gemma 4 26B, vision included, for GPUs of 24 GB and above), the opt-in **llama.cpp** speed engine, **vLLM** for many people at once on a big NVIDIA card (Windows with WSL, or Linux such as a DGX Spark; installed and run by the farm), or **Basalt** on an NVIDIA Blackwell card (an RTX PRO 6000, a DGX Spark; set up and run by the farm since farm-v0.0.66), all chosen in the farm's panel — hosts shared **web search**, **document OCR** and **document search** (and, opt-in, **neural voice**, **speech to text**, **Classify** and a **message bus** for the Computer), and **broadcasts itself** so clients find it automatically.
 - **The client app** — a desktop app (bundled, unmodified Open WebUI) that people install on their laptops. It **auto-discovers the farm** on the same network — no URL, no config — and keeps all chat data on their own machine.
 
 You set up the farm once per GPU box, and everyone else just installs the client app.
@@ -176,10 +176,12 @@ engine at a time; the Ollama catalog is standby). Confirm what's actually served
 The banner also prints the **admin panel** URL — `http://<box-ip>:41997/lol/admin` — plus an access
 **token** (regenerated each run; set a fixed one with `"admin": { "token": "…" }` in `lol.config.json`).
 From any browser on the LAN, that panel is where the farm is run: a **preset** for the session, which
-**engine** serves (Ollama, llama.cpp or vLLM, which the panel installs and starts itself) and which model it
-loads, the **name chats use**, **how many people** it serves at once, the **context window**, the farm
+**engine** serves (Ollama, llama.cpp, vLLM, or Basalt on an NVIDIA Blackwell card, which the panel installs and starts
+itself) and which model it loads, the **name chats use**, **how many people** it serves at once, the **context window**, the farm
 **password**, the **Ollama catalog** (download / offer / delete), the folder that holds the models (**Model
-storage**), the **plugins** (web search, OCR, document search, voice, speech to text, Classify, the message bus),
+storage**), the **plugins** (web search, OCR, document search, voice, speech to text, Classify, the message bus, and
+from the next Farm app release **ComfyQ**: the network's ComfyQ machines, a machine on another subnet added by its
+address in its row),
 and who is **connected** right now. **Plan capacity ↗** (open without the token, at `/lol/capacity`) says which hardware and model serve how
 many people. Everything except the Blender recommendation is kept for the next start (Ollama's people served
 at once applies after a farm restart).
@@ -289,6 +291,13 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   Tools**, under the message box). Then ask it to build or run a Computer graph, or to write a prompt for one of
   ComfyQ's image, video or audio workflows (it only writes the text: you paste it into ComfyQ;
   [how](LOLCHAT_COMPUTER_TUTORIAL.md#write-a-prompt-for-comfyq)). It works on this computer only.
+- **Generate, in LOL Vibe** (from the next client release, on a farm whose **ComfyQ** plugin is on): turn on the
+  **Generate** pill under the message box, then write anything: LOL Vibe lists the pictures, videos and sounds the
+  network's ComfyQ machines make now. A model's number gives its guide (how to write the prompt, what to give and in
+  which order; from LOL Vibe, text and pictures); the next message books a real job on that machine. While Generate is
+  on, messages go to ComfyQ, not to the chat's model. The job waits its turn in ComfyQ's queue, never ahead of anyone's: LOL Vibe says how many are
+  ahead, then the result comes back into the chat. The prompt, the attached pictures and the name *LlmOnLan* go to
+  that machine, which keeps them with the result ([privacy](context/privacy.md)).
 - **Home Assistant** — Preferences (⚙) ▸ **Home Assistant**: type the address, paste a long-lived token, then
   **Link**. With the **LlmOnLan Computer** tool on, a chat can then read your home. Commands are a dry run until
   you click **Allow commands…**, which lists the devices and lasts until the app closes. **Leave web search off in
