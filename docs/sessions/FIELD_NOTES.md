@@ -32,6 +32,11 @@ it went to). A note with no answer is still open.
   → 2026-12-22 (16:56–17:05): [COMFYQ_PLAN](../plans/COMFYQ_PLAN.md) step 4 built on `main`: a **ComfyQ** tool server in
   Open WebUI's tools (list, guide, generate, result, cancel), checked against Open WebUI 0.14.0 and the two real machines
   (read only); the test build `0.2.30+d1222b` (HUMAN_TESTS T13 C step 5). A real job from Open WebUI: the owner's test.
+  → 2026-12-23 (night n° 44, 03:06–03:19): **with Qwen4 itself, d1222b's tool would have failed step 5**: Qwen4 wrote
+  the machine's name (`AN-4090-2`) and a shortened model id (`video_fasth3_i2v`), every guide and booking was refused,
+  and it told the person the machine had gone offline (the live farm's Qwen4, a stand-in that books nothing). Fixed on
+  `main` with its test (a name and a shortened id taken when only one fits); then 4 of 4 runs booked the right model
+  and gave the video's link. **The test build `0.2.30+n44` replaces d1222b** for T13 C (DEVLOG 2026-12-23).
 - 2026-12-22 morning, **the owner, on this computer**, client v0.2.30, the PRO 6000 on the Farm app test build
   `0.0.67+n42` with the ComfyQ plugin on: *"I do not have generation possibilities with comfyQ, I have the service
   enabled in the farm, but it does not work in the client."*
