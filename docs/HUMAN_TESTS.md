@@ -178,7 +178,7 @@ at once), but not with the farm on another subnet than the laptop, as yours was:
 `shell\dist\LlmOnLan-Setup-0.2.30+d1222b-windows-x64.exe` (built 2026-12-22 17:05 from `main`, 120,619,117 bytes,
 sha256 `e722f21221eeb31b425ea0ff39363474175bfc45c20d356f8317f817a46fd0c0`; unsigned: *More info ▸ Run anyway*; it
 installs over 0.2.30 or d1222 and keeps your data folder and its Open WebUI 0.14.0; the next release installs over it;
-read at 02:20 on 2026-12-23, your installed client already is this build). **Checked on this build (night n° 44):** the
+read at 02:19 on 2026-12-23: your installed client is this build, its `app.asar` equal to it file by file). **Checked on this build (night n° 44):** the
 release check in a hostile environment with a second farm passed on Open WebUI 0.14.0 and 0.14.3, and Open WebUI
 0.14.0 and 0.14.3 lived through the ComfyQ tool's 4-minute wait with a stand-in farm (the job waiting, then a picture
 kept in the chat and a video's link that opens). Not checked by a session: a real ComfyQ job from Open WebUI, and Qwen4
