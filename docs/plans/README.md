@@ -1113,6 +1113,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **The Unreal Editor's MCP server as a tool, the same way** ([UNREAL_MCP_PLAN](UNREAL_MCP_PLAN.md)): **approved
   2026-12-23 12:33 with its privacy.md line, the switch built the same day**; left: the real editor (UE 5.9, being
   installed by the owner on the PRO 6000), Qwen4 through its meta-tools, and screenshots (step 4, the owner's word).
+- **A picture attached in an Open WebUI chat, edited by ComfyQ** ([OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md),
+  the owner's ask of 2026-12-23 13:18: *"We want the image in the chat to be usable for edits"*). The ComfyQ tool cannot
+  receive it: an MCP tool gets only the model's arguments. Open WebUI 0.14.3's own image editing can, configured by env
+  alone: with its *Image* switch on, the model passes the attached file's address to Open WebUI's `generate_image`,
+  and Open WebUI posts the picture to an OpenAI-style `/images/edits`. That endpoint would be ours, on the client's loopback
+  listener, booking the edit through the farm's ComfyQ relay. **Needs:** the owner's yes and its privacy.md line, then
+  step 0 (a spike: does Qwen4 pass the address on its own).
 - **The ComfyQ tool's picture, shown once** (2026-12-23): Open WebUI shows a tool's image in a *View Result* block, or
   folds it into a collapsed *Explored* group, depending on whether the model wrote a sentence between its calls; with the
   Markdown line added the same day, a picture shows twice in the first case. Dropping the image item shows it once but

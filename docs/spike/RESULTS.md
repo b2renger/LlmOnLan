@@ -3199,6 +3199,34 @@ needed: the session's DEVLOG, 2026-12-23). The same pack, 524,288, 16 seats, pic
   writes them faster (the slowest tenth 35.0 tok/s against 21.2); at 16 the two versions are within a run's spread.
 - Files: `results/spark59f9-farm069-basalt0100-qwen4nvfp4-524k-class-*-20261223.json` (no reply text kept).
 
+**Again on Basalt v0.11.0 (2026-12-23 13:17–13:22, by day; the owner's yes of 13:11).** The farm pins v0.10.0, so its
+*Update Basalt* cannot fetch v0.11.0: the release was installed by hand beside v0.10.0 in the farm's `.basalt` folder,
+step for step as `basaltSetup.js` `ensureRelease` does. That means `release.json`'s minisign signature checked with the farm's
+`PUBLIC_KEY`, the archive's 108,422,552 bytes and sha256 checked against it, a new `.venv` from the Farm app's own Python
+3.12.14 with v0.11.0's pins (the only change: pillow 12.3.0 → 13.0.0), and the farm's import check. Every flag the farm
+passes is in v0.11.0's `serve --help` as in v0.10.0's (`--ple-io` and `--vram-reserve-mib` are in neither help, as before);
+the help adds `--vision-cache-mib` (default 1024). The Farm app (farm-v0.0.70) stopped with SIGTERM at 0 clients, its
+config's `external.basalt.root` alone moved to the new folder, then started again as `lol-farm-app-0070-b0110`: Basalt
+served in 20 s, the farm up at 13:18:17, `pgrep` on `basalt-v0.11.0-linux-arm64`. The same pack, 524,288, 16 seats,
+pictures on, 0 clients, the same script, the bench first (no request before it).
+
+| Seats | People | From a cold start: first word p95, slowest tenth | Once under way: first word p95, slowest tenth |
+|---|---|---|---|
+| 16 | 8 | 3.96 s, 34.9 tok/s: passes (v0.10.0: 4.47 s, 35.0) | 0.39 s, 36.1: passes (0.39 s, 37.0) |
+| 16 | 16 | 7.63 s, 21.9: fails (7.76 s, 21.8) | 0.57 s, 23.7: passes (0.71 s, 22.7) |
+| 16 | 16, again | 7.44 s, 22.1: fails (7.25 s, 22.6) | 0.63 s, 22.1: passes (0.83 s, 23.4) |
+
+- **The same answer: 16 people once under way, 8 from a cold start.** v0.11.0 gives 8 cold texts their first word 0.5 s
+  sooner (3.96 s against 4.47); every other number is within a run's spread of v0.10.0's. Its release notes' gains are
+  for one request at a time on an RTX 5090; a class on a Spark sees none of them here.
+- **After the bench:** an inline picture (left half red, right half blue) through the gate answered *Red blue* (0.58 s,
+  112 prompt tokens, thinking first); a tool call gave `get_weather {"city": "Lyon"}` (0.35 s, `finish_reason`
+  `tool_calls`).
+- **The panel would offer a downgrade:** its state read `release: {version: 0.11.0, latest: 0.10.0, running: 0.11.0}`,
+  and `admin/index.html` shows *Update Basalt* whenever `version !== latest`, so a farm on a release newer than its pin
+  is offered the older one. A pin bump never meets it; a hand install does.
+- Files: `results/spark59f9-farm070-basalt0110-qwen4nvfp4-524k-class-*-20261223.json` (no reply text kept).
+
 # Mistral 5 Nano, the Hub's Basalt pack, switched to from the panel (RTX PRO 6000, 2026-12-21 14:11–14:17, by day)
 
 **Why:** the farm's Basalt library (2026-12-21) lists the Hub's Nano pack (`jesdga/Mistral-5-Nano-Basalt` at `3a568342`,
