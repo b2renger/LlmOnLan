@@ -36,7 +36,7 @@ it went to). A note with no answer is still open.
   the machine's name (`AN-4090-2`) and a shortened model id (`video_fasth3_i2v`), every guide and booking was refused,
   and it told the person the machine had gone offline (the live farm's Qwen4, a stand-in that books nothing). Fixed on
   `main` with its test (a name and a shortened id taken when only one fits); then 4 of 4 runs booked the right model
-  and gave the video's link. **The test build `0.2.30+n44` replaces d1222b** for T13 C (DEVLOG 2026-12-23).
+  and gave the video's link. **The test build `0.2.30+n44b` replaces d1222b** for T13 C (DEVLOG 2026-12-23; with a second fix for the Computer tool switched on beside it).
 - 2026-12-22 morning, **the owner, on this computer**, client v0.2.30, the PRO 6000 on the Farm app test build
   `0.0.67+n42` with the ComfyQ plugin on: *"I do not have generation possibilities with comfyQ, I have the service
   enabled in the farm, but it does not work in the client."*

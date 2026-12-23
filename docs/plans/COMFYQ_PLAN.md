@@ -137,7 +137,7 @@ twelve seconds of listening:
    machine's **name** and a **shortened** model id, and every guide and booking was refused (it told the person the
    machine had gone offline): 0 of 2. Fixed (`machineKey`, `modelId`, and *a job takes about 58 s*, which it had read
    as the clip's length): 3 of 3, one booking each with the right machine and model, the video's link in its answer
-   (0.14.3 once, 0.14.0 twice). The test build `0.2.30+n44` carries it. **Not run:** a real job from Open WebUI (the
+   (0.14.3 once, 0.14.0 twice). The test build `0.2.30+n44b` carries it, with the both-tools fix (the Computer tool's catalog says it is one; with both on, booked before 2 of 5, after 5 of 5). **Not run:** a real job from Open WebUI (the
    owner's test), a result shown in Open WebUI's own page.
 5. **Asked by the owner, 2026-12-22 17:25: a picture attached in Open WebUI as an ingredient, and an MCP server on each
    ComfyQ machine.** *"why when I attach and image to the caht it cannot be sent to comfyQ card as an ingredient ? I want
