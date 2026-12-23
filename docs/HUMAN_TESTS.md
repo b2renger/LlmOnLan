@@ -7,8 +7,14 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.69** (2026-12-23, farm-v0.0.68 and the gate that
-fetches nothing; installed by a session on the PRO 6000 and both Sparks). **Under test:** the client test build
-0.2.30+n44b, installed on this computer (T13 part C, with Generate and the ComfyQ tool in Open WebUI). Write what
+fetches nothing; installed by a session on the PRO 6000 and both Sparks). **Installed on this computer by the session,
+2026-12-23 (your word of 09:07), the small builds of the day's fixes:** the client **0.2.30+d1223a**
+(`shell\dist\LlmOnLan-Setup-0.2.30+d1223a-windows-x64.exe`, 120,620,423 bytes, sha256
+`c6a5850c95dfc8add207ec8ef38efd90ca04b474aaf0544401750b82ddbc7a33`: 0.2.30+n44b, and Generate's video plays, F is full
+screen in the Preview, Other project on a new chat, the project hint and tab row on a narrow window) and the Farm app
+**0.0.69+d1223a** (`farm-app\dist\LlmOnLan-Farm-Setup-0.0.69+d1223a.exe`, 114,354,046 bytes, sha256
+`ad68043d72849e1b2a7ee84f22b006916f60fe7dac7200bf5a2f940732d06797`: farm-v0.0.69, and the panel's cache share and
+reading speed on Basalt, and what it says after *Update Basalt*). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -119,6 +125,11 @@ the kill and the repair).
 4. After the chat, the Performance card reads hundreds of tok/s at most, never thousands.
 *Expect:* as written. Then say go, and the session tags farm-v0.0.68 (the laptops' client is not touched). A step that
 fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.67.exe` from the release page.
+**Walked again by the session on farm-v0.0.69, 2026-12-23** (DEVLOG): step 2 as written (three models, Glimmer's
+*not for people under 18*); step 4: *500.5 tok/s while generating*, but the card's *Reading* said 326,410 tok/s and
+*Context cache hits* 50 % for a prompt read whole from the cache: Basalt counts cached tokens among its prompt tokens.
+Fixed in 0.0.69+d1223a (installed here): a new 17k-token prompt reads at about 27,000 tok/s (reading is that fast; the
+*hundreds, never thousands* of step 4 is the speed while generating), the same prompt again shows cache 100 %.
 **Since this build (night n° 43, 2026-12-22):** `main` has one more farm change, which farm-v0.0.68 would carry and this
 build does not: the ComfyQ row's field for a machine added by its address (shown only with the ComfyQ plugin on, which
 is off by default). Checked by the session: the farm's suite 356 on both Nodes, and the field used in a scratch farm's
@@ -169,7 +180,10 @@ read (*"Red, Blue"*); a 492k-token document's hidden fact found in 21.4 s; 48 pe
 check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 
 *After the test:* the name back to `assistant` (step 5).
-- [ ] Done · Found:
+- [ ] Done · Found: **part A walked by the session on farm-v0.0.69, 2026-12-23** (DEVLOG): step 1's text word for word
+  (Basalt was already serving); steps 2 and 4 (a photo in Open WebUI and in LOL Vibe, described); step 6 (the row
+  *Qwen4-35B-A3B · 57B · 3.0B active* on the capacity page). Not walked: step 3 (two PDFs and *save this as a note*),
+  step 5 (the name, on vLLM or llama.cpp only).
 
 ### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n44b (5 min)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
@@ -196,8 +210,9 @@ board*, by the owner's word of 2026-12-14 (the focus is the digital part); it sh
 **Walked by the session, 2026-12-23 09:29–09:37, on `0.2.30+n44b`** (your words of 09:07; DEVLOG): steps 1, 2, 3 and 5 as
 written (the scene in 21 s and turning when dragged; the shared address serves three.js from this computer; the box
 drawn, ▶ Live turns it); step 4's slides, *Projector*, a click and → ← and the print (6 pages) as written, but **F does
-nothing in the Preview** (its frame does not allow full screen): fixed in the next test build. Left for you: how the
-scene and the deck look, and the share on a phone.
+nothing in the Preview** (its frame does not allow full screen): **fixed in 0.2.30+d1223a**, checked on this
+computer's client (F fills the screen with the slide; your keyboard's Esc leaves it). Left for you: how the scene and
+the deck look, and the share on a phone.
 
 **Part B, v0.2.30 on your Mac (1 min, once v0.2.30 is released):** the fix for *"the pill says No server orange, but
 I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.30. Open it on the office Wi-Fi.
@@ -262,8 +277,8 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
 - [ ] Done · Found: **walked by the session, 2026-12-23 09:27–09:45** (your words of 09:07; DEVLOG): steps 1, 2, 3 and 5
   as written (step 5's real job booked *next in line*, its link served from this computer, a real 5 s MP4). **Step 4
   books and runs (*Done in about 87 s*), but the video never plays in LOL Vibe:** the page refuses a `data:` video (its
-  content security policy has no rule for videos). Fixed in the next test build; the video already in the chat plays
-  once the fix is installed.
+  content security policy has no rule for videos). **Fixed in 0.2.30+d1223a**, checked on this computer's client: the
+  video already in that chat (*bonjour*) plays, 5.2 s at 864 × 480; Open WebUI's link for step 5 plays in a browser.
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.

@@ -9,6 +9,52 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (09:49–10:15) — By day: **the walk-through's fixes, each with a test that fails before; the test builds `0.2.30+d1223a` and `0.0.69+d1223a` installed on the PRO 6000**
+
+- **Client** (`05ea4219`; `test:chat` 2,111/0/1, lint clean):
+  - **Generate's video (F9):** `media-src 'self' data:` in `renderer/index.html` and the harness page (h0 keeps them
+    equal). k44's new step 5b stores a clip as the chat keeps one and renders it through the real `comfyq-media`
+    renderer: on the old CSP it fails with the real error (*"Media load rejected by URL safety check | refused:
+    media-src"*), with the fix it passes. **On the installed client:** the *bonjour* chat's video (booked 09:38) loads,
+    5.167 s, 864 × 480, and plays. **Open WebUI's link** (step 5's video) opened in a headless Edge: 864 × 480, 5.167 s,
+    no error under its own CSP.
+  - **Full screen in the Preview (F7):** `servedFrame` sets `allow="fullscreen"` (the guests keep `allow=""`). Its unit
+    test fails without it (`undefined` for `'fullscreen'`). **On the installed client:** F fills the screen with the
+    slide; a real Esc (Windows' `SendKeys`, the client in front) leaves it. A CDP `Escape` does not: Electron handles
+    Esc above the page.
+  - **Other project on an inherited new chat (F8):** `project-panel.mjs` `load()` falls back on its ctx's thread, not
+    on the panel's copy of the chat before (a new chat has none, so a `null` binding was read back as the earlier
+    chat's project; whether it showed depended on how old that copy was). k24's new steps (the project's chat opened
+    again from the store, New chat, Other project) fail before (*got "second-…", want ""*) and pass after; the three
+    k24 scenarios pass. **On the installed client:** the new chat comes out plain, the chooser shown.
+  - **Narrow window (F4, F5):** the empty chat's hint gets `max-width: min(64ch, 100% - 48px)`, centred; the panel's
+    tab row wraps (*Files* under the tabs, not past the edge). Not checked at 1264 px on the installed client (its
+    window opened at 1920).
+  - The packed `0.2.30+d1223a`: its 376 `build/` and `renderer/` files equal the checkout's (sha256); installed over
+    `0.2.30+n44b` (the client quit through its own dialog, 2 s; `/S` 9 s).
+- **Farm** (`c595dca8`, `f211c87d`; farm 360 on both Nodes):
+  - **After *Update Basalt* (F1):** `startBasalt` records the folder it starts (`basaltState.root`); the state's
+    `basalt.release.running` says which release serves; the panel shows *Basalt 0.10.0 is downloaded — Basalt still
+    serves with 0.8.0 until it starts again: Serve on another model, a change Applied to its settings below, or the
+    farm's next start (close the Farm app and open it)*, no button (a restart button is not approved work); the job's
+    message no longer names Serve on the running model. Both checks fail before.
+  - **Basalt's cache share and reading speed (found walking T14 D step 4):** the card said *Reading 326,410 tok/s*,
+    *Context cache hits 50 %*. Measured through the live gate: a new 17,042-token prompt (cache 0, reading 26,459 tok/s,
+    right), then the same prompt (17,038 cached): the card said 50 %. Basalt counts a cached token in
+    `basalt_prompt_tokens_total`; `basaltSample` now subtracts `basalt_prefix_cache_hit_tokens_total`, as llama.cpp's
+    and vLLM's samples mean. Its test replays the two windows and fails before (*all but 4 of its tokens from the
+    cache*).
+  - **The Farm app `0.0.69+d1223a`:** its `resources/farm/src` and `package.json` equal the checkout, no venv, runtime
+    or config; installed on the PRO 6000 (the window closed 10:11:36, the farm stopped in 8 s; Basalt served at
+    10:12:38). **Live:** `release.running` `0.10.0`; a new prompt then the same: cache 0 and 27,712 tok/s reading, then
+    cache 100 % and no reading speed (4 tokens read). The pre-tag release check with these files as the second farm is
+    not run yet: it is for the tag (farm-v0.0.70), the owner's word.
+- **T14 A walked:** step 1's panel text word for word (read in a headless Edge with the panel's own token, never
+  printed); step 6's capacity row *Qwen4-35B-A3B · 57B · 3.0B active*. **T14 D:** step 2 as written; step 4 above.
+- **My mistake:** the ownership check before stopping the headless Edge used `wmic`, which this Windows no longer has;
+  the check printed nothing and the stop went ahead. Checked after: its debug port closed, no Edge with a scratch
+  profile left, the owner's 8 Edge processes untouched. Checks now use `Get-CimInstance`.
+
 ## 2026-12-23 (08:59–09:49) — By day: **farm-v0.0.69 released and installed on the PRO 6000 and both Sparks**; the client test build `0.2.30+n44b` on this computer; the open HUMAN_TESTS walked as a person would: **Generate's video never plays in LOL Vibe** (its CSP), F in the Preview is no full screen, the panel hides that Basalt still runs the old release
 
 **The owner, 08:59 and 09:07** (DECISIONS): yes to night n° 44's four questions; *"tag it, install the new versions on

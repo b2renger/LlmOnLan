@@ -69,10 +69,13 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (nights n° 39 to n° 44), in the client test build 0.2.30+n44b** (built 2026-12-23 03:56,
-HUMAN_TESTS T13 part C, installed on the PRO 6000 by a session on 2026-12-23; in place of 0.2.30+n41, +d1222, +d1222b and
-+n44); the farm's part (the gate below, with its ceiling on what it reads at once) is **released in farm-v0.0.69**
-(below; DEVLOG 2026-12-19 to 2026-12-23):
+**On `main`, not released yet (nights n° 39 to n° 44 and the fixes of 2026-12-23), in the client test build
+0.2.30+d1223a** (built 2026-12-23 09:59, HUMAN_TESTS T13; installed on the PRO 6000 by a session the same morning; in
+place of 0.2.30+n44b and the builds before it: it adds Generate's video playing, full screen in the Preview, Other
+project on a new chat) **and the Farm app test build 0.0.69+d1223a** (10:11, installed on the PRO 6000: farm-v0.0.69
+and the panel's cache share and reading speed on Basalt, and its line after *Update Basalt*); the farm's earlier part
+(the gate below, with its ceiling on what it reads at once) is **released in farm-v0.0.69** (below; DEVLOG 2026-12-19
+to 2026-12-23):
 - **2026-12-22 and 23:** the client's **ComfyQ tool in Open WebUI** (COMFYQ_PLAN step 4; it takes a machine's name and
   a shortened model id, as Qwen4 writes them) and LOL Vibe's Generate sending a model's required settings with their
   defaults; the farm's **seat gate refusing a picture, a sound, a video
