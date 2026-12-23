@@ -131,6 +131,10 @@ function remoteMedia(v, depth = 0) {
 // A generation's body is read whole before it goes on (above): this much at most. A long chat with several phone
 // photos inline is tens of MB; nothing a person sends comes near it.
 const MAX_BODY = 128 * 1024 * 1024;
+// And this much across every generation being read at once, the farm's own process holding them (before, LiteLLM's
+// did): a new one past it is told to wait a few seconds (503), never read. ponytail: one ceiling for the whole gate,
+// sized for a class (about 30 photo-heavy chats of ~20 MB is ~600 MB); a per-address share would be the next step.
+const MAX_BUFFERED = 1024 * 1024 * 1024;
 // The answer for a body that cannot go on, or null: { status, code, message }.
 function bodyRefusal(buf) {
     if (!buf.length) return null;   // nothing in it to fetch
@@ -393,7 +397,8 @@ function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}
     };
 }
 
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null }) {
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null, maxBuffered = MAX_BUFFERED }) {
+    let buffered = 0;   // bytes of generations being read now, across the gate
     const handle = (req, res) => {
         const t0 = Date.now();
         const ip = (req.socket && req.socket.remoteAddress) || '';
@@ -435,22 +440,36 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         req.on('error', () => { /* the caller left while sending: nothing was asked yet */ });
         if (!/^(identity)?$/i.test(String(req.headers['content-encoding'] || '').trim())) return own(415, 'lol_coded_body', 'Send the request body as plain JSON (no Content-Encoding).');
         const tooBig = () => own(413, 'lol_body_too_large', `The request is over ${MAX_BODY / 1048576} MB.`, { connection: 'close' });
-        if (Number(req.headers['content-length']) > MAX_BODY) { tooBig(); return res.once('finish', () => req.destroy()); }
+        const busy = () => own(503, 'lol_busy_reading', 'The farm is reading other large requests right now: try again in a few seconds.', { connection: 'close', 'retry-after': '5' }, 'api_error');
+        const declared = Number(req.headers['content-length']);
+        if (declared > MAX_BODY) { tooBig(); return res.once('finish', () => req.destroy()); }
+        if (declared > 0 && buffered + declared > maxBuffered) { busy(); return res.once('finish', () => req.destroy()); }
+        // This request's bytes in the gate's count, given back once: when its body is sent on, or however it ends. A
+        // declared length is counted whole from the start (two uploads that each say a lot cannot both be begun); a body
+        // with none (chunked) is counted as it comes.
+        let held = declared > 0 ? declared : 0; let freed = false;
+        buffered += held;
+        const free = () => { if (!freed) { freed = true; buffered -= held; held = 0; } };
+        res.once('close', free);
         const chunks = []; let size = 0; let over = false;
         req.on('data', (c) => {
             if (over) return;
             size += c.length;
-            if (size > MAX_BODY) { over = true; chunks.length = 0; tooBig(); res.once('finish', () => req.destroy()); return; }
+            if (size > MAX_BODY) { over = true; chunks.length = 0; free(); tooBig(); res.once('finish', () => req.destroy()); return; }
+            if (!(declared > 0)) {
+                if (buffered + c.length > maxBuffered) { over = true; chunks.length = 0; free(); busy(); res.once('finish', () => req.destroy()); return; }
+                held += c.length; buffered += c.length;
+            }
             chunks.push(c);
         });
         req.on('end', () => {
             if (over) return;
             // No request ends the farm (H1 below): this runs after the server's own guard.
             try {
-                const body = Buffer.concat(chunks);
+                const body = Buffer.concat(chunks); chunks.length = 0;
                 const no = bodyRefusal(body);
-                if (no) return own(no.status, no.code, no.message);
-                forward(req, res, body, true, t0, ip);
+                if (no) { free(); return own(no.status, no.code, no.message); }
+                forward(req, res, body, true, t0, ip, free);
             } catch (e) {
                 console.warn(`[gate] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
                 try { if (res.headersSent) res.destroy(); else own(500, 'lol_internal', 'The farm could not handle this request.', {}, 'api_error'); } catch { /* gone */ }
@@ -458,7 +477,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         });
     };
     // Past the checks: a seat for a generation, then LiteLLM. `body` is the generation's body, read whole (null: piped).
-    const forward = (req, res, body, gated, t0, ip) => {
+    const forward = (req, res, body, gated, t0, ip, sent = () => {}) => {
         if (gated) {
             const a = seats.admit(ip);
             if (!a.ok) {
@@ -565,7 +584,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 up.destroy();
             }
         });
-        if (body) up.end(body); else req.pipe(up);
+        if (body) up.end(body, sent); else req.pipe(up);
     };
     // No request ends the farm (review 2026-12-21 H1: the panel's server fell to one ping). No request is known to make
     // this door throw; it is the one every chat comes through, so what throws here costs that caller a 500, never the
@@ -588,4 +607,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY, MAX_BUFFERED };

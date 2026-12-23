@@ -262,7 +262,11 @@
     `file_id` that is an address) gets a 400 `lol_remote_media` and never reaches an engine or a seat; a body it
     cannot parse (Python's `NaN`), nested over 100 levels, coded (`Content-Encoding`, 415) or over 128 MB (413) does
     not go on either. A body read whole goes on with its length; the reply still streams. Its test:
-    `test/run.js` *"named by an address never reaches an engine"*.
+    `test/run.js` *"named by an address never reaches an engine"*. **What the gate reads at once is capped across
+    requests** (`MAX_BUFFERED`, 1 GiB, `startSeatGate`'s `maxBuffered`): a declared length is counted whole when its read
+    starts, a chunked body as it comes; one that would pass the ceiling gets a 503 `lol_busy_reading` with
+    `Retry-After: 5` and is not read; the bytes are given back once the body is sent on, or however the request ends
+    (`test/run.js` *"what it reads at once is capped"*). Before, LiteLLM's process held the bodies; now the farm's does.
     *Since farm-v0.0.63* (VIBE_REDESIGN_PLAN A2, the owner's 2026-12-09): on `GET /v1/models` and `GET /models` it adds
     a `name` to each served model, the model behind the alias ("Qwen3.6 35B-A3B · NVFP4", `snapshot.js`
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI

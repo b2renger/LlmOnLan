@@ -2223,6 +2223,55 @@ test('seat gate: a picture, sound, video or file named by an address never reach
     }
 });
 
+test('seat gate: what it reads at once is capped across requests (a 503 to wait), and every way a read ends gives its bytes back (night n° 44, before farm-v0.0.69)', async () => {
+    assert.equal(seatsMod.MAX_BUFFERED, 1024 * 1024 * 1024, 'a class of photo-heavy chats fits (about 30 × 20 MB)');
+    const http = require('http');
+    let reached = 0;
+    const upstream = http.createServer((req, res) => { req.resume(); req.on('end', () => { reached++; res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); }); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    const seats = seatsMod.createSeats({ capacity: () => 8, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, maxBuffered: 100_000 });
+    const body = (n) => { const head = '{"model":"assistant","messages":[{"role":"user","content":"'; const tail = '"}]}'; return head + 'x'.repeat(n - head.length - tail.length) + tail; };
+    // A request whose body comes in two parts; `go` sends the rest, `cut` drops the connection.
+    const open = (n, first) => {
+        const b = body(n); let done;
+        const answered = new Promise((resolve) => { done = resolve; });
+        const req = http.request({ host: '127.0.0.1', port: gate.address().port, method: 'POST', path: '/v1/chat/completions', headers: { 'content-type': 'application/json', 'content-length': String(n) } }, (res) => {
+            let t = ''; res.on('data', (c) => { t += c; }); res.on('end', () => done({ status: res.statusCode, code: (() => { try { return JSON.parse(t).error.code; } catch { return null; } })(), retry: res.headers['retry-after'] }));
+        });
+        req.on('error', () => done({ status: 'reset' }));
+        req.write(b.slice(0, first));
+        return { answered, go: () => req.end(b.slice(first)), cut: () => req.destroy() };
+    };
+    const tick = () => new Promise((r) => setTimeout(r, 150));
+    try {
+        const a = open(80_000, 60_000); await tick();               // 60 KB read and held
+        const b = open(50_000, 10); const rb = await b.answered;    // 60 + 50 > 100 KB: told to wait, not read
+        assert.deepEqual([rb.status, rb.code, rb.retry], [503, 'lol_busy_reading', '5']);
+        a.go(); assert.equal((await a.answered).status, 200, 'the one being read goes on');
+        const c = open(50_000, 50_000); c.go(); assert.equal((await c.answered).status, 200, 'its bytes were given back once sent');
+        const d = open(80_000, 60_000); await tick(); d.cut(); await d.answered; await tick();
+        const e = open(50_000, 50_000); e.go(); assert.equal((await e.answered).status, 200, 'an upload cut short gives its bytes back');
+        const f = open(70_000, 10); await tick();                    // no length check can stop it (70 < 100) …
+        const g = open(90_000, 10);                                  // … but two at once cannot both be read
+        assert.equal((await g.answered).status, 503);
+        f.go(); assert.equal((await f.answered).status, 200);
+        // No length said (chunked): counted as it comes, and refused once past the ceiling.
+        const chunked = await new Promise((resolve) => {
+            const req = http.request({ host: '127.0.0.1', port: gate.address().port, method: 'POST', path: '/v1/chat/completions', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+            req.on('error', () => resolve('reset'));
+            req.write('{"model":"assistant","messages":[{"role":"user","content":"' + 'x'.repeat(60_000));
+            setTimeout(() => { req.write('x'.repeat(60_000)); }, 100);
+        });
+        assert.equal(chunked, 503);
+        const after = open(50_000, 50_000); after.go(); assert.equal((await after.answered).status, 200, 'and its bytes given back');
+        assert.equal(reached, 5, 'nothing refused reached LiteLLM');
+    } finally {
+        gate.close();
+        upstream.close();
+    }
+});
+
 test('seat gate names every id with its real model and checkpoint (the owner, 2026-12-18), the id kept as set', () => {
     const { ConfigSchema } = require('../src/config');
     const { gateNames } = require('../src/snapshot');

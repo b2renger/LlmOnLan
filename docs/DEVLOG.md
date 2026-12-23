@@ -151,6 +151,14 @@ commit so the history records that a feature was tested + documented before it w
   After: the card back at 52.5 GB, no `flare` on Windows or in WSL, port 18400 closed; Basalt *"Blue"* in 244 ms
   before, *"Green"* in 291 ms after; the live farm as at the start. TOOL_UPDATES_2026-12-23 and plans ▸ 4 say what the
   32-person run needs (the card to itself, natively on Windows, or a Spark).
+- **The gate's bodies, capped across requests** (the advisor before the summary's go: no cap on bodies in flight, now in
+  the farm's own process, the one H1 keeps alive; a Spark shares its memory with the GPU): `MAX_BUFFERED` 1 GiB (a class
+  of ~30 photo-heavy chats is ~600 MB), a declared length reserved whole when its read starts, a chunked body counted as
+  it comes, a 503 `lol_busy_reading` with `Retry-After: 5` past it, the bytes given back when the body is sent on or the
+  request ends. Its test (a held read makes a second wait; it passes once the first is sent; an upload cut short and a
+  refused one give theirs back; two declared at once cannot both be begun; a chunked one refused past the ceiling) fails
+  on the gate before it; **the farm 359 on both Nodes**. A first version counted only bytes arrived, and the test hung on
+  two declared uploads: the reservation fixed it.
 
 ---
 
