@@ -90,7 +90,8 @@ service ([Ollama‑OCR](https://github.com/imanoop7/Ollama-OCR) for images + sca
 [details below](#document-ocr-optional)); **document search** on the farm (EmbeddingGemma 2, on by default with an
 NVIDIA GPU: documents searched in any language, the vectors kept on the laptop); **assistant tools** — in Open WebUI,
 the **LlmOnLan Computer** tool builds and runs the Computer's graphs, reads and (once you allow it) switches your
-[Home Assistant](docs/HOME_ASSISTANT.md), and writes prompts for ComfyQ's workflows; a local
+[Home Assistant](docs/HOME_ASSISTANT.md), and writes prompts for ComfyQ's workflows; with the farm's ComfyQ plugin, the
+**ComfyQ** tool books pictures, videos and sounds on the network's ComfyQ machines (in their queue, never ahead); a local
 **[Blender](#assistant-tools--control-blender-optional)** over MCP (opt‑in per client); **multi‑box load
 balancing** (least‑loaded selection, `--coordinator` aggregation, `lol fleet`).
 

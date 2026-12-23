@@ -298,6 +298,14 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   on, messages go to ComfyQ, not to the chat's model. The job waits its turn in ComfyQ's queue, never ahead of anyone's: LOL Vibe says how many are
   ahead, then the result comes back into the chat. The prompt, the attached pictures and the name *LlmOnLan* go to
   that machine, which keeps them with the result ([privacy](context/privacy.md)).
+- **ComfyQ in Open WebUI** (from the next client release, on a farm whose **ComfyQ** plugin is on): turn on the
+  **ComfyQ** tool for a chat (**Integrations ▸ Tools**, under the message box; only that one: the *LlmOnLan Computer*
+  tool's ComfyQ tools only write prompts). Ask what ComfyQ can make, then for one of its models with your scene: the
+  model reads that model's guide, writes the prompt and, when you ask, books a real job, telling you its place in the
+  queue. It then waits for the result, 4 minutes at a time, and asks again while the job waits or runs. A picture or a
+  sound appears in the chat; a video comes as a link that opens in your browser from this computer (kept in the data
+  folder's `comfyq-results`). A picture you attach in Open WebUI is not sent to ComfyQ (Open WebUI gives a tool only
+  what the model writes): for a first frame, use LOL Vibe's **Generate**.
 - **Home Assistant** — Preferences (⚙) ▸ **Home Assistant**: type the address, paste a long-lived token, then
   **Link**. With the **LlmOnLan Computer** tool on, a chat can then read your home. Commands are a dry run until
   you click **Allow commands…**, which lists the devices and lasts until the app closes. **Leave web search off in
