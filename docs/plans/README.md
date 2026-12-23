@@ -1118,8 +1118,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   receive it: an MCP tool gets only the model's arguments. Open WebUI 0.14.3's own image editing can, configured by env
   alone: with its *Image* switch on, the model passes the attached file's address to Open WebUI's `generate_image`,
   and Open WebUI posts the picture to an OpenAI-style `/images/edits`. That endpoint would be ours, on the client's loopback
-  listener, booking the edit through the farm's ComfyQ relay. **Needs:** the owner's yes and its privacy.md line, then
-  step 0 (a spike: does Qwen4 pass the address on its own).
+  listener, booking the edit through the farm's ComfyQ relay. **Step 0 passed** (13:28, a stand-in endpoint, the real 0.14.3 and the live farm's Qwen4): the attached picture
+  arrived byte for byte, and a second edit used the first result. **Needs:** the owner's yes and its privacy.md line.
 - **The ComfyQ tool's picture, shown once** (2026-12-23): Open WebUI shows a tool's image in a *View Result* block, or
   folds it into a collapsed *Explored* group, depending on whether the model wrote a sentence between its calls; with the
   Markdown line added the same day, a picture shows twice in the first case. Dropping the image item shows it once but

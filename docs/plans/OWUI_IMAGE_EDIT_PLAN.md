@@ -1,6 +1,6 @@
 # OWUI_IMAGE_EDIT_PLAN: a picture attached in an Open WebUI chat, edited by ComfyQ
 
-**Status: proposed, 2026-12-23, waiting for the owner's yes, and for the privacy.md line below.** The owner asked at
+**Status: proposed, 2026-12-23, waiting for the owner's yes, and for the privacy.md line below. Step 0, the spike, passed the same day (below).** The owner asked at
 13:18: *"We want the image in the chat to be usable for edits"*. That was after Open WebUI's *ComfyQ* tool told them
 *"pictures attached in this chat cannot be sent to ComfyQ from here"* about FLUX.3 Klein edit. Size **M**: one endpoint
 in the client, ten env values, the tool's text, a check script, the help.
@@ -93,6 +93,26 @@ image editing, and it already does the part we cannot.
 
 If the model does not pass the address, the plan stops there and says so.
 
+**Step 0 done, 2026-12-23 13:28: PASSED** (`docs/spike/runs/owui_image_edit_spike.js`). The setup: Open WebUI 0.14.3
+with only the five edit variables set, and the live farm's Qwen4 MXFP8 on Basalt, as one person. The stand-in endpoint
+logs what arrives and answers a recoloured picture.
+- **Turn 1:** *"Make the sky in this picture orange…"*, with a picture attached the way the page attaches one (uploaded,
+  then named in the message's `files`). The model called `generate_image`. Open WebUI posted
+  `multipart/form-data` to `/v1/images/edits`:
+  - our key;
+  - `model=comfyq-edit`;
+  - the model's own prompt;
+  - `response_format=b64_json`;
+  - **the attached picture in `image[]`, byte for byte**.
+
+  The answer came back carrying the result as Open WebUI's own image file.
+- **Turn 2:** *"Now make the grass yellow too"*. The model passed **the first result's address**
+  (`/api/v1/files/<id>/content`) in `image_urls`, and that picture reached the endpoint. A chain of edits works with
+  nothing added.
+- **Seen:** each turn took 2 s with the stand-in. The model's edit prompt named things the picture does not have
+  (*"the mountains, buildings, roads"*): it writes a generic *keep everything else*. The real edit model receives that
+  text.
+
 ## The privacy.md line (needs the owner's yes)
 
 The ComfyQ line now covers *"pictures you attach in LOL Vibe"* and the Open WebUI tool's text prompts. Proposed
@@ -120,6 +140,7 @@ addition:
 
 ## Not checked
 
-- Whether Qwen4 passes the file's address on its own (step 0).
+- A real ComfyQ edit (FLUX.3 Klein edit), its time in the queue, and how Open WebUI waits for it (0.14.3 sets no limit).
+- Other models than Qwen4 (Mistral 5 Nano, Glimmer) choosing `generate_image`.
 - 0.14.0, the released client's Open WebUI. The release this would ship in carries 0.14.3.
 - How Open WebUI shows a refused edit (an error from our endpoint).

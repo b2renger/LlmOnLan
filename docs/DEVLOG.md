@@ -9,6 +9,52 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (13:03–13:40) — By day: the daily open-weights check (**Basalt v0.11.0**); **v0.11.0 tested on spark-59f9**, the owner's yes; **OWUI_IMAGE_EDIT_PLAN**, the owner's ask: a chat's picture usable for edits
+
+- **The daily check** (TOOL_UPDATES_2026-12-23, `84adb5be`). Basalt v0.11.0 came out at 04:11 UTC; the farm pins
+  v0.10.0. vLLM still has no release that serves Qwen4, and #71879 now has merge conflicts. RadixArk's GLM-5.4 takes
+  pictures but has 754B parameters, so it is not a candidate.
+- **The owner, 13:11:** *"yes, test Basalt v0.11.0 on spark-59f9"* (DECISIONS). The panel cannot do it, because *Update
+  Basalt* fetches only the pinned release, so it was installed by hand, step for step as `ensureRelease` does.
+  - `release.json` checked with the farm's own `verifyMinisign` and `PUBLIC_KEY`: valid. The linux-arm64 archive,
+    108,422,552 bytes, has the manifest's sha256. GB10 driver 580.196 against `min_driver` 580.
+  - Unpacked beside v0.10.0 in the farm's `.basalt`. The `.venv` comes from the Farm app's own Python 3.12.14, as
+    v0.10.0's did. My first one used the system's 3.12.3; it was rebuilt.
+  - v0.11.0's pins differ from v0.10.0's only in pillow, 12.3.0 → 13.0.0. The farm's import check passes.
+  - Every flag `basaltArgs` passes is in v0.11.0's `serve --help` as in v0.10.0's. The only new option is
+    `--vision-cache-mib`.
+  - Scripts in the session's scratch: `basalt0110-install.sh`, `basalt-switch.sh`. The switch acts only at 0 clients
+    and 0 seats. It copies config, settings and log, sends SIGTERM to the Farm app (Basalt and OCR stopped, *Farm
+    stopped* in 5 s), changes only `external.basalt.root` in a staged copy moved in, checks that nothing else changed,
+    and starts the same AppImage under a new unit.
+  - On v0.11.0 at 13:17:47 (`lol-farm-app-0070-b0110`): Basalt served in 20 s, and `pgrep` showed
+    `basalt-v0.11.0-linux-arm64`.
+  - **The class bench first** (RESULTS, the same script and order as the morning's v0.10.0 run): 16 people pass once
+    under way and 8 from a cold start, as on v0.10.0. 8 cold first words come 0.5 s sooner; the rest is within a
+    run's spread.
+  - After the bench, an inline picture gave *Red blue* and a tool call gave `get_weather {"city":"Lyon"}`. The first
+    picture try was refused 429: the bench's 16 addresses held every seat, so the requests went out as bench person 1.
+- **Found:** the panel would offer a downgrade on a farm whose Basalt is newer than its pin. Its state read
+  `{version: 0.11.0, latest: 0.10.0}`, and `admin/index.html` shows *Update Basalt* whenever `version !== latest`.
+  Only a hand install meets it. Not fixed.
+- **My slip:** while reading spark-59f9's `lol.config.json` layout I printed its first lines, which hold the panel's
+  admin token, into this session's output. It was written nowhere and is in no file or commit. Told to the owner.
+- **The owner, 13:18:** Open WebUI's ComfyQ tool said FLUX.3 Klein edit *"cannot be used from here"*: *"We want the
+  image in the chat to be usable for edits"*. An MCP tool gets only the model's arguments, but Open WebUI 0.14.3's own
+  image editing carries the picture. This was checked in the pinned package, with file:line in
+  [OWUI_IMAGE_EDIT_PLAN](plans/OWUI_IMAGE_EDIT_PLAN.md):
+  - env only, rebuilt at every start because persistent config is off;
+  - the model is told the file's address (`<attached_files>`);
+  - Open WebUI's own `generate_image(image_urls)` posts the picture as multipart to an OpenAI-style `/images/edits`;
+  - it is offered when the chat's *Image* switch is on.
+
+  The plan is proposed, with its privacy.md line, and waits for the owner.
+- **Step 0, the spike** (`docs/spike/runs/owui_image_edit_spike.js`, 13:28; real 0.14.3, the live farm's Qwen4 MXFP8,
+  one person, a stand-in `/images/edits`, no ComfyQ job): **PASSED.** Turn 1: Qwen4 called `generate_image`, and the
+  attached picture reached the stand-in byte for byte (multipart `image[]`, our key, `model=comfyq-edit`). The result
+  came back as Open WebUI's own image file. Turn 2 (*"now make the grass yellow too"*): the model passed the first
+  result's `/api/v1/files/<id>/content` itself, and that picture reached the stand-in.
+
 ## 2026-12-23 (12:33–12:41) — By day: **the Unreal Editor switch**; the owner's field note (Qwen4 asked for an access token) answered in the listener's refusal; client test build `0.2.30+d1223d` installed
 
 **The owner, 12:33:** *"yes to both, keep both pictures, build the unreal switch"*, and a paste: in Open WebUI, with the
