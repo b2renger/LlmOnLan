@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (12:33–12:41) — By day: **the Unreal Editor switch**; the owner's field note (Qwen4 asked for an access token) answered in the listener's refusal; client test build `0.2.30+d1223d` installed
+
+**The owner, 12:33:** *"yes to both, keep both pictures, build the unreal switch"*, and a paste: in Open WebUI, with the
+ComfyQ tool off, Qwen4 searched the chats, called our listener at `127.0.0.1:41995` through Blender's code tool and
+asked for *"an access token"* (FIELD_NOTES, DECISIONS). 12:37: the owner is installing the newest Twinmotion and Unreal
+Engine on the PRO 6000.
+- **The refusal** (`mcp.ts`): a request without the key now gets, besides `unauthorized`, a sentence a model passes on
+  (LlmOnLan's own tool server, answering Open WebUI only; no token to ask the person for; the tool to switch on in the
+  chat, by name: ComfyQ, the LlmOnLan Computer, web search). `comfyq-tools` test: fails on the old refusal, passes after.
+- **Unreal** (`43c552f5`, UNREAL_MCP_PLAN approved with its privacy.md line): a third switch, port 8000,
+  `http://127.0.0.1:<port>/mcp`, *Test connection*; `index.ts` `setAppTools`/`syncAppTools` set Twinmotion's and Unreal's
+  entries together. `shell-main` 115/0; `owui_twinmotion_check.js <port> unreal` (the four meta-tools, the Origin
+  allow-list) and the Twinmotion run: PASSED on 0.14.0 and 0.14.3. `test:chat` 2,114/0/1, lint clean.
+- **`0.2.30+d1223d`** (120,624,986 bytes, sha256 `f31a5af0…95b3`, 376 files equal the checkout), installed on the PRO 6000
+  (quit through its dialog, `/S`, started through Explorer). At 12:40 `C:\Program Files\Epic Games` held only `UE_5.7`
+  (Twinmotion 2026.1's folder gone: the owner's update under way): the real tests wait for the installs.
+
 ## 2026-12-23 (12:04–12:24) — By day: **the Twinmotion switch built** (client test build `0.2.30+d1223c`); a real Flux picture back in Open WebUI's answer (twice, once); **the owner's ComfyQ MCP in a real Open WebUI**: no picture shown; UNREAL_MCP_PLAN
 
 **The owner, 12:04:** *"yes to both, build the twinmotion tool, build a plan for unreal mcp aswell"*; 12:11: *"I pulled
