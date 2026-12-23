@@ -78,6 +78,17 @@ commit so the history records that a feature was tested + documented before it w
   the model chip's one document listener (`ui/model-chip.mjs`, anonymous) can arrive between any two closes; the check
   now counts the panel's own two by name (`onDownMore`, `onDownFiles`): passed alone twice (once on that *0, 0, 1*);
   with the panel's two `removeEventListener` lines taken out it fails (*"2, 4, 6"* while open), the file restored from git.
+- **The client's chat suite** (`npm run test:chat`, 02:58–03:01): **2,109 passed, 0 failed, 1 skipped**, its lint 0
+  violations in 306 files.
+- **The Farm app test build `0.0.68+n44`** (02:59; `npm run build && npx electron-builder --win --publish never
+  -c.extraMetadata.version=0.0.68+n44`): `farm-app/dist/LlmOnLan-Farm-Setup-0.0.68+n44.exe`, 114,351,580 bytes, sha256
+  `5d764202e25f22a5…`, file version `0.0.68+n44`. `git diff farm-v0.0.68 HEAD -- farm farm-app`: the gate, its test and
+  the README only. Inside: its 105 farm files (dependencies aside) equal the checkout's by sha256; no config, venv,
+  runtime or key file. **Started from those files** (a scratch copy, its venv, readers and models by junction; farm B,
+  external on farm A's vLLM, beacon off) and **the client's release check `--hostile` through it passed** (03:02–03:04,
+  the packed `0.2.30+d1222b`, Open WebUI 0.14.3: farm B chosen while Open WebUI started, its chat and PDF, LOL Vibe, the
+  agent and its fence, the Computer, A5, B2 5.4 s, the kill about 0.5 s lost, the repair). HUMAN_TESTS T14 part E
+  written for it (5 minutes: install, a photo in Open WebUI, a picture in LOL Vibe); `status.md` names both test builds.
 
 ---
 

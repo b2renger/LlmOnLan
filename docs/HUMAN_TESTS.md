@@ -7,7 +7,7 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.68** (2026-12-22, the fix of review n° 41's H1,
-after T14 part D). **Under test:** the client test build 0.2.30+d1222b (T13 part C, with Generate and the ComfyQ tool in Open WebUI). Write what
+after T14 part D). **Under test:** the client test build 0.2.30+d1222b (T13 part C, with Generate and the ComfyQ tool in Open WebUI), and the Farm app test build 0.0.68+n44 (T14 part E). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -25,7 +25,7 @@ web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · 
 names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
 did not load. T11's last line holds now.
 
-### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n42, the farm-only release (10 min)
+### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n42, the farm-only release (10 min); part E, the test build 0.0.68+n44, the gate that fetches nothing (5 min)
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.
@@ -125,6 +125,26 @@ panel against the real network (DEVLOG 2026-12-22). Nothing in steps 1–4 touch
 **Part D passed** (the owner, 2026-12-22 09:33: *"T14 part D is a pass"*). **farm-v0.0.68 tagged 09:51** from `main`
 with the fix: the farm's suite 357 on both Nodes, and the client's release check passed with farm-v0.0.68's own
 packed files as the second farm (DEVLOG 2026-12-22). Your Farm app offers the update: accepting it restarts your farm.
+
+**Part E, the test build 0.0.68+n44: farm-v0.0.68 and the gate that fetches nothing (5 min, this computer, a quiet
+hour).** Your yes of 2026-12-22 09:33 (question 3): the farm refuses a picture or a file named by a web address, for
+every engine, in the farm release after farm-v0.0.68. `farm-app\dist\LlmOnLan-Farm-Setup-0.0.68+n44.exe` (built
+2026-12-23 02:59 from `main`, 114,351,580 bytes, sha256 `5d764202e25f22a58455c948b3f71b8df97041307685532c43ae031fb92b5e08`;
+unsigned: *More info ▸ Run anyway*; it installs over 0.0.67+n42, your farm now, or over 0.0.68, and the release over
+it). It is farm-v0.0.68 (the ComfyQ address field, off by default) **plus one change**: the farm's gate reads each
+request before an engine does and answers *"This farm does not fetch pictures, sounds, videos or files from an
+address"* to one that names a picture by its address (llama.cpp fetched them; Basalt and vLLM already refused).
+Open WebUI, LlmOnLan and the Computer send pictures inside the request, so nothing you do changes. **Checked**
+(DEVLOG 2026-12-23): the farm's suite 358 on both Nodes (the gate's test fails without it); its 105 farm files equal
+the checkout; started from those files, the client's release check through it passed (Open WebUI's chat and PDF, LOL
+Vibe, the agent, the Computer); Open WebUI 0.14.0 and 0.14.3 send every picture inside the request (the ComfyQ tool's,
+and one you attach); a Stop still reaches the engine; a picture inline was described by Qwen3.6 through the gate.
+1. Install it; the window says *v0.0.68+n44*; the farm comes back on Basalt with Qwen4, 48 people at once.
+2. In Open WebUI, attach a photo and ask what it shows: it answers about the photo.
+3. In LOL Vibe, paste a picture and ask the same: it answers.
+*Expect:* the three. Then say go, and the session tags farm-v0.0.69 (the laptops' client is not touched). A step that
+fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.68.exe` from the release page.
+- [ ] Done · Found:
 
 **Earlier on this test:**
 - **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,

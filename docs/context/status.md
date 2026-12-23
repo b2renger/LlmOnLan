@@ -69,9 +69,14 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (nights n° 39 to n° 41), in the test builds 0.2.30+n41 and 0.0.67+n41** (built
-2026-12-21 03:26 from `8525a001`, in place of 0.2.30+n39.2 and 0.0.67+n40; HUMAN_TESTS T13 part C and T14 part D;
-DEVLOG 2026-12-19 and 2026-12-21):
+**On `main`, not released yet (nights n° 39 to n° 44), in the test builds 0.2.30+d1222b** (the client, built
+2026-12-22 17:05, HUMAN_TESTS T13 part C; in place of 0.2.30+n41 and +d1222) **and 0.0.68+n44** (the Farm app, built
+2026-12-23 02:59, T14 part E: farm-v0.0.68 and the gate below; DEVLOG 2026-12-19 to 2026-12-23):
+- **2026-12-22 and 23:** the client's **ComfyQ tool in Open WebUI** (COMFYQ_PLAN step 4) and LOL Vibe's Generate
+  sending a model's required settings with their defaults; the farm's **seat gate refusing a picture, a sound, a video
+  or a file named by an address**, for every engine (review M5's remainder). Both test builds passed the client's
+  release check with a hostile environment (0.14.0 and 0.14.3 for the client; 0.14.3 through the Farm app build's own
+  farm files).
 - **The review of 2026-12-21's fixes** ([SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md)).
   Client: a sketch's syntax error is found from the end of the sketch, so a call written over several lines above
   it is not blamed; Open WebUI starts without seven names of the person's environment (`sidecar.ts` `inheritedEnv`:
