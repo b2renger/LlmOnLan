@@ -1,0 +1,58 @@
+# Tool updates, 2026-12-23 (night n° 44)
+
+The Qwen4 watch, Nemotron 4 and HyperFlare (the `lol-session` skill), looked at 02:06–02:30 local (01:06–01:30 UTC)
+against [yesterday's daily check](TOOL_UPDATES_2026-12-22.md) (13:03 local, 12:03 UTC). Sources: `gh api` on each
+repository's releases, tags and merged pulls, PyPI's JSON, Hugging Face's API and files, and HyperFlare's own
+`flare inspect` on NVIDIA's prepared core (offline, no GPU). The full daily check is the 12:33 job's.
+
+## What changed for us
+
+**No engine release we serve changed.** vLLM v0.35.0 (tags `v0.36.0rc1`, `rc0`; PyPI 0.35.0); SGLang v1.0.1 (as
+yesterday); Ollama v0.40.25; Basalt v0.10.0; llama.cpp b13638 (our pin b13368). **vLLM #71879** (Qwen4's own
+tokenizer, the one that would end `--trust-remote-code`): open, untouched since 2026-12-13. Recipe
+`recipes/models/Qwen/Qwen4-35B-A3B.yaml`: last commit `0e10d767` (2026-12-17), unchanged.
+
+- **vLLM, merged since 12:03 UTC yesterday:** 5 pulls (two pages of `pulls?state=closed&sort=updated`, kept by
+  `merged_at`). One names a model we watch: **#73932** *"[Perf][MoE] Group Nemotron Shortcut BF16 routes for both
+  GEMMs"* (12:06 UTC), a speed change for a Nemotron MoE. None names Qwen4, SM12x or Blackwell.
+- **The watched organisations' newest uploads** (sorted by creation): unsloth, RadixArk, Qwen, mistralai,
+  deepseek-ai: none since yesterday's check. **nvidia: `NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF`** (2026-12-22 16:14 UTC;
+  its BF16 and NVFP4 repositories, 2026-12-20): **blind** (`config.json`: `Dory2ForCausalLM`, no vision part; no
+  processor file among its files). Not a candidate (the owner, 2026-12-18).
+- **Nemotron 4: no weights.** nvidia's newest uploads are Dory 2.0, Cascade 3 (blind) and Qwen4 FP4-Local.
+- **HyperFlare v0.7.9** (2026-12-22 16:08 UTC; v0.7.8 was the newest when the owner said yes): *"unlock native
+  video_url input with NVDEC for Qwen VL cores"* (#1316), a built-in coding agent *Flare Code* (#1294), a declared
+  reasoning-effort vocabulary (#1336), idle sleep for picture-making cores (#1314), and fixes. The Windows x64 zip
+  (56,704,839 bytes) was downloaded into the session's scratch folder and checked against the release's digest
+  (`sha256:635d8179…`, equal).
+
+## NVIDIA's prepared Qwen4 core: how many people at once (read, not run)
+
+The owner's yes of 2026-12-22 (question 4): the core and HyperFlare downloaded on the PRO 6000, its many-people mode
+first. `flare inspect <core> --deployment <id> --graphs --unverified` reads a deployment's metadata offline (no
+weights, no CUDA). The branch `gb202` of `nvidia/Qwen4-35B-A3B-FP4-Local` holds four deployments; the two for one GPU:
+
+| Deployment | How it runs | People at once | Window | Prefill chunk | Drafting |
+|---|---|---|---|---|---|
+| `gb202-tp1` | resident (everything on the card) | **32** | 1,048,576 | 4,096 | DFlash2, 7 tokens |
+| `gb202-tp1-pool` | experts offloaded to host memory (15 GiB pool) | **4** | 1,048,576 | 4,096 | DFlash2, 7 tokens |
+
+- `gb202-tp1` was built with `ignition export … --max-concurrency 32 --image-concurrency 4 …` (its own
+  *Reproduction* line); its graphs are captured for 1, 2, 4, 6, 8, 16 and 32 requests. A load-time
+  `--max-concurrency` can only lower what was prepared (`docs/cli-design.md`). So **NVIDIA's core for an RTX PRO 6000
+  is built for a class of 32**: the yardstick of 30 is inside it, not a rebuild.
+- **But HyperFlare does not stand behind many people at once on Windows** (`docs/windows.md`, v0.7.9): *"Not
+  qualified on Windows: … concurrent Qwen3.8-27B generation (requests can emit EOS early and
+  `tests/server/test_scheduler.py` does not pass in full)"*. A fair measure of its many-people mode is on Linux: in
+  WSL on this computer (as Basalt and vLLM run), or on a Spark with the `gb10` core.
+- **Not run tonight:** the live farm served Basalt (Qwen4 MXFP8, about 51 GB of the card, 1 client); a 32-person run
+  beside it is a load test while the farm serves (night n° 41's lesson) and would share the card (the class's speed
+  halves with two engines on one card, 2026-12-20). Its place: a window with the live farm stopped (the owner's
+  word), in WSL. The download (about 35 GB: the shared weights, `tp1` and both one-GPU deployments) is in the
+  session's scratch folder, `d1223/hyperflare/core`.
+
+## Not checked
+
+- Unsloth's model guides and Ollama's `qwen4` tags (the 12:33 job).
+- Whether `flare run` loads this core on this computer at all, and what one person gets: nothing was run.
+- HyperFlare's licence for the prepared cores (the code and the checkpoint are Apache 2.0).
