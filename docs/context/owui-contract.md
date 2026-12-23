@@ -149,7 +149,8 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
     `…/images/generations`. It reads back `data[].b64_json`.
   - The listener answers through the farm's ComfyQ relay (`comfyqImages.ts`): one job per request, the open model of
     the right kind.
-  - 0.14.0 waits 300 s at most, so a job not done in 280 s is cancelled. 0.14.3 sets no limit.
+  - 0.14.0 waits 300 s at most, so there a job not done in 280 s is cancelled. 0.14.3 sets no limit, so there the answer
+    follows ComfyQ's queue, up to 30 minutes (`imagesWaitMs`, from the installed sidecar's version).
 
   Run on 0.14.0 and 0.14.3 by `docs/spike/runs/owui_image_edit_check.js`, which uses our env, our listener and a
   stand-in relay (`LOL_IMG_REAL=1` books real jobs). **Re-run on every pin bump.** No new call into Open WebUI: it calls

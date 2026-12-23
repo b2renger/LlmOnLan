@@ -31,7 +31,7 @@ import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COM
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
-import { makeComfyqImages, IMAGES_PATH } from './comfyqImages';
+import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
 import {
@@ -1480,7 +1480,7 @@ app.whenReady().then(async () => {
             webSearch: (query, count) => searchAndRead(query, count, { searxngUrl: currentSearxng }),
             comfyq,
             // Open WebUI's own Image switch (OWUI_IMAGE_EDIT_PLAN): its picture making and editing, through the same farm.
-            images: makeComfyqImages({ farm: activeSelf }),
+            images: makeComfyqImages({ farm: activeSelf, waitMs: () => imagesWaitMs(bundledOwuiVersion()) }),
         });
         if (srv) {
             computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token, comfyqUrl: `http://127.0.0.1:${MCP_PORT}${COMFYQ_MCP_PATH}`, imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}` };

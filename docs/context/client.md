@@ -89,7 +89,10 @@
   - With *Image* on, the model calls Open WebUI's `generate_image`. Open WebUI posts the picture there.
   - The listener uploads it through the farm's relay, books the open `image-edit` model (a free machine first, then the
     quickest), follows the job and hands the pictures back. The same goes for a picture from text, on a `t2i` model.
-  - A job not done in 280 s, or one whose request Open WebUI dropped, is cancelled. It is only ever our own job.
+  - How long a job may take follows the Open WebUI installed (`imagesWaitMs`): on 0.14.0, which waits 300 s, a job not
+    done in 280 s is cancelled; on 0.14.3 and later, which set no limit, the answer follows ComfyQ's queue for up to 30
+    minutes (the owner, 2026-12-23 15:20). A job whose request Open WebUI dropped is cancelled. It is only ever our own
+    job. An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
   - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
   - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field
     and turned its sky orange in 145 s; Krea 2 Turbo made a picture from text in 42 s.

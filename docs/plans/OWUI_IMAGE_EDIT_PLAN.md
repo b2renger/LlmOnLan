@@ -145,7 +145,8 @@ addition:
 Open WebUI 0.14.0 waits 300 s at most for an image, so the endpoint cancels a job not done in 280 s. ComfyQ's edit model
 takes about 70 s, so a class of 30 sending edits at once to one edit machine would queue past that: most jobs would be
 cancelled and those people told to try again. 0.14.3 sets no limit, so once the client ships 0.14.3, the wait can follow
-the queue (the client knows its sidecar's version). Not built: a question for the owner when a class uses it.
+the queue (the client knows its sidecar's version). **Built 2026-12-23 (the owner, 15:20: yes):** on 0.14.3 and later the
+answer follows the queue for up to 30 minutes (`imagesWaitMs`); 0.14.0 keeps the 280 s.
 
 ## Not checked
 

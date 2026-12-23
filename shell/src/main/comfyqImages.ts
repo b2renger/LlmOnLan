@@ -12,8 +12,11 @@
 //   - One request is one ComfyQ job through the ACTIVE farm's relay, as LOL Vibe's Generate books one: the pictures up,
 //     a booking under ComfyQ's one name for us (`LlmOnLan`, no priority), the job followed, its pictures handed back. The
 //     model: the open one of the right kind ('image-edit', 't2i'), a free machine first, then the quickest.
-//   - 0.14.0 waits 300 s at most for the answer (AIOHTTP_CLIENT_TIMEOUT; 0.14.3 sets none): a job not done in 280 s is
-//     cancelled and said so, and so is a job whose request Open WebUI dropped. Only our own job is ever cancelled.
+//   - How long a job may take follows the Open WebUI installed (imagesWaitMs): 0.14.0 waits 300 s at most for the answer
+//     (AIOHTTP_CLIENT_TIMEOUT), so there a job not done in 280 s is cancelled and said so; 0.14.3 sets no limit, so there
+//     the answer follows ComfyQ's queue (the owner, 2026-12-23 15:20), up to 30 minutes. A job whose request Open WebUI
+//     dropped is cancelled too. Only our own job is ever cancelled. ponytail: 30 minutes, a class of 30 edits on one
+//     machine at about 70 s each; longer if a class needs it.
 //     ponytail: `size` and `n` are left to the model's own settings; mapped to its width and height if people ask.
 
 import { paramsFor, stateLine } from './comfyqTools';
@@ -21,7 +24,8 @@ import { paramsFor, stateLine } from './comfyqTools';
 export const IMAGES_PATH = '/images/v1';
 export const EDIT_MODEL = 'comfyq-edit';
 export const PICTURE_MODEL = 'comfyq-picture';
-const WAIT_MS = 280_000;
+const WAIT_MS = 280_000;            // under 0.14.0's 300 s
+const QUEUE_WAIT_MS = 30 * 60_000;  // 0.14.3 and later: no limit of their own
 const POLL_MS = 2000;
 const MAX_PICTURES = 4;
 const PICTURE_MAX = 30 * 1048576;   // the farm's relay takes 30 MB a picture
@@ -36,6 +40,17 @@ export interface ImagesDeps {
     sleep?: (ms: number) => Promise<void>;
     now?: () => number;
     random?: () => number;
+    /** How long a job may wait and run before it is cancelled (imagesWaitMs of the Open WebUI installed). */
+    waitMs?: () => number;
+}
+
+/** PURE: how long a picture job may take, for the Open WebUI installed: 0.14.3 and later set no limit of their own, so the
+ *  answer follows ComfyQ's queue; older ones (0.14.0: 300 s) get 280 s. An unknown version gets the shorter. */
+export function imagesWaitMs(owuiVersion: string | null): number {
+    const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(owuiVersion || ''));
+    if (!m) return WAIT_MS;
+    const [a, b, c] = m.slice(1).map(Number);
+    return a > 0 || b > 14 || (b === 14 && c >= 3) ? QUEUE_WAIT_MS : WAIT_MS;
 }
 
 const cut = (s: unknown, n: number) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
@@ -127,14 +142,15 @@ export function makeComfyqImages(deps: ImagesDeps) {
         console.log(`[images] ${op}: ComfyQ job ${job} on ${pick.name}, ${pick.model}${req.pictures.length ? `, ${req.pictures.length} picture(s)` : ''}`);   // never the prompt
         const cancel = () => call(`${farm.self}/lol/comfyq/cancel`, farm.key, { body: { machine: pick.machine, job } });
         const started = now(); let s: any = null;
+        const waitMs = deps.waitMs ? deps.waitMs() : WAIT_MS;
         while (true) {
             if (gone()) { await cancel(); return fail(499, 'Open WebUI stopped waiting: the job was taken out of ComfyQ\'s queue.'); }
             const r = await call(`${farm.self}/lol/comfyq/job?${q({ machine: pick.machine, job })}`, farm.key);
             s = r.status === 200 ? r.json : { error: why(r) };
             if (!s || !s.status || ['completed', 'failed', 'cancelled', 'unknown'].includes(s.status)) break;
-            if (now() - started >= WAIT_MS) {
+            if (now() - started >= waitMs) {
                 await cancel();
-                return fail(504, `${stateLine(s, now())} ComfyQ did not finish within ${Math.floor(WAIT_MS / 60000)} minutes, so the job was taken out of its queue: try again in a few minutes.`);
+                return fail(504, `${stateLine(s, now())} ComfyQ did not finish within ${Math.floor(waitMs / 60000)} minutes, so the job was taken out of its queue: try again in a few minutes.`);
             }
             await sleep(POLL_MS);
         }

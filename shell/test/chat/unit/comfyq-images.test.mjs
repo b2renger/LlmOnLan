@@ -113,6 +113,12 @@ export default async (test) => {
     assert.match(late.json.error.message, /^Waiting in ComfyQ's queue: 3 job\(s\) ahead\. ComfyQ did not finish within 4 minutes, so the job was taken out of its queue: try again in a few minutes\.$/);
     assert.equal(asked.filter((x) => x.path === '/lol/comfyq/cancel').length, 1);
 
+    // The owner, 2026-12-23 15:20: on Open WebUI 0.14.3 and later (no limit of their own) the answer follows ComfyQ's queue.
+    assert.deepEqual(['0.14.0', '0.13.3', '0.14.3', '0.15.0', '1.0.0', null, 'dev'].map(I.imagesWaitMs), [280_000, 280_000, 1_800_000, 1_800_000, 1_800_000, 280_000, 280_000]);
+    asked = []; t = 0;
+    const queued = [...Array(8).fill({ status: 'scheduled', ahead: 3 }), DONE];
+    const follows = await I.makeComfyqImages({ farm: FARM, fetch: relay(asked, queued), sleep: async () => { t += 60_000; }, now: () => t, waitMs: () => I.imagesWaitMs('0.14.3') }).handle('edits', m.body, m.type);
+    assert.deepEqual([follows.status, asked.filter((x) => x.path === '/lol/comfyq/cancel').length], [200, 0], 'eight minutes in the queue, then done: not cancelled on 0.14.3');
     const failed = await I.makeComfyqImages({ farm: FARM, fetch: relay([], [{ status: 'failed', error: 'out of memory' }]), sleep: async () => {} }).handle('edits', m.body, m.type);
     assert.deepEqual([failed.status, failed.json.error.message], [502, 'Flux edit on AN-A6000: It failed: out of memory.']);
     assert.deepEqual((await I.makeComfyqImages({ farm: () => null }).handle('edits', m.body, m.type)).json, { error: { message: 'No farm is connected, so ComfyQ cannot be reached.', type: 'comfyq' } });

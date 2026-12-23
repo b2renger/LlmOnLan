@@ -263,7 +263,7 @@ export default (test) => {
     assert.equal((index.match(/contextPerSlot: currentCtxPerSlot, comfyq: currentComfyq/g) || []).length, 4, 'each sidecar.start');
     assert.ok(index.includes('next.ctxPerSlot, next.embed, next.stt, next.comfyq)'), 'the repoint');
     assert.ok(index.includes('currentComfyq = next.comfyq;') && index.includes('currentComfyq = seed ? seed.comfyq : !!settings.lastFarmComfyq;'), 'a farm move and the cold boot');
-    assert.ok(/images: makeComfyqImages\(\{ farm: activeSelf \}\)/.test(index) && index.includes('imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}`'));
+    assert.ok(/images: makeComfyqImages\(\{ farm: activeSelf, waitMs: \(\) => imagesWaitMs\(bundledOwuiVersion\(\)\) \}\)/.test(index) && index.includes('imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}`'));
   });
 
   // UNREAL_MCP_PLAN (the owner, 2026-12-23 12:33): the Unreal Editor's own server (UE 5.9's plugin, 127.0.0.1:8000/mcp, no
