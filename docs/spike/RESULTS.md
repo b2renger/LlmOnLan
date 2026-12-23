@@ -3250,7 +3250,8 @@ in 44 s). A-B-A, the same script from this computer through the gate on 4000:
 - **The same card also held the owner's Twinmotion (its view rendering) and Unreal Editor** through all three sets (62
   GB in use with them, against about 49 GB for the farm alone this morning). The A-B-A bracketing holds, but under that
   load a 0.3 s gap says less: measure again with the editors closed and 0 clients before moving the pin.
-- **Put back on v0.10.0 at 15:27:57**; the farm pin stays v0.10.0 (asked).
+- **Put back on v0.10.0 at 15:27:57**; the farm pin stays v0.10.0 (asked). Files:
+  `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-class-*-20261223.json` (no reply text kept).
 
 **Again, the editors closed (16:58–17:03; the owner, 16:57: *"yes, I closed twinmotion and unreal, test Basalt now"*).**
 The card held 55.9 GB at 3 % use before it, the owner's client connected, no seat used. The same switch both ways, A-B-A,
@@ -3269,8 +3270,8 @@ four runs a set (16, then 32 three times):
 - On the DGX Spark (NVFP4, Linux, 16 seats) v0.11.0 was equal or better (above). This is Windows, MXFP8, 48 seats.
 - **The farm's pin stays v0.10.0** (DECISIONS 16:57: it moves only if v0.11.0 holds the class rule). The live farm is
   back on v0.10.0 (17:02:05); v0.11.0's folder stays beside it in `F:\LlmOnLan\basalt`.
-- Files: `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-noeditors-class-*-20261223.json`. Files:
-  `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-class-*-20261223.json` (no reply text kept).
+- Files: `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-noeditors-class-*-20261223.json` (no reply
+  text kept).
 
 # Mistral 5 Nano, the Hub's Basalt pack, switched to from the panel (RTX PRO 6000, 2026-12-21 14:11–14:17, by day)
 
