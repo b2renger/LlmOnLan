@@ -45,6 +45,16 @@ export default async (test) => {
     assert.match(T.paramsFor(GUIDE, '  ', null).error, /needs a prompt/);
     const edit = { ...GUIDE, machineKey: MACHINE, inputs: [...GUIDE.inputs, { key: 'clip', type: 'video', label: 'Clip', required: true, default: null }] };
     assert.match(T.paramsFor(edit, 'x', null).error, /needs a video, which cannot be sent from Open WebUI: use it from LOL Vibe's Generate or from ComfyQ's own page \(http:\/\/10\.10\.17\.47:3000\)/);
+    // OWUI_IMAGE_EDIT_PLAN (2026-12-23): a model that needs a picture points to Open WebUI's own Image switch; with the
+    // pictures the images endpoint uploaded, they fill its picture inputs, the required ones first (LOL Vibe's order).
+    const editImg = { ...GUIDE, machineKey: MACHINE, inputs: [{ key: 'ref', type: 'image', label: 'Reference', required: false }, { key: 'src', type: 'image', label: 'Picture', required: true }, { key: 'p', type: 'textarea', label: 'Prompt', required: true }] };
+    assert.match(T.paramsFor(editImg, 'x', null).error, /^This model needs a picture\. A picture reaches ComfyQ from Open WebUI through its own Image switch, not through this tool: the person switches on Image in this chat/);
+    assert.deepEqual(T.paramsFor(editImg, ' orange sky ', null, () => 0, ['up/a.png']).params, { p: 'orange sky', src: 'up/a.png' });
+    assert.deepEqual(T.paramsFor(editImg, 'x', null, () => 0, ['up/a.png', 'up/b.png']).params, { p: 'x', src: 'up/a.png', ref: 'up/b.png' });
+    assert.match(T.paramsFor(editImg, 'x', null, () => 0, []).error, /needs 1 picture\(s\); 0 came/);
+    assert.equal(T.paramsFor(GUIDE, 'x', null, () => 0, ['up/a.png']).params.loadimage_image_136, 'up/a.png', 'an optional picture input takes it too');
+    assert.match(T.paramsFor({ inputs: [{ key: 'p', type: 'textarea', required: true }] }, 'x', null, () => 0, ['up/a.png']).error, /takes no picture/);
+    assert.match(T.INSTRUCTIONS, /This tool cannot receive a picture: to change a picture attached in this chat, or one made here, the person switches on Image in this chat/);
   });
 
   test('comfyq tools: a machine named as the model wrote it: its key, or its name (case, spaces) when one open machine has it', () => {

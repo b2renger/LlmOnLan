@@ -81,7 +81,22 @@
   job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends
   with the exact `machine` and `model` to give `generate`; the Computer tool's `comfyq_models` says it is ComfyQ's whole
   catalog for prompts written by hand, not what is open (with both tools on, Qwen4 answered *what can ComfyQ make?* from
-  it and tried to book a model no machine had). **Shift + drop, Add to project's code, or the
+  it and tried to book a model no machine had). **In Open WebUI, by its own *Image* switch** (OWUI_IMAGE_EDIT_PLAN,
+  approved 2026-12-23, `src/main/comfyqImages.ts`). It is how a picture attached in an Open WebUI chat reaches ComfyQ,
+  which the tool cannot receive:
+  - While the farm's ComfyQ plugin is switched on, Open WebUI's image engines point at the listener's
+    `/images/v1` (owui-contract).
+  - With *Image* on, the model calls Open WebUI's `generate_image`. Open WebUI posts the picture there.
+  - The listener uploads it through the farm's relay, books the open `image-edit` model (a free machine first, then the
+    quickest), follows the job and hands the pictures back. The same goes for a picture from text, on a `t2i` model.
+  - A job not done in 280 s, or one whose request Open WebUI dropped, is cancelled. It is only ever our own job.
+  - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
+  - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field
+    and turned its sky orange in 145 s; Krea 2 Turbo made a picture from text in 42 s.
+  - The model must see the picture to write the edit. A check that listed it only among the message's files, and not
+    as a picture part as the page sends it, got an invented landscape.
+
+  **Shift + drop, Add to project's code, or the
   chip's menu** put it in the project's `refs/` with the sentence naming it (`projects/handover.mjs`, PICTURE_TO_PAGE
   step 2, in v0.2.23, where every paste and drop went until 2026-12-08); an SVG goes to `refs/` in a project chat with or
   without Shift. `dragover` answers `copy` (Chromium starts an external drag at `copy`, Shift or not: a Shift-drag from

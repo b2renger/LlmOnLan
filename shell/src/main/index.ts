@@ -31,6 +31,7 @@ import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COM
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
+import { makeComfyqImages, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
 import {
@@ -62,7 +63,7 @@ let win: BrowserWindow | null = null;
 // The IDE's coding agent (studio.ts): made on first use; a window reload or a quit ends its turn and its runtime.
 let studioApi: Studio | null = null;
 /** The Computer's MCP server when this session holds its port — the coding agent's "Use the Computer". */
-let computerConn: { url: string; token: string; comfyqUrl?: string } | null = null;
+let computerConn: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null = null;
 // Tokens sealed by the OS with safeStorage's async API (Electron 45 deprecates the sync one, 46 removes it). On Windows
 // each reads what the other wrote, both ways, Electron 42 ↔ 45 in one data folder (2026-11-26, DEVLOG): a token kept
 // before still reads, and one kept now still reads after a way back to 42. Only after app 'ready'.
@@ -108,6 +109,7 @@ let currentExtract: { url: string; key: string } | null = null; // active farm's
 let currentEmbed: { url: string; key: string; contract: string } | null = null; // active farm's document search (→ OWUI embedding engine)
 let currentStt: { url: string; key: string; model: string } | null = null; // active farm's speech to text (→ OWUI AUDIO_STT_*)
 let currentCtxPerSlot: number | null = null; // active farm's per-slot context (→ whole-doc vs top-k RAG)
+let currentComfyq = false; // the active farm's ComfyQ plugin is on (→ Open WebUI's image engines, OWUI_IMAGE_EDIT_PLAN)
 let currentKey: string | null = null; // the password OWUI was launched with for the active farm (null = open farm)
 let activeFarmId: string | null = null;
 let booted = false; // true once the initial sidecar start has been kicked off
@@ -418,7 +420,7 @@ function currentContext(): FarmContext | null {
     if (currentEndpoint == null) return null;
     return {
         endpoint: currentEndpoint, key: currentKey, model: currentModel, searxng: currentSearxng,
-        tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, ctxPerSlot: currentCtxPerSlot,
+        tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, ctxPerSlot: currentCtxPerSlot, comfyq: currentComfyq,
     };
 }
 
@@ -450,12 +452,13 @@ function connectTo(chosen: DiscoveredFarm): void {
     currentEmbed = next.embed;
     currentStt = next.stt;
     currentCtxPerSlot = next.ctxPerSlot;
+    currentComfyq = next.comfyq;
     // A keyed farm connects with its stored password (farmKey); an open farm sends none. The
     // default model + SearXNG + TTS + OCR ride along so OWUI auto-selects the model
     // and gets web search + neural voice + document OCR, all with zero clicks.
     // No-OWUI build: record the endpoint only — repoint would (re)start the OWUI
     // sidecar, which this build must never run even where one is installed.
-    if (OWUI_ENABLED) sidecar.repoint(next.endpoint, next.key, next.model, next.searxng, next.tts, next.extract, next.ctxPerSlot, next.embed, next.stt);
+    if (OWUI_ENABLED) sidecar.repoint(next.endpoint, next.key, next.model, next.searxng, next.tts, next.extract, next.ctxPerSlot, next.embed, next.stt, next.comfyq);
     else sidecar.pointTo(next.endpoint);
 }
 
@@ -1058,7 +1061,7 @@ function registerIpc(): void {
         // first start's migrations breaks its database for good (plans/OWUI_START_PLAN.md).
         if (sidecar.isBooting()) return sidecar.getState();
         await sidecar.stop({ keepState: true });
-        await sidecar.start({ endpoint: currentEndpoint, dataDir: resolveDataDir(), apiKey: retryKey, defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot });
+        await sidecar.start({ endpoint: currentEndpoint, dataDir: resolveDataDir(), apiKey: retryKey, defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot, comfyq: currentComfyq });
         return sidecar.getState();
     };
     ipcMain.handle('restart-sidecar', restartSidecar);
@@ -1285,7 +1288,7 @@ function registerIpc(): void {
             const f = discovery?.getFarms().find((x) => x.id === activeFarmId) ?? null;
             const key = f ? farmKey(f as { id: string; requiresKey?: boolean }) : loadSettings().lastFarmKey;
             if (OWUI_ENABLED) {
-                await sidecar.start({ endpoint: currentEndpoint, dataDir: oldDir, apiKey: key, defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot });
+                await sidecar.start({ endpoint: currentEndpoint, dataDir: oldDir, apiKey: key, defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot, comfyq: currentComfyq });
             }
             return result;
         }
@@ -1346,6 +1349,7 @@ function registerIpc(): void {
         currentEmbed = seed ? seed.embed : null;
         currentStt = seed ? seed.stt : null;
         currentCtxPerSlot = seed ? seed.ctxPerSlot : null;
+        currentComfyq = seed ? seed.comfyq : false;
         // Same key logic as the cold boot — a keyed farm must come back
         // authenticated after the first-run download too.
         currentKey = seed ? seed.key : loadSettings().lastFarmKey;
@@ -1353,7 +1357,7 @@ function registerIpc(): void {
         sidecar.start({
             endpoint: initial, dataDir: resolveDataDir(),
             apiKey: currentKey,
-            defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot,
+            defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot, comfyq: currentComfyq,
         });
         return res;
     });
@@ -1460,13 +1464,14 @@ app.whenReady().then(async () => {
         // Open WebUI's web search (webSearch.ts), against the active farm's SearXNG.
         // ComfyQ in Open WebUI (COMFYQ_PLAN step 4): its own server on this listener, through the ACTIVE farm's relay; a
         // video it fetches is kept in the data folder (comfyq-results), the rest goes to Open WebUI as the tool's result.
+        const activeSelf = () => {
+            const f = discovery?.getFarms().find((x) => x.id === activeFarmId) ?? null;
+            if (!f || !f.httpPort || f._stale) return null;
+            const h = f._host.includes(':') ? `[${f._host}]` : f._host;
+            return { self: `http://${h}:${f.httpPort}`, key: farmKey(f) };
+        };
         const comfyq = makeComfyq({
-            farm: () => {
-                const f = discovery?.getFarms().find((x) => x.id === activeFarmId) ?? null;
-                if (!f || !f.httpPort || f._stale) return null;
-                const h = f._host.includes(':') ? `[${f._host}]` : f._host;
-                return { self: `http://${h}:${f.httpPort}`, key: farmKey(f) };
-            },
+            farm: activeSelf,
             resultsDir: () => path.join(resolveDataDir(), 'comfyq-results'),
             secret: token, base: `http://127.0.0.1:${MCP_PORT}`,
         });
@@ -1474,9 +1479,11 @@ app.whenReady().then(async () => {
             token, version: app.getVersion(), ...withComfyq(withHome(home, () => MCP_TOOLS, caller.call)),
             webSearch: (query, count) => searchAndRead(query, count, { searxngUrl: currentSearxng }),
             comfyq,
+            // Open WebUI's own Image switch (OWUI_IMAGE_EDIT_PLAN): its picture making and editing, through the same farm.
+            images: makeComfyqImages({ farm: activeSelf }),
         });
         if (srv) {
-            computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token, comfyqUrl: `http://127.0.0.1:${MCP_PORT}${COMFYQ_MCP_PATH}` };
+            computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token, comfyqUrl: `http://127.0.0.1:${MCP_PORT}${COMFYQ_MCP_PATH}`, imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}` };
             setComputerMcp(computerConn);
             console.log(`[mcp] the Computer's MCP server on http://127.0.0.1:${MCP_PORT}${MCP_PATH}`);
         } else console.warn(`[mcp] port ${MCP_PORT} is taken: the Computer's MCP server (and web search v2) is off this session`);
@@ -1552,6 +1559,7 @@ app.whenReady().then(async () => {
     currentEmbed = seed ? seed.embed : settings.lastFarmEmbed;
     currentStt = seed ? seed.stt : settings.lastFarmStt;
     currentCtxPerSlot = seed ? seed.ctxPerSlot : settings.lastFarmCtxPerSlot;
+    currentComfyq = seed ? seed.comfyq : !!settings.lastFarmComfyq;
     // The cold-boot seed rides with lastEndpoint: a keyed farm boots
     // authenticated instead of 401-looping until the first beacon.
     currentKey = seed ? seed.key : settings.lastFarmKey;
@@ -1577,7 +1585,7 @@ app.whenReady().then(async () => {
         sidecar.start({
             endpoint: initial, dataDir: resolveDataDir(),
             apiKey: currentKey,
-            defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot,
+            defaultModel: currentModel, searxngUrl: currentSearxng, tts: currentTts, extract: currentExtract, embed: currentEmbed, stt: currentStt, contextPerSlot: currentCtxPerSlot, comfyq: currentComfyq,
         });
     } else {
         sidecar.pointTo(initial);

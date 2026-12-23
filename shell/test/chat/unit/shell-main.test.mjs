@@ -15,7 +15,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SHELL = path.join(HERE, '..', '..', '..');
 const BUILD = path.join(SHELL, 'build', 'main');
 const SRC = path.join(SHELL, 'src', 'main');
-const MODULES = ['farmSelect', 'discovery', 'configBridge', 'sidecar', 'sidecarManager', 'clientData', 'dataMigration', 'store', 'io', 'mcp', 'serial', 'webSearch', 'comfyqPrompts',
+const MODULES = ['farmSelect', 'discovery', 'configBridge', 'sidecar', 'sidecarManager', 'clientData', 'dataMigration', 'store', 'io', 'mcp', 'serial', 'webSearch', 'comfyqPrompts', 'comfyqImages',
   // Loaded by other suites with no staleness check of their own (review 2026-11-05, TST-6), and the ones loaded below.
   'outputs', 'homeAssistant', 'debugLog', 'projectGit', 'util', 'updater', 'pageWindow', 'mcpoSupervisor', 'paths'];
 const WEB_FIXTURES = path.join(HERE, '..', 'fixtures', 'web');
@@ -222,6 +222,50 @@ export default (test) => {
     assert.ok(/unrealMcp: false,/.test(store) && /unrealPort: 8000,/.test(store), 'Unreal: off by default, port 8000');
   });
 
+  // OWUI_IMAGE_EDIT_PLAN (the owner, 2026-12-23 14:21: on whenever the farm offers ComfyQ, generation too): Open WebUI's
+  // own image engines point at this client's listener, by env only, while the farm's ComfyQ plugin is switched on.
+  test('OWUI_IMAGE_EDIT: the farm\'s ComfyQ switch, not its machines or health, decides; it rides in the saved context', () => {
+    const on = { plugins: { comfyq: { enabled: true, healthy: true } }, comfyq: { machines: 4, models: 7 } };
+    const ctx = FS.farmContext(farm({ id: 'c', extra: on }), null);
+    assert.equal(ctx.comfyq, true);
+    assert.equal(FS.sameContext(ctx, FS.farmContext(farm({ id: 'c', extra: { ...on, comfyq: { machines: 1, models: 2 } } }), null)), true, 'a machine coming or going restarts nothing');
+    assert.equal(FS.sameContext(ctx, FS.farmContext(farm({ id: 'c', extra: { ...on, plugins: { comfyq: { enabled: true, healthy: false } }, comfyq: null } }), null)), true, 'nor the plugin\'s health');
+    const off = FS.farmContext(farm({ id: 'c', extra: { plugins: { comfyq: { enabled: false } } } }), null);
+    assert.equal(off.comfyq, false);
+    assert.equal(FS.sameContext(ctx, off), false, 'the operator switching ComfyQ off is a change: Open WebUI restarts without the image engines');
+    assert.equal(FS.farmContext(farm({ id: 'old' }), null).comfyq, false, 'a farm older than the plugin: off');
+    assert.equal(FS.persistedContext(ctx).lastFarmComfyq, true, 'saved, so a cold launch boots with it and the first beacon restarts nothing');
+  });
+
+  test('OWUI_IMAGE_EDIT: Open WebUI\'s ten image values while the farm offers ComfyQ and the listener runs; none otherwise', () => {
+    const data = tempDir('imagesenv');
+    const base = 'http://127.0.0.1:41995/images/v1';
+    try {
+      CB.setComputerMcp({ url: 'http://127.0.0.1:41995/mcp', token: 'ct', imagesUrl: base });
+      const env = CB.buildSidecarEnv({ endpoint: null, dataDir: data, comfyq: true });
+      assert.deepEqual({
+        ENABLE_IMAGE_GENERATION: env.ENABLE_IMAGE_GENERATION, IMAGE_GENERATION_ENGINE: env.IMAGE_GENERATION_ENGINE, IMAGES_OPENAI_API_BASE_URL: env.IMAGES_OPENAI_API_BASE_URL,
+        IMAGES_OPENAI_API_KEY: env.IMAGES_OPENAI_API_KEY, IMAGE_GENERATION_MODEL: env.IMAGE_GENERATION_MODEL,
+        ENABLE_IMAGE_EDIT: env.ENABLE_IMAGE_EDIT, IMAGE_EDIT_ENGINE: env.IMAGE_EDIT_ENGINE, IMAGES_EDIT_OPENAI_API_BASE_URL: env.IMAGES_EDIT_OPENAI_API_BASE_URL,
+        IMAGES_EDIT_OPENAI_API_KEY: env.IMAGES_EDIT_OPENAI_API_KEY, IMAGE_EDIT_MODEL: env.IMAGE_EDIT_MODEL,
+      }, {
+        ENABLE_IMAGE_GENERATION: 'true', IMAGE_GENERATION_ENGINE: 'openai', IMAGES_OPENAI_API_BASE_URL: base, IMAGES_OPENAI_API_KEY: 'ct', IMAGE_GENERATION_MODEL: 'comfyq-picture',
+        ENABLE_IMAGE_EDIT: 'true', IMAGE_EDIT_ENGINE: 'openai', IMAGES_EDIT_OPENAI_API_BASE_URL: base, IMAGES_EDIT_OPENAI_API_KEY: 'ct', IMAGE_EDIT_MODEL: 'comfyq-edit',
+      });
+      assert.equal(env.ENABLE_PERSISTENT_CONFIG, 'false', '0.14.3 rebuilds its image connections from this env at every start only with persistence off');
+      const none = (e) => Object.keys(e).filter((k) => /^(ENABLE_IMAGE|IMAGE_|IMAGES_)/.test(k));
+      assert.deepEqual(none(CB.buildSidecarEnv({ endpoint: null, dataDir: data, comfyq: false })), [], 'the farm offers no ComfyQ: nothing');
+      CB.setComputerMcp({ url: 'http://127.0.0.1:41995/mcp', token: 'ct' });
+      assert.deepEqual(none(CB.buildSidecarEnv({ endpoint: null, dataDir: data, comfyq: true })), [], 'the listener is not up (its port was taken): nothing');
+    } finally { CB.setComputerMcp(null); }
+    // index.ts carries the flag everywhere Open WebUI is launched from (as contextPerSlot), and points the listener's images API at ComfyQ.
+    const index = fs.readFileSync(path.join(SHELL, 'src', 'main', 'index.ts'), 'utf8');
+    assert.equal((index.match(/contextPerSlot: currentCtxPerSlot, comfyq: currentComfyq/g) || []).length, 4, 'each sidecar.start');
+    assert.ok(index.includes('next.ctxPerSlot, next.embed, next.stt, next.comfyq)'), 'the repoint');
+    assert.ok(index.includes('currentComfyq = next.comfyq;') && index.includes('currentComfyq = seed ? seed.comfyq : !!settings.lastFarmComfyq;'), 'a farm move and the cold boot');
+    assert.ok(/images: makeComfyqImages\(\{ farm: activeSelf \}\)/.test(index) && index.includes('imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}`'));
+  });
+
   // UNREAL_MCP_PLAN (the owner, 2026-12-23 12:33): the Unreal Editor's own server (UE 5.9's plugin, 127.0.0.1:8000/mcp, no
   // key), the same way, after Twinmotion's.
   test('UNREAL: its entry while the switch is on (type mcp, 127.0.0.1, no key), after Twinmotion\'s; off: none', () => {
@@ -374,7 +418,7 @@ export default (test) => {
     assert.deepEqual(withKey, {
       endpoint: 'http://10.0.0.5:4000/v1', key: 'pw-new', model: 'gemma4:12b', searxng: 'http://10.0.0.5:8081',
       tts: { url: 'http://10.0.0.5:8880/v1', voice: 'af_heart', model: 'kokoro' },
-      extract: { url: 'http://10.0.0.5:8890', key: 'ocr' }, embed: null, stt: null, ctxPerSlot: 16384,
+      extract: { url: 'http://10.0.0.5:8890', key: 'ocr' }, embed: null, stt: null, ctxPerSlot: 16384, comfyq: false,
     });
     assert.equal(FS.sameContext(withKey, FS.farmContext(keyed, 'pw-new')), true);
     assert.equal(FS.sameContext(withKey, FS.farmContext(keyed, 'pw-old')), false,
@@ -386,14 +430,14 @@ export default (test) => {
     const ctx = FS.farmContext(farm({ id: 'k', requiresKey: true, extra: { backend: { contextPerSlot: 32768 } } }), 'pw');
     const saved = FS.persistedContext(ctx);
     assert.deepEqual(Object.keys(saved).sort(), [
-      'lastEndpoint', 'lastFarmCtxPerSlot', 'lastFarmEmbed', 'lastFarmExtract', 'lastFarmKey', 'lastFarmModel', 'lastFarmSearxng', 'lastFarmStt', 'lastFarmTts',
+      'lastEndpoint', 'lastFarmComfyq', 'lastFarmCtxPerSlot', 'lastFarmEmbed', 'lastFarmExtract', 'lastFarmKey', 'lastFarmModel', 'lastFarmSearxng', 'lastFarmStt', 'lastFarmTts',
     ]);
     assert.equal(saved.lastFarmKey, 'pw');
     assert.equal(saved.lastFarmCtxPerSlot, 32768);
     // index.ts rebuilds "what OWUI runs with" from these on a cold boot; it must compare equal.
     const reboot = {
       endpoint: saved.lastEndpoint, key: saved.lastFarmKey, model: saved.lastFarmModel, searxng: saved.lastFarmSearxng,
-      tts: saved.lastFarmTts, extract: saved.lastFarmExtract, embed: saved.lastFarmEmbed, stt: saved.lastFarmStt, ctxPerSlot: saved.lastFarmCtxPerSlot,
+      tts: saved.lastFarmTts, extract: saved.lastFarmExtract, embed: saved.lastFarmEmbed, stt: saved.lastFarmStt, ctxPerSlot: saved.lastFarmCtxPerSlot, comfyq: saved.lastFarmComfyq,
     };
     assert.equal(FS.sameContext(JSON.parse(JSON.stringify(reboot)), ctx), true, 'the first beacon after a relaunch is a no-op');
   });
@@ -418,7 +462,7 @@ export default (test) => {
     // A cold boot runs the saved context; the farm's first beacon then changes nothing either.
     const booted = {
       endpoint: settings.lastEndpoint, key: settings.lastFarmKey, model: settings.lastFarmModel, searxng: settings.lastFarmSearxng,
-      tts: settings.lastFarmTts, extract: settings.lastFarmExtract, embed: settings.lastFarmEmbed, stt: settings.lastFarmStt, ctxPerSlot: settings.lastFarmCtxPerSlot,
+      tts: settings.lastFarmTts, extract: settings.lastFarmExtract, embed: settings.lastFarmEmbed, stt: settings.lastFarmStt, ctxPerSlot: settings.lastFarmCtxPerSlot, comfyq: settings.lastFarmComfyq,
     };
     assert.deepEqual(FS.connectPlan(ctx, booted, settings), { repoint: false, save: null });
     // The farm serves another model: OWUI restarts and the settings follow.
@@ -837,7 +881,7 @@ export default (test) => {
       searxngUrl: 'http://10.0.0.5:8081', tts: { url: 'http://10.0.0.5:8880/v1', voice: 'af_heart', model: 'kokoro' },
       extract: { url: 'http://10.0.0.5:8890', key: 'ocr' },
       embed: { url: 'http://10.0.0.5:8894', key: 'ek', contract: 'embeddinggemma-2/768/v1' },
-      stt: { url: 'http://10.0.0.5:8892', key: 'sk', model: 'large-v3-turbo' }, contextPerSlot: 16384,
+      stt: { url: 'http://10.0.0.5:8892', key: 'sk', model: 'large-v3-turbo' }, contextPerSlot: 16384, comfyq: true,
     };
     const sup = new SidecarSupervisor();
     sup.on('state', () => {});

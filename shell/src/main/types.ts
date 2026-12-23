@@ -129,6 +129,7 @@ export interface ShellSettings {
     lastFarmEmbed: { url: string; key: string; contract: string } | null;
     lastFarmStt: { url: string; key: string; model: string } | null;
     lastFarmCtxPerSlot: number | null;
+    lastFarmComfyq: boolean;          // the farm's ComfyQ plugin was on → Open WebUI's image engines (OWUI_IMAGE_EDIT_PLAN)
     // Per-farm shared passwords (ComfyQ-style), keyed by farm id — entered once
     // in the farm list, verified against the endpoint before being stored.
     farmKeys: Record<string, string>;

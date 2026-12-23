@@ -9,8 +9,9 @@
 //     address that booked it: this process, on this computer.
 //   - Open WebUI 0.14.0, read in its code: a tool call waits 300 s at most (AIOHTTP_CLIENT_TIMEOUT), so `get_result` waits
 //     4 minutes and says to call it again; an MCP tool gets only the arguments the model writes, never the chat's
-//     attached files, so a model that needs a picture is refused here with where to use it (fetching the file back from
-//     Open WebUI would be a new call into it: owner, 2026-11-05); a tool's `image` and `audio` results become files of
+//     attached files, so a model that needs a picture is refused here and the person pointed to Open WebUI's own Image
+//     switch, which sends the picture itself (comfyqImages.ts; fetching the file back from Open WebUI would be a new
+//     call into it: owner, 2026-11-05); a tool's `image` and `audio` results become files of
 //     the message, which Open WebUI keeps in its own data folder and shows. A video is not one of those: it is kept in
 //     this computer's data folder and served from this listener under a signed link (loopback only).
 //   - What a ComfyQ machine says is another machine's words (titles, guides): passed as data, cut; a link only https.
@@ -47,7 +48,7 @@ const MEDIA_MAX = 300 * 1048576;
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
 const KIND = { t2i: 'makes a picture', 'image-edit': 'edits a picture', i2i: 'improves a picture', i2v: 'makes a video', 'video-edit': 'edits a video', preprocessor: 'video tools', audio: 'makes a sound', '3d': 'makes 3D', description: 'describes' } as Record<string, string>;
 
-export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. For a picture or a video, put the line get_result gives in your answer, as it is: that line shows it to the person; a sound appears in the chat by itself. Pictures attached in this chat cannot be sent to ComfyQ from here. What is open now comes from list_models only: the LlmOnLan Computer\'s comfyq_models is ComfyQ\'s whole catalog, for prompts written by hand.';
+export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. For a picture or a video, put the line get_result gives in your answer, as it is: that line shows it to the person; a sound appears in the chat by itself. This tool cannot receive a picture: to change a picture attached in this chat, or one made here, the person switches on Image in this chat (the + button beside the message box) and asks for the change; Open WebUI then sends the picture to ComfyQ itself. What is open now comes from list_models only: the LlmOnLan Computer\'s comfyq_models is ComfyQ\'s whole catalog, for prompts written by hand.';
 
 export const COMFYQ_TOOLS: McpTool[] = [
     { name: 'list_models', description: 'The ComfyQ models open for bookings on this network now: for each, its machine and model ids, its title, what it makes, how long it takes and whether its machine is busy.', inputSchema: { type: 'object', properties: {} } },
@@ -67,13 +68,28 @@ const https = (u: unknown) => (typeof u === 'string' && /^https:\/\/[^\s()<>]+$/
 export const isSetting = (i: any) => !!i && i.default != null && !FILE_TYPES.has(i.type) && i.type !== 'text' && i.type !== 'textarea';
 const isSeed = (i: any) => i.type === 'number' && /(^|_)seed(_\d+)*$/i.test(String(i.key || ''));
 
-/** PURE: what generate sends for a guide, a prompt and the model's settings → {params, error}. */
-export function paramsFor(g: any, prompt: string, settings: unknown, random: () => number = Math.random): { params: Record<string, unknown>; error: string | null } {
+/** What a person does in Open WebUI for a model that takes a picture (OWUI_IMAGE_EDIT_PLAN): Open WebUI's own Image switch
+ *  sends the picture (comfyqImages.ts); the tool cannot receive one. */
+export const IMAGE_SWITCH = 'A picture reaches ComfyQ from Open WebUI through its own Image switch, not through this tool: the person switches on Image in this chat (the + button beside the message box), attaches the picture (or uses one made in this chat) and asks for the change in words; Open WebUI sends it to an open picture-editing model.';
+
+/** PURE: what a booking sends for a guide, a prompt and the model's settings → {params, error}. `pictures`: the file names
+ *  ComfyQ gave the pictures uploaded for this job, in Open WebUI's order (the images endpoint, comfyqImages.ts); null from
+ *  the tool, which cannot receive one. They fill the model's picture inputs, the required ones first (LOL Vibe's
+ *  planFor order, renderer/chat/app/comfyq.mjs). */
+export function paramsFor(g: any, prompt: string, settings: unknown, random: () => number = Math.random, pictures: string[] | null = null): { params: Record<string, unknown>; error: string | null } {
     const inputs: any[] = Array.isArray(g && g.inputs) ? g.inputs : [];
-    const need = inputs.filter((i) => i && i.required && !isSetting(i) && i.type !== 'text' && i.type !== 'textarea');
+    const need = inputs.filter((i) => i && i.required && !isSetting(i) && i.type !== 'text' && i.type !== 'textarea' && !(pictures && i.type === 'image'));
     if (need.length) {
         const what = [...new Set(need.map((i) => (i.type === 'image' ? 'a picture' : i.type === 'mask' ? 'a mask' : i.type === 'model3d' ? 'a 3D file' : i.type === 'select' ? 'a choice' : i.type === 'number' ? 'a number' : `a ${i.type}`)))].join(', ');
+        if (need.every((i) => i.type === 'image')) return { params: {}, error: `This model needs ${what}. ${IMAGE_SWITCH}` };
         return { params: {}, error: `This model needs ${what}, which cannot be sent from Open WebUI: use it from LOL Vibe's Generate or from ComfyQ's own page (http://${String(g.machineKey || 'its machine')}).` };
+    }
+    const imgs = inputs.filter((i) => i && i.type === 'image');
+    const ordered = [...imgs.filter((i) => i.required), ...imgs.filter((i) => !i.required)];
+    if (pictures) {
+        const req = imgs.filter((i) => i.required).length;
+        if (pictures.length < req) return { params: {}, error: `This model needs ${req} picture(s); ${pictures.length} came.` };
+        if (pictures.length && !imgs.length) return { params: {}, error: 'This model takes no picture.' };
     }
     const texts = inputs.filter((i) => i && (i.type === 'textarea' || i.type === 'text'));
     const p = texts.find((i) => i.required) || texts.find((i) => i.type === 'textarea') || null;
@@ -90,6 +106,7 @@ export function paramsFor(g: any, prompt: string, settings: unknown, random: () 
         params[k] = v;
     }
     if (p) params[p.key] = text.slice(0, 4000);
+    if (pictures) ordered.slice(0, pictures.length).forEach((i, k) => { params[i.key] = pictures[k]; });
     return { params, error: null };
 }
 
@@ -218,7 +235,7 @@ export function makeComfyq(deps: ComfyqDeps) {
         const p = inputs.find((i) => i && (i.type === 'textarea' || i.type === 'text') && i.required) || inputs.find((i) => i && i.type === 'textarea');
         if (p) out.push(`The prompt: ${cut(p.label, 200)}${p.default ? `. ComfyQ's example: "${cut(p.default, 600)}"` : ''}`);
         const files = inputs.filter((i) => i && FILE_TYPES.has(i.type));
-        if (files.length) out.push('Files it takes (they cannot be sent from Open WebUI):', ...files.map((i) => `- ${cut(i.label, 160)}: ${i.type}, ${i.required ? 'required: this model cannot be used from here' : 'optional: it works without'}`));
+        if (files.length) out.push('Files it takes (this tool cannot send them):', ...files.map((i) => `- ${cut(i.label, 160)}: ${i.type}, ${i.required ? (i.type === 'image' ? 'required: through Open WebUI\'s Image switch instead (below)' : 'required: this model cannot be used from here') : 'optional: it works without'}`));
         const sets = inputs.filter(isSetting);
         if (sets.length) out.push('Settings (generate\'s settings, by key; the others keep these defaults):', ...sets.map((i) => `- ${cut(i.key, 80)}: ${cut(i.label, 160)}; default ${JSON.stringify(i.default)}${Array.isArray(i.options) ? `; one of ${i.options.slice(0, 20).map((o: unknown) => JSON.stringify(o)).join(', ')}` : ''}${isSeed(i) ? ' (drawn afresh for each job unless set)' : ''}`));
         const { error } = paramsFor(g, 'x', null, () => 0);

@@ -148,6 +148,10 @@ export interface FarmContext {
     // num_ctx is already per request) → whole-document vs top-k RAG in configBridge. Null on
     // farms older than farm-v0.0.22 — the bridge then keeps the historic whole-document default.
     ctxPerSlot: number | null;
+    // The farm's ComfyQ plugin is switched on (its beacon's plugins.comfyq.enabled, the operator's switch) → Open WebUI's
+    // image engines point at this client's listener (configBridge imagesEnv, OWUI_IMAGE_EDIT_PLAN). Not its machines or
+    // its health: they change often, and every change here restarts Open WebUI.
+    comfyq: boolean;
 }
 
 export function farmContext(f: DiscoveredFarm, key: string | null): FarmContext {
@@ -165,6 +169,7 @@ export function farmContext(f: DiscoveredFarm, key: string | null): FarmContext 
         // A farm up to farm-v0.0.44 names no model: its service ignores the field, Open WebUI needs one.
         stt: f.stt?.url && f.stt.key ? { url: f.stt.url, key: f.stt.key, model: f.stt.model || 'whisper-1' } : null,
         ctxPerSlot: typeof ctx === 'number' && ctx > 0 ? ctx : null,
+        comfyq: !!(f.plugins && f.plugins.comfyq && f.plugins.comfyq.enabled === true),
     };
 }
 
@@ -177,12 +182,12 @@ export function sameContext(a: FarmContext | null, b: FarmContext | null): boole
 // already right and the first beacon does not force a second OWUI boot.
 export interface SavedContext {
     lastEndpoint: string; lastFarmKey: string | null; lastFarmModel: string | null; lastFarmSearxng: string | null;
-    lastFarmTts: FarmContext['tts']; lastFarmExtract: FarmContext['extract']; lastFarmEmbed: FarmContext['embed']; lastFarmStt: FarmContext['stt']; lastFarmCtxPerSlot: number | null;
+    lastFarmTts: FarmContext['tts']; lastFarmExtract: FarmContext['extract']; lastFarmEmbed: FarmContext['embed']; lastFarmStt: FarmContext['stt']; lastFarmCtxPerSlot: number | null; lastFarmComfyq: boolean;
 }
 export function persistedContext(c: FarmContext): SavedContext {
     return {
         lastEndpoint: c.endpoint, lastFarmKey: c.key, lastFarmModel: c.model, lastFarmSearxng: c.searxng,
-        lastFarmTts: c.tts, lastFarmExtract: c.extract, lastFarmEmbed: c.embed, lastFarmStt: c.stt, lastFarmCtxPerSlot: c.ctxPerSlot,
+        lastFarmTts: c.tts, lastFarmExtract: c.extract, lastFarmEmbed: c.embed, lastFarmStt: c.stt, lastFarmCtxPerSlot: c.ctxPerSlot, lastFarmComfyq: c.comfyq,
     };
 }
 

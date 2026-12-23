@@ -46,7 +46,7 @@ const arrived = [];
                 const body = Buffer.concat(chunks); const j = (s, o) => { res.writeHead(s, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
                 const seen = { at: Math.round((Date.now() - t0) / 1000), method: req.method, path: req.url, auth: req.headers.authorization === `Bearer ${KEY}`, type: String(req.headers['content-type'] || '').split(';')[0], bytes: body.length };
                 try {
-                    if (req.method === 'GET' && /\/models$/.test(req.url)) { arrived.push(seen); return j(200, { object: 'list', data: [{ id: 'comfyq-edit', object: 'model' }] }); }
+                    if (req.method === 'GET' && /\/models$/.test(req.url)) { arrived.push(seen); return j(200, { object: 'list', data: [{ id: 'comfyq-edit', object: 'model' }, { id: 'comfyq-picture', object: 'model' }] }); }
                     if (req.method === 'POST' && /\/images\/edits/.test(req.url)) {
                         const fd = await new Response(body, { headers: { 'content-type': req.headers['content-type'] } }).formData();
                         seen.fields = {}; seen.images = [];
@@ -114,13 +114,22 @@ const arrived = [];
         const edits1 = arrived.filter((a) => /edits/.test(a.path)).length;
         await turn(2, 'Now make the grass yellow too, keeping the orange sky.');
         const edits = arrived.filter((a) => /edits/.test(a.path));
+        // SPIKE_GEN=1 (the owner's 14:21: generation through the same switch): both engines on one address and key, which
+        // 0.14.3 folds into ONE connection with two models; a third turn with no picture must make one from text.
+        let ok3 = true;
+        if (process.env.SPIKE_GEN) {
+            await turn(3, 'Make a new picture: a red bicycle on a white background.');
+            const gens = arrived.filter((a) => /generations/.test(a.path));
+            ok3 = gens.length === 1 && /"model":\s*"comfyq-picture"/.test(gens[0].json || '') && gens[0].auth && (saved[3].files || []).length > 0;
+            log(`turn 3: a picture from text reached /images/generations with comfyq-picture, and came back on the answer: ${ok3}`);
+        }
         log(`arrived at the stand-in, in order: ${arrived.map((a) => `${a.method} ${a.path}`).join(', ')}`);
         const first = edits[0]; const second = edits[edits1] || null;
         const ok1 = !!(first && first.auth && first.images && first.images.some((i) => i.sameAsAttached) && saved[1] && (saved[1].files || []).length);
         const ok2 = !!(second && second.images && second.images.some((i) => i.sameAsFirstResult));
         log(`turn 1: the attached picture reached /images/edits with our key, and a picture came back on the answer: ${ok1}`);
         log(`turn 2: the first result reached /images/edits as the picture to change: ${ok2}${second ? '' : ' (no second edit)'}`);
-        result = ok1 ? (ok2 ? 'PASSED' : 'PASSED turn 1 only') : 'FAILED';
+        result = ok1 && ok3 ? (ok2 ? 'PASSED' : 'PASSED turn 1 only') : 'FAILED';
     } catch (e) { log(`error: ${e.stack || e.message}`); }
     finally {
         if (owui) { try { require('child_process').execFileSync('taskkill', ['/PID', String(owui.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }

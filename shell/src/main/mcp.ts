@@ -15,6 +15,7 @@
 import * as http from 'http';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
+import { IMAGES_PATH } from './comfyqImages';
 
 export const MCP_PORT = 41995;
 export const MCP_PATH = '/mcp';
@@ -22,6 +23,7 @@ export const WEB_SEARCH_PATH = '/web/search';
 const PROTOCOL = '2025-06-18';
 const MAX_BODY = 1024 * 1024;
 const MAX_SEARCH_BODY = 64 * 1024;        // {query, count}
+const MAX_IMAGES_BODY = 64 * 1048576;     // Open WebUI's edit: its pictures in one multipart form (comfyqImages.ts)
 const CALL_TIMEOUT_MS = 10 * 60 * 1000;   // a run may take minutes (the run's own wall-clock cap is 10 min)
 
 export interface McpTool { name: string; description: string; inputSchema: Record<string, unknown> }
@@ -40,6 +42,12 @@ export interface McpDeps {
         call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }>;
         instructions: string;
         fileFor: (rel: string, sig: string) => { file: string; mime: string } | null;
+    };
+    /** Open WebUI's own image making and editing (comfyqImages.ts, OWUI_IMAGE_EDIT_PLAN): an OpenAI-style images API
+     * under IMAGES_PATH, same bearer. `gone()` says Open WebUI dropped the request. */
+    images?: {
+        handle: (op: 'edits' | 'generations', body: Buffer, contentType: string, gone: () => boolean) => Promise<{ status: number; json: object }>;
+        models: () => { status: number; json: object };
     };
 }
 /** Who answers an initialize: the Computer, or another server on this listener. */
@@ -110,7 +118,8 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
         const search = path === WEB_SEARCH_PATH && !!deps.webSearch;
         const comfyq = path === COMFYQ_MCP_PATH && !!deps.comfyq;
         const file = path.startsWith(COMFYQ_FILES) && !!deps.comfyq && req.method === 'GET';
-        if (path !== MCP_PATH && !search && !comfyq && !file) return send(404, { error: 'not found' });
+        const imageOp = !deps.images ? null : path === `${IMAGES_PATH}/images/edits` ? 'edits' : path === `${IMAGES_PATH}/images/generations` ? 'generations' : path === `${IMAGES_PATH}/models` ? 'models' : null;
+        if (path !== MCP_PATH && !search && !comfyq && !file && !imageOp) return send(404, { error: 'not found' });
         // Defence in depth behind the bearer (critic N5; the MCP spec asks servers to check where a request came
         // from): only a request addressed to THIS loopback server — a rebound DNS name carries another Host.
         const bound = (server.address() as { port?: number } | null)?.port;
@@ -134,8 +143,26 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
         // chats, called it through Blender's code tool and asked the person for "an access token"): this server answers
         // Open WebUI only, and nothing is to be asked of the person; the tool is switched on in the chat instead.
         if (!tokenOk(req.headers.authorization, deps.token)) {
+            if (imageOp) return send(401, { error: { message: 'This is LlmOnLan\'s own picture service on this computer: it answers Open WebUI\'s Image switch only, with a key Open WebUI already has. Do not ask the person for a token or a key: there is none to give.' } });
             const tool = comfyq ? 'ComfyQ' : search ? 'web search (the globe button)' : 'LlmOnLan Computer';
             return send(401, { error: 'unauthorized', message: `This is LlmOnLan's own tool server on this computer: it answers Open WebUI only, with a key Open WebUI already has. Do not ask the person for a token or a key: there is none to give. To use it, the person switches on the ${tool} tool in this chat (the + button beside the message box, then Tools), and you call its tools directly.` });
+        }
+        if (imageOp === 'models') return req.method === 'GET' ? send(200, deps.images!.models().json) : send(405, { error: 'GET only' }, { allow: 'GET' });
+        if (imageOp) {
+            if (req.method !== 'POST') return send(405, { error: 'POST only' }, { allow: 'POST' });
+            let got = 0; let gone = false; const parts: Buffer[] = [];
+            res.on('close', () => { if (!res.writableEnded) gone = true; });
+            req.on('data', (c: Buffer) => {
+                got += c.length;
+                if (got > MAX_IMAGES_BODY) { send(413, { error: { message: 'Pictures of 64 MB at most in one request.' } }, { connection: 'close' }); req.destroy(); return; }
+                parts.push(c);
+            });
+            req.on('end', async () => {
+                if (res.writableEnded) return;
+                const a = await deps.images!.handle(imageOp, Buffer.concat(parts), String(req.headers['content-type'] || ''), () => gone);
+                if (!gone && !res.writableEnded) send(a.status, a.json);
+            });
+            return;
         }
         if (req.method === 'GET' && !search) return send(405, { error: 'no server-sent stream: every answer comes in the POST' }, { allow: 'POST' });
         if (req.method === 'DELETE' && !search) return send(200, {});

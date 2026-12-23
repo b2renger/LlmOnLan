@@ -85,7 +85,12 @@
   the start of the prompt to this network while the job runs. The result is kept in the person's data folder (with the
   LOL Vibe chat; from Open WebUI, a sound in Open WebUI's data, a video in `comfyq-results`, a picture in both: in
   `comfyq-results` too since 2026-12-23, the owner's *"fix the picture now"*, so the answer shows it through a link the
-  client's own listener serves on this computer only). Finding the
+  client's own listener serves on this computer only). **From Open WebUI's own *Image* switch** (the owner's yes,
+  2026-12-23 14:21, [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), on `main`, not released): when you switch on
+  *Image* in a chat and ask to change a picture you attached or one it made, that picture and your request go the same
+  way: from Open WebUI to LlmOnLan on this computer, then through the farm, which keeps nothing, to the ComfyQ machine
+  that edits it. The result is kept in Open WebUI's data on this computer, like any picture in a chat. A picture made
+  from text through the same switch sends only your request. Finding the
   machines (COMFYQ_PLAN step 1, built) sends nothing about a person: the farm listens to their announcements and asks an
   address its operator added.
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough

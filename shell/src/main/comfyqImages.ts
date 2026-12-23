@@ -1,0 +1,157 @@
+// Open WebUI's own image making and editing, answered here with ComfyQ (OWUI_IMAGE_EDIT_PLAN, approved by the owner
+// 2026-12-23 14:21; the ask, 13:18: "We want the image in the chat to be usable for edits").
+//
+//   - Open WebUI calls US: its public image env (configBridge.ts imagesEnv) points its "openai" image engine at this
+//     listener, only while the active farm offers ComfyQ. With the chat's Image switch on, its own generate_image tool
+//     posts here; a picture attached in the chat, or one made here, comes in the request itself (Open WebUI loads it), so
+//     nothing is fetched back from Open WebUI.
+//   - Read in 0.14.0's and 0.14.3's code (routers/images.py) and run against both (docs/spike/runs/owui_image_edit_spike.js):
+//     POST {base}/images/edits, multipart (model, prompt, n, size, response_format, the pictures as `image` or `image[]`);
+//     POST {base}/images/generations, JSON (model, prompt, n, size, response_format); the answer's data[].b64_json. A
+//     failure answers {error: {message}}.
+//   - One request is one ComfyQ job through the ACTIVE farm's relay, as LOL Vibe's Generate books one: the pictures up,
+//     a booking under ComfyQ's one name for us (`LlmOnLan`, no priority), the job followed, its pictures handed back. The
+//     model: the open one of the right kind ('image-edit', 't2i'), a free machine first, then the quickest.
+//   - 0.14.0 waits 300 s at most for the answer (AIOHTTP_CLIENT_TIMEOUT; 0.14.3 sets none): a job not done in 280 s is
+//     cancelled and said so, and so is a job whose request Open WebUI dropped. Only our own job is ever cancelled.
+//     ponytail: `size` and `n` are left to the model's own settings; mapped to its width and height if people ask.
+
+import { paramsFor, stateLine } from './comfyqTools';
+
+export const IMAGES_PATH = '/images/v1';
+export const EDIT_MODEL = 'comfyq-edit';
+export const PICTURE_MODEL = 'comfyq-picture';
+const WAIT_MS = 280_000;
+const POLL_MS = 2000;
+const MAX_PICTURES = 4;
+const PICTURE_MAX = 30 * 1048576;   // the farm's relay takes 30 MB a picture
+const KINDS = { edits: 'image-edit', generations: 't2i' } as const;
+type Op = keyof typeof KINDS;
+export type Answer = { status: number; json: object };
+
+export interface ImagesDeps {
+    /** The active farm's own server (its /lol/self address) and password, or null when there is none. */
+    farm: () => { self: string; key: string | null } | null;
+    fetch?: typeof fetch;
+    sleep?: (ms: number) => Promise<void>;
+    now?: () => number;
+    random?: () => number;
+}
+
+const cut = (s: unknown, n: number) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n)}…` : t; };
+const fail = (status: number, message: string): Answer => ({ status, json: { error: { message, type: 'comfyq' } } });
+
+/** PURE: the model a request goes to: an open model of this kind, a free machine first, then the quickest, then by name. */
+export function pickModel(machines: unknown, kind: string): { machine: string; name: string; model: string; title: string } | null {
+    const all: { machine: string; name: string; model: string; title: string; busy: boolean; seconds: number }[] = [];
+    for (const m of Array.isArray(machines) ? machines : []) {
+        if (!m || typeof m.key !== 'string') continue;
+        for (const x of Array.isArray(m.models) ? m.models : []) {
+            if (!x || x.kind !== kind || typeof x.id !== 'string') continue;
+            all.push({ machine: m.key, name: String(m.name || m.key), model: x.id, title: String(x.title || x.id), busy: !!x.busy, seconds: Number.isFinite(x.seconds) ? x.seconds : Infinity });
+        }
+    }
+    all.sort((a, b) => Number(a.busy) - Number(b.busy) || a.seconds - b.seconds || a.machine.localeCompare(b.machine) || a.model.localeCompare(b.model));
+    return all.length ? { machine: all[0].machine, name: all[0].name, model: all[0].model, title: all[0].title } : null;
+}
+
+/** PURE: Open WebUI's request → {prompt, pictures} or an error. `form` is the edit's multipart, `body` the generation's JSON. */
+export async function readRequest(op: Op, body: Buffer, contentType: string): Promise<{ prompt: string; pictures: { bytes: Buffer; mime: string }[]; error: string | null }> {
+    const none = { prompt: '', pictures: [] as { bytes: Buffer; mime: string }[] };
+    if (op === 'generations') {
+        let j: any; try { j = JSON.parse(body.toString('utf8')); } catch { return { ...none, error: 'not JSON' }; }
+        return { prompt: String((j && j.prompt) ?? '').trim(), pictures: [], error: null };
+    }
+    let fd: FormData;
+    try { fd = await new Response(new Uint8Array(body), { headers: { 'content-type': contentType } }).formData(); } catch { return { ...none, error: 'not a multipart form' }; }
+    const pictures: { bytes: Buffer; mime: string }[] = [];
+    for (const v of [...fd.getAll('image'), ...fd.getAll('image[]')]) {
+        if (typeof v === 'string') continue;
+        const mime = String(v.type || '').split(';')[0].toLowerCase();
+        if (!/^image\/(png|jpeg|webp)$/.test(mime)) return { ...none, error: `a picture of type ${cut(mime, 40) || 'unknown'}: ComfyQ takes PNG, JPEG or WebP` };
+        const bytes = Buffer.from(await v.arrayBuffer());
+        if (bytes.length > PICTURE_MAX) return { ...none, error: 'a picture of 30 MB at most' };
+        pictures.push({ bytes, mime });
+    }
+    if (!pictures.length) return { ...none, error: 'no picture to change came with the request' };
+    if (pictures.length > MAX_PICTURES) return { ...none, error: `${MAX_PICTURES} pictures at most` };
+    return { prompt: String(fd.get('prompt') ?? '').trim(), pictures, error: null };
+}
+
+export function makeComfyqImages(deps: ImagesDeps) {
+    const f = deps.fetch || fetch;
+    const sleep = deps.sleep || ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+    const now = deps.now || Date.now;
+    const auth = (key: string | null): Record<string, string> => (key ? { authorization: `Bearer ${key}` } : {});
+    async function call(url: string, key: string | null, init: { body?: object | Buffer; mime?: string } = {}): Promise<{ status: number; json: any; error?: string }> {
+        try {
+            const raw = Buffer.isBuffer(init.body);
+            const r = await f(url, {
+                method: init.body ? 'POST' : 'GET',
+                headers: { ...auth(key), ...(init.body ? { 'content-type': raw ? String(init.mime) : 'application/json' } : {}) },
+                body: init.body ? (raw ? new Uint8Array(init.body as Buffer) : JSON.stringify(init.body)) : undefined,
+                signal: AbortSignal.timeout(120_000),
+            });
+            let j: any = null; try { j = await r.json(); } catch { /* not JSON */ }
+            return { status: r.status, json: j };
+        } catch (e) { return { status: 0, json: null, error: cut((e as Error)?.message || e, 160) }; }
+    }
+    const why = (r: { status: number; json: any; error?: string }) => cut((r.json && r.json.error) || r.error || `HTTP ${r.status}`, 200);
+    const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+
+    /** One request from Open WebUI → its answer. `gone()`: Open WebUI dropped the request (its job is then cancelled). */
+    async function handle(op: Op, body: Buffer, contentType: string, gone: () => boolean = () => false): Promise<Answer> {
+        const farm = deps.farm();
+        if (!farm) return fail(503, 'No farm is connected, so ComfyQ cannot be reached.');
+        const req = await readRequest(op, body, contentType);
+        if (req.error) return fail(400, `Open WebUI's request could not be read: ${req.error}.`);
+        if (!req.prompt) return fail(400, 'No prompt came with the request.');
+        const l = await call(`${farm.self}/lol/comfyq`, null);
+        if (l.status === 404) return fail(503, 'This farm\'s ComfyQ is off.');
+        if (l.status !== 200 || !l.json || !Array.isArray(l.json.machines)) return fail(502, `The farm did not answer about ComfyQ (${why(l)}).`);
+        const pick = pickModel(l.json.machines, KINDS[op]);
+        if (!pick) return fail(503, `No ComfyQ machine on this network ${op === 'edits' ? 'edits pictures' : 'makes pictures from text'} right now.`);
+        const g = await call(`${farm.self}/lol/comfyq/guide?${q({ machine: pick.machine, model: pick.model })}`, null);
+        if (g.status !== 200 || !g.json || g.json.error) return fail(502, `ComfyQ's ${cut(pick.title, 80)} did not give its guide (${why(g)}).`);
+        const files: string[] = [];
+        for (const p of req.pictures) {
+            const up = await call(`${farm.self}/lol/comfyq/upload?${q({ machine: pick.machine })}`, farm.key, { body: p.bytes, mime: p.mime });
+            if (up.status !== 200 || !up.json || !up.json.ok || typeof up.json.file !== 'string') return fail(502, `The picture did not reach ComfyQ (${why(up)}).`);
+            files.push(up.json.file);
+        }
+        const { params, error } = paramsFor({ ...g.json, machineKey: pick.machine }, req.prompt, null, deps.random, op === 'edits' ? files : null);
+        if (error) return fail(400, `${cut(pick.title, 80)} on ${cut(pick.name, 60)}: ${error}`);
+        const b = await call(`${farm.self}/lol/comfyq/book`, farm.key, { body: { machine: pick.machine, model: pick.model, prompt: req.prompt.slice(0, 4000), params } });
+        if (b.status !== 200 || !b.json || !b.json.ok || typeof b.json.job !== 'string') return fail(502, `ComfyQ did not take the job: ${why(b)}`);
+        const job: string = b.json.job;
+        console.log(`[images] ${op}: ComfyQ job ${job} on ${pick.name}, ${pick.model}${req.pictures.length ? `, ${req.pictures.length} picture(s)` : ''}`);   // never the prompt
+        const cancel = () => call(`${farm.self}/lol/comfyq/cancel`, farm.key, { body: { machine: pick.machine, job } });
+        const started = now(); let s: any = null;
+        while (true) {
+            if (gone()) { await cancel(); return fail(499, 'Open WebUI stopped waiting: the job was taken out of ComfyQ\'s queue.'); }
+            const r = await call(`${farm.self}/lol/comfyq/job?${q({ machine: pick.machine, job })}`, farm.key);
+            s = r.status === 200 ? r.json : { error: why(r) };
+            if (!s || !s.status || ['completed', 'failed', 'cancelled', 'unknown'].includes(s.status)) break;
+            if (now() - started >= WAIT_MS) {
+                await cancel();
+                return fail(504, `${stateLine(s, now())} ComfyQ did not finish within ${Math.floor(WAIT_MS / 60000)} minutes, so the job was taken out of its queue: try again in a few minutes.`);
+            }
+            await sleep(POLL_MS);
+        }
+        if (!s || s.status !== 'completed') return fail(502, `${cut(pick.title, 80)} on ${cut(pick.name, 60)}: ${stateLine(s, now())}`);
+        const data: { b64_json: string }[] = [];
+        for (const o of (Array.isArray(s.outputs) ? s.outputs : []).filter((x: any) => x && x.kind === 'image').slice(0, MAX_PICTURES)) {
+            try {
+                const res = await f(`${farm.self}/lol/comfyq/output?${q({ machine: pick.machine, job, file: String(o.file) })}`, { headers: auth(farm.key), signal: AbortSignal.timeout(120_000) });
+                if (res.status === 200) data.push({ b64_json: Buffer.from(await res.arrayBuffer()).toString('base64') });
+            } catch { /* the next one */ }
+        }
+        if (!data.length) return fail(502, `${cut(pick.title, 80)} on ${cut(pick.name, 60)} finished without a picture that could be fetched.`);
+        return { status: 200, json: { created: Math.floor(now() / 1000), data } };
+    }
+
+    /** GET {base}/models: the two names Open WebUI's env gives (it reads this only for a connection with none). */
+    const models = (): Answer => ({ status: 200, json: { object: 'list', data: [{ id: EDIT_MODEL, object: 'model', owned_by: 'comfyq' }, { id: PICTURE_MODEL, object: 'model', owned_by: 'comfyq' }] } });
+
+    return { handle, models };
+}

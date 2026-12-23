@@ -9,6 +9,51 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (14:21–14:52) — By day: **OWUI_IMAGE_EDIT_PLAN built**: a picture attached in an Open WebUI chat, edited by ComfyQ through Open WebUI's own *Image* switch; **a real FLUX.3 Klein edit came back**
+
+**The owner, 14:21:** *"yes to all, build the image edit plan and then act on it"* (DECISIONS): the plan with its privacy
+line, generation through the same switch, on whenever the farm offers ComfyQ, and the Basalt pin to v0.11.0 after a PRO
+6000 test (not yet: the class bench is a load test, and the live farm had 1 client).
+- **Before code (the advisor):**
+  - The spike again with generation on: both engines on one address fold into one connection in 0.14.3, which is
+    another path.
+  - The spike on 0.14.0, the installed client's version.
+
+  Both passed all three turns: two edits and a picture from text (`SPIKE_GEN=1`).
+- **The signal:** the beacon's `plugins.comfyq.enabled`, the operator's switch. Not the machine count or the plugin's
+  health: each change would restart Open WebUI.
+- **Built** (`shell/src/main`):
+  - `comfyqImages.ts` (new): an OpenAI-style images API under `/images/v1` on the Computer's listener, same bearer and
+    Host check. It reads Open WebUI's multipart edit and JSON generation, and picks the open `image-edit` or `t2i`
+    model (a free machine first, then the quickest). It uploads the pictures, books, follows the job and answers
+    `data[].b64_json`. It cancels its own job after 280 s (0.14.0 waits 300 s) or when Open WebUI drops the request.
+  - `mcp.ts` (the route, 64 MB).
+  - `configBridge.ts` `imagesEnv`: the ten values, only with the listener up and `comfyq`.
+  - `farmSelect.ts`, `sidecar.ts`, `index.ts`, `types.ts`, `store.ts`: `comfyq` in the farm context, the saved
+    `lastFarmComfyq`, every launch and the repoint.
+  - `comfyqTools.ts`: `paramsFor` takes the uploaded pictures in LOL Vibe's order, and the tool's three texts point to
+    the switch.
+- **Tests:**
+  - `comfyq-images` (5, new);
+  - `comfyq-tools` (the pictures, the switch's words);
+  - `shell-main` (the signal, the env, the wiring). The two field-list guards (SA-1, SA-4) now carry the new field.
+  - `test:chat` 2,121/0/1; lint clean.
+- **The check** (`docs/spike/runs/owui_image_edit_check.js`: our env, our listener, a stand-in relay): **PASSED on 0.14.3
+  and 0.14.0.** The attached picture reached the relay byte for byte and was booked in FLUX.3 Klein edit's picture input;
+  the first result was edited again; the bicycle went to Krea 2 Turbo.
+- **Real ComfyQ** (`LOL_IMG_REAL=1`, 0.14.3, the live farm's Qwen4 as one person; three jobs on AN-A6000, nobody else's
+  touched):
+  - The bicycle: right, 42 s.
+  - **The first edit: a whole new landscape.** My check listed the picture only among the message's files, so the model
+    never saw it. It said so when asked to describe it, and wrote its instruction about *"mountains, a lake, trees"*.
+    Open WebUI's page sends a picture as a part of the message too, as `owui_comfyq_check.js` does. With that, the model
+    described *"a yellow sun in a blue sky above a green field"*.
+  - **The edit again: the sky orange, the sun and the field kept** (145 s, 1168×880, the picture's shape).
+
+  The pictures were looked at, not only counted.
+- **Docs:** privacy.md (the approved line), owui-contract.md (the ten values, how Open WebUI uses them), client.md, the
+  plan, HUMAN_TESTS T15 part C.
+
 ## 2026-12-23 (13:03–13:40) — By day: the daily open-weights check (**Basalt v0.11.0**); **v0.11.0 tested on spark-59f9**, the owner's yes; **OWUI_IMAGE_EDIT_PLAN**, the owner's ask: a chat's picture usable for edits
 
 - **The daily check** (TOOL_UPDATES_2026-12-23, `84adb5be`). Basalt v0.11.0 came out at 04:11 UTC; the farm pins

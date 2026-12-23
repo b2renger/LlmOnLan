@@ -22,6 +22,7 @@ import * as crypto from 'crypto';
 import * as os from 'os';
 import { app } from 'electron';
 import { WEB_SEARCH_PATH } from './mcp';
+import { EDIT_MODEL, PICTURE_MODEL } from './comfyqImages';
 
 // Stable WEBUI_SECRET_KEY (signs JWTs / encrypts at rest). Generated once and
 // persisted so OWUI sessions survive restarts. OWUI would auto-generate one in
@@ -48,6 +49,7 @@ export interface SidecarEnvInput {
     embed?: FarmEmbed | null;  // farm document search → OWUI's embedding engine, when this client knows its contract
     stt?: FarmStt | null;      // farm speech to text → OWUI AUDIO_STT_* (the microphone and Call mode)
     contextPerSlot?: number | null; // farm's per-slot context window (snapshot backend.contextPerSlot) → RAG mode
+    comfyq?: boolean;          // the farm's ComfyQ plugin is switched on → Open WebUI's image engines point here (imagesEnv)
 }
 // The farm's speech to text, as its snapshot `stt` advertises it: POST {url}/v1/audio/transcriptions with this key and model.
 export interface FarmStt { url: string; key: string; model: string }
@@ -244,8 +246,8 @@ export const FULL_CONTEXT_MIN_CTX = 24576;
 // Build the environment Open WebUI is launched with. This is the whole coupling.
 // The Computer's MCP server (src/main/mcp.ts): set once at boot, before the first sidecar spawn, and the
 // same for every launch after — so it never makes the env differ (no extra OWUI restart).
-let computerMcp: { url: string; token: string; comfyqUrl?: string } | null = null;
-export function setComputerMcp(conn: { url: string; token: string; comfyqUrl?: string } | null): void { computerMcp = conn; }
+let computerMcp: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null = null;
+export function setComputerMcp(conn: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null): void { computerMcp = conn; }
 // The Blender tools' local mcpo (mcpoSupervisor.ts) while Preferences' Blender switch is on (BLENDER_TOOLS_ENV_PLAN):
 // set before the sidecar starts, and a change restarts Open WebUI (sidecar.ts reloadToolServers): env is read at start.
 let blenderTools: { url: string; apiKey: string } | null = null;
@@ -274,7 +276,7 @@ export const unrealUrl = (port: number) => `http://127.0.0.1:${Math.max(1, Math.
  * (WEBUI_AUTH=false). Open WebUI fetches an OpenAPI server's spec again at each tool listing (no Redis here), so mcpo
  * may come up after Open WebUI. Before 0.13.4 Blender was a person's own tool server (`ui.toolServers`), which
  * 0.13.4 dropped. */
-export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null, unreal: { url: string } | null = null): string | undefined {
+export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null, unreal: { url: string } | null = null): string | undefined {
     const list: object[] = [];
     if (computer) list.push({
         type: 'mcp', url: computer.url, auth_type: 'bearer', key: computer.token,
@@ -611,5 +613,24 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
     // person's own tool servers, which Open WebUI 0.13.4 dropped).
     const tools = toolServerConnections(computerMcp, blenderTools, twinmotionTools, unrealTools);
     if (tools) env.TOOL_SERVER_CONNECTIONS = tools;
+    Object.assign(env, imagesEnv(computerMcp, !!input.comfyq));
     return env;
+}
+
+/** Open WebUI's own image making and editing, answered by this listener with ComfyQ (OWUI_IMAGE_EDIT_PLAN, the owner
+ * 2026-12-23 14:21: on whenever the farm offers ComfyQ, generation too). Its public env, both engines on one address
+ * and key, which 0.14.3 folds into one image connection with two models (`migrate_legacy_image_config`, rebuilt at every
+ * start with ENABLE_PERSISTENT_CONFIG=false) and 0.14.0 reads as two engines; both run in
+ * docs/spike/runs/owui_image_edit_spike.js. The chat's Image switch stays the person's. `comfyq` is the farm's plugin
+ * switch (its beacon's plugins.comfyq.enabled), not its machines: they come and go, and each change would restart Open
+ * WebUI. PURE. */
+export function imagesEnv(computer: { token: string; imagesUrl?: string } | null, comfyq: boolean): Record<string, string> {
+    if (!computer || !computer.imagesUrl || !comfyq) return {};
+    const base = computer.imagesUrl;
+    return {
+        ENABLE_IMAGE_GENERATION: 'true', IMAGE_GENERATION_ENGINE: 'openai', IMAGES_OPENAI_API_BASE_URL: base,
+        IMAGES_OPENAI_API_KEY: computer.token, IMAGE_GENERATION_MODEL: PICTURE_MODEL,
+        ENABLE_IMAGE_EDIT: 'true', IMAGE_EDIT_ENGINE: 'openai', IMAGES_EDIT_OPENAI_API_BASE_URL: base,
+        IMAGES_EDIT_OPENAI_API_KEY: computer.token, IMAGE_EDIT_MODEL: EDIT_MODEL,
+    };
 }

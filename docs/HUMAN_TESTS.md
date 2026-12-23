@@ -290,7 +290,7 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   the red bicycle came back in the answer, 1248 × 832; that time it showed **twice** (Open WebUI also drew the tool's
   own copy, in a *View Result* block: it does when the model writes a sentence between its calls): asked in the chat.
 
-### T15 Twinmotion and the Unreal Editor as tools in Open WebUI (5 min each, a computer with a Twinmotion or a UE that has the MCP server)
+### T15 Twinmotion and the Unreal Editor as tools in Open WebUI (5 min each, a computer with a Twinmotion or a UE that has the MCP server); part C, a picture in an Open WebUI chat edited by ComfyQ (3 min, this computer)
 *Needs:* the client test build **0.2.30+d1223d** (or later; Twinmotion only: d1223c); a Twinmotion release with the
 **MCP server** (Epic's page *Twinmotion MCP*; the PRO 6000's 2026.1 has none: update it in the Epic Games Launcher); a
 project open in it. For the Unreal part: **Unreal Engine 5.9** or later, a project open (its MCP server is on and starts
@@ -306,6 +306,17 @@ above the table"*, *"take a screenshot of the viewport"* (step 4: where the pict
    block, or only as a file in Twinmotion (the plan's check 4).
 *Expect:* 1–3 as written; 4 tells the next step. Checked by the session against a stand-in Twinmotion on Open WebUI
 0.14.0 and 0.14.3 (DEVLOG 2026-12-23).
+
+**Part C, a picture edited by ComfyQ** (OWUI_IMAGE_EDIT_PLAN). *Needs:* the client test build **0.2.30+d1223e** or later, on a
+farm whose ComfyQ is on (the PRO 6000's), ComfyQ's AN-A6000 up.
+1. An Open WebUI chat on Qwen4: the **+** button beside the message box ▸ switch on **Image**.
+2. Attach a photo of yours and ask *"make the sky a sunset, keep everything else"*: after a minute or two, the edited
+   picture in the answer (FLUX.3 Klein edit takes about 70 s, plus any queue).
+3. Ask *"now make it black and white"*: the last result changes again.
+4. Ask *"make a new picture: a red bicycle on a white background"*: a new picture (Krea 2 Turbo, about 40 s).
+*Expect:* your picture kept, only what you asked changed; say what the model wrote and how long it took. Checked by the
+session with real ComfyQ jobs through its own Open WebUI (DEVLOG 2026-12-23: the sky turned orange, the sun and field
+kept, 145 s).
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)

@@ -128,6 +128,32 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   meta-tools and its Origin allow-list (a request with another Origin refused) on 0.14.0 and 0.14.3: OWUI's server sends
   no Origin, so it passes; the model's `call_tool` reaches the server with its tool name and arguments. **Re-run on every
   pin bump:** `owui_twinmotion_check.js <port> unreal`.
+- **Open WebUI's own image making and editing, answered with ComfyQ** (2026-12-23,
+  [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), on `main`, not released). **The env, set only while the active
+  farm's ComfyQ plugin is switched on** (its beacon's `plugins.comfyq.enabled`, carried in the farm context and the saved
+  `lastFarmComfyq`, so a cold launch boots with it):
+  - generation: `ENABLE_IMAGE_GENERATION=true`, `IMAGE_GENERATION_ENGINE=openai`,
+    `IMAGES_OPENAI_API_BASE_URL=http://127.0.0.1:41995/images/v1`, `IMAGES_OPENAI_API_KEY=<the mcpToken>`,
+    `IMAGE_GENERATION_MODEL=comfyq-picture`;
+  - editing: `ENABLE_IMAGE_EDIT=true`, `IMAGE_EDIT_ENGINE=openai`, `IMAGES_EDIT_OPENAI_API_BASE_URL` (the same address),
+    `IMAGES_EDIT_OPENAI_API_KEY=<the mcpToken>`, `IMAGE_EDIT_MODEL=comfyq-edit`.
+
+  (`configBridge.ts` `imagesEnv`). **How Open WebUI uses it, read in its code:**
+  - 0.14.3 turns these values into *image connections* (`utils/images/connections.py` `migrate_legacy_image_config`).
+    With `ENABLE_PERSISTENT_CONFIG=false` it rebuilds them from the env at every start, and folds both into one
+    connection with two models because they share an address and key. 0.14.0 reads them as two engines.
+  - With the chat's *Image* switch on (`features.image_generation`) and native tools, its own `generate_image` is
+    offered. The model passes `image_urls` (the attached file's `/api/v1/files/<id>/content`, which Open WebUI lists to
+    it in `<attached_files>`, or an earlier result's).
+  - Open WebUI loads each picture and posts multipart to `…/images/edits` (`image[]`), or JSON to
+    `…/images/generations`. It reads back `data[].b64_json`.
+  - The listener answers through the farm's ComfyQ relay (`comfyqImages.ts`): one job per request, the open model of
+    the right kind.
+  - 0.14.0 waits 300 s at most, so a job not done in 280 s is cancelled. 0.14.3 sets no limit.
+
+  Run on 0.14.0 and 0.14.3 by `docs/spike/runs/owui_image_edit_check.js`, which uses our env, our listener and a
+  stand-in relay (`LOL_IMG_REAL=1` books real jobs). **Re-run on every pin bump.** No new call into Open WebUI: it calls
+  us.
 - **Blender's mcpo** (2026-11-27, [BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md); while Preferences' Blender
   switch is on): a second `TOOL_SERVER_CONNECTIONS` entry, `{type:"openapi", url:"http://127.0.0.1:<mcpo's port>/blender"`
   (mcpo's config mounts Blender Lab's server there, since 2026-11-28),
