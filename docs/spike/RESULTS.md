@@ -3250,7 +3250,26 @@ in 44 s). A-B-A, the same script from this computer through the gate on 4000:
 - **The same card also held the owner's Twinmotion (its view rendering) and Unreal Editor** through all three sets (62
   GB in use with them, against about 49 GB for the farm alone this morning). The A-B-A bracketing holds, but under that
   load a 0.3 s gap says less: measure again with the editors closed and 0 clients before moving the pin.
-- **Put back on v0.10.0 at 15:27:57**; the farm pin stays v0.10.0 (asked). Files:
+- **Put back on v0.10.0 at 15:27:57**; the farm pin stays v0.10.0 (asked).
+
+**Again, the editors closed (16:58–17:03; the owner, 16:57: *"yes, I closed twinmotion and unreal, test Basalt now"*).**
+The card held 55.9 GB at 3 % use before it, the owner's client connected, no seat used. The same switch both ways, A-B-A,
+four runs a set (16, then 32 three times):
+
+| | v0.10.0 | v0.11.0 | v0.10.0 again |
+|---|---|---|---|
+| 16, cold start: first word p95 | 2.45 s | 2.85 s (first run after the start) | 3.24 s (first run after the start) |
+| 32, cold start: first word p95 | 4.72, 4.70, 4.66 s: pass | **5.06, 5.06, 5.29 s: fail** | 4.80, 4.81, 4.72 s: pass |
+| 32, under way: first word p95 | 0.60, 0.63, 0.74 s | 0.77, 0.95, 0.93 s | 0.91, 0.78, 0.77 s |
+| 32, cold start: slowest tenth | 56.5, 55.4, 53.8 tok/s | 50.1, 52.8, 53.9 | 52.9, 49.0, 52.7 |
+
+- **Confirmed: on this card v0.11.0 reads 32 new ~4,000-token texts at once 0.3–0.6 s more slowly.** That is
+  5.06–5.29 s in five runs over two rounds, against 4.66–4.85 s in ten runs of v0.10.0, so it fails the class rule
+  where v0.10.0 passes. The rest is within a run's spread; a 16-person first run after a start is slow on both.
+- On the DGX Spark (NVFP4, Linux, 16 seats) v0.11.0 was equal or better (above). This is Windows, MXFP8, 48 seats.
+- **The farm's pin stays v0.10.0** (DECISIONS 16:57: it moves only if v0.11.0 holds the class rule). The live farm is
+  back on v0.10.0 (17:02:05); v0.11.0's folder stays beside it in `F:\LlmOnLan\basalt`.
+- Files: `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-noeditors-class-*-20261223.json`. Files:
   `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-class-*-20261223.json` (no reply text kept).
 
 # Mistral 5 Nano, the Hub's Basalt pack, switched to from the panel (RTX PRO 6000, 2026-12-21 14:11–14:17, by day)

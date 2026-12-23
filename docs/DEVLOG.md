@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (16:57–17:04) — By day: **Basalt v0.11.0 on the PRO 6000 again, the editors closed: slower for 32 cold starts, the pin stays v0.10.0**
+
+- **The owner, 16:57:** *"yes, I closed twinmotion and unreal, test Basalt now"* (DECISIONS). The card held 55.9 GB at
+  3 %, no editor process, the owner's client connected, no seat used.
+- **A-B-A** (RESULTS), the same switch script both ways (16:59:04–17:00:03, 17:01:10–17:02:05), four runs a set.
+  32 cold starts: v0.10.0 4.66–4.81 s, passing; v0.11.0 5.06–5.29 s, failing the 5 s line. With the 15:22 round that
+  makes ten runs against five, the same way each time. The rest is within a run's spread.
+- **The pin stays v0.10.0**, by the 16:57 rule. The live farm is back on v0.10.0 and healthy. v0.11.0's folder stays in
+  `F:\LlmOnLan\basalt` (the panel offers nothing: its version equals the pin).
+
 ## 2026-12-23 (15:46–16:25) — By day: **client v0.2.31 released** (the owner's word of 15:20)
 
 - **The tag:** `npm run release:patch` in `shell/` (15:47): `728178aa release: v0.2.31`, pushed with `main`. `origin/main` was
