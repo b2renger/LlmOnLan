@@ -26,6 +26,20 @@ tokenizer, the one that would end `--trust-remote-code`): open, untouched since 
   (56,704,839 bytes) was downloaded into the session's scratch folder and checked against the release's digest
   (`sha256:635d8179…`, equal).
 
+## The tools we pin (03:21–03:24 local)
+
+As [2026-12-20's table](TOOL_UPDATES_2026-12-20.md) says, with one release new since:
+
+| Tool | Our pin | Newest | For us |
+|---|---|---|---|
+| Open WebUI | 0.14.3 | 0.14.3 | Current. |
+| The coding agent's Node (24) | 24.24.0 | 24.24.0 (2026-12-07, security) | Current. |
+| Electron (45) | 45.7.0 | 45.8.2 (2026-12-18) | As 12-20: Chromium and V8 fixes, worth the next client release (a bump with its release check). |
+| LiteLLM | 1.108.19 (LTS) | **1.115.0** (2026-12-22, off the LTS line); the LTS's newest is still 1.108.33 (2026-12-18) | Nothing new on the LTS line since 12-20's note (1.108.33 asks a `Content-Type` that matches the body: the seat gate forwards the client's own). |
+| python-build-standalone | 20261201 | 20261215 | As 12-16 and 12-20: no bump. |
+| Ollama | v0.40.21 | v0.40.25 | As 12-20. |
+| llama.cpp | b13368 | b13638 | As 12-20: a farm entry for Mistral 5 or Glimmer on llama.cpp needs the pin past b13507. |
+
 ## NVIDIA's prepared Qwen4 core: how many people at once (read, not run)
 
 The owner's yes of 2026-12-22 (question 4): the core and HyperFlare downloaded on the PRO 6000, its many-people mode
