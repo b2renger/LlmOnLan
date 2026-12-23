@@ -1108,7 +1108,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (2026-12-23 08:59, DECISIONS):** the owner closes the Farm app before the night session of 2026-12-27 and says so in
   the chat; that night runs it.
 - **Twinmotion's MCP server as a tool in Open WebUI, like Blender** ([TWINMOTION_MCP_PLAN](TWINMOTION_MCP_PLAN.md)):
-  **approved 2026-12-23 12:04, being built** (moved out of this section by the session that finishes it).
+  **approved 2026-12-23 12:04, built the same day** (in the client test build `0.2.30+d1223c`); left: the real Twinmotion
+  (the PRO 6000's 2026.1 has no MCP server: HUMAN_TESTS T15).
+- **The Unreal Editor's MCP server as a tool, the same way** ([UNREAL_MCP_PLAN](UNREAL_MCP_PLAN.md), the owner's ask of
+  2026-12-23 12:04): UE 5.9's built-in plugin (`http://127.0.0.1:8000/mcp`, no key, an Origin allow-list, four
+  meta-tools). **Needs:** the plan's approval, its privacy.md line, and UE 5.9 on the PRO 6000 (5.7 there has no MCP).
+- **The ComfyQ tool's picture, shown once** (2026-12-23): Open WebUI shows a tool's image in a *View Result* block, or
+  folds it into a collapsed *Explored* group, depending on whether the model wrote a sentence between its calls; with the
+  Markdown line added the same day, a picture shows twice in the first case. Dropping the image item shows it once but
+  the model no longer sees it. **Needs:** the owner's choice.
 - **A *Restart Basalt* button for the model that runs** (found 2026-12-23 on spark-59f9): after *Update Basalt*,
   nothing in the panel starts Basalt from the new release for the model it serves (its Serve answers *already
   serves*; Apply waits for a change). The panel now says so and names what does (Serve on another model, an Applied

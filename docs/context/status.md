@@ -69,10 +69,11 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (nights n° 39 to n° 44 and the fixes of 2026-12-23), in the client test build
-0.2.30+d1223b** (built 2026-12-23 11:34, HUMAN_TESTS T13; installed on the PRO 6000 by a session; in place of
-0.2.30+d1223a, +n44b and the builds before them: it adds Generate's video playing, full screen in the Preview, Other
-project on a new chat, and a picture from Open WebUI's ComfyQ tool shown in the answer); the farm's part (the gate below,
+**On `main`, not released yet (nights n° 39 to n° 44 and the work of 2026-12-23), in the client test build
+0.2.30+d1223c** (built 2026-12-23 12:12, HUMAN_TESTS T13 and T15; installed on the PRO 6000 by a session; in place of
+0.2.30+d1223b, +d1223a, +n44b and the builds before them: it adds Generate's video playing, full screen in the Preview,
+Other project on a new chat, a picture from Open WebUI's ComfyQ tool shown in the answer, and the **Twinmotion** switch,
+TWINMOTION_MCP_PLAN); the farm's part (the gate below,
 with its ceiling on what it reads at once; Basalt's cache share and reading speed; the line after *Update Basalt*) is
 **released in farm-v0.0.69 and farm-v0.0.70** (below; DEVLOG 2026-12-19 to 2026-12-23):
 - **2026-12-22 and 23:** the client's **ComfyQ tool in Open WebUI** (COMFYQ_PLAN step 4; it takes a machine's name and

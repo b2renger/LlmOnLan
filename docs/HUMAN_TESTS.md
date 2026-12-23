@@ -9,10 +9,10 @@ leaves this page for one line under *Done*; its steps stay in git history and th
 **Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.70** (2026-12-23 11:03: farm-v0.0.69's gate that
 fetches nothing, and the panel's cache share and reading speed on Basalt and its line after *Update Basalt*; installed
 by a session on the PRO 6000 and both Sparks). **Under test, installed on this computer by the session:** the client
-**0.2.30+d1223b** (`shell\dist\LlmOnLan-Setup-0.2.30+d1223b-windows-x64.exe`, 120,621,272 bytes, sha256
-`20d8025f2426da97ee436a7ba592b4877fbedc90d55a16ae683089a317defaf9`: 0.2.30+n44b, and Generate's video plays, F is full
-screen in the Preview, Other project on a new chat, the project hint and tab row on a narrow window, and **a picture made
-through Open WebUI's ComfyQ tool shows in the answer**). Write what
+**0.2.30+d1223c** (`shell\dist\LlmOnLan-Setup-0.2.30+d1223c-windows-x64.exe`, 120,623,383 bytes, sha256
+`b83fe580bca410de3473f8fa6b946e131ca715fb86dab4ce7499a12df66106d8`: 0.2.30+n44b, and Generate's video plays, F is full
+screen in the Preview, Other project on a new chat, the project hint and tab row on a narrow window, **a picture made
+through Open WebUI's ComfyQ tool shows in the answer**, and the **Twinmotion** switch, T15). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -285,8 +285,9 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   picture in seconds* worked and Qwen4 described the picture, **but the picture shows only inside the collapsed
   *Explored …* block** (open it to see it), while the tool says *shown in the chat*. **Fixed in 0.2.30+d1223b** (your
   *"fix the picture now"*, 11:02): the answer starts with the picture (checked on Open WebUI 0.14.0 and 0.14.3, and
-  with real Qwen4); **your step:** with a picture model served (Flux 3 Klein was not, at 11:38), only ComfyQ on in an
-  Open WebUI chat, *"make me a picture of …"*: the picture is in the answer, not only in *Explored …*.
+  with real Qwen4). **Done by the session at 12:14 on your client (0.2.30+d1223c) with your Flux 3 Klein on AN-A6000:**
+  the red bicycle came back in the answer, 1248 × 832; that time it showed **twice** (Open WebUI also drew the tool's
+  own copy, in a *View Result* block: it does when the model writes a sentence between its calls): asked in the chat.
 
 ### T15 Twinmotion as a tool in Open WebUI (5 min, a computer with a Twinmotion that has the MCP server)
 *Needs:* the client test build **0.2.30+d1223c** (or later); a Twinmotion release with the **MCP server** (Epic's page

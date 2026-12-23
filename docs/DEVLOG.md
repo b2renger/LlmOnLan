@@ -9,6 +9,37 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (12:04–12:24) — By day: **the Twinmotion switch built** (client test build `0.2.30+d1223c`); a real Flux picture back in Open WebUI's answer (twice, once); **the owner's ComfyQ MCP in a real Open WebUI**: no picture shown; UNREAL_MCP_PLAN
+
+**The owner, 12:04:** *"yes to both, build the twinmotion tool, build a plan for unreal mcp aswell"*; 12:11: *"I pulled
+comfyQ on the other machines, you can test with flux3 klein and its edit variant and with fast h3"* (DECISIONS).
+- **Twinmotion** (`2e42b87e`): the Preferences switch, its port and *Test connection* (`util.ts` `probeMcp`), the env
+  entry (`configBridge` `setTwinmotionTools`, `type mcp`, `http://localhost:<port>/mcp`, `auth_type none`: 0.14.0's
+  code sends a header only for bearer, session and OAuth types), set at boot and on each change. `shell-main`: two
+  tests (114/0); `test:chat` 2,113/0/1, lint clean. **`docs/spike/runs/owui_twinmotion_check.js`** (a stand-in answering
+  as Epic's page describes: 127.0.0.1 only, no key, `EnvironmentToolset.SetTimeAndLocation`): PASSED on 0.14.0 and 0.14.3
+  (OWUI reaches `localhost` on IPv4; offers the model `lol-twinmotion_EnvironmentToolset_SetTimeAndLocation`, calls the
+  dotted name; no Authorization, no Origin; the answer reaches the model). On the installed client: the row off, port
+  8100, *Test connection* in red: *"nothing answers there (http://localhost:8100/mcp). In Twinmotion: …"*. **The real
+  Twinmotion is not possible here:** the PRO 6000's 2026.1 has no MCP module (its two file manifests name none; its log
+  never said `LogTwinmotionMCP`): HUMAN_TESTS T15 waits for the release that has it.
+- **ComfyQ's machines, after the owner's pull:** all three answer `/mcp` (six tools); its `comfyq_list_cards` lists four
+  machines (AN-4090-2 FastH3; AN-RTX4090 TripoSplat 3D; **AN-A6000** 10.10.17.79: Flux 3 Klein edit and Krea 2 Turbo;
+  AN-5090-2 *being set up*); the farm's list showed AN-A6000 a few seconds later.
+- **Our ComfyQ tool, a real Flux picture** (12:14:33–12:16:00, the installed `0.2.30+d1223c`, only ComfyQ on): Qwen4 chose
+  *Make a picture, slower but finer* (FLUX.3 Klein) on AN-A6000, booked *next in line*, and the answer shows the red
+  bicycle (1248 × 832) **twice**: Open WebUI drew the tool's own copy in a *View Result* block (Qwen4 wrote a sentence
+  before `get_result`, so that call was not folded into the collapsed *Explored* group as at 10:40), and our Markdown line
+  drew it again. Filed as the owner's choice (plans ▸ 4).
+- **The owner's ComfyQ MCP in a real Open WebUI** (its contract's *not yet*; a scratch Open WebUI on 0.14.0 with only
+  `http://10.10.17.79:3000/mcp`, real Qwen4 through the live gate, one real job under the name *LOL test*): in one turn,
+  79 s, Qwen4 listed, read the guide, booked FLUX.3 Klein with its defaults, waited and described the picture; **the page
+  drew no picture and the answer carried no link** to it. A second turn (*"show me the picture"*) never ended in 300 s.
+  So the MCP's image items need the same as ours: the model told to put each result's `link` in its answer.
+- **UNREAL_MCP_PLAN** proposed (Epic's *Unreal MCP in Unreal Editor*, read by an explorer: UE 5.9's built-in plugin,
+  `http://127.0.0.1:8000/mcp`, no key, an Origin allow-list, four meta-tools, screenshots as image blocks); the PRO 6000
+  has UE 5.7, with no MCP plugin.
+
 ## 2026-12-23 (11:02–11:39) — By day: **farm-v0.0.70 released and on all three boxes**; **a picture from Open WebUI's ComfyQ tool comes back in the answer** (client test build `0.2.30+d1223b`); ComfyQ's own MCP read; the Twinmotion plan
 
 **The owner, 11:02:** *"yes to all, tag farm-v0.0.70 and fix the picture now. I want the picture to come back in OWUI,
