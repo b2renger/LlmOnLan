@@ -43,6 +43,14 @@ commit so the history records that a feature was tested + documented before it w
     - a viewport screenshot, 1526×862: the model saw and described it, but **Open WebUI showed it only inside the
       collapsed *Explored* group** (the calls back to back);
     - a point light added at (−256, 0, 520), 500 above the PlayerStart.
+- **After the advisor:**
+  - Every caller of `repoint` / `buildSidecarEnv` / `sidecar.start` passes `comfyq` (grep).
+  - The client was given back through its dialog and started from Explorer with no flags (15:13:06). **One Open WebUI
+    start, ready in 10.7 s, no restart**, with `image_generation=true` read signed in: the saved `lastFarmComfyq` works.
+  - No process, port or temp folder left by the checks.
+  - **The panel's downgrade offer fixed** (the bug the 13:22 run reproduced): `admin/index.html` offers *Update Basalt*
+    only when the farm's Basalt is OLDER than its pin, compared as numbers. The panel test's new cases (0.11.0, 0.10.1
+    and 1.0.0 under a 0.10.0 pin: no offer; 0.9.0: the offer) failed before and pass after. Farm 360 on both Nodes.
 - **Left in the owner's things** (theirs to delete):
   - Open WebUI chats *Sky Sunset Edit*, *Twinmotion Scene Statistics* and *Unreal Editor Ac…*;
   - the note *Landscape at sunset (SVG)*;

@@ -3264,6 +3264,14 @@ test('panel: Basalt\'s section lists its models with their recommendation for th
     const pending = render(adminState({ backend: be, basalt: { ...basalt, release: { version: '0.10.0', latest: '0.10.0', running: '0.8.0' } }, externalConfigured: true }));
     assert.ok(!pending.includes('data-bupdate') && pending.includes('Basalt 0.10.0 is downloaded')
         && pending.includes('Basalt still serves with 0.8.0 until it starts again') && pending.includes('close the Farm app and open it'), 'downloaded, not serving yet: said, and how it starts');
+    // A Basalt NEWER than the farm's pin (2026-12-23, spark-59f9: v0.11.0 installed by hand under a v0.10.0 pin): never
+    // offered the older one as an "update", which would have moved it back.
+    for (const [version, latest] of [['0.11.0', '0.10.0'], ['0.10.1', '0.10.0'], ['1.0.0', '0.10.0']]) {
+        const newer = render(adminState({ backend: be, basalt: { ...basalt, release: { version, latest, running: version } }, externalConfigured: true }));
+        assert.ok(!newer.includes('data-bupdate') && !newer.includes('Update Basalt'), `Basalt ${version} under a ${latest} pin: no downgrade offered`);
+    }
+    const nine = render(adminState({ backend: be, basalt: { ...basalt, release: { version: '0.9.0', latest: '0.10.0' } }, externalConfigured: true }));
+    assert.ok(nine.includes('data-bupdate') && nine.includes('This farm has Basalt 0.9.0; 0.10.0 runs every model above.'), '0.9.0 under a 0.10.0 pin: older, compared as numbers, not as text');
 });
 
 test('panel: llama.cpp standby hides Offer/Default, and Rename on the default row', () => {

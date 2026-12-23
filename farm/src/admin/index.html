@@ -1115,7 +1115,10 @@ function basaltModelsBlock(s, jobRunning) {
   const b = s.basalt;
   if (!b || !Array.isArray(b.models) || !b.models.length) return '';
   const dlBusy = !!(s.download && !s.download.done);
-  const old = b.release && b.release.version && b.release.latest && b.release.version !== b.release.latest;
+  // Older than the farm's pin, compared as numbers: a Basalt NEWER than the pin (installed by hand, spark-59f9
+  // 2026-12-23) is not offered the older one. ponytail: a short copy of basaltSetup.js versionAtMost, the panel being a page.
+  const older = (a, z) => { const x = String(a).split('.').map(Number); const y = String(z).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
+  const old = b.release && b.release.version && b.release.latest && older(b.release.version, b.release.latest);
   const rows = b.models.map((m) => {
     let btn;
     if (m.current && b.running === false && s.backend && s.backend.engine === 'external') btn = `<button class="start" data-bserve="${esc(m.id)}"${jobRunning ? ' disabled' : ''}>Start</button>`;
