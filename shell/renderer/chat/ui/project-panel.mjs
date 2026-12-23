@@ -1142,7 +1142,10 @@ function createPanel(host, app) {
     epoch += 1;
     const mine = epoch;
     thread = ctx && ctx.thread ? ctx.thread : thread;
-    const id = (ctx && ctx.studio && ctx.studio.projectId) || (thread && thread.studio && thread.studio.projectId) || '';
+    // The binding comes from this ctx: its studio, else ITS thread's. Not from `thread` kept from an earlier ctx: a new
+    // chat has none yet, and the chat it came from bound it back to that project on Other project (2026-12-23).
+    const own = ctx && ctx.thread;
+    const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
     // The git address too: one typed for the last project is not this one's (loadRemote fills an empty field).
     if (id !== projectId) { projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; }
     planSeen(app.state && app.state.threadId, !!projectId);

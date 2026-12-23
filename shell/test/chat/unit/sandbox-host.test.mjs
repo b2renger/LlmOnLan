@@ -15,7 +15,7 @@
 // window that delivers message events, and a guest whose replies each test writes itself.
 import assert from 'node:assert/strict';
 
-import { createSandbox } from '../../../renderer/chat/sandbox/host.mjs';
+import { createSandbox, servedFrame } from '../../../renderer/chat/sandbox/host.mjs';
 import { API_KEYS } from '../../../renderer/chat/core/types.mjs';
 import { MAX_DROPPED } from '../../../renderer/chat/sandbox/protocol.mjs';
 import { t } from '../../../renderer/chat/core/i18n.mjs';
@@ -120,6 +120,15 @@ export default (test) => {
     assert.equal(fr.src.endsWith('/sandbox/runner.html'), true, 'the runner is resolved from the module, not from location');
     assert.equal(mount.children.length, 1);
     sb.destroy();
+  });
+
+  test('the Preview’s served frame may go full screen, and is given nothing else; anything but a served page is refused', () => {
+    const { doc } = world(() => null);
+    const fr = /** @type {any} */ (servedFrame(/** @type {any} */ (doc), 'http://127.0.0.1:5173/index.html', 'Preview'));
+    assert.equal(fr.attrs.allow, 'fullscreen', 'a deck’s F and a scene’s full-screen button need it (T13 step 4, 2026-12-23)');
+    assert.equal(fr.attrs.sandbox, 'allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock');
+    assert.equal(fr.src, 'http://127.0.0.1:5173/index.html');
+    assert.throws(() => servedFrame(/** @type {any} */ (doc), 'https://example.org/', 'x'), /only a page this app serves/);
   });
 
   test('two callers asking at once get ONE frame, and neither is told ready early', async () => {

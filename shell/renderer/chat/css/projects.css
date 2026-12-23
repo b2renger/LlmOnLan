@@ -190,7 +190,7 @@
 .chat-proj-more-menu .chat-proj-btn:hover:not(:disabled) { background: var(--surface-2); border-color: transparent; }
 .chat-proj-more-menu .chat-proj-btn[aria-pressed='true'] { border-color: transparent; }
 .chat-proj-cols { grid-template-columns: minmax(0, 1fr); }
-.chat-proj-tabs-row { display: flex; align-items: center; gap: 8px; }
+.chat-proj-tabs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }   /* a narrow panel puts Files under the tabs, not past its edge (2026-12-23, 1264 px Split) */
 .chat-proj-tabs { display: inline-flex; gap: 0; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
 .chat-proj-tabs .chat-proj-tab { height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); }
 .chat-proj-tabs .chat-proj-tab:hover:not(:disabled) { color: var(--text); }

@@ -5,9 +5,12 @@
   <!-- connect-src is load-bearing: without it, fetch() falls back to default-src
        'self' and LOL Vibe's direct calls to the farm's LAN endpoint are BLOCKED
        (dropdown shows "unreachable", sends fail with "Failed to fetch"). The farm
-       address is discovered at runtime, so it cannot be listed literally. -->
+       address is discovered at runtime, so it cannot be listed literally.
+       media-src 'self' data: is load-bearing too: LOL Vibe shows a ComfyQ video or sound as a data: URL of the copy
+       the chat keeps (app/comfyq.mjs 'comfyq-media'); without it the player is refused ("Media load rejected by URL
+       safety check", 2026-12-23). The harness page carries the same line (h0 checks). -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http: https: ws: wss:; frame-src 'self' http://127.0.0.1:*;" />
+        content="default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http: https: ws: wss:; frame-src 'self' http://127.0.0.1:*;" />
   <title>LlmOnLan</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="styles.css" />

@@ -478,6 +478,17 @@ export default [
                 return th && th.studio && th.studio.panel === 'project' ? th.studio : null;
             }, { timeout: 10000 });
             h.eq(stored.projectId, secondId, '...and its stored studio keeps the project and the open panel, for when it is opened again');
+            // ...and before its first message, Other project takes it out of that project (2026-12-23, on the owner's
+            // client: the panel read the project back from its copy of the chat it came from, so the click did nothing).
+            // The project's chat opened again first, from the store, as a person clicks it in the list.
+            await h.eval((id) => window.LolChat.app.controller.selectThread(id), was);
+            await h.waitFor(async (id) => (window.LolChat.app.state.threadId === id && window.LolChat.debug.project.state().projectId ? true : null), { timeout: 10000, args: [was] });
+            await h.click('#chat-new');
+            await h.waitFor((w) => (window.LolChat.app.state.threadId !== w && window.LolChat.debug.project.state().projectId ? true : null), { timeout: 10000, args: [was] });
+            await h.click('#lolchat .chat-proj-other');
+            await h.sleep(400);
+            h.eq(await h.eval(() => window.LolChat.debug.project.state().projectId || ''), '', 'Other project on an inherited new chat unbinds it');
+            h.assert(await h.eval(() => !!document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in')), '...and offers to pick or make one');
             // A temporary chat stays plain, whatever was open.
             await h.eval(() => { window.LolChat.app.controller.newThread({ ephemeral: true }); return true; });
             await h.waitFor(() => (/press Project/.test((document.querySelector('#chat-empty') || {}).textContent || '') ? true : null), { timeout: 10000 });

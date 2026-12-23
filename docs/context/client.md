@@ -64,6 +64,8 @@
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
   the reply follows it (the place in the queue, the progress, the result kept as the reply's parts); "list", "cancel".
+  A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
+  `media-src 'self' data:` allows (missing until 2026-12-23: the player was refused; harness k44 step 5b).
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
   default: shape, size, duration, steps, seed) are sent with their defaults, the seed drawn afresh (2026-12-22). **In Open
   WebUI, by a tool call** (COMFYQ_PLAN step 4, `src/main/comfyqTools.ts`): the *ComfyQ* tool server (owui-contract), the
@@ -86,7 +88,8 @@
   what works; **Annotate** on the Preview, VIBE_ANNOTATE step 2, the same night: marks
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
   `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`; the
-  **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, since v0.2.28: Fit or six screens and Custom, the frame at
+  **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, since v0.2.28 (the frame may go full screen, `allow="fullscreen"`,
+  2026-12-23: a deck's F): Fit or six screens and Custom, the frame at
   that size in CSS pixels with no border, scaled down to fit, `projects/preview-sizes.mjs`, kept per project while the
   app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, since v0.2.28: the
   panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
@@ -221,7 +224,8 @@
   written, and imports a v0.1.x profile ONCE from the default session under userData (left there as a
   backup; `legacyClientDataImported`). The OWUI `<webview>` keeps `persist:owui` (`userData/Partitions/owui`
   — only its token and caches).
-  Perf invariants worth keeping: the renderer CSP MUST carry `connect-src 'self' http: https:` (else LOL
+  Perf invariants worth keeping: the renderer CSP MUST carry `media-src 'self' data:` (else a ComfyQ video in LOL Vibe
+  never plays) and `connect-src 'self' http: https:` (else LOL
   Chat and the Computer cannot reach the LAN farm at all); the whole farm context (endpoint, password,
   model, SearXNG, TTS, OCR, ctx/slot) is persisted so a cold launch spawns the sidecar **once** — saved
   whenever the settings lack it (`farmSelect.ts` `connectPlan`), not only when OWUI restarts (until

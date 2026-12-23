@@ -115,7 +115,7 @@
   top: anchor(top); right: anchor(right); bottom: anchor(bottom); left: anchor(left);
 }
 #lolchat .chat-empty p { margin: 0; }
-#lolchat .chat-empty .detail { font-size: 12px; color: var(--grey); }
+#lolchat .chat-empty .detail { font-size: 12px; color: var(--grey); max-width: min(64ch, calc(100% - 48px)); text-align: center; }   /* the project hint is long: a margin, not edge to edge (2026-12-23) */
 
 /* ---- composer ---- */
 /* VIBE_REDESIGN_PLAN C1 (owner, 2026-12-09): one card — the text on top, one quiet row under it. */

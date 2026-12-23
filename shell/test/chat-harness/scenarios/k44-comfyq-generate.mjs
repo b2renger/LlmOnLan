@@ -127,6 +127,30 @@ export default [
       h.assert(img > 20, 'the result is shown in the reply, from the chat’s own store');
       h.eq((await h.mock.log({ path: '/lol/comfyq/output' })).length, 1, 'the result fetched once');
 
+      // 5b. A video or a sound (the 'comfyq-media' part) plays in the page. Its CSP had no media-src, so the player was
+      // refused ("Media load rejected by URL safety check", 2026-12-23, a real job on AN-4090-2) while a picture showed:
+      // the renderer itself, on a clip kept as the chat keeps one. Not decodable bytes on purpose: only the page's
+      // refusal is tested, which comes before any decoding.
+      const media = await h.eval(async () => {
+        const app = /** @type {any} */ (window).LolChat.app;
+        /** @type {string[]} */ const blocked = [];
+        const on = (/** @type {any} */ e) => { blocked.push(String(e.effectiveDirective)); };
+        document.addEventListener('securitypolicyviolation', on);
+        const blob = new Blob([new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109])], { type: 'video/mp4' });
+        const attId = await app.repo.putAttachment({ threadId: app.state.threadId, name: 'clip.mp4', mime: 'video/mp4', size: blob.size, sha256: null, status: 'ready', blob });
+        const r = app.registry.list(app.SLOTS.PART_RENDERERS).find((/** @type {any} */ x) => x.type === 'comfyq-media');
+        const el = /** @type {HTMLVideoElement} */ (r.render({ type: 'comfyq-media', attId: String(attId), kind: 'video', mime: 'video/mp4' }));
+        document.body.append(el);
+        for (let i = 0; i < 50 && !(el.getAttribute('src') && (el.error || el.readyState > 0)); i++) await new Promise((res) => setTimeout(res, 100));
+        document.removeEventListener('securitypolicyviolation', on);
+        el.remove();
+        return { tag: el.tagName, src: (el.getAttribute('src') || '').slice(0, 20), error: el.error ? String(el.error.message || el.error.code) : '', blocked };
+      });
+      h.eq(media.tag, 'VIDEO', 'a video result is a video player');
+      h.assert(/^data:video\/mp4/.test(media.src), `the player is given the kept clip: ${media.src}`);
+      h.assert(!/URL safety check/i.test(media.error) && !media.blocked.includes('media-src'),
+        `the page lets the clip load (its error, if any, is the stand-in bytes' own): ${media.error} | refused: ${media.blocked.join(',')}`);
+
       // 6. "list" goes back to the models; a number and a prompt book another job; "cancel" takes it out of the queue.
       await send(h, 'list');
       await replyWith(h, /Flux Dev[\s\S]*Qwen Image Edit/);

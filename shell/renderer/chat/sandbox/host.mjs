@@ -41,6 +41,9 @@ export function servedFrame(doc, src, title) {
   if (!/^http:\/\/127\.0\.0\.1:\d+\//.test(String(src))) throw new Error('servedFrame: only a page this app serves on 127.0.0.1');
   const frame = /** @type {HTMLIFrameElement} */ (doc.createElement('iframe'));
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock');
+  // Full screen, and only that (2026-12-23): a deck's F and a scene's full-screen button call requestFullscreen, which
+  // a frame refuses without this ("F is full screen", HUMAN_TESTS T13 step 4). Esc leaves it; the guests make none.
+  frame.setAttribute('allow', 'fullscreen');
   frame.title = title;
   frame.src = src;
   return frame;
