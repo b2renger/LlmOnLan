@@ -917,20 +917,24 @@ export default [
                 /** @type {any} */ (window).__pointerdownLive = live;
                 return true;
             });
-            const counts = [];
+            // The panel's own listeners, by their names (ui/project-panel.mjs onDownMore, onDownFiles). Another
+            // module's one listener reaches the document whenever that module first runs (the model chip's, anonymous):
+            // counting every listener compared closes that it could fall between (0, 0, 1 on 2026-12-23, night n° 44;
+            // 0, 1, 1 and 1, 1, 1 on 2026-12-21). The panel's leak added its two at EVERY close (3, 5, 7 before the fix).
+            const panels = () => h.eval(() => [.../** @type {any} */ (window).__pointerdownLive].filter((f) => /^onDown(More|Files)$/.test(f.name)).length);
+            const open = [], counts = [], all = [];
             for (let i = 0; i < 3; i++) {
                 await h.eval(() => { window.LolChat.app.work.open('project'); return true; });
                 await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-more-wrap') ? true : null));
+                open.push(await panels());
                 await h.eval(() => { window.LolChat.app.work.open('page'); return true; });
                 await h.waitFor(() => (document.querySelector('#lolchat .chat-proj-more-wrap') ? null : true));
-                counts.push(await h.eval(() => /** @type {any} */ (window).__pointerdownLive.size));
+                counts.push(await panels());
+                all.push(await h.eval(() => /** @type {any} */ (window).__pointerdownLive.size));
             }
-            // The second and third closes are compared, not the first: one listener of another module's reaches the
-            // document whenever that module first runs, before the first close, after it, or not at all (five runs
-            // alone on 2026-12-21: 0, 1, 1 twice, 1, 1, 1 twice, 0, 0, 0 once; the first close as the yardstick failed
-            // two of them). The panel's own leak grew at EVERY close (3, 5, 7 before the fix), which this still catches.
-            h.eq(counts[2], counts[1], `the document's pointerdown listeners after each close: ${counts.join(', ')}`);
-            h.note(`after each close: ${counts.join(', ')}`);
+            h.eq(open.join(', '), '2, 2, 2', 'the probe sees the open panel\'s two listeners');
+            h.eq(counts.join(', '), '0, 0, 0', `the panel's pointerdown listeners left on the document after each close (every listener: ${all.join(', ')})`);
+            h.note(`the panel's while open: ${open.join(', ')}; after each close: ${counts.join(', ')}; every listener: ${all.join(', ')}`);
         },
     },
 ];
