@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the two questions of the 17:25 answer (the evening of 2026-12-22): no answer, defaults taken, 2026-12-23.**
+  - (1) A picture made by an earlier ComfyQ job as the next job's input, in Open WebUI's ComfyQ tool (COMFYQ_PLAN
+    item 5, way (a)): *default taken*, **written in the plan, not built**.
+  - (2) Our ComfyQ tool reading a picture attached in Open WebUI with the person's own session (way (b), an exception
+    to the 2026-11-05 rule: no new call into Open WebUI): *default taken*, **not built**.
 - **2026-12-22, the chat (17:25), the ComfyQ privacy line: *"yes change the privacy line"*.** `privacy.md`'s ComfyQ line
   covers LOL Vibe's *Generate* and Open WebUI's *ComfyQ* tool (the model writes the prompt and books when the person asks),
   in the wording proposed at 17:10. In the same message: *"why when I attach and image to the caht it cannot be sent to
