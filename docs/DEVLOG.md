@@ -9,6 +9,46 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (11:02–11:39) — By day: **farm-v0.0.70 released and on all three boxes**; **a picture from Open WebUI's ComfyQ tool comes back in the answer** (client test build `0.2.30+d1223b`); ComfyQ's own MCP read; the Twinmotion plan
+
+**The owner, 11:02:** *"yes to all, tag farm-v0.0.70 and fix the picture now. I want the picture to come back in OWUI,
+check comfyQ state the mcp should be here"*; 11:24: ComfyQ's MCP is on AN-5090-2 (10.10.17.170) only, and *"support
+twinmotion mcp in OWUI through a tool like blender"* (DECISIONS).
+- **farm-v0.0.70** (`npm run release:patch` at 11:03, `6d474fd8`; no farm commit after the test build's source): CI
+  green; the arm64 AppImage `ad9b88d0…8ebc`, the Windows installer `6e3c0a1f…02ef`, both = GitHub's digests. spark-59f9
+  (11:25–11:26, Qwen4 on Basalt v0.10.0) and spark-2cb5 (11:26, Nano, `lol-m5-basalt` active) as `lol-farm-app-0070`;
+  the PRO 6000 (closed 11:35:46, stopped in 13 s, Basalt served 11:36:55, up 11:37:08), so its Farm app offers no
+  update to restart the farm in a lesson.
+- **ComfyQ's MCP** (read only): on GitHub `main` (`5234cee` 2026-12-22, its review's fixes `5e3dd8e` 2026-12-23;
+  `E:\ComfyQ` is a month old and was not touched). AN-RTX4090 and AN-4090-2 answer 404 to `POST /mcp` (an older
+  ComfyQ); **AN-5090-2 answers**: `mcp: true`, six tools (`comfyq_list_cards`, `comfyq_card_guide`, `comfyq_upload`,
+  `comfyq_generate`, `comfyq_job`, `comfyq_cancel`). Its contract (`docs/mcp.md`) says a picture comes back as an MCP
+  image *"Open WebUI stores and shows in the chat"* and that no real Open WebUI was tried: Open WebUI 0.14 draws such an
+  item only inside the collapsed call (below); its per-result `link` (`http://<machine>:3000/images/<file>`) is the way
+  around it, as ours.
+- **The picture fix** (`14d08a70`): `get_result` keeps a picture in `comfyq-results` too and gives its signed link as a
+  Markdown image the model is told to start its answer with (*"The person cannot see the picture yet: start your answer
+  with this line, as it is: ![…](…)"*); the image item stays, so the model sees it; *"N result(s) shown in the chat"*
+  (false in Open WebUI) is now *"attached for you to see (the person does not see them)"*; INSTRUCTIONS and
+  `get_result`'s description say a picture or a video comes as a line for the answer. **Checks that fail before:** the
+  unit test (the kept picture, its signed link served as `image/png`); `owui_comfyq_check.js`'s new point 4 (the
+  picture as a Markdown image in the saved answer, its link served, and drawn by Open WebUI's own page in a headless
+  Edge): FAILED on the old code (*"none"*), PASSED on 0.14.0 and 0.14.3 with the fix. **Real Qwen4 through the live
+  farm** (`owui_comfyq_model_check.js`, a stand-in ComfyQ, nothing booked): with the first wording 1 of 2 runs that
+  ended showed the picture; with the final wording 2 of 2; **3 runs of 7 never ended** (turn 2's model call open after
+  300–400 s, Open WebUI's log silent after it; seen before the change too, and once last night): not looked into
+  further; AN-5090-2 joining the list (its LTX model needs a video) is a guess. The link survives a restart (the
+  listener's port is the constant 41995, its secret the saved `mcpToken`). `test:chat` 2,111/0/1; the packed
+  `0.2.30+d1223b` (sha256 `20d8025f…faf9`) equals the checkout (376 files); installed on the PRO 6000. **A real Flux
+  picture through it is not done yet:** at 11:38 AN-RTX4090 served a 3D model instead, and AN-5090-2 had left.
+- **The check's own leftovers, found and fixed:** its headless Edge survived a tree kill (Edge hands over to a browser
+  process): 16 processes with the check's temp profile stopped by that profile; the script now stops every Edge holding
+  its own profile.
+- **privacy.md** (the owner's *"fix the picture now"*): from Open WebUI, a picture is kept in `comfyq-results` too.
+- **Twinmotion:** Epic's page read (a built-in MCP server, `http://localhost:8100/mcp`, this computer only, no key, turned
+  on in Twinmotion's Preferences); Twinmotion 2026.1 is installed on the PRO 6000. [TWINMOTION_MCP_PLAN](plans/TWINMOTION_MCP_PLAN.md)
+  proposed: a Preferences switch adding one `TOOL_SERVER_CONNECTIONS` entry, as Blender's; awaiting the owner.
+
 ## 2026-12-23 (10:15–10:41) — By day: **the release check passes on both test builds**; the owner's new Flux 3 Klein models, a real job each way: **a picture from Open WebUI's ComfyQ tool stays inside the collapsed tool block**
 
 - **The release check `--hostile --farm2`, the gate before a tag** (release.md): the packed client `0.2.30+d1223a`,

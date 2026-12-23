@@ -6,15 +6,13 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.69** (2026-12-23, farm-v0.0.68 and the gate that
-fetches nothing; installed by a session on the PRO 6000 and both Sparks). **Installed on this computer by the session,
-2026-12-23 (your word of 09:07), the small builds of the day's fixes:** the client **0.2.30+d1223a**
-(`shell\dist\LlmOnLan-Setup-0.2.30+d1223a-windows-x64.exe`, 120,620,423 bytes, sha256
-`c6a5850c95dfc8add207ec8ef38efd90ca04b474aaf0544401750b82ddbc7a33`: 0.2.30+n44b, and Generate's video plays, F is full
-screen in the Preview, Other project on a new chat, the project hint and tab row on a narrow window) and the Farm app
-**0.0.69+d1223a** (`farm-app\dist\LlmOnLan-Farm-Setup-0.0.69+d1223a.exe`, 114,354,046 bytes, sha256
-`ad68043d72849e1b2a7ee84f22b006916f60fe7dac7200bf5a2f940732d06797`: farm-v0.0.69, and the panel's cache share and
-reading speed on Basalt, and what it says after *Update Basalt*). Write what
+**Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.70** (2026-12-23 11:03: farm-v0.0.69's gate that
+fetches nothing, and the panel's cache share and reading speed on Basalt and its line after *Update Basalt*; installed
+by a session on the PRO 6000 and both Sparks). **Under test, installed on this computer by the session:** the client
+**0.2.30+d1223b** (`shell\dist\LlmOnLan-Setup-0.2.30+d1223b-windows-x64.exe`, 120,621,272 bytes, sha256
+`20d8025f2426da97ee436a7ba592b4877fbedc90d55a16ae683089a317defaf9`: 0.2.30+n44b, and Generate's video plays, F is full
+screen in the Preview, Other project on a new chat, the project hint and tab row on a narrow window, and **a picture made
+through Open WebUI's ComfyQ tool shows in the answer**). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -285,7 +283,10 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   **Your Flux 3 Klein models (10:35), a real job each on 0.2.30+d1223a:** LOL Vibe's Generate edited a pasted picture
   with *Edit a picture in seconds* (*Done in about 33 s*, the picture in the chat, as asked). In Open WebUI, *Make a
   picture in seconds* worked and Qwen4 described the picture, **but the picture shows only inside the collapsed
-  *Explored …* block** (open it to see it), while the tool says *shown in the chat*: asked in the chat.
+  *Explored …* block** (open it to see it), while the tool says *shown in the chat*. **Fixed in 0.2.30+d1223b** (your
+  *"fix the picture now"*, 11:02): the answer starts with the picture (checked on Open WebUI 0.14.0 and 0.14.3, and
+  with real Qwen4); **your step:** with a picture model served (Flux 3 Klein was not, at 11:38), only ComfyQ on in an
+  Open WebUI chat, *"make me a picture of …"*: the picture is in the answer, not only in *Explored …*.
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.

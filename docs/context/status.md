@@ -3,7 +3,7 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-23) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.69`
+## Build status (2026-12-23) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.70`
 
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
@@ -70,12 +70,11 @@
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
 **On `main`, not released yet (nights n° 39 to n° 44 and the fixes of 2026-12-23), in the client test build
-0.2.30+d1223a** (built 2026-12-23 09:59, HUMAN_TESTS T13; installed on the PRO 6000 by a session the same morning; in
-place of 0.2.30+n44b and the builds before it: it adds Generate's video playing, full screen in the Preview, Other
-project on a new chat) **and the Farm app test build 0.0.69+d1223a** (10:11, installed on the PRO 6000: farm-v0.0.69
-and the panel's cache share and reading speed on Basalt, and its line after *Update Basalt*); the farm's earlier part
-(the gate below, with its ceiling on what it reads at once) is **released in farm-v0.0.69** (below; DEVLOG 2026-12-19
-to 2026-12-23):
+0.2.30+d1223b** (built 2026-12-23 11:34, HUMAN_TESTS T13; installed on the PRO 6000 by a session; in place of
+0.2.30+d1223a, +n44b and the builds before them: it adds Generate's video playing, full screen in the Preview, Other
+project on a new chat, and a picture from Open WebUI's ComfyQ tool shown in the answer); the farm's part (the gate below,
+with its ceiling on what it reads at once; Basalt's cache share and reading speed; the line after *Update Basalt*) is
+**released in farm-v0.0.69 and farm-v0.0.70** (below; DEVLOG 2026-12-19 to 2026-12-23):
 - **2026-12-22 and 23:** the client's **ComfyQ tool in Open WebUI** (COMFYQ_PLAN step 4; it takes a machine's name and
   a shortened model id, as Qwen4 writes them) and LOL Vibe's Generate sending a model's required settings with their
   defaults; the farm's **seat gate refusing a picture, a sound, a video
@@ -161,6 +160,12 @@ you to build the spark version so I can test"*:
   Python; the packed app's refresh and window checks pass. Not run on a Spark: HUMAN_TESTS T14 part B.
 - Its farm diff from farm-v0.0.65 is this feature alone (12 files). HUMAN_TESTS T14 part B, on spark-2cb5, is the first
   run on a Spark.
+
+**Farm app farm-v0.0.70** (released 2026-12-23 11:03 on the owner's word; DEVLOG of that date): farm-v0.0.69 and the
+panel's numbers on Basalt (a cached prompt token is not counted as read: a full cache hit showed 50 %, the reading
+speed 326,410 tok/s) and, after *Update Basalt*, which release still serves and how the new one starts. The test build
+`0.0.69+d1223a` (the same code) passed the client's release check `--hostile` as the second farm on 0.14.0 and 0.14.3.
+Installed by a session the same morning on the PRO 6000 and on both Sparks (`lol-farm-app-0070`).
 
 **Farm app farm-v0.0.69** (released 2026-12-23 09:08 on the owner's word; DEVLOG of that date): farm-v0.0.68 and the
 seat gate that fetches nothing: a picture, a sound, a video or a file named by an address is refused for every engine
