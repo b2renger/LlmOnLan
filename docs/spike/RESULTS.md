@@ -3227,6 +3227,29 @@ pictures on, 0 clients, the same script, the bench first (no request before it).
   is offered the older one. A pin bump never meets it; a hand install does.
 - Files: `results/spark59f9-farm070-basalt0110-qwen4nvfp4-524k-class-*-20261223.json` (no reply text kept).
 
+**And on the PRO 6000, the live farm (2026-12-23 15:22–15:29, by day; the owner's word of 15:20: *"test Basalt on the
+PRO 6000 now"*).** farm-v0.0.70, Qwen4-35B-A3B-MXFP8, 48 seats, 524,288, pictures on, Windows. One client (the owner's
+own) connected throughout. v0.11.0's `windows-x64` zip was checked against the signed manifest (106,434,979 bytes), unpacked
+beside v0.10.0 in `F:\LlmOnLan\basalt`, and given a `.venv` from the same Python 3.12.10 as v0.10.0's (pillow 13.0.0 the
+only change; every farm flag in its help). The switch: the config, settings and log copied, the Farm app closed by its
+window (*Farm stopped*, no Basalt left), only `external.basalt.root` changed, the app reopened through Explorer (healthy
+in 44 s). A-B-A, the same script from this computer through the gate on 4000:
+
+| People | v0.10.0 | v0.11.0 | v0.10.0 again |
+|---|---|---|---|
+| 16, cold start: first word p95, slowest tenth | 2.68 s, 78.7 | 2.90 s, 85.2 | 3.17 s, 83.3 |
+| 16, under way | 0.26 s, 81.2 | 0.18 s, 82.3 | 0.22 s, 82.4 |
+| 32, cold start | 4.85 s, 55.7; 4.80 s, 55.3: passes | **5.17 s, 51.3; 5.10 s, 53.9: fails** | 4.85 s, 49.3; 4.85 s, 51.2: passes |
+| 32, under way | 0.40 s, 52.5; 0.49 s, 49.0 | 0.86 s, 60.1; 1.01 s, 55.4 | 0.84 s, 56.5; 0.90 s, 59.9 |
+
+- **One difference held across the runs:** 32 new ~4,000-token texts at once wait about 0.3 s longer for their first
+  word on v0.11.0 (5.10–5.17 s against 4.80–4.85 s in four v0.10.0 runs). That crosses the class rule's 5 s line.
+- The under-way first word moved between the two v0.10.0 sets as much as against v0.11.0: drift, not the release.
+  Everything else is within a run's spread.
+- On v0.11.0 an inline picture answered *Red blue* (0.53 s) and a tool call gave `get_weather {"city": "Lyon"}`.
+- **Put back on v0.10.0 at 15:27:57**; the farm pin stays v0.10.0 (asked). Files:
+  `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-class-*-20261223.json` (no reply text kept).
+
 # Mistral 5 Nano, the Hub's Basalt pack, switched to from the panel (RTX PRO 6000, 2026-12-21 14:11–14:17, by day)
 
 **Why:** the farm's Basalt library (2026-12-21) lists the Hub's Nano pack (`jesdga/Mistral-5-Nano-Basalt` at `3a568342`,
