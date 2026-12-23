@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (11:02), by day: *"yes to all, tag farm-v0.0.70 and fix the picture now. I want the picture to
+  come back in OWUI, check comfyQ state the mcp should be here"*.** The four questions of 10:43:
+  - (1) **farm-v0.0.70 is tagged** from `main` (the test build `0.0.69+d1223a`, installed on the PRO 6000), and a
+    session installs it on both Sparks.
+  - (2) **A picture made through Open WebUI comes back in the chat, now** (not only inside the collapsed tool block);
+    the owner's ComfyQ MCP should be there: read ComfyQ's state first (read-only: ComfyQ stays the owner's).
+  - (3) **A *Restart Basalt* button** after *Update Basalt*: yes, a plan first.
+  - (4) **A client waits before moving back** to a farm that restarted: yes, a plan first.
 - **2026-12-23, the chat (09:07), by day: *"tag it, install the new versions on this machine and the two spark, run all
   the tests as a user using the software. You can close and open farm and clients to make all the tests you need. We
   need to polish the latest farm version and client version and fixes with small incremental builds"*.**
