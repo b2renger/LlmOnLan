@@ -65,3 +65,15 @@ goes to the farm's model in the next request; Open WebUI keeps it with the chat;
 3. The check against a stand-in MCP server on both Open WebUI pins; then Twinmotion 2026.1 on the PRO 6000 (a scene of
    Twinmotion's own samples: statistics, the time of day, an export), at a quiet hour (Twinmotion takes the GPU).
 4. HUMAN_TESTS: the owner on a laptop with Twinmotion and a real project.
+
+## Built (2026-12-23, by day, on `main`)
+
+Steps 1 to 3 against a stand-in: the switch, its port and *Test connection* in Preferences (`renderer/index.html`,
+`app.js`; `util.ts` `probeMcp`), the entry in Open WebUI's env (`configBridge.ts` `setTwinmotionTools`, `twinmotionUrl`),
+set at boot and on each change (`index.ts` `syncTwinmotionTools`); `shell-main`'s two tests;
+`docs/spike/runs/owui_twinmotion_check.js` PASSED on 0.14.0 and 0.14.3 (checks 1 and 2 above: `localhost` reaches a
+server on 127.0.0.1; Open WebUI renames `EnvironmentToolset.SetTimeAndLocation` to
+`lol-twinmotion_EnvironmentToolset_SetTimeAndLocation` for the model and calls the dotted name). **Not done:** the real
+Twinmotion: the PRO 6000's Twinmotion 2026.1 has no MCP module (`Manifest_*Files_Win64.txt` names none; its log never
+said `LogTwinmotionMCP`), so it needs the Twinmotion release that has it (HUMAN_TESTS T15); checks 4 (how an export
+comes back) and 5 (a long render against Open WebUI's 300 s) wait for it.

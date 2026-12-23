@@ -288,6 +288,21 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   with real Qwen4); **your step:** with a picture model served (Flux 3 Klein was not, at 11:38), only ComfyQ on in an
   Open WebUI chat, *"make me a picture of …"*: the picture is in the answer, not only in *Explored …*.
 
+### T15 Twinmotion as a tool in Open WebUI (5 min, a computer with a Twinmotion that has the MCP server)
+*Needs:* the client test build **0.2.30+d1223c** (or later); a Twinmotion release with the **MCP server** (Epic's page
+*Twinmotion MCP*; the PRO 6000's 2026.1 has none: update it in the Epic Games Launcher); a project open in it.
+1. In Twinmotion: *Edit ▸ Preferences* (Ctrl+P) ▸ *Settings* ▸ *MCP server* ▸ tick **Start automatically**: it reads
+   *Running on port 8100*.
+2. LlmOnLan ▸ Preferences ▸ *Assistant tools* ▸ **Twinmotion** on (the chat restarts, 10–30 s), then **Test
+   connection**: *Twinmotion ✓ — … answers at http://localhost:8100/mcp*.
+3. An Open WebUI chat on Qwen4: the tools ▸ **Twinmotion** on; ask *"set the time to sunset and add light rain"*, then
+   *"give me the scene's statistics"*. The scene changes in Twinmotion (Ctrl+Z undoes it); the statistics are read.
+4. Ask *"export an image of the current view"*: say whether the picture shows in the chat, inside the collapsed tool
+   block, or only as a file in Twinmotion (the plan's check 4).
+*Expect:* 1–3 as written; 4 tells the next step. Checked by the session against a stand-in Twinmotion on Open WebUI
+0.14.0 and 0.14.3 (DEVLOG 2026-12-23).
+- [ ] Done · Found:
+
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
 1. Open LOL Vibe: the chip at the top right of a chat names the model (*Qwen3.6 35B-A3B*) with a green dot. Click it:

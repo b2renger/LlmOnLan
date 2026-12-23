@@ -350,6 +350,13 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   from the community helper's `venv` (an installer run over a running client stops the app, not its helper, and
   Windows keeps a running `.exe`) leaves that folder in place until it ends (`removeOtherVenvs`, at each start). A
   start during an install waits for it (`ensureInstalled`, one at a time). `shell-main` tests both.
+  **Twinmotion** (TWINMOTION_MCP_PLAN, the owner 2026-12-23, on `main`): a second switch, off by default, with its port
+  (8100, as Twinmotion's Preferences set it) and a *Test connection* (`util.ts` `probeMcp`: an MCP `initialize`, the
+  server's name and version, or why not). No helper: Twinmotion's server is built in and speaks MCP over HTTP
+  (`http://localhost:<port>/mcp`, this computer only, no key), so the switch only adds its entry to Open WebUI's env
+  (`configBridge` `setTwinmotionTools`) and Open WebUI restarts once (`reloadToolServers`), at boot before its first
+  start. Its help line: *MCP server ▸ Start automatically* in Twinmotion, keep it open, its changes are real (Ctrl+Z).
+  Not yet run against a real Twinmotion: the PRO 6000's 2026.1 has no MCP server (no such module in its install).
 - **Home Assistant** (2026-09-30) — address + long-lived token → **Link** (tested before anything is kept), **Test
   connection**, **Forget**, and **Allow commands…** / **Stop commands** (main's native dialog lists the devices).
 - **Startup & updates** — "Launch at login"; "Install app updates automatically" (off: a downloaded update installs

@@ -14,7 +14,7 @@ import { loadSettings, updateSettings } from './store';
 import { defaultDataDir, bundledOwuiVersion, sidecarRoot } from './paths';
 import { SidecarSupervisor } from './sidecar';
 import { McpoSupervisor } from './mcpoSupervisor';
-import { bringForward, httpGet, probeBlender, sameOrigin } from './util';
+import { bringForward, httpGet, probeBlender, probeMcp, sameOrigin } from './util';
 import { Discovery } from './discovery';
 import { moveDataDir, dirHasData, NOT_EMPTY } from './dataMigration';
 import { clientDataDir, prepareClientData, isInside, CLIENT_DIR_NAME, ClientDataNotice } from './clientData';
@@ -31,7 +31,7 @@ import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COM
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
-import { setComputerMcp, setBlenderTools } from './configBridge';
+import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
@@ -497,6 +497,17 @@ function onFarms(payload: { farms: DiscoveredFarm[] } & Record<string, unknown>)
 // Open WebUI restarted when that changed (the switch, or a port mcpo had to change); a no-op otherwise.
 function syncBlenderTools(): void {
     setBlenderTools(mcpo.plannedConnection());
+    if (OWUI_ENABLED) void sidecar.reloadToolServers();
+}
+
+// Twinmotion's own MCP server (TWINMOTION_MCP_PLAN, the owner 2026-12-23): in Open WebUI's env while the switch is on;
+// Open WebUI restarts when that changes (the switch, the port), as for Blender; a no-op otherwise.
+function twinmotionConnection(): { url: string } | null {
+    const s = loadSettings();
+    return s.twinmotionMcp ? { url: twinmotionUrl(s.twinmotionPort) } : null;
+}
+function syncTwinmotionTools(): void {
+    setTwinmotionTools(twinmotionConnection());
     if (OWUI_ENABLED) void sidecar.reloadToolServers();
 }
 
@@ -1082,6 +1093,20 @@ function registerIpc(): void {
         mcpo.setBlenderPort(p);
         return p;
     });
+    // Twinmotion (TWINMOTION_MCP_PLAN): the switch and the port put its server in Open WebUI's env; Test connection asks
+    // what answers there (an MCP initialize: Twinmotion's name and version, or why not).
+    ipcMain.handle('set-twinmotion-enabled', (_e, on: boolean) => {
+        updateSettings({ twinmotionMcp: !!on });
+        syncTwinmotionTools();
+        return !!on;
+    });
+    ipcMain.handle('set-twinmotion-port', (_e, port: number) => {
+        const p = Math.max(1, Math.min(65535, Math.floor(Number(port)) || 8100));
+        updateSettings({ twinmotionPort: p });
+        syncTwinmotionTools();
+        return p;
+    });
+    ipcMain.handle('test-twinmotion-connection', async () => ({ url: twinmotionUrl(loadSettings().twinmotionPort), ...(await probeMcp(twinmotionUrl(loadSettings().twinmotionPort))) }));
     // Test the two hops: (1) the local mcpo proxy serves its OpenAPI spec (tools),
     // (2) WHAT answers on the Blender port: Blender Lab's MCP extension, the community add-on
     // LlmOnLan no longer speaks to, something else, or nothing (BLENDER_LAB_MCP_PLAN step 3;
@@ -1189,6 +1214,8 @@ function registerIpc(): void {
             blenderMcp: s.blenderMcp,
             blenderPort: s.blenderPort,
             blenderState: mcpo.getState(),
+            twinmotionMcp: s.twinmotionMcp,
+            twinmotionPort: s.twinmotionPort,
         };
     });
 
@@ -1526,6 +1553,7 @@ app.whenReady().then(async () => {
     mcpo.setBlenderPort(settings.blenderPort);
     if (blenderOn) { await mcpo.reservePort(); void mcpo.setEnabled(true); }
     setBlenderTools(mcpo.plannedConnection());
+    setTwinmotionTools(twinmotionConnection());   // its address in the env before Open WebUI first starts
     // LOL Chat talks straight to the farm's OpenAI endpoint, so there is no local
     // process to supervise — discovery alone is enough to be usable.
     if (OWUI_ENABLED) {

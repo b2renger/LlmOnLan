@@ -65,6 +65,7 @@ const prefs = {
   addForm: $('pref-add-form'), addHost: $('pref-add-host'), chips: $('pref-chips'),
   launch: $('pref-launch'), autoUpdate: $('pref-autoupdate'),
   blender: $('pref-blender'), blenderStatus: $('pref-blender-status'), blenderPort: $('pref-blender-port'), blenderTest: $('pref-blender-test'),
+  twinmotion: $('pref-twinmotion'), twinmotionStatus: $('pref-twinmotion-status'), twinmotionPort: $('pref-twinmotion-port'), twinmotionTest: $('pref-twinmotion-test'),
   homeUrl: $('pref-home-url'), homeToken: $('pref-home-token'), homeLink: $('pref-home-link'), homeCheck: $('pref-home-check'),
   homeForget: $('pref-home-forget'), homeStatus: $('pref-home-status'), homeArm: $('pref-home-arm'), homeArmed: $('pref-home-armed'),
   verShell: $('ver-shell'), verOwui: $('ver-owui'), owuiLink: $('owui-link'),
@@ -100,6 +101,9 @@ async function refreshPrefs() {
   prefs.blender.checked = !!p.blenderMcp;
   prefs.blenderPort.value = p.blenderPort || 9876;
   setBlenderStatus(p.blenderState, p.blenderMcp);
+  prefs.twinmotion.checked = !!p.twinmotionMcp;
+  prefs.twinmotionPort.value = p.twinmotionPort || 8100;
+  prefs.twinmotionStatus.textContent = '';
   prefs.verShell.textContent = 'v' + p.shellVersion;
   usageVersion = p.shellVersion || '';
   // 'unknown' = the chat engine has not been downloaded yet (first run) — never print "vunknown".
@@ -290,6 +294,27 @@ prefs.blender.addEventListener('change', async () => {
 prefs.blenderPort.addEventListener('change', () => {
   const p = parseInt(prefs.blenderPort.value, 10);
   if (p >= 1 && p <= 65535) window.lol.setBlenderPort(p); // restarts mcpo on the new port
+});
+// Twinmotion (TWINMOTION_MCP_PLAN): the switch and the port go to main, which restarts Open WebUI with the server.
+prefs.twinmotion.addEventListener('change', async () => {
+  const on = prefs.twinmotion.checked;
+  prefs.twinmotionStatus.classList.remove('err');
+  prefs.twinmotionStatus.textContent = on ? 'On: the chat restarts with the Twinmotion tool (10–30 s).' : 'Off: the chat restarts without it.';
+  await window.lol.setTwinmotionEnabled(on);
+});
+prefs.twinmotionPort.addEventListener('change', () => {
+  const p = parseInt(prefs.twinmotionPort.value, 10);
+  if (p >= 1 && p <= 65535) window.lol.setTwinmotionPort(p);
+});
+prefs.twinmotionTest.addEventListener('click', async () => {
+  const el = prefs.twinmotionStatus;
+  el.classList.remove('err');
+  el.textContent = 'Testing…';
+  const r = await window.lol.testTwinmotionConnection();
+  el.textContent = r.ok
+    ? `Twinmotion ✓ — ${r.name || 'an MCP server'}${r.version ? ' ' + r.version : ''} answers at ${r.url}`
+    : `Twinmotion ✗ — ${r.why} (${r.url}). In Twinmotion: Preferences ▸ Settings ▸ MCP server ▸ Start automatically; keep Twinmotion open.`;
+  el.classList.toggle('err', !r.ok);
 });
 prefs.blenderTest.addEventListener('click', async () => {
   const el = prefs.blenderStatus;

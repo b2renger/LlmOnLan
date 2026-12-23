@@ -140,6 +140,8 @@ export interface ShellSettings {
     blenderMcp: boolean;               // local Blender assistant-tools server (mcpo) on/off
     blenderMcpUserSet: boolean;        // user toggled Blender explicitly → farm recommendations won't override
     blenderPort: number;               // Blender's MCP extension socket port (BLENDER_MCP_PORT; default 9876)
+    twinmotionMcp: boolean;            // Twinmotion's own MCP server as a tool in Open WebUI (TWINMOTION_MCP_PLAN), off by default
+    twinmotionPort: number;            // its port, as Twinmotion's Preferences set it (default 8100)
     // The main window's session lives in <DATA_DIR>/lol-client (clientData.ts). A Preferences move
     // cannot copy it while Chromium holds it open, so the move is saved here and done at the next
     // launch, before the window opens; cleared once it landed.

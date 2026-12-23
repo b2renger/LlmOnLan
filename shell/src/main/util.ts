@@ -95,6 +95,26 @@ export function httpGet(url: string, timeoutMs = 2500): Promise<HttpResult> {
     });
 }
 
+/** What answers an MCP `initialize` at `url` (Streamable HTTP; a JSON answer or an event stream): its server's name and
+ * version, or why not, in words for the Preferences line. Sent as a program sends it, with no Origin header (as Open
+ * WebUI's server does). The Twinmotion switch's Test connection (TWINMOTION_MCP_PLAN). */
+export async function probeMcp(url: string, timeoutMs = 2500): Promise<{ ok: true; name: string; version: string } | { ok: false; why: string }> {
+    let r: Response;
+    try {
+        r = await fetch(url, {
+            method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'LlmOnLan', version: '1' } } }),
+            signal: AbortSignal.timeout(timeoutMs),
+        });
+    } catch { return { ok: false, why: 'nothing answers there' }; }
+    const text = (await r.text().catch(() => '')).slice(0, 65536);
+    const hello = [text, ...text.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5))]
+        .map((t) => { try { return JSON.parse(t); } catch { return null; } })
+        .find((j) => j && j.result && j.result.serverInfo);
+    if (hello) return { ok: true, name: String(hello.result.serverInfo.name || '').slice(0, 80), version: String(hello.result.serverInfo.version || '').slice(0, 40) };
+    return { ok: false, why: `something answers (HTTP ${r.status}), but not an MCP server` };
+}
+
 // Do two addresses share one web origin (scheme, host and port, exactly)? A prefix test is not enough:
 // "http://127.0.0.1:808" is a prefix of "http://127.0.0.1:8080". False for a missing address and for one
 // with no origin of its own (about:blank, data:, a sandboxed frame), so two of those never match.

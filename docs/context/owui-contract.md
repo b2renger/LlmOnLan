@@ -114,6 +114,14 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   `bodyRefusal`, a tool's picture and a person's attached one inline; since 2026-12-23 also 4: the picture as a Markdown
   image in the answer, its link served, and drawn by OWUI's own page in a headless Edge). PASS on 0.14.0 and 0.14.3,
   2026-12-23 (point 4 failed on the code before the fix).
+- **Twinmotion's own MCP server** (2026-12-23, [TWINMOTION_MCP_PLAN](../plans/TWINMOTION_MCP_PLAN.md); while Preferences'
+  Twinmotion switch is on): `{type:"mcp", url:"http://localhost:<port>/mcp", auth_type:"none", config:{enable:true},
+  info:{id:"lol-twinmotion", name:"Twinmotion", …}}`, listed as `server:mcp:lol-twinmotion`. Read in 0.14.0's code:
+  `auth_type` other than bearer, session or an OAuth type sends no header. Checked against a stand-in that answers as
+  Twinmotion's page says (127.0.0.1 only, no key, tools named `EnvironmentToolset.SetTimeAndLocation`), on 0.14.0 and
+  0.14.3: OWUI reaches `localhost` on IPv4, offers the model `lol-twinmotion_EnvironmentToolset_SetTimeAndLocation`
+  (dots become `_`) and calls the dotted name on the server, with no Authorization and no Origin; the answer reaches the
+  model. **Re-run on every pin bump:** `docs/spike/runs/owui_twinmotion_check.js`.
 - **Blender's mcpo** (2026-11-27, [BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md); while Preferences' Blender
   switch is on): a second `TOOL_SERVER_CONNECTIONS` entry, `{type:"openapi", url:"http://127.0.0.1:<mcpo's port>/blender"`
   (mcpo's config mounts Blender Lab's server there, since 2026-11-28),

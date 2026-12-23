@@ -147,6 +147,18 @@
             <span class="pref-hint">Must match the port in the <strong>MCP</strong> extension's preferences in Blender (default 9876).</span>
           </div>
           <p class="pref-hint">You only need to set up <strong>Blender</strong> (5.1 or later): open Blender Lab's page <strong>blender.org/lab/mcp-server</strong> and drag its install button into Blender <strong>twice</strong> (once for the Blender Lab repository, once for the <strong>MCP</strong> extension; Blender's own <em>Get Extensions</em> does not list it); then in <em>Edit ▸ Preferences ▸ System ▸ Network</em>, turn on <strong>Allow Online Access</strong> (the extension asks for it). Its server then starts by itself with Blender — then ask, e.g. “add a red cube and a sun lamp.” <strong>Test connection</strong> says what answers. LlmOnLan no longer speaks to the community BlenderMCP add-on. The tools that run a hidden Blender are kept out of the chat. The model can ask for a screenshot of your Blender window: it goes to the farm's model with your request, and is kept only with the chat on this computer. Works best with a tool-calling model (Qwen / Llama); gemma is weak at tools. Uncheck to turn the tools off if you don't use Blender.</p>
+          <!-- TWINMOTION_MCP_PLAN (the owner, 2026-12-23): Twinmotion's own MCP server, in Open WebUI's env while on -->
+          <div class="pref-row">
+            <label class="scan-toggle"><input type="checkbox" id="pref-twinmotion" /> Twinmotion</label>
+            <button class="btn-ghost" id="pref-twinmotion-test">Test connection</button>
+            <span class="pref-hint" id="pref-twinmotion-status"></span>
+          </div>
+          <div class="pref-row">
+            <label class="pref-label" for="pref-twinmotion-port">Twinmotion port</label>
+            <input id="pref-twinmotion-port" type="number" min="1" max="65535" class="in-port" />
+            <span class="pref-hint">Must match the port of Twinmotion's <strong>MCP server</strong> (default 8100).</span>
+          </div>
+          <p class="pref-hint">Let the assistant read and change the scene of <strong>Twinmotion running on this computer</strong> (environment, materials, lights, cameras, exports). In Twinmotion: <em>Edit ▸ Preferences</em> (Ctrl+P) <em>▸ Settings ▸ MCP server</em>, tick <strong>Start automatically</strong>; its line then reads <em>Running on port 8100</em>. Keep Twinmotion open while you chat. Then, in an Open WebUI chat, switch on <strong>Twinmotion</strong> in the tools and ask, e.g. “set the time to sunset and add light rain.” <strong>Its changes are real</strong>: Ctrl+Z in Twinmotion undoes them; save your project before heavy work. What Twinmotion's tools answer goes to the farm's model with your request, and is kept only with the chat on this computer. Turning it on or off restarts the chat (10–30&nbsp;s; your chats stay). If 8100 is taken (a farm's engine on this computer), change it in Twinmotion and here.</p>
         </section>
 
         <!-- Home Assistant (src/main/homeAssistant.ts): the rules and the token live in main -->

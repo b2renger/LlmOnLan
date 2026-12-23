@@ -250,6 +250,14 @@ export function setComputerMcp(conn: { url: string; token: string; comfyqUrl?: s
 // set before the sidecar starts, and a change restarts Open WebUI (sidecar.ts reloadToolServers): env is read at start.
 let blenderTools: { url: string; apiKey: string } | null = null;
 export function setBlenderTools(conn: { url: string; apiKey: string } | null): void { blenderTools = conn; }
+// Twinmotion's own MCP server while Preferences' Twinmotion switch is on (TWINMOTION_MCP_PLAN, the owner 2026-12-23):
+// built into Twinmotion, HTTP, on this computer only, no key. Set before the sidecar starts; a change restarts Open
+// WebUI (sidecar.ts reloadToolServers), as Blender's does.
+let twinmotionTools: { url: string } | null = null;
+export function setTwinmotionTools(conn: { url: string } | null): void { twinmotionTools = conn; }
+/** Twinmotion's MCP address for a port (8100 unless changed in Twinmotion's Preferences). `localhost`, as Epic's page
+ * writes it: it does not say whether Twinmotion listens on IPv4 or IPv6, and both clients try each. PURE. */
+export const twinmotionUrl = (port: number) => `http://localhost:${Math.max(1, Math.min(65535, Math.floor(Number(port)) || 8100))}/mcp`;
 
 /** OWUI's public tool-server setting (config.py TOOL_SERVER_CONNECTIONS; env is authoritative,
  * ENABLE_PERSISTENT_CONFIG=false): the Computer's MCP server (type "mcp", listed as `server:mcp:lol-computer`) and,
@@ -258,7 +266,7 @@ export function setBlenderTools(conn: { url: string; apiKey: string } | null): v
  * (WEBUI_AUTH=false). Open WebUI fetches an OpenAPI server's spec again at each tool listing (no Redis here), so mcpo
  * may come up after Open WebUI. Before 0.13.4 Blender was a person's own tool server (`ui.toolServers`), which
  * 0.13.4 dropped. */
-export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string } | null, blender: { url: string; apiKey: string } | null): string | undefined {
+export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null): string | undefined {
     const list: object[] = [];
     if (computer) list.push({
         type: 'mcp', url: computer.url, auth_type: 'bearer', key: computer.token,
@@ -276,6 +284,12 @@ export function toolServerConnections(computer: { url: string; token: string; co
         type: 'openapi', url: blender.url, path: '/openapi.json', auth_type: 'bearer', key: blender.apiKey,
         config: { enable: true },
         info: { id: 'lol-blender', name: 'Blender', description: 'Control Blender running on this machine.' },
+    });
+    // No key (Twinmotion's server has none): Open WebUI 0.14 sends a header only for bearer, session and its OAuth types.
+    if (twinmotion) list.push({
+        type: 'mcp', url: twinmotion.url, auth_type: 'none',
+        config: { enable: true },
+        info: { id: 'lol-twinmotion', name: 'Twinmotion', description: 'Control Twinmotion running on this computer: its scene, environment, materials, lights, cameras and exports. Its changes are real (Ctrl+Z in Twinmotion undoes them).' },
     });
     return list.length ? JSON.stringify(list) : undefined;
 }
@@ -582,7 +596,7 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
     // The Computer as a tool server Open WebUI's models can use (owner, 2026-09-27; this machine only), and the
     // Blender tools while they are on (BLENDER_TOOLS_ENV_PLAN, 2026-11-27; before, the renderer wrote them into the
     // person's own tool servers, which Open WebUI 0.13.4 dropped).
-    const tools = toolServerConnections(computerMcp, blenderTools);
+    const tools = toolServerConnections(computerMcp, blenderTools, twinmotionTools);
     if (tools) env.TOOL_SERVER_CONNECTIONS = tools;
     return env;
 }

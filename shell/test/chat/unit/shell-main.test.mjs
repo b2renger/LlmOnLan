@@ -187,6 +187,65 @@ export default (test) => {
     } finally { CB.setComputerMcp(null); CB.setBlenderTools(null); }
   });
 
+  // TWINMOTION_MCP_PLAN (the owner, 2026-12-23): Twinmotion's own MCP server, built into Twinmotion (HTTP, this computer
+  // only, no key), reaches Open WebUI as one more entry while Preferences' switch is on.
+  test('TWINMOTION: its entry while the switch is on (type mcp, no key, its port), Blender\'s and the Computer\'s kept; set at boot and on a change', () => {
+    const data = tempDir('twinmotionenv');
+    assert.equal(CB.twinmotionUrl(8100), 'http://localhost:8100/mcp');
+    assert.equal(CB.twinmotionUrl(9123), 'http://localhost:9123/mcp');
+    assert.equal(CB.twinmotionUrl(NaN), 'http://localhost:8100/mcp', 'no port: the default');
+    assert.equal(CB.twinmotionUrl(70000), 'http://localhost:65535/mcp', 'held to a real port');
+    try {
+      CB.setComputerMcp({ url: 'http://127.0.0.1:41995/mcp', token: 'ct' });
+      CB.setBlenderTools({ url: 'http://127.0.0.1:8765', apiKey: 'bk' });
+      CB.setTwinmotionTools({ url: CB.twinmotionUrl(8100) });
+      const all = JSON.parse(CB.buildSidecarEnv({ endpoint: null, dataDir: data }).TOOL_SERVER_CONNECTIONS);
+      assert.deepEqual(all.map((s) => s.info.id), ['lol-computer', 'lol-blender', 'lol-twinmotion']);
+      const tw = all[2];
+      assert.deepEqual([tw.type, tw.url, tw.auth_type, 'key' in tw, tw.config.enable, tw.info.name], ['mcp', 'http://localhost:8100/mcp', 'none', false, true, 'Twinmotion'],
+        'no key: Open WebUI 0.14 sends a header only for bearer, session and its OAuth types');
+      assert.match(tw.info.description, /real \(Ctrl\+Z in Twinmotion undoes them\)/);
+      CB.setTwinmotionTools(null);
+      assert.deepEqual(JSON.parse(CB.buildSidecarEnv({ endpoint: null, dataDir: data }).TOOL_SERVER_CONNECTIONS).map((s) => s.info.id), ['lol-computer', 'lol-blender'], 'off: no entry');
+    } finally { CB.setComputerMcp(null); CB.setBlenderTools(null); CB.setTwinmotionTools(null); }
+    const index = fs.readFileSync(path.join(SHELL, 'src', 'main', 'index.ts'), 'utf8');
+    const boot = index.slice(index.indexOf('let blenderOn = settings.blenderMcp;'));
+    assert.ok(boot.indexOf('setTwinmotionTools(twinmotionConnection())') > 0 && boot.indexOf('setTwinmotionTools(twinmotionConnection())') < boot.indexOf('sidecar.start('), 'at boot its address is in the env before Open WebUI first starts');
+    for (const h of ["'set-twinmotion-enabled'", "'set-twinmotion-port'"]) {
+      const at = index.indexOf(`ipcMain.handle(${h}`);
+      assert.ok(at > 0 && index.slice(at, at + 400).includes('syncTwinmotionTools()'), `${h}: Open WebUI's env follows`);
+    }
+    const store = fs.readFileSync(path.join(SHELL, 'src', 'main', 'store.ts'), 'utf8');
+    assert.ok(/twinmotionMcp: false,/.test(store) && /twinmotionPort: 8100,/.test(store), 'off by default, port 8100');
+  });
+
+  test('TWINMOTION: Test connection reads an MCP server\'s hello (a JSON answer or an event stream), and says what answers otherwise', async () => {
+    const U = require(path.join(BUILD, 'util.js'));
+    const http = require('http');
+    /** @type {any[]} */ const seen = [];
+    const srv = http.createServer((req, res) => {
+      let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => {
+        seen.push({ url: req.url, origin: req.headers.origin || null, accept: req.headers.accept, body: JSON.parse(b || '{}') });
+        const hello = { jsonrpc: '2.0', id: 1, result: { protocolVersion: '2025-06-18', serverInfo: { name: 'Twinmotion', version: '2026.2' }, capabilities: { tools: {} } } };
+        if (req.url === '/mcp') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(hello)); }
+        if (req.url === '/sse') { res.writeHead(200, { 'content-type': 'text/event-stream' }); return res.end(`event: message\ndata: ${JSON.stringify(hello)}\n\n`); }
+        res.writeHead(404, { 'content-type': 'text/html' }); res.end('<h1>not here</h1>');
+      });
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const port = srv.address().port;
+    try {
+      assert.deepEqual(await U.probeMcp(`http://127.0.0.1:${port}/mcp`), { ok: true, name: 'Twinmotion', version: '2026.2' });
+      assert.deepEqual(await U.probeMcp(`http://127.0.0.1:${port}/sse`), { ok: true, name: 'Twinmotion', version: '2026.2' }, 'an event stream too');
+      assert.deepEqual(await U.probeMcp(`http://127.0.0.1:${port}/other`), { ok: false, why: 'something answers (HTTP 404), but not an MCP server' });
+      assert.equal(seen[0].body.method, 'initialize');
+      assert.equal(seen[0].origin, null, 'no Origin header, as a program (Open WebUI\'s server) sends it');
+      assert.match(seen[0].accept, /application\/json/);
+    } finally { srv.close(); }
+    const free = await new Promise((r) => { const s = http.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
+    assert.deepEqual(await U.probeMcp(`http://127.0.0.1:${free}/mcp`, 1500), { ok: false, why: 'nothing answers there' });
+  });
+
   test('BLENDER_TOOLS_ENV: the sidecar restarts Open WebUI when the tool servers change, never inside its start, and not for the rest of the env', () => {
     const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'sidecar.ts'), 'utf8');
     const body = src.slice(src.indexOf('async reloadToolServers()'), src.indexOf('// True while a kill could land inside'));

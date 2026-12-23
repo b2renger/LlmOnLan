@@ -70,6 +70,10 @@ expose('lol', {
     setBlenderEnabled: (on: boolean) => ipcRenderer.invoke('set-blender-enabled', on),
     setBlenderPort: (port: number) => ipcRenderer.invoke('set-blender-port', port),
     testBlenderConnection: () => ipcRenderer.invoke('test-blender-connection'),
+    // Twinmotion's own MCP server as a tool in Open WebUI (TWINMOTION_MCP_PLAN).
+    setTwinmotionEnabled: (on: boolean) => ipcRenderer.invoke('set-twinmotion-enabled', on),
+    setTwinmotionPort: (port: number) => ipcRenderer.invoke('set-twinmotion-port', port),
+    testTwinmotionConnection: () => ipcRenderer.invoke('test-twinmotion-connection'),
     onBlenderState: (cb: (s: unknown) => void) => ipcRenderer.on('blender-state', (_e, s) => cb(s)),
 
     // Preferences (M4).
