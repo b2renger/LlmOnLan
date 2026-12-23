@@ -655,7 +655,9 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
   measured with it. Basalt restarts once (20 to 45 s on the PRO 6000), people told *starting* meanwhile.
 - **Update Basalt** appears when the farm's release is older than the one the farm pins (v0.10.0: Glimmer needs it,
   Nano 0.9.0): the release beside the old one, its sha256 the one Basalt signed, its Python side; used from Basalt's
-  next start.
+  next start (Serve on another model, a change Applied to its settings, or the farm's next start). Until then the
+  section says *Basalt 0.10.0 is downloaded* and which release still serves (`release.running` in the state, the
+  folder Basalt was started from; 2026-12-23: the row used to leave while the old release served on).
 - **Settings:** each person's window (64k to the model's 1M), people at once (1 to 64), pictures: one **Apply**, one
   restart. Settings that do not start are put back, in the file too, and Basalt starts again with them.
 - **Basalt stopped by itself** is started again once; a second stop within 5 minutes leaves it down, and its model's
@@ -1553,7 +1555,7 @@ get *"the farm is busy"*).
 | `POST /lol/admin/plugin/recommend` | `{ id, on }` — recommend a client plugin (Blender) to the fleet (session only). |
 | `POST /lol/admin/basalt-setup` | Set up Basalt on this computer (an NVIDIA Blackwell GPU only), in the download slot. |
 | `POST /lol/admin/basalt-model` | `{ id, action: "download" \| "serve" }` — a model of Basalt's library: download it (checked), or serve it (a job: Basalt restarts on it). |
-| `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start, the old folder kept. |
+| `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start (the state's `basalt.release.running` says what serves until then), the old folder kept. |
 | `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
 | `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 

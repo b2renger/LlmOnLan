@@ -1389,7 +1389,8 @@ async function run(args) {
     // its API key in a file only it reads (never on its command line), the store it keeps behind the farm on loopback
     // (privacy.md). basaltState.starting makes the gate answer "starting" while its pack loads (minutes for 62 GB).
     let basaltChild = null;
-    const basaltState = { starting: false };
+    // `root`: the release folder the running Basalt was started from (an Update Basalt changes the config's at once).
+    const basaltState = { starting: false, root: null };
     const BASALT_KEY_FILE = pathMod.join(pathMod.dirname(RUNTIME_FILE), '.basalt.key');
     async function startBasalt(progress = () => {}) {
         const ex = config.external;
@@ -1423,6 +1424,7 @@ async function run(args) {
             if (served) onBasaltDown(code);
         });
         basaltChild = child;
+        basaltState.root = b.root;
         ex.baseUrl = basaltMod.baseUrlOf(b);
         ex.apiKey = key;
         progress('Basalt is loading its model', null);
@@ -1602,7 +1604,7 @@ async function run(args) {
             const root = await basaltSetupMod.ensureRelease({ dir: pathMod.dirname(b.root) }, basaltDeps(progress));
             config.external.basalt = { ...config.external.basalt, root };
             const warn = persist('external', { basalt: { ...config.external.basalt } });
-            return { ok: true, message: `Basalt ${want} is ready${warn || ''}. It is used from Basalt's next start (Apply, or a model's Serve); the old folder is kept.` };
+            return { ok: true, message: `Basalt ${want} is ready${warn || ''}. It is used from Basalt's next start: Serve on another model, a change Applied to its settings, or the farm's next start (close the Farm app and open it). The old folder is kept.` };
         });
     }
     function basaltSettings(body) {
@@ -2874,7 +2876,9 @@ async function run(args) {
                 models: basaltLibraryView(),
                 // Whether Basalt runs now (its process, or loading): a farm on Basalt with it down shows Start.
                 running: !!basaltChild || basaltState.starting,
-                release: { version: basaltSetupMod.versionOf(config.external.basalt.root), latest: basaltSetupMod.versionOf(basaltSetupMod.VERSION) },
+                release: { version: basaltSetupMod.versionOf(config.external.basalt.root), latest: basaltSetupMod.versionOf(basaltSetupMod.VERSION),
+                    // what serves now: an Update Basalt leaves the running one until Basalt starts again (2026-12-23, spark-59f9)
+                    running: basaltChild && basaltState.root ? basaltSetupMod.versionOf(basaltState.root) : null },
             } : null,
             // BASALT_SPARK_PLAN: on a Blackwell farm with no Basalt yet (and no developer's external server), what Set up
             // Basalt would download and where; null otherwise, so the panel says nothing of Basalt there.

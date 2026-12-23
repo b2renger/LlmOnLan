@@ -1134,7 +1134,10 @@ function basaltModelsBlock(s, jobRunning) {
   const update = old
     ? `<div class="row"><span></span><span><div class="mname">Update Basalt</div><div class="meta">This farm has Basalt ${esc(b.release.version)}; ${esc(b.release.latest)} runs every model above. It downloads beside the old one (about 100 MB, from GitHub, checked) and is used from Basalt's next start.</div></span>`
       + `<span class="badges"><button class="start" data-bupdate="1"${dlBusy ? ' disabled' : ''}>Update Basalt</button></span></div>`
-    : '';
+    // Downloaded, not serving yet (2026-12-23, spark-59f9: the update row left while v0.8.0 still served): said, and how.
+    : b.release && b.release.running && b.release.version && b.release.running !== b.release.version
+      ? `<div class="row"><span></span><span><div class="mname">Basalt ${esc(b.release.version)} is downloaded</div><div class="meta">Basalt still serves with ${esc(b.release.running)} until it starts again: Serve on another model, a change Applied to its settings below, or the farm's next start (close the Farm app and open it).</div></span><span class="badges"></span></div>`
+      : '';
   return `<h3 class="subh">Models</h3><div class="hint">Serve switches Basalt to that model with its own settings for this GPU: Basalt restarts once (its model loads, a minute or two) and people are told it is starting meanwhile.</div>${update}${rows}`;
 }
 // Basalt's window, people at once and pictures (BASALT_SETTINGS_PLAN, approved 2026-12-21): one Apply, one restart.

@@ -3172,6 +3172,10 @@ test('Basalt\'s models (the owner, 2026-12-21: a switch, recommendations per mod
     const self = fs.readFileSync(path.join(__dirname, '..', 'src', 'selfServer.js'), 'utf8');
     for (const r of ["'/lol/admin/basalt-model'", "'/lol/admin/basalt-update'", "'/lol/admin/basalt-settings'"]) assert.ok(self.includes(r), r);
     assert.ok(/if \(served\) onBasaltDown\(code\);/.test(up), 'only a Basalt that served is started again');
+    // The release that serves is the one Basalt was started from, not the config's after an Update (2026-12-23).
+    assert.ok(/basaltChild = child;\n\s*basaltState\.root = b\.root;/.test(up)
+        && /running: basaltChild && basaltState\.root \? basaltSetupMod\.versionOf\(basaltState\.root\) : null/.test(up), 'the release line says what runs');
+    assert.ok(!/Apply, or a model's Serve/.test(up) && /or the farm's next start \(close the Farm app and open it\)/.test(up), 'the update names ways that start it');
     assert.ok(/function onBasaltDown\(code\) \{\n\s*if \(stopping \|\| engineOf\(config\) !== 'external' \|\| !config\.external\.basalt\) return;\n\s*if \(downAsked\(\)\) return;\n\s*if \(Date\.now\(\) - basaltLastRestart < 5 \* 60 \* 1000\)/.test(up), 'not while stopping, not after lol down, once in 5 minutes');
     assert.ok(/settings that do not start are put back/.test(up) && /Object\.assign\(config\.external, before\);\n\s*save\(before\);/.test(up), 'settings that do not start are put back, in the file too');
 });
@@ -3235,6 +3239,11 @@ test('panel: Basalt\'s section lists its models with their recommendation for th
     assert.ok(render(adminState({ backend: be, basalt: { ...basalt, vision: false }, externalConfigured: true })).includes('Pictures: not read (Pictures is off in the Settings below)'), 'why a picture is refused, where it is set now');
     const current = render(adminState({ backend: be, basalt: { ...basalt, release: { version: '0.10.0', latest: '0.10.0' }, models: [model(), model({ id: 'mistral-5-nano', name: 'Mistral 5 Nano (preview)', onDisk: false, current: false, gb: 59 })] }, externalConfigured: true }));
     assert.ok(!current.includes('data-bupdate') && current.includes('data-bdl="mistral-5-nano"') && current.includes('Download 59 GB'), 'up to date: no update; a model not here: its download and size');
+    assert.ok(!current.includes('is downloaded'), 'serving the latest: nothing more said');
+    // Updated, still serving the old release (2026-12-23, spark-59f9: the row left, v0.8.0 served on, nothing said it).
+    const pending = render(adminState({ backend: be, basalt: { ...basalt, release: { version: '0.10.0', latest: '0.10.0', running: '0.8.0' } }, externalConfigured: true }));
+    assert.ok(!pending.includes('data-bupdate') && pending.includes('Basalt 0.10.0 is downloaded')
+        && pending.includes('Basalt still serves with 0.8.0 until it starts again') && pending.includes('close the Farm app and open it'), 'downloaded, not serving yet: said, and how it starts');
 });
 
 test('panel: llama.cpp standby hides Offer/Default, and Rename on the default row', () => {
