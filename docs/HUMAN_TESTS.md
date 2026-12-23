@@ -6,9 +6,11 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.70** (2026-12-23 11:03: farm-v0.0.69's gate that
+**Released:** client **v0.2.31** (2026-12-23 15:47: Open WebUI 0.14.3, the Twinmotion and Unreal switches, picture
+edits through Open WebUI's *Image* switch; T12 is its test on other machines) and Farm app **farm-v0.0.70** (2026-12-23 11:03: farm-v0.0.69's gate that
 fetches nothing, and the panel's cache share and reading speed on Basalt and its line after *Update Basalt*; installed
-by a session on the PRO 6000 and both Sparks). **Under test, installed on this computer by the session:** the client
+by a session on the PRO 6000 and both Sparks). **On this computer until it updates itself to v0.2.31** (its Open WebUI stays 0.14.0 until *Check for chat-engine
+update*, your click): the session's test build of the client
 **0.2.30+d1223e** (`shell\dist\LlmOnLan-Setup-0.2.30+d1223e-windows-x64.exe`, 120,630,846 bytes, sha256
 `5ff0143fce80629f3cf82fe58645c08818aa7b20b52331f86e241a65bb99de75`: d1223d and **a picture attached in an Open WebUI chat,
 edited by ComfyQ through Open WebUI's own *Image* switch**; d1223d was 0.2.30+n44b, and Generate's video plays, F is full
@@ -324,25 +326,26 @@ farm-v0.0.62).
   worked; **⋯** holds *Schedule…* and *Skills…*; *Files ▾* and the **+** are there; *Keep going until done* sits beside
   *Plan first* in a project chat. Left for you: what still feels heavy, and whatever felt hidden.
 
-### T12 The chat engine from Open WebUI 0.13.3 to 0.14.0 on one laptop (5 min, one way)
-*Needs:* one laptop on v0.2.28 (T8 first) whose Open WebUI is still 0.13.3, with chats you know. **One way:** once
-0.14.0 has opened this laptop's data folder, 0.13.3 cannot open it again (the client keeps a copy of the old database
-beside it, `webui.db.before-owui-0.14.0`, but nothing puts it back by itself). Try it on one laptop before a class
-runs both.
-1. Preferences ▸ *About* ▸ **Check for chat-engine update**: *v0.14.0 available — downloading…*, then *v0.14.0
-   downloaded.* Click **Restart to apply**.
-2. Wait for Open WebUI (about 30–40 s this once: it converts the folder). Open three old chats, among them one with a
-   regenerated answer (its *< 1/2 >* arrows) and one with a file. Ask a new question.
-3. *About* again, **Check for chat-engine update** once more.
+### T12 v0.2.31 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
+*Needs:* a computer on v0.2.30 with chats you know (one with a regenerated answer, one with a file), and one computer
+with no LlmOnLan, both on the office network with the PRO 6000's farm. **One way:** once Open WebUI 0.14.3 has opened a
+data folder, 0.14.0 cannot open it again. The client keeps a copy of the old database beside it
+(`webui.db.before-owui-0.14.3`), but nothing puts it back by itself.
+1. **The update:** the app updates itself to v0.2.31 (or *Preferences ▸ About ▸ Check for app updates*). After its
+   restart, *About* says v0.2.31 and the chat engine still says **v0.14.0**: the app never changes it by itself.
+2. *About ▸ **Check for chat-engine update***: *v0.14.3 available — downloading…*, then **Restart to apply**. Wait for
+   Open WebUI (longer this once: it converts the folder). Open your three old chats and ask a new question.
+3. **The new things:**
+   - T16 (a photo edited through **+ ▸ Image**);
+   - on a computer with Twinmotion or Unreal 5.9, its switch in *Preferences ▸ Assistant tools* and **Test
+     connection**.
+4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.31-windows-x64.exe` (or the Mac
+   or Linux one). It downloads Open WebUI 0.14.3 by itself; then a chat answers.
 
-*Expect:* 1 as written; 2: every chat there, its branches and file, a new answer; 3: *Chat engine is up to date
-(v0.14.0).* Run by the session on the packaged build, from a seeded 0.13.3 folder, through the client's own apply step
-(DEVLOG 2026-12-10 09:49–10:01): every message kept.
-- [ ] Done · Found: **steps 1 and 3, yours, 2026-12-10 by 11:58** on this computer's client: *"I checked for updates of
-  the chat engin, foun 0.14.0 it dl and restarted and now the client states the right version !"* (About: v0.14.0).
-  The client's own log (read by the session): the first 0.14.0 start at 11:53:58, every migration to 0.14.0's head
-  (`3b7e1c9a5f20`), *"moved the messages of 18 chats into chat_message"*, no error. **Left: step 2**, your old chats
-  (one with a regenerated answer, one with a file) and a new answer.
+*Expect:* 1–4 as written; every old chat there with its branches and file. Say which machine, which system, and how
+long step 2's first start took. Checked by the session before the tag: the release check on the packed client, with
+0.14.3 and 0.14.0 (DEVLOG 2026-12-23 15:20–15:49). Folds in the old T12's step 2 (old chats after an engine update).
+- [ ] Done · Found:
 
 ## Done
 

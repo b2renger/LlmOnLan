@@ -9,6 +9,34 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (15:46–16:25) — By day: **client v0.2.31 released** (the owner's word of 15:20)
+
+- **The tag:** `npm run release:patch` in `shell/` (15:47): `728178aa release: v0.2.31`, pushed with `main`. `origin/main` was
+  already at `c3eac303`: a push from this checkout at 14:54:33 that none of the session's commands made (they push
+  `main:night` only). Perhaps the editor's *Sync*; noted, not looked into further.
+- **CI** (run `51360149349`, 14:47–15:2x UTC): all six jobs succeeded. The release holds:
+  - the installers for Windows x64, macOS arm64 and x64 (dmg and zip), and Linux x86_64 and arm64;
+  - `latest.yml`, `latest-mac.yml`, `latest-linux.yml` and `latest-linux-arm64.yml`;
+  - `owui-sidecar-*` for the five platforms, with `owui-sidecar-manifest.json` `{"owuiVersion":"0.14.3","bundleRev":"2"}`;
+  - `dsh-runtime-*` for the five.
+- **Notes:** CI's installer table, then *What's new in v0.2.31*:
+  - the update order (the app first, then *About ▸ Check for chat-engine update*);
+  - 0.14.3 is one way;
+  - the *Image* switch, the Twinmotion and Unreal switches, and ComfyQ in LOL Vibe and Open WebUI;
+  - the smaller fixes.
+
+  Their button labels were checked in `renderer/index.html`.
+- **The owner, 16:20:** *"When I run the new version I do not see the twinmotion tool or the unreal tool, why is that ?"*
+  - Read on this computer: it still runs the test build `0.2.30+d1223e` (not yet updated), with both switches on and
+    both editors open. So the owner ran v0.2.31 elsewhere.
+  - There, as on any install, both switches start **off** (the plan's default). Open WebUI lists the tools only once
+    they are on in *Preferences ▸ Assistant tools*, and each editor must run on that same computer with its MCP server
+    on (both answer on loopback only).
+  - Answered in the chat.
+- **Docs:** CLAUDE.md's Status line, status.md's heading and its line on what v0.2.31 holds, the HUMAN_TESTS header.
+  **T12 is now v0.2.31 on the owner's other machines:** the app's update, then the engine to 0.14.3 with old chats, the
+  new switches, and a fresh install.
+
 ## 2026-12-23 (15:20–15:49) — By day: the owner's release word; **Basalt v0.11.0 on the PRO 6000** (A-B-A, back on v0.10.0); picture jobs follow the queue on 0.14.3; **the release check passes on the packed `985b97d0`, on 0.14.3 and 0.14.0**
 
 **The owner, 15:20:** *"Cut a release of the client with the new mcp servers with OWUI 0.14.3 and all the new features I

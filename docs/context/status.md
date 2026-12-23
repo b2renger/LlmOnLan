@@ -3,7 +3,14 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-23) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.70`
+## Build status (2026-12-23) — released: client `v0.2.31` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.70`
+
+> **Client v0.2.31, released 2026-12-23 15:47 (the owner's word of 15:20), tag on `728178aa`:** every client change
+> below marked *on `main`, not released* up to `985b97d0` is in it. That includes Open WebUI 0.14.3 with no sign-in, the
+> ComfyQ steps in LOL Vibe and Open WebUI, the Twinmotion and Unreal switches, and the picture edits through Open WebUI's
+> *Image* switch. The release check passed on the packed `985b97d0` with 0.14.3 and 0.14.0. CI published every
+> platform, and the sidecar manifest reads 0.14.3. **Farm** changes in those notes (the ComfyQ plugin's steps, the
+> presets on Basalt, the panel's Basalt fixes after farm-v0.0.70) wait for the next farm release.
 
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
