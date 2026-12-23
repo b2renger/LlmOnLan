@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (16:57), by day: *"yes, I closed twinmotion and unreal, test Basalt now"*.** Basalt v0.11.0
+  is measured again on the PRO 6000's live farm, the editors closed. The pin moves only if v0.11.0 holds the class
+  rule as v0.10.0 does.
 - **2026-12-23, the chat (15:20), by day: *"Cut a release of the client with the new mcp servers with OWUI 0.14.3 and
   all the new features I will test on other machines / yes to all, test Basalt on the PRO 6000 now"*.** This overrides
   the 2026-12-22 word that the client release waits until after the 23–27 consolidation.
