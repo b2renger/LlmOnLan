@@ -66,6 +66,12 @@ file stays the whole list.
 
 ## 1. Now
 
+000000. **[OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md): a picture attached in an Open WebUI chat, edited by ComfyQ**
+   (the owner's ask of 2026-12-23 13:18; **approved 14:21** with its privacy.md line, generation through the same
+   switch, on whenever the farm offers ComfyQ). Open WebUI's own *Image* switch and `generate_image` post the picture to
+   an OpenAI-style `/images/edits` on the client's loopback listener, which books ComfyQ through the farm's relay.
+   Step 0 (the spike) passed. Done when one real FLUX.3 Klein edit comes back through the installed test build. **M**.
+   Client.
 00000. **The owner's answers and asks of 2026-12-21, 11:19** ([DECISIONS](../sessions/DECISIONS.md)). In this order:
    - **Night n° 42: the four patches on `main` and both builds made again** (the owner: the tags wait one night),
      as item 0000 says; the owner tests once, then says go.
@@ -1113,13 +1119,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **The Unreal Editor's MCP server as a tool, the same way** ([UNREAL_MCP_PLAN](UNREAL_MCP_PLAN.md)): **approved
   2026-12-23 12:33 with its privacy.md line, the switch built the same day**; left: the real editor (UE 5.9, being
   installed by the owner on the PRO 6000), Qwen4 through its meta-tools, and screenshots (step 4, the owner's word).
-- **A picture attached in an Open WebUI chat, edited by ComfyQ** ([OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md),
-  the owner's ask of 2026-12-23 13:18: *"We want the image in the chat to be usable for edits"*). The ComfyQ tool cannot
-  receive it: an MCP tool gets only the model's arguments. Open WebUI 0.14.3's own image editing can, configured by env
-  alone: with its *Image* switch on, the model passes the attached file's address to Open WebUI's `generate_image`,
-  and Open WebUI posts the picture to an OpenAI-style `/images/edits`. That endpoint would be ours, on the client's loopback
-  listener, booking the edit through the farm's ComfyQ relay. **Step 0 passed** (13:28, a stand-in endpoint, the real 0.14.3 and the live farm's Qwen4): the attached picture
-  arrived byte for byte, and a second edit used the first result. **Needs:** the owner's yes and its privacy.md line.
 - **The ComfyQ tool's picture, shown once** (2026-12-23): Open WebUI shows a tool's image in a *View Result* block, or
   folds it into a collapsed *Explored* group, depending on whether the model wrote a sentence between its calls; with the
   Markdown line added the same day, a picture shows twice in the first case. Dropping the image item shows it once but

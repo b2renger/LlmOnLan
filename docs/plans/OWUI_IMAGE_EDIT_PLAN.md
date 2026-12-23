@@ -1,6 +1,8 @@
 # OWUI_IMAGE_EDIT_PLAN: a picture attached in an Open WebUI chat, edited by ComfyQ
 
-**Status: proposed, 2026-12-23, waiting for the owner's yes, and for the privacy.md line below. Step 0, the spike, passed the same day (below).** The owner asked at
+**Status: approved by the owner, 2026-12-23** (14:21: *"yes to all, build the image edit plan and then act on it"*: the
+plan, its privacy.md line, generation through the same switch, on whenever the farm offers ComfyQ). Step 0, the spike,
+passed the same day (below). The owner asked at
 13:18: *"We want the image in the chat to be usable for edits"*. That was after Open WebUI's *ComfyQ* tool told them
 *"pictures attached in this chat cannot be sent to ComfyQ from here"* about FLUX.3 Klein edit. Size **M**: one endpoint
 in the client, ten env values, the tool's text, a check script, the help.
