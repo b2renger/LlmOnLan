@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (12:04), by day: *"yes to both, build the twinmotion tool, build a plan for unreal mcp aswell"*.**
+  - (1) **[TWINMOTION_MCP_PLAN](../plans/TWINMOTION_MCP_PLAN.md) is approved, with its privacy.md line** (what
+    Twinmotion's tools answer goes to the farm's model, which keeps nothing); a session builds it and tests it on the
+    PRO 6000's Twinmotion 2026.1 at a quiet hour.
+  - (2) **When the owner's ComfyQ MCP runs on every ComfyQ machine, a plan hands LlmOnLan's ComfyQ tool over to it**
+    (Open WebUI to the machines directly, a privacy path to change then); until then our tool stays.
+  - (3) **A plan for Unreal Engine's MCP server in the editor** (Epic's *Unreal MCP in Unreal Editor*), as a tool like
+    Blender's.
 - **2026-12-23, the chat (11:02), by day: *"yes to all, tag farm-v0.0.70 and fix the picture now. I want the picture to
   come back in OWUI, check comfyQ state the mcp should be here"*.** The four questions of 10:43:
   - (1) **farm-v0.0.70 is tagged** from `main` (the test build `0.0.69+d1223a`, installed on the PRO 6000), and a

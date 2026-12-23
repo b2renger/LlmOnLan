@@ -1,7 +1,7 @@
 # TWINMOTION_MCP_PLAN: Twinmotion's own MCP server as a tool in Open WebUI, like Blender
 
-**Status: proposed 2026-12-23, awaiting the owner's approval** (the owner, 2026-12-23 11:24: *"I would like also to be
-able to support twinmotion mcp in OWUI through a tool like blender"*). Size **S** (one setting, one env entry, its
+**Status: approved by the owner, 2026-12-23** (12:04: *"yes to both, build the twinmotion tool"*, with the privacy.md
+line below; asked 11:24: *"I would like also to be able to support twinmotion mcp in OWUI through a tool like blender"*). Size **S** (one setting, one env entry, its
 tests, the help), plus one change to [privacy.md](../context/privacy.md) that needs the owner's yes.
 
 ## What Twinmotion offers (read 2026-12-23)

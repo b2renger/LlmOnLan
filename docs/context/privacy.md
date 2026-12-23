@@ -42,6 +42,9 @@
   calls that tool, goes to the farm's model as a picture in the next request (Open WebUI keeps its copy in DATA_DIR's
   `uploads` with the chat; the farm keeps nothing; no log holds its pixels) — the owner's yes 2026-11-27 16:04, once
   checked on a real Open WebUI 0.13.3 on 2026-11-28 (BLENDER_LAB_MCP_PLAN);
+  with the Twinmotion tool on (Preferences, off by default), what Twinmotion's own tools answer (its scene's contents,
+  an exported picture) goes to the farm's model in the next request (Open WebUI keeps it with the chat; the farm keeps
+  nothing); Twinmotion's server is reached on this computer only — the owner's yes 2026-12-23 12:04 (TWINMOTION_MCP_PLAN);
   web‑search queries, only in a chat whose person turned web search on (off by default: the globe button), to the
   farm's SearXNG, which asks seven public engines from the farm's address (DuckDuckGo, Bing, Seznam, Mojeek, Qwant,
   Swisscows and Wikipedia: `farm/src/searxng.js` `keep_only`), so that chat's search words leave the LAN (the owner's
