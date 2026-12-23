@@ -1104,7 +1104,25 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (about 33 GiB) not tried beside the farm. **Needs:** the live farm stopped for about an hour, at a time the owner
   chooses. Then, natively on Windows: the resident `gb202-tp1` loads and starts, or not; 1 and 30 people on 8k
   conversations (Basalt's row: p95 2.1 s, p10 53.9), every reply checked whole (HyperFlare's own unqualified case is
-  replies ending early), a picture, tool calls. Or a Spark with the `gb10` core, on native Linux.
+  replies ending early), a picture, tool calls. Or a Spark with the `gb10` core, on native Linux. **Decided
+  (2026-12-23 08:59, DECISIONS):** the owner closes the Farm app before the night session of 2026-12-27 and says so in
+  the chat; that night runs it.
+- **A *Restart Basalt* button for the model that runs** (found 2026-12-23 on spark-59f9): after *Update Basalt*,
+  nothing in the panel starts Basalt from the new release for the model it serves (its Serve answers *already
+  serves*; Apply waits for a change). The panel now says so and names what does (Serve on another model, an Applied
+  change, the farm's next start: farm `c595dca8`). A button that restarts Basalt on the new release (Basalt's restart,
+  a minute or two, people told it is starting) is a new control: **needs the owner's yes**, then a plan.
+- **A picture made through Open WebUI's ComfyQ tool is hidden in the collapsed tool block** (found 2026-12-23 with the
+  owner's Flux 3 Klein on AN-RTX4090): `get_result` returns a picture as the tool's image content, so the model sees
+  it, and Open WebUI files it under the call (*Explored …*), drawn only when that block is opened; the tool's text says
+  *shown in the chat*. A video already gets a link the model puts in its answer. **The fix proposed:** also keep a
+  picture in the data folder and give its signed link as a Markdown image the model puts in its answer (the video's
+  path; to check: Open WebUI draws a Markdown image from the client's listener). **Needs the owner:** it changes the
+  tool's design while the owner's own ComfyQ MCP is coming.
+- **A farm that restarts moves its clients twice** (seen 2026-12-23: the PRO 6000's farm closed for an update at 09:12;
+  the owner's client moved to spark-59f9 at 09:13:27 and back at 09:14:15, each move an Open WebUI restart of 10 to
+  27 s). Automatic (least busy) as designed. Whether a client should wait a few minutes before moving back, or before
+  leaving a farm that says it is restarting, is a design question: **the owner's**, then a plan.
 - **Open WebUI answers its API to a request whose `Host` is another site's** (review 2026-12-21 M4; measured on the
   released 0.14.0 and on 0.14.3: the security releases do not change it). With no login, a page the browser takes
   for Open WebUI's own origin is the one local user. The browser's own guard and the port stand in the way today;

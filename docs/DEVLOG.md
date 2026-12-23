@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (10:15–10:41) — By day: **the release check passes on both test builds**; the owner's new Flux 3 Klein models, a real job each way: **a picture from Open WebUI's ComfyQ tool stays inside the collapsed tool block**
+
+- **The release check `--hostile --farm2`, the gate before a tag** (release.md): the packed client `0.2.30+d1223a`,
+  farm A from the checkout on its vLLM 0.33.0 trial (Qwen3.6 at 0.35 of the card, 82.8 GB in use with the live farm),
+  farm B from the Farm app `0.0.69+d1223a`'s own packed files (their `src` equal the checkout; `.venv`, `.extract`,
+  `.llamacpp`, `.models` as junctions), started the Farm app's way. **Open WebUI 0.14.0: passed** (10:32–10:34: A28
+  farm B chosen while Open WebUI started, ready on B 33.6 s; the date line; a chat and a PDF read by farm B; the
+  stranger's server asked nothing, no database elsewhere, one Python; the coding agent 4.6 s and its fence; the
+  Computer 1.3 s; A5 quit 1,095 characters kept, B2 12.6 s; the kill; the repair). **Open WebUI 0.14.3: passed**
+  (10:34:56–10:36:48; the agent 4.1 s, B2 5.7 s). Farm B's log: one `PUT /process` a run. Both farms stopped with
+  `lol down` (the card back to 52.0 GB), the stand-in Ollama stopped, no scratch vLLM left in WSL.
+- **The owner, 10:35:** *"FYI, I serve flux3 klein distilled and flux3 edit klein distilled"*. `/lol/comfyq`: a new
+  machine **AN-RTX4090** (10.10.17.201) with *Make a picture in seconds* (about 6 s) and *Edit a picture in seconds*
+  (about 12 s), beside AN-4090-2's video. Two real jobs (the owner's word of 09:07: one short job a path):
+  - **LOL Vibe's Generate, the edit model** (10:38:45–10:39:22): the list numbers the three across their groups
+    (`<ol start>` 1, 2, 3); the guide (a picture and a text required, the slow AI improver off, 16 steps); a drawn
+    house pasted, *"… at night: a dark blue sky with stars and a thin crescent moon where the sun was …"* → *booked*,
+    *Done in about 33 s*, the edited picture in the chat (1248 × 832): the same house at night, as asked.
+  - **Open WebUI's ComfyQ tool, the picture model** (10:40:05–10:40:25): only ComfyQ on; Qwen4 called `list_models`,
+    `model_guide`, `generate`, `get_result` and described the picture it got. **Found (F12):** the person sees no
+    picture: Open WebUI files the tool's image result (`function_call_output.files`, an `/api/v1/files/…` file) inside
+    the collapsed *Explored …* block, and draws it only when that block is opened (then 1248 × 832, as made), while our
+    tool's text says *"1 result(s) shown in the chat"*. A video gets a link the model puts in its answer, and shows.
+    Not fixed: it changes the tool's design and the owner's own ComfyQ MCP is coming; asked in the chat.
+- **Seen, for the review of tonight (LOL Vibe is its area):** empty *New chat* rows stay in LOL Vibe's list after a
+  person leaves them (three from this morning's clicks); no doc says whether that is meant.
+
 ## 2026-12-23 (09:49–10:15) — By day: **the walk-through's fixes, each with a test that fails before; the test builds `0.2.30+d1223a` and `0.0.69+d1223a` installed on the PRO 6000**
 
 - **Client** (`05ea4219`; `test:chat` 2,111/0/1, lint clean):

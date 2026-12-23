@@ -282,6 +282,10 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   books and runs (*Done in about 87 s*), but the video never plays in LOL Vibe:** the page refuses a `data:` video (its
   content security policy has no rule for videos). **Fixed in 0.2.30+d1223a**, checked on this computer's client: the
   video already in that chat (*bonjour*) plays, 5.2 s at 864 × 480; Open WebUI's link for step 5 plays in a browser.
+  **Your Flux 3 Klein models (10:35), a real job each on 0.2.30+d1223a:** LOL Vibe's Generate edited a pasted picture
+  with *Edit a picture in seconds* (*Done in about 33 s*, the picture in the chat, as asked). In Open WebUI, *Make a
+  picture in seconds* worked and Qwen4 described the picture, **but the picture shows only inside the collapsed
+  *Explored …* block** (open it to see it), while the tool says *shown in the chat*: asked in the chat.
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
@@ -298,7 +302,11 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
 *Expect:* each as written. Tell me what still feels heavy, and **whatever felt hidden**: things moved into menus are
 what this change risks. Open WebUI's own picker names the model once the farm runs farm-v0.0.63 (not on
 farm-v0.0.62).
-- [ ] Done · Found:
+- [ ] Done · Found: **seen by the session while walking T13 on 0.2.30+n44b and d1223a, 2026-12-23** (DEVLOG): the chip
+  names the model with a green dot, and its menu says *The farm: ready · external · 1/48 seats · GPU 1 % · 493 tok/s*;
+  a project chat's live line said *Thinking · 0:14*, then *Checking the page*; Send became a Stop while the agent
+  worked; **⋯** holds *Schedule…* and *Skills…*; *Files ▾* and the **+** are there; *Keep going until done* sits beside
+  *Plan first* in a project chat. Left for you: what still feels heavy, and whatever felt hidden.
 
 ### T12 The chat engine from Open WebUI 0.13.3 to 0.14.0 on one laptop (5 min, one way)
 *Needs:* one laptop on v0.2.28 (T8 first) whose Open WebUI is still 0.13.3, with chats you know. **One way:** once
