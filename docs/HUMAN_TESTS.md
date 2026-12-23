@@ -145,7 +145,10 @@ and one you attach); a Stop still reaches the engine; a picture inline was descr
 3. In LOL Vibe, paste a picture and ask the same: it answers.
 *Expect:* the three. Then say go, and the session tags farm-v0.0.69 (the laptops' client is not touched). A step that
 fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.68.exe` from the release page.
-- [ ] Done · Found:
+- [ ] Done · Found: the owner, 2026-12-23 08:59: *"T14 part E is a pass"*. Read by the session at 09:00: the Farm app
+  on the PRO 6000 is still `0.0.67+n42` (running since 2026-12-22 09:24, its gate without the new refusal), so step 1
+  did not happen on this computer, and steps 2 and 3 pass on the old farm too. Open until step 1 runs, or the owner
+  says to tag without it.
 
 **Earlier on this test:**
 - **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,

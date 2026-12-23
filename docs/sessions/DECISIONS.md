@@ -13,10 +13,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 - **2026-12-23, the chat (08:59), n° 44's four questions: *"yes to all, T14 part E is a pass; I am working on an mcp for
   comfyQ, it will arrive soon"*.**
-  - (1) **farm-v0.0.69 is tagged** (the go): `main`'s farm, which is the test build `0.0.68+n44b`'s (farm-v0.0.68 and the
-    gate that fetches nothing, with its 1 GiB ceiling). HUMAN_TESTS T14 part E: a pass, in the owner's words. Read by
-    the session at 09:00: the Farm app running on the PRO 6000 is still `0.0.67+n42` (started 2026-12-22 09:24; its
-    `seats.js` has no `lol_remote_media`), so part E's steps did not run on this computer's farm.
+  - (1) **farm-v0.0.69: the go**, after T14 part E. `main`'s farm is the test build `0.0.68+n44b`'s (farm-v0.0.68 and
+    the gate that fetches nothing, with its 1 GiB ceiling). T14 part E: a pass, in the owner's words. Read by the
+    session at 09:00: the Farm app running on the PRO 6000 is still `0.0.67+n42` (started 2026-12-22 09:24, before the
+    test build existed; its `seats.js` has no `lol_remote_media`), so part E's step 1 did not run on this computer, and
+    its steps 2 and 3 pass on the old farm too. **Not tagged yet:** asked in the chat at once whether to install the
+    test build first or to tag without it.
   - (2) **The live farm is stopped by the owner, not by a session** (the recommended (A)): the owner closes the Farm app
     before the night session of 2026-12-27 (02:00) and says so in the chat; that session runs HyperFlare's many-people
     measure and the reproduction of the farm's stop of 2026-12-21, then tries to start the Farm app again at its end
@@ -24,8 +26,8 @@ its date, before anything else, and commits it. An unanswered question's default
   - (3) **A plan first:** hiding the Computer tool's two ComfyQ prompt tools (`comfyq_models`, `comfyq_prompt_guide`)
     in Open WebUI while the farm's ComfyQ plugin is on. No code before the plan is approved; until then T13 part C's
     "switch on only ComfyQ" stays.
-  - (4) **spark-59f9 may be updated by a session over SSH:** its Farm app to the farm release (asked as farm-v0.0.68;
-    farm-v0.0.69 is that plus the gate), its config and log copied first, never sudo; then *Update Basalt* in its panel
+  - (4) **spark-59f9 may be updated by a session over SSH:** its Farm app to farm-v0.0.68 (as asked; farm-v0.0.69
+    only with the owner's word), its config and log copied first, never sudo; then *Update Basalt* in its panel
     and its 16 seats measured again.
   - In the same message: **the owner is building an MCP server on ComfyQ's side** ("it will arrive soon"). ComfyQ stays
     the owner's (2026-12-21: do not touch it); our ComfyQ tool and the plan of (3) wait to see it before any change.
