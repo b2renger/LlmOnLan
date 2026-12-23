@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (14:21), by day: *"yes to all, build the image edit plan and then act on it"*** (the four
+  questions after the Basalt v0.11.0 test):
+  - (1) **The farm's Basalt pin moves to v0.11.0**, after the same test on the PRO 6000 (Windows: it has not run
+    there).
+  - (2) **[OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md) approved, with its privacy.md line.**
+  - (3) **Generation too:** Open WebUI's *Image* switch both edits a picture and makes one from text, through ComfyQ.
+  - (4) **On whenever the farm offers ComfyQ**, with no Preferences switch; each chat's *Image* switch stays the
+    person's.
 - **2026-12-23, the chat (13:11), by day: *"yes, test Basalt v0.11.0 on spark-59f9"*** (the answer to the daily check's
   line: Basalt v0.11.0 is out, the farm pins v0.10.0, a bump is the owner's call). The test is on spark-59f9 only,
   installed by hand beside v0.10.0 (the farm's own *Update Basalt* fetches only the pinned release), measured with the
