@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (09:07), by day: *"tag it, install the new versions on this machine and the two spark, run all
+  the tests as a user using the software. You can close and open farm and clients to make all the tests you need. We
+  need to polish the latest farm version and client version and fixes with small incremental builds"*.**
+  - **farm-v0.0.69 tagged** (09:08, `a49dec4b`), without T14 part E's step 1 on this computer.
+  - **Installed by the session:** farm-v0.0.69 on the PRO 6000 and on both Sparks (this overturns the 08:59 entry's
+    farm-v0.0.68 for spark-59f9), and the client test build on this computer.
+  - **For this run, the session may close and open the Farm app and the clients** (the PRO 6000's included), to run the
+    open HUMAN_TESTS as a person would, the ComfyQ ones with their real jobs (one short job a path, nobody's job
+    cancelled or passed).
+  - **Small incremental builds:** client and Farm app test builds, installed here, for the fixes found. A tag or a
+    release after farm-v0.0.69 still needs the owner's word.
 - **2026-12-23, the chat (08:59), n° 44's four questions: *"yes to all, T14 part E is a pass; I am working on an mcp for
   comfyQ, it will arrive soon"*.**
   - (1) **farm-v0.0.69: the go**, after T14 part E. `main`'s farm is the test build `0.0.68+n44b`'s (farm-v0.0.68 and
