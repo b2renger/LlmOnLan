@@ -3184,6 +3184,21 @@ in the same conversation as soon as the last answer ends (*once under way*); rep
 - **Not measured:** Basalt v0.10.0 (the farm pins v0.8.0); every plugin on; replies of a thousand tokens.
 - Files: `results/spark59f9-farm067-basalt080-qwen4nvfp4-524k-class-*-20261221.json` (no reply text kept).
 
+**Again on Basalt v0.10.0 (2026-12-23 09:25–09:27, by day; the owner's yes of 08:59 and 09:07).** spark-59f9 on
+farm-v0.0.69 (its unit `lol-farm-app-0069`), the panel's *Update Basalt* (v0.10.0 beside v0.8.0 in 13 s), then the
+Farm app restarted so Basalt starts from the new folder (`pgrep`: `basalt-v0.10.0-linux-arm64`; why a restart was
+needed: the session's DEVLOG, 2026-12-23). The same pack, 524,288, 16 seats, pictures on, 0 clients, the same script.
+
+| Seats | People | From a cold start: first word p95, slowest tenth | Once under way: first word p95, slowest tenth |
+|---|---|---|---|
+| 16 | 8 | 4.47 s, 35.0 tok/s: passes (v0.8.0: 4.99 s, 21.2) | 0.39 s, 37.0: passes (0.36 s, 32.1) |
+| 16 | 16 | 7.76 s, 21.8: fails (7.90 s, 21.4) | 0.71 s, 22.7: passes (0.65 s, 21.2) |
+| 16 | 16, again | 7.25 s, 22.6: fails (7.78 s, 22.3) | 0.83 s, 23.4: passes (0.68 s, 22.5) |
+
+- **The same answer: 16 people once under way, 8 from a cold start.** v0.10.0 reads the 8 cold texts 0.5 s sooner and
+  writes them faster (the slowest tenth 35.0 tok/s against 21.2); at 16 the two versions are within a run's spread.
+- Files: `results/spark59f9-farm069-basalt0100-qwen4nvfp4-524k-class-*-20261223.json` (no reply text kept).
+
 # Mistral 5 Nano, the Hub's Basalt pack, switched to from the panel (RTX PRO 6000, 2026-12-21 14:11–14:17, by day)
 
 **Why:** the farm's Basalt library (2026-12-21) lists the Hub's Nano pack (`jesdga/Mistral-5-Nano-Basalt` at `3a568342`,
