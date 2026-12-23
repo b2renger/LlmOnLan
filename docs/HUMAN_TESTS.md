@@ -7,7 +7,7 @@ the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TEST
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
 **Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.68** (2026-12-22, the fix of review n° 41's H1,
-after T14 part D). **Under test:** the client test build 0.2.30+n44 (T13 part C, with Generate and the ComfyQ tool in Open WebUI), and the Farm app test build 0.0.68+n44 (T14 part E). Write what
+after T14 part D). **Under test:** the client test build 0.2.30+n44b (T13 part C, with Generate and the ComfyQ tool in Open WebUI), and the Farm app test build 0.0.68+n44 (T14 part E). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -163,7 +163,7 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n44 (5 min)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n44b (5 min)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
 `LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
@@ -194,16 +194,16 @@ I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.3
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
 
-**Part C, the test build 0.2.30+n44 (5 min, Windows, this computer):**
-`shell\dist\LlmOnLan-Setup-0.2.30+n44-windows-x64.exe` (built 2026-12-23 03:14 from `main`, 120,620,415 bytes,
-sha256 `f89aa2f1d9bf08a4d5f374def831a001681e216bc5b00dd365f5f75d33d1b7f5`; unsigned: *More info ▸ Run anyway*; it
+**Part C, the test build 0.2.30+n44b (5 min, Windows, this computer):**
+`shell\dist\LlmOnLan-Setup-0.2.30+n44b-windows-x64.exe` (built 2026-12-23 03:56 from `main`, 120,620,000 bytes,
+sha256 `0e985d6d470a9d607eae48fc66eefee4f03ccbd2b9d1029ca021b31c3f909220`; unsigned: *More info ▸ Run anyway*; it
 installs over 0.2.30, d1222 or d1222b, your client now, and keeps your data folder and its Open WebUI 0.14.0; the next
 release installs over it). **Why not d1222b:** with Qwen4 itself, its ComfyQ tool failed step 5 every time (night n° 44:
 Qwen4 wrote the machine's name and a shortened model id, every guide and booking was refused, and it told you the
-machine had gone offline); this build takes both, and passed 3 of 3 with Qwen4 (DEVLOG 2026-12-23). **Checked on this
-build:** the release check in a hostile environment with a second farm, on Open WebUI 0.14.0 and 0.14.3; Open WebUI
-living through the ComfyQ tool's 4-minute wait and sending every picture inline. Not checked by a session: a real ComfyQ
-job (step 5 books one). It holds everything of the client since v0.2.30: the panel fix of 2026-12-18 (*"the
+machine had gone offline); this build takes both, and booked the right model in every run with Qwen4 (DEVLOG
+2026-12-23). **Checked on this build:** the release check in a hostile environment with a second farm, on Open WebUI
+0.14.0 and 0.14.3; Open WebUI living through the ComfyQ tool's 4-minute wait and sending every picture inline. Not
+checked by a session: a real ComfyQ job (step 5 books one). It holds everything of the client since v0.2.30: the panel fix of 2026-12-18 (*"the
 pill information is often truncated"*), the real model names, night n° 38's five small fixes, LOL Vibe's profile for
 Qwen4, the review of 2026-12-21's fixes (a sketch's syntax error names its own line; Open WebUI takes from your
 computer's environment only the names a program needs; the hint for a model weak at edits names Qwen4), the cookie

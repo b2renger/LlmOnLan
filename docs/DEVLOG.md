@@ -137,6 +137,11 @@ commit so the history records that a feature was tested + documented before it w
   with the video's link: before 2 of 5, after 5 of 5**; the sixth pair hung on the model on both sides at once (a turn
   unsaved for 400 s after `list_models`; the farm answered a chat in 292 ms right after), counted for neither. Turn 1
   still opened the catalog first in 3 of 6 after (5 of 6 before): T13 C's *only ComfyQ* stays.
+- **The final client test build `0.2.30+n44b`** (03:56, with both fixes, in place of `+n44`): 120,620,000 bytes, sha256
+  `0e985d6d470a9d60…`; its 376 compiled files equal the checkout's. The chat suite on its code **2,110/0/1**, lint clean.
+  **Its release check `--hostile` with farm B from the Farm app build's files passed on 0.14.0** (03:58–04:00: ready
+  on B 30.1 s, B2 12.3 s, the kill 0.5 s lost, the repair) **and on 0.14.3** (04:00–04:02: ready on B 14.6 s, B2 5.4 s,
+  the kill 0.5 s lost, the repair). HUMAN_TESTS T13 part C and `status.md` name it.
 
 ---
 
