@@ -142,6 +142,15 @@ commit so the history records that a feature was tested + documented before it w
   **Its release check `--hostile` with farm B from the Farm app build's files passed on 0.14.0** (03:58–04:00: ready
   on B 30.1 s, B2 12.3 s, the kill 0.5 s lost, the repair) **and on 0.14.3** (04:00–04:02: ready on B 14.6 s, B2 5.4 s,
   the kill 0.5 s lost, the repair). HUMAN_TESTS T13 part C and `status.md` name it.
+- **HyperFlare, a one-person smoke beside the live farm** (04:03–04:07, the advisor's bounds: the card at most 28 GB for
+  `flare`, one person, a Basalt chat before and after, stopped by its own PID if it ran): **in WSL it cannot load this
+  core** (*"host CUDA address collision at 0xc0000000000"* at *Allocate model memory*, twice, PID 13682 then the retry);
+  **natively on Windows the offloading deployment loaded** (7.08 GiB, 0.7 GiB of conversations for 65,536 tokens, a 12
+  GiB expert pool on the card and 14 GiB pinned in RAM; the card at 73.3 GB) **and its start timed out** after 120 s
+  (*"startup tuning graph completion deadline expired; terminating the CUDA process"*), ending by itself (PID 40792).
+  After: the card back at 52.5 GB, no `flare` on Windows or in WSL, port 18400 closed; Basalt *"Blue"* in 244 ms
+  before, *"Green"* in 291 ms after; the live farm as at the start. TOOL_UPDATES_2026-12-23 and plans ▸ 4 say what the
+  32-person run needs (the card to itself, natively on Windows, or a Spark).
 
 ---
 

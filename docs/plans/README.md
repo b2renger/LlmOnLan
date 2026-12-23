@@ -1096,9 +1096,13 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (`~/lol-session-hyperflare/core`, with the Linux `flare` v0.7.9, digest checked); its consent read: NVIDIA
   Corporation, verified through huggingface.co/nvidia, licence apache-2.0, signing key `52e4c188…`. **Not run:** at
   02:57 Claude Code's auto mode refused to close the Farm app (the every-night start/stop rule notwithstanding), so the
-  card never came free. **Needs:** the live farm stopped for about an hour (the owner closing it, or allowing a session
-  to). Then: 1 and 30 people on 8k conversations (Basalt's row: p95 2.1 s, p10 53.9), every reply checked whole
-  (HyperFlare's own unqualified case is replies ending early), a picture, tool calls.
+  card never came free. **A one-person smoke beside the live farm** (the card bounded at 28 GB): in WSL `flare` cannot
+  load this core here (*"host CUDA address collision"*, twice); natively on Windows the offloading deployment loaded
+  and its start timed out (*"startup tuning graph completion deadline expired"*); the resident 32-person deployment
+  (about 33 GiB) not tried beside the farm. **Needs:** the live farm stopped for about an hour, at a time the owner
+  chooses. Then, natively on Windows: the resident `gb202-tp1` loads and starts, or not; 1 and 30 people on 8k
+  conversations (Basalt's row: p95 2.1 s, p10 53.9), every reply checked whole (HyperFlare's own unqualified case is
+  replies ending early), a picture, tool calls. Or a Spark with the `gb10` core, on native Linux.
 - **Open WebUI answers its API to a request whose `Host` is another site's** (review 2026-12-21 M4; measured on the
   released 0.14.0 and on 0.14.3: the security releases do not change it). With no login, a page the browser takes
   for Open WebUI's own origin is the one local user. The browser's own guard and the port stand in the way today;

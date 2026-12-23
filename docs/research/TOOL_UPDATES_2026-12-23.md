@@ -69,7 +69,24 @@ weights, no CUDA). The branch `gb202` of `nvidia/Qwen4-35B-A3B-FP4-Local` holds 
   License: apache-2.0"*, signing key `52e4c188fa5bb630f1b78711d416b7ea2ad91fdbc8f6f10abf873682e2e58fa6`; *"Executable GPU
   code can access your process and data"*; unattended use needs `--dangerously-approve-key <that key>
   --dangerously-accept-publisher nvidia`. Nothing approved yet (a scratch trust store).
-- **Not run:** at 02:57 Claude Code's auto mode refused to close the Farm app, so the card never came free (plans ▸ 4).
+- **Not run at scale:** at 02:57 Claude Code's auto mode refused to close the Farm app, so the card never came free
+  (plans ▸ 4).
+- **A one-person smoke test beside the live farm** (04:03–04:07, the card bounded: `--memory-limit 28G`,
+  `--max-concurrency 1`, `--kv-cache-limit 65536`, `--pool-vram 12G`, so at least 17 GB stayed free; NVIDIA's key
+  approved in a scratch trust store; Basalt answered a chat before, in 244 ms, and after, in 291 ms):
+  - **In WSL (Linux `flare` v0.7.9): it cannot load here.** The core verified (3 signatures), the GPU initialised
+    (*"GPU 0 · SM120"*), then *"Allocate model memory … FAILED · Error: rank 0: host CUDA address collision at
+    0xc0000000000"*, twice: a core keeps the virtual addresses it was prepared with, and WSL's CUDA has that range
+    taken. HyperFlare's notes list *"repeatable loading of Linux-prepared cores (intermittent pre-weight address
+    collisions)"* among what is not qualified; in WSL here it is every time.
+  - **Natively on Windows: the offloading deployment loads, then its start times out.** `gb202-tp1-pool` planned
+    *"7.08 GiB loaded · … KV target 65536 tokens"*, *"12.00 GiB VRAM pool · 14.09 GiB RAM pool · 15.00 GiB extents (RAM
+    offload)"* (the card at 73.3 GB), waited 120 s on *Start server*, then *"startup tuning failed before CUDA drain:
+    startup tuning graph completion deadline expired; terminating the CUDA process"*. It ended by itself; the card came
+    back to 52.5 GB.
+  - **Not tried: the resident `gb202-tp1`** (the 32-person one): about 33 GiB of weights before its conversations, more
+    than may be taken beside the live farm. So its measure needs the card to itself, natively on Windows (WSL cannot load
+    it), or a Spark's `gb10` core on native Linux.
 
 ## Not checked
 
