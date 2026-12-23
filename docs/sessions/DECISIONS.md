@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (13:11), by day: *"yes, test Basalt v0.11.0 on spark-59f9"*** (the answer to the daily check's
+  line: Basalt v0.11.0 is out, the farm pins v0.10.0, a bump is the owner's call). The test is on spark-59f9 only,
+  installed by hand beside v0.10.0 (the farm's own *Update Basalt* fetches only the pinned release), measured with the
+  same class bench as the morning's v0.10.0 run, then put back on v0.10.0 unless the owner says keep. **The pin bump in
+  the farm's code is not part of this yes**: it is asked after the test.
 - **2026-12-23, the chat (12:33), by day: *"yes to both, keep both pictures, build the unreal switch"*.**
   - (1) **A ComfyQ picture in Open WebUI may show twice** (the tool's own copy in a *View Result* block, and the line the
     model puts in its answer): both are kept.
