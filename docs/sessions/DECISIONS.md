@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (15:20), by day: *"Cut a release of the client with the new mcp servers with OWUI 0.14.3 and
+  all the new features I will test on other machines / yes to all, test Basalt on the PRO 6000 now"*.** This overrides
+  the 2026-12-22 word that the client release waits until after the 23–27 consolidation.
+  - **A client release now:** Open WebUI 0.14.3, the Twinmotion and Unreal switches, the ComfyQ picture edits through
+    Open WebUI's Image switch, and the rest on `main`.
+  - (1) **Basalt v0.11.0 tested on the PRO 6000 now** (the live farm); then the pin moves to v0.11.0, as decided at
+    14:21.
+  - (2) Unreal's screenshot shown only inside the collapsed *Explored* group: **left as it is**.
+  - (3) The Twinmotion and Unreal switches **stay on** in the owner's Preferences.
+  - (4) privacy.md keeps *"A picture made from text through the same switch sends only your request."*
+  - (5) **Picture jobs follow ComfyQ's queue once the client ships 0.14.3** (no 280 s cancel), in this release.
 - **2026-12-23, the chat (14:21), by day: *"yes to all, build the image edit plan and then act on it"*** (the four
   questions after the Basalt v0.11.0 test):
   - (1) **The farm's Basalt pin moves to v0.11.0**, after the same test on the PRO 6000 (Windows: it has not run
