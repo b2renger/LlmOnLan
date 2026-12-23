@@ -70,8 +70,8 @@
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
 **On `main`, not released yet (nights n° 39 to n° 44), in the test builds 0.2.30+n44b** (the client, built
-2026-12-23 03:56, HUMAN_TESTS T13 part C; in place of 0.2.30+n41, +d1222, +d1222b and +n44) **and 0.0.68+n44** (the Farm app, built
-2026-12-23 02:59, T14 part E: farm-v0.0.68 and the gate below; DEVLOG 2026-12-19 to 2026-12-23):
+2026-12-23 03:56, HUMAN_TESTS T13 part C; in place of 0.2.30+n41, +d1222, +d1222b and +n44) **and 0.0.68+n44b** (the Farm app, built
+2026-12-23 04:19, T14 part E: farm-v0.0.68 and the gate below, with its ceiling on what it reads at once; DEVLOG 2026-12-19 to 2026-12-23):
 - **2026-12-22 and 23:** the client's **ComfyQ tool in Open WebUI** (COMFYQ_PLAN step 4; it takes a machine's name and
   a shortened model id, as Qwen4 writes them) and LOL Vibe's Generate sending a model's required settings with their
   defaults; the farm's **seat gate refusing a picture, a sound, a video

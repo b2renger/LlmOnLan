@@ -78,8 +78,9 @@ weights, no CUDA). The branch `gb202` of `nvidia/Qwen4-35B-A3B-FP4-Local` holds 
     (*"GPU 0 · SM120"*), then *"Allocate model memory … FAILED · Error: rank 0: host CUDA address collision at
     0xc0000000000"*, twice: a core keeps the virtual addresses it was prepared with, and WSL's CUDA has that range
     taken. HyperFlare's notes list *"repeatable loading of Linux-prepared cores (intermittent pre-weight address
-    collisions)"* among what is not qualified; in WSL here it is every time.
-  - **Natively on Windows: the offloading deployment loads, then its start times out.** `gb202-tp1-pool` planned
+    collisions)"* among what is not qualified; in WSL here it came both times it was tried.
+  - **Natively on Windows: the offloading deployment loads, then its start timed out, with Basalt on the same card**
+    (its startup tuning races a deadline, so the shared card may be the cause: not attributed). `gb202-tp1-pool` planned
     *"7.08 GiB loaded · … KV target 65536 tokens"*, *"12.00 GiB VRAM pool · 14.09 GiB RAM pool · 15.00 GiB extents (RAM
     offload)"* (the card at 73.3 GB), waited 120 s on *Start server*, then *"startup tuning failed before CUDA drain:
     startup tuning graph completion deadline expired; terminating the CUDA process"*. It ended by itself; the card came

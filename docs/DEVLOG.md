@@ -159,6 +159,11 @@ commit so the history records that a feature was tested + documented before it w
   refused one give theirs back; two declared at once cannot both be begun; a chunked one refused past the ceiling) fails
   on the gate before it; **the farm 359 on both Nodes**. A first version counted only bytes arrived, and the test hung on
   two declared uploads: the reservation fixed it.
+- **The Farm app test build `0.0.68+n44b`** (04:19, in place of `+n44`): 114,352,911 bytes, sha256 `1396de79e4ab4796…`;
+  its 105 farm files equal the checkout, the ceiling inside, no config, venv, runtime or key file. Started from those
+  files as farm B: **the client's release check `--hostile` (the packed `0.2.30+n44b`, Open WebUI 0.14.3) passed
+  through it** (04:20–04:22: ready on B 15.1 s, its chat and PDF, LOL Vibe 1.5 s, B2 5.5 s, the kill 0.1 s lost, the
+  repair). T14 part E and `status.md` name it.
 
 ---
 

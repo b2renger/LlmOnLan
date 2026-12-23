@@ -1088,17 +1088,19 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 - **HyperFlare's many-people mode, with NVIDIA's Qwen4 core for one RTX PRO 6000** (the owner's yes of 2026-12-22 for
   the download and the measure, its many-people mode first): downloaded 2026-12-23 into night n° 44's scratch folder
-  (about 35 GB) with `flare` v0.7.9; read offline ([TOOL_UPDATES_2026-12-23](../research/TOOL_UPDATES_2026-12-23.md)):
+  (about 35 GB) with `flare` v0.7.9 (the native run needs the Windows copy in `scratchpad/d1223/hyperflare`, which a
+  reboot or a clean-up can clear: then a 50-minute download again); read offline ([TOOL_UPDATES_2026-12-23](../research/TOOL_UPDATES_2026-12-23.md)):
   the resident deployment `gb202-tp1` serves **32 people at once** (1M window, DFlash2), the offloading one 4. Not
   run: HyperFlare does not qualify many requests at once on Windows (its own `docs/windows.md`), so the measure is in
   WSL; and 32 people beside the live farm's Basalt is a load test while it serves, on a shared card. **Ready to run:**
-  the core checked file by file against the Hub (27 files, 35.43 GB) and copied to WSL's own disk
-  (`~/lol-session-hyperflare/core`, with the Linux `flare` v0.7.9, digest checked); its consent read: NVIDIA
+  the core checked file by file against the Hub (27 files, 35.43 GB; a copy in WSL too, which cannot load it);
+  its consent read: NVIDIA
   Corporation, verified through huggingface.co/nvidia, licence apache-2.0, signing key `52e4c188…`. **Not run:** at
   02:57 Claude Code's auto mode refused to close the Farm app (the every-night start/stop rule notwithstanding), so the
   card never came free. **A one-person smoke beside the live farm** (the card bounded at 28 GB): in WSL `flare` cannot
   load this core here (*"host CUDA address collision"*, twice); natively on Windows the offloading deployment loaded
-  and its start timed out (*"startup tuning graph completion deadline expired"*); the resident 32-person deployment
+  and its start timed out (*"startup tuning graph completion deadline expired"*), with Basalt on the same card (not
+  attributed); the resident 32-person deployment
   (about 33 GiB) not tried beside the farm. **Needs:** the live farm stopped for about an hour, at a time the owner
   chooses. Then, natively on Windows: the resident `gb202-tp1` loads and starts, or not; 1 and 30 people on 8k
   conversations (Basalt's row: p95 2.1 s, p10 53.9), every reply checked whole (HyperFlare's own unqualified case is
