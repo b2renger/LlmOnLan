@@ -34,6 +34,9 @@ commit so the history records that a feature was tested + documented before it w
     run's spread.
   - After the bench, an inline picture gave *Red blue* and a tool call gave `get_weather {"city":"Lyon"}`. The first
     picture try was refused 429: the bench's 16 addresses held every seat, so the requests went out as bench person 1.
+- **Put back on v0.10.0** once the bench's seats freed (13:36:05, 0 clients, 0 seats; the same script, its copies in
+  `~/lol-session-d1223/before-b0100-back/`). Up at 13:36:42 as `lol-farm-app-0070-b0100`, Basalt v0.10.0 serving in
+  18 s, healthy, 16 seats. v0.11.0's folder, with its `.venv`, stays beside v0.10.0 in the farm's `.basalt`.
 - **Found:** the panel would offer a downgrade on a farm whose Basalt is newer than its pin. Its state read
   `{version: 0.11.0, latest: 0.10.0}`, and `admin/index.html` shows *Update Basalt* whenever `version !== latest`.
   Only a hand install meets it. Not fixed.
