@@ -26,7 +26,7 @@ tokenizer, the one that would end `--trust-remote-code`): open, untouched since 
   (56,704,839 bytes) was downloaded into the session's scratch folder and checked against the release's digest
   (`sha256:635d8179…`, equal).
 
-## The tools we pin (03:21–03:24 local)
+## The tools we pin (03:20–03:21 local)
 
 As [2026-12-20's table](TOOL_UPDATES_2026-12-20.md) says, with one release new since:
 
