@@ -1086,6 +1086,14 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **HyperFlare's many-people mode, with NVIDIA's Qwen4 core for one RTX PRO 6000** (the owner's yes of 2026-12-22 for
+  the download and the measure, its many-people mode first): downloaded 2026-12-23 into night n° 44's scratch folder
+  (about 35 GB) with `flare` v0.7.9; read offline ([TOOL_UPDATES_2026-12-23](../research/TOOL_UPDATES_2026-12-23.md)):
+  the resident deployment `gb202-tp1` serves **32 people at once** (1M window, DFlash2), the offloading one 4. Not
+  run: HyperFlare does not qualify many requests at once on Windows (its own `docs/windows.md`), so the measure is in
+  WSL; and 32 people beside the live farm's Basalt is a load test while it serves, on a shared card. **Needs:** a
+  window with the live farm stopped (or a weekend night), the owner's word. Then: 1 and 30 people at 128k, pictures,
+  tool calls, against Basalt's numbers.
 - **Open WebUI answers its API to a request whose `Host` is another site's** (review 2026-12-21 M4; measured on the
   released 0.14.0 and on 0.14.3: the security releases do not change it). With no login, a page the browser takes
   for Open WebUI's own origin is the one local user. The browser's own guard and the port stand in the way today;

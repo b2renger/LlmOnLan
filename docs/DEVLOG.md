@@ -45,6 +45,27 @@ commit so the history records that a feature was tested + documented before it w
   **Live:** the checkout's gate in front of farm A's LiteLLM (`scratchpad/d1223/gate-live.js`): this repository's
   screenshot inline was described by Qwen3.6 in a streamed reply; the same picture by its GitHub address got the 400
   and nothing reached LiteLLM. Docs: `farm.md`, the farm README, `status.md`, the plans (M5 built, left: a release).
+- **(02:19–02:36, the advisor's catch: farm A had loaded the old gate at 02:03, so every run above went through a gate
+  that pipes the body.)** Farm A started again on the new gate (`lol down`, `lol up`; farm B marked itself unhealthy
+  while its external engine was away, then *"back"*). Through it: **the real-farm set 11/1/3** (the same scan), **the
+  release check `--hostile --farm2` on 0.14.3 passed** (02:28–02:30: every phase; the kill 0.0 s lost), **the cancel
+  test** (`test/litellm-cancel.js`: the real LiteLLM 1.108.19 behind the gate, a Stop reaching the stand-in engine in
+  0–11 ms on `hosted_vllm/`, `openai/` and `ollama_chat/`; and with `LOL_CANCEL_ENGINE=vllm` on farm A's vLLM: *"the
+  engine stops generating when the client leaves"*), the Farm app's suite 16 + 3.
+- **Does Open WebUI send the model a picture the new gate would refuse?** Read in 0.14.3 (`utils/middleware.py`
+  `convert_url_images_to_base64`, from `process_chat_payload`): an `image_url` that is an address or Open WebUI's own
+  `/api/v1/files/<id>/content` becomes a `data:` URL before each model call (left as it was only if that fails). Run:
+  **`docs/spike/runs/owui_comfyq_check.js`** (new, to re-run on every pin bump; the scratch checks above made one):
+  the ComfyQ server listed; the wait on the real clock (240.7 s, *"Call get_result again"* handed to the model); the
+  picture kept and the video's link served; then a next turn with a picture the person attached as an Open WebUI
+  file; each body the stand-in model got read by the gate's own `bodyRefusal`. **PASSED on 0.14.0 and 0.14.3** (02:31–
+  02:36): four bodies each, none refused; the tool's picture went as a user message holding a `data:` URL, the
+  person's as a `data:` URL too. In the client, every picture sent to a farm is the `data:` URL its intake made
+  (`net/request.mjs`: no caller passes `resolveImage`). The contract's ComfyQ entry says so, with the re-run rule.
+- **HyperFlare** (the owner's yes of 2026-12-22): `flare` v0.7.9 for Windows (digest checked) and NVIDIA's `gb202`
+  core for one GPU (about 35 GB) downloaded into scratch; `flare inspect --unverified` read offline: `gb202-tp1` serves
+  **32 at once** (resident, 1M window, DFlash2), `gb202-tp1-pool` 4. Not run (TOOL_UPDATES_2026-12-23: Windows does not
+  qualify many requests at once, and 32 people beside the live Basalt is a load test while it serves); plans ▸ 4.
 
 ---
 
