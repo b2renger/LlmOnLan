@@ -9,6 +9,47 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (14:50–15:10) — By day: client test build `0.2.30+d1223e` installed; **a picture edited by ComfyQ through Open WebUI's own page**; **Twinmotion and the Unreal Editor checked for real** with the owner's editors (T15 done)
+
+- **`0.2.30+d1223e`:** 120,630,846 bytes, sha256 `5ff0143f…de75`. Its 378 packed `build/` and `renderer/` files equal the
+  checkout, `comfyqImages.js` included. Installed on the PRO 6000 (the client quit through its own dialog at 14:51:01,
+  `/S` in 8 s, the installed `app.asar` equal to the build). Started with a loopback CDP port.
+  - **The first launch after the update restarts Open WebUI once** (ready 24.9 s, then 35.5 s): the saved settings had
+    no `lastFarmComfyq` yet, so the first beacon's ComfyQ switch changed the env. Later launches start with it.
+- **The owner, 15:01:** *"When you do tests on comfyQ you should be sure to have activated the tool. I often see you
+  trying things, but in the ui the tool is not switched on."* True: my first try went out with *Image* off, because
+  `?image-generation=true` is not honoured by 0.14.0. Qwen4 then wrote an SVG note and two workspace tools into the
+  owner's Open WebUI (test data, listed for the owner). Memory: *switch the tool on before testing*.
+  - The page's **+** is the last hit-testable `button[aria-label="More"]`. On the home page a block covers it, so the
+    menu was opened with the page's own pointer events. Each switch is read back (`aria-checked`) and seen on a
+    screenshot before sending (scratch `owui-steps.js`, `owui-tools-js.txt`).
+- **The picture edit, through the page** (*Image* on, seen): the drawn landscape pasted, *"Make the sky … a warm sunset
+  orange. Keep the sun and the green field exactly as they are."* (14:57:32). Back by 15:00:07 as
+  `generated-image.png`: the sky orange, the sun and the field unchanged. **The plan's Done-when holds.**
+- **The owner, 15:01–15:02:** Twinmotion with its MCP on, and a UE 5.9 project with its MCP on: *"You can test the mcp
+  you built with the opened editors"*.
+  - **Preferences:** both switches on, both *Test connection* ✓ (*Twinmotion 5.8.4 answers at http://localhost:8100/mcp*;
+    *unreal-mcp 5.9.0-61469031 answers at http://127.0.0.1:8000/mcp*). One Open WebUI restart for the two, which then
+    listed `server:mcp:lol-twinmotion` and `server:mcp:lol-unreal`.
+  - **Twinmotion** (its tool alone on, seen):
+    - the scene's statistics through its `describe_tool` and `call_read_tool` (313 fps, 303,957 triangles, 8
+      objects, 9 materials);
+    - the time set to 16:50 (the first call refused a named value, so the model sent HH:MM);
+    - *"export an image … and show it"*: a 1920×1080 PNG written to `Documents\scene_sunset.png`, and its
+      *CaptureView* picture shown in the answer in a *View Result* block.
+  - **Unreal** (its tool alone on, seen):
+    - the level's actors through `describe_toolsets`, `describe_tools` and `call_tool`, 14 s: the Open World template,
+      unsaved `/Temp/Untitled_1`;
+    - a viewport screenshot, 1526×862: the model saw and described it, but **Open WebUI showed it only inside the
+      collapsed *Explored* group** (the calls back to back);
+    - a point light added at (−256, 0, 520), 500 above the PlayerStart.
+- **Left in the owner's things** (theirs to delete):
+  - Open WebUI chats *Sky Sunset Edit*, *Twinmotion Scene Statistics* and *Unreal Editor Ac…*;
+  - the note *Landscape at sunset (SVG)*;
+  - the workspace tools *Landscape Sunset Recolor* and *… v2*;
+  - `Documents\scene_sunset.png`;
+  - Twinmotion's time at 16:50 and Unreal's point light (Ctrl+Z in each).
+
 ## 2026-12-23 (14:21–14:52) — By day: **OWUI_IMAGE_EDIT_PLAN built**: a picture attached in an Open WebUI chat, edited by ComfyQ through Open WebUI's own *Image* switch; **a real FLUX.3 Klein edit came back**
 
 **The owner, 14:21:** *"yes to all, build the image edit plan and then act on it"* (DECISIONS): the plan with its privacy

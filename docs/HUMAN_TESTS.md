@@ -9,8 +9,9 @@ leaves this page for one line under *Done*; its steps stay in git history and th
 **Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.70** (2026-12-23 11:03: farm-v0.0.69's gate that
 fetches nothing, and the panel's cache share and reading speed on Basalt and its line after *Update Basalt*; installed
 by a session on the PRO 6000 and both Sparks). **Under test, installed on this computer by the session:** the client
-**0.2.30+d1223d** (`shell\dist\LlmOnLan-Setup-0.2.30+d1223d-windows-x64.exe`, 120,624,986 bytes, sha256
-`f31a5af05507efab5979c3a8359b1288ba539d85f1cc0d23c55f000301bd95b3`: 0.2.30+n44b, and Generate's video plays, F is full
+**0.2.30+d1223e** (`shell\dist\LlmOnLan-Setup-0.2.30+d1223e-windows-x64.exe`, 120,630,846 bytes, sha256
+`5ff0143fce80629f3cf82fe58645c08818aa7b20b52331f86e241a65bb99de75`: d1223d and **a picture attached in an Open WebUI chat,
+edited by ComfyQ through Open WebUI's own *Image* switch**; d1223d was 0.2.30+n44b, and Generate's video plays, F is full
 screen in the Preview, Other project on a new chat, the project hint and tab row on a narrow window, **a picture made
 through Open WebUI's ComfyQ tool shows in the answer**, the **Twinmotion** and **Unreal Editor** switches (T15), and a
 model no longer told nothing when it reaches LlmOnLan's tool server without the tool on). Write what
@@ -290,33 +291,16 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   the red bicycle came back in the answer, 1248 × 832; that time it showed **twice** (Open WebUI also drew the tool's
   own copy, in a *View Result* block: it does when the model writes a sentence between its calls): asked in the chat.
 
-### T15 Twinmotion and the Unreal Editor as tools in Open WebUI (5 min each, a computer with a Twinmotion or a UE that has the MCP server); part C, a picture in an Open WebUI chat edited by ComfyQ (3 min, this computer)
-*Needs:* the client test build **0.2.30+d1223d** (or later; Twinmotion only: d1223c); a Twinmotion release with the
-**MCP server** (Epic's page *Twinmotion MCP*; the PRO 6000's 2026.1 has none: update it in the Epic Games Launcher); a
-project open in it. For the Unreal part: **Unreal Engine 5.9** or later, a project open (its MCP server is on and starts
-with the editor), then the same four steps with the **Unreal Editor** switch (port 8000) and, e.g., *"add a point light
-above the table"*, *"take a screenshot of the viewport"* (step 4: where the picture shows).
-1. In Twinmotion: *Edit ▸ Preferences* (Ctrl+P) ▸ *Settings* ▸ *MCP server* ▸ tick **Start automatically**: it reads
-   *Running on port 8100*.
-2. LlmOnLan ▸ Preferences ▸ *Assistant tools* ▸ **Twinmotion** on (the chat restarts, 10–30 s), then **Test
-   connection**: *Twinmotion ✓ — … answers at http://localhost:8100/mcp*.
-3. An Open WebUI chat on Qwen4: the tools ▸ **Twinmotion** on; ask *"set the time to sunset and add light rain"*, then
-   *"give me the scene's statistics"*. The scene changes in Twinmotion (Ctrl+Z undoes it); the statistics are read.
-4. Ask *"export an image of the current view"*: say whether the picture shows in the chat, inside the collapsed tool
-   block, or only as a file in Twinmotion (the plan's check 4).
-*Expect:* 1–3 as written; 4 tells the next step. Checked by the session against a stand-in Twinmotion on Open WebUI
-0.14.0 and 0.14.3 (DEVLOG 2026-12-23).
-
-**Part C, a picture edited by ComfyQ** (OWUI_IMAGE_EDIT_PLAN). *Needs:* the client test build **0.2.30+d1223e** or later, on a
-farm whose ComfyQ is on (the PRO 6000's), ComfyQ's AN-A6000 up.
-1. An Open WebUI chat on Qwen4: the **+** button beside the message box ▸ switch on **Image**.
+### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
+*Needs:* the client test build **0.2.30+d1223e** (installed here by the session), the PRO 6000's farm (its ComfyQ is on),
+ComfyQ's AN-A6000 up.
+1. An Open WebUI chat on Qwen4: the **+** beside the message box ▸ switch on **Image** (it stays on for that chat).
 2. Attach a photo of yours and ask *"make the sky a sunset, keep everything else"*: after a minute or two, the edited
-   picture in the answer (FLUX.3 Klein edit takes about 70 s, plus any queue).
+   picture in the answer (FLUX.3 Klein edit, about 70 s plus any queue).
 3. Ask *"now make it black and white"*: the last result changes again.
 4. Ask *"make a new picture: a red bicycle on a white background"*: a new picture (Krea 2 Turbo, about 40 s).
-*Expect:* your picture kept, only what you asked changed; say what the model wrote and how long it took. Checked by the
-session with real ComfyQ jobs through its own Open WebUI (DEVLOG 2026-12-23: the sky turned orange, the sun and field
-kept, 145 s).
+*Expect:* your photo kept, only what you asked changed. Say what the model wrote and how long it took. Walked by the
+session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sky orange, the sun and field kept).
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
@@ -362,6 +346,17 @@ runs both.
 
 ## Done
 
+- **2026-12-23:** **T15** walked by the session (15:02–15:09) on the installed `0.2.30+d1223e`, your Twinmotion 2026 (its MCP
+  server 5.8.4) and your UE 5.9 project, each tool switched on alone in its chat and seen on screen first:
+  - *Test connection*: both ✓.
+  - **Twinmotion:** the scene's statistics read; the time set to 16:50, sunset (its first call refused HH:MM-less,
+    corrected by the model); its *CaptureView* picture shown in the answer, in a *View Result* block (and a 1920×1080
+    PNG written to `Documents\scene_sunset.png`).
+  - **Unreal:** the level's actors listed; a viewport screenshot taken (1526×862), **shown only inside the collapsed
+    *Explored* group** (open it to see; the model saw and described it); a point light added 500 units above the
+    PlayerStart.
+  - **Part C**, a picture edited by ComfyQ through the *Image* switch: the sky turned orange, the sun and field kept.
+    Your own run of part C still says what a real photo gives.
 - **2026-12-23:** **T10** a skill off and on, run by the session on `0.2.30+n44b` (your words of 09:07): eight skills
   listed; *shader-art* off, then *"shader-art is off: the next message in any chat goes without it"* and the agent still
   answered; on again, *"shader-art is on"*. **T14 part E** (farm-v0.0.69, above).
