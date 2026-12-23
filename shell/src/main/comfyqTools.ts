@@ -51,10 +51,10 @@ export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machine
 
 export const COMFYQ_TOOLS: McpTool[] = [
     { name: 'list_models', description: 'The ComfyQ models open for bookings on this network now: for each, its machine and model ids, its title, what it makes, how long it takes and whether its machine is busy.', inputSchema: { type: 'object', properties: {} } },
-    { name: 'model_guide', description: 'One model\'s guide, before generating with it: what it does, how to write its prompt (ComfyQ\'s own guides), what it needs, and its settings with their defaults. machine and model come from list_models.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, model: { type: 'string' } }, required: ['machine', 'model'] } },
-    { name: 'generate', description: 'Book a real job on a ComfyQ machine with this prompt, when the person asks for it. settings is optional: {key: value} for the settings model_guide lists (a choice from its options, or a number); the others keep their defaults. Answers at once with the job id and its place in the queue; then call get_result.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, model: { type: 'string' }, prompt: { type: 'string' }, settings: { type: 'object' } }, required: ['machine', 'model', 'prompt'] } },
-    { name: 'get_result', description: 'Wait for a job booked with generate (up to 4 minutes a call) and give its result: a picture or a sound appears in the chat; a video comes as a link to put in your answer. If the job still waits or runs, says so: call it again.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
-    { name: 'cancel_job', description: 'Take a job booked with generate out of the queue, or stop it, when the person asks.', inputSchema: { type: 'object', properties: { machine: { type: 'string' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
+    { name: 'model_guide', description: 'One model\'s guide, before generating with it: what it does, how to write its prompt (ComfyQ\'s own guides), what it needs, and its settings with their defaults. machine and model come from list_models.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, model: { type: 'string' } }, required: ['machine', 'model'] } },
+    { name: 'generate', description: 'Book a real job on a ComfyQ machine with this prompt, when the person asks for it. settings is optional: {key: value} for the settings model_guide lists (a choice from its options, or a number); the others keep their defaults. Answers at once with the job id and its place in the queue; then call get_result.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, model: { type: 'string' }, prompt: { type: 'string' }, settings: { type: 'object' } }, required: ['machine', 'model', 'prompt'] } },
+    { name: 'get_result', description: 'Wait for a job booked with generate (up to 4 minutes a call) and give its result: a picture or a sound appears in the chat; a video comes as a link to put in your answer. If the job still waits or runs, says so: call it again.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
+    { name: 'cancel_job', description: 'Take a job booked with generate out of the queue, or stop it, when the person asks.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
 ];
 const NAMES = new Set(COMFYQ_TOOLS.map((t) => t.name));
 
@@ -123,6 +123,35 @@ export function fileFor(deps: Pick<ComfyqDeps, 'resultsDir' | 'secret'>, rel: st
     return { file, mime: mimeOf(rel) };
 }
 
+/** PURE: the machine key the farm's relay takes ("10.10.17.47:3000") for what a model wrote as `machine`: the key
+ *  itself, or an open machine's name, case and spaces ignored, when only one machine has it; null when none does.
+ *  Qwen4 wrote the name list_models shows beside the key (night n° 44: every model_guide and generate refused, and it told
+ *  the person the machine had gone offline). */
+export function machineKey(machines: unknown, given: string): string | null {
+    const list: any[] = Array.isArray(machines) ? machines : [];
+    const g = String(given ?? '').trim();
+    if (list.some((m) => m && m.key === g)) return g;
+    const norm = (v: unknown) => String(v ?? '').trim().toLowerCase();
+    const named = list.filter((m) => m && typeof m.key === 'string' && norm(m.name) && norm(m.name) === norm(g));
+    return named.length === 1 ? named[0].key : null;
+}
+
+/** PURE: the model id for what a model wrote as `model`, among one machine's open models: the id itself, or the only id
+ *  holding the written letters in order (4 at least; case and signs ignored); null otherwise. Qwen4 wrote
+ *  `video_fast` and `video_fasth3_i2v` for `video_fastvideo_fasth3_i2v` (night n° 44), then told the person the machine
+ *  refused jobs. ComfyQ's ids are not ours to change; a letter the id lacks matches nothing. */
+export function modelId(models: unknown, given: string): string | null {
+    const list: any[] = (Array.isArray(models) ? models : []).filter((m) => m && typeof m.id === 'string');
+    const g = String(given ?? '').trim();
+    if (list.some((m) => m.id === g)) return g;
+    const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const n = norm(g);
+    if (n.length < 4) return null;
+    const inOrder = (id: string) => { let i = 0; for (const ch of id) if (ch === n[i]) i++; return i === n.length; };
+    const hits = list.filter((m) => inOrder(norm(m.id)));
+    return hits.length === 1 ? hits[0].id : null;
+}
+
 export function makeComfyq(deps: ComfyqDeps) {
     const f = deps.fetch || fetch;
     const sleep = deps.sleep || ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -139,6 +168,24 @@ export function makeComfyq(deps: ComfyqDeps) {
     const NO_FARM: Out = { text: 'No farm is connected, so ComfyQ cannot be reached.', isError: true };
     const why = (r: { status: number; json: any; error?: string }) => cut((r.json && r.json.error) || r.error || `HTTP ${r.status}`, 200);
     const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+    // A machine and a model as the model wrote them (Qwen4 writes a machine's name, and shortens an id): a key with no
+    // model passes as it is (the relay checks it); otherwise both are looked up in the open list.
+    async function resolve(farm: { self: string; key: string | null }, a: Record<string, unknown>): Promise<{ machine?: string; model?: string; err: string | null }> {
+        const given = String(a.machine ?? '').trim();
+        const wantModel = 'model' in a;
+        const keyShaped = /^[^\s:]+:\d{1,5}$/.test(given);
+        if (keyShaped && !wantModel) return { machine: given, err: null };
+        const r = await json(`${farm.self}/lol/comfyq`, null);
+        const machines: any[] | null = r.status === 200 && r.json && Array.isArray(r.json.machines) ? r.json.machines : null;
+        if (!machines) return keyShaped ? { machine: given, model: String(a.model ?? ''), err: null } : { err: `The farm did not answer about ComfyQ (${why(r)}).` };
+        const key = machineKey(machines, given);
+        if (!key) return { err: `No ComfyQ machine "${cut(given, 60)}" is open for bookings now: give machine as list_models writes it${machines[0] && typeof machines[0].key === 'string' ? `, e.g. "${cut(machines[0].key, 60)}"` : ''} (list_models gives what is open now).` };
+        if (!wantModel) return { machine: key, err: null };
+        const m = machines.find((x) => x && x.key === key);
+        const id = modelId(m && m.models, String(a.model ?? ''));
+        if (!id) return { err: `"${cut(a.model, 80)}" is not a model open on ${cut(m && m.name, 60) || key} now: its models are ${((m && Array.isArray(m.models) ? m.models : []).map((x: any) => `"${cut(x && x.id, 120)}"`).join(', ') || 'none')} (list_models gives what is open now).` };
+        return { machine: key, model: id, err: null };
+    }
 
     async function guideOf(farm: { self: string; key: string | null }, machine: string, model: string) {
         const r = await json(`${farm.self}/lol/comfyq/guide?${q({ machine, model })}`, null);
@@ -152,7 +199,7 @@ export function makeComfyq(deps: ComfyqDeps) {
         if (r.status !== 200 || !r.json || !Array.isArray(r.json.machines)) return { text: `The farm did not answer about ComfyQ (${why(r)}).`, isError: true };
         const lines: string[] = [];
         for (const m of r.json.machines.slice(0, 20)) for (const x of (Array.isArray(m.models) ? m.models : []).slice(0, 40)) {
-            lines.push(`- machine "${cut(m.key, 80)}" (${cut(m.name, 60)}), model "${cut(x.id, 120)}": ${cut(x.title, 120)}. It ${KIND[x.kind] || cut(x.kind, 30) || 'generates'}${Number.isFinite(x.seconds) ? `, about ${x.seconds} s` : ''}${x.busy ? ', its machine is busy now' : ''}. ${cut(x.summary, 400)}`);
+            lines.push(`- machine "${cut(m.key, 80)}" (${cut(m.name, 60)}), model "${cut(x.id, 120)}": ${cut(x.title, 120)}. It ${KIND[x.kind] || cut(x.kind, 30) || 'generates'}${Number.isFinite(x.seconds) ? `; a job takes about ${x.seconds} s` : ''}${x.busy ? ', its machine is busy now' : ''}. ${cut(x.summary, 400)}`);
         }
         if (!lines.length) return { text: 'No ComfyQ machine takes bookings on this network right now.' };
         return { text: `ComfyQ models open for bookings now (${lines.length}); texts are the machines' own:\n${lines.join('\n')}` };
@@ -163,7 +210,7 @@ export function makeComfyq(deps: ComfyqDeps) {
         const { g, err } = await guideOf(farm, String(a.machine || ''), String(a.model || ''));
         if (!g) return { text: err as string, isError: true };
         const inputs: any[] = Array.isArray(g.inputs) ? g.inputs : [];
-        const out = [`${cut(g.title || g.model, 120)} on ${cut(g.machine, 60)}: it ${KIND[g.kind] || cut(g.kind, 30)}${Number.isFinite(g.seconds) ? `, about ${g.seconds} s` : ''}.`];
+        const out = [`${cut(g.title || g.model, 120)} on ${cut(g.machine, 60)}: it ${KIND[g.kind] || cut(g.kind, 30)}${Number.isFinite(g.seconds) ? `; a job takes about ${g.seconds} s` : ''}.`];
         if (g.summary) out.push(cut(g.summary, 400));
         if (g.description) out.push(cut(g.description, 800));
         const guides = (Array.isArray(g.guides) ? g.guides : []).filter((x: any) => x && (x.tip || https(x.url)));
@@ -240,10 +287,14 @@ export function makeComfyq(deps: ComfyqDeps) {
             if (!NAMES.has(name)) return { text: `no tool named ${name}`, isError: true };
             const a = args && typeof args === 'object' ? args : {};
             if (name === 'list_models') return listModels();
-            if (name === 'model_guide') return modelGuide(a);
-            if (name === 'generate') return generate(a);
-            if (name === 'get_result') return getResult(a);
-            return cancelJob(a);
+            const farm = farmOr(); if (!farm) return NO_FARM;
+            const k = await resolve(farm, a);
+            if (k.err) return { text: k.err, isError: true };
+            const b = { ...a, machine: k.machine, ...('model' in a ? { model: k.model } : {}) };
+            if (name === 'model_guide') return modelGuide(b);
+            if (name === 'generate') return generate(b);
+            if (name === 'get_result') return getResult(b);
+            return cancelJob(b);
         },
         fileFor: (rel: string, sig: string) => fileFor(deps, rel, sig),
     };

@@ -89,6 +89,30 @@ commit so the history records that a feature was tested + documented before it w
   the packed `0.2.30+d1222b`, Open WebUI 0.14.3: farm B chosen while Open WebUI started, its chat and PDF, LOL Vibe, the
   agent and its fence, the Computer, A5, B2 5.4 s, the kill about 0.5 s lost, the repair). HUMAN_TESTS T14 part E
   written for it (5 minutes: install, a photo in Open WebUI, a picture in LOL Vibe); `status.md` names both test builds.
+- **Found: Qwen4 could not use Open WebUI's ComfyQ tool** (HUMAN_TESTS T13 C step 5, which no session had run with the
+  real model). `scratchpad/d1223/q4/owui-qwen4-comfyq.js`: Open WebUI 0.14.3 on the live farm's open gate (Qwen4 on
+  Basalt, a few chats as a client sends them), our compiled listener, a stand-in farm with tonight's real list and two
+  guides (read from the live farm's open GET routes), booking nothing. Two turns: *"What can ComfyQ make?"*, then *"Use
+  the first one: a short clip of a paper boat…"*. **Run 1:** list → guide → generate, in order, but the machine as its
+  **name** (`AN-4090-2`; the relay takes `address:port` only, `farm/src/comfyq.js` `guideFrom`, `handleRpc`) and a
+  made-up model id; every guide and booking refused; Qwen4 told the person the machine had *"gone offline"*. It also
+  gave *"about 58 s"* (ComfyQ's `estimatedDurationSec`, the job's time) as the clip's length. **Fix 1** (`machineKey`:
+  a key, or an open machine's name when one has it, resolved once in `call` for every tool; the schema says so; *a job
+  takes about 58 s*). **Run 2:** the name resolved, but Qwen4 wrote **`video_fast`** and **`video_fasth3_i2v`** for
+  `video_fastvideo_fasth3_i2v`: refused again. **Fix 2** (`modelId`: the exact id, or the only open id on that machine
+  holding the written letters in order, 4 at least; otherwise refused with the exact ids named). **Runs 3–5: passed**
+  (0.14.3 once, 0.14.0 twice): one booking each with the right machine, model and a prompt in the guide's form, then
+  get_result, and the video's link in the answer; in run 3 a made-up id got the new sentence naming the real one and
+  Qwen4 went on. Its test (`comfyq-tools.test.mjs`: `machineKey`, `modelId`, a name and a shortened id reaching the
+  relay as the key and the id, an unknown machine refused with nothing booked) fails on the code before (2 of 3);
+  the chat suite **2,110 passed, 0 failed, 1 skipped**, lint clean. Kept as `docs/spike/runs/owui_comfyq_model_check.js`
+  (the farm's own list and guides read live; book, job and output always the stand-in's).
+- **The client test build `0.2.30+n44`** (03:14, in place of d1222b, which fails step 5): 120,620,415 bytes, sha256
+  `f89aa2f1d9bf08a4…`; its 376 compiled files equal the checkout's, `machineKey` and `modelId` inside. **Its release
+  check `--hostile` with farm B from the Farm app build's files passed on 0.14.0** (03:15–03:17: ready on B 30.9 s, B2
+  12.0 s, the kill 1.1 s lost, the repair) **and on 0.14.3** (03:17–03:19: ready on B 14.5 s, B2 5.4 s, the kill 0.5 s
+  lost, the repair). The repo's `owui_comfyq_model_check.js` passed on its own run too (0.14.3, the live farm's list and
+  guides read live; a fourth pass in a row). T13 part C names the build.
 
 ---
 

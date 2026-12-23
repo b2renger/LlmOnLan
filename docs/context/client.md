@@ -68,7 +68,10 @@
   default: shape, size, duration, steps, seed) are sent with their defaults, the seed drawn afresh (2026-12-22). **In Open
   WebUI, by a tool call** (COMFYQ_PLAN step 4, `src/main/comfyqTools.ts`): the *ComfyQ* tool server (owui-contract), the
   same relay; a video result is kept in `<data folder>/comfyq-results/<date>/` and linked from the listener under a signed
-  path (`/comfyq/files/…?sig=`, loopback, no bearer); a picture or a sound goes to Open WebUI as the tool's result. **Shift + drop, Add to project's code, or the
+  path (`/comfyq/files/…?sig=`, loopback, no bearer); a picture or a sound goes to Open WebUI as the tool's result. A
+  machine may be given by its name and a model by a shortened id when only one open model holds its letters in order
+  (`machineKey`, `modelId`: Qwen4 wrote `AN-4090-2` and `video_fasth3_i2v`, and every call was refused, 2026-12-23); a
+  job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). **Shift + drop, Add to project's code, or the
   chip's menu** put it in the project's `refs/` with the sentence naming it (`projects/handover.mjs`, PICTURE_TO_PAGE
   step 2, in v0.2.23, where every paste and drop went until 2026-12-08); an SVG goes to `refs/` in a project chat with or
   without Shift. `dragover` answers `copy` (Chromium starts an external drag at `copy`, Shift or not: a Shift-drag from

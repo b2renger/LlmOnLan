@@ -129,8 +129,16 @@ twelve seconds of listening:
    machines through a scratch farm (read only): listed, its instructions in the system prompt, `list_models` run in a
    chat and answered with the two machines' models; the same on Open WebUI 0.14.3 (the pin on `main`). The packed
    `0.2.30+d1222b` on a scratch profile: Open WebUI ready, LOL Vibe's Generate lists both models and gives AN-4090-2's
-   guide as sendable (its `/comfyq` listener not reached there: the owner's client holds the port). **Not run:** a real job from Open WebUI (the owner's test), a picture
-   or a video result shown by Open WebUI's page.
+   guide as sendable (its `/comfyq` listener not reached there: the owner's client holds the port). **Night n° 44
+   (2026-12-23):** Open WebUI 0.14.0 and 0.14.3 live through get_result's 240 s on the real clock, keep the picture,
+   serve the video's link, and send every picture to the model inline (`docs/spike/runs/owui_comfyq_check.js`, to
+   re-run at a pin bump). **With Qwen4 itself** (the live farm's, two turns as a person writes them, a stand-in farm
+   with tonight's real list and guides, no job booked): it chose list → guide → generate → get_result, but wrote the
+   machine's **name** and a **shortened** model id, and every guide and booking was refused (it told the person the
+   machine had gone offline): 0 of 2. Fixed (`machineKey`, `modelId`, and *a job takes about 58 s*, which it had read
+   as the clip's length): 3 of 3, one booking each with the right machine and model, the video's link in its answer
+   (0.14.3 once, 0.14.0 twice). The test build `0.2.30+n44` carries it. **Not run:** a real job from Open WebUI (the
+   owner's test), a result shown in Open WebUI's own page.
 5. **Asked by the owner, 2026-12-22 17:25: a picture attached in Open WebUI as an ingredient, and an MCP server on each
    ComfyQ machine.** *"why when I attach and image to the caht it cannot be sent to comfyQ card as an ingredient ? I want
    to build an mcp comfyQ side for each machine serving. Would it help ? What should we do to enable this ?"*

@@ -47,6 +47,25 @@ export default async (test) => {
     assert.match(T.paramsFor(edit, 'x', null).error, /needs a video, which cannot be sent from Open WebUI: use it from LOL Vibe's Generate or from ComfyQ's own page \(http:\/\/10\.10\.17\.47:3000\)/);
   });
 
+  test('comfyq tools: a machine named as the model wrote it: its key, or its name (case, spaces) when one open machine has it', () => {
+    const machines = [{ key: '10.10.17.47:3000', name: 'AN-4090-2' }, { key: '10.10.17.170:3000', name: 'AN-5090-2' }, { key: '10.0.0.9:3001', name: 'Twin' }, { key: '10.0.0.10:3000', name: 'twin' }];
+    assert.equal(T.machineKey(machines, '10.10.17.170:3000'), '10.10.17.170:3000');
+    assert.equal(T.machineKey(machines, ' an-4090-2 '), '10.10.17.47:3000');
+    assert.equal(T.machineKey(machines, 'Twin'), null, 'two machines of one name: neither');
+    assert.equal(T.machineKey(machines, 'AN-9999'), null);
+    assert.equal(T.machineKey(null, 'AN-4090-2'), null);
+    assert.equal(T.machineKey([{ key: 'k:1', name: '' }], ''), null, 'no name matches an empty one');
+    // The model id as Qwen4 wrote it (night n° 44): the exact id, or the only one holding its letters in order.
+    const models = [{ id: 'video_fastvideo_fasth3_i2v' }, { id: 'image_flux_t2i' }];
+    assert.equal(T.modelId(models, 'image_flux_t2i'), 'image_flux_t2i');
+    assert.equal(T.modelId(models, 'video_fast'), 'video_fastvideo_fasth3_i2v');
+    assert.equal(T.modelId(models, 'video_fasth3_i2v'), 'video_fastvideo_fasth3_i2v');
+    assert.equal(T.modelId(models, 'i2v-fast-with-sound'), null, 'a letter the id lacks: no');
+    assert.equal(T.modelId(models, 'fx'), null, 'too short to say');
+    assert.equal(T.modelId([{ id: 'video_a_i2v' }, { id: 'video_b_i2v' }], 'video_i2v'), null, 'two ids hold it: neither');
+    assert.equal(T.modelId(null, 'video_fast'), null);
+  });
+
   test('comfyq tools: its own MCP server at /comfyq (bearer, loopback Host), list → guide → generate → result → a picture for Open WebUI and a video kept and linked', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-comfyq-tools-'));
     /** @type {any[]} */ const asked = [];
@@ -84,13 +103,21 @@ export default async (test) => {
       assert.ok(!(await post('/mcp', { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json.result.tools.some((/** @type {any} */ x) => x.name === 'generate'), 'the Computer\'s server never books');
 
       const list = await call('list_models', {});
-      assert.match(list.content[0].text, /machine "10\.10\.17\.47:3000" \(AN-4090-2\), model "video_i2v": Start or end on your picture\. It makes a video, about 58 s/);
+      assert.match(list.content[0].text, /machine "10\.10\.17\.47:3000" \(AN-4090-2\), model "video_i2v": Start or end on your picture\. It makes a video; a job takes about 58 s/);
       const guide = (await call('model_guide', { machine: MACHINE, model: 'video_i2v' })).content[0].text;
       assert.ok(guide.includes('Bind each picture to its time. (https://docs.example/guide)') && !guide.includes('javascript:'), 'an https guide link only');
       assert.ok(guide.includes('- loadimage_image_136') === false && guide.includes('First frame — optional: image, optional: it works without') && guide.includes('resolutionselector_aspect_ratio_143: Shape of the video; default "16:9 (Widescreen)"'), guide);
-      assert.match((await call('model_guide', { machine: MACHINE, model: 'gone' })).content[0].text, /That model is not open now\. \(list_models gives what is open now\)/);
+      assert.equal((await call('model_guide', { machine: MACHINE, model: 'gone' })).content[0].text, '"gone" is not a model open on AN-4090-2 now: its models are "video_i2v" (list_models gives what is open now).');
+      // Qwen4 wrote the machine's NAME, as list_models shows it beside the key (night n° 44): every call was refused.
+      const before = asked.length;
+      const byName = (await call('model_guide', { machine: ' an-4090-2 ', model: 'videoi2v' })).content[0].text;
+      assert.ok(byName.includes('Bind each picture to its time.'), byName);
+      assert.deepEqual(asked.slice(before).find((a) => a.path === '/lol/comfyq/guide').q, { machine: MACHINE, model: 'video_i2v' }, 'the relay is asked with the key and the id');
+      const unknown = await call('generate', { machine: 'AN-9999', model: 'video_i2v', prompt: 'x' });
+      assert.deepEqual([unknown.isError, unknown.content[0].text], [true, 'No ComfyQ machine "AN-9999" is open for bookings now: give machine as list_models writes it, e.g. "10.10.17.47:3000" (list_models gives what is open now).']);
+      assert.ok(!asked.some((a) => a.path === '/lol/comfyq/book'), 'nothing booked for a machine nobody has');
 
-      const booked = (await call('generate', { machine: MACHINE, model: 'video_i2v', prompt: 'a cat turns to the lens', settings: { primitivefloat_value_105_111: 3 } })).content[0].text;
+      const booked = (await call('generate', { machine: 'AN-4090-2', model: 'video_i2v', prompt: 'a cat turns to the lens', settings: { primitivefloat_value_105_111: 3 } })).content[0].text;
       assert.match(booked, /^Booked: Start or end on your picture on AN-4090-2, job "job-1"\. Waiting in ComfyQ's queue: 2 job\(s\) ahead, starts about \d\d:\d\d\. Call get_result with machine "10\.10\.17\.47:3000" and job "job-1"/);
       const book = asked.find((a) => a.path === '/lol/comfyq/book');
       assert.deepEqual([book.auth, book.body.machine, book.body.model, book.body.prompt], ['Bearer farm-pass', MACHINE, 'video_i2v', 'a cat turns to the lens']);
