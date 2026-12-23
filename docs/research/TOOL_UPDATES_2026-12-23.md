@@ -94,3 +94,38 @@ weights, no CUDA). The branch `gb202` of `nvidia/Qwen4-35B-A3B-FP4-Local` holds 
 - Unsloth's model guides and Ollama's `qwen4` tags (the 12:33 job).
 - Whether `flare run` loads this core on this computer at all, and what one person gets: nothing was run.
 - HyperFlare's licence for the prepared cores (the code and the checkpoint are Apache 2.0).
+
+## The daily open-weights check, 2026-12-23 13:07 local (12:07 UTC)
+
+Read 13:03 local (12:03 UTC) to the time in the heading. Compared with this morning's look (01:06–01:30 UTC) and with yesterday's daily check (12:03 UTC). Sources: `gh api` on each repository's releases, tags and merged pulls (`pulls?state=closed&sort=updated`, kept by `merged_at`), PyPI's JSON, Hugging Face's API and files, and the pages named.
+
+**What changed for us: Basalt v0.11.0.** No vLLM release serves Qwen4 yet.
+
+- **Basalt v0.11.0** (2026-12-23 04:11 UTC, `…/basalt/releases`). The farm pins v0.10.0 (`farm/src/basaltSetup.js` `VERSION`). From its release notes, the author's numbers, not ours:
+  - **Qwen4-35B-A3B**, one RTX 5090 at 400 W, NVFP4, one request at a time: conversation 654 → 669 tok/s, structured JSON 1,384 → 1,456, 16K prompt 33,758 → 34,598.
+  - **Other Qwen4 changes:** a short prompt is warmed before the server says ready (mean first token 106 → 46 ms, #3940). Drafting several requests at once with experts off the card no longer changes their text (#3898). There are new flags: `--kv-disk DIR`, `--spec 32` for one slot, and `--gpu-mode tensor` across two cards.
+  - **Mistral 5 Nano** on one card: conversation 270 → 377 tok/s. Also: *"longer prompts no longer end the engine on WSL2 with experts in RAM"* (#4080).
+  - **Muse Glimmer 1.5** also runs from 8-bit packs.
+  - *"No flag is removed. The `.basalt` format stays version 2 … The config stays version 2."*
+  - **Not read:** whether its `release.json` is signed with the key the farm checks (`basaltSetup.js` `PUBLIC_KEY`), and its archives' sizes and digests.
+  - **Not measured:** what it does for 30 people at once. A bump of the pin is the owner's call. The baseline is spark-59f9's 16 people on v0.10.0 (RESULTS).
+- **Basalt's README:** 14,512 bytes, against 14,472 yesterday. The only change since then is commit `6dff40fb` (2026-12-22 22:40 UTC). It adds one clause, *"and warns when FFmpeg is missing for video"*, which is exactly the 40 bytes. The model table is unchanged.
+- **vLLM:**
+  - **No new release or tag.** Releases: v0.35.0, v0.34.0, v0.33.0rc3. Tags: up to `v0.36.0rc1`. PyPI: 0.35.0. The recipe `recipes/models/Qwen/Qwen4-35B-A3B.yaml` is unchanged (`0e10d767`, 2026-12-17).
+  - **#71879** (Qwen4's own tokenizer, which would end the `--trust-remote-code` need) is still open. Its only change today is mergify's *"This pull request has merge conflicts that must be resolved"* (03:01 UTC). Its last commit is still `74902f07` (12-13).
+  - **65 pulls merged since 01:06 UTC.** Three of them touch Qwen4:
+    - **#75056** (10:29 UTC), *"[Bugfix][GDN] Stop FlashInfer GDN prefill from leaving NaN in the shared null block"*. It was tested on Qwen4-35B-A3B-FP8 with `RadixArk/Qwen4-35B-A3B-Dflash2` at TP2, and draft acceptance now holds at every prompt length.
+    - **#75591** (11:46 UTC): tool declarations in the Rust frontend, including Qwen4's renderer.
+    - **#76788** (11:45 UTC): multimodal CI. It notes that Qwen4 shares Qwen3-VL's spec.
+  - **SM12x:** the "Blackwell" hits are the SM10x datacenter parts (TMEM/tcgen05), not our SM120.
+- **SGLang v1.0.1** (2026-12-22 05:08 UTC), as this morning. #55182 is closed without a merge, as before.
+- **Ollama v0.40.25** (2026-12-19). `ollama.com/library/qwen4/tags` lists the same eight tags: `latest`, `35b-a3b`, `-q4_K_M`, `-bf16`, `-gguf-bf16`, `-mlx-bf16`, `-nvfp4`, `-dflash2-nvfp4`.
+- **llama.cpp b13655** (11:38 UTC; this morning b13638; our pin b13368).
+- **Unsloth's model guides** (`unsloth.ai/docs/models`): the same 83 `/docs/models/` links as yesterday's copy, diffed. No new guide.
+- **Qwen4 checkpoints on the Hub** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 3, unsloth 5. None was created after 2026-12-17.
+- **The watched organisations' newest uploads** (by creation date):
+  - **RadixArk `GLM-5.4-INT8`** (11:00 UTC today) and `GLM-5.4-MXFP4-FP8` (2026-12-17; in none of our notes until now). GLM-5.4 takes pictures: `config.json` has a `vision_config` and video tokens, and the files include `processor_config.json`. But it has 754 billion parameters (the INT8 repository's count): about 754 GB at INT8, beyond every box we have. Not a candidate. Its base, `zai-org/GLM-5.4`, did not answer the API without a sign-in.
+  - **unsloth:** Muse Glimmer 1.5 (bnb-4bit, 2026-12-21; GGUF, 2026-12-18), already known.
+  - **nvidia:** Dory 2.0, blind, written up this morning.
+  - **mistralai** (2026-12-16), **deepseek-ai** (2026-12-12) and **Qwen** (2026-12-03): nothing new.
+- **Nemotron 4:** no weights. nvidia's newest uploads are Dory 2.0.
