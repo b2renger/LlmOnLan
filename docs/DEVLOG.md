@@ -19,6 +19,9 @@ commit so the history records that a feature was tested + documented before it w
   - `latest.yml`, `latest-mac.yml`, `latest-linux.yml` and `latest-linux-arm64.yml`;
   - `owui-sidecar-*` for the five platforms, with `owui-sidecar-manifest.json` `{"owuiVersion":"0.14.3","bundleRev":"2"}`;
   - `dsh-runtime-*` for the five.
+- **The released sidecar itself:** `owui-sidecar-win32-x64.tar.gz` downloaded and unpacked in scratch (`rel0231/sidecar`,
+  `OPENWEBUI_VERSION` 0.14.3). `owui_image_edit_check.js` on it (16:23): **PASSED** (an edit, a second edit of the result,
+  a picture from text).
 - **Notes:** CI's installer table, then *What's new in v0.2.31*:
   - the update order (the app first, then *About ▸ Check for chat-engine update*);
   - 0.14.3 is one way;
