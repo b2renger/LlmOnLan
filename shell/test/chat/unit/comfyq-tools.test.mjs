@@ -96,7 +96,13 @@ export default async (test) => {
     };
     const call = async (/** @type {string} */ name, /** @type {any} */ args) => (await post('/comfyq', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })).json.result;
     try {
-      assert.equal((await post('/comfyq', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, {})).status, 401, 'the bearer, as the Computer\'s');
+      const refused = await post('/comfyq', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, {});
+      assert.equal(refused.status, 401, 'the bearer, as the Computer\'s');
+      // ...and said so a model passes on the right step (2026-12-23: Qwen4, the tool off, reached this address through
+      // Blender's code tool and asked the owner for "an access token").
+      assert.equal(refused.json.error, 'unauthorized');
+      assert.match(refused.json.message, /Do not ask the person for a token or a key: there is none to give\. To use it, the person switches on the ComfyQ tool in this chat/);
+      assert.match((await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, {})).json.message, /switches on the LlmOnLan Computer tool/, 'the Computer\'s path names its own tool');
       const init = (await post('/comfyq', { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} })).json.result;
       assert.deepEqual([init.serverInfo.title, /list_models/.test(init.instructions), /no priority/.test(init.instructions)], ['ComfyQ', true, true]);
       assert.deepEqual((await post('/comfyq', { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json.result.tools.map((/** @type {any} */ x) => x.name), ['list_models', 'model_guide', 'generate', 'get_result', 'cancel_job']);

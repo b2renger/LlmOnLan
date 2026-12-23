@@ -122,6 +122,12 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   0.14.3: OWUI reaches `localhost` on IPv4, offers the model `lol-twinmotion_EnvironmentToolset_SetTimeAndLocation`
   (dots become `_`) and calls the dotted name on the server, with no Authorization and no Origin; the answer reaches the
   model. **Re-run on every pin bump:** `docs/spike/runs/owui_twinmotion_check.js`.
+- **The Unreal Editor's own MCP server** (2026-12-23, [UNREAL_MCP_PLAN](../plans/UNREAL_MCP_PLAN.md); while Preferences'
+  Unreal switch is on): `{type:"mcp", url:"http://127.0.0.1:<port>/mcp", auth_type:"none", …, info:{id:"lol-unreal",
+  name:"Unreal Editor", …}}`, listed as `server:mcp:lol-unreal`. Checked against a stand-in with the editor's four
+  meta-tools and its Origin allow-list (a request with another Origin refused) on 0.14.0 and 0.14.3: OWUI's server sends
+  no Origin, so it passes; the model's `call_tool` reaches the server with its tool name and arguments. **Re-run on every
+  pin bump:** `owui_twinmotion_check.js <port> unreal`.
 - **Blender's mcpo** (2026-11-27, [BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md); while Preferences' Blender
   switch is on): a second `TOOL_SERVER_CONNECTIONS` entry, `{type:"openapi", url:"http://127.0.0.1:<mcpo's port>/blender"`
   (mcpo's config mounts Blender Lab's server there, since 2026-11-28),

@@ -210,13 +210,35 @@ export default (test) => {
     } finally { CB.setComputerMcp(null); CB.setBlenderTools(null); CB.setTwinmotionTools(null); }
     const index = fs.readFileSync(path.join(SHELL, 'src', 'main', 'index.ts'), 'utf8');
     const boot = index.slice(index.indexOf('let blenderOn = settings.blenderMcp;'));
-    assert.ok(boot.indexOf('setTwinmotionTools(twinmotionConnection())') > 0 && boot.indexOf('setTwinmotionTools(twinmotionConnection())') < boot.indexOf('sidecar.start('), 'at boot its address is in the env before Open WebUI first starts');
-    for (const h of ["'set-twinmotion-enabled'", "'set-twinmotion-port'"]) {
+    assert.ok(boot.indexOf('setAppTools();') > 0 && boot.indexOf('setAppTools();') < boot.indexOf('sidecar.start('), 'at boot its address is in the env before Open WebUI first starts');
+    for (const h of ["'set-twinmotion-enabled'", "'set-twinmotion-port'", "'set-unreal-enabled'", "'set-unreal-port'"]) {
       const at = index.indexOf(`ipcMain.handle(${h}`);
-      assert.ok(at > 0 && index.slice(at, at + 400).includes('syncTwinmotionTools()'), `${h}: Open WebUI's env follows`);
+      assert.ok(at > 0 && index.slice(at, at + 400).includes('syncAppTools()'), `${h}: Open WebUI's env follows`);
     }
+    const setApp = index.slice(index.indexOf('function setAppTools()'), index.indexOf('function syncAppTools()'));
+    assert.ok(setApp.includes('setTwinmotionTools(s.twinmotionMcp ? { url: twinmotionUrl(s.twinmotionPort) } : null)') && setApp.includes('setUnrealTools(s.unrealMcp ? { url: unrealUrl(s.unrealPort) } : null)'), 'each from its own switch and port');
     const store = fs.readFileSync(path.join(SHELL, 'src', 'main', 'store.ts'), 'utf8');
     assert.ok(/twinmotionMcp: false,/.test(store) && /twinmotionPort: 8100,/.test(store), 'off by default, port 8100');
+    assert.ok(/unrealMcp: false,/.test(store) && /unrealPort: 8000,/.test(store), 'Unreal: off by default, port 8000');
+  });
+
+  // UNREAL_MCP_PLAN (the owner, 2026-12-23 12:33): the Unreal Editor's own server (UE 5.9's plugin, 127.0.0.1:8000/mcp, no
+  // key), the same way, after Twinmotion's.
+  test('UNREAL: its entry while the switch is on (type mcp, 127.0.0.1, no key), after Twinmotion\'s; off: none', () => {
+    const data = tempDir('unrealenv');
+    assert.equal(CB.unrealUrl(8000), 'http://127.0.0.1:8000/mcp');
+    assert.equal(CB.unrealUrl(undefined), 'http://127.0.0.1:8000/mcp', 'no port: the default');
+    try {
+      CB.setTwinmotionTools({ url: CB.twinmotionUrl(8100) });
+      CB.setUnrealTools({ url: CB.unrealUrl(8001) });
+      const all = JSON.parse(CB.buildSidecarEnv({ endpoint: null, dataDir: data }).TOOL_SERVER_CONNECTIONS);
+      assert.deepEqual(all.map((s) => s.info.id), ['lol-twinmotion', 'lol-unreal']);
+      const ue = all[1];
+      assert.deepEqual([ue.type, ue.url, ue.auth_type, 'key' in ue, ue.config.enable, ue.info.name], ['mcp', 'http://127.0.0.1:8001/mcp', 'none', false, true, 'Unreal Editor']);
+      assert.match(ue.info.description, /call_tool/, 'its tools sit behind its four meta-tools: the description says how');
+      CB.setUnrealTools(null);
+      assert.deepEqual(JSON.parse(CB.buildSidecarEnv({ endpoint: null, dataDir: data }).TOOL_SERVER_CONNECTIONS).map((s) => s.info.id), ['lol-twinmotion'], 'off: no entry');
+    } finally { CB.setTwinmotionTools(null); CB.setUnrealTools(null); }
   });
 
   test('TWINMOTION: Test connection reads an MCP server\'s hello (a JSON answer or an event stream), and says what answers otherwise', async () => {

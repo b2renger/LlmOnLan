@@ -33,6 +33,8 @@ const DEFAULTS: ShellSettings = {
     blenderPort: 9876,  // Blender's MCP extension's default socket port (its preferences)
     twinmotionMcp: false,  // TWINMOTION_MCP_PLAN (the owner, 2026-12-23): off until a person turns it on
     twinmotionPort: 8100,  // Twinmotion's MCP server's default port (Epic's page, 2026-12-23)
+    unrealMcp: false,      // UNREAL_MCP_PLAN (the owner, 2026-12-23): off until a person turns it on
+    unrealPort: 8000,      // the Unreal Editor's MCP server's default port (Epic's page, UE 5.9)
     pendingClientMove: null,          // a data-folder move of the client session, done at the next launch
     legacyClientDataImported: false,  // the one-time copy of a v0.1.x profile into DATA_DIR/lol-client
     legacyClientDataStamp: null,      // that old copy's fingerprint at the import (a later change is warned about)

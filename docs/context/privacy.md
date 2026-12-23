@@ -45,6 +45,10 @@
   with the Twinmotion tool on (Preferences, off by default), what Twinmotion's own tools answer (its scene's contents,
   an exported picture) goes to the farm's model in the next request (Open WebUI keeps it with the chat; the farm keeps
   nothing); Twinmotion's server is reached on this computer only — the owner's yes 2026-12-23 12:04 (TWINMOTION_MCP_PLAN);
+  with the Unreal Editor tool on (Preferences, off by default), what the editor's tools answer (the level's actors and
+  assets, a screenshot of the editor) goes to the farm's model in the next request (Open WebUI keeps it with the chat;
+  the farm keeps nothing); the editor's server is reached on this computer only — the owner's yes 2026-12-23 12:33
+  (UNREAL_MCP_PLAN);
   web‑search queries, only in a chat whose person turned web search on (off by default: the globe button), to the
   farm's SearXNG, which asks seven public engines from the farm's address (DuckDuckGo, Bing, Seznam, Mojeek, Qwant,
   Swisscows and Wikipedia: `farm/src/searxng.js` `keep_only`), so that chat's search words leave the LAN (the owner's

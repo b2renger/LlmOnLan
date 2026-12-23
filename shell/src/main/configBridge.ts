@@ -258,6 +258,14 @@ export function setTwinmotionTools(conn: { url: string } | null): void { twinmot
 /** Twinmotion's MCP address for a port (8100 unless changed in Twinmotion's Preferences). `localhost`, as Epic's page
  * writes it: it does not say whether Twinmotion listens on IPv4 or IPv6, and both clients try each. PURE. */
 export const twinmotionUrl = (port: number) => `http://localhost:${Math.max(1, Math.min(65535, Math.floor(Number(port)) || 8100))}/mcp`;
+// The Unreal Editor's own MCP server while Preferences' Unreal switch is on (UNREAL_MCP_PLAN, the owner 2026-12-23): UE
+// 5.9's built-in plugin, HTTP, bound to 127.0.0.1, no key, an Origin allow-list (Open WebUI's server sends no Origin).
+let unrealTools: { url: string } | null = null;
+export function setUnrealTools(conn: { url: string } | null): void { unrealTools = conn; }
+/** The editor's MCP address for a port (8000 unless changed in its Editor Preferences). 127.0.0.1, as Epic's page
+ * writes it and the editor binds by default. ponytail: the path is Epic's default `/mcp`; a field for its *Server URL
+ * Path* if a person changes it. PURE. */
+export const unrealUrl = (port: number) => `http://127.0.0.1:${Math.max(1, Math.min(65535, Math.floor(Number(port)) || 8000))}/mcp`;
 
 /** OWUI's public tool-server setting (config.py TOOL_SERVER_CONNECTIONS; env is authoritative,
  * ENABLE_PERSISTENT_CONFIG=false): the Computer's MCP server (type "mcp", listed as `server:mcp:lol-computer`) and,
@@ -266,7 +274,7 @@ export const twinmotionUrl = (port: number) => `http://localhost:${Math.max(1, M
  * (WEBUI_AUTH=false). Open WebUI fetches an OpenAPI server's spec again at each tool listing (no Redis here), so mcpo
  * may come up after Open WebUI. Before 0.13.4 Blender was a person's own tool server (`ui.toolServers`), which
  * 0.13.4 dropped. */
-export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null): string | undefined {
+export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null, unreal: { url: string } | null = null): string | undefined {
     const list: object[] = [];
     if (computer) list.push({
         type: 'mcp', url: computer.url, auth_type: 'bearer', key: computer.token,
@@ -290,6 +298,11 @@ export function toolServerConnections(computer: { url: string; token: string; co
         type: 'mcp', url: twinmotion.url, auth_type: 'none',
         config: { enable: true },
         info: { id: 'lol-twinmotion', name: 'Twinmotion', description: 'Control Twinmotion running on this computer: its scene, environment, materials, lights, cameras and exports. Its changes are real (Ctrl+Z in Twinmotion undoes them).' },
+    });
+    if (unreal) list.push({
+        type: 'mcp', url: unreal.url, auth_type: 'none',
+        config: { enable: true },
+        info: { id: 'lol-unreal', name: 'Unreal Editor', description: 'Control the Unreal Editor running on this computer: its level, actors, assets, materials and screenshots, through its toolsets (list_toolsets, describe_tools, then call_tool). Its changes are real (the editor\'s undo; save first). One call at a time.' },
     });
     return list.length ? JSON.stringify(list) : undefined;
 }
@@ -596,7 +609,7 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
     // The Computer as a tool server Open WebUI's models can use (owner, 2026-09-27; this machine only), and the
     // Blender tools while they are on (BLENDER_TOOLS_ENV_PLAN, 2026-11-27; before, the renderer wrote them into the
     // person's own tool servers, which Open WebUI 0.13.4 dropped).
-    const tools = toolServerConnections(computerMcp, blenderTools, twinmotionTools);
+    const tools = toolServerConnections(computerMcp, blenderTools, twinmotionTools, unrealTools);
     if (tools) env.TOOL_SERVER_CONNECTIONS = tools;
     return env;
 }

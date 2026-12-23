@@ -66,6 +66,7 @@ const prefs = {
   launch: $('pref-launch'), autoUpdate: $('pref-autoupdate'),
   blender: $('pref-blender'), blenderStatus: $('pref-blender-status'), blenderPort: $('pref-blender-port'), blenderTest: $('pref-blender-test'),
   twinmotion: $('pref-twinmotion'), twinmotionStatus: $('pref-twinmotion-status'), twinmotionPort: $('pref-twinmotion-port'), twinmotionTest: $('pref-twinmotion-test'),
+  unreal: $('pref-unreal'), unrealStatus: $('pref-unreal-status'), unrealPort: $('pref-unreal-port'), unrealTest: $('pref-unreal-test'),
   homeUrl: $('pref-home-url'), homeToken: $('pref-home-token'), homeLink: $('pref-home-link'), homeCheck: $('pref-home-check'),
   homeForget: $('pref-home-forget'), homeStatus: $('pref-home-status'), homeArm: $('pref-home-arm'), homeArmed: $('pref-home-armed'),
   verShell: $('ver-shell'), verOwui: $('ver-owui'), owuiLink: $('owui-link'),
@@ -104,6 +105,9 @@ async function refreshPrefs() {
   prefs.twinmotion.checked = !!p.twinmotionMcp;
   prefs.twinmotionPort.value = p.twinmotionPort || 8100;
   prefs.twinmotionStatus.textContent = '';
+  prefs.unreal.checked = !!p.unrealMcp;
+  prefs.unrealPort.value = p.unrealPort || 8000;
+  prefs.unrealStatus.textContent = '';
   prefs.verShell.textContent = 'v' + p.shellVersion;
   usageVersion = p.shellVersion || '';
   // 'unknown' = the chat engine has not been downloaded yet (first run) — never print "vunknown".
@@ -314,6 +318,27 @@ prefs.twinmotionTest.addEventListener('click', async () => {
   el.textContent = r.ok
     ? `Twinmotion ✓ — ${r.name || 'an MCP server'}${r.version ? ' ' + r.version : ''} answers at ${r.url}`
     : `Twinmotion ✗ — ${r.why} (${r.url}). In Twinmotion: Preferences ▸ Settings ▸ MCP server ▸ Start automatically; keep Twinmotion open.`;
+  el.classList.toggle('err', !r.ok);
+});
+// The Unreal Editor (UNREAL_MCP_PLAN): the same as Twinmotion's, on its own setting.
+prefs.unreal.addEventListener('change', async () => {
+  const on = prefs.unreal.checked;
+  prefs.unrealStatus.classList.remove('err');
+  prefs.unrealStatus.textContent = on ? 'On: the chat restarts with the Unreal Editor tool (10–30 s).' : 'Off: the chat restarts without it.';
+  await window.lol.setUnrealEnabled(on);
+});
+prefs.unrealPort.addEventListener('change', () => {
+  const p = parseInt(prefs.unrealPort.value, 10);
+  if (p >= 1 && p <= 65535) window.lol.setUnrealPort(p);
+});
+prefs.unrealTest.addEventListener('click', async () => {
+  const el = prefs.unrealStatus;
+  el.classList.remove('err');
+  el.textContent = 'Testing…';
+  const r = await window.lol.testUnrealConnection();
+  el.textContent = r.ok
+    ? `Unreal Editor ✓ — ${r.name || 'an MCP server'}${r.version ? ' ' + r.version : ''} answers at ${r.url}`
+    : `Unreal Editor ✗ — ${r.why} (${r.url}). Open your project in Unreal Engine 5.9 or later; its MCP server starts with the editor (Editor Preferences ▸ Agentic Workflows ▸ Model Context Protocol).`;
   el.classList.toggle('err', !r.ok);
 });
 prefs.blenderTest.addEventListener('click', async () => {

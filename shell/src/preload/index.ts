@@ -74,6 +74,10 @@ expose('lol', {
     setTwinmotionEnabled: (on: boolean) => ipcRenderer.invoke('set-twinmotion-enabled', on),
     setTwinmotionPort: (port: number) => ipcRenderer.invoke('set-twinmotion-port', port),
     testTwinmotionConnection: () => ipcRenderer.invoke('test-twinmotion-connection'),
+    // The Unreal Editor's own MCP server as a tool in Open WebUI (UNREAL_MCP_PLAN).
+    setUnrealEnabled: (on: boolean) => ipcRenderer.invoke('set-unreal-enabled', on),
+    setUnrealPort: (port: number) => ipcRenderer.invoke('set-unreal-port', port),
+    testUnrealConnection: () => ipcRenderer.invoke('test-unreal-connection'),
     onBlenderState: (cb: (s: unknown) => void) => ipcRenderer.on('blender-state', (_e, s) => cb(s)),
 
     // Preferences (M4).

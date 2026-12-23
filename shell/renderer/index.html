@@ -147,6 +147,18 @@
             <span class="pref-hint">Must match the port in the <strong>MCP</strong> extension's preferences in Blender (default 9876).</span>
           </div>
           <p class="pref-hint">You only need to set up <strong>Blender</strong> (5.1 or later): open Blender Lab's page <strong>blender.org/lab/mcp-server</strong> and drag its install button into Blender <strong>twice</strong> (once for the Blender Lab repository, once for the <strong>MCP</strong> extension; Blender's own <em>Get Extensions</em> does not list it); then in <em>Edit ▸ Preferences ▸ System ▸ Network</em>, turn on <strong>Allow Online Access</strong> (the extension asks for it). Its server then starts by itself with Blender — then ask, e.g. “add a red cube and a sun lamp.” <strong>Test connection</strong> says what answers. LlmOnLan no longer speaks to the community BlenderMCP add-on. The tools that run a hidden Blender are kept out of the chat. The model can ask for a screenshot of your Blender window: it goes to the farm's model with your request, and is kept only with the chat on this computer. Works best with a tool-calling model (Qwen / Llama); gemma is weak at tools. Uncheck to turn the tools off if you don't use Blender.</p>
+          <!-- UNREAL_MCP_PLAN (the owner, 2026-12-23): the Unreal Editor's own MCP server, in Open WebUI's env while on -->
+          <div class="pref-row">
+            <label class="scan-toggle"><input type="checkbox" id="pref-unreal" /> Unreal Editor</label>
+            <button class="btn-ghost" id="pref-unreal-test">Test connection</button>
+            <span class="pref-hint" id="pref-unreal-status"></span>
+          </div>
+          <div class="pref-row">
+            <label class="pref-label" for="pref-unreal-port">Unreal port</label>
+            <input id="pref-unreal-port" type="number" min="1" max="65535" class="in-port" />
+            <span class="pref-hint">Must match the editor's <strong>Server Port Number</strong> (default 8000).</span>
+          </div>
+          <p class="pref-hint">Let the assistant read and change the level open in the <strong>Unreal Editor on this computer</strong> (actors, assets, materials, screenshots), through its own MCP server (<strong>Unreal Engine 5.9</strong> or later, <em>experimental</em>): it is on by default and starts with the editor (<em>Edit ▸ Editor Preferences ▸ Agentic Workflows ▸ Model Context Protocol ▸ Auto Start Server</em>). Keep the editor open while you chat. Then, in an Open WebUI chat, switch on <strong>Unreal Editor</strong> in the tools and ask, e.g. “add a point light above the table.” <strong>Its changes are real</strong>: the editor's undo takes them back; save your level first. It does one thing at a time. What the editor's tools answer (and a screenshot) goes to the farm's model with your request, and is kept only with the chat on this computer. Turning it on or off restarts the chat (10–30&nbsp;s; your chats stay).</p>
           <!-- TWINMOTION_MCP_PLAN (the owner, 2026-12-23): Twinmotion's own MCP server, in Open WebUI's env while on -->
           <div class="pref-row">
             <label class="scan-toggle"><input type="checkbox" id="pref-twinmotion" /> Twinmotion</label>

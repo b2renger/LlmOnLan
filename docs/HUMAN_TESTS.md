@@ -289,9 +289,12 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
   the red bicycle came back in the answer, 1248 × 832; that time it showed **twice** (Open WebUI also drew the tool's
   own copy, in a *View Result* block: it does when the model writes a sentence between its calls): asked in the chat.
 
-### T15 Twinmotion as a tool in Open WebUI (5 min, a computer with a Twinmotion that has the MCP server)
-*Needs:* the client test build **0.2.30+d1223c** (or later); a Twinmotion release with the **MCP server** (Epic's page
-*Twinmotion MCP*; the PRO 6000's 2026.1 has none: update it in the Epic Games Launcher); a project open in it.
+### T15 Twinmotion and the Unreal Editor as tools in Open WebUI (5 min each, a computer with a Twinmotion or a UE that has the MCP server)
+*Needs:* the client test build **0.2.30+d1223d** (or later; Twinmotion only: d1223c); a Twinmotion release with the
+**MCP server** (Epic's page *Twinmotion MCP*; the PRO 6000's 2026.1 has none: update it in the Epic Games Launcher); a
+project open in it. For the Unreal part: **Unreal Engine 5.9** or later, a project open (its MCP server is on and starts
+with the editor), then the same four steps with the **Unreal Editor** switch (port 8000) and, e.g., *"add a point light
+above the table"*, *"take a screenshot of the viewport"* (step 4: where the picture shows).
 1. In Twinmotion: *Edit ▸ Preferences* (Ctrl+P) ▸ *Settings* ▸ *MCP server* ▸ tick **Start automatically**: it reads
    *Running on port 8100*.
 2. LlmOnLan ▸ Preferences ▸ *Assistant tools* ▸ **Twinmotion** on (the chat restarts, 10–30 s), then **Test

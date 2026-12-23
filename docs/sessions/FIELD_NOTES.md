@@ -11,6 +11,17 @@ it went to). A note with no answer is still open.
 
 ## Notes
 
+- 2026-12-23 12:33, **the owner, on this computer**, the client test build `0.2.30+d1223c`, the PRO 6000 on farm-v0.0.70
+  with ComfyQ on: *"When I try to generate images in owui I get this"*: in Open WebUI, *"I would like to generate image
+  with comfyQ"*; Qwen4 (Blender's tools on, **the ComfyQ tool not switched on in that chat**) searched the chats, notes
+  and memories with Open WebUI's own tools, read older ComfyQ chats, called `127.0.0.1:41995` (our tool server) through
+  Blender's code tool three times, and asked the owner, in an `ask_user` card, for *"an access token"*.
+  → 2026-12-23 (12:33–): our listener's refusal said only `unauthorized`; it now says it is LlmOnLan's own tool server,
+  answering Open WebUI only, that **nothing is to be asked of the person**, and that the ComfyQ tool is switched on in
+  the chat (the **+** button ▸ Tools); its test fails before. In the client test build after `0.2.30+d1223c`. Asked: may
+  the ComfyQ tool be selected for new chats when the farm offers ComfyQ, as Blender's is (the same user-settings write
+  the client already makes for Blender), so a person need not know to switch it on?
+
 - 2026-12-22 afternoon, **the owner, on this computer**, the client test build `0.2.30+d1222` (installed 16:20), the
   PRO 6000 on `0.0.67+n42` with ComfyQ on: *"the client doesn't seem to be able to send work to comfyQ and I don't see a
   tool"*. In **Open WebUI** (the paste holds its *profile* avatar text and its `ask_user` question card; the session's

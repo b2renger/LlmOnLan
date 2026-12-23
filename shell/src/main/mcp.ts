@@ -130,7 +130,13 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             rs.pipe(res);
             return;
         }
-        if (!tokenOk(req.headers.authorization, deps.token)) return send(401, { error: 'unauthorized' });
+        // Said in words a model passes on (2026-12-23: Qwen4, the ComfyQ tool off in its chat, found this address in older
+        // chats, called it through Blender's code tool and asked the person for "an access token"): this server answers
+        // Open WebUI only, and nothing is to be asked of the person; the tool is switched on in the chat instead.
+        if (!tokenOk(req.headers.authorization, deps.token)) {
+            const tool = comfyq ? 'ComfyQ' : search ? 'web search (the globe button)' : 'LlmOnLan Computer';
+            return send(401, { error: 'unauthorized', message: `This is LlmOnLan's own tool server on this computer: it answers Open WebUI only, with a key Open WebUI already has. Do not ask the person for a token or a key: there is none to give. To use it, the person switches on the ${tool} tool in this chat (the + button beside the message box, then Tools), and you call its tools directly.` });
+        }
         if (req.method === 'GET' && !search) return send(405, { error: 'no server-sent stream: every answer comes in the POST' }, { allow: 'POST' });
         if (req.method === 'DELETE' && !search) return send(200, {});
         if (req.method !== 'POST') return send(405, { error: 'POST only' }, { allow: 'POST' });

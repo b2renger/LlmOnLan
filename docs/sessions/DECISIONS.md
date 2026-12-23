@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-23, the chat (12:33), by day: *"yes to both, keep both pictures, build the unreal switch"*.**
+  - (1) **A ComfyQ picture in Open WebUI may show twice** (the tool's own copy in a *View Result* block, and the line the
+    model puts in its answer): both are kept.
+  - (2) **[UNREAL_MCP_PLAN](../plans/UNREAL_MCP_PLAN.md) is approved, with its privacy.md line**; the Unreal Editor switch
+    is built (the real test waits for UE 5.9 on the PRO 6000).
+  - In the same message, a field note: generating in Open WebUI with the ComfyQ tool off ended in Qwen4 asking for an
+    access token (FIELD_NOTES).
+
 - **2026-12-23, the chat (12:04), by day: *"yes to both, build the twinmotion tool, build a plan for unreal mcp aswell"*.**
   - (1) **[TWINMOTION_MCP_PLAN](../plans/TWINMOTION_MCP_PLAN.md) is approved, with its privacy.md line** (what
     Twinmotion's tools answer goes to the farm's model, which keeps nothing); a session builds it and tests it on the

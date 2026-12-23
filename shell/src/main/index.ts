@@ -31,7 +31,7 @@ import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COM
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
-import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl } from './configBridge';
+import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
@@ -500,14 +500,16 @@ function syncBlenderTools(): void {
     if (OWUI_ENABLED) void sidecar.reloadToolServers();
 }
 
-// Twinmotion's own MCP server (TWINMOTION_MCP_PLAN, the owner 2026-12-23): in Open WebUI's env while the switch is on;
-// Open WebUI restarts when that changes (the switch, the port), as for Blender; a no-op otherwise.
-function twinmotionConnection(): { url: string } | null {
+// Twinmotion's and the Unreal Editor's own MCP servers (TWINMOTION_MCP_PLAN, UNREAL_MCP_PLAN, the owner 2026-12-23): in
+// Open WebUI's env while their switches are on; Open WebUI restarts when that changes (a switch, a port), as for Blender;
+// a no-op otherwise.
+function setAppTools(): void {
     const s = loadSettings();
-    return s.twinmotionMcp ? { url: twinmotionUrl(s.twinmotionPort) } : null;
+    setTwinmotionTools(s.twinmotionMcp ? { url: twinmotionUrl(s.twinmotionPort) } : null);
+    setUnrealTools(s.unrealMcp ? { url: unrealUrl(s.unrealPort) } : null);
 }
-function syncTwinmotionTools(): void {
-    setTwinmotionTools(twinmotionConnection());
+function syncAppTools(): void {
+    setAppTools();
     if (OWUI_ENABLED) void sidecar.reloadToolServers();
 }
 
@@ -1097,16 +1099,29 @@ function registerIpc(): void {
     // what answers there (an MCP initialize: Twinmotion's name and version, or why not).
     ipcMain.handle('set-twinmotion-enabled', (_e, on: boolean) => {
         updateSettings({ twinmotionMcp: !!on });
-        syncTwinmotionTools();
+        syncAppTools();
         return !!on;
     });
     ipcMain.handle('set-twinmotion-port', (_e, port: number) => {
         const p = Math.max(1, Math.min(65535, Math.floor(Number(port)) || 8100));
         updateSettings({ twinmotionPort: p });
-        syncTwinmotionTools();
+        syncAppTools();
         return p;
     });
     ipcMain.handle('test-twinmotion-connection', async () => ({ url: twinmotionUrl(loadSettings().twinmotionPort), ...(await probeMcp(twinmotionUrl(loadSettings().twinmotionPort))) }));
+    // The Unreal Editor (UNREAL_MCP_PLAN): the same three, on its own setting.
+    ipcMain.handle('set-unreal-enabled', (_e, on: boolean) => {
+        updateSettings({ unrealMcp: !!on });
+        syncAppTools();
+        return !!on;
+    });
+    ipcMain.handle('set-unreal-port', (_e, port: number) => {
+        const p = Math.max(1, Math.min(65535, Math.floor(Number(port)) || 8000));
+        updateSettings({ unrealPort: p });
+        syncAppTools();
+        return p;
+    });
+    ipcMain.handle('test-unreal-connection', async () => ({ url: unrealUrl(loadSettings().unrealPort), ...(await probeMcp(unrealUrl(loadSettings().unrealPort))) }));
     // Test the two hops: (1) the local mcpo proxy serves its OpenAPI spec (tools),
     // (2) WHAT answers on the Blender port: Blender Lab's MCP extension, the community add-on
     // LlmOnLan no longer speaks to, something else, or nothing (BLENDER_LAB_MCP_PLAN step 3;
@@ -1216,6 +1231,8 @@ function registerIpc(): void {
             blenderState: mcpo.getState(),
             twinmotionMcp: s.twinmotionMcp,
             twinmotionPort: s.twinmotionPort,
+            unrealMcp: s.unrealMcp,
+            unrealPort: s.unrealPort,
         };
     });
 
@@ -1553,7 +1570,7 @@ app.whenReady().then(async () => {
     mcpo.setBlenderPort(settings.blenderPort);
     if (blenderOn) { await mcpo.reservePort(); void mcpo.setEnabled(true); }
     setBlenderTools(mcpo.plannedConnection());
-    setTwinmotionTools(twinmotionConnection());   // its address in the env before Open WebUI first starts
+    setAppTools();   // Twinmotion's and Unreal's addresses in the env before Open WebUI first starts
     // LOL Chat talks straight to the farm's OpenAI endpoint, so there is no local
     // process to supervise — discovery alone is enough to be usable.
     if (OWUI_ENABLED) {

@@ -357,6 +357,14 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   (`configBridge` `setTwinmotionTools`) and Open WebUI restarts once (`reloadToolServers`), at boot before its first
   start. Its help line: *MCP server ▸ Start automatically* in Twinmotion, keep it open, its changes are real (Ctrl+Z).
   Not yet run against a real Twinmotion: the PRO 6000's 2026.1 has no MCP server (no such module in its install).
+  **Unreal Editor** (UNREAL_MCP_PLAN, the owner 2026-12-23 12:33, on `main`): a third switch the same way, port 8000,
+  `http://127.0.0.1:<port>/mcp` (Epic's default, bound to 127.0.0.1), the same *Test connection*; `index.ts`
+  `setAppTools`/`syncAppTools` set both apps' entries. Its tools sit behind four meta-tools (`list_toolsets`,
+  `describe_toolsets`, `describe_tools`, `call_tool`): its description says so. UE 5.9 or later; not yet run against a
+  real editor (the PRO 6000 had UE 5.7).
+  **The listener's refusal says what to do** (2026-12-23, the owner's field note): without the key, `/mcp` and
+  `/comfyq` answer 401 with a sentence a model passes on: this is LlmOnLan's own tool server, there is no token to ask
+  the person for, switch on the tool in the chat (Qwen4 had asked the owner for *"an access token"*).
 - **Home Assistant** (2026-09-30) — address + long-lived token → **Link** (tested before anything is kept), **Test
   connection**, **Forget**, and **Allow commands…** / **Stop commands** (main's native dialog lists the devices).
 - **Startup & updates** — "Launch at login"; "Install app updates automatically" (off: a downloaded update installs
