@@ -4,6 +4,8 @@
 // (book, job, output, cancel) answered by a stand-in here: NO ComfyQ job is ever booked. Open WebUI in a temporary
 // folder, our compiled listener (shell/build/main, `npm run build` first) on spare ports.
 //   REH_SIDECAR=<sidecar> node shell/test/on-electron.js docs/spike/runs/owui_comfyq_model_check.js [base port] [farm /lol/self URL]
+// LOL_CQ_LANG=fr writes the two turns in French (a French school); LOL_CQ_BOTH=1 also switches on the LlmOnLan Computer
+// tool, whose two ComfyQ tools only write prompts (comfyq_models, comfyq_prompt_guide), as a person might.
 // Passes when the model calls list_models first, then model_guide, generate and get_result; exactly one booking reaches
 // the stand-in, for the first model of the list; and the final answer carries the video's link. Night n° 44
 // (2026-12-23), the live farm's Qwen4 on Basalt: 0 of 2 before machineKey and modelId (it wrote the machine's name and
@@ -16,7 +18,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-owui-cqmodel-'));
 const USER_DATA = path.join(root, 'userData'); fs.mkdirSync(USER_DATA, { recursive: true });
 const resolved = require.resolve('electron', { paths: [BUILD] });
 require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports: { app: { isPackaged: false, getPath: (n) => (n === 'temp' ? os.tmpdir() : USER_DATA), getVersion: () => '0.0.0-check', getAppPath: () => SHELL } } };
-const M = require(path.join(BUILD, 'mcp.js')); const T = require(path.join(BUILD, 'comfyqTools.js')); const CB = require(path.join(BUILD, 'configBridge.js'));
+const M = require(path.join(BUILD, 'mcp.js')); const P = require(path.join(BUILD, 'comfyqPrompts.js')); const T = require(path.join(BUILD, 'comfyqTools.js')); const CB = require(path.join(BUILD, 'configBridge.js'));
 const { owuiSignIn } = require(`${SHELL}/test/owui-signin.js`);
 const BASE = Number(process.argv[2] || 41975);
 const [P_MCP, P_OWUI, P_FARM] = [BASE, BASE + 2, BASE + 3];
@@ -55,7 +57,9 @@ const calls = []; const booked = [];
         const token = 'check-token-' + Math.random().toString(16).slice(2);
         const comfyq = T.makeComfyq({ farm: () => ({ self: `http://127.0.0.1:${P_FARM}`, key: null }), resultsDir: () => path.join(root, 'results'), secret: token, base: `http://127.0.0.1:${P_MCP}` });
         const wrapped = { ...comfyq, call: async (n, a) => { const s = (Date.now() - t0) / 1000; const out = await comfyq.call(n, a); calls.push({ at: Math.round(s), tool: n, args: a, text: out.text.slice(0, 300), isError: !!out.isError }); log(`tool ${n}(${JSON.stringify(a).slice(0, 300)}) → ${out.isError ? 'ERROR ' : ''}${out.text.slice(0, 200)}`); return out; } };
-        srv = await M.startMcpServer({ token, version: '0', tools: () => M.TOOLS, call: async () => ({ text: 'page' }), comfyq: wrapped }, P_MCP);
+        const computer = P.withComfyq({ tools: () => M.TOOLS, call: async () => ({ text: 'The Computer is not open in this check.', isError: true }) });
+        const computerSeen = { tools: computer.tools, call: async (n, a) => { calls.push({ at: Math.round((Date.now() - t0) / 1000), tool: `computer:${n}`, args: a, text: '', isError: false }); log(`Computer tool ${n}(${JSON.stringify(a).slice(0, 200)})`); return computer.call(n, a); } };
+        srv = await M.startMcpServer({ token, version: '0', ...computerSeen, comfyq: wrapped }, P_MCP);
         if (!srv) throw new Error(`port ${P_MCP} taken`);
         CB.setComputerMcp({ url: `http://127.0.0.1:${P_MCP}/mcp`, token, comfyqUrl: `http://127.0.0.1:${P_MCP}/comfyq` });
         const env = { ...process.env, ...CB.buildSidecarEnv({ endpoint: MODEL_URL, dataDir: path.join(root, 'data') }) };
@@ -82,7 +86,7 @@ const calls = []; const booked = [];
             if (!chatId) chatId = (await (await fetch(`${url}/api/v1/chats/new`, { method: 'POST', headers: H, body: JSON.stringify({ chat }) })).json()).id;
             else await fetch(`${url}/api/v1/chats/${chatId}`, { method: 'POST', headers: H, body: JSON.stringify({ chat }) });
             const sent = Date.now();
-            const r = await fetch(`${url}/api/chat/completions`, { method: 'POST', headers: H, body: JSON.stringify({ model: mid, stream: true, chat_id: chatId, id: am, parent_id: um, session_id: 'check-session', messages: msgs, tool_ids: ['server:mcp:lol-comfyq'], params: { function_calling: 'native' } }) });
+            const r = await fetch(`${url}/api/chat/completions`, { method: 'POST', headers: H, body: JSON.stringify({ model: mid, stream: true, chat_id: chatId, id: am, parent_id: um, session_id: 'check-session', messages: msgs, tool_ids: process.env.LOL_CQ_BOTH ? ['server:mcp:lol-computer', 'server:mcp:lol-comfyq'] : ['server:mcp:lol-comfyq'], params: { function_calling: 'native' } }) });
             await r.text();
             let saved = null; const until = Date.now() + 400000;
             while (Date.now() < until) { const c = await (await fetch(`${url}/api/v1/chats/${chatId}`, { headers: H })).json(); const m = c && c.chat && c.chat.history && c.chat.history.messages && c.chat.history.messages[am]; if (m && m.done === true) { saved = m; break; } await sleep(2000); }
@@ -91,12 +95,13 @@ const calls = []; const booked = [];
             history[am].content = content; msgs.push({ role: 'assistant', content: content.replace(/<details[\s\S]*?<\/details>/g, '').trim() }); parent = am;
             return content;
         };
-        await turn(1, 'What can ComfyQ make?');
-        const a2 = await turn(2, 'Use the first one: a short clip of a paper boat drifting on a still pond at dawn, mist on the water, the camera slowly following it.');
+        const FR = process.env.LOL_CQ_LANG === 'fr';
+        await turn(1, FR ? 'Qu\'est-ce que ComfyQ peut faire ?' : 'What can ComfyQ make?');
+        const a2 = await turn(2, FR ? 'Utilise le premier : un court plan d\'un bateau en papier qui dérive sur un étang calme à l\'aube, de la brume sur l\'eau, la caméra le suit lentement.' : 'Use the first one: a short clip of a paper boat drifting on a still pond at dawn, mist on the water, the camera slowly following it.');
         log(`tool calls in order: ${calls.map((c) => c.tool).join(' → ')}`);
         log(`booked: ${JSON.stringify(booked).slice(0, 700)}`);
         const link = /\/comfyq\/files\/[^)\s"]+/.test(a2);
-        const names = calls.map((c) => c.tool);
+        const names = calls.map((c) => c.tool).filter((n) => !n.startsWith('computer:'));
         const ok = names[0] === 'list_models' && names.includes('model_guide') && names.includes('generate') && names.includes('get_result') && booked.length === 1 && booked[0].machine === first.key && booked[0].model === first.models[0].id;
         log(`the final answer carries the video's link: ${link}`);
         result = ok ? (link ? 'PASSED' : 'PASSED, but the link is not in the answer') : 'FAILED';

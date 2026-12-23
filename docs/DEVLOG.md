@@ -113,6 +113,17 @@ commit so the history records that a feature was tested + documented before it w
   12.0 s, the kill 1.1 s lost, the repair) **and on 0.14.3** (03:17–03:19: ready on B 14.5 s, B2 5.4 s, the kill 0.5 s
   lost, the repair). The repo's `owui_comfyq_model_check.js` passed on its own run too (0.14.3, the live farm's list and
   guides read live; a fourth pass in a row). T13 part C names the build.
+- **The model check's two variants** (03:27–03:29, `LOL_CQ_LANG=fr`, `LOL_CQ_BOTH=1`): **in French** (*"Qu'est-ce que
+  ComfyQ peut faire ?"*, then the boat in French) **2 of 2 passed** on 0.14.0 (Qwen4 wrote the prompt in English, the
+  guide's form). **Both tools on** (the *LlmOnLan Computer* tool too, as a person might): **1 of 2**. In the failed run
+  Qwen4 answered turn 1 from the Computer tool's bundled catalog (`comfyq_models`: FLUX, Ideogram, LTX… most open on no
+  machine), so the person read what ComfyQ *could* make, not what is open; in turn 2 it took `video_ltx2_5_t2v` from that
+  catalog, got the new refusal naming the open id, and did not book. T13 C step 5 already says *only ComfyQ*. Not
+  changed (the Computer tool's descriptions ship in v0.2.30; a design call): summary, *Found*.
+- **The class rehearsal** (03:22–03:27, 2 clients, 3 minutes, the released 0.14.0;
+  `docs/spike/results/rehearsal-2026-12-230227-2c.json`): **0 farm moves, no *keeps exiting*, ready 32.6 and 20.0 s**
+  (the first restarted once after its first start, by design), **first chats 21.9 and 20.6 s, `sealHeard` empty**,
+  CORS refusing another origin. As n° 43 (34.8 and 18.6 s).
 
 ---
 
