@@ -1091,9 +1091,14 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   (about 35 GB) with `flare` v0.7.9; read offline ([TOOL_UPDATES_2026-12-23](../research/TOOL_UPDATES_2026-12-23.md)):
   the resident deployment `gb202-tp1` serves **32 people at once** (1M window, DFlash2), the offloading one 4. Not
   run: HyperFlare does not qualify many requests at once on Windows (its own `docs/windows.md`), so the measure is in
-  WSL; and 32 people beside the live farm's Basalt is a load test while it serves, on a shared card. **Needs:** a
-  window with the live farm stopped (or a weekend night), the owner's word. Then: 1 and 30 people at 128k, pictures,
-  tool calls, against Basalt's numbers.
+  WSL; and 32 people beside the live farm's Basalt is a load test while it serves, on a shared card. **Ready to run:**
+  the core checked file by file against the Hub (27 files, 35.43 GB) and copied to WSL's own disk
+  (`~/lol-session-hyperflare/core`, with the Linux `flare` v0.7.9, digest checked); its consent read: NVIDIA
+  Corporation, verified through huggingface.co/nvidia, licence apache-2.0, signing key `52e4c188…`. **Not run:** at
+  02:57 Claude Code's auto mode refused to close the Farm app (the every-night start/stop rule notwithstanding), so the
+  card never came free. **Needs:** the live farm stopped for about an hour (the owner closing it, or allowing a session
+  to). Then: 1 and 30 people on 8k conversations (Basalt's row: p95 2.1 s, p10 53.9), every reply checked whole
+  (HyperFlare's own unqualified case is replies ending early), a picture, tool calls.
 - **Open WebUI answers its API to a request whose `Host` is another site's** (review 2026-12-21 M4; measured on the
   released 0.14.0 and on 0.14.3: the security releases do not change it). With no login, a page the browser takes
   for Open WebUI's own origin is the one local user. The browser's own guard and the port stand in the way today;

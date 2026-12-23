@@ -64,8 +64,20 @@ commit so the history records that a feature was tested + documented before it w
   (`net/request.mjs`: no caller passes `resolveImage`). The contract's ComfyQ entry says so, with the re-run rule.
 - **HyperFlare** (the owner's yes of 2026-12-22): `flare` v0.7.9 for Windows (digest checked) and NVIDIA's `gb202`
   core for one GPU (about 35 GB) downloaded into scratch; `flare inspect --unverified` read offline: `gb202-tp1` serves
-  **32 at once** (resident, 1M window, DFlash2), `gb202-tp1-pool` 4. Not run (TOOL_UPDATES_2026-12-23: Windows does not
-  qualify many requests at once, and 32 people beside the live Basalt is a load test while it serves); plans ▸ 4.
+  **32 at once** (resident, 1M window, DFlash2), `gb202-tp1-pool` 4. The advisor: measure it tonight under the
+  every-night start/stop rule, the Farm app closed, in WSL (Windows does not qualify many requests at once). Done
+  toward it (02:40–02:57): my scratch farms and stand-in Ollama stopped (the card back to the live farm's 51.3 GB); the
+  live farm's baseline (`/lol/self`: 0.0.67+n42, Basalt Qwen4 MXFP8 at 524,288, 48 seats, 1 client, the one
+  connection this computer's own) and `farm.log` copied to scratch; the core checked against the Hub (27 files, 35.43
+  GB) and copied into WSL (`~/lol-session-hyperflare/core`, 110 + 125 s), the Linux `flare` there (digest checked);
+  its consent read (NVIDIA, apache-2.0, key `52e4c188…`). **At 02:57 Claude Code's auto mode refused `CloseMainWindow`
+  on the Farm app**; not worked around: the farm kept serving, nothing of it touched, and nothing run on the GPU.
+  Plans ▸ 4 says what it needs.
+- **The whole harness on slot 2** (02:36–02:56, beside the Open WebUI checks and the download): **445 passed, 1 failed**,
+  the flake below. **The flake** (`k24-the-project-panel-leaves-no-document-listener-behind-when-it-closes`, *"0, 0, 1"*):
+  the model chip's one document listener (`ui/model-chip.mjs`, anonymous) can arrive between any two closes; the check
+  now counts the panel's own two by name (`onDownMore`, `onDownFiles`): passed alone twice (once on that *0, 0, 1*);
+  with the panel's two `removeEventListener` lines taken out it fails (*"2, 4, 6"* while open), the file restored from git.
 
 ---
 

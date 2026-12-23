@@ -47,9 +47,15 @@ weights, no CUDA). The branch `gb202` of `nvidia/Qwen4-35B-A3B-FP4-Local` holds 
   WSL on this computer (as Basalt and vLLM run), or on a Spark with the `gb10` core.
 - **Not run tonight:** the live farm served Basalt (Qwen4 MXFP8, about 51 GB of the card, 1 client); a 32-person run
   beside it is a load test while the farm serves (night n° 41's lesson) and would share the card (the class's speed
-  halves with two engines on one card, 2026-12-20). Its place: a window with the live farm stopped (the owner's
-  word), in WSL. The download (about 35 GB: the shared weights, `tp1` and both one-GPU deployments) is in the
-  session's scratch folder, `d1223/hyperflare/core`.
+  halves with two engines on one card, 2026-12-20). Its place: a window with the live farm stopped, in WSL. The
+  download (27 files, 35.43 GB, each the Hub's size: the shared weights, `tp1` and both one-GPU deployments) is in
+  WSL's own disk, `~/lol-session-hyperflare/core`, with the Linux `flare` v0.7.9 (`sha256:e6cbc172…`, the release's).
+- **Its consent, read** (`flare run` with no approval, stdin closed): *"Publisher: NVIDIA Corporation (nvidia) ·
+  Identity: Verified via huggingface.co/nvidia · Signature: Valid · Source: https://huggingface.co/nvidia/Qwen4-35B-A3B-FP4-Local ·
+  License: apache-2.0"*, signing key `52e4c188fa5bb630f1b78711d416b7ea2ad91fdbc8f6f10abf873682e2e58fa6`; *"Executable GPU
+  code can access your process and data"*; unattended use needs `--dangerously-approve-key <that key>
+  --dangerously-accept-publisher nvidia`. Nothing approved yet (a scratch trust store).
+- **Not run:** at 02:57 Claude Code's auto mode refused to close the Farm app, so the card never came free (plans ▸ 4).
 
 ## Not checked
 
