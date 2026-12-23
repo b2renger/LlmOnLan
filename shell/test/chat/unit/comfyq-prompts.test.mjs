@@ -36,6 +36,12 @@ export default async (test) => {
     assert.deepEqual(guide.inputSchema.required, ['model']);
     assert.match(guide.description, /BEFORE writing a prompt for an image, video/);
     assert.match(guide.description, /Nothing is sent anywhere/);
+    // With Open WebUI's ComfyQ tool on beside it, Qwen4 answered "what can ComfyQ make?" from this catalog, models open
+    // on no machine, then tried to book one (night n° 44): it says what it is, and where what is open comes from.
+    const models = list.find((/** @type {any} */ t) => t.name === 'comfyq_models');
+    assert.match(models.description, /^ComfyQ's whole catalog .*for writing a prompt by hand/);
+    assert.match(models.description, /does not say which of them a machine on this network has open now, and it books nothing: for that, the ComfyQ tool's list_models and generate/);
+    assert.doesNotMatch(models.description, /Call it when someone asks which models ComfyQ has/);
     await rpc(M, deps, 'comfyq_models', {});
     await rpc(M, deps, 'comfyq_prompt_guide', { model: 'ltx 2.5 t2v' });
     await rpc(M, deps, 'read_graph', {});

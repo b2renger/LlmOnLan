@@ -47,7 +47,7 @@ const MEDIA_MAX = 300 * 1048576;
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
 const KIND = { t2i: 'makes a picture', 'image-edit': 'edits a picture', i2i: 'improves a picture', i2v: 'makes a video', 'video-edit': 'edits a video', preprocessor: 'video tools', audio: 'makes a sound', '3d': 'makes 3D', description: 'describes' } as Record<string, string>;
 
-export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. A picture or a sound appears in the chat by itself; for a video, put the link get_result gives in your answer, as it is. Pictures attached in this chat cannot be sent to ComfyQ from here.';
+export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. A picture or a sound appears in the chat by itself; for a video, put the link get_result gives in your answer, as it is. Pictures attached in this chat cannot be sent to ComfyQ from here. What is open now comes from list_models only: the LlmOnLan Computer\'s comfyq_models is ComfyQ\'s whole catalog, for prompts written by hand.';
 
 export const COMFYQ_TOOLS: McpTool[] = [
     { name: 'list_models', description: 'The ComfyQ models open for bookings on this network now: for each, its machine and model ids, its title, what it makes, how long it takes and whether its machine is busy.', inputSchema: { type: 'object', properties: {} } },
@@ -222,7 +222,7 @@ export function makeComfyq(deps: ComfyqDeps) {
         const sets = inputs.filter(isSetting);
         if (sets.length) out.push('Settings (generate\'s settings, by key; the others keep these defaults):', ...sets.map((i) => `- ${cut(i.key, 80)}: ${cut(i.label, 160)}; default ${JSON.stringify(i.default)}${Array.isArray(i.options) ? `; one of ${i.options.slice(0, 20).map((o: unknown) => JSON.stringify(o)).join(', ')}` : ''}${isSeed(i) ? ' (drawn afresh for each job unless set)' : ''}`));
         const { error } = paramsFor(g, 'x', null, () => 0);
-        out.push(error ? error : `generate books a real job on ${cut(g.machine, 60)}: ComfyQ keeps the prompt with the result and shows its start to this network while it runs.`);
+        out.push(error ? error : `generate books a real job on ${cut(g.machine, 60)}, with machine "${cut(g.machineKey, 80)}" and model "${cut(g.model, 120)}": ComfyQ keeps the prompt with the result and shows its start to this network while it runs.`);
         return { text: out.join('\n') };
     }
 

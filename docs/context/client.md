@@ -71,7 +71,10 @@
   path (`/comfyq/files/…?sig=`, loopback, no bearer); a picture or a sound goes to Open WebUI as the tool's result. A
   machine may be given by its name and a model by a shortened id when only one open model holds its letters in order
   (`machineKey`, `modelId`: Qwen4 wrote `AN-4090-2` and `video_fasth3_i2v`, and every call was refused, 2026-12-23); a
-  job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). **Shift + drop, Add to project's code, or the
+  job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends
+  with the exact `machine` and `model` to give `generate`; the Computer tool's `comfyq_models` says it is ComfyQ's whole
+  catalog for prompts written by hand, not what is open (with both tools on, Qwen4 answered *what can ComfyQ make?* from
+  it and tried to book a model no machine had). **Shift + drop, Add to project's code, or the
   chip's menu** put it in the project's `refs/` with the sentence naming it (`projects/handover.mjs`, PICTURE_TO_PAGE
   step 2, in v0.2.23, where every paste and drop went until 2026-12-08); an SVG goes to `refs/` in a project chat with or
   without Shift. `dragover` answers `copy` (Chromium starts an external drag at `copy`, Shift or not: a Shift-drag from

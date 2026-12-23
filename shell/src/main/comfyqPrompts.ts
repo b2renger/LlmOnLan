@@ -31,7 +31,7 @@ const MAX_CANDIDATES = 15;
 export const COMFYQ_TOOLS: McpTool[] = [
     {
         name: 'comfyq_models',
-        description: 'List the image, video, audio and 3D generation models of ComfyQ (the studio\'s ComfyUI app), as workflows grouped by kind: id, name, what the person uploads besides the prompt, and whether it has a prompt guide. Call it when someone asks which models ComfyQ has, or wants a prompt for an image, video or sound generator without naming one. kind (optional): image, image-edit, video, video-edit, audio, description, utility, 3d. Reads a list bundled with this app: nothing is sent anywhere.',
+        description: 'ComfyQ\'s whole catalog (the studio\'s ComfyUI app), for writing a prompt by hand to paste into ComfyQ: its image, video, audio and 3D workflows grouped by kind, with id, name, what the person uploads besides the prompt, and whether it has a prompt guide. It does not say which of them a machine on this network has open now, and it books nothing: for that, the ComfyQ tool\'s list_models and generate, when that tool is on. Call it when someone wants a prompt for an image, video or sound generator without naming one. kind (optional): image, image-edit, video, video-edit, audio, description, utility, 3d. Reads a list bundled with this app: nothing is sent anywhere.',
         inputSchema: { type: 'object', properties: { kind: { type: 'string', description: 'Only this kind of workflow, e.g. image or video.' } } },
     },
     {
@@ -97,7 +97,7 @@ function models(args: Record<string, unknown>): Out {
     const asked = typeof args.kind === 'string' && args.kind.trim() ? args.kind.trim() : '';
     const kind = asked ? kindOf(asked) : null;
     if (asked && !kind) return { text: `ComfyQ has no kind "${asked}". Kinds: ${D.kinds.map((k) => `${k.id} (${k.label})`).join(', ')}.` };
-    const out = [`ComfyQ's workflows that take a text prompt (from ${source()}). Before writing a prompt for one, call comfyq_prompt_guide with its id.`];
+    const out = [`ComfyQ's catalog of workflows that take a text prompt (from ${source()}), for prompts written by hand: which of them a machine on this network has open now, only the ComfyQ tool's list_models says. Before writing a prompt for one, call comfyq_prompt_guide with its id.`];
     for (const k of D.kinds) {
         if (kind && k.id !== kind) continue;
         const ws = D.workflows.filter((w) => w.kind === k.id);

@@ -106,6 +106,8 @@ export default async (test) => {
       assert.match(list.content[0].text, /machine "10\.10\.17\.47:3000" \(AN-4090-2\), model "video_i2v": Start or end on your picture\. It makes a video; a job takes about 58 s/);
       const guide = (await call('model_guide', { machine: MACHINE, model: 'video_i2v' })).content[0].text;
       assert.ok(guide.includes('Bind each picture to its time. (https://docs.example/guide)') && !guide.includes('javascript:'), 'an https guide link only');
+      assert.ok(guide.endsWith('generate books a real job on AN-4090-2, with machine "10.10.17.47:3000" and model "video_i2v": ComfyQ keeps the prompt with the result and shows its start to this network while it runs.'), 'the exact machine and model to pass, last');
+      assert.match(T.INSTRUCTIONS, /What is open now comes from list_models only: the LlmOnLan Computer's comfyq_models is ComfyQ's whole catalog/);
       assert.ok(guide.includes('- loadimage_image_136') === false && guide.includes('First frame — optional: image, optional: it works without') && guide.includes('resolutionselector_aspect_ratio_143: Shape of the video; default "16:9 (Widescreen)"'), guide);
       assert.equal((await call('model_guide', { machine: MACHINE, model: 'gone' })).content[0].text, '"gone" is not a model open on AN-4090-2 now: its models are "video_i2v" (list_models gives what is open now).');
       // Qwen4 wrote the machine's NAME, as list_models shows it beside the key (night n° 44): every call was refused.

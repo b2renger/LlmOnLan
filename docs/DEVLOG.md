@@ -124,6 +124,19 @@ commit so the history records that a feature was tested + documented before it w
   `docs/spike/results/rehearsal-2026-12-230227-2c.json`): **0 farm moves, no *keeps exiting*, ready 32.6 and 20.0 s**
   (the first restarted once after its first start, by design), **first chats 21.9 and 20.6 s, `sealHeard` empty**,
   CORS refusing another origin. As n° 43 (34.8 and 18.6 s).
+- **Claude Code through the new gate** (the advisor's check: a 415 for a coded body would break the coding lab's
+  `cc-run.js` route): the binary it uses (2.1.354), pointed at a local listener that logs headers and answers a 401,
+  sent `POST /v1/messages?beta=true`, `content-type: application/json`, a `content-length`, **no `Content-Encoding`**
+  (`scratchpad/d1223/cc-headers.js`; nothing left the computer). The gate reads it as any body.
+- **The both-tools fix** (approved bug work: reproduced above, with a check): the Computer tool's `comfyq_models` says
+  it is ComfyQ's whole catalog for prompts written by hand, that it does not say what is open and books nothing (its
+  *"Call it when someone asks which models ComfyQ has"* gone), and so does its list's first line; the ComfyQ server's
+  instructions say what is open comes from `list_models` only; `model_guide` ends with the exact `machine` and
+  `model` to give `generate`. Their tests fail on the code before (2), the ComfyQ tests 15/0/1 after. **Judged on six
+  pairs** (both tools on, Open WebUI 0.14.3, the before build and the after build side by side, 03:37–03:54): **booked
+  with the video's link: before 2 of 5, after 5 of 5**; the sixth pair hung on the model on both sides at once (a turn
+  unsaved for 400 s after `list_models`; the farm answered a chat in 292 ms right after), counted for neither. Turn 1
+  still opened the catalog first in 3 of 6 after (5 of 6 before): T13 C's *only ComfyQ* stays.
 
 ---
 

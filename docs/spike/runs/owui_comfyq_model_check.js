@@ -13,7 +13,7 @@
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn } = require('child_process');
 const REPO = path.join(__dirname, '..', '..', '..');
-const SHELL = path.join(REPO, 'shell'); const BUILD = path.join(SHELL, 'build', 'main');
+const SHELL = path.join(REPO, 'shell'); const BUILD = process.env.LOL_CQ_BUILD || path.join(SHELL, 'build', 'main');   // LOL_CQ_BUILD: another compiled build, to compare
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-owui-cqmodel-'));
 const USER_DATA = path.join(root, 'userData'); fs.mkdirSync(USER_DATA, { recursive: true });
 const resolved = require.resolve('electron', { paths: [BUILD] });
