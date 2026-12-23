@@ -6,8 +6,9 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.68** (2026-12-22, the fix of review n° 41's H1,
-after T14 part D). **Under test:** the client test build 0.2.30+n44b (T13 part C, with Generate and the ComfyQ tool in Open WebUI), and the Farm app test build 0.0.68+n44b (T14 part E). Write what
+**Released:** client **v0.2.30** (2026-12-18) and Farm app **farm-v0.0.69** (2026-12-23, farm-v0.0.68 and the gate that
+fetches nothing; installed by a session on the PRO 6000 and both Sparks). **Under test:** the client test build
+0.2.30+n44b, installed on this computer (T13 part C, with Generate and the ComfyQ tool in Open WebUI). Write what
 you saw under a test. After a test, put back any farm
 setting you changed.
 
@@ -148,7 +149,10 @@ fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.68.exe` from
 - [ ] Done · Found: the owner, 2026-12-23 08:59: *"T14 part E is a pass"*. Read by the session at 09:00: the Farm app
   on the PRO 6000 is still `0.0.67+n42` (running since 2026-12-22 09:24, its gate without the new refusal), so step 1
   did not happen on this computer, and steps 2 and 3 pass on the old farm too. Open until step 1 runs, or the owner
-  says to tag without it.
+  says to tag without it. **Passed, run by the session (2026-12-23 09:12–09:46, the owner's word of 09:07):** the
+  released farm-v0.0.69 (the same farm code) installed here, back on Basalt with Qwen4 and 48 seats; the live gate
+  refused a picture named by an address (400) and read one inline; a photo in Open WebUI and in LOL Vibe described
+  (DEVLOG 2026-12-23). farm-v0.0.69 tagged at 09:08.
 
 **Earlier on this test:**
 - **2026-12-18, part B run by a session over SSH** (the owner's yes of 11:26): spark-2cb5 **passed** (set up in ~66 min,
@@ -189,6 +193,11 @@ folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your 
 and whether the box did what step 5 says: the agent wrote them all (the skills `threejs`, `slides` and `computer-box`;
 RESULTS ▸ their benches). **Not in this test:** the `devices` skill (Arduino and ESP32 sketches): *untested on a
 board*, by the owner's word of 2026-12-14 (the focus is the digital part); it ships in v0.2.29 marked so.
+**Walked by the session, 2026-12-23 09:29–09:37, on `0.2.30+n44b`** (your words of 09:07; DEVLOG): steps 1, 2, 3 and 5 as
+written (the scene in 21 s and turning when dragged; the shared address serves three.js from this computer; the box
+drawn, ▶ Live turns it); step 4's slides, *Projector*, a click and → ← and the print (6 pages) as written, but **F does
+nothing in the Preview** (its frame does not allow full screen): fixed in the next test build. Left for you: how the
+scene and the deck look, and the share on a phone.
 
 **Part B, v0.2.30 on your Mac (1 min, once v0.2.30 is released):** the fix for *"the pill says No server orange, but
 I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.30. Open it on the office Wi-Fi.
@@ -250,7 +259,11 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
    `comfyq-results`). A picture attached in Open WebUI is not sent (Open WebUI gives tools only what the model writes):
    for a first frame, LOL Vibe's Generate.
 *Expect:* all five. If what you meant by *truncated* was the pill's own line (on the Mac), a screenshot tells me.
-- [ ] Done · Found:
+- [ ] Done · Found: **walked by the session, 2026-12-23 09:27–09:45** (your words of 09:07; DEVLOG): steps 1, 2, 3 and 5
+  as written (step 5's real job booked *next in line*, its link served from this computer, a real 5 s MP4). **Step 4
+  books and runs (*Done in about 87 s*), but the video never plays in LOL Vibe:** the page refuses a `data:` video (its
+  content security policy has no rule for videos). Fixed in the next test build; the video already in the chat plays
+  once the fix is installed.
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
@@ -267,15 +280,6 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
 *Expect:* each as written. Tell me what still feels heavy, and **whatever felt hidden**: things moved into menus are
 what this change risks. Open WebUI's own picker names the model once the farm runs farm-v0.0.63 (not on
 farm-v0.0.62).
-- [ ] Done · Found:
-
-### T10 A skill off and on (1 min)
-*Needs:* v0.2.28 (or the test build n31.2); a project chat.
-1. Project panel ▸ **⋯** ▸ **Skills…**: the skills that come with LlmOnLan (four on v0.2.28; eight, with `threejs`, `slides`, `computer-box` and `devices`, from the next client), each with what it is for.
-2. Untick `shader-art`. Ask for *"a shader background"*. Then tick it again.
-
-*Expect:* 1: the list and its switches; 2: *"shader-art is off"*, and the agent still answers (without that skill's
-instructions); ticked again: *"shader-art is on"*. Nothing else in the chat changes.
 - [ ] Done · Found:
 
 ### T12 The chat engine from Open WebUI 0.13.3 to 0.14.0 on one laptop (5 min, one way)
@@ -300,6 +304,9 @@ runs both.
 
 ## Done
 
+- **2026-12-23:** **T10** a skill off and on, run by the session on `0.2.30+n44b` (your words of 09:07): eight skills
+  listed; *shader-art* off, then *"shader-art is off: the next message in any chat goes without it"* and the agent still
+  answered; on again, *"shader-art is on"*. **T14 part E** (farm-v0.0.69, above).
 - **2026-12-10:** **T8** v0.2.28 arrived (*"I installed the updates"*; About: v0.2.28, Open WebUI still 0.13.3 until the
   click, as designed). farm-v0.0.63 on the PRO 6000, your install, read by the session (above).
 - **2026-12-09**, on the test builds 0.2.27+n30.2–n30.4: **T6** a page's errors and **Try to fix the errors**: OK

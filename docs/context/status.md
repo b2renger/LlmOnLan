@@ -3,7 +3,7 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-22) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.68`
+## Build status (2026-12-23) — released: client `v0.2.30` (OWUI `0.14.0`, Electron 45.7.0) · Farm app `farm-v0.0.69`
 
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
@@ -69,9 +69,10 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (nights n° 39 to n° 44), in the test builds 0.2.30+n44b** (the client, built
-2026-12-23 03:56, HUMAN_TESTS T13 part C; in place of 0.2.30+n41, +d1222, +d1222b and +n44) **and 0.0.68+n44b** (the Farm app, built
-2026-12-23 04:19, T14 part E: farm-v0.0.68 and the gate below, with its ceiling on what it reads at once; DEVLOG 2026-12-19 to 2026-12-23):
+**On `main`, not released yet (nights n° 39 to n° 44), in the client test build 0.2.30+n44b** (built 2026-12-23 03:56,
+HUMAN_TESTS T13 part C, installed on the PRO 6000 by a session on 2026-12-23; in place of 0.2.30+n41, +d1222, +d1222b and
++n44); the farm's part (the gate below, with its ceiling on what it reads at once) is **released in farm-v0.0.69**
+(below; DEVLOG 2026-12-19 to 2026-12-23):
 - **2026-12-22 and 23:** the client's **ComfyQ tool in Open WebUI** (COMFYQ_PLAN step 4; it takes a machine's name and
   a shortened model id, as Qwen4 writes them) and LOL Vibe's Generate sending a model's required settings with their
   defaults; the farm's **seat gate refusing a picture, a sound, a video
@@ -93,7 +94,7 @@
   name is closed by the keep-list (SIDECAR_ENV_PLAN, built, and its release check with a hostile environment passed);
   Open WebUI answering under another site's `Host` is the owner's call; the three tested patches below are on `main`
   since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`), and llama.cpp fetching a public web picture is closed on
-  `main` by the seat gate, for every engine (2026-12-23; in the farm release after farm-v0.0.68). The three: vLLM
+  `main` by the seat gate, for every engine (2026-12-23; released in farm-v0.0.69). The three: vLLM
   fetching a web address a request names, LOL Vibe's labels by a name's first letters, and the Farm app emptying
   `farm.log` when a farm that ran long is started again (it took the record of the farm's stop of 2026-12-21
   04:28). Filed: the Project panel's Files menu misses what the Preview copied until the panel is reopened.
@@ -157,6 +158,12 @@ you to build the spark version so I can test"*:
   Python; the packed app's refresh and window checks pass. Not run on a Spark: HUMAN_TESTS T14 part B.
 - Its farm diff from farm-v0.0.65 is this feature alone (12 files). HUMAN_TESTS T14 part B, on spark-2cb5, is the first
   run on a Spark.
+
+**Farm app farm-v0.0.69** (released 2026-12-23 09:08 on the owner's word; DEVLOG of that date): farm-v0.0.68 and the
+seat gate that fetches nothing: a picture, a sound, a video or a file named by an address is refused for every engine
+(400 `lol_remote_media`), and what the gate reads at once is capped (1 GiB; a new request past it is told to wait).
+Installed by a session the same morning on the PRO 6000 (Basalt, Qwen4 MXFP8) and on both Sparks (`lol-farm-app-0069`;
+spark-59f9 then on Basalt v0.10.0); HUMAN_TESTS T14 part E passed on the PRO 6000.
 
 **Farm app farm-v0.0.68** (released 2026-12-22 09:51 on the owner's go after HUMAN_TESTS T14 part D; DEVLOG of that
 date): the fix of review n° 41's H1 (no request ends the farm: both servers answer 500 and go on), and everything of

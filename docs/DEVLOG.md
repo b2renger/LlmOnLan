@@ -9,6 +9,73 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (08:59–09:49) — By day: **farm-v0.0.69 released and installed on the PRO 6000 and both Sparks**; the client test build `0.2.30+n44b` on this computer; the open HUMAN_TESTS walked as a person would: **Generate's video never plays in LOL Vibe** (its CSP), F in the Preview is no full screen, the panel hides that Basalt still runs the old release
+
+**The owner, 08:59 and 09:07** (DECISIONS): yes to night n° 44's four questions; *"tag it, install the new versions on
+this machine and the two spark, run all the tests as a user using the software. You can close and open farm and
+clients … polish … with small incremental builds"*. At 09:00 this computer's Farm app was still `0.0.67+n42` (running
+since 2026-12-22 09:24, its gate without the refusal): T14 part E's step 1 had not run here; asked, then the 09:07 word.
+- **The tag:** `npm run release:patch` in `farm-app/` at 09:08 (`a49dec4b`, `farm-v0.0.69`, `main` pushed). Its farm is the
+  test build `0.0.68+n44b`'s (`git log 274e21e3..` touches no farm file). CI `release-farm` 51283065097 green; the
+  Windows installer's sha256 `3aa30f5e…2316` and the arm64 AppImage's `7f1800a5…d5a5` = GitHub's digests. Seen in
+  `origin/main`'s reflog: a push at 09:02:10 moved `main` to `a5d6016a`, not one of this session's commands (they pushed
+  `night` only); VS Code has no setting that pushes by itself.
+- **The PRO 6000:** `lol.config.json`, `farm-settings.json` and `farm.log` copied to scratch; the Farm app's window
+  closed at 09:12:24 (the owner's word; at 02:57 auto mode had refused the same close), *Farm stopped* in 12 s, Basalt's
+  three processes gone, the card 52.6 → 2.0 GB. The installer `/S` in 12 s (`ELECTRON_RUN_AS_NODE` cleared), started
+  through Explorer at 09:13:04: Basalt served at 09:14:01 (33 s), the farm up at 09:14:15, the SVG tracer at 09:15:16,
+  the card 50.7 GB. `/lol/self` `0.0.69`, Basalt Qwen4 MXFP8, healthy; `userData\farm\src\seats.js` (the copy it runs)
+  holds `lol_remote_media`. **Part E's step 1 on the live gate (port 4000):** a picture named by an address → 400
+  `lol_remote_media` in 3 ms; a red|blue picture inline → *"Red blue"* in 0.9 s.
+- **The client** (`0.2.30+d1222b` → `0.2.30+n44b`, sha256 = HUMAN_TESTS'): its window closed and its own *Quit* dialog
+  answered (a mouse click at UI Automation's rectangle missed; the TaskDialog's `TDM_CLICK_BUTTON` presses it: gone in
+  2 s, its Open WebUI too); the installer `/S` in 8 s; started at 09:18:44 with a loopback CDP port to walk it. Its
+  `boot.log` explains the Open WebUI restart seen at 09:14:15: at 09:13:27 it had moved to spark-59f9 (the PRO 6000's
+  farm closed), and moved back when it returned (Automatic, least busy): two restarts in 48 s for one farm restart.
+- **The Sparks** (0 clients each; config, settings and log copied to `~/lol-session-d1223/before-0.0.69/`): the AppImage
+  downloaded and checked, SIGTERM to the old app (*Farm stopped* in 8 s), started as `systemd-run --user
+  --unit=lol-farm-app-0069`. spark-59f9 back on Qwen4 NVFP4 at 09:21:13; spark-2cb5 on Mistral 5 Nano at 09:22:19, its
+  hand-started `lol-m5-basalt` untouched (active since 2026-12-20). spark-2cb5's `farm.log` (34.9 MB) was emptied by the
+  start, its copy kept. Neither Spark has an autostart entry: a reboot leaves no Farm app running. (`/proc/<pid>/environ`
+  of an Electron process reads empty: Chromium writes its title over it; the unit inherits `DISPLAY` and `XAUTHORITY`
+  from the user manager.)
+- **spark-59f9's Basalt, the owner's yes:** *Update Basalt* (09:23:22–09:23:37: v0.10.0 beside v0.8.0, the job OK).
+  **Found (F1):** the panel's release line then said `0.10.0` = latest, and the *Update Basalt* row left, while
+  `pgrep` showed `basalt-v0.8.0` still serving; *Serve* on the running model answers *already serves*, *Apply* is
+  disabled with nothing changed, so the job's message (*"Apply, or a model's Serve"*) names two ways that do nothing for
+  it. A Farm app restart (09:24:36–09:25:15) started v0.10.0. **The 16 seats again** (RESULTS): 16 people pass once
+  under way, 8 from a cold start, as on v0.8.0.
+- **The walk-through, on the installed client with the owner's data folder** (test projects `lol-test-1223` and
+  `lol-test-1223-deck`, a test graph, test chats; the owner's chats only read):
+  - **T13 C:** steps 1–2 pass (three farms, every line whole and wrapped, the models' real names); step 3 passes (the
+    menu's last line *Qwen4-35B-A3B-MXFP8 · Basalt is good at editing code.*). **Step 4:** the list numbered, the
+    guide with ComfyQ's defaults and *Your next message books a real job on AN-4090-2*, a picture pasted as the first
+    frame, *booked* 09:38:30 and *Running* (nobody ahead), *Done in about 87 s* at 09:40:05; **the video never plays
+    (F9):** `MEDIA_ELEMENT_ERROR: Media load rejected by URL safety check`: `renderer/index.html`'s CSP has no
+    `media-src`, so the 845 KB `data:` video falls back to `default-src 'self'`. The harness page has the same CSP and
+    k44 only checked a `src` was set. **Step 5:** only ComfyQ on; *"What can ComfyQ make?"* → `list_models`, the one
+    model on AN-4090-2; a text-only video → `model_guide`, `generate` (*next in line*), `get_result` (09:42:33–09:44:08),
+    a link served from `127.0.0.1:41995` (200, `video/mp4`, 1,569,360 bytes, a real MP4), kept under
+    `comfyq-results/2026-12-23`. Qwen4 called it *"kept on the AN-4090-2 computer"* (the tool says *"kept on this
+    computer"*; ComfyQ keeps its own copy too).
+  - **T13 A:** step 1 in 21 s (5 steps), the scene turns when dragged, no *Try to fix*; step 2: the Moon came with
+    step 1; step 3: the shared address answers from the LAN address, `vendor/three/three.module.js` and OrbitControls
+    from this computer, no `https://` in the page; step 4: 6 slides in 37.6 s, *Projector* fills, a click and → ←
+    move, the browser's print 6 pages of 841.9 × 473.0 pt; **F (F7) does nothing:** the Preview's iframe
+    (`sandbox/host.mjs` `servedFrame`) has no `allow="fullscreen"`, `document.fullscreenEnabled` false inside; step 5:
+    `computer/scene.js` written in 16 s, `index.html` untouched, pasted into a three.js box: ▶ draws it, ▶ Live turns
+    it with the mouse.
+  - **T14 E steps 2–3:** a photo in Open WebUI (described: *"abstract digital wallpaper of … ribbons in various shades
+    of blue"*) and in LOL Vibe (the same, 448.8 tok/s, first token 0.54 s). **T14 part E passes.**
+  - **T10 passes:** eight skills listed; off → *"shader-art is off: the next message in any chat goes without it"*, the
+    agent still answered; on → *"shader-art is on …"*.
+  - **Also found:** F4/F5 (split view, 1264 px: a project chat's hint runs edge to edge; the panel's tab row cuts
+    *Files*, a horizontal scrollbar); F8 (on a New chat that inherited its project and has no message yet, *Other
+    project* did nothing, twice; 7 minutes before, the same steps worked: to reproduce on a stand-in).
+  - **My mistakes, undone:** a click matched *Project* inside the owner's chat title *"can you include this image in a
+    gallery page of the project"* and tied that chat to a test project, twice; each time *Other project* untied it (it
+    is tied to none now, as when it was found). The helper now matches a whole text only.
+
 ## 2026-12-23 (02:00–04:08) — Night n° 44: **the seat gate refuses a picture named by an address, every engine; Qwen4 could not use Open WebUI's ComfyQ tool, fixed (test builds `0.2.30+n44b` and `0.0.68+n44`); Open WebUI lives through the 4-minute wait and sends pictures inline; HyperFlare cannot load in WSL here**
 
 - **The packed client is `main`'s:** `shell/dist/win-unpacked/resources/app.asar` (`0.2.30+d1222b`, 2026-12-22 17:05):
