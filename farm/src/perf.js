@@ -167,14 +167,19 @@ function vllmSample(m, ts) {
 // null when the map is not Basalt's.
 function basaltSample(m, ts) {
     if (!m || !Object.keys(m).some((k) => k.startsWith('basalt_'))) return null;
+    // A prompt token Basalt takes from its prefix cache is counted in prompt_tokens_total too (measured 2026-12-23 on the
+    // PRO 6000: a repeated 17,042-token prompt added 17,042 to it and 17,038 to the hits). sampleRates wants llama.cpp's
+    // meaning, the tokens READ: without this a full cache hit showed 50 %, and the reading speed 326,410 tok/s.
+    const all = vSum(m, 'basalt_prompt_tokens_total');
+    const hit = vSum(m, 'basalt_prefix_cache_hit_tokens_total');
     return {
         ts,
         basalt: true,
         predTok: vSum(m, 'basalt_generation_tokens_total'),
         predSec: vSum(m, 'basalt_decode_seconds_total'),
-        promptTok: vSum(m, 'basalt_prompt_tokens_total'),
+        promptTok: all != null && hit != null ? all - hit : all,
         promptSec: vSum(m, 'basalt_prompt_seconds_total'),
-        cachedTok: vSum(m, 'basalt_prefix_cache_hit_tokens_total'),
+        cachedTok: hit,
         busy: vSum(m, 'basalt_requests_running') ?? 0,
         queued: vSum(m, 'basalt_requests_waiting') ?? 0,
         kvUsed: null,

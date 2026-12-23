@@ -2963,6 +2963,26 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     assert.ok(facts && !/apiKey|key/i.test(facts[1].replace(/\/\/[^\n]*/g, '')), "the panel's Basalt facts name no key");
 });
 
+test('Basalt\'s prompt counters: a cached token is inside prompt_tokens_total, so the cache share and the reading speed count what was read', () => {
+    const perf = require('../src/perf');
+    const m = (all, hit, sec, gen, dec) => perf.parsePrometheus([
+        `basalt_prompt_tokens_total{model_name="assistant"} ${all}`, `basalt_prefix_cache_hit_tokens_total{model_name="assistant"} ${hit}`,
+        `basalt_prompt_seconds_total{model_name="assistant"} ${sec}`, `basalt_generation_tokens_total{model_name="assistant"} ${gen}`,
+        `basalt_decode_seconds_total{model_name="assistant"} ${dec}`].join('\n'));
+    // As measured through the PRO 6000's farm (2026-12-23): a new 17,042-token prompt (26,459 tok/s on the panel, cache
+    // 0), then the same prompt again, 17,038 of it from the cache: the panel said cache 50 % (and 326,410 tok/s before).
+    const s0 = perf.basaltSample(m(1000, 0, 1, 100, 1), 0);
+    const s1 = perf.basaltSample(m(18042, 0, 1.644, 140, 1.1), 7000);
+    const r1 = perf.sampleRates(s0, s1);
+    assert.equal(r1.promptTokSec, Math.round(17042 / 0.644), 'a new prompt: all of it read');
+    assert.equal(r1.cacheHitRatio, 0);
+    const s2 = perf.basaltSample(m(35084, 17038, 1.75, 180, 1.2), 14000);
+    const r2 = perf.sampleRates(s1, s2);
+    assert.equal(r2.cacheHitRatio, 1, 'the same prompt again: all but 4 of its tokens from the cache');
+    assert.equal(r2.promptTokSec, Math.round(4 / 0.106), 'only the 4 tokens read count, over the seconds spent reading');
+    assert.equal(perf.basaltSample(perf.parsePrometheus('basalt_prompt_tokens_total 500\nbasalt_generation_tokens_total 1'), 0).promptTok, 500, 'a Basalt without the hits counter: its prompt tokens as they are');
+});
+
 test('Basalt\'s /metrics feed the load and the speeds as a vLLM\'s do, asked as Prometheus text (basaltSample, the sampler)', async () => {
     const perf = require('../src/perf');
     const http = require('http');

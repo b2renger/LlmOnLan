@@ -237,7 +237,10 @@
     - Load and speed come from its Prometheus `/metrics` (asked `Accept: text/plain`: `basaltSample`). A person's
       speed is the generated tokens over `basalt_decode_seconds_total` (each stream's own time, summed); never over the
       `time_per_output_token` histogram, which takes one value a reply (it read 14,362 tok/s on a Spark's panel up to
-      farm-v0.0.67; fixed 2026-12-20, unreleased). The model is called after its pack (*Qwen4-35B-A3B-MXFP8 · Basalt*) unless `label` names it.
+      farm-v0.0.67; fixed 2026-12-20, released in farm-v0.0.68). Basalt counts a prompt token taken from its prefix
+      cache inside `basalt_prompt_tokens_total` too, so the tokens read are that minus `basalt_prefix_cache_hit_tokens_total`
+      (2026-12-23, on `main`: before, a full cache hit showed 50 % and the reading speed 326,410 tok/s; a new 17k-token
+      prompt reads at about 26,000 tok/s on the PRO 6000). The model is called after its pack (*Qwen4-35B-A3B-MXFP8 · Basalt*) unless `label` names it.
     - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
       at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
       without it, the bench's conversations looped and LiteLLM cut them.
