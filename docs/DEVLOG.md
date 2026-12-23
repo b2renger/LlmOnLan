@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-23 (02:00–02:16) — Night n° 44: **the test build `0.2.30+d1222b` passes the release check in a hostile environment on 0.14.0 and 0.14.3; Open WebUI lives through the ComfyQ tool's 4-minute wait; the seat gate refuses a picture named by an address, every engine**
+## 2026-12-23 (02:00–04:08) — Night n° 44: **the seat gate refuses a picture named by an address, every engine; Qwen4 could not use Open WebUI's ComfyQ tool, fixed (test builds `0.2.30+n44b` and `0.0.68+n44`); Open WebUI lives through the 4-minute wait and sends pictures inline; HyperFlare cannot load in WSL here**
 
 - **The packed client is `main`'s:** `shell/dist/win-unpacked/resources/app.asar` (`0.2.30+d1222b`, 2026-12-22 17:05):
   its 376 `build/` and `renderer/` files equal a fresh `npm run build` of the checkout by sha256 (`scratchpad/d1223/
