@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (15:20–15:49) — By day: the owner's release word; **Basalt v0.11.0 on the PRO 6000** (A-B-A, back on v0.10.0); picture jobs follow the queue on 0.14.3; **the release check passes on the packed `985b97d0`, on 0.14.3 and 0.14.0**
+
+**The owner, 15:20:** *"Cut a release of the client with the new mcp servers with OWUI 0.14.3 and all the new features I
+will test on other machines / yes to all, test Basalt on the PRO 6000 now"* (DECISIONS).
+- **Basalt on the live farm:** RESULTS. v0.11.0 `windows-x64` was installed beside v0.10.0 the farm's way, and the Farm
+  app switched by its window both ways (15:24:45–15:25:41, 15:27:07–15:27:57). The class bench ran A-B-A. Every number
+  was within a run's spread except 32 cold texts at once, about 0.3 s later on v0.11.0 (5.1 s against 4.85 s), which
+  crosses the 5 s line. A picture and a tool call pass. Back on v0.10.0; the pin is held and asked about. Twinmotion
+  and the UE editor shared the card throughout.
+- **Picture jobs follow ComfyQ's queue on Open WebUI 0.14.3** (the owner's answer 5, `985b97d0`): `imagesWaitMs` reads
+  the installed sidecar's version (`paths.ts` `bundledOwuiVersion`, `userData/sidecar/OPENWEBUI_VERSION`), giving up
+  to 30 minutes on 0.14.3 and later and 280 s on 0.14.0. Its test: eight minutes queued, not cancelled on 0.14.3.
+  `test:chat` 2,121/0/1, lint clean.
+- **The release check, the gate before the tag** (release.md). Setup:
+  - `npm run pack` of `985b97d0`: its 378 packed files equal the checkout.
+  - Farm A from the checkout on its vLLM 0.33.0 trial: 0.30 of the card and a 4 GiB KV cap, because the card held
+    62 GB with the editors open (90.8 GB at its peak).
+  - Farm B from the morning's packed Farm app files, on A's vLLM, started after A's *vLLM is ready*.
+  - Both on the stand-in Ollama.
+
+  `--hostile --farm2`:
+  - **0.14.3: passed** (ready on B 18 s; the coding agent 5.6 s and its fence; B2 6.1 s; A5, the kill, the repair).
+  - **0.14.0: passed** (ready on B 48.6 s; B2 13.2 s).
+  - `owui_image_edit_check.js` on 0.14.3 with this code: PASSED.
+  - Both farms stopped with `lol down`, the stand-in Ollama by its pid, no scratch vLLM left in WSL; the card back to
+    45.6 GB; the live farm untouched.
+
 ## 2026-12-23 (14:50–15:10) — By day: client test build `0.2.30+d1223e` installed; **a picture edited by ComfyQ through Open WebUI's own page**; **Twinmotion and the Unreal Editor checked for real** with the owner's editors (T15 done)
 
 - **`0.2.30+d1223e`:** 120,630,846 bytes, sha256 `5ff0143f…de75`. Its 378 packed `build/` and `renderer/` files equal the

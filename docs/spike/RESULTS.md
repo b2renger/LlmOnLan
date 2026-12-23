@@ -3247,6 +3247,9 @@ in 44 s). A-B-A, the same script from this computer through the gate on 4000:
 - The under-way first word moved between the two v0.10.0 sets as much as against v0.11.0: drift, not the release.
   Everything else is within a run's spread.
 - On v0.11.0 an inline picture answered *Red blue* (0.53 s) and a tool call gave `get_weather {"city": "Lyon"}`.
+- **The same card also held the owner's Twinmotion (its view rendering) and Unreal Editor** through all three sets (62
+  GB in use with them, against about 49 GB for the farm alone this morning). The A-B-A bracketing holds, but under that
+  load a 0.3 s gap says less: measure again with the editors closed and 0 clients before moving the pin.
 - **Put back on v0.10.0 at 15:27:57**; the farm pin stays v0.10.0 (asked). Files:
   `results/pro6000-farm070-basalt01{0,1}0-qwen4mxfp8-524k-48seats-class-*-20261223.json` (no reply text kept).
 
