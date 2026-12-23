@@ -151,7 +151,10 @@ file stays the whole list.
      before llama.cpp (no LiteLLM hook does). The fix is the farm's: refuse a picture or a file named by an address
      (not `data:`) before it reaches llama.cpp, as Basalt's `--image-remote-only` and vLLM's flag do; Open WebUI,
      LOL Vibe and the Computer send pictures inline. A new step in the request path: **the owner's yes, 2026-12-22 09:33** (DECISIONS: the gate,
-     every engine, with its test; in the farm release after farm-v0.0.68). **S**. Farm.
+     every engine, with its test; in the farm release after farm-v0.0.68). **S**. Farm. **Built on `main` 2026-12-23**
+     (night n° 44): the seat gate reads a generation's body before its seat and refuses a picture, a sound, a video or a
+     file named by an address (`seats.js` `remoteMedia`; the farm's suite 358 on both Nodes, its test failing on the
+     code before); left: the farm release that carries it.
    - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
      *good at editing code* for the client and unproven for the farm, another size of Qwen4 would get the 35B's
      label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean

@@ -97,6 +97,53 @@ function refusal(method, url) {
     return asks.some((m) => ALLOWED.some((rx) => rx.test(`${m} ${p}`))) ? 0 : 404;
 }
 
+// No engine fetches what a request names by an address (review 2026-12-21 M5, every engine: the owner, 2026-12-22).
+// llama.cpp b13368 downloads a public web address a request gives as a picture (measured 2026-12-22, through this gate);
+// vLLM refuses one by its flag (vllm.js NO_WEB_MEDIA) and Basalt by `--image-remote-only`; Ollama and LiteLLM itself
+// were not checked one by one. So a generation's body is read here first, and a picture, a sound, a video or a file
+// that is not inside the request (a data: URL) is refused before a seat or an engine sees it. Open WebUI, LOL Vibe and
+// the Computer send theirs inline. The keys are the media parts of the APIs this gate forwards: OpenAI's chat
+// (image_url, video_url, audio_url, file.file_id / file_url), its responses (input_image.image_url,
+// input_file.file_url), Anthropic's ({ type: 'url', url } as a source) and Google's (fileData.fileUri, file_data.file_uri).
+// A key's value may be the address itself or { url }; a file_id is an id, refused only when it is an address.
+// ponytail: a list of keys, not a schema per API; a new media part in one of them is a new key here.
+const MEDIA_KEYS = new Set(['image_url', 'video_url', 'audio_url', 'file_url', 'file_uri', 'fileUri']);
+const MAX_DEPTH = 100;
+function remoteMedia(v, depth = 0) {
+    if (v === null || typeof v !== 'object') return null;
+    if (depth > MAX_DEPTH) return 'nesting';   // read nothing past it, so refuse it
+    if (Array.isArray(v)) {
+        for (const x of v) { const f = remoteMedia(x, depth + 1); if (f) return f; }
+        return null;
+    }
+    for (const [k, x] of Object.entries(v)) {
+        if (MEDIA_KEYS.has(k)) {
+            const u = typeof x === 'string' ? x : (x && typeof x === 'object' && !Array.isArray(x) ? x.url : undefined);
+            if (u !== undefined && u !== null && !(typeof u === 'string' && /^data:/i.test(u.trim()))) return k;
+        }
+        if (k === 'file_id' && typeof x === 'string' && /^[a-z][a-z0-9+.-]*:/i.test(x.trim())) return k;
+        if (k === 'url' && v.type === 'url') return 'source';
+        const f = remoteMedia(x, depth + 1);
+        if (f) return f;
+    }
+    return null;
+}
+// A generation's body is read whole before it goes on (above): this much at most. A long chat with several phone
+// photos inline is tens of MB; nothing a person sends comes near it.
+const MAX_BODY = 128 * 1024 * 1024;
+// The answer for a body that cannot go on, or null: { status, code, message }.
+function bodyRefusal(buf) {
+    if (!buf.length) return null;   // nothing in it to fetch
+    let j;
+    try { j = JSON.parse(buf.toString('utf8')); } catch {
+        // What this gate cannot read it cannot vouch for (a parser that reads more, Python's NaN, would reach the engine).
+        return { status: 400, code: 'lol_bad_body', message: 'The request body is not JSON this farm can read.' };
+    }
+    const found = remoteMedia(j);
+    if (found === 'nesting') return { status: 400, code: 'lol_bad_body', message: `The request body is nested over ${MAX_DEPTH} levels deep.` };
+    return found ? { status: 400, code: 'lol_remote_media', message: 'This farm does not fetch pictures, sounds, videos or files from an address. Send the file itself inside the request (a data: URL), as LlmOnLan and Open WebUI do.' } : null;
+}
+
 // The farm password (proxy.masterKey), checked BEFORE a seat is claimed (multi-user
 // plan 0.1). LiteLLM checks it too, but only after the gate had seated the caller,
 // so a keyless POST held a seat for the whole idle window on a passworded farm.
@@ -376,12 +423,43 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 },
             }));
         }
-        if (gated) {
-            const down = unavailable();
-            if (down) {
-                res.writeHead(503, { ...OWN_HEADERS, 'retry-after': String(down.retryAfter || 60) });
-                return res.end(JSON.stringify({ error: { message: down.message, type: 'api_error', code: down.code } }));
+        if (!gated) return forward(req, res, null, false, t0, ip);
+        const down = unavailable();
+        if (down) {
+            res.writeHead(503, { ...OWN_HEADERS, 'retry-after': String(down.retryAfter || 60) });
+            return res.end(JSON.stringify({ error: { message: down.message, type: 'api_error', code: down.code } }));
+        }
+        // The body, read whole before a seat (remoteMedia above). A coded body (gzip …) is not read: no client sends
+        // one, and what is not read is not vouched for.
+        const own = (status, code, message, extra, type = 'invalid_request_error') => { res.writeHead(status, { ...OWN_HEADERS, ...extra }); res.end(JSON.stringify({ error: { message, type, code } })); };
+        req.on('error', () => { /* the caller left while sending: nothing was asked yet */ });
+        if (!/^(identity)?$/i.test(String(req.headers['content-encoding'] || '').trim())) return own(415, 'lol_coded_body', 'Send the request body as plain JSON (no Content-Encoding).');
+        const tooBig = () => own(413, 'lol_body_too_large', `The request is over ${MAX_BODY / 1048576} MB.`, { connection: 'close' });
+        if (Number(req.headers['content-length']) > MAX_BODY) { tooBig(); return res.once('finish', () => req.destroy()); }
+        const chunks = []; let size = 0; let over = false;
+        req.on('data', (c) => {
+            if (over) return;
+            size += c.length;
+            if (size > MAX_BODY) { over = true; chunks.length = 0; tooBig(); res.once('finish', () => req.destroy()); return; }
+            chunks.push(c);
+        });
+        req.on('end', () => {
+            if (over) return;
+            // No request ends the farm (H1 below): this runs after the server's own guard.
+            try {
+                const body = Buffer.concat(chunks);
+                const no = bodyRefusal(body);
+                if (no) return own(no.status, no.code, no.message);
+                forward(req, res, body, true, t0, ip);
+            } catch (e) {
+                console.warn(`[gate] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
+                try { if (res.headersSent) res.destroy(); else own(500, 'lol_internal', 'The farm could not handle this request.', {}, 'api_error'); } catch { /* gone */ }
             }
+        });
+    };
+    // Past the checks: a seat for a generation, then LiteLLM. `body` is the generation's body, read whole (null: piped).
+    const forward = (req, res, body, gated, t0, ip) => {
+        if (gated) {
             const a = seats.admit(ip);
             if (!a.ok) {
                 stats.refused(a.used, a.cap);
@@ -417,6 +495,11 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         const naming = req.method === 'GET' && CATALOGUE.test(String(req.url || ''));
         const upHeaders = { ...req.headers, host: `127.0.0.1:${upstreamPort}` };
         if (naming) delete upHeaders['accept-encoding'];
+        if (body) {   // read whole: sent at once, with its length
+            delete upHeaders['transfer-encoding'];
+            delete upHeaders.expect;
+            upHeaders['content-length'] = String(body.length);
+        }
 
         const up = http.request({
             host: '127.0.0.1',
@@ -433,11 +516,11 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                     const raw = Buffer.concat(chunks);
                     let named = null;
                     try { named = nameModels(raw.toString('utf8'), names()); } catch { /* the list as it came */ }
-                    const body = named == null ? raw : Buffer.from(named, 'utf8');
-                    const h = { ...ur.headers, 'content-length': String(body.length) };
+                    const list = named == null ? raw : Buffer.from(named, 'utf8');
+                    const h = { ...ur.headers, 'content-length': String(list.length) };
                     delete h['transfer-encoding'];
                     res.writeHead(200, h);
-                    res.end(body);
+                    res.end(list);
                 });
                 return;
             }
@@ -482,7 +565,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 up.destroy();
             }
         });
-        req.pipe(up);
+        if (body) up.end(body); else req.pipe(up);
     };
     // No request ends the farm (review 2026-12-21 H1: the panel's server fell to one ping). No request is known to make
     // this door throw; it is the one every chat comes through, so what throws here costs that caller a 500, never the
@@ -505,4 +588,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY };

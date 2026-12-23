@@ -89,7 +89,8 @@
     picture on GitHub made the farm's llama-server download it, *"downloading image from 'https://…'"*, 52,609
     bytes; 10 MB and 10 s at most, redirects followed by hand with each hop's address checked again, so no way into
     a private address); b13368 has no switch that refuses web pictures (`--media-path`, `--media-allow-private-urls`
-    only): **open, plans ▸ M5**. Each install and Update also puts in **FlashInfer's precompiled kernels**
+    only). **The seat gate refuses such a request before any engine since 2026-12-23** (below, *Seat gate*), for
+    every engine; in the farm release after farm-v0.0.68. Each install and Update also puts in **FlashInfer's precompiled kernels**
     for a compute-capability 12.x card (`install.sh` step `gpu-kernels`, FARM_START step 3, 2026-11-25): the shim
     `flashinfer-jit-cache` and the provider `flashinfer-jit-cache-sm120f`, `--no-deps`, at FlashInfer's own version and
     CUDA label, from FlashInfer's **GitHub release** only (186 MiB, 17 s); a failed download is a line in the log and vLLM
@@ -254,7 +255,14 @@
     behind idlers. The gate checks the farm password BEFORE a seat (401; on the model list too since 2026-12-05, where LiteLLM's own
     answer was a bare 500 or "No connected db."; the liveness check and preflights stay open), gates every generation route, forwards
     only the routes clients use, and its own 401/429/502 carry CORS headers (agent pages read them); Retry-After =
-    the soonest a seat can free.
+    the soonest a seat can free. **A generation's body is read whole before its seat** (review 2026-12-21 M5, every
+    engine: the owner's yes of 2026-12-22; `seats.js` `remoteMedia`, `bodyRefusal`; after farm-v0.0.68): a picture, a
+    sound, a video or a file named by an address and not sent inside the request (anything but a `data:` URL in
+    `image_url`, `video_url`, `audio_url`, `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, a
+    `file_id` that is an address) gets a 400 `lol_remote_media` and never reaches an engine or a seat; a body it
+    cannot parse (Python's `NaN`), nested over 100 levels, coded (`Content-Encoding`, 415) or over 128 MB (413) does
+    not go on either. A body read whole goes on with its length; the reply still streams. Its test:
+    `test/run.js` *"named by an address never reaches an engine"*.
     *Since farm-v0.0.63* (VIBE_REDESIGN_PLAN A2, the owner's 2026-12-09): on `GET /v1/models` and `GET /models` it adds
     a `name` to each served model, the model behind the alias ("Qwen3.6 35B-A3B · NVFP4", `snapshot.js`
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI

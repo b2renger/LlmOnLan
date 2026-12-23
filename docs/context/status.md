@@ -86,8 +86,8 @@ DEVLOG 2026-12-19 and 2026-12-21):
   farm-v0.0.68** (2026-12-22 09:51, after the owner's T14 part D; below); every other inherited
   name is closed by the keep-list (SIDECAR_ENV_PLAN, built, and its release check with a hostile environment passed);
   Open WebUI answering under another site's `Host` is the owner's call; the three tested patches below are on `main`
-  since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`), and llama.cpp fetching a public web picture is open
-  (plans, M5). The three: vLLM
+  since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`), and llama.cpp fetching a public web picture is closed on
+  `main` by the seat gate, for every engine (2026-12-23; in the farm release after farm-v0.0.68). The three: vLLM
   fetching a web address a request names, LOL Vibe's labels by a name's first letters, and the Farm app emptying
   `farm.log` when a farm that ran long is started again (it took the record of the farm's stop of 2026-12-21
   04:28). Filed: the Project panel's Files menu misses what the Preview copied until the panel is reopened.

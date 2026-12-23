@@ -9,6 +9,45 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-23 (02:00–02:16) — Night n° 44: **the test build `0.2.30+d1222b` passes the release check in a hostile environment on 0.14.0 and 0.14.3; Open WebUI lives through the ComfyQ tool's 4-minute wait; the seat gate refuses a picture named by an address, every engine**
+
+- **The packed client is `main`'s:** `shell/dist/win-unpacked/resources/app.asar` (`0.2.30+d1222b`, 2026-12-22 17:05):
+  its 376 `build/` and `renderer/` files equal a fresh `npm run build` of the checkout by sha256 (`scratchpad/d1223/
+  asar-eq.js`, `@electron/asar`); no client code changed since `b900b638`.
+- **The release check `--hostile --farm2`** (farm A: the checkout's farm on its own vLLM 0.33.0 trial, Qwen3.6 at 0.35
+  of the card, beside the live Basalt, 82.8 GB in use; farm B: farm-v0.0.68's packed files, external on farm A's vLLM;
+  the stand-in Ollama): **passed on Open WebUI 0.14.0** (02:05–02:09: A28 with farm B chosen while Open WebUI started,
+  the date line, a chat, the PDF read by the farm, `--hostile` clean, LOL Vibe, the agent and its fence, the Computer,
+  A5, B2 12.4 s, the kill with 0 s lost, the repair 38.3 s) **and on 0.14.3** (02:10–02:12: ready on B 15.4 s, shown
+  17.3 s, the same phases, B2 5.4 s, the kill about 0.9 s lost, the repair). Not in it: the client's own ComfyQ and
+  Computer tool server (port 41995 is the owner's client's, so the packed client runs without it, by design).
+- **Open WebUI and the ComfyQ tool's long wait** (`scratchpad/d1223/wait/owui-comfyq-wait.js`, the advisor's catch:
+  `get_result`'s 240 s had only met a fake clock, and the owner's T13 C step 5 meets it with a video in ComfyQ's queue).
+  The compiled listener, Open WebUI from the released sidecar, a stand-in model that calls `get_result` and again when
+  told, a stand-in farm whose job waits 250 s then ends with a picture and a video (no ComfyQ, no job anywhere). **Passed
+  on 0.14.0 and on 0.14.3:** the first call answered after 240.7 s, *"Waiting in ComfyQ's queue: 2 job(s) ahead …
+  Call get_result again"*, and Open WebUI gave it to the model (under its 300 s); the second answered 12 s later with
+  the picture, which Open WebUI keeps among its own files (byte for byte through `/api/v1/files/<id>/content`), and the
+  video's signed loopback link in the saved answer opened with the same bytes.
+- **The real-farm set** on farm A: **11 passed, 1 failed, 3 skipped**, as night n° 43: the failure is the scanned page
+  read by the stand-in reader (*"fake page text"*); the skips are Classify (off) and ComfyQ (off on this farm).
+- **The seat gate refuses a picture, a sound, a video or a file named by an address** (review 2026-12-21 M5's
+  remainder, every engine: the owner's yes of 2026-12-22 09:33). `seats.js`: a generation's body is read whole before
+  its seat (`remoteMedia`, `bodyRefusal`): anything but a `data:` URL under `image_url`, `video_url`, `audio_url`,
+  `file_url`, `file_uri`/`fileUri`, an Anthropic `{ type: 'url' }` source, or a `file_id` that is an address, at any
+  depth (a tool result's pictures too), is a 400 `lol_remote_media`; a body it cannot parse (Python reads `NaN`, this
+  gate does not, so it does not go on), nested past 100 levels, coded (415) or over 128 MB (413) is refused too; an
+  empty body goes on. The body read goes on at once with its length; the reply still streams. **Its test** (`run.js`,
+  sixteen shapes refused across the four APIs, ten passed through, among them a tool's `url` parameter and a call's
+  arguments; then live through a gate: no seat and nothing upstream for the refusals; a 20 MB inline picture in
+  1 MB pieces with no length arrives byte for byte with its length, one seat given back, the reply in parts) **fails on
+  the code before**; the farm's suite **358 on both Nodes** (26.13 and the Farm app's 24.23 on Electron 45.7.0).
+  **Live:** the checkout's gate in front of farm A's LiteLLM (`scratchpad/d1223/gate-live.js`): this repository's
+  screenshot inline was described by Qwen3.6 in a streamed reply; the same picture by its GitHub address got the 400
+  and nothing reached LiteLLM. Docs: `farm.md`, the farm README, `status.md`, the plans (M5 built, left: a release).
+
+---
+
 ## 2026-12-22 (16:31–17:05) — By day: **ComfyQ in Open WebUI, by a tool call** (COMFYQ_PLAN step 4, the owner's ask); LOL Vibe's Generate refused AN-4090-2's model ("needs text"): fixed
 
 **What the owner found.** On the test build `0.2.30+d1222`: in LOL Vibe, Qwen4 answered a request for ComfyQ itself (it

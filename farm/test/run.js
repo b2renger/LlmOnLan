@@ -2109,6 +2109,120 @@ test('seat gate: forwards only the routes the farm serves; LiteLLM\'s pass-throu
     }
 });
 
+test('seat gate: a picture, sound, video or file named by an address never reaches an engine, nor a seat (review 2026-12-21 M5, every engine: the owner, 2026-12-22); one sent inside the request passes whole, and the reply still streams', async () => {
+    const R = (b) => seatsMod.bodyRefusal(Buffer.from(typeof b === 'string' ? b : JSON.stringify(b)));
+    const web = 'https://example.com/a.png';
+    const user = (...content) => ({ model: 'assistant', messages: [{ role: 'user', content }] });
+    const named = [
+        user({ type: 'text', text: 'what is it?' }, { type: 'image_url', image_url: { url: web } }),   // OpenAI chat
+        user({ type: 'image_url', image_url: web }),                                                    // its short form
+        user({ type: 'image_url', image_url: { url: '  HTTP://10.0.0.1/x.png' } }),
+        user({ type: 'image_url', image_url: { url: 'file:///etc/passwd' } }),
+        user({ type: 'image_url', image_url: { url: '/etc/passwd' } }),
+        user({ type: 'video_url', video_url: { url: web } }),
+        user({ type: 'audio_url', audio_url: { url: web } }),
+        user({ type: 'file', file: { file_id: 'https://example.com/a.pdf' } }),
+        user({ type: 'file', file: { file_url: web } }),
+        { model: 'assistant', input: [{ role: 'user', content: [{ type: 'input_image', image_url: web }] }] },   // responses
+        { model: 'assistant', input: [{ role: 'user', content: [{ type: 'input_file', file_url: web }] }] },
+        user({ type: 'image', source: { type: 'url', url: web } }),                                     // Anthropic
+        user({ type: 'tool_result', tool_use_id: 't1', content: [{ type: 'document', source: { type: 'url', url: web } }] }),
+        { contents: [{ role: 'user', parts: [{ fileData: { fileUri: web, mimeType: 'image/png' } }] }] },  // Google
+        { contents: [{ role: 'user', parts: [{ file_data: { file_uri: web, mime_type: 'image/png' } }] }] },
+        '{"model":"assistant","messages":[{"role":"user","content":[{"type":"image_url","image\\u005furl":{"url":"https://example.com/a.png"}}]}]}',
+    ];
+    for (const b of named) assert.equal((R(b) || {}).code, 'lol_remote_media', JSON.stringify(b).slice(0, 140));
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const fine = [
+        user({ type: 'text', text: `look at ${web}` }, { type: 'image_url', image_url: { url: png, detail: 'auto' } }),
+        user({ type: 'image_url', image_url: ` ${png}` }),
+        { model: 'assistant', input: [{ role: 'user', content: [{ type: 'input_image', image_url: png }] }] },
+        user({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'iVBORw0KGgo=' } }),
+        user({ type: 'file', file: { file_data: 'data:application/pdf;base64,JVBERi0=', filename: 'a.pdf' } }),
+        user({ type: 'file', file: { file_id: 'file-abc123' } }),
+        { contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'image/png', data: 'iVBORw0KGgo=' } }] }] },
+        // A tool that takes an address, and a call to it: words, not something the engine fetches.
+        { model: 'assistant', messages: [{ role: 'assistant', content: null, tool_calls: [{ id: 'c', type: 'function', function: { name: 'open', arguments: `{"url":"${web}","image_url":"${web}"}` } }] }],
+            tools: [{ type: 'function', function: { name: 'open', parameters: { type: 'object', properties: { url: { type: 'string' }, image_url: { type: 'string', description: 'an address' }, type: { type: 'string' } } } } }] },
+        '',
+    ];
+    for (const b of fine) assert.equal(R(b), null, JSON.stringify(b).slice(0, 140));
+    assert.equal(R('{"model":"assistant","temperature":NaN}').code, 'lol_bad_body', 'what this gate cannot parse does not go on');
+    assert.equal(R('not json').code, 'lol_bad_body');
+    let deep = { type: 'text', text: 'x' }; for (let i = 0; i < 150; i++) deep = [deep];
+    assert.equal(R({ model: 'assistant', messages: [{ role: 'user', content: deep }] }).code, 'lol_bad_body', 'past what is read: refused');
+
+    const http = require('http');
+    const zlib = require('zlib');
+    const reached = [];
+    const upstream = http.createServer((req, res) => {
+        const parts = []; req.on('data', (c) => parts.push(c));
+        req.on('end', () => {
+            const body = Buffer.concat(parts);
+            reached.push({ line: `${req.method} ${req.url}`, len: body.length, sha: require('crypto').createHash('sha256').update(body).digest('hex'), cl: req.headers['content-length'] || null, te: req.headers['transfer-encoding'] || null });
+            if (req.method === 'GET') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end('{"data":[]}'); }
+            res.writeHead(200, { 'content-type': 'text/event-stream' });
+            res.write('data: {"one":1}\n\n');
+            setTimeout(() => { res.write('data: {"two":2}\n\n'); res.end('data: [DONE]\n\n'); }, 300);
+        });
+    });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    let admits = 0;
+    const real = seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 900 });
+    const seats = { ...real, admit: (ip) => { admits++; return real.admit(ip); } };
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900 });
+    // chunks: the body in pieces with no length (chunked), as a streaming client sends it; headers: extra ones.
+    const send = (method, p, chunks, headers = {}) => new Promise((resolve, reject) => {
+        const t0 = Date.now(); const events = [];
+        const req = http.request({ host: '127.0.0.1', port: gate.address().port, method, path: p, headers: { 'content-type': 'application/json', ...headers } }, (res) => {
+            let buf = ''; res.on('data', (c) => { buf += c; events.push(Date.now() - t0); }); res.on('end', () => resolve({ status: res.statusCode, body: buf, events }));
+        });
+        req.on('error', reject);
+        for (const c of chunks || []) req.write(c);
+        req.end();
+    });
+    const code = (r) => { try { return JSON.parse(r.body).error.code; } catch { return null; } };
+    try {
+        const r1 = await send('POST', '/v1/chat/completions', [JSON.stringify(named[0])]);
+        assert.equal(r1.status, 400); assert.equal(code(r1), 'lol_remote_media');
+        assert.match(JSON.parse(r1.body).error.message, /does not fetch .* from an address/);
+        const r2 = await send('POST', '/v1/messages', [JSON.stringify(named[11])]);
+        assert.equal(code(r2), 'lol_remote_media', 'Anthropic\'s route too');
+        const gz = zlib.gzipSync(JSON.stringify(named[0]));
+        const r3 = await send('POST', '/v1/chat/completions', [gz], { 'content-encoding': 'gzip' });
+        assert.equal(r3.status, 415, 'a coded body is not read, so it does not go on');
+        const r4 = await new Promise((resolve) => {
+            const req = http.request({ host: '127.0.0.1', port: gate.address().port, method: 'POST', path: '/v1/chat/completions', headers: { 'content-type': 'application/json', 'content-length': String(seatsMod.MAX_BODY + 1) } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+            req.on('error', () => resolve('reset'));
+            req.write('{');   // the rest never comes: answered on the length alone
+        });
+        assert.equal(r4, 413);
+        assert.deepEqual(reached, [], 'nothing refused reached LiteLLM');
+        assert.equal(admits, 0, 'and none asked for a seat');
+        // A picture of 20 MB inside the request, sent in pieces with no length: it arrives whole, with its length,
+        // through one seat, and the reply streams (its first part before its end).
+        const big = JSON.stringify(user({ type: 'text', text: 'what is it?' }, { type: 'image_url', image_url: { url: `data:image/png;base64,${'A'.repeat(20 * 1024 * 1024)}` } }));
+        const pieces = []; for (let i = 0; i < big.length; i += 1 << 20) pieces.push(big.slice(i, i + (1 << 20)));
+        const r5 = await send('POST', '/v1/chat/completions', pieces);
+        assert.equal(r5.status, 200);
+        assert.match(r5.body, /"one"[\s\S]*"two"[\s\S]*\[DONE\]/);
+        assert.ok(r5.events.length >= 2 && r5.events[r5.events.length - 1] - r5.events[0] >= 200, `the reply came in parts, not at its end: ${JSON.stringify(r5.events)}`);
+        assert.equal(reached.length, 1);
+        assert.equal(reached[0].len, Buffer.byteLength(big));
+        assert.equal(reached[0].sha, require('crypto').createHash('sha256').update(big).digest('hex'), 'byte for byte');
+        assert.equal(reached[0].cl, String(Buffer.byteLength(big)), 'sent with its length');
+        assert.equal(reached[0].te, null);
+        assert.equal(admits, 1, 'one seat for it');
+        assert.equal(real.view()[0].inFlight, 0, 'given back when the reply ended');
+        const r6 = await send('POST', '/v1/chat/completions', []);
+        assert.equal(r6.status, 200, 'an empty body goes on (nothing in it to fetch): LiteLLM answers it');
+        assert.equal((await send('GET', '/v1/models')).status, 200, 'the model list is not read');
+    } finally {
+        gate.close();
+        upstream.close();
+    }
+});
+
 test('seat gate names every id with its real model and checkpoint (the owner, 2026-12-18), the id kept as set', () => {
     const { ConfigSchema } = require('../src/config');
     const { gateNames } = require('../src/snapshot');
