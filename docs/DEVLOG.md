@@ -50,7 +50,15 @@ commit so the history records that a feature was tested + documented before it w
     cache 100 % and no reading speed (4 tokens read). The pre-tag release check with these files as the second farm is
     not run yet: it is for the tag (farm-v0.0.70), the owner's word.
 - **T14 A walked:** step 1's panel text word for word (read in a headless Edge with the panel's own token, never
-  printed); step 6's capacity row *Qwen4-35B-A3B · 57B · 3.0B active*. **T14 D:** step 2 as written; step 4 above.
+  printed); step 6's capacity row *Qwen4-35B-A3B · 57B · 3.0B active*; step 3 (10:19–10:23): two 3-page PDFs of the
+  session's own text, extracted by the farm at 10:19:43, a summary of each with its sources, then *save this as a note*
+  → *Saved note* (Open WebUI's notes list holds it), no JSON error. A first Enter went in while the files were still
+  uploading and sent nothing; the send button, pressed after, did. **T14 D:** step 2 as written; step 4 above.
+- **The harness on the code of `0.2.30+d1223a`:** 446 passed, 0 failed (slot 2, 10:00–10:19).
+- **Put back:** Open WebUI's tools for a new chat (its own `chat-input` state: Blender only, as found); the test graph
+  renamed *lol-test-1223 solar box*; *Share on the LAN* ended with the client's restart. The Farm app's window, which
+  came to the front at its start and hid the client (its page then reports hidden, and the workbench draws no panel:
+  known), was minimized, not closed.
 - **My mistake:** the ownership check before stopping the headless Edge used `wmic`, which this Windows no longer has;
   the check printed nothing and the stop went ahead. Checked after: its debug port closed, no Edge with a scratch
   profile left, the owner's 8 Edge processes untouched. Checks now use `Get-CimInstance`.

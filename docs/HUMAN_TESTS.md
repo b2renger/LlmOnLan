@@ -182,8 +182,11 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 *After the test:* the name back to `assistant` (step 5).
 - [ ] Done · Found: **part A walked by the session on farm-v0.0.69, 2026-12-23** (DEVLOG): step 1's text word for word
   (Basalt was already serving); steps 2 and 4 (a photo in Open WebUI and in LOL Vibe, described); step 6 (the row
-  *Qwen4-35B-A3B · 57B · 3.0B active* on the capacity page). Not walked: step 3 (two PDFs and *save this as a note*),
-  step 5 (the name, on vLLM or llama.cpp only).
+  *Qwen4-35B-A3B · 57B · 3.0B active* on the capacity page); step 3 on farm `0.0.69+d1223a` (two PDFs of 3 pages, read
+  by the farm in 0.0 s; a French summary of each, sources cited; *save this as a note*: *Saved note*, the note
+  *"Résumés — cycle-eau-cm2.pdf & bauhaus-histoire.pdf"* in Open WebUI's notes, no JSON error; it is the only note
+  there: delete it if you like). Not walked: step 5 (the name, on vLLM or llama.cpp only: it switches your farm's
+  engine).
 
 ### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n44b (5 min)
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
