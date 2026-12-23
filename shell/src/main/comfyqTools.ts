@@ -47,13 +47,13 @@ const MEDIA_MAX = 300 * 1048576;
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
 const KIND = { t2i: 'makes a picture', 'image-edit': 'edits a picture', i2i: 'improves a picture', i2v: 'makes a video', 'video-edit': 'edits a video', preprocessor: 'video tools', audio: 'makes a sound', '3d': 'makes 3D', description: 'describes' } as Record<string, string>;
 
-export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. A picture or a sound appears in the chat by itself; for a video, put the link get_result gives in your answer, as it is. Pictures attached in this chat cannot be sent to ComfyQ from here. What is open now comes from list_models only: the LlmOnLan Computer\'s comfyq_models is ComfyQ\'s whole catalog, for prompts written by hand.';
+export const INSTRUCTIONS = 'ComfyQ makes pictures, videos and sounds on machines of this network, in one queue shared with everyone (a job from here has no priority). When the person asks to generate: call list_models and show them the models (title, what it makes, which machine, about how long). When they choose one, call model_guide and tell them in a few lines what it does, how to write its prompt (its guide) and what it needs. Write the prompt following that guide, then call generate and tell them its place in the queue. Then call get_result; call it again while the job waits or runs. For a picture or a video, put the line get_result gives in your answer, as it is: that line shows it to the person; a sound appears in the chat by itself. Pictures attached in this chat cannot be sent to ComfyQ from here. What is open now comes from list_models only: the LlmOnLan Computer\'s comfyq_models is ComfyQ\'s whole catalog, for prompts written by hand.';
 
 export const COMFYQ_TOOLS: McpTool[] = [
     { name: 'list_models', description: 'The ComfyQ models open for bookings on this network now: for each, its machine and model ids, its title, what it makes, how long it takes and whether its machine is busy.', inputSchema: { type: 'object', properties: {} } },
     { name: 'model_guide', description: 'One model\'s guide, before generating with it: what it does, how to write its prompt (ComfyQ\'s own guides), what it needs, and its settings with their defaults. machine and model come from list_models.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, model: { type: 'string' } }, required: ['machine', 'model'] } },
     { name: 'generate', description: 'Book a real job on a ComfyQ machine with this prompt, when the person asks for it. settings is optional: {key: value} for the settings model_guide lists (a choice from its options, or a number); the others keep their defaults. Answers at once with the job id and its place in the queue; then call get_result.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, model: { type: 'string' }, prompt: { type: 'string' }, settings: { type: 'object' } }, required: ['machine', 'model', 'prompt'] } },
-    { name: 'get_result', description: 'Wait for a job booked with generate (up to 4 minutes a call) and give its result: a picture or a sound appears in the chat; a video comes as a link to put in your answer. If the job still waits or runs, says so: call it again.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
+    { name: 'get_result', description: 'Wait for a job booked with generate (up to 4 minutes a call) and give its result: a picture or a video comes as a line to put in your answer, as it is (a picture is also shown to you); a sound appears in the chat. If the job still waits or runs, says so: call it again.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
     { name: 'cancel_job', description: 'Take a job booked with generate out of the queue, or stop it, when the person asks.', inputSchema: { type: 'object', properties: { machine: { type: 'string', description: 'The machine as list_models gives it: its key, e.g. "10.10.17.47:3000" (its name also works).' }, job: { type: 'string' } }, required: ['machine', 'job'] } },
 ];
 const NAMES = new Set(COMFYQ_TOOLS.map((t) => t.name));
@@ -262,15 +262,22 @@ export function makeComfyq(deps: ComfyqDeps) {
             if (res.status !== 200) { notes.push(`A ${kind} could not be fetched (HTTP ${res.status}).`); continue; }
             const bytes = Buffer.from(await res.arrayBuffer());
             const mime = String(res.headers.get('content-type') || o.mime || mimeOf(String(o.file))).split(';')[0];
-            if ((kind === 'image' && bytes.length <= IMAGE_MAX) || kind === 'audio') { content.push({ type: kind as 'image' | 'audio', data: bytes.toString('base64'), mimeType: mime }); continue; }
-            // A video (or a 3D file): kept in this computer's data folder, linked from this listener.
+            if (kind === 'audio') { content.push({ type: 'audio', data: bytes.toString('base64'), mimeType: mime }); continue; }
+            const picture = kind === 'image' && bytes.length <= IMAGE_MAX;
+            // The model sees a picture as an image item; but Open WebUI files that item under the tool's collapsed call,
+            // drawn only when opened (2026-12-23, Flux on AN-RTX4090), so the person sees it through the answer: kept too.
+            if (picture) content.push({ type: 'image', data: bytes.toString('base64'), mimeType: mime });
+            // Kept in this computer's data folder, linked from this listener (its link signed: it needs no bearer).
             const day = new Date(now()).toISOString().slice(0, 10);
             const name = `${job.replace(/[^A-Za-z0-9]/g, '').slice(0, 12) || 'job'}-${(String(o.file).split('/').pop() || 'result').replace(/[^A-Za-z0-9._-]/g, '_').replace(/^[^A-Za-z0-9]+/, '').slice(0, 100) || 'result'}`;
             const rel = `${day}/${name}`;
             try { fs.mkdirSync(path.join(deps.resultsDir(), day), { recursive: true }); fs.writeFileSync(path.join(deps.resultsDir(), day, name), bytes); } catch (e) { notes.push(`A ${kind} could not be kept (${cut((e as Error)?.message || e, 120)}).`); continue; }
-            notes.push(`The ${kind === 'video' ? 'video' : kind}: [${name}](${deps.base}${FILES_PREFIX}${rel}?sig=${signOf(deps.secret, rel)}) (kept on this computer; it opens in the browser). Put this link in your answer as it is.`);
+            const link = `${deps.base}${FILES_PREFIX}${rel}?sig=${signOf(deps.secret, rel)}`;
+            notes.push(picture
+                ? `The person cannot see the picture yet: start your answer with this line, as it is: ![${name}](${link})`
+                : `The ${kind === 'video' ? 'video' : kind}: [${name}](${link}) (kept on this computer; it opens in the browser). Put this link in your answer as it is.`);
         }
-        const shown = content.length ? `${content.length} result(s) shown in the chat. ` : '';
+        const shown = content.length ? `${content.length} result(s) attached for you to see (the person does not see them). ` : '';
         return { text: `Done. ${shown}${notes.join(' ')}`.trim(), content };
     }
 

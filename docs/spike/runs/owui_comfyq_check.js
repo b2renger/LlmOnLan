@@ -36,6 +36,39 @@ const t0 = Date.now(); const log = (m) => console.log(`[${((Date.now() - t0) / 1
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const MP4 = Buffer.from('00000018667479706d703432000000006d703432', 'hex');
 const calls = []; // [when (s), tool, what it answered]
+const EDGE = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find((p) => fs.existsSync(p));
+
+/** Open WebUI's own page for the chat, in a headless Edge signed in with the check's token: the pictures it DRAWS in the
+ * answer ({src, w}), or null. What a person sees, not what the API keeps (2026-12-23: a tool's image item is kept, and
+ * drawn only inside the collapsed call). */
+async function drawnInPage(url, tok, chatId, port) {
+    if (!EDGE) { log('no Edge here: the page not checked'); return null; }
+    const prof = path.join(root, 'edge'); const edge = spawn(EDGE, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore', windowsHide: true });
+    try {
+        let ws = null;
+        for (let i = 0; i < 40 && !ws; i++) { await sleep(250); try { const t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); if (t) ws = new WebSocket(t.webSocketDebuggerUrl); } catch { /* not yet */ } }
+        if (!ws) return null;
+        await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+        let id = 0; const pend = new Map(); ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } };
+        const send = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+        const ev = async (x) => ((await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true })).result.result || {}).value;
+        await send('Page.enable'); await send('Page.navigate', { url }); await sleep(3000);
+        await ev(`localStorage.setItem('token', ${JSON.stringify(tok)}); true`);
+        await send('Page.navigate', { url: `${url}/c/${chatId}` });
+        let got = [];
+        for (let i = 0; i < 40; i++) {
+            await sleep(500);
+            got = await ev(`[...document.querySelectorAll('#response-content-container img')].map((i) => ({ src: i.getAttribute('src'), w: i.naturalWidth }))`) || [];
+            if (got.some((g) => g.w > 0)) break;
+        }
+        ws.close(); return got;
+    } finally {
+        // Edge hands over to a browser process the spawned one does not parent: a tree kill left 16 behind (2026-12-23).
+        // Every Edge whose command line holds THIS run's own profile folder (a unique temp path) is stopped.
+        try { require('child_process').execFileSync('taskkill', ['/PID', String(edge.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ }
+        try { require('child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like '*${prof}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`], { stdio: 'ignore' }); } catch { /* none left */ }
+    }
+}
 
 (async () => {
     let owui = null; let srv = null; let model = null; let farm = null; let result = 'FAILED';
@@ -81,7 +114,7 @@ const calls = []; // [when (s), tool, what it answered]
                 const again = !turn2 && toolName && (toolMsgs.length === 0 || (/Call get_result again/.test(last) && toolMsgs.length < 3));
                 const msg = again
                     ? { role: 'assistant', content: null, tool_calls: [{ id: `c${toolMsgs.length + 1}`, type: 'function', function: { name: toolName, arguments: JSON.stringify({ machine: '10.0.0.9:3000', job: 'job-abc123' }) } }] }
-                    : { role: 'assistant', content: turn2 ? 'Turn two seen.' : `Final: ${last.slice(0, 600)}` };
+                    : { role: 'assistant', content: turn2 ? 'Turn two seen.' : `Final: ${last.slice(0, 2400)}` };
                 const chunk = (delta, fin) => `data: ${JSON.stringify({ id: 'x', object: 'chat.completion.chunk', created: 1, model: 'tooly', choices: [{ index: 0, delta, finish_reason: fin }] })}\n\n`;
                 if (b.stream) {
                     res.writeHead(200, { 'content-type': 'text/event-stream' });
@@ -129,9 +162,15 @@ const calls = []; // [when (s), tool, what it answered]
         let pic = null;
         for (const fu of fileUrls) { const fr = await fetch(`${url}${fu}`, { headers: H }); const buf = Buffer.from(await fr.arrayBuffer()); if (fr.status === 200 && buf.equals(PNG)) pic = fu; }
         log(`the picture is in Open WebUI's files, byte for byte: ${!!pic}`);
-        const link = (sj.match(/http:\/\/127\.0\.0\.1:\d+\/comfyq\/files\/[^)\s"\\]+/) || [])[0];
+        const link = (sj.match(/http:\/\/127\.0\.0\.1:\d+\/comfyq\/files\/[^)\s"\\]+?\.mp4\?sig=[0-9a-f]+/) || [])[0];
         let linkOk = false; if (link) { const lr = await fetch(link); linkOk = lr.status === 200 && Buffer.from(await lr.arrayBuffer()).equals(MP4); }
         log(`the video's link in the answer: ${link || 'none'} → ${linkOk ? '200, the same bytes' : 'NOT served'}`);
+        // 4. The picture shows IN the answer: Open WebUI keeps a tool's image item but draws it only inside the collapsed
+        // call, so get_result also gives the kept picture's signed link as a Markdown image for the answer.
+        const imgLink = (sj.match(/!\[[^\]]*\]\((http:\/\/127\.0\.0\.1:\d+\/comfyq\/files\/[^)\s"\\]+?\.png\?sig=[0-9a-f]+)\)/) || [])[1];
+        let imgServed = false; if (imgLink) { const ir = await fetch(imgLink); imgServed = ir.status === 200 && Buffer.from(await ir.arrayBuffer()).equals(PNG); }
+        const drawn = imgLink ? await drawnInPage(url, tok, chat.id, BASE + 4) : null;
+        log(`4. the picture as a Markdown image in the answer: ${imgLink || 'none'} → served ${imgServed}; drawn by Open WebUI's page: ${JSON.stringify(drawn)}`);
         const second = bodies.find((b) => (b.messages || []).filter((m) => m.role === 'tool').length === 1) || {};
         const firstTool = ((second.messages || []).find((m) => m.role === 'tool') || {}).content;
         log(`the first tool answer the model got: ${String(firstTool).slice(0, 200)}`);
@@ -156,8 +195,9 @@ const calls = []; // [when (s), tool, what it answered]
             && (!long || (c1 && c1.took >= 235 && c1.took < 300 && /Call get_result again/.test(c1.text) && /Call get_result again/.test(String(firstTool))));
         const three = seenBodies.length >= 3 && seenBodies.every((x) => !x.refused) && withPic.length >= 2 && withPic.every((x) => x.images.every((u) => u.startsWith('data:')))
             && withPic.some((x) => /And this one/.test(JSON.stringify(bodies[x.n - 1].messages || [])));   // the person's own picture, inline
-        log(`1. listed: ${one}; 2. the wait${long ? '' : ' (short: not the 240 s)'}, the picture kept, the link: ${!!two}; 3. every body passes the gate, pictures inline: ${!!three}`);
-        result = one && two && three ? 'PASSED' : 'FAILED';
+        const four = !!imgLink && imgServed && Array.isArray(drawn) && drawn.some((d) => d.w > 0 && d.src === imgLink);
+        log(`1. listed: ${one}; 2. the wait${long ? '' : ' (short: not the 240 s)'}, the picture kept, the link: ${!!two}; 3. every body passes the gate, pictures inline: ${!!three}; 4. the picture drawn in the answer: ${four}`);
+        result = one && two && three && four ? 'PASSED' : 'FAILED';
     } catch (e) { log(`error: ${e.stack || e.message}`); }
     finally {
         if (owui) { try { require('child_process').execFileSync('taskkill', ['/PID', String(owui.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }

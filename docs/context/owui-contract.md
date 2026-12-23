@@ -100,7 +100,9 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   selects it. Its five tools (`list_models`, `model_guide`, `generate`, `get_result`, `cancel_job`, `shell/src/main/comfyqTools.ts`)
   are answered in main through the active farm's `/lol/comfyq*` relay. Read in 0.14.0's code: a tool call waits 300 s at most
   (`AIOHTTP_CLIENT_TIMEOUT`, so `get_result` waits 4 minutes a call); an MCP tool gets only the model's arguments, never the
-  chat's files; an MCP `image` or `audio` result becomes a file of the message (kept in OWUI's data folder, shown). Checked
+  chat's files; an MCP `image` or `audio` result becomes a file of the message, kept in OWUI's data folder and **drawn only
+  inside the tool call's collapsed block** (0.14.0, a real Flux picture, 2026-12-23): so `get_result` also gives a
+  picture as a Markdown image for the answer, served by our listener, which OWUI's page draws. Checked
   against 0.14.0 on 2026-12-22: listed as `server:mcp:lol-comfyq`, its instructions in the system prompt, `list_models` run in
   a chat sent as the page sends it (`d1222rel/owui-comfyq.js`, a scratch script). **Pictures reach the model inline:**
   before each model call OWUI turns an `image_url` that is an address or its own `/api/v1/files/<id>/content` into a
@@ -109,7 +111,9 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   named by an address (2026-12-23), refuses none of OWUI's. **Re-run on every pin bump:**
   `docs/spike/runs/owui_comfyq_check.js` (listed; the 240 s wait on the real clock, answered under OWUI's 300 s and
   handed to the model; the picture kept, the video's link served; every body the model gets passes the gate's
-  `bodyRefusal`, a tool's picture and a person's attached one inline). PASS on 0.14.0 and 0.14.3, 2026-12-23.
+  `bodyRefusal`, a tool's picture and a person's attached one inline; since 2026-12-23 also 4: the picture as a Markdown
+  image in the answer, its link served, and drawn by OWUI's own page in a headless Edge). PASS on 0.14.0 and 0.14.3,
+  2026-12-23 (point 4 failed on the code before the fix).
 - **Blender's mcpo** (2026-11-27, [BLENDER_TOOLS_ENV_PLAN](../plans/BLENDER_TOOLS_ENV_PLAN.md); while Preferences' Blender
   switch is on): a second `TOOL_SERVER_CONNECTIONS` entry, `{type:"openapi", url:"http://127.0.0.1:<mcpo's port>/blender"`
   (mcpo's config mounts Blender Lab's server there, since 2026-11-28),

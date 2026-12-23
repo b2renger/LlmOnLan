@@ -69,8 +69,13 @@
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
   default: shape, size, duration, steps, seed) are sent with their defaults, the seed drawn afresh (2026-12-22). **In Open
   WebUI, by a tool call** (COMFYQ_PLAN step 4, `src/main/comfyqTools.ts`): the *ComfyQ* tool server (owui-contract), the
-  same relay; a video result is kept in `<data folder>/comfyq-results/<date>/` and linked from the listener under a signed
-  path (`/comfyq/files/…?sig=`, loopback, no bearer); a picture or a sound goes to Open WebUI as the tool's result. A
+  same relay; a video or a picture result is kept in `<data folder>/comfyq-results/<date>/` and linked from the listener
+  under a signed path (`/comfyq/files/…?sig=`, loopback, no bearer, the port and secret the same at every start); a
+  picture also goes to Open WebUI as the tool's result (the model sees it) and comes back as a Markdown image line the
+  model is told to start its answer with, because Open WebUI draws a tool's image only inside the collapsed call
+  (2026-12-23, the owner's Flux on AN-RTX4090; real Qwen4 through the live farm: the picture in the answer in 2 of 2
+  runs that ended with this wording, 1 of 2 with a softer one; 3 runs of 7 never ended, before and after the change);
+  a sound goes as the tool's result. A
   machine may be given by its name and a model by a shortened id when only one open model holds its letters in order
   (`machineKey`, `modelId`: Qwen4 wrote `AN-4090-2` and `video_fasth3_i2v`, and every call was refused, 2026-12-23); a
   job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends

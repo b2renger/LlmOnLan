@@ -104,7 +104,12 @@ const calls = []; const booked = [];
         const names = calls.map((c) => c.tool).filter((n) => !n.startsWith('computer:'));
         const ok = names[0] === 'list_models' && names.includes('model_guide') && names.includes('generate') && names.includes('get_result') && booked.length === 1 && booked[0].machine === first.key && booked[0].model === first.models[0].id;
         log(`the final answer carries the video's link: ${link}`);
-        result = ok ? (link ? 'PASSED' : 'PASSED, but the link is not in the answer') : 'FAILED';
+        // The picture, shown in the answer (2026-12-23: Open WebUI draws a tool's image item only inside the collapsed
+        // call): a Markdown image whose link, copied whole by the model, answers.
+        const picM = /!\[[^\]]*\]\((http:\/\/127\.0\.0\.1:\d+\/comfyq\/files\/[^)\s]+?\.png\?sig=[0-9a-f]+)\)/.exec(a2);
+        let picOk = false; if (picM) { const pr = await fetch(picM[1]); picOk = pr.status === 200 && /^image\//.test(pr.headers.get('content-type') || ''); }
+        log(`the final answer shows the picture (a Markdown image whose link answers): ${picOk} ${picM ? picM[1] : 'none'}`);
+        result = ok ? (link && picOk ? 'PASSED' : `PASSED, but ${link ? '' : 'the video link '}${picOk ? '' : 'the picture '}not in the answer`) : 'FAILED';
     } catch (e) { log(`error: ${e.stack || e.message}`); }
     finally {
         if (owui) { try { require('child_process').execFileSync('taskkill', ['/PID', String(owui.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }

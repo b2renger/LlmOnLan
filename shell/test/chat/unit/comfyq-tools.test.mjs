@@ -129,8 +129,17 @@ export default async (test) => {
       assert.match(first.content[0].text, /Waiting in ComfyQ's queue: 2 job\(s\) ahead.*Call get_result again/, 'four minutes at most a call (Open WebUI waits 300 s)');
       const done = await call('get_result', { machine: MACHINE, job: 'job-1' });
       assert.equal(done.isError, false);
-      assert.deepEqual(done.content.slice(1), [{ type: 'image', data: Buffer.from([137, 80, 78, 71]).toString('base64'), mimeType: 'image/png' }], 'the picture: an MCP image, which Open WebUI keeps and shows');
-      const link = /\]\((http:\/\/127\.0\.0\.1:PORT\/comfyq\/files\/[^)]+)\)/.exec(done.content[0].text);
+      assert.deepEqual(done.content.slice(1), [{ type: 'image', data: Buffer.from([137, 80, 78, 71]).toString('base64'), mimeType: 'image/png' }], 'the picture: an MCP image, so the model sees it');
+      // ...and, as Open WebUI draws that item only inside the collapsed call (2026-12-23), kept and given as a Markdown
+      // image for the answer, which Open WebUI draws (docs/spike/runs/owui_comfyq_check.js, its point 4).
+      const pic = /The person cannot see the picture yet: start your answer with this line, as it is: !\[[^\]]*\]\((http:\/\/127\.0\.0\.1:PORT\/comfyq\/files\/[^)]+?\.png\?sig=[0-9a-f]{32})\)/.exec(done.content[0].text);
+      assert.ok(pic, done.content[0].text);
+      assert.match(done.content[0].text, /^Done\. 1 result\(s\) attached for you to see \(the person does not see them\)\. /, 'no "shown in the chat": in Open WebUI it was not');
+      const picRel = pic[1].replace('http://127.0.0.1:PORT/comfyq/files/', '').split('?')[0];
+      assert.deepEqual([...fs.readFileSync(path.join(dir, ...picRel.split('/')))], [137, 80, 78, 71], 'the picture kept in the data folder');
+      const gotPic = await fetch(pic[1].replace('PORT', String(port)));
+      assert.deepEqual([gotPic.status, gotPic.headers.get('content-type')], [200, 'image/png'], 'served under its signed link, no bearer');
+      const link = /\]\((http:\/\/127\.0\.0\.1:PORT\/comfyq\/files\/[^)]+?\.mp4\?sig=[0-9a-f]{32})\)/.exec(done.content[0].text);
       assert.ok(link, done.content[0].text);
       const rel = link[1].replace('http://127.0.0.1:PORT/comfyq/files/', '').split('?')[0];
       assert.equal(fs.readFileSync(path.join(dir, ...rel.split('/')), 'utf8'), 'MP4MP4', 'the video kept in the data folder');

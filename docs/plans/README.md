@@ -1107,6 +1107,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   replies ending early), a picture, tool calls. Or a Spark with the `gb10` core, on native Linux. **Decided
   (2026-12-23 08:59, DECISIONS):** the owner closes the Farm app before the night session of 2026-12-27 and says so in
   the chat; that night runs it.
+- **Twinmotion's MCP server as a tool in Open WebUI, like Blender** ([TWINMOTION_MCP_PLAN](TWINMOTION_MCP_PLAN.md),
+  the owner's ask of 2026-12-23 11:24): Twinmotion's built-in server (`http://localhost:8100/mcp`, this computer only)
+  as one more `TOOL_SERVER_CONNECTIONS` entry while a Preferences switch is on. **Needs:** the plan's approval and a
+  privacy.md line (the scene's contents go to the farm's model).
 - **A *Restart Basalt* button for the model that runs** (found 2026-12-23 on spark-59f9): after *Update Basalt*,
   nothing in the panel starts Basalt from the new release for the model it serves (its Serve answers *already
   serves*; Apply waits for a change). The panel now says so and names what does (Serve on another model, an Applied
