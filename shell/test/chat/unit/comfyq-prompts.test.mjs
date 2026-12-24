@@ -98,16 +98,18 @@ export default async (test) => {
   });
 
   test('comfyq_prompt_guide: no guide in the bundle → none invented; choices, switches and a field used only when a switch is on', async () => {
+    // BLIP-3D has no guide in ComfyQ 349903d (Bernini-R, the example before, got one there).
+    const blip = (await rpc(M, deps, 'comfyq_prompt_guide', { model: '3d_blip3d_text_to_model' })).content[0].text;
+    assert.match(blip, /No prompt guide in ComfyQ for this workflow: go by its description above and the example below/);
+    assert.doesNotMatch(blip, /https:\/\//, 'no link of anyone\'s choosing');
     const bernini = (await rpc(M, deps, 'comfyq_prompt_guide', { model: 'image_edit_bernini_r_image_editing' })).content[0].text;
-    assert.match(bernini, /No prompt guide in ComfyQ for this workflow: go by its description above and the example below/);
-    assert.doesNotMatch(bernini, /https:\/\//, 'no link of anyone\'s choosing');
     assert.match(bernini, /- Edit type: Image Editing \| Default \(default Image Editing\)/);
     assert.match(bernini, /No negative prompt field/);
     const real = (await rpc(M, deps, 'comfyq_prompt_guide', { model: 'video_edit_ltx2_3_3dreal_vid2vid' })).content[0].text;
     assert.match(real, /- "Prompt \(AI-enhanced\)" \(optional; used only when Enhance prompt with AI is on\)/);
     assert.match(real, /- "Prompt \(used as-is\)" \(optional; used only when Enhance prompt with AI is off\)/);
     assert.match(real, /- "Enhance prompt with AI": off by default/);
-    const ideogram = (await rpc(M, deps, 'comfyq_prompt_guide', { model: 'ideogram 4' })).content[0].text;
+    const ideogram = (await rpc(M, deps, 'comfyq_prompt_guide', { model: 'image_ideogram4_t2i' })).content[0].text;   // by id: "ideogram 4" also names Ideogram 4.6 since ComfyQ 349903d
     assert.match(ideogram, /\(required; Ideogram 4's structured JSON prompt \(ComfyQ's form checks the format\)\)/);
     assert.match(ideogram, /- Aspect ratio: 1:1 \(Square\) \|.*\(default 9:16 \(Portrait Widescreen\)\)/);
   });
@@ -117,7 +119,7 @@ export default async (test) => {
       const r = await rpc(M, deps, 'comfyq_prompt_guide', { model });
       const text = r.content[0].text;
       assert.equal(r.isError, false);
-      assert.match(text, /^".+" matches 6 ComfyQ workflows\. Call comfyq_prompt_guide again with one id, or ask the person which one they will use:/, model);
+      assert.match(text, /^".+" matches 7 ComfyQ workflows\. Call comfyq_prompt_guide again with one id, or ask the person which one they will use:/, model);
       assert.match(text, /- image_flux2_klein_9b_t2i · Flux2 Klein 9B — text to image · text only · prompt guide/);
       assert.match(text, /- image_edit_flux2_klein_inpaint_prompt · /);
       assert.doesNotMatch(text, /Tip:|flux3/, 'no guide handed out, and FLUX.3 is another model');

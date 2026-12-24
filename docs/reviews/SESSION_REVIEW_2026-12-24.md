@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 7 low, 1 question. Every finding below was proved by running the code (the proofs are
+**In numbers:** 0 high, 5 medium, 8 low (L8 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
 list** (02:12) and asked for four more proofs before it was written (who owns a job on the farm, whether a deleted chat's
 text comes back in search, Node's own request deadline, `modelId` on hostile lists): each was run and is in here.
@@ -168,6 +168,20 @@ only the release words changed; nothing it says is sent or kept moved.
 Under the header that names v0.2.31 and farm-v0.0.70, *Now* says *"v0.2.28 (2026-12-10) holds everything…"* and *"A
 laptop gets v0.2.28 by itself (T8) and keeps Open WebUI 0.13.3 until someone clicks (T12)"*: T12 is now v0.2.31 and
 0.14.3, and T8 is no longer open. *Fix:* drop the two paragraphs (the header says it). *(Fixed this session.)*
+
+### L8 · `shell/src/main/comfyqPrompts.json` · the Computer tool's ComfyQ catalog was two months behind ComfyQ, and its test skipped in silence
+
+The catalog `comfyq_models` and `comfyq_prompt_guide` serve is generated from the owner's ComfyQ checkout; the committed
+one came from ComfyQ `5d19e35` (2026-10-16): 54 workflows with a prompt. `E:/ComfyQ` is at `349903d` (2026-12-23): 87,
+with new and changed guides (Ideogram 4.6, BLIP-3D, UltraTex, Bernini-R's guide…), one removed. The test that keeps the
+file equal to its generator's output **skips** when the checkout has moved (*"re-run node scripts/gen-comfyq-prompts.cjs
+E:/ComfyQ"*): the *1 skipped* of every `test:chat` run. This is the catalog Qwen4 quotes when both tools are on (n° 44,
+L5).
+*Proof:* the test's own skip line in every run; the generator run on the checkout (*"87 workflows with a text prompt (83
+with a prompt guide), 25 without one, from ComfyQ 349903d"*). *Fixed the same night:* regenerated (the documented step),
+`E:\ComfyQ` untouched (`git status` clean); three asserts moved to examples the new catalog still shows (no guide:
+BLIP-3D in place of Bernini-R, which got one; *FLUX.2 Klein* matches 7, UltraTex being new; Ideogram 4 asked by id, as
+*"ideogram 4"* also names 4.6); `test:chat` 2,128 passed, 0 failed, **0 skipped**. computer.md's counts with it.
 
 ## Questions (not findings)
 

@@ -35,6 +35,10 @@ commit so the history records that a feature was tested + documented before it w
   2,127/0/1, lint clean; k44 1/0. **The image path for real** (02:29–02:30, `owui_image_edit_check.js` on the fixed
   build): the released Open WebUI 0.14.3, the live farm's Qwen4 as one person, a stand-in relay (no ComfyQ job booked):
   three turns, PASSED.
+- **L8, found after the list (02:36–02:42):** the Computer tool's ComfyQ catalog was ComfyQ's of 2026-10-16 (54
+  workflows); `E:/ComfyQ` is at 12-23 (87). Its test skipped whenever the checkout moved: the suite's *1 skipped*.
+  Regenerated with `scripts/gen-comfyq-prompts.cjs E:/ComfyQ` (the checkout untouched); three asserts moved to examples
+  the new catalog still shows; `test:chat` 2,128/0, nothing skipped.
 - **Filed** (plans, section 1): M4 (one computer can make the farm refuse every chat for five minutes) and a follow kept
   across a restart; Q1 (empty *New chat* rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
