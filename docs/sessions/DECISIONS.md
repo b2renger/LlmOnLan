@@ -14,6 +14,10 @@ its date, before anything else, and commits it. An unanswered question's default
 - **2026-12-23, the chat (16:57), by day: *"yes, I closed twinmotion and unreal, test Basalt now"*.** Basalt v0.11.0
   is measured again on the PRO 6000's live farm, the editors closed. The pin moves only if v0.11.0 holds the class
   rule as v0.10.0 does.
+  - **Measured 16:58–17:03: it does not** (32 cold texts at once, 95th percentile of the first word: 5.06–5.29 s on
+    v0.11.0 against 4.66–4.81 s on v0.10.0; RESULTS). So the 14:21 and 15:20 words to move the pin are void for
+    v0.11.0: **the farm's Basalt pin stays v0.10.0**, and a later Basalt release is measured the same way first.
+- *No question was asked in the chat after the 16:57 answer*: nothing to copy for night n° 45 (2026-12-24).
 - **2026-12-23, the chat (15:20), by day: *"Cut a release of the client with the new mcp servers with OWUI 0.14.3 and
   all the new features I will test on other machines / yes to all, test Basalt on the PRO 6000 now"*.** This overrides
   the 2026-12-22 word that the client release waits until after the 23–27 consolidation.
