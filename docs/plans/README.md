@@ -66,6 +66,18 @@ file stays the whole list.
 
 ## 1. Now
 
+0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
+   a review's findings: work approved in advance). Each has its proof in the review.
+   - **M4, one computer can make the farm refuse every chat for five minutes:** the gate reserves a declared body
+     length whole, across every address, until Node's own `requestTimeout` (300 s) ends the connection; eight idle
+     uploads of 128 MB fill `MAX_BUFFERED`. A per-address share of the ceiling and a deadline for reading a body, with
+     the review's `p5-gate.cjs` as its test. **S–M**. Farm.
+   - **L3, six LOL Vibe sentences send a person to *"ComfyQ's own page"*** without its address: name the machine's
+     address, as text (a machine's words never become a link: COMFYQ_PLAN). **S**. Client.
+   - **L4, a followed job's reply stops moving with no word** (after an hour, or a restart of the app): one line when
+     the follow stops; whether a follow should survive a restart is a plan (a feature). **S**. Client.
+   - **L5, a model id quoted from the Computer tool's catalog can book another open model** (`comfyqTools.ts`
+     `modelId`): the booking's first words say when the id was matched loosely. **S**. Client.
 000000. **[OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md): a picture attached in an Open WebUI chat, edited by ComfyQ**
    (the owner's ask of 2026-12-23 13:18; **approved 14:21** with its privacy.md line, generation through the same
    switch, on whenever the farm offers ComfyQ). Open WebUI's own *Image* switch and `generate_image` post the picture to
@@ -1093,6 +1105,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Empty *New chat* rows stay in LOL Vibe's list** (review 2026-12-24 Q1): `controller.mjs` `newThread` writes the
+  chat at once, so each *New chat* left unused stays (three after a morning's clicks, 2026-12-23). Whether a chat with
+  no message is dropped when the person leaves it is **the owner's**, then a plan.
 - **HyperFlare's many-people mode, with NVIDIA's Qwen4 core for one RTX PRO 6000** (the owner's yes of 2026-12-22 for
   the download and the measure, its many-people mode first): downloaded 2026-12-23 into night n° 44's scratch folder
   (about 35 GB) with `flare` v0.7.9 (the native run needs the Windows copy in `scratchpad/d1223/hyperflare`, which a

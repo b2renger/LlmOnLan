@@ -22,17 +22,7 @@ setting you changed.
 
 ## Now
 
-**v0.2.28** (2026-12-10) holds everything of the test builds n30.5 and n31.2 (the **model chip, live line and calmer
-LOL Vibe**, T11; **Skills…**, T10; a quit keeps the LOL Vibe reply on its way; the Computer asks once more for a sketch
-that loops), plus **Open WebUI 0.14.0** for new installs and for those who click (T12), **Electron 45.7.0**, the coding
-agent's **Node 24.24.0**, and *Check for chat-engine update* never offering an older Open WebUI. Each was checked by the
-release check on the packaged build (DEVLOG 2026-12-10). A laptop gets v0.2.28 by itself (T8) and **keeps Open WebUI
-0.13.3 until someone clicks** (T12). Results you took on n30.5 or n31.2 still count.
-
-**farm-v0.0.63** (installed by you on the PRO 6000, 2026-12-10; read by the session at 11:59: 0.0.63, vLLM Qwen3.6,
-web search on and healthy, its gate lists `assistant` named *Qwen3.6 35B-A3B · NVFP4*): Open WebUI's model picker
-names the model that way, not *assistant*; web search turns itself off, saying so, if the farm's privacy hook for it
-did not load. T11's last line holds now.
+The open tests. What each needs is under its name; the header above says what is released.
 
 ### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n42, the farm-only release (10 min); part E, the test build 0.0.68+n44b, the gate that fetches nothing (5 min)
 *Needs:*
