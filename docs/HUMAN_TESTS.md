@@ -302,8 +302,8 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
 
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
 *Needs:* the client test build **0.2.31+n45**, built 2026-12-24 by night n° 45, not installed:
-`shell\dist\LlmOnLan-Setup-0.2.31+n45-windows-x64.exe` (120,660,530 bytes, sha256
-`ba11cd2473e2242b97ceee6cf6e3beaacd77781479104db98b998362271c8fbd`, built from `423fd1e5`; unsigned: *More info ▸ Run anyway*; it installs over
+`shell\dist\LlmOnLan-Setup-0.2.31+n45-windows-x64.exe` (120,660,809 bytes, sha256
+`9e405a6d1b843e51c07e40e81f0bc4b47afbf55f3147a2b1ab1fbbc1808ed50b`, built from `a1e1c9cb`; unsigned: *More info ▸ Run anyway*; it installs over
 this computer's `0.2.30+d1223e` and keeps your data folder). It is v0.2.31 plus the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
 picture leaves for a job that is refused, LOL Vibe's Generate counts the jobs ahead and keeps nothing of a chat you
