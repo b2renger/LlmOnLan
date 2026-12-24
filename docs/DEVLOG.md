@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–02:35) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 7 low; all but M4 fixed**
+## 2026-12-24 (02:00–02:40) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 7 low; all but M4 fixed**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -35,7 +35,7 @@ commit so the history records that a feature was tested + documented before it w
   2,127/0/1, lint clean; k44 1/0. **The image path for real** (02:29–02:30, `owui_image_edit_check.js` on the fixed
   build): the released Open WebUI 0.14.3, the live farm's Qwen4 as one person, a stand-in relay (no ComfyQ job booked):
   three turns, PASSED.
-- **L8, found after the list (02:36–02:42):** the Computer tool's ComfyQ catalog was ComfyQ's of 2026-10-16 (54
+- **L8, found after the list (02:35–02:40):** the Computer tool's ComfyQ catalog was ComfyQ's of 2026-10-16 (54
   workflows); `E:/ComfyQ` is at 12-23 (87). Its test skipped whenever the checkout moved: the suite's *1 skipped*.
   Regenerated with `scripts/gen-comfyq-prompts.cjs E:/ComfyQ` (the checkout untouched); three asserts moved to examples
   the new catalog still shows; `test:chat` 2,128/0, nothing skipped.
