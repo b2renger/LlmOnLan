@@ -51,6 +51,9 @@ processed in a cloud; the code follows the ponytail ladder.
 - [MODEL_LABELS_PLAN.md](MODEL_LABELS_PLAN.md) — **LOL Vibe's label for a model follows the model, not the first
   letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
   finding's fix, written 2026-12-21; **its patch on `main` since 2026-12-21 16:37** (both suites).
+- [COMFYQ_HANDOVER_PLAN.md](COMFYQ_HANDOVER_PLAN.md) — **ComfyQ in Open WebUI: from LlmOnLan's tool to ComfyQ's own MCP
+  server** (the owner's decision of 2026-12-23 12:04 (2); its condition measured 2026-12-24: all four machines answer).
+  Proposed; waits for the owner (a privacy line, and the name on ComfyQ's queue).
 - [COMFYQ_FOLLOW_PLAN.md](COMFYQ_FOLLOW_PLAN.md) — **LOL Vibe's Generate: a job still followed after the app restarts**
   (review 2026-12-24 L4). Proposed; waits for the owner.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
@@ -1099,6 +1102,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[COMFYQ_HANDOVER_PLAN](COMFYQ_HANDOVER_PLAN.md): Open WebUI's ComfyQ tool handed over to ComfyQ's own MCP server**
+  (written 2026-12-24, night n° 45: ComfyQ's MCP answers on all four machines,
+  [COMFYQ_MCP_2026-12-24](../research/COMFYQ_MCP_2026-12-24.md)). Its two questions: the name on ComfyQ's queue
+  (*LlmOnLan* or the person's), and when. **S** a step. Client, privacy.md.
 - **[COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md): LOL Vibe's Generate keeps following a job after the app restarts**
   (review 2026-12-24 L4's rest, written 2026-12-24): today the reply freezes on *Waiting* at a restart. **S**. Client.
 - **The farm's half of review 2026-12-24 M1's lockout:** `comfyq.js` `makeGenerate` `busy` counts a job until its
