@@ -52,6 +52,7 @@ registerStrings('comfyq', {
   lostTrack: 'LOL Vibe lost track of the job ({why}): look on ComfyQ’s own page{page}.',
   followEnded: 'LOL Vibe stopped following this job after an hour: it may still wait or run on {machine}; look on ComfyQ’s own page{page}.',
   lostTrackCancelled: 'LOL Vibe lost track of the job ({why}) for a minute, so it asked {machine} to take it out of the queue: write your prompt again to try again.',
+  lostTrackStill: 'LOL Vibe lost track of the job ({why}) for a minute, and {machine} could not be asked to take it out of the queue: it may still run; look on ComfyQ’s own page{page}.',
   kind_t2i: 'Make a picture',
   kind_image_edit: 'Edit a picture',
   kind_i2i: 'Improve a picture',

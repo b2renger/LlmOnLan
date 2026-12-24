@@ -222,7 +222,7 @@ export default (/** @type {any} */ test) => {
     const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } });
     const was = globalThis.fetch;
     /** One booking followed to its end. `polls`: each poll's answer in turn (a number: that failed status), the last repeats. */
-    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere, step = 10_000) {
+    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere, step = 10_000, cancelOk = true) {
       let t = 0; let n = 0;
       /** @type {any[]} */ const kept = []; /** @type {any[]} */ const updates = []; /** @type {string[]} */ const asked = [];
       const app = { registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' },
@@ -234,7 +234,7 @@ export default (/** @type {any} */ test) => {
         if (url.endsWith('/lol/comfyq')) return j({ machines: machinesOne });
         if (url.includes('/lol/comfyq/guide')) return j(krea);
         if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
-        if (url.endsWith('/lol/comfyq/cancel')) return j({ ok: true });
+        if (url.endsWith('/lol/comfyq/cancel')) return cancelOk ? j({ ok: true }) : j({ ok: false, error: 'No such job of yours on this farm.' }, 400);
         if (url.includes('/lol/comfyq/job')) { const a = polls[Math.min(n++, polls.length - 1)]; t += step; return typeof a === 'number' ? j({ error: 'ComfyQ does not know this job (any more).' }, a) : j(a); }
         if (url.includes('/lol/comfyq/output')) return j(null);
         return j({}, 404);
@@ -242,7 +242,7 @@ export default (/** @type {any} */ test) => {
       const answer = /** @type {any} */ (app).comfyq.answer;
       await answer('g', 'hi', caps); await answer('g', '1', caps);
       await answer('g', 'a red bicycle', caps, { draft: { text: 'a red bicycle', parts: [] }, update: async (/** @type {string} */ content, /** @type {any} */ parts) => { updates.push({ content, parts }); } });
-      for (let i = 0; i < 300 && !(updates.length && (updates[updates.length - 1].parts || /Cancelled\.|lost track|Done in|stopped following/.test(updates[updates.length - 1].content))); i++) await new Promise((r) => setTimeout(r, 2));
+      for (let i = 0; i < 300 && !(updates.length && (updates[updates.length - 1].parts || /Cancelled\.|lost track|Done in|stopped following/.test(updates[updates.length - 1].content) || asked.includes('/lol/comfyq/cancel'))); i++) await new Promise((r) => setTimeout(r, 2));
       await new Promise((r) => setTimeout(r, 20));
       return { kept, updates, asked, t };
     }
@@ -257,8 +257,12 @@ export default (/** @type {any} */ test) => {
       assert.match(said.content, /LOL Vibe lost track of the job \(ComfyQ does not know this job \\\(any more\\\)\\\.\) for a minute, so it asked AN\\-ONE to take it out of the queue/);
       assert.equal(lost.asked.filter((p) => p === '/lol/comfyq/cancel').length, 1, 'its job cancelled, once');
       assert.ok(lost.t >= 60_000 && lost.t <= 90_000, `after about a minute of failed answers (${lost.t} ms)`);
-      const gone = await run([{ status: 'scheduled', ahead: 0 }, DONE], false);
+      const gone = await run([{ status: 'scheduled', ahead: 0 }, { status: 'scheduled', ahead: 0 }, DONE], false);
       assert.deepEqual([gone.kept.length, gone.updates.filter((u) => u.parts).length], [0, 0], 'the chat was deleted: its result is not kept, the reply not rewritten');
+      assert.equal(gone.asked.filter((p) => p === '/lol/comfyq/cancel').length, 1, 'and its waiting job is taken out of the queue (left there, the farm refused the person\'s next job)');
+      assert.ok(!gone.asked.includes('/lol/comfyq/output'), 'nothing fetched for a deleted chat');
+      const still = await run([{ status: 'scheduled', ahead: 0 }, { status: 'processing' }, 503], true, 10_000, false);
+      assert.match(still.updates[still.updates.length - 1].content, /for a minute, and AN\\-ONE could not be asked to take it out of the queue: it may still run; look on ComfyQ’s own page \(192/);
       // L4: a job still waiting after an hour: the follow ends and says so, with where to look (L3).
       const hour = await run([{ status: 'scheduled', ahead: 9 }], true, 10 * 60_000);
       assert.match(hour.updates[hour.updates.length - 1].content, /LOL Vibe stopped following this job after an hour: it may still wait or run on AN\\-ONE; look on ComfyQ’s own page \(192\\\.0\\\.2\\\.5:3000, in a browser\)\./);

@@ -148,11 +148,14 @@ export function makeComfyqImages(deps: ImagesDeps) {
         if (b.status !== 200 || !b.json || !b.json.ok || typeof b.json.job !== 'string') return fail(502, `ComfyQ did not take the job: ${why(b)}`);
         const job: string = b.json.job;
         console.log(`[images] ${op}: ComfyQ job ${job} on ${pick.name}, ${pick.model}${req.pictures.length ? `, ${req.pictures.length} picture(s)` : ''}`);   // never the prompt
-        const cancel = () => call(`${farm.self}/lol/comfyq/cancel`, farm.key, { body: { machine: pick.machine, job } });
+        // Whether the cancel was taken, said as it is (review 2026-12-24, the advisor: after a farm restart the relay answers
+        // "No such job of yours" and the job runs on; a slow machine times out): true only for the relay's {ok: true}.
+        const cancel = async () => { const c = await call(`${farm.self}/lol/comfyq/cancel`, farm.key, { body: { machine: pick.machine, job } }); return c.status === 200 && !!(c.json && c.json.ok); };
+        const outOf = (ok: boolean) => (ok ? 'so the job was taken out of ComfyQ\'s queue: try again in a few minutes.' : 'and the job could not be taken out of ComfyQ\'s queue: it may still run there; try again later.');
         const started = now(); let s: any = null; let failedSince: number | null = null;
         const waitMs = deps.waitMs ? deps.waitMs() : WAIT_MS;
         while (true) {
-            if (gone()) { await cancel(); return fail(499, 'Open WebUI stopped waiting: the job was taken out of ComfyQ\'s queue.'); }
+            if (gone()) { const ok = await cancel(); return fail(499, ok ? 'Open WebUI stopped waiting: the job was taken out of ComfyQ\'s queue.' : 'Open WebUI stopped waiting; the job could not be taken out of ComfyQ\'s queue: it may still run there.'); }
             const r = await call(`${farm.self}/lol/comfyq/job?${q({ machine: pick.machine, job })}`, farm.key);
             if (r.status === 200 && r.json && r.json.status) {
                 failedSince = null; s = r.json;
@@ -160,13 +163,13 @@ export function makeComfyqImages(deps: ImagesDeps) {
             } else {
                 if (failedSince == null) failedSince = now();
                 if (now() - failedSince >= FAIL_MS) {
-                    await cancel();
-                    return fail(502, `${stateLine({ error: why(r) }, now())} It did not answer for ${Math.round(FAIL_MS / 1000)} s, so the job was taken out of ComfyQ's queue: try again in a few minutes.`);
+                    const ok = await cancel();
+                    return fail(502, `${stateLine({ error: why(r) }, now())} It did not answer for ${Math.round(FAIL_MS / 1000)} s, ${outOf(ok)}`);
                 }
             }
             if (now() - started >= waitMs) {
-                await cancel();
-                return fail(504, `${stateLine(s, now())} ComfyQ did not finish within ${Math.floor(waitMs / 60000)} minutes, so the job was taken out of its queue: try again in a few minutes.`);
+                const ok = await cancel();
+                return fail(504, `${stateLine(s, now())} ComfyQ did not finish within ${Math.floor(waitMs / 60000)} minutes, ${ok ? 'so the job was taken out of its queue: try again in a few minutes.' : 'and the job could not be taken out of its queue: it may still run there; try again later.'}`);
             }
             await sleep(POLL_MS);
         }

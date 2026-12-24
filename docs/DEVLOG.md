@@ -45,6 +45,11 @@ commit so the history records that a feature was tested + documented before it w
   HUMAN_TESTS T13 step 1 says so. **Both Open WebUI checks** on the fixed build with the released 0.14.3:
   `owui_image_edit_check.js` PASSED (02:30) and `owui_comfyq_check.js` PASSED (02:40, its four points, a stand-in
   model and farm).
+- **The advisor's second read (02:44), two gaps in tonight's own fixes closed:** M1's words said the job was taken out
+  of the queue whatever the farm answered its cancel (after a farm restart it is not): each path now says which; and L1
+  left a deleted chat's job queued (the farm then refused the person's next booking): it is cancelled at the next
+  poll. Tests failing before; `test:chat` 2,128/0, lint clean; k44 1/0. ComfyQ `349903d` is on its public `main`, so
+  the regenerated catalog's test can be run by anyone.
 - **Filed** (plans, section 1): M4 (one computer can make the farm refuse every chat for five minutes) and a follow kept
   across a restart; Q1 (empty *New chat* rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

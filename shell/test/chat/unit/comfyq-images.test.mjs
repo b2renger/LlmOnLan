@@ -28,7 +28,7 @@ const T2I_GUIDE = { title: 'Krea', inputs: [{ key: 'text', type: 'textarea', req
 
 /** A stand-in farm relay: `job` answers each poll in turn (the last one repeats); a number there is a failed answer with
  * that status (the farm's 404 when ComfyQ did not answer in time). `editGuide`: the edit model's guide. */
-function relay(/** @type {any[]} */ asked, /** @type {any[]} */ job, /** @type {any} */ editGuide = EDIT_GUIDE) {
+function relay(/** @type {any[]} */ asked, /** @type {any[]} */ job, /** @type {any} */ editGuide = EDIT_GUIDE, cancelOk = true) {
   let polls = 0;
   return async (/** @type {string} */ url, /** @type {any} */ init = {}) => {
     const u = new URL(url);
@@ -41,7 +41,7 @@ function relay(/** @type {any[]} */ asked, /** @type {any[]} */ job, /** @type {
     if (u.pathname === '/lol/comfyq/book') return j(200, { ok: true, job: 'job-7' });
     if (u.pathname === '/lol/comfyq/job') { const a = job[Math.min(polls++, job.length - 1)]; return typeof a === 'number' ? j(a, { error: 'ComfyQ does not know this job (any more).' }) : j(200, a); }
     if (u.pathname === '/lol/comfyq/output') return { status: 200, arrayBuffer: async () => OUT.buffer.slice(OUT.byteOffset, OUT.byteOffset + OUT.length) };
-    if (u.pathname === '/lol/comfyq/cancel') return j(200, { ok: true });
+    if (u.pathname === '/lol/comfyq/cancel') return cancelOk ? j(200, { ok: true }) : j(400, { ok: false, error: 'No such job of yours on this farm.' });
     return j(404, { error: 'no route' });
   };
 }
@@ -142,6 +142,16 @@ export default async (test) => {
     assert.match(lost.json.error.message, /^The farm lost track of the job \(ComfyQ does not know this job \(any more\)\.\)\. It did not answer for 60 s, so the job was taken out of ComfyQ's queue: try again in a few minutes\.$/);
     assert.deepEqual(asked.filter((x) => x.path === '/lol/comfyq/cancel').map((x) => x.body), [{ machine: 'm:3000', job: 'job-7' }], 'our job cancelled, once');
     assert.ok(t >= I.FAIL_MS && t < I.FAIL_MS + 10_000, `given up after about a minute of failed answers (${t} ms)`);
+    // A cancel the farm refused (after a restart it no longer knows the job; a slow machine times out) is said as such.
+    t = 0;
+    const still = await I.makeComfyqImages({ farm: FARM, fetch: relay([], [{ status: 'processing' }, 404], EDIT_GUIDE, false), sleep: async () => { t += 2000; }, now: () => t }).handle('edits', m.body, m.type);
+    assert.match(still.json.error.message, /It did not answer for 60 s, and the job could not be taken out of ComfyQ's queue: it may still run there; try again later\.$/);
+    let gone = false; t = 0;
+    const left = await I.makeComfyqImages({ farm: FARM, fetch: relay([], [{ status: 'scheduled', ahead: 1 }], EDIT_GUIDE, false), sleep: async () => { gone = true; }, now: () => t }).handle('edits', m.body, m.type, () => gone);
+    assert.deepEqual([left.status, left.json.error.message], [499, 'Open WebUI stopped waiting; the job could not be taken out of ComfyQ\'s queue: it may still run there.']);
+    t = 0;
+    const slow = await I.makeComfyqImages({ farm: FARM, fetch: relay([], [{ status: 'scheduled', ahead: 3 }], EDIT_GUIDE, false), sleep: async () => { t += 60_000; }, now: () => t }).handle('edits', m.body, m.type);
+    assert.match(slow.json.error.message, /ComfyQ did not finish within 4 minutes, and the job could not be taken out of its queue: it may still run there; try again later\.$/);
   });
 
   test('comfyq images: what the model needs is checked before a picture leaves this computer (review 2026-12-24 M3)', async () => {

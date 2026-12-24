@@ -183,6 +183,22 @@ with a prompt guide), 25 without one, from ComfyQ 349903d"*). *Fixed the same ni
 BLIP-3D in place of Bernini-R, which got one; *FLUX.2 Klein* matches 7, UltraTex being new; Ideogram 4 asked by id, as
 *"ideogram 4"* also names 4.6); `test:chat` 2,128 passed, 0 failed, **0 skipped**. computer.md's counts with it.
 
+## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
+
+- **M1's words were not always true:** the endpoint said *"the job was taken out of ComfyQ's queue"* whatever the farm
+  answered its cancel. After a farm restart the relay answers *"No such job of yours on this farm"* (proof A3), and a
+  slow machine can time out the relay's 45 s RPC: the job runs on. Each of the three paths (Open WebUI gone, the wait
+  over, a minute of failed answers) now reads the cancel's answer and says *"could not be taken out … it may still run
+  there"* when it was not taken; LOL Vibe's `lostTrackStill` the same. Tests: the relay's cancel answering 400 on each
+  path, failing before.
+  **The client cannot close the lockout alone:** when the cancel is refused by a farm that still knows the job (the
+  machine timed out), the farm's `busy` keeps counting it for up to an hour. That half is the farm's, filed beside M4.
+- **L1 left a deleted chat's job queued:** the follow went on polling, the job kept its place, and the farm's one job
+  per address then refused the person's next booking from another chat, whose *cancel* answers *"No job of this
+  chat"*. Now a chat found deleted at a poll has its waiting or running job cancelled, and nothing is fetched or kept.
+  Test: failing before.
+- `test:chat` 2,128/0, lint clean (rule 5 caught a `t()` with a computed key on the way); k44 1/0.
+
 ## Questions (not findings)
 
 - **Q1 · empty *New chat* rows stay in LOL Vibe's list.** `controller.mjs` `newThread` writes the chat at once (*"the

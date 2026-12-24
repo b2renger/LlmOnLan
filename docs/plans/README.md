@@ -72,6 +72,10 @@ file stays the whole list.
      length whole, across every address, until Node's own `requestTimeout` (300 s) ends the connection; eight idle
      uploads of 128 MB fill `MAX_BUFFERED`. A per-address share of the ceiling and a deadline for reading a body, with
      the review's `p5-gate.cjs` as its test. **S–M**. Farm.
+   - **The farm's half of M1's lockout:** `comfyq.js` `makeGenerate` `busy` counts a job until its state says it
+     ended or an hour passed; a client whose cancel the farm could not pass on (the machine timed out) is refused its
+     next booking for that hour. Whether a refused cancel should free the address (the one-job rule bends for that
+     job) is a design call: **S**. Farm. Ask the owner if unsure.
    - **L4's rest, a followed job's reply stops moving after a restart of the app** (the follow is in memory): whether
      a follow should survive a restart is a plan (a feature). The hour's line, L3 and L5 were fixed the same night.
      **S–M**. Client.

@@ -217,9 +217,11 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
         if (r.status !== 200 || !r.json || !r.json.status) {
           if (failedSince == null) failedSince = now();
           if (now() - failedSince >= FAIL_MS) {
-            await postComfyq(`${self}/lol/comfyq/cancel`, { machine: g.key, job }, key);
+            const c = await postComfyq(`${self}/lol/comfyq/cancel`, { machine: g.key, job }, key);
             const why = String((r.json && r.json.error) || r.error || `HTTP ${r.status}`).slice(0, 120);
-            await update(`${head}\n\n${t('comfyq.lostTrackCancelled', { why: escapeMd(why), machine: escapeMd(g.machine) })}`, null);
+            const taken = c.status === 200 && !!(c.json && c.json.ok);
+            const vars = { why: escapeMd(why), machine: escapeMd(g.machine), page };
+            await update(`${head}\n\n${taken ? t('comfyq.lostTrackCancelled', vars) : t('comfyq.lostTrackStill', vars)}`, null);
             return;
           }
           await sleep(followMs);
@@ -227,8 +229,11 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
         }
         failedSince = null;
         const s = r.json;
+        if (!(await chatThere())) {
+          if (s.status === 'scheduled' || s.status === 'processing') await postComfyq(`${self}/lol/comfyq/cancel`, { machine: g.key, job }, key);
+          return;
+        }
         if (s && s.status === 'completed') {
-          if (!(await chatThere())) return;
           /** @type {any[]} */ const parts = []; /** @type {string[]} */ const notes = [];
           for (const o of (Array.isArray(s.outputs) ? s.outputs : []).slice(0, 4)) {
             if (!['image', 'video', 'audio'].includes(o.kind)) { notes.push(t('comfyq.resultOther', { kind: escapeMd(o.kind), page })); continue; }

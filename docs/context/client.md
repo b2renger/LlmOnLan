@@ -64,8 +64,9 @@
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
   the reply follows it (the place in the queue, counted even when ComfyQ's start time has passed, the progress, the
-  result kept as the reply's parts, not kept when the chat was deleted meanwhile); a minute of failed answers about the
-  job ends the follow and cancels it, saying so, since the farm lets one job wait or run per address (review
+  result kept as the reply's parts; a chat deleted while its job waits has the job cancelled at the next poll and nothing
+  kept); a minute of failed answers about the job ends the follow and cancels it, saying whether the farm took the
+  cancel, since the farm lets one job wait or run per address (review
   2026-12-24 M2); the follow is in memory, an hour at most (a `ponytail:`), and says so when the hour is up (L4); a
   sentence that sends a person to ComfyQ's own page names its address as text (`pageOf`, L3); "list", "cancel".
   A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
@@ -99,7 +100,8 @@
     done in 280 s is cancelled; on 0.14.3 and later, which set no limit, the answer follows ComfyQ's queue for up to 30
     minutes (the owner, 2026-12-23 15:20). A job whose request Open WebUI dropped is cancelled, and so is one the farm
     could not answer about for a minute (`FAIL_MS`, review 2026-12-24 M1: one failed answer had left it running, and the
-    farm's one job per address refused the next). It is only ever our own job. What the model needs is checked before
+    farm's one job per address refused the next); each answer says whether the farm took the cancel (after a farm
+    restart it no longer knows the job). It is only ever our own job. What the model needs is checked before
     a picture is sent (M3). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
   - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
   - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field
