@@ -26,8 +26,9 @@ const OUT = Buffer.from([137, 80, 78, 71, 9, 9]);
 const EDIT_GUIDE = { title: 'Flux edit', inputs: [{ key: 'prompt', type: 'textarea', required: true }, { key: 'image', type: 'image', required: true }, { key: 'seed', type: 'number', required: true, default: 1 }] };
 const T2I_GUIDE = { title: 'Krea', inputs: [{ key: 'text', type: 'textarea', required: true }] };
 
-/** A stand-in farm relay: `job` answers each poll in turn (the last one repeats). */
-function relay(/** @type {any[]} */ asked, /** @type {any[]} */ job) {
+/** A stand-in farm relay: `job` answers each poll in turn (the last one repeats); a number there is a failed answer with
+ * that status (the farm's 404 when ComfyQ did not answer in time). `editGuide`: the edit model's guide. */
+function relay(/** @type {any[]} */ asked, /** @type {any[]} */ job, /** @type {any} */ editGuide = EDIT_GUIDE) {
   let polls = 0;
   return async (/** @type {string} */ url, /** @type {any} */ init = {}) => {
     const u = new URL(url);
@@ -35,10 +36,10 @@ function relay(/** @type {any[]} */ asked, /** @type {any[]} */ job) {
     asked.push({ path: u.pathname, q: Object.fromEntries(u.searchParams), auth: init.headers && init.headers.authorization, type: init.headers && init.headers['content-type'], body: init.body == null ? null : raw ? Buffer.from(init.body) : JSON.parse(init.body) });
     const j = (/** @type {number} */ status, /** @type {any} */ o) => ({ status, json: async () => o });
     if (u.pathname === '/lol/comfyq') return j(200, { machines: [{ key: 'm:3000', name: 'AN-A6000', models: [{ id: 'flux_edit', kind: 'image-edit', title: 'Flux edit', seconds: 20 }, { id: 'krea', kind: 't2i', title: 'Krea', seconds: 10 }, { id: 'clip', kind: 'i2v' }] }] });
-    if (u.pathname === '/lol/comfyq/guide') return j(200, u.searchParams.get('model') === 'krea' ? T2I_GUIDE : EDIT_GUIDE);
+    if (u.pathname === '/lol/comfyq/guide') return j(200, u.searchParams.get('model') === 'krea' ? T2I_GUIDE : editGuide);
     if (u.pathname === '/lol/comfyq/upload') return j(200, { ok: true, file: 'lol/up-1.png' });
     if (u.pathname === '/lol/comfyq/book') return j(200, { ok: true, job: 'job-7' });
-    if (u.pathname === '/lol/comfyq/job') return j(200, job[Math.min(polls++, job.length - 1)]);
+    if (u.pathname === '/lol/comfyq/job') { const a = job[Math.min(polls++, job.length - 1)]; return typeof a === 'number' ? j(a, { error: 'ComfyQ does not know this job (any more).' }) : j(200, a); }
     if (u.pathname === '/lol/comfyq/output') return { status: 200, arrayBuffer: async () => OUT.buffer.slice(OUT.byteOffset, OUT.byteOffset + OUT.length) };
     if (u.pathname === '/lol/comfyq/cancel') return j(200, { ok: true });
     return j(404, { error: 'no route' });
@@ -126,6 +127,30 @@ export default async (test) => {
     assert.equal((await I.makeComfyqImages({ farm: FARM, fetch: off }).handle('edits', m.body, m.type)).json.error.message, 'This farm\'s ComfyQ is off.');
     const noEdit = async (/** @type {string} */ url) => ({ status: 200, json: async () => (new URL(url).pathname === '/lol/comfyq' ? { machines: [{ key: 'k:1', models: [{ id: 'krea', kind: 't2i' }] }] } : {}) });
     assert.deepEqual(Object.values(await I.makeComfyqImages({ farm: FARM, fetch: noEdit }).handle('edits', m.body, m.type)), [503, { error: { message: 'No ComfyQ machine on this network edits pictures right now.', type: 'comfyq' } }]);
+  });
+
+  test('comfyq images: failed answers about our job are waited through; a minute of them gives it up and cancels it (review 2026-12-24 M1)', async () => {
+    // One failed poll ended the request and left our job running uncancelled: its picture lost, and the farm's one job per
+    // address refused this computer's next job for up to an hour.
+    const m = await multipart({ prompt: 'x' }, [{ bytes: PNG, type: 'image/png', name: 'a.png' }]);
+    /** @type {any[]} */ let asked = []; let t = 0;
+    const blip = await I.makeComfyqImages({ farm: FARM, fetch: relay(asked, [{ status: 'processing' }, 404, 503, DONE]), sleep: async () => { t += 2000; }, now: () => t }).handle('edits', m.body, m.type);
+    assert.deepEqual([blip.status, asked.filter((x) => x.path === '/lol/comfyq/cancel').length], [200, 0], 'two failed answers, then done: the picture comes back');
+    asked = []; t = 0;
+    const lost = await I.makeComfyqImages({ farm: FARM, fetch: relay(asked, [{ status: 'processing' }, 404]), sleep: async () => { t += 2000; }, now: () => t }).handle('edits', m.body, m.type);
+    assert.equal(lost.status, 502);
+    assert.match(lost.json.error.message, /^The farm lost track of the job \(ComfyQ does not know this job \(any more\)\.\)\. It did not answer for 60 s, so the job was taken out of ComfyQ's queue: try again in a few minutes\.$/);
+    assert.deepEqual(asked.filter((x) => x.path === '/lol/comfyq/cancel').map((x) => x.body), [{ machine: 'm:3000', job: 'job-7' }], 'our job cancelled, once');
+    assert.ok(t >= I.FAIL_MS && t < I.FAIL_MS + 10_000, `given up after about a minute of failed answers (${t} ms)`);
+  });
+
+  test('comfyq images: what the model needs is checked before a picture leaves this computer (review 2026-12-24 M3)', async () => {
+    const two = { title: 'Two refs', inputs: [{ key: 'prompt', type: 'textarea', required: true }, { key: 'a', type: 'image', required: true }, { key: 'b', type: 'image', required: true }] };
+    const m = await multipart({ prompt: 'x' }, [{ bytes: PNG, type: 'image/png', name: 'a.png' }]);
+    /** @type {any[]} */ const asked = [];
+    const r = await I.makeComfyqImages({ farm: FARM, fetch: relay(asked, [DONE], two), sleep: async () => {} }).handle('edits', m.body, m.type);
+    assert.deepEqual([r.status, r.json.error.message], [400, 'Flux edit on AN-A6000: This model needs 2 picture(s); 1 came.']);
+    assert.deepEqual(asked.filter((x) => ['/lol/comfyq/upload', '/lol/comfyq/book'].includes(x.path)), [], 'no picture sent, nothing booked');
   });
 
   test('comfyq images: the listener\'s route under /images/v1 (bearer, the two models, the request handed on, a dropped request seen)', async () => {

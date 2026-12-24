@@ -27,6 +27,10 @@ export const PICTURE_MODEL = 'comfyq-picture';
 const WAIT_MS = 280_000;            // under 0.14.0's 300 s
 const QUEUE_WAIT_MS = 30 * 60_000;  // 0.14.3 and later: no limit of their own
 const POLL_MS = 2000;
+// Failed answers about our job, in a row, for this long: it is given up AND cancelled (review 2026-12-24 M1). One failed
+// answer is common (the farm asks the ComfyQ machine with a 4 s timeout; a Wi-Fi blip; a farm restart), and the farm
+// lets one job wait or run per address: a job left behind uncancelled refused this computer's next for up to an hour.
+export const FAIL_MS = 60_000;
 const MAX_PICTURES = 4;
 const PICTURE_MAX = 30 * 1048576;   // the farm's relay takes 30 MB a picture
 const KINDS = { edits: 'image-edit', generations: 't2i' } as const;
@@ -128,6 +132,10 @@ export function makeComfyqImages(deps: ImagesDeps) {
         if (!pick) return fail(503, `No ComfyQ machine on this network ${op === 'edits' ? 'edits pictures' : 'makes pictures from text'} right now.`);
         const g = await call(`${farm.self}/lol/comfyq/guide?${q({ machine: pick.machine, model: pick.model })}`, null);
         if (g.status !== 200 || !g.json || g.json.error) return fail(502, `ComfyQ's ${cut(pick.title, 80)} did not give its guide (${why(g)}).`);
+        // What the model needs, checked BEFORE a picture leaves this computer (review 2026-12-24 M3): a picture sent for a
+        // job then refused stayed on that machine for nothing. Placeholder names stand for the files ComfyQ will give.
+        const dry = paramsFor({ ...g.json, machineKey: pick.machine }, req.prompt, null, () => 0, op === 'edits' ? req.pictures.map((_, i) => `picture-${i}`) : null);
+        if (dry.error) return fail(400, `${cut(pick.title, 80)} on ${cut(pick.name, 60)}: ${dry.error}`);
         const files: string[] = [];
         for (const p of req.pictures) {
             const up = await call(`${farm.self}/lol/comfyq/upload?${q({ machine: pick.machine })}`, farm.key, { body: p.bytes, mime: p.mime });
@@ -141,13 +149,21 @@ export function makeComfyqImages(deps: ImagesDeps) {
         const job: string = b.json.job;
         console.log(`[images] ${op}: ComfyQ job ${job} on ${pick.name}, ${pick.model}${req.pictures.length ? `, ${req.pictures.length} picture(s)` : ''}`);   // never the prompt
         const cancel = () => call(`${farm.self}/lol/comfyq/cancel`, farm.key, { body: { machine: pick.machine, job } });
-        const started = now(); let s: any = null;
+        const started = now(); let s: any = null; let failedSince: number | null = null;
         const waitMs = deps.waitMs ? deps.waitMs() : WAIT_MS;
         while (true) {
             if (gone()) { await cancel(); return fail(499, 'Open WebUI stopped waiting: the job was taken out of ComfyQ\'s queue.'); }
             const r = await call(`${farm.self}/lol/comfyq/job?${q({ machine: pick.machine, job })}`, farm.key);
-            s = r.status === 200 ? r.json : { error: why(r) };
-            if (!s || !s.status || ['completed', 'failed', 'cancelled', 'unknown'].includes(s.status)) break;
+            if (r.status === 200 && r.json && r.json.status) {
+                failedSince = null; s = r.json;
+                if (['completed', 'failed', 'cancelled', 'unknown'].includes(s.status)) break;
+            } else {
+                if (failedSince == null) failedSince = now();
+                if (now() - failedSince >= FAIL_MS) {
+                    await cancel();
+                    return fail(502, `${stateLine({ error: why(r) }, now())} It did not answer for ${Math.round(FAIL_MS / 1000)} s, so the job was taken out of ComfyQ's queue: try again in a few minutes.`);
+                }
+            }
             if (now() - started >= waitMs) {
                 await cancel();
                 return fail(504, `${stateLine(s, now())} ComfyQ did not finish within ${Math.floor(waitMs / 60000)} minutes, so the job was taken out of its queue: try again in a few minutes.`);
