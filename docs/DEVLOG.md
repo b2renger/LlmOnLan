@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–03:05) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 10 low; all fixed but two filed parts**
+## 2026-12-24 (02:00–03:52) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 10 low; all fixed but two filed parts**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -75,6 +75,19 @@ commit so the history records that a feature was tested + documented before it w
   wording in its `resources/farm`, no config, venv or runtime file); HUMAN_TESTS T16 and T14 part F name them.
 - **L11 (03:20–03:20):** Preferences' Twinmotion text now says a picture of its view goes to the model too, as privacy.md
   and Unreal's text say; `unit.js` 42, `h0` 3/3.
+- **The whole client harness on the final code** (03:21–03:40): **446 passed, 0 failed**.
+- **The class rehearsal** (03:42–03:51, 2 clients, 3 minutes), twice, so a version is compared with itself:
+  - on the released **0.14.3** (`docs/spike/results/rehearsal-2026-12-240246-2c.json`): 0 farm moves, no *keeps
+    exiting*, ready **46.3 and 32.0 s** (the first restarted once after its first start, by design), first chats 34.9 and
+    33.0 s, `sealHeard` empty, CORS refusing another origin;
+  - on **0.14.0** (`rehearsal-2026-12-240251-2c.json`): the same, ready **35.6 and 21.1 s**, first chats 23.1 and 21.6 s:
+    n° 44's (32.6 and 20.0 s, 0.14.0) within a run's spread, so tonight's code is not slower;
+  - the difference is Open WebUI's own first start on a fresh data folder, two at once: *starting → ready* 29 s on 0.14.3
+    against 17.4 s on 0.14.0. A fresh install of v0.2.31 gets 0.14.3. (The release check's farm-move start went the other
+    way: 18 s on 0.14.3, 47.6 s on 0.14.0.)
+- **Left running, not the session's:** the Farm app's own Ollama (`farm-runtime\ollama`, 127.0.0.1:11434), started
+  2026-12-21 04:28:30 with its parent gone (night n° 41's outage); untouched. Nothing of the session's is left; the live
+  farm as at 02:01 (0.0.70, Basalt with Qwen4, 1 client, 0 of 48 seats), the card at 56.2 GB (56.1 at the start).
 - **Filed** (plans, section 4): [COMFYQ_FOLLOW_PLAN](plans/COMFYQ_FOLLOW_PLAN.md) (a follow kept across a restart, written), the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

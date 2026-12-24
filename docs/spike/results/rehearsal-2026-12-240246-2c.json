@@ -1,0 +1,176 @@
+{
+ "at": "2026-12-24T02:46:26.138Z",
+ "clients": 2,
+ "minutes": 3,
+ "outage": {
+  "silentS": 20,
+  "everyS": 60
+ },
+ "blipS": null,
+ "farm": "two scratch farms",
+ "seats": "all on 127.0.0.1",
+ "slowStart": null,
+ "bursts": null,
+ "firstStartRecords": [
+  {
+   "ready": true,
+   "marker": false
+  },
+  {
+   "ready": true,
+   "marker": false
+  }
+ ],
+ "owui": "0.14.3",
+ "build": "this checkout",
+ "sealHeard": [],
+ "connections": {
+  "client0": [
+   "127.0.0.1"
+  ],
+  "client1": [
+   "127.0.0.1"
+  ]
+ },
+ "memory": [
+  {
+   "atS": 89,
+   "perClientMiB": [
+    52,
+    52
+   ],
+   "totalMiB": 104,
+   "freeMiB": 35839
+  },
+  {
+   "atS": 119,
+   "perClientMiB": [
+    699,
+    699
+   ],
+   "totalMiB": 1398,
+   "freeMiB": 34804
+  },
+  {
+   "atS": 149,
+   "perClientMiB": [
+    753,
+    752
+   ],
+   "totalMiB": 1505,
+   "freeMiB": 34620
+  },
+  {
+   "atS": 179,
+   "perClientMiB": [
+    754,
+    753
+   ],
+   "totalMiB": 1507,
+   "freeMiB": 34630
+  },
+  {
+   "atS": 209,
+   "perClientMiB": [
+    753,
+    752
+   ],
+   "totalMiB": 1505,
+   "freeMiB": 34642
+  },
+  {
+   "atS": 239,
+   "perClientMiB": [
+    753,
+    752
+   ],
+   "totalMiB": 1505,
+   "freeMiB": 34634
+  },
+  {
+   "atS": 269,
+   "perClientMiB": [
+    752,
+    753
+   ],
+   "totalMiB": 1505,
+   "freeMiB": 34598
+  },
+  {
+   "atS": 270,
+   "perClientMiB": [
+    752,
+    753
+   ],
+   "totalMiB": 1505,
+   "freeMiB": 34584
+  }
+ ],
+ "perClient": [
+  {
+   "client": 0,
+   "farmMoves": 0,
+   "farms": [
+    "5.0s Rehearsal farm A (lossy)"
+   ],
+   "states": [
+    "4.7s starting",
+    "33.9s ready",
+    "33.9s restarting",
+    "34.0s starting",
+    "46.3s ready",
+    "185.7s stopped"
+   ],
+   "keepsExiting": false,
+   "repairable": false,
+   "readyS": 46.343,
+   "starts": 2,
+   "chatError": null,
+   "launchedS": 86.633,
+   "firstChatS": 34.924,
+   "chatFarm": "Rehearsal farm A (lossy)",
+   "aimedAtS": null,
+   "owuiSignIn": {
+    "url": "http://127.0.0.1:20219",
+    "model": null,
+    "models": null,
+    "cors": {
+     "foreignRefused": true,
+     "ownAllowed": true
+    },
+    "error": null
+   }
+  },
+  {
+   "client": 1,
+   "farmMoves": 0,
+   "farms": [
+    "3.2s Rehearsal farm B"
+   ],
+   "states": [
+    "3.2s starting",
+    "32.0s ready",
+    "183.7s stopped"
+   ],
+   "keepsExiting": false,
+   "repairable": false,
+   "readyS": 32.048,
+   "starts": 1,
+   "chatError": null,
+   "launchedS": 88.574,
+   "firstChatS": 32.983,
+   "chatFarm": "Rehearsal farm B",
+   "aimedAtS": null,
+   "owuiSignIn": {
+    "url": "http://127.0.0.1:31603",
+    "model": null,
+    "models": null,
+    "cors": {
+     "foreignRefused": true,
+     "ownAllowed": true
+    },
+    "error": null
+   }
+  }
+ ]
+}
