@@ -66,7 +66,8 @@
   the reply follows it (the place in the queue, counted even when ComfyQ's start time has passed, the progress, the
   result kept as the reply's parts, not kept when the chat was deleted meanwhile); a minute of failed answers about the
   job ends the follow and cancels it, saying so, since the farm lets one job wait or run per address (review
-  2026-12-24 M2); the follow is in memory, an hour at most (a `ponytail:`); "list", "cancel".
+  2026-12-24 M2); the follow is in memory, an hour at most (a `ponytail:`), and says so when the hour is up (L4); a
+  sentence that sends a person to ComfyQ's own page names its address as text (`pageOf`, L3); "list", "cancel".
   A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
   `media-src 'self' data:` allows (missing until 2026-12-23: the player was refused; harness k44 step 5b).
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
@@ -80,7 +81,9 @@
   runs that ended with this wording, 1 of 2 with a softer one; 3 runs of 7 never ended, before and after the change);
   a sound goes as the tool's result. A
   machine may be given by its name and a model by a shortened id when only one open model holds its letters in order
-  (`machineKey`, `modelId`: Qwen4 wrote `AN-4090-2` and `video_fasth3_i2v`, and every call was refused, 2026-12-23); a
+  (`machineKey`, `modelId`: Qwen4 wrote `AN-4090-2` and `video_fasth3_i2v`, and every call was refused, 2026-12-23), and a
+  booking made from an id matched so says it first (review 2026-12-24 L5: a closed model's id quoted from the Computer
+  tool's catalog booked the open one holding its letters); a
   job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends
   with the exact `machine` and `model` to give `generate`; the Computer tool's `comfyq_models` says it is ComfyQ's whole
   catalog for prompts written by hand, not what is open (with both tools on, Qwen4 answered *what can ComfyQ make?* from

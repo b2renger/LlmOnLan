@@ -56,6 +56,13 @@ export function escapeMd(s) {
     .replace(/[\\`*_{}[\]()#+\-.!|<>~]/g, (c) => `\\${c}`).trim();
 }
 
+/** PURE: where a person opens a ComfyQ machine's own page, said as text after "ComfyQ's own page" (review 2026-12-24 L3:
+ * six sentences sent a person there without saying where): its address, escaped, never a link (a machine's words never
+ * become one), or nothing when the key is not an address and a port. */
+export function pageOf(key) {
+  return typeof key === 'string' && /^[\w.-]+:\d{1,5}$/.test(key) ? ` (${escapeMd(key)}, in a browser)` : '';
+}
+
 /** PURE: the farm's own server (its /lol/self port) for these caps, or null. */
 export function selfUrlOf(caps) {
   const c = /** @type {any} */ (caps) || {};
@@ -121,11 +128,11 @@ export function guideMarkdown(g) {
     lines.push('', t('comfyq.give'));
     give.forEach((i, k) => lines.push(`${k + 1}. ${escapeMd(i.label)}: ${typeName(i.type)}, ${i.required ? t('comfyq.required') : t('comfyq.optional')}`));
     const missing = [...new Set(give.filter((i) => i.required && !CAN_GIVE.has(i.type)).map((i) => typeName(i.type)))];
-    lines.push('', missing.length ? t('comfyq.cannotGive', { what: missing.join(', ') }) : t('comfyq.canGive'));
+    lines.push('', missing.length ? t('comfyq.cannotGive', { what: missing.join(', '), page: pageOf(g.key) }) : t('comfyq.canGive'));
   }
   const settings = inputs.filter((i) => i && !give.includes(i) && i.default != null);
   if (settings.length) {
-    lines.push('', t('comfyq.settings'));
+    lines.push('', t('comfyq.settings', { page: pageOf(g.key) }));
     lines.push(settings.map((i) => `${escapeMd(i.label)}: ${escapeMd(String(i.default).slice(0, 60))}`).join(' · '));
   }
   lines.push('', `_${t('comfyq.nextStep', { machine: escapeMd(g.machine) })}_`);
@@ -143,7 +150,7 @@ export function guideMarkdown(g) {
 export function planFor(g, text, pictures, random = Math.random) {
   const inputs = Array.isArray(g.inputs) ? g.inputs : [];
   const missing = [...new Set(inputs.filter((i) => i.required && !isSetting(i) && !CAN_GIVE.has(i.type)).map((i) => typeName(i.type)))];
-  if (missing.length) return { prompt: null, pictures: [], settings: {}, error: t('comfyq.cannotGive', { what: missing.join(', ') }) };
+  if (missing.length) return { prompt: null, pictures: [], settings: {}, error: t('comfyq.cannotGive', { what: missing.join(', '), page: pageOf(g.key) }) };
   /** @type {Record<string, any>} */ const settings = {};
   for (const i of inputs.filter((x) => x.required && isSetting(x))) settings[i.key] = isSeed(i) ? Math.floor(random() * 4294967295) : i.default;
   const texts = inputs.filter((i) => i.type === 'textarea' || i.type === 'text');
@@ -157,9 +164,9 @@ export function planFor(g, text, pictures, random = Math.random) {
   return { prompt: p ? { key: p.key, text: String(text || '').trim() } : null, pictures: ordered.slice(0, pictures).map((i, k) => ({ key: i.key, index: k })), settings, error: null };
 }
 
-/** PURE: the state of a followed job, as the reply's text. `head` names the job. */
-export function stateText(head, s, now = Date.now()) {
-  if (!s || (s.error && !s.status)) return `${head}\n\n${t('comfyq.lostTrack', { why: escapeMd((s && s.error) || 'no answer') })}`;
+/** PURE: the state of a followed job, as the reply's text. `head` names the job; `page`, pageOf its machine. */
+export function stateText(head, s, now = Date.now(), page = '') {
+  if (!s || (s.error && !s.status)) return `${head}\n\n${t('comfyq.lostTrack', { why: escapeMd((s && s.error) || 'no answer'), page })}`;
   if (s.status === 'scheduled') {
     const at = Number.isFinite(s.startsAt) && s.startsAt > now ? new Date(s.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
     // Jobs ahead are said whether or not ComfyQ's start time is still to come (review 2026-12-24 M5: a passed or unknown
@@ -201,7 +208,7 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
   async function follow(/** @type {string} */ threadId, /** @type {any} */ caps, /** @type {any} */ g, /** @type {string} */ job, /** @type {string} */ head, /** @type {any} */ update) {
     const self = selfUrlOf(caps); const key = caps.apiKey || null;
     const q = `machine=${encodeURIComponent(g.key)}&job=${encodeURIComponent(job)}`;
-    let last = ''; const started = now(); /** @type {number|null} */ let failedSince = null;
+    let last = ''; const started = now(); /** @type {number|null} */ let failedSince = null; const page = pageOf(g.key);
     // The chat may be deleted while its job waits (review 2026-12-24 L1): its result is then not kept.
     const chatThere = async () => !app.repo || typeof app.repo.getThread !== 'function' || !!(await app.repo.getThread(threadId));
     try {
@@ -224,12 +231,12 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
           if (!(await chatThere())) return;
           /** @type {any[]} */ const parts = []; /** @type {string[]} */ const notes = [];
           for (const o of (Array.isArray(s.outputs) ? s.outputs : []).slice(0, 4)) {
-            if (!['image', 'video', 'audio'].includes(o.kind)) { notes.push(t('comfyq.resultOther', { kind: escapeMd(o.kind) })); continue; }
+            if (!['image', 'video', 'audio'].includes(o.kind)) { notes.push(t('comfyq.resultOther', { kind: escapeMd(o.kind), page })); continue; }
             // LOL Vibe keeps a result with the chat, in its data folder, and shows it from there: one over 50 MB stays on ComfyQ.
-            if (Number.isFinite(o.bytes) && o.bytes > RESULT_MAX) { notes.push(t('comfyq.resultBig', { mb: RESULT_MAX / 1048576, machine: escapeMd(g.machine) })); continue; }
+            if (Number.isFinite(o.bytes) && o.bytes > RESULT_MAX) { notes.push(t('comfyq.resultBig', { mb: RESULT_MAX / 1048576, machine: escapeMd(g.machine), page })); continue; }
             const blob = await getComfyqBlob(`${self}/lol/comfyq/output?${q}&file=${encodeURIComponent(o.file)}`, key);
-            if (blob && blob.size > RESULT_MAX) { notes.push(t('comfyq.resultBig', { mb: RESULT_MAX / 1048576, machine: escapeMd(g.machine) })); continue; }
-            if (!blob || !app.repo || typeof app.repo.putAttachment !== 'function') { notes.push(t('comfyq.resultLost', { machine: escapeMd(g.machine) })); continue; }
+            if (blob && blob.size > RESULT_MAX) { notes.push(t('comfyq.resultBig', { mb: RESULT_MAX / 1048576, machine: escapeMd(g.machine), page })); continue; }
+            if (!blob || !app.repo || typeof app.repo.putAttachment !== 'function') { notes.push(t('comfyq.resultLost', { machine: escapeMd(g.machine), page })); continue; }
             const name = String(o.file).split('/').pop() || 'result';
             const id = await app.repo.putAttachment({ threadId, name, mime: blob.type || o.mime, size: blob.size, sha256: null, status: 'ready', blob });
             if (id) parts.push(o.kind === 'image' ? { type: 'image', attId: String(id) } : { type: 'comfyq-media', attId: String(id), kind: o.kind, mime: blob.type || o.mime });
@@ -237,13 +244,15 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
           await update([head, '', t('comfyq.done', { seconds: Math.round((now() - started) / 1000) }), ...notes].join('\n'), parts);
           return;
         }
-        const txt = stateText(head, s, now());
+        const txt = stateText(head, s, now(), page);
         if (txt !== last) { last = txt; await update(txt, null); }
         if (!s || !s.status || s.status === 'failed' || s.status === 'cancelled' || s.status === 'unknown') return;
         await sleep(followMs);
       }
+      // The hour is up (review 2026-12-24 L4: the reply stayed on its last state with no word).
+      await update(`${head}\n\n${t('comfyq.followEnded', { machine: escapeMd(g.machine), page })}`, null);
     } catch (e) {
-      await update(`${head}\n\n${t('comfyq.lostTrack', { why: escapeMd(String((e && /** @type {any} */ (e).message) || e).slice(0, 120)) })}`, null);
+      await update(`${head}\n\n${t('comfyq.lostTrack', { why: escapeMd(String((e && /** @type {any} */ (e).message) || e).slice(0, 120)), page })}`, null);
     } finally { if ((following.get(threadId) || {}).job === job) following.delete(threadId); }
   }
 
@@ -289,7 +298,7 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
       const pick = pickOf(text, shown.get(threadId));
       if (pick) {
         const g = await getComfyq(`${self}/lol/comfyq/guide?machine=${encodeURIComponent(pick.machine)}&model=${encodeURIComponent(pick.model)}`);
-        if (g.status === 200 && g.json && !g.json.error) { chosen.set(threadId, { ...g.json, key: pick.machine }); return guideMarkdown(g.json); }
+        if (g.status === 200 && g.json && !g.json.error) { const c = { ...g.json, key: pick.machine }; chosen.set(threadId, c); return guideMarkdown(c); }
         if (g.status !== 404 || !g.json || !g.json.error) return t('comfyq.unreachable', { why: g.error || `HTTP ${g.status}` });
         // The machine or the model left meanwhile: the list again, as it is now.
       }

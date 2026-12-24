@@ -174,4 +174,25 @@ export default async (test) => {
     } finally { srv.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   });
 
+
+  test('comfyq tools: a model id matched loosely is said first in the booking (review 2026-12-24 L5)', async () => {
+    // A closed model's id quoted from the Computer tool's catalog, its letters inside an open model's id: that model is
+    // booked, and the answer now says so before anything else.
+    const SDXL = { machine: 'AN-X', model: 'sdxl_turbo_t2i_and_i2i', title: 'SDXL Turbo', kind: 't2i', inputs: [{ key: 'p', type: 'textarea', label: 'Prompt', required: true }] };
+    /** @type {any} */
+    const fakeFetch = async (/** @type {string} */ url) => {
+      const u = new URL(url);
+      const j = (/** @type {number} */ status, /** @type {any} */ o) => ({ status, json: async () => o });
+      if (u.pathname === '/lol/comfyq') return j(200, { machines: [{ key: 'k:3000', name: 'AN-X', models: [{ id: 'sdxl_turbo_t2i_and_i2i', kind: 't2i' }] }] });
+      if (u.pathname === '/lol/comfyq/guide') return u.searchParams.get('model') === 'sdxl_turbo_t2i_and_i2i' ? j(200, SDXL) : j(404, { error: 'no' });
+      if (u.pathname === '/lol/comfyq/book') return j(200, { ok: true, job: 'job-9' });
+      if (u.pathname === '/lol/comfyq/job') return j(200, { status: 'scheduled', ahead: 0 });
+      return j(404, { error: 'no route' });
+    };
+    const c = T.makeComfyq({ farm: () => ({ self: 'http://10.0.0.5:41997', key: null }), resultsDir: () => os.tmpdir(), secret: 's', base: 'http://127.0.0.1:1', fetch: fakeFetch, sleep: async () => {}, now: () => 0, random: () => 0 });
+    const loose = await c.call('generate', { machine: 'k:3000', model: 'sdxl_t2i', prompt: 'a cat' });
+    assert.match(loose.text, /^You wrote model "sdxl_t2i"; the open model it matches is "sdxl_turbo_t2i_and_i2i", and that is what was booked\. Booked: SDXL Turbo on AN-X, job "job-9"\./);
+    const exact = await c.call('generate', { machine: 'k:3000', model: 'sdxl_turbo_t2i_and_i2i', prompt: 'a cat' });
+    assert.match(exact.text, /^Booked: SDXL Turbo on AN-X/, 'the exact id: as before');
+  });
 };

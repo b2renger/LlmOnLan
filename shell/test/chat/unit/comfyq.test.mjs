@@ -3,7 +3,7 @@
 // the farm: the models, numbered; a number gives that model's guide. Another machine's words never become a link, a
 // picture or formatting in the chat.
 import assert from 'node:assert/strict';
-import { escapeMd, listMarkdown, pickOf, guideMarkdown, selfUrlOf, install, planFor, stateText } from '../../../renderer/chat/app/comfyq.mjs';
+import { escapeMd, listMarkdown, pickOf, guideMarkdown, selfUrlOf, install, planFor, stateText, pageOf } from '../../../renderer/chat/app/comfyq.mjs';
 import { parseBlocks } from '../../../renderer/chat/render/md-block.mjs';
 import { parseInline } from '../../../renderer/chat/render/md-inline.mjs';
 import { capsFromBridge } from '../../../renderer/chat/net/farm.mjs';
@@ -222,7 +222,7 @@ export default (/** @type {any} */ test) => {
     const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } });
     const was = globalThis.fetch;
     /** One booking followed to its end. `polls`: each poll's answer in turn (a number: that failed status), the last repeats. */
-    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere) {
+    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere, step = 10_000) {
       let t = 0; let n = 0;
       /** @type {any[]} */ const kept = []; /** @type {any[]} */ const updates = []; /** @type {string[]} */ const asked = [];
       const app = { registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' },
@@ -235,14 +235,14 @@ export default (/** @type {any} */ test) => {
         if (url.includes('/lol/comfyq/guide')) return j(krea);
         if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
         if (url.endsWith('/lol/comfyq/cancel')) return j({ ok: true });
-        if (url.includes('/lol/comfyq/job')) { const a = polls[Math.min(n++, polls.length - 1)]; t += 10_000; return typeof a === 'number' ? j({ error: 'ComfyQ does not know this job (any more).' }, a) : j(a); }
+        if (url.includes('/lol/comfyq/job')) { const a = polls[Math.min(n++, polls.length - 1)]; t += step; return typeof a === 'number' ? j({ error: 'ComfyQ does not know this job (any more).' }, a) : j(a); }
         if (url.includes('/lol/comfyq/output')) return j(null);
         return j({}, 404);
       });
       const answer = /** @type {any} */ (app).comfyq.answer;
       await answer('g', 'hi', caps); await answer('g', '1', caps);
       await answer('g', 'a red bicycle', caps, { draft: { text: 'a red bicycle', parts: [] }, update: async (/** @type {string} */ content, /** @type {any} */ parts) => { updates.push({ content, parts }); } });
-      for (let i = 0; i < 300 && !(updates.length && (updates[updates.length - 1].parts || /Cancel|lost track|Done/i.test(updates[updates.length - 1].content))); i++) await new Promise((r) => setTimeout(r, 2));
+      for (let i = 0; i < 300 && !(updates.length && (updates[updates.length - 1].parts || /Cancelled\.|lost track|Done in|stopped following/.test(updates[updates.length - 1].content))); i++) await new Promise((r) => setTimeout(r, 2));
       await new Promise((r) => setTimeout(r, 20));
       return { kept, updates, asked, t };
     }
@@ -259,10 +259,25 @@ export default (/** @type {any} */ test) => {
       assert.ok(lost.t >= 60_000 && lost.t <= 90_000, `after about a minute of failed answers (${lost.t} ms)`);
       const gone = await run([{ status: 'scheduled', ahead: 0 }, DONE], false);
       assert.deepEqual([gone.kept.length, gone.updates.filter((u) => u.parts).length], [0, 0], 'the chat was deleted: its result is not kept, the reply not rewritten');
+      // L4: a job still waiting after an hour: the follow ends and says so, with where to look (L3).
+      const hour = await run([{ status: 'scheduled', ahead: 9 }], true, 10 * 60_000);
+      assert.match(hour.updates[hour.updates.length - 1].content, /LOL Vibe stopped following this job after an hour: it may still wait or run on AN\\-ONE; look on ComfyQ’s own page \(192\\\.0\\\.2\\\.5:3000, in a browser\)\./);
+      assert.ok(!hour.asked.includes('/lol/comfyq/cancel'), 'a job waiting an hour is not cancelled');
     } finally { globalThis.fetch = was; }
     const now = Date.now();
     assert.match(stateText('H', { status: 'scheduled', ahead: 3, startsAt: now - 60_000 }, now), /Waiting: 3 job\(s\) ahead\. Write/, 'its start time passed: still 3 ahead');
     assert.match(stateText('H', { status: 'scheduled', ahead: 3, startsAt: null }, now), /Waiting: 3 job\(s\) ahead\. Write/, 'no start time: still 3 ahead');
     assert.match(stateText('H', { status: 'scheduled', ahead: 0 }, now), /next in line/);
+  });
+
+  test('comfyq (review 2026-12-24 L3): a sentence that sends a person to ComfyQ\'s own page says where it is, as text', () => {
+    assert.equal(pageOf('192.0.2.5:3000'), ' (192\\.0\\.2\\.5:3000, in a browser)');
+    assert.deepEqual([pageOf('[x](http://evil)'), pageOf(''), pageOf(null), pageOf('a b:3000')], ['', '', '', ''], 'no address, no words of it');
+    const video = { ...guide, key: '192.0.2.5:3000', inputs: [{ key: 'v', type: 'video', label: 'Clip', required: true }, { key: 'n', type: 'number', label: 'Steps', required: false, default: 8 }] };
+    const md = guideMarkdown(video);
+    assert.ok(md.includes('which LOL Vibe cannot send yet: use it from ComfyQ’s own page (192\\.0\\.2\\.5:3000, in a browser).'), md);
+    assert.ok(md.includes('change them on ComfyQ’s own page (192\\.0\\.2\\.5:3000, in a browser))'), md);
+    assert.ok(linksIn(md).every((l) => /^https:/.test(String(l.href || l.url || ''))), 'the address is no link');
+    assert.ok(!/\{page\}/.test(guideMarkdown(guide) + planFor(video, 'x', 0).error + stateText('H', { error: 'gone' })), 'no placeholder left, with or without a key');
   });
 };

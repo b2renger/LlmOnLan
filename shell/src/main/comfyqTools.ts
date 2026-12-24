@@ -316,7 +316,15 @@ export function makeComfyq(deps: ComfyqDeps) {
             if (k.err) return { text: k.err, isError: true };
             const b = { ...a, machine: k.machine, ...('model' in a ? { model: k.model } : {}) };
             if (name === 'model_guide') return modelGuide(b);
-            if (name === 'generate') return generate(b);
+            if (name === 'generate') {
+                // A model id matched loosely is said first (review 2026-12-24 L5: an id quoted from the Computer tool's
+                // catalog, closed now, booked the open model holding its letters).
+                const out = await generate(b);
+                const wrote = String(a.model ?? '').trim();
+                return !out.isError && k.model && wrote !== k.model
+                    ? { ...out, text: `You wrote model "${cut(wrote, 80)}"; the open model it matches is "${cut(k.model, 120)}", and that is what was booked. ${out.text}` }
+                    : out;
+            }
             if (name === 'get_result') return getResult(b);
             return cancelJob(b);
         },

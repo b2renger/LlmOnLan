@@ -72,12 +72,9 @@ file stays the whole list.
      length whole, across every address, until Node's own `requestTimeout` (300 s) ends the connection; eight idle
      uploads of 128 MB fill `MAX_BUFFERED`. A per-address share of the ceiling and a deadline for reading a body, with
      the review's `p5-gate.cjs` as its test. **S–M**. Farm.
-   - **L3, six LOL Vibe sentences send a person to *"ComfyQ's own page"*** without its address: name the machine's
-     address, as text (a machine's words never become a link: COMFYQ_PLAN). **S**. Client.
-   - **L4, a followed job's reply stops moving with no word** (after an hour, or a restart of the app): one line when
-     the follow stops; whether a follow should survive a restart is a plan (a feature). **S**. Client.
-   - **L5, a model id quoted from the Computer tool's catalog can book another open model** (`comfyqTools.ts`
-     `modelId`): the booking's first words say when the id was matched loosely. **S**. Client.
+   - **L4's rest, a followed job's reply stops moving after a restart of the app** (the follow is in memory): whether
+     a follow should survive a restart is a plan (a feature). The hour's line, L3 and L5 were fixed the same night.
+     **S–M**. Client.
 000000. **[OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md): a picture attached in an Open WebUI chat, edited by ComfyQ**
    (the owner's ask of 2026-12-23 13:18; **approved 14:21** with its privacy.md line, generation through the same
    switch, on whenever the farm offers ComfyQ). Open WebUI's own *Image* switch and `generate_image` post the picture to

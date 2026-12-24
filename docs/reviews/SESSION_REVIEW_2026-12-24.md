@@ -131,7 +131,8 @@ The list and a guide's head say *"(on AN-4090-2, about 58 s)"*; Qwen4 read the s
 page"*; no LOL Vibe text gives that page's address (the machine's, `http://<its key>`), which a teacher on a first day
 does not know. The Open WebUI tool names it (`comfyqTools.ts:85`). *Fix proposed:* name the machine's address in those
 sentences. Not fixed tonight: the address is another machine's word shown as text, and how to show it (a link or not,
-COMFYQ_PLAN's rule that a machine's words never become a link) is a small design call. *Filed.*
+COMFYQ_PLAN's rule that a machine's words never become a link) is a small design call. *Fixed later the same night:
+`pageOf`, the address as escaped text, never a link, nothing when the key is not an address and a port; its test.*
 
 ### L4 · `shell/renderer/chat/app/comfyq.mjs:198` · a followed job's reply can stop moving with no word
 
@@ -139,7 +140,8 @@ The follow is in memory and ends after an hour: a restart of the app while a job
 hour (a class's videos on one machine), leaves the reply on its last state (*"Waiting…"* or *"Running (40 %)"*) for
 good. *Proof:* the code (`following` is a `Map`; `while (Date.now() - started < 3600e3)` ends with no `update`); no
 `ponytail:` comment names the ceiling. *Fix proposed:* say so when the follow stops (one line), and a plan if follows
-should survive a restart (a feature). *Filed.*
+should survive a restart (a feature). *The line fixed later the same night (`followEnded`, its test); a follow kept
+across a restart: filed.*
 
 ### L5 · `shell/src/main/comfyqTools.ts:160-170` · a model id quoted from the catalog can book another open model
 
@@ -151,7 +153,7 @@ can see it.
 sdxl_turbo_t2i_and_i2i`. Safe cases, run the same way: `flux` (two models hold it) → null; `i2v` (under 4 letters) →
 null; two machines whose names read the same → null; `AN 5090` for `AN-5090` → null.
 *Fix proposed:* when the id was matched loosely, the booking's first words say so (*"you wrote …; booked … , the open
-model it matches"*). *Filed.*
+model it matches"*). *Fixed later the same night, its test.*
 
 ### L6 · five context modules · eleven marks said *"on `main`, not released"* for released work
 
@@ -211,4 +213,7 @@ laptop gets v0.2.28 by itself (T8) and keeps Open WebUI 0.13.3 until someone cli
   (`app/comfyq.mjs`, `strings/comfyq.en.mjs`, `controller.mjs`; `comfyq.test.mjs`: one new test and two asserts of the
   new wording; `controller.test.mjs`: one). `test:chat` with them: 2,125 passed, 0 failed, 1 skipped, lint clean.
   L4's ceiling got its `ponytail:` comment (the behaviour unchanged, filed). **L6** (`ef33fab7`) and **L7** fixed in
-  the docs. **Filed:** M4, L3, L4, L5 (the plans' section 1), Q1 (section 4).
+  the docs. **Then L3, L4's line and L5** (`pageOf`, `followEnded`, the loose id said; three tests, failing without
+  the fix): `test:chat` 2,127/0/1, k44 1/0, and `owui_image_edit_check.js` through the released Open WebUI 0.14.3 and
+  the live farm's Qwen4 as one person, a stand-in relay: PASSED (02:30). **Filed:** M4 and a follow kept across a
+  restart (the plans' section 1), Q1 (section 4).
