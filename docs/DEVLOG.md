@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–02:37) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 7 low; all but M4 fixed**
+## 2026-12-24 (02:00–02:35) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 7 low; all but M4 fixed**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -29,7 +29,7 @@ commit so the history records that a feature was tested + documented before it w
   - `test:chat` 2,125/0/1 with them, lint clean; the harness's ten Generate and IDE scenarios (k44, k24) 10/0.
 - **Docs:** L6, eleven stale *"not released"* marks in five modules, each checked in the tag's tree (`ef33fab7`;
   in privacy.md the release words only); L7, HUMAN_TESTS' *Now*; client.md says the new follow and image behaviour.
-- **Then (02:29–02:37) L3, L4's line and L5:** a sentence that sends a person to ComfyQ's own page names its address as
+- **Then (02:29–02:34) L3, L4's line and L5:** a sentence that sends a person to ComfyQ's own page names its address as
   text (`pageOf`); the follow says so when its hour is up (`followEnded`); Open WebUI's tool says first when a model
   id was matched loosely. Three tests, failing without the fix (the source set aside, rebuilt, run); `test:chat`
   2,127/0/1, lint clean; k44 1/0. **The image path for real** (02:29–02:30, `owui_image_edit_check.js` on the fixed
