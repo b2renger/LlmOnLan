@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 13 low (L8 to L13 found after the list was first written), 1 question. **All
+**In numbers:** 0 high, 5 medium, 14 low (L8 to L14 found after the list was first written), 1 question. **All
 fixed the same night**, each with a test that fails before, but two parts that are the owner's: a follow kept across a
 restart of the app (L4's rest, a plan) and the farm's half of M1's lockout (a design call). Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
@@ -238,6 +238,15 @@ Image switch answered 502, LOL Vibe *"ComfyQ did not take the job"*. A class edi
 once): `200, 200, 429, 429`. *Fixed the same night, on the clients:* an upload answered 429 is sent again, `UPLOAD_TRIES`
 (12) times a second or two apart; past that, said as before. Two tests failing before; `test:chat` 2,133/0, k44 1/0.
 The relay's own queue would be the farm's change, if a class needs more.
+
+### L14 · `farm/src/comfyq.js` `jobState` · each poll of a waiting job fetched a ComfyQ machine's whole job list
+
+To count the jobs ahead, every poll of a waiting job asked the machine `/jobs?since=12h&limit=500` (read up to 8 MB).
+LOL Vibe polls a followed job every 3 s: thirty people following jobs on one machine made it send its whole list ten
+times a second. *Proof* (`p8-joblist.cjs`, the farm's own `jobState`, a stand-in machine on loopback, 300 recent jobs):
+`30 polls -> the machine asked 30 single jobs and 30 whole lists, 4451 KB`. *Fixed the same night:* the list is kept
+2 s per machine and shared by the polls that come together (the job's own state is always asked fresh; a failed fetch
+is not kept). Its test (30 polls: the list once; after 2 s, again) failed before; farm 362 on both Nodes.
 
 ## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
 

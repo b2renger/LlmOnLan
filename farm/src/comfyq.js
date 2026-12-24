@@ -384,13 +384,30 @@ function jobView(one, all, jobId) {
         outputs: status === 'completed' ? outputs : [], error: status === 'failed' ? text(j.error_reason, 300) || 'ComfyQ says it failed.' : null };
 }
 
+// A machine's recent job list, kept LIST_MS and shared by the polls that come together (review 2026-12-24 L14: each poll
+// of a waiting job fetched the whole list, up to 500 jobs, to count the ones ahead; 30 people following jobs asked one
+// machine for it ten times a second). A failed fetch is not kept. ponytail: one list per machine for 2 s, so the count
+// of jobs ahead may be 2 s old; the job's own state is always asked fresh.
+const LIST_MS = 2000;
+const lists = new Map();
+function recentJobs(m) {
+    const key = `${m.address}:${m.port}`;
+    const hit = lists.get(key);
+    if (hit && Date.now() - hit.at < LIST_MS) return hit.p;
+    const p = getJson(m.address, m.port, `/jobs?since=${Date.now() - 12 * 3600e3}&limit=500`, { maxBytes: 8388608 });
+    lists.set(key, { at: Date.now(), p });
+    if (lists.size > 64) lists.delete(lists.keys().next().value);
+    p.then((v) => { const h = lists.get(key); if (v == null && h && h.p === p) lists.delete(key); });
+    return p;
+}
+
 /** Our job's state, asked of a listed machine. */
 async function jobState(m, jobId) {
     if (typeof jobId !== 'string' || !/^[\w-]{1,80}$/.test(jobId)) return { error: 'No such job.' };
     const one = await getJson(m.address, m.port, `/jobs/${encodeURIComponent(jobId)}`, { maxBytes: 1048576 });
     const j = one && one.job;
     const waiting = j && (j.status === 'scheduled' || j.status === 'processing');
-    const all = waiting ? await getJson(m.address, m.port, `/jobs?since=${Date.now() - 12 * 3600e3}&limit=500`, { maxBytes: 8388608 }) : null;
+    const all = waiting ? await recentJobs(m) : null;
     return jobView(one, all, jobId);
 }
 

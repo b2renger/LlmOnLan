@@ -1504,7 +1504,9 @@ it serves with their titles. On it too, LOL Vibe's **Generate** reads that list 
   runs ([privacy](../docs/context/privacy.md)). The job is booked with **no time slot**: ComfyQ's next free one,
   after the jobs already waiting, never ahead of them; the reply says how many are ahead. Before a picture or a
   booking the machine must confirm itself over TCP (`/federation/self`), so a forged announcement gets nothing; one
-  job waiting or running per address; two pictures sent at a time.
+  job waiting or running per address; two pictures sent at a time (a client tries a refused one again); the
+  machine's recent job list, which counts the jobs ahead, asked once every 2 s at most and shared by the polls that
+  come together (`comfyq.js` `recentJobs`).
 - **What it takes in is not trusted.** Any device can send a datagram to that port, so a status is read with size
   limits and a strict shape, and a machine is listed at the address its datagram came from, never one it claims. The
   listener runs in its own process, as the message bus does: what it receives never reaches the part of the farm that

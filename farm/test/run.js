@@ -4736,6 +4736,29 @@ async function standInComfyq() {
     return { srv, port: srv.address().port, seen, knobs, setJob: (o) => { job = { ...job, ...o }; } };
 }
 
+test('comfyq: thirty polls of waiting jobs at once ask a machine for its job list once, not thirty times (review 2026-12-24 L14)', async () => {
+    const http = require('http');
+    const seen = { one: 0, list: 0 };
+    const jobs = Array.from({ length: 40 }, (_, i) => ({ id: `job-${i}`, status: i < 30 ? 'scheduled' : 'completed', workflow_id: 'w', time_slot: 1e12 + i }));
+    const srv = http.createServer((req, res) => {
+        const u = new URL(req.url, 'http://x');
+        const j = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
+        if (/^\/jobs\/[\w-]+$/.test(u.pathname)) { seen.one++; return j({ job: jobs.find((x) => x.id === u.pathname.split('/').pop()) }); }
+        if (u.pathname === '/jobs') { seen.list++; return j({ jobs }); }
+        res.writeHead(404); res.end();
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const m = { address: '127.0.0.1', port: srv.address().port };
+    try {
+        const views = await Promise.all(Array.from({ length: 30 }, (_, i) => comfyqM.jobState(m, `job-${i}`)));
+        assert.deepEqual([seen.one, seen.list], [30, 1], 'each job asked fresh; the list once');
+        assert.deepEqual(views.map((v) => v.ahead).slice(0, 3).concat(views[29].ahead), [0, 1, 2, 29], 'the jobs ahead still counted for each');
+        await new Promise((r) => setTimeout(r, 2100));
+        await comfyqM.jobState(m, 'job-5');
+        assert.equal(seen.list, 2, 'after 2 s, the list asked again');
+    } finally { srv.close(); }
+});
+
 test('comfyq step 3: a booking through Socket.IO\'s polling by hand (no time slot: no priority), our job\'s state with only a count of the jobs ahead, a cancel under our name, a picture up under a name of ours', async () => {
     const st = await standInComfyq();
     const m = { name: 'AN-TEST', address: '127.0.0.1', port: st.port, open: true, stale: false, models: [{ id: 'image_flux3_klein_t2i' }] };
