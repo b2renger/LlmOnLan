@@ -41,6 +41,8 @@ const MESSAGE_FIELDS = [
   'id', 'threadId', 'parentId', 'role', 'createdAt', 'updatedAt', 'parts', 'content', 'reasoning',
   'reasoningMs', 'sawToolCalls', 'model', 'underlying', 'farmName', 'farmId', 'params', 'recipeId',
   'vars', 'stats', 'status', 'error', 'pinned', 'structuredState',
+  // Generate's replies (app/comfyq.mjs): a local reply drawn as markdown (review 2026-12-24 L9: lost on import).
+  'markdown',
 ];
 const ATTACHMENT_FIELDS = [
   'id', 'threadId', 'name', 'mime', 'size', 'sha256', 'width', 'height', 'thumbDataUrl', 'text',
@@ -299,6 +301,7 @@ export function parseImport(text, opts = {}) {
     out.createdAt = Number(out.createdAt) || 0;
     out.updatedAt = Number(out.updatedAt) || out.createdAt;
     out.pinned = !!out.pinned;
+    if (out.markdown !== true) delete out.markdown;
     if (str(out.parentId)) {
       const parent = messageIds.get(out.parentId);
       if (!parent) errors.push(`message #${i + 1} points at a parent the file does not contain`);
@@ -342,6 +345,8 @@ const PART_FIELDS = {
   doc: ['type', 'attId', 'pages'],
   search: ['type', 'query', 'results', 'error'],
   blender: ['type', 'kind', 'attId'],
+  // A ComfyQ video or sound kept with a Generate reply (app/comfyq.mjs; review 2026-12-24 L9: dropped on import).
+  'comfyq-media': ['type', 'attId', 'kind', 'mime'],
 };
 
 /** The fields ONE search result may carry (the only nested shape in the Part union). */
@@ -361,6 +366,10 @@ function remapParts(parts, attIds, errors, n) {
     }
     const p = pick(part, fields);
     p.type = part.type;
+    if (p.type === 'comfyq-media') {
+      p.kind = p.kind === 'audio' ? 'audio' : 'video';
+      if (!(typeof p.mime === 'string' && /^(video|audio)\/[\w.+-]{1,60}$/.test(p.mime))) delete p.mime;
+    }
     if (p.type === 'search') {
       p.results = Array.isArray(p.results)
         ? p.results.filter(isObj).map((/** @type {any} */ r) => pick(r, SEARCH_RESULT_FIELDS))

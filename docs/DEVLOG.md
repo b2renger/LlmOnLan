@@ -56,6 +56,9 @@ commit so the history records that a feature was tested + documented before it w
   served, the stalled body dropped and its share given back, a slow upload that keeps arriving kept, four people at
   once all read) failed on the old gate; the farm suite 361 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   review's `p5-gate.cjs` at the real limits: 200. On `main` only: the live farm runs the released farm-v0.0.70.
+- **L9, found going deeper (02:58–03:03):** a Generate reply lost its markdown form and its video or sound through a
+  chat export and import (the import's allow-list had neither). Both kept now, checked as any imported field;
+  `transfer.test.mjs`'s round trip failed before; `test:chat` 2,129/0.
 - **Filed** (plans, section 1): a follow kept across a restart, the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

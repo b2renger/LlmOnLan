@@ -354,4 +354,26 @@ export default (test) => {
     assert.match(md, /partial/);
     assert.match(md, /> the farm went quiet/);
   });
+
+  test('transfer: a Generate reply survives a round trip — its markdown form and its video or sound (review 2026-12-24 L9)', () => {
+    // An imported Generate reply lost `markdown` (its text then drawn as a plain note: raw ** and backslashes) and its
+    // 'comfyq-media' part ("a part of an unknown kind … dropped"); only the picture came back.
+    const th = { id: 't1', title: 'Generate', createdAt: 1, updatedAt: 2, headId: 'm2' };
+    const msgs = [
+      { id: 'm1', threadId: 't1', parentId: null, role: 'user', content: 'a cat turns to the lens', status: 'done', createdAt: 1, updatedAt: 1 },
+      { id: 'm2', threadId: 't1', parentId: 'm1', role: 'assistant', status: 'local', markdown: true, content: '**Picture to video** on AN\\-4090\\-2: booked.', parts: [{ type: 'comfyq-media', attId: 'a1', kind: 'video', mime: 'video/mp4' }, { type: 'image', attId: 'a2' }], createdAt: 2, updatedAt: 2 },
+    ];
+    const atts = [{ id: 'a1', threadId: 't1', name: 'clip.mp4', mime: 'video/mp4', size: 6, blobBase64: 'TVA0TVA0' }, { id: 'a2', threadId: 't1', name: 'a.png', mime: 'image/png', size: 4, blobBase64: 'iVBORw==' }];
+    const back = parseImport(JSON.stringify(exportThreads({ threads: [th], messages: msgs, attachments: atts, now: 0 })), { newId: minter() });
+    assert.deepEqual(back.errors, []);
+    const r = back.messages.find((m) => m.role === 'assistant');
+    const ids = new Map(back.attachments.map((a) => [a.name, a.id]));
+    assert.deepEqual([r.status, r.markdown], ['local', true]);
+    assert.deepEqual(r.parts, [{ type: 'comfyq-media', attId: ids.get('clip.mp4'), kind: 'video', mime: 'video/mp4' }, { type: 'image', attId: ids.get('a2') || ids.get('a.png') }]);
+    // What a file says is checked as any other import: `markdown` only as true, a media part's kind and type its own.
+    const odd = parseImport(JSON.stringify({ lolchat: LOLCHAT_FORMAT, threads: [th], messages: [{ ...msgs[1], markdown: 'yes', parts: [{ type: 'comfyq-media', attId: 'a1', kind: '<script>', mime: 'text/html; x=<y>' }] }], attachments: atts }), { newId: minter() });
+    const o = odd.messages[0];
+    assert.equal(o.markdown, undefined, 'markdown is true or absent');
+    assert.deepEqual([o.parts[0].kind, o.parts[0].mime], ['video', undefined], 'a kind is video or audio; a type that is not one is dropped');
+  });
 };

@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 8 low (L8 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
+**In numbers:** 0 high, 5 medium, 9 low (L8 and L9 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
 list** (02:12) and asked for four more proofs before it was written (who owns a job on the farm, whether a deleted chat's
 text comes back in search, Node's own request deadline, `modelId` on hostile lists): each was run and is in here.
@@ -186,6 +186,17 @@ with a prompt guide), 25 without one, from ComfyQ 349903d"*). *Fixed the same ni
 `E:\ComfyQ` untouched (`git status` clean); three asserts moved to examples the new catalog still shows (no guide:
 BLIP-3D in place of Bernini-R, which got one; *FLUX.2 Klein* matches 7, UltraTex being new; Ideogram 4 asked by id, as
 *"ideogram 4"* also names 4.6); `test:chat` 2,128 passed, 0 failed, **0 skipped**. computer.md's counts with it.
+
+### L9 · `shell/renderer/chat/app/transfer-format.mjs` · a Generate reply did not survive an export and import
+
+LOL Vibe's chat export carries every field of a message; its import keeps an allow-list, which had neither Generate's
+`markdown` (a local reply drawn as markdown) nor its `comfyq-media` part (a video or a sound kept with the reply). An
+imported Generate reply showed its text as a plain note (raw `**` and backslashes) and lost its video, with *"a part of
+an unknown kind ("comfyq-media") … dropped"*; only a picture came back.
+*Proof* (`p6-transfer.mjs`, the module itself): `exported reply: markdown true | parts ["comfyq-media","image"]`,
+`imported reply: status local | markdown undefined | parts ["image"]`. *Fixed the same night:* both in the allow-list,
+`markdown` only as `true`, a media part's `kind` video or audio and its `mime` a video or audio type or dropped;
+`transfer.test.mjs`'s new round trip failed before; `test:chat` 2,129/0.
 
 ## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
 
