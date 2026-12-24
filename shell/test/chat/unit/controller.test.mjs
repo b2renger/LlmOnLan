@@ -967,4 +967,22 @@ export default (test) => {
       if (had) globalThis.document = saved; else delete globalThis.document;
     }
   });
+
+  test('Generate\'s reply rewritten after its chat was deleted writes nothing back (review 2026-12-24 L1)', async () => {
+    // A ComfyQ job followed by LOL Vibe (app/comfyq.mjs) rewrites its reply as it waits, runs and ends. Ending after the
+    // chat was deleted, it wrote the reply back: a message kept with no chat.
+    const { app, controller } = await makeWorld();
+    /** @type {any} */ let ctx = null;
+    app.comfyq = /** @type {any} */ ({ active: () => true, answer: async (/** @type {string} */ _t, /** @type {string} */ _s, /** @type {any} */ _c, /** @type {any} */ x) => { ctx = x; return 'Booked.'; } });
+    const thread = controller.newThread();
+    await controller.send({ text: 'a red bicycle', parts: [], model: 'assistant' });
+    await settle();
+    assert.equal(typeof (ctx && ctx.update), 'function', 'Generate was asked, with the reply\'s update');
+    await app.repo.deleteThread(thread.id);
+    await ctx.update('Done in about 40 s.', [{ type: 'image', attId: 'att-1' }]);
+    await settle();
+    const orphans = [];
+    await app.repo.scanMessages((m) => { if (m.threadId === thread.id) orphans.push(m); });
+    assert.deepEqual(orphans, [], 'no message survived the thread it belonged to');
+  });
 };

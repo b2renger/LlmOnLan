@@ -9,6 +9,31 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-24 (02:00–02:28) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 7 low; M1, M2, M3, M5, L1, L2, L6, L7 fixed**
+
+- **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
+  Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
+- **The review** ([SESSION_REVIEW_2026-12-24](reviews/SESSION_REVIEW_2026-12-24.md)): each finding proved by running the
+  code, with scripts in the session's scratch folder (`proofs/p1`–`p5`); the advisor read the list at 02:12 and asked
+  four more proofs, all run (the farm's one job per address, search and a deleted chat, Node's `requestTimeout` on
+  both Nodes: 300 s, `modelId` on hostile lists).
+- **Fixed, each with a test that failed on the code before** (run on the old build or the old renderer first):
+  - **M1** (`comfyqImages.ts`): failed answers about our job are waited through; a minute of them (`FAIL_MS`) gives it
+    up and cancels it, saying so. Before: one failed poll answered 502 and left the job running, and the farm's one
+    job per address refused this computer's next for up to an hour. **M3:** what the model needs is checked with
+    placeholder names before a picture is uploaded.
+  - **M2** (`app/comfyq.mjs` `follow`): the same tolerance and cancel in LOL Vibe (`lostTrackCancelled`); `install`
+    takes a clock for the test. **M5:** jobs ahead are counted when ComfyQ's start time passed or is unknown
+    (`waitingAhead`). **L1:** a result is not kept, and the reply not written back, once its chat is deleted (the
+    follow and the controller's `update`). **L2:** *"a job takes about 58 s"*. L4's ceiling now has its `ponytail:`.
+  - `test:chat` 2,125/0/1 with them, lint clean; the harness's ten Generate and IDE scenarios (k44, k24) 10/0.
+- **Docs:** L6, eleven stale *"not released"* marks in five modules, each checked in the tag's tree (`ef33fab7`;
+  in privacy.md the release words only); L7, HUMAN_TESTS' *Now*; client.md says the new follow and image behaviour.
+- **Filed** (plans, section 1): M4 (one computer can make the farm refuse every chat for five minutes), L3, L4, L5;
+  Q1 (empty *New chat* rows) in section 4.
+- **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
+  vLLM #71879 moved (three commits 12-23), still blocked; no new weights.
+
 ## 2026-12-23 (16:57–17:04) — By day: **Basalt v0.11.0 on the PRO 6000 again, the editors closed: slower for 32 cold starts, the pin stays v0.10.0**
 
 - **The owner, 16:57:** *"yes, I closed twinmotion and unreal, test Basalt now"* (DECISIONS). The card held 55.9 GB at

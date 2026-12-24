@@ -110,7 +110,7 @@ E3 3 ahead, slot to come: "H\n\nWaiting: 3 job(s) ahead, starts about 02:16. Wri
 The follow's `update` writes the reply (`repo.finalize`) and LOL Vibe keeps the result (`putAttachment`, up to 50 MB)
 with no check that the chat still exists. Deleting the chat while its job waits leaves, once the job ends, a message and
 its picture or video in the data folder with no chat. Nothing shows them (search lists only chats that exist:
-`sidebar.mjs:489`), so this is space and a deletion that did not quite delete, on the person's own computer.
+`sidebar.mjs:490`), so this is space and a deletion that did not quite delete, on the person's own computer.
 
 *Proof* (`p2-vibe.mjs` D, the repo with its memory store):
 ```
@@ -201,3 +201,14 @@ laptop gets v0.2.28 by itself (T8) and keeps Open WebUI 0.13.3 until someone cli
   only for the panel's *is downloaded* row.
 - **Generate's markdown:** every word of another machine is escaped (`escapeMd`), a link is one only when https; the
   unit test feeds it a hostile title (`comfyq.test.mjs:44`).
+
+## The whole client harness, and what was fixed after the review
+
+- **The harness** (02:05–02:25, on the code before the fixes): **446 passed, 0 failed**. After the fixes, its ten
+  Generate and IDE scenarios (`k44-comfyq-list-guide-generate-cancel` and the nine of `k24-ide.mjs`): 10 passed.
+- **Fixed the same night, each with a test that failed on the code before** (the old build, or the old renderer; run
+  first, then the fix): **M1, M3** (`comfyqImages.ts`, `comfyq-images.test.mjs`: two tests), **M2, M5, L1, L2**
+  (`app/comfyq.mjs`, `strings/comfyq.en.mjs`, `controller.mjs`; `comfyq.test.mjs`: one new test and two asserts of the
+  new wording; `controller.test.mjs`: one). `test:chat` with them: 2,125 passed, 0 failed, 1 skipped, lint clean.
+  L4's ceiling got its `ponytail:` comment (the behaviour unchanged, filed). **L6** (`ef33fab7`) and **L7** fixed in
+  the docs. **Filed:** M4, L3, L4, L5 (the plans' section 1), Q1 (section 4).

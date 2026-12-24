@@ -476,6 +476,8 @@ export function createController(app) {
           row.markdown = true;
           // A job followed after this reply rewrites it as it waits, runs and ends (its results as the row's parts).
           const update = async (/** @type {string} */ content, /** @type {any[]|null} */ parts) => {
+            // The chat deleted while its job waited (review 2026-12-24 L1): nothing is written back into it.
+            if (!(await repo().getThread(row.threadId))) return;
             row.content = content;
             if (Array.isArray(parts)) row.parts = parts;
             row.updatedAt = app.now();

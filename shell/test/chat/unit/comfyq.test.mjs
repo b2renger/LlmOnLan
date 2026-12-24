@@ -53,7 +53,7 @@ export default (/** @type {any} */ test) => {
     const { text, shown } = listMarkdown(machines);
     assert.deepEqual(shown.map((x) => [x.n, x.model]), [[1, 'image_flux3_klein_t2i'], [2, 'audio_stable_audio_3_medium'], [3, 'evil']], 'pictures before sound, the unknown kind last');
     assert.ok(text.startsWith('**ComfyQ on this network:** 2 open for bookings, 3 to choose from.'));
-    assert.ok(text.includes('**Make a picture**\n1. **Make a picture, slower but finer** — Write a detailed description\\. (on AN\\-ONE, about 39 s, busy now)'), text);
+    assert.ok(text.includes('**Make a picture**\n1. **Make a picture, slower but finer** — Write a detailed description\\. (on AN\\-ONE, a job takes about 39 s, busy now)'), text);
     assert.deepEqual(linksIn(text), [], 'a hostile title and machine name link nothing');
     assert.ok(!text.includes('<b>'), 'no HTML from another machine');
     assert.deepEqual(pickOf('2', shown), shown[1]);
@@ -65,7 +65,7 @@ export default (/** @type {any} */ test) => {
 
   test('comfyq: a guide says what the model does, ComfyQ\'s prompt guides (https links only), what to give in order, and what LOL Vibe cannot send yet', () => {
     const md = guideMarkdown(guide);
-    assert.ok(md.startsWith('**Edit a picture, slower but finer** on AN\\-ONE · Edit a picture · about 70 s'), md.split('\n')[0]);
+    assert.ok(md.startsWith('**Edit a picture, slower but finer** on AN\\-ONE · Edit a picture · a job takes about 70 s'), md.split('\n')[0]);
     assert.deepEqual(linksIn(md).map((n) => n.href), ['https://docs.example/prompting'], 'the https guide is the one link');
     const give = md.slice(md.indexOf('**What to give, in this order**'));
     assert.ok(give.includes('1. Picture to edit: a picture, required') && give.includes('2. What to change: text, required') && give.includes('3. A clip: a video, optional'), give);
@@ -211,5 +211,58 @@ export default (/** @type {any} */ test) => {
       assert.equal(calls.length, n, 'nothing polls after a job ended');
       assert.ok(added.some((x) => x.type === 'comfyq-media'), 'a renderer for a video or a sound');
     } finally { globalThis.fetch = was; }
+  });
+
+  test('comfyq (review 2026-12-24): a followed job outlives failed answers; a minute of them cancels it and says so; nothing is written into a chat deleted meanwhile; jobs ahead are counted', async () => {
+    // M2: one failed poll ended the follow (the result never reached the chat) and left the job running: the farm's one
+    // job per address then refused this computer's next for up to an hour. L1: a job ending after its chat was deleted
+    // wrote its result back, kept with no chat. M5: "next in line" while jobs were ahead.
+    const machinesOne = [{ key: '192.0.2.5:3000', name: 'AN-ONE', models: [{ id: 'krea', title: 'Krea', kind: 't2i', seconds: 40 }] }];
+    const krea = { machine: 'AN-ONE', model: 'krea', title: 'Krea', kind: 't2i', inputs: [{ key: 'text', type: 'textarea', required: true }] };
+    const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } });
+    const was = globalThis.fetch;
+    /** One booking followed to its end. `polls`: each poll's answer in turn (a number: that failed status), the last repeats. */
+    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere) {
+      let t = 0; let n = 0;
+      /** @type {any[]} */ const kept = []; /** @type {any[]} */ const updates = []; /** @type {string[]} */ const asked = [];
+      const app = { registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' },
+        repo: { putAttachment: async (/** @type {any} */ a) => { kept.push(a); return 'att-1'; }, getThread: async () => (chatThere ? { id: 'g' } : null) } };
+      install(app, { followMs: 1, now: () => t });
+      globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url) => {
+        asked.push(new URL(url).pathname);
+        const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o, blob: async () => new Blob(['PNG'], { type: 'image/png' }) });
+        if (url.endsWith('/lol/comfyq')) return j({ machines: machinesOne });
+        if (url.includes('/lol/comfyq/guide')) return j(krea);
+        if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
+        if (url.endsWith('/lol/comfyq/cancel')) return j({ ok: true });
+        if (url.includes('/lol/comfyq/job')) { const a = polls[Math.min(n++, polls.length - 1)]; t += 10_000; return typeof a === 'number' ? j({ error: 'ComfyQ does not know this job (any more).' }, a) : j(a); }
+        if (url.includes('/lol/comfyq/output')) return j(null);
+        return j({}, 404);
+      });
+      const answer = /** @type {any} */ (app).comfyq.answer;
+      await answer('g', 'hi', caps); await answer('g', '1', caps);
+      await answer('g', 'a red bicycle', caps, { draft: { text: 'a red bicycle', parts: [] }, update: async (/** @type {string} */ content, /** @type {any} */ parts) => { updates.push({ content, parts }); } });
+      for (let i = 0; i < 300 && !(updates.length && (updates[updates.length - 1].parts || /Cancel|lost track|Done/i.test(updates[updates.length - 1].content))); i++) await new Promise((r) => setTimeout(r, 2));
+      await new Promise((r) => setTimeout(r, 20));
+      return { kept, updates, asked, t };
+    }
+    try {
+      const DONE = { status: 'completed', outputs: [{ kind: 'image', mime: 'image/png', file: 'out/a.png' }] };
+      const blip = await run([{ status: 'scheduled', ahead: 0 }, { status: 'processing' }, 503, 404, DONE], true);
+      const last = blip.updates[blip.updates.length - 1];
+      assert.deepEqual([last && last.parts, blip.asked.includes('/lol/comfyq/cancel')], [[{ type: 'image', attId: 'att-1' }], false], 'two failed answers, then done: the result reaches the chat');
+      const lost = await run([{ status: 'scheduled', ahead: 0 }, { status: 'processing' }, 503], true);
+      const said = lost.updates[lost.updates.length - 1];
+      // The farm's reason is another machine's words, escaped as markdown (escapeMd): its brackets and stop carry a backslash.
+      assert.match(said.content, /LOL Vibe lost track of the job \(ComfyQ does not know this job \\\(any more\\\)\\\.\) for a minute, so it asked AN\\-ONE to take it out of the queue/);
+      assert.equal(lost.asked.filter((p) => p === '/lol/comfyq/cancel').length, 1, 'its job cancelled, once');
+      assert.ok(lost.t >= 60_000 && lost.t <= 90_000, `after about a minute of failed answers (${lost.t} ms)`);
+      const gone = await run([{ status: 'scheduled', ahead: 0 }, DONE], false);
+      assert.deepEqual([gone.kept.length, gone.updates.filter((u) => u.parts).length], [0, 0], 'the chat was deleted: its result is not kept, the reply not rewritten');
+    } finally { globalThis.fetch = was; }
+    const now = Date.now();
+    assert.match(stateText('H', { status: 'scheduled', ahead: 3, startsAt: now - 60_000 }, now), /Waiting: 3 job\(s\) ahead\. Write/, 'its start time passed: still 3 ahead');
+    assert.match(stateText('H', { status: 'scheduled', ahead: 3, startsAt: null }, now), /Waiting: 3 job\(s\) ahead\. Write/, 'no start time: still 3 ahead');
+    assert.match(stateText('H', { status: 'scheduled', ahead: 0 }, now), /next in line/);
   });
 };

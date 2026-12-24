@@ -63,7 +63,10 @@
   a message is answered by the app from ComfyQ's data through the farm (`net/comfyq.mjs`, `/lol/comfyq*`), not by the
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
-  the reply follows it (the place in the queue, the progress, the result kept as the reply's parts); "list", "cancel".
+  the reply follows it (the place in the queue, counted even when ComfyQ's start time has passed, the progress, the
+  result kept as the reply's parts, not kept when the chat was deleted meanwhile); a minute of failed answers about the
+  job ends the follow and cancels it, saying so, since the farm lets one job wait or run per address (review
+  2026-12-24 M2); the follow is in memory, an hour at most (a `ponytail:`); "list", "cancel".
   A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
   `media-src 'self' data:` allows (missing until 2026-12-23: the player was refused; harness k44 step 5b).
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
@@ -91,8 +94,10 @@
     quickest), follows the job and hands the pictures back. The same goes for a picture from text, on a `t2i` model.
   - How long a job may take follows the Open WebUI installed (`imagesWaitMs`): on 0.14.0, which waits 300 s, a job not
     done in 280 s is cancelled; on 0.14.3 and later, which set no limit, the answer follows ComfyQ's queue for up to 30
-    minutes (the owner, 2026-12-23 15:20). A job whose request Open WebUI dropped is cancelled. It is only ever our own
-    job. An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
+    minutes (the owner, 2026-12-23 15:20). A job whose request Open WebUI dropped is cancelled, and so is one the farm
+    could not answer about for a minute (`FAIL_MS`, review 2026-12-24 M1: one failed answer had left it running, and the
+    farm's one job per address refused the next). It is only ever our own job. What the model needs is checked before
+    a picture is sent (M3). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
   - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
   - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field
     and turned its sky orange in 145 s; Krea 2 Turbo made a picture from text in 42 s.

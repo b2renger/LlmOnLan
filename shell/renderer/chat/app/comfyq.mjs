@@ -30,6 +30,10 @@ const isSetting = (/** @type {any} */ i) => !!i && i.default != null && !FILE_TY
 const isSeed = (/** @type {any} */ i) => i.type === 'number' && /(^|_)seed(_\d+)*$/i.test(String(i.key || ''));
 /** The largest result LOL Vibe keeps with a chat (a data URL is about a third larger in the page). */
 const RESULT_MAX = 50 * 1048576;
+/** Failed answers about a followed job, in a row, for this long: the follow ends AND the job is cancelled (review
+ * 2026-12-24 M2). One failed answer is common (the farm asks the ComfyQ machine with a 4 s timeout; a Wi-Fi blip), and
+ * the farm lets one job wait or run per address: a job left behind uncancelled refused the next for up to an hour. */
+export const FAIL_MS = 60_000;
 /** A kind's name for a person. */
 const KIND_KEY = {
   t2i: 'comfyq.kind_t2i', 'image-edit': 'comfyq.kind_image_edit', i2i: 'comfyq.kind_i2i', i2v: 'comfyq.kind_i2v',
@@ -158,7 +162,9 @@ export function stateText(head, s, now = Date.now()) {
   if (!s || (s.error && !s.status)) return `${head}\n\n${t('comfyq.lostTrack', { why: escapeMd((s && s.error) || 'no answer') })}`;
   if (s.status === 'scheduled') {
     const at = Number.isFinite(s.startsAt) && s.startsAt > now ? new Date(s.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-    return `${head}\n\n${s.ahead > 0 && at ? t('comfyq.waiting', { ahead: s.ahead, at }) : t('comfyq.waitingSoon')}`;
+    // Jobs ahead are said whether or not ComfyQ's start time is still to come (review 2026-12-24 M5: a passed or unknown
+    // one read "next in line" with three ahead).
+    return `${head}\n\n${s.ahead > 0 ? (at ? t('comfyq.waiting', { ahead: s.ahead, at }) : t('comfyq.waitingAhead', { ahead: s.ahead })) : t('comfyq.waitingSoon')}`;
   }
   if (s.status === 'processing') {
     const pr = s.progress && s.progress.total ? ` (${Math.round((100 * s.progress.done) / s.progress.total)} %)` : '';
@@ -179,7 +185,7 @@ function bytesOfDataUrl(/** @type {string} */ u) {
   return { mime: m[1].toLowerCase(), bytes: out };
 }
 
-export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
+export function install(/** @type {any} */ app, { followMs = 3000, now = Date.now } = {}) {
   let on = false;
   /** Per chat: the list it was last shown, for a number. In memory, as the project switches are. @type {Map<string, any[]>} */
   const shown = new Map();
@@ -189,16 +195,33 @@ export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
   const following = new Map();
   const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
-  /** Follow one job until it ends (an hour at most), the reply rewritten as it changes; its results kept with the chat. */
+  /** Follow one job until it ends (an hour at most), the reply rewritten as it changes; its results kept with the chat.
+   * ponytail: in memory and an hour at most (review 2026-12-24 L4): a restart of the app, or a job still waiting after an
+   * hour, leaves the reply on its last state; a follow kept across restarts is a plan. */
   async function follow(/** @type {string} */ threadId, /** @type {any} */ caps, /** @type {any} */ g, /** @type {string} */ job, /** @type {string} */ head, /** @type {any} */ update) {
     const self = selfUrlOf(caps); const key = caps.apiKey || null;
     const q = `machine=${encodeURIComponent(g.key)}&job=${encodeURIComponent(job)}`;
-    let last = ''; const started = Date.now();
+    let last = ''; const started = now(); /** @type {number|null} */ let failedSince = null;
+    // The chat may be deleted while its job waits (review 2026-12-24 L1): its result is then not kept.
+    const chatThere = async () => !app.repo || typeof app.repo.getThread !== 'function' || !!(await app.repo.getThread(threadId));
     try {
-      while (Date.now() - started < 3600e3) {
+      while (now() - started < 3600e3) {
         const r = await getComfyqAuth(`${self}/lol/comfyq/job?${q}`, key);
-        const s = r.status === 200 ? r.json : { error: (r.json && r.json.error) || r.error || `HTTP ${r.status}` };
+        if (r.status !== 200 || !r.json || !r.json.status) {
+          if (failedSince == null) failedSince = now();
+          if (now() - failedSince >= FAIL_MS) {
+            await postComfyq(`${self}/lol/comfyq/cancel`, { machine: g.key, job }, key);
+            const why = String((r.json && r.json.error) || r.error || `HTTP ${r.status}`).slice(0, 120);
+            await update(`${head}\n\n${t('comfyq.lostTrackCancelled', { why: escapeMd(why), machine: escapeMd(g.machine) })}`, null);
+            return;
+          }
+          await sleep(followMs);
+          continue;
+        }
+        failedSince = null;
+        const s = r.json;
         if (s && s.status === 'completed') {
+          if (!(await chatThere())) return;
           /** @type {any[]} */ const parts = []; /** @type {string[]} */ const notes = [];
           for (const o of (Array.isArray(s.outputs) ? s.outputs : []).slice(0, 4)) {
             if (!['image', 'video', 'audio'].includes(o.kind)) { notes.push(t('comfyq.resultOther', { kind: escapeMd(o.kind) })); continue; }
@@ -211,10 +234,10 @@ export function install(/** @type {any} */ app, { followMs = 3000 } = {}) {
             const id = await app.repo.putAttachment({ threadId, name, mime: blob.type || o.mime, size: blob.size, sha256: null, status: 'ready', blob });
             if (id) parts.push(o.kind === 'image' ? { type: 'image', attId: String(id) } : { type: 'comfyq-media', attId: String(id), kind: o.kind, mime: blob.type || o.mime });
           }
-          await update([head, '', t('comfyq.done', { seconds: Math.round((Date.now() - started) / 1000) }), ...notes].join('\n'), parts);
+          await update([head, '', t('comfyq.done', { seconds: Math.round((now() - started) / 1000) }), ...notes].join('\n'), parts);
           return;
         }
-        const txt = stateText(head, s);
+        const txt = stateText(head, s, now());
         if (txt !== last) { last = txt; await update(txt, null); }
         if (!s || !s.status || s.status === 'failed' || s.status === 'cancelled' || s.status === 'unknown') return;
         await sleep(followMs);
