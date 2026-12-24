@@ -70,6 +70,11 @@ commit so the history records that a feature was tested + documented before it w
   and **0.14.0 passed** (ready on B 47.6 s, B2 13 s). The listener's image endpoint is not in it (the owner's client
   holds 41995). Both farms down with `lol down`, the stand-in by its pid, no trial vLLM left in WSL, the card back to
   56.2 GB; the live farm untouched (0.0.70, Basalt, 1 client).
+- **Test builds, not installed** (03:16–03:17): the client `0.2.31+n45` (120,660,133 bytes, tonight's strings in its
+  `app.asar`, Electron 45.7.0) and the Farm app `0.0.70+n45` (114,356,027 bytes, the gate's `MAX_PER_ADDRESS` and L10's
+  wording in its `resources/farm`, no config, venv or runtime file); HUMAN_TESTS T16 and T14 part F name them.
+- **L11 (03:20–03:20):** Preferences' Twinmotion text now says a picture of its view goes to the model too, as privacy.md
+  and Unreal's text say; `unit.js` 42, `h0` 3/3.
 - **Filed** (plans, section 1): a follow kept across a restart, the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

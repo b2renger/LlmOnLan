@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 10 low (L8 to L10 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
+**In numbers:** 0 high, 5 medium, 11 low (L8 to L11 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
 list** (02:12) and asked for four more proofs before it was written (who owns a job on the farm, whether a deleted chat's
 text comes back in search, Node's own request deadline, `modelId` on hostile lists): each was run and is in here.
@@ -208,6 +208,14 @@ above); the code of `answer`'s cancel (`following` is per chat). *Fixed the same
 computer: wait for it to end, or cancel it where you started it"* (the farm's tests match *"a job waiting or running"*,
 unchanged); LOL Vibe's *cancel* in a chat with none, while another chat's job waits, says so (`cancelElsewhere`); its
 test failed before; farm 361 on both Nodes, `test:chat` 2,130/0.
+
+### L11 · `shell/renderer/index.html` (Preferences ▸ Assistant tools) · Twinmotion's text did not say a picture of its view goes to the model
+
+privacy.md's Twinmotion line names *"an exported picture"* among what goes to the farm's model, and the Unreal Editor's
+Preferences text names its screenshot; Twinmotion's text said only *"What Twinmotion's tools answer goes to the farm's
+model"*, though its CaptureView answers with a picture (T15, 2026-12-23: shown in Open WebUI's *View Result*).
+*Proof:* the three texts side by side (index.html, privacy.md:45-46). *Fixed the same night:* *"(and a picture of its
+view, when the assistant asks for one)"*; `unit.js` 42 and the harness page's `h0` checks 3/3.
 
 ## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
 
