@@ -103,7 +103,9 @@
     minutes (the owner, 2026-12-23 15:20). A job whose request Open WebUI dropped is cancelled, and so is one the farm
     could not answer about for a minute (`FAIL_MS`, review 2026-12-24 M1: one failed answer had left it running, and the
     farm's one job per address refused the next); each answer says whether the farm took the cancel (after a farm
-    restart it no longer knows the job). It is only ever our own job. What the model needs is checked before
+    restart it no longer knows the job). It is only ever our own job. An upload the farm answers 429 (it sends two
+    pictures at a time, farm-wide) is tried again, `UPLOAD_TRIES` times a second or two apart, here and in LOL Vibe's
+    Generate (review 2026-12-24 L13). What the model needs is checked before
     a picture is sent (M3). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
   - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
   - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field

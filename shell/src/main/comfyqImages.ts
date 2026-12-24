@@ -31,6 +31,10 @@ const POLL_MS = 2000;
 // answer is common (the farm asks the ComfyQ machine with a 4 s timeout; a Wi-Fi blip; a farm restart), and the farm
 // lets one job wait or run per address: a job left behind uncancelled refused this computer's next for up to an hour.
 export const FAIL_MS = 60_000;
+// The farm's relay sends two pictures to ComfyQ at a time, farm-wide, and answers the others a 429 at once (selfServer.js):
+// a class editing photos together met it as a refused edit (review 2026-12-24 L13). Tried again this many times, a second
+// or two apart. ponytail: a fixed number of tries; the relay's own queue if a class needs more.
+export const UPLOAD_TRIES = 12;
 const MAX_PICTURES = 4;
 const PICTURE_MAX = 30 * 1048576;   // the farm's relay takes 30 MB a picture
 const KINDS = { edits: 'image-edit', generations: 't2i' } as const;
@@ -138,7 +142,11 @@ export function makeComfyqImages(deps: ImagesDeps) {
         if (dry.error) return fail(400, `${cut(pick.title, 80)} on ${cut(pick.name, 60)}: ${dry.error}`);
         const files: string[] = [];
         for (const p of req.pictures) {
-            const up = await call(`${farm.self}/lol/comfyq/upload?${q({ machine: pick.machine })}`, farm.key, { body: p.bytes, mime: p.mime });
+            let up = await call(`${farm.self}/lol/comfyq/upload?${q({ machine: pick.machine })}`, farm.key, { body: p.bytes, mime: p.mime });
+            for (let k = 1; up.status === 429 && k < UPLOAD_TRIES && !gone(); k++) {
+                await sleep(1000 + Math.floor((deps.random || Math.random)() * 1000));
+                up = await call(`${farm.self}/lol/comfyq/upload?${q({ machine: pick.machine })}`, farm.key, { body: p.bytes, mime: p.mime });
+            }
             if (up.status !== 200 || !up.json || !up.json.ok || typeof up.json.file !== 'string') return fail(502, `The picture did not reach ComfyQ (${why(up)}).`);
             files.push(up.json.file);
         }

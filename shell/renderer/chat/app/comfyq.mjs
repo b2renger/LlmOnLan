@@ -34,6 +34,9 @@ const RESULT_MAX = 50 * 1048576;
  * 2026-12-24 M2). One failed answer is common (the farm asks the ComfyQ machine with a 4 s timeout; a Wi-Fi blip), and
  * the farm lets one job wait or run per address: a job left behind uncancelled refused the next for up to an hour. */
 export const FAIL_MS = 60_000;
+/** The farm sends two pictures to ComfyQ at a time, farm-wide, and answers the others a 429 (review 2026-12-24 L13):
+ * an upload is tried again this many times, a second or two apart. */
+export const UPLOAD_TRIES = 12;
 /** A kind's name for a person. */
 const KIND_KEY = {
   t2i: 'comfyq.kind_t2i', 'image-edit': 'comfyq.kind_image_edit', i2i: 'comfyq.kind_i2i', i2v: 'comfyq.kind_i2v',
@@ -192,7 +195,7 @@ function bytesOfDataUrl(/** @type {string} */ u) {
   return { mime: m[1].toLowerCase(), bytes: out };
 }
 
-export function install(/** @type {any} */ app, { followMs = 3000, now = Date.now } = {}) {
+export function install(/** @type {any} */ app, { followMs = 3000, now = Date.now, retryMs = 1000 } = {}) {
   let on = false;
   /** Per chat: the list it was last shown, for a number. In memory, as the project switches are. @type {Map<string, any[]>} */
   const shown = new Map();
@@ -272,7 +275,11 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
     for (const p of plan.pictures) {
       const d = bytesOfDataUrl(pics[p.index].dataUrl);
       if (!d) return t('comfyq.refused', { why: 'a picture LOL Vibe could not read' });
-      const up = await postComfyq(`${self}/lol/comfyq/upload?machine=${encodeURIComponent(g.key)}`, d.bytes, key, d.mime);
+      let up = await postComfyq(`${self}/lol/comfyq/upload?machine=${encodeURIComponent(g.key)}`, d.bytes, key, d.mime);
+      for (let k = 1; up.status === 429 && k < UPLOAD_TRIES; k++) {
+        await sleep(retryMs + Math.floor(Math.random() * retryMs));
+        up = await postComfyq(`${self}/lol/comfyq/upload?machine=${encodeURIComponent(g.key)}`, d.bytes, key, d.mime);
+      }
       if (up.status !== 200 || !up.json || !up.json.ok) return t('comfyq.refused', { why: escapeMd((up.json && up.json.error) || up.error || `HTTP ${up.status}`) });
       params[p.key] = up.json.file;
     }

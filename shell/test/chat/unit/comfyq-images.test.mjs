@@ -163,6 +163,19 @@ export default async (test) => {
     assert.deepEqual(asked.filter((x) => ['/lol/comfyq/upload', '/lol/comfyq/book'].includes(x.path)), [], 'no picture sent, nothing booked');
   });
 
+  test('comfyq images: an upload the farm answers 429 (two pictures at a time, farm-wide) is tried again (review 2026-12-24 L13)', async () => {
+    const m = await multipart({ prompt: 'x' }, [{ bytes: PNG, type: 'image/png', name: 'a.png' }]);
+    /** @type {any[]} */ const asked = [];
+    const busy = (/** @type {number} */ n) => { let refused = 0; const base = relay(asked, [DONE]); return async (/** @type {string} */ url, /** @type {any} */ init) => {
+      if (new URL(url).pathname === '/lol/comfyq/upload' && refused < n) { refused++; asked.push({ path: '/lol/comfyq/upload', refused: true }); return { status: 429, json: async () => ({ ok: false, error: 'Two pictures are being sent to ComfyQ already: try again in a moment.' }) }; }
+      return base(url, init);
+    }; };
+    const r = await I.makeComfyqImages({ farm: FARM, fetch: busy(2), sleep: async () => {}, random: () => 0 }).handle('edits', m.body, m.type);
+    assert.deepEqual([r.status, asked.filter((x) => x.path === '/lol/comfyq/upload').length], [200, 3], 'two refusals, then sent: the edit comes back');
+    const never = await I.makeComfyqImages({ farm: FARM, fetch: busy(99), sleep: async () => {}, random: () => 0 }).handle('edits', m.body, m.type);
+    assert.deepEqual([never.status, never.json.error.message], [502, 'The picture did not reach ComfyQ (Two pictures are being sent to ComfyQ already: try again in a moment.).'], `after ${I.UPLOAD_TRIES} tries, said as before`);
+  });
+
   test('comfyq images: the listener\'s route under /images/v1 (bearer, the two models, the request handed on, a dropped request seen)', async () => {
     /** @type {any[]} */ const seen = [];
     const images = {

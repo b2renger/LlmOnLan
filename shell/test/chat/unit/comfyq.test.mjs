@@ -312,4 +312,32 @@ export default (/** @type {any} */ test) => {
       await new Promise((r) => setTimeout(r, 30));
     } finally { globalThis.fetch = was; }
   });
+
+  test('comfyq (review 2026-12-24 L13): a picture the farm answers 429 (two at a time, farm-wide) is sent again', async () => {
+    const app = { registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' }, repo: { putAttachment: async () => 'att-1', getThread: async () => ({ id: 'x' }) } };
+    install(app, { followMs: 1, retryMs: 1 });
+    const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } });
+    let uploads = 0; let cancelled = false;
+    const was = globalThis.fetch;
+    globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url) => {
+      const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o });
+      if (url.endsWith('/lol/comfyq')) return j({ machines });
+      if (url.includes('/lol/comfyq/guide')) return j(guide);
+      if (url.includes('/lol/comfyq/upload')) { uploads++; return uploads <= 2 ? j({ ok: false, error: 'Two pictures are being sent to ComfyQ already: try again in a moment.' }, 429) : j({ ok: true, file: 'lol/up.png' }); }
+      if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
+      if (url.endsWith('/lol/comfyq/cancel')) { cancelled = true; return j({ ok: true }); }
+      if (url.includes('/lol/comfyq/job')) return j(cancelled ? { status: 'cancelled' } : { status: 'scheduled', ahead: 0 });
+      return j({}, 404);
+    });
+    try {
+      const answer = /** @type {any} */ (app).comfyq.answer;
+      await answer('g', 'hi', caps); await answer('g', '1', caps);   // the edit model (its guide needs a picture)
+      const png = 'data:image/png;base64,' + Buffer.from('PICTURE').toString('base64');
+      const first = await answer('g', 'make her top red', caps, { draft: { text: 'make her top red', parts: [{ type: 'image', dataUrl: png }] }, update: async () => {} });
+      assert.match(first, /booked\./, first);
+      assert.equal(uploads, 3, 'two refusals, then sent');
+      await answer('g', 'cancel', caps);
+      await new Promise((r) => setTimeout(r, 30));
+    } finally { globalThis.fetch = was; }
+  });
 };

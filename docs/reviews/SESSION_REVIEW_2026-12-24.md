@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 12 low (L8 to L12 found after the list was first written), 1 question. **All
+**In numbers:** 0 high, 5 medium, 13 low (L8 to L13 found after the list was first written), 1 question. **All
 fixed the same night**, each with a test that fails before, but two parts that are the owner's: a follow kept across a
 restart of the app (L4's rest, a plan) and the farm's half of M1's lockout (a design call). Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
@@ -228,6 +228,16 @@ model was chosen in that chat; the agent never got it. *Proof:* `controller.test
 *"Go ahead: not Generate … actual [ 'a red bicycle', 'Go ahead' ]"*. *Fixed the same night:* the Generate branch takes
 only a message a person typed (the app's own name their chat; the composer's never do); the test passes, `test:chat`
 2,131/0, k24 and k44 10/0.
+
+### L13 · `farm/src/selfServer.js:215` with `comfyqImages.ts` and `app/comfyq.mjs` · in a class, most picture uploads to ComfyQ were refused
+
+The farm's relay sends two pictures to ComfyQ at a time, farm-wide, and answers every other upload a 429 at once
+(*"Two pictures are being sent to ComfyQ already: try again in a moment"*). Neither client tried again: Open WebUI's
+Image switch answered 502, LOL Vibe *"ComfyQ did not take the job"*. A class editing photos at the same moment meets it.
+*Proof* (`p7-uploads.cjs`, the farm's own `startSelfServer` in-process, a stand-in upload of 400 ms, four addresses at
+once): `200, 200, 429, 429`. *Fixed the same night, on the clients:* an upload answered 429 is sent again, `UPLOAD_TRIES`
+(12) times a second or two apart; past that, said as before. Two tests failing before; `test:chat` 2,133/0, k44 1/0.
+The relay's own queue would be the farm's change, if a class needs more.
 
 ## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
 

@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–03:57) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 12 low; all fixed but two parts that are the owner's**
+## 2026-12-24 (02:00–04:01) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 13 low; all fixed but two parts that are the owner's**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -92,6 +92,9 @@ commit so the history records that a feature was tested + documented before it w
   fix the errors* and a schedule's message went to ComfyQ, not to the coding agent. The Generate branch now takes only
   what a person typed; its controller test failed before; `test:chat` 2,131/0, k24 and k44 10/0. (A schedule whose
   chat is deleted sends nothing: `send` returns on a named chat that is gone, `controller.mjs:357-359`.)
+- **L13 (03:57–04:01):** the farm's relay sends two pictures to ComfyQ at a time, farm-wide, and answers the rest 429;
+  neither client retried (four at once: 200, 200, 429, 429, in-process). Both now try an upload again up to 12 times,
+  a second or two apart. Two tests failing before; `test:chat` 2,133/0, k44 1/0.
 - **Filed** (plans, section 4): [COMFYQ_FOLLOW_PLAN](plans/COMFYQ_FOLLOW_PLAN.md) (a follow kept across a restart, written), the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
