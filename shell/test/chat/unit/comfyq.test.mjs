@@ -284,4 +284,32 @@ export default (/** @type {any} */ test) => {
     assert.ok(linksIn(md).every((l) => /^https:/.test(String(l.href || l.url || ''))), 'the address is no link');
     assert.ok(!/\{page\}/.test(guideMarkdown(guide) + planFor(video, 'x', 0).error + stateText('H', { error: 'gone' })), 'no placeholder left, with or without a key');
   });
+
+  test('comfyq (review 2026-12-24 L10): "cancel" in a chat with no job, while another chat\'s job waits, says where it is', async () => {
+    // The farm lets one job wait or run per computer, and refused a second booking with "… or write cancel": written in
+    // the other chat, "cancel" answered "No job of this chat is waiting or running".
+    const app = { registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' }, repo: { putAttachment: async () => 'att-1', getThread: async () => ({ id: 'x' }) } };
+    install(app, { followMs: 1 });
+    const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } });
+    let cancelled = false;
+    const was = globalThis.fetch;
+    globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url) => {
+      const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o });
+      if (url.endsWith('/lol/comfyq')) return j({ machines: [{ key: '192.0.2.5:3000', name: 'AN-ONE', models: [{ id: 'krea', title: 'Krea', kind: 't2i' }] }] });
+      if (url.includes('/lol/comfyq/guide')) return j({ machine: 'AN-ONE', model: 'krea', title: 'Krea', kind: 't2i', inputs: [{ key: 'text', type: 'textarea', required: true }] });
+      if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
+      if (url.endsWith('/lol/comfyq/cancel')) { cancelled = true; return j({ ok: true }); }
+      if (url.includes('/lol/comfyq/job')) return j(cancelled ? { status: 'cancelled' } : { status: 'scheduled', ahead: 1 });
+      return j({}, 404);
+    });
+    try {
+      const answer = /** @type {any} */ (app).comfyq.answer;
+      await answer('a', 'hi', caps); await answer('a', '1', caps);
+      await answer('a', 'a red bicycle', caps, { draft: { text: 'a red bicycle', parts: [] }, update: async () => {} });
+      assert.match(await answer('b', 'cancel', caps), /^No job of this chat is waiting or running; one of another chat is: write “cancel” there\.$/);
+      assert.match(await answer('a', 'cancel', caps), /Asked AN\\-ONE to cancel it/);
+      for (let i = 0; i < 100 && cancelled; i++) await new Promise((r) => setTimeout(r, 5));
+      await new Promise((r) => setTimeout(r, 30));
+    } finally { globalThis.fetch = was; }
+  });
 };

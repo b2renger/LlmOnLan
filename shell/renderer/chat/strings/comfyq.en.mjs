@@ -49,6 +49,7 @@ registerStrings('comfyq', {
   resultBig: 'A result of over {mb} MB stays on {machine}: open it from ComfyQ’s own page{page}.',
   cancelAsked: 'Asked {machine} to cancel it.',
   nothingToCancel: 'No job of this chat is waiting or running.',
+  cancelElsewhere: 'No job of this chat is waiting or running; one of another chat is: write “cancel” there.',
   lostTrack: 'LOL Vibe lost track of the job ({why}): look on ComfyQ’s own page{page}.',
   followEnded: 'LOL Vibe stopped following this job after an hour: it may still wait or run on {machine}; look on ComfyQ’s own page{page}.',
   lostTrackCancelled: 'LOL Vibe lost track of the job ({why}) for a minute, so it asked {machine} to take it out of the queue: write your prompt again to try again.',

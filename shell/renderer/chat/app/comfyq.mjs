@@ -294,7 +294,8 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
       // "cancel" while a job of this chat waits or runs.
       if (/^\s*(cancel|stop|annuler)\s*$/i.test(String(text || ''))) {
         const f = following.get(threadId);
-        if (!f) return t('comfyq.nothingToCancel');
+        // The farm lets one job wait or run per computer: one of another chat is said (review 2026-12-24 L10).
+        if (!f) return following.size ? t('comfyq.cancelElsewhere') : t('comfyq.nothingToCancel');
         const r = await postComfyq(`${self}/lol/comfyq/cancel`, { machine: f.machine, job: f.job }, caps.apiKey || null);
         return r.status === 200 ? t('comfyq.cancelAsked', { machine: escapeMd(f.name) }) : t('comfyq.refused', { why: escapeMd((r.json && r.json.error) || r.error || `HTTP ${r.status}`) });
       }

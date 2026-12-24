@@ -477,7 +477,8 @@ function makeGenerate({ machines, rpc, password = () => null }) {
         password,
         upload: async (machine, mime, bytes) => { const m = open(machine); return m ? upload(m, mime, bytes) : { ok: false, error: 'That ComfyQ machine is not open for bookings now.' }; },
         book: async (ip, b) => {
-            if (busy(ip)) return { ok: false, error: 'You have a job waiting or running on ComfyQ: wait for it, or write “cancel”.' };
+            // Said for every client (review 2026-12-24 L10: "write cancel" is LOL Vibe's word; Open WebUI has none to write).
+            if (busy(ip)) return { ok: false, error: 'You have a job waiting or running on ComfyQ from this computer: wait for it to end, or cancel it where you started it.' };
             const r = await rpc().call({ op: 'book', machine: b.machine, model: b.model, prompt: b.prompt, params: b.params });
             if (r && r.ok && typeof r.job === 'string') {
                 jobs.set(r.job, { machine: b.machine, ip, files: new Map(), at: Date.now(), ended: false });

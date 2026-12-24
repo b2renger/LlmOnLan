@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–02:40) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 7 low; all but M4 fixed**
+## 2026-12-24 (02:00–03:05) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 10 low; all fixed but two filed parts**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -59,6 +59,10 @@ commit so the history records that a feature was tested + documented before it w
 - **L9, found going deeper (02:57–03:00):** a Generate reply lost its markdown form and its video or sound through a
   chat export and import (the import's allow-list had neither). Both kept now, checked as any imported field;
   `transfer.test.mjs`'s round trip failed before; `test:chat` 2,129/0.
+- **L10 (03:01–03:05):** the farm's one-job refusal said *write "cancel"* to every caller (LOL Vibe's word; Open WebUI has
+  nowhere to write it), and *cancel* in a second LOL Vibe chat answered *no job of this chat*. The farm now says *cancel
+  it where you started it*; LOL Vibe names the other chat's job. Test failing before; farm 361 on both Nodes,
+  `test:chat` 2,130/0.
 - **Filed** (plans, section 1): a follow kept across a restart, the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 9 low (L8 and L9 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
+**In numbers:** 0 high, 5 medium, 10 low (L8 to L10 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
 list** (02:12) and asked for four more proofs before it was written (who owns a job on the farm, whether a deleted chat's
 text comes back in search, Node's own request deadline, `modelId` on hostile lists): each was run and is in here.
@@ -197,6 +197,17 @@ an unknown kind ("comfyq-media") … dropped"*; only a picture came back.
 `imported reply: status local | markdown undefined | parts ["image"]`. *Fixed the same night:* both in the allow-list,
 `markdown` only as `true`, a media part's `kind` video or audio and its `mime` a video or audio type or dropped;
 `transfer.test.mjs`'s new round trip failed before; `test:chat` 2,129/0.
+
+### L10 · `farm/src/comfyq.js:480`, `app/comfyq.mjs` · the farm's one-job refusal tells every caller to *write "cancel"*
+
+The farm lets one ComfyQ job wait or run per computer, and refused a second booking with *"You have a job waiting or
+running on ComfyQ: wait for it, or write "cancel""*. That is LOL Vibe's word: Open WebUI's Image switch and its ComfyQ
+tool pass the sentence on, with nothing to write it to; and in a second LOL Vibe chat *cancel* answered *"No job of this
+chat is waiting or running"*, the job being the other chat's. *Proof:* the farm's own refusal in `p4-lockout.cjs` (A2
+above); the code of `answer`'s cancel (`following` is per chat). *Fixed the same night:* the farm says *"… from this
+computer: wait for it to end, or cancel it where you started it"* (the farm's tests match *"a job waiting or running"*,
+unchanged); LOL Vibe's *cancel* in a chat with none, while another chat's job waits, says so (`cancelElsewhere`); its
+test failed before; farm 361 on both Nodes, `test:chat` 2,130/0.
 
 ## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
 
