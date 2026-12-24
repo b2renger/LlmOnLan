@@ -104,7 +104,7 @@ commit so the history records that a feature was tested + documented before it w
   the stand-in by its pid, the card back to 56.2 GB. **Both test builds made again from `423fd1e5`:** the client
   `0.2.31+n45` (120,660,530 bytes, sha256 `ba11cd24…`) and the Farm app `0.0.70+n45` (114,356,721 bytes, sha256
   `c09e5cb1…`), every change of the night inside; HUMAN_TESTS T16 and T14 part F name them.
-- **The advisor's last read (04:35), and what it changed (04:36–04:41):**
+- **The advisor's last read (04:35), and what it changed (04:35–04:41):**
   - L13's retries came out of no budget: the image wait now counts from the request's arrival, so on 0.14.0 (300 s in
     all) the person reads our sentence and not Open WebUI's timeout. Its test failed before (given up at 430 s);
     `test:chat` 2,133/0.
