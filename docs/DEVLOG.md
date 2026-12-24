@@ -39,6 +39,12 @@ commit so the history records that a feature was tested + documented before it w
   workflows); `E:/ComfyQ` is at 12-23 (87). Its test skipped whenever the checkout moved: the suite's *1 skipped*.
   Regenerated with `scripts/gen-comfyq-prompts.cjs E:/ComfyQ` (the checkout untouched); three asserts moved to examples
   the new catalog still shows; `test:chat` 2,128/0, nothing skipped.
+- **The last review's L9** (02:40–02:44; due once the tags were out): Files ▾ lists what the Preview copied
+  (`vendor/three/`) once the Preview's page has loaded (`project-panel.mjs` `mountFrame`, a `load` listener). Harness
+  k41's new check failed on the code before (*waitFor timed out*) and passes; k24 and k41 10/0; `test:chat` 2,128/0.
+  HUMAN_TESTS T13 step 1 says so. **Both Open WebUI checks** on the fixed build with the released 0.14.3:
+  `owui_image_edit_check.js` PASSED (02:30) and `owui_comfyq_check.js` PASSED (02:40, its four points, a stand-in
+  model and farm).
 - **Filed** (plans, section 1): M4 (one computer can make the farm refuse every chat for five minutes) and a follow kept
   across a restart; Q1 (empty *New chat* rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

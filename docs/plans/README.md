@@ -196,10 +196,8 @@ file stays the whole list.
      shows it: the test build's Farm app from a scratch data folder, with the log patch, under the same load: does
      it restart the farm, does it end, and what do its three new lines say? Whatever it shows is a finding with its
      log; a bug it reproduces is fixed with that run as its test. **S**. Farm, Farm app.
-   - **L9, the client: the Project panel's Files menu misses what the Preview copied** (three.js under
-     `vendor/three/`, until the panel is closed and opened again; seen on the test build, 2026-12-21). List the
-     files again when the Preview's page has loaded, with a harness check (k41 has the page). After the tags.
-     **S**. Client.
+   - **L9, the client: the Project panel's Files menu misses what the Preview copied**: **fixed on `main`
+     2026-12-24** (night n° 45: the list refreshed when the Preview's page has loaded; k41 checks it, failing before).
    - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
      with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,
      compared in `sidecarManager.ts` `installFrom` before `tar`; a release without one installs as today. It changes

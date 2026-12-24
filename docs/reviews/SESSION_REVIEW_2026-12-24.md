@@ -231,3 +231,6 @@ BLIP-3D in place of Bernini-R, which got one; *FLUX.2 Klein* matches 7, UltraTex
   the fix): `test:chat` 2,127/0/1, k44 1/0, and `owui_image_edit_check.js` through the released Open WebUI 0.14.3 and
   the live farm's Qwen4 as one person, a stand-in relay: PASSED (02:30). **Filed:** M4 and a follow kept across a
   restart (the plans' section 1), Q1 (section 4).
+- **And the last review's L9**, due once the tags were out (the queue): the Project panel lists what the Preview copied
+  (`vendor/three/`) once the page has loaded (`mountFrame`); harness k41's new check failed before it and passes with it;
+  k24 and k41 10/0, `test:chat` 2,128/0.

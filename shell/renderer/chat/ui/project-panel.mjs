@@ -912,6 +912,9 @@ function createPanel(host, app) {
     unmountFrame();
     frame = servedFrame(doc, src, t('project.tabPreview'));   // host.mjs: the one module that makes iframes
     frame.className = 'chat-proj-frame';
+    // The page, loaded, may have had files copied in for it (three.js under vendor/three/, studio.ts ensureVendorThree):
+    // Files ▾ lists them now, not when the panel is next opened (review 2026-12-21 L9).
+    frame.addEventListener('load', () => { void refreshFiles(); });
     frameWrap.prepend(frame);
     frameWrap.hidden = false;
     annotate.hidden = false;

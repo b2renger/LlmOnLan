@@ -231,7 +231,8 @@
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
   bundle's own list, missing files only, never through a link; the page check, on the same server, may be the first to
-  ask), so the files are the project's from then on (committed, shared, pushed) — and the **agent-page** skill has the agent write
+  ask), so the files are the project's from then on (committed, shared, pushed; the panel's **Files ▾** lists them once the
+  Preview's page has loaded, `project-panel.mjs` `mountFrame`, review 2026-12-21 L9, on `main` since 2026-12-24) — and the **agent-page** skill has the agent write
   pages whose own JavaScript runs a step loop with the farm's model and the page's tools. The patch also fits compaction to small windows (v0.2.5: with dsh's 65536-token
   default headroom a 32k window never compacted). dsh sessions die with the process (no resume): a new one gets a
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that

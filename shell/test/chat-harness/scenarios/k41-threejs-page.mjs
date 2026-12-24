@@ -80,6 +80,13 @@ export default [
             h.assert(drew.colours >= 3, `the page drew a scene, not one flat colour (${drew.colours} colours in 256 samples by frame ${drew.frame}; page and buffer ${drew.size}; context lost: ${drew.lost})`);
             const shot = await h.screenshot('k41-threejs-cube');
             if (shot) h.note(`screenshot ${shot}`);
+            // Review 2026-12-21 L9: Files ▾ lists what the Preview copied (vendor/three/), with the panel left open; before,
+            // it listed index.html alone until the panel was closed and opened again.
+            const listed = await h.waitFor(() => {
+                const names = [...document.querySelectorAll('#lolchat .chat-proj-file')].map((b) => String(b.textContent || ''));
+                return names.includes('vendor/three/three.module.js') ? names : null;
+            }, { timeout: 10000 });
+            h.assert(listed.includes('index.html') && listed.some((n) => n.startsWith('vendor/three/addons/') || n.startsWith('vendor/three/controls/')), `Files ▾ lists the page and three.js's files (${listed.length}: ${listed.slice(0, 6).join(', ')})`);
 
             // 2. The page check ran it too: nothing under the reply. Judged once its live line ("Checking the page") is gone,
             //    so a note that came late cannot be missed.

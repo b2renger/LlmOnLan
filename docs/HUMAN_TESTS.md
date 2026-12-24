@@ -186,9 +186,9 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
 1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
    **Preview**: the scene draws and turns when you drag. three.js is now in the project, under `vendor/three/` (put
-   there by LlmOnLan the first time the Preview opened the page): **Files ▾** lists it once the panel has been closed
-   and opened again (the **Project** button twice), not at once: its list is not refreshed by that copy (seen on the
-   test build, 2026-12-21; filed).
+   there by LlmOnLan the first time the Preview opened the page): **Files ▾** lists it once the page has loaded, on
+   `main` since 2026-12-24 (review 2026-12-21 L9; harness k41). Up to v0.2.31 it listed it only once the panel had been
+   closed and opened again (the **Project** button twice).
 2. In the same chat: *"ajoute une lune autour de la Terre"*. The Preview draws again, with the moon.
 3. The share button beside the project's name (its tip: *Share on the LAN*), then open the address it shows on the
    phone or the other computer: the same scene draws there, nothing taken from the internet.
