@@ -51,6 +51,8 @@ processed in a cloud; the code follows the ponytail ladder.
 - [MODEL_LABELS_PLAN.md](MODEL_LABELS_PLAN.md) — **LOL Vibe's label for a model follows the model, not the first
   letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
   finding's fix, written 2026-12-21; **its patch on `main` since 2026-12-21 16:37** (both suites).
+- [COMFYQ_FOLLOW_PLAN.md](COMFYQ_FOLLOW_PLAN.md) — **LOL Vibe's Generate: a job still followed after the app restarts**
+  (review 2026-12-24 L4). Proposed; waits for the owner.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
   **approved by the owner, 2026-12-21** (it changes a line of Open WebUI's contract, in the same commit).
@@ -70,13 +72,8 @@ file stays the whole list.
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night
      n° 45: 256 MB per address, a body stalled 10 s dropped; its test on both Nodes). In the next Farm app release.
-   - **The farm's half of M1's lockout:** `comfyq.js` `makeGenerate` `busy` counts a job until its state says it
-     ended or an hour passed; a client whose cancel the farm could not pass on (the machine timed out) is refused its
-     next booking for that hour. Whether a refused cancel should free the address (the one-job rule bends for that
-     job) is a design call: **S**. Farm. Ask the owner if unsure.
-   - **L4's rest, a followed job's reply stops moving after a restart of the app** (the follow is in memory): whether
-     a follow should survive a restart is a plan (a feature). The hour's line, L3 and L5 were fixed the same night.
-     **S–M**. Client.
+   - The rest is the owner's (section 4): the farm's half of M1's lockout, and [COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md)
+     (L4's rest). Everything else of that review was fixed the same night.
 000000. **[OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md): a picture attached in an Open WebUI chat, edited by ComfyQ**
    (the owner's ask of 2026-12-23 13:18; **approved 14:21** with its privacy.md line, generation through the same
    switch, on whenever the farm offers ComfyQ). Open WebUI's own *Image* switch and `generate_image` post the picture to
@@ -1102,6 +1099,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **[COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md): LOL Vibe's Generate keeps following a job after the app restarts**
+  (review 2026-12-24 L4's rest, written 2026-12-24): today the reply freezes on *Waiting* at a restart. **S**. Client.
+- **The farm's half of review 2026-12-24 M1's lockout:** `comfyq.js` `makeGenerate` `busy` counts a job until its
+  state says it ended or an hour passed, so a client whose cancel the farm could not pass on (the ComfyQ machine timed
+  out) is refused its next booking for that hour. Whether a refused cancel frees the address (the one-job rule bending
+  for that job) is **the owner's**, then **S**. Farm.
 - **Empty *New chat* rows stay in LOL Vibe's list** (review 2026-12-24 Q1): `controller.mjs` `newThread` writes the
   chat at once, so each *New chat* left unused stays (three after a morning's clicks, 2026-12-23). Whether a chat with
   no message is dropped when the person leaves it is **the owner's**, then a plan.
