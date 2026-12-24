@@ -159,13 +159,14 @@ fails: say which; your farm goes back with `LlmOnLan-Farm-Setup-0.0.68.exe` from
   (DEVLOG 2026-12-23). farm-v0.0.69 tagged at 09:08.
 
 **Part F, the test build 0.0.70+n45: the gate one computer cannot fill (3 min, this computer, a quiet hour).** Built
-2026-12-24 by night n° 45, not installed: `farm-app\dist\LlmOnLan-Farm-Setup-0.0.70+n45.exe` (114,356,027 bytes, sha256
-`dab13dc7f07def065b8b17ab600cd76539c749f030cc196466ded98bed1a420e`; unsigned: *More info ▸ Run anyway*; it installs over
-farm-v0.0.70, and the next release over it). It is farm-v0.0.70 **plus two changes** (review 2026-12-24 M4 and L10): one
+2026-12-24 by night n° 45, not installed: `farm-app\dist\LlmOnLan-Farm-Setup-0.0.70+n45.exe` (114,356,721 bytes, sha256
+`c09e5cb154234923ecc34473287d92bdb8bac9d9f66daad5077884d6229a4f42`, built from `423fd1e5`; unsigned: *More info ▸ Run anyway*; it installs over
+farm-v0.0.70, and the next release over it). It is farm-v0.0.70 **plus three changes** (review 2026-12-24 M4, L10, L14): one
 computer may have at most 256 MB of requests being read at once, and a request that stops arriving for 10 s is dropped
 (before, eight idle uploads from one laptop refused everyone's chat for five minutes); the farm's refusal of a second
-ComfyQ job from one computer says *"cancel it where you started it"*, not *"write cancel"*. Nothing a person does
-changes. **Checked** (DEVLOG 2026-12-24): the farm's suite 361 on both Nodes (the gate's new test fails without it);
+ComfyQ job from one computer says *"cancel it where you started it"*, not *"write cancel"*; a ComfyQ machine is asked
+for its job list once every 2 s, not at every poll of every job. Nothing a person does
+changes. **Checked** (DEVLOG 2026-12-24): the farm's suite 362 on both Nodes (each new test fails without its change);
 the client's release check through farm A from the same code passed on Open WebUI 0.14.3 and 0.14.0.
 1. Close the Farm app, install it; the window says *v0.0.70+n45*; the farm comes back on Basalt with Qwen4, 48 people.
 2. A chat in Open WebUI and one in LOL Vibe answer; a photo attached in Open WebUI is described.
@@ -301,12 +302,13 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
 
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
 *Needs:* the client test build **0.2.31+n45**, built 2026-12-24 by night n° 45, not installed:
-`shell\dist\LlmOnLan-Setup-0.2.31+n45-windows-x64.exe` (120,660,060 bytes, sha256
-`2420d96ace1b33c20ca15d44d07413c4e70333f8e8857b73da10a9f073c31afd`; unsigned: *More info ▸ Run anyway*; it installs over
+`shell\dist\LlmOnLan-Setup-0.2.31+n45-windows-x64.exe` (120,660,530 bytes, sha256
+`ba11cd2473e2242b97ceee6cf6e3beaacd77781479104db98b998362271c8fbd`, built from `423fd1e5`; unsigned: *More info ▸ Run anyway*; it installs over
 this computer's `0.2.30+d1223e` and keeps your data folder). It is v0.2.31 plus the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
 picture leaves for a job that is refused, LOL Vibe's Generate counts the jobs ahead and keeps nothing of a chat you
-delete, and an exported chat keeps its ComfyQ video (the review's list). Its Open WebUI stays 0.14.0 until *Check for
+delete, *Go ahead* and *Try to fix* stay the agent's with Generate on, an upload the farm turns away is tried again,
+and an exported chat keeps its ComfyQ video (the review's list). Its Open WebUI stays 0.14.0 until *Check for
 chat-engine update* (your click; one way). Also: the PRO 6000's farm (its ComfyQ is on), ComfyQ's AN-A6000 up.
 1. An Open WebUI chat on Qwen4: the **+** beside the message box ▸ switch on **Image** (it stays on for that chat).
 2. Attach a photo of yours and ask *"make the sky a sunset, keep everything else"*: after a minute or two, the edited

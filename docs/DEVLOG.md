@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–04:05) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
+## 2026-12-24 (02:00–04:35) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -98,6 +98,12 @@ commit so the history records that a feature was tested + documented before it w
 - **L14 (04:05–04:05):** each poll of a waiting ComfyQ job made the farm fetch the machine's whole recent job list (30 polls:
   30 lists, 4.4 MB, in-process). The list is now kept 2 s per machine and shared; its test failed before; farm 362 on
   both Nodes.
+- **The final code checked again** (04:06–04:35): the whole harness 445/1, the one *k2-shots-dark* (a Computer canvas
+  scenario, untouched since 12-16, a known flake in the DEVLOG): alone 3/3. `npm run pack` of `423fd1e5` and the release
+  check `--hostile --farm2` on it: **0.14.3 passed** (ready on B 16.2 s) and **0.14.0 passed** (31.7 s); both farms down,
+  the stand-in by its pid, the card back to 56.2 GB. **Both test builds made again from `423fd1e5`:** the client
+  `0.2.31+n45` (120,660,530 bytes, sha256 `ba11cd24…`) and the Farm app `0.0.70+n45` (114,356,721 bytes, sha256
+  `c09e5cb1…`), every change of the night inside; HUMAN_TESTS T16 and T14 part F name them.
 - **Filed** (plans, section 4): [COMFYQ_FOLLOW_PLAN](plans/COMFYQ_FOLLOW_PLAN.md) (a follow kept across a restart, written), the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
