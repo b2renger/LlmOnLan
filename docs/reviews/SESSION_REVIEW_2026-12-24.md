@@ -8,7 +8,7 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 11 low (L8 to L11 found after the list was first written), 1 question. **All
+**In numbers:** 0 high, 5 medium, 12 low (L8 to L12 found after the list was first written), 1 question. **All
 fixed the same night**, each with a test that fails before, but two parts that are the owner's: a follow kept across a
 restart of the app (L4's rest, a plan) and the farm's half of M1's lockout (a design call). Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
@@ -218,6 +218,16 @@ Preferences text names its screenshot; Twinmotion's text said only *"What Twinmo
 model"*, though its CaptureView answers with a picture (T15, 2026-12-23: shown in Open WebUI's *View Result*).
 *Proof:* the three texts side by side (index.html, privacy.md:45-46). *Fixed the same night:* *"(and a picture of its
 view, when the assistant asks for one)"*; `unit.js` 42 and the harness page's `h0` checks 3/3.
+
+### L12 · `shell/renderer/chat/app/controller.mjs:470` · with Generate on, *Go ahead*, *Try to fix the errors* and a schedule went to ComfyQ
+
+Generate is one switch for every chat. The app sends three messages of its own to the coding agent, each naming its
+chat: Plan first's *Go ahead* and the page check's *Try to fix the errors* (`ui/project-panel.mjs:82`, `:120`), and a
+schedule's (`projects/schedule.mjs:94`). With Generate left on, each went to ComfyQ: its list, or a real booking when a
+model was chosen in that chat; the agent never got it. *Proof:* `controller.test.mjs`'s new test, on the old code:
+*"Go ahead: not Generate … actual [ 'a red bicycle', 'Go ahead' ]"*. *Fixed the same night:* the Generate branch takes
+only a message a person typed (the app's own name their chat; the composer's never do); the test passes, `test:chat`
+2,131/0, k24 and k44 10/0.
 
 ## After the advisor's second read (02:44): two gaps in tonight's own fixes, closed
 

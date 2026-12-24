@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-24 (02:00–03:52) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 10 low; all fixed but two filed parts**
+## 2026-12-24 (02:00–03:57) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 12 low; all fixed but two parts that are the owner's**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the
   Farm app 16 + 3; `test:chat` 2,121/0/1, lint clean; the whole client harness 446/0 (02:05–02:25).
@@ -88,6 +88,10 @@ commit so the history records that a feature was tested + documented before it w
 - **Left running, not the session's:** the Farm app's own Ollama (`farm-runtime\ollama`, 127.0.0.1:11434), started
   2026-12-21 04:28:30 with its parent gone (night n° 41's outage); untouched. Nothing of the session's is left; the live
   farm as at 02:01 (0.0.70, Basalt with Qwen4, 1 client, 0 of 48 seats), the card at 56.2 GB (56.1 at the start).
+- **L12 (03:53–03:57), found reading the schedule:** with Generate on (one switch for every chat), *Go ahead*, *Try to
+  fix the errors* and a schedule's message went to ComfyQ, not to the coding agent. The Generate branch now takes only
+  what a person typed; its controller test failed before; `test:chat` 2,131/0, k24 and k44 10/0. (A schedule whose
+  chat is deleted sends nothing: `send` returns on a named chat that is gone, `controller.mjs:357-359`.)
 - **Filed** (plans, section 4): [COMFYQ_FOLLOW_PLAN](plans/COMFYQ_FOLLOW_PLAN.md) (a follow kept across a restart, written), the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):

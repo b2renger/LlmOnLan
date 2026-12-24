@@ -469,7 +469,10 @@ export function createController(app) {
         }
         // COMFYQ_PLAN step 2: with Generate on, the reply comes from ComfyQ's own data (app/comfyq.mjs), not from the
         // chat's model: no request to the model, no seat. A continue or a regenerate is the model's, as before.
-        if (mode === 'new' && !how.into && app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active()) {
+        // Only what a person typed: the app's own messages to the agent name their chat (Go ahead, Try to fix, a
+        // schedule: projects/schedule.mjs, ui/project-panel.mjs) and stay the model's (review 2026-12-24 L12).
+        const typed = !(o.draft && typeof o.draft.threadId === 'string' && o.draft.threadId);
+        if (mode === 'new' && !how.into && typed && app.comfyq && typeof app.comfyq.active === 'function' && app.comfyq.active()) {
           const said = o.draft && typeof o.draft.text === 'string' ? o.draft.text : '';
           const row = target;
           // Its text is markdown (a numbered list, a guide with links): drawn as a body, still a note (render/thread-view.mjs).

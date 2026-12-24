@@ -60,7 +60,9 @@
   · NVFP4*), and says apart "does not see" from "the farm does not say"; with **Generate** on, a picture is taken
   whatever the chat's model sees (it is for a ComfyQ model). **Generate** (COMFYQ_PLAN steps 2 and 3, on `main`
   2026-12-21, `app/comfyq.mjs`): a pill beside Send when the farm counts ComfyQ models open (`/lol/self` `comfyq`); on,
-  a message is answered by the app from ComfyQ's data through the farm (`net/comfyq.mjs`, `/lol/comfyq*`), not by the
+  a message a person types is answered by the app from ComfyQ's data through the farm (`net/comfyq.mjs`, `/lol/comfyq*`;
+  the app's own messages to the agent, *Go ahead*, *Try to fix the errors* and a schedule's, stay the model's: review
+  2026-12-24 L12), not by the
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
   the reply follows it (the place in the queue, counted even when ComfyQ's start time has passed, the progress, the

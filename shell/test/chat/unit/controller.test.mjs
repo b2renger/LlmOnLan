@@ -985,4 +985,24 @@ export default (test) => {
     await app.repo.scanMessages((m) => { if (m.threadId === thread.id) orphans.push(m); });
     assert.deepEqual(orphans, [], 'no message survived the thread it belonged to');
   });
+
+  test('Generate answers what a person types, never the app\'s own messages to the agent: Go ahead, Try to fix, a schedule (review 2026-12-24 L12)', async () => {
+    // Generate is one switch for every chat (app/comfyq.mjs). The three messages the app sends itself name their chat
+    // (projects/schedule.mjs, ui/project-panel.mjs): with Generate on, they went to ComfyQ, not to the coding agent.
+    const { app, controller } = await makeWorld();
+    /** @type {string[]} */ const asked = [];
+    app.comfyq = /** @type {any} */ ({ active: () => true, answer: async (/** @type {string} */ _t, /** @type {string} */ said) => { asked.push(said); return 'ComfyQ.'; } });
+    const calls = stubFetch(sseResponse([chunk({ content: 'on it' }), chunk({}, 'stop')]));
+    try {
+      const thread = controller.newThread();
+      await controller.send({ text: 'a red bicycle', parts: [], model: 'assistant' });
+      await settle();
+      assert.deepEqual(asked, ['a red bicycle'], 'typed: Generate answers it');
+      assert.equal(calls.filter((c) => /chat\/completions/.test(c.url)).length, 0, 'and the model is not asked');
+      await controller.send({ threadId: thread.id, text: 'Go ahead', model: 'assistant' });
+      await settle();
+      assert.deepEqual(asked, ['a red bicycle'], 'Go ahead: not Generate');
+      assert.equal(calls.filter((c) => /chat\/completions/.test(c.url)).length, 1, 'the model is asked');
+    } finally { calls.restore(); }
+  });
 };
