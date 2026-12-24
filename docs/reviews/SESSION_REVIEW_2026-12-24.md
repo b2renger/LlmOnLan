@@ -8,7 +8,9 @@ shell and Open WebUI's contract: **LOL Vibe and the IDE**, with n° 44's pointer
 `allow="fullscreen"`, `perf.js` `basaltSample`, `up.js` `basaltState.root`) and the new picture path through Open
 WebUI's Image switch (`comfyqImages.ts`, built and released 12-23).*
 
-**In numbers:** 0 high, 5 medium, 11 low (L8 to L11 found after the list was first written), 1 question. Every finding below was proved by running the code (the proofs are
+**In numbers:** 0 high, 5 medium, 11 low (L8 to L11 found after the list was first written), 1 question. **All
+fixed the same night**, each with a test that fails before, but two parts that are the owner's: a follow kept across a
+restart of the app (L4's rest, a plan) and the farm's half of M1's lockout (a design call). Every finding below was proved by running the code (the proofs are
 scripts in the session's scratch folder, quoted with their output); none rests on reading alone. **The advisor read the
 list** (02:12) and asked for four more proofs before it was written (who owns a job on the farm, whether a deleted chat's
 text comes back in search, Node's own request deadline, `modelId` on hostile lists): each was run and is in here.
@@ -145,7 +147,7 @@ hour (a class's videos on one machine), leaves the reply on its last state (*"Wa
 good. *Proof:* the code (`following` is a `Map`; `while (Date.now() - started < 3600e3)` ends with no `update`); no
 `ponytail:` comment names the ceiling. *Fix proposed:* say so when the follow stops (one line), and a plan if follows
 should survive a restart (a feature). *The line fixed later the same night (`followEnded`, its test); a follow kept
-across a restart: filed.*
+across a restart: [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md), waiting on the owner.*
 
 ### L5 · `shell/src/main/comfyqTools.ts:160-170` · a model id quoted from the catalog can book another open model
 
@@ -226,7 +228,7 @@ view, when the assistant asks for one)"*; `unit.js` 42 and the harness page's `h
   there"* when it was not taken; LOL Vibe's `lostTrackStill` the same. Tests: the relay's cancel answering 400 on each
   path, failing before.
   **The client cannot close the lockout alone:** when the cancel is refused by a farm that still knows the job (the
-  machine timed out), the farm's `busy` keeps counting it for up to an hour. That half is the farm's, filed beside M4.
+  machine timed out), the farm's `busy` keeps counting it for up to an hour. That half is the farm's: a design call, in the plans' section 4 (the owner's).
 - **L1 left a deleted chat's job queued:** the follow went on polling, the job kept its place, and the farm's one job
   per address then refused the person's next booking from another chat, whose *cancel* answers *"No job of this
   chat"*. Now a chat found deleted at a poll has its waiting or running job cancelled, and nothing is fetched or kept.
@@ -279,8 +281,9 @@ view, when the assistant asks for one)"*; `unit.js` 42 and the harness page's `h
   L4's ceiling got its `ponytail:` comment (the behaviour unchanged, filed). **L6** (`ef33fab7`) and **L7** fixed in
   the docs. **Then L3, L4's line and L5** (`pageOf`, `followEnded`, the loose id said; three tests, failing without
   the fix): `test:chat` 2,127/0/1, k44 1/0, and `owui_image_edit_check.js` through the released Open WebUI 0.14.3 and
-  the live farm's Qwen4 as one person, a stand-in relay: PASSED (02:30). **Filed:** M4 and a follow kept across a
-  restart (the plans' section 1), Q1 (section 4).
+  the live farm's Qwen4 as one person, a stand-in relay: PASSED (02:30). **Filed:** a follow kept across a restart
+  ([COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md)) and the farm's half of M1's lockout, both in the plans' section 4
+  with Q1; M4 was fixed later the same night.
 - **And the last review's L9**, due once the tags were out (the queue): the Project panel lists what the Preview copied
   (`vendor/three/`) once the page has loaded (`mountFrame`); harness k41's new check failed before it and passes with it;
   k24 and k41 10/0, `test:chat` 2,128/0.
