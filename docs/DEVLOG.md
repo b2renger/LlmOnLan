@@ -63,6 +63,13 @@ commit so the history records that a feature was tested + documented before it w
   nowhere to write it), and *cancel* in a second LOL Vibe chat answered *no job of this chat*. The farm now says *cancel
   it where you started it*; LOL Vibe names the other chat's job. Test failing before; farm 361 on both Nodes,
   `test:chat` 2,130/0.
+- **The release check on the packed `main`** (03:05–03:16; `npm run pack` of `b0086a8d`, its `app.asar` holding tonight's
+  strings): farm A from the checkout on its vLLM 0.33.0 trial (0.30 of the card, a 4 GiB KV cap; the card 85 GB of 98
+  with the live farm's), farm B from n° 44's packed Farm app files on A's vLLM, the stand-in Ollama; `--hostile
+  --farm2`: **0.14.3 passed** (ready on B 18 s, B2 5.8 s, the coding agent and its fence, the Computer, A5, the repair)
+  and **0.14.0 passed** (ready on B 47.6 s, B2 13 s). The listener's image endpoint is not in it (the owner's client
+  holds 41995). Both farms down with `lol down`, the stand-in by its pid, no trial vLLM left in WSL, the card back to
+  56.2 GB; the live farm untouched (0.0.70, Basalt, 1 client).
 - **Filed** (plans, section 1): a follow kept across a restart, the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
