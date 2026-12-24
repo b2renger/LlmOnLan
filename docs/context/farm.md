@@ -27,7 +27,7 @@
     `vision`, else when the farm's Ollama says so (`/api/show` `capabilities`, learned before each routing write that
     starts LiteLLM: `up.js` `learnVision`, since 2026-11-26, D-F4), else by its name (`litellm.js` `VISION_MODEL_RX`).
   - **llama.cpp — opt-in (`llamacpp.enabled`), the speed pick.** `llama-server` build **b13368** (official
-    ggml-org, v1.2.0, Windows zips on CUDA 13.5; on `main` since 2026-12-18, night n° 38, unreleased: it serves Qwen4's
+    ggml-org, v1.2.0, Windows zips on CUDA 13.5; since 2026-12-18, night n° 38, released in farm-v0.0.67 the same day: it serves Qwen4's
     GGUF, which b12774 refuses; b12774 from 2026-12-01 (farm-v0.0.57), b12377 from 2026-11-14, b11836 from 2026-10-23: ≥ b11454 for EmbeddingGemma 2, ≥ b11769 for the
     non-streaming cancel fix, ≥ b11803 for Flint, not served by default; it refuses `--mlock`,
     `--mmap`, `--direct-io`, `--tensor-read-lazy` in `extraArgs`) serves ONE
@@ -204,7 +204,7 @@
       elastic pool, each able to reach the whole window: on the PRO 6000 at 524,288 Basalt granted all 48 and a
       7,646,208-token ceiling (its `/metrics`), the experts moving to RAM past what the free VRAM holds. A 492k-token
       prompt answered its hidden fact with the first token at 21.4 s (2026-12-16, n° 36).
-    - **Models, settings, update and restart from the panel** (*on `main`, not released yet*; BASALT_SETTINGS_PLAN and
+    - **Models, settings, update and restart from the panel** (*since farm-v0.0.68*, 2026-12-22; BASALT_SETTINGS_PLAN and
       the model switch, the owner 2026-12-21): `capacity/basalt.json` `models` is the library (each pack pinned by
       Hub revision and sha256; `engine`: seats per kind of GPU, window, presence penalty, KV format, n-gram table;
       `recommend`: the panel's words; `hidden`: none since 2026-12-21, Glimmer shown with Meta's under-18 line in its `watch`). `basaltSetup.js` `modelBlock`, `modelPack`, `runsModel`,
@@ -364,7 +364,7 @@
     recommendation (the plugin switches persist since 2026-10-27, `<plugin>.enabled`, written once the plugin came up or
     stopped); Ollama's slot count applies after a farm restart. The header's
     **Plan capacity ↗** opens `/lol/capacity` (2026-10-07, `farm/src/capacity/`, open like `/lol/self`, offline;
-    *on `main`, not released yet*, CAPACITY_BASALT_PLAN: Basalt's measured rows, `capacity/basalt.json`, are shown
+    *since farm-v0.0.68*, CAPACITY_BASALT_PLAN: Basalt's measured rows, `capacity/basalt.json`, are shown
     apart, above the cards and on each card for this farm's GPU, never as an estimate, and a preset applies on a
     Basalt farm by switching the plugins only):
     the capacity explorer with this farm's box and model marked, and usage scenarios (documents for 5, vibe-coding
@@ -382,8 +382,8 @@
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09
     (owner, in Flint's place; Flint left vLLM's list on 2026-12-18) Gemma 4 26B, 12/15 on the farm's vLLM 0.33.0 and 14/15 on Ollama
-    0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it), and since 2026-12-15 (*not released
-    yet*; QWEN4_RECIPES_PLAN) Qwen4 35B-A3B, 43/45 with the eight skills on Ollama 0.40.21 (Qwen3.6 33/45 on that bench),
+    0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it), and since 2026-12-15 (*since
+    farm-v0.0.65*; QWEN4_RECIPES_PLAN) Qwen4 35B-A3B, 43/45 with the eight skills on Ollama 0.40.21 (Qwen3.6 33/45 on that bench),
     which no vLLM release serves yet; it counts wherever the served model matches the catalog's Qwen4 (Ollama's
     `qwen4:35b-a3b`, or a checkpoint's name on another engine), measured on Ollama only. Proof is for **the model and
     nothing else** (PROVEN_NAMES_PLAN, night n° 38): every word the catalog match leaves in the served name must name a
@@ -452,7 +452,7 @@
     Open WebUI sends), and the **message bus** (`bus.js`, Node stdlib, OFF: an MQTT
     3.1.1 broker :1883, a WebSocket hub :8893 and an OSC relay :9001 sharing one topic space, tied to the farm
     password — MQTT user `lol`, `?key=`, `/lol/listen <filter> <pw>`; never logs a payload), **ComfyQ's machines**
-    (`comfyq.js`, Node stdlib, OFF, *on `main`, not released yet*: COMFYQ_PLAN steps 1–3; its own process listens to
+    (`comfyq.js`, Node stdlib, OFF, *since farm-v0.0.68*: COMFYQ_PLAN steps 1–3; its own process listens to
     ComfyQ's announcements on UDP 41999 and asks the addresses added by hand, `comfyq.hosts`, `GET /federation/self`
     every 30 s; the panel's ComfyQ row lists the machines and has the field for those addresses
     (`POST /lol/admin/comfyq/hosts`, the whole list, checked by `hostsFrom`, kept in the file and handed to the running

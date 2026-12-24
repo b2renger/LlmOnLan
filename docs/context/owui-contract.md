@@ -129,7 +129,7 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   no Origin, so it passes; the model's `call_tool` reaches the server with its tool name and arguments. **Re-run on every
   pin bump:** `owui_twinmotion_check.js <port> unreal`.
 - **Open WebUI's own image making and editing, answered with ComfyQ** (2026-12-23,
-  [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), on `main`, not released). **The env, set only while the active
+  [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), since v0.2.31). **The env, set only while the active
   farm's ComfyQ plugin is switched on** (its beacon's `plugins.comfyq.enabled`, carried in the farm context and the saved
   `lastFarmComfyq`, so a cold launch boots with it):
   - generation: `ENABLE_IMAGE_GENERATION=true`, `IMAGE_GENERATION_ENGINE=openai`,
@@ -167,7 +167,7 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   (DEVLOG 2026-11-27 02:35): listed once it answers, and a chat's tool call run by OWUI against it, the bearer sent.
 - The supervisor adds `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` and `PYTHONNOUSERSITE=1`, and takes from the shell's
   environment **only the variables a program needs to run, by name** (`sidecar.ts` `inheritedEnv`, compared without
-  case; SIDECAR_ENV_PLAN, approved by the owner 2026-12-21, *on `main`, not released yet*: up to v0.2.30 the whole
+  case; SIDECAR_ENV_PLAN, approved by the owner 2026-12-21, *since v0.2.31*: up to v0.2.30 the whole
   environment is inherited, and the test build 0.2.30+n41 drops seven measured names). Windows: `SystemRoot`, `windir`,
   `SystemDrive`, `PATH`, `PATHEXT`, `ComSpec`, `TEMP`, `TMP`, `USERPROFILE`, `HOMEDRIVE`, `HOMEPATH`, `APPDATA`,
   `LOCALAPPDATA`, `ProgramData`, `NUMBER_OF_PROCESSORS`, `PROCESSOR_ARCHITECTURE`, `OS`, `USERNAME`, `COMPUTERNAME`; the
@@ -202,7 +202,7 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   measured on the released 0.14.0 and on 0.14.3, a sign-in and the chat list asked with another site's `Host` and
   `Origin` both answered 200. The client's own servers refuse such a `Host` (the Preview's, the Computer's MCP
   listener); for Open WebUI the browser's own guard against pages reaching this computer is the only one.
-  **The lesser answer, chosen by the owner (2026-12-21, on `main`, not released):** Open WebUI's port is **drawn at
+  **The lesser answer, chosen by the owner (2026-12-21, since v0.2.31):** Open WebUI's port is **drawn at
   random once per install** between 20000 and 31999 and kept (`shell-settings.json` `owuiPort`, `sidecar.ts`
   `owuiPortOf`; it was 8080 when free), so such a page must find the port first. A port busy at a start is replaced
   for that start only (`findFreePort`), so the page's address and what Open WebUI's page keeps under it stay put.

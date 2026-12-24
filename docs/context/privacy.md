@@ -78,7 +78,7 @@
   LAN, and keeps nothing.
 - **A ComfyQ machine, only when a person generates with it** (the owner's yes, 2026-12-21 12:22, for LOL Vibe's
   *Generate*; this wording, which adds Open WebUI's *ComfyQ* tool, the owner's yes, 2026-12-22 17:25: COMFYQ_PLAN steps
-  2–4, on `main`, not released): when you generate with ComfyQ (LOL Vibe's *Generate* button, or the *ComfyQ* tool
+  2–4, since farm-v0.0.68 and client v0.2.31): when you generate with ComfyQ (LOL Vibe's *Generate* button, or the *ComfyQ* tool
   switched on in an Open WebUI chat, where the model writes the prompt and books the job when you ask), the prompt, the
   pictures you attach in LOL Vibe and the name *LlmOnLan* go, through the farm, which keeps nothing, to the ComfyQ machine
   chosen on this network. That machine keeps them with the result until its operator clears them, and its status shows
@@ -86,7 +86,7 @@
   LOL Vibe chat; from Open WebUI, a sound in Open WebUI's data, a video in `comfyq-results`, a picture in both: in
   `comfyq-results` too since 2026-12-23, the owner's *"fix the picture now"*, so the answer shows it through a link the
   client's own listener serves on this computer only). **From Open WebUI's own *Image* switch** (the owner's yes,
-  2026-12-23 14:21, [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), on `main`, not released): when you switch on
+  2026-12-23 14:21, [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), since v0.2.31): when you switch on
   *Image* in a chat and ask to change a picture you attached or one it made, that picture and your request go the same
   way: from Open WebUI to LlmOnLan on this computer, then through the farm, which keeps nothing, to the ComfyQ machine
   that edits it. The result is kept in Open WebUI's data on this computer, like any picture in a chat. A picture made
