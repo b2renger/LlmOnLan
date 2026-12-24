@@ -124,6 +124,9 @@ export function makeComfyqImages(deps: ImagesDeps) {
 
     /** One request from Open WebUI → its answer. `gone()`: Open WebUI dropped the request (its job is then cancelled). */
     async function handle(op: Op, body: Buffer, contentType: string, gone: () => boolean = () => false): Promise<Answer> {
+        // The wait is counted from the request's arrival, as Open WebUI counts it (0.14.0: 300 s in all): uploads tried
+        // again (UPLOAD_TRIES) come out of the same budget (review 2026-12-24, the advisor).
+        const started = now();
         const farm = deps.farm();
         if (!farm) return fail(503, 'No farm is connected, so ComfyQ cannot be reached.');
         const req = await readRequest(op, body, contentType);
@@ -160,7 +163,7 @@ export function makeComfyqImages(deps: ImagesDeps) {
         // "No such job of yours" and the job runs on; a slow machine times out): true only for the relay's {ok: true}.
         const cancel = async () => { const c = await call(`${farm.self}/lol/comfyq/cancel`, farm.key, { body: { machine: pick.machine, job } }); return c.status === 200 && !!(c.json && c.json.ok); };
         const outOf = (ok: boolean) => (ok ? 'so the job was taken out of ComfyQ\'s queue: try again in a few minutes.' : 'and the job could not be taken out of ComfyQ\'s queue: it may still run there; try again later.');
-        const started = now(); let s: any = null; let failedSince: number | null = null;
+        let s: any = null; let failedSince: number | null = null;
         const waitMs = deps.waitMs ? deps.waitMs() : WAIT_MS;
         while (true) {
             if (gone()) { const ok = await cancel(); return fail(499, ok ? 'Open WebUI stopped waiting: the job was taken out of ComfyQ\'s queue.' : 'Open WebUI stopped waiting; the job could not be taken out of ComfyQ\'s queue: it may still run there.'); }

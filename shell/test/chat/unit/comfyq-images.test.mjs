@@ -174,6 +174,16 @@ export default async (test) => {
     assert.deepEqual([r.status, asked.filter((x) => x.path === '/lol/comfyq/upload').length], [200, 3], 'two refusals, then sent: the edit comes back');
     const never = await I.makeComfyqImages({ farm: FARM, fetch: busy(99), sleep: async () => {}, random: () => 0 }).handle('edits', m.body, m.type);
     assert.deepEqual([never.status, never.json.error.message], [502, 'The picture did not reach ComfyQ (Two pictures are being sent to ComfyQ already: try again in a moment.).'], `after ${I.UPLOAD_TRIES} tries, said as before`);
+    // The time spent sending again counts in the wait, from the request's arrival (Open WebUI 0.14.0 waits 300 s in all).
+    /** @type {any[]} */ const slowAsked = []; let t = 0; let refused = 0;
+    const base = relay(slowAsked, [{ status: 'scheduled', ahead: 3 }]);
+    const slowUploads = async (/** @type {string} */ url, /** @type {any} */ init) => {
+      if (new URL(url).pathname === '/lol/comfyq/upload' && refused < 5) { refused++; t += 20_000; return { status: 429, json: async () => ({ ok: false, error: 'busy' }) }; }
+      return base(url, init);
+    };
+    const late = await I.makeComfyqImages({ farm: FARM, fetch: slowUploads, sleep: async () => { t += 10_000; }, now: () => t, random: () => 0 }).handle('edits', m.body, m.type);
+    assert.equal(late.status, 504);
+    assert.ok(t >= 280_000 && t < 300_000, `given up within Open WebUI's 300 s, the uploads' time counted (${t} ms)`);
   });
 
   test('comfyq images: the listener\'s route under /images/v1 (bearer, the two models, the request handed on, a dropped request seen)', async () => {

@@ -104,6 +104,15 @@ commit so the history records that a feature was tested + documented before it w
   the stand-in by its pid, the card back to 56.2 GB. **Both test builds made again from `423fd1e5`:** the client
   `0.2.31+n45` (120,660,530 bytes, sha256 `ba11cd24…`) and the Farm app `0.0.70+n45` (114,356,721 bytes, sha256
   `c09e5cb1…`), every change of the night inside; HUMAN_TESTS T16 and T14 part F name them.
+- **The advisor's last read (04:35), and what it changed (04:36–04:41):**
+  - L13's retries came out of no budget: the image wait now counts from the request's arrival, so on 0.14.0 (300 s in
+    all) the person reads our sentence and not Open WebUI's timeout. Its test failed before (given up at 430 s);
+    `test:chat` 2,133/0.
+  - `owui_image_edit_check.js` again on this code, the image endpoint having changed since 02:30: **PASSED on 0.14.3 and
+    on 0.14.0** (stand-in relay, the live farm's Qwen4 as one person).
+  - *k2-shots-dark*'s miss at 04:25 was another assertion (*"the three names are on the wires … got ''"*) than the flake
+    on record (*"the four arrows were drawn"*): 3 of 3 alone and 5 of 5 with its file's group, so 8 of 8 since; not
+    reproduced, not investigated further (the Computer's canvas untouched since 12-16).
 - **Filed** (plans, section 4): [COMFYQ_FOLLOW_PLAN](plans/COMFYQ_FOLLOW_PLAN.md) (a follow kept across a restart, written), the farm's half of M1's lockout; Q1 (empty *New chat*
   rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
