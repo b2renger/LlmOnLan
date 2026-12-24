@@ -2272,6 +2272,58 @@ test('seat gate: what it reads at once is capped across requests (a 503 to wait)
     }
 });
 
+test('seat gate: one computer cannot fill the reading ceiling alone, and a body that stops arriving is dropped (review 2026-12-24 M4)', async () => {
+    // The review's proof (scratchpad n45/proofs/p5-gate.cjs): eight connections declaring 128 MB each and sending nothing
+    // filled the 1 GiB ceiling, and every other person's chat was refused until Node's requestTimeout (300 s).
+    assert.deepEqual([seatsMod.MAX_PER_ADDRESS, seatsMod.READ_IDLE_MS], [2 * seatsMod.MAX_BODY, 10_000]);
+    const http = require('http'); const net = require('net');
+    let reached = 0;
+    const upstream = http.createServer((req, res) => { req.resume(); req.on('end', () => { reached++; res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); }); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    const seats = seatsMod.createSeats({ capacity: () => 16, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, maxBuffered: 100_000, maxPerAddress: 50_000, readIdleMs: 400 });
+    const port = gate.address().port;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const body = (n) => { const head = '{"model":"assistant","messages":[{"role":"user","content":"'; const tail = '"}]}'; return head + 'x'.repeat(Math.max(0, n - head.length - tail.length)) + tail; };
+    /** One request from `from`, its body in `parts` sent `gapMs` apart → {status, code}. */
+    const ask = (from, n, parts = 1, gapMs = 0) => new Promise((resolve) => {
+        const b = body(n);
+        const req = http.request({ host: '127.0.0.1', port, localAddress: from, method: 'POST', path: '/v1/chat/completions', headers: { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(b)) } }, (res) => {
+            let t = ''; res.on('data', (c) => { t += c; }); res.on('end', () => resolve({ status: res.statusCode, code: (() => { try { return JSON.parse(t).error.code; } catch { return null; } })(), message: (() => { try { return JSON.parse(t).error.message; } catch { return ''; } })() }));
+        });
+        req.on('error', () => resolve({ status: 'reset' }));
+        const step = Math.ceil(b.length / parts);
+        (async () => { for (let i = 0; i < parts; i++) { req.write(b.slice(i * step, (i + 1) * step)); if (gapMs) await sleep(gapMs); } req.end(); })();
+    });
+    /** A connection that declares `n` bytes and sends one: what it is answered, as raw text. */
+    const idleUpload = async (n) => {
+        const sock = net.connect({ port, host: '127.0.0.1', localAddress: '127.0.0.1' });
+        await new Promise((r) => sock.once('connect', r));
+        let got = ''; sock.on('data', (d) => { got += d; }); sock.on('error', () => {});
+        sock.write(`POST /v1/chat/completions HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: ${n}\r\n\r\n{`);
+        return { sock, text: () => got };
+    };
+    try {
+        const held = await idleUpload(40_000);                   // 40 KB of 127.0.0.1's 50 KB share, reserved
+        const more = [await idleUpload(40_000), await idleUpload(40_000)];
+        await sleep(100);
+        for (const m of more) assert.match(m.text(), /^HTTP\/1\.1 503[\s\S]*This computer is already sending the farm other large requests/, 'a second one from the same computer waits');
+        const other = await ask('127.0.0.7', 2000);
+        assert.deepEqual([other.status], [200], 'another person\'s chat goes on: the ceiling was not filled by one computer');
+        await sleep(600);                                           // past the 400 ms with nothing arriving
+        assert.match(held.text(), /^HTTP\/1\.1 408[\s\S]*lol_body_stalled/, 'the stalled body is dropped, said so');
+        assert.equal((await ask('127.0.0.1', 30_000)).status, 200, '… and its share given back: the same computer sends again');
+        assert.equal((await ask('127.0.0.1', 30_000, 6, 150)).status, 200, 'a slow upload that keeps arriving is not cut (six parts 150 ms apart)');
+        const many = await Promise.all(['127.0.0.10', '127.0.0.11', '127.0.0.12', '127.0.0.13'].map((a) => ask(a, 20_000, 2, 100)));
+        assert.deepEqual(many.map((r) => r.status), [200, 200, 200, 200], 'four people sending 20 KB each at once: all read');
+        for (const m of [held, ...more]) m.sock.destroy();
+        assert.equal(reached, 7, 'nothing refused or dropped reached LiteLLM');
+    } finally {
+        gate.close();
+        upstream.close();
+    }
+});
+
 test('seat gate names every id with its real model and checkpoint (the owner, 2026-12-18), the id kept as set', () => {
     const { ConfigSchema } = require('../src/config');
     const { gateNames } = require('../src/snapshot');

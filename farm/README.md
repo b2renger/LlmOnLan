@@ -1968,7 +1968,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   reads a generation's body before seating it and answers a 400 `lol_remote_media` to one that names it by an
   address, whatever the engine (llama.cpp fetched a public one, 2026-12-22). A body it cannot read as JSON (400), a
   coded one (`Content-Encoding`, 415) or one over 128 MB (413) is refused the same way, and while the bodies being read
-  at once reach 1 GiB a new one is told to wait (503 `lol_busy_reading`, `Retry-After: 5`). The panel is
+  at once reach 1 GiB a new one is told to wait (503 `lol_busy_reading`, `Retry-After: 5`); so does a computer that is
+  already sending 256 MB, and a body that stops arriving for 10 s is dropped (408 `lol_body_stalled`). The panel is
   on its own port and never goes through the gate. Coarse by design: one IP = one seat; a coordinator peer farm
   counts as one seat on this box (its own gate does the per-user work). `false` restores the old
   direct LiteLLM bind.

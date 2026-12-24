@@ -88,7 +88,11 @@ K: another person's chat while 8 idle uploads are open: 503 {"error":{"message":
 K: the same chat once they close: 200 {"ok":true}
 ```
 *Fix proposed (a farm design change, filed, not built):* a per-address share of the ceiling, and a deadline on reading a
-body (a few seconds per MB, not Node's 300 s); or count a declared length as it arrives. *Filed in the plans.*
+body (a few seconds per MB, not Node's 300 s); or count a declared length as it arrives. *Filed, then fixed later the
+same night at the advisor's second read* (two levers only): one address may hold 256 MB at once (`MAX_PER_ADDRESS`),
+and a body that stops arriving for 10 s is dropped with a 408 (`READ_IDLE_MS`). Its test in `farm/test/run.js` failed
+on the old gate and passes; the farm suite 361 on both Nodes; `p5-gate.cjs` at the real limits: the other person's chat
+200 while the eight idle uploads are open.
 
 ### M5 · `shell/renderer/chat/app/comfyq.mjs:160-161` · LOL Vibe says *"next in line"* while jobs are ahead
 

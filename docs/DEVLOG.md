@@ -50,8 +50,14 @@ commit so the history records that a feature was tested + documented before it w
   left a deleted chat's job queued (the farm then refused the person's next booking): it is cancelled at the next
   poll. Tests failing before; `test:chat` 2,128/0, lint clean; k44 1/0. ComfyQ `349903d` is on its public `main`, so
   the regenerated catalog's test can be run by anyone.
-- **Filed** (plans, section 1): M4 (one computer can make the farm refuse every chat for five minutes) and a follow kept
-  across a restart; Q1 (empty *New chat* rows) in section 4.
+- **M4 built after all** (02:52–02:57, the advisor's second read: everything else done, review findings approved in
+  advance), two levers only: one address may hold 256 MB of bodies being read (`MAX_PER_ADDRESS`), and a body that
+  stops arriving for 10 s is dropped with a 408 (`READ_IDLE_MS`). Its test (the attack scaled down, another person
+  served, the stalled body dropped and its share given back, a slow upload that keeps arriving kept, four people at
+  once all read) failed on the old gate; the farm suite 361 on Node 26.13 and on the Farm app's Electron Node 24.23; the
+  review's `p5-gate.cjs` at the real limits: 200. On `main` only: the live farm runs the released farm-v0.0.70.
+- **Filed** (plans, section 1): a follow kept across a restart, the farm's half of M1's lockout; Q1 (empty *New chat*
+  rows) in section 4.
 - **Side task:** the Qwen4 and Nemotron 4 watch ([TOOL_UPDATES_2026-12-24](research/TOOL_UPDATES_2026-12-24.md)):
   vLLM #71879 moved (three commits 12-23), still blocked; no new weights.
 

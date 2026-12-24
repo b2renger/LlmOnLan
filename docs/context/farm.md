@@ -270,6 +270,11 @@
     starts, a chunked body as it comes; one that would pass the ceiling gets a 503 `lol_busy_reading` with
     `Retry-After: 5` and is not read; the bytes are given back once the body is sent on, or however the request ends
     (`test/run.js` *"what it reads at once is capped"*). Before, LiteLLM's process held the bodies; now the farm's does.
+    **And one computer cannot fill it alone** (review 2026-12-24 M4, on `main`, not released yet: eight idle uploads
+    declaring 128 MB each refused every other chat for Node's 300 s): one address may hold `MAX_PER_ADDRESS` (256 MB)
+    at once, past it a 503 `lol_busy_reading` that says *this computer*; a body that stops arriving for `READ_IDLE_MS`
+    (10 s) is dropped with a 408 `lol_body_stalled` and its reservation given back (`test/run.js` *"one computer cannot
+    fill the reading ceiling alone"*).
     *Since farm-v0.0.63* (VIBE_REDESIGN_PLAN A2, the owner's 2026-12-09): on `GET /v1/models` and `GET /models` it adds
     a `name` to each served model, the model behind the alias ("Qwen3.6 35B-A3B · NVFP4", `snapshot.js`
     `servedModels`, the same list `/lol/self` gives), asking LiteLLM uncompressed so it can read the list. Open WebUI

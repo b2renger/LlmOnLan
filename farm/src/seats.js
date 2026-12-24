@@ -135,6 +135,13 @@ const MAX_BODY = 128 * 1024 * 1024;
 // did): a new one past it is told to wait a few seconds (503), never read. ponytail: one ceiling for the whole gate,
 // sized for a class (about 30 photo-heavy chats of ~20 MB is ~600 MB); a per-address share would be the next step.
 const MAX_BUFFERED = 1024 * 1024 * 1024;
+// And so one computer cannot fill that ceiling alone (review 2026-12-24 M4: eight connections declaring 128 MB each and
+// sending nothing refused every other person's chat until Node's own requestTimeout, 300 s): what one address may have
+// reserved at once, and how long a body may stop arriving before it is dropped and its reservation given back.
+// ponytail: two numbers for the whole gate; a body that trickles one byte every few seconds still holds its share up to
+// Node's requestTimeout, within this per-address cap.
+const MAX_PER_ADDRESS = 2 * MAX_BODY;
+const READ_IDLE_MS = 10_000;
 // The answer for a body that cannot go on, or null: { status, code, message }.
 function bodyRefusal(buf) {
     if (!buf.length) return null;   // nothing in it to fetch
@@ -397,8 +404,9 @@ function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}
     };
 }
 
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null, maxBuffered = MAX_BUFFERED }) {
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
     let buffered = 0;   // bytes of generations being read now, across the gate
+    const byAddress = new Map();   // the same, per caller's address
     const handle = (req, res) => {
         const t0 = Date.now();
         const ip = (req.socket && req.socket.remoteAddress) || '';
@@ -441,28 +449,52 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
         if (!/^(identity)?$/i.test(String(req.headers['content-encoding'] || '').trim())) return own(415, 'lol_coded_body', 'Send the request body as plain JSON (no Content-Encoding).');
         const tooBig = () => own(413, 'lol_body_too_large', `The request is over ${MAX_BODY / 1048576} MB.`, { connection: 'close' });
         const busy = () => own(503, 'lol_busy_reading', 'The farm is reading other large requests right now: try again in a few seconds.', { connection: 'close', 'retry-after': '5' }, 'api_error');
+        const busyHere = () => own(503, 'lol_busy_reading', 'This computer is already sending the farm other large requests: try again in a few seconds.', { connection: 'close', 'retry-after': '5' }, 'api_error');
+        const addr = normIp(ip);
+        const mine = () => byAddress.get(addr) || 0;
         const declared = Number(req.headers['content-length']);
         if (declared > MAX_BODY) { tooBig(); return res.once('finish', () => req.destroy()); }
         if (declared > 0 && buffered + declared > maxBuffered) { busy(); return res.once('finish', () => req.destroy()); }
+        if (declared > 0 && mine() + declared > maxPerAddress) { busyHere(); return res.once('finish', () => req.destroy()); }
         // This request's bytes in the gate's count, given back once: when its body is sent on, or however it ends. A
         // declared length is counted whole from the start (two uploads that each say a lot cannot both be begun); a body
         // with none (chunked) is counted as it comes.
-        let held = declared > 0 ? declared : 0; let freed = false;
-        buffered += held;
-        const free = () => { if (!freed) { freed = true; buffered -= held; held = 0; } };
+        let held = 0; let freed = false; let idle = null;
+        const hold = (n) => { held += n; buffered += n; byAddress.set(addr, mine() + n); };
+        hold(declared > 0 ? declared : 0);
+        const free = () => {
+            if (freed) return;
+            freed = true; clearTimeout(idle);
+            buffered -= held;
+            const left = mine() - held;
+            if (left > 0) byAddress.set(addr, left); else byAddress.delete(addr);
+            held = 0;
+        };
         res.once('close', free);
         const chunks = []; let size = 0; let over = false;
+        // A body that stops arriving is dropped, its reservation given back (M4 above).
+        const stalled = () => {
+            if (over) return;
+            over = true; chunks.length = 0; free();
+            own(408, 'lol_body_stalled', `The request stopped arriving for ${Math.round(readIdleMs / 1000)} s: send it again.`, { connection: 'close' });
+            res.once('finish', () => req.destroy());
+        };
+        const arm = () => { clearTimeout(idle); idle = setTimeout(stalled, readIdleMs); if (idle.unref) idle.unref(); };
+        arm();
         req.on('data', (c) => {
             if (over) return;
+            arm();
             size += c.length;
             if (size > MAX_BODY) { over = true; chunks.length = 0; free(); tooBig(); res.once('finish', () => req.destroy()); return; }
             if (!(declared > 0)) {
                 if (buffered + c.length > maxBuffered) { over = true; chunks.length = 0; free(); busy(); res.once('finish', () => req.destroy()); return; }
-                held += c.length; buffered += c.length;
+                if (mine() + c.length > maxPerAddress) { over = true; chunks.length = 0; free(); busyHere(); res.once('finish', () => req.destroy()); return; }
+                hold(c.length);
             }
             chunks.push(c);
         });
         req.on('end', () => {
+            clearTimeout(idle);
             if (over) return;
             // No request ends the farm (H1 below): this runs after the server's own guard.
             try {
@@ -607,4 +639,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY, MAX_BUFFERED };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };

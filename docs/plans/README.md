@@ -68,10 +68,8 @@ file stays the whole list.
 
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
-   - **M4, one computer can make the farm refuse every chat for five minutes:** the gate reserves a declared body
-     length whole, across every address, until Node's own `requestTimeout` (300 s) ends the connection; eight idle
-     uploads of 128 MB fill `MAX_BUFFERED`. A per-address share of the ceiling and a deadline for reading a body, with
-     the review's `p5-gate.cjs` as its test. **S–M**. Farm.
+   - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night
+     n° 45: 256 MB per address, a body stalled 10 s dropped; its test on both Nodes). In the next Farm app release.
    - **The farm's half of M1's lockout:** `comfyq.js` `makeGenerate` `busy` counts a job until its state says it
      ended or an hour passed; a client whose cancel the farm could not pass on (the machine timed out) is refused its
      next booking for that hour. Whether a refused cancel should free the address (the one-job rule bends for that
