@@ -1105,6 +1105,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **The Farm app's Ollama and Python downloads are unpacked with no checksum** (found 2026-12-25, night n° 46, beside
+  the client's L8): `farm-app/src/main/runtimeManager.ts` `fetchAndExtract` downloads the pinned
+  `ollama-windows-amd64.zip` (and the other platforms' archives) and python-build-standalone's archive from their
+  GitHub releases, then `extractArchive` unpacks and runs them, with no sum compared. Basalt's setup already pins each
+  archive's bytes and sha256 (`farm/src/basaltSetup.js`).
+  - The fix proposed: the same, a sha256 per pinned file in `RUNTIME_PINS`, compared before `extractArchive`. A pin
+    bump then writes the new sums; GitHub's API gives each asset's `digest` to read them from.
+  - Not a review finding and no bug reproduced, so not approved work. **The owner's yes**, then **S**. Farm app, after
+    farm-v0.0.71.
 - **[COMFYQ_HANDOVER_PLAN](COMFYQ_HANDOVER_PLAN.md): Open WebUI's ComfyQ tool handed over to ComfyQ's own MCP server**
   (written 2026-12-24, night n° 45: ComfyQ's MCP answers on all four machines,
   [COMFYQ_MCP_2026-12-24](../research/COMFYQ_MCP_2026-12-24.md)). Its two questions: the name on ComfyQ's queue
