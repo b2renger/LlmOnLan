@@ -44,6 +44,21 @@ commit so the history records that a feature was tested + documented before it w
 - **Docs:** release.md (the sums, what is refused, what is not checked), the review's L8 marked fixed, the plans' L8
   line. privacy.md unchanged: it names GitHub as where the chat engine and the coding agent come from, not file by
   file, and the sum is one more file of the same release.
+- **The release check on the packed `main`** (02:12–02:19; `npm run pack` of `3baccc4e`, `releaseSum` in its
+  `app.asar`).
+  - The setup was n° 45's: farm A from the checkout on its vLLM 0.33.0 trial (0.30 of the card, ready 02:14, the card
+    at 85 GB with the live farm's), farm B from n° 44's packed Farm app files on A's vLLM, and the stand-in Ollama.
+  - `--hostile --farm2`: **0.14.3 passed** (ready on B 18.1 s, the hostile environment reached nothing, the repair
+    ready 23.4 s after) and **0.14.0 passed** (ready on B 46 s; B2 12.9 s).
+  - The check does not take `installFrom`: it gives the client its Open WebUI folder.
+  - Both farms down with `lol down`, the stand-in stopped, nothing left (`Get-CimInstance`, WSL), the card back to
+    56.3 GB.
+- **Side task, the Qwen4 watch** ([TOOL_UPDATES_2026-12-25](research/TOOL_UPDATES_2026-12-25.md)): a vLLM tag
+  `v0.36.0` (no release, not on PyPI or Docker Hub; Qwen4 still needs #71879); Ollama v0.40.26 released, nothing for
+  Qwen4; nothing new on the Hub; no Nemotron 4.
+- **The client test build made again** (02:20, from `538387f4`): `0.2.31+n46`, 120,661,476 bytes, sha256
+  `51dc869f…`, `releaseSum` inside. HUMAN_TESTS T16 names it. The Farm app test build `0.0.70+n45` stands: nothing in
+  `farm/` or `farm-app/` changed since `423fd1e5`.
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 

@@ -55,6 +55,7 @@ async function buildScene(/** @type {any} */ h) {
     // `country` is named but the instruction never mentions it — rule 4, the `unused:` chip.
     h.eq(await h.computer.label(w3.id, 'country'), true, 'the third arrow took its name');
     // w4 stays unnamed: the dashed plea has to be in the picture too.
+    h.note('built in ' + JSON.stringify(await h.eval(() => window.LolComputer.debug.computer.docId())));
 
     const report = await h.computer.run();
     h.eq(report.errors.length, 0, 'the photographed run failed: ' + JSON.stringify(report.errors));
@@ -78,7 +79,18 @@ const inspect = () => {
     };
     const canvas = q('#lolcomputer .graph-canvas');
     const drawer = q('#lolcomputer .comp-drawer');
+    // What the canvas holds, beside what it painted: the one miss of 2026-12-24 (four pills, no name on any) said
+    // nothing of which document it was or what its wires were called.
+    const dbg = window.LolComputer && window.LolComputer.debug && window.LolComputer.debug.computer;
+    const doc = dbg && dbg.doc ? dbg.doc() : null;
     return {
+        held: {
+            docId: dbg && dbg.docId ? dbg.docId() : null,
+            id: doc ? doc.id : null,
+            parts: doc && doc.parts ? doc.parts.length : null,
+            wires: doc && doc.wires ? doc.wires.map((/** @type {any} */ w) => w.label || '') : null,
+            cards: Array.from(document.querySelectorAll('#lolcomputer .comp-list .comp-card')).map((el) => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60)),
+        },
         theme: document.documentElement.className,
         canvasRect: rect(canvas),
         pills: Array.from(document.querySelectorAll('#lolcomputer .graph-wire-pill')).map((el) => ({
@@ -111,7 +123,7 @@ function check(/** @type {any} */ h, /** @type {any} */ m, /** @type {string} */
     h.eq(m.pills.length, 4, 'one pill per arrow (' + JSON.stringify(m.pills.map((/** @type {any} */ p) => p.text)) + ')');
     const named = m.pills.filter((/** @type {any} */ p) => p.text);
     h.eq(named.map((/** @type {any} */ p) => p.text).sort().join('|'), 'country|societal research|topic',
-        'the three names are on the wires, spelled as they were typed');
+        'the three names are on the wires, spelled as they were typed (the canvas held ' + JSON.stringify(m.held) + ')');
     const unnamed = m.pills.filter((/** @type {any} */ p) => !p.text);
     h.eq(unnamed.length, 1, 'exactly one arrow is still unnamed');
     h.assert(unnamed[0].placeholder.length > 0, 'the unnamed arrow shows no plea to name it');
