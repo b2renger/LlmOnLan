@@ -270,7 +270,7 @@ definitely have vision whatever the model"*, then *"remove the blind models"*): 
 list that day, a list a farm saved drops any entry marked blind, and **Add** refuses a folder the check finds blind (*"… does not read pictures, and every model this farm serves must"*).
 A model added by its Hub name cannot be checked at Add (nothing is known of it until it is downloaded): it is
 refused when it is chosen (**Use this**), with the same sentence, once the check of its folder says it is blind
-(`vllm.js` `applyChange`; review 2026-12-21, *not released yet*: up to farm-v0.0.67 it was served). A farm that served a blind model is asked to pick another
+(`vllm.js` `applyChange`; review 2026-12-21, since farm-v0.0.68: up to farm-v0.0.67 it was served). A farm that served a blind model is asked to pick another
 (*"not in the vLLM list: pick one there"*), never switched on its own. Their measurements stay in RESULTS and the
 capacity page. On the list: the NVFP4 checkpoints the spike measured, with the flags it ran them with, two added on
 2026-10-09 that hear sound in a chat message (measured the same way on the PRO 6000,
@@ -640,7 +640,7 @@ with the farm's own Python, downloads a Qwen4 pack chosen for the card (4-bit on
 checks each file, runs `basalt doctor`, and writes the block above. The farm keeps serving meanwhile; a 34 GB pack takes
 about 95 minutes at 6 MB/s, and an interrupted download starts over. Presets with Basalt's measured seats are still to come.
 
-**Models, settings and updates from the panel** (*on `main`, not released yet*; BASALT_SETTINGS_PLAN, the owner's
+**Models, settings and updates from the panel** (since farm-v0.0.68; BASALT_SETTINGS_PLAN, the owner's
 yes and *"button to switch models"* of 2026-12-21). The Basalt section lists the models of the farm's Basalt library
 (`src/capacity/basalt.json` `models`): **Qwen4 35B-A3B** (the class model; 8-bit on a card of 80 GB and more, 4-bit on
 a Spark or a smaller card), **Mistral 5 Nano** (a preview; its licence asks a "Model as a Service" business for a
@@ -1219,7 +1219,7 @@ can run:
   Ollama's default model with Automatic context and its 2 at once, except **LOL Vibe**, which serves a proven model when
   llama.cpp's or Ollama's is one, else llama.cpp's model (Qwen3.8 27B UD-IQ2_S by default) when llama.cpp can run here,
   and says that no proven model is available. A box that could run vLLM says what it would give.
-- **On a farm that runs Basalt** (*on `main`, not released yet*): the engine, its model, its seats and its window
+- **On a farm that runs Basalt** (since farm-v0.0.68): the engine, its model, its seats and its window
   stay as they are, and a preset switches the plugins only. One setting serves every use there: on an RTX PRO 6000,
   48 people passed the class rule at 64k and at 524,288 tokens a person alike. The reasons quote what was measured
   on this GPU with this model (`src/capacity/basalt.json`, from RESULTS), or say that nothing was; no estimate is
@@ -1481,7 +1481,7 @@ An ESP32 that publishes a light reading and takes its LED from the bus:
 
 ## ComfyQ's machines
 
-*On `main`, not released yet.* [ComfyQ](https://github.com/b2renger/ComfyQ) is a queue in front of ComfyUI: machines on
+*Since farm-v0.0.68.* [ComfyQ](https://github.com/b2renger/ComfyQ) is a queue in front of ComfyUI: machines on
 the same network that make pictures, video, sound and 3D files. With the **ComfyQ** plugin on (off by default; its
 switch is in the panel's Plugins), the farm lists them: each machine's name, whether it takes bookings, and the models
 it serves with their titles. On it too, LOL Vibe's **Generate** reads that list and generates through the farm
@@ -1504,9 +1504,11 @@ it serves with their titles. On it too, LOL Vibe's **Generate** reads that list 
   runs ([privacy](../docs/context/privacy.md)). The job is booked with **no time slot**: ComfyQ's next free one,
   after the jobs already waiting, never ahead of them; the reply says how many are ahead. Before a picture or a
   booking the machine must confirm itself over TCP (`/federation/self`), so a forged announcement gets nothing; one
-  job waiting or running per address; two pictures sent at a time (a client tries a refused one again); the
+  job waiting or running per address; two pictures sent at a time (the client on `main` tries a refused one again,
+  not released yet); the
   machine's recent job list, which counts the jobs ahead, asked once every 2 s at most and shared by the polls that
-  come together (`comfyq.js` `recentJobs`).
+  come together (`comfyq.js` `recentJobs`; *on `main` since 2026-12-24, not released yet*: up to farm-v0.0.70 it is
+  asked at every poll).
 - **What it takes in is not trusted.** Any device can send a datagram to that port, so a status is read with size
   limits and a strict shape, and a machine is listed at the address its datagram came from, never one it claims. The
   listener runs in its own process, as the message bus does: what it receives never reaches the part of the farm that
@@ -1811,7 +1813,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   topic space, so boards and Computers on the LAN meet at the farm.
   `"bus": { "enabled": true, "mqttPort": 1883, "wsPort": 8893, "oscPort": 9001 }`. Nothing to install. See
   [Message bus](#message-bus).
-- **ComfyQ's machines (OFF by default, on `main`, not released yet):** the farm lists the ComfyQ machines on the
+- **ComfyQ's machines (OFF by default, since farm-v0.0.68):** the farm lists the ComfyQ machines on the
   network and the models each serves, from their own announcements. `"comfyq": { "enabled": true, "hosts": [] }`.
   Nothing to install. See [ComfyQ's machines](#comfyqs-machines).
 - **Admin panel (running the farm):** while `lol up` runs, open `http://<box>:41997/lol/admin` (the
@@ -1834,8 +1836,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   routes are listed under [Admin HTTP API](#admin-http-api). Its **Plan capacity ↗** link (no token
   needed) opens the capacity explorer at `/lol/capacity`: usage scenarios (documents for 5, vibe-coding
   for 10, a class of 30…) with the hardware and model that serve them, and this box marked. Its picks are
-  worked out for vLLM. **What was measured with Basalt is shown apart, as measured** (*on `main`, not released
-  yet*; `src/capacity/basalt.json`): a table above the cards, and on each card what was measured on this
+  worked out for vLLM. **What was measured with Basalt is shown apart, as measured** (since farm-v0.0.68;
+  `src/capacity/basalt.json`): a table above the cards, and on each card what was measured on this
   farm's GPU; a farm that serves Basalt gets no estimated line for its own model.
 - **Multiple GPU boxes:** either list every box in `ollama.hosts` (one farm balances them all), or run
   `lol up` per box and let clients auto‑spread (they pick the least‑loaded farm), or run one box with
