@@ -9,6 +9,42 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-25 (02:00–) — Night n° 46: **the last review's L8 on `main`: each downloaded bundle compared with its release's sum before it is unpacked**
+
+- **The thread** (02:00): no answer to night n° 45's five questions; the defaults were taken and written in DECISIONS
+  (`a4321655`): no client release, no Farm app tag, neither ComfyQ plan built, the one-job rule unchanged. So tonight's
+  objective is n° 45's *otherwise*: L8 (review 2026-12-21). The advisor read the plan before the code.
+- **What L8 was:** the client downloads Open WebUI's bundle (776 MB on Windows) at its first start and at a chat-engine
+  update, and the coding agent's runtime at *Install*, and unpacks and runs them with nothing compared. A file damaged
+  in a way that still unpacks was run.
+- **Built (02:05–02:09):**
+  - `release.yml`'s upload step writes `<archive>.sha256` for each `owui-sidecar-*` and `dsh-runtime-*` archive, with
+    a Node one-liner (every runner has Node; `sha256sum` was not checked on the macOS runners), and uploads them.
+  - `sidecarManager.ts`: `releaseSum` reads `<url>.sha256` from the same tag's link **before** the download. On 404
+    there is no sum, and it installs as before (every release so far). Another status, a body that is not 64 hex
+    digits, or 15 s of silence (`httpGet` takes a deadline now, for this call only) is an error.
+  - `installFrom` compares the downloaded file's sha256 **before** the stage is made or the old bundle removed. A
+    mismatch deletes the download and says *"The download did not arrive whole: its checksum differs from the
+    release's. Nothing was changed."*, which the first-run overlay shows under its Retry. `installFrom` takes the
+    fetch and the download as options, for the test.
+- **Checked:**
+  - **The test** (`shell-main`, *L8*) reads CI's line from `release.yml` and runs it on a real tar.gz. It then
+    installs once for each answer: a sum that differs (refused, the old bundle kept, nothing staged, no download left),
+    a body that is not a sum, a 500 (refused before any download), the sum CI wrote (installed), and a 404 (installed).
+    **It fails on the code before** (117/1 against the old `sidecarManager.ts`, stashed), and passes.
+  - **CI's loop run in Git Bash as the Windows runner would** (`bash --noprofile --norc -eo pipefail`, the step's lines
+    cut from `release.yml`) on v0.2.27's real Windows sidecar (775,912,377 bytes): it wrote 65 bytes, equal to
+    `sha256sum`'s `337ede39…`.
+  - **The compiled `installFrom` on that real archive** (`scratchpad/d1225/proof/real.cjs`): with one byte flipped at
+    400 MB it was refused in 1.1 s and the old bundle kept; whole, it installed in 38 s, `python/python.exe` there.
+  - `test:chat` **2,134/0** (n° 45: 2,133), lint clean (02:11).
+  - **Not checked:** the macOS and Linux runners (the same Node line). The first real run is the next client tag:
+    release.md now says to compare each archive with its sum after the tag. No `+n…` test build takes this path (it
+    falls back to the latest release, which has no sum).
+- **Docs:** release.md (the sums, what is refused, what is not checked), the review's L8 marked fixed, the plans' L8
+  line. privacy.md unchanged: it names GitHub as where the chat engine and the coding agent come from, not file by
+  file, and the sum is one more file of the same release.
+
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 
 - **Suites before anything** (02:01–02:04): farm 360 on Node 26.13 and on the Farm app's Electron Node 24.23; the

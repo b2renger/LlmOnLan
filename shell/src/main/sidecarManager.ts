@@ -7,7 +7,8 @@
 //   • downloadOwuiUpdate()   — fetch a newer OWUI, staged to apply on next launch
 //
 // The sidecar bundle is published by CI as `owui-sidecar-<platform>-<arch>.tar.gz`
-// release assets (+ an `owui-sidecar-manifest.json` carrying the OWUI version).
+// release assets (+ an `owui-sidecar-manifest.json` carrying the OWUI version, and since v0.2.32 a
+// `<archive>.sha256` beside each archive, compared before anything is unpacked: releaseSum).
 
 import { app } from 'electron';
 import * as fs from 'fs';
@@ -15,6 +16,7 @@ import * as path from 'path';
 import * as https from 'https';
 import { execFile, spawn } from 'child_process';
 import * as os from 'os';
+import * as crypto from 'crypto';
 import { promisify } from 'util';
 import { sidecarRoot, sidecarInstalled, bundledOwuiVersion, bundledRev } from './paths';
 
@@ -40,19 +42,21 @@ type ProgressCb = (p: SidecarProgress) => void;
 
 // --- HTTP (redirect-following) ----------------------------------------------
 
-function httpGet(url: string, redirects = 0): Promise<{ status: number; body: string }> {
+/** A small text file, following redirects; `ms` > 0 gives up when the connection stays silent that long. */
+function httpGet(url: string, redirects = 0, ms = 0): Promise<{ status: number; body: string }> {
     return new Promise((resolve, reject) => {
         if (redirects > 6) return reject(new Error('too many redirects'));
-        https.get(url, { headers: { 'user-agent': UA, accept: 'application/vnd.github+json' } }, (res) => {
+        const req = https.get(url, { headers: { 'user-agent': UA, accept: 'application/vnd.github+json' } }, (res) => {
             const loc = res.headers.location;
             if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && loc) {
                 res.resume();
-                return httpGet(loc, redirects + 1).then(resolve, reject);
+                return httpGet(loc, redirects + 1, ms).then(resolve, reject);
             }
             let buf = '';
             res.on('data', (c) => { buf += c; });
             res.on('end', () => resolve({ status: res.statusCode || 0, body: buf }));
         }).on('error', reject);
+        if (ms) req.setTimeout(ms, () => req.destroy(new Error('GitHub did not answer')));
     });
 }
 
@@ -127,6 +131,28 @@ export async function releaseAssetUrl(tagOrLatest: string, name: string, head: H
     throw new Error(`too many redirects for ${name}`);
 }
 
+type Get = (url: string) => Promise<{ status: number; body: string }>;
+type Download = (url: string, dest: string, onBytes?: (recv: number, total: number) => void) => Promise<void>;
+
+/** The sum a release keeps beside one of its files, `<file>.sha256` (release.yml writes one for each archive since
+ *  v0.2.32, review 2026-12-21 L8): its 64 hex digits, or null when the release has none (an older one, installed as
+ *  before). Any other answer is an error, so a failed read never turns into an unchecked install. `url` is the tag's
+ *  own link (releaseAssetUrl), so the sum is that release's. */
+export async function releaseSum(url: string, get: Get = (u) => httpGet(u, 0, 15_000)): Promise<string | null> {
+    const name = `${url.replace(/^.*\//, '')}.sha256`;
+    const { status, body } = await get(`${url}.sha256`);
+    if (status === 404) return null;
+    if (status !== 200) throw new Error(`GitHub ${status} for ${name}`);
+    const sum = /^([0-9a-f]{64})(\s|$)/i.exec(body.trim());
+    if (!sum) throw new Error(`${name} on the release is not a checksum.`);
+    return sum[1].toLowerCase();
+}
+
+const sha256File = (file: string): Promise<string> => new Promise((resolve, reject) => {
+    const h = crypto.createHash('sha256');
+    fs.createReadStream(file).on('data', (c) => h.update(c)).on('error', reject).on('end', () => resolve(h.digest('hex')));
+});
+
 // Download <tarball-url> and extract it into destDir (replacing it atomically).
 // Extraction is platform-split (see the tar call below): RELATIVE paths on Windows,
 // ABSOLUTE paths everywhere else. `precompile` is for a tree that is about to RUN (the
@@ -134,16 +160,23 @@ export async function releaseAssetUrl(tagOrLatest: string, name: string, head: H
 // python.exe from inside sidecar.pending, and on Windows a running exe under that folder
 // makes the pending→live rename fail — "Restart to apply" then lost the update (docs review
 // SA-6). applyPendingSidecar() precompiles the live tree after the swap instead.
-export async function installFrom(url: string, destDir: string, onProgress?: ProgressCb, opts: { precompile?: boolean; label?: string } = {}): Promise<void> {
+export async function installFrom(url: string, destDir: string, onProgress?: ProgressCb,
+    opts: { precompile?: boolean; label?: string; get?: Get; download?: Download } = {}): Promise<void> {
     const label = opts.label || 'the chat engine';
     const tmp = path.join(app.getPath('temp'), `lol-sidecar-${process.pid}-${Date.now()}.tar.gz`);
     onProgress?.({ phase: 'download', message: `Downloading ${label}…`, percent: 0 });
-    await downloadTo(url, tmp, (recv, total) => {
+    const want = await releaseSum(url, opts.get);   // before the download: a failed read costs no 0.8 GB
+    await (opts.download || downloadTo)(url, tmp, (recv, total) => {
         onProgress?.({
             phase: 'download', receivedMB: Math.round(recv / 1e6), totalMB: Math.round(total / 1e6),
             percent: total ? Math.round((recv / total) * 100) : undefined,
         });
     });
+    // Compared before anything is unpacked or removed: a damaged download leaves what is installed as it was.
+    if (want && (await sha256File(tmp)) !== want) {
+        fs.rmSync(tmp, { force: true });
+        throw new Error('The download did not arrive whole: its checksum differs from the release\'s. Nothing was changed.');
+    }
     onProgress?.({ phase: 'extract', message: `Unpacking ${label}…` });
     const stage = destDir + '.stage';
     fs.rmSync(stage, { recursive: true, force: true });

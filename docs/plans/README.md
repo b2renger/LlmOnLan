@@ -201,9 +201,10 @@ file stays the whole list.
    - **L9, the client: the Project panel's Files menu misses what the Preview copied**: **fixed on `main`
      2026-12-24** (night n° 45: the list refreshed when the Preview's page has loaded; k41 checks it, failing before).
    - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
-     with no checksum** (the installer has the updater's). A `<file>.sha256` beside each archive in `release.yml`,
-     compared in `sidecarManager.ts` `installFrom` before `tar`; a release without one installs as today. It changes
-     CI: tried on a tag the owner cuts. **S**. Client, CI.
+     with no checksum** (the installer has the updater's): **fixed on `main` 2026-12-25** (night n° 46). Each archive
+     now has a `<file>.sha256` beside it, written in `release.yml`'s upload step, and `sidecarManager.ts` `releaseSum`
+     reads it before the download and compares it before `tar`. A release without one installs as today. Left: the
+     next client tag, and its sums compared after it ([release.md](../context/release.md)).
    - **The release check's `--keep`** left no client alive (three runs, 2026-12-21). **Done:** the two relaunches were
      not detached (fixed in `8525a001`, 2026-12-21 03:06); the kept client held at 04:31 and 13:01 that day, and again
      on 2026-12-22 (night n° 43: passed with `--keep` on 0.14.3, the client alive after the script, its debug port

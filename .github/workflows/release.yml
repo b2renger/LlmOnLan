@@ -148,6 +148,9 @@ jobs:
       # Upload with `gh` (no create-race) to the release create-release already made.
       # --clobber overwrites on a re-run; nullglob skips patterns this OS didn't build.
       # Uploads the small installer + the sidecar tar.gz + the manifest.
+      # Each archive gets its sum beside it, <archive>.sha256 (its hex digits and a newline), which the client compares
+      # before it unpacks anything (sidecarManager.ts releaseSum, review 2026-12-21 L8). Node, not sha256sum: every
+      # runner of the matrix has it. A runtime that did not build has no archive, so no sum either.
       - name: Upload to the release
         shell: bash
         env:
@@ -155,6 +158,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           shopt -s nullglob
-          files=(shell/dist/*.exe shell/dist/*.dmg shell/dist/*.zip shell/dist/*.AppImage shell/dist/*.blockmap shell/dist/latest*.yml owui-sidecar-*.tar.gz owui-sidecar-manifest.json dsh-runtime-*.tar.gz)
+          for f in owui-sidecar-*.tar.gz dsh-runtime-*.tar.gz; do
+            node -e "const h=require('crypto').createHash('sha256');require('fs').createReadStream(process.argv[1]).on('data',(c)=>h.update(c)).on('end',()=>console.log(h.digest('hex')))" "$f" > "$f.sha256"
+          done
+          files=(shell/dist/*.exe shell/dist/*.dmg shell/dist/*.zip shell/dist/*.AppImage shell/dist/*.blockmap shell/dist/latest*.yml owui-sidecar-*.tar.gz owui-sidecar-*.tar.gz.sha256 owui-sidecar-manifest.json dsh-runtime-*.tar.gz dsh-runtime-*.tar.gz.sha256)
           echo "Uploading ${#files[@]} file(s): ${files[*]}"
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber

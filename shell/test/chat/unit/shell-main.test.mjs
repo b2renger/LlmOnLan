@@ -1053,6 +1053,59 @@ export default (test) => {
     assert.ok(!src.includes('api.github.com'), 'the chat engine and the coding agent never ask the API');
   });
 
+  test('L8 (review 2026-12-21): an archive is compared with its release\'s <archive>.sha256, written by release.yml, before anything is unpacked or removed; a release without one installs as before', async () => {
+    const cp = require('node:child_process');
+    // The line CI runs, read from release.yml and run here on a real archive: the writer and the reader meet.
+    const yml = fs.readFileSync(path.join(SHELL, '..', '.github', 'workflows', 'release.yml'), 'utf8');
+    const ci = /node -e "([^"]+)" "\$f" > "\$f\.sha256"/.exec(yml);
+    assert.ok(ci, 'release.yml writes a sum beside each archive');
+    assert.ok(yml.includes('for f in owui-sidecar-*.tar.gz dsh-runtime-*.tar.gz; do'), 'both archives');
+    assert.ok(yml.includes(' owui-sidecar-*.tar.gz.sha256 ') && yml.includes(' dsh-runtime-*.tar.gz.sha256)'), 'and uploads the sums');
+    const work = tempDir('l8');
+    const bundle = path.join(work, 'bundle');
+    fs.mkdirSync(bundle);
+    fs.writeFileSync(path.join(bundle, 'NEW'), 'the new bundle\n');
+    // Relative paths from cwd: GNU tar reads an absolute C:\… as host:path (installFrom's own note).
+    cp.execFileSync('tar', ['-czf', 'owui-sidecar-win32-x64.tar.gz', '-C', 'bundle', '.'], { cwd: work });
+    const archive = path.join(work, 'owui-sidecar-win32-x64.tar.gz');
+    const written = cp.execFileSync(process.execPath, ['-e', ci[1], archive], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, encoding: 'utf8' });
+    assert.match(written, /^[0-9a-f]{64}\n$/, 'what CI writes: the hex digits and a newline');
+
+    const URL = 'https://example.invalid/releases/download/v0.2.32/owui-sidecar-win32-x64.tar.gz';
+    const dest = path.join(work, 'sidecar');
+    const old = () => { fs.rmSync(dest, { recursive: true, force: true }); fs.mkdirSync(dest); fs.writeFileSync(path.join(dest, 'OLD'), 'the bundle in use\n'); };
+    let downloads = 0;
+    /** @type {string[]} */ const asked = [];
+    const install = (/** @type {{status: number, body?: string}} */ answer) => SM.installFrom(URL, dest, undefined, {
+      precompile: false,
+      get: async (/** @type {string} */ u) => { asked.push(u); return { body: '', ...answer }; },
+      download: async (/** @type {string} */ _u, /** @type {string} */ to) => { downloads++; fs.copyFileSync(archive, to); },
+    });
+    const mine = () => fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith(`lol-sidecar-${process.pid}-`));
+    const before = mine().length;
+
+    old();
+    await assert.rejects(install({ status: 200, body: `${'0'.repeat(64)}\n` }), /did not arrive whole: its checksum differs from the release's\. Nothing was changed\./);
+    assert.deepEqual(fs.readdirSync(dest), ['OLD'], 'a sum that differs: the bundle in use is kept as it was');
+    assert.ok(!fs.existsSync(`${dest}.stage`), 'nothing was unpacked');
+    assert.equal(mine().length, before, 'and the download is removed');
+    assert.deepEqual(asked, [`${URL}.sha256`], 'the sum of the same release, beside the archive');
+
+    downloads = 0;
+    await assert.rejects(install({ status: 200, body: '<html>not a sum</html>' }), /owui-sidecar-win32-x64\.tar\.gz\.sha256 on the release is not a checksum\./);
+    await assert.rejects(install({ status: 500 }), /GitHub 500 for owui-sidecar-win32-x64\.tar\.gz\.sha256/, 'a failed read is an error, never an unchecked install');
+    assert.equal(downloads, 0, 'read before the download: a refusal costs no 0.8 GB');
+    assert.deepEqual(fs.readdirSync(dest), ['OLD']);
+
+    await install({ status: 200, body: written.toUpperCase() });
+    assert.deepEqual(fs.readdirSync(dest), ['NEW'], 'the sum CI wrote (in either case) matches: installed');
+
+    old();
+    await install({ status: 404 });
+    assert.deepEqual(fs.readdirSync(dest), ['NEW'], 'a release from before the sums installs as before');
+    assert.equal(mine().length, before);
+  });
+
   test('B-3 checkOwuiUpdate/downloadOwuiUpdate: a dev build answers at once and stages nothing', async () => {
     resetTrees();
     fakeApp.isPackaged = false;

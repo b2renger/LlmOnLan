@@ -257,7 +257,10 @@ the updater (`latest.yml`'s sha512). A file cut short fails at `tar`; one swappe
 unpacks does not. The same release would carry the sum, so this guards the file, not the release. *Fix proposed:*
 a `<file>.sha256` beside each of the two archives (one more line in two steps of `release.yml`), fetched and
 compared before `tar`; a release without one (the older ones) installs as today. It changes the release pipeline:
-to try on a tag the owner cuts.
+to try on a tag the owner cuts. **→ Fixed on `main` 2026-12-25 (night n° 46)**, as proposed: the sums are written in
+`release.yml`'s upload step, and `sidecarManager.ts` `releaseSum` reads them before the download and compares them
+before anything is unpacked. Its test (`shell-main`, L8) fails on the code before it. Its first real run is the next
+client tag ([release.md](../context/release.md)).
 
 **L9 · `shell/renderer/chat/ui/project-panel.mjs` (`paintFiles`, its list) · the Project panel's Files menu does not
 show what the Preview copied into the project · older than this review's scope (v0.2.29) · the human test corrected,

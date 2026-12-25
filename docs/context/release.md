@@ -14,7 +14,8 @@
   auto-update verified across releases (v0.1.x series). Installers: windows-x64, mac-arm64 + mac-x64 (Intel,
   macOS 14+; the darwin-x64 sidecar substitutes onnxruntime 1.23.2), linux-x64 + linux-arm64; one
   `owui-sidecar-<platform>-<arch>.tar.gz` per platform, and, when it builds (never fatal), one
-  `dsh-runtime-<platform>-<arch>.tar.gz` (the coding agent, fetched by Install the coding agent).
+  `dsh-runtime-<platform>-<arch>.tar.gz` (the coding agent, fetched by Install the coding agent), each with its
+  `.sha256` beside it from the next client release (below).
 
 ## Electron packaging & auto‑update (adopt ComfyQ's recipe verbatim)
 
@@ -125,6 +126,20 @@ built with `electron-builder --publish never`, and every artifact uploaded via
 `gh release upload --clobber` — electron‑builder's own GitHub publisher raced its parallel uploads
 (422 already_exists, dropped assets), so it's deliberately not used for publishing. The sidecar and coding-agent
 tarballs ride the same release (a coding-agent build that fails is skipped, never fatal). Public repo → the updater needs no token.
+
+**Each tarball's sum rides beside it** (on `main` since 2026-12-25 for the next client release, review 2026-12-21 L8):
+the upload step writes `<archive>.sha256` (the hex digits and a newline, by a Node one-liner: every runner has Node)
+for each `owui-sidecar-*` and `dsh-runtime-*` archive it uploads. The client's `installFrom` (`sidecarManager.ts`
+`releaseSum`) reads that release's sum **before** the download and compares it **before** anything is unpacked or
+removed. A sum that differs is refused with *"The download did not arrive whole…"*, and the bundle in use is kept. A
+release with no sum (404: every release before it) installs as before. Any other answer (another status, a sum that
+is not one, 15 s of silence) is an error, never an unchecked install. The installer itself was already checked by the
+updater (`latest.yml`'s sha512). **No local test build takes this path:** a `+n…` build finds no release of its own
+and falls back to the latest, which has no sum. So the first real run is the tag. **After the tag:** for each
+platform's archive, download it and its `.sha256` and compare, before people update. Checked so far: the unit test
+(`shell-main`, L8: CI's line read from this file and run on a real archive, then each answer), and that loop run in
+Git Bash on v0.2.27's 776 MB Windows sidecar. It matched `sha256sum`, was refused with one byte changed (about 1 s),
+and installed whole (38 s), 2026-12-25.
 
 **A local test build for the owner** (Windows, before a release; the sessions' way since night n° 12): in `shell/` or
 `farm-app/`, with `ELECTRON_RUN_AS_NODE` cleared, `npm run build && npx electron-builder --win --publish never
