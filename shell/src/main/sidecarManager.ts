@@ -165,39 +165,44 @@ export async function installFrom(url: string, destDir: string, onProgress?: Pro
     const label = opts.label || 'the chat engine';
     const tmp = path.join(app.getPath('temp'), `lol-sidecar-${process.pid}-${Date.now()}.tar.gz`);
     onProgress?.({ phase: 'download', message: `Downloading ${label}…`, percent: 0 });
-    const want = await releaseSum(url, opts.get);   // before the download: a failed read costs no 0.8 GB
-    await (opts.download || downloadTo)(url, tmp, (recv, total) => {
-        onProgress?.({
-            phase: 'download', receivedMB: Math.round(recv / 1e6), totalMB: Math.round(total / 1e6),
-            percent: total ? Math.round((recv / total) * 100) : undefined,
-        });
-    });
-    // Compared before anything is unpacked or removed: a damaged download leaves what is installed as it was.
-    if (want && (await sha256File(tmp)) !== want) {
-        fs.rmSync(tmp, { force: true });
-        throw new Error('The download did not arrive whole: its checksum differs from the release\'s. Nothing was changed.');
-    }
-    onProgress?.({ phase: 'extract', message: `Unpacking ${label}…` });
     const stage = destDir + '.stage';
-    fs.rmSync(stage, { recursive: true, force: true });
-    fs.mkdirSync(stage, { recursive: true });
-    // Windows: RELATIVE paths from the tarball's dir, because GNU tar (often first on
-    // PATH via Git) reads an absolute `C:\…` as a remote `host:path` ("Cannot connect to C:").
-    // POSIX: ABSOLUTE paths. The relative form BROKE macOS — the temp dir is under /var,
-    // a symlink to /private/var, so tar resolves its cwd to the real /private/var/… while
-    // path.relative() computed the traversal lexically from /var/…; the `../../../../..`
-    // then landed one level short (/private/Users/… → "tar: could not chdir").
-    if (process.platform === 'win32') {
-        const workDir = path.dirname(tmp);
-        const relTar = path.basename(tmp);
-        const relDest = path.relative(workDir, stage).replace(/\\/g, '/') || '.';
-        await execFileP('tar', ['-xzf', relTar, '-C', relDest], { cwd: workDir });
-    } else {
-        await execFileP('tar', ['-xzf', tmp, '-C', stage]);
+    try {
+        const want = await releaseSum(url, opts.get);   // before the download: a failed read costs no 0.8 GB
+        await (opts.download || downloadTo)(url, tmp, (recv, total) => {
+            onProgress?.({
+                phase: 'download', receivedMB: Math.round(recv / 1e6), totalMB: Math.round(total / 1e6),
+                percent: total ? Math.round((recv / total) * 100) : undefined,
+            });
+        });
+        // Compared before anything is unpacked or removed: a damaged download leaves what is installed as it was.
+        if (want && (await sha256File(tmp)) !== want) {
+            throw new Error('The download did not arrive whole: its checksum differs from the release\'s. Nothing was changed.');
+        }
+        onProgress?.({ phase: 'extract', message: `Unpacking ${label}…` });
+        fs.rmSync(stage, { recursive: true, force: true });
+        fs.mkdirSync(stage, { recursive: true });
+        // Windows: RELATIVE paths from the tarball's dir, because GNU tar (often first on
+        // PATH via Git) reads an absolute `C:\…` as a remote `host:path` ("Cannot connect to C:").
+        // POSIX: ABSOLUTE paths. The relative form BROKE macOS — the temp dir is under /var,
+        // a symlink to /private/var, so tar resolves its cwd to the real /private/var/… while
+        // path.relative() computed the traversal lexically from /var/…; the `../../../../..`
+        // then landed one level short (/private/Users/… → "tar: could not chdir").
+        if (process.platform === 'win32') {
+            const workDir = path.dirname(tmp);
+            const relTar = path.basename(tmp);
+            const relDest = path.relative(workDir, stage).replace(/\\/g, '/') || '.';
+            await execFileP('tar', ['-xzf', relTar, '-C', relDest], { cwd: workDir });
+        } else {
+            await execFileP('tar', ['-xzf', tmp, '-C', stage]);
+        }
+        fs.rmSync(destDir, { recursive: true, force: true });
+        fs.renameSync(stage, destDir);
+    } finally {
+        // Whatever happened, nothing of this attempt stays behind: a download the Wi-Fi cut, or an archive tar refused,
+        // left its part in the temp folder at each Retry (up to 0.8 GB each), and tar's half-unpacked tree beside it.
+        fs.rmSync(tmp, { force: true });
+        fs.rmSync(stage, { recursive: true, force: true });
     }
-    fs.rmSync(destDir, { recursive: true, force: true });
-    fs.renameSync(stage, destDir);
-    fs.rmSync(tmp, { force: true });
     if (opts.precompile !== false) precompileSidecar(destDir);
 }
 

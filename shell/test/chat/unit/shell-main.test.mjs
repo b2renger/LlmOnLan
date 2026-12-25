@@ -1106,6 +1106,27 @@ export default (test) => {
     assert.equal(mine().length, before);
   });
 
+  test('a download cut short, or an archive that does not unpack, leaves nothing in the temp folder (each Retry used to leave its part, up to 0.8 GB)', async () => {
+    const work = tempDir('cut');
+    const dest = path.join(work, 'sidecar');
+    fs.mkdirSync(dest);
+    fs.writeFileSync(path.join(dest, 'OLD'), 'the bundle in use\n');
+    const mine = () => fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith(`lol-sidecar-${process.pid}-`));
+    const before = mine().length;
+    const URL = 'https://example.invalid/releases/download/v0.2.32/owui-sidecar-win32-x64.tar.gz';
+    const none = async () => ({ status: 404, body: '' });
+    // The Wi-Fi drops halfway: what had arrived is on disk when the download fails.
+    await assert.rejects(SM.installFrom(URL, dest, undefined, { precompile: false, get: none,
+      download: async (/** @type {string} */ _u, /** @type {string} */ to) => { fs.writeFileSync(to, Buffer.alloc(1 << 20)); throw new Error('socket hang up'); } }), /socket hang up/);
+    assert.equal(mine().length, before, 'the part that arrived is removed');
+    // A release from before the sums whose archive is damaged: tar refuses it.
+    await assert.rejects(SM.installFrom(URL, dest, undefined, { precompile: false, get: none,
+      download: async (/** @type {string} */ _u, /** @type {string} */ to) => { fs.writeFileSync(to, 'not a gzip archive'); } }));
+    assert.equal(mine().length, before, 'the archive tar refused is removed');
+    assert.ok(!fs.existsSync(`${dest}.stage`), 'and so is what it began to unpack');
+    assert.deepEqual(fs.readdirSync(dest), ['OLD'], 'the bundle in use is kept');
+  });
+
   test('B-3 checkOwuiUpdate/downloadOwuiUpdate: a dev build answers at once and stages nothing', async () => {
     resetTrees();
     fakeApp.isPackaged = false;

@@ -25,7 +25,9 @@
 >     - one computer can no longer make the gate refuse every chat;
 >     - ComfyQ's job list is asked at most every 2 s.
 > - **The review of 2026-12-21's L8** (night n° 46): the downloaded Open WebUI bundle and the coding agent's runtime are
->   compared with their release's `<archive>.sha256` before they are unpacked ([release.md](release.md)).
+>   compared with their release's `<archive>.sha256` before they are unpacked ([release.md](release.md)). With it, a
+>   download cut short or an archive that does not unpack no longer leaves its part in the temp folder at each
+>   *Retry*.
 > - **Test builds, not installed:** the client `0.2.31+n46` (HUMAN_TESTS T16) and the Farm app `0.0.70+n45` (T14
 >   part F).
 > - **Checked:**

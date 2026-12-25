@@ -68,6 +68,21 @@ commit so the history records that a feature was tested + documented before it w
   - **The after-the-tag check needs no 6 GB download.** GitHub's API gives each asset a `digest`, `sha256:<hex>`: for
     v0.2.27's Windows sidecar it is `337ede39…`, the sum CI's line wrote. release.md's step is now a comparison of each
     65-byte `.sha256` with that digest, tried on v0.2.31 (`no sum` ×10) and on v0.2.27 with CI's sum (`same`).
+- **The whole client harness on the test build's code** (02:27–02:47, `shell/build` from `538387f4`): **446/0**.
+  `k2-shots-dark` passed, with its new note.
+- **A bug found reading `installFrom`, reproduced, fixed** (02:29–02:50; a bug a test reproduces is work approved in
+  advance):
+  - **The bug:** a download that fails halfway (the Wi-Fi drops), or an archive `tar` refuses, left its part in the
+    temp folder. Each *Retry* makes a new name, so each one left up to 0.8 GB, plus `tar`'s half-unpacked tree beside
+    it.
+  - **Seen for real on this computer:** `%TEMP%\lol-sidecar-13748-1795594798908.tar.gz`, 253,597,760 bytes, from
+    2026-11-25. It is a third of a 776 MB Windows sidecar, still there a month later. Not the session's, left in place.
+  - **The fix:** the download, the comparison and the unpacking sit in a `try` whose `finally` removes the download
+    and the stage, whatever happened. A rename that fails after the old bundle was removed ends as before: the next
+    *Retry* downloads again.
+  - **Its test** (`shell-main`, *a download cut short…*): a download that writes 1 MB then fails, and an archive that
+    is not one. **It failed on the code before** (`1 !== 0`, one part left; that run's own 1 MB file then removed by
+    name and size), and it passes. `test:chat` **2,135/0**, lint clean.
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 

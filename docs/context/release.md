@@ -133,7 +133,9 @@ for each `owui-sidecar-*` and `dsh-runtime-*` archive it uploads. The client's `
 `releaseSum`) reads that release's sum **before** the download and compares it **before** anything is unpacked or
 removed. A sum that differs is refused with *"The download did not arrive whole…"*, and the bundle in use is kept. A
 release with no sum (404: every release before it) installs as before. Any other answer (another status, a sum that
-is not one, 15 s of silence) is an error, never an unchecked install. The installer itself was already checked by the
+is not one, 15 s of silence) is an error, never an unchecked install. Whatever ends an attempt (a download cut short,
+a sum that differs, an archive `tar` refuses), nothing of it stays in the temp folder: before 2026-12-25 each *Retry*
+left its part there (up to 0.8 GB). The installer itself was already checked by the
 updater (`latest.yml`'s sha512). **No local test build takes this path:** a `+n…` build finds no release of its own
 and falls back to the latest, which has no sum. So the first real run is the tag.
 
