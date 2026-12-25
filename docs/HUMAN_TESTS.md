@@ -27,6 +27,18 @@ setting you changed.
 The open tests. What each needs is under its name; the header above says what is released.
 
 ### T14 Farm app farm-v0.0.65 on the PRO 6000: Basalt safe, reading pictures, at 512k; your model's name; Qwen4 on the capacity page (15 min); part B, Basalt set up on the DGX Spark (2 h, mostly waiting); part C, the next farm's llama.cpp on the PRO 6000 (5 min); part D, the test build 0.0.67+n42, the farm-only release (10 min); part E, the test build 0.0.68+n44b, the gate that fetches nothing (5 min)
+**Where it stands (2026-12-25):**
+- **Open, and first: part F** (below, 3 min at a quiet hour): the test build `0.0.70+n45`, farm-v0.0.71's candidate.
+- **Open, yours if you want them:**
+  - part C's step 3 (1 min): a document indexed before your farm left farm-v0.0.65 is still found. Its steps 1 and 2
+    happened when the PRO 6000 took the 0.0.67 code (part D's test build), then v0.0.68 and v0.0.70;
+  - part A's step 5 (your model's name). It switches the farm's engine to vLLM or llama.cpp, so only at a quiet hour.
+- **Done:**
+  - part A's other steps were walked by a session on farm-v0.0.69, 2026-12-23;
+  - parts B, D and E passed.
+- The PRO 6000 runs farm-v0.0.70. The *Needs* just below are part A's of 2026-12-16 (farm-v0.0.64 and v0.0.65):
+  history now, nothing to install.
+
 *Needs:*
 - **Do not click Serve with Basalt on farm-v0.0.64:** it lets a laptop's request read files of the PRO 6000
   (2026-12-16 21:30, DEVLOG). farm-v0.0.65 closes it.

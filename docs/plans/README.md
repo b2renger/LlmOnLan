@@ -123,7 +123,9 @@ file stays the whole list.
    1 high, 5 medium, 10 low; review findings are work approved in advance). **Done the same night, in the test
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
    **Since:** M5, L5 and L10 on `main` (2026-12-21 16:37), M3's step 2 passed (night n° 43), H1 released in
-   farm-v0.0.68 (2026-12-22). Left: M5's llama.cpp remainder (the owner's yes, below), L8, L9. As filed:
+   farm-v0.0.68 (2026-12-22). **All of it is now on `main`:** M5's llama.cpp remainder (night n° 44, 2026-12-23), L9
+   (n° 45, 2026-12-24) and L8 (n° 46, 2026-12-25). Left: the releases that carry them, and the farm's stop of
+   2026-12-21 to reproduce (last item). As filed:
    - **H1, the farm: one request that needs no password ends the farm's process** (nothing catches what a request
      handler throws; every release through farm-v0.0.67). **Fixed:** both servers
      answer 500 and go on; the open route takes texts and numbers only. **Released in farm-v0.0.68, 2026-12-22 09:51**
