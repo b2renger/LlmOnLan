@@ -42,7 +42,21 @@ releases, tags and merged pulls (`pulls?state=closed&sort=updated`, two pages ba
   yesterday's notes.
 - **Nemotron 4:** no weights. nvidia's newest uploads are Dory 2.0 (blind).
 
+## The tools we pin (03:31–03:33 local)
+
+Read from each project's releases (`gh api …/releases`, `nodejs.org/dist/index.json`), against
+[2026-12-23's table](TOOL_UPDATES_2026-12-23.md):
+
+| Tool | Our pin | Newest | For us |
+|---|---|---|---|
+| Open WebUI | 0.14.3 | 0.14.3 (2026-12-18) | Current. |
+| The coding agent's Node (24) | 24.24.0 | 24.24.0 (2026-12-07, security) | Current. |
+| Electron (45) | 45.7.0 | 45.8.2 (2026-12-18) | As 12-20 and 12-23: Chromium and V8 fixes, worth a client release after v0.2.32 (a bump with its release check). |
+| LiteLLM | 1.108.19 (LTS) | LTS: **1.108.35** (2026-12-23), after 1.108.34 the same day; off the LTS line, 1.115.1 (2026-12-25) | Nothing for us: SSO sign-ins, guardrails on `/v1/messages`, Postgres and PgBouncer deployments, Gemini's cost map, and an image edit under a guardrail. The farm uses none of these. |
+| python-build-standalone | 20261201 | 20261215 | As 12-16 and 12-20: no bump. |
+| Ollama | v0.40.21 | **v0.40.26** (released, above) | Nothing for Qwen4 in its notes; a trial before any bump, as for v0.40.21. |
+| llama.cpp | b13368 | b13708 | As 12-20. |
+
 ## Not checked
 
-The other pinned tools (LiteLLM, Electron, python-build-standalone, Node 24): last read 2026-12-23 03:20 local; the
-daily check at 13:03 reads the engines again.
+The daily check at 13:03 reads the engines again.
