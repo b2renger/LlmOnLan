@@ -42,7 +42,7 @@ releases, tags and merged pulls (`pulls?state=closed&sort=updated`, two pages ba
   yesterday's notes.
 - **Nemotron 4:** no weights. nvidia's newest uploads are Dory 2.0 (blind).
 
-## The tools we pin (03:31–03:33 local)
+## The tools we pin (03:30–03:31 local)
 
 Read from each project's releases (`gh api …/releases`, `nodejs.org/dist/index.json`), against
 [2026-12-23's table](TOOL_UPDATES_2026-12-23.md):
