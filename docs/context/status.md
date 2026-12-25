@@ -9,8 +9,16 @@
 > below marked *on `main`, not released* up to `985b97d0` is in it. That includes Open WebUI 0.14.3 with no sign-in, the
 > ComfyQ steps in LOL Vibe and Open WebUI, the Twinmotion and Unreal switches, and the picture edits through Open WebUI's
 > *Image* switch. The release check passed on the packed `985b97d0` with 0.14.3 and 0.14.0. CI published every
-> platform, and the sidecar manifest reads 0.14.3. **Farm** changes in those notes (the ComfyQ plugin's steps, the
-> presets on Basalt, the panel's Basalt fixes after farm-v0.0.70) wait for the next farm release.
+> platform, and the sidecar manifest reads 0.14.3.
+>
+> **Farm** changes in those notes are in **farm-v0.0.70** (tag on `6d474fd8`, 2026-12-23 11:03), checked with
+> `git merge-base --is-ancestor` on 2026-12-25: the ComfyQ plugin's steps (`farm/src/comfyq.js` since farm-v0.0.68),
+> the presets and the capacity page on Basalt (`c0366d1a`, `49d884e0`), and Basalt from the panel (`41c2d173`).
+> **Only these wait for the next farm release:**
+> - the panel's *Update Basalt* offered only to an older Basalt (`54cf542a`, 12-23 15:18);
+> - the 2026-12-24 review's M4, L10 and L14 (below).
+>
+> `git log farm-v0.0.70..main -- farm farm-app` lists them.
 
 > **On `main`, not released (2026-12-24 and 25, nights n° 45 and 46), the candidates for client v0.2.32 and
 > farm-v0.0.71:**
@@ -23,7 +31,9 @@
 >     - LOL Vibe's Generate corrected: the jobs ahead counted, a deleted chat's job cancelled.
 >   - The farm:
 >     - one computer can no longer make the gate refuse every chat;
->     - ComfyQ's job list is asked at most every 2 s.
+>     - ComfyQ's job list is asked at most every 2 s;
+>     - the one-job refusal no longer tells every caller to write *cancel*.
+> - **The farm panel's *Update Basalt*** offered only when the farm's Basalt is older than its pin (2026-12-23 15:18).
 > - **The review of 2026-12-21's L8** (night n° 46): the downloaded Open WebUI bundle and the coding agent's runtime are
 >   compared with their release's `<archive>.sha256` before they are unpacked ([release.md](release.md)). With it, a
 >   download cut short or an archive that does not unpack no longer leaves its part in the temp folder at each
