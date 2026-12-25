@@ -31,8 +31,9 @@
 > - **Test builds, not installed:** the client `0.2.31+n46` (HUMAN_TESTS T16) and the Farm app `0.0.70+n45` (T14
 >   part F).
 > - **Checked:**
->   - `test:chat` 2,134/0;
->   - the release check on the packed `3baccc4e` (`--hostile --farm2`) on 0.14.3 and 0.14.0;
+>   - `test:chat` 2,135/0;
+>   - the release check on the packed `7ef8c753` (`--hostile --farm2`) on 0.14.3 and 0.14.0;
+>   - the whole client harness 446/0 (on `538387f4`, the fix of the temp folder aside);
 >   - farm 362 on both Nodes (n° 45).
 
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):

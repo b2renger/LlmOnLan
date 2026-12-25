@@ -83,6 +83,12 @@ commit so the history records that a feature was tested + documented before it w
   - **Its test** (`shell-main`, *a download cut short…*): a download that writes 1 MB then fails, and an archive that
     is not one. **It failed on the code before** (`1 !== 0`, one part left; that run's own 1 MB file then removed by
     name and size), and it passes. `test:chat` **2,135/0**, lint clean.
+- **The candidate checked again with that fix** (02:50–02:58):
+  - **The release check:** `npm run pack` of `7ef8c753`, the same two farms brought up again (A's vLLM ready 02:52).
+    `--hostile --farm2`: **0.14.3 passed** (ready on B 15.9 s), **0.14.0 passed** (30.6 s).
+  - Both farms down, the stand-in stopped, the card back to 56.3 GB.
+  - **The client test build made again:** `0.2.31+n46` from `7ef8c753`, 120,661,472 bytes, sha256 `eb5eb0c9…`, the
+    fix's comment found in its `app.asar`. HUMAN_TESTS T16 names it, and the 254 MB leftover for the owner to delete.
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 

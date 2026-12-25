@@ -315,12 +315,16 @@ on 0.14.0 and 0.14.3 (run then on the packed `0.2.30+n42`, and on this build the
 
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
 *Needs:* the client test build **0.2.31+n46**, built 2026-12-25 by night n° 46, not installed:
-`shell\dist\LlmOnLan-Setup-0.2.31+n46-windows-x64.exe` (120,661,476 bytes, sha256
-`51dc869fe6297b084d441e6a91ab342262ccab667c33f2cc7521a8bcdc459b8c`, built from `538387f4`; unsigned: *More info ▸
+`shell\dist\LlmOnLan-Setup-0.2.31+n46-windows-x64.exe` (120,661,472 bytes, sha256
+`eb5eb0c9eb015e1be7c6ece82c371fcf8b90235db33dcbdc03484c878fa11c7b`, built 02:58 from `7ef8c753`; unsigned: *More info ▸
 Run anyway*; it installs over this computer's `0.2.30+d1223e` and keeps your data folder). It is night n° 45's build
-plus one change you will not see here: a downloaded chat engine is compared with its release's checksum before it is
-unpacked (the review of 2026-12-21, L8). This computer has its chat engine already, and v0.2.31 on GitHub carries no
-checksum, so nothing here takes that path. It is v0.2.31 plus the review of 2026-12-24: a picture job
+plus two changes you will not see here, both in how the chat engine is downloaded:
+- a downloaded chat engine is compared with its release's checksum before it is unpacked (the review of 2026-12-21, L8);
+- a failed download leaves nothing in the temp folder.
+
+This computer has its chat engine already, and v0.2.31 on GitHub carries no checksum, so nothing here takes that path.
+(Your temp folder holds one such leftover since 2026-11-25: `%TEMP%\lol-sidecar-13748-1795594798908.tar.gz`, 254 MB;
+yours to delete.) It is v0.2.31 plus the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
 picture leaves for a job that is refused, LOL Vibe's Generate counts the jobs ahead and keeps nothing of a chat you
 delete, *Go ahead* and *Try to fix* stay the agent's with Generate on, an upload the farm turns away is tried again,
