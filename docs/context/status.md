@@ -46,7 +46,7 @@
 >   - the whole client harness 446/0 (on `538387f4`, the fix of the temp folder aside);
 >   - farm 362 on both Nodes (n° 45).
 
-> **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
+> **Released in farm-v0.0.68 (built 2026-12-21, by day; checked 2026-12-25 with `git tag --contains`): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
 > Plugins, and `comfyq {machines, models}` in `/lol/self`); steps 2 and 3 (below) read it and generate.
 > **Tested:** the farm's suite, 344 on both Nodes (six new tests: the strict reader, the table's limits, a real
@@ -57,7 +57,7 @@
 > suite 356 on both Nodes (four new tests, each failing on the code before). **Not tested:** a machine added by its
 > address on the other subnet (tonight's answering one is on this computer's own subnet).
 >
-> **On `main`, not released (2026-12-21, by day): a preset applies on a Basalt farm**
+> **Released in farm-v0.0.68 (built 2026-12-21, by day; checked 2026-12-25 with `git tag --contains`): a preset applies on a Basalt farm**
 > ([CAPACITY_BASALT_PLAN](../plans/CAPACITY_BASALT_PLAN.md) step 1): the engine, its model, seats and window kept,
 > the plugins switched, the reasons from what was measured on that GPU (`farm/src/capacity/basalt.json`).
 > **Tested:** the farm's suite, 345 on both Nodes (the picks for a PRO 6000 and a Spark on Basalt, the dry run,
@@ -68,7 +68,7 @@
 > (a table above the cards, a line on each card for this farm's GPU). Tested: the suite, 346 on both Nodes; the page
 > served by the farm's own code with a stand-in status and looked at. Not tested: on a real farm's page.
 >
-> **On `main`, not released (2026-12-21, by day): Open WebUI 0.14.3 with no sign-in, and a port per install**
+> **Released in client v0.2.31 (built 2026-12-21, by day): Open WebUI 0.14.3 with no sign-in, and a port per install**
 > (OWUI_COOKIE_PLAN, the owner's yes of 16:29): the page's calls send the token when there is one, else the cookie
 > goes by itself; the chat shown 1.9 s after Open WebUI is ready on 0.14.3 (minutes before); Open WebUI's port drawn
 > at random once per install (review M4). **Tested:** the release check on the packed client with 0.14.3 and with
@@ -78,7 +78,7 @@
 > built only on a tag), a chat in Open WebUI calling the Computer's or Blender's MCP tools on 0.14.3 (their entry only
 > read in its source).
 >
-> **On `main`, not released (2026-12-21, by day): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
+> **Released in farm-v0.0.68 (built 2026-12-21, by day; checked 2026-12-25 with `git tag --contains`): Basalt from the panel** (BASALT_SETTINGS_PLAN and the owner's model
 > switch): the model library (Qwen4, Mistral 5 Nano, Muse Glimmer 1.5, shown since the owner's yes at 16:29 with Meta's under-18 line), Download, Serve, Update Basalt (v0.10.0), the
 > window, seats and pictures with one Apply, a restart when Basalt stops by itself, Start. **Tested:** the farm's
 > suite, 348 on both Nodes; on this computer's real Basalt from a scratch farm (the Farm app closed 12:58–13:09):
@@ -86,18 +86,21 @@
 > Apply), which found four panel sentences false on a Basalt farm or since ComfyQ's step 3, fixed. **Not tested:** the
 > Farm app's own build of it; a Spark.
 >
-> **On `main`, not released (2026-12-21, by day): ComfyQ step 3: generating from LOL Vibe** (ComfyQ untouched, no
+> **Released: the farm's part in farm-v0.0.68, the client's in v0.2.31 (built 2026-12-21, by day): ComfyQ step 3: generating from LOL Vibe** (ComfyQ untouched, no
 > priority, the place in the queue said, the result kept with the chat). Tested against a stand-in ComfyQ (farm 351,
 > chat 2,106). Not tested: a real ComfyQ machine. **Walked in the client's window** (14:31, the harness scenario
 > `k44-comfyq-generate`, steps 2 and 3 end to end against a stand-in): it found two bugs, fixed: Generate's replies were
 > drawn as plain notes (their markdown shown as text), and a picture for ComfyQ was refused when the chat's model is blind.
-> **On `main`, not released (2026-12-21, by day): ComfyQ step 2:** LOL Vibe's Generate pill lists the models ComfyQ's
+> **Released: the farm's part in farm-v0.0.68, the client's in v0.2.31 (built 2026-12-21, by day): ComfyQ step 2:** LOL Vibe's Generate pill lists the models ComfyQ's
 > machines serve now and gives each one's guide, from ComfyQ's own data through the farm (`/lol/comfyq`). Tested: the
 > farm's suite 349, the client's chat suite 2,104 and its lint. In the client's window: see step 3's note above.
 >
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = the last release: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm
+> `origin/main` = `ca60394f` (2026-12-23 16:23), just after the last releases: client v0.2.31, 2026-12-23 15:47 (the
+> owner's word of 15:20, DECISIONS); Farm app farm-v0.0.70, 2026-12-23 11:03, and farm-v0.0.69, 09:08 the same day;
+> Farm app farm-v0.0.68, 2026-12-22 09:51 (the owner's go after T14 part D; the times are the tagged commits', from
+> `git log`, read 2026-12-25). Before them: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm
 > app farm-v0.0.67, 2026-12-18 10:23, on the owner's "tag now and test via ssh"; Farm app farm-v0.0.66, 2026-12-17 16:43,
 > on the owner's "Yes you can tag and publish a new farm version for the spark"; client v0.2.29 and Farm app farm-v0.0.65, 2026-12-17 09:36, on the owner's "I want
 > you to publish the farm 65 and the client 29"; before them Farm app farm-v0.0.64,
@@ -110,7 +113,7 @@
 > (CLAUDE.md, *How we work*). The modules
 > describe the code; a change from 2026-11-05 on names the release that brought it.
 
-**On `main`, not released yet (nights n° 39 to n° 44 and the work of 2026-12-23), in the client test build
+**Released in client v0.2.31 (nights n° 39 to n° 44 and the work of 2026-12-23), first in the client test build
 0.2.30+d1223d** (built 2026-12-23 12:39, HUMAN_TESTS T13 and T15; installed on the PRO 6000 by a session; in place of
 0.2.30+d1223c and the builds before it: it adds Generate's video playing, full screen in the Preview, Other project on a
 new chat, a picture from Open WebUI's ComfyQ tool shown in the answer, the **Twinmotion** and **Unreal Editor** switches
