@@ -283,7 +283,9 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
    - **Blocked, night n° 37 (2026-12-17):** rc0 installed in `~/lol-vllm-036rc0` and serves Qwen4 FP8, but refuses
      every chat without `--trust-remote-code` (its Qwen4 renderer needs the checkpoint's own tokenizer). Stopped, as
      DECISIONS (default of 2026-12-07) says. It waits for the owner's word on the flag for trial roots, or for vLLM
-     #71879 (a native tokenizer) in a release (DEVLOG 2026-12-17 02:00).
+     #71879 (a native tokenizer) in a release (DEVLOG 2026-12-17 02:00). **v0.36.0, released 2026-12-25, is the same
+     by its code** (not run): its Qwen4 renderer is unchanged since #71659, and #71879 is still open
+     ([TOOL_UPDATES_2026-12-25](../research/TOOL_UPDATES_2026-12-25.md), the daily check).
 6. **Basalt beside vLLM, Ollama and llama.cpp** (the owner, 2026-12-16 13:13, *"1, yes"*; **phase 1 built and measured
    2026-12-16**, [BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md): in farm-v0.0.64, T14 step 4;
    phase 2, the setup and the presets in the panel, waits for the owner's word after T14;
@@ -326,7 +328,7 @@ a commit of its own; then the release checks with both Open WebUIs, and the two 
 vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS). Every session, in this order:
 
 1. **Qwen4 on the farm's vLLM, as soon as a vLLM release serves it.** First, 5 minutes: vLLM's releases and PR #71659
-   (*[Model] Add Qwen4 MoE*: **merged 2026-12-04 17:23 UTC, not in v0.35.0rc1**; **first in v0.36.0** (**`v0.36.0rc0`, tagged 2026-12-15, maps it**; not on PyPI or Docker Hub yet, [TOOL_UPDATES_2026-12-15](../research/TOOL_UPDATES_2026-12-15.md)), vLLM's recipe says (`min_vllm_version`, read 2026-12-14; the PRO 6000 now `verified`, its command in [QWEN4](../research/QWEN4_2026-12-04.md) ▸ *vLLM's recipe on 2026-12-14*);
+   (*[Model] Add Qwen4 MoE*: **merged 2026-12-04 17:23 UTC, not in v0.35.0rc1**; **first in v0.36.0** (**`v0.36.0rc0`, tagged 2026-12-15, maps it**, [TOOL_UPDATES_2026-12-15](../research/TOOL_UPDATES_2026-12-15.md); **v0.36.0 released 2026-12-25**, on PyPI and Docker Hub, but it still needs `--trust-remote-code` for Qwen4's chats, so it waits as *1. Now* item 5 says), vLLM's recipe says (`min_vllm_version`, read 2026-12-14; the PRO 6000 now `verified`, its command in [QWEN4](../research/QWEN4_2026-12-04.md) ▸ *vLLM's recipe on 2026-12-14*);
    [TOOL_UPDATES_2026-12-05](../research/TOOL_UPDATES_2026-12-05.md)), and Qwen4's checkpoints
    for vLLM on the Hub (NVFP4, FP8). **When a release carries it, it is the session's objective:** a trial root (the
    skill `lol-scratch-farm`; `docs/spike/runs/trial_serve.sh`, never production's `~/lol-vllm`), Qwen4-35B-A3B served

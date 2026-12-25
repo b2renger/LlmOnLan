@@ -60,3 +60,60 @@ Read from each project's releases (`gh api …/releases`, `nodejs.org/dist/index
 ## Not checked
 
 The daily check at 13:03 reads the engines again.
+
+## The daily open-weights check, 2026-12-25 13:06 local (12:06 UTC)
+
+Read 13:03–13:06 local, compared with night n° 46's reading above (01:13–01:15 UTC).
+
+### vLLM v0.36.0 is released, but by its code it still refuses Qwen4's chats without `--trust-remote-code`
+
+- **The release.** **v0.36.0** was published 2026-12-25 10:21 UTC (`gh api …/releases`, `prerelease: false`), from
+  the same commit as last night's tag (`770a0d5e`).
+  - PyPI's newest is now **0.36.0** (`pypi.org/pypi/vllm/json`).
+  - Docker Hub has `vllm/vllm-openai:v0.36.0`, pushed 09:34 UTC, and `:latest` was pushed the same minute. `:qwen4` is
+    still the 12-04 image (`hub.docker.com/v2/…/tags/<tag>`).
+- **Its notes.** Line 7 names *"Qwen4 MoE across NVIDIA, AMD ROCm, and Intel XPU with RedHat NVFP4 and DGX Spark
+  recipes (#71659, #71866, #60650, #74366)"*. Other lines name the Qwen4Exp kernels and NVFP4 KV cache across
+  SM80–SM12x (#71869, #72087 and others), and `transformers 5.25.1` (#71120). No line names a Qwen4 tokenizer, #71879,
+  or `--trust-remote-code` (the release body, grepped).
+- **The registry.** At `v0.36.0`, `registry.py` maps `Qwen4MoeForConditionalGeneration` (line 655, to
+  `Qwen4ExpForConditionalGeneration`), as rc0 to rc2 did.
+- **Why it still needs the flag.** Night n° 37's refusal on rc0 is unchanged in the release's code:
+  - `vllm/renderers/qwen4.py` at `v0.36.0` still raises *"The qwen4 tokenizer mode requires native chat encoding"*
+    whenever the tokenizer class is the stock one (lines 88–95). Its last commit is still #71659 (2026-12-04).
+  - The tokenizer class is the checkpoint's own: `Qwen/Qwen4-35B-A3B`'s `tokenizer_config.json` names `Qwen4Tokenizer`
+    through `auto_map` → `tokenization_qwen4.Qwen4Tokenizer`, which is remote code.
+  - transformers' newest release, v5.27.1 (12-11, within vLLM's `>= 5.18.0, < 5.28.0`, the same bounds as rc0), has
+    `qwen4`, `qwen4_exp` and `qwen4_moe` folders, each with configuration and modeling files only, no tokenizer.
+  - **#71879** (*native Python tokenizer, no trust-remote-code*) is still **open**. GitHub's mergify has flagged a merge
+    conflict on it since 12-23 03:01 UTC, and it was last updated 12-23 23:03 UTC.
+  - **Not run:** this comes from reading the code. No install was made.
+- **So nothing changes for us.** DECISIONS (default 2026-12-07, item 3) says a trial tries without the flag and stops
+  if vLLM refuses it. Qwen4 on vLLM therefore still waits for the owner's word on `--trust-remote-code` for trial roots,
+  or for #71879 in a release. It is not the next session's objective. The plans now say so (*1. Now* item 5,
+  *2. Next* ▸ Qwen4).
+- **Merged since 01:13 UTC:** 43 pulls (three pages of `pulls?state=closed&sort=updated`, kept by `merged_at`).
+  - **#75473** names Qwen4. It is the Rust frontend's tiktoken loader, and its body says Qwen4's file (232 such tokens)
+    is rejected and falls back to main's loader, as before. That is not our path.
+  - **#69260** touches SM12x. It falls back from DeepGEMM when nvcc is older than 13.0, so that *"block FP8 models now
+    load and serve on SM12x with nvcc 12.9"* (RTX PRO 6000 named). It may matter to a Qwen4 FP8 trial on a CUDA 12.9
+    root, after v0.36.0.
+  - **#75835** also matched the SM12x search. It is SM100 DeepGEMM FP8 MoE work, with SM120 named only as related.
+  - **The recipe.** The last commit on `recipes/models/Qwen/Qwen4-35B-A3B.yaml` is still `1264f003` (12-24 08:46 UTC).
+    #72244 (*verify RTX 5090*) is still open, last updated 12-24 09:19 UTC.
+
+### Elsewhere: nothing new
+
+- **Ollama:** v0.40.26 (12-24) is still the newest release. `ollama.com/library/qwen4/tags` shows the same eight tags.
+- **SGLang:** v1.0.1 (12-22). #55182 is closed without a merge, as before.
+- **llama.cpp:** b13710 (2026-12-25 05:44 UTC; b13708 last night).
+- **Basalt:** v0.11.0 (12-23). The README's last commit is still `ba9aa580` (12-24 10:04 UTC), at 14,656 bytes.
+- **Unsloth's model guides** (`unsloth.ai/docs/models`): no new guide.
+  - The index now links 80 pages against 12-24's 83. `qwen4.md` is only a spelling of `qwen4`.
+  - The index no longer links `flint` and `medgemma-2`, but both pages still answer 200.
+- **Qwen4 checkpoints** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 3, unsloth 5,
+  as before. None was created after 12-17.
+- **The watched organisations' newest uploads** (by `createdAt`):
+  - nvidia, RadixArk, unsloth, Qwen, mistralai and deepseek-ai: the same as last night. nvidia's newest is still
+    Dory 2.0-4B (12-20/22), and RadixArk's is GLM-5.4-INT8 (12-23).
+  - **Nemotron 4:** no weights.
