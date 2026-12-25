@@ -135,11 +135,28 @@ removed. A sum that differs is refused with *"The download did not arrive whole�
 release with no sum (404: every release before it) installs as before. Any other answer (another status, a sum that
 is not one, 15 s of silence) is an error, never an unchecked install. The installer itself was already checked by the
 updater (`latest.yml`'s sha512). **No local test build takes this path:** a `+n…` build finds no release of its own
-and falls back to the latest, which has no sum. So the first real run is the tag. **After the tag:** for each
-platform's archive, download it and its `.sha256` and compare, before people update. Checked so far: the unit test
-(`shell-main`, L8: CI's line read from this file and run on a real archive, then each answer), and that loop run in
-Git Bash on v0.2.27's 776 MB Windows sidecar. It matched `sha256sum`, was refused with one byte changed (about 1 s),
-and installed whole (38 s), 2026-12-25.
+and falls back to the latest, which has no sum. So the first real run is the tag.
+
+**After the tag, before people update:** compare each sum with GitHub's own digest of its archive (the API's
+`digest`, `sha256:<hex>`, given for every asset). Only the 65-byte sums are downloaded; the client itself never asks
+the API. `same` for each archive is the check; `DIFFERS` or `no sum` is a release to fix before anyone updates.
+
+```sh
+T=v0.2.32; D=<scratch>/sums-$T; mkdir -p $D
+gh release download $T -R b2renger/LlmOnLan -p '*.tar.gz.sha256' -D $D --clobber
+gh api repos/b2renger/LlmOnLan/releases/tags/$T --jq '.assets[] | select(.name|endswith(".tar.gz")) | [.name, .digest] | @tsv' |
+  while IFS=$'\t' read -r n d; do if [ -f "$D/$n.sha256" ]; then [ "sha256:$(cut -c1-64 "$D/$n.sha256")" = "$d" ] && echo "same    $n" || echo "DIFFERS $n"; else echo "no sum  $n"; fi; done
+```
+
+It was tried on v0.2.31, with `no sum` for all ten archives. It was also tried on v0.2.27 with the sum CI's line
+wrote for its Windows sidecar: `same`, since GitHub's digest is `337ede39…`.
+
+Checked so far:
+- the unit test (`shell-main`, L8): CI's line read from this file and run on a real archive, then each answer;
+- that loop run in Git Bash on v0.2.27's 776 MB Windows sidecar: it matched `sha256sum`, was refused with one byte
+  changed (about 1 s), and installed whole (38 s);
+- `releaseSum` with its own getter against v0.2.31's two Windows archives: `null` (404) in 0.2–0.3 s;
+- all on 2026-12-25.
 
 **A local test build for the owner** (Windows, before a release; the sessions' way since night n° 12): in `shell/` or
 `farm-app/`, with `ELECTRON_RUN_AS_NODE` cleared, `npm run build && npx electron-builder --win --publish never

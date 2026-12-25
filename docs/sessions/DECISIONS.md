@@ -13,7 +13,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 - **Defaults taken, 2026-12-25** (night n° 45's five questions; no answer in the chat by 02:00, and the daily check of
   12-24 13:03 asked none):
-  - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n45` and HUMAN_TESTS T16.
+  - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n45` and HUMAN_TESTS T16 (made
+    again the same night as `0.2.31+n46`, with the review of 2026-12-21's L8).
   - (2) Farm app farm-v0.0.71: **no tag**; it waits for the next farm release, with T14 part F.
   - (3) [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md): **not built**; Open WebUI's ComfyQ tool stays ours
     (`comfyqTools.ts` through the farm).

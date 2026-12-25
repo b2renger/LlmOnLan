@@ -12,6 +12,27 @@
 > platform, and the sidecar manifest reads 0.14.3. **Farm** changes in those notes (the ComfyQ plugin's steps, the
 > presets on Basalt, the panel's Basalt fixes after farm-v0.0.70) wait for the next farm release.
 
+> **On `main`, not released (2026-12-24 and 25, nights n° 45 and 46), the candidates for client v0.2.32 and
+> farm-v0.0.71:**
+> - **The review of 2026-12-24's fixes**
+>   ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md), all but the two parts that are the owner's).
+>   - The client:
+>     - a picture job the farm loses track of for a minute is cancelled and said;
+>     - no picture is sent for a job that is refused;
+>     - an upload the farm turns away is tried again;
+>     - LOL Vibe's Generate corrected: the jobs ahead counted, a deleted chat's job cancelled.
+>   - The farm:
+>     - one computer can no longer make the gate refuse every chat;
+>     - ComfyQ's job list is asked at most every 2 s.
+> - **The review of 2026-12-21's L8** (night n° 46): the downloaded Open WebUI bundle and the coding agent's runtime are
+>   compared with their release's `<archive>.sha256` before they are unpacked ([release.md](release.md)).
+> - **Test builds, not installed:** the client `0.2.31+n46` (HUMAN_TESTS T16) and the Farm app `0.0.70+n45` (T14
+>   part F).
+> - **Checked:**
+>   - `test:chat` 2,134/0;
+>   - the release check on the packed `3baccc4e` (`--hostile --farm2`) on 0.14.3 and 0.14.0;
+>   - farm 362 on both Nodes (n° 45).
+
 > **On `main`, not released (2026-12-21, by day): the farm's ComfyQ plugin, step 1** ([COMFYQ_PLAN](../plans/COMFYQ_PLAN.md)):
 > off by default; on, the farm lists the ComfyQ machines of the network and the models each serves (the panel's
 > Plugins, and `comfyq {machines, models}` in `/lol/self`); steps 2 and 3 (below) read it and generate.

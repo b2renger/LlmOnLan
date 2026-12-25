@@ -59,6 +59,15 @@ commit so the history records that a feature was tested + documented before it w
 - **The client test build made again** (02:20, from `538387f4`): `0.2.31+n46`, 120,661,476 bytes, sha256
   `51dc869f…`, `releaseSum` inside. HUMAN_TESTS T16 names it. The Farm app test build `0.0.70+n45` stands: nothing in
   `farm/` or `farm-app/` changed since `423fd1e5`.
+- **The advisor's four gaps, closed** (02:22–02:27):
+  - `releaseSum` **with its own getter** against GitHub's v0.2.31 Windows archives: `null` (404) in 0.2–0.3 s. A 200
+    through GitHub's redirect is the path the manifest's fetch takes every day; no release yet has a sum to read.
+  - **Lint after the k2-shots edit:** 306 files, 0 violations. The two k2-shots scenarios alone: 2/2, with the new note
+    (`built in "…"`).
+  - **status.md** said nothing of `main` beyond v0.2.31: a block now names the candidates and the two test builds.
+  - **The after-the-tag check needs no 6 GB download.** GitHub's API gives each asset a `digest`, `sha256:<hex>`: for
+    v0.2.27's Windows sidecar it is `337ede39…`, the sum CI's line wrote. release.md's step is now a comparison of each
+    65-byte `.sha256` with that digest, tried on v0.2.31 (`no sum` ×10) and on v0.2.27 with CI's sum (`same`).
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 
