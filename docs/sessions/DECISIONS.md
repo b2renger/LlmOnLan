@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Defaults taken, 2026-12-25** (night n° 45's five questions; no answer in the chat by 02:00, and the daily check of
+  12-24 13:03 asked none):
+  - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n45` and HUMAN_TESTS T16.
+  - (2) Farm app farm-v0.0.71: **no tag**; it waits for the next farm release, with T14 part F.
+  - (3) [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md): **not built**; Open WebUI's ComfyQ tool stays ours
+    (`comfyqTools.ts` through the farm).
+  - (4) The one-job rule: **unchanged**; a computer whose cancel the farm cannot pass on is refused for up to an hour.
+  - (5) [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md): **not built**.
 - **2026-12-23, the chat (16:57), by day: *"yes, I closed twinmotion and unreal, test Basalt now"*.** Basalt v0.11.0
   is measured again on the PRO 6000's live farm, the editors closed. The pin moves only if v0.11.0 holds the class
   rule as v0.10.0 does.
