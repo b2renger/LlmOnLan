@@ -211,6 +211,13 @@ check on Basalt; an Ollama farm's speed; the rename on a scratch farm.
   engine).
 
 ### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min, v0.2.29); part B, the pill on your Mac (1 min, v0.2.30); part C, the test build 0.2.30+n44b (5 min)
+**Where it stands (2026-12-25):** every step was walked by a session on 2026-12-23. What it found was fixed and
+released in v0.2.31, except a picture shown twice, which your word of 12-23 keeps. **Left for you:**
+- part A: how the scene and the deck look, and step 3's share opened on a phone;
+- part B: the pill on your Mac, now on v0.2.31 (the fix came in v0.2.30).
+
+Any client from v0.2.31 on has everything below.
+
 *Needs:* **v0.2.29** on your laptop: LlmOnLan updates itself (or *Check for updates*), or
 `LlmOnLan-Setup-0.2.29-windows-x64.exe` from the release page (unsigned: *More info ▸ Run anyway*); it keeps your data
 folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your farm; a phone or a second computer on the same network for step 3.
@@ -343,6 +350,9 @@ session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sk
 - [ ] Done · Found:
 
 ### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
+**Where it stands (2026-12-25):** every step was seen by a session on 2026-12-23 (its result, below). **Left for you:**
+what still feels heavy, and whatever felt hidden. Any client from v0.2.28 on.
+
 *Needs:* v0.2.28 (or the test build n31.2 or n30.5); your farm with a free seat.
 1. Open LOL Vibe: the chip at the top right of a chat names the model (*Qwen3.6 35B-A3B*) with a green dot. Click it:
    the farm's models by name (*assistant* in grey) and its line (vLLM, seats in use, the last reply's speed).
