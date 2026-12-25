@@ -89,6 +89,18 @@ commit so the history records that a feature was tested + documented before it w
   - Both farms down, the stand-in stopped, the card back to 56.3 GB.
   - **The client test build made again:** `0.2.31+n46` from `7ef8c753`, 120,661,472 bytes, sha256 `eb5eb0c9…`, the
     fix's comment found in its `app.asar`. HUMAN_TESTS T16 names it, and the 254 MB leftover for the owner to delete.
+- **Found beside L8, filed (02:59):** the Farm app's Ollama and Python downloads (`runtimeManager.ts`
+  `fetchAndExtract`) are unpacked with no checksum. It is not approved work: plans ▸ 4, a question.
+- **HUMAN_TESTS** (02:27–03:00): T14, T13 and T11 open with *where it stands*, so the owner reads only what is left of
+  each. That means part F first in T14, the look and the phone and the Mac in T13, and what feels heavy or hidden in
+  T11.
+- **The whole harness again, on the final code** (02:59–03:19, `shell/build` from `7ef8c753`): **446/0**.
+- **The class rehearsal** (2 clients, 3 min, 03:20–03:30), with nothing left after it:
+  - **0.14.3** ([report](spike/results/rehearsal-2026-12-250224-2c.json)): 0 farm moves, no *keeps exiting*,
+    `sealHeard` empty; ready at 45.3 and 28.9 s, first chats at 34.7 and 29.7 s.
+  - **0.14.0** ([report](spike/results/rehearsal-2026-12-250229-2c.json)): the same; ready at 36.0 and 21.2 s, first
+    chats at 25.2 and 22.6 s.
+  - Both within 1 to 3 s of night n° 45's runs.
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 
