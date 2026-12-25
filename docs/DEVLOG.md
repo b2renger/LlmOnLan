@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-25 (02:00–06:10) — Night n° 46: **the last review's L8 on `main`: each downloaded bundle compared with its release's sum before it is unpacked**
+## 2026-12-25 (02:00–06:19) — Night n° 46: **the last review's L8 on `main`: each downloaded bundle compared with its release's sum before it is unpacked**
 
 - **The thread** (02:00): no answer to night n° 45's five questions; the defaults were taken and written in DECISIONS
   (`a4321655`): no client release, no Farm app tag, neither ComfyQ plan built, the one-job rule unchanged. So tonight's
@@ -108,7 +108,19 @@ commit so the history records that a feature was tested + documented before it w
     `k2-shots-dark` 17/17**; with tonight's two whole runs, 19 passes and no miss;
   - not reproduced. Its new note (which document the canvas held, its wires' names) is in place for the next miss.
 - **At the end** (06:10): nothing of the session left (no harness, farm, stand-in, or trial vLLM in WSL); the card at
-  56.3 GB as at 02:00; the live farm unchanged (0.0.70, Basalt with Qwen4, 1 client).
+  56.3 GB as at 02:00; the live farm unchanged (0.0.70, Basalt with Qwen4, 1 client). Both installers checked against
+  the sums the summary names (`eb5eb0c9…`, `c09e5cb1…`).
+- **Docs to the code** (06:13–06:16; the advisor's last read: n° 47's first fallback needed your go):
+  - **status.md's header was false.** It said the farm's 12-21 work waits for the next farm release; `git tag
+    --contains` puts all of it in **farm-v0.0.68** (ComfyQ plugin `8360bf12`, presets `c0366d1a`, capacity page
+    `49d884e0`, Basalt from the panel `41c2d173`, ComfyQ step 2's farm side `e4c7ef18`, review M1 `8525a001`).
+    `git log farm-v0.0.70..main -- farm farm-app` holds only the *Update Basalt* fix and n° 45's M4, L10 and L14.
+  - status.md's seven 12-21 blocks now name their release, and its `origin/main` line (`ca60394f`) names the four
+    releases since v0.2.30.
+  - farm/README: six marks now say farm-v0.0.68. Two lines of its ComfyQ section (the job list every 2 s, the client's
+    upload retry) are n° 45's and say *not released yet*.
+- **The farm's suite after the docs edits** (it reads every doc for control characters): **362 on the Farm app's
+  Electron Node and 362 on this machine's** (06:17–06:18).
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 
