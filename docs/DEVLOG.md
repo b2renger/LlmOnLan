@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-25 (02:00–) — Night n° 46: **the last review's L8 on `main`: each downloaded bundle compared with its release's sum before it is unpacked**
+## 2026-12-25 (02:00–06:10) — Night n° 46: **the last review's L8 on `main`: each downloaded bundle compared with its release's sum before it is unpacked**
 
 - **The thread** (02:00): no answer to night n° 45's five questions; the defaults were taken and written in DECISIONS
   (`a4321655`): no client release, no Farm app tag, neither ComfyQ plan built, the one-job rule unchanged. So tonight's
@@ -101,6 +101,14 @@ commit so the history records that a feature was tested + documented before it w
   - **0.14.0** ([report](spike/results/rehearsal-2026-12-250229-2c.json)): the same; ready at 36.0 and 21.2 s, first
     chats at 25.2 and 22.6 s.
   - Both within 1 to 3 s of night n° 45's runs.
+- **The pinned tools read again** (03:30–03:31, [TOOL_UPDATES_2026-12-25](research/TOOL_UPDATES_2026-12-25.md)):
+  LiteLLM's LTS line at 1.108.35 has nothing for us; the rest is as on 12-23.
+- **The `k2-shots-dark` flake hunted** (03:30–06:09; a flake is work approved in advance):
+  - harness phase *k*, 17 runs in a row (`scratchpad/d1225/kloop.sh`, which stops at the first miss): **249/249 each,
+    `k2-shots-dark` 17/17**; with tonight's two whole runs, 19 passes and no miss;
+  - not reproduced. Its new note (which document the canvas held, its wires' names) is in place for the next miss.
+- **At the end** (06:10): nothing of the session left (no harness, farm, stand-in, or trial vLLM in WSL); the card at
+  56.3 GB as at 02:00; the live farm unchanged (0.0.70, Basalt with Qwen4, 1 client).
 
 ## 2026-12-24 (02:00–04:47) — Night n° 45, the review (LOL Vibe and the IDE): **0 high, 5 medium, 14 low; all fixed but two parts that are the owner's**
 
