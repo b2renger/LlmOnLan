@@ -95,7 +95,7 @@ commit so the history records that a feature was tested + documented before it w
   each. That means part F first in T14, the look and the phone and the Mac in T13, and what feels heavy or hidden in
   T11.
 - **The whole harness again, on the final code** (02:59–03:19, `shell/build` from `7ef8c753`): **446/0**.
-- **The class rehearsal** (2 clients, 3 min, 03:20–03:30), with nothing left after it:
+- **The class rehearsal** (2 clients, 3 min, 03:19–03:29), with nothing left after it:
   - **0.14.3** ([report](spike/results/rehearsal-2026-12-250224-2c.json)): 0 farm moves, no *keeps exiting*,
     `sealHeard` empty; ready at 45.3 and 28.9 s, first chats at 34.7 and 29.7 s.
   - **0.14.0** ([report](spike/results/rehearsal-2026-12-250229-2c.json)): the same; ready at 36.0 and 21.2 s, first
