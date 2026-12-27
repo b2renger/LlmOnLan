@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-27 (02:00–03:26) — Night n° 47: **the docs pass: every release mark in the context modules checked against the tags**
+## 2026-12-27 (02:00–03:33) — Night n° 47: **the docs pass: every release mark in the context modules checked against the tags**
 
 **The thread.** No answer in the chat to n° 46's three questions: the defaults are in DECISIONS (`be4b03a1`): no client
 release, no farm tag, the Farm app's checksums not built. Nothing was said about closing the Farm app, so no
@@ -207,6 +207,14 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
     10.10.16.x and 10.10.17.x gives both thirds, and 192.168.1.1–254 when there is no IPv4 address. The other,
     `RUN_PAUSE_MS`, is a bare constant that a test would only restate. The rest are tested under other names.
   - `test:chat` passed 2,136 with 0 failed, and lint 0 violations. Both freeze lines are empty.
+- **After the advisor's fourth read (03:26):** the real-reader run (above, in the real-farm block), and an explorer over
+  the four docs no one had read.
+  - INTEGRATION_BRIEF (`0297873d`): `offerBundle` also offers the same Open WebUI rebuilt with a higher `BUNDLE_REV`,
+    and the out-of-date note now names §6's Electron row.
+  - SPARK_SSH, COMPUTER_DEBUG_LOG and docs/README: no mismatch.
+  - PAIR-POOLED-NOTES is gitignored local notes, not product docs, so it is not checked.
+  - Not checked as docs, by their nature: the DEVLOG, RESULTS, the dated research and review files, the archive, and
+    the session summaries.
 
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
