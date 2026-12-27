@@ -227,7 +227,7 @@ folder, and *About* says 0.2.29. A laptop on 0.2.28+n33 has the same code. Your 
    `main` since 2026-12-24 (review 2026-12-21 L9; harness k41). Up to v0.2.31 it listed it only once the panel had been
    closed and opened again (the **Project** button twice).
 2. In the same chat: *"ajoute une lune autour de la Terre"*. The Preview draws again, with the moon.
-3. The share button beside the project's name (its tip: *Share on the LAN*), then open the address it shows on the
+3. The share button beside the project's name (an icon: pointed at, its tip begins *Let anyone on this network open the page*), then open the address it shows on the
    phone or the other computer: the same scene draws there, nothing taken from the internet.
 4. A new project chat: *"un diaporama de 6 diapositives sur le cycle de l'eau pour ma classe de CM2"*. The Preview's
    size menu ▸ **Projector**: one slide fills it; → and ← move (click the slide first); **F** is full screen. Then the
@@ -249,7 +249,7 @@ the deck look, and the share on a phone.
 **Part B, v0.2.30 on your Mac (1 min, once v0.2.30 is released):** the fix for *"the pill says No server orange, but
 I can talk with qwen4"* (2026-12-17). The Mac updates itself; *About* says 0.2.30. Open it on the office Wi-Fi.
 1. The pill at the top names the PRO 6000's farm (not *No server*) within a few seconds.
-2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 seat in use* while you chat.
+2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 of 48 seats in use* while you chat (the PRO 6000's 48).
 *Expect:* both. Checked before the tag on this PC (the release check, `--endpoint-only`: the farm counted the client
 at once), but not with the farm on another subnet than the laptop, as yours was: only your Mac shows that.
 - [ ] Done · Found:
@@ -378,7 +378,7 @@ farm-v0.0.62).
 with no LlmOnLan, both on the office network with the PRO 6000's farm. **One way:** once Open WebUI 0.14.3 has opened a
 data folder, 0.14.0 cannot open it again. The client keeps a copy of the old database beside it
 (`webui.db.before-owui-0.14.3`), but nothing puts it back by itself.
-1. **The update:** the app updates itself to v0.2.31 (or *Preferences ▸ About ▸ Check for app updates*). After its
+1. **The update:** the app updates itself to v0.2.31 (or *Preferences ▸ Startup & updates ▸ Check for app updates*). After its
    restart, *About* says v0.2.31 and the chat engine still says **v0.14.0**: the app never changes it by itself.
 2. *About ▸ **Check for chat-engine update***: *v0.14.3 available — downloading…*, then **Restart to apply**. Wait for
    Open WebUI (longer this once: it converts the folder). Open your three old chats and ask a new question.
