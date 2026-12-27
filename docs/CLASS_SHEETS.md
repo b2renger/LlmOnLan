@@ -33,8 +33,8 @@ address*, then **Add**.
 ### 3. Try it
 
 - **Open WebUI** (the chat): the first time, a *What's New* window opens: close it with **Okay, Let's Go!**. The model
-  menu is in the message box, at the bottom right: it shows the class farm's model, e.g. **Qwen3.6 35B-A3B · NVFP4**
-  (if it says *Select a model*, click it and choose that model). Ask a question. Attach a PDF to your message and ask about it (up to about **`<160 or 80>`** pages of text).
+  menu is in the message box, at the bottom right: it shows the class farm's model, e.g. **Qwen4-35B-A3B-MXFP8 ·
+  Basalt** on the PRO 6000 (if it says *Select a model*, click it and choose that model). Ask a question. Attach a PDF to your message and ask about it (up to about **`<160 or 80>`** pages of text).
 - **LOL Vibe:** ask something. Ask for something long, then press **Stop**. Ask for *"a small website: a page with a
   button that changes the background colour"*: on the answer's `html` block press **Preview** and click the button
   (the page runs here, without the internet).
@@ -71,7 +71,9 @@ context each; Open WebUI's menu shows
 *Qwen4-35B-A3B-MXFP8 · Basalt*. Measured on this card on 2026-12-23, the owner's editors closed: 32 people sending a
 new ~4,000-token text at the same moment got their first word within 4.66–4.85 s for 95 % (the class rule's 5 s), and
 16 within 2.45–3.24 s (RESULTS ▸ *Basalt's 16 seats on a DGX Spark* ▸ *And on the PRO 6000, the live farm*). So the table's 24 reads 48. Basalt's context and
-people at once are set in the panel's **Basalt** section.
+people at once are set in the panel's **Basalt** section. A chat of 524,288 tokens holds more than a PDF the farm
+reads: its document reader stops at 200 pages and 100 MB (`OCR_MAX_PAGES`, `OCR_MAX_MB`), so write **200** in the
+students' sheet's `<160 or 80>`.
 
 | If you see | What it means | What to do |
 |---|---|---|
