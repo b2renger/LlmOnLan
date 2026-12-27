@@ -126,7 +126,7 @@
   drawn over the frame, main pictures the asking renderer's own rectangle, `src/main/capture.ts`, the picture goes into
   `refs/annotations/` and the comment and its sentence go through the composer's Send, `projects/annotate.mjs`; the
   **Preview's size menu**, PREVIEW_SIZES_PLAN, 2026-12-09, since v0.2.28 (the frame may go full screen, `allow="fullscreen"`,
-  2026-12-23: a deck's F): Fit or six screens and Custom, the frame at
+  2026-12-23: a deck's F): Fit, five screens (phone, tablet, laptop, projector, desktop) and Custom, the frame at
   that size in CSS pixels with no border, scaled down to fit, `projects/preview-sizes.mjs`, kept per project while the
   app runs; Annotate's sentence then names the size; **Skills…**, SKILL_SWITCH_PLAN, 2026-12-09, since v0.2.28: the
   panel lists `DATA_DIR/skills` and `DATA_DIR/skills.off` with a switch each, `studio.ts` `listSkills`/`moveSkill`,
