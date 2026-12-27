@@ -74,7 +74,8 @@ file stays the whole list.
 00000000. **`lol init`'s closing hint names the wrong preinstall** (found 2026-12-27 by night n° 47's docs pass; help
    text corrected to the code: work approved in advance). `farm/src/commands/init.js:29-30` prints *"The default
    preinstall stages a ~8.6 GB Qwen3.8-27B: set "preinstall": [] … to skip it"*. The schema's default is `gemma4:12b`
-   (`config.js:741-743`, since farm-v0.0.12), as farm.md and GETTING_STARTED say. The Farm app's *deps* phase says
+   (`config.js:741-743`, since farm-v0.0.53: `528475ef`, 2026-11-10; up to farm-v0.0.52 it was
+   `qwen3.8-27b-iq2xxs`), as farm.md and GETTING_STARTED say. The Farm app's *deps* phase says
    *staged model (~8.6 GB)* (`installer.ts:53`); gemma4:12b's manifest sums 8.02 GB, as its wizard page says. **The
    patch is ready:** [2026-12-27-n47.lol-init-preinstall.patch](../reviews/2026-12-27-n47.lol-init-preinstall.patch)
    (the hint takes `defaultConfig().preinstall`; the init test asserts it; in a scratch worktree the test failed on
