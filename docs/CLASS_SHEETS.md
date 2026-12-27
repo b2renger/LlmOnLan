@@ -65,6 +65,14 @@ at once** (read from the farm's `/lol/self`): a chat then holds about 80 pages o
 reads 48. Set the context and *People served at once* the class needs in the panel before it. Since farm-v0.0.63
 Open WebUI's model menu shows the model's name (*Qwen3.6 35B-A3B · NVFP4*), no longer *assistant*.
 
+**On 2026-12-27** (read from the farm's `/lol/self`) the PRO 6000 runs farm-v0.0.70 with **Basalt and
+Qwen4-35B-A3B** (MXFP8; Basalt v0.10.0 since 2026-12-23 17:02, RESULTS): **48 people at once**, 524,288 tokens of
+context each; Open WebUI's menu shows
+*Qwen4-35B-A3B-MXFP8 · Basalt*. Measured on this card on 2026-12-23, the owner's editors closed: 32 people sending a
+new ~4,000-token text at the same moment got their first word within 4.66–4.85 s for 95 % (the class rule's 5 s), and
+16 within 2.45–3.24 s (RESULTS ▸ *Basalt's 16 seats on a DGX Spark* ▸ *And on the PRO 6000, the live farm*). So the table's 24 reads 48. Basalt's context and
+people at once are set in the panel's **Basalt** section.
+
 | If you see | What it means | What to do |
 |---|---|---|
 | *The farm is full* | All the seats taken (24 on Automatic). A seat frees 15 min after its holder's last question; a laptop that slept and came back with a new address keeps its old seat until then. | Wait, or in the Farm app panel ▸ Access ▸ *Free an idle seat after* 1 min ▸ Apply (put 15 back after the class). |

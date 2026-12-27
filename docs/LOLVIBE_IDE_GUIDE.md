@@ -29,7 +29,7 @@ A third since farm-v0.0.64 (2026-12-16): **Qwen4 35B-A3B**, 43 of 45 with the ei
 0.40.21 (2026-12-15), where Qwen3.6 passed 33 of 45 the day before; no vLLM release serves it yet, so today that means a
 farm on Basalt (*Qwen4-35B-A3B-MXFP8 · Basalt*) or one whose Ollama default is `qwen4:35b-a3b`. Up to v0.2.30 the client
 has no line for it, so a project on it reads *Nobody has tried …* and gets the farm's own reply room (32,768 tokens a
-step on a 64k seat); the next client (*not released yet*) calls it *good at editing code*, with 32,768 a step. It thinks
+step on a 64k seat); since v0.2.31 the client calls it *good at editing code*, with 32,768 a step. It thinks
 long before writing a whole page: a 32 KB page rewritten in one go took 3 to 8 minutes there, and 1 poster of 3 stopped
 at *max-tokens* (2026-12-15).
 A project chat starts on a model the client calls *good at editing code* when the farm serves one: Gemma 4 26B, or
@@ -223,7 +223,7 @@ the agent.
 
 ### 3D scenes (threejs)
 
-*In the next client after v0.2.28.* Ask for a scene in 3D: *"une scène 3D : un système solaire qu'on fait tourner à la
+*Since v0.2.29.* Ask for a scene in 3D: *"une scène 3D : un système solaire qu'on fait tourner à la
 souris"*, *"a 3D room with a lamp and shadows"*, a model to turn, a small game. The agent writes `index.html` with
 three.js. The first time the **Preview** opens it, LlmOnLan puts three.js (version r187) in the project, in
 `vendor/three/`: it travels with the project when you share it on the LAN or push it to GitHub, and nothing comes from
@@ -234,7 +234,7 @@ Text in 3D and a few other three.js extras are not there: the agent builds the s
 
 ### Slides (slides)
 
-*In the next client after v0.2.28.* Ask for a presentation: *"un diaporama de 6 diapositives sur le cycle de l'eau pour
+*Since v0.2.29.* Ask for a presentation: *"un diaporama de 6 diapositives sur le cycle de l'eau pour
 ma classe de CM2"*, *"slides introducing photosynthesis"*. The agent writes one `index.html`: one slide at a time, at
 the screen's 16:9. Pick the **Preview**'s *Projector* size to see a slide as the class will. Present with → and ← (or
 a click; F for full screen), and print it from the browser: one slide a page, or save it as PDF. The speaker's notes
@@ -242,7 +242,7 @@ are hidden on screen. Pictures come only from files in the project.
 
 ### A page in the Computer (computer-box)
 
-*In the next client after v0.2.28.* Ask for something you made in a project to work in the **Computer**: *"make this
+*Since v0.2.29.* Ask for something you made in a project to work in the **Computer**: *"make this
 3D scene work as a box in the Computer"*, *"je voudrais ce croquis p5 dans le Computer"*. The Computer's boxes run
 their code in a sandbox of their own (three.js r160, p5, no files, nothing from the internet), so the agent writes a
 second file next to your page, such as `computer/scene.js`, and leaves the page as it was.
@@ -253,7 +253,7 @@ second file next to your page, such as `computer/scene.js`, and leaves the page 
 
 ### Boards and sensors (devices)
 
-*In the next client after v0.2.28.* **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says). The sketches are checked against a stand-in for
+*Since v0.2.29.* **Untested on a board** (the owner, 2026-12-14: the focus is the digital part; no board test until the owner says). The sketches are checked against a stand-in for
 Arduino's libraries only, never compiled for a board or uploaded: treat them as a start, not a finished build. Ask for a sensor or a board: *"un capteur de température sur une carte Arduino,
 affiché dans le Computer"*, *"an ESP32 on our Wi-Fi reads a potentiometer"*. The agent writes:
 - the **sketch** (`temperature/temperature.ino`), for you to open in the Arduino IDE and upload;
@@ -343,7 +343,7 @@ A Gitea on your LAN works the same way (an `https://` address).
 |---|---|
 | *The coding agent is not installed on this computer yet* | Press **Install the coding agent (about 120 MB)** (the panel). |
 | *No farm is connected* | The pill at the top: pick a farm. |
-| *The model ran out of room before it finished* | Ask for a smaller change, or pick a model whose line in the model menu says *good at editing code* (Gemma 4 26B, qwen3.8 or nemotron, when the farm serves one; Qwen4 from the next client on). |
+| *The model ran out of room before it finished* | Ask for a smaller change, or pick a model whose line in the model menu says *good at editing code* (Gemma 4 26B, qwen3.8 or nemotron, when the farm serves one; Qwen4 since v0.2.31). |
 | *The coding agent cannot work in this folder …* | Windows only: the data folder is on a second drive, a USB stick or a network folder. Move it into your user folder (Preferences ▸ Data location), then send again. |
 | *This file changed since you opened it … so it was not saved* | The agent edited it meanwhile. Copy your changes, click the file in the list (the new version opens), paste them back, **Save**. |
 | *The coding agent stopped before it answered* | Ask again: it restarts, and it gets a short recap of the chat. |
