@@ -55,7 +55,15 @@ v0.2.31, farm.md's from farm-v0.0.50 to farm-v0.0.68, computer.md's three, disco
 owui-contract's images, ComfyQ tool, sidecar env and port marks, release.md's Electron marks, privacy.md's and
 design.md's marks (read, not changed). The in-app text for December's features: LOL Vibe's ComfyQ strings (an hour =
 `3600e3`, a minute = `FAIL_MS`, 50 MB = `RESULT_MAX`), and Preferences' Twinmotion and Unreal hints against the
-12-23 run. The tutorial and lessons are unchanged since 12-10. No patch to `shell/` was needed.
+12-23 run. The Computer's tutorial strings were last edited on 12-04, its lessons on 11-16 and its examples on 12-03.
+The Computer's code moved after those dates in five places:
+- the sketch retry (`cd9aa385`, `0efa989a`, `bc98560b`);
+- the SVG tracer's start (`d7533de4`);
+- Classify's `by` (`9e231fce`).
+
+No line of `tutorial.en.mjs`, `lessons.en.mjs` or the 15 lessons names any of them (grep), and the examples' sketch
+and Classify lines still hold. The lessons are walked to *done* by `computer-lessons.test.mjs`, with and without the
+farm, and by the harness's `k10-canvas-lessons` (446/0 on 12-25). No patch to `shell/` was needed.
 
 **The names and numbers** of the sections December touched were read by three Haiku explorers (client.md 40–130 and
 370–460, farm.md 185–300 and 455–480, owui-contract 90–215), and each mismatch was checked here. Two were real (the
