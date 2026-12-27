@@ -212,10 +212,13 @@
       when Basalt is down), `basaltDownloadModel`, `basaltUpdate`, `basaltSettings`, `applyBasalt` (stop, write, start,
       the proxy's new key; put back on failure), `onBasaltDown` (one restart in 5 minutes, never after `lol down`).
       Routes `/lol/admin/basalt-model`, `basalt-update`, `basalt-settings`. Basalt pinned at **v0.10.0** (min driver
-      580); `--kv` and `--ple-io` passed only when the model has them (both nullable in the config).
+      580). The panel offers *Update Basalt* only when the farm's Basalt is older than the pin, compared as numbers
+      (`admin/index.html`, *on `main`, not released yet*: up to farm-v0.0.70 a newer Basalt, spark-59f9's hand-installed
+      v0.11.0, was offered v0.10.0); `--kv` and `--ple-io` passed only when the model has them (both nullable in the config).
     - **Set up from the panel** (since farm-v0.0.66, BASALT_SPARK_PLAN, the owner's yes 2026-12-17; `src/basaltSetup.js`):
       on a Blackwell farm with no Basalt and no developer's external server, **Set up Basalt** is a download job.
-      - Basalt v0.8.0's release for this computer (`linux-arm64` on a DGX Spark, `windows-x64`, `linux-x64`), its
+      - Basalt's pinned release for this computer (`linux-arm64` on a DGX Spark, `windows-x64`, `linux-x64`):
+        v0.10.0 since farm-v0.0.68 (`basaltSetup.js` `VERSION`; v0.8.0 in farm-v0.0.66 and v0.0.67), its
         sha256 pinned from Basalt's minisign-signed `release.json` (the signature checked in the test, where Node has
         BLAKE2b; the Farm app's Electron Node has none).
       - Its Python side: a `.venv` from the farm's own Python 3.12 and pip, with `pyproject.toml`'s nine pins (Basalt's
@@ -224,7 +227,8 @@
         8-bit on 80 GB and more.
       - `basalt doctor`, whose lines are the job's error on a failure.
       - Then the `external` block, switched off: 524,288, vision, `presencePenalty` 1.5; 48 seats on 80 GB, 16
-        otherwise (a DGX Spark measured at 16 through its own farm on 2026-12-21, *on `main`*; farm-v0.0.67 writes 8).
+        otherwise (a DGX Spark measured at 16 through its own farm on 2026-12-21, *since farm-v0.0.68*; farm-v0.0.67
+        writes 8).
       - Files: `<storage>/basalt` (else `farm/.basalt`, which a Farm app update keeps and the installer leaves out).
       - Measured on this PC (scratch storage, the 8-bit pack hardlinked): the whole job in about a minute, `doctor`
         passed, and the made `.venv` ran Basalt's mock server.
@@ -239,7 +243,7 @@
       `time_per_output_token` histogram, which takes one value a reply (it read 14,362 tok/s on a Spark's panel up to
       farm-v0.0.67; fixed 2026-12-20, released in farm-v0.0.68). Basalt counts a prompt token taken from its prefix
       cache inside `basalt_prompt_tokens_total` too, so the tokens read are that minus `basalt_prefix_cache_hit_tokens_total`
-      (2026-12-23, on `main`: before, a full cache hit showed 50 % and the reading speed 326,410 tok/s; a new 17k-token
+      (2026-12-23, *since farm-v0.0.70*: before, a full cache hit showed 50 % and the reading speed 326,410 tok/s; a new 17k-token
       prompt reads at about 26,000 tok/s on the PRO 6000). The model is called after its pack (*Qwen4-35B-A3B-MXFP8 · Basalt*) unless `label` names it.
     - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
       at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
@@ -463,7 +467,10 @@
     (`POST /lol/admin/comfyq/hosts`, the whole list, checked by `hostsFrom`, kept in the file and handed to the running
     process over its channel, which asks a new one at once); a status is read strictly and listed at its sender's
     address; `/lol/self` carries `comfyq {machines, models}`; LOL Vibe's Generate reads and books through the farm's
-    `/lol/comfyq*` routes, what it sends in [privacy](privacy.md)), and since 2026-10-08
+    `/lol/comfyq*` routes, what it sends in [privacy](privacy.md); one job waits or runs per computer, and the refusal
+    says to wait for it or cancel it where it was started (review 2026-12-24 L10, *not released yet*); a waiting job's
+    poll asks its machine's recent job list at most once every 2 s, shared by the polls that come together
+    (`comfyq.js` `LIST_MS`, L14, *not released yet*)), and since 2026-10-08
     **document search** (`embed.js`: llama-server `--embeddings` with ONE pinned EmbeddingGemma 2 GGUF — ggml-org's
     BF16 conversion of google/embeddinggemma-2, pinned by revision and sha256 — 768 numbers, contract
     `embeddinggemma-2/768/v1`; port 8894, 8 slots of 2048 tokens, ~1.2 GB of GPU memory; its key in `LLAMA_API_KEY`,
