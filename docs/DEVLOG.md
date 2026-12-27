@@ -139,6 +139,35 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
   - BASALT_ENGINE_PLAN's *"status.md (not released yet)"* is a step's own text of 12-16, so it is left.
 - **LOLCHAT_COMPUTER_TUTORIAL by an explorer:** no mismatch. Its one find, *No farm, or the farm too busy?*, is the
   bullet's own bold lead-in, not a screen label; the button it names (*Use the saved answer*) matches.
+- **farm/README by two explorers** (`7bfb9a7c`, `5a14d041`), each find checked:
+  - `vllm.root` is null by default;
+  - Glimmer's *Watch* line is quoted in `basalt.json`'s words;
+  - the full farm's 429 is quoted in the gate's words (*on this server*);
+  - OSC's `i` is only for 32-bit integers;
+  - the DGX Spark recipe now says Nemotron 3.5 Lightning reads no pictures (no candidate since 12-18), and that a
+    Spark's farm can run Basalt at 16 since farm-v0.0.68.
+  - The Classify box's *eight at once* is `VLLM_AT_ONCE = 8`.
+- **The whole client harness on the candidate** (02:25:42–02:45:22, the build of `7ef8c753`): **446 passed, 0 failed**.
+  `k2-shots-dark` passed: its 20th pass since its one miss of n° 45 (n° 46: 2 whole runs and 17 of phase *k*).
+- **The class rehearsal** (2 clients, 3 min each, after `npm run build`), four runs. In every one: 0 farm moves, no
+  *keeps exiting*, `sealHeard` empty, no chat error.
+
+  | Run | Open WebUI | Ready (s) | First chat (s) | Report |
+  |---|---|---|---|---|
+  | 02:45–02:50 | 0.14.3 | 51.8, 35.8 | 40.7, 37.1 | `rehearsal-2026-12-270150-2c.json` |
+  | 02:51–02:55 | 0.14.3 | 34.8, 20.8 | 23.0, 21.8 | `rehearsal-2026-12-270155-2c.json` |
+  | 02:56–03:00 | 0.14.0 | 49.0, 32.6 | 36.2, 33.8 | `rehearsal-2026-12-270200-2c.json` |
+  | 03:01–03:06 | 0.14.0 | 35.9, 18.0 | 23.0, 18.6 | `rehearsal-2026-12-270206-2c.json` |
+
+  - Each version's first run of the night was 13–17 s slower to be ready than its second, which was faster than
+    n° 46's (45.3 and 28.9 on 0.14.3; 36.0 and 21.2 on 0.14.0).
+  - n° 46 ran its rehearsal after its release checks had started both bundles that night. So the slow figures are a
+    cold start of the bundle from disk, not a regression: the machine was idle (CPU 3 % at 03:00, the live farm one
+    client).
+  - A laptop's first start after a reboot is the cold case.
+- **The end state (03:06):** no process of the session left (no `electron.exe` or `node.exe`, nothing listening on
+  11500; the rehearsal removed its scratch). The live farm is as at the start: farm-v0.0.70, Basalt with
+  *Qwen4-35B-A3B-MXFP8*, 1 client, healthy. The GPU is at 61,783 MiB (62,010 at 02:30). Both freeze lines are empty.
 
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
