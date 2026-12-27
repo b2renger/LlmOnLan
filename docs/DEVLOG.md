@@ -99,6 +99,36 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
 - **The panel's ComfyQ line** (*each one announces itself every 5 seconds*) holds against ComfyQ's own `beacon.js`
   (`intervalSec || 5`, read in `E:\ComfyQ`, not changed).
 
+**The last round (02:28–02:37):**
+- **The modules nobody had read, by explorers:** owui-contract's lines 1–90 and 215 to the end, release.md,
+  repo-layout.md, overview.md, design.md and privacy.md.
+  - Checked and fixed: owui-contract's `HF_HUB_OFFLINE` per launch is set when MiniLM is not *whole* on disk
+    (`miniLmState()` not `cached`), and release.md's `build-sidecar` is `sidecar/build-sidecar.mjs`, not an npm script
+    (`b9f3c612`).
+  - repo-layout's every path exists. design.md's tokens equal `tokens.css`.
+  - **privacy.md, not changed (the owner's file):** it says the LAN share never serves hidden files. It serves
+    `.gitignore`, the one dot name `projectsPath.ts` allows (`ALLOWED_DOTFILE`, line 122, used by `studio.ts`'s
+    `resolveIn` for the share). This is a question for the owner. Its Hugging Face cache path is
+    `$XDG_CACHE_HOME/huggingface` when that is set, which matters on Linux only.
+- **The teacher guides by explorers** (`c470f499`):
+  - GETTING_STARTED: four labels as the screen shows them (*Save & send*, the *Add by address* field and **Add**,
+    *Apply <name>*, *People served at once, per box*).
+  - LOLVIBE_IDE_GUIDE: Qwen4 among the first-pick editors.
+  - farm.md and farm/README: vLLM's list holds five models, not seven.
+- **The farm's on-screen text by an explorer:**
+  - `lol init` names Qwen3.8-27B as the default preinstall. It is `gemma4:12b`.
+  - The Farm app's *deps* phase says *~8.6 GB*. gemma4:12b's manifest in the farm's model folder sums 8,021,618,941
+    bytes, as the wizard's page says.
+  - Both are in `farm/` and `farm-app/`, which are frozen. So **a held patch,
+    `docs/reviews/2026-12-27-n47.lol-init-preinstall.patch`**: the hint takes `defaultConfig().preinstall`, and the
+    init test asserts it.
+  - In a detached worktree of `c470f499`, with `farm/node_modules` joined by a junction: the test alone failed
+    (357 passed, 1 FAILED), and with the fix 358 passed.
+  - The junction was removed before the worktree, and `farm/node_modules` is intact.
+  - plans ▸ 1. Now says to apply it after farm-v0.0.71.
+- **Left unverified by every explorer:** download sizes and times quoted as measurements (*about 2 minutes* for a vLLM
+  start, *about 45 minutes*, *27 GB in all*). They are figures from runs, not code constants.
+
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
 - `pyproject.toml`'s *nine pins*, which no file in the repository can confirm.
