@@ -170,6 +170,26 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
   *Qwen4-35B-A3B-MXFP8*, 1 client, healthy. Both freeze lines are empty.
   - The GPU is at 61,783 MiB. The first reading, 62,010 at 02:30, was taken while the night's harness ran. So there
     is no clean reading from the start of the night; n° 46 ended at 56,275.
+- **After the advisor's third read (03:06):**
+  - **HUMAN_TESTS:** both installers' sizes and sha256 equal what T16 and T14 F state. This computer's client is still
+    `0.2.30+d1223e` (its exe's VersionInfo), as the header says. An explorer read every step of the five open tests;
+    three steps were corrected (`3cebe3dc`).
+  - **plans:** gemma4:12b is the preinstall default since farm-v0.0.53 (`528475ef`, read at each tag), not
+    *since farm-v0.0.12* (`a1a0cf25`).
+  - **The LAN share's test** pins `.gitignore` as served (`a3d4dcbc`). `test:chat` passed 2,135 with 0 failed, and
+    lint scanned 306 files with 0 violations.
+- **The real-farm set on the candidate** (TEST_AUTOMATION_PLAN step 2, 03:17–03:20). It last ran on 12-22/23,
+  before n° 45's and n° 46's changes.
+  - **Setup:** farm A in its scratch folder (`d1223day/rcA`), its vLLM 0.33.0 trial root `~/lol-vllm-033` at 0.30 of
+    the GPU, on production's Qwen3.6 NVFP4 folder read-only, and the stand-in Ollama on 11520. vLLM was ready at
+    03:16:54, with the card at 90,622 of 97,887 MiB and the live farm's tracer already loaded.
+  - **Result:** `run.js --real-farm` gave **11 passed, 1 failed, 3 skipped**, as on nights n° 43 and 45.
+    - The failure is r1's scanned page read by the stand-in reader (*"fake page text"*). Night n° 39 passed it with a
+      real gemma4:12b, an 8 GB pull that the card's 7 GB free did not allow beside the live farm.
+    - The skips are Classify and ComfyQ, both off on farm A.
+  - **After:** `lol down` from its folder, then the stand-in stopped. No farm, harness or stand-in process is left, no
+    trial vLLM in WSL (`pgrep`), and no runtime file in `farm/`.
+  - The card is back at 61,789 MiB. The live farm is unchanged (03:20).
 
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
