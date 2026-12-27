@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Defaults taken, 2026-12-27** (night n° 46's three questions; no answer in the chat by 02:00; the daily checks of
+  12-25 and 12-26 at 13:03 asked none):
+  - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n46` and HUMAN_TESTS T16.
+  - (2) Farm app farm-v0.0.71: **no tag**; it waits for the next farm release, with T14 part F.
+  - (3) A sha256 pinned for each of the Farm app's Ollama and Python downloads: **filed in plans ▸ 4, not built**.
+  - *Nothing said in the chat about closing the Farm app before 2026-12-27 02:00* (DECISIONS 2026-12-22 (2)): night
+    n° 47 runs neither HyperFlare's many-people measure nor the farm-stop reproduction; they wait for that word.
 - **Defaults taken, 2026-12-25** (night n° 45's five questions; no answer in the chat by 02:00, and the daily check of
   12-24 13:03 asked none):
   - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n45` and HUMAN_TESTS T16 (made
