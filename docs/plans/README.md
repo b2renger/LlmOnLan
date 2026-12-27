@@ -723,7 +723,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
    (RESULTS ▸ *J16 at 64k*). Left: 24 at 128k (a preset change, on a weekend night) and 64 people.
 2. **One PDF must not hold the shared GPU:** a page cap and a stop between pages when the client leaves (OCR's
    `pysvc/server.py` reads every page), and an upload cap like speech to text's 25 MB (the owner: 100 MB?). OCR runs
-   outside the seat gate. **S**. *Built 2026-11-13, unreleased (K16): the stop between pages (session 2: `process`
+   outside the seat gate. **S**. *Built 2026-11-13, released in farm-v0.0.54 (K16): the stop between pages (session 2: `process`
    watches `request.is_disconnected()`, `_extract_pdf` checks before each page; a run of the real service against a slow
    stub model stopped after 2 of 10 pages when its client left), and by day the owner's caps, **200 pages** (the rest
    not read, a last page says so) and **100 MB** (413), `OCR_MAX_PAGES` and `OCR_MAX_MB`; `check_services.py` asserts
@@ -733,7 +733,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 4. **Tests before a release:** the farm suite, the Farm app's test, and the shell's unit, chat-unit and lint, in
    `release.yml` and `release-farm.yml` (a workflow_dispatch dry run first). No release since v0.2.10 ran its ★ tests,
    so the automatic suites should at least block one. The owner: CI minutes. **M**.
-5. ~~**Slow down wrong admin-token guesses**~~ *built 2026-11-13 (session 2, unreleased): `selfServer.js` `refuse`, 400 ms
+5. ~~**Slow down wrong admin-token guesses**~~ *built 2026-11-13 (session 2, released in farm-v0.0.54): `selfServer.js` `refuse`, 400 ms
    before every 401 on `/lol/admin/*` and `/lol/plugin-keys`; a per-address lockout is the upgrade if ever needed.*
    On `/lol/admin/*` (a delay per 401, as `/lol/plugin-keys` waits 400 ms).
    The token guards the whole panel on a LAN of students. **S**.
@@ -743,7 +743,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
    - ~~make the Trigger's gap check and its start record one step~~ *not a race in the code: `trigger.mjs` `onEvent`
      awaits `door.armed()` BEFORE both, and `mayFire` and `st.runs.push` run with no await between them, so a second event
      sees the first's run (code unchanged since 2026-09-28; the review's wording of 2026-11-05 not found);*
-   - ~~a timeout before a download's first byte in the Farm app's wizard~~ *built (unreleased): `runtimeManager.ts`
+   - ~~a timeout before a download's first byte in the Farm app's wizard~~ *built 2026-11-13 (`0a7edd9a`, released in farm-v0.0.54): `runtimeManager.ts`
      `downloadTo` 60 s and its `httpGet` 30 s through the request's own `timeout`; checked against a server that accepts and
      never answers (a scratch script: the error came at 1,010 ms of a 1,000 ms timeout).*
 
@@ -757,7 +757,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
    and the farm*).
 9. **The client says when a farm is older than it expects.** Farm updates are manual, and older farms refuse newer
    settings. The owner: the minimum version. **S**.
-10. ~~**Prune old coding-agent session logs**~~ *built 2026-11-21 (night n° 12, unreleased):* `studio.ts`
+10. ~~**Prune old coding-agent session logs**~~ *built 2026-11-21 (night n° 12, released in v0.2.20):* `studio.ts`
     `pruneSessions`, once a start before the first runtime: `DATA_DIR/lol-studio/dsh/sessions/<project>/<session>/`
     whose newest file is **older than 30 days** (owner 2026-11-13) goes, and a project folder left empty; a unit test.
     The item was: those older than 30 days in `DATA_DIR/lol-studio/dsh` (IDE_PLAN slice 7), after the class. **S**.
@@ -776,7 +776,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     to include those in our plans"), after the class, in this order:
     - **n° 9 (Thursday 19): loop detection in the Computer's Agent box** (**S**): stop a run on the same tool call
       several times in a row, or two calls alternating, and tell the student why (today it spends its 12 steps and says
-      "out of steps"); one unit test. **Built 2026-11-18 (n° 9, on `main`, not released):** `agent.mjs` `loopOf`, the
+      "out of steps"); one unit test. **Built 2026-11-18 (n° 9, released in v0.2.19):** `agent.mjs` `loopOf`, the
       same step and result 3 times in a row or A B A B; unit test and harness `k22-agent-going-round-in-circles…`.
       **Never write from a cut tool call: checked 2026-11-18 (n° 9), nothing to fix** (DEVLOG): dsh drops every tool
       call of a reply cut at max_tokens before running tools; the Agent box never repairs a cut object and writes no
@@ -799,7 +799,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 14. ~~**Electron 45**~~ *The client bumped to 45.5.0 on 2026-11-25 (night n° 16; released in v0.2.21 the same day): the full harness 424/424 on
     45.5.0 and on 42.5.1, the same code (`57de2c6`), the same night. **The rest built night n° 17 (2026-11-26),
-    unreleased:** the Farm app on 45.5.0 (its tests 12 + 3, the farm's suite 293/293 and the vLLM lifecycle suite run by
+    released in farm-v0.0.56 and v0.2.22:** the Farm app on 45.5.0 (its tests 12 + 3, the farm's suite 293/293 and the vLLM lifecycle suite run by
     its Electron as Node, the installer `0.0.55+n17` checked inside; HUMAN_TESTS J20 for the owner) and the client's
     `safeStorage` calls on the async API (`6aabfa0`; 42's tokens read with 45's async API and back, `test/safe-storage.js`).
     What was left before that night: **the Farm app** (still 42.6.0; it runs the farm
@@ -886,7 +886,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     model's (drafting moves two limits in opposite directions). Test: farm `run.js` "presets and the capacity page".*
     The item was: `src/capacity/estimator.js` and the presets' estimate work from the catalog alone; pass the drafting
     to the estimator, or mark the row. **S**.
-17. ~~**Two findings of the review of 2026-11-19**~~ *both fixed in the same night (n° 10, 03:45, unreleased): L2 by
+17. ~~**Two findings of the review of 2026-11-19**~~ *both fixed in the same night (n° 10, 03:45, released in v0.2.20): L2 by
     a ready record (`lol-owui-ready`) that spares the database, L6 by closing the page window first on quit; the
     review file says how.* ([SESSION_REVIEW_2026-11-19](../reviews/SESSION_REVIEW_2026-11-19.md)):
     **L2** a first-start marker that cannot be removed (a lock on a synced Documents folder) makes the next start set a
@@ -1003,24 +1003,24 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     deleted 2026-12-16 on the owner's yes)~~ *built 2026-12-18 (`f6f3113c`: `remove-tree.js`, never through the
     junctions); seen at work on 2026-12-22 (night n° 43: "scratch removed" after a clean run);*
   - ~~proof with the coding agent for a model, not its fine-tunes ([PROVEN_NAMES_PLAN](PROVEN_NAMES_PLAN.md); review
-    2026-12-16 M2)~~ *built night n° 38 (2026-12-18, unreleased): `scenarios.js` `matchModelWhole`, `presets.js`
+    2026-12-16 M2)~~ *built night n° 38 (2026-12-18, released in farm-v0.0.67): `scenarios.js` `matchModelWhole`, `presets.js`
     `PLAIN_WORD`; of 303 names the farm can meet, exactly the four fine-tunes lost their proof, the 60 capacity picks
     unchanged;*
   - ~~the panel drops a finished job's bar after a few minutes (review 2026-11-15 L1: *Updating vLLM … with Qwen3.8* stayed
-    up while Qwen3.6 served)~~ *built 2026-11-23 (night n° 14, unreleased): a bar that finished well leaves after 5 min, a
+    up while Qwen3.6 served)~~ *built 2026-11-23 (night n° 14, released in farm-v0.0.55): a bar that finished well leaves after 5 min, a
     failed one stays until the next job; a farm test;*
-  - load signals (busy, queued, perf) for Ollama (D-F2): **built by day 2026-12-14 (n° 33), unreleased** ([OLLAMA_LOAD_SIGNALS_PLAN](OLLAMA_LOAD_SIGNALS_PLAN.md)):
+  - load signals (busy, queued, perf) for Ollama (D-F2): **built by day 2026-12-14 (n° 33), released in farm-v0.0.64** ([OLLAMA_LOAD_SIGNALS_PLAN](OLLAMA_LOAD_SIGNALS_PLAN.md)):
     busy and waiting from the seat gate's requests in flight, the speed from a tap beside the reply's pipe (text
     events, the median of three, no text kept), the panel's Performance on Ollama. Three farm tests, each
     mutation-checked; farm 328 on Electron's Node; `nothing-kept.real.js` 39/0; a real run on a scratch Ollama:
-    803 tok/s, 2 busy and 1 waiting with three at once. Ships with the next Farm app;
-  - ~~vision from Ollama's `/api/show` instead of the name pattern (D-F4);~~ **built night n° 17 (2026-11-26)**, unreleased;
+    803 tok/s, 2 busy and 1 waiting with three at once;
+  - ~~vision from Ollama's `/api/show` instead of the name pattern (D-F4);~~ **built night n° 17 (2026-11-26)**, released in farm-v0.0.56;
   - per-host slots on a multi-host Ollama farm;
   - split `up.js` (5,300 lines);
   - ~~`lol up`'s banner prints *OpenAI endpoint* and *Reachable at* with the LAN address for a farm bound to 127.0.0.1~~
     **fixed the same day (n° 33)**: every private farm's `farm.log` said it (the Farm app's private mode binds
     127.0.0.1). The banner now takes `net.js` `bannerHosts`, `serviceHosts`' own `advertise`. Its test is in *private
-    farm* (FA-4), mutation-checked; a loopback farm's banner now reads 127.0.0.1. Unreleased (the next Farm app);
+    farm* (FA-4), mutation-checked; a loopback farm's banner now reads 127.0.0.1. Released in farm-v0.0.64 (`4699f41e`);
   - a systemd user service for a Linux farm nobody logs in to (after HUMAN_TESTS M2);
   - the fair queue, Prometheus metrics, the planner learning from bench, and vLLM's speculative decoding, only if
     the gate's counts after real classes show refusals.
@@ -1064,11 +1064,11 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - L3: a box that yields (busy, or the SVG tracer still starting) has the run bar say "the farm was busy with someone
     else"; its own sentence (`parts.traceErrWarming`, the Sound box's) is recorded in `report.yieldedBy.message` and
     shown nowhere. Show the yielding box's sentence in the run bar (`computer/runbar.mjs` `outcomeOf`); **built night
-    n° 25 (2026-12-03), unreleased:** "Paused: <the box's sentence>", the generic line only for a yield with none;
+    n° 25 (2026-12-03), released in v0.2.25:** "Paused: <the box's sentence>", the generic line only for a yield with none;
   - L4: Stop waits for a box whose request ignores the signal: Fetch up to 15 s (`io.ts` `FETCH_TIMEOUT_MS`), a Home
     read 8 s, a Send 5 s (the runner awaits each part, `graph/runner.mjs:911`; a probe ended 1,450 ms after Stop on a
     1.5 s part). The way chosen: [COMPUTER_STOP_PLAN](COMPUTER_STOP_PLAN.md) (night n° 25): the runner races a part
-    against the abort; nothing changes in main. **S**. **Built the same night, unreleased** (a 100 ms grace keeps an
+    against the abort; nothing changes in main. **S**. **Built the same night, released in v0.2.25** (a 100 ms grace keeps an
     answer that lands with Stop; the runner test; the whole unit suite and harness).
 - **LOL Vibe, a paste of text with a picture** (review 2026-12-03 question 7): in a chat tied to a project, a paste
   that carries text and a picture keeps only the picture (`ui/project-panel.mjs:204-209`; proved on the code path).
@@ -1100,7 +1100,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   agent on the launcher's own Node; farm 314 passed, client 2,032 passed, 0 failed. The Spark's Claude runs them the
   same way (step 3): not done, it needs the owner to ask it.
 - **"Share on the LAN" no longer serves `refs/`** (review 2026-12-03 M2; the owner's "2 yes", 2026-12-03 10:08; built
-  the same day by day, not released). The share's listener refuses `refs/`, judged on the real path; the local Preview
+  the same day by day, `60c59c44`, released in v0.2.25). The share's listener refuses `refs/`, judged on the real path; the local Preview
   keeps it; `privacy.md` says what the share serves. Not built, because it was not asked: a page that shows one of
   those pictures getting a copy beside it (such a picture shows on this computer only).
 - **`privacy.md` says what the code already sent** (review 2026-12-03 M3; the owner's "5 yes"; written the same day
