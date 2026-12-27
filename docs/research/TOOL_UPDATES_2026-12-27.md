@@ -34,3 +34,38 @@ pages named. The tools we pin were last read on [2026-12-25](TOOL_UPDATES_2026-1
 - **The watched organisations' newest uploads** (nvidia, RadixArk, unsloth, Qwen, mistralai, deepseek-ai, tencent, by
   `createdAt`): the same as yesterday.
 - **Nemotron 4:** no weights.
+
+## The daily open-weights check, 2026-12-27 13:05 local (12:05 UTC)
+
+Read 13:03–13:04 local, compared with [tonight's watch](#the-qwen4-watch-2026-12-27-0210-local-0110-utc) (01:10 UTC).
+Sources: `gh api` on each repository's releases, tags and pulls; PyPI's JSON; Hugging Face's API; the pages named.
+
+### vLLM: still no release with Qwen4 (newest v0.36.0)
+
+- **No release or tag since v0.36.0** (12-25): `releases?per_page=3`, `tags?per_page=6` (v0.36.0, its rc0–rc2,
+  v0.35.0, v0.35.0rc2). PyPI's newest is 0.36.0. No new tag, so the registry and Docker Hub were not read again.
+- **#71879** (Qwen4's own tokenizer): still **open**, `mergeable_state: blocked`, last updated 12-23 23:03 UTC.
+- **Merged since 01:10 UTC:** 4 pulls (two pages of `pulls?state=closed&sort=updated`, the second reaching back to
+  12-24 20:27 UTC, kept by `merged_at`). None changes how Qwen4 runs here, and none names SM120:
+  - #78175 (packs auxiliary outputs for reinforcement learning) names `Qwen/Qwen4-35B-A3B-FP8` only as its end-to-end
+    test model.
+  - #75239 (MoRIIO, a prefill on one GPU writing into an 8-GPU decode) declares Qwen4-Exp's `QSARawKeyCache` as one
+    shard; it is about multi-GPU serving, not Qwen4-35B-A3B on one card.
+  - #78146 (a test's isolation) and #77526 (KV offload after preemption) name neither.
+- **Qwen4's recipe:** its last commit is still `1264f003` (12-24 08:46 UTC).
+
+### Elsewhere: nothing new
+
+- **Ollama:** v0.40.26 (12-24) is still the newest. `ollama.com/library/qwen4/tags` shows the same eight tags.
+- **SGLang:** v1.0.1 (12-22); #55182 closed without a merge, as before.
+- **llama.cpp:** **b13729** (2026-12-27 06:10 UTC; b13725 tonight; our pin b13368).
+- **Basalt:** v0.11.0 (12-23) is still the newest release. No README commit since 01:00 UTC (`main` is at `52948855`,
+  12-27 11:31 UTC).
+- **Unsloth's model guides:** `unsloth.ai/docs/models` now answers 307 to the Qwen4 guide; the page served is
+  byte-identical to tonight's copy (sha256 `57b5a3dd…`), so its list of 80 guides is unchanged. The one extra path a
+  looser filter finds, `/docs/models/qwen4.md`, is that guide's own Markdown link.
+- **Qwen4 checkpoints** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 6, unsloth 5.
+  None new.
+- **The watched organisations' newest uploads** (nvidia, RadixArk, unsloth, Qwen, mistralai, deepseek-ai, tencent, by
+  `createdAt`): each organisation's newest is from 12-23 or before, as tonight.
+- **Nemotron 4:** no weights (a Hub search for `Nemotron-4` returns only Nemotron-Labs and Nemotron 3.5 uploads).
