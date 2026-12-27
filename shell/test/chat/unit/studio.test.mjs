@@ -1089,6 +1089,13 @@ export default (test) => {
         assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, path: p })).status, 404, `${p} is not served on the LAN`);
       }
       if (!linked) console.log('     (no symlink permission on this machine: the link case is checked where links can be made)');
+      // The one hidden name the path check lets through (projectsPath.ts ALLOWED_DOTFILE): `.gitignore`, the project's
+      // list of what git leaves out. It is served on the LAN today; privacy.md's "never its hidden files" does not say
+      // so (the owner's question, night n° 47). If the share is made to refuse it, this line flips with it.
+      fs.writeFileSync(path.join(root, PID, '.gitignore'), 'node_modules\n');
+      const ignore = await get(lanUrl, { host: `192.0.2.10:${port}`, path: '/.gitignore' });
+      assert.equal(ignore.status, 200, '.gitignore, the one dot name the path check allows, is served on the LAN');
+      assert.equal(ignore.body, 'node_modules\n');
       // The share serves the page, not what a person gave the coding agent (review 2026-12-03 M2, the owner's "2 yes"):
       // refs/ holds pasted pictures and marked screenshots, at names easy to guess. However the path is written. The
       // Preview, on this computer only, keeps serving them.
