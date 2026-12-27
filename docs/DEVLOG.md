@@ -56,7 +56,7 @@ owui-contract's images, ComfyQ tool, sidecar env and port marks, release.md's El
 design.md's marks (read, not changed). The in-app text for December's features: LOL Vibe's ComfyQ strings (an hour =
 `3600e3`, a minute = `FAIL_MS`, 50 MB = `RESULT_MAX`), and Preferences' Twinmotion and Unreal hints against the
 12-23 run. The Computer's tutorial strings were last edited on 12-04, its lessons on 11-16 and its examples on 12-03.
-The Computer's code moved after those dates in five places:
+The Computer's code moved after those dates in five commits, in three places:
 - the sketch retry (`cd9aa385`, `0efa989a`, `bc98560b`);
 - the SVG tracer's start (`d7533de4`);
 - Classify's `by` (`9e231fce`).
