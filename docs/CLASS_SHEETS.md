@@ -57,7 +57,7 @@ We talk about it together at the end: what worked, what confused you, what you w
 once **Automatic** (the panel reads *Automatic — 24, measured on this card*): measured on 20 November with everyone 120k deep at once, the worst case, 24 pass (first word
 within 4.6 s for 95 %, the slowest 21.6 tokens a second); 30 at once then still had a median first word of 1.3 s and 17
 tokens a second for the slowest. **With more than 24 students active at once,** the 25th waits for a seat: before the
-class, in the Farm app panel, set *People served at once* to the class size (30) and Apply. Before the class: HUMAN_TESTS
+class, in the Farm app panel, set *People served at once* to the class size (30) and **Apply changes**. Before the class: HUMAN_TESTS
 J16's *10-minute check*.
 
 **On 2026-12-14** the PRO 6000 runs farm-v0.0.63 with the same vLLM and model, set to **64k of context and 48 people
@@ -77,7 +77,7 @@ students' sheet's `<160 or 80>`.
 
 | If you see | What it means | What to do |
 |---|---|---|
-| *The farm is full* | All the seats taken (24 on Automatic). A seat frees 15 min after its holder's last question; a laptop that slept and came back with a new address keeps its old seat until then. | Wait, or in the Farm app panel ▸ Access ▸ *Free an idle seat after* 1 min ▸ Apply (put 15 back after the class). |
+| *The farm is full* | All the seats taken (24 on Automatic). A seat frees 15 min after its holder's last question; a laptop that slept and came back with a new address keeps its old seat until then. | Wait, or in the Farm app panel ▸ Access ▸ *Free an idle seat after* 1 min ▸ **Apply changes** (put 15 back after the class). |
 | Students on a farm with **2 seats** (a Spark) | The laptop chose another farm it heard in the room. | Step 2 of their sheet: one click on the class farm pins it. |
 | `<farm> · not responding…` on the button | The laptop has not heard the farm for 12 s: Wi-Fi, or the farm restarting. | Check the Farm app shows the farm running; otherwise wait a minute. Do not restart the farm during the class unless nothing answers. |
 | *The sandbox could not start* (Computer) | The Computer's drawing sandbox did not start in time on that laptop. | Close and reopen the Computer; if it stays, restart the app. (The real app's Preview passed this the night of 14 November; Live mode was not checked yet.) |

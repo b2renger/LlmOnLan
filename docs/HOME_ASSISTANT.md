@@ -57,7 +57,7 @@ that does not say what it is can be closed, never opened (nor its tilt opened, s
   heaters and lawn mowers, and the helpers `input_boolean`, `input_number`, `input_select`, `input_button`). A lock
   may only be locked, an alarm panel only armed, a siren only turned off, a valve only closed. Sensors, people, cameras, updates, notifications and Home Assistant itself are
   read-only.
-- A command Home Assistant does not confirm within 20 s is reported as "sent, not confirmed": it may still be
+- A command Home Assistant does not confirm within 20 s is reported as "Sent, not confirmed": it may still be
   happening, so the model is told to read the device before trying again.
 - At most one command a second per device, and 30 a minute in all.
 
