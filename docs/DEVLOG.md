@@ -185,7 +185,15 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
     03:16:54, with the card at 90,622 of 97,887 MiB and the live farm's tracer already loaded.
   - **Result:** `run.js --real-farm` gave **11 passed, 1 failed, 3 skipped**, as on nights n° 43 and 45.
     - The failure is r1's scanned page read by the stand-in reader (*"fake page text"*). Night n° 39 passed it with a
-      real gemma4:12b, an 8 GB pull that the card's 7 GB free did not allow beside the live farm.
+      real gemma4:12b. The 7 GB free was with farm A's vLLM loaded; with it down, about 35 GB are free. **Run again
+      with a real reader (03:28–03:30):** gemma4:12b's manifest and 7 blobs (7.5 GiB) copied read-only from
+      `F:\LlmOnLan\ollama` into a scratch folder (no Ollama ever pointed at the farm's folder). A scratch Ollama 0.40.21
+      (the Farm app's pin, `d1214/ollama-copy`) served it on 11530, and a second scratch farm (`d1227/rcR`: farm A's
+      config with vLLM off and OCR on gemma4:12b) ran `--real-farm --only` the PDF scenario. It **passed**: the scan
+      read *"HERON 3871"*, as on night n° 39. So with a real reader the real-farm set is 12 passed, 0 failed,
+      3 skipped on the candidate. Then `lol down`, the Ollama stopped (nothing left on 11530, no process from its
+      path), and the copy deleted. The source manifest is untouched (Oct 13), the card is at 61,789 MiB, and the live
+      farm is unchanged (03:30).
     - The skips are Classify and ComfyQ, both off on farm A.
   - **After:** `lol down` from its folder, then the stand-in stopped. No farm, harness or stand-in process is left, no
     trial vLLM in WSL (`pgrep`), and no runtime file in `farm/`.
