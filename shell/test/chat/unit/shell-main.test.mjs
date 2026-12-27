@@ -495,6 +495,29 @@ export default (test) => {
     assert.equal(d.getFarms()[0]._host, 'studio.local', 'and now THAT host is the sticky one');
   });
 
+  // The sweep's range when none is saved (discovery.md ▸ Fallbacks): this computer's own subnet, whole; on a computer
+  // with no IPv4 address of its own, 192.168.1.1–254. The office's /23 (10.10.16.x and 10.10.17.x, where beacons do
+  // not cross) must come out as both thirds, or a farm on the other half is never swept.
+  test('Discovery: the sweep\'s range with none saved is this computer\'s subnet, else 192.168.1.1–254', () => {
+    const osMod = require('os');
+    const was = osMod.networkInterfaces;
+    try {
+      osMod.networkInterfaces = () => ({});
+      assert.deepEqual(new Discovery({ autoScan: false }).getScanRange(), { base: '192.168.1', third: [1, 1], fourth: [1, 254] },
+        'no IPv4 address of its own: the common home range');
+      osMod.networkInterfaces = () => ({
+        lo: [{ family: 'IPv4', internal: true, address: '127.0.0.1', netmask: '255.0.0.0' }],
+        eth: [{ family: 'IPv6', internal: false, address: 'fe80::1', netmask: 'ffff:ffff:ffff:ffff::' },
+          { family: 'IPv4', internal: false, address: '10.10.17.145', netmask: '255.255.254.0' }],
+      });
+      assert.deepEqual(new Discovery({ autoScan: false }).getScanRange(), { base: '10.10', third: [16, 17], fourth: [1, 254] },
+        'a /23: both halves, loopback and IPv6 left out');
+      osMod.networkInterfaces = () => ({ wifi: [{ family: 'IPv4', internal: false, address: '192.168.4.37', netmask: '255.255.255.0' }] });
+      assert.deepEqual(new Discovery({ autoScan: false }).getScanRange(), { base: '192.168', third: [4, 4], fourth: [1, 254] },
+        'a /24: its own third, every host but .0 and .255');
+    } finally { osMod.networkInterfaces = was; }
+  });
+
   // Recheck: a farm the beacon saw first keeps the beacon's record (SA-3), so an added entry that
   // reaches it never marked it 'added' — and prune() dropped it once it went quiet for DROP_MS.
   test('Discovery.prune keeps a farm the user added even when the beacon saw it first', () => {
