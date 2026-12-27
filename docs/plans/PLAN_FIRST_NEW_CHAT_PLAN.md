@@ -3,7 +3,7 @@
 **Status: approved by the owner, 2026-11-23** ((a) and (b), the chat 12:11; one question below). Size **S + S**.
 **Built after the v0.2.20 tag** (DECISIONS 2026-11-23): v0.2.20 is tagged (2026-11-23 17:41), so it may be built now.
 
-**Built (night n° 16, 2026-11-25), unreleased:** (a) `ui/workbench.mjs` `onThreadSelected`: a created thread whose
+**Built (night n° 16, 2026-11-25, `40057e54`), released in v0.2.21:** (a) `ui/workbench.mjs` `onThreadSelected`: a created thread whose
 previous chat was bound to a project, and that is not temporary, opens the Project panel and `setStudio({projectId})`,
 as `bind()` does; (b) `ui/project-panel.mjs`: the switch shows wherever the coding agent is (`getDoor()`); in a chat
 with no project it keeps a wish (`planWish`, forgotten at restart), opens the panel, whose note says

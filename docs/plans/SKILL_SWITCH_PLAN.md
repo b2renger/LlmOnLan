@@ -1,6 +1,6 @@
 # SKILL_SWITCH_PLAN: a switch per skill in LOL Vibe's Project panel
 
-**Status: approved by the owner, 2026-12-09 (11:09: "yes build the skill switch"). Built by day the same morning (steps 0–3), not released** (DEVLOG 2026-12-09). The owner asked how to turn a skill on or off
+**Status: approved by the owner, 2026-12-09 (11:09: "yes build the skill switch"). Built by day the same morning (steps 0–3), released in v0.2.28** (DEVLOG 2026-12-09). The owner asked how to turn a skill on or off
 (10:00) and said yes to this plan (10:50: "3 yes"). Size **S**. Client only.
 
 ## Today (read in the code, 2026-12-09)

@@ -2,8 +2,8 @@
 
 **Status: step 0 approved by the owner, 2026-12-02** ("1 yes by day if no clients"; its home: "2 computer"), **and done
 the same day** (14:55–15:03, [RESULTS](../spike/RESULTS.md#unlimited-svg-a-picture-redrawn-as-svg-rtx-pro-6000-beside-the-live-farm-2026-12-02)).
-**Steps 1–4 approved 2026-12-02 (15:59, "1 yes") and built the same day** (DEVLOG 16:48; HUMAN_TESTS A36), on `main`,
-not released. The `privacy.md` line approved as written, and the gate's start check keeps the farm's safety margin too
+**Steps 1–4 approved 2026-12-02 (15:59, "1 yes") and built the same day** (DEVLOG 16:48; HUMAN_TESTS A36), released in v0.2.25 and
+farm-v0.0.59. The `privacy.md` line approved as written, and the gate's start check keeps the farm's safety margin too
 (both 18:01, "2 yes", "3 yes"). **The whole run on the PRO 6000, 2026-12-03** (10:28–10:31, by day, a trial root, the
 Farm app closed; DEVLOG): ready in 61 s, six drawings in 1.5–1.8 s, a photo in 17 s, a Stop mid-photo freeing vLLM's
 slot within 2 s, the instance's log free of pictures and SVGs, nothing left in WSL after a hard kill. Not done yet: a

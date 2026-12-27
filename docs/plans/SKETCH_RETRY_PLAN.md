@@ -1,7 +1,7 @@
 # SKETCH_RETRY_PLAN: a model's sketch that fails on its own code gets one second try
 
 Status: approved by the owner, 2026-12-07 (the chat, 09:25: "2 error once"): option 1, the error sent back once.
-Proposed night n° 29 (2026-12-07); **built 2026-12-07 by day, kept by its rule (below); not released yet.**
+Proposed night n° 29 (2026-12-07); **built 2026-12-07 by day, kept by its rule (below); released in v0.2.27.**
 
 ## What was found
 
