@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-27 (02:00–) — Night n° 47: **the docs pass: every release mark in the context modules checked against the tags**
+## 2026-12-27 (02:00–03:26) — Night n° 47: **the docs pass: every release mark in the context modules checked against the tags**
 
 **The thread.** No answer in the chat to n° 46's three questions: the defaults are in DECISIONS (`be4b03a1`): no client
 release, no farm tag, the Farm app's checksums not built. Nothing was said about closing the Farm app, so no
