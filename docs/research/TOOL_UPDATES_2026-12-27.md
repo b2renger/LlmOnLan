@@ -61,7 +61,7 @@ Sources: `gh api` on each repository's releases, tags and pulls; PyPI's JSON; Hu
 - **llama.cpp:** **b13729** (2026-12-27 06:10 UTC; b13725 tonight; our pin b13368).
 - **Basalt:** v0.11.0 (12-23) is still the newest release. No README commit since 01:00 UTC (`main` is at `52948855`,
   12-27 11:31 UTC).
-- **Unsloth's model guides:** `unsloth.ai/docs/models` now answers 307 to the Qwen4 guide; the page served is
+- **Unsloth's model guides:** `unsloth.ai/docs/models` answers 307 to the Qwen4 guide (so did tonight's copy); the page served is
   byte-identical to tonight's copy (sha256 `57b5a3dd…`), so its list of 80 guides is unchanged. The one extra path a
   looser filter finds, `/docs/models/qwen4.md`, is that guide's own Markdown link.
 - **Qwen4 checkpoints** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 6, unsloth 5.
