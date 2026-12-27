@@ -161,13 +161,15 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
 
   - Each version's first run of the night was 13–17 s slower to be ready than its second, which was faster than
     n° 46's (45.3 and 28.9 on 0.14.3; 36.0 and 21.2 on 0.14.0).
-  - n° 46 ran its rehearsal after its release checks had started both bundles that night. So the slow figures are a
-    cold start of the bundle from disk, not a regression: the machine was idle (CPU 3 % at 03:00, the live farm one
-    client).
-  - A laptop's first start after a reboot is the cold case.
-- **The end state (03:06):** no process of the session left (no `electron.exe` or `node.exe`, nothing listening on
+  - n° 46 ran its rehearsal after its release checks had started both bundles that night.
+  - **The likeliest cause is a cold start of the bundle from disk. It is not proven:** what was shown is only that a
+    second run of each version was as fast as n° 46's or faster. The machine was idle (CPU 3 % at 03:00, the live
+    farm one client). If it is the cause, a laptop's first start after a reboot is the cold case.
+- **The state at 03:06:** no process of the session left (no `electron.exe` or `node.exe`, nothing listening on
   11500; the rehearsal removed its scratch). The live farm is as at the start: farm-v0.0.70, Basalt with
-  *Qwen4-35B-A3B-MXFP8*, 1 client, healthy. The GPU is at 61,783 MiB (62,010 at 02:30). Both freeze lines are empty.
+  *Qwen4-35B-A3B-MXFP8*, 1 client, healthy. Both freeze lines are empty.
+  - The GPU is at 61,783 MiB. The first reading, 62,010 at 02:30, was taken while the night's harness ran. So there
+    is no clean reading from the start of the night; n° 46 ended at 56,275.
 
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
