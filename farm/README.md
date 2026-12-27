@@ -1451,7 +1451,7 @@ answers (`auth` = a farm password is needed; the password itself is never there)
 
 **Payloads.** An MQTT payload that parses as JSON reaches WebSocket and OSC as that value, anything else
 as its text. A value goes to MQTT as its JSON text, except a string, which goes as itself (`on`, not
-`"on"`). OSC out: an integer → `i`, another number → `f`, a string → `s`, true/false → `T`/`F`, an array →
+`"on"`). OSC out: an integer that fits 32 bits → `i`, another number → `f`, a string → `s`, true/false → `T`/`F`, an array →
 its items, an object → its JSON text. Every door delivers to every matching subscriber, the sender included.
 
 **Auth** follows the farm password: MQTT wants username `lol` + the password (CONNACK 5 otherwise), the
@@ -1958,7 +1958,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   **`proxy.seatIdleSec`** (default 900 = 15 min; 60 minimum) frees for the next person. The panel's
   **Free an idle seat after** sets it live, 1–60 min, no restart: a short hold (2 min) suits a
   workshop, where an idle seat should not block the next person. A generation on a full
-  farm gets a clear 429 ("All N seats are in use…") instead of silently queueing behind idlers; its
+  farm gets a clear 429 ("All N seats on this server are in use…") instead of silently queueing behind idlers; its
   `Retry-After` is the seconds until the soonest idle seat frees (the whole idle window when every seat
   is generating: none frees sooner).
   With a `proxy.masterKey`, the gate checks it **before** seating anyone: a missing or wrong key
