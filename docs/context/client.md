@@ -65,12 +65,14 @@
   2026-12-24 L12, not released yet), not by the
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
-  the reply follows it (the place in the queue, counted even when ComfyQ's start time has passed, the progress, the
-  result kept as the reply's parts; a chat deleted while its job waits has the job cancelled at the next poll and nothing
-  kept); a minute of failed answers about the job ends the follow and cancels it, saying whether the farm took the
-  cancel, since the farm lets one job wait or run per address (review
-  2026-12-24 M2; it, M5's count, L1–L4 and the cancel's words are not released yet); the follow is in memory, an hour at most (a `ponytail:`), and says so when the hour is up (L4); a
-  sentence that sends a person to ComfyQ's own page names its address as text (`pageOf`, L3); "list", "cancel".
+  the reply follows it (the place in the queue, the progress, the result kept as the reply's parts); the follow is in
+  memory, an hour at most (a `ponytail:`); "list", "cancel". **Not released yet** (review 2026-12-24, `aad7dde4`,
+  `22797e2c`, `e0228cbb`, `80ded49d`): the jobs ahead counted even when ComfyQ's start time has passed (M5); a chat
+  deleted while its job waits has the job cancelled at the next poll and nothing kept (L1, L2); a minute of failed
+  answers about the job ends the follow and cancels it, saying whether the farm took the cancel, since the farm lets
+  one job wait or run per address (M2); the follow says so when its hour is up (L4); a sentence that sends a person to
+  ComfyQ's own page names its address as text (`pageOf`, L3); a Generate reply survives a chat's export and import,
+  its markdown form and its video or sound (`app/transfer-format.mjs`, L9).
   A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
   `media-src 'self' data:` allows (missing until 2026-12-23: the player was refused; harness k44 step 5b).
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
@@ -388,7 +390,9 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   server's name and version, or why not). No helper: Twinmotion's server is built in and speaks MCP over HTTP
   (`http://localhost:<port>/mcp`, this computer only, no key), so the switch only adds its entry to Open WebUI's env
   (`configBridge` `setTwinmotionTools`) and Open WebUI restarts once (`reloadToolServers`), at boot before its first
-  start. Its help line: *MCP server ▸ Start automatically* in Twinmotion, keep it open, its changes are real (Ctrl+Z).
+  start. Its help line: *MCP server ▸ Start automatically* in Twinmotion, keep it open, its changes are real (Ctrl+Z),
+  and a picture of its view goes to the farm's model with the request when the assistant asks for one, as privacy.md
+  and the Unreal Editor's line say (review 2026-12-24 L11, `849bbb75`, *not released yet*).
   Run against a real Twinmotion (the owner's, its server answering as 5.8.4, 2026-12-23, DEVLOG 14:50–15:10): the scene's
   statistics, the time of day set, and an exported picture shown in the answer.
   **Unreal Editor** (UNREAL_MCP_PLAN, the owner 2026-12-23 12:33, since v0.2.31): a third switch the same way, port 8000,
