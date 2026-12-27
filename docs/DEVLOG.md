@@ -127,7 +127,18 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
   - The junction was removed before the worktree, and `farm/node_modules` is intact.
   - plans ▸ 1. Now says to apply it after farm-v0.0.71.
 - **Left unverified by every explorer:** download sizes and times quoted as measurements (*about 2 minutes* for a vLLM
-  start, *about 45 minutes*, *27 GB in all*). They are figures from runs, not code constants.
+  start, *about 45 minutes*, *27 GB in all*). They are figures from runs, not code constants. Two of them were checked
+  here against v0.2.31's release assets:
+  - the chat engine is 0.75–0.80 GB on Windows and macOS, and 1.14 and 1.28 GB on Linux (GETTING_STARTED's *about
+    0.8 GB, 1.1–1.3 GB on Linux*);
+  - the coding agent is 111–134 MB (*about 120 MB*).
+  - `RAG_TOP_K` is 8 (`configBridge.ts:367`), as GETTING_STARTED's *8 most relevant passages* says.
+- **The plan files and status.md** (`06134881`, `ed8f60f9`, `338cc6fa`, 02:39–02:41):
+  - Sixteen plan files' *not released* or *unreleased* notes now name their release, each by its commit's first tag.
+  - In status.md, four lines inside blocks headed by a release still said *not released* or *the next Farm app*.
+  - BASALT_ENGINE_PLAN's *"status.md (not released yet)"* is a step's own text of 12-16, so it is left.
+- **LOLCHAT_COMPUTER_TUTORIAL by an explorer:** no mismatch. Its one find, *No farm, or the farm too busy?*, is the
+  bullet's own bold lead-in, not a screen label; the button it names (*Use the saved answer*) matches.
 
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
