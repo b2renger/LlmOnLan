@@ -87,7 +87,7 @@ teacher, in person.
 ## 7. Build order, once decided
 
 1. The event lists and the day's buffer on the client, with the shape test; **Save a usage report** (decision 5).
-   **Built 2026-11-12** (not released yet): `shell/renderer/chat/core/usage.mjs` (frozen lists, storage passed in, a
+   **Built 2026-11-12** (`50ad2d2d`, released in v0.2.18): `shell/renderer/chat/core/usage.mjs` (frozen lists, storage passed in, a
    pure module), its hooks (`app.js` the surface switch, `chat/main.mjs` a reply's end, `computer/host.mjs` a run's end),
    Preferences ▸ Usage report; tests `usage.test.mjs` (hostile names, values, box types and planted storage) and the
    harness's `k29-usage`. **Left out:** which templates were opened (level 1 lists them): a shipped template's id would

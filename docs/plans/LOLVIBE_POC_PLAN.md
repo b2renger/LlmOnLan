@@ -13,8 +13,8 @@ built in 20.5 s and working, with four stumbles (M2, M3, L2, L3).
 ## What exists now (read 2026-11-21)
 
 - **Built since:** the page beside its code, edited live, and a pop-out window ([VIBE_PAGE_PLAN](VIBE_PAGE_PLAN.md),
-  unreleased; L2's cramped Preview is the side column's job now); *Plan first* beside the message box
-  ([STUDENT_PLAN_MODE_PLAN](STUDENT_PLAN_MODE_PLAN.md), unreleased); a model line that says Qwen3.6 was tried, not
+  released in v0.2.20; L2's cramped Preview is the side column's job now); *Plan first* beside the message box
+  ([STUDENT_PLAN_MODE_PLAN](STUDENT_PLAN_MODE_PLAN.md), released in v0.2.20); a model line that says Qwen3.6 was tried, not
   untried (M3, `projects/models.mjs` `tried`); the agent at 128k, 5/5 on its five tasks (RESULTS 2026-11-21).
 - **Still as found:**
   - ~~**M2, a project's data is lost at every restart**~~ (the Preview on port 0): fixed 2026-11-21, step 1 below.

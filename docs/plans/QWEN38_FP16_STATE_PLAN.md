@@ -91,7 +91,7 @@ bar (G no worse than B anywhere, better at 32k), so **steps 2–4 go ahead** und
 Not in this plan: Qwen3.6, until its 50k failure is explained. Not other hybrids either (Nemotron's Mamba-2 state):
 nothing was measured on them.
 
-## Steps 2–4 built (night n° 12, 2026-11-21; unreleased)
+## Steps 2–4 built (night n° 12, 2026-11-21; released in farm-v0.0.55)
 
 - **Step 2:** `QWEN38_ARGS` gains `--mamba-ssm-cache-dtype float16`; the entry's note says it, and that Qwen3.8 belongs
   at 32k.

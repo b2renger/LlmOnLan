@@ -63,7 +63,7 @@ change the project. The student learns to read a plan, and catches a wrong direc
 and the harness scenario pass; `docs/context/client.md`, the help and the tutorial say it; HUMAN_TESTS has a
 five-minute test for a student's laptop.
 
-## Built (2026-11-20, by day after the owner's yes; unreleased)
+## Built (2026-11-20, by day after the owner's yes; `9d268d28`, released in v0.2.20)
 
 As written, with four choices the session made, each for the owner to overturn:
 - ~~**Where the switch is:** in the Project panel's top bar beside *Keep going until done* and *Use the Computer*, kept

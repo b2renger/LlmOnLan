@@ -5,7 +5,7 @@ versions"*** (DECISIONS; built 2026-12-19, night n° 39: every id is named with 
 What follows is the rule it replaced.
 
 **Status: approved by the owner, 2026-12-14** (summary n° 33, question 5: *"5 yes"*, the chat 11:48). Written
-2026-12-14 by session n° 33. **Built by day the same day (n° 33), unreleased: the next Farm app** (DEVLOG).
+2026-12-14 by session n° 33. **Built by day the same day (n° 33), `33844cc5`, released in farm-v0.0.64** (DEVLOG).
 
 ## Why
 

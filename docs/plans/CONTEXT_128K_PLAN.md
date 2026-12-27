@@ -117,7 +117,7 @@ relaunch Open WebUI (`sidecar.ts:374`).
 test passing; docs, DEVLOG, commit, `night` backup. Not released: the owner's tests (J16 at 128k, and the document
 test of step 3) first.
 
-## Built (night n° 12, 2026-11-21; unreleased)
+## Built (night n° 12, 2026-11-21; released in farm-v0.0.55 and v0.2.20)
 
 Steps 1–6, with what the night found:
 - **The default:** `vllm.contextLength` 65536 → 131072 (`config.js`). **The plan's step 1 was half right:** a stored
