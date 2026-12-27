@@ -32,7 +32,7 @@
   `render/page.mjs`, and the guest reports that name, `runner.html` `namedAt`), and **Side by side** opens the
   workbench's **Page** panel (`render/page-panel.mjs`): one tab per block in the Computer's editor
   (`computer/code-editor.mjs`, shared with the drawer), the page filling its box, the errors (a click goes to the
-  line) and the console; it runs again when typing pauses (≈ 700 ms; *Run as I type* off → Ctrl+Enter), each run a
+  line) and the console; it runs again when typing pauses (450 ms, `RUN_PAUSE_MS`; *Run as I type* off → Ctrl+Enter), each run a
   fresh guest; edits are kept on the answer's record (`message.pageEdits`, never its text) and the block says
   *edited*; one page runs at a time across the message's Preview and the panel (`render/page-run.mjs`); **Pop out** moves
   it to a window of its own (`src/main/pageWindow.ts`: built as the main window, same preload and session, the same
@@ -223,7 +223,8 @@
   default, forgotten at restart) that turns on dsh's own goal loop — the model sets a goal, dsh starts round after round
   until the model marks it complete — as ONE reply (`◎ Round n of 10`), ≤ 10 rounds (`GOAL_ROUNDS`), maxTokens 16384,
   lowered on small windows so dsh can still compact (`studio.ts` `agentMaxTokens`); a model `projects/models.mjs` has no
-  profile of asks for the farm's reply limit (`backend.replyTokens`, 32768 by default; branch `presets`, 2026-10-27:
+  profile of asks for the farm's reply limit (`backend.replyTokens`, the farm's `proxy.maxReplyTokens`, 32768 by
+  default; 8192 from a farm that says none, `models.mjs` `UNKNOWN`; branch `presets`, 2026-10-27:
   every model is called `assistant`, so a heavy thinker like Flint was cut at 8192), shrunk the same way on a small window;
   Qwen3.6, the farm's default, asks 24,576 a step (2026-12-09, since v0.2.28: a 32 KB page written anew in one step
   took about 16k, and at 8192 it stopped at max-tokens, the owner's report; 24,576 keeps dsh's compaction at 36.9k on a

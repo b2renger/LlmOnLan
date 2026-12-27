@@ -614,7 +614,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
 
 **Pictures whatever the model** (the owner, 2026-12-18 18:29: *"We should definitely have vision whatever the model, the
 farm etc. People expect it."*, then 18:45 *"1, yes remove the blind models"*; DECISIONS). **Built 2026-12-18 by day,
-for the next Farm app** (DEVLOG 2026-12-18 18:51): Nemotron 3.5 Lightning and Flint out of vLLM's list, a saved list drops any
+released in farm-v0.0.68** (`573b3446`, `8627c6f1`; DEVLOG 2026-12-18 18:51): Nemotron 3.5 Lightning and Flint out of vLLM's list, a saved list drops any
 entry marked blind, the capacity page recommends no blind model for any use; farm 338/338. Every running farm sees
 (checked 18:31). **Left:** an external server set by hand (`external.vision` defaults to false): the plan is written,
 [EXTERNAL_PICTURES_PLAN](EXTERNAL_PICTURES_PLAN.md) (the farm asks the server once, with a picture of its own), and
@@ -677,7 +677,7 @@ on v0.40.21 (approved the same day). **M**. Farm.
   `~/lol-vllm` (*1. Now* item 1). **XS**, a night's download. Farm. **Started night n° 28 (02:03)** into
   `~/lol-models-scratch/qwen4-35b-a3b-fp8`, each file checked against the Hub's sha256.
 - **The gate's 401 is kept** on every route sent without the farm's password but liveness and preflight (night n° 27);
-  it ships with the next Farm app release. No work left.
+  released in farm-v0.0.60 (`4ed31099`, 2026-12-05). No work left.
 
 **First after the release** (the owner, 2026-11-27 16:04, once farm-v0.0.56 and client v0.2.22 are out): **LOL Vibe
 sees a picture, then draws on the preview.**
