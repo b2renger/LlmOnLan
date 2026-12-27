@@ -190,6 +190,15 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
   - **After:** `lol down` from its folder, then the stand-in stopped. No farm, harness or stand-in process is left, no
     trial vLLM in WSL (`pgrep`), and no runtime file in `farm/`.
   - The card is back at 61,789 MiB. The live farm is unchanged (03:20).
+- **The last docs and one test (03:21–03:25):**
+  - Two explorers read shell/README, farm-app/README, HOME_ASSISTANT and CLASS_SHEETS' table. Fixed (`6a457ad0`): the
+    Access card's button is **Apply changes**, twice in CLASS_SHEETS, and Home Assistant's unconfirmed command reads
+    *Sent, not confirmed*. Their only other find, the Farm app's *~8.6 GB*, is in the held patch.
+  - **A grep of `shell/test`** for the December client names the docs give found two with no test. The sweep's range
+    has one now (`77a66e33`): with none saved, it is the computer's own subnet whole, so a /23 such as the office's
+    10.10.16.x and 10.10.17.x gives both thirds, and 192.168.1.1–254 when there is no IPv4 address. The other,
+    `RUN_PAUSE_MS`, is a bare constant that a test would only restate. The rest are tested under other names.
+  - `test:chat` passed 2,136 with 0 failed, and lint 0 violations. Both freeze lines are empty.
 
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
