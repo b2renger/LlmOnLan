@@ -244,7 +244,7 @@ checks this computer and says what is missing, in plain words:
   sees comes first, before anything about WSL, and so does a PC with no NVIDIA GPU at all. A card older than
   compute capability 12.0 (Blackwell) gets a warning: the list's NVFP4 checkpoints were measured on Blackwell only.
 
-**Install vLLM** (the vLLM section) runs `install.sh` into the vLLM folder (`vllm.root`, default `~/lol-vllm`; an
+**Install vLLM** (the vLLM section) runs `install.sh` into the vLLM folder (`vllm.root`, null by default: the first install found, else `~/lol-vllm`; an
 existing install in `~/lol-vllm` or `~/lol-spike` is used as it is): `uv` if missing (user-local, no sudo), a
 Python 3.12 environment of uv's own, vLLM 0.33.0 and its GPU libraries (about 8 GB, as the panel says), the CUDA compiler packages
 FlashInfer's kernel build needs, a GPU check, then the chosen model. About 45 minutes on a typical connection. It
@@ -644,8 +644,8 @@ about 95 minutes at 6 MB/s, and an interrupted download starts over. Presets wit
 yes and *"button to switch models"* of 2026-12-21). The Basalt section lists the models of the farm's Basalt library
 (`src/capacity/basalt.json` `models`): **Qwen4 35B-A3B** (the class model; 8-bit on a card of 80 GB and more, 4-bit on
 a Spark or a smaller card), **Mistral 5 Nano** (a preview; its licence asks a "Model as a Service" business for a
-separate licence) and **Muse Glimmer 1.5** (the coding model; shown since the owner's yes of 2026-12-21, with Meta's usage policy,
-*"not intended for individuals under the age of 18"*, in its *Watch* line: a farm for minors does not serve it). Each row says first what the model is for and how many people
+separate licence) and **Muse Glimmer 1.5** (the coding model; shown since the owner's yes of 2026-12-21, with
+*"Meta's usage policy: not for people under 18"* in its *Watch* line: a farm for minors does not serve it). Each row says first what the model is for and how many people
 it serves on this GPU, then what it is good for and what to watch, from the measurements.
 - **Download** fetches a model's pack beside the one Basalt serves, from Hugging Face at a pinned revision, checked
   whole by its sha256 (the download slot: the farm keeps serving).
@@ -821,7 +821,11 @@ instead ([vLLM, run by the farm](#vllm-run-by-the-farm)): the farm installs vLLM
 4 compile jobs itself, and needs no unit, flag or file. The same scripts run vLLM natively on Linux. On the DGX Spark (GB10, 128 GB of memory shared by the CPU and the
 GPU), the spike measured vLLM serving **8 people at once on Qwen3.6-35B-A3B, at 32k or 64k of context each, or 16
 on Nemotron 3.5 Lightning at 32k** ([RESULTS.md, DGX Spark](../docs/spike/RESULTS.md#dgx-spark-gb10)). That is a
-workshop table, not a class: llama.cpp served 2 there, and a PRO 6000 serves 48 at 64k. In this recipe the Spark runs
+workshop table, not a class: llama.cpp served 2 there, and a PRO 6000 serves 48 at 64k. Nemotron 3.5 Lightning reads
+no pictures, so it is no longer a candidate since 2026-12-18 (the owner's rule; the farm's own list leaves it out):
+its column below stays as a measurement. Since farm-v0.0.68 a Spark's farm can run **Basalt** instead, set up from the
+panel: 16 people at once, measured through spark-59f9's own farm on 2026-12-21 ([farm.md](../docs/context/farm.md)
+▸ *Set up from the panel*). In this recipe the Spark runs
 vLLM as a systemd service, so it comes back after a reboot, with a memory guard (the farm's own vLLM sets the same
 guard and compile jobs by itself). The service and the guard were checked on 2026-10-07 under systemd with a
 stand-in for vLLM, not yet on the Spark itself. Below, `<repo>` is your checkout of this repository.
