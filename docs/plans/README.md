@@ -74,8 +74,12 @@ file stays the whole list.
 00000000. **`lol init`'s closing hint names the wrong preinstall** (found 2026-12-27 by night n° 47's docs pass; help
    text corrected to the code: work approved in advance). `farm/src/commands/init.js:29-30` prints *"The default
    preinstall stages a ~8.6 GB Qwen3.8-27B: set "preinstall": [] … to skip it"*. The schema's default is `gemma4:12b`
-   (`config.js:741-743`, since farm-v0.0.12), as farm.md and GETTING_STARTED say. A two-line fix with its CLI test,
-   **after farm-v0.0.71** (`farm/` is frozen for the test build `0.0.70+n45`). **XS**. Farm.
+   (`config.js:741-743`, since farm-v0.0.12), as farm.md and GETTING_STARTED say. The Farm app's *deps* phase says
+   *staged model (~8.6 GB)* (`installer.ts:53`); gemma4:12b's manifest sums 8.02 GB, as its wizard page says. **The
+   patch is ready:** [2026-12-27-n47.lol-init-preinstall.patch](../reviews/2026-12-27-n47.lol-init-preinstall.patch)
+   (the hint takes `defaultConfig().preinstall`; the init test asserts it; in a scratch worktree the test failed on
+   `main`, 357 + 1 failed, and passed with the patch, 358/0). **Apply it after farm-v0.0.71** (`farm/` and
+   `farm-app/` are frozen for the test build `0.0.70+n45`). **XS**. Farm.
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night

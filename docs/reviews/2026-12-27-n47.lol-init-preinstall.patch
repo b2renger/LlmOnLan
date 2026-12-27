@@ -1,0 +1,59 @@
+diff --git a/farm/src/commands/init.js b/farm/src/commands/init.js
+index eb83195..4800095 100644
+--- a/farm/src/commands/init.js
++++ b/farm/src/commands/init.js
+@@ -4,7 +4,7 @@ const fs = require('fs');
+ const path = require('path');
+ const os = require('os');
+ const log = require('../log');
+-const { CONFIG_FILENAME, writeConfig } = require('../config');
++const { CONFIG_FILENAME, writeConfig, defaultConfig } = require('../config');
+ 
+ function run(args) {
+     const force = args.includes('--force') || args.includes('-f');
+@@ -26,8 +26,10 @@ function run(args) {
+     log.plain(`    2. Make sure Ollama is running on each host and LiteLLM is installed.`);
+     log.plain(`    3. ${log.paint.cyan('lol up')}  — pull models, generate+run the proxy, start the beacon.`);
+     log.plain('');
+-    log.plain(`  ${log.paint.grey('Context sizes itself per box ("auto"). The default preinstall stages a ~8.6 GB')}`);
+-    log.plain(`  ${log.paint.grey('Qwen3.8-27B: set "preinstall": [] before `lol install` to skip it.')}`);
++    // The schema's own default, so the hint follows it (it named Qwen3.8-27B long after the default became gemma4:12b).
++    const pre = defaultConfig().preinstall.map((m) => m.id).join(', ');
++    log.plain(`  ${log.paint.grey('Context sizes itself per box ("auto").')}`);
++    if (pre) log.plain(`  ${log.paint.grey(`The default preinstall stages ${pre} (pulled, never served): set "preinstall": [] before \`lol install\` to skip it.`)}`);
+     log.plain('');
+     return 0;
+ }
+diff --git a/farm/test/run.js b/farm/test/run.js
+index 4493ca2..de6b6b1 100644
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -50,10 +50,14 @@ test('lol init and lol install scaffold only what differs from the defaults: the
+     // A full default froze vllm.version 0.30.0 into CLI farms: never offered Update vLLM, Flint refused.
+     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-init-'));
+     const was = process.cwd();
+-    const quiet = console.log; console.log = () => {};
++    const quiet = console.log; const said = []; console.log = (m) => { said.push(String(m)); };
+     try {
+         process.chdir(dir);
+         assert.equal(require('../src/commands/init').run([]), 0);
++        // Its closing hint names the schema's own preinstall (it said Qwen3.8-27B while the default was gemma4:12b).
++        const hint = said.find((l) => l.includes('preinstall')) || '';
++        for (const m of defaultConfig().preinstall) assert.ok(hint.includes(m.id), `the hint names ${m.id}: ${hint}`);
++        assert.ok(!/Qwen3\.8/.test(hint), `no stale model in the hint: ${hint}`);
+         const raw = JSON.parse(fs.readFileSync(path.join(dir, 'lol.config.json'), 'utf8'));
+         assert.deepEqual(Object.keys(raw), ['name']);
+         const c = ConfigSchema.parse(raw);
+diff --git a/farm-app/src/main/installer.ts b/farm-app/src/main/installer.ts
+index a9cad9d..05d6aa4 100644
+--- a/farm-app/src/main/installer.ts
++++ b/farm-app/src/main/installer.ts
+@@ -50,7 +50,7 @@ const PHASE_LABELS: Record<SetupPhaseId, string> = {
+     runtime: 'Runtime — Python & Ollama',
+     farm: 'Farm code',
+     model: `AI model — ${MODEL_ID}`,
+-    deps: 'Services — proxy, search, OCR, document search + staged model (~8.6 GB)',
++    deps: 'Services — proxy, search, OCR, document search + staged model (gemma4:12b, ~8 GB)',
+     launch: 'Launch the farm',
+ };
+ const PHASE_ORDER: SetupPhaseId[] = ['runtime', 'farm', 'model', 'deps', 'launch'];

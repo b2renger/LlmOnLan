@@ -54,7 +54,7 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   downloaded, and a half-downloaded one is repaired before the start so it is too) · `HF_HUB_OFFLINE=1` when the
   models test as cached (every needed file in the snapshot `refs/main` names), else `HF_HUB_ETAG_TIMEOUT=2` —
   plus, per launch and outside `buildSidecarEnv` (so `repoint`'s env comparison never sees it), `HF_HUB_OFFLINE=1`
-  when MiniLM is not on disk, no proxy is set in the environment (`HTTPS_PROXY`/`HTTP_PROXY`/`ALL_PROXY`, either
+  when MiniLM is not whole on disk (missing or half there: `miniLmState()` not `cached`), no proxy is set in the environment (`HTTPS_PROXY`/`HTTP_PROXY`/`ALL_PROXY`, either
   case), and huggingface.co does not answer a 3 s HEAD sent through Electron's `net.fetch` (the system proxy);
   `HF_HUB_ETAG_TIMEOUT=2` stays set beside it. A data folder that indexes on the farm needs only whisper-base cached
   for `HF_HUB_OFFLINE=1`, and gets no MiniLM repair and no HEAD.
