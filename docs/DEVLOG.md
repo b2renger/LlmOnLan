@@ -134,7 +134,7 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
   - the coding agent is 111–134 MB (*about 120 MB*).
   - `RAG_TOP_K` is 8 (`configBridge.ts:367`), as GETTING_STARTED's *8 most relevant passages* says.
 - **The plan files and status.md** (`06134881`, `ed8f60f9`, `338cc6fa`, 02:39–02:41):
-  - Sixteen plan files' *not released* or *unreleased* notes now name their release, each by its commit's first tag.
+  - Fifteen plan files' sixteen *not released* or *unreleased* notes now name their release, each by its commit's first tag.
   - In status.md, four lines inside blocks headed by a release still said *not released* or *the next Farm app*.
   - BASALT_ENGINE_PLAN's *"status.md (not released yet)"* is a step's own text of 12-16, so it is left.
 - **LOLCHAT_COMPUTER_TUTORIAL by an explorer:** no mismatch. Its one find, *No farm, or the farm too busy?*, is the
