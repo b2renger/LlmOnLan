@@ -82,8 +82,8 @@ file stays the whole list.
    switch, on whenever the farm offers ComfyQ). Open WebUI's own *Image* switch and `generate_image` post the picture to
    an OpenAI-style `/images/edits` on the client's loopback listener, which books ComfyQ through the farm's relay.
    Step 0 (the spike) passed. **Built 2026-12-23 (`c3eac303`); done: a real FLUX.3 Klein edit came back through the
-   installed test build `0.2.30+d1223e`'s Open WebUI page (14:57–15:00)**. Left: the owner's run with a photo
-   (HUMAN_TESTS T16), and a release. **M**. Client.
+   installed test build `0.2.30+d1223e`'s Open WebUI page (14:57–15:00)**. **Released in v0.2.31** (2026-12-23).
+   Left: the owner's run with a photo (HUMAN_TESTS T16). **M**. Client.
 00000. **The owner's answers and asks of 2026-12-21, 11:19** ([DECISIONS](../sessions/DECISIONS.md)). In this order:
    - **Night n° 42: the four patches on `main` and both builds made again** (the owner: the tags wait one night),
      as item 0000 says; the owner tests once, then says go.
@@ -100,8 +100,9 @@ file stays the whole list.
      `ensureSidecar`: a client takes its Open WebUI bundle from its own version's release, else the latest, so a test
      build runs the 0.14.0 a laptop has). **Windows:** possible by hand, the 0.14.3 folder built on this computer put in
      the laptop's `<userData>\sidecar` (as the release check does), one way for that laptop's chats. **The Mac:** not
-     before a tag: CI builds its bundle only on a `v*` tag (`release.yml` has no other trigger). So the Mac meets
-     0.14.3 with the next client release (*Check for chat-engine update*): the owner's question of 2026-12-22.
+     before a tag: CI builds its bundle only on a `v*` tag (`release.yml` has no other trigger). **v0.2.31
+     (2026-12-23) carries 0.14.3 for every platform**, so the Mac meets it with *Check for chat-engine update*, then a
+     one-minute test (DECISIONS 2026-12-22, the owner's (A)).
    - **The tests' report in HTML, with the capacity plan and the four presets' recommendations** (the owner's ask):
      **written 2026-12-21**, [the report](../reports/2026-12-21-tests-and-capacity.html).
    - **The farm's own pages brought up to it** ([CAPACITY_BASALT_PLAN](CAPACITY_BASALT_PLAN.md), the same ask): step
@@ -124,7 +125,8 @@ file stays the whole list.
    builds 0.2.30+n41 and 0.0.67+n41 (commit `8525a001`): M2, M1, M3's step 1, L6 and the release check's `--keep`.**
    **Since:** M5, L5 and L10 on `main` (2026-12-21 16:37), M3's step 2 passed (night n° 43), H1 released in
    farm-v0.0.68 (2026-12-22). **All of it is now on `main`:** M5's llama.cpp remainder (night n° 44, 2026-12-23), L9
-   (n° 45, 2026-12-24) and L8 (n° 46, 2026-12-25). Left: the releases that carry them, and the farm's stop of
+   (n° 45, 2026-12-24) and L8 (n° 46, 2026-12-25). M5's remainder is released in farm-v0.0.69 (`0544f099`); L9
+   and L8 wait for the next client release. Left: that release, and the farm's stop of
    2026-12-21 to reproduce (last item). As filed:
    - **H1, the farm: one request that needs no password ends the farm's process** (nothing catches what a request
      handler throws; every release through farm-v0.0.67). **Fixed:** both servers
@@ -174,7 +176,7 @@ file stays the whole list.
      every engine, with its test; in the farm release after farm-v0.0.68). **S**. Farm. **Built on `main` 2026-12-23**
      (night n° 44): the seat gate reads a generation's body before its seat and refuses a picture, a sound, a video or a
      file named by an address (`seats.js` `remoteMedia`; the farm's suite 358 on both Nodes, its test failing on the
-     code before); left: the farm release that carries it.
+     code before); **released in farm-v0.0.69** (`0544f099`).
    - **L5, the client stops guessing by a name's first letters:** today a fine-tune named `Qwen4-…-Uncensored` is
      *good at editing code* for the client and unproven for the farm, another size of Qwen4 would get the 35B's
      label, and `hf.co/unsloth/Qwen4-…` gets none. Not simply the farm's word carried over: the two lists do not mean
@@ -529,7 +531,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   (2026-12-07, night n° 29): Creative coding's sketch failed in 7 of 43 first runs on Qwen3.6 (a 30-run baseline: 4),
   mostly names never declared (the instruction already asks for it), also a wrong call and a syntax error;
   gemma4:12b ran 30 of 30. **Approved 2026-12-07: the error sent back to the model once** (option 1). **Built the
-  same day, not released yet:** 89 of 90 sketches ran with it (84 of 90 before), median 4 s both. The Computer.
+  same day, released in v0.2.27:** 89 of 90 sketches ran with it (84 of 90 before), median 4 s both. The Computer.
 - **Review n° 30's open findings** ([SESSION_REVIEW_2026-12-08](../reviews/SESSION_REVIEW_2026-12-08.md); approved in
   advance as a review's findings, each with its test):
   - **M2, a looping sketch under the sketch retry** (unreleased, v0.2.27): the first draw stalls (no line, so no second
@@ -547,7 +549,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
     process still going) and the sandbox went `disabled`; the next boot, moments later, worked. The first boot after a
     stall is now tried once more (250 ms later) inside the same `booting` promise, so a draw waiting on it runs; a boot
     that fails with no stall before it is not retried. Nothing about the frame, its CSP or its sandbox attribute changed.
-    Unit tests (fail without the retry) and the same `k8` scenario.
+    Unit tests (fail without the retry) and the same `k8` scenario. **Both released in v0.2.28** (`bc98560b`).
   - **M3, the SearXNG hook fails open:** without it (a lost `PYTHONPATH`, a runtime with a `._pth`, another
     `sitecustomize` first) SearXNG writes its caches to disk again and nothing says so. Proposed: after `/healthz`, an
     `sxng_cache_*` file in `farm/.searxng/tmp` (one appears at start without the hook) stops web search with a line in
@@ -578,7 +580,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   small hidden window that reaches nothing outside the project; its errors show under the reply with a **Try to fix
   the errors** button; a page loading code from the internet says it was not checked. One collector shared with the
   bench's draws check. **M**. LOL Vibe. **Built by day 2026-12-08** (steps 1–4): kept by its rule, 4 of 4 shader pages
-  with errors ran clean after one click, 2 of 4 then showed what was asked (RESULTS); not released yet.
+  with errors ran clean after one click, 2 of 4 then showed what was asked (RESULTS); released in v0.2.28.
 - **[DROP_TO_MESSAGE_PLAN](DROP_TO_MESSAGE_PLAN.md): a picture dropped or pasted in LOL Vibe goes with the message;
   Shift + drop adds it to the project** (approved by the owner 2026-12-08 16:59, "1 yes 2 message only, build it", with
   two buttons, **Add to message** and **Add to project's code**, and a notice naming the model behind `assistant` when
@@ -586,17 +588,17 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   first, a probe: Shift from Explorer never moves the file; a project chat stays within vLLM's 4 pictures a request.
   It changes the project chat's plain drop (today it saves to `refs/`), and adds two `privacy.md` lines. **M**. LOL
   Vibe. **Built by day 2026-12-08** (steps 0–3: no file moved in the probe; the agent describes a dropped picture on
-  Qwen3.6; `test:chat` 2066, k24/k33/k34 pass); not released yet; HUMAN_TESTS T3.
+  Qwen3.6; `test:chat` 2066, k24/k33/k34 pass); released in v0.2.28; HUMAN_TESTS T3.
 - **[PREVIEW_SIZES_PLAN](PREVIEW_SIZES_PLAN.md): LOL Vibe's Preview at a phone's, a tablet's or a projector's size**
   (approved by the owner 2026-12-09 10:50, the six sizes; the owner's ask: "change the screen size … like the inspector in chrome or firefox"). A size menu in the
   Preview's bar (Fit, Phone, Tablet, Laptop, Projector, Desktop, Custom, rotate); the frame at that size in CSS pixels,
   scaled to fit; Annotate's sentence names the size. Pixel density and touch stay the browser's device mode (Open in
   browser). **S**. LOL Vibe. **Built by day 2026-12-09** (`k36`: the page sees 390 × 844 and its narrow media query, rotated,
-  Custom, Fit back); not released yet.
+  Custom, Fit back); released in v0.2.28.
 - **[SKILL_SWITCH_PLAN](SKILL_SWITCH_PLAN.md): a switch per skill in LOL Vibe's Project panel** (approved by the owner
   2026-12-09 11:09). Off moves the skill's folder to `DATA_DIR/skills.off` (dsh has no per-skill option; it watches
   the folder), the bundled-skill copier skips it there, the panel lists each skill with its description and a switch.
-  Step 0 probes whether a running agent follows the move. **S**. LOL Vibe. **Built by day 2026-12-09** (`k37`); not released yet.
+  Step 0 probes whether a running agent follows the move. **S**. LOL Vibe. **Built by day 2026-12-09** (`k37`); released in v0.2.28.
 
 - **[VIBE_REDESIGN_PLAN](VIBE_REDESIGN_PLAN.md): the model's name, a live "it is working" line, and a calmer LOL Vibe**
   (approved by the owner 2026-12-09 15:00, all four parts; their points 1, 3 and 4 of 14:37; picture: [mockups/VIBE_REDESIGN_MOCKUP.html](mockups/VIBE_REDESIGN_MOCKUP.html)).
@@ -606,7 +608,7 @@ tested otherwise (HUMAN_TESTS J20, J21, A30, A31).
   dot on a working chat in the list, Send turning into Stop. C: the composer as one card, a one-line project header
   with menus, the Preview's tools as icons. **L** in four steps (A **S**, B **M**, C1+C2 **M**, C3 **M**). LOL Vibe,
   plus the Farm app for A's Open WebUI half. **Built by day 2026-12-09** (`k38`, `k39`, the harness restated for the
-  card); not released.
+  card); released in v0.2.28 (A's Open WebUI half, the model's name in its menu, in farm-v0.0.63).
 
 ## 2. Next — the most value for the office
 
