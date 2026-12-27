@@ -72,6 +72,33 @@ Preview's sizes and `--max-running`, both fixed). Three were not:
 - `generate_image` is Open WebUI's own tool name;
 - `d1222rel/owui-comfyq.js` is named as a scratch script.
 
+**After the advisor's second read (02:14), the passes it asked for:**
+- **client.md's Generate paragraph:** one *not released yet* mark sat after clauses that v0.2.31 lacks. Its
+  `comfyq.mjs` at the tag has the hour's limit (`3600e3`) and none of `followEnded`, `pageOf`, `FAIL_MS` or
+  `waitingAhead`. The paragraph now says what v0.2.31 does, then one *not released yet* sentence (`050e3c50`). The two
+  unreleased fixes it never described are added: the export of a Generate reply (`80ded49d`) and Twinmotion's
+  *a picture of its view* line (`849bbb75`).
+- **The teacher guides** (`fc02e068`, `c973f2e8`):
+  - CLASS_SHEETS described vLLM with Qwen3.6. The live farm's `/lol/self` says Basalt with *Qwen4-35B-A3B-MXFP8 ·
+    Basalt*, 48 seats and 524,288 tokens. A dated paragraph adds the 12-23 class measure, and the students' sheet's
+    example model is the farm's own.
+  - The PDF placeholder reads 200 on that farm (`OCR_MAX_PAGES`; its reader is on and healthy).
+  - LOLVIBE_IDE_GUIDE: four skills said *"In the next client after v0.2.28"*. Each skill folder's first commit is in
+    v0.2.29. Qwen4's label said *not released yet*: its row is in v0.2.31's `models.mjs`.
+  - Checked and left: LOLCHAT_COMPUTER_TUTORIAL's two marks, BEFORE_TUESDAY (a dated record), HOME_ASSISTANT and
+    docs/README (no marks).
+- **The plans** (`e2993c43`, `3c7645c8`, `125b3285`): 29 notes (11, 16 and 2) said *not released* or *unreleased* for work in a tag
+  since. For these tags, `git rev-list --before=<tag date> main ^<tag>` is empty, so a build's date gives its first
+  tag. Where the identifier is new enough, it was checked with `git log -S` as well.
+- **Three more explorers** over the ranges no one had read: client.md 1–40 and 130–370, farm.md 1–185, 300–455 and
+  480–end, and computer.md and discovery.md whole. Their checked finds:
+  - the Page panel's pause is 450 ms (`RUN_PAUSE_MS`), not ≈ 700;
+  - the reply limit falls back to 8192 from a farm that says none;
+  - `net/bus.mjs` is the one file that *opens* a WebSocket, not the one *allowed* one (lint rule 11 allows twelve);
+  - the sweep's range falls back to 192.168.1.x on a computer with no IPv4 address (`125b3285`, `dea5b8c3`).
+- **The panel's ComfyQ line** (*each one announces itself every 5 seconds*) holds against ComfyQ's own `beacon.js`
+  (`intervalSec || 5`, read in `E:\ComfyQ`, not changed).
+
 **Left:**
 - A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
 - `pyproject.toml`'s *nine pins*, which no file in the repository can confirm.
