@@ -291,21 +291,28 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   Tools**, under the message box). Then ask it to build or run a Computer graph, or to write a prompt for one of
   ComfyQ's image, video or audio workflows (it only writes the text: you paste it into ComfyQ;
   [how](LOLCHAT_COMPUTER_TUTORIAL.md#write-a-prompt-for-comfyq)). It works on this computer only.
-- **Generate, in LOL Vibe** (from the next client release, on a farm whose **ComfyQ** plugin is on): turn on the
+- **Generate, in LOL Vibe** (since v0.2.31, on a farm whose **ComfyQ** plugin is on): turn on the
   **Generate** pill under the message box, then write anything: LOL Vibe lists the pictures, videos and sounds the
   network's ComfyQ machines make now. A model's number gives its guide (how to write the prompt, what to give and in
   which order; from LOL Vibe, text and pictures); the next message books a real job on that machine. While Generate is
   on, messages go to ComfyQ, not to the chat's model. The job waits its turn in ComfyQ's queue, never ahead of anyone's: LOL Vibe says how many are
   ahead, then the result comes back into the chat. The prompt, the attached pictures and the name *LlmOnLan* go to
   that machine, which keeps them with the result ([privacy](context/privacy.md)).
-- **ComfyQ in Open WebUI** (from the next client release, on a farm whose **ComfyQ** plugin is on): turn on the
+- **ComfyQ in Open WebUI** (since v0.2.31, on a farm whose **ComfyQ** plugin is on): turn on the
   **ComfyQ** tool for a chat (**Integrations ▸ Tools**, under the message box; only that one: the *LlmOnLan Computer*
   tool's ComfyQ tools only write prompts). Ask what ComfyQ can make, then for one of its models with your scene: the
   model reads that model's guide, writes the prompt and, when you ask, books a real job, telling you its place in the
   queue. It then waits for the result, 4 minutes at a time, and asks again while the job waits or runs. A picture or a
   sound appears in the chat; a video comes as a link that opens in your browser from this computer (kept in the data
-  folder's `comfyq-results`). A picture you attach in Open WebUI is not sent to ComfyQ (Open WebUI gives a tool only
-  what the model writes): for a first frame, use LOL Vibe's **Generate**.
+  folder's `comfyq-results`). A picture you attach is not sent through this tool (Open WebUI gives a tool only what
+  the model writes). To change a picture you attach, use Open WebUI's own **Image** switch instead (below); for a
+  video's first frame, use LOL Vibe's **Generate**.
+- **A picture edited in Open WebUI** (since v0.2.31, on a farm whose **ComfyQ** plugin is on): the **+** beside the
+  message box ▸ switch on **Image** (it stays on for that chat), attach a picture and ask for the change (*"make the
+  sky a sunset, keep everything else"*). Open WebUI sends it to ComfyQ's picture-edit model through LlmOnLan, and the
+  edited picture comes back in the answer after its turn in ComfyQ's queue. Without a picture, the same switch makes a
+  new one from your words. The picture and your request go through the farm, which keeps nothing, to the ComfyQ
+  machine that edits it ([privacy](context/privacy.md)).
 - **Home Assistant** — Preferences (⚙) ▸ **Home Assistant**: type the address, paste a long-lived token, then
   **Link**. With the **LlmOnLan Computer** tool on, a chat can then read your home. Commands are a dry run until
   you click **Allow commands…**, which lists the devices and lasts until the app closes. **Leave web search off in

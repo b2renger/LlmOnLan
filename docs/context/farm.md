@@ -192,7 +192,7 @@
       `loaded` (`--health-loading 503`; the gate answers *starting* meanwhile), and stops it at a switch and at
       `lol down` (`basaltPid`, through `ownRuntime` with its root).
     - Always: `127.0.0.1`, a key from a file (`farm/.basalt.key`, made at each start, removed at stop, never on the
-      command line), `--totals-file none`, `--max-running` = `external.parallel` (Basalt's own default is 1), never
+      command line), `--totals-file none`, `--max-running` = `external.parallel`, kept to 1–64 (`basalt.js`; Basalt's own default is 1), never
       `--debug` or a conversation-cache folder (privacy.md).
     - Always `--image-remote-only` (since farm-v0.0.65, 2026-12-17): LiteLLM forwards every laptop's request from this
       computer, and Basalt lets this computer's requests name any file or web address as a picture or a document;
