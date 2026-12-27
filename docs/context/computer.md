@@ -14,7 +14,8 @@
   through `io.ts`), **Receive**
   (a board's lines over USB serial — Web Serial in the page, the port picked by a person through main's
   `select-serial-port`, `src/main/serial.ts` + `net/serial.mjs` — or a topic of the farm's message bus through
-  its WebSocket hub, `net/bus.mjs`, the one file allowed a WebSocket), **Home** (2026-10-09, `graph/parts/home.mjs`: the
+  its WebSocket hub, `net/bus.mjs`, the one file that opens a WebSocket; lint rule 11 lets twelve network doors use
+  one, `chat-lint.js`), **Home** (2026-10-09, `graph/parts/home.mjs`: the
   Home Assistant devices a PERSON ticked with Choose… — states, a weather's forecast, a calendar's next 24 h, up to 168 h
   of history thinned to 240 points, ≤ 720 device-hours a read, one history read per 5 s, ≤ 8 MB, never for person/
   device_tracker/zone — read by main's `homeAssistant.ts` `read`; no coordinate or place; ONLY with no home linked it

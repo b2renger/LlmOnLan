@@ -41,4 +41,6 @@ mDNS because ComfyQ proved multicast alone is flaky across consumer APs, and thi
   trusts (`knownFarms`: the first it used, or one a person clicked or typed a password for) comes before any stranger.
   `LOL_ENDPOINT` pins an endpoint (dev); `LOL_FED_GROUP/PORT/HTTP_PORT` override the group and ports.
 - **Fallbacks (mirror ComfyQ's controls):** manual add‑by‑address and the subnet sweep ("search range") —
-  unicast crosses subnets that block broadcast. There is no baked-in address.
+  unicast crosses subnets that block broadcast. There is no baked-in farm address; the sweep's range starts from this
+  computer's own subnet, and from 192.168.1.1–254 only when it has no IPv4 address of its own (`discovery.ts`
+  `defaultRange`).
