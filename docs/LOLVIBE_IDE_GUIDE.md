@@ -32,8 +32,9 @@ has no line for it, so a project on it reads *Nobody has tried …* and gets the
 step on a 64k seat); since v0.2.31 the client calls it *good at editing code*, with 32,768 a step. It thinks
 long before writing a whole page: a 32 KB page rewritten in one go took 3 to 8 minutes there, and 1 poster of 3 stopped
 at *max-tokens* (2026-12-15).
-A project chat starts on a model the client calls *good at editing code* when the farm serves one: Gemma 4 26B, or
-**qwen3.8** or **nemotron** (each passed a single edit test, 3 of 3, 2026-09-28). How the chosen model did on code edits
+A project chat starts on a model the client calls *good at editing code* when the farm serves one, the first in the
+farm's list: Gemma 4 26B, **Qwen4** 35B-A3B (since v0.2.31), or **qwen3.8** or **nemotron** (each passed a single
+edit test, 3 of 3, 2026-09-28). How the chosen model did on code edits
 is the last line of the model chip's menu (click the model's name at the top right of the chat; *since v0.2.28*): Gemma
 4 26B *is good at editing code*; Qwen3.6 was *tried on code: 3 of 5 tasks on 15 November (10–11 of 15 before). Ask for
 one change at a time.* A model nobody measured reads *Nobody has tried … on code edits yet*: Flint among them (13 of 15

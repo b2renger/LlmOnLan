@@ -550,7 +550,7 @@ default, which froze them, an old `vllm.version` among them):
                 "parallel": 1, "kvUnified": true,// one KV pool shared by the slots; false = hard split
                 "kvCacheType": "q4_0", "mtp": false, "cacheRam": "auto" },   // mtp needs UD-Q2_K_XL+
   "vllm": { "enabled": false, "root": null,      // OPT-IN from the panel: vLLM run by the farm (in WSL2 on Windows)
-            "port": 8100, "alias": "assistant", "model": "qwen3.6-35b-a3b",   // a list id (seven built in: farm/README.md)
+            "port": 8100, "alias": "assistant", "model": "qwen3.6-35b-a3b",   // a list id (five built in: config.js VLLM_LIBRARY)
             "contextLength": 131072, "parallel": "auto", "kvCacheGib": "auto" },   // 128k each by default (2026-11-21)
   "external": { "enabled": false, "alias": "assistant", "baseUrl": "http://127.0.0.1:8000/v1",
                 "contextLength": 32768, "parallel": 4 },   // a server the farm does not run; DECLARED values

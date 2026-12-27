@@ -70,7 +70,7 @@ there too, so the farm starts again when someone logs in after the computer rest
 
 Then jump to **[§4](#4-a-room-full-of-people-capacity--multiple-gpu-boxes)** if a group will use it —
 the default (gemma4 on Ollama) serves **two people at a time** per box, and that number is a control
-in the panel (the Ollama section ▸ **People served at once**).
+in the panel (the Ollama section ▸ **People served at once, per box**).
 
 ### Route B — the `lol` CLI
 
@@ -275,7 +275,7 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   what the model can read at once this chat fills (click it for the details). On a full farm the reply waits
   for a seat (**Try now** / **Cancel**) instead of failing.
   Keys: **Esc** stops a reply (or cancels a seat wait), **↑** in an empty box edits your last
-  message (**Ctrl+Enter** saves the edit), **Alt+← / Alt+→** walk the last reply's versions,
+  message (**Ctrl+Enter**, or **Save & send**, sends it again), **Alt+← / Alt+→** walk the last reply's versions,
   **Ctrl+Shift+O** (⌘⇧O) starts a new chat. **LOL Vibe › Settings** holds Storage (space used, **Export
   all chats**, **Import chats…** — `.json` / `.lolchat.json`, new ids, up to 512 MB), the send‑cost gate
   (**Ask before sending more than N tokens**), **Tell me when a long reply is done**, and About; each
@@ -369,7 +369,7 @@ admin panel; clients that never made an explicit choice then enable it automatic
 > **The quickest way: a preset.** The **Presets** card at the top of the panel sets the farm up for a session in
 > one go: **Balanced** (the farm as it ships), or **Documents**, **LOL Vibe** or **Computer**, each picked for this
 > box from measurements, for the most people. **Review…** says why, what would change, what restarts and what must
-> be downloaded first, and changes nothing. **Apply** does it as one job, once any download is done. Anything stays
+> be downloaded first, and changes nothing. **Apply** (it reads *Apply Balanced*, *Apply Documents*, …) does it as one job, once any download is done. Anything stays
 > yours to change by hand afterwards. Details: [farm/README.md ▸ Presets](../farm/README.md#presets).
 >
 > By hand: out of the box the farm (gemma4 on Ollama) answers **two requests at a time**; raise it in the panel
@@ -560,7 +560,7 @@ engine**; while llama.cpp or vLLM is the engine its line reads *standby*. **Dele
 
 - **Farm app?** It is private until the operator turns on Settings ▸ **Share compute with the network**.
 - **Same Wi-Fi/LAN?** Discovery is automatic. Give it a few seconds after the farm starts.
-- **Managed / school Wi-Fi** often blocks broadcast. The client also **sweeps the subnet** for the farm, and you can **add it by address**: click the connection pill ▸ **Servers on your network** and add the farm's `<box-ip>` there, or use Preferences (⚙) ▸ **Connection** ▸ **Add by address**. (To check the laptop can reach it, open `http://<box-ip>:41997/lol/self` in a browser: a page of text about the farm means it answers.)
+- **Managed / school Wi-Fi** often blocks broadcast. The client also **sweeps the subnet** for the farm, and you can **add it by address**: click the connection pill ▸ **Servers on your network** and add the farm's `<box-ip>` there, or use Preferences (⚙) ▸ **Connection**: type it in the *Add by address* field, then **Add**. (To check the laptop can reach it, open `http://<box-ip>:41997/lol/self` in a browser: a page of text about the farm means it answers.)
 - **Different subnets** only work if the network routes between them — otherwise put the boxes and clients on one LAN — or set Preferences (⚙) ▸ Connection ▸ **Search range** to cover the farm's subnet (unicast crosses subnets that block broadcast).
 
 ---

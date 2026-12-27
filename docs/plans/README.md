@@ -71,6 +71,11 @@ file stays the whole list.
 
 ## 1. Now
 
+00000000. **`lol init`'s closing hint names the wrong preinstall** (found 2026-12-27 by night n° 47's docs pass; help
+   text corrected to the code: work approved in advance). `farm/src/commands/init.js:29-30` prints *"The default
+   preinstall stages a ~8.6 GB Qwen3.8-27B: set "preinstall": [] … to skip it"*. The schema's default is `gemma4:12b`
+   (`config.js:741-743`, since farm-v0.0.12), as farm.md and GETTING_STARTED say. A two-line fix with its CLI test,
+   **after farm-v0.0.71** (`farm/` is frozen for the test build `0.0.70+n45`). **XS**. Farm.
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night
