@@ -20,7 +20,8 @@
 > `RAG_EMBEDDING_ENGINE` empty" (true until the farm's document search, 2026-10-08: see its note) and §5's
 > PyInstaller packaging (never built: a standalone CPython, downloaded on first run). Also out of date, checked against
 > the code on 2026-12-04: §1's table (its pin is 0.10.1's; and there is no `python -m open_webui`, so
-> `sidecar/launcher.py` drives Open WebUI's Typer app), `WEBUI_AUTH` (always `false`, not optional), and §5's ports and
+> `sidecar/launcher.py` drives Open WebUI's Typer app), `WEBUI_AUTH` (always `false`, not optional), §6's Electron row (added
+> 2026-12-27: ^42 then; both apps run Electron 45 since v0.2.21 and farm-v0.0.56, 45.7.0 since v0.2.28 and farm-v0.0.63), and §5's ports and
 > spawn (LiteLLM runs on the farm, never beside the client; Open WebUI takes a port drawn at random once per install and kept, 20000–31999, since
 > 2026-12-21 (8080 before; review M4), else a port the system gives, `sidecar.ts` `owuiPortOf` and `findFreePort`; the sidecar is downloaded into `<userData>/sidecar`, not shipped in the installer).
 
@@ -146,7 +147,7 @@ new pin's source and on one box:
 > (harmless: the Computer's and Blender's tool servers come from `TOOL_SERVER_CONNECTIONS`, both reach a chat); a
 > 0.13.3 folder upgrades with every chat, branch and file kept (15 migrations, among them *chat messages only in
 > `chat_message` rows*); `owui_doc_check.sh` PASS. **One way:** 0.13.3 exits at once on a folder 0.14.0 migrated
-> (*"Can't locate revision"*), so `offerBundle` now offers only a newer Open WebUI (2026-12-10); the client's copy
+> (*"Can't locate revision"*), so `offerBundle` now offers only a newer Open WebUI, or the same one rebuilt with a higher `BUNDLE_REV`, never an older one (2026-12-10); the client's copy
 > `webui.db.before-owui-0.14.0` still holds the old database. New dependencies with native code (`av` 14.0.1,
 > `pydantic-monty-runtime` and `-client` 1.6.0) have cp312 wheels for the five platforms CI builds (PyPI, read
 > 2026-12-10); onnxruntime is still pinned `==1.26.0`, so the Intel mac rewrite still finds it.
