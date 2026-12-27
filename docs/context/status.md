@@ -140,7 +140,7 @@ with its ceiling on what it reads at once; Basalt's cache share and reading spee
   farm-v0.0.68** (2026-12-22 09:51, after the owner's T14 part D; below); every other inherited
   name is closed by the keep-list (SIDECAR_ENV_PLAN, built, and its release check with a hostile environment passed);
   Open WebUI answering under another site's `Host` is the owner's call; the three tested patches below are on `main`
-  since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`), and llama.cpp fetching a public web picture is closed on
+  since 2026-12-21 16:37 (`docs/reviews/2026-12-21-n41.*.patch`; `f4b8cfb3`, released in farm-v0.0.68 and v0.2.31), and llama.cpp fetching a public web picture is closed on
   `main` by the seat gate, for every engine (2026-12-23; released in farm-v0.0.69). The three: vLLM
   fetching a web address a request names, LOL Vibe's labels by a name's first letters, and the Farm app emptying
   `farm.log` when a farm that ran long is started again (it took the record of the farm's stop of 2026-12-21
@@ -228,8 +228,8 @@ address a request names (M5); `farm.log` kept as `farm.log.1` (L10). Checked: th
 Electron's Node, the Farm app 16 + 3, the packed farm's files equal `main`'s by `diff`, no config, venv or runtime
 file; the client's release check (the test build 0.2.30+d1222) with those files as the second farm passed; the
 request that ended released farms answered there. The owner's own test was the test build `0.0.67+n42` (T14 part D),
-which lacked only the address field. **The client side of Generate is not released**: v0.2.30 has none of it (field
-note 2026-12-22); the test build 0.2.30+d1222 has it (HUMAN_TESTS T13 part C).
+which lacked only the address field. **The client side of Generate came with v0.2.31** (2026-12-23; `d65b00fc`,
+`6a2e1368`): v0.2.30 has none of it (field note 2026-12-22); the test build 0.2.30+d1222 had it (HUMAN_TESTS T13 part C).
 
 **Farm app farm-v0.0.67** (built night n° 38, released 2026-12-18 by day; DEVLOG of that date):
 - **llama.cpp b12774 → b13368** (v1.2.0; plans item 8, the owner's *"we should update llamacpp then"*): it serves
@@ -300,7 +300,7 @@ tests on the release.
   - In farm-v0.0.64 (the owner: *"In farm-v0.0.64"*). A farm serves it only once a session or a developer writes its
     `external.basalt` block (phase 2 puts that in the panel); T14 step 4.
 - The review of session n° 35 ([SESSION_REVIEW_2026-12-16](../reviews/SESSION_REVIEW_2026-12-16.md)) found no high
-  finding in these farm items; its M2, a community fine-tune counted as proven, is built on `main` (PROVEN_NAMES_PLAN, night n° 38, unreleased).
+  finding in these farm items; its M2, a community fine-tune counted as proven, is built (PROVEN_NAMES_PLAN, night n° 38, `67e63119`, released in farm-v0.0.67).
 
 **Client v0.2.28 and Farm app farm-v0.0.63** (2026-12-10, by day, on the owner's go of 09:33; built, checked and cut by
 the session, `npm run release:patch` in each, tags at 10:22 and 10:23, no local-only tag rode along). Before the tags,
@@ -347,8 +347,8 @@ lookup About's click makes), the sidecar manifest `{"owuiVersion":"0.14.0","bund
   *Checking the page*, *Waiting for a seat*, and a dot on a working chat in the list (`k39`); the composer as one card
   (**+**, Plan first, Keep going until done, the meter as a ring, round Send and Stop), the Project panel in one line
   with **⋯** and **Files ▾** (`k40`, and the harness restated for the card). HUMAN_TESTS T11. **The Farm app's half:**
-  the seat gate adds `name` to `/v1/models`, so Open WebUI's own picker names the model; it reaches people with the
-  next Farm app (farm test *the model list names each model*; a scratch farm checked).
+  the seat gate adds `name` to `/v1/models`, so Open WebUI's own picker names the model; in farm-v0.0.63 (`f12b268e`; farm test *the model list names each
+  model*; a scratch farm checked).
 - **A quit keeps the LOL Vibe reply on its way** (archive A5, a reproduced bug, 2026-12-10): a quit in a reply's first
   second kept nothing; now main asks the chat to save before it exits. The release check's A5 quit 0.3 s into a reply:
   0 kept before, all of it after (the save heard on the page's console; a first version never ran in the app: the
