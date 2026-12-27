@@ -9,6 +9,67 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-27 (02:00–) — Night n° 47: **the docs pass: every release mark in the context modules checked against the tags**
+
+**The thread.** No answer in the chat to n° 46's three questions: the defaults are in DECISIONS (`be4b03a1`): no client
+release, no farm tag, the Farm app's checksums not built. Nothing was said about closing the Farm app, so no
+HyperFlare run and no farm-stop reproduction (DECISIONS 2026-12-22 (2)). The objective is n° 46's *otherwise*: the docs
+pass (docs to the code, work approved in advance). The advisor, before it locked: start from the unreleased list
+(`git log v0.2.31..main -- shell .github` and `farm-v0.0.70..main -- farm farm-app`, code only), prove each mark with
+`git log -S` on the code and `git tag --contains` filtered by component, touch nothing in `shell/` (the test build
+`0.2.31+n46` must stay `main`), and sweep for dates as well as marks.
+
+**The method.** 55 marks found by grep in client, farm, computer, owui-contract and discovery, plus 57 dated lines
+with no release named. For each feature, the commit that brought it into the code (`git log --reverse -S<identifier>`,
+or `--grep=<plan>` when the identifier is older than the feature), then its first `v0.2.*` or `farm-v*` tag.
+
+**Found and fixed (each commit names its sha and tag):**
+- `da0f5a45`:
+  - client.md: Generate, Twinmotion and Unreal said *on `main`*. All three are in v0.2.31.
+  - client.md said Twinmotion and the Unreal Editor were *"not yet run"* against the real editors. Both ran on
+    2026-12-23 with the owner's editors (this file, 14:50–15:10).
+  - farm.md: the Spark's 16 seats is in farm-v0.0.68, and the prefix-cache count is in farm-v0.0.70.
+  - farm.md: the panel's setup said it downloads Basalt v0.8.0. `VERSION` is v0.10.0 since farm-v0.0.68.
+  - The n° 45 review's fixes that client.md names (L12, M2, M5, L1–L5, M1, L13, M3) are marked *not released
+    yet*. So is 12-21's L9.
+  - Three farm fixes that farm.md did not describe at all: *Update Basalt* offered only to an older Basalt,
+    the one-job refusal's words (L10), and the relay's job list every 2 s (L14).
+- `997f30fd`:
+  - owui-contract.md: the cookie sign-in said *on `main`, not released*. It is in v0.2.31.
+  - computer.md: the ComfyQ catalog of 349903d is marked *not released yet* (v0.2.31 ships the 54 workflows of
+    5d19e35).
+- `bf58c1d8`:
+  - farm.md: the seat gate's refusal of a picture named by an address said *after farm-v0.0.68*. It is in
+    farm-v0.0.69.
+  - release.md: the OWUI 0.14.3 pin said *for the next client release*. It is in v0.2.31.
+- `2e9d1675`:
+  - README's status line named v0.2.28 and farm-v0.0.63.
+  - GETTING_STARTED said ComfyQ would come with *the next client release*.
+  - GETTING_STARTED said *a picture you attach in Open WebUI is not sent to ComfyQ*. Since v0.2.31, Open WebUI's
+    *Image* switch sends it, and a short item now says how, in privacy.md's words.
+  - farm.md: `--max-running` is kept to 1–64.
+- `b37db01b`: client.md: the Preview's size menu has five screens, not six.
+
+**Checked and found true** (listed so the next pass does not redo them): client.md's marks from v0.2.22 to
+v0.2.31, farm.md's from farm-v0.0.50 to farm-v0.0.68, computer.md's three, discovery.md's two (v0.2.16),
+owui-contract's images, ComfyQ tool, sidecar env and port marks, release.md's Electron marks, privacy.md's and
+design.md's marks (read, not changed). The in-app text for December's features: LOL Vibe's ComfyQ strings (an hour =
+`3600e3`, a minute = `FAIL_MS`, 50 MB = `RESULT_MAX`), and Preferences' Twinmotion and Unreal hints against the
+12-23 run. The tutorial and lessons are unchanged since 12-10. No patch to `shell/` was needed.
+
+**The names and numbers** of the sections December touched were read by three Haiku explorers (client.md 40–130 and
+370–460, farm.md 185–300 and 455–480, owui-contract 90–215), and each mismatch was checked here. Two were real (the
+Preview's sizes and `--max-running`, both fixed). Three were not:
+- the coding agent's 8 tools hold, because `exit_plan_mode` is asserted absent;
+- `generate_image` is Open WebUI's own tool name;
+- `d1222rel/owui-comfyq.js` is named as a scratch script.
+
+**Left:**
+- A code comment, *"the six sizes of the plan, and Custom"* in `preview-sizes.mjs`, which is in `shell/` (frozen).
+- `pyproject.toml`'s *nine pins*, which no file in the repository can confirm.
+
+---
+
 ## 2026-12-25 (02:00–06:19) — Night n° 46: **the last review's L8 on `main`: each downloaded bundle compared with its release's sum before it is unpacked**
 
 - **The thread** (02:00): no answer to night n° 45's five questions; the defaults were taken and written in DECISIONS
