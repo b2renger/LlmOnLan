@@ -142,6 +142,28 @@ time (02:49–03:26), then by hand and with the harness where that was blurred:
     test could only restate the sentence, since Nemotron, which it dropped, is also profiled good at edits). `bcd76eb5`
     changed a comment.
 
+**The class rehearsal, set to answer n° 47's open question** (2 clients, 3 min, after `npm run build`, 03:44–04:05;
+each run with its own scratch Ollama on 11500, as n° 47's). n° 47's first run of each bundle was 13–17 s slower to
+be ready than its second, and it said *"a cold start … not proven"*. Tonight:
+- **Not a first compile:** both bundles n° 47 ran already held their compiled files (0.14.3's newest `.pyc` 12-24
+  03:10, 0.14.0's 12-19 02:48; 23,367 and 25,777 of them), and the clients run the bundle in place through a junction
+  (`test/rehearsal/run.js:307`), so a compile would have landed there.
+
+  | Run | Bundle (Open WebUI) | Before it | Ready (s) | First chat (s) | Report |
+  |---|---|---|---|---|---|
+  | 03:44 | `d1219` (0.14.0) | its 2.6 GB read twice (15 s, then 11.8 s) | 32.5, 17.8 | 22.0, 18.8 | `rehearsal-2026-12-280249-2c.json` |
+  | 03:49 | `rel0231` (0.14.3) | its files walked by `find` at 02:41 (metadata only), contents last read 25 h before | 30.7, 16.1 | 21.6, 17.6 | `…-280254-2c.json` |
+  | 03:55 | `ow0143` (0.14.3, built 12-20, untouched about a week) | nothing | **52.5, 36.0** | **40.9, 37.0** | `…-280259-2c.json` |
+  | 04:00 | the same `ow0143` | its run just before | 35.5, 34.5 | 21.6, 21.2 | `…-280304-2c.json` |
+
+  Every run: 0 farm moves, no *keeps exiting*, `sealHeard` empty, no chat error.
+- **What it shows:** a bundle whose files nothing has read for days is about 17 s slower to be ready and 19 s slower
+  to a first chat (the third run, n° 47's first runs to within a second), and the same bundle right after is not. A
+  bundle read or walked beforehand is not slow. So it is the first read of the bundle's 73,000 files after a long
+  while (the file cache, or the antivirus scanning each file at its first open: not told apart, both need no app),
+  not something in the client's start. The likely case is a laptop's first start after a reboot. **Not measured:**
+  a laptop, or a reboot here.
+
 **Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28); with tonight's last two
 tests, 2,138 passed, 0 failed, lint 0, and `test/unit.js` 42 passed (03:41–03:43). Not run on undone states:
 the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
