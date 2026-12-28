@@ -71,6 +71,19 @@ with `rmdir` before `git worktree remove`, which deletes through one):
   [2026-12-28-n48.farm-l10-test.patch](reviews/2026-12-28-n48.farm-l10-test.patch), applied after farm-v0.0.71 with
   n° 47's: the two apply to `main` one after the other, and the farm suite passes with both (358 passed, 4 skipped).
 
+**L8's other half, outside the check's scope (the advisor):** `3baccc4e` also changed `.github/workflows/release.yml`,
+the writer of the sums the client reads. The only change since v0.2.31 outside `shell/src`, `shell/renderer` and
+tests (`git log v0.2.31..main -- shell ':!shell/test' ':!*.md' .github`). Read side by side, they meet:
+- **The writer:** under `shell: bash` on every runner, `node -e "…console.log(h.digest('hex'))" "$f" > "$f.sha256"`
+  for each `owui-sidecar-*.tar.gz` and `dsh-runtime-*.tar.gz`, uploaded beside them: lowercase hex and `\n`, no BOM.
+- **The reader** (`releaseSum`): `GET <archive url>.sha256`, `trim()` (which also takes a BOM), `/^([0-9a-f]{64})(\s|$)/i`.
+- **The URL:** always `https://github.com/<repo>/releases/download/<tag>/<name>` (`releaseAssetUrl`, `latest` resolved
+  to its tag first), never the API's, so the sum asked is the same release's.
+- **Pinned:** the L8 test runs release.yml's own line on a real archive and feeds the reader what it wrote.
+- **Read on GitHub (headers only):** v0.2.31's `owui-sidecar-win32-x64.tar.gz` answers 302 and its `.sha256` 404, the
+  "no sum, install as before" path the test covers.
+- No mismatch.
+
 **Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28). Not run on undone states:
 the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
 patch ran on both). The freeze lines are unchanged: nothing under `shell/src`, `shell/renderer`, `farm/` or
