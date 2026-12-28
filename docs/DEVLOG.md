@@ -153,6 +153,28 @@ since this step the farm driver removes the files a base lacks and ends a suite 
   node, the scratch worktree's `test/run.js`, was stopped by PID after its result was in.
 - **v0.2.29 (1):** `2a3633fe` (three.js r187 for LOL Vibe's pages) caught by its own two `studio` tests, one of them
   *never copied through a link out of the project, nor by the LAN share*.
+- **farm-v0.0.68 (22, the Basalt release; 04:28–04:45):** each undone made the farm suite fail. Seventeen failed by
+  count, `1e67f960` among them (its suite finished, then hung; the 300 s limit ended it). Two could not load without the file
+  they made (`8360bf12` ComfyQ's `comfyq.js`, `c0366d1a` `capacity/basalt.json`, which the tests require). Three were
+  not valid code with later hunks dropped (`e4c7ef18`, `04339b57`, `b073d2e8`). The two of those that guard against
+  other people's input were undone by hand, one behaviour at a time:
+  - **`04339b57`** (ComfyQ step 3 hardened): a machine confirmed over TCP before a booking or a picture (*trust the
+    datagram* put back: the forged-datagram assertion fails, `upload` no longer says *did not confirm*); a result
+    served `nosniff` as an attachment (caught by *the farm's routes*).
+  - **`b073d2e8`, review n° 41's H1** (no request ends the farm): the ping's fields text or numbers only (caught,
+    *Cannot convert object to primitive value*); the panel's server catching its async handler (caught, the next
+    ping timed out); **the seat gate's own catch: not caught** (358/0 without it). H1's test throws from the seat
+    counter, which the gate reaches after reading the body, where an inner path answers. Nothing threw from the
+    gate's first, synchronous steps, which only that catch answers. **Closed, held:** a farm test whose gate reads a
+    password that throws: 500 `lol_internal`, then the next request served, and no uncaught exception (it counts
+    them, as H1's test counts rejections). It passes on HEAD on both Nodes (359 passed, 4 skipped) and fails with
+    the catch removed (*the caller is told, in place of a connection cut by a dead farm*).
+    `farm/test` ships in the Farm app, so it waits as
+    [2026-12-28-n48.farm-gate-500-test.patch](reviews/2026-12-28-n48.farm-gate-500-test.patch). The three held
+    patches (n° 47's, L10's, this) apply to `main` in that order, and the farm suite passes with all three (359, 4
+    skipped).
+  - Not undone by hand: `e4c7ef18` (ComfyQ step 2's `GET /lol/comfyq`, a feature whose tests need its module), and
+    whether each of the seventeen's failures was its own (read for the commits above, not for every one).
 
 **The class rehearsal, set to answer n° 47's open question** (2 clients, 3 min, after `npm run build`, 03:44–04:05;
 each run with its own scratch Ollama on 11500, as n° 47's). n° 47's first run of each bundle was 13–17 s slower to

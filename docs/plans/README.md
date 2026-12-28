@@ -84,7 +84,11 @@ file stays the whole list.
    **With it, a second held patch** (night n° 48's revert check, a test for behaviour that exists):
    [2026-12-28-n48.farm-l10-test.patch](../reviews/2026-12-28-n48.farm-l10-test.patch). The farm's test of L10's
    one-job refusal matched only words the old refusal also had; the tightened assertion passes on `main` on both
-   Nodes and fails with L10's farm half undone (DEVLOG 2026-12-28). Apply both, then the farm's suite on both Nodes.
+   Nodes and fails with L10's farm half undone (DEVLOG 2026-12-28). **And a third:**
+   [2026-12-28-n48.farm-gate-500-test.patch](../reviews/2026-12-28-n48.farm-gate-500-test.patch), review n° 41's H1
+   for the seat gate itself: its own catch was guarded by no test (the suite passed without it); the new test makes
+   the gate's first step throw and fails without that catch. Apply the three in this order (they apply together, and
+   the farm suite passes with all three, 359 passed), then the farm's suite on both Nodes.
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night

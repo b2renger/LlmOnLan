@@ -1,0 +1,39 @@
+diff --git a/farm/test/run.js b/farm/test/run.js
+index 4493ca2e..0f534ab7 100644
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -804,6 +804,34 @@ test('no request ends the farm: a handler that throws answers 500 and the server
+     }
+ });
+ 
++test('no request ends the farm: the seat gate answers 500 when its own first step throws, and the next request is served (review 2026-12-21 H1)', async () => {
++    // The test above throws from the seat counter, which the gate reaches after the body is read, where an inner path
++    // answers. This throws from the password, which the gate reads first and at once: only its own catch answers that
++    // (night n° 48: the suite passed with that catch removed). Without it the throw would end the process.
++    const http = require('http');
++    let uncaught = 0;
++    const onUncaught = () => { uncaught++; };
++    process.on('uncaughtException', onUncaught);
++    const upstream = http.createServer((req, res) => { req.resume(); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); });
++    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
++    let boom = true;
++    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, idleReleaseSec: () => 900,
++        seats: seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 900 }),
++        password: () => { if (boom) throw new Error('boom'); return null; } });
++    const list = () => fetch(`http://127.0.0.1:${gate.address().port}/v1/models`, { signal: AbortSignal.timeout(3000) });
++    try {
++        const bad = await list().catch((e) => ({ status: `no answer (${e.name})` }));
++        assert.equal(bad.status, 500, 'the caller is told, in place of a connection cut by a dead farm');
++        assert.equal((await bad.json()).error.code, 'lol_internal');
++        boom = false;
++        assert.equal((await list()).status, 200, 'and the next request is served');
++        assert.equal(uncaught, 0, 'nothing a request threw reached the process');
++    } finally {
++        process.removeListener('uncaughtException', onUncaught);
++        gate.close(); upstream.close();
++    }
++});
++
+ test('snapshot usage.clients mirrors clientsConnected (null on older farms)', () => {
+     const c = defaultConfig();
+     assert.equal(buildSnapshot(c, { proxyUp: true, clientsConnected: 3 }).usage.clients, 3);
