@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-28 (02:00–05:44) — Night n° 48: **every fix in the two release candidates undone one at a time, then four releases further back on each side: each one's test fails, but for seven behaviours no test guarded, each given one**
+## 2026-12-28 (02:00–05:50) — Night n° 48: **every fix in the two release candidates undone one at a time, then five releases further back on each side: each one's test fails, but for seven behaviours no test guarded, each given one**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
 LAN share's `.gitignore` gap is in plans ▸ 4 as question 4's default says. No open field note; no `> owner:` line. The
@@ -190,6 +190,10 @@ since this step the farm driver removes the files a base lacks and ends a suite 
     (the eight page cases of 2026-12-08 are run by hand). **Closed:** one more assertion in that test; it passes on
     `main` (122/0) and fails with `disableDialogs` removed.
   - `fb3abe1b` changed a comment.
+- **v0.2.27 (3) and farm-v0.0.66 (1), last of the night:** each caught by its own test. `cd9aa385` and `0efa989a`
+  (the sketch retry and its answer's room) by `computer-creative` and `graph-runner`; `8e489d02` (review n° 30's H2:
+  `owui.log` kept every request line) by *OWUI_START_PLAN 4*; `1d854487` (Basalt set up from the panel) by the
+  panel's and the setup's tests.
 
 **Each commit's own test among its failures** (the advisor: a batch failure can be another commit's, as `7e17b2ca`'s
 two were): from the runs' logs (`scratchpad/d1228/own-tests.py`), the tests each commit added, matched by their first
