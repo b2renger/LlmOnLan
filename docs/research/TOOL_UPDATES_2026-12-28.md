@@ -47,3 +47,18 @@ the pages named. The tools we pin were last read on [2026-12-25](TOOL_UPDATES_20
   `createdAt`): each organisation's newest is from 12-23 or before.
 - **Nemotron 4:** no weights (nvidia's uploads since 12-01 that a `Nemotron-4` search returns are Nemotron-Labs
   Dory2.0-4B).
+
+## The tools we pin, 02:45 local
+
+Read from each project's own releases (`gh api …/releases`, nodejs.org's `dist/index.json`, PyPI), against
+[2026-12-25's table](TOOL_UPDATES_2026-12-25.md). **Nothing moved since then:**
+
+| Tool | Our pin | Newest | For us |
+|---|---|---|---|
+| Open WebUI | 0.14.3 | 0.14.3 (2026-12-18) | Current. |
+| The coding agent's Node (24) | 24.24.0 | 24.24.0 (2026-12-07, security) | Current. |
+| Electron (45) | 45.7.0 | 45.8.2 (2026-12-18) | As 12-25: a bump with its release check after v0.2.32. |
+| LiteLLM | 1.108.19 (LTS) | LTS 1.108.35 (2026-12-23); PyPI's newest 1.115.1 | As 12-25: nothing for us. |
+| python-build-standalone | 20261201 | 20261215 | As 12-25: no bump. |
+| Ollama | v0.40.21 | v0.40.26 (2026-12-24) | As 12-25: a trial before any bump. |
+| llama.cpp | b13368 | b13736 (above) | As 12-25. |
