@@ -2664,6 +2664,12 @@ export default (test) => {
     assert.ok(env.indexOf('...inheritedEnv(process.env)') > 0 && env.indexOf('...inheritedEnv(process.env)') < env.indexOf('...built'), 'the person\'s first, the client\'s over it');
     assert.ok(!/\.\.\.process\.env\b/.test(env), 'never the whole environment');
     assert.ok(/PYTHONNOUSERSITE: '1'/.test(env), 'the bundle\'s own packages only');
+    // And Open WebUI runs in the client's own logs folder, never the folder the client was started from: a stray h2.py
+    // above that one kept Open WebUI from starting (2026-12-05), and a student's random.py would shadow Python's
+    // (night n° 48: only the release check, run before a tag, saw this line go).
+    const at = src.indexOf("const cwd = path.join(app.getPath('userData'), 'logs');");
+    assert.ok(at > 0, 'its working folder is <userData>/logs');
+    assert.ok(/^\s*const child = spawn\(command, fullArgs, \{\s*cwd,/m.test(src.slice(at)), 'and its start uses it');
   });
 
   test('Open WebUI\'s port: chosen at random once per install and kept (review 2026-12-21 M4), never the fixed 8080', () => {

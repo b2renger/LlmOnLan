@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-28 (02:00–05:50) — Night n° 48: **every fix in the two release candidates undone one at a time, then five releases further back on each side: each one's test fails, but for seven behaviours no test guarded, each given one**
+## 2026-12-28 (02:00–06:03) — Night n° 48: **every fix in the two release candidates undone one at a time, then six releases further back on each side: each one's test fails, but for eight behaviours no test guarded, each given one**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
 LAN share's `.gitignore` gap is in plans ▸ 4 as question 4's default says. No open field note; no `> owner:` line. The
@@ -194,6 +194,14 @@ since this step the farm driver removes the files a base lacks and ends a suite 
   (the sketch retry and its answer's room) by `computer-creative` and `graph-runner`; `8e489d02` (review n° 30's H2:
   `owui.log` kept every request line) by *OWUI_START_PLAN 4*; `1d854487` (Basalt set up from the panel) by the
   panel's and the setup's tests.
+- **v0.2.26 (4) and farm-v0.0.65 (2):** `4ed31099` caught by its own test file (`errors`, which cannot load without
+  it); `94efcae9` (a relative `LOL_DSH_DIR` made absolute) by `studio`; `477ecf30` (Basalt always
+  `--image-remote-only`, privacy.md's condition) by *its command keeps privacy.md's conditions*; `683289a6` by the
+  panel's. `8d69b243` changed a comment. `4173e9d9` (two bugs its release check found), undone by hand one at a
+  time: a farm chosen before Open WebUI's first start starting it with no data folder, caught by its `shell-main`
+  test. **Open WebUI's working folder (`<userData>/logs`) caught by no unit test** (122/0 without it), only by the
+  release check's `h2.py` trap, run before each tag. **Closed:** two assertions in the sidecar's environment test pin
+  it and its use; they pass on `main` (122/0) and fail with it removed (*and its start uses it*).
 
 **Each commit's own test among its failures** (the advisor: a batch failure can be another commit's, as `7e17b2ca`'s
 two were): from the runs' logs (`scratchpad/d1228/own-tests.py`), the tests each commit added, matched by their first
@@ -235,7 +243,7 @@ be ready than its second, and it said *"a cold start … not proven"*. Tonight:
 
 **Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28); with tonight's last two
 tests, 2,138 passed, 0 failed, lint 0, and `test/unit.js` 42 passed (03:41–03:43); the same after the last cases
-(05:41–05:43). Not run on undone states:
+(05:41–05:43), and with the working folder's assertions, 2,138/0, `unit.js` 42, lint 0 (by 06:03). Not run on undone states:
 the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
 patch ran on both). The freeze lines are unchanged: nothing under `shell/src`, `shell/renderer`, `farm/` or
 `farm-app/` moved.
