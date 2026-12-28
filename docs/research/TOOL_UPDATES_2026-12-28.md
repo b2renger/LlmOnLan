@@ -62,3 +62,44 @@ Read from each project's own releases (`gh api …/releases`, nodejs.org's `dist
 | python-build-standalone | 20261201 | 20261215 | As 12-25: no bump. |
 | Ollama | v0.40.21 | v0.40.26 (2026-12-24) | As 12-25: a trial before any bump. |
 | llama.cpp | b13368 | b13736 (above) | As 12-25. |
+
+## The daily open-weights check, 2026-12-28 13:04 local (12:04 UTC)
+
+Read 13:03–13:04 local, compared with [the night's watch above](#the-qwen4-watch-2026-12-28-0236-local-0136-utc)
+(01:36 UTC). Sources: `gh api` on each repository's releases, tags, pulls, commits and contents; PyPI's JSON; Hugging
+Face's API; the pages named, fetched into the session's scratch folder.
+
+### vLLM: still no release with Qwen4 (newest v0.36.0)
+
+- **No release, rc or tag since v0.36.0** (`releases?per_page=3`, `tags?per_page=6`). PyPI's newest is 0.36.0.
+- **#71879** (Qwen4's own tokenizer, which would end `--trust-remote-code`): still open, `mergeable: true`,
+  `mergeable_state: blocked`, head `74902f07`. Still 1 review and no new comment since 01:30 UTC; last updated
+  12-27 19:01 UTC.
+- **Merged since 01:30 UTC:** 38 pulls (two pages of `pulls?state=closed&sort=updated`, the second reaching back to
+  12-25 12:08 UTC, kept by `merged_at`). One names Qwen4, and it does not change how Qwen4 would run here:
+  - **#76797** (*Resolve chat response roles based on renderer-specific continuation behavior*) gives
+    `vllm/renderers/qwen4.py` a 6-line `continues_chat_message` that returns `False` (Qwen4's native encoder always
+    closes a message). The renderer's *"The qwen4 tokenizer mode requires native chat encoding"* check is still there
+    on `main` (`qwen4.py:99`), so the checkpoint's own tokenizer, and with it remote code, is still needed.
+  - **SM120:** none. #73905 was checked on an RTX 5090 but changes pipeline-parallel stages of three other models
+    (InternLM2, Qwen2-RM, Qwen3-ASR aligner). #77766 is a tuned FP8 MoE config for H20 (Hopper).
+- **Qwen4's recipe:** its last commit is still `1264f003` (12-24 08:46 UTC).
+
+### Elsewhere: nothing new for us
+
+- **Ollama:** v0.40.26 (12-24) is still the newest release. `ollama.com/library/qwen4/tags` shows the same eight tags.
+- **SGLang:** v1.0.1 (12-22) is still the newest. #55182 was closed unmerged on 12-17, as noted then.
+- **llama.cpp:** **b13747** (2026-12-28 09:49 UTC; b13736 at 01:34 UTC; our pin b13368).
+- **Basalt:** v0.11.0 (12-23) is still the newest release. The README's last commit is still `c281e5ad` (12-27), so
+  the model table is unchanged. `main` moved 62 commits (head `30161e44`, 11:47 UTC). They are fixes to serving,
+  Qwen4Exp, Mistral 5, Muse Glimmer and others, plus two community Qwen4 rows (an RTX 5060 Laptop on Windows, an RTX
+  5080). None is a release we could pin.
+- **Unsloth's model guides:** the page (`unsloth.ai/docs/models`, which answers with the Qwen4 guide) lists the same
+  80 guides as 12-27. Read with any `/docs/models/…` path. A narrower `href="/docs/models/…"` pattern found only 21,
+  and that was the pattern's fault, not a change on the page. The 81st path is `/docs/models/qwen4.md`, that page's own
+  Markdown copy.
+- **Qwen4 checkpoints** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 6, unsloth 5.
+  None new.
+- **The watched organisations' newest uploads** (nvidia, RadixArk, unsloth, Qwen, mistralai, deepseek-ai, tencent, by
+  `createdAt`): each organisation's newest is from 12-23 or before, as at 01:36 UTC.
+- **Nemotron 4:** no weights. nvidia's newest uploads are still Nemotron-Labs Dory2.0-4B (12-20 and 12-22).
