@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-28 (02:00–05:36) — Night n° 48: **every fix in the two release candidates undone one at a time, then four releases further back on each side: each one's test fails, but for six behaviours no test guarded, each given one**
+## 2026-12-28 (02:00–05:44) — Night n° 48: **every fix in the two release candidates undone one at a time, then four releases further back on each side: each one's test fails, but for seven behaviours no test guarded, each given one**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
 LAN share's `.gitignore` gap is in plans ▸ 4 as question 4's default says. No open field note; no `> owner:` line. The
@@ -117,8 +117,9 @@ time (02:49–03:26), then by hand and with the harness where that was blurred:
   their defaults) by *a prompt alone is enough*; `04339b57`'s *list* by its own assertion. **`04339b57`'s 50 MB cap
   is a gap:** with `RESULT_MAX = Infinity` all 29 ComfyQ tests passed. **Closed:** the follow test now books a job
   whose result declares 60 MB: never fetched, never kept with the chat, and the reply says it stays on its machine. It
-  passes on `main` (29/0) and fails with the cap removed. Not covered: the second guard, a fetched blob over 50 MB
-  whose size was not declared (it would need a 50 MB blob in the test).
+  passes on `main` (29/0) and fails with the cap removed. The second guard, a fetched blob over 50 MB whose size was
+  not declared, has its case too (the stub's blob a plain object of 60 MB): it fails with that guard removed (10/0
+  on HEAD, *no size said: fetched, measured, not kept* without it, in a second scratch worktree).
 - `7e17b2ca` (two bugs the harness found in Generate): its two unit failures in the batch were L1's and L12's tests,
   failing because the hunks dropped were theirs. Undone by hand, each of its own two is caught by `k44`: a Generate
   reply drawn as markdown (*no reply matching /Flux Dev…Qwen Image Edit/*), a picture not refused as blind while
@@ -173,15 +174,14 @@ since this step the farm driver removes the files a base lacks and ends a suite 
     [2026-12-28-n48.farm-gate-500-test.patch](reviews/2026-12-28-n48.farm-gate-500-test.patch). The three held
     patches (n° 47's, L10's, this) apply to `main` in that order, and the farm suite passes with all three (359, 4
     skipped).
-  - Not undone by hand: `e4c7ef18` (ComfyQ step 2's `GET /lol/comfyq`, a feature whose tests need its module), and
-    whether each of the seventeen's failures was its own (read for the commits above, not for every one).
+  - Not undone by hand: `e4c7ef18` (ComfyQ step 2's `GET /lol/comfyq`, a feature whose tests need its module).
 - **farm-v0.0.67 (5; 04:58–05:03):** each made the farm suite fail. `0ade4d67`'s own test among its 12 (*vLLM 0.35
   and newer: --mamba-cache-mode leaves the command*; ten are *NO_WEB_MEDIA is not defined*, a later hunk dropped);
   `67e63119` (proof for the model, not its fine-tunes) 42, its own among them (38 on `identityOf`, which it adds); `135caa48` (llama.cpp b13368) 2, its own pin test first;
   `8b9ad9f7` (a served name whole only at the matcher's length) 1, its own; `4362141c` (Unsloth's quant words) did
   not load with later hunks dropped.
-- **v0.2.28 (19 client commits; 04:59–05:29; none touched `app.js`):** fifteen made the chat suite fail (whether each
-  failure was its own was read only for the four below). Four failed nothing, so each was undone by hand:
+- **v0.2.28 (19 client commits; 04:59–05:29; none touched `app.js`):** fifteen made the chat suite fail, each
+  with its own test among the failures (the cross-check below). Four failed nothing, so each was undone by hand:
   - `76111b19` (the meter stays hidden in a project chat): caught by `k35`.
   - `c7d1b965` (a resend out of a seat wait clears *Waiting for a seat*): its two lines are two guards against the
     same thing. `k39` passes with either one undone and fails with both (line 46), as the commit said it did before.
@@ -190,6 +190,17 @@ since this step the farm driver removes the files a base lacks and ends a suite 
     (the eight page cases of 2026-12-08 are run by hand). **Closed:** one more assertion in that test; it passes on
     `main` (122/0) and fails with `disableDialogs` removed.
   - `fb3abe1b` changed a comment.
+
+**Each commit's own test among its failures** (the advisor: a batch failure can be another commit's, as `7e17b2ca`'s
+two were): from the runs' logs (`scratchpad/d1228/own-tests.py`), the tests each commit added, matched by their first
+40 characters against its FAIL lines; for a commit that changed an existing test instead, its FAIL lines read against
+its subject.
+- **v0.2.28:** all fifteen. Four by their own test file failing to load without them (`page-errors`, `preview-sizes`,
+  `model-chip`, `live-line`). Four by an existing test they changed (the agent's 32 KB page, the composer's layout,
+  the A5 quit hook, PIN-2). `a706eaf3` by the studio test the commit after it added; the rest by name.
+- **farm-v0.0.68:** all seventeen, by name or subject (`3b0728e0` changed only the library's words, which the presets
+  test quotes).
+- v0.2.31's were read by name above.
 
 **The class rehearsal, set to answer n° 47's open question** (2 clients, 3 min, after `npm run build`, 03:44–04:05;
 each run with its own scratch Ollama on 11500, as n° 47's). n° 47's first run of each bundle was 13–17 s slower to
@@ -219,7 +230,8 @@ be ready than its second, and it said *"a cold start … not proven"*. Tonight:
   first rehearsal run of a night several nights from now, then run again at once: one bundle, cold then warm.
 
 **Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28); with tonight's last two
-tests, 2,138 passed, 0 failed, lint 0, and `test/unit.js` 42 passed (03:41–03:43). Not run on undone states:
+tests, 2,138 passed, 0 failed, lint 0, and `test/unit.js` 42 passed (03:41–03:43); the same after the last cases
+(05:41–05:43). Not run on undone states:
 the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
 patch ran on both). The freeze lines are unchanged: nothing under `shell/src`, `shell/renderer`, `farm/` or
 `farm-app/` moved.

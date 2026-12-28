@@ -222,7 +222,7 @@ export default (/** @type {any} */ test) => {
     const caps = capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } });
     const was = globalThis.fetch;
     /** One booking followed to its end. `polls`: each poll's answer in turn (a number: that failed status), the last repeats. */
-    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere, step = 10_000, cancelOk = true) {
+    async function run(/** @type {any[]} */ polls, /** @type {boolean} */ chatThere, step = 10_000, cancelOk = true, blobSize = 0) {
       let t = 0; let n = 0;
       /** @type {any[]} */ const kept = []; /** @type {any[]} */ const updates = []; /** @type {string[]} */ const asked = [];
       const app = { registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' },
@@ -230,7 +230,7 @@ export default (/** @type {any} */ test) => {
       install(app, { followMs: 1, now: () => t });
       globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url) => {
         asked.push(new URL(url).pathname);
-        const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o, blob: async () => new Blob(['PNG'], { type: 'image/png' }) });
+        const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o, blob: async () => (blobSize ? { size: blobSize, type: 'image/png' } : new Blob(['PNG'], { type: 'image/png' })) });
         if (url.endsWith('/lol/comfyq')) return j({ machines: machinesOne });
         if (url.includes('/lol/comfyq/guide')) return j(krea);
         if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
@@ -273,6 +273,11 @@ export default (/** @type {any} */ test) => {
       const bigSaid = big.updates[big.updates.length - 1];
       assert.deepEqual([big.kept.length, big.asked.includes('/lol/comfyq/output')], [0, false], 'over 50 MB: never fetched, never kept');
       assert.ok(bigSaid && bigSaid.content.includes('A result of over 50 MB stays on AN\\-ONE: open it from ComfyQ’s own page'), bigSaid && bigSaid.content);
+      // The same when ComfyQ did not say its size: the blob fetched is measured before it is kept (night n° 48).
+      const undeclared = await run([{ status: 'processing' }, { status: 'completed', outputs: [{ kind: 'image', mime: 'image/png', file: 'out/big.png' }] }], true, 10_000, true, 60 * 1048576);
+      const undeclaredSaid = undeclared.updates[undeclared.updates.length - 1];
+      assert.deepEqual([undeclared.kept.length, undeclared.asked.includes('/lol/comfyq/output')], [0, true], 'no size said: fetched, measured, not kept');
+      assert.ok(undeclaredSaid && undeclaredSaid.content.includes('A result of over 50 MB stays on AN\\-ONE'), undeclaredSaid && undeclaredSaid.content);
     } finally { globalThis.fetch = was; }
     const now = Date.now();
     assert.match(stateText('H', { status: 'scheduled', ahead: 3, startsAt: now - 60_000 }, now), /Waiting: 3 job\(s\) ahead\. Write/, 'its start time passed: still 3 ahead');
