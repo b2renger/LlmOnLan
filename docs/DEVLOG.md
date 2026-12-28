@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-28 (02:00–06:03) — Night n° 48: **every fix in the two release candidates undone one at a time, then six releases further back on each side: each one's test fails, but for eight behaviours no test guarded, each given one**
+## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
 LAN share's `.gitignore` gap is in plans ▸ 4 as question 4's default says. No open field note; no `> owner:` line. The
@@ -202,6 +202,14 @@ since this step the farm driver removes the files a base lacks and ends a suite 
   test. **Open WebUI's working folder (`<userData>/logs`) caught by no unit test** (122/0 without it), only by the
   release check's `h2.py` trap, run before each tag. **Closed:** two assertions in the sidecar's environment test pin
   it and its use; they pass on `main` (122/0) and fail with it removed (*and its start uses it*).
+- **farm-v0.0.64 (9; by 06:09; v0.2.25's 11 left for n° 49):** five failed the suite with their own test among
+  the failures, by subject (`4699f41e` the private farm's loopback, `33844cc5` the model names, `cef8e4ef` and
+  `7e22966a` Basalt's command and switch); three did not load with later hunks dropped (`baeb1882`, `467d48b3`,
+  `ce2818ca`); `3d9350c3`'s three failures are Basalt's command and setup, not its subject, and it added no test: not
+  read further. **`8d20f6e4` is a gap, not closed:** Qwen4's catalog entry (56.8B in all, so the capacity page
+  classes FP8 as 8-bit and Q4_K_M as 4-bit, not 16 and 8) can be undone with no test failing (358/0). The test
+  that fits checks each catalog entry's precision class against its quantization's name. It is a farm test (held)
+  and n° 49's first item; it was not written in the last twenty minutes.
 
 **Each commit's own test among its failures** (the advisor: a batch failure can be another commit's, as `7e17b2ca`'s
 two were): from the runs' logs (`scratchpad/d1228/own-tests.py`), the tests each commit added, matched by their first
