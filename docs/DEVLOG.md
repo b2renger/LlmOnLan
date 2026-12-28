@@ -84,6 +84,13 @@ tests (`git log v0.2.31..main -- shell ':!shell/test' ':!*.md' .github`). Read s
   "no sum, install as before" path the test covers.
 - No mismatch.
 
+**A flaw in the method, found on the next batch and fixed:** `git checkout <tag> -- <folders>` restores the tag's
+files but leaves the files made after it at HEAD's content. A commit's change to such a file is then never undone,
+and the patches that made them fail (long lists of "dropped" hunks). It does not touch the table above: no file was
+made after v0.2.31, farm-v0.0.70 or farm-v0.0.69 (`git diff --diff-filter=A --name-only <tag> HEAD` is empty for
+each). After v0.2.30 five were (the ComfyQ files), so the batch for v0.2.31's commits was stopped during its sixth commit (its
+processes listed by their scratch paths and stopped by PID) and run again with the files the base lacks removed first.
+
 **Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28). Not run on undone states:
 the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
 patch ran on both). The freeze lines are unchanged: nothing under `shell/src`, `shell/renderer`, `farm/` or
