@@ -142,6 +142,18 @@ time (02:49–03:26), then by hand and with the harness where that was blurred:
     test could only restate the sentence, since Nemotron, which it dropped, is also profiled good at edits). `bcd76eb5`
     changed a comment.
 
+**Further back** (approved work while time was left; each base's made, deleted and renamed files checked first, and
+since this step the farm driver removes the files a base lacks and ends a suite after 300 s):
+- **v0.2.30 (1 client commit):** `6843524f` (discovery polls the farm Open WebUI chats with, the owner's Mac of
+  12-17) caught by its own `farm-contract` test.
+- **farm-v0.0.69 (2):** `274e21e3` (the gate's 1 GiB reading cap across requests) caught by its own test, and M4's
+  with it (M4 builds on it). `0544f099` (a picture, sound, video or file named by an address refused for every engine,
+  review M5) blurred that way (seven later hunks dropped), so it was undone alone by hand (`remoteMedia` never asked):
+  1 failure, its own. One run's suite finished but its process stayed (a server left open by a failed test): that
+  node, the scratch worktree's `test/run.js`, was stopped by PID after its result was in.
+- **v0.2.29 (1):** `2a3633fe` (three.js r187 for LOL Vibe's pages) caught by its own two `studio` tests, one of them
+  *never copied through a link out of the project, nor by the LAN share*.
+
 **The class rehearsal, set to answer n° 47's open question** (2 clients, 3 min, after `npm run build`, 03:44–04:05;
 each run with its own scratch Ollama on 11500, as n° 47's). n° 47's first run of each bundle was 13–17 s slower to
 be ready than its second, and it said *"a cold start … not proven"*. Tonight:
