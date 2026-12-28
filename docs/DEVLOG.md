@@ -175,6 +175,11 @@ since this step the farm driver removes the files a base lacks and ends a suite 
     skipped).
   - Not undone by hand: `e4c7ef18` (ComfyQ step 2's `GET /lol/comfyq`, a feature whose tests need its module), and
     whether each of the seventeen's failures was its own (read for the commits above, not for every one).
+- **farm-v0.0.67 (5; 04:58–05:03):** each made the farm suite fail. `0ade4d67`'s own test among its 12 (*vLLM 0.35
+  and newer: --mamba-cache-mode leaves the command*; ten are *NO_WEB_MEDIA is not defined*, a later hunk dropped);
+  `67e63119` (proof for the model, not its fine-tunes) 42, its own among them (38 on `identityOf`, which it adds); `135caa48` (llama.cpp b13368) 2, its own pin test first;
+  `8b9ad9f7` (a served name whole only at the matcher's length) 1, its own; `4362141c` (Unsloth's quant words) did
+  not load with later hunks dropped.
 
 **The class rehearsal, set to answer n° 47's open question** (2 clients, 3 min, after `npm run build`, 03:44–04:05;
 each run with its own scratch Ollama on 11500, as n° 47's). n° 47's first run of each bundle was 13–17 s slower to
