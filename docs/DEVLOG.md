@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-28 (02:00–) — Night n° 48: **every fix in the two release candidates undone one at a time: each one's test fails, but for two gaps, now closed**
+## 2026-12-28 (02:00–05:36) — Night n° 48: **every fix in the two release candidates undone one at a time, then four releases further back on each side: each one's test fails, but for six behaviours no test guarded, each given one**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
 LAN share's `.gitignore` gap is in plans ▸ 4 as question 4's default says. No open field note; no `> owner:` line. The
