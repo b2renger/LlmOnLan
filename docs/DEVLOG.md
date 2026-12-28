@@ -91,7 +91,59 @@ made after v0.2.31, farm-v0.0.70 or farm-v0.0.69 (`git diff --diff-filter=A --na
 each). After v0.2.30 five were (the ComfyQ files), so the batch for v0.2.31's commits was stopped during its sixth commit (its
 processes listed by their scratch paths and stopped by PID) and run again with the files the base lacks removed first.
 
-**Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28). Not run on undone states:
+**One release back (the advisor's "if time is left"): what shipped in v0.2.31 and farm-v0.0.70**, the same way
+(the base moved to v0.2.30 and farm-v0.0.69; the state is still HEAD minus one commit), the whole client suite each
+time (02:49–03:26), then by hand and with the harness where that was blurred:
+- **Farm (2):** `c595dca8` (*Update Basalt* says which release still serves) caught by `panel` and *Basalt's models*;
+  `f211c87d` (the cache share counts cached tokens) by *Basalt's prompt counters*.
+- **Client (24), caught by their own tests:** `e5d05064` (Qwen4's profile), `d65b00fc`, `6a2e1368`, `04339b57`,
+  `85f05615` (Generate, steps 2–3), `d02b5c8a` (Open WebUI's variables by name), `f4b8cfb3` (review
+  n° 41's L5, labels from the farm's catalog id), `b900b638`, `625fdc8e`, `90793c5b`, `14d08a70` (the ComfyQ tool),
+  `2e42b87e` (Twinmotion), `43c552f5` (Unreal), `c3eac303` (the image edit). Where the build failed with later hunks
+  dropped, its own tests were among the failures (read by name). `985b97d0` (the 30-minute queue wait on 0.14.3)
+  failed only on load errors that way, so it was undone by hand: the version mapping caught by `comfyq-images`, its
+  wiring in `index.ts` by *OWUI_IMAGE_EDIT*.
+- **The client's second suite, which the batch first left out:** `test/unit.js` (`npm run test:unit`, 42 tests on
+  `app.js`'s helpers, extracted by name) is not part of `test:chat`. No fix of tonight's first table touched
+  `app.js`, so that table holds. Of v0.2.31's five commits that did, run again with it: `e01a0b01` (the cookie
+  sign-in) is caught there, 31 of 42 failing, its three sign-in tests among them; its drawn port by `shell-main`. The
+  other four pass it (their behaviour is caught by the chat suite, or is the farm card's line below).
+- `05ea4219` (the walk-through's fixes), one at a time: the Preview's full screen caught by `sandbox-host`; the CSP's
+  `media-src` by `h0-csp-identical` (the harness page carries its own copy, so `k44` cannot see `index.html`'s); *Other
+  project* unbinding a new chat by `k24` (*got "second-…", want ""*); the narrow window's fit is CSS.
+- **Where a batch failure could have been a dropped hunk's,** one behaviour at a time by hand: `e5d05064` (Qwen4's
+  profile line) and `f4b8cfb3` (L5: a catalog name takes its model's row) are each caught by *the measured model
+  under a publisher's name*, and `f4b8cfb3` also by `farm`'s *modelInfo*; `85f05615` (required settings sent with
+  their defaults) by *a prompt alone is enough*; `04339b57`'s *list* by its own assertion. **`04339b57`'s 50 MB cap
+  is a gap:** with `RESULT_MAX = Infinity` all 29 ComfyQ tests passed. **Closed:** the follow test now books a job
+  whose result declares 60 MB: never fetched, never kept with the chat, and the reply says it stays on its machine. It
+  passes on `main` (29/0) and fails with the cap removed. Not covered: the second guard, a fetched blob over 50 MB
+  whose size was not declared (it would need a 50 MB blob in the test).
+- `7e17b2ca` (two bugs the harness found in Generate): its two unit failures in the batch were L1's and L12's tests,
+  failing because the hunks dropped were theirs. Undone by hand, each of its own two is caught by `k44`: a Generate
+  reply drawn as markdown (*no reply matching /Flux Dev…Qwen Image Edit/*), a picture not refused as blind while
+  Generate is on (the wait at line 102). `k44`, `k24` and `h0-csp-identical` passed on HEAD in the worktree, 3/0.
+- **The two multi-fix commits, one behaviour at a time** (the harness for what needs a window: the three scenarios
+  passed on HEAD first, 3/0):
+  - `9e231fce`: the page check's WebRTC strip, caught by `k32` (*a TURN connection got 1, want 0*); the Project
+    panel's listeners by `k24` (*"2, 4, 6", want "2, 2, 2"*); the sketch's syntax-error line by `c3-sandbox-errors`;
+    *Read the news'* credit by `no-code`. The preload's change is a comment.
+  - `8525a001`: M2 (the syntax error found from the end) caught by `c3-sandbox-errors` (*got 4, want 6*);
+    `PYTHONNOUSERSITE` by `shell-main`.
+- **Not guarded by any test:**
+  - **The page check's UDP backstop** (`9e231fce`, `pageCheck.ts` `setWebRTCIPHandlingPolicy('disable_non_proxied_udp')`):
+    `k32` passed with it removed, since the script strip in front of it holds. **Closed:** a test beside EGRESS-02 (which
+    pins the main window's same backstop) pins the page check's strip and backstop. It passes on `main` (122/0) and
+    fails with either one removed.
+  - Left without a test, said here: `b39103eb`, `f2afe99b` and `05ea4219`'s last (CSS: the pill's panel and a farm
+    card wrap their lines, the project hint and tab row fit a narrow window);
+    `652e9a3b`'s client half (the farm card shows each model's real name: one line in `app.js`, which the chat-only
+    harness does not load and `unit.js` does not reach, 42/0 with it undone; its farm half has its farm test); `8525a001`'s L6 (the weak-model hint names Qwen4: a
+    test could only restate the sentence, since Nemotron, which it dropped, is also profiled good at edits). `bcd76eb5`
+    changed a comment.
+
+**Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28); with tonight's last two
+tests, 2,138 passed, 0 failed, lint 0, and `test/unit.js` 42 passed (03:41–03:43). Not run on undone states:
 the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
 patch ran on both). The freeze lines are unchanged: nothing under `shell/src`, `shell/renderer`, `farm/` or
 `farm-app/` moved.

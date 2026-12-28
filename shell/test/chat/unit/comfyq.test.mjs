@@ -267,6 +267,12 @@ export default (/** @type {any} */ test) => {
       const hour = await run([{ status: 'scheduled', ahead: 9 }], true, 10 * 60_000);
       assert.match(hour.updates[hour.updates.length - 1].content, /LOL Vibe stopped following this job after an hour: it may still wait or run on AN\\-ONE; look on ComfyQ’s own page \(192\\\.0\\\.2\\\.5:3000, in a browser\)\./);
       assert.ok(!hour.asked.includes('/lol/comfyq/cancel'), 'a job waiting an hour is not cancelled');
+      // A result over 50 MB stays on ComfyQ (ComfyQ step 3 hardened, RESULT_MAX): LOL Vibe keeps a result with the chat,
+      // in the person's data folder, and never fetches one that big (night n° 48: no test failed with the cap removed).
+      const big = await run([{ status: 'processing' }, { status: 'completed', outputs: [{ kind: 'image', mime: 'image/png', file: 'out/big.png', bytes: 60 * 1048576 }] }], true);
+      const bigSaid = big.updates[big.updates.length - 1];
+      assert.deepEqual([big.kept.length, big.asked.includes('/lol/comfyq/output')], [0, false], 'over 50 MB: never fetched, never kept');
+      assert.ok(bigSaid && bigSaid.content.includes('A result of over 50 MB stays on AN\\-ONE: open it from ComfyQ’s own page'), bigSaid && bigSaid.content);
     } finally { globalThis.fetch = was; }
     const now = Date.now();
     assert.match(stateText('H', { status: 'scheduled', ahead: 3, startsAt: now - 60_000 }, now), /Waiting: 3 job\(s\) ahead\. Write/, 'its start time passed: still 3 ahead');
