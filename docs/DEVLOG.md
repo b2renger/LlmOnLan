@@ -155,14 +155,19 @@ be ready than its second, and it said *"a cold start … not proven"*. Tonight:
   | 03:49 | `rel0231` (0.14.3) | its files walked by `find` at 02:41 (metadata only), contents last read 25 h before | 30.7, 16.1 | 21.6, 17.6 | `…-280254-2c.json` |
   | 03:55 | `ow0143` (0.14.3, built 12-20, untouched about a week) | nothing | **52.5, 36.0** | **40.9, 37.0** | `…-280259-2c.json` |
   | 04:00 | the same `ow0143` | its run just before | 35.5, 34.5 | 21.6, 21.2 | `…-280304-2c.json` |
+  | 04:07 | the same `ow0143` | two runs before | 33.9, 17.7 | 22.1, 18.6 | `…-280312-2c.json` |
 
   Every run: 0 farm moves, no *keeps exiting*, `sealHeard` empty, no chat error.
-- **What it shows:** a bundle whose files nothing has read for days is about 17 s slower to be ready and 19 s slower
-  to a first chat (the third run, n° 47's first runs to within a second), and the same bundle right after is not. A
-  bundle read or walked beforehand is not slow. So it is the first read of the bundle's 73,000 files after a long
-  while (the file cache, or the antivirus scanning each file at its first open: not told apart, both need no app),
-  not something in the client's start. The likely case is a laptop's first start after a reboot. **Not measured:**
-  a laptop, or a reboot here.
+- **What it shows, and what it does not:** the cold `ow0143` run matches n° 47's first runs to within a second
+  (52.5 and 36.0 ready against 51.8 and 35.8; first chats 40.9 and 37.0 against 40.7 and 37.1). Its first chats drop
+  to 21–22 s on the next run, and its second client's ready time comes down over two runs (36.0, 34.5, 17.7). This
+  is **consistent with** a first read of the bundle's 73,000 files after days: the file cache, or the antivirus
+  scanning each file at its first open, which these runs do not tell apart. **It is not shown:** the fast runs were
+  partly other bundles (`rel0231` was only walked, an hour before; `d1219` was read), so one bundle was not measured
+  cold and warm alone. If it is that, the cold case is a laptop's first start after a reboot. Not measured: a
+  laptop, or a reboot here.
+- **To settle it** (queue): `d1219` (0.14.0) is left untouched from now on (no `find`, `tar` or run) and is the
+  first rehearsal run of a night several nights from now, then run again at once: one bundle, cold then warm.
 
 **Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28); with tonight's last two
 tests, 2,138 passed, 0 failed, lint 0, and `test/unit.js` 42 passed (03:41–03:43). Not run on undone states:
