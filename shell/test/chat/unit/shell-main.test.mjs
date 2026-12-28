@@ -1018,13 +1018,16 @@ export default (test) => {
     assert.ok(!fs.readFileSync(path.join(SHELL, 'renderer', 'chat', 'sandbox', 'runner.html'), 'utf8').includes('webrtc \'block\''), 'measured: Chromium ignores it here, and a rule that does nothing reads as a fence');
   });
 
-  test('EGRESS-02, the page check\'s window (no preload): WebRTC taken away in every frame, and the same UDP backstop (review 2026-12-16)', () => {
+  test('EGRESS-02, the page check\'s window (no preload): WebRTC taken away in every frame, the same UDP backstop (review 2026-12-16), and no dialog (2026-12-08)', () => {
     // Harness k32 fails without the first (a TURN connection got out); nothing else shows the second, which is there
     // for whatever slips past the first (night n° 48: k32 passed with it removed).
     const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'pageCheck.ts'), 'utf8');
     assert.ok(/'window\.print = function \(\) \{\}; for \(const n of Object\.getOwnPropertyNames\(window\)\) \{ if \(\/\^\(webkit\)\?RTC\/\.test\(n\)\) delete window\[n\]; \}'/.test(src), 'every new document loses RTCPeerConnection and its kin');
     assert.ok(src.includes("'Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }"), 'in every frame, a fresh iframe\'s too');
     assert.ok(src.includes("wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');"), 'the backstop');
+    // And no dialog on the screen (2026-12-08: a page's print() held Electron's main process, and the check never ended).
+    // The print() above is the other half; the eight page cases of that day are run by hand, not by a test (night n° 48).
+    assert.ok(/webPreferences: \{[^}]*disableDialogs: true/.test(src), 'its window shows no dialog');
   });
 
   test('PIN-1 + PIN-2: the bundle caps PyAV and decodes a recording, and a rebuilt bundle of the same Open WebUI is offered', () => {

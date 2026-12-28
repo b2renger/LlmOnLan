@@ -180,6 +180,16 @@ since this step the farm driver removes the files a base lacks and ends a suite 
   `67e63119` (proof for the model, not its fine-tunes) 42, its own among them (38 on `identityOf`, which it adds); `135caa48` (llama.cpp b13368) 2, its own pin test first;
   `8b9ad9f7` (a served name whole only at the matcher's length) 1, its own; `4362141c` (Unsloth's quant words) did
   not load with later hunks dropped.
+- **v0.2.28 (19 client commits; 04:59–05:29; none touched `app.js`):** fifteen made the chat suite fail (whether each
+  failure was its own was read only for the four below). Four failed nothing, so each was undone by hand:
+  - `76111b19` (the meter stays hidden in a project chat): caught by `k35`.
+  - `c7d1b965` (a resend out of a seat wait clears *Waiting for a seat*): its two lines are two guards against the
+    same thing. `k39` passes with either one undone and fails with both (line 46), as the commit said it did before.
+  - `7bda523e` (the page check keeps dialogs and `print()` off the screen): `print()`'s override is in tonight's
+    page-check test (its whole new-document script is pinned). **`disableDialogs: true` was pinned by nothing**
+    (the eight page cases of 2026-12-08 are run by hand). **Closed:** one more assertion in that test; it passes on
+    `main` (122/0) and fails with `disableDialogs` removed.
+  - `fb3abe1b` changed a comment.
 
 **The class rehearsal, set to answer n° 47's open question** (2 clients, 3 min, after `npm run build`, 03:44–04:05;
 each run with its own scratch Ollama on 11500, as n° 47's). n° 47's first run of each bundle was 13–17 s slower to
