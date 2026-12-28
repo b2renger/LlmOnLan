@@ -2410,6 +2410,22 @@ export default (test) => {
     assert.ok(app.includes('Blender’s own MCP extension (from blender.org/lab/mcp-server)'), 'Test connection says where it comes from');
   });
 
+  test('each editor\'s Preferences hint names its picture in the sentence that says what goes to the farm (privacy.md; review 2026-12-24 L11)', () => {
+    const html = fs.readFileSync(path.join(SHELL, 'renderer', 'index.html'), 'utf8');
+    const SENT = "goes to the farm's model with your request, and is kept only with the chat on this computer.";
+    for (const [editor, anchor, picture] of [
+      ['Blender', 'You only need to set up <strong>Blender</strong>', /a screenshot of your Blender window/],
+      ['the Unreal Editor', 'the level open in the <strong>Unreal Editor on this computer</strong>', /\(and a screenshot\)/],
+      ['Twinmotion', 'the scene of <strong>Twinmotion running on this computer</strong>', /\(and a picture of its view, when the assistant asks for one\)/],
+    ]) {
+      const at = html.indexOf(anchor);
+      assert.ok(at > 0, `${editor}'s hint is in Preferences`);
+      const said = html.slice(at, html.indexOf('</p>', at)).split(/(?<=\.)\s+/).filter((s) => s.includes(SENT));
+      assert.equal(said.length, 1, `${editor}'s hint says once what goes to the farm's model`);
+      assert.match(said[0], picture, `${editor}: the picture is named in that sentence, as privacy.md says`);
+    }
+  });
+
   test('TST-15: the Blender tools listen on this computer only, with blender-mcp\'s telemetry off', () => {
     const src = fs.readFileSync(path.join(SRC, 'mcpoSupervisor.ts'), 'utf8');
     assert.ok(src.includes("const HOST = '127.0.0.1';"), 'mcpo defaults to 0.0.0.0, and execute_blender_code runs any code');

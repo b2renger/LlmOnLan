@@ -81,6 +81,10 @@ file stays the whole list.
    (the hint takes `defaultConfig().preinstall`; the init test asserts it; in a scratch worktree the test failed on
    `main`, 357 + 1 failed, and passed with the patch, 358/0). **Apply it after farm-v0.0.71** (`farm/` and
    `farm-app/` are frozen for the test build `0.0.70+n45`). **XS**. Farm.
+   **With it, a second held patch** (night n° 48's revert check, a test for behaviour that exists):
+   [2026-12-28-n48.farm-l10-test.patch](../reviews/2026-12-28-n48.farm-l10-test.patch). The farm's test of L10's
+   one-job refusal matched only words the old refusal also had; the tightened assertion passes on `main` on both
+   Nodes and fails with L10's farm half undone (DEVLOG 2026-12-28). Apply both, then the farm's suite on both Nodes.
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night

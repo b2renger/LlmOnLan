@@ -1,0 +1,17 @@
+diff --git a/farm/test/run.js b/farm/test/run.js
+index 4493ca2e..0a278994 100644
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -4840,7 +4840,11 @@ test('comfyq step 3, the farm\'s routes: the password when set, the job\'s state
+         st.setJob({ status: 'scheduled', phase: 'scheduled', outputs: [] });
+         const gen2 = comfyqM.makeGenerate({ machines: () => [machine], rpc: () => rpc });
+         assert.equal((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'a' })).ok, true);
+-        assert.match((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b' })).error, /a job waiting or running/);
++        const refused = (await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b' })).error;
++        assert.match(refused, /a job waiting or running/);
++        // Said for every client (review 2026-12-24 L10): Open WebUI has no "cancel" to write, so the farm never asks for it.
++        assert.match(refused, /from this computer: wait for it to end, or cancel it where you started it\./, 'words every client can follow');
++        assert.doesNotMatch(refused, /write “cancel”/, 'LOL Vibe\'s own word is LOL Vibe\'s to say');
+         st.knobs.jobId = 'job-other-person';
+         assert.deepEqual(await gen2.book('192.0.2.31', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'c' }), { ok: true, job: 'job-other-person' }, 'another address is another person');
+         assert.match((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b2' })).error, /a job waiting or running/, 'the first still waits');

@@ -9,6 +9,73 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-28 (02:00–) — Night n° 48: **every fix in the two release candidates undone one at a time: each one's test fails, but for two gaps, now closed**
+
+**The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
+LAN share's `.gitignore` gap is in plans ▸ 4 as question 4's default says. No open field note; no `> owner:` line. The
+objective is n° 47's *otherwise* (tests and docs that leave both test builds `main`). The advisor, before it locked:
+not a hunt for untested code, but **a revert check of the candidate**: every fix since v0.2.31 and farm-v0.0.70,
+undone alone in a scratch worktree with `main`'s tests, its test must fail; a gap gets its test (the client's in
+`shell/test`, which the client does not package: `electron-builder.yml` `files` is `build`, `renderer`, `assets`,
+`package.json`) or a held patch (the farm's: `farm/test` ships inside the Farm app, its filter `**/*`).
+
+**The method** (scripts in the session's scratch folder `d1228/`; the worktree's `node_modules` junctions unlinked
+with `rmdir` before `git worktree remove`, which deletes through one):
+- **HEAD minus one fix:** the source (`shell/src`, `shell/renderer`, or `farm/src`) taken from the release tag, then
+  every other fix since applied forward in order. The history is linear (`git rev-list --merges` empty) and these
+  are all the commits that touched those folders since the tag (14 client, 4 farm), so the result is HEAD without that
+  fix. Where a later fix sits on its lines, its hunks are dropped and named.
+- **By hand**, where a later fix built on it (four fixes share `comfyqImages.ts`, five `comfyq.mjs`): one behaviour at
+  a time undone by a literal replacement in HEAD's file (the old code back, or the new branch made dead), built, its
+  tests run, put back. A first try that undid 0 of 3 hunks and passed 8/0 was thrown away: it tested nothing.
+- Baselines: the client's tests for these files 213/0 on HEAD; the farm's 358 passed, 4 skipped, on Node 26.13.0
+  and on the Farm app's Electron 45.7.0 (Node 24.23.0).
+
+**The table** (each row: undone alone, its test FAILED; the named assertion is the fix's own):
+
+| Fix | What | Undone by | Caught by |
+|---|---|---|---|
+| `e7ff9da5` M1 | Open WebUI's image path waits through failed answers, a minute cancels | hand | `comfyq-images` M1 |
+| `e7ff9da5` M3 | what the model needs checked before a picture leaves | hand | `comfyq-images` M3 |
+| `aad7dde4` M2 | LOL Vibe's follow outlives failed answers | hand | `comfyq` (two failed answers, then done) |
+| `aad7dde4` M5 | jobs ahead counted when the start time passed | hand | `comfyq` (*still 3 ahead*) |
+| `aad7dde4` L1 | a deleted chat: its result not kept / its reply not written | hand, each half | `comfyq`; `controller` L1 |
+| `aad7dde4` L2 | *a job takes about N s* | hand | `comfyq` (the list, the guide) |
+| `22797e2c` L3 | `pageOf`: ComfyQ's page named as text | hand | `comfyq` L3 |
+| `22797e2c` L4 | the follow says when its hour is up | hand | `comfyq` (*stopped following … after an hour*) |
+| `22797e2c` L5 | a loosely matched model id said first | minus one (the hunks dropped are `e0228cbb`'s and `b0086a8d`'s in `comfyq.mjs` and `comfyq.en.mjs`; no other fix touched `comfyqTools.ts`) | `comfyq-tools` L5 |
+| `b623c634` L8 | the ComfyQ catalog from 349903d | minus one | `comfyq-prompts` (2) |
+| `e163ab77` L9 | Files ▾ lists what the Preview copied | minus one | harness `k41` only (times out at line 85; passes on HEAD) |
+| `e0228cbb` | a cancel not taken said as such: 499, 502, 504 paths, and LOL Vibe; a deleted chat's job cancelled | hand, each of 5 | `comfyq-images` M1 (each path); `comfyq` (each) |
+| `80ded49d` L9 | a Generate reply survives export and import | minus one | `transfer` L9 |
+| `b0086a8d` L10 | the one-job refusal: LOL Vibe's words | minus one | `comfyq` L10 |
+| `b0086a8d` L10 | the one-job refusal: **the farm's words** | minus one | **nothing** (358/0): gap |
+| `849bbb75` L11 | Twinmotion's Preferences text names its picture | minus one | **nothing**: gap |
+| `0af41452` L12 | Generate takes only what a person types | minus one | `controller` L12 |
+| `271dd276` L13 | a 429 upload tried again | minus one | `comfyq-images`, `comfyq` L13 |
+| `71e2dcfa` L13 | the image wait counts from the request's arrival | minus one | `comfyq-images` L13 |
+| `3baccc4e` L8 | each bundle compared with its `.sha256` | minus one (`7ef8c753`'s hunk #1 dropped) | `shell-main` L8 |
+| `7ef8c753` | nothing left in the temp folder at a failed install | minus one | `shell-main` |
+| `54cf542a` | *Update Basalt* only for an older Basalt | minus one | farm `panel` |
+| `765a74f9` M4 | one computer cannot fill the gate's reading ceiling | minus one | farm `seat gate` M4 |
+| `423fd1e5` L14 | the relay's job list once every 2 s | minus one | farm `comfyq` L14 |
+
+**The two gaps, closed:**
+- **L11 (client):** a test in `shell/test/chat/unit/shell-main.test.mjs`: for Blender, the Unreal Editor and
+  Twinmotion, the Preferences sentence that says what goes to the farm's model names its picture, as privacy.md
+  says. It passes on `main` (121/0) and fails with L11 undone (*Twinmotion: the picture is named in that sentence*).
+- **L10's farm half:** the farm's test matched only *"a job waiting or running"*, which the old words also hold. The
+  tightened assertion (*"from this computer: wait for it to end, or cancel it where you started it."*, and never
+  *write “cancel”*) passes on HEAD on both Nodes (358 passed, 4 skipped) and fails with L10's farm half undone (357 +
+  1 FAILED). `farm/test` ships inside the Farm app, so it waits as
+  [2026-12-28-n48.farm-l10-test.patch](reviews/2026-12-28-n48.farm-l10-test.patch), applied after farm-v0.0.71 with
+  n° 47's: the two apply to `main` one after the other, and the farm suite passes with both (358 passed, 4 skipped).
+
+**Checks:** `test:chat` 2,137 passed, 0 failed, lint 306 files, 0 violations (02:26–02:28). Not run on undone states:
+the farm suite on Electron (the pure-JS tests that caught each farm fix ran on Node 26.13.0; the baseline and the
+patch ran on both). The freeze lines are unchanged: nothing under `shell/src`, `shell/renderer`, `farm/` or
+`farm-app/` moved.
+
 ## 2026-12-27 (02:00–03:33) — Night n° 47: **the docs pass: every release mark in the context modules checked against the tags**
 
 **The thread.** No answer in the chat to n° 46's three questions: the defaults are in DECISIONS (`be4b03a1`): no client
