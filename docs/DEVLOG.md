@@ -183,6 +183,22 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     real-dsh test); `81354ab3` and `40057e54`, blurred by a later strings change. `2713c07f` and `415ac39f` did not
     build and were not undone by hand.
   - **Strings or comments:** `4ef4d42e`, `79073f55`.
+- **The class rehearsal, run to answer n° 48's open question within one bundle** (2 clients, 3 min, `rel0231`, the
+  released 0.14.3 sidecar; after `npm run build`; alone, with no suite running beside it, 04:13–04:23). n° 48's slow
+  first runs were one bundle and its fast runs others, so the cause was *consistent with, not shown*. Tonight the
+  same bundle ran twice in a row. Its last run before was n° 48's of 12-28 at 03:49, about 24 h earlier.
+
+  | Run | Ready (s) | First chat (s) | Report |
+  |---|---|---|---|
+  | 04:13, the bundle unread for about a day | **48.5, 34.2** | 37.3, 35.2 | `rehearsal-2026-12-290318-2c.json` |
+  | 04:18, right after | 31.4, 15.8 | 21.3, 16.6 | `rehearsal-2026-12-290323-2c.json` |
+  | n° 48's run of the same bundle (12-28) | 30.7, 16.1 | 21.6, 17.6 | `rehearsal-2026-12-280254-2c.json` |
+
+  - Both runs are clean: 0 farm moves, no *keeps exiting*, `sealHeard` empty, no chat error.
+  - **For this bundle:** each client was 17 and 18 s slower to be ready on the first run after a day. The second run
+    matches last night's to within a second. That is one pair of runs, not a series, but the gap holds for both
+    clients, so it is a cold first read of the bundle's files, not the spread between clients.
+  - **For a person:** a laptop's first start of the day can be about 17 s slower than its later ones.
 - **The fifth patch, regenerated (03:45):** twelve behaviours in three files: `farm/test/run.js`,
   `farm-app/test/supervisor.test.js`, `farm/src/pysvc/check_services.py`. On a clean `main` the five apply in order,
   each file byte-identical to the one tested. With all five, the farm suite gives 366 passed, 3 skipped, on Node
