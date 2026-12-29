@@ -71,44 +71,9 @@ file stays the whole list.
 
 ## 1. Now
 
-00000000. **`lol init`'s closing hint names the wrong preinstall** (found 2026-12-27 by night n° 47's docs pass; help
-   text corrected to the code: work approved in advance). `farm/src/commands/init.js:29-30` prints *"The default
-   preinstall stages a ~8.6 GB Qwen3.8-27B: set "preinstall": [] … to skip it"*. The schema's default is `gemma4:12b`
-   (`config.js:741-743`, since farm-v0.0.53: `528475ef`, 2026-11-10; up to farm-v0.0.52 it was
-   `qwen3.8-27b-iq2xxs`), as farm.md and GETTING_STARTED say. The Farm app's *deps* phase says
-   *staged model (~8.6 GB)* (`installer.ts:53`); gemma4:12b's manifest sums 8.02 GB, as its wizard page says. **The
-   patch is ready:** [2026-12-27-n47.lol-init-preinstall.patch](../reviews/2026-12-27-n47.lol-init-preinstall.patch)
-   (the hint takes `defaultConfig().preinstall`; the init test asserts it; in a scratch worktree the test failed on
-   `main`, 357 + 1 failed, and passed with the patch, 358/0). **Apply it after farm-v0.0.71** (`farm/` and
-   `farm-app/` are frozen for the test build `0.0.70+n45`). **XS**. Farm.
-   **With it, a second held patch** (night n° 48's revert check, a test for behaviour that exists):
-   [2026-12-28-n48.farm-l10-test.patch](../reviews/2026-12-28-n48.farm-l10-test.patch). The farm's test of L10's
-   one-job refusal matched only words the old refusal also had; the tightened assertion passes on `main` on both
-   Nodes and fails with L10's farm half undone (DEVLOG 2026-12-28). **And a third:**
-   [2026-12-28-n48.farm-gate-500-test.patch](../reviews/2026-12-28-n48.farm-gate-500-test.patch), review n° 41's H1
-   for the seat gate itself: its own catch was guarded by no test (the suite passed without it); the new test makes
-   the gate's first step throw and fails without that catch. **And a fourth** (night n° 49):
-   [2026-12-29-n49.farm-catalog-bits-test.patch](../reviews/2026-12-29-n49.farm-catalog-bits-test.patch), for
-   `8d20f6e4` (Qwen4's catalog entry counted on its whole 56.8B): each of the catalog's 113 checkpoints must be classed
-   at the precision its format names. With `8d20f6e4`'s catalog values put back it fails on exactly Qwen4's two rows
-   (*FP8 … classed 16-bit, named 8-bit*; *GGUF Q4_K_M: classed 8-bit, named 4-bit*). **And a fifth** (night n° 49's revert check,
-   farm-v0.0.53 to 63 and two older commits):
-   [2026-12-29-n49.farm-revert-gaps-test.patch](../reviews/2026-12-29-n49.farm-revert-gaps-test.patch), fourteen
-   behaviours each undone alone with no test failing, now each failing its test:
-   - `lol down`'s use of `ownRuntime`, and `lol up`'s stale-run reap through it;
-   - the Ollama the run started, killed only while it is still an Ollama (`c19d5fab`);
-   - the process list read as UTF-8 (`e33a8980`), in the farm and in the Farm app's twin (`farm-app/test`);
-   - the seat gate given its names (`f12b268e`);
-   - Basalt's GPU reserve, its OCR part and its use (`3d9350c3`);
-   - ComfyQ's 256 KiB cap on a guide (`e4c7ef18`; its test's body was not JSON);
-   - vLLM started beside LiteLLM and the plugins (`04030e5d`);
-   - a 32-bit state not said to give drafting's memory back (`3e8e82b1`);
-   - the OCR service's declared length past 100 MB refused before reading (`4bcd8bc1`; in
-     `farm/src/pysvc/check_services.py`, which ships with the farm);
-   - **no document stays on the farm:** the reader's folder emptied at its start, at its stop and after `lol down`'s
-     kill (`291fb0fc`; privacy.md: the farm keeps nothing). Each of the three could be removed with no test failing;
-   - a preset on an Ollama farm making its pick the default model, and putting the catalog back on a failure
-     (`528475ef`).
+00000000. **On `main` since 2026-12-29, for the Farm app after farm-v0.0.71:** the five held patches of nights n° 47 to 49
+   (`6284877a`: `lol init`'s hint, and tests for eighteen behaviours none guarded) and the gate's own connection for each
+   request (`23c18e5d`: a chat could be told the model server was not answering when it was). 372 on both Nodes.
 
    Apply the five in this order: they apply together. With all five the farm suite passes: 368 passed, 3 skipped,
    on Node 26.13.0 and on the Farm app's Electron 45.7.0, with `LOL_PYSVC_PYTHON` set to `farm/.venv`'s Python so
@@ -237,14 +202,9 @@ file stays the whole list.
      farm's process exited (its code, the restart's number), and that the Farm app is closing. **On `main` since
      2026-12-21 16:37:** [the patch](../reviews/2026-12-21-n41.farm-log-kept.patch) (the Farm app's suite 16 + 3;
      four tests fail on the code before it). **S**. Farm app.
-   - **The farm's stop of 2026-12-21 04:28, to reproduce** (a test, nothing to build; the cause is not known:
-     DEVLOG 2026-12-21, three entries). Only on a weekend night, **the farm people use stopped first** (the owner's
-     rule of 2026-11-14), and started again after, its page compared. In this order: (1) a scratch `lol up` with its
-     log kept, and the same load beside it (28 busy processes, the harness's k25 group three times, forty seconds):
-     does its LiteLLM exit, does the farm's process exit, with which code and which last lines? (2) only if (1)
-     shows it: the test build's Farm app from a scratch data folder, with the log patch, under the same load: does
-     it restart the farm, does it end, and what do its three new lines say? Whatever it shows is a finding with its
-     log; a bug it reproduces is fixed with that run as its test. **S**. Farm, Farm app.
+   - **The farm's stop of 2026-12-21 04:28: not reproduced** (2026-12-29 18:55, the farm closed by the owner: the same load
+     three times beside two scratch farms, 330 of 330 requests answered, no process gone; DEVLOG). Closed: the Farm app
+     now writes who closes what and keeps the old log, so another stop would say why.
    - **L9, the client: the Project panel's Files menu misses what the Preview copied**: **fixed on `main`
      2026-12-24** (night n° 45: the list refreshed when the Preview's page has loaded; k41 checks it, failing before).
    - **L8, the client and the release pipeline: the Open WebUI bundle and the coding agent's runtime are unpacked
@@ -1174,27 +1134,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **Empty *New chat* rows stay in LOL Vibe's list** (review 2026-12-24 Q1): `controller.mjs` `newThread` writes the
   chat at once, so each *New chat* left unused stays (three after a morning's clicks, 2026-12-23). Whether a chat with
   no message is dropped when the person leaves it is **the owner's**, then a plan.
-- **HyperFlare's many-people mode, with NVIDIA's Qwen4 core for one RTX PRO 6000** (the owner's yes of 2026-12-22 for
-  the download and the measure, its many-people mode first): downloaded 2026-12-23 into night n° 44's scratch folder
-  (about 35 GB) with `flare` v0.7.9 (the native run needs the Windows copy in `scratchpad/d1223/hyperflare`, which a
-  reboot or a clean-up can clear: then a 50-minute download again); read offline ([TOOL_UPDATES_2026-12-23](../research/TOOL_UPDATES_2026-12-23.md)):
-  the resident deployment `gb202-tp1` serves **32 people at once** (1M window, DFlash2), the offloading one 4. Not
-  run: HyperFlare does not qualify many requests at once on Windows (its own `docs/windows.md`), so the measure is in
-  WSL; and 32 people beside the live farm's Basalt is a load test while it serves, on a shared card. **Ready to run:**
-  the core checked file by file against the Hub (27 files, 35.43 GB; a copy in WSL too, which cannot load it);
-  its consent read: NVIDIA
-  Corporation, verified through huggingface.co/nvidia, licence apache-2.0, signing key `52e4c188…`. **Not run:** at
-  02:57 Claude Code's auto mode refused to close the Farm app (the every-night start/stop rule notwithstanding), so the
-  card never came free. **A one-person smoke beside the live farm** (the card bounded at 28 GB): in WSL `flare` cannot
-  load this core here (*"host CUDA address collision"*, twice); natively on Windows the offloading deployment loaded
-  and its start timed out (*"startup tuning graph completion deadline expired"*), with Basalt on the same card (not
-  attributed); the resident 32-person deployment
-  (about 33 GiB) not tried beside the farm. **Needs:** the live farm stopped for about an hour, at a time the owner
-  chooses. Then, natively on Windows: the resident `gb202-tp1` loads and starts, or not; 1 and 30 people on 8k
-  conversations (Basalt's row: p95 2.1 s, p10 53.9), every reply checked whole (HyperFlare's own unqualified case is
-  replies ending early), a picture, tool calls. Or a Spark with the `gb10` core, on native Linux. **Decided
-  (2026-12-23 08:59, DECISIONS):** the owner closes the Farm app before the night session of 2026-12-27 and says so in
-  the chat; that night runs it.
 - **Twinmotion's MCP server as a tool in Open WebUI, like Blender** ([TWINMOTION_MCP_PLAN](TWINMOTION_MCP_PLAN.md)):
   **approved 2026-12-23 12:04, built the same day**; **checked with the owner's real Twinmotion 2026 (MCP 5.8.4) on
   2026-12-23 15:05** (statistics read, time set, its capture shown in the answer: HUMAN_TESTS ▸ Done, T15). Left: a
@@ -1445,6 +1384,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   - the Art-Net network card on a laptop with several.
 
 ## 5. Parked or dropped
+
+- **HyperFlare as the farm's engine: measured and set aside** (2026-12-29, [RESULTS](../spike/RESULTS.md)): 32 whole replies at
+  once, but a first word after 16 to 18 s when a class starts together (Basalt v0.10.0: 4.7 s). Look again if NVIDIA
+  qualifies many people at once.
+- **Basalt v0.11.0 and v0.12.0: measured and set aside** (2026-12-23 and 12-29, RESULTS): a class starting together waits
+  5.1 to 5.3 s, then 11 s. The pin stays v0.10.0; measure each new release the same way before moving it.
 
 - **A project's page that reads an ESP32 directly over `ws://`** (LOLVIBE_SKILLS_PLAN question 6): **dropped**, the
   owner 2026-12-14 (*"2 no"*). Boards go through the Computer's boxes; not asked again.

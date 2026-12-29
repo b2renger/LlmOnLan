@@ -3299,3 +3299,55 @@ bench (`docs/spike/class-bench/class-bench.mjs`, each person from its own 127.0.
   a seat 15 minutes).
 - Files: `results/pro6000-basalt0100-mistral5nano-hubpack-mxfp4__quality__think-off__20261221-141405.json`,
   `results/pro6000-scratchfarm-basalt0100-mistral5nano-hubpack-mxfp4-262k-class-*people-20261221.json`.
+
+# HyperFlare v0.8.0 with NVIDIA's Qwen4 core, for a class (RTX PRO 6000, the farm closed, 2026-12-29, by day)
+
+**Why:** the owner's yes of 2026-12-22, the time given on 2026-12-29 at 18:29 (*"3, you can do it right now"*). NVIDIA's
+own server and its own FP4 Qwen4 for this card, the resident `gb202-tp1` deployment, natively on Windows, the card empty.
+The class bench as for Basalt: each person from its own 127.0.0.n, ~4,000 fresh tokens each, three turns; the engine
+asked directly, no farm in front.
+
+- **It starts:** 11.4 s, 32 places, a cache of 6.77 M tokens, the whole card (96 GB). The start that timed out on
+  2026-12-23 shared the card with the farm's Basalt.
+- **Its replies are whole:** 96 of 96 (*balanced*) and 64 of 64 (*interactive*) with 32 people at once, the case its own
+  documentation does not qualify on Windows. 16 pictures at once right, 16 tool calls at once right.
+
+| 32 people at once | HyperFlare, balanced | HyperFlare, interactive | Basalt v0.10.0 (below, the same evening) |
+|---|---|---|---|
+| Cold start: first word p95 | **16.1, 17.6, 17.4 s: fail** | **18.2, 16.0, 15.8 s: fail** | 4.7 to 5.1 s |
+| Cold start: slowest tenth | 39.0, 43.7, 40.5 tok/s | 13.3, 10.0, 10.1 | 49 to 57 |
+| Under way: first word p95 | 0.50 to 0.57 s: pass | 0.25 to 0.28 s: pass | 0.29 to 1.05 s: pass |
+| Under way: slowest tenth | 37 to 40 tok/s | 18 to 21 | 50 to 59 |
+
+- 16 people from a cold start: 14.4 s; 30: 23.5 s (*balanced*), 14.1 s (*interactive*).
+- One person: 79 to 167 tok/s on the class's text, 859 on a text it can guess ahead.
+- **Verdict: not the class's engine.** A class that opens its texts together waits a quarter of a minute. The packs
+  differ (NVIDIA's FP4 here, the farm's MXFP8 there), so this compares two whole choices, not two engines on one pack.
+- Files: `results/pro6000-hyperflare080-win-qwen4fp4-gb202tp1-{balanced,interactive}-class-*-20261229.json`.
+
+# Basalt v0.12.0 against v0.10.0 (RTX PRO 6000, the farm closed, 2026-12-29 19:00-19:08, by day)
+
+**Why:** the owner's yes of 2026-12-29 18:29 (*"4, yes after the hyperflare test"*). A-B-A on the empty card, each round a
+whole farm (the packed Farm app 0.0.71's own files) at the live farm's settings: Qwen4 MXFP8, 524,288 tokens, 48 seats,
+INT8 K/V. Two warm-up runs a round, then 1, 16 and five times 32 people. The archive's signature and sum checked first.
+
+| | v0.10.0 | v0.12.0 | v0.10.0 again |
+|---|---|---|---|
+| 32, cold start: first word p95 | 5.10, 4.68, 4.69, 4.80, 4.70 s | **11.07, 11.09, 10.93, 10.83, 10.86 s: all fail** | 4.77, 4.74, 4.93, 4.84, 4.79 s |
+| 32, cold start: first word, half the people | 4.7 to 5.1 s | 5.0 to 5.1 s | 4.7 to 4.9 s |
+| 32, under way: first word p95 | 0.29 to 0.45 s | 0.40 to 0.50 s | 0.33 to 1.05 s |
+| 32, under way: speed, median | 60 to 69 tok/s | **79 to 84** | 62 to 81 |
+| 16, cold start: first word p95 | 2.40 s | **5.04 s: fails** | 2.51 s |
+| 1: speed under way | 364 tok/s | 489 | 372 |
+
+- **The pin stays v0.10.0:** v0.12.0 fails the class rule in five runs of five; v0.10.0 passes ten of eleven (its very
+  first run after the start took 5.10 s).
+- **Why, seen in the replies' own times:** on v0.10.0 the 32 first words come together, at 4.7 s. On v0.12.0 they come one
+  after another, 0.6 s for the first person to 11.4 s for the last. Its notes say it: a prompt is now read *beside* the
+  running replies, in small parts, so that *"a long prompt no longer stops the other chats"*. No setting of it was found
+  in its documentation. A gain for people who arrive one at a time, a loss for a class that starts together.
+- Pictures and tool calls the same on both (one picture; 16 tool calls at once, 16 right). **Not measured:** 16 pictures
+  at once: the check's own rule misread Basalt's wording on all three rounds.
+- **One request of 32 was answered 502 by our own gate** during v0.12.0's round: a fault of the farm's, not Basalt's,
+  found by it and fixed the same evening (DEVLOG 2026-12-29).
+- Files: `results/pro6000-farm071-basalt01{0,2}0-qwen4mxfp8-524k-48seats-{a1,b,a2}-class-*-20261229.json`.

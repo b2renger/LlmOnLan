@@ -27,6 +27,31 @@ Farm B: the packed Farm app's own files on its Electron, so the run is farm-v0.0
 - **Not run today:** the check on Open WebUI 0.14.0 (it passed on the same code, night n° 46). T16 and T14 part F have
   no word from the owner: both stay open in HUMAN_TESTS.
 
+**The two measures the owner opened the card for (18:50-19:08), and what they changed.** Both in
+[RESULTS](spike/RESULTS.md).
+- **HyperFlare v0.8.0** serves 32 people whole, but a class starting together waits 16 to 18 s for its first word
+  (Basalt: 4.7 s). Not our engine; the item is closed.
+- **Basalt v0.12.0** fails the class rule five times out of five (10.8 to 11.1 s): it reads new prompts one after another,
+  beside the running replies. The pin stays v0.10.0.
+
+**The farm's stop of 2026-12-21 04:28: not reproduced (18:55).** The plan's step (1), the farm closed by the owner: two
+scratch farms with their logs kept, 28 busy processes for forty seconds and the harness's k25 three times beside them.
+330 of 330 requests answered, the slowest in 27 ms; LiteLLM, the reader and the search kept their processes; no exit in
+either log. Step (2) was only for a stop that step (1) showed, so the item is closed. Since farm-v0.0.68 the Farm app
+writes who closes what, and keeps the old log beside the new one: the next stop, if any, will say.
+
+**Fixed: the farm's gate could tell a person the model server was not answering when it was (`23c18e5d`).** One of 32
+requests got that 502 during the Basalt measure, with nothing wrong in any log.
+- **Why:** Node's agent keeps an idle connection for 5 s; uvicorn, under LiteLLM, closes one after 5 s. A chat sent on a
+  kept connection as the other end closes it is reset before any answer, and the gate said the farm was down.
+- **The test** gives the gate an upstream that loses that race every time: the second chat got that very sentence
+  (371 passed, 1 failed). Each request now opens its own connection, on loopback: 372 passed on both Nodes.
+- That this was the cause of the measured 502 is inferred: the gate logs no reason for it.
+
+**farm-v0.0.71 released** (tag on `3f2d0ff1`, built and published 19:05; the three update files read 0.0.71). After its
+tag, the five held patches of nights n° 47 to 49 went on `main` (`6284877a`), with the gate's fix: both wait for the next
+Farm app.
+
 ## 2026-12-29 (02:00–05:35) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: eighteen behaviours no test guarded, each given a test (three committed, fifteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
 
 **The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No
