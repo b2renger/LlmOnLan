@@ -204,7 +204,9 @@
   or the farm's message bus on Wi-Fi; the Computer's Receive, Code, Preview and Send boxes read it, show it and answer
   it; a project's page never talks to a board itself, the plan's rule 5; its sketch type-checked with g++ against an
   Arduino stub, never compiled for a board here; *untested on a board*, the owner 2026-12-14), and **computer-page** (since 2026-12-29, not
-  released yet; `assets/skills/computer-page`, LlmOnLan's own: a page in front of a published graph of the Computer, [computer.md](computer.md)). Every bundled `SKILL.md` is at most 10 KB, named
+  released yet; `assets/skills/computer-page`, LlmOnLan's own: a page in front of a published graph of the Computer, [computer.md](computer.md)), and **motion** (since 2026-12-29, not
+  released yet; `assets/skills/motion`, LlmOnLan's own, some rules of movement learned from cinetic, MIT: a film made of code,
+  **Films** below; harness `k47`). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
@@ -246,7 +248,7 @@
   day): a person's per-project switch that adds the Computer's MCP server to the agent's profile (an `mcp-client` row;
   the bearer via `!!js` from `LOL_MCP_TOKEN` in the runtime env, never in the patch file) — the agent builds and runs
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
-  the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs` too) and `/lol-farm.json`
+  the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs`, `/lol-motion.mjs` and `/lol-mediabunny.mjs` too) and `/lol-farm.json`
   (the farm's address and default model, never its password) — never on the LAN share; and, since v0.2.29, the first
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
@@ -269,6 +271,15 @@
   reads changed; the code and the data keep the old name (`renderer/chat/`, `#lolchat`, the `lol-chat` IndexedDB,
   the `chat` view value, `.lolchat.json` exports), so no history moves and old exports still import. Whether OWUI ships is `src/main/clientMode.ts` `OWUI_ENABLED` + the
   renderer's `NO_OWUI` (flip both; a no-OWUI build hides the Open WebUI button).
+  **Films** (since 2026-12-29, not released yet; LOL_MOTION_PLAN step 1): `/lol-motion.mjs` (`assets/agent-page/`) turns a page's list of shots into a
+  film. One rule: `draw(g, t, s)` draws the moment `t` from `t` alone, on a canvas, so any moment can be asked for in any order and a slow
+  computer makes the same film as a fast one. It plays the film, shows a contact sheet (12 pictures at most, each with its time and how
+  much changed), **checks the film by code** (a shot that throws, is empty, or does not move unless it says `still`; two different pictures for one
+  moment; words cut by the edge, too small or on one another; a sound longer than the film) and writes the .mp4 with
+  Mediabunny (`lol-mediabunny.mjs`), which also reads a clip picture by picture. The faults are the page's errors, so the page check says
+  them after a reply; the agent never gets a picture of the film by itself. The project's server sends .mp4, .webm, .glb, .gltf and .bin
+  since `76594944`: before, a page got a 404 for a video or a 3D model of its own project (the released `threejs` skill promised the models).
+  Leaving LOL Vibe empties the Preview, and ends a film being made.
   **All of the client's data is in DATA_DIR** (owner rule 2026-09-27): the main window runs on
   `session.fromPath(<DATA_DIR>/lol-client)` (`src/main/clientData.ts`), so LOL Vibe's IndexedDB + the
   window's localStorage live there, next to OWUI's data. Before app `ready` the boot applies a pending

@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (00:22), at night; recorded 00:26.** On the three films of LOL_MOTION_PLAN step 1: *"the films are pretty basic, can we go further and
+  have subjects and styles , we need to have professional motion design films"*. So: **step 1 is not good enough yet, and goes on.** Read as: each film shows
+  its real subject, in a named style that a word of the message chooses. The window, the shot list and the sound (steps 2 to 5) are not approved by this.
 - **2026-12-29, the chat (22:24, 22:37 and 22:38), by day; recorded 23:05.** For this run only: agents allowed (*"You can spaw agents
   if needed"*), *"Do all the automated test you can do using the app through their actual interfaces"*; then *"continue until all
   the tasks are down and write a clean sum up. After that you'll need to review all the docs and be sure it synch up nicely with the

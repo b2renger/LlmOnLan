@@ -8,7 +8,7 @@ archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the
 before 2026-12-29 17:30 has shipped since, in client **v0.2.32** (2026-12-29), Farm app **farm-v0.0.71** (the same day) or
 an earlier release. On `main` and not released: for the client, ComfyQ's own server behind Open WebUI's tool
 (`3065ccf5`), Generate following its job after a restart (`40c56651`), the Computer's new tools, the apps' door, a graph
-published as a tool and a page in front of one (`8b4a16d0` to `435a9a41`); for the farm, the first item after the next
+published as a tool, a page in front of one, and films made of code (`8b4a16d0` to `76594944`); for the farm, the first item after the next
 chapter's steps below ([status](../context/status.md)).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
@@ -78,10 +78,17 @@ file stays the whole list.
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 and 1, the door with PhotoCraft: **done the same evening**, not released yet.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **done the same evening**, not released yet.
-   3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films. **M**.
+   3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films: built the same night, not released yet. The owner: *"pretty basic"*, subjects and
+      styles are wanted (2026-12-30 00:22): **step 1b, under way**.
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
+- **Found in the code while the documents were read against it (2026-12-29), nothing changed yet. S each**, read in the source, not reproduced:
+  - the panel's list says a model fits a GPU while a start would refuse it: `farm/src/vllm.js` `gpuFit` keeps 1 GiB for conversations,
+    `poolGib` asks for one whole person's;
+  - a wrong farm password on ComfyQ's routes (`farm/src/selfServer.js`) is refused at once, without the 0.4 s wait of the admin page's;
+  - the *Computer* preset says "Every plugin on" (`farm/src/presets.js` `pluginReason`); ComfyQ and the SVG tracer are never switched;
+  - Open WebUI's ComfyQ tool asks the machine it used last first, even when the farm no longer lists it (`shell/src/main/comfyqOwn.ts` `find`).
 - **On `main` since 2026-12-29, for the Farm app after farm-v0.0.71:** the five held patches of nights n° 47 to 49
   (`6284877a`: `lol init`'s hint, and tests for eighteen behaviours none guarded) and the gate's own connection for each
   request (`23c18e5d`: a chat could be told the model server was not answering when it was). 372 on both Nodes.
@@ -434,13 +441,19 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
+- **`privacy.md`, eight sentences to add or correct** (the documents' review, 2026-12-29; the file is untouched): (1) *every address stays on the host the
+  chat goes to*: not ComfyQ's machines, once `3065ccf5` is released; (2) a Home box also reads forecasts, calendar events and past
+  values; (3) the files a person picks for a creative app, and what it made, are copied under `DATA_DIR/apps`; (4) the picked files' names, and which apps are
+  on, reach the model too; (5) *new chats have it*: only on a computer with a creative app; (6) a published graph's inputs and outputs are named to the
+  model, and LOL Vibe's agent with *Use the Computer* gets the list; (7) blender-mcp comes inside the app, it is not fetched by pip; (8) Open WebUI's *Share*
+  can open openwebui.com (`ENABLE_COMMUNITY_SHARING`, on by default there): say it, or switch it off by env. **S**.
 - **The plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)): what is not approved yet of each, in the order
   recommended. No code before the owner's yes:
   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md): the ArtCraft suite, SketchUp, Rhino, physika, and a chat that suggests its tools.
      Steps 2 to 6 (the rest of the suite, then SketchUp, Rhino, physika).
   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md): a graph published as a tool, a page's backend, and boxes of one's own.
      Steps 4 to 7.
-  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, after the three test films.
+  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, after step 1b.
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
      followed in space, as an experiment. A sentence for privacy.md.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4); running Neutrino-2's closed engine.

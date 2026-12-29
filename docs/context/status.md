@@ -20,6 +20,8 @@
 >   Computer's tools remove and rename what a model built (`8b4a16d0`); a graph published as a tool in Open WebUI
 >   (`04cbd752`, `29f504ca`) and a LOL Vibe page in front of a graph (`851f05bb`, `435a9a41`;
 >   [COMPUTER_BACKEND_PLAN](../plans/COMPUTER_BACKEND_PLAN.md) steps 1 to 3);
+> - client: films made of code in LOL Vibe (`cda22fac`, `76594944`; [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 1). The second one also
+>   fixes a released fault: a project's page got nothing when it loaded a video or a 3D model of the project;
 > - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
 >   told that the model server was not answering when it was).
 

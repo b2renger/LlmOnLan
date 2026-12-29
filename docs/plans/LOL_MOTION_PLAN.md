@@ -1,6 +1,7 @@
 # LOL_MOTION_PLAN: films made from code, shot by shot, with Blender, the Craft apps and ComfyQ
 
-**Status: step 1 approved by the owner, 2026-12-29 (20:22), after the apps' measurement; steps 2 to 5 wait. Nothing is built.**
+**Status: step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
+further and have subjects and styles , we need to have professional motion design films"*. So step 1 goes on (step 1b below); steps 2 to 5 wait.**
 The order (*"1, yes"*, 19:46): **the skill and three test films first, the window after.** The ask (18:29): *"I am thinking about building
 a lol motion tab to build videos from code aswell"*, and (19:29) *"a lol motion window that could orchestrate code and mcps
 with blender and artcraft apps"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the projects read are in
@@ -36,7 +37,7 @@ project's folder.
   haven't read what it sends home.
 - **B. Our own small one, on what we ship (recommended).** One rule for every code shot: a function `seek(t)` that draws
   the picture at time *t*. A hidden window asks for each frame in turn, so a slow computer makes the same film as a fast
-  one, only later (step 1 starts simpler, with the page itself). We borrow [cinetic](https://github.com/Leonxlnx/cinetic)'s rules of motion design (MIT), and
+  one, only later (step 1 starts simpler, with the page itself; as built, the rule is `draw(g, t, s)`). We borrow [cinetic](https://github.com/Leonxlnx/cinetic)'s rules of motion design (MIT), and
   nanolize's skill for Blender films (Apache-2.0) and its habit of comparing each shot with its brief.
 - **C. Remotion.** Its licence is its own; it is free for non-profits, and schools are not named. No.
 
@@ -59,6 +60,23 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
      French voice. In step 1 Blender is not a maker yet.
    - *From you:* one brief you would really use for the third film, and your eye on the three.
    - *Done when:* you'd show one of them to a class. If none, we stop here and you have lost a skill, not a window.
+   - **As built** ([client](../context/client.md), *Films*): the page is one `index.html` that imports `/lol-motion.mjs`. Each shot is a function
+     `draw(g, t, s)` that draws the moment `t` from `t` alone. The library plays, shows the contact sheet, checks the film by code
+     and writes the .mp4.
+   - **The three films**, each written by LOL Vibe's agent (Qwen4) from one French message, then remade once: *Portes ouvertes*, 10 s;
+     *Températures à Paris 2026*, 20 s; *LlmOnLan pour les enseignants*, 30 s, with a voice, a ComfyQ picture and a Blender clip. One to
+     two minutes of writing each time; two to three seconds to make the .mp4 on this computer.
+   - **What they taught:** the first versions were correct and banal, all alike; the skill now asks for a look of the film's own. One
+     round of *Contact sheet ▸ Annotate ▸ Send to the agent* corrected what was asked in both films it was tried on (1 and 3).
+   - *Not checked:* a Mac, Linux, a slow laptop, the packed client, a class at once.
+1b. **Subjects and styles** (the owner, 2026-12-30 00:22). Size **M**. The first films were a title over rectangles, because the library
+   gave the model an empty canvas and the model draws without seeing. So the craft moves into the library:
+   - **A style decides how a shape is made**, not only its colours: a flat poster, cut paper with its shadows and its 12 pictures a second, a two-ink print,
+     a hand's line that draws itself, light in the dark. Each has its letters, its texture, its movement and its passage from shot to shot.
+   - **A subject is only its outlines** (people with joints, objects, places, any SVG of the project), so every subject goes with every style.
+   - **The engine:** a camera with depth, passages drawn from both shots, movement blur when the .mp4 is made.
+   - The skill is rewritten around choosing and staging. The check still finds an empty shot, a still one, and cut or overlapping words.
+   - *Done when:* the same story in several styles looks like several films, and LOL Vibe's agent makes one you'd show, from one sentence.
 2. **The shot list as a file** in the project (`film.json`: size, shots, seconds, maker, brief, file), written and read by the
    agent, with *Redo* on one shot. *Done when:* changing one sentence remakes one shot.
 3. **The window**, LOL Motion: the list on the left, the shot in the middle, a strip of frames under it, the agent on the
@@ -73,10 +91,12 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 - **A class of 30** making films at once has not been measured. The pictures are made on each person's computer; the
   model and ComfyQ are shared, and ComfyQ makes one job at a time per machine.
 - **Blender:** students run it themselves or borrow a school machine (your answer, 19:46).
-- **Privacy:** the strips of frames go to the farm's model, as the page check's pictures already do. No new line for step
-  1; each new maker follows its own.
+- **Privacy:** nothing of the film goes to the farm's model by itself. The page check sends words, and only when the person presses *Try to fix the
+  errors*; the contact sheet goes when they press *Annotate* and *Send to the agent*, which privacy.md already covers. (The first version of this plan
+  said the check already sent pictures: it does not.) Each new maker follows its own rules.
 
 ## Questions
 
-1. **Start step 1?** Recommended: yes, it is the cheapest way to know whether the window is worth building.
-2. **A real brief** for the third film. Default: a 30 s presentation of LlmOnLan for the school's teachers.
+1. ~~Start step 1?~~ Yes (2026-12-29 20:22), done.
+2. ~~A real brief for the third film.~~ The default was taken: a 30 s presentation of LlmOnLan for the school's teachers.
+3. ~~Would you show one of the three to a class?~~ Not these: *"pretty basic"* (2026-12-30). Step 1b.

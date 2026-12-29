@@ -9,6 +9,38 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (23:20) to 2026-12-30 (00:30), by night: **films made of code in LOL Vibe, and three of them** (LOL_MOTION_PLAN step 1); every document read against the code
+
+- **Built** (`cda22fac`): `/lol-motion.mjs`, served to a project's page by its Preview ([client](context/client.md), *Films*), Mediabunny 1.66.8 for the .mp4
+  (unmodified, MPL-2.0, its sum checked), and the skill **motion**. A shot is a function that draws the moment `t` from `t` alone.
+- **Three films made in the real client** (dev build, Open WebUI 0.14.3, Qwen4 on spark-59f9), each from one French message, then remade once:
+
+  | Film | Written in | The .mp4 |
+  |---|---|---|
+  | *Portes ouvertes*, 10 s, pure code | 68 s, then 97 s with the corrected skill; one round of marks, 89 s | 1080p, 0.3 MB |
+  | *Températures à Paris 2026*, 20 s, twelve monthly means | 64 s, then 84 s; the twelve figures and their mean are right | 1080p, 1.0 MB |
+  | *LlmOnLan pour les enseignants*, 30 s: seven sentences by the farm's own voice, a ComfyQ picture, a Blender clip | 133 s; one round of marks, about 2 min 40 | 1080p with sound, 2.4 MB |
+
+  Each .mp4 took 2 to 3 s to make on this computer, and plays back whole (read again from the file: size, length, sound).
+- **What the films found, fixed the same night** (`76594944`, tests in `studio` and `k47`):
+  - **a project's page got a 404 for its own video or 3D model.** The Preview's server knew no .mp4, .webm, .glb, .gltf or .bin. Older than today: the
+    released skill `threejs` tells the agent to load a .glb of the project;
+  - `prog(…, 'back')` gave −0.00000000000001 before its start, and a circle refuses a negative radius;
+  - the contact sheet showed 6 pictures of 12, and the *Make the film* button was below the Preview's edge;
+  - a title could leave one word alone on its last line, or *10 h* cut in two;
+  - all three first films looked like the skill's example. The skill now has another example and asks for a look of the film's own.
+- **Left as they are:** in film 1's last picture the hours read on two lines (*10 h –* / *18 h*); in film 2 the *C* of *24,4 °C* touches the sun; film 3 starts on
+  an empty ground for its first instant, and its laptop shot is the weakest.
+- **A page that waited for a slow Computer** (`435a9a41`, the advisor's review of the step below): the Computer is told that the page gave up, and a run
+  stopped after its longest time with the window closed no longer throws.
+- **The documents** (`e2df0b4c`): nine agents, one part each, read every README, context module, guide and plan against the code; each change was read again
+  before the commit. About 160 corrections. [The plans' map](plans/README.md) went from about 1,400 lines to 669, no open item lost. The faults they found in the
+  code, and the sentences privacy.md needs, are for the owner: nothing changed there.
+- **Tests:** the whole client harness on `76594944`, 450 scenarios passed, 0 failed (three parts at once, 00:20 to 00:28). Unit tests 2,177 passed, 0 failed, 1 skipped; lint 0.
+- **Not checked:** a Mac, Linux, a slow laptop, the packed client, a class making films at once.
+- **The owner, 00:22:** *"the films are pretty basic, can we go further and have subjects and styles , we need to have professional motion design films"*
+  (DECISIONS). Step 1 goes on: the plan's step 1b.
+
 ## 2026-12-29 (22:40-23:20), by day: **a page made in LOL Vibe in front of a graph of the Computer** (COMPUTER_BACKEND_PLAN step 3)
 
 A page imports `/lol-computer.mjs` and runs a published graph by its name: texts and pictures in, texts and pictures out, the steps, a Stop

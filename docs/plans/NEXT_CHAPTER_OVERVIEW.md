@@ -27,7 +27,7 @@ way to use a whole graph as one tool, or behind a page.
 | 1 | [**Apps as tools**](APPS_DOOR_PLAN.md): ArtCraft, SketchUp, Rhino, physika, and a chat that suggests them | a book cover made by PhotoCraft, from a chat | M, then S an app | the extension in SketchUp; a computer with Rhino |
 | 2 | [**The Computer as a backend**](COMPUTER_BACKEND_PLAN.md) | your own page with a photo button, a graph behind it | S or M a step | nothing for steps 1 to 3 |
 | 3 | [**The Computer sees and hears**](COMPUTER_SENSES_PLAN.md) | the cups found on a photo; a sketch that follows your hand | S or M a step | a school laptop for ten minutes; a webcam |
-| 4 | [**LOL Motion**](LOL_MOTION_PLAN.md) | three short test films | M for the skill, then L | a real brief, your eye on the films |
+| 4 | [**LOL Motion**](LOL_MOTION_PLAN.md) | three short test films (**made**, *"pretty basic"*: now subjects and styles) | M, then L for the window | your eye on the films |
 | 5 | [**Helper models**](HELPER_MODELS_PLAN.md): Neutrino-2, Superintelligence-1 | a table: who picks the right tool, how fast | S | a yes to run Neutrino-2's closed engine (both downloads approved) |
 | 6 | [**Pi**](PI_TRIAL_PLAN.md) | a table: Pi against LOL Vibe's agent | S and a night or two | a night with the farm closed |
 | 7 | [Gemini Live](GEMINI_LIVE_PLAN.md) | set aside: plan 8 instead | | |
