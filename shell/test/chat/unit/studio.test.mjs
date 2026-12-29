@@ -1176,6 +1176,13 @@ export default (test) => {
       const local = await get(first.url, { host: `127.0.0.1:${new URL(first.url).port}`, path: '/refs/image.jpg' });
       assert.equal(local.status, 200, 'the Preview keeps serving refs/');
       assert.equal(local.body, 'a pasted screenshot');
+      // What a person adds with Open folder and a page may show: a clip (the motion skill), a model (the threejs skill).
+      // Both skills promised them and the server answered 404 (2026-12-30, a film with a Blender clip). A program stays out.
+      for (const [f, status, type] of [['lampe.mp4', 200, 'video/mp4'], ['lampe.webm', 200, 'video/webm'], ['lampe.glb', 200, 'model/gltf-binary'], ['lampe.gltf', 200, 'model/gltf+json'], ['lampe.bin', 200, 'application/octet-stream'], ['lampe.exe', 404, '']]) {
+        fs.writeFileSync(path.join(root, PID, 'refs', f), 'x');
+        const got = await get(first.url, { host: `127.0.0.1:${new URL(first.url).port}`, path: `/refs/${f}` });
+        assert.deepEqual([got.status, got.type], [status, type], f);
+      }
       assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}` })).status, 200, 'and the page itself is still shared');
       assert.equal((await get(lanUrl, { host: `192.0.2.10:${port}`, method: 'PUT' })).status, 405, 'read-only');
       assert.deepEqual((await studio.serve(PID)).lan, on.urls, 'the panel learns the share state from serve()');

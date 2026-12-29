@@ -15,8 +15,8 @@ export default async (/** @type {any} */ test) => {
 
   test('lol-motion: prog runs from 0 to 1 between its two moments and stays there; rand is the same every time', () => {
     for (const ease of ['linear', 'in', 'out', 'inOut', 'back', 'unknown']) {
-      assert.equal(M.prog(-1, 0, 2, ease), M.prog(0, 0, 2, ease), `${ease}: nothing before`);
-      assert.ok(Math.abs(M.prog(0, 0, 2, ease)) < 1e-9 && Math.abs(M.prog(2, 0, 2, ease) - 1) < 1e-9 && M.prog(9, 0, 2, ease) === M.prog(2, 0, 2, ease), ease);
+      // Exactly: 'back' gave -1e-14 before its start, and a circle refuses a negative radius (2026-12-29, the skill's own example).
+      assert.deepEqual([-1, 0, 2, 9].map((t) => M.prog(t, 0, 2, ease)), [0, 0, 1, 1], ease);
     }
     assert.ok(M.prog(1.6, 0, 2, 'back') > 1, 'back goes past its place');
     assert.equal(M.prog(1, 1, 1), 0, 'two equal moments are no division by zero');
@@ -46,6 +46,11 @@ export default async (/** @type {any} */ test) => {
     }
     const one = fake(); const b = M.write(one, 'Court', { y: 100, size: 100 });
     assert.deepEqual([b.size, b.top, b.bottom], [100, 100, 218], 'a text that fits keeps its size');
+    // 100 px a letter in 1,700: "La température à / Paris" before (2026-12-29, the first films LOL Vibe made).
+    const two = fake(); M.write(two, 'La température à Paris', { size: 200, width: 1700 });
+    assert.deepEqual(two.drawn.map((d) => d.y > two.drawn[0].y), [false, false, true, true], 'two lines of about the same length, no word left alone');
+    const fr = fake(); M.write(fr, 'Samedi 6 février de 10 h à 18 h : « entrez » !', { show: 1 });
+    assert.deepEqual(fr.drawn.map((d) => d.s), ['Samedi', '6', 'février', 'de', '10\u00a0h', 'à', '18\u00a0h\u00a0:', '«\u00a0entrez\u00a0»\u00a0!'], 'a line never ends between a number and its unit, nor before French punctuation');
   });
 
   test('lol-motion: show brings the words in one after the other, all of them whole at 1', () => {

@@ -17,7 +17,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { killTree } from './util';
-import { projectDir, resolveIn, validateId } from './projectsPath';
+import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
 } from './projectGit';
@@ -486,7 +486,11 @@ const MIME: Record<string, string> = {
     '.webp': 'image/webp', '.ico': 'image/x-icon', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg',
     '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2', '.glsl': 'text/plain; charset=utf-8',
     '.frag': 'text/plain; charset=utf-8', '.vert': 'text/plain; charset=utf-8',
+    '.mp4': 'video/mp4', '.webm': 'video/webm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json',
 };
+/** What a page may load from its project: the files the app reads and writes, and the clips (motion) and models (threejs) a
+ *  person adds with Open folder. The app itself never opens those: the projects API keeps its own lists. */
+const SERVED: readonly string[] = [...TEXT_EXT, ...BIN_EXT, '.mp4', '.webm', '.glb', '.gltf', '.bin'];
 
 interface Rt {
     child: ChildProcess; key: string; buf: string; stderr: string; dead: boolean;
@@ -1384,7 +1388,7 @@ function fileServer(root: string, id: string, host: string, addresses: () => str
             res.end(req.method === 'HEAD' ? undefined : extra.body);
             return;
         }
-        const r = resolveIn(root, id, rel);
+        const r = resolveIn(root, id, rel, { exts: SERVED });
         if (!r.ok) { res.writeHead(404).end(); return; }
         // resolveIn judges the path as written; a link in the project (a pulled repository can carry one) would still
         // be followed out of it — to any file of this account, served to the LAN. So the REAL path must be inside too.

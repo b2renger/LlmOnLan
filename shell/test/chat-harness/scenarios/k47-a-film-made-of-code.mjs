@@ -33,7 +33,8 @@ const made = async () => {
   for (const t of [0.05, 0.75, 1.15, 1.95]) { const x = small((await sink.getCanvas(t)).canvas); const y = small(await f.at(Math.floor(t * 10 + 1e-6) / 10)); let n = 0; for (let q = 0; q < x.length; q += 1) n += Math.abs(x[q] - y[q]); off.push(n / x.length); }
   return { name: a.download, words: a.textContent, seconds: await v.computeDuration(), pictures: (await v.computePacketStats()).packetCount, size: [v.displayWidth, v.displayHeight], off };
 };
-addEventListener('message', async (e) => { if (e.data && e.data.make) parent.postMessage({ k47: { made: await made().catch((x) => ({ error: String(x) })) } }, '*'); });
+const sheet = () => { root.querySelector('.see').click(); const all = [...root.querySelectorAll('.strip button')].map((b) => b.getBoundingClientRect()); const r = { whole: all.every((b) => b.top >= 0 && b.bottom <= innerHeight), smallest: Math.round(Math.min(...all.map((b) => b.width))), on: innerWidth + 'x' + innerHeight }; root.querySelector('.see').click(); return r; };
+addEventListener('message', async (e) => { if (e.data && e.data.sheet) parent.postMessage({ k47: { sheet: sheet() } }, '*'); if (e.data && e.data.make) parent.postMessage({ k47: { made: await made().catch((x) => ({ error: String(x) })) } }, '*'); });
 const s = root.querySelector('.strip').getBoundingClientRect();
 parent.postMessage({ k47: { faults: f.faults, state: root.querySelector('.state').textContent, strip: [...root.querySelectorAll('.strip button')].map((b) => b.textContent), wide: s.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth } }, '*');
 </script></body></html>`.replace(/\n/g, ' ');
@@ -92,6 +93,10 @@ export default [
             h.assert(good.wide, 'the strip fits the Preview');
             const second = await row(h, 2);
             h.assert(!second.fix && !/Shot/.test(second.note), JSON.stringify(second));
+            // Its contact sheet, whole: the person sends what shows (Annotate), and the agent must not take half a film for all of it.
+            await h.eval(() => { /** @type {any} */ (document.querySelector('#lolchat .chat-proj-frame')).contentWindow.postMessage({ sheet: 1 }, '*'); });
+            const { sheet } = await said(h, 'sheet');
+            h.assert(sheet.whole && sheet.smallest >= 60, JSON.stringify(sheet));
             await h.eval(() => { /** @type {any} */ (document.querySelector('#lolchat .chat-proj-frame')).contentWindow.postMessage({ make: 1 }, '*'); });
             const { made } = await said(h, 'made');
             h.assert(!made.error, made.error);

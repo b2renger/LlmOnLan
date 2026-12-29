@@ -59,15 +59,18 @@ const EASE = {
   linear: (x) => x, in: (x) => x ** 3, out: (x) => 1 - (1 - x) ** 3, inOut: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2),
   back: (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2,   // goes a little past its place, then settles
 };
-/** How far a movement is, 0 to 1, that starts at `from` seconds and ends at `to`. `ease`: linear, in, out, inOut, back. @param {number} t @param {number} from @param {number} to @param {string} [ease] */
-export const prog = (t, from, to, ease = 'out') => (EASE[ease] || EASE.out)(clamp((t - from) / Math.max(1e-6, to - from)));
+/** How far a movement is, that starts at `from` seconds and ends at `to`: 0 before and 1 after, exactly (a circle refuses a radius of -1e-14). `ease`: linear, in, out, inOut, back. @param {number} t @param {number} from @param {number} to @param {string} [ease] */
+export const prog = (t, from, to, ease = 'out') => (t <= from ? 0 : t >= to ? 1 : (EASE[ease] || EASE.out)((t - from) / (to - from)));
 /** From a to b. @param {number} a @param {number} b @param {number} p */
 export const mix = (a, b, p) => a + (b - a) * p;
 /** A number from 0 to 1 that is always the same for the same i (Math.random would change at every picture). @param {number} i */
 export const rand = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
+/** What a line never ends between: a number and its unit, a French « word », and what comes before : ; ! ? % € °. @param {string} s */
+const hold = (s) => s.replace(/(?<=\d) (?=\p{L}{1,2}(?!\p{L}))|(?<=«) | (?=[:;!?»%€°])/gu, '\u00a0');
+
 /**
- * Text that wraps, and shrinks until it fits. `x` (its left, its middle or its right, as `align` says) and `y` (its top) may be
+ * Text that wraps in lines of about the same length, and shrinks until it fits. `x` (its left, its middle or its right, as `align` says) and `y` (its top) may be
  * left out: the middle of the picture. `show`, 0 to 1, brings the words in one after the other. Returns where it is, so
  * the next text can go under it: `y: a.bottom + 30`.
  * @param {G} g @param {string} text @param {{x?: number, y?: number, width?: number, size?: number, weight?: number|string, font?: string, color?: string, align?: 'left'|'center'|'right', line?: number, show?: number}} [o]
@@ -80,27 +83,37 @@ export function write(g, text, o = {}) {
   const room = align === 'center' ? 2 * Math.min(x, W - x) : align === 'left' ? W - x : x;
   const width = Math.min(o.width || W * 0.84, Math.max(W * 0.1, room - W * 0.02));
   const gap = o.line || 1.18;
-  const paras = String(text ?? '').split('\n').map((p) => p.split(/\s+/).filter(Boolean));
+  const paras = hold(String(text ?? '')).split('\n').map((p) => p.split(/[ \t]+/).filter(Boolean));
   let size = o.size || H / 12;
   /** @type {{words: string[], w: number}[]} */ let lines = [];
   g.save();
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  for (let tries = 0; tries < 40; tries += 1, size *= 0.94) {
-    g.font = `${o.weight || 600} ${size}px ${o.font || '"Segoe UI", system-ui, sans-serif'}`;
-    const space = g.measureText(' ').width;
-    lines = []; let wide = false;
+  /** The lines at a width, or null when a word alone is wider. */
+  const wrap = (/** @type {number} */ within) => {
+    const space = g.measureText(' ').width; /** @type {{words: string[], w: number}[]} */ const out = []; let wide = false;
     for (const words of paras) {
       /** @type {{words: string[], w: number}} */ let line = { words: [], w: 0 };
       for (const word of words) {
         const w = g.measureText(word).width;
-        if (w > width) wide = true;
-        if (line.words.length && line.w + space + w > width) { lines.push(line); line = { words: [], w: 0 }; }
+        if (w > within) wide = true;
+        if (line.words.length && line.w + space + w > within) { out.push(line); line = { words: [], w: 0 }; }
         line.w += (line.words.length ? space : 0) + w;
         line.words.push(word);
       }
-      lines.push(line);
+      out.push(line);
     }
-    if (!wide && lines.length * size * gap <= (o.y === undefined ? H * 0.92 : H * 0.97 - o.y)) break;
+    lines = out;
+    return wide ? null : out;
+  };
+  for (let tries = 0; tries < 40; tries += 1, size *= 0.94) {
+    g.font = `${o.weight || 600} ${size}px ${o.font || '"Segoe UI", system-ui, sans-serif'}`;
+    if (wrap(width) && lines.length * size * gap <= (o.y === undefined ? H * 0.92 : H * 0.97 - o.y)) break;
+  }
+  // No word left alone on the last line: the narrowest width that keeps the same number of lines.
+  if (lines.length > paras.length) {
+    const whole = lines; let lo = 0; let hi = width;
+    for (let k = 0; k < 10; k += 1) { const mid = (lo + hi) / 2; if ((wrap(mid) || []).length === whole.length) hi = mid; else lo = mid; }
+    lines = wrap(hi) || whole;
   }
   const high = lines.length * size * gap;
   const top = o.y ?? (H - high) / 2;
@@ -400,17 +413,16 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
     button,a.save{font:inherit;color:#e8eaf0;background:#262a34;border:1px solid #3a4050;border-radius:6px;padding:7px 12px;cursor:pointer;text-decoration:none}
     button:hover,a.save:hover{background:#30364a} button:focus-visible,a.save:focus-visible{outline:2px solid #7aa2ff;outline-offset:2px}
     button:disabled{opacity:.45;cursor:default} button.main,a.save{background:#3559c7;border-color:#3559c7}
-    .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px}
+    .strip{align-items:start;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px}
     .strip button{padding:0;border:0;background:none;text-align:left;font-size:11px;line-height:1.3;color:#b9bfcd;min-width:0}
     .strip canvas{width:100%;display:block;border-radius:3px;border:1px solid #3a4050;margin-bottom:2px}
     .strip b{color:#e8eaf0;font-weight:600}
-    .sheet .stage,.sheet .play{display:none} .sheet .strip{grid-template-columns:repeat(3,minmax(0,1fr))} .sheet .strip button{font-size:13px}
-    ul{margin:10px 0;padding:0 0 0 18px;color:#ffc48a} p{margin:8px 0;color:#9aa1b2}
+    .sheet .stage,.sheet .go,.sheet input,.sheet output{display:none} .sheet .strip button{font-size:12px}
+    ul{margin:10px 0;padding:0 0 0 18px;color:#ffc48a} p{margin:8px 0;color:#9aa1b2} .said:empty{display:none}
     @media (max-width:520px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
   </style><div class="f"><h1></h1><canvas class="stage"></canvas>
-  <div class="row play"><button class="go"></button><input type="range" min="0" step="0.01" value="0"><output></output></div>
-  <div class="strip"></div><ul hidden></ul><p class="state" role="status"></p>
-  <div class="row"><button class="main make"></button><button class="see"></button><span class="said" role="status"></span></div></div>`;
+  <div class="row"><button class="go"></button><input type="range" min="0" step="0.01" value="0"><output></output><button class="see"></button><button class="main make"></button></div>
+  <p class="said" role="status"></p><div class="strip"></div><ul hidden></ul><p class="state" role="status"></p></div>`;
   document.body.append(host);
   const $ = (/** @type {string} */ s) => /** @type {any} */ (root.querySelector(s));
   const head = $('h1'); head.textContent = f.title;
@@ -441,7 +453,13 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
   }
   go.onclick = () => (playing ? pause() : void play());
   bar.oninput = () => { pause(); T = Number(bar.value); void draw(); };
-  see.onclick = () => { pause(); const on = $('.f').classList.toggle('sheet'); see.textContent = on ? say.back : say.sheet; };
+  /** The contact sheet, whole in the window: what the person sends to the agent is what shows (Annotate). */
+  const sheet = (/** @type {boolean} */ on) => {
+    const box = $('.f'); const grid = $('.strip'); box.classList.toggle('sheet', on); see.textContent = on ? say.back : say.sheet; grid.style.gridTemplateColumns = '';
+    for (let n = 3; on && n <= 6; n++) { grid.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`; if (box.getBoundingClientRect().height <= innerHeight + 1) break; }
+  };
+  addEventListener('resize', () => { if ($('.f').classList.contains('sheet')) sheet(true); });
+  see.onclick = () => { pause(); sheet(!$('.f').classList.contains('sheet')); };
   /** @type {AbortController|null} */ let going = null;
   make.onclick = async () => {
     if (going) { going.abort(); return; }
@@ -467,7 +485,7 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
         const b = document.createElement('button'); const when = document.createElement('b'); when.textContent = secs(x.T);
         const rest = ` ${x.shot}${x.moved === null ? '' : ` · ${say.changes} ${Math.round(x.moved * 100)} %`}`;
         b.append(x.picture, when, rest);
-        b.onclick = () => { if (going) return; pause(); T = x.T; bar.value = String(T); $('.f').classList.remove('sheet'); see.textContent = say.sheet; void draw(); };
+        b.onclick = () => { if (going) return; pause(); T = x.T; bar.value = String(T); sheet(false); void draw(); };
         return b;
       }));
     },
