@@ -214,6 +214,14 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       created) fails to load: caught.
   - **farm-v0.0.49, 48 and 47 (1 each):** `b027e226` caught by its own assertion; `c914dce4` by its subject's
     (*not judged damaged by the shared file's own name*); `159bfc17`, a llama.cpp bump, by the pin test.
+- **Plan first's harness-only behaviours** (a fresh worktree, the two Plan-first `k24` scenarios: 2/2 on HEAD first),
+  each undone by hand and caught:
+  - `2b0bc80b`, Plan first per chat: asked of the project instead, the agent writes `planned.txt` while it should only
+    plan (*the step log shows the refused write*), and a plain chat's first reply is not a plan.
+  - `5cf67438`, Change's hint in the message box: without it, the box shows the ordinary placeholder (*the message box
+    says what to write there*).
+  - `40057e54`, Plan first offered in a chat with no project: hidden again, *a plain chat offers Plan first, off: got
+    null*.
 - **The class rehearsal, run to answer n° 48's open question within one bundle** (2 clients, 3 min, `rel0231`, the
   released 0.14.3 sidecar; after `npm run build`; alone, with no suite running beside it, 04:13–04:23). n° 48's slow
   first runs were one bundle and its fast runs others, so the cause was *consistent with, not shown*. Tonight the
