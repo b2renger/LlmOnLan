@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-29 (02:00–05:01) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: seventeen behaviours no test guarded, each given a test (three committed, fourteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
+## 2026-12-29 (02:00–05:28) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: seventeen behaviours no test guarded, each given a test (three committed, fourteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
 
 **The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No
 open field note; no `> owner:` line; since n° 48's summary only the daily check of 12-28 (`fda7977f`). The
@@ -244,6 +244,11 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       check handler;
     - SHM-2, a farm restarting (502 to 504) keeps a stored password;
     - SHM-3, *Move my data* never writes into a folder that holds anything.
+- **And one range further back** (v0.2.0..v0.2.10 and farm-v0.0.30..40): the coding agent's fence keeps `.git` and
+  `project.json` out of its reach (`932166d9`; `.git/config` holds the remote a person's Push sends to). Both of its
+  guards were undone alone and each caught by its own test: the hook's rule (*the remote cannot be changed*) and the
+  file path's (*project.json is reserved*). The others the search found were already checked above, or are guarded by
+  `check_services.py` (speech to text's size and queue before reading).
 - **Plan first's harness-only behaviours** (a fresh worktree, the two Plan-first `k24` scenarios: 2/2 on HEAD first),
   each undone by hand and caught:
   - `2b0bc80b`, Plan first per chat: asked of the project instead, the agent writes `planned.txt` while it should only
