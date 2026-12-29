@@ -90,3 +90,56 @@ Against [2026-12-28's table](TOOL_UPDATES_2026-12-28.md): nothing moved but llam
 | Ollama | v0.40.21 | v0.40.26 (2026-12-24) | As 12-25. |
 | llama.cpp | b13368 | b13792 | As 12-25. |
 | Basalt | v0.10.0 | **v0.12.0** (2026-12-28) | An A-B-A on the PRO 6000 with the owner's word (above). |
+
+## The daily open-weights check, 2026-12-29 13:03 local (12:03 UTC)
+
+Read 13:03–13:06 local, compared with this night's watch (01:09 UTC) and its re-read (03:56 UTC). Sources: `gh api`
+on each repository's releases, tags, branches, milestones, pulls, commits and contents; PyPI's JSON; Docker Hub's tag
+API; Hugging Face's API; the Ollama and Unsloth pages, fetched into the session's scratch folder.
+
+### vLLM: still no release with Qwen4 (newest v0.36.0); Qwen4's built-in tokenizer is merged on `main`
+
+- **No release, rc or tag since v0.36.0** (`releases?per_page=3`, `tags?per_page=6`); PyPI's newest is 0.36.0.
+- **#71879 merged, 2026-12-29 08:33:45 UTC**, by Isotr0py, as *"[Model] Qwen4: native Python tokenizer, no
+  trust-remote-code"* (merge commit `6874bfb4`). Approved by Isotr0py (04:10 UTC) and ZJY0516 (04:15 UTC); DarkLight1337,
+  a `/vllm/tokenizers` code owner, re-ran its two failed CI steps (07:57 UTC). #78546, carrying the same change, was
+  closed unmerged at 04:36 UTC. Six files, +1,684/−2: `vllm/tokenizers/qwen4.py` and `qwen4_encoding.py` (new), the
+  registry's `"qwen4"` now mapping to `Qwen4Tokenizer` instead of the Hugging Face one, `vllm/config/model.py`, and 698
+  lines of tests.
+- **It needs no flag:** at `6874bfb4`, `vllm/config/model.py:878-879` sets `tokenizer_mode = "qwen4"` when the
+  architecture is `Qwen4MoeForConditionalGeneration`, and its docstring (line 242) reads *"no `--trust-remote-code`
+  required; selected automatically"*. This is what n37 (12-17) waited for: rc0 refused every Qwen4 chat without
+  `--trust-remote-code`, which the owner's decision of 12-07 keeps off.
+- **Not in a release yet, and in no image:** no `releases/v0.36.1` or `v0.37.0` branch exists (only
+  `releases/v0.36.0`, last commit 12-24); the open milestone *"v0.36.0 cherry picks"* holds one issue, #78729, not
+  this one. Docker Hub's newest `nightly` is `nightly-e48a6315` (07:12 UTC), built 23 commits before the merge
+  (`compare e48a6315...6874bfb4`: ahead 23, behind 0); `nightly-6874bfb4…` is not there (404). **For us:** the first
+  vLLM release cut after 08:33 UTC today serves Qwen4 with the farm's flags; until then, nothing changes.
+- **Merged since 01:00 UTC:** 80 pulls (two pages of `pulls?state=closed&sort=updated`, the second reaching back to
+  12-28 08:24 UTC, kept by `merged_at`). Besides #71879, two name Qwen4, and neither is measured on SM120:
+  - **#78136** (the GDN gate read in place in `fla_rms_norm_gated`) is a GB300 change to the Gated DeltaNet path,
+    *"primarily Qwen4Exp / Flash-Next"*; its own table shows prefill 3.5–4.3% slower on some cases.
+  - **#77784** makes the Rust front end spell floats as Python does, Qwen4's renderer among them (`1e-05`). It does
+    not touch the Python front end the farm runs.
+  - SM120 or consumer Blackwell appear only as test cards or *not tested* notes (#73301, #75054 on an RTX PRO 5000;
+    #77496 on an RTX 5090, a KV-offload change; #76733, #78472, #78632, #77412 for data-centre Blackwell).
+- **Qwen4's recipe:** its last commit is still `1264f003` (12-24 08:46 UTC). `recipes/models/` got two commits since
+  the night's watch, both PaddleOCR-VL (`fff51e86`, `435d0b6e`).
+
+### Elsewhere: nothing new that matters
+
+- **Ollama:** v0.40.26 (12-24) is still the newest release. `ollama.com/library/qwen4/tags` shows the same eight tags.
+- **SGLang:** v1.0.1 (12-22) is still the newest. #55182 is closed, unmerged (last update 12-17).
+- **llama.cpp:** b13799 (2026-12-29 11:36 UTC; b13792 at 01:09 UTC; our pin b13368).
+- **Basalt:** v0.12.0 (12-28) is still the newest. Its README's last commit is still `c281e5ad` (12-27), so the model
+  table has not moved.
+- **Unsloth's model guides:** the same 81 `/docs/models/…` paths as 12-28 (diffed: 80 guides and the Qwen4 page's
+  `.md`).
+- **Qwen4 checkpoints** (`/api/models?author=<a>&search=Qwen4`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 6, unsloth 5.
+  None new.
+- **The watched organisations' newest uploads** (by `createdAt`): **RadixArk's `MAGI-2-INT4`**, created 12-28 21:34
+  UTC and changed 12-29 08:12 UTC; the night's watch did not list it (whether it was public then: not checked). It is
+  an INT4 (GPTQ) quantisation of `sand-ai/MAGI-2`, tagged `text-to-video`, `video-generation` and
+  `audio-generation`: a video generator, not a chat model, so no candidate. nvidia's newest is still the Dory 2.0 4B
+  GGUF (12-28, blind); unsloth, Qwen, mistralai, deepseek-ai and tencent: nothing after 12-22.
+- **Nemotron 4:** no weights.
