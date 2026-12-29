@@ -9,6 +9,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (18:30–), by day — **client v0.2.32: the release check, and why it failed twice with a person at this computer**
+
+**The owner's go of 18:29** for client v0.2.32 and farm-v0.0.71 (DECISIONS). Both apps packed from `main` (18:36, exit
+0); what they pack is what the test builds `0.2.31+n46` and `0.0.70+n45` packed (`git diff --stat`, empty for both).
+
+**The release check, `--hostile --farm2`, on Open WebUI 0.14.3.** Farm A: the checkout, vLLM 0.33.0 on Qwen3.6 NVFP4.
+Farm B: the packed Farm app's own files on its Electron, so the run is farm-v0.0.71's check too.
+- **Two runs failed** (18:42 and 18:43) at the same step: *timed out waiting for the new project form*, LOL Vibe's
+  Project panel, after eleven steps that passed.
+- **Why:** a watcher on the client's debug port read the page `hidden` from second 6. Chromium stops drawing a window
+  that another one covers, and LOL Vibe's panels start only on a drawn page. At night nobody works at this computer.
+- **The fix is the test's:** `run.js` starts the client with the three switches `page-window-e2e.cjs` has had since night
+  n° 49. Same client, same farms: the page stays `visible` without the focus, and the check **passes** (18:46, exit 0,
+  no error): the farm chosen during the first start, a chat, a PDF read by the farm, LOL Vibe, the coding agent and its
+  fence, a Computer run, a reply kept across a quit and a kill, the database repaired.
+- **Not run today:** the check on Open WebUI 0.14.0 (it passed on the same code, night n° 46). T16 and T14 part F have
+  no word from the owner: both stay open in HUMAN_TESTS.
+
 ## 2026-12-29 (02:00–05:35) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: eighteen behaviours no test guarded, each given a test (three committed, fifteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
 
 **The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No

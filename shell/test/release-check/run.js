@@ -75,6 +75,10 @@ function packedVersion(exe) {
     } catch { return null; }
 }
 const CDP = Number(arg('--cdp', '9371'));
+// Chromium stops drawing a window that another one covers, and LOL Vibe's panels start only on a drawn page: with a
+// person at this computer the new project form never came (2026-12-29, the page `hidden` from second 6, as if covered by
+// another window). The same three switches as page-window-e2e.cjs.
+const DRAWN = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
 const KEEP = process.argv.includes('--keep');
 // --endpoint-only (the owner's Mac, 2026-12-17): the client knows the farm only as the endpoint it last used, as a laptop
 // on another subnet does (no beacon heard, no sweep, no manual entry). The farm must still count it as a client: its
@@ -280,7 +284,7 @@ async function main() {
     let cdp = null;
     try {
         execFileSync('cmd', ['/c', 'mklink', '/J', junction, SIDECAR], { stdio: 'ignore' });
-        child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], KEEP
+        child = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, ...DRAWN], KEEP
             ? { env, cwd: work, stdio: 'ignore', detached: true, windowsHide: true }
             : { env, cwd: work, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
         kids.push(child);
@@ -666,7 +670,7 @@ async function main() {
                 try { execFileSync('taskkill', ['/PID', String(victim), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
                 try { cdp.close(); } catch { /* killed */ }
                 for (let i = 0; i < 120 && mainPid(); i++) await sleep(250);
-                const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true, detached: KEEP });
+                const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, ...DRAWN], { env, cwd: work, stdio: 'ignore', windowsHide: true, detached: KEEP });
                 if (KEEP) again.unref();   // --keep: this one too must outlive the script (2026-12-21: the client a passed check left died with it)
                 kids.push(again);
                 again.on('error', onSpawnError);
@@ -782,7 +786,7 @@ async function main() {
             const broke = execFileSync(path.join(SIDECAR, 'python', 'python.exe'), ['-I', path.join(root, 'break-db.py'),
                 path.join(owuiData, 'webui.db'), path.join(owuiData, `webui.db.before-owui-${v}`),
                 path.join(SIDECAR, 'python', 'Lib', 'site-packages', 'open_webui', 'migrations', 'versions')]).toString().trim();
-            const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`], { env, cwd: work, stdio: 'ignore', windowsHide: true, detached: KEEP });
+            const again = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, ...DRAWN], { env, cwd: work, stdio: 'ignore', windowsHide: true, detached: KEEP });
             if (KEEP) again.unref();   // --keep: this one too must outlive the script (2026-12-21: the client a passed check left died with it)
             kids.push(again);
             again.on('error', onSpawnError);

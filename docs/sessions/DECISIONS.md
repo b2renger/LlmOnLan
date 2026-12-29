@@ -24,6 +24,8 @@ its date, before anything else, and commits it. An unanswered question's default
   - **[COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md) and [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md):
     approved, to build.** The hand-over's first question had no answer of its own, so its default holds: Open WebUI
     books as *LlmOnLan*, no person's name on the network's beacon.
+  - The go for v0.2.32 and farm-v0.0.71 came **with no word on T16 or T14 part F**: both stay open in HUMAN_TESTS, not
+    passed.
 - **2026-12-29, the same message: the next directions**, to be organised *"in plans so we can follow along together, give
   me options, feedback and plans steps by step"*. Plans and research, **no code before each plan is approved**:
   - *"First, I woul like to continue develop mcps : I want one for sketchup, one for rhino, one for the ArtCraft suite.
