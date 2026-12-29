@@ -36,15 +36,18 @@ on a class.
 
 - **A. Not in LlmOnLan.** Keep *Local only* whole, and improve *Converse* on the farm (answers sooner, a picture from the
   camera at each turn). Nothing leaves the school.
-- **B. An experiment on your computers only (recommended, if you want it).** The box exists only when an *Experiments*
-  setting is on. It is off by default, not shown to students, and asks for a paid key.
+- **B. A hidden experiment (if you want one).** There is one installer for everybody, so **everyone's client would contain
+  it**, asleep: it appears only on a computer where a line is added by hand to the settings file, and asks for a paid key.
+  The other way is a separate test build that is never published: cleaner, and one more build to keep up.
 - **C. For everyone, off by default.** I advise against it: the age rule, the paid key per person, and a school's data at
   Google.
 
-**My recommendation: A first, B if you want to compare.** Live models show where voice is going, and B lets you test that
-without changing what we promise the school.
+**My recommendation: A. If you want to compare, B as a separate test build**, so that what we hand out to the school
+keeps its promise whole.
 
-## If B: the words that would change (your yes to each)
+## If B inside the client: the words that would change (your yes to each)
+
+With a separate test build, only the warning on screen applies.
 
 **CLAUDE.md**, *Local only*, today: *"inference, document reading, document search and speech never go to a cloud API."* It
 would add:
@@ -75,5 +78,5 @@ default, and a red *live, sending to Google* mark while it runs.
 
 ## Questions
 
-1. **A, B or C?** Recommended: A now, B only on your computers.
+1. **A, B or C?** Recommended: A; B only as a separate test build. Default: A, nothing is built.
 2. **Are all the people who use LlmOnLan 18 or over?** It decides whether C could ever be possible.

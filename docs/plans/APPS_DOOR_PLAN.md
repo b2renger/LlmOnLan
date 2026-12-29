@@ -12,6 +12,8 @@ is in [CREATIVE_APPS](../research/CREATIVE_APPS_2026-12-29.md). Size **M** for s
   SketchUp, Rhino, Blender… An app that is not installed is greyed, with its download page.
 - **In any chat**, someone writes *"I need a cover for my booklet"*. The answer offers it: *"PhotoCraft is on this
   computer and can make it. Shall I?"* If its switch is off, the answer says where to turn it on.
+- **To use one of your photos**, the chat opens the computer's own *Open file* window and you pick it. The finished work is in
+  one folder of your data, with a link in the answer.
 - The same apps are available to LOL Vibe's agent, and later to the Computer and LOL Motion.
 
 ## The problem with doing it exactly as before
@@ -58,14 +60,21 @@ existing tools by name, so the chat can suggest them too, and sends the person t
 
 | App | How we reach it | What to know |
 |---|---|---|
-| **ArtCraft suite** (Photo, Vector, Effect, Design, Fig, CAD, Ani, Film) | the client starts the app's own server (`<app>-cli.exe mcp --headless`) in a folder of the project | Eight jobs done with Qwen4 today. Seven keep to the folder they are given; **FilmCraft 0.21.1 has no such limit**: it waits for a version that has one, or gets a check of our own on every path. |
-| **SketchUp** | [sketchup-mcp2](https://github.com/zinin/sketchup-mcp2) (MIT): a small extension in SketchUp, and a Python server the client starts | SketchUp 2026 is on this computer. Its default port, **9876, is also Blender's**: ours moves to another. The extension makes a secret token; the client reads it from its file, never shows it. `eval_ruby` (any Ruby code, with full access to the disk) is on by default. |
+| **ArtCraft suite** (Photo, Vector, Effect, Design, Fig, CAD, Ani, Film) | the client starts the app's own server (`<app>-cli.exe mcp --headless`), held to one folder of the person's data | Eight jobs done with Qwen4 today. Seven keep to the folder they are given; **FilmCraft 0.21.1 has no such limit**: it waits for a version that has one, or gets a check of our own on every path. |
+| **SketchUp** | [sketchup-mcp2](https://github.com/zinin/sketchup-mcp2) (MIT): a small extension in SketchUp, and a Python server the client starts | SketchUp 2026 is on this computer. Its default port, **9876, is also Blender's**: ours moves to another. The extension makes a secret token; the client reads it from its file, never shows it. The Python server would ship in our installer; what it needs comes from PyPI when its switch is first turned on, as Blender's does. `eval_ruby` (any Ruby code, with full access to the disk) is on by default. |
 | **Rhino** | [RhinoAI](https://github.com/mcneel/RhinoAI) (MIT, by Rhino's own makers): a plugin with its own HTTP server, `http://localhost:10500/` | Rhino 8.19 or later. **Rhino is not installed here, so nothing about it is tested.** It can run commands, Python and C#. One port per open document. |
 | **physika** (in Blender) | an add-on and a command line, **no tool server of its own named on its page** | Cloth, soft bodies, hair, liquids. Reached through Blender's existing tool with a short guide for the model. The add-on is GPL: installed by the person, never shipped by us. |
 
 **Code-running tools** (`eval_ruby`, Rhino's Python and C#): I recommend leaving them on, as Blender's is, because roofs,
 joinery and arrays are impossible without them. The switch says in plain words what it allows. The other choice is off
 by default, with a second switch.
+
+**Your own pictures: the piece that is missing.** Open WebUI never gives a tool the files attached to a chat (checked on 0.10.2,
+to check again on 0.14.3): the model sees the photo, PhotoCraft doesn't. Today's cover worked because the photo was already
+in the folder. Two ways:
+- (a) **A small tool, *ask for a file* (recommended):** the client opens the system's file window, copies what you pick
+  into the apps' folder and tells the model its name. One window at a time; *Cancel* means no.
+- (b) You put the file in that folder yourself. Nothing to build, and easy to get wrong.
 
 **A class at once:** PhotoCraft's job by 15 people at the same time: all done, 67 s in the middle. By 30: 29 done inside
 200 s, 151 s in the middle, and one model step in twenty took over 31 s. Usable, slow at 30. The apps run on each
@@ -80,8 +89,9 @@ person's computer; only the model is shared.
    - *Done when:* a table says whether B costs less than a quarter more time, and suggests wrongly in fewer than 1
      request out of 20. If not, the plan comes back to you with option A.
 1. **The door, with one app: PhotoCraft.** Its switch, *Test connection*, a folder in the person's data, its pictures
-   kept and shown in the answer as ComfyQ's are. *You see:* a book cover made from a chat. *Done when:* the same job runs
-   on Open WebUI 0.14.3 for real, and a path outside the folder is refused by a test.
+   kept and shown in the answer as ComfyQ's are, and *ask for a file*. *You see:* a book cover made from a chat, with a
+   photo you picked. *Done when:* that job runs on Open WebUI 0.14.3 for real, the file window's wait included, and a path
+   outside the folder is refused by a test.
 2. **The rest of the suite.** Each app: installed or not, its version, its switch. *Done when:* each of the eight jobs of
    today passes through the door; FilmCraft only with its folder check.
 3. **The suggestion.** The door selected in new chats, and the same list given to LOL Vibe's chat and agent. *You see:*
@@ -96,8 +106,8 @@ Each step brings its help text, its tests, and its line of [owui-contract](../co
 
 ## Three rules for whoever builds it
 
-- **The list must not change between messages.** It says which apps are switched on, never which are running: a system
-  prompt that changes makes the engine read the whole conversation again, for every person. *Find* and *run* say
+- **The list must not change between messages.** It says which apps are installed, each *on* or *off*, never which are
+  running: a system prompt that changes makes the engine read the whole conversation again, for every person. *Find* and *run* say
   whether the app is open.
 - **The checks are in our code, not in the prompt:** the folder, the hidden tools, the size of a picture.
 - **The existing table idea stays** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) step 1): one list of apps, not
@@ -107,14 +117,18 @@ Each step brings its help text, its tests, and its line of [owui-contract](../co
 
 > With a creative app's switch on (Preferences, off by default), what that app's tools answer (names, measures, a
 > picture of the document) goes to the farm's model with the next request; Open WebUI or LOL Vibe keeps it with the
-> chat; the farm keeps nothing. The names of the apps switched on go to the farm's model with every message, so that it
-> can suggest them.
+> chat; the farm keeps nothing. While *Let the chat suggest this computer's apps* is on, the names of the creative apps
+> **installed** on this computer, switched on or not, go to the farm's model with every message. A file reaches an app only
+> when the person picks it in the file window.
 
-The second sentence is new: no list of a person's software leaves the computer today.
+The second sentence is new: no list of a person's software leaves the computer today. To suggest an app that is off, the
+model has to know it is there. The list goes to the school's farm only, which keeps nothing. PyPI, named in privacy.md for
+the Blender tools, would be named for SketchUp's too.
 
 ## Questions
 
 1. **The door beside what exists (C)?** Recommended: yes, after step 0's numbers.
 2. **Selecting the door in new chats** uses the same write as Blender's (`ui.tools`), for one more tool. On 5 November
-   you said Open WebUI gets no new call; this is the same call with one more name in it. Recommended: yes.
+   you said Open WebUI gets no new call; this is the same call with one more name in it. Recommended: yes, with *Let the
+   chat suggest this computer's apps* on from the start and one switch to turn it off.
 3. **Code-running tools on by default** in SketchUp and Rhino, as in Blender? Recommended: yes, said plainly.

@@ -1128,7 +1128,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
      followed in space, as an experiment. A sentence for privacy.md.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): small models with one job each. Two downloads to approve.
-  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night with the farm closed.
+  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night or two with the farm closed.
   7. [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md): breaks *Local only*; exact words to approve, or not.
 - **The Farm app's Ollama and Python downloads are unpacked with no checksum** (found 2026-12-25, night n° 46, beside
   the client's L8): `farm-app/src/main/runtimeManager.ts` `fetchAndExtract` downloads the pinned

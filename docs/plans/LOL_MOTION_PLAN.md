@@ -36,7 +36,7 @@ project's folder.
   haven't read what it sends home.
 - **B. Our own small one, on what we ship (recommended).** One rule for every code shot: a function `seek(t)` that draws
   the picture at time *t*. A hidden window asks for each frame in turn, so a slow computer makes the same film as a fast
-  one, only later. We borrow [cinetic](https://github.com/Leonxlnx/cinetic)'s rules of motion design (MIT), and
+  one, only later (step 1 starts simpler, with the page itself). We borrow [cinetic](https://github.com/Leonxlnx/cinetic)'s rules of motion design (MIT), and
   nanolize's skill for Blender films (Apache-2.0) and its habit of comparing each shot with its brief.
 - **C. Remotion.** Its licence is its own; it is free for non-profits, and schools are not named. No.
 
@@ -45,10 +45,17 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 
 ## Steps
 
-1. **The *motion* skill and three test films**, in LOL Vibe as it is, no window.
-   - The skill: `seek(t)`, a rhythm, a strip of frames, the movement measured, export to MP4.
+1. **The *motion* skill and three test films**, in LOL Vibe, no new window. Size **M**: a skill alone is not enough. LOL
+   Vibe's agent has no command line, so it can't call a video program: **the page makes the film**.
+   - **A small library the Preview gives to the project's page**, as it gives `/lol-agent.mjs` today. It asks the page for each
+     frame, draws the strip of frames, measures how much changes from one to the next, and writes the MP4. One new
+     dependency, Mediabunny (MPL-2.0). To check first: that a Preview page may encode video.
+   - Its limit: shots drawn on a canvas (2D, p5, three.js, shaders). A shot made of ordinary page text needs the hidden
+     window: step 3.
+   - The skill: `seek(t)`, a rhythm, *look at the strip before you say it moves*.
    - The films: (1) a 10 s title in pure code; (2) a 20 s film of a data table; (3) a 30 s project presentation with a code
-     title, a Blender turn around an object, a ComfyQ picture and a French voice from the farm.
+     title, a ComfyQ picture, and **two files made beforehand**: a Blender clip (through Open WebUI's Blender tool) and a
+     French voice. In step 1 Blender is not a maker yet.
    - *From you:* one brief you would really use for the third film, and your eye on the three.
    - *Done when:* you'd show one of them to a class. If none, we stop here and you have lost a skill, not a window.
 2. **The shot list as a file** in the project (`film.json`: size, shots, seconds, maker, brief, file), written and read by the

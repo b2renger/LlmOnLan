@@ -28,7 +28,7 @@ way to use a whole graph as one tool, or behind a page.
 | 3 | [**The Computer sees and hears**](COMPUTER_SENSES_PLAN.md) | the cups found on a photo; a sketch that follows your hand | S or M a step | a school laptop for ten minutes; a webcam |
 | 4 | [**LOL Motion**](LOL_MOTION_PLAN.md) | three short test films | M for the skill, then L | a real brief, your eye on the films |
 | 5 | [**Helper models**](HELPER_MODELS_PLAN.md): Neutrino-2, Superintelligence-1 | a table: who picks the right tool, how fast | S | a yes to two downloads |
-| 6 | [**Pi**](PI_TRIAL_PLAN.md) | a table: Pi against LOL Vibe's agent | S and one night | a night with the farm closed |
+| 6 | [**Pi**](PI_TRIAL_PLAN.md) | a table: Pi against LOL Vibe's agent | S and a night or two | a night with the farm closed |
 | 7 | [**Gemini Live**](GEMINI_LIVE_PLAN.md) | nothing, unless you say yes to its wording | M | the decision |
 
 **For later, recorded:** *LlmOnLan at home* with [Strata](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md), and a first setup

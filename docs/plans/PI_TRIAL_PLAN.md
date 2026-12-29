@@ -2,7 +2,7 @@
 
 **Status: proposed, 2026-12-29.** Pi's download is approved and done (*"Yes you can download pi"*, 19:46); the comparison
 changes nothing in the product and waits for a free graphics card. Using Pi in LlmOnLan would be a second decision. Part of
-[the overview](NEXT_CHAPTER_OVERVIEW.md). Size **S** for the runner, one night for the runs.
+[the overview](NEXT_CHAPTER_OVERVIEW.md). Size **S** for the runner, one or two nights for the runs.
 
 ## What Pi is
 
@@ -29,10 +29,14 @@ a Pi extension (one can refuse a tool call), and tested as hard as today's.
 - **Three sides:**
   1. LOL Vibe's agent, as released;
   2. Pi **without** a command line (`--tools read,write,edit,grep,find,ls` or their exact names), the fair match;
-  3. Pi **with** `node` only, to weigh the command line by itself.
+  3. Pi **with a command line that accepts `node` and nothing else**, to weigh the command line by itself. Pi's `--tools` chooses
+     tools, not commands: this takes one small extension of ours that refuses every other command, the only one loaded.
 - **The hard tasks, not the easy ones:** the lab tier and the project tier (43 of 45 leaves no room to see a difference).
-- **45 runs a side**, sides alternated (1-2-3-3-2-1), because five tasks swing by several points from one set to the next.
-- **Pi kept offline** (`--offline`), with a settings folder of its own (`--agent-dir`), no saved sessions, no extensions.
+- **24 runs a side:** the lab tier's six tasks and the project tier's two, three times each, sides alternated (1-2-3-3-2-1).
+  72 runs. Qwen4's own times on these tasks are not in our log; Glimmer took 135 to 167 s a task, which would make about 3 h,
+  but Nano took 984 s a task on the project tier. So the first eight runs are timed, and the rest fitted to one night or two.
+- **What 24 runs can say:** a large difference only (like 1 of 6 against 5). 14 of 18 against 17 is not one.
+- **Pi kept offline** (`--offline`), with a settings folder of its own (`--agent-dir`), no saved sessions, no extension but the one of side 3, no tool server (`--no-mcp`).
 - **Read:** tasks passed, time, tokens, requests to the farm, and any file touched outside the task's folder.
 
 ## Steps
@@ -45,4 +49,4 @@ a Pi extension (one can refuse a tool call), and tested as hard as today's.
 
 ## Question
 
-1. **A night with the farm closed** for step 2? Default: the first night you name; until then only step 1.
+1. **A night (perhaps two) with the farm closed** for step 2? Default: the first night you name; until then only step 1.

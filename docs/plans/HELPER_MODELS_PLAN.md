@@ -9,7 +9,8 @@ vibe)"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the models are read i
 ## Why it is worth a test
 
 We already have one helper: **Laya**, behind the Computer's *Classify* box. It answers one kind of question and runs on the
-farm's processor. A helper pays off when a job is **small, frequent and narrow**: the class's big model is then free for the
+farm's processor. It also shows the risk: on 194 headlines in French and English it was right 59 % of the time, against 73 %
+for the class's model of the time, which now answers in its place when the farm's engine allows. A helper pays off when a job is **small, frequent and narrow**: the class's big model is then free for the
 conversation. And a helper that runs on the student's own computer costs the farm nothing.
 
 It does not pay off when the big model does the job as fast. Qwen4 with thinking off answers a short question in a fraction
@@ -22,7 +23,7 @@ of a second. So each helper has to beat **Qwen4 with thinking off**, not an empt
 | Size | 26.4 billion, in 4.8 GB | **73 million** | small, on the processor |
 | Reads pictures | no | no | no |
 | Reads at once | long texts | **2,048 tokens**, about three pages | one question |
-| French | listed | **English only** | yes, used in class graphs |
+| French | listed | **English only** | weak: 59 % on those headlines |
 | Calls tools | its card: 78 % on a public test | its card says it is **not** made for strict tool formats | no |
 | Runs on | a 6 GB card, Apple silicon, or the processor | any laptop | the farm |
 | Licence | its own: free for students, teachers and schools; must show *"Powered by Neutrino, Fermion Research"*. **Its engine is closed** | Apache-2.0; needs a special version of llama.cpp | in use |

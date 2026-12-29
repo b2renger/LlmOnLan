@@ -65,7 +65,8 @@ A published graph has a name, what goes in, and what comes out. From that alone 
    second box"* works. *Done when:* a model builds a graph, corrects it, and runs it, in a test and once for real.
 2. **Publish a graph.** Names on boxes, and a *Publish* switch. *You see:* a published graph appears by its own name in the
    chat's Computer tool. *Done when:* three of the Computer's templates are published and called from Open WebUI, with a
-   picture in and a text out. What only a person may choose stays a person's: devices, addresses, hosts.
+   text in and a text out. **A photo attached to a chat can't reach a graph** (Open WebUI never gives a tool those files): a
+   picture comes in through the file window of [the apps' plan](APPS_DOOR_PLAN.md), or from a page (step 3), which sends it itself. What only a person may choose stays a person's: devices, addresses, hosts.
 3. **A page in front.** The Preview serves `/lol-computer.mjs`: `const out = await run('caption my photo', { photo })`, with
    the steps as they happen and a Stop. A LOL Vibe skill teaches the agent to write such pages. The first time a page
    wants a graph, **a person is asked**. *You see:* a page of your own with a *Take a picture* button and its caption.
@@ -94,8 +95,13 @@ Every step is checked against these, so that we build for real uses:
 
 ## Privacy
 
-No new line for steps 1 to 5: a published graph sends what its boxes already send. A page reaches the Computer on this
-computer only (127.0.0.1, the project's own page, after a person's yes). Step 6 follows the apps' line.
+A published graph sends what its boxes already send. One sentence is new, at step 2, and needs your yes:
+
+> The name and the description of a graph a person published go to the farm's model with each message of a chat where the
+> Computer's tool is on.
+
+A page reaches the Computer on this computer only (127.0.0.1, the project's own page, after a person's yes). Step 6 follows
+the apps' line.
 
 ## Questions
 
