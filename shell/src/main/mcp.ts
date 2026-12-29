@@ -263,7 +263,7 @@ export function publishedTools(list: unknown): McpTool[] {
 
 /** The tools, described for a model (P4's lesson: clear, non-overlapping names and descriptions). */
 export const TOOLS: McpTool[] = [
-    { name: 'list_graphs', description: 'List the graphs in the Computer\'s library: id, title and number of boxes.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'list_graphs', description: 'List the graphs in the Computer\'s library: id, title and number of boxes; for one a person published, the name, inputs and outputs a web page uses to run it.', inputSchema: { type: 'object', properties: {} } },
     { name: 'open_graph', description: 'Open one graph of the library on the Computer\'s canvas, by its id.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
     { name: 'new_graph', description: 'Create a new, empty graph with this title and open it.', inputSchema: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] } },
     { name: 'read_graph', description: 'Describe the OPEN graph: every box (id, type, settings, state, value) and every arrow (id, from, to, port, label).', inputSchema: { type: 'object', properties: {} } },

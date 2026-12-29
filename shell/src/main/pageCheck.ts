@@ -3,6 +3,7 @@
 // The person sees it under the reply and decides whether to send it to the coding agent ("Try to fix the errors"):
 // nothing goes back to the agent by itself. The bench's "draws" check runs this same code (docs/spike/ide), so what is
 // measured is what ships. Electron comes in as a parameter (type imports only), as capture.ts and pageWindow.ts do.
+import { PAGE_GRAPHS_PATH } from './pageGraphs';
 import type { BrowserWindow as ElectronBrowserWindow, Session, WebContents } from 'electron';
 
 /** What one run of a page found. `outside` set means the page was not checked (it loads code from the internet). */
@@ -107,6 +108,9 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     ses.webRequest.onBeforeRequest((d, cb) => {
         let u: URL | null = null;
         try { u = new URL(d.url); } catch { /* cancelled below */ }
+        // Nor a graph of the Computer, which the page asks at the project's own address (pageGraphs.ts): it would ask the
+        // person, or take their place on the farm, for a page nobody sees.
+        if (u && u.origin === origin && u.pathname === PAGE_GRAPHS_PATH) { reached = true; if (!reachedHosts.includes('the Computer')) reachedHosts.push('the Computer'); cb({ cancel: true }); return; }
         if (u && (u.origin === origin || u.protocol === 'data:' || u.protocol === 'blob:' || u.protocol === 'devtools:' || u.href === 'about:blank')) { cb({}); return; }
         const code = d.resourceType === 'script' || d.resourceType === 'subFrame' || d.resourceType === 'object';
         if (code && !outsideCode) outsideCode = (u && u.host) || d.url.slice(0, 80);

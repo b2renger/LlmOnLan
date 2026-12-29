@@ -164,6 +164,9 @@ expose('lol', {
         onCall: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:mcp:call', (_e, msg) => fn(msg)); },
         answer: (id: string, out: unknown) => ipcRenderer.invoke('lol:mcp:answer', id, out),
         published: (list: unknown) => ipcRenderer.send('lol:mcp:published', list),
+        // A project's page asks for a graph (src/main/pageGraphs.ts): {id, project, graph, inputs, camera} | {id, gone}.
+        onPage: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:computer:page', (_e, msg) => fn(msg)); },
+        pageLine: (id: string, line: unknown) => ipcRenderer.send('lol:computer:page-line', id, line),
     },
     // Home Assistant (src/main/homeAssistant.ts): link, check, allow commands (main asks in a native dialog). The token
     // goes in and never comes back.

@@ -489,6 +489,15 @@ export default [
             await h.sleep(400);
             h.eq(await h.eval(() => window.LolChat.debug.project.state().projectId || ''), '', 'Other project on an inherited new chat unbinds it');
             h.assert(await h.eval(() => !!document.querySelector('#lolchat .chat-proj-empty:not([hidden]) .chat-proj-name-in')), '...and offers to pick or make one');
+            // ...and the project made there shows its page when the reply ends (2026-12-29, the real client: "There is no
+            // index.html yet" over a page the agent had written; the panel still held the chat before this one).
+            await h.eval(() => {
+                /** @type {HTMLInputElement} */ (document.querySelector('#lolchat .chat-proj-name-in')).value = 'suite';
+                /** @type {HTMLFormElement} */ (document.querySelector('#lolchat .chat-proj-new')).requestSubmit();
+            });
+            await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return /^suite-/.test(s.projectId) && s.serveUrl ? true : null; }, { timeout: 15000 });
+            await send(h, 'write index.html: <p>the next one</p>');
+            await h.waitFor(() => { const s = window.LolChat.debug.project.state(); return s.files.includes('index.html') && s.frame ? true : null; }, { timeout: 20000 });
             // A temporary chat stays plain, whatever was open.
             await h.eval(() => { window.LolChat.app.controller.newThread({ ephemeral: true }); return true; });
             await h.waitFor(() => (/press Project/.test((document.querySelector('#chat-empty') || {}).textContent || '') ? true : null), { timeout: 10000 });

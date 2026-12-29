@@ -14,8 +14,8 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 export default (test) => {
   const names = fs.readdirSync(SKILLS).filter((n) => fs.statSync(path.join(SKILLS, n)).isDirectory());
 
-  test('the bundled ones are the eight the docs name', () => {
-    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'devices', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']);
+  test('the bundled ones are the nine the docs name', () => {
+    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']);
   });
 
   // devices teaches the protocol of docs/examples/arduino/lol_serial (the Talk to a board template), a Code box and the
@@ -66,6 +66,19 @@ export default (test) => {
     const types = [...step.matchAll(/`([a-z][\w-]*)`/g)].map((m) => m[1]).filter((k) => !['add_box', 'type', 'list_box_types'].includes(k));
     assert.ok(types.length >= 8, `the types it names: ${types}`);
     for (const k of types) assert.ok(keys.has(k), `${k} is not a box type list_box_types gives`);
+  });
+
+  // computer-page teaches the page's library: its page must import what the library exports, and each step it names must be
+  // what the Computer says (the run itself is the harness's k46).
+  test('computer-page: its page is a module that compiles, on the library\'s own exports and the tool\'s own words', async () => {
+    const md = fs.readFileSync(path.join(SKILLS, 'computer-page', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+    const lib = fs.readFileSync(path.join(SKILLS, '..', 'agent-page', 'lol-computer.mjs'), 'utf8');
+    const has = new Set([...lib.matchAll(/^export async function (\w+)/gm)].map((m) => m[1]));
+    for (const m of md.matchAll(/import \{ ([^}]+) \} from '\/lol-computer\.mjs'/g)) for (const n of m[1].split(', ')) assert.ok(has.has(n), `${n} is not in the library`);
+    const page = (md.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1];
+    new vm.Script(`(async () => {${page.replace(/^import .*$/m, '')}})`);
+    const tools = fs.readFileSync(path.join(SKILLS, '..', '..', 'renderer', 'chat', 'computer', 'mcp-tools.mjs'), 'utf8');
+    for (const k of ['run:', 'what:', 'inputs:', 'outputs:']) assert.ok(tools.slice(tools.indexOf('const pub = new Map')).split('\n')[0].includes(k), `list_graphs gives ${k}`);
   });
 
   for (const name of names) {

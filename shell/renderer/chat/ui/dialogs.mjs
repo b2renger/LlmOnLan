@@ -2,7 +2,7 @@
 // Modal dialogs, popovers and toasts (plan §3.4 / §4 P1-U4).
 //
 //   createDialogs(app) → {
-//     confirm({title, body, ok, danger}) → Promise<boolean>
+//     confirm({title, body, ok, danger, focus, signal}) → Promise<boolean>   // body: a text or an element; signal closes it
 //     prompt({title, body, value, placeholder, ok}) → Promise<string|null>   // null = cancelled
 //     popover(anchorEl, build) → {el, close}                                 // Popover API, light-dismiss
 //     toast(text, {kind, ms}) → {el, close}
@@ -47,7 +47,7 @@ export function createDialogs(app) {
   /**
    * The shared modal shell: a <dialog> with a title, a body node and a cancel/confirm pair.
    * `finish(returnValue, body)` maps the way the dialog closed onto the caller's promise value.
-   * @param {{title?: string, ok?: string, danger?: boolean, focus?: 'ok'|'cancel'|'body'}} o
+   * @param {{title?: string, ok?: string, danger?: boolean, focus?: 'ok'|'cancel'|'body', signal?: AbortSignal}} o
    * @param {(body: HTMLElement) => void} fillBody
    * @param {(returnValue: string, body: HTMLElement) => any} finish
    */
@@ -96,6 +96,8 @@ export function createDialogs(app) {
         dlg.close('ok');
       });
 
+      if (o.signal) o.signal.addEventListener('abort', () => { if (!settled) dlg.close('cancel'); }, { once: true });
+
       if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', 'open');
 
       const first = o.focus === 'body' ? /** @type {any} */ (body.querySelector('input, textarea, select')) : null;
@@ -104,11 +106,11 @@ export function createDialogs(app) {
     });
   }
 
-  /** @param {{title?: string, body?: string, ok?: string, danger?: boolean}} [o] */
+  /** @param {{title?: string, body?: string|HTMLElement, ok?: string, danger?: boolean, focus?: 'ok'|'cancel', signal?: AbortSignal}} [o] */
   function confirm(o = {}) {
     return modal(
-      { title: o.title, ok: o.ok, danger: !!o.danger },
-      (bodyEl) => { if (o.body) bodyEl.appendChild(h('p', 'chat-dialog-text', String(o.body))); },
+      { title: o.title, ok: o.ok, danger: !!o.danger, focus: o.focus, signal: o.signal },
+      (bodyEl) => { if (o.body) bodyEl.appendChild(typeof o.body === 'string' ? h('p', 'chat-dialog-text', o.body) : o.body); },
       (value) => value === 'ok',
     );
   }

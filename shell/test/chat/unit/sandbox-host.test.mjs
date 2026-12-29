@@ -122,11 +122,11 @@ export default (test) => {
     sb.destroy();
   });
 
-  test('the Preview’s served frame may go full screen, and is given nothing else; anything but a served page is refused', () => {
+  test('the Preview’s served frame may go full screen, and may save a file through the Save window, and is given nothing else; anything but a served page is refused', () => {
     const { doc } = world(() => null);
     const fr = /** @type {any} */ (servedFrame(/** @type {any} */ (doc), 'http://127.0.0.1:5173/index.html', 'Preview'));
     assert.equal(fr.attrs.allow, 'fullscreen', 'a deck’s F and a scene’s full-screen button need it (T13 step 4, 2026-12-23)');
-    assert.equal(fr.attrs.sandbox, 'allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock');
+    assert.equal(fr.attrs.sandbox, 'allow-scripts allow-same-origin allow-forms allow-modals allow-pointer-lock allow-downloads', 'a page\'s own Download link did nothing without it (2026-12-29)');
     assert.equal(fr.src, 'http://127.0.0.1:5173/index.html');
     assert.throws(() => servedFrame(/** @type {any} */ (doc), 'https://example.org/', 'x'), /only a page this app serves/);
   });

@@ -27,6 +27,7 @@ import { checkPage } from './pageCheck';
 import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
 import { configureSerial, registerSerialIpc, grantRequest } from './serial';
+import { pageGraphs } from './pageGraphs';
 import { startMcpServer, pageCaller, publishedTools, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COMFYQ_MCP_PATH } from './mcp';
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
@@ -64,6 +65,8 @@ if (!gotSingleInstanceLock) {
 let win: BrowserWindow | null = null;
 // The IDE's coding agent (studio.ts): made on first use; a window reload or a quit ends its turn and its runtime.
 let studioApi: Studio | null = null;
+// A project's page runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3): the page in the window asks the person.
+const pageRuns = pageGraphs((msg) => { if (win && !win.isDestroyed()) win.webContents.send('lol:computer:page', msg); else throw new Error('no window'); });
 /** The Computer's MCP server when this session holds its port — the coding agent's "Use the Computer". */
 let computerConn: { url: string; token: string; comfyqUrl?: string; appsUrl?: string; imagesUrl?: string } | null = null;
 // Tokens sealed by the OS with safeStorage's async API (Electron 45 deprecates the sync one, 46 removes it). On Windows
@@ -612,6 +615,8 @@ function createWindow(): void {
     const clientSes = mainWindowSession();
     // USB serial for the Computer (P3a-2): the window's own session, never the OWUI webview's.
     configureSerial(clientSes || session.defaultSession);
+    // Its Save window is headed by the address otherwise, which is the whole file for a picture a page made (a data: URL).
+    (clientSes || session.defaultSession).on('will-download', (_e, item) => item.setSaveDialogOptions({ title: 'Save', defaultPath: path.join(app.getPath('downloads'), item.getFilename()) }));
     // The Computer's microphone and camera (Sound ● Record, Image ▸ Take a picture — owner, 2026-09-28): granted to
     // the app's own page only (file://); the sandbox guest or anything else asking is refused. Every other request
     // keeps what Electron does without a handler (granted). The OWUI webview has its own partition and handler.
@@ -879,7 +884,8 @@ function registerIpc(): void {
                 emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:studio:event', m); },
                 seedSkills: path.join(app.getAppPath(), 'assets', 'skills'),
                 computer: () => computerConn,
-                agentLib: path.join(app.getAppPath(), 'assets', 'agent-page', 'lol-agent.mjs'),
+                pageLibs: path.join(app.getAppPath(), 'assets', 'agent-page'),
+                pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
                 // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
                 // under the reply, and only the person's click sends them to the agent.
@@ -1479,6 +1485,7 @@ app.whenReady().then(async () => {
         ipcMain.handle('lol:mcp:answer', (_e, id: unknown, out: unknown) => caller.answered(String(id), out as { text: string; isError?: boolean }));
         // The graphs a person published in the Computer (COMPUTER_BACKEND_PLAN step 2) join the list; the page runs them.
         let published: ReturnType<typeof publishedTools> = [];
+        ipcMain.on('lol:computer:page-line', (_e, id: unknown, line: unknown) => pageRuns.said(id, line));
         ipcMain.on('lol:mcp:published', (_e, list: unknown) => { published = publishedTools(list); });
         // OWUI learns the address (and the bearer) only once THIS process holds the port (critic N6): a
         // loopback listen settles in milliseconds, long before the first sidecar spawn.

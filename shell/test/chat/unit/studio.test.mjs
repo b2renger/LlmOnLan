@@ -260,8 +260,9 @@ export default (test) => {
       seedSkills: seed,
       ...(o.roundWaitMs ? { roundWaitMs: o.roundWaitMs } : {}),
       ...('computer' in o ? { computer: () => o.computer } : {}),
-      ...(o.agentLib ? { agentLib: o.agentLib } : {}),
+      ...(o.pageLibs ? { pageLibs: o.pageLibs, pageAsks: o.pageAsks } : {}),
       ...(o.threeLib ? { threeLib: o.threeLib } : {}),
+      ...(o.lan ? { lan: o.lan } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
     });
     const done = async (turnId, ms = 15000) => {
@@ -368,7 +369,7 @@ export default (test) => {
 
   test('studio: agent pages — the Preview serves the loop library and where the farm is, never its password; the LAN share neither', async () => {
     const lib = path.join(HERE, '..', '..', '..', 'assets', 'agent-page', 'lol-agent.mjs');
-    const r = rig({ agentLib: lib, farm: { endpoint: 'http://10.0.0.5:4000/v1', key: 'the-farm-password', ctxPerSlot: 32768, model: 'assistant' } });
+    const r = rig({ pageLibs: path.dirname(lib), farm: { endpoint: 'http://10.0.0.5:4000/v1', key: 'the-farm-password', ctxPerSlot: 32768, model: 'assistant' } });
     try {
       const s = await r.studio.serve(PID);
       const port = new URL(s.url).port;
@@ -380,6 +381,63 @@ export default (test) => {
       assert.equal(js.status, 200);
       assert.match(js.type, /javascript/);
       assert.match(js.body, /export async function runAgent/);
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: a page runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3) — its own origin only, line by line, one at a time, a hang-up told, and never on the LAN share', async () => {
+    const { pageGraphs, PAGE_GRAPHS_PATH } = require(path.join(BUILD, 'pageGraphs.js'));
+    /** @type {any[]} */ const sent = [];
+    const pages = pageGraphs((m) => sent.push(m), 400);
+    const r = rig({ pageLibs: path.join(HERE, '..', '..', '..', 'assets', 'agent-page'), pageAsks: pages.handle, lan: { host: '127.0.0.1', addresses: () => ['127.0.0.1'] } });
+    const until = async (/** @type {number} */ n) => { for (let i = 0; i < 100 && sent.length < n; i++) await new Promise((ok) => setTimeout(ok, 20)); return sent[n - 1]; };
+    try {
+      const s = await r.studio.serve(PID);
+      const origin = s.url.slice(0, -1);
+      const post = (/** @type {any} */ body, /** @type {any} */ headers = {}, /** @type {any} */ more = {}) => fetch(`${more.at || origin}${PAGE_GRAPHS_PATH}`, { method: 'POST', headers: { origin, 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body), ...more });
+      const lines = async (/** @type {Response} */ res) => (await res.text()).trim().split('\n').map((l) => JSON.parse(l));
+      const lib = await get(s.url, { host: new URL(s.url).host, path: '/lol-computer.mjs' });
+      assert.equal(lib.status, 200);
+      assert.match(lib.body, /export async function run/);
+      for (const p of ['/lol-nothing.mjs', '/lol-computer', '/lol-..%2fagent.mjs']) assert.equal((await get(s.url, { host: new URL(s.url).host, path: p })).status, 404, p);
+
+      // Who may ask: the page itself. Another site open in the browser, no origin at all, a plain form: refused, nothing sent.
+      for (const h of [{ origin: 'https://example.org' }, { origin: 'http://127.0.0.1:1' }, { origin: 'null' }]) assert.equal((await post({ graph: 'x' }, h)).status, 403, h.origin);
+      assert.equal((await post('graph=x', { 'content-type': 'text/plain' })).status, 415);
+      assert.equal((await post('{')).status, 400);
+      assert.equal((await fetch(origin + PAGE_GRAPHS_PATH)).status, 404, 'there is nothing to GET');
+      assert.equal((await fetch(`${origin}/index.html`, { method: 'POST', headers: { origin } })).status, 405, 'and no other POST');
+      assert.ok(await post(JSON.stringify({ graph: 'x', inputs: { p: 'A'.repeat(13 * 1024 * 1024) } })).then((x) => x.status === 413, () => true), 'too big: refused, or cut');
+      assert.deepEqual(sent, []);
+
+      // A run: steps as they come, then what comes out. The project is the server's own, whatever the page says.
+      const going = post({ graph: 'caption', project: 'another', inputs: { photo: 'data:x', n: 3 } });
+      const m = await until(1);
+      assert.deepEqual([m.project, m.graph, m.inputs, m.camera], [PID, 'caption', { photo: 'data:x', n: '3' }, false]);
+      pages.said(m.id, { step: { text: 'one' } });
+      assert.deepEqual(await lines(await post({ graph: 'other' })), [{ error: 'This page is already waiting for the Computer: one thing at a time.' }]);
+      pages.said(m.id, { step: { text: 'two' } });
+      pages.said(m.id, { out: { caption: 'a boat' } });
+      pages.said(m.id, { step: { text: 'late' } });
+      assert.deepEqual(await lines(await going), [{ step: { text: 'one' } }, { step: { text: 'two' } }, { out: { caption: 'a boat' } }]);
+
+      // Stop on the page, or the page closed: the Computer is told, once, and the next one can ask.
+      const ctl = new AbortController();
+      const cut = post({ graph: 'long' }, {}, { signal: ctl.signal }).then((x) => x.text()).catch(() => 'hung up');
+      const long = await until(2);
+      pages.said(long.id, { step: { text: 'asking' } });
+      await new Promise((ok) => setTimeout(ok, 50));
+      ctl.abort();
+      assert.equal(await cut, 'hung up');
+      assert.deepEqual(await until(3), { id: long.id, gone: true });
+      // Nobody answers: said, instead of a page that waits for ever.
+      assert.deepEqual(await lines(await post({ graph: 'silent' })), [{ error: 'The Computer is not answering: is LlmOnLan open?' }]);
+      assert.equal(sent.length, 4, 'and an answered or silent run is not hung up afterwards');
+
+      const share = await r.studio.share(PID, true);
+      const at = share.urls[0].slice(0, -1);
+      assert.equal((await post({ graph: 'x' }, { origin: at }, { at })).status, 405, 'never on the LAN share');
+      assert.equal((await fetch(`${at}/lol-computer.mjs`)).status, 404);
+      assert.equal(sent.length, 4);
     } finally { await r.studio.dispose(); }
   });
 
@@ -1061,7 +1119,7 @@ export default (test) => {
     const studio = S.createStudio({
       dataDir: () => data, projectsRoot: () => root, farm: () => null, runtime: () => null, emit: () => {},
       lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] },   // loopback in tests: no firewall prompt
-      agentLib: path.join(HERE, '..', '..', '..', 'assets', 'agent-page', 'lol-agent.mjs'),
+      pageLibs: path.join(HERE, '..', '..', '..', 'assets', 'agent-page'),
     });
     try {
       const first = await studio.serve(PID);

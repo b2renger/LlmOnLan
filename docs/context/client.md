@@ -203,7 +203,8 @@
   or ESP32 sketch in the protocol of `docs/examples/arduino`, 115200 baud, one JSON reading a line, one-line commands,
   or the farm's message bus on Wi-Fi; the Computer's Receive, Code, Preview and Send boxes read it, show it and answer
   it; a project's page never talks to a board itself, the plan's rule 5; its sketch type-checked with g++ against an
-  Arduino stub, never compiled for a board here; *untested on a board*, the owner 2026-12-14). Every bundled `SKILL.md` is at most 10 KB, named
+  Arduino stub, never compiled for a board here; *untested on a board*, the owner 2026-12-14), and **computer-page** (since 2026-12-29, not
+  released yet; `assets/skills/computer-page`, LlmOnLan's own: a page in front of a published graph of the Computer, [computer.md](computer.md)). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
@@ -245,7 +246,7 @@
   day): a person's per-project switch that adds the Computer's MCP server to the agent's profile (an `mcp-client` row;
   the bearer via `!!js` from `LOL_MCP_TOKEN` in the runtime env, never in the patch file) — the agent builds and runs
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
-  the Preview's loopback server serves `/lol-agent.mjs` (the loop library, `assets/agent-page/`) and `/lol-farm.json`
+  the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs` too) and `/lol-farm.json`
   (the farm's address and default model, never its password) — never on the LAN share; and, since v0.2.29, the first
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
@@ -255,7 +256,7 @@
   pages whose own JavaScript runs a step loop with the farm's model and the page's tools. The patch also fits compaction to small windows (v0.2.5: with dsh's 65536-token
   default headroom a 32k window never compacted). dsh sessions die with the process (no resume): a new one gets a
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that
-  origin in), on the same port as last time (`DATA_DIR/lol-studio/preview-ports.json`; a taken port moves and is
+  origin in; a page's own Download link opens Electron's Save window since 2026-12-29, not released yet, and did nothing before), on the same port as last time (`DATA_DIR/lol-studio/preview-ports.json`; a taken port moves and is
   remembered), so what a page keeps in the browser survives a restart (review 2026-11-15 M2, fixed 2026-11-21). A
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
   2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting

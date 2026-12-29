@@ -523,6 +523,24 @@ reads, a Home command's device and action — is left out of
 what the model sets, and it tells you so. The connection stays on this computer (127.0.0.1): no other
 machine can drive your Computer.
 
+### Publish a graph: a tool for a chat, the back of a page
+
+A graph that works can be used without opening the Computer. Press **Publish** in the bar above the canvas: a panel opens on the right.
+
+1. Write its **name**, and **what it does** in a sentence. A model reads that sentence to know when to use the graph.
+2. **What goes in:** tick the Text and Image boxes a chat or a page will fill in, and name them. The others keep what you put there.
+3. **What comes out:** tick the boxes whose answer goes back, and name them.
+4. Turn **Published** on. The panel says how a chat sees it (`graph_…`), and the line a page uses (`run('…', { … })`).
+
+- **From Open WebUI:** with the **LlmOnLan Computer** tool on in the chat, just ask; the model picks the graph by its sentence. A chat gives texts only: a graph that needs
+  a picture is for a page.
+- **From a page:** in LOL Vibe, ask for a page that uses your graph ([the LOL Vibe guide](LOLVIBE_IDE_GUIDE.md), *A page in front of a graph*). The
+  first time, LlmOnLan asks whether that page may run it; the panel lists the pages you said yes to, with **Take back**.
+- **It runs a copy:** your boxes, texts and answers stay as they are, and you can be somewhere else meanwhile. One run at a time: a bar above the canvas names the graph, with a **Stop**.
+- **Devices stay a dry run**, and nothing runs while your outputs are armed. A File box does write its file.
+- A graph that waits for a person or a device (Button, Confirm, Dialog, Converse, Receive, Trigger) can't be published: the panel says which box. Nor can a graph that came in a file, until
+  you have run it once yourself.
+
 ### Write a prompt for ComfyQ
 
 The same tool helps you write prompts for the image, video and audio models of

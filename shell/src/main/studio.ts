@@ -22,6 +22,7 @@ import {
     AGENT, PERSON, OID_RE, Commit, FileChange, commitAll, history, changes, restore, getRemote, setRemote, push, pull,
 } from './projectGit';
 import type { PageCheck } from './pageCheck';
+import { PAGE_GRAPHS_PATH } from './pageGraphs';
 
 /** The pinned upstream (the runtime download fetches exactly this; see docs/plans/IDE_PLAN.md §3.5). */
 export const DSH_VERSION = '0.1.7-rc.2';
@@ -520,8 +521,10 @@ export interface StudioDeps {
     roundWaitMs?: number;
     /** The Computer's MCP server, when this session holds its port (mcp.ts) — for "Use the Computer". */
     computer?: () => { url: string; token: string } | null;
-    /** assets/agent-page/lol-agent.mjs, served to a project's page on this computer at /lol-agent.mjs. */
-    agentLib?: string;
+    /** assets/agent-page: its lol-*.mjs, served to a project's page on this computer (/lol-agent.mjs, /lol-computer.mjs). */
+    pageLibs?: string;
+    /** A project's page asks the Computer to run a graph (pageGraphs.ts). */
+    pageAsks?: (projectId: string, req: http.IncomingMessage, res: http.ServerResponse) => void;
     /** assets/three-r187: three.js r187, copied into a project's vendor/three/ when its Preview first asks (ensureVendorThree). */
     threeLib?: string;
     /** VIBE_PAGE_ERRORS_PLAN: run a page once, hidden, and say what went wrong (pageCheck.ts; main gives it Electron).
@@ -564,8 +567,8 @@ export function createStudio(deps: StudioDeps) {
                 body: JSON.stringify(f ? { baseUrl: f.endpoint, requiresKey: !!f.key, defaultModel: f.model || null } : { baseUrl: null, requiresKey: false, defaultModel: null }),
             };
         }
-        if (rel === 'lol-agent.mjs' && deps.agentLib) {
-            try { return { type: 'text/javascript; charset=utf-8', body: fs.readFileSync(deps.agentLib, 'utf8') }; } catch { return null; }
+        if (deps.pageLibs && /^lol-[a-z]+\.mjs$/.test(rel)) {
+            try { return { type: 'text/javascript; charset=utf-8', body: fs.readFileSync(path.join(deps.pageLibs, rel), 'utf8') }; } catch { return null; }
         }
         return null;
     }
@@ -911,7 +914,7 @@ export function createStudio(deps: StudioDeps) {
                 const dir = projectDir(root, idv.id);
                 // three.js lands in the project the first time its page (or the page check, which uses this server) asks.
                 const extras = (rel: string) => { ensureVendorThree(dir, rel, deps.threeLib); return agentPageExtras(rel); };
-                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want);
+                const { server, port } = await fileServer(root, idv.id, '127.0.0.1', () => [], extras, want, false, deps.pageAsks && ((req, res) => deps.pageAsks!(idv.id, req, res)));
                 if (want !== port) {
                     // Read again after the await: another project's Preview may have written its own port meanwhile.
                     try { fs.mkdirSync(path.dirname(portsFile), { recursive: true }); fs.writeFileSync(portsFile, JSON.stringify({ ...readPorts(), [idv.id]: port })); } catch { /* the next start picks a port again */ }
@@ -1358,15 +1361,18 @@ export function lanAddresses(): string[] {
 /**
  * One project's files over HTTP: GET/HEAD only, the project folder only (resolveIn), no listing, no-store. A request
  * must name the server by 127.0.0.1/localhost or one of `addresses()` (a DNS-rebinding guard). `lan`: the share's
- * listener, which never serves refs/ (what a person gave the coding agent).
+ * listener, which never serves refs/ (what a person gave the coding agent). `asks`: the one POST it answers.
  */
 function fileServer(root: string, id: string, host: string, addresses: () => string[],
-    extras?: (rel: string) => { type: string; body: string } | null, preferred?: number, lan = false): Promise<{ server: http.Server; port: number }> {
+    extras?: (rel: string) => { type: string; body: string } | null, preferred?: number, lan = false,
+    asks?: (req: http.IncomingMessage, res: http.ServerResponse) => void): Promise<{ server: http.Server; port: number }> {
     let port = 0;
     const server = http.createServer((req, res) => {
         const named = String(req.headers.host || '');
         const ok = named === `127.0.0.1:${port}` || named === `localhost:${port}` || addresses().some((a) => named === `${a}:${port}`);
         if (!ok) { res.writeHead(403).end(); return; }
+        // The page runs a graph of the Computer (pageGraphs.ts): the Preview's server only.
+        if (asks && req.method === 'POST' && req.url === PAGE_GRAPHS_PATH) { asks(req, res); return; }
         if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { allow: 'GET, HEAD' }).end(); return; }
         let rel = '';
         try { rel = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname).replace(/^\/+/, ''); } catch { res.writeHead(400).end(); return; }

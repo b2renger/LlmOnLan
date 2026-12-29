@@ -1,7 +1,7 @@
 # COMPUTER_BACKEND_PLAN: the Computer behind a small AI app, with a page made by LOL Vibe in front
 
 **Status: steps 1 to 3 approved by the owner, 2026-12-29 (20:22), with step 2's sentence for privacy.md; steps 4 to 7 wait.
-Steps 1 and 2 are built (2026-12-29, step 1 `8b4a16d0`), not released.** The owner's words (18:29): *"I would like the
+Steps 1 to 3 are built (2026-12-29), not released.** The owner's words (18:29): *"I would like the
 computer to also have and mcp and it should be accessible through owui. The computer should be able to programm agentic
 workflows and be the backend of a local ml app, while lol vibe (still being a general purpose coding tool for web, xr,
 micro controllers) should help us write frontends that connects to it and write custom nodes. This should all be agent
@@ -79,6 +79,9 @@ A published graph has a name, what goes in, and what comes out. From that alone 
    wants a graph, **a person is asked**. *You see:* a page of your own with a *Take a picture* button and its caption.
    *Done when:* the agent, with Qwen4, writes three such apps from one sentence each. On this computer only, never on the
    LAN share.
+   **Built** ([computer.md](../context/computer.md)). Qwen4 wrote the three, each from one French sentence: a photo and its caption, a
+   word and its pictogram, an idea and three research questions, in 17 to 30 s; each ran in the Preview after the person's yes ([DEVLOG](../DEVLOG.md), 2026-12-29).
+   Left out: sound and documents as ways in, a list of pictures as a way out.
 4. **Runs in the background.** The hidden window, a queue, a list of what is running with a Stop on each. *Done when:* a page
    works while Open WebUI is on screen, and a closed app leaves nothing behind.
 5. **Your own boxes**, (a) then (b). *You see:* *"make me a box that finds the dominant colours"* in LOL Vibe, and the box in

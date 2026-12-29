@@ -158,6 +158,24 @@ with **Open in browser** on this computer.
   only).
 - Each step is one generation on the farm, like any message.
 
+### A page in front of a graph
+
+The **Computer** can be the back of a small app, and a page the front: *"I take a photo or choose one, and my graph "Caption my photo" writes
+the caption under it"*.
+
+1. In the Computer, open the graph and press **Publish**. Tick what goes in (a Text or an Image box nothing is wired into) and what comes out, give
+   them names, turn **Published** on. The panel shows the line a page needs.
+2. In LOL Vibe, in a project, turn **Use the Computer** on (the panel's **⋯** menu) and ask for the page, naming the graph. The agent finds its exact names and writes the page. Without
+   that switch, copy the panel's line into your message.
+3. In the **Preview**, press the page's button. The first time, LlmOnLan asks whether this page may run this graph: **Allow**, or **Cancel**. The Publish
+   panel lists the pages you said yes to, each with **Take back**.
+
+- The page shows the steps and can stop the run. One run at a time.
+- Going to the Computer or to Open WebUI empties the Preview, and stops what its page was running. For a long graph, use **Open in browser**.
+- For a photo, the page can ask for the camera: LlmOnLan opens its own window, and you take the picture or close it.
+- On this computer only: a page shared on the LAN opens, but its graph does not run.
+- Not possible yet: a sound or a document as a way in.
+
 ### Use the Computer
 
 **Use the Computer** (in the panel's **⋯** menu) gives the agent the Computer's own tools as well as files: it can make a graph,

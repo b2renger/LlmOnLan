@@ -427,7 +427,7 @@ export function install(app) {
       .then(() => repo.getThread(id))
       .then((row) => {
         if (!row || thread || epoch !== threadEpoch) return;
-        thread = row;
+        thread = { ...row, studio };   // ours is newer: a person may have changed the project while this was read
         if (live && !suspended) safe(`${liveId}.onThread()`, () => live.onThread(ctx()));
       }, () => {});
   }
@@ -580,6 +580,7 @@ export function install(app) {
         open('project', { announce: false });
         api.setStudio({ projectId: keep });
         persistStudio();   // its panel too: open() records nothing when the panel was open already
+        ensureThread();    // the panel stayed up, so nothing else would tell it which chat this is
         return;
       }
       if (openId) { if (live) { suspend(); teardown(); } openId = null; width = DEFAULT_WIDTH; }

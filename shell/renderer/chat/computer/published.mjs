@@ -14,15 +14,21 @@
 // Open WebUI stops listening to a tool after 300 s: a longer run is answered "still running", and the next call with the
 // same text joins it (`listen`).
 //
+// A project's page may ask too (step 3; src/main/pageGraphs.ts carries it, assets/agent-page/lol-computer.mjs is its side):
+// the same line and the same rules, but it waits to the end, gets the steps, gives pictures and gets them back; and a person
+// is asked the first time a page wants a graph. Their yes is kept here (`PAGES_KEY`), out of the project's folder, where the
+// coding agent writes; the panel shows it and takes it back.
+//
 // Feature contract (computer/main.mjs's loader, `published` row, AFTER `runbar`):
-//   install(app) -> void, publishing app.published = {has, call, running, executing, stop, on, forget, tools, open}
+//   install(app) -> void, publishing app.published = {has, call, page, running, executing, stop, on, forget, tools, open}
 
 import { t } from '../core/i18n.mjs';
 import { SLOTS } from '../core/registry.mjs';
-import { mcpDoor, outputsDoor } from '../projects/bridge.mjs';
+import { mcpDoor, outputsDoor, windowDoor } from '../projects/bridge.mjs';
 import { createRunner } from '../graph/runner.mjs';
-import { patchPart } from '../graph/model.mjs';
-import { answerText, blocked, canComeOut, canGoIn, copyFor, NAME_MAX, namedTools, publishOf, resultOf, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
+import { partById, patchPart } from '../graph/model.mjs';
+import { openCamera } from '../graph/parts/capture.mjs';
+import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, forChat, NAME_MAX, namedTools, publishOf, resultOf, slug, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
 import { outcomeText } from './runbar.mjs';
 import '../strings/publish.en.mjs';
 
@@ -36,6 +42,12 @@ const ALONE_MS = 5 * 60 * 1000;
 const RUN_MS = 20 * 60 * 1000;
 /** Said to every call a Stop ended. Without its second sentence a model takes the error for a hitch and calls again. */
 const STOPPED = 'The person stopped it. Do not call it again unless they ask.';
+/** The same to a page: a person reads it. */
+const STOPPED_PAGE = 'It was stopped in the Computer.';
+/** The pages a person said yes to: {graph id: [{project, created, name}]}. */
+const PAGES_KEY = 'computer:pages';
+/** After a No, a page that asks again at once is told so, without another question on the screen. */
+const REFUSED_MS = 30 * 1000;
 const PANEL = 'publish';
 
 /** @param {any} app */
@@ -58,7 +70,7 @@ export function install(app) {
   // ---- the list a chat sees ---------------------------------------------------------------------
   let sent = '';
   function push() {
-    const list = tools().map(({ id: _id, ...x }) => x);
+    const list = tools().filter(forChat).map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
     const now = JSON.stringify(list);
     if (now === sent) return;
     sent = now;
@@ -89,7 +101,16 @@ export function install(app) {
     const forBoxes = Object.create(app, { host: { value: { session: own, runner: null, canvas: null } } });
     const runner = createRunner({ session: { ...own, docId: () => '' }, app: forBoxes });
     forBoxes.host.runner = runner;
-    const off = runner.on(say);
+    let of = 0; let done = 0; let text = '';
+    const off = runner.on((/** @type {any} */ ev) => {
+      say();
+      if (!job.page) return;
+      if (ev.type === 'start') of = ev.n;
+      else if (ev.type === 'part' && ev.state === 'running') text = boxName(partById(now, ev.partId) || {});
+      else if (ev.type === 'part' && ev.state === 'done') done += 1;
+      else return;
+      if (text) job.page({ text, done: Math.min(done, of), of });
+    });
     live = { runner, job, name: publishOf(from, specs).name || from.title || '', done: () => now.parts.filter((/** @type {any} */ p) => p.state === 'done').length };
     say();
     let late = false;
@@ -97,7 +118,7 @@ export function install(app) {
     try { return { report: await runner.run({}), ran: now, late }; } finally { clearTimeout(timer); off(); live = null; say(); }
   }
 
-  /** @param {string} name @param {any} args @param {number} until @param {number} mark `stops` when it was made @param {any} job @returns {Promise<{text: string, isError?: boolean}>} */
+  /** @param {string} name @param {any} args @param {number} until @param {number} mark `stops` when it was made @param {any} job @returns {Promise<{text: string, isError?: boolean, values?: Record<string, string>}>} */
   async function one(name, args, until, mark, job) {
     const no = (/** @type {string} */ text) => ({ text, isError: true });
     const door = outputsDoor();
@@ -105,27 +126,28 @@ export function install(app) {
     const tool = tools().find((x) => x.name === name);
     const from = tool ? await read(tool.id) : null;
     if (!from || !toolOf(from, specs)) return no('This graph is no longer published.');
-    if (host.runner.running()) return no('The Computer is running a graph for the person at the moment. Tell them, and try again when it has finished.');
+    if (host.runner.running()) return no(job.page ? 'The Computer is running a graph of yours at the moment. Try again when it has finished.' : 'The Computer is running a graph for the person at the moment. Tell them, and try again when it has finished.');
     const { doc, missing } = copyFor(from, specs, args);
     if (missing.length) return no(`Give a text for: ${missing.join(', ')}.`);
-    if (mark !== stops) return no(STOPPED);
+    const stopped = job.page ? STOPPED_PAGE : STOPPED;
+    if (mark !== stops) return no(stopped);
     if (Date.now() >= until) return no('It waited too long for the runs before it. Try again.');
     const { report, ran, late } = await runCopy(doc, from, until, job);
-    const out = resultOf(from, ran, specs);
-    if (!out.missing.length) return { text: answerText(out.values) };
-    if (mark !== stops) return no(STOPPED);
+    const out = resultOf(from, ran, specs, !!job.page);
+    if (!out.missing.length) return { text: answerText(out.values), values: out.values };
+    if (mark !== stops) return no(stopped);
     // What failed, in the boxes' own words; else what ended the run (Stop, the limit, a hidden window).
     const why = late ? 'It was not finished after 20 minutes, so it was stopped.' : (report.errors || []).map((/** @type {any} */ e) => e.message).join(' ') || outcomeText(report);
     const got = Object.keys(out.values).length ? `\n\nWhat did come out:\n${answerText(out.values)}` : '';
     return no(`The graph gave nothing for: ${out.missing.join(', ')}. ${why}${got}`);
   }
 
-  /** A new run, at the end of the line. @param {string} key @param {string} name @param {any} args */
-  function start(key, name, args) {
+  /** A new run, at the end of the line. @param {string} key @param {string} name @param {any} args @param {((step: any) => void)|null} [page] a page's: told each step */
+  function start(key, name, args, page = null) {
     waiting += 1;
     const until = Date.now() + RUN_MS;
     const mark = stops;
-    /** @type {any} */ const job = { alone: null, listeners: 0, dropped: false, end: null };
+    /** @type {any} */ const job = { alone: null, listeners: 0, dropped: false, end: null, page };
     job.end = line.then(() => (job.dropped ? { text: '', isError: true } : one(name, args, until, mark, job)))
       .catch((/** @type {any} */ err) => ({ text: String((err && err.message) || err), isError: true }));
     line = job.end.then(() => { waiting -= 1; });
@@ -151,13 +173,104 @@ export function install(app) {
     })]);
     clearTimeout(timer);
     job.listeners -= 1;
-    if (out) { if (jobs.get(key) === job) jobs.delete(key); return out; }
+    if (out) { if (jobs.get(key) === job) jobs.delete(key); return out.isError ? { text: out.text, isError: true } : { text: out.text }; }   // `values` are a page's
     if (!job.listeners) {
       if (gone && gone.aborted) drop(key, job);   // Stop in the chat: no one will ask again
       else job.alone = setTimeout(() => drop(key, job), ALONE_MS);
     }
     return { text: `The graph is still running${live && live.job === job ? ` (${live.done()} boxes done so far)` : ', behind another one'}. Call this tool again now with exactly the same text: it does not start again, it gives the answer when it is ready.` };
   }
+
+  // ---- a project's page (step 3) ------------------------------------------------------------------
+  /** @type {Record<string, {project: string, created: number, name: string}[]>} */ let pages = {};
+  const pagesRead = app.repo.ready.then(() => app.repo.kvGet(PAGES_KEY, {})).then((/** @type {any} */ v) => { pages = v && typeof v === 'object' ? v : {}; }).catch(() => {});
+  const keepPages = (/** @type {string} */ id, /** @type {any[]} */ list) => {
+    if (list.length) pages[id] = list; else delete pages[id];
+    void Promise.resolve(app.repo.kvSet(PAGES_KEY, pages)).catch((err) => console.warn('[lolcomputer] the pages allowed could not be kept', err));
+    if (shown()) paint();
+  };
+  /** @type {Map<string, number>} */ const refused = new Map();
+  /** One question on the screen at a time. @type {Promise<any>} */ let asking = Promise.resolve();
+  /** @param {{title: string, body: any, ok: string}} o @param {AbortSignal} gone @returns {Promise<boolean>} */
+  const askPerson = (o, gone) => {
+    const mine = asking.then(() => {
+      if (gone.aborted) return false;
+      const w = windowDoor();
+      if (w) void w.forward();   // the page may be in a browser, or in a window of its own
+      return app.dialogs.confirm({ ...o, focus: 'cancel', signal: gone });   // it comes up by itself: Enter, meant for a chat, is not a yes
+    });
+    asking = mine.catch(() => {});
+    return mine;
+  };
+
+  /** @param {any} msg @param {AbortSignal} gone @param {(s: any) => void} step @returns {Promise<any>} */
+  async function forPage(msg, gone, step) {
+    step({ text: t('publish.stepStart') });   // main waits for a first word
+    const got = await app.projects.meta(msg.project);
+    if (!got.ok) throw new Error(t('publish.pageNoProject'));
+    const { id: project, name: page, createdAt: created } = got.project;
+    if (msg.camera) {
+      step({ text: t('publish.stepAsk') });
+      const video = document.createElement('video');
+      video.className = 'comp-page-camera';
+      let cam;
+      try { cam = await openCamera(video); } catch (e) { throw new Error(/** @type {any} */ (e).code === 'refused' ? t('parts.imageCameraRefused') : t('parts.imageNoCamera')); }
+      try {
+        const yes = await askPerson({ title: t('publish.cameraTitle', { page }), body: video, ok: t('publish.cameraTake') }, gone);
+        const file = yes ? await cam.snap() : null;
+        const pic = file ? await app.intake.fromFile(file) : null;
+        if (pic && pic.error) throw new Error(pic.error);
+        return { picture: pic ? pic.dataUrl : null };
+      } finally { cam.close(); }
+    }
+    const tool = byName(tools(), msg.graph);
+    if (!tool) throw new Error(t('publish.pageNoGraph', { name: msg.graph }));
+
+    /** @type {Record<string, any>} */ const given = {};
+    for (const [k, v] of Object.entries(msg.inputs || {})) given[slug(k)] = v;
+    const words = (/** @type {any} */ x) => `${x.name} (${x.kind === 'picture' ? t('publish.aPicture') : t('publish.aText')})`;
+    if (tool.inputs.some((/** @type {any} */ x) => !String(given[x.name] || '').trim())) throw new Error(t('publish.pageNeeds', { name: tool.title, list: tool.inputs.map(words).join(', ') }));
+    for (const x of tool.inputs.filter((/** @type {any} */ i) => i.kind === 'picture')) {
+      const m = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(given[x.name]);   // never an address: nothing is fetched for a page
+      const pic = m ? await app.intake.fromFile(new File([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], x.name, { type: m[1] })) : { error: t('publish.pageNotPicture', { name: x.name }) };
+      if (pic.error) throw new Error(pic.error);
+      given[x.name] = pic;
+    }
+
+    await pagesRead;
+    const allowed = () => (pages[tool.id] || []).some((p) => p.project === project && p.created === created);
+    if (!allowed()) {
+      const key = `${project} ${tool.id}`;
+      if (Date.now() - (refused.get(key) || 0) < REFUSED_MS) throw new Error(t('publish.pageRefused', { name: tool.title }));
+      step({ text: t('publish.stepAsk') });
+      const yes = await askPerson({ title: t('publish.pageTitle'), body: t('publish.pageBody', { page, name: tool.title, what: tool.inputs.map(words).join(', ') || t('publish.nothing') }), ok: t('publish.pageAllow') }, gone);
+      if (gone.aborted) return null;
+      if (!yes) { refused.set(key, Date.now()); throw new Error(t('publish.pageRefused', { name: tool.title })); }
+      if (!allowed()) keepPages(tool.id, [...(pages[tool.id] || []).filter((p) => p.project !== project), { project, created, name: page }]);
+    }
+    if (waiting) step({ text: t('publish.stepWait') });
+    const jobKey = `page ${msg.id}`;   // never joined with a chat's, whatever the inputs
+    const job = start(jobKey, tool.name, given, step);
+    const stopIt = () => drop(jobKey, job);
+    if (gone.aborted) stopIt(); else gone.addEventListener('abort', stopIt, { once: true });
+    const out = await job.end;
+    jobs.delete(jobKey);
+    if (out.isError) throw new Error(out.text);
+    return out.values;
+  }
+
+  /** @type {Map<string, AbortController>} */ const asks = new Map();
+  /** One request of a page, from its first line to its last. @param {any} msg @param {(line: any) => void} line */
+  async function onPage(msg, line) {
+    const id = String(msg && msg.id);
+    if (msg && msg.gone) { asks.get(id)?.abort(); return; }
+    const ctl = new AbortController();
+    asks.set(id, ctl);
+    try { line({ out: await forPage(msg, ctl.signal, (step) => line({ step })) }); } catch (e) { line({ error: String((e && /** @type {any} */ (e).message) || e) }); }
+    asks.delete(id);
+  }
+  const pagesDoor = mcpDoor();
+  if (pagesDoor) pagesDoor.onPage((/** @type {any} */ msg) => void onPage(msg, (l) => pagesDoor.pageLine(msg.id, l)));
 
   // ---- in the Computer: what runs, with its Stop ------------------------------------------------
   const bar = document.createElement('div');
@@ -175,7 +288,7 @@ export function install(app) {
   const stop = () => { stops += 1; if (live) live.runner.stop(); };
   listeners.add(() => {
     bar.hidden = !live;
-    if (live) barText.textContent = t('publish.running', { name: live.name });
+    if (live) barText.textContent = live.job.page ? t('publish.runningPage', { name: live.name }) : t('publish.running', { name: live.name });
   });
   if (app.registry && typeof app.registry.add === 'function') {
     app.registry.add(SLOTS.CANCEL_HANDLERS, { id: 'computer-published', order: 410, active: () => !!live, cancel: stop });
@@ -223,7 +336,7 @@ export function install(app) {
       name.hidden = at < 0;
       name.setAttribute('aria-label', t('publish.doorName'));
       const others = () => draft()[side].filter((d) => d.part !== part.id);
-      tick.addEventListener('change', () => save({ [side]: tick.checked ? [...others(), { part: part.id, name: side === 'inputs' ? 'text' : 'answer' }] : others() }));
+      tick.addEventListener('change', () => save({ [side]: tick.checked ? [...others(), { part: part.id, name: side === 'outputs' ? 'answer' : part.type === 'image' ? 'picture' : 'text' }] : others() }));
       name.addEventListener('change', () => save({ [side]: draft()[side].map((d) => (d.part === part.id ? { ...d, name: name.value.trim() } : d)) }));
       label.addEventListener('mouseenter', () => session.select([part.id]));
       row.append(label, name);
@@ -231,6 +344,16 @@ export function install(app) {
     }
     return box;
   }
+
+  /** The pages a person said yes to, each with its way back. @param {string} id */
+  const pagesOf = (id) => (pages[id] || []).map((p) => {
+    const row = el('div', 'comp-pub-row comp-pub-page');
+    const back = /** @type {HTMLButtonElement} */ (el('button', '', t('publish.takeBack')));
+    back.type = 'button';
+    back.addEventListener('click', () => keepPages(id, (pages[id] || []).filter((x) => x !== p)));
+    row.append(el('span', 'comp-pub-box', t('publish.pageAllowed', { page: p.name })), back);
+    return row;
+  });
 
   function paint() {
     const doc = session.doc();
@@ -266,7 +389,9 @@ export function install(app) {
     const tool = on.checked ? tools().find((x) => x.id === doc.id) : null;
     panel.replaceChildren(title, lead, sw,
       ...(why ? [el('p', 'comp-pub-why', why)] : []),
-      ...(tool ? [el('p', 'comp-pub-ok', t('publish.asTool', { name: tool.name }))] : []),
+      ...(tool ? [el('p', 'comp-pub-ok', forChat(tool) ? t('publish.asTool', { name: tool.name }) : t('publish.pageOnly')),
+        el('p', 'comp-pub-ok', t('publish.asPage')), el('code', 'comp-pub-code', `run('${tool.name.replace(/^graph_/, '')}'${tool.inputs.length ? `, { ${tool.inputs.map((/** @type {any} */ x) => x.name).join(', ')} }` : ''})`)] : []),
+      ...pagesOf(doc.id),
       field(t('publish.name'), el('input', ''), p.name, NAME_MAX, 'name'), field(t('publish.what'), what, p.what, WHAT_MAX, 'what'),
       doors('inputs', ins, p, t('publish.inputs'), ins.length ? t('publish.inputsHint') : t('publish.noInputs')),
       doors('outputs', outs, p, t('publish.outputs'), outs.length ? t('publish.outputsHint') : t('publish.noOutputs')),
@@ -308,7 +433,10 @@ export function install(app) {
 
   app.published = {
     tools,
-    has: (/** @type {string} */ name) => tools().some((x) => x.name === name),
+    /** A tool a chat can use. */
+    has: (/** @type {string} */ name) => tools().some((x) => x.name === name && forChat(x)),
+    /** A page's request, as main carries it. */
+    page: onPage,
     call(/** @type {string} */ name, /** @type {any} */ args, /** @type {AbortSignal} */ gone) {
       const key = JSON.stringify([name, args]);
       const job = jobs.get(key) || start(key, name, args);
@@ -320,7 +448,7 @@ export function install(app) {
     stop,
     on(/** @type {Function} */ fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** A graph was deleted. */
-    forget(/** @type {string} */ id) { if (known.delete(id)) push(); },
+    forget(/** @type {string} */ id) { if (known.delete(id)) push(); if (pages[id]) keepPages(id, []); },
     open,
   };
 }

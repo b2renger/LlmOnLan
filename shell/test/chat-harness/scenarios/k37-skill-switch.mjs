@@ -42,9 +42,9 @@ export default [
                     kind: (li.querySelector('.chat-proj-skill-kind') || {}).textContent,
                     desc: (li.querySelector('.chat-proj-skill-desc') || {}).textContent || '',
                 }));
-                return r.length >= 8 ? r : null;
+                return r.length >= 9 ? r : null;
             }, { timeout: 10000 });
-            for (const n of ['agent-page', 'computer-box', 'devices', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']) {
+            for (const n of ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'ponytail', 'shader-art', 'slides', 'threejs']) {
                 const r = rows.find((x) => x.name === n);
                 h.assert(r && r.on && r.kind === 'comes with LlmOnLan' && r.desc.length > 10, `${n}: ${JSON.stringify(r)}`);
             }

@@ -159,8 +159,9 @@ export function homeDoor() {
 /**
  * The Computer's MCP server (src/main/mcp.ts): main carries a tool call to the page, the page answers.
  * null outside the app.
- * `published` hands main the tools a person's published graphs make (computer/published.mjs).
- * @returns {{onCall: (fn: (msg: any) => void) => void, answer: (id: string, out: any) => Promise<any>, published: (list: any[]) => void}|null}
+ * `published` hands main the tools a person's published graphs make (computer/published.mjs). `onPage`/`pageLine`: a
+ * project's page asks for a graph (src/main/pageGraphs.ts), answered by lines {step} … then {out} or {error}.
+ * @returns {{onCall: (fn: (msg: any) => void) => void, answer: (id: string, out: any) => Promise<any>, published: (list: any[]) => void, onPage: (fn: (msg: any) => void) => void, pageLine: (id: string, line: any) => void}|null}
  */
 export function mcpDoor() {
   const api = preloadProp('mcp', ['onCall', 'answer']);
@@ -169,6 +170,8 @@ export function mcpDoor() {
     onCall: (fn) => { try { api.onCall(fn); } catch { /* no main */ } },
     answer: (id, out) => Promise.resolve().then(() => api.answer(String(id), out)).catch(() => false),
     published: (list) => { try { api.published(list); } catch { /* an older shell: no published graphs */ } },
+    onPage: (fn) => { try { api.onPage(fn); } catch { /* an older shell: no page asks */ } },
+    pageLine: (id, line) => { try { api.pageLine(String(id), line); } catch { /* the page then hears the silence */ } },
   };
 }
 

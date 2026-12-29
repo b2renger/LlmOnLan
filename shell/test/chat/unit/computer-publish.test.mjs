@@ -1,7 +1,7 @@
 // A graph published as a tool (COMPUTER_BACKEND_PLAN step 2): the names, what may be published, and a call that runs a copy
 // through the real runner and the real boxes, with a stand-in farm. The panel and the armed outputs are in the harness.
 import assert from 'node:assert/strict';
-import { blocked, canComeOut, canGoIn, copyFor, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
+import { blocked, byName, canComeOut, canGoIn, copyFor, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
 import { createDoc, setSettings } from '../../../renderer/chat/graph/model.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
 import { restoreProgram } from '../../../renderer/chat/graph/undo.mjs';
@@ -104,5 +104,39 @@ export default (test) => {
 
     const old = graph(null);
     assert.equal(restoreProgram(setSettings(g, 'idea', { text: 'later' }, { specs }), old).settings.publish.on, true, 'undoing an edit from before it was published');
+  });
+
+  test('a picture (step 3): an Image box is a door, for a page only; a page gets pictures back, a chat is told there is one', () => {
+    const g = graph({ ...PUB, inputs: [{ part: 'idea', name: 'Idée' }, { part: 'shot', name: 'Ma photo' }], outputs: [{ part: 'page', name: 'caption' }, { part: 'made', name: 'Affiche' }] });
+    g.parts.push(part('shot', 'image', { dataUrl: '', name: '' }), part('logo', 'image', { dataUrl: 'data:image/png;base64,AA==', name: 'logo.png' }), part('made', 'image'));
+    g.wires.push(wire('w4', 'shot', 'ask'), wire('w5', 'logo', 'ask'), wire('w6', 'ask', 'made', 'file'));
+    assert.deepEqual(canGoIn(g).map((p) => p.id), ['idea', 'tone', 'shot', 'logo']);
+    assert.deepEqual(suggest({ ...g, settings: {} }, specs).inputs.map((d) => [d.part, d.name]), [['idea', 'idea'], ['tone', 'tone'], ['shot', 'picture']], 'a picture the box holds stays its own');
+    const [tool] = namedTools([toolOf(g, specs)]);
+    assert.deepEqual([tool.inputs, tool.outputs, tool.what], [[{ name: 'idee', kind: 'text' }, { name: 'ma_photo', kind: 'picture' }], [{ name: 'caption', kind: 'text' }, { name: 'affiche', kind: 'picture' }], 'Writes a caption.']);
+    assert.equal(forChat(tool), false);
+    assert.equal(forChat(namedTools([toolOf(graph(PUB), specs)])[0]), true);
+
+    const pic = { dataUrl: 'data:image/jpeg;base64,/9j/', name: 'ma_photo', w: 8, h: 4 };
+    assert.deepEqual(copyFor(g, specs, { idee: 'x', ma_photo: 'data:image/jpeg;base64,/9j/' }).missing, ['ma_photo'], 'a bare address or text is no picture: the intake made it one, or it is refused');
+    const { doc, missing } = copyFor(g, specs, { idee: 'x', ma_photo: pic });
+    assert.deepEqual([missing, doc.parts.find((p) => p.id === 'run:shot').settings, doc.parts.find((p) => p.id === 'run:logo').settings.name], [[], pic, 'logo.png']);
+    const done = { ...doc, parts: doc.parts.map((p) => (p.id === 'run:ask' ? { ...p, state: 'done', value: { kind: 'text', data: 'A cat.' } } : p.id === 'run:made' ? { ...p, state: 'done', value: { kind: 'image', data: { dataUrl: 'data:image/png;base64,BB==', name: 'a' } } } : { ...p, state: 'done' })) };
+    assert.deepEqual(resultOf(g, done, specs, true).values, { caption: 'A cat.', affiche: 'data:image/png;base64,BB==' });
+    assert.match(resultOf(g, done, specs).values.affiche, /^\(a picture/);
+
+    // A Preview that draws: its picture for a page, the code it was given for a chat.
+    const svg = { ...g, parts: g.parts.map((p) => (p.id === 'page' ? { ...p, settings: { mode: 'svg' } } : p)) };
+    assert.equal(toolOf(svg, specs).outputs[0].kind, 'picture');
+    const drew = { ...done, parts: done.parts.map((p) => (p.id === 'run:page' ? { ...p, value: { kind: 'image', data: { dataUrl: 'data:image/png;base64,CC==', w: 4, h: 4 } } } : p)) };
+    assert.equal(resultOf(svg, drew, specs, true).values.caption, 'data:image/png;base64,CC==');
+    assert.equal(resultOf(svg, drew, specs).values.caption, 'A cat.');
+  });
+
+  test('the name a page writes: as the panel shows it, as a chat sees it, or the graph\'s own title', () => {
+    const list = namedTools([toolOf(graph(PUB), specs), { ...toolOf(graph(PUB), specs), id: 'g2', at: 9 }]);
+    for (const n of ['legende', 'graph_legende', 'Légende', ' LÉGENDE ']) assert.equal(byName(list, n).id, 'g1', n);
+    assert.equal(byName(list, 'legende_2').id, 'g2');
+    for (const n of ['', null, 'other', 'graph_']) assert.equal(byName(list, n), null, String(n));
   });
 };

@@ -65,6 +65,15 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     install: () => ipcRenderer.invoke('lol:studio:install'),
     onEvent: (fn) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
 };
+// The Computer's MCP door, the SAME shape as shell/src/preload/index.ts. No MCP server runs here (a scenario calls a tool
+// through LolComputer.debug.mcp), so onCall never fires; onPage and pageLine carry a project's page (main.cjs's pageRuns).
+if (process.argv.includes('--lol-studio=1')) api.mcp = {
+    onCall: (fn) => { ipcRenderer.on('lol:mcp:call', (_e, msg) => fn(msg)); },
+    answer: (id, out) => ipcRenderer.invoke('lol:mcp:answer', id, out),
+    published: (list) => ipcRenderer.send('lol:mcp:published', list),
+    onPage: (fn) => { ipcRenderer.on('lol:computer:page', (_e, msg) => fn(msg)); },
+    pageLine: (id, line) => ipcRenderer.send('lol:computer:page-line', id, line),
+};
 // D-C7: the additive `appWindow` property (the notification's click brings the window forward), the SAME shape as
 // shell/src/preload/index.ts, present only when main.cjs wired the real bringForward (build/main/util.js has it).
 if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward') };

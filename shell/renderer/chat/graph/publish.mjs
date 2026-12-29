@@ -40,9 +40,13 @@ export function unique(names, fallback) {
   });
 }
 
-/** The Text boxes nothing is wired into, and that feed something. @param {any} doc @returns {any[]} */
+/** What a door is filled with: a Text box takes a text, an Image box a picture. Sound and documents wait (step 3 left them out). */
+const KINDS = Object.freeze({ note: 'text', image: 'picture' });
+const kindOf = (/** @type {any} */ p) => /** @type {any} */ (KINDS)[(p || {}).type] || '';
+
+/** The Text and Image boxes nothing is wired into, and that feed something. @param {any} doc @returns {any[]} */
 export function canGoIn(doc) {
-  return doc.parts.filter((/** @type {any} */ p) => p.type === 'note'
+  return doc.parts.filter((/** @type {any} */ p) => kindOf(p)
     && !doc.wires.some((/** @type {any} */ w) => w.to === p.id) && doc.wires.some((/** @type {any} */ w) => w.from === p.id));
 }
 
@@ -72,14 +76,15 @@ export function publishOf(doc, specs) {
   };
 }
 
-/** PURE: what the panel shows the first time: every text that comes in, every end that is not a voice or a device.
+/** PURE: what the panel shows the first time: every text that comes in and every empty Image box (one that holds a picture
+ * keeps it, unless a person ticks it: a graph that needs a picture is for a page only), every end that is not a voice or a device.
  * @param {any} doc @param {Map<string, any>} specs @returns {Publish} */
 export function suggest(doc, specs) {
   const feeds = new Set(doc.wires.map((/** @type {any} */ w) => w.from));
   const labelled = (/** @type {any} */ p) => { const w = doc.wires.find((/** @type {any} */ x) => x.from === p.id && x.label); return w ? w.label : ''; };
   const ends = canComeOut(doc, specs).filter((p) => !feeds.has(p.id) && !['speak', 'send', 'home-command'].includes(p.type));
-  const ins = canGoIn(doc);
-  const inNames = unique(ins.map(labelled), 'text');
+  const ins = canGoIn(doc).filter((p) => !(p.settings || {}).dataUrl);
+  const inNames = unique(ins.map((p) => labelled(p) || kindOf(p)), 'text');
   const outNames = unique(ends.map(() => ''), 'answer');
   return {
     on: false, name: String(doc.title || '').slice(0, NAME_MAX), what: '',
@@ -95,13 +100,24 @@ export function blocked(doc, specs) {
   return publishOf(doc, specs).outputs.length ? { why: '' } : { why: 'no-output' };
 }
 
+/** What a page gets from a box. A Preview hands on the picture it drew, except a page of text; on *auto* what it is given decides. */
+function gives(/** @type {any} */ p) {
+  if (p.type === 'image' || p.type === 'render') return 'picture';
+  const mode = p.type === 'preview' ? String((p.settings || {}).mode || 'auto') : 'markdown';
+  return mode === 'markdown' ? 'text' : mode === 'auto' ? 'text or picture' : 'picture';
+}
+
 /** PURE: one published graph as a tool, but its name. null when it is not published or can't be. @param {any} doc @param {Map<string, any>} specs */
 export function toolOf(doc, specs) {
   const p = publishOf(doc, specs);
   if (!p.on || blocked(doc, specs).why) return null;
   const name = p.name || String(doc.title || '') || 'graph';
   const ins = unique(p.inputs.map((d) => d.name), 'text');
+  const kinds = p.inputs.map((d) => kindOf(partById(doc, d.part)));
+  const outs = unique(p.outputs.map((d) => d.name), 'answer');
   return {
+    title: name, what: p.what,
+    inputs: ins.map((n, i) => ({ name: n, kind: kinds[i] })), outputs: outs.map((n, i) => ({ name: n, kind: gives(partById(doc, p.outputs[i].part)) })),
     id: String(doc.id), at: Number(doc.createdAt) || 0, slug: slug(name) || slug(doc.id) || 'graph',
     description: `${p.what || `Runs "${name}".`} (A graph this person made in the Computer and published: "${name}". Gives: ${p.outputs.map((d) => d.name || 'answer').join(', ')}.)`,
     inputSchema: {
@@ -116,51 +132,63 @@ export function toolOf(doc, specs) {
 export function namedTools(list) {
   const sorted = [...list].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   const names = unique(sorted.map((x) => x.slug), 'graph');
-  return sorted.map((x, i) => ({ id: x.id, name: PREFIX + names[i], description: x.description, inputSchema: x.inputSchema }));
+  return sorted.map(({ at: _at, slug: _slug, ...x }, i) => ({ ...x, name: PREFIX + names[i] }));
+}
+
+/** PURE: can a chat use it? Open WebUI hands a tool texts only, never a picture: that graph is for a page. @param {any} tool */
+export const forChat = (tool) => tool.inputs.every((/** @type {any} */ x) => x.kind === 'text');
+/** PURE: the graph a page names: as the panel shows it (`caption_my_photo`), as a chat does, or by its title. @param {any[]} tools @param {any} name */
+export function byName(tools, name) {
+  const s = PREFIX + slug(String(name || '').replace(/^graph_/, ''));
+  return tools.find((x) => x.name === s) || tools.find((x) => PREFIX + slug(x.title) === s) || null;
 }
 
 /**
  * PURE: the copy a call runs. The person's graph is never touched: not its text, not its answers. Its ids are the graph's
  * own with a prefix, not new ones: boxes keep things by id while they run (Preview its picture), and new ids would add
  * some at each call. No answer comes along, so a web address is read again.
- * @param {any} doc @param {Map<string, any>} specs @param {any} args @returns {{doc: any, missing: string[]}}
+ * @param {any} doc @param {Map<string, any>} specs @param {any} args a text for a Text box, the intake's {dataUrl, name, w, h} for an Image box @returns {{doc: any, missing: string[]}}
  */
 export function copyFor(doc, specs, args) {
   const at = (/** @type {string} */ id) => `run:${id}`;
   const p = publishOf(doc, specs);
   const keys = unique(p.inputs.map((d) => d.name), 'text');
   /** @type {string[]} */ const missing = [];
-  /** @type {Map<string, string>} */ const texts = new Map();
+  /** @type {Map<string, any>} */ const given = new Map();
   p.inputs.forEach((d, i) => {
     const v = args && args[keys[i]];
+    if (kindOf(partById(doc, d.part)) === 'picture') { if (v && v.dataUrl) given.set(d.part, v); else missing.push(keys[i]); return; }
     const s = typeof v === 'string' ? v : v === undefined || v === null ? '' : JSON.stringify(v);
-    if (s.trim()) texts.set(d.part, s); else missing.push(keys[i]);
+    if (s.trim()) given.set(d.part, { text: s }); else missing.push(keys[i]);
   });
   const parts = doc.parts.map((/** @type {any} */ x) => ({
     ...x, id: at(x.id), state: 'idle', value: null, error: null, stats: null, fanout: null, demo: false,
-    settings: texts.has(x.id) ? { ...x.settings, text: texts.get(x.id) } : x.settings,
+    settings: given.has(x.id) ? { ...x.settings, ...given.get(x.id) } : x.settings,
   }));
   const wires = doc.wires.map((/** @type {any} */ w) => ({ ...w, id: at(w.id), from: at(w.from), to: at(w.to) }));
   const { publish: _p, ...settings } = doc.settings || {};
   return { doc: { ...doc, parts, wires, settings }, missing };
 }
 
-/** What a box holds, as text; for a Preview what it was given to show (a page has no value of its own). @param {any} doc @param {any} part */
-function heldText(doc, part) {
-  if (part.type !== 'preview') return part.value && part.value.kind === 'image' ? '(a picture: it can be seen in the Computer only)' : textOf(part.value);
+/** What a box holds, as text. A picture is a data URL for a page, and only named for a chat. A Preview gives a page the
+ * picture it drew, and a chat what it was given to show, which is also all a page of text has. @param {any} doc @param {any} part @param {boolean} pictures */
+function heldText(doc, part, pictures) {
+  const drawn = !!part.value && part.value.kind === 'image';
+  if (drawn && pictures) return String((part.value.data || {}).dataUrl || '');
+  if (part.type !== 'preview') return drawn ? '(a picture: it can be seen in the Computer only)' : textOf(part.value);
   const fed = Object.values(wiresInto(doc, part.id)).flat().map((/** @type {any} */ w) => textOf((partById(doc, w.from) || {}).value)).join('\n\n');
   return part.state === 'done' ? fed.trim() || String((part.settings || {}).source || '') : '';
 }
 
-/** PURE: what came out of a run. @param {any} doc the person's graph @param {any} ran the copy, after its run @param {Map<string, any>} specs */
-export function resultOf(doc, ran, specs) {
+/** PURE: what came out of a run. @param {any} doc the person's graph @param {any} ran the copy, after its run @param {Map<string, any>} specs @param {boolean} [pictures] a page is asking */
+export function resultOf(doc, ran, specs, pictures = false) {
   const outs = publishOf(doc, specs).outputs;
   const keys = unique(outs.map((d) => d.name), 'answer');
   /** @type {Record<string, string>} */ const values = {};
   /** @type {string[]} */ const missing = [];
   outs.forEach((d, i) => {
     const part = partById(ran, `run:${d.part}`);
-    const text = part ? heldText(ran, part) : '';
+    const text = part ? heldText(ran, part, pictures) : '';
     if (text.trim()) values[keys[i]] = text; else missing.push(keys[i]);
   });
   return { values, missing };

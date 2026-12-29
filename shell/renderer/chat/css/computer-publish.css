@@ -55,3 +55,8 @@
 #lolcomputer .comp-pub-box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #lolcomputer .comp-pub-name { flex: 0 0 130px; width: 130px; }
 #lolcomputer .comp-pub-name[hidden] { display: none; }
+#lolcomputer .comp-pub-code { padding: 6px 8px; border-radius: 6px; background: var(--comp-panel-2); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+#lolcomputer .comp-pub-page { font-size: 12px; }
+#lolcomputer .comp-pub-page .comp-pub-box { cursor: default; overflow-wrap: anywhere; }
+/* The camera a page asked for: in a dialog that hangs off the body. */
+.comp-page-camera { width: 100%; max-height: 50vh; border-radius: 8px; background: var(--surface-2); }

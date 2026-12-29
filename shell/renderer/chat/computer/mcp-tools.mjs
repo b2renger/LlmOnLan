@@ -92,7 +92,9 @@ export async function runTool(name, args, gone) {
       // just added boxes must see them.
       const openId = comp.docId();
       const live = openId ? comp.doc().parts.length : 0;
-      return ok(lib.list().map((/** @type {any} */ r) => ({ id: r.id, title: r.id === openId ? (comp.doc().title || r.title) : r.title, boxes: r.id === openId ? live : r.parts, open: r.id === openId })));
+      // What a page can run (the computer-page skill): a graph a person published, with the names its page must use.
+      const pub = new Map((published ? published.tools() : []).map((/** @type {any} */ x) => [x.id, { run: x.name.replace(/^graph_/, ''), what: x.what, inputs: x.inputs, outputs: x.outputs }]));
+      return ok(lib.list().map((/** @type {any} */ r) => ({ id: r.id, title: r.id === openId ? (comp.doc().title || r.title) : r.title, boxes: r.id === openId ? live : r.parts, open: r.id === openId, ...(pub.has(r.id) ? { published: pub.get(r.id) } : {}) })));
     }
     case 'open_graph': {
       if (!lib.list().some((/** @type {any} */ r) => r.id === a.id)) return no(`No graph with the id ${a.id}. list_graphs gives the ids.`);

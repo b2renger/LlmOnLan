@@ -9,6 +9,32 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (22:40-23:20), by day: **a page made in LOL Vibe in front of a graph of the Computer** (COMPUTER_BACKEND_PLAN step 3)
+
+A page imports `/lol-computer.mjs` and runs a published graph by its name: texts and pictures in, texts and pictures out, the steps, a Stop
+([computer.md](context/computer.md)). The new skill **computer-page** has the agent write such pages.
+
+- **Seen in the real client** (dev build, Open WebUI 0.14.3, the coding agent, Qwen4 on spark-59f9, everything clicked): three graphs published from the panel, then one French sentence each
+  to LOL Vibe's agent, with *Use the Computer* on:
+
+  | Asked | Written in | In the Preview |
+  |---|---|---|
+  | *je prends une photo ou j'en choisis une, et mon graphe écrit la légende* | 21.2 s, 3 steps | a sentence on the photo, 3.2 s after *Allow*; 1.2 s the second time, nothing asked |
+  | *j'écris un mot, elle me dessine le pictogramme, je peux télécharger l'image* | 16.7 s, 6 steps | a 400 × 400 picture, 2.3 s |
+  | *une idée vague, trois questions de recherche, en trois cartes à punaiser* | 30.1 s, 7 steps | three questions, 1.8 s |
+
+  The page check found nothing to say of the three. The third began with the wrong skill (agent-page) and corrected itself.
+- **Found by that, and fixed:**
+  - ***There is no index.html yet* over a page the agent had just written:** after *New chat* from a project's chat, then *Other project*, the panel still held the chat before, and
+    did not hear the new one's reply end. Older than today. `ui/workbench.mjs` now tells it; `k24` has the check, which fails on the old code;
+  - **a page's own *Download* link did nothing in the Preview, without a word.** It now opens the Save window;
+  - a Preview box gave a page the code of the drawing, not the drawing.
+- **Found while writing `k46`:** a chat's answer carried its text twice (fixed); leaving LOL Vibe empties the Preview, so a page's run ends there: written in the skill and the guide, not changed.
+- **A choice made on the way:** the question's focus is on *Cancel*. It comes up by itself, so an Enter meant for the chat must not say yes.
+- **Tests:** `computer-publish` 10, `studio` one over real HTTP (another web site, the LAN share, a too big request, a hang-up, silence), harness `k46` (the question, No, Yes, a picture in and out, two at
+  once, both Stops, armed outputs, the yes taken back, the camera, the page check). Unit tests: 2,171 passed, 0 failed.
+- **Not checked:** a real camera (the harness has a stand-in), the packed client, a Mac, a class doing it at once.
+
 ## 2026-12-29 (22:20-23:05), by day: **small models against Qwen4 on three narrow jobs: none earns its place** (HELPER_MODELS_PLAN steps 1 to 3)
 
 160 examples written, three models run ([RESULTS](spike/RESULTS.md#helper-models-2026-12-29)). Qwen4 with thinking off: 56 of 60, 60 of 60, 35 of 40, about 0.3 s an
@@ -32,8 +58,9 @@ The advisor's review of the step below, and a walk through the real client with 
 - **Seen in the real client** (as below: Qwen4 on spark-59f9): *Ask a dataset* asked in French from Open WebUI, 416, 408, 386 and 3,229 in all,
   equal to data.gouv.fr's own count; a graph taken back from its panel is gone from the next message's tools.
 - **Tests:** `k45` has a third scenario (the arming question left open while a chat calls; a Code box running while another graph is opened; a UDP listener
-  that hears nothing), a hang-up with one and two chats waiting, and Stop's words; `shell-main` hangs up over real HTTP. The two first fail on the old
-  code. `test:chat` 2,166 passed, 0 failed; the harness whole 448 passed; the farm's 372; the Farm app's, exit 0.
+  that hears nothing), a hang-up with one and two chats waiting, and Stop's words; `shell-main` hangs up over real HTTP. The arming
+  scenario and Stop's words were seen failing on the old code; the hang-up's was not tried on it. `test:chat` 2,166 passed, 0 failed; the harness whole 448 passed,
+  part of it before this commit's last edits; the farm's 372; the Farm app's, exit 0.
 
 ## 2026-12-29 (21:49-22:21), by day: **a graph of the Computer published as a tool in Open WebUI** (COMPUTER_BACKEND_PLAN step 2)
 

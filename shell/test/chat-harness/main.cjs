@@ -266,6 +266,9 @@ function wireStudio() {
     let factory = null;
     try { if (fs.existsSync(STUDIO_BUILD)) factory = require(STUDIO_BUILD).createStudio; } catch (e) { console.error('[harness-main] studio build unloadable:', e && e.message); }
     if (typeof factory !== 'function' || !process.env.LOL_HARNESS_NODE) return false;
+    // A page of a project runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3): the real build/main/pageGraphs.js.
+    const pageRuns = require(path.join(__dirname, '..', '..', 'build', 'main', 'pageGraphs.js')).pageGraphs((m) => harnessWin.webContents.send('lol:computer:page', m));
+    ipcMain.on('lol:computer:page-line', (_e, id, line) => pageRuns.said(id, line));
     const make = () => factory({
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
@@ -275,6 +278,8 @@ function wireStudio() {
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
         // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).
         threeLib: path.join(__dirname, '..', '..', 'assets', 'three-r187'),
+        pageLibs: path.join(__dirname, '..', '..', 'assets', 'agent-page'),
+        pageAsks: pageRuns.handle,
         // The share listens on loopback in the harness (no firewall prompt) and answers to a TEST-NET name.
         lan: { host: '127.0.0.1', addresses: () => ['192.0.2.10'] },
         // Tokens in memory for the harness (the shell encrypts them with safeStorage).
