@@ -3,7 +3,21 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-23) — released: client `v0.2.31` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.70`
+## Build status (2026-12-29) — released: client `v0.2.32` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.71`
+
+> **Client v0.2.32 and farm-v0.0.71, released 2026-12-29 (the owner's go of 18:29), tags on `0a076b15` and `3f2d0ff1`:**
+> the two reviews' fixes listed below as the candidates. The release check passed on both packed apps with Open WebUI
+> 0.14.3 (18:46). CI published every platform. The first ten `.sha256` files were compared with GitHub's own digests of
+> the archives: ten *same*. **Not checked:** the release check on 0.14.0 (last passed on the same code, night n° 46), and
+> HUMAN_TESTS T16 and T14 part F, which wait for the owner.
+>
+> **On `main` since, not released (2026-12-29):**
+> - client: Open WebUI's *ComfyQ* tool answered by ComfyQ's own server on a machine of the network, no longer through the
+>   farm (`3065ccf5`, [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md)); LOL Vibe's Generate follows its job after
+>   a restart (`40c56651`, [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md)). Neither was run in a packed client with
+>   a real job;
+> - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
+>   told that the model server was not answering when it was).
 
 > **Client v0.2.31, released 2026-12-23 15:47 (the owner's word of 15:20), tag on `728178aa`:** every client change
 > below marked *on `main`, not released* up to `985b97d0` is in it. That includes Open WebUI 0.14.3 with no sign-in, the
@@ -14,14 +28,9 @@
 > **Farm** changes in those notes are in **farm-v0.0.70** (tag on `6d474fd8`, 2026-12-23 11:03), checked with
 > `git merge-base --is-ancestor` on 2026-12-25: the ComfyQ plugin's steps (`farm/src/comfyq.js` since farm-v0.0.68),
 > the presets and the capacity page on Basalt (`c0366d1a`, `49d884e0`), and Basalt from the panel (`41c2d173`).
-> **Only these wait for the next farm release:**
-> - the panel's *Update Basalt* offered only to an older Basalt (`54cf542a`, 12-23 15:18);
-> - the 2026-12-24 review's M4, L10 and L14 (below).
->
-> `git log farm-v0.0.70..main -- farm farm-app` lists them.
+> The panel's *Update Basalt* (`54cf542a`) and the 2026-12-24 review's M4, L10 and L14 came with farm-v0.0.71.
 
-> **On `main`, not released (2026-12-24 and 25, nights n° 45 and 46), the candidates for client v0.2.32 and
-> farm-v0.0.71:**
+> **Released in client v0.2.32 and farm-v0.0.71 (built 2026-12-24 and 25, nights n° 45 and 46):**
 > - **The review of 2026-12-24's fixes**
 >   ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md), all but the two parts that are the owner's).
 >   - The client:

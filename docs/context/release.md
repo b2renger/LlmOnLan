@@ -150,7 +150,7 @@ gh api repos/b2renger/LlmOnLan/releases/tags/$T --jq '.assets[] | select(.name|e
   while IFS=$'\t' read -r n d; do if [ -f "$D/$n.sha256" ]; then [ "sha256:$(cut -c1-64 "$D/$n.sha256")" = "$d" ] && echo "same    $n" || echo "DIFFERS $n"; else echo "no sum  $n"; fi; done
 ```
 
-It was tried on v0.2.31, with `no sum` for all ten archives. It was also tried on v0.2.27 with the sum CI's line
+**First real run: v0.2.32 (2026-12-29), `same` for all ten.** Before it, it was tried on v0.2.31, with `no sum` for all ten archives. It was also tried on v0.2.27 with the sum CI's line
 wrote for its Windows sidecar: `same`, since GitHub's digest is `337ede39…`.
 
 Checked so far:

@@ -9,6 +9,40 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (19:15-19:45), by day: **the Craft apps driven by Qwen4, and the two releases closed**
+
+**Releases.** Client v0.2.32 (CI 52578342370, green; 36 assets; the ten `.sha256` files *same* as GitHub's digests; the four
+update files read 0.2.32) and farm-v0.0.71 (the three update files read 0.0.71). Notes written on both; status.md, CLAUDE.md
+and release.md follow. The release check on Open WebUI 0.14.0 was not run for them.
+
+**The ArtCraft suite's apps, tried because the owner installed their launcher (19:18).** Each app has its own MCP server
+with no window (`<app>-cli.exe mcp --headless`), fenced to one folder. `docs/spike/runs/mcp_stdio_check.mjs` (new) hands
+a server's own tools to the farm's model and keeps the whole run. Scratch farm, Basalt v0.10.0, Qwen4 35B, alone:
+
+| App | The job | Time | Calls (refused) | Looked at |
+|---|---|---|---|---|
+| PhotoCraft 0.25.0 | a book cover from a photo, PNG and PSD | 19 s | 21 (1) | very good |
+| VectorCraft 0.27.0 | a logo, SVG and PNG | 29 s | 32 (1) | good, named shapes; on a Letter page |
+| EffectCraft 0.27.0 | a 4 s animated title, MP4 | 15 s | 13 (1) | as asked |
+| DesignCraft 0.23.0 | an A5 leaflet in French | 50 s | 39 (3) | good; straight apostrophes, an English hyphenation |
+| FigCraft 0.21.0 | a booking screen | 36 s | 16 (3) | good; a busy machine keeps its *Book* button |
+| AniCraft 0.3.0 | a bouncing ball, GIF | 156 s | 39 (4) | one frame only |
+| CADCraft 0.22.1 | a dimensioned room plan, DXF and PDF | 80 s | 63 (7) | right sizes; the door drawn closed with its swing open |
+| FilmCraft 0.21.1 | the title and a photo, cut into a 9 s film | 65 s | 44 (3) | plays in Chromium; the zoom is about 3 %, not the 15 % the model reports |
+
+- **CADCraft and FilmCraft failed first** at my script's 40 steps, with the work done and nothing saved; both finish
+  within 90. Open WebUI allows 1024 (`env.py`, 0.14.3).
+- **FilmCraft 0.21.1 has no `--headless` and no folder fence** (its docs describe a newer one). The script got a fence of
+  its own (`inside`, 14 cases checked), and says so when a server quits.
+- **The model checks pictures, not movement:** it looked at two frames, called the zoom done, and was wrong.
+- **A class at once, the PhotoCraft job** (each person's app on this one computer): 15 people, all done, 67 s for the
+  median person, 79 s for the last; **30 people, 29 done within 200 s** (one stopped at my limit), median 151 s, a
+  model's step 4.6 s in the middle and 31 s at the 95th percentile.
+- **Where is it?** Qwen4 gives boxes on a 0-1000 grid: three pictures, 0.2 to 0.6 s each; the one compared by hand was
+  right to about 2 px in 1248.
+- **Not checked:** the suite's own server (`craft-ai-mcp`, 4 tools for every app), which waits for the owner's switch
+  in the launcher; any of it through Open WebUI; SoundCraft, DeckCraft, GridCraft.
+
 ## 2026-12-29 (to 19:26), by day: **LOL Vibe's Generate follows its job after a restart** (COMFYQ_FOLLOW_PLAN, built)
 
 `app/comfyq.mjs`: the job is kept in LOL Vibe's store once booked and followed again at the next start, through the farm
