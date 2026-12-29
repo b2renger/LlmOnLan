@@ -1,0 +1,74 @@
+// The Computer's MCP tools that take back what a model built (COMPUTER_BACKEND_PLAN step 1), over the graph model's own
+// functions; the real doors (canvas, library, armed outputs) are in the harness, k19-mcp-tools.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createDoc, removeParts, removeWire } from '../../../renderer/chat/graph/model.mjs';
+import { runTool } from '../../../renderer/chat/computer/mcp-tools.mjs';
+
+const read = (p) => fs.readFileSync(new URL('../../../' + p, import.meta.url), 'utf8');
+
+/** A Computer with one graph: a → b → c. @param {(tool: (n: string, a?: any) => Promise<any>, now: () => any) => Promise<void>} body */
+async function withGraph(body, { armed = false } = {}) {
+  const g = /** @type {any} */ (globalThis);
+  const saved = g.window;
+  const part = (id) => ({ id, type: 'note', x: 0, y: 0, w: 200, h: 100, settings: {}, state: 'done', value: { kind: 'text', data: id } });
+  let doc = { ...createDoc({ id: 'g1', now: () => 1 }), title: 'First', parts: ['a', 'b', 'c'].map(part), wires: [{ id: 'w1', from: 'a', to: 'b', port: 'in' }, { id: 'w2', from: 'b', to: 'c', port: 'in' }] };
+  const other = { id: 'g2', title: 'Other', parts: 0 };
+  const comp = {
+    docId: () => 'g1', doc: () => doc,
+    remove: (ids) => { doc = removeParts(doc, ids); return true; },
+    unwire: (id) => { if (!doc.wires.some((w) => w.id === id)) return false; doc = removeWire(doc, id); return true; },
+  };
+  const library = { list: () => [{ id: 'g1', title: doc.title, parts: 3 }, other], rename: async (id, title) => { if (id === 'g1') doc = { ...doc, title }; else other.title = title; } };
+  const off = async () => null;
+  g.window = { lol: { io: { armed: async () => armed, send: off, arm: off, panic: off } }, LolComputer: { debug: { computer: comp, library } } };
+  try { await body((name, args) => runTool(name, args), () => ({ doc, other })); } finally { g.window = saved; }
+}
+
+export default (test) => {
+  test('read_graph gives each arrow its id; remove_arrow takes that arrow only, and says so when there is none', () => withGraph(async (tool, now) => {
+    const arrows = JSON.parse((await tool('read_graph')).text).arrows;
+    assert.deepEqual(arrows.map((w) => w.id), ['w1', 'w2']);
+    assert.deepEqual(JSON.parse((await tool('remove_arrow', { id: 'w1' })).text), { removed: 'w1' });
+    assert.deepEqual(now().doc.wires.map((w) => w.id), ['w2']);
+    assert.equal(now().doc.parts.length, 3, 'the boxes stay');
+    const none = await tool('remove_arrow', { id: 'w1' });
+    assert.ok(none.isError && /No arrow w1/.test(none.text));
+    assert.equal((await tool('remove_arrow')).isError, true);
+  }));
+
+  test('remove_box takes the box and its arrows, and names them', () => withGraph(async (tool, now) => {
+    assert.deepEqual(JSON.parse((await tool('remove_box', { id: 'b' })).text), { removed: 'b', arrows_removed: ['w1', 'w2'] });
+    assert.deepEqual([now().doc.parts.map((p) => p.id), now().doc.wires], [['a', 'c'], []]);
+    assert.equal(now().doc.parts[1].state, 'stale', 'what read the removed box is no longer up to date');
+    const none = await tool('remove_box', { id: 'b' });
+    assert.ok(none.isError && /No box b/.test(none.text));
+  }));
+
+  test('rename_graph: the open graph by default, another by its id, never an empty title or an unknown id', () => withGraph(async (tool, now) => {
+    assert.deepEqual(JSON.parse((await tool('rename_graph', { title: '  Caption a photo ' })).text), { id: 'g1', title: 'Caption a photo' });
+    assert.equal(now().doc.title, 'Caption a photo');
+    await tool('rename_graph', { id: 'g2', title: 'Second' });
+    assert.equal(now().other.title, 'Second');
+    assert.equal((await tool('rename_graph', { title: '  ' })).isError, true);
+    assert.equal((await tool('rename_graph', { id: 'nope', title: 'x' })).isError, true);
+    assert.equal(now().doc.title, 'Caption a photo');
+  }));
+
+  test('while the outputs are armed, none of them changes anything', () => withGraph(async (tool, now) => {
+    for (const [name, args] of /** @type {Array<[string, any]>} */ ([['remove_box', { id: 'b' }], ['remove_arrow', { id: 'w1' }], ['rename_graph', { title: 'x' }]])) {
+      const out = await tool(name, args);
+      assert.ok(out.isError && /outputs are armed/.test(out.text), name);
+    }
+    assert.deepEqual([now().doc.parts.length, now().doc.wires.length, now().doc.title], [3, 2, 'First']);
+    assert.equal((await tool('read_graph')).isError, undefined, 'reading still works');
+  }, { armed: true }));
+
+  test('every tool main declares is one the page runs, and the other way round', () => {
+    const src = read('src/main/mcp.ts');
+    const declared = [...src.slice(src.indexOf('export const TOOLS')).matchAll(/\{ name: '([a-z_]+)'/g)].map((m) => m[1]).sort();
+    const run = [...read('renderer/chat/computer/mcp-tools.mjs').matchAll(/^ {4}case '([a-z_]+)'/gm)].map((m) => m[1]).sort();
+    assert.ok(declared.length >= 12);
+    assert.deepEqual(run, declared);
+  });
+};

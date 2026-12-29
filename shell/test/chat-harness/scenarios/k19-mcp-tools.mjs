@@ -3,7 +3,8 @@
 // same door main's MCP server calls (window.LolComputer.debug.mcp = computer/mcp-tools.mjs runTool).
 // (The protocol and the HTTP layer are unit-tested in shell-main; Open WebUI 0.11.4 driving them for real
 // was checked on the rig, 2026-09-27.)
-//   1. A model can list the box types, make a graph, add boxes, connect them and run it — no farm needed.
+//   1. A model can list the box types, make a graph, add boxes, connect them and run it — no farm needed. It corrects
+//      what it built: an arrow, a box and the title (COMPUTER_BACKEND_PLAN step 1), and Undo brings them back.
 //   2. The one rule: while a person has the outputs armed, every tool that changes or runs a graph is refused
 //      (reading still works); and what only a person may choose — where a box reads, an agent's hosts, Listen —
 //      is dropped from a model's settings, and the model is told.
@@ -51,12 +52,28 @@ export default [
             const listed = json(await tool(h, 'list_graphs'));
             h.assert(listed.some((/** @type {any} */ g) => g.title === 'Built by a model' && g.boxes === 3), `the library shows it: ${JSON.stringify(listed)}`);
 
+            // It corrects itself: a second box joined by mistake goes, an arrow goes and comes back, and the graph gets its name.
+            const extra = json(await tool(h, 'add_box', { type: 'note', settings: { text: 'a mistake' } }));
+            const wrong = json(await tool(h, 'connect_boxes', { from: extra.id, to: code.id }));
+            h.eq(json(await tool(h, 'remove_box', { id: extra.id })), { removed: extra.id, arrows_removed: [wrong.id] }, 'a box goes with its arrows');
+            h.eq((await tool(h, 'remove_box', { id: extra.id })).isError, true, 'once');
+            const arrow = json(await tool(h, 'read_graph')).arrows.find((/** @type {any} */ w) => w.to === view.id);
+            h.eq(json(await tool(h, 'remove_arrow', { id: arrow.id })), { removed: arrow.id });
+            h.eq(json(await tool(h, 'read_graph')).arrows.length, 1, 'only that arrow');
+            await h.eval(() => window.LolComputer.debug.computer.undo());
+            h.eq(json(await tool(h, 'read_graph')).arrows.length, 2, 'a person\'s Undo brings it back');
+            const again = json(await tool(h, 'run_graph'));
+            h.eq([again.boxes.length, again.boxes.find((/** @type {any} */ b) => b.id === code.id).value], [3, '3'], 'the corrected graph runs');
+            await tool(h, 'rename_graph', { title: 'Count the words' });
+            h.assert(json(await tool(h, 'list_graphs')).some((/** @type {any} */ g) => g.id === made.id && g.title === 'Count the words'), 'the library shows the new title');
+
             // The one rule: while a person has the outputs armed, no tool changes or runs a graph (critic B1:
             // an edit under arming would retarget a live Send box the person never saw in the arming list).
             await h.eval(() => window.lol.io.arm(true));
             /** @type {Array<[string, any]>} */ const writes = [
                 ['run_graph', {}], ['set_box', { id: code.id, settings: { code: 'return 1;' } }], ['add_box', { type: 'send' }],
                 ['connect_boxes', { from: note.id, to: view.id }], ['new_graph', { title: 'x' }], ['open_graph', { id: made.id }],
+                ['remove_box', { id: view.id }], ['remove_arrow', { id: arrow.id }], ['rename_graph', { title: 'x' }],
             ];
             const refused = [];
             for (const [name, args] of writes) refused.push([name, await tool(h, name, args)]);

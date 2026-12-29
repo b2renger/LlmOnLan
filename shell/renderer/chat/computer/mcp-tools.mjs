@@ -44,7 +44,7 @@ function graphOf(comp) {
     id: comp.docId(),
     title: d.title || '',
     boxes: d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: p.settings, state: p.state || null, value: brief(p.value), error: p.error || null })),
-    arrows: d.wires.map((/** @type {any} */ w) => ({ from: w.from, to: w.to, port: w.port, label: w.label || '' })),
+    arrows: d.wires.map((/** @type {any} */ w) => ({ id: w.id, from: w.from, to: w.to, port: w.port, label: w.label || '' })),
   };
 }
 
@@ -62,7 +62,7 @@ const LEFT_NOTE = 'left for a person to set in the Computer (only a person choos
 export const CONVERSE_NOTE = 'A conversation is started by a person, with ● Start on the box: only a person opens the microphone.';
 /** What a model is told about a graph that came from a file and that no person looked at yet. */
 export const HANDED_NOTE = 'This graph came from a file. A person runs it first, with Run all in the Computer, after reading what it reaches.';
-const MUTATING = new Set(['open_graph', 'new_graph', 'add_box', 'connect_boxes', 'set_box', 'run_graph']);
+const MUTATING = new Set(['open_graph', 'new_graph', 'add_box', 'connect_boxes', 'set_box', 'remove_box', 'remove_arrow', 'rename_graph', 'run_graph']);
 
 /** Where a new box goes when the model gives no place: right of everything. @param {any} comp */
 function freeSpot(comp) {
@@ -146,6 +146,27 @@ export async function runTool(name, args) {
       const { kept, left } = modelSettings(box.type, a.settings);
       if (Object.keys(kept).length) comp.setSettings(String(a.id), kept);
       return ok({ id: a.id, settings: comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id).settings, ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) });
+    }
+    // What a model built wrong, it takes back (COMPUTER_BACKEND_PLAN step 1). Undo in the Computer brings a box or an arrow back.
+    case 'remove_box': {
+      const d = comp.doc();
+      if (!d.parts.some((/** @type {any} */ p) => p.id === a.id)) return no(`No box ${a.id} in the open graph (read_graph gives the ids).`);
+      const arrows = d.wires.filter((/** @type {any} */ w) => w.from === a.id || w.to === a.id).map((/** @type {any} */ w) => w.id);
+      comp.remove([a.id]);
+      return ok({ removed: a.id, arrows_removed: arrows });
+    }
+    case 'remove_arrow': {
+      if (!comp.unwire(String(a.id || ''))) return no(`No arrow ${a.id} in the open graph (read_graph gives each arrow's id).`);
+      return ok({ removed: a.id });
+    }
+    case 'rename_graph': {
+      const title = String(a.title || '').trim().slice(0, 120);
+      if (!title) return no('title must be a few words.');
+      const id = a.id ? String(a.id) : comp.docId();
+      if (!id) return no('No graph is open. Use open_graph or new_graph, or give the id of a graph.');
+      if (id !== comp.docId() && !lib.list().some((/** @type {any} */ r) => r.id === id)) return no(`No graph with the id ${id}. list_graphs gives the ids.`);
+      await lib.rename(id, title);
+      return ok({ id, title });
     }
     case 'run_graph': {
       if (!comp.docId()) return no('No graph is open. Use open_graph or new_graph.');
