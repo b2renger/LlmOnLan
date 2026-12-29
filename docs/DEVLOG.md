@@ -109,6 +109,24 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     bug (*got "The picture is refs/late-shift.jpg: read it with read_image."*). Committed: `shell/test` is not
     packaged. Two of my first tries failed for my own reasons: `--only` takes the whole scenario name, and
     `waitFor` runs in the page, so a variable goes in its `args`.
+- **farm-v0.0.59 (15), 58 (1) and 57 (4), 02:42–03:01:**
+  - **Caught by their own test or assertion:** `f5937af3` (its `svg plugin` tests: *Cannot find module '../src/svg'*),
+    `8e974510` (it edited *what it protects*), `c67b57c3`, `22b0bcbf` (a message-less `assert.equal` it added),
+    `945fd539` (*every `ollama serve` the farm starts has Ollama's cloud off*), `0ce0f4ba`, `b4abad57` (its failure
+    is the very sentence it removed: *qwen3:0.6b … one model for chat and for reading scanned pages and pictures*),
+    `d812900a`, `8c828738`, `9bc541b6`, `8fc304f4`, `78f5728b` (it edited that `deepEqual`), and `80ed0dad` (a version
+    bump, caught by the llama.cpp pin's lockstep with CI's).
+  - **`648e3001`**, undone, crashes the suite's process in the SVG gate (`svg.js:301`) during the test that holds its
+    *a bad URL: 400*: the crash it fixed. Counted as caught.
+  - **Comments or text only:** `d480cad6`, `aa55d8ba`, `039b9e18` (one sentence of the panel).
+  - **Did not load with later hunks dropped, so undone by hand, each behaviour caught by its own assertion:**
+    - `ec4027b3` (the Spark's vLLM): `--gpu-memory-utilization 0.01` on shared memory, by *vLLM launch*; the flag
+      dropped beside a pool size, by *vLLM flags compare as a map*; vLLM's refusal in words, by *vLLM start
+      failures, in plain words*.
+    - `106b6e13` (the SVG tracer keeps the farm's safety margin): the margin, and the variable that hands it to
+      the gate, each by *svg plugin* (*the old check let it take the margin*).
+  - **Not checked:** `093ebc75`, a circular require put in order, whose test is the plugin's real run; its batch
+    failure is a later commit's (`noRoom`).
 
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 
