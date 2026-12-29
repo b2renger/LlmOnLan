@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-29 (02:00–05:28) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: seventeen behaviours no test guarded, each given a test (three committed, fourteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
+## 2026-12-29 (02:00–05:35) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: eighteen behaviours no test guarded, each given a test (three committed, fifteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
 
 **The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No
 open field note; no `> owner:` line; since n° 48's summary only the daily check of 12-28 (`fda7977f`). The
@@ -249,6 +249,13 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
   guards were undone alone and each caught by its own test: the hook's rule (*the remote cannot be changed*) and the
   file path's (*project.json is reserved*). The others the search found were already checked above, or are guarded by
   `check_services.py` (speech to text's size and queue before reading).
+- **`528475ef` by hand (05:29–05:33):** a preset on an Ollama farm makes its pick the default model in place of the old
+  one (Balanced brings a farm to the measured model, the owner's choice of 2026-11). Undone (`moved = null`), every
+  farm test passed: **a gap.** A test now reads that branch of the apply. It checks that the default moves, is written
+  before the switch starts it, and goes back on a failure, and it runs `withDefault`, read from the source: the old
+  default replaced, its name kept. It passes on HEAD (367) and fails undone. The fifth patch was regenerated: fourteen
+  behaviours, seven new tests. The five apply on a clean `main`, byte-identical to the files tested: 368 passed, 3
+  skipped, on both Nodes with the services' check on; the Farm app's suite passes.
 - **Plan first's harness-only behaviours** (a fresh worktree, the two Plan-first `k24` scenarios: 2/2 on HEAD first),
   each undone by hand and caught:
   - `2b0bc80b`, Plan first per chat: asked of the project instead, the agent writes `planned.txt` while it should only

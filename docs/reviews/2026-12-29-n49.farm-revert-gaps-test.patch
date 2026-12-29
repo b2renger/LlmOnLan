@@ -108,7 +108,28 @@ diff --git a/farm/test/run.js b/farm/test/run.js
  test('storage (review): Add and Use refused while the models move; a folder on another computer refused', withStorageRoot('rvuse', async (root) => {
      const rig = storageRig(root, {});
      let release; const gate = new Promise((r) => { release = r; });
-@@ -9858,6 +9928,16 @@
+@@ -9853,11 +9923,37 @@
+     assert.deepEqual(picks.balanced.plugins, { websearch: true, ocr: true, tts: false, classify: false, stt: false, bus: false });
+ });
+ 
++test('a preset on an Ollama farm makes its pick the default model in place of the old one, and a failed apply puts the catalog back (528475ef; night n° 49: undone, no test failed)', () => {
++    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
++    const at = up.indexOf('// Ollama: its default model too (Balanced brings a farm to the measured one)');
++    assert.ok(at > 0, 'the Ollama branch of the preset apply');
++    const branch = up.slice(at, up.indexOf('\n    }\n', at));
++    assert.ok(/const moved = pick\.model && \(!def \|\| norm\(def\.id\) !== norm\(pick\.model\)\) \? withDefault\(models, pick\.model\) : null;/.test(branch), 'its pick becomes the default when it is another model');
++    assert.ok(/if \(moved\) standbyModels\(moved\);/.test(branch), 'written before the switch starts it');
++    assert.ok(/undo: \(\) => \{ s\.undo\(\); if \(moved\) standbyModels\(models\); \}/.test(branch), 'put back as it was on a failure');
++    // withDefault itself, read from the source: the old default replaced (Ollama holds one model at a time), its name kept.
++    const start = up.indexOf('const withDefault = (models, id) => {');
++    const withDefault = new Function('config', 'norm', up.slice(start, up.indexOf('\n    };\n', start) + 7) + '\nreturn withDefault;')(
++        { preinstall: [{ id: 'gemma4:26b', vision: true }] }, (s) => String(s).toLowerCase());
++    assert.deepEqual(withDefault([{ id: 'gemma4:12b', default: true, alias: 'tutor' }, { id: 'qwen3:0.6b' }], 'gemma4:26b').map((m) => [m.id, !!m.default, m.alias || null]),
++        [['qwen3:0.6b', false, null], ['gemma4:26b', true, 'tutor']]);
++});
++
+ test('presets and the capacity page: a model the farm serves drafting ahead says the estimate does not count it (plans Next 16)', () => {
+     const box = PR_BOX.pro6000(); box.vllm.library = prLib(['qwen3.8-27b-nvfp4']).filter((e) => e.id === 'qwen3.8-27b-nvfp4'); box.vllm.current = 'qwen3.8-27b-nvfp4';
      const rag = PR.pickFor('rag', box);
      assert.equal(rag.model, 'qwen3.8-27b-nvfp4');
      assert.ok(rag.reasons.some((r) => /^Qwen3\.8 27B · NVFP4 drafts ahead with its MTP layer: .*about a quarter more memory for each conversation, most of which its recurrent state kept in 16 bits gives back\. The estimate above counts them only where it was measured so \(32k on an RTX PRO 6000\); the seats the farm sets when it starts count both\.$/.test(r)), rag.reasons.join('\n'));
