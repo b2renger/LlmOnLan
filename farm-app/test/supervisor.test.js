@@ -202,6 +202,13 @@ test('reapStaleFarm kills what the runtime file records, only while it is still 
         // The reader: PowerShell's lines on Windows (a number with no command line is unreadable), /proc on Linux.
         const ps = await commandLines([11, 12, 13], 'win32', (cmd, args, opts, cb) => { cb(null, `11\t"C:\\farm\\x.exe" -a\r\n12\t\r\n`); });
         assert.deepEqual([...ps], [[11, '"C:\\farm\\x.exe" -a'], [12, null], [13, null]]);
+        // Asked to write UTF-8 into the pipe: a farm under C:\Users\Élève keeps its own programs (night n° 49: the line
+        // undone, no test failed; farm/src/proc.js's twin has the same check in the farm suite).
+        let seen = null;
+        const enc = await commandLines([31], 'win32', (cmd, args, opts, cb) => { seen = { args, opts }; cb(null, '31\t"C:\\Users\\Élève\\LlmOnLan\\farm\\.venv\\Scripts\\litellm.exe"\r\n'); });
+        assert.match(seen.args[seen.args.length - 1], /^\[Console\]::OutputEncoding = \[Text\.Encoding\]::UTF8; /, 'PowerShell writes UTF-8');
+        assert.equal(seen.opts.encoding, 'utf8');
+        assert.match(enc.get(31), /Élève/);
         const lx = await commandLines([21], 'linux', undefined, () => '/home/a/farm/.venv/bin/python\0-m\0searx.webapp\0');
         assert.equal(lx.get(21), '/home/a/farm/.venv/bin/python -m searx.webapp');
     } finally {

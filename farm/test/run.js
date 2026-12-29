@@ -50,10 +50,14 @@ test('lol init and lol install scaffold only what differs from the defaults: the
     // A full default froze vllm.version 0.30.0 into CLI farms: never offered Update vLLM, Flint refused.
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-init-'));
     const was = process.cwd();
-    const quiet = console.log; console.log = () => {};
+    const quiet = console.log; const said = []; console.log = (m) => { said.push(String(m)); };
     try {
         process.chdir(dir);
         assert.equal(require('../src/commands/init').run([]), 0);
+        // Its closing hint names the schema's own preinstall (it said Qwen3.8-27B while the default was gemma4:12b).
+        const hint = said.find((l) => l.includes('preinstall')) || '';
+        for (const m of defaultConfig().preinstall) assert.ok(hint.includes(m.id), `the hint names ${m.id}: ${hint}`);
+        assert.ok(!/Qwen3\.8/.test(hint), `no stale model in the hint: ${hint}`);
         const raw = JSON.parse(fs.readFileSync(path.join(dir, 'lol.config.json'), 'utf8'));
         assert.deepEqual(Object.keys(raw), ['name']);
         const c = ConfigSchema.parse(raw);
@@ -801,6 +805,34 @@ test('no request ends the farm: a handler that throws answers 500 and the server
     } finally {
         process.removeListener('unhandledRejection', onUnhandled);
         server.close(); gate.close(); upstream.close();
+    }
+});
+
+test('no request ends the farm: the seat gate answers 500 when its own first step throws, and the next request is served (review 2026-12-21 H1)', async () => {
+    // The test above throws from the seat counter, which the gate reaches after the body is read, where an inner path
+    // answers. This throws from the password, which the gate reads first and at once: only its own catch answers that
+    // (night n° 48: the suite passed with that catch removed). Without it the throw would end the process.
+    const http = require('http');
+    let uncaught = 0;
+    const onUncaught = () => { uncaught++; };
+    process.on('uncaughtException', onUncaught);
+    const upstream = http.createServer((req, res) => { req.resume(); res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    let boom = true;
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, idleReleaseSec: () => 900,
+        seats: seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 900 }),
+        password: () => { if (boom) throw new Error('boom'); return null; } });
+    const list = () => fetch(`http://127.0.0.1:${gate.address().port}/v1/models`, { signal: AbortSignal.timeout(3000) });
+    try {
+        const bad = await list().catch((e) => ({ status: `no answer (${e.name})` }));
+        assert.equal(bad.status, 500, 'the caller is told, in place of a connection cut by a dead farm');
+        assert.equal((await bad.json()).error.code, 'lol_internal');
+        boom = false;
+        assert.equal((await list()).status, 200, 'and the next request is served');
+        assert.equal(uncaught, 0, 'nothing a request threw reached the process');
+    } finally {
+        process.removeListener('uncaughtException', onUncaught);
+        gate.close(); upstream.close();
     }
 });
 
@@ -2343,6 +2375,12 @@ test('seat gate names every id with its real model and checkpoint (the owner, 20
     assert.deepEqual(gateNames(fell), { assistant: 'gemma4:26b' }, 'Ollama standing in for vLLM serves assistant: named');
 });
 
+test('lol up gives the seat gate it starts those names, read at each list (VIBE_REDESIGN_PLAN A2; night n° 49: the line undone, no test failed)', () => {
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.equal((up.match(/await startSeatGate\(\{/g) || []).length, 1, 'one gate');
+    assert.ok(/await startSeatGate\(\{[\s\S]{0,2000}?\n\s*names: \(\) => gateNames\(config\),/.test(up), 'started with gateNames: Open WebUI\'s picker shows each model by name');
+});
+
 test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
     const names = { assistant: 'Qwen3.6 35B-A3B · NVFP4' };
     const list = '{"object":"list","data":[{"id":"assistant","object":"model"},{"id":"other","object":"model"},{"id":"named","name":"Kept","object":"model"}]}';
@@ -3176,6 +3214,10 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
     assert.equal(b.UNIFIED_SYSTEM_GIB, 8);
     assert.ok(/\+ 1 \+ \(hw\.unified \? basaltMod\.UNIFIED_SYSTEM_GIB : 0\)/.test(up), "Basalt's reserve leaves the system its room on shared memory");
+    // Night n° 49: the reserve's OCR part, and its use at the start, each undone, no test failed (3d9350c3).
+    assert.ok(/const reserveGib = \(config\.ocr && config\.ocr\.enabled \? config\.vllm\.ocrReserveGib : 0\)\s*\+ embedReserveGib\(\) \+ sttReserveGib\(\) \+ svgReserveGib\(\) \+ 1/.test(up),
+        "Basalt's reserve: document reading's model when OCR is on, the plugins not running yet, and 1 GB");
+    assert.ok(/basaltMod\.spawnBasalt\(ex, BASALT_KEY_FILE, \{ reserveMib: reserveGib \* 1024 \}\)/.test(up), 'and Basalt starts with it (--vram-reserve-mib)');
     assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
     assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
     // After the job saves the block, the Basalt section and its switch stay without a restart: both read the file live.
@@ -3555,6 +3597,27 @@ test('private farm: plugins bind loopback and advertise loopback URLs (FA-4)', (
     snap = buildSnapshot(c, h);
     assert.equal(snap.searxngUrl, `http://${primaryAddress()}:8888`);
     assert.equal(snap.extract.url, `http://${primaryAddress()}:8890`);
+});
+
+test('no document stays on the farm: the reader\'s folder is emptied at its start, at its stop and after lol down\'s kill (LOG-2, 291fb0fc; night n° 49: each undone, no test failed)', () => {
+    const extractMod = require('../src/extract');
+    const hadWork = fs.existsSync(extractMod.WORK);   // this checkout's real folder (see FA-4 above): put back as it was
+    const left = path.join(extractMod.WORK, 'lolocr_x');
+    const leave = () => { fs.mkdirSync(left, { recursive: true }); fs.writeFileSync(path.join(left, 'input.pdf'), 'a document'); };
+    try {
+        leave();
+        extractMod.spawnExtract(defaultConfig(), { key: 'k', model: 'm', ollamaUrl: 'http://127.0.0.1:11434/api/generate' }, () => ({ pid: null, on() {}, stdout: null, stderr: null }));
+        assert.ok(!fs.existsSync(left), 'its start: what a killed run left is gone before it reads anything');
+        leave();
+        const ocr = require('../src/plugins/registry').DESCRIPTORS.find((d) => d.id === 'ocr');
+        ocr.afterStop();
+        assert.ok(!fs.existsSync(left), 'its stop from the panel (the registry\'s afterStop)');
+        const down = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'down.js'), 'utf8');
+        assert.ok(/await killTree\(rt\.extractPid\);[\s\S]{0,200}\n\s*require\('\.\.\/extract'\)\.clearWork\(\);/.test(down), 'lol down: after its kill, which skips the service\'s own cleanup');
+    } finally {
+        fs.rmSync(left, { recursive: true, force: true });
+        if (hadWork) fs.mkdirSync(extractMod.WORK, { recursive: true });
+    }
 });
 
 test('standby catalog edits leave the routing byte-identical (FA-5 no-restart guard)', () => {
@@ -4644,7 +4707,8 @@ test('comfyq: LOL Vibe\'s list and a model\'s guide through the farm (COMFYQ_PLA
         asked.push(req.url);
         if (req.url === '/workflows/image_flux3_klein_t2i') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(wf)); }
         if (req.url === '/workflows/image_flux3_klein_t2i/parameters') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(params)); }
-        if (req.url.startsWith('/workflows/huge')) { res.writeHead(200); return res.end('x'.repeat(300000)); }
+        // Valid JSON past 256 KiB, so only the cap refuses it (night n° 49: a body that was not JSON failed with the cap removed).
+        if (req.url.startsWith('/workflows/huge')) { res.writeHead(200); return res.end(JSON.stringify({ summary: { title: 'x'.repeat(300000) }, parameters: [] })); }
         res.writeHead(404); res.end();
     });
     await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -4840,7 +4904,11 @@ test('comfyq step 3, the farm\'s routes: the password when set, the job\'s state
         st.setJob({ status: 'scheduled', phase: 'scheduled', outputs: [] });
         const gen2 = comfyqM.makeGenerate({ machines: () => [machine], rpc: () => rpc });
         assert.equal((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'a' })).ok, true);
-        assert.match((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b' })).error, /a job waiting or running/);
+        const refused = (await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b' })).error;
+        assert.match(refused, /a job waiting or running/);
+        // Said for every client (review 2026-12-24 L10): Open WebUI has no "cancel" to write, so the farm never asks for it.
+        assert.match(refused, /from this computer: wait for it to end, or cancel it where you started it\./, 'words every client can follow');
+        assert.doesNotMatch(refused, /write “cancel”/, 'LOL Vibe\'s own word is LOL Vibe\'s to say');
         st.knobs.jobId = 'job-other-person';
         assert.deepEqual(await gen2.book('192.0.2.31', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'c' }), { ok: true, job: 'job-other-person' }, 'another address is another person');
         assert.match((await gen2.book('192.0.2.30', { machine: key, model: 'image_flux3_klein_t2i', prompt: 'b2' })).error, /a job waiting or running/, 'the first still waits');
@@ -7571,6 +7639,23 @@ test('vLLM list, Flint\'s memory (2026-11-03): what vLLM 0.33.0 measured per tok
     assert.equal(E.estimate('rtx-pro-6000-ws', 'flint', { context: 62000 }).confidence, 'measured');
 });
 
+test('the capacity page: each catalog checkpoint is classed at the precision its format names (bytes per parameter counted on the whole model: Qwen4\'s 56.8B, 2026-12-15)', () => {
+    const cat = require('../src/capacity/catalog.json');
+    const E = require('../src/capacity/estimator'); E.init(cat, require('../src/capacity/measured.json'));
+    // The name, read in this order: a mixed checkpoint (FP8 attention + FP4 experts, NVFP4 with a BF16 shared expert,
+    // FP8 at load of BF16 weights) is classed by its lowest part, as its bytes per parameter class it.
+    const named = (f) => (/FP4|INT4|Int4|int4|AWQ|GPTQ|W4A|Q4_|4-bit/.test(f) ? 4
+        : /(^|[^A-Z])I?Q[123](_|\b)|PQ2|PTQ1/.test(f) ? 3 : /FP8|Q8_/.test(f) ? 8 : /BF16/.test(f) ? 16 : undefined);
+    const wrong = [];
+    for (const m of cat.models) for (const c of m.checkpoints) {
+        const bits = E._internal.pickCheckpoint(m, Infinity, 0, c.format).bits;   // the page's own path
+        if (named(c.format) === undefined) wrong.push(`${m.id} · ${c.format}: the name says no precision`);
+        else if (bits !== named(c.format)) wrong.push(`${m.id} · ${c.format}: classed ${bits}-bit, named ${named(c.format)}-bit`);
+    }
+    assert.deepEqual(wrong, []);
+    assert.ok(cat.models.reduce((n, m) => n + m.checkpoints.length, 0) >= 100, 'every checkpoint read');
+});
+
 test('vLLM sound: status.sh says which install has vLLM\'s sound extras; a model that hears gets Update vLLM without them', () => {
     const st = V.parseStatus(['home=/h', 'root=/h/lol-vllm', 'install=/h/lol-vllm 0.30.0', 'install=/h/other 0.30.0', 'audio=/h/other'].join('\n'));
     assert.deepEqual(st.installs.map((i) => [i.root, i.audio]), [['/h/lol-vllm', false], ['/h/other', true]]);
@@ -9494,6 +9579,44 @@ test('a recorded process number is killed only while this farm\'s program holds 
     assert.equal(await p.isOllamaProcess(process.pid), false, 'this test\'s own process is not an Ollama');
 });
 
+test('lol down and lol up\'s stale-run reap kill only what ownRuntime kept of the record (review n° 30 H1; night n° 49: each use undone, no test failed)', () => {
+    const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', f), 'utf8');
+    const down = src('down.js');
+    const read = down.indexOf('const recorded = readRuntime();'), own = down.indexOf('= await ownRuntime(recorded'), kill = down.indexOf('killTree(');
+    assert.ok(read > 0 && own > read && kill > own, 'lol down: the record read, then sorted by ownRuntime, then the kills');
+    assert.ok(/const \{ rt, strangers, unsure \} = await ownRuntime\(recorded,/.test(down), 'what it kills is what ownRuntime kept (rt)');
+    assert.ok(!/killTree\(recorded\b/.test(down), 'never a number straight from the record');
+    const up = src('up.js');
+    assert.ok(/const \{ rt: existing, strangers, unsure \} = await ownRuntime\(recorded,/.test(up), 'lol up: the last run\'s record sorted by ownRuntime');
+    assert.ok(/for \(const pid of \[existing\.searxngPid,[^\n]*\]\) \{\n\s*if \(pid && isAlive\(pid\)\) \{ try \{ await killTree\(pid\)/.test(up), 'its stale-run reap kills only those');
+});
+
+test('lol up starts vLLM beside LiteLLM, the plugins and the panel, gated on the farm going public, except with speech output on (FARM_START step 1, 04030e5d; night n° 49: undone, no test failed)', () => {
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(/if \(\(vllmBootJob === 'start' \|\| vllmBootJob === 'restart'\) && !\(config\.tts && config\.tts\.enabled\)\) \{\s*vllmEarly = true;[^\n]*\n[^\n]*\n\s*startVllmJob\('Starting vLLM', \{ gate: bootPublic \}\);/.test(up),
+        'the early start, and not with Kokoro, which loads on the GPU later and is reserved by nothing');
+    assert.ok(up.indexOf('vllmEarly = true;') < up.indexOf('async function learnVision()'), 'before the routing writes that restart LiteLLM');
+});
+
+test('the process list is read as UTF-8 on Windows: a farm under C:\\Users\\Élève keeps its own programs (review n° 30 H1, e33a8980; night n° 49: undone, no test failed)', async () => {
+    const p = require('../src/proc');
+    let seen = null;
+    const lines = await p.commandLines([123], { platform: 'win32', run: (cmd, args, opts, cb) => { seen = { cmd, args, opts }; cb(null, '123\t"C:\\Users\\Élève\\LlmOnLan\\farm\\.venv\\Scripts\\python.exe" -m searx.webapp\r\n'); } });
+    assert.equal(seen.cmd, 'powershell.exe');
+    assert.match(seen.args[seen.args.length - 1], /^\[Console\]::OutputEncoding = \[Text\.Encoding\]::UTF8; /, 'PowerShell told to write UTF-8 into the pipe (it writes the console\'s code page otherwise: É came back as �)');
+    assert.equal(seen.opts.encoding, 'utf8');
+    assert.match(lines.get(123), /Élève/);
+});
+
+test('lol up kills the Ollama it started only while that number is still an Ollama: every loop over its numbers checks first (review n° 30 H1\'s sibling, c19d5fab)', () => {
+    // No exit listener drops an Ollama's number when it dies, so hours later the number may be another program's. Night
+    // n° 49: the two shutdown loops undone to a bare killTree, no test failed.
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    const loops = up.match(/for \(const pid of oll\.spawnedPids\)[\s\S]{0,400}?killTree\(pid\)/g) || [];
+    assert.ok(loops.length >= 3, `shutdown, onProxyExit and stopFarmOllama each kill what the run started (${loops.length} found)`);
+    for (const l of loops) assert.match(l, /isOllama(Process|Pid)\(pid\)/, `checked before the kill: ${l.split('\n')[0].trim()}`);
+});
+
 test('storage (review): Add and Use refused while the models move; a folder on another computer refused', withStorageRoot('rvuse', async (root) => {
     const rig = storageRig(root, {});
     let release; const gate = new Promise((r) => { release = r; });
@@ -9800,11 +9923,37 @@ test('presets: the picks for an RTX PRO 6000 with vLLM — the capacity page\'s 
     assert.deepEqual(picks.balanced.plugins, { websearch: true, ocr: true, tts: false, classify: false, stt: false, bus: false });
 });
 
+test('a preset on an Ollama farm makes its pick the default model in place of the old one, and a failed apply puts the catalog back (528475ef; night n° 49: undone, no test failed)', () => {
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    const at = up.indexOf('// Ollama: its default model too (Balanced brings a farm to the measured one)');
+    assert.ok(at > 0, 'the Ollama branch of the preset apply');
+    const branch = up.slice(at, up.indexOf('\n    }\n', at));
+    assert.ok(/const moved = pick\.model && \(!def \|\| norm\(def\.id\) !== norm\(pick\.model\)\) \? withDefault\(models, pick\.model\) : null;/.test(branch), 'its pick becomes the default when it is another model');
+    assert.ok(/if \(moved\) standbyModels\(moved\);/.test(branch), 'written before the switch starts it');
+    assert.ok(/undo: \(\) => \{ s\.undo\(\); if \(moved\) standbyModels\(models\); \}/.test(branch), 'put back as it was on a failure');
+    // withDefault itself, read from the source: the old default replaced (Ollama holds one model at a time), its name kept.
+    const start = up.indexOf('const withDefault = (models, id) => {');
+    const withDefault = new Function('config', 'norm', up.slice(start, up.indexOf('\n    };\n', start) + 7) + '\nreturn withDefault;')(
+        { preinstall: [{ id: 'gemma4:26b', vision: true }] }, (s) => String(s).toLowerCase());
+    assert.deepEqual(withDefault([{ id: 'gemma4:12b', default: true, alias: 'tutor' }, { id: 'qwen3:0.6b' }], 'gemma4:26b').map((m) => [m.id, !!m.default, m.alias || null]),
+        [['qwen3:0.6b', false, null], ['gemma4:26b', true, 'tutor']]);
+});
+
 test('presets and the capacity page: a model the farm serves drafting ahead says the estimate does not count it (plans Next 16)', () => {
     const box = PR_BOX.pro6000(); box.vllm.library = prLib(['qwen3.8-27b-nvfp4']).filter((e) => e.id === 'qwen3.8-27b-nvfp4'); box.vllm.current = 'qwen3.8-27b-nvfp4';
     const rag = PR.pickFor('rag', box);
     assert.equal(rag.model, 'qwen3.8-27b-nvfp4');
     assert.ok(rag.reasons.some((r) => /^Qwen3\.8 27B · NVFP4 drafts ahead with its MTP layer: .*about a quarter more memory for each conversation, most of which its recurrent state kept in 16 bits gives back\. The estimate above counts them only where it was measured so \(32k on an RTX PRO 6000\); the seats the farm sets when it starts count both\.$/.test(r)), rag.reasons.join('\n'));
+    // Its state at 32 bits (a list an operator saved): drafting's memory is not said to come back (3e8e82b1 reads the
+    // flag's value; night n° 49: with only its presence read, no test failed).
+    const e32 = { ...box.vllm.library[0] };
+    const a32 = [...(e32.args || require('../src/config').VLLM_LIBRARY.find((b) => b.id === e32.id).args)];
+    const at = a32.indexOf('--mamba-ssm-cache-dtype');
+    assert.ok(at >= 0 && /^b?float16$/.test(a32[at + 1]), 'the built-in keeps its state in 16 bits');
+    a32[at + 1] = 'float32'; e32.args = a32;
+    const b32 = PR_BOX.pro6000(); b32.vllm.library = [e32]; b32.vllm.current = e32.id;
+    const r32 = PR.pickFor('rag', b32).reasons.find((x) => /drafts ahead/.test(x));
+    assert.ok(r32 && !/16 bits gives back/.test(r32), `a 32-bit state gives nothing back: ${r32}`);
     // Qwen3.6 does not draft: no such line.
     assert.ok(!PR.pickFor('rag', PR_BOX.pro6000()).reasons.some((r) => /drafts ahead/.test(r)));
     // An operator's own Qwen3.8 folder runs without drafting (vllm.js FAMILY_ARGS): no line either.

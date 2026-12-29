@@ -50,7 +50,7 @@ const PHASE_LABELS: Record<SetupPhaseId, string> = {
     runtime: 'Runtime — Python & Ollama',
     farm: 'Farm code',
     model: `AI model — ${MODEL_ID}`,
-    deps: 'Services — proxy, search, OCR, document search + staged model (~8.6 GB)',
+    deps: 'Services — proxy, search, OCR, document search + staged model (gemma4:12b, ~8 GB)',
     launch: 'Launch the farm',
 };
 const PHASE_ORDER: SetupPhaseId[] = ['runtime', 'farm', 'model', 'deps', 'launch'];

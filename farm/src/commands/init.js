@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const log = require('../log');
-const { CONFIG_FILENAME, writeConfig } = require('../config');
+const { CONFIG_FILENAME, writeConfig, defaultConfig } = require('../config');
 
 function run(args) {
     const force = args.includes('--force') || args.includes('-f');
@@ -26,8 +26,10 @@ function run(args) {
     log.plain(`    2. Make sure Ollama is running on each host and LiteLLM is installed.`);
     log.plain(`    3. ${log.paint.cyan('lol up')}  — pull models, generate+run the proxy, start the beacon.`);
     log.plain('');
-    log.plain(`  ${log.paint.grey('Context sizes itself per box ("auto"). The default preinstall stages a ~8.6 GB')}`);
-    log.plain(`  ${log.paint.grey('Qwen3.8-27B: set "preinstall": [] before `lol install` to skip it.')}`);
+    // The schema's own default, so the hint follows it (it named Qwen3.8-27B long after the default became gemma4:12b).
+    const pre = defaultConfig().preinstall.map((m) => m.id).join(', ');
+    log.plain(`  ${log.paint.grey('Context sizes itself per box ("auto").')}`);
+    if (pre) log.plain(`  ${log.paint.grey(`The default preinstall stages ${pre} (pulled, never served): set "preinstall": [] before \`lol install\` to skip it.`)}`);
     log.plain('');
     return 0;
 }

@@ -268,6 +268,10 @@ ocr.MAX_BYTES = 10
 o = TestClient(ocr.app)
 txt = {**KEY, "X-Filename": "a.txt", "Content-Type": "text/plain"}
 check("ocr: an upload over the cap -> 413", o.put("/process", content=b"x" * 11, headers=txt).status_code == 413)
+# A declared length past the cap is refused before a byte is read (night n° 49: with only the count while reading,
+# every check here passed; the speech service has its twin above).
+check("ocr: a declared body over the cap -> 413 before reading",
+      o.put("/process", content=b"x", headers={**txt, "Content-Length": "11"}).status_code == 413)
 check("ocr: a chunked upload over the cap -> 413",
       o.put("/process", content=iter([b"x" * 6, b"x" * 6]), headers=txt).status_code == 413)
 with contextlib.redirect_stdout(io.StringIO()):
