@@ -812,6 +812,7 @@ export default [
             h.assert(/refs\/frame-1\.svg/.test(r.text) && /refs\/logo\.jpg: read it with read_image/.test(r.text) && /refs\/image\.jpg/.test(r.text), `and was told of refs/: ${r.text.slice(0, 400)}`);
             h.eq(await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user .chat-part-image').length), 2, 'the thread shows the two pictures sent');
 
+            const projectChat = await h.eval(() => String(window.LolChat.app.state.threadId || ''));   // for 7b
             // 7. A paste, then at once another chat (review of night n° 23): the chip is not the other chat's draft.
             await h.eval(async () => {
                 const c = document.createElement('canvas'); c.width = 32; c.height = 32;
@@ -824,6 +825,23 @@ export default [
             await new Promise((res) => setTimeout(res, 1500));
             h.eq(await chips(), 0, 'the new chat\'s tray holds nothing of the other chat\'s picture');
             h.eq(await box(), '', 'nor its box');
+
+            // 7b. The same for Shift + drop, whose picture goes to refs/ with a sentence (4f5802e6, now pictures.mjs
+            //     toProject; night n° 49: its check undone, this scenario passed). Back in the project chat first.
+            h.assert(!!projectChat, 'the project chat\'s id');
+            await h.eval((id) => window.LolChat.app.controller.selectThread(id), projectChat);
+            await h.waitFor((id) => (window.LolChat.app.state.threadId === id && window.LolChat.debug.project.state().files.includes('refs/logo.jpg') ? true : null), { timeout: 10000, args: [projectChat] });
+            await h.eval(async () => {
+                const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+                const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+                const dt = new DataTransfer(); dt.items.add(new File([/** @type {Blob} */ (blob)], 'late-shift.png', { type: 'image/png' }));
+                window.LolChat.app.els.main.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, shiftKey: true, bubbles: true, cancelable: true }));
+                /** @type {HTMLButtonElement} */ (document.getElementById('chat-new')).click();
+                return true;
+            });
+            await new Promise((res) => setTimeout(res, 1500));
+            h.eq(await box(), '', 'a Shift + drop\'s refs/ sentence is not the new chat\'s');
+            await h.waitFor(() => (window.LolChat.debug.project.state().files.some((/** @type {string} */ x) => /^refs\/late-shift/.test(x)) ? true : null), { timeout: 10000 });   // it did go to refs/
         },
     },
     {

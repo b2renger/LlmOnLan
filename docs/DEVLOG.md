@@ -91,6 +91,24 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     not:** a case now gives two SVGs of just over half the cap, and the second is refused. It passes on `main` (11/0)
     and fails with the cap removed. Committed: `shell/test` is outside the client's package.
   - **Not checked:** `8e974510`'s harness half (the Trace box's port colours), which is `c3-landing`'s.
+- **v0.2.24 (5) and v0.2.23 (6), 02:28–02:51:** each caught by its own test, read by name or by the assertion it
+  wrote:
+  - `a60e988d` (*mcpo pinned*) and `a4a6d667` (the canvas's vocabulary), each an assertion it edited;
+  - `8770daf6` (`bridge` D-C3), `54a1ccab`, `78f5728b`;
+  - `f72bf45d`, `2abc452b` and `faf5442f`, though each did not build with later hunks dropped: the unit suite reads
+    the renderer's files and the TypeScript source, not the failed build;
+  - `ed757723` by its own lint rule (rule 10: undone, 2 violations); the batch runs the unit suite only, so it was
+    run by itself;
+  - `79ea4177` by the harness: without the panel's `lolchat:project-files` listener, the Files wait at
+    `k24-ide.mjs:778` times out. The scenario passes on HEAD first.
+  - **`4f5802e6` was guarded by no test.** Its check, now in `pictures.mjs` `toProject` (since `20792599`: a paste's
+    `refs/` sentence goes only into the chat it was pasted in), was undone: the unit suite passed (2,138/0), and so
+    did the harness scenario. Its step 7 covers the chip path only. **A step 7b now does the same for Shift + drop:**
+    back in the project chat, a picture dropped with Shift, then a new chat at once. The new chat's box must stay
+    empty, and the picture must still reach `refs/`. It passes on HEAD and fails with the check undone, naming the old
+    bug (*got "The picture is refs/late-shift.jpg: read it with read_image."*). Committed: `shell/test` is not
+    packaged. Two of my first tries failed for my own reasons: `--only` takes the whole scenario name, and
+    `waitFor` runs in the page, so a variable goes in its `args`.
 
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 
