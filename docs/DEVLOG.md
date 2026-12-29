@@ -149,6 +149,25 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       was said to give drafting's memory back.
   - **Left without a test:** `bf0ad922` (web search's install steps on the panel's bar; testing it needs a real
     install).
+- **farm-v0.0.54 (8) and farm-v0.0.53 (2), 03:34–03:44:**
+  - **Caught:** `2a99e25d`; `7db61fd6` (*every `ollama serve` … has Ollama's cloud off*); `785f8961` and
+    `e71e3c94` by the pins' lockstep checks; `042e91ab` by hand (*a wrong admin token waits before its 401*: 13 ms
+    undone).
+  - **The OCR service's guards,** whose checks are in `farm/src/pysvc/check_services.py`. The farm test that runs it
+    is skipped in a worktree with no service venv, so it was run on `farm/.venv`'s Python, the same check, one guard
+    undone at a time:
+    - the 200-page cap (`4bcd8bc1`), the stop once the client has gone (`2cd83f2e`) and the count while reading
+      (*a chunked upload over the cap*) are each caught;
+    - **the declared length past the cap was not:** the count while reading still answered 413. It is the guard
+      that refuses before a byte is read. A case now declares 11 bytes past a 10-byte cap with one byte sent; it
+      fails without that guard. The speech service already had the same case.
+  - **Not checked:** `ae171c98`, whose test is the opt-in lifecycle run (a fake vLLM in WSL, a real `lol up`).
+    `528475ef` (Gemma 4 26B shipped) did not load and was not undone by hand. `1a8579c3` is a comment.
+- **The fifth patch, regenerated (03:45):** twelve behaviours in three files: `farm/test/run.js`,
+  `farm-app/test/supervisor.test.js`, `farm/src/pysvc/check_services.py`. On a clean `main` the five apply in order,
+  each file byte-identical to the one tested. With all five, the farm suite gives 366 passed, 3 skipped, on Node
+  26.13.0 and on Electron 45.7.0, with `LOL_PYSVC_PYTHON` set so the services' check runs and passes; the Farm app's
+  `npm test` passes.
 
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 

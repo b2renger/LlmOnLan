@@ -91,21 +91,25 @@ file stays the whole list.
    [2026-12-29-n49.farm-catalog-bits-test.patch](../reviews/2026-12-29-n49.farm-catalog-bits-test.patch), for
    `8d20f6e4` (Qwen4's catalog entry counted on its whole 56.8B): each of the catalog's 113 checkpoints must be classed
    at the precision its format names. With `8d20f6e4`'s catalog values put back it fails on exactly Qwen4's two rows
-   (*FP8 … classed 16-bit, named 8-bit*; *GGUF Q4_K_M: classed 8-bit, named 4-bit*). **And a fifth** (night n° 49's
-   revert check of farm-v0.0.60 to 63 and two older commits):
-   [2026-12-29-n49.farm-revert-gaps-test.patch](../reviews/2026-12-29-n49.farm-revert-gaps-test.patch), nine
+   (*FP8 … classed 16-bit, named 8-bit*; *GGUF Q4_K_M: classed 8-bit, named 4-bit*). **And a fifth** (night n° 49's revert check,
+   farm-v0.0.53 to 63 and two older commits):
+   [2026-12-29-n49.farm-revert-gaps-test.patch](../reviews/2026-12-29-n49.farm-revert-gaps-test.patch), twelve
    behaviours each undone alone with no test failing, now each failing its test:
-   - `lol down`'s use of `ownRuntime`;
-   - `lol up`'s stale-run reap through it;
+   - `lol down`'s use of `ownRuntime`, and `lol up`'s stale-run reap through it;
    - the Ollama the run started, killed only while it is still an Ollama (`c19d5fab`);
    - the process list read as UTF-8 (`e33a8980`), in the farm and in the Farm app's twin (`farm-app/test`);
    - the seat gate given its names (`f12b268e`);
    - Basalt's GPU reserve, its OCR part and its use (`3d9350c3`);
-   - ComfyQ's 256 KiB cap on a guide (`e4c7ef18`; its test's body was not JSON).
+   - ComfyQ's 256 KiB cap on a guide (`e4c7ef18`; its test's body was not JSON);
+   - vLLM started beside LiteLLM and the plugins (`04030e5d`);
+   - a 32-bit state not said to give drafting's memory back (`3e8e82b1`);
+   - the OCR service's declared length past 100 MB refused before reading (`4bcd8bc1`; in
+     `farm/src/pysvc/check_services.py`, which ships with the farm).
 
-   Apply the five in this order: they apply together, and the farm suite passes with all five (364 passed, 4 skipped,
-   on Node 26.13.0 and on the Farm app's Electron 45.7.0), as does the Farm app's own (`npm test`). Then run the
-   farm's suite on both Nodes, and the Farm app's.
+   Apply the five in this order: they apply together. With all five the farm suite passes: 366 passed, 3 skipped,
+   on Node 26.13.0 and on the Farm app's Electron 45.7.0, with `LOL_PYSVC_PYTHON` set to `farm/.venv`'s Python so
+   the services' check runs. The Farm app's `npm test` passes too. Then run the farm's suite on both Nodes, and the
+   Farm app's.
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night
