@@ -9,6 +9,35 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (21:49-22:21), by day: **a graph of the Computer published as a tool in Open WebUI** (COMPUTER_BACKEND_PLAN step 2)
+
+*Publish*, in the Computer's run bar, turns a graph into a tool of the chat: a name, a sentence, the Text boxes a chat fills in,
+the boxes whose text goes back ([computer.md](context/computer.md), [privacy.md](context/privacy.md) with the owner's sentence).
+
+- **Another way than the plan's, and why:** the plan said *in the Computer on screen*. A chat would then have taken the graph on screen
+  away, stopped a conversation going on there and written over the person's text. A call runs a **copy** with a runner of its
+  own, the Computer hidden or not.
+- **Seen in the real client** (dev build, Open WebUI 0.14.3 as released, its own profile; the model was Qwen4 on spark-59f9, called as
+  any client would): *Creative coding*, *Research → problematic* and *Ask a dataset* published by the panel's own buttons;
+  they were in the next message's tools, and still there after a restart. Asked in French, no tool named:
+  - *"un petit dessin animé en code : de la neige qui tombe sur un port"*: the sketch came back, 11,322 characters of p5.js;
+  - *"quelles sont les 3 régions qui ont le plus de festivals de théâtre ?"*: a table with each step, but wrong figures (below);
+  - *"trouve-moi une problématique de recherche"* on quiet rooms in noisy schools: about six minutes, one *still running* on the way, then
+    8,702 characters that Qwen4 summed up. A second chat waited its turn in the line meanwhile.
+- **Found by that, and fixed:**
+  - the **Agent box** took an empty `answer` for an answer: 2 runs of 3 on *Ask a dataset* gave the steps and no reply. The model is now
+    told, as for any failed step;
+  - *Ask a dataset* had said *100 festivals in all* where data.gouv.fr counts 488: Qwen4 had counted the rows of one page. The task now
+    says how to filter while grouping, and never to count a page. Then, against the source: music by region 416, 408, 386,
+    exact; cinema in Brittany 48, exact; theatre: *I can't answer*, twice (it is in a second column the model did not look at; the
+    counts are 110, 63, 58);
+  - **Open WebUI stops listening to a tool after 300 s**, and *Research → problematic* thinks for about 40 s a step on a Spark, eight times. A run still
+    going at 270 s now answers *still running, call again*, and the next call joins it.
+- **Tests:** `computer-publish` 8, one each in `shell-main` and `agent-part`; harness `k45` (2 scenarios: hidden, two calls at once, Stop,
+  a long run, armed outputs); `npm run test:chat` exit 0 (2,165 passed, lint 0); the harness whole: 447 passed, 0 failed.
+- **Not checked:** the packed client; a published graph called by LOL Vibe's agent; a class doing it at once; a graph with a picture in or
+  out (step 3).
+
 ## 2026-12-29 (21:06-21:38), by day: **one door for the creative apps, built, with PhotoCraft behind it** (APPS_DOOR_PLAN step 1)
 
 A new chat in Open WebUI has *Apps on this computer*: it knows which creative apps are here, offers the right one, and works

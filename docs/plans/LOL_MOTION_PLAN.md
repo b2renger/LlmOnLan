@@ -49,7 +49,8 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    Vibe's agent has no command line, so it can't call a video program: **the page makes the film**.
    - **A small library the Preview gives to the project's page**, as it gives `/lol-agent.mjs` today. It asks the page for each
      frame, draws the strip of frames, measures how much changes from one to the next, and writes the MP4. One new
-     dependency, Mediabunny (MPL-2.0). To check first: that a Preview page may encode video.
+     dependency, Mediabunny (MPL-2.0). *Checked on 2026-12-29:* a Preview page may encode video. In a real project's page, 300
+     images of 1920 × 1080 in H.264 at 59 a second, on this computer while it was busy; AAC sound is offered too.
    - Its limit: shots drawn on a canvas (2D, p5, three.js, shaders). A shot made of ordinary page text needs the hidden
      window: step 3.
    - The skill: `seek(t)`, a rhythm, *look at the strip before you say it moves*.

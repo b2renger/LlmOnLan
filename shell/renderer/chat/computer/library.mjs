@@ -252,6 +252,7 @@ export function createLibrary(app, els) {
         try { await app.repo.kvSet(journalKey(id), null); } catch { /* the store speaks for itself */ }
       }
       runsById.delete(id);
+      if (app.published) app.published.forget(id);
       // K6 kickoff (addendum KF-5): a deleted graph may have held the last reference to a PDF or a
       // sound kept on this computer. The file store drops what nothing refers to any more; a
       // failure there never undoes the delete. Critic R1, B17: `spareFresh`, like every automatic

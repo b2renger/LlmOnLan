@@ -16,7 +16,8 @@ end of speech to the first sound, **2.1 to 2.5 s** in French and English (6 runs
 | The first sentence of the answer | 0.11 to 0.32 s |
 | The first piece of voice (Kokoro) | 0.17 to 0.22 s |
 
-So **three quarters of the wait is a silence**, not a model. The Computer's *Converse* waits 0.8 s by default instead; its own
+So **about two thirds of the wait is a silence**, not a model (and the model was a small one, of 1.5 billion parameters: a
+larger one thinks longer). The Computer's *Converse* waits 0.8 s by default instead; its own
 total was never measured.
 
 **One model that does it all**

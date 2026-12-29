@@ -159,7 +159,8 @@ export function homeDoor() {
 /**
  * The Computer's MCP server (src/main/mcp.ts): main carries a tool call to the page, the page answers.
  * null outside the app.
- * @returns {{onCall: (fn: (msg: any) => void) => void, answer: (id: string, out: any) => Promise<any>}|null}
+ * `published` hands main the tools a person's published graphs make (computer/published.mjs).
+ * @returns {{onCall: (fn: (msg: any) => void) => void, answer: (id: string, out: any) => Promise<any>, published: (list: any[]) => void}|null}
  */
 export function mcpDoor() {
   const api = preloadProp('mcp', ['onCall', 'answer']);
@@ -167,6 +168,7 @@ export function mcpDoor() {
   return {
     onCall: (fn) => { try { api.onCall(fn); } catch { /* no main */ } },
     answer: (id, out) => Promise.resolve().then(() => api.answer(String(id), out)).catch(() => false),
+    published: (list) => { try { api.published(list); } catch { /* an older shell: no published graphs */ } },
   };
 }
 

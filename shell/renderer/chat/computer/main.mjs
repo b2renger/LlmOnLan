@@ -75,6 +75,9 @@ const MODULES = [
   // K7 (addendum KG): the debug log's switch, drawn into the run bar, so AFTER `runbar`. The
   // recorder itself is not a row: it is devlog.mjs, installed above before anything loads.
   { key: 'recorder', path: './recorder.mjs',        role: 'feature',   fake: null, phase: 'K7' },
+  // COMPUTER_BACKEND_PLAN step 2: a graph published as a tool for a chat. Its button sits in the run bar, its panel in
+  // the drawer, so AFTER both.
+  { key: 'published', path: './published.mjs',      role: 'feature',   fake: null, phase: 'K7' },
   //
   // LEAVES WITH NO ROW — a static import of their consumer, so a typo surfaces as that consumer
   // failing: graph/** (K5: palette.mjs, palette-menu.mjs, unfence.mjs, parts/creative.mjs;
@@ -189,10 +192,13 @@ async function mount() {
   // while a run is merely parked on a Dialog. computer/visible.mjs is the predicate; this is its
   // only caller.
   const emitVisible = () => app.bus.emit(EV.VISIBLE, { visible: app.state.visible, pageVisible: app.state.pageVisible });
+  // A published graph's run (computer/published.mjs) counts like the person's own: a chat calls it from Open WebUI, with
+  // the Computer hidden.
+  const anyExecuting = () => runnerExecuting(app.host && app.host.runner) || runnerExecuting(/** @type {any} */ (app).published);
   const syncVisible = () => {
     const next = computeVisible({
       shown: !root.classList.contains('hidden'),
-      executing: runnerExecuting(app.host && app.host.runner),
+      executing: anyExecuting(),
     });
     if (next !== app.state.visible) { app.state.visible = next; emitVisible(); }
   };
@@ -218,7 +224,7 @@ async function mount() {
   const parkIfIdle = () => {
     const host = app.host;
     if (!host || !root || !root.classList.contains('hidden')) return;
-    if (runnerExecuting(host.runner)) return;         // §2.3: a live run keeps its seat and its guest
+    if (anyExecuting()) return;                       // §2.3: a live run keeps its seat and its guest
     try {
       const live = host.session && typeof host.session.sandboxNow === 'function' ? host.session.sandboxNow() : null;
       if (live && typeof live.hide === 'function') live.hide();
@@ -243,6 +249,7 @@ async function mount() {
   if (app.host && app.host.runner && typeof app.host.runner.on === 'function') {
     app.host.runner.on(() => { syncVisible(); parkIfIdle(); });
   }
+  if (/** @type {any} */ (app).published) /** @type {any} */ (app).published.on(() => { syncVisible(); parkIfIdle(); });
   document.addEventListener('visibilitychange', () => {
     const live = /** @type {any} */ (window).__lolChatTestFlags;
     const forced = live && typeof live.forcePageVisible === 'boolean' ? live.forcePageVisible : undefined;

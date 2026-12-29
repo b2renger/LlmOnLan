@@ -380,7 +380,8 @@ export function install(app) {
     // Never arm a run already going (the security review, 2026-10-09): a run a model started while disarmed would turn
     // live half-way, its Send and Home command boxes acting on what it wired.
     const live = runner();
-    if (live && typeof live.running === 'function' && live.running()) {
+    const chat = /** @type {any} */ (app).published;   // a chat's run of a published graph is a run too
+    if ((live && typeof live.running === 'function' && live.running()) || (chat && chat.running())) {
       const d = /** @type {any} */ (app).dialogs;
       if (d && typeof d.toast === 'function') d.toast(t('computer.outputsArmBusy'), { kind: 'info' });
       return;
@@ -404,6 +405,7 @@ export function install(app) {
     // Panic stops EVERYTHING: the outputs (main blacks out every universe a graph lit) and the run.
     const live = runner();
     if (live && typeof live.running === 'function' && live.running() && typeof live.stop === 'function') live.stop();
+    if (/** @type {any} */ (app).published) /** @type {any} */ (app).published.stop();
     const out = await door.panic();
     armed = false;
     paint();

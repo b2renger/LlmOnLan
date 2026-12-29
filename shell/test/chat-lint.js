@@ -45,6 +45,8 @@ const PURE_MODULES = [
     // graph/{panel,canvas,wires,store,runner}.mjs and graph/parts/* are NOT pure — they render,
     // persist and call the farm.
     'graph/model.mjs', 'graph/topo.mjs', 'graph/values.mjs', 'graph/undo.mjs', 'graph/serialize.mjs',
+    // COMPUTER_BACKEND_PLAN step 2: the rules of a published graph (computer/published.mjs is the part with a page).
+    'graph/publish.mjs',
     // C2
     'graph/fanout.mjs',
     // K2 (COMPUTER_PLAN §5.6): arrow labels bound as named parameters, and the prompt they

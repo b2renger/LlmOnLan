@@ -25,7 +25,7 @@ const RUN_WAIT_MS = 10 * 60 * 1000;
 
 function doors() {
   const L = /** @type {any} */ (window).LolComputer;
-  return { comp: L && L.debug && L.debug.computer, lib: L && L.debug && L.debug.library };
+  return { comp: L && L.debug && L.debug.computer, lib: L && L.debug && L.debug.library, published: L && L.app && L.app.published };
 }
 
 /** A value, short enough for a model's context. @param {any} v */
@@ -77,8 +77,10 @@ function freeSpot(comp) {
  */
 export async function runTool(name, args) {
   const a = args && typeof args === 'object' ? args : {};
-  const { comp, lib } = doors();
+  const { comp, lib, published } = doors();
+  const graph = !!published && published.has(name);   // a graph a person published (computer/published.mjs)
   if (!comp || !lib) return no('The Computer is still starting. Try again in a moment.');
+  if (graph) return published.call(name, a);   // it checks the outputs itself, once in the line
   if (MUTATING.has(name)) {
     const door = outputsDoor();
     if (door && await door.armed()) return no('The outputs are armed: a person is working with live devices, so no graph can be changed or run from here until they disarm. Reading still works.');
@@ -175,6 +177,7 @@ export async function runTool(name, args) {
       // anyway: only a person's ● Start opens the microphone).
       if (a.from && comp.doc().parts.some((/** @type {any} */ p) => p.id === a.from && p.type === 'converse')) return no(CONVERSE_NOTE);
       if (handed(comp.doc())) return no(HANDED_NOTE);
+      if (published && published.running()) return no('The Computer is running a published graph at the moment. Try again when it has finished.');
       await comp.run(a.from ? { mode: 'from', seeds: [String(a.from)] } : {});
       const until = Date.now() + RUN_WAIT_MS;
       while (comp.running() && Date.now() < until) await new Promise((r) => setTimeout(r, 250));

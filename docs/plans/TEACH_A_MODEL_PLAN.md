@@ -75,8 +75,8 @@ A taught model is **a small file in your data folder**: your examples and their 
 ## People
 
 Taught with pictures of Paul, such a tool says *Paul*. The law treats recognising someone by their face as a special case, and a
-school more so (not legal advice). You wrote *things, not only faces* and *a way to teach*, and I'm not sure how far that goes, so
-I ask (question 2). In every case: no emotion reading, no filming of a class, and the pictures stay on the laptop.
+school more so (not legal advice). You wrote *"not only faces objects, poses"* and *"a way to teach"*. That can include faces, and
+I'm not sure it does, so I ask (question 2). In every case: no emotion reading, no filming of a class, and the pictures stay on the laptop.
 
 ## Privacy: the sentence to add (steps 1 and 2)
 

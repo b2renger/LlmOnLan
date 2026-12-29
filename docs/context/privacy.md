@@ -55,7 +55,9 @@
   **installed** on this computer, switched on or not, go to the farm's model with every message of a chat where the tool
   *Apps on this computer* is on (new chats have it). A file reaches an app only when the person picks it in the file
   window; this computer's paths, which hold the person's name, are taken out of what the model reads — the owner's yes
-  2026-12-29 20:22 (APPS_DOOR_PLAN; **not released yet**);
+  2026-12-29 20:22 (APPS_DOOR_PLAN; **not released yet**). The name and the description of a graph a person published go to
+  the farm's model with each message of a chat where the Computer's tool is on — the owner's yes 2026-12-29 20:22
+  (COMPUTER_BACKEND_PLAN step 2; **not released yet**);
   web‑search queries, only in a chat whose person turned web search on (off by default: the globe button), to the
   farm's SearXNG, which asks seven public engines from the farm's address (DuckDuckGo, Bing, Seznam, Mojeek, Qwant,
   Swisscows and Wikipedia: `farm/src/searxng.js` `keep_only`), so that chat's search words leave the LAN (the owner's

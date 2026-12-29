@@ -109,6 +109,11 @@ export default (test) => {
     assert.match(out.data, /^too early/, 'on the last step its answer is taken');
     const never = farm([{ tool: 'run_code', why: 'loop', code: 'return 1;', answer: '' }]);
     await assert.rejects(runAgent({ task: 'x', maxSteps: 2 }, never), /No answer after 2 steps \(run_code → run_code\)/);
+    // `answer` with an empty answer is not an answer (Qwen4 on "Ask a dataset", 2026-12-29): the model is told, and writes it.
+    const mute = farm([{ tool: 'run_code', why: 'count', code: 'return 7;', answer: '' }, { tool: 'answer', why: 'I know: 7', code: '', answer: ' ' }, { tool: 'answer', why: 'ok', code: '', answer: 'Seven.' }]);
+    assert.match((await runAgent({ task: 'x' }, mute)).data, /^Seven\.\n/);
+    assert.match(mute.calls[2].prompt, /2\. answer — I know: 7\n {3}ERROR: you chose answer and left the "answer" field empty/);
+    await assert.rejects(runAgent({ task: 'x', maxSteps: 2 }, farm([{ tool: 'answer', why: 'hm', code: '', answer: '' }])), /No answer after 2 steps/);
     // JSON mode lands ~90% per call: a step that is not the JSON asked for is fed back, never fatal.
     const sloppy = farm([
       { fail: { ok: false, error: { kind: 'invalid', message: 'bad' }, raw: 'Sure! Here is my plan' } },

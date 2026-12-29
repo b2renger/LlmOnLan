@@ -133,6 +133,16 @@ export default (test) => {
     assert.deepEqual(calls.map((c) => c[0]), ['read_graph', 'run_graph']);
   });
 
+  test('MCP: the page\'s published graphs become tools; main keeps only what a tool needs, each of a bounded size (COMPUTER_BACKEND_PLAN step 2)', () => {
+    const good = { name: 'graph_caption', description: 'x'.repeat(2000), inputSchema: { type: 'object', properties: { photo: { type: 'string', description: 'y'.repeat(200), evil: 1 }, 'not a name': { type: 'string' } } }, id: 'g1' };
+    const [tool, ...rest] = MCP.publishedTools([good, { ...good, description: 'the same name again' }, null, 'x', { name: 'run_graph', inputSchema: {} }, { name: 'graph_Bad Name' }, { name: 'home_command' }]);
+    assert.deepEqual(rest, [], 'nothing takes the name of a tool of ours, nor twice the same one');
+    assert.deepEqual([Object.keys(tool), tool.description.length, tool.inputSchema], [['name', 'description', 'inputSchema'], 900, { type: 'object', properties: { photo: { type: 'string', description: 'y'.repeat(80) } }, required: ['photo'] }]);
+    assert.ok(!MCP.TOOLS.some((t) => /^graph_/.test(t.name)), 'the prefix is the published graphs\' own');
+    assert.equal(MCP.publishedTools(Array.from({ length: 60 }, (_, i) => ({ ...good, name: `graph_g${i}` }))).length, 24);
+    for (const bad of [null, undefined, {}, 'x', 3]) assert.deepEqual(MCP.publishedTools(bad), []);
+  });
+
   test('MCP over HTTP: loopback, the bearer token, POST only; OWUI gets it as a public tool-server env', async () => {
     const deps = { token: 'secret-token', version: '0', tools: () => MCP.TOOLS, call: async () => ({ text: 'ok' }) };
     const srv = await MCP.startMcpServer(deps, 0);

@@ -231,7 +231,8 @@ export function fromJson(obj, o) {
   }, { specs, now: () => now });
 
   // Set here or dropped here, never read from the file: what a file says about itself decides nothing.
-  const { handed: _fileSaid, ...settings } = /** @type {any} */ (doc).settings;
+  // `publish` the same way: a file never makes itself a tool of this person's chats (graph/publish.mjs).
+  const { handed: _fileSaid, publish: _fileToo, ...settings } = /** @type {any} */ (doc).settings;
   if (o && o.handed && personChoices(doc).length) settings.handed = true;
   return { ok: true, doc: { ...doc, settings }, errors: [...errors, ...dropped] };
 }

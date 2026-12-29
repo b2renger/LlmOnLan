@@ -10,7 +10,9 @@ const TASK = 'Answer the question (inputs["the question"]) about the dataset (in
   + 'the counts data.gouv.fr made over the WHOLE file (distinct values, empty ones, the most common values with their '
   + 'counts, min and max); its rows are only a sample. When the columns are not enough, data.gouv.fr’s tabular API '
   + 'answers over the whole file: https://tabular-api.data.gouv.fr/api/resources/<the dataset’s file.id>/data/ with '
-  + '?<column>__groupby&<column>__count (or __sum, __avg) to group, ?<column>__exact=<value> to filter, and page_size=50 '
+  + '?<column>__groupby&<column>__count (or __sum, __avg) to group, &<other column>__exact=<value> or __contains=<part of it> '
+  + 'to filter at the same time, and page_size=50. Rows come one page at a time (meta.total says how many match), so never '
+  + 'count the rows of a page: ask for the groups and their count '
   + '(column names exactly as in the columns, URL-encoded: a space is %20, never an underscore — for example '
   + '?Discipline%20dominante__exact=Musique). Compute with code; answer in the language of the question, '
   + 'with the numbers your steps found, and say whether they cover the whole file or the sample.';

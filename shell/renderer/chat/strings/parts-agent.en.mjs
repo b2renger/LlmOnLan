@@ -37,6 +37,7 @@ registerStrings('parts', {
   agentReturnedNothing: 'the code returned nothing (null): console.log shows nothing here — end the code with return <the value>',
   agentHostRefused: 'not an allowed host; you may only fetch from: {hosts}',
   agentLayaFrom: 'step {from} has no list of texts to classify: point "from" at a step whose result is a list',
+  agentEmptyAnswer: 'you chose answer and left the "answer" field empty. Write the whole answer for the person in "answer", with the numbers your steps found.',
   agentNotATool: '"{tool}" is not one of the tools you can use now',
   agentSystem: 'You are an agent inside the LlmOnLan Computer. You work in short steps. At each step you choose ONE tool and fill in only the fields it uses (leave the others empty: "" or [] or 0). Numbers must come from tool results — compute them with run_code, never guess or estimate them. Answer with the JSON object only.',
   agentToolCode: 'run JavaScript in a sandbox with no network. `inputs["<name>"]` is each input listed above; `results[i]` (also `inputs.results[i]`) is the result of step i+1. Put the code in "code"; it must `return` a value (a number, text, a list or an object) — that is the step\'s result; console.log shows nothing. JavaScript only.',

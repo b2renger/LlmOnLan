@@ -1,0 +1,108 @@
+// A graph published as a tool (COMPUTER_BACKEND_PLAN step 2): the names, what may be published, and a call that runs a copy
+// through the real runner and the real boxes, with a stand-in farm. The panel and the armed outputs are in the harness.
+import assert from 'node:assert/strict';
+import { blocked, canComeOut, canGoIn, copyFor, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
+import { createDoc, setSettings } from '../../../renderer/chat/graph/model.mjs';
+import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
+import { restoreProgram } from '../../../renderer/chat/graph/undo.mjs';
+import { fromJson, toJson } from '../../../renderer/chat/graph/serialize.mjs';
+import { createDocStore } from '../../../renderer/chat/computer/docstore.mjs';
+
+const specs = specMap();
+const part = (id, type, settings = {}, more = {}) => ({ id, type, x: 0, y: 0, w: 200, h: 100, settings, state: 'done', value: { kind: 'text', data: `old ${id}` }, error: null, stats: null, ...more });
+const wire = (id, from, to, port = 'in', label = '') => ({ id, from, to, port, label, back: false });
+/** idea → ask → a page; a second text (the tone) also feeds the ask; a note to self nothing reads. */
+const graph = (publish, more = {}) => ({
+  ...createDoc({ id: 'g1', now: () => 5 }), title: 'Légende ma photo',
+  parts: [part('idea', 'note', { text: 'a boat' }), part('tone', 'note', { text: 'kind' }), part('ask', 'ask', { instruction: 'Write.' }), part('page', 'preview', { mode: 'markdown' }), part('memo', 'note', { text: 'to do' })],
+  wires: [wire('w1', 'idea', 'ask', 'in', 'idea'), wire('w2', 'tone', 'ask', 'in', 'tone'), wire('w3', 'ask', 'page', 'content')],
+  settings: publish ? { publish } : {}, ...more,
+});
+const PUB = { on: true, name: 'Légende', what: 'Writes a caption.', inputs: [{ part: 'idea', name: 'Idée' }], outputs: [{ part: 'page', name: 'caption' }] };
+
+export default (test) => {
+  test('a name a program can use, and never twice the same', () => {
+    assert.equal(slug('Légende ma photo !'), 'legende_ma_photo');
+    assert.equal(slug('写真'), '');
+    assert.equal(slug('x'.repeat(80)).length, 40);
+    assert.deepEqual(unique(['Photo', 'photo', '', ''], 'text'), ['photo', 'photo_2', 'text', 'text_2']);
+    assert.deepEqual(unique(['a', 'a 2', 'a'], 'text'), ['a', 'a_2', 'a_3']);
+  });
+
+  test('what can go in and come out: a text nothing feeds, the ends first, never a note nobody reads', () => {
+    const g = graph(null);
+    assert.deepEqual(canGoIn(g).map((p) => p.id), ['idea', 'tone']);
+    assert.deepEqual(canComeOut(g, specs).map((p) => p.id), ['page', 'ask']);
+    const s = suggest(g, specs);
+    assert.deepEqual([s.on, s.name, s.inputs, s.outputs], [false, 'Légende ma photo', [{ part: 'idea', name: 'idea' }, { part: 'tone', name: 'tone' }], [{ part: 'page', name: 'answer' }]]);
+  });
+
+  test('the tool a chat sees: its name, its sentence, one text for each door', () => {
+    const t = toolOf(graph(PUB), specs);
+    assert.deepEqual(t.inputSchema, { type: 'object', properties: { idee: { type: 'string', description: 'Idée' } }, required: ['idee'] });
+    assert.match(t.description, /^Writes a caption\. .*Gives: caption/);
+    const [a, b] = namedTools([{ ...t, id: 'late', at: 9 }, { ...t, id: 'first', at: 1 }]);
+    assert.deepEqual([a.id, a.name, b.id, b.name], ['first', 'graph_legende', 'late', 'graph_legende_2'], 'the older graph keeps the plain name');
+    assert.equal(toolOf(graph({ ...PUB, on: false }), specs), null);
+    assert.equal(toolOf(graph(null), specs), null);
+  });
+
+  test('what can not be published: a box that waits for a person, a file nobody has run, nothing that comes out', () => {
+    for (const type of ['button', 'confirm', 'dialog', 'converse', 'receive', 'trigger']) {
+      const g = graph(PUB);
+      g.parts.push(part('w', type));
+      assert.deepEqual(blocked(g, specs), { why: 'waits', type });
+      assert.equal(toolOf(g, specs), null, type);
+    }
+    const file = graph(PUB);
+    file.settings = { ...file.settings, handed: true };
+    file.parts.push(part('f', 'fetch', { url: 'https://example.org/' }));
+    assert.equal(blocked(file, specs).why, 'handed');
+    assert.equal(blocked(graph({ ...PUB, outputs: [{ part: 'gone', name: 'x' }] }), specs).why, 'no-output', 'its box was deleted');
+  });
+
+  test('a box that no longer serves leaves the doors: a text that something feeds now is no input', () => {
+    const g = graph(PUB);
+    g.wires.push(wire('w9', 'tone', 'idea'));
+    assert.deepEqual(publishOf(g, specs).inputs, []);
+  });
+
+  test('the copy: the chat\'s text in its box, no old answer, and the person\'s graph as it was', () => {
+    const g = graph(PUB);
+    const before = JSON.stringify(g);
+    const { doc, missing } = copyFor(g, specs, { idee: 'a cat' });
+    assert.deepEqual(missing, []);
+    assert.deepEqual(doc.parts.map((p) => [p.id, p.value, p.state]).slice(0, 2), [['run:idea', null, 'idle'], ['run:tone', null, 'idle']]);
+    assert.deepEqual([doc.parts[0].settings.text, doc.parts[1].settings.text], ['a cat', 'kind']);
+    assert.deepEqual([doc.wires[0].from, doc.wires[0].to, doc.wires[0].label], ['run:idea', 'run:ask', 'idea']);
+    assert.equal(doc.settings.publish, undefined);
+    assert.equal(JSON.stringify(g), before);
+    assert.deepEqual(copyFor(g, specs, {}).missing, ['idee']);
+    assert.deepEqual(copyFor(g, specs, { idee: '  ' }).missing, ['idee']);
+  });
+
+  test('what comes out: a page gives the text it was given to show, and an empty box is named', () => {
+    const g = graph({ ...PUB, outputs: [{ part: 'page', name: 'caption' }, { part: 'ask', name: 'raw' }] });
+    const { doc } = copyFor(g, specs, { idee: 'a cat' });
+    const done = { ...doc, parts: doc.parts.map((p) => (p.id === 'run:ask' ? { ...p, state: 'done', value: { kind: 'text', data: 'A cat asleep.' } } : p.id === 'run:page' ? { ...p, state: 'done' } : p)) };
+    assert.deepEqual(resultOf(g, done, specs), { values: { caption: 'A cat asleep.', raw: 'A cat asleep.' }, missing: [] });
+    assert.deepEqual(resultOf(g, doc, specs), { values: {}, missing: ['caption', 'raw'] });
+  });
+
+  test('only a person publishes: a copy, a file and an undo change nothing of it', async () => {
+    const g = graph(PUB);
+    assert.equal(toJson(g, { specs }).settings.publish, undefined, 'a file does not carry it');
+    let n = 0;
+    const forged = fromJson({ ...toJson(g, { specs }), settings: { publish: PUB } }, { specs, newId: () => `n${n += 1}` });
+    assert.equal(forged.doc.settings.publish, undefined, 'and a file that claims it is not believed');
+
+    const rows = new Map([['g1', { ...g, threadId: null }]]);
+    const store = createDocStore({ app: { repo: { getGraph: async (id) => rows.get(id), putGraph: async (d) => { rows.set(d.id, d); }, listGraphs: async () => [...rows.values()] }, newId: () => 'copy', now: () => 7 }, specs });
+    const id = await store.duplicate('g1');
+    assert.deepEqual([rows.get(id).settings.publish.on, rows.get(id).settings.publish.name], [false, 'Légende']);
+    assert.equal(rows.get('g1').settings.publish.on, true, 'the first one stays published');
+
+    const old = graph(null);
+    assert.equal(restoreProgram(setSettings(g, 'idea', { text: 'later' }, { specs }), old).settings.publish.on, true, 'undoing an edit from before it was published');
+  });
+};

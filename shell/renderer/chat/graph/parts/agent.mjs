@@ -398,10 +398,16 @@ export const agentPart = /** @type {any} */ ({
       if (!res || !res.ok) { say(id, null); throw failFromAsk(res, { model: modelFor(input.app, s).alias, maxTokens }); }
       const v = res.value && typeof res.value === 'object' ? res.value : {};
       const step = { tool: String(v.tool || ''), why: String(v.why || ''), code: v.code, url: v.url, question: v.question, options: v.options, from: v.from, answer: v.answer };
-      if (step.tool === 'answer' || (k === max && typeof v.answer === 'string' && v.answer.trim())) {
+      const said = typeof v.answer === 'string' ? v.answer.trim() : '';
+      if (said && (step.tool === 'answer' || k === max)) {
         steps.push({ tool: 'answer', why: step.why });
         say(id, t('parts.agentDone', { n: steps.length }));
-        return valueOf('text', reportOf(String(v.answer || ''), steps.slice(0, -1)));
+        return valueOf('text', reportOf(said, steps.slice(0, -1)));
+      }
+      // `answer` chosen with nothing in it (Qwen4, 2 runs of 3, 2026-12-29): the box used to end there, on its steps alone.
+      if (step.tool === 'answer') {
+        steps.push({ tool: 'answer', why: step.why, result: { ok: false, error: t('parts.agentEmptyAnswer') } });
+        continue;
       }
       if (!now.includes(step.tool)) {
         steps.push({ ...step, result: { ok: false, error: t('parts.agentNotATool', { tool: step.tool }) } });

@@ -27,7 +27,7 @@ import { checkPage } from './pageCheck';
 import { captureSelf } from './capture';
 import { send as sendOutput, arm as armOutputs, isArmed as outputsArmed, panic as panicOutputs, SendRequest } from './outputs';
 import { configureSerial, registerSerialIpc, grantRequest } from './serial';
-import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COMFYQ_MCP_PATH } from './mcp';
+import { startMcpServer, pageCaller, publishedTools, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COMFYQ_MCP_PATH } from './mcp';
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
@@ -1477,6 +1477,9 @@ app.whenReady().then(async () => {
         if (loadSettings().mcpToken !== token) updateSettings({ mcpToken: token });
         const caller = pageCaller((msg) => { if (win && !win.isDestroyed()) win.webContents.send('lol:mcp:call', msg); else throw new Error('no window'); });
         ipcMain.handle('lol:mcp:answer', (_e, id: unknown, out: unknown) => caller.answered(String(id), out as { text: string; isError?: boolean }));
+        // The graphs a person published in the Computer (COMPUTER_BACKEND_PLAN step 2) join the list; the page runs them.
+        let published: ReturnType<typeof publishedTools> = [];
+        ipcMain.on('lol:mcp:published', (_e, list: unknown) => { published = publishedTools(list); });
         // OWUI learns the address (and the bearer) only once THIS process holds the port (critic N6): a
         // loopback listen settles in milliseconds, long before the first sidecar spawn.
         // Home Assistant's tools join the list while a home is linked, and are answered HERE, in main — they need no
@@ -1518,7 +1521,7 @@ app.whenReady().then(async () => {
             secret: token, base: `http://127.0.0.1:${MCP_PORT}`,
         });
         const srv = await startMcpServer({
-            token, version: app.getVersion(), ...withComfyq(withHome(home, () => MCP_TOOLS, caller.call)),
+            token, version: app.getVersion(), ...withComfyq(withHome(home, () => [...MCP_TOOLS, ...published], caller.call)),
             webSearch: (query, count) => searchAndRead(query, count, { searxngUrl: currentSearxng }),
             comfyq,
             apps: appsDoor,

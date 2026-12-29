@@ -1,7 +1,7 @@
 # COMPUTER_BACKEND_PLAN: the Computer behind a small AI app, with a page made by LOL Vibe in front
 
 **Status: steps 1 to 3 approved by the owner, 2026-12-29 (20:22), with step 2's sentence for privacy.md; steps 4 to 7 wait.
-Step 1 is built (2026-12-29, `8b4a16d0`), not released.** The owner's words (18:29): *"I would like the
+Steps 1 and 2 are built (2026-12-29, step 1 `8b4a16d0`), not released.** The owner's words (18:29): *"I would like the
 computer to also have and mcp and it should be accessible through owui. The computer should be able to programm agentic
 workflows and be the backend of a local ml app, while lol vibe (still being a general purpose coding tool for web, xr,
 micro controllers) should help us write frontends that connects to it and write custom nodes. This should all be agent
@@ -52,6 +52,10 @@ A published graph has a name, what goes in, and what comes out. From that alone 
 - (b) **In a second, hidden window of the Computer (recommended, step 4):** the same code, so the same boxes. LOL Vibe's page
   check already works that way (`pageCheck.ts`).
 - (c) A new engine outside the window: every box written a second time. No.
+- **Built in step 2: neither (a) nor (b), but a copy in the same window** (`computer/published.mjs`). (a) as written would have
+  opened the published graph in place of the one on screen, stopped a conversation going on there, and written the chat's text over
+  the person's. A copy with its own runner touches none of that, and works with the Computer hidden. One run at a time stays the rule;
+  step 4's hidden window is for several at once, and for a page.
 - In all cases it stops when LlmOnLan closes: *close means close* stays.
 
 **Your own boxes**
@@ -68,6 +72,8 @@ A published graph has a name, what goes in, and what comes out. From that alone 
    chat's Computer tool. *Done when:* three of the Computer's templates are published and called from Open WebUI, with a
    text in and a text out. **A photo attached to a chat can't reach a graph** (Open WebUI never gives a tool those files): a
    picture comes in through the file window of [the apps' plan](APPS_DOOR_PLAN.md), or from a page (step 3), which sends it itself. What only a person may choose stays a person's: devices, addresses, hosts.
+   **Built** ([computer.md](../context/computer.md)): *Creative coding*, *Research → problematic* and *Ask a dataset*, published from the
+   panel and called by Qwen4 from Open WebUI, asked in French without naming a tool ([DEVLOG](../DEVLOG.md), 2026-12-29).
 3. **A page in front.** The Preview serves `/lol-computer.mjs`: `const out = await run('caption my photo', { photo })`, with
    the steps as they happen and a Stop. A LOL Vibe skill teaches the agent to write such pages. The first time a page
    wants a graph, **a person is asked**. *You see:* a page of your own with a *Take a picture* button and its caption.

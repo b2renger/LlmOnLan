@@ -139,6 +139,12 @@ function incoming(doc, id) {
     .join(',');
 }
 
+/** @param {any} then @param {any} now the settings of the document, `publish` as it is now */
+function keepPublish(then, now) {
+  const { publish: _then, ...rest } = then || {};
+  return now && now.publish ? { ...rest, publish: now.publish } : rest;
+}
+
 /**
  * Undo/Redo without rewinding what a run produced (critic R1, B1). PURE.
  *
@@ -188,6 +194,8 @@ export function restoreProgram(current, snapshot, o = {}) {
     parts,
     title: keepFile ? snapshot.title : current.title,
     view: keepFile ? snapshot.view : current.view,
+    // Publishing is no edit of the program (graph/publish.mjs): undoing a move never takes a tool out of a chat.
+    settings: keepFile ? snapshot.settings : keepPublish(snapshot.settings, current.settings),
     // An undo is a new revision of the program, never an old one handed back: anything keyed on
     // `rev` (a cache, a stale check) must not mistake the restored graph for the one it last saw.
     rev: Math.max(Number(current.rev) || 1, Number(snapshot.rev) || 1) + 1,

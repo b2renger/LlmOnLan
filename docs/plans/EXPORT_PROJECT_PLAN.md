@@ -29,7 +29,8 @@ project to reproduce outside the environment it is a factory of apps."* The last
 ```
 
 It is yours: LlmOnLan's code is under the MIT licence, so you can publish it, sell it, put it in an exhibition. The licences of the
-libraries inside (p5, three.js…) go with it, in a file.
+libraries inside go with it, in a file: MIT for three.js and Matter, ISC for D3, and LGPL-2.1 for p5, which asks a little more
+(its licence and a way to replace p5 by another version: a separate file, as it is now).
 
 ## Where is the AI, once outside?
 

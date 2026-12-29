@@ -20,8 +20,8 @@ The Computer's ***Converse*** box already listens, thinks, speaks, in French, an
 | Can use tools | no | yes |
 
 **The surprise in our own notes:** in October we timed Open WebUI's voice call on the farm. Out of 2.4 s, **1.6 s was only
-silence**: the program waiting to be sure that you had finished. Hearing, thinking and speaking took 0.8 s together. So the
-first thing to improve isn't a model. It is *knowing when someone has finished their sentence*.
+silence**: the program waiting to be sure that you had finished. Hearing, thinking and speaking took 0.8 s together,
+with a small model (1.5 billion parameters, not Qwen4, which needs longer). So the first thing to improve isn't a model. It is *knowing when someone has finished their sentence*.
 
 ## Three ways
 

@@ -1,0 +1,57 @@
+/* computer-publish.css — the Publish button in the run bar and its panel in the drawer (computer/published.mjs,
+   COMPUTER_BACKEND_PLAN step 2). ComfyQ tokens only (chat-lint rule 3). */
+
+#lolcomputer .comp-pub-open {
+  appearance: none;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--comp-line);
+  border-radius: var(--comp-r-btn);
+  background: var(--comp-panel-2);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: auto;
+}
+#lolcomputer .comp-pub-open:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, var(--comp-panel-2)); }
+#lolcomputer .comp-pub-open.is-on { color: var(--text); border-color: var(--accent); }
+#lolcomputer .comp-pub-open + .comp-run-help { margin-left: 0; }
+
+#lolcomputer .comp-pub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 12px 12px;
+  font-size: 13px;
+  color: var(--text);
+}
+#lolcomputer .comp-pub.hidden { display: none; }
+#lolcomputer .comp-pub-title { margin: 0; font-size: 13px; font-weight: 600; }
+#lolcomputer .comp-pub-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+#lolcomputer .comp-pub-switch { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+#lolcomputer .comp-pub-why { margin: 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--amber) 14%, var(--surface)); }
+#lolcomputer .comp-pub-ok { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+#lolcomputer .comp-pub-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+#lolcomputer .comp-pub-field input,
+#lolcomputer .comp-pub-field textarea,
+#lolcomputer .comp-pub-name {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+#lolcomputer .comp-pub-doors { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#lolcomputer .comp-pub-doors legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
+#lolcomputer .comp-pub-row { display: flex; align-items: center; gap: 8px; }
+#lolcomputer .comp-pub-box { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#lolcomputer .comp-pub-box span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lolcomputer .comp-pub-name { flex: 0 0 130px; width: 130px; }
+#lolcomputer .comp-pub-name[hidden] { display: none; }

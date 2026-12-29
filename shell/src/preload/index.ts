@@ -163,6 +163,7 @@ expose('lol', {
     mcp: {
         onCall: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:mcp:call', (_e, msg) => fn(msg)); },
         answer: (id: string, out: unknown) => ipcRenderer.invoke('lol:mcp:answer', id, out),
+        published: (list: unknown) => ipcRenderer.send('lol:mcp:published', list),
     },
     // Home Assistant (src/main/homeAssistant.ts): link, check, allow commands (main asks in a native dialog). The token
     // goes in and never comes back.

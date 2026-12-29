@@ -241,6 +241,21 @@ export function pageCaller(sendToPage: (msg: { id: string; name: string; args: R
     };
 }
 
+/** PURE: the graphs a person published, as tools (the page's list, renderer/chat/graph/publish.mjs `namedTools`): only what a
+ * tool needs, each of a bounded size, since the list goes to the model with each message. */
+export function publishedTools(list: unknown): McpTool[] {
+    const out: McpTool[] = [];
+    for (const x of Array.isArray(list) ? list as Array<Record<string, any> | null> : []) {
+        if (!x || !/^graph_[a-z0-9_]{1,48}$/.test(String(x.name)) || out.some((t) => t.name === x.name) || out.length >= 24) continue;
+        const props: Record<string, object> = {};
+        for (const [k, v] of Object.entries(x.inputSchema?.properties || {}).slice(0, 12)) {
+            if (/^[a-z0-9_]{1,48}$/.test(k)) props[k] = { type: 'string', description: String((v as { description?: unknown })?.description || '').slice(0, 80) };
+        }
+        out.push({ name: x.name, description: String(x.description || '').slice(0, 900), inputSchema: { type: 'object', properties: props, ...(Object.keys(props).length ? { required: Object.keys(props) } : {}) } });
+    }
+    return out;
+}
+
 /** The tools, described for a model (P4's lesson: clear, non-overlapping names and descriptions). */
 export const TOOLS: McpTool[] = [
     { name: 'list_graphs', description: 'List the graphs in the Computer\'s library: id, title and number of boxes.', inputSchema: { type: 'object', properties: {} } },

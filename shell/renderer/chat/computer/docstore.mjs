@@ -189,6 +189,8 @@ export function createDocStore(o) {
     // a never-run duplicate said "last run just now". The values stay: they are what it shows.
     copy.parts = copy.parts.map((/** @type {any} */ p) => ({ ...p, stats: null }));
     copy.id = app.newId();
+    // A person publishes a graph, one at a time: a copy is not published (graph/publish.mjs), and keeps its names.
+    if (copy.settings.publish) copy.settings.publish = { ...copy.settings.publish, on: false };
     copy.threadId = null;
     copy.title = String((opts && opts.title) || row.title || '');
     copy.createdAt = stamp;

@@ -457,6 +457,13 @@ export function createHost(app, els) {
       canvas.announce(t('computer.runOutcomeAlready'));
       return { ran: 0, busy: true, merged: 0 };
     }
+    // One run at a time on this computer: a chat is running a published graph (computer/published.mjs), which says so
+    // above the canvas, with its Stop.
+    if (app && app.published && app.published.running()) {
+      clearPresses();
+      canvas.announce(t('computer.runOutcomeAlready'));
+      return { ran: 0, busy: true, merged: 0 };
+    }
     // Only a marked graph waits: every other run stays synchronous up to runner.run, or a ▶ in the same tick stops merging.
     if (handed(session.doc()) && !(await handedOk())) { clearPresses(); canvas.announce(t('computer.handedNo')); return null; }
     canvas.setCapped(null);          // a new run starts with no banner, whatever the last one said
