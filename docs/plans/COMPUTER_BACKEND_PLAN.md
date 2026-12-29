@@ -1,7 +1,7 @@
 # COMPUTER_BACKEND_PLAN: the Computer behind a small AI app, with a page made by LOL Vibe in front
 
 **Status: steps 1 to 3 approved by the owner, 2026-12-29 (20:22), with step 2's sentence for privacy.md; steps 4 to 7 wait.
-Nothing is built.** The owner's words (18:29): *"I would like the
+Step 1 is built (2026-12-29, `8b4a16d0`), not released.** The owner's words (18:29): *"I would like the
 computer to also have and mcp and it should be accessible through owui. The computer should be able to programm agentic
 workflows and be the backend of a local ml app, while lol vibe (still being a general purpose coding tool for web, xr,
 micro controllers) should help us write frontends that connects to it and write custom nodes. This should all be agent

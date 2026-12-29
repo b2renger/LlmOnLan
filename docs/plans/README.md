@@ -56,7 +56,8 @@ processed in a cloud; the code follows the ponytail ladder.
 - [COMFYQ_FOLLOW_PLAN.md](COMFYQ_FOLLOW_PLAN.md) — **LOL Vibe's Generate: a job still followed after the app restarts**
   (review 2026-12-24 L4). **Approved 2026-12-29 18:29, built the same day** (`40c56651`); not released.
 - [NEXT_CHAPTER_OVERVIEW.md](NEXT_CHAPTER_OVERVIEW.md) — **the map of the seven plans of 2026-12-29** (apps as tools, the
-  Computer as a backend, vision and sound, LOL Motion, helper models, Pi, Gemini Live). Proposed; section 4.
+  Computer as a backend, vision and sound, LOL Motion, helper models, Pi, Gemini Live). The first steps of four are
+  approved (2026-12-29 20:22): section 1, first item. The rest: section 4.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
   **approved by the owner, 2026-12-21** (it changes a line of Open WebUI's contract, in the same commit).
@@ -71,6 +72,12 @@ file stays the whole list.
 ---
 
 ## 1. Now
+
+**The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
+   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) step 1, the door with PhotoCraft (step 0 measured and passed the same evening). **M**. Client.
+   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 2 and 3 (step 1 built the same evening). **M**, **M**. Client.
+   3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films. **M**.
+   4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models. **S**. Scratch only.
 
 00000000. **On `main` since 2026-12-29, for the Farm app after farm-v0.0.71:** the five held patches of nights n° 47 to 49
    (`6284877a`: `lol init`'s hint, and tests for eighteen behaviours none guarded) and the gate's own connection for each
@@ -1119,15 +1126,16 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **The seven plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)), each *proposed*, in the order recommended.
-  No code before the owner's yes to each:
+- **The seven plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)): what is not approved yet of each, in the order
+  recommended. No code before the owner's yes:
   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md): the ArtCraft suite, SketchUp, Rhino, physika, and a chat that suggests its tools.
-     Its step 0 is a measurement. A sentence for privacy.md.
+     Steps 2 to 6 (the rest of the suite, then SketchUp, Rhino, physika).
   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md): a graph published as a tool, a page's backend, and boxes of one's own.
-  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): the skill and three test films first (the owner's order, 19:46), then the window.
+     Steps 4 to 7.
+  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, after the three test films.
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
      followed in space, as an experiment. A sentence for privacy.md.
-  5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): small models with one job each. Two downloads to approve.
+  5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4).
   6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night or two with the farm closed.
   7. [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md): breaks *Local only*; exact words to approve, or not.
 - **The Farm app's Ollama and Python downloads are unpacked with no checksum** (found 2026-12-25, night n° 46, beside

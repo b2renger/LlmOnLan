@@ -1,0 +1,15 @@
+[
+ {"id":"photocraft","name":"PhotoCraft","on":true,"what":"retouch and assemble photos: crop, correct colours, cut out, add text, book covers (PNG, JPEG, PSD)"},
+ {"id":"vectorcraft","name":"VectorCraft","on":true,"what":"draw shapes that stay sharp at any size: logos, icons, illustrations, plans to laser cut (SVG, PDF)"},
+ {"id":"designcraft","name":"DesignCraft","on":false,"what":"lay out printed pages: leaflets, posters, booklets, magazines (PDF)"},
+ {"id":"figcraft","name":"FigCraft","on":false,"what":"design the screens of an app or a website, and their components"},
+ {"id":"effectcraft","name":"EffectCraft","on":true,"what":"animated titles, motion graphics and effects on video (MP4)"},
+ {"id":"filmcraft","name":"FilmCraft","on":false,"what":"edit a film from video, pictures and sound: cuts, transitions, sound mix"},
+ {"id":"anicraft","name":"AniCraft","on":true,"what":"2D character and cartoon animation, drawn frame by frame or by keys (GIF, MP4)"},
+ {"id":"cadcraft","name":"CADCraft","on":false,"what":"technical drawings to scale: plans, sections, dimensions (DXF, PDF)"},
+ {"id":"blender","name":"Blender","on":true,"what":"3D models, materials, light, renders and 3D animation"},
+ {"id":"twinmotion","name":"Twinmotion","on":false,"what":"show an architecture model in its surroundings: vegetation, weather, light, walk-through images"},
+ {"id":"unreal","name":"Unreal Engine","on":false,"what":"real-time 3D worlds: games, virtual visits, virtual reality"},
+ {"id":"comfyq","name":"ComfyQ","on":true,"what":"make a new picture, video or sound from a description, or change a picture with a description"},
+ {"id":"computer","name":"The Computer","on":true,"what":"LlmOnLan's node graph: a chain that runs again and again, with sensors, boards, lamps, the camera and the model"}
+]

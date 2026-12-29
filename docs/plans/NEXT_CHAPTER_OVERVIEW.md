@@ -1,7 +1,8 @@
 # The next chapter: one set of tools, four windows
 
-**Status: proposed, 2026-12-29.** Seven plans came out of your message of 18:29 and your answers of 19:46. This page is the
-map. **No code before your yes, plan by plan.** To follow along: each plan is cut into steps; each step says what you will
+**Status, 2026-12-29:** you approved the first steps of plans 1, 2, 4 and 5 at 20:22 (each plan's first line says which); the
+rest waits. The plans came out of your message of 18:29 and your answers of 19:46. This page is the map. **No code
+before your yes, plan by plan.** To follow along: each plan is cut into steps; each step says what you will
 see, what I need from you, and when it is *done*. You can stop after any step.
 
 ## The idea

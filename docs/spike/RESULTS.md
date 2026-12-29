@@ -3351,3 +3351,54 @@ INT8 K/V. Two warm-up runs a round, then 1, 16 and five times 32 people. The arc
 - **One request of 32 was answered 502 by our own gate** during v0.12.0's round: a fault of the farm's, not Basalt's,
   found by it and fixed the same evening (DEVLOG 2026-12-29).
 - Files: `results/pro6000-farm071-basalt01{0,2}0-qwen4mxfp8-524k-48seats-{a1,b,a2}-class-*-20261229.json`.
+
+# One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
+
+**Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
+time per side. The door is a stand-in with four tools (*list, find, describe, run*), not the client's.
+
+**Size.** The door adds 2,939 characters to each message (its rules and list 1,959, its tools 980). PhotoCraft's own list
+is 23,680.
+
+**Four jobs, nine runs each on each side,** the two sides of a pair at the same time, so that they share the card alike:
+
+| Job | Direct, total | Through the door | Difference | Refused calls |
+|---|---|---|---|---|
+| a book cover (PhotoCraft) | 315 s | 276 s | -12 % | 7, 13 |
+| a logo (VectorCraft) | 302 | 391 | +29 % | 17, 10 |
+| a leaflet (DesignCraft) | 426 | 449 | +5 % | 23, 37 |
+| an animated title (EffectCraft) | 149 | 214 | **+44 %** | 8, 58 |
+| **all 36** | **1,192** | **1,330** | **+12 %** (the limit set was +25 %) | 55, 118 |
+
+- Tokens written: 172,000 against 215,000 (+25 %).
+- In rounds 1 and 2 my own limit of 40 steps stopped nine jobs of 48 (3 direct, 6 door). With 120 steps, round 3, all 24 ended.
+- **Looked at:** the 18 still pictures of round 3, all done and alike on both sides. The six videos: their size only.
+- The extra refusals come from three levels that get mixed: the door's tools, the app's, and the commands inside one of
+  the app's tools. Two hints in the door's answers name the right call; they are kept.
+
+**Sixty requests** (36 that want an app, 24 plain questions, French and English), the first answer only:
+
+| | Right app offered | An app named in a plain question | An extra or wrong app named | Median time |
+|---|---|---|---|---|
+| the list in the instructions, three runs | 36, 36, 35 of 36 | 0, 1, 1 of 24 | 2, 1, 2 of 36 | 1.6 to 1.7 s |
+| the door without its list, one run | 34 | 0 | not counted | 2.3 |
+| no door, one run | 3 | 0 | not counted | 7.4 |
+
+- Counted strictly, 7 answers of 180 name an app they should not (4 %; the limit was fewer than 1 in 20). The third run
+  alone is 3 of 60, exactly at the limit.
+- The two plain questions were about colour in print and the rule of thirds. Two errors of run 3 opened the tools of *the
+  Computer*, whose id, `computer`, reads as *this computer*: the real door gives it another id.
+
+**A side effect: with any tool in the request, Qwen4 thinks and writes less.** 24 plain questions, medians:
+
+| In the request | Tokens written | Thinking, characters | Time |
+|---|---|---|---|
+| nothing | 1,039 and 1,128 | 1,891 and 2,587 | 6.0 and 6.3 s |
+| the door's words, no tool | 682 | 683 | 4.0 |
+| the door's tools, no words | 450 | 715 | 2.5 |
+| both | 447 | 190 | 2.8 |
+
+- Does it cost right answers? 48 computed puzzles, two series: 95 of 96 without the door, 93 of 96 with it. No clear loss.
+- **Open WebUI already puts tools of its own in a plain chat** (read in 0.14.3, `utils/middleware.py`), so the fair
+  comparison there is *tools only* against *both*: nearly the same. To confirm on a real request.
+- Files: the bench is `runs/apps_door/` (its door, the sixty requests, the four jobs, the puzzles).

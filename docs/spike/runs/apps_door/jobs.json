@@ -1,0 +1,54 @@
+{
+ "photo": {
+  "steps": 40,
+  "ask": "Open boat.png in PhotoCraft. Make a book cover from it: crop it to a portrait 2:3 format that keeps the boat, put the title DAWN in large white letters in the upper third, and the author's name 'M. Rivière' small at the bottom. Look at the result, fix what is wrong, and save it as cover.png and as cover.psd.",
+  "server": [
+   "C:/Program Files/ArtCraft/PhotoCraft/photocraft-cli.exe",
+   "mcp",
+   "--headless",
+   "--automation-read-root",
+   "<folder>",
+   "--automation-write-root",
+   "<folder>"
+  ]
+ },
+ "vector": {
+  "steps": 40,
+  "ask": "In VectorCraft, draw a logo for a school workshop called 'Atelier Num': a simple geometric mark made of three overlapping circles in blue, orange and green, half transparent, with the name set below it, centred. Look at the result, fix what is wrong, and export it as logo.svg and logo.png.",
+  "server": [
+   "C:/Program Files/ArtCraft/VectorCraft/vectorcraft-cli.exe",
+   "mcp",
+   "--headless",
+   "--automation-read-root",
+   "<folder>",
+   "--automation-write-root",
+   "<folder>"
+  ]
+ },
+ "design": {
+  "steps": 40,
+  "ask": "In DesignCraft, lay out one A5 portrait page for an exhibition leaflet: the picture boat.png across the top half, full width, then the title 'Sur l'eau', a paragraph of about 60 words in French about the show, and at the bottom the dates '12 – 30 janvier 2027'. Use two fonts at most and keep even margins. Look at the page, fix what is wrong, and export it as leaflet.pdf and leaflet.png.",
+  "server": [
+   "C:/Program Files/ArtCraft/DesignCraft/designcraft-cli.exe",
+   "mcp",
+   "--headless",
+   "--automation-read-root",
+   "<folder>",
+   "--automation-write-root",
+   "<folder>"
+  ]
+ },
+ "effect": {
+  "steps": 40,
+  "ask": "In EffectCraft, make a 4 second title animation, 1920 by 1080 at 25 images a second: a dark blue background, the word LUMIERE in white that fades in and slides up during the first second, stays, then fades out during the last half second. Look at a frame at 2 seconds to check it, then render it to title.mp4.",
+  "server": [
+   "C:/Program Files/ArtCraft/EffectCraft/effectcraft-cli.exe",
+   "mcp",
+   "--headless",
+   "--automation-read-root",
+   "<folder>",
+   "--automation-write-root",
+   "<folder>"
+  ]
+ }
+}

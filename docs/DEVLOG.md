@@ -9,6 +9,21 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (20:22-21:06), by day: **the Computer's tools can take back what they built; one door for the creative apps, measured**
+
+The owner's answers of 20:22 open the first steps (DECISIONS).
+
+- **COMPUTER_BACKEND_PLAN step 1, built** (`8b4a16d0`): the Computer's MCP server gains `remove_box`, `remove_arrow` and
+  `rename_graph`, and each arrow of `read_graph` its id (12 tools). The page's own functions, so Undo works. `npm run
+  test:chat` exit 0; harness `--phase k19` 4 passed; once for real with Qwen4 on the Computer's page: a graph of four boxes
+  built, corrected on request, and an arrow removed and put back, no call refused. Not through Open WebUI.
+- **APPS_DOOR_PLAN step 0, measured** ([RESULTS](spike/RESULTS.md), the bench in `spike/runs/apps_door/`): the door costs 12 %
+  more time over 36 jobs a side, and suggests the right app 107 times in 108. Both limits hold. Step 1 starts.
+- **Read in Open WebUI 0.14.3, for step 1:** a tool server's `headers` take `{{CHAT_ID}}` (`utils/headers.py`), so a tool can
+  know which chat calls it, by env alone; a tool call waits 300 s at most; the connection is made again at every message.
+- **Tried on PhotoCraft 0.25.0's server:** ready in 35 ms; every path outside its folder refused; it writes over a file of
+  the same name without a word; and `agent_folders` answers with the whole path, the Windows user's name in it.
+
 ## 2026-12-29 (to 20:03), by day: **seven plans for the owner's next directions** (docs only, no code)
 
 The owner's message of 18:29 and answers of 19:46, turned into [an overview](plans/NEXT_CHAPTER_OVERVIEW.md) and seven

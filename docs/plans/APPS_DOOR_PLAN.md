@@ -1,7 +1,7 @@
 # APPS_DOOR_PLAN: the ArtCraft suite, SketchUp and Rhino as tools, and a chat that knows them
 
 **Status: steps 0 and 1 approved by the owner, 2026-12-29 (20:22), with the sentence for privacy.md and the door selected in new
-chats; steps 2 to 6 wait for step 0's numbers and the owner's word. Nothing is built.** The owner's asks: *"I want one for
+chats. Step 0 is done and passes (the same evening, below); steps 2 to 6 wait for the owner's word.** The owner's asks: *"I want one for
 sketchup, one for rhino, one for the ArtCraft suite. They should all work the same way we established for unreal, twin
 motion, blender and comfyq"* (18:29), and *"the chat needs to be aware of all the available tools and should be able to
 suggest those to the user when it is pertinent"* (19:46). Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the evidence
@@ -89,6 +89,10 @@ person's computer; only the model is shared.
      suggestions**, and the time added. With the list in the instructions (B), and with the list missing.
    - *Done when:* a table says whether B costs less than a quarter more time, and suggests wrongly in fewer than 1
      request out of 20. If not, the plan comes back to you with option A.
+   **Done 2026-12-29, and it passes** ([RESULTS](../spike/RESULTS.md) ▸ *One door in front of the creative apps*): the door costs **12 % more time**
+   over 36 jobs a side (limit 25 %), with the same finished work. It offers the right app in 107 requests of 108, and
+   names an app wrongly in 7 answers of 180 (limit 1 in 20). Two things for step 2: EffectCraft alone is 44 % slower
+   through the door, and VectorCraft 29 %.
 1. **The door, with one app: PhotoCraft.** Its switch, *Test connection*, a folder in the person's data, its pictures
    kept and shown in the answer as ComfyQ's are, and *ask for a file*. *You see:* a book cover made from a chat, with a
    photo you picked. *Done when:* that job runs on Open WebUI 0.14.3 for real, the file window's wait included, and a path
