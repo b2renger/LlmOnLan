@@ -1,7 +1,7 @@
 # LOL_MOTION_PLAN: films made from code, shot by shot, with Blender, the Craft apps and ComfyQ
 
-**Status: proposed, 2026-12-29. Nothing is built.** You settled the order (*"1, yes"*, 19:46): **the skill and three test
-films first, the window after.** Step 1 still waits for your word to start. The ask (18:29): *"I am thinking about building
+**Status: step 1 approved by the owner, 2026-12-29 (20:22), after the apps' measurement; steps 2 to 5 wait. Nothing is built.**
+The order (*"1, yes"*, 19:46): **the skill and three test films first, the window after.** The ask (18:29): *"I am thinking about building
 a lol motion tab to build videos from code aswell"*, and (19:29) *"a lol motion window that could orchestrate code and mcps
 with blender and artcraft apps"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the projects read are in
 [VIDEO_FROM_CODE](../research/VIDEO_FROM_CODE_2026-12-29.md).

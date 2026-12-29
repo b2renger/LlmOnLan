@@ -1,6 +1,6 @@
 # HELPER_MODELS_PLAN: small models beside the big one, each with one job
 
-**Status: proposed, 2026-12-29. Nothing is built or downloaded.** The owner's words (19:46), on Neutrino-2 and
+**Status: the test (steps 1 to 3) and both downloads approved by the owner, 2026-12-29 (20:22). Nothing is built.** The owner's words (19:46), on Neutrino-2 and
 Superintelligence-1: *"don't be so sure, superintelligence and neutrino could be specialized side models that could run as
 agents for specific tasks (for instance superintelligence could only run on computer or as a specialized agent in lol
 vibe)"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the models are read in

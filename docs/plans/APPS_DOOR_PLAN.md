@@ -1,6 +1,7 @@
 # APPS_DOOR_PLAN: the ArtCraft suite, SketchUp and Rhino as tools, and a chat that knows them
 
-**Status: proposed, 2026-12-29. Nothing is built; waits for the owner's yes.** The owner's asks: *"I want one for
+**Status: steps 0 and 1 approved by the owner, 2026-12-29 (20:22), with the sentence for privacy.md and the door selected in new
+chats; steps 2 to 6 wait for step 0's numbers and the owner's word. Nothing is built.** The owner's asks: *"I want one for
 sketchup, one for rhino, one for the ArtCraft suite. They should all work the same way we established for unreal, twin
 motion, blender and comfyq"* (18:29), and *"the chat needs to be aware of all the available tools and should be able to
 suggest those to the user when it is pertinent"* (19:46). Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the evidence

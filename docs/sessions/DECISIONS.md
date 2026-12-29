@@ -11,6 +11,26 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-29, the chat (20:22), by day; recorded 20:23.** The owner's answers to the five questions of 20:07 on
+  [the seven plans](../plans/NEXT_CHAPTER_OVERVIEW.md): *"yes to all, except 3 I want a way to teach, or autolabel with a
+  condidence , start with the apps and the computer"*. So:
+  - (1) **APPS_DOOR_PLAN steps 0 and 1, and COMPUTER_BACKEND_PLAN steps 1 to 3: approved, and first.**
+  - (2) **The chat may know which creative apps are installed, switched on or off:** yes, with the plan's sentence for
+    privacy.md, the door selected in new chats, and one switch to turn it off.
+  - (3) **Identification: not only numbers. A way to teach a model, or to label by itself with a confidence.** Things,
+    poses, sounds with names a person gives them. *Naming a known person by their face* was not said in so many words: it
+    stays out until the owner says it, because of the law noted in COMPUTER_SENSES_PLAN.
+  - (4) **LOL_MOTION_PLAN step 1 (the skill, its small library, three films): approved, after the apps' measurement.** No brief
+    given: the default holds, a 30 s presentation of LlmOnLan for the school's teachers.
+  - (5) **Neutrino-2 and Superintelligence-1: approved to download** into the scratch folder, tested offline.
+  - **Gemini Live:** *"ok but we need a local alternative do some research in parallel to update and come with a plan on
+    this"*. Read as: ok with the advice (not built), and a plan for a local live conversation instead. The wording that would
+    change *Local only* was not approved, so *Local only* stands.
+  - **The Computer's aim:** *"the global target of the lol computer would be to build backends process via mcp and chat and
+    then be able to run this piece of backend connected to a piece of frontend built with lol vibe. In the end we will need a
+    way to export a standalone portable project to reproduce outside the environment it is a factory of apps."*
+  - **Teaching belongs in the Computer:** *"we need to think of a way of teaching a model, and a way to run the taught models, I
+    think this belongs in lol computer."* A plan to write.
 - **2026-12-29, the chat (19:46), by day; recorded 19:56.** The owner's answers to the 19:30 opinions and questions.
   They settle directions, **not code**: each plan still waits for its own yes.
   - **Strata, as "LlmOnLan at home": recorded for later.** *"yes record that, it could replace ollama at some point"*.
