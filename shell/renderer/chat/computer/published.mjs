@@ -34,6 +34,8 @@ const WAIT_MS = 270 * 1000;
 const ALONE_MS = 5 * 60 * 1000;
 /** The longest a run lasts, its wait in the line included. */
 const RUN_MS = 20 * 60 * 1000;
+/** Said to every call a Stop ended. Without its second sentence a model takes the error for a hitch and calls again. */
+const STOPPED = 'The person stopped it. Do not call it again unless they ask.';
 const PANEL = 'publish';
 
 /** @param {any} app */
@@ -106,11 +108,12 @@ export function install(app) {
     if (host.runner.running()) return no('The Computer is running a graph for the person at the moment. Tell them, and try again when it has finished.');
     const { doc, missing } = copyFor(from, specs, args);
     if (missing.length) return no(`Give a text for: ${missing.join(', ')}.`);
-    if (mark !== stops) return no('The person stopped it.');
+    if (mark !== stops) return no(STOPPED);
     if (Date.now() >= until) return no('It waited too long for the runs before it. Try again.');
     const { report, ran, late } = await runCopy(doc, from, until, job);
     const out = resultOf(from, ran, specs);
     if (!out.missing.length) return { text: answerText(out.values) };
+    if (mark !== stops) return no(STOPPED);
     // What failed, in the boxes' own words; else what ended the run (Stop, the limit, a hidden window).
     const why = late ? 'It was not finished after 20 minutes, so it was stopped.' : (report.errors || []).map((/** @type {any} */ e) => e.message).join(' ') || outcomeText(report);
     const got = Object.keys(out.values).length ? `\n\nWhat did come out:\n${answerText(out.values)}` : '';
@@ -129,22 +132,29 @@ export function install(app) {
     jobs.set(key, job);
     return job;
   }
-  /** Wait for a run, as long as a chat does. @param {string} key @param {any} job @returns {Promise<{text: string, isError?: boolean}>} */
-  async function listen(key, job) {
+  /** Nobody wants this run any more. @param {string} key @param {any} job */
+  function drop(key, job) {
+    if (jobs.get(key) === job) jobs.delete(key);
+    job.dropped = true;
+    if (live && live.job === job) live.runner.stop();
+  }
+  /** Wait for a run, as long as a chat does. @param {string} key @param {any} job @param {AbortSignal} [gone] the chat hung up
+   * @returns {Promise<{text: string, isError?: boolean}>} */
+  async function listen(key, job, gone) {
     clearTimeout(job.alone);
     job.listeners += 1;
     const ms = Number((/** @type {any} */ (window).__lolChatTestFlags || {}).publishedWaitMs) || WAIT_MS;
     let timer = null;
-    const out = await Promise.race([job.end, new Promise((r) => { timer = setTimeout(() => r(null), ms); })]);
+    const out = await Promise.race([job.end, new Promise((r) => {
+      timer = setTimeout(() => r(null), ms);
+      if (gone) gone.addEventListener('abort', () => r(null), { once: true });
+    })]);
     clearTimeout(timer);
     job.listeners -= 1;
-    if (out) { jobs.delete(key); return out; }
+    if (out) { if (jobs.get(key) === job) jobs.delete(key); return out; }
     if (!job.listeners) {
-      job.alone = setTimeout(() => {
-        jobs.delete(key);
-        job.dropped = true;
-        if (live && live.job === job) live.runner.stop();
-      }, ALONE_MS);
+      if (gone && gone.aborted) drop(key, job);   // Stop in the chat: no one will ask again
+      else job.alone = setTimeout(() => drop(key, job), ALONE_MS);
     }
     return { text: `The graph is still running${live && live.job === job ? ` (${live.done()} boxes done so far)` : ', behind another one'}. Call this tool again now with exactly the same text: it does not start again, it gives the answer when it is ready.` };
   }
@@ -299,10 +309,10 @@ export function install(app) {
   app.published = {
     tools,
     has: (/** @type {string} */ name) => tools().some((x) => x.name === name),
-    call(/** @type {string} */ name, /** @type {any} */ args) {
+    call(/** @type {string} */ name, /** @type {any} */ args, /** @type {AbortSignal} */ gone) {
       const key = JSON.stringify([name, args]);
       const job = jobs.get(key) || start(key, name, args);
-      return listen(key, job);
+      return listen(key, job, gone);
     },
     /** Is a call running, or in the line? */
     running: () => waiting > 0,

@@ -143,6 +143,28 @@ export default (test) => {
     for (const bad of [null, undefined, {}, 'x', 3]) assert.deepEqual(MCP.publishedTools(bad), []);
   });
 
+  test('MCP over HTTP: a chat that hangs up before the answer (Stop in Open WebUI) is told to the page, once; an answered call is not', async () => {
+    const { withHome } = require(path.join(BUILD, 'homeAssistant.js'));
+    const { withComfyq } = require(path.join(BUILD, 'comfyqPrompts.js'));
+    /** @type {any[]} */ const page = [];
+    const caller = MCP.pageCaller((m) => { page.push(m); if (m.name === 'list_graphs') queueMicrotask(() => caller.answered(m.id, { text: '[]' })); });
+    // The chain main builds (index.ts): the signal goes through both wrappers.
+    const srv = await MCP.startMcpServer({ token: 't', version: '0', ...withComfyq(withHome(/** @type {any} */ ({ linked: () => false }), () => MCP.TOOLS, caller.call)) }, 0);
+    try {
+      const call = (name, signal) => fetch(`http://127.0.0.1:${srv.address().port}/mcp`, { method: 'POST', signal, headers: { 'content-type': 'application/json', authorization: 'Bearer t' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } }) });
+      const until = async (n) => { for (let i = 0; i < 100 && page.length < n; i++) await new Promise((r) => setTimeout(r, 20)); };
+      assert.equal((await (await call('list_graphs')).json()).result.content[0].text, '[]');
+      const ctl = new AbortController();
+      const going = call('run_graph', ctl.signal).catch(() => 'hung up');
+      await until(2);
+      ctl.abort();
+      assert.equal(await going, 'hung up');
+      await until(3);
+      assert.deepEqual(page.map((m) => [m.name, m.gone]), [['list_graphs', undefined], ['run_graph', undefined], [undefined, true]]);
+      assert.equal(page[2].id, page[1].id, 'the page knows which call');
+    } finally { srv.closeAllConnections(); srv.close(); }
+  });
+
   test('MCP over HTTP: loopback, the bearer token, POST only; OWUI gets it as a public tool-server env', async () => {
     const deps = { token: 'secret-token', version: '0', tools: () => MCP.TOOLS, call: async () => ({ text: 'ok' }) };
     const srv = await MCP.startMcpServer(deps, 0);

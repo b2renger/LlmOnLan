@@ -203,10 +203,10 @@ export const HOME_TOOL_NAMES: ReadonlySet<string> = new Set(HOME_TOOLS.map((t) =
 type HomeApi = ReturnType<typeof createHome>;
 /** The MCP server's tools and calls with the home in them: its tools listed only while a home is linked, and answered
  * HERE, in main — never carried to the page. */
-export function withHome(home: HomeApi, pageTools: () => McpTool[], pageCall: (name: string, args: Record<string, unknown>) => Promise<Out>) {
+export function withHome(home: HomeApi, pageTools: () => McpTool[], pageCall: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<Out>) {
     return {
         tools: () => (home.linked() ? [...pageTools(), ...HOME_TOOLS] : pageTools()),
-        call: (name: string, args: Record<string, unknown>) => (HOME_TOOL_NAMES.has(name) ? home.call(name, args) : pageCall(name, args)),
+        call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => (HOME_TOOL_NAMES.has(name) ? home.call(name, args) : pageCall(name, args, gone)),
     };
 }
 

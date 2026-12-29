@@ -22,7 +22,7 @@ registerStrings('publish', {
   whyWaits: 'This graph can’t be published: its {box} box waits for a person or a device, and a chat would wait for ever.',
   whyHanded: 'This graph came from a file. Run it once yourself, after reading what it reaches, then publish it.',
   whyNoOutput: 'Tick one box that comes out.',
-  privacy: 'A chat runs a copy: your boxes and their answers stay as they are. The name and the sentence above go to the farm’s model with each message of a chat where the Computer’s tool is on. Send and Home command boxes only do a dry run.',
+  privacy: 'A chat runs a copy: your boxes and their answers stay as they are. The name, the sentence and the names of what goes in and comes out go to the farm’s model with each message of a chat where the Computer’s tool is on, and to LOL Vibe’s agent with Use the Computer on. Send and Home command boxes only do a dry run. A File box does write its file.',
   running: 'A chat is running “{name}”.',
   stop: 'Stop',
 });

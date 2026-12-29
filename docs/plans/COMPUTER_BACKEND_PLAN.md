@@ -107,6 +107,11 @@ A published graph sends what its boxes already send. One sentence is new, at ste
 > The name and the description of a graph a person published go to the farm's model with each message of a chat where the
 > Computer's tool is on.
 
+**For your yes (2026-12-29):** what is sent is a little more than that sentence says: the names of what goes in and what comes out go too, and
+LOL Vibe's agent gets the same list with *Use the Computer* on. The panel says so already. Proposed for privacy.md: *"The name and the description of a
+graph a person published, and the names of what goes in and comes out, go to the farm's model with each message of a chat where the Computer's tool
+is on, and of a LOL Vibe project with Use the Computer on."*
+
 A page reaches the Computer on this computer only (127.0.0.1, the project's own page, after a person's yes). Step 6 follows
 the apps' line.
 

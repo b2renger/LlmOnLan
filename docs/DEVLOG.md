@@ -9,6 +9,25 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (22:22-22:38), by day: **published graphs, after a review: two ways to stop, and a dry run that holds** (COMPUTER_BACKEND_PLAN step 2)
+
+The advisor's review of the step below, and a walk through the real client with real clicks.
+
+- **Fixed:**
+  - the outputs could be armed while a graph was starting: the run bar asked its question, and did not look again after the answer. True for
+    a model's `run_graph` too, since before today;
+  - *Stop* in the Computer answered the chat *"gave nothing"*, which invites another try. It now says *the person stopped it, do not call it again
+    unless they ask*. Qwen4 left it alone, and asked what the person wanted;
+  - ***Stop* in the chat did not stop the graph:** it went on for nobody (seen for 26 s, then stopped by restarting the client), and the person's own runs were refused
+    meanwhile. Open WebUI hangs up; `src/main/mcp.ts` now tells the page, which ends the run unless another chat waits for it. Seen in the
+    real client: over within the second;
+  - the panel's privacy sentence now also names the inputs and outputs, LOL Vibe's agent, and the File box, which does write its file.
+- **Seen in the real client** (as below: Qwen4 on spark-59f9): *Ask a dataset* asked in French from Open WebUI, 416, 408, 386 and 3,229 in all,
+  equal to data.gouv.fr's own count; a graph taken back from its panel is gone from the next message's tools.
+- **Tests:** `k45` has a third scenario (the arming question left open while a chat calls; a Code box running while another graph is opened; a UDP listener
+  that hears nothing), a hang-up with one and two chats waiting, and Stop's words; `shell-main` hangs up over real HTTP. The two first fail on the old
+  code. `test:chat` 2,166 passed, 0 failed; the harness whole 448 passed; the farm's 372; the Farm app's, exit 0.
+
 ## 2026-12-29 (21:49-22:21), by day: **a graph of the Computer published as a tool in Open WebUI** (COMPUTER_BACKEND_PLAN step 2)
 
 *Publish*, in the Computer's run bar, turns a graph into a tool of the chat: a name, a sentence, the Text boxes a chat fills in,
@@ -33,7 +52,8 @@ the boxes whose text goes back ([computer.md](context/computer.md), [privacy.md]
     counts are 110, 63, 58);
   - **Open WebUI stops listening to a tool after 300 s**, and *Research → problematic* thinks for about 40 s a step on a Spark, eight times. A run still
     going at 270 s now answers *still running, call again*, and the next call joins it.
-- **Tests:** `computer-publish` 8, one each in `shell-main` and `agent-part`; harness `k45` (2 scenarios: hidden, two calls at once, Stop,
+- **Tests:** `computer-publish` 8, one in `shell-main`, new checks inside an `agent-part` test (the *Ask a dataset* wording has none: it was checked by
+  runs, called through the page's own door and not from a chat until 22:28, entry above); harness `k45` (2 scenarios: hidden, two calls at once, Stop,
   a long run, armed outputs); `npm run test:chat` exit 0 (2,165 passed, lint 0); the harness whole: 447 passed, 0 failed.
 - **Not checked:** the packed client; a published graph called by LOL Vibe's agent; a class doing it at once; a graph with a picture in or
   out (step 3).

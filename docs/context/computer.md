@@ -144,10 +144,11 @@
   *Use the Computer* is on. The record is `doc.settings.publish`: no tool can write it, and a copy or an imported file arrives unpublished. A call runs a
   **copy** with a runner of its own, the Computer hidden or not: the person's graph, texts, answers and run history stay as they are. One run at a time:
   calls wait in a line, a person's run and `run_graph` are refused meanwhile (and a call is told *busy* during a person's run), a bar above the canvas
-  names the graph with a Stop that ends the whole line. Open WebUI stops listening to a tool after 300 s, so a call still running at 270 s is answered *still
+  names the graph with a Stop that ends the whole line, and tells the model not to call again. *Stop* pressed in the chat hangs up, which ends the run too,
+  unless another chat waits for the same one (`src/main/mcp.ts` tells the page). Open WebUI stops listening to a tool after 300 s, so a call still running at 270 s is answered *still
   running, call again with the same text*, and that call joins the same run (stopped after 5 minutes with nobody asking, or 20 in all). Refused while the outputs are
   armed. A graph that waits for a person or a device (Button, Confirm, Dialog, Converse, a receiving box, Trigger), or that came from someone and
-  was not accepted, can't be published. Text in, text out: a picture is only named. Tests: `computer-publish`, `shell-main`, harness `k45`. Since 2026-09-30 the same
+  was not accepted, can't be published. Its Send and Home command boxes only do a dry run; a File box does write its file. Text in, text out: a picture is only named. Tests: `computer-publish`, `shell-main`, harness `k45`. Since 2026-09-30 the same
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only
   while a home is linked in **Preferences ▸ Home Assistant** (a person-typed address + long-lived token, the token `safeStorage`-encrypted in
   `<userData>/home-assistant.json`, never handed back to the page): `home_devices`, `home_state`, `home_command` — reading free, a command a

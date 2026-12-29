@@ -183,9 +183,9 @@ export function comfyqCall(name: string, args: Record<string, unknown>): Out {
 }
 
 /** The MCP server's tools and calls with ComfyQ's two in them, answered HERE, in main — never carried to the page. */
-export function withComfyq(base: { tools: () => McpTool[]; call: (name: string, args: Record<string, unknown>) => Promise<Out> }) {
+export function withComfyq(base: { tools: () => McpTool[]; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<Out> }) {
     return {
         tools: () => [...base.tools(), ...COMFYQ_TOOLS],
-        call: (name: string, args: Record<string, unknown>) => (COMFYQ_TOOL_NAMES.has(name) ? Promise.resolve(comfyqCall(name, args)) : base.call(name, args)),
+        call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => (COMFYQ_TOOL_NAMES.has(name) ? Promise.resolve(comfyqCall(name, args)) : base.call(name, args, gone)),
     };
 }

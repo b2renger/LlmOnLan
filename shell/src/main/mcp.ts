@@ -32,8 +32,9 @@ export interface McpDeps {
     token: string;
     version: string;
     tools: () => McpTool[];
-    /** Run one tool in the page. Resolves the tool's text result, or rejects with a sentence. */
-    call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean }>;
+    /** Run one tool in the page. Resolves the tool's text result, or rejects with a sentence. `gone` aborts when the
+     * caller hangs up before the answer: Open WebUI does when a person presses Stop in the chat. */
+    call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<{ text: string; isError?: boolean }>;
     /** Web search v2 for Open WebUI: [{link, title, snippet}], or rejects with a sentence. None: no /web/search. */
     webSearch?: (query: string, count: number) => Promise<object[]>;
     /** ComfyQ in Open WebUI (comfyqTools.ts, COMFYQ_PLAN step 4): a second MCP server at /comfyq on this listener, and
@@ -72,7 +73,7 @@ const reply = (id: Rpc['id'], result: unknown) => ({ jsonrpc: '2.0', id: id ?? n
 const fail = (id: Rpc['id'], code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
 
 /** PURE apart from `deps`: one JSON-RPC message → its answer (null for a notification). */
-export async function handleRpc(msg: Rpc, deps: Pick<McpDeps, 'version' | 'tools' | 'call'>, info: ServerInfo = COMPUTER_INFO): Promise<object | null> {
+export async function handleRpc(msg: Rpc, deps: Pick<McpDeps, 'version' | 'tools' | 'call'>, info: ServerInfo = COMPUTER_INFO, gone?: AbortSignal): Promise<object | null> {
     if (!msg || typeof msg !== 'object' || typeof msg.method !== 'string') return fail(msg && msg.id, -32600, 'not a JSON-RPC request');
     const isNotification = msg.id === undefined || msg.id === null;
     switch (msg.method) {
@@ -92,7 +93,7 @@ export async function handleRpc(msg: Rpc, deps: Pick<McpDeps, 'version' | 'tools
             if (!deps.tools().some((t) => t.name === name)) return fail(msg.id, -32602, `no tool named ${name}`);
             const args = msg.params?.arguments && typeof msg.params.arguments === 'object' ? msg.params.arguments : {};
             try {
-                const out = await deps.call(name, args);
+                const out = await deps.call(name, args, gone);
                 // A picture or a sound joins the text (ComfyQ's results): Open WebUI keeps and shows MCP image and audio items.
                 const more = Array.isArray((out as { content?: object[] }).content) ? (out as { content?: object[] }).content! : [];
                 return reply(msg.id, { content: [{ type: 'text', text: out.text }, ...more], isError: !!out.isError });
@@ -203,6 +204,8 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             let msg: Rpc | Rpc[];
             try { msg = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, fail(null, -32700, 'not JSON')); }
             const batch = Array.isArray(msg) ? msg : [msg];
+            const gone = new AbortController();
+            res.on('close', () => { if (!res.writableEnded) gone.abort(); });
             const own = comfyq && deps.comfyq!.open ? await deps.comfyq!.open() : null;
             const cq = own ? { ...own, tools: () => own.tools } : deps.comfyq;
             const door = apps ? deps.apps!.face(String(req.headers[CHAT_HEADER] || '')) : null;
@@ -210,7 +213,7 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
                 ? handleRpc(m, { version: deps.version, tools: () => door.tools, call: door.call }, { name: 'llmonlan-apps', title: 'Apps on this computer', instructions: door.instructions })
                 : comfyq
                 ? handleRpc(m, { version: deps.version, tools: cq!.tools, call: cq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: cq!.instructions })
-                : handleRpc(m, deps))))).filter((a) => a !== null);
+                : handleRpc(m, deps, COMPUTER_INFO, gone.signal))))).filter((a) => a !== null);
             if (!answers.length) return send(202, null);
             send(200, Array.isArray(msg) ? answers : answers[0]);
         });
@@ -221,15 +224,17 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
     });
 }
 
-/** Carry a tool call to the page and wait for its answer. `sendToPage` posts {id, name, args}. */
-export function pageCaller(sendToPage: (msg: { id: string; name: string; args: Record<string, unknown> }) => void) {
+/** Carry a tool call to the page and wait for its answer. `sendToPage` posts {id, name, args}, then {id, gone: true} if the
+ * caller hangs up first. */
+export function pageCaller(sendToPage: (msg: { id: string; name: string; args: Record<string, unknown> } | { id: string; gone: true }) => void) {
     const waiting = new Map<string, (out: { text: string; isError?: boolean }) => void>();
     return {
-        call(name: string, args: Record<string, unknown>): Promise<{ text: string; isError?: boolean }> {
+        call(name: string, args: Record<string, unknown>, gone?: AbortSignal): Promise<{ text: string; isError?: boolean }> {
             const id = crypto.randomUUID();
             return new Promise((resolve) => {
                 const timer = setTimeout(() => { waiting.delete(id); resolve({ text: 'The Computer did not answer in time.', isError: true }); }, CALL_TIMEOUT_MS);
                 waiting.set(id, (out) => { clearTimeout(timer); resolve(out); });
+                gone?.addEventListener('abort', () => { if (waiting.has(id)) try { sendToPage({ id, gone: true }); } catch { /* the window is closed */ } }, { once: true });
                 try { sendToPage({ id, name, args }); } catch { waiting.delete(id); clearTimeout(timer); resolve({ text: 'The Computer is not open.', isError: true }); }
             });
         },

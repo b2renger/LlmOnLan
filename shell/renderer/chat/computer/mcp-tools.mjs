@@ -73,14 +73,15 @@ function freeSpot(comp) {
 
 /**
  * Run one tool. Never throws: a refusal is an `isError` answer the model reads.
- * @param {string} name @param {any} args @returns {Promise<ToolOut>}
+ * @param {string} name @param {any} args @param {AbortSignal} [gone] aborts when the chat hung up: only a published graph,
+ * which runs for that chat alone, minds. @returns {Promise<ToolOut>}
  */
-export async function runTool(name, args) {
+export async function runTool(name, args, gone) {
   const a = args && typeof args === 'object' ? args : {};
   const { comp, lib, published } = doors();
   const graph = !!published && published.has(name);   // a graph a person published (computer/published.mjs)
   if (!comp || !lib) return no('The Computer is still starting. Try again in a moment.');
-  if (graph) return published.call(name, a);   // it checks the outputs itself, once in the line
+  if (graph) return published.call(name, a, gone);   // it checks the outputs itself, once in the line
   if (MUTATING.has(name)) {
     const door = outputsDoor();
     if (door && await door.armed()) return no('The outputs are armed: a person is working with live devices, so no graph can be changed or run from here until they disarm. Reading still works.');
@@ -192,10 +193,16 @@ export async function runTool(name, args) {
 export function installMcpTools() {
   const door = mcpDoor();
   if (!door) return false;
+  /** @type {Map<string, AbortController>} */ const going = new Map();
   door.onCall(async (/** @type {any} */ msg) => {
+    const id = String(msg && msg.id);
+    if (msg && msg.gone) { going.get(id)?.abort(); return; }
+    const ctl = new AbortController();
+    going.set(id, ctl);
     let out;
-    try { out = await runTool(String(msg && msg.name), msg && msg.args); } catch (e) { out = no(String(/** @type {any} */ (e)?.message || e)); }
-    void door.answer(String(msg && msg.id), out);
+    try { out = await runTool(String(msg && msg.name), msg && msg.args, ctl.signal); } catch (e) { out = no(String(/** @type {any} */ (e)?.message || e)); }
+    going.delete(id);
+    void door.answer(id, out);
   });
   return true;
 }

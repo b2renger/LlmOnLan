@@ -379,20 +379,23 @@ export function install(app) {
     if (armed) { armed = await door.arm(false); paint(); return; }
     // Never arm a run already going (the security review, 2026-10-09): a run a model started while disarmed would turn
     // live half-way, its Send and Home command boxes acting on what it wired.
-    const live = runner();
-    const chat = /** @type {any} */ (app).published;   // a chat's run of a published graph is a run too
-    if ((live && typeof live.running === 'function' && live.running()) || (chat && chat.running())) {
+    const busy = () => {
+      const live = runner();
+      const chat = /** @type {any} */ (app).published;   // a chat's run of a published graph is a run too
+      if (!((live && typeof live.running === 'function' && live.running()) || (chat && chat.running()))) return false;
       const d = /** @type {any} */ (app).dialogs;
       if (d && typeof d.toast === 'function') d.toast(t('computer.outputsArmBusy'), { kind: 'info' });
-      return;
-    }
+      return true;
+    };
+    if (busy()) return;
     const doc = docNow();
     const list = targetsIn(doc).map((x) => '• ' + x).join('\n');
     const dialogs = /** @type {any} */ (app).dialogs;
     const yes = dialogs && typeof dialogs.confirm === 'function'
       ? await dialogs.confirm({ title: t('computer.outputsArmTitle'), body: t('computer.outputsArmBody', { targets: list }), ok: t('computer.outputsArmOk'), danger: true })
       : false;
-    if (!yes) return;
+    // Asked again: a chat or a model may have started a run while the question was on screen.
+    if (!yes || busy()) return;
     armed = await door.arm(true);
     const h = host();
     armedFor = h && h.session && typeof h.session.docId === 'function' ? (h.session.docId() || '') : '';
