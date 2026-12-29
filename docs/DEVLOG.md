@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-29 (02:00–05:01) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: sixteen behaviours no test guarded, each given a test (two committed, fourteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
+## 2026-12-29 (02:00–05:01) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: seventeen behaviours no test guarded, each given a test (three committed, fourteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
 
 **The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No
 open field note; no `> owner:` line; since n° 48's summary only the daily check of 12-28 (`fda7977f`). The
@@ -197,9 +197,20 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
   - **`8e974510`'s harness half** is CSS (the Trace box's port colours) and comments; the palette count was the
     test's own list.
   - **`cd83fa8b`'s flush,** typing handed to its page before a switch: undone, `k30-page-edit-runs-and-is-kept`
-    passes. The test that would see it, `page-window-e2e.cjs` (the real app over CDP, a temp profile), **timed out on
-    HEAD too**, after the pop-out, waiting on the page window. The likely cause is the screen locked at night, which
-    hides the window. **Not confirmed either way;** n° 50 may run it by day. No Electron was left.
+    passes. `page-window-e2e.cjs` (the real app over CDP, a temp profile) timed out on HEAD too, after the pop-out,
+    waiting on the page window.
+    - **Why:** a probe showed the page window `hidden`. It had run its page once but heard nothing back: Chromium holds
+      back a hidden window's rendering, and the screen is locked at night. The test flag `forcePageVisible` made the
+      main window `visible`, not that one.
+    - **A scratch copy** (in a worktree, not committed) launched the app with
+      `--disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling`.
+      It passes on HEAD, every step reported, and **still passes with the flush undone**: not guarded by the e2e either.
+    - **A gap, closed:** a new `k30` scenario, `k30-page-typing-stays-with-its-page-across-a-switch`. Two answers'
+      pages: type in the first, open the second at once; the typing must be kept with the first and not the second.
+      It passes on HEAD and fails undone (line 60, the typing not kept). All three `k30` scenarios pass on `main`;
+      lint 0. Committed: `shell/test` is not packaged.
+    - **The e2e fixed to run with the screen locked:** the three switches are now in `page-window-e2e.cjs`'s launch
+      (alone, without the flag), and it passes on `main` at night (`ok: true`, every step); no Electron left.
 - **The last batches (04:32–04:55, by the batch log and date):**
   - **v0.2.19 (4), v0.2.18 (7) and v0.2.17 (1):** 11 caught by their own tests, and `ab286eca` is docs. Among them are the class's two fixes,
     `34124aa2` (Open WebUI never killed while it starts) and `259143f5` (the repair button), though neither built

@@ -6,6 +6,8 @@
 //                                              edit is on the answer's record and the view's copy, the block says
 //                                              "edited", and the edit comes back after another thread; Back to the
 //                                              model's code throws it away
+//   k30-page-typing-stays-with-its-page-across-a-switch   typing, then another answer's page at once: the typing is
+//                                              kept with the first page, not the second (night n° 49)
 
 const HTML = '<!DOCTYPE html>\n<html><body>\n<h1 id="t">Hello</h1>\n<button id="b">Go</button>\n</body></html>';
 const CSS = 'h1 { color: rgb(200, 0, 0); }';
@@ -36,6 +38,40 @@ const openBeside = async (/** @type {any} */ h) => {
 };
 
 export default [
+    {
+        // cd83fa8b (night n° 49: with this flush undone, every test passed, the real-app e2e too): typing not yet
+        // handed over belongs to the page it was typed in, so a switch to another answer's page right after it keeps
+        // it with the first.
+        name: 'k30-page-typing-stays-with-its-page-across-a-switch',
+        async run(/** @type {any} */ h) {
+            const ids = await seed(h);
+            const second = await h.eval(async (threadId, answer) => {
+                const app = window.LolChat.app;
+                const msg = app.repo.appendMessage(threadId, { role: 'assistant', content: answer, parts: [{ type: 'text', text: answer }], status: 'done' });
+                await app.repo.flush();
+                await app.controller.selectThread(threadId);
+                return msg.id;
+            }, ids.threadId, ANSWER);
+            await h.waitFor(() => (document.querySelectorAll('.chat-page-beside').length === 2 ? true : null), { timeout: 10000 });
+            await openBeside(h);
+            await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('.chat-pagep-goto')).click());
+            await h.input.type(' // typed before the switch');
+            await h.eval(() => /** @type {HTMLElement} */ (document.querySelectorAll('.chat-page-beside')[1]).click());
+            await h.waitFor((msgId) => { const d = window.LolChat.app.page.debug(); return d && d.target && d.target.msgId === msgId ? true : null; },
+                { timeout: 10000, args: [second] });
+            const kept = await h.waitFor((msgId, threadId) => (async () => {
+                const stored = (await window.LolChat.app.repo.getMessages(threadId)).find((/** @type {any} */ m) => m.id === msgId);
+                const b = stored && stored.pageEdits && stored.pageEdits.blocks && stored.pageEdits.blocks['2'];
+                return b && /typed before the switch/.test(b) ? b : null;
+            })(), { timeout: 5000, args: [ids.msgId, ids.threadId] });
+            h.assert(/typed before the switch/.test(kept), 'the typing is kept with the page it was typed in');
+            const other = await h.eval(async (msgId, threadId) => {
+                const stored = (await window.LolChat.app.repo.getMessages(threadId)).find((/** @type {any} */ m) => m.id === msgId);
+                return JSON.stringify((stored && stored.pageEdits) || null);
+            }, second, ids.threadId);
+            h.assert(!/typed before the switch/.test(other), `and not with the page switched to: ${other}`);
+        },
+    },
     {
         name: 'k30-page-error-names-its-block-and-line',
         async run(/** @type {any} */ h) {

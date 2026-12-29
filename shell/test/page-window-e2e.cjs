@@ -40,7 +40,10 @@ async function until(c, fn, ms, ...args) {
   const ud = path.join(SCRATCH, 'ud');
   fs.mkdirSync(ud, { recursive: true });
   const exe = path.join(SHELL, 'node_modules', 'electron', 'dist', 'electron.exe');
-  const child = spawn(exe, [SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${PORT}`], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  // A locked screen (a night session) hides both windows, and Chromium then holds back their rendering: the page window
+  // ran its page but heard nothing back, and every wait on it timed out (night n° 49). These keep them rendering.
+  const awake = ['--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
+  const child = spawn(exe, [SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${PORT}`, ...awake], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = fs.createWriteStream(path.join(SCRATCH, 'electron.log'));
   child.stdout.pipe(log); child.stderr.pipe(log);
   const out = {};
