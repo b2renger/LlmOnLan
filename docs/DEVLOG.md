@@ -183,7 +183,7 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     real-dsh test); `81354ab3` and `40057e54`, blurred by a later strings change. `2713c07f` and `415ac39f` did not
     build and were not undone by hand.
   - **Strings or comments:** `4ef4d42e`, `79073f55`.
-- **Privacy and safety by hand in the older releases** (the advisor: undo only those, 04:23–04:33; a search of
+- **Privacy and safety by hand in the older releases** (the advisor: undo only those, 04:23–04:31 by the last report's file time; a search of
   v0.2.16..v0.2.20 and farm-v0.0.46..50 for privacy, security and review-finding subjects):
   - **`d80db809`, no street address to a model:** `isPlace` made false. Caught by *TEXT-1: a phone's geocoded sensor
     is a place: its address reaches no model*.
