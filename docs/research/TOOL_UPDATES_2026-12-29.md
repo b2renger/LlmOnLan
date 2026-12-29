@@ -72,6 +72,9 @@ rule (RESULTS 2026-12-23).
   are from 12-23 or before.
 - **Nemotron 4:** no weights.
 
+**Read again at 04:56 local (03:56 UTC):** no vLLM release or tag since v0.36.0; #78546 and #71879 unchanged (open,
+`blocked`, head `8b300a46`, no review and no comment since 01:00 UTC); Basalt still v0.12.0; llama.cpp still b13792.
+
 ## The tools we pin, 02:11 local
 
 Against [2026-12-28's table](TOOL_UPDATES_2026-12-28.md): nothing moved but llama.cpp (b13792, above) and Basalt
