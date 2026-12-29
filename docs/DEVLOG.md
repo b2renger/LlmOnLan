@@ -196,8 +196,10 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
 
   - Both runs are clean: 0 farm moves, no *keeps exiting*, `sealHeard` empty, no chat error.
   - **For this bundle:** each client was 17 and 18 s slower to be ready on the first run after a day. The second run
-    matches last night's to within a second. That is one pair of runs, not a series, but the gap holds for both
-    clients, so it is a cold first read of the bundle's files, not the spread between clients.
+    matches last night's to within a second. That is one pair of runs, not a series. The gap holds for both
+    clients, and the warm runs agree across nights, so it is the bundle's first run after a day, not the spread
+    between clients. **Not measured:** what in that first run is slow, a read from disk or a scan by Windows
+    Defender.
   - **For a person:** a laptop's first start of the day can be about 17 s slower than its later ones.
 - **The fifth patch, regenerated (03:45):** twelve behaviours in three files: `farm/test/run.js`,
   `farm-app/test/supervisor.test.js`, `farm/src/pysvc/check_services.py`. On a clean `main` the five apply in order,
