@@ -128,14 +128,14 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
   - **Not checked:** `093ebc75`, a circular require put in order, whose test is the plugin's real run; its batch
     failure is a later commit's (`noRoom`).
 - **v0.2.22 (20 client commits), 02:51–03:26:**
-  - **Caught by their own test:** 15. Among them, `604f3f73` and `e0620c90` by their own `unit.js` tests (the
+  - **Caught by their own test:** 13. Among them, `604f3f73` and `e0620c90` by their own `unit.js` tests (the
     Blender tools' restart races); and `096422be` and `dc49d7cd`, two of the coding agent's Stop races, both by hand,
     each by its own `studio` test (*a Stop while the coding agent starts wins*; *Send, Stop and Send again at once*).
   - **Strings, text or one sentence:** `a1988afd` and `e4dbd793` (one string's plural, which the harness's
     `p2-remove-v1` reads), `3e16ca60`, `e8ec5191`, `796d6382`.
   - **`59326901` added a test** for behaviour that existed. **Not run:** `58e3969a`'s harness scenario (`k19-dots`).
 - **farm-v0.0.56 (11) and farm-v0.0.55 (17), 03:05–03:30:**
-  - **Caught by their own test or assertion:** 19 at once, read by name, by the assertion each wrote, or by the test
+  - **Caught by their own test or assertion:** 18 at once, read by name, by the assertion each wrote, or by the test
     lines each edited. Three counts to note: `5a95b895`'s Classify test, skipped on HEAD, runs and fails undone;
     `acc6180c` (*text/plain is refused*); `01bb3e6e`, an `assert.ok` with no message.
   - **By hand** (they did not load), each caught by its own test: `d5fcfdda` (a plugin not installed turns on as a
