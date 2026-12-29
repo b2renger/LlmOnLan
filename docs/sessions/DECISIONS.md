@@ -11,6 +11,39 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-29, the chat (18:29), by day; recorded 18:31.** The owner is back (away since the 23rd): *"I close the farm and
+  the client so you can do whatever testing you need. 1, go, 2, go, 3, you can do it right now, 4, yes after the
+  hyperflare test, 5, yes except gitignore. Build the comfyQ plans."* The numbers are those of the 17:28 answer's list:
+  - (1) **Client v0.2.32: go.** `main` = the test build `0.2.31+n46`.
+  - (2) **Farm app farm-v0.0.71: go.** `main` = the test build `0.0.70+n45`; the five held patches right after its tag.
+  - (3) **HyperFlare's 32-person measure and the farm-stop reproduction: now**, the Farm app and the client closed by the
+    owner.
+  - (4) **Basalt v0.12.0 measured on the PRO 6000: yes, after the HyperFlare test** (v0.10.0, v0.12.0, v0.10.0; the pin
+    moves only if v0.12.0 holds the class rule, as decided for v0.11.0 on 2026-12-23).
+  - (5) **privacy.md on the LAN share: reworded**, *"except `.gitignore`"* (the recommended (a)); the code stays.
+  - **[COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md) and [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md):
+    approved, to build.** The hand-over's first question had no answer of its own, so its default holds: Open WebUI
+    books as *LlmOnLan*, no person's name on the network's beacon.
+- **2026-12-29, the same message: the next directions**, to be organised *"in plans so we can follow along together, give
+  me options, feedback and plans steps by step"*. Plans and research, **no code before each plan is approved**:
+  - *"First, I woul like to continue develop mcps : I want one for sketchup, one for rhino, one for the ArtCraft suite.
+    They should all work the same way we established for unreal, twin motion, blender and comfyq."*
+  - *"Second a bit of vision, I would like the computer to also have and mcp and it should be accessible through owui. The
+    computer should be able to programm agentic workflows and be the backend of a local ml app, while lol vibe (still
+    being a general purpose coding tool for web, xr, micro controllers) should help us write frontends that connects to
+    it and write custom nodes. This should all be agent native."*
+  - *"Third I want a review of what we could do in the computer to enable vision algorithms (object detections with
+    bounding boxes, 6DOF spatial tracking, media pipe, pose tracking and identification) we should also be able to
+    connect to gemini live models with an api key (with a warning about privacy), and also audio algorithms. You will need
+    to do research about all that, and schedule regular sota checks about what exists and what could be usefull for us."*
+    Gemini Live is a cloud model: it meets the *local only* rule and the privacy boundary, which change only with the
+    owner's yes to a wording, in its plan.
+  - *"I want you to look into the PI harness for agents and for lol vibe maybe"* (github.com/earendil-works/pi).
+  - *"I am thinking about building a lol motion tab to build videos from code aswell"*: Leonxlnx/cinetic,
+    dmtrkovalenko/fframes, NVlabs/nanolize.
+  - *"We should also add this for blender and blender mcp"*: voyager-so/physika.
+  - An opinion asked, *"in our context, if it could be usefull and what we could borrow"*: FermionResearch/Neutrino-2
+    (ModelScope), plasmova/Superintelligence-1 (Hugging Face), Niko1221/Strata, tebjan/autobahn.
 - **Defaults taken, 2026-12-29** (night n° 48's five questions; no answer in the chat by 02:00; the daily check of
   12-28 at 13:03 asked none):
   - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n46` and HUMAN_TESTS T16.
