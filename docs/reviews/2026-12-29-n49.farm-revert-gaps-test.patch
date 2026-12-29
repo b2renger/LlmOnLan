@@ -35,7 +35,7 @@ diff --git a/farm/test/run.js b/farm/test/run.js
          res.writeHead(404); res.end();
      });
      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-@@ -9547,6 +9558,37 @@
+@@ -9547,6 +9558,44 @@
      assert.equal(await p.isOllamaProcess(process.pid), false, 'this test\'s own process is not an Ollama');
  });
  
@@ -49,6 +49,13 @@ diff --git a/farm/test/run.js b/farm/test/run.js
 +    const up = src('up.js');
 +    assert.ok(/const \{ rt: existing, strangers, unsure \} = await ownRuntime\(recorded,/.test(up), 'lol up: the last run\'s record sorted by ownRuntime');
 +    assert.ok(/for \(const pid of \[existing\.searxngPid,[^\n]*\]\) \{\n\s*if \(pid && isAlive\(pid\)\) \{ try \{ await killTree\(pid\)/.test(up), 'its stale-run reap kills only those');
++});
++
++test('lol up starts vLLM beside LiteLLM, the plugins and the panel, gated on the farm going public, except with speech output on (FARM_START step 1, 04030e5d; night n° 49: undone, no test failed)', () => {
++    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
++    assert.ok(/if \(\(vllmBootJob === 'start' \|\| vllmBootJob === 'restart'\) && !\(config\.tts && config\.tts\.enabled\)\) \{\s*vllmEarly = true;[^\n]*\n[^\n]*\n\s*startVllmJob\('Starting vLLM', \{ gate: bootPublic \}\);/.test(up),
++        'the early start, and not with Kokoro, which loads on the GPU later and is reserved by nothing');
++    assert.ok(up.indexOf('vllmEarly = true;') < up.indexOf('async function learnVision()'), 'before the routing writes that restart LiteLLM');
 +});
 +
 +test('the process list is read as UTF-8 on Windows: a farm under C:\\Users\\Élève keeps its own programs (review n° 30 H1, e33a8980; night n° 49: undone, no test failed)', async () => {
@@ -73,6 +80,23 @@ diff --git a/farm/test/run.js b/farm/test/run.js
  test('storage (review): Add and Use refused while the models move; a folder on another computer refused', withStorageRoot('rvuse', async (root) => {
      const rig = storageRig(root, {});
      let release; const gate = new Promise((r) => { release = r; });
+@@ -9858,6 +9907,16 @@
+     const rag = PR.pickFor('rag', box);
+     assert.equal(rag.model, 'qwen3.8-27b-nvfp4');
+     assert.ok(rag.reasons.some((r) => /^Qwen3\.8 27B · NVFP4 drafts ahead with its MTP layer: .*about a quarter more memory for each conversation, most of which its recurrent state kept in 16 bits gives back\. The estimate above counts them only where it was measured so \(32k on an RTX PRO 6000\); the seats the farm sets when it starts count both\.$/.test(r)), rag.reasons.join('\n'));
++    // Its state at 32 bits (a list an operator saved): drafting's memory is not said to come back (3e8e82b1 reads the
++    // flag's value; night n° 49: with only its presence read, no test failed).
++    const e32 = { ...box.vllm.library[0] };
++    const a32 = [...(e32.args || require('../src/config').VLLM_LIBRARY.find((b) => b.id === e32.id).args)];
++    const at = a32.indexOf('--mamba-ssm-cache-dtype');
++    assert.ok(at >= 0 && /^b?float16$/.test(a32[at + 1]), 'the built-in keeps its state in 16 bits');
++    a32[at + 1] = 'float32'; e32.args = a32;
++    const b32 = PR_BOX.pro6000(); b32.vllm.library = [e32]; b32.vllm.current = e32.id;
++    const r32 = PR.pickFor('rag', b32).reasons.find((x) => /drafts ahead/.test(x));
++    assert.ok(r32 && !/16 bits gives back/.test(r32), `a 32-bit state gives nothing back: ${r32}`);
+     // Qwen3.6 does not draft: no such line.
+     assert.ok(!PR.pickFor('rag', PR_BOX.pro6000()).reasons.some((r) => /drafts ahead/.test(r)));
+     // An operator's own Qwen3.8 folder runs without drafting (vllm.js FAMILY_ARGS): no line either.
 diff --git a/farm-app/test/supervisor.test.js b/farm-app/test/supervisor.test.js
 index fed6d64d..d37116ae 100644
 --- a/farm-app/test/supervisor.test.js
@@ -91,3 +115,18 @@ index fed6d64d..d37116ae 100644
          const lx = await commandLines([21], 'linux', undefined, () => '/home/a/farm/.venv/bin/python\0-m\0searx.webapp\0');
          assert.equal(lx.get(21), '/home/a/farm/.venv/bin/python -m searx.webapp');
      } finally {
+diff --git a/farm/src/pysvc/check_services.py b/farm/src/pysvc/check_services.py
+index 270b2626..0b4b1720 100644
+--- a/farm/src/pysvc/check_services.py
++++ b/farm/src/pysvc/check_services.py
+@@ -268,6 +268,10 @@ ocr.MAX_BYTES = 10
+ o = TestClient(ocr.app)
+ txt = {**KEY, "X-Filename": "a.txt", "Content-Type": "text/plain"}
+ check("ocr: an upload over the cap -> 413", o.put("/process", content=b"x" * 11, headers=txt).status_code == 413)
++# A declared length past the cap is refused before a byte is read (night n° 49: with only the count while reading,
++# every check here passed; the speech service has its twin above).
++check("ocr: a declared body over the cap -> 413 before reading",
++      o.put("/process", content=b"x", headers={**txt, "Content-Length": "11"}).status_code == 413)
+ check("ocr: a chunked upload over the cap -> 413",
+       o.put("/process", content=iter([b"x" * 6, b"x" * 6]), headers=txt).status_code == 413)
+ with contextlib.redirect_stdout(io.StringIO()):
