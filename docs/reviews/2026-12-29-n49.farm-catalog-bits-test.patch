@@ -1,0 +1,27 @@
+diff --git a/farm/test/run.js b/farm/test/run.js
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -7607,6 +7607,23 @@
+     assert.equal(E.estimate('rtx-pro-6000-ws', 'flint', { context: 62000 }).confidence, 'measured');
+ });
+ 
++test('the capacity page: each catalog checkpoint is classed at the precision its format names (bytes per parameter counted on the whole model: Qwen4\'s 56.8B, 2026-12-15)', () => {
++    const cat = require('../src/capacity/catalog.json');
++    const E = require('../src/capacity/estimator'); E.init(cat, require('../src/capacity/measured.json'));
++    // The name, read in this order: a mixed checkpoint (FP8 attention + FP4 experts, NVFP4 with a BF16 shared expert,
++    // FP8 at load of BF16 weights) is classed by its lowest part, as its bytes per parameter class it.
++    const named = (f) => (/FP4|INT4|Int4|int4|AWQ|GPTQ|W4A|Q4_|4-bit/.test(f) ? 4
++        : /(^|[^A-Z])I?Q[123](_|\b)|PQ2|PTQ1/.test(f) ? 3 : /FP8|Q8_/.test(f) ? 8 : /BF16/.test(f) ? 16 : undefined);
++    const wrong = [];
++    for (const m of cat.models) for (const c of m.checkpoints) {
++        const bits = E._internal.pickCheckpoint(m, Infinity, 0, c.format).bits;   // the page's own path
++        if (named(c.format) === undefined) wrong.push(`${m.id} · ${c.format}: the name says no precision`);
++        else if (bits !== named(c.format)) wrong.push(`${m.id} · ${c.format}: classed ${bits}-bit, named ${named(c.format)}-bit`);
++    }
++    assert.deepEqual(wrong, []);
++    assert.ok(cat.models.reduce((n, m) => n + m.checkpoints.length, 0) >= 100, 'every checkpoint read');
++});
++
+ test('vLLM sound: status.sh says which install has vLLM\'s sound extras; a model that hears gets Update vLLM without them', () => {
+     const st = V.parseStatus(['home=/h', 'root=/h/lol-vllm', 'install=/h/lol-vllm 0.30.0', 'install=/h/other 0.30.0', 'audio=/h/other'].join('\n'));
+     assert.deepEqual(st.installs.map((i) => [i.root, i.audio]), [['/h/lol-vllm', false], ['/h/other', true]]);

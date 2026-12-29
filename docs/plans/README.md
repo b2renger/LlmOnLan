@@ -87,8 +87,13 @@ file stays the whole list.
    Nodes and fails with L10's farm half undone (DEVLOG 2026-12-28). **And a third:**
    [2026-12-28-n48.farm-gate-500-test.patch](../reviews/2026-12-28-n48.farm-gate-500-test.patch), review n° 41's H1
    for the seat gate itself: its own catch was guarded by no test (the suite passed without it); the new test makes
-   the gate's first step throw and fails without that catch. Apply the three in this order (they apply together, and
-   the farm suite passes with all three, 359 passed), then the farm's suite on both Nodes.
+   the gate's first step throw and fails without that catch. **And a fourth** (night n° 49):
+   [2026-12-29-n49.farm-catalog-bits-test.patch](../reviews/2026-12-29-n49.farm-catalog-bits-test.patch), for
+   `8d20f6e4` (Qwen4's catalog entry counted on its whole 56.8B): each of the catalog's 113 checkpoints must be classed
+   at the precision its format names. With `8d20f6e4`'s catalog values put back it fails on exactly Qwen4's two rows
+   (*FP8 … classed 16-bit, named 8-bit*; *GGUF Q4_K_M: classed 8-bit, named 4-bit*). Apply the four in this order
+   (they apply together, and the farm suite passes with all four, 360 passed, 4 skipped, on Node 26.13.0 and on the
+   Farm app's Electron 45.7.0), then the farm's suite on both Nodes.
 0000000. **Review 2026-12-24's findings not fixed that night** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md);
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night

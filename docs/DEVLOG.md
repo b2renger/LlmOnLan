@@ -9,6 +9,33 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (02:00–) — Night n° 49: **`8d20f6e4`'s gap closed by a held farm test (the catalog's precision classes), then the revert check further back**
+
+**The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No
+open field note; no `> owner:` line; since n° 48's summary only the daily check of 12-28 (`fda7977f`). The
+objective is n° 48's *otherwise*: first a held farm test for `8d20f6e4`'s gap, then the revert check of v0.2.25,
+farm-v0.0.63 and older. The advisor, before it locked: the test must read a format's name in a set order (a mixed
+checkpoint, *FP8 attention + FP4 experts*, is 4-bit), read the bits through the page's own path rather than a copy of
+its thresholds, and fail on a name that says no precision rather than skip it; and each older base's deleted and
+renamed files must be checked, not only the added ones.
+
+**`8d20f6e4`'s gap, closed (02:00–02:07), held as a patch.** The capacity page classes each checkpoint by its bytes
+per parameter (`estimator.js` `bytesClass`, through `pickCheckpoint`). `8d20f6e4` counted Qwen4 on its whole 56.8B
+(it was 35.0), so FP8 came out 8-bit (it said 16) and Q4_K_M 4-bit (it said 8); undone, no test failed (n° 48: 358/0).
+- **The test:** each of the catalog's 113 checkpoints (32 models), its class read through
+  `Estimator._internal.pickCheckpoint(m, Infinity, 0, format).bits`, must be the one its format names: 4 for FP4,
+  INT4, AWQ, GPTQ, W4A…, Q4_ or *4-bit*; then 3 for a GGUF Q1–Q3, IQ2, PQ2 or PTQ1; then 8 for FP8 or Q8_; then 16
+  for BF16. A name with none of these fails. Read first on `main`: all 113 agree.
+- **Undone, it fails on exactly Qwen4's two rows:** with `8d20f6e4`'s catalog hunks applied in reverse (they apply
+  cleanly to HEAD), 359 passed, 4 skipped, 1 FAILED: *qwen4-35b-a3b · FP8 (blocks of 128x128): classed 16-bit, named
+  8-bit* and *qwen4-35b-a3b · GGUF Q4_K_M: classed 8-bit, named 4-bit*.
+- **On HEAD with the three held patches and this one:** 360 passed, 4 skipped, on Node 26.13.0 and on the Farm
+  app's Electron 45.7.0 (Node 24.23.0).
+- `farm/test` ships inside the Farm app, so it waits as
+  [2026-12-29-n49.farm-catalog-bits-test.patch](reviews/2026-12-29-n49.farm-catalog-bits-test.patch), the fourth
+  after farm-v0.0.71: on a clean `main` the four apply in order (`git apply --check` each). Plans ▸ 1. Now names the
+  four.
+
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
