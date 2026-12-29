@@ -3,8 +3,8 @@
 **Status: proposed, 2026-12-29. Nothing is built; waits for the owner's yes.** The asks: *"object detections with bounding
 boxes, 6DOF spatial tracking, media pipe, pose tracking and identification … and also audio algorithms"* (18:29); tracking
 in the sense of BundleSDF, and identification *"just for experiments but not only faces objects, poses"* (19:46). Part of
-[the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Google's
-live model has [its own plan](GEMINI_LIVE_PLAN.md).
+[the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Teaching
+it your own things has [its own plan](TEACH_A_MODEL_PLAN.md), and so has [a live conversation](LOCAL_LIVE_PLAN.md).
 
 ## The rule that shapes everything: where does the picture go?
 
@@ -31,12 +31,16 @@ They work as *Converse* does already: they send what they see to the ▶ Live Pr
 can follow your hand), and at most a few values a second to the rest of the graph (so a lamp, a sentence, a DMX light can
 react).
 
-## Identification: how I read your answer
+## Identification: how I read your answers
+
+**Since 20:22 it has two halves.** You wrote: *"I want a way to teach, or autolabel with a condidence"*. Teaching names is in
+[TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md). *Watch*, here, only follows; what it follows can be given to a taught model, which
+names it.
 
 *"yes just for experiments but not only faces objects, poses"*: I read it as **following without naming**. *Person 1* stays
 *person 1* while they are in the picture; an object is recognised when it comes back; a pose can be compared with a model
-pose. No one is recognised by name, and nothing about a person's looks is kept after Stop. **If you meant recognising
-known people, tell me:** that is another question, with the law in it.
+pose. *Watch* recognises no one by name, and keeps nothing about a person's looks after Stop. Whether people may be taught by name is
+question 2 of the teaching plan.
 
 **Never:** reading emotions (forbidden in education by the European AI Act), watching a class.
 
@@ -81,5 +85,5 @@ licensed for research and evaluation only. We can learn with it. We can't hand i
 ## Questions
 
 1. **Steps 0 to 2 first?** Recommended: yes.
-2. **Is my reading of *identification* right** (numbers, no names)?
+2. *Identification*: answered 2026-12-29 (20:22), names are taught: [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md).
 3. **Do you have a depth camera** (RealSense, Kinect, an iPhone Pro)? Default: no, and (c) is dropped.

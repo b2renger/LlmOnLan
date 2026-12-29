@@ -1,7 +1,7 @@
 # The next chapter: one set of tools, four windows
 
 **Status, 2026-12-29:** you approved the first steps of plans 1, 2, 4 and 5 at 20:22 (each plan's first line says which); the
-rest waits. The plans came out of your message of 18:29 and your answers of 19:46. This page is the map. **No code
+rest waits. The plans came out of your message of 18:29 and your answers of 19:46; plans 8 to 10 out of your answers of 20:22. This page is the map. **No code
 before your yes, plan by plan.** To follow along: each plan is cut into steps; each step says what you will
 see, what I need from you, and when it is *done*. You can stop after any step.
 
@@ -30,7 +30,13 @@ way to use a whole graph as one tool, or behind a page.
 | 4 | [**LOL Motion**](LOL_MOTION_PLAN.md) | three short test films | M for the skill, then L | a real brief, your eye on the films |
 | 5 | [**Helper models**](HELPER_MODELS_PLAN.md): Neutrino-2, Superintelligence-1 | a table: who picks the right tool, how fast | S | a yes to two downloads |
 | 6 | [**Pi**](PI_TRIAL_PLAN.md) | a table: Pi against LOL Vibe's agent | S and a night or two | a night with the farm closed |
-| 7 | [**Gemini Live**](GEMINI_LIVE_PLAN.md) | nothing, unless you say yes to its wording | M | the decision |
+| 7 | [Gemini Live](GEMINI_LIVE_PLAN.md) | set aside: plan 8 instead | | |
+| 8 | [**A live conversation, local**](LOCAL_LIVE_PLAN.md) | *Converse* answers in under a second | S a step at first | a yes to 25 GB for the experiment |
+| 9 | [**Teach a model**](TEACH_A_MODEL_PLAN.md) | your five objects recognised, with an honest *sure at 94 %* | S, then M a step | ten objects that look alike |
+| 10 | [**Export an app**](EXPORT_PROJECT_PLAN.md) | your photo booth on a computer without LlmOnLan | S, then M | a computer without LlmOnLan |
+
+**The factory of apps**, your words, is plans 2, 9 and 10 in a row: a graph is published, a page goes in front, it is taught your
+things, and it leaves as a folder that runs alone.
 
 **For later, recorded:** *LlmOnLan at home* with [Strata](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md), and a first setup
 that scans the machine and picks its model.
@@ -43,7 +49,8 @@ that scans the machine and picks its model.
 3. **The Motion skill and its three films.** They tell us whether the window is worth it.
 4. **Vision, steps 0 to 2.** Measured on a school laptop first.
 5. **Helper models and Pi** fit into the nights when the graphics card is free.
-6. **Gemini Live** only if you want it.
+6. **Then, for the factory of apps:** *Converse* faster (two small steps), an app exported by hand once, then teaching by
+   example. The export by hand comes early on purpose: it tells what the boxes must respect to run outside.
 
 Why not vision first? Its research is done, but its speed on your students' laptops is unknown, and that decides what we
 can build.
@@ -53,7 +60,9 @@ can build.
 - **One door for all apps is a bet.** It should save a lot of room in each conversation, but costs a step or two. We
   measure before building. If it loses, we do as for Unreal.
 - **Tracking an unknown object is an experiment.** The best projects are for research only, or eight days old.
-- **Gemini Live breaks *Local only*,** and Google asks that its users be 18. I recommend a better *Converse* instead.
+- **A percentage isn't a proof.** *Sure at 94 %* means something only once checked on pictures you labelled. The teaching plan
+  builds the check in.
+- **The best live model of the week doesn't mention French.** So: a better *Converse* for all, and that model for one evening.
 - **Pi won't replace LOL Vibe's agent soon.** It has no permission system; ours is built and tested.
 - **Everything at once would finish nothing.** Two plans open at a time, no more.
 

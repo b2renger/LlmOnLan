@@ -1,6 +1,8 @@
 # GEMINI_LIVE_PLAN: a box in the Computer that talks to Google's live model, with the person's own key
 
-**Status: proposed, 2026-12-29. Nothing is built.** It breaks a rule we hold (*Local only*), so it waits for the owner's yes
+**Status: set aside, 2026-12-29. Nothing is built.** The owner (20:22): *"ok but we need a local alternative"*, read as: option A,
+nothing of Google's in LlmOnLan, and a local plan instead: **[LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md)**. What follows is kept for the
+record, in case the owner wants option B one day. It breaks a rule we hold (*Local only*), so it waits for the owner's yes
 **to the exact words below**, not only to the idea. The owner's ask (18:29): *"we should also be able to connect to gemini
 live models with an api key (with a warning about privacy)"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md). Size **M**.
 

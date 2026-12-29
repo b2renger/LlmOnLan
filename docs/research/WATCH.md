@@ -6,16 +6,18 @@ of the Claude Code session runs this once a week, in the late afternoon, and wri
 
 **The state to compare with:** [VISION_AUDIO_2026-12-29](VISION_AUDIO_2026-12-29.md),
 [VIDEO_FROM_CODE_2026-12-29](VIDEO_FROM_CODE_2026-12-29.md), [AGENTS_AND_SMALL_MODELS_2026-12-29](AGENTS_AND_SMALL_MODELS_2026-12-29.md),
-[CREATIVE_APPS_2026-12-29](CREATIVE_APPS_2026-12-29.md), and the last `WATCH_*` file.
+[CREATIVE_APPS_2026-12-29](CREATIVE_APPS_2026-12-29.md), [LIVE_TEACH_EXPORT_2026-12-29](LIVE_TEACH_EXPORT_2026-12-29.md), and the last `WATCH_*` file.
 
 ## The five questions
 
-1. **Vision.** Is there something better than RF-DETR (boxes), OWLv2 (boxes from words), MediaPipe (body, hands), DINOv2 (the
+1. **Vision, and teaching by example.** Is there something better than RF-DETR (boxes), OWLv2 (boxes from words), MediaPipe (body, hands), DINOv2 (the
    same one again) **that we may ship**? Look at the releases of roboflow/rf-detr and google-ai-edge/mediapipe, the newest
    detectors of onnx-community on the Hub, and Papers' new detectors.
 2. **An unknown object in space.** The [BOP leaderboards](https://bop.felk.cvut.cz/leaderboards/), colour only and with no 3D
    model; Metric6D's releases and issues; any method with free code, free weights and a free renderer.
-3. **Sound.** Voice detection, beats, notes, who speaks when, music.
+3. **Sound.** Voice detection, beats, notes, who speaks when, music. **A live conversation** ([LOCAL_LIVE_PLAN](../plans/LOCAL_LIVE_PLAN.md)):
+   MiniCPM-o (French in its card? more than one conversation on one card?), Qwen's next Omni, a French end-of-sentence
+   detector we may ship, French voices.
 4. **Films from code.** cinetic, nanolize, HyperFrames, Mediabunny: a release that changes LOL_MOTION_PLAN?
 5. **Tools and small models.** ArtCraft's apps and their servers (FilmCraft's folder limit; the suite's server out of its
    flag), sketchup-mcp2, RhinoAI, physika, Pi, Strata, Neutrino, Inkling: a release that changes one of our plans?

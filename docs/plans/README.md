@@ -55,8 +55,9 @@ processed in a cloud; the code follows the ponytail ladder.
   (`3065ccf5`); not released.
 - [COMFYQ_FOLLOW_PLAN.md](COMFYQ_FOLLOW_PLAN.md) — **LOL Vibe's Generate: a job still followed after the app restarts**
   (review 2026-12-24 L4). **Approved 2026-12-29 18:29, built the same day** (`40c56651`); not released.
-- [NEXT_CHAPTER_OVERVIEW.md](NEXT_CHAPTER_OVERVIEW.md) — **the map of the seven plans of 2026-12-29** (apps as tools, the
-  Computer as a backend, vision and sound, LOL Motion, helper models, Pi, Gemini Live). The first steps of four are
+- [NEXT_CHAPTER_OVERVIEW.md](NEXT_CHAPTER_OVERVIEW.md) — **the map of the plans of 2026-12-29** (apps as tools, the
+  Computer as a backend, vision and sound, LOL Motion, helper models, Pi; and since 20:22 a local live conversation,
+  teaching a model, exporting an app; Gemini Live is set aside). The first steps of four are
   approved (2026-12-29 20:22): section 1, first item. The rest: section 4.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
@@ -1129,7 +1130,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
-- **The seven plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)): what is not approved yet of each, in the order
+- **The plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)): what is not approved yet of each, in the order
   recommended. No code before the owner's yes:
   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md): the ArtCraft suite, SketchUp, Rhino, physika, and a chat that suggests its tools.
      Steps 2 to 6 (the rest of the suite, then SketchUp, Rhino, physika).
@@ -1140,7 +1141,10 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      followed in space, as an experiment. A sentence for privacy.md.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4).
   6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night or two with the farm closed.
-  7. [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md): breaks *Local only*; exact words to approve, or not.
+  7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; MiniCPM-o 5.5 for one
+     evening (25 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
+  8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
+  9. [EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md): a page and its graphs as a folder that runs without LlmOnLan.
 - **The Farm app's Ollama and Python downloads are unpacked with no checksum** (found 2026-12-25, night n° 46, beside
   the client's L8): `farm-app/src/main/runtimeManager.ts` `fetchAndExtract` downloads the pinned
   `ollama-windows-amd64.zip` (and the other platforms' archives) and python-build-standalone's archive from their
