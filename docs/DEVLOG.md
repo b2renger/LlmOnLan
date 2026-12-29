@@ -206,7 +206,7 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
   each file byte-identical to the one tested. With all five, the farm suite gives 366 passed, 3 skipped, on Node
   26.13.0 and on Electron 45.7.0, with `LOL_PYSVC_PYTHON` set so the services' check runs and passes; the Farm app's
   `npm test` passes.
-  **Again at 04:11–04:12**, with the no-document test (thirteen behaviours, six new tests and seven additions): the five
+  **Again at 04:11–04:12**, with the no-document test (thirteen behaviours: six new tests, and additions inside five existing ones): the five
   apply, each file byte-identical to the one tested; 367 passed, 3 skipped, on both Nodes; the Farm app's suite
   passes.
 
