@@ -93,7 +93,7 @@ file stays the whole list.
    at the precision its format names. With `8d20f6e4`'s catalog values put back it fails on exactly Qwen4's two rows
    (*FP8 … classed 16-bit, named 8-bit*; *GGUF Q4_K_M: classed 8-bit, named 4-bit*). **And a fifth** (night n° 49's revert check,
    farm-v0.0.53 to 63 and two older commits):
-   [2026-12-29-n49.farm-revert-gaps-test.patch](../reviews/2026-12-29-n49.farm-revert-gaps-test.patch), twelve
+   [2026-12-29-n49.farm-revert-gaps-test.patch](../reviews/2026-12-29-n49.farm-revert-gaps-test.patch), thirteen
    behaviours each undone alone with no test failing, now each failing its test:
    - `lol down`'s use of `ownRuntime`, and `lol up`'s stale-run reap through it;
    - the Ollama the run started, killed only while it is still an Ollama (`c19d5fab`);
@@ -104,9 +104,11 @@ file stays the whole list.
    - vLLM started beside LiteLLM and the plugins (`04030e5d`);
    - a 32-bit state not said to give drafting's memory back (`3e8e82b1`);
    - the OCR service's declared length past 100 MB refused before reading (`4bcd8bc1`; in
-     `farm/src/pysvc/check_services.py`, which ships with the farm).
+     `farm/src/pysvc/check_services.py`, which ships with the farm);
+   - **no document stays on the farm:** the reader's folder emptied at its start, at its stop and after `lol down`'s
+     kill (`291fb0fc`; privacy.md: the farm keeps nothing). Each of the three could be removed with no test failing.
 
-   Apply the five in this order: they apply together. With all five the farm suite passes: 366 passed, 3 skipped,
+   Apply the five in this order: they apply together. With all five the farm suite passes: 367 passed, 3 skipped,
    on Node 26.13.0 and on the Farm app's Electron 45.7.0, with `LOL_PYSVC_PYTHON` set to `farm/.venv`'s Python so
    the services' check runs. The Farm app's `npm test` passes too. Then run the farm's suite on both Nodes, and the
    Farm app's.

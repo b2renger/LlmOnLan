@@ -163,11 +163,34 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       fails without that guard. The speech service already had the same case.
   - **Not checked:** `ae171c98`, whose test is the opt-in lifecycle run (a fake vLLM in WSL, a real `lol up`).
     `528475ef` (Gemma 4 26B shipped) did not load and was not undone by hand. `1a8579c3` is a comment.
+- **farm-v0.0.52, 51 and 50 (20 commits), 03:51–04:02:** at seven weeks back the method blurs. 9 of the 20 did not
+  load with later hunks dropped, and of the rest my trace credits few failures to the commit undone (`f0c3db67`,
+  `64b23a55`). Not read further, but for the two privacy commits:
+  - **`291fb0fc`, no document left behind by a kill: guarded by no test.** The reader's work folder is emptied at
+    the reader's start (`extract.js` `spawnExtract`), at its stop from the panel (`registry.js` `afterStop`) and
+    after `lol down`'s kill (`down.js`). Each of the three could be removed with every test passing: FA-4's test
+    calls `clearWork()` itself. **A test now covers all three**, a file left in the folder each time. It passes on
+    HEAD and fails with each removed, naming which.
+  - `d80db809`'s street address is the client's (`homeAssistant.ts`); its farm half is accessibility labels. Not
+    checked.
+- **v0.2.21 (2) and v0.2.20 (20), 03:26–04:04:**
+  - **Caught by their own test:** `b0ecae85`, `9d268d28`, `3df9a711`, `32721f7b`, `acc6180c`, `3d64ef10`,
+    `8a7511e7`; and `8c157eed` (a lost wake in the Computer's runner, when an answer comes while the loop writes its
+    journal), by the harness: `k3-control` passes on HEAD and times out undone. Its unit test misses that race.
+  - **Probably their own, not confirmed:** `6e5ce299`, `a3bd87ca`.
+  - **Not run:** the harness's Plan-first scenarios, which `2b0bc80b`, `5cf67438`, `98d6e7a1` and `e67bcdde`'s fixes
+    rest on (each undone passes the unit suite); `cd83fa8b` (`k30` and `page-window-e2e.cjs`); `bdd91e70` (the
+    real-dsh test); `81354ab3` and `40057e54`, blurred by a later strings change. `2713c07f` and `415ac39f` did not
+    build and were not undone by hand.
+  - **Strings or comments:** `4ef4d42e`, `79073f55`.
 - **The fifth patch, regenerated (03:45):** twelve behaviours in three files: `farm/test/run.js`,
   `farm-app/test/supervisor.test.js`, `farm/src/pysvc/check_services.py`. On a clean `main` the five apply in order,
   each file byte-identical to the one tested. With all five, the farm suite gives 366 passed, 3 skipped, on Node
   26.13.0 and on Electron 45.7.0, with `LOL_PYSVC_PYTHON` set so the services' check runs and passes; the Farm app's
   `npm test` passes.
+  **Again at 04:21**, with the no-document test (thirteen behaviours, six new tests and seven additions): the five
+  apply, each file byte-identical to the one tested; 367 passed, 3 skipped, on both Nodes; the Farm app's suite
+  passes.
 
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 

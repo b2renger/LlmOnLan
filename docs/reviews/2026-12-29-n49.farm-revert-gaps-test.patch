@@ -25,7 +25,35 @@ diff --git a/farm/test/run.js b/farm/test/run.js
      assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
      assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
      // After the job saves the block, the Basalt section and its switch stay without a restart: both read the file live.
-@@ -4676,7 +4686,8 @@
+@@ -3589,6 +3599,27 @@
+     assert.equal(snap.extract.url, `http://${primaryAddress()}:8890`);
+ });
+ 
++test('no document stays on the farm: the reader\'s folder is emptied at its start, at its stop and after lol down\'s kill (LOG-2, 291fb0fc; night n° 49: each undone, no test failed)', () => {
++    const extractMod = require('../src/extract');
++    const hadWork = fs.existsSync(extractMod.WORK);   // this checkout's real folder (see FA-4 above): put back as it was
++    const left = path.join(extractMod.WORK, 'lolocr_x');
++    const leave = () => { fs.mkdirSync(left, { recursive: true }); fs.writeFileSync(path.join(left, 'input.pdf'), 'a document'); };
++    try {
++        leave();
++        extractMod.spawnExtract(defaultConfig(), { key: 'k', model: 'm', ollamaUrl: 'http://127.0.0.1:11434/api/generate' }, () => ({ pid: null, on() {}, stdout: null, stderr: null }));
++        assert.ok(!fs.existsSync(left), 'its start: what a killed run left is gone before it reads anything');
++        leave();
++        const ocr = require('../src/plugins/registry').DESCRIPTORS.find((d) => d.id === 'ocr');
++        ocr.afterStop();
++        assert.ok(!fs.existsSync(left), 'its stop from the panel (the registry\'s afterStop)');
++        const down = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'down.js'), 'utf8');
++        assert.ok(/await killTree\(rt\.extractPid\);[\s\S]{0,200}\n\s*require\('\.\.\/extract'\)\.clearWork\(\);/.test(down), 'lol down: after its kill, which skips the service\'s own cleanup');
++    } finally {
++        fs.rmSync(left, { recursive: true, force: true });
++        if (hadWork) fs.mkdirSync(extractMod.WORK, { recursive: true });
++    }
++});
++
+ test('standby catalog edits leave the routing byte-identical (FA-5 no-restart guard)', () => {
+     for (const engine of ['llamacpp', 'external']) {
+         const c = defaultConfig();
+@@ -4676,7 +4707,8 @@
          asked.push(req.url);
          if (req.url === '/workflows/image_flux3_klein_t2i') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(wf)); }
          if (req.url === '/workflows/image_flux3_klein_t2i/parameters') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(params)); }
@@ -35,7 +63,7 @@ diff --git a/farm/test/run.js b/farm/test/run.js
          res.writeHead(404); res.end();
      });
      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-@@ -9547,6 +9558,44 @@
+@@ -9547,6 +9579,44 @@
      assert.equal(await p.isOllamaProcess(process.pid), false, 'this test\'s own process is not an Ollama');
  });
  
@@ -80,7 +108,7 @@ diff --git a/farm/test/run.js b/farm/test/run.js
  test('storage (review): Add and Use refused while the models move; a folder on another computer refused', withStorageRoot('rvuse', async (root) => {
      const rig = storageRig(root, {});
      let release; const gate = new Promise((r) => { release = r; });
-@@ -9858,6 +9907,16 @@
+@@ -9858,6 +9928,16 @@
      const rag = PR.pickFor('rag', box);
      assert.equal(rag.model, 'qwen3.8-27b-nvfp4');
      assert.ok(rag.reasons.some((r) => /^Qwen3\.8 27B · NVFP4 drafts ahead with its MTP layer: .*about a quarter more memory for each conversation, most of which its recurrent state kept in 16 bits gives back\. The estimate above counts them only where it was measured so \(32k on an RTX PRO 6000\); the seats the farm sets when it starts count both\.$/.test(r)), rag.reasons.join('\n'));
