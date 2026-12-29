@@ -42,6 +42,7 @@ registerStrings('comfyq', {
   waitingSoon: 'Waiting: next in line. Write “cancel” to take it out of the queue.',
   running: 'Running{progress}.',
   done: 'Done in about {seconds} s.',
+  doneMeanwhile: 'Done while LlmOnLan was closed.',
   failedShort: 'It failed: {why}',
   cancelled: 'Cancelled.',
   resultOther: 'A result LOL Vibe does not show ({kind}): open it from ComfyQ’s own page{page}.',

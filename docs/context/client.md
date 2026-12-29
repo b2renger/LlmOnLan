@@ -75,6 +75,9 @@
   its markdown form and its video or sound (`app/transfer-format.mjs`, L9).
   A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
   `media-src 'self' data:` allows (missing until 2026-12-23: the player was refused; harness k44 step 5b).
+  A followed job **outlives a
+  restart of the app** (COMFYQ_FOLLOW_PLAN, 2026-12-29, not released yet): kept in the store under `comfyq:jobs` without its
+  prompt, followed again once the farm that booked it is the active one, looked at once however old it is.
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
   default: shape, size, duration, steps, seed) are sent with their defaults, the seed drawn afresh (2026-12-22). **In Open
   WebUI, by a tool call** (COMFYQ_PLAN step 4, `src/main/comfyqTools.ts`): the *ComfyQ* tool server (owui-contract), the

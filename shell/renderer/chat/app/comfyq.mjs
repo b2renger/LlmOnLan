@@ -16,6 +16,8 @@ import { t } from '../core/i18n.mjs';
 import '../strings/comfyq.en.mjs';
 import { getComfyq, postComfyq, getComfyqAuth, getComfyqBlob } from '../net/comfyq.mjs';
 import { dataUrlOf } from './pictures.mjs';
+import { EV } from '../core/events.mjs';
+import { KV_KEYS } from '../core/types.mjs';
 
 /** Kinds in the order a person meets them (ComfyQ's `category`). */
 const KINDS = ['t2i', 'image-edit', 'i2i', 'i2v', 'video-edit', 'preprocessor', 'audio', '3d', 'description'];
@@ -205,17 +207,36 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
   const following = new Map();
   const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
-  /** Follow one job until it ends (an hour at most), the reply rewritten as it changes; its results kept with the chat.
-   * ponytail: in memory and an hour at most (review 2026-12-24 L4): a restart of the app, or a job still waiting after an
-   * hour, leaves the reply on its last state; a follow kept across restarts is a plan. */
-  async function follow(/** @type {string} */ threadId, /** @type {any} */ caps, /** @type {any} */ g, /** @type {string} */ job, /** @type {string} */ head, /** @type {any} */ update) {
+  /** The jobs followed, kept in LOL Vibe's store so that a restart of the app finds them (COMFYQ_FOLLOW_PLAN; the owner,
+   * 2026-12-29): which farm booked it, the reply it rewrites, the machine and the time. Not on the message: the farm lets
+   * one job wait or run per computer, so there is nothing to search at start, and a chat's export never carries it.
+   * @type {Map<string, {job: string, farmId: string|null, threadId: string, messageId: string, key: string, machine: string, head: string, bookedAt: number}>} */
+  const kept = new Map();
+  const saveKept = async () => { try { if (app.repo && typeof app.repo.kvSet === 'function') await app.repo.kvSet(KV_KEYS.comfyqJobs, [...kept.values()]); } catch { /* followed in memory all the same */ } };
+  /** The jobs a loop of this window follows now. */
+  const live = new Set();
+
+  /** Rewrites a reply as its job waits, runs and ends (its results as the reply's parts). */
+  const writer = (/** @type {any} */ row) => async (/** @type {string} */ content, /** @type {any[]|null} */ parts) => {
+    // The chat deleted while its job waited (review 2026-12-24 L1): nothing is written back into it.
+    if (!(await app.repo.getThread(row.threadId))) return;
+    row.content = content;
+    if (Array.isArray(parts)) row.parts = parts;
+    row.updatedAt = app.now();
+    await app.repo.finalize(row);
+    if (app.view && row.threadId === app.state.threadId) app.view.upsert(row);
+  };
+
+  /** Follow one job until it ends (an hour after its booking at most), the reply rewritten as it changes; its results
+   * kept with the chat. `since`: a job booked before this start of the app, whose first look counts whatever its age. */
+  async function follow(/** @type {string} */ threadId, /** @type {any} */ caps, /** @type {any} */ g, /** @type {string} */ job, /** @type {string} */ head, /** @type {any} */ update, /** @type {number|null} */ since = null) {
     const self = selfUrlOf(caps); const key = caps.apiKey || null;
     const q = `machine=${encodeURIComponent(g.key)}&job=${encodeURIComponent(job)}`;
-    let last = ''; const started = now(); /** @type {number|null} */ let failedSince = null; const page = pageOf(g.key);
+    let last = ''; const started = since == null ? now() : since; let looks = 0; /** @type {number|null} */ let failedSince = null; const page = pageOf(g.key);
     // The chat may be deleted while its job waits (review 2026-12-24 L1): its result is then not kept.
     const chatThere = async () => !app.repo || typeof app.repo.getThread !== 'function' || !!(await app.repo.getThread(threadId));
     try {
-      while (now() - started < 3600e3) {
+      do {
         const r = await getComfyqAuth(`${self}/lol/comfyq/job?${q}`, key);
         if (r.status !== 200 || !r.json || !r.json.status) {
           if (failedSince == null) failedSince = now();
@@ -230,7 +251,7 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
           await sleep(followMs);
           continue;
         }
-        failedSince = null;
+        failedSince = null; looks++;
         const s = r.json;
         if (!(await chatThere())) {
           if (s.status === 'scheduled' || s.status === 'processing') await postComfyq(`${self}/lol/comfyq/cancel`, { machine: g.key, job }, key);
@@ -249,20 +270,49 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
             const id = await app.repo.putAttachment({ threadId, name, mime: blob.type || o.mime, size: blob.size, sha256: null, status: 'ready', blob });
             if (id) parts.push(o.kind === 'image' ? { type: 'image', attId: String(id) } : { type: 'comfyq-media', attId: String(id), kind: o.kind, mime: blob.type || o.mime });
           }
-          await update([head, '', t('comfyq.done', { seconds: Math.round((now() - started) / 1000) }), ...notes].join('\n'), parts);
+          await update([head, '', since != null && looks === 1 ? t('comfyq.doneMeanwhile') : t('comfyq.done', { seconds: Math.round((now() - started) / 1000) }), ...notes].join('\n'), parts);
           return;
         }
         const txt = stateText(head, s, now(), page);
         if (txt !== last) { last = txt; await update(txt, null); }
         if (!s || !s.status || s.status === 'failed' || s.status === 'cancelled' || s.status === 'unknown') return;
         await sleep(followMs);
-      }
+      } while (failedSince != null || now() - started < 3600e3);
       // The hour is up (review 2026-12-24 L4: the reply stayed on its last state with no word).
       await update(`${head}\n\n${t('comfyq.followEnded', { machine: escapeMd(g.machine), page })}`, null);
     } catch (e) {
       await update(`${head}\n\n${t('comfyq.lostTrack', { why: escapeMd(String((e && /** @type {any} */ (e).message) || e).slice(0, 120)), page })}`, null);
-    } finally { if ((following.get(threadId) || {}).job === job) following.delete(threadId); }
+    } finally {
+      if ((following.get(threadId) || {}).job === job) following.delete(threadId);
+      live.delete(job);
+      if (kept.delete(job)) await saveKept();
+    }
   }
+
+  /** At a start of the app: the jobs it was following, followed again, once the farm that booked them is the active one
+   * (its relay answers only the address that booked). Read once from the store on disk; asked again at each farm tick,
+   * for a farm chosen later. */
+  let read = false;
+  async function resume(/** @type {any} */ caps) {
+    if (!caps || !selfUrlOf(caps) || !app.repo || typeof app.repo.kvGet !== 'function') return;
+    if (!read) {
+      await app.repo.ready;
+      if (read || app.repo.mode !== 'idb') return;
+      read = true;
+      for (const x of (await app.repo.kvGet(KV_KEYS.comfyqJobs, null)) || []) if (x && x.job && !kept.has(x.job)) kept.set(x.job, x);
+    }
+    for (const x of kept.values()) {
+      if (live.has(x.job) || x.farmId !== (caps.id || null)) continue;
+      live.add(x.job);
+      const row = (await app.repo.getMessages(x.threadId)).find((/** @type {any} */ m) => m.id === x.messageId);
+      if (!row) { live.delete(x.job); kept.delete(x.job); await saveKept(); continue; }   // its reply was deleted
+      // The app may have died before the reply was written whole.
+      row.status = 'local'; row.error = null; row.markdown = true;
+      following.set(x.threadId, { machine: x.key, job: x.job, name: x.machine });
+      void follow(x.threadId, caps, { key: x.key, machine: x.machine }, x.job, x.head, writer(row), x.bookedAt);
+    }
+  }
+  if (app.bus && typeof app.bus.on === 'function') app.bus.on(EV.FARM_TICK, (/** @type {any} */ p) => { void resume(p && p.caps).catch((err) => console.warn('[lolchat] comfyq resume failed', err)); });
 
   /** Generate with the chosen model: the pictures up, the job booked, its first state; then follow() it. */
   async function generate(/** @type {string} */ threadId, /** @type {string} */ text, /** @type {any} */ caps, /** @type {any} */ ctx) {
@@ -287,10 +337,15 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
     if (b.status !== 200 || !b.json || !b.json.ok) return t('comfyq.refused', { why: escapeMd((b.json && b.json.error) || b.error || `HTTP ${b.status}`) });
     const head = t('comfyq.booked', { title: escapeMd(g.title || g.model), machine: escapeMd(g.machine) });
     following.set(threadId, { machine: g.key, job: b.json.job, name: g.machine });
+    live.add(b.json.job);
+    if (ctx && ctx.row) {
+      kept.set(b.json.job, { job: b.json.job, farmId: caps.id || null, threadId, messageId: ctx.row.id, key: g.key, machine: g.machine, head, bookedAt: now() });
+      await saveKept();
+    }
     const first = await getComfyqAuth(`${self}/lol/comfyq/job?machine=${encodeURIComponent(g.key)}&job=${encodeURIComponent(b.json.job)}`, key);
-    const now = stateText(head, first.status === 200 ? first.json : { status: 'scheduled', ahead: 0 });
+    const said = stateText(head, first.status === 200 ? first.json : { status: 'scheduled', ahead: 0 });
     if (ctx && typeof ctx.update === 'function') setTimeout(() => { void follow(threadId, caps, g, b.json.job, head, ctx.update); }, followMs);
-    return now;
+    return said;
   }
 
   /** The reply to a message while Generate is on. Never throws: a failure is a sentence. */
@@ -328,7 +383,7 @@ export function install(/** @type {any} */ app, { followMs = 3000, now = Date.no
     }
   }
 
-  app.comfyq = { active: () => on, answer };
+  app.comfyq = { active: () => on, answer, writer };
 
   // A generated video or sound in the reply (a picture uses the 'image' part's renderer).
   app.registry.add(app.SLOTS.PART_RENDERERS, {

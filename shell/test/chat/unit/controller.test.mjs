@@ -14,6 +14,7 @@ import { openRepoSync } from '../../../renderer/chat/state/repo.mjs';
 import { createMemoryBackend } from '../../../renderer/chat/state/backend-memory.mjs';
 import { createGovernor } from '../../../renderer/chat/net/governor.mjs';
 import { createController, titleFrom } from '../../../renderer/chat/app/controller.mjs';
+import { install as installComfyq } from '../../../renderer/chat/app/comfyq.mjs';
 import '../../../renderer/chat/strings/core.en.mjs';
 import '../../../renderer/chat/strings/net.en.mjs';
 import '../../../renderer/chat/strings/composer.en.mjs';
@@ -973,11 +974,14 @@ export default (test) => {
     // chat was deleted, it wrote the reply back: a message kept with no chat.
     const { app, controller } = await makeWorld();
     /** @type {any} */ let ctx = null;
-    app.comfyq = /** @type {any} */ ({ active: () => true, answer: async (/** @type {string} */ _t, /** @type {string} */ _s, /** @type {any} */ _c, /** @type {any} */ x) => { ctx = x; return 'Booked.'; } });
+    installComfyq(app);
+    const { writer } = /** @type {any} */ (app).comfyq;
+    app.comfyq = /** @type {any} */ ({ active: () => true, writer, answer: async (/** @type {string} */ _t, /** @type {string} */ _s, /** @type {any} */ _c, /** @type {any} */ x) => { ctx = x; return 'Booked.'; } });
     const thread = controller.newThread();
     await controller.send({ text: 'a red bicycle', parts: [], model: 'assistant' });
     await settle();
     assert.equal(typeof (ctx && ctx.update), 'function', 'Generate was asked, with the reply\'s update');
+    assert.deepEqual([ctx.row.threadId, ctx.row.role], [thread.id, 'assistant'], 'and the reply itself, which a restart finds again');
     await app.repo.deleteThread(thread.id);
     await ctx.update('Done in about 40 s.', [{ type: 'image', attId: 'att-1' }]);
     await settle();
@@ -991,7 +995,7 @@ export default (test) => {
     // (projects/schedule.mjs, ui/project-panel.mjs): with Generate on, they went to ComfyQ, not to the coding agent.
     const { app, controller } = await makeWorld();
     /** @type {string[]} */ const asked = [];
-    app.comfyq = /** @type {any} */ ({ active: () => true, answer: async (/** @type {string} */ _t, /** @type {string} */ said) => { asked.push(said); return 'ComfyQ.'; } });
+    app.comfyq = /** @type {any} */ ({ active: () => true, writer: () => async () => {}, answer: async (/** @type {string} */ _t, /** @type {string} */ said) => { asked.push(said); return 'ComfyQ.'; } });
     const calls = stubFetch(sseResponse([chunk({ content: 'on it' }), chunk({}, 'stop')]));
     try {
       const thread = controller.newThread();

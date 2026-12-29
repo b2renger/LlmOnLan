@@ -45,7 +45,7 @@ export default [
   {
     name: 'k44-comfyq-list-guide-generate-cancel',
     needsMock: true,
-    timeoutMs: 120000,
+    timeoutMs: 180000,
     allowConsoleErrors: FARM_ERRORS,
     async run(/** @type {any} */ h) {
       await h.fresh();
@@ -165,6 +165,28 @@ export default [
       await replyWith(h, /Asked MOCK-COMFYQ to cancel it/);
       h.eq((await h.mock.log({ path: '/lol/comfyq/cancel' })).length, 1, 'one cancel sent');
       await replyWith(h, /[Cc]ancelled/, second, 15000);
+
+      // 6b. The app closed while a job waits, and opened again (COMFYQ_FOLLOW_PLAN): the reply goes on to its result.
+      await send(h, 'list');
+      await replyWith(h, /Flux Dev[\s\S]*Qwen Image Edit/);
+      await send(h, '1');
+      await replyWith(h, /Describe the subject first/);
+      await send(h, 'a paper boat at dawn');
+      await replyWith(h, /Waiting: 1 job\(s\) ahead/);
+      const third = await rows(h);
+      const polled = (await h.mock.log({ path: '/lol/comfyq/job' })).length;
+      await h.reload();
+      await h.waitFor(() => (window.LolChat && window.LolChat.ready ? true : null));
+      await replyWith(h, /Done in about|Done while LlmOnLan was closed/, third, 25000);
+      await h.waitFor((/** @type {number} */ k) => {
+        const row = document.querySelectorAll('#lolchat .chat-msg.assistant')[k - 1];
+        const i = row && row.querySelector('img');
+        return i && /^data:image\/png/.test(i.getAttribute('src') || '') ? true : null;
+      }, { timeout: 10000, args: [third] });
+      h.assert((await h.mock.log({ path: '/lol/comfyq/job' })).length > polled, 'the job was asked about after the restart');
+      h.eq((await h.mock.log({ path: '/lol/comfyq/book' })).length, 3, 'and not booked again');
+      await h.click('#lolchat .chat-comfyq');
+      h.eq(await pill(), 'true', 'Generate is off at a start, and turns on again');
 
       // 7. Generate off: the next message is the chat model's again.
       await h.click('#lolchat .chat-comfyq');

@@ -477,17 +477,10 @@ export function createController(app) {
           const row = target;
           // Its text is markdown (a numbered list, a guide with links): drawn as a body, still a note (render/thread-view.mjs).
           row.markdown = true;
-          // A job followed after this reply rewrites it as it waits, runs and ends (its results as the row's parts).
-          const update = async (/** @type {string} */ content, /** @type {any[]|null} */ parts) => {
-            // The chat deleted while its job waited (review 2026-12-24 L1): nothing is written back into it.
-            if (!(await repo().getThread(row.threadId))) return;
-            row.content = content;
-            if (Array.isArray(parts)) row.parts = parts;
-            row.updatedAt = app.now();
-            await repo().finalize(row);
-            if (app.view && onScreen(row.threadId)) app.view.upsert(row);
-          };
-          return await localNote(target, how, { status: 'local', content: await app.comfyq.answer(threadId, said, c, { draft: o.draft || null, update }), error: null });
+          // A job followed after this reply rewrites it as it waits, runs and ends (its results as the row's parts),
+          // also after a restart of the app: comfyq.mjs keeps which reply it is.
+          const update = app.comfyq.writer(row);
+          return await localNote(target, how, { status: 'local', content: await app.comfyq.answer(threadId, said, c, { draft: o.draft || null, update, row }), error: null });
         }
         if (c.keyMissing) {
           return await localNote(target, how, {

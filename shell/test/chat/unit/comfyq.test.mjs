@@ -7,6 +7,7 @@ import { escapeMd, listMarkdown, pickOf, guideMarkdown, selfUrlOf, install, plan
 import { parseBlocks } from '../../../renderer/chat/render/md-block.mjs';
 import { parseInline } from '../../../renderer/chat/render/md-inline.mjs';
 import { capsFromBridge } from '../../../renderer/chat/net/farm.mjs';
+import { EV } from '../../../renderer/chat/core/events.mjs';
 
 /** Every node of a parsed markdown tree, the inline nodes of each block's text included (as the renderer parses
  * them). @param {any} n @param {any[]} out */
@@ -349,6 +350,81 @@ export default (/** @type {any} */ test) => {
       assert.equal(uploads, 3, 'two refusals, then sent');
       await answer('g', 'cancel', caps);
       await new Promise((r) => setTimeout(r, 30));
+    } finally { globalThis.fetch = was; }
+  });
+
+  test('comfyq (COMFYQ_FOLLOW_PLAN): a job is followed again after the app restarts, by the farm that booked it: its result, "cancel", an hour passed, a reply deleted', async () => {
+    // LOL Vibe followed a job in memory only: quit while it waited (the end of a lesson, an update), and the reply stayed
+    // on "Waiting" for good, its result never in the chat.
+    const caps = { ...capsFromBridge({ openaiBaseUrl: 'http://10.0.0.5:4000/v1', host: '10.0.0.5', httpPort: 41997, apiKey: 'pw', comfyq: { machines: 1, models: 1 } }), id: 'farm-a' };
+    const was = globalThis.fetch;
+    let t = 1_000_000; /** @type {any} */ let job = { status: 'scheduled', ahead: 2 }; /** @type {string[]} */ let asked = [];
+    globalThis.fetch = /** @type {any} */ (async (/** @type {string} */ url) => {
+      asked.push(new URL(url).pathname);
+      const j = (/** @type {any} */ o, status = 200) => ({ status, json: async () => o, blob: async () => new Blob(['PNG'], { type: 'image/png' }) });
+      if (url.endsWith('/lol/comfyq')) return j({ machines: [{ key: '192.0.2.5:3000', name: 'AN-ONE', models: [{ id: 'krea', title: 'Krea', kind: 't2i' }] }] });
+      if (url.includes('/lol/comfyq/guide')) return j({ machine: 'AN-ONE', model: 'krea', title: 'Krea', kind: 't2i', inputs: [{ key: 'text', type: 'textarea', required: true }] });
+      if (url.endsWith('/lol/comfyq/book')) return j({ ok: true, job: 'job-1' });
+      if (url.endsWith('/lol/comfyq/cancel')) { job = { status: 'cancelled' }; return j({ ok: true }); }
+      if (url.includes('/lol/comfyq/job')) return j(job);
+      if (url.includes('/lol/comfyq/output')) return j(null);
+      return j({}, 404);
+    });
+    const DONE = { status: 'completed', outputs: [{ kind: 'image', mime: 'image/png', file: 'out/a.png' }] };
+    const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+    /** What a quit leaves on disk. */
+    const disk = { kv: /** @type {any} */ ({}), rows: /** @type {any[]} */ ([]) };
+    /** A start of the app on that disk. `dead` stands for the quit: nothing it still does is written, and its loop's hour is up at once. */
+    const start = () => {
+      /** @type {any} */ const on = {}; const life = { dead: false, n: 0 };
+      const app = /** @type {any} */ ({ registry: { add: () => {} }, SLOTS: { COMPOSER_ACTIONS: 'a', PART_RENDERERS: 'p' }, now: () => t, state: { threadId: null },
+        bus: { on: (/** @type {string} */ ev, /** @type {any} */ f) => { on[ev] = f; } },
+        repo: { ready: Promise.resolve(), mode: 'idb', putAttachment: async () => 'att-1', getThread: async () => ({ id: 'g' }), getMessages: async () => structuredClone(disk.rows),
+          finalize: async (/** @type {any} */ m) => { if (!life.dead) disk.rows = [structuredClone(m)]; },
+          kvGet: async (/** @type {string} */ k, /** @type {any} */ d) => structuredClone(disk.kv[k] ?? d), kvSet: async (/** @type {string} */ k, /** @type {any} */ v) => { if (!life.dead) disk.kv[k] = structuredClone(v); } } });
+      install(app, { followMs: 1, now: () => (life.dead ? t + (life.n += 3600e3) : t) });
+      return { app, life, tick: (/** @type {any} */ c) => on[EV.FARM_TICK]({ caps: c }) };
+    };
+    /** Book a job in a first life of the app, then quit it; `reply`: what the reply held on disk. */
+    const bookAndQuit = async (reply = {}) => {
+      job = { status: 'scheduled', ahead: 2 }; asked = []; disk.kv = {}; disk.rows = [];
+      const a = start(); const row = { id: 'm1', threadId: 'g', role: 'assistant', status: 'local', content: '', ...reply };
+      await a.app.comfyq.answer('g', 'hi', caps); await a.app.comfyq.answer('g', '1', caps);
+      const text = await a.app.comfyq.answer('g', 'a red bicycle', caps, { draft: { text: 'a red bicycle', parts: [] }, row, update: async () => {} });
+      disk.rows = [{ ...row, content: text }];
+      a.life.dead = true; await wait(10); asked = [];
+      return text;
+    };
+    const until = async (/** @type {() => boolean} */ f) => { for (let i = 0; i < 300 && !f(); i++) await wait(5); };
+    const jobs = () => (disk.kv['comfyq:jobs'] || []).length;
+    try {
+      assert.match(await bookAndQuit({ status: 'interrupted', error: { kind: 'x' } }), /Waiting: 2 job/);
+      assert.equal(jobs(), 1, 'the job is on disk once booked');
+      assert.ok(!JSON.stringify(disk.kv).includes('red bicycle'), 'without the prompt');
+      const b = start();
+      b.tick({ ...caps, id: 'farm-b' }); await wait(20);
+      assert.equal(asked.length, 0, 'another farm is active: it did not book this job, and is not asked');
+      t += 30_000; b.tick(caps); b.tick(caps); await until(() => asked.length > 0);
+      job = DONE; t += 30_000; await until(() => !!(disk.rows[0].parts));
+      assert.deepEqual([disk.rows[0].parts, disk.rows[0].status, disk.rows[0].error], [[{ type: 'image', attId: 'att-1' }], 'local', null], 'its result is in the reply');
+      assert.match(disk.rows[0].content, /Krea\*\* on AN\\-ONE: booked\.\n\nDone in about 60 s\./, 'timed from its booking');
+      await wait(10); assert.equal(jobs(), 0, 'and it is followed no more');
+      assert.equal(asked.filter((p) => p === '/lol/comfyq/output').length, 1, 'two farm ticks, one follow');
+      // Ended while the app was closed, hours ago: the first look brings it, and no time is invented.
+      await bookAndQuit(); job = DONE; t += 10 * 3600e3;
+      start().tick(caps); await until(() => !!(disk.rows[0].parts));
+      assert.match(disk.rows[0].content, /Done while LlmOnLan was closed\./);
+      // Still waiting after hours: said, not followed for ever.
+      await bookAndQuit(); t += 10 * 3600e3;
+      start().tick(caps); await until(() => /stopped following/.test(disk.rows[0].content));
+      assert.match(disk.rows[0].content, /stopped following this job after an hour/);
+      // "cancel" in its chat, after the restart.
+      await bookAndQuit(); const c = start(); c.tick(caps); await until(() => asked.length > 0);
+      assert.match(await c.app.comfyq.answer('g', 'cancel', caps), /Asked AN\\-ONE to cancel it/);
+      await until(() => /Cancelled\./.test(disk.rows[0].content)); assert.match(disk.rows[0].content, /Cancelled\./);
+      // Its reply deleted meanwhile: dropped, and nothing asked.
+      await bookAndQuit(); disk.rows = []; start().tick(caps); await until(() => jobs() === 0);
+      assert.deepEqual([jobs(), asked.length], [0, 0]);
     } finally { globalThis.fetch = was; }
   });
 };

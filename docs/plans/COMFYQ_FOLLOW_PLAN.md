@@ -1,6 +1,7 @@
 # LOL Vibe's Generate: a job still followed after the app restarts
 
-**Status: proposed by night n° 45 (2026-12-24), waiting on the owner.** From review
+**Status: approved by the owner, 2026-12-29** (*"Build the comfyQ plans"*). **Built the same day, not released yet**; *As
+built*, below, says where the code departs from this plan. Proposed by night n° 45 (2026-12-24), from review
 [SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md) L4, the part that is a feature.
 
 ## Why
@@ -38,6 +39,22 @@ kept in the chat on this computer.
 1. The field, the resume at start, its unit test (a stand-in relay; a job booked, the app's `install` run again, the
    reply ends with the result). **S**. Client.
 2. The harness scenario k44 gains a restart step: book, quit, open, the result in the chat. **S**. Client.
+
+## As built (2026-12-29)
+
+- **Where the job is kept:** one small record in LOL Vibe's own store (`comfyq:jobs`: the farm, the chat, the reply, the
+  machine, the job and the time; never the prompt), not a field on the message. The farm lets one job wait or run per
+  computer, so there is nothing to search at start, and an exported chat cannot carry it. It is written as soon as the
+  job is booked, before the reply is, and removed when the follow ends.
+- **When it resumes:** at the first word from the farm that booked the job. With another farm chosen, it waits for that one.
+- **A job that ended while the app was closed**, however long ago, is looked at once: its result comes into the chat with
+  *Done while LlmOnLan was closed.* One still waiting an hour after its booking gets the sentence that says so. The plan
+  resumed only jobs booked less than an hour ago: a person back the next morning would have found *Waiting* for good.
+- **cancel** works in its chat after the restart. A reply or a chat deleted meanwhile drops the record.
+
+**Checked:** the unit test (each case above, on a stand-in store kept across two lives of the app) and k44's new step 6b,
+in a real window: book, reload, the picture in the reply, booked once. **Not checked:** the packed client quit for real
+while a real ComfyQ job waits.
 
 ## Question for the owner
 

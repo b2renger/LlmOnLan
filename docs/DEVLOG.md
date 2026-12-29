@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (to 19:26), by day: **LOL Vibe's Generate follows its job after a restart** (COMFYQ_FOLLOW_PLAN, built)
+
+`app/comfyq.mjs`: the job is kept in LOL Vibe's store once booked and followed again at the next start, through the farm
+that booked it. The plan's *As built* says why a record and not a field on the message, and what an old job gets.
+- **Unit:** one test, two lives of the app on one stand-in store: another farm active (nothing asked), the right one (the
+  result, once for two ticks), ended hours ago, still waiting after hours, *cancel*, the reply deleted. The suite: 2142
+  passed, 0 failed, 1 skipped; chat-lint 0.
+- **Harness k44** gains the restart (22.5 s in all, passed): book, reload the window, the picture in the reply, 3 bookings
+  for 3 jobs.
+- **Not checked:** the packed client, a real job.
+
 ## 2026-12-29 (19:05-19:22), by day: **Open WebUI's ComfyQ tool, answered by ComfyQ's own server** (COMFYQ_HANDOVER_PLAN steps 1 to 3)
 
 The owner's *"Build the comfyQ plans"* (18:29). `shell/src/main/comfyqOwn.ts`: the tool's entry stays on this computer's

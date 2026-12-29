@@ -843,6 +843,7 @@ export const KV_KEYS = Object.freeze({
   /** @param {string} underlying */ anchorStats: (underlying) => `anchorStats:${underlying}`,
   // K5 (COMPUTER_PLAN §10.1): tutorial progress, one row for every lesson (TutorialProgress).
   computerTutorial: 'computer:tutorial',
+  comfyqJobs: 'comfyq:jobs',               // the ComfyQ jobs Generate follows, for a restart (COMFYQ_FOLLOW_PLAN)
 });
 
 export const TYPES_VERSION = 1;
