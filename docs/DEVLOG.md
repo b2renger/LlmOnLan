@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-29 (02:00–) — Night n° 49: **`8d20f6e4`'s gap closed by a held farm test (the catalog's precision classes), then the revert check further back**
+## 2026-12-29 (02:00–05:01) — Night n° 49: **the revert check taken back to v0.2.17 and farm-v0.0.47: sixteen behaviours no test guarded, each given a test (two committed, fourteen in two held patches), the privacy ones first; the rehearsal's slow first run shown to be the bundle's first run after a day**
 
 **The thread.** No answer in the chat to n° 48's five questions: their defaults are in DECISIONS (`93827613`). No
 open field note; no `> owner:` line; since n° 48's summary only the daily check of 12-28 (`fda7977f`). The
