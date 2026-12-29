@@ -1,7 +1,7 @@
 # APPS_DOOR_PLAN: the ArtCraft suite, SketchUp and Rhino as tools, and a chat that knows them
 
 **Status: steps 0 and 1 approved by the owner, 2026-12-29 (20:22), with the sentence for privacy.md and the door selected in new
-chats. Step 0 is done and passes (the same evening, below); steps 2 to 6 wait for the owner's word.** The owner's asks: *"I want one for
+chats. Steps 0 and 1 are done (the same evening, below; step 1 is not released yet); steps 2 to 6 wait for the owner's word.** The owner's asks: *"I want one for
 sketchup, one for rhino, one for the ArtCraft suite. They should all work the same way we established for unreal, twin
 motion, blender and comfyq"* (18:29), and *"the chat needs to be aware of all the available tools and should be able to
 suggest those to the user when it is pertinent"* (19:46). Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the evidence
@@ -97,10 +97,16 @@ person's computer; only the model is shared.
    kept and shown in the answer as ComfyQ's are, and *ask for a file*. *You see:* a book cover made from a chat, with a
    photo you picked. *Done when:* that job runs on Open WebUI 0.14.3 for real, the file window's wait included, and a path
    outside the folder is refused by a test.
+   **Done 2026-12-29** (`shell/src/main/appsDoor.ts`, not released yet). In the real client on Open WebUI 0.14.3 with Qwen4: the
+   photo picked in the system's window, a finished cover in under 30 s (picture, layered file, PDF), then changed on
+   request in about 70 s. A window left open for 4 minutes is answered, and a later pick is kept. *For step 2:* that
+   change took 102 calls where a crop does it, so each app deserves a few lines of recipes.
 2. **The rest of the suite.** Each app: installed or not, its version, its switch. *Done when:* each of the eight jobs of
    today passes through the door; FilmCraft only with its folder check.
 3. **The suggestion.** The door selected in new chats, and the same list given to LOL Vibe's chat and agent. *You see:*
    the answer that offers PhotoCraft. *Done when:* step 0's sixty requests give the same scores in the real client.
+   *Open WebUI's half came with step 1* (approved with it): with the real prompt, the right app in 99 requests of 108, a
+   wrong one in 5 answers of 180. LOL Vibe's half is left.
 4. **SketchUp.** *From you:* installing the extension in SketchUp 2026 (one file, one restart), or your yes for a session
    to do it. *Done when:* a table, a small house with a roof, and an export are done by Qwen4 on the real SketchUp.
 5. **Rhino.** *From you:* a computer with Rhino 8.19 or later. *Done when:* the same three jobs on the real Rhino.
@@ -118,7 +124,7 @@ Each step brings its help text, its tests, and its line of [owui-contract](../co
 - **The existing table idea stays** ([CREATIVE_APPS_MCP_PLAN](CREATIVE_APPS_MCP_PLAN.md) step 1): one list of apps, not
   one path of code per app. Godot and Figma, approved there, join the same list.
 
-## Privacy: the sentence to add to [privacy.md](../context/privacy.md) (needs your yes)
+## Privacy: the sentence added to [privacy.md](../context/privacy.md) (your yes, 2026-12-29)
 
 > With a creative app's switch on (Preferences, off by default), what that app's tools answer (names, measures, a
 > picture of the document) goes to the farm's model with the next request; Open WebUI or LOL Vibe keeps it with the

@@ -9,6 +9,29 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (21:06-21:38), by day: **one door for the creative apps, built, with PhotoCraft behind it** (APPS_DOOR_PLAN step 1)
+
+A new chat in Open WebUI has *Apps on this computer*: it knows which creative apps are here, offers the right one, and works
+in PhotoCraft once its switch is on ([client.md](context/client.md), [owui-contract.md](context/owui-contract.md),
+[privacy.md](context/privacy.md) with the owner's sentence).
+
+- **Seen in the real client** (dev build, Open WebUI 0.14.3 as released, its own profile, no farm):
+  - with a scripted model: the tool on in a new chat; its refusal while PhotoCraft is off; Preferences' row, switch and *Test
+    connection* (0.25.0, 19 tools); a photo picked in Windows' own window, opened, cropped, saved, shown in the answer; a
+    folder for each chat, a temporary one too; the file window left open 4 minutes, then answered, the late pick kept;
+    *Let the chat suggest* off and on again changes new chats;
+  - with Qwen4 (scratch farm, Basalt v0.10.0): the same book cover asked in French, done in under 30 s; then *the photo on the whole height,
+    the title in white*: right, after 102 calls and about 70 s.
+- **Four things only the real client showed, fixed:** the changed cover was shown as the old one (same file name, same
+  link, and the page keeps the picture it has: links now carry the moment of writing); the file window offered every file,
+  an installer first (now the types PhotoCraft opens); a wrong argument is answered with the right ones; and the
+  model looked for the saved file with Open WebUI's own `view_file` (the answer says only the app opens it).
+- **The sixty requests again with the prompt Open WebUI really sends** (37 tools): the right app in 99 of 108, a wrong one named in
+  5 answers of 180 ([RESULTS](spike/RESULTS.md)). Every miss is a question asked first.
+- **Tests:** `apps-door` 9, two more in `shell-main`; `npm run test:chat` whole, lint included; `test/unit.js` 45.
+- **Not checked:** the packed client, a Mac, HEIC photos, two chats working at once in the real client (a test does it with a
+  stand-in app), and the harness.
+
 ## 2026-12-29 (20:22-21:06), by day: **the Computer's tools can take back what they built; one door for the creative apps, measured**
 
 The owner's answers of 20:22 open the first steps (DECISIONS).

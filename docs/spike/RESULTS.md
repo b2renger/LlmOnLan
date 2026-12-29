@@ -3400,5 +3400,21 @@ is 23,680.
 
 - Does it cost right answers? 48 computed puzzles, two series: 95 of 96 without the door, 93 of 96 with it. No clear loss.
 - **Open WebUI already puts tools of its own in a plain chat** (read in 0.14.3, `utils/middleware.py`), so the fair
-  comparison there is *tools only* against *both*: nearly the same. To confirm on a real request.
+  comparison there is *tools only* against *both*: nearly the same. Confirmed below on a real request.
 - Files: the bench is `runs/apps_door/` (its door, the sixty requests, the four jobs, the puzzles).
+
+**The sixty requests again, with what Open WebUI really sends** (step 1, the same evening, 21:26-21:35). One request of the
+real client was recorded (Open WebUI 0.14.3, the built door), and its prompt and its **37 tools** used for all sixty: 32 are
+Open WebUI's own (search in chats, notes, calendar, ask the person…), 5 the door's.
+
+| | Right app offered | An app named in a plain question | A wrong app named | Prompt | Plain questions, median |
+|---|---|---|---|---|---|
+| the fifteen apps of step 0, three runs | 33, 34, 32 of 36 | 1, 0, 2 of 24 | 1, 0, 1 of 36 | 11,980 tokens | 4.1 to 4.4 s, 449 to 519 tokens |
+| this computer's three apps, one run | 7 of 7 | 1 | 9 (an app that is here, for a job of one that is not) | 11,711 | 3.7 s, 447 |
+| the same chat without the door, one run | - | 0 | - | **10,967** | 4.6 s, 532 |
+
+- **5 answers of 180 name an app they should not** (3 %, the limit was 1 in 20). The door may be on in new chats.
+- Each miss is the same: the model first asks a question with Open WebUI's `ask_user` (*which style?*), before it names
+  the app. None says the job cannot be done.
+- The door makes no ordinary question slower. Open WebUI's own 32 tools are the weight: about 11,000 tokens in every
+  chat, before a word is typed. It has a setting that keeps them out until needed (`ENABLE_TOOL_SEARCH`, off): not tried.

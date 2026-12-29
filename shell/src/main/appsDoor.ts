@@ -1,0 +1,352 @@
+// "Apps on this computer": one tool server in front of the creative apps installed here (APPS_DOOR_PLAN, the owner's yes
+// of 2026-12-29 20:22). Open WebUI talks to this computer's listener (mcp.ts, /apps); each app's own MCP server is
+// started here, on stdio, at its first use. Five small tools instead of an app's whole list (PhotoCraft's is 23,680
+// characters, sent with every message), and the list of the apps in the instructions, so that a chat can offer one.
+//
+//   - ONE FOLDER AND ONE PROCESS PER CHAT, under <data folder>/apps. An app writes over a file of the same name without a
+//     word (PhotoCraft 0.25.0), and its open document is its process's: two chats must share neither. Which chat it is
+//     comes from Open WebUI in a header its own setting fills (configBridge.ts, {{CHAT_ID}}).
+//   - THE LIST MUST NOT CHANGE BETWEEN MESSAGES: it is in the system prompt, and a changed prompt is read again whole by
+//     the engine. So it says installed, on or off, never "running".
+//   - WHAT GOES TO THE MODEL: an app's answers, with this computer's paths taken out (they hold the person's name). With
+//     "let the chat suggest" off, no app that is switched off is named, in any answer (privacy.md).
+//   - A chat's attached file never reaches a tool (Open WebUI gives it to the model only): ask_for_file opens the
+//     system's file window, and the person's pick is copied into the chat's folder.
+import { spawn, type ChildProcess } from 'child_process';
+import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import type { McpTool } from './mcp';
+import { mimeOf } from './comfyqTools';
+
+export const APPS_PATH = '/apps';
+export const APPS_FILES = `${APPS_PATH}/files/`;
+export const CHAT_HEADER = 'x-lol-chat';
+const MAX_TEXT = 60_000;             // characters of one answer
+const MAX_PICTURE = 6 * 1048576;     // base64 characters of one picture
+const MAX_LIVE = 6;                  // apps' processes at once; the one unused longest goes first
+const IDLE_MS = 30 * 60_000;
+const START_MS = 30_000;
+const CALL_MS = 280_000;             // Open WebUI drops a tool call at 300 s (its AIOHTTP_CLIENT_TIMEOUT)
+export const PICK_MS = 240_000;      // the same limit, for a person in the file window
+const HOW_ON = 'in LlmOnLan: Preferences, Assistant tools';
+
+export interface AppRow {
+    id: string; name: string; what: string;
+    /** Where it is looked for; `*` stands for one part of a name in the last folder but one, the newest first. */
+    at: string[];
+    /** Its own server's arguments, held to a folder. None: the app has its own tool in Open WebUI (`tool`). */
+    args?: (folder: string) => string[];
+    tool?: string;
+    page?: string;
+    /** Tools of the app kept from the model. */
+    hide?: string[];
+    /** The file types its file window shows first (All files stays a choice). */
+    opens?: string[];
+}
+const PF = process.env.ProgramFiles || 'C:\\Program Files';
+/** The apps. One row an app, no code of its own (step 2 adds the rest of the ArtCraft suite here). */
+export const APPS: AppRow[] = [
+    { id: 'photocraft', name: 'PhotoCraft', what: 'retouch and assemble photos: crop, correct colours, cut out, add text, book covers (PNG, JPEG, PSD)',
+        at: [`${PF}\\ArtCraft\\PhotoCraft\\photocraft-cli.exe`], page: 'https://getartcraft.com/apps/photocraft',
+        args: (f) => ['mcp', '--headless', '--automation-read-root', f, '--automation-write-root', f], hide: ['agent_folders'],
+        // 0.25.0 opened a small PNG, JPEG, WebP, TIFF, GIF, BMP, TGA and PDF (tried 2026-12-29); it refuses AVIF.
+        // PSD, HEIC, SVG and camera raw: its program knows them, not tried here.
+        opens: ['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'gif', 'bmp', 'tga', 'heic', 'heif', 'psd', 'psb', 'pcraft', 'pdf', 'svg', 'dng', 'cr3', 'nef', 'arw'] },
+    { id: 'blender', name: 'Blender', what: '3D models, materials, light, renders and 3D animation', tool: 'Blender',
+        at: [`${PF}\\Blender Foundation\\Blender 5.*\\blender.exe`, '/Applications/Blender.app'] },
+    { id: 'twinmotion', name: 'Twinmotion', what: 'show an architecture model in its surroundings: vegetation, weather, light, walk-through images', tool: 'Twinmotion',
+        at: [`${PF}\\Epic Games\\Twinmotion*\\Twinmotion.exe`] },
+    { id: 'unreal', name: 'Unreal Engine', what: 'real-time 3D worlds: games, virtual visits, virtual reality', tool: 'Unreal Editor', at: [] },
+    { id: 'comfyq', name: 'ComfyQ', what: 'make a new picture, video or sound from a description, or change a picture with a description', tool: 'ComfyQ', at: [] },
+    // Not "computer": Qwen4 read that id as "this computer" and opened its tools for a poster (step 0, run 3).
+    { id: 'lol-graphs', name: 'LlmOnLan Computer', what: 'LlmOnLan\'s node graph: a chain that runs again and again, with sensors, boards, lamps, the camera and the model', tool: 'LlmOnLan Computer', at: [] },
+];
+
+/** Where an app is on this computer, or null. */
+export function findApp(row: AppRow): string | null {
+    for (const at of row.at) {
+        if (!path.isAbsolute(at)) continue;
+        if (!at.includes('*')) { if (fs.existsSync(at)) return at; continue; }
+        const dir = path.dirname(path.dirname(at)); const [head, tail = ''] = path.basename(path.dirname(at)).split('*');
+        try {
+            const hit = fs.readdirSync(dir).filter((n) => n.startsWith(head) && n.endsWith(tail)).sort().reverse().map((n) => path.join(dir, n, path.basename(at))).find((p) => fs.existsSync(p));
+            if (hit) return hit;
+        } catch { /* no such folder */ }
+    }
+    return null;
+}
+
+export interface AppsDeps {
+    /** <data folder>/apps, asked each time. */
+    root: () => string;
+    /** Is this app's switch on? (For an app with its own tool: is that tool offered to Open WebUI?) */
+    on: (id: string) => boolean;
+    /** Preferences: let the chat suggest this computer's apps. */
+    suggest: () => boolean;
+    /** The system's file window: the paths picked, [] for Cancel. */
+    pick: (title: string, opens: string[]) => Promise<string[]>;
+    secret: string;
+    base: string;
+    rows?: AppRow[];
+    find?: (row: AppRow) => string | null;
+    now?: () => number;
+    pickMs?: number;
+}
+type Out = { text: string; isError?: boolean; content?: object[] };
+export interface AppsFace { tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>) => Promise<Out> }
+
+const S = (properties: object, required: string[]) => ({ type: 'object', properties, required });
+const APP = { type: 'string', description: 'the app\'s id, e.g. photocraft' };
+export const TOOLS: McpTool[] = [
+    { name: 'list_apps', description: 'The creative apps of this computer: what each is for, and whether the person has it switched on.', inputSchema: S({}, []) },
+    { name: 'find_tools', description: 'The tools of one app, one line each.', inputSchema: S({ app: APP }, ['app']) },
+    { name: 'describe_tools', description: 'How to call some tools of one app: the whole description and the arguments of each. Ask for several at once.', inputSchema: S({ app: APP, tools: { type: 'array', items: { type: 'string' } } }, ['app', 'tools']) },
+    { name: 'run_tool', description: 'Run one tool of one app with its arguments, as describe_tools gives them.', inputSchema: S({ app: APP, tool: { type: 'string' }, arguments: { type: 'object' } }, ['app', 'tool']) },
+    { name: 'ask_for_file', description: 'Open this computer\'s file window so that the person picks a file (a photo, a document) for an app to work on. An app cannot reach a picture attached to the chat: use this. Answers with the file\'s name.', inputSchema: S({ app: APP }, ['app']) },
+];
+
+// The words measured in step 0 (docs/spike/runs/apps_door): the right app offered 107 times in 108.
+const DO = 'To work in one: find_tools (its tools, one line each), describe_tools (how to call the ones you need, several at once), then run_tool. For a photo or a file of the person\'s, ask_for_file.';
+const RULES = `Creative apps on this person's computer. ${DO} When the person asks for a thing one of these apps makes (a file, a picture, a layout, a model, a film), offer that app in one short sentence, or do the work with it if they asked you to; an app that is off is switched on ${HOW_ON}. For a question, an explanation, a text or code, answer as usual and do not mention the apps.`;
+const RULES_QUIET = `Creative apps this person has switched on. ${DO} Use one when they ask for work in it.`;
+
+const text = (t: string, isError = false): Out => ({ text: t, isError });
+const firstLine = (d: unknown) => { const s = String(d || '').replace(/\s+/g, ' '); const m = /^.{20,}?[.;](?=\s)/.exec(s); return (m ? m[0] : s).slice(0, 170); };
+const re = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** PURE: the folder's name for a chat: the day it began, and eight characters that stand for the chat's id. The id is
+ *  whatever a header holds ("temporary:…", empty, an older Open WebUI's unfilled {{CHAT_ID}}), so it never names a path. */
+export function chatKey(chat: string): string {
+    const c = String(chat || '').trim();
+    return !c || c.includes('{{') ? 'shared00' : crypto.createHash('sha256').update(c).digest('hex').slice(0, 8);
+}
+/** PURE: does one of a call's arguments name a place outside the app's folder? The app has its own limit (PhotoCraft: its
+ *  automation roots); this one is ours, for each app. Words to draw (`text`, `name`) are not paths. */
+export function strays(args: unknown, folder: string, key = ''): string | null {
+    if (typeof args === 'string') {
+        if (/^(text|name|title|label|content)$/i.test(key)) return null;
+        const v = args.trim();
+        if (!/^([a-z]:|file:|[\\/~])/i.test(v) && !/(^|[\\/])\.\.([\\/]|$)/.test(v)) return null;
+        const to = path.resolve(folder, v); const rel = path.relative(folder, to);
+        return !/^(~|file:)/i.test(v) && !rel.startsWith('..') && !path.isAbsolute(rel) ? null : args;
+    }
+    if (Array.isArray(args)) { for (const v of args) { const hit = strays(v, folder, key); if (hit) return hit; } return null; }
+    if (args && typeof args === 'object') for (const [k, v] of Object.entries(args)) { const hit = strays(v, folder, k); if (hit) return hit; }
+    return null;
+}
+/** PURE: an app's words without this computer's paths: the chat's folder gone (a file is its bare name), the person's home "~". */
+export function scrub(said: string, folder: string, home = os.homedir()): string {
+    const LONG = String.raw`(?:\\\\\\\\\?\\\\|\\\\\?\\)?`;   // Windows' long form of a path, as it is or inside JSON
+    const SEP = String.raw`(?:\\\\|[\\/])?`;
+    let out = said;
+    for (const [p, to] of [[folder, ''], [home, '~']]) {
+        for (const form of [p.replace(/\\/g, '\\\\'), p, p.replace(/\\/g, '/')]) out = out.replace(new RegExp(LONG + re(form) + (to ? '' : SEP), 'gi'), to);
+    }
+    return out;
+}
+/** PURE: a kept file's signature. Its own label: a ComfyQ link never opens a file here. */
+export const signOf = (secret: string, rel: string) => crypto.createHmac('sha256', secret).update(`apps-file\n${rel}`).digest('hex').slice(0, 32);
+/** PURE: a link's path as a Markdown link takes it: a file's name is the model's (spaces, accents, brackets). */
+export const linkOf = (rel: string) => rel.split('/').map((s) => encodeURIComponent(s).replace(/[()'!*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)).join('/');
+
+interface Live { p: ChildProcess; rpc: (method: string, params: object, ms: number) => Promise<any>; ready: Promise<{ guide: string; tools: McpTool[]; version: string }>; at: number; busy: number }
+
+export function makeAppsDoor(deps: AppsDeps) {
+    const rows = deps.rows || APPS;
+    const find = deps.find || findApp;
+    const now = deps.now || Date.now;
+    const live = new Map<string, Live>();       // `${app} ${folder}`
+    const ended = new Set<string>();            // had one that stopped: the model is told its document is gone
+    const line = new Map<string, Promise<unknown>>();   // a folder's calls one after another: they share a document
+
+    // --- the apps a chat may be told of -------------------------------------------------------------------------------
+    const known = () => rows.filter((r) => (r.at.length && find(r)) || (r.tool && deps.on(r.id)));
+    const shown = () => known().filter((r) => deps.suggest() || deps.on(r.id));
+    const say = (r: AppRow) => `- ${r.name} (${r.id}, ${deps.on(r.id) ? 'on' : 'off'}): ${r.what}`;
+    const instructions = () => { const l = shown(); return `${deps.suggest() ? RULES : RULES_QUIET}\n\n${l.length ? `Installed:\n${l.map(say).join('\n')}` : 'None is switched on now.'}`; };
+
+    // --- a chat's folder ----------------------------------------------------------------------------------------------
+    function folderFor(chat: string): string {
+        const root = deps.root(); const k = chatKey(chat);
+        const day = new Date(now()).toISOString().slice(0, 10);
+        let name = `${day}-${k}`;
+        // The folder keeps the day the chat began. A call that names no chat gets one folder a day.
+        if (k !== 'shared00') try { name = fs.readdirSync(root).filter((n) => /^\d{4}-\d{2}-\d{2}-/.test(n) && n.endsWith(`-${k}`)).sort()[0] || name; } catch { /* the first */ }
+        const dir = path.join(root, name);
+        fs.mkdirSync(dir, { recursive: true });
+        return dir;
+    }
+    /** The files of a folder (two levels), each with what changes when it is written again. */
+    function look(dir: string): Map<string, string> {
+        const out = new Map<string, string>();
+        const walk = (d: string, rel: string, depth: number) => { try { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const r = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) { if (depth < 2) walk(path.join(d, e.name), r, depth + 1); } else if (e.isFile()) { const s = fs.statSync(path.join(d, e.name)); out.set(r, `${s.mtimeMs} ${s.size}`); } } } catch { /* gone meanwhile */ } };
+        walk(dir, '', 0);
+        return out;
+    }
+    // `v` is the moment of writing: a file saved again under its name needs another address, or the page shows the picture it
+    // already has beside the new words (seen in Open WebUI 0.14.3, 2026-12-29). It is not signed: any value opens the file.
+    const mark = (rel: string, folder: string, at: string) => {
+        const full = `${path.basename(folder)}/${rel}`; const url = `${deps.base}${APPS_FILES}${linkOf(full)}?sig=${signOf(deps.secret, full)}&v=${Math.floor(Number(at.split(' ')[0])).toString(36)}`;
+        const label = rel.replace(/[[\]]/g, '');
+        return `${/^image\/(png|jpeg|webp|gif)$/.test(mimeOf(rel)) ? '!' : ''}[${label}](${url})`;
+    };
+
+    // --- an app's own server ------------------------------------------------------------------------------------------
+    function start(row: AppRow, exe: string, folder: string): Live {
+        // Its working folder is not the data folder: Windows would keep that one from being moved while an app runs.
+        const p = spawn(exe, row.args!(folder), { cwd: os.tmpdir(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+        const key = `${row.id} ${folder}`; const wait = new Map<number, (m: any) => void>(); let buf = ''; let n = 0; let gone = '';
+        const end = (why: string) => { gone = gone || why; for (const f of wait.values()) f({ error: { message: gone } }); wait.clear(); if (live.get(key)?.p === p) { live.delete(key); ended.add(key); } };
+        p.on('error', (e) => end(`${row.name} did not start: ${e.message}`)); p.on('close', () => end(`${row.name} stopped.`)); p.stdin!.on('error', () => { /* 'close' says it */ });
+        p.stdout!.setEncoding('utf8');
+        p.stdout!.on('data', (d: string) => {
+            buf += d; let i: number;
+            while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { const m = JSON.parse(l); const f = wait.get(m.id); if (f) { wait.delete(m.id); f(m); } } catch { /* a log line */ } }
+        });
+        const send = (m: object) => { p.stdin!.write(`${JSON.stringify({ jsonrpc: '2.0', ...m })}\n`); };
+        const rpc = (method: string, params: object, ms: number) => new Promise<any>((resolve, reject) => {
+            if (gone) return reject(new Error(gone));
+            const id = ++n;
+            const t = setTimeout(() => { wait.delete(id); reject(new Error(`${row.name} did not answer in ${Math.round(ms / 1000)} s.`)); }, ms);
+            wait.set(id, (m) => { clearTimeout(t); if (m.error) reject(new Error(String(m.error.message || 'refused'))); else resolve(m.result); });
+            send({ id, method, params });
+        });
+        const ready = (async () => {
+            const hi = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'LlmOnLan', version: '1' } }, START_MS);
+            send({ method: 'notifications/initialized' });
+            const tools: McpTool[] = ((await rpc('tools/list', {}, START_MS)).tools || []).filter((t: McpTool) => !(row.hide || []).includes(t.name));
+            // The app's own words, without the sentences that send the model to a tool it does not have.
+            const guide = String(hi.instructions || '').split(/(?<=\.)\s+/).filter((l) => !(row.hide || []).some((h) => l.includes(h))).join(' ');
+            return { guide, tools, version: String((hi.serverInfo && hi.serverInfo.version) || '') };
+        })();
+        ready.catch(() => { p.kill(); });
+        return { p, rpc, ready, at: now(), busy: 0 };
+    }
+    const stopOne = (key: string) => { const l = live.get(key); if (!l) return; live.delete(key); ended.add(key); try { l.p.stdin!.end(); } catch { /* closed */ } l.p.kill(); };
+    const sweep = setInterval(() => { for (const [k, l] of live) if (!l.busy && now() - l.at > IDLE_MS) stopOne(k); }, 60_000);
+    sweep.unref?.();
+    async function use<T>(row: AppRow, folder: string, fn: (l: Live, again: boolean) => Promise<T>): Promise<T> {
+        const key = `${row.id} ${folder}`; let l = live.get(key); const again = !l && ended.delete(key);
+        if (!l) {
+            const exe = find(row); if (!exe) throw new Error(`${row.name} is not on this computer any more.`);
+            const idle = [...live].filter(([, x]) => !x.busy).sort((a, b) => a[1].at - b[1].at);
+            if (live.size >= MAX_LIVE && idle.length) stopOne(idle[0][0]);
+            live.set(key, l = start(row, exe, folder));
+        }
+        l.busy++;
+        try { await l.ready; return await fn(l, again); } finally { l.busy--; l.at = now(); }
+    }
+
+    // --- a file of the person's ---------------------------------------------------------------------------------------
+    let asking: { folder: string; waiting: number; done: Promise<Out> } | null = null;
+    const picked = new Map<string, Out>();      // a pick made after its call had to answer: the next call has it
+    function keep(files: string[], folder: string): Out {
+        if (!files.length) return text('The person closed the file window without picking a file. Do not open it again unless they ask.');
+        const names: string[] = [];
+        for (const f of files.slice(0, 12)) {
+            const { name, ext } = path.parse(f); let to = `${name}${ext}`;
+            for (let i = 2; ; i++) { try { fs.copyFileSync(f, path.join(folder, to), fs.constants.COPYFILE_EXCL); break; } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST' || i > 200) return text(`That file could not be copied (${(e as NodeJS.ErrnoException).code || 'error'}).`, true); to = `${name}-${i}${ext}`; } }
+            names.push(to);
+        }
+        return text(`The person picked ${names.length > 1 ? `${names.length} files` : 'a file'}, now in this chat's folder: ${names.map((n) => JSON.stringify(n)).join(', ')}. Open ${names.length > 1 ? 'each' : 'it'} in the app by that name.`);
+    }
+    async function askFile(row: AppRow, folder: string): Promise<Out> {
+        const late = picked.get(folder); if (late) { picked.delete(folder); return late; }
+        if (asking && asking.folder !== folder) return text('The file window is already open for another chat: the person answers that one first.', true);
+        if (!asking) {
+            const mine = { folder, waiting: 0, done: deps.pick(`Pick a file for ${row.name}`, row.opens || []).catch(() => [] as string[]).then((files) => keep(files, folder)) };
+            // A system window cannot be closed from here, and Open WebUI drops a call at 300 s: a pick nobody waits for any
+            // more is kept for the next call.
+            asking = mine; void mine.done.then((out) => { if (!mine.waiting) picked.set(folder, out); if (asking === mine) asking = null; });
+        }
+        const w = asking; let t: NodeJS.Timeout | undefined;
+        w.waiting++;
+        const out = await Promise.race([w.done, new Promise<null>((r) => { t = setTimeout(() => r(null), deps.pickMs ?? PICK_MS); })]);
+        w.waiting--; clearTimeout(t);
+        return out || text('The file window is still open and nothing is picked yet. Tell the person it waits for them, and to write to you once they have picked; then call ask_for_file again.');
+    }
+
+    // --- the five tools -----------------------------------------------------------------------------------------------
+    async function call(chat: string, name: string, a: Record<string, unknown>): Promise<Out> {
+        if (name === 'list_apps') return text(shown().map(say).join('\n') || 'No creative app is switched on. The person switches one on ' + HOW_ON + '.');
+        const want = String(a.app || '').trim().toLowerCase();
+        const row = shown().find((r) => r.id === want || r.name.toLowerCase() === want);
+        if (!row) return text(`No app "${want.slice(0, 40)}" here. The apps: ${shown().map((r) => r.id).join(', ') || 'none is switched on'}.`, true);
+        if (row.tool) return text(`${row.name} has its own tool in this chat, called directly, not through this one: ${deps.on(row.id) ? `if you do not have it, the person switches on ${row.tool} with the + button beside the message box, then Tools` : `the person switches it on first ${HOW_ON}`}.`, true);
+        if (!deps.on(row.id)) return text(`${row.name} is switched off. The person switches it on ${HOW_ON}.`, true);
+        const folder = folderFor(chat);
+        if (name === 'ask_for_file') return askFile(row, folder);
+        const turn = (line.get(folder) || Promise.resolve()).catch(() => { /* its own caller has it */ }).then(() => inApp(row, folder, name, a));
+        line.set(folder, turn); void turn.catch(() => { /* returned below */ }).then(() => { if (line.get(folder) === turn) line.delete(folder); });
+        try { return await turn; } catch (e) { return text(scrub(String((e as Error)?.message || e), folder), true); }
+    }
+    const inApp = (row: AppRow, folder: string, name: string, a: Record<string, unknown>) => use(row, folder, async (l, again) => {
+        const { guide, tools } = await l.ready;
+        if (name === 'find_tools') return text(`${guide ? `${scrub(guide, folder)}\n\n` : ''}Files: this chat has a folder of its own; give a bare file name (cover.png), it is read and saved there. Save a changed version under a new name (cover-2.png): the same name writes over the first.\n\n${tools.map((t) => `${t.name}: ${firstLine(t.description)}`).join('\n')}`);
+        if (name === 'describe_tools') {
+            const names = (Array.isArray(a.tools) ? a.tools : [a.tools]).map(String);
+            const hit = tools.filter((t) => names.includes(t.name)); const miss = names.filter((w) => !hit.some((t) => t.name === w));
+            return text(cut(hit.map((t) => `## ${t.name}\n${t.description || ''}\narguments: ${JSON.stringify(t.inputSchema)}`).join('\n\n') + (miss.length ? `${hit.length ? '\n\n' : ''}No tool named ${miss.join(', ')}. ${row.name}'s tools: ${tools.map((t) => t.name).join(', ')}.` : '')), !hit.length);
+        }
+        // Three levels meet here (this server's tools, the app's, and the commands many apps keep inside one of theirs): a call
+        // at the wrong level is answered with the right one (step 0: two refusals in three were that).
+        const tool = String(a.tool || '').replace(/^lol[-_]apps_/, '').replace(new RegExp(`^${re(row.id)}[_.:/-]`), '');
+        if (TOOLS.some((t) => t.name === tool)) return text(`${tool} is not a tool of ${row.name}: call ${tool} itself, not through run_tool.`, true);
+        if (!tools.some((t) => t.name === tool)) return text(`${row.name} has no tool ${tool.slice(0, 60)}. Its tools: ${tools.map((t) => t.name).join(', ')}.`, true);
+        let args: unknown = a.arguments ?? {};
+        if (typeof args === 'string') { try { args = JSON.parse(args); } catch { /* said below */ } }
+        if (!args || typeof args !== 'object' || Array.isArray(args)) return text('arguments must be an object.', true);
+        const out = strays(args, folder);
+        if (out) return text(`${JSON.stringify(out.slice(0, 80))} is outside this chat's folder. Give a bare file name; for a file of the person's, ask_for_file.`, true);
+        const before = look(folder);
+        const r = await l.rpc('tools/call', { name: tool, arguments: args }, CALL_MS);
+        const items: any[] = Array.isArray(r.content) ? r.content : [];
+        let said = scrub(items.filter((x) => x && x.type === 'text').map((x) => String(x.text)).join('\n'), folder);
+        const pictures = items.filter((x) => x && (x.type === 'image' || x.type === 'audio') && typeof x.data === 'string');
+        const media = pictures.filter((x) => x.data.length <= MAX_PICTURE).slice(0, 8);
+        if (media.length < pictures.length) said += '\nA picture was too big to show: ask for a smaller preview.';
+        const wrong = (r.isError || /"ok":\s*false/.test(said)) && tools.find((t) => t.name !== tool && new RegExp(`unknown command\\W+${re(t.name)}\\b`).test(said));
+        if (wrong) said += `\n${wrong.name} is one of ${row.name}'s tools, not a command: run_tool with "tool": "${wrong.name}".`;
+        const props = Object.keys(((tools.find((t) => t.name === tool)!.inputSchema || {}) as any).properties || {});
+        if (r.isError && /unknown argument|missing (field|argument)|required/i.test(said)) said += `\n${tool} takes: ${props.join(', ') || 'no argument'}.`;
+        const saved = [...look(folder)].filter(([f, v]) => before.get(f) !== v).slice(0, 12);
+        said = cut(said);
+        if (saved.length) said += `\n\nSaved in this chat's folder, which only ${row.name} opens (not view_file, not display_file). The person cannot see ${saved.length > 1 ? 'them' : 'it'} yet: when the work is finished, put in your answer, as written: ${saved.map(([f, at]) => mark(f, folder, at)).join(' ')}`;
+        if (again) said = `${row.name} was started again: nothing was open in it. Open the saved file if you go on with earlier work.\n\n${said}`;
+        return { text: said, isError: !!r.isError, content: media };
+    });
+    const cut = (s: string) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}\n… cut here (${s.length} characters): ask for less at once.` : s);
+
+    return {
+        /** What /apps answers a chat with. */
+        face: (chat: string): AppsFace => ({ tools: TOOLS, instructions: instructions(), call: (n, a) => call(chat, n, a) }),
+        /** A signed link's file, or null. */
+        fileFor(rel: string, sig: string): { file: string; mime: string } | null {
+            if (typeof sig !== 'string' || sig.length !== 32 || !crypto.timingSafeEqual(Buffer.from(signOf(deps.secret, rel)), Buffer.from(sig.replace(/[^\x20-\x7e]/g, '?')))) return null;
+            const parts = rel.split('/');
+            if (parts.length < 2 || !/^\d{4}-\d{2}-\d{2}-[0-9a-z]{8}$/.test(parts[0]) || parts.some((p) => !p || p === '.' || p === '..' || /[\\:\0]/.test(p))) return null;
+            try {
+                const root = fs.realpathSync(deps.root()); const file = fs.realpathSync(path.join(root, ...parts));
+                return file.startsWith(root + path.sep) && fs.statSync(file).isFile() ? { file, mime: mimeOf(rel) } : null;
+            } catch { return null; }
+        },
+        /** Preferences' rows: the apps this server drives itself. */
+        list: () => rows.filter((r) => r.args).map((r) => ({ id: r.id, name: r.name, what: r.what, page: r.page || '', installed: !!find(r), on: deps.on(r.id) })),
+        /** In new chats' selection: with "let the chat suggest" on, on a computer that has at least one app. */
+        select: () => deps.suggest() && known().some((r) => r.id !== 'comfyq' && r.id !== 'lol-graphs'),
+        async test(id: string): Promise<{ ok: boolean; name?: string; version?: string; tools?: number; why?: string }> {
+            const row = rows.find((r) => r.id === id && r.args); if (!row) return { ok: false, why: 'no such app' };
+            const exe = find(row); if (!exe) return { ok: false, why: 'it is not installed on this computer' };
+            const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-app-test-')); const l = start(row, exe, dir);
+            try { const r = await l.ready; return { ok: true, name: row.name, version: r.version, tools: r.tools.length }; } catch (e) { return { ok: false, why: scrub(String((e as Error)?.message || e), dir) }; } finally { l.p.kill(); try { fs.rmdirSync(dir); } catch { /* the app left something */ } }
+        },
+        /** Every app's process ended (the app quits, the data folder moves), or one app's (its switch off). */
+        async stop(id?: string): Promise<void> {
+            const going = [...live].filter(([k]) => !id || k.startsWith(`${id} `));
+            await Promise.all(going.map(([k, l]) => new Promise<void>((r) => { const t = setTimeout(r, 2000); l.p.once('close', () => { clearTimeout(t); r(); }); stopOne(k); })));
+        },
+    };
+}
+export type AppsDoor = ReturnType<typeof makeAppsDoor>;

@@ -36,6 +36,8 @@ const DEFAULTS: ShellSettings = {
     twinmotionPort: 8100,  // Twinmotion's MCP server's default port (Epic's page, 2026-12-23)
     unrealMcp: false,      // UNREAL_MCP_PLAN (the owner, 2026-12-23): off until a person turns it on
     unrealPort: 8000,      // the Unreal Editor's MCP server's default port (Epic's page, UE 5.9)
+    appsOn: [],            // APPS_DOOR_PLAN: each creative app is off until a person turns it on
+    suggestApps: true,     // the owner's yes of 2026-12-29 20:22: on from the start, one switch turns it off
     pendingClientMove: null,          // a data-folder move of the client session, done at the next launch
     legacyClientDataImported: false,  // the one-time copy of a v0.1.x profile into DATA_DIR/lol-client
     legacyClientDataStamp: null,      // that old copy's fingerprint at the import (a later change is warned about)

@@ -32,6 +32,7 @@ import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn } from './comfyqOwn';
+import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
@@ -64,7 +65,7 @@ let win: BrowserWindow | null = null;
 // The IDE's coding agent (studio.ts): made on first use; a window reload or a quit ends its turn and its runtime.
 let studioApi: Studio | null = null;
 /** The Computer's MCP server when this session holds its port — the coding agent's "Use the Computer". */
-let computerConn: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null = null;
+let computerConn: { url: string; token: string; comfyqUrl?: string; appsUrl?: string; imagesUrl?: string } | null = null;
 // Tokens sealed by the OS with safeStorage's async API (Electron 45 deprecates the sync one, 46 removes it). On Windows
 // each reads what the other wrote, both ways, Electron 42 ↔ 45 in one data folder (2026-11-26, DEVLOG): a token kept
 // before still reads, and one kept now still reads after a way back to 42. Only after app 'ready'.
@@ -98,6 +99,8 @@ const home = createHome({
 });
 const pushHome = () => { if (win && !win.isDestroyed()) win.webContents.send('lol:home:state', home.status()); };
 const sidecar = new SidecarSupervisor();
+// The creative apps of this computer behind one tool (appsDoor.ts, APPS_DOOR_PLAN). Its links are signed with the install's token.
+let appsDoor: AppsDoor | null = null;
 const mcpo = new McpoSupervisor(); // local Blender assistant-tools server (opt-in)
 let discovery: Discovery | null = null;
 
@@ -1127,6 +1130,19 @@ function registerIpc(): void {
     });
     ipcMain.handle('test-unreal-connection', async () => ({ url: unrealUrl(loadSettings().unrealPort), ...(await probeMcp(unrealUrl(loadSettings().unrealPort))) }));
     // Test the two hops: (1) the local mcpo proxy serves its OpenAPI spec (tools),
+    // The creative apps behind one tool (APPS_DOOR_PLAN): no switch here restarts Open WebUI; its next message asks again.
+    ipcMain.handle('set-app-on', async (_e, id: unknown, on: unknown) => {
+        const was = loadSettings().appsOn.filter((x) => x !== id);
+        if (!appsDoor || !appsDoor.list().some((a) => a.id === id)) return false;
+        updateSettings({ appsOn: on === true ? [...was, String(id)] : was });
+        if (on !== true) await appsDoor.stop(String(id));
+        return on === true;
+    });
+    ipcMain.handle('set-suggest-apps', (_e, on: unknown) => updateSettings({ suggestApps: on === true }).suggestApps);
+    ipcMain.handle('test-app', async (_e, id: unknown) => (appsDoor ? appsDoor.test(String(id)) : { ok: false, why: 'the tool server of this app is not running' }));
+    ipcMain.handle('open-apps-folder', async () => { const dir = path.join(resolveDataDir(), 'apps'); fs.mkdirSync(dir, { recursive: true }); return shell.openPath(dir); });
+    // Whether new chats have the tool selected; the renderer writes it in the person's settings (app.js selectAppsDoor).
+    ipcMain.handle('get-apps-selected', () => !!(computerConn && computerConn.appsUrl && appsDoor && appsDoor.select()));
     // (2) WHAT answers on the Blender port: Blender Lab's MCP extension, the community add-on
     // LlmOnLan no longer speaks to, something else, or nothing (BLENDER_LAB_MCP_PLAN step 3;
     // a port-only check said ✓ for the wrong add-on in A31).
@@ -1237,6 +1253,8 @@ function registerIpc(): void {
             twinmotionPort: s.twinmotionPort,
             unrealMcp: s.unrealMcp,
             unrealPort: s.unrealPort,
+            apps: appsDoor ? appsDoor.list() : [],
+            suggestApps: s.suggestApps,
         };
     });
 
@@ -1279,6 +1297,7 @@ function registerIpc(): void {
             // copies and then deletes: a file written in between would be lost, and on Windows the agent's
             // working folder would keep the old one from going. They end here, as at a reload.
             await studioApi?.dispose();
+            await appsDoor?.stop();
             result = moveDataDir(oldDir, newDir, { exclude: [CLIENT_DIR_NAME] });
         }
         if (!result.ok) {
@@ -1478,15 +1497,36 @@ app.whenReady().then(async () => {
             ...makeComfyq(kept),
             ...(loadSettings().comfyqThroughFarm ? {} : makeComfyqOwn({ ...kept, kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } })),
         };
+        // The creative apps (APPS_DOOR_PLAN). For an app with a tool of its own, "on" is: that tool is offered to Open WebUI.
+        const appOn = (id: string): boolean => {
+            const s = loadSettings();
+            if (id === 'blender') return mcpo.isEnabled();
+            if (id === 'twinmotion') return s.twinmotionMcp;
+            if (id === 'unreal') return s.unrealMcp;
+            if (id === 'comfyq') return currentComfyq;
+            return id === 'lol-graphs' || s.appsOn.includes(id);
+        };
+        appsDoor = makeAppsDoor({
+            root: () => path.join(resolveDataDir(), 'apps'), on: appOn, suggest: () => loadSettings().suggestApps,
+            pick: async (title, opens) => {
+                if (!win || win.isDestroyed()) return [];
+                bringForward(win);
+                const r = await dialog.showOpenDialog(win, { title, properties: ['openFile', 'multiSelections'],
+                    ...(opens.length ? { filters: [{ name: 'Files it opens', extensions: opens }, { name: 'All files', extensions: ['*'] }] } : {}) });
+                return r.canceled ? [] : r.filePaths;
+            },
+            secret: token, base: `http://127.0.0.1:${MCP_PORT}`,
+        });
         const srv = await startMcpServer({
             token, version: app.getVersion(), ...withComfyq(withHome(home, () => MCP_TOOLS, caller.call)),
             webSearch: (query, count) => searchAndRead(query, count, { searxngUrl: currentSearxng }),
             comfyq,
+            apps: appsDoor,
             // Open WebUI's own Image switch (OWUI_IMAGE_EDIT_PLAN): its picture making and editing, through the same farm.
             images: makeComfyqImages({ farm: activeSelf, waitMs: () => imagesWaitMs(bundledOwuiVersion()) }),
         });
         if (srv) {
-            computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token, comfyqUrl: `http://127.0.0.1:${MCP_PORT}${COMFYQ_MCP_PATH}`, imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}` };
+            computerConn = { url: `http://127.0.0.1:${MCP_PORT}${MCP_PATH}`, token, comfyqUrl: `http://127.0.0.1:${MCP_PORT}${COMFYQ_MCP_PATH}`, appsUrl: `http://127.0.0.1:${MCP_PORT}${APPS_PATH}`, imagesUrl: `http://127.0.0.1:${MCP_PORT}${IMAGES_PATH}` };
             setComputerMcp(computerConn);
             console.log(`[mcp] the Computer's MCP server on http://127.0.0.1:${MCP_PORT}${MCP_PATH}`);
         } else console.warn(`[mcp] port ${MCP_PORT} is taken: the Computer's MCP server (and web search v2) is off this session`);
@@ -1640,7 +1680,7 @@ app.on('before-quit', async (e) => {
     // The page window first, while the main window can still write its last typing (VIBE_PAGE_PLAN, review L6); then the
     // main window saves the reply on its way (A5).
     const windows = (async () => { if (pageWindows) await pageWindows.closeAndFlush(); await saveWindowBeforeQuit(); })();
-    const cleanup = Promise.allSettled([windows, sidecar.stop(), mcpo.stop(), panicOutputs(), studioApi ? studioApi.dispose() : Promise.resolve()]);
+    const cleanup = Promise.allSettled([windows, sidecar.stop(), mcpo.stop(), panicOutputs(), appsDoor ? appsDoor.stop() : Promise.resolve(), studioApi ? studioApi.dispose() : Promise.resolve()]);
     const deadline = new Promise((r) => setTimeout(r, 4000));
     await Promise.race([cleanup, deadline]);
     app.exit(0);

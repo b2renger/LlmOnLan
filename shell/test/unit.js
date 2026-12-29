@@ -206,6 +206,7 @@ function fakeOwui(version, ui, { token = 't', tokenValid = true, cookie = false,
     owui.run = extract('unseedWebSearch');
     owui.seedDate = extract('seedDateLine');
     owui.seedBlender = extract('seedBlenderToolServer');
+    owui.selectApps = extract('selectAppsDoor');
     owui.on = () => ((owui.ui || {}).webSearch ?? false) === 'always';
     return owui;
 }
@@ -348,18 +349,49 @@ test('date line: no token, a failed read, a read that is not JSON or a refused w
 // writes the Blender tool server, also on the Blender helper's 'ready' push. Slice them out of app.js
 // with the state they share and run them on the fake Open WebUI's page; `fakes` replaces any of the
 // functions by name. A reload only counts: the test runs the load after it (did-finish-load).
-function fakeShell(owui, { blender = { url: 'http://127.0.0.1:8000', apiKey: 'k' }, state = null, fakes = {} } = {}) {
+function fakeShell(owui, { blender = { url: 'http://127.0.0.1:8000', apiKey: 'k' }, state = null, apps = false, fakes = {} } = {}) {
     const stateStart = APP_JS.indexOf('let webviewAuthed');
     const stateEnd = APP_JS.indexOf('\n', APP_JS.indexOf('let blenderSeeded'));
     assert.ok(stateStart > 0 && stateEnd > stateStart, 'the webview auth state moved — update the extraction anchors');
-    const names = ['unseedWebSearch', 'seedDateLine', 'seedBlenderToolServer', 'maybeSeedBlender', 'ensureAuthenticated'].filter((n) => !fakes[n]);
+    const names = ['unseedWebSearch', 'seedDateLine', 'selectAppsDoor', 'seedBlenderToolServer', 'maybeSeedBlender', 'ensureAuthenticated'].filter((n) => !fakes[n]);
     const sh = { reloads: 0, renders: 0 };
     const els = { webview: { ...owui.page, reload: () => { sh.reloads++; } } };
-    const window = { lol: { getBlenderConnection: async () => (typeof blender === 'function' ? blender() : blender), ...(state ? { getBlenderState: async () => state } : {}) } };
+    const window = { lol: { getAppsSelected: async () => apps, getBlenderConnection: async () => (typeof blender === 'function' ? blender() : blender), ...(state ? { getBlenderState: async () => state } : {}) } };
     const scope = new Function('els', 'window', 'renderSidecar', ...Object.keys(fakes),
         `const onOwui = () => true;\n${appSignIn()}${APP_JS.slice(stateStart, stateEnd)}\n${names.map(appFunction).join('\n')}\nreturn { ensureAuthenticated, maybeSeedBlender };`);
     return Object.assign(sh, scope(els, window, () => { sh.renders++; }, ...Object.values(fakes)));
 }
+
+// APPS_DOOR_PLAN: "Apps on this computer" in new chats' selection, written when what is wanted changes and never else.
+for (const version of ['0.11', '0.10']) {
+    test(`the apps' tool (OWUI ${version}): selected for new chats once, beside what is there; a person's own choice is kept`, async () => {
+        const owui = fakeOwui(version, { tools: ['server:lol-blender'], theme: 'dark' });
+        assert.equal(await owui.selectApps(false), 'already', 'no app here: nothing is written');
+        assert.equal(owui.writes, 0);
+        assert.equal(await owui.selectApps(true), 'set');
+        assert.deepEqual([owui.ui.tools, owui.ui.theme], [['server:lol-blender', 'server:mcp:lol-apps'], 'dark']);
+        assert.equal(await owui.selectApps(true), 'already');
+        owui.ui.tools = ['server:lol-blender'];          // the person took it out of new chats
+        assert.equal(await owui.selectApps(true), 'already');
+        assert.deepEqual(owui.ui.tools, ['server:lol-blender']);
+        owui.ui.tools = ['server:mcp:lol-apps', 'x'];
+        assert.equal(await owui.selectApps(false), 'set', 'Preferences\' switch off: out of new chats');
+        assert.deepEqual(owui.ui.tools, ['x']);
+        assert.equal(await owui.selectApps(false), 'already');
+    });
+}
+
+test('the apps\' tool and the first load: one reload with the other fixes, no write when Open WebUI cannot be read', async () => {
+    const owui = fakeOwui('0.11', {}, { slow: true });
+    const sh = fakeShell(owui, { apps: true, blender: null });
+    await sh.ensureAuthenticated();
+    assert.deepEqual([sh.reloads, owui.ui.tools, owui.ui.lolDateLineSeeded], [1, ['server:mcp:lol-apps'], true]);
+    await sh.ensureAuthenticated();
+    assert.deepEqual([sh.reloads, sh.renders, owui.writes], [1, 1, 2]);
+    const broken = fakeOwui('0.11', { tools: ['x'] }, { readNotJson: true });
+    assert.equal(await broken.selectApps(true), 'na');
+    assert.equal(broken.writes, 0);
+});
 
 test('first authed load: web search, then the date line, then one reload if either wrote', async () => {
     for (const ws of ['set', 'already', 'na']) for (const dl of ['set', 'already', 'na']) {

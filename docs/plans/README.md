@@ -74,7 +74,7 @@ file stays the whole list.
 ## 1. Now
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
-   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) step 1, the door with PhotoCraft (step 0 measured and passed the same evening). **M**. Client.
+   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 and 1, the door with PhotoCraft: **done the same evening**, not released yet.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 2 and 3 (step 1 built the same evening). **M**, **M**. Client.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films. **M**.
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models. **S**. Scratch only.
@@ -1126,6 +1126,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
+  setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
+  with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
 - **The seven plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)): what is not approved yet of each, in the order
   recommended. No code before the owner's yes:
   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md): the ArtCraft suite, SketchUp, Rhino, physika, and a chat that suggests its tools.

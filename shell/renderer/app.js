@@ -64,6 +64,7 @@ const prefs = {
   base: $('range-base'), t0: $('range-t0'), t1: $('range-t1'), f0: $('range-f0'), f1: $('range-f1'), rangeApply: $('range-apply'),
   addForm: $('pref-add-form'), addHost: $('pref-add-host'), chips: $('pref-chips'),
   launch: $('pref-launch'), autoUpdate: $('pref-autoupdate'),
+  suggestApps: $('pref-suggest-apps'), apps: $('pref-apps'), appsFolder: $('pref-apps-folder'),
   blender: $('pref-blender'), blenderStatus: $('pref-blender-status'), blenderPort: $('pref-blender-port'), blenderTest: $('pref-blender-test'),
   twinmotion: $('pref-twinmotion'), twinmotionStatus: $('pref-twinmotion-status'), twinmotionPort: $('pref-twinmotion-port'), twinmotionTest: $('pref-twinmotion-test'),
   unreal: $('pref-unreal'), unrealStatus: $('pref-unreal-status'), unrealPort: $('pref-unreal-port'), unrealTest: $('pref-unreal-test'),
@@ -99,6 +100,8 @@ async function refreshPrefs() {
   prefs.autoScan.checked = !!p.autoScan;
   prefs.launch.checked = !!p.launchAtLogin;
   prefs.autoUpdate.checked = !!p.autoUpdate;
+  prefs.suggestApps.checked = !!p.suggestApps;
+  renderApps(p.apps || []);
   prefs.blender.checked = !!p.blenderMcp;
   prefs.blenderPort.value = p.blenderPort || 9876;
   setBlenderStatus(p.blenderState, p.blenderMcp);
@@ -295,6 +298,46 @@ prefs.blender.addEventListener('change', async () => {
   const st = await window.lol.setBlenderEnabled(on);
   setBlenderStatus(st, on);
 });
+// The creative apps behind one tool (APPS_DOOR_PLAN): a row an app, from main's list (appsDoor.ts). No switch here restarts
+// the chat: its next message asks for the list again.
+function renderApps(apps) {
+  prefs.apps.replaceChildren(...apps.map((a) => {
+    const row = document.createElement('div'); row.className = 'pref-row';
+    const label = document.createElement('label'); label.className = 'scan-toggle'; label.title = a.what;
+    const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'pref-app-' + a.id;
+    box.checked = a.installed && a.on; box.disabled = !a.installed;
+    label.append(box, ' ' + a.name);
+    const status = document.createElement('span'); status.className = 'pref-hint'; status.id = `pref-app-${a.id}-status`;
+    const button = document.createElement('button'); button.className = 'btn-ghost';
+    if (a.installed) {
+      status.textContent = '';
+      button.textContent = 'Test connection';
+      button.addEventListener('click', async () => {
+        status.classList.remove('err'); status.textContent = `Starting ${a.name}…`;
+        const r = await window.lol.testApp(a.id);
+        status.textContent = r.ok ? `${a.name} ✓ — ${r.version || 'a version it does not say'}, ${r.tools} tools` : `${a.name} ✗ — ${r.why}`;
+        status.classList.toggle('err', !r.ok);
+      });
+    } else {
+      status.textContent = 'Not on this computer.';
+      button.textContent = 'Its page';
+      button.addEventListener('click', () => window.lol.openExternal(a.page));
+    }
+    box.addEventListener('change', async () => {
+      box.checked = await window.lol.setAppOn(a.id, box.checked);
+      status.classList.remove('err');
+      status.textContent = box.checked ? `On: ask for it in a chat, e.g. “make a book cover from one of my photos in ${a.name}.”` : 'Off.';
+    });
+    row.append(label, button, status);
+    return row;
+  }));
+}
+prefs.suggestApps.addEventListener('change', async () => {
+  prefs.suggestApps.checked = await window.lol.setSuggestApps(prefs.suggestApps.checked);
+  settingsChecked = false;                    // the page's next load writes new chats' selection (ensureAuthenticated)
+  try { if (webviewAuthed) els.webview.reload(); } catch { /* not ready: its first load does it */ }
+});
+prefs.appsFolder.addEventListener('click', () => window.lol.openAppsFolder());
 prefs.blenderPort.addEventListener('change', () => {
   const p = parseInt(prefs.blenderPort.value, 10);
   if (p >= 1 && p <= 65535) window.lol.setBlenderPort(p); // restarts mcpo on the new port
@@ -732,6 +775,33 @@ async function seedBlenderToolServer(on = true) {
   } catch { return 'na'; }
 }
 
+// Select "Apps on this computer" for new chats, or take it out (APPS_DOOR_PLAN, the owner's yes of 2026-12-29: the same
+// write as Blender's, one more name in it). `ui.lolAppsDoor` holds what was last written here, so it writes only when that
+// changes: a person who takes the tool out of their selection keeps it out. A read that fails writes nothing.
+async function selectAppsDoor(on) {
+  if (!onOwui()) return 'na';
+  try {
+    return await els.webview.executeJavaScript(`(async () => {
+      try {
+        ${OWUI_AUTH_HEADERS_JS}
+        const SEL = 'server:mcp:lol-apps', ON = ${on ? 'true' : 'false'};
+        const got = await fetch('/api/v1/users/user/settings', { headers: H });
+        if (!got.ok) return 'na';
+        const cur = await got.json();
+        const ui = (cur && cur.ui) || {};
+        if ((ui.lolAppsDoor || false) === ON) return 'already';
+        const tools = (Array.isArray(ui.tools) ? ui.tools : []).filter(x => x !== SEL);
+        ui.tools = ON ? [...tools, SEL] : tools;
+        ui.lolAppsDoor = ON;
+        const r = await fetch('/api/v1/users/user/settings/update', {
+          method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ ui })
+        });
+        return r.ok ? 'set' : 'na';
+      } catch (e) { return 'na'; }
+    })()`);
+  } catch { return 'na'; }
+}
+
 // Take the Blender tools out of new chats' selection (the switch off, mcpo stopped).
 async function unseedBlenderToolServer() { return seedBlenderToolServer(false); }
 
@@ -789,7 +859,7 @@ async function ensureAuthenticated() {
     if (status === 'valid') {
       webviewAuthed = true; authReloads = 0;
       // First authed load per session: switch off the web-search default an older client
-      // set, and write the date line into an empty system prompt. One after the other: on
+      // set, write the date line into an empty system prompt, and select the apps' tool for new chats. One after the other: on
       // 0.10 each write replaces `ui` whole, so the second reads what the first wrote. If
       // either wrote, reload once so the SPA picks up the fresh settings (its $settings was
       // loaded before we wrote them); the markers then no-op.
@@ -797,8 +867,9 @@ async function ensureAuthenticated() {
         settingsChecked = true; settingsFixing = true;
         const webSearch = await unseedWebSearch();
         const dateLine = await seedDateLine();
-        settingsFixing = false; // neither throws: each returns 'na' on any failure
-        if (webSearch === 'set' || dateLine === 'set') { try { els.webview.reload(); } catch { /* not ready */ } return; }
+        const apps = await selectAppsDoor(await window.lol.getAppsSelected().catch(() => false));
+        settingsFixing = false; // none throws: each returns 'na' on any failure
+        if (webSearch === 'set' || dateLine === 'set' || apps === 'set') { try { els.webview.reload(); } catch { /* not ready */ } return; }
       }
       // Register the local Blender tool server if mcpo is already up (else its
       // 'ready' push seeds it later). A 'set' reloads to surface the new tools.

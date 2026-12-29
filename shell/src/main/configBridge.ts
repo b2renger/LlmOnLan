@@ -23,6 +23,7 @@ import * as os from 'os';
 import { app } from 'electron';
 import { WEB_SEARCH_PATH } from './mcp';
 import { EDIT_MODEL, PICTURE_MODEL } from './comfyqImages';
+import { CHAT_HEADER } from './appsDoor';
 
 // Stable WEBUI_SECRET_KEY (signs JWTs / encrypts at rest). Generated once and
 // persisted so OWUI sessions survive restarts. OWUI would auto-generate one in
@@ -246,8 +247,8 @@ export const FULL_CONTEXT_MIN_CTX = 24576;
 // Build the environment Open WebUI is launched with. This is the whole coupling.
 // The Computer's MCP server (src/main/mcp.ts): set once at boot, before the first sidecar spawn, and the
 // same for every launch after — so it never makes the env differ (no extra OWUI restart).
-let computerMcp: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null = null;
-export function setComputerMcp(conn: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null): void { computerMcp = conn; }
+let computerMcp: { url: string; token: string; comfyqUrl?: string; appsUrl?: string; imagesUrl?: string } | null = null;
+export function setComputerMcp(conn: { url: string; token: string; comfyqUrl?: string; appsUrl?: string; imagesUrl?: string } | null): void { computerMcp = conn; }
 // The Blender tools' local mcpo (mcpoSupervisor.ts) while Preferences' Blender switch is on (BLENDER_TOOLS_ENV_PLAN):
 // set before the sidecar starts, and a change restarts Open WebUI (sidecar.ts reloadToolServers): env is read at start.
 let blenderTools: { url: string; apiKey: string } | null = null;
@@ -276,7 +277,7 @@ export const unrealUrl = (port: number) => `http://127.0.0.1:${Math.max(1, Math.
  * (WEBUI_AUTH=false). Open WebUI fetches an OpenAPI server's spec again at each tool listing (no Redis here), so mcpo
  * may come up after Open WebUI. Before 0.13.4 Blender was a person's own tool server (`ui.toolServers`), which
  * 0.13.4 dropped. */
-export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string; imagesUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null, unreal: { url: string } | null = null): string | undefined {
+export function toolServerConnections(computer: { url: string; token: string; comfyqUrl?: string; appsUrl?: string; imagesUrl?: string } | null, blender: { url: string; apiKey: string } | null, twinmotion: { url: string } | null = null, unreal: { url: string } | null = null): string | undefined {
     const list: object[] = [];
     if (computer) list.push({
         type: 'mcp', url: computer.url, auth_type: 'bearer', key: computer.token,
@@ -289,6 +290,15 @@ export function toolServerConnections(computer: { url: string; token: string; co
         type: 'mcp', url: computer.comfyqUrl, auth_type: 'bearer', key: computer.token,
         config: { enable: true },
         info: { id: 'lol-comfyq', name: 'ComfyQ', description: 'Make pictures, videos and sounds with ComfyQ\'s machines on this network (a real job in their shared queue).' },
+    });
+    // APPS_DOOR_PLAN (the owner, 2026-12-29): the creative apps of this computer behind one entry (appsDoor.ts), selected in new
+    // chats by the renderer. The header, a public field of this setting that Open WebUI fills, says which chat calls: each
+    // chat has its own folder.
+    if (computer && computer.appsUrl) list.push({
+        type: 'mcp', url: computer.appsUrl, auth_type: 'bearer', key: computer.token,
+        headers: { [CHAT_HEADER]: '{{CHAT_ID}}' },
+        config: { enable: true },
+        info: { id: 'lol-apps', name: 'Apps on this computer', description: 'Work in the creative apps of this computer (PhotoCraft…): switched on in Preferences, Assistant tools. What they make is kept in your data folder.' },
     });
     if (blender) list.push({
         type: 'openapi', url: blender.url, path: '/openapi.json', auth_type: 'bearer', key: blender.apiKey,

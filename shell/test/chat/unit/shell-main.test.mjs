@@ -163,6 +163,12 @@ export default (test) => {
     // COMFYQ_PLAN step 4 (2026-12-22): ComfyQ as its own tool server, after the Computer, on the same listener and bearer.
     const both = JSON.parse(CB.toolServerConnections({ url: 'http://127.0.0.1:41995/mcp', token: 'tk', comfyqUrl: 'http://127.0.0.1:41995/comfyq' }, null));
     assert.deepEqual(both.map((/** @type {any} */ s) => [s.type, s.info.id, s.info.name, s.url, s.key, s.auth_type]), [['mcp', 'lol-computer', 'LlmOnLan Computer', 'http://127.0.0.1:41995/mcp', 'tk', 'bearer'], ['mcp', 'lol-comfyq', 'ComfyQ', 'http://127.0.0.1:41995/comfyq', 'tk', 'bearer']]);
+    // APPS_DOOR_PLAN step 1 (2026-12-29): the creative apps, with the header Open WebUI fills with the chat's id. The id is
+    // the one the page selects (app.js selectAppsDoor), and the header the one the door reads.
+    const apps = JSON.parse(CB.toolServerConnections({ url: 'http://127.0.0.1:41995/mcp', token: 'tk', appsUrl: 'http://127.0.0.1:41995/apps' }, null))[1];
+    assert.deepEqual([apps.type, apps.info.id, apps.url, apps.key, apps.auth_type, apps.headers, apps.config], ['mcp', 'lol-apps', 'http://127.0.0.1:41995/apps', 'tk', 'bearer', { 'x-lol-chat': '{{CHAT_ID}}' }, { enable: true }]);
+    assert.equal(require(path.join(BUILD, 'appsDoor.js')).CHAT_HEADER, 'x-lol-chat');
+    assert.ok(fs.readFileSync(path.join(SHELL, 'renderer', 'app.js'), 'utf8').includes("SEL = 'server:mcp:lol-apps'"));
   });
 
   // BLENDER_TOOLS_ENV_PLAN (2026-11-27): Blender's mcpo reaches Open WebUI by env, as the Computer does, because
@@ -2284,7 +2290,7 @@ export default (test) => {
     }
     const app = fs.readFileSync(path.join(SHELL, 'renderer', 'app.js'), 'utf8');
     for (const f of ['esc(f.busy.percent)', 'esc(f.host.vramGb)', 'esc(f.httpPort)', 'esc(f.proxyPort)']) assert.ok(app.includes(f), f);
-    for (const fn of ['unseedWebSearch()', 'seedDateLine()', 'seedBlenderToolServer(on = true)']) {
+    for (const fn of ['unseedWebSearch()', 'seedDateLine()', 'seedBlenderToolServer(on = true)', 'selectAppsDoor(on)']) {
       assert.ok(app.includes('async function ' + fn + " {\n  if (!onOwui()) return 'na';"), fn + ': no write with the token off Open WebUI\'s page');
     }
     assert.ok(app.includes('async function unseedBlenderToolServer() { return seedBlenderToolServer(false); }'), 'unseed goes through the same guard');

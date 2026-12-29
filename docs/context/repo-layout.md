@@ -13,7 +13,7 @@ LlmOnLan/
                          #   in DATA_DIR/lol-client), updater, mcpoSupervisor,
                          #   farmSelect (pure farm choice), clientMode.ts; projects/projectsPath/debugLog = the Computer's;
                          #   studio + projectGit (the IDE's agent and history), mcp + comfyqPrompts + homeAssistant +
-                         #   webSearch (the MCP listener on 127.0.0.1:41995), io + outputs + serial (the Computer's doors),
+                         #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial (the Computer's doors),
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)

@@ -412,6 +412,22 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   `describe_toolsets`, `describe_tools`, `call_tool`): its description says so. UE 5.9 or later; run against a real
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
   it only inside the collapsed *Explored* group), and a point light added.
+  **The creative apps, behind one tool** (APPS_DOOR_PLAN step 1, 2026-12-29, *not released yet*; `src/main/appsDoor.ts`): the
+  switch *Let the chat suggest this computer's apps* (on by default) and a row for each app the client starts itself
+  (PhotoCraft today: its switch, off by default, *Test connection*, or its page when it is not installed). No restart.
+  - Open WebUI sees one tool, *Apps on this computer*, with five small ones: `list_apps`, `find_tools`, `describe_tools`,
+    `run_tool`, `ask_for_file`. The list of the apps is in its instructions, so a chat can offer one; an app that has its
+    own tool (Blender, Twinmotion, Unreal, ComfyQ, the Computer) is listed too, and a call to it is answered with where to
+    switch it on. A new app is one row of the `APPS` table.
+  - **A folder and a process for each chat:** `<data folder>/apps/<date>-<8 hex of the chat's id>`; six processes at most,
+    stopped after 30 minutes, at quit and before the data folder moves. A path outside the folder is refused here, before
+    the app; the app is held to the same folder by its own arguments.
+  - **What an app saves is linked in the answer** (`/apps/files/…?sig=…&v=…`, loopback, signed): a picture shows there.
+  - **`ask_for_file`:** a chat's attached picture never reaches a tool, so the system's file window opens (the types the app
+    opens first), and what the person picks is copied into the chat's folder, never over another file. 4 minutes a call; a
+    later pick is kept for the next one.
+  - Seen on Open WebUI 0.14.3 with Qwen4 (2026-12-29, DEVLOG): a book cover made from a picked photo in under 30 s, then changed on
+    request in about 70 s; the sixty requests of the bench again, with the prompt Open WebUI really sends (RESULTS).
   **The listener's refusal says what to do** (2026-12-23, the owner's field note): without the key, `/mcp` and
   `/comfyq` answer 401 with a sentence a model passes on: this is LlmOnLan's own tool server, there is no token to ask
   the person for, switch on the tool in the chat (Qwen4 had asked the owner for *"an access token"*).

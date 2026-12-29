@@ -78,6 +78,12 @@ expose('lol', {
     setUnrealEnabled: (on: boolean) => ipcRenderer.invoke('set-unreal-enabled', on),
     setUnrealPort: (port: number) => ipcRenderer.invoke('set-unreal-port', port),
     testUnrealConnection: () => ipcRenderer.invoke('test-unreal-connection'),
+    // The creative apps behind one tool (APPS_DOOR_PLAN).
+    setAppOn: (id: string, on: boolean) => ipcRenderer.invoke('set-app-on', id, on),
+    setSuggestApps: (on: boolean) => ipcRenderer.invoke('set-suggest-apps', on),
+    testApp: (id: string) => ipcRenderer.invoke('test-app', id),
+    openAppsFolder: () => ipcRenderer.invoke('open-apps-folder'),
+    getAppsSelected: () => ipcRenderer.invoke('get-apps-selected'),
     onBlenderState: (cb: (s: unknown) => void) => ipcRenderer.on('blender-state', (_e, s) => cb(s)),
 
     // Preferences (M4).

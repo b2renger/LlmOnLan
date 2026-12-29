@@ -16,6 +16,7 @@ import * as http from 'http';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import { IMAGES_PATH } from './comfyqImages';
+import { APPS_PATH, APPS_FILES, CHAT_HEADER, type AppsFace } from './appsDoor';
 
 export const MCP_PORT = 41995;
 export const MCP_PATH = '/mcp';
@@ -46,6 +47,9 @@ export interface McpDeps {
          * (comfyqOwn.ts, COMFYQ_HANDOVER_PLAN). None: the tools above, through the farm. */
         open?: () => Promise<{ tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }> }>;
     };
+    /** Apps on this computer (appsDoor.ts, APPS_DOOR_PLAN): a third MCP server at /apps, a folder a chat, and its files
+     * under signed links as ComfyQ's. */
+    apps?: { face: (chat: string) => AppsFace; fileFor: (rel: string, sig: string) => { file: string; mime: string } | null };
     /** Open WebUI's own image making and editing (comfyqImages.ts, OWUI_IMAGE_EDIT_PLAN): an OpenAI-style images API
      * under IMAGES_PATH, same bearer. `gone()` says Open WebUI dropped the request. */
     images?: {
@@ -120,20 +124,23 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
         const path = (req.url || '').split('?')[0];
         const search = path === WEB_SEARCH_PATH && !!deps.webSearch;
         const comfyq = path === COMFYQ_MCP_PATH && !!deps.comfyq;
-        const file = path.startsWith(COMFYQ_FILES) && !!deps.comfyq && req.method === 'GET';
+        const apps = path === APPS_PATH && !!deps.apps;
+        const kept = req.method !== 'GET' ? null
+            : path.startsWith(COMFYQ_FILES) && deps.comfyq ? { from: COMFYQ_FILES, fileFor: deps.comfyq.fileFor }
+            : path.startsWith(APPS_FILES) && deps.apps ? { from: APPS_FILES, fileFor: deps.apps.fileFor } : null;
         const imageOp = !deps.images ? null : path === `${IMAGES_PATH}/images/edits` ? 'edits' : path === `${IMAGES_PATH}/images/generations` ? 'generations' : path === `${IMAGES_PATH}/models` ? 'models' : null;
-        if (path !== MCP_PATH && !search && !comfyq && !file && !imageOp) return send(404, { error: 'not found' });
+        if (path !== MCP_PATH && !search && !comfyq && !apps && !kept && !imageOp) return send(404, { error: 'not found' });
         // Defence in depth behind the bearer (critic N5; the MCP spec asks servers to check where a request came
         // from): only a request addressed to THIS loopback server — a rebound DNS name carries another Host.
         const bound = (server.address() as { port?: number } | null)?.port;
         const host = String(req.headers.host || '').toLowerCase();
         if (host !== `127.0.0.1:${bound}` && host !== `localhost:${bound}`) return send(403, { error: 'wrong host' });
-        // A kept ComfyQ video: its link's signature stands for the bearer (a browser opening the link has none).
-        if (file) {
+        // A kept file (a ComfyQ video, an app's picture): its link's signature stands for the bearer (a browser has none).
+        if (kept) {
             const sig = new URLSearchParams((req.url || '').split('?')[1] || '').get('sig') || '';
             let rel = '';
-            try { rel = decodeURIComponent(path.slice(COMFYQ_FILES.length)); } catch { return send(404, { error: 'not found' }); }
-            const hit = deps.comfyq!.fileFor(rel, sig);
+            try { rel = decodeURIComponent(path.slice(kept.from.length)); } catch { return send(404, { error: 'not found' }); }
+            const hit = kept.fileFor(rel, sig);
             if (!hit) return send(404, { error: 'not found' });
             // ponytail: the whole file, no byte ranges (a browser plays it; seeking may not); ranges if it matters.
             res.writeHead(200, { 'content-type': hit.mime, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; media-src 'self'; img-src 'self'" });
@@ -147,7 +154,7 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
         // Open WebUI only, and nothing is to be asked of the person; the tool is switched on in the chat instead.
         if (!tokenOk(req.headers.authorization, deps.token)) {
             if (imageOp) return send(401, { error: { message: 'This is LlmOnLan\'s own picture service on this computer: it answers Open WebUI\'s Image switch only, with a key Open WebUI already has. Do not ask the person for a token or a key: there is none to give.' } });
-            const tool = comfyq ? 'ComfyQ' : search ? 'web search (the globe button)' : 'LlmOnLan Computer';
+            const tool = comfyq ? 'ComfyQ' : apps ? 'Apps on this computer' : search ? 'web search (the globe button)' : 'LlmOnLan Computer';
             return send(401, { error: 'unauthorized', message: `This is LlmOnLan's own tool server on this computer: it answers Open WebUI only, with a key Open WebUI already has. Do not ask the person for a token or a key: there is none to give. To use it, the person switches on the ${tool} tool in this chat (the + button beside the message box, then Tools), and you call its tools directly.` });
         }
         if (imageOp === 'models') return req.method === 'GET' ? send(200, deps.images!.models().json) : send(405, { error: 'GET only' }, { allow: 'GET' });
@@ -198,7 +205,10 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             const batch = Array.isArray(msg) ? msg : [msg];
             const own = comfyq && deps.comfyq!.open ? await deps.comfyq!.open() : null;
             const cq = own ? { ...own, tools: () => own.tools } : deps.comfyq;
-            const answers = (await Promise.all(batch.map((m) => (comfyq
+            const door = apps ? deps.apps!.face(String(req.headers[CHAT_HEADER] || '')) : null;
+            const answers = (await Promise.all(batch.map((m) => (door
+                ? handleRpc(m, { version: deps.version, tools: () => door.tools, call: door.call }, { name: 'llmonlan-apps', title: 'Apps on this computer', instructions: door.instructions })
+                : comfyq
                 ? handleRpc(m, { version: deps.version, tools: cq!.tools, call: cq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: cq!.instructions })
                 : handleRpc(m, deps))))).filter((a) => a !== null);
             if (!answers.length) return send(202, null);

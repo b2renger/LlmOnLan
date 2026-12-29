@@ -147,6 +147,8 @@ export interface ShellSettings {
     twinmotionPort: number;            // its port, as Twinmotion's Preferences set it (default 8100)
     unrealMcp: boolean;                // the Unreal Editor's own MCP server as a tool in Open WebUI (UNREAL_MCP_PLAN), off by default
     unrealPort: number;                // its port, as the editor's preferences set it (default 8000)
+    appsOn: string[];                  // creative apps switched on, by id (appsDoor.ts APPS), none by default (APPS_DOOR_PLAN)
+    suggestApps: boolean;              // the chat may know this computer's creative apps and offer one (the owner's yes, 2026-12-29)
     // The main window's session lives in <DATA_DIR>/lol-client (clientData.ts). A Preferences move
     // cannot copy it while Chromium holds it open, so the move is saved here and done at the next
     // launch, before the window opens; cleared once it landed.
