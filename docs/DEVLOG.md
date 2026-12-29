@@ -127,6 +127,28 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       the gate, each by *svg plugin* (*the old check let it take the margin*).
   - **Not checked:** `093ebc75`, a circular require put in order, whose test is the plugin's real run; its batch
     failure is a later commit's (`noRoom`).
+- **v0.2.22 (20 client commits), 02:51–03:26:**
+  - **Caught by their own test:** 15. Among them, `604f3f73` and `e0620c90` by their own `unit.js` tests (the
+    Blender tools' restart races); and `096422be` and `dc49d7cd`, two of the coding agent's Stop races, both by hand,
+    each by its own `studio` test (*a Stop while the coding agent starts wins*; *Send, Stop and Send again at once*).
+  - **Strings, text or one sentence:** `a1988afd` and `e4dbd793` (one string's plural, which the harness's
+    `p2-remove-v1` reads), `3e16ca60`, `e8ec5191`, `796d6382`.
+  - **`59326901` added a test** for behaviour that existed. **Not run:** `58e3969a`'s harness scenario (`k19-dots`).
+- **farm-v0.0.56 (11) and farm-v0.0.55 (17), 03:05–03:30:**
+  - **Caught by their own test or assertion:** 19 at once, read by name, by the assertion each wrote, or by the test
+    lines each edited. Three counts to note: `5a95b895`'s Classify test, skipped on HEAD, runs and fails undone;
+    `acc6180c` (*text/plain is refused*); `01bb3e6e`, an `assert.ok` with no message.
+  - **By hand** (they did not load), each caught by its own test: `d5fcfdda` (a plugin not installed turns on as a
+    job), `a3ded3a7` (Qwen3.8's MTP flag), `3df9a711` (128k by default), `43e3d32f` (the capacity page's drafting
+    note).
+  - **Refactor, text or comments only:** `3df0a732` (`LAYA_REPO` is the same string), `e290cc0d`, `415055a8`.
+  - **Undone with no test failing, two more,** each given a test in the fifth held patch that fails without it:
+    - `04030e5d`, vLLM started beside LiteLLM and the plugins, not after them (FARM_START step 1: boot time, not
+      correctness);
+    - `3e8e82b1`, the presets read `--mamba-ssm-cache-dtype`'s value, not only the flag. A list with a 32-bit state
+      was said to give drafting's memory back.
+  - **Left without a test:** `bf0ad922` (web search's install steps on the panel's bar; testing it needs a real
+    install).
 
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 
