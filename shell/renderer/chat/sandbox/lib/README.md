@@ -4,8 +4,10 @@ Byte-identical upstream builds, shipped in-repo so a sketch works on a closed LA
 no download (CLAUDE.md prime directive: LOCAL ONLY).
 
 Owner decision (C3): **three.js (MIT) · p5.js (LGPL-2.1) · matter.js (MIT)**. Owner decision
-2026-09-27: **d3 (ISC)** as the fourth, for charts a model writes as code; it loads only for code that
-names `d3.` (`sandbox/host.mjs` `libsFor`). A fifth needs an owner decision, not a new file.
+2026-09-27: **d3 (ISC)** as the fourth, for charts a model writes as code; it loads for code that
+names `d3.` (`sandbox/host.mjs` `libsFor`), or for a chat's web page whose script tag asks a CDN for it
+(`render/page.mjs` `LIB_URLS`). No box and no page loads matter.js today: neither of the two names it.
+A fifth needs an owner decision, not a new file.
 
 ## What is here, and where it came from
 

@@ -19,7 +19,8 @@ ComfyUI workflows, LOL gives a workshop a private, local‑first chat assistant.
   │   ┌─ <webview> ─ Open WebUI (pinned, UNMOD) ─┐│       │  seat gate → LiteLLM (one endpoint)     │
   │   │  all chats / docs / RAG vectors live     ││◄─────►│   ├─ Ollama → the default (gemma4:26b)  │
   │   │  HERE, in a folder you choose (DATA_DIR) ││  LAN  │   ├─ llama.cpp → opt-in, speed          │
-  │   └──────────────────────────────────────────┘│       │   └─ vLLM → opt-in, many people at once │
+  │   └──────────────────────────────────────────┘│       │   ├─ vLLM → opt-in, many people at once │
+  │                                               │       │   └─ Basalt → opt-in, Blackwell cards   │
   │   or LOL Vibe · or the Computer (the switch)  │       │  plugins: web search, OCR, document     │
   │                                               │       │  search, voice, speech to text, …       │
   └───────────────────────────────────────────────┘       └─────────────────────────────────────────┘
@@ -32,10 +33,11 @@ a recording to write down (speech to text), web searches and text to read aloud;
 [`docs/context/privacy.md`](docs/context/privacy.md).
 
 **Inference engines, one endpoint.** By default the farm serves **`gemma4:26b` on Ollama**, for GPUs of 24 GB and
-above: documents, pictures and a little code (vision‑native, so one model covers chat and the OCR plugin). Two engines are **opt‑in from the farm
-panel**: **llama.cpp** (one `.gguf`, the fastest for a few people) and **vLLM** (many people at once on a big
-NVIDIA GPU; the farm installs, starts and stops it, on Windows inside WSL2). An `external` OpenAI‑compatible
-server the farm does not run (SGLang, another machine) is a fourth option, set in the config file by a
+above: documents, pictures and a little code (vision‑native, so one model covers chat and the OCR plugin). Three engines are **opt‑in from the farm
+panel**: **llama.cpp** (one `.gguf`, the fastest for a few people), **vLLM** (many people at once on a big
+NVIDIA GPU; the farm installs, starts and stops it, on Windows inside WSL2) and **Basalt** (on an NVIDIA Blackwell
+card; the farm sets it up, starts and stops it). An `external` OpenAI‑compatible
+server the farm does not run (SGLang, another machine) is one more option, set in the config file by a
 developer. One engine serves at a time. LiteLLM fronts it behind the farm's seat gate, so the client sees one
 OpenAI‑compatible endpoint and never knows which answered. Details:
 [`farm/README.md` ▸ Backends](farm/README.md#backends--ollama-default-and-llamacpp),
@@ -45,7 +47,7 @@ OpenAI‑compatible endpoint and never knows which answered. Details:
 
 | Piece | What it is | Where |
 |---|---|---|
-| **`lol`** — farm CLI | Node CLI. Reads `lol.config.json`; runs **Ollama (default), llama.cpp or vLLM**, generates + runs a LiteLLM proxy (one OpenAI‑compatible, load‑balanced endpoint), runs a UDP discovery beacon. **Where models are chosen.** | [`farm/`](farm/) |
+| **`lol`** — farm CLI | Node CLI. Reads `lol.config.json`; runs **Ollama (default), llama.cpp, vLLM or Basalt**, generates + runs a LiteLLM proxy (one OpenAI‑compatible, load‑balanced endpoint), runs a UDP discovery beacon. **Where models are chosen.** | [`farm/`](farm/) |
 | **Farm app** | Electron installer that runs the `lol` farm for a non‑technical operator: on first run it downloads its own Ollama + Python + the inference backend and weights, then hands over the farm **panel** (where the model, its name and the capacity are run). Its own Settings carry the share‑with‑LAN toggle, theme, launch‑at‑login and updates. **Update checks are manual** (a notice + a Download button — no in‑place install). | [`farm-app/`](farm-app/) |
 | **Client shell** | Electron + TypeScript. Supervises the bundled Open WebUI, discovers the farm, points OWUI at it, stores all data — OWUI's, LOL Vibe's and the Computer's — in a user‑chosen local folder. Owns the topbar / Preferences / connection screen, and two surfaces of its own: **LOL Vibe** and the **Computer**. | [`shell/`](shell/) |
 | **Open WebUI sidecar** | Vendored, version‑pinned, **unmodified**. We inherit all its features and never edit its source. | [`sidecar/`](sidecar/) |
@@ -64,18 +66,17 @@ one of 2026-06 to 2026-08, is archived: [`docs/archive/plans/implementation_plan
 
 ## Status
 
-**Released — client `v0.2.31` (self‑updating; Open WebUI `0.14.3` on a new install, while a computer that updates
-keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.70` (manual update
-check), 2026-12-23.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
+**Released — client `v0.2.32` (self‑updating; Open WebUI `0.14.3` on a new install, while a computer that updates
+keeps its Open WebUI until someone updates the chat engine in *About*) and Farm app `farm-v0.0.71` (manual update
+check), 2026-12-29.** What a person must still check is under *Now* in [`docs/HUMAN_TESTS.md`](docs/HUMAN_TESTS.md). What each release brought is in [`docs/DEVLOG.md`](docs/DEVLOG.md); the state of each piece is the build
 status in [`docs/context/status.md`](docs/context/status.md).
 
 *Chat + farm* — the farm serves **`gemma4:26b` on [Ollama](farm/README.md#backends--ollama-default-and-llamacpp)**
-by default, with **llama.cpp** (the speed pick for a few people) and **vLLM** (many people on a big NVIDIA GPU,
-installed and run by the farm) opt‑in from the panel; whichever serves sits behind a single load‑balanced LiteLLM
+by default, with **llama.cpp** (the speed pick for a few people), **vLLM** (many people on a big NVIDIA GPU,
+installed and run by the farm) and **Basalt** (NVIDIA Blackwell cards, set up and run by the farm) opt‑in from the panel; whichever serves sits behind a single load‑balanced LiteLLM
 endpoint. **Stable model aliases** mean the operator can swap the checkpoint
 underneath without breaking a single existing chat, and can **name the model** in the farm panel (the name a chat
-binds to; on farm-v0.0.63 Open WebUI's menu shows the model behind it; from the next Farm app only behind the default
-`assistant`, and a name the operator gave shows as given). The client is the bundled, unmodified **Open WebUI**, with a topbar switch between Open WebUI,
+binds to; Open WebUI's menu shows the real model and its checkpoint). The client is the bundled, unmodified **Open WebUI**, with a topbar switch between Open WebUI,
 **LOL Vibe** (a Studio‑style chat straight to the farm, with an **IDE**: a coding agent — DeepSeek Harness on the
 farm's model — builds web projects you preview, version and push to GitHub; [guide](docs/LOLVIBE_IDE_GUIDE.md)) and
 the **Computer** (boxes wired into small programs that read data, see, hear, speak and drive boards and lights;
@@ -91,17 +92,18 @@ service ([Ollama‑OCR](https://github.com/imanoop7/Ollama-OCR) for images + sca
 NVIDIA GPU: documents searched in any language, the vectors kept on the laptop); **assistant tools** — in Open WebUI,
 the **LlmOnLan Computer** tool builds and runs the Computer's graphs, reads and (once you allow it) switches your
 [Home Assistant](docs/HOME_ASSISTANT.md), and writes prompts for ComfyQ's workflows; with the farm's ComfyQ plugin, the
-**ComfyQ** tool books pictures, videos and sounds on the network's ComfyQ machines (in their queue, never ahead); a local
-**[Blender](#assistant-tools--control-blender-optional)** over MCP (opt‑in per client); **multi‑box load
+**ComfyQ** tool books pictures, videos and sounds on the network's ComfyQ machines (in their queue, never ahead),
+LOL Vibe's **Generate** books them too, and Open WebUI's **Image** switch edits a picture through ComfyQ; a local
+**[Blender](#assistant-tools--control-blender-optional)** over MCP, **Unreal Editor** and **Twinmotion** (each opt‑in per client); **multi‑box load
 balancing** (least‑loaded selection, `--coordinator` aggregation, `lol fleet`).
 
 *Operating it* — a **farm panel** at `http://<box>:41997/lol/admin` (token printed by `lol up`; the Farm
 app shows it as its own window). It is where the farm is run: **presets** that set it up for a session in one
-go (Balanced, the farm as it ships, or Documents, LOL Vibe, Computer, picked for this box), **switch engine** (Ollama, llama.cpp or vLLM,
-which the panel installs itself), pick the served `.gguf` from a **model library** you can add any URL to, set the
+go (Balanced, the farm as it ships, or Documents, LOL Vibe, Computer, picked for this box), **switch engine** (Ollama, llama.cpp, vLLM,
+or Basalt on an NVIDIA Blackwell card; the panel installs vLLM and Basalt itself), pick the served `.gguf` from a **model library** you can add any URL to, set the
 **name users see** and the **context window**, choose **how many people it serves at once**, download / offer /
 delete Ollama models, keep every model in one folder (**Model storage**), turn the plugins on or off (web search,
-document OCR, document search, voice, speech to text, Classify, the message bus), recommend Blender to the fleet,
+document OCR, document search, voice, speech to text, Classify, the message bus, ComfyQ, the SVG tracer), recommend Blender to the fleet,
 and see **connected clients** against the seats. The panel applies each change itself, restarting only what it
 must (on vLLM it asks first), and keeps it in `lol.config.json` for the next start; Ollama's people served at once
 applies after a farm restart, and the Blender recommendation lasts until the farm stops. **Plan capacity ↗** says
@@ -120,7 +122,7 @@ installer that turns a GPU box into a running farm with **no terminal and no
 prerequisites**. (Its **update checks are manual**: it tells you a new build exists and links the
 download — unlike the client, it never installs one for you. Check it after each client release so the
 farm doesn't drift behind the fleet.) On first launch a wizard downloads its own Ollama + Python and
-the model weights, builds the service venvs, and starts the farm — budget **~27 GB of downloads plus
+the model weights, builds the service venvs, and starts the farm — budget **~28 GB of downloads plus
 its own Python/Ollama runtime** on that first run (about 1.2 GB more on an NVIDIA box, for document search:
 llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
 ([breakdown](docs/GETTING_STARTED.md#first-run-download-both-routes)); from then on the window IS the farm's
@@ -151,7 +153,7 @@ node bin/lol.js status         # health of hosts + proxy + loaded models
 
 Prereqs: **Node ≥ 20** and a Python 3.10–3.13 (3.9 is enough for LiteLLM alone, not for web search/OCR) — `lol install` sets up everything else (Ollama, LiteLLM,
 the models, web search and OCR, document search on an NVIDIA box — Windows x64 or a DGX Spark: llama.cpp's build
-and a ~0.6 GB model — and the llama.cpp engine's own model only when `llamacpp.enabled`; never vLLM, which the
+and a ~0.6 GB model — and the llama.cpp engine's own model only when `llamacpp.enabled`; never vLLM or Basalt, which the
 panel installs). Then: [Backends](farm/README.md#backends--ollama-default-and-llamacpp)
 · [Adding or changing models](farm/README.md#adding-or-changing-models) ·
 [Multiple users & capacity](farm/README.md#multiple-users--capacity).

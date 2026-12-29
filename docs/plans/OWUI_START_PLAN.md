@@ -1,7 +1,7 @@
 # Open WebUI must survive its first start
 
-**Status: approved by the owner, 2026-11-17** ("Do whatever now we need to fix this"). Built the same day; a client
-release waits on the owner's test.
+**Status: approved by the owner, 2026-11-17** ("Do whatever now we need to fix this"). Built the same day, released in
+v0.2.19.
 
 **Also found after the plan was written:** LOL Vibe and the Computer use whichever farm Open WebUI is pointed at
 (`shell/renderer/app.js:404` `activeFarm`). So every switch also moved a student's LOL Vibe and Computer to

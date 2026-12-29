@@ -1,7 +1,7 @@
 # Open WebUI 0.14.2 and later under the client, with no sign-in
 
 Status: approved by the owner, 2026-12-21 (16:29, the chat: *"yes plan and move and apply the plan"*; both questions
-below answered yes: build it and move the pin; a port chosen at random per install).
+below answered yes: build it and move the pin; a port chosen at random per install). Built 2026-12-21 and 22, released in v0.2.31.
 
 **Written 2026-12-21 (by day).** The owner, 2026-12-21 11:19
 (DECISIONS): *"2, yes but I dont really want a signin, we don't really need one the way we work"*. So Open WebUI stays

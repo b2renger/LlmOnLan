@@ -55,7 +55,12 @@ new pin's source and on one box:
 - `RAG_SYSTEM_CONTEXT` still keeps an attached document in the system message, the same each turn:
   `bash docs/spike/runs/owui_doc_check.sh <the new pin's open-webui executable> <an empty folder>` prints `PASS` (about
   40 s, no GPU; PASS on 0.13.3, 2026-11-20, on 0.14.0, 2026-12-10, and on 0.14.3, 2026-12-21). A change in Open WebUI's middleware would otherwise undo it silently, and
-  the farm would read every document again at each question.
+  the farm would read every document again at each question;
+- the tool and picture checks in `docs/spike/runs/` pass again: `owui_comfyq_check.js`, `owui_comfyq_own_check.js`,
+  `owui_twinmotion_check.js` (a second time with `unreal`) and `owui_image_edit_check.js`
+  ([context/owui-contract.md](context/owui-contract.md) says what each proves);
+- `CORS_ALLOW_ORIGIN` still governs the API and socket.io (the class rehearsal checks it, `shell/test/rehearsal/run.js`
+  `corsOf`).
 
 ---
 
@@ -196,7 +201,7 @@ new pin's source and on one box:
 ### `*_API_CONFIGS` cannot be set from env
 `OPENAI_API_CONFIGS` / `OLLAMA_API_CONFIGS` (per-connection model restrictions, naming, tags) **always initialize to `{}` and are NOT parsed from env** (issue #19017, closed not-planned; base URL + key DO work from env). Set per-connection model restrictions only via the **admin REST API** or Admin UI.
 > Confidence: **high**. Source: `issues/19017`, `config.py`.
-> *NOTE (2026-11-05): that was 0.10.1. The pinned 0.11.4 parses both from env (its `config.py`, `OLLAMA_API_CONFIGS`
+> *NOTE (2026-11-05): that was 0.10.1. 0.11.4 parses both from env (its `config.py`, `OLLAMA_API_CONFIGS`
 > and `OPENAI_API_CONFIGS` read with `os.getenv` as JSON objects). The shell sets neither: the simple
 > `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` pair is the whole connection.*
 

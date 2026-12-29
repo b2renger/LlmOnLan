@@ -160,7 +160,7 @@ with **Open in browser** on this computer.
 
 ### A page in front of a graph
 
-The **Computer** can be the back of a small app, and a page the front: *"I take a photo or choose one, and my graph "Caption my photo" writes
+*Not in a release yet (after v0.2.32).* The **Computer** can be the back of a small app, and a page the front: *"I take a photo or choose one, and my graph "Caption my photo" writes
 the caption under it"*.
 
 1. In the Computer, open the graph and press **Publish**. Tick what goes in (a Text or an Image box nothing is wired into) and what comes out, give
@@ -183,10 +183,11 @@ add and wire boxes, set them and run them, then read what they gave — for exam
 'Room monitor': a Text box with a temperature, a Code box that says 'too hot' above 26, a Preview; run it with 24 and
 29"*. Its steps say what it did there (*→ Computer: add_box code ✓*), and the graph is in the Computer's library.
 
-- **Devices stay yours:** anything that would reach a device (a Send box, a USB board) is a **dry run** until *you* arm
-  the outputs; while they are armed the agent cannot change or run a graph at all. What only a person chooses — a Fetch
-  address, an Open data link, an Agent's hosts, a board, Listen, the devices a Home box reads and a Home command's
-  device, action and details — the agent cannot set; it says it left it for you.
+- **Devices stay yours:** a Send box, a USB board or a Home command box is a **dry run** until *you* arm the outputs;
+  while they are armed the agent cannot change or run a graph at all. A linked home is different: once you allow home
+  commands in Preferences, the agent can switch the devices you allowed itself, without the outputs being armed. What
+  only a person chooses — a Fetch address, an Open data link, an Agent's hosts, a board, Listen, the devices a Home box
+  reads and a Home command's device, action and details — the agent cannot set; it says it left it for you.
 - It all stays on this computer (the Computer answers the agent on 127.0.0.1 only).
 - Per project, off by default, off again when LlmOnLan closes. It combines with **Keep going until done** and
   **Schedule…** — a scheduled loop that checks something with a graph and reports.

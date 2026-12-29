@@ -6,6 +6,7 @@ and 3 unanswered: the 4-bit pack on the Spark, and the Spark step is the owner's
 **Built 2026-12-17 (16:05–16:25, `1d85448`):** the Set up Basalt job, the shared-memory reserve, Linux's cuBLAS path;
 farm 336 on both Nodes; the whole job run on this PC (DEVLOG). Not run: anything on a Spark (the owner's test, HUMAN_TESTS
 T14 part B).
+**Since:** released in farm-v0.0.66; T14 part B passed on both Sparks (2026-12-18).
 
 **The owner, 2026-12-17 13:35:** *"Why basalt is not available on the dgx spark when I run 0.65. I would like for it to be
 available"*.

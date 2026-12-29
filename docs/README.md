@@ -12,6 +12,7 @@
 | [LOLCHAT_COMPUTER_TUTORIAL.md](LOLCHAT_COMPUTER_TUTORIAL.md) | Computer users | The Computer, box by box, with the lessons |
 | [LOLVIBE_IDE_GUIDE.md](LOLVIBE_IDE_GUIDE.md) | LOL Vibe users | The IDE: projects, the coding agent, history, sharing |
 | [HOME_ASSISTANT.md](HOME_ASSISTANT.md) | people who link a home | Linking Home Assistant, what a model may do with it |
+| [CLASS_SHEETS.md](CLASS_SHEETS.md) | teachers | A class with LlmOnLan: the students' sheet, the teacher's, what to do when something fails |
 | [COMPUTER_DEBUG_LOG.md](COMPUTER_DEBUG_LOG.md) | bug reporters | Recording a Computer session for whoever fixes a bug |
 | [../farm/README.md](../farm/README.md) | operators, developers | The farm: engines, the panel, every config key |
 | [../farm-app/README.md](../farm-app/README.md) | operators | The Farm app |
@@ -27,6 +28,7 @@
 | [HUMAN_TESTS.md](HUMAN_TESTS.md) | The few tests only the owner can run, at most five open (since 2026-12-04; the old list: [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md)) |
 | [plans/](plans/) | **Open plans only**, and [plans/README.md](plans/README.md): the next work, in order |
 | [INTEGRATION_BRIEF.md](INTEGRATION_BRIEF.md) | Open WebUI's version-specific facts (a dated snapshot, plus the notes of each pin bump) |
+| [SPARK_SSH.md](SPARK_SSH.md) | How a session reaches the DGX Sparks, and what it may do there |
 | [../shell/README.md](../shell/README.md), [../sidecar/README.md](../sidecar/README.md) | The client and the Open WebUI bundle |
 | [../shell/test/chat/README.md](../shell/test/chat/README.md) | The client's test suites and how to run them |
 

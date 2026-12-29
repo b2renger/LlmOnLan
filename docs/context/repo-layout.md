@@ -14,23 +14,28 @@ LlmOnLan/
                          #   farmSelect (pure farm choice), clientMode.ts; projects/projectsPath/debugLog = the Computer's;
                          #   studio + projectGit (the IDE's agent and history), mcp + comfyqPrompts + homeAssistant +
                          #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial (the Computer's doors),
-                         #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture)
+                         #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
+                         #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
+                         #   pageCheck (a LOL Vibe page run once for its errors), pageGraphs (a page runs a graph)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       chat/              #   LOL Vibe + the Computer — ES modules, no build; IndexedDB `lol-chat` (in DATA_DIR/lol-client)
         main.mjs         #     LOL Vibe entry (+ app/ core/ ctx/ net/ render/ state/ ui/ strings/ css/)
         computer/        #     the Computer surface: layout, library, run bar, drawer (+ code editor),
                          #     host (session/runner/canvas), drops/intake/media, devlog + recorder,
-                         #     tutorial/ (Learn shelf, rail, lessons), templates/
+                         #     tutorial/ (Learn shelf, rail, lessons), templates/, examples/ (one per box),
+                         #     published.mjs (a graph run for a chat)
         graph/           #     engine + canvas: model, topo, runner, bind, undo, serialize, canvas.mjs,
                          #     wires, palette, parts/ (one file per box type)
         sandbox/         #     host.mjs (the ONLY iframe maker), runner.html (opaque-origin guest,
                          #     lol.orbit), protocol.mjs, lib/ (vendored three / p5 / matter / d3)
-        projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff
+        projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
+                         #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes
         design/          #     svg-sanitize.mjs
     test/                #   unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js (not a gate), asar-probe.js,
                          #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),
-                         #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal)
+                         #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal),
+                         #   on-electron.js (tests on Electron's Node), safe-storage.js, mock-dsh.mjs (the agent's stand-in)
     assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,
                          #   graphify, shader-art, threejs, slides, computer-box, computer-page, devices; one SKILL.md each,
                          #   test/chat/unit/skills.test.mjs), agent-page/
@@ -66,10 +71,13 @@ LlmOnLan/
                          #   llamacpp.js/gguf.js, vllm.js, svg.js (the SVG tracer), storage.js (where the models are; Move here), ollamaApp.js (the
                          #   Ollama app's Model location), presets.js, proxy.js, systemInfo.js,
                          #   litellm.js/ollama.js, config.js (every default), configFile.js, commands/ (up/down/install/...),
-                         #   identity.js (the farm's id), modelPicker.js, peerListener.js (lol fleet, --coordinator), python.js
+                         #   identity.js (the farm's id), modelPicker.js, peerListener.js (lol fleet, --coordinator), python.js,
+                         #   basalt.js/basaltSetup.js (the Basalt engine), proc.js, net.js, perf.js, log.js
+    tools/               #   listen.js (hears the beacon, to check discovery by hand)
+    {install,run}.*      #   one-command bootstrap and run (sh, ps1)
     contract/            #   snapshot.schema.json — the beacon / GET /lol/self shape; farm + shell tests check it
     vllm/                #   the vLLM scripts the farm drives (serve/stop/install/status.sh, relay.py, test_scripts.sh) —
-                         #   also the operator recipe (start-windows.ps1, lol-vllm.service)
+                         #   also the operator recipe (start-windows.ps1, lol-vllm.service); svg_hook/ (the SVG tracer's hook)
     test/                #   run.js (npm test, through on-electron.js: the unit suite on Electron's Node), litellm-cancel.js (Stop reaches the engine, a real
                          #   LiteLLM), vllm-lifecycle.js (LOL_VLLM_FAKE=1), nothing-kept.real.js and password.real.js (LOL_REAL=1: nothing stays on the farm; a password's keys), fake-ollama.js, fake-vllm/ (stands in for
                          #   vLLM), fixtures/
@@ -79,7 +87,8 @@ LlmOnLan/
     README.md            #   prereqs (Ollama, LiteLLM) + usage + the full config reference
   docs/                  # README (the map), the living docs: DEVLOG (dated build log), HUMAN_TESTS, GETTING_STARTED,
                          # INTEGRATION_BRIEF, the guides (LOLCHAT_COMPUTER_TUTORIAL, LOLVIBE_IDE_GUIDE, HOME_ASSISTANT,
-                         # COMPUTER_DEBUG_LOG)
+                         # COMPUTER_DEBUG_LOG), SPARK_SSH, CLASS_SHEETS, BEFORE_TUESDAY (a past record)
+    reports/             #   dated report pages (HTML)
     plans/               #   open plans only, and README (the next work, in order)
     archive/             #   what is done, not kept up to date: plans/ (executed plans, visions, specs, studies),
                          #   testing/ (the checklists HUMAN_TESTS replaced), logs/ (night logs), dated reports,

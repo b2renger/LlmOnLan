@@ -5,8 +5,8 @@ on discovering comfyQ machines on the network … a toggle activable in the ui a
 generate with comfyQ. When the user activates the tool and ask to generate, the model should list the models served by
 comfyQ. When the user chooses a model, we should answer with a small text explaining the basics and the prompt guides;
 and tell the user what it needs to provide and in which order. Then the user can attach files and write the prompt to
-start the generation."* **Step 1 is built on `main` (2026-12-21; the panel's field for an added address 2026-12-22).**
-**Steps 2 and 3 wait for the owner's answers at the end**: one of them is a line of `privacy.md`.
+start the generation."* **Steps 1 to 4 are built** (2026-12-21 and 22), released in farm-v0.0.68 and v0.2.31. The owner's
+answers are at the end.
 
 [ComfyQ](https://github.com/b2renger/ComfyQ) is the owner's own tool: a queue in front of ComfyUI, one server per
 machine, with a library of ready workflows (pictures, video, sound, 3D). It runs on the school's network beside the

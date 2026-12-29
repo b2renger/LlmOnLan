@@ -5,7 +5,8 @@ be implemented in future sessions", answering the question after
 [UNSLOTH_MCP_ENGINES](../research/UNSLOTH_MCP_ENGINES_2026-11-30.md).
 
 - **Waits on the owner:** the `privacy.md` lines (§ Privacy). Until the owner says yes, each app ships with its picture
-  tools filtered out, and Unreal, whose pictures cannot be filtered, waits.
+  tools filtered out. Unreal's switch is built with its own `privacy.md` line ([UNREAL_MCP_PLAN](UNREAL_MCP_PLAN.md),
+  released in v0.2.31); Godot and Figma wait.
 - **After the release** of v0.2.22. Size **M**.
 
 ## Why

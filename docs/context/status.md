@@ -16,6 +16,10 @@
 >   farm (`3065ccf5`, [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md)); LOL Vibe's Generate follows its job after
 >   a restart (`40c56651`, [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md)). Neither was run in a packed client with
 >   a real job;
+> - client: one door for the creative apps (`0ce9217e`, [APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) steps 0 and 1); the
+>   Computer's tools remove and rename what a model built (`8b4a16d0`); a graph published as a tool in Open WebUI
+>   (`04cbd752`, `29f504ca`) and a LOL Vibe page in front of a graph (`851f05bb`, `435a9a41`;
+>   [COMPUTER_BACKEND_PLAN](../plans/COMPUTER_BACKEND_PLAN.md) steps 1 to 3);
 > - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
 >   told that the model server was not answering when it was).
 
@@ -47,8 +51,8 @@
 >   compared with their release's `<archive>.sha256` before they are unpacked ([release.md](release.md)). With it, a
 >   download cut short or an archive that does not unpack no longer leaves its part in the temp folder at each
 >   *Retry*.
-> - **Test builds, not installed:** the client `0.2.31+n46` (HUMAN_TESTS T16) and the Farm app `0.0.70+n45` (T14
->   part F).
+> - **Still to run by a person, on these releases:** HUMAN_TESTS T16 and T14 part F (their test builds, `0.2.31+n46`
+>   and `0.0.70+n45`, are superseded).
 > - **Checked:**
 >   - `test:chat` 2,135/0;
 >   - the release check on the packed `7ef8c753` (`--hostile --farm2`) on 0.14.3 and 0.14.0;
@@ -106,7 +110,8 @@
 >
 > What each release brought, from v0.2.0 on: the DEVLOG's release entries ([docs/DEVLOG.md](../../docs/DEVLOG.md), headed
 > "Release …"; v0.2.5 is in its 2026-09-29 afternoon entry, farm-v0.0.47 and 0.0.48 in its 2026-10-13 ones).
-> `origin/main` = `ca60394f` (2026-12-23 16:23), just after the last releases: client v0.2.31, 2026-12-23 15:47 (the
+> `origin/main` = `3f2d0ff1` (2026-12-29 19:05), the tag of farm-v0.0.71; client v0.2.32 is `0a076b15`, 18:46 (the
+> owner's go of 18:29). Before them: client v0.2.31, 2026-12-23 15:47 (the
 > owner's word of 15:20, DECISIONS); Farm app farm-v0.0.70, 2026-12-23 11:03, and farm-v0.0.69, 09:08 the same day;
 > Farm app farm-v0.0.68, 2026-12-22 09:51 (the owner's go after T14 part D; the times are the tagged commits', from
 > `git log`, read 2026-12-25). Before them: client v0.2.30, 2026-12-18 11:46, on the owner's "yes tag the 2.30 please"; Farm
@@ -153,7 +158,8 @@ with its ceiling on what it reads at once; Basalt's cache share and reading spee
   `main` by the seat gate, for every engine (2026-12-23; released in farm-v0.0.69). The three: vLLM
   fetching a web address a request names, LOL Vibe's labels by a name's first letters, and the Farm app emptying
   `farm.log` when a farm that ran long is started again (it took the record of the farm's stop of 2026-12-21
-  04:28). Filed: the Project panel's Files menu misses what the Preview copied until the panel is reopened.
+  04:28). Filed: the Project panel's Files menu misses what the Preview copied until the panel is reopened (fixed 2026-12-24,
+  released in v0.2.32).
 - **Client:** the pill's panel shows each farm's lines whole (440 px, wrapped, a taller list; the owner's *"the pill
   information is often truncated"*); a farm card names the real model; the five patches of the 12-16 review and night
   n° 38 (the page check's WebRTC, the preload's comment, the Project panel's listeners, a sketch's syntax-error line,
@@ -462,8 +468,8 @@ second Spark is not updated yet.
 **The class of 2026-11-17 failed on Open WebUI** (FIELD_NOTES): farm switches killed its first start and broke its
 database (*keeps exiting (code 1)*). **The fix is released in client v0.2.19** (2026-11-18, CI green on all 5 builds, 28 files, the update feeds at 0.2.19; [OWUI_START_PLAN](../plans/OWUI_START_PLAN.md),
 DEVLOG 2026-11-17), with a **Repair Open WebUI's database** button for the laptops the class broke
-([OWUI_REPAIR_PLAN](../plans/OWUI_REPAIR_PLAN.md), approved 2026-11-18). Next: HUMAN_TESTS A28 on the release. On v0.2.18
-and before, those laptops need the manual repair (A28's last lines).
+([OWUI_REPAIR_PLAN](../plans/OWUI_REPAIR_PLAN.md), approved 2026-11-18). (Test A28 is in the archived list; on a Mac it is still to run, HUMAN_TESTS ▸ Later.) On v0.2.18
+and before, those laptops need the manual repair (the archived A28's last lines).
 
 **Client v0.2.20** (2026-11-23, by day, on the owner's go after G14's re-check on `0.2.19+n14`: tag 17:41 from
 `5cf6743`'s `shell/`, CI green on all 5 builds at 18:19, 27 files as v0.2.19, the four update feeds at 0.2.20, the
@@ -598,9 +604,7 @@ The full plan is built, released and in multi-user testing. Where to look: the m
 [docs/README.md](../../docs/README.md); the dated build log with how each piece was tested, [docs/DEVLOG.md](../../docs/DEVLOG.md);
 what a person must still check, [docs/HUMAN_TESTS.md](../../docs/HUMAN_TESTS.md) (at most five open tests since 2026-12-04;
 the old list, its Part 4 of what was verified on real machines included, in `docs/archive/HUMAN_TESTS_2026-12-04.md`); the next work in
-order, [docs/plans/README.md](../../docs/plans/README.md) (the open plans: [IDE_PLAN](../../docs/plans/IDE_PLAN.md), and
-[CLOUD_SOURCES_PLAN](../../docs/plans/CLOUD_SOURCES_PLAN.md), documents from Microsoft 365, Google and synced folders, nothing
-built); the version‑specific integration facts, [docs/INTEGRATION_BRIEF.md](../../docs/INTEGRATION_BRIEF.md) (a dated
+order, [docs/plans/README.md](../../docs/plans/README.md) (the open plans are listed there); the version‑specific integration facts, [docs/INTEGRATION_BRIEF.md](../../docs/INTEGRATION_BRIEF.md) (a dated
 snapshot of 2026-06-29 on 0.10.1, with each pin bump's notes and what to check again at the next). The last full
 consistency pass (code ↔ in‑app text ↔ these docs) is `docs/reviews/DOCS_REVIEW_2026-09-27_{FARM,SHELL,COMPUTER}.md`;
 the review of 2026-11-05 (code, docs, plans, tests) is [docs/reviews/PROJECT_REVIEW_2026-11-05.md](../../docs/reviews/PROJECT_REVIEW_2026-11-05.md),

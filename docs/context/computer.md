@@ -36,7 +36,7 @@
   a File saves it; busy and starting pause the run, as the Sound box's do, and Run all carries on), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
   (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, one generation per step on
-  the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
+  the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29, not released yet: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
   every step and its result; no output tool, never arms), **Converse** (2026-10-12, `graph/parts/converse.mjs` + the pure
   `graph/voice.mjs`, [docs/archive/plans/COMPUTER_VOICE_PLAN.md](../../docs/archive/plans/COMPUTER_VOICE_PLAN.md): a spoken conversation with the farm's model, for
   designing voice interaction — a person's **● Start** on THAT box opens the microphone through `capture.mjs`
@@ -56,7 +56,7 @@
   since 2026-09-27 it hands on a
   **PNG** of what it drew — SVG rasterised in the renderer — so a vision model can see its own work) and
   Code (a plain-words **What it does** line, and a fold that hides the program behind it), **Speak** (says text with the farm's voice or this computer's) and **Send** (OSC, Art-Net DMX, MQTT,
-  WebSocket, HTTP POST, USB serial to a device — through ONE choke point in main (USB: main decides, the page writes), `src/main/outputs.ts`: DISARMED by default
+  WebSocket, HTTP POST, USB serial to a device, or a topic of the farm's message bus — through ONE choke point in main (USB and the bus: main decides, the page writes), `src/main/outputs.ts`: DISARMED by default
   and after every reload so a run is a dry run, arming asks and lists every target, a target from the
   box's settings only (never from a wire), never the farm's ports, 20 msg/s per target, DMX ≤ 3 frames/s, Panic blacks out every universe lit) and
   **Home command** (2026-10-09: ONE action on ONE device, both a person's pick, its details only its own **With** — what arrives is the go signal; main's
@@ -119,7 +119,10 @@
   its last copy offline; an **Open data** box sends GETs to www.data.gouv.fr and tabular-api.data.gouv.fr only,
   derived from the dataset link a person pasted (nothing from the graph), each through the same `io.ts`; an **Agent** box's prompts (its task, a sketch of its inputs and
   results) go to the farm like an Instruction's, and its `fetch` steps GET addresses the MODEL picks, but only on the hosts a
-  person listed on the box, through `io.ts` (a URL can carry what the model read — the listed hosts are the boundary). Where data lives: all of it in DATA_DIR — graphs and their
+  person listed on the box, through `io.ts` (a URL can carry what the model read — the listed hosts are the boundary); a
+  **Send** box's value goes to the target a person set, only while the outputs are armed; a **Home** box asks the linked
+  Home Assistant for the devices a person ticked, and a **Home command** box sends it its one command only while the
+  outputs are armed and home commands are allowed. Where data lives: all of it in DATA_DIR — graphs and their
   files in the renderer's IndexedDB (`lol-chat` → `graphs`, `attachments`), which is the main window's
   session at `<DATA_DIR>/lol-client`, and File-box outputs in `<DATA_DIR>/LOL Studio Projects/` (one
   project per graph); a data-folder move carries both. The opt-in **Record log** writes `%APPDATA%\LlmOnLan\logs\computer\*.jsonl`
@@ -134,7 +137,7 @@
   face** p5 preset to ▶ Live, and an Instruction that reads the transcript),
   and since 2026-09-27 an **MCP server** (`src/main/mcp.ts`, 127.0.0.1:41995,
   a per-install bearer, JSON responses over Streamable HTTP; since 2026-10-05 the same listener, Host check and bearer
-  also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29:
+  also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29, not released yet:
   `remove_box`, `remove_arrow`, `rename_graph`) and run graphs through `computer/mcp-tools.mjs` — the Computer's own debug doors; no tool arms the outputs, and while a person has
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
   link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
@@ -157,7 +160,7 @@
   shown in the Publish panel with *Take back*, and goes with the graph. After a No, the same page is refused for 30 s without a question. Refused before the Computer hears of
   it: another web site (the request's `Origin` is checked), a second request while one runs, more than 12 MB. Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
   LlmOnLan's own camera window, since a page in the Preview cannot open the camera. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
-  *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`. Since 2026-09-30 the same
+  *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`. Since 2026-09-30 the MCP
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only
   while a home is linked in **Preferences ▸ Home Assistant** (a person-typed address + long-lived token, the token `safeStorage`-encrypted in
   `<userData>/home-assistant.json`, never handed back to the page): `home_devices`, `home_state`, `home_command` — reading free, a command a
@@ -181,7 +184,7 @@
   its form's text fields with the shipped text as an example, the negative prompt, switches, choices and sizes/durations, then what to write;
   a name matching several gives the candidates, never a guess). PURE DATA, no network, nothing about the person: `src/main/comfyqPrompts.json`,
   GENERATED by `scripts/gen-comfyq-prompts.cjs <ComfyQ checkout>` from its `workflows/*/*.meta.json` (87 with a prompt, 83 of them with a
-  guide, 25 without a prompt, from ComfyQ 349903d, 2026-12-23; it was 5d19e35 of 2026-10-16, 54 workflows, until review 2026-12-24 L8, *not released yet*: v0.2.31 ships 5d19e35's) — re-run it when ComfyQ's workflows change; `comfyq-prompts.test.mjs` keeps the
+  guide, 25 without a prompt, from ComfyQ 349903d, 2026-12-23; it was 5d19e35 of 2026-10-16, 54 workflows, until review 2026-12-24 L8; client v0.2.32 ships 349903d's) — re-run it when ComfyQ's workflows change; `comfyq-prompts.test.mjs` keeps the
   committed file equal to the generator's output for the commit it names. Also a **? on every box** that opens that box's example (`computer/examples/`: one per ＋
   menu entry, a Sticky with what it does / inputs / output / how to use it next to a working setup, imported
   as a library graph once and reopened after). A run cut short by the app's close is offered again when its graph opens (the **resume banner**, host.mjs: Resume = Run all, only unfinished boxes re-run; Dismiss closes it — 2026-09-28). Docs: [the user tutorial](../../docs/LOLCHAT_COMPUTER_TUTORIAL.md); the built

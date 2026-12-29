@@ -7,13 +7,13 @@
 
 1. **`lol` — the farm CLI** (Node, npm‑style). Run on each GPU box (or one box). Reads a
    declarative `lol.config.json`, brings up the serving engine (Ollama by default; llama.cpp or vLLM opt-in from
-   the panel, vLLM installed, started and stopped by the farm; an external server a developer configures), generates and runs a LiteLLM proxy behind the farm's seat gate
+   the panel, vLLM installed, started and stopped by the farm; Basalt on NVIDIA Blackwell cards; an external server a developer configures), generates and runs a LiteLLM proxy behind the farm's seat gate
    (one OpenAI‑compatible endpoint, load‑balanced across boxes), hosts the shared plugins and the admin
    panel, and runs a **UDP discovery beacon** (+ unicast `/lol/self`) so clients find the farm
    automatically. This is where models are chosen.
 2. **The client shell** (Electron + TypeScript). Supervises a pinned, unmodified Open WebUI
    sidecar (built at the pin by CI, downloaded once on first run: `sidecarManager.ts`), discovers the farm on the LAN, points Open WebUI at it, and stores all data locally
-   (OWUI's under a user‑chosen folder). Owns the topbar, settings/preferences, the connection overlay,
+   (under a user‑chosen folder). Owns the topbar, settings/preferences, the connection overlay,
    and two first-party surfaces beside OWUI: **LOL Vibe** and **the Computer**.
 3. **Open WebUI** — vendored, version‑pinned, **unmodified**. We inherit all its features.
 4. **The Farm app** (`farm-app/`, Electron) — the operator-facing sibling of the client: a first-run

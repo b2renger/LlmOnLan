@@ -6,7 +6,7 @@
 - **`farm/`** — the `lol` CLI (verified end-to-end: `lol up` → real `/v1/chat/completions`; status/down;
   beacon + `/lol/self`). **Four engines behind one LiteLLM endpoint, exactly one serving at a time**
   (owner decisions 2026-08-26/27, 09-07, 10-07), resolved by `engineOf` (`litellm.js`: external > vllm > llama.cpp >
-  Ollama); the panel switches between Ollama, llama.cpp and vLLM:
+  Ollama); the panel switches between Ollama, llama.cpp, vLLM and, on a Blackwell farm, Basalt:
   - **Ollama — the default.** Serves the `models` catalog, default **`gemma4:26b`** since 2026-11-10 (farm-v0.0.53;
     owner: "documents, describe an image, code a little; GPUs of 24 GB and above"): Gemma 4 26B-A4B Q4_K_M, vision-native
     and also the OCR model, measured on Ollama 0.33.0 at 28/28 on the spike's check with thinking on and off, 14/15 with
@@ -180,7 +180,7 @@
     `farm/test/vllm-lifecycle.js` (`LOL_VLLM_FAKE=1`, `test/fake-vllm` inside WSL, 27 steps; 184 checks passed on 2026-12-01).
   - **external — config file only, for servers the farm cannot run** (SGLang/TensorRT-LLM/another machine/a vLLM
     run by hand; 2026-09-07). The farm never installs/starts/stops it. Its panel section shows only while the file
-    holds an `external` block (a developer wrote it); switching away from it works from the panel. Health = `GET
+    holds an `external` block (a developer wrote it; Basalt's section: below); switching away from it works from the panel. Health = `GET
     {baseUrl}/models`: unreachable at boot → fallback; dies later → the farm goes unhealthy and clients fail over.
     `contextLength`/`parallel` are operator DECLARATIONS (no portable endpoint reports them); they size the
     client RAG gate and the seats. Both vLLM routes go through `serverRoute` as LiteLLM `hosted_vllm/`
@@ -213,7 +213,7 @@
       the proxy's new key; put back on failure), `onBasaltDown` (one restart in 5 minutes, never after `lol down`).
       Routes `/lol/admin/basalt-model`, `basalt-update`, `basalt-settings`. Basalt pinned at **v0.10.0** (min driver
       580). The panel offers *Update Basalt* only when the farm's Basalt is older than the pin, compared as numbers
-      (`admin/index.html`, *on `main`, not released yet*: up to farm-v0.0.70 a newer Basalt, spark-59f9's hand-installed
+      (`admin/index.html`, *since farm-v0.0.71*: up to farm-v0.0.70 a newer Basalt, spark-59f9's hand-installed
       v0.11.0, was offered v0.10.0); `--kv` and `--ple-io` passed only when the model has them (both nullable in the config).
     - **Set up from the panel** (since farm-v0.0.66, BASALT_SPARK_PLAN, the owner's yes 2026-12-17; `src/basaltSetup.js`):
       on a Blackwell farm with no Basalt and no developer's external server, **Set up Basalt** is a download job.
@@ -248,8 +248,6 @@
     - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
       at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
       without it, the bench's conversations looped and LiteLLM cut them.
-    - Phase 1 has no setup row: the block is written into the config once, then the panel's **Serve** switches to it.
-      Downloads, signature and presets are phase 2.
   - A name the operator GAVE the served model (per-model Rename, `modelAlias`, `llamacpp.alias`, `vllm.alias`,
     `external.alias`) survives an engine switch and a fallback (`carryNameAcross(config, from, to)` over the four
     engines, `engineFallback`), so bound chats keep working. An
@@ -274,7 +272,7 @@
     starts, a chunked body as it comes; one that would pass the ceiling gets a 503 `lol_busy_reading` with
     `Retry-After: 5` and is not read; the bytes are given back once the body is sent on, or however the request ends
     (`test/run.js` *"what it reads at once is capped"*). Before, LiteLLM's process held the bodies; now the farm's does.
-    **And one computer cannot fill it alone** (review 2026-12-24 M4, on `main`, not released yet: eight idle uploads
+    **And one computer cannot fill it alone** (review 2026-12-24 M4, *since farm-v0.0.71*: eight idle uploads
     declaring 128 MB each refused every other chat for Node's 300 s): one address may hold `MAX_PER_ADDRESS` (256 MB)
     at once, past it a 503 `lol_busy_reading` that says *this computer*; a body that stops arriving for `READ_IDLE_MS`
     (10 s) is dropped with a 408 `lol_body_stalled` and its reservation given back (`test/run.js` *"one computer cannot
@@ -286,7 +284,7 @@
     2026-12-14 in the released engine); the id stays the alias. `seats.js` `nameModels`,
     farm test *the model list names each model*. From farm-v0.0.64 to 0.0.67 (MODEL_NAMES_PLAN) only the default
     `assistant` got a `name`, so a typed one showed as typed (spark-59f9 showed Qwen4 as *nemotron*, 2026-12-18). **Since
-    2026-12-19 (`main`, the owner's *"for the names I just want the real names of the models and checkpoint
+    farm-v0.0.68 (2026-12-19, the owner's *"for the names I just want the real names of the models and checkpoint
     versions"*), every id gets the model behind it and its checkpoint** (`snapshot.js` `gateNames`: any id whose model
     differs from it; an Ollama model served under its own tag needs none); the id stays what the operator set, the
     name chats are bound to. The client's farm card shows the same. Farm test *seat gate names every id with its real
@@ -304,7 +302,7 @@
     `/lol/plugin-keys`). **Its layout** (owner 2026-10-12, branch `panel-engines`): the **Presets** card on
     top (2026-10-27, below), the Serving card (what
     serves, people at once, connected; the engine's warnings), then **one collapsible section per engine** in a fixed
-    order — Ollama, llama.cpp, vLLM, and External only while configured — each holding everything about its engine;
+    order — Ollama, llama.cpp, vLLM, and a fourth: **Basalt** on a Blackwell farm (set up or not), else **External** only while configured — each holding everything about its engine;
     its line (a `<summary>`) says the state without opening it (serving / standby / starting / stopped / not installed /
     cannot run on this computer, `SUMMARY` in `admin/index.html`) and one fact. The serving one opens by itself, and
     again when the engine changes; the others keep the person's choice (`localStorage` `lolEngineOpen`, kept through
@@ -317,7 +315,7 @@
     with rollback; while another engine serves, Use this chooses and downloads what Serve with llama.cpp will serve,
     owner 2026-10-09); vLLM's checklist, Install, the model list, Start/Stop, the log, WSL's disk and the take-over
     offer; each engine's part of Model storage; and, in the serving one only (Apply writes to the engine that serves),
-    *People and context* and Performance (llama.cpp, a vLLM, and, since farm-v0.0.64 (OLLAMA_LOAD_SIGNALS_PLAN,
+    *People and context* and Performance (llama.cpp, a vLLM, Basalt, and, since farm-v0.0.64 (OLLAMA_LOAD_SIGNALS_PLAN,
     2026-12-14), Ollama: Ollama has no `/metrics`, so the seat gate measures it. `perf.js` `ollamaSample` gives busy and
     waiting from the gate's requests in flight against the slots; `seats.js` `createReplyMeter` gives the speed. That
     meter is a tap beside the reply's pipe that counts the stream's text events, or reads its `usage`, keeps no text,
@@ -357,10 +355,10 @@
         download says *still receiving* when its bytes stand still between two looks: Xet writes the file late and in
         bursts, and the owner read a bare 0% as a hang.
       - **Unchanged:** an installed plugin, turning one off, and the boot (`-q`, the farm log). It has no Stop.
-      - **Before a press,** two rows say what to know (`PLUGIN_NOTES`, `admin/index.html`): Document search (what laptops
+      - **Before a press,** three rows say what to know (`PLUGIN_NOTES`, `admin/index.html`): Document search (what laptops
         send, its 1.2 GB, what turning it off stops) and, since 2026-12-04 (review), the SVG tracer (a picture from the
         Trace box, nothing kept, a Windows farm with vLLM in WSL needed, its 6.7 GB download and 10 GB, the switch kept on
-        when the GPU lacks room; every row shows on every platform, `registry.js` `pluginsSummary`).
+        when the GPU lacks room) and ComfyQ (it listens on UDP 41999, and what LOL Vibe's Generate sends through the farm). Every row shows on every platform (`registry.js` `pluginsSummary`).
 
     Beside the job, vLLM's install and model downloads run in a second slot, the download slot, with their own bar and Stop. A bar that
     finished well leaves the top 5 minutes after its end; a failed one stays until the next job (`shownBar`, 2026-11-23). A running
@@ -394,12 +392,12 @@
     0.33.0 (2026-11-10: ollama#19191, which broke Flint's reads there, did not touch it), and since 2026-12-15 (*since
     farm-v0.0.65*; QWEN4_RECIPES_PLAN) Qwen4 35B-A3B, 43/45 with the eight skills on Ollama 0.40.21 (Qwen3.6 33/45 on that bench),
     which no vLLM release serves yet; it counts wherever the served model matches the catalog's Qwen4 (Ollama's
-    `qwen4:35b-a3b`, or a checkpoint's name on another engine), measured on Ollama only. Proof is for **the model and
+    `qwen4:35b-a3b`, or a checkpoint's name on another engine), measured on Ollama and on Basalt. Proof is for **the model and
     nothing else** (PROVEN_NAMES_PLAN, night n° 38): every word the catalog match leaves in the served name must name a
     quantization, a format, a size, the instruct build or a drafter (`presets.js` `PLAIN_WORD`), so `…-Uncensored-…`
     or `…-abliterated` is not proven, while the capacity estimate still sizes it as its base; the most-people rule still picks Qwen3.6 on every card the
-    capacity page knows (48 against Gemma's 20 on the PRO 6000) — document reading off), **Computer** (the most
-    people at 32k among models that see pictures and do tools well, every plugin on). Picked for THIS box by `scenarios.js`
+    capacity page knows (48 against Gemma's 20 on the PRO 6000) — document reading off, except on a Basalt farm, where it stays on), **Computer** (the most
+    people at 32k among models that see pictures and do tools well; web search, document reading, voice, Classify, speech to text and the message bus on; no preset switches the SVG tracer, ComfyQ or document search). Picked for THIS box by `scenarios.js`
     `recommend()` (the capacity page's cards, the spike's measurements, the estimator; never copied), only among what it
     can run: vLLM's list where vLLM is set up on a GPU the capacity page knows for a group (people at once and memory
     Automatic: on the PRO 6000 Qwen3.6 for all four — 128k / 64k / 64k / 32k (Balanced takes vLLM's default context and
@@ -424,10 +422,11 @@
     of truth. Everything goes into `<dir>/gguf` (llama.cpp, document search, drafts), `speech-to-text/`, `classify/`
     (Laya, its own HF cache), `kokoro/` (the voice's .pth), `ollama/` (the `OLLAMA_MODELS` of an Ollama the farm starts:
     `lol up`, `lol install`, the Farm app's wizard), on Linux `vllm/` (`<root>/hf` a link to `<dir>/vllm/hf`), and the
-    vLLM section offers `<dir>\wsl\<distro>` for WSL's disk. A `.gguf` dropped into `gguf/` joins the llama.cpp list and one
-    deleted leaves it; vLLM's `hf/` folders likewise. `<dir>/.lol-storage` (written at the switch) proves the folder is
+    vLLM section offers `<dir>\wsl\<distro>` for WSL's disk. Basalt set up from the panel goes into `<dir>/basalt` (Move
+    here does not move it). A `.gguf` dropped into `gguf/` joins the llama.cpp list and one
+    deleted leaves it; a folder in vLLM's `hf/` that its list does not name is shown with **Add to the list**. `<dir>/.lol-storage` (written at the switch) proves the folder is
     there: without it the farm says the folder is missing and downloads or starts nothing from it. **Move here** (download
-    slot) copies only each store's own files (Ollama's `blobs/` + `manifests/`, vLLM's list folders, Laya's repo; the
+    slot) copies only each store's own files (Ollama's `blobs/`, `manifests/` and `manifests-v2/`, vLLM's list folders, Laya's repo; the
     rest named and left) through `.lolmove-part` + fsync + rename, the sha256 in the journal; a file it did not write
     counts only when its bytes match; then in one serialize step stops what holds the files, copies what changed, checks
     (sizes, small files byte for byte, sums), writes the marker and the config (paths by entry follow) flushed, marks the
@@ -468,9 +467,9 @@
     process over its channel, which asks a new one at once); a status is read strictly and listed at its sender's
     address; `/lol/self` carries `comfyq {machines, models}`; LOL Vibe's Generate reads and books through the farm's
     `/lol/comfyq*` routes, what it sends in [privacy](privacy.md); one job waits or runs per computer, and the refusal
-    says to wait for it or cancel it where it was started (review 2026-12-24 L10, *not released yet*); a waiting job's
+    says to wait for it or cancel it where it was started (review 2026-12-24 L10, *since farm-v0.0.71*); a waiting job's
     poll asks its machine's recent job list at most once every 2 s, shared by the polls that come together
-    (`comfyq.js` `LIST_MS`, L14, *not released yet*)), and since 2026-10-08
+    (`comfyq.js` `LIST_MS`, L14, *since farm-v0.0.71*)), and since 2026-10-08
     **document search** (`embed.js`: llama-server `--embeddings` with ONE pinned EmbeddingGemma 2 GGUF — ggml-org's
     BF16 conversion of google/embeddinggemma-2, pinned by revision and sha256 — 768 numbers, contract
     `embeddinggemma-2/768/v1`; port 8894, 8 slots of 2048 tokens, ~1.2 GB of GPU memory; its key in `LLAMA_API_KEY`,
@@ -569,10 +568,10 @@ CLI commands:
 | Command | Does |
 |---|---|
 | `lol init` | Scaffold a `lol.config.json` (the name only; every other key keeps its default). |
-| `lol up` / `serve` | Probe an external engine; ensure Ollama (start a local one if down); pick the Ollama models (prompt / `--model` / `--no-pick`); pull what's missing; start llama-server if enabled (fall back to Ollama on failure); check vLLM if it is the engine (keep a matching one, else queue its start); size the Ollama context; generate `litellm/config.generated.yaml`; start LiteLLM on loopback + the seat gate on `proxy.port`; start the plugins; start the beacon, `/lol/self` and the admin panel; print the admin token; start vLLM as the job "Starting vLLM". Foreground. |
+| `lol up` / `serve` | Probe an external engine; ensure Ollama (start a local one if down); pick the Ollama models (prompt / `--model` / `--no-pick`); pull what's missing; start llama-server if enabled (fall back to Ollama on failure); check vLLM if it is the engine (keep a matching one, else queue its start); size the Ollama context; start vLLM as the job "Starting vLLM" (with speech output on: once the farm is public); generate `litellm/config.generated.yaml`; start LiteLLM on loopback + the seat gate on `proxy.port`; start the plugins; start the beacon, `/lol/self` and the admin panel; print the admin token. Foreground. |
 | `lol models ls` / `add <id>` / `rm <id>` / `pull` | Manage the Ollama catalog in `models` (then `lol up --no-pick`). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. |
-| `lol down` / `stop` | Stop the proxy, `llama-server`, every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). A recorded process number is stopped only while its command line says it is this farm's program (`proc.js` `ownRuntime`; `lol up`'s clean-up of a dead run and the Farm app's `reapStaleFarm` too): Windows runs no quit handler at a restart or a logout, the runtime file outlives them, and its numbers go to other programs, which are named in the log and left alone (review n° 30, 2026-12-08; since Farm app farm-v0.0.62). |
+| `lol down` / `stop` | Stop the proxy, `llama-server`, the farm's Basalt (and its key file), every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM; ComfyQ's listener ends with `lol up`) and the beacon (and any Ollama it started), and the vLLM the farm runs (from the runtime file, else the config; never an operator's vLLM the farm only downloaded a model for). A recorded process number is stopped only while its command line says it is this farm's program (`proc.js` `ownRuntime`; `lol up`'s clean-up of a dead run and the Farm app's `reapStaleFarm` too): Windows runs no quit handler at a restart or a logout, the runtime file outlives them, and its numbers go to other programs, which are named in the log and left alone (review n° 30, 2026-12-08; since Farm app farm-v0.0.62). |
 | `lol install` / `setup` | One-time, idempotent bootstrap: Ollama, the LiteLLM venv, every `models` + `preinstall` entry, the SearXNG + OCR venvs, document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and (only when `llamacpp.enabled`) the llama.cpp build + weights. Never vLLM: the panel's vLLM section installs it. |
 | `lol fleet` / `lol bench` | Every farm on the LAN; load-test N concurrent chats before a workshop. |
 

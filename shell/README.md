@@ -7,7 +7,7 @@ it in ComfyQ‑styled chrome (topbar · connection screen · preferences).
 The main area has **three surfaces**, switched in the topbar: **Open WebUI** (RAG, documents, web
 search, voice), **LOL Vibe** (named LOL Chat until 2026-09-27; the code keeps the old name: `renderer/chat/`,
 entry `chat/main.mjs`) — straight to the farm's OpenAI endpoint, tok/s + TTFT per reply, a message tree,
-seat-aware sending, a context meter; no RAG or uploads, and tools only in its IDE (the Project panel's coding agent); history in IndexedDB `lol-chat`, in the data folder — and the **Computer** (`renderer/chat/computer/`). The app
+seat-aware sending, a context meter; no RAG or document uploads (pictures can go with a message), tools only in its IDE (the Project panel's coding agent), and **Generate** asks ComfyQ; history in IndexedDB `lol-chat`, in the data folder — and the **Computer** (`renderer/chat/computer/`). The app
 remembers the last surface (`localStorage['lol:view']`). Which surfaces ship is one constant —
 `src/main/clientMode.ts` `OWUI_ENABLED` (with a matching `NO_OWUI` in `renderer/app.js`; flip both) —
 so an OWUI-free build is a boolean flip, not a fork.
@@ -20,7 +20,7 @@ src/main/                       (TypeScript → build/ via tsc; Electron main pr
                   (every 10 s POST /lol/client-ping to the active farm: id, name (the hostname), platform, version, idleSec)
   farmSelect.ts   which farm to use + the context OWUI runs with for it (pure; unit-tested)
   sidecar.ts      SidecarSupervisor — spawn/health-wait/restart/repoint/stop OWUI
-  configBridge.ts the module that knows OWUI's config surface (env; sidecar.ts adds four per launch, and
+  configBridge.ts the module that knows OWUI's config surface (env; sidecar.ts adds five per launch, and
                   the renderer's app.js holds the few user-settings REST writes env cannot do)
   discovery.ts    LAN farm discovery — UDP beacon listener + subnet scan + manual peers
   webSearch.ts    OWUI's web search (web search v2): the farm's SearXNG → the top pages, read through io.ts
@@ -38,16 +38,22 @@ src/main/                       (TypeScript → build/ via tsc; Electron main pr
   util.ts         free-port, tree-kill, http GET/health-poll
   types.ts        shared types + the renderer IPC contract
   projects.ts / projectsPath.ts / debugLog.ts   the Computer's projects API and debug log
-  mcp.ts          the Computer's MCP server on 127.0.0.1:41995 (also answers OWUI's web search, the home tools
-                  and ComfyQ's prompt tools)
+  mcp.ts          the Computer's MCP server on 127.0.0.1:41995 (also answers OWUI's web search, the home tools,
+                  ComfyQ's prompt and generate tools, Open WebUI's image engines and the apps' tool)
+  comfyqTools.ts / comfyqOwn.ts / comfyqImages.ts  ComfyQ in Open WebUI: its tool through the farm, the same
+                  tool answered by ComfyQ's own server (not released yet), and OWUI's *Image* switch
+  appsDoor.ts     one tool in front of this computer's creative apps (not released yet)
   comfyqPrompts.ts ComfyQ's two prompt-writing MCP tools (bundled data from scripts/gen-comfyq-prompts.cjs; no network)
   homeAssistant.ts the Home Assistant a person linked: reading, and commands only once a person allowed them
   io.ts           the GETs main sends for the Computer (Fetch, Open data, an Agent's hosts) and web search's page reads
   outputs.ts / serial.ts  the Send box's one choke point (armed outputs) and USB serial (+ mic/camera grants)
   studio.ts / projectGit.ts  LOL Vibe's IDE: the coding agent (DeepSeek Harness on its own Node) and git per project
+  pageCheck.ts / capture.ts  the hidden run of a project's page after a reply; the picture Annotate marks
+  pageWindow.ts   a page from LOL Vibe in a window of its own
+  pageGraphs.ts   a project's page running a graph of the Computer (not released yet)
 src/preload/index.ts            contextBridge `window.lol` API (no Node in the renderer)
 renderer/                       index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
-  chat/                         LOL Vibe: main.mjs + app/ core/ ctx/ net/ render/ state/ ui/ strings/ css/
+  chat/                         LOL Vibe: main.mjs + app/ core/ ctx/ design/ net/ projects/ render/ state/ ui/ strings/ css/
                                 (chat/computer, graph, sandbox = the Computer)
 test/                           unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js, asar-probe.js,
                                 chat-harness/ (chat-only Electron over CDP), mock-farm.js (+mock/), e2e.js (legacy)
@@ -78,11 +84,11 @@ upgrade from v0.1.x copies the default session's `IndexedDB`, `Local Storage` an
 
 ## How the OWUI coupling works (the whole contract)
 
-We touch Open WebUI **only** through its public surface (invariant #4): env vars, plus the three
+We touch Open WebUI **only** through its public surface (invariant #4): env vars, plus the four
 user‑settings API writes (and the auth token/settings reads they need) listed at the end.
-`configBridge.buildSidecarEnv()` is the env side, and the supervisor adds four at each launch (`sidecar.ts`:
-`HF_HUB_OFFLINE=1` when the hub is out of reach, `PYTHONUTF8`, `PYTHONIOENCODING`, and `CORS_ALLOW_ORIGIN`, so only Open
-WebUI's own page may call its API):
+`configBridge.buildSidecarEnv()` is the env side, and the supervisor adds five at each launch (`sidecar.ts`:
+`HF_HUB_OFFLINE=1` when the hub is out of reach, `PYTHONUTF8`, `PYTHONIOENCODING`, `PYTHONNOUSERSITE` (the bundle's own
+packages only), and `CORS_ALLOW_ORIGIN`, so only Open WebUI's own page may call its API):
 
 - **Connection** — `OPENAI_API_BASE_URL` (+ a key) point OWUI at the farm's OpenAI‑compatible endpoint.
   `ENABLE_OLLAMA_API=false` so OWUI never talks to Ollama directly.
@@ -140,9 +146,11 @@ WebUI's own page may call its API):
   ignores it). Chats are untouched.
 - **The Computer as a tool server** — `TOOL_SERVER_CONNECTIONS` (type `mcp`, `http://127.0.0.1:41995/mcp`, the
   per-install bearer) while the Computer's MCP listener holds its port. It is set once at boot, before the first
-  spawn, so it never makes a repoint restart OWUI.
+  spawn, so it never makes a repoint restart OWUI. The same setting carries ComfyQ, *Apps on this computer* (not
+  released yet), and Blender, Twinmotion and Unreal Editor while switched on. While the farm's ComfyQ plugin is on,
+  Open WebUI's image generation and editing also point at this listener, and their pictures go to ComfyQ's machines.
 - **Branding kept** — we never set `WEBUI_NAME`, so OWUI keeps its own name/branding (invariant #2).
-- **Three non‑env exceptions**, all written from the authed webview through OWUI's own supported
+- **Four non‑env exceptions**, all written from the authed webview through OWUI's own supported
   **user‑settings API** (`POST /api/v1/users/user/settings/update`) because none has a working env:
   1. **Web search back to off** — web search is off by default; the globe button turns it on for a
      chat. Clients up to v0.2.7 set `ui.webSearch='always'` once per profile (marked
@@ -167,6 +175,9 @@ WebUI's own page may call its API):
      fills both variables at each message (chat requests only; title generation never sees it). No env:
      `DEFAULT_MODEL_PARAMS.system` never reaches a farm model's messages, and 0.11's
      `DEFAULT_INTERFACE_SETTINGS` is missing from 0.10 and comes back when a person empties it.
+  4. **The apps' tool selected for new chats** (not released yet) — `selectAppsDoor` adds `server:mcp:lol-apps` to
+     `ui.tools` or takes it out, marked `ui.lolAppsDoor`, written only when that changes, so a person who takes the tool
+     out of their selection keeps it out.
 
 ## Launch time (why OWUI boots once)
 
@@ -175,7 +186,7 @@ beacon arrived (so model / SearXNG / TTS / OCR were all `null`), then the first 
 what we booted with and forced a repoint — which is a full sidecar restart. What fixed it:
 
 - the **farm context is persisted** alongside `lastEndpoint` (`lastFarmModel` / `lastFarmSearxng` /
-  `lastFarmTts` / `lastFarmExtract` / `lastFarmEmbed` / `lastFarmStt` / `lastFarmCtxPerSlot` / `lastFarmKey`) and seeds the boot, so an
+  `lastFarmTts` / `lastFarmExtract` / `lastFarmEmbed` / `lastFarmStt` / `lastFarmCtxPerSlot` / `lastFarmComfyq` / `lastFarmKey`) and seeds the boot, so an
   unchanged farm *confirms* what we started with instead of contradicting it. The auto-connect and a
   pinned card go through the same `connectTo()`. There `farmSelect.ts` `connectPlan` decides two things
   apart: restart OWUI (the context differs from the one it runs) and save (the settings lack this context, password
@@ -269,9 +280,9 @@ Everyday gates, all dependency-free (Node ≥ 22), none of which starts the app 
 (`test/chat/README.md` has the details and the rules for a box that runs a live farm):
 
 ```bash
-npm run test:unit                        # app.js capacity helpers (test/unit.js)
-npm run test:chat                        # THE gate: build, then the two below on Electron's own Node
-                                         #   (test/on-electron.js, ELECTRON_NODE_TESTS_PLAN; judge by the exit code)
+npm run test:unit                        # app.js: capacity helpers and the user-settings writes (test/unit.js)
+npm run test:chat                        # THE gate: build, then chat-unit on Electron's own Node (test/on-electron.js,
+                                         #   ELECTRON_NODE_TESTS_PLAN) and chat-lint on this machine's node; judge by the exit code
 node test/chat-unit.js                   # LOL Vibe + Computer suites, and the compiled main process
                                          #   (chat/unit/shell-main.test.mjs — run `npm run build` first)
 node test/chat-lint.js                   # static rules for renderer/chat/** (every string via t(), tokens only, …)

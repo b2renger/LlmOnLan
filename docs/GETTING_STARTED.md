@@ -25,7 +25,7 @@ You set up the farm once per GPU box, and everyone else just installs the client
 | `gemma4:12b` — the `preinstall` model that reads scanned pages beside vLLM (never offered to people) | ~8 GB |
 | LiteLLM / SearXNG / OCR venvs | ~1 GB |
 | *With an NVIDIA GPU (Windows x64, DGX Spark):* document search — llama.cpp's build (with its CUDA runtime) and EmbeddingGemma 2 | ~1.2 GB |
-| **Total, one time** | **~27 GB (~28 GB with an NVIDIA GPU), 30–75 min** on a normal office line (the school's gave about 6 MB/s on 2026-11-10) |
+| **Total, one time** | **~28 GB (~29 GB with an NVIDIA GPU), 30–75 min** on a normal office line (the school's gave about 6 MB/s on 2026-11-10) |
 | *Only if you enable the llama.cpp engine:* its `.gguf` weights (and its build + CUDA runtime, unless document search already brought them) | *+~10 GB, fetched at enable time* |
 | *Only if you choose vLLM in the panel (Windows with WSL, or Linux such as a DGX Spark):* vLLM and its GPU libraries, then the model you pick | *~8 GB + the model, about 45 min, when you press Install vLLM* |
 
@@ -62,7 +62,7 @@ Run it and follow the wizard; leave the window open — that *is* the farm. Full
 ⚙ **Settings** ▸ **Share compute with the network** (the farm restarts by itself). Turn on **Launch at login**
 there too, so the farm starts again when someone logs in after the computer restarts.
 
-> **The first run downloads ~27 GB, ~28 GB with an NVIDIA GPU** (see the table above) **plus its own Python/Ollama runtime**. The screen
+> **The first run downloads ~28 GB, ~29 GB with an NVIDIA GPU** (see the table above) **plus its own Python/Ollama runtime**. The screen
 > narrates each step and shows download percentages. On a slow line the screen can say the farm stopped making
 > progress while it is still downloading: wait (see [Known rough edges](#known-rough-edges-v1)). Pressing the
 > wizard's **Retry**, **Start the farm** or the top bar's **Start** at that moment stops the farm's run, and a
@@ -83,7 +83,7 @@ cd LlmOnLan
 
 #### Prerequisites (Route B)
 - **[Node.js ≥ 20](https://nodejs.org)** (LTS).
-- **[Python 3.10–3.13](https://python.org)** — for the LiteLLM proxy (3.9 is enough for it alone), the **default-on** web search and document OCR (these need 3.10+), and (if you enable it) voice. `lol install` will **not** install Python for you. On Windows, `py -3.12` works after installing Python.
+- **[Python 3.10–3.13](https://python.org)** — for the LiteLLM proxy (3.9 is enough for it alone), the **default-on** web search and document OCR (these need 3.10+), and, if you enable it, voice (3.10–3.12 only). `lol install` will **not** install Python for you. On Windows, `py -3.12` works after installing Python.
 - **[git](https://git-scm.com)** (you already used it to clone).
 - **[Ollama](https://ollama.com)** and **LiteLLM** are installed **for you** by the next step — and the **llama.cpp** backend too, only if you enable it (on an NVIDIA box, document search brings llama.cpp's build anyway, see below).
 - **GPU:** the shipped default model (Gemma 4 26B on Ollama) targets an **NVIDIA card with ≥ 24 GB VRAM**; the
@@ -113,7 +113,7 @@ So a fresh install already gives you a working farm with the model downloaded an
 
 ### Configure (optional: the panel does it once the farm runs)
 
-The defaults already give you a working farm (model + web search). Change them in the farm panel (§5), not in a file: the engine (Ollama, llama.cpp or vLLM), the name chats use, people served at once, the context window, the password, the Ollama catalog and the plugins are all there, and the panel writes `farm/lol.config.json` for you (the plugin switches too: they are kept for the next start). The keys below are the developer reference, for what the panel does not have (ports, several Ollama hosts, coordinator mode); every key is in [`farm/README.md`](../farm/README.md#config--lolconfigjson):
+The defaults already give you a working farm (model + web search). Change them in the farm panel (§5), not in a file: the engine (Ollama, llama.cpp, vLLM, or Basalt on an NVIDIA Blackwell card), the name chats use, people served at once, the context window, the password, the Ollama catalog and the plugins are all there, and the panel writes `farm/lol.config.json` for you (the plugin switches too: they are kept for the next start). The keys below are the developer reference, for what the panel does not have (ports, several Ollama hosts, coordinator mode); every key is in [`farm/README.md`](../farm/README.md#config--lolconfigjson):
 
 ```jsonc
 {
@@ -142,7 +142,7 @@ The defaults already give you a working farm (model + web search). Change them i
 }
 ```
 
-**Web search and document OCR are on by default** on the farm, and **document search** too when it has an NVIDIA GPU (each chat still starts with web search off; the globe button turns it on) — turn any of them on or off in the panel's *Plugins* card (**Enable** / **Disable**); the farm keeps that choice, across restarts too. **Voice (TTS) is off by default** because its install is multi-GB; turn it on the same way. So are **Speech to text** (Open WebUI's microphone and Voice mode, and the Computer's Listen and Converse), **Classify** and the **Message bus**. Turning on web search, voice, OCR, document search, Classify or speech to text when it is not installed yet installs it as a panel job: the bar at the top of the panel names each step and counts what it downloads, its row reads *installing*, and chats go on meanwhile. **Turn plugins on outside a lesson:** when web search, voice, OCR, document search or speech to text comes up, every laptop restarts its Open WebUI once (about 13 s), and a reply being written at that moment is cut off. See the full reference in [`farm/README.md`](../farm/README.md).
+**Web search and document OCR are on by default** on the farm, and **document search** too when it has an NVIDIA GPU (each chat still starts with web search off; the globe button turns it on) — turn any of them on or off in the panel's *Plugins* card (**Enable** / **Disable**); the farm keeps that choice, across restarts too. **Voice (TTS) is off by default** because its install is multi-GB; turn it on the same way. So are **Speech to text** (Open WebUI's microphone and Voice mode, and the Computer's Listen and Converse), **Classify**, the **Message bus**, **ComfyQ** and the **SVG tracer** (the Computer's Trace box; a Windows farm with vLLM installed; 6.7 GB at its first Enable). Turning on web search, voice, OCR, document search, Classify or speech to text when it is not installed yet installs it as a panel job: the bar at the top of the panel names each step and counts what it downloads, its row reads *installing*, and chats go on meanwhile. **Turn plugins on outside a lesson:** when web search, voice, OCR, document search or speech to text comes up, every laptop restarts its Open WebUI once (about 13 s), and a reply being written at that moment is cut off. See the full reference in [`farm/README.md`](../farm/README.md).
 
 ### Run it
 
@@ -179,8 +179,8 @@ From any browser on the LAN, that panel is where the farm is run: a **preset** f
 **engine** serves (Ollama, llama.cpp, vLLM, or Basalt on an NVIDIA Blackwell card, which the panel installs and starts
 itself) and which model it loads, the **name chats use**, **how many people** it serves at once, the **context window**, the farm
 **password**, the **Ollama catalog** (download / offer / delete), the folder that holds the models (**Model
-storage**), the **plugins** (web search, OCR, document search, voice, speech to text, Classify, the message bus, and
-from the next Farm app release **ComfyQ**: the network's ComfyQ machines, a machine on another subnet added by its
+storage**), the **plugins** (web search, OCR, document search, voice, speech to text, Classify, the message bus,
+the SVG tracer, and **ComfyQ**: the network's ComfyQ machines, a machine on another subnet added by its
 address in its row),
 and who is **connected** right now. **Plan capacity ↗** (open without the token, at `/lol/capacity`) says which hardware and model serve how
 many people. Everything except the Blender recommendation is kept for the next start (Ollama's people served
@@ -222,9 +222,9 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
 
 - **Model** — pick it in the model menu inside the message box, at the bottom right (Open WebUI 0.13; the top-left
   dropdown before it). It's preselected for you: everyone lands on the farm's
-  model, shown under the name the operator chose in the farm panel (`gemma4:26b` by default). On a llama.cpp or
-  vLLM farm of farm-v0.0.63 or later the menu shows the model behind it (*Qwen3.6 35B-A3B · NVFP4*, say), while its
-  id stays `assistant`. That id is stable, so the operator can swap the checkpoint underneath without breaking your
+  model. The menu shows the real model and its checkpoint (*Qwen3.6 35B-A3B · NVFP4*, say; farm-v0.0.68 and later),
+  while its id is the name the operator chose in the farm panel (`gemma4:26b` by default on Ollama, `assistant` on
+  llama.cpp and vLLM). That id is stable, so the operator can swap the checkpoint underneath without breaking your
   existing chats.
 - **Three surfaces** — the topbar switch picks **Open WebUI** (documents, RAG, web search, voice,
   history), **LOL Vibe** (a fast chat straight to the farm; no documents — and its **IDE**, below) or the
@@ -323,6 +323,8 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   (about 30 the first time after the computer restarts). If it is much slower, send the operator `boot.log` from
   the app's logs folder (Windows: `%APPDATA%\LlmOnLan\logs`; macOS: `~/Library/Application Support/LlmOnLan/logs`;
   Linux: `~/.config/LlmOnLan/logs`): it lists each step of the start with the seconds since launch.
+- **Usage report** — Preferences (⚙) ▸ **Usage report** ▸ **Save a usage report…** saves counts of how the app was
+  used (never what you wrote) to a file you can give the operator.
 - **Updates** — the app updates itself (Preferences (⚙) ▸ Startup & updates). The chat engine is separate:
   Preferences (⚙) ▸ About ▸ **Check for chat‑engine update** downloads a newer Open WebUI, applied on the next
   launch (**Restart to apply**).
@@ -362,6 +364,13 @@ admin panel; clients that never made an explicit choice then enable it automatic
 - Use a model that's **good at tool calling**. `gemma4:12b` made 95% correct tool calls in a test with 8 tools (2026-09-27, [results](research/agent-spike/RESULTS.md)); Blender's own tools were not measured. If results are hit-or-miss, ask the operator to serve a model that calls tools well (a Qwen, for example). OWUI defaults to **Native** tool calling; if the model chats but never calls a tool, try switching **Function Calling** to **Legacy** (Chat Controls → Advanced Params) — some models served via Ollama need the prompt-based path.
 - **Privacy & safety:** the tool server runs on **localhost only** (never exposed to the LAN); Blender Lab's server sends nothing anywhere (its source read 2026-11-28). It can run arbitrary Python inside Blender, so treat it like any automation on your own scene.
 - Changed your mind? Uncheck **Blender tools** in the same place — your explicit choice always wins over a farm recommendation.
+
+## Unreal Editor and Twinmotion (opt-in)
+
+Since client v0.2.31. In Preferences (⚙) ▸ **Assistant tools**, check **Unreal Editor** (Unreal Engine 5.9 or later,
+port 8000) or **Twinmotion** (port 8100), with that app open on your computer, then switch the tool on in the Open
+WebUI chat. The text under each box in Preferences says what to set in the app. Its changes are real: save your work
+first.
 
 ## 4. A room full of people (capacity) & multiple GPU boxes
 
@@ -461,7 +470,7 @@ The panel opens on the **Presets** card ([§4](#4-a-room-full-of-people-capacity
 then **Apply** sets the farm up for a kind of session, and a setting changed by hand afterwards marks the card *changed*. Then a
 **Serving** card that answers the two questions that used to need a config file:
 what users' model is called, and which engine is behind it. Under it, **one section per engine** — Ollama,
-llama.cpp, vLLM — each opened and closed by its line, which says its state without opening it (*serving*,
+llama.cpp, vLLM (and Basalt on an NVIDIA Blackwell card) — each opened and closed by its line, which says its state without opening it (*serving*,
 *standby*, *not installed*, *cannot run on this computer* …); the serving one is open. Then **Access**: what every
 engine shares (the name chats use, the idle seat, the farm password) and the one **Apply changes**. Then **Model
 storage**, **Plugins**, **Clients** and **This box**.
@@ -507,7 +516,8 @@ usual causes:
   See [the quant rule](../farm/README.md#backends--ollama-default-and-llamacpp).
 
 **Switch engine.** Open the engine's section and press **Serve with …** at its end: **Ollama**, **llama.cpp** or
-**vLLM** (a fourth, *External server*, appears only when a developer set one up). Opening a section never switches. **One engine serves at a time**: llama.cpp serves its one
+**vLLM** (on an NVIDIA Blackwell card a fourth, **Basalt**: **Set up Basalt**, then **Serve with Basalt**; *External
+server* appears only when a developer set one up). Opening a section never switches. **One engine serves at a time**: llama.cpp serves its one
 model as fast as the hardware can, for a few people; vLLM serves one model to many people at once on a big NVIDIA
 card (Windows with WSL, or Linux such as a DGX Spark; opening its section checks this computer first, and the section
 installs vLLM and its models, about 45 minutes the first time); Ollama serves its catalog, so people can choose
@@ -541,7 +551,8 @@ it once (with a 🔒 on the farm card) and remembers it. **Remove** (next to the
 **Serve more people at once.** The serving engine's section ▸ **People served at once** (on Ollama: per box, applied after
 a farm restart). On llama.cpp the slots share one context pool; the panel shows the guaranteed share per
 person. On vLLM, *Automatic* takes the number measured on this card, or what its memory holds; Apply asks first
-when a change would restart vLLM (about 2 minutes without chat). Raise the context window alongside it if you need both — and check it still fits VRAM:
+when a change would restart vLLM (about 2 minutes without chat). On Basalt, set **People at once** and **Each
+person's window** under *Settings* in the **Basalt** section, then **Apply**. Raise the context window alongside it if you need both — and check it still fits VRAM:
 [`farm/README.md` ▸ Multiple users & capacity](../farm/README.md#multiple-users--capacity).
 
 **Manage the Ollama catalog.** The *Ollama* section ▸ **Download a model** → an Ollama tag such as
@@ -627,7 +638,7 @@ Terms that show up in the config and in this guide.
 | **context window** (`contextLength`, `num_ctx`) | How much text the model can consider at once — your question, the conversation so far, and any attached document. Bigger = longer documents, more VRAM. |
 | **KV cache** | The memory the model uses to hold that context while generating. It's allocated **in full when the model loads**, which is why the context window costs VRAM even on an idle farm. |
 | **slot** (`parallel`) | One generation the server runs at a time. llama.cpp slots share one context pool by default (`kvUnified`). |
-| **alias** | The model's id, the name a chat binds to and LOL Vibe and the API ask for (Open WebUI's menu shows the model behind the default `assistant` since farm-v0.0.63, and a name you gave as given since farm-v0.0.64). The default Ollama farm serves `gemma4:26b` with no alias (clients see the raw id); `assistant` is the default alias on llama.cpp and vLLM. It's a stable stand-in for the real checkpoint, so you can swap the model underneath without breaking chats. |
+| **alias** | The model's id, the name a chat binds to and LOL Vibe and the API ask for (Open WebUI's menu always shows the real model, whatever the alias, since farm-v0.0.68). The default Ollama farm serves `gemma4:26b` with no alias (clients see the raw id); `assistant` is the default alias on llama.cpp and vLLM. It's a stable stand-in for the real checkpoint, so you can swap the model underneath without breaking chats. |
 | **`mmproj`** | The "vision projector" file that lets a model read images. Must come from the same repo as the weights. |
 | **`ngl`** | How many model layers go on the GPU. `999` = all of them; anything less spills to CPU and is dramatically slower. |
 | **MTP** (`mtp`) | Speculative decoding — the model drafts several tokens then checks them, which is faster. Only works on quants that still carry the extra "head" it needs (`UD-Q2_K_XL` and above). |

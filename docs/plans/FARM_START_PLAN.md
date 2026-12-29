@@ -1,7 +1,7 @@
 # FARM_START_PLAN: a farm that is ready sooner, and says how long
 
 **Status: approved by the owner, 2026-11-23** (12:11, *"yes on all those"*; step 3 is measured first, then installed if
-the numbers hold). Size **S + S + M + S**, each step on its own. The owner
+the numbers hold). All four built, released in farm-v0.0.55. Size **S + S + M + S**, each step on its own. The owner
 (2026-11-23, 11:25): *"it takes ages to start vllm and the farm basically. Can we do some improvements and
 optimisations in this matter ?"*
 

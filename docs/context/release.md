@@ -4,7 +4,7 @@
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
 - **`sidecar/`** — `build-sidecar.mjs` (run by CI as `node sidecar/build-sidecar.mjs`; `.sh` and `.ps1` wrap it) bundles a relocatable standalone CPython 3.12 + OWUI + `launcher.py`;
-  `OPENWEBUI_VERSION` is the pin (**OWUI `0.14.3`** since v0.2.31, 2026-12-23; 0.14.0 up to v0.2.30: one way, 0.14.0 cannot be put back on a folder it migrated, and a client older than the cookie sign-in (OWUI_COOKIE_PLAN) shows its chat only after a long wait (minutes on *Finishing sign-in*, then a chat without the date line, the web-search undo and the Blender tools: measured 2026-12-21): a laptop on v0.2.30 or older with auto-update off that clicks *Check for chat-engine update* once the next release is out meets that, so the release notes say to update the app first; **`0.14.0`** since v0.2.28, 2026-12-10: one way, 0.13.3 cannot open a folder it migrated; `0.13.3` from 2026-11-14, `0.11.4` from 2026-09-27, Python 3.11/3.12; before a version first starts on a data folder the client copies `webui.db` aside, `sidecar.ts` `keepDbBeforeEngine`, since the migration is one-way; the bump notes, and what to check again at each bump, are in INTEGRATION_BRIEF); `BUNDLE_REV` is raised by hand when a fix must replace installed bundles of the same OWUI, and a packaged client downloads one by itself a minute after its start, applied at the next (`repairWanted`, owner 2026-11-09; another OWUI stays About's click; v0.2.16); the build caps PyAV below 19 and decodes a short recording. A packaged client runs
+  `OPENWEBUI_VERSION` is the pin (**OWUI `0.14.3`** since v0.2.31, 2026-12-23; 0.14.0 up to v0.2.30: one way, 0.14.0 cannot be put back on a folder it migrated, and a client older than the cookie sign-in (OWUI_COOKIE_PLAN) shows its chat only after a long wait (minutes on *Finishing sign-in*, then a chat without the date line, the web-search undo and the Blender tools: measured 2026-12-21): a laptop on v0.2.30 or older with auto-update off that clicks *Check for chat-engine update* since v0.2.31 meets that, so the release notes say to update the app first; **`0.14.0`** since v0.2.28, 2026-12-10: one way, 0.13.3 cannot open a folder it migrated; `0.13.3` from 2026-11-14, `0.11.4` from 2026-09-27, Python 3.11/3.12; before a version first starts on a data folder the client copies `webui.db` aside, `sidecar.ts` `keepDbBeforeEngine`, since the migration is one-way; the bump notes, and what to check again at each bump, are in INTEGRATION_BRIEF); `BUNDLE_REV` is raised by hand when a fix must replace installed bundles of the same OWUI, and a packaged client downloads one by itself a minute after its start, applied at the next (`repairWanted`, owner 2026-11-09; another OWUI stays About's click; v0.2.16); the build caps PyAV below 19 and decodes a short recording. A packaged client runs
   `<userData>/sidecar/python launcher.py serve`; dev uses `sidecar/.venv`'s `open-webui serve`. NOT bundled
   into the installer — CI publishes it as `owui-sidecar-<platform>-<arch>.tar.gz` release assets and the
   packaged shell downloads it to `userData/sidecar` on first run (`sidecarManager.ts`); About ▸ "Check for
@@ -15,7 +15,7 @@
   macOS 14+; the darwin-x64 sidecar substitutes onnxruntime 1.23.2), linux-x64 + linux-arm64; one
   `owui-sidecar-<platform>-<arch>.tar.gz` per platform, and, when it builds (never fatal), one
   `dsh-runtime-<platform>-<arch>.tar.gz` (the coding agent, fetched by Install the coding agent), each with its
-  `.sha256` beside it from the next client release (below).
+  `.sha256` beside it since v0.2.32 (below).
 
 ## Electron packaging & auto‑update (adopt ComfyQ's recipe verbatim)
 
@@ -127,17 +127,17 @@ built with `electron-builder --publish never`, and every artifact uploaded via
 (422 already_exists, dropped assets), so it's deliberately not used for publishing. The sidecar and coding-agent
 tarballs ride the same release (a coding-agent build that fails is skipped, never fatal). Public repo → the updater needs no token.
 
-**Each tarball's sum rides beside it** (on `main` since 2026-12-25 for the next client release, review 2026-12-21 L8):
+**Each tarball's sum rides beside it** (since v0.2.32, 2026-12-29, review 2026-12-21 L8):
 the upload step writes `<archive>.sha256` (the hex digits and a newline, by a Node one-liner: every runner has Node)
 for each `owui-sidecar-*` and `dsh-runtime-*` archive it uploads. The client's `installFrom` (`sidecarManager.ts`
 `releaseSum`) reads that release's sum **before** the download and compares it **before** anything is unpacked or
 removed. A sum that differs is refused with *"The download did not arrive whole…"*, and the bundle in use is kept. A
-release with no sum (404: every release before it) installs as before. Any other answer (another status, a sum that
+release with no sum (404: every release before v0.2.32) installs as before. Any other answer (another status, a sum that
 is not one, 15 s of silence) is an error, never an unchecked install. Whatever ends an attempt (a download cut short,
 a sum that differs, an archive `tar` refuses), nothing of it stays in the temp folder: before 2026-12-25 each *Retry*
 left its part there (up to 0.8 GB). The installer itself was already checked by the
-updater (`latest.yml`'s sha512). **No local test build takes this path:** a `+n…` build finds no release of its own
-and falls back to the latest, which has no sum. So the first real run is the tag.
+updater (`latest.yml`'s sha512). A `+n…` local test build finds no release of its own and falls back to the latest,
+which has sums since v0.2.32, so it takes this path too.
 
 **After the tag, before people update:** compare each sum with GitHub's own digest of its archive (the API's
 `digest`, `sha256:<hex>`, given for every asset). Only the 65-byte sums are downloaded; the client itself never asks

@@ -38,7 +38,7 @@
   it to a window of its own (`src/main/pageWindow.ts`: built as the main window, same preload and session, the same
   frame rule `frameAllowed`; `renderer/page-window.html`; its edits travel back over IPC and the main window writes
   them; closing it brings the page back beside the chat); history in the renderer's IndexedDB `lol-chat` v2 with a one-way
-  import of the v1 `localStorage` history; no RAG, uploads or tools — those P3/P4 plans were cancelled on 2026-09-16
+  import of the v1 `localStorage` history; no RAG, document uploads or chat tools — those P3/P4 plans were cancelled on 2026-09-16
   (docs/archive/plans/LOLCHAT_STUDIO_PLAN.md §6: Open WebUI does documents and search); and
   since 2026-09-28 the **IDE** (P5 v1, [docs/plans/IDE_PLAN.md](../../docs/plans/IDE_PLAN.md)): the workbench's **Project** panel binds a
   thread to a folder in `DATA_DIR/LOL Studio Projects/`, and that thread's replies come from **DeepSeek Harness**
@@ -62,11 +62,11 @@
   since v0.2.31, `app/comfyq.mjs`): a pill beside Send when the farm counts ComfyQ models open (`/lol/self` `comfyq`); on,
   a message a person types is answered by the app from ComfyQ's data through the farm (`net/comfyq.mjs`, `/lol/comfyq*`;
   the app's own messages to the agent, *Go ahead*, *Try to fix the errors* and a schedule's, stay the model's: review
-  2026-12-24 L12, not released yet), not by the
+  2026-12-24 L12, since v0.2.32), not by the
   chat's model: a `local` reply marked `markdown` (drawn as a body, never history, no seat). The models numbered; a
   number gives that model's guide; the next message books a job (its text and pictures into the model's inputs), and
   the reply follows it (the place in the queue, the progress, the result kept as the reply's parts); the follow is in
-  memory, an hour at most (a `ponytail:`); "list", "cancel". **Not released yet** (review 2026-12-24, `aad7dde4`,
+  memory, an hour at most (a `ponytail:`); "list", "cancel". **Since v0.2.32** (review 2026-12-24, `aad7dde4`,
   `22797e2c`, `e0228cbb`, `80ded49d`): the jobs ahead counted even when ComfyQ's start time has passed (M5); a chat
   deleted while its job waits has the job cancelled at the next poll and nothing kept (L1, L2); a minute of failed
   answers about the job ends the follow and cancels it, saying whether the farm took the cancel, since the farm lets
@@ -90,7 +90,7 @@
   a sound goes as the tool's result. A
   machine may be given by its name and a model by a shortened id when only one open model holds its letters in order
   (`machineKey`, `modelId`: Qwen4 wrote `AN-4090-2` and `video_fasth3_i2v`, and every call was refused, 2026-12-23), and a
-  booking made from an id matched so says it first (review 2026-12-24 L5, not released yet: a closed model's id quoted from the Computer
+  booking made from an id matched so says it first (review 2026-12-24 L5, since v0.2.32: a closed model's id quoted from the Computer
   tool's catalog booked the open one holding its letters); a
   job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends
   with the exact `machine` and `model` to give `generate`; the Computer tool's `comfyq_models` says it is ComfyQ's whole
@@ -113,12 +113,12 @@
   - How long a job may take follows the Open WebUI installed (`imagesWaitMs`): on 0.14.0, which waits 300 s, a job not
     done in 280 s is cancelled; on 0.14.3 and later, which set no limit, the answer follows ComfyQ's queue for up to 30
     minutes (the owner, 2026-12-23 15:20). A job whose request Open WebUI dropped is cancelled, and so is one the farm
-    could not answer about for a minute (`FAIL_MS`, review 2026-12-24 M1, not released yet: one failed answer had left it running, and the
+    could not answer about for a minute (`FAIL_MS`, review 2026-12-24 M1, since v0.2.32: one failed answer had left it running, and the
     farm's one job per address refused the next); each answer says whether the farm took the cancel (after a farm
     restart it no longer knows the job). It is only ever our own job. An upload the farm answers 429 (it sends two
     pictures at a time, farm-wide) is tried again, `UPLOAD_TRIES` times a second or two apart, here and in LOL Vibe's
-    Generate (review 2026-12-24 L13, not released yet). What the model needs is checked before
-    a picture is sent (M3, not released yet). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
+    Generate (review 2026-12-24 L13, since v0.2.32). What the model needs is checked before
+    a picture is sent (M3, since v0.2.32). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
   - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
   - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field
     and turned its sky orange in 145 s; Krea 2 Turbo made a picture from text in 42 s.
@@ -252,7 +252,7 @@
   GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
   bundle's own list, missing files only, never through a link; the page check, on the same server, may be the first to
   ask), so the files are the project's from then on (committed, shared, pushed; the panel's **Files ▾** lists them once the
-  Preview's page has loaded, `project-panel.mjs` `mountFrame`, review 2026-12-21 L9, on `main` since 2026-12-24, not released yet) — and the **agent-page** skill has the agent write
+  Preview's page has loaded, `project-panel.mjs` `mountFrame`, review 2026-12-21 L9, since v0.2.32) — and the **agent-page** skill has the agent write
   pages whose own JavaScript runs a step loop with the farm's model and the page's tools. The patch also fits compaction to small windows (v0.2.5: with dsh's 65536-token
   default headroom a 32k window never compacted). dsh sessions die with the process (no resume): a new one gets a
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that
@@ -283,7 +283,7 @@
   whenever the settings lack it (`farmSelect.ts` `connectPlan`), not only when OWUI restarts (until
   2026-10-07 a client that found its farm during the boot never saved it); OWUI's
   follow-up/tags/autocomplete generation is disabled so background calls can't queue ahead of the user on
-  llama-server's single slot. **Boot time** (the OWUI boot is ~10–12 s warm, ~30 s when its files are cold
+  a farm's few slots. **Boot time** (the OWUI boot is ~10–12 s warm, ~30 s when its files are cold
   after a reboot, dominated by OWUI's own Python import chain — untouchable): `repoint` restarts ONLY when
   the effective launch env differs (not when an input differs), `sidecarManager` precompiles the
   freshly-unpacked tree to bytecode in the background (a fresh install otherwise pays parse+compile for
@@ -404,7 +404,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   (`configBridge` `setTwinmotionTools`) and Open WebUI restarts once (`reloadToolServers`), at boot before its first
   start. Its help line: *MCP server ▸ Start automatically* in Twinmotion, keep it open, its changes are real (Ctrl+Z),
   and a picture of its view goes to the farm's model with the request when the assistant asks for one, as privacy.md
-  and the Unreal Editor's line say (review 2026-12-24 L11, `849bbb75`, *not released yet*).
+  and the Unreal Editor's line say (review 2026-12-24 L11, `849bbb75`, since v0.2.32).
   Run against a real Twinmotion (the owner's, its server answering as 5.8.4, 2026-12-23, DEVLOG 14:50–15:10): the scene's
   statistics, the time of day set, and an exported picture shown in the answer.
   **Unreal Editor** (UNREAL_MCP_PLAN, the owner 2026-12-23 12:33, since v0.2.31): a third switch the same way, port 8000,

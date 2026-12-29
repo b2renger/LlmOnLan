@@ -21,7 +21,7 @@ mDNS because ComfyQ proved multicast alone is flaky across consumer APs, and thi
 - **Client side** (`discovery.ts`, `index.ts` `chooseActive`): beacons on `239.255.43.10:41998` + broadcast;
   a unicast `/lol/self` sweep of the **search range** (default: the first non-internal IPv4's subnet; every
   60 s, 48 parallel, 1.5 s timeout, ≤4096 hosts); manual `host[:httpPort]` peers (default 41997, kept even
-  when stale). The active farm is re-polled every 2 s; stale after 12 s, dropped after 120 s. Choice
+  when stale); the farm Open WebUI chats with, always polled too (every 5 s, default port, never saved). The active farm is re-polled every 2 s; stale after 12 s, dropped after 120 s. Choice
   (pure rules in `farmSelect.ts`; `index.ts` `connectTo()` saves the whole farm context, password included): the pinned
   farm → the current one (sticky) → last session's endpoint → the least-loaded healthy farm (coordinators
   first; load = clients/slots, else GPU%; ties within 15 points picked at random). The first three keep the farm while it

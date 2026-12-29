@@ -42,8 +42,8 @@ running screen (and auto-starts the farm).
 > top bar's **Restart** (both say so since 2026-12-04) or the wizard's **Retry** at that moment kill the run, and a model file it was downloading (a
 > `.gguf`) starts over from zero.
 >
-> An app **update** that changes the served checkpoint re-downloads the new weights on
-> the next boot, with the same progress line.
+> An app **update** keeps the Ollama model `lol.config.json` names: a new default model
+> reaches new installs only.
 
 ## Steady state
 
@@ -64,11 +64,11 @@ itself is run from the panel below.
 
 All of it lives in the window itself. The panel opens on **Presets** (one click sets the farm up for a kind of
 session: Balanced, the default; Documents; LOL Vibe; Computer; **Review…** shows why and every change first), then
-**Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM).
+**Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM; Basalt on an NVIDIA Blackwell card).
 Each section holds everything about its engine (its models, its part of Model storage); every section but the
 serving one ends with **Serve with …**, and the serving one holds **People and context** (people served at once,
-the context window; on vLLM context per person and GPU memory for conversations). **Access** holds **Name users
-see** (llama.cpp, vLLM; on Ollama, each model row's Rename), **Free an idle seat after** and the farm password. One
+the context window; on vLLM context per person and GPU memory for conversations). **Access** holds **Name chats
+use** (llama.cpp, vLLM; on Ollama, each model row's Rename), **Free an idle seat after** and the farm password. One
 **Apply changes** applies these and the serving section's people and context together, in one restart, and writes
 them back to `lol.config.json` (Ollama's "people served at once" takes effect after a farm restart; on vLLM, Apply
 says first whether vLLM restarts, about 2 minutes). The vLLM section also holds the check of this computer,
@@ -82,7 +82,7 @@ after the next restart. Settings now holds only what belongs to the *app* (share
 launch-at-login, update notifications + Check for updates, the panel access token, logs folder).
 
 **Naming.** This renames the served **id**, the name a chat binds to and LOL Vibe and the API ask for: on llama.cpp
-and vLLM, *Access* ▸ **Name users see**; on Ollama, each model row's **Rename** (`models[].alias`). The farm's
+and vLLM, *Access* ▸ **Name chats use**; on Ollama, each model row's **Rename** (`models[].alias`). The farm's
 model list gives the default name, `assistant`, a display `name`, the model behind it (*Qwen3.6 35B-A3B · NVFP4*),
 which Open WebUI's menu shows; a name given here shows as given (MODEL_NAMES_PLAN, since farm-v0.0.64; farm-v0.0.63
 shows the model behind every name, *gemma4:26b* for a model renamed *tutor*). LOL Vibe's chip shows both. A name you
@@ -133,7 +133,7 @@ users get the same control by editing `lol.config.json`.
 ## Why bundled Python + Ollama on PATH
 
 - **Python is mandatory** — LiteLLM *is* the OpenAI-compatible proxy, and SearXNG +
-  OCR are default-on; all four are Python. The app provides one **3.12** interpreter.
+  OCR are default-on; all three are Python. The app provides one **3.12** interpreter.
 - The farm's `resolvePython()` honors **`$LOL_PYTHON`**, so the bundled interpreter is
   chosen deterministically (a stray system `py -3.12` can't win the venv builds).
 - The bundled Ollama dir is prepended to `PATH`, so `lol install`'s `onPath('ollama')`
@@ -203,7 +203,7 @@ electron-updater pointed at it (a small change).
 
 | Target | Status | Notes |
 |---|---|---|
-| **Windows + NVIDIA (x64)** | primary | bundled Ollama uses CUDA; per-user one-click NSIS. First download trips SmartScreen (unsigned). Ollama, llama.cpp, and vLLM inside WSL2 on a card of about 27 GB or more as the farm ships (18 GB with document reading off) — never an RTX 4070; a 4090 only with document reading off, a 4080 only with document reading and document search off. |
+| **Windows + NVIDIA (x64)** | primary | bundled Ollama uses CUDA; per-user one-click NSIS. First download trips SmartScreen (unsigned). Ollama, llama.cpp, and vLLM inside WSL2 on a card of about 27 GB or more as the farm ships (18 GB with document reading off) — never an RTX 4070; a 4090 only with document reading off, a 4080 only with document reading and document search off. Basalt on a Blackwell card. |
 | **macOS Apple Silicon (arm64)** | supported | ad-hoc signed (right-click → Open on first launch). gemma4:26b takes about 20 GB and wants ≥32 GB unified memory — the wizard **warns** below that, doesn't block. Ollama only: no llama.cpp build for it, no vLLM. |
-| **NVIDIA DGX Spark (linux arm64)** | supported | AppImage built on `ubuntu-24.04-arm`; Ollama, llama.cpp and vLLM (8 people at 64k on Qwen3.6). Launch at login starts the farm only when someone logs in to the desktop. Needs FUSE (`--appimage-extract-and-run` is the FUSE-free fallback). |
-| **Linux x64** | no build | Run the `lol` CLI instead ([farm/README.md](../farm/README.md)): Ollama and vLLM; llama.cpp only with a llama-server you build. |
+| **NVIDIA DGX Spark (linux arm64)** | supported | AppImage built on `ubuntu-24.04-arm`; Ollama, llama.cpp, vLLM (8 people at 64k on Qwen3.6) and Basalt. Launch at login starts the farm only when someone logs in to the desktop. Needs FUSE (`--appimage-extract-and-run` is the FUSE-free fallback). |
+| **Linux x64** | no build | Run the `lol` CLI instead ([farm/README.md](../farm/README.md)): Ollama and vLLM; Basalt on a Blackwell card; llama.cpp only with a llama-server you build. |

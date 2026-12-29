@@ -1,7 +1,7 @@
 # PLAN_FIRST_NEW_CHAT_PLAN: start a new chat with a plan
 
 **Status: approved by the owner, 2026-11-23** ((a) and (b), the chat 12:11; one question below). Size **S + S**.
-**Built after the v0.2.20 tag** (DECISIONS 2026-11-23): v0.2.20 is tagged (2026-11-23 17:41), so it may be built now.
+**Built after the v0.2.20 tag** (DECISIONS 2026-11-23).
 
 **Built (night n° 16, 2026-11-25, `40057e54`), released in v0.2.21:** (a) `ui/workbench.mjs` `onThreadSelected`: a created thread whose
 previous chat was bound to a project, and that is not temporary, opens the Project panel and `setStudio({projectId})`,

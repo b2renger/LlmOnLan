@@ -7,11 +7,12 @@ that enforces prime‑directive invariant #1 structurally.
 ## The pin
 
 `BUNDLE_REV` is the bundle's own number: raise it by one when a fix must replace installed bundles while Open WebUI's
-version stays the same (a laptop keeps its bundle otherwise). The next release's About ▸ *Check for chat-engine update*
-then offers it. PyAV is capped below 19 in `build-sidecar.mjs`, and the build decodes a short recording, so a pin that
+version stays the same (a laptop keeps its bundle otherwise). Once a release carries it, a packaged client downloads it
+by itself a minute after its start and applies it at the next start (About ▸ *Check for chat-engine update* does the same
+by hand). PyAV is capped below 19 in `build-sidecar.mjs`, and the build decodes a short recording, so a pin that
 breaks the local transcriber fails the build.
 
-[`OPENWEBUI_VERSION`](OPENWEBUI_VERSION) is the **single source of truth** — currently `0.14.3` (since 2026-12-21, on `main` for the next client release; `0.14.0` from 2026-12-10, `0.13.3` from 2026-11-14, `0.11.4` from 2026-09-27)
+[`OPENWEBUI_VERSION`](OPENWEBUI_VERSION) is the **single source of truth** — currently `0.14.3` (since 2026-12-21, released in client v0.2.31, 2026-12-23; `0.14.0` from 2026-12-10, `0.13.3` from 2026-11-14, `0.11.4` from 2026-09-27)
 (Python 3.11/3.12; launched in development by the venv's `open-webui serve`, packaged by `launcher.py serve`: there is
 no `python -m open_webui`). The shell's
 About panel reads this file.
@@ -42,7 +43,8 @@ apply-after-restart updates — [`shell/src/main/sidecarManager.ts`](../shell/sr
 then runs `<userData>/sidecar/python(.exe) launcher.py serve --host 127.0.0.1 --port <free>`
 ([`shell/src/main/paths.ts`](../shell/src/main/paths.ts) `resolveSidecarCommand`).
 
-> **Heavy:** a few GB (torch is the bulk): Open WebUI's own dependencies, installed as they are. Its
+> **Heavy:** a few GB (torch is the bulk): Open WebUI's own dependencies, except on Linux (CPU torch,
+> no CUDA libraries) and Intel Mac (onnxruntime 1.23.2), plus faster-whisper and PyAV below 19. Its
 > in-process MiniLM runs on torch: the search model of a data folder that has not met the farm's document
 > search yet (local Whisper uses CTranslate2, not torch). The build runs on the build machine / CI, not the
 > user's; the installer stays small (~100 MB). A user's first run downloads the sidecar tarball (hundreds

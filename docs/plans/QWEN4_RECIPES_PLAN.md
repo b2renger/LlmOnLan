@@ -3,7 +3,7 @@
 **Status: the how of the owner's priority of 2026-12-14** (the chat, 11:48: *"our priority will be to test qwen4 and
 adapt our recipes to it"*; DECISIONS). Written by day 2026-12-14 by session n° 33. A step that changes code is built
 once its measurement below holds, by the rule the step names; nothing here changes the prime directive or the privacy
-boundary. Client-side steps wait for the v0.2.29 tag (the test build must stay the one T13 runs).
+boundary. Client-side steps waited for the v0.2.29 tag (released 2026-12-17); LOL Vibe's Qwen4 row is built, released in v0.2.31.
 
 ## What is known (QWEN4_2026-12-04, Ollama v0.40.21 on the PRO 6000, the farm stopped)
 

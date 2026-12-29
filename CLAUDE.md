@@ -24,8 +24,8 @@ your task touches before you act, and no others.
 
 ## The four pieces
 
-1. **`lol`, the farm CLI** (`farm/`, Node): one `lol.config.json` → one serving engine (Ollama by default; llama.cpp or
-   vLLM from the panel; an external server from the file) behind LiteLLM and the farm's seat gate, the shared plugins,
+1. **`lol`, the farm CLI** (`farm/`, Node): one `lol.config.json` → one serving engine (Ollama by default; llama.cpp,
+   vLLM or, on NVIDIA Blackwell cards, Basalt from the panel; an external server from the file) behind LiteLLM and the farm's seat gate, the shared plugins,
    the admin panel, and a UDP beacon so clients find it.
 2. **The client shell** (`shell/`, Electron + TypeScript): supervises the Open WebUI sidecar, finds the farm, keeps all
    data in a folder the person chooses, and adds two surfaces of its own: **LOL Vibe** (chat and the coding agent) and

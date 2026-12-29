@@ -66,7 +66,7 @@ goes to the farm's model in the next request; Open WebUI keeps it with the chat;
    Twinmotion's own samples: statistics, the time of day, an export), at a quiet hour (Twinmotion takes the GPU).
 4. HUMAN_TESTS: the owner on a laptop with Twinmotion and a real project.
 
-## Built (2026-12-23, by day, on `main`)
+## Built (2026-12-23, by day; released in v0.2.31)
 
 Steps 1 to 3 against a stand-in: the switch, its port and *Test connection* in Preferences (`renderer/index.html`,
 `app.js`; `util.ts` `probeMcp`), the entry in Open WebUI's env (`configBridge.ts` `setTwinmotionTools`, `twinmotionUrl`),
@@ -77,3 +77,4 @@ server on 127.0.0.1; Open WebUI renames `EnvironmentToolset.SetTimeAndLocation` 
 Twinmotion: the PRO 6000's Twinmotion 2026.1 has no MCP module (`Manifest_*Files_Win64.txt` names none; its log never
 said `LogTwinmotionMCP`), so it needs the Twinmotion release that has it (HUMAN_TESTS T15); checks 4 (how an export
 comes back) and 5 (a long render against Open WebUI's 300 s) wait for it.
+**Since:** checked with the owner's Twinmotion 2026 (MCP 5.8.4) on 2026-12-23 15:05 (HUMAN_TESTS ▸ Done, T15).

@@ -1,6 +1,6 @@
 # What of a person's environment Open WebUI starts with
 
-**Status: approved by the owner, 2026-12-21** (the chat, 11:19: *"3, yes"*; proposed the same day from review
+**Status: approved by the owner, 2026-12-21; steps 1 and 2 done, released in v0.2.31; step 3, the Mac, left** (the chat, 11:19: *"3, yes"*; proposed the same day from review
 [SESSION_REVIEW_2026-12-21](../reviews/SESSION_REVIEW_2026-12-21.md) M3, its second step). It changes a line of Open
 WebUI's contract (*"otherwise inherits the shell's environment"*, [owui-contract.md](../context/owui-contract.md)),
 in the commit that builds it.

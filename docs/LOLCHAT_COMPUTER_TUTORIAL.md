@@ -34,7 +34,7 @@ What you see, left to right:
   run (and **Run everything again** when nothing needed a re-run), **Outputs** when the graph has a
   Send, a Home command or a Trigger box and **Panic** with a Send or a Home command (see
   [the Send box](#acting-on-the-world-the-send-box)), **?**
-  (what is this?), and **● Record log** (see [COMPUTER_DEBUG_LOG.md](COMPUTER_DEBUG_LOG.md)). Hover
+  (what is this?), **Publish** (see [Publish a graph](#publish-a-graph-a-tool-for-a-chat-the-back-of-a-page)), and **● Record log** (see [COMPUTER_DEBUG_LOG.md](COMPUTER_DEBUG_LOG.md)). Hover
   any button for what it does.
 - **The canvas**, with its toolbar: **＋ Add a box**, the **Select (V)** and **Hand (H)** tools, the
   zoom cluster (**−**, the zoom %, **+**, **Fit**), **Undo**, **Redo**, **Tidy**, **Export…**,
@@ -523,9 +523,12 @@ reads, a Home command's device and action — is left out of
 what the model sets, and it tells you so. The connection stays on this computer (127.0.0.1): no other
 machine can drive your Computer.
 
+A linked home is different. The tool can also switch a device itself, without a box and without the outputs being
+armed: only once you have allowed home commands, and only the devices you allowed.
+
 ### Publish a graph: a tool for a chat, the back of a page
 
-A graph that works can be used without opening the Computer. Press **Publish** in the bar above the canvas: a panel opens on the right.
+*Not in a release yet (after v0.2.32).* A graph that works can be used without opening the Computer. Press **Publish** in the bar above the canvas: a panel opens on the right.
 
 1. Write its **name**, and **what it does** in a sentence. A model reads that sentence to know when to use the graph.
 2. **What goes in:** tick the Text and Image boxes a chat or a page will fill in, and name them. The others keep what you put there.
@@ -546,6 +549,8 @@ A graph that works can be used without opening the Computer. Press **Publish** i
 The same tool helps you write prompts for the image, video and audio models of
 [ComfyQ](https://github.com/b2renger/ComfyQ), the studio's app for booking ComfyUI workflows. It only **writes the
 text**: it never sends anything to ComfyQ and never looks for a machine. You paste the prompt into ComfyQ yourself.
+To have pictures, videos or sounds made from the chat, turn on the separate **ComfyQ** tool instead (it needs the
+farm's ComfyQ plugin): it books them on the network's ComfyQ machines.
 
 1. In Open WebUI, open the **tools** menu under the message field and turn on **LlmOnLan Computer**.
 2. Ask in plain words, naming the model or the workflow: *"Write me a prompt for FLUX.2 Klein: a lighthouse at night
@@ -651,8 +656,8 @@ address you typed.
 
 **＋ → Bring in → Home** reads the devices and sensors **you** choose: press **Choose…**, search, tick, **Done**. It hands
 on their state now (a number stays a number, with its unit), a weather's **forecast** for the next days, a calendar's
-**events** of the next 24 hours, and with **History (hours)** each one's values over that many past hours (240 at most
-per device; never where people were; 720 device-hours at most in one read, like 4 devices over a week or 30 over a
+**events** of the next 24 hours, and with **History (hours)** each one's values over that many past hours (168 at most;
+up to 240 values per device; never where people were; 720 device-hours at most in one read, like 4 devices over a week or 30 over a
 day), for a chart. Reading changes nothing in the home, and a coordinate or a street address is never in it. A person's
 state reads `home` or `not_home`, never the name of a zone. With **no home linked** it hands on the copy it holds (a lesson's, a template's or its last reading) and
 its face says so; a linked home that does not answer, or lacks the devices, is an error that tells you to choose.
@@ -668,6 +673,9 @@ It is a **dry run** — the box says what it would do — until you do **both**:
 
 Panic, a reload or opening another graph makes it a dry run again (what was already switched stays as it is); closing
 the app forgets the allowed devices.
+These two steps are for the box. A chat with the **LlmOnLan Computer** tool on, or LOL Vibe's agent with **Use the
+Computer** on, can switch a device itself once you have done step 1 alone: arming is not asked. Panic does not stop
+that; click **Home commands on** in the top bar, or quit.
 Never from LlmOnLan, even then: unlocking a lock, disarming an alarm, sounding a siren, opening a valve, a door, a gate
 or a garage. At most one command a second per device and 30 a minute.
 

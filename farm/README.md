@@ -5,7 +5,8 @@ inference farm. It brings up one inference engine at a time — **[Ollama](https
 catalog, and the **default** — serving `gemma4:26b` out of the box: documents, pictures and a little code, for GPUs of
 24 GB and above),
 **[llama.cpp](https://github.com/ggml-org/llama.cpp)** (`llama-server`, one model, fastest for a few people)
-or **[vLLM](https://docs.vllm.ai)** (many people at once on a big NVIDIA GPU, installed and run by the farm) —
+or **[vLLM](https://docs.vllm.ai)** (many people at once on a big NVIDIA GPU, installed and run by the farm), and on
+NVIDIA Blackwell cards also **[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)** —
 **generates** a [LiteLLM](https://docs.litellm.ai) proxy config that fronts it as one OpenAI‑compatible,
 load‑balanced endpoint, runs the proxy, and broadcasts a UDP discovery beacon so clients find it with
 no URL typed. The engine and the model are chosen in the admin panel, which writes them to the config;
@@ -100,7 +101,7 @@ npm link        # then just `lol <cmd>` anywhere
 | `lol install` / `setup` | One‑time bootstrap: install Ollama + LiteLLM, pull every `models` + `preinstall` entry, set up shared web search (SearXNG) + document OCR (both on by default), document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and — only when `llamacpp.enabled` — fetch the llama.cpp engine's build + weights. Idempotent. |
 | `lol init [--force]` | Scaffold a `lol.config.json` in the current directory. |
 | `lol up` / `lol serve` | Ensure Ollama, **pick the Ollama model(s) to serve** (interactive, from what's installed; Enter = default), pull anything missing, start `llama-server` if enabled (fetching build + weights on first run), generate + run the LiteLLM proxy behind the seat gate, start SearXNG + OCR (if enabled) + the beacon + the admin panel, then (vLLM) start or keep vLLM as a job. Foreground; Ctrl‑C stops (vLLM too). |
-| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search) + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`): a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, since Farm app farm-v0.0.62). |
+| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) + Basalt + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`): a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, since Farm app farm-v0.0.62). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. Works from any shell. It does not report vLLM or llama.cpp: the panel does (its Serving card, and each engine's section). |
 | `lol fleet` | Every farm on the LAN (this box + peers): health, GPU load, VRAM, loaded models, roles, search URL. |
 | `lol bench` | Load‑test before a workshop: N concurrent chats → first‑token latency (p50/p95) + tokens/s, and how many the seat gate turned away. `--users N --rounds R --model id --url … --people --cancel F --out file.json` (see [Multiple users & capacity](#multiple-users--capacity)). |
@@ -117,13 +118,14 @@ voice toggle (off by default) · `--ocr` / `--no-ocr` override the document‑OC
 ## Backends — Ollama (default) and llama.cpp
 
 A farm knows **three** built-in engines — Ollama, llama.cpp (this section) and
-[vLLM](#vllm-run-by-the-farm), each switched to from the panel — plus an [`external`](#config--lolconfigjson)
-server a developer configures (SGLang, TensorRT-LLM, another machine), and serves through **one at a time**.
+[vLLM](#vllm-run-by-the-farm), each switched to from the panel — plus, on NVIDIA Blackwell cards,
+[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only), and an [`external`](#config--lolconfigjson)
+server a developer configures (SGLang, TensorRT-LLM, another machine). It serves through **one at a time**.
 Knowing which one is serving is the thing to understand before changing models or sizing for a group.
 
 | Computer | Ollama | llama.cpp | vLLM |
 |---|---|---|---|
-| Windows x64 + NVIDIA (Farm app) | yes | yes, downloaded by the farm | inside WSL2, on a card of about 27 GB or more as the farm ships (18 GB with document reading off, 16 GB with document search off too; [the size rule](#vllm-run-by-the-farm)): an RTX PRO 6000 or PRO 5000, or a 32 GB card; a 4090 only with document reading off, a 4080 only with both off, never a 4070 |
+| Windows x64 + NVIDIA (Farm app) | yes | yes, downloaded by the farm | inside WSL2, on a card of about 28 GB or more as the farm ships (19 GB with document reading off, 17 GB with document search off too; [the size rule](#vllm-run-by-the-farm)): an RTX PRO 6000 or PRO 5000, or a 32 GB card; a 4090 only with document reading off, a 4080 only with both off and a shorter context, never a 4070 |
 | DGX Spark, Linux arm64 (Farm app) | yes | yes, this repository's build | yes: 8 people at 64k on Qwen3.6 |
 | Linux x64 + NVIDIA (this CLI only, no Farm app) | yes | only with a llama-server you build (`llamacpp.binDir`) | yes, with the same size rule |
 | macOS, Apple Silicon (Farm app) | yes | no ready-made build (`llamacpp.binDir`) | no |
@@ -183,7 +185,7 @@ folder holding `llama-server`; the farm says so rather than failing obscurely.
 (`http://<box>:41997/lol/admin`, and the Farm app's own window) opens on a **Serving** card that
 names the model users see, the engine behind it, the actual `.gguf` or Ollama tag, and how many
 people it serves at once. Under it, **one section per engine** (owner, 2026-10-12), always in this order: Ollama,
-llama.cpp, vLLM (and External server only while the file holds one). Each section's line opens and closes it and
+llama.cpp, vLLM (and a fourth, **Basalt** on a Blackwell GPU, or External server while the file holds one). Each section's line opens and closes it and
 says, closed, the engine's state (serving, standby, starting, stopped, not installed, cannot run on this computer)
 and its one key fact (the number of models and the default, the model chosen, the model and people at once). The
 serving one opens by itself, and again when the engine changes; the others stay as the person left them (kept in
@@ -205,7 +207,7 @@ default model is named by its own `alias` (the panel's **Rename**), else the glo
 > built-in MTP head). Unsloth **strips that head** from every quant below `UD-Q2_K_XL`, and llama-server
 > then exits with *"model doesn't contain MTP layers"* — a loud failure we deliberately don't paper over.
 > The shipped default quant (`UD-IQ2_S`) is one of those, so `mtp` defaults to **false**. Turn it on only
-> together with a `UD-Q2_K_XL`-or-above `model`.
+> with a `model` that keeps its MTP head (in the shipped list: UD-Q2_K_XL, Ternary Bonsai, NVFP4 + MTP).
 
 ## vLLM, run by the farm
 
@@ -237,17 +239,19 @@ checks this computer and says what is missing, in plain words:
   Gemma 4 12B, the list's smallest, that is about 27 GB as the farm ships (document reading on, and document search,
   which turns itself on with an NVIDIA GPU where there is a ready-made llama.cpp for this computer), 18 GB with
   document reading off, 16 GB with document search off too, and 2 GB more with speech to text on the GPU (the vLLM
-  section's line rounds up). So an RTX 4070 (12 GB) never gets an Install or a
+  section's line rounds up). A start also needs room for one person's whole conversation: at the default 128k each,
+  about 28, 19 and 17 GB. So an RTX 4070 (12 GB) never gets an Install or a
   start; a 4090 (24 GB) only with document reading off, and the panel says so; a 4080 (16 GB) only with document
-  reading and document search off; a 32 GB card fits with both on. With document reading on, only Gemma 4 12B fits
-  below about 35 GB (the next smallest, Gemma 4 26B, needs that much). On Windows the size Windows itself
+  reading and document search off, and a shorter context; a 32 GB card fits with both on. With document reading on,
+  only Gemma 4 12B fits below about 37 GB (at 128k each, Gemma 4 26B needs about 41 GB to start). On Windows the size Windows itself
   sees comes first, before anything about WSL, and so does a PC with no NVIDIA GPU at all. A card older than
   compute capability 12.0 (Blackwell) gets a warning: the list's NVFP4 checkpoints were measured on Blackwell only.
 
 **Install vLLM** (the vLLM section) runs `install.sh` into the vLLM folder (`vllm.root`, null by default: the first install found, else `~/lol-vllm`; an
 existing install in `~/lol-vllm` or `~/lol-spike` is used as it is): `uv` if missing (user-local, no sudo), a
 Python 3.12 environment of uv's own, vLLM 0.33.0 and its GPU libraries (about 8 GB, as the panel says), the CUDA compiler packages
-FlashInfer's kernel build needs, a GPU check, then the chosen model. About 45 minutes on a typical connection. It
+FlashInfer's kernel build needs, on a Blackwell card FlashInfer's precompiled kernels (from GitHub), a GPU check, then
+the chosen model. About 45 minutes on a typical connection. It
 runs in the farm's **download slot**: the farm keeps serving meanwhile, clients do not see it as busy, and Stop
 keeps what was fetched (Install again continues). An install refuses while vLLM runs from that folder. At its
 time limit (6 hours) the farm stops `install.sh`'s whole process group, its download included (killing only its
@@ -290,11 +294,12 @@ the PRO 6000 (2026-11-02), and Gemma 4 26B-A4B, which joined on 2026-11-09 as LO
 three tokens with the checkpoint's own MTP layer and checks them in one step. Measured on the RTX PRO 6000 with the
 whole GPU ([RESULTS.md](../docs/spike/RESULTS.md#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18)): 67 → 155 tok/s for one
 person, 51 → 94 each for 30, the same quality gate; it costs memory: the MTP layer is one more full-attention layer,
-each draft token holds 3 more pages of recurrent state, and its buffers take ~5.5 GiB beside the weights, so a 50 GiB pool
-holds about 22 whole 32k conversations instead of 31 (vLLM's own admission count). `facts()` counts all three, so the
+each draft token holds 3 more pages of recurrent state, and its buffers take ~5.5 GiB beside the weights. With its state
+in 16 bits (2026-11-21), vLLM's own admission count is about 32 whole 32k conversations in a 50 GiB pool while drafting. `facts()` counts all three, so the
 fit and the Automatic pool follow; the Automatic seats stay on Qwen3.8's measured label (≥ 32 at 32k since its state is kept in 16 bits, the row above;
 16 before). A Qwen3.8 folder an
-operator adds gets the flags **without** drafting (another checkpoint may have no MTP layer), and `/lol/self` says
+operator adds gets the flags **without** drafting (another checkpoint may have no MTP layer) and without the 16-bit state
+(measured on NVIDIA's NVFP4 only), and `/lol/self` says
 `backend.mtp: true` while it drafts. Not tested on a DGX Spark.
 
 **A model in one GGUF file** (Flint, on the list from 2026-11-02 to 2026-12-18, was one; an entry's `gguf` and
@@ -329,7 +334,8 @@ a model of no known family gets prefix caching only, and the panel says tools an
 already in `<root>/hf` show as "Also on this computer", with **Add to the list**.
 
 **Switching engines.** Every engine section but the serving one ends with **Serve with …** (Ollama, llama.cpp,
-vLLM, and "External server" only while the file holds an [`external`](#config--lolconfigjson) block), which asks
+vLLM, Basalt once it is set up, and "External server" only while the file holds an
+[`external`](#config--lolconfigjson) block), which asks
 first what the switch costs. Opening a section never switches: in the llama.cpp section the model it will serve is
 chosen and downloaded first, then **Serve with llama.cpp** switches ([Which model everyone
 gets](#which-model-everyone-gets-llamacpp-path)); **Serve with vLLM** stays off until vLLM is set up here. A switch stops the current engine first, and a stop
@@ -357,7 +363,8 @@ when vLLM would restart):
   start, once the free memory stops rising (a vLLM stopped a moment ago, by an Apply or a restart, gives its memory
   back over a few seconds): the GPU's free memory, less 8 % of the card, the model's weights, ~4 GB of vLLM's own and 9 GB kept for
   document reading (`vllm.ocrReserveGib`, when OCR is on), and 1.5 GB for document search while it is on but not
-  running yet (once it runs, its memory is no longer free); on a DGX Spark, from what the system has available,
+  running yet (once it runs, its memory is no longer free), and likewise 2 GB for speech to text on the GPU and the SVG
+  tracer's share while it is on but not running; drafting's buffers (~5.5 GiB, Qwen3.8) count with the weights; on a DGX Spark, from what the system has available,
   less the memory guard's 8 GB. Capped at what vLLM's request cap can use, so a small model does not take the
   card. On the PRO 6000 alone that is 52 GB; beside ComfyUI's ~45 GB, about 8 GB (then 10 people at 64k, which
   the Automatic people follow). Never `--gpu-memory-utilization` to size it: a fraction of the card's total, and its
@@ -638,7 +645,8 @@ Then the panel's **Basalt** section offers **Serve**:
 Basalt**. It downloads Basalt's release for this computer (the DGX Spark's `linux-arm64` one), builds its Python side
 with the farm's own Python, downloads a Qwen4 pack chosen for the card (4-bit on a Spark, 8-bit on a 96 GB card),
 checks each file, runs `basalt doctor`, and writes the block above. The farm keeps serving meanwhile; a 34 GB pack takes
-about 95 minutes at 6 MB/s, and an interrupted download starts over. Presets with Basalt's measured seats are still to come.
+about 95 minutes at 6 MB/s, and an interrupted download starts over. On a Basalt farm a [preset](#presets) switches the
+plugins only, keeps the model, context and seats, and quotes what was measured on this box.
 
 **Models, settings and updates from the panel** (since farm-v0.0.68; BASALT_SETTINGS_PLAN, the owner's
 yes and *"button to switch models"* of 2026-12-21). The Basalt section lists the models of the farm's Basalt library
@@ -672,8 +680,8 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
 section ([vLLM, run by the farm](#vllm-run-by-the-farm)): it installs, starts, sizes and stops vLLM, with no file
 to edit and no script to run. The farm can also route to an OpenAI-compatible server it does not run: SGLang,
 TensorRT-LLM, a server on another machine, or a vLLM started by hand from `farm/vllm`. That is the [`external`](#config--lolconfigjson) engine,
-which a developer sets up in `lol.config.json`; the panel shows its section only while the file holds one, and
-never offers it otherwise. The farm routes to it and reads a vLLM's `/metrics`, but never installs, starts, stops
+which a developer sets up in `lol.config.json`; the panel shows its section only while the file holds one (on a
+Blackwell farm that fourth section is [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)'s instead). The farm routes to it and reads a vLLM's `/metrics`, but never installs, starts, stops
 or configures it. Until 2026-10-07 this recipe was the only way to serve vLLM (the studio's PRO 6000 ran on it). A
 vLLM on this computer started this way is offered to the farm on the panel
 ([Taking over a vLLM you started](#vllm-run-by-the-farm)); once the farm runs a folder (its marker
@@ -856,7 +864,7 @@ stand-in for vLLM, not yet on the Spark itself. Below, `<repo>` is your checkout
    | | Qwen3.6-35B-A3B (the unit as shipped) | Nemotron 3.5 Lightning |
    |---|---|---|
    | People at once, measured | 8 at 32k or 64k, 4 at 128k | 16 at 32k, fewer than 8 at 64k, 4 at 128k |
-   | In `ExecStart=`, after `serve.sh` | `--kv-cache-memory-bytes 62277025792 --max-num-seqs 32` | the same, plus `--max-model-len 32768 --served-model-name nemotron-3.5-lightning --mamba-backend flashinfer --reasoning-parser nemotron_v3 --tool-call-parser qwen3_coder`, and a line `Environment=LOL_VLLM_MODEL=/home/<you>/lol-vllm/hf/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4` |
+   | In `ExecStart=`, after `serve.sh` | `--kv-cache-memory-bytes 62277025792 --max-num-seqs 32 --gpu-memory-utilization 0.01` | the same, plus `--max-model-len 32768 --served-model-name nemotron-3.5-lightning --mamba-backend flashinfer --reasoning-parser nemotron_v3 --tool-call-parser qwen3_coder`, and a line `Environment=LOL_VLLM_MODEL=/home/<you>/lol-vllm/hf/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4` |
    | In the farm's `external` block (step 3 of the Windows section) | `"model": "qwen3.6-35b-a3b"`, `"contextLength": 65536`, `"parallel": 8`, `"vision": true`, `"presencePenalty": 1.5` | `"model": "nemotron-3.5-lightning"`, `"contextLength": 32768`, `"parallel": 16`, `"vision": false`, no `presencePenalty` |
 
    - **The KV pool, 58 GiB**, is the spike's. With it the box used ~90–96 GB on Qwen3.6, the Farm app's
@@ -930,7 +938,8 @@ for the whole farm, and that folder is the source of truth: what is in it is wha
   its `config.json` — instead of Kokoro's own source tree), `ollama/` (the `OLLAMA_MODELS` of an Ollama the farm starts:
   `lol up`, `lol install`, the Farm app's first-run wizard), and on Linux `vllm/` (vLLM's root for a new install; an
   existing install keeps its root and its `hf/` becomes a link to `vllm/hf`). On Windows the vLLM section offers
-  `<folder>\wsl\<distro>` for WSL's Linux disk (vLLM and its weights live in it). Saved as `storage.dir` (null = the
+  `<folder>\wsl\<distro>` for WSL's Linux disk (vLLM and its weights live in it). Basalt set up after the folder is
+  chosen goes into `basalt/`; **Move here** does not move an earlier `farm/.basalt`. Saved as `storage.dir` (null = the
   farm's own folders: nothing changes for a farm that never sets it). A **marker**, `<folder>\.lol-storage`, is written
   at the switch: a farm that finds `storage.dir` set and no marker says *The model folder … is missing (is its drive
   plugged in?)* in its log and on the card, and downloads nothing into it and starts nothing from it (no Ollama, no
@@ -1178,9 +1187,10 @@ sections' **Serve with …** still work: Ollama, llama.cpp or vLLM then serves, 
 while the file holds its block. The farm password still applies. The
 Ollama catalog is standby, exactly as under llama.cpp.
 
-Only **one** long operation runs at a time — a download, a backend switch, a reload. Everything else is
-refused with *"the farm is busy"* rather than queued, because two model reloads racing is how a farm ends
-up with no backend at all.
+Long operations have two slots: one job (a backend switch, a reload) and one download (a vLLM or Basalt download or
+install, a model move). A second one in the same slot is refused rather than queued (*"the farm is busy"* for a job),
+because two model reloads racing is how a farm ends up with no backend at all. Some operations also wait for the other
+slot to be free.
 
 ## Presets
 
@@ -1194,7 +1204,7 @@ can run:
 | **Balanced** (the default) | a class chatting, 30 | the farm as it ships: vLLM's shipped model (Qwen3.6 at 128k since 2026-11-21; the card's best vLLM model if the list lacks it) where vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`), made the default in place of the old one and downloaded first when missing; a farm serving llama.cpp switches to Ollama | 128k on vLLM, else Automatic | web search, document reading |
 | **Documents** | documents (RAG), 5 | the most people, among models good enough for documents (25/28 or more on every run of the spike's quality check); a lead under 10 % is a tie the better model wins | 64k (Open WebUI reads whole documents from 24k) | web search, document reading |
 | **LOL Vibe** | vibe-coding, 10 | the most people, among models proven with the IDE's coding agent | 64k | web search (document reading off: its 9 GB go to vLLM) |
-| **Computer** | a Computer workshop, 20 | the most people, among models that see pictures and do tools well | 32k | all: web search, document reading, voice, Classify, speech to text, the message bus |
+| **Computer** | a Computer workshop, 20 | the most people, among models that see pictures and do tools well | 32k | web search, document reading, voice, Classify, speech to text, the message bus |
 
 - **vLLM** is picked where it is set up (installed, per the last check) on a GPU the capacity page knows for a group
   (an RTX PRO 6000 / 5500 / 5000, a DGX Spark): people at once and GPU memory **Automatic**. On the RTX PRO 6000:
@@ -1228,9 +1238,10 @@ can run:
   48 people passed the class rule at 64k and at 524,288 tokens a person alike. The reasons quote what was measured
   on this GPU with this model (`src/capacity/basalt.json`, from RESULTS), or say that nothing was; no estimate is
   made. **LOL Vibe keeps document reading on** there (its seats were measured with the plugins' memory kept free),
-  so on Basalt it turns on what Balanced and Documents do; **Computer** turns every plugin on. Nothing restarts. A
+  so on Basalt it turns on what Balanced and Documents do; **Computer** turns on the six plugins of its row above. Nothing restarts. A
   server the farm does not run is still refused. Basalt's seats and window are not set from the panel yet.
-- **Document search is never switched** by a preset: a laptop whose data folder uses it would fail every upload.
+- **Document search, the SVG tracer and ComfyQ are never switched** by a preset. For document search: a laptop whose
+  data folder uses it would fail every upload.
 - **Review…** is a dry run: why each pick, exactly what changes (engine, model, context, people at once, memory, each
   plugin, with what a first start installs), what restarts and for how long, and what must be downloaded first
   (offered with a **Download** button; Apply waits for it). It may check this computer for vLLM once (as opening the
@@ -1417,8 +1428,8 @@ One shared password for everyone (the ComfyQ model — nothing fancy, no account
    "not accepted", never a broken chat.
 
 What it protects: **every `/v1` route** — chat, models, everything the proxy serves (it becomes
-LiteLLM's `master_key`) — and, since 2026-09-27, **the plugins**: the OCR, document search, Classify and
-speech-to-text keys leave the beacon and `/lol/self` (their `key` is `null`), and a client holding the password fetches
+LiteLLM's `master_key`) — and, since 2026-09-27, **the plugins**: the OCR, document search, Classify,
+speech-to-text and SVG tracer keys leave the beacon and `/lol/self` (their `key` is `null`), and a client holding the password fetches
 them from `GET /lol/plugin-keys` (`Authorization: Bearer <farm password>`; 401 otherwise, 404 on an open
 farm, where the keys stay in the snapshot as before). A new password takes effect there at once. The keys
 are the same on every run (derived from one secret in `farm/.lol-secret` and the farm password, so a farm
@@ -1508,11 +1519,9 @@ it serves with their titles. On it too, LOL Vibe's **Generate** reads that list 
   runs ([privacy](../docs/context/privacy.md)). The job is booked with **no time slot**: ComfyQ's next free one,
   after the jobs already waiting, never ahead of them; the reply says how many are ahead. Before a picture or a
   booking the machine must confirm itself over TCP (`/federation/self`), so a forged announcement gets nothing; one
-  job waiting or running per address; two pictures sent at a time (the client on `main` tries a refused one again,
-  not released yet); the
+  job waiting or running per address; two pictures sent at a time (the client tries a refused one again); the
   machine's recent job list, which counts the jobs ahead, asked once every 2 s at most and shared by the polls that
-  come together (`comfyq.js` `recentJobs`; *on `main` since 2026-12-24, not released yet*: up to farm-v0.0.70 it is
-  asked at every poll).
+  come together (`comfyq.js` `recentJobs`, since farm-v0.0.71; up to farm-v0.0.70 it is asked at every poll).
 - **What it takes in is not trusted.** Any device can send a datagram to that port, so a status is read with size
   limits and a strict shape, and a machine is listed at the address its datagram came from, never one it claims. The
   listener runs in its own process, as the message bus does: what it receives never reaches the part of the farm that
@@ -1523,8 +1532,9 @@ it serves with their titles. On it too, LOL Vibe's **Generate** reads that list 
 ## Admin HTTP API
 
 The panel is a thin page over these routes on `beacon.httpPort` (41997), bound to `proxy.host`. Every
-`/lol/admin/*` route needs `Authorization: Bearer <admin token>`; the rest are open, except `/lol/plugin-keys` (the
-farm password). A wrong token or password waits 400 ms before its 401 (`selfServer.js` `refuse`), so guessing is slow.
+`/lol/admin/*` route needs `Authorization: Bearer <admin token>`; the rest are open, except `/lol/plugin-keys` and
+the ComfyQ generating routes, which need the farm password when one is set. A wrong admin token, or a wrong password
+on `/lol/plugin-keys`, waits 400 ms before its 401 (`selfServer.js` `refuse`), so guessing is slow.
 Routes that reload a
 model return at once with a job, whose progress rides `GET /lol/admin/state` (one job at a time — others
 get *"the farm is busy"*).
@@ -1533,13 +1543,13 @@ get *"the farm is busy"*).
 |---|---|
 | `GET /lol/self` | The discovery snapshot (open, CORS `*`), plus `capacity.mine` for the caller. Its shape, and who reads each field: [`contract/snapshot.schema.json`](contract/snapshot.schema.json). |
 | `POST /lol/client-ping` | Client presence heartbeat (open). |
-| `GET /lol/plugin-keys` | On a farm with a password: the OCR, document search, Classify and speech-to-text keys (`Authorization: Bearer <farm password>`; 401 otherwise, 404 on an open farm, whose keys are in `/lol/self`). |
+| `GET /lol/plugin-keys` | On a farm with a password: the OCR, document search, Classify, speech-to-text and SVG tracer keys (`Authorization: Bearer <farm password>`; 401 otherwise, 404 on an open farm, whose keys are in `/lol/self`). |
 | `GET /lol/admin` | The panel page (open — it asks for the token). |
 | `GET /lol/comfyq`, `GET /lol/comfyq/guide?machine=&model=` | ComfyQ's machines and models, and one model's guide (open, read-only, CORS `*`; 404 while the plugin is off). Only machines the plugin listed are asked. |
 | `POST /lol/comfyq/upload?machine=`, `POST /lol/comfyq/book`, `GET /lol/comfyq/job?machine=&job=`, `POST /lol/comfyq/cancel`, `GET /lol/comfyq/output?machine=&job=&file=` | Generating (the farm password when it has one): a picture up (PNG, JPEG or WebP, 30 MB), a job booked `{machine, model, prompt, params}` with no time slot, its state with the jobs ahead, cancel, a result down (only a file the job listed, its kind's type, `nosniff`, as an attachment, 300 MB). A job answers only the address that booked it. |
-| `GET /lol/capacity` | The capacity explorer (open, read-only): usage scenarios and a models × hardware table, this box marked from `/lol/self`. Its scripts and data are `/lol/capacity/{estimator.js,scenarios.js,catalog.json,measured.json}` (`src/capacity/`); it asks nothing off the farm. How to rebuild: [docs/spike/explorer](../docs/spike/explorer/README.md). |
+| `GET /lol/capacity` | The capacity explorer (open, read-only): usage scenarios and a models × hardware table, this box marked from `/lol/self`. Its scripts and data are `/lol/capacity/{estimator.js,scenarios.js,catalog.json,measured.json,basalt.json}` (`src/capacity/`); it asks nothing off the farm. How to rebuild: [docs/spike/explorer](../docs/spike/explorer/README.md). |
 | `GET /lol/admin/state` | Everything the panel renders. |
-| `POST /lol/admin/apply` | `{ name?, slots?, password?, context?, seatIdleSec? }` — the one **Apply changes**, one restart; `seatIdleSec` (60–3600) alone applies live, no restart. With vLLM also `{ model?, kvCacheGib?, dryRun? }`: `dryRun` answers `{ restart, changes }` and changes nothing. |
+| `POST /lol/admin/apply` | `{ name?, slots?, password?, context?, seatIdleSec? }` — the one **Apply changes**, one restart; `seatIdleSec` (60–3600) alone applies live, no restart. With vLLM also `{ model?, kvCacheGib?, dryRun? }`: `dryRun` answers `{ restart, changes }` and changes nothing. While another engine serves, `{ model }` chooses the model vLLM will serve. |
 | `POST /lol/admin/backend` | `{ engine: "ollama" \| "llamacpp" \| "vllm" }` (`"external"` only while the file holds one) — switch engines. |
 | `POST /lol/admin/vllm/check` · `/vllm/start` · `/vllm/stop` | Check this computer (and look for a vLLM to take over); start or stop the farm's vLLM (a job). |
 | `POST /lol/admin/vllm/install` · `/vllm/download` | Install or update vLLM; download a list model `{ id }` — both in the download slot. |
@@ -1581,6 +1591,7 @@ nothing. Shape:
   "beacon": { "enabled": true, "group": "239.255.43.10", "port": 41998,
               "intervalSec": 5, "httpPort": 41997 },   // distinct from ComfyQ's 239.255.42.99
   "proxy":  { "port": 4000, "host": "0.0.0.0", "masterKey": null,
+              "seatIdleSec": 900,               // a seat idle this long frees for the next person (60 minimum)
               "maxReplyTokens": 32768 },        // the longest reply (null = none): a default on Ollama and llama.cpp;
                                                //   a ceiling the farm's vLLM starts with
   "models": [ { "id": "gemma4:26b", "default": true },
@@ -1639,7 +1650,7 @@ nothing. Shape:
                "ollama": null },               //   (null = farm/.models, farm/.stt/models, Ollama's own place);
                                                //   "ollama" = an Ollama model folder used where it is, or the one the
                                                //   farm's Ollama kept reading when a move left its models (never pruned)
-  "preset": null,                              // the panel's preset: { "id": "vibe", "applied": {…} } (Presets, below)
+  "preset": null,                              // the panel's preset: { "id": "vibe", "applied": {…} } ([Presets](#presets), above)
   "coordinator": false                          // aggregate LAN peers into one balanced endpoint
 }
 ```
@@ -1823,10 +1834,10 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 - **Admin panel (running the farm):** while `lol up` runs, open `http://<box>:41997/lol/admin` (the
   beacon `httpPort`) from any browser on the LAN — or click **"Manage this farm"** in the desktop
   client's fleet popover. The Farm app shows the same page as its own window. It is where the farm is
-  run: its **[presets](#presets)** (Balanced, Documents, LOL Vibe, Computer), which **engine** serves (Ollama, llama.cpp or vLLM) and which `.gguf` or vLLM model it loads, vLLM's
+  run: its **[presets](#presets)** (Balanced, Documents, LOL Vibe, Computer), which **engine** serves (Ollama, llama.cpp or vLLM, and Basalt on a Blackwell card) and which `.gguf` or vLLM model it loads, vLLM's
   install, downloads, Start and Stop (the vLLM section), the **name chats use**, **how many people**
   it serves at once, the **context window** (applied to whichever engine is serving), the **Ollama
-  catalog** (download / offer / delete / make default), the **plugins** (web search / voice / OCR) and
+  catalog** (download / offer / delete / make default), the **plugins** (web search, voice, OCR, document search, Classify, speech to text, SVG tracer, message bus, ComfyQ) and
   the Blender recommendation, and the **connected clients** (hostname, IP, app version, idle time —
   clients report presence every ~10 s and drop off ~30 s after closing), against the slot count.
   Clients pick every change up within ~5 s. Everything except the Blender recommendation is **written back
@@ -1888,7 +1899,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   - **Checked by** `npm test` (the routes) and `test/litellm-cancel.js` (what the engine is told, per route,
     with and without a request's own `max_tokens` or `max_completion_tokens`, below the limit and above it).
 - **`proxy.host`** — where the farm listens: the seat gate, `/lol/self` + the admin panel, **and** the
-  plugins (SearXNG, OCR, Kokoro), which follow it. `0.0.0.0` (default) = the LAN; `127.0.0.1` = this
+  plugins that open a port, which follow it. `0.0.0.0` (default) = the LAN; `127.0.0.1` = this
   machine only (the Farm app's private mode, with `beacon.enabled: false`) — the plugin URLs then
   advertise `127.0.0.1`, which is what a client on the same box needs.
 - **`external`** — route to an OpenAI-compatible server the farm does **not** run (SGLang, TensorRT-LLM, a
@@ -1911,7 +1922,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   `presencePenalty` is a default the farm's LiteLLM adds to every request that names no `presence_penalty`
   (a request's own wins): 1.5 for Qwen3.6, which otherwise loops ([Replies that never end](#replies-that-never-end)).
   The farm does everything **around** the model — discovery, the seat gate, the shared password, OWUI
-  wiring, web search, the panel — and never installs, starts, restarts or configures the server. It
+  wiring, web search, the panel — and never installs, starts, restarts or configures the server (except with
+  `external.basalt`, where the farm runs Basalt itself: [Basalt, run by the farm](#basalt-run-by-the-farm-nvidia-blackwell-only)). It
   polls `GET {baseUrl}/models`: unreachable at boot → it falls back to the built-in engine with the
   reason in the panel; dying later → the farm goes unhealthy so clients fail over, exactly like a dead
   llama-server. `contextLength`/`parallel` are declarations, not measurements (no portable endpoint
@@ -1992,7 +2004,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 
 ## What `lol up` does, in order
 
-1. (`external.enabled`) Probe `GET {baseUrl}/models`: answering → the external server serves and
+1. (`external.enabled`, without `external.basalt`) Probe `GET {baseUrl}/models`: answering → the external server serves and
    llama.cpp stands down (a vLLM's `/metrics` is read once: its KV pool, and a warning when the
    declared seats × window exceed it); not answering → fall back to the built-in engine for this run
    (panel says why).
@@ -2009,23 +2021,26 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 3. (Ollama engine) **Pick the model(s) to serve** — interactive from what's installed (Enter = default),
    or `--model` / `--no-pick` / non‑TTY = the config catalog.
 4. Pull any picked (and `preinstall`) model missing on a reachable host; derive `source` models.
-4b. (Document search, when on and already on disk) Start it now, before the engine sizes its memory (step 5's
-   free memory, step 6's probe). Not downloaded yet: it starts once the farm is public, after step 11.
+4b. (Document search and speech to text, when on and already on disk) Start them now, before the engine sizes its
+   memory (step 5's free memory, step 6's probe). Not downloaded yet: they start once the farm is public (step 11b).
 5. (llama.cpp, if enabled) Ensure the pinned `llama-server` build + CUDA runtime, ensure the `.gguf`
    weights + projector (**downloads several GB on a first run** — normally already done at
    `lol install`), spawn it, and health‑wait `/health`. A start failure here falls back to the Ollama
    engine (the panel shows why) and names the likely cause (see the quant ↔ `mtp` rule).
+5b. (`external.basalt`) Start Basalt and wait for it. If it cannot start, the built-in engine serves this run.
 6. (Ollama engine — configured, or after a fallback) Size the context: the `"auto"` probe, cached per
    box after the first time.
 7. (`--coordinator`) discover LAN peer farms and fold them into the routing.
 8. Generate `litellm/config.generated.yaml` (the serving engine's deployment(s) + peers).
 9. Spawn LiteLLM (on `127.0.0.1:proxy.port+1` with the seat gate on), wait for `/health/liveliness`,
    confirm `/v1/models`.
-10. (websearch/OCR, on by default) Ensure each is installed (normally already done at `lol install`;
+10. (websearch and OCR, on by default; voice, when on) Ensure each is installed (normally already done at `lol install`;
     installs here if missing) + spawn it, bound to `proxy.host`, and health‑wait it. Non‑fatal: the farm
     still serves chat.
 11. Start the seat gate on `proxy.port` (LiteLLM stays on loopback behind it), then the discovery beacon
     (+ the unicast `/lol/self` endpoint + the admin panel).
+11b. Start the plugins that wait until the farm is public: the message bus, ComfyQ, Classify, the SVG tracer, and
+    speech to text or document search when not downloaded yet.
 12. Write `.lol-runtime.json` (so `status`/`down` work elsewhere; for vLLM, where it lives, not a pid) and
     supervise until Ctrl‑C (which stops vLLM too).
 13. (vLLM) Start it (when voice is on; otherwise it started early, step 1), or wait for it, as the job "Starting vLLM": the farm stays healthy and says busy, and the
@@ -2052,7 +2067,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 - **Windows + LiteLLM banner:** the proxy is spawned with `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8`
   so its Unicode startup banner doesn't crash on a cp1252 console (`UnicodeEncodeError`).
 - Generated/runtime files (`litellm/config.generated.yaml`, `.lol-runtime.json`, `.lol-id`, `.lol-secret`) and every
-  on-box runtime dir (`.venv`, `.searxng`, `.extract`, `.kokoro`, `.models`, `.llamacpp`) are
+  on-box runtime dir (`.venv`, `.searxng`, `.extract`, `.kokoro`, `.classify`, `.stt`, `.svg`, `.models`, `.llamacpp`,
+  `.basalt`, and the `.basalt.key` file) are
   gitignored — never commit them. `.models` and `.llamacpp` are the big ones (GBs).
 
 ## Develop / test

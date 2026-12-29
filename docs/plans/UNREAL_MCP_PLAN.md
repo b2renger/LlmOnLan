@@ -59,10 +59,12 @@ with the chat; the farm keeps nothing.*
 4. Only with the owner's word after step 3: screenshots shown in the chat through the client's listener.
 5. HUMAN_TESTS: the owner on a real project.
 
-## Built (2026-12-23, by day, on `main`)
+## Built (2026-12-23, by day; released in v0.2.31)
 
 Steps 1 and 2: the switch, its port and *Test connection* (`renderer/index.html`, `app.js`), the entry (`configBridge.ts`
 `setUnrealTools`, `unrealUrl`), both apps set together at boot and on each change (`index.ts` `setAppTools`,
 `syncAppTools`); `shell-main`'s test; `owui_twinmotion_check.js <port> unreal` (a stand-in with the four meta-tools and
 the Origin allow-list) PASSED on 0.14.0 and 0.14.3. **Not done:** step 3, the real editor (UE 5.9, being installed by
 the owner on the PRO 6000, 2026-12-23 12:37), and step 4, screenshots in the chat (the owner's word after step 3).
+**Since:** step 3 passed with the owner's UE 5.9 project (2026-12-23 15:08). Step 4: the picture shows only in the
+collapsed *Explored* group, *left as it is* (the owner, 2026-12-23 15:20).

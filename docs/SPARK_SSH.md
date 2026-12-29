@@ -90,7 +90,7 @@ On the Spark, delete the line ending in `llmonlan-sessions` from `~/.ssh/authori
 
 ## What a session does with this access
 
-These are proposed; your word decides, and DECISIONS records it.
+These rules hold until you say otherwise (DECISIONS, 2026-12-18).
 - **Without asking:** read.
   - The Farm app's version and log (`~/.config/LlmOnLan Farm/farm.log`), `nvidia-smi`, free disk and memory.
   - Basalt's `doctor` in a folder of the session's own.

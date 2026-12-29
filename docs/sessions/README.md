@@ -48,7 +48,7 @@ Rules for the writer:
   result is. What was not checked is said as such.
 - **No secrets and nothing about a person:** no password, token, name of a student, text of a chat or a document.
 - **Short:** the summary is read five at a time, every session. The detail goes to [the DEVLOG](../DEVLOG.md).
-- **The session number** is the count of files here. Every fifth (5, 10, 15…) is an adversarial review (the skill
+- **The session number** is the count of dated files here (`20*.md`), plus one. Every fifth (5, 10, 15…) is an adversarial review (the skill
   `lol-review`); its findings go to `docs/reviews/`, and its summary says which ones are fixed.
 
 The procedure itself: the skill `lol-session` (`.claude/skills/lol-session/SKILL.md`). The rules it runs under:

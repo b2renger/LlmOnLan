@@ -1,6 +1,6 @@
 # Basalt's context, seats and pictures from the panel
 
-Status: approved by the owner, 2026-12-21 (the chat, 12:22: *"4, yes"*); **built on `main` the same day**, with the
+Status: approved by the owner, 2026-12-21 (the chat, 12:22: *"4, yes"*); **built the same day** (released in farm-v0.0.68), with the
 model switch the owner asked for at the same time (*"In basalt we need to be able to have button to switch models"*):
 farm/README ▸ *Basalt, run by the farm*, and DEVLOG 2026-12-21. **Clicked in the panel** of a real Basalt farm the
 same day (14:43–14:45): Serve switched Nano to Qwen4 in 43 s, a picture read; the form's 256k and 24 seats applied in

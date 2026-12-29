@@ -69,8 +69,8 @@ must never touch one of them, keep commands off while it could.
 ## What leaves this computer
 
 LlmOnLan's main process sends requests to the address **you** typed, with your token (never to another address:
-a redirect is refused, not followed): it reads states and the list of actions, and it sends commands, only while you
-allow them. Open WebUI and the project's agent reach the home through the Computer's MCP server on 127.0.0.1, which
+a redirect is refused, not followed): it reads states, the list of actions and the home's name and version (for a
+Home box also forecasts, calendar events and past values), and it sends commands, only while you allow them. Open WebUI and the project's agent reach the home through the Computer's MCP server on 127.0.0.1, which
 answers the three home tools (`home_devices`, `home_state`, `home_command`) itself: they work with the Computer
 closed.
 
@@ -143,10 +143,10 @@ from a wire.
   Sources: [home-assistant.io/green](https://www.home-assistant.io/green/),
   [home-assistant.io/connect/zbt-2](https://www.home-assistant.io/connect/zbt-2),
   [CNX Software on the Green](https://www.cnx-software.com/?p=160185).
-- **The REST API** the boxes use (all with the long-lived token): `GET /api/states`, `/api/states/<id>`,
+- **The REST API** the boxes use (all with the long-lived token): `GET /api/config`, `/api/states`, `/api/states/<id>`,
   `/api/services`, `/api/history/period/<start>?filter_entity_id=…&minimal_response&no_attributes`,
-  `/api/calendars/<id>?start=…&end=…`, and `POST /api/services/weather/get_forecasts?return_response` (the forecast is
-  no longer a weather attribute since 2024). Source:
+  `/api/calendars/<id>?start=…&end=…`, `POST /api/services/weather/get_forecasts?return_response` (the forecast is
+  no longer a weather attribute since 2024), and `POST /api/services/<domain>/<action>` for a command. Source:
   [developers.home-assistant.io/docs/api/rest](https://developers.home-assistant.io/docs/api/rest/). All checked against
   Home Assistant 2026.9 in WSL (below).
 

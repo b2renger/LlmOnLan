@@ -4,7 +4,7 @@
 new data and new recommendation. Aswell as new recommandation fo the use case / presets we have (balanced, documents,
 vibe and computer)"*). The recommendations themselves, with every number, are in
 [the report of 2026-12-21](../reports/2026-12-21-tests-and-capacity.html). This plan says what changes in the farm so
-that its own pages say the same. Step 4 is [BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md), which still waits for its yes.
+that its own pages say the same. Step 4 is [BASALT_SETTINGS_PLAN](BASALT_SETTINGS_PLAN.md), approved and built 2026-12-21. Steps 1, 2 and 4 are released in farm-v0.0.68; step 3 is left.
 
 ## What is true today (`main`, farm-v0.0.67)
 
@@ -73,8 +73,8 @@ Read in the code and run on 2026-12-21:
 
 ## Not in this plan
 
-- Glimmer or Nano as a farm's model (the farm's Basalt setup knows Qwen4's pack only; Glimmer waits for the owner's
-  read of its usage policy: CODING_LAB_PLAN step 7).
+- Glimmer or Nano as a farm's model (both are in the panel's Basalt library since farm-v0.0.68, Glimmer with Meta's
+  under-18 line).
 - Refitting the estimator: it stays vLLM's. Basalt is shown as measured, never estimated.
 
 ## What needs the owner

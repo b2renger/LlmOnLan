@@ -49,7 +49,7 @@ CPU core per thread), and its confidence is closer to what it claims. The read i
   `http://127.0.0.1:<vllm.port>`; it is read per request, so an engine switch needs no restart.
 - **Step 2:** any other model, a vLLM that does not answer, or one item failing, and Laya answers them all, as before.
   The plugin, its install and its warm-up are unchanged (the service still waits for Laya before it answers).
-- **Step 3** (the client, in the next client release): the box's `by` and its status line name who answered (*Laya*,
+- **Step 3** (the client, released in v0.2.22): the box's `by` and its status line name who answered (*Laya*,
   or *qwen3.6-35b-a3b, the farm's model*). The help and the errors say *the farm* where they said *Laya*. The
   panel's *up* line names the vLLM path.
 - **Step 4:**
