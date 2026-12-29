@@ -62,7 +62,9 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
 - **farm-v0.0.60 to 63 (10 commits), and n° 48's two left over (`e4c7ef18`, `3d9350c3`):**
   - **Caught by their own assertion:** `54809614`, `b0fbff0c`, `91e0525a`, `cb22e29f`, `05faa2eb`, `4ed31099`, and,
     each in part, `f12b268e`, `cd7bf61e`, `e33a8980`, `3d9350c3` and `e4c7ef18`.
-  - **Undone with no test failing,** eight behaviours, each now given a test that fails without it:
+  - **Undone with no test failing,** eight behaviours, each now given a test that fails without it (and a ninth, the
+    Farm app's twin of the UTF-8 line, `farmProcess.ts`: undone, its suite passed; now its `commandLines` test checks
+    the command too, and fails without it):
     - `lol down`'s use of `ownRuntime` (`cd7bf61e`: the check itself is caught, its two uses were not);
     - `lol up`'s stale-run reap through it;
     - the Ollama the run started, killed only while its number is still an Ollama (`c19d5fab`, which added no test);
@@ -76,7 +78,9 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     failed on HEAD first, a regex that stopped at the `]` of `|| []`; it was fixed and run again.
   - **Held** as [2026-12-29-n49.farm-revert-gaps-test.patch](reviews/2026-12-29-n49.farm-revert-gaps-test.patch),
     the fifth after farm-v0.0.71. The five apply in order on a clean `main`, the result byte-identical to the
-    tested file: 364 passed, 4 skipped, on Node 26.13.0 and on Electron 45.7.0.
+    tested files: 364 passed, 4 skipped, on Node 26.13.0 and on Electron 45.7.0; the Farm app's `npm test` passes.
+    `farm-app/test` is not in the Farm app's package (`electron-builder.yml` `files`), but the farm's freeze line
+    covers all of `farm-app`, so it waits with the rest.
 - **v0.2.25 (11 client commits):**
   - **Caught by their own test:** `f5937af3` (its `trace-part` file fails to load without the tracer), `8e974510`
     (port 8895), `41713399` (*the run ended 578 ms after Stop*), `e60f1445`, `60c59c44` (*`/refs/image.jpg` is not
