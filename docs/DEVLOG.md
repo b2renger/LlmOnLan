@@ -225,6 +225,25 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       created) fails to load: caught.
   - **farm-v0.0.49, 48 and 47 (1 each):** `b027e226` caught by its own assertion; `c914dce4` by its subject's
     (*not judged damaged by the shared file's own name*); `159bfc17`, a llama.cpp bump, by the pin test.
+- **The privacy and safety search one step further back** (v0.2.10..v0.2.16 and farm-v0.0.40..46; 05:09–05:23, by the
+  first report's file time and `date`). The release-by-release batches were not run this far back. Each guard below
+  was undone alone in HEAD, and each was caught by its own test:
+  - **`ec67ceb9`, a device on the LAN can no longer steer the client:**
+    - an address a farm advertises takes the host it was reached at (*TRUST-1 … another host: replaced*);
+    - a snapshot is checked (*TRUST-7 + TRUST-8 + SEC-2*).
+  - **`ddb05562`, the seat gate forwards only the routes the farm serves:**
+    - every route forwarded (*POST /vllm/chat/completions*);
+    - the path's `..` check gone (*POST /vllm/../invocations*).
+  - **`e017325d`, document search runs with no way to keep or show a text:** `--no-slots`, `--cache-ram 0` and
+    `--no-webui`, each removed. Each is caught by *llama-server run with no way to keep or show a text*.
+  - **`40e0cf3b` and `ddb05562`, the plugin keys:**
+    - an open farm's derivation changed (*open farm: the v0.0.41 derivation*);
+    - the password left out of the key (*a password rotates it*).
+  - **`621abe65`, the 2026-11-05 review's client fixes:**
+    - SHM-1, Open WebUI's microphone, camera and clipboard for its own origin only: the request handler, then the
+      check handler;
+    - SHM-2, a farm restarting (502 to 504) keeps a stored password;
+    - SHM-3, *Move my data* never writes into a folder that holds anything.
 - **Plan first's harness-only behaviours** (a fresh worktree, the two Plan-first `k24` scenarios: 2/2 on HEAD first),
   each undone by hand and caught:
   - `2b0bc80b`, Plan first per chat: asked of the project instead, the agent writes `planned.txt` while it should only
