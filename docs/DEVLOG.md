@@ -200,8 +200,8 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     passes. The test that would see it, `page-window-e2e.cjs` (the real app over CDP, a temp profile), **timed out on
     HEAD too**, after the pop-out, waiting on the page window. The likely cause is the screen locked at night, which
     hides the window. **Not confirmed either way;** n° 50 may run it by day. No Electron was left.
-- **The last batches (04:33–04:59):**
-  - **v0.2.19 (4), v0.2.18 (7) and v0.2.17 (1):** 9 caught by their own tests. Among them are the class's two fixes,
+- **The last batches (04:32–04:55, by the batch log and date):**
+  - **v0.2.19 (4), v0.2.18 (7) and v0.2.17 (1):** 11 caught by their own tests, and `ab286eca` is docs. Among them are the class's two fixes,
     `34124aa2` (Open WebUI never killed while it starts) and `259143f5` (the repair button), though neither built
     undone: the tests read the source.
     - **`50ad2d2d`, the usage report** (counts from fixed lists, sent nowhere). Undone, its own test file fails to
@@ -210,8 +210,8 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
       `setBoxTypes`'s name pattern.
     - **`997da8b5`, the Agent box stops when it goes round in circles:** `loopOf` made to see no circle, and its
       call site made to ignore it. Each is caught by *going round in circles stops the run and says why*.
-    - `6c17a635` (LOL Vibe runs a page from an answer): its one failure is not its own. Not read further.
-    - `ab286eca` is docs.
+    - `6c17a635` (LOL Vibe runs a page from an answer): undone, its own test file (`render-page.test.mjs`, which it
+      created) fails to load: caught.
   - **farm-v0.0.49, 48 and 47 (1 each):** `b027e226` caught by its own assertion; `c914dce4` by its subject's
     (*not judged damaged by the shared file's own name*); `159bfc17`, a llama.cpp bump, by the pin test.
 - **The class rehearsal, run to answer n° 48's open question within one bundle** (2 clients, 3 min, `rel0231`, the
