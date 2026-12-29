@@ -1,0 +1,75 @@
+diff --git a/farm/test/run.js b/farm/test/run.js
+--- a/farm/test/run.js
++++ b/farm/test/run.js
+@@ -2375,6 +2375,12 @@
+     assert.deepEqual(gateNames(fell), { assistant: 'gemma4:26b' }, 'Ollama standing in for vLLM serves assistant: named');
+ });
+ 
++test('lol up gives the seat gate it starts those names, read at each list (VIBE_REDESIGN_PLAN A2; night n° 49: the line undone, no test failed)', () => {
++    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
++    assert.equal((up.match(/await startSeatGate\(\{/g) || []).length, 1, 'one gate');
++    assert.ok(/await startSeatGate\(\{[\s\S]{0,2000}?\n\s*names: \(\) => gateNames\(config\),/.test(up), 'started with gateNames: Open WebUI\'s picker shows each model by name');
++});
++
+ test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
+     const names = { assistant: 'Qwen3.6 35B-A3B · NVFP4' };
+     const list = '{"object":"list","data":[{"id":"assistant","object":"model"},{"id":"other","object":"model"},{"id":"named","name":"Kept","object":"model"}]}';
+@@ -3208,6 +3214,10 @@
+     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+     assert.equal(b.UNIFIED_SYSTEM_GIB, 8);
+     assert.ok(/\+ 1 \+ \(hw\.unified \? basaltMod\.UNIFIED_SYSTEM_GIB : 0\)/.test(up), "Basalt's reserve leaves the system its room on shared memory");
++    // Night n° 49: the reserve's OCR part, and its use at the start, each undone, no test failed (3d9350c3).
++    assert.ok(/const reserveGib = \(config\.ocr && config\.ocr\.enabled \? config\.vllm\.ocrReserveGib : 0\)\s*\+ embedReserveGib\(\) \+ sttReserveGib\(\) \+ svgReserveGib\(\) \+ 1/.test(up),
++        "Basalt's reserve: document reading's model when OCR is on, the plugins not running yet, and 1 GB");
++    assert.ok(/basaltMod\.spawnBasalt\(ex, BASALT_KEY_FILE, \{ reserveMib: reserveGib \* 1024 \}\)/.test(up), 'and Basalt starts with it (--vram-reserve-mib)');
+     assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
+     assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
+     // After the job saves the block, the Basalt section and its switch stay without a restart: both read the file live.
+@@ -4676,7 +4686,8 @@
+         asked.push(req.url);
+         if (req.url === '/workflows/image_flux3_klein_t2i') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(wf)); }
+         if (req.url === '/workflows/image_flux3_klein_t2i/parameters') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(params)); }
+-        if (req.url.startsWith('/workflows/huge')) { res.writeHead(200); return res.end('x'.repeat(300000)); }
++        // Valid JSON past 256 KiB, so only the cap refuses it (night n° 49: a body that was not JSON failed with the cap removed).
++        if (req.url.startsWith('/workflows/huge')) { res.writeHead(200); return res.end(JSON.stringify({ summary: { title: 'x'.repeat(300000) }, parameters: [] })); }
+         res.writeHead(404); res.end();
+     });
+     await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+@@ -9547,6 +9558,37 @@
+     assert.equal(await p.isOllamaProcess(process.pid), false, 'this test\'s own process is not an Ollama');
+ });
+ 
++test('lol down and lol up\'s stale-run reap kill only what ownRuntime kept of the record (review n° 30 H1; night n° 49: each use undone, no test failed)', () => {
++    const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', f), 'utf8');
++    const down = src('down.js');
++    const read = down.indexOf('const recorded = readRuntime();'), own = down.indexOf('= await ownRuntime(recorded'), kill = down.indexOf('killTree(');
++    assert.ok(read > 0 && own > read && kill > own, 'lol down: the record read, then sorted by ownRuntime, then the kills');
++    assert.ok(/const \{ rt, strangers, unsure \} = await ownRuntime\(recorded,/.test(down), 'what it kills is what ownRuntime kept (rt)');
++    assert.ok(!/killTree\(recorded\b/.test(down), 'never a number straight from the record');
++    const up = src('up.js');
++    assert.ok(/const \{ rt: existing, strangers, unsure \} = await ownRuntime\(recorded,/.test(up), 'lol up: the last run\'s record sorted by ownRuntime');
++    assert.ok(/for \(const pid of \[existing\.searxngPid,[^\n]*\]\) \{\n\s*if \(pid && isAlive\(pid\)\) \{ try \{ await killTree\(pid\)/.test(up), 'its stale-run reap kills only those');
++});
++
++test('the process list is read as UTF-8 on Windows: a farm under C:\\Users\\Élève keeps its own programs (review n° 30 H1, e33a8980; night n° 49: undone, no test failed)', async () => {
++    const p = require('../src/proc');
++    let seen = null;
++    const lines = await p.commandLines([123], { platform: 'win32', run: (cmd, args, opts, cb) => { seen = { cmd, args, opts }; cb(null, '123\t"C:\\Users\\Élève\\LlmOnLan\\farm\\.venv\\Scripts\\python.exe" -m searx.webapp\r\n'); } });
++    assert.equal(seen.cmd, 'powershell.exe');
++    assert.match(seen.args[seen.args.length - 1], /^\[Console\]::OutputEncoding = \[Text\.Encoding\]::UTF8; /, 'PowerShell told to write UTF-8 into the pipe (it writes the console\'s code page otherwise: É came back as �)');
++    assert.equal(seen.opts.encoding, 'utf8');
++    assert.match(lines.get(123), /Élève/);
++});
++
++test('lol up kills the Ollama it started only while that number is still an Ollama: every loop over its numbers checks first (review n° 30 H1\'s sibling, c19d5fab)', () => {
++    // No exit listener drops an Ollama's number when it dies, so hours later the number may be another program's. Night
++    // n° 49: the two shutdown loops undone to a bare killTree, no test failed.
++    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
++    const loops = up.match(/for \(const pid of oll\.spawnedPids\)[\s\S]{0,400}?killTree\(pid\)/g) || [];
++    assert.ok(loops.length >= 3, `shutdown, onProxyExit and stopFarmOllama each kill what the run started (${loops.length} found)`);
++    for (const l of loops) assert.match(l, /isOllama(Process|Pid)\(pid\)/, `checked before the kill: ${l.split('\n')[0].trim()}`);
++});
++
+ test('storage (review): Add and Use refused while the models move; a folder on another computer refused', withStorageRoot('rvuse', async (root) => {
+     const rig = storageRig(root, {});
+     let release; const gate = new Promise((r) => { release = r; });

@@ -3,7 +3,7 @@
 // in the project's refs/ folder and a sentence in the message; a picture only for a model that sees pictures.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { refName, sentenceFor, seesPictures, chatModel, filesIn, handOver, handled, SVG_MAX, picturesInHtml, pasteParts, HTML_PICTURES_MAX } from '../../../renderer/chat/projects/handover.mjs';
+import { refName, sentenceFor, seesPictures, chatModel, filesIn, handOver, handled, SVG_MAX, picturesInHtml, pasteParts, HTML_PICTURES_MAX, HTML_BYTES_MAX } from '../../../renderer/chat/projects/handover.mjs';
 import { startAgentTurn } from '../../../renderer/chat/projects/agent.mjs';
 
 const PREFIX = 'data:image/jpeg;base64,';
@@ -139,6 +139,9 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual([svgIn.files[0].name, svgIn.files[0].type], ['pasted-1.svg', 'image/svg+xml'], 'an SVG data URL, not base64');
     const many = picturesInHtml(Array.from({ length: HTML_PICTURES_MAX + 3 }, () => `<img src="data:image/png;base64,${PNG}">`).join(''));
     assert.equal(many.files.length, HTML_PICTURES_MAX, 'capped in number');
+    // And in bytes (night n° 49: with that cap removed, every test here passed): two SVGs of just over half the cap each.
+    const half = `<img src="data:image/svg+xml,${'a'.repeat(HTML_BYTES_MAX / 2 + 1)}">`;
+    assert.deepEqual(picturesInHtml(half + half).files.map((f) => f.size), [HTML_BYTES_MAX / 2 + 1], 'capped in bytes: the second one is past 40 MB together');
     assert.deepEqual(picturesInHtml('<img src="data:image/png;base64,@@@">').files, [], 'a broken data URL is skipped');
     assert.deepEqual(picturesInHtml('').files, []);
   });

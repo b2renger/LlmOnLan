@@ -36,6 +36,58 @@ per parameter (`estimator.js` `bytesClass`, through `pickCheckpoint`). `8d20f6e4
   after farm-v0.0.71: on a clean `main` the four apply in order (`git apply --check` each). Plans ▸ 1. Now names the
   four.
 
+**The Qwen4 watch (02:09–02:11),** in [TOOL_UPDATES_2026-12-29](research/TOOL_UPDATES_2026-12-29.md):
+- vLLM still v0.36.0.
+- Qwen4's built-in tokenizer, the end of `--trust-remote-code`, was rewritten by Isotr0py, a code owner in vLLM's
+  CODEOWNERS (of `/vllm/multimodal/media`), as #78546; #71879 now carries the same commit. Both are mergeable and
+  wait for the code owners of `/vllm/tokenizers`.
+- **Basalt v0.12.0** (12-28 23:50 UTC; the farm pins v0.10.0): Qwen4 about 7% faster for one request, by the
+  author's numbers.
+
+**The revert check further back (02:10–02:39),** three scratch worktrees under `d1229/`:
+- `wt`, the client, with v0.2.24 and older as bases;
+- `wtf`, the farm, so its suite runs beside the client's;
+- `wtp`, where the new tests were written over the four held patches.
+
+The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 passed, 4 skipped. The client's: 2,138/0,
+`unit.js` 42.
+- **What blurs with a base this old:** a release from farm-v0.0.62 back drops many later hunks, and some commits did
+  not load (`f12b268e`: ten commits' hunks). Those were undone by hand in HEAD's file, one behaviour at a time (the
+  advisor's rule). A failure is counted as a commit's own only when that commit wrote the failing assertion:
+  `own-assert.py` reads `git log -S` on the assertion's message. An assertion added inside an existing test has no
+  new test name for `own-tests.py` to find.
+- **A flaw in the driver, found and fixed:** `a4a6d667` deleted three files after v0.2.22. Undone, they came back as
+  untracked files, and the restore's `git checkout` left them. Every later commit of that batch stopped on *DIRTY*.
+  `minus-one-rb2.sh` also runs `git clean -fdq -- shell/src shell/renderer`, and the six commits were run again.
+- **farm-v0.0.60 to 63 (10 commits), and n° 48's two left over (`e4c7ef18`, `3d9350c3`):**
+  - **Caught by their own assertion:** `54809614`, `b0fbff0c`, `91e0525a`, `cb22e29f`, `05faa2eb`, `4ed31099`, and,
+    each in part, `f12b268e`, `cd7bf61e`, `e33a8980`, `3d9350c3` and `e4c7ef18`.
+  - **Undone with no test failing,** eight behaviours, each now given a test that fails without it:
+    - `lol down`'s use of `ownRuntime` (`cd7bf61e`: the check itself is caught, its two uses were not);
+    - `lol up`'s stale-run reap through it;
+    - the Ollama the run started, killed only while its number is still an Ollama (`c19d5fab`, which added no test);
+    - PowerShell told to write UTF-8, so a farm under `C:\Users\Élève` keeps its own programs (`e33a8980`);
+    - the seat gate given `gateNames` (`f12b268e`);
+    - Basalt's GPU reserve: its OCR part, and its use at the start (`3d9350c3`);
+    - the 256 KiB cap on a ComfyQ guide (`e4c7ef18`): the test's oversized body was not JSON, so it failed to parse
+      with or without the cap. It is valid JSON now.
+  - **The tests:** source checks where the wiring is in `up.js` and `down.js` (the suite's way for `up.js`); a
+    stubbed process list for the UTF-8 one. Each passes on HEAD and fails with its behaviour undone. One of mine
+    failed on HEAD first, a regex that stopped at the `]` of `|| []`; it was fixed and run again.
+  - **Held** as [2026-12-29-n49.farm-revert-gaps-test.patch](reviews/2026-12-29-n49.farm-revert-gaps-test.patch),
+    the fifth after farm-v0.0.71. The five apply in order on a clean `main`, the result byte-identical to the
+    tested file: 364 passed, 4 skipped, on Node 26.13.0 and on Electron 45.7.0.
+- **v0.2.25 (11 client commits):**
+  - **Caught by their own test:** `f5937af3` (its `trace-part` file fails to load without the tracer), `8e974510`
+    (port 8895), `41713399` (*the run ended 578 ms after Stop*), `e60f1445`, `60c59c44` (*`/refs/image.jpg` is not
+    served on the LAN*, 200 instead of 404), `074361ef` (a garage door's tilt), and `ae4c2aa4` (one of its 26
+    strings).
+  - **Text or comments only:** `577dad71`, `0acf48a6` and `d64f3714`.
+  - **`0789993d`, by hand, four behaviours:** three caught by `handover`. **The 40 MB cap on a paste's pictures was
+    not:** a case now gives two SVGs of just over half the cap, and the second is refused. It passes on `main` (11/0)
+    and fails with the cap removed. Committed: `shell/test` is outside the client's package.
+  - **Not checked:** `8e974510`'s harness half (the Trace box's port colours), which is `c3-landing`'s.
+
 ## 2026-12-28 (02:00–06:10) — Night n° 48: **every fix in the two release candidates undone one at a time, then every release back to v0.2.26 and farm-v0.0.64: each one's test fails, but for nine behaviours no test guarded: eight given a test, one filed**
 
 **The thread.** No answer in the chat to n° 47's five questions: the defaults are in DECISIONS (`ce010adf`), and the
