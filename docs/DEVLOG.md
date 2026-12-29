@@ -183,6 +183,23 @@ The drivers are n° 48's, copied. The farm worktree's baseline on HEAD: 358 pass
     real-dsh test); `81354ab3` and `40057e54`, blurred by a later strings change. `2713c07f` and `415ac39f` did not
     build and were not undone by hand.
   - **Strings or comments:** `4ef4d42e`, `79073f55`.
+- **Privacy and safety by hand in the older releases** (the advisor: undo only those, 04:23–04:33; a search of
+  v0.2.16..v0.2.20 and farm-v0.0.46..50 for privacy, security and review-finding subjects):
+  - **`d80db809`, no street address to a model:** `isPlace` made false. Caught by *TEXT-1: a phone's geocoded sensor
+    is a place: its address reaches no model*.
+  - **`2713c07f`, the page window's three guards,** each caught by its own assertion:
+    - its main frame loads only its page (*the page window takes only a page …: the runner is never a main frame*);
+    - a message counted as the page window's only from it (*a ready from another window is not this one*);
+    - one counted as the main window's only from it (*only the main window opens it*).
+  - **`415ac39f`** (the Preview keeps its port across a restart): caught by its own studio test.
+  - **`98d6e7a1`** (a new chat records the open Project panel): caught by its own `k24` step. The scenario passes on
+    HEAD, and undone its wait at line 476 times out.
+  - **`8e974510`'s harness half** is CSS (the Trace box's port colours) and comments; the palette count was the
+    test's own list.
+  - **`cd83fa8b`'s flush,** typing handed to its page before a switch: undone, `k30-page-edit-runs-and-is-kept`
+    passes. The test that would see it, `page-window-e2e.cjs` (the real app over CDP, a temp profile), **timed out on
+    HEAD too**, after the pop-out, waiting on the page window. The likely cause is the screen locked at night, which
+    hides the window. **Not confirmed either way;** n° 50 may run it by day. No Electron was left.
 - **The class rehearsal, run to answer n° 48's open question within one bundle** (2 clients, 3 min, `rel0231`, the
   released 0.14.3 sidecar; after `npm run build`; alone, with no suite running beside it, 04:13–04:23). n° 48's slow
   first runs were one bundle and its fast runs others, so the cause was *consistent with, not shown*. Tonight the
