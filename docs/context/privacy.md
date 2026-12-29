@@ -142,7 +142,7 @@
   server a person typed (GitHub or a LAN Gitea), with a token kept encrypted by the OS (`safeStorage`,
   `<userData>/git-tokens.json`, never handed back to the page); **Pull** brings that server's commits here
   (fast-forward only, local work committed first). **Share on the LAN** serves one project read-only to the LAN
-  until it is turned off or the app closes: its files, never its hidden files and folders (`.git`, `.env`), a link
+  until it is turned off or the app closes: its files, never its hidden files and folders (`.git`, `.env`) except `.gitignore`, a link
   leading out of it, or its `refs/` folder (the pictures a person pasted for the coding agent and the marked
   screenshots, which only the Preview on this computer shows; review 2026-12-03 M2, the owner's yes the same day). A
   project's history (`.git`, isomorphic-git) stays in its folder in

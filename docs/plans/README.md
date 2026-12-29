@@ -1152,12 +1152,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
-- **The LAN share serves `.gitignore`, and privacy.md says it never serves hidden files** (found 2026-12-27, night
-  n° 47; the default of 2026-12-28 left privacy.md unchanged): `projectsPath.ts`'s path check refuses every dot name
-  but `.gitignore`, and `shell/test/chat/unit/studio.test.mjs` pins it (status 200). privacy.md (the LAN share's
-  line) says *"never its hidden files and folders (`.git`, `.env`)"*. Either (a) privacy.md says *"except
-  `.gitignore`"*, or (b) the share refuses `.gitignore` too, a small client change after v0.2.32. **The owner's**
-  (privacy.md is the owner's file), then **S**. Client.
 - **The Farm app's Ollama and Python downloads are unpacked with no checksum** (found 2026-12-25, night n° 46, beside
   the client's L8): `farm-app/src/main/runtimeManager.ts` `fetchAndExtract` downloads the pinned
   `ollama-windows-amd64.zip` (and the other platforms' archives) and python-build-standalone's archive from their
