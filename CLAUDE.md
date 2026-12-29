@@ -103,7 +103,7 @@ that is in no module and not in the code is not a fact yet.
 
 The work runs in **sessions** of five hours: by night, 02:00 to 07:00, from a cron on the Claude Code session the owner
 leaves open (it dies with that session; the owner asks for it again), and by day when the owner opens one. The thread
-the owner and Claude share is [docs/sessions/](docs/sessions/README.md), one dated summary per session.
+the owner and Claude share is [docs/sessions/](docs/sessions/README.md), one dated summary per session: an HTML page since 2026-12-30 (owner).
 
 1. **Start:** read [the owner's decisions](docs/sessions/DECISIONS.md) first: they are standing, and a question they
    answer is never asked again. Then copy into it every answer the owner gave **in the chat** since the last summary
@@ -118,7 +118,7 @@ the owner and Claude share is [docs/sessions/](docs/sessions/README.md), one dat
    test; update the docs and the in-app help and tutorials. Finished early: the next item of the summary's queue, then
    the pre-approved work below. **A session uses its whole time** (owner, 2026-11-18): it stops only when its time is up
    or when everything left needs the owner, and then its summary lists each of those items and what it needs.
-3. **End:** write the summary: `RELEASE READY` first when it is; what was done, with the evidence; what was not, and
+3. **End:** write the summary, an HTML page with its pictures and films ([template](docs/sessions/template.html)): `RELEASE READY` first when it is; what was done, with the evidence; what was not, and
    why; the next objective with its *Done when*, its side task and the queue. Short: the detail goes to the DEVLOG.
    Commit it, and push the backup. Then **ask the questions in the chat** (owner, 2026-11-18): at most five, each one
    standing alone, with the choice recommended and **the default the next session takes if there is no answer**. The

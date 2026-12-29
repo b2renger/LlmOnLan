@@ -16,8 +16,9 @@ down what you did not check.
    start the summary 20 minutes before that.
 2. `git status` and `git branch --show-current`. You work on `main`, commit, and back up with `git push origin main:night` only. If the tree is dirty with work that is
    not yours, do not touch it: say so in the summary and work around it, or stop.
-3. Count the dated files in `docs/sessions/` (`20*.md`: not the README, not FIELD_NOTES). This session's number is
-   that count plus one; its summary will be `docs/sessions/<date>-n<number>.md` (the date the session starts).
+3. Count the dated files in `docs/sessions/` (`20*.md` and `20*.html`: not the README, not FIELD_NOTES). This session's
+   number is that count plus one; its summary will be the page `docs/sessions/<date>-n<number>.html` (the date the
+   session starts). Keep pictures and films of what you do as you go: the report shows them.
    **If the number is a multiple of 5, this session is a review: run the skill `lol-review` and skip step 2 below.**
 
 ## 1. Read the thread
@@ -29,8 +30,8 @@ down what you did not check.
 1. `docs/sessions/FIELD_NOTES.md`: what happened when people used LlmOnLan. An open note (one with no `→` answer)
    outranks your own ideas; if one is urgent and approved work can answer it, it may become tonight's objective.
    Answer under a note you act on.
-2. The five last dated files of `docs/sessions/`, newest first. A line starting with `> owner:` is an instruction: it outranks
-   the summary's own "Next". An answer under "Questions for the owner" settles that question.
+2. The five last dated files of `docs/sessions/`, newest first. A line starting with `> owner:` (or a `<p class="owner">`) is an instruction: it outranks
+   the summary's own "Next". An answer under its questions settles that question.
 3. `docs/plans/README.md`: the next work, in order.
 4. `git log --oneline` since the last summary's commit: what changed outside the sessions.
 5. Only now, the context modules your work touches (the table in `CLAUDE.md`). Not the others.
@@ -131,8 +132,11 @@ needs (a test, a decision, the farm at a quiet hour).
    to its farm once its first start had ended, by design), first chats at 25.7 and 29.7 s, `sealHeard` 0.
 1. Stop every process you started (the scratch farm with `lol down` from its folder, a scratch Ollama, a test client)
    and check they are gone. Check the live farm still answers as it did at the start.
-2. Write `docs/sessions/<date>-n<number>.md` from the template in `docs/sessions/README.md`: done with evidence, not done and
-   why, found, next, questions for the owner. Short: the detail is in the DEVLOG.
+2. Write `docs/sessions/<date>-n<number>.html` from `docs/sessions/template.html`, as `docs/sessions/README.md` says: what
+   was done (with its picture or film where one shows it better, and its evidence), what the owner must answer, what is
+   next, then the details (not done and why, found, the run). Keep the ids. Its assets go in
+   `docs/sessions/assets/<date>-n<number>/`: they are published, nothing about a person in them. Look at the page once
+   in a headless browser. Short: the detail is in the DEVLOG.
 3. **Is a release due?** If the unpushed commits (`git log origin/main..main`) hold something people should get (a fix
    they are hitting, a feature that is whole and tested), open the summary with `RELEASE READY`: what it brings, and
    which HUMAN_TESTS a person should run first. Raise it early, for small batches. Do not push `main` or tag until the
@@ -143,4 +147,4 @@ needs (a test, a decision, the farm at a quiet hour).
    done in a few lines, then **the questions, at most five**: each one standing alone (the owner may read it days later),
    with the choice recommended and *Default if no answer: …*. Never a question `DECISIONS.md` answers. The owner
    answers in the chat; the next session copies the answers into `DECISIONS.md`. The last line of the final message is
-   the path of the summary.
+   the full path of the report, to open in a browser.

@@ -111,5 +111,6 @@ LlmOnLan/
 ```
 
 Since 2026-11-12, under `docs/`: `context/` (these modules, split out of CLAUDE.md) and `sessions/` (one dated summary per
-work session, the thread the owner and Claude share).
+work session, the thread the owner and Claude share; HTML pages since 2026-12-30, their pictures and films in
+`sessions/assets/`).
 `sidecar/` must never contain edited Open WebUI source — that enforces invariant #1 structurally.

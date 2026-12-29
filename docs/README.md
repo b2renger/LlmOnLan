@@ -23,7 +23,7 @@
 |---|---|
 | [../CLAUDE.md](../CLAUDE.md) | The core every session loads: the prime directive, how the work is run, and the table of context modules |
 | [context/](context/) | **The context modules**: one file per area (the farm, the client, the Computer, the Open WebUI contract, discovery, privacy, design, releases, the repo's layout, the status), read when a task touches it. Split out of CLAUDE.md on 2026-11-12 |
-| [sessions/](sessions/README.md) | **The thread the owner and Claude share**: one dated summary per work session; a session reads the five last and writes one |
+| [sessions/](sessions/README.md) | **The thread the owner and Claude share**: one dated summary per work session (an HTML page since 2026-12-30, to open in a browser); a session reads the five last and writes one |
 | [DEVLOG.md](DEVLOG.md) | The dated build log: what changed, why, how it was tested, every release |
 | [HUMAN_TESTS.md](HUMAN_TESTS.md) | The few tests only the owner can run, at most five open (since 2026-12-04; the old list: [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md)) |
 | [plans/](plans/) | **Open plans only**, and [plans/README.md](plans/README.md): the next work, in order |

@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (00:53), at night; recorded 00:55.** *"One thing I would like the daily reports to be html they could
+  include images, videos and other type of assets , they should tell what as been done, what needs to be answered and what is
+  next. It better for readability and semantic retrieval of information on your side."* So: from n° 50 a session's report is
+  an HTML page (Done, To answer, Next, then the details), made from [template.html](template.html); what it holds and the
+  limits for pictures and films: [README.md](README.md). The Markdown reports stay as they are.
 - **2026-12-30, the chat (00:22), at night; recorded 00:26.** On the three films of LOL_MOTION_PLAN step 1: *"the films are pretty basic, can we go further and
   have subjects and styles , we need to have professional motion design films"*. So: **step 1 is not good enough yet, and goes on.** Read as: each film shows
   its real subject, in a named style that a word of the message chooses. The window, the shot list and the sound (steps 2 to 5) are not approved by this.
