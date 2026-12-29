@@ -1,6 +1,9 @@
 # HELPER_MODELS_PLAN: small models beside the big one, each with one job
 
-**Status: the test (steps 1 to 3) and both downloads approved by the owner, 2026-12-29 (20:22). Nothing is built.** The owner's words (19:46), on Neutrino-2 and
+**Status: the test (steps 1 to 3) and both downloads approved by the owner, 2026-12-29 (20:22).
+Measured the same evening ([RESULTS](../spike/RESULTS.md#helper-models-2026-12-29)): Qwen4 with thinking off is right 56, 60 and 35 times
+(of 60, 60, 40) in about 0.3 s; Laya 36 and 39; Superintelligence-1 4, 22 and 0. So no helper earns its place on these three
+jobs, and none is built. Neutrino-2 is downloaded and not run: its closed engine waits for the owner's yes.** The owner's words (19:46), on Neutrino-2 and
 Superintelligence-1: *"don't be so sure, superintelligence and neutrino could be specialized side models that could run as
 agents for specific tasks (for instance superintelligence could only run on computer or as a specialized agent in lol
 vibe)"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the models are read in

@@ -21,8 +21,9 @@ Two boxes, the same harness, the same flags:
   [30 people for the class](#30-people-for-the-class-rtx-pro-6000-the-live-farm-2026-11-14);
 - Qwen3.8 and Qwen3.6 drafting ahead with their MTP layer, and HyperQwen (2026-11-18/19):
   [Qwen3.8 drafting ahead](#qwen38-drafting-ahead-rtx-pro-6000-2026-11-18);
+- small models beside the big one, on three narrow jobs (2026-12-29): [Helper models](#helper-models-2026-12-29), the last section;
 - the slowness with ten and twenty, Qwen3.6 through windowless clients (2026-11-19):
-  [The slowness with ten and twenty](#the-slowness-with-ten-and-twenty-rtx-pro-6000-2026-11-19), the last section.
+  [The slowness with ten and twenty](#the-slowness-with-ten-and-twenty-rtx-pro-6000-2026-11-19).
 
 **Box:** `AN-A6000PRO`: one NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 96 GB (97,887 MiB), sm_120,
 ~1.8 TB/s, driver 596.36 (CUDA 13.2), Windows 11 + WSL2 Ubuntu 26.04 (16 vCPU and 94 GB RAM given to WSL).
@@ -3418,3 +3419,31 @@ Open WebUI's own (search in chats, notes, calendar, ask the person…), 5 the do
   the app. None says the job cannot be done.
 - The door makes no ordinary question slower. Open WebUI's own 32 tools are the weight: about 11,000 tokens in every
   chat, before a word is typed. It has a setting that keeps them out until needed (`ENABLE_TOOL_SEARCH`, off): not tried.
+
+## Helper models (2026-12-29)
+
+[HELPER_MODELS_PLAN](../plans/HELPER_MODELS_PLAN.md) steps 1 to 3: could a small model take one narrow job from the class's big
+one? 160 examples, half in French, one right answer each (`runs/helpers/examples.mjs`, with the script of each model).
+
+| | **Qwen4**, thinking off | **Laya** 0.3.20 (behind *Classify*) | **Superintelligence-1** |
+|---|---|---|---|
+| Ran on | spark-59f9, nobody else on it, one at a time | this PC's processor, 4 threads | the same processor, 4 threads |
+| 1. Which app fits this request, 60 | **56** (59 counting a second app that would do), 318 ms | 36 (39), 488 ms | 4 (7), 349 ms |
+| 2. Which way does this text go, 60 | **60**, 248 ms | 39, 122 ms | 22, 55 ms |
+| 3. A sentence into fields, 40 | **35**, 321 ms | cannot: it only chooses | 0 (11 wrote JSON at all), 1,198 ms |
+
+Times are medians. Superintelligence-1's figures for jobs 1 and 2 are its best way: the choice it finds likeliest. Asked to write the answer
+freely, it had none right.
+
+- **Qwen4 leaves a helper little to win.** The plan's rule was 95 right in 100 under half a second: job 2 passes, job 1 passes
+  counting the second app (59 of 60) and just misses without (56), job 3 misses (35 of 40).
+- **Laya is sure when it is wrong:** 0.8 sure or more on 3 of its 21 wrong answers in job 1, and on 9 of 21 in job 2. A threshold would not
+  catch them.
+- **Superintelligence-1 is near chance** on the first two jobs. It loads and runs properly (*12 + 7* → 19, only its tied output
+  layer reported as not loaded). It would have to be trained for a job to do it.
+- **Its five misses in job 3 can all be argued with**, and the labels were not touched after the run: two objects where the
+  sentence says no number and the example says 1, *mercredi* left in French, *studio* for *room*, no ink named for black.
+- **What this does not say:** no person has checked the examples; 60 of 60 cannot separate good models; what the job costs a class of 30
+  that is writing at the same time was not measured.
+- **Neutrino-2 was not run:** downloaded (4.8 GB), but its closed engine is a program to install, which the owner has not said yes to in so
+  many words.

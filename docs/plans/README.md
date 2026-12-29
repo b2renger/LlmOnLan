@@ -78,7 +78,8 @@ file stays the whole list.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 and 1, the door with PhotoCraft: **done the same evening**, not released yet.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) step 3, a page in front (steps 1 and 2 built the same evening, not released yet). **M**. Client.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films. **M**.
-   4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models. **S**. Scratch only.
+   4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
+      the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
 00000000. **On `main` since 2026-12-29, for the Farm app after farm-v0.0.71:** the five held patches of nights n° 47 to 49
    (`6284877a`: `lol init`'s hint, and tests for eighteen behaviours none guarded) and the gate's own connection for each

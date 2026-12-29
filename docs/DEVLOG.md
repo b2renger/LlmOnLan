@@ -9,6 +9,13 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (22:20-23:05), by day: **small models against Qwen4 on three narrow jobs: none earns its place** (HELPER_MODELS_PLAN steps 1 to 3)
+
+160 examples written, three models run ([RESULTS](spike/RESULTS.md#helper-models-2026-12-29)). Qwen4 with thinking off: 56 of 60, 60 of 60, 35 of 40, about 0.3 s an
+answer. Laya: 36 and 39 of 60, and often sure when wrong. Superintelligence-1: 4, 22 and 0. It ran from its own open code on this
+computer's processor, read first (no file, network or process call), started in isolated mode. Neutrino-2 was not run: its engine is a closed
+program to install.
+
 ## 2026-12-29 (22:22-22:38), by day: **published graphs, after a review: two ways to stop, and a dry run that holds** (COMPUTER_BACKEND_PLAN step 2)
 
 The advisor's review of the step below, and a walk through the real client with real clicks.

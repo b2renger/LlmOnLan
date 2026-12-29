@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-29, the chat (22:24, 22:37 and 22:38), by day; recorded 23:05.** For this run only: agents allowed (*"You can spaw agents
+  if needed"*), *"Do all the automated test you can do using the app through their actual interfaces"*; then *"continue until all
+  the tasks are down and write a clean sum up. After that you'll need to review all the docs and be sure it synch up nicely with the
+  code. Readmes, plans all that you can use agents with sonnet to do that"*, and *"You can work all the time you need"*.
 - **2026-12-29, the chat (20:22), by day; recorded 20:23.** The owner's answers to the five questions of 20:07 on
   [the seven plans](../plans/NEXT_CHAPTER_OVERVIEW.md): *"yes to all, except 3 I want a way to teach, or autolabel with a
   condidence , start with the apps and the computer"*. So:
