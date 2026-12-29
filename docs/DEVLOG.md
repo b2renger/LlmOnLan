@@ -40,8 +40,8 @@ a server's own tools to the farm's model and keeps the whole run. Scratch farm, 
   model's step 4.6 s in the middle and 31 s at the 95th percentile.
 - **Where is it?** Qwen4 gives boxes on a 0-1000 grid: three pictures, 0.2 to 0.6 s each; the one compared by hand was
   right to about 2 px in 1248.
-- **Not checked:** the suite's own server (`craft-ai-mcp`, 4 tools for every app), which waits for the owner's switch
-  in the launcher; any of it through Open WebUI; SoundCraft, DeckCraft, GridCraft.
+- **Not checked:** the suite's own server (`craft-ai-mcp`, 4 tools for every app), whose switch the launcher
+  0.21.3 hides behind its maker's own flag (`AI-MCP`, off; each app's own server does not need it); any of it through Open WebUI; SoundCraft, DeckCraft, GridCraft.
 
 ## 2026-12-29 (to 19:26), by day: **LOL Vibe's Generate follows its job after a restart** (COMFYQ_FOLLOW_PLAN, built)
 

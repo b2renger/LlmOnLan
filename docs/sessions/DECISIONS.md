@@ -11,6 +11,29 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-29, the chat (19:46), by day; recorded 19:56.** The owner's answers to the 19:30 opinions and questions.
+  They settle directions, **not code**: each plan still waits for its own yes.
+  - **Strata, as "LlmOnLan at home": recorded for later.** *"yes record that, it could replace ollama at some point"*.
+  - **autobahn's setup idea: kept.** *"yes keep this idea of scanning up and seeing what's best"* (scan the machine, pick
+    the model, download it). Not its engine.
+  - **Side models: a blind or small model may be a helper for one named task.** On Neutrino-2 and Superintelligence-1:
+    *"don't be so sure, superintelligence and neutrino could be specialized side models that could run as agents for
+    specific tasks (for instance superintelligence could only run on computer or as a specialized agent in lol vibe)"*.
+    This narrows the rule of 2026-12-18 and 12-21 (*a model that takes no pictures is not a candidate*): it holds for the
+    **class's main model**, no longer for a helper with a job of its own.
+  - **The chat knows its tools.** *"We should still think that the chat needs to be aware of all the available tools and
+    should be able to suggest those to the user when it is pertinent."* A requirement of the tools plan.
+  - **Tracking means an unknown object followed in 6 degrees of freedom**, as
+    [BundleSDF](https://github.com/NVlabs/BundleSDF) does, not printed markers. *"But again some online research about
+    sota computer vision ml and object recognition is mandatory here."*
+  - **LOL Motion: the skill and the test films first, then the window.** *"1, yes"*.
+  - **Identification: experiments only, and wider than faces.** *"2, yes just for experiments but not only faces objects,
+    poses"*. The question had recommended anonymous numbers, so it is read as: *person 1*, *object 2*, a pose, followed
+    from picture to picture, **with no name attached**. Recognising a named person is not covered by this yes.
+  - **Blender for students:** *"we assume they can run blender or they will borrow one of our machines"*.
+  - **The Craft launcher's *AI agents* page:** *"I don't see the option ai agents in settings."* It is hidden behind the
+    maker's own flag in 0.21.3; nothing for the owner to do, each app's own MCP server works without it.
+  - **Pi:** *"Yes you can download pi."* Done (1.12.0, in the scratch folder).
 - **2026-12-29, the chat (18:29), by day; recorded 18:31.** The owner is back (away since the 23rd): *"I close the farm and
   the client so you can do whatever testing you need. 1, go, 2, go, 3, you can do it right now, 4, yes after the
   hyperflare test, 5, yes except gitignore. Build the comfyQ plans."* The numbers are those of the 17:28 answer's list:
