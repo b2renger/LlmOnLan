@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **Defaults taken, 2026-12-29** (night n° 48's five questions; no answer in the chat by 02:00; the daily check of
+  12-28 at 13:03 asked none):
+  - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n46` and HUMAN_TESTS T16.
+  - (2) Farm app farm-v0.0.71: **no tag**; it waits, with the test build `0.0.70+n45` and T14 part F. The three held
+    patches (`2026-12-27-n47.lol-init-preinstall`, `2026-12-28-n48.farm-l10-test`, `2026-12-28-n48.farm-gate-500-test`)
+    wait for that tag.
+  - (3) HyperFlare's 32-person measure and the farm-stop reproduction: **neither runs**; no night was named with the
+    Farm app closed.
+  - (4) `--trust-remote-code` for Qwen4 on a trial vLLM: **the default of 2026-12-07 stands**; a trial waits for
+    #71879.
+  - (5) privacy.md on the LAN share and `.gitignore`: **privacy.md unchanged**; the gap stays in plans ▸ 4.
 - **Defaults taken, 2026-12-28** (night n° 47's five questions; no answer in the chat by 02:00; the daily check of
   12-27 at 13:03 asked none):
   - (1) Client v0.2.32: **no release**; `main` waits, with the test build `0.2.31+n46` and HUMAN_TESTS T16.
