@@ -558,6 +558,9 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
             method: req.method,
             path: req.url,
             headers: upHeaders,
+            // Its own connection: Node's agent keeps an idle one 5 s and LiteLLM's uvicorn closes one after 5 s, so a
+            // chat sent on a kept one could meet it closing and read as a farm that is down (2026-12-29, 1 of 32).
+            agent: false,
         }, (ur) => {
             if (naming && ur.statusCode === 200 && !ur.headers['content-encoding']) {
                 const chunks = [];

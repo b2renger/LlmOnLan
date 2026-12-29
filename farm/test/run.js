@@ -808,6 +808,35 @@ test('no request ends the farm: a handler that throws answers 500 and the server
     }
 });
 
+// 2026-12-29: one of 32 people at once got a 502, "The model server is not answering", from a server that was answering.
+// Node's agent keeps an idle connection 5 s, uvicorn (LiteLLM) closes one after 5 s: a chat sent on a kept connection as
+// the other end closes it is reset before any answer. This upstream loses that race every time.
+test('the seat gate never sends a chat on a connection LiteLLM may be closing: each request has its own', async () => {
+    const net = require('net');
+    const sockets = new Set(); let onKept = 0;
+    const upstream = net.createServer((s) => {
+        let served = 0; sockets.add(s);
+        s.on('error', () => {});
+        s.on('data', () => {
+            if (served++) { onKept++; s.destroy(); return; }
+            s.write('HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 2\r\n\r\n{}');
+        });
+    });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    const seats = seatsMod.createSeats({ capacity: () => 2, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900 });
+    try {
+        for (let k = 1; k <= 3; k++) {
+            const r = await fetch(`http://127.0.0.1:${gate.address().port}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(3000) });
+            assert.equal(r.status, 200, `chat ${k}: ${(await r.text()).slice(0, 120)}`);
+            await new Promise((ok) => setTimeout(ok, 20));
+        }
+        assert.equal(onKept, 0, 'no request on a connection already used');
+    } finally {
+        gate.close(); for (const s of sockets) s.destroy(); upstream.close();
+    }
+});
+
 test('no request ends the farm: the seat gate answers 500 when its own first step throws, and the next request is served (review 2026-12-21 H1)', async () => {
     // The test above throws from the seat counter, which the gate reaches after the body is read, where an inner path
     // answers. This throws from the password, which the gate reads first and at once: only its own catch answers that
