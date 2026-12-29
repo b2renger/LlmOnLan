@@ -84,7 +84,7 @@ Against [2026-12-28's table](TOOL_UPDATES_2026-12-28.md): nothing moved but llam
 |---|---|---|---|
 | Open WebUI | 0.14.3 | 0.14.3 (2026-12-18) | Current. |
 | The coding agent's Node (24) | 24.24.0 | 24.24.0 (2026-12-07, security) | Current. |
-| Electron (45) | 45.7.0 | 45.8.2 (2026-12-18) | As 12-25: a bump with its release check after v0.2.32. |
+| Electron (45) | 45.7.0 | 45.8.2 (2026-12-18) | **Read tonight in its release notes:** 45.8.0 moved its Node to 24.24.0, the security release of 12-07, and backports Chromium, V8, PDFium, Skia, ANGLE and Dawn fixes; 45.8.1 and 45.8.2 move Chromium on (156.0.8078.149 to .159). Our 45.7.0 runs Node 24.23.0, and that is the Node the Farm app runs the farm on: the farm is one Node security release behind. The bump, with its release check, is worth doing right after v0.2.32 and farm-v0.0.71. |
 | LiteLLM | 1.108.19 (LTS) | LTS 1.108.35 (2026-12-23); PyPI's newest 1.115.1 | As 12-25. |
 | python-build-standalone | 20261201 | 20261215 | As 12-25. |
 | Ollama | v0.40.21 | v0.40.26 (2026-12-24) | As 12-25. |
