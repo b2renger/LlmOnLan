@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (00:57), at night; recorded 00:58** (said in the ComfyQ session's chat; about LlmOnLan's client).
+  *"You should also restructure and reorder the settings pannel. And for now I only see photocraf, we need all the apps. At some
+  point we also should have a full documentation with examples and tutorial for all the features we have"*. Read as:
+  - (1) **Preferences: restructured and reordered.** Asked for, no layout given: the session that does it shows the new order
+    with screenshots in its report.
+  - (2) **All the creative apps behind the door, not only PhotoCraft:** [APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) **step 2 is
+    approved** (the rest of the ArtCraft suite; FilmCraft with its folder check). SketchUp, Rhino and physika (steps 4 to 6) are
+    wanted too, and still need what the plan asks of the owner: the extension installed in SketchUp, a computer with Rhino 8.19,
+    the add-on in Blender.
+  - (3) **A full documentation, with examples and tutorials, for every feature:** wanted *"at some point"*. A plan to write, in
+    the queue after (1) and (2).
 - **2026-12-30, the chat (00:53), at night; recorded 00:55.** *"One thing I would like the daily reports to be html they could
   include images, videos and other type of assets , they should tell what as been done, what needs to be answered and what is
   next. It better for readability and semantic retrieval of information on your side."* So: from n° 50 a session's report is
