@@ -115,8 +115,8 @@ content after it, as it was, and the `frag` script and the runner after the cont
 - `uv = (2.0 * fragCoord - iResolution.xy) / iResolution.y`: y up, the short side from -1 to 1. `iTime` is in seconds,
   `iMouse.xy` the pointer in pixels.
 - The art controls are constants at the top (`const float SPEED`, colours as `vec3`), so a person can tune them.
-- Light and mix colours in linear. For glows, suns and fire, end with `col = tonemapAgX(col * EXPOSURE);`, then
-  `fragColor = vec4(linearToSrgb(col), 1.0);` once.
+- Light and mix colours in linear. For glows, suns and fire, put `const float EXPOSURE = 1.0;` with the constants and end with
+  `col = tonemapAgX(col * EXPOSURE);`, then `fragColor = vec4(linearToSrgb(col), 1.0);` once.
 
 ## Hard rules (GLSL ES 3.00; each one breaks the page)
 

@@ -16,7 +16,8 @@ change, and how to place the result in a graph.
 
 ## What the box's sandbox has
 
-- **three.js r160**, already loaded as the global `THREE`; **p5.js** in global mode; **d3** 7.9; **matter.js**.
+- **What its kind needs, and no more:** in a `three` box, three.js r160 as the global `THREE`; in a `p5` box, p5.js in global
+  mode. **d3** 7.9 is there in any box whose code names `d3.`. There is no physics library: write the few lines it takes.
 - **No `import`, no import map, no `vendor/` folder, no network, no files.** A texture, a model, a font, a sound or
   JSON from the project cannot load: everything the scene needs is in its code.
 - **No three.js add-on:** no loaders, no `TextGeometry`, no `EffectComposer`, no other controls. `OrbitControls`

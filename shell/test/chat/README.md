@@ -81,10 +81,10 @@ integrator uses slot 0.
 ## 2. Commands
 
 ```bash
-# unit tests (Node >= 22) — the mock's own tests are "mock". Fifteen suites test the compiled main process
+# unit tests (Node >= 22) — the mock's own tests are "mock". Many suites test the compiled main process
 # (build/main): run `npm --prefix shell run build` first (farm-contract also needs `npm ci` in farm/)
-npm --prefix shell run test:chat             # THE gate: build, then chat-unit and chat-lint on Electron's own Node
-                                             # (test/on-electron.js, ELECTRON_NODE_TESTS_PLAN; judge by the exit code)
+npm --prefix shell run test:chat             # THE gate: build, then chat-unit on Electron's own Node (test/on-electron.js,
+                                             # ELECTRON_NODE_TESTS_PLAN) and chat-lint on this machine's node; judge by the exit code
 node shell/test/chat-unit.js                 # every shell/test/chat/unit/*.test.mjs
 node shell/test/chat-unit.js mock md         # only files whose name contains "mock" or "md"
 node shell/test/unit.js                      # the existing app.js tests, must stay green
@@ -98,7 +98,8 @@ node shell/test/chat-scope.js                # LOL Chat vNext's phase gate (§2.
 node shell/test/chat-harness/run.js --slot 1
 node shell/test/chat-harness/run.js --slot 1 --phase h0
 # against a REAL scratch farm already on slot 0's ports (proxy.port 4009, beacon.httpPort 41987, beacon off): only the
-# needsFarm:'real' scenarios (r1-real-farm.mjs, TEST_AUTOMATION_PLAN step 2); on a farm whose password is harness-pw
+# needsFarm:'real' scenarios (r1-real-farm.mjs, TEST_AUTOMATION_PLAN step 2; and r3-comfyq-real.mjs, which books one
+# real ComfyQ job when the farm hears a ComfyQ machine); on a farm whose password is harness-pw
 # (proxy.masterKey), only the needsFarm:'real-keyed' ones (r2-real-farm-keyed.mjs); no other run includes them
 node shell/test/chat-harness/run.js --real-farm
 
@@ -209,6 +210,8 @@ must never send one) · `markerDocument` · `markerWebSearch` · `markerBlenderS
 | `POST /tts/v1/audio/speech` | the farm's voice: 0.3 s of silence, or (with `state.ttsMsPerChar`) a 220 Hz tone as long as the text; `input`, `voice`, `speed` kept on the log entry |
 | `GET /tts/v1/audio/voices` | Kokoro's voice list shape: `{voices: [{id, name}]}` |
 | `POST /classify/classify` | the farm's Laya by its own contract (Bearer `mock-classify-key`): `{answers:[{choice, confidence, probabilities}], ms, model}` — the first option named in an item at 0.9, else the last option at 0.4; the question asked is kept on the log entry |
+| `GET`/`POST /lol/comfyq*` | the farm's ComfyQ relay (the list, guide, upload, book, cancel, job, output) with one stand-in machine; a job moves one step at each read of its state; `state.comfyq` null → 404 |
+| `POST /svg/trace` | the farm's picture-to-SVG service (Bearer `mock-svg-key`): NDJSON lines; 503 with `state.svgDown`, slowed by `state.svgSlowMs` |
 | `GET /ocr/health` | `{status:'ok', model:'mock-ocr', docling:false}` |
 | `PUT /ocr/process` | the farm's document extractor by its own contract (Bearer `mock-extract-key`, `X-Filename`, raw bytes): a JSON list of pages `{page_content, metadata:{page, source, engine}}`; the page count from `X-Mock-Pages`, `state.ocrPages`, a `pages-<N>.pdf` name, else the size |
 

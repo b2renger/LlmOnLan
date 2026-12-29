@@ -23,3 +23,6 @@ farm/test/fixtures/** -text
 
 # Vendored three.js r187, byte-identical to its npm tarball (sha256s pinned in shell/test/chat/unit/three-vendor.test.mjs).
 shell/assets/three-r187/** -text
+
+# Vendored Mediabunny 1.66.8, byte-identical to its npm tarball (sha256 pinned in shell/test/chat/unit/lol-motion.test.mjs).
+shell/assets/agent-page/lol-mediabunny.mjs -text
