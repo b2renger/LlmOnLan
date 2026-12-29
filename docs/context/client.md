@@ -92,7 +92,14 @@
   job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends
   with the exact `machine` and `model` to give `generate`; the Computer tool's `comfyq_models` says it is ComfyQ's whole
   catalog for prompts written by hand, not what is open (with both tools on, Qwen4 answered *what can ComfyQ make?* from
-  it and tried to book a model no machine had). **In Open WebUI, by its own *Image* switch** (OWUI_IMAGE_EDIT_PLAN,
+  it and tried to book a model no machine had). **Since COMFYQ_HANDOVER_PLAN (2026-12-29, not released yet)** those calls
+  go to ComfyQ's own MCP server on a machine of the network (`src/main/comfyqOwn.ts`), not through the farm, which only
+  lists the machines (its plugin off: the tool says so). The machine that answered last is kept (`comfyqMachine`), else
+  the first of the list that answers; its words and tools are asked again every minute. Every booking goes as *LlmOnLan*,
+  whatever the model writes, and ComfyQ's request to ask the person's name is taken out; a picture comes back as the
+  same Markdown line; a video or a 3D file is ComfyQ's own link. A failed booking is never sent twice. `comfyqTools.ts`
+  stays one release: `"comfyqThroughFarm": true` in `shell-settings.json` puts it back, and old chats' links
+  (`/comfyq/files/…`) need its file route for good. **In Open WebUI, by its own *Image* switch** (OWUI_IMAGE_EDIT_PLAN,
   approved 2026-12-23, `src/main/comfyqImages.ts`). It is how a picture attached in an Open WebUI chat reaches ComfyQ,
   which the tool cannot receive:
   - While the farm's ComfyQ plugin is switched on, Open WebUI's image engines point at the listener's

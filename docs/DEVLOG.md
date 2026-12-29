@@ -9,6 +9,23 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (19:05-19:22), by day: **Open WebUI's ComfyQ tool, answered by ComfyQ's own server** (COMFYQ_HANDOVER_PLAN steps 1 to 3)
+
+The owner's *"Build the comfyQ plans"* (18:29). `shell/src/main/comfyqOwn.ts`: the tool's entry stays on this computer's
+listener, and the client hands each call straight to a ComfyQ machine, not through the farm. The plan's *As built* says why it
+is not that machine's address in Open WebUI's setting (the name, the picture, the restart).
+- **Unit:** 4 tests, each of five guarantees undone in the built file makes one fail (the name not forced, the upload
+  offered, the operator's switch ignored, another server taken, the picture not kept). The client's suite: 2141 passed, 0
+  failed, 1 skipped; chat-lint 0.
+- **Real, Open WebUI 0.14.3, Qwen4 on Basalt v0.10.0, ComfyQ's AN-A6000** (`owui_comfyq_own_check.js`): read only, passed in
+  37 s (list, guide, one booking kept by the stand-in, the picture's line in the answer). Then **one real job**: FLUX.3
+  Klein, *a paper boat drifting on a still pond at dawn*, 75 s for the whole turn, the picture right and in the answer,
+  booked once as *LlmOnLan*, no name asked.
+- **Seen:** in its second turn the model wrote a card id that does not exist (Open WebUI does not send it the first turn's
+  tool answers again); ComfyQ answered *list the cards again*, and it did.
+- **Not checked:** Open WebUI 0.14.0 on this path; a video's link in an answer.
+- privacy.md, owui-contract.md and client.md changed with it.
+
 ## 2026-12-29 (18:30–), by day — **client v0.2.32: the release check, and why it failed twice with a person at this computer**
 
 **The owner's go of 18:29** for client v0.2.32 and farm-v0.0.71 (DECISIONS). Both apps packed from `main` (18:36, exit

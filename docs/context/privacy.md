@@ -85,7 +85,13 @@
   the start of the prompt to this network while the job runs. The result is kept in the person's data folder (with the
   LOL Vibe chat; from Open WebUI, a sound in Open WebUI's data, a video in `comfyq-results`, a picture in both: in
   `comfyq-results` too since 2026-12-23, the owner's *"fix the picture now"*, so the answer shows it through a link the
-  client's own listener serves on this computer only). **From Open WebUI's own *Image* switch** (the owner's yes,
+  client's own listener serves on this computer only). **Open WebUI's *ComfyQ* tool since
+  [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md)** (the owner's yes, 2026-12-29 18:29; not released yet): the
+  prompt, the job's choices and the name *LlmOnLan* go from this computer straight to a ComfyQ machine of this network,
+  no longer through the farm, which only says where the machines are; that machine may pass the job to another ComfyQ
+  machine that has the model. A picture is kept in the data folder and a sound in Open WebUI's data, as before; a video
+  or a 3D file stays on the ComfyQ machine, and the answer links to it (anyone on this network who has the link can open
+  it, until that machine's operator clears it). *Generate* and *Image* still go through the farm. **From Open WebUI's own *Image* switch** (the owner's yes,
   2026-12-23 14:21, [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), since v0.2.31): when you switch on
   *Image* in a chat and ask to change a picture you attached or one it made, that picture and your request go the same
   way: from Open WebUI to LlmOnLan on this computer, then through the farm, which keeps nothing, to the ComfyQ machine

@@ -130,6 +130,8 @@ export interface ShellSettings {
     lastFarmStt: { url: string; key: string; model: string } | null;
     lastFarmCtxPerSlot: number | null;
     lastFarmComfyq: boolean;          // the farm's ComfyQ plugin was on → Open WebUI's image engines (OWUI_IMAGE_EDIT_PLAN)
+    comfyqMachine: string | null;     // the ComfyQ machine that answered last, "10.10.17.47:3000" (comfyqOwn.ts)
+    comfyqThroughFarm?: boolean;      // by hand only: Open WebUI's ComfyQ tool through the farm's relay, as up to v0.2.32
     // Per-farm shared passwords (ComfyQ-style), keyed by farm id — entered once
     // in the farm list, verified against the endpoint before being stored.
     farmKeys: Record<string, string>;

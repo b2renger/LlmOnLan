@@ -42,6 +42,9 @@ export interface McpDeps {
         call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }>;
         instructions: string;
         fileFor: (rel: string, sig: string) => { file: string; mime: string } | null;
+        /** What /comfyq answers with now, asked at each message: ComfyQ's own server on a machine of the network
+         * (comfyqOwn.ts, COMFYQ_HANDOVER_PLAN). None: the tools above, through the farm. */
+        open?: () => Promise<{ tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }> }>;
     };
     /** Open WebUI's own image making and editing (comfyqImages.ts, OWUI_IMAGE_EDIT_PLAN): an OpenAI-style images API
      * under IMAGES_PATH, same bearer. `gone()` says Open WebUI dropped the request. */
@@ -193,8 +196,10 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             let msg: Rpc | Rpc[];
             try { msg = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return send(400, fail(null, -32700, 'not JSON')); }
             const batch = Array.isArray(msg) ? msg : [msg];
+            const own = comfyq && deps.comfyq!.open ? await deps.comfyq!.open() : null;
+            const cq = own ? { ...own, tools: () => own.tools } : deps.comfyq;
             const answers = (await Promise.all(batch.map((m) => (comfyq
-                ? handleRpc(m, { version: deps.version, tools: deps.comfyq!.tools, call: deps.comfyq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: deps.comfyq!.instructions })
+                ? handleRpc(m, { version: deps.version, tools: cq!.tools, call: cq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: cq!.instructions })
                 : handleRpc(m, deps))))).filter((a) => a !== null);
             if (!answers.length) return send(202, null);
             send(200, Array.isArray(msg) ? answers : answers[0]);

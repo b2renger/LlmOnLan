@@ -31,6 +31,7 @@ import { startMcpServer, pageCaller, TOOLS as MCP_TOOLS, MCP_PORT, MCP_PATH, COM
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
+import { makeComfyqOwn } from './comfyqOwn';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
@@ -1470,11 +1471,13 @@ app.whenReady().then(async () => {
             const h = f._host.includes(':') ? `[${f._host}]` : f._host;
             return { self: `http://${h}:${f.httpPort}`, key: farmKey(f) };
         };
-        const comfyq = makeComfyq({
-            farm: activeSelf,
-            resultsDir: () => path.join(resolveDataDir(), 'comfyq-results'),
-            secret: token, base: `http://127.0.0.1:${MCP_PORT}`,
-        });
+        const kept = { farm: activeSelf, resultsDir: () => path.join(resolveDataDir(), 'comfyq-results'), secret: token, base: `http://127.0.0.1:${MCP_PORT}` };
+        // Since COMFYQ_HANDOVER_PLAN (the owner, 2026-12-29) the tool's calls go to ComfyQ's own server on a machine of
+        // the network. "comfyqThroughFarm": true in shell-settings.json puts the farm's relay back, for one release.
+        const comfyq = {
+            ...makeComfyq(kept),
+            ...(loadSettings().comfyqThroughFarm ? {} : makeComfyqOwn({ ...kept, kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } })),
+        };
         const srv = await startMcpServer({
             token, version: app.getVersion(), ...withComfyq(withHome(home, () => MCP_TOOLS, caller.call)),
             webSearch: (query, count) => searchAndRead(query, count, { searxngUrl: currentSearxng }),

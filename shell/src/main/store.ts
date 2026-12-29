@@ -40,6 +40,7 @@ const DEFAULTS: ShellSettings = {
     legacyClientDataImported: false,  // the one-time copy of a v0.1.x profile into DATA_DIR/lol-client
     legacyClientDataStamp: null,      // that old copy's fingerprint at the import (a later change is warned about)
     mcpToken: null,                   // the Computer's MCP server bearer, made at the first launch that serves it
+    comfyqMachine: null,
     owuiPort: null,                   // Open WebUI's port, chosen at random at its first start (sidecar.ts owuiPortOf)
 };
 

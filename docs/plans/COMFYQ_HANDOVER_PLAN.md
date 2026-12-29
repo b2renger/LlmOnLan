@@ -1,6 +1,8 @@
 # ComfyQ in Open WebUI: from LlmOnLan's tool to ComfyQ's own MCP server
 
-**Status: proposed by night n° 45 (2026-12-24), waiting on the owner.** The owner's decision of 2026-12-23 12:04 (2):
+**Status: approved by the owner, 2026-12-29** (*"Build the comfyQ plans"*, bookings under the plan's default name,
+*LlmOnLan*). **Steps 1 to 3 built 2026-12-29, not released yet**; step 4 a release later. *As built*, below, says where the code
+departs from this plan. Proposed by night n° 45 (2026-12-24). The owner's decision of 2026-12-23 12:04 (2):
 *"When the owner's ComfyQ MCP runs on every ComfyQ machine, a plan hands LlmOnLan's ComfyQ tool over to it (Open WebUI
 to the machines directly, a privacy path to change then)."* Measured the same night: all four ComfyQ machines answer it
 ([COMFYQ_MCP_2026-12-24](../research/COMFYQ_MCP_2026-12-24.md)). Nothing is built before the owner's yes; this changes a
@@ -55,6 +57,28 @@ Vibe's *Generate* use the same relay; this plan does not move them.
 3. **privacy.md's line** in the same commit, as the owner words it. The help text in Preferences, client.md and
    owui-contract.md with it.
 4. **Removal of LlmOnLan's route** a release later. **S**.
+
+## As built (2026-12-29): the calls go straight to ComfyQ, the entry stays ours
+
+*What moves* 1 wrote the ComfyQ machine's address into Open WebUI's setting. The code keeps the entry on this computer's
+listener (`/comfyq`, same id, same bearer), and **the client hands each call straight to a ComfyQ machine**
+(`shell/src/main/comfyqOwn.ts`). The data path is the one approved: this computer to the ComfyQ machine, not through the
+farm. Three reasons, each found while building:
+
+- **The name.** ComfyQ's server tells the model to ask the person for their name. Words in the entry cannot hold a model
+  to *LlmOnLan*; something between the two can, and does.
+- **The picture.** Open WebUI draws a tool's picture only inside the collapsed call (the owner, 2026-12-23: *"fix the picture
+  now"*). The client keeps it and gives the model the line that shows it.
+- **No restart.** Open WebUI reads its tools at start, so another machine's address would restart it, 10 to 30 s.
+
+So the restart rule of step 2 is not needed: the machine that answered last is kept while it answers, else the first of
+the farm's list that does. A machine with a password does not answer without it, so it is passed over.
+
+**Checked:** 4 unit tests (`comfyq-own.test.mjs`); `docs/spike/runs/owui_comfyq_own_check.js` in Open WebUI 0.14.3 with Qwen4
+on Basalt v0.10.0 and ComfyQ's AN-A6000: read only, then one real job (FLUX.3 Klein, *a paper boat drifting on a still
+pond at dawn*; 75 s for the whole turn, the picture in the answer, booked once as *LlmOnLan*, no name asked). In that run
+the model first wrote a card id that does not exist, was told to list again, and did. **Not checked:** Open WebUI 0.14.0
+with this path, and a video's link in an answer.
 
 ## Questions for the owner
 
