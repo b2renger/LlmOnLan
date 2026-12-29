@@ -1,0 +1,48 @@
+# PI_TRIAL_PLAN: the Pi agent against LOL Vibe's, on our own tasks
+
+**Status: proposed, 2026-12-29.** Pi's download is approved and done (*"Yes you can download pi"*, 19:46); the comparison
+changes nothing in the product and waits for a free graphics card. Using Pi in LlmOnLan would be a second decision. Part of
+[the overview](NEXT_CHAPTER_OVERVIEW.md). Size **S** for the runner, one night for the runs.
+
+## What Pi is
+
+[Pi](https://github.com/earendil-works/pi) 1.12.0 is an open agent (MIT) that works with any model server, ours included. It is
+small, made to be driven by another program (`--mode rpc`), reads skills and tool servers, and takes extensions in
+TypeScript. LOL Vibe's agent today is DeepSeek's dsh, pinned and held by our project fence.
+
+**What it doesn't have: a permission system.** Its own page says it *"does not ask for approval before every tool call"*,
+and that the working folder *"does not prevent commands from accessing other paths"*. Our fence would have to be rebuilt as
+a Pi extension (one can refuse a tool call), and tested as hard as today's.
+
+## My opinion
+
+- **Don't change LOL Vibe's agent now.** With Qwen4 it passes 43 of 45 runs on our basic tasks, and its fence is tested.
+- **Try Pi first where we have no agent yet:** the conductor of [LOL Motion](LOL_MOTION_PLAN.md), and the Computer's
+  longer agents.
+- **But measure first**, because one question matters for LOL Vibe too: how much of the gap on hard tasks comes from the
+  agent, and how much from having no command line? On 20 December Qwen4 passed 14 of 18 lab tasks with LOL Vibe's
+  agent and 17 with Claude Code, and on the project tier 1 of 6 against 5. Claude Code could run its own tests; ours can't.
+
+## The comparison, fixed before any run
+
+- **Same model, same farm, same tasks, same checks:** Qwen4 on Basalt v0.10.0, alone on the card.
+- **Three sides:**
+  1. LOL Vibe's agent, as released;
+  2. Pi **without** a command line (`--tools read,write,edit,grep,find,ls` or their exact names), the fair match;
+  3. Pi **with** `node` only, to weigh the command line by itself.
+- **The hard tasks, not the easy ones:** the lab tier and the project tier (43 of 45 leaves no room to see a difference).
+- **45 runs a side**, sides alternated (1-2-3-3-2-1), because five tasks swing by several points from one set to the next.
+- **Pi kept offline** (`--offline`), with a settings folder of its own (`--agent-dir`), no saved sessions, no extensions.
+- **Read:** tasks passed, time, tokens, requests to the farm, and any file touched outside the task's folder.
+
+## Steps
+
+1. **The runner**, `docs/spike/ide/pi-run.js`, the twin of `cc-run.js`, tried on a stand-in model with no graphics card. *Done
+   when:* one task goes from prompt to check.
+2. **The runs**, one night with the card free. *Done when:* the table is in RESULTS, with what was not measured.
+3. **The decision, yours,** with one of three ends: Pi for Motion and the Computer; a command line for LOL Vibe's own agent
+   (a safety question, its own plan); or nothing.
+
+## Question
+
+1. **A night with the farm closed** for step 2? Default: the first night you name; until then only step 1.

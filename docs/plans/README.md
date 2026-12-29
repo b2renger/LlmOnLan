@@ -4,11 +4,10 @@
 of the plans now in [../archive/plans/](../archive/plans/) are here, one line each, so nothing open hides in the
 archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the review's fixes.*
 
-**What *unreleased* means below (checked in git, 2026-12-14):** an item marked *unreleased* and built before session
-n° 32 (2026-12-11) has shipped since. Everything committed by client v0.2.28's tag (2026-12-10 10:23) is in client
-v0.2.28 and Farm app farm-v0.0.63, whose farm code is the same: `git diff v0.2.28 farm-v0.0.63 -- farm/src farm/vllm
-farm-app/src` is empty. On `main` and not released: session n° 32's work and after, the skills `threejs`, `slides`,
-`computer-box` and `devices` ([status](../context/status.md)).
+**What *unreleased* means below (checked in git, 2026-12-29):** an item marked *unreleased* or *not released yet* and built
+before 2026-12-29 17:30 has shipped since, in client **v0.2.32** (2026-12-29) or Farm app **farm-v0.0.71** (the same day). On
+`main` and not released: for the client, ComfyQ's own server behind Open WebUI's tool (`3065ccf5`) and Generate
+following its job after a restart (`40c56651`); for the farm, item 00000000 below ([status](../context/status.md)).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
 box serves the class (20–30 people, 50 at most) with vLLM; the operator does everything from the app; nothing is
@@ -52,10 +51,12 @@ processed in a cloud; the code follows the ponytail ladder.
   letters of its name** (review 2026-12-21 L5): the farm says which catalog model a served name is; a review
   finding's fix, written 2026-12-21; **its patch on `main` since 2026-12-21 16:37** (both suites).
 - [COMFYQ_HANDOVER_PLAN.md](COMFYQ_HANDOVER_PLAN.md) — **ComfyQ in Open WebUI: from LlmOnLan's tool to ComfyQ's own MCP
-  server** (the owner's decision of 2026-12-23 12:04 (2); its condition measured 2026-12-24: all four machines answer).
-  Proposed; waits for the owner (a privacy line, and the name on ComfyQ's queue).
+  server** (the owner's decision of 2026-12-23 12:04 (2)). **Approved 2026-12-29 18:29, built the same day**
+  (`3065ccf5`); not released.
 - [COMFYQ_FOLLOW_PLAN.md](COMFYQ_FOLLOW_PLAN.md) — **LOL Vibe's Generate: a job still followed after the app restarts**
-  (review 2026-12-24 L4). Proposed; waits for the owner.
+  (review 2026-12-24 L4). **Approved 2026-12-29 18:29, built the same day** (`40c56651`); not released.
+- [NEXT_CHAPTER_OVERVIEW.md](NEXT_CHAPTER_OVERVIEW.md) — **the map of the seven plans of 2026-12-29** (apps as tools, the
+  Computer as a backend, vision and sound, LOL Motion, helper models, Pi, Gemini Live). Proposed; section 4.
 - [SIDECAR_ENV_PLAN.md](SIDECAR_ENV_PLAN.md) — **what of a person's environment Open WebUI starts with** (review
   2026-12-21 M3): step 1 built (seven measured names dropped); step 2, only the variables a program needs, by name,
   **approved by the owner, 2026-12-21** (it changes a line of Open WebUI's contract, in the same commit).
@@ -83,8 +84,8 @@ file stays the whole list.
    a review's findings: work approved in advance). Each has its proof in the review.
    - **M4, one computer can make the farm refuse every chat for five minutes:** **fixed on `main` 2026-12-24** (night
      n° 45: 256 MB per address, a body stalled 10 s dropped; its test on both Nodes). In the next Farm app release.
-   - The rest is the owner's (section 4): the farm's half of M1's lockout, and [COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md)
-     (L4's rest). Everything else of that review was fixed the same night.
+   - The rest is the owner's (section 4): the farm's half of M1's lockout. L4's rest is built
+     ([COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md), 2026-12-29). Everything else of that review was fixed the same night.
 000000. **[OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md): a picture attached in an Open WebUI chat, edited by ComfyQ**
    (the owner's ask of 2026-12-23 13:18; **approved 14:21** with its privacy.md line, generation through the same
    switch, on whenever the farm offers ComfyQ). Open WebUI's own *Image* switch and `generate_image` post the picture to
@@ -999,6 +1000,12 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 3. Later
 
+- **LlmOnLan at home** (the owner, 2026-12-29: *"yes record that, it could replace ollama at some point"*): one person, one
+  PC, with Strata (MIT) in place of a farm. To know first: Strata against Ollama on our own bench. A plan before any code.
+  [Research](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md).
+- **The first setup picks the model for this machine** (the owner, the same day, on autobahn: *"yes keep this idea of
+  scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel
+  already knows what fits (`farm/src/capacity/scenarios.js` `recommend`). A small plan before any code.
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - ~~the class rehearsal removes its folder after a clean run, its junctions to the sidecar unlinked first (review
@@ -1112,6 +1119,17 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 
 ## 4. Waiting on the owner
 
+- **The seven plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)), each *proposed*, in the order recommended.
+  No code before the owner's yes to each:
+  1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md): the ArtCraft suite, SketchUp, Rhino, physika, and a chat that suggests its tools.
+     Its step 0 is a measurement. A sentence for privacy.md.
+  2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md): a graph published as a tool, a page's backend, and boxes of one's own.
+  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): the skill and three test films first (the owner's order, 19:46), then the window.
+  4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
+     followed in space, as an experiment. A sentence for privacy.md.
+  5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): small models with one job each. Two downloads to approve.
+  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night with the farm closed.
+  7. [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md): breaks *Local only*; exact words to approve, or not.
 - **The Farm app's Ollama and Python downloads are unpacked with no checksum** (found 2026-12-25, night n° 46, beside
   the client's L8): `farm-app/src/main/runtimeManager.ts` `fetchAndExtract` downloads the pinned
   `ollama-windows-amd64.zip` (and the other platforms' archives) and python-build-standalone's archive from their
@@ -1121,12 +1139,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
     bump then writes the new sums; GitHub's API gives each asset's `digest` to read them from.
   - Not a review finding and no bug reproduced, so not approved work. **The owner's yes**, then **S**. Farm app, after
     farm-v0.0.71.
-- **[COMFYQ_HANDOVER_PLAN](COMFYQ_HANDOVER_PLAN.md): Open WebUI's ComfyQ tool handed over to ComfyQ's own MCP server**
-  (written 2026-12-24, night n° 45: ComfyQ's MCP answers on all four machines,
-  [COMFYQ_MCP_2026-12-24](../research/COMFYQ_MCP_2026-12-24.md)). Its two questions: the name on ComfyQ's queue
-  (*LlmOnLan* or the person's), and when. **S** a step. Client, privacy.md.
-- **[COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md): LOL Vibe's Generate keeps following a job after the app restarts**
-  (review 2026-12-24 L4's rest, written 2026-12-24): today the reply freezes on *Waiting* at a restart. **S**. Client.
 - **The farm's half of review 2026-12-24 M1's lockout:** `comfyq.js` `makeGenerate` `busy` counts a job until its
   state says it ended or an hour passed, so a client whose cancel the farm could not pass on (the ComfyQ machine timed
   out) is refused its next booking for that hour. Whether a refused cancel frees the address (the one-job rule bending

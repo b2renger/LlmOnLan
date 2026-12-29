@@ -1,0 +1,85 @@
+# COMPUTER_SENSES_PLAN: the Computer sees and hears, live
+
+**Status: proposed, 2026-12-29. Nothing is built; waits for the owner's yes.** The asks: *"object detections with bounding
+boxes, 6DOF spatial tracking, media pipe, pose tracking and identification … and also audio algorithms"* (18:29); tracking
+in the sense of BundleSDF, and identification *"just for experiments but not only faces objects, poses"* (19:46). Part of
+[the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Google's
+live model has [its own plan](GEMINI_LIVE_PLAN.md).
+
+## The rule that shapes everything: where does the picture go?
+
+- **On this computer** (points of a body, everyday objects, sound): the camera's pictures never leave it. They are analysed in
+  LlmOnLan's own window, and only numbers come out.
+- **On the farm** (one picture at a time, when you press): as *Describe a picture* does today.
+- **On a big graphics card, live** (tracking an unknown object): pictures would travel all the time. An experiment on one
+  machine first; anything more needs a new line in privacy.md and your yes.
+
+## What you would see
+
+**One new box, *Watch*.** You press ● Start; it opens the camera (or reads a video file) and does one job:
+
+| Job | With | Goes out |
+|---|---|---|
+| **Body, hands, face** | MediaPipe | points |
+| **Objects** | RF-DETR Nano | names of 80 everyday things, with boxes |
+| **Find…** (your words) | OWLv2, slower | boxes |
+| **The same one again** | position first, then likeness (DINOv2) | *person 1*, *object 2* |
+
+And a second box, ***Listen to sound***: loudness and tone, voice or no voice, the notes of a melody, the beats.
+
+They work as *Converse* does already: they send what they see to the ▶ Live Preview many times a second (so a p5 sketch
+can follow your hand), and at most a few values a second to the rest of the graph (so a lamp, a sentence, a DMX light can
+react).
+
+## Identification: how I read your answer
+
+*"yes just for experiments but not only faces objects, poses"*: I read it as **following without naming**. *Person 1* stays
+*person 1* while they are in the picture; an object is recognised when it comes back; a pose can be compared with a model
+pose. No one is recognised by name, and nothing about a person's looks is kept after Stop. **If you meant recognising
+known people, tell me:** that is another question, with the law in it.
+
+**Never:** reading emotions (forbidden in education by the European AI Act), watching a class.
+
+## Steps
+
+0. **Measure in our own window.** The four jobs, on this computer and **on an ordinary school laptop**: images a second, first
+   load, size to download. *From you:* a laptop for ten minutes. *Done when:* a table says which jobs reach 15 images a
+   second on the laptop. The others are cut or marked *needs a graphics card*.
+1. **"Where is it?"** A preset of the Instruction box: a picture and a few words in, boxes out, drawn on the picture. It uses
+   the farm's Qwen4, which does it already (0.2 to 0.6 s). No new model, no new privacy line. *You see:* the cups found on
+   a photo. *Done when:* twenty of your photos are checked by eye.
+2. **Watch: body and hands.** *You see:* a p5 sketch that follows your hand. *Done when:* it holds the laptop's speed for ten
+   minutes, Stop turns the camera's light off, and a test shows no picture leaves.
+3. **Watch: objects**, and *the same one again*. *Done when:* a cup taken away and brought back keeps its number, eight times
+   out of ten.
+4. **Listen to sound:** loudness, voice, beats, notes. *Done when:* a light follows the beat of a music.
+5. **Three ready graphs and a lesson each:** the pose game, a counter of objects on a table, a drawing led by the voice.
+6. **The big experiment: follow an unknown object in space.** On the PRO 6000 only, nothing shipped.
+   - (a) [Metric6D](https://github.com/gaoxiang12/Metric6D) with a webcam and one of its own objects: does it work here, at what
+     speed?
+   - (b) Our chain: one photo → a 3D model by ComfyQ → the object followed. You measure one side of it with a ruler,
+     because a photo doesn't give the size.
+   - (c) BundleSDF itself, only if you have a depth camera.
+   - *From you:* a yes for the downloads (Metric6D 1.4 GB, and SAM 3 perhaps), a webcam on the PRO 6000, an object you would
+     like to track. *Done when:* a film of the object with its axes drawn on it, and a table: speed, losses, what broke.
+
+**Why (6) is an experiment and not a feature:** Metric6D is eight days old, and a part of it (nvdiffrast), like BundleSDF, is
+licensed for research and evaluation only. We can learn with it. We can't hand it out.
+
+## Choices
+
+- **Where the models come from:** shipped in the installer, or **downloaded at the first use of the box (recommended)**, from
+  our own release, with a checked sum. Most people will never open the box.
+- **What if a laptop is too slow?** Fewer images a second, said on the box. Not the farm.
+
+## Privacy: the sentence to add (steps 2 to 4)
+
+> A *Watch* box opens the camera, and a *Listen to sound* box the microphone, only after a person presses Start on it. The
+> pictures and the sound are analysed on this computer and are neither sent nor kept; only what is found (points, boxes,
+> numbers) goes into the graph.
+
+## Questions
+
+1. **Steps 0 to 2 first?** Recommended: yes.
+2. **Is my reading of *identification* right** (numbers, no names)?
+3. **Do you have a depth camera** (RealSense, Kinect, an iPhone Pro)? Default: no, and (c) is dropped.

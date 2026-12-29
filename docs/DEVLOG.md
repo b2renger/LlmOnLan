@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-29 (to 20:03), by day: **seven plans for the owner's next directions** (docs only, no code)
+
+The owner's message of 18:29 and answers of 19:46, turned into [an overview](plans/NEXT_CHAPTER_OVERVIEW.md) and seven
+*proposed* plans, with four research notes and the list of a weekly watch ([WATCH](research/WATCH.md)).
+
+- **Read in the code, new:** Open WebUI 0.14.3 asks each selected MCP server for its instructions at **every message** and
+  adds them to the system prompt (`utils/middleware.py:3138`): a chat can know the computer's apps with no new call
+  into Open WebUI. The list must stay the same between messages, or the engine reads the conversation again.
+- **Counted:** the tool lists of seven Craft apps are 170,000 characters together (PhotoCraft 23,680, FigCraft 48,227): the
+  reason for one door in front of all apps. ArtCraft's own suite server, Unreal's and AniCraft's have that shape already.
+- **Metric6D has two speeds:** 8.6 s to find an object in the BOP contest, 45 images a second to follow it (its page).
+- **Corrected:** an earlier note of the day doubted nanolize's film harness: its page does have one (*Apollo 11*: $14,660).
+- **Google's terms read again:** in Europe, only the paid service for an app one hands out; 18 years or older.
+- **Not done:** anything on the graphics card (lent to another session's work until 00:55); Pi not started; nothing
+  downloaded besides it.
+
 ## 2026-12-29 (19:15-19:45), by day: **the Craft apps driven by Qwen4, and the two releases closed**
 
 **Releases.** Client v0.2.32 (CI 52578342370, green; 36 assets; the ten `.sha256` files *same* as GitHub's digests; the four

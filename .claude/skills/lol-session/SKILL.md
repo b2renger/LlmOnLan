@@ -79,7 +79,9 @@ The objective is one of these kinds of work; stay on it until its *Done when* ho
     NVIDIA's Nemotron-Labs Cascade 3 for two days (2026-12-20).
   - **A model that takes no pictures is not a candidate** (owner, 2026-12-18, and 2026-12-21 on Cascade 3: *"for me
     it has no vision module"*): before a model is written up, read its repository's `config.json` and file list for
-    a vision part, not only its card. A blind one gets one line (it exists, it is blind) and no queue item.
+    a vision part, not only its card. A blind one gets one line (it exists, it is blind) and no queue item. **This is the
+    class's main model** (owner, 2026-12-29): a blind or small model may be a helper for one named task; say which
+    task it would do, and it goes to HELPER_MODELS_PLAN's test, not to the queue.
   - **NVIDIA's Nemotron 4** (owner, 2026-12-21: *"nvidia will release nemotron4 soon I think"*; announced
     2026-12-01, Super first in early 2027, then Ultra and Lightning): its first weights, their sizes, and whether they
     take pictures. `nvidia/Nemotron-4-340B-*` on the Hub are the 2024 family: judge by the creation date.

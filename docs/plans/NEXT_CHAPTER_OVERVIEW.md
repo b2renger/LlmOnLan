@@ -1,0 +1,62 @@
+# The next chapter: one set of tools, four windows
+
+**Status: proposed, 2026-12-29.** Seven plans came out of your message of 18:29 and your answers of 19:46. This page is the
+map. **No code before your yes, plan by plan.** To follow along: each plan is cut into steps; each step says what you will
+see, what I need from you, and when it is *done*. You can stop after any step.
+
+## The idea
+
+You asked for tools in more apps, a Computer that serves as a backend, live vision, films from code, and agents
+everywhere. They hold together if we keep **one common set of tools, and give each window one job**:
+
+| Window | Its job |
+|---|---|
+| **Open WebUI** | talk, and be offered the right tool |
+| **LOL Vibe** | write software: pages, XR, microcontrollers, and boxes for the Computer |
+| **The Computer** | do the same thing again and again: sense, decide, act |
+| **LOL Motion** (new, later) | assemble in time: a film as a list of shots |
+
+**Good news first:** the Computer already has a tool server that Open WebUI reaches, since September. What is missing is a
+way to use a whole graph as one tool, or behind a page.
+
+## The plans
+
+| | Plan | The first thing you would see | Size | From you |
+|---|---|---|---|---|
+| 1 | [**Apps as tools**](APPS_DOOR_PLAN.md): ArtCraft, SketchUp, Rhino, physika, and a chat that suggests them | a book cover made by PhotoCraft, from a chat | M, then S an app | the extension in SketchUp; a computer with Rhino |
+| 2 | [**The Computer as a backend**](COMPUTER_BACKEND_PLAN.md) | your own page with a photo button, a graph behind it | S or M a step | nothing for steps 1 to 3 |
+| 3 | [**The Computer sees and hears**](COMPUTER_SENSES_PLAN.md) | the cups found on a photo; a sketch that follows your hand | S or M a step | a school laptop for ten minutes; a webcam |
+| 4 | [**LOL Motion**](LOL_MOTION_PLAN.md) | three short test films | M for the skill, then L | a real brief, your eye on the films |
+| 5 | [**Helper models**](HELPER_MODELS_PLAN.md): Neutrino-2, Superintelligence-1 | a table: who picks the right tool, how fast | S | a yes to two downloads |
+| 6 | [**Pi**](PI_TRIAL_PLAN.md) | a table: Pi against LOL Vibe's agent | S and one night | a night with the farm closed |
+| 7 | [**Gemini Live**](GEMINI_LIVE_PLAN.md) | nothing, unless you say yes to its wording | M | the decision |
+
+**For later, recorded:** *LlmOnLan at home* with [Strata](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md), and a first setup
+that scans the machine and picks its model.
+
+## The order I recommend
+
+1. **Apps as tools, steps 0 and 1.** It has the most use for a class now, and films and graphs both need it.
+2. **The Computer, steps 1 to 3.** One graph becomes a tool, then a page's backend. That is your vision in its smallest
+   whole form.
+3. **The Motion skill and its three films.** They tell us whether the window is worth it.
+4. **Vision, steps 0 to 2.** Measured on a school laptop first.
+5. **Helper models and Pi** fit into the nights when the graphics card is free.
+6. **Gemini Live** only if you want it.
+
+Why not vision first? Its research is done, but its speed on your students' laptops is unknown, and that decides what we
+can build.
+
+## Where I would push back
+
+- **One door for all apps is a bet.** It should save a lot of room in each conversation, but costs a step or two. We
+  measure before building. If it loses, we do as for Unreal.
+- **Tracking an unknown object is an experiment.** The best projects are for research only, or eight days old.
+- **Gemini Live breaks *Local only*,** and Google asks that its users be 18. I recommend a better *Converse* instead.
+- **Pi won't replace LOL Vibe's agent soon.** It has no permission system; ours is built and tested.
+- **Everything at once would finish nothing.** Two plans open at a time, no more.
+
+## The weekly watch
+
+Every week a check reads what is new in vision, sound, films from code and small models, and says what would change a plan:
+[the list](../research/WATCH.md).
