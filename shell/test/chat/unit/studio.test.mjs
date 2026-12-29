@@ -387,7 +387,8 @@ export default (test) => {
   test('studio: a page runs a graph of the Computer (COMPUTER_BACKEND_PLAN step 3) — its own origin only, line by line, one at a time, a hang-up told, and never on the LAN share', async () => {
     const { pageGraphs, PAGE_GRAPHS_PATH } = require(path.join(BUILD, 'pageGraphs.js'));
     /** @type {any[]} */ const sent = [];
-    const pages = pageGraphs((m) => sent.push(m), 400);
+    let shut = false;
+    const pages = pageGraphs((m) => { if (shut) throw new Error('no window'); sent.push(m); }, 400, 900);
     const r = rig({ pageLibs: path.join(HERE, '..', '..', '..', 'assets', 'agent-page'), pageAsks: pages.handle, lan: { host: '127.0.0.1', addresses: () => ['127.0.0.1'] } });
     const until = async (/** @type {number} */ n) => { for (let i = 0; i < 100 && sent.length < n; i++) await new Promise((ok) => setTimeout(ok, 20)); return sent[n - 1]; };
     try {
@@ -431,13 +432,21 @@ export default (test) => {
       assert.deepEqual(await until(3), { id: long.id, gone: true });
       // Nobody answers: said, instead of a page that waits for ever.
       assert.deepEqual(await lines(await post({ graph: 'silent' })), [{ error: 'The Computer is not answering: is LlmOnLan open?' }]);
-      assert.equal(sent.length, 4, 'and an answered or silent run is not hung up afterwards');
+      // The Computer was only slow: it is told, so it neither asks the person nor runs for a page that got an error.
+      assert.deepEqual(sent.slice(4), [{ id: sent[3].id, gone: true }]);
+      // The longest a run may last, with the window closed meanwhile: the page still gets its sentence.
+      const last = post({ graph: 'endless' });
+      pages.said((await until(6)).id, { step: { text: 'on and on' } });
+      shut = true;
+      assert.deepEqual(await lines(await last), [{ step: { text: 'on and on' } }, { error: 'It took too long, so it was stopped.' }]);
+      shut = false;
+      assert.equal(sent.length, 6, 'and an answered run is not hung up afterwards');
 
       const share = await r.studio.share(PID, true);
       const at = share.urls[0].slice(0, -1);
       assert.equal((await post({ graph: 'x' }, { origin: at }, { at })).status, 405, 'never on the LAN share');
       assert.equal((await fetch(`${at}/lol-computer.mjs`)).status, 404);
-      assert.equal(sent.length, 4);
+      assert.equal(sent.length, 6);
     } finally { await r.studio.dispose(); }
   });
 

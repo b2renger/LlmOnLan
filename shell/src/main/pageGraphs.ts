@@ -19,7 +19,7 @@ const MAX_MS = 40 * 60 * 1000;
 type Line = { step?: unknown; out?: unknown; error?: unknown };
 
 /** `send` carries {id, project, graph, inputs, camera} to the Computer, then {id, gone: true} when the page hangs up. */
-export function pageGraphs(send: (msg: object) => void, silentMs = SILENT_MS) {
+export function pageGraphs(send: (msg: object) => void, silentMs = SILENT_MS, maxMs = MAX_MS) {
     const open = new Map<string, (line: Line) => void>();
     const busy = new Set<string>();   // one at a time for a project: a page in a loop would hold the person's place
 
@@ -44,9 +44,10 @@ export function pageGraphs(send: (msg: object) => void, silentMs = SILENT_MS) {
             if (busy.has(project)) { write({ error: 'This page is already waiting for the Computer: one thing at a time.' }); res.end(); return; }
             const id = crypto.randomUUID();
             const end = () => { clearTimeout(silent); clearTimeout(cap); open.delete(id); busy.delete(project); };
-            const fail = (error: string) => { end(); write({ error }); res.end(); };
+            const gone = () => { end(); try { send({ id, gone: true }); } catch { /* the window is closed */ } };
+            const fail = (error: string) => { gone(); write({ error }); res.end(); };
             const silent = setTimeout(() => fail('The Computer is not answering: is LlmOnLan open?'), silentMs);
-            const cap = setTimeout(() => { send({ id, gone: true }); fail('It took too long, so it was stopped.'); }, MAX_MS);
+            const cap = setTimeout(() => fail('It took too long, so it was stopped.'), maxMs);
             busy.add(project);
             open.set(id, (line) => {
                 clearTimeout(silent);
@@ -55,7 +56,7 @@ export function pageGraphs(send: (msg: object) => void, silentMs = SILENT_MS) {
                 write(line.out !== undefined ? { out: line.out } : { error: String(line.error || 'It did not work.') });
                 res.end();
             });
-            res.on('close', () => { if (open.has(id)) { end(); try { send({ id, gone: true }); } catch { /* the window is closed */ } } });
+            res.on('close', () => { if (open.has(id)) gone(); });
             try { send({ id, project, camera: b.camera === true, graph: String(b.graph || '').slice(0, 120), inputs }); } catch { fail('LlmOnLan\'s window is closed.'); }
         });
     }
