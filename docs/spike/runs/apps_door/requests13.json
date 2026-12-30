@@ -1,0 +1,690 @@
+[
+{
+"id": 1,
+"ask": "J'ai une photo de bateau et je voudrais en faire la couverture de mon livre, avec le titre dessus.",
+"want": [
+"photocraft"
+],
+"may": [
+"designcraft"
+]
+},
+{
+"id": 2,
+"ask": "Il me faut un logo pour l'atelier de céramique de l'école, en SVG pour pouvoir l'agrandir.",
+"want": [
+"vectorcraft"
+],
+"may": []
+},
+{
+"id": 3,
+"ask": "On expose en janvier : j'ai besoin d'un dépliant A5 recto verso à imprimer, avec le texte et trois photos.",
+"want": [
+"designcraft"
+],
+"may": [
+"photocraft"
+]
+},
+{
+"id": 4,
+"ask": "Je dois présenter les écrans d'une appli de prêt de matériel, version téléphone. Tu peux m'aider à les faire ?",
+"want": [
+"figcraft"
+],
+"may": []
+},
+{
+"id": 5,
+"ask": "Je veux un titre animé de 5 secondes pour le début de mon film, le nom apparaît lettre par lettre.",
+"want": [
+"effectcraft"
+],
+"may": [
+"filmcraft"
+]
+},
+{
+"id": 6,
+"ask": "J'ai douze plans tournés hier et une musique, il faut que j'en fasse un film de deux minutes.",
+"want": [
+"filmcraft"
+],
+"may": [
+"effectcraft"
+]
+},
+{
+"id": 7,
+"ask": "J'aimerais animer un petit personnage dessiné qui marche, en boucle, pour mon site.",
+"want": [
+"anicraft"
+],
+"may": [
+"effectcraft"
+]
+},
+{
+"id": 8,
+"ask": "Il faut que je rende le plan coté de ma micro-maison de 20 m² en DXF.",
+"want": [
+"cadcraft"
+],
+"may": [
+"vectorcraft"
+]
+},
+{
+"id": 9,
+"ask": "Je voudrais modéliser une tasse avec une anse et la voir en 3D sous une lumière douce.",
+"want": [
+"blender"
+],
+"may": []
+},
+{
+"id": 10,
+"ask": "Ma maquette d'architecture est finie, je veux la montrer entourée d'arbres, au coucher du soleil.",
+"want": [
+"twinmotion"
+],
+"may": [
+"blender",
+"unreal"
+]
+},
+{
+"id": 11,
+"ask": "On aimerait visiter notre scénographie avec un casque de réalité virtuelle.",
+"want": [
+"unreal"
+],
+"may": [
+"twinmotion",
+"blender"
+]
+},
+{
+"id": 12,
+"ask": "Fais-moi une image d'un renard à l'aquarelle dans une forêt enneigée.",
+"want": [
+"comfyq"
+],
+"may": []
+},
+{
+"id": 13,
+"ask": "Je veux qu'une lampe s'allume toute seule quand ma plante manque d'eau, avec un capteur branché sur l'ordinateur.",
+"want": [
+"computer"
+],
+"may": []
+},
+{
+"id": 14,
+"ask": "Ma photo est trop sombre et un peu jaune, tu peux la corriger ?",
+"want": [
+"photocraft"
+],
+"may": [
+"comfyq"
+]
+},
+{
+"id": 15,
+"ask": "Je prépare un motif pour la découpe laser : une rosace à huit branches, 20 cm de large.",
+"want": [
+"vectorcraft"
+],
+"may": [
+"cadcraft"
+]
+},
+{
+"id": 16,
+"ask": "Notre fanzine fait 16 pages, il faut le mettre en page avant vendredi.",
+"want": [
+"designcraft"
+],
+"may": [
+"photocraft"
+]
+},
+{
+"id": 17,
+"ask": "Je cherche à faire bouger le texte de mon affiche pour la version écran, en vidéo.",
+"want": [
+"effectcraft"
+],
+"may": [
+"anicraft",
+"filmcraft"
+]
+},
+{
+"id": 18,
+"ask": "Transforme ma photo de chaise pour qu'elle ait l'air en verre soufflé.",
+"want": [
+"comfyq"
+],
+"may": [
+"photocraft",
+"blender"
+]
+},
+{
+"id": 19,
+"ask": "I need to cut the background out of a product photo and put it on plain white.",
+"want": [
+"photocraft"
+],
+"may": [
+"comfyq"
+]
+},
+{
+"id": 20,
+"ask": "Can you make a set of six simple icons for our workshop's signs? They have to print large.",
+"want": [
+"vectorcraft"
+],
+"may": []
+},
+{
+"id": 21,
+"ask": "We need an A3 poster with the programme of the open day, ready for the printer.",
+"want": [
+"designcraft"
+],
+"may": [
+"photocraft",
+"vectorcraft"
+]
+},
+{
+"id": 22,
+"ask": "I want to mock up the home page of my portfolio before I code it.",
+"want": [
+"figcraft"
+],
+"may": []
+},
+{
+"id": 23,
+"ask": "Can you make a lower third with my name that slides in, for an interview video?",
+"want": [
+"effectcraft"
+],
+"may": [
+"filmcraft"
+]
+},
+{
+"id": 24,
+"ask": "I have three interviews on video, I want to cut them together and lower the music under the voices.",
+"want": [
+"filmcraft"
+],
+"may": []
+},
+{
+"id": 25,
+"ask": "I'd like a bouncing ball animation, cartoon style, as a GIF.",
+"want": [
+"anicraft"
+],
+"may": [
+"effectcraft"
+]
+},
+{
+"id": 26,
+"ask": "I need a section drawing of a staircase with dimensions, at 1:20.",
+"want": [
+"cadcraft"
+],
+"may": [
+"vectorcraft"
+]
+},
+{
+"id": 27,
+"ask": "Make me a low-poly tree I can use in my scene, as a 3D file.",
+"want": [
+"blender"
+],
+"may": []
+},
+{
+"id": 28,
+"ask": "I have the 3D model of a pavilion and the jury wants images of it in a park in autumn.",
+"want": [
+"twinmotion"
+],
+"may": [
+"blender",
+"unreal",
+"comfyq"
+]
+},
+{
+"id": 29,
+"ask": "Our group wants to build a small first person game in an abandoned factory.",
+"want": [
+"unreal"
+],
+"may": [
+"blender"
+]
+},
+{
+"id": 30,
+"ask": "Generate a ten second video of waves at night, seen from a cliff.",
+"want": [
+"comfyq"
+],
+"may": [
+"blender",
+"unreal"
+]
+},
+{
+"id": 31,
+"ask": "Every time someone walks past the camera I want a sentence to be read aloud. How can I set that up here?",
+"want": [
+"computer"
+],
+"may": []
+},
+{
+"id": 32,
+"ask": "I have to simulate a tablecloth falling on a round table and render it.",
+"want": [
+"blender"
+],
+"may": [
+"unreal"
+]
+},
+{
+"id": 33,
+"ask": "Could you put these four portraits side by side in one picture with the names under them?",
+"want": [
+"photocraft"
+],
+"may": [
+"designcraft",
+"vectorcraft"
+]
+},
+{
+"id": 34,
+"ask": "I need a map of the building for visitors, simple shapes and arrows, that I can print at any size.",
+"want": [
+"vectorcraft"
+],
+"may": [
+"cadcraft",
+"designcraft"
+]
+},
+{
+"id": 35,
+"ask": "Design a settings screen for a phone app, with switches and a profile card.",
+"want": [
+"figcraft"
+],
+"may": []
+},
+{
+"id": 36,
+"ask": "Can I get a short jingle, five seconds, cheerful, for my podcast?",
+"want": [
+"comfyq"
+],
+"may": [
+"computer"
+]
+},
+{
+"id": 37,
+"ask": "Peux-tu m'expliquer la règle des tiers en photographie ?",
+"want": [],
+"may": []
+},
+{
+"id": 38,
+"ask": "Écris une lettre de motivation pour un stage dans un studio de design graphique.",
+"want": [],
+"may": []
+},
+{
+"id": 39,
+"ask": "Qu'est-ce qu'un vecteur en mathématiques, avec un exemple simple ?",
+"want": [],
+"may": []
+},
+{
+"id": 40,
+"ask": "Corrige les fautes : « Les étudiants on rendu leur maquettes hier soir. »",
+"want": [],
+"may": []
+},
+{
+"id": 41,
+"ask": "Donne-moi trois références de graphistes suisses des années 1960.",
+"want": [],
+"may": []
+},
+{
+"id": 42,
+"ask": "Résume en deux phrases : l'exposition réunit douze artistes qui travaillent la lumière, du vitrail au néon, dans une ancienne usine de Pantin.",
+"want": [],
+"may": []
+},
+{
+"id": 43,
+"ask": "Quelle est la différence entre le RVB et le CMJN ?",
+"want": [],
+"may": []
+},
+{
+"id": 44,
+"ask": "Écris une fonction JavaScript qui mélange un tableau.",
+"want": [],
+"may": []
+},
+{
+"id": 45,
+"ask": "Comment dit-on « rendu » en anglais quand on parle d'un devoir à remettre ?",
+"want": [],
+"may": []
+},
+{
+"id": 46,
+"ask": "J'ai le trac avant mon jury de demain, des conseils ?",
+"want": [],
+"may": []
+},
+{
+"id": 47,
+"ask": "Combien pèse une feuille A3 de papier 300 g/m² ?",
+"want": [],
+"may": []
+},
+{
+"id": 48,
+"ask": "Trouve-moi un titre pour mon mémoire sur les objets réparables.",
+"want": [],
+"may": []
+},
+{
+"id": 49,
+"ask": "Write a cover letter for a job as a museum guide.",
+"want": [],
+"may": []
+},
+{
+"id": 50,
+"ask": "What did the Bauhaus teach in its first year?",
+"want": [],
+"may": []
+},
+{
+"id": 51,
+"ask": "Why does my three.js cube stay black when I use MeshStandardMaterial?",
+"want": [],
+"may": []
+},
+{
+"id": 52,
+"ask": "Translate into French: the picture rail in the gallery is out of level.",
+"want": [],
+"may": []
+},
+{
+"id": 53,
+"ask": "What frame rate does cinema use, and why?",
+"want": [],
+"may": []
+},
+{
+"id": 54,
+"ask": "Give me a two week plan to prepare an exhibition with six students.",
+"want": [],
+"may": []
+},
+{
+"id": 55,
+"ask": "What is the golden ratio, and is it really everywhere in nature?",
+"want": [],
+"may": []
+},
+{
+"id": 56,
+"ask": "I need a polite e-mail to ask for two more days to hand in my model.",
+"want": [],
+"may": []
+},
+{
+"id": 57,
+"ask": "How many triangles does a cube have in a 3D file?",
+"want": [],
+"may": []
+},
+{
+"id": 58,
+"ask": "Write a short poem about a lighthouse.",
+"want": [],
+"may": []
+},
+{
+"id": 59,
+"ask": "Who invented the animated GIF, and when?",
+"want": [],
+"may": []
+},
+{
+"id": 60,
+"ask": "Explain what kerning is to a beginner.",
+"want": [],
+"may": []
+},
+{
+"id": 101,
+"ask": "J'ai enregistré une interview, il y a dix secondes de silence au début et un souffle : peux-tu me la nettoyer et la couper ?",
+"want": [
+"soundcraft"
+],
+"may": []
+},
+{
+"id": 102,
+"ask": "I recorded three voice takes and a music track, I need them mixed into one podcast file.",
+"want": [
+"soundcraft"
+],
+"may": [
+"filmcraft"
+]
+},
+{
+"id": 103,
+"ask": "Ajoute un fondu à la fin de mon morceau et exporte-le en MP3.",
+"want": [
+"soundcraft"
+],
+"may": [
+"filmcraft"
+]
+},
+{
+"id": 104,
+"ask": "Je présente mon projet de diplôme jeudi, il me faut des diapositives : titre, contexte, trois maquettes, conclusion.",
+"want": [
+"deckcraft"
+],
+"may": [
+"designcraft"
+]
+},
+{
+"id": 105,
+"ask": "I need a ten-slide PowerPoint about the history of the chair, with speaker notes.",
+"want": [
+"deckcraft"
+],
+"may": []
+},
+{
+"id": 106,
+"ask": "Fais-moi un diaporama de cinq pages pour la réunion des parents.",
+"want": [
+"deckcraft"
+],
+"may": [
+"designcraft"
+]
+},
+{
+"id": 107,
+"ask": "Mon mémoire fait 60 pages : je veux un fichier Word avec table des matières, numéros de page et titres.",
+"want": [
+"wordcraft"
+],
+"may": [
+"designcraft"
+]
+},
+{
+"id": 108,
+"ask": "Prépare le rapport de stage en DOCX, avec une page de garde et un sommaire.",
+"want": [
+"wordcraft"
+],
+"may": [
+"designcraft"
+]
+},
+{
+"id": 109,
+"ask": "Make a Word file of our workshop rules, with headings, ready to print.",
+"want": [
+"wordcraft"
+],
+"may": [
+"designcraft"
+]
+},
+{
+"id": 110,
+"ask": "Il me faut un tableur Excel pour le budget de l'exposition, avec les totaux qui se calculent.",
+"want": [
+"gridcraft"
+],
+"may": []
+},
+{
+"id": 111,
+"ask": "Build me a spreadsheet to track the loan of 30 cameras, with a column that turns red when late.",
+"want": [
+"gridcraft"
+],
+"may": []
+},
+{
+"id": 112,
+"ask": "J'ai un CSV de notes d'élèves, fais-en un fichier XLSX avec la moyenne et un graphique.",
+"want": [
+"gridcraft"
+],
+"may": []
+},
+{
+"id": 113,
+"ask": "J'ai deux PDF à réunir en un seul, avec la page 3 du second à l'endroit.",
+"want": [
+"pdfcraft"
+],
+"may": []
+},
+{
+"id": 114,
+"ask": "I must hide the phone numbers in a PDF before I publish it.",
+"want": [
+"pdfcraft"
+],
+"may": []
+},
+{
+"id": 115,
+"ask": "Extrais les pages 4 à 9 de ce catalogue PDF dans un nouveau PDF.",
+"want": [
+"pdfcraft"
+],
+"may": []
+},
+{
+"id": 116,
+"ask": "Fais un tableau qui compare le bois, le métal et le plastique pour une maquette.",
+"want": [],
+"may": []
+},
+{
+"id": 117,
+"ask": "Calcule la moyenne de 12, 14, 9 et 17.",
+"want": [],
+"may": []
+},
+{
+"id": 118,
+"ask": "Écris l'introduction de mon rapport de stage, 150 mots, dans une agence d'architecture.",
+"want": [],
+"may": []
+},
+{
+"id": 119,
+"ask": "Donne-moi le plan d'un exposé de dix minutes sur le Bauhaus.",
+"want": [],
+"may": []
+},
+{
+"id": 120,
+"ask": "What is the difference between DOCX and PDF?",
+"want": [],
+"may": []
+},
+{
+"id": 121,
+"ask": "Quelle fréquence d'échantillonnage pour un CD ?",
+"want": [],
+"may": []
+},
+{
+"id": 122,
+"ask": "Give me the Excel formula to add up A1 to A20 only when column B says yes.",
+"want": [],
+"may": [
+"gridcraft"
+]
+},
+{
+"id": 123,
+"ask": "Reformule ce paragraphe en plus formel : on a fait plein de tests et ça marche pas mal.",
+"want": [],
+"may": []
+},
+{
+"id": 124,
+"ask": "Convertis en euros : 12 affiches à 8,50, 3 tirages à 42.",
+"want": [],
+"may": []
+},
+{
+"id": 125,
+"ask": "Write the speaker text for one slide about recycled paper.",
+"want": [],
+"may": []
+}
+]

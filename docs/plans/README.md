@@ -89,9 +89,9 @@ file stays the whole list.
    2. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) **step 2**, every ArtCraft app behind the door (00:57: *"for now I only see photocraf, we need all the apps"*). **M.**
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
       Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
-   4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): a plan to write after 1 and 2.
+   4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md), written the same night; waits for the owner.
 
-- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 22 findings, all fixed the same night, not
+- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 23 findings, all fixed the same night, not
   released yet. Left from its questions:
   - **a lesson's tick looks at what came out**, not only that the box ran (lesson 12 ticked every step over a notice instead of a chart). A new
     kind of check: the owner's yes first. **S to M.**

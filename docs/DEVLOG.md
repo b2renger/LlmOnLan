@@ -11,20 +11,24 @@ commit so the history records that a feature was tested + documented before it w
 
 ## 2026-12-30 (03:22-04:00), by night (session n° 50): **a move of the data folder could delete files outside it** (finding H5, fixed); the class rehearsal and the packed client
 
-- **Found from a small question:** why do four of our tests leave a folder in the temporary folder at each run (about 1,900 since the start of the month)? Because Electron's own `fs.rmSync` stops at a
+- **Found from a small question:** why do six of our tests leave a folder in the temporary folder at each run (about 2,300 since the start of the month)? Because Electron's own `fs.rmSync` stops at a
   read-only file and at a dead folder link. The probe made to see why showed worse: it goes **through** a live Windows folder link (a junction) and deletes what is behind it. Plain Node 26 does not, nor does
   `fs.promises.rm`: 18 cases on each Node.
 - **In the released client** (v0.2.32, the same code): a data folder with one LOL Vibe project that links to a folder elsewhere, moved from *Preferences, Data location*: the answer was `{"ok":true}` and the other
   folder was empty. Two smaller faults beside it: a read-only file left the old folder in place, and a packaged Electron app in a project (`app.asar`) arrived as a folder.
 - **Fixed:** `shell/src/main/removeTree.ts` (a link is taken off, never followed; read-only files; archives as files), used wherever a person's or an app's files are removed; the move carries folder links over
-  itself. The new test fails on the old call. The five tests that left folders now leave none. The farm's own moves use the safe call.
+  itself. The new test fails on the old call. The six tests that left folders now leave none. The farm's own moves use the safe call.
 - **The class rehearsal** (03:22 to 03:27, the released v0.2.32's Open WebUI, 2 clients, 3 minutes): no farm move, no *keeps exiting*, ready at 45.7 and 30.5 s (48.5 and 34.2 the night before), first chats at
   35.3 and 31.2 s, `sealHeard` 0.
 - **The release check on both packed apps of `0230c417`** (03:31 to 03:35, Open WebUI 0.14.3, two farms, the hostile environment): passed. A first run failed on the PDF: my second farm was still
   downloading its search model, and its answer said so. By hand in the packed client: a six-second film from one French sentence (9.0 s, its two errors repaired by one press in 11.8 s, its .mp4 in 2.4 s), and
   PhotoCraft driven from an Open WebUI chat.
 - **Tests, on the fixed code:** the whole client harness 456 passed, 0 failed (03:50 to 03:58); the unit tests 2,192 passed, 0 failed, 1 skipped; lint 0; the farm 372 passed; the Farm app 19 passed.
-- **Not checked:** the move by a person's clicks with a link inside (the function is tested, and `h1-data-dir` runs a move without one); Windows without Developer Mode; the packed client on this last commit.
+- **The whole move, in the real client** (04:04, the development build of the fixed code): a project with a folder link to a folder outside, moved through the same call as the Preferences button. It answered ok and
+  restarted; the outside file was kept, the link works from the new place, the old folder is gone, and the client came back on its farm with its graphs.
+- **The release check again, on the packed client of the last code commit `1961eebf`** (04:12 to 04:14, the same two farms, `--hostile`): passed; ready on farm B at 15.8 s, again 5.8 s after the quit, about 0.6 s of a reply lost
+  at a kill, the broken database repaired. (A run just before it was stopped: I had started farm B before the vLLM it borrows, so it answered from the stand-in, and said so.) The Farm app's files have not changed since its own check.
+- **Not checked:** the clicks through the system's folder window; Windows without Developer Mode.
 
 ## 2026-12-30 (02:00-03:21), by night (session n° 50): **the tenth review: 22 findings, all fixed**, four of them high (a 23rd came after: above)
 

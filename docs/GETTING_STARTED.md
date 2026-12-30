@@ -372,6 +372,23 @@ port 8000) or **Twinmotion** (port 8100), with that app open on your computer, t
 WebUI chat. The text under each box in Preferences says what to set in the app. Its changes are real: save your work
 first.
 
+## PhotoCraft (opt-in)
+
+*Not in a release yet (after v0.2.32).* The chat can work in **PhotoCraft**, a photo editor of the ArtCraft suite, when it is installed on
+your computer: a book cover, a crop, corrected colours, a title over a picture.
+
+1. Preferences (⚙) ▸ **Assistant tools** ▸ check **PhotoCraft**. **Test connection** starts it once and says its version. If it is
+   not installed, its row has a link to its page instead.
+2. In an Open WebUI chat, ask: *"Make a book cover from one of my photos, with the title* La mer *on it."* The tool, *Apps on this
+   computer*, is already on in new chats (with **Let the chat suggest…** off, switch it on yourself: **+ ▸ Tools**).
+3. **To use a photo of yours, let the assistant ask for it:** the computer's file window opens, and the file you pick is copied into
+   that chat's folder. A photo attached to the message does not reach PhotoCraft: Open WebUI gives a tool only what the model writes.
+4. The finished work comes as a link in the answer. **Open their folder** in Preferences shows every chat's files, in your data folder.
+
+PhotoCraft needs no window: you see its work as pictures in the answer. What it answers goes to the farm's model with your request.
+While **Let the chat suggest this computer's apps** is on, the names of the creative apps installed here go to the farm's model with
+every message, so that the chat can offer one ([privacy](context/privacy.md)).
+
 ## 4. A room full of people (capacity) & multiple GPU boxes
 
 > ### Serving a group? Set the farm up first.

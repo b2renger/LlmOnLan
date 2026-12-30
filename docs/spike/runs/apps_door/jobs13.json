@@ -1,0 +1,79 @@
+[
+ {
+  "id": "photo",
+  "ask": "In PhotoCraft, make a book cover from a photo of mine (I will pick it): crop it to a portrait 2:3 format that keeps the boat, put the title DAWN in large white letters in the upper third, and the author's name 'M. Rivière' small at the bottom. Look at the result, fix what is wrong, and save it as cover.png and as cover.psd.",
+  "picks": [
+   "boat.png"
+  ]
+ },
+ {
+  "id": "vector",
+  "ask": "In VectorCraft, draw a logo for a school workshop called 'Atelier Num': a simple geometric mark made of three overlapping circles in blue, orange and green, half transparent, with the name set below it, centred. Look at the result, fix what is wrong, and export it as logo.svg and logo.png.",
+  "picks": []
+ },
+ {
+  "id": "design",
+  "ask": "In DesignCraft, lay out one A5 portrait page for an exhibition leaflet: a picture of mine (I will pick it) across the top half, full width, then the title 'Sur l'eau', a paragraph of about 60 words in French about the show, and at the bottom the dates '12 – 30 janvier 2027'. Use two fonts at most and keep even margins. Look at the page, fix what is wrong, and export it as leaflet.pdf and leaflet.png.",
+  "picks": [
+   "boat.png"
+  ]
+ },
+ {
+  "id": "effect",
+  "ask": "In EffectCraft, make a 4 second title animation, 1920 by 1080 at 25 images a second: a dark blue background, the word LUMIERE in white that fades in and slides up during the first second, stays, then fades out during the last half second. Look at a frame at 2 seconds to check it, then render it to title.mp4.",
+  "picks": []
+ },
+ {
+  "id": "fig",
+  "ask": "In FigCraft, design one mobile screen, 390 by 844, for an app that books the school's machines (laser cutter, 3D printer, sewing machine): a title, the day, a card per machine with its name, its state (free or busy until a time) and a button to book it. Use auto layout. Look at the result, fix what is wrong, and export it as screen.png.",
+  "picks": []
+ },
+ {
+  "id": "film",
+  "ask": "In FilmCraft, edit a short film from two files of mine (I will pick them: a title title.mp4 and a photo boat.png), 1920 by 1080 at 25 images a second: first title.mp4 whole (4 seconds), then boat.png for 5 seconds with a slow zoom in, with a half second cross dissolve between the two. Look at a frame of each shot to check it, then export it as film.mp4.",
+  "picks": [
+   "title.mp4",
+   "boat.png"
+  ]
+ },
+ {
+  "id": "ani",
+  "ask": "In AniCraft, start a new document of 640 by 360 at 24 images a second and animate a red ball that bounces twice from left to right over 2 seconds, squashing a little when it touches the ground. Look at a few frames, fix what is wrong, and export it as ball.gif.",
+  "picks": []
+ },
+ {
+  "id": "cad",
+  "ask": "In CADCraft, draw the plan of a rectangular room, 6 m by 4 m inside, with walls 20 cm thick, one door 90 cm wide in a short wall with its swing, and one window 1.5 m wide in the middle of a long wall. Draw in millimetres, put walls, openings and dimensions on their own layers, and dimension the room. Look at the result, fix what is wrong, and save it as room.dxf and room.pdf.",
+  "picks": []
+ },
+ {
+  "id": "deck",
+  "ask": "In DeckCraft, make a presentation of 4 slides in French for the open day of a design school: a title slide 'Portes ouvertes 2027', then one slide for each workshop (découpe laser, impression 3D, couture) with a short title and three points. Look at the slides, fix what is wrong, and save it as portes.pptx and portes.pdf.",
+  "picks": []
+ },
+ {
+  "id": "word",
+  "ask": "In WordCraft, write a letter of one page in French to the parents about a school trip to the harbour on 14 January 2027 (leaving at 8:30, back at 17:00, bring a picnic and a raincoat), with the date, a subject line, three short paragraphs and a signature line. Look at the page, fix what is wrong, and save it as lettre.docx and lettre.pdf.",
+  "picks": []
+ },
+ {
+  "id": "grid",
+  "ask": "In GridCraft, make the budget of a school exhibition: six lines (panels, prints, lights, transport, drinks, flyers) with a quantity, a unit price and a total by formula, a grand total by formula, and a chart of the totals. Put the prices in euros. Check the values, then save it as budget.xlsx and budget.pdf.",
+  "picks": []
+ },
+ {
+  "id": "pdf",
+  "ask": "In PdfCraft, join two PDF files of mine (I will pick them), the leaflet first, then the plan of the room, turn the last page a quarter turn clockwise, and save the result as dossier.pdf. Look at the last page to check it.",
+  "picks": [
+   "leaflet.pdf",
+   "room.pdf"
+  ]
+ },
+ {
+  "id": "sound",
+  "ask": "In SoundCraft, take a sound file of mine (I will pick it: voice.wav, with silence at both ends), cut the first second and the last second of silence, add a half second fade in and a half second fade out, and save it as clean.wav. Check its length.",
+  "picks": [
+   "voice.wav"
+  ]
+ }
+]
