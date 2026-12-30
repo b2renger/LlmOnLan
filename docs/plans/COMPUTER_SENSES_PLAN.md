@@ -95,7 +95,7 @@ licensed for research and evaluation only. We can learn with it. We can't hand i
 - **To publish with it, the owner's decision:** a GitHub release `senses-1` holding nine files (names, sizes and sums in `shell/src/main/senses.ts`), made the way
   [release.md](../context/release.md) says (▸ *A release that holds files, not the app*). Or eight of the nine fetched from their makers, held to the same sums; only our ONNX copy of LibreYOLO26 would be ours to publish.
 - **The licences allow it** (each page read 2026-12-30): Apache 2.0 for MediaPipe, its three models and LibreYOLO26, MIT for the ONNX runtime; each wants its licence text beside the
-  file, Apache its NOTICE too. MediaPipe's team, asked about the face model: *"Our source and the models (unless otherwise noted) are licensed under Apache2"*
+  file, Apache its NOTICE too. A collaborator of MediaPipe's project, asked about the face model: *"Our source and the models (unless otherwise noted) are licensed under Apache2"*
   ([#6355](https://github.com/google-ai-edge/mediapipe/issues/6355), 2026-10-05). A question about one small geometry file inside that model has no answer yet.
 - **Without the face model:** take its line out of `senses.ts`. *A face* then says it is not available and the rest works. Lost: the 478 points of a face (a mask, an eye that opens, a mouth that
   draws). *A body* still gives the nose, the eyes, the ears and the corners of the mouth.

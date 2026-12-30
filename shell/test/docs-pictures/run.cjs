@@ -1,10 +1,10 @@
 'use strict';
 // The pictures of the Docs tab (renderer/docs/img): the real client, driven as a person would, one picture a tutorial
 // (scenes.cjs), so they are taken again at a release instead of going out of date (DOCUMENTATION_PLAN).
-//   node test/docs-pictures/run.cjs --farm <self port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach] [--behind] [--senses <folder>]
+//   node test/docs-pictures/run.cjs --farm <self port> --sidecar <unpacked sidecar> [--only id,id] [--keep] [--attach] [--front] [--senses <folder>]
 // The client is this checkout's, on a profile of its own that is thrown away, sealed on the farm given: its name is on the
 // pictures, so give it a plain one ("The school farm"). --keep leaves it open, --attach takes pictures in the one left open.
-// --behind: the window opens beside the screen and never takes the keyboard (somebody works at this computer).
+// The window opens beside the screen and never takes the keyboard: somebody may be working at this computer. --front: on the screen.
 // --senses: the files of src/main/senses.ts, by their names there, for the picture of a Watch box. LOL_HARNESS_NO_GPU=1: no graphics card.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn, execFileSync } = require('child_process');
@@ -27,7 +27,7 @@ async function start() {
     // folder, so the command is that Python, and "serve" a file there that does what launcher.py does.
     const box = path.resolve(arg('sidecar')); fs.mkdirSync(path.join(ud, 'logs')); env.LOL_SIDECAR_CMD = path.join(box, 'python', process.platform === 'win32' ? 'python.exe' : 'bin/python3');
     fs.writeFileSync(path.join(ud, 'logs', 'serve'), 'import sys\nfrom open_webui import app\nsys.argv = ["open-webui", "serve"] + sys.argv[1:]\napp()\n');
-    const child = spawn(require('electron'), [...(has('behind') ? ['-r', path.join(__dirname, 'behind.cjs')] : []), SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, `--inspect=127.0.0.1:${CDP + 1}`, '--force-device-scale-factor=1.5', '--disable-features=CalculateNativeWinOcclusion', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.LOL_HARNESS_NO_GPU ? ['--disable-gpu'] : [])], { env, cwd: path.join(root, 'work'), stdio: 'ignore', detached: true });
+    const child = spawn(require('electron'), [...(has('front') ? [] : ['-r', path.join(__dirname, 'behind.cjs')]), SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, `--inspect=127.0.0.1:${CDP + 1}`, '--force-device-scale-factor=1.5', '--disable-features=CalculateNativeWinOcclusion', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', ...(process.env.LOL_HARNESS_NO_GPU ? ['--disable-gpu'] : [])], { env, cwd: path.join(root, 'work'), stdio: 'ignore', detached: true });
     child.unref(); const left = { pid: child.pid, root }; fs.writeFileSync(LEFT, JSON.stringify(left)); return left;
 }
 async function stop({ pid, root }) {

@@ -1,5 +1,5 @@
 'use strict';
-// Loaded before the client by run.cjs --behind (electron -r): its windows open beside the screen and never take the keyboard,
+// Loaded before the client by run.cjs, unless it is given --front (electron -r): its windows open beside the screen and never take the keyboard,
 // for pictures taken while a person works at this computer. The client itself is unchanged.
 const Module = require('module');
 const load = Module._load;
