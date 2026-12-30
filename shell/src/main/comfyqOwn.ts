@@ -217,12 +217,12 @@ export function makeComfyqOwn(deps: OwnDeps) {
     };
     /** A refused booking of a card that needs a file: ComfyQ says to upload it. What does it from here. */
     async function instead(m: Found, args: Record<string, unknown>): Promise<string | null> {
-        if (Object.keys(Object(args.files)).length) return null;   // a reference was given: ComfyQ's own words are right
+        if (/"(job|upload):/.test(JSON.stringify(args.files || {}))) return null;   // a real reference was given: ComfyQ's own words are right
         try { return howFor(await guideOf(m, args.card)); } catch { return null; }
     }
 
     // --- the person's file, for a card -------------------------------------------------------------------------------------
-    async function giveFile(m: Found, args: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
+    async function giveFile(m: Found, chat: string, args: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
         const no = (text: string): Out => ({ text, isError: true });
         let guide: any; try { guide = await guideOf(m, args.card); } catch (e) { return no(String((e as Error)?.message || e).slice(0, 400)); }
         const files = filesOf(guide); const must = files.filter((i) => i.required);
@@ -253,13 +253,13 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 return { text: JSON.stringify({ file: `upload:${j.filename}`, next: `The person's file is on ${at.name}. Book with comfyq_generate, files {"${input.key}": "upload:${j.filename}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''}` }, null, 1) };
             } catch (e) { return no(`The file did not reach ComfyQ (${at.name}): ${String((e as Error)?.message || e).slice(0, 200)}.`); }
         };
-        const out = await deps.askFile(`comfyq ${args.card} ${input.key}`, { title: `ComfyQ, "${String(guide.title || '').slice(0, 60)}": pick ${aOf(input)} (${input.label}). It goes to ${at.name}.`, opens }, send, gone);
+        const out = await deps.askFile(`comfyq ${chat} ${args.card} ${input.key}`, { title: `ComfyQ, "${String(guide.title || '').slice(0, 60)}": pick ${aOf(input)} (${input.label}). It goes to ${at.name}.`, opens }, send, gone);
         if (out === 'elsewhere') return no('The file window is already open for something else: the person answers that one first.');
         return out === 'open' ? { text: `Nothing has come from the file window yet. Tell the person it waits for them, and to write to you once they have picked; then call ${GIVE} again with the same card and input.` } : out;
     }
 
-    async function call(m: Found, name: string, args: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
-        if (name === GIVE) return giveFile(m, args, gone);
+    async function call(m: Found, chat: string, name: string, args: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
+        if (name === GIVE) return giveFile(m, chat, args, gone);
         // The name is ours whatever the model wrote (the owner's answer: no person's name leaves for the queue).
         const sent = m.named.has(name) ? { ...args, name: BOOKED_AS } : args;
         let res: any;
@@ -295,7 +295,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
     }
 
     /** What this listener answers with now: ComfyQ's tools through the machine found, or one tool that says why none. */
-    async function open(): Promise<Face> {
+    async function open(chat = ''): Promise<Face> {
         if (!found || now() - found.at > FRESH_MS) {
             const still = none && now() - none.at < NONE_MS ? none.why : null;
             if (!still) looking = looking || find().finally(() => { looking = null; });
@@ -309,7 +309,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
             found = { at: now(), m: r };
         }
         const m = found.m;
-        return { tools: m.tools, instructions: m.instructions, call: (name, args, gone) => call(m, name, args, gone) };
+        return { tools: m.tools, instructions: m.instructions, call: (name, args, gone) => call(m, chat, name, args, gone) };
     }
     return { open };
 }

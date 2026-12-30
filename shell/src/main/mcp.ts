@@ -46,7 +46,7 @@ export interface McpDeps {
         fileFor: (rel: string, sig: string) => { file: string; mime: string } | null;
         /** What /comfyq answers with now, asked at each message: ComfyQ's own server on a machine of the network
          * (comfyqOwn.ts, COMFYQ_HANDOVER_PLAN). None: the tools above, through the farm. */
-        open?: () => Promise<{ tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<{ text: string; isError?: boolean; content?: object[] }> }>;
+        open?: (chat: string) => Promise<{ tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<{ text: string; isError?: boolean; content?: object[] }> }>;
     };
     /** Apps on this computer (appsDoor.ts, APPS_DOOR_PLAN): a third MCP server at /apps, a folder a chat, and its files
      * under signed links as ComfyQ's. */
@@ -206,7 +206,7 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             const batch = Array.isArray(msg) ? msg : [msg];
             const gone = new AbortController();
             res.on('close', () => { if (!res.writableEnded) gone.abort(); });
-            const own = comfyq && deps.comfyq!.open ? await deps.comfyq!.open() : null;
+            const own = comfyq && deps.comfyq!.open ? await deps.comfyq!.open(String(req.headers[CHAT_HEADER] || '')) : null;
             const cq = own ? { ...own, tools: () => own.tools } : deps.comfyq;
             const door = apps ? deps.apps!.face(String(req.headers[CHAT_HEADER] || '')) : null;
             const answers = (await Promise.all(batch.map((m) => (door
