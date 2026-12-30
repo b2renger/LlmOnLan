@@ -14,11 +14,11 @@ def _rgb(c):
         c = c.lstrip('#'); v = [int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         return tuple(x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in v)
     return tuple(c)[:3]
-def _paint(ob, color, rough=.55, metal=0.0, glow=0.0):
+def _paint(ob, color, rough=.55, metal=0.0, glow=0.0, clear=0.0):
     m = bpy.data.materials.new(ob.name); m.use_nodes = True; c = (*_rgb(color), 1); m.diffuse_color = c
     b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
-    b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = glow
+    b.inputs['Emission Color'].default_value = c; b.inputs['Emission Strength'].default_value = glow; b.inputs['Alpha'].default_value = 1 - clear
     ob.data.materials.clear(); ob.data.materials.append(m)
 def _handle(name, at):
     h = _link(bpy.data.objects.new(name, None)); h.empty_display_size = .1; h.location = at; _up(); return h
@@ -85,7 +85,10 @@ def size(ob, keys, how='smooth'):
     for t, s in keys: ob.scale = [max(1e-4, x) for x in ((s, s, s) if isinstance(s, (int, float)) else s)]; _key(ob, 'scale', t, how)
     return ob
 def appear(ob, t, over=.3): return size(ob, [(0, 0), (t, 0), (t + over, 1)])
-def turn(ob, keys, axis='Z', about='middle', how='smooth'):
+_WAYS = {'around': 'Z', 'sideways': 'Y', 'forward': 'X', 'X': 'X', 'Y': 'Y', 'Z': 'Z'}
+def turn(ob, keys, way='around', about='middle', how='smooth'):
+    if way not in _WAYS: raise ValueError(f"the way is 'around', 'sideways' or 'forward', not {way!r}")
+    axis = _WAYS[way]
     bpy.context.scene.frame_set(1); ob.scale = (1, 1, 1); _up()
     if about == 'base': p = ob.matrix_world.translation.copy()
     elif about == 'middle': c = _seen([ob], 5) or [ob.matrix_world.translation.copy()]; p = Vector([(min(q[i] for q in c) + max(q[i] for q in c)) / 2 for i in range(3)]); ob.scale = (1, 1, 1); _up()

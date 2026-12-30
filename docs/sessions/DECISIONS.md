@@ -11,6 +11,10 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (16:34), by day; recorded the same hour.** *"At the end of each task you achieve I'll need a report summary in html format, it will help me keep up with the rythm"*. So **each finished task gets its own short
+  page**, the minute it ends, beside the session's sum-up: `node docs/reports/task.mjs <name> <body.html>` stamps it with the clock and puts it on the list the owner keeps open, [docs/reports/index.html](../reports/index.html).
+- **2026-12-30, the chat (16:28).** *"We should check owui 0.14.3 latest one soon enough"*. Answered the same minute: 0.14.3 (2026-12-18) is still Open WebUI's newest release and our pin since v0.2.31; its check on a laptop and on the
+  Mac is the owner's. Each session goes on looking for a newer one.
 - **2026-12-30, the chat (16:19), by day; recorded the same hour.** On the two questions of 15:35, quoted whole by the owner: *"yes for both"*. So:
   - (1) **Blender may run in the background, without a window, to make a film's shots:** a program written by the model, on the person's computer, only while the Blender switch is on in Preferences.
     This is for LOL Motion's maker. The chat's Blender tools stay as they are: their own background tools (`_for_cli`) remain off (2026-11-27).

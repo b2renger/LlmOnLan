@@ -25,6 +25,13 @@ command that writes it. Copy the newest one there. It holds, in this order:
 It is written for the owner, who has not followed the work: no code names, each term said in plain words. The report below stays the thread for the next
 session; it links to the sum-up and does not repeat its table.
 
+## A page for each task
+
+Since 2026-12-30 (owner, 16:34: *"At the end of each task you achieve I'll need a report summary in html format, it will help me keep up with the rythm"*). The minute a task ends, by day or by night:
+`node docs/reports/task.mjs <name> <body.html>`. It writes `docs/reports/<date>-<hhmm>-<name>.html`, the time read from the clock, and puts it at the top of
+[docs/reports/index.html](../reports/index.html), the one page the owner keeps open. One screen or two, for the owner: what was asked (in their words), the answer first, the pictures or the film that show it, the few figures
+behind it, what it changes, and what it needs from them. Its pictures go in `docs/reports/assets/<date>/`. The path goes in the chat. A task is a thing the owner asked for, or an item of the plans: not each commit.
+
 ## What a report holds
 
 Since 2026-12-30 (owner: *"I would like the daily reports to be html they could include images, videos and other type of

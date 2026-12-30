@@ -123,6 +123,8 @@ the owner and Claude share is [docs/sessions/](docs/sessions/README.md), one dat
    Commit it, and push the backup. Then **ask the questions in the chat** (owner, 2026-11-18): at most five, each one
    standing alone, with the choice recommended and **the default the next session takes if there is no answer**. The
    owner answers there; the summary lists the same questions so the next session finds them.
+   **And at the end of each task, by day or by night** (owner, 2026-12-30): its own short HTML page, `node docs/reports/task.mjs <name> <body.html>`,
+   and its path in the chat ([docs/sessions/README.md](docs/sessions/README.md) ▸ *A page for each task*).
 4. **Every fifth session** is an adversarial review of the code, the docs and the in-app documentation and tutorials
    (the skill `lol-review`), in place of building.
 

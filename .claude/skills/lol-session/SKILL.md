@@ -102,6 +102,8 @@ How to work:
 - Explore with the `search`, `grep` and `docs` subagents when a question needs many files; check what they return
   before you build on it.
 - **Consult the advisor** when the same error shows up twice, and before you call a task done.
+- **When a task ends: its own short HTML page** (owner, 2026-12-30), `node docs/reports/task.mjs <name> <body.html>`, and its path in the chat
+  (`docs/sessions/README.md` ▸ *A page for each task*).
 - After each tested step: a DEVLOG entry with the real time (`date`), a commit on `main`, and the backup
   `git push origin main:night`. Never another push, never a tag. The repo is public: no secret, nothing about a person.
 - A failing test is a finding, not an obstacle: fix the cause, or record it. Never weaken a test to pass.
