@@ -11,6 +11,25 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (13:56), by day; recorded the same hour.** The owner's answers to the 13:42 sum-up, and new asks:
+  - (1) **A sum-up like that one is a page, each session:** *"Record this sum up as a timestamped html file : docs/reports/summarry-xxx.html we will need this kind of
+    reporting for each session."* Read as: `docs/reports/summary-<date>-<hhmm>.html`, beside the session's report, saying where each thing the owner asked for stands.
+  - (2) **Basalt 0.12:** *"You need to investigate"* why a class starting together waits 11 s.
+  - (3) **Neutrino-2: *"yes for a test"***, its closed engine run with the network cut.
+  - (4) **Strata: *"Lets test strata further as an inference engine"*.** Its engine and its Qwen4 files may be downloaded.
+  - (5) **autobahn: *"write the plan"*** (the first setup scans the machine and picks its model), and show it to the owner.
+  - (6) **Pi: *"we don't want to replace but we can always dive in the code and see if ideas would be interesting for us"*, and the runs *"tonight"*,** the farm closed.
+  - (7) **Following an object in space: *"lets go I have zed2 cams from stereolab, and I have a few objects printed with their 3D model at work, no here though"*.** So: a depth camera
+    and known 3D models; the test with the camera waits for the owner to be at work.
+  - (8) **LibreYOLO: *"lets go"*. Vision measured in our own window: *"Yes"***, with its model downloads; then ten minutes on a school laptop (the owner's).
+  - (9) **In place of Gemini Live:** *"we need to research a live open weight models"*.
+  - (10) **SketchUp's extension: *"yes you can do it"*. physika's add-on in Blender: *"you can install it"*. Rhino: *"we need to wait"*.**
+  - (11) *"You didn't tell me about the architecture between the main tabs of the app and about creating a lol motion tab."* To explain, with a drawing of the tab.
+  - (12) *"I also want tutorials in app, examples and I want a model to be proactive about telling its users what tools it can activate to create content (with blender, twin appcrafts,
+    generating video with code etc.) I want an example for each feature we have."* This **adds lessons and examples inside the app** to the approved documentation, which had
+    set in-app lessons aside. `shell/` on `main` stays frozen until T17, so: the list of features, the plan, and the wording of what is sent, first.
+  - The farm was closed at 13:32, not by a session; it stays closed for these tests until a session says they are done. **For the night of 2026-12-31 (n° 51): Pi's runs first**
+    ([PI_TRIAL_PLAN](../plans/PI_TRIAL_PLAN.md) step 2), then what is left of this list; T17 has not been reported yet, so no release.
 - **2026-12-30, the chat (13:40), by day; recorded the same hour.** On night n° 50's five questions: *"Yes to all your recomendation."* So:
   - (1) **privacy.md's five sentences: yes, written in now.** **Client v0.2.33 and farm-v0.0.72 are released once T17 passes for the owner**, and
     the owner says so: no word on T17 yet, so no release yet.
