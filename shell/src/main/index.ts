@@ -891,6 +891,7 @@ function registerIpc(): void {
     // A film's shots changed by hand in EffectCraft or AniCraft (handWork.ts).
     const hand = createHandWork({
         folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
+        memory: path.join(app.getPath('userData'), 'hand-work.json'),
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); },
     });
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });

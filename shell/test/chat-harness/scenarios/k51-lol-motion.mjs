@@ -280,6 +280,14 @@ export default [
             fs.writeFileSync(at('over.webp'), 'not a picture'); await press(h, '.film-with input[data-app="effectcraft"]');
             await shows('green', false, 'the shot without the drawing'); h.assert(/over\.webp (does not open|ne s'ouvre pas)/.test(await why()), await why());
             h.assert(/^shots\/01-town\/shot\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')) && /^shots\/\*\/effect\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')), 'the history keeps the work, not what is drawn from it');
+
+            // A work somebody else made, which names another computer: never given to the program, and its shot's line says why.
+            const theirs = path.join(dir, 'shots', again.film.shots[1].id); fs.mkdirSync(theirs, { recursive: true });
+            fs.writeFileSync(path.join(theirs, 'effect.ecproj'), JSON.stringify({ items: { 1: { id: 1, kind: { type: 'Footage', path: '//srv.invalid/share/x.mp4' } }, 2: { id: 2, kind: { type: 'Comp' } } } }));
+            await until(h, (s) => s.work.some((/** @type {any} */ w) => w[1] === 'effectcraft' && w[2] === 'failed'));
+            const line = await h.eval(() => document.querySelector('.film-shot:nth-child(2) .film-why')?.textContent || '');
+            h.assert(/^EffectCraft: this work names a file on the network \(\/\/srv\.invalid\/share\/x\.mp4\)/.test(line), line); h.eq(fs.existsSync(path.join(theirs, 'effect.mp4')), false);
+            await h.screenshot('k51-c-names-another-computer');
         },
     },
     {

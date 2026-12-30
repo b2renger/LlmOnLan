@@ -65,6 +65,10 @@ registerStrings('film', {
   withEffect: 'With what was done in EffectCraft', withOver: 'With the drawing made in AniCraft',
   handOpening: 'Preparing this shot for {app}…', handOpen: 'Open in {app}. Save there, and the film changes.', handDrawing: 'Drawing what was done in {app}…',
   handFailed: '{app}: {why}', handNoPage: 'the film was not on the screen',
+  // What a work names may be somebody else's choice (a film received, a file the agent wrote): handWork.ts ▸ reach.
+  handNetwork: 'this work names a file on the network ({why}). LlmOnLan neither draws nor opens such a work. Open it in {app} yourself, and put in its place a copy kept in the film’s folder.',
+  handOutside: 'this work uses a file from another place on this computer ({why}). If it is yours, open the shot in {app} from here once: LlmOnLan then draws it by itself.',
+  handLink: 'the folder of this shot is a link to another place. LlmOnLan writes only in the film’s own folder.',
   handLength: 'What was done in {app} lasts {is} s, the shot {shot} s. Open it there to change its length.',
   // ---- the look: the farm's model sees small pictures of the film
   looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct. One or two minutes: play the film meanwhile.',

@@ -218,6 +218,8 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
      when it is newer than what it gives.
    - **Tried with the two real command lines**, no window opened (EffectCraft 0.27.0, AniCraft 0.3.0, Windows): the project made in 0.4 s; a save in EffectCraft is in the film's folder 1.4 s later; a drawing 0.24 s later; the shot replaced: drawn again under the
      same project, whose file did not move; AniCraft's guide replaced, the person's layer and its export the same to the byte. In the client's test (`k51-c`) the two command lines are stand-ins that give files the real ones made.
+   - **A work somebody else made** (review of 2026-12-31): it is drawn by itself only when all it names is in the film's folder; a file from elsewhere on this computer waits until the person opened that work from here; an address of the network is refused.
+     An `.ecproj`'s expressions run in EffectCraft's own JavaScript, which has the project and no file nor network (read in its source, v0.27.0); an `.anicraft`'s scripts are not run by its export, and their calls to the outside are refused.
    - *Not checked:* the two programs' own windows (a person must: HUMAN_TESTS), a Mac (EffectCraft's command line is a separate download there), Linux. *Not built:* the agent changing a work by words, Blender and LOL Vibe in *Open in* (steps 7 and 7a).
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.

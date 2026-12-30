@@ -26,6 +26,9 @@ import '../strings/film.en.mjs';
 /** @type {Record<string, string>} */ const OPEN_TIP = { effectcraft: 'film.tipEffect', anicraft: 'film.tipOver' };
 /** @type {Record<string, string>} */ const WITH = { effectcraft: 'film.withEffect', anicraft: 'film.withOver' };
 /** @type {Record<string, string>} */ const MAKER_NAME = { '': 'film.maker_draw', '3d': 'film.maker_3d' };
+/** @type {Record<string, string>} */ const HAND_HELD = { E_NETWORK: 'film.handNetwork', E_OUTSIDE: 'film.handOutside', E_LINK: 'film.handLink' };
+/** Why a work is not drawn or opened: a sentence of ours, or the program's own words. @param {any} m @param {string} app_ */
+const heldWhy = (m, app_) => { const says = String((m && (m.why || m.message)) || '?'); return m && HAND_HELD[m.code] ? t(/** @type {any} */ (HAND_HELD[m.code]), { app: APP_NAME[app_], why: says }) : says; };
 /** @type {Record<string, string>} */ const HAND_STATE = { opening: 'film.handOpening', open: 'film.handOpen', drawing: 'film.handDrawing' };
 // The ONE subscription to main's events about work done by hand (the preload's has no unsubscribe).
 /** @type {any} */ let hand = null; /** @type {Set<(m: any) => void>} */ const handHears = new Set();
@@ -335,7 +338,7 @@ function createPanel(host, app) {
     const key = baseKey(film, s, texts); const kv = `film-base:${id}:${s.id}`;
     if (paths.includes(`shots/${s.id}/shot.mp4`) && await app.repo.kvGet(kv, null) === key) return '';
     const r = await shoot(s.id, 'film'); if (!r.files.length) return r.why || '?';
-    const w = await hand.base(id, s.id, r.files[0]); if (!w || !w.ok) return String((w && w.message) || '?');
+    const w = await hand.base(id, s.id, r.files[0]); if (!w || !w.ok) return heldWhy(w, 'effectcraft');
     await app.repo.kvSet(kv, key); return '';
   }
   /** @param {any} s @param {string} app_ */
@@ -346,7 +349,7 @@ function createPanel(host, app) {
     const why = app_ === 'effectcraft' ? await base(s) : ''; const pictures = why || app_ !== 'anicraft' ? { files: [], why } : await shoot(s.id, 'pictures');
     if (why || (app_ === 'anicraft' && !pictures.files.length)) { told('failed', why || pictures.why || '?'); return; }
     const said1 = said.get(s.id); const r = await hand.open(id, s.id, app_, { width: film.width, height: film.height, seconds: (said1 && said1.seconds) || Number(s.seconds) || 3 }, pictures.files);
-    if (r && r.ok) told('open'); else told(r && r.code === 'E_OPEN' ? 'open' : 'failed', String((r && r.message) || '?'));
+    if (r && r.ok) told('open'); else told(r && r.code === 'E_OPEN' ? 'open' : 'failed', heldWhy(r, app_));
   }
   /** After the film has played: a shot that a program holds, and that was made again, is given to it again. */
   async function rebase() {
@@ -356,7 +359,7 @@ function createPanel(host, app) {
   const onHand = (/** @type {any} */ m) => {
     if (!m || m.projectId !== projectId || !film) return;
     if (m.state === 'drawing') { work.set(m.shotId, { app: m.app, state: 'drawing', why: '' }); paintStates(); return; }
-    if (m.state === 'failed') { work.set(m.shotId, { app: m.app, state: 'failed', why: String(m.why || '') }); paintStates(); return; }
+    if (m.state === 'failed') { work.set(m.shotId, { app: m.app, state: 'failed', why: heldWhy(m, m.app) }); paintStates(); return; }
     if (m.state === 'closed') { if ((work.get(m.shotId) || {}).state === 'open') { work.delete(m.shotId); paintStates(); } return; }
     work.delete(m.shotId); void refresh().then(() => { if (!busy) { paint(); mount(); } });
   };

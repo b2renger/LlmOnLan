@@ -33,7 +33,7 @@ export default (/** @type {any} */ test) => {
       else if (args.includes('--save')) fs.writeFileSync(after('--save'), fs.readFileSync(args[2], 'utf8'));
       return '{}';
     };
-    const hand = mod.createHandWork({ folder: async (/** @type {string} */ id) => (id === 'p1' ? path.join(root, 'p1') : null), emit: (/** @type {any} */ m) => said.push(`${m.app} ${m.state}${m.why ? ` ${m.why}` : ''}`), everyMs: 1e6, run, find: () => (o.away ? null : 'cli'),
+    const hand = mod.createHandWork({ folder: async (/** @type {string} */ id) => (id === 'p1' ? path.join(root, 'p1') : null), emit: (/** @type {any} */ m) => said.push(`${m.app} ${m.state}${m.code ? ` ${m.code}` : ''}${m.why ? ` ${m.why}` : ''}`), memory: path.join(root, 'hand-work.json'), everyMs: 1e6, run, find: () => (o.away ? null : 'cli'),
       show: () => { const w = new EventEmitter(); windows.push(w); setImmediate(() => w.emit('spawn')); return w; } });
     const at = (/** @type {string} */ f) => path.join(root, 'p1', 'shots', '01-a', f);
     /** Two looks, as two turns of the clock. */ const looks = async () => { await hand.look(); await hand.look(); };
@@ -85,6 +85,66 @@ export default (/** @type {any} */ test) => {
     const dir = path.resolve('/films/new/shots/01-a'); const text = (/** @type {string} */ p) => `{"a": {"path": ${JSON.stringify(p)}, "x": 1}}`;
     assert.equal(mod.relinked(text(path.resolve('/films/old/shots/01-a/shot.mp4')), dir), text('shot.mp4')); assert.equal(mod.relinked(text('C:\\films\\old\\shots\\01-a\\shot.mp4'), dir), text('shot.mp4'));
     for (const same of [path.join(dir, 'shot.mp4'), 'shot.mp4', path.resolve('/films/old/shots/02-b/shot.mp4'), path.resolve('/music/song.mp4')]) assert.equal(mod.relinked(text(same), dir), text(same));
+  });
+
+  // ---- what a work names (the review of 2026-12-31): a film can come from somebody else, and the agent writes in its folder.
+  /** A project of EffectCraft with these addresses, each where the real one keeps it (0.27.0). @param {Record<string, any>} o */
+  const work = (o) => JSON.stringify({ items: {
+    1: { id: 1, name: 'https://words.example // a name', kind: { type: 'Footage', path: o.path || 'shot.mp4', sequence: o.sequence || [] }, proxy: o.proxy ? { footage: { path: o.proxy } } : null, comment: '//not/a/file' },
+    2: { id: 2, kind: { type: 'Comp', layers: [{ props: { children: [{ match: 'lut', value: { t: 'Str', v: o.lut || '' }, ui: { kind: 'File', options: ['/White/Black'] } }, { value: { t: 'Text', v: { text: '//a title, C:/like/this', font: 'Inter' } }, expr: { text: '// C:/not/a/file.txt' } }] } }] } } } });
+  /** Nothing was asked of the program: no address was given to it. */ const drawn = (/** @type {string[][]} */ ran) => ran.filter((a) => a[0] === 'render' || a[0] === 'webp').length;
+
+  test('hand: a work that names another computer is never drawn, nor opened from here, whichever key names it', async () => {
+    for (const o of [{ path: '\\\\srv\\share\\x.mp4' }, { sequence: ['shot.mp4', '//srv/share/1.png'] }, { proxy: 'https://srv/x.mp4' }, { lut: '\\\\?\\UNC\\srv\\share\\a.cube' }, { lut: ' \\/srv/a.cube' }, { lut: 'file://srv/a.cube' }]) await world({}, async ({ hand, at, looks, said, ran }) => {
+      fs.writeFileSync(at('shot.mp4'), MP4); fs.writeFileSync(at('effect.ecproj'), work(o)); await looks(); await looks();
+      assert.equal(drawn(ran), 0, JSON.stringify(o)); assert.match(said.at(-1) || '', /^effectcraft failed E_NETWORK .*srv/, JSON.stringify(o)); assert.equal(said.filter((s) => / failed /.test(s)).length, 1, 'said once');
+      hand.watch(''); hand.watch('p1'); await looks(); assert.equal(said.filter((s) => / failed /.test(s)).length, 2, 'and once more when the film is on screen again');
+      assert.equal((await hand.open('p1', '01-a', 'effectcraft', FILM)).code, 'E_NETWORK'); await looks(); assert.equal(drawn(ran), 0);
+    });
+    await world({}, async ({ hand, at, looks, said, ran }) => { fs.writeFileSync(at('drawing.anicraft'), JSON.stringify({ document: { scenes: [{ timeline: { layers: [{ video: { id: 9, path: '//srv/share/x.mp4' } }] } }] } })); await looks(); assert.equal(drawn(ran), 0); assert.match(said.at(-1) || '', /^anicraft failed E_NETWORK/); assert.equal((await hand.open('p1', '01-a', 'anicraft', FILM, [PNG])).code, 'E_NETWORK'); });
+  });
+
+  test('hand: a work whose files are all in the film\'s folder is drawn by itself, by its whole address or a short one, and words are not addresses', () => world({}, async ({ at, looks, said, ran, root }) => {
+    fs.mkdirSync(path.join(root, 'p1', 'assets')); fs.writeFileSync(path.join(root, 'p1', 'assets', 'logo.png'), 'x'); fs.writeFileSync(at('shot.mp4'), MP4);
+    fs.writeFileSync(at('effect.ecproj'), work({ path: at('shot.mp4'), sequence: [path.join(root, 'p1', 'assets', 'logo.png'), '../../assets/logo.png', at('not there.png')], lut: at('look.cube') })); await looks();
+    assert.deepEqual(said, ['effectcraft drawing', 'effectcraft done']); assert.equal(drawn(ran), 1);
+  }));
+
+  test('hand: a work that names a file elsewhere on this computer waits until it was opened from here, and only what it named then is taken', () => world({}, async ({ hand, at, looks, later, said, ran, windows, root }) => {
+    const mine = path.join(root, 'mine.png'); const other = path.join(root, 'secret.png'); for (const f of [mine, other]) fs.writeFileSync(f, 'x');
+    fs.writeFileSync(at('shot.mp4'), MP4); fs.writeFileSync(at('effect.ecproj'), work({ path: mine })); await looks(); await looks();
+    assert.deepEqual(said, ['effectcraft drawing', `effectcraft failed E_OUTSIDE ${mine}`]); assert.equal(drawn(ran), 0); assert.equal(fs.existsSync(path.join(root, 'p1', 'hand-work.json')), false);
+    assert.equal((await hand.open('p1', '01-a', 'effectcraft', FILM)).ok, true); await looks(); assert.equal(said.at(-1), 'effectcraft done', 'opened once: drawn'); assert.equal(drawn(ran), 1);
+    // Another file, put in while its window is open: the person's. The same after it is closed: whoever wrote it, they did not.
+    fs.writeFileSync(at('effect.ecproj'), work({ path: mine, lut: `${mine}.cube` })); later('effect.ecproj', 9); await looks(); assert.equal(drawn(ran), 2); windows[0].emit('exit');
+    fs.writeFileSync(at('effect.ecproj'), work({ path: other })); later('effect.ecproj', 19); await looks(); assert.equal(drawn(ran), 2); assert.equal(said.at(-1), `effectcraft failed E_OUTSIDE ${other}`);
+    fs.writeFileSync(at('effect.ecproj'), work({ path: '../../../secret.png' })); later('effect.ecproj', 29); await looks(); assert.equal(drawn(ran), 2, 'a short address that climbs out');
+    fs.writeFileSync(at('effect.ecproj'), work({ path: mine })); later('effect.ecproj', 39); await looks(); assert.equal(drawn(ran), 3);
+    // Remembered in LlmOnLan's own data: another start of LlmOnLan knows it.
+    /** @type {string[]} */ const then = []; const again = mod.createHandWork({ folder: async () => path.join(root, 'p1'), emit: (/** @type {any} */ m) => then.push(m.state), memory: path.join(root, 'hand-work.json'), everyMs: 1e6, find: () => 'cli', run: async (/** @type {string} */ _c, /** @type {string[]} */ a) => { fs.writeFileSync(a[a.indexOf('--out') + 1], 'given'); return ''; } });
+    later('effect.ecproj', 49); again.watch('p1'); await new Promise((r) => setTimeout(r, 50)); await again.look(); await again.look(); again.stop(); assert.deepEqual(then, ['drawing', 'done']);
+  }));
+
+  test('hand: a file in the folder that may name others counts as one from elsewhere', () => world({}, async ({ at, looks, said, ran }) => {
+    fs.writeFileSync(at('shot.mp4'), MP4); fs.writeFileSync(at('room.gltf'), '{}'); fs.writeFileSync(at('effect.ecproj'), work({ path: 'room.gltf' })); await looks(); assert.equal(drawn(ran), 0); assert.match(said.at(-1) || '', /E_OUTSIDE/);
+  }));
+
+  test('hand: nothing is written through a link: not a shot\'s folder, not `shots`, not a file prepared beside', async () => {
+    await world({}, async ({ hand, at, looks, said, ran, root }) => {
+      const away = path.join(root, 'away'); fs.mkdirSync(away); fs.writeFileSync(path.join(away, 'effect.ecproj'), work({})); fs.writeFileSync(path.join(away, 'shot.mp4'), MP4);
+      fs.symlinkSync(away, path.join(root, 'p1', 'shots', '02-b'), 'junction'); const was = fs.readdirSync(away);
+      // What is prepared beside a file is ours, whatever stood there under its name.
+      fs.writeFileSync(path.join(away, 'mine.txt'), 'mine'); fs.linkSync(path.join(away, 'mine.txt'), at('shot.mp4.handwork.tmp')); assert.equal((await hand.base('p1', '01-a', MP4)).ok, true); assert.equal(fs.readFileSync(path.join(away, 'mine.txt'), 'utf8'), 'mine'); fs.rmSync(path.join(away, 'mine.txt'));
+      assert.equal((await hand.base('p1', '02-b', MP4)).code, 'E_LINK'); for (const app of ['effectcraft', 'anicraft']) assert.equal((await hand.open('p1', '02-b', app, FILM, [PNG])).code, 'E_LINK');
+      await looks(); await looks(); assert.deepEqual(fs.readdirSync(away), was); assert.equal(drawn(ran), 0); assert.deepEqual(said, ['effectcraft failed E_LINK']);
+      // A picture seen through a link inside the film is not in the film.
+      fs.symlinkSync(away, path.join(root, 'p1', 'pictures'), 'junction'); fs.writeFileSync(path.join(away, 'a.png'), 'x'); fs.writeFileSync(at('effect.ecproj'), work({ path: path.join(root, 'p1', 'pictures', 'a.png') })); await looks(); assert.equal(drawn(ran), 0); assert.match(said.at(-1) || '', /E_OUTSIDE/);
+      fs.unlinkSync(path.join(root, 'p1', 'shots', '02-b')); fs.unlinkSync(path.join(root, 'p1', 'pictures'));
+    });
+    await world({}, async ({ hand, root }) => {
+      const away = path.join(root, 'away'); fs.mkdirSync(away); fs.rmSync(path.join(root, 'p1', 'shots'), { recursive: true }); fs.symlinkSync(away, path.join(root, 'p1', 'shots'), 'junction');
+      assert.equal((await hand.base('p1', '01-a', MP4)).code, 'E_LINK'); assert.deepEqual(fs.readdirSync(away), []); fs.unlinkSync(path.join(root, 'p1', 'shots'));
+    });
   });
 
   test('hand: nothing a page sends goes out of the project, and a program that is not here is said', async () => {

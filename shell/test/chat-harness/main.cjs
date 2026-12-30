@@ -273,7 +273,7 @@ function wireHand() {
         else if (args[0] === 'info') return JSON.stringify({ layers: [] });
         return '{}';
     };
-    const hand = createHandWork({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), everyMs: 200, find: () => 'stand-in', run, show: () => { const p = new EventEmitter(); setImmediate(() => p.emit('spawn')); return p; },
+    const hand = createHandWork({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'hand-work.json'), everyMs: 200, find: () => 'stand-in', run, show: () => { const p = new EventEmitter(); setImmediate(() => p.emit('spawn')); return p; },
         emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:hand:event', m); } });
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     app.on('will-quit', () => { hand.stop(); });
