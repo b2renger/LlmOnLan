@@ -112,10 +112,10 @@ export function drawnBy(film, files) {
 /** @type {Readonly<Record<string, {key: 'effect'|'over', gives: string, work: string}>>} */
 export const HANDS = Object.freeze({ effectcraft: { key: 'effect', gives: 'effect.mp4', work: 'effect.ecproj' }, anicraft: { key: 'over', gives: 'over.webp', work: 'drawing.anicraft' } });
 
-/** The list with what the folder holds of a work done by hand: the agent may have written the list again without it. `false`, a person's own choice, stays. @param {any} film @param {string[]} paths */
-export function withHands(film, paths) {
-  let moved = false;
-  const shots = film.shots.map((/** @type {any} */ s) => { let n = s; for (const h of Object.values(HANDS)) if (typeof s[h.key] !== 'boolean' && paths.includes(`shots/${s.id}/${h.gives}`)) { n = { ...n, [h.key]: true }; moved = true; } return n; });
+/** The list with what the folder holds of a work done by hand: the agent may have written the list again without it. `false`, a person's own choice, stays, from the list that was there before (`was`) too. @param {any} film @param {string[]} paths @param {any} [was] */
+export function withHands(film, paths, was) {
+  let moved = false; const before = new Map(((was && was.shots) || []).map((/** @type {any} */ s) => [s.id, s]));
+  const shots = film.shots.map((/** @type {any} */ s) => { let n = s; for (const h of Object.values(HANDS)) if (typeof s[h.key] !== 'boolean' && paths.includes(`shots/${s.id}/${h.gives}`)) { n = { ...n, [h.key]: (before.get(s.id) || {})[h.key] !== false }; moved = true; } return n; });
   return moved ? { ...film, shots } : film;
 }
 

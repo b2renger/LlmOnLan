@@ -488,7 +488,7 @@ function createPanel(host, app) {
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
-    const works = async () => { if (film && !busy) { const h = withHands(film, paths); if (h !== film) await save(h, false); } };
+    const was = film; const works = async () => { if (film && !busy) { const h = withHands(film, paths, was); if (h !== film) await save(h, false); } };
     const at = epoch; const id = projectId;
     const r = await app.projects.listFiles(id);
     if (at !== epoch) return false;

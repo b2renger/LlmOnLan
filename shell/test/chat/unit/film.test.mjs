@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA, withHands, baseKey, handLength } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -111,6 +111,36 @@ export default (/** @type {any} */ test) => {
   test('look: only the shots a turn drew again are looked at; all of them when what they share changed', () => {
     assert.deepEqual(drawnBy(film, ['shots\\02-pont\\shot.mjs', 'refs/x.png']), ['02-pont']); assert.deepEqual(drawnBy(film, ['C:/p/shots/01-depart/shot.mjs']), ['01-depart']);
     assert.equal(drawnBy(film, ['look.mjs']).length, 3); assert.equal(drawnBy(film, ['film.json']).length, 3); assert.deepEqual(drawnBy(film, ['notes.md']), []);
+  });
+
+  test('hand: a work found in the folder is put in the list, a person\'s “without it” stays, and the list is not written for nothing', () => {
+    const there = [...paths, 'shots/01-depart/effect.mp4', 'shots/02-pont/over.webp', 'shots/02-pont/drawing.anicraft'];
+    assert.equal(withHands(film, paths), film);
+    const one = withHands(film, there); assert.deepEqual(one.shots.map((/** @type {any} */ s) => [s.effect, s.over]), [[true, undefined], [undefined, true], [undefined, undefined]]);
+    assert.equal(withHands(one, there), one); assert.equal(one.shots[1].camera, 'low');
+    const off = setShot(one, '01-depart', /** @type {any} */ ({ effect: false })); assert.equal(withHands(off, there), off);
+    // The agent wrote the list again and knows nothing of the works.
+    assert.deepEqual(withHands(film, there, off).shots.map((/** @type {any} */ s) => [s.effect, s.over]), [[false, undefined], [undefined, true], [undefined, undefined]]);
+  });
+
+  test('hand: a shot is given again to EffectCraft when its drawing, its length or the film\'s style changed, and not for a word of the list', () => {
+    const [s] = film.shots; const k = baseKey(film, s, ['a', 'b']);
+    assert.equal(baseKey(film, { ...s, name: 'x', ask: 'y', effect: true }, ['a', 'b']), k);
+    for (const o of [baseKey(film, s, ['a2', 'b']), baseKey(film, s, ['a', 'b2']), baseKey(film, { ...s, seconds: 5 }, ['a', 'b']), baseKey({ ...film, palette: 'x' }, s, ['a', 'b']), baseKey({ ...film, width: 1080 }, s, ['a', 'b'])]) assert.notEqual(o, k);
+  });
+
+  test('hand: a work shorter or longer than its shot is said, one switched off is not', () => {
+    const said = { seconds: 4, lasts: { effect: 3, over: 4.05 } };
+    assert.deepEqual(handLength({ effect: true, over: true }, said), { app: 'effectcraft', is: 3, shot: 4 });
+    assert.equal(handLength({ effect: false, over: true }, said), null); assert.equal(handLength({ effect: true }, null), null);
+    assert.deepEqual(stateOf(film.shots[0], paths, { name: 'Le départ', state: 'made', why: 'effect.mp4 does not open: x' }, []), { state: 'made', why: 'effect.mp4 does not open: x' });
+  });
+
+  test('hand: what the page gives of one shot is a film or pictures, or nothing', () => {
+    const mp4 = new Uint8Array(200); mp4.set([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]); const png = new Uint8Array(40); png.set([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]);
+    const files = (/** @type {any} */ l) => heard({ lolFilm: { shot: { n: 1, files: l } } })?.shot?.files.length;
+    assert.deepEqual([files([mp4.buffer]), files([png.buffer, png.buffer]), files([png.buffer, new ArrayBuffer(30)]), files(['x']), files('x'), files([])], [1, 2, 0, 0, 0, 0]);
+    assert.deepEqual(heard({ lolFilm: { shots: [{ id: 'a', lasts: { effect: 3, over: 'x', other: 2 } }] } })?.shots?.[0].lasts, { effect: 3, over: 0 });
   });
 
   test('look: the sheet the page sends is a JPEG of a sensible size, or nothing', () => {
