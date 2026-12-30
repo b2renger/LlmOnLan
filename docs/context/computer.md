@@ -161,14 +161,14 @@
   armed. A graph that waits for a person or a device (Button, Confirm, Dialog, Converse, a receiving box, Trigger), or that came from someone and
   was not accepted, can't be published. Its Send and Home command boxes only do a dry run; a File box does write its file. For a chat it is text in, text out: a picture is only named.
   The panel proposes each name from the graph's own arrows, on both sides (`doorName`; with none, `text`, `picture` or `answer`), and `list_graphs` gives, for the open graph, the names it
-  will have once published (`ifPublished`), so that an agent writes the page before a person publishes and guesses nothing (2026-12-30). Tests: `computer-publish`, `shell-main`, harness `k45`, `k49`.
+  will have once published (`ifPublished`), so that an agent writes the page before a person publishes and guesses nothing (2026-12-30). An Image box that holds a picture is not proposed as a way in. Tests: `computer-publish`, `shell-main`, harness `k45`, `k49`.
   **A page of LOL Vibe runs a published graph** (since 2026-12-29, not released yet; COMPUTER_BACKEND_PLAN step 3): it imports `/lol-computer.mjs`
   (`assets/agent-page/`), whose `run(name, inputs, {onStep, signal})` posts to `/lol-computer/run` on the project's own Preview server
   (`src/main/pageGraphs.ts`; never on the LAN share), answered line by line: the steps, then what comes out. An Image box is a way in too, for a page
   only: a graph that needs a picture is no tool of a chat. A page gets pictures back as data URLs, a Preview box giving the one it drew. **The person is asked once** per page and graph, with
   what goes in; the question's focus is on *Cancel*; the yes is kept in the client's own store (`computer:pages`, by project and graph), out of the project's folder where the agent writes, is
   shown in the Publish panel with *Take back*, and goes with the graph. After a No, the same page is refused for 30 s without a question. Refused before the Computer hears of
-  it: another web site (the request's `Origin` is checked), a second request while one runs, more than 12 MB (answered 413 with its own sentence; the helper makes a photo smaller first). Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
+  it: another web site (the request's `Origin` is checked), an input the graph does not take (named, with where to tick it), a second request while one runs, more than 12 MB (answered 413 with its own sentence; the helper makes a photo smaller first). Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
   LlmOnLan's own camera window, since a page in the Preview cannot open the camera: after the question of the turn, never behind it, and not for 1.5 s after a *Cancel*. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
   *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`. Since 2026-09-30 the MCP
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only

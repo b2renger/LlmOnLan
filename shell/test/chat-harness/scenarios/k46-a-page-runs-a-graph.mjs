@@ -29,7 +29,7 @@ const PAGE = '<!doctype html><html lang="fr"><head><meta charset="utf-8"></head>
     + 'import { run, takePicture } from "/lol-computer.mjs";const c=document.getElementById("c"),g=c.getContext("2d");g.fillStyle="#ff2200";g.fillRect(0,0,2000,1000);'
     + 'const noisy=()=>{const n=document.createElement("canvas");n.width=3000;n.height=2000;const q=n.getContext("2d"),d=q.createImageData(3000,2000);for(let i=0;i<d.data.length;i++)d.data[i]=i%4===3?255:Math.random()*256;q.putImageData(d,0,0);return n.toDataURL("image/png")};'
     + 'let ctl=null;const go=async(m)=>{const steps=[],mine=new AbortController();ctl=mine;const o={signal:mine.signal,onStep:(s)=>steps.push(s)};'
-    + 'try{const out=m.camera?await takePicture(o):await run(m.graph,m.photo?{photo:m.photo==="url"?noisy():c}:{text:m.text},o);parent.postMessage({k46:{id:m.id,steps,out}},"*")}'
+    + 'try{const out=m.camera?await takePicture(o):await run(m.graph,{...(m.photo?{photo:m.photo==="url"?noisy():c}:{}),...(m.text?{text:m.text}:{})},o);parent.postMessage({k46:{id:m.id,steps,out}},"*")}'
     + 'catch(e){parent.postMessage({k46:{id:m.id,steps,error:e.message,name:e.name}},"*")}};'
     + 'addEventListener("message",(e)=>{if(e.data&&e.data.go)go(e.data.go);if(e.data&&e.data.stop)ctl.abort()});go({id:"load",graph:"redis",text:"bonjour"});</script></body></html>';
 
@@ -163,6 +163,8 @@ export default [
             h.assert(/No graph named “nothing” is published/.test((await answer(h, 'none')).error || ''), 'an unknown name says what to do');
             await tell(h, { go: { id: 'empty', graph: 'vois_la_photo', text: 'x' } });
             h.assert(/needs: photo \(a picture\)/.test((await answer(h, 'empty')).error || ''), 'an input left out is named');
+            await tell(h, { go: { id: 'extra', graph: 'vois_la_photo', photo: true, text: 'x' } });
+            h.assert(/does not take: text\..*What goes in/.test((await answer(h, 'extra')).error || ''), 'an input the graph has no place for is refused, not dropped');
 
             // 3. The page's Stop; two at once.
             await h.mock.state({ askDelayMs: 4000 });

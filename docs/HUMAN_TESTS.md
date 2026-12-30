@@ -18,10 +18,10 @@ The open tests. What each needs is under its name; the header above says what is
 
 ### T17 The next release, tried first: a film, and a page in front of a graph (8 min)
 *Needs:* any Windows computer with LlmOnLan, a farm with a free seat, and the test installer
-`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.32+n50b-windows-x64.exe` (built 2026-12-30, unsigned:
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.32+n50c-windows-x64.exe` (built 2026-12-30, unsigned:
 *More info ▸ Run anyway*). It is v0.2.32 with everything on `main` since, the review of 2026-12-30 included. It installs over your
 client and keeps your data; the next release installs over it by itself.
-1. Close LlmOnLan, run the installer, open it: *About* says **0.2.32+n50b**. An old chat opens, and Open WebUI answers.
+1. Close LlmOnLan, run the installer, open it: *About* says **0.2.32+n50c**. An old chat opens, and Open WebUI answers.
 2. **A film.** LOL Vibe ▸ **New chat** ▸ **Project** (at the top) ▸ a name. If the panel offers to install the coding agent, accept
    (about 120 MB, once). Ask: *"Fais un film de 20 secondes, en papier découpé, qui raconte la première journée d'une étudiante dans
    notre école de design."* After about a minute, in the Preview: **Lire**, then **Fabriquer le film (.mp4)** and **Enregistrer**.
@@ -30,8 +30,9 @@ client and keeps your data; the next release installs over it by itself.
    page où j'écris le lieu et qui montre les trois ambiances."* About a minute. Then **Computer** ▸ **Publish** ▸ tick **Published**, and
    nothing else. Back in LOL Vibe, write a place in the page, press its button, **Allow**: three answers in under 10 s.
 4. In the Computer, open another graph, then this one again: each box still shows what it showed.
+*To go back:* install `LlmOnLan-Setup-0.2.32-windows-x64.exe` from the release page over it. Your data stays.
 *Expect:* each as written. Tell me whether you would show the film to somebody, and where step 3 made you hesitate. Walked by the session
-on 2026-12-30 with these sentences (DEVLOG): the film in 58 s, its .mp4 in 6 s; the graph and its page in 54 s, the page's answer in 8 s.
+on 2026-12-30 with these sentences (DEVLOG): the film in 58 s, its .mp4 in 6 s; the graph and its page in 53 to 57 s, the page's answer in 8 s, three times on blank profiles; and the same with a photo to describe.
 - [ ] Done · Found:
 
 ### T14 The PRO 6000's farm on farm-v0.0.71: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
@@ -44,6 +45,7 @@ says *"cancel it where you started it"*, not *"write cancel"*; a ComfyQ machine 
 2 s, not at every poll of every job. Nothing a person does changes. **Checked** (DEVLOG 2026-12-24 and 29): the farm's
 suite 362 on both Nodes (each new test fails without its change); the client's release check with farm-v0.0.71's own
 packed files as the second farm passed on Open WebUI 0.14.3.
+*If farm-v0.0.72 is out when you read this, run the two steps on that one instead: it holds the same changes, and more.*
 1. If the Farm app's window does not say *v0.0.71*, take the update it offers, or `LlmOnLan-Farm-Setup-0.0.71.exe` from
    the release page (unsigned: *More info ▸ Run anyway*). The farm comes back on the engine it had.
 2. A chat in Open WebUI and one in LOL Vibe answer; a photo attached in Open WebUI is described.

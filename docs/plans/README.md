@@ -465,7 +465,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   values; (3) the files a person picks for a creative app, and what it made, are copied under `DATA_DIR/apps`; (4) the picked files' names, and which apps are
   on, reach the model too; (5) *new chats have it*: only on a computer with a creative app; (6) a published graph's inputs and outputs are named to the
   model, and LOL Vibe's agent with *Use the Computer* gets the list; (7) blender-mcp comes inside the app, it is not fetched by pip; (8) Open WebUI's *Share*
-  can open openwebui.com (`ENABLE_COMMUNITY_SHARING`, on by default there): say it, or switch it off by env. **S**.
+  can open openwebui.com (`ENABLE_COMMUNITY_SHARING`, on by default there): say it, or switch it off by env. **S**. **(1), (3), (4), (5) and (6) are about work v0.2.33 ships for the first time:
+  they go in before that release, with the owner's yes** (n° 50's question 1 holds their exact words, its question 4 the other three).
 - **The plans of 2026-12-29** ([the overview](NEXT_CHAPTER_OVERVIEW.md)): what is not approved yet of each, in the order
   recommended. No code before the owner's yes:
   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md): the ArtCraft suite, SketchUp, Rhino, physika, and a chat that suggests its tools.

@@ -42,6 +42,7 @@ registerStrings('publish', {
   pageNoProject: 'This page’s project is not on this computer any more.',
   pageNoGraph: 'No graph named “{name}” is published. Open it in the Computer, press Publish, and turn Published on.',
   pageNeeds: 'The graph “{name}” needs: {list}.',
+  pageExtra: 'The graph “{name}” does not take: {list}. In its Publish panel, tick that box under “What goes in”.',
   pageNotPicture: '{name} is not a picture this can read.',
   cameraTitle: 'The page of “{page}” asks for a picture',
   cameraTake: 'Take the picture',
