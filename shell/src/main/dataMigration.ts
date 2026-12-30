@@ -10,6 +10,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { asOnDisk, removeTree } from './removeTree';
 
 export interface MoveResult { ok: boolean; error?: string }
 export interface MoveOptions { exclude?: string[] }
@@ -51,11 +52,21 @@ export function copyDataDir(src: string, dest: string, opts: MoveOptions = {}): 
         if (isInside(dest, src)) return { ok: false, error: 'The current data folder is inside the new folder.' };
         if (dirHasData(dest)) return { ok: false, error: NOT_EMPTY };
         fs.mkdirSync(dest, { recursive: true });
-        const skipped = new Set(exclude.map((n) => path.resolve(src, n)));
-        fs.cpSync(src, dest, {
+        const from = fs.realpathSync(src);
+        const skipped = new Set(exclude.map((n) => path.resolve(from, n)));
+        // A link is carried over as a link, by us: cpSync asks Windows for a right most people do not have (the whole move
+        // was then refused), and one that points inside the data folder would go on pointing at the old place.
+        const carry = (p: string, to: string): boolean => {
+            if (path.resolve(p) === from || !fs.lstatSync(p).isSymbolicLink()) return true;
+            const end = path.resolve(path.dirname(p), fs.readlinkSync(p));
+            let folder = true; try { folder = fs.statSync(p).isDirectory(); } catch { /* it points at nothing: kept so */ }
+            fs.symlinkSync(isInside(from, end) ? path.join(dest, path.relative(from, end)) : end, to, folder ? 'junction' : 'file');
+            return false;
+        };
+        asOnDisk(() => fs.cpSync(from, dest, {
             recursive: true, errorOnExist: false, force: true,
-            filter: (p) => !skipped.has(path.resolve(p)),
-        });
+            filter: (p, to) => !skipped.has(path.resolve(p)) && carry(p, to),
+        }));
         return { ok: true };
     } catch (e) {
         return { ok: false, error: (e as Error).message };
@@ -70,8 +81,8 @@ export function moveDataDir(src: string, dest: string, opts: MoveOptions = {}): 
     if (!copied.ok) return copied;
     try {
         if (fs.existsSync(src) && path.resolve(src) !== path.resolve(dest)) {
-            if (!exclude.length) fs.rmSync(src, { recursive: true, force: true });
-            else for (const n of movedEntries(src, exclude)) fs.rmSync(path.join(src, n), { recursive: true, force: true });
+            if (!exclude.length) removeTree(src);
+            else for (const n of movedEntries(src, exclude)) removeTree(path.join(src, n));
         }
         return { ok: true };
     } catch (e) {

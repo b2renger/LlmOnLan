@@ -9,7 +9,7 @@ before 2026-12-29 17:30 has shipped since, in client **v0.2.32** (2026-12-29), F
 an earlier release. On `main` and not released: for the client, ComfyQ's own server behind Open WebUI's tool
 (`3065ccf5`), Generate following its job after a restart (`40c56651`), the Computer's new tools, the apps' door, a graph
 published as a tool, a page in front of one, films made of code (`8b4a16d0` to `7bf1de65`), and the fixes of the review of
-2026-12-30 (`7289599a`, `a904950f`), fourteen of them of faults in the released v0.2.32; for the farm, the first item after the next
+2026-12-30 (`7289599a`, `a904950f`, `0230c417` and the one after), fifteen of them of faults in the released v0.2.32; for the farm, the first item after the next
 chapter's steps below ([status](../context/status.md)).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big

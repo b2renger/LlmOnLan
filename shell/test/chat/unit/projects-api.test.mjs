@@ -377,7 +377,8 @@ export default (test) => {
   });
 
   test('cleanup', () => {
-    for (const r of roots) { try { fs.rmSync(r, { recursive: true, force: true }); } catch { /* ignore */ } }
+    const { removeTree } = require(path.join(path.dirname(BUILT), 'removeTree.js'));
+    for (const r of roots) { try { removeTree(r); } catch { /* ignore */ } }
     assert.ok(true);
   });
 };

@@ -92,6 +92,7 @@ export default (test) => {
   });
 
   test('cleanup: the folders this file made', () => {
-    for (const d of tmpMade.splice(0)) { try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 3 }); } catch { /* a file still held: left */ } }
+    const { removeTree } = require(path.join(BUILD, 'removeTree.js'));   // Electron's own rmSync stops at a link and at a read-only file
+    for (const d of tmpMade.splice(0)) { try { removeTree(d); } catch { /* a file still held: left */ } }
   });
 };

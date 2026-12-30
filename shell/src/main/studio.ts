@@ -16,6 +16,7 @@ import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
+import { removeTree } from './removeTree';
 import { killTree } from './util';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
 import {
@@ -94,7 +95,7 @@ export function pruneSessions(home: string, now = Date.now(), days = SESSION_KEE
             if (!s.isDirectory()) continue;
             const sdir = path.join(pdir, s.name);
             if (newest(sdir) >= cutoff) continue;
-            try { fs.rmSync(sdir, { recursive: true, force: true }); gone++; } catch { /* in use: next start */ }
+            try { removeTree(sdir); gone++; } catch { /* in use: next start */ }
         }
         try { if (fs.readdirSync(pdir).length === 0) fs.rmdirSync(pdir); } catch { /* not empty, or in use */ }
     }
@@ -1277,9 +1278,9 @@ export function seedSkills(bundled: string, dir: string, stampFile: string): voi
                 if (theirs !== now) {
                     if (theirs !== stamps[name] && !SEEDED_BEFORE_STAMPS.has(theirs)) continue;
                     // Copy beside, then swap: a file locked part-way (Windows EBUSY/EPERM) must not leave half a skill.
-                    fs.rmSync(next, { recursive: true, force: true });
+                    removeTree(next);
                     copyTree(from, next);
-                    fs.rmSync(to, { recursive: true, force: true });
+                    removeTree(to);
                     fs.renameSync(next, to);
                 }
             } else copyTree(from, to);
@@ -1288,7 +1289,7 @@ export function seedSkills(bundled: string, dir: string, stampFile: string): voi
             // Seeding never stops the coding agent from starting. Put the bundled copy back over whatever is left and
             // stamp what is there as ours, so the next start replaces it cleanly instead of taking it for a person's edit.
             try { copyTree(from, to); stamps[name] = treeHash(to); } catch { /* left as it is; tried again next start */ }
-            try { fs.rmSync(next, { recursive: true, force: true }); } catch { /* a leftover beside it is harmless */ }
+            try { removeTree(next); } catch { /* a leftover beside it is harmless */ }
         }
     }
     if (JSON.stringify(stamps) === before) return;

@@ -20,7 +20,9 @@ if (!process.versions.electron) {
 const { copyTree } = require(path.join(__dirname, '..', 'build', 'main', 'copyTree.js'));
 let passed = 0;
 const test = (name, fn) => { fn(); console.log(`  ok  ${name}`); passed++; };
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'lol-copytree-'));
+const made = [];
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-copytree-')); made.push(d); return d; };
+process.on('exit', () => { for (const d of made) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* still held: left */ } } });
 const write = (root, rel, text) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const NEW = ['vllm/install.sh', 'vllm/relay.py', 'vllm/serve.sh', 'vllm/status.sh', 'vllm/stop.sh', 'src/up.js'];

@@ -18,6 +18,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { removeTree } from './removeTree';
 
 /** The folder, inside DATA_DIR, that holds the main window's Chromium session. */
 export const CLIENT_DIR_NAME = 'lol-client';
@@ -90,7 +91,7 @@ export function migrateLegacy(userDataDir: string, clientDir: string): LegacyRes
     } catch (e) {
         for (const n of touched) {
             if (preexisting.has(n)) continue;
-            try { fs.rmSync(path.join(clientDir, n), { recursive: true, force: true }); } catch { /* best effort */ }
+            try { removeTree(path.join(clientDir, n)); } catch { /* best effort */ }
         }
         return { ok: false, copied: [], error: (e as Error).message };
     }
@@ -125,11 +126,11 @@ export function movePendingClientData(from: string, to: string, now: Date = new 
 
     const staging = `${dest}.moving`;
     try {
-        fs.rmSync(staging, { recursive: true, force: true });     // a leftover of an attempt that died
+        removeTree(staging);     // a leftover of an attempt that died
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         copyTree(src, staging);
     } catch (e) {
-        try { fs.rmSync(staging, { recursive: true, force: true }); } catch { /* best effort */ }
+        try { removeTree(staging); } catch { /* best effort */ }
         return { ok: false, moved: false, error: (e as Error).message };
     }
 
@@ -148,12 +149,12 @@ export function movePendingClientData(from: string, to: string, now: Date = new 
         if (replacedTo && !fs.existsSync(dest)) {
             try { fs.renameSync(replacedTo, dest); } catch { /* it stays at replacedTo, intact */ }
         }
-        try { fs.rmSync(staging, { recursive: true, force: true }); } catch { /* best effort */ }
+        try { removeTree(staging); } catch { /* best effort */ }
         return { ok: false, moved: false, error: (e as Error).message };
     }
 
     try {
-        fs.rmSync(src, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
+        removeTree(src);
         return { ok: true, moved: true, replacedTo };
     } catch (e) {
         return { ok: true, moved: true, replacedTo, warning: `Copied, but could not remove ${src}: ${(e as Error).message}` };

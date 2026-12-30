@@ -4147,7 +4147,7 @@ test('classify + stt start AFTER the farm is public, and their installs never bl
     const c = defaultConfig();
     // "Its first download is ahead", whatever this machine downloaded before: an empty llama.cpp folder (a run of
     // vllm-lifecycle.js leaves document search's model in farm/.models, which made this test fail).
-    c.llamacpp.binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-nobin-'));
+    c.llamacpp.binDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-nobin-')); process.once('exit', () => fs.rmSync(c.llamacpp.binDir, { recursive: true, force: true }));
     assert.deepEqual(svcs.filter((s) => s.desc.late === true).map((s) => s.id), ['bus', 'comfyq', 'classify', 'svg'], 'the heavy first start is late, and the quick bus and ComfyQ\'s listener before it');
     assert.deepEqual(svcs.filter((s) => s.isLate(c)).map((s) => s.id), ['bus', 'comfyq', 'embed', 'classify', 'stt', 'svg'], 'document search too while its first download is ahead');
     const upSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
@@ -9181,7 +9181,8 @@ const withStorageRoot = (tag, fn) => async () => {
         Object.assign(ST.DEFAULT, defaults);
         if (hub === undefined) delete process.env.HF_HUB_CACHE; else process.env.HF_HUB_CACHE = hub;
         ST.useStorage({ storage: before });
-        try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) { console.error(`       (scratch folder not removed: ${e.message})`); }
+        // Not rmSync: Electron's leaves a folder that holds a Windows folder link, and deletes what the link points to.
+        try { await fs.promises.rm(root, { recursive: true, force: true }); } catch (e) { console.error(`       (scratch folder not removed: ${e.message})`); }
     }
 };
 

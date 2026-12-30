@@ -25,7 +25,11 @@
 >   panel** (it stayed 300 px high in any window);
 > - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
 >   told that the model server was not answering when it was); *Plan capacity* says 32 people may start together on an RTX PRO 6000 (it said 16;
->   [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md) step 1).
+>   [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md) step 1);
+> - client: **the fixes of the review of 2026-12-30** (`7289599a`, `a904950f`, `0230c417` and the commit after them;
+>   [SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)), fifteen of the 23 of faults people have in v0.2.32: a move of the
+>   data folder could delete files outside it; a graph with a photo sent the whole photo to the model as text; *Ask a dataset*, *Open data*
+>   and the charts a model reads.
 
 > **Client v0.2.31, released 2026-12-23 15:47 (the owner's word of 15:20), tag on `728178aa`:** every client change
 > below marked *on `main`, not released* up to `985b97d0` is in it. That includes Open WebUI 0.14.3 with no sign-in, the

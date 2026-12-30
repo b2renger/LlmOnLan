@@ -1377,6 +1377,51 @@ export default (test) => {
       'a missing source is still "nothing to copy"');
   });
 
+  // Night n° 50's review: Electron's own fs.rmSync goes through a Windows folder link and deletes what it points to. The
+  // move answered ok, and a person's other folder was empty. Only Electron's Node shows it: run this file with on-electron.
+  test('moveDataDir: a project that links to a folder elsewhere: that folder keeps its files, the link still works', () => {
+    const root = tempDir('owui-move-link');
+    const src = path.join(root, 'old'); const dest = path.join(root, 'new'); const other = path.join(root, 'my-other-work');
+    const project = path.join(src, 'LOL Studio Projects', 'site');
+    write(path.join(other, 'thesis.txt'), 'a year of work');
+    write(path.join(project, 'index.html'), '<h1>');
+    write(path.join(project, 'packages', 'ui', 'ui.js'), 'ui');
+    { const el = /** @type {any} */ (process); el.noAsar = true; try { write(path.join(project, 'dist', 'app.asar'), 'one file, a folder to Electron\'s fs'); } finally { el.noAsar = false; } }
+    write(path.join(project, '.git', 'objects', '02', '145a'), 'blob');
+    fs.chmodSync(path.join(project, '.git', 'objects', '02', '145a'), 0o444);            // as git leaves each object
+    fs.symlinkSync(other, path.join(project, 'assets'), 'junction');                      // out of the data folder
+    fs.symlinkSync(path.join(project, 'packages', 'ui'), path.join(project, 'ui'), 'junction');   // inside it (a workspace)
+    fs.symlinkSync(path.join(root, 'nowhere'), path.join(project, 'gone'), 'junction');   // and one that points at nothing
+    assert.deepEqual(DM.moveDataDir(src, dest), { ok: true });
+    assert.equal(fs.readFileSync(path.join(other, 'thesis.txt'), 'utf8'), 'a year of work', 'what the link points to is not ours to delete');
+    assert.equal(fs.existsSync(src), false, 'the old folder is gone, its read-only file and its dead link too');
+    const moved = path.join(dest, 'LOL Studio Projects', 'site');
+    assert.equal(fs.lstatSync(path.join(moved, 'assets')).isSymbolicLink(), true, 'the link is carried over as a link');
+    assert.equal(fs.readFileSync(path.join(moved, 'assets', 'thesis.txt'), 'utf8'), 'a year of work');
+    { const el = /** @type {any} */ (process); el.noAsar = true; try { assert.equal(fs.lstatSync(path.join(moved, 'dist', 'app.asar')).isFile(), true); } finally { el.noAsar = false; } }
+    assert.equal(fs.readFileSync(path.join(moved, 'ui', 'ui.js'), 'utf8'), 'ui', 'a link inside the data folder follows it');
+    assert.equal(fs.lstatSync(path.join(moved, 'gone')).isSymbolicLink(), true);
+  });
+
+  test('moveDataDir: a data folder that is itself a link: its files move, once', () => {
+    const root = tempDir('owui-move-root');
+    const real = path.join(root, 'big-disk'); const src = path.join(root, 'data'); const dest = path.join(root, 'new');
+    write(path.join(real, 'webui.db'), 'db'); write(path.join(real, 'lol-client', 'x'), 'held open');
+    fs.symlinkSync(real, src, 'junction');
+    assert.deepEqual(DM.moveDataDir(src, dest, { exclude: ['lol-client'] }), { ok: true });
+    assert.equal(fs.readFileSync(path.join(dest, 'webui.db'), 'utf8'), 'db');
+    assert.deepEqual(fs.readdirSync(real), ['lol-client']);
+  });
+
+  // A folder that can hold a person's or an app's files is removed by removeTree. These four hold only what we put there
+  // ourselves (the chat engine, the helper's own environment, the embedding model's cache, a marker file).
+  test('no recursive rmSync in the main process but on folders of our own', () => {
+    const dir = new URL('../../../src/main/', import.meta.url);
+    const own = new Set(['sidecarManager.ts', 'mcpoSupervisor.ts', 'configBridge.ts', 'sidecar.ts', 'removeTree.ts']);
+    const found = fs.readdirSync(dir).filter((f) => f.endsWith('.ts') && !own.has(f) && /rmSync\([^;]*recursive/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
+    assert.deepEqual(found, []);
+  });
+
   test('prepareClientData + store: a Preferences move lands at the next boot and the marker is cleared', () => {
     const ud = tempDir('boot-ud');
     const oldData = path.join(tempDir('boot-old'), 'data');
@@ -3154,6 +3199,7 @@ export default (test) => {
   });
 
   test('cleanup', () => {
-    for (const d of temps) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* best effort */ } }
+    const { removeTree } = require(path.join(BUILD, 'removeTree.js'));
+    for (const d of temps) { try { removeTree(d); } catch { /* best effort */ } }
   });
 };

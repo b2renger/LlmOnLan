@@ -19,6 +19,7 @@ import * as os from 'os';
 import * as path from 'path';
 import type { McpTool } from './mcp';
 import { mimeOf } from './comfyqTools';
+import { removeTree } from './removeTree';
 
 export const APPS_PATH = '/apps';
 export const APPS_FILES = `${APPS_PATH}/files/`;
@@ -347,7 +348,7 @@ export function makeAppsDoor(deps: AppsDeps) {
             try { const r = await l.ready; return { ok: true, name: row.name, version: r.version, tools: r.tools.length }; } catch (e) { return { ok: false, why: scrub(String((e as Error)?.message || e), dir) }; } finally {
                 // The folder goes once the app has ended, with what it wrote there: a running app holds its files.
                 await new Promise<void>((r) => { if (l.p.exitCode !== null || l.p.signalCode !== null || !l.p.pid) return r(); setTimeout(r, 2000); l.p.once('close', () => r()); l.p.kill(); });
-                try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* the app holds a file: the system's temporary folder keeps it */ }
+                try { removeTree(dir); } catch { /* the app holds a file: the system's temporary folder keeps it */ }
             }
         },
         /** Every app's process ended (the app quits, the data folder moves), or one app's (its switch off). */

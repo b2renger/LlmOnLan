@@ -399,7 +399,9 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   `lol-client` before the window opens, then removes the old copy; **start fresh** saves `dataDir` and
   relaunches (the old data stays where it was). A move goes into an empty folder only: a folder that holds data is
   refused before Open WebUI stops and offered only as it is, **Use this folder** (`dataMigration.ts` `NOT_EMPTY`;
-  2026-11-05, v0.2.16). Default: `<userData>/owui-data`.
+  2026-11-05, v0.2.16). A folder link inside a project is carried over as a link, and what it points to is never touched:
+  the old folder is removed by `removeTree.ts`, never by a recursive `fs.rmSync`, which in Electron goes through such a
+  link and deletes what is behind it (2026-12-30, not released yet; up to v0.2.32 a move could do that). Default: `<userData>/owui-data`.
 - **Connection** — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
   "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
 - **Assistant tools** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,

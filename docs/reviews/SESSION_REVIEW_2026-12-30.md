@@ -6,17 +6,18 @@ n° 49, the day and evening of 12-29 and the first hours of 12-30 (the client v0
 released inside it). The area in depth, in rotation after LOL Vibe and the IDE: **the Computer**, last read whole in
 [SESSION_REVIEW_2026-12-03](SESSION_REVIEW_2026-12-03.md).*
 
-**In numbers:** 4 high, 10 medium, 8 low, 8 questions. **All 22 fixed the same night**, each code fix with a test that
+**In numbers:** 5 high, 10 medium, 8 low, 8 questions. **All 23 fixed the same night**, each code fix with a test that
 failed before it. Every finding was proved by running the code, or on the real model: Qwen4-35B-A3B on spark-59f9's open
 farm, as one person, from a scratch client. **The advisor read the list** (02:39) and asked what each green *Done*
 really contained: that question found H4, M6 and M9, and doubled the reach of H3. Asked again at the end (03:02), it corrected
-four sentences of this page and led to M10.
+four sentences of this page and led to M10. H5 came last, after the page was written, from asking why a test left
+folders in the temporary folder.
 
 **What the night teaches:** a box says *Done* when its code ended, and a lesson ticks a step when its box ran. Neither
 says that the answer is about the question. Twelve green boxes stood over a chart of departments titled *Festival Types
 in France*. The next review reads the values, not the states.
 
-**In people's hands today:** 14 of the 22 are in the released v0.2.32, checked in its tag: H1 to H4, M4 to M7, M9, M10, L3 and L6 to
+**In people's hands today:** 15 of the 23 are in the released v0.2.32, checked in its tag: H1 to H5, M4 to M7, M9, M10, L3 and L6 to
 L8. The other eight are in work not released yet.
 
 ## High
@@ -55,6 +56,22 @@ An SVG with a `viewBox` and no width is 300 px wide to a browser, and the pictur
 18:30; the model wrote *"peaks in the late evening stretch"*. Then the same request on both pictures, 20 times each,
 asking when the long rest begins and ends, right within an hour: **0 of 20 at 300 × 150, 15 of 20 at 1024 × 512**.
 *Fix:* an SVG is drawn at 1,024 px on its longest side. The template run three times more: the right part of the day each time.
+
+### H5 · `src/main/dataMigration.ts` `moveDataDir` · moving the data folder deleted files outside it
+*Preferences, Data location, Change folder, move* copies the folder, then removes the old one with `fs.rmSync`. Since Node 23
+that call is native code, and Electron's build of it does not take a Windows folder link (a *junction*: `mklink /J`,
+`npm link`, workspaces, pnpm) for a link: it goes in and deletes what the link points to. *Proof:* the released code on
+Electron 45.7.0, a data folder with one LOL Vibe project that holds a link to a folder elsewhere: the move answered
+`{"ok":true}`, that folder was **empty**, and the new place held a link to it. The same call on this computer's own Node
+26 keeps the files, and so does Electron's `fs.promises.rm` (18 cases on each Node). Others met it
+([Orca](https://github.com/stablyai/orca/pull/93315), [OpenClaw](https://github.com/openclaw/openclaw/issues/205369)).
+*Who can meet it:* somebody whose project holds such a link, with Windows' Developer Mode on (it is on here). Without
+it, by Windows' own rule for links, the copy is refused and nothing is removed: not tried.
+Two smaller faults of the same move, proved too: one read-only file (a git history made by git holds many) left the old
+folder in place; and a packaged Electron app in a project (`app.asar`) arrived as a folder, which no longer starts.
+*Fix:* `removeTree.ts` takes a link off and never follows it; the move carries a folder link over itself, and one that
+points inside the data folder points at the new place. Used wherever a person's or an app's files are removed; a test
+refuses a new recursive `rmSync` elsewhere in the main process. The farm's own moves use another call, which is safe.
 
 ## Medium
 
@@ -144,7 +161,7 @@ asking when the long rest begins and ends, right within an hour: **0 of 20 at 30
 
 **Not read:** the drawings themselves in `lol-shapes.mjs`, `lol-styles.mjs` and `lol-subjects.mjs`; the tests of the farm's
 held patches. **Not run:** a real camera, a board, a voice, two chats at once through the apps' door, a class at once, the
-packed client, a Mac.
+packed client (run after this page was written, 03:33: it passed), a Mac.
 
 ## The suites
 
