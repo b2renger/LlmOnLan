@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (13:57-14:14), by day: **why Basalt v0.12.0 makes a class wait** (found, and measured), and the owner's first sum-up page
+
+- **Basalt v0.12.0:** its change #3936 reads questions beside the replies being written; `CUDA_MODULE_LOADING=LAZY` brings the old order back. Four rounds on the empty card: as shipped 10.9 to 11.3 s,
+  with the setting 4.9 to 5.3, v0.10.0 4.7 to 5.2. It gives a class nothing more, so the pin stays. RESULTS ▸ *Why Basalt v0.12.0 makes a class wait*. The bench: `class-bench.mjs`, as on 12-29.
+- **The sum-up page** (`docs/reports/`): where each thing the owner asked for stands, the four windows and how they work together, and a drawing of the LOL Motion tab made with
+  pictures of our own film. Looked at in a headless browser at 1280 and 400 px, light and dark. The rule for each session is in `docs/sessions/README.md` and the skill.
+- **Corrected:** Strata's smallest Qwen4 needs a second file of 11.5 GB, so about 23 GB on disk and not 11.5.
+- Another session's ComfyUI ran on the card from 14:02:20 to 14:03:50: only the second round's loading fell in it (140 s against 50), its measures began after.
+
 ## 2026-12-30 (05:28-06:32), by night (session n° 50): **a page's photo was dropped, and the caption was about another picture** (finding M13, its third part)
 
 - **Found by asking for a photo in place of a word,** in the packed client of `39507141` on a blank profile. The agent made a graph that writes a photo's caption, tried it with a one-pixel red picture, and wrote the page. The page

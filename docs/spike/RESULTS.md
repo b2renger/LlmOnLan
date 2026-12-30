@@ -3346,12 +3346,39 @@ INT8 K/V. Two warm-up runs a round, then 1, 16 and five times 32 people. The arc
 - **Why, seen in the replies' own times:** on v0.10.0 the 32 first words come together, at 4.7 s. On v0.12.0 they come one
   after another, 0.6 s for the first person to 11.4 s for the last. Its notes say it: a prompt is now read *beside* the
   running replies, in small parts, so that *"a long prompt no longer stops the other chats"*. No setting of it was found
-  in its documentation. A gain for people who arrive one at a time, a loss for a class that starts together.
+  in its documentation (one was, the next day: the next section). A gain for people who arrive one at a time, a loss for a class that starts together.
 - Pictures and tool calls the same on both (one picture; 16 tool calls at once, 16 right). **Not measured:** 16 pictures
   at once: the check's own rule misread Basalt's wording on all three rounds.
 - **One request of 32 was answered 502 by our own gate** during v0.12.0's round: a fault of the farm's, not Basalt's,
   found by it and fixed the same evening (DEVLOG 2026-12-29).
 - Files: `results/pro6000-farm071-basalt01{0,2}0-qwen4mxfp8-524k-48seats-{a1,b,a2}-class-*-20261229.json`.
+
+# Why Basalt v0.12.0 makes a class wait, and what undoes it (RTX PRO 6000, the farm closed, 2026-12-30 13:59-14:11, by day)
+
+**Why:** the owner, 2026-12-30 13:56: *"You need to investigate"*. Read in Basalt's own changes, then tried: the same bench, files, model and
+settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as shipped, LAZY again, v0.10.0.
+
+- **The cause:** its change [#3936](https://github.com/jesdga95/basalt/pull/3936), merged on 27 December, reads a question *beside* the replies that are being written. With 32 at once the
+  first reply starts, and the other questions are read in slices beside it.
+- **There is no flag, but a condition:** Basalt keeps its old order when the graphics card's programs load on first use, `CUDA_MODULE_LOADING=LAZY` in its
+  environment. The farm passes its own environment on (`farm/src/basalt.js` `basaltEnv`), so it can be set without a change of code.
+
+| 32 people, five runs a round | v0.10.0 | v0.12.0 as shipped | v0.12.0, LAZY, two rounds |
+|---|---|---|---|
+| cold start: first word p95 | 4.74, 5.21, 4.98, 4.93, 4.74 s | **10.91, 11.28, 11.23, 11.19, 11.07 s** | 5.29, 5.03, 4.99, 4.94, 4.91; 4.97, 5.00, 5.04, 5.04, 5.06 s |
+| cold start: first word, half the people | 4.7 to 5.0 s | 5.0 to 5.5 s | 4.9 to 5.3 s |
+| under way: first word p95 | 0.29 to 0.89 s | 0.38 to 0.45 s | 0.26 to 0.60 s |
+| under way: speed, median | 62 to 75 tok/s | **73 to 87** | 56 to 68 |
+| 16, cold start: first word p95 | 2.42 s | 4.96 s | 2.73, 2.66 s |
+
+- **The cause is confirmed:** with the condition the 32 first words come together again (half of the people and the last at the same moment).
+- **It gives a class nothing over v0.10.0:** 4 runs of 10 under 5 s against 4 of 5, and the same speed under way. The speed v0.12.0 gains under way comes with the
+  reading beside, and leaves with it. **The pin stays v0.10.0.**
+- **Its makers' correction, [#5436](https://github.com/jesdga95/basalt/pull/5436)**, was merged on 30 December at 07:19 UTC and is in no release yet: questions under 16,384 tokens that arrive together are
+  read whole before the replies start, **but at most 65,536 tokens of them**. This class brings about 128,000 (32 × 4,000), so half of it may still wait. To measure at the next release.
+- Every reply was whole in the four rounds (32 of 32), and the tool calls right (16 of 16).
+- *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
+- Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
 
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 

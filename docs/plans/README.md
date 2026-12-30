@@ -675,7 +675,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   once, but a first word after 16 to 18 s when a class starts together (Basalt v0.10.0: 4.7 s). Look again if NVIDIA
   qualifies many people at once.
 - **Basalt v0.11.0 and v0.12.0: measured and set aside** (2026-12-23 and 12-29, RESULTS): a class starting together waits
-  5.1 to 5.3 s, then 11 s. The pin stays v0.10.0; measure each new release the same way before moving it.
+  5.1 to 5.3 s, then 11 s. The pin stays v0.10.0; measure each new release the same way before moving it. The cause and the one setting that undoes it
+  (`CUDA_MODULE_LOADING=LAZY`, no better than v0.10.0) are known since 12-30; **the next release holds its makers' correction (#5436): measure it with 32 people first**.
 
 - **A project's page that reads an ESP32 directly over `ws://`** (LOLVIBE_SKILLS_PLAN question 6): **dropped**, the
   owner 2026-12-14 (*"2 no"*). Boards go through the Computer's boxes; not asked again.

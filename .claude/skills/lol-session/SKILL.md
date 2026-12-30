@@ -137,6 +137,9 @@ needs (a test, a decision, the farm at a quiet hour).
    next, then the details (not done and why, found, the run). Keep the ids. Its assets go in
    `docs/sessions/assets/<date>-n<number>/`: they are published, nothing about a person in them. Look at the page once
    in a headless browser. Short: the detail is in the DEVLOG.
+   **And the owner's sum-up**, `docs/reports/summary-<date>-<hhmm>.html` (owner, 2026-12-30: *"we will need this kind of reporting for each session"*):
+   where each thing they asked for stands, one row each, then the figures, the questions and what waits for them. `docs/sessions/README.md` ▸
+   *The sum-up* says how; copy the newest one, look at it once in a headless browser.
 3. **Is a release due?** If the unpushed commits (`git log origin/main..main`) hold something people should get (a fix
    they are hitting, a feature that is whole and tested), open the summary with `RELEASE READY`: what it brings, and
    which HUMAN_TESTS a person should run first. Raise it early, for small batches. Do not push `main` or tag until the
@@ -147,4 +150,4 @@ needs (a test, a decision, the farm at a quiet hour).
    done in a few lines, then **the questions, at most five**: each one standing alone (the owner may read it days later),
    with the choice recommended and *Default if no answer: …*. Never a question `DECISIONS.md` answers. The owner
    answers in the chat; the next session copies the answers into `DECISIONS.md`. The last line of the final message is
-   the full path of the report, to open in a browser.
+   the full path of the sum-up, to open in a browser.

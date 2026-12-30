@@ -49,7 +49,8 @@ second each on three older cards). Its Qwen4 starts on a 6 GB card, by keeping p
 - For a class it can't replace Basalt: 8 at once, not 30.
 
 **Read again on 2026-12-30** (v0.2.46, 12-29; its README, `docs/QWEN4_35B.md`, `BATCHING.md`, `SAFETY.md`). Still nothing run. Its author's figures:
-- **Its own Qwen4 packs:** Compact 11.49 GB (for a 12 GB card), Balanced 22.64, Ultra 28.08; each starts on a 6 GB card or a Mac with 16 GB. Ollama's
+- **Its own Qwen4 packs:** Compact 11.49 GB (for a 12 GB card), Balanced 22.64, Ultra 28.08; each starts on a 6 GB card or a Mac with 16 GB. **Each also needs a
+  second file**, a table of 11.52 GB that stays in the computer's memory or on its disk: so about 23 GB on disk for Compact, 24 with pictures. Ollama's
   Qwen4, which we have, is 36 GB. What so small a pack costs in quality: not measured by us.
 - **People at once, on one RTX 4090:** four chats at 80 tokens a second each; the card held to 12 GB: four at 42. One at a time unless asked
   for more, 8 at most.

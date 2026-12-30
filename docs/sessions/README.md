@@ -11,6 +11,20 @@ owner after a class) and the **five last** summaries, and ends by writing one.
 DECISIONS.md. You can also edit any of these files: a line that starts with `> owner:` is an instruction or a comment
 for the next session, and it outranks the summary's own "Next".
 
+## The sum-up: where each thing the owner asked for stands
+
+Since 2026-12-30 (owner, 13:56: *"Record this sum up as a timestamped html file […] we will need this kind of reporting for each session"*), each session, by
+night or by day, also ends with **a sum-up for the owner**: `docs/reports/summary-<date>-<hhmm>.html`, its time read from the clock by the
+command that writes it. Copy the newest one there. It holds, in this order:
+1. `asks`: **one row for each thing the owner asked for** that is not finished, in their words, with its state (*Measured, Built, Read, Under way, Planned, Waits* and on whom)
+   and what came out, in one or two sentences. A result is told once in the chat **and** here. Nothing they asked for is left out because it did not move.
+2. `measured`: the figures behind the rows, as small tables.
+3. what the owner asked to be explained since the last one, with a drawing when it shows more than words.
+4. `questions`, then `next`, with what waits for the owner.
+
+It is written for the owner, who has not followed the work: no code names, each term said in plain words. The report below stays the thread for the next
+session; it links to the sum-up and does not repeat its table.
+
 ## What a report holds
 
 Since 2026-12-30 (owner: *"I would like the daily reports to be html they could include images, videos and other type of

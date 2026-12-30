@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum-up, 2026-12-30 14:14: where each thing you asked for stands</title>
+<meta name="date" content="2026-12-30T14:14">
+<link rel="stylesheet" href="../sessions/report.css">
+<style>
+.state { font-weight: 650; white-space: nowrap; }
+td { vertical-align: top; }
+.asks td:first-child { min-width: 9.5rem; font-weight: 600; }
+.scroll + p { margin-top: .9rem; }
+@media (max-width: 40rem) { .asks thead { display: none; } .asks tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); } .asks td { display: inline-block; padding: 0 .6rem 0 0; border: 0; } .asks td:first-child { min-width: 0; } .asks td:last-child { display: block; } }
+.num { text-align: right; white-space: nowrap; }
+.wide { width: min(74rem, calc(100vw - 2.5rem)); margin-left: 50%; transform: translateX(-50%); }
+.map { display: grid; gap: .8rem; }
+.map .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
+.map .box { padding: .85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.map .box b { display: block; font-size: 1.05rem; }
+.map .box span { color: var(--soft); font-size: .92rem; line-height: 1.45; display: block; }
+.map .later { border-style: dashed; }
+.map .shared { border-color: var(--link); }
+.map .join { text-align: center; color: var(--soft); font-size: .92rem; }
+/* The drawing of the tab: LlmOnLan's own colours (tokens.css, dark). */
+.tab { background: #09090b; color: #e4e4e7; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; font: 13px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+.tab .top { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #27272a; flex-wrap: wrap; }
+.tab .seg { display: flex; flex-wrap: wrap; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
+.tab .seg i { font-style: normal; padding: .3rem .75rem; color: #a1a1aa; }
+.tab .seg i.on { background: #27272a; color: #fafafa; }
+.tab .farm { margin-left: auto; color: #a1a1aa; }
+.tab .farm::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: .4rem; }
+.tab .body { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 17rem; }
+.tab .col { padding: .8rem; min-width: 0; }
+.tab .col + .col { border-left: 1px solid #27272a; }
+.tab h4 { margin: 0 0 .6rem; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; }
+.tab h4 small { color: #a1a1aa; font-weight: 400; }
+.tab .shot { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .1rem .65rem; padding: .5rem; border: 1px solid #27272a; border-radius: 9px; background: #18181b; margin-bottom: .5rem; }
+.tab .shot.on { border-color: #a1a1aa; }
+.tab .shot img, .tab .shot .none { grid-row: span 3; width: 4.6rem; height: 2.6rem; border: 0; border-radius: 5px; object-fit: cover; }
+.tab .none { display: grid; place-items: center; background: #27272a; color: #a1a1aa; font-size: 11px; }
+.tab .shot p, .tab .say { margin: 0; color: #a1a1aa; font-size: 12px; }
+.tab .shot em { font-style: normal; color: #e4e4e7; font-size: 11.5px; }
+.tab .big { width: 100%; border: 0; border-radius: 9px; aspect-ratio: 16 / 9; object-fit: cover; }
+.tab .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .5rem 0; }
+.tab .strip img { border: 0; border-radius: 4px; }
+.tab .line { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .6rem; }
+.tab .btn { padding: .34rem .7rem; border: 1px solid #27272a; border-radius: 8px; background: #1f1f23; }
+.tab .btn.main { background: #71717a; border-color: #71717a; color: #fafafa; }
+.tab .say { padding: .55rem .65rem; border: 1px solid #27272a; border-radius: 9px; margin-bottom: .5rem; }
+.tab .say.me { background: #27272a; color: #e4e4e7; }
+@media (max-width: 60rem) { .tab .body { grid-template-columns: 1fr; } .tab .col + .col { border-left: 0; border-top: 1px solid #27272a; } }
+</style>
+</head>
+<body>
+<header>
+<p class="when">Sum-up written on <time datetime="2026-12-30T14:14">Wednesday 30 December 2026, 14:14</time>. It completes the one given in the chat that day at 13:42.</p>
+<h1>Where each thing you asked for stands</h1>
+<p>Most of what you asked for since 29 December is measured, built or planned. The tests you said yes to at 13:56 are running today, and Pi's run tonight. The next release waits for your test T17.</p>
+<nav><a href="#asks">Your asks</a> <a href="#measured">Measured</a> <a href="#windows">The windows</a> <a href="#motion">LOL Motion</a> <a href="#questions">To answer (1)</a> <a href="#next">Next</a></nav>
+</header>
+<main>
+
+<section id="asks">
+<h2>Your asks, one by one</h2>
+<p><b>Built</b> means made and tested, and not released yet. <b>Read</b> means I read its code or its pages and ran nothing.</p>
+<div class="scroll"><table class="asks">
+<thead><tr><th>You asked for</th><th>State</th><th>What came out</th></tr></thead>
+<tbody>
+<tr><td>HyperFlare</td><td class="state">Measured</td><td>Too slow when a class starts together: 16 to 18 s for the last person, and our limit is 5. Fast after that. Set aside.</td></tr>
+<tr><td>Basalt 0.12</td><td class="state">Measured</td><td>The cause of its 11 s is found. One setting removes the wait, but gives us nothing more than 0.10. We stay on 0.10. <a href="#basalt">The figures</a>.</td></tr>
+<tr><td>Strata</td><td class="state">Under way</td><td>Its files are downloading. It will be compared with Ollama: speed, quality, French, pictures, tools. I had written 11.5 GB for its smallest Qwen4. It also needs a second file, so count about 24 GB on disk, against 36 for Ollama's.</td></tr>
+<tr><td>Superintelligence-1</td><td class="state">Measured</td><td>Too small for our jobs: it picks the right tool 4 times out of 60. <a href="#helpers">The figures</a>.</td></tr>
+<tr><td>Neutrino-2</td><td class="state">Under way</td><td>You said yes to its closed program. It runs today, with the network cut.</td></tr>
+<tr><td>autobahn</td><td class="state">Read</td><td>We keep its idea: the first setup scans the computer and picks a model that fits. I'm writing the plan.</td></tr>
+<tr><td>Pi</td><td class="state">Tonight</td><td>72 runs against LOL Vibe's agent. No replacement is planned. I'm also reading its code for ideas to borrow.</td></tr>
+<tr><td>ArtCraft suite</td><td class="state">Built</td><td>PhotoCraft from a chat comes with the next release. The other twelve apps come in the one after it.</td></tr>
+<tr><td>SketchUp, physika</td><td class="state">Under way</td><td>Both add-ons are downloaded and checked. I install and try them today.</td></tr>
+<tr><td>Rhino</td><td class="state">Waits</td><td>For a computer with Rhino 8.19 or later.</td></tr>
+<tr><td>The Computer as a backend</td><td class="state">Built</td><td>A graph you publish is a tool in a chat, or works behind a page made in LOL Vibe. With the next release.</td></tr>
+<tr><td>Vision: objects, poses, hands</td><td class="state">Under way</td><td>LibreYOLO, RF-DETR and MediaPipe are to be timed in our own window today.</td></tr>
+<tr><td>Following an object in space</td><td class="state">Read</td><td>Two trackers fit your ZED 2 and your 3D models. I prepare the chain on public pictures. The real test needs your camera and objects.</td></tr>
+<tr><td>A live conversation</td><td class="state">Read</td><td>Gemini Live is set aside. One open model says it does French, live talk, camera and tools together: <a href="https://huggingface.co/adventists-ai/Sophon-Realtime-v2-29B">Sophon-Realtime v2</a>. Nobody here has tried it.</td></tr>
+<tr><td>Films from code</td><td class="state">Built</td><td>Seven styles, people, places, and a check that finds faults. With the next release. The tab isn't built: <a href="#motion">here is its drawing</a>.</td></tr>
+<tr><td>Teaching a model, exporting an app</td><td class="state">Planned</td><td>Two plans written, nothing built.</td></tr>
+<tr><td>A chat that offers its tools</td><td class="state">Half built</td><td>With the next release, a chat can offer PhotoCraft. It doesn't yet offer films, 3D or the Computer.</td></tr>
+<tr><td>Lessons and examples</td><td class="state">Started</td><td>The Computer has 15 lessons. LOL Vibe, the chat's tools and the creative apps have none. I'm listing every feature, with what it lacks.</td></tr>
+<tr><td>Preferences in a better order</td><td class="state">Built</td><td>Comes in the release after the next one, with the twelve other ArtCraft apps.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="measured">
+<h2>Measured</h2>
+<article id="basalt">
+<h3>Why Basalt 0.12 was slow, and what fixes it</h3>
+<p>Version 0.12 starts writing the first answers while it still reads the other questions. When 32 people ask at the same moment, the last ones wait. A setting outside Basalt brings back the old order, where it reads all the questions first.</p>
+<div class="scroll"><table>
+<thead><tr><th>32 people start together, wait for the last first word</th><th class="num">Shortest to longest</th><th class="num">Tries under 5 s</th><th class="num">Words a second each, once under way</th></tr></thead>
+<tbody>
+<tr><td>0.10, which serves today</td><td class="num">4.7 to 5.2 s</td><td class="num">4 of 5</td><td class="num">65</td></tr>
+<tr><td>0.12 as shipped</td><td class="num">10.9 to 11.3 s</td><td class="num">0 of 5</td><td class="num">80</td></tr>
+<tr><td>0.12 with the old reading order</td><td class="num">4.9 to 5.3 s</td><td class="num">4 of 10</td><td class="num">64</td></tr>
+</tbody></table></div>
+<p>Basalt's makers have corrected this themselves this morning (<a href="https://github.com/jesdga95/basalt/pull/5436">their change</a>), and no release holds it yet. It may not be enough for us: it reads at most 65,536 tokens that way, and our test class brings about 128,000.</p>
+<p><b>So we stay on 0.10.</b> With the setting, 0.12 is no better than what we have. As shipped, it writes about a quarter faster once the class is under way. A version that also starts well would be a real gain, so I test each new release.</p>
+<p class="proof">Qwen4-35B-A3B-MXFP8, the file the farm serves, alone on the RTX PRO 6000, through a test farm. 32 people, 4,000 tokens each. "Words" are the model's own pieces of words (tokens). The setting is <code>CUDA_MODULE_LOADING=LAZY</code>.</p>
+</article>
+<article id="hyperflare">
+<h3>HyperFlare 0.8.0</h3>
+<div class="scroll"><table>
+<thead><tr><th>32 people, wait for a first word</th><th class="num">Starting together</th><th class="num">Once under way</th></tr></thead>
+<tbody>
+<tr><td>HyperFlare 0.8.0</td><td class="num">16 to 18 s</td><td class="num">0.29 to 1.05 s</td></tr>
+<tr><td>Basalt 0.10, which serves today</td><td class="num">4.7 to 5.1 s</td><td class="num">0.25 to 0.57 s</td></tr>
+</tbody></table></div>
+<p>The farm's stop of 21 December didn't come back in 330 requests.</p>
+</article>
+<article id="helpers">
+<h3>Small models as helpers</h3>
+<div class="scroll"><table>
+<thead><tr><th>Right answers, half in French</th><th class="num">Pick the tool</th><th class="num">Sort a text</th><th class="num">Fill a form</th></tr></thead>
+<tbody>
+<tr><td>Qwen4, the class's model</td><td class="num">56 of 60</td><td class="num">60 of 60</td><td class="num">35 of 40</td></tr>
+<tr><td>Laya, which the farm has today</td><td class="num">36 of 60</td><td class="num">39 of 60</td><td class="num">can't</td></tr>
+<tr><td>Superintelligence-1</td><td class="num">4 of 60</td><td class="num">22 of 60</td><td class="num">0 of 40</td></tr>
+<tr><td>Neutrino-2</td><td class="num">today</td><td class="num">today</td><td class="num">today</td></tr>
+</tbody></table></div>
+</article>
+</section>
+
+<section id="windows">
+<h2>The windows, and how they work together</h2>
+<p>Each window has one job, and all of them use the same tools, the same model and the same folder on your computer. What one window makes, another can use.</p>
+<div class="map wide" role="group" aria-label="The four windows, above the tools they share, above the farm and the person's folder">
+<div class="four">
+<div class="box"><b>Open WebUI</b><span>Talk. Ask, read documents, and be offered the right tool.</span></div>
+<div class="box"><b>LOL Vibe</b><span>Write software: pages, XR, microcontrollers. For now, films made of code too.</span></div>
+<div class="box"><b>The Computer</b><span>Do the same thing again and again: sense, decide, act.</span></div>
+<div class="box later"><b>LOL Motion</b><span>Assemble in time: a film as a list of shots. Not built yet.</span></div>
+</div>
+<div class="join">each one can call</div>
+<div class="box shared"><b>One set of tools</b><span>The creative apps of the computer (PhotoCraft and its suite, Blender, Twinmotion, Unreal, SketchUp next), ComfyQ for pictures and clips, and every graph you published in the Computer.</span></div>
+<div class="join">and all of them rest on</div>
+<div class="four">
+<div class="box"><b>The farm</b><span>The model, reading of scanned documents, document search, voice. It keeps nothing.</span></div>
+<div class="box"><b>Your folder</b><span>Chats, projects, graphs, films, and what the apps made.</span></div>
+</div>
+</div>
+<h3 style="margin-top:1.8rem">What passes from one to another</h3>
+<div class="scroll"><table>
+<thead><tr><th>From</th><th>To</th><th>What</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>A chat, or LOL Vibe's agent</td><td>The Computer</td><td>It builds a graph for you</td><td class="state">Works today</td></tr>
+<tr><td>The Computer</td><td>A chat</td><td>A published graph, as a tool with its own name</td><td class="state">Next release</td></tr>
+<tr><td>The Computer</td><td>A page of LOL Vibe</td><td>The page's button runs the graph</td><td class="state">Next release</td></tr>
+<tr><td>A chat</td><td>Creative apps</td><td>PhotoCraft first, then its whole suite</td><td class="state">Next two releases</td></tr>
+<tr><td>LOL Vibe</td><td>The Computer</td><td>A box of your own, written by the agent</td><td class="state">Planned</td></tr>
+<tr><td>LOL Motion</td><td>All of them</td><td>A shot asks for code, Blender, ComfyQ or a Craft app</td><td class="state">Planned</td></tr>
+<tr><td>Page and graph</td><td>Another computer</td><td>A folder that runs without LlmOnLan</td><td class="state">Planned</td></tr>
+</tbody></table></div>
+<p style="margin-top:1rem"><b>An example that crosses them:</b> the photo booth. You build the graph in the Computer (webcam, caption, picture restyled by ComfyQ). You publish it. LOL Vibe writes the page with the big button. A chat can run the same graph. Later, the whole leaves as a folder.</p>
+</section>
+
+<section id="motion">
+<h2>The LOL Motion tab</h2>
+<p>It's a list of shots, not a video editor. You say the film in a sentence, the agent writes the list, and each shot goes to the maker that suits it.</p>
+<figure class="wide">
+<div class="tab" role="img" aria-label="Drawing of the LOL Motion tab: the list of five shots on the left, the chosen shot in the middle with its strip of pictures, the agent on the right">
+<div class="top"><div class="seg"><i>Open WebUI</i><i>LOL Vibe</i><i>The Computer</i><i class="on">LOL Motion</i></div><span class="farm">The farm</span></div>
+<div class="body">
+<div class="col">
+<h4>Premier jour <small>5 shots, 20 s</small></h4>
+<div class="shot"><img src="assets/2026-12-30/premier-jour-01.webp" alt=""><em>1. Le matin</em><p>Code, 4 s</p></div>
+<div class="shot on"><img src="assets/2026-12-30/premier-jour-03.webp" alt=""><em>2. La rencontre</em><p>Code, 4 s</p></div>
+<div class="shot"><span class="none">62 %</span><em>3. L'atelier</em><p>Blender, 4 s, being made</p></div>
+<div class="shot"><img src="assets/2026-12-30/premier-jour-08.webp" alt=""><em>4. La création</em><p>Code, 4 s</p></div>
+<div class="shot"><img src="assets/2026-12-30/premier-jour-11.webp" alt=""><em>5. Rendez-vous demain</em><p>Code, 4 s</p></div>
+<div class="line"><span class="btn">Add a shot</span></div>
+</div>
+<div class="col">
+<h4>2. La rencontre <small>4 to 8 s</small></h4>
+<img class="big" src="assets/2026-12-30/premier-jour-03.webp" alt="">
+<div class="strip"><img src="assets/2026-12-30/shot2-0.webp" alt=""><img src="assets/2026-12-30/shot2-1.webp" alt=""><img src="assets/2026-12-30/shot2-2.webp" alt=""><img src="assets/2026-12-30/shot2-3.webp" alt=""><img src="assets/2026-12-30/shot2-4.webp" alt=""><img src="assets/2026-12-30/shot2-5.webp" alt=""></div>
+<div class="line"><span class="btn">Play</span><span class="btn">Redo this shot</span><span class="btn">Maker: Code ▾</span><span class="btn">Style: Cut paper ▾</span></div>
+<div class="line"><span class="btn main">Make the film (.mp4)</span></div>
+</div>
+<div class="col">
+<h4>Agent</h4>
+<div class="say me">The students should sit down before they talk.</div>
+<div class="say">Shot 2 is redone: they walk in, sit at the table, then talk. The other four didn't change.</div>
+<div class="say">Shot 3 shows a room in depth. I gave it to Blender. It will be ready in about a minute.</div>
+<div class="line"><span class="btn">Ask for a change…</span></div>
+</div>
+</div>
+</div>
+<figcaption>A drawing, not a screen of the app. The pictures come from <i>Premier jour</i>, the film LOL Vibe's agent made last night from one French sentence. The Blender shot and the agent's sentences are invented.</figcaption>
+</figure>
+<h3>Who makes a shot</h3>
+<div class="scroll"><table>
+<thead><tr><th>Maker</th><th>Good for</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>Code</td><td>titles, characters, data, type</td><td class="state">Built</td></tr>
+<tr><td>A file</td><td>a filmed clip, a photo, a voice</td><td class="state">Built</td></tr>
+<tr><td>ComfyQ</td><td>generated pictures and clips</td><td class="state">By hand today</td></tr>
+<tr><td>Blender</td><td>3D scenes, cameras, light</td><td class="state">By hand today</td></tr>
+<tr><td>EffectCraft, AniCraft</td><td>effects, drawn animation</td><td class="state">Planned</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:1.4rem">In which order</h3>
+<ol>
+<li><b>People who really sit, walk and differ.</b> It's what these films lack most, and you chose it first.</li>
+<li><b>The shot list as a file</b> in the project, so that one changed sentence redoes one shot. No new window yet.</li>
+<li><b>The tab</b>, from this drawing once you agree with it.</li>
+<li><b>The other makers</b>, one at a time.</li>
+<li><b>Sound:</b> a voice, music, cuts on the beat.</li>
+</ol>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<article id="q1">
+<h3>1. Is this the LOL Motion tab you had in mind?</h3>
+<p>The list of shots on the left, the shot in the middle, the agent on the right. You could also want a timeline with tracks, as in an editing program.</p>
+<dl><dt>Recommended</dt><dd>The list. A timeline is long to build, and each shot is a file you can open in your own editing program.</dd><dt>If no answer</dt><dd>I keep the list, and build nothing of the tab before steps 1 and 2.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<h3>Today, the farm closed</h3>
+<ol>
+<li>Strata against Ollama.</li>
+<li>Neutrino-2 on the three jobs, with the network cut.</li>
+<li>Vision in our own window: LibreYOLO, RF-DETR, MediaPipe.</li>
+<li>SketchUp's extension and physika's add-on, installed and tried.</li>
+<li>Three texts for you: the first setup that picks a model, the lessons and examples, and a chat that offers its tools.</li>
+</ol>
+<h3>Tonight</h3>
+<p>Pi's 72 runs. The farm stays closed until they end.</p>
+<h3>What waits for you</h3>
+<ul>
+<li><b>T17</b>, the test before the release: <a href="../HUMAN_TESTS.md">its steps</a>. When it passes, I release client v0.2.33 and farm v0.0.72.</li>
+<li><b>At work:</b> a short recording made with a ZED 2, and the 3D files of the printed objects.</li>
+<li><b>Later:</b> ten minutes on a school laptop, for the vision models.</li>
+</ul>
+</section>
+
+</main>
+<footer>The plans: <a href="../plans/NEXT_CHAPTER_OVERVIEW.md">the overview</a>, <a href="../plans/LOL_MOTION_PLAN.md">LOL Motion</a>, <a href="../plans/COMPUTER_BACKEND_PLAN.md">the Computer as a backend</a>, <a href="../plans/APPS_DOOR_PLAN.md">the apps</a>. The measurements: <a href="../spike/RESULTS.md">RESULTS.md</a>.</footer>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+ "people": 1,
+ "url": "http://127.0.0.1:4780/v1/chat/completions",
+ "model": "assistant",
+ "startedAt": "2026-12-30T13:04:42.602Z",
+ "wallS": 1.25,
+ "cold": {
+  "requests": 1,
+  "ok": 1,
+  "refused": 0,
+  "failed": 0,
+  "ttftP50": 0.20418139999999999,
+  "ttftP95": 0.20418139999999999,
+  "tpsP10": 372.4935697827196,
+  "tpsMedian": 372.4935697827196,
+  "passes": true
+ },
+ "underWay": {
+  "requests": 2,
+  "ok": 2,
+  "refused": 0,
+  "failed": 0,
+  "ttftP50": 0.03933930000000009,
+  "ttftP95": 0.04478989999999999,
+  "tpsP10": 427.2696071220942,
+  "tpsMedian": 427.2696071220942,
+  "passes": true
+ },
+ "rows": [
+  {
+   "person": 1,
+   "turn": 1,
+   "ok": true,
+   "ttftS": 0.20418139999999999,
+   "tokens": 199,
+   "tps": 372.4935697827196
+  },
+  {
+   "person": 1,
+   "turn": 2,
+   "ok": true,
+   "ttftS": 0.04478989999999999,
+   "tokens": 123,
+   "tps": 427.2696071220942
+  },
+  {
+   "person": 1,
+   "turn": 3,
+   "ok": true,
+   "ttftS": 0.03933930000000009,
+   "tokens": 64,
+   "tps": 442.1772527176357
+  }
+ ]
+}
