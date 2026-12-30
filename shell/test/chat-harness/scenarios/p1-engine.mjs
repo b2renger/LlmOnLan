@@ -502,6 +502,33 @@ export default [
     },
 
     {
+        name: 'p1-stop-while-the-request-is-prepared',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        // Stop shows as soon as the message leaves the box; the request leaves later (the chat is read, the documents
+        // searched). A real click in between was lost: k53 on the hosted Mac, 2026-12-30.
+        run: async (h) => {
+            await requireReal(h);
+            await waitForModels(h);
+            await newChat(h);
+            await pickModel(h, 'mock-slow');
+            await h.eval(() => {
+                window.LolChat.app.registry.add('request.transforms', { id: 'test-slow', order: 900, apply: () => new Promise((r) => setTimeout(r, 1500)) });
+                return true;
+            });
+            const since = Date.now();
+            await sendHere(h, 'take your time');
+            await h.waitFor(() => (document.getElementById('chat-stop').getClientRects().length ? true : null));
+            h.eq((await completions(h, since)).length, 0, 'nothing is asked yet');
+            await h.input.click('#chat-stop');
+            h.eq(await waitSettled(h), 'aborted');
+            await h.sleep(500);
+            h.eq((await completions(h, since)).length, 0, 'the farm is asked nothing: no seat taken for nobody');
+            h.eq(await h.eval(() => document.getElementById('chat-send').classList.contains('hidden')), false, 'Send is back');
+        },
+    },
+
+    {
         name: 'p1-ime',
         needsMock: true,
         // Enter is a send only when it is not committing an IME candidate.

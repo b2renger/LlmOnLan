@@ -66,8 +66,9 @@ export function createController(app) {
   let cur = { thread: null, path: [] };
   /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
-  /** Resolves when the running generate() has finished (its finally has run). */
-  /** @type {{promise: Promise<void>, done: () => void}|null} */
+  /** Resolves when the running generate() has finished (its finally has run). `stopped`: Stop was pressed before there
+   *  was a generation to abort. */
+  /** @type {{promise: Promise<void>, done: () => void, stopped?: boolean}|null} */
   let inflight = null;
 
   const repo = () => app.repo;
@@ -654,7 +655,13 @@ export function createController(app) {
           target.reasoning = joinReasoning(baseReasoning, (lastState && lastState.reasoning) || '') || null;
           repo().checkpoint(target);
         };
-        if (agentMod && modelsMod) {
+        // Stop is on screen from the moment the slot is taken: a press while the chat was read and the documents searched,
+        // or the chat deleted meanwhile, ends the reply here, and nothing is asked (it was lost, and the reply written
+        // whole: 2026-12-30).
+        const calledOff = () => !!(inflight && inflight.stopped) || isDead(threadId);
+        if (calledOff()) {
+          generation = { abort: () => {}, done: Promise.resolve({ status: 'aborted', abortedBy: 'user' }) };
+        } else if (agentMod && modelsMod) {
           const asked = path.length ? path[path.length - 1] : null;
           const askedText = String((asked && asked.role === 'user' && asked.content) || '');
           // "Plan first": a person's switch beside the message box, for this chat; the plan's "Go ahead" is carried out.
@@ -716,6 +723,7 @@ export function createController(app) {
         }
         // saveNow: the app quits (archive A5), so the text so far goes to the store now, not at the next checkpoint.
         active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } };
+        if (calledOff()) generation.abort('user');   // pressed while the agent's pictures were read
 
         const result = await generation.done;
         maybeFirstChunk(true);
@@ -911,6 +919,7 @@ export function createController(app) {
         try { handler.cancel(app); } catch (err) { console.warn(`[lolchat] cancel handler "${handler.id}" threw`, err); }
         return true;
       }
+      if (inflight) { inflight.stopped = true; return true; }   // the request is still being prepared: generate() reads it
       return false;
     },
 
