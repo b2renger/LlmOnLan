@@ -713,8 +713,9 @@ driver 580.65 or newer. On a computer that lacks one of them, the section says w
 
 **What it sends and keeps.** It has no telemetry. The farm also starts it with its updater off and with no way out: the
 address its downloads would use leads nowhere. It listens on this computer only (port 8782), and the farm gives it none of
-its own settings or keys. It writes no conversation. A picture is written while it is read, in a folder the farm empties at
-each start and stop.
+its own settings or keys. It writes no conversation. A picture is written on the disk while it is read, then deleted; what the
+model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops. The farm empties that
+folder at each start and stop; after a crash or a power cut, the next start does it.
 
 **Good to know.**
 - Basalt and Strata use the same place in the farm's settings: a farm that has one is not offered the other.

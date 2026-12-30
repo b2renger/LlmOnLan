@@ -1527,6 +1527,7 @@ async function run(args) {
             if (await strataMod.healthy(config.external.strata, 10000)) { strataState.up = true; return; }   // only slow to answer
             if (Date.now() - strataLastRestart < 5 * 60 * 1000) {
                 log.err('Strata stopped by itself twice in 5 minutes: it is not started again. Start, in the panel\'s Strata section, starts it.');
+                await stopStrata();   // what is left of it, a server that hangs included, and its folder of pictures
                 return;
             }
             strataLastRestart = Date.now();

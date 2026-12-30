@@ -8,8 +8,9 @@
 // Privacy (docs/context/privacy.md): it listens on 127.0.0.1 only; it has no telemetry and writes no conversation (its
 // "API monitor", its saved slots and its debug lines are off unless asked for: serve/server.py of 0.1.98, read
 // 2026-12-30). `strataEnv` is the farm's own seal on top: no variable of ours reaches it, its updater is off, the proxy
-// it would leave by leads nowhere, and everything it writes is under the farm's own folder. The pictures it is reading
-// are in `tmpOf`, emptied at each start and stop.
+// it would leave by leads nowhere, and everything it writes is under the farm's own folder. A picture is
+// deleted once read, but what the model made of it (a .sve file, 64 at most) stays until Strata stops: both are in `tmpOf`,
+// emptied at each start and stop.
 
 const fs = require('fs');
 const path = require('path');

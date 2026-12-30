@@ -10584,7 +10584,7 @@ test('Strata: pinned files, each with its size and sum, never "latest"; offered 
     assert.equal(Math.round(s.DOWNLOAD_BYTES / 1e9), 36, 'the size the panel and the docs say');
     const why = (over, platform = 'win32', arch = 'x64') => s.whyNot({ ...homePc, ...over }, platform, arch);
     assert.equal(why({}), null);
-    assert.equal(why({ vramGb: 8, ramGb: 64 }), null, 'an 8 GB card in a 64 GB computer');
+    assert.equal(why({ vramGb: 8, ramGb: 63 }), null, 'an 8 GB card in a 64 GB computer, which reads 63 or 64');
     assert.equal(why({ driver: null, computeCap: null }), null, 'not told: Strata itself says it at the start');
     assert.ok(/on Windows only/.test(why({}, 'linux')) && /on Windows only/.test(why({}, 'win32', 'arm64')));
     assert.ok(/needs an NVIDIA graphics card, and none was found/.test(why({ gpu: null })) && /none was found/.test(why({ gpu: 'Unknown GPU' })) && /none was found/.test(s.whyNot(null, 'win32', 'x64')));

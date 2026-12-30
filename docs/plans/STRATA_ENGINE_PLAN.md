@@ -37,7 +37,8 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 - **Pinned.** The program, the engine and each model file have a version, a size and a checksum in our code. Strata's own updater is off.
 - **Nothing leaves the computer.** Strata has no telemetry (its [SAFETY.md](https://github.com/Niko1221/Strata/blob/main/docs/SAFETY.md), and its code read on 2026-12-30). The farm also starts it with no way out:
   the address it would use to reach the internet leads nowhere. It listens on this computer only.
-- **Nothing is kept.** It writes no conversation to the disk. A picture is written while it is read, in a folder the farm empties at each start and stop.
+- **Nothing is kept once Strata stops.** It writes no conversation to the disk. A picture is written while it is read, then deleted; what the model made of it (numbers, not the picture)
+  stays there for the last 64 pictures, so that a chat that goes on doesn't read it again. The farm empties that folder at each start and stop; after a crash, at the next start.
 - **Eight requests at most.** Strata is started with the number of places the farm's seat gate gives, never more than 8. A ninth person waits, as on every engine.
 - **It lives in the farm's own folder,** not in the person's Windows profile. Removing it deletes what the setup and Strata made there, and nothing else: a person's file stays, and the
   message says in which folder.
@@ -48,7 +49,7 @@ On a computer that can't run it, the same section says why, in one sentence, wit
 1. **The engine:** set up, start, stop, start again once after a crash, switch from and to every other engine. *Done when:* the farm serves with a stand-in Strata, answers a chat, and a
    failed start puts the previous engine back.
 2. **The panel:** the section above. *Done when:* each state has its picture, and a person can do everything from it.
-3. **The real one, on the graphics card:** the main session runs it (`Serve with Strata`, a chat, a picture, eight at once, a stop, then a search of its folder for the words of the chat).
+3. **The real one, on the graphics card:** the main session runs it (`Serve with Strata`, a chat, a picture, eight at once, a stop, then a search of its folder for the words of the chat, and a look at the folder of pictures).
    *Done when:* it works on a card held to 8 GB, and nothing of the chat is on the disk.
 
 ## What we don't know

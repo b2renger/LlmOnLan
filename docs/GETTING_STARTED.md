@@ -51,7 +51,7 @@ Download the newest **`farm-v…`** build from **[the releases page](https://git
 > the big "Latest" box — scroll to the newest entry tagged `farm-v…`.
 
 - **Windows + NVIDIA** — `LlmOnLan-Farm-Setup-<version>.exe`
-- **macOS Apple Silicon** (the wizard picks a model for its memory: Gemma 4 12B from 18 GB, Gemma 4 26B from 36 GB) — `LlmOnLan-Farm-<version>-arm64.dmg`
+- **macOS Apple Silicon** (the wizard picks a model for its memory: Gemma 4 E4B, the 12B from 18 GB, the 26B from 36 GB, Qwen4 35B from 72 GB) — `LlmOnLan-Farm-<version>-arm64.dmg`
 - **NVIDIA DGX Spark / Linux arm64** — `LlmOnLan-Farm-<version>-arm64.AppImage`
 - **Linux x64** — no Farm app build: use Route B (the `lol` CLI).
 

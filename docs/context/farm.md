@@ -274,7 +274,8 @@
     - **Its seal** (`strataEnv`): no variable of ours reaches it (`STRATA*`, `PYTHON*`, `HF*` dropped), its updater is off,
       every proxy variable points at a closed port, so its downloads and its update check cannot leave, `--access local`.
       `LOCALAPPDATA`, `APPDATA`, `STRATA_HOME` and `TEMP` are in the farm's folder: it writes nothing in the person's profile.
-      `TEMP`, where it puts a picture while it reads it, is emptied at each start and stop; it is
+      `TEMP`, where it puts a picture while it reads it and keeps what the model made of the last 64 (`.sve` files, about 10 MB
+      each, by its own code; not seen on a real one), is emptied at each start and stop; it is
       `ProgramData\LlmOnLan-strata-tmp` when the folder's path has a space (the Farm app's own has; Strata's issue 480).
     - **No child to watch:** `launch` starts a server that outlives it, `launch --stop` stops it. So the health tick sees it
       die (`onStrataDown`: one restart in 5 minutes, as Basalt), `.lol-runtime.json` records `strata` (its folder, not a
