@@ -14,8 +14,8 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 export default (test) => {
   const names = fs.readdirSync(SKILLS).filter((n) => fs.statSync(path.join(SKILLS, n)).isDirectory());
 
-  test('the bundled ones are the ten the docs name', () => {
-    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'ponytail', 'shader-art', 'slides', 'threejs']);
+  test('the bundled ones are the eleven the docs name', () => {
+    assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'ponytail', 'shader-art', 'slides', 'solid', 'threejs']);
   });
 
   // devices teaches the protocol of docs/examples/arduino/lol_serial (the Talk to a board template), a Code box and the

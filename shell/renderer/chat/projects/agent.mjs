@@ -81,6 +81,8 @@ export function applyRecord(s, rec) {
     }
   } else if (rec.kind === 'end') {
     s.end = String(rec.reason || '');
+    // Cut at its token limit: main tells the agent, which goes on (studio.ts CUT_PROMPT); the step log says why nothing came.
+    if (s.end === 'max-tokens' && !s.goal) line(t('agent.cut'));
   } else if (rec.kind === 'goal') {
     // "Keep going until done": dsh's goal as the model set it, then how it ended.
     const was = s.goal;
@@ -147,7 +149,7 @@ export function resultOf(s, done) {
     const why = t(/** @type {any} */ (LOOP_END)[done.reason], { max: s.goalMax || GOAL_ROUNDS, why: s.blocked || '—' });
     return { status: 'error', error: local(why, 'stream_error') };
   }
-  if (!s.content && /length|max/i.test(String(s.stopReason || ''))) return { status: 'error', error: local(t('agent.outOfRoom'), 'stream_error') };
+  if (done.reason === 'max-tokens' || (!s.content && /length|max/i.test(String(s.stopReason || '')))) return { status: 'error', error: local(t('agent.outOfRoom'), 'stream_error') };
   if (done.reason !== 'completed') return { status: 'error', error: local(t('agent.endedEarly', { reason: done.reason }), 'stream_error') };
   // No word: point to the Changes tab only when this reply changed or made a file (the tab shows the last reply's; for
   // one that changed nothing it says so). No tool call at all (Gemma 4 on Ollama sometimes only thinks, then stops): say

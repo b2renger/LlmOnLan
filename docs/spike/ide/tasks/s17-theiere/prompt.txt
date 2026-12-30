@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : une théière avec son bec, son anse et son couvercle posé dessus.

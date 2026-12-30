@@ -13,6 +13,7 @@ registerStrings('agent', {
   // The step log, in the reply's collapsible block.
   stepOk: '→ {name} {target} ✓',
   stepFailed: '→ {name} {target} ✗ {error}',
+  cut: '→ This reply was longer than the model may write at once: its last step was not done.',
   stepChanges: '({n} change)',
   stepChangesMany: '({n} changes)',
 

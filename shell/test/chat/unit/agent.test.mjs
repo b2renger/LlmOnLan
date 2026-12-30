@@ -149,6 +149,12 @@ export default (test) => {
       assert.match(r.error.message, /** @type {RegExp} */ (words));
       assert.match(r.error.message, /kept/, 'and the work so far is kept');
     }
+    // Outside a loop, a reply cut at its limit goes on (main tells the agent): the step log says why nothing came of it.
+    const cut = emptyTurn();
+    applyRecord(cut, { kind: 'end', reason: 'max-tokens' });
+    assert.match(cut.reasoning, /longer than the model may write at once/);
+    cut.content = 'Half an answer';
+    assert.match(resultOf(cut, { reason: 'max-tokens' }).error.message, /ran out of room/, 'cut each time: a sentence, not a code');
     const b = emptyTurn();
     applyRecord(b, { kind: 'goal', phase: 'blocked', rounds: 3, max: 10, objective: 'o', blocked: 'the API needs a key' });
     assert.match(resultOf(b, { reason: 'blocked' }).error.message, /blocked: the API needs a key/);

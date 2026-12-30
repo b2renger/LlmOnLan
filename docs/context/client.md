@@ -219,10 +219,21 @@
   Arduino stub, never compiled for a board here; *untested on a board*, the owner 2026-12-14), and **computer-page** (since 2026-12-29, not
   released yet; `assets/skills/computer-page`, LlmOnLan's own: a page in front of a published graph of the Computer, [computer.md](computer.md)), and **motion** (since 2026-12-29, not
   released yet; `assets/skills/motion`, LlmOnLan's own, some rules of movement learned from cinetic, MIT: a film made of code,
-  **Films** below; harness `k47`). Every bundled `SKILL.md` is at most 10 KB, named
+  **Films** below; harness `k47`), and **solid** (since 2026-12-30, not released yet; `assets/skills/solid`, LlmOnLan's own, the
+  language described from sculta's guide, MIT: a solid object to look at or to print in 3D, **Solid objects** below; harness `k50`). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
+  **Solid objects** (owner 2026-12-30, [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 7b, not released yet): `assets/sculta-0.6.0` holds
+  sculta's web engine, unmodified (WebAssembly whose list of imports is empty: it can reach neither the disk nor the network), and our
+  `solid.mjs`. `solid(program, { pieces })` builds a program written in sculta's language, gives three.js the object and saves it as
+  .stl, .3mf, .step, .obj or .glb; it takes the parts that only served to make others out (they would fill a hole again), counts the
+  separate pieces, and writes an error when something floats or a word is wrong, so the page check says it under the reply and
+  *Try to fix the errors* sends it to the model. `view()` shows it on the ground, lit. `test/chat/unit/sculta-vendor.test.mjs` keeps
+  the files upstream's and builds every program of the guide.
+  **A reply cut at its limit** (owner 2026-12-30, not released yet): a reply longer than the model may write at once loses the file it was
+  writing (dsh drops the call and ends the turn). `studio.ts` now says so to the agent in the same turn (`CUT_PROMPT`), at most twice, and
+  the step log says it to the person; a *Keep going* loop still ends there, as before.
   **Plan first** (2026-11-20, [STUDENT_PLAN_MODE_PLAN](../plans/STUDENT_PLAN_MODE_PLAN.md)): a person's switch per
   chat, beside the message box (the composer's `COMPOSER_ACTIONS`, registered by `ui/project-panel.mjs` `install`, shown
   in a chat bound to a project; since 2026-11-21, before that in the panel's bar per project), off by default,
@@ -263,8 +274,9 @@
   graphs; devices stay a dry run until a person arms the outputs (mcp.ts rules). **Agent pages** (2026-09-30, IDE_PLAN §5 A):
   the Preview's loopback server serves `/lol-agent.mjs` (the loop library; every `lol-*.mjs` of `assets/agent-page/`, so `/lol-computer.mjs`, `/lol-motion.mjs` and `/lol-mediabunny.mjs` too) and `/lol-farm.json`
   (the farm's address and default model, never its password) — never on the LAN share; and, since v0.2.29, the first
+  request under `/vendor/sculta/` does the same with sculta 0.6.0 (below), and the first
   request under `/vendor/three/` copies three.js r187 (`assets/three-r187`: the core, OrbitControls, PointerLockControls,
-  GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendorThree`: the
+  GLTFLoader and its utils, unmodified, 2.35 MB) into the project's `vendor/three/` (`studio.ts` `ensureVendor`: the
   bundle's own list, missing files only, never through a link; the page check, on the same server, may be the first to
   ask), so the files are the project's from then on (committed, shared, pushed; the panel's **Files ▾** lists them once the
   Preview's page has loaded, `project-panel.mjs` `mountFrame`, review 2026-12-21 L9, since v0.2.32) — and the **agent-page** skill has the agent write

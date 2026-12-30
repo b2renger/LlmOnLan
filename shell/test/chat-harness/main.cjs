@@ -279,6 +279,7 @@ function wireStudio() {
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
         // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).
         threeLib: path.join(__dirname, '..', '..', 'assets', 'three-r187'),
+        scultaLib: path.join(__dirname, '..', '..', 'assets', 'sculta-0.6.0'),
         pageLibs: path.join(__dirname, '..', '..', 'assets', 'agent-page'),
         pageAsks: pageRuns.handle,
         // The share listens on loopback in the harness (no firewall prompt) and answers to a TEST-NET name.
@@ -344,8 +345,7 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
     writeJson(path.join(tmpDir(), 'client-data.json'), clientFacts);
     const win = new BrowserWindow({
         show: false,
-        width: 1280,
-        height: 860,
+        width: 1264, height: 821, useContentSize: true,   // the page's size, whatever frame Windows draws (thicker on a 125% screen)
         webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,

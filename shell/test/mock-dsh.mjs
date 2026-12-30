@@ -9,6 +9,8 @@
 //   "crash"                            → the process dies mid-turn (for the runtime-died path)
 //   "farm-full"                        → the turn ends on the seat gate's 429, as dsh reports it (RATE_LIMIT, not retried)
 //   "think-only"                       → one step that only thinks, then `stop`: no text, no tool call
+//   "too-long <file>"                  → the reply is cut at its token limit (dsh drops the call: nothing written); told so
+//                                        (studio.ts CUT_PROMPT), it writes the file; "too-long always" is cut every time
 // With the "keep going" sentence (studio.ts GOAL_PROMPT) it acts out dsh's goal loop, with the real event shapes
 // (goal/change; each round a user/message whose source is {kind:"goal", round}):
 //   "rounds N"                         → create_goal, then N rounds, each writing round-<n>.txt; the last completes it
@@ -119,6 +121,17 @@ async function turn(sessionId, text) {
     status(sessionId, 'idle');
     return;
   }
+  const long = /too-long (\S+)/.exec(text) || (/Your last reply was cut/.test(text) && /too-long (\S+)/.exec(asked.get(sessionId) || ''));
+  if (long && (long[1] === 'always' || !/Your last reply was cut/.test(text))) {
+    event(sessionId, 'assistant/message', {
+      turn: 1, step: 1, usage: { inputTokens: 120, outputTokens: 4096, totalTokens: 4216 },
+      message: { role: 'assistant', content: [{ type: 'reasoning', text: 'I will write the whole file at once.' }], source: { kind: 'model', replayState: { response: { stopReason: 'length' } } } },
+    });
+    event(sessionId, 'turn/end', { turn: 1, reason: { kind: 'max-tokens' } });
+    status(sessionId, 'idle');
+    return;
+  }
+  if (long) text = `write ${long[1]}: the first part`;
   if (/think-only/.test(text)) {
     // Gemma 4 26B on Ollama, as dsh recorded it (night n° 13, 3 tasks of 90): a first step that is a thought and nothing
     // else, `stop`, and dsh ends the turn.
@@ -185,7 +198,7 @@ process.stdin.on('data', (d) => {
       if (pics.length) text += ` [pictures: ${pics.length} ${pics.map((b) => `${b.mimeType}:${String(b.data || '').length > 100 ? 'data' : 'empty'}`).join(',')}]`;
       // A plan's Go ahead: the session's last request, without the planning sentence (it ends in a blank line).
       if (/Carry out the plan above\./.test(text) && asked.has(p.sessionId)) text = `${text}\n${asked.get(p.sessionId).replace(/Plan first:[^\n]*\n\n/, '')}`;
-      else asked.set(p.sessionId, text);
+      else if (!/Your last reply was cut/.test(text)) asked.set(p.sessionId, text);
       void turn(p.sessionId, text);
     } else if (m.id != null) send({ id: m.id, error: { code: -32601, message: 'method not found' } });
   }

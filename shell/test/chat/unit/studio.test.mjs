@@ -262,6 +262,7 @@ export default (test) => {
       ...('computer' in o ? { computer: () => o.computer } : {}),
       ...(o.pageLibs ? { pageLibs: o.pageLibs, pageAsks: o.pageAsks } : {}),
       ...(o.threeLib ? { threeLib: o.threeLib } : {}),
+      ...(o.scultaLib ? { scultaLib: o.scultaLib } : {}),
       ...(o.lan ? { lan: o.lan } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
     });
@@ -493,6 +494,28 @@ export default (test) => {
     } finally { await r.studio.dispose(); }
   });
 
+  test('studio: sculta lands in vendor/sculta/ the same way, beside three.js and not with it, and its engine is served as WebAssembly', async () => {
+    const assets = path.join(HERE, '..', '..', '..', 'assets');
+    const r = rig({ threeLib: path.join(assets, 'three-r187'), scultaLib: path.join(assets, 'sculta-0.6.0') });
+    fs.writeFileSync(path.join(r.dir, 'index.html'), '<h1>a page</h1>');
+    try {
+      const s = await r.studio.serve(PID);
+      const port = new URL(s.url).port;
+      const at = (/** @type {string} */ p) => get(s.url, { host: `127.0.0.1:${port}`, path: p });
+      assert.equal((await at('/vendor/three/three.module.js')).status, 200);
+      assert.equal(fs.existsSync(path.join(r.dir, 'vendor', 'sculta')), false, 'a page that draws with three.js alone gets three.js alone');
+      const own = await at('/vendor/sculta/solid.mjs');
+      assert.equal(own.status, 200);
+      assert.match(own.type, /javascript/, 'a module, or the page refuses it');
+      const wasm = await at('/vendor/sculta/wasm/sculta.wasm');
+      assert.equal(wasm.status, 200);
+      assert.equal(wasm.type, 'application/wasm', 'what a browser compiles while it arrives');
+      assert.ok(fs.readFileSync(path.join(r.dir, 'vendor', 'sculta', 'wasm', 'sculta.wasm')).equals(fs.readFileSync(path.join(assets, 'sculta-0.6.0', 'wasm', 'sculta.wasm'))));
+      assert.ok(fs.existsSync(path.join(r.dir, 'vendor', 'sculta', 'LICENSE')), 'its licence with it');
+      assert.equal((await at('/vendor/sculta/..%2f..%2fescape.js')).status, 404);
+    } finally { await r.studio.dispose(); }
+  });
+
   test('studio: three.js is never copied through a link out of the project, nor by the LAN share', async () => {
     const bundle = path.join(HERE, '..', '..', '..', 'assets', 'three-r187');
     const r = rig({ threeLib: bundle });
@@ -572,6 +595,20 @@ export default (test) => {
       await sleep(600);
       assert.equal(rounds(), n1, 'the runtime is stopped: no round runs after the cap');
       assert.ok(n1 >= S.GOAL_ROUNDS && n1 <= S.GOAL_ROUNDS + 2, `the rounds up to the cap ran, and about none past it (${n1})`);
+      assert.equal(r.studio.status().running, false);
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: a reply cut at its token limit is said to the agent, which goes on in the same turn; twice at most', async () => {
+    const r = rig();
+    try {
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'cut', model: 'm', text: 'too-long page.txt' });
+      assert.deepEqual(await r.done(a.turnId), { reason: 'completed' }, 'the turn went on and ended well');
+      assert.equal(fs.readFileSync(path.join(r.dir, 'page.txt'), 'utf8'), 'the first part', 'the file it had lost is there');
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'cut2', model: 'm', text: 'too-long always' });
+      assert.deepEqual(await r.done(b.turnId), { reason: 'max-tokens' }, 'cut each time: it ends, and says why');
+      const steps = r.got.filter((/** @type {any} */ m) => m.turnId === b.turnId && m.rec && m.rec.kind === 'step').length;
+      assert.equal(steps, 1 + S.CUTS, 'the first reply and one for each time it was told');
       assert.equal(r.studio.status().running, false);
     } finally { await r.studio.dispose(); }
   });
