@@ -77,7 +77,7 @@ Face's API; the Ollama and Unsloth pages, fetched into the session's scratch fol
 - **For us: the trial that n° 37 stopped can run.** It waited for #71879 (DECISIONS, the defaults on
   `--trust-remote-code`), and the owner allowed a nightly wheel in a trial root *for measurement only* (DECISIONS,
   2026-12-16 13:13). The farm people use still waits for a release. **It needs the farm closed:** about 43 GB of the
-  card are free beside it (`nvidia-smi`, 13:06), and our two copies of Qwen4 take 57 GB (FP8) and 44 GB (nvidia's NVFP4)
+  card are free beside it (`nvidia-smi`, during this check), and our two copies of Qwen4 take 57 GB (FP8) and 44 GB (nvidia's NVFP4)
   on disk (`du`).
 - **Merged since 01:40 UTC:** 56 pulls (three pages of `pulls?state=closed&sort=updated`, reaching back to 12-28 16:35 UTC,
   kept by `merged_at`). None is about Qwen4 alone. Those that touch it, or our card:
