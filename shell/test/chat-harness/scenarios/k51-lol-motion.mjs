@@ -189,6 +189,13 @@ export default [
             await fill(h, '.film-style-now', 'neon');
             await until(h, (s) => s.checked && s.film.style === 'neon');
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
+
+            // A page that never gives its small pictures (it crashed, or is of an older film): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 0.4 here.
+            await h.mock.state({ askDelayMs: 0, streamRate: {} });
+            await h.eval(() => { const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 400 : ms, ...a); }; w.__sheets = 0; w.addEventListener('message', (/** @type {MessageEvent} */ e) => { if (e.data && e.data.lolFilm && e.data.lolFilm.sheet) { w.__sheets += 1; e.stopImmediatePropagation(); } }, true); return true; });
+            await say(`write shots/01-town/shot.mjs: ${SHOT}`);
+            const mute = await h.waitFor(() => { const w = /** @type {any} */ (window); const s = w.LolChat.debug.film.state(); return w.__short && w.__sheets && !s.looking && !s.owed && !s.busy ? { look: s.look, sheets: w.__sheets } : null; }, { timeout: 60000 });
+            h.eq([mute.look, (await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length], ['', n, 2], 'no look, no message');
         },
     },
     {

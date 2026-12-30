@@ -35,6 +35,7 @@ import '../strings/film.en.mjs';
 /** @type {Record<string, string>} */ const IDEAS = { water: 'film.idea1', concert: 'film.idea2', robot: 'film.idea3' };
 /** While the agent draws, the film is shown again as its shots arrive, no more often than this. */
 const RELOAD_MS = 9000;
+/** The longest wait for a page: its small pictures, and the film of one shot, which it draws picture by picture. */ const SHEET_MS = 20000; const SHOOT_MS = 300000;
 
 const inMotion = () => document.body.dataset.view === 'motion';
 const cover = (/** @type {string} */ id) => `film:cover:${id}`;
@@ -322,7 +323,7 @@ function createPanel(host, app) {
   }
   /** The page draws one shot alone: a film of it, or its pictures. */
   let asked = 0; /** @type {Map<number, (r: {files: ArrayBuffer[], why: string}) => void>} */ const drawn = new Map();
-  const shoot = (/** @type {string} */ id, /** @type {'film'|'pictures'} */ what) => new Promise((/** @type {(r: {files: ArrayBuffer[], why: string}) => void} */ done) => { if (!frame) { done({ files: [], why: t('film.handNoPage') }); return; } asked += 1; drawn.set(asked, done); servedTalk(frame).say({ lolMotion: { shoot: { n: asked, id, what } } }); });
+  const shoot = (/** @type {string} */ id, /** @type {'film'|'pictures'} */ what) => new Promise((/** @type {(r: {files: ArrayBuffer[], why: string}) => void} */ done) => { if (!frame) { done({ files: [], why: t('film.handNoPage') }); return; } asked += 1; const n = asked; drawn.set(n, done); win.setTimeout(() => { if (drawn.delete(n)) done({ files: [], why: t('film.handNoPage') }); }, SHOOT_MS); servedTalk(frame).say({ lolMotion: { shoot: { n: asked, id, what } } }); });
   /** The film of a shot, for the program that holds it: made again when what it is drawn from has changed. @param {any} s @returns {Promise<string>} what went wrong */
   async function base(s) {
     if (s.file === 'shot.mp4') return '';                  // its maker made a film already
@@ -468,9 +469,11 @@ function createPanel(host, app) {
     paintStates();
     /** @type {string[]} */ const images = [];
     for (const [i, cells] of sheets.entries()) {
-      const url = await new Promise((done) => { got = (s) => { if (s.n === i || s.n === -1) done(s.url); }; servedTalk(page).say({ lolMotion: { sheet: { n: i, first: cells[0].n, times: cells.map((c) => c.at) } } }); });
+      // A page that never answers (it crashed, or its lol-film.mjs is an older one): no look, and no message.
+      const url = await new Promise((done) => { win.setTimeout(done, SHEET_MS, ''); got = (s) => { if (s.n === i || s.n === -1) done(s.url); }; servedTalk(page).say({ lolMotion: { sheet: { n: i, first: cells[0].n, times: cells.map((c) => c.at) } } }); });
       if (looking !== mine) return;
-      if (url) images.push(url);
+      if (!url) break;
+      images.push(url);
     }
     const cells = sheets.flat();
     const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells), images, schema: LOOK_SCHEMA, maxTokens: 8192, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
