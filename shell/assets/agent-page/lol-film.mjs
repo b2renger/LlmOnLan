@@ -45,7 +45,7 @@ async function brought(at, s, goes = 0) {
   const cover = (/** @type {any} */ g, /** @type {any} */ c, /** @type {any} */ o) => { const w = c.videoWidth || c.naturalWidth || c.width; const h = c.videoHeight || c.naturalHeight || c.height; const z = Math.max(o.width / w, o.height / h); g.drawImage(c, (o.width - w * z) / 2, (o.height - h * z) / 2, w * z, h * z); };
   if (/\.(png|jpe?g|webp|gif|svg)$/i.test(at)) { const p = await picture(at); const all = s.seconds || 3;
     return { still: true, seconds: all, draw: (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => { const far = Math.min(1, Math.max(0, t / all)); const z = goes ? 1.01 + 0.09 * (goes > 0 ? far : 1 - far) : 1; g.save(); g.translate(o.width / 2, o.height / 2); g.scale(z, z); g.translate(-o.width / 2, -o.height / 2); cover(g, p, o); g.restore(); } }; }
-  const c = await clip(at); return { seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
+  const c = await clip(at); return { still: true, seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
 }
 
 /** An animated WebP with its transparency, the picture of any moment. @param {string} at */

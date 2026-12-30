@@ -73,8 +73,9 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual(jobs.of('p1').map((/** @type {any} */ j) => [j.state, j.ahead, j.start]), [['waiting', 2, 'in about 4 min']]);
     const before = l.said.length; await l.settle(jobs); assert.equal(l.said.length, before, 'said once');
     assert.equal((await jobs.make('p1', '02-b', 'comfyq', picture)).code, 'E_BUSY', 'one at a time'); jobs.end();
+    await assert.rejects(jobs.maker.look('00000000-0000-0000-0000-000000000000@d8e9b95c').then(async () => { l.q.now = null; return jobs.maker.look('00000000-0000-0000-0000-000000000000@d8e9b95c'); }), /^\w*Error: No job \S+ on this machine\.$/);
     l.q.now = { status: 'executing', typical: 'about 39 s' }; jobs = l.open(); assert.equal(jobs.of('p1').length, 1); await l.settle(jobs); assert.equal(jobs.of('p1')[0].state, 'running');
-    l.off = true; for (let i = 0; i < 3; i += 1) await l.settle(jobs); assert.match(jobs.of('p1')[0].why, /./, 'it says that nothing answers'); assert.deepEqual(l.files(), []);
+    l.off = true; for (let i = 0; i < 3; i += 1) await l.settle(jobs); assert.equal(jobs.of('p1')[0].why, 'no ComfyQ machine answers on this network', 'said to a person, not to a model'); assert.deepEqual(l.files(), []);
     l.off = false; l.t += 31_000; l.q.now = null; await l.settle(jobs); await l.settle(jobs); assert.deepEqual(l.files(), ['picture-1.png']); assert.equal(l.booked().length, 1);
   }));
 

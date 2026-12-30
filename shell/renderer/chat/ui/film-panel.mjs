@@ -318,6 +318,7 @@ function createPanel(host, app) {
 
   // ---- a shot made by ComfyQ (LOL_MOTION_PLAN step 6): a picture, then a clip that starts on it. Booked at a press here, and only so -------
   const hasComfyq = () => { const c = app.farm && app.farm.get ? app.farm.get() : null; return !!(c && c.comfyq && c.comfyq.models > 0); };
+  /** Whether the farm had it at its last word: a film may be open before the farm is found. */ let could = hasComfyq();
   /** A shot's job, as main says it, or what comes before it. @type {Map<string, any>} */ const jobs = new Map();
   /** What a picture and a clip cost now, by ComfyQ's own list. @type {{at: number, cards: any, why: string}} */ let costs = { at: 0, cards: null, why: '' };
   const COSTS_MS = 30000;
@@ -661,7 +662,7 @@ function createPanel(host, app) {
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
     app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; endLook(); lookNote = ''; if (!before) { before = film; hadFiles = paths; } busy = true; came = false; paint(); }),
-    app.bus.on(EV.FARM_TICK, () => { void watch(); void look(); }),
+    app.bus.on(EV.FARM_TICK, () => { void watch(); void look(); if (hasComfyq() !== could) { could = hasComfyq(); if (picked) again(picked); } }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
       const id = thread.id; await ending.get(id);

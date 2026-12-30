@@ -41,6 +41,9 @@ async function headOids(dir: string): Promise<Map<string, string>> {
     return out;
 }
 
+/** The files as they will stay: a save writes `name.<random>.tmp` and renames it (projects.ts), and one seen in the listing is gone when it is read, which lost the whole commit. */
+const settled = { ...fs, promises: { ...fs.promises, readdir: async (p: string) => (await fs.promises.readdir(p)).filter((n) => !/\.[a-z0-9]{6,}\.tmp$/i.test(n)) } };
+
 /**
  * Stage everything (new, changed, deleted) and commit. Returns the new commit's oid, or null when nothing changed.
  * A change is decided by CONTENT (each file hashed as a git blob, compared with the last commit): the status
@@ -52,7 +55,7 @@ export async function commitAll(dir: string, message: string, author = PERSON): 
     const head = await headOids(dir);
     const add: string[] = [];
     const remove: string[] = [];
-    for (const [filepath, , work] of await git.statusMatrix({ fs, dir })) {
+    for (const [filepath, , work] of await git.statusMatrix({ fs: settled, dir })) {
         if (work === 0) { if (head.has(filepath)) remove.push(filepath); continue; }
         const { oid } = await git.hashBlob({ object: fs.readFileSync(path.join(dir, filepath)) });
         if (head.get(filepath) !== oid) add.push(filepath);
@@ -173,7 +176,7 @@ export async function restore(dir: string, oid: string): Promise<string | null> 
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, bytes);
     }
-    const rows = await git.statusMatrix({ fs, dir });
+    const rows = await git.statusMatrix({ fs: settled, dir });
     for (const [rel, head] of rows) {
         if (head !== 1 || target.has(rel)) continue;
         const abs = inside(dir, rel);

@@ -344,13 +344,15 @@ export function makeComfyqOwn(deps: OwnDeps) {
         if (typeof m === 'string') return { instructions: m, tools: [{ name: 'comfyq_list_cards', description: 'What ComfyQ\'s machines can make now.', inputSchema: { type: 'object', properties: {} } }], call: async () => ({ text: m, isError: true }) };
         return { tools: m.tools, instructions: m.instructions, call: (name, args, gone) => call(m, chat, name, args, gone) };
     }
-    const there = async (): Promise<Found> => { const m = await reach(); if (typeof m === 'string') throw new Error(m); return m; };
+    /** Why there is none, for a person: the sentences above speak to a model. */
+    const plain: Record<string, string> = { [NO_MACHINE]: 'no ComfyQ machine answers on this network', [PLUGIN_OFF]: 'this farm has no ComfyQ', [NOT_CONNECTED]: 'no farm is connected' };
+    const there = async (): Promise<Found> => { const m = await reach(); if (typeof m === 'string') throw new Error(plain[m] || 'ComfyQ cannot be reached'); return m; };
     const direct: Direct = {
         async tool(name, args) {
             const m = await there(); let res: any;
             try { res = await rpc(m.address, 'tools/call', { name, arguments: m.named.has(name) ? { ...args, name: BOOKED_AS } : args }, CALL_MS); } catch (e) { found = null; throw e; }      // the next call looks again
             const words = String((res.content && res.content[0] && res.content[0].text) || '');
-            if (res.isError) throw new Refused(words.slice(0, 400) || 'no answer');
+            if (res.isError) throw new Refused(words.split(/(?<=[.!?])\s/)[0].slice(0, 300) || 'no answer');      // what follows tells a model what to do next
             return JSON.parse(words);
         },
         machineOf: async (card) => machineOf(await there(), card),

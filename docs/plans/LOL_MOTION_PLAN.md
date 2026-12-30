@@ -224,6 +224,12 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
+   - **As built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot made by ComfyQ*): **Made with** ▸ *A picture or a clip, by ComfyQ*. A picture first; each picture asked for is kept, and the
+     person chooses the one in the film; then the film's own slow camera over it, or a clip that starts on it. The words ComfyQ is told are written by the farm's model from the shot's sentence and the film's look, and the person can change them. The wait is on the
+     shot's line, and the job goes on when the app is closed (`shotJobs.ts`, `comfyqShots.ts`; a job is never booked twice after a restart).
+   - **Only a person books.** The agent can write `"maker": "comfyq"` in the list, and that books nothing: the person presses *Make the picture*. privacy.md's sentence also allows the agent the person asked: a question for the owner (*recommended: the person's press only*).
+   - *Held by:* `k51-e` and `comfyq-shots.test.mjs`, on a stand-in of ComfyQ. **Never tried on a real ComfyQ machine**: a person must (HUMAN_TESTS).
+   - *Left out:* the same reference pictures for the shots of one film, a clip between two pictures, the rough Blender animation made real, the clip's own sound, a title over a shot of ComfyQ's. One job at a time for each computer: the machines are the whole school's.
 7. **Blender as a maker** (your yes: 2026-12-30 16:19). Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
    **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
@@ -272,7 +278,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
 7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.
-8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence for privacy.md, to write in with step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
+8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence, in privacy.md since step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
    from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it."*
 9. ~~May the 3D shots be made in our own window first, so that nobody needs Blender?~~ **Yes** (2026-12-30 17:39): step 7a. Blender then serves for a better light, cloth and liquids, where it is installed.
 10. ~~May sculta come with LlmOnLan?~~ **Yes** (2026-12-30 17:39: *"we should bundle sculta"*): step 7b.

@@ -343,16 +343,17 @@ export default [
             const booked = async () => (await comfyq(undefined)).filter((/** @type {any} */ c) => c.name === 'comfyq_generate').map((/** @type {any} */ c) => c.a);
             const why = () => h.eval(() => document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '');
             const told = () => h.mock.log().then((/** @type {any[]} */ all) => all.filter((r) => r.method === 'POST' && /Write what (an image|the video) model is told/.test(JSON.stringify(r.body || ''))).length);
-            await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper on a deep teal ground. Lina walks through the town."}' });
             await h.fresh(); await h.view('motion');
+            await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper on a deep teal ground. Lina walks through the town."}' });
             await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
 
             // The agent proposes it in the list: nothing is booked for that, and it is not a shot that waits for the agent.
             await fill(h, '.film-about', `write film.json: ${LIST.replace('"ask":"Lina walks."', '"ask":"Lina walks.","maker":"comfyq"')}`); await press(h, '.film-make');
             await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
             h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the missing shot'); await press(h, '.film-shot:nth-child(1) .film-shot-head');
-            h.eq(await h.waitFor(() => { const x = document.querySelector('.film-cost')?.textContent; return x || null; }), 'A picture takes about 39 s. Its machine now: free.');
+            await h.waitFor(() => (document.querySelector('.film-cost')?.textContent === 'A picture takes about 39 s. Its machine now: free.' ? true : null));
             h.eq([(await booked()).length, await told(), await h.eval(() => [...document.querySelectorAll('.film-comfyq button')].map((b) => b.textContent))], [0, 0, ['Make the picture']], 'opening it books nothing');
+            await h.eval(() => window.LolChat.app.picker.set('mock-code', { byUser: true }));      // the mock's model that answers in the shape asked for
 
             // A picture: its words are written by the farm's model, the wait is on its line, and a window opened again goes on with the same job.
             await comfyq({ status: 'scheduled', ahead: 2, estimatedStart: 'in about 4 min' }); await press(h, '.film-cq-picture');
@@ -372,9 +373,9 @@ export default [
             await fill(h, '.film-take', 'picture-1.png'); await until(h, (s) => s.checked && s.film.shots[0].file === 'picture-1.png');
             await h.mock.state({ codeReply: '{"text": "She walks slowly, the camera follows her."}' }); await comfyq({ status: 'executing', typical: 'about 45 s' });
             await press(h, '.film-cq-clip'); await until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'running'));
-            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `write shots/02-bike/shot.mjs: ${SHOT} // linger`);
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, 'linger');
             await until(h, (s) => s.busy); await comfyq(null); await until(h, (s) => s.busy && s.jobs.some((/** @type {any} */ j) => j[1] === 'made'));
-            const clip = await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.film.shots[0].file === 'clip-1.mp4' && s.states.every((/** @type {any} */ x) => x[1] === 'made'), 40000);
+            const clip = await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.film.shots[0].file === 'clip-1.mp4' && s.states[0][1] === 'made', 40000);
             h.eq([clip.film.shots[0].comfyq.from, clip.film.shots[0].comfyq.clip.text], ['picture-1.png', 'She walks slowly, the camera follows her.']); await h.screenshot('k51-e-a-clip');
             const dir = await h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.path(p)).path, clip.projectId);
             h.eq(fs.readdirSync(path.join(dir, 'shots', '01-town')).sort(), ['clip-1.mp4', 'picture-1.png', 'picture-2.png']);
@@ -388,7 +389,7 @@ export default [
             h.eq(calls.filter((/** @type {any} */ c) => c.name === 'upload').map((/** @type {any} */ c) => c.a.file), ['llmonlan.png'], 'one picture sent, the one kept, under no name of its own');
 
             // Taken from ComfyQ, and back: what it made is still there. The agent is told of the shots that wait for it only.
-            await fill(h, '.film-maker', ''); await until(h, (s) => !s.film.shots[0].maker && !s.film.shots[0].file && s.states[0][1] === 'todo'); h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the missing shot');
+            await fill(h, '.film-maker', ''); await until(h, (s) => !s.film.shots[0].maker && !s.film.shots[0].file && s.states[0][1] === 'todo'); h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the 2 missing shots');
             await fill(h, '.film-maker', 'comfyq'); await until(h, (s) => s.checked && s.film.shots[0].file === 'clip-1.mp4' && s.states[0][1] === 'made');
         },
     },

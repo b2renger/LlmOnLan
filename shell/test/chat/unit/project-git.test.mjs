@@ -50,6 +50,19 @@ export default (test) => {
     assert.deepEqual(await G.history(tmp('empty')), [], 'no repository yet: no history');
   });
 
+  test('project git: a save in the middle of a commit does not lose the commit, and its temporary file is never in it', async () => {
+    const dir = tmp('save');
+    for (let i = 0; i < 12; i++) fs.writeFileSync(path.join(dir, `a${i}.txt`), 'x\n');
+    let going = true; let n = 0;
+    const saves = (async () => {     // what projects.ts does at each save: name.<random>.tmp, then a rename
+      while (going) { const t = path.join(dir, `film.json.${(n + 100000).toString(36)}aa.tmp`); await fs.promises.writeFile(t, `{"n":${n++}}`); for (;;) { try { await fs.promises.rename(t, path.join(dir, 'film.json')); break; } catch { await new Promise((r) => setTimeout(r, 5)); } } }
+    })();
+    const made = [];
+    try { for (let i = 0; i < 25; i++) { fs.writeFileSync(path.join(dir, 'b.txt'), `${i}\n`); made.push(await G.commitAll(dir, `v${i}`)); } } finally { going = false; await saves; }
+    assert.equal(made.filter(Boolean).length, 25);
+    for (const oid of made) assert.ok((await G.changes(dir, oid)).every((f) => !f.path.endsWith('.tmp')));
+  });
+
   test('project git: going back is a new commit — tracked files as they were, a never-committed file untouched', async () => {
     const dir = tmp('back');
     fs.writeFileSync(path.join(dir, 'a.txt'), 'A1');
