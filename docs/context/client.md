@@ -322,7 +322,7 @@
   The usage report counts LOL Motion as `open.vibe` (no new name without the owner's yes). Harness `k51`, units `film.test.mjs`.
   **The look** (2026-12-30, not released yet; the owner's yes 19:21, the sentence in [privacy.md](privacy.md)): when a turn of the agent has drawn shots and the film has played, the panel asks the page for small pictures of those
   shots, 426 px on their long side, on one numbered sheet of twelve at most (`momentsOf`: two a shot, one when there are many; 36 pictures at most), and the chat's model says in JSON what is wrong in them (`askLook`, through
-  `app.ask`, in the lane any message of the person interrupts). What it finds goes to the agent with the check's own words, as a message in the chat, for those shots' files alone, put back rule included. **Twice at most** (`LOOKS`),
+  `app.ask`, in the lane any message of the person interrupts). What it finds goes to the agent, as a message in the chat, for those shots' files alone (every other file is put back if it moved). What the film's own check says still waits for the person. **Twice at most** (`LOOKS`),
   counted again from each message of a person. Under the film a line says that it looks, with **Stop looking**. Nothing for a change made by hand, a stopped turn, a plan, LOL Vibe, or a model the farm does not say sees pictures
   (nothing is said then). It judges still pictures: never the movement. Harness `k51-b`.
   **The Docs** (2026-12-30, v0.2.34; DOCUMENTATION_PLAN): `renderer/docs/`: 47 numbered tutorials as data (`tutorials.mjs`), one picture each (`img/`), drawn by `docs.mjs` in the tab **and** in a window of its own (*Open in a window*: `window.html`,

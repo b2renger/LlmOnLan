@@ -90,11 +90,11 @@ export function guarded(paths, film, ids) {
   return paths.filter((p) => (p === 'film.json' || p === 'look.mjs' || /^shots\/[^/]+\/[^/]+\.mjs$/.test(p)) && !mine.has(p));
 }
 
-/** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found @param {string[]} [faults] what the film's own check says of these shots */
-export function askMend(film, found, faults = []) {
+/** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
+export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
   const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, in ${fileOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
-  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${[...lines, ...faults.map((x) => `- ${x}`)].join('\n')}\nLeave a shot as it is when what is said of it is not a mistake.`;
+  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\nLeave a shot as it is when what is said of it is not a mistake.`;
 }
 
 /** The shots a turn drew again, from the files it changed: all of them when what they share changed. @param {any} film @param {string[]} files */
@@ -132,7 +132,7 @@ export function stateOf(s, paths, said, faults) {
 /** What the film's own check says of one shot. lol-motion.mjs names it first: “Plan « name »” or “Shot “name””; the words of a title come in the same quotes. @param {any} said @param {string[]} faults */
 export const faultsOf = (said, faults) => (said && said.name ? faults.map((x) => x.replace(/\s+/g, ' ')).filter((x) => x.startsWith(`Shot “${said.name}”`) || x.startsWith(`Plan « ${said.name} »`)) : []);
 
-// ---- the look (2026-12-31): the farm's model sees small pictures of the film, and says what is wrong in them ------
+// ---- the look (2026-12-30): the farm's model sees small pictures of the film, and says what is wrong in them ------
 
 /** A look is at most this many pictures, twelve on a sheet; and a film is looked at, then corrected, twice at most. */
 const LOOK_MOST = 36; const LOOK_SHEET = 12;

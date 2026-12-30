@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, faultsOf, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf } from '../projects/film.mjs';
 import '../strings/film.en.mjs';
 
 // t() takes a literal or a same-file literal map (lint rule 5).
@@ -407,11 +407,10 @@ function createPanel(host, app) {
     if (r && !r.ok && r.error && r.error.kind === 'busy') { paintStates(); return; }       // no free seat, or the window is away: asked again at the farm's next tick
     owed.delete(id);
     const found = r && r.ok ? readLook(r.value, cells) : null;
-    const wrong = found ? ids.flatMap((/** @type {string} */ s) => faultsOf(said.get(s), faults)) : [];
-    if (found && !found.length && !wrong.length) lookNote = t('film.lookFine');
+    if (found && !found.length) lookNote = t('film.lookFine');
     paintStates();
-    if (!found || !(found.length || wrong.length) || at !== epoch || busy || app.controller.isStreaming()) return;
-    await ask(ids.filter((/** @type {string} */ s) => found.some((f) => f.id === s) || faultsOf(said.get(s), faults).length), '', { text: askMend(film, found, wrong), left: due.left - 1 });
+    if (!found || !found.length || at !== epoch || busy || app.controller.isStreaming()) return;
+    await ask(ids.filter((/** @type {string} */ s) => found.some((f) => f.id === s)), '', { text: askMend(film, found), left: due.left - 1 });
   }
 
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */

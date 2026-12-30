@@ -102,9 +102,9 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual([readLook(null, cells), readLook({ faults: 'no' }, cells)], [[], []]); assert.ok(LOOK_SCHEMA.properties.faults.maxItems <= 8);
   });
 
-  test('look: the agent is asked for the shots at fault by their files, with what the film itself measured', () => {
-    const text = askMend(film, [{ id: '02-pont', in: 1.2, what: 'Le pont flotte.' }, { id: 'gone', in: 1, what: 'x' }], ['Plan « Le départ » : trop pâle']);
-    assert.match(text, /^The farm's model looked at small pictures of the film\. Correct these shots, change nothing else in them, and write no other file:\n- shot 2 of 3, “Le pont”, in shots\/02-pont\/shot\.mjs, 1\.2 s after it starts: Le pont flotte\.\n- Plan « Le départ » : trop pâle\nLeave a shot/);
+  test('look: the agent is asked for the shots at fault by their files, and nothing else', () => {
+    const text = askMend(film, [{ id: '02-pont', in: 1.2, what: 'Le pont flotte.' }, { id: 'gone', in: 1, what: 'x' }]);
+    assert.match(text, /^The farm's model looked at small pictures of the film\. Correct these shots, change nothing else in them, and write no other file:\n- shot 2 of 3, “Le pont”, in shots\/02-pont\/shot\.mjs, 1\.2 s after it starts: Le pont flotte\.\nLeave a shot/);
     assert.deepEqual(faultsOf({ name: 'Le pont' }, ['Plan « Le pont » : a', 'Shot “Le pont”: b', 'Plan « Le départ » : « Le pont »']), ['Plan « Le pont » : a', 'Shot “Le pont”: b']);
   });
 

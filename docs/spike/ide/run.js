@@ -52,7 +52,7 @@ const stopAtLimit = async (done) => { await studio.stop(); await Promise.race([d
 
 // VIBE_PAGE_ERRORS_PLAN: the client's own page check, in the client's own Electron (pictures/page-check.js loads
 // shell/build/main/pageCheck.js), and the client's own note (projects/agent.mjs pageNote) for what the button sends.
-const ELECTRON = path.join(ROOT, 'shell', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'electron');
+const ELECTRON = process.env.IDE_ELECTRON || path.join(ROOT, 'shell', 'node_modules', 'electron', 'dist', process.platform === 'win32' ? 'electron.exe' : 'electron');
 function pageCheck(dir) {
     const env = { ...process.env };
     delete env.ELECTRON_RUN_AS_NODE;
@@ -63,6 +63,44 @@ function pageCheck(dir) {
 const pageNoteOf = process.env.IDE_FIX_ONCE === '1'
     ? import(require('url').pathToFileURL(path.join(ROOT, 'shell', 'renderer', 'chat', 'projects', 'agent.mjs')).href).then((m) => m.pageNote)
     : null;
+
+// IDE_LOOK=1 (LOL_MOTION_PLAN, question 5): after its first turn a film is looked at as LOL Motion does it, with the client's own
+// words and rules (projects/film.mjs): its sheet, the same model's faults, one message to the agent, twice at most. The film is
+// kept as it was at each stage in <IDE_DATA>/stages/<id>-<n>, so "without" and "with" are the same film, before and after.
+// IDE_LOOK_THINK=1: the model thinks before it answers (the client's look does not).
+function sheetOf(dir, name, ids) {
+    const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; const out = path.join(dataDir, 'sheets');
+    const c = spawnSync(ELECTRON, [path.join(__dirname, 'pictures', 'film-sheet.js'), out, `${dir}=${name}#${ids.join(',')}`], { encoding: 'utf8', timeout: 180000, env });
+    const line = String(c.stdout || '').split('\n').find((l) => l.startsWith('{"dir"'));
+    const row = line ? JSON.parse(line) : null; if (!row || row.none) return null;
+    return { ...row, images: row.cells.map((_, i) => fs.readFileSync(path.join(out, `${name}-${i + 1}.jpg`)).toString('base64')) };
+}
+async function lookAt(F, film, cells, images) {
+    const content = [{ type: 'text', text: F.askLook(film, cells) }, ...images.map((b) => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b}` } }))];
+    const r = await fetch(`${endpoint}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.LOL_FARM_KEY || 'none'}` }, signal: AbortSignal.timeout(600000), body: JSON.stringify({ model, messages: [{ role: 'user', content }], max_tokens: 8192, response_format: { type: 'json_schema', json_schema: { name: 'look', strict: true, schema: F.LOOK_SCHEMA } }, ...(process.env.IDE_LOOK_THINK === '1' ? {} : { chat_template_kwargs: { enable_thinking: false } }) }) });
+    const j = await r.json(); try { return F.readLook(JSON.parse(j.choices[0].message.content), cells); } catch { return null; }
+}
+async function looks(dir, id, turn) {
+    const F = await import(require('url').pathToFileURL(path.join(ROOT, 'shell', 'renderer', 'chat', 'projects', 'film.mjs')).href);
+    const texts = () => new Map(fs.readdirSync(dir, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => f === 'film.json' || /^[^.].*\.mjs$/.test(f) && !f.startsWith('vendor/')).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+    const rows = []; let ids = [];
+    for (let n = 0; n <= F.LOOKS; n += 1) {
+        copyDir(dir, path.join(dataDir, 'stages', `${id}-${n}`));
+        const read = F.readFilm(fs.readFileSync(path.join(dir, 'film.json'), 'utf8')); const sheet = read.ok ? sheetOf(dir, `${id}-${n}`, ids) : null;
+        if (!sheet) { rows.push({ n, none: true }); break; }
+        if (n === F.LOOKS) { rows.push({ n, faults: sheet.faults }); break; }
+        const t0 = Date.now(); const film = read.film; const cells = sheet.cells.flat(); const found = await lookAt(F, film, cells, sheet.images); const lookS = (Date.now() - t0) / 1000;
+        const at = ids.length ? ids : film.shots.map((s) => s.id);
+        const row = { n, lookS, found, faults: sheet.faults, turnS: 0 }; rows.push(row);
+        if (!found || !found.length) break;
+        const asked = at.filter((s) => found.some((f) => f.id === s)); const before = texts(); const t1 = Date.now();
+        await turn(F.askMend(film, found)); row.turnS = (Date.now() - t1) / 1000;
+        for (const f of F.guarded([...before.keys()], film, asked)) if (fs.readFileSync(path.join(dir, f), 'utf8') !== before.get(f)) { fs.writeFileSync(path.join(dir, f), before.get(f)); row.back = [...(row.back || []), f]; }
+        const after = texts(); const files = [...after.keys()].filter((f) => after.get(f) !== before.get(f)); ids = F.drawnBy(film, files).filter((s) => asked.includes(s)); row.drawn = ids;
+        if (!ids.length) break;
+    }
+    return rows;
+}
 function copyDir(a, b) { fs.cpSync(a, b, { recursive: true }); }
 
 async function runTask(task) {
@@ -139,6 +177,11 @@ async function runTask(task) {
             page.fixS = (Date.now() - t1) / 1000;
         }
     }
+    const looked = process.env.IDE_LOOK === '1' ? await looks(dir, id, async (text) => {
+        const over = new Promise((resolve) => { onEmit = (m) => { if (m.done) resolve(m.done); }; });
+        const r3 = await studio.prompt({ ...ask, text }); if (!r3.ok) return;
+        if ((await Promise.race([over, atLimit()])).reason === 'harness-timeout') await stopAtLimit(over);
+    }) : undefined;
     const steps = recs.filter((x) => x.kind === 'step');
     // dsh's own token count for the session (input not served from the engine's cache, from it, and output).
     let usage = null;
@@ -164,6 +207,7 @@ async function runTask(task) {
         finalText: ((steps.filter((x) => x.text).pop() || {}).text || '').slice(0, 400),
         ...(page ? { page } : {}),
         ...(ran !== undefined ? { ran } : {}),
+        ...(looked ? { looked } : {}),
     };
 }
 
