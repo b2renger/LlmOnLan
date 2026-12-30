@@ -9,7 +9,7 @@
 import { SLOTS } from '../core/registry.mjs';
 import { EV } from '../core/events.mjs';
 import { t } from '../core/i18n.mjs';
-import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
+import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, runCode, setRunCode, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
 import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } from '../projects/schedule.mjs';
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
@@ -329,6 +329,12 @@ function createPanel(host, app) {
     setUseComputer(projectId, !useComputer(projectId));
     paintComputer();
   }, t('project.tipUseComputer'));
+  // Let the agent run its code (owner, 2026-12-30, VIBE_RUN_PLAN step 2): the same kind of switch, off until a person asks.
+  const runBtn = button(t('project.runCode'), 'chat-proj-run', () => {
+    if (!projectId) return;
+    setRunCode(projectId, !runCode(projectId));
+    paintRun();
+  }, t('project.tipRunCode'));
   // SKILL_SWITCH_PLAN (owner, 2026-12-09): the coding agent's skills, each with a switch; a box under the bar, like the
   // schedule's. Off moves the skill's folder to DATA_DIR/skills.off (studio.ts moveSkill); the agent then stops when idle,
   // so each chat's next message starts with the new list.
@@ -349,7 +355,7 @@ function createPanel(host, app) {
   const moreMenu = make('div', 'chat-proj-more-menu');
   moreMenu.setAttribute('role', 'menu');
   moreMenu.hidden = true;
-  moreMenu.append(schedBtn, skillsBtn, compBtn);
+  moreMenu.append(schedBtn, skillsBtn, compBtn, runBtn);
   const moreWrap = make('div', 'chat-proj-more-wrap');
   moreWrap.append(moreBtn, moreMenu);
   /** @param {boolean} open */
@@ -406,6 +412,8 @@ function createPanel(host, app) {
   keepNote.setAttribute('role', 'status');
   const compNote = make('p', 'chat-proj-note chat-proj-computer-note');
   compNote.setAttribute('role', 'status');
+  const runNote = make('p', 'chat-proj-note chat-proj-run-note');
+  runNote.setAttribute('role', 'status');
   const schedBox = make('div', 'chat-proj-sched-box');
   schedBox.hidden = true;
   const schedKind = /** @type {HTMLSelectElement} */ (make('select', 'chat-proj-sched-kind'));
@@ -603,7 +611,7 @@ function createPanel(host, app) {
   tabsRow.append(tabs, filesWrap);
   view.append(tabsRow, panePreview, paneCode, paneChanges, paneHistory);
   cols.append(view);
-  main.append(bar, shareNote, keepNote, compNote, schedBox, skillsBox, model, cols);
+  main.append(bar, shareNote, keepNote, compNote, runNote, schedBox, skillsBox, model, cols);
   root.append(empty, main);
 
   // ---- behaviour -----------------------------------------------------------------------------------
@@ -685,6 +693,15 @@ function createPanel(host, app) {
     compBtn.title = !computerOk ? t('project.tipUseComputerOff') : on ? t('project.tipUseComputerOn') : t('project.tipUseComputer');
     compBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     compNote.textContent = on ? t('project.useComputerNote') : '';
+  }
+
+  function paintRun() {
+    const on = !!projectId && runCode(projectId);
+    runBtn.hidden = !door;
+    runBtn.textContent = on ? t('project.runCodeOn') : t('project.runCode');
+    runBtn.title = on ? t('project.tipRunCodeOn') : t('project.tipRunCode');
+    runBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    runNote.textContent = on ? t('project.runCodeNote') : '';
   }
 
   function paintKeep() {
@@ -1151,6 +1168,7 @@ function createPanel(host, app) {
     paintShare();
     paintKeep();
     paintComputer();
+    paintRun();
     paintSched();
     // The folder was moved or deleted outside LlmOnLan: say so, rather than an empty list and "no index.html yet".
     if (meta && !meta.ok && meta.code === 'E_MISSING') shareNote.textContent = t('project.gone');
@@ -1203,7 +1221,7 @@ function createPanel(host, app) {
       host.replaceChildren();
     },
     debug: {
-      state: () => ({ projectId, projectName, files: files.map((f) => f.path), tab, openFile, serveUrl, lan: lanUrls.slice(), planFirst: !!projectId && planFirst(String((app.state && app.state.threadId) || '')), keepGoing: !!projectId && keepGoing(projectId), useComputer: !!projectId && computerOk && useComputer(projectId), computerOk, schedule: projectId ? scheduleOf(projectId) : null, history: commits.map((c) => c.message), frame: frame ? frame.getAttribute('src') : null, graph: graphLive ? graphLive.state() : null }),
+      state: () => ({ projectId, projectName, files: files.map((f) => f.path), tab, openFile, serveUrl, lan: lanUrls.slice(), planFirst: !!projectId && planFirst(String((app.state && app.state.threadId) || '')), keepGoing: !!projectId && keepGoing(projectId), useComputer: !!projectId && computerOk && useComputer(projectId), computerOk, runCode: !!projectId && runCode(projectId), schedule: projectId ? scheduleOf(projectId) : null, history: commits.map((c) => c.message), frame: frame ? frame.getAttribute('src') : null, graph: graphLive ? graphLive.state() : null }),
     },
   };
 }

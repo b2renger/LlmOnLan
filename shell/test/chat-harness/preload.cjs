@@ -84,6 +84,8 @@ if (process.isMainFrame === true) {
     // The harness's own door, apart from window.lol (whose keys h0 holds to the shell's): a studio restart in place.
     contextBridge.exposeInMainWorld('lolHarness', {
         restartStudio: () => ipcRenderer.invoke('harness:studio-restart'),
+        runWalls: () => ipcRenderer.invoke('harness:run-walls'),
+        runBoth: (q) => ipcRenderer.invoke('harness:run-both', q),
         // The window itself, for p2-notify-forward (D-C7): read its state, minimize it, hide it again after.
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),

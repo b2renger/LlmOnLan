@@ -83,6 +83,41 @@ export function projectFiles(dir: string): { files: Record<string, string>; othe
     return { files, others };
 }
 
+/** PURE: what the agent asked to run (the tool `run`, studio.ts RUN_JS) → what follows `node`, or the sentence that says
+ *  what is wrong. dsh checks no argument of a tool of ours, so all of it is checked here. `rel`: a path as the project
+ *  sees it (studio.ts relPath). */
+export function runArgv(a: unknown, rel: (p: string) => string): string[] | { why: string } {
+    const o = (a && typeof a === 'object' ? a : {}) as Record<string, unknown>;
+    const file = typeof o.file === 'string' ? o.file.trim() : '';
+    const code = typeof o.code === 'string' ? o.code : '';
+    const args = Array.isArray(o.args) ? o.args.slice(0, 50).map((x) => String(x).slice(0, 2000)) : [];
+    if (code.length > 100_000) return { why: 'That code is too long to try as a few lines: write it to a file, then run the file.' };
+    if (code.trim()) return ['-e', code];
+    let at = '';
+    if (file) {
+        at = path.posix.normalize(rel(file).replace(/\\/g, '/'));
+        if (path.isAbsolute(at) || /^[a-z]:/i.test(at) || at.startsWith('..')) return { why: `Only a file of this project can be run (${file} is outside).` };
+        if (!/\.[cm]?js$/i.test(at)) return { why: `${file} is not a program that can be run here: only JavaScript is (.js, .mjs, .cjs). A page is seen in the Preview, by the person.` };
+    }
+    if (o.tests === true) return ['--test', ...(at ? [at] : [])];
+    if (at) return [at, ...args];
+    return { why: 'Nothing to run: give `tests: true`, a `file` of the project, or some `code`.' };
+}
+
+const WORDS_HEAD = 1500; const WORDS_TAIL = 2500;
+/** PURE: what the agent is told of a run: whether it went well, and what was printed, a few thousand characters of it. */
+export function runWords(r: RunResult, o: { ms?: number; memoryMb?: number } = {}): { ok: boolean; text: string } {
+    const cut = (s: string) => (s.length <= WORDS_HEAD + WORDS_TAIL ? s : `${s.slice(0, WORDS_HEAD)}\n… (${s.length - WORDS_HEAD - WORDS_TAIL} characters left out) …\n${s.slice(-WORDS_TAIL)}`);
+    const said = cut([r.out.trimEnd(), r.err.trimEnd()].filter(Boolean).join('\n'));
+    const files = r.wrote.length ? `\n(It wrote ${r.wrote.join(', ')}. A run keeps no file: make with write what the project needs.)` : '';
+    const printed = said ? `\n${said}` : '\n(It printed nothing.)';
+    if (r.ended === 'done') return r.code === 0 ? { ok: true, text: (said || '(It ended well and printed nothing.)') + files } : { ok: false, text: `The program ended with code ${r.code}.${printed}${files}` };
+    if (r.ended === 'time') return { ok: false, text: `The program was stopped after ${Math.round((o.ms ?? RUN_MS) / 1000)} seconds: a loop that does not end, or something it waits for that never comes. What it had printed:${printed}` };
+    if (r.ended === 'memory') return { ok: false, text: `The program was stopped: it took more than ${o.memoryMb ?? RUN_MEMORY_MB} MB of memory.` };
+    if (r.ended === 'stopped') return { ok: false, text: 'The run was stopped.' };
+    return { ok: false, text: `The program could not be run.${said ? printed : ''}` };
+}
+
 /** Nothing else than the empty page: no address, no frame, no plugin; code only from the page's own blobs. */
 const POLICY = "default-src 'none'; script-src 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
 /** WebRTC and WebTransport go round onBeforeRequest, and print() opens the system's dialog from the main process. */

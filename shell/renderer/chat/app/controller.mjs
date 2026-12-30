@@ -676,6 +676,8 @@ export function createController(app) {
             goal: agentMod.keepGoing(projectId),
             // "Use the Computer": the same kind of switch, for the Computer's MCP tools.
             computer: agentMod.useComputer(projectId),
+            // "Let the agent run its code": the same kind of switch, for the tool `run`.
+            run: agentMod.runCode(projectId),
             plan: planned,
             // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
             vision: agentMod.seesPictures(app.farm, model || ''),

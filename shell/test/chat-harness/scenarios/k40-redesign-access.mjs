@@ -43,13 +43,13 @@ export default [
             h.eq(names.plus, 'Add a picture');
             h.assert(/Qwen3\.8-27B-UD-Q2_K_XL/.test(names.chip || ''), `the chip says the model: ${names.chip}`);
 
-            // ⋯ opens its menu (the same three buttons) and Escape closes it, the focus back on ⋯.
+            // ⋯ opens its menu (the same four buttons) and Escape closes it, the focus back on ⋯.
             await h.click('#lolchat .chat-proj-more');
             const more = await h.waitFor(() => {
                 const m = /** @type {HTMLElement|null} */ (document.querySelector('#lolchat .chat-proj-more-menu'));
-                return m && !m.hidden ? Array.from(m.querySelectorAll('button')).filter((b) => /** @type {HTMLElement} */ (b).offsetParent !== null).map((b) => b.className.split(' ').find((c) => /^chat-proj-(sched|skills-btn|computer)$/.test(c))) : null;
+                return m && !m.hidden ? Array.from(m.querySelectorAll('button')).filter((b) => /** @type {HTMLElement} */ (b).offsetParent !== null).map((b) => b.className.split(' ').find((c) => /^chat-proj-(sched|skills-btn|computer|run)$/.test(c))) : null;
             });
-            h.eq(more.filter(Boolean).sort(), ['chat-proj-computer', 'chat-proj-sched', 'chat-proj-skills-btn'], 'Schedule…, Skills… and Use the Computer are in it');
+            h.eq(more.filter(Boolean).sort(), ['chat-proj-computer', 'chat-proj-run', 'chat-proj-sched', 'chat-proj-skills-btn'], 'Schedule…, Skills…, Use the Computer and Let the agent run its code are in it');
             await h.screenshot('k40-more-menu');
             await h.eval(() => { document.querySelector('#lolchat .chat-proj-more-menu').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; });
             h.eq(await h.eval(() => ({ hidden: /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-proj-more-menu')).hidden, focus: document.activeElement && document.activeElement.classList.contains('chat-proj-more'), expanded: document.querySelector('#lolchat .chat-proj-more').getAttribute('aria-expanded') })),

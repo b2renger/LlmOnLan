@@ -28,13 +28,18 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
   /** The stack without the lines of this file, so that it names the program's own. */
   const stackOf = (e) => String(e.stack || '').split('\n').filter((l) => !/blob:|^\s+at (async )?(nodeLike|<anonymous>)$/.test(l)).join('\n');
   const showError = (e) => { const s = stackOf(e); const head = `${e.name}: ${e.message}`; return e.message && !s.includes(e.message) ? `${head}\n${s.split('\n').filter((l) => /^\s+at /.test(l)).join('\n')}`.trimEnd() : s || head; };
+  const circled = new WeakSet();
   const show = (v, depth = 0, bare = false, seen = []) => {
+    const s = write(v, depth, bare, seen);
+    return typeof v === 'object' && v && circled.has(v) && !seen.includes(v) && circled.delete(v) ? `<ref *1> ${s}` : s;
+  };
+  const write = (v, depth, bare, seen) => {
     if (typeof v === 'string') return bare ? v : quote(v);
     if (Object.is(v, -0)) return '-0';
     if (typeof v === 'bigint') return `${v}n`;
     if (typeof v === 'function') return /^class\b/.test(Function.prototype.toString.call(v)) ? `[class ${v.name || '(anonymous)'}]` : `[Function${v.name ? `: ${v.name}` : ' (anonymous)'}]`;
     if (v === null || typeof v !== 'object') return String(v);
-    if (seen.includes(v)) return '[Circular *1]';
+    if (seen.includes(v)) { circled.add(v); return '[Circular *1]'; }
     seen = [...seen, v];
     if (v instanceof Error) return depth ? `[${showError(v)}]` : showError(v);
     if (v instanceof Date) return Number.isNaN(+v) ? 'Invalid Date' : v.toISOString();
@@ -213,7 +218,7 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
   const fits = (e, want, own) => {
     if (!want) return;
     if (want instanceof RegExp) { if (!want.test(String(e))) wrong(own, `The input did not match the regular expression ${want}. Input:\n\n${quote(String(e))}\n`, e, want); return; }
-    if (typeof want === 'function') { if (want.prototype !== undefined && e instanceof want) return; if (want === Error || want.prototype instanceof Error) throw e; if (want.call({}, e) !== true) wrong(own, 'The validation function is expected to return "true". Received ' + show(e), e, want); return; }
+    if (typeof want === 'function') { if (want.prototype !== undefined && e instanceof want) return; if (want === Error || want.prototype instanceof Error) wrong(own, `The error is expected to be an instance of "${want.name}". Received ${e?.name ? `"${e.name}"` : show(e)}\n\nError message:\n\n${e?.message ?? show(e)}`, e, want); if (want.call({}, e) !== true) wrong(own, 'The validation function is expected to return "true". Received ' + show(e), e, want); return; }
     for (const k of new Set([...Object.keys(want), ...(want instanceof Error ? ['name', 'message'] : [])])) if (!(want[k] instanceof RegExp && typeof e?.[k] === 'string' ? want[k].test(e[k]) : same(e?.[k], want[k], true))) wrong(own, `Expected values to be strictly deep-equal:\n${k}: ${show(e?.[k])}\n\nshould equal\n\n${k}: ${show(want[k])}`, e, want);
   };
   const own = (w, m) => (typeof w === 'string' ? [null, w] : [w, m]);
@@ -300,7 +305,7 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
     const inner = suiteOf(x.name, x.parent); let chain = Promise.resolve(); let bad = 0; let skipped = null; let todo = x.opts.todo; const notes = []; const ends = [];
     const t = part('t', { name: x.name, signal: new AbortController().signal, assert: assertLike, diagnostic: (m) => notes.push(m), skip: (m) => { skipped = m || true; }, todo: (m) => { todo = m || true; }, plan: () => {},
       before: (f) => { chain = chain.then(() => calls(f, t)); }, after: (f) => ends.push(f), beforeEach: (f) => inner.beforeEach.push(f), afterEach: (f) => inner.afterEach.push(f),
-      test: (...a) => { const [name, opts, f] = args(a); const p = chain.then(async () => { const was = results.fail; await runTest({ name, opts, f, parent: inner }, deep + 1); if (results.fail > was) bad++; }); chain = p; return p; } });
+      test: (...a) => { const [name, opts, f] = args(a); if (!inner.open) { inner.open = true; say('out', `${'  '.repeat(deep)}\u25B6 ${x.name}\n`); } const p = chain.then(async () => { const was = results.fail; await runTest({ name, opts, f, parent: inner }, deep + 1); if (results.fail > was) bad++; }); chain = p; return p; } });
     let error = null;
     try { await each(x.parent, 'beforeEach', t); if (x.f) await bound((async () => { await calls(x.f, t); let c; do { c = chain; await c; } while (c !== chain); })(), x.opts.timeout); } catch (e) { if (e instanceof Exit) throw e; error = { e }; }
     try { for (const f of ends) await calls(f, t); await each(x.parent, 'afterEach', t); } catch (e) { if (e instanceof Exit) throw e; error ||= { e }; }
@@ -376,15 +381,18 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
   // eval and not new Function: that one adds two lines, and every line number of an error would be wrong.
   const compile = (source, k, dir) => {
     const s = source.replace(/^#!.*/, '');
-    try { return (0, eval)(`(function (${NAMES.join(', ')}) {${dynamic(s, dir)}\n})\n//# sourceURL=${label(k)}`); } catch (e) { if (e instanceof SyntaxError) broken.set(e, `(function(){${s}\n})`); throw e; }
+    try { return (0, eval)(`(function (${NAMES.join(', ')}) {${dynamic(s, dir)}\n})\n//# sourceURL=${label(k)}`); } catch (e) { if (e instanceof SyntaxError) broken.set(e, s); throw e; }
   };
   const label = (k) => k.replace(`${ROOT}/`, '');
   const broken = new Map();
-  /** Where a program that does not parse is wrong. The browser gives the line only to who starts it: a worker of it, never run. */
-  const lineOf = (source, module) => new Promise((ok) => {
-    const w = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })), module ? { type: 'module' } : {});
-    const done = (n) => { w.terminate(); ok(n); }; w.onerror = (e) => { e.preventDefault(); done(e.lineno || 0); }; real.setTimeout(() => done(0), 500);
+  /** Where a program that does not parse is wrong: the browser gives the line only to who starts it. So it starts, in a
+   *  worker of its own, as the body of a function nobody calls. 0: it parses. */
+  const lineOf = (body) => new Promise((ok) => {
+    const w = new Worker(URL.createObjectURL(new Blob([`(async function(){${body}\n});postMessage(0)`], { type: 'text/javascript' })));
+    const done = (n) => { w.terminate(); ok(n); }; w.onmessage = () => done(0); w.onerror = (e) => { e.preventDefault(); done(e.lineno || 0); };
   });
+  /** A module as such a body: its imports blanked and `export` dropped, every line kept where it was (as studio.ts CHECK_JS). */
+  const asBody = (source) => source.replace(/^[ \t]*(import|export)\b[^;]*?\bfrom\s*['"][^'"\n]*['"][^\n;]*;?/gm, (m) => m.replace(/[^\n]/g, ' ')).replace(/^[ \t]*import\s*['"][^'"\n]*['"][ \t]*;?/gm, '').replace(/\bimport\.meta\b/g, '({})').replace(/^([ \t]*)export\s+(default\s+)?/gm, (_m, a, d) => `${a}${d ? 'void ' : ''}`);
   const call = (f, m, d) => f(m.exports, requireFrom(d), m, m.filename, d, proc, globalThis, consoleLike, Buffer, ...Object.values(timers));
   const load = (k, isMain) => {
     if (cache[k]) return cache[k].exports;
@@ -415,7 +423,15 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
     return (urls[k] = blob(`${s}\n//# sourceURL=${label(k)}`));
   };
   globalThis.lolRun = { mods, load, import: async (d, id) => { busy++; try { return await bring(target(d, String(id))); } finally { busy--; wake(); } } };
-  const bring = async (url) => { try { return await import(url); } catch (e) { if (e instanceof SyntaxError) { const k = Object.keys(urls).find((x) => urls[x] === url); if (k && files.has(k)) { e.file = label(k); e.line = await lineOf(text(files.get(k)), true); } } throw e; } };
+  const bring = async (url) => {
+    try { return await import(url); } catch (e) {
+      if (!(e instanceof SyntaxError) || e.file) throw e;
+      // The browser names neither the file nor the line: looked for among those it was given.
+      for (const [k, u] of Object.entries(urls)) e.message = e.message.replaceAll(u, label(k));
+      for (const k of Object.keys(urls)) if (files.has(k) && isEsm(k)) { const n = await lineOf(asBody(text(files.get(k)))); if (n) { e.file = label(k); e.line = n; break; } }
+      throw e;
+    }
+  };
   const start = (k) => {
     if (!isEsm(k)) return load(k, true);
     busy++; return (async () => { try { await bring(esm(k)); } finally { busy--; wake(); } })();
@@ -437,7 +453,7 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
   const run = async (f) => {
     busy++;
     try { const r = f(); await r; } catch (e) {
-      if (e instanceof SyntaxError) { const src = broken.get(e); const n = e.line || (src ? await lineOf(src, false) : 0); if (e.file || n) e.message += ` (${[e.file, n ? `line ${n}` : ''].filter(Boolean).join(', ')})`; e.stack = `${e.name}: ${e.message}`; }
+      if (e instanceof SyntaxError) { const src = broken.get(e); const n = e.line || (src ? await lineOf(src) : 0); if (e.file || n) e.message += ` (${[e.file, n ? `line ${n}` : ''].filter(Boolean).join(', ')})`; e.stack = `${e.name}: ${e.message}`; }
       fatal(e);
     } finally { busy--; }
     await settle();

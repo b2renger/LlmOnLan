@@ -16,6 +16,8 @@
 //   "rounds N"                         → create_goal, then N rounds, each writing round-<n>.txt; the last completes it
 //   "goal-maxtokens"                   → create_goal, then the turn ends on max-tokens (dsh disarms the goal)
 //   "goal-stall"                       → create_goal, a normal end, and no round ever comes (a disarmed goal)
+//   "run file <f> [with <args>]", "run the tests", "run code: <a line>" → the tool `run` of LlmOnLan's plugin (DSH_HOME/lol-run.mjs,
+//                                        loaded as dsh does when the profile patch names it), its real answer the result
 //   "steps N"                          → N steps that read nothing much, 0.4 s each (for "Tell it")
 // Like dsh, it loads LlmOnLan's plugin (DSH_HOME/lol-tell.mjs) and asks it before each step: a sentence said meanwhile is a
 // user/message, and what it asks (write, replace) is done there. A plugin of its own cannot be asked after the last step.
@@ -50,8 +52,19 @@ async function heard(sessionId, step) {
   for (const m of messages) event(sessionId, 'user/message', m);
   for (const m of messages) { said.push(m.content[0].text); await act(sessionId, step, m.content[0].text); }
 }
-/** What was said during this turn, for the final answer. */
-let said = [];
+/** LlmOnLan's tool `run`, registered by its plugin when the patch loads it, or null: as on the real dsh, there is then no
+ *  such tool. */
+let runTool = null; let runAsked = false;
+async function runPlugin() {
+  if (runAsked) return runTool; runAsked = true;
+  const home = process.env.DSH_HOME || '';
+  const patch = home ? fs.readFileSync(path.join(home, 'profiles', 'sdk', 'cordis.patch.yml'), 'utf8') : '';
+  if (/id: lol-run/.test(patch)) (await import(pathToFileURL(path.join(home, 'lol-run.mjs')).href)).apply({ tools: { register: (def) => { runTool = def; } } });
+  return runTool;
+}
+
+/** What was said during this turn, for the final answer; and what each run answered. */
+let said = []; let ran = [];
 
 async function tool(sessionId, step, name, args, run) {
   await heard(sessionId, step);
@@ -64,7 +77,8 @@ async function tool(sessionId, step, name, args, run) {
   let out;
   const refused = fenced(name, args);
   if (refused) out = { isError: true, text: refused };
-  else try { out = run(); } catch (e) { out = { isError: true, text: `Error: ${e.message}` }; }
+  else try { out = await run(); } catch (e) { out = { isError: true, text: `Error: ${e.message}` }; }
+  if (name === 'run') ran.push(out.text);
   event(sessionId, 'tool/result', {
     turn: 1, step,
     message: { role: 'tool', source: { kind: 'tool', callId }, toolCallId: callId, content: [{ type: 'text', text: out.text }], isError: !!out.isError },
@@ -170,9 +184,10 @@ async function turn(sessionId, text) {
   await heard(sessionId, step);
   const told = said.length ? ` [told: ${said.join(' | ')}]` : '';
   said = [];
+  const runs = ran.length ? ` [ran: ${ran.join(' | ')}]` : ''; ran = [];
   event(sessionId, 'assistant/message', {
     turn: 1, step, usage: { inputTokens: 120, outputTokens: 30, totalTokens: 150 },
-    message: { role: 'assistant', content: [{ type: 'reasoning', text: 'Done.' }, { type: 'text', text: `Done. I saw: ${text}${told}${/mcp\?/.test(text) ? ` [the Computer's token: ${process.env.LOL_MCP_TOKEN ? 'set' : 'unset'}]` : ''}` }], source: { kind: 'model', replayState: { response: { stopReason: 'stop' } } } },
+    message: { role: 'assistant', content: [{ type: 'reasoning', text: 'Done.' }, { type: 'text', text: `Done. I saw: ${text}${told}${runs}${/mcp\?/.test(text) ? ` [the Computer's token: ${process.env.LOL_MCP_TOKEN ? 'set' : 'unset'}]` : ''}` }], source: { kind: 'model', replayState: { response: { stopReason: 'stop' } } } },
   });
   // The moment between the last step and the end, long enough for a test to say something in it.
   if (/late-end/.test(now)) await sleep(1500);
@@ -201,6 +216,16 @@ async function act(sessionId, step, text) {
       if (!before.includes(r[1])) return { isError: true, text: `Error: old_string not found in ${abs}` };
       fs.writeFileSync(abs, before.replace(r[1], r[2]));
       return { text: `The file ${abs} has been updated successfully.`, meta: { diffs: [{ path: abs, oldText: r[1], newText: r[2] }] } };
+    });
+  }
+  const rf = /run file (\S+)(?: with ([^\n]+))?/.exec(text); const rc = /run code: ([^\n]+)/.exec(text);
+  if (rf || rc || /run the tests/.test(text)) {
+    const args = rc ? { code: rc[1] } : rf ? { file: rf[1], ...(rf[2] ? { args: rf[2].split(' ') } : {}) } : { tests: true };
+    await tool(sessionId, step++, 'run', args, async () => {
+      const def = await runPlugin();
+      if (!def) throw new Error('Unknown tool: run');
+      const said = await def.execute(args, { signal: new AbortController().signal });
+      return { text: def.output.render(args, said)[0].text };
     });
   }
   const rd = /read (\S+)/.exec(text);
