@@ -62,9 +62,9 @@ const runCli = (cli: string, args: string[], cwd = os.tmpdir()) => new Promise<s
     });
 });
 const when = (p: string) => { try { return fs.lstatSync(p).mtimeMs; } catch { return 0; } };
-const inside = (dir: string, p: string) => { const to = path.relative(dir, p); return !path.isAbsolute(to) && to.split(path.sep)[0] !== '..'; };
+export const inside = (dir: string, p: string) => { const to = path.relative(dir, p); return !path.isAbsolute(to) && to.split(path.sep)[0] !== '..'; };
 /** Whether the way from a folder to what is in it has no link (nor junction). The link is not followed to know: it may lead to another computer. */
-function straight(dir: string, p: string): boolean {
+export function straight(dir: string, p: string): boolean {
     let at = dir;
     for (const step of path.relative(dir, p).split(path.sep)) { at = path.join(at, step); try { if (fs.lstatSync(at).isSymbolicLink()) return false; } catch { return true; /* not there, nor what is under it */ } }
     return true;
@@ -100,7 +100,7 @@ export function reach(app: HandApp, text: string, dir: string, film: string): { 
     return { network: '', outside };
 }
 /** In its place at once: what plays the film never reads half a file. The program that shows it may hold it for a moment. */
-async function put(from: string, to: string): Promise<void> {
+export async function put(from: string, to: string): Promise<void> {
     const near = `${to}.handwork.tmp`; fs.rmSync(near, { force: true }); fs.copyFileSync(from, near, fs.constants.COPYFILE_EXCL);
     for (let left = 20; ; left--) {
         try { fs.renameSync(near, to); return; } catch (e) { if (left <= 0) { fs.rmSync(near, { force: true }); throw e; } await new Promise((r) => setTimeout(r, 250)); }

@@ -45,6 +45,17 @@ export interface OwnDeps extends Pick<ComfyqDeps, 'farm' | 'resultsDir' | 'secre
     /** A picture made to fit a card's box (pictureFit.ts); null when it cannot be read here. */
     fit: (bytes: Buffer, ext: string, box: Box) => Promise<Fitted | null>;
 }
+/** ComfyQ for a program of ours, not for a model (a film's shot, comfyqShots.ts): the same machine, the same name on every booking. Each throws what a person can read. */
+export interface Direct {
+    tool: (name: string, args: Record<string, unknown>) => Promise<any>;
+    /** Where a card, or a job, is. */
+    machineOf: (card: string) => Promise<{ address: string; name: string } | null>;
+    /** A file for that machine → the reference a booking takes. */
+    send: (address: string, bytes: Buffer, ext: string) => Promise<string>;
+    /** A result, from the machine that made it only. */
+    get: (link: string, address: string) => Promise<Buffer>;
+    fit: OwnDeps['fit'];
+}
 export interface Face { tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<Out> }
 
 /** PURE: ComfyQ's instructions to the model, made true here: no name to ask, no file to send, the picture's line. */
@@ -98,14 +109,17 @@ export function howFor(guide: any): string | null {
     if (guide.kind === EDIT && files.length === 1) return `Not with comfyq_generate. ${IMAGE_SWITCH}`;
     return `First ${files.map((i) => `${GIVE} {card, input: "${i.key}"} for ${aOf(i)} (${i.label})`).join(', then ')}: the person picks it in a window. Then comfyq_generate, with each reference it gave in files {input key: reference}. A result of an earlier ComfyQ job on the same machine needs no window: files {input key: "job:<job>#<n>"}.`;
 }
-interface FileInput { key: string; label: string; type: string; required?: boolean; fitInside?: string }
-const filesOf = (guide: any): FileInput[] => (Array.isArray(guide && guide.inputs) ? guide.inputs : []).filter((i: any) => i && i.file && i.key).map((i: any) => ({ ...i, key: String(i.key), label: String(i.label || i.key).slice(0, 80), type: String(i.type || 'file') }));
+export interface FileInput { key: string; label: string; type: string; required?: boolean; fitInside?: string }
+export const filesOf = (guide: any): FileInput[] => (Array.isArray(guide && guide.inputs) ? guide.inputs : []).filter((i: any) => i && i.file && i.key).map((i: any) => ({ ...i, key: String(i.key), label: String(i.label || i.key).slice(0, 80), type: String(i.type || 'file') }));
 const aOf = (i: FileInput): string => `a ${i.type.split(' (')[0].slice(0, 60)}`;
 /** "1920×1080 (either way round)" → its two sides. */
-const boxOf = (i: FileInput): Box => { const m = /(\d+)\D+(\d+)/.exec(String(i.fitInside || '')) || ['', '1920', '1080']; return { long: Math.max(+m[1], +m[2]), short: Math.min(+m[1], +m[2]) }; };
+export const boxOf = (i: FileInput): Box => { const m = /(\d+)\D+(\d+)/.exec(String(i.fitInside || '')) || ['', '1920', '1080']; return { long: Math.max(+m[1], +m[2]), short: Math.min(+m[1], +m[2]) }; };
 
 /** PURE: a result's own name, where one job made several ("…~2-drums_00001_.flac", ComfyQ since 2026-12-30): "2-drums". */
 export const partOf = (file: unknown): string => (/~([\w.-]{1,40}?)_\d+_?\.\w+$/.exec(String(file || '')) || ['', ''])[1];
+
+/** ComfyQ said no: nothing was booked, or taken. */
+export class Refused extends Error { }
 
 export function makeComfyqOwn(deps: OwnDeps) {
     const f = deps.fetch || fetch;
@@ -227,6 +241,14 @@ export function makeComfyqOwn(deps: OwnDeps) {
         try { return howFor(await guideOf(m, args.card)); } catch { return null; }
     }
 
+    async function upload(address: string, bytes: Buffer, ext: string): Promise<string> {
+        const form = new FormData(); form.append('file', new Blob([new Uint8Array(bytes)]), `llmonlan.${ext}`);     // never the file's own name
+        const r = await f(`http://${address}/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(CALL_MS) });
+        const j: any = await r.json().catch(() => null);
+        if (!r.ok || !/^[\w.-]{1,200}$/.test(String((j && j.filename) || ''))) throw new Refused(String((j && j.error) || `HTTP ${r.status}`).slice(0, 300));
+        return `upload:${j.filename}`;
+    }
+
     // --- the person's file, for a card -------------------------------------------------------------------------------------
     async function giveFile(m: Found, chat: string, args: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
         const no = (text: string): Out => ({ text, isError: true });
@@ -252,13 +274,10 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 if (bytes.length > PICTURE_MAX) return no('That picture is over 30 MB, more than ComfyQ takes. The person saves it as JPEG and picks it again. Nothing was sent.');
             }
             try {
-                const form = new FormData(); form.append('file', new Blob([new Uint8Array(bytes)]), `llmonlan.${ext}`);     // never the file's own name
-                const r = await f(`http://${at.address}/upload`, { method: 'POST', body: form, signal: AbortSignal.timeout(CALL_MS) });
-                const j: any = await r.json().catch(() => null);
-                if (!r.ok || !/^[\w.-]{1,200}$/.test(String((j && j.filename) || ''))) return no(`ComfyQ (${at.name}) did not take the file: ${String((j && j.error) || `HTTP ${r.status}`).slice(0, 300)}`);
+                const file = await upload(at.address, bytes, ext);
                 const left = must.filter((i) => i !== input).map((i) => i.key);
-                return { text: JSON.stringify({ file: `upload:${j.filename}`, next: `The person's file is on ${at.name}.${shape} Book with comfyq_generate, files {"${input.key}": "upload:${j.filename}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''} With every file given, write the prompt yourself from what they asked and keep the look of their file, then book: ask only for words that nobody but them knows (the lyrics of their song).` }, null, 1) };
-            } catch (e) { return no(`The file did not reach ComfyQ (${at.name}): ${String((e as Error)?.message || e).slice(0, 200)}.`); }
+                return { text: JSON.stringify({ file, next: `The person's file is on ${at.name}.${shape} Book with comfyq_generate, files {"${input.key}": "${file}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''} With every file given, write the prompt yourself from what they asked and keep the look of their file, then book: ask only for words that nobody but them knows (the lyrics of their song).` }, null, 1) };
+            } catch (e) { if (e instanceof Refused) return no(`ComfyQ (${at.name}) did not take the file: ${e.message}`); return no(`The file did not reach ComfyQ (${at.name}): ${String((e as Error)?.message || e).slice(0, 200)}.`); }
         };
         const out = await deps.askFile(`comfyq ${chat} ${args.card} ${input.key}`, { title: `ComfyQ, "${String(guide.title || '').slice(0, 60)}": pick ${aOf(input)} (${input.label}). It goes to ${at.name}.`, opens }, send, gone);
         if (out === 'elsewhere') return no('The file window is already open for something else: the person answers that one first.');
@@ -303,8 +322,8 @@ export function makeComfyqOwn(deps: OwnDeps) {
         return { text, isError: !!res.isError, content: media };
     }
 
-    /** What this listener answers with now: ComfyQ's tools through the machine found, or one tool that says why none. */
-    async function open(chat = ''): Promise<Face> {
+    /** The machine that answers now, or why none does. */
+    async function reach(): Promise<Found | string> {
         if (!found || now() - found.at > FRESH_MS) {
             const still = none && now() - none.at < NONE_MS ? none.why : null;
             if (!still) looking = looking || find().finally(() => { looking = null; });
@@ -313,12 +332,36 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 // Switched off is asked again at each message (one quick answer from the farm): it comes on between two of them
                 // (the owner's "Retry now", 2026-12-30). A machine that does not answer is slow to ask: that is remembered.
                 found = null; if (!still && r === NO_MACHINE) none = { at: now(), why: r };
-                return { instructions: r, tools: [{ name: 'comfyq_list_cards', description: 'What ComfyQ\'s machines can make now.', inputSchema: { type: 'object', properties: {} } }], call: async () => ({ text: r, isError: true }) };
+                return r;
             }
             found = { at: now(), m: r };
         }
-        const m = found.m;
+        return found.m;
+    }
+    /** What this listener answers with now: ComfyQ's tools through the machine found, or one tool that says why none. */
+    async function open(chat = ''): Promise<Face> {
+        const m = await reach();
+        if (typeof m === 'string') return { instructions: m, tools: [{ name: 'comfyq_list_cards', description: 'What ComfyQ\'s machines can make now.', inputSchema: { type: 'object', properties: {} } }], call: async () => ({ text: m, isError: true }) };
         return { tools: m.tools, instructions: m.instructions, call: (name, args, gone) => call(m, chat, name, args, gone) };
     }
-    return { open };
+    const there = async (): Promise<Found> => { const m = await reach(); if (typeof m === 'string') throw new Error(m); return m; };
+    const direct: Direct = {
+        async tool(name, args) {
+            const m = await there(); let res: any;
+            try { res = await rpc(m.address, 'tools/call', { name, arguments: m.named.has(name) ? { ...args, name: BOOKED_AS } : args }, CALL_MS); } catch (e) { found = null; throw e; }      // the next call looks again
+            const words = String((res.content && res.content[0] && res.content[0].text) || '');
+            if (res.isError) throw new Refused(words.slice(0, 400) || 'no answer');
+            return JSON.parse(words);
+        },
+        machineOf: async (card) => machineOf(await there(), card),
+        send: upload,
+        async get(link, address) {
+            if (new URL(link).host !== address) throw new Refused('the result is not on the machine that made it');
+            const res = await f(link, { signal: AbortSignal.timeout(CALL_MS) });
+            if (!res.ok || Number(res.headers.get('content-length')) > FILE_MAX) { void res.body?.cancel(); throw new (res.ok || res.status < 500 ? Refused : Error)(res.ok ? 'the result is over 150 MB' : `HTTP ${res.status}`); }
+            return Buffer.from(await res.arrayBuffer());
+        },
+        fit: deps.fit,
+    };
+    return { open, direct };
 }

@@ -1,0 +1,135 @@
+// A film's shot made by somebody else than the agent, and that takes a while (LOL_MOTION_PLAN step 6): a picture or a clip of ComfyQ.
+//
+// A job is written down the moment it is started, in LlmOnLan's own data, and followed from there: the film may be closed, or LlmOnLan,
+// and it lands all the same. What it gives is a new file in the shot's folder, picture-1.png, clip-1.mp4 and so on: none takes
+// another's place, and the person chooses. The list (film.json) is the panel's to write: a job is over when the panel says that it took
+// the file. One job at a time for this computer: the machines are the whole school's. Nothing starts here without make(), and nothing is
+// started again, not even when no answer came: it may be under way.
+import * as fs from 'fs';
+import * as path from 'path';
+import { Refused } from './comfyqOwn';
+import { put, straight } from './handWork';
+
+export type What = 'picture' | 'clip';
+export interface ShotAsk { what: What; prompt: string; film: { width: number; height: number; seconds: number }; /** The picture it starts from, whole address. */ from: string | null }
+export interface ShotLook { state: 'waiting' | 'running' | 'made' | 'failed'; ahead?: number; start?: string; typical?: string; why?: string }
+export interface Maker {
+    /** Starts it, and gives its name there. */ start: (ask: ShotAsk) => Promise<string>;
+    look: (ref: string) => Promise<ShotLook>;
+    take: (ref: string, what: What) => Promise<{ ext: string; bytes: Buffer }>;
+    stop: (ref: string) => Promise<void>;
+}
+interface Job { projectId: string; shotId: string; maker: string; what: What; ref: string; /** Its file, once it is in the shot's folder. */ file?: string; /** Why there is none. */ why?: string }
+export interface JobSaid extends ShotLook { projectId: string; shotId: string; maker: string; what: What; file?: string }
+type Answer = { ok: true } | { ok: false; code: string; message: string };
+const no = (code: string, message: string): Answer => ({ ok: false, code, message });
+
+const SHOT = /^[a-z0-9][a-z0-9-]{0,60}$/;
+const TAKE = /^(picture|clip)-(\d{1,3})\.(png|jpg|webp|mp4|webm)$/;
+/** A file by its first bytes: what a machine says of it is another machine's word. */
+const IS: Record<string, (b: Buffer) => boolean> = {
+    png: (b) => b.readUInt32BE(0) === 0x89504e47, jpg: (b) => b.readUInt16BE(0) === 0xffd8, webp: (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP',
+    mp4: (b) => b.toString('latin1', 4, 8) === 'ftyp', webm: (b) => b.readUInt32BE(0) === 0x1a45dfa3,
+};
+const LOST = 8;      // looks in a row without a good answer before the person is told
+
+export interface ShotDeps {
+    folder: (projectId: string) => Promise<string | null>;
+    emit: (m: JobSaid) => void;
+    /** The file of LlmOnLan's own data that holds the jobs under way. */
+    memory: string;
+    makers: Record<string, Maker>;
+    everyMs?: number;
+}
+
+export function createShotJobs(deps: ShotDeps) {
+    let jobs: Job[] = []; try { const j = JSON.parse(fs.readFileSync(deps.memory, 'utf8')) as unknown; if (Array.isArray(j)) jobs = j.filter((x) => x && deps.makers[x.maker] && SHOT.test(x.shotId) && x.ref); } catch { /* none */ }
+    const said = new Map<Job, ShotLook>(); const silent = new Map<Job, number>(); let starting = false; let looking = false;
+    const keep = () => { fs.mkdirSync(path.dirname(deps.memory), { recursive: true }); fs.writeFileSync(`${deps.memory}.tmp`, JSON.stringify(jobs)); fs.renameSync(`${deps.memory}.tmp`, deps.memory); };
+    const drop = (job: Job) => { jobs = jobs.filter((j) => j !== job); said.delete(job); silent.delete(job); keep(); };
+    const view = (j: Job): JobSaid => ({ projectId: j.projectId, shotId: j.shotId, maker: j.maker, what: j.what, ...(j.file ? { state: 'made' as const, file: j.file } : j.why ? { state: 'failed' as const, why: j.why } : said.get(j) || { state: 'waiting' as const }) });
+    const tell = (j: Job, l: ShotLook) => { const was = JSON.stringify(view(j)); said.set(j, l); if (JSON.stringify(view(j)) !== was) deps.emit(view(j)); };
+    const place = async (projectId: string, shotId: string): Promise<string | Answer> => {
+        const dir = SHOT.test(shotId) ? await deps.folder(projectId) : null; if (!dir) return no('E_ARGS', 'no such shot');
+        const at = path.join(dir, 'shots', shotId); return straight(dir, at) ? at : no('E_LINK', 'the folder of this shot is a link to another place');
+    };
+    const live = () => jobs.filter((j) => !j.file && !j.why);
+    /** Kept until the person has seen it: the film may not be on the screen. */
+    const fail = (job: Job, why: string) => { job.why = why || '?'; keep(); deps.emit(view(job)); };
+
+    async function land(job: Job): Promise<void> {
+        const dir = await place(job.projectId, job.shotId); if (typeof dir !== 'string') { drop(job); return; }      // the film is gone
+        const { ext, bytes } = await deps.makers[job.maker].take(job.ref, job.what);
+        if (!jobs.includes(job)) return;                                                                            // stopped meanwhile
+        if (!IS[ext] || bytes.length < 24 || !IS[ext](bytes)) { fail(job, 'what came is not a picture or a film'); return; }
+        fs.mkdirSync(dir, { recursive: true });
+        const n = 1 + Math.max(0, ...fs.readdirSync(dir).map((f) => { const m = TAKE.exec(f); return m && m[1] === job.what ? Number(m[2]) : 0; }));
+        const file = `${job.what}-${n}.${ext}`; const near = `${deps.memory}.take`; fs.writeFileSync(near, bytes);
+        try { await put(near, path.join(dir, file)); } finally { fs.rmSync(near, { force: true }); }
+        job.file = file; keep(); deps.emit(view(job));
+    }
+    async function look(): Promise<void> {
+        if (looking) return; looking = true;
+        try {
+            for (const job of live()) {
+                try {
+                    const l = await deps.makers[job.maker].look(job.ref); if (!jobs.includes(job)) continue;
+                    if (l.state === 'made') await land(job);
+                    else if (l.state === 'failed') fail(job, l.why || ''); else tell(job, l);
+                    silent.delete(job);
+                } catch (e) {
+                    if (!jobs.includes(job)) continue;
+                    const n = (silent.get(job) || 0) + 1; silent.set(job, n); if (n < LOST) continue;
+                    if (e instanceof Refused) fail(job, e.message);      // it answers, and has no such job any more
+                    else if (n === LOST) tell(job, { state: 'waiting', why: String((e as Error).message || e).slice(0, 200) });
+                }
+            }
+        } finally { looking = false; }
+    }
+    const timer = setInterval(() => { if (live().length) void look(); }, deps.everyMs || 4000); timer.unref?.();
+
+    return {
+        /** The jobs of a film: under way, made and not in its list yet, or failed and not seen. */
+        of: (projectId: string): JobSaid[] => jobs.filter((j) => j.projectId === projectId).map(view),
+        async make(projectId: string, shotId: string, maker: string, ask: Omit<ShotAsk, 'from'> & { from?: string }): Promise<Answer> {
+            const dir = await place(projectId, shotId); if (typeof dir !== 'string') return dir;
+            const m = Object.prototype.hasOwnProperty.call(deps.makers, maker) ? deps.makers[maker] : null; if (!m) return no('E_ARGS', 'no such maker');
+            if (starting || live().length) return no('E_BUSY', 'one at a time');
+            const from = ask.from ? path.join(dir, ask.from) : null;
+            if (ask.what === 'clip' ? !from || !TAKE.test(ask.from!) || !ask.from!.startsWith('picture-') || !straight(dir, from) || !fs.existsSync(from) : !!from) return no('E_ARGS', 'a clip starts from a picture of the shot');
+            starting = true;
+            try {
+                const ref = await m.start({ what: ask.what, prompt: ask.prompt, film: ask.film, from });
+                const job: Job = { projectId, shotId, maker, what: ask.what, ref };
+                jobs = [...jobs.filter((j) => j.projectId !== projectId || j.shotId !== shotId), job]; keep(); deps.emit(view(job)); void look(); return { ok: true };
+            } catch (e) { return no(e instanceof Refused ? 'E_REFUSED' : 'E_SILENT', String((e as Error).message || e).slice(0, 300)); } finally { starting = false; }
+        },
+        /** Out of the queue, or stopped, at the person's word. It is not waited for any more, whatever its maker answers: a machine that is off must not hold the next one back. */
+        async stop(projectId: string, shotId: string): Promise<Answer> {
+            const job = live().find((j) => j.projectId === projectId && j.shotId === shotId); if (!job) return { ok: true };
+            drop(job);
+            try { await deps.makers[job.maker].stop(job.ref); return { ok: true }; } catch (e) { return no('E_LEFT', String((e as Error).message || e).slice(0, 300)); }
+        },
+        /** The film's list has the file, or the person has read why there is none: the job is over. */
+        took(projectId: string, shotId: string): void { const job = jobs.find((j) => j.projectId === projectId && j.shotId === shotId && (j.file || j.why)); if (job) drop(job); },
+        look,
+        end: () => clearInterval(timer),
+    };
+}
+export type ShotJobs = ReturnType<typeof createShotJobs>;
+
+/** The page's calls, each argument checked here. */
+export function installShotJobs(jobs: ShotJobs, cards: () => Promise<unknown>, handle: (channel: string, fn: (...args: unknown[]) => unknown) => void): void {
+    const str = (v: unknown, most = 300): v is string => typeof v === 'string' && !!v.trim() && v.length <= most;
+    const size = (v: unknown, most: number) => (typeof v === 'number' && v > 0 && v <= most ? v : 0); const bad = no('E_ARGS', 'bad arguments');
+    handle('lol:shots:cards', () => cards().then((c) => ({ ok: true, cards: c }), (e) => no('E_SILENT', String((e as Error).message || e).slice(0, 300))));
+    handle('lol:shots:of', (id) => (str(id) ? jobs.of(id) : []));
+    handle('lol:shots:make', (id, shot, maker, a) => {
+        const ask = (a && typeof a === 'object' ? a : {}) as Record<string, unknown>; const f = (ask.film && typeof ask.film === 'object' ? ask.film : {}) as Record<string, unknown>;
+        const film = { width: size(f.width, 8192), height: size(f.height, 8192), seconds: size(f.seconds, 600) };
+        return str(id) && str(shot) && str(maker) && (ask.what === 'picture' || ask.what === 'clip') && str(ask.prompt, 4000) && film.width && film.height && film.seconds && (ask.from === undefined || str(ask.from, 40))
+            ? jobs.make(id, shot, maker, { what: ask.what, prompt: ask.prompt, film, ...(ask.from ? { from: ask.from as string } : {}) }) : bad;
+    });
+    handle('lol:shots:stop', (id, shot) => (str(id) && str(shot) ? jobs.stop(id, shot) : bad));
+    handle('lol:shots:took', (id, shot) => { if (str(id) && str(shot)) jobs.took(id, shot); return true; });
+}
