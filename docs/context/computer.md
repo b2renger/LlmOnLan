@@ -13,7 +13,7 @@
   a sample of ≤ 1000 rows — `graph/parts/opendata.mjs`, data.gouv.fr's public API v2 + tabular API only, every GET
   through `io.ts`; since 2026-12-30, not released yet: data.gouv.fr stopped counting text columns, so the box asks its table service for the
   counts of the columns that have few values, one GET a column, 40 at most, says nothing of a column nobody counted, and asks once more
-  after a 502, 503 or 504), **Receive**
+  after a 429, 502, 503 or 504), **Receive**
   (a board's lines over USB serial — Web Serial in the page, the port picked by a person through main's
   `select-serial-port`, `src/main/serial.ts` + `net/serial.mjs` — or a topic of the farm's message bus through
   its WebSocket hub, `net/bus.mjs`, the one file that opens a WebSocket; lint rule 11 lets twelve network doors use
@@ -58,7 +58,7 @@
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;
   since 2026-09-27 it hands on a
   **PNG** of what it drew — SVG rasterised in the renderer, 1,024 px on its longest side since 2026-12-30 (before, an SVG with no width came out at
-  300 × 150, and a model read the hours of a chart wrong 20 times of 20) — so a vision model can see its own work) and
+  300 × 150, and a model read the hours of a chart wrong 20 times of 20) — so a vision model can see its own work; a web page is drawn whole, but its own scripts run only in ▶ Live, so what they draw is not in it) and
   Code (a plain-words **What it does** line, and a fold that hides the program behind it), **Speak** (says text with the farm's voice or this computer's) and **Send** (OSC, Art-Net DMX, MQTT,
   WebSocket, HTTP POST, USB serial to a device, or a topic of the farm's message bus — through ONE choke point in main (USB and the bus: main decides, the page writes), `src/main/outputs.ts`: DISARMED by default
   and after every reload so a run is a dry run, arming asks and lists every target, a target from the

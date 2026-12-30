@@ -157,11 +157,14 @@ export default (test) => {
     assert.deepEqual(noProfile.columns, [{ name: 'a' }], 'no profile: the columns come from the rows');
   });
 
-  test('open data: a 503 that passes is asked once more, a 503 that stays is said', async () => {
-    const f = farm(); let n = 0; const get = f.get;
-    f.get = async (/** @type {string} */ url, /** @type {any} */ o) => (url === addresses.rows(RID, 1, 10) && n++ === 0 ? { ok: false, code: 'E_HTTP', status: 503, message: '' } : get(url, o));
-    assert.equal((await readDataset(f, { resource: RID }, 10)).read, 10);
-    assert.equal(n, 2);
+  // 429: the table service takes 100 calls a second (its page, 2026-12-30), and a class that presses Run together asks for more.
+  test('open data: a 503 or a 429 that passes is asked once more, a 503 that stays is said', async () => {
+    for (const status of [503, 429]) {
+      const f = farm(); let n = 0; const get = f.get;
+      f.get = async (/** @type {string} */ url, /** @type {any} */ o) => (url === addresses.rows(RID, 1, 10) && n++ === 0 ? { ok: false, code: 'E_HTTP', status, message: '' } : get(url, o));
+      assert.equal((await readDataset(f, { resource: RID }, 10)).read, 10);
+      assert.equal(n, 2);
+    }
     await assert.rejects(readDataset(farm({ [addresses.rows(RID, 1, 10)]: { fail: { ok: false, code: 'E_HTTP', status: 503, message: '' } } }), { resource: RID }, 10), /503/);
   });
 

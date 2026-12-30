@@ -30,7 +30,9 @@ and Ollama's pages.
 - No release, no `releases/v0.36.1` or `v0.37.0` branch. The built-in tokenizer (#71879, merged 12-29 08:33 UTC) is in no
   image either: Docker Hub's newest nightly is still `e48a6315` (12-29 07:12 UTC), built before it.
 - **Merged since 12:00 UTC yesterday:** 44 pulls (three pages of `pulls?state=closed&sort=updated`, kept by `merged_at`).
-  By their titles, none is about Qwen4 or a consumer Blackwell card. #75362 (*a retryable error for requests cut off at
+  One touches the layers Qwen4 is made of, #77955 (Mamba2 and Gated DeltaNet share their decode planning): a refactoring, its
+  author says, with kernels and settings unchanged, throughput −0.20 to +0.27 %, tested on a data-centre card. By their titles, none is
+  about Qwen4 by name or a consumer Blackwell card. #75362 (*a retryable error for requests cut off at
   the shutdown deadline*) is the one a farm's restart would show, once released.
 - `recipes/models/`: one commit (#78712), none of Qwen4's.
 

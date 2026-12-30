@@ -10211,7 +10211,9 @@ test('presets: document search is never switched — not a preset plugin, never 
     assert.ok(!PR.PLUGINS.includes('embed'));
     for (const p of PR.picksFor(PR_BOX.pro6000())) {
         assert.ok(!('embed' in p.plugins), p.id);
-        assert.ok(p.reasons.some((r) => /Document search stays as it is/.test(r)), p.id);
+        // The switches a preset never touches are named: "Every plugin on" and "the others off" were untrue of two of them (review 2026-12-30).
+        assert.ok(p.reasons.some((r) => /Document search, the SVG tracer and ComfyQ stay as they are/.test(r)), p.id);
+        assert.ok(!p.reasons.some((r) => /Every plugin on|the others off/.test(r)), p.id);
     }
     const cur = { engine: 'ollama', model: 'gemma4:12b', context: 'auto', people: 2, memory: null, plugins: { ...Object.fromEntries(PR.PLUGINS.map((k) => [k, true])), embed: false } };
     const list = PR.changesFor(cur, PR.pickFor('vibe', PR_BOX.g12()));

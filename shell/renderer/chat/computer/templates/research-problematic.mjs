@@ -19,7 +19,7 @@ const MD = ' Answer in markdown, with headings and short bullet lists.';
 export default {
   id: 'research-problematic',
   title: 'Research → problematic',
-  subtitle: 'One topic, five angles of research, one problematic, two design concepts.',
+  subtitle: 'One topic, five angles, one problematic, two design concepts. The model writes from memory: nothing is looked up.',
   needsFarm: 'one',
   generations: 8,
   doc: {

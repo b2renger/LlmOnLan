@@ -221,7 +221,7 @@ function basaltPick(p, out, box) {
     const proof = p.id === 'vibe' ? provenOf(b.label) : null;
     if (proof) out.reasons.push(`Proven with the IDE's coding agent (${proof}).`);
     out.reasons.push(p.id === 'vibe'
-        ? 'Web search and document reading on (on Basalt the seats were measured with the plugins\' memory kept free, so document reading stays); voice, Classify, speech to text and the message bus off. Document search stays as it is.'
+        ? 'Web search and document reading on (on Basalt the seats were measured with the plugins\' memory kept free, so document reading stays); voice, Classify, speech to text and the message bus off. Document search, the SVG tracer and ComfyQ stay as they are.'
         : pluginReason(p, 'external'));
     return out;
 }
@@ -343,10 +343,10 @@ function contextReason(p, ctx, engine) {
     return `${fmtK(ctx)} each: ${ENGINE[engine]}'s default.`;
 }
 function pluginReason(p, engine) {
-    if (p.id === 'vibe') return `Document reading off: ${engine === 'vllm' ? 'its 9 GB go to vLLM\'s conversations' : 'its vision model leaves the GPU'}. Web search on; voice, Classify, speech to text and the message bus off. Document search stays as it is.`;
-    if (p.id === 'computer') return 'Every plugin on: the Image, Document, Sound, Converse, Speak, Classify, Receive and Send boxes use them. Document search stays as it is.';
-    if (p.id === 'rag') return 'Document reading and web search on; voice, Classify, speech to text and the message bus off. Document search stays as it is.';
-    return 'The plugins as the farm ships them: web search and document reading on, the others off. Document search stays as it is.';
+    if (p.id === 'vibe') return `Document reading off: ${engine === 'vllm' ? 'its 9 GB go to vLLM\'s conversations' : 'its vision model leaves the GPU'}. Web search on; voice, Classify, speech to text and the message bus off. Document search, the SVG tracer and ComfyQ stay as they are.`;
+    if (p.id === 'computer') return 'Web search, document reading, voice, Classify, speech to text and the message bus on: the Image, Document, Sound, Converse, Speak, Classify, Receive and Send boxes use them. Document search, the SVG tracer and ComfyQ stay as they are.';
+    if (p.id === 'rag') return 'Document reading and web search on; voice, Classify, speech to text and the message bus off. Document search, the SVG tracer and ComfyQ stay as they are.';
+    return 'The plugins as the farm ships them: web search and document reading on; voice, Classify, speech to text and the message bus off. Document search, the SVG tracer and ComfyQ stay as they are.';
 }
 
 const picksFor = (box) => IDS.map((id) => pickFor(id, box));

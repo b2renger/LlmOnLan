@@ -254,4 +254,28 @@ export default [
             h.assert(said.every((/** @type {string} */ x) => x === 'sum 6'), JSON.stringify(said));
         },
     },
+    {
+        // Review 2026-12-30, M10: the picture of a page that holds a <canvas> was that canvas alone, blank (a page's own scripts run only ▶ Live).
+        name: 'k4-preview-a-page-with-a-canvas-keeps-its-words',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await open(h);
+            const box = await h.computer.place('preview', 40, 40);
+            await h.computer.set(box, { mode: 'html', source: '<div style="height:60px;background:#ff0000">Festivals</div><canvas width="300" height="60"></canvas>', w: 320, h: 240 });
+            await h.computer.run({});
+            h.eq((await parts(h))[box].state, 'done');
+            const seen = await h.eval(async (/** @type {string} */ url) => {
+                const img = new Image(); img.src = url; await img.decode();
+                const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+                const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(img, 0, 0);
+                const d = g.getImageData(0, 0, c.width, c.height).data; let red = 0;
+                for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 60 && d[i + 2] < 60) red += 1;
+                return { red, w: c.width, h: c.height };
+            }, String((await shown(h, box)).src));
+            h.assert(seen.red > 5000 && seen.w === 320, `the page, not its canvas alone: ${JSON.stringify(seen)}`);
+        },
+    },
 ];

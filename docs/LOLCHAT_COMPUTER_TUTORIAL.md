@@ -77,7 +77,7 @@ for you, and nothing ticks by accident.
 | **12. open data** | An **Open data** box reads a data.gouv.fr dataset (a copy ships with the lesson, so it runs offline); code charts a column with data.gouv.fr's counts; a model that can see says what the chart shows, in words. | one per run |
 | **13. read the room** | A **Home** box reads the room's sensors from your Home Assistant (a reading of a studio ships with the lesson, so it runs without a home); a model says how the room feels, and **Speak** says it. | one |
 | **14. switch the home** | A **Home command** box does a dry run first; it acts only once you allow home commands in Preferences **and** arm the outputs; **Panic** makes it a dry run again. No home needed to walk it. | not needed |
-| **Research → problematic** (template) | One topic, five angles of research, one problematic, two design concepts. | about 8 |
+| **Research → problematic** (template) | One topic, five angles, one problematic, two design concepts. Nothing in it is looked up: the model writes from what it learned, and can invent a project, a name or a number. Check each one. | about 8 |
 | **Creative coding** (template) | A brief becomes a p5.js sketch you can run, read and edit. | about 1 |
 | **Read the news** (template) | The Hacker News front page, labelled by the model from **your** categories, counted by code, charted as an SVG that answers **your** question. A copy of the page ships with it, so it runs offline too. | about 3 |
 | **Analyse a dataset**, **Ask a dataset** (templates) | A data.gouv.fr dataset read, explained, charted and questioned — the second through an Agent. See [French open data](#french-open-data-the-open-data-box) below. | about 3 · up to 8 |

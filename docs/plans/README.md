@@ -9,7 +9,7 @@ before 2026-12-29 17:30 has shipped since, in client **v0.2.32** (2026-12-29), F
 an earlier release. On `main` and not released: for the client, ComfyQ's own server behind Open WebUI's tool
 (`3065ccf5`), Generate following its job after a restart (`40c56651`), the Computer's new tools, the apps' door, a graph
 published as a tool, a page in front of one, films made of code (`8b4a16d0` to `7bf1de65`), and the fixes of the review of
-2026-12-30 (`7289599a`, `a904950f`), ten of them of faults in the released v0.2.32; for the farm, the first item after the next
+2026-12-30 (`7289599a`, `a904950f`), fourteen of them of faults in the released v0.2.32; for the farm, the first item after the next
 chapter's steps below ([status](../context/status.md)).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
@@ -91,20 +91,21 @@ file stays the whole list.
       Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
    4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): a plan to write after 1 and 2.
 
-- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 21 findings, all fixed the same night, not
+- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 22 findings, all fixed the same night, not
   released yet. Left from its questions:
   - **a lesson's tick looks at what came out**, not only that the box ran (lesson 12 ticked every step over a notice instead of a chart). A new
     kind of check: the owner's yes first. **S to M.**
-  - **a class behind one address and data.gouv.fr**: an Open data read is now up to about 17 GETs. To watch at the next class, never to load-test
-    on a public service.
+  - **a class behind one address and data.gouv.fr**: an Open data read is 17 GETs for the festivals file, 48 at most, and the table service takes 100 a
+    second. A refused call is asked again once. To watch at the next class, never to load-test on a public service.
+  - **a page's own scripts in the picture of a Preview box** (question 8): today they run only in ▶ Live, so a chart a script draws reaches the next box
+    empty. The owner's yes first. **S.**
 - **Qwen4's files by Unsloth, remade on 2026-12-28** ([TOOL_UPDATES_2026-12-30](../research/TOOL_UPDATES_2026-12-30.md)): less thinking at the same
   size, its author says. To measure beside Ollama's own on the five coding tasks, a night with the GPU free. A 37 GB download: the owner's yes first. **S.**
-- **Found in the code while the documents were read against it (2026-12-29), nothing changed yet. S each**, read in the source, not reproduced:
-  - the panel's list says a model fits a GPU while a start would refuse it: `farm/src/vllm.js` `gpuFit` keeps 1 GiB for conversations,
-    `poolGib` asks for one whole person's;
-  - a wrong farm password on ComfyQ's routes (`farm/src/selfServer.js`) is refused at once, without the 0.4 s wait of the admin page's;
-  - the *Computer* preset says "Every plugin on" (`farm/src/presets.js` `pluginReason`); ComfyQ and the SVG tracer are never switched;
-  - Open WebUI's ComfyQ tool asks the machine it used last first, even when the farm no longer lists it (`shell/src/main/comfyqOwn.ts` `find`).
+- **Found in the code while the documents were read against it (2026-12-29): closed in the night of 2026-12-30.** Two were faults, fixed with their
+  tests: the *Computer* preset said "Every plugin on" and *Balanced* "the others off", when no preset switches the SVG tracer or ComfyQ; and Open WebUI's ComfyQ tool
+  asked the machine it used last even when the farm listed others and not it. Two are not: a card is called large enough while a start refuses it only between
+  15.5 and 16.75 GB (25.5 and 26.5 with document reading) at 128k a person, and the refusal says to lower the context; and a wait after a wrong farm password on
+  ComfyQ's routes protects nothing while the chat's own gate answers at once.
 - **On `main` since 2026-12-29, for the Farm app after farm-v0.0.71:** the five held patches of nights n° 47 to 49
   (`6284877a`: `lol init`'s hint, and tests for eighteen behaviours none guarded) and the gate's own connection for each
   request (`23c18e5d`: a chat could be told the model server was not answering when it was). 372 on both Nodes.

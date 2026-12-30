@@ -97,8 +97,8 @@
   catalog for prompts written by hand, not what is open (with both tools on, Qwen4 answered *what can ComfyQ make?* from
   it and tried to book a model no machine had). **Since COMFYQ_HANDOVER_PLAN (2026-12-29, not released yet)** those calls
   go to ComfyQ's own MCP server on a machine of the network (`src/main/comfyqOwn.ts`), not through the farm, which only
-  lists the machines (its plugin off: the tool says so). The machine that answered last is kept (`comfyqMachine`), else
-  the first of the list that answers; when none answers, that is kept 30 s, so a message does not wait for the search each time (2026-12-30); its words and
+  lists the machines (its plugin off: the tool says so). The machine that answered last is kept (`comfyqMachine`) and
+  asked first, unless the farm lists others and not it any more; else the first of the list that answers; when none answers, that is kept 30 s, so a message does not wait for the search each time (2026-12-30); its words and
   tools are asked again every minute. Every booking goes as *LlmOnLan*,
   whatever the model writes, and ComfyQ's request to ask the person's name is taken out; a picture comes back as the
   same Markdown line; a video or a 3D file is ComfyQ's own link. A failed booking is never sent twice. `comfyqTools.ts`

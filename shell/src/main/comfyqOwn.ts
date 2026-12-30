@@ -97,7 +97,9 @@ export function makeComfyqOwn(deps: OwnDeps) {
         const { off, machines } = await listed();
         if (off) return 'This farm does not list ComfyQ\'s machines (its ComfyQ plugin is off), so nothing can be made with ComfyQ from here.';
         const last = deps.kept();
-        const m = (last && ADDRESS.test(last) ? await look(last) : null)
+        // The last one first, unless the farm lists others and not it any more (a list still empty: the farm has just started).
+        const again = last && ADDRESS.test(last) && (machines.includes(last) || !machines.length);
+        const m = (again ? await look(last) : null)
             || (await Promise.all(machines.filter((a) => a !== last).map(look))).find(Boolean) || null;
         if (!m) return 'No ComfyQ machine answers on this network now. Tell the person; they can try again later.';
         if (m.address !== last) deps.keep(m.address);

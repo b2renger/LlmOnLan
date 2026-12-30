@@ -6,17 +6,18 @@ n° 49, the day and evening of 12-29 and the first hours of 12-30 (the client v0
 released inside it). The area in depth, in rotation after LOL Vibe and the IDE: **the Computer**, last read whole in
 [SESSION_REVIEW_2026-12-03](SESSION_REVIEW_2026-12-03.md).*
 
-**In numbers:** 4 high, 9 medium, 8 low, 7 questions. **All 21 fixed the same night**, each code fix with a test that
+**In numbers:** 4 high, 10 medium, 8 low, 8 questions. **All 22 fixed the same night**, each code fix with a test that
 failed before it. Every finding was proved by running the code, or on the real model: Qwen4-35B-A3B on spark-59f9's open
 farm, as one person, from a scratch client. **The advisor read the list** (02:39) and asked what each green *Done*
-really contained: that question found H4, M6 and M9, and doubled the reach of H3.
+really contained: that question found H4, M6 and M9, and doubled the reach of H3. Asked again at the end (03:02), it corrected
+four sentences of this page and led to M10.
 
 **What the night teaches:** a box says *Done* when its code ended, and a lesson ticks a step when its box ran. Neither
 says that the answer is about the question. Twelve green boxes stood over a chart of departments titled *Festival Types
 in France*. The next review reads the values, not the states.
 
-**In people's hands today:** H1 to H4, M4, M5, M6, M7 and M9 are in the released v0.2.32. The others are in work not
-released yet.
+**In people's hands today:** 14 of the 22 are in the released v0.2.32, checked in its tag: H1 to H4, M4 to M7, M9, M10, L3 and L6 to
+L8. The other eight are in work not released yet.
 
 ## High
 
@@ -83,6 +84,10 @@ asking when the long rest begins and ends, right within an hour: **0 of 20 at 30
   sources. *Fix:* the note on the graph says that the model writes from what it learned, can invent a project, a name or a
   number, and that each one must be checked.
 
+- **M10 · `sandbox/runner.html` · the picture of a web page that holds a `<canvas>` was that canvas alone.** The page's words were lost, for
+  the person and for the next box: a red title and a canvas gave a 300 × 60 picture with no red in it. *Fix:* a page is drawn
+  whole; a sketch is still its canvas. (Harness `k4-preview-a-page-with-a-canvas-keeps-its-words`.) See question 8.
+
 ## Low
 
 - **L1 · `appsDoor.ts` `test()`:** each *Test* in Preferences left an empty `lol-app-test-…` folder: it was removed before
@@ -95,14 +100,17 @@ asking when the long rest begins and ends, right within an hour: **0 of 20 at 30
 - **L6 · `assets/agent-page/lol-agent.mjs`:** a malformed step reached the page's code without its `args` and `why`.
 - **L7 · the devices skill:** a Trigger's limits (once every 2 s, 60 times an hour, 1,800 for a sensor) were not there.
 - **L8 · `opendata.mjs`:** one 503 ended the whole read. data.gouv.fr's table service answered a few of them in a row
-  while it reloaded (02:42). Asked once more after 1.5 s.
+  while it reloaded (02:42). Asked once more, 1 to 3 s later; a 429 too, for a class (question 2).
 
 ## Questions (not findings)
 
 1. **A lesson ticks a step when its box ran,** whatever came out (H3). Should the steps that end on a chart or an answer
    also look at it? A new kind of check: filed.
-2. **A class behind one address and data.gouv.fr:** each read is now up to about 17 GETs. No limit was met with one
-   person; thirty at once was not tried, on a public service.
+2. **A class behind one address and data.gouv.fr:** a read is 17 GETs for the festivals file and 48 at most
+   (3, one for each column counted, 5 pages of rows). The table service takes
+   [100 calls a second](https://www.data.gouv.fr/dataservices/api-tabulaire-data-gouv-fr-beta); its page does not say per address or in all.
+   Thirty people pressing *Run* in the same second ask for about 500. No limit was met with one person; thirty were not tried, on a public
+   service.
 3. A sandbox paused after three stalls stays paused for a published graph's runs until a person presses Run. It says so.
 4. A page keeps its yes when the graph behind it changes later. What only a person may choose is still guarded.
 5. The apps' door does not look for a path inside a text that holds JSON or a script. The app's own folder limit is the guard.
@@ -110,6 +118,11 @@ asking when the long rest begins and ends, right within an hour: **0 of 20 at 30
    model adds sums up itself, which vary (61, 59, 66).
 7. The Farm app: `gpuFit` against `poolGib`, a preset's *Every plugin on*, a wrong password's delay on ComfyQ's routes:
    seen on 12-29, already filed in the plans.
+
+8. **A web page's own scripts run only in ▶ Live.** The box says so (*A picture, drawn in the sandbox. ▶ Live runs it for real*), but the
+   picture handed to the next box is the page without them: a chart a script draws reaches a model as an empty place. An SVG chart, and
+   a p5 or three.js sketch, are not touched by this. Should a page's scripts run for its picture too? Written as a choice in the code, so not
+   changed: filed.
 
 ## Checked and found sound
 
@@ -135,6 +148,6 @@ packed client, a Mac.
 
 ## The suites
 
-On the final code (`a904950f`): the client harness 455 passed, 0 failed (02:51 to 02:59; the first pass, before the last
-four fixes, had no failure either); the client's unit tests 2,188 passed, 0 failed, 1 skipped, lint 310 files with 0 violations; the farm
-372 passed on both Nodes; the Farm app 19 passed (02:59 to 03:02).
+On the final code, the commit that also holds this line: the whole client harness 456 passed, 0 failed (03:11 to 03:19; two whole passes
+before it, on `7289599a` and on `a904950f`, had no failure either); the client's unit tests 2,189 passed, 0 failed, 1 skipped, lint 0
+violations; the farm 372 passed on both Nodes; the Farm app 19 passed (all by 03:21).

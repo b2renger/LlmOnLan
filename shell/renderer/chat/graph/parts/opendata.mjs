@@ -167,9 +167,10 @@ export async function readDataset(door, where, want, signal) {
   const get = async (/** @type {string} */ url) => {
     if (signal && signal.aborted) throw partFail(t('parts.openDataStopped'), 'part');
     let r = await door.get(url, { hosts: DATA_GOUV_HOSTS });
-    // Its table service answers 503 for a second or two while it reloads (one request in three, 2026-12-30 02:42).
-    if (r && r.ok !== true && r.code === 'E_HTTP' && [502, 503, 504].includes(Number(r.status))) {
-      await new Promise((res) => setTimeout(res, 1500));
+    // Its table service answers 503 for a second or two while it reloads (one request in three, 2026-12-30 02:42), and it
+    // takes 100 calls a second, which a class pressing Run together can pass: each asks again at a moment of its own.
+    if (r && r.ok !== true && r.code === 'E_HTTP' && [429, 502, 503, 504].includes(Number(r.status))) {
+      await new Promise((res) => setTimeout(res, 1000 + Math.random() * 2000));
       if (signal && signal.aborted) throw partFail(t('parts.openDataStopped'), 'part');
       r = await door.get(url, { hosts: DATA_GOUV_HOSTS });
     }

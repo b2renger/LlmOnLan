@@ -34,6 +34,7 @@
   // real input: nothing is flushed early for a photograph, `lol.orbit` listens, and Escape hands
   // the keyboard back. A snapshot guest never becomes live, and the reverse.
   var liveMode = false;
+  var pageShown = false;   // the last run drew a page's markup, not a sketch
 
   function send(kind, payload) {
     var msg = { v: V, tok: tok || '', kind: kind };
@@ -730,6 +731,7 @@
       var html = msg.html;
       if (!html && msg.params && typeof msg.params.source === 'string') html = msg.params.source;
       root.innerHTML = html ? String(html) : defaultHtml(kind);
+      pageShown = kind === 'dom' && !!html;
       styleEl.textContent = String(msg.css || '');
       params = msg.params && typeof msg.params === 'object' ? msg.params : {};
       var api = makeApi(kind);
@@ -819,7 +821,8 @@
   // create its renderer with `preserveDrawingBuffer: true`. A 2D canvas has no such rule.
   function doSnapshot(msg) {
     var maxPx = Math.min(Number(msg.maxPx) || limits.maxPx, 4096);
-    var canvas = root.querySelector('canvas');
+    // A sketch IS its canvas. A page is not: its first <canvas> alone lost its words (review 2026-12-30, M10).
+    var canvas = pageShown ? null : root.querySelector('canvas');
     try {
       if (canvas && canvas.width && canvas.height) {
         sendFrame(msg.id, canvas, canvas.width, canvas.height, maxPx);

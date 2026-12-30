@@ -120,6 +120,10 @@ export default async (/** @type {any} */ test) => {
       l.state.keys = [two.at, one.at]; l.state.t += 61_000;
       await l.call('comfyq_list_cards');
       assert.deepEqual([one.calls.length, two.calls.length], [2, 0], 'another machine coming first in the list changes nothing');
+      l.state.keys = []; l.state.t += 61_000;
+      await l.call('comfyq_list_cards');
+      assert.equal(one.calls.length, 3, 'a farm that has just started lists nobody yet: the machine kept from before is still asked');
+      l.state.keys = [two.at, one.at];
       one.close();
       const lost = await l.call('comfyq_generate', { card: 'flux@f9097458', prompt: 'x' });
       assert.equal(lost.isError, true);
@@ -128,6 +132,14 @@ export default async (/** @type {any} */ test) => {
       await l.call('comfyq_list_cards');
       assert.deepEqual([two.calls.length, l.state.kept], [1, two.at], 'the next call finds the next machine');
     } finally { l.close(); locked.close(); other.close(); two.close(); }
+  });
+
+  test('comfyq own: a machine the farm no longer lists is not used while it lists another (review 2026-12-30)', async () => {
+    const gone = await machine(); const here = await machine(); const l = await listener([here.at], gone.at);
+    try {
+      await l.call('comfyq_list_cards');
+      assert.deepEqual([gone.calls.length, here.calls.length, l.state.kept], [0, 1, here.at], 'the operator took it off the farm\'s list');
+    } finally { l.close(); gone.close(); here.close(); }
   });
 
   test('comfyq own: a farm whose ComfyQ plugin is off, or no machine answering: one tool that says so, never a silent list', async () => {
