@@ -24,8 +24,10 @@ letter for letter.
 **When none fits, build it:** an `image` or `note` box for each thing that goes in, then `ask`, then what comes out.
 Name the arrows (`label`): the one that leaves a way in, and the one into the last box. They are the names of what goes
 in and comes out. Run it, then call `list_graphs` again: the open graph has an `ifPublished` part, the same names as
-above, those it will have. Write the page with them. Then tell the person the one thing only they can do: in the
-Computer, open the graph, press **Publish** and turn **Published** on, changing nothing else.
+above, those it will have. Every input the page sends must be in it: an `image` box that holds a picture keeps it and is
+not a way in, so empty it after a test (`set_box` with `dataUrl` `""`) and call `list_graphs` again. Write the page with
+these names. Then tell the person the one thing only they can do: in the Computer, open the graph, press **Publish** and
+turn **Published** on, changing nothing else.
 
 **Without these tools:** write the page with the names you expect, in one place at the top of the script, and tell the
 person: in the Computer, open the graph, press **Publish**, tick what goes in and what comes out, turn **Published** on;

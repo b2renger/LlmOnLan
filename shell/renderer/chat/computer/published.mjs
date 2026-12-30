@@ -241,6 +241,9 @@ export function install(app) {
     for (const [k, v] of Object.entries(msg.inputs || {})) given[slug(k)] = v;
     const words = (/** @type {any} */ x) => `${x.name} (${x.kind === 'picture' ? t('publish.aPicture') : t('publish.aText')})`;
     if (tool.inputs.some((/** @type {any} */ x) => !String(given[x.name] || '').trim())) throw new Error(t('publish.pageNeeds', { name: tool.title, list: tool.inputs.map(words).join(', ') }));
+    // Left out in silence, the graph answers about what its own box holds: a photo described as the one-pixel test the agent had put there.
+    const extra = Object.keys(given).filter((k) => String(given[k] ?? '').trim() && !tool.inputs.some((/** @type {any} */ x) => x.name === k));
+    if (extra.length) throw new Error(t('publish.pageExtra', { name: tool.title, list: extra.join(', ') }));
     for (const x of tool.inputs.filter((/** @type {any} */ i) => i.kind === 'picture')) {
       const m = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(given[x.name]);   // never an address: nothing is fetched for a page
       const pic = m ? await app.intake.fromFile(new File([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], x.name, { type: m[1] })) : { error: t('publish.pageNotPicture', { name: x.name }) };

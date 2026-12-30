@@ -123,6 +123,9 @@ refuses a new recursive `rmSync` elsewhere in the main process. The farm's own m
   panel had proposed `answer` for a box whose arrow is named *idees*. In the second the page said *"No graph named “trois_matieres” is published … turn Published on"*, which the person had just done.
   *Fix:* the panel takes the arrow's name for what comes out too, as it did for what goes in, and `list_graphs` gives the open graph's names to come (`ifPublished`). The third walk: one press on
   *Published*, and the page answered. (Unit `computer-publish`; harness `k49`.)
+  **The same with a photo was worse, because nothing said so:** the agent had put a one-pixel picture in the Image box to try its graph, a box that holds a picture is not proposed as a way in, and the photo the page sent was
+  dropped in silence. The page showed a blue photo and wrote *"L'image est entièrement constituée d'une couleur rouge uni"*. *Fix:* an input the graph does not take is refused, with the box to tick, and the skill has the agent
+  empty the box after its test. Walked again: the blue photo described, in 1.7 s. (Harness `k46`, which fails without it.)
 
 ## Low
 
@@ -188,4 +191,5 @@ On the code of the first 22 findings (`0230c417`): the whole client harness 456 
 before it, on `7289599a` and on `a904950f`, had no failure either); the client's unit tests 2,189 passed, 0 failed, 1 skipped, lint 0
 violations; the farm 372 passed on both Nodes; the Farm app 19 passed (all by 03:21).
 After M11: the whole harness 457 passed, 0 failed (04:31 to 04:36); the unit tests 2,192 passed, 0 failed, 1 skipped; lint 0.
-After M12 and M13, the last ones: the whole harness 458 passed, 0 failed (05:18 for `k49`, 05:22 to 05:27 for the others, on the same code); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 0.
+After M12 and M13: the whole harness 458 passed, 0 failed (05:18 for `k49`, 05:22 to 05:27 for the others, on the same code); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 0.
+After M13's third part, the last change: the whole harness 458 passed, 0 failed (05:42 to 05:47); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 0.
