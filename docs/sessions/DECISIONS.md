@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (16:57), by day; recorded the same hour.** With the log of a chat where a picture never reached ComfyQ (3D asked, then a watercolour, eight turns): *"Make an agent analyse it and make the changes
+  needed for the frictions we encountered"*. So the changes to the chat's ComfyQ tool are approved, within the prime directive and privacy.md as they stand. Built on the local branch `comfyq-chat-pictures`, because `shell/` on `main`
+  waits for T17.
 - **2026-12-30, the chat (16:34), by day; recorded the same hour.** *"At the end of each task you achieve I'll need a report summary in html format, it will help me keep up with the rythm"*. So **each finished task gets its own short
   page**, the minute it ends, beside the session's sum-up: `node docs/reports/task.mjs <name> <body.html>` stamps it with the clock and puts it on the list the owner keeps open, [docs/reports/index.html](../reports/index.html).
 - **2026-12-30, the chat (16:28).** *"We should check owui 0.14.3 latest one soon enough"*. Answered the same minute: 0.14.3 (2026-12-18) is still Open WebUI's newest release and our pin since v0.2.31; its check on a laptop and on the

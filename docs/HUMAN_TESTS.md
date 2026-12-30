@@ -200,10 +200,10 @@ chats after an engine update).
 One line each, with the archive's ids; the steps are in the archive, and a session writes the test here, short, when
 its time comes. The rest of the archive is checked by the suites or goes to the sessions
 ([TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md) ▸ *The triage*).
-- **How fast a school laptop sees** (10 min, any time; COMPUTER_SENSES_PLAN step 0). Copy
+- **How fast a school laptop sees, and how fast it draws a film's 3D shots** (10 min, any time; COMPUTER_SENSES_PLAN step 0, LOL_MOTION_PLAN step 7a). Copy
   `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-vision-test.zip` (146 MB) to an ordinary student laptop, unzip it, double-click
-  `test.html` (Edge or Chrome), **Start the test**, wait about 2 minutes, **Copy**, and send me the text. It uses pictures of its own: no camera, nothing
-  installed, nothing sent.
+  `test.html` (Edge or Chrome), **Start the test**, wait about 2 minutes, **Copy**, and send me the text. Then double-click
+  `films-3d.html`, **Commencer**: six small films play for about a minute; copy the lines at the end and send them too. Both use pictures of their own: no camera, nothing installed, nothing sent.
 - A class: 10 or more laptops on one farm, students' judgement of Plan first (J4, J16 steps 6–7, F11, G14).
 - Mac and Linux: install, first start, update, the Mac's prompts, a Mac farm (E1–E4, C8, N5).
 - A fresh or second Windows laptop: first start offline, behind a proxy, a download cut, a USB stick pulled (B1,

@@ -13,7 +13,7 @@ const FAR = [(p) => `Écris en français un cours de 1 500 mots pour des étudia
 const again = (t) => { const n = new Map(); for (const l of t.split(/\n|(?<=[.!?])\s/).map((x) => x.trim()).filter((x) => x.length > 25)) n.set(l, (n.get(l) || 0) + 1); return [...n.values()].filter((v) => v > 2).length; };
 const ask = LONG ? FAR : ASK; const room = LONG ? { max_tokens: 8000 } : {};
 const off = { chat_template_kwargs: { enable_thinking: false }, max_tokens: 900 }; const on = { max_tokens: 8000 };
-const C = { now: off, card: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20 }, card_pp1: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 1 }, card_pp0: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 0 }, think_now: on, think_pp0: { ...on, presence_penalty: 0 }, think_cool: { ...on, temperature: 0.6 } };
+const C = { now: off, now_pp0: { ...off, presence_penalty: 0 }, card: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20 }, card_pp1: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 1 }, card_pp0: { ...off, temperature: 0.7, top_p: 0.8, top_k: 20, presence_penalty: 0 }, think_now: on, think_pp0: { ...on, presence_penalty: 0 }, think_cool: { ...on, temperature: 0.6 } };
 const spec = SPEC.split(',').map((x) => x.split(':')); const jobs = [];
 for (let i = 0; i < Math.max(...spec.map((x) => +x[1])); i++) for (const [c, n] of spec) if (i < +n) jobs.push({ c, i });
 const out = []; const t0 = Date.now();

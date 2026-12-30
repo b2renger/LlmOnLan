@@ -71,14 +71,19 @@ def adopt(ob, color=None, at=None, **m):
     if color is not None: _paint(ob, color, **m)
     _up(); h = _handle(ob.name + ' h', at or ob.matrix_world.translation.copy()); _hang(ob, h); return h
 def group(name, parts, foot=(0, 0, 0)):
-    h = _handle(name, foot)
+    """foot is a place of the parts (a hinge, a nail), or, when they were made round the origin and foot is away from them, where they are to stand."""
+    parts = [q for p in parts for q in (p if isinstance(p, (list, tuple)) else [p])]; _up(); c = _corners(parts); home = False
+    if c: b = [(min(p[i] for p in c), max(p[i] for p in c)) for i in (0, 1)]; b = [(lo - (hi - lo) / 4, hi + (hi - lo) / 4) for lo, hi in b]; home = all(lo <= 0 <= hi for lo, hi in b) and any(not lo <= foot[i] <= hi for i, (lo, hi) in enumerate(b))
+    h = _handle(name, (0, 0, 0) if home else foot)
     for p in parts: _hang(p, h)
-    return h
+    h.location = foot; _up(); return h
 def ground(color='#8d8d92', z=0.0):
     o = box('ground', (400, 400, .1), (0, 0, z - .1), color, rough=.9); _S['ground'] = o; return o
 def _key(o, what, t, how): bpy.context.preferences.edit.keyframe_new_interpolation_type = _HOW[how]; o.keyframe_insert(data_path=what, frame=_f(t))
 def move(ob, keys, how='smooth'):
-    if len(keys) == 1: keys = [(0, ob.location.copy()), *keys]
+    if len(keys) == 1:
+        if keys[0][0] <= 0 and not ob.animation_data: ob.location = keys[0][1]; _up(); return ob
+        keys = [(0, ob.location.copy()), *keys]
     for t, at in keys: ob.location = at; _key(ob, 'location', t, how)
     return ob
 def size(ob, keys, how='smooth'):
@@ -191,6 +196,16 @@ def report():
     if len(still) == len(things): out.append('no thing moves, only the camera' if s.camera.animation_data or (s.camera.parent and s.camera.parent.animation_data) else 'nothing moves')
     elif still and len(still) <= 4 and len(things) - len(still) > 1: out.append(', '.join(f'"{k}"' for k in still) + ' never move' + ('s' if len(still) == 1 else ''))
     s.frame_set(1); return '\n'.join(out)
+def _blocked(s, dg, a, b):
+    """What stands between a and b, glass not counted."""
+    for _ in range(8):
+        d = (b - a).length
+        if d < .002: return None
+        w = (b - a).normalized(); hit, at, *_r, ob, _m = s.ray_cast(dg, a, w, distance=d + .001)
+        if not hit: return None
+        m = ob.data.materials[0] if getattr(ob.data, 'materials', None) else None; n = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m and m.use_nodes else None
+        if not n or n.inputs['Alpha'].default_value >= .7: return ob
+        a = at + w * .001
 def look_for_faults(out):
     """What a person would see at once, in words the model can act on."""
     s = bpy.context.scene; cam = s.camera; bad = []; n = 9; frames = [round(1 + (LAST - 1) * i / (n - 1)) for i in range(n)]; when = lambda f: f'{(f - 1) / FPS:.1f} s'
@@ -211,9 +226,9 @@ def look_for_faults(out):
             else:
                 mid = sum(c, Vector()) / len(c); own = {o.name for o in _meshes([h])}; seen = False
                 for p in [mid] + [mid.lerp(q, .8) for q in c]:
-                    hit, *_r, ob, _m = s.ray_cast(dg, eye, (p - eye).normalized(), distance=(p - eye).length + .001)
-                    if not hit or ob.name in own: seen = True; break
-                if not seen: hidden.setdefault(h.name, []).append((f, ob.name))
+                    ob = _blocked(s, dg, eye, p)
+                    if not ob or ob.name in own: seen = True; break
+                if not seen: hidden.setdefault(h.name, []).append((f, ob.name if ob else ''))
         AX += X; AY += Y; small.append((f, max(max(X) - min(X), max(Y) - min(Y)) if shown and X else 0))
     if not _S['fly'] and not _S.get('free'):
         for k, v in list(gone.items())[:4]: bad.append(f'"{k}" is out of the picture at {", ".join(when(f) for f in v[:5])}')
