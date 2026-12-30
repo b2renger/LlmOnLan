@@ -1,7 +1,8 @@
 # COMPUTER_SENSES_PLAN: the Computer sees and hears, live
 
 **Status: step 0 approved by the owner, 2026-12-30 (*"Vision: a yes to measure it … => Yes"*), and measured on this computer;
-and on a MacBook M1. Steps 1 to 3 approved by the owner, 2026-12-30 (22:33, *"Yes to all"*: LOL Computer finds and follows objects, bodies and hands), being built. Steps 4 and later: proposed.** The asks: *"object detections with bounding
+and on a MacBook M1. Steps 1 to 3 approved by the owner, 2026-12-30 (22:33, *"Yes to all"*: LOL Computer finds and follows objects, bodies and hands), built the same night on the branch `computer-senses`, not released: see
+*What was built*. Steps 4 and later: proposed.** The asks: *"object detections with bounding
 boxes, 6DOF spatial tracking, media pipe, pose tracking and identification … and also audio algorithms"* (18:29); tracking
 in the sense of BundleSDF, and identification *"just for experiments but not only faces objects, poses"* (19:46). Part of
 [the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Teaching
@@ -79,6 +80,19 @@ question 2 of the teaching plan.
 
 **Why (6) is an experiment and not a feature:** Metric6D is eight days old, and a part of it (nvdiffrast), like BundleSDF, is
 licensed for research and evaluation only. We can learn with it. We can't hand it out.
+
+## What was built (2026-12-30, steps 1 to 3)
+
+- **Step 1, "Where is it?"**: done. A preset of the Instruction box. Twenty pictures checked by eye (ten we drew, ten of this repository, no photo of a person): of 41 things
+  to find, 37 boxed rightly, one box too large, three people side by side taken as one; nothing invented where there was none.
+  [The pictures and the table](../spike/results/where-is-it-2026-12-30/README.md). They are drawings, not your photos: that check is still yours.
+- **Step 2, Watch: hands, body, face**: built. Stop and everything else that must turn the camera off do, and no picture leaves, with a control where a model that tries is stopped (`k55-watch`). The real
+  MediaPipe 0.10.35 follows a drawn hand, body and face in the app's own closed page (`k56-watch-real`). **Not held yet:** ten minutes at the laptop's speed; no real camera and no real person were tried.
+- **Step 3, objects and *the same one again***: built, by position, then by colour (DINOv2 is not approved for download). On a drawn film the follower had never been tuned on, a red cup
+  left ten times and had its number again at each of the ten returns; in two of them the hand bringing another cup carried that number for one or two pictures, so **8 of 10** by the strict count
+  (`follow` test). [The film and what it loses](../spike/results/watch-cups-2026-12-30/README.md).
+- **Not built:** a video file as the source, several bodies at once, outlines, *Find…* with your words live (OWLv2). *Follow my hand* is the only ready sketch: the three graphs are step 5.
+- **To publish with it:** a GitHub release `senses-1` holding nine files (names, sizes and sums in `shell/src/main/senses.ts`), marked as a *prerelease* like the Farm's, or the app's own update check would find it instead of the app.
 
 ## Choices
 

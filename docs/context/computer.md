@@ -56,7 +56,24 @@
   leaving the Computer (`EV.COMPUTER_SHOWN`) or hiding the window ENDS it and closes the microphone. Its events go to
   whatever Preview is ▶ Live — the face — as `lol.on(type|'*', fn)` / `lol.voice` in the sketch (sandbox `event` command,
   the live handle's `send`); one generation per answered turn on the Cap (`mostGenerations` = turns at most); the value is
-  the transcript with each turn's timings, never sound), Split, Filter, Collect,
+  the transcript with each turn's timings, never sound), **Watch** (*bring*; 2026-12-30,
+  [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) steps 2 and 3, not released yet): this computer's camera, looked at on this
+  computer: hands, a body, a face (MediaPipe **pinned at 0.10.35**: from 1.0.0 it sends use figures to Google; its face
+  "blendshapes", what emotions are read from, are never asked for) or 80 everyday objects (LibreYOLO26's smallest, on the ONNX runtime).
+  **● Start** opens the camera, and only a person's own click on THAT box does (`isTrusted`; Run all, ▶, a Trigger, MCP and a
+  script's click never do); the files come first, then the model, and the camera last. ■ Stop, leaving the Computer, a hidden window,
+  another graph, the box deleted, a camera unplugged and any error close it, also while it is still opening. One picture at a time goes
+  from the camera to a closed page of the app and is dropped (`graph/eye.mjs`, the one more guest; `sandbox/eye.js`, what runs in its worker, on
+  the graphics card or, without one, the processor): every way out of that worker is closed and counted, and the box stops at the first try. Out:
+  `{job, count, found: [{what, side?, number?, x, y, w, h, points?}]}`, the shape of "Where is it?" with MediaPipe's own point names, as parts of
+  the picture, mirrored unless *Like a mirror* is off (`graph/watch.mjs`; a hand's `side` is the model's guess). A ▶ Live sketch hears every
+  picture (`lol.on('watch', …)`, with every point in `dots`; the preset **Follow my hand**); the boxes after it run about twice a second, as **quiet**
+  runs (`runner.mjs` `live`: no journal row, no run bar, no log line; any other run waits for the one going), or, when one of them asks the farm or the web, as ordinary runs, one
+  each 10 s and 60 an hour at most. An object keeps its **number** (`graph/follow.mjs`: position first, then its colours, in memory until Stop): two
+  things of one colour can swap, another light can lose one, and a person has no colours kept, so one who leaves is a new number. The engines and models (15 to 43 MB
+  a job) are downloaded at the first Start from the project's own GitHub release, `src/main/senses.ts` (one address, a size and a sum for each file, checked at
+  each reading, kept in `<userData>/senses`); that release does not exist yet, and without it the box says so. Tests: unit `watch`, `follow`, `senses`; harness `k55-watch` (a stand-in model, a film
+  as the camera) and `k56-watch-real` (the real ones, from a folder given as `LOL_SENSES_DIR`), Split, Filter, Collect,
   Repeat (*think*); Preview (+ p5.js/three.js/SVG/HTML/Markdown presets, and since 2026-09-28 **Graph**: node-link
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;
   its drawing lives in memory, so a box that is *Done* draws again from what its graph holds when that graph is opened again: `recalled`, no model asked;
@@ -123,7 +140,8 @@
   `voice.*`, never sound); its words and the last 8 turns to the model like an Instruction's prompt; each sentence of the
   answer to the farm's Kokoro (or this computer's voice, which sends nothing); the transcript stays the box's value in
   DATA_DIR; a **Speak** box's text to the farm's Kokoro when it uses the farm voice
-  (its own-computer voice, `speechSynthesis`, sends nothing); a **Fetch** box (2026-09-27) sends ONE GET to the address a person
+  (its own-computer voice, `speechSynthesis`, sends nothing); a **Watch** box sends nothing: its pictures stay between the camera and a closed page of the app,
+  and only points, boxes and numbers go on ([privacy.md](privacy.md)), its Record log included (**Mark bug** takes no picture of the window while its camera is on); a **Fetch** box (2026-09-27) sends ONE GET to the address a person
   typed — run in main (`src/main/io.ts`): http(s), never loopback/link-local/farm ports, ≤ 1 MB text, keeps
   its last copy offline; an **Open data** box sends GETs to www.data.gouv.fr and tabular-api.data.gouv.fr only,
   derived from the dataset link a person pasted (nothing from the graph), each through the same `io.ts`; an **Agent** box's prompts (its task, a sketch of its inputs and

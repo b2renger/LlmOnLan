@@ -57,8 +57,11 @@ function eyeWorker() {
     var make = m.job === 'objects' ? objects : tasks;
     // The graphics card first, the processor when there is none. The first picture is part of the try: some cards
     // load a model and fail on it.
+    // A card imitated by the processor is no card: it works, and is slower than the processor asked directly (7 pictures
+    // a second for hands against 15 and more, 2026-12-30).
+    var card = !m.cpu && new OffscreenCanvas(1, 1).getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     var why = '';
-    for (var on of m.cpu ? ['cpu'] : ['gpu', 'cpu']) {
+    for (var on of card ? ['gpu', 'cpu'] : ['cpu']) {
       try {
         see = await make(m, on);
         var blank = new OffscreenCanvas(64, 48);

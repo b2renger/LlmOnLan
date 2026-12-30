@@ -13,7 +13,8 @@ LlmOnLan/
                          #   in DATA_DIR/lol-client), updater, mcpoSupervisor,
                          #   farmSelect (pure farm choice), clientMode.ts; projects/projectsPath/debugLog = the Computer's;
                          #   studio + projectGit (the IDE's agent and history), mcp + comfyqPrompts + homeAssistant +
-                         #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial (the Computer's doors),
+                         #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial + senses (the Computer's doors;
+                         #   senses: what a Watch box downloads),
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
                          #   pageCheck (a LOL Vibe page run once for its errors), pageGraphs (a page runs a graph)
@@ -30,7 +31,7 @@ LlmOnLan/
         graph/           #     engine + canvas: model, topo, runner, bind, undo, serialize, canvas.mjs,
                          #     wires, palette, parts/ (one file per box type)
         sandbox/         #     host.mjs (the ONLY iframe maker), runner.html (opaque-origin guest,
-                         #     lol.orbit), protocol.mjs, lib/ (vendored three / p5 / matter / d3)
+                         #     lol.orbit), protocol.mjs, eye.js (a Watch box's models, in a worker of a guest), lib/ (vendored three / p5 / matter / d3)
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
                          #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes;
                          #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs)

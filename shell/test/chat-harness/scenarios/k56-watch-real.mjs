@@ -28,8 +28,8 @@ async function serveReal(h) {
 
 /** The camera: a drawing on a canvas, that goes `dx` of its width to the right and back, 15 pictures a second. Several
  * drawings: one after the other, 2.5 seconds each from the camera's opening, and the last one stays.
- * @param {any} h @param {string[]} files @param {number} dx */
-const camera = (h, files, dx) => h.eval(async (urls, far) => {
+ * @param {any} h @param {string[]} files @param {number} dx @param {number} [fps] */
+const camera = (h, files, dx, fps = 15) => h.eval(async (urls, far, every) => {
     const w = /** @type {any} */ (window);
     const imgs = await Promise.all(urls.map(async (/** @type {string} */ u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
     let opened = Infinity;
@@ -38,11 +38,11 @@ const camera = (h, files, dx) => h.eval(async (urls, far) => {
     const g = /** @type {any} */ (c.getContext('2d'));
     let n = 0;
     clearInterval(w.__film);
-    w.__film = setInterval(() => { g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 640, 480); const i = Math.max(0, Math.min(imgs.length - 1, Math.floor((performance.now() - opened) / 2500))); g.drawImage(imgs[i], Math.sin(n++ / 12) * far * 640, 0, 640, 480); }, 66);
+    w.__film = setInterval(() => { g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 640, 480); const i = Math.max(0, Math.min(imgs.length - 1, Math.floor((performance.now() - opened) / 2500))); g.drawImage(imgs[i], Math.sin(n++ / 12) * far * 640, 0, 640, 480); }, every);
     w.__cams = [];
     navigator.mediaDevices.getUserMedia = async () => { opened = performance.now(); const s = c.captureStream(); w.__cams.push(s); return s; };
     return true;
-}, files.map((f) => `data:image/jpeg;base64,${fs.readFileSync(path.join(DRAWINGS, f)).toString('base64')}`), dx);
+}, files.map((f) => `data:image/jpeg;base64,${fs.readFileSync(path.join(DRAWINGS, f)).toString('base64')}`), dx, 1000 / fps);
 
 /** One job from ● Start to ■ Stop: five seconds of values, nine for several drawings. @param {any} h @param {string} job @param {string[]} files */
 async function look(h, job, files) {
@@ -89,7 +89,45 @@ const scenario = (job, files, check) => ({
     },
 });
 
+/** The long run, for a computer whose graphics card is free: LOL_WATCH_MINUTES=10 [LOL_WATCH_JOB=objects] LOL_SENSES_DIR=…
+ * It uses the graphics card when there is one, writes a line every 30 seconds, and fails when the speed falls or the memory climbs. */
+const long = {
+    name: 'k56-watch-real-for-minutes',
+    needsMock: true,
+    timeoutMs: (Number(process.env.LOL_WATCH_MINUTES) || 0) * 60000 + 180000,
+    allowConsoleErrors: FARM_ERRORS,
+    async run(/** @type {any} */ h) {
+        const minutes = Number(process.env.LOL_WATCH_MINUTES) || 0;
+        if (!DIR || !minutes) { console.log('k56 minutes: NOT CHECKED. Give LOL_SENSES_DIR and LOL_WATCH_MINUTES.'); return; }
+        const job = process.env.LOL_WATCH_JOB || 'hands';
+        const srv = await serveReal(h);
+        try {
+            await h.fresh();
+            await h.view('computer');
+            await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId() ? true : null), { timeout: 20000 });
+            await camera(h, [{ hands: 'drawn-hand.jpg', body: 'drawn-body.jpg', face: 'drawn-face.jpg', objects: 'drawn-cups-1.jpg' }[job] || 'drawn-hand.jpg'], 0.06, 30);
+            const id = await h.computer.place('watch', 40, 40);
+            await h.computer.set(id, { job });
+            await h.input.click(at(id, '.graph-converse-start'));
+            await h.waitFor((s) => { const c = document.querySelector(s); return c && !c.hidden ? true : null; }, { timeout: 120000, args: [at(id, '.graph-watch-picture')] });
+            /** @type {{fps: number, mb: number}[]} */ const rows = [];
+            const t0 = Date.now();
+            while (Date.now() - t0 < minutes * 60000) {
+                await new Promise((r) => setTimeout(r, Math.min(30000, minutes * 60000 / 4)));
+                const r = await h.eval((s, box) => { const m = /(\d+) pictures/.exec(/** @type {any} */ (document.querySelector(s)).textContent); return { fps: m ? Number(m[1]) : 0, mb: Math.round(/** @type {any} */ (performance).memory.usedJSHeapSize / 1e6), by: /** @type {any} */ (document.querySelector(box)).dataset.watching }; }, at(id, '.graph-converse-state'), at(id, '[data-watching]'));
+                rows.push(r);
+                console.log(`k56 ${job}, ${Math.round((Date.now() - t0) / 1000)} s: ${r.fps} pictures a second on the ${r.by}, the page holds ${r.mb} MB`);
+            }
+            await h.input.click(at(id, '.graph-converse-end'));
+            const first = rows[0], last = rows[rows.length - 1];
+            h.assert(last.fps >= first.fps * 0.8, `the speed holds: ${first.fps} then ${last.fps}`);
+            h.assert(last.mb < first.mb + 60, `the memory holds: ${first.mb} then ${last.mb} MB`);
+        } finally { srv.close(); }
+    },
+};
+
 export default [
+    long,
     scenario('hands', ['drawn-hand.jpg'], (h, values) => {
         const got = values.filter((v) => v.count === 1).map((v) => v.found[0]);
         h.assert(got.length >= 4 && got.length > values.length * 0.8, `a hand in ${got.length} of ${values.length} values`);

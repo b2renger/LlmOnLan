@@ -30,7 +30,7 @@ import '../../strings/parts-watch.en.mjs';
 
 /** @typedef {import('../../core/types.mjs').PartSpec} PartSpec */
 /** @typedef {import('../watch.mjs').Seen} Seen */
-/** @typedef {{state: 'off'|'getting'|'starting'|'on'|'error', camera: boolean, percent: number, count: number, perSec: number, note: string}} Snap */
+/** @typedef {{state: 'off'|'getting'|'starting'|'on'|'error', camera: boolean, percent: number, count: number, perSec: number, by: string, note: string}} Snap */
 
 /** The eye is given a picture this wide: more than any of the models looks at (640 at most). */
 const LOOK_WIDTH = 640;
@@ -84,6 +84,7 @@ export async function watch(o) {
     if (gone()) return '';
     if (loaded.asked && loaded.asked.length) return t('parts.errWatchAsked');
     if (loaded.error) return t('parts.errWatchLoad', { why: loaded.error });
+    o.change({ by: loaded.on });
     cam = await o.camera();
     if (gone()) return '';
     o.change({ camera: true });
@@ -125,10 +126,8 @@ export async function watch(o) {
 /** What each box last said, so a box redrawn says it again: numbers and a sentence, never a picture. @type {Map<string, Snap>} */
 const snaps = new Map();
 /** @type {Map<string, Set<(snap: Snap, draw?: (g: any, w: number, h: number) => void, size?: any) => void>>} */ const faces = new Map();
-const OFF = /** @type {Snap} */ (Object.freeze({ state: 'off', camera: false, percent: 0, count: 0, perSec: 0, note: '' }));
+const OFF = /** @type {Snap} */ (Object.freeze({ state: 'off', camera: false, percent: 0, count: 0, perSec: 0, by: '', note: '' }));
 
-/** For the tests and the debug door: is a camera on, and for which box? */
-export const watchingNow = () => (on ? { id: on.id, ...on.snap } : null);
 /** Stop whatever is being watched. */
 export const stopWatching = () => { if (on) on.stop(); };
 
@@ -159,13 +158,18 @@ let listening = false;
 async function cameraOf(signal, onEnded) {
   const video = document.createElement('video');
   const cam = await openCamera(video, { signal, onEnded });
+  // `fresh`: the camera has shown a picture since the last one taken. One that came while the model was busy is taken at once:
+  // waiting for the next would halve the speed of a model a little slower than the camera. (currentTime moves between two pictures too.)
+  let fresh = false;
   let wake = () => {};
+  const shown = () => { fresh = true; wake(); if (!signal.aborted) video.requestVideoFrameCallback(shown); };
+  video.requestVideoFrameCallback(shown);
   signal.addEventListener('abort', () => wake(), { once: true });
   return {
     close: cam.close,
     async next() {
-      // The camera's next picture, never the same one twice (currentTime moves between two pictures too).
-      await new Promise((r) => { wake = () => r(null); video.requestVideoFrameCallback(wake); });
+      if (!fresh && !signal.aborted) await new Promise((r) => { wake = () => r(null); });
+      fresh = false;
       return signal.aborted ? null : createImageBitmap(video, { resizeWidth: Math.min(LOOK_WIDTH, video.videoWidth) });
     },
   };
@@ -343,7 +347,8 @@ export const watchPart = /** @type {any} */ ({
       if (s.state !== 'on' && picture.width) picture.width = picture.height = 0;      // the last picture goes with the camera
       picture.hidden = s.state !== 'on';
       host.dataset.voice = s.state === 'on' ? 'listening' : going ? 'transcribing' : s.state === 'error' ? 'error' : 'idle';
-      if (s.camera) host.dataset.watching = 'on'; else delete host.dataset.watching;
+      // Where it runs, 'gpu' or 'cpu', for whoever looks at a slow one (and k56).
+      if (s.camera) host.dataset.watching = s.by; else delete host.dataset.watching;
       const n = { n: s.count, perSec: s.perSec };
       const line = s.state === 'getting' ? t('parts.watchStateGetting', { n: s.percent })
         : s.state === 'starting' ? t('parts.watchStateStarting')

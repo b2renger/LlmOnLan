@@ -176,6 +176,21 @@ const scenes = {
         await c.w.click('.graph-ins-instruction'); await c.w.ev(() => /** @type {any} */ (document.activeElement).select()); await c.w.type(c.words[0]); await run(c); await c.w.until(() => { const e = document.querySelector('.graph-ins-found'); return e && !e.hidden && 1; }); await c.w.click('.graph-tidy'); await c.sleep(400); await c.w.click('.graph-fit'); await c.sleep(900);
         await c.shoot([[1, await c.at('.graph-part', 'Image')], [2, await c.at('.graph-port[data-dir="out"]')], [3, await c.at('.graph-ins-instruction')], [4, await c.at('.comp-run-all')], [4, await c.at('.graph-ins-found')]], { all: true });
     },
+    // The camera is a hand we drew, going round on a canvas: nobody is on this picture. The model is the real one, on the processor.
+    async watch(c) {
+        await computer(c); await newGraph(c); await add(c, 'Watch'); await add(c, 'Follow my hand (p5.js sketch)'); await c.w.click('.graph-fit'); await c.sleep(900);
+        await c.w.ev(async (b64) => {
+            const w = /** @type {any} */ (window); w.__lolChatTestFlags = { ...w.__lolChatTestFlags, eyeOnCpu: true };
+            const img = new Image(); img.src = `data:image/jpeg;base64,${b64}`; await img.decode();
+            const cv = document.createElement('canvas'); cv.width = 640; cv.height = 480; const g = /** @type {any} */ (cv.getContext('2d')); let n = 0;
+            setInterval(() => { n += 1; g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 640, 480); g.drawImage(img, 110 * Math.sin(n / 9), 45 * Math.sin(n / 4.5), 640, 480); }, 66);
+            navigator.mediaDevices.getUserMedia = async () => cv.captureStream();
+        }, require('fs').readFileSync(`${c.files}/drawn-hand.jpg`).toString('base64'));
+        await c.w.click('.graph-preview-live'); await c.sleep(1500); await c.w.click('.graph-watch .graph-converse-start');
+        await c.w.until(() => { const e = /** @type {any} */ (document.querySelector('.graph-watch-picture')); return e && !e.hidden && 1; }, 60000); await c.sleep(6000);
+        await c.shoot([[1, await c.at('.graph-part', 'Watch')], [2, await c.at('.graph-preview-live')], [3, await c.at('.graph-converse-mic')], [5, await c.at('.graph-watch .graph-converse-end')], [5, await c.at('.graph-watch select')]], { all: true });
+        await c.w.click('.graph-watch .graph-converse-end');
+    },
 };
 async function computer(c) { await c.view('computer'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.w.until(() => document.querySelector('.comp-learn') && 1, 20000); await c.sleep(300); if (!await c.w.ev(() => !!document.querySelector('.comp-lesson') && document.querySelector('.comp-lesson').getBoundingClientRect().width > 0)) await c.w.click('.comp-learn'); }
 /** Closer to a box, as the wheel does with Ctrl. */
