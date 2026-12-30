@@ -120,9 +120,8 @@ picture of the film sent as a clip's first picture. privacy.md speaks today of *
 So a shot is shown in half a minute, as a draft; *Improve* takes a few minutes more; and *Redo* draws again another way. A train still fails every time. All ten programs ran at the first or second correction in every
 case: **a program that runs says nothing about the picture.** This afternoon, before the library, all ten ran and two were right.
 
-**This one needs a decision.** The Blender tool of today works in the Blender the person has open, and its tools that start a Blender in the background have been off since 2026-11-28. A maker needs the
-background one: it doesn't disturb the person's work, and it can be stopped. The risk is the one the Blender tool has already: Blender runs a program written by the model, on the person's computer. So it
-would work only while Preferences ▸ Blender is on, and the project's folder would hold the program, to read.
+**Decided** (the owner, 2026-12-30 16:19): a Blender in the background may make a film's shots, only while Preferences ▸ Blender is on. It doesn't disturb the Blender the person has open, and it can be stopped. The risk is the one
+the Blender tool has already: Blender runs a program written by the model, on the person's computer. So the project's folder holds the program, to read. The chat's Blender tools don't change.
 
 ### The two together
 
@@ -203,7 +202,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
-7. **Blender as a maker**, after your yes to the background Blender. Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
+7. **Blender as a maker** (your yes: 2026-12-30 16:19). Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
 8. **The two together**, and EffectCraft and AniCraft as makers from a sentence. Size **M**. *Done when:* a film holds shots from four makers.
 9. **Sound:** a voice, music (ComfyQ has two music cards), cuts on the beat (beats found on this computer, see [the vision and sound
@@ -227,6 +226,6 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. **May the agent look at its own film, by itself?** Today it gets the check's words and no picture, unless a person sends one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
    sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
-7. **May Blender work in the background for a film's shot?** Only while Preferences ▸ Blender is on, with the program kept in the project. *Recommended: yes. Default: no, and step 7 waits.*
-8. **May a film's shot be booked on ComfyQ?** The sentence for privacy.md: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this
-   network, once you or the agent you asked books it."* *Recommended: yes. Default: no, and step 6 waits.*
+7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.
+8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence for privacy.md, to write in with step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
+   from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it."*

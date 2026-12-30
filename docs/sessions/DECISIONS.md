@@ -11,6 +11,13 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (16:19), by day; recorded the same hour.** On the two questions of 15:35, quoted whole by the owner: *"yes for both"*. So:
+  - (1) **Blender may run in the background, without a window, to make a film's shots:** a program written by the model, on the person's computer, only while the Blender switch is on in Preferences.
+    This is for LOL Motion's maker. The chat's Blender tools stay as they are: their own background tools (`_for_cli`) remain off (2026-11-27).
+  - (2) **A film's shot may be sent to ComfyQ,** and privacy.md gets this sentence, word for word, in the commit that builds it (LOL_MOTION_PLAN step 6): *"When a shot of a film is made by ComfyQ, its sentence, its choices, the
+    pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it."*
+  - (3) **A question of the owner's, on [sculta](https://github.com/wrong-nebula/sculta):** *"Is there a way be bundle it with our install so if someone does not have blender or does not want to install it we can run this directly"*.
+    To look into and answer; nothing is bundled before a yes.
 - **2026-12-30, the chat (15:27), by day; recorded the same hour.** On the sum-up page's drawing of LOL Motion:
   - (1) **The tabs' order and names:** *"In the order of the tabs we should have : lol Chat - lol Motion - lol Vibe - lol Computer"*. Today they read *Open WebUI*, *LOL Vibe*, *Computer*. Only our own
     top bar changes: Open WebUI keeps its name and its logo inside its page, and the tab's tooltip says that the chat is Open WebUI (prime directive 2 stands as written).
