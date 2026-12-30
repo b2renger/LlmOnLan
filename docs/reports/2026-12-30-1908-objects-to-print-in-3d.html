@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Objects to print in 3D, made in LOL Vibe</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-30 · 19:08 · <a href="index.html">all the reports</a></p>
+<h1>Objects to print in 3D, made in LOL Vibe</h1>
+<p class="lead">sculta is in LOL Vibe, on a branch for after v0.2.33. I asked its agent for ten objects it had never been shown, one sentence each: nine came out right at the first answer.</p>
+</header>
+<main>
+<h2>What you asked</h2>
+<p>At 17:39: <em>"Yes to all, we should bundle sculta"</em>. So that a person without Blender can still make an object, with nothing to install.</p>
+<h2>What a person does</h2>
+<p>They write, for example, <em>"I would like to print a funnel with a ring to hang it"</em>. LOL Vibe makes a page where the object turns under the mouse, with its size in millimetres and two buttons that save it for a 3D printer.</p>
+<figure><img src="assets/2026-12-30/sculta-in-lol-vibe.webp" alt="LOL Vibe's Preview: a blue cup, two buttons Save STL and Save 3MF, and its size, 107 by 80 by 90 mm" style="max-width:430px;width:100%"><figcaption>A cup in LOL Vibe's Preview, taken in the client during its test.</figcaption></figure>
+<h2>The ten objects</h2>
+<figure><img src="assets/2026-12-30/sculta-ten-objects.webp" alt="Ten objects: a wall hook, a stool, a funnel, a pencil pot, a candlestick, a bracket, a teapot, a chess rook, a comb and a soap dish"><figcaption>One sentence in French for each, one answer, nothing corrected. Qwen4 on a Spark.</figcaption></figure>
+<ul>
+<li><strong>Nine are right.</strong> I looked at each from three sides and read its program. The rook has its six notches, but its crown isn't hollow, as it is on most sets.</li>
+<li><strong>The teapot is wrong,</strong> though it looks fine. Its spout is a full bar, so it can't pour, and its lid touches the pot, so the two would print as one piece. I added a line on each to its guide and asked for three more: their spouts are open and their lids lift off, but one has a hole in its side, under the spout, and would leak. I don't count those in the nine.</li>
+<li><strong>Saving works:</strong> I pressed <em>Save STL</em> on these ten and on the ten of an earlier try. Nineteen gave a closed solid of the size shown. The twentieth, a vase, had never been built.</li>
+</ul>
+<h2>The earlier ten</h2>
+<p>Eight were right at once, and nine after one click on <em>Try to fix the errors</em>. Four of them were close to examples in the agent's guide, so I wrote the new ten to have a fair measure.</p>
+<h2>What to know</h2>
+<ul>
+<li><strong>It is slow.</strong> One person alone waits a minute and a half to two minutes for an object. With five people asking at once, it was four minutes in the middle, and ten at worst.</li>
+<li><strong>The page says when a piece floats,</strong> and which one. It can't say that an object won't do its job. A person has to look, as with the teapot.</li>
+<li><strong>sculta is 28 days old.</strong> Its version is fixed: it won't change until we test a newer one.</li>
+<li><strong>It can't reach the person's files or the network.</strong> It adds 3.1 MB to the app.</li>
+<li><strong>Nothing has been printed yet,</strong> or opened in a slicer. One real print would tell more than all my checks.</li>
+</ul>
+<h2>Correction</h2>
+<p>This afternoon I told you that its objects were right 3 times of 10. That count was unfair to sculta. My own drawing showed the tools that cut the holes as if they were parts of the object, so some good objects looked wrong.</p>
+<h2>Also found</h2>
+<p>A rare fault in the Computer, seen in my test client and probably in yours too. A program tries to open a website, and is refused, as it must be. If a later program then loops for ever, no box can draw any more. It is written down, to repair after v0.2.33.</p>
+<h2>Also done: an answer that is cut goes on</h2>
+<p>This is one of Pi's ideas you said yes to. When the agent's answer was longer than allowed, its work stopped there and the file was lost. Now it goes on by itself, twice at most.</p>
+<p>I forced such cuts on five objects. With the change, four had their page, and three of those worked at once. Without it, none had a page. In ordinary work a cut is rare.</p>
+<h2>What is next</h2>
+<p>Nothing is needed from you now. This goes in once v0.2.33 is out, which waits for your test T17. After that, a word <em>solid</em> for LOL Motion, so that a film's shot can hold such an object.</p>
+<h2>To read more</h2>
+<p>All the measures: <a href="../research/SCULTA_2026-12-30.md">SCULTA</a>, part 5. The plan: <a href="../plans/LOL_MOTION_PLAN.md">LOL_MOTION_PLAN</a>, step 7b.</p>
+</main>
+</body>
+</html>

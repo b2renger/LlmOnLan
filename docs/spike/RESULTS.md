@@ -3772,6 +3772,29 @@ Ten French sentences (`shots-third.json`) written before the runs. The whole rea
 **Found on the way:** the library, not the model, had broken every train and car (`group` misread its foot), and turns named by what they do (*around*, *sideways*, *forward*) work where X, Y and Z didn't. An answer needs a cap: one ran to
 22,346 tokens.
 
+## Solid objects in LOL Vibe with sculta (2026-12-30, 18:05-19:10)
+
+LOL Vibe's real agent (`docs/spike/ide/run.js`, tasks `s01` to `s20` on the branch `sculta-bundle`), Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, 32,768 tokens a reply, thinking on; five at a time beside another test of ours. Right = seen from three sides by this session, and its program read.
+
+| | Right at once | After one fix | Time s, median (max) | Tokens written, median (max) |
+|---|---|---|---|---|
+| s01 to s10 (four near the guide's examples) | 8 of 10 | 9 of 10 | 113 (311) | 5,707 (17,304) |
+| **s11 to s20, written before any run, unknown to the guide** | **9 of 10** | - | 242 (586) | 9,116 (21,268) |
+| Three of them again, one after the other, alone | - | - | 91 (119) | 9,048 (11,910) |
+
+*Save STL* pressed on the twenty pages: 19 files, each closed (no open edge) and of the size shown. The whole reading: [SCULTA](../research/SCULTA_2026-12-30.md), part 5. **Limits:** one judge; nothing printed.
+
+## A reply cut at its limit goes on by itself (2026-12-30, 18:40-18:58)
+
+The same agent with and without the change (one line differs: `CUTS` 2 or 0), objects to make as above. **At 8,192 tokens a reply no finished run was cut** (4 runs), so the cuts were forced.
+
+| Limit a reply | With: has its page | With: the page builds | Without: has its page |
+|---|---|---|---|
+| 1,400 (5 objects a side, all cut) | 4 of 5 | 3 of 5 | **0 of 5** |
+| 2,048 (3 a side, 1 cut) | the cut one: yes | no, an error in its program | the cut one: no |
+
+**Limits:** few runs; not seen at the real limit of 32,768 on a 64k window, where a cut is rare; an answer that never stops can now cost three replies instead of one.
+
 ## A film's shot made in Blender, from one French sentence (2026-12-30, 15:35-16:18)
 
 **Why:** the owner (15:27): *"We need to plan comfyQ and blender in lol motion"*. **How:** Qwen4 35B-A3B (4-bit, spark-59f9, thinking off) writes one Python program for a sentence; a Blender 5.1 without a window runs it; an error goes back to

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changing a picture with ComfyQ, inside the chat</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-30 · 19:08 · <a href="index.html">all the reports</a></p>
+<h1>Changing a picture with ComfyQ, inside the chat</h1>
+<p class="lead">Your chat took eight messages to get one watercolour. With the change, the picture comes at the first message that can make it, in 11 chats of 12. It is ready for the next version, not in yours yet.</p>
+</header>
+<main>
+<h2>What you asked</h2>
+<blockquote>Here is a log of a chat about editing pictures with comfyQ inside the chat. Make an agent analyse it and make the changes needed for the frictions we encountered</blockquote>
+
+<h2>What went wrong in your chat</h2>
+<div class="scroll"><table>
+<tr><th>What you saw</th><th>Why</th><th>Now</th></tr>
+<tr><td>For 3D, it told you to use the Image switch</td><td>We told the model that any picture goes through that switch. The switch only changes pictures, it never makes 3D.</td><td>It says at once that 3D is made on ComfyQ's own page, and gives the address</td></tr>
+<tr><td>"The image switch is on", and it still failed</td><td>We never told the model which tool the switch gives it, so it went on calling the wrong one.</td><td>It calls the right one by itself</td></tr>
+<tr><td>It asked you for the picture again and again</td><td>ComfyQ's own instructions ask for a picture that this chat could not hand over.</td><td>It knows that the picture you attached stays there</td></tr>
+<tr><td>"This went through Open WebUI rather than ComfyQ"</td><td>False: ComfyQ made it. Open WebUI doesn't tell the model who did.</td><td>Asked, it answers ComfyQ, with the card and the machine</td></tr>
+<tr><td>"The ComfyQ plugin is off"</td><td>True at that moment: it was switched on just before your "Retry now".</td><td>It says who can switch it on, and looks again at each message</td></tr>
+</table></div>
+
+<h2>The result</h2>
+<p>I had your sentences said again, word for word, in the real Open WebUI with the real Qwen4. Half of the chats started with Image on, half with Image off. <em>Made at once</em> means your watercolour came at the first message that could make it.</p>
+<div class="scroll"><table>
+<tr><th>Your conversation, replayed</th><th class="num">Made at once</th><th class="num">Never made</th><th class="num">False sentences</th></tr>
+<tr><td>The version you have (v0.2.32)</td><td class="num">1 of 8</td><td class="num">7 of 8</td><td class="num">48 in 8 chats</td></tr>
+<tr><td>Our latest code, before this change</td><td class="num">5 of 12</td><td class="num">2 of 12</td><td class="num">35 in 12 chats</td></tr>
+<tr><td>After this change</td><td class="num"><strong>11 of 12</strong></td><td class="num">0 of 12</td><td class="num">0 in 12 chats</td></tr>
+</table></div>
+<p>In the twelfth chat the model changed the picture one message too early, in its own way, and the replay stopped there. I counted three kinds of false sentence: the switch makes 3D, the page address that doesn't open, and "this isn't ComfyQ".</p>
+<p>Asked "which program made this picture?", it answered rightly 8 times of 8. Before the last correction, it said "not ComfyQ" 3 times of 8.</p>
+
+<figure><img src="assets/2026-12-30/comfyq-chat-image-off.webp" alt="The chat with Image off: the model asks once to press the plus button and turn on Image; the menu is open with the Image switch on"><figcaption>Image is off: it says once what to press, and that the picture stays attached.</figcaption></figure>
+<figure><img src="assets/2026-12-30/comfyq-chat-picture-made.webp" alt="The next message: the watercolour appears in the chat"><figcaption>The next message, "The image switch is on": the picture is there. ComfyQ was played by a stand-in, so this watercolour is a drawing of mine and no job ran on your machines.</figcaption></figure>
+
+<h2>What is not perfect</h2>
+<ul>
+<li>In an earlier test, with nearly the same words, one chat of 28 failed: the model had said that Image was off, and went on saying so after it was on. A new chat should get round it.</li>
+<li>At "Lets try to edit this image then", it made a change of its own choice, without asking which one, in 2 chats of the last 10 with Image on. That is one ComfyQ job nobody asked for.</li>
+<li>If several editing cards are open at once, it can't know which one was used.</li>
+</ul>
+
+<h2>What I need from you</h2>
+<p><strong>Do you want to turn a picture into 3D, or into a video, without leaving the chat?</strong> A small window of LlmOnLan would ask you to pick the picture, and send it straight to the ComfyQ machine that has the card. This sends something new from the computer, so it needs your yes to this sentence in our privacy page:</p>
+<blockquote>When you ask Open WebUI's ComfyQ tool for a card that works from a file (3D from a picture, a video from a picture), a window of LlmOnLan asks you to pick that file; the file you pick goes from this computer straight to the ComfyQ machine that has the card, which keeps it with the result until its operator clears it.</blockquote>
+<p>I recommend yes. Without an answer, I don't build it, and the chat goes on giving the address of ComfyQ's page.</p>
+</main>
+</body>
+</html>

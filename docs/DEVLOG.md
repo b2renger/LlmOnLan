@@ -9,13 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-30 (17:58-18:44), by day: **sculta in LOL Vibe, built and measured** (branch `sculta-bundle`, never pushed)
+## 2026-12-30 (17:00-19:02), by day: **a picture and ComfyQ in one Open WebUI chat** (the owner's log of 16:57; branch `comfyq-chat-pictures`, never pushed)
+
+- **The cause:** eight messages for one watercolour. Our words sent every model that needs a picture, 3D included, to the Image switch, which books editing models only, and never named `generate_image`, the only sign the model has that Image is on.
+- **The change:** the words name it, say to call it without looking first, say what to pass, and say it is a ComfyQ job; each card that needs a file carries the one way that works; the page for people is port 5173 (3000 is a 404 in a browser, checked on three machines); "plugin off" and "no farm" say who does what next, and "off" is asked again at each message.
+- **Replayed** with `docs/spike/runs/owui_comfyq_picture_check.js` (on the branch: the real Open WebUI 0.14.3, the real Qwen4, ComfyQ and the farm's relay stand-ins, no job booked): the asked change at the first possible message in 1 chat of 8 (v0.2.32), 5 of 12 (`main`), **11 of 12 after** (7 of 8 by the relay); never made 7, 2, 0 (0). In the two missing chats the model made an edit of its own one message early (2 of 10 Image-on chats, 1 of 14 before).
+- With Image off, Qwen4 does not call the tool, it asks for the switch; the gain is that it calls it once Image is on. Asked who made the picture: 8 of 8 right, with one editing card open.
+- **Not built:** a chat picture to 3D or video (it needs a sentence in privacy.md: the owner's). **Found beside it:** LOL Vibe's own sentences give port 3000 too (`comfyq.mjs:67`, released): filed.
+
+## 2026-12-30 (17:58-19:07), by day: **sculta in LOL Vibe, built and measured** (branch `sculta-bundle`, never pushed)
 
 - **Built after the owner's yes of 17:39:** the engine's three files unmodified and pinned by hash (its WebAssembly imports nothing, tested), `solid.mjs` (ours: builds, says what floats, shows, saves), the guide `solid`, copied into a project's `vendor/sculta/` when a page asks for it. `shell/` on `main` stays frozen for T17.
 - **Measured** ([SCULTA](research/SCULTA_2026-12-30.md), part 5): ten new objects never named by the guide, **9 right at the first answer**; the first ten 8, then 9 after one fix. 19 of the 20 pages save a closed STL of the size they say.
 - **Wrong turns:** the guide said `sin` and `cos` take degrees (radians: a gear's five holes landed on two others); the first ten held four of the guide's own examples, so a second set was written before any run; my first count of the day (3 of 10) had drawn the used-up drills as if they were parts. Corrected in the note.
 - **Tests:** the branch's unit suite (2,197 pass; the five of `farm-contract` failed for want of the farm's modules in the worktree, and pass with them), lint, and the client harness over four slots: 440 of 459 at once. The 19 others, each looked at: two were the crowded moment (they pass alone); four are the screen at 125 % (they fail on `main` too, and pass now that the harness fixes its page's size);
-  thirteen are one slot whose sandbox stayed dead from `k12` on. Those pass outside that order, and the order fails on `main` too: a fault of the released client, reproduced and filed in the plans.
+  thirteen are one slot whose sandbox stayed dead from `k12` on. Those pass outside that order, and the order fails on `main` too: a fault that isn't the branch's, seen in the test client only, reproduced and filed in the plans.
+  Again at the fixed size, `c3-sandbox-navigate` run last and alone: 458 of 459 in six minutes; the other one (`p1-crash-checkpoint`, a list of models still empty at 277 ms) passes alone three times of three.
 
 ## 2026-12-30 (18:12, the owner's test), by day: **a student's laptop measured**: vision and a film's 3D shots on a MacBook M1
 

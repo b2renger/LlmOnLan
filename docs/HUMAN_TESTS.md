@@ -126,8 +126,8 @@ ComfyQ's AN-A6000 up. (Yours to delete, left by a failed engine download of 2026
 3. Ask *"now make it black and white"*: the last result changes again.
 4. Ask *"make a new picture: a red bicycle on a white background"*: a new picture (Krea 2 Turbo, about 40 s).
 5. In LOL Vibe: **Generate**, a model's number, then a prompt; while its reply says *Waiting* or *Running*, delete that
-   chat. On ComfyQ's page (the address its sentences now give) the job leaves the queue; a new booking from another
-   chat is taken.
+   chat. On ComfyQ's page the job leaves the queue; a new booking from another chat is taken. (Its sentences give the
+   address with `:3000`, which doesn't open in a browser: write `:5173` in its place. Found 2026-12-30, to repair.)
 *Expect:* your photo kept, only what you asked changed. Say what the model wrote and how long it took. Walked by the
 session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sky orange, the sun and field kept).
 - [ ] Done · Found:

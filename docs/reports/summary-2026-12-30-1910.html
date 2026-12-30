@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum-up, @DATE@ @TIME@: where each thing you asked for stands</title>
+<meta name="date" content="@DATE@T@TIME@">
+<link rel="stylesheet" href="../sessions/report.css">
+<style>
+.state { font-weight: 650; white-space: nowrap; }
+td { vertical-align: top; }
+.asks td:first-child { min-width: 9.5rem; font-weight: 600; }
+.scroll + p { margin-top: .9rem; }
+@media (max-width: 40rem) { .asks thead { display: none; } .asks tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); } .asks td { display: inline-block; padding: 0 .6rem 0 0; border: 0; } .asks td:first-child { min-width: 0; } .asks td:last-child { display: block; } }
+.num { text-align: right; white-space: nowrap; }
+.wide { width: min(74rem, calc(100vw - 2.5rem)); margin-left: 50%; transform: translateX(-50%); }
+.map { display: grid; gap: .8rem; }
+.map .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .8rem; }
+.map .box { padding: .85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.map .box b { display: block; font-size: 1.05rem; }
+.map .box span { color: var(--soft); font-size: .92rem; line-height: 1.45; display: block; }
+.map .later { border-style: dashed; }
+.map .shared { border-color: var(--link); }
+.map .join { text-align: center; color: var(--soft); font-size: .92rem; }
+/* The drawing of the tab: LlmOnLan's own colours (tokens.css, dark). */
+.tab { background: #09090b; color: #e4e4e7; border: 1px solid #27272a; border-radius: 12px; overflow: hidden; font: 13px/1.45 Inter, "Segoe UI", system-ui, sans-serif; }
+.tab .top { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; border-bottom: 1px solid #27272a; flex-wrap: wrap; }
+.tab .seg { display: flex; flex-wrap: wrap; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
+.tab .seg i { font-style: normal; padding: .3rem .75rem; color: #a1a1aa; }
+.tab .seg i.on { background: #27272a; color: #fafafa; }
+.tab .farm { margin-left: auto; color: #a1a1aa; }
+.tab .farm::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: .4rem; }
+.tab .body { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 17rem; }
+.tab .col { padding: .8rem; min-width: 0; }
+.tab .col + .col { border-left: 1px solid #27272a; }
+.tab h4 { margin: 0 0 .6rem; font-size: 13px; font-weight: 650; display: flex; justify-content: space-between; }
+.tab h4 small { color: #a1a1aa; font-weight: 400; }
+.tab .shot { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .1rem .65rem; padding: .5rem; border: 1px solid #27272a; border-radius: 9px; background: #18181b; margin-bottom: .5rem; }
+.tab .shot.on { border-color: #a1a1aa; }
+.tab .shot img, .tab .shot .none { grid-row: span 3; width: 4.6rem; height: 2.6rem; border: 0; border-radius: 5px; object-fit: cover; }
+.tab .none { display: grid; place-items: center; background: #27272a; color: #a1a1aa; font-size: 11px; }
+.tab .shot p, .tab .say { margin: 0; color: #a1a1aa; font-size: 12px; }
+.tab .shot em { font-style: normal; color: #e4e4e7; font-size: 11.5px; }
+.tab .big { width: 100%; border: 0; border-radius: 9px; aspect-ratio: 16 / 9; object-fit: cover; }
+.tab .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .5rem 0; }
+.tab .strip img { border: 0; border-radius: 4px; }
+.tab .line { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .6rem; }
+.tab .btn { padding: .34rem .7rem; border: 1px solid #27272a; border-radius: 8px; background: #1f1f23; }
+.tab .btn.main { background: #71717a; border-color: #71717a; color: #fafafa; }
+.tab .say { padding: .55rem .65rem; border: 1px solid #27272a; border-radius: 9px; margin-bottom: .5rem; }
+.tab .say.me { background: #27272a; color: #e4e4e7; }
+@media (max-width: 60rem) { .tab .body { grid-template-columns: 1fr; } .tab .col + .col { border-left: 0; border-top: 1px solid #27272a; } }
+.tab .menu { display: inline-block; padding: .3rem; border: 1px solid #52525b; border-radius: 9px; background: #18181b; }
+.tab .menu span { display: block; padding: .28rem .6rem; border-radius: 6px; }
+.tab .menu span.on { background: #27272a; color: #fafafa; }
+.tab .menu small { color: #a1a1aa; font-size: 11.5px; }
+.tab .badge { font-size: 11px; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 6px; padding: 0 .35rem; }
+</style>
+</head>
+<body>
+<header>
+<p class="when">Sum-up written on <time datetime="2026-12-30T19:10">Wednesday, 30 December 2026, 19:10</time>. The one before: <a href="summary-2026-12-30-1414.html">the same day at 14:14</a>.</p>
+<h1>Where each thing you asked for stands</h1>
+<p>Since 14:14, the tests you asked for are done, and your laptop’s figures are in. Two things you asked for are built: LOL Vibe makes objects to print in 3D, and the chat changes a picture with ComfyQ without the detours you met. Nothing new is released: that waits for your eight-minute test.</p>
+<nav><a href="#asks">Your asks</a> <a href="#motion">LOL Motion</a> <a href="#measured">Measured</a> <a href="#questions">To answer</a> <a href="#next">Next</a></nav>
+</header>
+<main>
+
+<section id="asks">
+<h2>Your asks, one by one</h2>
+<p><b>Built</b> means made and tested, and not released yet. <b>Planned</b> means a written plan, nothing built.</p>
+<div class="scroll"><table class="asks">
+<thead><tr><th>You asked for</th><th>State</th><th>What came out</th></tr></thead>
+<tbody>
+<tr><td>Tabs in a new order</td><td class="state">Planned</td><td>LOL Chat, LOL Motion, LOL Vibe, LOL Computer. It comes after the next release. Open WebUI keeps its name and its logo inside the first tab.</td></tr>
+<tr><td>LOL Motion: every shot can be changed by hand</td><td class="state">Planned</td><td>In EffectCraft, or by drawing over it in AniCraft. <a href="#motion">How it works</a>.</td></tr>
+<tr><td>LOL Motion: ComfyQ and Blender</td><td class="state">Planned</td><td>You said yes to both. The plan has them, with a way to check each one. Nothing is built in the app yet. <a href="#motion">How it works</a>.</td></tr>
+<tr><td>sculta in LlmOnLan</td><td class="state">Built</td><td>A person asks LOL Vibe for an object and saves it for a 3D printer. Nine of ten new objects were right at the first answer. <a href="2026-12-30-1908-objects-to-print-in-3d.html">The page</a>.</td></tr>
+<tr><td>3D shots without Blender</td><td class="state">Planned</td><td>three.js, already in LlmOnLan, does about as well as Blender on simple shots. On your MacBook M1, a 4-second shot is drawn in 1.7 s. <a href="2026-12-30-1707-3d-without-blender.html">The page</a>.</td></tr>
+<tr><td>The chat with ComfyQ that went wrong</td><td class="state">Built</td><td>Your watercolour now comes at the first message that can make it in 11 chats of 12, against 1 of 8 in your version. <a href="2026-12-30-1908-a-picture-and-comfyq-in-the-chat.html">The page</a>, with one question about 3D and video.</td></tr>
+<tr><td>Can our agent run its own programs safely?</td><td class="state">Read and tried</td><td>Yes, in a closed, hidden window: 14 ways out tried, none worked. On the way I found two faults in the client of today, to repair after v0.2.33. <a href="2026-12-30-1802-running-programs-safely.html">The page</a>.</td></tr>
+<tr><td>Open WebUI 0.14.3</td><td class="state">Done</td><td>It is still the newest version, and LlmOnLan has it since v0.2.31. Left: a look by you on a laptop and on the Mac.</td></tr>
+<tr><td>A short report after each task</td><td class="state">Done</td><td>The rule is written, and <a href="index.html">one page lists them all</a>.</td></tr>
+<tr><td>Basalt 0.12</td><td class="state">Measured</td><td>Why it makes a class wait is known. We stay on 0.10, which starts a class twice as fast.</td></tr>
+<tr><td>Strata as an engine</td><td class="state">Measured</td><td>2.5 to 5 times faster than Ollama on a small graphics card, and as right. Good for a student at home, not for a class. <a href="#strata">The figures</a>.</td></tr>
+<tr><td>Neutrino-2</td><td class="state">Measured</td><td>As right as Qwen4 on three small jobs. But its engine takes 23 GB of the graphics card, and 10 of 30 people got no answer. Set aside.</td></tr>
+<tr><td>autobahn's idea</td><td class="state">Planned</td><td>The first setup looks at the computer and picks a model that fits. <a href="../plans/FIRST_SETUP_PLAN.md">The plan</a>, with a question below.</td></tr>
+<tr><td>Pi</td><td class="state">Measured</td><td>Our agent and Pi are level: 14 and 12 right of 24 hard tasks. Pi allowed to run its own program got 18. You said yes to its ideas. One is built for after v0.2.33: a reply cut at its limit goes on by itself. One has its plan: a word to the agent while it works. <a href="2026-12-30-1719-pi-against-our-agent.html">The page</a>.</td></tr>
+<tr><td>Following an object in space</td><td class="state">Measured</td><td>On two films drawn by Blender, the object’s place is right to about 1.2 mm, at 29 to 40 pictures a second on this card. Its licence forbids putting it in a product. Your ZED 2 and your printed objects are the real test. <a href="#six">The figures</a>.</td></tr>
+<tr><td>LibreYOLO, hands, bodies</td><td class="state">Measured</td><td>Fast enough on this computer: 54 pictures a second for objects, 196 or more for hands, bodies and faces. On your MacBook M1: a body 104, a face 67, hands 54, objects 25. That is live. A laptop with Intel’s graphics isn’t measured.</td></tr>
+<tr><td>A live conversation</td><td class="state">Read</td><td>One open model does French, voice and camera together: Sophon-Realtime v2. To try it, I need your yes for 22 GB.</td></tr>
+<tr><td>SketchUp</td><td class="state">Waits for you</td><td>The extension is installed. SketchUp asks you to accept its makers' terms and to sign in. I didn't do it in your name.</td></tr>
+<tr><td>Rhino</td><td class="state">Waits</td><td>For a computer with Rhino 8.19 or later.</td></tr>
+<tr><td>physika in Blender</td><td class="state">Measured</td><td>Installed. With a short guide, our model makes a falling silk or a squashed jelly 6 times out of 6. Without the guide, 1 time out of 6.</td></tr>
+<tr><td>Lessons and examples in the app</td><td class="state">Planned</td><td>One <i>Learn</i> panel, and 17 examples for what has none. <a href="../plans/LEARN_AND_SUGGEST_PLAN.md">The plan</a>.</td></tr>
+<tr><td>A chat that offers its tools</td><td class="state">Measured</td><td>Our model offers the right tool 31 times out of 32, and never when nobody needs it (39 ordinary questions). Not built yet: a privacy sentence needs your yes.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="motion">
+<h2>LOL Motion, with your three points</h2>
+<p>The list of shots stays. Each shot now has a menu, <i>Open in</i>, and four makers can fill the list.</p>
+<figure class="wide">
+<div class="tab" role="img" aria-label="Drawing of the LOL Motion tab: the list of five shots on the left, the chosen shot in the middle with its strip of pictures, the agent on the right">
+<div class="top"><div class="seg"><i>LOL Chat</i><i class="on">LOL Motion</i><i>LOL Vibe</i><i>LOL Computer</i></div><span class="farm">The farm</span></div>
+<div class="body">
+<div class="col">
+<h4>Premier jour <small>5 shots, 20 s</small></h4>
+<div class="shot"><img src="assets/2026-12-30/premier-jour-01.webp" alt=""><em>1. Le matin</em><p>ComfyQ, 4 s</p></div>
+<div class="shot on"><img src="assets/2026-12-30/premier-jour-03.webp" alt=""><em>2. La rencontre</em><p>Code, 4 s <span class="badge">EffectCraft</span></p></div>
+<div class="shot"><span class="none">62 %</span><em>3. L'atelier</em><p>Blender, 4 s, being made</p></div>
+<div class="shot"><img src="assets/2026-12-30/premier-jour-08.webp" alt=""><em>4. La création</em><p>Code, 4 s <span class="badge">AniCraft</span></p></div>
+<div class="shot"><img src="assets/2026-12-30/premier-jour-11.webp" alt=""><em>5. Rendez-vous demain</em><p>Code, 4 s</p></div>
+<div class="line"><span class="btn">Add a shot</span></div>
+</div>
+<div class="col">
+<h4>2. La rencontre <small>4 to 8 s</small></h4>
+<img class="big" src="assets/2026-12-30/premier-jour-03.webp" alt="">
+<div class="strip"><img src="assets/2026-12-30/shot2-0.webp" alt=""><img src="assets/2026-12-30/shot2-1.webp" alt=""><img src="assets/2026-12-30/shot2-2.webp" alt=""><img src="assets/2026-12-30/shot2-3.webp" alt=""><img src="assets/2026-12-30/shot2-4.webp" alt=""><img src="assets/2026-12-30/shot2-5.webp" alt=""></div>
+<div class="line"><span class="btn">Play</span><span class="btn">Redo this shot</span><span class="btn">Maker: Code ▾</span><span class="btn">Open in ▾</span></div>
+<div class="line"><div class="menu"><span class="on">EffectCraft <small>effects, light, titles</small></span><span>AniCraft <small>draw over it</small></span><span>LOL Vibe <small>its code</small></span></div></div>
+<div class="line"><span class="btn main">Make the film (.mp4)</span></div>
+</div>
+<div class="col">
+<h4>Agent</h4>
+<div class="say me">The students should sit down before they talk.</div>
+<div class="say">Shot 2 is redone: they walk in, sit at the table, then talk. The other four didn't change.</div>
+<div class="say">Shot 3 shows a room in depth. I gave it to Blender. It will be ready in about a minute.</div>
+<div class="line"><span class="btn">Ask for a change…</span></div>
+</div>
+</div>
+</div>
+<figcaption>A drawing, not a screen of the app. The pictures come from <i>Premier jour</i>, a film LOL Vibe's agent made from one French sentence. The makers written beside the shots, the Blender shot and the agent's sentences are invented. The small labels show which shots were also changed by hand.</figcaption>
+</figure>
+<h3>Changing a shot by hand</h3>
+<div class="scroll"><table>
+<thead><tr><th>Open in</th><th>What you do there</th><th>What comes back</th></tr></thead>
+<tbody>
+<tr><td>EffectCraft</td><td>effects, light, colour, titles, speed</td><td>the shot, remade</td></tr>
+<tr><td>AniCraft</td><td>draw and animate over the shot</td><td>your drawing alone, laid over the shot</td></tr>
+<tr><td>Blender</td><td>the scene, the camera, the light</td><td>the shot, drawn again (for shots Blender made)</td></tr>
+<tr><td>LOL Vibe</td><td>the shot's code</td><td>the shot, drawn again (for shots made of code)</td></tr>
+</tbody></table></div>
+<p>As planned, you press <i>Save</i> in the app, and the shot changes in the list. If its maker remakes the shot later, your effects and your drawing stay on top.</p>
+<figure>
+<img src="assets/2026-12-30/effectcraft-by-hand.webp" alt="Two versions of a shot, both with the title added in EffectCraft" loading="lazy">
+<figcaption>Tried in EffectCraft: a title and a blur over a shot. The shot was then replaced by another one, and the title stayed.</figcaption>
+</figure>
+<figure>
+<img src="assets/2026-12-30/anicraft-over.webp" alt="A shot with an orange disc drawn over it in AniCraft" loading="lazy">
+<figcaption>Tried in AniCraft: the orange disc is a drawing made there, laid over the shot.</figcaption>
+</figure>
+<h3>ComfyQ as a maker</h3>
+<p>A picture first, always: you keep it or ask for another. Then the movement, either our own camera over the picture, or a clip that starts on it. The list shows how many jobs are before yours.</p>
+<div class="scroll"><table>
+<thead><tr><th>On one RTX 5090</th><th class="num">One job</th><th class="num">One each for 30 people</th></tr></thead>
+<tbody>
+<tr><td>A picture</td><td class="num">6 s</td><td class="num">3 min</td></tr>
+<tr><td>A clip that starts on a picture</td><td class="num">50 s</td><td class="num">25 min</td></tr>
+<tr><td>A rough Blender shot, given its finished look</td><td class="num">3 min</td><td class="num">1 h 30</td></tr>
+</tbody></table></div>
+<p class="proof">One job: ComfyQ's own timing on 11 December. For 30 people: multiplied, not measured; more machines share the wait.</p>
+<h3>Blender as a maker</h3>
+<p>Blender works in the background, never in the window you have open. From one French sentence, our model writes the scene, looks at its own draft and corrects it. On ten new sentences this gave 8, then 7 right. Without our small library and without the look, it was 4.</p>
+<figure>
+<img src="assets/2026-12-30/blender-ten-shots.webp" alt="Ten sentences and the ten drafts Blender drew, four pictures of each" loading="lazy">
+<figcaption>Ten sentences, ten drafts drawn by Blender.</figcaption>
+</figure>
+<h3>And without Blender</h3>
+<p>You asked if sculta could replace it for those who don't want to install it. It makes still objects only, so I tried three.js, which LlmOnLan already has. On ten harder sentences it got 7, 7 and 6 right, against 4 and 6 for Blender. <a href="2026-12-30-1707-3d-without-blender.html">The page</a>.</p>
+<figure>
+<video controls muted loop playsinline preload="metadata" poster="assets/2026-12-30/ten-shots-without-blender.webp" src="assets/2026-12-30/ten-shots-without-blender.mp4"></video>
+<figcaption>Ten shots made without Blender, the failures too.</figcaption>
+</figure>
+</section>
+
+<section id="measured">
+<h2>Measured</h2>
+<article id="strata">
+<h3>Strata against Ollama, for one person at home</h3>
+<div class="scroll"><table>
+<thead><tr><th>Graphics card</th><th class="num">Strata</th><th class="num">Ollama</th></tr></thead>
+<tbody>
+<tr><td>8 GB</td><td class="num">80 to 83</td><td class="num">27 to 31</td></tr>
+<tr><td>12 GB</td><td class="num">151 to 180</td><td class="num">31 to 36</td></tr>
+<tr><td>24 GB</td><td class="num">272 to 302</td><td class="num">107 to 120</td></tr>
+</tbody></table></div>
+<p>Words a second, with the same Qwen4. The first word comes after about 1 s, against 4 to 6 s. Of 28 questions, Strata answers 27 right and Ollama 28.</p>
+<p><b>Its price is memory:</b> 33 to 42 GB of the computer's own. So it suits a PC with 64 GB. For a class it doesn't: its speed is shared, and Basalt does far better.</p>
+<p class="proof">On the PRO 6000, with only 8, 12 or 24 GB left free for the engine. "Words" are the model's pieces of words (tokens). Strata's <i>Balanced</i> file. Not tried on a real student's computer.</p>
+</article>
+<article id="pi">
+<h3>Pi against LOL Vibe's agent</h3>
+<div class="scroll"><table>
+<thead><tr><th>24 hard coding tasks each</th><th class="num">Right</th><th class="num">Middle time</th></tr></thead>
+<tbody>
+<tr><td>LOL Vibe's agent, as today</td><td class="num">14</td><td class="num">28 s</td></tr>
+<tr><td>Pi, reading and writing files only</td><td class="num">12</td><td class="num">17 s</td></tr>
+<tr><td>Pi, also running its own program</td><td class="num">18</td><td class="num">29 s</td></tr>
+</tbody></table></div>
+<p>24 tasks are too few to be sure of 18 against 14.</p>
+</article>
+<article id="six">
+<h3>Following an object in space</h3>
+<figure>
+<img src="assets/2026-12-30/tracking-bottle.webp" alt="A bottle followed in six pictures, with its outline and its three axes drawn over it" loading="lazy">
+<figcaption>The green outline and the three axes are what the program found, picture by picture. The film is drawn, so its true place is known.</figcaption>
+</figure>
+<p>150 pictures of 150 followed, for a plain grey object and for this bottle. The middle error is 1.2 and 1.3 mm. It needs the object's 3D model, which you have for your printed ones.</p>
+<p class="proof">Drawn films have no noise and no hand over the object. That is what your camera will tell us.</p>
+</article>
+<article id="french">
+<h3>Qwen4's French</h3>
+<p>Our farm makes Qwen4 write more wrong words than it should: 11.7 in 1,000. Better settings bring it to between 3.6 and 7. The main cause is the temperature, the setting that makes answers more or less adventurous. I propose the new values for the farm's release after the next one.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+<ol>
+<li><b>Shall I build the tool that lets LOL Vibe's agent run its own program,</b> in the closed window, switched off until a person turns it on? In the test with Pi, an agent that could do it got 18 of 24 tasks right, against 12. The other session passed me your yes; I need it in this chat, because it is about safety. I recommend yes, after v0.2.33. <i>Without an answer: it waits.</i></li>
+<li><b>May LOL Motion's agent look at its own film without being asked?</b> It makes better shots: 7 or 8 right of 10, instead of 5 to 7 without the look. Small pictures of the film would go to the farm's model, which keeps nothing. I recommend yes, in LOL Motion only. <i>Without an answer: no.</i></li>
+<li><b>May the chat tell the farm's model which features this computer has?</b> Their names and whether they are on, never a file. It needs this to suggest the right tool, and it is the first step of the lessons and examples. I recommend yes. <i>Without an answer: no.</i></li>
+<li><b>Shall the farm's first setup look at the computer and choose the model?</b> That is autobahn's idea, in <a href="../plans/FIRST_SETUP_PLAN.md">its plan</a>. I recommend yes, in the release after the next one. <i>Without an answer: I only measure.</i></li>
+<li><b>Should the ComfyQ chat repair go into v0.2.33, or right after it?</b> Going in means a new installer for your eight-minute test, which you haven't run yet. I recommend after: that release has been ready since this morning. <i>Without an answer: right after.</i></li>
+</ol>
+
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<ol>
+<li><b>You: the test of the next release</b> (T17 in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>), eight minutes. When it passes, I release the client v0.2.33 and the farm v0.0.72.</li>
+<li><b>You: SketchUp.</b> Open it, accept its terms if you agree with them, sign in. Then I try its tools.</li>
+<li><b>You: the ZED 2,</b> with one of your printed objects and its 3D file, when you have them here.</li>
+<li><b>Me, tonight at 02:00:</b> the release if your test has passed, then the creative apps and the new Preferences, which wait on this computer, then the plans you say yes to.</li>
+</ol>
+</section>
+
+</main>
+<footer>The plans: <a href="../plans/LOL_MOTION_PLAN.md">LOL Motion</a>, <a href="../plans/FIRST_SETUP_PLAN.md">the first setup</a>, <a href="../plans/LEARN_AND_SUGGEST_PLAN.md">lessons and suggestions</a>, <a href="../plans/APPS_DOOR_PLAN.md">the apps</a>. The measurements: <a href="../spike/RESULTS.md">RESULTS.md</a>.</footer>
+</body>
+</html>
