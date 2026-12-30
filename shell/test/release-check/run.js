@@ -554,6 +554,43 @@ async function main() {
         result.computerOk = comp.state === 'done' && /france/i.test(comp.value || '');
         if (!result.computerOk) result.errors.push(`Computer: ${JSON.stringify(comp)}`);
         log(`Computer: ${comp.state} "${comp.value}" (${result.computerS} s)`);
+        // Every tab, by its own button, then the Docs in their own window. The harness runs from the source folder: a picture or
+        // a page the packaging left out is missed only here. The Docs drop a picture that does not load, so each is counted.
+        {
+            const names = await ev(`[...document.querySelectorAll('.viewseg-btn')].filter((b) => b.offsetWidth).map((b) => b.textContent.trim()).join(' · ')`);
+            if (names !== 'LOL Chat · LOL Motion · LOL Vibe · LOL Computer · Docs') result.errors.push(`tabs: ${names}`);
+            const press = (inBar, words) => `[...document.querySelectorAll('${inBar} button')].find((b) => b.textContent === '${words}').click(), true`;
+            await ev(`document.getElementById('view-motion').click(), true`);
+            const styles = await until('LOL Motion and the pictures of its styles', `(() => { const i = [...document.querySelectorAll('.film-styles img')]; return document.body.dataset.view === 'motion' && i.length && i.every((x) => x.complete && x.naturalWidth) ? i.length : null; })()`, 60000);
+            await ev(`document.getElementById('view-chat').click(), true`);
+            await until('LOL Vibe', `(document.body.dataset.view === 'chat' && document.getElementById('lolchat').offsetWidth > 0) || null`, 30000);
+            await ev(`document.getElementById('view-docs').click(), true`);
+            await until('the Docs', `!!document.querySelector('#loldocs .docs-page h1') || null`, 30000);
+            const docs = await ev(`(async () => {
+                const { TUTORIALS } = await import(new URL('./docs/tutorials.mjs', location.href).href);
+                const size = (id) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth); i.onerror = () => ok(0); i.src = new URL('./docs/img/' + id + '.webp', location.href).href; });
+                const w = await Promise.all(TUTORIALS.map((t) => size(t.id)));
+                document.querySelector('#loldocs .docs-list .docs-line').click();
+                return { n: TUTORIALS.length, without: TUTORIALS.filter((t, i) => !w[i]).map((t) => t.id), first: TUTORIALS[0].title };
+            })()`);
+            if (docs.without.length) result.errors.push(`Docs: no picture in the package for ${docs.without.join(', ')}`);
+            await ev(press('#loldocs .docs-bar', 'Open in a window'));
+            const own = await connect({ port: CDP, match: /docs[\\/]window\.html/, timeoutMs: 30000 });
+            const inOwn = async (e) => (await own.send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.value;
+            let page = null;
+            for (let i = 0; i < 60 && !(page && page.img); i++) {
+                await sleep(250);
+                page = await inOwn(`(() => { const h = document.querySelector('.docs-page h1'); const i = document.querySelector('.docs-fig img'); return h && { title: h.textContent, img: i ? i.naturalWidth : 0, w: innerWidth }; })()`);
+            }
+            if (!page || page.title !== docs.first || !page.img) result.errors.push(`Docs in their own window: ${JSON.stringify(page)}`);
+            await until('the tab saying the Docs are in their own window', `!!document.querySelector('#loldocs .docs-away') || null`, 10000);
+            await Promise.race([inOwn(press('.docs-bar', 'Back in the tab')).catch(() => null), sleep(2000)]);   // the window goes, maybe before it answers
+            try { own.close(); } catch { /* gone with its window */ }
+            await until('the Docs back in their tab', `(document.body.dataset.view === 'docs' && !!document.querySelector('#loldocs .docs-page h1')) || null`, 15000);
+            result.tabs = { names, styles, tutorials: docs.n, ownWindow: page };
+            log(`tabs: ${names}; ${styles} styles in LOL Motion, ${docs.n} tutorials with ${docs.n - docs.without.length} pictures, the Docs in a window of ${page && page.w} px and back`);
+            await ev(`document.getElementById('view-computer').click(), true`);
+        }
         const stray = fs.readdirSync(work);
         if (stray.length) result.errors.push(`written in the client's working folder (an Open WebUI start with no data folder?): ${stray.join(', ')}`);
         if (fs.existsSync(path.join(root, 'h2.py.imported'))) result.errors.push('Open WebUI imported h2.py from the parent of the client\'s working folder');
