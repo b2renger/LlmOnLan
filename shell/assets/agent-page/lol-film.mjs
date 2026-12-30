@@ -49,19 +49,20 @@ async function brought(at, s) {
 /** An animated WebP with its transparency, the picture of any moment. @param {string} at */
 async function drawing(at) {
   const r = await fetch(at); if (!r.ok) throw new Error(at);
-  const d = new (/** @type {any} */ (window)).ImageDecoder({ data: await r.arrayBuffer(), type: 'image/webp' }); await d.completed;
+  const d = new (/** @type {any} */ (window)).ImageDecoder({ data: await r.arrayBuffer(), type: 'image/webp' }); await d.tracks.ready; await d.completed;
   const n = d.tracks.selectedTrack.frameCount; /** @type {number[]} */ const ends = []; let end = 0;
   for (let i = 0; i < n; i += 1) { const { image } = await d.decode({ frameIndex: i }); end += (image.duration || 0) / 1e6; ends.push(end); image.close(); }
   let last = -1; /** @type {any} */ let now = null;
   return { seconds: end, async at(/** @type {number} */ t) { const i = Math.max(0, ends.findIndex((e) => t < e - 1e-6)); const j = t >= end ? n - 1 : i; if (j !== last) { const { image } = await d.decode({ frameIndex: j }); if (now) now.close(); now = image; last = j; } return now; } };
 }
 
-/** What a person made of this shot by hand, over what its maker drew. A file that is not there is said, and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
+/** What a person made of this shot by hand, over what its maker drew. A file that does not open is said on the shot's line in the list (`why`: it is not the agent's to correct), and the shot plays without it. @param {any} s @param {string} name @returns {Promise<any>} */
 async function byHand(s, name) {
-  const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { try { return await open(`shots/${s.id}/${file}`); } catch (e) { say(FR ? `Plan « ${name} » : ${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `Shot “${name}”: ${file} does not open: ${/** @type {any} */ (e).message}`); return null; } };
+  let why = '';
+  const get = async (/** @type {string} */ file, /** @type {(at: string) => Promise<any>} */ open) => { try { return await open(`shots/${s.id}/${file}`); } catch (e) { why = FR ? `${file} ne s'ouvre pas : ${/** @type {any} */ (e).message}` : `${file} does not open: ${/** @type {any} */ (e).message}`; return null; } };
   const fx = s.effect === true ? await get('effect.mp4', clip) : null; const top = s.over === true ? await get('over.webp', drawing) : null;
-  if (!fx && !top) return {};
-  return { lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
+  if (!fx && !top) return { why };
+  return { why, lasts: { ...(fx ? { effect: fx.seconds } : {}), ...(top ? { over: top.seconds } : {}) },
     hand: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o, /** @type {() => any} */ draw, /** @type {number} */ all) => {
       if (fx) g.drawImage(await fx.at(Math.min(t, fx.seconds - 0.001)), 0, 0, o.width, o.height); else await draw();
       if (!top || all < 2) return;

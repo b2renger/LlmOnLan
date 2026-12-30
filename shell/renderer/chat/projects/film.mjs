@@ -157,7 +157,7 @@ export function stateOf(s, paths, said, faults) {
   if (!paths.includes(fileOf(s))) return { state: 'todo', why: '' };
   if (said && said.state === 'broken') return { state: 'broken', why: said.why };
   const [f] = faultsOf(said, faults);
-  return f ? { state: 'fault', why: f } : { state: 'made', why: '' };
+  return f ? { state: 'fault', why: f } : { state: 'made', why: (said && said.why) || '' };      // made, and a work done by hand on it does not open
 }
 /** What the film's own check says of one shot. lol-motion.mjs names it first: “Plan « name »” or “Shot “name””; the words of a title come in the same quotes. @param {any} said @param {string[]} faults */
 export const faultsOf = (said, faults) => (said && said.name ? faults.map((x) => x.replace(/\s+/g, ' ')).filter((x) => x.startsWith(`Shot “${said.name}”`) || x.startsWith(`Plan « ${said.name} »`)) : []);

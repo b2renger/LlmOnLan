@@ -210,7 +210,7 @@ export default [
             const dir = await h.eval(async (p) => (await window.LolChat.app.projects.path(p)).path, made.projectId); const at = (/** @type {string} */ f) => path.join(dir, 'shots', '01-town', f);
             /** The shot's picture in the list, as the film's own page drew it: the colour of its corner, and whether there is a red ball. */
             const seen = () => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let red = 0; for (let p = 0; p < d.length; p += 4) if (d[p] > 225 && d[p + 1] < 90 && d[p + 2] < 50) red += 1; return [d[1] > 110 && d[0] < 60 && d[2] < 120 ? 'green' : 'other', red > 10]; });
-            const shows = async (/** @type {string} */ corner, /** @type {boolean} */ ball, /** @type {string} */ what) => { let got; for (let i = 0; i < 80; i += 1) { got = await seen(); if (got[0] === corner && got[1] === ball) return; await new Promise((r) => setTimeout(r, 100)); } h.eq(got, [corner, ball], what); };
+            const shows = async (/** @type {string} */ corner, /** @type {boolean} */ ball, /** @type {string} */ what) => { let got; for (let i = 0; i < 80; i += 1) { got = await seen(); if (got[0] === corner && got[1] === ball) return; await new Promise((r) => setTimeout(r, 100)); } const now = await st(h); h.eq({ got, faults: now.faults, work: now.work }, { got: [corner, ball], faults: now.faults, work: now.work }, what); };
             const why = () => h.eval(() => document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '');
             await shows('other', false, 'the shot as it was drawn');
 
@@ -236,8 +236,9 @@ export default [
             await h.screenshot('k51-c-by-hand');
 
             // Redo: the shot is another one, and the work is on it, not touched by one byte.
-            await fill(h, '.film-edit .film-field:nth-child(3) textarea', `write shots/01-town/shot.mjs: ${SHOT.replace("'walk'", "'wave'")}`); await press(h, '.film-redo');
-            await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.work.length);
+            await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${SHOT.replace("'walk'", "'wave'")}`); await press(h, '.film-redo');
+            for (let i = 0; i < 60 && !fs.readFileSync(at('shot.mjs'), 'utf8').includes("'wave'"); i += 1) await new Promise((r) => setTimeout(r, 250));
+            await until(h, (s) => !s.busy && s.checked);
             for (let i = 0; i < 60 && fs.readFileSync(at('shot.mp4')).equals(film); i += 1) await new Promise((r) => setTimeout(r, 250));
             h.assert(!fs.readFileSync(at('shot.mp4')).equals(film), 'the shot was given again');
             await until(h, (s) => s.checked && !s.work.length && s.film.shots[0].effect === true);
@@ -247,9 +248,13 @@ export default [
 
             // The agent writes the list again, without a word of the work: it is still there. Switched off, it stays off.
             await h.eval((l) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: `write film.json: ${l}` }); return true; }, LIST);
-            await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && s.film.shots[0].effect === true && s.film.shots[0].over === true);
+            for (let i = 0; i < 60 && fs.readFileSync(at('../../film.json'), 'utf8').includes('"The bike"') && !fs.readFileSync(at('../../film.json'), 'utf8').includes('"over"'); i += 1) await new Promise((r) => setTimeout(r, 100));
+            await until(h, (s) => !s.busy && s.checked && s.film.shots[0].ask === 'Lina walks.' && s.film.shots[0].effect === true && s.film.shots[0].over === true);
             await press(h, '.film-with input[data-app="effectcraft"]'); await until(h, (s) => s.film.shots[0].effect === false && s.checked);
             await shows('other', true, 'the shot itself, under the drawing');
+            // A drawing that is no picture: the shot plays without it, and its line in the list says so.
+            fs.writeFileSync(at('over.webp'), 'not a picture'); await press(h, '.film-with input[data-app="effectcraft"]');
+            await shows('green', false, 'the shot without the drawing'); h.assert(/over\.webp does not open/.test(await why()), await why());
             h.assert(/^shots\/01-town\/shot\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')) && /^shots\/\*\/effect\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')), 'the history keeps the work, not what is drawn from it');
         },
     },
