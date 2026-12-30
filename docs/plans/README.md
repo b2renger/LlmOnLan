@@ -87,7 +87,12 @@ file stays the whole list.
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **M**.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
-**The farm release after v0.0.72:** [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) (it looks at the computer and chooses the model), **Strata as an engine beside Ollama** (the owner, 19:37; its plan first), Qwen4's cooler settings.
+**The farm release after v0.0.72:**
+   1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. Step 1 for this release.
+   2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: built, on `main`. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
+   3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed.
+   4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.
+   5. The owner's yes to two sentences of the privacy page (Strata; the 64 MB the first screen reads before *Install*).
 
 **Also from the night of 2026-12-30:**
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
@@ -419,7 +424,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **The first setup picks the model for this machine** (the owner, the same day, on autobahn: *"yes keep this idea of
   scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel
   already knows what fits (`farm/src/capacity/scenarios.js` `recommend`).
-  **Plan written 2026-12-30, waiting for the owner's yes: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
+  **Approved 2026-12-30, steps 0 to 2 built: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - ~~the class rehearsal removes its folder after a clean run~~ 2026-12-18 (`f6f3113c`);

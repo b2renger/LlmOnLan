@@ -888,6 +888,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## The farms and the room
 
+- **2026-12-31, the chat (00:48), by day; recorded within minutes.** *"In the farm we should offer better preset to get started. For a few users on any card : strata, for a class or a blackwell card : basalt - general purpose and good tool calling and french, should be mistral nano - code muse
+  glimmer - fast qwen4. I think this is about right from the experience I have and from the tests you did."* So: three presets to start with, **General** (Mistral 5 Nano), **Code** (Muse Glimmer 1.5 30B), **Fast** (Qwen4 35B-A3B); the engine follows the computer: Basalt on a Blackwell card and for a class,
+  Strata for a few people on another card. The plan: [STARTING_PRESETS_PLAN](../plans/STARTING_PRESETS_PLAN.md).
 - **2026-12-03, the chat (10:08).** n° 25's question 1, end ComfyUI's server: **"1 comfy closed and it was closed,
   the farm was up (i just closed it) you didn't check ... when you should have"**. At night the card held the live
   farm's vLLM as well as ComfyUI, and the rule below let the session stop the Farm app for the tracer's run. A session
