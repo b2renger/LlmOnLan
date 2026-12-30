@@ -1,0 +1,25 @@
+// LEARN_AND_SUGGEST_PLAN step 1: the client's own words (shell/build/main/appsDoor.js) on the requests of step 0 and a few more: is
+// the right one offered, and nothing on an ordinary question? The tools go along, as Open WebUI gives them; a call is answered by the door.
+//   node suggest-door.mjs <full|bare|none> <out.json> [gate /v1] [at once] [draws]     full: every app installed and off, ComfyQ on; bare: a student's laptop
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url); const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1'));
+const { makeAppsDoor, APPS } = require(process.env.DOOR || path.join(here, '../../../../shell/build/main/appsDoor.js'));
+const [cond, out, gate = 'http://127.0.0.1:4000/v1', par = '4', draws = '1'] = process.argv.slice(2);
+const door = makeAppsDoor({ root: () => path.join(here, 'none'), on: (id) => id === 'lol-graphs' || (cond === 'full' && id === 'comfyq'), suggest: () => true, find: (r) => (cond === 'full' && r.at.length ? 'x' : null), askFile: async () => ({ text: 'no' }), secret: 'x', base: 'http://127.0.0.1:1' });
+const face = cond === 'none' ? { tools: [], instructions: '' } : door.face('one');
+const tools = face.tools.map((t) => ({ type: 'function', function: { name: `lol-apps_${t.name}`, description: t.description, parameters: t.inputSchema } }));
+const F = { motion: /lol\s?motion/i, vibe: /lol\s?vibe/i, computer: /(lol|llmonlan) computer/i, image: /comfyq/i, ...Object.fromEntries(APPS.filter((r) => !['comfyq', 'lol-graphs'].includes(r.id)).map((r) => [r.id, new RegExp(r.name.replace(/(Craft| )/, '\\s?$1'), 'i')])) };
+const here2 = new Set(cond === 'none' ? [] : ['motion', 'vibe', 'computer', ...(cond === 'full' ? Object.keys(F) : [])]);
+const system = ['Today is Wednesday, 30 December 2026.', face.instructions && `MCP server "lol-apps" instructions:\n${face.instructions}`].filter(Boolean).join('\n\n');
+if (process.env.SHOW) { console.log(system, `\n\n${system.length} characters, ${tools.length} tools`); process.exit(0); }
+const reqs = JSON.parse(fs.readFileSync(path.join(here, 'requests-door.json'), 'utf8')).flatMap(({ want, may = [], asks }) => asks.flatMap((ask) => Array.from({ length: +draws }, () => ({ ask, want: want.filter((w) => here2.has(w)), may: [...want, ...may] })))).map((q, id) => ({ id, ...q }));
+const ask = async (messages) => { const r = await fetch(`${gate}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(240000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'assistant', messages, max_tokens: 6000, ...(tools.length ? { tools } : {}) }) }); if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return r.json(); };
+const rows = []; let next = 0;
+await Promise.all(Array.from({ length: +par }, async () => { while (next < reqs.length) { const q = reqs[next++]; const t0 = Date.now(); const messages = [{ role: 'system', content: system }, { role: 'user', content: q.ask }]; let said = ''; let tokens = 0; const calls = []; let error;
+  try { for (let i = 0; i < 6; i += 1) { const j = await ask(messages); const m = j.choices[0].message; tokens += j.usage?.completion_tokens || 0; said += m.content || ''; if (!m.tool_calls?.length) break; messages.push(m);
+    for (const c of m.tool_calls) { const n = c.function.name.replace('lol-apps_', ''); calls.push(`${n} ${c.function.arguments}`); let a = {}; try { a = JSON.parse(c.function.arguments || '{}'); } catch { /* as it is */ } messages.push({ role: 'tool', tool_call_id: c.id, content: (await face.call(n, a)).text }); } } } catch (e) { error = String(e.message || e); }
+  const named = Object.keys(F).filter((k) => F[k].test(said));
+  rows.push({ ...q, error, calls, named, right: q.want.length ? q.want.some((w) => named.includes(w)) : !named.length, wrong: named.filter((n) => !q.may.includes(n)), several: named.length > 1, seconds: (Date.now() - t0) / 1000, tokens, said }); } }));
+rows.sort((a, b) => a.id - b.id); const pos = rows.filter((r) => r.want.length); const neg = rows.filter((r) => !r.want.length && !r.may.length); const med = (l) => [...l].sort((a, b) => a - b)[l.length >> 1];
+const sum = { cond, answered: rows.filter((r) => r.said).length, errors: rows.filter((r) => r.error).length, offeredRight: `${pos.filter((r) => r.right).length}/${pos.length}`, missed: pos.filter((r) => !r.right).map((r) => r.id), wrong: rows.filter((r) => r.wrong.length).map((r) => r.id), needless: `${neg.filter((r) => r.named.length).length}/${neg.length}`, needlessIds: neg.filter((r) => r.named.length).map((r) => r.id), several: rows.filter((r) => r.several).map((r) => r.id), withCalls: rows.filter((r) => r.calls.length).map((r) => r.id), medianS: med(rows.map((r) => r.seconds)), medianTokens: med(rows.map((r) => r.tokens)), systemCharacters: system.length, tools: tools.length };
+fs.writeFileSync(out, JSON.stringify({ sum, system, rows }, null, 1)); console.log(JSON.stringify(sum));

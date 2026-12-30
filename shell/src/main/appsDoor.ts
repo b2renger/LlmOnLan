@@ -98,9 +98,18 @@ export const APPS: AppRow[] = [
     { id: 'twinmotion', name: 'Twinmotion', what: 'show an architecture model in its surroundings: vegetation, weather, light, walk-through images', tool: 'Twinmotion',
         at: [`${PF}\\Epic Games\\Twinmotion*\\Twinmotion.exe`] },
     { id: 'unreal', name: 'Unreal Engine', what: 'real-time 3D worlds: games, virtual visits, virtual reality', tool: 'Unreal Editor', at: [] },
-    { id: 'comfyq', name: 'ComfyQ', what: 'make a new picture, video or sound from a description, or change a picture with a description', tool: 'ComfyQ', at: [] },
+    { id: 'comfyq', name: 'ComfyQ', what: 'make a new picture, video, sound or song from a description; change a picture; turn a photo into a video or a 3D object', tool: 'ComfyQ', at: [] },
     // Not "computer": Qwen4 read that id as "this computer" and opened its tools for a poster (step 0, run 3).
     { id: 'lol-graphs', name: 'LlmOnLan Computer', what: 'LlmOnLan\'s node graph: a chain that runs again and again, with sensors, boards, lamps, the camera and the model', tool: 'LlmOnLan Computer', at: [] },
+];
+
+/** What LlmOnLan makes in its own tabs, always there (LEARN_AND_SUGGEST_PLAN step 1, the owner's yes of 2026-12-30 19:21).
+ *  A line says what its tab does not make too: without it the model promised a printer's leaflet and a booklet from LOL Vibe
+ *  (measured that day). */
+export const TABS = [
+    { name: 'LOL Motion', what: 'a short film drawn from code, 10 to 60 seconds: a teaser, an animated title, a diagram that explains, a small story (MP4). Not filmed or photographic images' },
+    { name: 'LOL Vibe', what: 'what a web page can hold: a page, a small site, an interactive sketch, a game, a 3D scene to turn, slides to show in a browser; an object to print in 3D (STL); a program for an ESP32 or Arduino board. Not a leaflet or a booklet for a printer, not a photo' },
+    { name: 'LOL Computer', what: 'a chain of steps that runs by itself, again and again: read the news or open data each morning, sort the files of a folder, watch a sensor, answer visitors by voice, drive lights' },
 ];
 
 /** PURE but for the look: on a Mac, an app that is here without the program we talk to: what to do, in one sentence. */
@@ -153,7 +162,8 @@ export const TOOLS: McpTool[] = [
 
 // The words measured in step 0 (docs/spike/runs/apps_door): the right app offered 107 times in 108.
 const DO = 'To work in one: find_tools (its tools, one line each), describe_tools (how to call the ones you need, several at once), then run_tool. For a photo or a file of the person\'s, ask_for_file.';
-const RULES = `Creative apps on this person's computer. ${DO} When the person asks for a thing one of these apps makes (a file, a picture, a layout, a model, a film), offer that app in one short sentence, or do the work with it if they asked you to; an app that is off is switched on ${HOW_ON}. For a question, an explanation, or a text, a table or code to read here, answer as usual and do not mention the apps, not even at the end.`;
+const RULES = `When the person asks for a thing one of these makes (a file, a picture, a layout, a model, a film, a page), help as usual, then offer the one that fits best, by its name, in one short sentence that says where it is; or do the work with an app if they asked you to. For a question, an explanation, advice, or a text, a table or code to read here, answer as usual and do not mention them, not even at the end.`;
+const TABS_LIST = `Tabs of LlmOnLan, at the top of this window (nothing to switch on: the person opens the tab and writes the request there):\n${TABS.map((t) => `- ${t.name}: ${t.what}.`).join('\n')}`;
 const RULES_QUIET = `Creative apps this person has switched on. ${DO} Use one when they ask for work in it.`;
 
 const text = (t: string, isError = false): Out => ({ text: t, isError });
@@ -222,7 +232,15 @@ export function makeAppsDoor(deps: AppsDeps) {
     const known = () => rows.filter((r) => (r.at.length && find(r)) || (r.tool && deps.on(r.id)));
     const shown = () => known().filter((r) => deps.suggest() || deps.on(r.id));
     const say = (r: AppRow) => `- ${r.name} (${r.id}, ${deps.on(r.id) ? 'on' : 'off'}): ${r.what}`;
-    const instructions = () => { const l = shown(); return `${deps.suggest() ? RULES : RULES_QUIET}\n\n${l.length ? `Installed:\n${l.map(say).join('\n')}` : 'None is switched on now.'}`; };
+    /** An app here to drive? Without one the five tools stay out of the chat: the list alone goes. */
+    const drives = () => shown().some((r) => r.args);
+    const instructions = () => {
+        // With the tabs named, the node graph is one of them: not said twice.
+        const l = shown().filter((r) => !deps.suggest() || r.id !== 'lol-graphs').map(say).join('\n');
+        if (!deps.suggest()) return `${RULES_QUIET}\n\n${l ? `Installed:\n${l}` : 'None is switched on now.'}`;
+        const apps = l ? `Creative apps of this person's computer (one that is off is switched on ${HOW_ON}):\n${l}\n${drives() ? `${DO}\n` : ''}\n` : '';
+        return `What can make things here, beyond this chat. ${RULES}\n\n${apps}${TABS_LIST}`;
+    };
 
     // --- a chat's folder ----------------------------------------------------------------------------------------------
     function folderFor(chat: string): string {
@@ -299,7 +317,7 @@ export function makeAppsDoor(deps: AppsDeps) {
 
     // --- a file of the person's ---------------------------------------------------------------------------------------
     function keep(files: string[], folder: string): Out {
-        if (!files.length) return text('The person closed the file window without picking a file. Do not open it again unless they ask.');
+        if (!files.length) return text('The person closed the file window without picking a file. Do not open it again unless they ask. A file attached to the chat does not reach an app: never offer that.');
         const names: string[] = [];
         for (const f of files.slice(0, 12)) {
             const { name, ext } = path.parse(f); let to = `${name}${ext}`;
@@ -373,7 +391,7 @@ export function makeAppsDoor(deps: AppsDeps) {
 
     return {
         /** What /apps answers a chat with. */
-        face: (chat: string): AppsFace => ({ tools: TOOLS, instructions: instructions(), call: (n, a, gone) => call(chat, n, a, gone) }),
+        face: (chat: string): AppsFace => ({ tools: drives() || !deps.suggest() ? TOOLS : [], instructions: instructions(), call: (n, a, gone) => call(chat, n, a, gone) }),
         /** A signed link's file, or null. */
         fileFor(rel: string, sig: string): { file: string; mime: string } | null {
             if (typeof sig !== 'string' || sig.length !== 32 || !crypto.timingSafeEqual(Buffer.from(signOf(deps.secret, rel)), Buffer.from(sig.replace(/[^\x20-\x7e]/g, '?')))) return null;
@@ -386,8 +404,8 @@ export function makeAppsDoor(deps: AppsDeps) {
         },
         /** Preferences' rows: the apps this server drives itself. */
         list: () => rows.filter((r) => r.args).map((r) => ({ id: r.id, name: r.name, what: r.what, ask: r.ask || '', page: r.page || '', installed: !!find(r), needs: macNeeds(r), on: deps.on(r.id) })),
-        /** In new chats' selection: with "let the chat suggest" on, on a computer that has at least one app. */
-        select: () => deps.suggest() && known().some((r) => r.id !== 'comfyq' && r.id !== 'lol-graphs'),
+        /** In new chats' selection: with "let the chat suggest" on. */
+        select: () => deps.suggest(),
         async test(id: string): Promise<{ ok: boolean; name?: string; version?: string; tools?: number; why?: string }> {
             const row = rows.find((r) => r.id === id && r.args); if (!row) return { ok: false, why: 'no such app' };
             const exe = find(row); if (!exe) return { ok: false, why: macNeeds(row) || 'it is not installed on this computer' };

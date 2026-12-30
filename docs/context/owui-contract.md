@@ -100,8 +100,8 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
     `utils/headers.py`, `utils/tools.py`), so the door gives each chat its own folder and its own app process. A temporary
     chat sends an id of its own. No id: one shared folder a day.
   - **Selected in new chats** by the page (`app.js` `selectAppsDoor`): `ui.tools` gets `server:mcp:lol-apps`, and
-    `ui.lolAppsDoor` keeps what was last written, so it writes only when that value changes (*Let the chat suggest*, or
-    whether this computer has a creative app); a person who takes the tool out keeps it out. It is the write already there for Blender, one more name in it (the owner's yes, 2026-12-29).
+    `ui.lolAppsDoor` keeps what was last written, so it writes only when that value changes (*Let the chat suggest*:
+    on every computer since 2026-12-30, before that only where a creative app was); a person who takes the tool out keeps it out. It is the write already there for Blender, one more name in it (the owner's yes, 2026-12-29).
   - **What a plain chat already carries** (one real request captured on 0.14.3): 32 tools of OWUI's own, 43,000 characters of
     definitions with ours, about 11,000 tokens before the first word. The door adds 5 tools and 750 to 1,000 tokens, with 3 to 15 apps in its list.
   - A tool's picture reaches the model as a next user message; an `isError` answer as `{"error": …}`, its pictures dropped.

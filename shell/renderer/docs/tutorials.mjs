@@ -20,7 +20,7 @@ export const GROUPS = Object.freeze([
 
 /** The first page: what a person wants, and the tutorials that do it. */
 export const AIMS = Object.freeze([
-  { want: 'Ask a question, a document, the web', ids: ['ask', 'document', 'knowledge', 'web', 'voice'] },
+  { want: 'Ask a question, a document, the web', ids: ['ask', 'document', 'knowledge', 'web', 'voice', 'suggest'] },
   { want: 'Make a picture, or change one', ids: ['image', 'edit-image', 'generate', 'apps'] },
   { want: 'Make a video, a sound, a song', ids: ['comfyq', 'from-file', 'generate'] },
   { want: 'Make a film', ids: ['film', 'redo', 'film-list', 'film-files', 'film-save'] },
@@ -312,4 +312,12 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'It books the job and waits. A video or a sound plays in the answer; a 3D object is a link, to open in Blender.'],
     fail: [['No window', 'Say “open the file window”. If it still asks you to attach the file, the __ComfyQ__ switch is off in this chat.'], ['You closed the window', 'Nothing was sent. Ask again, and it comes back.'], ['It starts from a picture that ComfyQ made', 'Save that picture first, then pick it in the window.']],
     leaves: 'The file you pick goes straight to the ComfyQ machine that has the model, without its name. That machine keeps it with the result until its operator clears it.' },
+  { n: 49, id: 'suggest', group: 'owui', tab: 'owui', title: 'The chat says where to make it',
+    what: 'You don’t need to know which tab or which app makes what. Ask for the thing: the chat helps you, then says in one sentence where it can be made.',
+    steps: [['In a new chat, ask for something to be made.', { fr: 'Il me faut un teaser de 20 secondes pour la journée portes ouvertes de l’école.', en: 'I need a 20 second teaser for our school’s open day.' }],
+      'Read the end of the answer: it names a tab (LOL Motion, LOL Vibe, LOL Computer) or a creative app of this computer.',
+      'Open that tab, and write your request there. An app is switched on first: the gear ▸ **Creative apps**.',
+      'Ask a question, or for a text: it answers, and offers nothing.'],
+    fail: [['It never offers anything', 'Press **+** ▸ __Tools__: __Apps on this computer__ must be on in this chat.'], ['You don’t want it to', 'The gear ▸ **Creative apps** ▸ switch off **Let the chat suggest what this computer can do**.']],
+    leaves: 'The names of LlmOnLan’s tabs and of the creative apps installed here, and which are switched on, go to the farm’s model with your messages. Nothing else is added.' },
 ]));

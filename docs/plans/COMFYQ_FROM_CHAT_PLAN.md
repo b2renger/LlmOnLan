@@ -1,8 +1,8 @@
 # ComfyQ from the chat, for everything it can make
 
 **Status: approved by the owner, 2026-12-30 19:37** (*"yes I also want to generate audio and basically anything comfyQ can
-generate"*), with the sentence for [privacy.md](../context/privacy.md) in *What leaves the computer* below. Not built yet: it
-comes after client v0.2.34. Written 2026-12-30.
+generate"*), with the sentence for [privacy.md](../context/privacy.md) in *What leaves the computer* below. **Steps 1, 2, 3 and 5 are built (2026-12-30), for client v0.2.35.**
+Left: step 4, one real job of each kind, when the owner says so; and one question, at the end. Written 2026-12-30.
 
 ## What a person gets
 
@@ -25,8 +25,8 @@ In **LOL Chat** (Open WebUI), with the *ComfyQ* tool on:
   after which Open WebUI drops a call, a pick made late goes to the next call, Cancel is said to the model.
 - ComfyQ's rules for a file (its `docs/mcp.md`): sent to **the card's own machine**, `POST /upload`, 150 MB at most; pictures
   within the card's box (`fitInside` in the guide, 1920×1080 either way round for most); HEIC refused.
-- Open WebUI draws `<audio>ADDRESS</audio>` and `<video>ADDRESS</video>` written in an answer as players (read in 0.14.3's page,
-  2026-12-30; to be seen in a real answer at step 1). So nothing of Open WebUI is touched.
+- Open WebUI draws a player when the tag has its lines to itself (`<video>`, the address, `</video>`, each on its own line, an empty line
+  before and after); on one line it stays words (seen in 0.14.3, 2026-12-30). So nothing of Open WebUI is touched.
 
 ## Steps
 
@@ -43,9 +43,24 @@ In **LOL Chat** (Open WebUI), with the *ComfyQ* tool on:
 4. **One real job of each kind** on the owner's ComfyQ, when they say so: a sound, a video from a picture, a 3D model from a picture.
 5. **The Docs:** tutorials 8, 9 and 11 say it, with pictures retaken by their script.
 
+## As built (2026-12-30)
+
+- The tool is `comfyq_give_file`; ComfyQ's own words name its hidden `comfyq_upload`, so each answer says our name in its place.
+- The window is shared with the creative apps' (`fileWindow.ts`), and says the card, the file wanted and the machine it goes to.
+- **The client's own page makes a picture fit** (`pictureFit.ts`): PNG, JPEG, WebP and GIF; HEIC is refused with what to do. The model is told the
+  size, so it keeps the picture's shape without asking.
+- **One request is one job.** Qwen4 once corrected its own lyrics after the song was made and booked a second one: it is told to read its words again
+  *before*, and to ask before it books again.
+- A result made on one machine can't feed a card of another: the person saves it and picks it in the window.
+- Measured on sixteen requests, twice, then the four that went wrong six more times: [RESULTS](../spike/RESULTS.md) ▸ *ComfyQ from the chat*. Walked in
+  the real client with the real file window, on a stand-in ComfyQ: tutorial 48, *Your photo as a video, or in 3D*.
+
+**The question left:** may LlmOnLan carry a result from one ComfyQ machine to another (a picture made on one, a 3D card on the other)? Today the person saves it and
+picks it. Recommended: yes; it needs its own sentence in privacy.md. *If no answer:* it stays as it is.
+
 ## What leaves the computer
 
-The sentence the owner approved, to write in privacy.md **in the commit that builds step 2**:
+The sentence the owner approved, written in privacy.md with step 2:
 
 > When you ask Open WebUI's ComfyQ tool for a card that works from a file (3D from a picture, a video from a picture), a window
 > of LlmOnLan asks you to pick that file; the file you pick goes from this computer straight to the ComfyQ machine that has the
@@ -55,7 +70,7 @@ Nothing goes without a pick: Cancel sends nothing, and the model never chooses a
 
 ## Limits said to the person
 
-- A picture in a format this computer cannot make smaller (WebP, GIF, HEIC) and too large for the card: *"save it as PNG or JPEG"*.
+- A picture this computer cannot read (HEIC, camera raw): *"save it as PNG or JPEG"*.
 - A machine with a password is passed over, as today.
 - ComfyQ's queue is shared: a job from the chat has no priority, and the booking says how many are ahead.
 
