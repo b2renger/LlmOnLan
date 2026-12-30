@@ -3096,7 +3096,7 @@ export default (test) => {
   test('endGuest: the process of the runner frame of that name, and never the page\'s own', () => {
     const { endGuest } = require(path.join(BUILD, 'pageWindow.js'));
     const runner = 'file:///C:/app/renderer/chat/sandbox/runner.html';
-    const frame = (name, url, osProcessId) => ({ name, url, osProcessId, framesInSubtree: [] });
+    const frame = (name, url, osProcessId) => ({ detached: false, name, url, osProcessId, framesInSubtree: [] });
     const main = frame('', 'file:///C:/app/renderer/index.html', 10);
     main.framesInSubtree = [main, frame('lol-guest-1', runner, 21), frame('lol-guest-2', runner, 22), frame('lol-guest-3', '', 10),
       frame('lol-guest-4', 'http://127.0.0.1:5555/', 24), frame('lol-guest-5', runner, 10), frame('', runner, 26)];
@@ -3106,6 +3106,13 @@ export default (test) => {
     for (const name of ['lol-guest-9', '', 'lol-guest-3', 'lol-guest-4', 'lol-guest-5']) assert.equal(end(name), 0, name || 'no name');
     assert.deepEqual(killed, [22], 'not a frame that is not there, one still in the page\'s process, or one that is not the runner');
     assert.equal(endGuest(main, 'lol-guest-1', runner, () => { throw new Error('ESRCH'); }), 0, 'it ended by itself in between');
+    // A guest whose process has ended stays in the list, and Electron throws on all it is asked but `detached`.
+    const dead = { detached: true, get name() { throw new Error('Render frame was disposed before WebFrameMain could be accessed'); } };
+    main.framesInSubtree.splice(1, 0, dead);
+    assert.equal(end('lol-guest-2'), 22, 'past a dead frame, the one asked for');
+    assert.equal(end('lol-guest-9'), 0);
+    Object.defineProperty(main, 'framesInSubtree', { get() { throw new Error('gone'); } });
+    assert.equal(end('lol-guest-2'), 0, 'never an error: the page is waiting for the answer');
   });
 
   test('VIBE_PAGE_PLAN 2: the page window messages go where they belong, from whom they may come', () => {

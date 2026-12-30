@@ -9,6 +9,8 @@
 // Never run this against the owner's real userData: the driver always passes a fresh mkdtemp.
 
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+// Electron answers an error of the main process with a native dialog: over somebody's work, and no test can close it.
+process.on('uncaughtException', (e) => { console.error(`main process error: ${(e && e.stack) || e}`); });
 // The Computer's microphone and camera (2026-09-28): Chromium's own fake devices — a tone for the microphone, a
 // test pattern for the camera — and no permission prompt, so ● Record and Take a picture run for real (k23).
 app.commandLine.appendSwitch('use-fake-device-for-media-stream');

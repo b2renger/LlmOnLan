@@ -133,4 +133,35 @@ return 1;`);
             for (const n of [7, 8, 9]) h.eq(await run(`return ${n};`), 'done', `the box after it runs (${n})`);
         },
     },
+    {
+        // Found 2026-12-31: every closed page of the app runs in one process. A ▶ Live sketch that looped had it ended, and
+        // when the other page's own watchdog then asked for the same, main failed on the page that was gone and never
+        // answered: the whole window stood still, under an error dialog.
+        name: 'k12-sandbox-a-loop-in-live-leaves-the-other-closed-page-in-order',
+        needsMock: true,
+        allowConsoleErrors: FARM_ERRORS,
+        timeoutMs: 100000,
+        async run(/** @type {any} */ h) {
+            await open(h);
+            const code = await h.computer.place('code', 80, 80);
+            const run = async (/** @type {string} */ source) => {
+                await h.computer.set(code, { code: source });
+                await h.computer.runFrom(code);
+                return (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === code).state;
+            };
+            const pre = await h.computer.place('preview', 420, 80);
+            const live = `#lolcomputer .graph-part[data-id="${pre}"] .graph-preview-live`;
+            await h.computer.set(pre, { mode: 'p5', source: 'let n = 0; function setup() { createCanvas(40, 40); } function draw() { if (++n > 30) while (true) {} }' });
+            for (let i = 1; i <= 3; i++) {
+                h.eq(await run(`return ${i};`), 'done', `the closed page of the boxes is up (${i})`);
+                await h.waitFor((s) => !!document.querySelector(`${s}:not([disabled])`), { timeout: 15000, args: [live] });
+                await h.click(live);
+                await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow() ? true : null), { timeout: 10000 });
+                await h.waitFor(() => (window.LolComputer.app.host.session.sandboxNow().liveNow() ? null : true), { timeout: 15000 });
+                await new Promise((r) => setTimeout(r, 2500));         // the other page's own watchdog has had its time
+                h.eq(await run(`return ${i} * 10;`), 'done', `and a box still runs after the loop (${i})`);
+                h.eq((await sandbox(h)).blocked, false, 'the loop was the sketch\'s, so it does not pause the boxes\' own page');
+            }
+        },
+    },
 ];
