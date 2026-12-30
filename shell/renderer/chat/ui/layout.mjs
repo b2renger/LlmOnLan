@@ -1,5 +1,5 @@
 // @ts-check
-// The skeleton DOM of LOL Chat (plan §3.5) — built synchronously before any module import — plus
+// The skeleton DOM of LOL Vibe (plan §3.5) — built synchronously before any module import — plus
 // the document drop guard and the inline icon helper.
 //
 // Contract (plan §3.2 / §3.5, frozen at P0 kickoff):
@@ -51,7 +51,7 @@ function h(tag, o = {}, children = []) {
  * @returns {import('../core/types.mjs').Els}
  */
 export function buildLayout(root) {
-  // LOL Chat has no shortcut list, so the buttons that have a key name it (ui/shortcuts.mjs).
+  // LOL Vibe has no shortcut list, so the buttons that have a key name it (ui/shortcuts.mjs).
   const mac = typeof navigator !== 'undefined' && /Mac/i.test(String(navigator.platform || ''));
   const newBtn = h('button', {
     cls: 'btn-accent chat-new', id: 'chat-new',

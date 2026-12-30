@@ -1,4 +1,4 @@
-// The client's own data — LOL Chat's history and the Computer's graphs and media — lives in the
+// The client's own data — LOL Vibe's history and the Computer's graphs and media — lives in the
 // user's DATA_DIR (owner rule 2026-09-27: "all data in data dir including lol chat projects and
 // computer projects").
 //
@@ -183,7 +183,7 @@ function removeIfEmpty(dir: string): boolean {
 /**
  * A cheap fingerprint of the legacy IndexedDB under userData (file count, bytes, newest mtime), or
  * null when there is none. Recorded at the import and compared at every boot: a change means an
- * older build that keeps LOL Chat in the default session (a pre-2026-09-27 dev build sharing this
+ * older build that keeps LOL Vibe in the default session (a pre-2026-09-27 dev build sharing this
  * userData) wrote history there AFTER it was copied — history the data folder does not have, which
  * must not go unnoticed. Measured on Electron 42: a run of this app never opens the default
  * session's IndexedDB, so the fingerprint has no false alarms. Local Storage is left out on purpose:
@@ -349,14 +349,14 @@ export function prepareClientData(input: {
     const notMerged = (why: string) => notices.push({
         level: 'warn',
         text: `${why} It was not merged: it is still in ${path.join(input.userDataDir, 'IndexedDB')}. `
-            + 'To bring those chats over, export them from the version that wrote them (LOL Chat › Settings) and use Import chats… here.',
+            + 'To bring those chats over, export them from the version that wrote them (LOL Vibe › Settings; LOL Chat before October 2026) and use Import chats… here.',
     });
     if (dir !== null && input.settings.legacyClientDataImported) {
-        // An older build that keeps LOL Chat in the default session wrote there after the import.
+        // An older build that keeps LOL Vibe in the default session wrote there after the import.
         if (legacyNow !== (input.settings.legacyClientDataStamp ?? null)) {
             input.save({ legacyClientDataStamp: legacyNow });
             log.push(`legacy IndexedDB changed since the import (${input.settings.legacyClientDataStamp ?? 'none'} -> ${legacyNow ?? 'none'})`);
-            if (legacyNow) notMerged('An older build of LlmOnLan saved LOL Chat history in its old place after your history moved into the data folder.');
+            if (legacyNow) notMerged('An older build of LlmOnLan saved LOL Vibe history in its old place after your history moved into the data folder.');
         }
     } else if (dir !== null) {
         const r = migrateLegacy(input.userDataDir, dir);

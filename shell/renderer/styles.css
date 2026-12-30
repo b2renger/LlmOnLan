@@ -351,10 +351,10 @@ webview.hidden { display: none !important; }
 
 .hidden { display: none !important; }
 
-/* ---- LOL Chat topbar toggle ------------------------------------------------ */
-/* The LOL Chat surface itself is styled by renderer/chat/chat.css (the @import list
+/* ---- LOL Vibe topbar toggle ------------------------------------------------ */
+/* The LOL Vibe surface itself is styled by renderer/chat/chat.css (the @import list
    of renderer/chat/css/*.css), loaded after this file. Only the topbar button that
-   switches between Open WebUI and LOL Chat lives here, because it is shell chrome.
+   switches between Open WebUI and LOL Vibe lives here, because it is shell chrome.
    ComfyQ tokens only — no colour literals; nothing is ever injected into the Open
    WebUI webview. */
 /* The surface segmented control (K1, COMPUTER_PLAN §2.1): three ghost buttons on --surface-2, the
@@ -380,7 +380,9 @@ webview.hidden { display: none !important; }
    during OWUI's ~10 s boot its "Starting Open WebUI…" overlay would sit on top of whichever other
    surface is showing, and the next renderSidecar() would un-hide the webview over it. One
    declaration fixes it for both non-OWUI surfaces without editing renderSidecar. */
-body:is([data-view="chat"], [data-view="motion"], [data-view="computer"]) :is(#overlay, #owui) { display: none !important; }
+body:is([data-view="chat"], [data-view="motion"], [data-view="computer"], [data-view="docs"]) :is(#overlay, #owui) { display: none !important; }
+#loldocs { position: absolute; inset: 0; }
+#loldocs.hidden { display: none; }
 
 /* Preferences ▸ Home Assistant: an address or a token takes the row. */
 .in-wide {

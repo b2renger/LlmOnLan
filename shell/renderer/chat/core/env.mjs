@@ -1,5 +1,5 @@
 // @ts-check
-// LOL Chat environment: test flags, the (offsettable) clock and the (seedable) RNG.
+// LOL Vibe environment: test flags, the (offsettable) clock and the (seedable) RNG.
 //
 // NOT a pure module: it reads `window.__lolChatTestFlags` once at import time. Pure modules must
 // never import this file; they take `now`/`rng` as injected parameters instead.

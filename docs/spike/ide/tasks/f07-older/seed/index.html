@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Le vélo de Lina</title>
+<body style="margin:0">
+<script type="module">
+import { film, prog, mix, rand, style, circle, box, poly } from '/lol-motion.mjs';     // this line, whole
+const k = style('papier', { palette: 'mer' });
+const lina = { hair: 'long', top: 'a', legs: 'b', skin: 'skin2' };         // the same person in every shot
+
+await film({ title: 'Le vélo de Lina', style: k, width: 1920, height: 1080, shots: [
+  { name: 'Le départ', seconds: 4, draw(g, t) {
+    const cam = { x: mix(700, 1300, prog(t, 0, 4, 'inOut')), zoom: 1.1 };       // the camera travels
+    k.set(g, 'ville', { cam });                                               // 1. the place
+    k.camera(g, cam, 1, () => {                                               // 2. who is in it, seen by the same camera
+      k.put(g, 'bike', { x: 1500, size: 300 });
+      k.put(g, lina, { x: mix(500, 1250, prog(t, 0, 3, 'linear')), size: 560, pose: t < 3 ? 'walk' : 'point' });
+    });
+    k.front(g, 'ville', { cam });                                             // 3. what passes in front
+    k.title(g, 'Lundi matin.', { x: 110, y: 80, size: 130, show: prog(t, 0.4, 1.2), gone: prog(t, 2.8, 3.4) });   // 4. the words
+  } },
+] });
+</script>
+</body>
+</html>

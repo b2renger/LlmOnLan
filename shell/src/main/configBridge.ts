@@ -443,7 +443,7 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
         // endpoint. The farm's llama-server runs ONE inference slot
         // (llamacpp.parallel=1), so any background call still in flight makes the
         // user's next completion QUEUE behind it — felt as a long time-to-first-token
-        // that LOL Chat (which sends only the completion) never showed. In the pinned
+        // that LOL Vibe (which sends only the completion) never showed. In the pinned
         // OWUI (0.10.2 and 0.11.4 alike), follow-up-question generation and tag
         // generation are default-ON and fire after EVERY response — exactly when the
         // user is typing their next message. Off. Autocomplete is default-OFF in both;

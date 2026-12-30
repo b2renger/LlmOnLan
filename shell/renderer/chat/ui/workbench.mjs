@@ -1,5 +1,5 @@
 // @ts-check
-// The workbench: the third column of LOL Chat and the host of SLOTS.WORKBENCH_PANELS
+// The workbench: the third column of LOL Vibe and the host of SLOTS.WORKBENCH_PANELS
 // (S0-U1, studio plan §3.5.1–§3.5.3, DOM contract frozen in LOLCHAT_PLAN.md §2.6 BD-8). A FEATURE:
 // install(app) publishes `app.work` and nothing else on the page changes until a panel registers.
 //

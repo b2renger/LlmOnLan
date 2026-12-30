@@ -1327,7 +1327,7 @@ function publishFarm() {
 (() => {
   // 'motion' (LOL Motion) is LOL Vibe's section laid out otherwise: css/film.css does it from body[data-view], and
   // chat/ui/film-panel.mjs hears lol:view.
-  const VIEWS = ['owui', 'motion', 'chat', 'computer'];
+  const VIEWS = ['owui', 'motion', 'chat', 'computer', 'docs'];
   const chat = $('lolchat');
   const computer = $('lolcomputer');
   // KEEP this guard: everything below, setInterval(publishFarm) included, dies with this IIFE if
@@ -1341,6 +1341,8 @@ function publishFarm() {
     view = next;
     chat.classList.toggle('hidden', view !== 'chat' && view !== 'motion');
     computer.classList.toggle('hidden', view !== 'computer');
+    $('loldocs').classList.toggle('hidden', view !== 'docs');
+    if (view === 'docs') paintDocs();
     if (els.webview) els.webview.classList.toggle('hidden', view !== 'owui');
     // styles.css keeps #overlay/#owui out of the way on the other two surfaces, so renderSidecar()
     // never has to know a view exists (COMPUTER_PLAN §2.2a).
@@ -1348,11 +1350,26 @@ function publishFarm() {
     for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
     document.dispatchEvent(new CustomEvent('lol:view', { detail: { view, was } }));
     try { localStorage.setItem('lol:view', view); } catch (e) { /* private mode */ }
-    // The usage report (chat/core/usage.mjs): a fixed name per surface; LOL Motion counts as LOL Vibe, whose section it is. Not yet there at the first show of a launch.
-    try { if (window.lolUsage) window.lolUsage.record({ owui: 'open.owui', motion: 'open.vibe', chat: 'open.vibe', computer: 'open.computer' }[view]); } catch (e) { /* never in the way */ }
+    // The usage report (chat/core/usage.mjs): a fixed name per surface; LOL Motion counts as LOL Vibe, whose section it is; the Docs are not counted. Not yet there at the first show of a launch.
+    try { if (window.lolUsage && view !== 'docs') window.lolUsage.record({ owui: 'open.owui', motion: 'open.vibe', chat: 'open.vibe', computer: 'open.computer' }[view]); } catch (e) { /* never in the way */ }
     publishFarm();
   }
-  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => show(b.dataset.view));
+  for (const b of document.querySelectorAll('.viewseg-btn')) b.addEventListener('click', () => show(b.dataset.view));
+  // The Docs (docs/docs.mjs), loaded at the first visit. In their own window, the tab says so and offers to bring them back.
+  let docs = null; let docsAway = false;
+  async function paintDocs() {
+    const host = $('loldocs');
+    const { mountDocs } = await import('./docs/docs.mjs');
+    if (docsAway) {
+      docs = null; host.innerHTML = '<div class="docs docs-away"><p>The Docs are in their own window.</p><button type="button" class="docs-btn">Show that window</button></div>';
+      host.querySelector('button').addEventListener('click', () => window.lol.docsWindow({ do: 'open' }));
+    } else if (docs) docs.refresh(); else docs = mountDocs(host, { where: 'tab', go: show, detach: () => window.lol.docsWindow({ do: 'open' }) });
+  }
+  window.lol.onDocsWindow((ev) => {
+    if (ev.type === 'go') { if (ev.view === 'docs') docsAway = false; show(ev.view); return; }
+    docsAway = ev.type === 'open';
+    if (view === 'docs') paintDocs();
+  });
   if (NO_OWUI) { const o = $('view-owui'); if (o) o.classList.add('hidden'); }
   let saved = null;
   try { saved = localStorage.getItem('lol:view'); } catch (e) { /* private mode */ }

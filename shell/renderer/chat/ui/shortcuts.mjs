@@ -4,7 +4,7 @@
 // binding without touching this file (plan §2.6 AD).
 //
 // When it is allowed to act (plan §4 P2-U3):
-//   - `app.state.visible` — the chat surface is on screen. LOL Chat lives inside a shell that also
+//   - `app.state.visible` — the chat surface is on screen. LOL Vibe lives inside a shell that also
 //     shows Open WebUI; a hidden #lolchat must never eat the other surface's keys.
 //   - the focus is inside #lolchat, or on <body> (nothing focused yet, straight after a load).
 // An <input>/<textarea> elsewhere in the page therefore never loses a keystroke to us.

@@ -1,5 +1,5 @@
 // @ts-check
-// LOL Chat entry point (integrator-owned; units NEVER edit this file). Plan §3.1.
+// LOL Vibe entry point (integrator-owned; units NEVER edit this file). Plan §3.1.
 //
 // Loaded as <script type="module" src="chat/main.mjs"> AFTER the classic app.js (P1 landing; in P0
 // only the chat harness page loads it). Statically imports only core/* and ui/layout.mjs; every
@@ -20,7 +20,7 @@
 //   - Failed module → LolChat.failed[key] = {key, path, role, error, faked}.
 //       component + flags.allowFakes → core/fakes.mjs[fake] is used (faked:true; a row with
 //                                     fake:null, e.g. migrate, simply stays absent — faked:false);
-//       component in production     → the loader banner "Part of LOL Chat failed to load ({key})"
+//       component in production     → the loader banner "Part of LOL Vibe failed to load ({key})"
 //                                     in els.banner (.chat-banner-loader), composer disabled — but
 //                                     ONLY for keys the COMPONENTS table builds from; `migrate`
 //                                     (fake:null, no COMPONENTS row) is survivable and stays quiet;

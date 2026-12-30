@@ -59,11 +59,14 @@ export function install(app) {
   });
 
   // The view changed (app.js): LOL Motion opens on its last film, LOL Vibe on its last chat.
+  let ours = inMotion();      // whose chat is open: LOL Motion's, or LOL Vibe's. The other tabs change nothing to it
   document.addEventListener('lol:view', (e) => {
     const { view, was } = /** @type {any} */ (e).detail || {};
     if (view === was || !app.repo || !app.controller) return;
+    const back = view === 'chat' && ours;
+    if (view === 'motion' || view === 'chat') ours = view === 'motion';
     if (view === 'motion') void enter(app);
-    else if (view === 'chat' && was === 'motion') void app.repo.kvGet(KV_KEYS.lastThreadId, null).then((/** @type {any} */ id) => { if (!inMotion()) return app.controller.selectThread(id || null); });
+    else if (back) void app.repo.kvGet(KV_KEYS.lastThreadId, null).then((/** @type {any} */ id) => { if (!inMotion()) return app.controller.selectThread(id || null); });
   });
   if (inMotion()) queueMicrotask(() => void enter(app));       // the app opened on LOL Motion: app.js spoke before this file was there
   // In LOL Motion there is always a film on the left, or the start of one.

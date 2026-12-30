@@ -4,7 +4,7 @@
 // sidecar (pointed at the farm via config-bridge), and loads it in a <webview>.
 // Discovery (M3) and full Preferences (M4) layer onto this skeleton.
 
-import { app, BrowserWindow, ipcMain, shell, nativeTheme, dialog, session, powerMonitor, Session, safeStorage, WebContents } from 'electron';
+import { app, BrowserWindow, ipcMain, screen, shell, nativeTheme, dialog, session, powerMonitor, Session, safeStorage, WebContents } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -37,6 +37,7 @@ import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
+import { installDocsWindow } from './docsWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
     checkOwuiUpdate, downloadOwuiUpdate, repairWanted, updateStaged, SidecarProgress, releaseAssetUrl, installFrom,
@@ -188,7 +189,7 @@ function resolveDataDir(): string {
 }
 
 // --- the client's own data, in DATA_DIR ---------------------------------------
-// Owner rule 2026-09-27: ALL data lives in the data folder — LOL Chat's history and the
+// Owner rule 2026-09-27: ALL data lives in the data folder — LOL Vibe's history and the
 // Computer's graphs and media too, not only OWUI's. Those are the main window's Chromium
 // storage (IndexedDB `lol-chat` + localStorage), so the window runs on a session rooted in
 // <DATA_DIR>/lol-client instead of the default session under userData (clientData.ts).
@@ -571,23 +572,31 @@ const runnerUrl = (): string => pathToFileURL(path.join(app.getAppPath(), 'rende
 
 /** The page's own window (VIBE_PAGE_PLAN step 2), routed by pageWindow.ts. */
 let pageWindows: ReturnType<typeof installPageWindow> | null = null;
+/** The Docs tab in a window of its own, routed by docsWindow.ts. */
+let docsWindows: ReturnType<typeof installDocsWindow> | null = null;
 
 /**
  * A page from LOL Vibe in a window of its own: built as the main window is (the same preload in every frame, so the
  * sandbox's frames lose WebRTC and only our page gets the door; the same session, so the same permission rules; WebRTC
  * off; no menu), with the same frame rule (only its page, and the runner below it) and links to the system browser.
  */
-function buildPageWindow(): BrowserWindow {
+const buildPageWindow = (): BrowserWindow => buildOwnWindow('page-window.html', { width: 1100, height: 760, minWidth: 480, title: 'Page — LlmOnLan' });
+/** The Docs: narrow and in front, at the right of the screen, so that a tutorial is read beside the app. */
+function buildDocsWindow(): BrowserWindow {
+    const at = win && !win.isDestroyed() ? screen.getDisplayMatching(win.getBounds()).workArea : screen.getPrimaryDisplay().workArea;
+    const width = Math.min(480, at.width);
+    const height = Math.min(820, at.height - 40);
+    return buildOwnWindow('docs/window.html', { width, height, minWidth: 340, title: 'Docs — LlmOnLan', x: at.x + at.width - width - 16, y: at.y + 20, alwaysOnTop: true });
+}
+
+function buildOwnWindow(file: string, options: Electron.BrowserWindowConstructorOptions): BrowserWindow {
     const clientSes = mainWindowSession();
-    const pageFile = path.join(app.getAppPath(), 'renderer', 'page-window.html');
+    const pageFile = path.join(app.getAppPath(), 'renderer', ...file.split('/'));
     const pageUrl = pathToFileURL(pageFile).href;
     const w = new BrowserWindow({
-        width: 1100,
-        height: 760,
-        minWidth: 480,
+        ...options,
         minHeight: 360,
         backgroundColor: '#09090b',
-        title: 'Page — LlmOnLan',
         icon: path.join(app.getAppPath(), 'assets', 'icon.png'),
         show: true,
         webPreferences: {
@@ -640,7 +649,7 @@ function createWindow(): void {
             // Runs the preload in every frame of this window, before that frame's scripts: it gives the `lol` door to the
             // main frame alone, and takes WebRTC out of the others (src/preload/index.ts). NOT Node in a frame.
             nodeIntegrationInSubFrames: true,
-            // LOL Chat + the Computer keep their data in this session: <DATA_DIR>/lol-client.
+            // LOL Vibe + the Computer keep their data in this session: <DATA_DIR>/lol-client.
             ...(clientSes ? { session: clientSes } : {}),
         },
     });
@@ -676,7 +685,7 @@ function createWindow(): void {
         if (!frameAllowed(String(e.url || ''), e.isMainFrame, INDEX_URL, runnerUrl(), serves)) e.preventDefault();
     });
     // The page's own window (VIBE_PAGE_PLAN) belongs to this one: it goes when this one goes.
-    win.on('closed', () => pageWindows?.close());
+    win.on('closed', () => { pageWindows?.close(); docsWindows?.close(); });
     // ---- /LOL Studio ----
 
     // ---- LOL Studio (S0) ---- (the Computer's debug log: what the renderer cannot write itself)
@@ -794,6 +803,7 @@ function configureWebviewPermissions(): void {
 function registerIpc(): void {
     // VIBE_PAGE_PLAN step 2: LOL Vibe's page in a window of its own (its messages checked and routed in pageWindow.ts).
     pageWindows = installPageWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildPageWindow });
+    docsWindows = installDocsWindow({ ipc: ipcMain, mainWindow: () => win, createWindow: buildDocsWindow });
     ipcMain.handle('get-sidecar-state', () => sidecar.getState());
     ipcMain.handle('get-settings', () => loadSettings());
     // D-C7: a click on LOL Vibe's notification brings the window that raised it forward; from the page, window.focus()
@@ -1239,7 +1249,7 @@ function registerIpc(): void {
             dataDir: resolveDataDir(),
             dataDirDefault: defaultDataDir(),
             dataDirIsDefault: !s.dataDir,
-            // Where LOL Chat + the Computer actually live this session. It differs from
+            // Where LOL Vibe + the Computer actually live this session. It differs from
             // <dataDir>/lol-client only when the data folder could not be used at boot.
             clientDataDir: clientDir,
             clientDataInDataDir: !!clientDir && path.resolve(clientDir) === path.resolve(clientDataDir(resolveDataDir())),
@@ -1279,7 +1289,7 @@ function registerIpc(): void {
     });
 
     // Apply a data-folder change. mode: 'move' (copy old→new) | 'fresh' (start empty).
-    // Either way the app RESTARTS to finish: the client session (<DATA_DIR>/lol-client, LOL Chat
+    // Either way the app RESTARTS to finish: the client session (<DATA_DIR>/lol-client, LOL Vibe
     // + the Computer) is held open by Chromium while the app runs, so 'move' copies OWUI's data
     // now, leaves lol-client where it is, and saves `pendingClientMove` — the next boot moves it
     // before the window opens (prepareClientDataAtBoot). 'fresh' just switches: the old data stays
@@ -1633,7 +1643,7 @@ app.whenReady().then(async () => {
     if (blenderOn) { await mcpo.reservePort(); void mcpo.setEnabled(true); }
     setBlenderTools(mcpo.plannedConnection());
     setAppTools();   // Twinmotion's and Unreal's addresses in the env before Open WebUI first starts
-    // LOL Chat talks straight to the farm's OpenAI endpoint, so there is no local
+    // LOL Vibe talks straight to the farm's OpenAI endpoint, so there is no local
     // process to supervise — discovery alone is enough to be usable.
     if (OWUI_ENABLED) {
         sidecar.start({

@@ -14,6 +14,7 @@
   <title>LlmOnLan</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="docs/docs.css" />
   <link rel="stylesheet" href="chat/chat.css" />
   <link rel="stylesheet" href="chat/computer/computer.css" />
 </head>
@@ -44,6 +45,7 @@
         <button class="viewseg-btn" id="view-motion" data-view="motion" aria-pressed="false" title="Make a film, shot by shot, with the coding agent.">LOL Motion</button>
         <button class="viewseg-btn" id="view-chat" data-view="chat" aria-pressed="false" title="Build a web page, a scene or a program with the coding agent.">LOL Vibe</button>
         <button class="viewseg-btn" id="view-computer" data-view="computer" aria-pressed="false" title="Wire boxes into a program that runs on its own.">LOL Computer</button>
+        <button class="viewseg-btn" id="view-docs" data-view="docs" aria-pressed="false" title="A tutorial for each feature, with pictures.">Docs</button>
       </div>
       <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -329,6 +331,9 @@
     <section id="lolcomputer" class="chat-layer hidden">
       <p class="chat-fallback">The Computer failed to load — see the developer console.</p>
     </section>
+
+    <!-- The Docs: docs/docs.mjs draws them at the first visit; they have a window of their own too (docs/window.html). -->
+    <section id="loldocs" class="hidden"></section>
   </div>
 
   <div class="toast" id="toast"></div>

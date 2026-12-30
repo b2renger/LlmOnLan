@@ -1,6 +1,6 @@
-/* LOL Chat base (P0 kickoff, integrator-owned): the #lolchat layout grid, buttons, utilities.
+/* LOL Vibe base (P0 kickoff, integrator-owned): the #lolchat layout grid, buttons, utilities.
    ComfyQ tokens only; tints via color-mix(). Scoped under #lolchat so nothing leaks into the shell
-   chrome. Loaded after styles.css, so these rules win over the legacy LOL Chat block until the P1
+   chrome. Loaded after styles.css, so these rules win over the legacy LOL Vibe block until the P1
    landing removes it.
 
    THE `.chat-layer` ESCAPE HATCH. The layout rules below are #lolchat-only on purpose, but the

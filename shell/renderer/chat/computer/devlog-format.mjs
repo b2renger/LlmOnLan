@@ -231,7 +231,7 @@ function contentOf(content) {
 /**
  * One outgoing request, summarised: method, URL, size, and — for a chat request — the model and
  * each message's role and (clipped) text. NEVER a header except the file name the OCR PUT carries.
- * With `o.deep === false` (a request the Computer did not make: LOL Chat's) nothing is parsed and
+ * With `o.deep === false` (a request the Computer did not make: LOL Vibe's) nothing is parsed and
  * no message text is kept — method, URL and size only.
  * @param {any} input a URL string, a URL or a Request
  * @param {any} [init]

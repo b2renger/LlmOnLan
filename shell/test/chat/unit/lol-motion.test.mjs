@@ -58,13 +58,20 @@ export default async (/** @type {any} */ test) => {
 
   const skill = () => fs.readFileSync(path.join(ASSETS, 'skills', 'motion', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
 
-  test('motion, the skill: its page compiles on what the library exports, and names the page\'s own buttons', () => {
+  test('motion, the skill: its files are a film the page plays, on what the library exports, and it names the page\'s own buttons', async () => {
+    const { indexHtml, readFilm } = await import('../../../renderer/chat/projects/film.mjs');
     const md = skill();
+    assert.equal((md.match(/```html\n([\s\S]*?)```/) || [])[1], indexHtml('fr'), 'the one page of every film, LOL Motion\'s own');
+    const list = /** @type {any} */ (readFilm((md.match(/```json\n([\s\S]*?)```/) || [])[1])); assert.ok(list.ok && list.film.shots.length === 1 && list.film.shots[0].ask, list.why);
     const names = (md.match(/import \{ ([^}]+) \} from '\/lol-motion\.mjs'/) || [])[1].split(', ');
     for (const n of [...names, 'picture', 'clip', 'drawing']) assert.equal(typeof (/** @type {any} */ (M)[n]), 'function', `${n} is not in the library`);
-    for (const n of ['film', 'prog', 'mix', 'rand', 'style', 'circle', 'box', 'poly', 'picture', 'clip', 'drawing', 'k.set', 'k.front', 'k.put', 'k.camera', 'k.title', 'k.text', 'k.bars', 'k.photo', 'k.shape', 'k.line']) assert.ok(md.includes(`${n}(`), `the skill never shows ${n}`);
-    const page = (md.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1];
-    new vm.Script(`(async () => {${page.replace(/^import .*$/m, '')}})`);
+    for (const n of ['prog', 'mix', 'rand', 'circle', 'box', 'poly', 'picture', 'clip', 'drawing', 'k.set', 'k.front', 'k.put', 'k.camera', 'k.title', 'k.text', 'k.bars', 'k.photo', 'k.shape', 'k.line']) assert.ok(md.includes(`${n}(`), `the skill never shows ${n}`);
+    // The shot it teaches, run: the list's id is its folder, and it draws with nothing but what it imports and is given.
+    assert.ok(md.includes(`shots/${list.film.shots[0].id}/shot.mjs`));
+    const code = (md.match(/```js\n(import \{ prog[\s\S]*?)```/) || [])[1].replace(/^import .*$/gm, '').replace('export default', 'made =');
+    /** @type {string[]} */ const drew = []; const k = new Proxy({}, { get: (_t, n) => (/** @type {any[]} */ ...a) => { drew.push(String(n)); if (n === 'camera') a[3](); return { bottom: 0 }; } });
+    const box = vm.createContext({ ...Object.fromEntries(names.map((n) => [n, /** @type {any} */ (M)[n]])), lina: {}, made: null }); vm.runInContext(code, box);
+    box.made(k).draw({}, 1, { seconds: 4, width: 1920, height: 1080 }); assert.deepEqual(drew, ['set', 'camera', 'put', 'put', 'front', 'title']);
     new vm.Script(`(() => {${(md.match(/```js\n(const kite[\s\S]*?)```/) || [])[1]}})`);
     const lib = fs.readFileSync(path.join(ASSETS, 'agent-page', 'lol-motion.mjs'), 'utf8');
     for (const w of ['Planche', 'Contact sheet', 'Fabriquer le film', 'Enregistrer']) assert.ok(md.includes(w) && lib.includes(w), w);

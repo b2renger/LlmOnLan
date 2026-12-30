@@ -1,5 +1,5 @@
 // @ts-check
-// Shared types for LOL Chat. JSDoc only — nothing compiles this; it DOCUMENTS the contract
+// Shared types for LOL Vibe. JSDoc only — nothing compiles this; it DOCUMENTS the contract
 // (plan §3.3 / §3.4, frozen at P0 kickoff; later changes are contract changes noted in DEVLOG).
 // PURE: its only runtime exports are TYPES_VERSION and API_KEYS (frozen key lists).
 

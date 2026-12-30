@@ -411,7 +411,7 @@ export function installDevlog(o = {}) {
       let quiet = false;
       try {
         // Message text is kept only for the Computer's OWN requests: a run executing while the
-        // Computer is on screen. LOL Chat's requests are method, URL and size — never parsed.
+        // Computer is on screen. LOL Vibe's requests are method, URL and size — never parsed.
         info = summarizeRequest(input, init, { deep: runnerActive && shown() });
         if (info.method === 'GET') {
           const lastAt = quietSeen.get(info.url) || 0;

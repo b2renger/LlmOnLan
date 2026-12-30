@@ -157,7 +157,7 @@ export interface ShellSettings {
     // so a later "Start fresh" folder is never filled with that old copy.
     legacyClientDataImported: boolean;
     // A fingerprint of that old copy when it was imported (clientData.legacyStamp; null = none).
-    // A later change means an older build wrote LOL Chat history there that the data folder lacks.
+    // A later change means an older build wrote LOL Vibe history there that the data folder lacks.
     legacyClientDataStamp: string | null;
     // The Computer's MCP server's bearer (src/main/mcp.ts), made once per install; Open WebUI gets it in
     // TOOL_SERVER_CONNECTIONS. null until the first launch that serves it.

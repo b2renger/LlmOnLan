@@ -22,7 +22,7 @@
 // content lands or the block closes, and an unclosed block is given BACK to the content in end().
 // Nothing the model produced is ever deleted.
 //
-// tool_calls are deliberately NOT accumulated (plan §6 opt): nothing in LOL Chat can execute them,
+// tool_calls are deliberately NOT accumulated (plan §6 opt): nothing in LOL Vibe can execute them,
 // so the only fact worth keeping is that the model tried — `sawToolCalls`, which the controller
 // turns into a note.
 //

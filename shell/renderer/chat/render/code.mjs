@@ -11,7 +11,7 @@
  *   code-chrome (order 100)  every fence: a header bar with the language, Copy and Wrap.
  *   code-svg    (order 200)  a FINISHED svg fence (or an xml one whose code starts with "<svg"):
  *                            Preview / Code tabs. The image is built by render/dom.mjs `svgImg`,
- *                            the single place in LOL Chat that may create an <img>, from a data:
+ *                            the single place in LOL Vibe that may create an <img>, from a data:
  *                            URL it encodes itself - the picture never touches the network.
  *   code-page   (order 210)  a FINISHED web page (html, htm, or an untagged block that starts like one): Preview
  *                            runs it, with the answer's CSS and JavaScript blocks, in the sandbox's live guest

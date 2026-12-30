@@ -1,5 +1,5 @@
 // @ts-check
-// The LOL Chat store (plan §3.4 Repo API + §3.7). One object over two backends:
+// The LOL Vibe store (plan §3.4 Repo API + §3.7). One object over two backends:
 //
 //   openRepoSync(opts) returns AT ONCE — the chat never waits on IndexedDB. Until the database is
 //   open the repo is a memory store plus a replay JOURNAL:

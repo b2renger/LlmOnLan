@@ -1,4 +1,4 @@
-/* LOL Chat stylesheet entry (integrator-owned). One @import per unit area; units own css/<area>.css.
+/* LOL Vibe stylesheet entry (integrator-owned). One @import per unit area; units own css/<area>.css.
    ComfyQ tokens only — no colour literals (lint rule 3). */
 @import url('css/base.css');
 /* P1. Each file is a kickoff stub until its unit lands; the @import must exist from the start,

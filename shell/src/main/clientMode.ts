@@ -1,10 +1,10 @@
 // Which client surface this build ships.
 //
 // ---------------------------------------------------------------------------
-// v0.1.29 shipped WITHOUT Open WebUI as a product experiment (LOL Chat only).
+// v0.1.29 shipped WITHOUT Open WebUI as a product experiment (LOL Vibe only).
 // The verdict (owner, 2026-08-25): the OWUI features are wanted back — RAG /
 // knowledge bases, document upload + farm OCR, web search, voice, chat history,
-// folders, prompts — so OWUI is the primary surface again. LOL Chat (renderer/chat/,
+// folders, prompts — so OWUI is the primary surface again. LOL Vibe (renderer/chat/,
 // entry chat/main.mjs) and the Computer are the other two surfaces of the topbar's
 // three-way switch.
 //

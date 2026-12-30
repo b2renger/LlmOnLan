@@ -46,6 +46,10 @@ expose('lol', {
     pageWindowEdits: (data: unknown) => ipcRenderer.send('page-window-edits', data),
     onPageWindow: (cb: (ev: unknown) => void) => ipcRenderer.on('page-window', (_e, ev) => cb(ev)),
 
+    // The Docs tab in its own window (main: docsWindow.ts): one verb each way.
+    docsWindow: (what: unknown) => ipcRenderer.invoke('docs-window', what),
+    onDocsWindow: (cb: (ev: unknown) => void) => ipcRenderer.on('docs-window', (_e, ev) => cb(ev)),
+
     // D-C7: the window that asks comes forward (LOL Vibe's notification click, through chat/projects/bridge.mjs windowDoor).
     appWindow: { forward: () => ipcRenderer.invoke('window-forward') },
 
@@ -90,7 +94,7 @@ expose('lol', {
     getPrefs: () => ipcRenderer.invoke('get-prefs'),
     chooseDataDir: () => ipcRenderer.invoke('choose-data-dir'),
     setDataDir: (payload: { path: string; mode: 'move' | 'fresh' }) => ipcRenderer.invoke('set-data-dir', payload),
-    // What boot did with LOL Chat's data (a move landed, a fallback, an import) — once.
+    // What boot did with LOL Vibe's data (a move landed, a fallback, an import) — once.
     getDataNotices: () => ipcRenderer.invoke('get-data-notices'),
     setLaunchAtLogin: (on: boolean) => ipcRenderer.invoke('set-launch-at-login', on),
     setAutoUpdate: (on: boolean) => ipcRenderer.invoke('set-auto-update', on),

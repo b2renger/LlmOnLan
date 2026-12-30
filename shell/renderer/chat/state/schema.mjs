@@ -1,5 +1,5 @@
 // @ts-check
-// The IndexedDB shape of the LOL Chat store: database `lol-chat`, version 2 (plan §3.7; v2 added
+// The IndexedDB shape of the LOL Vibe store: database `lol-chat`, version 2 (plan §3.7; v2 added
 // at the S0 kickoff, studio plan §3.6.1).
 //
 // This file is the ONE place the store layout is written down. `backend-idb.mjs` builds the real
