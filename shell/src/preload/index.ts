@@ -204,6 +204,16 @@ expose('lol', {
         open: (projectId: string, shotId: string, app: string, film: unknown, pictures: ArrayBuffer[]) => ipcRenderer.invoke('lol:hand:open', projectId, shotId, app, film, pictures),
         onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:hand:event', (_e, msg) => fn(msg)); },
     },
+    // A film's shot made by ComfyQ (src/main/shotJobs.ts): a project and a shot by their ids, a sentence, and the name of the picture
+    // a clip starts on. main chooses the card, books it as LlmOnLan and follows the job.
+    shots: {
+        cards: () => ipcRenderer.invoke('lol:shots:cards'),
+        of: (projectId: string) => ipcRenderer.invoke('lol:shots:of', projectId),
+        make: (projectId: string, shotId: string, maker: string, ask: unknown) => ipcRenderer.invoke('lol:shots:make', projectId, shotId, maker, ask),
+        stop: (projectId: string, shotId: string) => ipcRenderer.invoke('lol:shots:stop', projectId, shotId),
+        took: (projectId: string, shotId: string) => ipcRenderer.invoke('lol:shots:took', projectId, shotId),
+        onEvent: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:shots:event', (_e, msg) => fn(msg)); },
+    },
     // The IDE's coding agent (src/main/studio.ts): a prompt names a project id, a thread and a model — never a path
     // or a URL; the farm and the password stay in main. A turn's records arrive on onEvent.
     studio: {

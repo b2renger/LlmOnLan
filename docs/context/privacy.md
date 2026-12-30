@@ -121,6 +121,8 @@
   from text through the same switch sends only your request. Finding the
   machines (COMFYQ_PLAN step 1, built) sends nothing about a person: the farm listens to their announcements and asks an
   address its operator added.
+- When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it. — the owner's yes
+  2026-12-30 16:19 (LOL_MOTION_PLAN, question 8; not released yet).
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,

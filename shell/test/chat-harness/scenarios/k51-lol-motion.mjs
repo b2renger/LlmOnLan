@@ -331,4 +331,65 @@ export default [
             h.eq(flat.states[1][1], 'todo', 'the other shots are as they were');
         },
     },
+    {
+        // Step 6: a shot made by ComfyQ, over the real main modules and a stand-in ComfyQ on loopback (main.cjs wireShots): a picture, another
+        // one, a clip on the one kept. Booked at a press only, as LlmOnLan; the job goes on without the window.
+        name: 'k51-e-a-shot-made-by-comfyq-a-picture-then-a-clip-that-starts-on-it',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const comfyq = (/** @type {any} */ now) => h.eval((/** @type {any} */ n) => /** @type {any} */ (window).lolHarness.comfyq(n === 'as it is' ? undefined : n), now === undefined ? 'as it is' : now);
+            const booked = async () => (await comfyq(undefined)).filter((/** @type {any} */ c) => c.name === 'comfyq_generate').map((/** @type {any} */ c) => c.a);
+            const why = () => h.eval(() => document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '');
+            const told = () => h.mock.log().then((/** @type {any[]} */ all) => all.filter((r) => r.method === 'POST' && /Write what (an image|the video) model is told/.test(JSON.stringify(r.body || ''))).length);
+            await h.mock.state({ comfyq: { on: true }, codeReply: '{"text": "Layers of cut paper on a deep teal ground. Lina walks through the town."}' });
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+
+            // The agent proposes it in the list: nothing is booked for that, and it is not a shot that waits for the agent.
+            await fill(h, '.film-about', `write film.json: ${LIST.replace('"ask":"Lina walks."', '"ask":"Lina walks.","maker":"comfyq"')}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the missing shot'); await press(h, '.film-shot:nth-child(1) .film-shot-head');
+            h.eq(await h.waitFor(() => { const x = document.querySelector('.film-cost')?.textContent; return x || null; }), 'A picture takes about 39 s. Its machine now: free.');
+            h.eq([(await booked()).length, await told(), await h.eval(() => [...document.querySelectorAll('.film-comfyq button')].map((b) => b.textContent))], [0, 0, ['Make the picture']], 'opening it books nothing');
+
+            // A picture: its words are written by the farm's model, the wait is on its line, and a window opened again goes on with the same job.
+            await comfyq({ status: 'scheduled', ahead: 2, estimatedStart: 'in about 4 min' }); await press(h, '.film-cq-picture');
+            await until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'waiting') && s.states[0][1] === 'busy'); await h.waitFor(() => (/2 before you/.test(document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '') ? true : null));
+            h.eq(await why(), '2 before you on ComfyQ. It starts in about 4 min. You can close the film: it comes all the same.'); await h.screenshot('k51-e-waiting');
+            await h.reload(); await h.view('motion');
+            const back = await until(h, (s) => s.checked && s.jobs.length === 1); h.eq(back.jobs[0].slice(0, 3), ['01-town', 'waiting', 'picture']);
+            await comfyq({ status: 'executing', typical: 'about 39 s' }); await h.waitFor(() => (/is making it: about 39 s in all/.test(document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '') ? true : null));
+            await comfyq(null); const first = await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-1.png' && s.states[0][1] === 'made');
+            h.eq([first.film.shots[0].comfyq.from, first.film.shots[0].comfyq.picture.of, (await booked()).length, first.faults], ['picture-1.png', 'Lina walks.', 1, []]);
+
+            // Another one: the same words, nothing asked of the farm's model, and the first is still there.
+            await press(h, '.film-shot:nth-child(1) .film-shot-head'); await press(h, '.film-cq-picture'); await until(h, (s) => s.checked && !s.jobs.length && s.film.shots[0].file === 'picture-2.png');
+            h.eq([await told(), await h.eval(() => [...document.querySelectorAll('.film-take option')].map((o) => o.textContent))], [1, ['Picture 1', 'Picture 2']]);
+
+            // The first is kept, and moves. The clip comes while the agent is at work: it is in the film when the agent has finished.
+            await fill(h, '.film-take', 'picture-1.png'); await until(h, (s) => s.checked && s.film.shots[0].file === 'picture-1.png');
+            await h.mock.state({ codeReply: '{"text": "She walks slowly, the camera follows her."}' }); await comfyq({ status: 'executing', typical: 'about 45 s' });
+            await press(h, '.film-cq-clip'); await until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'running'));
+            await h.eval((/** @type {string} */ x) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: x }); return true; }, `write shots/02-bike/shot.mjs: ${SHOT} // linger`);
+            await until(h, (s) => s.busy); await comfyq(null); await until(h, (s) => s.busy && s.jobs.some((/** @type {any} */ j) => j[1] === 'made'));
+            const clip = await until(h, (s) => !s.busy && s.checked && !s.jobs.length && s.film.shots[0].file === 'clip-1.mp4' && s.states.every((/** @type {any} */ x) => x[1] === 'made'), 40000);
+            h.eq([clip.film.shots[0].comfyq.from, clip.film.shots[0].comfyq.clip.text], ['picture-1.png', 'She walks slowly, the camera follows her.']); await h.screenshot('k51-e-a-clip');
+            const dir = await h.eval(async (/** @type {string} */ p) => (await window.LolChat.app.projects.path(p)).path, clip.projectId);
+            h.eq(fs.readdirSync(path.join(dir, 'shots', '01-town')).sort(), ['clip-1.mp4', 'picture-1.png', 'picture-2.png']);
+
+            // One that fails says why; one that is stopped leaves the queue. In all: four presses, five bookings asked by a person, each LlmOnLan's and nothing but what privacy.md says.
+            await comfyq({ status: 'failed', reason: 'out of memory' }); await press(h, '.film-cq-picture'); await until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'failed')); h.eq(await why(), 'ComfyQ did not make it: out of memory');
+            await comfyq({ status: 'scheduled', ahead: 0 }); await press(h, '.film-cq-picture'); await until(h, (s) => s.jobs.some((/** @type {any} */ j) => j[1] === 'waiting')); await h.waitFor(() => document.querySelector('.film-cq-stop') || null); await press(h, '.film-cq-stop'); await until(h, (s) => !s.jobs.length);
+            const all = await booked(); const calls = await comfyq(undefined); h.eq([all.length, calls.filter((/** @type {any} */ c) => c.name === 'comfyq_cancel').length], [5, 1]);
+            for (const b of all) { h.eq(b.name, 'LlmOnLan'); h.eq(Object.keys(b).filter((k) => !['card', 'files', 'name', 'prompt', 'settings', 'wait_seconds'].includes(k)), []); }
+            h.eq([all[0].prompt, all[0].settings, all[0].files, all[2].prompt], ['Layers of cut paper on a deep teal ground. Lina walks through the town.', { aspect_ratio: '16:9 (Widescreen)' }, undefined, 'She walks slowly, the camera follows her.']);
+            h.eq(calls.filter((/** @type {any} */ c) => c.name === 'upload').map((/** @type {any} */ c) => c.a.file), ['llmonlan.png'], 'one picture sent, the one kept, under no name of its own');
+
+            // Taken from ComfyQ, and back: what it made is still there. The agent is told of the shots that wait for it only.
+            await fill(h, '.film-maker', ''); await until(h, (s) => !s.film.shots[0].maker && !s.film.shots[0].file && s.states[0][1] === 'todo'); h.eq(await h.eval(() => document.querySelector('.film-rest')?.textContent), 'Make the missing shot');
+            await fill(h, '.film-maker', 'comfyq'); await until(h, (s) => s.checked && s.film.shots[0].file === 'clip-1.mp4' && s.states[0][1] === 'made');
+        },
+    },
 ];

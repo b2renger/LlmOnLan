@@ -144,8 +144,8 @@ export default async (k) => {
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; with no `seconds` in the list, the shot lasts as long as its voice. **A music
   under everything**, in `film.json`: `"sound": { "file": "refs/musique.mp3", "volume": 0.25, "loop": true }`.
-- **A shot in 3D** (a mechanism, letters with depth, a camera that turns around a thing): `"maker": "3d"` in its line of the
-  list, then read the `motion-3d` skill before you write it.
+- **A shot in 3D** (a mechanism, a camera that turns): `"maker": "3d"` in its line of the list, then read the `motion-3d`
+  skill. **By ComfyQ, when asked:** `"maker": "comfyq"`, no file: the person books it.
 
 ## 7. When you have written it
 

@@ -32,8 +32,10 @@ import { startMcpServer, pageCaller, publishedTools, TOOLS as MCP_TOOLS, MCP_POR
 import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
-import { makeComfyqOwn } from './comfyqOwn';
+import { makeComfyqOwn, type Direct } from './comfyqOwn';
 import { createHandWork, installHandWork } from './handWork';
+import { createShotJobs, installShotJobs } from './shotJobs';
+import { comfyqShots } from './comfyqShots';
 import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
@@ -108,6 +110,7 @@ const pushHome = () => { if (win && !win.isDestroyed()) win.webContents.send('lo
 const sidecar = new SidecarSupervisor();
 // The creative apps of this computer behind one tool (appsDoor.ts, APPS_DOOR_PLAN). Its links are signed with the install's token.
 let appsDoor: AppsDoor | null = null;
+let comfyqDirect: Direct | null = null; // ComfyQ for a film's shots (comfyqShots.ts); null through the farm's relay
 const mcpo = new McpoSupervisor(); // local Blender assistant-tools server (opt-in)
 let discovery: Discovery | null = null;
 
@@ -895,6 +898,14 @@ function registerIpc(): void {
         emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); },
     });
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
+    // A film's shot made by ComfyQ (shotJobs.ts, comfyqShots.ts): the same ComfyQ as the chat's, once its door is open (below).
+    const comfyqMaker = comfyqShots(() => comfyqDirect);
+    installShotJobs(createShotJobs({
+        folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
+        memory: path.join(app.getPath('userData'), 'shot-jobs.json'),
+        makers: { comfyq: comfyqMaker },
+        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:shots:event', m); },
+    }), comfyqMaker.cards, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
     // its records come back on 'lol:studio:event'. The farm, the password and the paths are main's, never the page's.
     function studio(): Studio {
@@ -1535,10 +1546,9 @@ app.whenReady().then(async () => {
                 ...(opens.length ? { filters: [{ name: 'Files it opens', extensions: opens }, { name: 'All files', extensions: ['*'] }] } : {}) });
             return r.canceled ? [] : r.filePaths;
         });
-        const comfyq = {
-            ...makeComfyq(kept),
-            ...(loadSettings().comfyqThroughFarm ? {} : makeComfyqOwn({ ...kept, askFile, fit: async (bytes, ext, box) => (win && !win.isDestroyed() ? fitPicture(win.webContents, bytes, ext, box) : null), kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } })),
-        };
+        const own = loadSettings().comfyqThroughFarm ? null : makeComfyqOwn({ ...kept, askFile, fit: async (bytes, ext, box) => (win && !win.isDestroyed() ? fitPicture(win.webContents, bytes, ext, box) : null), kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } });
+        comfyqDirect = own ? own.direct : null;
+        const comfyq = { ...makeComfyq(kept), ...(own ? { open: own.open } : {}) };
         // The creative apps (APPS_DOOR_PLAN). For an app with a tool of its own, "on" is: that tool is offered to Open WebUI.
         const appOn = (id: string): boolean => {
             const s = loadSettings();

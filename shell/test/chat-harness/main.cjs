@@ -278,6 +278,20 @@ function wireHand() {
     installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     app.on('will-quit', () => { hand.stop(); });
 }
+// A film's shot made by ComfyQ (LOL_MOTION_PLAN step 6): the REAL build/main shotJobs.js, comfyqShots.js and comfyqOwn.js, over a stand-in
+// ComfyQ on loopback whose jobs are where the scenario puts them (harness:comfyq). No machine of the network is ever asked.
+async function wireShots() {
+    const built = (name) => require(path.join(__dirname, '..', '..', 'build', 'main', name)); const http = require('http');
+    const q = await require(path.join(__dirname, '..', 'comfyq-standin.cjs')).standIn({ picture: fs.readFileSync(path.join(__dirname, '..', 'docs-pictures', 'files', 'plage.png')), film: fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'hand', 'effect.mp4')) });
+    const farm = http.createServer((_q, res) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ machines: q.hosts.map((key) => ({ key })) })); }); await new Promise((r) => farm.listen(0, '127.0.0.1', r));
+    let kept = null; const own = built('comfyqOwn.js').makeComfyqOwn({ farm: () => ({ self: `http://127.0.0.1:${farm.address().port}`, key: null }), resultsDir: () => tmpDir(), secret: 'harness', base: 'http://127.0.0.1:9', kept: () => kept, keep: (a) => { kept = a; }, askFile: async () => ({ text: '' }), fit: async (bytes, ext) => ({ bytes, ext, size: [1280, 720] }),
+        fetch: (url, init) => { if (new URL(String(url)).hostname !== '127.0.0.1') throw new Error(`the harness asks no other computer: ${url}`); return fetch(url, init); } });
+    const maker = built('comfyqShots.js').comfyqShots(() => own.direct); const { createShotJobs, installShotJobs } = built('shotJobs.js');
+    const jobs = createShotJobs({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), memory: path.join(tmpDir(), 'shot-jobs.json'), makers: { comfyq: maker }, everyMs: 200, emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:shots:event', m); } });
+    installShotJobs(jobs, maker.cards, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    ipcMain.handle('harness:comfyq', (_e, now) => { if (now !== undefined) q.now = now; return q.calls; });
+    app.on('will-quit', () => { jobs.end(); q.close(); farm.close(); });
+}
 const STUDIO_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'studio.js');
 /** @type {any} */
 let studio = null;
@@ -339,6 +353,7 @@ function wireStudio() {
     ipcMain.handle('lol:studio:pull', (_e, id) => studio.pull(String(id)));
     app.on('will-quit', () => { void studio.dispose(); });
     wireHand();
+    void wireShots();
     console.log('[harness-main] studio wired (mock dsh)');
     return true;
 }

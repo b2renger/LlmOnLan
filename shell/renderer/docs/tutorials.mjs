@@ -346,4 +346,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'To correct it, write one thing in **What to change**, then press **Redo this shot** again.'],
     fail: [['“This window cannot draw in 3D”', 'The computer’s graphics card is off or too old for it. Choose **The film’s style, drawn**.'], ['A thing floats, or is hidden', 'Say it in **What to change**: “the lamp stands on the table”.'], ['You want glass, cloth or water', 'This 3D is simple. Ask for simple solid things.']],
     leaves: 'The words of the shot go to the farm, as for any shot. Nothing else.' },
+  { n: 53, id: 'film-comfyq', group: 'motion', tab: 'motion', title: 'A shot made by ComfyQ',
+    what: 'A machine of the school makes a picture for the shot, then a clip that starts on that picture. For what cannot be drawn: a landscape, a texture, a light.',
+    steps: ['Click a shot in the list. In **Made with**, choose **A picture or a clip, by ComfyQ**.',
+      'In **What happens**, say what is seen: who, where, the light. Press **Make the picture**. The line under the shot says how many jobs are before yours.',
+      'The picture is in the film as soon as it is made. Not the right one? Press **Another picture**, or change your sentence first. The ones before stay in **In the film**: choose the best.',
+      'For a real movement, press **Make it move**. A clip takes longer than a picture: read the time under the button first. Without a clip, the film’s camera moves slowly over the picture.',
+      'What the machine is told is written under your sentence, in English. You can change it.'],
+    fail: [['**A picture or a clip, by ComfyQ** is not in the list', 'This farm has no ComfyQ machine now.'], ['A long wait', 'The machines make one thing at a time, for the whole school. Close the film if you like: the picture comes all the same. **Stop** gives your place back.'], ['The picture has the wrong style', 'Change what ComfyQ is told: the style is in its first words.']],
+    leaves: 'The words of the shot go to the farm. What ComfyQ is told, the picture a clip starts on and the name LlmOnLan go to a ComfyQ machine of the school’s network.' },
 ]));

@@ -81,6 +81,9 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-two { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
 .film-why.is-calm { color: var(--muted); }
 .film-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.film-comfyq { display: flex; flex-direction: column; gap: 8px; }
+.film-comfyq .btn-accent, .film-cq-stop { flex: 1 1 100%; justify-content: center; padding: 6px 10px; }
+.film-cost { margin: 0; }
 .film-hand { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 .film-label { color: var(--muted); }
 .film-with { display: flex; align-items: center; gap: 6px; }

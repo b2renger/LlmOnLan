@@ -6,7 +6,8 @@
 //   film.json            { "title", "lang", "width", "height", "style", "palette", "sound", "shots": [
 //                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
 //   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
-//   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it
+//   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it: ComfyQ's too ("maker": "comfyq"), over whose
+//                        pictures the camera goes slowly; a card while it has made none
 //   shots/<id>/effect.mp4, over.webp   what a person made of the shot in EffectCraft (it takes the shot's place) and in AniCraft (it goes
 //                        over it), when its line says "effect": true, "over": true. The shot under them is still made and made again
 //
@@ -39,10 +40,11 @@ const card = (big, small, wrong = false) => ({ still: true, enter: 'cut', draw(/
   g.lolQuiet = false;
 } });
 
-/** A film or a picture made elsewhere, cut to fill the picture. @param {string} at @param {any} s */
-async function brought(at, s) {
+/** A film or a picture made elsewhere, cut to fill the picture. `goes`: the camera goes slowly over a picture, in (1) or out (-1). @param {string} at @param {any} s @param {number} [goes] */
+async function brought(at, s, goes = 0) {
   const cover = (/** @type {any} */ g, /** @type {any} */ c, /** @type {any} */ o) => { const w = c.videoWidth || c.naturalWidth || c.width; const h = c.videoHeight || c.naturalHeight || c.height; const z = Math.max(o.width / w, o.height / h); g.drawImage(c, (o.width - w * z) / 2, (o.height - h * z) / 2, w * z, h * z); };
-  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(at)) { const p = await picture(at); return { still: true, seconds: s.seconds || 3, draw: (/** @type {any} */ g, /** @type {number} */ _t, /** @type {any} */ o) => cover(g, p, o) }; }
+  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(at)) { const p = await picture(at); const all = s.seconds || 3;
+    return { still: true, seconds: all, draw: (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => { const far = Math.min(1, Math.max(0, t / all)); const z = goes ? 1.01 + 0.09 * (goes > 0 ? far : 1 - far) : 1; g.save(); g.translate(o.width / 2, o.height / 2); g.scale(z, z); g.translate(-o.width / 2, -o.height / 2); cover(g, p, o); g.restore(); } }; }
   const c = await clip(at); return { seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
 }
 
@@ -78,11 +80,12 @@ async function load(s, k, i, name) {
   if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
   if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
   const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
-  const there = await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
+  const theirs = s.maker === 'comfyq';
+  const there = (!theirs || !!s.file) && await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
   if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
   try {
     const hand = await byHand(s, name);
-    if (s.file) return { ...base, ...(await brought(at, base)), ...hand, state: 'made' };
+    if (s.file) return { ...base, ...(await brought(at, base, theirs ? (i % 2 ? -1 : 1) : 0)), ...hand, state: 'made' };
     const m = await import(new URL(at, document.baseURI).href);
     const made = typeof m.default === 'function' ? await m.default(k) : m.default;
     const shot = typeof made === 'function' ? { draw: made } : made;
