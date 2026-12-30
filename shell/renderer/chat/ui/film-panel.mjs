@@ -476,7 +476,8 @@ function createPanel(host, app) {
       images.push(url);
     }
     const cells = sheets.flat();
-    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells), images, schema: LOOK_SCHEMA, maxTokens: 8192, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
+    // It thinks first: a minute or two. Without, three remarks in four were wrong, on good films too (eleven films judged by eye, 2026-12-30).
+    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells), images, schema: LOOK_SCHEMA, think: true, maxTokens: 16384, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
     if (looking !== mine) return;
     looking = null;
     if (r && !r.ok && r.error && r.error.kind === 'busy') { paintStates(); return; }       // no free seat, or the window is away: asked again at the farm's next tick

@@ -67,7 +67,7 @@ const pageNoteOf = process.env.IDE_FIX_ONCE === '1'
 // IDE_LOOK=1 (LOL_MOTION_PLAN, question 5): after its first turn a film is looked at as LOL Motion does it, with the client's own
 // words and rules (projects/film.mjs): its sheet, the same model's faults, one message to the agent, twice at most. The film is
 // kept as it was at each stage in <IDE_DATA>/stages/<id>-<n>, so "without" and "with" are the same film, before and after.
-// IDE_LOOK_THINK=1: the model thinks before it answers (the client's look does not).
+// The model thinks before it answers, as in the client; IDE_LOOK_DIRECT=1: it does not.
 function sheetOf(dir, name, ids) {
     const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; const out = path.join(dataDir, 'sheets');
     const c = spawnSync(ELECTRON, [path.join(__dirname, 'pictures', 'film-sheet.js'), out, `${dir}=${name}#${ids.join(',')}`], { encoding: 'utf8', timeout: 180000, env });
@@ -77,7 +77,7 @@ function sheetOf(dir, name, ids) {
 }
 async function lookAt(F, film, cells, images) {
     const content = [{ type: 'text', text: F.askLook(film, cells) }, ...images.map((b) => ({ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${b}` } }))];
-    const r = await fetch(`${endpoint}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.LOL_FARM_KEY || 'none'}` }, signal: AbortSignal.timeout(600000), body: JSON.stringify({ model, messages: [{ role: 'user', content }], max_tokens: 8192, response_format: { type: 'json_schema', json_schema: { name: 'look', strict: true, schema: F.LOOK_SCHEMA } }, ...(process.env.IDE_LOOK_THINK === '1' ? {} : { chat_template_kwargs: { enable_thinking: false } }) }) });
+    const r = await fetch(`${endpoint}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.LOL_FARM_KEY || 'none'}` }, signal: AbortSignal.timeout(600000), body: JSON.stringify({ model, messages: [{ role: 'user', content }], max_tokens: 16384, response_format: { type: 'json_schema', json_schema: { name: 'look', strict: true, schema: F.LOOK_SCHEMA } }, ...(process.env.IDE_LOOK_DIRECT === '1' ? { chat_template_kwargs: { enable_thinking: false } } : {}) }) });
     const j = await r.json(); try { return F.readLook(JSON.parse(j.choices[0].message.content), cells); } catch { return null; }
 }
 async function looks(dir, id, turn) {
