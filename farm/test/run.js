@@ -10623,6 +10623,8 @@ test('Strata: its place in the config (the external slot, one or the other of Ba
     assert.equal(bad({ parallel: 9 }).success, false, 'nine people at once: refused, in a hand-written file too');
     assert.equal(bad({ basalt: { root: 'b', pack: 'p' } }).success, false, 'both: refused');
     assert.equal(ConfigSchema.safeParse({ external: { parallel: 48 } }).success, true, 'the ceiling is Strata\'s alone');
+    // The farm empties and deletes folders in `root`: a whole drive is refused, so nothing of a drive can ever go.
+    for (const r of process.platform === 'win32' ? ['C:\\', 'D:/', 'C:/x/..', '/', '\\\\server\\share\\'] : ['/', '/x/..']) assert.equal(bad({ strata: { root: r } }).success, false, r);
     assert.deepEqual(gateNames(c), { assistant: s.LABEL });
     assert.equal(backendInfo(c, {}).slots, 8, 'the gate\'s places are Strata\'s');
     assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor(homePc, 'r') }));
@@ -10652,7 +10654,7 @@ test('Strata, a stand-in: it starts, answers under the name it gives, makes the 
         assert.ok(lines.includes('Loading the model…'), 'what it says goes to the panel');
         assert.equal(await s.healthy(ex.strata), true);
         assert.ok(!fs.existsSync(path.join(s.tmpOf(root), 'left.png')), 'a picture a crash left is gone');
-        const seen = JSON.parse(fs.readFileSync(path.join(root, 'seen.json'), 'utf8'));
+        const seen = JSON.parse(fs.readFileSync(path.join(root, 'data', 'seen.json'), 'utf8'));
         assert.equal(seen.argv[0], 'launch');
         assert.equal(seen.env.HTTPS_PROXY, 'http://127.0.0.1:9', 'it runs in the sealed environment');
         // Five requests on two places: all answered, never more than two at once.
@@ -10665,10 +10667,10 @@ test('Strata, a stand-in: it starts, answers under the name it gives, makes the 
         assert.equal(await s.healthy(ex.strata, 500), false, 'its server is gone');
         assert.ok(!fs.existsSync(path.join(s.tmpOf(root), 'read.png')), 'and its pictures with it');
         assert.deepEqual(await s.stop(ex.strata), { ok: true }, 'stopping a stopped one is no error');
-        fs.writeFileSync(path.join(root, 'fail'), '');
+        fs.writeFileSync(path.join(root, 'data', 'fail'), '');
         const f = await s.start(ex);
         assert.equal(f.ok, false);
-        assert.ok(f.message.includes('Strata did not start') && f.message.includes('A graphics card is too full for this start.'), f.message);
+        assert.ok(f.message.includes('Strata did not start') && f.message.endsWith('A graphics card is too full for this start.'), f.message);
     } finally { try { await s.stop(ex.strata); } catch { /* not started */ } try { s.removeTree(root); } catch { /* a file still held: a temporary folder */ } }
 });
 
@@ -10701,7 +10703,47 @@ test('Strata\'s setup: refused with no room; a file with another sum is deleted 
     } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
 });
 
-test('Strata removed: its folder is deleted, never what a link in it points to', () => {
+test('Strata removed: only what its setup made goes. A person\'s file in the folder stays, and the folder with it; a folder the setup did not make keeps everything', () => {
+    const s = require('../src/strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const make = (name, mark) => {
+        const root = path.join(dir, name);
+        for (const f of ['app/strata.py', 'app.part/x', 'data/packs/p', 'home/h', 'local/Strata/e', 'roaming/r', 'tmp/a.png', ...s.FILES.map((x) => `models/${x.file}`)]) writeFile(path.join(root, f), 'x');
+        if (mark) writeFile(path.join(root, 'engine-ok'), '');
+        return root;
+    };
+    const all = (root) => fs.readdirSync(root, { recursive: true }).map((x) => x.replace(/\\/g, '/')).sort();
+    try {
+        const clean = make('clean', true);
+        assert.equal(s.removeFiles(clean), '');
+        assert.ok(!fs.existsSync(clean), 'nothing else in it: the folder goes too');
+        assert.equal(s.removeFiles(clean), '', 'already gone');
+        const shared = make('shared', true);
+        writeFile(path.join(shared, 'thesis.txt'), 'mine'); writeFile(path.join(shared, 'models', 'other.gguf'), 'mine');
+        assert.ok(s.removeFiles(shared).includes(`The folder ${shared} stays`), 'and says which folder stays');
+        assert.deepEqual(all(shared), ['models', 'models/other.gguf', 'thesis.txt']);
+        const theirs = make('theirs', false); const before = all(theirs);
+        assert.ok(/did not put them there/.test(s.removeFiles(theirs)));
+        assert.deepEqual(all(theirs), before, 'a Strata a person installed: untouched');
+    } finally { s.removeTree(dir); }
+});
+
+test('storage move: Strata is not one of the stores. It stays where it is, still set up, and the review before the move says so', withStorageRoot('strata', async (root) => {
+    const old = path.join(root, 'A'); const D = path.join(root, 'D');
+    const rig = storageRig(root, { storage: { dir: old } });
+    const sroot = path.join(old, 'strata');
+    rig.config.external.strata = { root: sroot, port: 8782 };
+    writeFile(path.join(sroot, 'app', 'strata.py'), 'x'); writeFile(path.join(old, 'gguf', 'm.gguf'), 'weights');
+    const plan = await rig.ops.planMove(D);
+    assert.ok(plan.notes.some((n) => n.startsWith(`Strata stays in ${sroot}, and goes on working from there: do not delete that folder.`)), JSON.stringify(plan.notes));
+    const r = await rig.move(D);
+    assert.equal(r.ok, true, r.error);
+    assert.ok(fs.existsSync(path.join(D, 'gguf', 'm.gguf')), 'the models moved');
+    assert.ok(fs.existsSync(path.join(sroot, 'app', 'strata.py')) && !fs.existsSync(path.join(D, 'strata')), 'Strata did not');
+    assert.equal(rig.config.external.strata.root, sroot);
+}));
+
+test('Strata removed: never what a link in its folder points to', () => {
     const s = require('../src/strata');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
     const kept = path.join(dir, 'kept'); const root = path.join(dir, 'strata');

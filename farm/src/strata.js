@@ -193,7 +193,7 @@ async function start(ex, { reserveMib = 0, onLine = () => {} } = {}) {
         if (id) return { ok: true, model: id };
     }
     await stop(ex.strata);
-    return { ok: false, message: `Strata did not start${r.tail.length ? `: ${r.tail.slice(-4).join(' · ')}` : ''}.` };
+    return { ok: false, message: `Strata did not start${r.tail.length ? `: ${r.tail.slice(-4).join(' · ').replace(/\.$/, '')}` : ''}.` };
 }
 
 /** Stop it, by its own command: it answers for the processes it started, and only those of the farm's folder. */
@@ -202,7 +202,7 @@ async function stop(s) {
     const r = fs.existsSync(python(s.root)) ? await command(s.root, [path.join(s.root, 'app', 'strata.py'), 'launch', '--stop']) : { code: 0, tail: [] };
     emptyTmp(s.root);
     if (r.code === 0 && !(await healthy(s, 1000))) return { ok: true };
-    return { ok: false, error: `Strata did not stop${r.tail.length ? `: ${r.tail.slice(-2).join(' · ')}` : ''}.` };
+    return { ok: false, error: `Strata did not stop${r.tail.length ? `: ${r.tail.slice(-2).join(' · ').replace(/\.$/, '')}` : ''}.` };
 }
 
 /** Delete a folder without following a link or a junction out of it (Electron's rmSync does). */
@@ -215,6 +215,24 @@ function removeTree(p) {
         if (!folder) fs.chmodSync(p, 0o666);   // a read-only file (Windows)
         if (folder) fs.rmdirSync(p); else fs.unlinkSync(p);
     }
+}
+
+// All the setup and Strata itself make in the farm's folder for it. The mark first: a removal cut short never leaves it
+// beside an engine half gone.
+const MARK = 'engine-ok';
+const MADE = [MARK, 'app', 'app.part', 'data', 'home', 'local', 'roaming', 'tmp', ...FILES.map((f) => path.join('models', f.file))];
+
+/**
+ * Remove Strata's files from `root`: only what the setup made there, and only where it did (its mark), for `root` comes
+ * from a file a person can write and the folder may hold something of theirs. → the sentence that says what stays, or ''.
+ */
+function removeFiles(root) {
+    if (!fs.existsSync(root)) return '';
+    if (!fs.existsSync(path.join(root, MARK))) return ` Its files stay in ${root}: this farm's setup did not put them there.`;
+    emptyTmp(root);
+    for (const n of MADE) removeTree(path.join(root, n));
+    for (const d of [path.join('models', 'tokenizer'), 'models', '']) { try { fs.rmdirSync(path.join(root, d)); } catch { /* it holds something else, or is gone */ } }
+    return fs.existsSync(root) ? ` The folder ${root} stays: it holds something Strata did not make.` : '';
 }
 
 /**
@@ -251,7 +269,7 @@ async function setup({ hw, root, keepFree, platform, arch }, { download, extract
         fs.rmSync(zip, { force: true });
         if (!fs.existsSync(python(root))) throw new Error('Strata\'s archive did not hold its program.');
     }
-    const mark = path.join(root, 'engine-ok');
+    const mark = path.join(root, MARK);
     if (!fs.existsSync(mark)) {
         const tgz = await fetch(ENGINE, 'its engine for this card');
         say('installing its engine', null);
@@ -273,5 +291,5 @@ async function setup({ hw, root, keepFree, platform, arch }, { download, extract
 
 module.exports = {
     VERSION, CONTROL, ENGINE, HUB, FILES, MODEL, LABEL, DOWNLOAD_BYTES, UNPACKED_BYTES, MAX_SEATS, WINDOW, PORT, NEEDS, FOR_WHOM,
-    atLeast, whyNot, seatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, launchArgs, command, healthy, start, stop, removeTree, setup,
+    atLeast, whyNot, seatsFor, blockFor, setupDir, baseUrlOf, tmpOf, strataEnv, launchArgs, command, healthy, start, stop, removeTree, removeFiles, setup,
 };

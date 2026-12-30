@@ -3,7 +3,8 @@
 // `app/strata.py` in a farm's Strata folder, run by Node in the place of its Python (`install`). Its commands and answers
 // are the real 0.1.98's, read by running that one with its own `--engine mock` (2026-12-30): `launch …` starts a server
 // that outlives it, `launch --stop` ends it, /health, /v1/models and vLLM's names in /metrics. Requests past `--parallel`
-// wait, as Strata's do. What it saw goes to `seen.json` in the folder; a file `fail` there makes the next starts fail.
+// wait, as Strata's do. What it saw goes to `seen.json` in its `data` folder; a file `fail` there makes the next starts fail, the next one alone with `once`
+// in it.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -41,13 +42,15 @@ function serve(port, parallel) {
 
 async function main(argv) {
     if (argv[0] === 'serve') return serve(Number(argv[1]), Number(argv[2]));
-    const root = path.join(__dirname, '..');
+    const data = path.join(__dirname, '..', 'data');
+    fs.mkdirSync(data, { recursive: true });
     const pidFile = path.join(process.env.LOCALAPPDATA, 'fake.pid');
     const stop = () => { try { process.kill(Number(fs.readFileSync(pidFile, 'utf8'))); } catch { /* none */ } fs.rmSync(pidFile, { force: true }); };
     if (argv[0] === 'components') { console.log(`installed ${path.basename(argv[2])}`); return; }
     if (argv.includes('--stop')) { stop(); console.log('Stopped balanced-32k.'); return; }
-    fs.writeFileSync(path.join(root, 'seen.json'), JSON.stringify({ argv, env: process.env }));
-    if (fs.existsSync(path.join(root, 'fail'))) { console.log('A graphics card is too full for this start.'); process.exit(1); }
+    fs.writeFileSync(path.join(data, 'seen.json'), JSON.stringify({ argv, env: process.env }));
+    const fail = path.join(data, 'fail');
+    if (fs.existsSync(fail)) { if (fs.readFileSync(fail, 'utf8') === 'once') fs.rmSync(fail); console.log('A graphics card is too full for this start.'); process.exit(1); }
     stop();   // --restart
     fs.mkdirSync(process.env.LOCALAPPDATA, { recursive: true });
     const port = val(argv, '--port');
@@ -80,6 +83,7 @@ function install(root) {
     try { if (process.platform === 'win32') fs.linkSync(node, py); else fs.symlinkSync(node, py); } catch { fs.copyFileSync(node, py); }
     fs.copyFileSync(__filename, path.join(root, 'app', 'strata.py'));
     fs.writeFileSync(path.join(root, 'models', MODEL), '');
+    fs.writeFileSync(path.join(root, 'engine-ok'), '');   // the setup's mark: Remove deletes what it made
     return true;
 }
 

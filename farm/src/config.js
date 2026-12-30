@@ -372,7 +372,9 @@ const BasaltSchema = z.object({
 // The second one the farm runs itself (STRATA_ENGINE_PLAN, approved by the owner 2026-12-30): Strata (src/strata.js), for
 // one person at home. Written by the panel's Set up Strata.
 const StrataSchema = z.object({
-    root: z.string().min(1),   // the farm's Strata folder: its programs, the model, what it prepares and writes
+    // The farm's Strata folder: its programs, the model, what it prepares and writes. The farm empties and deletes folders
+    // in it (strata.js emptyTmp, removeFiles): never a drive's own `tmp` or `data`.
+    root: z.string().min(1).refine((p) => { const r = path.resolve(p); return path.parse(r).root !== r; }, { message: 'Strata needs a folder of its own, not a whole drive.' }),
     port: z.number().int().positive().max(65535).default(8782),   // on 127.0.0.1 only
 }).strict();
 

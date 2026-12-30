@@ -1599,7 +1599,7 @@ async function run(args) {
                 progress('stopping Strata', null);
                 const s = await stopStrata();
                 if (!s.ok) return { ok: false, error: `${s.error} Nothing was deleted.` };
-                progress(`deleting ${root}`, null);
+                progress(`deleting its files in ${root}`, null);
                 // The place in the settings first: a file that cannot be deleted must not leave an engine half there.
                 const r = patchConfigFile(configPath, (raw) => {
                     const { strata, contextLength, parallel, vision, presencePenalty, model, label, ...rest } = raw.external || {};
@@ -1609,8 +1609,9 @@ async function run(args) {
                 const warn = notSaved(r);
                 Object.assign(ex, ConfigSchema.parse({ external: (readRawConfig(configPath) || {}).external || {} }).external, { enabled: false, basalt: null, strata: null });
                 if (beacon) beacon.kick();
-                try { strataMod.removeTree(root); } catch (e) { return { ok: false, error: `Strata is removed from this farm, but a file of ${root} could not be deleted (${e.message}): delete that folder yourself.` }; }
-                return { ok: true, message: `Strata is removed, and its files are deleted${warn || ''}.` };
+                let stays;
+                try { stays = strataMod.removeFiles(root); } catch (e) { return { ok: false, error: `Strata is removed from this farm, but a file of ${root} could not be deleted (${e.message}): delete that folder yourself.` }; }
+                return { ok: true, message: `Strata is removed${warn || ''}.${stays || ' Its files are deleted.'}` };
             });
         }
         return { ok: false, error: 'Unknown action.' };
@@ -5376,6 +5377,8 @@ function makeStorage(ctx) {
         } else if (ol && !ol.dir && !ol.empty) {
             notes.push(`Ollama's models stay where they are: the farm could not find the folder Ollama reads them from${ol.guess ? ` (not ${ol.guess})` : ''}.`);
         }
+        // Strata's 45 GB are not one of the stores (STRATA_ENGINE_PLAN): its folder is in the config, and it runs from there.
+        if (config.external.strata) notes.push(`Strata stays in ${config.external.strata.root}, and goes on working from there: do not delete that folder. To have it in the new one, remove Strata and set it up again after the move.`);
         // Ollama's models do not move (not found, lent, or no Ollama of this computer answered): an Ollama the farm starts
         // keeps reading the folder it reads now, at the switch and at every start after (storage.ollama).
         let keepOllama = null;
