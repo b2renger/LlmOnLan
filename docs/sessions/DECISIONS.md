@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (19:21), by day; recorded the same hour.** The answers to the five questions of 19:13: *"Yes to all your recommendations except the first 1"*, and new asks. So:
+  - (1) **The ComfyQ chat repair goes out now,** not after v0.2.33: *"I want the chat repair now"*.
+  - (2) **The farm's first setup looks at the computer and chooses the model:** yes, in the farm release after v0.0.72 (FIRST_SETUP_PLAN).
+  - (3) **LOL Motion's agent may look at its own film without being asked:** yes, in LOL Motion only, with this sentence in privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."*
+  - (4) **The chat may tell the farm's model which features this computer has:** yes, with this sentence in privacy.md: *"While "Let the chat suggest what this computer can do" is on (it is, by default), the names of this computer's creative apps and of LlmOnLan's own features, and whether each is switched on, go to the farm's model with each new chat."*
+  - (5) **LOL Vibe's agent may run its own programs,** in a closed window with no network, off until a person turns it on: yes, said here, after v0.2.33 (VIBE_RUN_PLAN step 2).
+  - (6) **Publish first, test after:** *"For T17, I'll need you to publish a release, I don't have physicall access to the drive of this machine. I test on a mac from my home with a vpn connection for the farm. You'll need to publish and I'll test after and tell you what need fixing."* So v0.2.33 no longer waits for T17, and a human test
+    can't ask for a file of this computer: it starts from a published release, on a Mac, with the farm's address typed in.
+  - (7) **The ArtCraft apps as soon as possible** (*"I would like you to build the appcraft integration asap"*), **the LOL Motion tab now** (*"the lol motion tab now aswell"*). **SketchUp waits:** no account yet.
+  - (8) **The tutorials:** *"Work and give me a release to test with new features. Remember I want tutorials for every features in a docs tab in app that is detachable, it needs screen shots and concise and clear explanations. I will validate them one by one as working."* So: a **Docs tab** in the app (it replaces the plans' *Learn* panel and
+    *Help* in the browser), which can leave the window; one tutorial a feature, with pictures of the real app; each one validated by the owner.
 - **2026-12-30, the chat (18:27), by day; recorded the same hour.** The laptop test, run by the owner on a *"typical m1 16go macbook"*: the figures are in [RESULTS](../spike/RESULTS.md) ▸ *Seeing in our own window*. So **a MacBook M1 with 16 GB is
   the student's laptop to build for**. By COMPUTER_SENSES_PLAN step 0's own rule (15 pictures a second), a body, a face, hands and objects (the small model) are live on it; the bigger models are for one picture at a time.
 - **2026-12-30, the chat (17:40), by day; recorded the same hour.** The report on Pi quoted, its five ideas and its question: *"Yes to all"*. So:
