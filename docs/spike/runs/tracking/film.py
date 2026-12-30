@@ -33,7 +33,7 @@ else:                 # a glTF file is y-up; Blender's importer turns it to z-up
     ob = bpy.context.view_layer.objects.active; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     big = max(ob.dimensions); s = 0.001 if big > 5 else 1.0   # this library's files are in millimetres
     ob.data.transform(Matrix.Scale(s, 4)); C = Matrix.Scale(s, 4) @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-size = max(ob.dimensions); print('SIZE mm', [round(d * 1000, 1) for d in ob.dimensions])
+bpy.context.view_layer.update(); size = max(ob.dimensions); print('SIZE mm', [round(d * 1000, 1) for d in ob.dimensions])
 
 # A table with things on it, a wall, two lights.
 bpy.ops.mesh.primitive_plane_add(size=4, location=(0, 0, -0.13)); bpy.context.object.data.materials.append(mat('table', (0.52, 0.33, 0.18), 0.5, 14))

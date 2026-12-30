@@ -1,0 +1,12 @@
+[
+ {"id": "tasse", "seconds": 4, "say": "Une tasse de café posée sur une table en bois, la caméra s'approche lentement."},
+ {"id": "pendule", "seconds": 5, "say": "Un pendule accroché au plafond se balance de gauche à droite et ralentit."},
+ {"id": "livres", "seconds": 5, "say": "Cinq livres de couleur tombent du haut et s'empilent l'un sur l'autre."},
+ {"id": "porte", "seconds": 4, "say": "Une porte rouge s'ouvre lentement et laisse entrer la lumière dans une pièce sombre."},
+ {"id": "train", "seconds": 5, "say": "Un petit train de trois wagons avance de gauche à droite sur des rails droits."},
+ {"id": "histogramme", "seconds": 4, "say": "Six barres de hauteurs différentes montent du sol l'une après l'autre, comme un graphique en trois dimensions."},
+ {"id": "phare", "seconds": 5, "say": "Un phare sur un rocher la nuit, son faisceau de lumière tourne au-dessus de la mer."},
+ {"id": "logo", "seconds": 4, "say": "Le mot DESIGN en grandes lettres debout, la caméra passe devant de gauche à droite."},
+ {"id": "cube", "seconds": 5, "say": "Un cube se sépare en huit petits cubes qui s'écartent puis se rassemblent."},
+ {"id": "arbre", "seconds": 5, "say": "Un arbre pousse du sol : le tronc d'abord, puis les branches, puis les feuilles."}
+]

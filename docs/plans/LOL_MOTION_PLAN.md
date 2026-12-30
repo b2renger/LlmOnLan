@@ -55,7 +55,13 @@ The owner's condition for a list in place of a timeline (2026-12-30 15:27): *"we
 - Both apps are free and run on Windows, Mac and Linux. On a computer without them, *Open in* shows them greyed, with where to get them.
 
 **Tried on 2026-12-30:** a picture of *Premier jour* put under an AniCraft drawing as a locked guide, a disc animated over it, exported alone on a transparent ground and laid over the shot in a browser: 25
-pictures of 1920 × 1080 in 0.13 s. *EffectCraft: read in its command list, not tried yet.*
+pictures of 1920 × 1080 in 0.13 s. **And with EffectCraft:** a 4 s shot of a film of ours, a title and a blur in `effect.ecproj`, drawn from the command line in 0.8 s (120 pictures, on the processor). Then
+`shot.mp4` was replaced by another shot and drawn again: **the title is on the new shot, and the project's file had not changed by one byte.** So a *Redo* keeps the work done by hand, as written above.
+
+![The same EffectCraft title over a first shot, then over the shot that replaced it](../reports/assets/2026-12-30/effectcraft-by-hand.webp)
+
+*Not tried:* opening the app's window on a given project from outside; a Mac, where EffectCraft's command line is a separate download; the two apps on the same shot. *Learnt:* EffectCraft shows black for a video in the
+old `mp4v` format, so our `shot.mp4` is always H.264.
 
 A shot is a folder of the project, so all of this is files a person can keep:
 
@@ -92,12 +98,27 @@ picture of the film sent as a clip's first picture. privacy.md speaks today of *
 
 ### Blender: scenes, cameras, light
 
-1. **The agent writes the shot's scene as a script** (`scene.py`: the objects, the camera's path, the light, the seconds, the film's size). **A Blender without a window** runs it, saves `scene.blend` and draws
-   the pictures; the client joins them. The person's own Blender, if it is open, is left alone.
-2. **A draft first:** the scene in grey, small, in a few seconds, to judge the camera. Then the real light.
-3. **The check is by code**, as for the other shots: a black picture, an empty one, nothing that moves. The model does not see its film.
-4. **Open in Blender** gives the person the scene to change; saving it draws the shot again.
-5. **physika** for cloth, jelly and liquids: with its guide in the instructions, Qwen4 succeeded 6 times out of 6 ([RESULTS](../spike/RESULTS.md)).
+1. **The agent writes the shot's scene as a script** (`scene.py`), **with a small library of ours**: things that stand on their foot, a turn about an edge, a fall, a light that shows, and a camera that finds by itself
+   the place from which the subject is whole from the first picture to the last. **A Blender without a window** runs it, saves `scene.blend` and draws the pictures; the client joins them. The person's own Blender,
+   if it is open, is left alone.
+2. **A check by code**, whose words go back to the agent: a thing out of the picture, hidden or never moving, a camera that goes through a wall, a block that hangs in the air, a black picture.
+3. **A draft first,** in two seconds: grey light, true colours, enough to judge. Then the real light.
+4. **The agent looks at nine pictures of its draft** and corrects itself, twice at most. This is what makes the shots right (below), and it needs your yes: question 5.
+5. **Open in Blender** gives the person the scene to change; saving it draws the shot again.
+6. **physika** for cloth, jelly and liquids: with its guide in the instructions, Qwen4 succeeded 6 times out of 6 ([RESULTS](../spike/RESULTS.md)).
+
+**Measured on 2026-12-30** (Qwen4 on the Spark, ten French sentences written before the library was tuned; RESULTS ▸ *A film's shot made in Blender*):
+
+| | Right to the eye, of 10 | Time for a shot |
+|---|---|---|
+| The model alone, writing for Blender | 4, then 4 | 45 s |
+| With the library and the check | 7, then 5 | 30 to 40 s |
+| **And the look at its own draft** | **8, then 7** | 1 min 30 to 3 min more, 7 min at worst |
+
+![Ten sentences, ten drafts, four pictures of each](../reports/assets/2026-12-30/blender-ten-shots.webp)
+
+So a shot is shown in half a minute, as a draft; *Improve* takes a few minutes more; and *Redo* draws again another way. A train still fails every time. All ten programs ran at the first or second correction in every
+case: **a program that runs says nothing about the picture.** This afternoon, before the library, all ten ran and two were right.
 
 **This one needs a decision.** The Blender tool of today works in the Blender the person has open, and its tools that start a Blender in the background have been off since 2026-11-28. A maker needs the
 background one: it doesn't disturb the person's work, and it can be stopped. The risk is the one the Blender tool has already: Blender runs a program written by the model, on the person's computer. So it
@@ -182,7 +203,8 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
-7. **Blender as a maker**, after your yes to the background Blender. Size **M**. *Done when:* the farm's model makes 8 shots out of 10 right on ten sentences written beforehand, with the draft in under 20 s.
+7. **Blender as a maker**, after your yes to the background Blender. Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
+   10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
 8. **The two together**, and EffectCraft and AniCraft as makers from a sentence. Size **M**. *Done when:* a film holds shots from four makers.
 9. **Sound:** a voice, music (ComfyQ has two music cards), cuts on the beat (beats found on this computer, see [the vision and sound
    plan](COMPUTER_SENSES_PLAN.md)).
@@ -202,8 +224,8 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. ~~A real brief for the third film.~~ The default was taken: a 30 s presentation of LlmOnLan for the school's teachers.
 3. ~~Would you show one of the three to a class?~~ Not these: *"pretty basic"* (2026-12-30). Step 1b.
 4. **Would you show one of the films of step 1b?** If not, what is missing: the drawing, the movement, the sound, the writing?
-5. **May the agent look at its own contact sheet, once, by itself?** Today it gets the check's words and no picture, unless a person sends one. It is probably the largest gain left, and it
-   is a new automatic sending (pictures of the page, to the farm's model): a sentence for privacy.md. *Default: no.*
+5. **May the agent look at its own film, by itself?** Today it gets the check's words and no picture, unless a person sends one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
+   sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
 7. **May Blender work in the background for a film's shot?** Only while Preferences ▸ Blender is on, with the program kept in the project. *Recommended: yes. Default: no, and step 7 waits.*
 8. **May a film's shot be booked on ComfyQ?** The sentence for privacy.md: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this

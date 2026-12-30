@@ -3685,3 +3685,46 @@ Every text asked with the script below is in the table.
 - **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. The loops of 2026-12-16 came from a bench that forces
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
 - Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
+
+## Following an object in 6DOF, on films drawn by Blender (2026-12-30, 15:45-15:49)
+
+**Why:** the owner asked for tracking like BundleSDF's (2026-12-29 19:46), and said go on 2026-12-30. A drawn film gives the true place of the object in every picture, so the error is measured, not judged. **How:** Metric6D, with the
+object's 3D model known, one ordinary camera and no depth, 5 s at 1280 × 720 (150 pictures), started from a place 15° and 8 % wrong. The PRO 6000, with Blender on the same card.
+
+| Object | Pictures followed | Middle error | Worst error | Speed | Card memory |
+|---|---|---|---|---|---|
+| Plain grey, no pattern | 150 of 150 | **1.2 mm, 1.1°** | 21 mm, 9° (when thrown) | 29 to 40 pictures/s | 2.1 GB |
+| A bottle with its label | 150 of 150 | **1.3 mm, 1.5°** | 6 mm, 6° | the same | the same |
+
+- **A start 30° or 45° wrong gives the same result,** found in 1.5 to 2 s.
+- **What this does not say:** a drawn film has no noise, no lens blur and no hand over the object, and the object never left the picture. The real test is the owner's ZED 2 and the printed objects.
+- **It cannot be shipped as it is:** its drawing part, `nvdiffrast`, is for non-commercial use. The whole note: [TRACKING_6DOF](../research/TRACKING_6DOF_2026-12-30.md). Files: `runs/tracking/`.
+
+## A film's shot made in Blender, from one French sentence (2026-12-30, 15:35-16:18)
+
+**Why:** the owner (15:27): *"We need to plan comfyQ and blender in lol motion"*. **How:** Qwen4 35B-A3B (4-bit, spark-59f9, thinking off) writes one Python program for a sentence; a Blender 5.1 without a window runs it; an error goes back to
+the model, twice at most. The size, the length and the way of drawing are ours. Each shot is then looked at, four pictures of it, by this session: *right* means that the things named are there, whole, and move as the sentence says.
+
+**First, ten sentences, the model alone:** ten programs of ten run, 23 to 49 s each, **and two shots are right.** Dominoes leave the picture, a ball climbs the stairs, a lamp stays black. With thinking on: 46 s to 7 min and more, two
+unfinished after 65,000 characters of thought. Thinking stays off for writing.
+
+**Then a small library was written for it** (`runs/motion/lol3d.py`) and tuned on those ten sentences: things placed by their foot, a turn about an edge, a fall, lights that show, a camera that finds the place from which the subject is
+whole during all its movement; and a check by code. **Ten new sentences, written before the library, judge it:**
+
+| | Right, of 10 (two draws) | Time to a first draft, middle and worst |
+|---|---|---|
+| The model alone, as the farm serves it | 4 | 47 s, 97 s |
+| The model alone, temperature 0.6, no penalty | 4 | 42 s, 104 s |
+| With the library, as the farm serves it | 4 and 5 | 18 to 26 s, 77 s |
+| With the library, temperature 0.6, no penalty | 7 and 5 | 27 to 40 s, 92 s |
+| **The same, then the model looks at nine pictures of its draft** (thinking on, twice at most) | **8 and 7** | 95 to 151 s more, 7 min at worst |
+
+- **Naming a thing in the call does more than explaining it.** Half of the faults came from one mix-up: Blender places a thing by its centre, the library by its foot, so legs went through seats and blocks hung in the air. Calling the
+  argument `foot=`, and having the check recognise a thing hung at half its own height, ended most of it.
+- **A report of what is right makes the model spoil it.** Told the measures of a good shot, it changed the dominoes and the stairs, which were right. The report now speaks only of what is odd, and most often says nothing.
+- **The look finds what no measure does:** a cup with its handle apart, a door that turns about its middle, a pendulum that turns on itself. Its remarks were nearly all true. It cannot repair everything: the train was wrong in every run.
+- **The penalty of our farm hurts programs too:** a colour named `#…bs`, a minus sign that is not one, a function called with other words than its own. The numbers are small (9 of 20 against 12 of 20). It is the same cause as the French
+  slips above, and the same change would treat both.
+- **Drawing:** a draft (grey light, true colours, 640 × 360, one picture in three) 2 s in all; the finished shot (EEVEE, 1280 × 720, 4 to 5 s of film) 10 to 16 s on the PRO 6000. *Not measured:* a school laptop.
+- **What this does not say:** the eye is one session's, not a teacher's; ten sentences, simple ones; nothing on people, animals or real places.
+- Files: `runs/motion/` (`blender-shots.mjs`, `shot.py`, `lol3d.py`, `sheet.mjs`, `shots.json`, `shots-new.json`).

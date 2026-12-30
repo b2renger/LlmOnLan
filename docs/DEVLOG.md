@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (15:27-16:18), by day: **LOL Motion's makers, tried**: a shot changed by hand in EffectCraft, Blender's shots from one sentence, an object followed in space
+
+- **The owner's answer of 15:27** (the tabs' order, ComfyQ and Blender in LOL Motion, each shot changeable with EffectCraft and AniCraft) is in DECISIONS and LOL_MOTION_PLAN.
+- **EffectCraft's round trip** (15:44): a title and a blur over a 4 s shot, drawn from the command line in 0.8 s; the shot's file replaced, drawn again, the project untouched: the title is on the new shot. AniCraft's was proven earlier.
+- **Blender as a maker** (15:35 to 16:18): the model alone makes ten programs that run and two shots that are right. A small library (`lol3d.py`), a check by code and a look at its own draft bring ten **new** sentences to 8 and 7 of 10.
+  RESULTS ▸ *A film's shot made in Blender*. **Wrong turns kept in mind:** a limit of 280 s of mine counted slow thinking as failure; a report of a good shot's measures made the model spoil it; the library's own functions
+  had to forgive a call written another way.
+- **An object followed in 6DOF** (15:45 to 15:49): Metric6D on two films drawn by Blender, 1.2 and 1.3 mm in the middle, 29 to 40 pictures a second. RESULTS ▸ *Following an object in 6DOF*.
+- **Tests:** benches only, no code of the client, the farm or the Farm app was changed. `shell/` waits for the owner's T17.
+
 ## 2026-12-30 (14:14-15:23), by day: **the tests the owner said yes to at 13:56, the farm closed**: Strata, Neutrino-2, physika, seeing in our window, a chat that offers its tools
 
 - **Strata against Ollama** (14:44 to 15:22, Qwen4, one card held to 8, 12 and 24 GB, then whole): 2.5 to 5 times faster on a small card, as right in its *Balanced* pack, and 33 to 42 GB of the computer's memory. For

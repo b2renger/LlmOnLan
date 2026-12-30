@@ -2,7 +2,8 @@
 
 The owner (13:56): *"Tracking an object 6DOF, lets go I have zed2 cams from stereolab, and I have a few objects printed with their 3D model
 at work, no here though."* This note says what to use, and what to bring back from work. Read: Metric6D's README and licence, FoundationPose's
-licence and demo program, Stereolabs' pages. The figures are their makers' own. **Nothing was run.**
+licence and demo program, Stereolabs' pages. The figures of the table are their makers' own.
+**Metric6D was then run the same afternoon, on a film whose truth is known: it follows both objects** (below).
 
 ## Having the 3D file changes the choice
 
@@ -29,6 +30,30 @@ Its docs give an object's place and its box, not its angle.
 **Where it could run:** on the computer that has the camera, if its NVIDIA card is large enough. Then no picture leaves it, and nothing changes in
 privacy.md. On a farm instead, live pictures would travel: that needs a new line there and the owner's yes.
 
+## Metric6D on a rendered film (2026-12-30, 15:45 to 15:49, PRO 6000)
+
+A film made in Blender, 5 s, 1280 × 720, 30 pictures a second, so the true position is known in each picture (`docs/spike/runs/tracking/`). The object stands still, turns, is thrown about, then a "hand" passes in front.
+Two objects: a plain grey one of 80 mm, like a print, and a bottle of 212 mm with its label. No depth, one camera. The start is given 15° and 8 % wrong, as when a person places the guide by hand.
+
+| In the middle (at worst) | Plain grey object | Bottle |
+|---|---|---|
+| Standing still | 0.7 mm, 0.2° | 0.7 mm, 1.9° |
+| Turned, 110° a second | 1.3 mm, 1.1° | 1.4 mm, 1.2° |
+| Thrown about, 420° a second | 6.9 mm, 2.3° (21 mm, 9°) | 2.4 mm, 2.1° (6 mm, 6°) |
+| Behind the hand | 0.8 mm, 1.2° | 1.2 mm, 1.6° |
+
+- **150 pictures of 150 kept,** both times. 29 to 40 pictures a second while Blender was drawing on the same card; 2.1 GB of it. A laptop's NVIDIA card has that.
+- **A bad start doesn't matter:** 30° and 45° wrong give the same result, found in 1.5 to 2 s.
+- The slips when it is thrown come at least in part from the smoothing, which follows late.
+
+![The plain object followed](../reports/assets/2026-12-30/tracking-plain.webp)
+
+**What a real film will add, and this one doesn't have:** a camera's noise and blur of movement, a lens that bends the lines, an angle of view known only roughly, a print that differs from its file, a hand that holds the object. The hand
+here is an egg. Taken out of the picture and brought back wasn't tried: finding it again by itself needs SAM 3, whose terms are the owner's to accept, or a hand that places the guide again.
+
+**The install needed two corrections,** both for `nvdiffrast`, which is compiled on the spot: the compiler's parts in one version (`nvidia-cuda-nvcc`, `nvidia-nvvm`, `nvidia-cuda-crt`, all PyTorch's), and
+links named `lib/libcudart.so` and `lib64` in that compiler's folder.
+
 ## What to bring back from work (15 minutes)
 
 1. **The 3D files** of two or three printed objects (STL or OBJ), and their size in millimetres measured with a ruler (one length each).
@@ -44,5 +69,5 @@ A folder of these files is enough: the first test needs no camera here.
 
 ## Then
 
-One evening on the PRO 6000, the farm closed. *Done when:* the drawn outline stays on the object through the recording, and we know how
+The same scripts, on the recordings from work. *Done when:* the drawn outline stays on the object through the recording, and we know how
 many pictures a second, how much memory, and how long it takes to find the object again after it leaves the picture.
