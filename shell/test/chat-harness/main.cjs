@@ -345,8 +345,7 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
     writeJson(path.join(tmpDir(), 'client-data.json'), clientFacts);
     const win = new BrowserWindow({
         show: false,
-        width: 1280,
-        height: 860,
+        width: 1264, height: 821, useContentSize: true,   // the page's size, whatever frame Windows draws (thicker on a 125% screen)
         webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,

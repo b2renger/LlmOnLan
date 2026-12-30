@@ -59,6 +59,23 @@ async function build(code, opts) {
   try { return { ...(await solid(code, opts)), said }; } finally { console.error = error; }
 }
 
+/** How many ways go through the part `pot` (Euler: a cup 0, one that pours through its spout 1). @param {string} code */
+async function waysThrough(code) {
+  const { loadSculta } = await import(pathToFileURL(path.join(DIR, 'lib', 'edge.mjs')).href);
+  const session = (await loadSculta(new WebAssembly.Module(read('wasm/sculta.wasm')))).createSession();
+  session.eval(code, { strict: true });
+  const { positions: p, indices } = session.exportIndexedTriangles({ part: 'pot' });
+  const points = new Set(), edges = new Set(), at = (/** @type {number} */ i) => [0, 1, 2].map((c) => p[3 * i + c].toFixed(4)).join();
+  let faces = 0;
+  for (let i = 0; i < indices.length; i += 3) {
+    const v = [at(indices[i]), at(indices[i + 1]), at(indices[i + 2])];
+    if (new Set(v).size < 3) continue;
+    faces++;
+    v.forEach((a, k) => { points.add(a); edges.add([a, v[(k + 1) % 3]].sort().join(' ')); });
+  }
+  return 1 - (points.size - edges.size + faces) / 2;
+}
+
 export default (test) => {
   test(`sculta-0.6.0: the engine's files are upstream's, unmodified (${TARBALL}); nothing else but ours`, () => {
     assert.deepEqual(list(DIR).sort(), MANIFEST.map((r) => r.file).sort(), 'every file in the folder is a manifest row, and every row a file');
@@ -92,6 +109,15 @@ export default (test) => {
       assert.ok(made.object.children.length && made.volume > 0);
     }
     assert.match(md, /\{ pieces: 2 \}/);
+    // The twisted outline of the table: without a point's own brackets sculta says "unknown identifier 'i'" (a vase, 2026-12-30).
+    const twist = (/`(loft\(\[\(z, \[\([^`]*range[^`]*)`/.exec(md) || [])[1];
+    assert.ok(twist, 'the guide shows a loft made in a loop');
+    assert.deepEqual((await build(`units("mm")\nv = ${twist} | shell(2)`)).said, []);
+    // A spout made of `tube` alone is a full bar: a teapot that cannot pour, and nothing floats, so nothing is said (2026-12-30).
+    assert.match(md, /_bore = tube\([^`]*`[^|]*its two ends 5 longer, then `\| add\(_spout\) \| cut\(_bore\)`/);
+    const spout = 'units("mm")\n_spout = tube([(35, 0, 25), (60, 0, 35), (72, 0, 58)], r=7)\n_bore = tube([(30, 0, 23), (60, 0, 35), (74, 0, 63)], r=5)\n_body = cyl(40, 60, z0=0) | shell(3)\n';
+    assert.equal(await waysThrough(`${spout}pot = _body | add(_spout)`), 0);
+    assert.equal(await waysThrough(`${spout}pot = _body | add(_spout) | cut(_bore)`), 1);
     // sculta's sin and cos take radians (2026-12-30: the guide said degrees, and a gear's five holes landed on two others).
     const holes = programs[1].match(/cos\(([^)]*\)?)\)/);
     assert.match(String(holes && holes[1]), /^rad\(/);

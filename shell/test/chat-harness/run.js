@@ -331,6 +331,7 @@ async function main() {
             path.join(HARNESS_DIR, 'main.cjs'),
             `--user-data-dir=${tmp}`,
             `--remote-debugging-port=${ports.cdp}`,
+            '--force-device-scale-factor=1',      // the checks measure pixels: a 125% screen makes a 1px border 0.8px
             `--query=${initialQuery}`,
         ];
         if (args.show) electronArgs.push('--show');

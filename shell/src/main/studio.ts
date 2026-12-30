@@ -50,6 +50,13 @@ export const GOAL_ROUNDS = 10;
 /** What a person's "keep going" switch adds to their message: only the model can start a dsh goal (create_goal). */
 export const GOAL_PROMPT = 'Take this on as a goal and keep working on it round after round until it is really finished; '
     + 'check your own work in the files before you mark the goal complete.\n\n';
+/** A reply cut at its token limit (PI_IDEAS idea 2, owner 2026-12-30): dsh drops the tool call it was writing and ends
+ *  the turn there, so a long file was lost without a word to the model. This is said to it in the same session and the
+ *  turn goes on, at most CUTS times: a model that writes the same huge file again must end. */
+export const CUTS = 2;
+export const CUT_PROMPT = 'Your last reply was cut: it was longer than one reply may be. If it was writing or editing a file, '
+    + 'that call was not run and nothing of it was saved. Go on from what the files hold now, in smaller pieces: write a '
+    + 'first part of the file, then add each next part with an edit, one a reply.';
 /** "Plan first" (STUDENT_PLAN_MODE_PLAN, a person's switch): what a planning turn adds to the person's message. While the
  *  turn runs the fence refuses every write and edit (PLAN_MARKER), so a plan is all the turn can produce. */
 export const PLAN_PROMPT = 'Plan first: in this turn you cannot change any file (writing and editing stay off until the '
@@ -503,6 +510,8 @@ interface Turn {
     projectId: string; plan: boolean;
     /** "Keep going until done": the goal's phase as dsh reports it, the rounds it started, the wait for the next one. */
     goal: string | null; rounds: number; waiting: NodeJS.Timeout | null;
+    /** How many times this turn went on after a reply cut at its token limit. */
+    cuts: number;
 }
 /** After an idle with the goal still active, dsh starts the next round at once; this long without one means it
  *  disarmed the goal (a max-tokens end, an error) and the reply is over. */
@@ -698,6 +707,15 @@ export function createStudio(deps: StudioDeps) {
                     t.waiting = setTimeout(() => { if (turn === t) finish('stalled'); }, deps.roundWaitMs ?? ROUND_WAIT_MS);
                     return;
                 }
+                // Cut in the middle: say so, and the turn goes on. Not in a loop: dsh has dropped its goal, and the page
+                // tells the person to send a message (agent.loopMaxTokens).
+                if (turn.end === 'max-tokens' && !turn.goal && turn.cuts < CUTS) {
+                    const t = turn;
+                    t.cuts++; t.running = false; t.end = null;
+                    void call(rt, 'session/prompt', { sessionId: t.sessionId, contentBlocks: [{ type: 'text', text: CUT_PROMPT }] }, 30000)
+                        .then((res) => { if (res.error && turn === t) finish('max-tokens'); }, () => { if (turn === t) finish('max-tokens'); });
+                    return;
+                }
                 finish(turn.goal === 'blocked' ? 'blocked' : (turn.end || 'completed'), turn.error || undefined);
             }
         }
@@ -861,7 +879,7 @@ export function createStudio(deps: StudioDeps) {
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0 };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {

@@ -599,6 +599,20 @@ export default (test) => {
     } finally { await r.studio.dispose(); }
   });
 
+  test('studio: a reply cut at its token limit is said to the agent, which goes on in the same turn; twice at most', async () => {
+    const r = rig();
+    try {
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'cut', model: 'm', text: 'too-long page.txt' });
+      assert.deepEqual(await r.done(a.turnId), { reason: 'completed' }, 'the turn went on and ended well');
+      assert.equal(fs.readFileSync(path.join(r.dir, 'page.txt'), 'utf8'), 'the first part', 'the file it had lost is there');
+      const b = await r.studio.prompt({ projectId: PID, threadId: 'cut2', model: 'm', text: 'too-long always' });
+      assert.deepEqual(await r.done(b.turnId), { reason: 'max-tokens' }, 'cut each time: it ends, and says why');
+      const steps = r.got.filter((/** @type {any} */ m) => m.turnId === b.turnId && m.rec && m.rec.kind === 'step').length;
+      assert.equal(steps, 1 + S.CUTS, 'the first reply and one for each time it was told');
+      assert.equal(r.studio.status().running, false);
+    } finally { await r.studio.dispose(); }
+  });
+
   test('studio: a turn the seat gate refused ends as seats-full with the farm\'s text, for the page\'s seat-wait', async () => {
     const r = rig();
     try {
