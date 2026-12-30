@@ -175,6 +175,9 @@ gh api repos/b2renger/LlmOnLan/releases/latest --jq .tag_name     # must still b
 gh api repos/b2renger/LlmOnLan/releases/tags/senses-1 --jq '.assets[] | [.name, .size, .digest] | @tsv'     # sizes and sums: those of senses.ts
 ```
 
+**Beside the nine files, in the same release, what their licences ask for:** the texts of Apache 2.0 (MediaPipe 0.10.35, its three models, LibreYOLO26) and of MIT (the ONNX runtime 1.31.1); LibreYOLO's `NOTICE`; Microsoft's `ThirdPartyNotices.txt` of that version; and
+two lines in the notes: *"LibreYOLO26n.onnx was exported by us from the authors' LibreYOLO26n.pt"*, and where the source of Eigen (MPL 2.0, inside both engines) is: https://gitlab.com/libeigen/eigen.
+
 Its tag begins neither with `v` nor `farm-v`, so it starts no build. A file that changes is a new tag (`senses-2`) and a new client: a client that is out there asks for the old one, so a `senses-*` release is never edited or deleted.
 
 **The client's tests on a real Mac** (since 2026-12-30; `.github/workflows/mac-check.yml`): each push of the `night` backup that changes `shell/` runs the unit

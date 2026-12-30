@@ -8,6 +8,9 @@ follower (`graph/follow.mjs`) was tuned on another film (seed 1) and not touched
 
 - **At rest, the red cup had its number again 10 times out of 10**, 0.2 to 0.4 seconds after it was put down. No other cup ever had it at rest.
 - **8 out of 10 by the strict count:** twice, a hand bringing another cup by the way the red one had left carried its number for one or two pictures.
+- **At another speed** (2026-12-31): the film was seen at five pictures a second, about what a processor does; a graphics card does up to fifty. The first follower counted in pictures and fell apart there: at 15 to 50 a second it kept 2 or 3 of
+  the 10. It counts in time now, was set on the other film (seed 1), and on this one gives the same score at 4, 5, 8, 15, 25 and 50 a second: 10 of 10 at rest, 8 of 10 strict, also with the boxes trembling by 3 %. Between two pictures of the film the
+  boxes were drawn in a straight line: a real model at fifty a second was not tried.
 - The purple cup, which came twice, was *cup 3* both times. On the film used for tuning: 9 of 10 by the strict count.
 
 ![Twelve moments of the film](film.webp)

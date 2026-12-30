@@ -114,14 +114,14 @@ const long = {
             const t0 = Date.now();
             while (Date.now() - t0 < minutes * 60000) {
                 await new Promise((r) => setTimeout(r, Math.min(30000, minutes * 60000 / 4)));
-                const r = await h.eval((s, box) => { const m = /(\d+) pictures/.exec(/** @type {any} */ (document.querySelector(s)).textContent); return { fps: m ? Number(m[1]) : 0, mb: Math.round(/** @type {any} */ (performance).memory.usedJSHeapSize / 1e6), by: /** @type {any} */ (document.querySelector(box)).dataset.watching }; }, at(id, '.graph-converse-state'), at(id, '[data-watching]'));
+                const r = await h.eval(async (s, box) => { const m = /(\d+) pictures/.exec(/** @type {any} */ (document.querySelector(s)).textContent); return { fps: m ? Number(m[1]) : 0, mb: await /** @type {any} */ (window).lolHarness.memory(), by: /** @type {any} */ (document.querySelector(box)).dataset.watching }; }, at(id, '.graph-converse-state'), at(id, '[data-watching]'));
                 rows.push(r);
-                console.log(`k56 ${job}, ${Math.round((Date.now() - t0) / 1000)} s: ${r.fps} pictures a second on the ${r.by}, the page holds ${r.mb} MB`);
+                console.log(`k56 ${job}, ${Math.round((Date.now() - t0) / 1000)} s: ${r.fps} pictures a second on the ${r.by}, the client's processes hold ${r.mb} MB`);
             }
             await h.input.click(at(id, '.graph-converse-end'));
             const first = rows[0], last = rows[rows.length - 1];
             h.assert(last.fps >= first.fps * 0.8, `the speed holds: ${first.fps} then ${last.fps}`);
-            h.assert(last.mb < first.mb + 60, `the memory holds: ${first.mb} then ${last.mb} MB`);
+            h.assert(last.mb < first.mb + 200, `the memory holds: ${first.mb} then ${last.mb} MB`);
         } finally { srv.close(); }
     },
 };

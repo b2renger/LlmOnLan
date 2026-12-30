@@ -93,6 +93,8 @@ if (process.isMainFrame === true) {
         windowState: () => ipcRenderer.invoke('harness:window', 'state'),
         windowMinimize: () => ipcRenderer.invoke('harness:window', 'minimize'),
         windowHide: () => ipcRenderer.invoke('harness:window', 'hide'),
+        // What all of the client's processes hold, in MB (k56: the closed page, where the models live, is not in the page's own count).
+        memory: () => ipcRenderer.invoke('harness:memory'),
     });
 } else {
     contextBridge.executeInMainWorld({

@@ -14,21 +14,39 @@ const shared = (/** @type {any} */ a, /** @type {any} */ b) => {
   return w <= 0 || h <= 0 ? 0 : w * h / (a.w * a.h + b.w * b.h - w * h);
 };
 
-/** The film through a follower: for each picture, the number each true cup carries (0: none yet). */
-function play() {
+const between = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) => a + (b - a) * k;
+/** What was seen `k` of the way from one picture to the next: each thing goes in a straight line to the nearest of its name.
+ * @param {any[]} a @param {any[]} b @param {number} k */
+function amid(a, b, k) {
+  const left = new Set(b);
+  return a.map((t) => {
+    const [far, to] = [...left].filter((u) => u.what === t.what).map((u) => /** @type {[number, any]} */ ([Math.hypot(t.x - u.x + (t.w - u.w) / 2, t.y - u.y + (t.h - u.h) / 2), u])).sort((p, q) => p[0] - q[0])[0] || [1, null];
+    if (far > 0.25) return t;
+    left.delete(to);
+    return { ...t, ...Object.fromEntries(['x', 'y', 'w', 'h'].map((s) => [s, between(t[s], to[s], k)])), colours: t.colours && to.colours ? t.colours.map((/** @type {number} */ v, /** @type {number} */ i) => between(v, to.colours[i], k)) : t.colours };
+  });
+}
+
+/** The film through a follower, looked at `perSec` times a second: the number each true cup carries (0: none yet), and when,
+ * counted in the film's own pictures (five a second). @param {number} perSec @returns {{at: number, of: Record<string, number>}[]} */
+function play(perSec) {
   const follow = createFollower();
-  /** @type {Record<string, number>[]} */ const rows = [];
-  for (const f of film.frames) {
-    const raw = film.seen[f.p].map((/** @type {any} */ s) => ({ ...s, score: 1, colours: s.colours && Array.from({ length: 32 }, (_, i) => s.colours[i] || 0) }));
-    for (let k = 0; k < f.n; k++) {
-      const list = follow(namedOf('objects', raw), rows.length * 200);
-      /** @type {Record<string, number>} */ const row = {};
-      for (const [id, [x, y, w, h]] of Object.entries(/** @type {Record<string, number[]>} */ (f.truth))) {
-        const best = list.map((t) => /** @type {[number, any]} */ ([shared(t, { x, y, w, h }), t])).sort((a, b) => b[0] - a[0])[0];
-        if (best && best[0] > 0.45) row[id] = best[1].number || 0;
-      }
-      rows.push(row);
+  const pictures = film.frames.flatMap((/** @type {any} */ f) => {
+    const seen = namedOf('objects', film.seen[f.p].map((/** @type {any} */ s) => ({ ...s, score: 1, colours: s.colours && Array.from({ length: 32 }, (_, i) => s.colours[i] || 0) })));
+    return Array.from({ length: f.n }, () => ({ seen, truth: f.truth }));
+  });
+  /** @type {any[]} */ const rows = [];
+  for (let n = 0; n * 5 / perSec <= pictures.length - 1; n++) {
+    const at = n * 5 / perSec, i = Math.floor(at + 1e-9), k = Math.max(0, at - i);
+    const a = pictures[i], b = pictures[i + 1] || a;
+    const list = follow(k ? amid(a.seen, b.seen, k) : a.seen, at * 200);
+    /** @type {Record<string, number>} */ const of = {};
+    for (const [id, box] of Object.entries(/** @type {Record<string, number[]>} */ (a.truth))) {
+      const [x, y, w, h] = box.map((v, j) => between(v, (b.truth[id] || box)[j], k));
+      const best = list.map((t) => /** @type {[number, any]} */ ([shared(t, { x, y, w, h }), t])).sort((p, q) => q[0] - p[0])[0];
+      if (best && best[0] > 0.45) of[id] = best[1].number || 0;
     }
+    rows.push({ at, of });
   }
   return rows;
 }
@@ -39,23 +57,27 @@ const thing = (/** @type {number} */ x, /** @type {any} */ colours, what = 'cup'
 
 /** @param {(name: string, fn: () => any) => void} test */
 export default (test) => {
-  test('follow: a cup taken away and brought back keeps its number, at least eight times out of ten, on a film', () => {
-    const rows = play();
-    const mine = rows[7].red;
+  // A processor looks four or five times a second, a graphics card up to fifty. Between two pictures of the film, which was
+  // seen at five, the boxes are drawn in a straight line (a real model at fifty was not tried).
+  for (const perSec of [4, 5, 15, 25, 50]) test(`follow: a cup taken away and brought back keeps its number, at least eight times out of ten, on a film looked at ${perSec} times a second`, () => {
+    const rows = play(perSec);
+    const during = (/** @type {number} */ a, /** @type {number} */ b) => rows.filter((r) => r.at > a - 1e-6 && r.at < b + 1e-6).map((r) => r.of);
+    const mine = /** @type {any} */ (during(0, 7).at(-1)).red;
     assert.ok(mine > 0, 'the red cup had a number before it left');
     let kept = 0, strict = 0, from = 0;
     for (const [, to] of film.returns) {
-      const back = rows[to - 1].red === mine;
+      const trip = during(from, to - 1);
+      const back = /** @type {any} */ (trip.at(-1)).red === mine;
       // Strict: and no other cup carried that number meanwhile, not even for one picture in the hand that brings it.
-      const taken = rows.slice(from, to).some((r) => Object.entries(r).some(([id, n]) => id !== 'red' && n === mine));
+      const taken = trip.some((r) => Object.entries(r).some(([id, n]) => id !== 'red' && n === mine));
       kept += back ? 1 : 0;
       strict += back && !taken ? 1 : 0;
       // A cup of another colour, put down in its place, never has its number.
-      for (const r of rows.slice(to - 4, to)) for (const [id, n] of Object.entries(r)) assert.ok(id === 'red' || n !== mine, `${id} at rest has the red cup's number`);
+      for (const r of during(to - 4, to - 1)) for (const [id, n] of Object.entries(r)) assert.ok(id === 'red' || n !== mine, `${id} at rest has the red cup's number`);
       from = to;
     }
     assert.equal(film.returns.length, 10);
-    assert.ok(strict >= 8, `kept ${kept} of 10, and ${strict} with no other cup ever carrying its number`);
+    assert.ok(kept === 10 && strict >= 8, `kept ${kept} of 10, and ${strict} with no other cup ever carrying its number`);
   });
 
   test('follow: position first: a thing that moves keeps its number; a new one gets the next', () => {

@@ -469,6 +469,8 @@ ipcMain.handle('harness:window', (_e, op) => {
     return { visible: w.isVisible(), minimized: w.isMinimized(), focused: w.isFocused() };
 });
 
+ipcMain.handle('harness:memory', () => Math.round(app.getAppMetrics().reduce((sum, p) => sum + (p.memory.privateBytes || p.memory.workingSetSize), 0) / 1000));
+
 app.whenReady().then(() => {
     writeJson(path.join(tmpDir(), 'window-opens.json'), windowOpens);
     writeJson(path.join(tmpDir(), 'downloads.json'), downloads);
