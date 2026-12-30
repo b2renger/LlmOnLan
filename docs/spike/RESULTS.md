@@ -3840,3 +3840,21 @@ LOL Vibe's real agent (`docs/spike/ide/run.js`), Qwen4 (NVFP4, Basalt 0.10) on s
 | **One shot redone** (the guide before it was shortened to 10 KB) | **5 of 5, the other shots untouched** | 152 (57 to 226) | 8,702 (14,347) | none |
 
 In the real client, one film: the tutorial's sentence, five shots, 20 s of film, no fault, in 97 s, while another tab was in use. **Limits:** one draw a task; nobody but the check judged these films; the words that are hard to read are the fault that stays, and the agent does not see its film. Next for it: let the style itself put a ground behind a text that needs one.
+
+## The chat names the tab that makes it, on the client's own words (2026-12-30, 22:55-23:28)
+
+`docs/spike/runs/apps_door/suggest-door.mjs`: 78 requests in French and English, one draw each, Qwen4 (NVFP4, Basalt 0.10) through spark-59f9's farm, thinking on, four at a time, with the text and the tools the client itself gives (`appsDoor.ts`, compiled). Judged by program (the names in the answer and in its
+calls); every miss and every name on an ordinary question read by eye.
+
+| | List | The right feature offered | A name on an ordinary question | The offer in the first 200 characters | Answer, median |
+|---|---|---|---|---|---|
+| **No creative app**, "help, then offer" | 1,287 characters, no tool | 20 of 22 | 2 of 39 | **4 of 30** | 30 s, 1,131 tokens |
+| **No creative app**, "name it first, then help" (**in v0.2.35**) | 1,295 | 20 of 22 | 1 of 39 | **30 of 30** | 23 s, 1,175 |
+| Every app, "help, then offer" | 3,316, five tools | 36 of 38 | 1 of 39 | 29 of 39 | 12 s, 546 |
+| Every app, "name it first" (**in v0.2.35**) | 3,324, five tools | 35 of 38 | 2 of 39 | **38 of 38** | 13 s, 619 |
+
+- **Why the order changed:** walked in the real client, the first wording made a page of advice about a teaser, then one line at the end: the tab makes it. The person had to read the page to learn that. The words *first* cost nothing measurable.
+- **The misses:** EffectCraft for an animated title and DeckCraft for slides (both do it; the list wanted LlmOnLan's own tab); an ESP32 program, a sketch and slides written in the answer instead of offered.
+- **The names on an ordinary question** are not offers: *a 3D printer's model is drawn in Blender*, *a shader is written in Blender, Unity…*
+- **Weak:** without an architecture app, a filmed walk through a building is sent to LOL Motion, with an honest caveat (a drawing, not a photograph).
+- **Limits:** one draw a request; one model.

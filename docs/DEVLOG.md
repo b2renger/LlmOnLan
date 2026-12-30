@@ -9,6 +9,17 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (22:20-23:31), by day: **client v0.2.35's three features: ComfyQ from the chat, the chat names the tab, a word to the agent**
+
+- **The chat says what LlmOnLan can make** (LEARN_AND_SUGGEST_PLAN step 1): the three tabs are always in the list the chat reads, also on a computer with no creative app. The first wording was right and useless: the offer stood at the end, after a page of advice. Now the first sentence names the tab or the app.
+  78 requests, four runs: RESULTS ▸ *The chat names the tab that makes it*. Tutorial 49, its picture taken on a client that found no app.
+- **A word to LOL Vibe's agent while it works** (SPEAK_WHILE_IT_WORKS_PLAN, built by a subagent, read and merged here): **Tell it** stands beside the square that stops it; the sentence goes under the reply, *read at its next step*, then *read*. The plan's two hooks were tried on the real dsh and dropped: 0.4 s more a
+  tool, and dsh's sandbox refuses them the rename that takes the sentence away, so it was said five times. A dsh plugin of ours costs nothing measurable and says it once. On spark-59f9, ten jobs whose sentence contradicts the request: 10 followed, 0 lost, 0 said twice. Unread at a stop, a failure or a closed client: it goes before the next message, once.
+  Tutorial 50.
+- **ComfyQ's push of the evening** (`b9c9db2`, 23:07) read against ours: a new card splits a song into four sounds, and a job that saves several files names each (`…~2-drums_00001_.flac`). Four players came, with no name on any: each has its own above it now (`partOf`). Its `docs/mcp.md` lists the words this client depends on, held by its own test.
+- **A fault of LOL Motion, found by a flake:** a name typed while the panel read the film's folder again was overwritten by what had been read (the scenario `k51` failed 2 runs of 10 for the subagent, never here). `film-panel.mjs` `refresh`: a change made meanwhile is the newer one. The scenario now does it on a slow read: fails without the cure, passes with it.
+- **The whole harness** on `main` before the merge (23:13-23:19): 460 of 462; the two others (`p0-store-migrate`, `p0-store-late-idb`) seeded the old chats while the page's own import still ran, on a busy computer: the seed waits for it now.
+
 ## 2026-12-30 (22:47-23:07), by day: **v0.2.34's files checked; two filed faults cured for v0.2.35**
 
 - **v0.2.34 is whole:** the release run green on its six jobs (the Intel Mac last, 23:00). 37 files; the ten archives' `.sha256` are GitHub's own digests; the five update files name files that are there, at their size; six installers downloaded (Windows, both Mac zips, the Apple-chip dmg, both AppImages) hash to what `latest*.yml` says. The hosted Mac on the released commit (`52841657049`): the unit suite green, the harness **449 of 460**; nine of the eleven failed the same way before, two (`k8-input-pinch-zooms-about-the-cursor`, `p2-regenerate`) only this time, both waits too short.

@@ -82,9 +82,8 @@ file stays the whole list.
 **The release after v0.2.33** (the owner, 2026-12-30 19:21 and 19:37), in this order:
    1. **The LOL Motion tab** (above), with the tabs' new names and order: *LOL Chat · LOL Motion · LOL Vibe · LOL Computer*. **Released in v0.2.34.**
    2. **A Docs tab inside the app, which can leave the window**, one tutorial a feature with pictures of the real app, each one validated by the owner: [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). **Released in v0.2.34**, 47 tutorials; the owner validates them by number (HUMAN_TESTS T18).
-   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). A window of ours asks for the file and sends it to the machine that
-      has the card; sounds and videos play in the answer. The sentence for privacy.md is approved ([DECISIONS](../sessions/DECISIONS.md), 2026-12-30 19:37). **M**.
-   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1), its sentence approved. **S**.
+   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). **Built 2026-12-30, for v0.2.35.** Left: one real job of each kind, when the owner says so; its question (a result carried from one machine to another).
+   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1). **Built 2026-12-30, for v0.2.35.** And **a word to LOL Vibe's agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](SPEAK_WHILE_IT_WORKS_PLAN.md)): **built 2026-12-30, for v0.2.35.**
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **M**.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
