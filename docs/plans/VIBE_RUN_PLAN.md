@@ -1,6 +1,6 @@
 # VIBE_RUN_PLAN: LOL Vibe's agent runs what it writes
 
-**Status: proposed, 2026-12-20.** The owner's word is a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
+**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); steps 2 and 3 proposed, 2026-12-20, and they come back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
 Vibe's agent has no shell and never runs its code, unlike Claude Code"*): *"maybe we should add this possibility"*.
 This plan says what it would be, what it was measured to bring, and what it risks. Nothing is built.
 
@@ -45,7 +45,9 @@ to run code; the direction is the same for the three models and it is the one a 
 
 | The program tries to | The agent's Node 24.24, and Electron 45.7's 24.23 | Node 26.13 |
 |---|---|---|
-| Read or write a file outside the project, list the home folder | refused | refused |
+| Read or write a file outside the project with Node's file functions, list the home folder | refused | refused |
+| **Write a database outside the project, read another program's database** (`node:sqlite`; Open WebUI keeps its chats in one) | **allowed** | **allowed** (26.13; Node 26.15.1's notes say it checks this, not tried) |
+| **Stop another program** (`process.kill`) | **allowed** | **allowed** |
 | Start another program, or a Node without limits | refused | refused |
 | Make a link to a folder outside | refused | refused |
 | **Follow a link that is already in the project** | **allowed, reading and writing** (tried on 24.24) | **allowed** (writing) |
