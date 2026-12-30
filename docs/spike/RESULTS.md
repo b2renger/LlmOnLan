@@ -3725,7 +3725,7 @@ The same script, Ollama 0.40.21, thinking off, two places, 108 texts a side for 
 | Context for each of two people | 16,384 | 32,768 | 16,384 | 16,384 |
 | Graphics memory taken | 5,658 MiB | 11,030 MiB, all on the card | 19,900 MiB | 23,775 MiB |
 | One person, tokens a second, two tries | 257, 261 | 179, 181 | 212, 221 | 88, 96 |
-| The 28 questions | 27 (code 9 of 10) | 27 (exact answers 6 of 7) | not run | not run (28 of 28 on 2026-12-15) |
+| The 28 questions | 27 (code 9 of 10) | 27 (exact answers 6 of 7) | not run | not run (27 of 28 before, thinking or not) |
 | Reads a screenshot | yes | yes | not run | not run |
 
 - **Qwen4 on Ollama holds up to 34 GB of Windows' memory commit** beside the card: its server keeps the last conversations in memory, up to 8 GB more than at its start. Two hundred requests took it there and it stayed.
