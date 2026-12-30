@@ -215,6 +215,14 @@ function setBlenderStatus(state, enabled) {
 }
 
 $('settings-btn').addEventListener('click', openPrefs);
+// One page a subject: the list on the left picks it, and Preferences reopen on the page a person left.
+function showPrefPage(id) {
+  for (const b of $('prefs-nav').querySelectorAll('button')) { if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  for (const s of $('prefs-pages').children) s.classList.toggle('on', s.dataset.page === id);
+  $('prefs-pages').scrollTop = 0;
+}
+$('prefs-nav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showPrefPage(b.dataset.page); });
+showPrefPage('apps');
 prefs.close.addEventListener('click', closePrefs);
 prefs.backdrop.addEventListener('click', (e) => { if (e.target === prefs.backdrop) closePrefs(); });
 
@@ -301,9 +309,11 @@ prefs.blender.addEventListener('change', async () => {
 // The creative apps behind one tool (APPS_DOOR_PLAN): a row an app, from main's list (appsDoor.ts). No switch here restarts
 // the chat: its next message asks for the list again.
 function renderApps(apps) {
-  prefs.apps.replaceChildren(...apps.map((a) => {
+  const rows = apps.map((a) => {
+    const app = document.createElement('div'); app.className = 'pref-app';
     const row = document.createElement('div'); row.className = 'pref-row';
-    const label = document.createElement('label'); label.className = 'scan-toggle'; label.title = a.what;
+    const what = document.createElement('span'); what.className = 'pref-what'; what.textContent = a.what;
+    const label = document.createElement('label'); label.className = 'scan-toggle';
     const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'pref-app-' + a.id;
     box.checked = a.installed && a.on; box.disabled = !a.installed;
     label.append(box, ' ' + a.name);
@@ -319,18 +329,23 @@ function renderApps(apps) {
         status.classList.toggle('err', !r.ok);
       });
     } else {
-      status.textContent = 'Not on this computer.';
       button.textContent = 'Its page';
       button.addEventListener('click', () => window.lol.openExternal(a.page));
     }
     box.addEventListener('change', async () => {
       box.checked = await window.lol.setAppOn(a.id, box.checked);
       status.classList.remove('err');
-      status.textContent = box.checked ? `On: ask for it in a chat, e.g. “make a book cover from one of my photos in ${a.name}.”` : 'Off.';
+      status.textContent = box.checked ? `On: ask for it in a chat, e.g. “${a.ask} in ${a.name}.”` : 'Off.';
     });
-    row.append(label, button, status);
-    return row;
-  }));
+    row.append(label, what, button);
+    app.append(row, status);
+    return app;
+  });
+  // The apps of this computer first; the others folded, each with its page.
+  const missing = document.createElement('details'); missing.className = 'pref-more';
+  const title = document.createElement('summary'); title.textContent = `Not on this computer (${apps.filter((a) => !a.installed).length})`;
+  missing.append(title, ...rows.filter((_, i) => !apps[i].installed));
+  prefs.apps.replaceChildren(...rows.filter((_, i) => apps[i].installed), ...(missing.children.length > 1 ? [missing] : []));
 }
 prefs.suggestApps.addEventListener('change', async () => {
   prefs.suggestApps.checked = await window.lol.setSuggestApps(prefs.suggestApps.checked);

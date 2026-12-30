@@ -31,10 +31,12 @@ const IDLE_MS = 30 * 60_000;
 const START_MS = 30_000;
 const CALL_MS = 280_000;             // Open WebUI drops a tool call at 300 s (its AIOHTTP_CLIENT_TIMEOUT)
 export const PICK_MS = 240_000;      // the same limit, for a person in the file window
-const HOW_ON = 'in LlmOnLan: Preferences, Assistant tools';
+const HOW_ON = 'in LlmOnLan: Preferences, Creative apps';
 
 export interface AppRow {
     id: string; name: string; what: string;
+    /** What a person could ask, shown in Preferences once the app is on: “<ask> in <name>.” */
+    ask?: string;
     /** Where it is looked for; `*` stands for one part of a name in the last folder but one, the newest first. */
     at: string[];
     /** Its own server's arguments, held to a folder. None: the app has its own tool in Open WebUI (`tool`). */
@@ -43,18 +45,49 @@ export interface AppRow {
     page?: string;
     /** Tools of the app kept from the model. */
     hide?: string[];
+    /** The app has no folder limit of its own: it runs in the chat's folder, and `strays` also looks inside its texts. */
+    loose?: true;
+    /** Commands kept from the model, by their ids: what no look at a path can hold back. */
+    never?: RegExp;
+    /** A recipe for the model, given with the app's tools (find_tools): where its own words lead a model astray. */
+    tips?: string;
     /** The file types its file window shows first (All files stays a choice). */
     opens?: string[];
 }
 const PF = process.env.ProgramFiles || 'C:\\Program Files';
-/** The apps. One row an app, no code of its own (step 2 adds the rest of the ArtCraft suite here). */
+/** An app of the ArtCraft suite: its own MCP server, without a window, held to the chat's folder by its own two options.
+ *  One that starts another way gives its own `args` (each read from its own --help, 2026-12-30). */
+const craft = (name: string, what: string, ask: string, more: Partial<AppRow> = {}): AppRow => {
+    const id = name.toLowerCase();
+    return { id, name, what, ask, at: [`${PF}\\ArtCraft\\${name}\\${id}-cli.exe`], page: `https://getartcraft.com/apps/${id}`,
+        args: (f) => ['mcp', '--headless', '--automation-read-root', f, '--automation-write-root', f], hide: ['agent_folders'], ...more };
+};
+const roots = (f: string) => ['--automation-read-root', f, '--automation-write-root', f];
+/** The apps. One row an app, no code of its own. */
 export const APPS: AppRow[] = [
-    { id: 'photocraft', name: 'PhotoCraft', what: 'retouch and assemble photos: crop, correct colours, cut out, add text, book covers (PNG, JPEG, PSD)',
-        at: [`${PF}\\ArtCraft\\PhotoCraft\\photocraft-cli.exe`], page: 'https://getartcraft.com/apps/photocraft',
-        args: (f) => ['mcp', '--headless', '--automation-read-root', f, '--automation-write-root', f], hide: ['agent_folders'],
+    craft('PhotoCraft', 'retouch and assemble photos: crop, correct colours, cut out, add text, book covers (PNG, JPEG, PSD)', 'make a book cover from one of my photos', {
         // 0.25.0 opened a small PNG, JPEG, WebP, TIFF, GIF, BMP, TGA and PDF (tried 2026-12-29); it refuses AVIF.
         // PSD, HEIC, SVG and camera raw: its program knows them, not tried here.
-        opens: ['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'gif', 'bmp', 'tga', 'heic', 'heif', 'psd', 'psb', 'pcraft', 'pdf', 'svg', 'dng', 'cr3', 'nef', 'arw'] },
+        opens: ['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'gif', 'bmp', 'tga', 'heic', 'heif', 'psd', 'psb', 'pcraft', 'pdf', 'svg', 'dng', 'cr3', 'nef', 'arw'] }),
+    craft('VectorCraft', 'draw shapes that stay sharp at any size: logos, icons, illustrations, plans to laser cut (SVG, PDF)', 'draw a logo for a bicycle workshop'),
+    craft('DesignCraft', 'lay out printed pages: leaflets, posters, booklets, magazines (PDF)', 'lay out an A5 leaflet for our exhibition', { tips: 'Sizes are in points (1 mm = 2.835; A5 is 420 by 595, A4 595 by 842). Lay the page out in one batch {commands:[{command, params}]}, where "$1.id" is the id made by step 1 (counted from 0): swatch.create {name:"Blue", color:"#1f3a4d"}; a picture: frame.create {rect:[x0,y0,x1,y1], content:"graphic"}, file.place {path, frame:"$1.id"}, object.fit {mode:"fillProportionally"}; a text, one frame each: frame.create {rect, content:"text", text}, selection.set {ids:["$4.id"]}, type.char {attrs:{fontFamily, fontStyle, size, leading:{kind:"points", value}, fill:"Blue"}}, type.para {attrs:{align:"left", spaceAfter:6}} (justified: "leftJustified"). A fill is a swatch\'s name, "[Black]" and "[Paper]" too, never a #colour. Look with render_page {page:0}; finish with execute file.exportPdf {path} or export_png {page:0, path}.' }),
+    craft('FigCraft', 'design the screens of an app or a website, and their components', 'draw the screen of a booking app'),
+    craft('EffectCraft', 'animated titles, motion graphics and effects on video (MP4)', 'animate the title of my film'),
+    // FilmCraft 0.21.1 and GridCraft 0.20.0 have no folder limit of their own: ours is the only one. FilmCraft's commands also
+    // look through any folder, open the microphone, fetch models and voices, delete media, and tell of the computer.
+    craft('FilmCraft', 'edit a film from video, pictures and sound: cuts, transitions, sound mix', 'join my two clips with a dissolve', { args: (f) => ['--data-dir', path.join(f, 'data'), 'mcp'], loose: true,
+        tips: 'Through command_run or command_batch: file.import {paths}, file.newSequence {name, width, height, fps}, then a clip with timeline.place {item, track:"V1", seconds:4, duration:{seconds:5}}: duration is how long it stays, for a photo too (clip.speedDuration changes a speed, not a length). A dissolve on a cut: sequence.applyVideoTransition {clip: the second one, effect:"cross_dissolve", edge:"in", align:"center", frames:12}. A slow zoom: effects.setParam {clip, effect:"motion", param:"scale", value, time, keyframe:true}, once at its start and once at its end. Here time is a plain number of ticks from the start of the film, 254016000000 a second (4 s: 1016064000000); any other form is ignored without an error. The second answer must say keyframes:2. A photo rarely has the shape of the film: begin the zoom at the scale where render_preview shows no black around it. Before file.exportMedia {format:"h264", path, range:"entire", wait:true}, read durationFrames in sequence_inspect: the length asked for?',
+        never: /"(mediaBrowser\.\w+|audio\.voiceover\.\w+|mixer\.record\w*|transcript\.downloadModel|tts\.downloadVoices|help\.\w+|file\.reveal|file\.importFromMediaBrowser|media\.makeOffline)"/i }),
+    craft('AniCraft', '2D character and cartoon animation, drawn frame by frame or by keys (GIF, MP4)', 'animate a bouncing ball', { args: (f) => ['mcp', '--sample', ...roots(f)],
+        tips: 'A movement is a few poses and tweens, all in one anicraft_run_script {steps:[{command, params}]}: file.new {width, height, fps, confirm:true}; draw.ellipse {x, y, w, h, fill}; modify.convert_to_symbol {name}; timeline.insert_frame {frame: the last one}: the length; for each pose, timeline.insert_keyframe {frame, advance:false}, timeline.goto {frame}, element.set_transform {x, y, sx, sy, rotation} (x and y are the middle of the drawing; the symbol stays selected); then for each stretch timeline.create_tween {frame: its first, easing}: "QuadIn" for a fall, "QuadOut" for a rise. Look at the poses only, with anicraft_render {frame}, then anicraft_run file.export_gif {path, from:0, to: the last one}. For several shapes, a layer each.' }),
+    // Its own words send a model to the typed command line, two calls a line and a prompt to close: 121 calls, a room with
+    // no door and nothing saved (2026-12-30).
+    craft('CADCraft', 'technical drawings to scale: plans, sections, dimensions (DXF, PDF)', 'draw the plan of a 6 by 4 m room, with its dimensions,', { tips: 'Draw with execute, several in one answer, not with command_line or script. Walls: one closed pline for each straight piece, which stops at every door and window (a wall with a door in it is two pieces), never the outline of the whole room. Params: line {points:[[0,0],[6000,0]]}; pline {vertices:[[x,y],…], closed}; rectang {p1, p2}; arc.csa {center, start, angle} (a door\'s swing); text {at, text, height}; dimlinear {p1, p2, at}; layer.new {name, color}, then layer.current {name} before drawing on it; erase {handles}. In millimetres, before the first dimension: dimstyle.overrides {DIMTXT:150, DIMASZ:150, DIMEXO:60, DIMEXE:100, DIMGAP:40}. Look with render; save writes the DXF, execute exportpdf {path, fit:true} the PDF.' }),
+    craft('SoundCraft', 'record and mix sound: tracks, cuts, effects, music (WAV, MP3)', 'keep the first ten seconds of my recording', { args: (f) => ['mcp', ...roots(f)] }),
+    craft('DeckCraft', 'slides for a talk: layouts, pictures, transitions (PPTX, PDF)', 'make five slides about our open day'),
+    craft('WordCraft', 'long documents to hand in or print, with headings and a table of contents: a report, a thesis (DOCX, PDF)', 'lay out my report, with a table of contents,'),
+    craft('GridCraft', 'spreadsheets: tables, formulas, charts (XLSX, CSV)', 'make the budget of a class trip', { args: () => ['mcp'], loose: true }),
+    craft('PdfCraft', 'change a PDF that exists: join, split, turn, reorder, fill in, hide a passage (PDF)', 'join my two PDFs', { args: (f) => ['mcp', '--root', f, '--compact'] }),
     { id: 'blender', name: 'Blender', what: '3D models, materials, light, renders and 3D animation', tool: 'Blender',
         at: [`${PF}\\Blender Foundation\\Blender 5.*\\blender.exe`, '/Applications/Blender.app'] },
     { id: 'twinmotion', name: 'Twinmotion', what: 'show an architecture model in its surroundings: vegetation, weather, light, walk-through images', tool: 'Twinmotion',
@@ -110,7 +143,7 @@ export const TOOLS: McpTool[] = [
 
 // The words measured in step 0 (docs/spike/runs/apps_door): the right app offered 107 times in 108.
 const DO = 'To work in one: find_tools (its tools, one line each), describe_tools (how to call the ones you need, several at once), then run_tool. For a photo or a file of the person\'s, ask_for_file.';
-const RULES = `Creative apps on this person's computer. ${DO} When the person asks for a thing one of these apps makes (a file, a picture, a layout, a model, a film), offer that app in one short sentence, or do the work with it if they asked you to; an app that is off is switched on ${HOW_ON}. For a question, an explanation, a text or code, answer as usual and do not mention the apps.`;
+const RULES = `Creative apps on this person's computer. ${DO} When the person asks for a thing one of these apps makes (a file, a picture, a layout, a model, a film), offer that app in one short sentence, or do the work with it if they asked you to; an app that is off is switched on ${HOW_ON}. For a question, an explanation, or a text, a table or code to read here, answer as usual and do not mention the apps, not even at the end.`;
 const RULES_QUIET = `Creative apps this person has switched on. ${DO} Use one when they ask for work in it.`;
 
 const text = (t: string, isError = false): Out => ({ text: t, isError });
@@ -124,18 +157,29 @@ export function chatKey(chat: string): string {
     return !c || c.includes('{{') ? 'shared00' : crypto.createHash('sha256').update(c).digest('hex').slice(0, 8);
 }
 /** PURE: does one of a call's arguments name a place outside the app's folder? The app has its own limit (PhotoCraft: its
- *  automation roots); this one is ours, for each app. Words to draw (`text`, `name`) are not paths. */
-export function strays(args: unknown, folder: string, key = ''): string | null {
+ *  automation roots); this one is ours, for each app. Words to draw (`text`, `name`) are not paths. `deep`, for an app with
+ *  no limit of its own: every text is looked at, and a path anywhere in it counts (a script, JSON inside a text). */
+export function strays(args: unknown, folder: string, deep = false, key = ''): string | null {
     if (typeof args === 'string') {
-        if (/^(text|name|title|label|content)$/i.test(key)) return null;
+        if (!deep && /^(text|name|title|label|content)$/i.test(key)) return null;
         const v = args.trim();
+        if (deep && /(?<![a-z])[a-z]:[\\/]|\\\\|file:|\.\.[\\/]|(?<!\w)~[\\/]/i.test(v.replace(folder, ''))) return args;
         if (!/^([a-z]:|file:|[\\/~])/i.test(v) && !/(^|[\\/])\.\.([\\/]|$)/.test(v)) return null;
         const to = path.resolve(folder, v); const rel = path.relative(folder, to);
         return !/^(~|file:)/i.test(v) && !rel.startsWith('..') && !path.isAbsolute(rel) ? null : args;
     }
-    if (Array.isArray(args)) { for (const v of args) { const hit = strays(v, folder, key); if (hit) return hit; } return null; }
-    if (args && typeof args === 'object') for (const [k, v] of Object.entries(args)) { const hit = strays(v, folder, k); if (hit) return hit; }
+    if (Array.isArray(args)) { for (const v of args) { const hit = strays(v, folder, deep, key); if (hit) return hit; } return null; }
+    if (args && typeof args === 'object') for (const [k, v] of Object.entries(args)) { const hit = strays(v, folder, deep, k); if (hit) return hit; }
     return null;
+}
+/** PURE: a call's arguments with each bare file name completed by the chat's folder. The apps do not agree on what a bare
+ *  name means (2026-12-30): PhotoCraft reads it from its write root, VectorCraft from its program's folder and then refuses it,
+ *  EffectCraft wants a whole path; and the model cannot give one, as `scrub` takes the folder out of every answer. Only an
+ *  argument named as a file's and holding a file's name: EffectCraft's `path` is also "transform/opacity", a drawing's "M 1 2 L 3.5 4". */
+export function placed(args: unknown, folder: string, key = ''): unknown {
+    if (typeof args === 'string') return /(path|file|output|dest|destination|src|source)s?$/i.test(key) && /^[^\n:*?"<>|]{1,200}\.[a-z][a-z0-9]{1,11}$/i.test(args) && !path.isAbsolute(args) ? path.join(folder, args) : args;
+    if (Array.isArray(args)) return args.map((v) => placed(v, folder, key));
+    return args && typeof args === 'object' ? Object.fromEntries(Object.entries(args).map(([k, v]) => [k, placed(v, folder, k)])) : args;
 }
 /** PURE: an app's words without this computer's paths: the chat's folder gone (a file is its bare name), the person's home "~". */
 export function scrub(said: string, folder: string, home = os.homedir()): string {
@@ -196,8 +240,9 @@ export function makeAppsDoor(deps: AppsDeps) {
 
     // --- an app's own server ------------------------------------------------------------------------------------------
     function start(row: AppRow, exe: string, folder: string): Live {
-        // Its working folder is not the data folder: Windows would keep that one from being moved while an app runs.
-        const p = spawn(exe, row.args!(folder), { cwd: os.tmpdir(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+        // Its working folder is not the data folder: Windows would keep that one from being moved while an app runs. An app
+        // with no folder limit reads a bare name there, so it gets the chat's (a move of the data folder ends the apps first).
+        const p = spawn(exe, row.args!(folder), { cwd: row.loose ? folder : os.tmpdir(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
         const key = `${row.id} ${folder}`; const wait = new Map<number, (m: any) => void>(); let buf = ''; let n = 0; let gone = '';
         const end = (why: string) => { gone = gone || why; for (const f of wait.values()) f({ error: { message: gone } }); wait.clear(); if (live.get(key)?.p === p) { live.delete(key); ended.add(key); } };
         p.on('error', (e) => end(`${row.name} did not start: ${e.message}`)); p.on('close', () => end(`${row.name} stopped.`)); p.stdin!.on('error', () => { /* 'close' says it */ });
@@ -274,6 +319,9 @@ export function makeAppsDoor(deps: AppsDeps) {
 
     // --- the five tools -----------------------------------------------------------------------------------------------
     async function call(chat: string, name: string, a: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
+        // One of ours asked for through run_tool: what is meant is plain, so it is answered (it was the commonest refusal left).
+        const inner = name === 'run_tool' && TOOLS.find((t) => t.name !== 'run_tool' && t.name === String(a.tool || '').replace(/^lol[-_]apps_/, ''));
+        if (inner) return call(chat, inner.name, { ...(a.arguments && typeof a.arguments === 'object' ? a.arguments : {}), app: a.app }, gone);
         if (name === 'list_apps') return text(shown().map(say).join('\n') || 'No creative app is switched on. The person switches one on ' + HOW_ON + '.');
         const want = String(a.app || '').trim().toLowerCase();
         const row = shown().find((r) => r.id === want || r.name.toLowerCase() === want);
@@ -288,7 +336,7 @@ export function makeAppsDoor(deps: AppsDeps) {
     }
     const inApp = (row: AppRow, folder: string, name: string, a: Record<string, unknown>) => use(row, folder, async (l, again) => {
         const { guide, tools } = await l.ready;
-        if (name === 'find_tools') return text(`${guide ? `${scrub(guide, folder)}\n\n` : ''}Files: this chat has a folder of its own; give a bare file name (cover.png), it is read and saved there. Save a changed version under a new name (cover-2.png): the same name writes over the first.\n\n${tools.map((t) => `${t.name}: ${firstLine(t.description)}`).join('\n')}`);
+        if (name === 'find_tools') return text(`${guide ? `${scrub(guide, folder)}\n\n` : ''}${row.tips ? `${row.tips}\n\n` : ''}Files: this chat has a folder of its own; give a bare file name (cover.png), it is read and saved there. Save a changed version under a new name (cover-2.png): the same name writes over the first.\n\n${tools.map((t) => `${t.name}: ${firstLine(t.description)}`).join('\n')}`);
         if (name === 'describe_tools') {
             const names = (Array.isArray(a.tools) ? a.tools : [a.tools]).map(String);
             const hit = tools.filter((t) => names.includes(t.name)); const miss = names.filter((w) => !hit.some((t) => t.name === w));
@@ -298,17 +346,19 @@ export function makeAppsDoor(deps: AppsDeps) {
         // at the wrong level is answered with the right one (step 0: two refusals in three were that).
         const asked = String(a.tool || '').replace(/^lol[-_]apps_/, ''); const own = (n: string) => tools.some((t) => t.name === n);
         const tool = own(asked) ? asked : asked.replace(new RegExp(`^${re(row.id)}[_.:/-]`), '');
-        if (TOOLS.some((t) => t.name === tool)) return text(`${tool} is not a tool of ${row.name}: call ${tool} itself, not through run_tool.`, true);
         if (!own(tool)) return text(`${row.name} has no tool ${tool.slice(0, 60)}. Its tools: ${tools.map((t) => t.name).join(', ')}.`, true);
         let args: unknown = a.arguments ?? {};
         if (typeof args === 'string') { try { args = JSON.parse(args); } catch { /* said below */ } }
         if (!args || typeof args !== 'object' || Array.isArray(args)) return text('arguments must be an object.', true);
-        const out = strays(args, folder);
+        if (row.never?.test(JSON.stringify(args))) return text(`That command of ${row.name} is not available here.`, true);
+        const out = strays(args, folder, row.loose);
         if (out) return text(`${JSON.stringify(out.slice(0, 80))} is outside this chat's folder. Give a bare file name; for a file of the person's, ask_for_file.`, true);
         const before = look(folder);
-        const r = await l.rpc('tools/call', { name: tool, arguments: args }, CALL_MS);
+        const r = await l.rpc('tools/call', { name: tool, arguments: placed(args, folder) }, CALL_MS);
         const items: any[] = Array.isArray(r.content) ? r.content : [];
         let said = scrub(items.filter((x) => x && x.type === 'text').map((x) => String(x.text)).join('\n'), folder);
+        // A file sent as text (VectorCraft's export without a path): nobody can use it, and the model reads it all.
+        said = said.replace(/"[A-Za-z0-9+/=]{2000,}"/g, (m) => `"(a file of ${m.length} characters, not shown: give a path to save it)"`);
         const pictures = items.filter((x) => x && (x.type === 'image' || x.type === 'audio') && typeof x.data === 'string');
         const media = pictures.filter((x) => x.data.length <= MAX_PICTURE).slice(0, 8);
         if (media.length < pictures.length) said += '\nA picture was too big to show: ask for a smaller preview.';
@@ -338,7 +388,7 @@ export function makeAppsDoor(deps: AppsDeps) {
             } catch { return null; }
         },
         /** Preferences' rows: the apps this server drives itself. */
-        list: () => rows.filter((r) => r.args).map((r) => ({ id: r.id, name: r.name, what: r.what, page: r.page || '', installed: !!find(r), on: deps.on(r.id) })),
+        list: () => rows.filter((r) => r.args).map((r) => ({ id: r.id, name: r.name, what: r.what, ask: r.ask || '', page: r.page || '', installed: !!find(r), on: deps.on(r.id) })),
         /** In new chats' selection: with "let the chat suggest" on, on a computer that has at least one app. */
         select: () => deps.suggest() && known().some((r) => r.id !== 'comfyq' && r.id !== 'lol-graphs'),
         async test(id: string): Promise<{ ok: boolean; name?: string; version?: string; tools?: number; why?: string }> {

@@ -404,7 +404,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   link and deletes what is behind it (2026-12-30, not released yet; up to v0.2.32 a move could do that). Default: `<userData>/owui-data`.
 - **Connection** — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
   "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
-- **Assistant tools** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,
+- **Creative apps** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,
   `TOOL_SERVER_CONNECTIONS`, since 2026-11-27), a "Test connection" button (the local helper, and what answers on the
   Blender port: Lab's MCP extension, the community add-on, something else or nothing: `util.ts` `probeBlender`), and the
   extension's socket port. Since 2026-11-28 (BLENDER_LAB_MCP_PLAN, in v0.2.22) the helper is Blender Lab's MCP
@@ -433,13 +433,18 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   `describe_toolsets`, `describe_tools`, `call_tool`): its description says so. UE 5.9 or later; run against a real
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
   it only inside the collapsed *Explored* group), and a point light added.
-  **The creative apps, behind one tool** (APPS_DOOR_PLAN step 1, 2026-12-29, *not released yet*; `src/main/appsDoor.ts`): the
+  **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, *not released yet*; `src/main/appsDoor.ts`): the
   switch *Let the chat suggest this computer's apps* (on by default) and a row for each app the client starts itself
-  (PhotoCraft today: its switch, off by default, *Test connection*, or its page when it is not installed). No restart.
+  (the thirteen of the ArtCraft suite: its switch, off by default, *Test connection*; those not installed are folded below, each
+  with its page). No restart.
   - Open WebUI sees one tool, *Apps on this computer*, with five small ones: `list_apps`, `find_tools`, `describe_tools`,
     `run_tool`, `ask_for_file`. The list of the apps is in its instructions, so a chat can offer one; an app that has its
     own tool (Blender, Twinmotion, Unreal, ComfyQ, the Computer) is listed too, and a call to it is answered with where to
-    switch it on. A new app is one row of the `APPS` table.
+    switch it on. A new app is one row of the `APPS` table; its `tips` are a recipe given with its tools, where the app's own words
+    lead a model astray (CADCraft, DesignCraft, FilmCraft, AniCraft).
+  - **Two apps have no folder limit of their own** (`loose`: FilmCraft, GridCraft): every text of a call is searched for a path, and
+    FilmCraft's commands that browse folders, open the microphone, fetch models or delete media never pass (`never`).
+  - A bare file name is completed by the chat's folder before the app sees it (`placed`): the apps do not agree on what one means.
   - **A folder and a process for each chat:** `<data folder>/apps/<date>-<8 hex of the chat's id>`; six processes at most,
     stopped after 30 minutes, at quit and before the data folder moves. A path outside the folder is refused here, before
     the app; the app is held to the same folder by its own arguments.

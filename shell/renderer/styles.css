@@ -321,6 +321,34 @@ webview.hidden { display: none !important; }
 .about-grid { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 13px; }
 .about-grid .ver { color: var(--muted); font-variant-numeric: tabular-nums; }
 
+/* One page a subject (the owner, 2026-12-30): the list on the left, the page on the right. */
+.modal-prefs { width: min(900px, 94%); height: min(680px, 86vh); }
+.prefs-split { display: flex; flex: 1; min-height: 0; }
+.prefs-nav { width: 184px; flex: none; padding: 10px 8px; border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.prefs-nav button {
+  text-align: left; border: 0; background: transparent; color: var(--text);
+  font-family: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+}
+.prefs-nav button:hover { background: var(--surface-2); }
+.prefs-nav button[aria-current="page"] { background: var(--surface-2); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.prefs-group { font-size: 11px; color: var(--muted); padding: 12px 10px 4px; }
+.prefs-group:first-child { padding-top: 4px; }
+.prefs-pages { flex: 1; min-width: 0; }
+.prefs-pages .pref-sec { display: none; border-bottom: 0; padding: 12px 4px 0; }
+.prefs-pages .pref-sec.on { display: block; }
+.prefs-pages h3 { font-size: 15px; margin-bottom: 6px; }
+.prefs-pages h4 { margin: 20px 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+/* An app: its switch, what it is for, its test; the rest folded. */
+.pref-app { border-top: 1px solid var(--border); padding: 8px 0; }
+.pref-app .pref-row { margin-top: 0; }
+.pref-app .scan-toggle { min-width: 132px; font-size: 13px; color: var(--text); }
+.pref-app .pref-hint { margin: 4px 0 0; }
+.pref-what { flex: 1; min-width: 140px; font-size: 12px; color: var(--muted); }
+.pref-more { margin-top: 6px; }
+.pref-more summary { font-size: 12px; color: var(--accent-hover); cursor: pointer; }
+.pref-more .pref-hint { margin-top: 6px; }
+@media (max-width: 640px) { .prefs-split { flex-direction: column; } .prefs-nav { width: auto; border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; } .prefs-group { display: none; } }
+
 .hidden { display: none !important; }
 
 /* ---- LOL Chat topbar toggle ------------------------------------------------ */
