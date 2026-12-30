@@ -489,7 +489,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      MediaPipe 0.10.35 for bodies); ten minutes on a school laptop are left.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4). Neutrino-2 was run on 2026-12-30, its network cut:
      as right as Qwen4 on the three jobs, so nothing changes for the farm.
-  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. **Done 2026-12-30:** ours 14 of 24, Pi 12, Pi running `node` 18. Our agent stays; the next step is [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md)'s safety review, the owner's to say.
+  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. **Done 2026-12-30:** ours 14 of 24, Pi 12, Pi running `node` 18. Our agent stays. From Pi's ideas (the owner, 17:40: *"Yes to all"*): the safety review
+     is done ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md), step 2 waits for the owner); a reply cut in the middle of a file is written, for after v0.2.33; a word to the agent while it works has [its plan](SPEAK_WHILE_IT_WORKS_PLAN.md).
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
      evening (22 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
