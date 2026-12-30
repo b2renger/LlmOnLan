@@ -135,8 +135,8 @@ answer, with its measures: [SCULTA](../research/SCULTA_2026-12-30.md). In short:
   Blender on the PRO 6000. **On a student's laptop** (your test, 18:12 the same day, a MacBook M1): the 100 pictures take 1.6 to 1.7 s, and the shots play at the screen's full 60 a second. And the model's program runs in a
   page that can reach neither the disk nor the network, where Blender's can do all that the person can.
 - **What Blender keeps:** true light and glass, cloth and liquids, a scene the person can open and change by hand. So Blender becomes the *better picture* of a shot, never a condition to make one.
-- **sculta makes the objects these words can't:** a gear, a twisted vase, a part to print. It adds 3.1 MB, starts in 40 ms in the same page, and its engine can reach nothing at all. But it makes still objects only, it is 28 days
-  old, and Qwen4 gets 3 objects of 10 right with it on a first answer. You said yes to bundling it (17:39): step 7b.
+- **sculta makes the objects these words can't:** a gear, a twisted vase, a part to print. It adds 3.1 MB, starts in 40 ms in the same page, and its engine can reach nothing at all. But it makes still objects only, and it is 28 days
+  old. In LOL Vibe, with our guide, Qwen4 got 9 of 10 new objects right at the first answer. You said yes to bundling it (17:39): step 7b.
 
 ### The two together
 
@@ -223,6 +223,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    installed.
    **7b. sculta comes with LlmOnLan** (your yes: 2026-12-30 17:39): its web version 0.6.0, unmodified, copied into a project's `vendor/sculta/` the first time a page asks for it, as three.js is; a guide that LOL Vibe's agent reads when it is asked for a solid object or a part to print;
    later a word of 7a's library (`solid(…)`) so that a film's shot can hold one. Its programs for Windows and the Mac are never shipped. Size **S**. *Done when:* the farm's model, asked for ten objects in LOL Vibe, makes a page where each turns and can be saved for a 3D printer, and at least 6 of 10 are right to the eye.
+   **LOL Vibe's part is built and holds this** (2026-12-30: 9 of 10, the ten saved as closed files; [SCULTA](../research/SCULTA_2026-12-30.md), part 5), on a local branch, `sculta-bundle`: it goes on `main` after v0.2.33. The word for films comes with 7a.
 8. **The two together**, and EffectCraft and AniCraft as makers from a sentence. Size **M**. *Done when:* a film holds shots from four makers.
 9. **Sound:** a voice, music (ComfyQ has two music cards), cuts on the beat (beats found on this computer, see [the vision and sound
    plan](COMPUTER_SENSES_PLAN.md)).

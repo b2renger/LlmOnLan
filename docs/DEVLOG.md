@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (17:58-18:44), by day: **sculta in LOL Vibe, built and measured** (branch `sculta-bundle`, never pushed)
+
+- **Built after the owner's yes of 17:39:** the engine's three files unmodified and pinned by hash (its WebAssembly imports nothing, tested), `solid.mjs` (ours: builds, says what floats, shows, saves), the guide `solid`, copied into a project's `vendor/sculta/` when a page asks for it. `shell/` on `main` stays frozen for T17.
+- **Measured** ([SCULTA](research/SCULTA_2026-12-30.md), part 5): ten new objects never named by the guide, **9 right at the first answer**; the first ten 8, then 9 after one fix. 19 of the 20 pages save a closed STL of the size they say.
+- **Wrong turns:** the guide said `sin` and `cos` take degrees (radians: a gear's five holes landed on two others); the first ten held four of the guide's own examples, so a second set was written before any run; my first count of the day (3 of 10) had drawn the used-up drills as if they were parts. Corrected in the note.
+- **Tests:** the branch's unit suite (2,197 pass; the five of `farm-contract` failed for want of the farm's modules in the worktree, and pass with them), lint, and the client harness over four slots: 440 of 459 at once. The 19 others, each looked at: two were the crowded moment (they pass alone); four are the screen at 125 % (they fail on `main` too, and pass now that the harness fixes its page's size);
+  thirteen are one slot whose sandbox stayed dead from `k12` on. Those pass outside that order, and the order fails on `main` too: a fault of the released client, reproduced and filed in the plans.
+
 ## 2026-12-30 (18:12, the owner's test), by day: **a student's laptop measured**: vision and a film's 3D shots on a MacBook M1
 
 The two pages of `LlmOnLan-vision-test.zip` in Chrome 157 on a MacBook M1 with 16 GB. Vision: a body 104 pictures a second, a face 67, hands 54, objects 25 (LibreYOLO26 n), several bodies 14; the bigger models 12 and 8; the processor alone 2
