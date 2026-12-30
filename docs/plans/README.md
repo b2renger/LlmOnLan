@@ -417,7 +417,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   [Research](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md).
 - **The first setup picks the model for this machine** (the owner, the same day, on autobahn: *"yes keep this idea of
   scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel
-  already knows what fits (`farm/src/capacity/scenarios.js` `recommend`). A small plan before any code.
+  already knows what fits (`farm/src/capacity/scenarios.js` `recommend`).
+  **Plan written 2026-12-30, waiting for the owner's yes: [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md).**
 - **The farm:**
   - free a person's seat when they quit (D-F1; "Free an idle seat after" covers it today);
   - ~~the class rehearsal removes its folder after a clean run~~ 2026-12-18 (`f6f3113c`);
