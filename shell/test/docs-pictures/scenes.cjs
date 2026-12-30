@@ -7,7 +7,8 @@ async function fresh(c) {
     await c.view('owui'); const o = await c.owui(); await o.until(() => document.querySelector('#chat-input') && 1, 30000);
     await o.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /Let's Go/.test(x.textContent)); if (b) b.click(); }); await c.sleep(300);
     await o.key('Escape', 'Escape', 27); await o.ev(() => { for (const b of document.querySelectorAll('button[aria-label="Close"]')) if (b.getBoundingClientRect().width) b.click(); }); await c.sleep(300); await o.click('[aria-label="New Chat"]'); await o.until(() => !document.querySelector('.chat-assistant') && document.querySelector('#chat-input') && 1); await c.sleep(500);
-    await o.ev(() => { document.body.spellcheck = false; const e = document.querySelector('#chat-input'); e.spellcheck = false; e.focus(); if (e.textContent.trim()) { getSelection().selectAllChildren(e); document.execCommand('delete'); } }); await c.sleep(200); return o;
+    await o.ev(() => { document.body.spellcheck = false; const e = document.querySelector('#chat-input'); e.spellcheck = false; e.focus(); if (e.textContent.trim()) { getSelection().selectAllChildren(e); document.execCommand('delete'); }
+        for (const b of document.querySelectorAll('#message-input-container [aria-label="Remove file"]')) b.click(); }); await c.sleep(200); return o;
 }
 /** The + of the message box, open. */
 const plus = async (c, o) => { await o.click('#input-menu-button'); await o.until(() => [...document.querySelectorAll('[role=menuitem]')].some((e) => /Upload Files/.test(e.textContent)) && 1); await c.sleep(250); };
@@ -83,7 +84,7 @@ const scenes = {
     },
     async redo(c) {
         await madeFilm(c); await shot(c, 2); const change = '.film-edit .film-field:nth-child(3) textarea'; await c.w.click(change); await c.w.type(c.words[0]);
-        await c.shoot([[1, await c.at('.film-shot:nth-child(2) .film-shot-head')], [2, await c.at(change)], [3, await c.at('.film-redo')], [4, await c.at('#chat-input')]], { all: true }); await c.w.click('.film-redo');
+        await c.shoot([[1, await c.at('.film-shot:nth-child(2) .film-shot-head')], [2, await c.at(change)], [3, await c.at('.film-redo')], [4, await c.at('#chat-input')]], { all: true }); await c.w.click('.film-redo'); await c.sleep(1500); await replied(c, 2);      // one reply at a time: the next scene waits for this one
     },
     // ---- LOL Vibe: projects made by the agent, with the tutorials' own words
     async page(c) {
@@ -130,8 +131,8 @@ const scenes = {
     },
     async solid(c) { await newProject(c, 'Support'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(2500); await c.shoot([[1, await c.at('#chat-input')], [3, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')]], { all: true }); },
     async errors(c) {
-        await newProject(c, 'Compteur'); await say(c, 'Fais index.html : un titre « Compteur » et, au chargement, un appel à la fonction demarrer() d’un fichier compte.js que j’écrirai moi-même. N’écris pas compte.js.'); await replied(c); await c.sleep(9000);
-        await c.shoot([[1, await c.at('.chat-msg.assistant blockquote, .chat-msg.assistant .chat-notice', 'The page shows')], [2, await c.at('button', 'Try to fix the errors')]], { all: true });
+        await newProject(c, 'Compteur'); await say(c, 'Fais index.html : un titre « Compteur » et, au chargement, un appel à la fonction demarrer() d’un fichier compte.js que j’écrirai moi-même. N’écris pas compte.js.'); await replied(c); await c.w.until(() => [...document.querySelectorAll('#lolchat button')].some((b) => /Try to fix the errors/.test(b.textContent)) && 1, 40000); await c.sleep(500);
+        await c.shoot([[1, await c.at('.chat-msg-note', 'The page shows')], [2, await c.at('button', 'Try to fix the errors')]], { all: true });
     },
     async scene(c) { await newProject(c, 'Chambre'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(3000); await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')]], { all: true }); },
     async slides(c) { await newProject(c, 'Cycle de l’eau'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.w.ev(() => { const e = document.querySelector('.chat-proj-size'); e.value = 'projector'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await c.sleep(2000); await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-size')], [4, await c.at('.chat-proj-browser')]], { all: true }); },
