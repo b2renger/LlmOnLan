@@ -16,6 +16,7 @@ const llamacpp = require('../llamacpp');
 const vllmMod = require('../vllm');
 const basaltMod = require('../basalt');
 const basaltSetupMod = require('../basaltSetup');
+const strataMod = require('../strata');
 const { resolvePython } = require('../python');
 const proxyApi = require('../proxy');
 const { loadConfig, ConfigSchema, VLLM_LIBRARY } = require('../config');
@@ -87,6 +88,7 @@ function loopbackPort(baseUrl) {
 // §1.4). Beside vLLM, where that reserve exists; and beside llama.cpp while the Ollama default is still the one the
 // farm ships (2026-11-10: gemma4:26b, 19 GB, chosen by nobody to fit beside llama-server, where gemma4:12b was 8). A
 // llama.cpp farm whose operator chose its own standby default keeps it, and an external server's farm keeps its choice.
+// Beside Strata too (STRATA_ENGINE_PLAN): it holds 33 to 42 GB of the computer's memory, so not a second big model there.
 const OCR_BESIDE = 'gemma4:12b';
 const SHIPPED_OLLAMA = ConfigSchema.parse({}).models[0].id;
 function resolveOcrModel(config, installed = []) {
@@ -94,7 +96,7 @@ function resolveOcrModel(config, installed = []) {
     const engine = engineOf(config);
     const def = defaultModelEntry(config);
     const shippedBesideLlama = engine === 'llamacpp' && def && String(def.id).replace(/:latest$/, '') === SHIPPED_OLLAMA;
-    if ((engine === 'vllm' || shippedBesideLlama) && installed.some((n) => n === OCR_BESIDE)) return OCR_BESIDE;
+    if ((engine === 'vllm' || shippedBesideLlama || (engine === 'external' && config.external.strata)) && installed.some((n) => n === OCR_BESIDE)) return OCR_BESIDE;
     const entries = servedEntries(config);
     const pick = entries.find((e) => e.isDefault && e.vision)
         || entries.find((e) => e.vision)
@@ -177,6 +179,7 @@ const externalHeaders = (ex) => (ex.apiKey ? { authorization: `Bearer ${ex.apiKe
 function externalAlive(ex, timeoutMs = 4000) {
     // Basalt run by the farm (BASALT_ENGINE_PLAN): up only once its model is loaded (its /models answers during the load).
     if (ex.basalt) return basaltMod.basaltHealth(ex.basalt, timeoutMs).then((h) => h === 'ready');
+    if (ex.strata) return strataMod.healthy(ex.strata, timeoutMs);
     return vllmMod.answers(ex.baseUrl, timeoutMs, externalHeaders(ex));
 }
 
@@ -207,7 +210,8 @@ function makePerfSampler(config, health, llamacppUp, vllmReady = () => false, ol
                 ? await llamacpp.fetchMetrics(perfMod.metricsUrlFor(vllmMod.baseUrl(config)), 3000)
                 : await llamacpp.fetchMetrics(perfMod.metricsUrlFor(ex.baseUrl), 3000,
                     // Basalt answers Prometheus text only when asked; its /metrics is JSON otherwise (BASALT_ENGINE_PLAN).
-                    ex.basalt ? { ...externalHeaders(ex), accept: 'text/plain' } : externalHeaders(ex));
+                    // Strata too, under vLLM's own names (its serve/prometheus.py).
+                    ex.basalt || ex.strata ? { ...externalHeaders(ex), accept: 'text/plain' } : externalHeaders(ex));
             if (!m) return health.perf;
             cur = engine === 'external' && ex.basalt ? perfMod.basaltSample(m, Date.now()) : perfMod.vllmSample(m, Date.now());
             if (!cur) { prev = null; return null; }   // it answers, but it is not a vLLM (or not Basalt)
@@ -790,8 +794,9 @@ async function run(args) {
     //     back exactly like a failed llama.cpp boot rather than refusing to start —
     //     a farm that dies because an operator-run backend is down serves nobody.
     let externalBootError = null;
-    // Basalt (external.basalt) is started by the farm itself further down, beside llama.cpp's start: not probed here.
-    if (config.external.enabled && !config.external.basalt) {
+    // Basalt and Strata (external.basalt, external.strata) are started by the farm itself further down, beside
+    // llama.cpp's start: not probed here.
+    if (config.external.enabled && !config.external.basalt && !config.external.strata) {
         const ok = await externalAlive(config.external);
         if (ok) {
             log.ok(`External engine: ${log.paint.bold(config.external.alias)} via ${log.paint.cyan(config.external.baseUrl)} ${log.paint.grey('(operator-run — this farm routes to it, never restarts it)')}`);
@@ -980,8 +985,11 @@ async function run(args) {
     const pluginReserves = () => ({ embedReserveGib: embedReserveGib(), sttReserveGib: sttReserveGib(), svgReserveGib: svgReserveGib() });
     // Plugins started before the farm is public go down with a boot that gives up.
     // And a vLLM the boot started early (FARM_START step 1): stopped, its job let go (it returns, nothing else).
+    // Strata (startStrata, below): here, for a boot that fails after it started.
+    const strataState = { starting: false, up: false };
     const stopServices = async () => {
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
+        if (strataState.up) await stopStrata();
         if (vllmEarly) { bootAborted = true; jobs.cancel('job'); await stopVllmProcess(); releaseBoot(); }
     };
 
@@ -1476,6 +1484,138 @@ async function run(args) {
         log.warn(`Basalt still answering on :${config.external.basalt.port} after 15 s — the next start may fail to bind.`);
     }
 
+    // Strata (STRATA_ENGINE_PLAN, approved by the owner 2026-12-30), run by the farm in the external slot like Basalt, for
+    // one person at home. Its own command starts and stops it, and what it starts outlives that command: so there is no
+    // child to watch, and the health tick is what sees it stop. `strataState.starting` makes the gate answer "starting".
+    async function startStrata(progress = () => {}) {
+        const ex = config.external;
+        const why = strataMod.whyNot(hw);
+        if (why) return { ok: false, message: why };
+        progress('starting Strata (its first start prepares the model: a few minutes)', null);
+        strataState.up = false;
+        strataState.starting = true;
+        // The plugins' share of the card, as for Basalt. Document reading's 9 GB only on a card that has them to give: on a
+        // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
+        const reserveGib = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
+            + embedReserveGib() + sttReserveGib() + svgReserveGib();
+        const r = await strataMod.start(ex, { reserveMib: reserveGib * 1024, onLine: (l) => progress(`Strata: ${l}`, null) });
+        strataState.starting = false;
+        if (!r.ok) return r;
+        strataState.up = true;
+        ex.baseUrl = strataMod.baseUrlOf(ex.strata);
+        ex.apiKey = null;
+        ex.model = r.model;
+        log.ok(`Strata serves ${strataMod.LABEL.replace(/ · Strata$/, '')} on 127.0.0.1:${ex.strata.port}, ${ex.parallel} at once. ${strataMod.FOR_WHOM}`);
+        return { ok: true };
+    }
+    async function stopStrata() {
+        strataState.up = false;
+        strataState.starting = false;
+        const r = await strataMod.stop(config.external.strata);
+        if (!r.ok) log.err(r.error);
+        return r;
+    }
+    // Strata stopped by itself while it served: started again once, as Basalt (onBasaltDown says the rule).
+    let strataLastRestart = 0;
+    function onStrataDown() {
+        if (stopping || !strataState.up || engineOf(config) !== 'external' || !config.external.strata) return;
+        strataState.up = false;
+        if (downAsked()) return;
+        serialize(async () => {
+            if (stopping || strataState.up || engineOf(config) !== 'external' || !config.external.strata) return;   // handled meanwhile
+            if (await strataMod.healthy(config.external.strata, 10000)) { strataState.up = true; return; }   // only slow to answer
+            if (Date.now() - strataLastRestart < 5 * 60 * 1000) {
+                log.err('Strata stopped by itself twice in 5 minutes: it is not started again. Start, in the panel\'s Strata section, starts it.');
+                return;
+            }
+            strataLastRestart = Date.now();
+            log.warn('Strata stopped by itself: the farm starts it again.');
+            const r = await startStrata();
+            if (!r.ok) log.err(`Strata did not start again: ${r.message}`);
+            else setEngineUp(true);
+        }).catch((e) => log.err(`Strata's restart failed: ${(e && e.message) || e}`));
+    }
+    function setupStrata() {
+        const why = strataMod.whyNot(hw);
+        if (why) return { ok: false, error: why };
+        if (config.external.strata) return { ok: false, error: 'Strata is already set up on this farm.' };
+        if (config.external.basalt) return { ok: false, error: 'This farm has Basalt, which uses the same place.' };
+        if (config.external.enabled) return { ok: false, error: 'This farm serves a server a developer set up, and Strata would take its place: switch to another engine first.' };
+        const root = strataMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR);
+        return runDownload('strata', 'Setting up Strata', async (progress) => {
+            const block = await strataMod.setup({ hw, root, keepFree: storageMod.KEEP_FREE }, {
+                download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
+                freeBytes: storageMod.freeBytes, ensurePack: basaltSetupMod.ensurePack, say: (t, pct) => progress(t, pct),
+            });
+            if (config.external.basalt || config.external.strata) return { ok: false, error: 'Another engine took this place meanwhile: this run changed nothing.' };
+            Object.assign(config.external, block);
+            const warn = persist('external', block);
+            if (beacon) beacon.kick();
+            return { ok: true, message: `Strata is set up${warn || ''}: press Serve with Strata to start it.` };
+        });
+    }
+    // The panel's Strata section: {action: 'start'} after it stopped twice, {action: 'settings', parallel, vision},
+    // {action: 'remove'}. Settings restart it once when it serves; ones that do not start are put back.
+    function strataAction(body) {
+        const ex = config.external; const b = body && typeof body === 'object' ? body : {};
+        if (!ex.strata) return { ok: false, error: 'Strata is not set up on this farm.' };
+        const serving = engineOf(config) === 'external';
+        if (b.action === 'start') {
+            if (!serving) return { ok: false, error: 'Strata is not this farm\'s engine now: Serve with Strata switches to it.' };
+            if (strataState.up || strataState.starting) return { ok: true, already: true, message: 'Strata already serves.' };
+            return runJob('engine', 'Starting Strata', async (progress) => {
+                const r = await startStrata(progress);
+                if (r.ok) setEngineUp(true);
+                return r.ok ? { ok: true, message: 'Strata serves again.' } : { ok: false, error: r.message };
+            });
+        }
+        if (b.action === 'settings') {
+            if (!Number.isInteger(b.parallel) || b.parallel < 1 || b.parallel > strataMod.MAX_SEATS) return { ok: false, error: `People at once: 1 to ${strataMod.MAX_SEATS}.` };
+            if (typeof b.vision !== 'boolean') return { ok: false, error: 'Pictures: on or off.' };
+            const want = { parallel: b.parallel, vision: b.vision }; const before = { parallel: ex.parallel, vision: ex.vision };
+            if (want.parallel === before.parallel && want.vision === before.vision) return { ok: true, already: true, message: 'Strata already has these settings.' };
+            return runJob('engine', 'Applying Strata\'s settings', async (progress) => {
+                Object.assign(ex, want);
+                const warn = persist('external', want);
+                if (!serving) return { ok: true, message: `Saved${warn || ''}: Strata starts with them when it serves.` };
+                const r = await startStrata(progress);
+                if (!r.ok) {
+                    Object.assign(ex, before);
+                    persist('external', before);
+                    progress('putting the previous settings back', null);
+                    const back = await startStrata(progress);
+                    setEngineUp(back.ok);
+                    return { ok: false, error: `${r.message} The previous settings are back${back.ok ? ' and Strata serves with them' : ', and Strata did not start with them either: see the farm log'}.` };
+                }
+                setEngineUp(true);
+                if (!(await restartProxy())) return { ok: false, error: 'Strata restarted, but the proxy did not come back: see the farm log.' };
+                return { ok: true, message: `Strata restarted: ${want.parallel} at once, pictures ${want.vision ? 'on' : 'off'}${warn || ''}.` };
+            });
+        }
+        if (b.action === 'remove') {
+            if (serving) return { ok: false, error: 'Strata is serving: switch to another engine first.' };
+            return runJob('engine', 'Removing Strata', async (progress) => {
+                const { root } = ex.strata;
+                progress('stopping Strata', null);
+                const s = await stopStrata();
+                if (!s.ok) return { ok: false, error: `${s.error} Nothing was deleted.` };
+                progress(`deleting ${root}`, null);
+                // The place in the settings first: a file that cannot be deleted must not leave an engine half there.
+                const r = patchConfigFile(configPath, (raw) => {
+                    const { strata, contextLength, parallel, vision, presencePenalty, model, label, ...rest } = raw.external || {};
+                    if (rest.baseUrl) raw.external = rest; else delete raw.external;   // a developer's own server, named there before
+                    return raw;
+                });
+                const warn = notSaved(r);
+                Object.assign(ex, ConfigSchema.parse({ external: (readRawConfig(configPath) || {}).external || {} }).external, { enabled: false, basalt: null, strata: null });
+                if (beacon) beacon.kick();
+                try { strataMod.removeTree(root); } catch (e) { return { ok: false, error: `Strata is removed from this farm, but a file of ${root} could not be deleted (${e.message}): delete that folder yourself.` }; }
+                return { ok: true, message: `Strata is removed, and its files are deleted${warn || ''}.` };
+            });
+        }
+        return { ok: false, error: 'Unknown action.' };
+    }
+
     // BASALT_SPARK_PLAN (approved by the owner 2026-12-17): Basalt set up from the panel, in the download slot (a pack
     // takes about 95 minutes at the school's ~6 MB/s, and the farm keeps serving meanwhile): the release, its Python side
     // and a pack, each checked, then the external block saved switched off. Serve with Basalt then runs it. Never over a
@@ -1483,6 +1623,7 @@ async function run(args) {
     function setupBasalt() {
         if (!basaltMod.isBlackwell(hw.computeCap)) return { ok: false, error: basaltMod.blackwellNote(hw.gpu, hw.computeCap) };
         if (config.external.basalt) return { ok: false, error: 'Basalt is already set up on this farm.' };
+        if (config.external.strata) return { ok: false, error: 'This farm has Strata, which uses the same place: remove Strata first.' };
         if (config.external.enabled) return { ok: false, error: 'This farm serves a server a developer set up, and Basalt would take its place: switch to another engine first.' };
         if (!basaltSetupMod.assetFor()) return { ok: false, error: `Basalt has no build for this computer (${process.platform} ${process.arch}).` };
         return runDownload('basalt', 'Setting up Basalt', async (progress) => {
@@ -1490,7 +1631,7 @@ async function run(args) {
                 download: ollama.downloadGguf, extract: llamacpp.extract, sha256File: storageMod.sha256File,
                 freeBytes: storageMod.freeBytes, resolvePython, basalt: basaltMod, say: (t, pct) => progress(t, pct),
             });
-            if (config.external.basalt) return { ok: false, error: 'Basalt was set up meanwhile: this run changed nothing.' };
+            if (config.external.basalt || config.external.strata) return { ok: false, error: 'Another engine took this place meanwhile: this run changed nothing.' };
             Object.assign(config.external, block);
             const warn = persist('external', block);
             if (beacon) beacon.kick();
@@ -2009,8 +2150,11 @@ async function run(args) {
 
     // 2b-bis. Basalt, when it is the engine (external.basalt): started and waited for here, before the routing is written
     //     with its key. Like a failed llama.cpp boot, a Basalt that cannot start serves with Ollama for this run and says why.
-    if (engineOf(config) === 'external' && config.external.basalt) {
-        const r = await startBasalt((what) => log.step(`Basalt: ${what} …`));
+    //     Strata (STRATA_ENGINE_PLAN) the same. One a crashed farm left running while another engine is chosen is stopped:
+    //     two engines would share the card.
+    if (config.external.strata && engineOf(config) !== 'external' && await strataMod.healthy(config.external.strata, 1500)) await stopStrata();
+    if (engineOf(config) === 'external' && (config.external.basalt || config.external.strata)) {
+        const r = config.external.strata ? await startStrata((what) => log.step(`${what} …`)) : await startBasalt((what) => log.step(`Basalt: ${what} …`));
         if (r.ok) {
             if (config.llamacpp.enabled) { log.info('llama.cpp stands down — one engine at a time.'); config.llamacpp.enabled = false; }
         } else {
@@ -2210,7 +2354,7 @@ async function run(args) {
                 // §3.10: while the farm's vLLM is not ready, a generation gets a 503 that says why. Its code and
                 // Retry-After say which case (review 2026-11-05: a stopped vLLM was called starting).
                 unavailable: () => {
-                    if (engineOf(config) === 'external' && config.external.basalt && basaltState.starting) {
+                    if (engineOf(config) === 'external' && ((config.external.basalt && basaltState.starting) || (config.external.strata && strataState.starting))) {
                         return { message: 'This farm\'s model is starting: a few minutes. Try again then.', code: 'lol_engine_starting', retryAfter: 120 };
                     }
                     if (engineOf(config) !== 'vllm' || vllmState.phase === 'ready') return null;
@@ -2276,6 +2420,8 @@ async function run(args) {
         basaltServeModel: () => ({ ok: false, error: 'farm still starting' }),
         basaltUpdate: () => ({ ok: false, error: 'farm still starting' }),
         basaltSettings: () => ({ ok: false, error: 'farm still starting' }),
+        setupStrata: () => ({ ok: false, error: 'farm still starting' }),
+        strataAction: () => ({ ok: false, error: 'farm still starting' }),
         setLlamacppModel: async () => ({ ok: false, error: 'farm still starting' }),
         addLibraryModel: async () => ({ ok: false, error: 'farm still starting' }),
         removeLibraryModel: async () => ({ ok: false, error: 'farm still starting' }),
@@ -2456,9 +2602,9 @@ async function run(args) {
             // The external backend is not our child — there is no exit event to
             // catch, so polling is the only way to know it died. Flipping engineUp
             // makes snapshot.healthy false and clients fail over to another farm.
-            // Not while the farm's own Basalt loads its pack (a switch from the panel): the switch's job says so, and
-            // the gate answers "starting"; a farm marked unhealthy then would send everyone to another farm.
-            if (config.external.enabled && !(config.external.basalt && basaltState.starting)) {
+            // Not while the farm's own Basalt (or Strata) loads its model (a switch from the panel): the switch's job says so,
+            // and the gate answers "starting"; a farm marked unhealthy then would send everyone to another farm.
+            if (config.external.enabled && !(config.external.basalt && basaltState.starting) && !(config.external.strata && strataState.starting)) {
                 const alive = await externalAlive(config.external);
                 if (alive !== liveHealth.engineUp) {
                     log[alive ? 'ok' : 'err'](alive
@@ -2467,6 +2613,7 @@ async function run(args) {
                     liveHealth.engineUp = alive;
                     if (beacon) beacon.kick();
                 }
+                if (!alive && config.external.strata) onStrataDown();   // no child to watch: this tick is what sees it stop
             }
             // Only advertise a plugin while it's actually answering (and it came up) — so a
             // crashed/hung instance stops being advertised to clients. Guard on `wasUp`, NOT
@@ -2531,6 +2678,8 @@ async function run(args) {
         ollamaPids: oll.spawnedPids,
         llamacppPid: llamacppChild ? llamacppChild.pid : null,
         basaltPid: basaltChild ? basaltChild.pid : null,
+        // Not a pid either: Strata's own command stops it (strata.js stop).
+        strata: engineOf(config) === 'external' ? config.external.strata : null,
         // Not a pid: vLLM outlives a crashed farm on purpose (D4). Where it lives, so `lol down` stops it.
         vllm: vllmRuntime(),
         proxyPort: config.proxy.port,
@@ -2567,6 +2716,7 @@ async function run(args) {
         await killTree(child.pid);
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
         if (llamacppChild && llamacppChild.pid) await killTree(llamacppChild.pid);
+        if (strataState.up || strataState.starting) { log.step('Stopping Strata …'); await stopStrata(); }
         // The Ollama this run started: no exit listener drops its number, so one that died hours ago may name another
         // program by now (review n° 30, H1's rule): killed only while its command line still says `ollama … serve`.
         for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);
@@ -2607,6 +2757,7 @@ async function run(args) {
         else { log.err(`LiteLLM exited unexpectedly (code ${code}). Shutting down the farm.`); clearRuntime(); }
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
         for (const pid of oll.spawnedPids) if (await isOllamaProcess(pid)) await killTree(pid);   // as above (H1's rule)
+        if (strataState.up || strataState.starting) await stopStrata();   // no pid of it is recorded: the next farm would find it on the card
         process.exit(intentional ? 0 : (code || 1));
     };
     // Bind the exit handler capturing the SPECIFIC child instance (`c`), so onProxyExit's
@@ -2882,9 +3033,23 @@ async function run(args) {
                     // what serves now: an Update Basalt leaves the running one until Basalt starts again (2026-12-23, spark-59f9)
                     running: basaltChild && basaltState.root ? basaltSetupMod.versionOf(basaltState.root) : null },
             } : null,
+            // Strata (STRATA_ENGINE_PLAN): set up here, what it serves with; or what setting it up takes, and whether this
+            // computer can (`why`: the sentence that says why not). Null where it could never run (not Windows, no NVIDIA
+            // card) or where another server has its place.
+            strata: config.external.strata ? {
+                port: config.external.strata.port, dir: config.external.strata.root, forWhom: strataMod.FOR_WHOM,
+                starting: strataState.starting, running: strataState.up || strataState.starting, why: strataMod.whyNot(hw),
+                contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.MAX_SEATS, vision: !!config.external.vision,
+            } : null,
+            strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled
+                && process.platform === 'win32' && hw.gpu && !/^unknown gpu$/i.test(hw.gpu)) ? {
+                forWhom: strataMod.FOR_WHOM, why: strataMod.whyNot(hw), gpu: hw.gpu, vramGb: hw.vramGb, ramGb: hw.ramGb,
+                downloadGb: Math.round(strataMod.DOWNLOAD_BYTES / 1e9), diskGb: Math.ceil((strataMod.DOWNLOAD_BYTES + strataMod.UNPACKED_BYTES) / 1e9),
+                dir: strataMod.setupDir(config.storage && config.storage.dir, storageMod.FARM_DIR), seats: strataMod.seatsFor(hw), contextLength: strataMod.WINDOW,
+            } : null,
             // BASALT_SPARK_PLAN: on a Blackwell farm with no Basalt yet (and no developer's external server), what Set up
             // Basalt would download and where; null otherwise, so the panel says nothing of Basalt there.
-            basaltSetup: (!config.external.basalt && !config.external.enabled && basaltMod.isBlackwell(hw.computeCap) && basaltSetupMod.assetFor()) ? {
+            basaltSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled && basaltMod.isBlackwell(hw.computeCap) && basaltSetupMod.assetFor()) ? {
                 version: basaltSetupMod.VERSION,
                 only: basaltMod.BLACKWELL_ONLY,
                 gpu: basaltMod.gpuLine(hw.gpu, hw.computeCap),
@@ -3263,7 +3428,7 @@ async function run(args) {
     // the flags, the names and the previous engine back.
     const ENGINE_NAMES = { ollama: 'Ollama', llamacpp: 'llama.cpp', vllm: 'vLLM', external: 'the external server' };
     // Basalt, when the farm runs it in the external slot (BASALT_ENGINE_PLAN): named in the switch's messages.
-    Object.defineProperty(ENGINE_NAMES, 'external', { get: () => (config.external.basalt ? 'Basalt' : 'the external server'), enumerable: true });
+    Object.defineProperty(ENGINE_NAMES, 'external', { get: () => (config.external.basalt ? 'Basalt' : config.external.strata ? 'Strata' : 'the external server'), enumerable: true });
     // The External button: while the file holds an external server a developer wrote, except one on the port of the
     // vLLM this farm runs (switching to it would stop that vLLM and find nothing there).
     function externalConfigured() {
@@ -3337,12 +3502,14 @@ async function run(args) {
             return r;
         }
         if (e === 'external' && config.external.basalt) { progress('stopping Basalt', null); await stopBasalt(); return { ok: true }; }
+        if (e === 'external' && config.external.strata) { progress('stopping Strata', null); return stopStrata(); }
         return { ok: true };   // an operator-run external server is not ours to stop
     }
     async function startEngine(e, progress) {
         if (e === 'vllm') return startVllm(progress);
         if (e === 'llamacpp') return startLlamacpp(progress);
         if (e === 'external' && config.external.basalt) return startBasalt(progress);
+        if (e === 'external' && config.external.strata) return startStrata(progress);
         if (e === 'external') {
             return (await externalAlive(config.external)) ? { ok: true }
                 : { ok: false, message: `The external server at ${config.external.baseUrl} does not answer.` };
@@ -4566,9 +4733,10 @@ async function run(args) {
             // A farm that runs Basalt and serves it now (CAPACITY_BASALT_PLAN step 1): a preset keeps the engine and its
             // settings, and switches the plugins. Its model by its pack's name ("… · Basalt" is the engine's, said apart).
             basalt: (() => {
+                // One that serves with Strata too (`engine`): the same rule, its own words.
                 const x = (fileConfig() || config).external;
-                if (!x.enabled || !x.basalt || engineOf(config) !== 'external') return null;
-                return { alias: x.alias, label: externalLabel(x).replace(/ · Basalt$/, ''), context: x.contextLength, people: x.parallel };
+                if (!x.enabled || !(x.basalt || x.strata) || engineOf(config) !== 'external') return null;
+                return { engine: x.strata ? 'Strata' : 'Basalt', alias: x.alias, label: externalLabel(x).replace(/ · (Basalt|Strata)$/, ''), context: x.contextLength, people: x.parallel };
             })(),
         };
     }
@@ -4814,6 +4982,8 @@ async function run(args) {
         basaltServeModel,
         basaltUpdate,
         basaltSettings,
+        setupStrata,
+        strataAction,
         setLlamacppModel,
         addLibraryModel: (e) => busy() ? busyErr() : serialize(() => addLibraryModel(e)),
         removeLibraryModel: (id) => busy() ? busyErr() : serialize(() => removeLibraryModel(id)),

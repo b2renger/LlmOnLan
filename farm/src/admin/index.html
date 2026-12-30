@@ -243,16 +243,18 @@ function render(s) {
   // --- what serves ----------------------------------------------------------------
   // The headline answers the two questions the panel never used to: what is users'
   // model actually called, and which engine is behind it.
-  const engineName = ENGINE_LABEL[be.engine] || 'Ollama';
+  const engineName = strataServes(s) ? 'Strata' : ENGINE_LABEL[be.engine] || 'Ollama';
   const v = s.vllm || {};
   const isV = be.engine === 'vllm';
-  const serving = SECTION_OF[be.engine] || 'ollama';
+  const serving = sectionNow(s) || 'ollama';
   noteServing(serving);
   // A server this farm does not run (set up by a developer): its model, context and
   // people at once are its own, so none of the controls below apply to it (§7.7).
   // Basalt is the farm's own (it starts and stops it, its settings are in its section): not "a server this farm does
   // not run" (the panel walked on a Basalt farm, 2026-12-21).
-  const externalRow = be.engine === 'external' && s.basalt
+  const externalRow = strataServes(s)
+    ? `<div class="hint">Serving with Strata, which this farm starts and stops. ${esc(s.strata.forWhom)} People at once and pictures are set in the Strata section below.</div>`
+    : be.engine === 'external' && s.basalt
     ? `<div class="hint">Serving with Basalt, which this farm starts and stops. Its model, each person's window and people at once are set in the Basalt section below.</div>`
     : be.engine === 'external'
     ? `<div class="warnline">Serving through a server this farm does not run, at <b>${esc(be.baseUrl || '')}</b>. `
@@ -512,9 +514,11 @@ function render(s) {
   // and its Performance, every other one ends with its Serve with button.
   const sections = section(s, 'ollama', ollamaBody)
     + section(s, 'llamacpp', llamacppSection(s, jobRunning, capacity, perfBlock))
+    // From one person to many: Strata (one person at home) before vLLM and Basalt.
+    + (s.strata || s.strataSetup ? section(s, 'strata', strataSection(s, jobRunning, capacity + perfBlock)) : '')
     + section(s, 'vllm', vllmSection(s, jobRunning, capacity, perfBlock))
     // Only while a developer configured one (D2): the panel never offers it otherwise.
-    + (s.externalConfigured || be.engine === 'external' || s.basaltSetup
+    + (!s.strata && (s.externalConfigured || be.engine === 'external' || s.basaltSetup)
       ? section(s, 'external', s.basaltSetup && !s.basalt ? basaltSetupBody(s) : (s.basalt
           // BASALT_ENGINE_PLAN (the owner, 2026-12-16): said in plain words, with this computer's GPU.
           ? `<div class="hint">${esc(s.basalt.only)} ${esc(s.basalt.gpu)}</div>`
@@ -685,6 +689,7 @@ function render(s) {
   app.querySelectorAll('button[data-serve]').forEach((b) => { b.onclick = () => engineClick(s, b.dataset.serve, b); });
   app.querySelectorAll('button[data-basalt-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/basalt-setup', {}, b, 'Setting up Basalt: its progress shows at the top'); });
   wireBasalt(s);
+  wireStrata(s);
   wirePresets(s);
   // A person's click on a section's summary (a toggle the render itself caused matches data-open and is not one).
   app.querySelectorAll('details[data-eng]').forEach((d) => d.addEventListener('toggle', () => {
@@ -886,7 +891,7 @@ function tradeLine(s, slots, ctx) {
   }
   const each = perPerson(be.engine, win, slots);
   const lead = `${edited ? 'After Apply, each' : 'Each'} person gets ${isLc && slots > 1 && be.kvUnified ? 'at least ' : ''}<b>${fmtK(each)}</b> of context`;
-  const how = ext ? (s.basalt ? ', as Basalt is set up below.' : ', as that server was set up.')
+  const how = ext ? (s.basalt ? ', as Basalt is set up below.' : s.strata ? ', the only window Strata was tried with.' : ', as that server was set up.')
     : !isLc ? ': Ollama gives every request the whole window.'
     : slots > 1 ? (be.kvUnified ? `: ${fmtK(win)} shared by ${slots}, all of it for a person alone.` : `: ${fmtK(win)} split across ${slots}.`)
     : '.';
@@ -1015,7 +1020,7 @@ function wirePresets(s) {
 }
 
 // ---- vLLM, run by the farm (docs/archive/plans/VLLM_MANAGED_PLAN.md §7) -------------------------------------------------------
-const ENGINE_LABEL ={ ollama: 'Ollama', 'llama.cpp': 'llama.cpp', llamacpp: 'llama.cpp', vllm: 'vLLM', external: 'External server' };
+const ENGINE_LABEL ={ ollama: 'Ollama', 'llama.cpp': 'llama.cpp', llamacpp: 'llama.cpp', vllm: 'vLLM', external: 'External server', strata: 'Strata' };
 const GIB = 2 ** 30;
 
 // One bar: the job (slot 'job') or the download (slot 'download'). The numbers line under it says how far, how
@@ -1061,6 +1066,9 @@ function vllmUsable(v) { return !!(v && v.supported && v.probe && !v.probe.probl
 
 // ---- The engine sections (owner, 2026-10-12) --------------------------------------------------------------------------
 const SECTION_OF = { ollama: 'ollama', 'llama.cpp': 'llamacpp', llamacpp: 'llamacpp', vllm: 'vllm', external: 'external' };
+// Strata runs in the external slot too (STRATA_ENGINE_PLAN), with a section of its own.
+const strataServes = (s) => !!(s.strata && (s.backend || {}).engine === 'external');
+const sectionNow = (s) => (strataServes(s) ? 'strata' : SECTION_OF[(s.backend || {}).engine]);
 function saveOpen() {
   try { localStorage.setItem('lolEngineOpen', JSON.stringify(engOpen)); localStorage.setItem('lolServingSeen', servingSeen || ''); } catch { /* private window */ }
 }
@@ -1069,7 +1077,7 @@ function saveOpen() {
 function secOpen(s, id) {
   if (typeof engOpen[id] === 'boolean') return engOpen[id];
   const be = s.backend || {}; const v = s.vllm || {}; const dl = s.download;
-  if (SECTION_OF[be.engine] === id) return true;
+  if (sectionNow(s) === id) return true;
   return id === 'vllm' && !!(v.takeOver || v.takenOver || (v.bootError && be.engine === 'ollama') || (dl && !dl.done && dl.kind !== 'move'));
 }
 // The engine that serves changed (a switch, a fallback): its section opens, whatever was chosen for it before.
@@ -1098,7 +1106,7 @@ function openSection(s, id) {
 // One section: its summary says the state and the one fact that matters without opening it (a real button for the
 // keyboard and screen readers: <summary>), the body holds everything about the engine.
 function section(s, id, body) {
-  const sum = SUMMARY[id](s, SECTION_OF[(s.backend || {}).engine] === id);
+  const sum = SUMMARY[id](s, sectionNow(s) === id);
   const open = secOpen(s, id);
   return `<div class="card"><details class="eng" id="eng-${id}" data-eng="${id}" data-open="${open ? '1' : '0'}"${open ? ' open' : ''}>`
     + `<summary><h2 class="ename">${engineLabel(s, id)}</h2><span class="estate"><span class="dot${sum.tone ? ' ' + sum.tone : ''}" aria-hidden="true"></span>${esc(sum.state)}${sum.fact ? ` · ${esc(sum.fact)}` : ''}</span></summary>`
@@ -1195,10 +1203,60 @@ function basaltSetupBody(s) {
     + `Then <b>Serve with Basalt</b> starts it: ${esc(String(b.seats))} people at once, 512k tokens each, pictures on.</div></span>`
     + `<span class="badges"><button class="start" data-basalt-setup="1"${dlBusy ? ' disabled' : ''}>Set up Basalt</button></span></div>`;
 }
+// Strata (STRATA_ENGINE_PLAN, the owner 2026-12-30: "we should have it as an alternative to ollama"): for one person at
+// home. Not set up: what it is, what setting it up takes, or why this computer cannot run it. Set up: its two settings, and
+// Remove, which gives the disk back. What a person changes is kept across the 5 s rebuild until Apply or Reset.
+let strataEdit = null;
+function strataSection(s, jobRunning, running) {
+  const t = s.strata || s.strataSetup;
+  const what = `<div class="hint"><b>${esc(t.forWhom)}</b> It runs one model, Qwen4 35B, and keeps in the computer's memory what the graphics card cannot hold. In our tests, on a big card held to the size of a small one (8 to 24 GB), it answered 2.5 to 5 times faster than Ollama, and as well.</div>`;
+  if (!s.strata) {
+    if (t.why) return what + `<div class="hint">${esc(t.why)}</div>`;
+    const dlBusy = !!(s.download && !s.download.done);
+    return what + `<div class="row"><span></span><span><div class="mname">Set up Strata</div>`
+      + `<div class="meta">This computer can run it: ${esc(t.gpu)}, ${esc(String(t.vramGb))} GB of graphics memory, ${esc(String(t.ramGb))} GB of memory. It then holds 33 to 42 GB of that memory while it serves.</div>`
+      + `<div class="meta">Downloads ${esc(String(t.downloadGb))} GB (the program from GitHub, the model from Hugging Face) into ${esc(t.dir)}, and checks each file: ${esc(String(t.diskGb))} GB of the disk in all. The farm keeps serving meanwhile, and an interrupted download starts that file over. `
+      + `Then <b>Serve with Strata</b> starts it: ${esc(String(t.seats))} people at once, ${esc(fmtK(t.contextLength))} tokens each, pictures read.</div></span>`
+      + `<span class="badges"><button class="start" data-strata-setup="1"${dlBusy ? ' disabled' : ''}>Set up Strata</button></span></div>`;
+  }
+  const serves = strataServes(s); const off = jobRunning ? ' disabled' : '';
+  const v = strataEdit || { parallel: t.parallel, vision: t.vision };
+  const changed = v.parallel !== t.parallel || v.vision !== t.vision;
+  return what
+    + `<div class="meta">Model: Qwen4 35B-A3B${t.starting ? ' · <b>loading…</b>' : ''}. The farm starts and stops Strata itself. Laptops never talk to Strata: they talk to the farm, and only this computer can reach it (port ${esc(String(t.port))}). `
+    + `It keeps no conversation, and sends nothing out. Each person's window: ${esc(fmtK(t.contextLength))} tokens. Its files are in ${esc(t.dir)}.</div>`
+    + (serves && !t.running ? `<div class="row"><span class="dot bad"></span><span><div class="mname">Strata is stopped</div><div class="meta">Nobody can chat until it is started, or until another engine serves. The farm log says when it stopped.</div></span><span class="badges"><button class="start" data-strata="start"${off}>Start</button></span></div>` : '')
+    + `<h3 class="subh">Settings</h3><div class="row"><span></span><span><div class="meta">`
+    + `<label>People at once <input id="stseats" type="number" min="1" max="${esc(String(t.maxSeats))}" value="${esc(String(v.parallel))}"></label> `
+    + `<label><input id="stvis" type="checkbox"${v.vision ? ' checked' : ''}> Pictures</label></div>`
+    + `<div class="meta">${esc(String(t.maxSeats))} at most. More people share the same speed, and take more of the graphics memory. Apply restarts Strata once (about a minute) if it serves.</div></span>`
+    + `<span class="badges"><button class="start" data-strata="settings"${changed && !jobRunning ? '' : ' disabled'}>Apply</button>${changed ? '<button class="stop" data-streset="1">Reset</button>' : ''}</span></div>`
+    + `<div class="row"><span></span><span><div class="mname">Remove Strata</div><div class="meta">${serves ? 'It is serving: switch to another engine first.' : 'Deletes its program and its model from this computer (about 45 GB). It can be set up again later, with the same download.'}</div></span>`
+    + `<span class="badges"><button class="stop" data-strata="remove"${serves ? ' disabled' : off}>Remove Strata</button></span></div>`
+    + (serves ? running : serveRow(s, 'strata', jobRunning));
+}
+function wireStrata(s) {
+  app.querySelectorAll('button[data-strata-setup]').forEach((b) => { b.onclick = () => post('/lol/admin/strata-setup', {}, b, 'Setting up Strata: its progress shows at the top'); });
+  const edit = () => {
+    strataEdit = { parallel: Number(app.querySelector('#stseats').value), vision: !!app.querySelector('#stvis').checked };
+    render(s);
+  };
+  for (const id of ['#stseats', '#stvis']) { const el = app.querySelector(id); if (el) el.addEventListener('change', edit); }
+  app.querySelectorAll('button[data-streset]').forEach((b) => { b.onclick = () => { strataEdit = null; render(s); }; });
+  app.querySelectorAll('button[data-strata]').forEach((b) => { b.onclick = () => {
+    const action = b.dataset.strata;
+    if (action === 'settings' && strataServes(s) && !confirm('Apply Strata\'s settings? Strata restarts: about a minute during which nobody can start a chat.')) return;
+    if (action === 'remove' && !confirm('Remove Strata? Its program and its model are deleted from this computer. To use it again, it is downloaded again.')) return;
+    const body = { action, ...(action === 'settings' ? strataEdit : {}) };
+    if (action === 'settings') strataEdit = null;
+    post('/lol/admin/strata', body, b, { start: 'Starting Strata: its progress shows at the top', settings: 'Applying Strata\'s settings', remove: 'Removing Strata' }[action]);
+  }; });
+}
 function serveRow(s, id, jobRunning) {
   const v = s.vllm || {};
   let why = '';
   if (id === 'external' && s.basalt && !s.basalt.blackwell) why = `${s.basalt.only} ${s.basalt.gpu}`;
+  if (id === 'strata') why = s.strata.why || '';
   if (id === 'llamacpp') {
     if (s.llamacppAvailable === false) why = 'Not available on this computer: there is no ready-made llama.cpp for it.';
     else if (!lcChosen(s)) why = 'Choose a model above first.';
@@ -1250,6 +1308,13 @@ const SUMMARY = {
     if (v.probe.problems.length) return { state: v.installed ? 'not set up yet' : 'not installed', tone: '', fact: chosen ? `${chosen.label} chosen` : '' };
     return { state: 'standby', tone: '', fact: chosen ? `${chosen.label} chosen · about 2 minutes to start` : 'about 2 minutes to start' };
   },
+  strata(s, serving) {
+    const t = s.strata; const who = 'for one person at home';
+    if (!t) return s.strataSetup.why ? { state: 'cannot run on this computer', tone: '', fact: '' } : { state: 'not set up', tone: '', fact: who };
+    if (!serving) return { state: 'standby', tone: '', fact: who };
+    if (t.starting) return { state: 'starting', tone: 'busy', fact: '' };
+    return t.running ? { state: 'serving', tone: 'served', fact: `${t.parallel} at ${fmtK(t.contextLength)}` } : { state: 'stopped', tone: 'bad', fact: '' };
+  },
   external(s, serving) {
     const be = s.backend || {};
     if (s.basaltSetup && !s.basalt) return { state: 'not set up', tone: '', fact: 'NVIDIA Blackwell only' };
@@ -1276,13 +1341,14 @@ function switchConfirm(s, to) {
   const be = s.backend || {}; const name = engineLabel(s, to) || to;
   if (be.engine === 'vllm') return `Switch to ${name}? vLLM stops and ${name} loads its model: about a minute, and anyone connected waits.`;
   const lc = to === 'llamacpp' ? lcChosen(s) : null;
+  if (to === 'strata') return `Switch to Strata? It loads its model: about a minute, a few more the very first time (it prepares the model), and anyone connected waits.`;
   const cost = to === 'vllm' ? 'Chat stops for about 2 minutes while vLLM loads the model (longer the very first time, while it prepares the GPU).'
     : lc ? `llama.cpp loads ${lc.label}${lc.downloaded ? ': about a minute' : `, which it downloads first${lc.sizeGb ? ` (${lc.sizeGb} GB)` : ''}: longer than a minute`}, and anyone connected waits.`
     : `${name} loads its model: about a minute, and anyone connected waits.`;
   // A server on this computer the farm does not run keeps its share of the GPU after the switch (§1.2); when it is a
   // vLLM the farm can run as it is, the way to keep it serving is said too.
   // Not Basalt: the farm stops the Basalt it runs when it switches away.
-  if (be.engine === 'external' && isLoopback(be.baseUrl) && !s.basalt) {
+  if (be.engine === 'external' && isLoopback(be.baseUrl) && !s.basalt && !s.strata) {
     const g = (s.health && s.health.gpu) || {};
     const free = g.vramTotalGb != null && g.vramUsedGb != null ? Math.round((g.vramTotalGb - g.vramUsedGb) * 10) / 10 : null;
     return `Switch to ${name}? ${cost} The server at ${be.baseUrl} keeps running and keeps its share of the GPU: ${name} gets only what is left${free != null ? ` (${free} GB free now)` : ''}.`
@@ -1302,7 +1368,7 @@ function engineClick(s, to, b) {
   if (to === 'vllm' && !vllmUsable(s.vllm)) { openSection(s, 'vllm'); return; }
   // A switch stops one engine and loads another: downtime for everyone connected, said first.
   if (!confirm(switchConfirm(s, to))) return;
-  post('/lol/admin/backend', { engine: to }, b, 'Switching…');
+  post('/lol/admin/backend', { engine: to === 'strata' ? 'external' : to }, b, 'Switching…');   // Strata's place in the settings
 }
 // "Let the farm run vLLM" (§9.2), from its section or from Serve with vLLM: what it does, before it does it.
 function takeOverConfirm(t) {

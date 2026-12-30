@@ -106,6 +106,8 @@ function refusal(method, url) {
 // (image_url, video_url, audio_url, file.file_id / file_url), its responses (input_image.image_url,
 // input_file.file_url), Anthropic's ({ type: 'url', url } as a source) and Google's (fileData.fileUri, file_data.file_uri).
 // A key's value may be the address itself or { url }; a file_id is an id, refused only when it is an address.
+// And a picture's source that names a `path`, or an address under another `type`: Strata's server reads both, in every
+// API, a file of this computer included (its serve/frontend.py `_image_source`, 2026-12-30).
 // ponytail: a list of keys, not a schema per API; a new media part in one of them is a new key here.
 const MEDIA_KEYS = new Set(['image_url', 'video_url', 'audio_url', 'file_url', 'file_uri', 'fileUri']);
 const MAX_DEPTH = 100;
@@ -123,6 +125,7 @@ function remoteMedia(v, depth = 0) {
         }
         if (k === 'file_id' && typeof x === 'string' && /^[a-z][a-z0-9+.-]*:/i.test(x.trim())) return k;
         if (k === 'url' && v.type === 'url') return 'source';
+        if (k === 'source' && v.type === 'image' && x && [x.url, x.path].some((u) => typeof u === 'string' && !/^data:/i.test(u.trim()))) return 'source';
         const f = remoteMedia(x, depth + 1);
         if (f) return f;
     }

@@ -369,6 +369,12 @@ const BasaltSchema = z.object({
     // The folder with CUDA 13's cublas64_13.dll (Windows); null: CUDA_PATH's.
     cudaBin: z.string().nullable().default(null),
 }).strict();
+// The second one the farm runs itself (STRATA_ENGINE_PLAN, approved by the owner 2026-12-30): Strata (src/strata.js), for
+// one person at home. Written by the panel's Set up Strata.
+const StrataSchema = z.object({
+    root: z.string().min(1),   // the farm's Strata folder: its programs, the model, what it prepares and writes
+    port: z.number().int().positive().max(65535).default(8782),   // on 127.0.0.1 only
+}).strict();
 
 const ExternalSchema = z.object({
     // Exclusive like llama.cpp: while this serves, NO local Ollama deployment is
@@ -404,7 +410,11 @@ const ExternalSchema = z.object({
     label: z.string().nullable().default(null),
     // Basalt, run by the farm in this slot (above); null = an operator-run server.
     basalt: BasaltSchema.nullable().default(null),
-}).strict();
+    // Strata, run by the farm in this slot (above). Never with Basalt: one place, one server.
+    strata: StrataSchema.nullable().default(null),
+}).strict()
+    .refine((x) => !(x.basalt && x.strata), { message: 'Basalt and Strata share one place: keep one of the two.' })
+    .refine((x) => !x.strata || x.parallel <= 8, { path: ['parallel'], message: 'Strata answers 8 requests at once at most.' });
 
 // vLLM, run BY THE FARM (owner, 2026-10-07; docs/archive/plans/VLLM_MANAGED_PLAN.md): the fourth engine, for many people at
 // once on a big NVIDIA GPU, on Linux or inside WSL2 on Windows. The farm installs it (farm/vllm/install.sh),

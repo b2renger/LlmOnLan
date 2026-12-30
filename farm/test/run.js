@@ -2188,6 +2188,8 @@ test('seat gate: a picture, sound, video or file named by an address never reach
         { model: 'assistant', input: [{ role: 'user', content: [{ type: 'input_file', file_url: web }] }] },
         user({ type: 'image', source: { type: 'url', url: web } }),                                     // Anthropic
         user({ type: 'tool_result', tool_use_id: 't1', content: [{ type: 'document', source: { type: 'url', url: web } }] }),
+        user({ type: 'image', source: { path: 'C:\\Users\\x\\a.png' } }),                                   // Strata's server opens a file of this computer
+        user({ type: 'image', source: { type: 'file', url: 'file:///C:/a.png' } }),
         { contents: [{ role: 'user', parts: [{ fileData: { fileUri: web, mimeType: 'image/png' } }] }] },  // Google
         { contents: [{ role: 'user', parts: [{ file_data: { file_uri: web, mime_type: 'image/png' } }] }] },
         '{"model":"assistant","messages":[{"role":"user","content":[{"type":"image_url","image\\u005furl":{"url":"https://example.com/a.png"}}]}]}',
@@ -3113,8 +3115,8 @@ test('Basalt (BASALT_ENGINE_PLAN): its command keeps privacy.md\'s conditions an
     assert.equal(servedModels(ConfigSchema.parse({ external: { enabled: true, model: 'qwen3.6' } }))[0].underlying, 'qwen3.6');
     // An operator-run external server is still never stopped: stopEngine's Basalt branch needs external.basalt.
     const up = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
-    assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt the farm runs');
-    assert.ok(/if \(config\.external\.enabled && !\(config\.external\.basalt && basaltState\.starting\)\) \{\n\s*const alive = await externalAlive/.test(up), 'the health tick leaves a loading Basalt alone (a switch from the panel): no fail-over for its load');
+    assert.ok(/if \(e === 'external' && config\.external\.basalt\) \{[^\n]*stopBasalt\(\)[^\n]*\}\n\s*if \(e === 'external' && config\.external\.strata\) \{[^\n]*stopStrata\(\)[^\n]*\}\n\s*return \{ ok: true \};\s*\/\/ an operator-run external server is not ours to stop/.test(up), 'stopEngine stops only a Basalt (or a Strata) the farm runs');
+    assert.ok(/if \(config\.external\.enabled && !\(config\.external\.basalt && basaltState\.starting\) && !\(config\.external\.strata && strataState\.starting\)\) \{\n\s*const alive = await externalAlive/.test(up), 'the health tick leaves a loading Basalt alone (a switch from the panel): no fail-over for its load');
     // Its key reaches no client: the snapshot (/lol/self, the beacon) and the panel's Basalt facts carry none of it.
     const { buildSnapshot } = require('../src/snapshot');
     const keyed = ConfigSchema.parse({ external: { enabled: true, apiKey: 'sekret-basalt-key-0123', parallel: 8, basalt: { root: 'C:/basalt', pack: 'C:/m/Qwen4.basalt' } } });
@@ -3289,7 +3291,7 @@ test('Basalt setup (BASALT_SPARK_PLAN): the pins are what Basalt signed; the bui
         "Basalt's reserve: document reading's model when OCR is on, the plugins not running yet, and 1 GB");
     assert.ok(/basaltMod\.spawnBasalt\(ex, BASALT_KEY_FILE, \{ reserveMib: reserveGib \* 1024 \}\)/.test(up), 'and Basalt starts with it (--vram-reserve-mib)');
     assert.ok(up.includes("'Basalt is already set up on this farm.'") && up.includes("runDownload('basalt', 'Setting up Basalt'"), 'never over a block already there; a download job');
-    assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
+    assert.ok(/basaltSetup: \(!config\.external\.basalt && !config\.external\.strata && !config\.external\.enabled && basaltMod\.isBlackwell\(hw\.computeCap\)/.test(up), 'offered on Blackwell only, never over a developer\'s server');
     // After the job saves the block, the Basalt section and its switch stay without a restart: both read the file live.
     assert.ok(/function externalConfigured\(\) \{\n\s*const raw = readRawConfig\(configPath\);/.test(up), 'externalConfigured reads the config file, not a value from the start');
 });
@@ -10562,6 +10564,207 @@ test('presets: the config keeps the preset (its ids are presets.js\'s), the plug
     const panel = fs.readFileSync(path.join(__dirname, '..', 'src', 'admin', 'index.html'), 'utf8');
     assert.ok(!/plugin toggles and the Blender recommendation \(this session only\)/.test(panel), 'the panel no longer says plugins are this session only');
     assert.ok(panel.includes('except the Blender recommendation (this session only)'));
+});
+
+// ---- Strata (docs/plans/STRATA_ENGINE_PLAN.md, approved by the owner 2026-12-30): the farm's own Strata, for one person at home ----
+const strataBlock = (over = {}, root = 'C:/lol/strata', port = 8782) => ConfigSchema.parse({ external: { enabled: true, contextLength: 32768, parallel: 2, vision: true, strata: { root, port }, ...over } });
+const homePc = { gpu: 'NVIDIA GeForce RTX 4070', computeCap: '8.9', driver: '591.44', vramGb: 12, ramGb: 63, unified: false };
+
+test('Strata: pinned files, each with its size and sum, never "latest"; offered only where it was tried, else the sentence that says why', () => {
+    const s = require('../src/strata');
+    for (const a of [s.CONTROL, s.ENGINE, ...s.FILES]) {
+        assert.ok(/^[0-9a-f]{64}$/.test(a.sha256) && a.bytes > 0, a.file);
+        if (a.url) assert.ok(a.url.startsWith('https://github.com/Niko1221/Strata/releases/download/v') && a.url.endsWith(`/${a.file}`) && !/latest/.test(a.url), a.url);
+        else assert.ok(/^[0-9a-f]{40}$/.test(a.rev) && require('../src/basaltSetup').packUrl(a).includes(`/${s.HUB.repo}/resolve/${s.HUB.rev}/${a.file}`), a.file);
+    }
+    assert.equal(Math.round(s.DOWNLOAD_BYTES / 1e9), 36, 'the size the panel and the docs say');
+    const why = (over, platform = 'win32', arch = 'x64') => s.whyNot({ ...homePc, ...over }, platform, arch);
+    assert.equal(why({}), null);
+    assert.equal(why({ vramGb: 8, ramGb: 64 }), null, 'an 8 GB card in a 64 GB computer');
+    assert.equal(why({ driver: null, computeCap: null }), null, 'not told: Strata itself says it at the start');
+    assert.ok(/on Windows only/.test(why({}, 'linux')) && /on Windows only/.test(why({}, 'win32', 'arm64')));
+    assert.ok(/needs an NVIDIA graphics card, and none was found/.test(why({ gpu: null })) && /none was found/.test(why({ gpu: 'Unknown GPU' })) && /none was found/.test(s.whyNot(null, 'win32', 'x64')));
+    assert.ok(/8 GB or more: this computer's NVIDIA GeForce RTX 4070 has 6 GB/.test(why({ vramGb: 6 })));
+    assert.ok(/needs an RTX card/.test(why({ computeCap: '6.1' })), 'a GTX 1080: Pascal');
+    assert.ok(/64 GB of memory: .* this one has 32 GB/.test(why({ ramGb: 32 })));
+    assert.ok(/driver 580\.65 or newer: this computer has 572\.16/.test(why({ driver: '572.16' })));
+    assert.deepEqual([s.atLeast('580.65', '580.65'), s.atLeast('580.7', '580.65'), s.atLeast('610', '580.65'), s.atLeast('12.0', 7.5)], [true, false, true, true]);
+    assert.deepEqual([s.seatsFor({ vramGb: 12 }), s.seatsFor({ vramGb: 24 }), s.seatsFor({ vramGb: 96 })], [2, 4, 4], 'places at the start');
+});
+
+test('Strata: its command and its environment. This computer only, no window opened, nothing downloaded; none of the farm\'s variables, everything it writes in the farm\'s folder, the way out closed', () => {
+    const s = require('../src/strata');
+    const root = path.join('C:', 'lol', 'strata');
+    const a = s.launchArgs(strataBlock({ parallel: 3, vision: false }, root).external, { reserveMib: 1536.4 });
+    const val = (n) => a[a.indexOf(n) + 1];
+    assert.deepEqual([val('--parallel'), val('--context'), val('--vision'), val('--access'), val('--port'), val('--vram-reserve-mib')], ['3', '32768', 'off', 'local', '8782', '1536']);
+    assert.equal(val('--model-path'), path.join(root, 'models', s.MODEL));
+    assert.ok(a.includes('--no-tui') && a.includes('--yes') && a.includes('--restart'));
+    assert.ok(!s.launchArgs(strataBlock().external).includes('--vram-reserve-mib'), 'nothing to keep free: not said');
+    const env = s.strataEnv(root, { Path: 'C:/Windows', SystemRoot: 'C:/Windows', STRATA_DEBUG: '1', strata_api_monitor: '1', PYTHONPATH: 'x', HF_TOKEN: 'secret', Temp: 'C:/Users/x/Temp', https_proxy: 'http://proxy:3128', LocalAppData: 'C:/Users/x' });
+    assert.ok(!Object.keys(env).some((k) => /^(STRATA_DEBUG|strata_api_monitor|PYTHONPATH|HF_TOKEN|Temp|https_proxy|LocalAppData)$/.test(k)), Object.keys(env).join(' '));
+    assert.equal(env.Path, 'C:/Windows', 'the rest of the environment as it is');
+    for (const k of ['STRATA_HOME', 'LOCALAPPDATA', 'APPDATA', 'TEMP', 'TMP']) assert.ok(env[k].startsWith(root), k);
+    assert.deepEqual([env.STRATA_UPDATE_CHECK, env.STRATA_NO_AUTO_UPDATE], ['0', '1'], 'its updater is off');
+    for (const k of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY']) assert.equal(env[k], 'http://127.0.0.1:9', k);
+    assert.equal(env.NO_PROXY, '127.0.0.1,localhost');
+    // The Farm app's own folder has a space, which Strata cannot use for its temporary pictures (its issue 480).
+    assert.equal(s.tmpOf('C:/Program Files/LlmOnLan Farm/.strata', { ProgramData: 'D:/PD' }), path.join('D:/PD', 'LlmOnLan-strata-tmp'));
+    assert.equal(s.tmpOf(root, {}), path.join(root, 'tmp'));
+});
+
+test('Strata: its place in the config (the external slot, one or the other of Basalt and Strata, 8 people at most), its name for people, document reading beside it', () => {
+    const { gateNames } = require('../src/snapshot');
+    const s = require('../src/strata');
+    const c = strataBlock({ parallel: 8 });
+    assert.equal(engineOf(c), 'external');
+    const bad = (over) => ConfigSchema.safeParse({ external: { enabled: true, strata: { root: 'r' }, ...over } });
+    assert.equal(bad({}).success, true);
+    assert.equal(bad({ parallel: 9 }).success, false, 'nine people at once: refused, in a hand-written file too');
+    assert.equal(bad({ basalt: { root: 'b', pack: 'p' } }).success, false, 'both: refused');
+    assert.equal(ConfigSchema.safeParse({ external: { parallel: 48 } }).success, true, 'the ceiling is Strata\'s alone');
+    assert.deepEqual(gateNames(c), { assistant: s.LABEL });
+    assert.equal(backendInfo(c, {}).slots, 8, 'the gate\'s places are Strata\'s');
+    assert.doesNotThrow(() => ConfigSchema.parse({ external: s.blockFor(homePc, 'r') }));
+    assert.deepEqual([s.blockFor(homePc, 'r').enabled, s.blockFor(homePc, 'r').parallel, s.blockFor({ vramGb: 24 }, 'r').parallel], [false, 2, 4], 'set up switched off: Serve with Strata starts it');
+    assert.equal(resolveOcrModel(c, ['qwen3.8:latest', 'gemma4:12b']), 'gemma4:12b', 'its reader: the small model, not Ollama\'s default');
+    assert.equal(s.setupDir('F:/LlmOnLan', '/farm'), path.join('F:/LlmOnLan', 'strata'));
+    assert.equal(s.setupDir(null, '/farm'), path.join('/farm', '.strata'));
+    // The gate gives as many places as Strata has: the ninth person is told to wait, whatever the panel sent.
+    const seats = seatsMod.createSeats({ capacity: () => backendInfo(c, {}).slots, idleReleaseSec: () => 900 });
+    for (let i = 1; i <= 8; i++) assert.ok(seats.admit(`10.0.0.${i}`).ok, `person ${i}`);
+    assert.equal(seats.admit('10.0.0.9').ok, false, 'the ninth waits');
+});
+
+test('Strata, a stand-in: it starts, answers under the name it gives, makes the request past its places wait, stops, says why a start failed; its pictures\' folder is emptied', async () => {
+    const s = require('../src/strata'); const fake = require('./fake-strata');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const port = await new Promise((r) => { const x = require('http').createServer().listen(0, '127.0.0.1', () => { const p = x.address().port; x.close(() => r(p)); }); });
+    const ex = strataBlock({ parallel: 2 }, root, port).external;
+    try {
+        assert.ok(/not installed in .* set it up again/.test((await s.start(ex)).message), 'an empty folder');
+        if (!fake.install(root)) return 'skip';
+        fs.mkdirSync(s.tmpOf(root), { recursive: true });
+        fs.writeFileSync(path.join(s.tmpOf(root), 'left.png'), 'x');
+        const lines = [];
+        const r = await s.start(ex, { onLine: (l) => lines.push(l) });
+        assert.deepEqual(r, { ok: true, model: fake.ID }, JSON.stringify(r));
+        assert.ok(lines.includes('Loading the model…'), 'what it says goes to the panel');
+        assert.equal(await s.healthy(ex.strata), true);
+        assert.ok(!fs.existsSync(path.join(s.tmpOf(root), 'left.png')), 'a picture a crash left is gone');
+        const seen = JSON.parse(fs.readFileSync(path.join(root, 'seen.json'), 'utf8'));
+        assert.equal(seen.argv[0], 'launch');
+        assert.equal(seen.env.HTTPS_PROXY, 'http://127.0.0.1:9', 'it runs in the sealed environment');
+        // Five requests on two places: all answered, never more than two at once.
+        const all = await Promise.all([1, 2, 3, 4, 5].map(() => fetch(`${s.baseUrlOf(ex.strata)}/chat/completions`, { method: 'POST', body: JSON.stringify({ model: fake.ID, messages: [] }) }).then((x) => x.status)));
+        assert.deepEqual(all, [200, 200, 200, 200, 200]);
+        const h = await (await fetch(`http://127.0.0.1:${port}/health`)).json();
+        assert.deepEqual([h.most, h.served], [2, 5]);
+        fs.writeFileSync(path.join(s.tmpOf(root), 'read.png'), 'x');
+        assert.deepEqual(await s.stop(ex.strata), { ok: true });
+        assert.equal(await s.healthy(ex.strata, 500), false, 'its server is gone');
+        assert.ok(!fs.existsSync(path.join(s.tmpOf(root), 'read.png')), 'and its pictures with it');
+        assert.deepEqual(await s.stop(ex.strata), { ok: true }, 'stopping a stopped one is no error');
+        fs.writeFileSync(path.join(root, 'fail'), '');
+        const f = await s.start(ex);
+        assert.equal(f.ok, false);
+        assert.ok(f.message.includes('Strata did not start') && f.message.includes('A graphics card is too full for this start.'), f.message);
+    } finally { try { await s.stop(ex.strata); } catch { /* not started */ } try { s.removeTree(root); } catch { /* a file still held: a temporary folder */ } }
+});
+
+test('Strata\'s setup: refused with no room; a file with another sum is deleted and nothing installed; else each file checked and the block switched off; a second run downloads nothing again', async () => {
+    const s = require('../src/strata'); const fake = require('./fake-strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const root = path.join(dir, 'strata');
+    const asked = []; const packs = [];
+    const deps = (over = {}) => ({
+        download: async (url) => { asked.push(url); const p = path.join(dir, path.basename(url)); fs.writeFileSync(p, 'x'); return { path: p }; },
+        sha256File: async (p) => [s.CONTROL, s.ENGINE].find((a) => a.file === path.basename(p)).sha256,
+        extract: async (zip, to) => { fake.install(path.join(dir, 'made')); fs.renameSync(path.join(dir, 'made', 'app'), to); },
+        freeBytes: async () => 500e9, ensurePack: async (f) => { packs.push(f.file); }, ...over });
+    const run = (over) => s.setup({ hw: homePc, root, keepFree: 10e9, platform: 'win32', arch: 'x64' }, deps(over));
+    try {
+        await assert.rejects(run({ freeBytes: async () => 40e9 }), /Strata needs 55 GB free in .* and 40 GB are/);
+        await assert.rejects(s.setup({ hw: { ...homePc, ramGb: 16 }, root, keepFree: 0, platform: 'win32', arch: 'x64' }, deps()), /this one has 16 GB/);
+        assert.equal(asked.length, 0, 'refused before anything is downloaded');
+        await assert.rejects(run({ sha256File: async () => 'f'.repeat(64) }), /is not the file the farm knows .* It was deleted/);
+        assert.ok(!fs.existsSync(path.join(dir, s.CONTROL.file)) && !fs.existsSync(path.join(root, 'app')), 'the wrong file is gone, nothing unpacked');
+        if (!fake.install(path.join(dir, 'try'))) return 'skip';
+        asked.length = 0;
+        const block = await run();
+        assert.deepEqual(block, s.blockFor(homePc, root));
+        assert.deepEqual(asked, [s.CONTROL.url, s.ENGINE.url]);
+        assert.deepEqual(packs, s.FILES.map((f) => f.file), 'every file of the model through the check');
+        assert.ok(!fs.existsSync(path.join(dir, s.ENGINE.file)), 'the archives are not kept');
+        await run();
+        assert.equal(asked.length, 2, 'the second run: the two programs are there');
+    } finally { try { s.removeTree(dir); } catch { /* a temporary folder */ } }
+});
+
+test('Strata removed: its folder is deleted, never what a link in it points to', () => {
+    const s = require('../src/strata');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-strata-'));
+    const kept = path.join(dir, 'kept'); const root = path.join(dir, 'strata');
+    fs.mkdirSync(kept); fs.writeFileSync(path.join(kept, 'mine.txt'), 'x');
+    fs.mkdirSync(path.join(root, 'models'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'models', 'ro.bin'), 'x'); fs.chmodSync(path.join(root, 'models', 'ro.bin'), 0o444);
+    fs.symlinkSync(kept, path.join(root, 'link'), 'junction');
+    s.removeTree(root);
+    assert.ok(!fs.existsSync(root));
+    assert.equal(fs.readFileSync(path.join(kept, 'mine.txt'), 'utf8'), 'x');
+    assert.doesNotThrow(() => s.removeTree(root), 'already gone');
+    fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('presets on a farm that serves with Strata: the engine and its settings stay, the words say Strata', () => {
+    const box = { ...prBox('NVIDIA GeForce RTX 4070', 12, { installed: false, library: prLib([]) }), basalt: { engine: 'Strata', alias: 'assistant', label: 'Qwen4 35B-A3B', context: 32768, people: 2 } };
+    const p = PR.picksFor(box).find((x) => x.id === 'balanced');
+    assert.deepEqual([p.engine, p.engineLabel], ['external', 'Strata']);
+    assert.ok(p.reasons[0].startsWith('Qwen4 35B-A3B on Strata stays as it is, 32k each for 2 people at once'), p.reasons[0]);
+    for (const x of PR.picksFor(box)) assert.ok(!/Basalt/.test(JSON.stringify([x.reasons, x.what, x.engineLabel])), `${x.id}: ${JSON.stringify(x.reasons)}`);
+});
+
+test('panel: Strata has its own section beside Ollama. Who it is for first; set up or why it cannot run; its switch, its settings (8 at most), Start when it stopped, Remove when it does not serve', () => {
+    const forWhom = require('../src/strata').FOR_WHOM;
+    const render = loadPanel();
+    const strataSetup = { forWhom, why: null, gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 63, downloadGb: 36, diskGb: 45, dir: 'C:\\lol\\strata', seats: 2, contextLength: 32768 };
+    const offer = render(adminState({ strataSetup }));
+    const sec = (html) => engSection(html, 'strata');
+    assert.ok(sec(offer).includes('For one person at home, not for a class'), 'who it is for');
+    assert.ok(/<button class="start" data-strata-setup="1">Set up Strata<\/button>/.test(offer) && offer.includes('Downloads 36 GB'), 'what it takes');
+    assert.ok(engSummary(offer, 'strata').includes('not set up · for one person at home'), engSummary(offer, 'strata'));
+    assert.ok(/data-strata-setup="1" disabled/.test(render(adminState({ strataSetup, download: { label: 'x', done: false } }))), 'off while another download runs');
+    const cannot = render(adminState({ strataSetup: { ...strataSetup, why: 'Strata needs a computer with 64 GB of memory' } }));
+    assert.ok(sec(cannot).includes('Strata needs a computer with 64 GB of memory') && !cannot.includes('data-strata-setup'), 'the reason, no button');
+    assert.ok(engSummary(cannot, 'strata').includes('cannot run on this computer'));
+    assert.ok(!render(adminState()).includes('eng-strata'), 'where it could never run: nothing of it');
+
+    const strata = { port: 8782, dir: 'C:\\lol\\strata', forWhom, starting: false, running: false, why: null, contextLength: 32768, parallel: 2, maxSeats: 8, vision: true };
+    const standby = render(adminState({ strata, externalConfigured: true }));
+    assert.ok(/data-serve="strata">Serve with Strata<\/button>/.test(standby), 'the switch');
+    assert.ok(!standby.includes('id="eng-external"'), 'one section for it, not two');
+    assert.ok(/id="stseats" type="number" min="1" max="8" value="2"/.test(standby) && /id="stvis" type="checkbox" checked/.test(standby), 'its two settings');
+    assert.ok(/data-strata="settings" disabled/.test(standby) && /data-strata="remove">Remove Strata/.test(standby), 'Apply waits for a change; Remove');
+    const unfit = render(adminState({ strata: { ...strata, why: 'Update the driver.' }, externalConfigured: true }));
+    assert.ok(/data-serve="strata" disabled/.test(unfit) && sec(unfit).includes('Update the driver.'), 'set up on a computer that cannot run it now: the switch is off and says why');
+
+    const backend = { engine: 'external', alias: 'assistant', model: 'Qwen4 35B-A3B · Strata', contextLength: 32768, contextPerSlot: 32768, slots: 2, slotsVerified: false, baseUrl: 'http://127.0.0.1:8782/v1' };
+    const on = render(adminState({ backend, strata: { ...strata, running: true }, externalConfigured: true }));
+    assert.ok(engSummary(on, 'strata').includes('serving · 2 at 32k') && engIsOpen(on, 'strata'), engSummary(on, 'strata'));
+    assert.ok(/data-strata="remove" disabled/.test(on), 'no Remove under a chat');
+    assert.ok(!on.includes('a server this farm does not run') && on.includes('Serving with Strata, which this farm starts and stops.'), 'its own words');
+    const down = render(adminState({ backend, strata, externalConfigured: true }));
+    assert.ok(down.includes('Strata is stopped') && /data-strata="start">Start/.test(down) && engSummary(down, 'strata').includes('stopped'));
+    const loading = render(adminState({ backend, strata: { ...strata, starting: true, running: true }, externalConfigured: true }));
+    assert.ok(engSummary(loading, 'strata').includes('starting') && sec(loading).includes('loading…'));
+    // The switch, both ways: its cost is said, and the name in the settings is the external slot's.
+    const sent = []; const asked = [];
+    const press = loadPanel({ confirm: (m) => { asked.push(m); return true; }, fetch: (u, o) => { if (o && o.method === 'POST') sent.push([u, JSON.parse(o.body)]); return new Promise(() => {}); } });
+    const st = adminState({ strata, externalConfigured: true });
+    press(st); press.engineClick(st, 'strata', { dataset: {}, disabled: false });
+    assert.deepEqual(sent[0], ['/lol/admin/backend', { engine: 'external' }]);
+    assert.ok(asked[0].startsWith('Switch to Strata? It loads its model: about a minute'), asked[0]);
+    assert.ok(!/keeps running and keeps its share of the GPU/.test(render.switchConfirm(adminState({ backend, strata: { ...strata, running: true } }), 'ollama')), 'the farm stops its own Strata');
 });
 
 // A test that cannot run here (another OS, no venv, no symbolic links, a farm-only copy) returns 'skip': counted

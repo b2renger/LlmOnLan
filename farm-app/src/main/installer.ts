@@ -49,7 +49,7 @@ export function ollamaBase(configText?: string | null): string {
 // own. Any name starting with lol.config.json is refused too (farmCopyKeeps): the config and its backups
 // (lol.config.json.before-managed-vllm) hold the farm password and the admin token. Keep it in step with the ../farm
 // filter in electron-builder.yml (the installer's copy): test/supervisor.test.js checks both against one list.
-const FARM_COPY_SKIP = new Set(['.venv', '.searxng', '.extract', '.kokoro', '.classify', '.stt', '.svg', '.models', '.llamacpp', '.basalt', '.git', '.lol-runtime.json', '.lol-id', '.lol-secret', '.lol-storage-move.json', '.replaced']);
+const FARM_COPY_SKIP = new Set(['.venv', '.searxng', '.extract', '.kokoro', '.classify', '.stt', '.svg', '.models', '.llamacpp', '.basalt', '.strata', '.git', '.lol-runtime.json', '.lol-id', '.lol-secret', '.lol-storage-move.json', '.replaced']);
 
 type Emit = (p: SetupProgress) => void;
 
