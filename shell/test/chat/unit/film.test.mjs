@@ -112,7 +112,10 @@ export default (/** @type {any} */ test) => {
 
   test('look: only the shots a turn drew again are looked at; all of them when what they share changed', () => {
     assert.deepEqual(drawnBy(film, ['shots\\02-pont\\shot.mjs', 'refs/x.png']), ['02-pont']); assert.deepEqual(drawnBy(film, ['C:/p/shots/01-depart/shot.mjs']), ['01-depart']);
-    assert.equal(drawnBy(film, ['look.mjs']).length, 3); assert.equal(drawnBy(film, ['film.json']).length, 3); assert.deepEqual(drawnBy(film, ['notes.md']), []);
+    // The third shot is a film somebody brought: it has no text of the agent's, so there is nothing in it to correct.
+    for (const all of ['look.mjs', 'film.json']) assert.deepEqual(drawnBy(film, [all]), film.shots.filter((/** @type {any} */ s) => !s.file).map((/** @type {any} */ s) => s.id));
+    assert.ok(film.shots.some((/** @type {any} */ s) => s.file)); assert.deepEqual(drawnBy(film, ['notes.md']), []);
+    assert.match(askMend(setShot(film, '02-pont', { maker: '3d' }), [{ id: '02-pont', in: 1, what: 'x' }]), /, in 3D \(the motion-3d skill\), in shots\/02-pont\/shot\.mjs, 1 s after/);
   });
 
   test('hand: a work found in the folder is put in the list, a person\'s “without it” stays, and the list is not written for nothing', () => {

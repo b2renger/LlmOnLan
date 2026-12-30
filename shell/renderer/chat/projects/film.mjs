@@ -80,10 +80,11 @@ export function addShot(film, o, paths = []) {
 /** @param {string} about @param {number} seconds */
 export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motion, about ${seconds} seconds. film.json is ready, with the format and the style I chose: write the list and every shot.)`;
 
+const how = (/** @type {any} */ s) => (s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : '');
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : ''}in ${fileOf(s)}: ${s.ask || s.name || s.id}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${how(s)}in ${fileOf(s)}: ${s.ask || s.name || s.id}`;
   const head = rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
 }
@@ -97,15 +98,15 @@ export function guarded(paths, film, ids) {
 /** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found */
 export function askMend(film, found) {
   const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
-  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, in ${fileOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, ${how(film.shots[at(f.id)])}in ${fileOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
   return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${lines.join('\n')}\nLeave a shot as it is when what is said of it is not a mistake.`;
 }
 
-/** The shots a turn drew again, from the files it changed: all of them when what they share changed. @param {any} film @param {string[]} files */
+/** The shots a turn drew again, from the files it changed: all of them when what they share changed. Not one that is a film of its maker's (`file`): it has no text to correct. @param {any} film @param {string[]} files */
 export function drawnBy(film, files) {
-  const at = files.map((f) => f.replace(/\\/g, '/'));
-  if (at.some((f) => /(^|\/)(film\.json|look\.mjs)$/.test(f))) return film.shots.map((/** @type {any} */ s) => s.id);
-  return film.shots.map((/** @type {any} */ s) => s.id).filter((/** @type {string} */ id) => at.some((f) => f.includes(`shots/${id}/`)));
+  const at = files.map((f) => f.replace(/\\/g, '/')); const ids = film.shots.filter((/** @type {any} */ s) => !s.file).map((/** @type {any} */ s) => s.id);
+  if (at.some((f) => /(^|\/)(film\.json|look\.mjs)$/.test(f))) return ids;
+  return ids.filter((/** @type {string} */ id) => at.some((f) => f.includes(`shots/${id}/`)));
 }
 
 // ---- the work done by hand (LOL_MOTION_PLAN step 4) -------------------------------------------------------------------------
