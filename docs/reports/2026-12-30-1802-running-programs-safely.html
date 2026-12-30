@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can LOL Vibe's agent run its own programs safely?</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-30 · 18:02 · <a href="index.html">all the reports</a></p>
+<h1>Can LOL Vibe's agent run its own programs safely?</h1>
+<p class="lead">Yes. The client already carries a wall strong enough for it: the one that holds web pages. I recommend building the tool on that, off by default.</p>
+</header>
+<main>
+<h2>What you asked</h2>
+<p>You said <em>"Yes to all"</em> at 17:40, and one part was the safety review that must come before our agent runs its own programs. Nothing in the app has changed.</p>
+<h2>Why it needs a wall</h2>
+<p>A program can be wrong. It can also be steered by a trapped document that the agent has read. So it must not reach the person's files, the network or other programs, even if it tries.</p>
+<h2>Two ways, both tried on this Windows computer</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Node, with its own limits</th><th>A closed, hidden browser window</th></tr>
+<tr><td>Made to hold a hostile program</td><td>No. Its makers write: <em>"This feature does not protect against malicious code."</em></td><td><strong>Yes.</strong> It is what holds any web page</td></tr>
+<tr><td>What got out</td><td>Nothing on the newest Node I had, once I had closed four more doors. On the one we ship, the whole network stays open</td><td><strong>Nothing.</strong> A program there has 14 ways to reach the network. With nothing closed, all 14 reached me; closed, none did</td></tr>
+<tr><td>130 programs that an agent had really run on our tasks</td><td>All end as they should</td><td>All end as they should, in about half a second each</td></tr>
+<tr><td>What it needs</td><td>A newer Node to ship</td><td>A small stand-in for the parts of Node that programs use, to write and keep up</td></tr>
+</table></div>
+<p>An endless program is stopped after its time limit, and the window still answers.</p>
+<p>The limit of the second way: it runs plain programs and tests. It doesn't run a program that needs a package, a real folder or another program. The agent would say so, and the person would run that one.</p>
+<h2>Two faults found in the client people use today</h2>
+<ul>
+<li><strong>The page check isn't fully closed.</strong> After a reply, LOL Vibe opens the page once in a hidden window to look for errors. A page can still send something out by one road (WebTransport). To repair after v0.2.33.</li>
+<li><strong>A page can have a name looked up on the internet,</strong> in that check and in the Computer's sandbox. A name can carry a few words out. I found no cure yet.</li>
+</ul>
+<p>Both need a page written to do harm.</p>
+<h2>Also measured: the model's name</h2>
+<p>Pi tells the model its real name, and says that this matters. On our agent, Qwen4 then writes about twice as much and is not more often right (6 of 9, against 8 of 11 without it). So nothing changes there.</p>
+<h2>What I haven't tried</h2>
+<ul>
+<li>The Mac and Linux. The window is the same engine there, so I expect the same result, but it must be checked before the tool ships.</li>
+<li>A program that fills the memory.</li>
+<li>Programs of our own agent. The 130 were written by Pi's, on eight tasks with no page and no 3D.</li>
+</ul>
+<h2>What I need from you</h2>
+<p><strong>Shall I build the tool that lets LOL Vibe's agent run its own program, in the closed window, switched off until a person turns it on?</strong> It would come after v0.2.33. I recommend yes: in the test with Pi, an agent that could run its program got 18 of 24 tasks right, against 12 when it couldn't. If you don't answer, it waits.</p>
+<h2>To read more</h2>
+<p>Every attempt and what isn't proved: <a href="../research/RUN_SAFETY_2026-12-30.md">RUN_SAFETY</a>. The plan: <a href="../plans/VIBE_RUN_PLAN.md">VIBE_RUN_PLAN</a>.</p>
+</main>
+</body>
+</html>
