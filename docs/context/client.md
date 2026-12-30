@@ -297,8 +297,8 @@
   the studio's (the mock, and the real dsh with the switch and without), and the harness's `k54`: the review's attempts at a listening
   computer (with an ordinary window as control: they arrive from it), the time, the memory, Stop, and 17 programs with the same words as
   in Node; `docs/spike/runs/run-limits/product.cjs` replays recorded programs with the product's code, and `IDE_RUN=1` gives the bench
-  (`docs/spike/ide/run.js`) the same window. Any one of the network walls can go and the others still hold, so `k54` fails only when
-  they are all gone: a change to one is to be read, not left to the test.
+  (`docs/spike/ide/run.js`) the same window. The walls cover each other: with one of them gone the attempts of `k54` still do not get
+  out, so each is asked for by itself too, in `run-program.test.mjs` (taken out one at a time, 25 of 25 turn it red).
   **Keep going until done** (2026-09-29, [IDE_PLAN §6](../../docs/plans/IDE_PLAN.md)): a person's per-project switch (off by
   default, forgotten at restart) that turns on dsh's own goal loop — the model sets a goal, dsh starts round after round
   until the model marks it complete — as ONE reply (`◎ Round n of 10`), ≤ 10 rounds (`GOAL_ROUNDS`), maxTokens 16384,

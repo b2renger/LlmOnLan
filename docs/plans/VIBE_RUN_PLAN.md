@@ -90,7 +90,7 @@ So with the Node we ship, a program could send the project's files away.
 | The programs an agent really writes | the review's 130, with the product's code: 130 end as in Node, 110 with the same words (the rest: the last digit of a sine, the form of the test report); 32 failures of 32 for the same reason; a quarter of a second each (median) |
 | Off, it is not there | the real dsh is offered `run` with the switch and not without it |
 
-**What the test does not see.** The walls cover each other: with any one of the three network walls taken out (the policy, the cancelled requests, the dead proxy), nothing gets out still, so `k54` stays green. It fails when the three are gone (12 roads of 14 out), and when the store is not emptied between runs.
+**A wall that falls is seen, twice.** The walls cover each other, so the attempts alone would not tell: with one of the three network walls taken out (the policy, the cancelled requests, the dead proxy) nothing gets out still; with two, one road of 14 in one of the three pairs; with the three, 12. So each wall is also asked for by itself, in the unit test `run-program`: 25 were taken out one at a time (these three, the permissions, the sandbox, the emptied store, what is taken from the page and the worker, the closing of the window…), and the test went red 25 times.
 **Not on a Mac yet**: `k54` is in the harness that the *Mac check* runs. It must be green there before this ships.
 **A limit kept on purpose:** two ES modules that import each other are refused, in a sentence that says so.
 
