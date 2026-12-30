@@ -22,7 +22,7 @@ model*, one honest line for each. Too little disk is said there, with Install gr
 |---|---|---|
 | 48 GB or more | Qwen4 35B (`qwen4:35b-a3b`) | 37 GB, and the reader's 8 |
 | 24 to 47 GB | Gemma 4 26B (`gemma4:26b`) | 19 GB, and the reader's 8 |
-| 10 to 23 GB | Gemma 4 12B (`gemma4:12b`) | 8 GB |
+| 12 to 23 GB | Gemma 4 12B (`gemma4:12b`) | 8 GB |
 | less, or no NVIDIA card | Gemma 4 E4B (`gemma4:e4b`) | 6.6 GB |
 
 A Mac and a DGX Spark share one memory between everything: two thirds of it count. The memory of an AMD or Intel card is
@@ -222,6 +222,6 @@ electron-updater pointed at it (a small change).
 | Target | Status | Notes |
 |---|---|---|
 | **Windows + NVIDIA (x64)** | primary | bundled Ollama uses CUDA; per-user one-click NSIS. First download trips SmartScreen (unsigned). Ollama, llama.cpp, and vLLM inside WSL2 on a card of about 27 GB or more as the farm ships (18 GB with document reading off) — never an RTX 4070; a 4090 only with document reading off, a 4080 only with document reading and document search off. Basalt on a Blackwell card. |
-| **macOS Apple Silicon (arm64)** | supported | ad-hoc signed (right-click → Open on first launch). The first screen counts two thirds of its memory: Gemma 4 12B from 16 GB, Gemma 4 26B from 36 GB, Qwen4 35B from 72 GB, Gemma 4 E4B below. Ollama only: no llama.cpp build for it, no vLLM. |
+| **macOS Apple Silicon (arm64)** | supported | ad-hoc signed (right-click → Open on first launch). The first screen counts two thirds of its memory: Gemma 4 12B from 18 GB, Gemma 4 26B from 36 GB, Qwen4 35B from 72 GB, Gemma 4 E4B below. Ollama only: no llama.cpp build for it, no vLLM. |
 | **NVIDIA DGX Spark (linux arm64)** | supported | AppImage built on `ubuntu-24.04-arm`; Ollama, llama.cpp, vLLM (8 people at 64k on Qwen3.6) and Basalt. Launch at login starts the farm only when someone logs in to the desktop. Needs FUSE (`--appimage-extract-and-run` is the FUSE-free fallback). |
 | **Linux x64** | no build | Run the `lol` CLI instead ([farm/README.md](../farm/README.md)): Ollama and vLLM; Basalt on a Blackwell card; llama.cpp only with a llama-server you build. |

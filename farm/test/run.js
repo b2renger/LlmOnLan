@@ -9939,18 +9939,18 @@ test('storage move (review m11): a vLLM move is refused while an install or a do
 test('first setup: each row of the table at its edges, a Mac and a shared memory at two thirds, no NVIDIA card (FIRST_SETUP_PLAN step 1)', () => {
     const { chooseFirstModel } = require('../src/firstModel');
     const pc = (vramGb, over = {}) => chooseFirstModel({ gpu: 'NVIDIA GeForce RTX 4070', vramGb, ramGb: 64, unified: false, platform: 'win32', arch: 'x64', ...over }).id;
-    assert.deepEqual([96, 48, 47, 24, 23, 12, 10, 9, 4].map((gb) => `${gb} ${pc(gb)}`), ['96 qwen4:35b-a3b', '48 qwen4:35b-a3b', '47 gemma4:26b', '24 gemma4:26b',
-        '23 gemma4:12b', '12 gemma4:12b', '10 gemma4:12b', '9 gemma4:e4b', '4 gemma4:e4b']);
+    assert.deepEqual([96, 48, 47, 24, 23, 12, 11, 8, 4].map((gb) => `${gb} ${pc(gb)}`), ['96 qwen4:35b-a3b', '48 qwen4:35b-a3b', '47 gemma4:26b', '24 gemma4:26b',
+        '23 gemma4:12b', '12 gemma4:12b', '11 gemma4:e4b', '8 gemma4:e4b', '4 gemma4:e4b']);
     // No card read: none in the computer, or an AMD or Intel one (systemInfo.js: 'Unknown GPU', 0), however much memory.
     assert.equal(pc(0, { gpu: 'Unknown GPU', ramGb: 128 }), 'gemma4:e4b');
     // A Mac says nothing to nvidia-smi: two thirds of its memory. An Intel Mac has no such memory.
     const mac = (ramGb, arch = 'arm64') => pc(0, { gpu: 'Unknown GPU', ramGb, platform: 'darwin', arch });
-    assert.deepEqual([8, 16, 32, 36, 64, 72, 96].map((gb) => `${gb} ${mac(gb)}`), ['8 gemma4:e4b', '16 gemma4:12b', '32 gemma4:12b', '36 gemma4:26b', '64 gemma4:26b',
+    assert.deepEqual([8, 16, 18, 32, 36, 64, 72, 96].map((gb) => `${gb} ${mac(gb)}`), ['8 gemma4:e4b', '16 gemma4:e4b', '18 gemma4:12b', '32 gemma4:12b', '36 gemma4:26b', '64 gemma4:26b',
         '72 qwen4:35b-a3b', '96 qwen4:35b-a3b']);
     assert.equal(mac(64, 'x64'), 'gemma4:e4b');
     // A DGX Spark: the graphics share its 119 GB (detectHardware's `unified`, vramGb the whole of it).
     assert.equal(pc(119, { gpu: 'NVIDIA GB10', ramGb: 119, unified: true, platform: 'linux', arch: 'arm64' }), 'qwen4:35b-a3b');
-    assert.equal(pc(16, { gpu: 'NVIDIA Jetson', ramGb: 16, unified: true, platform: 'linux', arch: 'arm64' }), 'gemma4:12b', 'counted at two thirds, not whole');
+    assert.equal(pc(16, { gpu: 'NVIDIA Jetson', ramGb: 16, unified: true, platform: 'linux', arch: 'arm64' }), 'gemma4:e4b', 'counted at two thirds, not whole');
 });
 
 test('first setup: every model reads pictures, a small computer downloads one model, and the screen claims nothing we have not measured (FIRST_SETUP_PLAN step 2)', () => {
@@ -9965,7 +9965,7 @@ test('first setup: every model reads pictures, a small computer downloads one mo
     const card12 = at(12);
     assert.deepEqual(card12.memory, { kind: 'card', gb: 12 });
     assert.deepEqual(card12.choices.map((c) => c.id), ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b'], 'the pick first, then the others, biggest first');
-    assert.equal(card12.choices[0].line, "It reads pictures. It fits in this card's memory. 26 of 28 right on our quality check.");
+    assert.equal(card12.choices[0].line, "It reads pictures. It fits in this card's memory. 27 of 28 right on our quality check.");
     assert.equal(card12.choices[2].line, 'Too big for this card: a part of it would run on the processor, and it would answer slowly. 28 of 28 right on our quality check.');
     // The 12B reads the scanned pages itself; the bigger ones bring the farm's reader (config.js preinstall).
     const reader = Object.fromEntries(card12.choices.map((c) => [c.id, c.reader && c.reader.id]));
@@ -10125,6 +10125,10 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
         // No model proven with the coding agent serves here: LOL Vibe keeps llama.cpp's model, and says so.
         assert.ok(PR.pickFor('vibe', PR_BOX[name]()).reasons.includes('No model proven with the IDE\'s coding agent is available here: so far only Qwen3.6-35B-A3B (11/15 on its five tasks, on vLLM), Gemma 4 26B-A4B (12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0) and Qwen4-35B-A3B (43/45 on its five tasks with LOL Vibe\'s eight skills, on Ollama 0.40.21) are.'), name);
     }
+    // A computer too small for the shipped model keeps either of the two small ones, the pick or not (chosen by hand on the
+    // first screen); a big one that serves the E4B gets the shipped model.
+    const bal = (gb, model) => { const b = PR_BOX.g12(); b.host = { ...b.host, vramGb: gb }; b.ollama.model = model; return PR.pickFor('balanced', b).model; };
+    assert.deepEqual([bal(10, 'gemma4:12b'), bal(12, 'gemma4:e4b'), bal(24, 'gemma4:e4b'), bal(12, 'qwen3:0.6b')], ['gemma4:12b', 'gemma4:e4b', 'gemma4:26b', 'gemma4:26b']);
     // A proven model as Ollama's default: LOL Vibe serves it there rather than llama.cpp's unproven one.
     const olProven = PR_BOX.g12(); olProven.ollama.model = 'qwen3.6:35b';
     const vibeOl = PR.pickFor('vibe', olProven);

@@ -2,11 +2,13 @@
 // and the sentences the setup screen shows. The Farm app requires this file from the farm it ships, before anything is
 // installed: no dependency. Every model here reads pictures; one that cannot is never picked. `gb`: what Ollama's
 // registry said on 2026-12-30. `check`: the 28 questions of our quality check on Ollama, thinking off (docs/spike/RESULTS.md),
-// null until we have run them; the E4B's: 2026-12-30, held to a small card's settings (2 places of 16,384, 5.7 GB of it).
+// null until we have run them; the 12B's and the E4B's: 2026-12-30, on the RTX PRO 6000.
+// Why 12 and not 10 for the 12B: held to 12 GB, with 2 places of 32,768 tokens, it takes 11.0 GB (2026-12-30). A Mac of
+// 16 GB counts for 10: it gets the E4B, 5.7 GB with 2 places of 16,384, and the same 27 of 28.
 const MODELS = [   // the biggest first; `from`: the graphics memory, in GB, a model is picked from
     { id: 'qwen4:35b-a3b', name: 'Qwen4 35B', gb: 37, from: 48, check: 28 },
     { id: 'gemma4:26b', name: 'Gemma 4 26B', gb: 18.7, from: 24, check: 28 },
-    { id: 'gemma4:12b', name: 'Gemma 4 12B', gb: 8, from: 10, check: 26 },
+    { id: 'gemma4:12b', name: 'Gemma 4 12B', gb: 8, from: 12, check: 27 },
     { id: 'gemma4:e4b', name: 'Gemma 4 E4B', gb: 6.6, from: 0, check: 27 },
 ];
 // What reads scanned pages beside vLLM, Basalt and llama.cpp (config.js `preinstall`). A computer that gets the 12B or

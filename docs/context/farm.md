@@ -14,7 +14,7 @@
     `gemma4:12b` until then, for 12 GB cards (22/28 with thinking on). `preinstall` holds `gemma4:12b`, never served: it
     reads scanned pages beside vLLM (`OCR_BESIDE`). **The Farm app's first setup picks by the computer** (2026-12-30, not
     released yet; [FIRST_SETUP_PLAN](../plans/FIRST_SETUP_PLAN.md)): `src/firstModel.js` holds the one table (`qwen4:35b-a3b` from
-    48 GB of graphics memory, `gemma4:26b` from 24, `gemma4:12b` from 10, else `gemma4:e4b`; two thirds of a Mac's
+    48 GB of graphics memory, `gemma4:26b` from 24, `gemma4:12b` from 12, else `gemma4:e4b`; two thirds of a Mac's
     or a Spark's shared memory; an AMD or Intel card counts as none) and the screen's sentences; `installer.ts` `scanSetup`
     adds the disk, the download and the farm's own model on a wizard run again, `measureDownload` the time (at most 3 s and
     64 MB of a model file from Ollama's registry, thrown away), `runSetup` refuses a disk too small before any download and

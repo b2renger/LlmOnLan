@@ -32,7 +32,7 @@ const BASALT = require('./capacity/basalt.json');
 const { defaultConfig, VLLM_LIBRARY } = require('./config');
 const { draftOf } = require('./vllm');
 const { engineOf, defaultModelEntry } = require('./litellm');
-const { chooseFirstModel } = require('./firstModel');
+const { MODELS: FIRST_MODELS, chooseFirstModel } = require('./firstModel');
 
 E.init(CATALOG, MEASURED);
 
@@ -281,9 +281,10 @@ function pickFor(id, box) {
         const engine = llama ? 'llamacpp' : 'ollama';
         const ctx = SHIPPED[engine].contextLength;
         // Balanced: the shipped model (downloaded first when it is not on this Ollama), or the farm's default where that is
-        // the model the first setup picks for this computer (firstModel.js: a 12 GB card keeps its 12B); the others: the
-        // farm's default.
-        const suits = !!ol.model && sameTag(ol.model, chooseFirstModel(box.host).id);
+        // one the first setup offers for a computer too small for it (firstModel.js: a 12 GB card keeps its 12B or its E4B)
+        // or picks for this one; the others: the farm's default.
+        const pick = chooseFirstModel(box.host);
+        const suits = !!ol.model && [pick, ...(pick.from < TARGET_GB ? FIRST_MODELS.filter((m) => m.from < TARGET_GB) : [])].some((m) => sameTag(ol.model, m.id));
         const olModel = p.id === 'balanced' && SHIPPED_OLLAMA && !suits ? SHIPPED_OLLAMA : ol.model;
         const olInstalled = sameTag(olModel, ol.model) ? ol.installed : Array.isArray(ol.names) ? ol.names.some((n) => sameTag(n, olModel)) : null;
         Object.assign(out, {
