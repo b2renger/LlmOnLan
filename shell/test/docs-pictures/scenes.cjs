@@ -80,6 +80,11 @@ const scenes = {
         await c.shoot([[1, await c.at('.film-about')], [2, await c.at('.film-styles [data-id="papier"]')], [3, await c.at('.film-make')]], { all: true });
         await c.w.click('.film-make'); await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000);
     },
+    /** While the farm's model looks at the film just made: the line, and the button that ends it. */
+    async 'film-look'(c) {
+        await c.view('motion'); await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && s.looking && 1; }, 600000); await c.sleep(300);
+        await c.shoot([[2, await c.at('.film-note-row .film-note')], [4, await c.at('.film-look-stop')], [5, await c.at('.film-shot:nth-child(2) .film-shot-head')]], { all: true });
+    },
     async 'film-list'(c) {
         await madeFilm(c); await shot(c, 1);
         await c.shoot([[1, await c.at('.film-style-now')], [1, await c.at('.film-colour-now')], [2, await c.at('.film-edit .film-two')], [2, await c.at('.film-up')], [2, await c.at('.film-down')], [2, await c.at('.film-drop')], [3, await c.at('.film-add')], [4, await c.at('.film-back')]], { all: true });
@@ -206,7 +211,7 @@ async function project(c, name) {
     await c.w.until(() => { const e = document.querySelector('.chat-proj-main'); return e && e.getBoundingClientRect().width > 0 && 1; }); await c.sleep(700);
 }
 /** The film made by the scene "film", once its shots are all drawn. */
-async function madeFilm(c) { await c.view('motion'); await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(600); }
+async function madeFilm(c) { await c.view('motion'); await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && !s.looking && !s.owed && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(600); }
 const shot = async (c, n) => { if (!await c.w.ev((k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) await c.w.click(`.film-shot:nth-child(${n}) .film-shot-head`); await c.sleep(700); };
 const clear = async (c) => { await c.w.ev(() => { const e = document.querySelector('#chat-input'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); }); };
 /** LOL Motion on its first page. */
