@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Nothing may leave: MediaPipe 1.0 and later send use figures to Google (their README's privacy notice). This is 0.10.35, which doesn't, and connect-src forbids it anyway. -->
+<meta http-equiv="Content-Security-Policy" content="default-src file: blob: data:; script-src file: blob: 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; connect-src blob: data:">
+<title>LlmOnLan: the vision test</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 16px;background:#fff;color:#1b1b1f}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #ddd}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+button{font:inherit;padding:8px 16px}#pics{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}#pics figure{margin:0;width:280px}canvas{max-width:100%}figcaption{font-size:13px}textarea{width:100%;height:150px;font:12px monospace}
+</style>
+<h1>How fast can this computer see?</h1>
+<p>Nothing leaves this computer: the pictures below are examples that came with the test, and the camera isn't used. It takes one to three minutes. Plug the laptop in and close other programs.</p>
+<p><button id="go">Start the test</button> <span id="now"></span></p>
+<table id="t"><tr><th>Job</th><th>Pictures a second</th><th>One picture (ms)</th><th>Slow ones (ms)</th><th>First start (s)</th><th>Size (MB)</th></tr></table>
+<div id="pics"></div>
+<p id="sendme" hidden>Copy this text and send it: <button id="copy">Copy</button><textarea id="out" readonly></textarea></p>
+<script>window.LOLV={};</script>
+<!--DATA-->
+<script>
+'use strict';
+// The senses' step 0 (docs/plans/COMPUTER_SENSES_PLAN.md): each job alone, SECONDS of 1280 × 720 pictures one after the
+// other, from the picture to usable numbers (sizing, model, reading back), on the page's own thread. Opened as a file.
+const SECONDS = Number(new URLSearchParams(location.search).get('s')) || 6;
+const $ = (id) => document.getElementById(id);
+const bytes = (n) => Uint8Array.from(atob(LOLV[n]), (c) => c.charCodeAt(0));
+const text = (n) => new TextDecoder().decode(bytes(n));
+const url = (n, type) => URL.createObjectURL(new Blob([bytes(n)], { type }));
+const mb = (n) => Math.round(LOLV[n].length * 0.75 / 1e5) / 10;
+const picture = async (n) => createImageBitmap(new Blob([bytes(n)]));
+const frame = new OffscreenCanvas(1280, 720), fx = frame.getContext('2d', { willReadFrequently: false });
+// The picture moves a little each time, as a camera's does: a tracker given the same picture twice could cheat.
+function draw(bmp, i) { const k = Math.min(1280 / bmp.width, 720 / bmp.height), w = bmp.width * k, h = bmp.height * k; fx.fillStyle = '#777'; fx.fillRect(0, 0, 1280, 720); fx.drawImage(bmp, (1280 - w) / 2 + 12 * Math.sin(i / 7), (720 - h) / 2 + 6 * Math.cos(i / 5), w, h); }
+
+let ort = null, mp = null, files = null;
+async function onnx() { if (!ort) { ort = await import(url('ort.mjs', 'text/javascript')); ort.env.wasm.wasmBinary = bytes('ort.wasm'); ort.env.wasm.numThreads = 1; ort.env.logLevel = 'error'; } return ort; }
+async function tasks() { if (!mp) { const m = { exports: {} }; new Function('module', 'exports', text('mp.cjs'))(m, m.exports); mp = m.exports; files = { wasmLoaderPath: url('mp.js', 'text/javascript'), wasmBinaryPath: url('mp.wasm', 'application/wasm') }; } return mp; }
+
+function mediapipe(cls, model, extra, count) {
+  return async () => {
+    const M = await tasks();
+    const t = await M[cls].createFromOptions(files, { baseOptions: { modelAssetBuffer: bytes(model), delegate: 'GPU' }, runningMode: 'VIDEO', ...extra });
+    let ts = 0;
+    return { run: async () => { const r = t.detectForVideo(frame, ts += 33); return { points: (r.landmarks || r.faceLandmarks).flat().map((p) => [p.x * 1280, p.y * 720]), n: count(r) }; }, close: () => t.close() };
+  };
+}
+// Found: [{ box: [x1, y1, x2, y2] 0..1, score, label, points? }]. RF-DETR Nano was tried here too (2026-12-30) and left out: ONNX
+// Runtime Web 1.31.1 can't build its GridSample step on WebGPU (wrong answers, or a page that hangs).
+const size = 640;
+function detector(model, where = 'webgpu') {
+  return async () => {
+    const O = await onnx();
+    const s = await O.InferenceSession.create(bytes(model), { executionProviders: [where], graphOptimizationLevel: 'all' });
+    const c = new OffscreenCanvas(size, size), x = c.getContext('2d', { willReadFrequently: true }), buf = new Float32Array(3 * size * size), n = size * size;
+    return { run: async () => {
+      x.fillStyle = 'rgb(114,114,114)'; x.fillRect(0, 0, size, size); x.drawImage(frame, 0, Y0, size, size * 9 / 16);
+      const d = x.getImageData(0, 0, size, size).data;
+      for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) buf[k * n + i] = d[i * 4 + k] / 255;
+      const input = new O.Tensor('float32', buf, [1, 3, size, size]);
+      const out = await s.run({ [s.inputNames[0]]: input });
+      const vals = {}; for (const k of s.outputNames) vals[k] = { data: await out[k].getData(), dims: out[k].dims };
+      const found = readYolo(vals);
+      return { boxes: found, n: found.length };
+    }, close: () => s.release() };
+  };
+}
+const iou = (a, b) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (w <= 0 || h <= 0) return 0; const i = w * h; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i); };
+const nms = (l) => { l.sort((a, b) => b.score - a.score); const keep = []; for (const d of l) if (!keep.some((k) => k.label === d.label && iou(k.box, d.box) > 0.6)) keep.push(d); return keep; };
+const COCO80 = LOLV_NAMES80;
+// LibreYOLO26, exported to ONNX by its own library: a letterboxed 640 square in, 0 to 1; corners in that square's points out.
+const Y0 = (640 - 360) / 2;
+function readYolo(o) {
+  const B = o.boxes.data, S = o.scores.data, c = o.scores.dims[2], K = o.keypoints, res = [];
+  for (let i = 0; i < o.scores.dims[1]; i++) {
+    let score = 0, k = 0; for (let j = 0; j < c; j++) if (S[i * c + j] > score) { score = S[i * c + j]; k = j; }
+    if (score < 0.4) continue;
+    const points = K && Array.from({ length: K.dims[2] }, (_, p) => { const a = (i * K.dims[2] + p) * 3; return [K.data[a] / 640, (K.data[a + 1] - Y0) / 360, K.data[a + 2]]; }).filter((p) => p[2] > 0.5);
+    res.push({ score, label: c === 1 ? 'person' : COCO80[k], box: [B[i * 4] / 640, (B[i * 4 + 1] - Y0) / 360, B[i * 4 + 2] / 640, (B[i * 4 + 3] - Y0) / 360], points });
+  }
+  return nms(res);
+}
+const ONLY = new URLSearchParams(location.search).get('only');
+const JOBS = [
+  ['Body (MediaPipe)', 'pose.jpg', 'pose.task', mediapipe('PoseLandmarker', 'pose.task', { numPoses: 1 }, (r) => r.landmarks.length)],
+  ['Hands (MediaPipe)', 'hands.jpg', 'hand.task', mediapipe('HandLandmarker', 'hand.task', { numHands: 2 }, (r) => r.landmarks.length)],
+  ['Face (MediaPipe)', 'portrait.jpg', 'face.task', mediapipe('FaceLandmarker', 'face.task', { numFaces: 1 }, (r) => r.faceLandmarks.length)],
+  ['Objects (LibreYOLO26 n)', 'room.jpg', 'yolo-n', detector('yolo-n')],
+  ['Objects (LibreYOLO26 s)', 'room.jpg', 'yolo-s', detector('yolo-s')],
+  ['Bodies (LibreYOLO26 n)', 'pose.jpg', 'yolo-n-pose', detector('yolo-n-pose')],
+  ['Bodies (LibreYOLO26 s)', 'pose.jpg', 'yolo-s-pose', detector('yolo-s-pose')],
+  ['Objects (LibreYOLO26 n), processor only', 'room.jpg', 'yolo-n', detector('yolo-n', 'wasm')],
+];
+async function gpuName() { try { const a = await navigator.gpu.requestAdapter(); const i = a.info; return [i.vendor, i.architecture, i.description].filter(Boolean).join(' ') || 'yes'; } catch { return 'none'; } }
+function show(name, r) {
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d'); g.drawImage(frame, 0, 0); g.strokeStyle = g.fillStyle = '#e4005a'; g.lineWidth = 4; g.font = '28px sans-serif';
+  for (const [x, y] of r.points || []) { g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
+  for (const b of r.boxes || []) { const [a, d, e, f] = b.box; g.strokeRect(a * 1280, d * 720, (e - a) * 1280, (f - d) * 720); g.fillText(`${b.label} ${Math.round(b.score * 100)}`, a * 1280 + 4, d * 720 + 28); for (const p of b.points || []) { g.beginPath(); g.arc(p[0] * 1280, p[1] * 720, 5, 0, 7); g.fill(); } }
+  const fig = document.createElement('figure'), cap = document.createElement('figcaption'); cap.textContent = `${name}: ${r.n} found`; fig.append(c, cap); $('pics').append(fig);
+}
+async function test() {
+  $('go').disabled = true; const rows = [];
+  for (const [name, pic, model, make] of JOBS.filter((j) => !ONLY || j[0].includes(ONLY))) {
+    $('now').textContent = `${name}…`; await new Promise((r) => setTimeout(r, 50));
+    const row = { name, mb: mb(model) };
+    try {
+      const bmp = await picture(pic); draw(bmp, 0);
+      const t0 = performance.now(); const job = await make(); let last = await job.run(); row.startS = (performance.now() - t0) / 1000;
+      for (let i = 1; i < 4; i++) { draw(bmp, i); await job.run(); }
+      const ms = []; const end = performance.now() + SECONDS * 1000;
+      for (let i = 4; performance.now() < end || ms.length < 5; i++) { draw(bmp, i); const a = performance.now(); last = await job.run(); ms.push(performance.now() - a); if (i % 10 === 0) await new Promise((r) => setTimeout(r)); }
+      ms.sort((a, b) => a - b); row.ms = ms[ms.length >> 1]; row.p95 = ms[Math.floor(ms.length * 0.95)]; row.fps = 1000 / (ms.reduce((a, b) => a + b, 0) / ms.length); row.found = last.n; row.what = (last.boxes || []).map((b) => b.label).join(' ');
+      show(name, last); await job.close();
+    } catch (e) { row.error = String(e && e.message || e).slice(0, 200); }
+    rows.push(row);
+    console.info('ROW ' + JSON.stringify(row));
+    const tr = $('t').insertRow(); for (const v of row.error ? [name, 'does not run', '', '', '', row.mb] : [name, row.fps.toFixed(0), row.ms.toFixed(0), row.p95.toFixed(0), row.startS.toFixed(1), row.mb]) tr.insertCell().textContent = v;
+    if (row.error) tr.title = row.error;
+  }
+  const report = { test: 'LlmOnLan vision 1', browser: navigator.userAgent, cores: navigator.hardwareConcurrency, memoryGB: navigator.deviceMemory, graphics: await gpuName(), rows };
+  $('now').textContent = 'Done.'; $('out').value = JSON.stringify(report); $('sendme').hidden = false; window.REPORT = report;
+  return report;
+}
+$('go').onclick = test; $('copy').onclick = () => { $('out').select(); document.execCommand('copy'); };
+</script>
