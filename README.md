@@ -122,12 +122,12 @@ installer that turns a GPU box into a running farm with **no terminal and no
 prerequisites**. (Its **update checks are manual**: it tells you a new build exists and links the
 download — unlike the client, it never installs one for you. Check it after each client release so the
 farm doesn't drift behind the fleet.) On first launch a wizard downloads its own Ollama + Python and
-the model weights, builds the service venvs, and starts the farm — budget **~28 GB of downloads plus
-its own Python/Ollama runtime** on that first run (about 1.2 GB more on an NVIDIA box, for document search:
-llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
+the model weights, builds the service venvs, and starts the farm. Its first screen looks at the computer, picks the model
+that suits it and says what there is to download, **from about 9 GB (no graphics card) to about 48 GB (a card of 48 GB or
+more)**, and how long that takes here (on an NVIDIA box 1.2 GB of it is for document search: llama.cpp's build and a small model; the llama.cpp engine's own model is fetched only if you enable it later)
 ([breakdown](docs/GETTING_STARTED.md#first-run-download-both-routes)); from then on the window IS the farm's
 **admin panel**. **It starts private to that computer**: turn on its Settings ▸ **Share compute with the
-network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Silicon** (32 GB or more: the wizard warns below that), and the
+network** so the laptops find it. Targets **Windows + NVIDIA**, **macOS Apple Silicon** (the wizard picks a model for its memory), and the
 **NVIDIA DGX Spark** (linux arm64). See [`farm-app/README.md`](farm-app/README.md).
 
 > **Serving a group?** The default farm (gemma4 on Ollama) answers **two requests at a time per box**

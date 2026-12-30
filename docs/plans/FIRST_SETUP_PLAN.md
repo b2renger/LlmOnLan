@@ -1,6 +1,6 @@
 # FIRST_SETUP_PLAN: the first setup looks at the computer and picks its model
 
-**Status: approved by the owner, 2026-12-30 (19:21, for the farm release after v0.0.72; 22:33, *"don't wait"*), being built.** The owner on [autobahn](https://github.com/tebjan/autobahn): *"yes keep this idea of scanning up and
+**Status: approved by the owner, 2026-12-30 (19:21, for the farm release after v0.0.72; 22:33, *"don't wait"*). Step 0 is done; steps 1 and 2 are built (2026-12-30), not tried on a clean computer, not released; step 3 is not started.** The owner on [autobahn](https://github.com/tebjan/autobahn): *"yes keep this idea of scanning up and
 seeing what's best"* (2026-12-29), then *"write the plan"* (2026-12-30 13:56). autobahn says it *"scans your machine, picks the best models it can run and
 downloads everything"*. We take the idea only: its engine is closed and has no licence.
 
@@ -28,11 +28,11 @@ You install the Farm app on a computer. Before any download, one screen:
 |---|---|---|---|
 | 48 GB or more | Qwen4 35B | 37 GB | the class's model today |
 | 24 to 47 GB | Gemma 4 26B | 19 GB | 28 of 28 on our quality check |
-| 10 to 23 GB | Gemma 4 12B | 8 GB | 26 of 28 |
-| less, or no graphics card | Gemma 4 E4B | 6.6 GB | **not measured by us** |
+| 12 to 23 GB | Gemma 4 12B | 8 GB | 27 of 28; 11.0 GB of the card, two people at 32k each (2026-12-30) |
+| less, or no graphics card | Gemma 4 E4B | 6.6 GB | 27 of 28; 5.7 GB of the card, two people at 16k each (2026-12-30) |
 
 - All four read pictures. A model that can't is never picked.
-- **A Mac** shares one memory between everything: we count two thirds of it.
+- **A Mac** shares one memory between everything: we count two thirds of it. So a Mac with 16 GB counts for 10: the 12B, which takes 11, doesn't fit there, and it gets the E4B.
 - **A big NVIDIA card** (Blackwell, 48 GB or more) starts on Ollama like the others. The panel then offers Basalt, which serves a class better.
 - On a small computer the same 12B also reads scanned pages, so **19 GB less to download** than today.
 
@@ -46,11 +46,31 @@ You install the Farm app on a computer. Before any download, one screen:
 3. **The same scan in the client,** for *LlmOnLan at home*: one person, one computer, no farm. Size **M**. [Strata's measures](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md)
    (2026-12-30) say: Strata with 64 GB of memory, Ollama below. It waits for the same measure on one real student's computer.
 
+## What was built (2026-12-30)
+
+- **The choice** (step 1): `farm/src/firstModel.js`, the table above and one function, with the screen's sentences. Tested at every edge of the table, for Macs of 8 to 96 GB, a DGX Spark (its
+  shared memory counts two thirds as well), a computer with no card, and an AMD or Intel card (nothing is read of it: the last row, and the screen says so).
+- **The screen** (step 2): the computer in one line, the model and why, what there is to download in all (the model, the second one that reads scanned pages beside the two biggest, the farm's
+  programs), and the time, measured on at most 3 seconds and 64 MB of a model file. *Install*, and *Choose another model*. Too little disk is said there and *Install* is off; the farm leaves
+  10 GB free, as everywhere else. While the model downloads, its bar runs over the whole of it, with the time left.
+- **It says what we measured and nothing more:** *28 of 28 right on our quality check* for the two bigger models, *27 of 28* for the two smaller. The line *it makes more mistakes*
+  of the first draft is not used: one question apart is not a difference people would see.
+- **The two small models, measured** (step 0, 2026-12-30, 23:30 and 23:45, on the RTX PRO 6000). The E4B, two people at 16k each: 5.7 GB of graphics memory, about 260 tokens a second for one
+  person. In French, 1.6 refused words in a thousand. The 12B, the card held to 12 GB, two people at 32k each: 11.0 GB, all on the card, about 180 tokens a second; in French, 0.8. Both read a picture. **The
+  table changed with it:** the 12B from 12 GB, not from 10. Not measured: their speed on a small card, on a Mac, or on a processor alone.
+- **An installed farm doesn't change.** A setup run again shows the farm's own model first, its settings kept. A first setup that stopped half-way can take another model: the first one is
+  not downloaded any more.
+- **The panel's *Balanced* preset** would have downloaded the 26B on a 12 GB card. On a computer too small for the 26B, it now keeps the 12B or the E4B, whichever
+  the farm serves.
+- **Proof without the card:** the app's own setup with a stand-in 12 GB card and a stand-in Ollama downloaded the model shown and wrote it; a real `lol up` on the farm it wrote then listed
+  that model and answered a chat. Not proved: a real clean computer, with the real downloads.
+
 ## Limits to know
 
 - **Speed can't be promised from a table.** We own cards of 96 GB and two Sparks, not a student's laptop. The screen says what fits, not how fast.
 - **A farm already installed doesn't change.** Only a first setup, or a setup run again by choice.
-- **Privacy:** the scan stays on the computer. Nothing new is sent.
+- **Privacy:** the scan stays on the computer, and nothing about it is sent. To say how long the download takes, the screen reads at most 64 MB of the model's file
+  from Ollama's registry as soon as it opens, before *Install* is pressed: the same address the download then uses.
 - **Not in this plan:** several graphics cards in one computer (the scan reads the first), AMD and Intel cards (no memory figure read today: they'd get the smallest row; to check in step 0).
 
 ## Questions

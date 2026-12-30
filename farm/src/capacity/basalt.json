@@ -138,6 +138,7 @@
         "kv": "int8",
         "ple": true,
         "presencePenalty": 1.5,
+        "noThink": { "temperature": 0.7, "top_p": 0.8, "presence_penalty": 1 },
         "vision": true,
         "window": 524288,
         "maxWindow": 1048576,

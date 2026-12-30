@@ -70,6 +70,13 @@ const modelOfPack = (packPath) => {
     return LIBRARY.find((m) => m.packs.some((p) => p.file === f)) || null;
 };
 
+/**
+ * PURE: what the seat gate adds to a request that asks for no thinking and names no sampling (seats.js `withSampling`),
+ * for the external engine `ex`, or null. Only a model it was measured on has one (`engine.noThink`): Qwen4 on Basalt,
+ * whose French slips it halves (RESULTS 2026-12-30, 108 texts a side). Not the config's: an installed farm gets it too.
+ */
+const noThinkSampling = (ex) => ((ex && ex.basalt && modelOfPack(ex.basalt.pack)) || { engine: {} }).engine.noThink || null;
+
 /** PURE: "0.10.0" from "v0.10.0", "basalt-v0.10.0-windows-x64" or a root path; null when none. */
 function versionOf(s) {
     const m = /v?(\d+)\.(\d+)\.(\d+)/.exec(String(s || '').split(/[\\/]/).pop());
@@ -287,5 +294,5 @@ async function setup({ hw, storageDir, farmDir, platform = process.platform, arc
 module.exports = {
     VERSION, PUBLIC_KEY, ASSETS, PACKS, PACK_REPO, PACK_REV, LIBRARY,
     assetFor, assetUrl, folderOf, packFor, packUrl, blockFor, setupDir, pyDeps, verifyMinisign, runCapture, setup,
-    kindOf, modelPack, modelOfPack, versionOf, versionAtMost, runsModel, modelBlock, ensureRelease, ensurePack, WINDOWS, settingsPatch,
+    kindOf, modelPack, modelOfPack, noThinkSampling, versionOf, versionAtMost, runsModel, modelBlock, ensureRelease, ensurePack, WINDOWS, settingsPatch,
 };
