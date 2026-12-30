@@ -1364,7 +1364,7 @@ export const run = {
     + 'It sees the text files of the project, with assert, node:test, path, util, events, and fs on those files. There is no network, no package, no page (document, window) and no other program. '
     + 'It is stopped after 10 seconds. What it writes is not kept: make the files of the project with write.',
   parameters: { type: 'object', additionalProperties: false, properties: {
-    tests: { type: 'boolean', description: 'Run the test files (count.test.js, or any .js file in a folder named test)' },
+    tests: { type: 'boolean', description: 'Run the tests of the project: every file named like colours.test.js, in any folder, and every .js file in a folder named test' },
     file: { type: 'string', description: 'A JavaScript file of the project, from its folder: tools/count.js' },
     args: { type: 'array', items: { type: 'string' }, description: 'What the file gets in process.argv, after its name' },
     code: { type: 'string', description: 'A few lines of JavaScript to try; print with console.log' },
