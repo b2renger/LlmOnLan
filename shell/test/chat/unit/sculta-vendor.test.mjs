@@ -118,6 +118,11 @@ export default (test) => {
     const spout = 'units("mm")\n_spout = tube([(35, 0, 25), (60, 0, 35), (72, 0, 58)], r=7)\n_bore = tube([(30, 0, 23), (60, 0, 35), (74, 0, 63)], r=5)\n_body = cyl(40, 60, z0=0) | shell(3)\n';
     assert.equal(await waysThrough(`${spout}pot = _body | add(_spout)`), 0);
     assert.equal(await waysThrough(`${spout}pot = _body | add(_spout) | cut(_bore)`), 1);
+    // A lid that touches its pot is one solid with it: four teapots of four could not be opened (2026-12-30).
+    assert.match(md, /Any lid that comes off[^\n]*\{ pieces: 2 \}/);
+    const lid = (/** @type {number} */ z) => `units("mm")\npot = cyl(40, 60, z0=0) | shell(3)\nlid = cyl(40, 4, z0=${z}) | add(cyl(36.7, 6, z0=${z - 5}))`;
+    assert.deepEqual((await build(lid(60.3), { pieces: 2 })).said, []);
+    assert.match((await build(lid(60), { pieces: 2 })).said.join(), /in 1 piece instead of 2: two parts that should be apart touch/);
     // sculta's sin and cos take radians (2026-12-30: the guide said degrees, and a gear's five holes landed on two others).
     const holes = programs[1].match(/cos\(([^)]*\)?)\)/);
     assert.match(String(holes && holes[1]), /^rad\(/);

@@ -114,6 +114,7 @@ lid = cyl(30, 4, z0=0, segs=64, at=(75, 0, 2)) | add(_lip | move(75, 0, 3.8)) | 
 ```
 
 A box and its lid beside it: `solid(program, { pieces: 2 })`. The lip is 0.3 mm smaller than the hole, or it would not fit.
+**Any lid that comes off (a teapot, a jar) is a second piece too: `{ pieces: 2 }`.** Shown on its pot, it sits 0.3 mm above the rim: touching it, the two print as one solid that never opens.
 
 ```sculta
 units("mm")
