@@ -38,6 +38,8 @@
   LOL Vibe: in a chat tied to a project, that picture goes with the request to the coding agent, which sends it to the
   farm's model with each of that agent session's requests, and keeps it in its own store on this computer
   (`DATA_DIR/lol-studio/dsh/attachments`) for 30 days, as its session logs — the same yes;
+  While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them. — the owner's yes
+  2026-12-30 19:21 (LOL_MOTION_PLAN, question 5; not released yet);
   with the Blender tools on, a screenshot of the person's own Blender window or one of its areas, taken when the model
   calls that tool, goes to the farm's model as a picture in the next request (Open WebUI keeps its copy in DATA_DIR's
   `uploads` with the chat; the farm keeps nothing; no log holds its pixels) — the owner's yes 2026-11-27 16:04, once

@@ -4,7 +4,7 @@
 // film is kept aside meanwhile; and nothing the film's page says is taken as it comes.
 import assert from 'node:assert/strict';
 import { STYLES as DRAWN } from '../../../assets/agent-page/lol-styles.mjs';
-import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf } from '../../../renderer/chat/projects/film.mjs';
+import { STYLES, FORMATS, indexHtml, filmText, readFilm, newFilm, fileOf, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, momentsOf, askLook, readLook, askMend, drawnBy, faultsOf, LOOK_SCHEMA } from '../../../renderer/chat/projects/film.mjs';
 
 const film = { title: 'Lina', lang: 'fr', width: 1920, height: 1080, style: 'papier', palette: 'mer', later: { kept: 1 }, shots: [
   { id: '01-depart', name: 'Le départ', seconds: 4, ask: 'Lina part à vélo.' },
@@ -79,5 +79,42 @@ export default (/** @type {any} */ test) => {
     assert.equal(stateOf(s, paths, said, ['Plan « Le pont » : le titre est trop pâle']).state, 'fault');
     assert.equal(stateOf(s, paths, said, ['Plan « Le départ » : « Le pont » est trop pâle']).state, 'made', 'the name of a shot is the first one said');
     assert.equal(stateOf(s, paths, null, ['Shot “Le pont”: x']).state, 'made', 'the page has said nothing yet');
+  });
+
+  // ---- the look: the farm's model sees small pictures of the film
+  const said = (/** @type {number[]} */ seconds) => { let start = 0; return seconds.map((s, i) => { const r = { id: `${String(i + 1).padStart(2, '0')}-x`, name: `n${i + 1}`, start, seconds: s, state: 'made' }; start += s; return r; }); };
+  test('look: two pictures a shot on one sheet of twelve at most, one a shot when there are many, never in the passage from the shot before', () => {
+    for (const [seconds, pictures, sheets] of /** @type {[number[], number, number][]} */ ([[[4], 9, 1], [[4, 4, 4, 4, 4], 10, 1], [[2, 9, 3, 3], 9, 1], [Array(8).fill(2), 12, 1], [Array(12).fill(2), 12, 1], [Array(20).fill(2), 20, 2], [Array(40).fill(2), 36, 3]])) {
+      const all = said(seconds); const got = momentsOf(all); const flat = got.flat();
+      assert.deepEqual([flat.length, got.length], [pictures, sheets], JSON.stringify(seconds)); assert.deepEqual(flat.map((c) => c.n), flat.map((_, i) => i + 1), 'numbered through');
+      for (const c of flat) { const s = /** @type {any} */ (all.find((x) => x.id === c.id)); assert.ok(c.at >= s.start + Math.min(0.9, s.seconds * 0.3) && c.at < s.start + s.seconds, JSON.stringify([c, s])); }
+      if (seconds.length <= 12) for (const s of all) assert.ok(flat.some((c) => c.id === s.id), 'every shot is seen');
+    }
+    assert.equal(momentsOf(said([2, 9, 3, 3])).flat().filter((c) => c.id === '02-x').length, 4, 'a long shot is looked at more often');
+    assert.deepEqual(momentsOf([{ ...said([3])[0], state: 'todo' }]), [], 'a card is not a picture of the film'); assert.ok(momentsOf(said([3, 3]), ['02-x']).flat().every((c) => c.id === '02-x'));
+  });
+
+  test('look: the model is told what each picture must show, and nothing of its answer is taken as it comes', () => {
+    const cells = momentsOf(film.shots.map((s, i) => ({ id: s.id, name: s.name, start: i * 4, seconds: s.seconds, state: 'made' }))).flat();
+    const words = askLook(film, cells); assert.match(words, /- “Le départ” \(pictures 1, 2, 3\): Lina part à vélo\./); assert.match(words, /in French/); assert.match(words, /say nothing about movement/);
+    assert.match(askLook({ ...film, lang: 'en' }, cells), /the language “en”/);
+    assert.deepEqual(readLook({ faults: [{ picture: 4, what: '  Elle  flotte.\n' }, { picture: 99, what: 'x' }, { picture: 'a' }, null, { picture: 1, what: '' }] }, cells), [{ id: cells[3].id, in: cells[3].in, what: 'Elle flotte.' }]);
+    assert.deepEqual([readLook(null, cells), readLook({ faults: 'no' }, cells)], [[], []]); assert.ok(LOOK_SCHEMA.properties.faults.maxItems <= 8);
+  });
+
+  test('look: the agent is asked for the shots at fault by their files, with what the film itself measured', () => {
+    const text = askMend(film, [{ id: '02-pont', in: 1.2, what: 'Le pont flotte.' }, { id: 'gone', in: 1, what: 'x' }], ['Plan « Le départ » : trop pâle']);
+    assert.match(text, /^The farm's model looked at small pictures of the film\. Correct these shots, change nothing else in them, and write no other file:\n- shot 2 of 3, “Le pont”, in shots\/02-pont\/shot\.mjs, 1\.2 s after it starts: Le pont flotte\.\n- Plan « Le départ » : trop pâle\nLeave a shot/);
+    assert.deepEqual(faultsOf({ name: 'Le pont' }, ['Plan « Le pont » : a', 'Shot “Le pont”: b', 'Plan « Le départ » : « Le pont »']), ['Plan « Le pont » : a', 'Shot “Le pont”: b']);
+  });
+
+  test('look: only the shots a turn drew again are looked at; all of them when what they share changed', () => {
+    assert.deepEqual(drawnBy(film, ['shots\\02-pont\\shot.mjs', 'refs/x.png']), ['02-pont']); assert.deepEqual(drawnBy(film, ['C:/p/shots/01-depart/shot.mjs']), ['01-depart']);
+    assert.equal(drawnBy(film, ['look.mjs']).length, 3); assert.equal(drawnBy(film, ['film.json']).length, 3); assert.deepEqual(drawnBy(film, ['notes.md']), []);
+  });
+
+  test('look: the sheet the page sends is a JPEG of a sensible size, or nothing', () => {
+    assert.deepEqual(heard({ lolFilm: { sheet: { n: 0, url: 'data:image/jpeg;base64,AAAA' } } })?.sheet, { n: 0, url: 'data:image/jpeg;base64,AAAA' });
+    for (const url of ['data:image/svg+xml;base64,AAAA', 'https://example.org/x.jpg', `data:image/jpeg;base64,${'A'.repeat(3000001)}`]) assert.equal(heard({ lolFilm: { sheet: { n: 0, url } } })?.sheet, undefined);
   });
 };

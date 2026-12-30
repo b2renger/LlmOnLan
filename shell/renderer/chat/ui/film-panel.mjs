@@ -12,12 +12,12 @@ import { SLOTS } from '../core/registry.mjs';
 import { EV } from '../core/events.mjs';
 import { KV_KEYS } from '../core/types.mjs';
 import { t } from '../core/i18n.mjs';
-import { getDoor } from '../projects/agent.mjs';
+import { getDoor, seesPictures } from '../projects/agent.mjs';
 import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, fileOf } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, faultsOf, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf } from '../projects/film.mjs';
 import '../strings/film.en.mjs';
 
 // t() takes a literal or a same-file literal map (lint rule 5).
@@ -37,6 +37,9 @@ const cover = (/** @type {string} */ id) => `film:cover:${id}`;
 /** @type {Map<string, {projectId: string, files: Map<string, string>, ids: string[]}>} */ const guards = new Map();
 /** @type {Map<string, Promise<void>>} */ const ending = new Map();
 /** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map();
+/** Films the farm's model has still to look at, by chat: the shots that were asked for (none: any), the files the agent changed, and how many looks are left. Set at the end of a turn that drew something, spent by the panel when the film has played.
+ *  @type {Map<string, {ids: string[], files: string[], left: number}>} */ const owed = new Map();
+/** Chats whose turn under way corrects what a look found: it does not start the count again. @type {Map<string, number>} */ const mending = new Map();
 
 /** @param {any} app */
 export function install(app) {
@@ -53,6 +56,7 @@ export function install(app) {
   app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
     const id = p && p.message && p.message.threadId;
     const g = id && guards.get(id);
+    if (id) { const left = mending.get(id) ?? LOOKS; mending.delete(id); owed.delete(id); const m = p.message; const files = [...(m.changes || []).map((/** @type {any} */ c) => String(c.path)), ...(m.created || []).map(String)]; if (m.status === 'done' && files.length && !m.planning) owed.set(id, { ids: g ? g.ids : [], files, left }); }
     if (!g) return;
     guards.delete(id);
     ending.set(id, putBack(app, g).catch(() => {}).then(() => { ending.delete(id); }));
@@ -163,9 +167,10 @@ function createPanel(host, app) {
   const add = button(t('film.add'), 'film-add', () => { void addOne(); });
   const side = make('div', 'film-side'); const foot = make('div', 'film-foot'); foot.append(rest, add);
   const note = make('p', 'chat-proj-note film-note'); note.setAttribute('role', 'status');
+  const stopLook = button(t('film.lookStop'), 'film-look-stop', () => { if (thread) owed.delete(thread.id); endLook(); }, t('film.tipLookStop')); stopLook.hidden = true;
   side.append(list, foot);
-  const stage = make('div', 'film-stage'); const frameBox = make('div', 'film-frame');
-  stage.append(frameBox, note);
+  const stage = make('div', 'film-stage'); const frameBox = make('div', 'film-frame'); const noteRow = make('div', 'film-note-row');
+  noteRow.append(note, stopLook); stage.append(frameBox, noteRow);
   const body = make('div', 'film-body'); body.append(side, stage);
   main.append(bar, body);
   root.append(home, main);
@@ -304,8 +309,9 @@ function createPanel(host, app) {
       row.why.textContent = why; row.why.hidden = !why;
     }
     rest.hidden = !missing || busy; rest.textContent = missing === 1 ? t('film.makeRest1') : t('film.makeRest', { n: missing });
+    stopLook.hidden = !looking;
     if (busy) say(t('film.busy'));
-    else say(backNote.get(projectId) || '');      // what the page found, it says itself, under the film
+    else say([backNote.get(projectId) || '', looking ? t('film.looking') : lookNote].filter(Boolean).join(' '));      // what the page found, it says itself, under the film
   }
 
   /** The last write of the list: the next one, and a message to the agent, wait for it. @type {Promise<any>} */ let writing = Promise.resolve();
@@ -329,24 +335,24 @@ function createPanel(host, app) {
     if (await save(r.film, true)) { const li = rows.get(r.id); const area = li && li.li.querySelector('textarea'); if (area) { /** @type {any} */ (area).select(); area.focus(); } }
   }
 
-  /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] */
-  async function ask(ids, change) {
+  /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] @param {{text: string, left: number}} [found] what the look found, in place of the panel's own request, and the looks left after it */
+  async function ask(ids, change, found) {
     if (!film || !thread || !ids.length || app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) return;
     await writing;
     const page = await app.projects.read(projectId, 'index.html');
     const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
     for (const rel of guarded(paths, film, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
     guards.set(thread.id, { projectId, files, ids });
-    backNote.delete(projectId);
+    backNote.delete(projectId); if (found) mending.set(thread.id, found.left);
     const made = ids.length === 1 && paths.includes(`shots/${ids[0]}/shot.mjs`);
-    void app.controller.send({ threadId: thread.id, text: askShots(film, ids, { change, made }) });
+    void app.controller.send({ threadId: thread.id, text: found ? found.text : askShots(film, ids, { change, made }) });
   }
 
   styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true); });
   colourSel.addEventListener('change', () => { if (film) void save({ ...film, palette: colourSel.value }, true); });
 
   // ---- the film, playing --------------------------------------------------------------------------------------------------------
-  function unmount() { if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
+  function unmount() { endLook(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
   function mount() {
     unmount();
     if (!visible || !serveUrl || !film || !film.shots.length || !paths.includes('index.html')) { paintStates(); return; }
@@ -365,9 +371,48 @@ function createPanel(host, app) {
       if (film && film.shots[0] && film.shots[0].id === m.picture.id) void app.repo.kvSet(cover(projectId), m.picture.url);
     }
     if (m.at != null) for (const [id, row] of rows) { const s = said.get(id); row.li.classList.toggle('is-now', !!s && m.at >= s.start && m.at < s.start + s.seconds); }
-    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); }
+    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); void look(); }
+    if (m.sheet && looking) looking.sheet(m.sheet);
   };
   win.addEventListener('message', onMessage);
+
+  // ---- the look: small pictures of the shots the agent has just drawn go to the farm's model, which says what is wrong in them, and the
+  // agent corrects those shots. LOOKS times at most, in LOL Motion only, and never for a model that sees no pictures.
+  /** @type {{ctl: AbortController, sheet: (s: {n: number, url: string}) => void}|null} */ let looking = null; let lookNote = '';
+  function endLook() { if (!looking) return; const l = looking; looking = null; l.ctl.abort(); l.sheet({ n: -1, url: '' }); paintStates(); }
+  async function look() {
+    const due = thread && owed.get(thread.id);
+    if (!due || looking || busy || !visible || !checked || !frame || !film || !inMotion() || !app.ask) return;
+    const id = thread.id; const at = epoch; const of = film; const page = frame;
+    const caps = app.farm && app.farm.get ? app.farm.get() : null;
+    const model = (app.picker && app.picker.value && app.picker.value()) || (caps && caps.defaultModel) || '';      // the chat's, which writes the film
+    if (!due.left || !seesPictures(app.farm, model)) { owed.delete(id); lookNote = due.left ? '' : t('film.lookTwice'); paintStates(); return; }
+    const ids = drawnBy(of, due.files).filter((/** @type {string} */ s) => !due.ids.length || due.ids.includes(s));
+    const sheets = ids.length ? momentsOf([...said.values()], ids) : [];
+    if (!sheets.length) { owed.delete(id); return; }
+    lookNote = '';
+    /** @type {(s: {n: number, url: string}) => void} */ let got = () => {};
+    const mine = looking = { ctl: new AbortController(), sheet: (/** @type {{n: number, url: string}} */ s) => got(s) };
+    paintStates();
+    /** @type {string[]} */ const images = [];
+    for (const [i, cells] of sheets.entries()) {
+      const url = await new Promise((done) => { got = (s) => { if (s.n === i || s.n === -1) done(s.url); }; servedTalk(page).say({ lolMotion: { sheet: { n: i, first: cells[0].n, times: cells.map((c) => c.at) } } }); });
+      if (looking !== mine) return;
+      if (url) images.push(url);
+    }
+    const cells = sheets.flat();
+    const r = images.length === sheets.length ? await app.ask.json({ task: 'film-look', prompt: askLook(of, cells), images, schema: LOOK_SCHEMA, maxTokens: 8192, model: model || null, signal: mine.ctl.signal, priority: 'background', cache: false }) : null;
+    if (looking !== mine) return;
+    looking = null;
+    if (r && !r.ok && r.error && r.error.kind === 'busy') { paintStates(); return; }       // no free seat, or the window is away: asked again at the farm's next tick
+    owed.delete(id);
+    const found = r && r.ok ? readLook(r.value, cells) : null;
+    const wrong = found ? ids.flatMap((/** @type {string} */ s) => faultsOf(said.get(s), faults)) : [];
+    if (found && !found.length && !wrong.length) lookNote = t('film.lookFine');
+    paintStates();
+    if (!found || !(found.length || wrong.length) || at !== epoch || busy || app.controller.isStreaming()) return;
+    await ask(ids.filter((/** @type {string} */ s) => found.some((f) => f.id === s) || faultsOf(said.get(s), faults).length), '', { text: askMend(film, found, wrong), left: due.left - 1 });
+  }
 
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
@@ -392,7 +437,7 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); projectId = id; film = null; filmWhy = ''; paths = []; picked = ''; serveUrl = ''; pictures.clear(); rows = new Map(); }
+    if (id !== projectId) { unmount(); projectId = id; film = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; serveUrl = ''; pictures.clear(); rows = new Map(); }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
@@ -416,8 +461,8 @@ function createPanel(host, app) {
   }
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
-    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; busy = true; came = false; paint(); }),
-    app.bus.on(EV.FARM_TICK, () => { void watch(); }),
+    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; endLook(); lookNote = ''; busy = true; came = false; paint(); }),
+    app.bus.on(EV.FARM_TICK, () => { void watch(); void look(); }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
       const id = thread.id; await ending.get(id);
@@ -432,6 +477,6 @@ function createPanel(host, app) {
     hide() { visible = false; unmount(); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
     destroy() { visible = false; epoch += 1; busy = false; unmount(); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '' }) },
+    debug: { state: () => ({ projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

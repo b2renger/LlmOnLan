@@ -311,7 +311,8 @@
   much changed), **checks the film by code** (a shot that throws, is empty, or does not move unless it says `still`; two different pictures for one
   moment; words cut by the edge, too small, hard to read, on one another or on a subject; a subject out of the picture, a head cut, a person who walks backwards; a sound longer than the film) and writes the .mp4 with
   Mediabunny (`lol-mediabunny.mjs`), which also reads a clip picture by picture. The faults are the page's errors, so the page check says
-  them after a reply; the agent never gets a picture of the film by itself. The project's server sends .mp4, .webm, .glb, .gltf and .bin
+  them after a reply. **A text hard to read gets a ground** (since 2026-12-30, not released yet): the check finds it, the style draws its own kind of panel behind it (`grounds` of a shot, `lolGround`,
+  `ground()` in `lol-styles.mjs`), and the shot is looked at again; only what is still hard to read is a fault. In LOL Vibe the agent never gets a picture of the film by itself; in LOL Motion it does (*The look*, below). The project's server sends .mp4, .webm, .glb, .gltf and .bin
   since `76594944`: before, a page got a 404 for a video or a 3D model of its own project (the released `threejs` skill promised the models).
   Leaving LOL Vibe empties the Preview, and ends a film being made there. The Preview takes all the height its panel has left (since 2026-12-30; it stayed 300 px high before).
   **LOL Motion** (2026-12-30, v0.2.34; LOL_MOTION_PLAN steps 2, 3 and 5): a film as a **list of shots**. It is LOL Vibe's surface laid out otherwise (`css/film.css`, `body[data-view="motion"]`): the panel `ui/film-panel.mjs` on the
@@ -319,6 +320,11 @@
   file a shot, and a fixed `index.html` that `assets/agent-page/lol-film.mjs` plays (`projects/film.mjs` holds the list's rules, without a DOM). **Redo this shot** asks the agent for that file alone; what it changes beside it is put back when its turn
   ends, and the panel says so. The page and the panel talk by messages (`servedTalk` in `sandbox/host.mjs`). Each of the two views keeps its own last chat; the Film panel exists in LOL Motion only, and a film opened from LOL Vibe shows its Project panel.
   The usage report counts LOL Motion as `open.vibe` (no new name without the owner's yes). Harness `k51`, units `film.test.mjs`.
+  **The look** (2026-12-30, not released yet; the owner's yes 19:21, the sentence in [privacy.md](privacy.md)): when a turn of the agent has drawn shots and the film has played, the panel asks the page for small pictures of those
+  shots, 426 px on their long side, on one numbered sheet of twelve at most (`momentsOf`: two a shot, one when there are many; 36 pictures at most), and the chat's model says in JSON what is wrong in them (`askLook`, through
+  `app.ask`, in the lane any message of the person interrupts). What it finds goes to the agent with the check's own words, as a message in the chat, for those shots' files alone, put back rule included. **Twice at most** (`LOOKS`),
+  counted again from each message of a person. Under the film a line says that it looks, with **Stop looking**. Nothing for a change made by hand, a stopped turn, a plan, LOL Vibe, or a model the farm does not say sees pictures
+  (nothing is said then). It judges still pictures: never the movement. Harness `k51-b`.
   **The Docs** (2026-12-30, v0.2.34; DOCUMENTATION_PLAN): `renderer/docs/`: 47 numbered tutorials as data (`tutorials.mjs`), one picture each (`img/`), drawn by `docs.mjs` in the tab **and** in a window of its own (*Open in a window*: `window.html`,
   `src/main/docsWindow.ts`), which stays in front so a tutorial can be followed beside the app. No farm, no Open WebUI and no network needed. In the texts `**Name**` is a button of ours and must be written in the app (`docs.test.mjs` looks for it),
   `__Name__` a button of Open WebUI or another program. The pictures are taken by real clicks in the real client, never by hand: `shell/test/docs-pictures` (how, in [release.md](release.md)). The owner validates the tutorials by their number, so adding one in the middle renumbers the rest: say so.

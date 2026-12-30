@@ -55,5 +55,11 @@ registerStrings('film', {
   notFilm: 'This chat’s project is not a film.',
   chatEmptyTitle: 'Talk to the agent about the film.',
   chatEmptyDetail: 'Ask for a change to the whole film here. For one shot, open it in the list and press Redo: the others then stay as they are.',
+  // ---- the look: the farm's model sees small pictures of the film
+  looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct.',
+  lookStop: 'Stop looking',
+  tipLookStop: 'The film stays as it is',
+  lookFine: 'The farm’s model looked at small pictures of the film and found nothing to correct. It cannot judge the movement.',
+  lookTwice: 'Looked at and corrected twice. If something is still wrong, say it in What to change.',
   preview: 'The film',
 });

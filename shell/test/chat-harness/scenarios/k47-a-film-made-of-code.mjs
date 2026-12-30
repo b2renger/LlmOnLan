@@ -75,7 +75,7 @@ const f = await film({ title: 'Styles', style: k, width: 320, height: 180, fps: 
   { name: 'Good', seconds: 2.5, draw(g, t) { k.set(g, 'paysage', { cam: cam(t) }); k.camera(g, cam(t), 1, () => k.put(g, { hair: 'long', top: 'a' }, { x: 250 - t * 14, size: 90, pose: 'walk', face: -1 })); k.front(g, 'paysage', { cam: cam(t) }); k.title(g, 'All is well', { x: 16, y: 10, size: 30, show: go(t, 0, 0.6) }); } },
 ] });
 await f.checked;
-parent.postMessage({ k47: { styles: { drawn, wrong: wrong.slice(0, 12), alike, faults: f.faults } } }, '*');
+parent.postMessage({ k47: { styles: { drawn, wrong: wrong.slice(0, 12), alike, faults: f.faults, grounds: f.shots.map((s) => [...s.grounds].join(' + ')) } } }, '*');
 </script></body></html>`.replace(/\n/g, ' ');
 
 const said = (/** @type {any} */ h, /** @type {string} */ key) => h.waitFor((k) => { const m = /** @type {any} */ (window).__k47.find((/** @type {any} */ x) => k in x); return m || null; }, { timeout: 40000, args: [key] });
@@ -162,8 +162,10 @@ export default [
             const { styles } = await said(h, 'styles');
             h.eq([styles.wrong, styles.alike], [[], []], JSON.stringify(styles));
             h.assert(styles.drawn > 700, `subjects, places and words, in each palette: ${styles.drawn}`);
-            const faults = [/^Shot “Empty” draws nothing/, /^Shot “Frozen” does not move/, /^Shot “On somebody”: .*“Over the robot” goes over “robot”/, /^Shot “On somebody”: .*“Over the robot” hardly stands out/, /^Shot “Pale”: .*“Hard to read” hardly stands out/, /^Shot “Outside”: the person's head is cut/, /^Shot “Outside”: “sun” is never in the picture/, /^Shot “Backwards”: a person walks backwards/];
+            const faults = [/^Shot “Empty” draws nothing/, /^Shot “Frozen” does not move/, /^Shot “On somebody”: .*“Over the robot” goes over “robot”/, /^Shot “Outside”: the person's head is cut/, /^Shot “Outside”: “sun” is never in the picture/, /^Shot “Backwards”: a person walks backwards/];
             h.assert(styles.faults.length === faults.length && faults.every((x, n) => x.test(styles.faults[n])), JSON.stringify(styles.faults));
+            // Words hard to read are no fault any more: the style puts a ground behind them, and the check measured it again.
+            h.eq(styles.grounds, ['', '', 'Over the robot', 'Hard to read', '', '', ''], 'the texts that got a ground');
             await h.screenshot('k47-b');
         },
     },

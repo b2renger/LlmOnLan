@@ -90,9 +90,23 @@ export function guarded(paths, film, ids) {
   return paths.filter((p) => (p === 'film.json' || p === 'look.mjs' || /^shots\/[^/]+\/[^/]+\.mjs$/.test(p)) && !mine.has(p));
 }
 
+/** What the look found, asked of the agent: those shots, and only what is wrong in them. @param {any} film @param {{id: string, in: number, what: string}[]} found @param {string[]} [faults] what the film's own check says of these shots */
+export function askMend(film, found, faults = []) {
+  const at = (/** @type {string} */ id) => film.shots.findIndex((/** @type {any} */ s) => s.id === id);
+  const lines = found.filter((f) => at(f.id) >= 0).map((f) => `- shot ${at(f.id) + 1} of ${film.shots.length}, “${film.shots[at(f.id)].name || f.id}”, in ${fileOf(film.shots[at(f.id)])}, ${f.in} s after it starts: ${f.what}`);
+  return `The farm's model looked at small pictures of the film. Correct these shots, change nothing else in them, and write no other file:\n${[...lines, ...faults.map((x) => `- ${x}`)].join('\n')}\nLeave a shot as it is when what is said of it is not a mistake.`;
+}
+
+/** The shots a turn drew again, from the files it changed: all of them when what they share changed. @param {any} film @param {string[]} files */
+export function drawnBy(film, files) {
+  const at = files.map((f) => f.replace(/\\/g, '/'));
+  if (at.some((f) => /(^|\/)(film\.json|look\.mjs)$/.test(f))) return film.shots.map((/** @type {any} */ s) => s.id);
+  return film.shots.map((/** @type {any} */ s) => s.id).filter((/** @type {string} */ id) => at.some((f) => f.includes(`shots/${id}/`)));
+}
+
 // ---- what the page says of itself (lol-film.mjs, another origin: nothing of it is taken as it comes) ------------------------
 
-/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, at?: number, faults?: string[], checked?: boolean} | null} */
+/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, at?: number, faults?: string[], checked?: boolean} | null} */
 export function heard(data) {
   const m = data && typeof data === 'object' && data.lolFilm;
   if (!m || typeof m !== 'object') return null;
@@ -100,6 +114,7 @@ export function heard(data) {
   /** @type {any} */ const out = {};
   if (Array.isArray(m.shots)) out.shots = m.shots.slice(0, MAX_SHOTS * 2).map((/** @type {any} */ s) => ({ id: text(s && s.id), name: text(s && s.name), start: Number(s && s.start) || 0, seconds: Number(s && s.seconds) || 0, state: ['made', 'broken'].includes(s && s.state) ? s.state : 'todo', why: text(s && s.why) }));
   if (m.picture && ID.test(String(m.picture.id)) && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(m.picture.url)) && m.picture.url.length < 400000) out.picture = { id: String(m.picture.id), url: String(m.picture.url) };
+  if (m.sheet && Number.isInteger(m.sheet.n) && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.sheet.url)) && m.sheet.url.length < 3000000) out.sheet = { n: m.sheet.n, url: String(m.sheet.url) };
   if (Number.isFinite(m.at)) out.at = m.at;
   if (Array.isArray(m.faults)) out.faults = m.faults.slice(0, 40).map(text);
   if (m.checked === true) out.checked = true;
@@ -111,7 +126,53 @@ export function heard(data) {
 export function stateOf(s, paths, said, faults) {
   if (!paths.includes(fileOf(s))) return { state: 'todo', why: '' };
   if (said && said.state === 'broken') return { state: 'broken', why: said.why };
-  // lol-motion.mjs names the shot first: “Plan « name »” or “Shot “name””. The words of a title come in the same quotes.
-  const f = said && said.name ? faults.map((x) => x.replace(/\s+/g, ' ')).find((x) => x.startsWith(`Shot “${said.name}”`) || x.startsWith(`Plan « ${said.name} »`)) : '';
+  const [f] = faultsOf(said, faults);
   return f ? { state: 'fault', why: f } : { state: 'made', why: '' };
+}
+/** What the film's own check says of one shot. lol-motion.mjs names it first: “Plan « name »” or “Shot “name””; the words of a title come in the same quotes. @param {any} said @param {string[]} faults */
+export const faultsOf = (said, faults) => (said && said.name ? faults.map((x) => x.replace(/\s+/g, ' ')).filter((x) => x.startsWith(`Shot “${said.name}”`) || x.startsWith(`Plan « ${said.name} »`)) : []);
+
+// ---- the look (2026-12-31): the farm's model sees small pictures of the film, and says what is wrong in them ------
+
+/** A look is at most this many pictures, twelve on a sheet; and a film is looked at, then corrected, twice at most. */
+const LOOK_MOST = 36; const LOOK_SHEET = 12;
+export const LOOKS = 2;
+
+/** The moments the look is shown, in sheets: two pictures a shot when they fit on one sheet, one when there are many shots, never during the passage from the shot before.
+ *  @param {{id: string, name: string, start: number, seconds: number, state: string}[]} shots what the page said @param {string[]} [ids] those shots only
+ *  @returns {{n: number, id: string, name: string, at: number, in: number}[][]} */
+export function momentsOf(shots, ids) {
+  const all = shots.filter((s) => s.state === 'made' && s.seconds > 0 && (!ids || !ids.length || ids.includes(s.id))).slice(0, LOOK_MOST);
+  const many = all.map(() => 1);
+  for (let left = Math.min(LOOK_SHEET, Math.max(9, all.length * 2)) - all.length; all.length && left > 0; left -= 1) { const i = many.reduce((best, n, j) => (all[j].seconds / n > all[best].seconds / many[best] + 1e-9 ? j : best), 0); many[i] += 1; }
+  const cells = all.flatMap((s, i) => { const lead = Math.min(0.9, s.seconds * 0.3); return Array.from({ length: many[i] }, (_, j) => { const t = lead + (s.seconds - lead) * (j + 0.5) / many[i]; return { n: 0, id: s.id, name: s.name, at: Math.round((s.start + t) * 100) / 100, in: Math.round(t * 10) / 10 }; }); }).map((c, i) => ({ ...c, n: i + 1 }));
+  return Array.from({ length: Math.ceil(cells.length / LOOK_SHEET) }, (_, p) => cells.slice(p * LOOK_SHEET, (p + 1) * LOOK_SHEET));
+}
+
+export const LOOK_SCHEMA = Object.freeze({ type: 'object', properties: { faults: { type: 'array', maxItems: 8, items: { type: 'object', properties: { picture: { type: 'integer' }, what: { type: 'string' } }, required: ['picture', 'what'], additionalProperties: false } } }, required: ['faults'], additionalProperties: false });
+
+/** What the farm's model is asked with the sheets. @param {any} film @param {{n: number, id: string, in: number}[]} cells */
+export function askLook(film, cells) {
+  const of = film.shots.map((/** @type {any} */ s) => ({ s, ns: cells.filter((c) => c.id === s.id).map((c) => c.n) })).filter((/** @type {any} */ x) => x.ns.length);
+  return `These small pictures are moments of a short animated film, in order, each with its number in its top left corner. Whoever drew the film has never seen it. Look at every picture, one after the other, as a strict art director, and list what is WRONG in it, so that it can be drawn again.
+
+The film: ${film.title || 'no title'}. Its shots, what each must show, and its pictures:
+${of.map((/** @type {any} */ x) => `- “${x.s.name || x.s.id}” (picture${x.ns.length > 1 ? 's' : ''} ${x.ns.join(', ')}): ${x.s.ask || x.s.name || x.s.id}`).join('\n')}
+
+A fault is something a person who watches the film would find wrong at once:
+- something or somebody the shot must show is not there, is something else, or is far too small to be noticed;
+- a body or a thing in a wrong place: sitting on nothing, floating, sunk in the ground, one person inside another, a hand through a face, an object not touching what it should touch;
+- somebody's head or the main subject cut by the edge, or hidden behind something;
+- words that are hard to read on what is behind them, or that cover a face or the subject;
+- a shape nobody could recognise, or parts of one thing that do not hold together.
+
+Not a fault: the style, the colours, the simple flat drawing, something moving out of the picture, words of which some letters are missing or small (they arrive and leave letter by letter), two pictures of one shot that look alike. These are still pictures: say nothing about movement, rhythm or time. Do not propose improvements. When you are not sure, leave it out. Most pictures have no fault.
+
+Answer in JSON: {"faults": [{"picture": number, "what": "one short sentence in ${/^fr/.test(film.lang || '') ? 'French' : `the language “${film.lang || 'en'}”`}: which thing, what is wrong with it, and what it should be"}]}. One line for each fault, the worst first, the same fault only once a shot, 8 lines at most. If nothing is wrong: {"faults": []}.`;
+}
+
+/** The faults as the panel and the agent take them, by shot. @param {any} value the model's answer @param {{n: number, id: string, in: number}[]} cells @returns {{id: string, in: number, what: string}[]} */
+export function readLook(value, cells) {
+  const list = value && Array.isArray(value.faults) ? value.faults : [];
+  return list.map((/** @type {any} */ f) => ({ c: cells.find((c) => c.n === Number(f && f.picture)), what: String((f && f.what) || '').replace(/\s+/g, ' ').trim().slice(0, 300) })).filter((/** @type {any} */ f) => f.c && f.what).slice(0, 8).map((/** @type {any} */ f) => ({ id: f.c.id, in: f.c.in, what: f.what }));
 }

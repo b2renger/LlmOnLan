@@ -10,7 +10,8 @@
 //
 // A shot not made yet is a card with its sentence, and one that is broken is a card with what went wrong, said to the page
 // check (console.error): the others play. The window that holds the page (ui/film-panel.mjs) hears what the film is made of, and
-// may ask for a moment of it. Its words are only { lolMotion: { go: seconds } }.
+// may ask for a moment of it, or for small pictures of some moments on one sheet. Its words are only { lolMotion: { go: seconds } } and
+// { lolMotion: { sheet: { n, first, times } } }, n being its own number for that sheet.
 
 import { film, style, clip, picture } from './lol-motion.mjs';
 
@@ -75,7 +76,9 @@ async function start() {
   const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '' }));
   tell({ shots: of, seconds: f.seconds, title: f.title, width: f.width, height: f.height });
   f.heard = (/** @type {number} */ t) => tell({ at: t });
-  addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go); });
+  addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go);
+    const w = m && m.sheet; if (w && Array.isArray(w.times)) f.tiles(w.times.slice(0, 12).map(Number), Number(w.first) || 1).then((/** @type {HTMLCanvasElement} */ c) => tell({ sheet: { n: w.n, url: c.toDataURL('image/jpeg', 0.85) } }), () => tell({ sheet: { n: w.n, url: '' } }));
+  });
   const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
   for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
   await f.checked;
