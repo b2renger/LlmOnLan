@@ -6045,12 +6045,19 @@ test('capacity page: Basalt\'s measured rows are shown beside the estimates, for
     const basalt = require(path.join(dir, 'basalt.json'));
     const rows = Sc.basaltRows(basalt, cat);
     assert.deepEqual(rows.map((x) => [x.hw.id, x.model.id, x.row.farm, x.row.cold, x.row.underWay]), [
-        ['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 16, 64], ['dgx-spark', 'qwen4-35b-a3b', 16, 8, 16],
+        ['rtx-pro-6000-ws', 'qwen4-35b-a3b', 48, 32, 64], ['dgx-spark', 'qwen4-35b-a3b', 16, 8, 16],
         ['rtx-pro-6000-ws', 'muse-glimmer-1.5-30b', null, 16, 48], ['rtx-pro-6000-ws', 'mistral-5-nano', null, 16, 32],
         ['dgx-spark', 'muse-glimmer-1.5-30b', null, 2, 2], ['dgx-spark', 'mistral-5-nano', null, 2, 4]]);
     assert.equal(rows[2].model.name, 'Muse Glimmer 1.5 30B', 'a model the catalog does not know is named by Basalt\'s library');
+    // The class's figure is the result files' own (it read 16 for nine days after 32 had passed: CAPACITY_PAGE_PLAN).
+    const files = path.join(__dirname, '..', '..', 'docs', 'spike', 'results');
+    if (fs.existsSync(files)) {   // a farm-only copy has no docs
+        const runs = fs.readdirSync(files).filter((f) => /^pro6000-farm.*-basalt0100-qwen4mxfp8-.*class/.test(f))
+            .map((f) => JSON.parse(fs.readFileSync(path.join(files, f), 'utf8'))).filter((j) => j.people === 32);
+        assert.ok(rows[0].row.says.people.includes(`in ${runs.filter((j) => j.cold.passes).length} runs of ${runs.length}`), 'the sentence counts the runs there are');
+    }
     const pro = Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class');
-    assert.ok(pro.text.startsWith('Qwen4 35B-A3B on Basalt, measured (2026-12-16 to 2026-12-20), not estimated: 48 people at once passed the class rule through the farm'), pro.text);
+    assert.ok(pro.text.startsWith('Qwen4 35B-A3B on Basalt, measured (2026-12-16 to 2026-12-29), not estimated: a class of 32 starting together passed the class rule through the farm in 19 runs of 20'), pro.text);
     assert.equal(Sc.basaltModelOf(basalt, 'Muse-Glimmer-1.5-30B-NVFP4 · Basalt'), 'muse-glimmer-1.5-30b', 'the served name → the library model');
     assert.ok(Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class', 'muse-glimmer-1.5-30b').text.startsWith('Muse Glimmer 1.5 30B on Basalt'), 'the model the farm serves first');
     assert.ok(pro.text.endsWith('For this use: it passed the gate\'s 28 checks, reads pictures and calls tools.'), pro.text);
@@ -10105,7 +10112,7 @@ test('presets: on a farm that runs Basalt a preset keeps the engine, its model, 
         assert.deepEqual(p.needs, []);
         assert.equal(p.estimate, null, 'measured or nothing: never an estimate');
         assert.ok(p.reasons[0].startsWith('Qwen4-35B-A3B-MXFP8 on Basalt stays as it is, 512k each for 48 people at once: one setting serves every preset here'), p.reasons[0]);
-        assert.ok(p.reasons[1].startsWith('Measured on this GPU (2026-12-16 to 2026-12-20): 48 people at once passed the class rule through the farm'), p.reasons[1]);
+        assert.ok(p.reasons[1].startsWith('Measured on this GPU (2026-12-16 to 2026-12-29): a class of 32 starting together passed the class rule through the farm'), p.reasons[1]);
     }
     const by = Object.fromEntries(picks.map((p) => [p.id, p]));
     const on = (p) => PR.PLUGINS.filter((k) => p.plugins[k]);

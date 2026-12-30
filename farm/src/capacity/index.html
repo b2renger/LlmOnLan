@@ -368,7 +368,9 @@ footer a, .detail a, .farm a { color: var(--accent) }
       const row = rows.find((x) => FARM && x.hw.id === FARM.id && x.model.id === servedId);
       html += '<p class="here"><b>This farm' + (SELF.name ? ', ' + esc(SELF.name) : '') + '</b> serves <b>' + esc(m ? m.name : String(be.model).replace(/ · Basalt$/, ''))
         + '</b>' + (be.engine === 'external' && servedId ? ' on Basalt' : be.engine ? ' on ' + esc(be.engine) : '')
-        + (be.slots ? ', <b>' + fmt(be.slots) + ' people at once</b>' : '') + (be.contextLength ? ', ' + fmtK(be.contextLength) + ' tokens each' : '') + '. '
+        + (be.slots ? ', to <b>at most ' + fmt(be.slots) + ' people at once</b>' : '')
+        // Basalt's seats share one memory: the window is the most one person may use, not what each of them has.
+        + (be.contextLength ? ', ' + (servedId ? 'up to ' + fmtK(be.contextLength) + ' tokens for one person, in a memory they all share' : fmtK(be.contextLength) + ' tokens each') : '') + '. '
         + (row ? 'Measured on this GPU: ' + esc(row.row.says.people) + '.' : (m ? '' : 'Below: what the estimates give for it.')) + '</p>';
     }
     // Which model for what: the library's words (the panel's Basalt section shows the same), the people on this GPU first.
@@ -391,7 +393,7 @@ footer a, .detail a, .farm a { color: var(--accent) }
       rows.sort((a, b) => (FARM && b.hw.id === FARM.id) - (FARM && a.hw.id === FARM.id) || a.hw.id.localeCompare(b.hw.id) || at(a.model.id) - at(b.model.id));
       html += '<h3 class="sub">The machines, as measured</h3><div class="scroll"><table class="q"><thead><tr><th>GPU</th><th>Model</th><th>People at once</th><th>Measured</th></tr></thead><tbody>'
         + rows.map((x) => '<tr><td>' + esc(Sc.hwName(x.hw)) + '</td><td>' + esc(x.model.name) + (FARM && FARM.id === x.hw.id && servedNow === x.model.id ? ' <span class="tag">this farm</span>' : '') + '</td><td>'
-          + (x.row.farm ? fmt(x.row.farm) + ' through a farm; ' : '') + fmt(x.row.underWay) + ' once under way, ' + fmt(x.row.cold) + ' when everyone starts together</td><td>' + esc(x.row.measured) + '</td></tr>').join('')
+          + fmt(x.row.cold) + ' when everyone starts together, ' + fmt(x.row.farm || x.row.underWay) + ' once under way' + (x.row.farm ? '' : ' (the engine alone, no farm in front)') + '</td><td>' + esc(x.row.measured) + '</td></tr>').join('')
         + '</tbody></table></div><p class="hint">People pass when 95 % get the first word within 5 s and 90 % of answers come at 15 tokens a second or more. Other cards and engines (Ollama, llama.cpp, vLLM): the details below.</p>';
     }
     el.innerHTML = html;
