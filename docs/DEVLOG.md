@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-30 (05:28-06:10), by night (session n° 50): **a page's photo was dropped, and the caption was about another picture** (finding M13, its third part)
+## 2026-12-30 (05:28-06:25), by night (session n° 50): **a page's photo was dropped, and the caption was about another picture** (finding M13, its third part)
 
 - **Found by asking for a photo in place of a word,** in the packed client of `39507141` on a blank profile. The agent made a graph that writes a photo's caption, tried it with a one-pixel red picture, and wrote the page. The page
   showed a blue photo and said *"L'image est entièrement constituée d'une couleur rouge uni"*. An Image box that holds a picture is not proposed as a way in, so the graph took nothing, and the page's door ran it without a word.
@@ -20,7 +20,8 @@ commit so the history records that a feature was tested + documented before it w
 - **The packed client of that code** (`2d65c2a3`, version `0.2.32+n50c`): the release check passed (05:50 to 05:52: ready in 15.1 s, again 5.7 s after a quit, 1 s of a reply lost at a kill, the broken database repaired). Then T17's step 3 on a
   blank profile: 19 steps, 60 s, names equal, the answer in 8 s; the photo: 17 steps, 57 s, the right caption.
 - **Seen, then measured:** Qwen4's French slips in a graph's answers (a Chinese character in *casiers*, an English *easy*), and the agent's own replies mix French and English. 560 short texts on the three farms (05:58 to 06:09): as served, Windows' spell
-  checker refuses 15 words in 1,000; in Mistral 5 Nano's, 1. A cooler temperature takes away more than half ([RESULTS](spike/RESULTS.md) ▸ *Qwen4's French*). Nothing was changed: it has to pass the endless replies and the agent's tasks first.
+  checker refuses 15 words in 1,000; in Mistral 5 Nano's, 1. With a temperature of 0.7 in place of 1.0, 5 to 7. On 48 long texts (06:18 to 06:25), 21 against 7, no reply
+  that loops, and the quality set the same, 55 of 56 ([RESULTS](spike/RESULTS.md) ▸ *Qwen4's French*). Nothing was changed: long conversations come first.
 - **Tests, on that code:** `k46` (it fails without the fix, on *an input the graph has no place for is refused, not dropped*); the whole client harness 458 passed, 0 failed (05:42 to 05:47); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 310 files, 0.
 
 ## 2026-12-30 (04:46-05:28), by night (session n° 50): **LOL Vibe's agent can run the graph it builds, and its page finds that graph** (findings M12 and M13, fixed)

@@ -143,8 +143,8 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
 1. **Qwen4: test it and adapt the recipes to it: [QWEN4_RECIPES_PLAN](QWEN4_RECIPES_PLAN.md)** (below, *2. Next* ▸ Qwen4;
    the first test on Ollama in [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). Step 1, the farm's rows and LOL
    Vibe's row are done and released (v0.2.31). **Left: step 3 on vLLM** (item 5), and **its French** (night n° 50, [RESULTS](../spike/RESULTS.md) ▸ *Qwen4's French*):
-   three short texts in four hold a word the spell checker refuses; Mistral 5 Nano, one in ten. Next, in this order: (1) temperature 0.7 with a penalty of 1.0 when it does not think, which did best, on
-   100 texts or more, then against replies that never end (`farm/README.md` ▸ *Replies that never end*) and the quality set of 28; (2) the same by mode with thinking on, on the agent's 45 tasks; (3) the same texts from Qwen4 on Ollama, to
+   three short texts in four hold a word the spell checker refuses; Mistral 5 Nano, one in ten. **Temperature 0.7, top_p 0.8 and a penalty of 1.0 when it does not think** divides them by two to three, with 55 of 56 on the quality set as today and no loop in 24 long
+   texts. Next: (1) that setting on long conversations (~8k and ~40k, where Qwen4 looped without a penalty), then the farm sends it itself to a request that names none and asks for no thinking, with its test; (2) the same by mode with thinking on, on the agent's 45 tasks; (3) the same texts from Qwen4 on Ollama, to
    tell the model from Basalt: `ollama-0.40.21` and its `qwen4:35b-a3b` (36 GB) are in the session's scratch folder, `scratchpad/qwen4`, nothing to download, but it does not fit beside the live farm (54 GB held): a day the farm is closed.
 2. ~~**[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)**~~ released in farm-v0.0.64; superseded by the owner's real names
    (*2. Next*).

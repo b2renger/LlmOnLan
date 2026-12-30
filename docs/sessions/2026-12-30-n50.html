@@ -10,7 +10,7 @@
 </head>
 <body>
 <header>
-<p class="when">Session 50, by night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 02:00 to 06:10</p>
+<p class="when">Session 50, by night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 02:00 to 06:25</p>
 <h1>26 faults found and fixed, a release to try, thirteen creative apps ready</h1>
 <p>This was a review night: I looked for what is wrong instead of building. 17 of the 26 faults are in the client people have today, and one of them could delete files. All are fixed, and an installer is ready for you to try. The creative apps and the new Preferences are prepared, and wait for your yes.</p>
 <nav><a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
@@ -146,7 +146,7 @@
 <h2>Next</h2>
 <article id="objective">
 <h3>Your release if you say go, then the thirteen creative apps and the new Preferences</h3>
-<dl><dt>Done when</dt><dd>With your go on question 1: the five sentences are in privacy.md, both releases are out and checked. With your yes on question 2: <code>held-n50</code> is on <code>main</code>, the whole harness, the unit tests and the release check pass, and three apps do a job from an Open WebUI chat. With no answer: the same checks pass on the branch, brought up to date, and <code>main</code> does not change.</dd><dt>Side task</dt><dd>Qwen4's French: the cooler setting on 100 texts or more, then against replies that never end and on the quality set. It goes in only if it passes the three.</dd></dl>
+<dl><dt>Done when</dt><dd>With your go on question 1: the five sentences are in privacy.md, both releases are out and checked. With your yes on question 2: <code>held-n50</code> is on <code>main</code>, the whole harness, the unit tests and the release check pass, and three apps do a job from an Open WebUI chat. With no answer: the same checks pass on the branch, brought up to date, and <code>main</code> does not change.</dd><dt>Side task</dt><dd>Qwen4's French: the cooler setting on long conversations. If no reply loops, the farm sends it by itself, with its test, for farm-v0.0.73.</dd></dl>
 </article>
 <h3>Then, in order</h3>
 <ol id="queue">
@@ -172,7 +172,7 @@
 <li><strong>One of my own fixes of the night did nothing.</strong> A long graph was supposed to answer the chat before 300 s. The test passed because its stand-in ended at once, unlike the real app. Found two hours later by walking the real client; fixed, with a test on the real one.</li>
 <li>A box says <em>Done</em> when its code has ended, not when its answer is right. The next review reads the values.</li>
 <li>FilmCraft answers <em>ok</em> to a time it ignores: two films "with a slow zoom" had none. The app's note to the model now gives the right unit.</li>
-<li><strong>Qwen4's French has slips, and our own setting makes more than half of them.</strong> A spell checker refuses about 15 words in 1,000 (<em>"les verres old muffins de la toiture"</em>), in three short texts out of four. Qwen asks for a cooler setting than the one we send; with it, about 5 to 7 in 1,000, and still one text in two. Mistral 5 Nano, on the same engine: 1 in 1,000. I changed nothing: the new setting must first pass the tests against replies that never end (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Qwen4's French</em>).</li>
+<li><strong>Qwen4's French has slips, and our own setting makes more than half of them.</strong> A spell checker refuses 15 to 21 words in 1,000 (<em>"les verres old muffins de la toiture"</em>). With the cooler setting Qwen asks for, 5 to 7, the same score on our quality set, and no reply that loops in 24 long texts. Mistral 5 Nano, on the same engine: 1. I changed nothing tonight: long conversations must pass first (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Qwen4's French</em>).</li>
 <li>The farm people use on this computer runs farm-v0.0.70, not 0.0.71: the update is offered in its window (T14).</li>
 <li>The class rehearsal, two clients on two farms: no farm move, ready in 45.7 and 30.5 s, first chats in 35.3 and 31.2 s, 0 on the seal.</li>
 </ul>
