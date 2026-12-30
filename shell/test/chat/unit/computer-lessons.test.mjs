@@ -772,6 +772,18 @@ export default (test) => {
 
   // ---- the templates --------------------------------------------------------------------------
 
+  test('analyse a dataset: a chart of another column than the one the model chose does not carry the model\'s title', () => {
+    const doc = /** @type {any} */ (templateById('analyse-a-dataset')).doc;
+    const draw = new Function('inputs', doc.parts.find((/** @type {any} */ p) => p.id === 'd_draw').settings.code);
+    const data = structuredClone(doc.parts.find((/** @type {any} */ p) => p.id === 'd_data').value.data);
+    const spec = { column: 'Discipline dominante', title: 'Festival types in France', subtitle: 'Festivals per discipline', insight: 'Music comes first.' };
+    assert.match(draw({ in: [data, spec] }), />Festival types in France<[\s\S]*Music comes first\./);
+    delete data.columns.find((/** @type {any} */ c) => c.name === spec.column).tops;
+    const other = draw({ in: [data, spec] });
+    assert.match(other, /The model chose “Discipline dominante”, which has nothing to chart here: showing /);
+    assert.doesNotMatch(other, /Festival types in France|Festivals per discipline|Music comes first/, 'seen on 2026-12-30: departments under the title "Festival types"');
+  });
+
   test('templates open through the library import (fromJson) whole, with fresh ids', () => {
     for (const tpl of TEMPLATES) {
       assert.ok(tpl.title && tpl.subtitle && ['no', 'one', 'few'].includes(tpl.needsFarm), `${tpl.id} says what it is`);

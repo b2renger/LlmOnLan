@@ -76,6 +76,18 @@ export default async (test) => {
     assert.equal(T.modelId(null, 'video_fast'), null);
   });
 
+  test('comfyq tools: one missed answer is not a lost job; a minute of them is, and an unknown job is said at once', async () => {
+    let t = 0; /** @type {any[]} */ let says = [];
+    const make = () => T.makeComfyq({ farm: () => ({ self: 'http://farm', key: null }), resultsDir: () => os.tmpdir(), secret: 's', base: 'http://b', now: () => t, sleep: async (/** @type {number} */ ms) => { t += ms; }, fetch: async () => { const s = says.length > 1 ? says.shift() : says[0]; return { status: s.error ? 404 : 200, json: async () => s, headers: new Headers() }; } });
+    const miss = { ok: false, error: 'ComfyQ: The operation was aborted due to timeout' }; const runs = { status: 'processing' };
+    says = [runs, miss, miss, runs, miss, { status: 'completed', outputs: [] }];
+    assert.equal((await make().call('get_result', { machine: 'a:1', job: 'j' })).text, 'Done.');
+    says = [miss]; t = 0;
+    const gone = await make().call('get_result', { machine: 'a:1', job: 'j' });
+    assert.ok(gone.isError && /lost track of the job \(ComfyQ: The operation was aborted/.test(gone.text), gone.text); assert.ok(t >= 60_000 && t < 70_000, String(t));
+    for (const error of ['No such job of yours on this farm.', 'ComfyQ does not know this job (any more).']) { says = [{ error }]; t = 0; assert.equal((await make().call('get_result', { machine: 'a:1', job: 'j' })).isError, true); assert.equal(t, 0, error); }
+  });
+
   test('comfyq tools: its own MCP server at /comfyq (bearer, loopback Host), list → guide → generate → result → a picture for Open WebUI and a video kept and linked', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-comfyq-tools-'));
     /** @type {any[]} */ const asked = [];

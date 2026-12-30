@@ -43,6 +43,8 @@ export interface ComfyqDeps {
 /** How long one get_result call waits: under Open WebUI's 300 s for a tool call. */
 const WAIT_MS = 240_000;
 const POLL_MS = 3000;
+/** Failed answers about a job, in a row, for this long: then it is said lost, as in comfyqImages.ts (FAIL_MS there). */
+const LOST_MS = 60_000;
 const IMAGE_MAX = 20 * 1048576;
 const MEDIA_MAX = 300 * 1048576;
 const FILE_TYPES = new Set(['image', 'video', 'audio', 'mask', 'model3d']);
@@ -259,11 +261,13 @@ export function makeComfyq(deps: ComfyqDeps) {
     async function getResult(a: Record<string, unknown>): Promise<Out> {
         const farm = farmOr(); if (!farm) return NO_FARM;
         const machine = String(a.machine || ''); const job = String(a.job || '');
-        const started = now(); let s: any = null;
+        const started = now(); let s: any = null; let lost: number | null = null;
         while (true) {
             const r = await json(`${farm.self}/lol/comfyq/job?${q({ machine, job })}`, farm.key);
             s = r.status === 200 ? r.json : { error: why(r) };
-            if (!s || !s.status || ['completed', 'failed', 'cancelled', 'unknown'].includes(s.status) || now() - started >= WAIT_MS) break;
+            if (s && s.status) lost = null; else if (lost == null) lost = now();
+            // "No such job" is an answer; a machine or a farm that missed one is asked again (both come as a 404).
+            if ((lost != null && (/^(No such job|ComfyQ does not know this job)/.test(String(s && s.error)) || now() - lost >= LOST_MS)) || ['completed', 'failed', 'cancelled', 'unknown'].includes(s && s.status) || now() - started >= WAIT_MS) break;
             await sleep(POLL_MS);
         }
         if (!s || s.status !== 'completed') {

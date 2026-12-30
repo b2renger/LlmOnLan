@@ -33,7 +33,7 @@ export default {
         id: 't_change', type: 'sticky', x: 40, y: 250, w: 300, h: 460,
         settings: {
           colour: 'yellow',
-          text: 'What to change first\n\n1. Write your own topic in the Text box below.\n2. Press Run all: eight generations on the farm.\n3. Click the answer at the bottom of a box to read all of it.\n\nEvery research Instruction reads the arrow named topic. The problematic reads each research by the name on its arrow — rename an arrow and the heading in its prompt changes with it.',
+          text: 'What to change first\n\n1. Write your own topic in the Text box below.\n2. Press Run all: eight generations on the farm.\n3. Click the answer at the bottom of a box to read all of it.\n\nNothing here is looked up: the model writes from what it learned, and it can invent a project, a name or a number. Check each one before you use it.\n\nEvery research Instruction reads the arrow named topic. The problematic reads each research by the name on its arrow — rename an arrow and the heading in its prompt changes with it.',
         },
       },
       { id: 't_topic', type: 'note', x: 40, y: 740, w: 300, h: 170, settings: { text: 'Accessibility in museums for autistic visitors.', locked: false } },

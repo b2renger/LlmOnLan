@@ -132,6 +132,13 @@ export default [
             h.assert(/<rect/i.test(bytes), 'and it is still the drawing');
             h.eq(await iframes(h), before, 'AN SVG COST NO IFRAME EITHER');
 
+            // ---- ...and the picture it hands to a model is drawn at full size, whatever size the SVG gives: with a viewBox
+            // alone a browser makes it 300 px wide, and a model asked for the hours of such a chart made them up (2026-12-30).
+            await h.computer.set(note, { text: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360"><rect width="720" height="360" fill="#eeeeee"/><text x="20" y="40" font-size="11">10:00</text></svg>' });
+            await h.computer.run({});
+            const size = await h.eval(async (id) => { const v = window.LolComputer.debug.computer.doc().parts.find((/** @type {any} */ p) => p.id === id).value; const i = new Image(); i.src = v.data.dataUrl; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, box);
+            h.eq(size, [1024, 512], 'the picture a model reads');
+
             // ---- `auto` never sniffs the bytes (§6.5). The SAME text, undeclared, reads as prose.
             await h.computer.set(box, { mode: 'auto' });
             await h.computer.run({});

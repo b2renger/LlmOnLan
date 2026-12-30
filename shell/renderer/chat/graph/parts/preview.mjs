@@ -409,7 +409,9 @@ function withGuest(fn) {
 
 /**
  * A PNG of a sanitised SVG, for a model that reads pictures (vision models take PNG or JPEG, never
- * SVG). Drawn on white: a transparent background reads as black to some models. null where there
+ * SVG). Drawn on white: a transparent background reads as black to some models. Drawn at `maxPx` on its
+ * longest side whatever size it says: an SVG with a viewBox and no width is 300 px wide to a browser, and a
+ * model that could not read the hours of a chart that small made them up (review 2026-12-30). null where there
  * is no DOM (Node) or the browser will not draw it.
  * @param {string} svg @param {number} maxPx @returns {Promise<{dataUrl: string, w: number, h: number}|null>}
  */
@@ -420,7 +422,7 @@ export async function svgToPng(svg, maxPx) {
   try { await img.decode(); } catch { return null; }
   const w0 = img.naturalWidth || 320;
   const h0 = img.naturalHeight || 240;
-  const k = Math.min(1, maxPx / Math.max(w0, h0));
+  const k = maxPx / Math.max(w0, h0);
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(w0 * k));
   canvas.height = Math.max(1, Math.round(h0 * k));

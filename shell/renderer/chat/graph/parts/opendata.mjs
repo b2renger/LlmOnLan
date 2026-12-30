@@ -10,7 +10,8 @@
 // the network hands on the copy the box already holds and says so.
 //
 //   the link → [a file? api/2/datasets/resources/<id>] → api/2/datasets/<dataset> → [its files, the first
-//   table data.gouv.fr parsed] → tabular-api …/profile/ → tabular-api …/data/ (pages of 200 rows)
+//   table data.gouv.fr parsed] → tabular-api …/profile/ → [the values the profile does not count, one GET a column of
+//   few values: …/data/?<column>__groupby] → tabular-api …/data/ (pages of 200 rows)
 
 import { valueOf, isValue } from '../values.mjs';
 import { partFail } from './common.mjs';
@@ -165,7 +166,13 @@ function failure(r) {
 export async function readDataset(door, where, want, signal) {
   const get = async (/** @type {string} */ url) => {
     if (signal && signal.aborted) throw partFail(t('parts.openDataStopped'), 'part');
-    const r = await door.get(url, { hosts: DATA_GOUV_HOSTS });
+    let r = await door.get(url, { hosts: DATA_GOUV_HOSTS });
+    // Its table service answers 503 for a second or two while it reloads (one request in three, 2026-12-30 02:42).
+    if (r && r.ok !== true && r.code === 'E_HTTP' && [502, 503, 504].includes(Number(r.status))) {
+      await new Promise((res) => setTimeout(res, 1500));
+      if (signal && signal.aborted) throw partFail(t('parts.openDataStopped'), 'part');
+      r = await door.get(url, { hosts: DATA_GOUV_HOSTS });
+    }
     if (!r || r.ok !== true) throw failure(r);
     try { return JSON.parse(String(r.text || '')); } catch { throw new Error(t('parts.openDataBadAnswer')); }
   };
