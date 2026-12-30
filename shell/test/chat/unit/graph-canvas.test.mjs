@@ -123,7 +123,7 @@ export default (test) => {
     const view = [{ x: 620, y: 40, w: 340, h: 380 }];
     assert.deepEqual(freeSpot(view, { x: 700, y: 200, w: 260, h: 120 }, 0), { x: 320, y: 200 }, 'over the view: steps left, 40 clear of it');
     assert.deepEqual(freeSpot(view, { x: 290, y: 200, w: 260, h: 120 }, 0), { x: 290, y: 200 }, 'already clear: the centre');
-    assert.deepEqual(freeSpot(view, { x: 700, y: 200, w: 260, h: 120 }, 500), { x: 700, y: 200 }, 'no free spot in view: the centre, as before');
+    assert.deepEqual(freeSpot(view, { x: 700, y: 200, w: 260, h: 120 }, 500), { x: 1000, y: 200 }, 'no free spot on the left in view: to the right, never over the boxes');
     assert.deepEqual(freeSpot([], { x: 5, y: 5, w: 10, h: 10 }, 0), { x: 5, y: 5 }, 'an empty canvas');
     assert.deepEqual(freeSpot([...view, { x: 40, y: 24, w: 420, h: 88 }], { x: 660, y: 150, w: 260, h: 170 }, -200), { x: 320, y: 150 }, 'the Tour title 38 px above does not block it (found in the harness)');
     assert.deepEqual(marqueeHits(parts, { x: 0, y: 0, w: 1000, h: 1000 }), ['a', 'b', 'c']);

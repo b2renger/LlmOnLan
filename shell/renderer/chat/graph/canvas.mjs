@@ -226,7 +226,8 @@ export function marqueeHits(parts, rect) {
  * Where a box meant for the view's centre lands: there when no box is near, else the first free spot to its left, since
  * a new box usually feeds what sits on its right. The Tour's Text box landed half over the Markdown view it must be
  * wired into, its dot on the view's (review 2026-11-15, M5). Bounded by `minX` (the view's left edge): no free spot
- * keeps the centre, as before. @param {Array<{x: number, y: number, w?: number, h?: number}>} parts
+ * there, the first one to the right, out of the view if need be (the caller shows it). A third box put on the two others
+ * hid their dots (2026-12-30). @param {Array<{x: number, y: number, w?: number, h?: number}>} parts
  * @param {{x: number, y: number, w: number, h: number}} r @param {number} minX @returns {{x: number, y: number}}
  */
 export function freeSpot(parts, r, minX) {
@@ -234,7 +235,9 @@ export function freeSpot(parts, r, minX) {
   const busy = (/** @type {number} */ x) => marqueeHits(parts, { x: x - gap, y: r.y - GRID, w: r.w + gap * 2, h: r.h + GRID * 2 }).length > 0;
   if (!busy(r.x)) return { x: r.x, y: r.y };
   for (let x = r.x - GRID * 2; x >= minX; x -= GRID * 2) if (!busy(x)) return { x, y: r.y };
-  return { x: r.x, y: r.y };
+  let x = r.x;
+  while (busy(x)) x += GRID * 2;
+  return { x, y: r.y };
 }
 
 /** A part's settings without the Live choice (critic L2-1). @param {any} settings */
@@ -1338,6 +1341,7 @@ export function createCanvas(o) {
     if (!out.part) return null;
     session.apply(out.doc, { label: 'place' });
     select([out.part.id], { say: false });
+    if (!at) { const next = panToShow(view, out.part, v); if (next) setView(next); }
     announce(t('graph.saidPlaced', { part: labelOf(out.part) }));
     return out.part.id;
   }
