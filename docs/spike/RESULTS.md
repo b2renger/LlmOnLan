@@ -3515,11 +3515,13 @@ Every text asked with the script below is in the table.
 
 - **The temperature we serve makes more than half of it.** With thinking off, over both copies: 15.2 words in 1,000 as served (75 texts of 96), 4.9 to 6.8 with a temperature of 0.7. The penalty alone changes little; 1.0 did best.
 - **On long texts the gap is threefold,** on 30,000 words a side: 21.3 against 7.0, and 47 letters of another alphabet against 9. **No reply looped with either:** all 48 ended by themselves (about 2,000 tokens each), none said a line three times.
+- **Nor in long conversations** (06:26 to 06:31): 24 of about 8,300 tokens and 8 of about 41,600 with each setting, made of those long texts, one more reply asked. All 64 ended by themselves, the longest at 1,670 tokens. Slips there: 10.7 as served against 7.2 at 8,300
+  tokens, 9.9 against 8.6 at 41,600: a conversation already full of slips brings its own.
 - **The quality set does not move,** thinking off, twice each: 55 of 56 as served, 55 of 56 with 0.7 and a penalty of 1.0 (06:16 to 06:18).
 - **The farm sends half of each of the card's two settings.** Qwen asks for 0.7 with a penalty of 1.5 when it does not think, and 1.0 with no penalty when it does. Nothing on the way sets a temperature, so Basalt takes the checkpoint's 1.0 for both, and the
   farm's LiteLLM adds 1.5 to both. The card says a high penalty *"may occasionally result in language mixing"*.
 - **About half of the texts keep one at the best setting,** where Mistral keeps one in ten. It is not the 4-bit file (the 8-bit one is no better), nor Basalt as such. Left: Qwen4 itself, or Basalt's way of running it. The same texts from Qwen4 on Ollama tell which.
 - **The size of the gap moves from run to run:** on the 8-bit copy, 29.0 against 2.3 with 24 texts a setting (two texts as served went on in English), then 10.0 against 9.2 with 48. Judge a change on a hundred texts or more.
-- **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. Loops came from thinking and from long conversations, which these 48 replies are not. The agent's tasks were not
-  run. No setting was changed.
-- Files: `runs/french/` (`texts.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
+- **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. The loops of 2026-12-16 came from a bench that forces
+  each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
+- Files: `runs/french/` (`texts.mjs`, `talks.mjs`, `count.ps1`), the texts in `results/french-2026-12-30/`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.
