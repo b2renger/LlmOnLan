@@ -358,7 +358,7 @@ export async function film(o) {
 
   const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start }) => ({ name, seconds, start })), faults, strip,
     /** @param {number} t @returns {Promise<HTMLCanvasElement>} */ at: (t) => alone(async () => { await seek(t); return work.c; }), make, checked: /** @type {Promise<void>|null} */ (null) };
-  const ui = player(api, sound);
+  const ui = player(api, sound, !!o.bare); /** @type {any} */ (api).go = ui.go;
   await api.at(shots[0].seconds * 0.7).then(ui.show, () => null);   // a cover: the first instant of a film is mostly empty
   api.checked = check().then(ui.done);
   /** @type {any} */ (window).lolFilm = api;
@@ -367,7 +367,7 @@ export async function film(o) {
 
 // ---- the page's player ---------------------------------------------------------------------------------------------
 
-function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>} */ sound) {
+function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>} */ sound, /** @type {boolean} */ bare) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>
@@ -388,11 +388,12 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
     .strip b{color:#e8eaf0;font-weight:600}
     .sheet .stage,.sheet .go,.sheet input,.sheet output{display:none} .sheet .strip button{font-size:12px}
     ul{margin:10px 0;padding:0 0 0 18px;color:#ffc48a} p{margin:8px 0;color:#9aa1b2} .said:empty{display:none}
+    .bare:not(.sheet) h1,.bare:not(.sheet) .strip{display:none} .bare{padding:10px} .bare canvas.stage{max-height:calc(100vh - 118px)}
     @media (max-width:520px){.strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
   </style><div class="f"><h1></h1><canvas class="stage"></canvas>
   <div class="row"><button class="go"></button><input type="range" min="0" step="0.01" value="0"><output></output><button class="see"></button><button class="main make"></button></div>
   <p class="said" role="status"></p><div class="strip"></div><ul hidden></ul><p class="state" role="status"></p></div>`;
-  document.body.append(host); document.body.style.margin = '0';
+  document.body.append(host); document.body.style.margin = '0'; /** @type {HTMLElement} */ (root.querySelector('.f')).classList.toggle('bare', bare);
   const $ = (/** @type {string} */ s) => /** @type {any} */ (root.querySelector(s));
   const head = $('h1'); head.textContent = f.title;
   const facts = document.createElement('span'); facts.textContent = `${secs(f.seconds)} · ${f.width} × ${f.height} · ${f.fps}/s`; head.append(facts);
@@ -401,7 +402,7 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
   bar.max = String(f.seconds); bar.setAttribute('aria-label', say.time);
   go.textContent = say.play; make.textContent = say.make; see.textContent = say.sheet; state.textContent = say.looking;
   let T = 0; let playing = false; let since = 0; let shown = 0; /** @type {AudioContext|null} */ let ac = null; /** @type {AudioBufferSourceNode|null} */ let voice = null;
-  const show = (/** @type {HTMLCanvasElement} */ c) => { sg.drawImage(c, 0, 0); clock.textContent = `${secs(T)} / ${secs(f.seconds)}`; };
+  const show = (/** @type {HTMLCanvasElement} */ c) => { sg.drawImage(c, 0, 0); clock.textContent = `${secs(T)} / ${secs(f.seconds)}`; if (f.heard) f.heard(T); };
   const draw = () => { const mine = ++shown; return f.at(T).then((/** @type {any} */ c) => { if (mine === shown) show(c); }).catch(() => null); };
   function pause() { playing = false; go.textContent = say.play; if (voice) { voice.stop(); voice = null; } }
   async function play() {
@@ -450,6 +451,8 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
   };
   return {
     show,
+    /** A moment asked for from outside: LOL Motion's list of shots. */
+    go(/** @type {number} */ t) { if (going) return; pause(); T = clamp(t, 0, f.seconds); bar.value = String(T); sheet(false); void draw(); },
     faults() { const ul = $('ul'); ul.hidden = false; ul.replaceChildren(...f.faults.map((/** @type {string} */ s) => { const li = document.createElement('li'); li.textContent = s; return li; })); },
     strip() {
       $('.strip').replaceChildren(...f.strip.map((/** @type {any} */ x) => {

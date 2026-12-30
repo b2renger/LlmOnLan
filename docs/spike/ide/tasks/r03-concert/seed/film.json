@@ -1,0 +1,5 @@
+{ "title": "Le concert de la fanfare", "lang": "fr", "width": 1080, "height": 1920, "style": "bd", "palette": "pop", "shots": [
+  { "id": "01-ecole", "name": "L'école se réveille", "seconds": 4, "ask": "Devant l'école, des élèves marchent vers la cour pendant que des notes de musique montent dans le ciel." },
+  { "id": "02-fanfare", "name": "La fanfare en gros plan", "seconds": 4, "ask": "Gros plan sur les trois musiciens de la fanfare qui saluent autour d'un grand tambour, entourés de notes." },
+  { "id": "03-date", "name": "La date", "seconds": 3, "ask": "Un calendrier et une horloge géants annoncent la date : samedi 18 avril, à 20 h." },
+  { "id": "04-cour", "name": "L'invitation finale", "seconds": 4, "ask": "Grande affiche : devant l'école, la fanfare fait signe — venez au concert dans la cour, samedi 18 avril à 20 h." } ] }

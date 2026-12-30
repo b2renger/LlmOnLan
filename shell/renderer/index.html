@@ -36,13 +36,14 @@
         <span class="dot busy"></span>
         <span id="home-live-text">Home commands on</span>
       </button>
-      <!-- Three surfaces since K1 (docs/archive/plans/COMPUTER_PLAN.md §2.1). Every button carries data-view;
-           app.js's switch reads that attribute and nothing else, so adding a fourth surface is a
-           button plus a section. -->
+      <!-- The surfaces, named and in the order the owner chose on 2026-12-30. Every button carries data-view, and app.js's
+           switch reads that attribute and nothing else. LOL Chat is Open WebUI, unmodified: its page keeps its own name, and
+           the tooltip says it. -->
       <div class="viewseg" id="view-seg" role="group" aria-label="Surface">
-        <button class="viewseg-btn" id="view-owui" data-view="owui" aria-pressed="true">Open WebUI</button>
-        <button class="viewseg-btn" id="view-chat" data-view="chat" aria-pressed="false">LOL Vibe</button>
-        <button class="viewseg-btn" id="view-computer" data-view="computer" aria-pressed="false">Computer</button>
+        <button class="viewseg-btn" id="view-owui" data-view="owui" aria-pressed="true" title="Chat with the farm's model. This page is Open WebUI.">LOL Chat</button>
+        <button class="viewseg-btn" id="view-motion" data-view="motion" aria-pressed="false" title="Make a film, shot by shot, with the coding agent.">LOL Motion</button>
+        <button class="viewseg-btn" id="view-chat" data-view="chat" aria-pressed="false" title="Build a web page, a scene or a program with the coding agent.">LOL Vibe</button>
+        <button class="viewseg-btn" id="view-computer" data-view="computer" aria-pressed="false" title="Wire boxes into a program that runs on its own.">LOL Computer</button>
       </div>
       <button class="icon-btn" id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>

@@ -14,6 +14,7 @@ license: MIT
 LlmOnLan's own skill (some of its rules of movement were learned from cinetic, by Leonxlnx). LlmOnLan serves a library to
 the project's page: **styles** that know how to make a picture, **subjects** already drawn, **places** with depth, a
 camera. You write one `index.html` with the shots: no player, no canvas, no button of your own.
+**Is there a `film.json` in the project? Then it is a film of LOL Motion: read part 8 first,** and never touch `index.html`.
 
 ## 1. Before any code
 
@@ -144,3 +145,42 @@ const photo = await picture('refs/photo.jpg'), sea = await clip('refs/vague.mp4'
   come back to you, fix those shots.
 - To show it to you, the person presses **Planche** (Contact sheet) in the page, then **Annotate** and **Send to the agent**.
 - Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**). The .mp4 is their file; the page needs LlmOnLan.
+
+## 8. A film of LOL Motion: `film.json`, and one file a shot
+
+The person sees the list of shots beside the film, and changes one shot at a time. So each shot is a file, and `index.html` is
+LlmOnLan's: never write it. Everything above holds, but for where the code goes:
+
+```json
+{ "title": "Le vélo de Lina", "lang": "fr", "width": 1920, "height": 1080, "style": "papier", "palette": "mer", "shots": [
+  { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina traverse la ville à pied, un lundi matin." },
+  { "id": "02-velo", "name": "Le vélo", "seconds": 5, "ask": "Elle trouve un vélo rouge devant l'école, en gros plan." } ] }
+```
+
+`look.mjs`: what several shots share, and nothing else.
+
+```js
+export const lina = { hair: 'long', top: 'a', legs: 'b', skin: 'skin2' };
+```
+
+`shots/01-depart/shot.mjs`: one shot. `k` is the film's style, given to you: no `style(…)`, no `film(…)` here.
+
+```js
+import { prog, mix, rand, circle, box, poly } from '/lol-motion.mjs';
+import { lina } from '../../look.mjs';
+export default (k) => ({
+  draw(g, t, s) {
+    const cam = { x: mix(700, 1300, prog(t, 0, s.seconds, 'inOut')), zoom: 1.1 };
+    k.set(g, 'ville', { cam });
+    k.camera(g, cam, 1, () => k.put(g, lina, { x: mix(500, 1250, prog(t, 0, s.seconds, 'linear')), size: 560, pose: 'walk' }));
+    k.front(g, 'ville', { cam });
+    k.title(g, 'Lundi matin.', { x: 110, y: 80, size: 130, show: prog(t, 0.4, 1.2) });
+  },                                  // also here when needed: enter: 'cut', sound: 'refs/voix-1.wav'
+});
+```
+
+- **A new film:** write `film.json` whole (keep the `width`, `height`, `style` and `palette` that are in it), then `look.mjs`, then
+  every shot. `ask` is one sentence in the person's language, which they will read and change: what happens, not how it is drawn.
+- **One shot to redo:** write that shot's file only. Not `film.json`, not `look.mjs`, not another shot: they are put back if you do.
+- A shot with a `"file"` in the list is a film or a picture the person made elsewhere: leave it as it is.
+- A picture or a clip of the project: `export default async (k) => { const photo = await picture('refs/photo.jpg'); return { draw(g, t) { … } }; };`

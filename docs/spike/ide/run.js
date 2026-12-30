@@ -63,7 +63,7 @@ function pageCheck(dir) {
 const pageNoteOf = process.env.IDE_FIX_ONCE === '1'
     ? import(require('url').pathToFileURL(path.join(ROOT, 'shell', 'renderer', 'chat', 'projects', 'agent.mjs')).href).then((m) => m.pageNote)
     : null;
-function copyDir(a, b) { fs.mkdirSync(b, { recursive: true }); for (const f of fs.readdirSync(a)) fs.copyFileSync(path.join(a, f), path.join(b, f)); }
+function copyDir(a, b) { fs.cpSync(a, b, { recursive: true }); }
 
 async function runTask(task) {
     const id = `${task}-${rand()}`;

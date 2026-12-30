@@ -1,0 +1,6 @@
+{ "title": "Le voyage d'une goutte", "lang": "fr", "width": 1920, "height": 1080, "style": "papier", "palette": "mer", "shots": [
+  { "id": "01-nuage", "name": "Le nuage", "seconds": 4, "ask": "Au-dessus des montagnes, un gros nuage laisse tomber une goutte." },
+  { "id": "02-pluie", "name": "La pluie", "seconds": 4, "ask": "La goutte traverse la pluie et disparaît dans une rivière." },
+  { "id": "03-riviere", "name": "La rivière", "seconds": 4, "ask": "Emportée par le courant, la goutte file vers la ville." },
+  { "id": "04-tuyau", "name": "Le tuyau", "seconds": 4, "ask": "Sous terre, dans un tuyau sombre, la goutte avance vers une lumière." },
+  { "id": "05-robinet", "name": "Le robinet", "seconds": 4, "ask": "La goutte ressort du robinet et vient remplir un mug." } ] }

@@ -1,0 +1,3 @@
+Redo one shot of the film, and write no other file:
+- shot 3 of 5, “L'arrosage”, 4 seconds, in shots/03-arrosage/shot.mjs: En gros plan, le robot arrose la plante avec son arrosoir bleu.
+What to change: on voit l’eau tomber, goutte à goutte

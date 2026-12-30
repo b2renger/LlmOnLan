@@ -9,7 +9,7 @@
 import { SLOTS } from '../core/registry.mjs';
 import { EV } from '../core/events.mjs';
 import { t } from '../core/i18n.mjs';
-import { getDoor, onInstall, keepGoing, setKeepGoing, useComputer, setUseComputer, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
+import { getDoor, keepGoing, setKeepGoing, useComputer, setUseComputer, planFirst, setPlanFirst, GOAL_ROUNDS } from '../projects/agent.mjs';
 import { setSchedule, clearSchedule, scheduleOf, onSchedules, MIN_EVERY_MIN } from '../projects/schedule.mjs';
 import { profileFor, pickEditor } from '../projects/models.mjs';
 import { tabEdit, newlineEdit, applyEdit } from '../computer/code-edit.mjs';
@@ -19,6 +19,7 @@ import { createLayer, annotationName, annotationMessage } from '../projects/anno
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
+import { installRow } from './agent-install.mjs';
 import { servedFrame, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
@@ -26,6 +27,7 @@ import '../strings/parts-preview.en.mjs';
 /** graphify's output (graphify-out/graph.json), or any *graph.json: drawn, not served. */
 const GRAPH_RE = /(^|\/)[^/]*graph\.json$/i;
 import '../strings/project.en.mjs';
+import '../strings/film.en.mjs';
 
 /** Files the Code tab opens as text (the projects API's text extensions). */
 const TEXT_RE = /\.(html?|m?js|css|json|md|txt|svg|csv|ya?ml|ini|glsl|frag|vert|ino|h|hpp|c|cpp)$/i;
@@ -129,8 +131,9 @@ export function install(app) {
     const empty = app.els && app.els.empty;
     if (empty) {
       const [title, detail] = empty.querySelectorAll('p');
-      if (title) title.textContent = planThread ? t('project.chatEmptyTitle') : t('core.emptyTitle');
-      if (detail) detail.textContent = planThread ? t('project.chatEmptyDetail') : t('core.emptyDetail');
+      const film = document.body.dataset.view === 'motion';      // LOL Motion: the chat beside a film
+      if (title) title.textContent = film ? t('film.chatEmptyTitle') : planThread ? t('project.chatEmptyTitle') : t('core.emptyTitle');
+      if (detail) detail.textContent = film ? t('film.chatEmptyDetail') : planThread ? t('project.chatEmptyDetail') : t('core.emptyDetail');
     }
     const c = app.composer;
     if (!c) return;
@@ -138,6 +141,7 @@ export function install(app) {
     const above = typeof c.region === 'function' ? c.region('above') : null;
     if (above) above.textContent = planThread && planFirst(planThread) ? t('project.planFirstNote') : '';
   };
+  document.addEventListener('lol:view', () => refresh());
   app.registry.add(SLOTS.COMPOSER_ACTIONS, {
     id: 'plan-first',
     order: 10,
@@ -273,35 +277,8 @@ function createPanel(host, app) {
   const root = make('div', 'chat-proj');
   host.replaceChildren(root);
 
-  // ---- the agent not installed yet: one button, a person's click (it downloads from GitHub) -----------------
-  const installRow = make('div', 'chat-proj-install');
-  const installNote = make('span', 'chat-proj-note', t('project.notInstalled'));
-  installNote.setAttribute('role', 'status');
-  const installBtn = button(t('project.install'), 'chat-proj-create chat-proj-install-btn', () => { void install(); });
-  installRow.append(installNote, installBtn);
-  installRow.hidden = true;
-  root.append(installRow);
-
-  async function checkInstalled() {
-    if (!door) return;
-    const s = await door.status();
-    installRow.hidden = !(s && s.ok && !s.installed);
-  }
-
-  async function install() {
-    if (!door) return;
-    installBtn.disabled = true;
-    const r = await door.install();
-    installBtn.disabled = false;
-    if (r && r.ok) { installNote.textContent = t('project.installed'); await checkInstalled(); return; }
-    installNote.textContent = String((r && r.message) || '');
-  }
-
-  const offInstall = onInstall((/** @type {any} */ p) => {
-    if (!p) return;
-    installNote.textContent = p.phase === 'download' ? t('project.installing', { percent: p.percent != null ? p.percent : 0 })
-      : p.phase === 'extract' ? t('project.unpacking') : p.phase === 'check' ? t('project.installCheck') : installNote.textContent;
-  });
+  const install = installRow(doc, door);   // the agent not installed yet: one button
+  root.append(install.el);
 
   // ---- the unbound state: pick or make a project ----------------------------------------------------
   const empty = make('div', 'chat-proj-empty');
@@ -1155,7 +1132,7 @@ function createPanel(host, app) {
     empty.hidden = !!projectId;
     main.hidden = !projectId;
     paintModel();
-    void checkInstalled();
+    void install.check();
     if (!projectId) { unmountFrame(); await paintEmpty(); return; }
     const meta = app.projects ? await app.projects.meta(projectId) : null;
     if (mine !== epoch) return;
@@ -1215,7 +1192,7 @@ function createPanel(host, app) {
       unmountFrame();
       if (sandbox) { sandbox.destroy(); sandbox = null; }
       if (typeof off === 'function') off();
-      offInstall();
+      install.off();
       offSchedules();
       doc.removeEventListener('lolchat:model', onModel);
       doc.removeEventListener('lolchat:project-files', onRefs);

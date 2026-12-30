@@ -51,6 +51,13 @@ export function servedFrame(doc, src, title) {
   return frame;
 }
 
+/** Words with a served page (LOL Motion's film): `from(e)`, this message is this frame's; `say(data)`, to its own origin only.
+ * @param {HTMLIFrameElement} frame */
+export const servedTalk = (frame) => ({
+  from: (/** @type {MessageEvent} */ e) => !!e.source && e.source === frame.contentWindow,
+  say: (/** @type {any} */ data) => { if (frame.contentWindow) frame.contentWindow.postMessage(data, new URL(frame.src).origin); },
+});
+
 /** Which libraries a sketch of this kind needs before its first line runs. */
 const KIND_LIBS = Object.freeze({ three: ['three'], p5: ['p5'] });
 

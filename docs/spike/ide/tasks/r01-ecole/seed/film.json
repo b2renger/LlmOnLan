@@ -1,0 +1,6 @@
+{ "title": "La nouvelle élève", "lang": "fr", "width": 1920, "height": 1080, "style": "papier", "palette": "terre", "shots": [
+  { "id": "01-premier-jour", "name": "Premier jour", "seconds": 4, "ask": "Lina arrive à l'école de design pour la première fois, un matin de rentrée." },
+  { "id": "02-le-studio", "name": "Le studio", "seconds": 4, "ask": "Dans le grand atelier, un étudiant lui fait signe depuis son établi." },
+  { "id": "03-la-table", "name": "La table", "seconds": 4, "ask": "Elle rejoint deux camarades autour d'une table : ils travaillent ensemble." },
+  { "id": "04-le-projet", "name": "Le projet", "seconds": 4, "ask": "Projet terminé, Lina présente son travail à ses nouveaux amis." },
+  { "id": "05-bienvenue", "name": "Bienvenue", "seconds": 4, "ask": "Lina n'est plus seule : bienvenue à l'école de design." } ] }

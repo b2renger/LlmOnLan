@@ -1325,7 +1325,9 @@ function publishFarm() {
 // slices publishFarm out of this file and ends the slice on the literal
 // "// OWUI is the primary surface". Reword it and every harness run throws.
 (() => {
-  const VIEWS = ['owui', 'chat', 'computer'];
+  // 'motion' (LOL Motion) is LOL Vibe's section laid out otherwise: css/film.css does it from body[data-view], and
+  // chat/ui/film-panel.mjs hears lol:view.
+  const VIEWS = ['owui', 'motion', 'chat', 'computer'];
   const chat = $('lolchat');
   const computer = $('lolcomputer');
   // KEEP this guard: everything below, setInterval(publishFarm) included, dies with this IIFE if
@@ -1335,17 +1337,19 @@ function publishFarm() {
   function show(next) {
     if (!VIEWS.includes(next)) next = 'owui';
     if (NO_OWUI && next === 'owui') next = 'chat';
+    const was = view;
     view = next;
-    chat.classList.toggle('hidden', view !== 'chat');
+    chat.classList.toggle('hidden', view !== 'chat' && view !== 'motion');
     computer.classList.toggle('hidden', view !== 'computer');
     if (els.webview) els.webview.classList.toggle('hidden', view !== 'owui');
     // styles.css keeps #overlay/#owui out of the way on the other two surfaces, so renderSidecar()
     // never has to know a view exists (COMPUTER_PLAN §2.2a).
     document.body.dataset.view = view;
     for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+    document.dispatchEvent(new CustomEvent('lol:view', { detail: { view, was } }));
     try { localStorage.setItem('lol:view', view); } catch (e) { /* private mode */ }
-    // The usage report (chat/core/usage.mjs): a fixed name per surface. Not yet there at the first show of a launch.
-    try { if (window.lolUsage) window.lolUsage.record({ owui: 'open.owui', chat: 'open.vibe', computer: 'open.computer' }[view]); } catch (e) { /* never in the way */ }
+    // The usage report (chat/core/usage.mjs): a fixed name per surface; LOL Motion counts as LOL Vibe, whose section it is. Not yet there at the first show of a launch.
+    try { if (window.lolUsage) window.lolUsage.record({ owui: 'open.owui', motion: 'open.vibe', chat: 'open.vibe', computer: 'open.computer' }[view]); } catch (e) { /* never in the way */ }
     publishFarm();
   }
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => show(b.dataset.view));

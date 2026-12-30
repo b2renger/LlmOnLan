@@ -576,8 +576,9 @@ export function install(app) {
       const cur = app.controller && typeof app.controller.current === 'function' ? app.controller.current() : null;
       const keep = id && studio && studio.projectId && !(cur && cur.thread && cur.thread.ephemeral) ? studio.projectId : null;
       studio = emptyStudio(app.now());
-      if (keep && entry('project') && entry('project').available) {
-        open('project', { announce: false });
+      const stay = openId === 'film' ? 'film' : 'project';   // LOL Motion: another chat about the same film
+      if (keep && entry(stay) && entry(stay).available) {
+        open(stay, { announce: false });
         api.setStudio({ projectId: keep });
         persistStudio();   // its panel too: open() records nothing when the panel was open already
         ensureThread();    // the panel stayed up, so nothing else would tell it which chat this is

@@ -516,9 +516,11 @@ function createHelpers(ctx) {
                 const chat = document.getElementById('lolchat');
                 const computer = document.getElementById('lolcomputer');
                 if (!chat || !computer) throw new Error('h.view: page.html is missing #lolchat or #lolcomputer');
-                chat.classList.toggle('hidden', v !== 'chat');
+                chat.classList.toggle('hidden', v !== 'chat' && v !== 'motion');   // LOL Motion is LOL Vibe's section
                 computer.classList.toggle('hidden', v !== 'computer');
+                const was = document.body.dataset.view || '';
                 document.body.dataset.view = v;
+                document.dispatchEvent(new CustomEvent('lol:view', { detail: { view: v, was } }));
                 return true;
             }, want);
             if (want === 'computer') {

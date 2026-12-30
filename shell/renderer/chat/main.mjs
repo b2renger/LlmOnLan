@@ -50,12 +50,14 @@ import { createApp } from './core/app.mjs';
 import { createUsage } from './core/usage.mjs';
 import { download } from './ui/transfer.mjs';
 import { EV } from './core/events.mjs';
+import { KV_KEYS } from './core/types.mjs';
 import { t } from './core/i18n.mjs';
 import { buildLayout, installDropGuard } from './ui/layout.mjs';
 import './strings/core.en.mjs';
 
 const PHASE = 'K1';
-const LAST_THREAD_KEY = 'ui:lastThreadId';       // §3.7; written on THREAD_SELECTED, read at boot
+// §3.7; written on THREAD_SELECTED, read at boot. LOL Motion keeps its own: a film never becomes LOL Vibe's last chat.
+const lastThreadKey = () => (document.body.dataset.view === 'motion' ? KV_KEYS.motionThreadId : KV_KEYS.lastThreadId);
 // This window's start: the crash recovery (settle, below) leaves a message written since then alone, a first message sent
 // before its scan ran (night n° 18, the harness's p1-errors).
 const BOOTED_AT = now();
@@ -108,6 +110,8 @@ const MODULES = [
   // P5 (docs/plans/IDE_PLAN.md): the IDE's Project panel — the workbench's first tenant since K1. A project thread's
   // replies come from the coding agent (app/controller.mjs → projects/agent.mjs); this panel shows the folder.
   { key: 'projectPanel', path: './ui/project-panel.mjs', role: 'feature',  fake: null,         phase: 'P5' },
+  // LOL Motion (LOL_MOTION_PLAN step 5, owner 2026-12-30): this same surface laid out for films, a film being a project.
+  { key: 'filmPanel',  path: './ui/film-panel.mjs',     role: 'feature',   fake: null,         phase: 'P5' },
   // DROP_TO_MESSAGE_PLAN (owner, 2026-12-08): a picture dropped, pasted or picked goes with the message; Shift into the
   // project → app.pictures (the controller reaches it lazily, so a broken one costs pictures alone).
   { key: 'pictures',   path: './app/pictures.mjs',      role: 'feature',   fake: null,         phase: 'P5' },
@@ -320,7 +324,7 @@ async function mount() {
   app.bus.on(EV.THREAD_SELECTED, (/** @type {any} */ p) => {
     const repo = app.repo;
     if (!repo || typeof repo.kvSet !== 'function') return;
-    Promise.resolve(repo.kvSet(LAST_THREAD_KEY, (p && p.threadId) ? String(p.threadId) : ''))
+    Promise.resolve(repo.kvSet(lastThreadKey(), (p && p.threadId) ? String(p.threadId) : ''))
       .catch(() => { /* a memory store speaks through its own banner */ });
   });
 
@@ -329,7 +333,8 @@ async function mount() {
     const repo = app.repo;
     if (!repo || !app.controller || app.state.threadId) return;
     let want = null;
-    try { want = await repo.kvGet(LAST_THREAD_KEY, null); } catch (err) { void err; }
+    if (document.body.dataset.view === 'motion') return;       // ui/film-panel.mjs opens LOL Motion's own
+    try { want = await repo.kvGet(lastThreadKey(), null); } catch (err) { void err; }
     const threads = await repo.listThreads();
     if (!threads.length) return;
     const id = (want && threads.some((th) => th.id === want)) ? String(want) : threads[0].id;

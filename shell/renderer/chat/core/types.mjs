@@ -234,7 +234,7 @@
 /** @typedef {{ autoApply: boolean, autoFix: boolean, editPolicy: 'auto'|'whole'|'anchored' }} ProjectSettings */
 
 /** A scratch project. Authoritative on disk (project.json); mirrored in the `projects` store.
- * @typedef {{ id, name, kind: 'canvas'|'dom'|'three'|'p5'|'svg'|'board', createdAt, updatedAt,
+ * @typedef {{ id, name, kind: 'canvas'|'dom'|'three'|'p5'|'svg'|'board'|'film', createdAt, updatedAt,
  *   settings: ProjectSettings, hidden?: boolean }} ProjectMeta
  */
 
@@ -819,6 +819,7 @@ export const KV_KEYS = Object.freeze({
   v1RawHash: 'v1RawHash',
   persistRequested: 'persistRequested',
   lastThreadId: 'ui:lastThreadId',
+  motionThreadId: 'ui:motionThreadId',     // LOL Motion's own last chat: the film it reopens on (ui/film-panel.mjs)
   reasoningOpen: 'ui:reasoningOpen',
   wrap: 'ui:wrap',
   prefNotify: 'pref:notify',

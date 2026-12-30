@@ -1,0 +1,3 @@
+Redo one shot of the film, and write no other file:
+- shot 4 of 4, “Le printemps”, 4 seconds, in shots/04-printemps/shot.mjs: Au printemps, le soleil revient, les fleurs poussent et les vélos repassent devant l'école ; Noha pousse un hourra : retour à vélo !
+What to change: un vélo rouge traverse toute l’image

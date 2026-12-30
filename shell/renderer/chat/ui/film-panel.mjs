@@ -1,0 +1,434 @@
+// @ts-check
+// LOL Motion (LOL_MOTION_PLAN steps 2, 3 and 5): a film as a list of shots, each one a file the coding agent draws.
+//
+// LOL Motion is LOL Vibe's surface laid out otherwise (css/film.css, body[data-view="motion"]): this panel on the left, the
+// chat with the agent on the right, the list of chats away. A film is a project of kind 'film' and a chat bound to it, so
+// its files, its history, its skills and its page check are the Project panel's own. app.js switches the view and says so
+// (lol:view); each of the two views keeps its own last chat (main.mjs).
+//
+// The film plays in the page the client serves (sandbox/host.mjs servedFrame), which says what it is made of by messages
+// (projects/film.mjs heard); this panel asks it only for a moment of the film.
+import { SLOTS } from '../core/registry.mjs';
+import { EV } from '../core/events.mjs';
+import { KV_KEYS } from '../core/types.mjs';
+import { t } from '../core/i18n.mjs';
+import { getDoor } from '../projects/agent.mjs';
+import { pickEditor } from '../projects/models.mjs';
+import { titleFrom } from '../app/controller.mjs';
+import { servedFrame, servedTalk } from '../sandbox/host.mjs';
+import { installRow } from './agent-install.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, guarded, heard, stateOf, fileOf } from '../projects/film.mjs';
+import '../strings/film.en.mjs';
+
+// t() takes a literal or a same-file literal map (lint rule 5).
+/** @type {Record<string, string>} */ const STYLE_NAME = { affiche: 'film.style_affiche', papier: 'film.style_papier', riso: 'film.style_riso', carnet: 'film.style_carnet', argile: 'film.style_argile', bd: 'film.style_bd', neon: 'film.style_neon' };
+/** @type {Record<string, string>} */ const PALETTE_NAME = { rouge: 'film.pal_rouge', nuit: 'film.pal_nuit', terre: 'film.pal_terre', mer: 'film.pal_mer', rose: 'film.pal_rose', menthe: 'film.pal_menthe', encre: 'film.pal_encre', tableau: 'film.pal_tableau', bonbon: 'film.pal_bonbon', pop: 'film.pal_pop', ville: 'film.pal_ville', foret: 'film.pal_foret' };
+/** @type {Record<string, string>} */ const FORMAT_NAME = { wide: 'film.format_wide', tall: 'film.format_tall', square: 'film.format_square' };
+/** @type {Record<string, string>} */ const STATE_NAME = { todo: 'film.state_todo', made: 'film.state_made', fault: 'film.state_fault', broken: 'film.state_broken', busy: 'film.state_busy' };
+/** @type {Record<string, string>} */ const IDEAS = { water: 'film.idea1', concert: 'film.idea2', robot: 'film.idea3' };
+/** While the agent draws, the film is shown again as its shots arrive, no more often than this. */
+const RELOAD_MS = 9000;
+
+const inMotion = () => document.body.dataset.view === 'motion';
+const cover = (/** @type {string} */ id) => `film:cover:${id}`;
+
+// A turn asked by this panel: what the agent must leave alone, as it was, by chat. Kept here, not in the panel, which may be
+// closed before the turn ends.
+/** @type {Map<string, {projectId: string, files: Map<string, string>, ids: string[]}>} */ const guards = new Map();
+/** @type {Map<string, Promise<void>>} */ const ending = new Map();
+/** @type {Map<string, string>} what was put back, by project, until the next turn */ const backNote = new Map();
+
+/** @param {any} app */
+export function install(app) {
+  app.registry.add(SLOTS.WORKBENCH_PANELS, {
+    id: 'film',
+    order: 90,          // after the others: Ctrl+1 stays the Project panel's
+    label: t('film.label'),
+    icon: 'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9.7h4 M4 14.3h4 M16 9.7h4 M16 14.3h4',
+    defaultWidth: 'split',
+    available: () => true,
+    create: (/** @type {HTMLElement} */ host, /** @type {any} */ a) => createPanel(host, a || app),
+  });
+
+  app.bus.on(EV.STREAM_END, (/** @type {any} */ p) => {
+    const id = p && p.message && p.message.threadId;
+    const g = id && guards.get(id);
+    if (!g) return;
+    guards.delete(id);
+    ending.set(id, putBack(app, g).catch(() => {}).then(() => { ending.delete(id); }));
+  });
+
+  // The view changed (app.js): LOL Motion opens on its last film, LOL Vibe on its last chat.
+  document.addEventListener('lol:view', (e) => {
+    const { view, was } = /** @type {any} */ (e).detail || {};
+    if (view === was || !app.repo || !app.controller) return;
+    if (view === 'motion') void enter(app);
+    else if (view === 'chat' && was === 'motion') void app.repo.kvGet(KV_KEYS.lastThreadId, null).then((/** @type {any} */ id) => { if (!inMotion()) return app.controller.selectThread(id || null); });
+  });
+  if (inMotion()) queueMicrotask(() => void enter(app));       // the app opened on LOL Motion: app.js spoke before this file was there
+  // In LOL Motion there is always a film on the left, or the start of one.
+  if (app.work) app.work.on((/** @type {any} */ s) => { if (inMotion() && !s.panel) queueMicrotask(() => { if (inMotion() && !app.work.current()) app.work.open('film'); }); });
+}
+
+/** @param {any} app */
+async function enter(app) {
+  const id = await app.repo.kvGet(KV_KEYS.motionThreadId, null);
+  const th = id ? await app.repo.getThread(id) : null;
+  if (!inMotion()) return;
+  await app.controller.selectThread(th ? th.id : null);
+  if (inMotion() && app.work) app.work.open('film');
+}
+
+/** The other files of the film, as they were before the turn. @param {any} app @param {{projectId: string, files: Map<string, string>}} g */
+async function putBack(app, g) {
+  const moved = [];
+  for (const [rel, was] of g.files) {
+    const r = await app.projects.read(g.projectId, rel);
+    if (r && r.ok && r.text === was) continue;
+    const w = await app.projects.write(g.projectId, rel, was);
+    if (w && w.ok) moved.push(rel);
+  }
+  if (!moved.length) return;
+  backNote.set(g.projectId, t('film.putBack', { files: moved.join(', ') }));
+  const door = getDoor();
+  if (door) await door.commit(g.projectId, `Put back: ${moved.join(', ')}`);
+}
+
+/** @param {HTMLElement} host @param {any} app */
+function createPanel(host, app) {
+  const doc = host.ownerDocument || document;
+  const win = /** @type {Window} */ (doc.defaultView);
+  const door = getDoor();
+  /** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
+  const make = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  /** @param {string} label @param {string} cls @param {() => void} fn @param {string} [tip] @returns {HTMLButtonElement} */
+  const button = (label, cls, fn, tip) => { const b = make('button', `chat-proj-btn ${cls}`, label); b.type = 'button'; if (tip) b.title = tip; b.addEventListener('click', fn); return b; };
+  /** @param {string} label @param {Array<[string, string]>} options @param {string} cls @returns {HTMLSelectElement} */
+  const choice = (label, options, cls) => { const s = make('select', `film-select ${cls}`); s.setAttribute('aria-label', label); s.append(...options.map(([v, words]) => { const o = make('option', '', words); o.value = v; return o; })); return s; };
+
+  let projectId = ''; let serveUrl = ''; let epoch = 0; let visible = false; let busy = false; let picked = '';
+  /** @type {any} */ let film = null; let filmWhy = '';
+  /** @type {any} */ let thread = null;
+  /** @type {string[]} */ let paths = [];
+  /** @type {HTMLIFrameElement|null} */ let frame = null; let reloads = 0; let mountedAt = 0;
+  /** What the page said: its shots by id, and what it found. @type {Map<string, any>} */ let said = new Map();
+  /** @type {string[]} */ let faults = []; let checked = false;
+  /** @type {Map<string, string>} */ const pictures = new Map();
+  /** @type {Map<string, {li: HTMLElement, img: HTMLImageElement, state: HTMLElement, why: HTMLElement}>} */ let rows = new Map();
+
+  const root = make('div', 'film');
+  host.replaceChildren(root);
+  const agent = installRow(doc, door);
+
+  // ---- the start ------------------------------------------------------------------------------------------------------------
+  const home = make('div', 'film-home');
+  const form = make('form', 'film-new');
+  const about = make('textarea', 'film-about'); about.rows = 3; about.maxLength = 1200; about.placeholder = t('film.aboutPlaceholder'); about.setAttribute('aria-label', t('film.aboutLabel'));
+  const ideas = make('p', 'film-ideas chat-proj-note', t('film.ideas'));
+  ideas.append(...Object.keys(IDEAS).map((k) => { const words = t(/** @type {any} */ (IDEAS[k])); return button(words, 'film-idea', () => { about.value = words; about.focus(); }); }));
+  let style = 'affiche'; let format = 'wide';
+  const colours = choice(t('film.colours'), [], 'film-colours');
+  const paintColours = (/** @type {HTMLSelectElement} */ s, /** @type {string} */ of, /** @type {string} */ now) => { s.replaceChildren(...(/** @type {any} */ (STYLES)[of] || []).map((/** @type {string} */ p) => { const o = make('option', '', t(/** @type {any} */ (PALETTE_NAME[p]))); o.value = p; return o; })); if (now) s.value = now; };
+  /** Buttons of which one is pressed. @param {string} label @param {string[]} ids @param {(id: string) => any[]} inside @param {(id: string) => void} pick @param {string} now @param {string} cls */
+  const group = (label, ids, inside, pick, now, cls) => {
+    const g = make('div', cls); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+    const all = ids.map((id) => { const b = make('button', 'film-pick'); b.type = 'button'; b.dataset.id = id; b.append(...inside(id)); b.setAttribute('aria-pressed', String(id === now)); b.addEventListener('click', () => { for (const x of all) x.setAttribute('aria-pressed', String(x === b)); pick(id); }); return b; });
+    g.append(...all); return g;
+  };
+  const styles = group(t('film.style'), Object.keys(STYLES), (id) => { const img = make('img'); img.src = new URL(`../../assets/motion/${id}.webp`, import.meta.url).href; img.alt = ''; return [img, make('span', '', t(/** @type {any} */ (STYLE_NAME[id])))]; }, (id) => { style = id; paintColours(colours, id, ''); }, style, 'film-styles');
+  const formats = group(t('film.format'), Object.keys(FORMATS), (id) => [make('span', `film-shape is-${id}`), make('span', '', t(/** @type {any} */ (FORMAT_NAME[id])))], (id) => { format = id; }, format, 'film-formats');
+  const length = choice(t('film.length'), LENGTHS.map((n) => [String(n), t('film.seconds', { n })]), 'film-length'); length.value = '20';
+  paintColours(colours, style, '');
+  const go = make('button', 'btn-accent film-make', t('film.make')); go.type = 'submit'; go.title = t('film.tipMake');
+  const line = make('div', 'film-line');
+  const field = (/** @type {string} */ words, /** @type {HTMLElement} */ el) => { const l = make('label', 'film-field'); l.append(make('span', '', words), el); return l; };
+  line.append(formats, field(t('film.colours'), colours), field(t('film.length'), length), go);
+  const homeNote = make('p', 'chat-proj-note film-note'); homeNote.setAttribute('role', 'status');
+  form.append(make('h2', 'film-title', t('film.homeTitle')), make('p', 'chat-proj-note', t('film.homeBody')), about, ideas, styles, line, homeNote);
+  const mineTitle = make('h3', 'film-mine-title', t('film.films')); const mine = make('div', 'film-mine');
+  home.append(agent.el, form, mineTitle, mine);
+
+  // ---- a film ---------------------------------------------------------------------------------------------------------------
+  const main = make('div', 'film-main');
+  const bar = make('div', 'film-bar');
+  const nameEl = make('strong', 'film-name'); const count = make('span', 'chat-proj-note film-count');
+  const styleSel = choice(t('film.style'), Object.keys(STYLES).map((id) => [id, t(/** @type {any} */ (STYLE_NAME[id]))]), 'film-style-now'); styleSel.title = t('film.tipStyle');
+  const colourSel = choice(t('film.colours'), [], 'film-colour-now'); colourSel.title = t('film.tipStyle');
+  bar.append(button(t('film.other'), 'film-back', () => { void toHome(); }, t('film.tipOther')), nameEl, count, styleSel, colourSel, button(t('film.folder'), 'film-folder', () => { if (projectId) void app.projects.reveal(projectId); }, t('film.tipFolder')));
+  const list = make('ol', 'film-list');
+  const rest = button('', 'film-rest', () => { if (film) void ask(film.shots.filter((/** @type {any} */ s) => !paths.includes(fileOf(s))).map((/** @type {any} */ s) => s.id)); });
+  const add = button(t('film.add'), 'film-add', () => { void addOne(); });
+  const side = make('div', 'film-side'); const foot = make('div', 'film-foot'); foot.append(rest, add);
+  const note = make('p', 'chat-proj-note film-note'); note.setAttribute('role', 'status');
+  side.append(list, foot);
+  const stage = make('div', 'film-stage'); const frameBox = make('div', 'film-frame');
+  stage.append(frameBox, note);
+  const body = make('div', 'film-body'); body.append(side, stage);
+  main.append(bar, body);
+  root.append(home, main);
+
+  // ---- the films --------------------------------------------------------------------------------------------------------------
+  async function paintHome() {
+    const at = epoch;
+    void agent.check();
+    if (!door) homeNote.textContent = t('film.noApp');
+    const r = app.projects ? await app.projects.list() : null;
+    const films = (r && r.ok ? r.projects : []).filter((/** @type {any} */ p) => p.kind === 'film' && !p.hidden).sort((/** @type {any} */ a, /** @type {any} */ b) => b.updatedAt - a.updatedAt);
+    const cards = await Promise.all(films.map(async (/** @type {any} */ p) => {
+      const b = button('', 'film-card', () => { void openFilm(p.id, p.name); });
+      const src = await app.repo.kvGet(cover(p.id), null);
+      if (typeof src === 'string' && src.startsWith('data:image/')) { const img = make('img'); img.src = src; img.alt = ''; b.append(img); } else b.append(make('span', 'film-nocover'));
+      b.append(make('span', 'film-card-name', p.name));
+      return b;
+    }));
+    if (at !== epoch) return;
+    mine.replaceChildren(...cards); mineTitle.hidden = !cards.length;
+  }
+  async function toHome() { await app.controller.selectThread(null); if (app.work) app.work.open('film'); }
+
+  /** The film's own chat, or a new one bound to it. @param {string} id @param {string} [name] */
+  async function openFilm(id, name) {
+    const all = await app.repo.listThreads();
+    const th = all.find((/** @type {any} */ x) => x.studio && x.studio.projectId === id);
+    if (th) { await app.controller.selectThread(th.id); app.work.open('film'); return th; }
+    const fresh = app.controller.newThread(name ? { title: name, titleSource: 'user' } : {});
+    app.work.open('film'); app.work.setStudio({ projectId: id });
+    // A film's chat starts on a model that is good at edits, when the farm has one (as the Project panel does).
+    const caps = app.farm && app.farm.get ? app.farm.get() : null; const now = (app.picker && app.picker.value && app.picker.value()) || (caps && caps.defaultModel) || '';
+    const next = caps ? pickEditor(now, caps.models || [], false) : now;
+    if (next && next !== now && app.picker && app.picker.set) app.picker.set(next, { byUser: true });
+    return fresh;
+  }
+
+  form.addEventListener('submit', async (/** @type {Event} */ ev) => {
+    ev.preventDefault();
+    const words = about.value.trim();
+    if (!words) { about.focus(); return; }
+    if (!app.projects || !door) { homeNote.textContent = t('film.noApp'); return; }
+    if (app.controller.isStreaming()) { homeNote.textContent = t('film.busy'); return; }
+    go.disabled = true; homeNote.textContent = '';
+    try {
+      const name = titleFrom(words) || t('film.label');
+      const made = await app.projects.create({ name, kind: 'film' });
+      if (!made || !made.ok) throw new Error((made && made.message) || '?');
+      const id = made.project.id; const lang = String((win.navigator && win.navigator.language) || 'en').slice(0, 2).toLowerCase();
+      const files = new Map([['index.html', indexHtml(lang)]]);
+      for (const [rel, text] of [...files, ['film.json', filmText(newFilm({ lang, format, style, palette: colours.value }))]]) { const w = await app.projects.write(id, rel, text); if (!w || !w.ok) throw new Error((w && w.message) || rel); }
+      const th = await openFilm(id, name);
+      guards.set(th.id, { projectId: id, files, ids: [] });
+      about.value = '';
+      void app.controller.send({ threadId: th.id, text: askFilm(words, Number(length.value)) });
+    } catch (e) { homeNote.textContent = t('film.failed', { why: String(/** @type {any} */ (e).message || e).replace(/\.+$/, '') }); }
+    go.disabled = false;
+  });
+
+  // ---- the list ----------------------------------------------------------------------------------------------------------------
+  const total = () => film.shots.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + (Number(s.seconds) || 0), 0);
+  function paint() {
+    home.hidden = !!projectId; main.hidden = !projectId;
+    if (app.root) app.root.classList.toggle('is-film-start', !projectId);      // no film: no chat beside it either (css/film.css)
+    if (!projectId) return;
+    nameEl.textContent = nameEl.title = (film && film.title) || projectName;
+    count.textContent = film && film.shots.length ? t('film.shots', { n: film.shots.length, s: Math.round(total() * 10) / 10 }) : '';
+    if (film) { styleSel.value = film.style in STYLES ? film.style : 'affiche'; paintColours(colourSel, styleSel.value, film.palette); }
+    for (const el of [styleSel, colourSel, add, rest]) /** @type {any} */ (el).disabled = busy || !film;
+    if (!film) { list.replaceChildren(); rows = new Map(); say(filmWhy); return; }
+    rows = new Map();
+    list.replaceChildren(...film.shots.map(shotRow));
+    if (!film.shots.length) list.append(make('li', 'chat-proj-note film-none', t('film.shotsNone')));
+    paintStates();
+  }
+  let projectName = '';
+  const say = (/** @type {string} */ words) => { note.textContent = words; };
+
+  /** @param {any} s @param {number} i */
+  function shotRow(s, i) {
+    const li = make('li', 'film-shot'); li.classList.toggle('is-picked', s.id === picked);
+    const head = button('', 'film-shot-head', () => { pick(s.id); });
+    head.setAttribute('aria-expanded', String(s.id === picked));
+    const img = make('img', 'film-thumb'); img.alt = ''; img.style.aspectRatio = `${Number(film.width) || 16} / ${Number(film.height) || 9}`; const have = pictures.get(s.id); if (have) img.src = have;
+    const words = make('span', 'film-shot-words'); const state = make('span', 'film-state');
+    const small = make('span', 'film-shot-small'); small.append(make('span', '', t('film.seconds', { n: Number(s.seconds) || 0 })), state);
+    words.append(make('span', 'film-shot-name', `${i + 1}. ${s.name || s.id}`), small);
+    head.append(img, words); li.append(head);
+    const why = make('p', 'film-why'); why.hidden = true;
+    if (s.id === picked) li.append(editor(s, i)); else li.append(make('p', 'film-ask-line', s.ask || ''));
+    li.append(why);
+    rows.set(s.id, { li, img, state, why });
+    return li;
+  }
+
+  /** The picked shot's fields. Each one is saved when it is left. @param {any} s @param {number} i */
+  function editor(s, i) {
+    const box = make('div', 'film-edit');
+    const name = make('input', 'film-in'); name.value = s.name || ''; name.maxLength = 60;
+    const secs = make('input', 'film-in film-secs'); secs.type = 'number'; secs.min = '0.5'; secs.max = '60'; secs.step = '0.5'; secs.value = String(Number(s.seconds) || 3);
+    const what = make('textarea', 'film-in'); what.rows = 3; what.maxLength = 800; what.value = s.ask || '';
+    const change = make('textarea', 'film-in'); change.rows = 2; change.maxLength = 800; change.placeholder = t('film.changePlaceholder');
+    const there = paths.includes(fileOf(s)); const brought = !!s.file;
+    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)) });
+    const keep = () => { const n = now(); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer, true); };
+    for (const el of [name, secs, what]) el.addEventListener('change', () => { void keep(); });
+    const redo = button(there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
+    redo.classList.add('btn-accent'); redo.hidden = brought;
+    const early = button('↑', 'film-up', () => { void save(moveShot(film, s.id, -1), true); }, t('film.up')); early.setAttribute('aria-label', t('film.up')); early.disabled = i === 0;
+    const late = button('↓', 'film-down', () => { void save(moveShot(film, s.id, 1), true); }, t('film.down')); late.setAttribute('aria-label', t('film.down')); late.disabled = i === film.shots.length - 1;
+    const drop = button(t('film.drop'), 'film-drop', () => { void app.dialogs.confirm({ title: t('film.dropTitle', { name: s.name || s.id }), body: t('film.dropBody'), ok: t('film.dropOk') }).then((/** @type {boolean} */ yes) => { if (yes) { picked = ''; void save(dropShot(film, s.id), true); } }); });
+    const two = make('div', 'film-two'); two.append(field(t('film.name'), name), field(t('film.secondsLabel'), secs));
+    const acts = make('div', 'film-acts'); acts.append(redo, early, late, drop);
+    const changeField = field(t('film.change'), change); changeField.hidden = !there || brought;
+    box.append(two, field(t('film.ask'), what), changeField, acts);
+    if (busy) for (const el of box.querySelectorAll('input,textarea,button')) /** @type {any} */ (el).disabled = true;
+    return box;
+  }
+
+  function pick(/** @type {string} */ id) {
+    picked = picked === id ? '' : id;
+    const s = said.get(id);
+    if (picked && s && frame) servedTalk(frame).say({ lolMotion: { go: s.start + Math.min(s.seconds * 0.4, 1.5) } });
+    paint();
+  }
+
+  function paintStates() {
+    if (!film) return;
+    const g = thread ? guards.get(thread.id) : null; let missing = 0;
+    for (const s of film.shots) {
+      const row = rows.get(s.id); if (!row) continue;
+      let { state, why } = stateOf(s, paths, said.get(s.id) || null, faults);
+      if (state === 'todo') missing += 1;
+      if (busy && ((g && g.ids.includes(s.id)) || (state === 'todo' && !(g && g.ids.length)))) { state = 'busy'; why = ''; }
+      row.state.textContent = t(/** @type {any} */ (STATE_NAME[state])); row.state.dataset.state = state;
+      row.why.textContent = why; row.why.hidden = !why;
+    }
+    rest.hidden = !missing || busy; rest.textContent = missing === 1 ? t('film.makeRest1') : t('film.makeRest', { n: missing });
+    if (busy) say(t('film.busy'));
+    else say(backNote.get(projectId) || '');      // what the page found, it says itself, under the film
+  }
+
+  /** The last write of the list: the next one, and a message to the agent, wait for it. @type {Promise<any>} */ let writing = Promise.resolve();
+  /** The list, written down. @param {any} next @param {boolean} shown the film looks otherwise: play it again @param {boolean} [quiet] the fields on screen stay as they are */
+  async function save(next, shown, quiet) {
+    if (busy || !projectId || next === film) return next === film;
+    film = next;
+    const id = projectId;
+    const mine = writing = writing.then(() => app.projects.write(id, 'film.json', filmText(next)));
+    const w = await mine;
+    if (!w || !w.ok) { say(t('film.failed', { why: String((w && w.message) || '') })); return false; }
+    if (door) void door.commit(projectId, 'film.json');
+    if (!quiet) paint(); else count.textContent = t('film.shots', { n: film.shots.length, s: Math.round(total() * 10) / 10 });
+    if (shown) mount();
+    return true;
+  }
+  async function addOne() {
+    if (!film) return;
+    const r = addShot(film, { name: t('film.addName'), ask: t('film.addAsk'), seconds: 3 }, paths);
+    picked = r.id;
+    if (await save(r.film, true)) { const li = rows.get(r.id); const area = li && li.li.querySelector('textarea'); if (area) { /** @type {any} */ (area).select(); area.focus(); } }
+  }
+
+  /** Those shots, by the agent; every other file of the film is kept aside, and put back if it moves. @param {string[]} ids @param {string} [change] */
+  async function ask(ids, change) {
+    if (!film || !thread || !ids.length || app.controller.isStreaming() || (app.gov && !app.gov.canStart('foreground'))) return;
+    await writing;
+    const page = await app.projects.read(projectId, 'index.html');
+    const files = new Map([['index.html', page && page.ok && page.text.includes('/lol-film.mjs') ? page.text : indexHtml(film.lang)]]);
+    for (const rel of guarded(paths, film, ids)) { const r = await app.projects.read(projectId, rel); if (r && r.ok) files.set(rel, r.text); }
+    guards.set(thread.id, { projectId, files, ids });
+    backNote.delete(projectId);
+    const made = ids.length === 1 && paths.includes(`shots/${ids[0]}/shot.mjs`);
+    void app.controller.send({ threadId: thread.id, text: askShots(film, ids, { change, made }) });
+  }
+
+  styleSel.addEventListener('change', () => { if (film) void save({ ...film, style: styleSel.value, palette: /** @type {any} */ (STYLES)[styleSel.value][0] }, true); });
+  colourSel.addEventListener('change', () => { if (film) void save({ ...film, palette: colourSel.value }, true); });
+
+  // ---- the film, playing --------------------------------------------------------------------------------------------------------
+  function unmount() { if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
+  function mount() {
+    unmount();
+    if (!visible || !serveUrl || !film || !film.shots.length || !paths.includes('index.html')) { paintStates(); return; }
+    reloads += 1; mountedAt = app.now();
+    frame = servedFrame(doc, `${serveUrl}index.html?r=${reloads}#motion`, t('film.preview'));
+    frame.className = 'film-page';
+    frameBox.replaceChildren(frame);
+    paintStates();
+  }
+  const onMessage = (/** @type {MessageEvent} */ e) => {
+    if (!frame || !servedTalk(frame).from(e)) return;
+    const m = heard(e.data); if (!m) return;
+    if (m.shots) { said = new Map(m.shots.map((s) => [s.id, s])); paintStates(); }
+    if (m.picture) {
+      pictures.set(m.picture.id, m.picture.url); const row = rows.get(m.picture.id); if (row) row.img.src = m.picture.url;
+      if (film && film.shots[0] && film.shots[0].id === m.picture.id) void app.repo.kvSet(cover(projectId), m.picture.url);
+    }
+    if (m.at != null) for (const [id, row] of rows) { const s = said.get(id); row.li.classList.toggle('is-now', !!s && m.at >= s.start && m.at < s.start + s.seconds); }
+    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); }
+  };
+  win.addEventListener('message', onMessage);
+
+  /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
+  async function refresh() {
+    const at = epoch; const id = projectId;
+    const r = await app.projects.listFiles(id);
+    if (at !== epoch) return false;
+    const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
+    const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
+    paths = next;
+    const f = await app.projects.read(id, 'film.json');
+    if (at !== epoch) return false;
+    const got = f && f.ok ? readFilm(f.text) : { ok: false, why: String((f && f.message) || '') };
+    const same = got.ok && film && filmText(/** @type {any} */ (got).film) === filmText(film);
+    // A list half written, while the agent writes it: the last good one stays on screen.
+    if (got.ok) film = /** @type {any} */ (got).film; else if (!busy) { film = null; filmWhy = t('film.badList', { why: /** @type {any} */ (got).why }); }
+    if (!same) paint(); else paintStates();
+    return moved || !same;
+  }
+
+  /** @param {any} ctx */
+  async function load(ctx) {
+    epoch += 1; const at = epoch;
+    const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
+    const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
+    if (id !== projectId) { unmount(); projectId = id; film = null; filmWhy = ''; paths = []; picked = ''; serveUrl = ''; pictures.clear(); rows = new Map(); }
+    if (projectId) {
+      const meta = await app.projects.meta(projectId);
+      if (at !== epoch) return;
+      projectName = meta && meta.ok ? meta.project.name : '';
+      if (!meta || !meta.ok || meta.project.kind !== 'film') { projectId = ''; homeNote.textContent = meta && !meta.ok ? t('film.gone') : t('film.notFilm'); }
+    }
+    if (!projectId) { unmount(); paint(); await paintHome(); return; }
+    busy = app.controller.isStreaming() && (!!thread && guards.has(thread.id) || busy);
+    if (door) { const s = await door.serve(projectId); if (at !== epoch) return; serveUrl = s && s.ok ? s.url : ''; }
+    await refresh();
+    if (at !== epoch) return;
+    paint(); mount();
+  }
+
+  /** While the agent works, at the farm's tick (every 4 s): the list fills as its files arrive. */
+  let came = false;
+  async function watch() {
+    if (!visible || !busy || !projectId) return;
+    came = (await refresh()) || came;
+    if (came && busy && visible && app.now() - mountedAt > RELOAD_MS) { came = false; mount(); }
+  }
+  const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
+  const offs = [
+    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; busy = true; came = false; paint(); }),
+    app.bus.on(EV.FARM_TICK, () => { void watch(); }),
+    app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
+      if (!mineNow(p)) return;
+      const id = thread.id; await ending.get(id);
+      if (!thread || thread.id !== id) return;
+      busy = false;
+      await refresh(); paint(); mount();
+    }),
+  ];
+
+  return {
+    show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
+    hide() { visible = false; unmount(); },
+    onThread(/** @type {any} */ ctx) { void load(ctx); },
+    destroy() { visible = false; epoch += 1; busy = false; unmount(); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    debug: { state: () => ({ projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '' }) },
+  };
+}

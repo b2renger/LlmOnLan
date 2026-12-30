@@ -1,0 +1,3 @@
+Redo one shot of the film, and write no other file:
+- shot 3 of 5, “La rivière”, 4 seconds, in shots/03-riviere/shot.mjs: Emportée par le courant, la goutte file vers la ville.
+What to change: la rivière va de droite à gauche, avec un petit bateau

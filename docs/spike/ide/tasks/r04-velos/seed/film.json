@@ -1,0 +1,5 @@
+{ "title": "Les vélos de l'école", "lang": "fr", "width": 1080, "height": 1080, "style": "affiche", "palette": "rouge", "shots": [
+  { "id": "01-rentree", "name": "La rentrée", "seconds": 4, "ask": "À la rentrée de septembre, une file de vélos et Noha arrivent devant l'école ; un compteur monte jusqu'à 120 vélos par mois." },
+  { "id": "02-compte", "name": "Le compte", "seconds": 4, "ask": "Un graphique à barres montre les quatre mois : 120 en septembre, 95 en octobre, 60 en novembre, 31 en décembre — chaque mois il y en a moins." },
+  { "id": "03-decembre", "name": "Décembre", "seconds": 3.5, "ask": "Gros plan d'un vélo seul dans la rue vide de décembre ; grand titre : plus que 31 vélos, un élève s'éloigne." },
+  { "id": "04-printemps", "name": "Le printemps", "seconds": 4, "ask": "Au printemps, le soleil revient, les fleurs poussent et les vélos repassent devant l'école ; Noha pousse un hourra : retour à vélo !" } ] }

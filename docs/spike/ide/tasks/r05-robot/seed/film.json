@@ -1,0 +1,6 @@
+{ "title": "Le robot jardinier", "lang": "fr", "width": 1920, "height": 1080, "style": "argile", "palette": "bonbon", "shots": [
+  { "id": "01-balcon", "name": "Le balcon oublié", "seconds": 4, "ask": "Sur un balcon de la ville, une plante flétrie attend dans son pot rouge, oubliée." },
+  { "id": "02-robot", "name": "Le robot passe", "seconds": 4, "ask": "Un petit robot jardinier traverse le balcon, s'arrête et remarque la plante assoiffée." },
+  { "id": "03-arrosage", "name": "L'arrosage", "seconds": 4, "ask": "En gros plan, le robot arrose la plante avec son arrosoir bleu." },
+  { "id": "04-fleur", "name": "La fleur s'ouvre", "seconds": 4, "ask": "La plante boit, se redresse et une grande fleur rose s'ouvre, sous des étincelles." },
+  { "id": "05-soir", "name": "Côte à côte", "seconds": 4, "ask": "Le robot et la fleur en fleurs regardent la ville, côte à côte sur le balcon." } ] }

@@ -18,6 +18,7 @@
    REPLACES its own file wholesale. Nobody edits chat.css. */
 @import url('css/workbench.css');
 @import url('css/projects.css');
+@import url('css/film.css');
 /* C1 (the Computer panel). Same rule again: a kickoff stub until C1-U2 lands, replaced
    wholesale by its unit. Nobody edits chat.css. */
 @import url('css/graph.css');

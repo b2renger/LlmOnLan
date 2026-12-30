@@ -22,7 +22,8 @@ export type Ok<T> = { ok: true } & T;
 /** The shape of a call that reports only success. */
 export type OkVoid = { ok: true };
 
-export type ProjectKind = 'canvas' | 'dom' | 'three' | 'p5' | 'svg' | 'board';
+/** 'film': a film of LOL Motion (renderer/chat/projects/film.mjs). */
+export type ProjectKind = 'canvas' | 'dom' | 'three' | 'p5' | 'svg' | 'board' | 'film';
 export type EditPolicy = 'auto' | 'whole' | 'anchored';
 export interface ProjectSettings { autoApply: boolean; autoFix: boolean; editPolicy: EditPolicy }
 export interface ProjectMeta {
@@ -64,7 +65,7 @@ export const TEMP_TTL_MS = 60 * 60 * 1000;
 const RENAME_RETRIES = 3;
 const RENAME_BACKOFF_MS = 50;
 
-const KINDS: ProjectKind[] = ['canvas', 'dom', 'three', 'p5', 'svg', 'board'];
+const KINDS: ProjectKind[] = ['canvas', 'dom', 'three', 'p5', 'svg', 'board', 'film'];
 const POLICIES: EditPolicy[] = ['auto', 'whole', 'anchored'];
 const META_FILE = 'project.json';
 const TEMP_RE = /\.[a-z0-9]{6,}\.tmp$/i;

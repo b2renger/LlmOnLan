@@ -1,0 +1,84 @@
+// lol-film.mjs — the page of a film made in LOL Motion (LOL_MOTION_PLAN steps 2 and 5; the motion skill, part 8).
+//
+// A film is a list, film.json, and one file a shot. The project's index.html is one line that loads this file, and nobody
+// edits it. This file reads the list, loads each shot by itself, and gives them to lol-motion.mjs:
+//
+//   film.json            { "title", "lang", "width", "height", "style", "palette", "sound", "shots": [
+//                          { "id": "01-depart", "name": "Le départ", "seconds": 4, "ask": "Lina part à vélo.", "file": "shot.mp4" } ] }
+//   shots/<id>/shot.mjs  export default (k) => ({ draw(g, t, s) { … } })        // k: the film's style. May be async
+//   shots/<id>/<file>    or a film or a picture somebody made elsewhere, when the list names it
+//
+// A shot not made yet is a card with its sentence, and one that is broken is a card with what went wrong, said to the page
+// check (console.error): the others play. The window that holds the page (ui/film-panel.mjs) hears what the film is made of, and
+// may ask for a moment of it. Its words are only { lolMotion: { go: seconds } }.
+
+import { film, style, clip, picture } from './lol-motion.mjs';
+
+const FR = /^fr/i.test(document.documentElement.lang || '');
+const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
+const tell = (/** @type {any} */ m) => { if (parent !== window) parent.postMessage({ lolFilm: m }, '*'); };   // the window is a file:// page: it has no origin to name
+const say = (/** @type {string} */ s) => { setTimeout(console.error, 0, s); };                                // the page check hears it, with no line of this file
+
+/** A card in place of a shot. @param {string} big @param {string} small @param {boolean} [wrong] */
+const card = (big, small, wrong = false) => ({ still: true, enter: 'cut', draw(/** @type {any} */ g, /** @type {number} */ _t, /** @type {{width: number, height: number}} */ s) {
+  const W = s.width; const H = s.height; const unit = Math.min(W, H);
+  g.lolQuiet = true;                                                          // not words of the film: the check leaves them alone
+  g.fillStyle = wrong ? '#3a1d1d' : '#20242e'; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  /** @param {string} text @param {number} size @param {number} y @param {string} color */
+  const lines = (text, size, y, color) => {
+    g.font = `${size}px "Segoe UI", system-ui, sans-serif`; g.fillStyle = color;
+    /** @type {string[]} */ const out = ['']; for (const w of text.split(/\s+/)) { const last = out[out.length - 1]; if (last && g.measureText(`${last} ${w}`).width > W * 0.8) out.push(w); else out[out.length - 1] = last ? `${last} ${w}` : w; }
+    out.slice(0, 6).forEach((l, i) => g.fillText(l, W / 2, y + i * size * 1.3));
+  };
+  lines(big, unit * 0.075, H * 0.36, '#ffffff'); lines(small, unit * 0.042, H * 0.52, wrong ? '#ffc48a' : '#b9bfcd');
+  g.lolQuiet = false;
+} });
+
+/** A film or a picture made elsewhere, cut to fill the picture. @param {string} at @param {any} s */
+async function brought(at, s) {
+  const cover = (/** @type {any} */ g, /** @type {any} */ c, /** @type {any} */ o) => { const w = c.videoWidth || c.naturalWidth || c.width; const h = c.videoHeight || c.naturalHeight || c.height; const z = Math.max(o.width / w, o.height / h); g.drawImage(c, (o.width - w * z) / 2, (o.height - h * z) / 2, w * z, h * z); };
+  if (/\.(png|jpe?g|webp|gif|svg)$/i.test(at)) { const p = await picture(at); return { still: true, seconds: s.seconds || 3, draw: (/** @type {any} */ g, /** @type {number} */ _t, /** @type {any} */ o) => cover(g, p, o) }; }
+  const c = await clip(at); return { seconds: s.seconds || c.seconds, draw: async (/** @type {any} */ g, /** @type {number} */ t, /** @type {any} */ o) => cover(g, await c.at(Math.min(t, c.seconds - 0.001)), o) };
+}
+
+/** @param {any} s one line of the list @param {any} k the style @param {number} i @param {string} name */
+async function load(s, k, i, name) {
+  const base = { name, seconds: Number(s.seconds) > 0 ? Number(s.seconds) : 0 };
+  const wrong = (/** @type {string} */ why) => { say(FR ? `Plan « ${name} » (shots/${s.id}/${s.file || 'shot.mjs'}) : ${why}` : `Shot “${name}” (shots/${s.id}/${s.file || 'shot.mjs'}): ${why}`); return { ...base, seconds: base.seconds || 3, ...card(name, why, true), state: 'broken', why }; };
+  if (!ID.test(String(s.id || ''))) return wrong(FR ? 'son "id" doit être en minuscules, chiffres et tirets.' : 'its "id" must be lower case letters, digits and hyphens.');
+  if (s.file && !/^[\w. -]{1,80}$/.test(String(s.file))) return wrong(FR ? 'son "file" est un nom de fichier, sans dossier.' : 'its "file" is a file name, with no folder.');
+  const at = `shots/${s.id}/${s.file || 'shot.mjs'}`;
+  const there = await fetch(at, { method: 'HEAD' }).then((r) => r.ok, () => false);
+  if (!there) return s.file ? wrong(FR ? 'ce fichier n\'est pas dans le projet.' : 'this file is not in the project.') : { ...base, seconds: base.seconds || 3, ...card(`${i + 1}. ${name}`, String(s.ask || (FR ? 'Pas encore fait.' : 'Not made yet.'))), state: 'todo' };
+  try {
+    if (s.file) return { ...base, ...(await brought(at, base)), state: 'made' };
+    const m = await import(new URL(at, document.baseURI).href);
+    const made = typeof m.default === 'function' ? await m.default(k) : m.default;
+    const shot = typeof made === 'function' ? { draw: made } : made;
+    if (!shot || typeof shot.draw !== 'function') return wrong(FR ? 'il doit finir par : export default (k) => ({ draw(g, t, s) { … } })' : 'it must end with: export default (k) => ({ draw(g, t, s) { … } })');
+    return { ...shot, ...base, seconds: base.seconds || Number(shot.seconds) || (shot.sound ? 0 : 3), state: 'made' };
+  } catch (e) { return wrong(String((e && /** @type {any} */ (e).message) || e)); }
+}
+
+async function start() {
+  const r = await fetch('film.json'); if (!r.ok) throw new Error(FR ? 'film.json n\'est pas dans le projet.' : 'film.json is not in the project.');
+  /** @type {any} */ let list; try { list = JSON.parse(await r.text()); } catch (e) { throw new Error(`film.json : ${/** @type {any} */ (e).message}`); }
+  const rows = Array.isArray(list.shots) ? list.shots.filter((/** @type {any} */ s) => s && typeof s === 'object') : [];
+  let k; try { k = style(list.style || 'affiche', list.palette ? { palette: list.palette } : {}); } catch (e) { say(`film.json : ${/** @type {any} */ (e).message}`); k = style('affiche'); }
+  // Two shots with one name are told apart by their number: what the check says names the shot.
+  const names = rows.map((/** @type {any} */ s, /** @type {number} */ i) => String(s.name || `${i + 1}`)); const once = names.map((/** @type {string} */ n, /** @type {number} */ i) => (names.indexOf(n) === i ? n : `${n} (${i + 1})`));
+  const shots = rows.length ? await Promise.all(rows.map((/** @type {any} */ s, /** @type {number} */ i) => load(s, k, i, once[i]))) : [{ name: '1', seconds: 3, ...card(String(list.title || 'Film'), FR ? 'La liste des plans est vide.' : 'The list of shots is empty.') }];
+  const inside = location.hash === '#motion';
+  const f = await film({ title: String(list.title || 'film'), style: k, width: Number(list.width) || 1920, height: Number(list.height) || 1080, shots, ...(list.sound ? { sound: list.sound } : {}), bare: inside });
+  if (parent === window) return;
+  const of = f.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: rows[i] ? String(rows[i].id) : '', name: s.name, start: s.start, seconds: s.seconds, state: shots[i].state || 'todo', why: shots[i].why || '' }));
+  tell({ shots: of, seconds: f.seconds, title: f.title, width: f.width, height: f.height });
+  f.heard = (/** @type {number} */ t) => tell({ at: t });
+  addEventListener('message', (e) => { const m = e.source === parent && e.data && e.data.lolMotion; if (m && typeof m.go === 'number') f.go(m.go); });
+  const c = document.createElement('canvas'); c.width = 320; c.height = Math.round(320 * f.height / f.width); const cg = /** @type {any} */ (c.getContext('2d'));
+  for (const s of of) { try { cg.drawImage(await f.at(s.start + s.seconds * 0.6), 0, 0, c.width, c.height); tell({ picture: { id: s.id, url: c.toDataURL('image/webp', 0.8) } }); } catch { /* the check says why */ } }
+  await f.checked;
+  tell({ faults: f.faults.map(String), checked: true });
+}
+start().catch((e) => { say(String((e && e.message) || e)); const p = document.createElement('p'); p.textContent = String((e && e.message) || e); p.style.cssText = 'font:16px system-ui;padding:24px;color:#c33'; document.body.append(p); tell({ faults: [String((e && e.message) || e)], checked: true }); });

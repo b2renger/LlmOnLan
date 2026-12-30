@@ -39,7 +39,7 @@ const RESERVED = new Set([
   'lpt0', 'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9',
 ]);
 
-const KINDS = ['canvas', 'dom', 'three', 'p5', 'svg', 'board'];
+const KINDS = ['canvas', 'dom', 'three', 'p5', 'svg', 'board', 'film'];
 /**
  * The metadata file the real backend keeps on disk. It is a normal .json path as far as
  * `validateRel` is concerned, so both backends have to RESERVE it by name: a write would flip

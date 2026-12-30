@@ -11,13 +11,15 @@ const http = require('http');
 const path = require('path');
 const { checkPage } = require(path.join(__dirname, '..', '..', '..', '..', 'shell', 'build', 'main', 'pageCheck.js'));
 
+// What the Preview's server adds to a project (studio.ts agentPageExtras): the film's page and its library.
+const PAGE_LIBS = path.join(__dirname, '..', '..', '..', '..', 'shell', 'assets', 'agent-page');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.wasm': 'application/wasm' };
 function serve(dir) {
     return new Promise((resolve) => {
         const server = http.createServer((req, res) => {
             const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
-            const file = path.resolve(dir, rel);
-            if (!file.startsWith(path.resolve(dir)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
+            const file = path.resolve(/^lol-[a-z]+\.mjs$/.test(rel) ? PAGE_LIBS : dir, rel);
+            if (!(file.startsWith(path.resolve(dir)) || file.startsWith(path.resolve(PAGE_LIBS))) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end(); return; }
             res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(fs.readFileSync(file));
         });
         server.listen(0, '127.0.0.1', () => resolve(server));
