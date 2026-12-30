@@ -77,7 +77,8 @@
   starts (`host.mjs` `createHandedGate`, inside `start`), lists them in one question, and Cancel runs nothing. MCP
   `run_graph` refuses until a person said yes; shipped templates and examples pass `shipped: true` (owner 2026-11-06,
   v0.2.16). Thinking boxes ask the farm **directly** (never through OWUI) on the background lane: one
-  request in flight, they yield to a person's chat, and a hidden window sends nothing; a run that yields pauses, and the
+  request in flight, they yield to a person's chat (except to a LOL Vibe turn with *Use the Computer* on, which lends them its place, since its agent waits for the graph:
+  `net/governor.mjs` `lend`, 2026-12-30, not released yet), and a hidden window sends nothing; a run that yields pauses, and the
   run bar quotes the box that said why ("Paused: …", `runbar.mjs` `outcomeOf`, 2026-12-03, v0.2.25; review L3), else
   says the farm was busy. The toolbar's **Think all**
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
@@ -147,7 +148,7 @@
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
   link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
   Since 2026-12-30 (not released yet) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
-  characters is cut with its length, and `run_graph` answers at 270 s that the graph still runs, to be read later with `read_graph`.
+  characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, not released yet; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
   panel (`computer/published.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
   boxes whose text goes back; the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
@@ -158,7 +159,9 @@
   unless another chat waits for the same one (`src/main/mcp.ts` tells the page). Open WebUI stops listening to a tool after 300 s, so a call still running at 270 s is answered *still
   running, call again with the same text*, and that call joins the same run (stopped after 5 minutes with nobody asking, or 20 in all). Refused while the outputs are
   armed. A graph that waits for a person or a device (Button, Confirm, Dialog, Converse, a receiving box, Trigger), or that came from someone and
-  was not accepted, can't be published. Its Send and Home command boxes only do a dry run; a File box does write its file. For a chat it is text in, text out: a picture is only named. Tests: `computer-publish`, `shell-main`, harness `k45`.
+  was not accepted, can't be published. Its Send and Home command boxes only do a dry run; a File box does write its file. For a chat it is text in, text out: a picture is only named.
+  The panel proposes each name from the graph's own arrows, on both sides (`doorName`; with none, `text`, `picture` or `answer`), and `list_graphs` gives, for the open graph, the names it
+  will have once published (`ifPublished`), so that an agent writes the page before a person publishes and guesses nothing (2026-12-30). Tests: `computer-publish`, `shell-main`, harness `k45`, `k49`.
   **A page of LOL Vibe runs a published graph** (since 2026-12-29, not released yet; COMPUTER_BACKEND_PLAN step 3): it imports `/lol-computer.mjs`
   (`assets/agent-page/`), whose `run(name, inputs, {onStep, signal})` posts to `/lol-computer/run` on the project's own Preview server
   (`src/main/pageGraphs.ts`; never on the LAN share), answered line by line: the steps, then what comes out. An Image box is a way in too, for a page

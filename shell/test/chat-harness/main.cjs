@@ -274,6 +274,7 @@ function wireStudio() {
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),
         runtime: () => ({ node: String(process.env.LOL_HARNESS_NODE), bin: path.join(__dirname, '..', 'mock-dsh.mjs') }),
+        computer: () => ({ url: 'http://127.0.0.1:9/mcp', token: 'harness' }),   // "Use the Computer" can be switched on; the mock calls no tool, a scenario does (k49)
         emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:studio:event', m); },
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
         // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).

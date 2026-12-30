@@ -21,11 +21,15 @@ computer (the Preview, "Open in browser"), never on the shared address of the ne
 `{ run, what, inputs: [{ name, kind }], outputs: [{ name, kind }] }`, a kind being `text` or `picture`. Use these names
 letter for letter.
 
-**Without them, or when none fits:** the person must do it, a page cannot. Write the page with the names you expect, in
-one place at the top of the script, and tell the person: in the Computer, open the graph, press **Publish**, tick what
-goes in and what comes out, turn **Published** on; the panel then shows the exact line to use. With *Use the Computer*
-on you can build the missing graph yourself (an `image` or `note` box for each thing that goes in, then `ask`, then
-what comes out), but only a person can publish it: say so.
+**When none fits, build it:** an `image` or `note` box for each thing that goes in, then `ask`, then what comes out.
+Name the arrows (`label`): the one that leaves a way in, and the one into the last box. They are the names of what goes
+in and comes out. Run it, then call `list_graphs` again: the open graph has an `ifPublished` part, the same names as
+above, those it will have. Write the page with them. Then tell the person the one thing only they can do: in the
+Computer, open the graph, press **Publish** and turn **Published** on, changing nothing else.
+
+**Without these tools:** write the page with the names you expect, in one place at the top of the script, and tell the
+person: in the Computer, open the graph, press **Publish**, tick what goes in and what comes out, turn **Published** on;
+the panel then shows the exact line to use.
 
 ## 2. The library
 
@@ -34,7 +38,8 @@ import { run, takePicture } from '/lol-computer.mjs';
 ```
 
 - `run(name, inputs, { onStep, signal })` → an object with what comes out, by name. A text is a string. A picture is a
-  data URL: put it in `img.src`.
+  data URL: put it in `img.src`. It is one still image, also when the box shows a sketch that moves: nothing will move on
+  the page, so say it when the person asked for something animated.
 - `inputs`: a text is a string; a picture is a `File` (from `<input type="file">` or a drop), an `<img>`, a `<canvas>`,
   a `<video>`, or a data URL. The library makes it small enough: do not resize or encode it yourself.
 - `onStep({ text, done, of })` follows the run: show `text`; `done` of `of` boxes are finished.

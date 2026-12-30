@@ -15,7 +15,9 @@ async function withGraph(body, { armed = false } = {}) {
   let doc = { ...createDoc({ id: 'g1', now: () => 1 }), title: 'First', parts: ['a', 'b', 'c'].map(part), wires: [{ id: 'w1', from: 'a', to: 'b', port: 'in' }, { id: 'w2', from: 'b', to: 'c', port: 'in' }] };
   const other = { id: 'g2', title: 'Other', parts: 0 };
   const comp = {
-    docId: () => 'g1', doc: () => doc, running: () => g.window.busy === true, run: async () => {},
+    docId: () => 'g1', doc: () => doc, running: () => g.window.busy === true,
+    // As the real one (host.mjs start → runner.run): it settles at the END of the run, with its report.
+    run: async () => { while (g.window.busy === true) await new Promise((r) => setTimeout(r, 20)); return g.window.report || { ran: 1, errors: [], ms: 0 }; },
     setSettings: (id, more) => { doc = { ...doc, parts: doc.parts.map((p) => (p.id === id ? { ...p, settings: { ...p.settings, ...more } } : p)) }; },
     remove: (ids) => { doc = removeParts(doc, ids); return true; },
     place: (type, x, y) => { doc = { ...doc, parts: [...doc.parts, { ...part('new' + doc.parts.length), type, x, y }] }; return doc.parts.at(-1).id; },
@@ -83,7 +85,13 @@ export default (test) => {
     const t0 = Date.now(); const out = JSON.parse((await tool('run_graph')).text); clearTimeout(late);
     assert.ok(Date.now() - t0 < 1200, `${Date.now() - t0} ms`);
     assert.match(out.still_running, /read_graph/);
-    w.busy = false; assert.equal(JSON.parse((await tool('run_graph')).text).still_running, undefined);
+    w.busy = false; const whole = JSON.parse((await tool('run_graph')).text);
+    assert.deepEqual([whole.still_running, /1 box ran/.test(whole.ended)], [undefined, true], whole.ended);
+  }));
+
+  test('run_graph says why a run stopped: a box left "stale" has no error of its own', () => withGraph(async (tool) => {
+    const w = /** @type {any} */ (globalThis).window; w.report = { ran: 1, errors: [], ms: 3, yielded: true, yieldedBy: { partId: 'b', message: 'The farm is full.', hidden: false } };
+    assert.match(JSON.parse((await tool('run_graph')).text).ended, /The farm is full\./);
   }));
 
   test('while the outputs are armed, none of them changes anything', () => withGraph(async (tool, now) => {

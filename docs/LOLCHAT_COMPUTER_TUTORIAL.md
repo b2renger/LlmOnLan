@@ -532,7 +532,7 @@ armed: only once you have allowed home commands, and only the devices you allowe
 
 1. Write its **name**, and **what it does** in a sentence. A model reads that sentence to know when to use the graph.
 2. **What goes in:** tick the Text and Image boxes a chat or a page will fill in, and name them. The others keep what you put there.
-3. **What comes out:** tick the boxes whose answer goes back, and name them.
+3. **What comes out:** tick the boxes whose answer goes back, and name them. The panel proposes the names written on your arrows.
 4. Turn **Published** on. The panel says how a chat sees it (`graph_…`), and the line a page uses (`run('…', { … })`).
 
 - **From Open WebUI:** with the **LlmOnLan Computer** tool on in the chat, just ask; the model picks the graph by its sentence. A chat gives texts only: a graph that needs

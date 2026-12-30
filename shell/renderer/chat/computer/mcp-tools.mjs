@@ -14,6 +14,7 @@ import { mcpDoor, outputsDoor } from '../projects/bridge.mjs';
 import { EXAMPLES } from './examples/index.mjs';
 import { creativePresets } from '../graph/parts/creative.mjs';
 import { handed, modelSettings, PERSON_ONLY } from '../graph/person-only.mjs';
+import { faceNamesIn, outcomeText } from './runbar.mjs';
 
 export { modelSettings, PERSON_ONLY };
 
@@ -113,8 +114,12 @@ export async function runTool(name, args, gone) {
       const openId = comp.docId();
       const live = openId ? comp.doc().parts.length : 0;
       // What a page can run (the computer-page skill): a graph a person published, with the names its page must use.
-      const pub = new Map((published ? published.tools() : []).map((/** @type {any} */ x) => [x.id, { run: x.name.replace(/^graph_/, ''), what: x.what, inputs: x.inputs, outputs: x.outputs }]));
-      return ok(lib.list().map((/** @type {any} */ r) => ({ id: r.id, title: r.id === openId ? (comp.doc().title || r.title) : r.title, boxes: r.id === openId ? live : r.parts, open: r.id === openId, ...(pub.has(r.id) ? { published: pub.get(r.id) } : {}) })));
+      const names = (/** @type {any} */ x) => ({ run: x.name.replace(/^graph_/, ''), what: x.what, inputs: x.inputs, outputs: x.outputs });
+      const pub = new Map((published ? published.tools() : []).map((/** @type {any} */ x) => [x.id, { published: names(x) }]));
+      // The one just built is not published yet: its page is written first, and must not guess the names.
+      const next = openId && published ? published.proposed() : null;
+      if (next) pub.set(openId, { ifPublished: names(next) });
+      return ok(lib.list().map((/** @type {any} */ r) => ({ id: r.id, title: r.id === openId ? (comp.doc().title || r.title) : r.title, boxes: r.id === openId ? live : r.parts, open: r.id === openId, ...pub.get(r.id) })));
     }
     case 'open_graph': {
       if (!lib.list().some((/** @type {any} */ r) => r.id === a.id)) return no(`No graph with the id ${a.id}. list_graphs gives the ids.`);
@@ -203,10 +208,16 @@ export async function runTool(name, args, gone) {
       if (a.from && comp.doc().parts.some((/** @type {any} */ p) => p.id === a.from && p.type === 'converse')) return no(CONVERSE_NOTE);
       if (handed(comp.doc())) return no(HANDED_NOTE);
       if (published && published.running()) return no('The Computer is running a published graph at the moment. Try again when it has finished.');
-      await comp.run(a.from ? { mode: 'from', seeds: [String(a.from)] } : {});
-      const until = Date.now() + (Number((/** @type {any} */ (window).__lolChatTestFlags || {}).publishedWaitMs) || RUN_WAIT_MS);
-      while (comp.running() && Date.now() < until) await new Promise((r) => setTimeout(r, 250));
-      return ok({ ...(comp.running() ? { still_running: 'The graph is still running: this is what is done so far. Call read_graph in a while for the rest; do not run it again.' } : {}), ...graphOf(comp) });
+      // `run` settles at the END of the run, however long: it is raced, never awaited alone. `ended` is the run bar's own
+      // sentence: a run that paused or met its limit left boxes "stale" with no error, and a model made up a reason (M12).
+      const run = Promise.resolve(comp.run(a.from ? { mode: 'from', seeds: [String(a.from)] } : {})).then(async (/** @type {any} */ r) => {
+        while (comp.running()) await new Promise((next) => setTimeout(next, 250));   // it joined a run already going
+        return r && !r.busy ? { ended: outcomeText(r, { nameOf: faceNamesIn(comp.doc()) }) } : {};
+      });
+      /** @type {any} */ let timer = null;
+      const end = await Promise.race([run, new Promise((r) => { timer = setTimeout(() => r(null), Number((/** @type {any} */ (window).__lolChatTestFlags || {}).publishedWaitMs) || RUN_WAIT_MS); })]);
+      clearTimeout(timer);
+      return ok({ ...(end || { still_running: 'The graph is still running: this is what is done so far. Call read_graph in a while for the rest; do not run it again.' }), ...graphOf(comp) });
     }
     default:
       return no(`No tool named ${name}.`);

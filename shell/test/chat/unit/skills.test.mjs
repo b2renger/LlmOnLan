@@ -78,7 +78,7 @@ export default (test) => {
     const page = (md.match(/<script type="module">\n([\s\S]*?)<\/script>/) || [])[1];
     new vm.Script(`(async () => {${page.replace(/^import .*$/m, '')}})`);
     const tools = fs.readFileSync(path.join(SKILLS, '..', '..', 'renderer', 'chat', 'computer', 'mcp-tools.mjs'), 'utf8');
-    for (const k of ['run:', 'what:', 'inputs:', 'outputs:']) assert.ok(tools.slice(tools.indexOf('const pub = new Map')).split('\n')[0].includes(k), `list_graphs gives ${k}`);
+    for (const k of ['run:', 'what:', 'inputs:', 'outputs:']) assert.ok(tools.slice(tools.indexOf('const names = (')).split('\n')[0].includes(k), `list_graphs gives ${k}`);
   });
 
   for (const name of names) {

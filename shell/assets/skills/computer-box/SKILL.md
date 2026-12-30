@@ -109,7 +109,7 @@ box hands it on as data.
    (`{"text": "…"}`), `receive`, `send`. It returns the box's id.
 3. `connect_boxes` with `from`, `to` and `port`: a Preview's input is `content`, a Code box's is `in`, a Send box's
    is `in`.
-4. `run_graph`, then `read_graph`: each box's state, value and error. Fix with `set_box`,
+4. `run_graph`: how the run `ended`, and each box's state, value and error (`read_graph` later, when it says it still runs). Fix with `set_box`,
    `remove_box` or `remove_arrow` (each arrow has its id in `read_graph`), and run again.
 
 What only a person does, so say it in your answer: choose the USB board of a Receive or a Send box (the tool leaves

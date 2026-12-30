@@ -263,7 +263,7 @@ export function publishedTools(list: unknown): McpTool[] {
 
 /** The tools, described for a model (P4's lesson: clear, non-overlapping names and descriptions). */
 export const TOOLS: McpTool[] = [
-    { name: 'list_graphs', description: 'List the graphs in the Computer\'s library: id, title and number of boxes; for one a person published, the name, inputs and outputs a web page uses to run it.', inputSchema: { type: 'object', properties: {} } },
+    { name: 'list_graphs', description: 'List the graphs in the Computer\'s library: id, title and number of boxes; for one a person published, the name, inputs and outputs a web page uses to run it (ifPublished: those the open graph will have once a person publishes it).', inputSchema: { type: 'object', properties: {} } },
     { name: 'open_graph', description: 'Open one graph of the library on the Computer\'s canvas, by its id.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
     { name: 'new_graph', description: 'Create a new, empty graph with this title and open it.', inputSchema: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] } },
     { name: 'read_graph', description: 'Describe the OPEN graph: every box (id, type, settings, state, value) and every arrow (id, from, to, port, label).', inputSchema: { type: 'object', properties: {} } },
@@ -274,5 +274,5 @@ export const TOOLS: McpTool[] = [
     { name: 'remove_box', description: 'Remove one box of the open graph, by its id. Its arrows go with it.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
     { name: 'remove_arrow', description: 'Remove one arrow of the open graph, by the arrow\'s id (read_graph and connect_boxes give it). The boxes stay.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
     { name: 'rename_graph', description: 'Give a graph a new title: the open one, or another by its id.', inputSchema: { type: 'object', properties: { title: { type: 'string' }, id: { type: 'string' } }, required: ['title'] } },
-    { name: 'run_graph', description: 'Run the open graph (or only from one box, with from) and wait until it finishes, or say it still runs after four and a half minutes. Returns each box\'s state and value. Outputs to devices stay a dry run.', inputSchema: { type: 'object', properties: { from: { type: 'string' } } } },
+    { name: 'run_graph', description: 'Run the open graph (or only from one box, with from) and wait until it finishes, or say it still runs after four and a half minutes. Returns how the run ended, and each box\'s state and value. Outputs to devices stay a dry run.', inputSchema: { type: 'object', properties: { from: { type: 'string' } } } },
 ];

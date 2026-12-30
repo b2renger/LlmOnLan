@@ -9,6 +9,22 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (04:46-05:28), by night (session n° 50): **LOL Vibe's agent can run the graph it builds, and its page finds that graph** (findings M12 and M13, fixed)
+
+- **Both were found by walking the steps of the test the owner would be given** (HUMAN_TESTS T17), in the packed client `0.2.32+n50`: a film (58 s, its .mp4 in 6 s), a graph published and used from an Open WebUI chat, then a page in front
+  of a graph, where the walk stopped.
+- **M12, in the released v0.2.32 too:** a graph gives way to the reply on screen, and with *Use the Computer* on that reply is the agent waiting for the graph. Each box that asks the model stayed *Needs a re-run*, `run_graph` answered after 0.4 s
+  with no error, and the agent told the person that the farm probably had no model. A turn with the switch on now lends its place (`net/governor.mjs` `lend`), any other reply still comes first; `run_graph` says how the run ended in the run bar's
+  own words; the agent listens to a tool for 300 s (it was 180).
+- **M4's fix of 02:40 did nothing in the real app.** `run_graph` was to answer at 270 s; it awaited a promise that settles at the end of the run, and the unit test's stand-in settled at once. Corrected; the stand-in now settles at the end, as the
+  real runner does, and `k49` holds the case on the real one.
+- **M13, in work not released:** the agent writes the page first, a person publishes the graph after, and nothing said the names it would have. Two walks: the graph ran and the page lost its answer (`answer` proposed for an arrow named *idees*); then
+  the page asked for `trois_matieres`, and the graph was `trois_matieres_pour_un_objet`. The panel now takes the arrow's name on both sides (`doorName`), and `list_graphs` gives the open graph's names to come (`ifPublished`), which the
+  `computer-page` skill reads. The third walk: 54 s for the graph, its test run and the page (79 and 95 s before), one press on *Published*, and the page answered in 7.7 s.
+- **Tests, on that code:** `k49-the-agent-runs-a-graph-that-asks-the-model-during-its-own-turn` (without the loan it fails on *the box asked the model during the agent's turn*), unit `governor`, `computer-mcp-tools`, `computer-publish`; the whole client
+  harness 458 passed, 0 failed (05:22 to 05:27, `k49` at 05:18); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 310 files, 0. Nothing changed in `farm/` or `farm-app/`.
+- **HUMAN_TESTS:** T17 is new (the next release, tried first, 8 min) and T11 is now part D of T13, so five stay open.
+
 ## 2026-12-30 (04:37-04:44), by night (session n° 50): the packed client of the last code commit; **the thirteen creative apps, each on a job, looked at** (held, not on `main`)
 
 - **The release check on the packed client of `1ddc9d00`** (04:38 to 04:40, Open WebUI 0.14.3, two farms, `--hostile`): passed; ready on farm B at 15.1 s, again 5.4 s after the quit, about 0.1 s of a reply lost at a kill, the broken database

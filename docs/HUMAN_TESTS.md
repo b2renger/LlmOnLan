@@ -8,13 +8,31 @@ leaves this page for one line under *Done*; its steps stay in git history and th
 
 **Released (2026-12-29):** client **v0.2.32** (Open WebUI 0.14.3) and Farm app **farm-v0.0.71**. T16 and T14 part F
 are still to run, on these releases; T12 is the client's test on your other machines. A computer whose chat engine was
-0.14.0 keeps it until you click *Check for chat-engine update*.
+0.14.0 keeps it until you click *Check for chat-engine update*. **T17 comes first: it tries the next release before it is cut.**
 Write what you saw under a test. After a test, put back any farm
 setting you changed.
 
 ## Now
 
 The open tests. What each needs is under its name; the header above says what is released.
+
+### T17 The next release, tried first: a film, and a page in front of a graph (8 min)
+*Needs:* any Windows computer with LlmOnLan, a farm with a free seat, and the test installer
+`C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.32+n50b-windows-x64.exe` (built 2026-12-30, unsigned:
+*More info ▸ Run anyway*). It is v0.2.32 with everything on `main` since, the review of 2026-12-30 included. It installs over your
+client and keeps your data; the next release installs over it by itself.
+1. Close LlmOnLan, run the installer, open it: *About* says **0.2.32+n50b**. An old chat opens, and Open WebUI answers.
+2. **A film.** LOL Vibe ▸ **New chat** ▸ **Project** (at the top) ▸ a name. If the panel offers to install the coding agent, accept
+   (about 120 MB, once). Ask: *"Fais un film de 20 secondes, en papier découpé, qui raconte la première journée d'une étudiante dans
+   notre école de design."* After about a minute, in the Preview: **Lire**, then **Fabriquer le film (.mp4)** and **Enregistrer**.
+3. **A page in front of a graph.** **New chat**, another project, then the panel's **⋯ ▸ Use the Computer** (on). Ask: *"Dans le Computer,
+   fais un graphe qui reçoit le nom d'un lieu et propose trois ambiances sonores pour ce lieu, lance-le pour vérifier, puis fais une
+   page où j'écris le lieu et qui montre les trois ambiances."* About a minute. Then **Computer** ▸ **Publish** ▸ tick **Published**, and
+   nothing else. Back in LOL Vibe, write a place in the page, press its button, **Allow**: three answers in under 10 s.
+4. In the Computer, open another graph, then this one again: each box still shows what it showed.
+*Expect:* each as written. Tell me whether you would show the film to somebody, and where step 3 made you hesitate. Walked by the session
+on 2026-12-30 with these sentences (DEVLOG): the film in 58 s, its .mp4 in 6 s; the graph and its page in 54 s, the page's answer in 8 s.
+- [ ] Done · Found:
 
 ### T14 The PRO 6000's farm on farm-v0.0.71: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them
 
@@ -44,11 +62,12 @@ NVFP4* on vLLM, your rule of 2026-12-18): `Atelier` is only the name chats are b
 changes**, then **Serve with Basalt**.
 - [ ] Done · Found:
 
-### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min); part B, the pill on your Mac (1 min)
+### T13 A 3D scene, a deck and a Computer box in LOL Vibe (6 min); part B, the pill on your Mac (1 min); part D, LOL Vibe, calmer (2 min)
 **Where it stands (2026-12-29):** every step was walked by a session on 2026-12-23. What it found was fixed and
 released. **Left for you:**
 - part A: how the scene and the deck look, and step 3's share opened on a phone;
-- part B: the pill on your Mac.
+- part B: the pill on your Mac;
+- part D: what still feels heavy in LOL Vibe, and whatever felt hidden (it was T11).
 
 *Needs:* the released client **v0.2.32** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
 *About* says 0.2.32. Your farm; a phone or a second computer on the same network for step 3.
@@ -84,6 +103,12 @@ at once), but not with the farm on another subnet than the laptop, as yours was:
 If what you meant by *"the pill information is often truncated"* was the pill's own line on the Mac, a screenshot tells me.
 - [ ] Done · Found:
 
+**Part D, LOL Vibe, calmer (2 min; T11 until 2026-12-30):** while you do the steps above. The chip at the top right names the model with a
+green dot; the line under a reply says what it does (*Thinking*, *Editing `index.html`*, *Checking the page*); **Schedule…** and
+**Skills…** are in the panel's **⋯**, the files in **Files ▾**, the two picture choices in the **+** beside the message box. Each was
+seen by the session on 2026-12-23. Only you can say what still feels heavy, and **whatever felt hidden**.
+- [ ] Done · Found:
+
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
 *Needs:* the released client **v0.2.32** (2026-12-29). It is v0.2.31 plus the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
@@ -103,29 +128,6 @@ ComfyQ's AN-A6000 up. (Yours to delete, left by a failed engine download of 2026
 *Expect:* your photo kept, only what you asked changed. Say what the model wrote and how long it took. Walked by the
 session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sky orange, the sun and field kept).
 - [ ] Done · Found:
-
-### T11 LOL Vibe, calmer: the model's name, the live line, the new look (5 min)
-**Where it stands (2026-12-25):** every step was seen by a session on 2026-12-23 (its result, below). **Left for you:**
-what still feels heavy, and whatever felt hidden. Any client from v0.2.28 on.
-
-*Needs:* the released client v0.2.32; your farm with a free seat.
-1. Open LOL Vibe: the chip at the top right of a chat names the model your farm serves (such as *Qwen4-35B-A3B-MXFP8*) with a green dot. Click it:
-   the farm's models by name (*assistant* in grey) and its line (the engine, seats in use, the last reply's speed).
-2. A plain chat: ask a question. Under it, *Reading your message*, then *Thinking* or *Writing · about N tokens · about
-   N a second*; the chat in the list has a small breathing dot; Send is a round arrow, then a square Stop.
-3. A project chat: ask for a change. The line names the file the agent works on (*Editing `index.html`*), then
-   *Checking the page*.
-4. Without help, find **Schedule…** and **Skills…** (the panel's **⋯**), a file (**Files ▾**), and the two picture
-   choices (**+** beside the message box). *Keep going until done* sits beside *Plan first* while the Project panel is
-   open.
-
-*Expect:* each as written. Tell me what still feels heavy, and **whatever felt hidden**: things moved into menus are
-what this change risks.
-- [ ] Done · Found: **seen by the session while walking T13 on 0.2.30+n44b and d1223a, 2026-12-23** (DEVLOG): the chip
-  names the model with a green dot, and its menu says *The farm: ready · external · 1/48 seats · GPU 1 % · 493 tok/s*;
-  a project chat's live line said *Thinking · 0:14*, then *Checking the page*; Send became a Stop while the agent
-  worked; **⋯** holds *Schedule…* and *Skills…*; *Files ▾* and the **+** are there; *Keep going until done* sits beside
-  *Plan first* in a project chat. Left for you: what still feels heavy, and whatever felt hidden.
 
 ### T12 v0.2.32 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
 *Needs:* a computer whose chat engine is still v0.14.0 (installed as v0.2.30 or before), with chats you know (one with a

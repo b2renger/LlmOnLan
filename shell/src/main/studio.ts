@@ -284,7 +284,7 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
             `        url: ${q(o.computer.url)}`,
             '        headers:',
             '          Authorization: !!js "`Bearer ${process.env.LOL_MCP_TOKEN}`"',
-            '        toolCallTimeoutMs: 180000',
+            '        toolCallTimeoutMs: 300000',   // a graph that still runs is said at 270 s (mcp-tools.mjs RUN_WAIT_MS)
             '        failOnStartupError: false',
         );
     }

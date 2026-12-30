@@ -1,7 +1,7 @@
 // A graph published as a tool (COMPUTER_BACKEND_PLAN step 2): the names, what may be published, and a call that runs a copy
 // through the real runner and the real boxes, with a stand-in farm. The panel and the armed outputs are in the harness.
 import assert from 'node:assert/strict';
-import { blocked, byName, canComeOut, canGoIn, copyFor, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
+import { blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, namedTools, publishOf, resultOf, slug, suggest, toolOf, unique } from '../../../renderer/chat/graph/publish.mjs';
 import { createDoc, setSettings } from '../../../renderer/chat/graph/model.mjs';
 import { specMap } from '../../../renderer/chat/graph/parts/index.mjs';
 import { restoreProgram } from '../../../renderer/chat/graph/undo.mjs';
@@ -35,6 +35,16 @@ export default (test) => {
     assert.deepEqual(canComeOut(g, specs).map((p) => p.id), ['page', 'ask']);
     const s = suggest(g, specs);
     assert.deepEqual([s.on, s.name, s.inputs, s.outputs], [false, 'Légende ma photo', [{ part: 'idea', name: 'idea' }, { part: 'tone', name: 'tone' }], [{ part: 'page', name: 'answer' }]]);
+  });
+
+  test('the names proposed are the arrows\' own, on both sides: a page written beside the graph reads them', () => {
+    const g = graph(null);
+    g.wires[2].label = 'Idées';
+    assert.deepEqual(suggest(g, specs).outputs, [{ part: 'page', name: 'idees' }], 'what a view shows has the name of the arrow into it');
+    assert.equal(doorName(g, g.parts[2], 'outputs'), 'Idées', 'an Instruction ticked as well: the arrow that leaves it');
+    assert.equal(doorName(g, g.parts[0], 'inputs'), 'idea', 'ticked again, a way in keeps its arrow\'s name');
+    g.wires.pop();
+    assert.equal(doorName(g, g.parts[2], 'outputs'), 'answer', 'an arrow into an Instruction names what the model is given, not its answer');
   });
 
   test('the tool a chat sees: its name, its sentence, one text for each door', () => {

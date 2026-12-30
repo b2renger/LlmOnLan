@@ -28,7 +28,7 @@ import { mcpDoor, outputsDoor, windowDoor } from '../projects/bridge.mjs';
 import { createRunner } from '../graph/runner.mjs';
 import { partById, patchPart } from '../graph/model.mjs';
 import { openCamera } from '../graph/parts/capture.mjs';
-import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, forChat, NAME_MAX, namedTools, publishOf, resultOf, slug, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
+import { answerText, blocked, byName, canComeOut, canGoIn, copyFor, doorName, forChat, NAME_MAX, namedTools, publishOf, resultOf, slug, suggest, toolOf, WHAT_MAX } from '../graph/publish.mjs';
 import { outcomeText } from './runbar.mjs';
 import '../strings/publish.en.mjs';
 
@@ -347,7 +347,7 @@ export function install(app) {
       name.hidden = at < 0;
       name.setAttribute('aria-label', t('publish.doorName'));
       const others = () => draft()[side].filter((d) => d.part !== part.id);
-      tick.addEventListener('change', () => save({ [side]: tick.checked ? [...others(), { part: part.id, name: side === 'outputs' ? 'answer' : part.type === 'image' ? 'picture' : 'text' }] : others() }));
+      tick.addEventListener('change', () => save({ [side]: tick.checked ? [...others(), { part: part.id, name: doorName(session.doc(), part, side) }] : others() }));
       name.addEventListener('change', () => save({ [side]: draft()[side].map((d) => (d.part === part.id ? { ...d, name: name.value.trim() } : d)) }));
       label.addEventListener('mouseenter', () => session.select([part.id]));
       row.append(label, name);
@@ -446,6 +446,12 @@ export function install(app) {
     tools,
     /** A tool a chat can use. */
     has: (/** @type {string} */ name) => tools().some((x) => x.name === name && forChat(x)),
+    /** The open graph as a page will find it once a person turns *Published* on and changes nothing. null: it is published, or can't be. */
+    proposed() {
+      const doc = session.doc();
+      const tool = known.has(doc.id) ? null : toolOf({ ...doc, settings: { ...doc.settings, publish: { ...draft(), on: true } } }, specs);
+      return tool && namedTools([...known.values(), tool]).find((x) => x.id === tool.id);
+    },
     /** A page's request, as main carries it. */
     page: onPage,
     call(/** @type {string} */ name, /** @type {any} */ args, /** @type {AbortSignal} */ gone) {

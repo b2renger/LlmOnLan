@@ -6,19 +6,20 @@ n° 49, the day and evening of 12-29 and the first hours of 12-30 (the client v0
 released inside it). The area in depth, in rotation after LOL Vibe and the IDE: **the Computer**, last read whole in
 [SESSION_REVIEW_2026-12-03](SESSION_REVIEW_2026-12-03.md).*
 
-**In numbers:** 5 high, 11 medium, 8 low, 8 questions. **All 24 fixed the same night**, each code fix with a test that
+**In numbers:** 5 high, 13 medium, 8 low, 8 questions. **All 26 fixed the same night**, each code fix with a test that
 failed before it. Every finding was proved by running the code, or on the real model: Qwen4-35B-A3B on spark-59f9's open
 farm, as one person, from a scratch client. **The advisor read the list** (02:39) and asked what each green *Done*
 really contained: that question found H4, M6 and M9, and doubled the reach of H3. Asked again at the end (03:02), it corrected
 four sentences of this page and led to M10. H5 came after the page was written, from asking why a test left
-folders in the temporary folder, and M11 last, from a picture of the client taken for something else.
+folders in the temporary folder, M11 from a picture of the client taken for something else, and M12 and M13 last,
+from walking the steps of the test the owner would be given.
 
 **What the night teaches:** a box says *Done* when its code ended, and a lesson ticks a step when its box ran. Neither
 says that the answer is about the question. Twelve green boxes stood over a chart of departments titled *Festival Types
 in France*. The next review reads the values, not the states.
 
-**In people's hands today:** 16 of the 24 are in the released v0.2.32, checked in its tag: H1 to H5, M4 to M7, M9 to M11, L3 and L6 to
-L8. The other eight are in work not released yet.
+**In people's hands today:** 17 of the 26 are in the released v0.2.32, checked in its tag: H1 to H5, M4 to M7, M9 to M12, L3 and L6 to
+L8. The other nine are in work not released yet.
 
 ## High
 
@@ -85,7 +86,9 @@ refuses a new recursive `rmSync` elsewhere in the main process. The farm's own m
   given as text smaller, as it does a file.
 - **M4 · `mcp-tools.mjs` `run_graph` · a long run ended in an error for the model while it went on.** It waited 10
   minutes; Open WebUI stops listening at 300 s, and *Research* took 277 s with one person on the farm. *Fix:* it answers
-  at 270 s that the graph still runs, and to call `read_graph` later.
+  at 270 s that the graph still runs, and to call `read_graph` later. **The first fix did nothing in the real app,** and this page said it worked: the
+  tool awaited a promise that settles at the END of the run, and the unit test's stand-in settled at once. Found with M12, corrected, and now tested on the
+  real runner (harness `k49`), the stand-in made like the real one.
 - **M5 · `sandbox/host.mjs` · `d3` was undefined in an HTML Preview box,** which the computer-box skill and computer.md
   promise. *Fix:* the page's own text is read for the libraries it names. (Harness `k4-preview-an-html-page-may-use-d3`.)
 - **M6 · template *Analyse a dataset* · a chart of one column under another's title.** When the model's column cannot be
@@ -110,6 +113,16 @@ refuses a new recursive `rmSync` elsewhere in the main process. The farm's own m
   opened again showed the same. *Fix:* the box draws again from what the graph holds (the words wired in, or its own when it is locked; for a sketch, the picture it
   handed on), and asks no model. A wired box that never ran says *"Press ▶ in the title bar to draw what is wired in"*. A box that drew a whole list still waits for a run.
   (Harness `k48-a-drawing-is-shown-again-when-its-graph-is-opened-again-or-the-client-restarts`.)
+- **M12 · `net/governor.mjs`, `mcp-tools.mjs` `run_graph` · LOL Vibe's agent could not run a graph that asks the model, and was not told why.** A graph gives way
+  to the reply on screen, and here that reply was the agent waiting for the graph: each box that asks the model stayed *Needs a re-run*, with no error. The same for a
+  published graph, which the Publish panel says the agent can use. *Proof:* in the packed client, `run_graph` answered after 0.4 s, and the agent told the person that the
+  farm probably had no model. *Fix:* a turn with *Use the Computer* on lends its place to the graphs it runs, any other reply still comes first; `run_graph` gives the run
+  bar's own sentence (`ended`); and the agent listens to a tool for 300 s, not 180. (Harness `k49-the-agent-runs-a-graph-that-asks-the-model-during-its-own-turn`; unit `governor`.)
+- **M13 · `graph/publish.mjs`, `mcp-tools.mjs` `list_graphs` · a page the agent wrote for its graph could not find it, or lost its answer.** The agent writes the page first, a person publishes the
+  graph after, and nothing told the agent the names it would have: it guessed. *Proof:* two walks in the real client. In the first the graph ran and the page said *"Réponse inattendue du graphe"*: the
+  panel had proposed `answer` for a box whose arrow is named *idees*. In the second the page said *"No graph named “trois_matieres” is published … turn Published on"*, which the person had just done.
+  *Fix:* the panel takes the arrow's name for what comes out too, as it did for what goes in, and `list_graphs` gives the open graph's names to come (`ifPublished`). The third walk: one press on
+  *Published*, and the page answered. (Unit `computer-publish`; harness `k49`.)
 
 ## Low
 
@@ -174,4 +187,5 @@ packed client (run after this page was written, 03:33: it passed), a Mac.
 On the code of the first 22 findings (`0230c417`): the whole client harness 456 passed, 0 failed (03:11 to 03:19; two whole passes
 before it, on `7289599a` and on `a904950f`, had no failure either); the client's unit tests 2,189 passed, 0 failed, 1 skipped, lint 0
 violations; the farm 372 passed on both Nodes; the Farm app 19 passed (all by 03:21).
-After M11, the last one: the whole harness 457 passed, 0 failed (04:31 to 04:36); the unit tests 2,192 passed, 0 failed, 1 skipped; lint 0.
+After M11: the whole harness 457 passed, 0 failed (04:31 to 04:36); the unit tests 2,192 passed, 0 failed, 1 skipped; lint 0.
+After M12 and M13, the last ones: the whole harness 458 passed, 0 failed (05:18 for `k49`, 05:22 to 05:27 for the others, on the same code); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 0.
