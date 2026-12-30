@@ -155,6 +155,20 @@ function bodyRefusal(buf) {
     return found ? { status: 400, code: 'lol_remote_media', message: 'This farm does not fetch pictures, sounds, videos or files from an address. Send the file itself inside the request (a data: URL), as LlmOnLan and Open WebUI do.' } : null;
 }
 
+// A model that does not think writes with calmer settings than one that does (RESULTS 2026-12-30: Qwen4 on Basalt,
+// served at its checkpoint's temperature of 1.0 for both, had 11 to 16 French words in 1,000 refused by a spell checker,
+// and 4 to 7 with these). LiteLLM's route cannot tell the two apart, so the gate adds them: only to a chat that asks for
+// no thinking and names no sampling of its own, and only for a model it was measured on (`sampling`, basaltSetup.js
+// noThinkSampling). They go in as text at the object's end: a body can be 128 MB of pictures, and is not written again.
+const SAMPLING_KEYS = ['temperature', 'top_p', 'top_k', 'min_p', 'presence_penalty', 'frequency_penalty', 'repetition_penalty'];
+function withSampling(url, buf, sampling) {
+    if (!sampling || !/^\/(v1\/)?chat\/completions\/?(\?|$)/.test(String(url || '')) || !buf.includes('enable_thinking')) return buf;
+    const j = JSON.parse(buf.toString('utf8'));   // bodyRefusal read it already
+    if (!j || !j.chat_template_kwargs || j.chat_template_kwargs.enable_thinking !== false || SAMPLING_KEYS.some((k) => j[k] != null)) return buf;
+    const end = buf.lastIndexOf('}');
+    return Buffer.concat([buf.subarray(0, end), Buffer.from(`,${JSON.stringify(sampling).slice(1)}`), buf.subarray(end + 1)]);
+}
+
 // The farm password (proxy.masterKey), checked BEFORE a seat is claimed (multi-user
 // plan 0.1). LiteLLM checks it too, but only after the gate had seated the caller,
 // so a keyless POST held a seat for the whole idle window on a passworded farm.
@@ -404,7 +418,7 @@ function createReplyMeter({ active = () => true, now = Date.now, keep = 3 } = {}
     };
 }
 
-function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
+function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, password = () => null, unavailable = () => null, stats = createGateStats(), names = () => null, sampling = () => null, meter = null, maxBuffered = MAX_BUFFERED, maxPerAddress = MAX_PER_ADDRESS, readIdleMs = READ_IDLE_MS }) {
     let buffered = 0;   // bytes of generations being read now, across the gate
     const byAddress = new Map();   // the same, per caller's address
     const handle = (req, res) => {
@@ -501,7 +515,7 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
                 const body = Buffer.concat(chunks); chunks.length = 0;
                 const no = bodyRefusal(body);
                 if (no) { free(); return own(no.status, no.code, no.message); }
-                forward(req, res, body, true, t0, ip, free);
+                forward(req, res, withSampling(req.url, body, sampling()), true, t0, ip, free);
             } catch (e) {
                 console.warn(`[gate] a request failed inside the farm: ${String((e && e.message) || e).slice(0, 200)}`);
                 try { if (res.headersSent) res.destroy(); else own(500, 'lol_internal', 'The farm could not handle this request.', {}, 'api_error'); } catch { /* gone */ }
@@ -642,4 +656,4 @@ function startSeatGate({ host, port, upstreamPort, seats, idleReleaseSec, passwo
     });
 }
 
-module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };
+module.exports = { createSeats, createGateStats, createReplyMeter, startSeatGate, isGated, refusal, normIp, nameModels, remoteMedia, bodyRefusal, withSampling, MAX_BODY, MAX_BUFFERED, MAX_PER_ADDRESS, READ_IDLE_MS };

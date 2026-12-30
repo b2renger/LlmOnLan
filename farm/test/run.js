@@ -2410,6 +2410,47 @@ test('lol up gives the seat gate it starts those names, read at each list (VIBE_
     assert.ok(/await startSeatGate\(\{[\s\S]{0,2000}?\n\s*names: \(\) => gateNames\(config\),/.test(up), 'started with gateNames: Open WebUI\'s picker shows each model by name');
 });
 
+test('seat gate: a chat without thinking on Qwen4 with Basalt gets calmer settings; no other request, model or engine does (RESULTS 2026-12-30)', async () => {
+    const { noThinkSampling } = require('../src/basaltSetup');
+    const calm = { temperature: 0.7, top_p: 0.8, presence_penalty: 1 };
+    // Where it was measured: both Qwen4 packs. Glimmer and Mistral on Basalt, and a server the farm does not run: not.
+    for (const pack of ['/m/Qwen4-35B-A3B-MXFP8.basalt', 'F:\\m\\Qwen4-35B-A3B-NVFP4.basalt']) assert.deepEqual(noThinkSampling({ basalt: { pack } }), calm, pack);
+    for (const m of require('../src/basaltSetup').LIBRARY.filter((x) => x.id !== 'qwen4-35b-a3b')) assert.equal(noThinkSampling({ basalt: { pack: `/m/${m.packs[0].file}` } }), null, m.id);
+    assert.equal(noThinkSampling({ basalt: null, model: 'Qwen4-35B-A3B' }), null);
+    const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
+    assert.ok(/await startSeatGate\(\{[\s\S]{0,2500}?\n\s*sampling: \(\) => \(engineOf\(config\) === 'external' \? basaltSetupMod\.noThinkSampling\(config\.external\) : null\),/.test(up), 'lol up gives it to the gate, read at each request');
+
+    const http = require('http');
+    let got = null;
+    const upstream = http.createServer((req, res) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => { got = { text: Buffer.concat(b).toString('utf8'), length: req.headers['content-length'] }; res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); }); });
+    await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
+    let sampling = calm;
+    const seats = seatsMod.createSeats({ capacity: () => 1, idleReleaseSec: () => 900 });
+    const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, sampling: () => sampling });
+    const send = async (text, route = '/v1/chat/completions') => {
+        got = null;
+        const r = await fetch(`http://127.0.0.1:${gate.address().port}${route}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: text });
+        assert.equal(r.status, 200);
+        assert.equal(Number(got.length), Buffer.byteLength(got.text), 'its length follows');
+        return got.text;
+    };
+    try {
+        const off = { model: 'assistant', messages: [{ role: 'user', content: 'Écris } une affiche' }], chat_template_kwargs: { enable_thinking: false } };
+        const text = `${JSON.stringify(off)}\n`;
+        const out = await send(text);
+        assert.deepEqual(JSON.parse(out), { ...off, ...calm }, 'added, the rest as it came');
+        assert.ok(out.startsWith(text.trimEnd().slice(0, -1)), 'the request is not written again');
+        assert.deepEqual(JSON.parse(await send(JSON.stringify({ ...off, temperature: null }))), { ...off, ...calm }, 'a null names nothing');
+        // As they came, byte for byte: a request that thinks, one that does not say, one with settings of its own (a zero too).
+        for (const body of [{ ...off, chat_template_kwargs: { enable_thinking: true } }, { ...off, chat_template_kwargs: undefined }, { ...off, temperature: 0 }, { ...off, top_p: 0.9 }, { ...off, presence_penalty: 0 }, { ...off, chat_template_kwargs: undefined, messages: [{ role: 'user', content: '"enable_thinking": false' }] }]) {
+            assert.equal(await send(JSON.stringify(body)), JSON.stringify(body));
+        }
+        assert.equal(await send(JSON.stringify(off), '/v1/messages'), JSON.stringify(off), 'another API: not measured');
+        sampling = null;
+        assert.equal(await send(text), text, 'another engine or model: nothing');
+    } finally { gate.close(); upstream.close(); }
+});
+
 test('seat gate: the model list names each model (VIBE_REDESIGN_PLAN A2: Open WebUI shows `name`); nothing else is rewritten', async () => {
     const names = { assistant: 'Qwen3.6 35B-A3B · NVFP4' };
     const list = '{"object":"list","data":[{"id":"assistant","object":"model"},{"id":"other","object":"model"},{"id":"named","name":"Kept","object":"model"}]}';

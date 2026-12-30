@@ -2223,6 +2223,8 @@ async function run(args) {
                 // VIBE_REDESIGN_PLAN A2 and MODEL_NAMES_PLAN: the default `assistant`'s model, read at each list (a model
                 // switch shows at once); a name the operator gave stays as given.
                 names: () => gateNames(config),
+                // Calmer settings for a chat without thinking, on a model they were measured on (seats.js withSampling).
+                sampling: () => (engineOf(config) === 'external' ? basaltSetupMod.noThinkSampling(config.external) : null),
             });
         } catch (e) {
             log.err(`Seat gate could not bind ${config.proxy.host}:${config.proxy.port} (${e.code || e.message}). Is another farm running?`);

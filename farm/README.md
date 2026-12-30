@@ -633,6 +633,13 @@ tower; in `dynamic` mode the encoder borrows cache room only while it reads an i
 For Qwen4 in non-thinking replies, `presencePenalty: 1.5` is Qwen's own setting. Without it, the bench's conversations
 looped, and LiteLLM cut the replies (RESULTS ▸ *Basalt on the RTX PRO 6000*).
 
+**A chat without thinking gets calmer settings** (2026-12-30, not released yet): the seat gate adds `temperature` 0.7,
+`top_p` 0.8 and `presence_penalty` 1 to a `/v1/chat/completions` request that carries
+`chat_template_kwargs.enable_thinking: false` and names no sampling setting of its own. Only for Qwen4 on Basalt, where
+it was measured: its French has two to three times fewer words a spell checker refuses (RESULTS ▸ *Qwen4's French*). A
+request that thinks, or that names a setting, goes on as it came. The values are the model's (`noThink` in
+`src/capacity/basalt.json`), not the config's: nothing to set, and an installed farm gets them with its update.
+
 Then the panel's **Basalt** section offers **Serve**:
 - `parallel` is the seats, Basalt's `--max-running` (64 at most);
 - `contextLength` is each person's window, up to Qwen4's 1,048,576. The seats do not split it: they share one pool

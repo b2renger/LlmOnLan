@@ -248,6 +248,11 @@
     - **Measured 2026-12-16** (RESULTS ▸ *Basalt on the RTX PRO 6000*): Qwen4 MXFP8, one person 435 tok/s, 48 people
       at 64k on 8k conversations, the agent 43/45. It needs `presencePenalty: 1.5` (Qwen's non-thinking setting):
       without it, the bench's conversations looped and LiteLLM cut them.
+    - **Calmer settings without thinking** (2026-12-30, not released yet): the seat gate (`seats.js` `withSampling`) adds
+      temperature 0.7, top_p 0.8 and a presence penalty of 1 to a chat request that says `enable_thinking: false` and names
+      no sampling. Only for Qwen4 on Basalt, the one place it was measured on enough texts (RESULTS ▸ *Qwen4's French*;
+      `capacity/basalt.json` `noThink`, `basaltSetup.js` `noThinkSampling`). Not for Qwen4 on Ollama (24 texts: too few to
+      say), nor Gemma (never measured), nor a request that thinks, which keeps the model's own temperature and the 1.5.
   - A name the operator GAVE the served model (per-model Rename, `modelAlias`, `llamacpp.alias`, `vllm.alias`,
     `external.alias`) survives an engine switch and a fallback (`carryNameAcross(config, from, to)` over the four
     engines, `engineFallback`), so bound chats keep working. An
