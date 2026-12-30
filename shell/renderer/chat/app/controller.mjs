@@ -66,8 +66,9 @@ export function createController(app) {
   let cur = { thread: null, path: [] };
   /** @type {{generation: any, msgId: string, threadId: string, dead: boolean, saveNow?: () => number}|null} */
   let active = null;
-  /** Resolves when the running generate() has finished (its finally has run). */
-  /** @type {{promise: Promise<void>, done: () => void}|null} */
+  /** Resolves when the running generate() has finished (its finally has run). `stopped`: Stop was pressed before there
+   *  was a generation to abort. */
+  /** @type {{promise: Promise<void>, done: () => void, stopped?: boolean}|null} */
   let inflight = null;
 
   const repo = () => app.repo;
@@ -624,8 +625,15 @@ export function createController(app) {
           })();
         };
 
+        // "Tell it": what the person said meanwhile, on the reply and under it (kept with it at the next checkpoint).
+        const showTold = (/** @type {any} */ state) => {
+          if (!agentMod || !state || !state.told || (!state.told.length && !target.told)) return;
+          target.told = state.told.length ? state.told.map((/** @type {any} */ x) => ({ ...x })) : undefined;
+          if (app.view && typeof app.view.told === 'function') app.view.told(target.id, target.told, true);
+        };
         const onTail = (/** @type {any} */ state) => {
           lastState = state;
+          showTold(state);
           const len = (state && state.content && state.content.length) || 0;
           if (len > seen) { deltas += 1; seen = len; }
           if (agentMod) {
@@ -647,7 +655,13 @@ export function createController(app) {
           target.reasoning = joinReasoning(baseReasoning, (lastState && lastState.reasoning) || '') || null;
           repo().checkpoint(target);
         };
-        if (agentMod && modelsMod) {
+        // Stop is on screen from the moment the slot is taken: a press while the chat was read and the documents searched,
+        // or the chat deleted meanwhile, ends the reply here, and nothing is asked (it was lost, and the reply written
+        // whole: 2026-12-30).
+        const calledOff = () => !!(inflight && inflight.stopped) || isDead(threadId);
+        if (calledOff()) {
+          generation = { abort: () => {}, done: Promise.resolve({ status: 'aborted', abortedBy: 'user' }) };
+        } else if (agentMod && modelsMod) {
           const asked = path.length ? path[path.length - 1] : null;
           const askedText = String((asked && asked.role === 'user' && asked.content) || '');
           // "Plan first": a person's switch beside the message box, for this chat; the plan's "Go ahead" is carried out.
@@ -655,9 +669,11 @@ export function createController(app) {
           // DROP_TO_MESSAGE_PLAN: the pictures sent with the message go to the agent as dsh's own picture blocks.
           const images = app.pictures && asked && asked.role === 'user' ? await app.pictures.forAgent(asked.parts, model || '') : [];
           if (agentMod.useComputer(projectId) && app.gov) app.gov.lend(holder);   // its agent waits for the graphs it runs
+          // "Tell it": a sentence the agent never read (it was stopped, or failed) goes before this message, once.
+          const missed = agentMod.unread([...path, ...(how.into ? [target] : [])]);
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
-            text: askedText || (images.length ? app.pictures.onlyText() : ''),
+            text: missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')),
             images,
             recap: agentMod.buildRecap(path.slice(0, -1)),
             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know
@@ -670,6 +686,16 @@ export function createController(app) {
             plan: planned,
             // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
             vision: agentMod.seesPictures(app.farm, model || ''),
+            told: how.into && Array.isArray(target.told) ? target.told : [],
+            onAccepted: () => {
+              for (const m of missed.messages) {
+                for (const x of m.told) x.heard = true;
+                if (m !== target) void repo().putMessage(m);
+                if (app.view && onScreen(threadId)) { if (m === target) app.view.told(m.id, m.told, true); else app.view.upsert(m); }
+              }
+              // Stop is there since the message left; Tell it, from now on.
+              if (app.composer) app.composer.setBusy(true);
+            },
             onTail, onCheckpoint,
           });
           // VIBE_REDESIGN_PLAN B: the page check's moment, from main's start to its end.
@@ -697,6 +723,7 @@ export function createController(app) {
         }
         // saveNow: the app quits (archive A5), so the text so far goes to the store now, not at the next checkpoint.
         active = { generation, msgId: target.id, threadId, dead: false, saveNow: () => { onCheckpoint(lastState); return String(target.content || '').length; } };
+        if (calledOff()) generation.abort('user');   // pressed while the agent's pictures were read
 
         const result = await generation.done;
         maybeFirstChunk(true);
@@ -892,7 +919,18 @@ export function createController(app) {
         try { handler.cancel(app); } catch (err) { console.warn(`[lolchat] cancel handler "${handler.id}" threw`, err); }
         return true;
       }
+      if (inflight) { inflight.stopped = true; return true; }   // the request is still being prepared: generate() reads it
       return false;
+    },
+
+    /** Can the person say something to the reply on screen while it is written? LOL Vibe's coding agent only ("Tell it"). */
+    canTell() {
+      return !!(active && !active.dead && active.threadId === app.state.threadId && typeof active.generation.canTell === 'function' && active.generation.canTell());
+    },
+
+    /** "Tell it": to the agent at work. Answers main's {ok}; refused, the words stay the caller's. @param {string} text */
+    async tell(text) {
+      return active && api.canTell() ? active.generation.tell(text) : { ok: false };
     },
 
     isStreaming() {

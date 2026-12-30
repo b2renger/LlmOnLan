@@ -43,6 +43,8 @@ const MESSAGE_FIELDS = [
   'vars', 'stats', 'status', 'error', 'pinned', 'structuredState',
   // Generate's replies (app/comfyq.mjs): a local reply drawn as markdown (review 2026-12-24 L9: lost on import).
   'markdown',
+  // What the person wrote while the coding agent worked ("Tell it").
+  'told',
 ];
 const ATTACHMENT_FIELDS = [
   'id', 'threadId', 'name', 'mime', 'size', 'sha256', 'width', 'height', 'thumbDataUrl', 'text',
@@ -170,6 +172,7 @@ export function threadToMarkdown(thread, path) {
       .map((p) => String(p.type));
     if (named.length) out.push(`*Attached: ${named.join(', ')}*`, '');
 
+    for (const said of Array.isArray(msg.told) ? msg.told : []) out.push(`> You, while it worked: ${str(said && said.text).replace(/\n/g, '\n> ')}`, '');
     const text = messageText(msg);
     if (text) out.push(text, '');
     const note = msg.error && str(msg.error.message);
@@ -302,6 +305,8 @@ export function parseImport(text, opts = {}) {
     out.updatedAt = Number(out.updatedAt) || out.createdAt;
     out.pinned = !!out.pinned;
     if (out.markdown !== true) delete out.markdown;
+    const told = (Array.isArray(out.told) ? out.told : []).filter((/** @type {any} */ x) => isObj(x) && str(x.text));
+    if (told.length) out.told = told.map((/** @type {any} */ x) => ({ id: str(x.id), text: str(x.text), heard: x.heard === true })); else delete out.told;
     if (str(out.parentId)) {
       const parent = messageIds.get(out.parentId);
       if (!parent) errors.push(`message #${i + 1} points at a parent the file does not contain`);

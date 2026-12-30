@@ -159,7 +159,8 @@ export default [
                 const row = list[list.length - 1];
                 if (!row || row.getAttribute('data-id') === old) return null;
                 const stats = row.querySelector('.chat-stats');
-                return stats && stats.textContent.trim() ? row.getAttribute('data-id') : null;
+                const at = row.querySelector('.chat-branch-at');   // drawn a frame after the stats: a slow Mac read '' (2026-12-30)
+                return stats && stats.textContent.trim() && at && at.textContent.trim() ? row.getAttribute('data-id') : null;
             }, { args: [first.id], timeout: 30000 });
 
             const second = await lastAssistant(h);

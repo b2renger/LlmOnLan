@@ -82,11 +82,10 @@ file stays the whole list.
 **The release after v0.2.33** (the owner, 2026-12-30 19:21 and 19:37), in this order:
    1. **The LOL Motion tab** (above), with the tabs' new names and order: *LOL Chat · LOL Motion · LOL Vibe · LOL Computer*. **Released in v0.2.34.**
    2. **A Docs tab inside the app, which can leave the window**, one tutorial a feature with pictures of the real app, each one validated by the owner: [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). **Released in v0.2.34**, 47 tutorials; the owner validates them by number (HUMAN_TESTS T18).
-   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). A window of ours asks for the file and sends it to the machine that
-      has the card; sounds and videos play in the answer. The sentence for privacy.md is approved ([DECISIONS](../sessions/DECISIONS.md), 2026-12-30 19:37). **M**.
-   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1), its sentence approved. **S**.
+   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). **Built 2026-12-30, for v0.2.35.** Left: one real job of each kind, when the owner says so; its question (a result carried from one machine to another).
+   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1). **Built 2026-12-30, for v0.2.35.** And **a word to LOL Vibe's agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](SPEAK_WHILE_IT_WORKS_PLAN.md)): **built 2026-12-30, for v0.2.35.**
    5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **M**.
-   6. **The faults filed on 2026-12-30** (section 4 says how each is reproduced): the page check and WebTransport, the Computer's dead sandbox. **S** each.
+   6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
 **The farm release after v0.0.72:** [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) (it looks at the computer and chooses the model), **Strata as an engine beside Ollama** (the owner, 19:37; its plan first), Qwen4's cooler settings.
 
@@ -525,9 +524,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **`privacy.md` still says *Not checked yet*** for Basalt's outward connections, looked at once on 2026-12-16
   (review 2026-12-21 L7). Proposed: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched
   over time.* The file is the owner's to reword.
-- **Two faults of the released client, found by the safety review of 2026-12-30** ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md), reproduced by `docs/spike/runs/run-limits/window.cjs leaks`), to fix in the release after v0.2.33: (1) the page check lets a page reach outside by WebTransport: a content policy is the likely cure, not tried; it must keep the offline note and make no false error; with its test, **S**;
-  (2) a page's `<link rel="dns-prefetch">` has a name looked up, in the page check and in the Computer's sandbox: no cure found yet, low.
-- **The Computer's sandbox can stay dead** (found 2026-12-30 in the test client, the same on `main` and on the branch; likely in the released client, not tried there): a sketch that tries to leave for a website is refused, as it must be; if a later sketch then loops for ever, no box can draw again, even after the page is loaded again. Restarting the app should cure it (not tried). Reproduced each time by `node test/chat-harness/run.js --only c3-sandbox-navigate,k12-sandbox-paused-after-three-stalls-says-so-and-run-all-brings-it-back` (from `shell/`). The cause isn't found; rare for a person. To fix after v0.2.33, with that pair as its test, **S**.
+- **A fault of the released client, found by the safety review of 2026-12-30** ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md), reproduced by `docs/spike/runs/run-limits/window.cjs leaks`): a page's `<link rel="dns-prefetch">`
+  has a name looked up, in the page check and in the Computer's sandbox: no cure found yet, low. (Its other fault, WebTransport, is closed on 2026-12-30: v0.2.35.)
 - **[VIBE_RUN_PLAN](VIBE_RUN_PLAN.md): LOL Vibe's agent runs what it writes** (2026-12-20, default taken 2026-12-21: the plan waits; the owner, 2026-12-19
   20:48: *"maybe we should add this possibility"*). Measured in the coding lab: the same model through LOL Vibe's
   agent (which runs nothing) and through Claude Code (which may run `node`): Muse Glimmer 1.5 15/18 against 18/18 on
@@ -536,9 +534,6 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   off by default. **Step 2: yes, the owner, 2026-12-30 19:21**, after v0.2.33; the other question is whether the docs
   should say how to point a coding tool at a farm, which a farm as released already serves (measured through
   spark-59f9's gate, 2026-12-20). **S** then **M**. LOL Vibe.
-- **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at
-  once, its process goes on until Chromium ends it). Pre-existing; a laptop's fan for 12 s per loop. Whether to end
-  it sooner (main knows the frame's process) is a question, not a plan yet. The Computer's sandbox.
 - **[DSH_02_PLAN](DSH_02_PLAN.md): the coding agent from dsh 0.1.7-rc.2 to 0.2.2-rc.5** (2026-12-05). The SDK, the
   provider and the file tools are compatible; the fence's hooks plugin must be installed by its own name; 20 new
   plugins are on by default, among them **`working_directory`, whose `cd` would move the fence's root out of the

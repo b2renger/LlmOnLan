@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, said by the owner in the ComfyQ session's chat, relayed by that session (23:14 to 23:24); recorded the same hour.**
+  - **The graphics card's order:** LlmOnLan's work is priority number one, ComfyQ's number two.
+  - **The farm stays open:** no to closing it on Saturday 2 January for ComfyQ's tests; the owner wants to see first how this work advances. So no session counts on a free card that day.
 - **2026-12-30, the chat (22:33), by day; recorded at 22:34.** To the list of the next ten features, the release dates and two questions: *"Yes to all but don't wait continue to build all 10 features until the end and test document commit and push. You can spawn a few more agents if you need to."* So:
   - (1) **All ten are built now, one after the other or side by side, without waiting for an answer:** ComfyQ from the chat, the chat's suggestions, a word to the agent while it works, its own programs, LOL Motion's look at its film, *Open in EffectCraft / AniCraft*, the
     farm's first setup, Strata beside Ollama, ComfyQ and Blender as makers of a film's shots, and LOL Computer that finds and follows. Each one tested, documented, committed and backed up.

@@ -68,6 +68,13 @@ const scenes = {
         await o.ev(() => { const v = [...document.querySelectorAll('.chat-assistant video')].pop(); v.scrollIntoView({ block: 'center' }); }); await c.sleep(700);
         await c.shoot([[1, await c.oat('#input-menu-button')], [4, await c.oat('.chat-assistant video')]], { all: true });
     },
+    async suggest(c) {
+        const o = await fresh(c); await send(c, o, c.words[0]); await answered(o);
+        const said = await o.ev(() => { const a = [...document.querySelectorAll('.chat-assistant')].pop(); const p = [...a.querySelectorAll('p, li')].find((e) => /LOL (Motion|Vibe|Computer)/.test(e.textContent)); if (p) p.scrollIntoView({ block: 'center' }); return p && p.textContent; });
+        if (!said) throw new Error('the answer offers no tab'); console.log('      it says: ' + said);
+        await o.ev(() => { const p = [...[...document.querySelectorAll('.chat-assistant')].pop().querySelectorAll('p, li')].find((e) => /LOL (Motion|Vibe|Computer)/.test(e.textContent)); p.id = 'lol-shot-offer'; }); await c.sleep(300);
+        await c.shoot([[1, await c.oat('#chat-input')], [2, await c.oat('#lol-shot-offer')]], { all: true });
+    },
     async apps(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.w.click('#pref-apps label', 'PhotoCraft'); await c.shoot([[1, await c.at('#pref-apps label', 'PhotoCraft')], [1, await c.at('#pref-apps button', 'Test connection')]]); await c.w.click('#pref-apps label', 'PhotoCraft'); await shut(c); },
     async blender(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.shoot([[1, await c.at('summary', 'Set up Blender')], [2, await c.at('label', 'Blender')], [2, await c.at('#pref-blender-test')]]); await shut(c); },
     async twinmotion(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.at('#pref-unreal-test'); await c.shoot([[2, await c.at('label', 'Twinmotion')], [2, await c.at('#pref-twinmotion-test')], [2, await c.at('label', 'Unreal Editor')], [2, await c.at('#pref-unreal-test')]]); await shut(c); },
@@ -111,6 +118,14 @@ const scenes = {
         await c.shoot([[1, await tab(c, 'changes')], [2, await tab(c, 'history')], [3, await c.at('.chat-proj-go-back')], [4, await tab(c, 'code')]], { all: true });
     },
     async plan(c) { await project(c, 'Exposition'); await c.shoot([[1, await c.at('.chat-plan-first')], [2, await c.at('.chat-proj-keep')]], { min: [600, 330] }); },
+    // Said while the agent works, so the picture is taken then. The page must have followed it: that is the check.
+    async 'tell-it'(c) {
+        await newProject(c, 'Planètes'); await say(c, 'Fais index.html : les huit planètes dans un tableau, avec leur taille et leur distance au Soleil.'); await c.w.until(() => { const b = document.querySelector('#chat-tell'); return b && b.getBoundingClientRect().width > 0 && 1; }, 60000); await c.sleep(1500);
+        await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.w.click('#chat-tell'); await c.w.until(() => document.querySelector('.chat-told-one') && 1, 5000); await c.sleep(300);
+        await c.shoot([[2, await c.at('#chat-input')], [3, await c.at('#chat-tell')], [4, await c.at('.chat-told-one')]], { all: true, dress: [['spark-59f9 Farm', 'The school farm']] }); await replied(c);
+        const page = await c.w.ev(async () => (await fetch(`${window.LolChat.debug.project.state().serveUrl}index.html`)).text()); if (/<table/i.test(page) || !/Neptune/.test(page)) throw new Error('the page did not follow the sentence');
+        const mark = await c.w.ev(() => [...document.querySelectorAll('.chat-told-mark')].map((x) => x.textContent).join()); if (mark !== 'read') throw new Error('its mark: ' + mark);
+    },
     async pictures(c) {
         await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);
         await c.shoot([[1, await c.at('.chat-chip[data-type="image"]')], [3, await c.at('#chat-input')]], { min: [600, 330] }); await clear(c); await c.w.ev(() => { for (const b of document.querySelectorAll('.chat-chip[data-type="image"] button')) b.click(); });

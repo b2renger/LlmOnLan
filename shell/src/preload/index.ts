@@ -51,7 +51,8 @@ expose('lol', {
     onDocsWindow: (cb: (ev: unknown) => void) => ipcRenderer.on('docs-window', (_e, ev) => cb(ev)),
 
     // D-C7: the window that asks comes forward (LOL Vibe's notification click, through chat/projects/bridge.mjs windowDoor).
-    appWindow: { forward: () => ipcRenderer.invoke('window-forward') },
+    // endGuest: this page's own sandbox frame of that name stopped answering, so main ends its process (host.mjs).
+    appWindow: { forward: () => ipcRenderer.invoke('window-forward'), endGuest: (name: string) => ipcRenderer.sendSync('window-end-guest', name) },
 
     // Shell settings.
     getSettings: () => ipcRenderer.invoke('get-settings'),
@@ -204,6 +205,7 @@ expose('lol', {
     // or a URL; the farm and the password stay in main. A turn's records arrive on onEvent.
     studio: {
         prompt: (o: unknown) => ipcRenderer.invoke('lol:studio:prompt', o),
+        tell: (o: unknown) => ipcRenderer.invoke('lol:studio:tell', o),
         stop: () => ipcRenderer.invoke('lol:studio:stop'),
         status: () => ipcRenderer.invoke('lol:studio:status'),
         serve: (projectId: string) => ipcRenderer.invoke('lol:studio:serve', projectId),

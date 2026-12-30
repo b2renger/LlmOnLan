@@ -82,11 +82,24 @@ export default async (/** @type {any} */ test) => {
     } finally { await d.close(); }
   });
 
+  test('apps door: a computer with no creative app: the tabs are named, with what they do not make, and no tool goes along; off, nothing is named', async () => {
+    const d = await door({ installed: new Set(['gone']), on: new Set() });
+    try {
+      const words = (await d.ask('initialize')).result.instructions;
+      for (const t of D.TABS) assert.ok(words.includes(`- ${t.name}: ${t.what}.`), t.name);
+      assert.match(words, /LOL Vibe: [^\n]*Not a leaflet/); assert.ok(!/find_tools|Creative apps of|Stand In|Off App/.test(words), words);
+      assert.deepEqual((await d.ask('tools/list')).result.tools, [], 'five tools that lead nowhere are not sent with each message');
+      assert.equal(d.apps.select(), true, 'new chats have it on every computer');
+      d.st.suggest = false;
+      assert.ok(!/LOL (Motion|Vibe|Computer)/.test((await d.ask('initialize')).result.instructions)); assert.equal(d.apps.select(), false);
+    } finally { await d.close(); }
+  });
+
   test('apps door: with "let the chat suggest" off, no app that is off is named in any answer', async () => {
     const d = await door({ suggest: false });
     try {
       const said = [(await d.ask('initialize')).result.instructions, (await d.call('list_apps')).text, (await d.call('find_tools', { app: 'nothing' })).text, (await d.call('find_tools', { app: 'standin' })).text];
-      for (const s of said) assert.ok(!/off app|\boff\b/i.test(s), s);
+      for (const s of said) assert.ok(!/off app|\boff\b|LOL (Motion|Vibe|Computer)/i.test(s), s);
       assert.match(said[2], /No app "nothing" here\. The apps: standin, other\./);
       assert.match((await d.call('find_tools', { app: 'off' })).text, /^No app "off" here\. The apps: standin, other\.$/);
       assert.equal(d.apps.select(), false, 'not selected in new chats');

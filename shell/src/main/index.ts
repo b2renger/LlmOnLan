@@ -39,7 +39,7 @@ import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
-import { installPageWindow, frameAllowed } from './pageWindow';
+import { installPageWindow, frameAllowed, endGuest } from './pageWindow';
 import { installDocsWindow } from './docsWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
@@ -816,6 +816,9 @@ function registerIpc(): void {
         if (ok && process.platform === 'darwin') app.focus({ steal: true });
         return ok;
     });
+    // A sandbox guest that stopped answering: its process ends with it (pageWindow.ts endGuest). The page waits for the answer:
+    // the frame must still be in the page when its process is looked up.
+    ipcMain.on('window-end-guest', (e, name) => { e.returnValue = endGuest(e.sender.mainFrame, String(name || ''), runnerUrl()) > 0; });
 
     ipcMain.handle('set-theme', (_e, theme: ShellSettings['theme']) => {
         const s = updateSettings({ theme });
@@ -950,6 +953,11 @@ function registerIpc(): void {
         const owner = BrowserWindow.fromWebContents(e.sender);
         const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
         return captureSelf(e.sender, rect, { width, height });
+    });
+    // "Tell it": a sentence for the turn that runs, said while the agent works (SPEAK_WHILE_IT_WORKS_PLAN).
+    ipcMain.handle('lol:studio:tell', (_e, o: unknown) => {
+        if (!isObj(o) || !isStr(o.turnId) || !isStr(o.id) || !isStr(o.text) || o.text.length > 100000) return badStudio;
+        return studio().tell({ turnId: o.turnId, id: o.id, text: o.text });
     });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
     // SKILL_SWITCH_PLAN: the skills, a switch by name (never a path: studio.ts moveSkill checks it), the folder opened.

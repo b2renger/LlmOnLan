@@ -184,7 +184,7 @@
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
   studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
   asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
-  or web address (**two roads are still open**, found 2026-12-30, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): WebTransport, and a name looked up by `<link rel="dns-prefetch">`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
+  or web address (**one road is still open**, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): a name looked up by `<link rel="dns-prefetch">`; WebTransport, a worker's too, is closed since 2026-12-30 by a policy the check adds to every answer, `connect-src 'self' data: blob:`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
   no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
   most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
@@ -265,6 +265,19 @@
   in the accent); an older plan shows neither (`css/thread.css`, `:has()`; G14, the owner 2026-11-23). Tests: studio unit (the fence, the marker's life,
   the real dsh refusing in its sandbox, and the tools the real dsh offers: a new one fails the test),
   `k24-plan-first-changes-nothing-until-go-ahead`.
+  **Tell it** (2026-12-30, [SPEAK_WHILE_IT_WORKS_PLAN](../plans/SPEAK_WHILE_IT_WORKS_PLAN.md)): while the agent writes the reply on
+  screen, `#chat-tell` stands beside Stop (`controller.canTell()`: the coding agent only, once main has taken the message, in its
+  own chat), and the message box's words go to the agent instead of a new message, by the button, by Enter, or by *Send to the
+  agent* of an annotation; pictures in the tray stay there. Main (`studio.ts` `tell`) writes each sentence as one file in
+  `DATA_DIR/lol-studio/dsh/lol-told/`, named with its session; a dsh plugin of ours (`TELL_JS`, written as `lol-tell.mjs` at every
+  start and inserted by the profile patch) takes them at the agent's next step, and dsh's `user/message` event with our source
+  (`lol-tell`) is what says *read*. Not hooks: measured, they cost 0.4 s a tool and dsh's sandbox does not let one delete the file.
+  Unread when the agent ends: main sends it as a message and the reply goes on (`sayTheRest`). Unread when the turn is stopped or
+  fails: it stays on the reply (`told`, a message field: `[{id, text, heard}]`), and goes before the next message, once
+  (`projects/agent.mjs` `unread`). Said when the agent has just finished (`E_IDLE`): the words stay in the box and leave as a message
+  when the reply is saved. The recap gives the read ones in their place; an export has them. Tests: studio unit (the mock, which
+  loads our real plugin, and the real dsh), agent and transfer units, `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed`;
+  on the real model, `docs/spike/runs/tell_bench.js`.
   **Keep going until done** (2026-09-29, [IDE_PLAN §6](../../docs/plans/IDE_PLAN.md)): a person's per-project switch (off by
   default, forgotten at restart) that turns on dsh's own goal loop — the model sets a goal, dsh starts round after round
   until the model marks it complete — as ONE reply (`◎ Round n of 10`), ≤ 10 rounds (`GOAL_ROUNDS`), maxTokens 16384,
@@ -475,11 +488,13 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
   it only inside the collapsed *Explored* group), and a point light added.
   **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, released in v0.2.33; `src/main/appsDoor.ts`): the
-  switch *Let the chat suggest this computer's apps* (on by default) and a row for each app the client starts itself
+  switch *Let the chat suggest what this computer can do* (on by default) and a row for each app the client starts itself
   (the thirteen of the ArtCraft suite: its switch, off by default, *Test connection*; those not installed are folded below, each
   with its page). No restart.
   - Open WebUI sees one tool, *Apps on this computer*, with five small ones: `list_apps`, `find_tools`, `describe_tools`,
-    `run_tool`, `ask_for_file`. The list of the apps is in its instructions, so a chat can offer one; an app that has its
+    `run_tool`, `ask_for_file`. The list of the apps is in its instructions, so a chat can offer one, and since
+    2026-12-30 (LEARN_AND_SUGGEST_PLAN step 1) so are LlmOnLan's own tabs (`TABS`: LOL Motion, LOL Vibe, LOL Computer, each with what it does
+    not make): on a computer with no creative app the list goes alone, without the five tools; an app that has its
     own tool (Blender, Twinmotion, Unreal, ComfyQ, the Computer) is listed too, and a call to it is answered with where to
     switch it on. A new app is one row of the `APPS` table; its `tips` are a recipe given with its tools, where the app's own words
     lead a model astray (CADCraft, DesignCraft, FilmCraft, AniCraft).

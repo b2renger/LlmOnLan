@@ -16,6 +16,7 @@ import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { removeTree } from './removeTree';
 import { killTree } from './util';
 import { BIN_EXT, TEXT_EXT, projectDir, resolveIn, validateId } from './projectsPath';
@@ -28,7 +29,7 @@ import { PAGE_GRAPHS_PATH } from './pageGraphs';
 /** The pinned upstream (the runtime download fetches exactly this; see docs/plans/IDE_PLAN.md §3.5). */
 export const DSH_VERSION = '0.1.7-rc.2';
 
-export type StudioErrCode = 'E_ARGS' | 'E_FARM' | 'E_RUNTIME' | 'E_PROJECT' | 'E_BUSY' | 'E_START' | 'E_STOPPED' | 'E_SKILL';
+export type StudioErrCode = 'E_ARGS' | 'E_FARM' | 'E_RUNTIME' | 'E_PROJECT' | 'E_BUSY' | 'E_START' | 'E_STOPPED' | 'E_SKILL' | 'E_IDLE';
 export type StudioErr = { ok: false; code: StudioErrCode; message: string };
 const err = (code: StudioErrCode, message: string): StudioErr => ({ ok: false, code, message });
 
@@ -42,7 +43,9 @@ export type StudioRecord =
     | { kind: 'end'; reason: string; error?: string }
     // "Keep going until done" (dsh's goal loop): the goal as the model set it, and each round dsh starts on its own.
     | { kind: 'goal'; phase: string; rounds: number; max: number | null; objective: string; blocked: string }
-    | { kind: 'round'; n: number };
+    | { kind: 'round'; n: number }
+    // "Tell it": the sentence (by its id) is in the request the model gets now.
+    | { kind: 'heard'; id: string };
 
 /** "Keep going until done": at most this many rounds, whatever the model asks for (a round is a whole agent turn).
  *  ponytail: a constant; a per-project setting if people need longer loops. */
@@ -65,6 +68,13 @@ export const PLAN_PROMPT = 'Plan first: in this turn you cannot change any file 
     + 'changes.\n\n';
 /** The file that tells the fence (FENCE_JS) a planning turn is running: beside the fence, in DATA_DIR/lol-studio/dsh. */
 export const PLAN_MARKER = 'lol-planning';
+
+/** "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): what a person writes while the agent works waits in this folder beside the fence,
+ *  one file a sentence, until the agent's next step takes it (TELL_JS). */
+export const TOLD_DIR = 'lol-told';
+/** What the agent is given: the sentence, and what it is worth. */
+export const toldText = (text: string): string => '(The person wrote this while you were working. It belongs to the same request: where it changes '
+    + `what was asked, follow it, and correct what you have already written.)\n\n${text}`;
 
 /** Days a coding-agent session log is kept (plans ▸ Next 10, owner 2026-11-13). */
 export const SESSION_KEEP_DAYS = 30;
@@ -265,7 +275,7 @@ const TEXT_CAP = 20000;   // per diff side: the Changes view shows an edit, not 
 const clip = (s: unknown, n: number): string => (typeof s === 'string' ? (s.length > n ? s.slice(0, n) + '…' : s) : '');
 
 /** The profile patch (YAML; every string written as a JSON string, which YAML reads as-is). */
-export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; hooksConfig?: string; goals?: boolean; computer?: { url: string }; vision?: boolean }): string {
+export function buildPatch(o: { baseUrl: string; model: string; contextWindow: number; skillsDir: string; hooksConfig?: string; tellPlugin?: string; goals?: boolean; computer?: { url: string }; vision?: boolean }): string {
     const q = (s: string) => JSON.stringify(s);
     const inserts: string[] = [];
     // The project fence (FENCE_JS): Claude Code-style command hooks, before every file tool.
@@ -278,6 +288,8 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
             '        defaultTimeoutMs: 10000',
         );
     }
+    // "Tell it": a plugin of ours (TELL_JS), which gives the agent what the person wrote since its last step.
+    if (o.tellPlugin) inserts.push('    - id: lol-tell', `      name: ${q(pathToFileURL(o.tellPlugin).href)}`);
     // "Use the Computer" (a person's switch): the Computer's MCP server as the agent's hands — build and run graphs.
     // Its bearer is read from the runtime's env (LOL_MCP_TOKEN, runtimeEnv), never written into this file (it lives in
     // the data folder). Devices stay a dry run: no MCP tool arms the outputs (mcp.ts).
@@ -423,8 +435,10 @@ export function projectEvent(ev: any, dir: string): StudioRecord | null {
             };
         }
         case 'user/message': {
-            // Only the rounds dsh starts itself (source.kind "goal"); a person's own message is already on the page.
+            // Only the rounds dsh starts itself (source.kind "goal"), and a sentence said while it works, now read (TELL_JS);
+            // a person's own message is already on the page.
             const s = d.source || (d.message && d.message.source) || null;
+            if (s && s.kind === 'lol-tell') return { kind: 'heard', id: String(s.id || '') };
             return s && s.kind === 'goal' && Number.isFinite(s.round) ? { kind: 'round', n: s.round } : null;
         }
         default:
@@ -517,6 +531,8 @@ interface Turn {
     goal: string | null; rounds: number; waiting: NodeJS.Timeout | null;
     /** How many times this turn went on after a reply cut at its token limit. */
     cuts: number;
+    /** "Tell it": what the person wrote while it worked. `heard`: the model has it (the file alone does not say so). */
+    told: { id: string; text: string; heard: boolean }[];
 }
 /** After an idle with the goal still active, dsh starts the next round at once; this long without one means it
  *  disarmed the goal (a max-tokens end, an error) and the reply is over. */
@@ -575,6 +591,9 @@ export function createStudio(deps: StudioDeps) {
     };
 
     const homeOf = () => path.join(deps.dataDir(), 'lol-studio', 'dsh');
+    const toldDir = () => path.join(homeOf(), TOLD_DIR);
+    /** No sentence waits for the agent any more: it is given another way, or its turn is over. */
+    const emptyTold = (): void => { try { removeTree(toldDir()); } catch { /* the plugin gives only its own session's */ } };
     let pruned = false;   // the old session logs, once per start (pruneSessions)
 
     /** Agent pages (IDE_PLAN §5 option A): what the Preview's server adds to a project — the loop library, and where
@@ -604,6 +623,7 @@ export function createStudio(deps: StudioDeps) {
         if (t.waiting) clearTimeout(t.waiting);
         // "Plan first": the planning turn is over, so the fence lets writes through again (the next prompt clears it too).
         try { fs.rmSync(path.join(homeOf(), PLAN_MARKER), { force: true }); } catch { /* the next prompt clears it */ }
+        if (t.told.length) emptyTold();
         const how = reason === 'completed' ? '' : ` (${reason})`;
         const first = t.prompt.split('\n').map((l) => l.trim()).find(Boolean) || 'a reply';
         void commitAll(t.dir, `Agent${how}: ${first}`, AGENT)
@@ -697,6 +717,7 @@ export function createStudio(deps: StudioDeps) {
             if (rec.kind === 'end') { turn.end = rec.reason; turn.error = rec.error || null; }
             if (rec.kind === 'goal') turn.goal = rec.phase;
             if (rec.kind === 'round') turn.rounds = rec.n;
+            if (rec.kind === 'heard') for (const m of turn.told) if (m.id === rec.id) m.heard = true;
             deps.emit({ turnId: turn.id, rec });
             // Our cap, whatever max_goal_rounds the model chose: a round past it is not run.
             if (rec.kind === 'round' && rec.n > GOAL_ROUNDS) { finish('round-limit'); void stopRuntime(); }
@@ -709,7 +730,7 @@ export function createStudio(deps: StudioDeps) {
                 if (turn.goal === 'active' && (turn.end || 'completed') === 'completed') {
                     turn.running = false;
                     const t = turn;
-                    t.waiting = setTimeout(() => { if (turn === t) finish('stalled'); }, deps.roundWaitMs ?? ROUND_WAIT_MS);
+                    t.waiting = setTimeout(() => { if (turn === t && !sayTheRest(t)) finish('stalled'); }, deps.roundWaitMs ?? ROUND_WAIT_MS);
                     return;
                 }
                 // Cut in the middle: say so, and the turn goes on. Not in a loop: dsh has dropped its goal, and the page
@@ -721,9 +742,26 @@ export function createStudio(deps: StudioDeps) {
                         .then((res) => { if (res.error && turn === t) finish('max-tokens'); }, () => { if (turn === t) finish('max-tokens'); });
                     return;
                 }
+                if ((turn.end || 'completed') === 'completed' && sayTheRest(turn)) return;
                 finish(turn.goal === 'blocked' ? 'blocked' : (turn.end || 'completed'), turn.error || undefined);
             }
         }
+    }
+
+    /** "Tell it": the agent ended without reading a sentence (it came after its last step). It gets it as a message, and
+     *  the turn goes on instead of ending. False when it has read everything. */
+    function sayTheRest(t: Turn): boolean {
+        const rest = t.told.filter((m) => !m.heard);
+        if (!rt || !rest.length) return false;
+        emptyTold();   // given here: never by the plugin too
+        t.running = false; t.end = null;
+        void call(rt, 'session/prompt', { sessionId: t.sessionId, contentBlocks: rest.map((m) => ({ type: 'text', text: toldText(m.text) })) }, 30000)
+            .then((res) => {
+                if (turn !== t) return;
+                if (res.error) { finish('completed'); return; }
+                for (const m of rest) { m.heard = true; deps.emit({ turnId: t.id, rec: { kind: 'heard', id: m.id } }); }
+            });
+        return true;
     }
 
     function call(r: Rt, method: string, params: unknown, ms: number): Promise<any> {
@@ -764,10 +802,12 @@ export function createStudio(deps: StudioDeps) {
             const fence = path.join(home, 'lol-fence.mjs');
             const hooks = path.join(home, 'lol-hooks.json');
             const check = path.join(home, 'lol-check.mjs');
+            const tellPlugin = path.join(home, 'lol-tell.mjs');
+            fs.writeFileSync(tellPlugin, TELL_JS);
             fs.writeFileSync(fence, FENCE_JS);
             fs.writeFileSync(check, CHECK_JS);
             fs.writeFileSync(hooks, fenceHooks(o.runtime.node, fence, process.platform, check, !!o.computer));
-            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), hooksConfig: hooks, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision });
+            const patch = buildPatch({ baseUrl: o.farm.endpoint, model: o.model, contextWindow: agentWindow(o.farm.ctxPerSlot), skillsDir: skillsOf(), hooksConfig: hooks, tellPlugin, goals: o.goals, computer: o.computer ? { url: o.computer.url } : undefined, vision: o.vision });
             fs.writeFileSync(path.join(prof, 'cordis.patch.yml.tmp'), patch);
             fs.renameSync(path.join(prof, 'cordis.patch.yml.tmp'), path.join(prof, 'cordis.patch.yml'));
         } catch (e) {
@@ -880,11 +920,12 @@ export function createStudio(deps: StudioDeps) {
             } catch (e) {
                 return err('E_START', `Could not ${plan ? 'start' : 'end'} a planning turn: ${(e as Error).message}`);
             }
+            emptyTold();   // what a crash may have left: the page sends an unread sentence again with this message
             // A planning turn is never a loop: no goal sentence, even with "Keep going until done" on.
             const text = (fresh && o.recap ? `${o.recap}\n\n` : '') + (plan ? PLAN_PROMPT : goals ? GOAL_PROMPT : '') + o.text;
             // The page names the turn when it can, so it listens BEFORE the first record (they can beat this answer).
             const named = typeof o.turnId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(o.turnId) ? o.turnId : '';
-            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0 };
+            turn = { id: named || randomBytes(8).toString('hex'), sessionId, running: false, end: null, error: null, dir, prompt: o.text, projectId: idv.id, plan, goal: null, rounds: 0, waiting: null, cuts: 0, told: [] };
             const id = turn.id;
             const res = await call(r, 'session/prompt', { sessionId, contentBlocks: [{ type: 'text', text }, ...pictures] }, 30000);
             if (res.error) {
@@ -892,6 +933,24 @@ export function createStudio(deps: StudioDeps) {
                 return err('E_START', `The coding agent refused the prompt: ${res.error.message || 'no reason given'}`);
             }
             return { ok: true, turnId: id, fresh };
+        },
+
+        /** "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): a sentence for the turn that runs. The agent takes it at its next step
+         *  (TELL_JS), or gets it at its end (sayTheRest); a `heard` record says when. */
+        tell(o: { turnId: string; id: string; text: string }): { ok: true } | StudioErr {
+            if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(o.id)) || typeof o.text !== 'string' || !o.text.trim()) return err('E_ARGS', 'bad arguments');
+            if (!turn || turn.id !== o.turnId) return err('E_IDLE', 'The coding agent has just finished.');
+            if (turn.told.some((m) => m.id === o.id)) return { ok: true };
+            const name = `${String(turn.told.length).padStart(4, '0')}-${o.id}`;   // read in the order they were written
+            try {
+                fs.mkdirSync(toldDir(), { recursive: true });
+                fs.writeFileSync(path.join(toldDir(), `${name}.tmp`), JSON.stringify({ session: turn.sessionId, id: o.id, text: toldText(o.text) }));
+                fs.renameSync(path.join(toldDir(), `${name}.tmp`), path.join(toldDir(), `${name}.json`));
+            } catch (e) {
+                return err('E_RUNTIME', `The coding agent could not be told: ${(e as Error).message}`);
+            }
+            turn.told.push({ id: o.id, text: o.text, heard: false });
+            return { ok: true };
         },
 
         /** Stop the turn: the process goes (the SDK cannot cancel), the next prompt starts a fresh one. */
@@ -1201,6 +1260,44 @@ process.stdin.on('end', () => {
     + problems.join('; ') + '. Fix it with edit, then carry on.');
   process.exit(2);
 });
+`;
+
+/**
+ * "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): a plugin of dsh, loaded by the profile patch. Before each step of the agent it
+ * takes the sentences the person wrote since the last one (TOLD_DIR) and puts them after the tools' results, as the
+ * person's own message. Not a command hook, as the plan first had it (measured 2026-12-30 on the real runtime): a hook on
+ * every tool costs 0.4 s each time, and dsh's sandbox refuses it any change beside the fence, so it said the sentence
+ * again at every tool. This one runs inside dsh: no time, and a file is gone before its words are given.
+ */
+export const TELL_JS = `// LlmOnLan: what the person writes while the coding agent works, given to it at its next step (a dsh plugin).
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+const BOX = path.join(path.dirname(fileURLToPath(import.meta.url)), '${TOLD_DIR}');
+function take(session) {
+  let names = [];
+  try { names = fs.readdirSync(BOX).filter((n) => n.endsWith('.json')).sort(); } catch { return []; }
+  const out = [];
+  for (const n of names) {
+    try {
+      const m = JSON.parse(fs.readFileSync(path.join(BOX, n), 'utf8'));
+      if (m.session !== session) continue;
+      fs.rmSync(path.join(BOX, n));
+      out.push({ id: randomUUID(), role: 'user', source: { kind: 'lol-tell', id: m.id }, content: [{ type: 'text', text: m.text }] });
+    } catch { /* held by another program: the next step takes it, or LlmOnLan gives it at the end */ }
+  }
+  return out;
+}
+export const name = 'lol-tell';
+export function apply(ctx) {
+  ctx.on('agent/pre-step', async ({ agent }, next) => {
+    const step = await next();
+    if (step.kind !== 'enter') return step;
+    const told = take(String(agent.session.id));
+    return told.length ? { ...step, messages: [...step.messages, ...told] } : step;
+  });
+}
 `;
 
 /**

@@ -52,6 +52,7 @@ if (process.argv.includes('--lol-home=1')) api.home = {
 // main.cjs wired the real runner over the mock dsh (build/main/studio.js exists).
 if (process.argv.includes('--lol-studio=1')) api.studio = {
     prompt: (o) => ipcRenderer.invoke('lol:studio:prompt', o),
+    tell: (o) => ipcRenderer.invoke('lol:studio:tell', o),
     stop: () => ipcRenderer.invoke('lol:studio:stop'),
     status: () => ipcRenderer.invoke('lol:studio:status'),
     serve: (projectId) => ipcRenderer.invoke('lol:studio:serve', projectId),
@@ -82,7 +83,7 @@ if (process.argv.includes('--lol-studio=1')) api.mcp = {
 };
 // D-C7: the additive `appWindow` property (the notification's click brings the window forward), the SAME shape as
 // shell/src/preload/index.ts, present only when main.cjs wired the real bringForward (build/main/util.js has it).
-if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward') };
+if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward'), endGuest: (name) => ipcRenderer.sendSync('window-end-guest', name) };
 // As shell/src/preload/index.ts: every frame runs this file, the door goes to the main frame alone, and any other frame loses WebRTC.
 if (process.isMainFrame === true) {
     contextBridge.exposeInMainWorld('lol', api);

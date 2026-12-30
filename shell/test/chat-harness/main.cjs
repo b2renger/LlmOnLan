@@ -326,6 +326,7 @@ function wireStudio() {
         const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
         return captureSelf(e.sender, rect, { width, height });
     });
+    ipcMain.handle('lol:studio:tell', (_e, o) => (o && typeof o === 'object' ? studio.tell(o) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:stop', () => studio.stop());
     ipcMain.handle('lol:studio:skills', () => studio.skills());
     ipcMain.handle('lol:studio:skill-switch', (_e, name, on) => (typeof name === 'string' && typeof on === 'boolean' ? studio.switchSkill(name, on) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
@@ -394,6 +395,9 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
     // On Windows without regard to case, as util.ts sameFileUrl: a harness started from a folder typed `c:\…` made
     // RUNNER_URL file:///c:/… against Chromium's file:///C:/…, and every sandbox "could not start" (review 2026-11-15).
     const RUNNER_URL = pathToFileURL(path.join(__dirname, '..', '..', 'renderer', 'chat', 'sandbox', 'runner.html')).href;
+    // A guest that stopped answering has its process ended, by the app's own function (build/main/pageWindow.js endGuest).
+    const { endGuest } = require(path.join(__dirname, '..', '..', 'build', 'main', 'pageWindow.js'));
+    ipcMain.on('window-end-guest', (e, name) => { e.returnValue = endGuest(e.sender.mainFrame, String(name || ''), RUNNER_URL) > 0; });
     const bareUrl = (u) => u.split('#')[0].split('?')[0];
     const fold = (u) => (process.platform === 'win32' ? bareUrl(u).toLowerCase() : bareUrl(u));
     win.webContents.on('will-frame-navigate', (e) => {

@@ -83,11 +83,12 @@ export default [
             h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'senses', 'home', 'studio', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
             // The Computer's MCP door (2026-12-29): a chat's or a page's call comes in, its answer goes out.
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
-            h.eq(shape.appWindow, ['forward'], 'window.lol.appWindow is not the real preload method set');
+            // endGuest (2026-12-30): the name of one of this page's own sandbox frames, true or false back.
+            h.eq(shape.appWindow, ['forward', 'endGuest'], 'window.lol.appWindow is not the real preload method set');
             // The Home boxes (docs/HOME_ASSISTANT.md, 2026-10-09): the four of the real preload's `home` methods the Computer uses.
             h.eq(shape.home, ['read', 'entities', 'actions', 'command'], 'window.lol.home is not the method set the Computer uses');
             // `capture` (VIBE_ANNOTATE, 2026-12-01): the Preview with its marks, pictured by main (src/main/capture.ts).
-            h.eq(shape.studio, ['prompt', 'stop', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
+            h.eq(shape.studio, ['prompt', 'tell', 'stop', 'status', 'serve', 'share', 'skills', 'switchSkill', 'openSkills', 'capture', 'history', 'changes', 'commit', 'restore', 'remote', 'token', 'push', 'pull', 'install', 'onEvent'], 'window.lol.studio is not the real preload method set');
             h.eq(shape.debugLog, ['start', 'append', 'stop', 'mark', 'reveal', 'status'], 'window.lol.debugLog is not the real preload method set');
             h.eq(shape.projects, [
                 'root', 'list', 'create', 'meta', 'update', 'forget', 'listFiles', 'read', 'readBinary',

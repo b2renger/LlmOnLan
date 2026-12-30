@@ -299,7 +299,7 @@ export function toolServerConnections(computer: { url: string; token: string; co
         type: 'mcp', url: computer.appsUrl, auth_type: 'bearer', key: computer.token,
         headers: { [CHAT_HEADER]: '{{CHAT_ID}}' },
         config: { enable: true },
-        info: { id: 'lol-apps', name: 'Apps on this computer', description: 'Work in the creative apps of this computer (PhotoCraft…): switched on in Preferences, Creative apps. What they make is kept in your data folder.' },
+        info: { id: 'lol-apps', name: 'Apps on this computer', description: 'What this computer can make, for the chat to offer; and the work in its creative apps (PhotoCraft…), switched on in Preferences, Creative apps. What they make is kept in your data folder.' },
     });
     if (blender) list.push({
         type: 'openapi', url: blender.url, path: '/openapi.json', auth_type: 'bearer', key: blender.apiKey,

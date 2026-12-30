@@ -51,7 +51,7 @@ export interface Face { tools: McpTool[]; instructions: string; call: (name: str
 export function wordsFor(own: string): string {
     return `${String(own || '').slice(0, 4000)
         .replace('ask the person for their name (it is shown on the queue) and for what the guide lists', 'ask the person for what the guide lists')
-        .replace(/Files the person attaches[^.]*\.\s*/, '')} In LlmOnLan: never ask the person for a name, every job is booked as ${BOOKED_AS}. Book a job only when the person asks for one: it is a real job in a queue shared with everyone. "typical" is the time of one job, after those ahead of it. For a card that works from a file (3D from a picture, a video from a picture, a sound changed): ${GIVE} first, which asks the person for the file in a window of LlmOnLan. When a job is done, do what its "next" says. ${IMAGE_SWITCH}`;
+        .replace(/Files the person attaches[^.]*\.\s*/, '')} In LlmOnLan: never ask the person for a name, every job is booked as ${BOOKED_AS}. Book a job only when the person asks for one: it is a real job in a queue shared with everyone. One request is one job: what you wrote for it, read it again before you book. "typical" is the time of one job, after those ahead of it. For a card that works from a file (3D from a picture, a video from a picture, a sound changed): ${GIVE} first, which asks the person for the file in a window of LlmOnLan. When a job is done, do what its "next" says. ${IMAGE_SWITCH}`;
 }
 
 /** PURE: ComfyQ's tools as the model sees them: no upload, and no name to fill where it asks for one. */
@@ -103,6 +103,9 @@ const filesOf = (guide: any): FileInput[] => (Array.isArray(guide && guide.input
 const aOf = (i: FileInput): string => `a ${i.type.split(' (')[0].slice(0, 60)}`;
 /** "1920×1080 (either way round)" → its two sides. */
 const boxOf = (i: FileInput): Box => { const m = /(\d+)\D+(\d+)/.exec(String(i.fitInside || '')) || ['', '1920', '1080']; return { long: Math.max(+m[1], +m[2]), short: Math.min(+m[1], +m[2]) }; };
+
+/** PURE: a result's own name, where one job made several ("…~2-drums_00001_.flac", ComfyQ since 2026-12-30): "2-drums". */
+export const partOf = (file: unknown): string => (/~([\w.-]{1,40}?)_\d+_?\.\w+$/.exec(String(file || '')) || ['', ''])[1];
 
 export function makeComfyqOwn(deps: OwnDeps) {
     const f = deps.fetch || fetch;
@@ -192,8 +195,9 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 if (new URL(r.link).host !== from) continue;     // only the machine that made it
                 const res = await f(r.link, { signal: AbortSignal.timeout(CALL_MS) });
                 if (!res.ok || Number(res.headers.get('content-length')) > FILE_MAX) { void res.body?.cancel(); continue; }
-                const link = kept(named(String(state.job || ''), `${r.kind}${r.n || lines.length + 1}`, ext), Buffer.from(await res.arrayBuffer()));
-                if (link) { lines.push(`<${r.kind}>\n${link}\n</${r.kind}>`); done.add(r); }
+                const part = partOf(r.file);
+                const link = kept(named(String(state.job || ''), part || `${r.kind}${r.n || lines.length + 1}`, ext), Buffer.from(await res.arrayBuffer()));
+                if (link) { lines.push(`${part ? `${part}\n\n` : ''}<${r.kind}>\n${link}\n</${r.kind}>`); done.add(r); }
             } catch { /* its link stays */ }
         }
         return { lines, done };
@@ -236,7 +240,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
         if (!at) return no('The machine that has this card does not say where a file is sent. The person tries again in a minute.');
         const opens = opensFor(input.type);
         const send = async (picked: string[]): Promise<Out> => {
-            if (!picked.length) return { text: 'The person closed the window without picking a file: nothing was sent. Do not open it again unless they ask.' };
+            if (!picked.length) return { text: 'The person closed the window without picking a file: nothing was sent. Say so, and that you can open it again; do not open it unless they ask. A file attached to the chat does not reach ComfyQ: never offer that.' };
             let ext = path.extname(picked[0]).slice(1).toLowerCase(); let bytes: Buffer; let shape = '';
             if (opens.length && !opens.includes(ext)) return no(`The person picked a ".${ext.slice(0, 8)}" file; this needs ${aOf(input)} (${opens.join(', ')}). Nothing was sent.`);
             try { if (fs.statSync(picked[0]).size > FILE_MAX) return no('That file is over 150 MB, more than ComfyQ takes. Nothing was sent.'); bytes = fs.readFileSync(picked[0]); } catch (e) { return no(`That file could not be read (${(e as NodeJS.ErrnoException).code || 'error'}).`); }
@@ -253,7 +257,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 const j: any = await r.json().catch(() => null);
                 if (!r.ok || !/^[\w.-]{1,200}$/.test(String((j && j.filename) || ''))) return no(`ComfyQ (${at.name}) did not take the file: ${String((j && j.error) || `HTTP ${r.status}`).slice(0, 300)}`);
                 const left = must.filter((i) => i !== input).map((i) => i.key);
-                return { text: JSON.stringify({ file: `upload:${j.filename}`, next: `The person's file is on ${at.name}.${shape} Book with comfyq_generate, files {"${input.key}": "upload:${j.filename}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''}` }, null, 1) };
+                return { text: JSON.stringify({ file: `upload:${j.filename}`, next: `The person's file is on ${at.name}.${shape} Book with comfyq_generate, files {"${input.key}": "upload:${j.filename}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''} With every file given, write the prompt yourself from what they asked and keep the look of their file, then book: ask only for words that nobody but them knows (the lyrics of their song).` }, null, 1) };
             } catch (e) { return no(`The file did not reach ComfyQ (${at.name}): ${String((e as Error)?.message || e).slice(0, 200)}.`); }
         };
         const out = await deps.askFile(`comfyq ${chat} ${args.card} ${input.key}`, { title: `ComfyQ, "${String(guide.title || '').slice(0, 60)}": pick ${aOf(input)} (${input.label}). It goes to ${at.name}.`, opens }, send, gone);
@@ -288,7 +292,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
             const unseen = state.results.filter((r: any) => r && r.kind === 'image').length > lines.length;     // over 16 MB: ComfyQ gives the link only
             const rest = state.results.filter((r: any) => r && r.link && (r.kind !== 'image' || unseen) && !plays.done.has(r));
             for (const r of state.results) if (r && typeof r === 'object') delete r.shown;
-            state.next = ['Done.',
+            state.next = ['Done. Do not book it again unless the person asks: if you would change something, say what and let them choose.',
                 lines.length ? `The person cannot see the picture yet: start your answer with ${lines.length > 1 ? 'these lines' : 'this line'}, as written: ${lines.join(' ')}` : '',
                 plays.lines.length ? `The person cannot hear or see it yet: put this in your answer as written, on lines of its own with an empty line before and after:\n\n${plays.lines.join('\n\n')}\n\n` : '',
                 rest.length ? `Give the person the link of each ${lines.length || plays.lines.length ? 'other ' : ''}result (a 3D file, a drawing, a large file), as a Markdown link.` : '',
