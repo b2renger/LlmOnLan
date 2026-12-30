@@ -30,11 +30,11 @@ export function pageGraphs(send: (msg: object) => void, silentMs = SILENT_MS, ma
         let got = 0; const parts: Buffer[] = [];
         req.on('data', (c: Buffer) => {
             got += c.length;
-            if (got > MAX_BODY) { if (!res.writableEnded) no(413, 'That is too big: 12 MB at most.'); req.destroy(); return; }
-            parts.push(c);
+            if (got <= MAX_BODY) parts.push(c);
+            else if (got > MAX_BODY * 10) req.destroy();   // read to its end and thrown away: cut in the middle, the page could not read why
         });
         req.on('end', () => {
-            if (res.writableEnded) return;
+            if (got > MAX_BODY) return no(413, 'That is too big: 12 MB at most.');
             let b: { graph?: unknown; inputs?: unknown; camera?: unknown };
             try { b = JSON.parse(Buffer.concat(parts).toString('utf8')) || {}; } catch { return no(400, 'That is not JSON.'); }
             const inputs: Record<string, string> = {};

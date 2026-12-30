@@ -59,9 +59,9 @@ export default async (/** @type {any} */ test) => {
   /** The listener as main starts it: a farm that lists `keys` (null: its ComfyQ plugin is off). */
   async function listener(/** @type {string[]|null} */ keys, /** @type {string|null} */ kept = null) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-comfyq-own-'));
-    const farm = http.createServer((_q, res) => { res.writeHead(state.keys ? 200 : 404, { 'content-type': 'application/json' }); res.end(JSON.stringify({ machines: (state.keys || []).map((key) => ({ key, name: 'x', models: [] })) })); });
+    const farm = http.createServer((_q, res) => { state.asked += 1; res.writeHead(state.keys ? 200 : 404, { 'content-type': 'application/json' }); res.end(JSON.stringify({ machines: (state.keys || []).map((key) => ({ key, name: 'x', models: [] })) })); });
     await new Promise((r) => farm.listen(0, '127.0.0.1', () => r(null)));
-    const state = { keys, kept, t: 1_800_000_000_000 };
+    const state = { keys, kept, t: 1_800_000_000_000, asked: 0 };
     const deps = { farm: () => ({ self: `http://127.0.0.1:${/** @type {any} */ (farm.address()).port}`, key: null }), resultsDir: () => dir, secret: 'install-token', base: 'http://127.0.0.1:PORT', now: () => state.t, kept: () => state.kept, keep: (/** @type {string} */ a) => { state.kept = a; } };
     const srv = await M.startMcpServer({ token: 'tk', version: '0', tools: () => M.TOOLS, call: async () => ({ text: 'page' }), comfyq: { ...T.makeComfyq(deps), ...O.makeComfyqOwn(deps) } }, 0);
     const port = srv.address().port;
@@ -139,5 +139,15 @@ export default async (/** @type {any} */ test) => {
       const r = await none.call('comfyq_list_cards');
       assert.deepEqual([r.isError, /No ComfyQ machine answers/.test(r.content[0].text)], [true, true]);
     } finally { off.close(); none.close(); m.close(); }
+  });
+
+  test('comfyq own: no machine answering is looked for once a message, not at each of its three questions; found again half a minute later', async () => {
+    const l = await listener([]); const m = await machine();
+    try {
+      const message = async () => { await l.ask('initialize'); await l.ask('tools/list'); await l.ask('tools/list'); };
+      await message(); assert.equal(l.state.asked, 1, 'a search waits 2.5 s for each machine that is off: 7.5 s a message before 2026-12-30');
+      l.state.keys = [m.at]; l.state.t += 31_000;
+      await message(); assert.deepEqual([l.state.asked, l.state.kept], [2, m.at], 'a machine switched on is found');
+    } finally { l.close(); m.close(); }
   });
 };

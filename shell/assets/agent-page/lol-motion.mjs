@@ -42,7 +42,7 @@ const say = FR ? {
   away: (/** @type {string} */ s) => `« ${s} » n'est jamais dans l'image. x et y se comptent en pixels depuis le coin en haut à gauche ; y, ses pieds, vers le bas.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `les textes « ${a} » et « ${b} » sont l'un sur l'autre à ${at}.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
-  long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée.`,
+  long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée. Pour une musique, écris loop: true.`,
   gone: (/** @type {string} */ f) => `${f} n'est pas dans le projet.`,
 } : {
   play: 'Play', pause: 'Pause', time: 'Moment of the film', sheet: 'Contact sheet', back: 'Back to the film', make: 'Make the film (.mp4)', stop: 'Stop',
@@ -62,7 +62,7 @@ const say = FR ? {
   away: (/** @type {string} */ s) => `“${s}” is never in the picture. x and y count in pixels from the top left corner; y, its foot, goes down.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the texts “${a}” and “${b}” are on top of each other at ${at}.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
-  long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut.`,
+  long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut. For a music, write loop: true.`,
   gone: (/** @type {string} */ f) => `${f} is not in the project.`,
 };
 const secs = (/** @type {number} */ t) => `${FR ? t.toFixed(1).replace('.', ',') : t.toFixed(1)} s`;
@@ -130,7 +130,8 @@ function hear(/** @type {string} */ file) {
 /**
  * The film, its player and its .mp4. A shot's `seconds` may be left out when it has a `sound` (a voice): it then lasts as long as
  * the voice, and a little more. `style`: what style('papier') gives; without one, `draw` paints everything itself on `background`. `enter`: the passage
- * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `sound` on the film: a music, `volume` 0 to 1.
+ * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `sound` on the film: a music, `volume` 0 to 1, `loop: true` so that
+ * it lasts as long as the film, whatever its own length.
  * @param {{title?: string, style?: any, blur?: boolean, width?: number, height?: number, fps?: number, background?: string, sound?: any,
  *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, enter?: string, still?: boolean, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
  */

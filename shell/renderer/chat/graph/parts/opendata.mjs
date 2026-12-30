@@ -71,6 +71,8 @@ export const addresses = Object.freeze({
   /** @param {string} id */ profile: (id) => `${TABULAR}/api/resources/${id}/profile/`,
   /** @param {string} id @param {number} page @param {number} size */
   rows: (id, page, size) => `${TABULAR}/api/resources/${id}/data/?page=${page}&page_size=${size}`,
+  /** How many rows hold each value of one column, over the whole file. @param {string} id @param {string} column as the file names it */
+  groups: (id, column) => { const c = encodeURIComponent(column); return `${TABULAR}/api/resources/${id}/data/?${c}__groupby&${c}__count&page_size=${PAGE}`; },
 });
 
 /** PURE: the dataset's first file data.gouv.fr turned into a table (a main file first), or null. @param {any} files */
@@ -115,6 +117,38 @@ export function columnsOf(answer, firstRow) {
   });
 }
 
+/**
+ * The counts data.gouv.fr's profile no longer has, filled in place. Seen on 2026-12-30: it answers a plain-text
+ * column with 0 distinct values, 0 missing and none listed, which no file with rows can have: those zeros go, and a
+ * column with few values (its own `categorical` list) is counted by the tabular API, over the whole file.
+ * @param {any} answer the profile endpoint's answer @param {(column: string) => Promise<any>} count
+ */
+async function fillCounts(answer, count) {
+  const p = answer && answer.profile;
+  if (!p || !Array.isArray(p.header) || !p.profile) return;
+  const few = new Set(Array.isArray(p.categorical) ? p.categorical : []);
+  /** @type {{raw: string, key: string}[]} */ const ask = [];
+  for (const raw of p.header) {
+    const key = p.profile[cleanName(raw)] ? cleanName(raw) : raw;
+    const s = p.profile[key];
+    if (!s || s.nb_distinct !== 0 || s.nb_missing_values !== 0) continue;
+    p.profile[key] = { ...s, nb_distinct: null, nb_missing_values: null, tops: null };
+    if (few.has(raw) || few.has(key)) ask.push({ raw, key });
+  }
+  // ponytail: four at a time and 40 columns at most: one box's burst on a public API, and a class's.
+  for (let i = 0; i < Math.min(ask.length, 40); i += 4) {
+    await Promise.all(ask.slice(i, i + 4).map(async ({ raw, key }) => {
+      let a = null;
+      try { a = await count(raw); } catch { return; /* no counts for this column; a Stop ends the read at the next GET */ }
+      if (!Array.isArray(a && a.data) || !a.links || a.links.next) return; // more values than one page: not all counted
+      const groups = a.data.map((/** @type {any} */ g) => ({ value: g[raw], count: Number(g[`${raw}__count`]) || 0 })).filter((/** @type {any} */ g) => g.value != null && g.count > 0);
+      groups.sort((/** @type {any} */ x, /** @type {any} */ y) => y.count - x.count);
+      const counted = groups.reduce((/** @type {number} */ n, /** @type {any} */ g) => n + g.count, 0);
+      p.profile[key] = { ...p.profile[key], nb_distinct: groups.length, tops: groups, nb_missing_values: Number.isFinite(p.total_lines) ? Math.max(0, p.total_lines - counted) : null };
+    }));
+  }
+}
+
 /** A failed GET as an Error a person can act on; `offline` marks the ones the last copy may cover. @param {any} r */
 function failure(r) {
   const err = /** @type {any} */ (new Error(fetchError(r)));
@@ -155,6 +189,7 @@ export async function readDataset(door, where, want, signal) {
   }
   let profile = null;
   try { profile = await get(addresses.profile(file.id)); } catch (e) { if ((/** @type {any} */ (e)).offline) throw e; /* no profile: the columns come from the rows */ }
+  await fillCounts(profile, (column) => get(addresses.groups(file.id, column)));
   /** @type {any[]} */ const rows = [];
   let total = null;
   const size = Math.min(PAGE, want);

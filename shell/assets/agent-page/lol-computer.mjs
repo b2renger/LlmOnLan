@@ -41,6 +41,7 @@ async function ask(body, o) {
 
 /** A picture as a data URL: a File or Blob, an <img>, a <canvas>, a <video>, or a data URL already. @param {any} x */
 async function picture(x) {
+  if (typeof x === 'string') { const i = new Image(); i.src = x; await i.decode(); x = i; }
   const src = x instanceof Blob ? await createImageBitmap(x) : x;
   const w = src.videoWidth || src.naturalWidth || src.width;
   const h = src.videoHeight || src.naturalHeight || src.height;
@@ -55,7 +56,8 @@ async function picture(x) {
   g.drawImage(src, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.9);
 }
-const isPicture = (/** @type {any} */ x) => x instanceof Blob || ['IMG', 'CANVAS', 'VIDEO'].includes(x && x.tagName);
+/** A data URL as FileReader gives it is the photo's whole weight: over about 1 MB it is made small too. */
+const isPicture = (/** @type {any} */ x) => x instanceof Blob || ['IMG', 'CANVAS', 'VIDEO'].includes(x && x.tagName) || (typeof x === 'string' && x.length > 1.4e6 && x.startsWith('data:image/'));
 
 /**
  * Run a published graph. `inputs`: its texts and pictures by name (a File, <img>, <canvas>, <video> or data URL for a

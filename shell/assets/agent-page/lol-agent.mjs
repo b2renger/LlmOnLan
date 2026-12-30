@@ -181,7 +181,7 @@ export async function runAgent(o) {
       signal: o.signal, onWait: o.onWait, waitFor: o.waitFor });
     let out;
     try { out = JSON.parse(reply); } catch {
-      const bad = { tool: '(reply)', ok: false, error: 'the reply was not the JSON object asked for — reply with the JSON object only' };
+      const bad = { tool: '(reply)', args: {}, why: '', ok: false, error: 'the reply was not the JSON object asked for — reply with the JSON object only' };
       steps.push(bad);
       if (o.onStep) o.onStep(bad);
       continue;

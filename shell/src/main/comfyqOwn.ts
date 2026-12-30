@@ -19,6 +19,7 @@ import { FILES_PREFIX, IMAGE_SWITCH, signOf, type ComfyqDeps, type Out } from '.
 export const BOOKED_AS = 'LlmOnLan';
 const LOOK_MS = 2500;
 const FRESH_MS = 60_000;     // a machine's words and tools are asked again after this
+const NONE_MS = 30_000;      // and "none answers" is looked at again after this: a message asks three times, a machine that is off takes LOOK_MS each
 const CALL_MS = 120_000;     // ComfyQ holds a call 55 s at most; its answer may carry 16 MB of picture
 const ADDRESS = /^[\w.-]+:\d{1,5}$/;
 /** For a program that has the file: here a model writes the arguments, and a model has no bytes to send. */
@@ -90,6 +91,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
 
     type Found = NonNullable<Awaited<ReturnType<typeof look>>>;
     let found: { at: number; m: Found } | null = null;
+    let none: { at: number; why: string } | null = null;
     let looking: Promise<Found | string> | null = null;
     async function find(): Promise<Found | string> {
         const { off, machines } = await listed();
@@ -149,10 +151,11 @@ export function makeComfyqOwn(deps: OwnDeps) {
     /** What this listener answers with now: ComfyQ's tools through the machine found, or one tool that says why none. */
     async function open(): Promise<Face> {
         if (!found || now() - found.at > FRESH_MS) {
-            looking = looking || find().finally(() => { looking = null; });
-            const r = await looking;
+            const still = none && now() - none.at < NONE_MS ? none.why : null;
+            if (!still) looking = looking || find().finally(() => { looking = null; });
+            const r = still || await looking!;
             if (typeof r === 'string') {
-                found = null;
+                found = null; if (!still) none = { at: now(), why: r };
                 return { instructions: r, tools: [{ name: 'comfyq_list_cards', description: 'What ComfyQ\'s machines can make now.', inputSchema: { type: 'object', properties: {} } }], call: async () => ({ text: r, isError: true }) };
             }
             found = { at: now(), m: r };

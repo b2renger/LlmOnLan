@@ -20,9 +20,10 @@ const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((v) =>
 }, text);
 
 /** One line: the mock agent writes what follows "write index.html: ". */
-const page = (/** @type {string} */ shots) => `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><script type="module">
+const page = (/** @type {string} */ shots, sound = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><script type="module">
 import { film, prog, mix } from '/lol-motion.mjs';
-const f = await film({ title: 'Test film', width: 320, height: 180, fps: 10, background: '#102040', shots: [${shots}] });
+const tone = (s) => { const n = 8000 * s; const v = new DataView(new ArrayBuffer(44 + n * 2)); const put = (at, x) => [...x].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0))); put(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, 'data'); v.setUint32(40, n * 2, true); for (let i = 0; i < n; i += 1) v.setInt16(44 + i * 2, Math.sin(i / 3) * 6000, true); return URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' })); };
+const f = await film({ title: 'Test film', width: 320, height: 180, fps: 10, background: '#102040', shots: [${shots}]${sound} });
 await f.checked;
 const root = document.body.lastElementChild.shadowRoot;
 const small = (c) => { const k = document.createElement('canvas'); k.width = 80; k.height = 45; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 80, 45); return g.getImageData(0, 0, 80, 45).data; };
@@ -33,7 +34,8 @@ const made = async () => {
   const i = new M.Input({ source: new M.BlobSource(await (await fetch(a.href)).blob()), formats: M.ALL_FORMATS });
   const v = await i.getPrimaryVideoTrack(); const sink = new M.CanvasSink(v); const off = [];
   for (const t of [0.05, 0.75, 1.15, 1.95]) { const x = small((await sink.getCanvas(t)).canvas); const y = small(await f.at(Math.floor(t * 10 + 1e-6) / 10)); let n = 0; for (let q = 0; q < x.length; q += 1) n += Math.abs(x[q] - y[q]); off.push(n / x.length); }
-  return { name: a.download, words: a.textContent, seconds: await v.computeDuration(), pictures: (await v.computePacketStats()).packetCount, size: [v.displayWidth, v.displayHeight], off };
+  const heard = await i.getPrimaryAudioTrack();
+  return { name: a.download, words: a.textContent, music: heard ? await heard.computeDuration() : 0, seconds: await v.computeDuration(), pictures: (await v.computePacketStats()).packetCount, size: [v.displayWidth, v.displayHeight], off };
 };
 const sheet = () => { root.querySelector('.see').click(); const all = [...root.querySelectorAll('.strip button')].map((b) => b.getBoundingClientRect()); const r = { whole: all.every((b) => b.top >= 0 && b.bottom <= innerHeight), smallest: Math.round(Math.min(...all.map((b) => b.width))), low: Math.round(Math.max(...all.map((b) => b.bottom))), on: innerWidth + 'x' + innerHeight }; root.querySelector('.see').click(); return r; };
 addEventListener('message', async (e) => { if (e.data && e.data.sheet) parent.postMessage({ k47: { sheet: sheet() } }, '*'); if (e.data && e.data.make) parent.postMessage({ k47: { made: await made().catch((x) => ({ error: String(x) })) } }, '*'); });
@@ -115,9 +117,10 @@ export default [
             await project(h);
 
             // 1. What is wrong, under the reply.
-            await send(h, `write index.html: ${page(BAD)}`);
+            await send(h, `write index.html: ${page(BAD, ', sound: { file: tone(8), volume: 0.2 }')}`);
             const bad = await said(h, 'faults');
-            h.eq(bad.faults.length, 2, JSON.stringify(bad));
+            h.eq(bad.faults.length, 3, JSON.stringify(bad));
+            h.assert(bad.faults.some((/** @type {string} */ x) => /ends at .* and the film at .* For a music, write loop: true\.$/.test(x)), `a music longer than the film: ${JSON.stringify(bad.faults)}`);
             const first = await row(h, 1);
             h.assert(first.fix && /Shot “Fixed” does not move at all/.test(first.note) && /Shot “Long”: the text “Much too long a title” is cut by the edge/.test(first.note), JSON.stringify(first));
             h.assert(!/lol-motion\.mjs/.test(first.note), `the fault is in the film, not in the library: ${first.note}`);
@@ -125,7 +128,7 @@ export default [
 
             // 2. Put right, then made.
             await h.eval(() => { const w = /** @type {any} */ (window); w.__k47 = []; w.__k47checked = false; });
-            await send(h, `write index.html: ${page(GOOD)}`);
+            await send(h, `write index.html: ${page(GOOD, ', sound: { file: tone(8), volume: 0.2, loop: true }')}`);
             const good = await said(h, 'faults');
             h.eq([good.faults, good.state], [[], 'Nothing to report.'], JSON.stringify(good));
             h.assert(good.strip.length >= 6 && good.strip.length <= 12 && /^0\.1 s Title$/.test(good.strip[0]) && good.strip.some((/** @type {string} */ s) => /Bar · changes \d+ %/.test(s)), `the strip: ${JSON.stringify(good.strip)}`);
@@ -143,7 +146,7 @@ export default [
             const { made } = await said(h, 'made');
             h.assert(!made.error, made.error);
             h.eq([made.name, made.pictures, made.size], ['Test film.mp4', 20, [320, 180]]);
-            h.assert(/^Save the film \(\d+\.\d MB\)$/.test(made.words) && Math.abs(made.seconds - 2) < 0.11, JSON.stringify(made));
+            h.assert(/^Save the film \(\d+\.\d MB\)$/.test(made.words) && Math.abs(made.seconds - 2) < 0.11 && Math.abs(made.music - 2) < 0.15, JSON.stringify(made));
             h.assert(made.off.every((/** @type {number} */ x) => x < 6), `each picture of the file is the one drawn: ${JSON.stringify(made.off)}`);
             await h.screenshot('k47-film');
         },

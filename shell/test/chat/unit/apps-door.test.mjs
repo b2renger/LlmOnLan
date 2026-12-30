@@ -19,9 +19,10 @@ const PNG = Buffer.from([137, 80, 78, 71, 1, 2, 3]).toString('base64');
 const APP = String.raw`
 const fs = require('fs'); const path = require('path'); const folder = process.argv[2]; let doc = 'nothing'; let buf = '';
 const tool = (name, description) => ({ name, description, inputSchema: { type: 'object', properties: {} } });
-const TOOLS = [tool('doc_set', 'Sets the document and nothing else. Then more words.'), tool('doc_get', 'Reads the document.'), { ...tool('save', 'Saves a file.'), inputSchema: { type: 'object', properties: { path: { type: 'string' }, text: { type: 'string' } } } }, tool('where', 'Says where.'), tool('agent_folders', 'The folders.'), tool('command_run', 'Runs a command.'), tool('look', 'A picture.'), tool('crash', 'Stops.'), tool('slow', 'Waits.')];
+const TOOLS = [tool('doc_set', 'Sets the document and nothing else. Then more words.'), tool('doc_get', 'Reads the document.'), { ...tool('save', 'Saves a file.'), inputSchema: { type: 'object', properties: { path: { type: 'string' }, text: { type: 'string' } } } }, tool('where', 'Says where.'), tool('agent_folders', 'The folders.'), tool('command_run', 'Runs a command.'), tool('look', 'A picture.'), tool('crash', 'Stops.'), tool('slow', 'Waits.'), tool('standin_info', 'Says its name.')];
+if (path.basename(folder).startsWith('lol-app-test-')) fs.writeFileSync(path.join(folder, 'state.json'), '{}');
 const text = (t, isError) => ({ content: [{ type: 'text', text: t }], isError: !!isError });
-const run = { doc_set: (a) => { doc = a.text; return text('set'); }, doc_get: () => text(doc),
+const run = { standin_info: () => text('I am Stand In'), doc_set: (a) => { doc = a.text; return text('set'); }, doc_get: () => text(doc),
   save: (a) => { if (a.file) return text('unknown argument file for save', true); fs.writeFileSync(path.resolve(folder, a.path), a.text || 'x'); return text(JSON.stringify({ path: a.path })); },
   where: () => text(JSON.stringify({ json: folder }) + ' ' + folder + ' ' + folder.replace(/\\/g, '/') + '/cover.png ' + '\\\\?\\' + folder + path.sep + 'a.png ' + path.join(require('os').homedir(), 'Fonts')),
   command_run: (a) => text('{"error":"unknown command ' + String.fromCharCode(96) + a.id + String.fromCharCode(96) + '"}', true),
@@ -43,7 +44,7 @@ export default async (/** @type {any} */ test) => {
 
   async function door(/** @type {any} */ over = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-apps-')); const script = path.join(dir, 'app.cjs'); fs.writeFileSync(script, APP);
-    const st = { on: new Set(['standin', 'other']), suggest: true, installed: new Set(['standin', 'off', 'gone']), picks: /** @type {any[]} */ ([]), titles: /** @type {string[]} */ ([]), opens: /** @type {any[]} */ ([]), ...over };
+    const st = { on: new Set(['standin', 'other']), suggest: true, installed: new Set(['standin', 'off', 'gone']), picks: /** @type {any[]} */ ([]), titles: /** @type {string[]} */ ([]), opens: /** @type {any[]} */ ([]), pickMs: 60, ...over };
     st.installed.delete('gone');
     const rows = [
       { id: 'standin', name: 'Stand In', what: 'stand in for an app', at: ['x'], args: (/** @type {string} */ f) => [script, f], hide: ['agent_folders'], opens: ['png', 'jpg'], page: 'https://x' },
@@ -53,12 +54,12 @@ export default async (/** @type {any} */ test) => {
       { id: 'other-off', name: 'Other Off', what: 'be off and not looked for', at: [], tool: 'Other Off' },
     ];
     const apps = D.makeAppsDoor({ root: () => path.join(dir, 'apps'), on: (/** @type {string} */ id) => st.on.has(id), suggest: () => st.suggest, secret: 'install-token', base: 'http://127.0.0.1:PORT',
-      find: (/** @type {any} */ r) => (st.installed.has(r.id) ? process.execPath : null), rows, pickMs: 60,
+      find: (/** @type {any} */ r) => (st.installed.has(r.id) ? process.execPath : null), rows, pickMs: st.pickMs,
       pick: (/** @type {string} */ title, /** @type {string[]} */ opens) => { st.titles.push(title); st.opens.push(opens); const p = st.picks.shift(); return typeof p === 'function' ? p() : Promise.resolve(p || []); } });
     const srv = await M.startMcpServer({ token: 'tk', version: '0', tools: () => M.TOOLS, call: async () => ({ text: 'page' }), apps }, 0);
     const port = srv.address().port;
-    const ask = async (/** @type {string} */ method, /** @type {any} */ params = {}, chat = 'chat-1', token = 'tk') => (await fetch(`http://127.0.0.1:${port}/apps`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'X-LOL-Chat': chat }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
-    const call = async (/** @type {string} */ name, /** @type {any} */ args = {}, chat = 'chat-1') => { const r = (await ask('tools/call', { name, arguments: args }, chat)).result; return { text: r.content[0].text, bad: r.isError, more: r.content.slice(1) }; };
+    const ask = async (/** @type {string} */ method, /** @type {any} */ params = {}, chat = 'chat-1', token = 'tk', signal = /** @type {AbortSignal|undefined} */ (undefined)) => (await fetch(`http://127.0.0.1:${port}/apps`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'X-LOL-Chat': chat }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal })).json();
+    const call = async (/** @type {string} */ name, /** @type {any} */ args = {}, chat = 'chat-1', signal = /** @type {AbortSignal|undefined} */ (undefined)) => { const r = (await ask('tools/call', { name, arguments: args }, chat, 'tk', signal)).result; return { text: r.content[0].text, bad: r.isError, more: r.content.slice(1) }; };
     const run = (/** @type {string} */ tool, /** @type {any} */ args = {}, chat = 'chat-1') => call('run_tool', { app: 'standin', tool, arguments: args }, chat);
     return { st, dir, apps, port, ask, call, run, folders: () => fs.readdirSync(path.join(dir, 'apps')), close: async () => { await apps.stop(); srv.closeAllConnections(); srv.close(); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); } };
   }
@@ -175,7 +176,7 @@ export default async (/** @type {any} */ test) => {
       assert.match((await d.run('lol-apps_describe_tools')).text, /call describe_tools itself/);
       assert.equal((await d.run('standin_doc_get')).text, 'nothing');
       assert.match((await d.run('command_run', { id: 'doc_get' })).text, /doc_get is one of Stand In's tools, not a command: run_tool with "tool": "doc_get"/);
-      assert.match((await d.run('nope')).text, /has no tool nope\. Its tools: doc_set, doc_get, save, where, command_run, look, crash, slow\./);
+      assert.match((await d.run('nope')).text, /has no tool nope\. Its tools: doc_set, doc_get, save, where, command_run, look, crash, slow, standin_info\./);
       assert.match((await d.call('describe_tools', { app: 'standin', tools: ['save', 'nope'] })).text, /^## save\nSaves a file\.\narguments: \{.*\}\n\nNo tool named nope\. Stand In's tools: doc_set, doc_get, save, [^\n]+\.$/);
       assert.match((await d.call('describe_tools', { app: 'standin', tools: ['type.create'] })).text, /^No tool named type\.create\. Stand In's tools: doc_set/);
       assert.equal((await d.run('save', { file: 'a.png' })).text, 'unknown argument file for save\nsave takes: path, text.');
@@ -187,6 +188,11 @@ export default async (/** @type {any} */ test) => {
       assert.ok(crash.bad && /Stand In stopped\./.test(crash.text), crash.text);
       assert.match((await d.run('doc_get')).text, /started again: nothing was open in it.*\n\nnothing$/s);
     } finally { await d.close(); }
+  });
+
+  test('apps door: a tool whose own name starts with the app\'s is called by that name, with or without the app in front', async () => {
+    const d = await door();
+    try { for (const t of ['standin_info', 'standin_standin_info', 'standin.doc_get']) assert.ok(!(await d.run(t)).bad, t); } finally { await d.close(); }
   });
 
   test('apps door: the file window: what is picked is copied in, never over another; Cancel is a no; a late pick waits for the next call', async () => {
@@ -213,12 +219,30 @@ export default async (/** @type {any} */ test) => {
     } finally { await d.close(); }
   });
 
+  test('apps door: Stop in the chat while the file window is open: the file picked then is the next call\'s, with no second window', async () => {
+    const d = await door({ pickMs: 5000 });
+    try {
+      const file = path.join(d.dir, 'late.png'); fs.writeFileSync(file, 'late');
+      /** @type {(v: string[]) => void} */ let choose = () => {};
+      d.st.picks.push(() => new Promise((r) => { choose = r; }));
+      const stop = new AbortController();
+      const stopped = d.call('ask_for_file', { app: 'standin' }, 'chat-1', stop.signal).catch((e) => e.name);
+      while (!d.st.titles.length) await new Promise((r) => setTimeout(r, 5));
+      stop.abort(); assert.equal(await stopped, 'AbortError');
+      await new Promise((r) => setTimeout(r, 60)); choose([file]); await new Promise((r) => setTimeout(r, 30));
+      assert.match((await d.call('ask_for_file', { app: 'standin' })).text, /picked a file, now in this chat's folder: "late\.png"/);
+      assert.equal(d.st.titles.length, 1, 'one window for one file');
+    } finally { await d.close(); }
+  });
+
   test('apps door: no key, no answer; Test connection starts the app and leaves nothing; the real table is whole', async () => {
     const d = await door();
     try {
       const no = await d.ask('initialize', {}, 'c', 'wrong');
       assert.match(no.message, /the person switches on the Apps on this computer tool in this chat/);
-      assert.deepEqual(await d.apps.test('standin'), { ok: true, name: 'Stand In', version: '1.2', tools: 8 });
+      const left = () => fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('lol-app-test-')); const before = left();
+      assert.deepEqual(await d.apps.test('standin'), { ok: true, name: 'Stand In', version: '1.2', tools: 9 });
+      assert.deepEqual(left().filter((n) => !before.includes(n)), [], 'the folder of the test is gone, with what the app wrote in it');
       assert.deepEqual(await d.apps.test('gone'), { ok: false, why: 'it is not installed on this computer' });
       assert.deepEqual(await d.apps.test('other'), { ok: false, why: 'no such app' });
       assert.equal(fs.existsSync(path.join(d.dir, 'apps')), false, 'nothing of it in the data folder');

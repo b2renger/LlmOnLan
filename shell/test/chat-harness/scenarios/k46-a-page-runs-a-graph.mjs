@@ -27,8 +27,9 @@ const send = (/** @type {any} */ h, /** @type {string} */ text) => h.eval((v) =>
 /** One line: the mock agent writes what follows "write index.html: ". It runs "redis" as it loads, then does what it is told. */
 const PAGE = '<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body><canvas id="c" width="2000" height="1000"></canvas><script type="module">'
     + 'import { run, takePicture } from "/lol-computer.mjs";const c=document.getElementById("c"),g=c.getContext("2d");g.fillStyle="#ff2200";g.fillRect(0,0,2000,1000);'
+    + 'const noisy=()=>{const n=document.createElement("canvas");n.width=3000;n.height=2000;const q=n.getContext("2d"),d=q.createImageData(3000,2000);for(let i=0;i<d.data.length;i++)d.data[i]=i%4===3?255:Math.random()*256;q.putImageData(d,0,0);return n.toDataURL("image/png")};'
     + 'let ctl=null;const go=async(m)=>{const steps=[],mine=new AbortController();ctl=mine;const o={signal:mine.signal,onStep:(s)=>steps.push(s)};'
-    + 'try{const out=m.camera?await takePicture(o):await run(m.graph,m.photo?{photo:c}:{text:m.text},o);parent.postMessage({k46:{id:m.id,steps,out}},"*")}'
+    + 'try{const out=m.camera?await takePicture(o):await run(m.graph,m.photo?{photo:m.photo==="url"?noisy():c}:{text:m.text},o);parent.postMessage({k46:{id:m.id,steps,out}},"*")}'
     + 'catch(e){parent.postMessage({k46:{id:m.id,steps,error:e.message,name:e.name}},"*")}};'
     + 'addEventListener("message",(e)=>{if(e.data&&e.data.go)go(e.data.go);if(e.data&&e.data.stop)ctl.abort()});go({id:"load",graph:"redis",text:"bonjour"});</script></body></html>';
 
@@ -154,6 +155,9 @@ export default [
             h.assert(got.steps.length >= 3 && got.steps.some((/** @type {any} */ s) => s.of === 3 && /What is it/.test(s.text)), `the steps name the box that runs: ${JSON.stringify(got.steps)}`);
             await tell(h, { go: { id: 'photo2', graph: 'vois_la_photo', photo: true } });
             h.assert((await answer(h, 'photo2')).out, 'the second time it just runs');
+            await tell(h, { go: { id: 'url', graph: 'vois_la_photo', photo: 'url' } });   // a photo read with FileReader: 24 MB as it is
+            const url = await answer(h, 'url', 30000);
+            h.assert(url.out && /images: 1/.test(url.out.answer), `a data URL is made small as a File is: ${JSON.stringify(url).slice(0, 200)}`);
             h.eq(await noDialog(h), 0);
             await tell(h, { go: { id: 'none', graph: 'nothing', text: 'x' } });
             h.assert(/No graph named “nothing” is published/.test((await answer(h, 'none')).error || ''), 'an unknown name says what to do');
@@ -218,6 +222,49 @@ export default [
             await h.input.click(`${DIALOG} .chat-dialog-cancel`);
             const closed = await answer(h, 'cam2');
             h.eq([closed.out, closed.error], [null, undefined], 'closed: nothing, and no error');
+        },
+    },
+    {
+        name: 'k46-b-the-camera-opens-with-its-question-and-a-cancel-stands',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await h.view('computer');
+            await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId() && window.LolComputer.app.published ? true : null), { timeout: 20000 });
+            await h.eval(async () => {
+                const w = /** @type {any} */ (window);
+                const page = async (/** @type {string} */ name) => (await w.LolComputer.app.projects.create({ name, kind: 'dom' })).project.id;
+                const ids = [await page('un'), await page('deux')];
+                w.__cam = []; w.__got = {};
+                const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+                navigator.mediaDevices.getUserMedia = (/** @type {any} */ c) => { w.__cam.push(document.querySelectorAll('dialog.chat-dialog[open]').length); return real(c); };
+                // as main hands on what a project's page asks
+                w.__ask = (/** @type {string} */ id, /** @type {number} */ n) => { w.LolComputer.app.published.page({ id, project: ids[n], inputs: {}, camera: true }, (/** @type {any} */ l) => { if (!l.step) w.__got[id] = l; }); };
+            });
+            const cams = () => h.eval(() => /** @type {any} */ (window).__cam);
+            const got = (/** @type {string} */ id) => h.waitFor((k) => /** @type {any} */ (window).__got[k] || null, { timeout: 8000, args: [id] });
+            const ask = (/** @type {string} */ id, n = 0) => h.eval((i, k) => { /** @type {any} */ (window).__ask(i, k); }, id, n);
+
+            await ask('a'); await dialog(h);
+            await ask('b', 1);
+            await new Promise((r) => setTimeout(r, 700));
+            h.eq(await cams(), [0], 'one question on the screen: the camera of the second page is not opened behind it');
+            await h.input.click(`${DIALOG} .chat-dialog-cancel`);
+            h.eq((await got('a')).out, { picture: null });
+            h.assert(/“deux”/.test((await dialog(h)).text), 'then the second page has its question');
+            await h.input.click(`${DIALOG} .chat-dialog-cancel`);
+            await got('b');
+
+            await ask('c', 1);
+            h.eq((await got('c')).out, { picture: null }, 'a page that asks again at once has its answer');
+            h.eq([(await cams()).length, await noDialog(h)], [2, 0], 'and the camera stays closed');
+            await new Promise((r) => setTimeout(r, 1700));
+            await ask('d', 1);
+            await dialog(h);
+            await h.input.click(`${DIALOG} .chat-dialog-cancel`);
+            h.eq((await got('d')).out, { picture: null }, 'a click of the person a moment later opens it');
         },
     },
 ];

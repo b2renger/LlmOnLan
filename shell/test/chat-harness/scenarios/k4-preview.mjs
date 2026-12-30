@@ -228,4 +228,23 @@ export default [
             h.eq(asked.length, 0, 'drawing a page spends no generation');
         },
     },
+
+    {
+        // The computer-box skill says d3 is there in any box whose code names it; an HTML page's own scripts had none until 2026-12-30.
+        name: 'k4-preview-an-html-page-may-use-d3',
+        needsMock: true,
+        timeoutMs: 60000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await open(h);
+            await h.eval(() => { const w = /** @type {any} */ (window); w.__d3 = []; addEventListener('message', (e) => { if (e.data && e.data.d3says) w.__d3.push(e.data.d3says); }); });
+            const source = '<p id="r"></p><script>let r; try { r = "sum " + d3.sum([1, 2, 3]); } catch (e) { r = "failed: " + e.message; } document.getElementById("r").textContent = r; parent.postMessage({ d3says: r }, "*");</' + 'script>';
+            const box = await h.computer.place('preview', 40, 40);
+            await h.computer.set(box, { mode: 'html', source, live: true });
+            await h.computer.run({});
+            const said = await h.waitFor(() => { const w = /** @type {any} */ (window); return w.__d3.length ? w.__d3 : null; }, { timeout: 15000 });
+            h.assert(said.every((/** @type {string} */ x) => x === 'sum 6'), JSON.stringify(said));
+        },
+    },
 ];

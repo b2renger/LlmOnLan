@@ -95,7 +95,7 @@ export interface AppsDeps {
     pickMs?: number;
 }
 type Out = { text: string; isError?: boolean; content?: object[] };
-export interface AppsFace { tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>) => Promise<Out> }
+export interface AppsFace { tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<Out> }
 
 const S = (properties: object, required: string[]) => ({ type: 'object', properties, required });
 const APP = { type: 'string', description: 'the app\'s id, e.g. photocraft' };
@@ -252,7 +252,7 @@ export function makeAppsDoor(deps: AppsDeps) {
         }
         return text(`The person picked ${names.length > 1 ? `${names.length} files` : 'a file'}, now in this chat's folder: ${names.map((n) => JSON.stringify(n)).join(', ')}. Open ${names.length > 1 ? 'each' : 'it'} in the app by that name.`);
     }
-    async function askFile(row: AppRow, folder: string): Promise<Out> {
+    async function askFile(row: AppRow, folder: string, gone?: AbortSignal): Promise<Out> {
         const late = picked.get(folder); if (late) { picked.delete(folder); return late; }
         if (asking && asking.folder !== folder) return text('The file window is already open for another chat: the person answers that one first.', true);
         if (!asking) {
@@ -263,13 +263,16 @@ export function makeAppsDoor(deps: AppsDeps) {
         }
         const w = asking; let t: NodeJS.Timeout | undefined;
         w.waiting++;
-        const out = await Promise.race([w.done, new Promise<null>((r) => { t = setTimeout(() => r(null), deps.pickMs ?? PICK_MS); })]);
+        const out = await Promise.race([w.done, new Promise<null>((r) => {
+            t = setTimeout(() => r(null), deps.pickMs ?? PICK_MS);
+            if (gone?.aborted) r(null); else gone?.addEventListener('abort', () => r(null), { once: true });   // Stop in the chat: the file picked now is the next call's
+        })]);
         w.waiting--; clearTimeout(t);
         return out || text('The file window is still open and nothing is picked yet. Tell the person it waits for them, and to write to you once they have picked; then call ask_for_file again.');
     }
 
     // --- the five tools -----------------------------------------------------------------------------------------------
-    async function call(chat: string, name: string, a: Record<string, unknown>): Promise<Out> {
+    async function call(chat: string, name: string, a: Record<string, unknown>, gone?: AbortSignal): Promise<Out> {
         if (name === 'list_apps') return text(shown().map(say).join('\n') || 'No creative app is switched on. The person switches one on ' + HOW_ON + '.');
         const want = String(a.app || '').trim().toLowerCase();
         const row = shown().find((r) => r.id === want || r.name.toLowerCase() === want);
@@ -277,7 +280,7 @@ export function makeAppsDoor(deps: AppsDeps) {
         if (row.tool) return text(`${row.name} has its own tool in this chat, called directly, not through this one: ${deps.on(row.id) ? `if you do not have it, the person switches on ${row.tool} with the + button beside the message box, then Tools` : `the person switches it on first ${HOW_ON}`}.`, true);
         if (!deps.on(row.id)) return text(`${row.name} is switched off. The person switches it on ${HOW_ON}.`, true);
         const folder = folderFor(chat);
-        if (name === 'ask_for_file') return askFile(row, folder);
+        if (name === 'ask_for_file') return askFile(row, folder, gone);
         const turn = (line.get(folder) || Promise.resolve()).catch(() => { /* its own caller has it */ }).then(() => inApp(row, folder, name, a));
         line.set(folder, turn); void turn.catch(() => { /* returned below */ }).then(() => { if (line.get(folder) === turn) line.delete(folder); });
         try { return await turn; } catch (e) { return text(scrub(String((e as Error)?.message || e), folder), true); }
@@ -292,9 +295,10 @@ export function makeAppsDoor(deps: AppsDeps) {
         }
         // Three levels meet here (this server's tools, the app's, and the commands many apps keep inside one of theirs): a call
         // at the wrong level is answered with the right one (step 0: two refusals in three were that).
-        const tool = String(a.tool || '').replace(/^lol[-_]apps_/, '').replace(new RegExp(`^${re(row.id)}[_.:/-]`), '');
+        const asked = String(a.tool || '').replace(/^lol[-_]apps_/, ''); const own = (n: string) => tools.some((t) => t.name === n);
+        const tool = own(asked) ? asked : asked.replace(new RegExp(`^${re(row.id)}[_.:/-]`), '');
         if (TOOLS.some((t) => t.name === tool)) return text(`${tool} is not a tool of ${row.name}: call ${tool} itself, not through run_tool.`, true);
-        if (!tools.some((t) => t.name === tool)) return text(`${row.name} has no tool ${tool.slice(0, 60)}. Its tools: ${tools.map((t) => t.name).join(', ')}.`, true);
+        if (!own(tool)) return text(`${row.name} has no tool ${tool.slice(0, 60)}. Its tools: ${tools.map((t) => t.name).join(', ')}.`, true);
         let args: unknown = a.arguments ?? {};
         if (typeof args === 'string') { try { args = JSON.parse(args); } catch { /* said below */ } }
         if (!args || typeof args !== 'object' || Array.isArray(args)) return text('arguments must be an object.', true);
@@ -321,7 +325,7 @@ export function makeAppsDoor(deps: AppsDeps) {
 
     return {
         /** What /apps answers a chat with. */
-        face: (chat: string): AppsFace => ({ tools: TOOLS, instructions: instructions(), call: (n, a) => call(chat, n, a) }),
+        face: (chat: string): AppsFace => ({ tools: TOOLS, instructions: instructions(), call: (n, a, gone) => call(chat, n, a, gone) }),
         /** A signed link's file, or null. */
         fileFor(rel: string, sig: string): { file: string; mime: string } | null {
             if (typeof sig !== 'string' || sig.length !== 32 || !crypto.timingSafeEqual(Buffer.from(signOf(deps.secret, rel)), Buffer.from(sig.replace(/[^\x20-\x7e]/g, '?')))) return null;
@@ -340,7 +344,11 @@ export function makeAppsDoor(deps: AppsDeps) {
             const row = rows.find((r) => r.id === id && r.args); if (!row) return { ok: false, why: 'no such app' };
             const exe = find(row); if (!exe) return { ok: false, why: 'it is not installed on this computer' };
             const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-app-test-')); const l = start(row, exe, dir);
-            try { const r = await l.ready; return { ok: true, name: row.name, version: r.version, tools: r.tools.length }; } catch (e) { return { ok: false, why: scrub(String((e as Error)?.message || e), dir) }; } finally { l.p.kill(); try { fs.rmdirSync(dir); } catch { /* the app left something */ } }
+            try { const r = await l.ready; return { ok: true, name: row.name, version: r.version, tools: r.tools.length }; } catch (e) { return { ok: false, why: scrub(String((e as Error)?.message || e), dir) }; } finally {
+                // The folder goes once the app has ended, with what it wrote there: a running app holds its files.
+                await new Promise<void>((r) => { if (l.p.exitCode !== null || l.p.signalCode !== null || !l.p.pid) return r(); setTimeout(r, 2000); l.p.once('close', () => r()); l.p.kill(); });
+                try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch { /* the app holds a file: the system's temporary folder keeps it */ }
+            }
         },
         /** Every app's process ended (the app quits, the data folder moves), or one app's (its switch off). */
         async stop(id?: string): Promise<void> {

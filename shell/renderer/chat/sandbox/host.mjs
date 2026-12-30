@@ -448,7 +448,7 @@ export function createSandbox(o = {}) {
       html: markup ? String(req.code || '') : (req.html === undefined ? '' : String(req.html)),
       css: req.css === undefined ? '' : String(req.css),
       params: req.inputs && typeof req.inputs === 'object' ? req.inputs : {},
-      libs: Array.isArray(req.libs) ? req.libs.map(String) : libsFor(kind, markup ? '' : String(req.code || '')),
+      libs: Array.isArray(req.libs) ? req.libs.map(String) : libsFor(kind, `${req.code || ''}\n${req.html || ''}`),   // a page's own scripts may name d3 too
       // A chat answer's web page (render/code.mjs): the guest loads it as a page loads (its load events fire, it scrolls).
       page: markup && req.page === true,
     };
@@ -725,7 +725,7 @@ export function createSandbox(o = {}) {
       rearmIfAllowed(req);
       if (!(await boot())) return { ok: false, ms: 0, error: fail(unavailable()) };
       const kind = String(req.kind || 'dom');
-      await ensureLibs(req.libs || libsFor(kind, String(req.code || '')));
+      await ensureLibs(req.libs || libsFor(kind, `${req.code || ''}\n${req.html || ''}`));
       runs++;
       logs = []; errors = [];
       setState('running');

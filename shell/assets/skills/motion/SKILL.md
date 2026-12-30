@@ -89,7 +89,8 @@ leave `y` out: it stands on the floor of the place), `size` its height in pixels
 - **Places,** `k.set(g, 'name', { cam })`, then `k.front` with the same: `paysage` `ville` `classe` `atelier` `mer` `espace` `trame` (floating
   shapes): they come furnished (a sun and clouds outside, a blackboard, a shelf), so add no second sun. Two backdrops for a close-up: `cercle` (`x`: where the disc is) and `rayons`.
 - **Colours** are roles, so a film stays in its palette: `a` red, orange or pink, `b` blue, `c` yellow, `d` green (violet in `neon` `ville` and `bd`
-  `nuit`), `ink`, `white`. For what is brown (bread, wood, earth, fur): `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
+  `nuit`; `neon` `foret` has `b` green and `d` blue, `riso` `menthe` has `c` mint), `ink`, `white` (in `mer`, `tableau` and `neon` both are light: never
+  one on the other). For what is brown (bread, wood, earth, fur): `hair1` dark, `hair2` golden, `skin1` pale. Never a `#` code.
 - **Words:** `k.title(g, text, { x, y, size, align, show, gone, color })`, big letters, `y` their top, `\n` breaks the line where the sentence
   breathes; `k.text(…)`, smaller. Both return `{ bottom }`: put what follows at `bottom + 30`.
 - **Numbers:** `k.bars(g, [['Lun', 212], ['Mar', 348]], { x, y, w, h, p: prog(t, 0.5, 2), unit: ' %' })`.
@@ -126,13 +127,13 @@ Only files that are in the project (look with your file tools; never invent one)
 ```js
 // add picture, clip, drawing to the import line
 const photo = await picture('refs/photo.jpg'), sea = await clip('refs/vague.mp4'), logo = await drawing('refs/logo.svg');
-// in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })   printed the style's way; no w: the whole picture
+// in a draw: k.photo(g, photo, { x: 700, y: 540, w: 900, zoom: 1.1 })   printed the style's way; no w: it fills the picture, its edges cut to fit
 // in an async draw: k.photo(g, await sea.at(t))                         a clip; sea.seconds is its length
 // k.put(g, logo, { x: 960, size: 400 })                                 an SVG becomes a subject
 ```
 
 - **A voice for a shot:** `sound: 'refs/voix-1.wav'`; without `seconds`, the shot lasts as long as its voice. **A music under
-  everything**, on the film: `sound: { file: 'refs/musique.mp3', volume: 0.25 }`.
+  everything**, on the film: `sound: { file: 'refs/musique.mp3', volume: 0.25, loop: true }` (as long as the film).
 - **three.js in a shot:** one renderer made before `film`, no animation loop; in `draw`, set everything from `t`, render, then
   `g.drawImage(renderer.domElement, 0, 0, s.width, s.height)`.
 
@@ -142,4 +143,4 @@ const photo = await picture('refs/photo.jpg'), sea = await clip('refs/vague.mp4'
 - LlmOnLan runs the page and says what is wrong (an empty shot, one that does not move, a text cut, hidden or hard to read). If such errors
   come back to you, fix those shots.
 - To show it to you, the person presses **Planche** (Contact sheet) in the page, then **Annotate** and **Send to the agent**.
-- Tell the person: press **Fabriquer le film**, wait, then **Enregistrer**. The .mp4 is their file; the page needs LlmOnLan.
+- Tell the person: press **Fabriquer le film**, wait, then **Enregistrer** (a page not in `fr`: **Make the film**, **Save the film**). The .mp4 is their file; the page needs LlmOnLan.

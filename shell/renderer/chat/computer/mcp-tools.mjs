@@ -21,7 +21,10 @@ export { modelSettings, PERSON_ONLY };
 
 const ok = (/** @type {any} */ v) => /** @type {ToolOut} */ ({ text: typeof v === 'string' ? v : JSON.stringify(v, null, 1) });
 const no = (/** @type {string} */ msg) => /** @type {ToolOut} */ ({ text: msg, isError: true });
-const RUN_WAIT_MS = 10 * 60 * 1000;
+/** Open WebUI drops a tool call at 300 s (published.mjs WAIT_MS): a longer run is answered before, with what is done so far. */
+const RUN_WAIT_MS = 270 * 1000;
+/** A setting longer than this is cut for the model: a Document box holds up to 200,000 characters. Code is whole well before it. */
+const LONG = 20000;
 
 function doors() {
   const L = /** @type {any} */ (window).LolComputer;
@@ -37,13 +40,30 @@ function brief(v) {
   return s.length > 1500 ? `${s.slice(0, 1500)}… (${s.length} characters)` : s;
 }
 
+const STAYS = /^\((a picture|a sound|a file), \d+ KB: it stays in the box\)$|… \(cut here: \d+ characters in all, the rest stays in the box\)$/;
+/** A box's settings as a model reads them: the bytes of a picture or a sound stay in the box (one photo was 359,000
+ * tokens, more than any farm of ours takes, and the chat keeps every answer). @param {any} v @returns {any} */
+function told(v) {
+  if (typeof v === 'string') {
+    const d = v.length > 2000 && /^data:(\w+)\//.exec(v);
+    if (d) return `(${d[1] === 'image' ? 'a picture' : d[1] === 'audio' ? 'a sound' : 'a file'}, ${Math.round(v.length * 0.75 / 1024)} KB: it stays in the box)`;
+    return v.length > LONG ? `${v.slice(0, LONG)}… (cut here: ${v.length} characters in all, the rest stays in the box)` : v;
+  }
+  if (Array.isArray(v)) return v.map(told);
+  return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, told(x)])) : v;
+}
+/** Words of told() that a model wrote back: the box keeps what it holds. @param {any} v @returns {boolean} */
+const echoed = (v) => (typeof v === 'string' ? STAYS.test(v) : !!v && typeof v === 'object' && Object.values(v).some(echoed));
+/** @param {string} type @param {any} s */
+const fromModel = (type, s) => modelSettings(type, Object.fromEntries(Object.entries(s && typeof s === 'object' ? s : {}).filter(([, v]) => !echoed(v))));
+
 /** The open graph, as a model reads it. @param {any} comp */
 function graphOf(comp) {
   const d = comp.doc();
   return {
     id: comp.docId(),
     title: d.title || '',
-    boxes: d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: p.settings, state: p.state || null, value: brief(p.value), error: p.error || null })),
+    boxes: d.parts.map((/** @type {any} */ p) => ({ id: p.id, type: p.type, settings: told(p.settings), state: p.state || null, value: brief(p.value), error: p.error || null })),
     arrows: d.wires.map((/** @type {any} */ w) => ({ id: w.id, from: w.from, to: w.to, port: w.port, label: w.label || '' })),
   };
 }
@@ -114,12 +134,14 @@ export async function runTool(name, args, gone) {
       const key = String(a.type || '');
       const entry = boxTypes().find((b) => b.type === key);
       if (!entry) return no(`No box type ${key}. list_box_types gives them.`);
-      const spot = Number.isFinite(a.x) && Number.isFinite(a.y) ? { x: Number(a.x), y: Number(a.y) } : freeSpot(comp);
+      // A model's coordinates count only where a person can find the box again.
+      const near = (/** @type {any} */ v) => Number.isFinite(v) && Math.abs(v) <= 1e5;
+      const spot = near(a.x) && near(a.y) ? { x: Number(a.x), y: Number(a.y) } : freeSpot(comp);
       const id = comp.place(entry.box, spot.x, spot.y);
       if (!id) return no(`The ${key} box could not be placed.`);
       const preset = creativePresets().find((p) => p.id === key);
       if (preset) comp.setSettings(id, preset.settings);
-      const { kept, left } = modelSettings(entry.box, a.settings);
+      const { kept, left } = fromModel(entry.box, a.settings);
       if (Object.keys(kept).length) comp.setSettings(id, kept);
       return ok({ id, type: entry.box, preset: preset ? key : null, ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) });
     }
@@ -148,9 +170,9 @@ export async function runTool(name, args, gone) {
       const box = comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id);
       if (!box) return no(`No box ${a.id} in the open graph.`);
       if (!a.settings || typeof a.settings !== 'object') return no('settings must be an object.');
-      const { kept, left } = modelSettings(box.type, a.settings);
+      const { kept, left } = fromModel(box.type, a.settings);
       if (Object.keys(kept).length) comp.setSettings(String(a.id), kept);
-      return ok({ id: a.id, settings: comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id).settings, ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) });
+      return ok({ id: a.id, settings: told(comp.doc().parts.find((/** @type {any} */ p) => p.id === a.id).settings), ...(left.length ? { left_for_a_person: left, note: LEFT_NOTE } : {}) });
     }
     // What a model built wrong, it takes back (COMPUTER_BACKEND_PLAN step 1). Undo in the Computer brings a box or an arrow back.
     case 'remove_box': {
@@ -182,9 +204,9 @@ export async function runTool(name, args, gone) {
       if (handed(comp.doc())) return no(HANDED_NOTE);
       if (published && published.running()) return no('The Computer is running a published graph at the moment. Try again when it has finished.');
       await comp.run(a.from ? { mode: 'from', seeds: [String(a.from)] } : {});
-      const until = Date.now() + RUN_WAIT_MS;
+      const until = Date.now() + (Number((/** @type {any} */ (window).__lolChatTestFlags || {}).publishedWaitMs) || RUN_WAIT_MS);
       while (comp.running() && Date.now() < until) await new Promise((r) => setTimeout(r, 250));
-      return ok(graphOf(comp));
+      return ok({ ...(comp.running() ? { still_running: 'The graph is still running: this is what is done so far. Call read_graph in a while for the rest; do not run it again.' } : {}), ...graphOf(comp) });
     }
     default:
       return no(`No tool named ${name}.`);

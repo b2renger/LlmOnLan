@@ -15,8 +15,10 @@ async function withGraph(body, { armed = false } = {}) {
   let doc = { ...createDoc({ id: 'g1', now: () => 1 }), title: 'First', parts: ['a', 'b', 'c'].map(part), wires: [{ id: 'w1', from: 'a', to: 'b', port: 'in' }, { id: 'w2', from: 'b', to: 'c', port: 'in' }] };
   const other = { id: 'g2', title: 'Other', parts: 0 };
   const comp = {
-    docId: () => 'g1', doc: () => doc,
+    docId: () => 'g1', doc: () => doc, running: () => g.window.busy === true, run: async () => {},
+    setSettings: (id, more) => { doc = { ...doc, parts: doc.parts.map((p) => (p.id === id ? { ...p, settings: { ...p.settings, ...more } } : p)) }; },
     remove: (ids) => { doc = removeParts(doc, ids); return true; },
+    place: (type, x, y) => { doc = { ...doc, parts: [...doc.parts, { ...part('new' + doc.parts.length), type, x, y }] }; return doc.parts.at(-1).id; },
     unwire: (id) => { if (!doc.wires.some((w) => w.id === id)) return false; doc = removeWire(doc, id); return true; },
   };
   const library = { list: () => [{ id: 'g1', title: doc.title, parts: 3 }, other], rename: async (id, title) => { if (id === 'g1') doc = { ...doc, title }; else other.title = title; } };
@@ -45,6 +47,13 @@ export default (test) => {
     assert.ok(none.isError && /No box b/.test(none.text));
   }));
 
+  test('add_box: a place no person would find again is not taken', () => withGraph(async (tool, now) => {
+    const at = async (a) => { const { id } = JSON.parse((await tool('add_box', { type: 'note', ...a })).text); const p = now().doc.parts.find((q) => q.id === id); return [p.x, p.y]; };
+    assert.deepEqual(await at({ x: -300, y: 400 }), [-300, 400]);
+    const free = await at({});
+    for (const a of [{ x: 1e12, y: 0 }, { x: 0, y: -1e9 }, { x: 'left', y: 3 }]) { const [x, y] = await at(a); assert.ok(y === free[1] && x < 1e4, JSON.stringify([a, x, y])); }
+  }));
+
   test('rename_graph: the open graph by default, another by its id, never an empty title or an unknown id', () => withGraph(async (tool, now) => {
     assert.deepEqual(JSON.parse((await tool('rename_graph', { title: '  Caption a photo ' })).text), { id: 'g1', title: 'Caption a photo' });
     assert.equal(now().doc.title, 'Caption a photo');
@@ -53,6 +62,28 @@ export default (test) => {
     assert.equal((await tool('rename_graph', { title: '  ' })).isError, true);
     assert.equal((await tool('rename_graph', { id: 'nope', title: 'x' })).isError, true);
     assert.equal(now().doc.title, 'Caption a photo');
+  }));
+
+  test('a photo and a whole document stay in their boxes: a model reads that they are there, and writing that back changes nothing', () => withGraph(async (tool, now) => {
+    const photo = `data:image/jpeg;base64,${'A'.repeat(480000)}`; const book = 'word '.repeat(40000);
+    const long = JSON.parse((await tool('set_box', { id: 'a', settings: { dataUrl: photo, name: 'photo.jpg', pages: [{ text: book }], code: 'x'.repeat(9000) } })).text).settings;
+    const read = await tool('read_graph'); const box = JSON.parse(read.text).boxes[0].settings;
+    assert.ok(read.text.length < 60000, `${read.text.length} characters: one photo was 487,180 (359,000 tokens) before 2026-12-30`);
+    assert.deepEqual(box, long, 'the same words from both');
+    assert.equal(box.dataUrl, '(a picture, 352 KB: it stays in the box)'); assert.equal(box.name, 'photo.jpg');
+    assert.match(box.pages[0].text, /… \(cut here: 200000 characters in all, the rest stays in the box\)$/); assert.equal(box.code.length, 9000, 'code is whole, to be worked on');
+    await tool('set_box', { id: 'a', settings: { ...box, name: 'other.jpg' } });
+    const kept = now().doc.parts[0].settings;
+    assert.deepEqual([kept.dataUrl === photo, kept.pages[0].text === book, kept.name], [true, true, 'other.jpg']);
+  }));
+
+  test('run_graph answers before Open WebUI stops listening (300 s), and says the graph goes on', () => withGraph(async (tool) => {
+    const w = /** @type {any} */ (globalThis).window; w.busy = true; w.__lolChatTestFlags = { publishedWaitMs: 40 };
+    const late = setTimeout(() => { w.busy = false; }, 1500);
+    const t0 = Date.now(); const out = JSON.parse((await tool('run_graph')).text); clearTimeout(late);
+    assert.ok(Date.now() - t0 < 1200, `${Date.now() - t0} ms`);
+    assert.match(out.still_running, /read_graph/);
+    w.busy = false; assert.equal(JSON.parse((await tool('run_graph')).text).still_running, undefined);
   }));
 
   test('while the outputs are armed, none of them changes anything', () => withGraph(async (tool, now) => {

@@ -149,7 +149,8 @@ void loop() {
 - **Never answer on the topic you listen to:** the board would hear its own answer. Report on another topic
   (`lol/board1/status`), or not at all.
 - In the Computer: a Receive box on the bus with the topic `lol/+/pot`; a Send box on the bus to `lol/board1/led`;
-  a Trigger box on a topic runs the graph on each message, only while the outputs are armed. What comes from the bus is
+  a Trigger box on a topic runs the graph when a message comes, only while the outputs are armed, at most once every 2 seconds
+  and 60 times an hour (for a sensor that speaks often, put 1800 in *At most runs per hour*). What comes from the bus is
   `{ topic, data }`: in a Code box the reading is `inputs.in[0].data.pot`, not `inputs.in[0].pot`.
 
 ## In the Computer

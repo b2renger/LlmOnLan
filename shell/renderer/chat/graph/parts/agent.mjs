@@ -84,7 +84,8 @@ export function toolsFor(o) {
 
 /** PURE: one step's answer shape — every field required (strict engines), only the fields these tools use. @param {string[]} tools */
 export function stepSchema(tools) {
-  /** @type {Record<string, any>} */ const properties = { tool: { type: 'string', enum: tools }, why: { type: 'string' } };
+  /** @type {Record<string, any>} */ const properties = { tool: { type: 'string', enum: tools } };
+  if (tools.length > 1) properties.why = { type: 'string' };   // the last step has one place to write in
   if (tools.includes('run_code')) properties.code = { type: 'string' };
   if (tools.includes('fetch')) properties.url = { type: 'string' };
   if (tools.includes('laya')) {
@@ -105,7 +106,7 @@ export function sketch(v, depth = 0) {
   if (typeof v === 'string') return v.length > 300 ? `${v.slice(0, 300)}… (${v.length - 300} more characters)` : v;
   if (Array.isArray(v)) {
     const head = v.slice(0, 8).map((x) => sketch(x, depth + 1));
-    if (v.length > 8) head.push(`… ${v.length - 8} more items (${v.length} in all)`);
+    if (v.length > 8) head.push(`… ${v.length - 8} more items not shown here (${v.length} in all)`);
     return head;
   }
   if (v && typeof v === 'object') {
@@ -117,11 +118,11 @@ export function sketch(v, depth = 0) {
   return v;
 }
 
-/** PURE: a value as the model reads it — its sketch as JSON (or the text), cut at `n` characters with the rest counted. @param {unknown} v @param {number} [n] */
+/** PURE: a value as the model reads it — whole when it fits in `n` characters, else its sketch (or the text), cut there with the rest counted. @param {unknown} v @param {number} [n] */
 export function preview(v, n = PREVIEW) {
   let s;
   if (typeof v === 'string') s = v;
-  else { try { s = JSON.stringify(sketch(v)); } catch { s = String(v); } }
+  else { try { const all = JSON.stringify(v); s = all && all.length <= n ? all : JSON.stringify(sketch(v)); } catch { s = String(v); } }
   s = String(s == null ? 'null' : s);
   return s.length > n ? `${s.slice(0, n)}… (${s.length - n} more characters)` : s;
 }

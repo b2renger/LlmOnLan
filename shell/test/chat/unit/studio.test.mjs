@@ -407,7 +407,8 @@ export default (test) => {
       assert.equal((await post('{')).status, 400);
       assert.equal((await fetch(origin + PAGE_GRAPHS_PATH)).status, 404, 'there is nothing to GET');
       assert.equal((await fetch(`${origin}/index.html`, { method: 'POST', headers: { origin } })).status, 405, 'and no other POST');
-      assert.ok(await post(JSON.stringify({ graph: 'x', inputs: { p: 'A'.repeat(13 * 1024 * 1024) } })).then((x) => x.status === 413, () => true), 'too big: refused, or cut');
+      // Too big is said, never a connection cut in the middle: the page then says LlmOnLan is not here (14 times of 15 before 2026-12-30).
+      for (const mb of [13, 24, 24]) { const big = await post(JSON.stringify({ graph: 'x', inputs: { p: 'A'.repeat(mb * 1024 * 1024) } })); assert.deepEqual([big.status, (await big.json()).error], [413, 'That is too big: 12 MB at most.']); }
       assert.deepEqual(sent, []);
 
       // A run: steps as they come, then what comes out. The project is the server's own, whatever the page says.

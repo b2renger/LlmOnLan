@@ -117,6 +117,32 @@ export default (test) => {
     assert.equal(small.asked.filter((u) => u.includes('/data/')).length, 1);
   });
 
+  test('open data: what data.gouv.fr no longer counts in its profile is asked for, and never said to be zero', async () => {
+    // Its answer, seen on 2026-12-30: a plain-text column comes with 0 distinct values, 0 missing and none listed.
+    const none = { tops: [], nb_distinct: 0, nb_missing_values: 0 };
+    const header = ['\uFEFFNom', 'Discipline', 'Rue', 'Vide', 'Dep'];
+    const profile = { profile: {
+      header, total_lines: 250, categorical: ['Discipline', 'Rue', 'Dep'],
+      columns: Object.fromEntries(['Nom', 'Discipline', 'Rue', 'Vide', 'Dep'].map((n) => [n, { format: 'string' }])),
+      profile: { Nom: none, Discipline: none, Rue: none, Vide: { ...none, nb_missing_values: 250 }, Dep: { tops: [{ value: '75', count: 250 }], nb_distinct: 1, nb_missing_values: 0 } },
+    } };
+    const groups = (/** @type {string} */ c, /** @type {any[]} */ rows, /** @type {any} */ next) => ({ data: rows.map(([v, n]) => ({ [c]: v, [`${c}__count`]: n })), links: { next }, meta: {} });
+    const over = {
+      [addresses.profile(RID)]: profile,
+      [addresses.groups(RID, 'Discipline')]: groups('Discipline', [['Livre', 40], [null, 0], ['Musique', 200]], null),
+      [addresses.groups(RID, 'Rue')]: groups('Rue', [['rue A', 1]], 'more'),
+    };
+    const f = farm(over);
+    const cols = (await readDataset(f, { resource: RID }, 10)).columns;
+    assert.deepEqual(f.asked.filter((u) => u.includes('__groupby')), [addresses.groups(RID, 'Discipline'), addresses.groups(RID, 'Rue')], 'only the columns with few values, only when the profile has none');
+    assert.deepEqual(cols[1], { name: 'Discipline', format: 'string', distinct: 2, missing: 10, tops: [{ value: 'Musique', count: 200 }, { value: 'Livre', count: 40 }] }, 'counted over the whole file, the most common first');
+    assert.deepEqual([cols[0], cols[2]], [{ name: 'Nom', format: 'string' }, { name: 'Rue', format: 'string' }], 'too many values, or not asked: nothing is claimed');
+    assert.deepEqual([cols[3].distinct, cols[3].missing], [0, 250], 'a column that is really empty says so');
+    assert.equal(cols[4].distinct, 1, 'a counted column is left alone');
+    const refused = await readDataset(farm({ ...over, [addresses.groups(RID, 'Discipline')]: { fail: NOT_FOUND } }), { resource: RID }, 10);
+    assert.deepEqual(refused.columns[1], { name: 'Discipline', format: 'string' }, 'a refusal costs the counts, never the dataset');
+  });
+
   test('open data: a file link finds its dataset; the failures read as sentences', async () => {
     const f = farm();
     const v = await readDataset(f, { resource: RID }, 10);

@@ -58,6 +58,7 @@ export default (test) => {
       const r = await runAgent({ task: 't', maxSteps: 4, tools: { boom: { description: 'fails', run: () => { throw new Error('it broke'); } } } });
       assert.equal(r.stopped, 'max-steps');
       assert.equal(r.answer, '');
+      assert.ok(r.steps.every((s) => s.args && typeof s.why === 'string'), 'every step has its args and its why: a page that shows them does not throw on a malformed reply');
       assert.deepEqual(r.steps.map((s) => s.error.split(':')[0].split(' —')[0]), ['the reply was not the JSON object asked for', 'there is no tool "nope"', 'it broke', 'it broke']);
       assert.match(f.bodies[3].messages[1].content, /Step 4 of 4, the LAST/, 'the last step is told to answer');
     } finally { f.restore(); }

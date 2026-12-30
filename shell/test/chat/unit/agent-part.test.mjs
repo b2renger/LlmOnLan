@@ -60,6 +60,7 @@ export default (test) => {
     assert.deepEqual(s.required, ['tool', 'why', 'code', 'answer']);
     assert.equal(s.additionalProperties, false);
     assert.deepEqual(stepSchema(['answer']).properties.tool.enum, ['answer'], 'the last step can only answer');
+    assert.deepEqual(stepSchema(['answer']).required, ['tool', 'answer'], 'and has no other field to put it in: Qwen4 wrote it in "why" and left "answer" empty');
     assert.deepEqual(stepSchema(['run_code', 'fetch', 'laya', 'answer']).required, ['tool', 'why', 'code', 'url', 'question', 'options', 'from', 'answer']);
   });
 
@@ -79,6 +80,10 @@ export default (test) => {
     assert.match(prompt, /step 2 of at most 3/);
     assert.match(promptFor({ task: 'x', inputs: {}, hosts: [], k: 3, max: 3, tools: ['answer'], steps: [] }).prompt, /the LAST: use answer now/);
     assert.equal(preview('x'.repeat(2000), 10), 'xxxxxxxxxx… (1990 more characters)');
+    // 21 regions and their counts fit: shown whole. Cut to 8 whatever their size, Qwen4 made up the others (2 runs of 14, 2026-12-30).
+    const regions = Array.from({ length: 21 }, (_, i) => ({ region: `Region number ${i}`, count: 400 - i }));
+    assert.equal(preview({ data: regions }), JSON.stringify({ data: regions }));
+    assert.match(preview(Array.from({ length: 900 }, (_, i) => `row ${i}`)), /"row 7","… 892 more items not shown here \(900 in all\)"\]$/);
   });
 
   test('agent: code over the inputs, then an answer — with every step shown under it', async () => {

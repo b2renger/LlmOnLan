@@ -48,6 +48,8 @@ const STOPPED_PAGE = 'It was stopped in the Computer.';
 const PAGES_KEY = 'computer:pages';
 /** After a No, a page that asks again at once is told so, without another question on the screen. */
 const REFUSED_MS = 30 * 1000;
+/** The camera window closed: a click of the person on the page comes later than this, a page in a loop does not. */
+const CAMERA_PAUSE_MS = 1500;
 const PANEL = 'publish';
 
 /** @param {any} app */
@@ -190,10 +192,12 @@ export function install(app) {
     if (shown()) paint();
   };
   /** @type {Map<string, number>} */ const refused = new Map();
+  /** When a person last closed the camera window of a page. @type {Map<string, number>} */ const noCamera = new Map();
   /** One question on the screen at a time. @type {Promise<any>} */ let asking = Promise.resolve();
-  /** @param {{title: string, body: any, ok: string}} o @param {AbortSignal} gone @returns {Promise<boolean>} */
-  const askPerson = (o, gone) => {
-    const mine = asking.then(() => {
+  /** `open` is done once it is this question's turn. @param {{title: string, body: any, ok: string, open?: () => Promise<void>}} o @param {AbortSignal} gone @returns {Promise<boolean>} */
+  const askPerson = ({ open, ...o }, gone) => {
+    const mine = asking.then(async () => {
+      if (open && !gone.aborted) await open();
       if (gone.aborted) return false;
       const w = windowDoor();
       if (w) void w.forward();   // the page may be in a browser, or in a window of its own
@@ -210,18 +214,25 @@ export function install(app) {
     if (!got.ok) throw new Error(t('publish.pageNoProject'));
     const { id: project, name: page, createdAt: created } = got.project;
     if (msg.camera) {
+      // A Cancel stands: a page that asks again by itself is answered without the camera, for as long as it goes on asking.
+      if (Date.now() - (noCamera.get(project) || 0) < CAMERA_PAUSE_MS) {
+        noCamera.set(project, Date.now());
+        await new Promise((r) => setTimeout(r, 300));
+        return { picture: null };
+      }
       step({ text: t('publish.stepAsk') });
       const video = document.createElement('video');
       video.className = 'comp-page-camera';
-      let cam;
-      try { cam = await openCamera(video); } catch (e) { throw new Error(/** @type {any} */ (e).code === 'refused' ? t('parts.imageCameraRefused') : t('parts.imageNoCamera')); }
+      /** @type {any} */ let cam = null;
+      const open = async () => { try { cam = await openCamera(video); } catch (e) { throw new Error(/** @type {any} */ (e).code === 'refused' ? t('parts.imageCameraRefused') : t('parts.imageNoCamera')); } };
       try {
-        const yes = await askPerson({ title: t('publish.cameraTitle', { page }), body: video, ok: t('publish.cameraTake') }, gone);
+        const yes = await askPerson({ title: t('publish.cameraTitle', { page }), body: video, ok: t('publish.cameraTake'), open }, gone);
+        if (!yes && !gone.aborted) noCamera.set(project, Date.now());
         const file = yes ? await cam.snap() : null;
         const pic = file ? await app.intake.fromFile(file) : null;
         if (pic && pic.error) throw new Error(pic.error);
         return { picture: pic ? pic.dataUrl : null };
-      } finally { cam.close(); }
+      } finally { if (cam) cam.close(); }
     }
     const tool = byName(tools(), msg.graph);
     if (!tool) throw new Error(t('publish.pageNoGraph', { name: msg.graph }));

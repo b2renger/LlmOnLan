@@ -210,7 +210,7 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             const cq = own ? { ...own, tools: () => own.tools } : deps.comfyq;
             const door = apps ? deps.apps!.face(String(req.headers[CHAT_HEADER] || '')) : null;
             const answers = (await Promise.all(batch.map((m) => (door
-                ? handleRpc(m, { version: deps.version, tools: () => door.tools, call: door.call }, { name: 'llmonlan-apps', title: 'Apps on this computer', instructions: door.instructions })
+                ? handleRpc(m, { version: deps.version, tools: () => door.tools, call: door.call }, { name: 'llmonlan-apps', title: 'Apps on this computer', instructions: door.instructions }, gone.signal)
                 : comfyq
                 ? handleRpc(m, { version: deps.version, tools: cq!.tools, call: cq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: cq!.instructions })
                 : handleRpc(m, deps, COMPUTER_INFO, gone.signal))))).filter((a) => a !== null);
@@ -274,5 +274,5 @@ export const TOOLS: McpTool[] = [
     { name: 'remove_box', description: 'Remove one box of the open graph, by its id. Its arrows go with it.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
     { name: 'remove_arrow', description: 'Remove one arrow of the open graph, by the arrow\'s id (read_graph and connect_boxes give it). The boxes stay.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
     { name: 'rename_graph', description: 'Give a graph a new title: the open one, or another by its id.', inputSchema: { type: 'object', properties: { title: { type: 'string' }, id: { type: 'string' } }, required: ['title'] } },
-    { name: 'run_graph', description: 'Run the open graph (or only from one box, with from) and wait until it finishes. Returns each box\'s state and value. Outputs to devices stay a dry run.', inputSchema: { type: 'object', properties: { from: { type: 'string' } } } },
+    { name: 'run_graph', description: 'Run the open graph (or only from one box, with from) and wait until it finishes, or say it still runs after four and a half minutes. Returns each box\'s state and value. Outputs to devices stay a dry run.', inputSchema: { type: 'object', properties: { from: { type: 'string' } } } },
 ];
