@@ -337,7 +337,7 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
 ## Control Blender from the chat (opt-in)
 
 The assistant can drive **Blender running on your own machine** (create objects, run scripts, inspect the
-scene). This is **opt-in, off by default**: turn it on in Preferences (⚙) ▸ **Assistant tools** ▸ check
+scene). This is **opt-in, off by default**: turn it on in Preferences (⚙) ▸ **Creative apps** ▸ check
 **Blender tools**, and the client configures everything else automatically — it runs a local helper and
 registers it with Open WebUI for you. (A farm admin can also **recommend** it to the whole fleet from the
 admin panel; clients that never made an explicit choice then enable it automatically.)
@@ -357,8 +357,8 @@ admin panel; clients that never made an explicit choice then enable it automatic
 **Notes:**
 - **Enabling Blender tools the first time** installs a small local helper (~1 min, needs internet); after that it's instant.
 - It only works while **Blender is open with the MCP extension's server running** — otherwise the tools are listed but a call returns a "can't reach Blender" message.
-- **Port:** the extension talks on a socket port (default **9876**, in its preferences). If yours is different, set the same value in Preferences (⚙) ▸ **Assistant tools** ▸ **Blender port** — a mismatch here is the usual cause of "could not connect."
-- **Test connection** (Preferences (⚙) ▸ Assistant tools) checks both hops at once: the local helper, and **what answers** on the port: *Blender's MCP extension ✓*, the community add-on (turn it off), something else, or nothing (install the extension, allow online access, or fix the port).
+- **Port:** the extension talks on a socket port (default **9876**, in its preferences). If yours is different, set the same value in Preferences (⚙) ▸ **Creative apps** ▸ **Blender port** — a mismatch here is the usual cause of "could not connect."
+- **Test connection** (Preferences (⚙) ▸ Creative apps) checks both hops at once: the local helper, and **what answers** on the port: *Blender's MCP extension ✓*, the community add-on (turn it off), something else, or nothing (install the extension, allow online access, or fix the port).
 - **Kept out of the chat:** the extension's tools that run a hidden Blender in the background.
 - **Screenshots:** the model can ask for a picture of your Blender window (or one of its areas) to see what it did. The picture goes to the farm's model with your request, as a picture you attach would; Open WebUI keeps it with the chat in your data folder, and the farm keeps nothing. A full window is about 0.8 MB, sent again with each later message of that chat. It needs a model that sees pictures (Qwen3.6 does).
 - Use a model that's **good at tool calling**. `gemma4:12b` made 95% correct tool calls in a test with 8 tools (2026-09-27, [results](research/agent-spike/RESULTS.md)); Blender's own tools were not measured. If results are hit-or-miss, ask the operator to serve a model that calls tools well (a Qwen, for example). OWUI defaults to **Native** tool calling; if the model chats but never calls a tool, try switching **Function Calling** to **Legacy** (Chat Controls → Advanced Params) — some models served via Ollama need the prompt-based path.
@@ -367,27 +367,42 @@ admin panel; clients that never made an explicit choice then enable it automatic
 
 ## Unreal Editor and Twinmotion (opt-in)
 
-Since client v0.2.31. In Preferences (⚙) ▸ **Assistant tools**, check **Unreal Editor** (Unreal Engine 5.9 or later,
+Since client v0.2.31. In Preferences (⚙) ▸ **Creative apps**, check **Unreal Editor** (Unreal Engine 5.9 or later,
 port 8000) or **Twinmotion** (port 8100), with that app open on your computer, then switch the tool on in the Open
 WebUI chat. The text under each box in Preferences says what to set in the app. Its changes are real: save your work
 first.
 
-## PhotoCraft (opt-in)
+## The ArtCraft apps (opt-in)
 
-*Not in a release yet (after v0.2.32).* The chat can work in **PhotoCraft**, a photo editor of the ArtCraft suite, when it is installed on
-your computer: a book cover, a crop, corrected colours, a title over a picture.
+*Not in a release yet (after v0.2.32).* The chat can work in the creative apps of the **ArtCraft** suite that are installed on your
+computer. No app opens on the screen: you see its work as pictures in the answer.
 
-1. Preferences (⚙) ▸ **Assistant tools** ▸ check **PhotoCraft**. **Test connection** starts it once and says its version. If it is
-   not installed, its row has a link to its page instead.
+| Ask for | App | You get |
+|---|---|---|
+| a book cover, a crop, corrected colours, a title over a photo | PhotoCraft | PNG, JPEG, PSD |
+| a logo, an icon, a plan to laser cut | VectorCraft | SVG, PDF |
+| a leaflet, a poster, a booklet | DesignCraft | PDF |
+| the screens of an app | FigCraft | PNG |
+| an animated title | EffectCraft | MP4 |
+| a short film from your clips and photos | FilmCraft | MP4 |
+| a cartoon, a bouncing ball | AniCraft | GIF, MP4 |
+| a plan to scale, with its dimensions | CADCraft | DXF, PDF |
+| a recording cut and mixed | SoundCraft | WAV, MP3 |
+| slides, a letter or a report, a budget | DeckCraft, WordCraft, GridCraft | PPTX, DOCX, XLSX, PDF |
+| two PDFs joined, a page turned | PdfCraft | PDF |
+
+1. Preferences (⚙) ▸ **Creative apps** ▸ switch the app on. **Test connection** starts it once and says its version. The apps you do
+   not have are folded below, each with a link to its page.
 2. In an Open WebUI chat, ask: *"Make a book cover from one of my photos, with the title* La mer *on it."* The tool, *Apps on this
    computer*, is already on in new chats (with **Let the chat suggest…** off, switch it on yourself: **+ ▸ Tools**).
-3. **To use a photo of yours, let the assistant ask for it:** the computer's file window opens, and the file you pick is copied into
-   that chat's folder. A photo attached to the message does not reach PhotoCraft: Open WebUI gives a tool only what the model writes.
+3. **To use a file of yours, let the assistant ask for it:** the computer's file window opens, and the file you pick is copied into
+   that chat's folder. A photo attached to the message does not reach the app: Open WebUI gives a tool only what the model writes.
 4. The finished work comes as a link in the answer. **Open their folder** in Preferences shows every chat's files, in your data folder.
 
-PhotoCraft needs no window: you see its work as pictures in the answer. What it answers goes to the farm's model with your request.
-While **Let the chat suggest this computer's apps** is on, the names of the creative apps installed here go to the farm's model with
-every message, so that the chat can offer one ([privacy](context/privacy.md)).
+A simple job takes one to three minutes; a layout, a film or a drawing to scale, up to five. **Look at the result before you use it:** the model checks its
+own work, and misses things; of four plans drawn in CADCraft, two had a wall or a door in the wrong place. What an app answers goes to the farm's model with your request. While **Let the chat suggest this
+computer's apps** is on, the names of the creative apps installed here go to the farm's model with every message, so that the chat can
+offer one ([privacy](context/privacy.md)).
 
 ## 4. A room full of people (capacity) & multiple GPU boxes
 

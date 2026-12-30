@@ -75,115 +75,109 @@
     </div>
   </div>
 
-  <!-- Preferences modal (M4) -->
+  <!-- Preferences (M4; one page a subject since 2026-12-30, the owner): the list on the left picks the page on the right -->
   <div class="modal-backdrop hidden" id="prefs-backdrop">
-    <div class="modal" id="prefs-modal">
+    <div class="modal modal-prefs" id="prefs-modal" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
       <div class="modal-head">
-        <h2>Preferences</h2>
+        <h2 id="prefs-title">Preferences</h2>
         <button class="icon-btn" id="prefs-close" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <div class="modal-body">
+      <div class="prefs-split">
+      <nav class="prefs-nav" id="prefs-nav" aria-label="Preferences">
+        <span class="prefs-group">Tools for the chat</span>
+        <button data-page="apps">Creative apps</button>
+        <button data-page="home">Home Assistant</button>
+        <span class="prefs-group">Server</span>
+        <button data-page="connection">Connection</button>
+        <span class="prefs-group">This computer</span>
+        <button data-page="data">Data location</button>
+        <button data-page="startup">Startup &amp; updates</button>
+        <button data-page="usage">Usage report</button>
+        <button data-page="about">About</button>
+      </nav>
+      <div class="modal-body prefs-pages" id="prefs-pages">
 
-        <!-- Data location -->
-        <section class="pref-sec">
-          <h3>Data location</h3>
-          <p class="pref-hint">Your work lives in this folder, on this machine: LOL Vibe's history, the Computer's graphs with their pictures, PDFs and sounds, the files its File boxes write, and Open WebUI's chats, documents and vectors. The app's own folder, on this machine too, keeps its logs (with the Computer's Record log when you turn it on: prompts and screenshots) and the Home Assistant and Git tokens, sealed by this computer. Nothing is stored on the server. Changing the folder restarts the app.</p>
-          <div class="pref-row">
-            <code class="pathbox" id="data-path">—</code>
-            <button class="btn-ghost" id="change-folder">Change folder…</button>
-          </div>
-          <p class="pref-hint hidden" id="data-client-note"></p>
-          <div class="pref-subpanel hidden" id="move-panel">
-            <p id="move-q">Move your existing data to the new folder?</p>
-            <div class="pref-actions">
-              <button class="btn-primary-sm" id="move-yes">Move my data</button>
-              <button class="btn-ghost" id="move-fresh">Start fresh</button>
-              <button class="btn-ghost" id="move-cancel">Cancel</button>
-            </div>
-            <p class="pref-hint" id="move-status"></p>
-          </div>
-        </section>
+        <!-- Creative apps: the editors the chat works in while they are open, then the ones it starts itself -->
+        <section class="pref-sec" data-page="apps">
+          <h3>Creative apps</h3>
+          <p class="pref-hint">Switch an app on, then ask for it in a chat. What an app answers (names, measures, a picture of the work) goes to the farm’s model with your request, and is kept only with the chat on this computer.</p>
 
-        <!-- Connection -->
-        <section class="pref-sec">
-          <h3>Connection</h3>
-          <p class="pref-hint">Servers are found automatically. On networks that block discovery, add one by address or set the subnet search range.</p>
-          <div class="pref-row">
-            <label class="scan-toggle"><input type="checkbox" id="pref-auto-scan" /> Auto-search the subnet</label>
-            <button class="btn-ghost" id="pref-rescan">Rescan now</button>
-          </div>
-          <div class="range-row">
-            <span class="pref-label">Search range</span>
-            <input class="in-base" id="range-base" placeholder="10.10" spellcheck="false" />
-            <span class="dotsep">.</span>
-            <input class="in-oct" id="range-t0" /><span class="to">–</span><input class="in-oct" id="range-t1" />
-            <span class="dotsep">.</span>
-            <input class="in-oct" id="range-f0" /><span class="to">–</span><input class="in-oct" id="range-f1" />
-            <button class="btn-ghost" id="range-apply">Apply</button>
-          </div>
-          <div class="pref-row">
-            <form class="add-form" id="pref-add-form" style="flex:1">
-              <input id="pref-add-host" type="text" placeholder="Add by address — e.g. 10.10.16.5" spellcheck="false" />
-              <button class="btn-primary-sm" type="submit">Add</button>
-            </form>
-          </div>
-          <div class="peerchips" id="pref-chips"></div>
-        </section>
-
-        <!-- Assistant tools (Blender) -->
-        <section class="pref-sec">
-          <h3>Assistant tools <span class="badge-exp">experimental</span></h3>
-          <p class="pref-hint">Let the assistant control <strong>Blender running on this machine</strong> — create objects, run scripts, inspect the scene — over MCP. <strong>Experimental</strong>: reliability depends on the model and your Blender setup. <strong>Off by default</strong> (a farm that recommends it turns it on, until you choose here) — turn it on here and the client sets Open WebUI up for you automatically (the first time installs a small helper, ~1&nbsp;min, needs internet). Turning it on or off restarts the chat (10–30&nbsp;s; your chats stay). It runs locally; nothing is exposed to the network.</p>
-          <div class="pref-row">
-            <label class="scan-toggle"><input type="checkbox" id="pref-blender" /> Blender tools</label>
-            <button class="btn-ghost" id="pref-blender-test">Test connection</button>
-            <span class="pref-hint" id="pref-blender-status"></span>
-          </div>
-          <div class="pref-row">
-            <label class="pref-label" for="pref-blender-port">Blender port</label>
-            <input id="pref-blender-port" type="number" min="1" max="65535" class="in-port" />
-            <span class="pref-hint">Must match the port in the <strong>MCP</strong> extension's preferences in Blender (default 9876).</span>
-          </div>
-          <p class="pref-hint">You only need to set up <strong>Blender</strong> (5.1 or later): open Blender Lab's page <strong>blender.org/lab/mcp-server</strong> and drag its install button into Blender <strong>twice</strong> (once for the Blender Lab repository, once for the <strong>MCP</strong> extension; Blender's own <em>Get Extensions</em> does not list it); then in <em>Edit ▸ Preferences ▸ System ▸ Network</em>, turn on <strong>Allow Online Access</strong> (the extension asks for it). Its server then starts by itself with Blender — then ask, e.g. “add a red cube and a sun lamp.” <strong>Test connection</strong> says what answers. LlmOnLan no longer speaks to the community BlenderMCP add-on. The tools that run a hidden Blender are kept out of the chat. The model can ask for a screenshot of your Blender window: it goes to the farm's model with your request, and is kept only with the chat on this computer. Works best with a tool-calling model (Qwen / Llama); gemma is weak at tools. Uncheck to turn the tools off if you don't use Blender.</p>
+          <h4>The chat starts these itself</h4>
           <!-- APPS_DOOR_PLAN (the owner, 2026-12-29): the creative apps behind one tool; the rows are main's list -->
+          <div id="pref-apps"></div>
           <div class="pref-row">
             <label class="scan-toggle"><input type="checkbox" id="pref-suggest-apps" /> Let the chat suggest this computer’s apps</label>
             <button class="btn-ghost" id="pref-apps-folder">Open their folder</button>
           </div>
-          <div id="pref-apps"></div>
-          <p class="pref-hint">Ask in a chat for a cover, a retouched photo, a montage: the assistant offers the app that makes it, and works in it once its switch is on. The app needs no window: you see the pictures in the answer, and each chat keeps its files in a folder of its own, in your data. <strong>To use one of your photos</strong>, ask for it: the assistant opens this computer’s file window, and only the file you pick is copied there. What an app answers (names, measures, a picture of the document) goes to the farm’s model with your request, and is kept only with the chat on this computer. While <strong>Let the chat suggest</strong> is on, the names of the creative apps installed here go to the farm’s model with every message; turned off, only the apps you switched on are named, and only in a chat where you pick the tool. No restart.</p>
-          <!-- UNREAL_MCP_PLAN (the owner, 2026-12-23): the Unreal Editor's own MCP server, in Open WebUI's env while on -->
-          <div class="pref-row">
-            <label class="scan-toggle"><input type="checkbox" id="pref-unreal" /> Unreal Editor</label>
-            <button class="btn-ghost" id="pref-unreal-test">Test connection</button>
-            <span class="pref-hint" id="pref-unreal-status"></span>
+          <p class="pref-hint">While it is on, the names of the creative apps installed here go to the farm’s model with every message. Off: only the apps you switched on are named, and only in a chat where you pick the tool.</p>
+          <details class="pref-more"><summary>How it works</summary>
+          <p class="pref-hint">Ask in a chat for a cover, a retouched photo, a montage: the assistant offers the app that makes it, and works in it once its switch is on. The app needs no window: you see the pictures in the answer, and each chat keeps its files in a folder of its own, in your data. <strong>To use one of your photos</strong>, ask for it: the assistant opens this computer’s file window, and only the file you pick is copied there. What an app answers (names, measures, a picture of the document) goes to the farm’s model with your request, and is kept only with the chat on this computer. No restart.</p>
+          </details>
+
+          <h4>Open the app first, then ask</h4>
+          <p class="pref-hint">Keep the app open while you chat, and switch its tool on in the chat. Turning a switch here on or off restarts the chat (10–30&nbsp;s; your chats stay).</p>
+
+          <div class="pref-app">
+            <div class="pref-row">
+              <label class="scan-toggle"><input type="checkbox" id="pref-blender" /> Blender <span class="badge-exp">experimental</span></label>
+              <span class="pref-what">objects, materials, scripts, the scene</span>
+              <button class="btn-ghost" id="pref-blender-test">Test connection</button>
+            </div>
+            <span class="pref-hint" id="pref-blender-status"></span>
+            <details class="pref-more"><summary>Set up Blender</summary>
+            <p class="pref-hint">You only need to set up <strong>Blender</strong> (5.1 or later): open Blender Lab's page <strong>blender.org/lab/mcp-server</strong> and drag its install button into Blender <strong>twice</strong> (once for the Blender Lab repository, once for the <strong>MCP</strong> extension; Blender's own <em>Get Extensions</em> does not list it); then in <em>Edit ▸ Preferences ▸ System ▸ Network</em>, turn on <strong>Allow Online Access</strong> (the extension asks for it). Its server then starts by itself with Blender — then ask, e.g. “add a red cube and a sun lamp.” <strong>Test connection</strong> says what answers. LlmOnLan no longer speaks to the community BlenderMCP add-on. The model can ask for a screenshot of your Blender window: it goes to the farm's model with your request, and is kept only with the chat on this computer.</p>
+            <div class="pref-row">
+              <label class="pref-label" for="pref-blender-port">Blender port</label>
+              <input id="pref-blender-port" type="number" min="1" max="65535" class="in-port" />
+              <span class="pref-hint">Must match the port in the <strong>MCP</strong> extension's preferences in Blender (default 9876).</span>
+            </div>
+            <p class="pref-hint">The first time it is switched on, a small helper is installed (~1&nbsp;min, needs internet). It is <strong>off by default</strong> (a farm that recommends it turns it on, until you choose here), it runs on this computer, and nothing is exposed to the network. The tools that run a hidden Blender are kept out of the chat. Works best with a tool-calling model (Qwen); gemma is weak at tools.</p>
+            </details>
           </div>
-          <div class="pref-row">
-            <label class="pref-label" for="pref-unreal-port">Unreal port</label>
-            <input id="pref-unreal-port" type="number" min="1" max="65535" class="in-port" />
-            <span class="pref-hint">Must match the editor's <strong>Server Port Number</strong> (default 8000).</span>
-          </div>
-          <p class="pref-hint">Let the assistant read and change the level open in the <strong>Unreal Editor on this computer</strong> (actors, assets, materials, screenshots), through its own MCP server (<strong>Unreal Engine 5.9</strong> or later, <em>experimental</em>): it is on by default and starts with the editor (<em>Edit ▸ Editor Preferences ▸ Agentic Workflows ▸ Model Context Protocol ▸ Auto Start Server</em>). Keep the editor open while you chat. Then, in an Open WebUI chat, switch on <strong>Unreal Editor</strong> in the tools and ask, e.g. “add a point light above the table.” <strong>Its changes are real</strong>: the editor's undo takes them back; save your level first. It does one thing at a time. What the editor's tools answer (and a screenshot) goes to the farm's model with your request, and is kept only with the chat on this computer. Turning it on or off restarts the chat (10–30&nbsp;s; your chats stay).</p>
+
           <!-- TWINMOTION_MCP_PLAN (the owner, 2026-12-23): Twinmotion's own MCP server, in Open WebUI's env while on -->
-          <div class="pref-row">
-            <label class="scan-toggle"><input type="checkbox" id="pref-twinmotion" /> Twinmotion</label>
-            <button class="btn-ghost" id="pref-twinmotion-test">Test connection</button>
+          <div class="pref-app">
+            <div class="pref-row">
+              <label class="scan-toggle"><input type="checkbox" id="pref-twinmotion" /> Twinmotion</label>
+              <span class="pref-what">environment, materials, lights, cameras, exports</span>
+              <button class="btn-ghost" id="pref-twinmotion-test">Test connection</button>
+            </div>
             <span class="pref-hint" id="pref-twinmotion-status"></span>
+            <details class="pref-more"><summary>Set up Twinmotion</summary>
+            <p class="pref-hint">Let the assistant read and change the scene of <strong>Twinmotion running on this computer</strong> (environment, materials, lights, cameras, exports). In Twinmotion: <em>Edit ▸ Preferences</em> (Ctrl+P) <em>▸ Settings ▸ MCP server</em>, tick <strong>Start automatically</strong>; its line then reads <em>Running on port 8100</em>. Then, in an Open WebUI chat, switch on <strong>Twinmotion</strong> in the tools and ask, e.g. “set the time to sunset and add light rain.” <strong>Its changes are real</strong>: Ctrl+Z in Twinmotion undoes them; save your project before heavy work. What Twinmotion's tools answer (and a picture of its view, when the assistant asks for one) goes to the farm's model with your request, and is kept only with the chat on this computer.</p>
+            <div class="pref-row">
+              <label class="pref-label" for="pref-twinmotion-port">Twinmotion port</label>
+              <input id="pref-twinmotion-port" type="number" min="1" max="65535" class="in-port" />
+              <span class="pref-hint">Must match the port of Twinmotion's <strong>MCP server</strong> (default 8100). If 8100 is taken (a farm's engine on this computer), change it in Twinmotion and here.</span>
+            </div>
+            </details>
           </div>
-          <div class="pref-row">
-            <label class="pref-label" for="pref-twinmotion-port">Twinmotion port</label>
-            <input id="pref-twinmotion-port" type="number" min="1" max="65535" class="in-port" />
-            <span class="pref-hint">Must match the port of Twinmotion's <strong>MCP server</strong> (default 8100).</span>
+
+          <!-- UNREAL_MCP_PLAN (the owner, 2026-12-23): the Unreal Editor's own MCP server, in Open WebUI's env while on -->
+          <div class="pref-app">
+            <div class="pref-row">
+              <label class="scan-toggle"><input type="checkbox" id="pref-unreal" /> Unreal Editor <span class="badge-exp">experimental</span></label>
+              <span class="pref-what">actors, assets, materials, screenshots</span>
+              <button class="btn-ghost" id="pref-unreal-test">Test connection</button>
+            </div>
+            <span class="pref-hint" id="pref-unreal-status"></span>
+            <details class="pref-more"><summary>Set up the Unreal Editor</summary>
+            <p class="pref-hint">Let the assistant read and change the level open in the <strong>Unreal Editor on this computer</strong> (actors, assets, materials, screenshots), through its own MCP server (<strong>Unreal Engine 5.9</strong> or later, <em>experimental</em>): it is on by default and starts with the editor (<em>Edit ▸ Editor Preferences ▸ Agentic Workflows ▸ Model Context Protocol ▸ Auto Start Server</em>). Then, in an Open WebUI chat, switch on <strong>Unreal Editor</strong> in the tools and ask, e.g. “add a point light above the table.” <strong>Its changes are real</strong>: the editor's undo takes them back; save your level first. It does one thing at a time. What the editor's tools answer (and a screenshot) goes to the farm's model with your request, and is kept only with the chat on this computer.</p>
+            <div class="pref-row">
+              <label class="pref-label" for="pref-unreal-port">Unreal port</label>
+              <input id="pref-unreal-port" type="number" min="1" max="65535" class="in-port" />
+              <span class="pref-hint">Must match the editor's <strong>Server Port Number</strong> (default 8000).</span>
+            </div>
+            </details>
           </div>
-          <p class="pref-hint">Let the assistant read and change the scene of <strong>Twinmotion running on this computer</strong> (environment, materials, lights, cameras, exports). In Twinmotion: <em>Edit ▸ Preferences</em> (Ctrl+P) <em>▸ Settings ▸ MCP server</em>, tick <strong>Start automatically</strong>; its line then reads <em>Running on port 8100</em>. Keep Twinmotion open while you chat. Then, in an Open WebUI chat, switch on <strong>Twinmotion</strong> in the tools and ask, e.g. “set the time to sunset and add light rain.” <strong>Its changes are real</strong>: Ctrl+Z in Twinmotion undoes them; save your project before heavy work. What Twinmotion's tools answer (and a picture of its view, when the assistant asks for one) goes to the farm's model with your request, and is kept only with the chat on this computer. Turning it on or off restarts the chat (10–30&nbsp;s; your chats stay). If 8100 is taken (a farm's engine on this computer), change it in Twinmotion and here.</p>
         </section>
 
         <!-- Home Assistant (src/main/homeAssistant.ts): the rules and the token live in main -->
-        <section class="pref-sec">
+        <section class="pref-sec" data-page="home">
           <h3>Home Assistant</h3>
-          <p class="pref-hint">Link your <strong>Home Assistant</strong> so assistants can read your home and, once you allow it, switch its devices: in Open WebUI turn on the <strong>LlmOnLan Computer</strong> tool (Integrations ▸ Tools) and ask, typed or spoken; or switch on <strong>Use the Computer</strong> for a project's agent. Reading is always allowed. Commands are a <strong>dry run</strong> until you click <strong>Allow commands</strong>, which lists the devices; that is forgotten when LlmOnLan closes. The address and the token stay on this computer, the token encrypted.</p>
+          <p class="pref-hint">Link your <strong>Home Assistant</strong> so assistants can read your home and, once you allow it, switch its devices. Commands are a <strong>dry run</strong> until you click <strong>Allow commands</strong>, which lists the devices; that is forgotten when LlmOnLan closes. The address and the token stay on this computer, the token encrypted.</p>
           <div class="pref-row">
             <label class="pref-label" for="pref-home-url">Address</label>
             <input id="pref-home-url" class="in-wide" type="text" placeholder="http://homeassistant.local:8123" spellcheck="false" />
@@ -202,14 +196,67 @@
             <button class="btn-ghost" id="pref-home-arm">Allow commands…</button>
             <span class="pref-hint" id="pref-home-armed"></span>
           </div>
-          <p class="pref-hint">Never by a model, even when allowed: unlocking or opening a lock, disarming an alarm, sounding a siren, opening a valve, a door, a gate or a garage (a cover opens only when Home Assistant says it is a blind, a curtain, a shade, a shutter, an awning or a window). A switch, a button, a helper, a number, a select, a scene or a script does whatever your home made it do. What a model reads can leave with its other tools in the same chat: with Open WebUI's web search on, a web page could steer it into sending what it read to a web address, so leave web search off in a chat that uses your home. A model never gets a coordinate or a street address. It can read whether a person is home, never where else they are. Works best with a tool-calling model (Qwen).</p>
+          <details class="pref-more"><summary>How to use it</summary>
+          <p class="pref-hint">In Open WebUI turn on the <strong>LlmOnLan Computer</strong> tool (Integrations ▸ Tools) and ask, typed or spoken; or switch on <strong>Use the Computer</strong> for a project's agent. Reading is always allowed. Works best with a tool-calling model (Qwen).</p>
+          </details>
+          <details class="pref-more"><summary>What a model can never do, and what to watch</summary>
+          <p class="pref-hint">Never by a model, even when allowed: unlocking or opening a lock, disarming an alarm, sounding a siren, opening a valve, a door, a gate or a garage (a cover opens only when Home Assistant says it is a blind, a curtain, a shade, a shutter, an awning or a window). A switch, a button, a helper, a number, a select, a scene or a script does whatever your home made it do. What a model reads can leave with its other tools in the same chat: with Open WebUI's web search on, a web page could steer it into sending what it read to a web address, so leave web search off in a chat that uses your home. A model never gets a coordinate or a street address. It can read whether a person is home, never where else they are.</p>
+          </details>
+        </section>
+
+        <!-- Connection -->
+        <section class="pref-sec" data-page="connection">
+          <h3>Connection</h3>
+          <p class="pref-hint">Servers are found automatically. On a network that blocks the search, add one by its address, or set the range to search.</p>
+          <div class="pref-row">
+            <form class="add-form" id="pref-add-form" style="flex:1">
+              <input id="pref-add-host" type="text" placeholder="Add by address — e.g. 10.10.16.5" spellcheck="false" />
+              <button class="btn-primary-sm" type="submit">Add</button>
+            </form>
+          </div>
+          <div class="peerchips" id="pref-chips"></div>
+          <div class="pref-row">
+            <label class="scan-toggle"><input type="checkbox" id="pref-auto-scan" /> Auto-search the subnet</label>
+            <button class="btn-ghost" id="pref-rescan">Rescan now</button>
+          </div>
+          <div class="range-row">
+            <span class="pref-label">Search range</span>
+            <input class="in-base" id="range-base" placeholder="10.10" spellcheck="false" />
+            <span class="dotsep">.</span>
+            <input class="in-oct" id="range-t0" /><span class="to">–</span><input class="in-oct" id="range-t1" />
+            <span class="dotsep">.</span>
+            <input class="in-oct" id="range-f0" /><span class="to">–</span><input class="in-oct" id="range-f1" />
+            <button class="btn-ghost" id="range-apply">Apply</button>
+          </div>
+        </section>
+
+        <!-- Data location -->
+        <section class="pref-sec" data-page="data">
+          <h3>Data location</h3>
+          <p class="pref-hint">Your work lives in this folder, on this computer. Nothing is stored on the server. Changing the folder restarts the app.</p>
+          <div class="pref-row">
+            <code class="pathbox" id="data-path">—</code>
+            <button class="btn-ghost" id="change-folder">Change folder…</button>
+          </div>
+          <p class="pref-hint hidden" id="data-client-note"></p>
+          <div class="pref-subpanel hidden" id="move-panel">
+            <p id="move-q">Move your existing data to the new folder?</p>
+            <div class="pref-actions">
+              <button class="btn-primary-sm" id="move-yes">Move my data</button>
+              <button class="btn-ghost" id="move-fresh">Start fresh</button>
+              <button class="btn-ghost" id="move-cancel">Cancel</button>
+            </div>
+            <p class="pref-hint" id="move-status"></p>
+          </div>
+          <details class="pref-more"><summary>What is in it</summary>
+          <p class="pref-hint">LOL Vibe's history, the Computer's graphs with their pictures, PDFs and sounds, the files its File boxes write, and Open WebUI's chats, documents and vectors. The app's own folder, on this computer too, keeps its logs (with the Computer's Record log when you turn it on: prompts and screenshots) and the Home Assistant and Git tokens, sealed by this computer.</p>
+          </details>
         </section>
 
         <!-- Startup & updates -->
-        <section class="pref-sec">
+        <section class="pref-sec" data-page="startup">
           <h3>Startup &amp; updates</h3>
           <div class="pref-row"><label class="scan-toggle"><input type="checkbox" id="pref-launch" /> Launch at login</label></div>
-          <div class="pref-row"><span class="pref-hint">Closing the window closes everything: the chat engine stops, and your seat on the server frees once it has been idle a while. Reopening takes a moment while the engine restarts.</span></div>
           <div class="pref-row"><label class="scan-toggle"><input type="checkbox" id="pref-autoupdate" /> Install app updates automatically</label></div>
           <div class="pref-row">
             <button class="btn-ghost" id="check-app-update">Check for app updates</button>
@@ -218,12 +265,13 @@
           <div class="pref-row hidden" id="app-restart-row">
             <button class="btn-primary-sm" id="app-update-restart">Restart &amp; install update</button>
           </div>
+          <p class="pref-hint">Closing the window closes everything: the chat engine stops, and your seat on the server frees once it has been idle a while. Reopening takes a moment while the engine restarts.</p>
         </section>
 
         <!-- Usage report (docs/plans/INSIGHTS_PLAN.md §6.5) -->
-        <section class="pref-sec">
+        <section class="pref-sec" data-page="usage">
           <h3>Usage report</h3>
-          <div class="pref-row"><span class="pref-hint">This app counts, per day, how it is used: which part was opened, how many replies came back and how long the first word took, which errors happened, how many Computer runs and which kinds of boxes they used. Only numbers and names from a fixed list: never what you wrote, a document, a file name or a search. The counts stay in your data folder for 30 days and are sent nowhere. Save them as a file to share them with whoever looks after LlmOnLan.</span></div>
+          <p class="pref-hint">This app counts, per day, how it is used: which part was opened, how many replies came back and how long the first word took, which errors happened, how many Computer runs and which kinds of boxes they used. Only numbers and names from a fixed list: never what you wrote, a document, a file name or a search. The counts stay in your data folder for 30 days and are sent nowhere. Save them as a file to share them with whoever looks after LlmOnLan.</p>
           <div class="pref-row">
             <button class="btn-ghost" id="pref-usage-save">Save a usage report…</button>
             <span class="pref-hint" id="pref-usage-status"></span>
@@ -231,7 +279,7 @@
         </section>
 
         <!-- About -->
-        <section class="pref-sec">
+        <section class="pref-sec" data-page="about">
           <h3>About</h3>
           <div class="about-grid">
             <span>LlmOnLan (app)</span><span class="ver" id="ver-shell">—</span>
@@ -247,6 +295,7 @@
           <p class="pref-hint">Chat experience <a href="#" id="owui-link">powered by Open WebUI</a>.</p>
         </section>
 
+      </div>
       </div>
     </div>
   </div>

@@ -47,7 +47,7 @@ export default async (/** @type {any} */ test) => {
     const st = { on: new Set(['standin', 'other']), suggest: true, installed: new Set(['standin', 'off', 'gone']), picks: /** @type {any[]} */ ([]), titles: /** @type {string[]} */ ([]), opens: /** @type {any[]} */ ([]), pickMs: 60, ...over };
     st.installed.delete('gone');
     const rows = [
-      { id: 'standin', name: 'Stand In', what: 'stand in for an app', at: ['x'], args: (/** @type {string} */ f) => [script, f], hide: ['agent_folders'], opens: ['png', 'jpg'], page: 'https://x' },
+      { id: 'standin', name: 'Stand In', what: 'stand in for an app', at: ['x'], args: (/** @type {string} */ f) => [script, f], hide: ['agent_folders'], opens: ['png', 'jpg'], page: 'https://x', ...over.row },
       { id: 'off', name: 'Off App', what: 'be switched off', at: ['x'], args: (/** @type {string} */ f) => [script, f], page: 'https://x' },
       { id: 'gone', name: 'Gone App', what: 'be absent', at: ['x'], args: () => [], page: 'https://x' },
       { id: 'other', name: 'Other', what: 'have a tool of its own', at: [], tool: 'Other' },
@@ -74,7 +74,7 @@ export default async (/** @type {any} */ test) => {
       await d.run('doc_get');
       assert.equal((await d.ask('initialize')).result.instructions, words, 'an app that runs changes nothing: the engine keeps the conversation it has read');
       const off = await d.call('find_tools', { app: 'off' });
-      assert.ok(off.bad && /Off App is switched off\. The person switches it on in LlmOnLan: Preferences, Assistant tools/.test(off.text), off.text);
+      assert.ok(off.bad && /Off App is switched off\. The person switches it on in LlmOnLan: Preferences, Creative apps/.test(off.text), off.text);
       assert.match((await d.call('find_tools', { app: 'Other' })).text, /has its own tool in this chat, called directly/);
       assert.equal(d.apps.select(), true);
       assert.deepEqual(d.apps.list().map((/** @type {any} */ a) => [a.id, a.installed, a.on]), [['standin', true, true], ['off', true, false], ['gone', false, false]]);
@@ -169,11 +169,36 @@ export default async (/** @type {any} */ test) => {
     } finally { await d.close(); }
   });
 
+  test('apps door: an app with no folder limit of its own: every text is looked at, some commands never pass, and its recipe comes with its tools', async () => {
+    const d = await door({ row: { loose: true, never: /"mic\.record"/i, tips: 'Use save, not doc_set.' } });
+    try {
+      for (const a of [{ text: 'open C:\\Users\\x\\a.txt' }, { text: '{"import":"d:/films/a.mp4"}' }, { name: '..\\..\\a' }, { title: 'see ~/x' }, { label: '\\\\server\\share' }, { text: 'file:///c:/x' }]) {
+        assert.match((await d.run('save', { path: 'ok.png', ...a })).text, /outside this chat's folder/, JSON.stringify(a));
+      }
+      assert.ok(!(await d.run('save', { path: 'ok.png', text: 'At 10:30, a/b and 1:2, see https://x.org/a' })).bad, 'words that are no path pass');
+      assert.match((await d.run('command_run', { steps: [{ id: 'mic.record' }] })).text, /not available here/);
+      assert.match((await d.call('find_tools', { app: 'standin' })).text, /Use save, not doc_set\.\n\nFiles: this chat/);
+    } finally { await d.close(); }
+    for (const r of D.APPS) assert.ok(!r.tips || r.tips.length < 1200, `${r.id}: a recipe is read each time the app is used (${r.tips?.length})`);
+    const film = D.APPS.find((/** @type {any} */ r) => r.id === 'filmcraft'); const grid = D.APPS.find((/** @type {any} */ r) => r.id === 'gridcraft');
+    assert.ok(film.loose && grid.loose);
+    for (const id of ['mediaBrowser.scan', 'audio.voiceover.start', 'mixer.recordArm', 'transcript.downloadModel', 'tts.downloadVoices', 'help.about', 'file.reveal', 'file.importFromMediaBrowser', 'media.makeOffline']) assert.ok(film.never.test(JSON.stringify({ command: id })), id);
+    for (const id of ['file.import', 'timeline.addClip', 'export.start', 'mixer.setGain']) assert.ok(!film.never.test(JSON.stringify({ command: id })), id);
+  });
+
+  test('apps door: a bare file name is completed by the chat\'s folder, for apps that want a whole path; nothing else is touched', () => {
+    const f = path.join(os.tmpdir(), 'chat'); const at = (/** @type {string} */ n) => path.join(f, n);
+    assert.deepEqual(D.placed({ path: 'logo.svg', params: { output: './out/title.mp4', files: ['a.png', 'b.png'] }, steps: [{ filePath: 'x.wav' }] }, f),
+      { path: at('logo.svg'), params: { output: at('out/title.mp4'), files: [at('a.png'), at('b.png')] }, steps: [{ filePath: at('x.wav') }] });
+    const same = { path: 'transform/opacity', d: { path: 'M 10 10.5 L 20 20.75 Z' }, text: 'notes.txt', name: 'boat.png', output: at('whole.png'), src: 'https://x.org/a.png', source: 'Comp 1', n: 3, none: null };
+    assert.deepEqual(D.placed(same, f), same);
+  });
+
   test('apps door: a call at the wrong level is answered with the right one; an app that stops is started again', async () => {
     const d = await door();
     try {
-      assert.match((await d.run('find_tools')).text, /find_tools is not a tool of Stand In: call find_tools itself/);
-      assert.match((await d.run('lol-apps_describe_tools')).text, /call describe_tools itself/);
+      assert.equal((await d.run('find_tools')).text, (await d.call('find_tools', { app: 'standin' })).text);
+      assert.match((await d.run('lol-apps_describe_tools', { tools: ['save'] })).text, /^## save\nSaves a file\./);
       assert.equal((await d.run('standin_doc_get')).text, 'nothing');
       assert.match((await d.run('command_run', { id: 'doc_get' })).text, /doc_get is one of Stand In's tools, not a command: run_tool with "tool": "doc_get"/);
       assert.match((await d.run('nope')).text, /has no tool nope\. Its tools: doc_set, doc_get, save, where, command_run, look, crash, slow, standin_info\./);
@@ -247,7 +272,8 @@ export default async (/** @type {any} */ test) => {
       assert.deepEqual(await d.apps.test('other'), { ok: false, why: 'no such app' });
       assert.equal(fs.existsSync(path.join(d.dir, 'apps')), false, 'nothing of it in the data folder');
       assert.equal(new Set(D.APPS.map((/** @type {any} */ r) => r.id)).size, D.APPS.length);
-      for (const r of D.APPS) { assert.ok(r.what && !!r.args !== !!r.tool, r.id); if (r.args) assert.ok(r.at.length && /^https:/.test(r.page), r.id); assert.doesNotThrow(() => D.findApp(r)); }
+      const asks = D.APPS.map((/** @type {any} */ r) => r.ask).filter(Boolean); assert.equal(new Set(asks).size, asks.length, 'each app has an example of its own');
+      for (const r of D.APPS) { assert.ok(r.what && !!r.args !== !!r.tool, r.id); if (r.args) assert.ok(r.at.length && /^https:/.test(r.page) && r.ask, r.id); assert.doesNotThrow(() => D.findApp(r)); }
     } finally { await d.close(); }
   });
 };
