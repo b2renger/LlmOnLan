@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D shots for a computer without Blender</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-30 · 17:07 · <a href="index.html">all the reports</a></p>
+<h1>3D shots for a computer without Blender</h1>
+<p class="lead">Yes, sculta can be bundled, but you don't need it for this. three.js, already inside LlmOnLan, draws the same simple shots as Blender, faster, with nothing to install.</p>
+</header>
+<main>
+<h2>What you asked</h2>
+<blockquote>I was reading about sculta. Is there a way be bundle it with our install so if someone does not have blender or does not want to install it we can run this directly</blockquote>
+
+<h2>What it gives</h2>
+<figure>
+<video controls muted loop playsinline preload="metadata" poster="assets/2026-12-30/ten-shots-without-blender.webp" src="assets/2026-12-30/ten-shots-without-blender.mp4"></video>
+<figcaption>Ten sentences, ten shots, no Blender: everything the first draw made, the failures too. The farm's Qwen4 wrote each one, looked at its own draft, and corrected it.</figcaption>
+</figure>
+
+<h2>sculta or three.js</h2>
+<table>
+<tr><th></th><th>sculta</th><th>three.js, with the words we wrote for Blender</th></tr>
+<tr><td>What it makes</td><td>Still objects: a chair, a gear, a part to print</td><td>Whole shots: objects, movement, light, camera</td></tr>
+<tr><td>To add to the install</td><td>One file, 3.45 MB</td><td>Nothing: it is there already</td></tr>
+<tr><td>Right, of 10</td><td>3, on a first answer</td><td>7, 7 and 6, after a look at its own draft</td></tr>
+<tr><td>What it could damage</td><td>Nothing: it can't reach the disk or the network</td><td>Nothing either, for the same reason</td></tr>
+<tr><td>Age</td><td>28 days, one main author, 285 open issues</td><td>Many years, used everywhere</td></tr>
+</table>
+<figure>
+<img src="assets/2026-12-30/sculta-in-our-window.webp" alt="A chair, a twisted vase and a gear made by sculta, in a scene drawn by three.js" loading="lazy">
+<figcaption>The two work together: three objects made by sculta, placed in a shot drawn by three.js, in our own page.</figcaption>
+</figure>
+
+<h2>And against Blender</h2>
+<table>
+<tr><th></th><th>three.js in our window</th><th>Blender</th></tr>
+<tr><td>Right, of the same 10 sentences</td><td>7, 7 and 6</td><td>4 and 5 (6 with a glass bell its draft doesn't show)</td></tr>
+<tr><td>Drawing 4 seconds of film</td><td>1 second here, 2 with no graphics card</td><td>10 to 20 seconds on the big card</td></tr>
+<tr><td>What it does better</td><td>Works on every computer, at once</td><td>True light, glass, cloth, water; a scene you can open and change by hand</td></tr>
+</table>
+<p>I counted by eye, and I knew which was which, on ten sentences only. So read it as "at least as good for simple shots". Both still fail on the clock and on the bulb that lights a chair.</p>
+
+<h2>What it changes</h2>
+<p>LOL Motion's plan now has 3D shots in our own window, for everybody, and Blender as the better picture where it is installed. Nothing is built in the app yet.</p>
+
+<h2>What I need from you</h2>
+<ol>
+<li><strong>Shall LOL Motion make its 3D shots in our own window first, and use Blender for the better picture?</strong> I recommend yes. Without an answer: yes.</li>
+<li><strong>Shall I bundle sculta too?</strong> I recommend waiting until a film needs a precise object, like a gear. Without an answer: not bundled.</li>
+<li><strong>Two minutes on a school laptop</strong>, when you are at the school: unzip <code>shell/dist/LlmOnLan-vision-test.zip</code>, open <code>films-3d.html</code>, press <em>Commencer</em>, and send me the figures it shows.</li>
+</ol>
+
+<h2>To read more</h2>
+<p><a href="../research/SCULTA_2026-12-30.md">The whole study, with its sources</a> · <a href="../plans/LOL_MOTION_PLAN.md">LOL Motion's plan</a>. I fetched sculta's published file into my scratch folder to test it; nothing of it is in LlmOnLan.</p>
+</main>
+</body>
+</html>

@@ -3680,7 +3680,8 @@ Every text asked with the script below is in the table.
   farm's LiteLLM adds 1.5 to both. The card says a high penalty *"may occasionally result in language mixing"*.
 - **About half of the texts keep one at the best setting,** where Mistral keeps one in ten. It is not the 4-bit file (the 8-bit one is no better), nor Basalt as such. **Answered the same day: it is Qwen4 itself.** The same texts, same setting, 24 each: 6.5 on Ollama, 6.9 on
   Strata, against 6.5 and 6.9 on Basalt. **But as served, our farm does worse than they do:** 7.3 (Ollama) and 5.6 (Strata) with the checkpoint's temperature of 1.0 **and no penalty**, against 11.8 and 16.3 with our 1.5. So the penalty at that
-  temperature is the likely cause, a case not measured on Basalt yet.
+  temperature looked like the cause. **Measured on Basalt the same day** (spark-59f9, 16:51 to 16:57, two draws, 108 texts a side): 11.7 as served, **9.1 without the penalty** (86 texts of 108 with a slip, then 74). So the penalty
+  makes about a fifth of it and **the temperature the rest**: 0.7 gave 3.6 to 7.0. What farm-v0.0.73 should send when the model does not think: temperature 0.7, top_p 0.8, penalty 1.0.
 - **The size of the gap moves from run to run:** on the 8-bit copy, 29.0 against 2.3 with 24 texts a setting (two texts as served went on in English), then 10.0 against 9.2 with 48. Judge a change on a hundred texts or more.
 - **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. The loops of 2026-12-16 came from a bench that forces
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
@@ -3699,6 +3700,20 @@ object's 3D model known, one ordinary camera and no depth, 5 s at 1280 × 720 (1
 - **A start 30° or 45° wrong gives the same result,** found in 1.5 to 2 s.
 - **What this does not say:** a drawn film has no noise, no lens blur and no hand over the object, and the object never left the picture. The real test is the owner's ZED 2 and the printed objects.
 - **It cannot be shipped as it is:** its drawing part, `nvdiffrast`, is for non-commercial use. The whole note: [TRACKING_6DOF](../research/TRACKING_6DOF_2026-12-30.md). Files: `runs/tracking/`.
+
+## A film's 3D shot without Blender: three.js in our own window (2026-12-30, 16:20-17:05)
+
+The words of `lol3d.py` written again for three.js r187 (`docs/spike/runs/motion/lol3d.js`), the same check and the same look at nine pictures; Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, not thinking for the first draft.
+Ten French sentences (`shots-third.json`) written before the runs. The whole reading, sculta's part included: [SCULTA](../research/SCULTA_2026-12-30.md).
+
+| Path, draw | Right of 10 after the look | First draft s, median (max) | Look s, median (max) |
+|---|---|---|---|
+| three.js 1 / 2 / 3 | 7 / 7 / 6 | 13 (25) / 18 (36) / 20 (378) | 43 (171) / 95 (173) / 73 (208) |
+| Blender 1 / 2 | 4 / 5 (6 with a glass bell its draft doesn't draw) | 24 (38) / 24 (73) | 115 (252) / 107 (320) |
+
+100 pictures of 1280 × 720: 1.0 s (PRO 6000), 1.15 s (the processor's own AMD graphics), 1.9 s (no graphics card), Blender 10 to 20 s (PRO 6000). **Limits:** one judge, not blind; ten sentences; no school laptop yet.
+**Found on the way:** the library, not the model, had broken every train and car (`group` misread its foot), and turns named by what they do (*around*, *sideways*, *forward*) work where X, Y and Z didn't. An answer needs a cap: one ran to
+22,346 tokens.
 
 ## A film's shot made in Blender, from one French sentence (2026-12-30, 15:35-16:18)
 

@@ -1,0 +1,12 @@
+[
+ {"id": "ballon", "seconds": 5, "say": "Une montgolfière rayée monte doucement dans le ciel au-dessus d'une prairie."},
+ {"id": "plateau", "seconds": 5, "say": "Un plateau rond tourne lentement et présente une lampe de bureau."},
+ {"id": "boite", "seconds": 5, "say": "Une boîte en carton s'ouvre et une balle jaune en sort en sautant."},
+ {"id": "panneaux", "seconds": 5, "say": "Dix panneaux blancs pivotent l'un après l'autre et découvrent un mur rouge."},
+ {"id": "voiture", "seconds": 5, "say": "Une voiture bleue passe devant trois immeubles, de droite à gauche."},
+ {"id": "planetes", "seconds": 6, "say": "La Terre tourne autour du Soleil, et la Lune tourne autour de la Terre."},
+ {"id": "escalier", "seconds": 5, "say": "Un escalier se construit marche après marche en montant vers la droite."},
+ {"id": "bougie", "seconds": 4, "say": "Une bougie allumée dans une pièce sombre, sa flamme vacille."},
+ {"id": "ouvert", "seconds": 5, "say": "Le mot OUVERT tombe lettre par lettre et se pose sur une étagère."},
+ {"id": "couloir", "seconds": 5, "say": "La caméra avance dans un couloir de colonnes blanches jusqu'à une porte dorée."}
+]

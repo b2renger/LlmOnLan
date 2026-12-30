@@ -129,7 +129,8 @@ Your question of 16:19: *"Is there a way be bundle it with our install so if som
 answer, with its measures: [SCULTA](../research/SCULTA_2026-12-30.md). In short:
 
 - **three.js, which LlmOnLan ships already, can draw these shots.** The library written for Blender was written again for it, with the same words (`box`, `turn`, `drop`, `camera`…), the same check, the same look at nine pictures.
-  @EXAM@
+  **On ten new sentences, after the look at its draft: 7, 7 and 6 right of 10** in three draws, where Blender's path got 4 and 5 on the same ten (6 if one counts a glass bell that the
+  quick draft can't show). One pair of eyes counted, and knew which was which. So for simple shots three.js does at least as well. A first draft takes 13 to 20 s, the look 45 to 95 s more.
 - **It is faster and safer.** 4 s of film (100 pictures of 1280 × 720) are drawn in 1.0 s on the PRO 6000, 1.2 s on the small graphics inside this computer's processor, 1.9 s with no graphics card at all, against 10 to 20 s for
   Blender on the PRO 6000. *Not measured on a school laptop yet.* And the model's program runs in a
   page that can reach neither the disk nor the network, where Blender's can do all that the person can.

@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (16:19-17:06), by day: **a film's 3D shot without Blender**; sculta read and measured; a report at the end of each task
+
+- **The owner's question of 16:19, can sculta be bundled:** yes, it is one file of 3.45 MB that can reach nothing, but it makes still objects only and Qwen4 gets 3 of 10 right with it.
+  [SCULTA](research/SCULTA_2026-12-30.md). First written as "about 5": corrected after a stricter look at the pictures.
+- **three.js, already in the client, draws the shots Blender drew:** `lol3d.js`, ten new sentences, 7, 7 and 6 right of 10 against Blender's 4 and 5, 4 s of film drawn in 1 to 2 s even with no graphics card.
+  RESULTS ▸ *A film's 3D shot without Blender*. LOL_MOTION_PLAN has it as its own step, with questions 9 and 10.
+- **Wrong turns kept in mind:** the library's `group` put parts in the wrong place, and I had blamed the model for every broken train; the check took glass for a wall; the light for a night scene was nearly black.
+- **French:** the penalty makes about a fifth of Qwen4's refused words, the temperature the rest (108 texts a side on spark-59f9). For farm-v0.0.73.
+- **The laptop test has a second page,** a film's 3D shots timed (`docs/spike/runs/motion/laptop.mjs`). HUMAN_TESTS ▸ *Later*.
+- **A short HTML report at the end of each task** (owner, 16:34): `docs/reports/task.mjs`, rule in CLAUDE.md.
+- **Tests:** benches only, no code of the client, the farm or the Farm app was changed on `main`.
+
 ## 2026-12-30 (15:27-16:18), by day: **LOL Motion's makers, tried**: a shot changed by hand in EffectCraft, Blender's shots from one sentence, an object followed in space
 
 - **The owner's answer of 15:27** (the tabs' order, ComfyQ and Blender in LOL Motion, each shot changeable with EffectCraft and AniCraft) is in DECISIONS and LOL_MOTION_PLAN.

@@ -1,0 +1,12 @@
+[
+ {"id": "fusee", "seconds": 5, "say": "Une fusée blanche décolle de son pas de tir et monte dans le ciel."},
+ {"id": "livre", "seconds": 4, "say": "Un grand livre fermé posé sur une table s'ouvre."},
+ {"id": "bateau", "seconds": 5, "say": "Un petit bateau à voile avance de gauche à droite sur la mer et tangue doucement."},
+ {"id": "quilles", "seconds": 5, "say": "Une boule roule vers six quilles et les renverse."},
+ {"id": "vitrine", "seconds": 5, "say": "Un vase bleu sous une cloche de verre, la caméra tourne autour."},
+ {"id": "ville", "seconds": 5, "say": "Vingt immeubles de hauteurs différentes sortent du sol et forment une ville."},
+ {"id": "horloge", "seconds": 5, "say": "Une horloge murale ronde dont les deux aiguilles tournent, la grande plus vite que la petite."},
+ {"id": "pont", "seconds": 5, "say": "Un camion jaune traverse un pont au-dessus d'une rivière, de gauche à droite."},
+ {"id": "bonjour", "seconds": 4, "say": "Les lettres du mot BONJOUR se lèvent l'une après l'autre, d'abord couchées sur le sol."},
+ {"id": "ampoule", "seconds": 4, "say": "Une ampoule suspendue s'allume dans une pièce sombre et éclaire une chaise."}
+]
