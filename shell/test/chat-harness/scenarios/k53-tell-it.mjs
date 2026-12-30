@@ -12,6 +12,7 @@
 //   5. The agent had just finished: the words stay in the box, and leave as a message by themselves, whether the reply is still
 //      being saved or not; not into another chat.
 //   6. A picture in the tray stays there: words only.
+//   7. The same box in LOL Motion, for the agent of a film.
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 
 /** Type in the message box with the keyboard's own input, the focus where a click puts it. */
@@ -237,6 +238,34 @@ export default [
             h.eq(await box(h), '');
             h.eq(await h.eval(() => document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length), 1, 'the picture is still there');
             h.eq((await settled(h, 12)).told[0][0], 'like this one');
+        },
+    },
+    {
+        // LOL Motion's chat is the same box, in front of the same agent.
+        name: 'k53-a-word-to-the-agent-of-a-film-is-read-and-followed-too',
+        needsMock: true,
+        timeoutMs: 90000,
+        allowConsoleErrors: [...FARM_ERRORS, /^Shot “/, /^Plan « /],
+        async run(/** @type {any} */ h) {
+            await h.fresh();
+            await h.view('motion');
+            await visible(h, '#lolchat .film-about');
+            await h.input.click('#lolchat .film-styles [data-id="papier"]');
+            await h.eval(() => {
+                const about = /** @type {HTMLTextAreaElement} */ (document.querySelector('#lolchat .film-about'));
+                about.value = 'write film.json: {"title":"Lina","lang":"en","width":1920,"height":1080,"style":"papier","palette":"mer","shots":[{"id":"01-town","name":"The town","seconds":2,"ask":"A walk."}]}\nsteps 15';
+                about.dispatchEvent(new Event('input', { bubbles: true }));
+                return true;
+            });
+            await h.input.click('#lolchat .film-make');
+            await visible(h, '#chat-tell');
+            await type(h, 'replace Lina with Zoe in film.json');
+            await h.input.click('#chat-tell');
+            const one = await settled(h, 1);
+            h.eq([one.status, JSON.stringify(one.told)], ['done', JSON.stringify([['replace Lina with Zoe in film.json', 'read']])], JSON.stringify(one));
+            h.eq(await people(h), 1, 'not a second message');
+            await h.waitFor(() => { const s = window.LolChat.debug.film.state(); return s && !s.busy && s.film && s.film.title === 'Zoe' && s.film.shots.length === 1 ? true : null; }, { timeout: 15000 });
+            await h.screenshot('k53-film');
         },
     },
 ];
