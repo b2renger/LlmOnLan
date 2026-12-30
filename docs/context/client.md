@@ -163,7 +163,7 @@
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
   studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
   asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
-  or web address; permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
+  or web address (**two roads are still open**, found 2026-12-30, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): WebTransport, and a name looked up by `<link rel="dns-prefetch">`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
   no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
   most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another

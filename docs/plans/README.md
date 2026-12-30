@@ -523,12 +523,14 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **`privacy.md` still says *Not checked yet*** for Basalt's outward connections, looked at once on 2026-12-16
   (review 2026-12-21 L7). Proposed: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched
   over time.* The file is the owner's to reword.
+- **Two faults of the released client, found by the safety review of 2026-12-30** ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md), reproduced by `docs/spike/runs/run-limits/window.cjs leaks`), to fix after v0.2.33 (`shell/` is frozen until T17): (1) the page check lets a page reach outside by WebTransport: a content policy with `connect-src` on the check's pages, and its test, **S**;
+  (2) a page's `<link rel="dns-prefetch">` has a name looked up, in the page check and in the Computer's sandbox: no cure found yet, low.
 - **[VIBE_RUN_PLAN](VIBE_RUN_PLAN.md): LOL Vibe's agent runs what it writes** (2026-12-20, default taken 2026-12-21: the plan waits; the owner, 2026-12-19
   20:48: *"maybe we should add this possibility"*). Measured in the coding lab: the same model through LOL Vibe's
   agent (which runs nothing) and through Claude Code (which may run `node`): Muse Glimmer 1.5 15/18 against 18/18 on
   the lab tier, Mistral 5 Nano 17/18 against 18/18, Qwen4 14/18 against 17/18, and on the two-file projects Qwen4
-  1/6 against 5/6. On 2026-12-30, Pi with and without `node`: 18 and 12 of 24; and Node 24's own limits leave the network open. Proposed: a measured sandbox review first (IDE_PLAN §5 C's condition), then a `run` tool for one
-  program in the project's folder, no network, off by default. Three questions; the third is now whether the docs
+  1/6 against 5/6. On 2026-12-30, Pi with and without `node`: 18 and 12 of 24. **The safety review is done** (owner 17:40; [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a web worker in a closed window let nothing out and ran 130 real programs of 130. Proposed: a `run` tool on that,
+  off by default. **It waits for the owner's word on step 2**; the other question is whether the docs
   should say how to point a coding tool at a farm, which a farm as released already serves (measured through
   spark-59f9's gate, 2026-12-20). **S** then **M**. LOL Vibe.
 - **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at

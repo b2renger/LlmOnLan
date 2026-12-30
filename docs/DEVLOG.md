@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (17:35-17:58), by day: **the safety review before LOL Vibe's agent runs its own programs**; the model's name in its prompt
+
+- **Asked and answered at 17:39 and 17:40:** 3D shots in our own window first, sculta bundled, Pi's ideas and the safety review: yes to all (DECISIONS).
+- **Two ways tried** ([RUN_SAFETY](research/RUN_SAFETY_2026-12-30.md)): Node with its own limits and four doors closed by us (36 attempts, nothing out on Node 26, the network open on the Node 24 we ship; Node's makers say it is no protection against hostile code),
+  and a web worker in a closed, hidden window (40 attempts, nothing out). The agent's 130 real programs, replayed at the state their project was in, end the same in both. VIBE_RUN_PLAN's step 2 is rewritten on the worker; it waits for the owner.
+- **Two faults found in the released client,** filed (`shell/` is frozen until T17): the page check lets WebTransport out; a page can have a name looked up, in the page check and in the Computer's sandbox.
+- **Wrong turns kept in mind:** I had written *refused* for files outside the project before trying `node:sqlite`, which wrote one; an attempt whose test server could not have answered proves nothing (WebSocket): each attempt now has its own port, and a window with nothing closed must light it first;
+  a page alone looked enough until the name lookup; the advisor pointed at Node's own sentence about hostile code, which decides between the two.
+- **The model's name in the prompt:** Qwen4 writes twice as much under its own name and is not more often right (6 of 9 against 8 of 11). Not applied. RESULTS ▸ *Naming the model*.
+
 ## 2026-12-30 (16:19-17:20), by day: **a film's 3D shot without Blender**; sculta read and measured; a report at the end of each task
 
 - **The owner's question of 16:19, can sculta be bundled:** yes, it is one file of 3.45 MB that can reach nothing, but it makes still objects only and Qwen4 gets 3 of 10 right with it.

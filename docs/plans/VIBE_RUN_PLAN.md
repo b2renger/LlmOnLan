@@ -38,6 +38,9 @@ to run code; the direction is the same for the three models and it is the one a 
 
 ## What was learned on 2026-12-30
 
+**Step 1, the safety review, is done** ([RUN_SAFETY_2026-12-30](../research/RUN_SAFETY_2026-12-30.md)). Two ways were tried on Windows. Node with its doors closed let nothing out on Node 26 (on the Node 24 we ship, the network stays open), but its makers say it *"does not protect against malicious code"*.
+**A web worker in a closed, hidden window of the client let nothing out in 40 attempts, needs nothing new to ship, and runs the agent's real programs: 130 of 130 end as in plain Node.** So step 2 below is now that.
+
 **It helps Qwen4 again, a little less clearly.** The same eight tasks, three times each, with the open agent Pi in place of Claude Code: 12 right of 24 without running, **18 with `node`**, 14 for our own agent
 ([RESULTS](../spike/RESULTS.md) ▸ *Pi against LOL Vibe's agent*). Here the two columns differ by the right to run code and nothing else, which the December 19 table could not say. 24 runs don't prove it (p = 0.14).
 
@@ -54,32 +57,26 @@ to run code; the direction is the same for the three models and it is the one a 
 | **Use the network** | **allowed** | refused, unless `--allow-net` |
 | Read the environment's variables | allowed: hand it an empty list | allowed: the same |
 
-So with the Node we ship, a program could send the project's files away. Before any `run` tool: a way to close the network (Node 26 beside the agent's 24, or the operating system's sandbox), a refusal when the project holds
-a link to outside, and an empty environment. Not tried: macOS, Linux, dsh's own sandbox.
+So with the Node we ship, a program could send the project's files away.
 
 ## What to build, from the smallest
 
-1. **A sandbox review, measured** (IDE_PLAN's condition). On Windows, macOS and Linux: what dsh's own sandbox for
+1. **Done 2026-12-30** (above). **A sandbox review, measured** (IDE_PLAN's condition). On Windows, macOS and Linux: what dsh's own sandbox for
    its shell tools stops (dsh has a Windows-ACL and a Seatbelt sandbox; on Windows today its hook sandbox does not
    start everywhere, `client.md`), tried with a list of things a wrong or hostile command would do: write outside the
    project, read the person's documents, reach the network, start a program that stays. The result decides which of
    the next two is possible. *Done when* a table says, per OS, what is stopped and what is not. **S**, no product
    change.
-2. **A `run` tool, not a shell: one program, one folder, one minute.** The agent may run a file of its project with
-   the agent's own Node (`node <file>`, `node --test`), with the project as the only folder it can write, no
-   network, a time limit, its output cut to a few thousand characters. No other command. Off by default, a switch
-   in the project panel (*"Let the agent run its code"*), with the sentence that says what that means. This is what
-   the measurement above used (`Bash(node:*)`), and what the lab tier's tasks need. **M**.
-3. **Python where it is there** (the same rule, the person's own Python): a design school's scripts are often Python
-   (Blender, data). **S** after 2.
+2. **A `run` tool, not a shell: one program, the project's files, a few seconds.** (Rewritten 2026-12-30, after the review.) The agent names a file of its project, asks for the project's tests, or gives a few lines to try (a third of what it ran were such lines). The client runs it in a **web worker of a closed, hidden window**: the project's files are handed
+   to it as a list, no disk, no network, no other program, 10 seconds at most, its words cut to a few thousand characters. It has a small part of Node (`assert`, `node:test`, `path`, reading and writing that list; what it writes is not kept). A program that asks for more is told so in one sentence. Off by default, a switch in the project panel
+   (*"Let the agent run its code"*), with the sentence that says what that means. Before it ships: the same attempts on the Mac, and a program that fills the memory. **M**.
+3. **Python**: a design school's scripts are often Python (Blender, data). The person's own Python has no such wall, so it would have to be a Python made for the browser (Pyodide): a download of its own, to study. After 2.
 4. **Not proposed: a general shell.** `git`, `npm install`, `curl`: each reaches the network or the whole disk. The
    lab can have that today with another tool (below), on a computer chosen for it.
 
 ## What it risks, and what keeps it small
 
-- **Model-written code runs on a person's own computer.** Today nothing the agent writes runs outside the Preview's
-  sandboxed page. A program run by Node can read and write any file the person can, and reach the network, unless
-  the operating system stops it. That is why step 1 comes first and why the tool is one program in one folder.
+- **Model-written code runs on a person's own computer.** Today nothing the agent writes runs outside the browser's sandbox (its Preview, the page check), and with step 2 as rewritten that stays true. It rests on Chromium: a client that is not updated is a weaker wall.
 - **A document or a web page the agent read can carry instructions.** With a run tool, a poisoned file could make
   the agent run something. The fence (no network, the project folder only) is what limits the damage; the switch
   being off by default is what limits the exposure.
@@ -100,9 +97,8 @@ that is not Anthropic's was not read.
 
 ## Questions for the owner
 
-1. **Go for step 1 (the sandbox review)?** It builds nothing people see. Part of it was done on 2026-12-30, above; what is left is how to close the network, on Windows and on the Mac. *Recommended: yes. Default: it waits.*
-2. **After it, the `run` tool as described (step 2), off by default?** *Recommended: yes if step 1 shows the folder
-   and the network can be closed on Windows, the OS most of the school's laptops run; otherwise the tool waits.*
+1. ~~Go for step 1 (the sandbox review)?~~ **Yes (2026-12-30), and done.**
+2. **The `run` tool as rewritten (step 2), off by default, after v0.2.33?** *Recommended: yes: the review shows that everything can be closed on Windows, with what the client already carries. Default: it waits.*
 3. **Should the docs say how to point a coding tool at a farm?** The farm already lets one through (above). A page
    for the lab's own computers would name the one setting and its limits. *Recommended: yes, once you have read that
    tool's terms; until then it stays a measuring tool of the sessions.*

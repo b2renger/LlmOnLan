@@ -3734,6 +3734,18 @@ on the PRO 6000, the only engine on the card (Blender and a browser drew small p
 - **Not measured:** the same tasks with thinking off, a class at once, tasks with pages to look at.
 - Every run: `results/pi-2026-12-30.json`. The runners: `ide/run.js`, `ide/pi-run.js`, `ide/pi-fence.ts`.
 
+## Naming the model in the coding agent's prompt (2026-12-30, 17:20-17:52)
+
+Pi names its model in the prompt because, it says, Qwen4 *reasons far less* when the prompt doesn't. Ours says *"powered by the assistant model"*. Tried on LOL Vibe's own agent with one word changed by a relay (the served name), Qwen4-35B-A3B-NVFP4 on Basalt, spark-59f9, other people's
+requests on it at times. The five tasks t28 to t32 of the hard set, checked by their hidden tests.
+
+| | Right | t30, t31, t32 (six runs a side): right | Median time | Median written, thinking included |
+|---|---|---|---|---|
+| *the assistant model* (what we ship) | 8 of 11 | 5 of 6 | 140 s | 5,740 tokens |
+| *the Qwen4-35B-A3B model* | 6 of 9 (one stopped at 20 minutes) | 5 of 6 | 192 s | 12,650 tokens |
+
+It does think more under its own name, and is not more often right. **Not applied.** Few runs: they can't show a small gain, but there is none to see for twice the work.
+
 ## A film's 3D shot without Blender: three.js in our own window (2026-12-30, 16:20-17:05)
 
 The words of `lol3d.py` written again for three.js r187 (`docs/spike/runs/motion/lol3d.js`), the same check and the same look at nine pictures; Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, not thinking for the first draft.
