@@ -359,8 +359,13 @@ export function buildPatch(o: { baseUrl: string; model: string; contextWindow: n
 export function relPath(p: unknown, dir: string): string {
     if (typeof p !== 'string' || !p) return '';
     if (!path.isAbsolute(p)) return p.split(path.sep).join('/').replace(/^\.\//, '');
-    const rel = path.relative(dir, p);
-    return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel.split(path.sep).join('/') : p;
+    // The agent names a file by its real place: a projects folder reached through a link (a Mac's /var) has two names.
+    let real = dir; try { real = fs.realpathSync.native(dir); } catch { /* not there: its own name only */ }
+    for (const top of [dir, real]) {
+        const rel = path.relative(top, p);
+        if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) return rel.split(path.sep).join('/');
+    }
+    return p;
 }
 
 /** One dsh session event → the record the renderer gets, or null for the ones it has no use for. */

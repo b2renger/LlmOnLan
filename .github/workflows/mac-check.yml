@@ -2,7 +2,8 @@
 #
 # Why: the sessions work on Windows, and the owner tests on a Mac. This runs the unit suite and the client harness (the
 # real renderer and preload in Electron, a mock farm) on macos-latest, so that a Mac-only fault is seen before the tag.
-# It builds no installer and publishes nothing. The words of each failure, and the pictures, are in the run's artifact.
+# It builds no installer and publishes nothing. --show: a hidden window on GitHub's Mac paints once a second (its first
+# run, 2026-12-30: 36 scenarios of 458 failed, most of them for that and for the window cut to the 1024x768 screen). The words of each failure, and the pictures, are in the run's artifact.
 
 name: mac-check
 
@@ -44,9 +45,9 @@ jobs:
           node test/chat-harness/run.js --list | awk '/^[a-z][a-z0-9]*-/{print $1}' | grep -v '^c3-sandbox-navigate$' > "$O/all.txt"
           for s in 0 1; do
             names=$(awk -v k=$s 'NR%2==k' "$O/all.txt" | paste -sd, -)
-            node test/chat-harness/run.js --slot $s --only "$names" --shots "$O/shots$s" > "$O/slot$s.log" 2>&1 &
+            node test/chat-harness/run.js --show --slot $s --only "$names" --shots "$O/shots$s" > "$O/slot$s.log" 2>&1 &
           done; wait
-          node test/chat-harness/run.js --only c3-sandbox-navigate > "$O/navigate.log" 2>&1 || true
+          node test/chat-harness/run.js --show --only c3-sandbox-navigate > "$O/navigate.log" 2>&1 || true
           grep -h '^\[run\].*passed' "$O"/*.log; grep -h '"ok":false' "$O"/*.log | cut -c1-600 | tee "$O/failed.txt"
           test ! -s "$O/failed.txt"
       - uses: actions/upload-artifact@v4

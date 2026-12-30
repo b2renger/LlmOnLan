@@ -41,8 +41,8 @@ src/main/                       (TypeScript → build/ via tsc; Electron main pr
   mcp.ts          the Computer's MCP server on 127.0.0.1:41995 (also answers OWUI's web search, the home tools,
                   ComfyQ's prompt and generate tools, Open WebUI's image engines and the apps' tool)
   comfyqTools.ts / comfyqOwn.ts / comfyqImages.ts  ComfyQ in Open WebUI: its tool through the farm, the same
-                  tool answered by ComfyQ's own server (not released yet), and OWUI's *Image* switch
-  appsDoor.ts     one tool in front of this computer's creative apps (not released yet)
+                  tool answered by ComfyQ's own server, and OWUI's *Image* switch
+  appsDoor.ts     one tool in front of this computer's creative apps
   comfyqPrompts.ts ComfyQ's two prompt-writing MCP tools (bundled data from scripts/gen-comfyq-prompts.cjs; no network)
   homeAssistant.ts the Home Assistant a person linked: reading, and commands only once a person allowed them
   io.ts           the GETs main sends for the Computer (Fetch, Open data, an Agent's hosts) and web search's page reads
@@ -50,7 +50,7 @@ src/main/                       (TypeScript → build/ via tsc; Electron main pr
   studio.ts / projectGit.ts  LOL Vibe's IDE: the coding agent (DeepSeek Harness on its own Node) and git per project
   pageCheck.ts / capture.ts  the hidden run of a project's page after a reply; the picture Annotate marks
   pageWindow.ts   a page from LOL Vibe in a window of its own
-  pageGraphs.ts   a project's page running a graph of the Computer (not released yet)
+  pageGraphs.ts   a project's page running a graph of the Computer
 src/preload/index.ts            contextBridge `window.lol` API (no Node in the renderer)
 renderer/                       index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
   chat/                         LOL Vibe: main.mjs + app/ core/ ctx/ design/ net/ projects/ render/ state/ ui/ strings/ css/
@@ -175,7 +175,7 @@ packages only), and `CORS_ALLOW_ORIGIN`, so only Open WebUI's own page may call 
      fills both variables at each message (chat requests only; title generation never sees it). No env:
      `DEFAULT_MODEL_PARAMS.system` never reaches a farm model's messages, and 0.11's
      `DEFAULT_INTERFACE_SETTINGS` is missing from 0.10 and comes back when a person empties it.
-  4. **The apps' tool selected for new chats** (not released yet) — `selectAppsDoor` adds `server:mcp:lol-apps` to
+  4. **The apps' tool selected for new chats** — `selectAppsDoor` adds `server:mcp:lol-apps` to
      `ui.tools` or takes it out, marked `ui.lolAppsDoor`, written only when that changes, so a person who takes the tool
      out of their selection keeps it out.
 

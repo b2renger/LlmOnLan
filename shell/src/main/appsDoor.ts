@@ -174,12 +174,12 @@ export function strays(args: unknown, folder: string, deep = false, key = ''): s
     if (typeof args === 'string') {
         if (!deep && /^(text|name|title|label|content)$/i.test(key)) return null;
         const v = args.trim();
-        // On a Mac or Linux a whole path begins with a slash: anywhere but after a letter, a digit, a dot or a "<" (and/or, 1/2, </p>).
+        // On a Mac or Linux a whole path begins with a slash: anywhere but after a letter, a digit, a dot or a "<" (and/or, 1/2, </p>), and never in a web address.
         const rest = v.split(folder + path.sep).join('').split(folder).join('');
-        if (deep && (/(?<![a-z])[a-z]:[\\/]|\\\\|file:|\.\.[\\/]|(?<!\w)~[\\/]/i.test(rest) || (path.sep === '/' && /(?<![\w.<])\/\w/.test(rest)))) return args;
+        if (deep && (/(?<![a-z])[a-z]:[\\/]|\\\\|file:|\.\.[\\/]|(?<!\w)~[\\/]/i.test(rest) || (path.sep === '/' && /(?<![\w.<])\/\w/.test(rest.replace(/\bhttps?:\/\/\S*/gi, ''))))) return args;
         if (!/^([a-z]:|file:|[\\/~])/i.test(v) && !/(^|[\\/])\.\.([\\/]|$)/.test(v)) return null;
         const to = path.resolve(folder, v); const rel = path.relative(folder, to);
-        return !/^(~|file:)/i.test(v) && !rel.startsWith('..') && !path.isAbsolute(rel) ? null : args;
+        return !/^(~|file:|\\\\)/i.test(v) && !rel.startsWith('..') && !path.isAbsolute(rel) ? null : args;
     }
     if (Array.isArray(args)) { for (const v of args) { const hit = strays(v, folder, deep, key); if (hit) return hit; } return null; }
     if (args && typeof args === 'object') for (const [k, v] of Object.entries(args)) { const hit = strays(v, folder, deep, k); if (hit) return hit; }

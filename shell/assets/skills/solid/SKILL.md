@@ -37,28 +37,29 @@ described here from sculta's own guide. Everything is served by this project: no
 <script type="module">
 import { solid, view } from "./vendor/sculta/solid.mjs";
 
-const cup = await solid(`
+const made = await solid(`
 units("mm")
 _handle = tube([(36, 0, 20), (62, 0, 26), (62, 0, 62), (36, 0, 70)], r=5)
 cup = cyl(40, 90, z0=0, segs=64) | shell(3) | add(_handle) | mat("glaze", color=(0.16, 0.35, 0.62), roughness=0.3)
 `);
 
-view(cup);
-document.querySelector("#size").textContent = cup.size.map((v) => Math.round(v)).join(" × ") + " mm";
-for (const b of document.querySelectorAll("[data-save]")) b.onclick = () => cup.save(b.dataset.save, "cup");
+view(made);
+document.querySelector("#size").textContent = made.size.map((v) => Math.round(v)).join(" × ") + " mm";
+for (const b of document.querySelectorAll("[data-save]")) b.onclick = () => made.save(b.dataset.save, "cup");
 </script>
 </body>
 </html>
 ```
 
+- **Copy these lines as they are in `index.html`, `made` included, whatever the object is.** What changes: the program between the backquotes, the title, and the name given to `made.save`.
 - `solid(program, { pieces })` builds it. `pieces` is how many separate pieces it should have: 1, or 2 for a box and its
   lid beside it. It returns `object` (a three.js group, in metres, y up), `size` ([x, y, z] in your unit), `problems`,
   and `save("stl" | "3mf" | "step" | "obj" | "glb", name)`.
-- `const shown = view(cup)`, or `view([a, b], { background: 0x20242b, turn: false })`, shows it: ground, light, shadow,
+- `const shown = view(made)`, or `view([a, b], { background: 0x20242b, turn: false })`, shows it: ground, light, shadow,
   mouse. Once per page. It returns `{ scene, camera, renderer, controls, show }` to add to.
 - `vendor/` appears by itself. **Never create, read, edit or list it.** Never a CDN, never npm.
 - A slider that changes a size: put the number in the program with `${width}`, build again on the slider's `change`, then
-  `shown.show(cup)`.
+  `shown.show(made)`.
 
 ## Where things are: the mistake to avoid
 

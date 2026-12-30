@@ -6057,7 +6057,7 @@ test('capacity page: Basalt\'s measured rows are shown beside the estimates, for
         assert.ok(rows[0].row.says.people.includes(`in ${runs.filter((j) => j.cold.passes).length} runs of ${runs.length}`), 'the sentence counts the runs there are');
     }
     const pro = Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class');
-    assert.ok(pro.text.startsWith('Qwen4 35B-A3B on Basalt, measured (2026-12-16 to 2026-12-29), not estimated: a class of 32 starting together passed the class rule through the farm in 19 runs of 20'), pro.text);
+    assert.ok(pro.text.startsWith('Qwen4 35B-A3B on Basalt, measured (2026-12-16 to 2026-12-30), not estimated: a class of 32 starting together passed the class rule through the farm in 23 runs of 25'), pro.text);
     assert.equal(Sc.basaltModelOf(basalt, 'Muse-Glimmer-1.5-30B-NVFP4 · Basalt'), 'muse-glimmer-1.5-30b', 'the served name → the library model');
     assert.ok(Sc.basaltNote(basalt, cat, 'rtx-pro-6000-ws', 'class', 'muse-glimmer-1.5-30b').text.startsWith('Muse Glimmer 1.5 30B on Basalt'), 'the model the farm serves first');
     assert.ok(pro.text.endsWith('For this use: it passed the gate\'s 28 checks, reads pictures and calls tools.'), pro.text);
@@ -10113,7 +10113,7 @@ test('presets: on a farm that runs Basalt a preset keeps the engine, its model, 
         assert.deepEqual(p.needs, []);
         assert.equal(p.estimate, null, 'measured or nothing: never an estimate');
         assert.ok(p.reasons[0].startsWith('Qwen4-35B-A3B-MXFP8 on Basalt stays as it is, 512k each for 48 people at once: one setting serves every preset here'), p.reasons[0]);
-        assert.ok(p.reasons[1].startsWith('Measured on this GPU (2026-12-16 to 2026-12-29): a class of 32 starting together passed the class rule through the farm'), p.reasons[1]);
+        assert.ok(p.reasons[1].startsWith('Measured on this GPU (2026-12-16 to 2026-12-30): a class of 32 starting together passed the class rule through the farm'), p.reasons[1]);
     }
     const by = Object.fromEntries(picks.map((p) => [p.id, p]));
     const on = (p) => PR.PLUGINS.filter((k) => p.plugins[k]);

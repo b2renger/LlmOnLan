@@ -526,7 +526,7 @@ export default (test) => {
       if (linked) {
         assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/three.module.js', bundle), 0);
         assert.deepEqual(fs.readdirSync(outside), [], 'nothing written where the link leads');
-        fs.rmdirSync(path.join(r.dir, 'vendor'));   // the link only (rmdir never follows it)
+        fs.unlinkSync(path.join(r.dir, 'vendor'));   // the link only (unlink never follows it)
       } else console.log('     (no link permission on this machine: the link case is checked where links can be made)');
       // The share has no extras: it serves what the project holds, and asks for nothing to be copied.
       const studio = S.createStudio({

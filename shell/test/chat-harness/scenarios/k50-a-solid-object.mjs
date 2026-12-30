@@ -19,10 +19,10 @@ const page = (/** @type {(t: string) => string} */ change = (t) => t) => {
     const md = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'assets', 'skills', 'solid', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
     const html = change((/```html\n(<!doctype html>[\s\S]*?)```/.exec(md) || ['', ''])[1])
         .replace(/`([^`]*)`/, (_m, code) => `\`${code.replace(/\n/g, '\\n')}\``)
-        .replace('view(cup);', 'const { renderer } = view(cup); let best = 0;'
+        .replace('view(made);', 'const { renderer } = view(made); let best = 0;'
             + 'for (const ms of [200, 700, 1500]) setTimeout(() => requestAnimationFrame(() => { const g = renderer.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, px = new Uint8Array(4), seen = new Set();'
             + ' for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { g.readPixels(Math.floor(w * (i + .5) / 16), Math.floor(h * (j + .5) / 16), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); seen.add(px.join()); }'
-            + ' best = Math.max(best, seen.size); if (ms === 1500) document.querySelector("[data-save=stl]").click(); if (ms === 1500) parent.postMessage({ lolSolid: { colours: best, size: cup.size, problems: cup.problems, buffer: [w, h] } }, "*"); }), ms);');
+            + ' best = Math.max(best, seen.size); if (ms === 1500) document.querySelector("[data-save=stl]").click(); if (ms === 1500) parent.postMessage({ lolSolid: { colours: best, size: made.size, problems: made.problems, buffer: [w, h] } }, "*"); }), ms);');
     return html.split('\n').map((l) => l.trim()).join(' ');
 };
 

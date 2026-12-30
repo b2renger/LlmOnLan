@@ -60,7 +60,8 @@ export function copyDataDir(src: string, dest: string, opts: MoveOptions = {}): 
             if (path.resolve(p) === from || !fs.lstatSync(p).isSymbolicLink()) return true;
             const end = path.resolve(path.dirname(p), fs.readlinkSync(p));
             let folder = true; try { folder = fs.statSync(p).isDirectory(); } catch { /* it points at nothing: kept so */ }
-            fs.symlinkSync(isInside(from, end) ? path.join(dest, path.relative(from, end)) : end, to, folder ? 'junction' : 'file');
+            const top = [from, path.resolve(src)].find((t) => isInside(t, end));   // written through either name of a data folder that is reached by a link (a Mac's /var)
+            fs.symlinkSync(top ? path.join(dest, path.relative(top, end)) : end, to, folder ? 'junction' : 'file');
             return false;
         };
         asOnDisk(() => fs.cpSync(from, dest, {

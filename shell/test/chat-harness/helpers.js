@@ -1064,6 +1064,9 @@ function createHelpers(ctx) {
              * @param {{ctrl?: boolean, shift?: boolean, alt?: boolean, meta?: boolean}} [o]
              */
             async key(k, o = {}) {
+                // On a Mac, Ctrl+C is not Copy: the same key goes with Cmd, and the page's own editing needs its command named.
+                const native = process.platform === 'darwin' && o.ctrl ? { c: 'copy', x: 'cut', v: 'paste', z: 'undo', a: 'selectAll', End: 'moveToEndOfDocument' }[k] : undefined;
+                if (native) o = { ...o, ctrl: false, meta: true };
                 const modifiers = (o.alt ? 1 : 0) | (o.ctrl ? 2 : 0) | (o.meta ? 4 : 0) | (o.shift ? 8 : 0);
                 const VK = { Enter: 13, Escape: 27, Delete: 46, Backspace: 8, Tab: 9, F2: 113, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, ' ': 32, Home: 36, End: 35 };
                 const printable = k.length === 1;
@@ -1073,7 +1076,7 @@ function createHelpers(ctx) {
                 // AZERTY Ctrl+0 is key 'à' on code 'Digit0'.
                 const code = o.code || (printable ? (/[a-z]/i.test(k) ? `Key${k.toUpperCase()}` : (/\d/.test(k) ? `Digit${k}` : '')) : k);
                 const text = printable && !(o.ctrl || o.meta || o.alt) ? k : (k === 'Enter' ? '\r' : undefined);
-                await cdp.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers, text, unmodifiedText: text });
+                await cdp.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers, text, unmodifiedText: text, ...(native ? { commands: [native] } : {}) });
                 await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers });
             },
             /** Type text where the focus is, the way an IME commits it (one input event per call). */

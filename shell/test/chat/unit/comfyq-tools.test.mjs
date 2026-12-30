@@ -160,7 +160,7 @@ export default async (test) => {
       assert.ok(!asked.some((a) => a.path === '/lol/comfyq/book'), 'nothing booked for a machine nobody has');
 
       const booked = (await call('generate', { machine: 'AN-4090-2', model: 'video_i2v', prompt: 'a cat turns to the lens', settings: { primitivefloat_value_105_111: 3 } })).content[0].text;
-      assert.match(booked, /^Booked: Start or end on your picture on AN-4090-2, job "job-1"\. Waiting in ComfyQ's queue: 2 job\(s\) ahead, starts about \d\d:\d\d\. Call get_result with machine "10\.10\.17\.47:3000" and job "job-1"/);
+      assert.match(booked, /^Booked: Start or end on your picture on AN-4090-2, job "job-1"\. Waiting in ComfyQ's queue: 2 job\(s\) ahead, starts about \d\d:\d\d(?:\s[AP]M)?\. Call get_result with machine "10\.10\.17\.47:3000" and job "job-1"/);
       const book = asked.find((a) => a.path === '/lol/comfyq/book');
       assert.deepEqual([book.auth, book.body.machine, book.body.model, book.body.prompt], ['Bearer farm-pass', MACHINE, 'video_i2v', 'a cat turns to the lens']);
       assert.deepEqual(book.body.params, { resolutionselector_aspect_ratio_143: '16:9 (Widescreen)', primitivefloat_value_105_111: 3, randomnoise_noise_seed_105_15: 1073741823, minimaxh3imagetovideo_prompt_105_104: 'a cat turns to the lens' }, 'the defaults, the setting asked, a fresh seed, the prompt');
