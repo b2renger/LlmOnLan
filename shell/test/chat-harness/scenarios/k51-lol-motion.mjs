@@ -63,7 +63,7 @@ export default [
             await press(h, '.film-shot:nth-child(1) .film-shot-head');
             await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${SHOT}`);
             await press(h, '.film-redo');
-            const made = await until(h, (s) => !s.busy && s.checked && s.pictures.includes('01-town') && s.states[0][1] !== 'todo');
+            const made = await until(h, (s) => !s.busy && s.checked && s.pictures.includes('01-town') && !['todo', 'busy'].includes(s.states[0][1]));      // the row is painted again just after the turn's end
             h.eq([made.states[0], made.states[1]], [['01-town', 'made'], ['02-bike', 'todo']], JSON.stringify(made.faults));
             h.eq(made.back, '', 'nothing to put back');
             await h.screenshot('k51-one-shot-made');
@@ -179,6 +179,10 @@ export default [
             await h.screenshot('k51-b-looking');
             const seen = await h.eval(() => ({ words: (document.querySelector('.film-note-row .film-note') || {}).textContent, stop: /** @type {HTMLElement} */ (document.querySelector('.film-look-stop')).offsetWidth > 0 }));
             h.assert(/is looking at small pictures/.test(seen.words) && seen.stop, JSON.stringify(seen));
+            // The film plays meanwhile: a real press on its Play button, inside its own page, and the second shot comes.
+            const play = await h.eval(() => { const r = /** @type {HTMLElement} */ (document.querySelector('.film-page')).getBoundingClientRect(); return { x: r.left + 24, y: r.top + r.width * 9 / 16 + 28 }; });
+            for (const type of ['mousePressed', 'mouseReleased']) await h.cdp.send('Input.dispatchMouseEvent', { type, x: play.x, y: play.y, button: 'left', clickCount: 1 });
+            h.eq(await h.waitFor(() => (document.querySelector('.film-shot:nth-child(2).is-now') ? window.LolChat.debug.film.state().looking : null), { timeout: 5000 }), true, 'the film plays while the model looks');
             await press(h, '.film-look-stop');
             const stopped = await until(h, (s) => !s.looking && !s.owed);
             h.eq(stopped.look, '', 'stopped: nothing more is said');
@@ -190,12 +194,17 @@ export default [
             await until(h, (s) => s.checked && s.film.style === 'neon');
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
 
-            // A page that never gives its small pictures (it crashed, or is of an older film): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 0.4 here.
+            // A page that never gives its small pictures (it crashed, or its film is an older one): the look ends by itself, nothing is asked and nothing is sent. Its 20 s are 0.4 here.
             await h.mock.state({ askDelayMs: 0, streamRate: {} });
-            await h.eval(() => { const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 400 : ms, ...a); }; w.__sheets = 0; w.addEventListener('message', (/** @type {MessageEvent} */ e) => { if (e.data && e.data.lolFilm && e.data.lolFilm.sheet) { w.__sheets += 1; e.stopImmediatePropagation(); } }, true); return true; });
+            await h.eval(async (/** @type {string} */ id) => {
+                const w = /** @type {any} */ (window); const real = w.setTimeout.bind(w); w.__short = 0; w.setTimeout = (/** @type {any} */ f, /** @type {number} */ ms, /** @type {any[]} */ ...a) => { if (ms === 20000) w.__short += 1; return real(f, ms === 20000 ? 400 : ms, ...a); };
+                const line = (/** @type {string} */ i, /** @type {string} */ name, /** @type {number} */ start, /** @type {string} */ state) => ({ id: i, name, start, seconds: 2, state });
+                await w.LolChat.app.projects.write(id, 'index.html', `<!doctype html><meta charset="utf-8"><title>Film</title><script>parent.postMessage({ lolFilm: ${JSON.stringify({ shots: [line('01-town', 'The town', 0, 'made'), line('02-bike', 'The bike', 2, 'todo')], checked: true, faults: [] })} }, '*')</${'script'}>`); return true;
+            }, twice.projectId);
             await say(`write shots/01-town/shot.mjs: ${SHOT}`);
-            const mute = await h.waitFor(() => { const w = /** @type {any} */ (window); const s = w.LolChat.debug.film.state(); return w.__short && w.__sheets && !s.looking && !s.owed && !s.busy ? { look: s.look, sheets: w.__sheets } : null; }, { timeout: 60000 });
-            h.eq([mute.look, (await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length], ['', n, 2], 'no look, no message');
+            await until(h, (s) => s.looking);
+            const mute = await until(h, (s) => !s.looking && !s.owed && !s.busy && s.checked); await new Promise((r) => setTimeout(r, 1000));
+            h.eq([mute.look, await h.eval(() => /** @type {any} */ (window).__short), (await asked()).length, (await users()).filter((/** @type {string} */ x) => /The farm's model looked/.test(x)).length], ['', 1, n, 2], 'one sheet waited for, no look, no message');
         },
     },
     {
@@ -261,7 +270,7 @@ export default [
             await shows('other', true, 'the shot itself, under the drawing');
             // A drawing that is no picture: the shot plays without it, and its line in the list says so.
             fs.writeFileSync(at('over.webp'), 'not a picture'); await press(h, '.film-with input[data-app="effectcraft"]');
-            await shows('green', false, 'the shot without the drawing'); h.assert(/over\.webp does not open/.test(await why()), await why());
+            await shows('green', false, 'the shot without the drawing'); h.assert(/over\.webp (does not open|ne s'ouvre pas)/.test(await why()), await why());
             h.assert(/^shots\/01-town\/shot\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')) && /^shots\/\*\/effect\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')), 'the history keeps the work, not what is drawn from it');
         },
     },

@@ -75,13 +75,16 @@ export default [
                 studio: window.lol && window.lol.studio ? Object.keys(window.lol.studio) : null,
                 home: window.lol && window.lol.home ? Object.keys(window.lol.home) : null,
                 mcp: window.lol && window.lol.mcp ? Object.keys(window.lol.mcp) : null,
+                hand: window.lol && window.lol.hand ? Object.keys(window.lol.hand) : null,
                 appWindow: window.lol && window.lol.appWindow ? Object.keys(window.lol.appWindow) : null,
             }));
             // P5 (docs/plans/IDE_PLAN.md): ONE more additive property, `studio` (the IDE's coding agent) — a prompt names a
             // project, a thread and a model, never a path, a URL or a password.
             // D-C7 (2026-12-02): ONE more, `appWindow` — `forward()`, the asking window brought forward, nothing read back.
-            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'home', 'studio', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
+            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'home', 'studio', 'hand', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
             // The Computer's MCP door (2026-12-29): a chat's or a page's call comes in, its answer goes out.
+            // A film's shot changed by hand in EffectCraft or AniCraft (2026-12-30): a project's and a shot's name go in, never a path.
+            h.eq(shape.hand, ['apps', 'watch', 'base', 'open', 'onEvent'], 'window.lol.hand is not the real preload method set');
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
             // endGuest (2026-12-30): the name of one of this page's own sandbox frames, true or false back.
             h.eq(shape.appWindow, ['forward', 'endGuest'], 'window.lol.appWindow is not the real preload method set');

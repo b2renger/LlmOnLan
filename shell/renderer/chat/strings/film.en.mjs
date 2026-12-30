@@ -65,7 +65,7 @@ registerStrings('film', {
   handFailed: '{app}: {why}', handNoPage: 'the film was not on the screen',
   handLength: 'What was done in {app} lasts {is} s, the shot {shot} s. Open it there to change its length.',
   // ---- the look: the farm's model sees small pictures of the film
-  looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct.',
+  looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct. One or two minutes: play the film meanwhile.',
   lookStop: 'Stop looking',
   tipLookStop: 'The film stays as it is',
   lookFine: 'The farm’s model looked at small pictures of the film and found nothing to correct. It cannot judge the movement.',

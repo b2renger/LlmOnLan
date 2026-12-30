@@ -381,6 +381,7 @@ function createHelpers(ctx) {
         // true when run.js was started with --show, i.e. the window can actually produce frames and
         // a scenario is entitled to DEMAND a screenshot rather than shrug at a null.
         show: !!ctx.show,
+        cdp,      // a real press inside a frame of another origin (the film's page), which eval cannot reach
         eval: evalFn,
         waitFor,
         reload,

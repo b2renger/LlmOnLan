@@ -72,8 +72,8 @@ export default (k) => ({
 ```
 
 - **A new film:** `film.json` (already there? keep its `width`, `height`, `style`, `palette`), then `look.mjs`, then every shot.
-- **One shot to redo:** write that shot's file only. The list, `look.mjs` and the other shots are put back if you change them.
-- Leave a shot's `"file"` (made elsewhere), `"effect"` and `"over"` (a person's own work), and their files. An older film with its shots in `index.html`: change it there.
+- **One shot to redo:** write that shot's file only. The rest is put back if you change it.
+- A shot's `"file"`, `"effect"`, `"over"` and their files are made by others: leave them. An older film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
 `{ seconds, width, height }`. Any moment may be asked, in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no
