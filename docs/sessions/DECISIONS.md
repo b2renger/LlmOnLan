@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (01:16), at night; recorded 01:30.** On the farm's *Plan capacity* page: *"I see that the plan capacity is not really helpufull or thourough, there is a
+  lot of outdated info, and it lacks some measurements you should take notes to fix that"*. The notes are [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md). Read as: notes and a plan now;
+  the figures that were simply wrong are corrected; the measurements and the new page wait for the owner's yes.
+- **2026-12-30, the chat (01:02), at night; recorded 01:30.** *"You should look up libreYolo2026 for vision and detection in lol computer"*. Read (LibreYOLO26, nothing downloaded):
+  a candidate beside RF-DETR and MediaPipe in [COMPUTER_SENSES_PLAN](../plans/COMPUTER_SENSES_PLAN.md) step 0 and in [TEACH_A_MODEL_PLAN](../plans/TEACH_A_MODEL_PLAN.md) step 4.
 - **2026-12-30, the chat (00:57), at night; recorded 00:58** (said in the ComfyQ session's chat; about LlmOnLan's client).
   *"You should also restructure and reorder the settings pannel. And for now I only see photocraf, we need all the apps. At some
   point we also should have a full documentation with examples and tutorial for all the features we have"*. Read as:

@@ -9,6 +9,27 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (00:30-01:47), by night: **films with subjects and styles** (LOL_MOTION_PLAN step 1b); notes on *Plan capacity*, and its wrong figures corrected
+
+- **The owner, 00:22:** the first films are *"pretty basic"*, *"subjects and styles"*, *"professional motion design films"*. The cause was in the library: it gave the model an empty
+  canvas, and the model draws without seeing. So the craft moved into three new files the Preview serves: `lol-styles.mjs` (how a shape is *made*: poster, cut paper, two-ink print, a hand's
+  line, clay, comic strip, neon), `lol-subjects.mjs` (outlines only: people with joints and nine poses, a crowd, 50 things, nine places with planes) and `lol-shapes.mjs`. Every subject goes
+  with every style; the harness draws them all in the fourteen palettes, twice, and compares.
+- **Films by Qwen4 (spark-59f9) from one French sentence,** then its own check's words sent back once: 14 faults, then 1; 2, then 0; 3, then 0; and one with none.
+  In the real client, by real clicks, *Sa première journée*: 62.7 s, one message 49.0 s, one press of *Try to fix the errors* 11.8 s, nothing left to report.
+- **What looking at them corrected:** people were declared 560 high and drawn 632, so heads were cut unnoticed; the contrast was averaged over a whole line and missed half of a word on a cloud (now
+  in eight pieces); a subject put outside the picture, a cut head and a person walking backwards are now said. No false alarm on the model's finished films.
+- **The .mp4,** on this computer: cut paper 4 s for 15 s of film, comic strip 9 s, poster 22 s for 21 s, clay 56 to 70 s, neon 150 s.
+- ***Plan capacity*, read as the live farm shows it** (the owner, 01:16: not helpful, not thorough, outdated): [CAPACITY_PAGE_PLAN](plans/CAPACITY_PAGE_PLAN.md) holds the notes, the ten
+  measurements that are missing and the page to make. Its step 1 is done: the page and the presets said **16** people may start together on an RTX PRO 6000; the result files say **32**, 19 runs of 20 on
+  Basalt v0.10.0 (23 and 29 December). The row had been typed by hand on the 21st. The farm's test now counts the runs in the files.
+- **LibreYOLO26** (the owner's find, 01:02) read and placed in the senses and the teaching plans ([VISION_AUDIO](research/VISION_AUDIO_2026-12-29.md)). Nothing downloaded.
+- **A released fault, found by the contact sheet's test:** a project's Preview was 300 px high in any window, because a `min-height` of 100 % inside a panel with no set height counts for nothing. It now
+  fills its panel (`projects.css`; `k47` measures it). In that short frame the sheet had two stable layouts, with a scroll bar and without, so `k47` passed once and then failed five times in a row: the
+  sheet is now measured with the bar hidden.
+- **Tests:** the whole client harness on the final files (01:37 to 01:45), 451 passed, 0 failed. Unit tests 2,178 passed, 0 failed, 1 skipped; lint 0; the farm 372 passed, 0 failed.
+- **Not checked:** a Mac, Linux, a laptop, the packed client, a class making films at once; the corrected page on the live farm (it runs its released version).
+
 ## 2026-12-29 (23:20) to 2026-12-30 (00:30), by night: **films made of code in LOL Vibe, and three of them** (LOL_MOTION_PLAN step 1); every document read against the code
 
 - **Built** (`cda22fac`): `/lol-motion.mjs`, served to a project's page by its Preview ([client](context/client.md), *Films*), Mediabunny 1.66.8 for the .mp4

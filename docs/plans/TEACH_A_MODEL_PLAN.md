@@ -65,7 +65,9 @@ A taught model is **a small file in your data folder**: your examples and their 
    counted.
 3. **Poses and sounds (M)**, once [the vision boxes](COMPUTER_SENSES_PLAN.md) give the points of a body. *Done when:* three poses and
    three sounds are taught and drive a page.
-4. **Boxes around your own objects (M, an experiment).** The labelled folder teaches RF-DETR on the PRO 6000. *Done when:* a table: pictures,
+4. **Boxes around your own objects (M, an experiment).** The labelled folder teaches RF-DETR and
+   [LibreYOLO26](../research/VISION_AUDIO_2026-12-29.md#added-2026-12-30-libreyolo26-the-owners-find) (added 2026-12-30: Apache, the same library
+   teaches both) on the PRO 6000. *Done when:* a table: pictures,
    minutes, quality. Then we decide whether a farm should offer it: the pictures would travel to it, which needs your yes and a
    line in privacy.md.
 5. **A language model, for one job (an experiment).** Superintelligence-1 taught to pick the right tool

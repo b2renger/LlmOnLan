@@ -21,7 +21,7 @@ it your own things has [its own plan](TEACH_A_MODEL_PLAN.md), and so has [a live
 | Job | With | Goes out |
 |---|---|---|
 | **Body, hands, face** | MediaPipe | points |
-| **Objects** | RF-DETR Nano | names of 80 everyday things, with boxes |
+| **Objects** | RF-DETR Nano or LibreYOLO26 (step 0 decides) | names of 80 everyday things, with boxes; with LibreYOLO26, their outlines too |
 | **Find…** (your words) | OWLv2, slower | boxes |
 | **The same one again** | position first, then likeness (DINOv2) | *person 1*, *object 2* |
 
@@ -49,6 +49,9 @@ question 2 of the teaching plan.
 0. **Measure in our own window.** The four jobs, on this computer and **on an ordinary school laptop**: images a second, first
    load, size to download. *From you:* a laptop for ten minutes. *Done when:* a table says which jobs reach 15 images a
    second on the laptop. The others are cut or marked *needs a graphics card*.
+   **Added 2026-12-30:** [LibreYOLO26](../research/VISION_AUDIO_2026-12-29.md#added-2026-12-30-libreyolo26-the-owners-find), the owner's find, is in
+   the table beside RF-DETR Nano (objects) and MediaPipe (bodies): its two smallest sizes, exported once to ONNX. It would let one small
+   file do objects, outlines and bodies. Its figures are its authors' own, so ours decide.
 1. **"Where is it?"** A preset of the Instruction box: a picture and a few words in, boxes out, drawn on the picture. It uses
    the farm's Qwen4, which does it already (0.2 to 0.6 s). No new model, no new privacy line. *You see:* the cups found on
    a photo. *Done when:* twenty of your photos are checked by eye.
@@ -84,6 +87,7 @@ licensed for research and evaluation only. We can learn with it. We can't hand i
 
 ## Questions
 
-1. **Steps 0 to 2 first?** Recommended: yes.
+1. **Steps 0 to 2 first?** Recommended: yes. Step 0 needs downloads: RF-DETR Nano, MediaPipe's models, and LibreYOLO26's library with four
+   small files (14 to 40 MB each; PyTorch comes with it, a few GB, in a scratch folder).
 2. *Identification*: answered 2026-12-29 (20:22), names are taught: [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md).
 3. **Do you have a depth camera** (RealSense, Kinect, an iPhone Pro)? Default: no, and (c) is dropped.

@@ -1,13 +1,19 @@
-// lol-motion.mjs — a project page makes a film out of code (LOL_MOTION_PLAN step 1; the motion skill says how to use it).
+// lol-motion.mjs — a project page makes a film out of code (LOL_MOTION_PLAN steps 1 and 1b; the motion skill says how to use it).
 // LlmOnLan serves this file at /lol-motion.mjs to a project's page on THIS computer only (the Preview, "Open in browser").
 //
-//   import { film, prog, write } from '/lol-motion.mjs';
-//   film({ title: 'Mon film', shots: [{ name: 'Titre', seconds: 4, draw(g, t) { write(g, 'Bonjour', { show: prog(t, 0, 1) }); } }] });
+//   import { film, prog, style } from '/lol-motion.mjs';
+//   const k = style('papier');
+//   film({ title: 'Mon film', style: k, shots: [{ name: 'Titre', seconds: 4, draw(g, t) { k.set(g, 'mer'); k.title(g, 'Bonjour', { show: prog(t, 0, 1) }); } }] });
 //
 // One rule: draw(g, t) draws the picture at t seconds of its shot, from t alone. The film is then the same on a slow
 // computer and on a fast one, and the page can look at any moment of it. The page plays it, shows a strip of its pictures
 // with how much changes from one to the next, says what is wrong (console.error: LlmOnLan's page check hears it), and
 // writes the .mp4 (lol-mediabunny.mjs: Mediabunny, MPL-2.0, unmodified).
+
+import { style, drawing } from './lol-styles.mjs';
+import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.mjs';
+
+export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
 /** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function}} Shot */
@@ -29,6 +35,11 @@ const say = FR ? {
   still: 'ne bouge pas du tout. Fais bouger quelque chose avec t, ou écris still: true si c\'est voulu.',
   twice: 'donne deux images différentes pour le même moment. Dessine seulement à partir de t : rand(i) au lieu de Math.random, pas de Date.now, pas de variable qui grandit à chaque image.',
   cut: (/** @type {string} */ s, /** @type {string} */ at) => `le texte « ${s} » est coupé par le bord de l'image à ${at}.`,
+  faint: (/** @type {string} */ s, /** @type {string} */ at) => `le texte « ${s} » se détache mal du fond à ${at} : change sa couleur ou sa place.`,
+  on: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `le texte « ${a} » passe sur « ${b} » à ${at} : déplace l'un des deux.`,
+  back: (/** @type {string} */ at) => `une personne marche à reculons à ${at} : elle va d'un côté et regarde de l'autre. Vers la gauche il faut face: -1, vers la droite aucun face.`,
+  head: (/** @type {string} */ at) => `la tête de la personne est coupée par le haut de l'image à ${at} : baisse-la (y plus grand), ou recule la caméra.`,
+  away: (/** @type {string} */ s) => `« ${s} » n'est jamais dans l'image. x et y se comptent en pixels depuis le coin en haut à gauche ; y, ses pieds, vers le bas.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `les textes « ${a} » et « ${b} » sont l'un sur l'autre à ${at}.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `le texte « ${s} » est trop petit pour être lu (${px} px : au moins ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `Le son ${f} finit à ${a} et le film à ${b} : la fin du son est coupée.`,
@@ -44,6 +55,11 @@ const say = FR ? {
   still: 'does not move at all. Make something move with t, or write still: true if that is meant.',
   twice: 'gives two different pictures for the same moment. Draw from t alone: rand(i) instead of Math.random, no Date.now, no variable that grows with each picture.',
   cut: (/** @type {string} */ s, /** @type {string} */ at) => `the text “${s}” is cut by the edge of the picture at ${at}.`,
+  faint: (/** @type {string} */ s, /** @type {string} */ at) => `the text “${s}” hardly stands out from what is behind it at ${at}: change its colour or its place.`,
+  on: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the text “${a}” goes over “${b}” at ${at}: move one of the two.`,
+  back: (/** @type {string} */ at) => `a person walks backwards at ${at}: they go one way and look the other. To the left it takes face: -1, to the right no face.`,
+  head: (/** @type {string} */ at) => `the person's head is cut by the top of the picture at ${at}: put them lower (a larger y), or move the camera back.`,
+  away: (/** @type {string} */ s) => `“${s}” is never in the picture. x and y count in pixels from the top left corner; y, its foot, goes down.`,
   over: (/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ at) => `the texts “${a}” and “${b}” are on top of each other at ${at}.`,
   tiny: (/** @type {string} */ s, /** @type {number} */ px, /** @type {number} */ min) => `the text “${s}” is too small to read (${px} px: at least ${min}).`,
   long: (/** @type {string} */ f, /** @type {string} */ a, /** @type {string} */ b) => `The sound ${f} ends at ${a} and the film at ${b}: the end of the sound is cut.`,
@@ -53,7 +69,6 @@ const secs = (/** @type {number} */ t) => `${FR ? t.toFixed(1).replace('.', ',')
 
 // ---- what a shot draws with ----------------------------------------------------------------------------------------
 
-const clamp = (/** @type {number} */ x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 /** @type {Record<string, (x: number) => number>} */
 const EASE = {
   linear: (x) => x, in: (x) => x ** 3, out: (x) => 1 - (1 - x) ** 3, inOut: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2),
@@ -61,90 +76,6 @@ const EASE = {
 };
 /** How far a movement is, that starts at `from` seconds and ends at `to`: 0 before and 1 after, exactly (a circle refuses a radius of -1e-14). `ease`: linear, in, out, inOut, back. @param {number} t @param {number} from @param {number} to @param {string} [ease] */
 export const prog = (t, from, to, ease = 'out') => (t <= from ? 0 : t >= to ? 1 : (EASE[ease] || EASE.out)((t - from) / (to - from)));
-/** From a to b. @param {number} a @param {number} b @param {number} p */
-export const mix = (a, b, p) => a + (b - a) * p;
-/** A number from 0 to 1 that is always the same for the same i (Math.random would change at every picture). @param {number} i */
-export const rand = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-
-/** What a line never ends between: a number and its unit, a French « word », and what comes before : ; ! ? % € °. @param {string} s */
-const hold = (s) => s.replace(/(?<=\d) (?=\p{L}{1,2}(?!\p{L}))|(?<=«) | (?=[:;!?»%€°])/gu, '\u00a0');
-
-/**
- * Text that wraps in lines of about the same length, and shrinks until it fits. `x` (its left, its middle or its right, as `align` says) and `y` (its top) may be
- * left out: the middle of the picture. `show`, 0 to 1, brings the words in one after the other. Returns where it is, so
- * the next text can go under it: `y: a.bottom + 30`.
- * @param {G} g @param {string} text @param {{x?: number, y?: number, width?: number, size?: number, weight?: number|string, font?: string, color?: string, align?: 'left'|'center'|'right', line?: number, show?: number}} [o]
- * @returns {{top: number, bottom: number, left: number, right: number, size: number}}
- */
-export function write(g, text, o = {}) {
-  const W = g.canvas.width; const H = g.canvas.height;
-  const align = o.align || 'center';
-  const x = o.x ?? (align === 'center' ? W / 2 : align === 'left' ? W * 0.08 : W * 0.92);
-  const room = align === 'center' ? 2 * Math.min(x, W - x) : align === 'left' ? W - x : x;
-  const width = Math.min(o.width || W * 0.84, Math.max(W * 0.1, room - W * 0.02));
-  const gap = o.line || 1.18;
-  const paras = hold(String(text ?? '')).split('\n').map((p) => p.split(/[ \t]+/).filter(Boolean));
-  let size = o.size || H / 12;
-  /** @type {{words: string[], w: number}[]} */ let lines = [];
-  g.save();
-  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  /** The lines at a width, or null when a word alone is wider. */
-  const wrap = (/** @type {number} */ within) => {
-    const space = g.measureText(' ').width; /** @type {{words: string[], w: number}[]} */ const out = []; let wide = false;
-    for (const words of paras) {
-      /** @type {{words: string[], w: number}} */ let line = { words: [], w: 0 };
-      for (const word of words) {
-        const w = g.measureText(word).width;
-        if (w > within) wide = true;
-        if (line.words.length && line.w + space + w > within) { out.push(line); line = { words: [], w: 0 }; }
-        line.w += (line.words.length ? space : 0) + w;
-        line.words.push(word);
-      }
-      out.push(line);
-    }
-    lines = out;
-    return wide ? null : out;
-  };
-  for (let tries = 0; tries < 40; tries += 1, size *= 0.94) {
-    g.font = `${o.weight || 600} ${size}px ${o.font || '"Segoe UI", system-ui, sans-serif'}`;
-    if (wrap(width) && lines.length * size * gap <= (o.y === undefined ? H * 0.92 : H * 0.97 - o.y)) break;
-  }
-  // No word left alone on the last line: the narrowest width that keeps the same number of lines.
-  if (lines.length > paras.length) {
-    const whole = lines; let lo = 0; let hi = width;
-    for (let k = 0; k < 10; k += 1) { const mid = (lo + hi) / 2; if ((wrap(mid) || []).length === whole.length) hi = mid; else lo = mid; }
-    lines = wrap(hi) || whole;
-  }
-  const high = lines.length * size * gap;
-  const top = o.y ?? (H - high) / 2;
-  const n = lines.reduce((s, l) => s + l.words.length, 0);
-  const alpha = g.globalAlpha; const space = g.measureText(' ').width;
-  g.fillStyle = o.color || '#ffffff';
-  let i = 0; let left = W; let right = 0;
-  lines.forEach((l, k) => {
-    let at = align === 'left' ? x : align === 'right' ? x - l.w : x - l.w / 2;
-    left = Math.min(left, at); right = Math.max(right, at + l.w);
-    for (const word of l.words) {
-      const p = o.show === undefined ? 1 : EASE.out(clamp((o.show * (n + 2) - i) / 3));   // three words on their way at a time
-      if (p > 0) { g.globalAlpha = alpha * p; g.fillText(word, at, top + k * size * gap + size * 0.94 + (1 - p) * size * 0.4); }
-      at += g.measureText(word).width + space;
-      i += 1;
-    }
-  });
-  g.restore();
-  return { top, bottom: top + high, left, right, size };
-}
-
-/** A picture, a clip's image or a canvas that fills a box, cut to its shape. `zoom` 1 and more; `px`, `py` (-1 to 1) move over what is cut.
- * @param {G} g @param {any} src @param {{x?: number, y?: number, w?: number, h?: number, zoom?: number, px?: number, py?: number}} [o] */
-export function cover(g, src, o = {}) {
-  const { x = 0, y = 0, w = g.canvas.width, h = g.canvas.height, zoom = 1, px = 0, py = 0 } = o;
-  const sw = src.naturalWidth || src.videoWidth || src.width; const sh = src.naturalHeight || src.videoHeight || src.height;
-  const k = Math.min(sw / w, sh / h) / Math.max(1, zoom);
-  const cw = w * k; const ch = h * k;
-  g.drawImage(src, (sw - cw) / 2 * (1 + clamp(px, -1, 1)), (sh - ch) / 2 * (1 + clamp(py, -1, 1)), cw, ch, x, y, w, h);
-}
-
 const bytes = async (/** @type {string} */ file) => {
   const r = await fetch(file).catch(() => null);
   if (!r || !r.ok) throw new Error(say.gone(file));
@@ -160,7 +91,7 @@ export async function picture(file) {
 
 const bunny = () => import(/** @type {any} */ ('/lol-mediabunny.mjs'));
 /** A video of the project (mp4, webm, mov): `const c = await clip('vague.mp4')` before film(), then in draw, which becomes async,
- * `cover(g, await c.at(t))`. Every picture is the exact one of that moment. @param {string} file */
+ * `k.photo(g, await c.at(t))`. Every picture is the exact one of that moment. @param {string} file */
 export async function clip(file) {
   const M = await bunny();
   const input = new M.Input({ source: new M.BlobSource(await bytes(file)), formats: M.ALL_FORMATS });
@@ -198,13 +129,14 @@ function hear(/** @type {string} */ file) {
 
 /**
  * The film, its player and its .mp4. A shot's `seconds` may be left out when it has a `sound` (a voice): it then lasts as long as
- * the voice, and a little more. `fade`: this many seconds over the shot before. `sound` on the film: a music, `volume` 0 to 1.
- * @param {{title?: string, width?: number, height?: number, fps?: number, background?: string, sound?: any,
- *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, still?: boolean, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
+ * the voice, and a little more. `style`: what style('papier') gives; without one, `draw` paints everything itself on `background`. `enter`: the passage
+ * from the shot before ('cut', or a name of the style's ENTER; the style's own when left out), over `fade` seconds. `sound` on the film: a music, `volume` 0 to 1.
+ * @param {{title?: string, style?: any, blur?: boolean, width?: number, height?: number, fps?: number, background?: string, sound?: any,
+ *   shots: {name?: string, seconds?: number, sound?: string, fade?: number, enter?: string, still?: boolean, draw: (g: G, t: number, shot: {seconds: number, width: number, height: number}) => any}[]}} o
  */
 export async function film(o) {
   const W = Math.round((o.width || 1920) / 2) * 2; const H = Math.round((o.height || 1080) / 2) * 2;
-  const fps = o.fps || 30; const ground = o.background || '#0f1115';
+  const fps = o.fps || 30; const art = o.style || null; const ground = o.background || (art ? '#000000' : '#0f1115');
   if (!Array.isArray(o.shots) || !o.shots.length) throw new Error('film({ shots: [ … ] }): at least one shot.');
 
   /** @type {{file: string, buffer: AudioBuffer, at: number, volume: number, loop: boolean}[]} */ const sounds = [];
@@ -217,7 +149,8 @@ export async function film(o) {
     const seconds = Number(s.seconds) > 0 ? Number(s.seconds) : voice ? voice.duration + 0.6 : 0;
     if (!seconds) throw new Error(`${say.shot(name)}: seconds?`);
     if (voice) sounds.push({ file: String(s.sound), buffer: voice, at: total, volume: 1, loop: false });
-    shots.push({ name, seconds, start: total, fade: clamp(Number(s.fade) || 0, 0, seconds), still: !!s.still, draw: s.draw });
+    const enter = s.enter ?? (art && i ? art.enter : 'fade'); const lasts = s.fade ?? (art && i ? 0.8 : 0);
+    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, draw: s.draw });
     total += seconds;
   }
   for (const x of o.sound ? [].concat(o.sound) : []) {
@@ -228,45 +161,70 @@ export async function film(o) {
 
   // Drawn apart, then shown at once: a shot that waits for its clip never shows half a picture.
   /** @type {null | {s: string, x: number, y: number, w: number, h: number, size: number}[]} */ let texts = null;
+  const few = document.createElement('canvas'); few.width = 8; few.height = 4; const bg = /** @type {G} */ (few.getContext('2d', { willReadFrequently: true }));
   const sheet = () => {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = /** @type {G} */ (c.getContext('2d'));
     const real = g.fillText.bind(g);
     g.fillText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number|undefined} */ most) => {
       if (most === undefined) real(s, x, y); else real(s, x, y, most);
-      if (texts) note(g, String(s), x, y);
+      if (texts && !(/** @type {any} */ (g).lolQuiet)) note(g, String(s), x, y);
     };
+    // What a style puts: a title that goes over somebody is hard to read, and the maker of the film does not see it.
+    /** @type {any} */ (g).lolThing = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {{way: number, x: number}|null} */ walks) => { if (texts) { const n = texts.length; put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], H); if (texts.length > n) Object.assign(/** @type {any} */ (texts[n]), { thing: true, walks }); } };
+    // A style draws a line of text letter by letter: it says the whole line once.
+    /** @type {any} */ (g).lolText = (/** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ size, /** @type {boolean} */ faint) => { if (texts) { const n = texts.length; put(g, s, x, y, [[0, 0], [w, 0], [0, h], [w, h]], size); if (faint && texts.length > n) /** @type {any} */ (texts[n]).faint = true; } };
+    /** The colour behind a line of text, before it is drawn; only while the check looks. */
+    /** @type {any} */ (g).lolBehind = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => { if (!texts) return null; const k = g.getTransform(); const a = k.transformPoint(new DOMPoint(x, y)); const b = k.transformPoint(new DOMPoint(x + w, y + h)); bg.clearRect(0, 0, 8, 4); bg.drawImage(c, a.x, a.y, Math.max(1, b.x - a.x), Math.max(1, b.y - a.y), 0, 0, 8, 4); const d = bg.getImageData(0, 0, 8, 4).data; return Array.from({ length: 8 }, (_, x8) => [0, 1, 2].map((j) => (d[x8 * 4 + j] + d[32 + x8 * 4 + j] + d[64 + x8 * 4 + j] + d[96 + x8 * 4 + j]) / 4)); };
     return { c, g };
   };
   function note(/** @type {G} */ g, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y) {
     const faint = /^rgba\(.*,\s*([\d.]+)\)$/.exec(String(g.fillStyle));
     if (!s.trim() || g.globalAlpha * (faint ? Number(faint[1]) : 1) < 0.5) return;
-    const m = g.measureText(s); const k = g.getTransform();
-    const at = [[-m.actualBoundingBoxLeft, -m.actualBoundingBoxAscent], [m.actualBoundingBoxRight, -m.actualBoundingBoxAscent], [-m.actualBoundingBoxLeft, m.actualBoundingBoxDescent], [m.actualBoundingBoxRight, m.actualBoundingBoxDescent]]
-      .map(([a, b]) => k.transformPoint(new DOMPoint(x + a, y + b)));
+    const m = g.measureText(s);
+    put(g, s, x, y, [[-m.actualBoundingBoxLeft, -m.actualBoundingBoxAscent], [m.actualBoundingBoxRight, -m.actualBoundingBoxAscent], [-m.actualBoundingBoxLeft, m.actualBoundingBoxDescent], [m.actualBoundingBoxRight, m.actualBoundingBoxDescent]], parseFloat((/([\d.]+)px/.exec(g.font) || ['', '0'])[1]));
+  }
+  /** Where a text is: on the picture (after the camera), and in its own shot (before). */
+  function put(/** @type {G} */ g, /** @type {string} */ s, /** @type {number} */ x, /** @type {number} */ y, /** @type {number[][]} */ box, /** @type {number} */ size) {
+    const k = g.getTransform(); const at = box.map(([a, b]) => k.transformPoint(new DOMPoint(x + a, y + b)));
     const l = Math.min(...at.map((p) => p.x)); const t = Math.min(...at.map((p) => p.y));
-    const px = parseFloat((/([\d.]+)px/.exec(g.font) || ['', '0'])[1]) * Math.hypot(k.c, k.d);
-    /** @type {any[]} */ (texts).push({ s, x: l, y: t, w: Math.max(...at.map((p) => p.x)) - l, h: Math.max(...at.map((p) => p.y)) - t, size: px });
+    /** @type {any[]} */ (texts).push({ s, x: l, y: t, w: Math.max(...at.map((p) => p.x)) - l, h: Math.max(...at.map((p) => p.y)) - t, size: size * Math.hypot(k.c, k.d), ox: x, oy: y });
   }
   const work = sheet(); const under = sheet(); const over = sheet();
+  let bare = false;   // while the check looks: the ground still, no grain
   async function paint(/** @type {{c: HTMLCanvasElement, g: G}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
     to.g.reset();
-    to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H);
-    if (s) await s.draw(to.g, t, { seconds: s.seconds, width: W, height: H });
+    const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
+    if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
+    if (s) await s.draw(to.g, at, { seconds: s.seconds, width: W, height: H });
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();
   const alone = (/** @type {() => Promise<any>} */ fn) => { const p = line.then(fn); line = p.catch(() => null); return p; };
-  async function seek(/** @type {number} */ T) {
+  async function seek(/** @type {number} */ T, raw = bare) {
     const now = clamp(T, 0, total - 1e-6);
     const i = shots.findLastIndex((s) => s.start <= now); const s = shots[i]; const t = now - s.start;
-    if (t >= s.fade) { await paint(work, s, t); return; }
+    if (t >= s.fade) { await paint(work, s, t); if (art && !raw) art.finish(work.g, now); return; }
     // Each on its own canvas: a transform or a clip one of them leaves behind never touches the other.
-    await paint(under, i ? shots[i - 1] : null, i ? shots[i - 1].seconds + t : 0);
+    const heard = texts; texts = null; await paint(under, i ? shots[i - 1] : null, i ? shots[i - 1].seconds + t : 0); texts = heard;   // the shot that leaves is not looked at again
     await paint(over, s, t);
     work.g.reset();
-    work.g.drawImage(under.c, 0, 0);
-    work.g.globalAlpha = EASE.inOut(t / s.fade);
-    work.g.drawImage(over.c, 0, 0);
+    const pass = typeof s.enter === 'function' ? s.enter : art && art.ENTER[s.enter];
+    if (pass) pass(work.g, under.c, over.c, t / s.fade, art ? art.colors : {});
+    else { work.g.drawImage(under.c, 0, 0); work.g.globalAlpha = EASE.inOut(t / s.fade); work.g.drawImage(over.c, 0, 0); }
+    if (art && !raw) art.finish(work.g, now);
+  }
+  // Movement blur, for the .mp4: a camera's shutter stays open for half a picture. The moments go forward only: a clip read backwards starts again.
+  const SUBS = (art && art.blur) || 8; const blur = o.blur ?? !!(art && art.blur); /** @type {any} */ let sum = null;
+  async function shoot(/** @type {number} */ T) {
+    if (!blur) { await seek(T); return; }
+    if (!sum) { const c = document.createElement('canvas'); c.width = W; c.height = H; sum = c.getContext('2d', { colorType: 'float16' }); }
+    await seek(T, true); sum.globalAlpha = 1; sum.drawImage(work.c, 0, 0); const first = look();
+    for (let j = 1; j < SUBS; j += 1) {
+      await seek(T + j / SUBS * 0.5 / fps, true);
+      if (j === 1 && same(first, look())) break;   // nothing moves: one moment is enough
+      sum.globalAlpha = 1 / (j + 1); sum.drawImage(work.c, 0, 0);
+    }
+    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (art) art.finish(work.g, T);
   }
 
   const mix2 = async () => {
@@ -289,6 +247,7 @@ export async function film(o) {
   const look = () => { sg.drawImage(work.c, 0, 0, sw, sh); return sg.getImageData(0, 0, sw, sh).data; };
   /** The share of the picture that changed, 0 to 1. @param {Uint8ClampedArray} a @param {Uint8ClampedArray} b */
   const changed = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > MOVED || Math.abs(a[i + 1] - b[i + 1]) > MOVED || Math.abs(a[i + 2] - b[i + 2]) > MOVED) n += 1; return n / (a.length / 4); };
+  const same = (/** @type {Uint8ClampedArray} */ a, /** @type {Uint8ClampedArray} */ b) => { for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false; return true; };
   const oneColour = (/** @type {Uint8ClampedArray} */ a) => { for (let i = 4; i < a.length; i += 4) if (Math.abs(a[i] - a[0]) > 3 || Math.abs(a[i + 1] - a[1]) > 3 || Math.abs(a[i + 2] - a[2]) > 3) return false; return true; };
 
   /** @type {string[]} */ const faults = [];
@@ -300,6 +259,7 @@ export async function film(o) {
   }
   /** @type {{T: number, shot: string, picture: HTMLCanvasElement, moved: number|null}[]} */ const strip = [];
   async function check() {
+    bare = true;
     for (const f of sounds) if (!f.loop && f.at + f.buffer.duration > total + 0.25) fault(say.long(f.file, secs(f.at + f.buffer.duration), secs(total)));
     const every = Math.max(1, Math.ceil(shots.reduce((s, x) => s + Math.max(4, Math.min(10, Math.round(x.seconds * 2))), 0) / 48));
     /** @type {typeof strip} */ const all = [];
@@ -308,7 +268,7 @@ export async function film(o) {
       const who = say.shot(s.name);
       /** @type {Uint8ClampedArray|null} */ let first = null; /** @type {Uint8ClampedArray|null} */ let before = null; /** @type {any[]} */ let read = [];
       let most = 0; let empty = true; let broke = false; let firstT = 0;
-      /** @type {Set<string>} */ const told = new Set();
+      /** @type {Set<string>} */ const told = new Set(); /** @type {Map<string, {n: number, in: boolean}>} */ const put = new Map();   // each subject: how often it was put, and whether it was ever in the picture
       for (let k = 0; k < n && !broke; k += 1) {
         const t = s.start + s.seconds * (k + 0.5) / n;
         await alone(async () => {
@@ -317,11 +277,13 @@ export async function film(o) {
           const seen = texts; texts = null;
           if (broke) return;
           const px = look();
-          if (!oneColour(px)) empty = false;
+          if (art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (!oneColour(px)) empty = false;
           const moved = before ? changed(before, px) : null;
           if (moved !== null) most = Math.max(most, moved);
           if (!first) { first = px; firstT = t; }
           words(who, t, read, seen, told);
+          /** @type {Record<string, number>} */ const nth = {};
+          for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false }; p.n += 1; p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
           before = px; read = seen;
           const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * H / W);
           /** @type {G} */ (c.getContext('2d')).drawImage(work.c, 0, 0, c.width, c.height);
@@ -331,26 +293,32 @@ export async function film(o) {
       }
       if (broke) continue;
       await alone(async () => { await seek(firstT); if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
+      for (const [id, p] of put) if (p.n > 1 && !p.in) fault(`${who}${FR ? ' : ' : ': '}${say.away(id.replace(/ \d+$/, ''))}`);
       if (empty) fault(`${who} ${say.blank}`);
       else if (most < 0.0005 && !s.still) fault(`${who} ${say.still}`);
     }
+    bare = false;
     const take = Math.min(STRIP, all.length);
     for (let i = 0; i < take; i += 1) strip.push(all[Math.round(i * (all.length - 1) / Math.max(1, take - 1))]);
     ui.strip();
   }
   /** The texts that stay where they are from one look to the next: cut by the edge, one on the other, too small. */
   function words(/** @type {string} */ who, /** @type {number} */ T, /** @type {any[]} */ was, /** @type {any[]} */ is, /** @type {Set<string>} */ told) {
-    const rest = is.filter((a) => was.some((b) => a.s === b.s && Math.abs(a.x - b.x) < 1.5 && Math.abs(a.y - b.y) < 1.5));
+    const rest = is.filter((a) => was.some((b) => a.s === b.s && Math.abs(a.ox - b.ox) < 1.5 && Math.abs(a.oy - b.oy) < 1.5 && Math.hypot(a.x - b.x, a.y - b.y) < W * 0.04));
     const least = Math.round(H / 45);
     const tell = (/** @type {string} */ kind, /** @type {string} */ s) => { if (!told.has(kind)) { told.add(kind); fault(`${who}${FR ? ' : ' : ': '}${s}`); } };
+    const feet = (/** @type {any[]} */ l) => l.filter((x) => x.s === 'person'); const then = feet(was);
+    feet(is).forEach((a, i) => { const b = then[i]; if (a.walks && b && b.walks && then.length === feet(is).length && a.walks.way === b.walks.way && (a.walks.x - b.walks.x) * a.walks.way < -W * 0.01) tell('back', say.back(secs(T))); });
     for (const a of rest) {
+      if (a.thing) { if (a.s === 'person' && a.y < -H * 0.02 && a.y + a.h > H * 0.3 && a.x + a.w > 0 && a.x < W) tell('head', say.head(secs(T))); continue; }
       if (a.x < -2 || a.y < -2 || a.x + a.w > W + 2 || a.y + a.h > H + 2) tell('cut', say.cut(a.s, secs(T)));
+      if (a.faint) tell('faint', say.faint(a.s, secs(T)));
       if (a.size < least - 0.5) tell('tiny', say.tiny(a.s, Math.round(a.size), least));
-      for (const b of rest) {
-        if (a === b || a.s === b.s) continue;
-        const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x); const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-        if (w > 0 && h > 0 && w * h > 0.25 * Math.min(a.w * a.h, b.w * b.h)) tell('over', say.over(a.s, b.s, secs(T)));
-      }
+      const shared = (/** @type {any} */ b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      for (const b of rest) if (a !== b && a.s !== b.s && !b.thing && shared(b) > 0.25 * Math.min(a.w * a.h, b.w * b.h)) tell('over', say.over(a.s, b.s, secs(T)));
+      // A subject may move under the camera: what counts is that it is behind the words at two looks in a row.
+      const under = (/** @type {any} */ b) => b.thing && shared(b) > 0.14 * a.w * a.h;
+      for (const b of is) if (under(b) && was.some((c) => c.s === b.s && under(c))) tell('on', say.on(a.s, b.s, secs(T)));
     }
   }
   /** Lets the page answer. Not a timer: a tab in the background gets one a second. */
@@ -377,7 +345,7 @@ export async function film(o) {
         const n = Math.max(1, Math.round(total * fps));
         for (let i = 0; i < n; i += 1) {
           if (m.signal && m.signal.aborted) throw new DOMException('stopped', 'AbortError');
-          await seek(i / fps);
+          await shoot(i / fps);
           await images.add(i / fps, 1 / fps);   // waits when the encoder is behind
           if (i % 5 === 0) { if (m.onStep) m.onStep(i + 1, n); await breathe(); }
         }
@@ -423,7 +391,7 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
   </style><div class="f"><h1></h1><canvas class="stage"></canvas>
   <div class="row"><button class="go"></button><input type="range" min="0" step="0.01" value="0"><output></output><button class="see"></button><button class="main make"></button></div>
   <p class="said" role="status"></p><div class="strip"></div><ul hidden></ul><p class="state" role="status"></p></div>`;
-  document.body.append(host);
+  document.body.append(host); document.body.style.margin = '0';
   const $ = (/** @type {string} */ s) => /** @type {any} */ (root.querySelector(s));
   const head = $('h1'); head.textContent = f.title;
   const facts = document.createElement('span'); facts.textContent = `${secs(f.seconds)} · ${f.width} × ${f.height} · ${f.fps}/s`; head.append(facts);
@@ -456,7 +424,9 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
   /** The contact sheet, whole in the window: what the person sends to the agent is what shows (Annotate). */
   const sheet = (/** @type {boolean} */ on) => {
     const box = $('.f'); const grid = $('.strip'); box.classList.toggle('sheet', on); see.textContent = on ? say.back : say.sheet; grid.style.gridTemplateColumns = '';
+    const page = document.documentElement.style; const was = page.overflow; page.overflow = 'hidden';   // measured without a scroll bar: with one the labels take one more line, which keeps the bar
     for (let n = 3; on && n <= 6; n++) { grid.style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`; if (box.getBoundingClientRect().height <= innerHeight + 1) break; }
+    page.overflow = was;
   };
   addEventListener('resize', () => { if ($('.f').classList.contains('sheet')) sheet(true); });
   see.onclick = () => { pause(); sheet(!$('.f').classList.contains('sheet')); };
@@ -492,3 +462,6 @@ function player(/** @type {any} */ f, /** @type {() => Promise<AudioBuffer|null>
     done() { state.textContent = f.faults.length ? '' : say.fine; },
   };
 }
+
+// A page that forgot to import one of these still works: who writes it does not see it fail (`style`, twice in the first seven films, 2026-12-30).
+if (typeof window !== 'undefined') Object.assign(window, { film, prog, picture, clip, style, drawing, mix, rand, path, circle, box, poly, morph });

@@ -264,16 +264,20 @@ are hidden on screen. Pictures come only from files in the project.
 
 *Not in a release yet (after v0.2.32).* Ask for a short film, 10 to 30 seconds: *"un titre animé de 10 secondes pour nos portes
 ouvertes"*, *"a 20 second film of these figures"*, *"une vidéo de 30 secondes qui présente le projet, avec les images de refs"*. The agent
-writes one page made of **shots**. In the **Preview**:
+writes one page made of **shots**, with people, objects and places that LlmOnLan already knows how to draw. **Name a style in your message, or let
+the agent choose:** *affiche* (a flat poster), *papier découpé* (cut paper), *riso* (two printed inks), *carnet* (drawn by hand, or chalk on a blackboard),
+*pâte à modeler* (soft 3D clay), *bande dessinée* (comic strip), *néon* (light in the night). In the **Preview**:
 - **Play** shows the film. **Contact sheet** shows it as a strip of pictures, each with its moment and how much changed since the one
   before.
-- LlmOnLan checks the film by itself, and says under it what is wrong: a shot that is empty or does not move, words cut by the edge or
-  one on another. **Try to fix the errors** sends that to the agent.
+- LlmOnLan checks the film by itself, and says under it what is wrong: a shot that is empty or does not move, words cut by the edge, hard to
+  read, or on top of a subject, a head cut by the edge, somebody who walks backwards. **Try to fix the errors** sends that to the agent.
 - **The agent does not see its film.** To show it: **Contact sheet**, then **Annotate**, a few marks and words, **Send to the agent**.
-- **Make the film (.mp4)**, then **Save**: 1920 × 1080, with the sound. Stay in LOL Vibe until it is done: leaving empties the Preview.
+- **Make the film (.mp4)**, then **Save**: 1920 × 1080, with the sound. Twenty seconds of film take from a few seconds to two and a half minutes to
+  make on a strong computer: *néon* and *pâte à modeler* are the slow ones. Stay in LOL Vibe until it is done: leaving empties the Preview.
 
 It can use pictures, video clips (.mp4, .webm) and sounds that are **in the project's folder**: a clip made in Blender, a picture from
-ComfyQ, a voice you recorded. It does not make those itself. Not possible yet: redoing one shot from a button.
+ComfyQ, a voice you recorded, your logo in SVG (it is redrawn in the film's style). It does not make those itself. Not possible yet: redoing one
+shot from a button.
 
 ### A page in the Computer (computer-box)
 

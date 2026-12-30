@@ -1,0 +1,327 @@
+// lol-styles.mjs — the looks of LlmOnLan's films (LOL_MOTION_PLAN step 1b): a style decides how a shape is MADE (cut in
+// paper, printed in two inks, drawn by hand, lit), a subject is only its outlines. So any subject goes with any style.
+//
+//   import { film, prog, style } from '/lol-motion.mjs';
+//   const k = style('papier');
+//   film({ style: k, shots: [{ name: 'Titre', seconds: 4, draw(g, t) { k.set(g, 'paysage'); k.put(g, 'school'); k.title(g, 'Bonjour', { show: prog(t, 0.2, 1.4, 'linear') }); } }] });
+
+/** @typedef {CanvasRenderingContext2D} G */
+/** @typedef {import('./lol-shapes.mjs').Shape} Shape */
+import { TAU, clamp, mix, rand, soft, wave, path, circle, box, poly, begun, shaky, bounds, lines } from './lol-shapes.mjs';
+import { SUBJECTS, SETS } from './lol-subjects.mjs';
+
+const out = (/** @type {number} */ x) => 1 - (1 - x) ** 4;
+const inOut = (/** @type {number} */ x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
+const over = (/** @type {number} */ x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2);
+const trace = (/** @type {G} */ g, /** @type {Shape} */ s) => { g.beginPath(); for (const { p, z } of s) { p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (z) g.closePath(); } };
+
+// ---- grounds and textures ----------------------------------------------------------------------------------------------
+
+const sheet = (/** @type {number} */ w, /** @type {number} */ h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return { c, g: /** @type {G} */ (c.getContext('2d')) }; };
+/** Grey noise, transparent where it is light. @type {Map<string, HTMLCanvasElement>} */ const made = new Map();
+function texture(/** @type {string} */ kind, /** @type {number} */ seed = 1) {
+  const id = kind + seed; const had = made.get(id); if (had) return had;
+  const { c, g } = sheet(512, 512); let r = seed * 7919; const next = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; };
+  if (kind === 'fibre') { for (let i = 0; i < 2600; i += 1) { const x = next() * 512; const y = next() * 512; const a = next() * TAU; const l = 3 + next() * 16; g.strokeStyle = next() > 0.5 ? `rgba(255,255,255,${0.05 + next() * 0.13})` : `rgba(40,20,0,${0.02 + next() * 0.07})`; g.lineWidth = 0.5 + next() * 0.9; for (const [dx, dy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) { g.beginPath(); g.moveTo(x + dx, y + dy); g.quadraticCurveTo(x + dx + Math.cos(a) * l, y + dy + Math.sin(a) * l, x + dx + Math.cos(a + 0.7) * l * 1.6, y + dy + Math.sin(a + 0.7) * l * 1.6); g.stroke(); } } }
+  const d = g.getImageData(0, 0, 512, 512); const px = d.data;
+  if (kind === 'grain') for (let i = 0; i < px.length; i += 4) { const v = next(); px[i] = px[i + 1] = px[i + 2] = v > 0.5 ? 255 : 0; px[i + 3] = Math.abs(v - 0.5) * 2 * 46; }
+  if (kind === 'fibre') for (let i = 0; i < px.length; i += 4) { const v = next(); if (v > 0.6 && px[i + 3] < 30) { px[i] = px[i + 1] = px[i + 2] = v > 0.8 ? 255 : 0; px[i + 3] = 9; } }
+  if (kind === 'chalk') { const cell = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) => rand((Math.floor(x / s) % (512 / s)) + (Math.floor(y / s) % (512 / s)) * 97.3 + s * 11 + seed); for (let y = 0; y < 512; y += 1) for (let x = 0; x < 512; x += 1) { const i = (y * 512 + x) * 4; const v = cell(x, y, 2) * 0.55 + cell(x, y, 4) * 0.25 + next() * 0.35; px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = clamp((v - 0.24) * 3.4) * 255; } }
+  g.putImageData(d, 0, 0); made.set(id, c); return c;
+}
+/** A pattern that stays still on the picture, whatever moves above it. */
+function fixed(/** @type {G} */ g, /** @type {HTMLCanvasElement} */ c, dx = 0, dy = 0, k = 1) { const p = /** @type {CanvasPattern} */ (g.createPattern(c, 'repeat')); p.setTransform(g.getTransform().inverse().multiply(new DOMMatrix([k, 0, 0, k, dx, dy]))); return p; }
+const flat = (/** @type {G} */ g, /** @type {any} */ fill) => { g.save(); g.resetTransform(); g.fillStyle = fill; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); };
+const rgb = (/** @type {string} */ c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const blend = (/** @type {string} */ a, /** @type {string} */ b, /** @type {number} */ p) => { const [u, v] = [rgb(a), rgb(b)]; return `#${u.map((x, i) => Math.round(mix(x, v[i], p)).toString(16).padStart(2, '0')).join('')}`; };
+const glass = (/** @type {string} */ c, /** @type {number} */ a) => `rgba(${rgb(c).join(',')},${a})`;
+const scaleOf = (/** @type {G} */ g) => { const m = g.getTransform(); return Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) || 1; };
+function vignette(/** @type {G} */ g, /** @type {string} */ c, /** @type {number} */ a) { const W = g.canvas.width; const H = g.canvas.height; const r = g.createRadialGradient(W * 0.45, H * 0.4, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.59); r.addColorStop(0, glass(c, 0)); r.addColorStop(1, glass(c, a)); flat(g, r); }
+
+// ---- the styles ----------------------------------------------------------------------------------------------------------
+
+/** Each style: its colours by role, its letters, its rhythm (`step`: pictures a second, 0 for all), and how it makes a ground, a
+ * shape, a line, its last touch and its passage from one shot to the next. @type {Record<string, any>} */
+export const STYLES = {
+  affiche: {
+    font: '"Arial Black", "Helvetica Neue", Impact, sans-serif', weight: 900, text: '"Segoe UI", "Helvetica Neue", Arial, sans-serif', space: -0.045, lead: 0.92, how: 'rise', step: 0, blur: 8, enter: 'panels',
+    palettes: { rouge: { ground: '#f2ebdf', ink: '#17151a', a: '#e4362b', b: '#1f4fa3', c: '#f5b61a', d: '#12876a', white: '#fffaf0' }, nuit: { ground: '#24327a', ink: '#0c1030', letters: '#fdf3e1', pale: '#34459a', a: '#ff5a43', b: '#7fb2ff', c: '#ffc83d', d: '#36c49b', white: '#fdf3e1' } },
+    ground(/** @type {G} */ g, /** @type {any} */ c) { flat(g, c.ground); },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {any} */ o) {
+      trace(g, s); g.fillStyle = col; g.fill();
+      if (o.flat) return;
+      const b = bounds(s); g.save(); trace(g, s); g.clip(); g.beginPath(); g.rect(b.x - 9, b.y - 9, b.w + 18, b.h + 18);   // the side away from the light
+      const dx = -Math.min(b.w * 0.24, 60); const dy = 0; for (const { p } of s) { p.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy))); g.closePath(); }
+      g.fillStyle = 'rgba(40,10,60,.15)'; g.fill('evenodd'); g.restore();
+    },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {number} */ w) { trace(g, s); g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = col; g.stroke(); },
+    finish(/** @type {G} */ g, /** @type {any} */ c, /** @type {number} */ n) { g.globalAlpha = 0.32; flat(g, fixed(g, texture('grain'), rand(n) * 512, rand(n + 7) * 512)); g.globalAlpha = 1; },
+  },
+  papier: {
+    font: 'Rockwell, "Rockwell Extra Bold", "Arial Black", Georgia, serif', weight: 800, text: 'Rockwell, Georgia, serif', space: 0.01, lead: 1.02, how: 'pieces', step: 12, blur: false, enter: 'tear',
+    palettes: { terre: { ground: '#e8d6b8', ink: '#2c2a3c', a: '#d6533a', b: '#2d6e74', c: '#e7a534', d: '#7d9f78', white: '#fbf4e6' }, mer: { line: '#10303c', ground: '#1d5a6c', ink: '#fbf1dc', a: '#f2664b', b: '#8cc7c4', c: '#f7c04a', d: '#3f8a7c', white: '#fbf1dc' } },
+    ground(/** @type {G} */ g, /** @type {any} */ c) { flat(g, c.ground); flat(g, fixed(g, texture('fibre'))); vignette(g, '#3a1c00', 0.26); },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {any} */ o) {
+      const z = scaleOf(g); const d = (o.depth ?? 1);
+      g.save(); trace(g, s); g.shadowColor = 'rgba(40,18,0,.42)'; g.shadowBlur = 5 + 9 * d; g.shadowOffsetX = 3 + 4 * d; g.shadowOffsetY = 5 + 8 * d; g.fillStyle = col; g.fill(); g.restore();
+      g.save(); trace(g, s); g.clip(); trace(g, s); g.fillStyle = fixed(g, texture('fibre', 2), rand(s[0].p.length) * 300); g.fill();
+      g.translate(0.8 / z, 1.2 / z); trace(g, s); g.lineWidth = 3 / z; g.strokeStyle = 'rgba(255,255,255,.38)'; g.stroke(); g.restore();   // the cut edge catches the light
+    },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {number} */ w) { g.save(); g.shadowColor = 'rgba(40,18,0,.3)'; g.shadowBlur = 4; g.shadowOffsetX = 2; g.shadowOffsetY = 4; trace(g, s); g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = col; g.stroke(); g.restore(); },
+    finish() {},
+  },
+  riso: {
+    font: '"Arial Black", Impact, sans-serif', weight: 900, text: '"Courier New", monospace', space: -0.03, lead: 0.95, how: 'print', step: 12, blur: false, enter: 'dots',
+    inks: { p: '#ff4c94', q: '#1660b8', y: '#ffd400' },
+    palettes: { rose: { skins: ['p.18 y.22', 'p.3 y.42', 'p.42 y.6 q.22', 'p.4 y.6 q.5'], hairs: ['q1', 'q1 p.6', 'y1 p.4', 'q.45'], ground: '#f4eee0', ink: 'q1', a: 'p1', b: 'q.55', c: 'y1', d: 'q.3 y1', white: '' }, menthe: { skins: ['p.2', 'p.36', 'p.5 q.22', 'p.5 q.5'], hairs: ['q1', 'q1 p.6', 'p.7', 'q.45'], inks: { p: '#ff6a3d', q: '#17457a', y: '#5fd0a5' }, ground: '#f6f0e2', ink: 'q1', a: 'p1', b: 'q.5', c: 'y1', d: 'y.5', white: '' } },
+    ground(/** @type {G} */ g, /** @type {any} */ c) { flat(g, c.ground); g.globalAlpha = 0.6; flat(g, fixed(g, texture('fibre', 3))); g.globalAlpha = 1; },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {any} */ col, /** @type {any} */ o) {
+      const z = scaleOf(g); trace(g, s); g.fillStyle = o.c.ground; g.fill();   // the paper is left blank under it
+      if (!col) { this.line(g, s, 'q1', 5 / z, o); return; }
+      for (const [ink, tint] of inksOf(col, o.inks)) { const [dx, dy] = { p: [-3.5, 2.5], q: [0, 0], y: [3.5, -2] }[/** @type {'p'|'q'|'y'} */ (ink)]; g.save(); const m = g.getTransform(); g.setTransform(m.a, m.b, m.c, m.d, m.e + dx, m.f + dy); g.globalCompositeOperation = 'multiply'; trace(g, s); g.fillStyle = screen(g, o.inks[ink], tint, ink); g.fill(); g.restore(); }
+    },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {any} */ col, /** @type {number} */ w, /** @type {any} */ o) { for (const [ink, tint] of inksOf(col || 'q1', o.inks)) { const [dx, dy] = { p: [-3.5, 2.5], q: [0, 0], y: [3.5, -2] }[/** @type {'p'|'q'|'y'} */ (ink)]; g.save(); const m = g.getTransform(); g.setTransform(m.a, m.b, m.c, m.d, m.e + dx, m.f + dy); g.globalCompositeOperation = 'multiply'; trace(g, s); g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = screen(g, o.inks[ink], tint, ink); g.stroke(); g.restore(); } },
+    finish(/** @type {G} */ g, /** @type {any} */ c, /** @type {number} */ n) { g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.55; flat(g, fixed(g, texture('grain', 4), rand(n) * 512, rand(n + 3) * 512)); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; },
+  },
+  carnet: {
+    font: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive', weight: 700, text: '"Segoe Print", "Bradley Hand", cursive', space: 0, lead: 1.12, how: 'hand', own: true, step: 8, blur: false, enter: 'scribble',
+    palettes: { encre: { ground: '#fbf7ec', ink: '#1f2c4d', a: '#f2835a', b: '#7db9c4', c: '#f7d154', d: '#a5c882', white: '#ffffff' }, tableau: { ground: '#21392f', ink: '#f4f2e6', a: '#ff9e85', b: '#8fd2e4', c: '#ffe07d', d: '#b4e08c', white: '#f4f2e6', chalk: true, line: '#f4f2e6', skins: ['#f0d6c4', '#e2b795', '#c79673', '#a87f66'], hairs: ['#c9d6cf', '#d8b48a', '#ffe07d', '#f4f2e6'] } },
+    ground(/** @type {G} */ g, /** @type {any} */ c) { flat(g, c.ground); if (c.chalk) { g.globalAlpha = 0.05; flat(g, fixed(g, texture('chalk', 5), 0, 0, 3)); g.globalAlpha = 1; vignette(g, '#04110b', 0.5); } else { g.globalAlpha = 0.5; flat(g, fixed(g, texture('fibre', 3))); g.globalAlpha = 1; g.save(); g.resetTransform(); g.fillStyle = glass(c.b, 0.38); for (let y = 45; y < g.canvas.height; y += 54) for (let x = 33; x < g.canvas.width; x += 54) g.fillRect(x, y, 3.4, 3.4); g.restore(); } },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {any} */ o) {
+      const z = scaleOf(g); const show = o.show ?? 1; const line = shaky(s, 2.6 / z, 46 / z, o.seed + o.boil);
+      g.save(); trace(g, line); g.fillStyle = o.c.ground; if (show >= 1 || show > 0.55) { g.globalAlpha *= clamp((show - 0.55) / 0.2); g.fill(); } g.restore();
+      const wash = clamp((show - 0.55) / 0.45);
+      if (wash > 0 && col !== o.c.ground && !(o.c.chalk && (col === o.c.ink || col === o.c.white || o.c.skins.includes(col) || Math.min(bounds(s).w, bounds(s).h) * z < 26))) { g.save(); trace(g, line); g.clip(); const b = bounds(s); g.beginPath(); g.rect(b.x - 9, b.y - 9, (b.w + 18) * wash, b.h + 18); g.clip(); g.translate(5 / z, 4 / z);
+        if (o.c.chalk) { const n = Math.ceil((b.w + b.h) / (13 / z)); g.beginPath(); for (let i = 0; i <= n; i += 1) { const x = b.x + i * 13 / z; const w = wave(i, 3 + o.boil) * 5 / z; g.moveTo(x + w, b.y - 9); g.lineTo(x - b.h + w, b.y + b.h + 9); } g.strokeStyle = tinted(g, col, 0.8); g.lineWidth = 7 / z; g.stroke(); } else { trace(g, line); g.fillStyle = glass(col, 0.88); g.fill(); g.lineWidth = 9 / z; g.strokeStyle = glass(blend(col, '#40302a', 0.35), 0.28); g.stroke(); }
+        g.restore(); }
+      if (!o.bare) this.line(g, s, o.c.ink, o.w || 5.5 / z, { ...o, show: clamp(show / 0.7) });
+    },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {number} */ w, /** @type {any} */ o) { const z = scaleOf(g); const l = begun(shaky(s, 2.6 / z, 46 / z, o.seed + o.boil), o.show ?? 1); trace(g, l); g.lineCap = g.lineJoin = 'round'; g.lineWidth = w; g.strokeStyle = o.c.chalk ? tinted(g, col, 1) : col; g.stroke(); if (!o.c.chalk) { trace(g, begun(shaky(s, 3.4 / z, 60 / z, o.seed + o.boil + 5), o.show ?? 1)); g.lineWidth = w * 0.35; g.stroke(); } },
+    finish() {},
+  },
+  argile: {
+    font: '"Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", "Segoe UI Black", "Trebuchet MS", sans-serif', weight: 700, text: '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif', space: -0.01, lead: 1.02, how: 'pop', step: 0, blur: 4, enter: 'bubble',
+    palettes: { bonbon: { ground: '#f6d9d5', ink: '#4a3560', a: '#ff7d6e', b: '#7aa7f2', c: '#ffc95c', d: '#7fcfa8', white: '#fffaf5' }, menthe: { ground: '#cfeae0', ink: '#24506a', a: '#ff8f70', b: '#5aa9c9', c: '#ffd36b', d: '#58b98f', white: '#fffdf6' } },
+    ground(/** @type {G} */ g, /** @type {any} */ c) { const W = g.canvas.width; const H = g.canvas.height; const r = g.createRadialGradient(W * 0.32, H * 0.18, 0, W * 0.4, H * 0.4, Math.hypot(W, H) * 0.78); r.addColorStop(0, blend(c.ground, '#ffffff', 0.45)); r.addColorStop(0.6, c.ground); r.addColorStop(1, blend(c.ground, c.ink, 0.22)); flat(g, r); },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {any} */ o) {
+      const z = scaleOf(g); const b = bounds(s); const big = Math.min(b.w, b.h) * z; const e = clamp(big * 0.16, 3, 26); const deep = blend(col, '#2a1040', 0.42);
+      g.save(); trace(g, s); g.lineJoin = 'round'; if (!o.flat || o.depth) { g.shadowColor = glass('#3a1440', 0.3); g.shadowBlur = 10 + e * (o.depth ?? 1); g.shadowOffsetX = 2 + e * 0.22; g.shadowOffsetY = 4 + e * 0.6; }
+      const l = g.createLinearGradient(b.x, b.y, b.x + b.w * 0.5, b.y + b.h); l.addColorStop(0, blend(col, '#ffffff', 0.16)); l.addColorStop(1, blend(col, '#40104a', 0.1)); g.fillStyle = l; g.fill(); g.restore();
+      if (big < 9) return;
+      g.save(); trace(g, s); g.clip(); trace(g, s); g.lineJoin = 'round'; g.lineWidth = e * 1.1 / z;   // the light goes round the edge
+      g.strokeStyle = glass(deep, 0.02); g.shadowColor = glass(deep, 0.6); g.shadowBlur = e; const far = 9000; const m = g.getTransform(); g.setTransform(m.a, m.b, m.c, m.d, m.e - far, m.f); trace(g, s); g.shadowOffsetX = far - e * 0.55; g.shadowOffsetY = -e * 0.75; g.strokeStyle = '#000'; g.stroke();
+      g.shadowColor = 'rgba(255,255,255,.72)'; g.shadowBlur = e * 0.75; g.shadowOffsetX = far + e * 0.5; g.shadowOffsetY = e * 0.62; g.lineWidth = e * 0.62 / z; g.stroke(); g.restore();
+    },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {number} */ w) { g.save(); g.lineCap = g.lineJoin = 'round'; trace(g, s); g.shadowColor = glass('#3a1440', 0.28); g.shadowBlur = 7; g.shadowOffsetY = 4; g.lineWidth = w; g.strokeStyle = col; g.stroke(); g.shadowColor = 'transparent'; g.translate(-w * 0.12, -w * 0.16); trace(g, s); g.lineWidth = w * 0.32; g.strokeStyle = 'rgba(255,255,255,.3)'; g.stroke(); g.restore(); },
+    finish() {},
+  },
+  bd: {
+    font: 'Impact, "Anton", "Haettenschweiler", "Arial Narrow Bold", sans-serif', weight: 400, text: '"Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif', space: 0.01, lead: 1.04, how: 'slam', step: 0, blur: 8, enter: 'panels',
+    palettes: { pop: { ground: '#fdf0c8', ink: '#15121c', a: '#ee3d3a', b: '#2a9fd6', c: '#ffd02e', d: '#52b86a', white: '#ffffff' }, nuit: { ground: '#2b3a8c', ink: '#120f24', letters: '#ffffff', pale: '#4253b8', a: '#ff5a5a', b: '#43c0f0', c: '#ffd84a', d: '#8a6be0', white: '#ffffff' } },
+    ground(/** @type {G} */ g, /** @type {any} */ c) { flat(g, c.ground); g.globalAlpha = 0.5; flat(g, dots(g, blend(c.ground, c.c, 0.55), 26, 7)); g.globalAlpha = 1; },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {any} */ o) {
+      const z = scaleOf(g); const b = bounds(s); const big = Math.min(b.w, b.h) * z; g.lineJoin = 'round'; trace(g, s); g.fillStyle = col; g.fill();
+      if (big > 34 && col !== o.c.ink && !o.flat) { g.save(); trace(g, s); g.clip(); g.beginPath(); g.rect(b.x - 9, b.y - 9, b.w + 18, b.h + 18); const dx = -Math.min(b.w * 0.26, 60 / z); for (const { p } of s) { p.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y) : g.moveTo(x + dx, y))); g.closePath(); } g.clip('evenodd'); trace(g, s); g.fillStyle = dots(g, blend(col, '#1a1030', 0.42), 13, 4.6); g.fill(); g.restore(); }
+      if (!o.bare) { trace(g, s); g.strokeStyle = o.c.ink; g.lineWidth = clamp(big * 0.045, 3, 9) / z; g.stroke(); }
+    },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {number} */ w, /** @type {any} */ o) { trace(g, s); g.lineCap = g.lineJoin = 'round'; if (col !== o.c.ink && w > 9) { g.lineWidth = w + 9; g.strokeStyle = o.c.ink; g.stroke(); } g.lineWidth = w; g.strokeStyle = col; g.stroke(); },
+    finish() {},
+  },
+  neon: {
+    font: 'Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif', weight: 600, text: 'Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif', space: 0.02, lead: 1.04, how: 'flicker', own: true, step: 0, blur: 4, enter: 'through',
+    palettes: { ville: { ground: '#0a0a1f', ground2: '#2a1050', ink: '#f6f2ff', a: '#ff3f8e', b: '#37dcff', c: '#ffd25e', d: '#9a6bff', white: '#f6f2ff', line: '#f6f2ff', skins: ['#ffb3cf', '#ff9c9c', '#d58cff', '#a89bff'], hairs: ['#9a6bff', '#37dcff', '#ffd25e', '#ff3f8e'] }, foret: { ground: '#04130f', ground2: '#0b3b35', ink: '#eafff6', a: '#ff7a4d', b: '#38f0b0', c: '#f7f06a', d: '#4aa8ff', white: '#eafff6', line: '#eafff6', skins: ['#ffd0b0', '#ffb08a', '#e39a7a', '#c9b08f'], hairs: ['#38f0b0', '#4aa8ff', '#f7f06a', '#ff7a4d'] } },
+    ground(/** @type {G} */ g, /** @type {any} */ c, /** @type {number} */ t) { const W = g.canvas.width; const H = g.canvas.height; const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, c.ground); l.addColorStop(0.72, c.ground2); l.addColorStop(1, c.ground); flat(g, l); g.save(); g.resetTransform(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 90; i += 1) { const z = 0.3 + rand(i) * 0.9; const x = (rand(i + 200) * W * 1.1 + t * 26 * z) % (W * 1.1) - W * 0.05; const y = rand(i + 400) * H; const r = 1 + z * 2.6; g.globalAlpha = 0.16 + 0.5 * rand(i + 9) * (0.6 + 0.4 * Math.sin(t * 2 + i)); g.fillStyle = [c.b, c.a, c.d][i % 3]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } g.restore(); },
+    shape(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {any} */ o) { trace(g, s); g.fillStyle = blend(o.c.ground, col, col === o.c.ink || col === o.c.white ? 0.05 : 0.13); g.fill(); if (!o.bare) this.line(g, s, col, o.w || 4.5 / scaleOf(g), o); },
+    line(/** @type {G} */ g, /** @type {Shape} */ s, /** @type {string} */ col, /** @type {number} */ w, /** @type {any} */ o) { const l = begun(s, o.show ?? 1); if (!l.length) return; w = Math.min(w, 9); const z = scaleOf(g); g.save(); g.lineCap = g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter'; trace(g, l); g.shadowColor = col; g.shadowBlur = 34; g.strokeStyle = glass(col, 0.55); g.lineWidth = w * 1.7; g.stroke(); g.shadowBlur = 10; g.strokeStyle = col; g.lineWidth = w; g.stroke(); g.shadowBlur = 0; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = w * 0.34; g.stroke(); void z; g.restore(); },
+    finish(/** @type {G} */ g, /** @type {any} */ c, /** @type {number} */ n) { vignette(g, '#000000', 0.3); g.globalAlpha = 0.14; flat(g, fixed(g, texture('grain'), rand(n) * 512, rand(n + 7) * 512)); g.globalAlpha = 1; },
+  },
+};
+/** Printed dots, still on the picture. */
+const dots = (/** @type {G} */ g, /** @type {string} */ col, /** @type {number} */ cell, /** @type {number} */ r) => { const id = `o${col}${cell}`; let c = made.get(id); if (!c) { const s = sheet(cell * 2, cell * 2); s.g.fillStyle = col; for (const [x, y] of [[0.5, 0.5], [1.5, 1.5]]) { s.g.beginPath(); s.g.arc(x * cell, y * cell, r, 0, TAU); s.g.fill(); } c = s.c; made.set(id, c); } return fixed(g, c); };
+/** Chalk: a colour with holes in it. */
+const tinted = (/** @type {G} */ g, /** @type {string} */ col, /** @type {number} */ a) => { const id = `t${col}${a}`; let c = made.get(id); if (!c) { const s = sheet(512, 512); s.g.drawImage(texture('chalk'), 0, 0); s.g.globalCompositeOperation = 'source-in'; s.g.fillStyle = glass(col, a); s.g.fillRect(0, 0, 512, 512); c = s.c; made.set(id, c); } return fixed(g, c); };
+/** "p.3 y1" → [['p', .3], ['y', 1]]. */
+const inksOf = (/** @type {string} */ col, /** @type {any} */ inks) => col.split(' ').map((x) => /** @type {[string, number]} */ ([x[0], Number(x.slice(1)) || 1])).filter(([i]) => inks[i]);
+/** An ink's dots: the lighter the tint, the smaller the dots, each ink at its own angle. */
+function screen(/** @type {G} */ g, /** @type {string} */ ink, /** @type {number} */ tint, /** @type {string} */ which) {
+  if (tint >= 0.99) return ink;
+  const id = `d${ink}${tint}`; let c = made.get(id);
+  if (!c) { const s = sheet(24, 24); s.g.fillStyle = ink; const r = Math.sqrt(tint / Math.PI) * 24; for (const [x, y] of [[12, 12]]) { s.g.beginPath(); s.g.arc(x, y, r, 0, TAU); s.g.fill(); } if (tint > 0.78) s.g.fillRect(0, 0, 24, 24); c = s.c; made.set(id, c); }
+  const a = { p: 15, q: 45, y: 0 }[which] || 0; const p = /** @type {CanvasPattern} */ (g.createPattern(c, 'repeat')); p.setTransform(g.getTransform().inverse().multiply(new DOMMatrix().rotate(a).scale(which === 'p' ? 0.36 : 0.4))); return p;
+}
+
+// ---- from one shot to the next: under is the shot that ends, over the one that begins ----------------------------------------
+
+/** @type {Record<string, (g: G, under: HTMLCanvasElement, over: HTMLCanvasElement, p: number, c: any) => void>} */
+const ENTER = {
+  fade(g, u, o, p) { g.drawImage(u, 0, 0); g.globalAlpha = soft(p); g.drawImage(o, 0, 0); g.globalAlpha = 1; },
+  /** Three slanted panels cross the picture; the new shot is behind the last. */
+  panels(g, u, o, p, c) {
+    const W = g.canvas.width; const H = g.canvas.height; const lean = H * 0.32; g.drawImage(u, 0, 0);
+    [c.a, c.c, c.b, null].forEach((col, i) => { const q = inOut(clamp(p * 1.45 - i * 0.15)); if (q <= 0) return; const x = mix(W + lean, -lean, q); g.save(); g.beginPath(); g.moveTo(x, H); g.lineTo(x + lean, 0); g.lineTo(W * 2, 0); g.lineTo(W * 2, H); g.closePath(); if (col) { g.fillStyle = col; g.fill(); } else { g.clip(); g.drawImage(o, 0, 0); } g.restore(); });
+  },
+  /** The new sheet slides over the old one, its left edge torn. */
+  tear(g, u, o, p) {
+    const W = g.canvas.width; const H = g.canvas.height; const q = inOut(p); const x = mix(W + 60, -80, q); g.drawImage(u, -W * 0.12 * q, 0);
+    const edge = (/** @type {number} */ d) => { g.beginPath(); g.moveTo(x + d, -20); for (let y = -20; y <= H + 20; y += 9) g.lineTo(x + d + wave(y / 60, 3) * 26 + (rand(y) - 0.5) * 9, y); g.lineTo(W * 2, H + 20); g.lineTo(W * 2, -20); g.closePath(); };
+    g.save(); edge(-14); g.shadowColor = 'rgba(40,18,0,.5)'; g.shadowBlur = 40; g.shadowOffsetX = -16; g.fillStyle = '#fffaf0'; g.fill(); g.restore();
+    g.save(); edge(0); g.clip(); g.drawImage(o, Math.max(0, x) * 0.25 * (1 - q), 0); g.restore();
+  },
+  /** Dots that grow until they are the new picture. */
+  dots(g, u, o, p) {
+    const W = g.canvas.width; const H = g.canvas.height; const s = 54; g.drawImage(u, 0, 0); g.save(); g.beginPath();
+    for (let j = -1; j * s < H + s; j += 1) for (let i = -1; i * s < W + s; i += 1) { const x = (i + (j % 2 ? 0.5 : 0)) * s; const y = j * s; const r = clamp(p * 2.1 - (x / W * 0.75 + y / H * 0.35)) * s * 0.78; if (r > 0.3) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } }
+    g.clip(); g.drawImage(o, 0, 0); g.restore();
+  },
+  /** A thick pen scribbles the new page in. */
+  scribble(g, u, o, p) {
+    const W = g.canvas.width; const H = g.canvas.height; g.drawImage(u, 0, 0); const m = sheetOf(W, H); m.g.reset(); m.g.lineCap = m.g.lineJoin = 'round'; m.g.lineWidth = H * 0.23; m.g.translate(W / 2, H / 2); m.g.rotate(-0.42); m.g.scale(1.32, 1.5); m.g.translate(-W / 2, -H / 2); m.g.beginPath(); const n = 9; const all = n * 2; const at = soft(p) * all;
+    m.g.moveTo(-100, -40); for (let i = 1; i <= Math.ceil(at); i += 1) { const f = Math.min(1, at - i + 1); const y0 = (i - 1) / all * H * 1.12; const y1 = i / all * H * 1.12; const [x0, x1] = i % 2 ? [-100, W + 100] : [W + 100, -100]; m.g.lineTo(mix(x0, x1, f), mix(y0, y1, f)); } m.g.stroke(); m.g.resetTransform();
+    m.g.globalCompositeOperation = 'source-in'; m.g.drawImage(o, 0, 0); g.drawImage(m.c, 0, 0);
+  },
+  /** The new shot swells from a point, soft-edged. */
+  bubble(g, u, o, p, c) {
+    const W = g.canvas.width; const H = g.canvas.height; const q = inOut(p); const R = Math.hypot(W, H) * 0.62; g.save(); g.translate(W / 2, H / 2); g.scale(1 + q * 0.08, 1 + q * 0.08); g.drawImage(u, -W / 2, -H / 2); g.restore();
+    for (const [d, col] of /** @type {[number, string|null][]} */ ([[0, c.a], [0.09, c.c], [0.18, null]])) { const r = R * clamp(q * 1.2 - d); if (r <= 1) continue; g.save(); g.beginPath(); for (let i = 0; i <= 80; i += 1) { const a = i / 80 * TAU; const k = r * (1 + 0.05 * Math.sin(a * 5 + p * 6) * (1 - q)); g.lineTo(W / 2 + Math.cos(a) * k, H / 2 + Math.sin(a) * k); } g.closePath(); if (col) { g.fillStyle = col; g.fill(); } else { g.clip(); g.drawImage(o, 0, 0); } g.restore(); }
+  },
+  /** The camera goes through the old picture into the new one. */
+  through(g, u, o, p) {
+    const W = g.canvas.width; const H = g.canvas.height; const q = inOut(p); const put = (/** @type {HTMLCanvasElement} */ c, /** @type {number} */ k, /** @type {number} */ a) => { g.save(); g.globalAlpha = clamp(a); g.translate(W / 2, H / 2); g.scale(k, k); g.drawImage(c, -W / 2, -H / 2); g.restore(); };
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); put(o, mix(1.35, 1, q), soft(clamp(q * 1.6 - 0.3))); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i += 1) put(u, mix(1, 3.4, q ** 1.6) * (1 + i * 0.03 * q), (1 - clamp(q * 1.5)) / 5); g.globalCompositeOperation = 'source-over';
+  },
+};
+/** @type {any} */ let spare = null; const sheetOf = (/** @type {number} */ w, /** @type {number} */ h) => { if (!spare || spare.c.width !== w || spare.c.height !== h) spare = sheet(w, h); return spare; };
+
+// ---- the kit: what a shot draws with ---------------------------------------------------------------------------------------
+
+const SKINS = ['#f2c29d', '#d99a6c', '#a5683f', '#6d4428']; const HAIRS = ['#2b1a20', '#6a3a22', '#c88a3a', '#8b8790'];
+export const STYLE_NAMES = Object.keys(STYLES);
+
+/**
+ * A style ready to draw with. Everything is in the picture's own pixels: 0, 0 is its top left corner.
+ * @param {string} name affiche, papier, riso, carnet, argile, neon @param {{palette?: string, colors?: Record<string, string>}} [o]
+ */
+export function style(name, o = {}) {
+  const S = STYLES[name]; if (!S) throw new Error(`style('${name}')? ${STYLE_NAMES.join(', ')}.`);
+  const pal = S.palettes[o.palette || ''] || Object.values(S.palettes)[0]; const inks = pal.inks || S.inks;
+  const c = { skins: SKINS, hairs: HAIRS, line: S.inks ? 'q1' : pal.ink, ...pal, ...o.colors }; c.letters ||= c.ink; c.pale ||= S.inks ? 'y.4' : blend(c.ground, c.c, 0.42); let now = 0; let steady = false; let count = 0; let inside = false; let dark = false;
+  const colour = (/** @type {string|undefined} */ x) => { if (x === undefined) return c.a; const m = /^(skin|hair)(\d)$/.exec(x); if (m) return c[`${m[1]}s`][Number(m[2])]; return c[x] !== undefined ? c[x] : S.inks && !/^[pqy][\d.]/.test(x) ? 'q1' : x; };
+  /** Wholly outside the picture: a camera that travels leaves most of a place behind it. */
+  const away = (/** @type {G} */ g, /** @type {Shape} */ s, more = 0) => { const b = bounds(s); const m = g.getTransform(); const r = (Math.abs(m.a * b.w) + Math.abs(m.c * b.h)) / 2; const d = (Math.abs(m.b * b.w) + Math.abs(m.d * b.h)) / 2; const x = m.a * (b.x + b.w / 2) + m.c * (b.y + b.h / 2) + m.e; const y = m.b * (b.x + b.w / 2) + m.d * (b.y + b.h / 2) + m.f; const e = 70 + more * scaleOf(g); return x + r < -e || y + d < -e || x - r > g.canvas.width + e || y - d > g.canvas.height + e; };
+  const opts = (/** @type {any} */ x) => ({ ...x, c, inks, seed: x.seed ?? (count += 1), boil: steady ? 0 : Math.floor(now * 8) % 3 * 17 });
+  const known = (/** @type {any} */ list, /** @type {string} */ n) => { if (!list[n]) throw new Error(`'${n}' ? ${Object.keys(list).join(', ')}.`); return list[n]; };
+  const k = {
+    name, colors: c, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
+    /** Called by film() around each picture. */
+    begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; S.ground(g, c, still ? 0 : t); },
+    finish(/** @type {G} */ g, /** @type {number} */ T) { g.resetTransform(); g.globalAlpha = 1; S.finish(g, c, Math.floor(T * 12)); },
+
+    /** A place, in several planes. o.t moves it; its other words are its own (o.moon, o.color, o.x). */
+    set(/** @type {G} */ g, /** @type {string} */ n, /** @type {any} */ x = {}) { const p = known(SETS, n); k.floor = p.floor; dark = !!p.dark; inside = true; p.draw(k, g, x.cam || {}, { t: now, ...x }); inside = false; },
+    /** What passes in front of the subjects in that place, when it has something. */
+    front(/** @type {G} */ g, /** @type {string} */ n, /** @type {any} */ x = {}) { const p = known(SETS, n); inside = true; if (p.front) p.front(k, g, x.cam || {}, { t: now, ...x }); inside = false; },
+    /** Puts a subject: x its middle, y its foot (the floor of the place when left out), size its height in pixels, show 0 to 1, turn in radians. */
+    put(/** @type {G} */ g, /** @type {any} */ n, /** @type {any} */ x = {}) {
+      if (n && typeof n === 'object') { k.put(g, 'person', { ...n, ...x }); return; }   // somebody, described once and put by name
+      const s = typeof n === 'function' ? /** @type {any} */ ({ h: /** @type {any} */ (n).h || 300, w: /** @type {any} */ (n).w || 300, draw: n }) : known(SUBJECTS, n); const own = (/** @type {any} */ v) => (typeof v === 'function' ? v(x) : v); const sh = own(s.h); const sw = own(s.w); const z = (x.size || own(s.size) || sh) / sh; const p = x.show ?? 1; if (p <= 0) return;
+      const at = { x: x.x ?? g.canvas.width / 2, y: x.y ?? g.canvas.height * k.floor, scale: z, turn: x.turn, show: p };
+      k.at(g, at, () => { const { x: _x, y: _y, size: _s, show: _p, turn: _t, ...rest } = x; s.draw(k, g, { t: now, ...rest }); const say = /** @type {any} */ (g).lolThing; if (say && p >= 1 && !s.holds && !inside) say(typeof n === 'string' ? n : /** @type {any} */ (n).name || 'dessin', -sw * 0.4, -sh * 0.95, sw * 0.8, sh * 0.9, x.pose === 'walk' ? { way: x.face === -1 ? -1 : 1, x: x.x ?? 0 } : null); });
+    },
+    /** Puts what fn draws around its own 0, 0. */
+    at(/** @type {G} */ g, /** @type {{x?: number, y?: number, scale?: number, turn?: number, show?: number}} */ v, /** @type {() => void} */ fn) { const p = v.show ?? 1; if (p <= 0) return; g.save(); g.translate(v.x || 0, v.y || 0); const s = (v.scale ?? 1) * (p < 1 ? (S.how === 'hand' ? soft(p) : Math.max(0.001, over(p))) : 1); g.rotate((v.turn || 0) + (S.how === 'pieces' ? (1 - p) * -0.35 : 0)); if (S.how === 'hand' && p < 1) { g.globalAlpha *= clamp(p * 2); g.scale(v.scale ?? 1, v.scale ?? 1); } else g.scale(s, s); fn(); g.restore(); },
+    /** The camera. cam: x, y the point it looks at (the middle when left out), zoom, turn. depth: 0.2 far away, 1 the subjects, 1.5 in front. */
+    camera(/** @type {G} */ g, /** @type {{x?: number, y?: number, zoom?: number, turn?: number}} */ cam, /** @type {number} */ depth, /** @type {() => void} */ fn) { const W = g.canvas.width; const H = g.canvas.height; const z = 1 + ((cam.zoom ?? 1) - 1) * depth; g.save(); g.translate(W / 2, H / 2); g.scale(z, z); g.rotate((cam.turn || 0) * depth); g.translate(-W / 2 - ((cam.x ?? W / 2) - W / 2) * depth, -H / 2 - ((cam.y ?? H / 2) - H / 2) * depth); fn(); g.restore(); },
+
+    /** Fills an outline: an SVG path, or what path(), circle(), box(), poly() give. */
+    shape(/** @type {G} */ g, /** @type {string|Shape} */ s, /** @type {string} */ col, /** @type {any} */ x = {}) { if (x.show !== undefined && x.show <= 0) return; const q = typeof s === 'string' ? path(s) : s; if (away(g, q)) { count += 1; return; } if (x.solid) { trace(g, q); g.fillStyle = S.inks ? inks.q : colour(col); g.fill(); return; } g.save(); if (x.soft) g.globalAlpha *= x.soft; S.shape(g, q, colour(col), opts(x)); g.restore(); },
+    /** Draws an outline, as far as show (0 to 1) says. */
+    line(/** @type {G} */ g, /** @type {string|Shape} */ s, /** @type {string} */ col, w = 8, /** @type {any} */ x = {}) { const p = x.show ?? 1; if (p <= 0) return; const q = typeof s === 'string' ? path(s) : s; if (away(g, q, w)) { count += 1; return; } S.line(g, S.own ? q : begun(q, p), colour(col), w, opts(S.own ? x : { ...x, show: 1 })); },
+    /** Big letters: x (their left, middle or right, as align says), y (the top of the first line), size, color, show and gone 0 to 1. */
+    title(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return letters(g, S, c, colour, text, { font: S.font, weight: S.weight, lead: S.lead, space: S.space, how: S.how, dark, ...x }, now, opts); },
+    /** Words to read, smaller. */
+    text(/** @type {G} */ g, /** @type {string} */ text, /** @type {any} */ x = {}) { return letters(g, S, c, colour, text, { font: S.text, halo: true, weight: 600, lead: 1.24, space: 0, how: ['pieces', 'print', 'pop', 'slam'].includes(S.how) ? 'rise' : S.how, size: g.canvas.height / 19, dark, ...x }, now, opts); },
+    /** Bars with their names and their numbers: data [['Lun', 212], …], in the box x, y, w, h; p 0 to 1 grows them, best is the one that matters. */
+    bars(/** @type {G} */ g, /** @type {[string, number][]} */ data, /** @type {any} */ x = {}) {
+      const W = g.canvas.width; const H = g.canvas.height; const { x: X = W * 0.08, y: Y = H * 0.3, w = W * 0.84, h = H * 0.58, p = 1, unit = '', color = 'b', accent = 'a' } = x; const most = Math.max(...data.map((d) => d[1])); const best = x.best ?? data.findIndex((d) => d[1] === most); const n = data.length; const gap = w / n; const size = Math.min(gap * 0.34, H / 16); const room = h - size * 3;
+      k.line(g, poly([[X, Y + h - size * 1.5], [X + w, Y + h - size * 1.5]], false), 'letters', 6);
+      data.forEach(([name, v], i) => { const q = clamp(p * (1 + n * 0.12) - i * 0.12); const e = 1 - (1 - q) ** 3; const tall = room * v / most * e; if (tall > 2) k.shape(g, box(X + gap * i + gap * 0.17, Y + h - size * 1.5 - tall, gap * 0.66, tall, 6), i === best ? accent : color); const mid = X + gap * (i + 0.5); k.text(g, name, { x: mid, y: Y + h - size * 1.25, size: size * 0.8, align: 'center', width: gap }); if (q > 0) k.text(g, `${(Number.isInteger(v) ? Math.round(v * e) : (v * e).toFixed(1)).toString().replace('.', document.documentElement.lang.startsWith('fr') ? ',' : '.')}${unit}`, { x: mid, y: Y + h - size * 1.5 - tall - size * 1.25, size: size * (i === best ? 1.1 : 0.85), align: 'center', width: gap * 1.15 }); });
+    },
+    /** A picture, a clip's image or a canvas, printed the way this style prints: x, y its middle, w, h, show, turn, zoom, plain. */
+    photo(/** @type {G} */ g, /** @type {any} */ src, /** @type {any} */ x = {}) {
+      const W = g.canvas.width; const H = g.canvas.height; const w = x.w || W; const h = x.h || (x.w ? x.w * 0.62 : H); const full = !x.w; const p = x.show ?? 1; if (p <= 0) return;
+      const sw = src.naturalWidth || src.videoWidth || src.width; const sh = src.naturalHeight || src.videoHeight || src.height; const z = Math.min(sw / w, sh / h) / Math.max(1, x.zoom || 1);
+      const image = (/** @type {string} */ filter) => { g.save(); g.filter = x.plain ? 'none' : filter; g.drawImage(src, (sw - w * z) / 2, (sh - h * z) / 2, w * z, h * z, -w / 2, -h / 2, w, h); g.restore(); };
+      const wash = (/** @type {GlobalCompositeOperation} */ how, /** @type {any} */ col, a = 1) => { if (x.plain) return; g.save(); g.globalCompositeOperation = how; g.globalAlpha = a; g.fillStyle = col; g.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); g.restore(); };
+      k.at(g, { x: x.x ?? W / 2, y: x.y ?? H / 2, turn: x.turn ?? (full ? 0 : S.how === 'pieces' ? -0.035 : S.how === 'hand' ? 0.025 : 0), show: full ? 1 : p }, () => {
+        if (!full && S.how === 'pieces') k.shape(g, box(-w / 2 - 22, -h / 2 - 22, w + 44, h + 44), 'white', { depth: 1.6 });
+        if (!full && S.how === 'hand') k.shape(g, box(-w / 2 - 22, -h / 2 - 22, w + 44, h + 90), 'white');
+        if (!full && name === 'bd') k.shape(g, box(-w / 2 - 20, -h / 2 - 20, w + 40, h + 40), 'white');
+        if (!full && name === 'affiche') k.shape(g, box(-w / 2 + 34, -h / 2 + 34, w, h), 'a', { flat: true });
+        if (!full && name === 'argile') k.shape(g, box(-w / 2 - 16, -h / 2 - 16, w + 32, h + 32, 48), 'white', { depth: 1.5 });
+        g.save(); trace(g, box(-w / 2, -h / 2, w, h, name === 'argile' && !full ? 36 : 0)); g.clip();
+        if (S.inks) { g.fillStyle = c.ground; g.fillRect(-w / 2, -h / 2, w, h); g.save(); g.globalCompositeOperation = 'multiply'; image('grayscale(1) contrast(1.5) brightness(1.15)'); g.restore(); wash('screen', inks.q); g.globalAlpha = 0.5; wash('multiply', screen(g, inks.p, 0.45, 'p')); g.globalAlpha = 1; } else if (name === 'neon') { image('grayscale(1) contrast(1.35)'); wash('multiply', c.b); wash('screen', blend(c.ground2, c.a, 0.25)); } else if (name === 'affiche') { image('contrast(1.08) saturate(0.85)'); } else if (name === 'bd') { image('contrast(1.25) saturate(1.45)'); } else if (c.chalk) image('grayscale(1) contrast(1.2) brightness(.9)'); else image('saturate(.92) contrast(1.03)');
+        g.restore();
+        if (!full && (name === 'neon' || name === 'bd')) k.line(g, box(-w / 2, -h / 2, w, h, 6), name === 'bd' ? 'ink' : 'b', 6);
+        if (!full && S.how === 'pieces') for (const s of [-1, 1]) { g.save(); g.translate(s * w * 0.42, -h / 2 - 14); g.rotate(s * 0.5); g.fillStyle = glass(c.c, 0.82); g.fillRect(-70, -20, 140, 40); g.restore(); }
+      });
+    },
+  };
+  return k;
+}
+
+/** An SVG file of the project as a subject: `const logo = await drawing('refs/logo.svg')`, then k.put(g, logo, { x, size }). Its colours become the style's,
+ * unless { keep: true }. @param {string} file @param {{keep?: boolean}} [o] */
+export async function drawing(file, o = {}) {
+  const r = await fetch(file); if (!r.ok) throw new Error(`${file} ?`);
+  const svg = new DOMParser().parseFromString(await r.text(), 'image/svg+xml').documentElement; const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-9999px;width:0;height:0;overflow:hidden';
+  svg.querySelectorAll('script,foreignObject').forEach((x) => x.remove()); host.append(document.importNode(svg, true)); document.body.append(host); const root = /** @type {any} */ (host.firstElementChild);
+  /** @type {{s: Shape, fill: string, line: string, w: number}[]} */ const parts = []; const num = (/** @type {any} */ e, /** @type {string} */ a) => Number(e.getAttribute(a)) || 0; const hex = (/** @type {string} */ v) => { const m = /rgba?\(([^)]+)\)/.exec(v); if (!m) return ''; const [a, b, d, al] = m[1].split(',').map(Number); return al === 0 ? '' : `#${[a, b, d].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`; };
+  for (const e of root.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line')) {
+    if (e.closest('defs,clipPath,mask,symbol')) continue; const n = e.tagName.toLowerCase(); const pts = (e.getAttribute('points') || '').match(/-?[\d.]+(?:e-?\d+)?/g); const two = pts ? pts.map(Number).reduce((/** @type {number[][]} */ q, /** @type {number} */ v, /** @type {number} */ i) => { if (i % 2) q[q.length - 1].push(v); else q.push([v]); return q; }, []) : [];
+    const s = n === 'path' ? path(e.getAttribute('d') || '') : n === 'rect' ? box(num(e, 'x'), num(e, 'y'), num(e, 'width'), num(e, 'height'), num(e, 'rx')) : n === 'circle' ? circle(num(e, 'cx'), num(e, 'cy'), num(e, 'r')) : n === 'ellipse' ? circle(num(e, 'cx'), num(e, 'cy'), num(e, 'rx'), num(e, 'ry')) : n === 'line' ? poly([[num(e, 'x1'), num(e, 'y1')], [num(e, 'x2'), num(e, 'y2')]], false) : poly(two, n === 'polygon');
+    if (!s.length) continue; const m = e.getCTM ? e.getCTM() : null; const css = getComputedStyle(e); const k = m ? Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 1;
+    parts.push({ s: m ? s.map(({ p, z }) => ({ p: p.map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]), z })) : s, fill: hex(css.fill), line: hex(css.stroke), w: (parseFloat(css.strokeWidth) || 1) * k });
+  }
+  host.remove(); if (!parts.length) throw new Error(`${file} ?`);
+  const all = bounds(parts.flatMap((p) => p.s)); const f = 300 / all.h; for (const p of parts) { p.s = p.s.map(({ p: q, z }) => ({ p: q.map(([x, y]) => [(x - all.x - all.w / 2) * f, (y - all.y - all.h) * f]), z })); p.w *= f; }
+  const light = (/** @type {string} */ h) => { const [a, b, d] = rgb(h); return (a * 3 + b * 6 + d) / 2550; }; const seen = [...new Set(parts.flatMap((p) => [p.fill, p.line]).filter(Boolean))]; /** @type {Record<string, string>} */ const role = {}; let n = 0; for (const h of seen) role[h] = o.keep ? h : light(h) < 0.18 ? 'ink' : light(h) > 0.93 ? 'white' : ['a', 'b', 'c', 'd'][n++ % 4];
+  const draw = (/** @type {any} */ k, /** @type {G} */ g, /** @type {any} */ x) => { for (const p of parts) { if (p.fill) k.shape(g, p.s, x.color || role[p.fill], { show: x.draw, depth: 0.6 }); if (p.line) k.line(g, p.s, role[p.line], Math.max(3, p.w), { show: x.draw }); } };
+  return Object.assign(draw, { h: 300, w: all.w * f });
+}
+
+/** Two colours too close to read one on the other (the web's contrast, under 2.4). @param {string} a @param {number[][]|null} b what is behind, in 8 pieces: two unreadable ones are enough @param {boolean} [over] an ink printed over it */
+function near(a, b, over = false) { if (!b) return false; const l = (/** @type {number[]} */ v) => { const [r, g, d] = v.map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * d; }; return b.filter((s) => { const [p, q] = [l(over ? rgb(a).map((v, i) => v * s[i] / 255) : rgb(a)), l(s)]; return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) < 2.4; }).length > 1; }
+/** Words, letter by letter. Returns where they are. */
+function letters(/** @type {G} */ g, /** @type {any} */ S, /** @type {any} */ c, /** @type {any} */ colour, /** @type {string} */ text, /** @type {any} */ o, /** @type {number} */ now, /** @type {any} */ opts) {
+  const W = g.canvas.width; const H = g.canvas.height; const align = o.align || 'left'; const x = o.x ?? (align === 'left' ? W * 0.07 : align === 'right' ? W * 0.93 : W / 2); const room = o.width || (align === 'left' ? W * 0.95 - x : align === 'right' ? x - W * 0.05 : 2 * Math.min(x, W - x) - W * 0.08);
+  let size = o.size || H / 5; g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const set = () => { g.font = `${o.weight} ${size}px ${o.font}`; g.letterSpacing = `${(o.space || 0) * size}px`; }; set(); const long = (/** @type {string} */ l) => g.measureText(l).width;
+  let rows = lines(text, 1e9, long); if (Math.max(...rows.map(long)) > room * 1.3) rows = lines(text, room, long); const wide = Math.max(...rows.map(long)); if (wide > room) { size *= room / wide; set(); }   // a little too long: smaller; much too long: more lines
+  /** @type {any} */ (g).lolQuiet = true; const high = rows.length * size * o.lead; const top = o.y ?? (H - high) / 2; const show = o.show ?? 1; const gone = o.gone ?? 0; const total = rows.join('').length; const inks = opts({}).inks; let col = o.color === undefined ? (o.dark ? c.white || c.ground : c.letters) : colour(o.color) || c.ground; if (inks && o.how !== 'print' && !/^#/.test(col)) col = inks[col[0]]; const shown = /^#/.test(col) ? col : inks ? inks[col[0]] : c.letters; const behind = /** @type {any} */ (g).lolBehind; let i = 0; let left = 1e9; let right = -1e9;
+  rows.forEach((l, n) => {
+    const w = g.measureText(l).width; const x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2; const y = top + n * size * o.lead + size * 0.82; left = Math.min(left, x0); right = Math.max(right, x0 + w);
+    const words = l; const from = i; const faint = behind && show >= 1 && gone <= 0 && w > 0 ? near(shown, behind(x0, y - size * 0.75, w, size * 0.95), o.how === 'print' && !/^#/.test(col)) && (o.how !== 'slam' || near(c.line, behind(x0, y - size * 0.75, w, size * 0.95))) : false; g.save();
+    if (o.how === 'rise') { g.beginPath(); g.rect(x0 - size * 0.2, y - size * 1.02, w + size * 0.4, size * 1.32); g.clip(); }
+    if (o.how === 'hand') { const p = clamp((show * (rows.length + 0.15) - n) / 1); g.beginPath(); g.rect(x0 - 40, y - size * 1.3, (w + 80) * p, size * 1.9); g.clip(); }
+    for (const halo of o.halo ? [true, false] : [false]) { i = from; [...words].forEach((ch, j) => {
+      const at = x0 + g.measureText(words.slice(0, j + 1)).width - g.measureText(ch).width; const p = o.how === 'hand' ? 1 : clamp((show * (1 + total * 0.09) - i * 0.09) / 1) * 1; const q = clamp((gone * (1 + total * 0.05) - i * 0.05) / 1); i += 1; if (p <= 0 || q >= 1 || ch === ' ') return;
+      const ww = g.measureText(ch).width; g.save(); g.fillStyle = col;
+      if (halo) { g.globalAlpha = 0.9 * clamp(p * 1.5 - 0.5) * (1 - q); g.lineJoin = 'round'; g.lineWidth = size * 0.26; g.strokeStyle = o.dark ? c.ink === c.letters ? c.ground : /^#/.test(c.ink) ? c.ink : inks.q : c.ground; g.strokeText(ch, at, y); } else if (o.how === 'rise') { g.translate(at, y + size * 1.25 * (1 - out(p)) - size * 1.3 * inOut(q)); g.fillText(ch, 0, 0); } else if (o.how === 'pieces') {
+        const e = over(p) * (1 - inOut(q)); g.translate(at + ww / 2, y - size * 0.36 + (rand(i * 3) - 0.5) * size * 0.07 - (1 - p) * size * 0.8); g.rotate((rand(i) - 0.5) * 0.13 + (1 - e) * (rand(i + 5) - 0.5) * 2 + (Math.floor(now * 6 + i) % 2) * 0.008); g.scale(Math.max(0.001, e), Math.max(0.001, e));
+        g.shadowColor = 'rgba(40,18,0,.42)'; g.shadowBlur = 10; g.shadowOffsetX = 6; g.shadowOffsetY = 10; g.fillStyle = o.color === undefined && o.colors ? colour(o.colors[(i - 1) % o.colors.length]) : col; g.fillText(ch, -ww / 2, size * 0.36); g.shadowColor = 'transparent'; g.fillStyle = fixed(g, texture('fibre', 2), i * 37); g.fillText(ch, -ww / 2, size * 0.36);
+      } else if (o.how === 'slam') {
+        const e = p < 1 ? mix(2.6, 1, out(p)) : 1; g.globalAlpha = clamp(p * 5) * (1 - q); g.translate(at + ww / 2, y - size * 0.36 + wave(i, 6) * size * 0.025); g.rotate(wave(i, 2) * 0.035); g.scale(e, e); g.lineJoin = 'round'; g.lineWidth = size * 0.13; g.strokeStyle = c.line; g.strokeText(ch, -ww / 2 + size * 0.025, size * 0.36 + size * 0.03); g.strokeText(ch, -ww / 2, size * 0.36); g.fillStyle = o.color === undefined ? c.c : col; g.fillText(ch, -ww / 2, size * 0.36);
+      } else if (o.how === 'pop') {
+        const e = over(p) * (1 - inOut(q)); g.translate(at + ww / 2, y - size * 0.36); g.scale(Math.max(0.001, e), Math.max(0.001, e * (1 + (1 - p) * 0.5))); const deep = blend(col, '#2a1040', 0.45); g.lineJoin = 'round'; for (let d = 5; d > 0; d -= 1) { g.fillStyle = deep; g.fillText(ch, -ww / 2 + d * size * 0.004, size * 0.36 + d * size * 0.011); } g.fillStyle = col; g.fillText(ch, -ww / 2, size * 0.36); g.globalAlpha = 0.24; g.save(); g.beginPath(); g.rect(-ww, -size, ww * 2, size * 0.98); g.clip(); g.fillStyle = '#ffffff'; g.fillText(ch, -ww / 2, size * 0.345); g.globalAlpha = 1; g.fillStyle = col; g.fillText(ch, -ww / 2 + size * 0.006, size * 0.36 + size * 0.006); g.restore();
+      } else if (o.how === 'print') {
+        const e = out(p) * (1 - inOut(q)); if (/^#/.test(col)) { g.globalAlpha = clamp(e * 3); g.fillText(ch, at, y); } else for (const [ink, tint] of inksOf(col, inks)) { const [dx, dy] = { p: [-4, 3], q: [0, 0], y: [4, -2] }[/** @type {'p'|'q'|'y'} */ (ink)]; g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = clamp(e * 3); const m = g.getTransform(); g.setTransform(m.a, m.b, m.c, m.d, m.e + dx * (1 + (1 - e) * 12), m.f + dy); g.fillStyle = screen(g, inks[ink], tint, ink); g.fillText(ch, at, y); g.restore(); }
+      } else if (o.how === 'flicker') {
+        const on = p >= 1 ? 1 : p > 0.75 ? 1 : p > 0.5 ? 0.15 : p > 0.35 ? 0.9 : p > 0.2 ? 0.1 : 0.6; g.globalAlpha = on * (1 - q); g.globalCompositeOperation = 'lighter'; g.shadowColor = o.glow ? colour(o.glow) : col === c.ink ? c.a : col; g.shadowBlur = size * 0.32; g.fillText(ch, at, y); g.shadowBlur = size * 0.09; g.fillText(ch, at, y);
+      } else { g.fillStyle = c.chalk ? tinted(g, col, 1) : col; g.globalAlpha = 1 - q; g.translate(at, y + wave(i * 0.7, 4) * size * 0.03); g.rotate(wave(i, 8) * 0.03); g.fillText(ch, 0, 0); }
+      g.restore();
+    }); }
+    g.restore();
+    const s2 = /** @type {any} */ (g).lolText; if (s2 && show >= 1 && gone <= 0) s2(l, x0, y - size * 0.75, w, size * 0.95, size, faint);
+  });
+  g.restore(); /** @type {any} */ (g).lolQuiet = false; return { top, bottom: top + high, left, right, size };
+}

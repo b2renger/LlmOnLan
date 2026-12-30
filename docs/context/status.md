@@ -20,10 +20,12 @@
 >   Computer's tools remove and rename what a model built (`8b4a16d0`); a graph published as a tool in Open WebUI
 >   (`04cbd752`, `29f504ca`) and a LOL Vibe page in front of a graph (`851f05bb`, `435a9a41`;
 >   [COMPUTER_BACKEND_PLAN](../plans/COMPUTER_BACKEND_PLAN.md) steps 1 to 3);
-> - client: films made of code in LOL Vibe (`cda22fac`, `76594944`; [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 1). The second one also
->   fixes a released fault: a project's page got nothing when it loaded a video or a 3D model of the project;
+> - client: films made of code in LOL Vibe (`cda22fac`, `76594944`; [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) steps 1 and 1b: seven styles, people, objects and places). The second one also
+>   fixes a released fault: a project's page got nothing when it loaded a video or a 3D model of the project; and a project's **Preview fills its
+>   panel** (it stayed 300 px high in any window);
 > - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
->   told that the model server was not answering when it was).
+>   told that the model server was not answering when it was); *Plan capacity* says 32 people may start together on an RTX PRO 6000 (it said 16;
+>   [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md) step 1).
 
 > **Client v0.2.31, released 2026-12-23 15:47 (the owner's word of 15:20), tag on `728178aa`:** every client change
 > below marked *on `main`, not released* up to `985b97d0` is in it. That includes Open WebUI 0.14.3 with no sign-in, the

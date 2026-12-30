@@ -271,15 +271,21 @@
   reads changed; the code and the data keep the old name (`renderer/chat/`, `#lolchat`, the `lol-chat` IndexedDB,
   the `chat` view value, `.lolchat.json` exports), so no history moves and old exports still import. Whether OWUI ships is `src/main/clientMode.ts` `OWUI_ENABLED` + the
   renderer's `NO_OWUI` (flip both; a no-OWUI build hides the Open WebUI button).
-  **Films** (since 2026-12-29, not released yet; LOL_MOTION_PLAN step 1): `/lol-motion.mjs` (`assets/agent-page/`) turns a page's list of shots into a
+  **Films** (since 2026-12-29, not released yet; LOL_MOTION_PLAN steps 1 and 1b): `/lol-motion.mjs` (`assets/agent-page/`) turns a page's list of shots into a
   film. One rule: `draw(g, t, s)` draws the moment `t` from `t` alone, on a canvas, so any moment can be asked for in any order and a slow
   computer makes the same film as a fast one. It plays the film, shows a contact sheet (12 pictures at most, each with its time and how
   much changed), **checks the film by code** (a shot that throws, is empty, or does not move unless it says `still`; two different pictures for one
-  moment; words cut by the edge, too small or on one another; a sound longer than the film) and writes the .mp4 with
+  moment; words cut by the edge, too small, hard to read, on one another or on a subject; a subject out of the picture, a head cut, a person who walks backwards; a sound longer than the film) and writes the .mp4 with
   Mediabunny (`lol-mediabunny.mjs`), which also reads a clip picture by picture. The faults are the page's errors, so the page check says
   them after a reply; the agent never gets a picture of the film by itself. The project's server sends .mp4, .webm, .glb, .gltf and .bin
   since `76594944`: before, a page got a 404 for a video or a 3D model of its own project (the released `threejs` skill promised the models).
-  Leaving LOL Vibe empties the Preview, and ends a film being made.
+  Leaving LOL Vibe empties the Preview, and ends a film being made. The Preview takes all the height its panel has left (since 2026-12-30; it stayed 300 px high before).
+  **Styles and subjects** (2026-12-30, step 1b), three more files of the same folder: `lol-styles.mjs` (seven styles of two palettes each: `affiche`,
+  `papier`, `riso`, `carnet`, `argile`, `bd`, `neon`; a style decides how a shape is *made*, its letters, its ground, its passage from shot to shot, its pictures
+  a second), `lol-subjects.mjs` (a subject is only its outlines: a person with joints, a crowd, 50 things; nine places with planes that
+  slide with the camera) and `lol-shapes.mjs` (points, SVG paths, lines of text). So every subject goes with every style, and an SVG file of the project
+  becomes a subject (`drawing`). Colours are roles (`a`, `b`, `ink`…), never codes. The .mp4 of `affiche`, `bd`, `argile` and `neon` averages 4 or 8 moments
+  of each picture (movement blur). The skill lists every name; a unit test compares it with the library.
   **All of the client's data is in DATA_DIR** (owner rule 2026-09-27): the main window runs on
   `session.fromPath(<DATA_DIR>/lol-client)` (`src/main/clientData.ts`), so LOL Vibe's IndexedDB + the
   window's localStorage live there, next to OWUI's data. Before app `ready` the boot applies a pending

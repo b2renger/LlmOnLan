@@ -79,9 +79,16 @@ file stays the whole list.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 and 1, the door with PhotoCraft: **done the same evening**, not released yet.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **done the same evening**, not released yet.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films: built the same night, not released yet. The owner: *"pretty basic"*, subjects and
-      styles are wanted (2026-12-30 00:22): **step 1b, under way**.
+      styles are wanted (2026-12-30 00:22): **step 1b built the same night**, its films wait for the owner's eye.
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
+
+**Then, asked by the owner in the night of 2026-12-30:**
+   1. **Preferences, restructured and reordered** (00:57). No layout was given: the session shows the new order with screenshots. **M.**
+   2. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) **step 2**, every ArtCraft app behind the door (00:57: *"for now I only see photocraf, we need all the apps"*). **M.**
+   3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
+      Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
+   4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): a plan to write after 1 and 2.
 
 - **Found in the code while the documents were read against it (2026-12-29), nothing changed yet. S each**, read in the source, not reproduced:
   - the panel's list says a model fits a GPU while a start would refuse it: `farm/src/vllm.js` `gpuFit` keeps 1 GiB for conversations,
@@ -453,7 +460,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      Steps 2 to 6 (the rest of the suite, then SketchUp, Rhino, physika).
   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md): a graph published as a tool, a page's backend, and boxes of one's own.
      Steps 4 to 7.
-  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, after step 1b.
+  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, once a film of step 1b is one the owner would show.
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
      followed in space, as an experiment. A sentence for privacy.md.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4); running Neutrino-2's closed engine.

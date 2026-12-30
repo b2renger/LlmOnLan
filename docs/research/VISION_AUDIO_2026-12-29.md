@@ -54,7 +54,32 @@ after picture, though nobody trained on it?
   GPL; Rex-Omni has its own licence; the Ultralytics YOLO family is AGPL. OpusDet's code is Apache, but its weights say
   "other".
 - **So the best we may ship today is RF-DETR**, and nothing newer replaces it. About 15 searches; not exhaustive.
+  **Corrected the next day: this missed LibreYOLO26**, below.
 - **No source gives a speed inside a browser window.** It has to be measured.
+
+### Added 2026-12-30: LibreYOLO26 (the owner's find)
+
+[LibreYOLO26](https://github.com/LibreYOLO/libreyolo26) came out on 24 to 26 December. Read: its README, NOTICE, page for agents and
+benchmark notes, three of its model cards, and [the library's](https://github.com/LibreYOLO/libreyolo) README and NOTICE. **Nothing was
+downloaded or run here.**
+
+- **What it is:** one family for **five jobs**: 80 everyday objects with boxes, their outlines, bodies (17 points), turned boxes (aerial
+  pictures), and naming a picture. Five sizes for each; the smallest is a 14 MB file.
+- **Licence:** Apache 2.0 for the code and the weights, and the origins are written out: the start comes from D-FINE and PaddleClas (both
+  Apache), nothing from Ultralytics. It is a different model from Ultralytics' YOLO26, which is AGPL and which we can't ship. **One caveat,
+  which its authors state themselves:** two of the picture collections it learnt from (Objects365, DOTA) are offered for academic use.
+- **Its authors' own figures** (no paper yet, no independent test found): boxes on COCO from 41.8 (smallest, 1.8 ms a picture on an
+  NVIDIA T4) to 57.7 (largest, 14 ms); bodies from 56.9 to 72.4. **Taught on 100 sets of new pictures it beats YOLO26 at every size**, and
+  the middle size had about 96 % of its final score after 20 of its 100 rounds.
+- **Where they say RF-DETR is better:** the best accuracy after teaching. Their page for agents says so.
+- **In our window: not ready-made.** The model cards read hold only a PyTorch file. The library exports to ONNX, but its browser version
+  ([libreyolo-web](https://github.com/LibreYOLO/libreyolo-web)) lists YOLOX, YOLO9 and RF-DETR, not LibreYOLO26. So: export it once
+  ourselves, then run the file with ONNX Runtime Web, and write the step that removes double boxes. To be tried.
+- **The library** (MIT, version 1.10.0) teaches, runs and exports about 150 families of models from Python, and follows objects in a video.
+  Its licence doesn't cover the weights: each has its own, and some are non-commercial. A good workbench for a farm or an experiment, too
+  heavy for the client (it is a PyTorch program).
+- **For us:** the first candidate against RF-DETR Nano for *Objects*, against MediaPipe for bodies when several people are in the picture
+  (hands and faces stay MediaPipe's), and for teaching one's own objects.
 
 ## 3. Bodies, hands, faces
 
