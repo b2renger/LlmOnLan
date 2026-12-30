@@ -23,7 +23,7 @@
   — after an upgrade from v0.1.x — the old LOL Vibe copy kept as a backup. Outside both, the machine's Hugging Face
   cache (`~/.cache/huggingface`, shared by every data folder) holds MiniLM, the old search model: no user content.
   The app repairs a half-downloaded copy there before the start of a folder still on it.
-- **Over the network (all to the trusted‑LAN farm, which stores nothing; the client trusts its network, so use it on one you trust: a device that answers as a farm gets this list, above all a new client's first farm, but every address stays on the host the chat goes to, 2026-11-06):** the chat context per
+- **Over the network (all to the trusted‑LAN farm, which stores nothing; the client trusts its network, so use it on one you trust: a device that answers as a farm gets this list, above all a new client's first farm, but every address stays on the host the chat goes to, except the ComfyQ machines, whose addresses the farm gives, 2026-11-06 and 2026-12-30):** the chat context per
   completion (from OWUI, LOL Vibe, or a Computer Instruction — with an Image box's or a Preview's rendered pixels when wired);
   LOL Vibe: a marked screenshot of the person's own project page, sent with a request to the coding agent (kept only in
   the project's `refs/annotations/`; the owner's yes 2026-11-27 16:04, VIBE_ANNOTATE_PLAN step 2);
@@ -53,10 +53,14 @@
   picture of the document) goes to the farm's model with the next request; Open WebUI keeps it with the chat; the farm
   keeps nothing. While *Let the chat suggest this computer's apps* is on (it is, by default), the names of the creative apps
   **installed** on this computer, switched on or not, go to the farm's model with every message of a chat where the tool
-  *Apps on this computer* is on (new chats have it). A file reaches an app only when the person picks it in the file
-  window; this computer's paths, which hold the person's name, are taken out of what the model reads — the owner's yes
-  2026-12-29 20:22 (APPS_DOOR_PLAN; **not released yet**). The name and the description of a graph a person published go to
-  the farm's model with each message of a chat where the Computer's tool is on — the owner's yes 2026-12-29 20:22
+  *Apps on this computer* is on (new chats have it on a computer that has a creative app). A file reaches an app only when the
+  person picks it in the file window; it is copied under `DATA_DIR/apps`, beside what the app makes, and stays there until
+  the person deletes it. The names of the picked files, and which creative apps are switched on, go to the farm's model too;
+  this computer's paths, which hold the person's name, are taken out of what the model reads — the owner's yes
+  2026-12-29 20:22, and 2026-12-30 13:40 for the copies, the names and *which are switched on* (APPS_DOOR_PLAN; **not released
+  yet**). The name and the description of a graph a person published, and the names of what goes in and what comes out, go to
+  the farm's model with each message of a chat where the Computer's tool is on, and to LOL Vibe's agent when *Use the
+  Computer* is on — the owner's yes 2026-12-29 20:22, and 2026-12-30 13:40 for the names and the agent
   (COMPUTER_BACKEND_PLAN step 2; **not released yet**);
   web‑search queries, only in a chat whose person turned web search on (off by default: the globe button), to the
   farm's SearXNG, which asks seven public engines from the farm's address (DuckDuckGo, Bing, Seznam, Mojeek, Qwant,
@@ -80,7 +84,7 @@
   `shell/src/main/index.ts` `getClientId`). The last two lines: the owner's yes 2026-12-03 (review M3).
 - **To third parties a person names:** a Computer **Fetch** box's GET to the address typed in it (nothing
   from the graph is sent with it); an **Open data** box's GETs to data.gouv.fr for the dataset pasted in it; an **Agent** box's GETs, only to hosts a person listed on it; a **Send** box's message to the device typed in it, only once a person
-  armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs — and what a model read can leave with its other
+  armed the outputs (a dry run otherwise); the **Home Assistant** a person linked (states and actions read when a model asks or a Computer Home box runs; a Home box also reads the home's forecasts, its calendar's events and the past values of its devices — and what a model read can leave with its other
   tools in the same chat, e.g. Open WebUI's `fetch_url` when a person turns web search on, so the docs say to leave it off there; a
   command only while a person allowed home commands). A board on this computer's USB cable (Send by USB, Receive) stays
   on this computer; the farm's message bus carries what a graph publishes (armed) to whoever subscribed on the
@@ -142,8 +146,9 @@
   MiniLM and whisper-base are cached (then `HF_HUB_OFFLINE=1`): Open WebUI's downloads and, while MiniLM is not on
   disk, one HEAD from this app's main before each Open WebUI start (3 s, through the system proxy, none behind an env
   proxy; nothing about the person) to decide whether that launch starts offline; PyPI, when the Blender tools are first
-  turned on (by a person in Preferences, or by a farm that recommends them to a client whose person never chose): pip
-  installs mcpo and blender-mcp, and upgrades pip, into `<userData>/mcp-tools`. The coding agent itself talks only to the farm's
+  turned on (by a person in Preferences, or by a farm that recommends them to a client whose person never chose): PyPI
+  gives only mcpo, and what the two need to run (pip installs them, and upgrades itself, in `<userData>/mcp-tools`);
+  blender-mcp comes inside the app. The coding agent itself talks only to the farm's
   `/v1` (its cloud, web and telemetry rows are off; checked with a netstat watch, 2026-09-28) — and, with **Use the
   Computer** on, to the Computer's MCP server on 127.0.0.1 (this machine). **The panel's Set up Basalt** (a Blackwell
   farm, the operator's click; since farm-v0.0.66, BASALT_SPARK_PLAN): Basalt's release from GitHub, its nine Python
@@ -162,6 +167,8 @@
   screenshots, which only the Preview on this computer shows; review 2026-12-03 M2, the owner's yes the same day). A
   project's history (`.git`, isomorphic-git) stays in its folder in
   DATA_DIR.
+- **Open WebUI's own *Share* button** can open openwebui.com, where a person may publish a chat by their own choice (this line,
+  the Home box's and blender-mcp's: the owner's yes 2026-12-30 13:40; they say what was already so).
 - **Never sent anywhere:** a document's text for indexing to anyone but the farm in use (its document search, on the host the chat goes
   to: an advertised address cannot point elsewhere, `discovery.ts` `onHost`), a Computer Sound box's recording unless its Listen switch is on, and telemetry
   (off).

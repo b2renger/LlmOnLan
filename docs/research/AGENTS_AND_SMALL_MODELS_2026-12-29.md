@@ -48,6 +48,15 @@ second each on three older cards). Its Qwen4 starts on a 6 GB card, by keeping p
   pictures, Mac and Linux, and an unattended start and stop. Not measured.
 - For a class it can't replace Basalt: 8 at once, not 30.
 
+**Read again on 2026-12-30** (v0.2.46, 12-29; its README, `docs/QWEN4_35B.md`, `BATCHING.md`, `SAFETY.md`). Still nothing run. Its author's figures:
+- **Its own Qwen4 packs:** Compact 11.49 GB (for a 12 GB card), Balanced 22.64, Ultra 28.08; each starts on a 6 GB card or a Mac with 16 GB. Ollama's
+  Qwen4, which we have, is 36 GB. What so small a pack costs in quality: not measured by us.
+- **People at once, on one RTX 4090:** four chats at 80 tokens a second each; the card held to 12 GB: four at 42. One at a time unless asked
+  for more, 8 at most.
+- **Pictures** in any chat; OpenAI's and Anthropic's interfaces; Windows, Linux and Mac; NVIDIA, AMD, Intel, Apple and the DGX Spark.
+- **Privacy, by its own page:** no telemetry; it listens on this computer only; another device needs a key. Its coding agent is the DeepSeek
+  Harness, the one LOL Vibe uses.
+
 ## autobahn: the idea, not the engine
 
 [tebjan/autobahn](https://github.com/tebjan/autobahn): alpha, a closed engine, no licence, speeds with no method. The idea the

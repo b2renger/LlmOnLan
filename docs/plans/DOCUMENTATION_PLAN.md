@@ -1,6 +1,6 @@
 # DOCUMENTATION_PLAN: one guide, with an example and a picture for every feature
 
-**Status: written 2026-12-30, waits for the owner.** Nothing is built. The owner's ask (2026-12-30, 00:57): *"At some point we
+**Status: approved by the owner, 2026-12-30** (13:40, *"Yes to all your recomendation"*: inside the client and on the web, English first and French after, starting once v0.2.33 is out). Nothing is built. The owner's ask (2026-12-30, 00:57): *"At some point we
 also should have a full documentation with examples and tutorial for all the features we have"*. Size **M** for steps 1
 and 2, then **S** a chapter.
 

@@ -11,6 +11,16 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (13:40), by day; recorded the same hour.** On night n° 50's five questions: *"Yes to all your recomendation."* So:
+  - (1) **privacy.md's five sentences: yes, written in now.** **Client v0.2.33 and farm-v0.0.72 are released once T17 passes for the owner**, and
+    the owner says so: no word on T17 yet, so no release yet.
+  - (2) **After that release, the thirteen creative apps, the new order of Preferences and their sentence of privacy.md go on `main`** (`held-n50`).
+  - (3) **The films: not shown to anybody yet.** First how people sit, walk and differ from one another; then the *Motion* window.
+  - (4) **Three more sentences of privacy.md** (the Home box, blender-mcp, Open WebUI's *Share*): yes, written in now.
+  - (5) **The full documentation: inside the client and on the web, English first and French after**, starting once v0.2.33 is out.
+- **2026-12-30, the same message:** *"You need to update me about the specific questions and investigation I asked you. What about hyperflare test, what
+  about strata etc. ?"* Read as: a report says where **each thing the owner asked for** stands (done with its answer, not started, or waiting and on
+  whom), not only what the session did. HyperFlare had been measured the day before and its result was only in RESULTS and the plans.
 - **2026-12-30, defaults taken for the night n° 50 (02:00)**, the five questions asked in the chat at 01:50 having no answer yet: the films' later steps wait for the owner's eye;
   the agent does not get a picture of its own film by itself; the farm stays open (no evening of capacity measurements); LibreYOLO26 is not downloaded; privacy.md stays as it is.
   Two readings stated there, to correct if wrong: nothing of Google's is built (a local conversation instead), and nobody is named by their face.

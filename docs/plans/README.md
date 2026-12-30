@@ -80,18 +80,18 @@ file stays the whole list.
    1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 and 1, the door with PhotoCraft: **done the same evening**, not released yet.
    2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **done the same evening**, not released yet.
    3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films: built the same night, not released yet. The owner: *"pretty basic"*, subjects and
-      styles are wanted (2026-12-30 00:22): **step 1b built the same night**, its films wait for the owner's eye.
+      styles are wanted (2026-12-30 00:22): **step 1b built the same night**; next, how people sit, walk and differ, before the window (the owner, 2026-12-30 13:40).
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
 **Then, asked by the owner in the night of 2026-12-30:**
    1. **Preferences, restructured and reordered** (00:57). No layout was given: the session shows the new order with screenshots. **Prepared, held** on the local branch
-      `held-n50` (night n° 50): its picture is in that night's report, and it goes on `main` with the owner's word. **S** from there.
+      `held-n50` (night n° 50): its picture is in that night's report, and **it goes on `main` after v0.2.33 (the owner, 13:40)**. **S** from there.
    2. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) **step 2**, every ArtCraft app behind the door (00:57: *"for now I only see photocraf, we need all the apps"*). **Prepared, held** on the same
-      branch: thirteen apps, each tried on a job ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*); three things to decide in the plan's step 2. **S** from there.
+      branch: thirteen apps, each tried on a job ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*); **on `main` after v0.2.33, all thirteen (the owner, 13:40)**. **S** from there.
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
       Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
-   4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md), written the same night; waits for the owner.
+   4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md): **both places, English first then French: yes (13:40)**, starting once v0.2.33 is out.
 
 - **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 26 findings, all fixed the same night, not
   released yet. Left from its questions:
@@ -466,7 +466,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **Open WebUI's own 32 tools weigh about 11,000 tokens in every chat** (one real request recorded, 0.14.3, 2026-12-29). It has a
   setting that keeps them out until the model looks for one (`ENABLE_TOOL_SEARCH`, env, off by default). Proposed: measure it
   with the class's load (first word, and does the model still find a tool), then decide. Nothing tried yet. **S**.
-- **`privacy.md`, eight sentences to add or correct** (the documents' review, 2026-12-29; the file is untouched): (1) *every address stays on the host the
+- ~~**`privacy.md`, eight sentences to add or correct**~~ **written in 2026-12-30, the owner's yes at 13:40** (the documents' review, 2026-12-29): (1) *every address stays on the host the
   chat goes to*: not ComfyQ's machines, once `3065ccf5` is released; (2) a Home box also reads forecasts, calendar events and past
   values; (3) the files a person picks for a creative app, and what it made, are copied under `DATA_DIR/apps`; (4) the picked files' names, and which apps are
   on, reach the model too; (5) *new chats have it*: only on a computer with a creative app; (6) a published graph's inputs and outputs are named to the
