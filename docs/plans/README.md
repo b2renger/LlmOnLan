@@ -155,7 +155,10 @@ lol vibe and computer) our priority will be to test qwen4 and adapt our recipes 
 5. **Qwen4 on vLLM** (the owner, 2026-12-16 13:13: previews in a trial root for measurement only, *"yes whenever"*).
    **Blocked, night n° 37 (2026-12-17):** 0.36.0rc0 serves Qwen4 FP8 but refuses every chat without
    `--trust-remote-code`; the default of 2026-12-07 stands. v0.36.0 (2026-12-25) is the same by its code (not run).
-   vLLM #71879, a native tokenizer, merged on main 2026-12-29 and is in no release yet (DEVLOG). Then
+   vLLM #71879, a native tokenizer, merged on main 2026-12-29 and is in no release yet. **A trial can run since
+   2026-12-30:** the nightly wheel `17d1fbeb` holds it (read in its code, not run:
+   [TOOL_UPDATES_2026-12-30](../research/TOOL_UPDATES_2026-12-30.md)), in a trial root, for measurement only, with
+   the live farm closed (FP8 is 57 GB, NVFP4 44 GB; 43 GB are free beside it). Then
    QWEN4_RECIPES_PLAN step 3's runbook, FP8 first, then nvidia's NVFP4 (its download approved).
 6. **Basalt beside vLLM, Ollama and llama.cpp** ([BASALT_ENGINE_PLAN](BASALT_ENGINE_PLAN.md),
    [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)): released in farm-v0.0.64; setup and settings from the panel
@@ -181,8 +184,8 @@ vllm and qwen4 as soon as it is available", and the tests automated; DECISIONS).
    what every default model was measured on: the gate's 28 items, people at once at 64k and 128k through the seat gate,
    the coding agent's five tasks × 3 against Qwen3.6, French. *Done when:* RESULTS has its section,
    [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md) its verdict, and a plan for Qwen4 as the PRO 6000's default waits
-   for the owner's yes. Until a release: no Docker (the owner, 2026-12-04 11:16); a nightly wheel only with the owner's
-   yes. The FP8 checkpoint is downloaded (2026-12-06, `~/lol-models-scratch/qwen4-35b-a3b-fp8`). A vLLM release newer
+   for the owner's yes. Until a release: no Docker (the owner, 2026-12-04 11:16); a nightly wheel in a
+   trial root, for measurement only (the owner, 2026-12-16). The FP8 checkpoint is downloaded (2026-12-06, `~/lol-models-scratch/qwen4-35b-a3b-fp8`). A vLLM release newer
    than 0.34.0 gets the same trial for Qwen3.6 (production runs 0.33.0).
 2. **Otherwise, [TEST_AUTOMATION_PLAN](TEST_AUTOMATION_PLAN.md)** (approved 17:42). Step 1 done and step 3 done (A28 left
    to a Mac); steps 2, 4 and 5 started 2026-12-05 and added to since (the plan). Left: step 6 ([UPDATE_FEED_PLAN](UPDATE_FEED_PLAN.md), its run waits on the owner turning Windows

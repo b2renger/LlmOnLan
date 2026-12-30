@@ -56,3 +56,50 @@ and Ollama's pages.
 | Ollama | v0.40.21 | v0.40.26 (2026-12-24) | As 12-25. |
 | llama.cpp | b13368 | b13810 | As 12-25. |
 | Basalt | v0.10.0 | v0.12.0 (2026-12-28) | An A-B-A on the PRO 6000 with the owner's word (12-29's note). |
+
+## The daily open-weights check, 2026-12-30 13:03 local (12:03 UTC)
+
+Read 13:03–13:05 local, compared with this night's watch (01:56 UTC). Sources: `gh api` on each repository's releases, tags,
+branches, milestones, pulls, commits, contents and `compare`; PyPI's JSON; Docker Hub's tag API; wheels.vllm.ai; Hugging
+Face's API; the Ollama and Unsloth pages, fetched into the session's scratch folder.
+
+### vLLM: still no release with Qwen4 (newest v0.36.0); today's nightly is the first build that should chat without `--trust-remote-code`
+
+- **No release, rc or tag since v0.36.0** (12-25; `releases?per_page=3`, `tags?per_page=6`); PyPI's newest is 0.36.0; no
+  `releases/v0.36.1` or `v0.37.0` branch; the one open milestone (*v0.36.0 cherry picks*) is empty. v0.36.0's registry
+  names `Qwen4MoeForConditionalGeneration` (line 655), but it has no built-in tokenizer: it refuses a chat without
+  the flag (12-25's note).
+- **The nightly `17d1fbeb`** (Docker Hub, 2026-12-30 07:14 UTC) is 105 commits after #71879's merge `6874bfb4` and 0
+  behind (`compare`). At that commit `vllm/config/model.py:886-887` sets `tokenizer_mode = "qwen4"` for Qwen4's
+  architecture, and `vllm/tokenizers/registry.py:63` maps it to `Qwen4Tokenizer`. **Read in the code, not run.**
+- **A pip wheel of the same commit exists** (`https://wheels.vllm.ai/17d1fbeb2cf4119e04ab42efcc29406341dee1e8/vllm/`:
+  `vllm-0.36.0rc1.dev1139+g17d1fbeb2`, x86_64 and aarch64), so no Docker is needed.
+- **For us: the trial that n° 37 stopped can run.** It waited for #71879 (DECISIONS, the defaults on
+  `--trust-remote-code`), and the owner allowed a nightly wheel in a trial root *for measurement only* (DECISIONS,
+  2026-12-16 13:13). The farm people use still waits for a release. **It needs the farm closed:** about 43 GB of the
+  card are free beside it (`nvidia-smi`, 13:06), and our two copies of Qwen4 take 57 GB (FP8) and 44 GB (nvidia's NVFP4)
+  on disk (`du`).
+- **Merged since 01:40 UTC:** 56 pulls (three pages of `pulls?state=closed&sort=updated`, reaching back to 12-28 16:35 UTC,
+  kept by `merged_at`). None is about Qwen4 alone. Those that touch it, or our card:
+  - **#78500**: pictures no longer need a second full-length buffer; Qwen4's NVIDIA model file is among those changed. Its
+    author measures about 180 MiB less at the peak, for 8,192 tokens.
+  - **#72566**: draft models of the DFlash family (DFlash2 included, the kind made for Qwen4) could crash vLLM at startup, seen on AMD
+    cards. To remember if a trial uses a draft model.
+  - **#77417** (SM120, our card's family): expert balancing for MXFP4 and NVFP4, which takes several GPUs. Not for one card.
+  - #76604 (its author: no NVIDIA command fails today because of it) and #72147 (Intel) name Qwen4 and change nothing here.
+- **Qwen4's recipe:** last commit still `1264f003` (12-24). `recipes/models/` got one commit since the night: #73233, HY4 Flash
+  on AMD.
+
+### Elsewhere: nothing new that matters
+
+- **Ollama:** v0.40.26 (12-24) is still the newest; `ollama.com/library/qwen4/tags` shows the same tags, none newer than two weeks.
+- **SGLang:** v1.0.1 (12-22). #55182 closed, unmerged (last update 12-17).
+- **llama.cpp:** b13815 (10:31 UTC; our pin b13368).
+- **Basalt:** v0.12.0 (12-28) is still the newest; its README's last commit is still `c281e5ad` (12-27), so the model table has
+  not moved. `main` works on Mistral 5 and DeepSeek 4.1 today.
+- **Unsloth's model guides:** the same 81 paths (diffed with 12-29's list). Its Qwen4 GGUF repository: only its README changed
+  after the v3.5 files (12-29 06:20 UTC).
+- **Qwen4 checkpoints** (`/api/models?author=<a>&search=Qwen4`, by `lastModified`): Qwen 2, nvidia 2, RadixArk 2, RedHatAI 6.
+  None new, none changed since 12-26.
+- **The watched organisations' newest changes** (by `lastModified`: nvidia, RadixArk, unsloth, Qwen, mistralai, deepseek-ai):
+  nothing after 12-29 08:11 UTC. **Nemotron 4:** no weights from nvidia in that list.
