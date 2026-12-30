@@ -22,6 +22,9 @@
 //      (a local note, e.g. the farm-busy answer, never streams).
 //   After 150 ms still locked, Send shows "Preparing…".
 //
+// While LOL Vibe's coding agent writes the reply on screen, 1. is "Tell it" instead: the words go to the agent (tellAgent),
+// by the button beside Stop, by Enter, or by an annotation's Send to the agent. Parts stay in the tray.
+//
 // Two skeleton buttons that live in another unit's region are bound HERE (plan §2.6 P):
 //   #chat-new  → controller.newThread(), then clear + focus (the sidebar must NOT bind it; the
 //                harness clicks it on every h.submit()),

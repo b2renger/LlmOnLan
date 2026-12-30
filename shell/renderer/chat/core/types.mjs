@@ -714,7 +714,7 @@ export const THINKING_TASKS = Object.freeze(['graph:condition', 'graph:filter'])
  *   banner: HTMLElement, topline: HTMLElement, header: HTMLElement, model: HTMLSelectElement,
  *   strip: HTMLElement, messages: HTMLElement, jump: HTMLButtonElement, empty: HTMLElement,
  *   form: HTMLFormElement, above: HTMLElement, tray: HTMLElement, tools: HTMLElement,
- *   input: HTMLTextAreaElement, meter: HTMLElement, send: HTMLButtonElement, stop: HTMLButtonElement,
+ *   input: HTMLTextAreaElement, meter: HTMLElement, send: HTMLButtonElement, tell: HTMLButtonElement, stop: HTMLButtonElement,
  *   live: HTMLElement,
  *   work: HTMLElement, workRail: HTMLElement, workHead: HTMLElement, workBody: HTMLElement }} Els
  */
