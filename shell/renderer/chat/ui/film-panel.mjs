@@ -17,7 +17,7 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, withHands, baseKey, handLength } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, MAKERS, withHands, baseKey, handLength } from '../projects/film.mjs';
 import { handDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
 
@@ -25,6 +25,7 @@ import '../strings/film.en.mjs';
 /** @type {Record<string, string>} */ const APP_NAME = { effectcraft: 'EffectCraft', anicraft: 'AniCraft' };
 /** @type {Record<string, string>} */ const OPEN_TIP = { effectcraft: 'film.tipEffect', anicraft: 'film.tipOver' };
 /** @type {Record<string, string>} */ const WITH = { effectcraft: 'film.withEffect', anicraft: 'film.withOver' };
+/** @type {Record<string, string>} */ const MAKER_NAME = { '': 'film.maker_draw', '3d': 'film.maker_3d' };
 /** @type {Record<string, string>} */ const HAND_STATE = { opening: 'film.handOpening', open: 'film.handOpen', drawing: 'film.handDrawing' };
 // The ONE subscription to main's events about work done by hand (the preload's has no unsubscribe).
 /** @type {any} */ let hand = null; /** @type {Set<(m: any) => void>} */ const handHears = new Set();
@@ -282,10 +283,11 @@ function createPanel(host, app) {
     const secs = make('input', 'film-in film-secs'); secs.type = 'number'; secs.min = '0.5'; secs.max = '60'; secs.step = '0.5'; secs.value = String(Number(s.seconds) || 3);
     const what = make('textarea', 'film-in'); what.rows = 3; what.maxLength = 800; what.value = s.ask || '';
     const change = make('textarea', 'film-in'); change.rows = 2; change.maxLength = 800; change.placeholder = t('film.changePlaceholder');
-    const there = paths.includes(fileOf(s)); const brought = !!s.file;
-    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)) });
-    const keep = () => { const n = now(); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer, true); };
-    for (const el of [name, secs, what]) el.addEventListener('change', () => { void keep(); });
+    const there = paths.includes(fileOf(s)); const brought = !!s.file && !s.maker;
+    const by = choice(t('film.maker'), ['', ...MAKERS].map((m) => [m, t(/** @type {any} */ (MAKER_NAME[m]))]), 'film-in film-maker'); by.value = MAKERS.includes(s.maker) ? s.maker : ''; by.title = t('film.tipMaker');
+    const now = () => ({ name: name.value.trim() || s.name || s.id, ask: what.value.trim(), seconds: Math.min(60, Math.max(0.5, Number(secs.value) || 3)), maker: brought ? s.maker : by.value || undefined });
+    const keep = () => { const n = now(); if (n.name === s.name && n.ask === (s.ask || '') && n.seconds === s.seconds && n.maker === (s.maker || undefined)) return Promise.resolve(true); const longer = n.seconds !== s.seconds; Object.assign(s, n); return save(setShot(film, s.id, n), longer, true); };
+    for (const el of [name, secs, what, by]) el.addEventListener('change', () => { void keep(); });
     const redo = button(there ? t('film.redo') : t('film.makeShot'), 'film-redo', () => { const words = change.value.trim(); void keep().then((ok) => { if (ok) void ask([s.id], words); }); }, there ? t('film.tipRedo') : '');
     redo.classList.add('btn-accent'); redo.hidden = brought;
     const early = button('↑', 'film-up', () => { void save(moveShot(film, s.id, -1), true); }, t('film.up')); early.setAttribute('aria-label', t('film.up')); early.disabled = i === 0;
@@ -294,9 +296,10 @@ function createPanel(host, app) {
     const two = make('div', 'film-two'); two.append(field(t('film.name'), name), field(t('film.secondsLabel'), secs));
     const acts = make('div', 'film-acts'); acts.append(redo, early, late, drop);
     const changeField = field(t('film.change'), change); changeField.hidden = !there || brought;
-    box.append(two, field(t('film.ask'), what), changeField, acts);
+    const byField = field(t('film.maker'), by); byField.hidden = brought;
+    box.append(two, field(t('film.ask'), what), byField, changeField, acts);
     if (hand && there) box.append(byHand(s));
-    if (busy) for (const el of box.querySelectorAll('input,textarea,button')) /** @type {any} */ (el).disabled = true;
+    if (busy) for (const el of box.querySelectorAll('input,textarea,select,button')) /** @type {any} */ (el).disabled = true;
     return box;
   }
 

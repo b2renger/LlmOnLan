@@ -337,4 +337,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       '**Redo this shot** keeps your work, and puts it on the new shot.'],
     fail: [['The button is grey', 'The app is not on this computer. The link beside it opens the app’s page.'], ['The drawing no longer follows the shot', 'The shot was made again. Press __AniCraft__ once more: the new shot is under your drawing.'], ['The shot is longer or shorter than your work', 'The line under the shot says it. Change the length in the app, and save.']],
     leaves: 'Nothing. The two apps work on the files of your film, on this computer.' },
+  { n: 52, id: 'film-3d', group: 'motion', tab: 'motion', title: 'Make a shot in 3D',
+    what: 'Things with volume, light and shadows, and a camera that turns around them. The agent makes the shot and this window draws it: nothing to install.',
+    steps: ['Click a shot in the list. In **Made with**, choose **3D, in this window**.',
+      'In **What happens**, name the things, how they move, and the camera. For example: “Five coloured books fall and pile up. The camera does not move.”',
+      'Press **Redo this shot**, or **Make this shot** when it is new.',
+      'The shot takes the colours of the film’s style. Another style changes them at once.',
+      'To correct it, write one thing in **What to change**, then press **Redo this shot** again.'],
+    fail: [['“This window cannot draw in 3D”', 'The computer’s graphics card is off or too old for it. Choose **The film’s style, drawn**.'], ['A thing floats, or is hidden', 'Say it in **What to change**: “the lamp stands on the table”.'], ['You want glass, cloth or water', 'This 3D is simple. Ask for simple solid things.']],
+    leaves: 'The words of the shot go to the farm, as for any shot. Nothing else.' },
 ]));

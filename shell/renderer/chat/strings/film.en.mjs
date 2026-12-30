@@ -41,6 +41,8 @@ registerStrings('film', {
   name: 'Name', nameLabel: 'Name of the shot',
   secondsLabel: 'Seconds',
   ask: 'What happens',
+  maker: 'Made with', maker_draw: 'The film’s style, drawn', maker_3d: '3D, in this window',
+  tipMaker: 'Who makes this shot. Choose, then press Redo.',
   change: 'What to change',
   changePlaceholder: 'For example: closer, and the bicycle comes from the left',
   redo: 'Redo this shot', makeShot: 'Make this shot',

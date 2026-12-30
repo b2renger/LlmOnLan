@@ -16,6 +16,8 @@ export const STYLES = Object.freeze({
 export const FORMATS = Object.freeze({ wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] });
 export const LENGTHS = Object.freeze([10, 20, 30, 45, 60]);
 export const MAX_SHOTS = 40;
+/** Who makes a shot, when it is not the agent's drawing: its line's "maker". '3d': the agent too, with the words of lol-scene.mjs (skills/motion-3d). */
+export const MAKERS = Object.freeze(['3d']);
 const ID = /^[a-z0-9][a-z0-9-]{0,60}$/;
 
 /** The page of every film: the same line for all of them. @param {string} lang */
@@ -49,7 +51,7 @@ export function newFilm(o) {
 /** The file of a shot: the agent's, or the one a person brought. @param {any} s */
 export const fileOf = (s) => `shots/${s.id}/${s.file || 'shot.mjs'}`;
 
-/** @param {any} film @param {string} id @param {{name?: string, ask?: string, seconds?: number}} patch */
+/** @param {any} film @param {string} id @param {{name?: string, ask?: string, seconds?: number, maker?: string}} patch */
 export function setShot(film, id, patch) {
   return { ...film, shots: film.shots.map((/** @type {any} */ s) => (s.id === id ? { ...s, ...patch } : s)) };
 }
@@ -81,7 +83,7 @@ export const askFilm = (about, seconds) => `${about}\n\n(A new film of LOL Motio
 /** One shot or several, made or made again. @param {any} film @param {string[]} ids @param {{change?: string, made?: boolean}} [o] */
 export function askShots(film, ids, o = {}) {
   const rows = film.shots.map((/** @type {any} */ s, /** @type {number} */ i) => ({ ...s, n: i + 1 })).filter((/** @type {any} */ s) => ids.includes(s.id));
-  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, in ${fileOf(s)}: ${s.ask || s.name || s.id}`;
+  const line = (/** @type {any} */ s) => `shot ${s.n} of ${film.shots.length}, “${s.name || s.id}”, ${Number(s.seconds) || 3} seconds, ${s.maker === '3d' ? 'in 3D (the motion-3d skill), ' : ''}in ${fileOf(s)}: ${s.ask || s.name || s.id}`;
   const head = rows.length > 1 ? `Make these ${rows.length} shots of the film, and write no other file:` : `${o.made ? 'Redo' : 'Make'} one shot of the film, and write no other file:`;
   return `${head}\n${rows.map((/** @type {any} */ s) => `- ${line(s)}`).join('\n')}${o.change ? `\nWhat to change: ${o.change}` : ''}`;
 }

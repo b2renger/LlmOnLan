@@ -282,4 +282,45 @@ export default [
             h.assert(/^shots\/01-town\/shot\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')) && /^shots\/\*\/effect\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')), 'the history keeps the work, not what is drawn from it');
         },
     },
+    {
+        // Step 7a: a shot in 3D, drawn by three.js in the film's own page (assets/agent-page/lol-scene.mjs).
+        name: 'k51-d-a-shot-in-3d-is-drawn-in-the-films-colours-and-checked',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            const shot = (/** @type {string} */ build) => `import { space } from '/lol-scene.mjs'; export default (k) => space((w) => { ${build} }, { over(g) { k.title(g, 'It falls.', { x: 110, y: 80, size: 130 }); } });`;
+            const FALLS = "w.light('studio', { sky: 'ground' }); w.ground('ground'); const b = w.ball('ball', 1, { color: 'a' }); w.drop(b, 0.2, 1.2, 3); w.camera([b], 'front', { fill: 0.7 });";
+            const redo = async (/** @type {string} */ code) => { await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${code}`); await press(h, '.film-redo'); };
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head');
+            h.eq(await h.eval(() => [...document.querySelectorAll('.film-maker option')].map((o) => o.textContent)), ['The film’s style, drawn', '3D, in this window']);
+            await fill(h, '.film-maker', '3d'); await redo(shot(FALLS));
+            const made = await until(h, (s) => !s.busy && s.checked && s.pictures.includes('01-town') && !['todo', 'busy'].includes(s.states[0][1]));
+            h.eq([made.states[0], made.faults, made.film.shots[0].maker, made.film.shots[1].maker], [['01-town', 'made'], [], '3d', undefined]);
+            h.assert(/shot 1 of 2, “The town”, 2 seconds, in 3D \(the motion-3d skill\), in shots\/01-town\/shot\.mjs/.test(await h.eval(() => [...document.querySelectorAll('#lolchat .chat-msg.user')].pop()?.textContent || '')), 'the agent is told');
+            const dir = await h.eval(async (p) => (await window.LolChat.app.projects.path(p)).path, made.projectId);
+            h.assert(fs.existsSync(path.join(dir, 'vendor', 'three', 'three.module.js')), 'three.js is the project’s own');
+            /** How much of the shot's picture in the list is of this colour, as the light leaves it: its hue. */
+            const share = (/** @type {number} */ hue) => h.eval(async (/** @type {number} */ want) => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let n = 0; for (let j = 0; j < d.length; j += 4) { const [r, v, b] = [d[j], d[j + 1], d[j + 2]]; const top = Math.max(r, v, b); const low = Math.min(r, v, b); if (top - low < 60) continue; const u = top === r ? ((v - b) / (top - low) + 6) % 6 : top === v ? (b - r) / (top - low) + 2 : (r - v) / (top - low) + 4; const off = Math.abs(u * 60 - want); if (Math.min(off, 360 - off) < 14) n += 1; } return n / 2304; }, hue);
+            h.assert(await share(10) > 0.02, `a ball in the red of “mer”: ${await share(10)}`);
+            await h.screenshot('k51-d-3d');
+            // Another style: the same shot, in the other film's colours. Nothing is asked of the agent.
+            await fill(h, '.film-style-now', 'neon'); await until(h, (s) => s.film.style === 'neon' && s.checked && s.pictures.length === 2);
+            for (let i = 0; i < 40 && await share(334) < 0.02; i += 1) await new Promise((r) => setTimeout(r, 150));
+            h.assert(await share(334) > 0.02, `and in the pink of “neon”: ${await share(334)}`);
+
+            // What is wrong, said in words: a thing hung in the air, a word that does not exist and its line, a window without 3D.
+            await redo(shot("w.ground('ground'); const b = w.box('box', [1, 1, 2], { foot: [0, 0, 1], color: 'a' }); w.move(b, [[0, [0, 0, 1]], [2, [1, 0, 1]]]); w.camera([b]);"));
+            const hung = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'fault'); h.assert(/"box" ?: (placed at half its height|posé à la moitié de sa hauteur)/.test(hung.faults[0]), JSON.stringify(hung.faults));
+            await redo(shot("w.cube('box');"));
+            const none = await until(h, (s) => !s.busy && s.checked && /cube/.test(s.faults[0] || '')); h.assert(/w\.cube is not a function, (line|ligne) 1/.test(none.faults[0]), JSON.stringify(none.faults));
+            await redo(`const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (n, o) { return /webgl/.test(n) ? null : real.call(this, n, o); }; ${shot(FALLS).replace(/^(import.*?;) /, '$1 ')}`.replace(/^(const real.*?)(import .*?;) /, '$2 $1'));
+            const flat = await until(h, (s) => !s.busy && s.checked && /WebGL/.test(s.faults[0] || '')); h.assert(/(this window cannot draw in 3D|cette fenêtre ne sait pas dessiner en 3D) \(WebGL\)/.test(flat.faults[0]), JSON.stringify(flat.faults));
+            h.eq(flat.states[1][1], 'todo', 'the other shots are as they were');
+        },
+    },
 ];

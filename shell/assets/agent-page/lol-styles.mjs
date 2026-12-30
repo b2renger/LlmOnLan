@@ -206,12 +206,14 @@ export function style(name, o = {}) {
   const pal = S.palettes[o.palette || ''] || Object.values(S.palettes)[0]; const inks = pal.inks || S.inks;
   const c = { skins: SKINS, hairs: HAIRS, line: S.inks ? 'q1' : pal.ink, ...pal, ...o.colors }; c.letters ||= c.ink; c.pale ||= S.inks ? 'y.4' : blend(c.ground, c.c, 0.42); let now = 0; let steady = false; let count = 0; let inside = false; let dark = false;
   const colour = (/** @type {string|undefined} */ x) => { if (x === undefined) return c.a; const m = /^(skin|hair)(\d)$/.exec(x); if (m) return c[`${m[1]}s`][Number(m[2])]; return c[x] !== undefined ? c[x] : S.inks && !/^[pqy][\d.]/.test(x) ? 'q1' : x; };
+  /** A colour as '#rrggbb', whatever its name: two inks one over the other are the colour they make on the paper. For what draws elsewhere than on the canvas (lol-scene.mjs). */
+  const hex = (/** @type {string} */ x) => { const v = colour(x); if (!S.inks || /^#/.test(v)) return v; return inksOf(v, inks).reduce((/** @type {string} */ on, /** @type {any} */ [ink, tint]) => { const w = blend('#ffffff', inks[ink], tint); return `#${[1, 3, 5].map((i) => Math.round(parseInt(on.slice(i, i + 2), 16) * parseInt(w.slice(i, i + 2), 16) / 255).toString(16).padStart(2, '0')).join('')}`; }, c.ground); };
   /** Wholly outside the picture: a camera that travels leaves most of a place behind it. */
   const away = (/** @type {G} */ g, /** @type {Shape} */ s, more = 0) => { const b = bounds(s); const m = g.getTransform(); const r = (Math.abs(m.a * b.w) + Math.abs(m.c * b.h)) / 2; const d = (Math.abs(m.b * b.w) + Math.abs(m.d * b.h)) / 2; const x = m.a * (b.x + b.w / 2) + m.c * (b.y + b.h / 2) + m.e; const y = m.b * (b.x + b.w / 2) + m.d * (b.y + b.h / 2) + m.f; const e = 70 + more * scaleOf(g); return x + r < -e || y + d < -e || x - r > g.canvas.width + e || y - d > g.canvas.height + e; };
   const opts = (/** @type {any} */ x) => ({ ...x, c, inks, seed: x.seed ?? (count += 1), boil: steady ? 0 : Math.floor(now * 8) % 3 * 17 });
   const known = (/** @type {any} */ list, /** @type {string} */ n) => { if (!list[n]) throw new Error(`'${n}' ? ${Object.keys(list).join(', ')}.`); return list[n]; };
   const k = {
-    name, colors: c, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
+    name, colors: c, hex, step: S.step, blur: S.blur, enter: S.enter, ENTER, floor: 0.9,
     /** Called by film() around each picture. */
     begin(/** @type {G} */ g, /** @type {number} */ t, still = false) { now = t; count = 0; steady = still; inside = false; dark = false; k.floor = 0.9; S.ground(g, c, still ? 0 : t); },
     finish(/** @type {G} */ g, /** @type {number} */ T) { g.resetTransform(); g.globalAlpha = 1; S.finish(g, c, Math.floor(T * 12)); },

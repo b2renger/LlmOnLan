@@ -4,7 +4,7 @@
 //   env -u ELECTRON_RUN_AS_NODE shell/node_modules/electron/dist/electron.exe docs/spike/ide/pictures/film-sheet.js <out> <film dir>[=<name>][#<shot id>,<shot id>] ...
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs'); const http = require('http'); const path = require('path');
-app.disableHardwareAcceleration();
+app.disableHardwareAcceleration(); app.commandLine.appendSwitch('enable-unsafe-swiftshader');      // 3D shots drawn by the processor
 const SHELL = path.join(__dirname, '..', '..', '..', '..', 'shell'); const LIBS = path.join(SHELL, 'assets', 'agent-page');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const [out, ...films] = process.argv.slice(process.argv.findIndex((a) => /film-sheet\.js$/.test(a)) + 1);
@@ -14,7 +14,7 @@ app.whenReady().then(async () => {
     for (const arg of films) {
         const [, dir, as, only] = /^([^=#]+)(?:=([^#]+))?(?:#(.*))?$/.exec(arg); const name = as || path.basename(dir);
         const srv = http.createServer((q, r) => {
-            const rel = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html'; const f = path.join(/^lol-[a-z]+\.mjs$/.test(rel) ? LIBS : dir, rel);
+            const rel = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1) || 'index.html'; const f = /^vendor\/three\//.test(rel) ? path.join(SHELL, 'assets', 'three-r187', rel.slice(13)) : path.join(/^lol-[a-z]+\.mjs$/.test(rel) ? LIBS : dir, rel);
             if (!fs.existsSync(f)) { r.writeHead(404).end(); return; }
             r.writeHead(200, { 'content-type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }).end(q.method === 'HEAD' ? undefined : fs.readFileSync(f));
         });
