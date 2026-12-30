@@ -1,0 +1,1134 @@
+{
+ "captured": "2026-12-30, from ComfyQ dc2b32d's own code and card files, read only: what two machines would list with these cards open",
+ "list": {
+  "machines": [
+   {
+    "machine": "d8e9b95c",
+    "name": "AN-RTX4090",
+    "address": "http://10.10.17.201:3000",
+    "status": "serving"
+   },
+   {
+    "machine": "101270db",
+    "name": "AN-A6000",
+    "address": "http://10.10.17.79:3000",
+    "status": "serving"
+   }
+  ],
+  "cards": [
+   {
+    "card": "3d_triposplat_image_to_gaussian_splat@d8e9b95c",
+    "machine": "AN-RTX4090",
+    "title": "Turn a picture into 3D, fast",
+    "model": "TripoSplat — image to 3D",
+    "kind": "3D",
+    "does": "Give it one picture of an object and get a soft 3D 'splat' in seconds, plus a rough mesh. Great for fluffy, leafy or stylised things; less good for people.",
+    "give": "a picture (Source image)",
+    "typical": "about 2 min",
+    "queue": "free"
+   },
+   {
+    "card": "video_ltx2_5_i2v@d8e9b95c",
+    "machine": "AN-RTX4090",
+    "title": "Bring a picture to life",
+    "model": "LTX 2.5 — image to video + audio",
+    "kind": "video",
+    "does": "Give it one picture and say what happens next; it turns the picture into a short video with movement, sound effects and even speech, keeping the picture's look. Pick it when you want a large, faithful result.",
+    "give": "a picture (Start image (first frame)), then a prompt",
+    "typical": "about 45 s",
+    "queue": "free"
+   },
+   {
+    "card": "video_ltx2_5_flf2v@d8e9b95c",
+    "machine": "AN-RTX4090",
+    "title": "Make a video between two pictures",
+    "model": "LTX 2.5 — first & last frame to video + audio",
+    "kind": "video",
+    "does": "Give a first and a last picture and describe what happens in between; it makes the video that travels from one to the other, with sound. Pick it when a shot must end exactly on a picture you chose.",
+    "give": "a picture (First frame), then a picture (Last frame), then a prompt",
+    "typical": "about 40 s",
+    "queue": "free"
+   },
+   {
+    "card": "video_ltx2_5_systms_talking_portrait@d8e9b95c",
+    "machine": "AN-RTX4090",
+    "title": "Make a portrait speak a recording",
+    "model": "LTX 2.5 IC-LoRA + SYSTMS-Pose Voice Lipsync — portrait + voice to talking video",
+    "kind": "video",
+    "does": "Upload a portrait and a voice recording: the face speaks it, mouth shapes following the sounds, with blinks, glances and breathing around them, and the recording as the soundtrack. Use your own characters and voices, or people who agreed.",
+    "give": "a picture (Portrait (one face, seen from the front)), then a sound (Voice recording (one voice, as clean as you can)), then a prompt",
+    "typical": "about 77 s",
+    "queue": "free"
+   },
+   {
+    "card": "image_edit_flux3_klein_image_edit@101270db",
+    "machine": "AN-A6000",
+    "title": "Edit a picture, slower but finer",
+    "model": "FLUX.3 Klein — edit a picture",
+    "kind": "picture edit",
+    "does": "Describe a change and, if you like, draw a box around the exact thing to change; the rest of the picture stays the same. The most precise edit in the library, and slower than its twin \"Edit a picture in seconds\" (FLUX.3 Klein distilled), which does the same job much faster.",
+    "give": "a picture (Picture to edit), then a prompt",
+    "typical": "about 72 s",
+    "queue": "free"
+   },
+   {
+    "card": "image_flux3_klein_t2i@101270db",
+    "machine": "AN-A6000",
+    "title": "Make a picture, slower but finer",
+    "model": "FLUX.3 Klein — text to image",
+    "kind": "picture from text",
+    "does": "Write a detailed description — and, if you like, draw boxes where things go — and get a photo-quality picture. Its twin, \"Make a picture in seconds\" (FLUX.3 Klein distilled), does the same much faster; pick this slower one for a little more detail and variety.",
+    "give": "a prompt",
+    "typical": "about 39 s",
+    "queue": "free"
+   },
+   {
+    "card": "video_ltx2_5_t2v@101270db",
+    "machine": "AN-A6000",
+    "title": "Film a multi-shot scene from text",
+    "model": "LTX 2.5 — text to video + audio",
+    "kind": "video",
+    "does": "Write a short scene — what happens, where the camera is, the sounds and any spoken lines — and get a video of up to 10 seconds with matching sound, even with cuts between shots. Pick it for a bigger, more cinematic picture than the fast video cards.",
+    "give": "a prompt",
+    "typical": "about 45 s",
+    "queue": "free"
+   },
+   {
+    "card": "audio_stable_audio_3_medium@101270db",
+    "machine": "AN-A6000",
+    "title": "Make music or sound effects",
+    "model": "Stable Audio 3 Medium — text to audio",
+    "kind": "sound",
+    "does": "Describe the music, loop or sound effect you want and get it in seconds, up to five minutes long. Instrumental only: it does not sing.",
+    "give": "a prompt",
+    "typical": "about 60 s",
+    "queue": "free"
+   },
+   {
+    "card": "audio_ace_music_v1_flash@101270db",
+    "machine": "AN-A6000",
+    "title": "Make a whole song, sung, from a description and lyrics",
+    "model": "ACE Music V1 Flash · song from a description and lyrics",
+    "kind": "sound",
+    "does": "Describe the music (style, tempo, voice, instruments) and paste lyrics with [Verse] and [Chorus] tags: ACE Music V1 Flash writes a score, then performs it as a finished stereo song. Leave the lyrics empty for an instrumental.",
+    "give": "a prompt, then text (Lyrics ([Verse] / [Chorus] tags on their own lines; leave empty for an instrumental))",
+    "queue": "free"
+   },
+   {
+    "card": "audio_yue2_music_cover@101270db",
+    "machine": "AN-A6000",
+    "title": "Cover a song in another style",
+    "model": "YuE2 music cover - re-sing a song in a new style",
+    "kind": "sound",
+    "does": "Give it a song plus new words or a new style, and it sings the same tune again as a completely different performance.",
+    "give": "a sound (Reference song (the tune to cover)), then a prompt, then text (Lyrics (tag sections [Verse] / [Chorus] / [Bridge]))",
+    "typical": "about 2 min",
+    "queue": "free"
+   },
+   {
+    "card": "utility_rmbg3_remove_background@101270db",
+    "machine": "AN-A6000",
+    "title": "Remove the background, glass and hair included",
+    "model": "RMBG 3.0 — background removal with a soft matte (glass, hair, liquids)",
+    "kind": "tool (masks, depth, poses…)",
+    "does": "Give it a picture and get the subject cut out on transparency, with see-through parts (glass, water, veils, hair) kept see-through, plus the background with the subject removed. About 30 seconds.",
+    "give": "a picture (Picture), then a prompt (optional)",
+    "typical": "about 30 s",
+    "queue": "free"
+   }
+  ],
+  "next": "Pick a card with the person, then call comfyq_card_guide with its \"card\"."
+ },
+ "guides": {
+  "3d_triposplat_image_to_gaussian_splat@d8e9b95c": {
+   "card": "3d_triposplat_image_to_gaussian_splat@d8e9b95c",
+   "title": "Turn a picture into 3D, fast",
+   "model": "TripoSplat — image to 3D",
+   "kind": "3D",
+   "summary": "Give it one picture of an object and get a soft 3D 'splat' in seconds, plus a rough mesh. Great for fluffy, leafy or stylised things; less good for people.",
+   "typical": "about 2 min",
+   "promptGuides": [],
+   "askFor": [
+    "1. Source image: a picture, fitting inside 1920×1080 (either way round) pixels"
+   ],
+   "inputs": [
+    {
+     "key": "loadimage_image_99",
+     "label": "Source image",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "1920×1080 (either way round)"
+    },
+    {
+     "key": "switch_mask_source_88_35",
+     "label": "Auto-remove background",
+     "type": "on/off",
+     "default": true
+    },
+    {
+     "key": "ksampler_steps_88_6",
+     "label": "Steps",
+     "type": "number",
+     "default": 20,
+     "min": 1,
+     "max": 60,
+     "step": 1
+    },
+    {
+     "key": "ksampler_seed_88_6",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 4294967295,
+     "step": 1
+    },
+    {
+     "key": "vaedecodetriposplat_num_gaussians_88_55",
+     "label": "Number of gaussians",
+     "type": "number",
+     "default": 1048576,
+     "min": 32768,
+     "max": 1048576,
+     "step": 32768
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Upload a single image of an object and get back a 3D Gaussian splat plus an extracted polygon mesh. Use a clean, well-lit photo with the subject centered. Leave 'Auto-remove background' on for photos with a busy background; turn it off only for a PNG whose background is already transparent (a plain white or grey backdrop is kept as part of the 3D object). 'Number of gaussians' runs from 32,768 to 1,048,576; above 262,144 the splat gets denser but gains no new detail. Outputs: a Gaussian splat (.spz) you can spin in the splat viewer, a .ply splat export, and a .glb mesh."
+  },
+  "video_ltx2_5_i2v@d8e9b95c": {
+   "card": "video_ltx2_5_i2v@d8e9b95c",
+   "title": "Bring a picture to life",
+   "model": "LTX 2.5 — image to video + audio",
+   "kind": "video",
+   "summary": "Give it one picture and say what happens next; it turns the picture into a short video with movement, sound effects and even speech, keeping the picture's look. Pick it when you want a large, faithful result.",
+   "typical": "about 45 s",
+   "promptGuides": [
+    {
+     "label": "LTX prompting guide — Lightricks",
+     "url": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide",
+     "tip": "One flowing paragraph in the present tense (4–8 sentences) about what happens: the action in order, the camera movement and the sound, with spoken lines in \"quotes\". Don't re-describe what is already visible in the image."
+    },
+    {
+     "label": "LTX-2.5 prompt guide — Lightricks blog",
+     "url": "https://ltx.io/blog/ltx-2-5-prompt-guide"
+    }
+   ],
+   "askFor": [
+    "1. Start image (first frame): a picture, fitting inside 1920×1080 (either way round) pixels",
+    "2. Prompt (motion / camera / sound): what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "loadimage_image_395",
+     "label": "Start image (first frame)",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "1920×1080 (either way round)"
+    },
+    {
+     "key": "primitivestringmultiline_value_398_376",
+     "label": "Prompt (motion / camera / sound)",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "primitiveboolean_value_398_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "primitiveint_value_410",
+     "label": "Width (px, multiple of 64 — your image is center-cropped to this shape)",
+     "type": "number",
+     "default": 1280,
+     "min": 512,
+     "max": 1920,
+     "step": 64
+    },
+    {
+     "key": "primitiveint_value_411",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "default": 704,
+     "min": 512,
+     "max": 1920,
+     "step": 64
+    },
+    {
+     "key": "primitiveint_value_398_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "default": 5,
+     "min": 1,
+     "max": 10,
+     "step": 1
+    },
+    {
+     "key": "primitiveint_value_398_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "default": 24,
+     "min": 8,
+     "max": 30,
+     "step": 1
+    },
+    {
+     "key": "randomnoise_noise_seed_398_339",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 4294967295,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Upload a starting image and describe what happens next — LTX 2.5 animates it into a short video with a matching audio track. In the prompt, describe the action as it unfolds over time, the camera move, and the sounds or dialogue you want to hear (e.g. \"She slowly turns her head toward the window as the camera pushes in; rain taps on the glass\").\n\nSet the width and height of the video in pixels (multiples of 64) — 1280×704 is a good 16:9 default, 704×1280 a vertical one. Your image is center-cropped to that shape, so match its orientation. Resolution, duration and frame rate drive the generation time far more than anything else, so keep clips short.\n\n\"Enhance prompt with AI\" (off by default) lets a small built-in language model look at your image and expand a short prompt into a detailed cinematic one — handy for one-line prompts, but it adds a minute or two."
+  },
+  "video_ltx2_5_flf2v@d8e9b95c": {
+   "card": "video_ltx2_5_flf2v@d8e9b95c",
+   "title": "Make a video between two pictures",
+   "model": "LTX 2.5 — first & last frame to video + audio",
+   "kind": "video",
+   "summary": "Give a first and a last picture and describe what happens in between; it makes the video that travels from one to the other, with sound. Pick it when a shot must end exactly on a picture you chose.",
+   "typical": "about 40 s",
+   "promptGuides": [
+    {
+     "label": "LTX prompting guide — Lightricks",
+     "url": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide",
+     "tip": "One flowing paragraph in the present tense (4–8 sentences) about what happens: the action in order, the camera movement and the sound, with spoken lines in \"quotes\". Don't re-describe what is already visible in the image."
+    },
+    {
+     "label": "LTX-2.5 prompt guide — Lightricks blog",
+     "url": "https://ltx.io/blog/ltx-2-5-prompt-guide"
+    }
+   ],
+   "askFor": [
+    "1. First frame: a picture, fitting inside 1920×1080 (either way round) pixels",
+    "2. Last frame: a picture, fitting inside 1920×1080 (either way round) pixels",
+    "3. Prompt (motion + sound): what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "loadimage_image_31",
+     "label": "First frame",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "1920×1080 (either way round)"
+    },
+    {
+     "key": "loadimage_image_39",
+     "label": "Last frame",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "1920×1080 (either way round)"
+    },
+    {
+     "key": "primitivestringmultiline_value_251_252",
+     "label": "Prompt (motion + sound)",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "primitiveboolean_value_251_250",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "primitiveint_value_251_215",
+     "label": "Width (px, multiple of 64)",
+     "type": "number",
+     "default": 1280,
+     "min": 256,
+     "max": 1920,
+     "step": 64
+    },
+    {
+     "key": "primitiveint_value_251_216",
+     "label": "Height (px, multiple of 64)",
+     "type": "number",
+     "default": 704,
+     "min": 256,
+     "max": 1920,
+     "step": 64
+    },
+    {
+     "key": "primitiveint_value_251_198",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "default": 5,
+     "min": 1,
+     "max": 10,
+     "step": 1
+    },
+    {
+     "key": "primitiveint_value_251_205",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "default": 24,
+     "min": 8,
+     "max": 30,
+     "step": 1
+    },
+    {
+     "key": "randomnoise_noise_seed_251_196",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 4294967295,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Give a START image and an END image and LTX 2.5 generates a short video that travels from the first frame to the last, with a matching audio track. In the prompt, describe what happens in between — the motion, the camera move, and the sounds (e.g. \"The hand slowly opens and a glowing crystal appears above the palm; a low hum rises\").\n\nBoth images are resized and center-cropped to the width × height you choose (1280×704 by default; sizes move in steps of 64 pixels), so use two pictures with the same framing and aspect ratio. Resolution, duration and frame rate drive the generation time far more than anything else.\n\n\"Enhance prompt with AI\" (off by default) lets a small built-in language model look at the first frame and expand a short prompt into a detailed cinematic one — useful for one-line prompts, but it adds a minute or two."
+  },
+  "video_ltx2_5_systms_talking_portrait@d8e9b95c": {
+   "card": "video_ltx2_5_systms_talking_portrait@d8e9b95c",
+   "title": "Make a portrait speak a recording",
+   "model": "LTX 2.5 IC-LoRA + SYSTMS-Pose Voice Lipsync — portrait + voice to talking video",
+   "kind": "video",
+   "summary": "Upload a portrait and a voice recording: the face speaks it, mouth shapes following the sounds, with blinks, glances and breathing around them, and the recording as the soundtrack. Use your own characters and voices, or people who agreed.",
+   "typical": "about 77 s",
+   "promptGuides": [
+    {
+     "label": "LTX union control (depth / canny / pose) — Lightricks",
+     "url": "https://docs.ltx.io/open-source-model/feature-guides/structural-control/union-control",
+     "tip": "Describe the person, the place and the light; the voice drives the mouth."
+    },
+    {
+     "label": "LTX prompting guide",
+     "url": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide"
+    }
+   ],
+   "askFor": [
+    "1. Portrait (one face, seen from the front): a picture, fitting inside 1920×1080 (either way round) pixels",
+    "2. Voice recording (one voice, as clean as you can): a sound",
+    "3. Prompt (the person, the place, the light): what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "loadimage_image_2004",
+     "label": "Portrait (one face, seen from the front)",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "1920×1080 (either way round)"
+    },
+    {
+     "key": "loadaudio_audio_9970",
+     "label": "Voice recording (one voice, as clean as you can)",
+     "type": "sound",
+     "file": true,
+     "required": true
+    },
+    {
+     "key": "trimaudioduration_start_index_9971",
+     "label": "Start the recording at (seconds)",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "max": 600,
+     "step": 0.5
+    },
+    {
+     "key": "systmsposevoicelipsync_articulation_style_9972",
+     "label": "Style of the mouth",
+     "type": "choice",
+     "default": "natural",
+     "choices": [
+      "natural (Natural)",
+      "animated (Animated)",
+      "cartoon (Cartoon)"
+     ]
+    },
+    {
+     "key": "systmsposevoicelipsync_mouth_exaggeration_9972",
+     "label": "How much the mouth moves",
+     "type": "number",
+     "default": 0.95,
+     "min": 0.2,
+     "max": 2.5,
+     "step": 0.05
+    },
+    {
+     "key": "systmsposevoicelipsync_engine_9972",
+     "label": "Mouth shapes from",
+     "type": "choice",
+     "default": "wav2vec2_ipa_onnx",
+     "choices": [
+      "wav2vec2_ipa_onnx (The speech sounds it recognises (Wav2Vec2, best for speech))",
+      "acoustic_formant (The sound alone (formants: louder, wider, also for singing or noises))"
+     ]
+    },
+    {
+     "key": "systmsposeambientface_preset_9960",
+     "label": "Mood (how the face lives: blinks, glances, breathing, small head moves)",
+     "type": "choice",
+     "default": "natural_calm",
+     "choices": [
+      "natural_calm (Calm and natural)",
+      "attentive_listening (Listening attentively)",
+      "happy (Happy)",
+      "nervous (Nervous)",
+      "fear (Afraid)",
+      "twitchy (Twitchy)",
+      "angry_tense (Angry, tense)",
+      "sad_melancholic (Sad, melancholic)",
+      "suspicious (Suspicious)",
+      "sleepy_bored (Sleepy, bored)",
+      "confident_smirk (Confident, smirking)"
+     ]
+    },
+    {
+     "key": "systmsposeambientface_intensity_9960",
+     "label": "How lively the face is",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 2,
+     "step": 0.05
+    },
+    {
+     "key": "primitiveboolean_value_9966",
+     "label": "Move the camera",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "systmsposecameramotion_preset_9961",
+     "label": "Camera movement",
+     "type": "choice",
+     "default": "floating_gimbal",
+     "choices": [
+      "floating_gimbal (Floating (gimbal))",
+      "handheld (Handheld)",
+      "handheld_intense (Handheld, restless)",
+      "cinematic_push_in (Slow push in)",
+      "cinematic_pull_out (Slow pull out)",
+      "dutch_sway (Tilting sway)",
+      "vertigo_dolly (Vertigo (dolly zoom))"
+     ],
+     "onlyWhen": "primitiveboolean_value_9966 is not false"
+    },
+    {
+     "key": "systmsposecameramotion_intensity_9961",
+     "label": "How much the camera moves",
+     "type": "number",
+     "default": 1,
+     "min": 0.1,
+     "max": 2,
+     "step": 0.05,
+     "onlyWhen": "primitiveboolean_value_9966 is not false"
+    },
+    {
+     "key": "primitivestringmultiline_value_5508",
+     "label": "Prompt (the person, the place, the light)",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "comfyswitchnode_switch_5556",
+     "label": "Enhance prompt with AI",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "ltxaddvideoicloraguide_strength_5012",
+     "label": "Control strength (how closely the face follows the guide)",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 1,
+     "step": 0.05
+    },
+    {
+     "key": "primitivefloat_value_9920",
+     "label": "Length (seconds)",
+     "type": "number",
+     "default": 6,
+     "min": 1,
+     "max": 10,
+     "step": 0.5
+    },
+    {
+     "key": "primitiveint_value_9910",
+     "label": "Working resolution (short side, multiple of 64 — the final video is 2× this)",
+     "type": "number",
+     "default": 512,
+     "min": 256,
+     "max": 640,
+     "step": 64
+    },
+    {
+     "key": "randomnoise_noise_seed_4832",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 4294967295,
+     "step": 1
+    },
+    {
+     "key": "systmsposeambientface_seed_9960",
+     "label": "Seed of the blinks and glances",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 2147483647
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "The face in your portrait is found and mapped as 308 points (Sapiens2). SYSTMS-Pose's Voice Lipsync listens to the recording and shapes the mouth for each sound (13 mouth shapes: closed for m, b and p, lower lip under the teeth for f and v, rounded for o and u…); Ambient Face Life adds blinks, glances, small brow movements and breathing without touching the speaking mouth; with \"Move the camera\", a virtual camera (Camera Motion) floats, sways or pushes in. The moving points are drawn as a face guide. LTX 2.5 with the union-control IC-LoRA makes a video that starts on your portrait, follows the guide and is generated against the recording itself, which it does not change; the finished video carries your recording, cut to the length.\n\nThe recording is cut to \"Length (seconds)\", from \"Start the recording at\" on: a recording shorter than that gives a shorter soundtrack than the picture. A clean voice alone works best; music or several voices confuse the mouth shapes. \"Mouth shapes from\" chooses how the sounds are found: a speech recogniser (Wav2Vec2, multilingual, on the CPU, by default) hears the speech sounds themselves and gives the more natural mouth, which rests closed when the voice stops; the formant engine works from how the voice sounds (its resonances, noise and loudness) and opens wider, for singing or other sounds. Either way a syllable can now and then pass with the mouth closed. \"Style of the mouth\" (natural, animated, cartoon) and \"How much the mouth moves\" change how far it opens. The mood and the camera add their own words to your prompt, so describe the person, the place and the light.\n\nOne face seen from the front works best. The video is rendered in two passes (8 steps at the working resolution, then a 2× pass) at 24 fps; length and resolution drive the time.\n\n★ The face-mapping model is Meta's Sapiens2, whose licence forbids surveillance, biometric identification and making a real person appear to do something they did not do. Make your own drawings, paintings and generated characters speak, with voices you made or were allowed to use, or people who gave their consent."
+  },
+  "image_edit_flux3_klein_image_edit@101270db": {
+   "card": "image_edit_flux3_klein_image_edit@101270db",
+   "title": "Edit a picture, slower but finer",
+   "model": "FLUX.3 Klein — edit a picture",
+   "kind": "picture edit",
+   "summary": "Describe a change and, if you like, draw a box around the exact thing to change; the rest of the picture stays the same. The most precise edit in the library, and slower than its twin \"Edit a picture in seconds\" (FLUX.3 Klein distilled), which does the same job much faster.",
+   "typical": "about 72 s",
+   "promptGuides": [
+    {
+     "label": "FLUX.3 prompting basics (Black Forest Labs)",
+     "url": "https://docs.bfl.ai/guides/prompting_unified_basics",
+     "tip": "Write the caption in full (or let the AI improver write it, about 2 to 3 minutes): medium first, then the scene, the light, the camera and where each subject sits."
+    },
+    {
+     "label": "FLUX.3 layout prompts — placing things with boxes",
+     "url": "https://docs.bfl.ai/guides/prompting_layout"
+    }
+   ],
+   "askFor": [
+    "1. Picture to edit: a picture, fitting inside 1920×1080 (either way round) pixels",
+    "2. What to change: what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "image",
+     "label": "Picture to edit",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "1920×1080 (either way round)"
+    },
+    {
+     "key": "prompt",
+     "label": "What to change",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "text",
+     "format": "flux3-layout"
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the instruction with AI first (a Qwen 3.5 model looks at the picture and writes a full caption of the result) — slow: adds about 2–3 minutes",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "megapixels",
+     "label": "Working size (megapixels) — the result takes the picture's shape at this size",
+     "type": "number",
+     "default": 1,
+     "min": 0.25,
+     "max": 4,
+     "step": 0.25
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "default": 50,
+     "min": 10,
+     "max": 80,
+     "step": 1
+    },
+    {
+     "key": "cfg",
+     "label": "Guidance (CFG)",
+     "type": "number",
+     "default": 3.5,
+     "min": 1,
+     "max": 8,
+     "step": 0.5
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given"
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Edit a picture by describing the change, with Black Forest Labs' FLUX.3 Image Klein base model (50 steps at guidance 3.5). Refer to your picture as <ref_image_0>, and say what must stay the same as well as what changes — or, as Black Forest Labs recommend, describe the finished picture in full with the edit folded in. The AI improver (\"Improve the instruction with AI\") looks at your picture and writes the full instruction for you, but adds about 2 to 3 minutes; otherwise write the instruction in full. The result keeps the shape of your picture. To change one exact thing, draw a box around it over your picture and cite it as <obj_1> in the instruction; say in words what must stay."
+  },
+  "image_flux3_klein_t2i@101270db": {
+   "card": "image_flux3_klein_t2i@101270db",
+   "title": "Make a picture, slower but finer",
+   "model": "FLUX.3 Klein — text to image",
+   "kind": "picture from text",
+   "summary": "Write a detailed description — and, if you like, draw boxes where things go — and get a photo-quality picture. Its twin, \"Make a picture in seconds\" (FLUX.3 Klein distilled), does the same much faster; pick this slower one for a little more detail and variety.",
+   "typical": "about 39 s",
+   "promptGuides": [
+    {
+     "label": "FLUX.3 prompting basics (Black Forest Labs)",
+     "url": "https://docs.bfl.ai/guides/prompting_unified_basics",
+     "tip": "Write the caption in full (or let the AI improver write it, about 3 minutes): medium first, then the scene, the light, the camera and where each subject sits."
+    },
+    {
+     "label": "FLUX.3 layout prompts — placing things with boxes",
+     "url": "https://docs.bfl.ai/guides/prompting_layout"
+    }
+   ],
+   "askFor": [
+    "1. Prompt: what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "prompt",
+     "label": "Prompt",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "layout",
+     "label": "Layout — optional boxes (use Compose layout; cite box N in the prompt as <obj_N>)",
+     "type": "text",
+     "format": "flux3-layout"
+    },
+    {
+     "key": "improve_prompt",
+     "label": "Improve the prompt with AI first (a Qwen 3.5 model expands it into a full caption) — slow: adds about 3 minutes",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "aspect_ratio",
+     "label": "Aspect ratio",
+     "type": "choice",
+     "default": "1:1 (Square)",
+     "choices": [
+      "1:1 (Square)",
+      "2:3 (Portrait Photo)",
+      "3:2 (Photo)",
+      "3:4 (Portrait Standard)",
+      "4:3 (Standard)",
+      "9:16 (Portrait Widescreen)",
+      "16:9 (Widescreen)",
+      "21:9 (Ultrawide)"
+     ]
+    },
+    {
+     "key": "megapixels",
+     "label": "Size (megapixels — 1 is about 1024×1024)",
+     "type": "number",
+     "default": 1,
+     "min": 0.25,
+     "max": 4,
+     "step": 0.25
+    },
+    {
+     "key": "steps",
+     "label": "Steps",
+     "type": "number",
+     "default": 50,
+     "min": 10,
+     "max": 80,
+     "step": 1
+    },
+    {
+     "key": "cfg",
+     "label": "Guidance (CFG)",
+     "type": "number",
+     "default": 3.5,
+     "min": 1,
+     "max": 8,
+     "step": 0.5
+    },
+    {
+     "key": "seed",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given"
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Generate an image from a text prompt with Black Forest Labs' FLUX.3 Image Klein base model (50 steps at guidance 3.5 — slower than the distilled card, \"Make a picture in seconds\" (FLUX.3 Klein distilled), for a little more detail and variety; Black Forest Labs position the base build for fine-tuning and recommend the distilled one for everyday generation). Write full sentences: subject, action, setting, light, style; put any text to render in \"quotes\". FLUX.3 is trained on long, detailed captions. Its AI improver (a Qwen 3.5 model that writes that caption for you) is off by default and adds about 3 minutes; or write the caption yourself: the medium first, then the scene, the light, the camera, and where each subject sits. To place things, draw boxes in the layout and cite them as <obj_1>, <obj_2>… in the prompt."
+  },
+  "video_ltx2_5_t2v@101270db": {
+   "card": "video_ltx2_5_t2v@101270db",
+   "title": "Film a multi-shot scene from text",
+   "model": "LTX 2.5 — text to video + audio",
+   "kind": "video",
+   "summary": "Write a short scene — what happens, where the camera is, the sounds and any spoken lines — and get a video of up to 10 seconds with matching sound, even with cuts between shots. Pick it for a bigger, more cinematic picture than the fast video cards.",
+   "typical": "about 45 s",
+   "promptGuides": [
+    {
+     "label": "LTX prompting guide — Lightricks",
+     "url": "https://docs.ltx.io/open-source-model/usage-guides/prompting-guide",
+     "tip": "One flowing paragraph in the present tense (4–8 sentences): the shot, the scene and its lighting, the action in order, the characters, the camera movement and the sound. Put spoken lines in \"quotes\"."
+    },
+    {
+     "label": "LTX-2.5 prompt guide — Lightricks blog",
+     "url": "https://ltx.io/blog/ltx-2-5-prompt-guide"
+    }
+   ],
+   "askFor": [
+    "1. Prompt (scene / action / camera / sound): what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "primitivestringmultiline_value_405_376",
+     "label": "Prompt (scene / action / camera / sound)",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "primitiveboolean_value_405_383",
+     "label": "Enhance prompt with AI (slower)",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "resolutionselector_aspect_ratio_409",
+     "label": "Aspect ratio",
+     "type": "choice",
+     "default": "16:9 (Widescreen)",
+     "choices": [
+      "1:1 (Square)",
+      "2:3 (Portrait Photo)",
+      "3:2 (Photo)",
+      "3:4 (Portrait Standard)",
+      "4:3 (Standard)",
+      "9:16 (Portrait Widescreen)",
+      "16:9 (Widescreen)",
+      "21:9 (Ultrawide)"
+     ]
+    },
+    {
+     "key": "resolutionselector_megapixels_409",
+     "label": "Resolution (megapixels — 0.9 ≈ 1280×704 at 16:9)",
+     "type": "number",
+     "default": 0.9,
+     "min": 0.2,
+     "max": 2,
+     "step": 0.1
+    },
+    {
+     "key": "primitiveint_value_405_362",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "default": 5,
+     "min": 1,
+     "max": 10,
+     "step": 1
+    },
+    {
+     "key": "primitiveint_value_405_361",
+     "label": "Frame rate (fps)",
+     "type": "number",
+     "default": 24,
+     "min": 8,
+     "max": 30,
+     "step": 1
+    },
+    {
+     "key": "randomnoise_noise_seed_405_339",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 4294967295,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Type a prompt and LTX 2.5 generates a short video from scratch, with a matching audio track — no input image needed. Describe the scene, the action as it unfolds over time, the camera move, and any sounds or dialogue.\n\nChoose an aspect ratio and a resolution in megapixels (0.9 gives 1280×704 in 16:9: the graph renders at half size and doubles it, so each side is rounded down to a multiple of 64). Resolution, duration and frame rate drive the generation time far more than anything else, so keep clips short.\n\n\"Enhance prompt with AI\" (off by default) lets a small built-in language model expand a short prompt into a detailed cinematic one — handy for one-line ideas, but it adds a minute or two."
+  },
+  "audio_stable_audio_3_medium@101270db": {
+   "card": "audio_stable_audio_3_medium@101270db",
+   "title": "Make music or sound effects",
+   "model": "Stable Audio 3 Medium — text to audio",
+   "kind": "sound",
+   "summary": "Describe the music, loop or sound effect you want and get it in seconds, up to five minutes long. Instrumental only: it does not sing.",
+   "typical": "about 60 s",
+   "promptGuides": [
+    {
+     "label": "Stable Audio 3 prompt guide (Stability AI)",
+     "url": "https://stability.ai/guides/stable-audio-3-prompt-guide",
+     "tip": "Genre first, then instruments, mood, production and tempo (BPM) — or describe one sound effect plainly. It does not sing."
+    }
+   ],
+   "askFor": [
+    "1. Description: what to make, in words"
+   ],
+   "inputs": [
+    {
+     "key": "description_52_31",
+     "label": "Description",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "category_52_43",
+     "label": "Category",
+     "type": "choice",
+     "default": "Music",
+     "choices": [
+      "Music",
+      "Instrument",
+      "SFX",
+      "One-shot"
+     ],
+     "onlyWhen": "enhance_prompt_52_35 is not false"
+    },
+    {
+     "key": "enhance_prompt_52_35",
+     "label": "Enhance prompt with AI (a small Qwen 3.5 model rewrites your description first; adds about 15 seconds)",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "duration_seconds_52_36",
+     "label": "Duration (seconds)",
+     "type": "number",
+     "default": 150,
+     "min": 1,
+     "max": 300,
+     "step": 1
+    },
+    {
+     "key": "steps_52_3",
+     "label": "Steps",
+     "type": "number",
+     "default": 8,
+     "min": 1,
+     "max": 50,
+     "step": 1
+    },
+    {
+     "key": "seed_52_3",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 4294967295,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Generate music, instrument loops, sound effects, or one-shots from a short text description. Type what you want (e.g. \"lofi hip-hop chill beat with mellow Rhodes and vinyl crackle\"), set a duration, and play the result.\n\n'Enhance prompt with AI' is off by default; switched on, a small Qwen 3.5 model rewrites your description first (about 15 seconds). Or write the full description yourself, the way Stability's guide recommends: genre first, then instruments, mood, production and tempo (BPM) — or a plain description of one sound effect. The Category menu only steers that AI rewrite, so it has no effect while the enhancer is off. It does not sing."
+  },
+  "audio_ace_music_v1_flash@101270db": {
+   "card": "audio_ace_music_v1_flash@101270db",
+   "title": "Make a whole song, sung, from a description and lyrics",
+   "model": "ACE Music V1 Flash · song from a description and lyrics",
+   "kind": "sound",
+   "summary": "Describe the music (style, tempo, voice, instruments) and paste lyrics with [Verse] and [Chorus] tags: ACE Music V1 Flash writes a score, then performs it as a finished stereo song. Leave the lyrics empty for an instrumental.",
+   "promptGuides": [
+    {
+     "label": "ACE Music V1 Flash model card",
+     "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+     "tip": "Describe the sound, not the words: genre, BPM, key, voice, instruments, structure. Tag lyric sections on their own lines; empty lyrics = instrumental."
+    }
+   ],
+   "askFor": [
+    "1. Describe the music: genre, tempo, key, voice, instruments, how it builds: what to make, in words",
+    "2. Lyrics ([Verse] / [Chorus] tags on their own lines; leave empty for an instrumental): text, passed in “settings” as primitivestringmultiline_value_3. Without it the card runs its own sample (the “default” below); \"\" leaves it empty."
+   ],
+   "inputs": [
+    {
+     "key": "primitivestringmultiline_value_2",
+     "label": "Describe the music: genre, tempo, key, voice, instruments, how it builds",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "primitivestringmultiline_value_3",
+     "label": "Lyrics ([Verse] / [Chorus] tags on their own lines; leave empty for an instrumental)",
+     "type": "text",
+     "default": "[Intro]\n(music box)\n\n[Verse 1]\n夜のディスプレイ　カーソルが踊る\n四角いノードを　指でつないで\nプロンプトひとつ　書きかけては\n消して　また書く　魔法の呪文\n\n[Pre-Chorus]\nキューが回り出す　ドキドキの音\nシードを変えたら　何が生まれる？\n\n[Chorus]\nつながって　ひらけ！　ノードの海\n線と線が　光になる\nレンダリングの向こう側\nわたしだけの　世界が生まれてく\n\n[Verse 2]\nサンプラー回して　ステップ数えて\nCFG ちょっと　上げてみよう\nVAE くぐらせ　ぴかぴかの色\n失敗もぜんぶ　素材になるよ\n\n[Pre-Chorus]\nキューが回り出す　ドキドキの音\nシードを変えたら　何が生まれる？\n\n[Bridge]\n真っ白なキャンバス　ノイズの向こう\nまだ見ぬ絵が　手を振ってる\n\n[Final Chorus]\nつながって　ひらけ！　ノードの海\nぜんぶの線が　歌になる\n保存した PNG の中\n明日のわたしが　笑ってる\n\n[Outro]\nららら…"
+    },
+    {
+     "key": "primitivefloat_value_4",
+     "label": "Maximum length (seconds)",
+     "type": "number",
+     "default": 60,
+     "min": 10,
+     "max": 600,
+     "step": 1
+    },
+    {
+     "key": "seednode_seed_5",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 2147483647,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Two steps run inside the card. First a language model reads your description and lyrics and writes a plan (tempo, key, metre, language) and a score in ABC notation, two voices with chords. Then the music model performs that score as audio: one stereo MP3 at 48 kHz.\n\nDESCRIPTION is the sound, not the words: genre, tempo in BPM, key, the voice you want, the instruments, how the song builds. It must not be empty. If the lyrics are not in English, name their language in the description.\n\nLYRICS are sung as written; put the section tags ([Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge], [Outro]) on their own lines. Empty lyrics give an instrumental. Description and lyrics together: at most 4096 characters.\n\nLENGTH: \"Maximum length\" is a ceiling (up to 600 s); the song ends where its score ends, which can be shorter.\n\nSEED changes the tune and the performance together.\n\nLicence: ACE Music v1 Flash Community License. Credit \"ACE Music\" (acemusic.ai) wherever you share what you make. Do not imitate the voice of a real, identifiable singer, or present a result as a real person's performance, and do not use the results to train other AI models.\n\nExperimental."
+  },
+  "audio_yue2_music_cover@101270db": {
+   "card": "audio_yue2_music_cover@101270db",
+   "title": "Cover a song in another style",
+   "model": "YuE2 music cover - re-sing a song in a new style",
+   "kind": "sound",
+   "summary": "Give it a song plus new words or a new style, and it sings the same tune again as a completely different performance.",
+   "typical": "about 2 min",
+   "promptGuides": [
+    {
+     "label": "YuE - writing covers (style & lyrics)",
+     "url": "https://github.com/multimodal-art-projection/YuE/blob/main/docs/covers.md",
+     "tip": "Style is a production brief: language, genre, voice, tempo, instruments. Tag lyric sections [Verse] / [Chorus] / [Bridge]."
+    },
+    {
+     "label": "YuE2 - generation and covers reference",
+     "url": "https://github.com/multimodal-art-projection/YuE/blob/main/skills/yue2-music/references/generation-and-covers.md"
+    }
+   ],
+   "askFor": [
+    "1. Reference song (the tune to cover): a sound",
+    "2. Style - language, genre, voice, tempo, instruments: what to make, in words",
+    "3. Lyrics (tag sections [Verse] / [Chorus] / [Bridge]): text, passed in “settings” as yue2generatemusic_lyrics_33_25. Without it the card runs its own sample (the “default” below); \"\" leaves it empty."
+   ],
+   "inputs": [
+    {
+     "key": "loadaudio_audio_45",
+     "label": "Reference song (the tune to cover)",
+     "type": "sound",
+     "file": true,
+     "required": true
+    },
+    {
+     "key": "yue2generatemusic_style_33_25",
+     "label": "Style - language, genre, voice, tempo, instruments",
+     "type": "text",
+     "isThePrompt": true
+    },
+    {
+     "key": "yue2generatemusic_lyrics_33_25",
+     "label": "Lyrics (tag sections [Verse] / [Chorus] / [Bridge])",
+     "type": "text",
+     "default": "[Verse]\nStreetlights shimmer on the pavement\nMidnight breathing soft and slow\nEvery corner holds a memory\nOf the places we used to know\n\n[Chorus]\nStay with me until the morning\nLet the city fade away\nWe don't need to chase tomorrow\nAll I need is here today\n\n[Verse]\nOld café beneath the neon\nRain is falling on the glass\nEvery song becomes a story\nEvery moment moves too fast\n\n[Chorus]\nStay with me until the morning\nLet the city fade away\nWe don't need to chase tomorrow\nAll I need is here today\n\n[Bridge]\nMaybe time will keep on turning\nMaybe everything will change\nBut tonight the music holds us\nLike a fire inside the rain\n\n[Chorus]\nStay with me until the morning\nLet the city fade away\nWe don't need to chase tomorrow\nAll I need is here today"
+    },
+    {
+     "key": "sheetsage2audiotoabc_mode_33_41",
+     "label": "What to follow from the song",
+     "type": "choice",
+     "default": "melody",
+     "choices": [
+      "melody",
+      "full"
+     ]
+    },
+    {
+     "key": "yue2generatemusic_max_duration_33_25",
+     "label": "Maximum length (seconds)",
+     "type": "number",
+     "default": 360,
+     "min": 10,
+     "max": 900,
+     "step": 1
+    },
+    {
+     "key": "yue2generatemusic_temperature_33_25",
+     "label": "Temperature (higher = more adventurous)",
+     "type": "number",
+     "default": 1,
+     "min": 0,
+     "max": 5,
+     "step": 0.05
+    },
+    {
+     "key": "seednode_seed_33_34",
+     "label": "Seed",
+     "type": "number",
+     "seed": "a new random seed for each job unless given",
+     "min": 0,
+     "max": 2147483647,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "Upload a song and get back a cover of it: YuE2 lifts the melody out of your recording as a score, then performs it again as a new piece of music, in whatever style you describe and with whatever lyrics you write.\n\nIt is a COVER tool, not a remix - nothing of the original recording survives into the result. What carries over is the tune. So a piano ballad can come back as a brass-band stomp, and it will still be recognisably the same song.\n\nSTYLE is the production brief, not a genre word: language, genre, the voice you want, the tempo, and the instruments, e.g. 'English, soulful jazz-pop, expressive male vocal, relaxed 88 BPM, Rhodes piano, upright bass, brushed drums'. The more concrete the instrument list, the closer the arrangement lands.\n\nLYRICS are sung as written, and the section tags matter: mark them [Verse], [Chorus], [Bridge] so the model knows where the song lifts.\n\nWHAT TO FOLLOW: 'melody' takes the tune alone and is the recommended setting for covers; 'full' takes the melody and the chords too, which holds the harmony closer but leaves the arrangement less room to change. The one control sets it for both the transcription and the generation, which have to agree - if they disagree the score is read against the wrong expectation.\n\nLENGTH follows the LYRICS and the extracted score, not the length of the song you uploaded - a 20-second reference with three verses of lyrics produced 98 seconds of music. 'Maximum length' is the ceiling, not the target.\n\nResult: one audio file (FLAC). Licence: YuE2 is a research model - check its terms before any commercial use, and only upload music you have the right to work from."
+  },
+  "utility_rmbg3_remove_background@101270db": {
+   "card": "utility_rmbg3_remove_background@101270db",
+   "title": "Remove the background, glass and hair included",
+   "model": "RMBG 3.0 — background removal with a soft matte (glass, hair, liquids)",
+   "kind": "tool (masks, depth, poses…)",
+   "summary": "Give it a picture and get the subject cut out on transparency, with see-through parts (glass, water, veils, hair) kept see-through, plus the background with the subject removed. About 30 seconds.",
+   "typical": "about 30 s",
+   "promptGuides": [],
+   "askFor": [
+    "1. Picture: a picture, fitting inside 2048×2048 pixels",
+    "2. What the subject is made of, and what to keep (optional; e.g. \"clear glass bottle, paper label, metal cap\"): what to make, in words (optional: the card runs without it)"
+   ],
+   "inputs": [
+    {
+     "key": "loadimage_image_10",
+     "label": "Picture",
+     "type": "picture",
+     "file": true,
+     "required": true,
+     "fitInside": "2048×2048"
+    },
+    {
+     "key": "comfyswitchnode_switch_659",
+     "label": "Let the AI write the cut-out instruction from the picture (best for glass and see-through parts)",
+     "type": "on/off",
+     "default": true
+    },
+    {
+     "key": "primitivestringmultiline_value_679",
+     "label": "What the subject is made of, and what to keep (optional; e.g. \"clear glass bottle, paper label, metal cap\")",
+     "type": "text",
+     "isThePrompt": true,
+     "optional": true,
+     "onlyWhen": "comfyswitchnode_switch_659 is not false"
+    },
+    {
+     "key": "ksampler_cfg_505",
+     "label": "See-through boost (1 = standard; 1.5-2 when glass or a veil comes back solid)",
+     "type": "number",
+     "default": 1,
+     "min": 1,
+     "max": 2,
+     "step": 0.1
+    },
+    {
+     "key": "comfyswitchnode_switch_663",
+     "label": "Hard edges (no see-through parts; clears grey haze)",
+     "type": "on/off",
+     "default": false
+    },
+    {
+     "key": "growmask_expand_648",
+     "label": "Grow (+) or shrink (-) the cut-out edge, in pixels",
+     "type": "number",
+     "default": 0,
+     "min": -20,
+     "max": 20,
+     "step": 1
+    }
+   ],
+   "howToBook": "comfyq_generate with: card, name (the person's), prompt, files {input key: reference from comfyq_upload or job:<job>#<n>}, settings {input key: value} for anything to change from its default.",
+   "about": "RMBG 3.0 (BRIA, CC BY-NC 4.0: non-commercial use) paints a soft grey alpha matte instead of a hard mask, so glass, liquid, veils and fine hair keep real transparency. It runs on ComfyUI's built-in nodes, on a FLUX.2-based image model guided by a written instruction.\n\nTwo pictures come back: the cut-out (the subject on a transparent background, a PNG at the picture's own size) and the background with the subject removed.\n\nBy default a vision model (Qwen3-VL 4B) looks at the picture and writes the matting instruction itself. Say what the subject is made of in the note to steer it: on a still life of dried flowers in a glass vase it kept the glass and the water see-through, and dropped the fallen leaves and petals as background until the note asked for them (\"a clear glass vase with water and dried hydrangeas, a lemon half, and the fallen leaves and petals: keep all of them\"). Switched off, a fixed instruction keeps everything in front and makes the glass less see-through. On a 2048-pixel portrait the hair edge came out clean.\n\nGlass or a veil that comes back solid: describe it in the note and raise \"See-through boost\" to 1.5-2. Grey haze in the background: tick \"Hard edges\". Experimental."
+  }
+ }
+}

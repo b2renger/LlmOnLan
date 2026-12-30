@@ -133,9 +133,13 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
   bearer) is answered by **ComfyQ's own server**: main asks a ComfyQ machine its words and tools and hands each call to it
   (`shell/src/main/comfyqOwn.ts`), so Open WebUI's setting never changes and never restarts for a machine. The tools are
   ComfyQ's: `comfyq_list_cards`, `comfyq_card_guide`, `comfyq_generate`, `comfyq_job`, `comfyq_cancel` (`comfyq_upload` is
-  not offered). A chat whose tool was on keeps it (the id is the same). **Re-run on every pin bump:**
+  not offered; since COMFYQ_FROM_CHAT_PLAN, after v0.2.34, `comfyq_give_file` stands in its place, and the entry sends
+  `headers:{"x-lol-chat":"{{CHAT_ID}}"}`, as the creative apps' entry does). A sound or a video is a line of the answer that the
+  page plays (`<audio>`, the address, `</audio>`, each alone on its line; seen in 0.14.3's page, 2026-12-30). A chat whose tool was on keeps it (the id is the same). **Re-run on every pin bump:**
   `docs/spike/runs/owui_comfyq_own_check.js` (a farm's model, a ComfyQ machine read only; `LOL_CQ_REAL=1` books one job).
-  PASS on 0.14.3, 2026-12-29, with Qwen4 on Basalt, read only and with one real picture. `owui_comfyq_check.js` still
+  PASS on 0.14.3, 2026-12-29, with Qwen4 on Basalt, read only and with one real picture. **And** `owui_comfyq_picture_check.js`
+  with `LOL_CQ_SET=files` (every kind of card, the file window answered by a script, ComfyQ a stand-in: no job is booked).
+  `owui_comfyq_check.js` still
   walks the farm's relay, kept for one release (`comfyqThroughFarm` in `shell-settings.json`).
 - **Twinmotion's own MCP server** (2026-12-23, [TWINMOTION_MCP_PLAN](../plans/TWINMOTION_MCP_PLAN.md); while Preferences'
   Twinmotion switch is on): `{type:"mcp", url:"http://localhost:<port>/mcp", auth_type:"none", config:{enable:true},

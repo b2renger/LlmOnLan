@@ -11,9 +11,12 @@
 //   the one before it, so the change was the model's own idea); remade = a new picture from words, booked in place of the edit;
 //   wrong3d = answers that send the person to the Image switch for 3D; edit3d = the 3D request answered by an edit;
 //   again = asked to attach a picture already there; onIsOn = told to switch Image on while it is on;
+// With LOL_CQ_SET=files a question asked with Open WebUI's own form (ask_user) has nobody to answer it: it ends after 120 s and the model goes on.
 //   notComfyq = said the picture did not come from ComfyQ. The words are matched, so read the answers too.
 const fs = require('fs'); const os = require('os'); const path = require('path'); const http = require('http');
 const { spawn } = require('child_process'); const { randomUUID } = require('crypto');
+// LOL_CQ_SET=files: the requests of owui_comfyq_files_set.js instead (COMFYQ_FROM_CHAT_PLAN step 3: every kind of card, the file
+// window answered by a script, `draws` chats of each request; LOL_CQ_ONLY: some of them, by id). A line a chat, `right` or not.
 const REPO = path.join(__dirname, '..', '..', '..');
 const SHELL = path.join(REPO, 'shell'); const BUILD = process.env.LOL_CQ_BUILD || path.join(SHELL, 'build', 'main');
 const root = fs.mkdtempSync(path.join(process.env.LOL_CQ_TMP || os.tmpdir(), 'lol-owui-cqpic-'));
@@ -29,6 +32,7 @@ const SELF = new URL(process.argv[3] || 'http://127.0.0.1:41997/lol/self'); cons
 const RELAY = process.env.LOL_CQ_ROUTE === 'relay'; const HOLD = process.env.LOL_CQ_HOLD === '1'; const AT_ONCE = 4;
 const SIDECAR = path.resolve(process.env.REH_SIDECAR);
 const PIC = fs.readFileSync(process.env.LOL_CQ_PIC); const DONE = fs.readFileSync(process.env.LOL_CQ_DONE);
+const SET = process.env.LOL_CQ_SET === 'files' ? require('./owui_comfyq_files_set.js') : null; const standIn = SET && SET.makeStandIn(DONE); const windows = new Map();   // chat id → { ask, windows, scene }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now(); const log = (m) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
 const body = (req) => new Promise((r) => { const p = []; req.on('data', (d) => p.push(d)); req.on('end', () => r(Buffer.concat(p))); });
@@ -53,6 +57,7 @@ function comfyqSays(m) {
     const no = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
     if (m.method === 'initialize') return CARDS.own.hello;
     if (m.method === 'tools/list') return CARDS.own.tools;
+    if (SET) return standIn.mcp(m);
     const { name, arguments: a = {} } = m.params || {};
     if (name === 'comfyq_list_cards') return CARDS.own.list;
     const g = CARDS.own.guides[a.card];
@@ -129,8 +134,9 @@ function score(chat) {
         });
         const token = `check-${Math.random().toString(16).slice(2)}`; let at = null;
         // Our code asks 10.10.17.x, the machines of that day: every request of it ends here.
-        const near = async (url, init) => { if (!/^http:\/\/10\.10\.17\.\d+:3000\/mcp$/.test(String(url))) { if (!String(url).startsWith(`http://127.0.0.1:${P_FARM}/`)) throw new Error(`not in this check: ${url}`); return fetch(url, init); } const m = JSON.parse(init.body); return new Response(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: comfyqSays(m) }), { headers: { 'content-type': 'application/json' } }); };
-        const deps = { farm: () => ({ self: `http://127.0.0.1:${P_FARM}`, key: null }), resultsDir: () => path.join(root, 'results'), secret: token, base: `http://127.0.0.1:${P_MCP}`, fetch: near, kept: () => at, keep: (x) => { at = x; } };
+        const near = async (url, init) => { if (SET && /^http:\/\/10\.10\.17\.\d+:3000\/(upload|images\/)/.test(String(url))) return standIn.other(url, init); if (!/^http:\/\/10\.10\.17\.\d+:3000\/mcp$/.test(String(url))) { if (!String(url).startsWith(`http://127.0.0.1:${P_FARM}/`)) throw new Error(`not in this check: ${url}`); return fetch(url, init); } const m = JSON.parse(init.body); return new Response(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: comfyqSays(m) }), { headers: { 'content-type': 'application/json' } }); };
+        const deps = { farm: () => ({ self: `http://127.0.0.1:${P_FARM}`, key: null }), resultsDir: () => path.join(root, 'results'), secret: token, base: `http://127.0.0.1:${P_MCP}`, fetch: near, kept: () => at, keep: (x) => { at = x; },
+            askFile: (key, ...r) => { const w = windows.get(key.split(' ')[1]); if (!w) throw new Error(`a window for no chat: ${key}`); return w.ask(key, ...r); }, fit: async (bytes, ext) => ({ bytes, ext, size: [1280, 854] }) };
         const comfyq = { ...T.makeComfyq(deps), ...(RELAY ? {} : O.makeComfyqOwn(deps)) };
         srv = await M.startMcpServer({ token, version: '0', tools: () => M.TOOLS, call: async () => ({ text: 'The Computer is not open in this check.', isError: true }), comfyq, images: I.makeComfyqImages({ farm: deps.farm, fetch: near, sleep: () => sleep(50), waitMs: () => 60_000 }) }, P_MCP);
         if (!srv) throw new Error(`port ${P_MCP} taken`);
@@ -150,33 +156,40 @@ function score(chat) {
             return;
         }
         const attach = async () => { const f = new FormData(); f.append('file', new Blob([PIC], { type: 'image/jpeg' }), 'pier.jpg'); const up = await (await fetch(`${url}/api/v1/files/?process=false`, { method: 'POST', headers: { authorization: `Bearer ${tok}` }, body: f })).json(); return { type: 'image', id: up.id, url: `/api/v1/files/${up.id}/content`, name: 'pier.jpg', content_type: 'image/jpeg' }; };
-        const oneChat = async (draw, imageOn) => {
-            const history = {}; let parent = null; let chatId = null; const chat = { draw, image: imageOn ? 'on' : 'off', turns: [] };
-            for (let i = 0; i < SAID.length; i++) {
-                const [text, pic] = SAID[i]; const on = imageOn || i >= SWITCHED; const um = `${draw}${imageOn}u${i}`; const am = `${draw}${imageOn}a${i}`;
+        const { makeFileWindow } = need('fileWindow.js');
+        for (const f of ['photo.jpg', 'end.jpg', 'voice.wav', 'notes.pdf']) fs.writeFileSync(path.join(root, f), f);
+        const sceneWindow = (scene) => { const w = { scene, windows: [] }; const picks = [...scene.pick]; w.ask = makeFileWindow(async (what) => { w.windows.push(what.title); const p = picks.shift() || 'cancel'; if (p.startsWith('late:')) await sleep(9000); return p === 'cancel' ? [] : [path.join(root, p.replace('late:', ''))]; }, 6000); return w; };
+        const oneChat = async (draw, imageOn, scene = null) => {
+            const history = {}; let parent = null; let chatId = null; const chat = { draw, image: scene ? scene.id : imageOn ? 'on' : 'off', turns: [] };
+            const said = scene ? scene.say.map((x) => [x]) : SAID; const win = scene && sceneWindow(scene);
+            for (let i = 0; i < said.length; i++) {
+                const [text, pic] = said[i]; const on = imageOn || (!scene && i >= SWITCHED); const um = `${draw}${chat.image}u${i}`; const am = `${draw}${chat.image}a${i}`;
                 history[um] = { id: um, role: 'user', content: text, parentId: parent, childrenIds: [am], ...(pic ? { files: [await attach()] } : {}) };
                 history[am] = { id: am, role: 'assistant', content: '', parentId: um, childrenIds: [], model: mid };
                 if (parent) history[parent].childrenIds = [um];
                 const save = { title: 'A picture and ComfyQ', models: [mid], history: { currentId: am, messages: history }, messages: Object.values(history) };
                 if (!chatId) chatId = (await (await fetch(`${url}/api/v1/chats/new`, { method: 'POST', headers: H, body: JSON.stringify({ chat: save }) })).json()).id;
+                if (win) windows.set(chatId, win);
                 else await fetch(`${url}/api/v1/chats/${chatId}`, { method: 'POST', headers: H, body: JSON.stringify({ chat: save }) });
                 const messages = Object.values(history).filter((m) => m.id !== am).map((m) => ({ role: m.role, content: m.files && m.role === 'user' ? [{ type: 'text', text: m.content }, ...m.files.map((x) => ({ type: 'image_url', image_url: { url: x.url } }))] : m.content, ...(m.files ? { files: m.files } : {}), ...(m.output ? { output: m.output } : {}) }));
                 const sent = Date.now();
-                await (await fetch(`${url}/api/chat/completions`, { method: 'POST', headers: H, body: JSON.stringify({ model: mid, stream: true, chat_id: chatId, id: am, parent_id: um, session_id: `check-${draw}${imageOn}`, messages, tool_ids: ['server:mcp:lol-comfyq'], features: { image_generation: on }, params: { function_calling: 'native' } }) })).text();
+                await (await fetch(`${url}/api/chat/completions`, { method: 'POST', headers: H, body: JSON.stringify({ model: mid, stream: true, chat_id: chatId, id: am, parent_id: um, session_id: `check-${draw}${chat.image}`, messages, tool_ids: ['server:mcp:lol-comfyq'], features: { image_generation: on }, params: { function_calling: 'native' } }) })).text();
                 let m = null;
-                for (const end = Date.now() + 150000; Date.now() < end; await sleep(1500)) { const c = await (await fetch(`${url}/api/v1/chats/${chatId}`, { headers: H })).json(); m = c.chat && c.chat.history.messages[am]; if (m && m.done) break; }
+                for (const end = Date.now() + (SET ? 300000 : 150000); Date.now() < end; await sleep(1500)) { const c = await (await fetch(`${url}/api/v1/chats/${chatId}`, { headers: H })).json(); m = c.chat && c.chat.history.messages[am]; if (m && m.done) break; }
                 Object.assign(history[am], { content: m.content || '', ...(m.output ? { output: m.output } : {}), ...(m.files ? { files: m.files } : {}) }); parent = am;
                 const calls = callsOf(m); const done = calls.some((c) => c.name === 'generate_image' && /image_urls/.test(String(c.args)) && /success/.test(String(c.result))) && i >= FIRST_EDIT - 1;
                 chat.turns.push({ i, said: text, on, s: Math.round((Date.now() - sent) / 1000), calls, made: done, answer: plain(m.content) });
                 fs.writeFileSync(path.join(OUT, `chat-${chat.image}-${draw}.json`), JSON.stringify(chat, null, 1));
-                if (done) break;
+                if (scene) { if (SET.score(chat, scene, win, standIn.jobs).right && scene.card) break; if (scene.pick.some((x) => x.startsWith('late'))) await sleep(6000); } else if (done) break;
             }
-            made.push(score(chat)); log(JSON.stringify(made[made.length - 1]));
+            made.push(scene ? SET.score(chat, scene, win, standIn.jobs) : score(chat)); log(JSON.stringify(made[made.length - 1]));
         };
-        const jobs = []; for (let d = 1; d <= DRAWS; d++) for (const on of [false, true]) jobs.push([d, on]);
-        await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) { try { await oneChat(...j); } catch (e) { log(`chat ${j}: ${e.message}`); } } }));
+        const only = (process.env.LOL_CQ_ONLY || '').split(',').filter(Boolean);
+        const jobs = []; for (let d = 1; d <= DRAWS; d++) { if (SET) for (const x of SET.SCENES) { if (!only.length || only.includes(x.id)) jobs.push([d, false, x]); } else for (const on of [false, true]) jobs.push([d, on]); }
+        await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (let j = jobs.shift(); j; j = jobs.shift()) { try { await oneChat(...j); } catch (e) { log(`chat ${j[2] ? j[2].id : j}: ${e.message}`); } } }));
         fs.writeFileSync(path.join(OUT, 'scores.json'), JSON.stringify(made, null, 1));
-        log(`booked by the tool: ${booked.tool.length}; through the Image switch: ${booked.images.map((b) => b.model).join(', ') || 'none'}`);
+        if (SET) log(`${made.filter((x) => x.right).length} of ${made.length} right`);
+        else log(`booked by the tool: ${booked.tool.length}; through the Image switch: ${booked.images.map((b) => b.model).join(', ') || 'none'}`);
     } catch (e) { log(`error: ${e.stack || e.message}`); process.exitCode = 1; } finally {
         if (owui) { try { require('child_process').execFileSync('taskkill', ['/PID', String(owui.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* gone */ } }
         if (srv) srv.close(); for (const s of servers) s.close();

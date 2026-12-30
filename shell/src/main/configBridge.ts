@@ -288,6 +288,7 @@ export function toolServerConnections(computer: { url: string; token: string; co
     // switches it on in a chat's tools to generate with ComfyQ's machines through the farm (comfyqTools.ts).
     if (computer && computer.comfyqUrl) list.push({
         type: 'mcp', url: computer.comfyqUrl, auth_type: 'bearer', key: computer.token,
+        headers: { [CHAT_HEADER]: '{{CHAT_ID}}' },      // a file the person picks is for the chat that asked (comfyqOwn.ts)
         config: { enable: true },
         info: { id: 'lol-comfyq', name: 'ComfyQ', description: 'Make pictures, videos and sounds with ComfyQ\'s machines on this network (a real job in their shared queue).' },
     });
