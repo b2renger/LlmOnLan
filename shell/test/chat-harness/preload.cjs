@@ -83,7 +83,7 @@ if (process.argv.includes('--lol-studio=1')) api.mcp = {
 };
 // D-C7: the additive `appWindow` property (the notification's click brings the window forward), the SAME shape as
 // shell/src/preload/index.ts, present only when main.cjs wired the real bringForward (build/main/util.js has it).
-if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward') };
+if (process.argv.includes('--lol-window=1')) api.appWindow = { forward: () => ipcRenderer.invoke('lol:window:forward'), endGuest: (name) => ipcRenderer.sendSync('window-end-guest', name) };
 // As shell/src/preload/index.ts: every frame runs this file, the door goes to the main frame alone, and any other frame loses WebRTC.
 if (process.isMainFrame === true) {
     contextBridge.exposeInMainWorld('lol', api);

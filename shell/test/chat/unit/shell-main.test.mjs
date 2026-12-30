@@ -1060,7 +1060,7 @@ export default (test) => {
     // Harness k32 fails without the first (a TURN connection got out); nothing else shows the second, which is there
     // for whatever slips past the first (night n° 48: k32 passed with it removed).
     const src = fs.readFileSync(path.join(SHELL, 'src', 'main', 'pageCheck.ts'), 'utf8');
-    assert.ok(/'window\.print = function \(\) \{\}; for \(const n of Object\.getOwnPropertyNames\(window\)\) \{ if \(\/\^\(webkit\)\?RTC\/\.test\(n\)\) delete window\[n\]; \}'/.test(src), 'every new document loses RTCPeerConnection and its kin');
+    assert.ok(/'window\.print = function \(\) \{\}; for \(const n of Object\.getOwnPropertyNames\(window\)\) \{ if \(\/\^\(webkit\)\?RTC\|\^WebTransport\/\.test\(n\)\) delete window\[n\]; \}'/.test(src), 'every new document loses RTCPeerConnection and its kin, and WebTransport');
     assert.ok(src.includes("'Page.addScriptToEvaluateOnNewDocument', { source: NO_PRINT_NO_RTC }"), 'in every frame, a fresh iframe\'s too');
     assert.ok(src.includes("wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');"), 'the backstop');
     // And no dialog on the screen (2026-12-08: a page's print() held Electron's main process, and the check never ended).
@@ -2273,7 +2273,7 @@ export default (test) => {
     assert.ok(second.includes('bringForward(win)'), 'a second launch surfaces the window the same way');
     assert.ok(fs.readFileSync(path.join(SRC, 'pageWindow.ts'), 'utf8').includes('bringForward(pageWin)'), 'and so does the page window');
     assert.ok(fs.readFileSync(path.join(SHELL, 'src', 'preload', 'index.ts'), 'utf8')
-      .includes("appWindow: { forward: () => ipcRenderer.invoke('window-forward') }"), 'the preload door is the one the chat looks for');
+      .includes("appWindow: { forward: () => ipcRenderer.invoke('window-forward'), endGuest: (name: string) => ipcRenderer.sendSync('window-end-guest', name) }"), 'the preload door is the one the chat looks for');
   });
 
   test('SHM-1: a new window Open WebUI opens goes to the system browser (its own pages excepted), and its microphone, camera and clipboard are only for its own origin', () => {
@@ -3091,6 +3091,21 @@ export default (test) => {
     assert.equal(frameAllowed('file:///C:/app/renderer/LOL%20Studio%20Projects/p/sandbox/runner.html', false, page, runner), false, 'a project runner.html is not ours');
     assert.equal(frameAllowed('http://127.0.0.1:5555/', false, page, runner), false, 'no IDE preview in the page window');
     assert.equal(frameAllowed('http://127.0.0.1:5555/', false, page, runner, (u) => u.startsWith('http://127.0.0.1:5555/')), true);
+  });
+
+  test('endGuest: the process of the runner frame of that name, and never the page\'s own', () => {
+    const { endGuest } = require(path.join(BUILD, 'pageWindow.js'));
+    const runner = 'file:///C:/app/renderer/chat/sandbox/runner.html';
+    const frame = (name, url, osProcessId) => ({ name, url, osProcessId, framesInSubtree: [] });
+    const main = frame('', 'file:///C:/app/renderer/index.html', 10);
+    main.framesInSubtree = [main, frame('lol-guest-1', runner, 21), frame('lol-guest-2', runner, 22), frame('lol-guest-3', '', 10),
+      frame('lol-guest-4', 'http://127.0.0.1:5555/', 24), frame('lol-guest-5', runner, 10), frame('', runner, 26)];
+    const killed = [];
+    const end = (name) => endGuest(main, name, runner, (pid) => { killed.push(pid); });
+    assert.equal(end('lol-guest-2'), 22);
+    for (const name of ['lol-guest-9', '', 'lol-guest-3', 'lol-guest-4', 'lol-guest-5']) assert.equal(end(name), 0, name || 'no name');
+    assert.deepEqual(killed, [22], 'not a frame that is not there, one still in the page\'s process, or one that is not the runner');
+    assert.equal(endGuest(main, 'lol-guest-1', runner, () => { throw new Error('ESRCH'); }), 0, 'it ended by itself in between');
   });
 
   test('VIBE_PAGE_PLAN 2: the page window messages go where they belong, from whom they may come', () => {

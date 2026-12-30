@@ -184,7 +184,7 @@
   (else the one `.html` the turn changed) once in a hidden 640 × 400 window (`src/main/pageCheck.ts`, given to the
   studio as `checkPage`): an in-memory partition of its own, cleared each run (never `persist:owui`: the H1 test
   asserts it); every request whose origin (scheme, host, port) is not the project's cancelled, so no farm seat, socket
-  or web address (**two roads are still open**, found 2026-12-30, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): WebTransport, and a name looked up by `<link rel="dns-prefetch">`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
+  or web address (**one road is still open**, [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md): a name looked up by `<link rel="dns-prefetch">`; WebTransport, a worker's too, is closed since 2026-12-30 by a policy the check adds to every answer, `connect-src 'self' data: blob:`); permissions, device pickers, popups, navigation, downloads and dialogs refused, and `print()` a
   no-op set before the page's own scripts (a page's print held the main process); 4 s after the load, 10 s at
   most, a stalled renderer ended. It collects console errors (a shader's compile log one line per error, with the code
   it points at), same-origin 404s (not `/favicon.ico`), a failed load, a stall; a page loading code from another
@@ -481,11 +481,13 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
   it only inside the collapsed *Explored* group), and a point light added.
   **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, released in v0.2.33; `src/main/appsDoor.ts`): the
-  switch *Let the chat suggest this computer's apps* (on by default) and a row for each app the client starts itself
+  switch *Let the chat suggest what this computer can do* (on by default) and a row for each app the client starts itself
   (the thirteen of the ArtCraft suite: its switch, off by default, *Test connection*; those not installed are folded below, each
   with its page). No restart.
   - Open WebUI sees one tool, *Apps on this computer*, with five small ones: `list_apps`, `find_tools`, `describe_tools`,
-    `run_tool`, `ask_for_file`. The list of the apps is in its instructions, so a chat can offer one; an app that has its
+    `run_tool`, `ask_for_file`. The list of the apps is in its instructions, so a chat can offer one, and since
+    2026-12-30 (LEARN_AND_SUGGEST_PLAN step 1) so are LlmOnLan's own tabs (`TABS`: LOL Motion, LOL Vibe, LOL Computer, each with what it does
+    not make): on a computer with no creative app the list goes alone, without the five tools; an app that has its
     own tool (Blender, Twinmotion, Unreal, ComfyQ, the Computer) is listed too, and a call to it is answered with where to
     switch it on. A new app is one row of the `APPS` table; its `tips` are a recipe given with its tools, where the app's own words
     lead a model astray (CADCraft, DesignCraft, FilmCraft, AniCraft).

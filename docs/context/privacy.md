@@ -53,9 +53,10 @@
   (UNREAL_MCP_PLAN);
   with a creative app's switch on (Preferences, off by default), what that app's tools answer (names, measures, a
   picture of the document) goes to the farm's model with the next request; Open WebUI keeps it with the chat; the farm
-  keeps nothing. While *Let the chat suggest this computer's apps* is on (it is, by default), the names of the creative apps
-  **installed** on this computer, switched on or not, go to the farm's model with every message of a chat where the tool
-  *Apps on this computer* is on (new chats have it on a computer that has a creative app). A file reaches an app only when the
+  keeps nothing. While "Let the chat suggest what this computer can do" is on (it is, by default), the names of this computer's
+  creative apps and of LlmOnLan's own features, and whether each is switched on, go to the farm's model with each new chat (the
+  owner's yes 2026-12-30 19:21, LEARN_AND_SUGGEST_PLAN step 1): they are in the words of the tool *Apps on this computer*, so with every message of a
+  chat where that tool is on, and new chats have it on. A file reaches an app only when the
   person picks it in the file window; it is copied under `DATA_DIR/apps`, beside what the app makes, and stays there until
   the person deletes it. The names of the picked files, and which creative apps are switched on, go to the farm's model too;
   this computer's paths, which hold the person's name, are taken out of what the model reads — the owner's yes

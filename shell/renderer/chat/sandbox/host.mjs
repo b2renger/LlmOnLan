@@ -24,6 +24,7 @@ import {
   RUN_KINDS, command, readMessage, mintToken, clampText, guestSize,
 } from './protocol.mjs';
 import { loadLibs, LIB_NAMES } from './libs.mjs';
+import { endGuest } from '../projects/bridge.mjs';
 import { t } from '../core/i18n.mjs';
 import '../strings/sandbox.en.mjs';
 
@@ -68,6 +69,9 @@ export function libsFor(kind, code) {
   const base = /** @type {any} */ (KIND_LIBS)[kind] || [];
   return /\bd3\s*\./.test(String(code || '')) ? [...base, 'd3'] : base;
 }
+
+/** Every guest frame of this page has a name of its own, so main can tell which one stopped answering (endGuest). */
+let frames = 0;
 
 /** A failure shaped like the guest's own, so a caller has ONE error shape to show. */
 const fail = (/** @type {string} */ message) => ({ message, stack: '', line: 0, col: 0 });
@@ -235,15 +239,16 @@ export function createSandbox(o = {}) {
 
   function destroyFrame(/** @type {string} */ why) {
     clearTimers();
+    // A caller waiting on a frame that is being torn down because it STOPPED ANSWERING must hear
+    // that, not a vaguer "it was restarted": from where the caller stands, its code never replied.
+    const stalledWhy = why === 'ping' || /timeout$/.test(why);
+    if (stalledWhy && frame) endGuest(frame.name);   // before the frame goes: main looks it up in the page
     if (win) { try { win.removeEventListener('message', onMessage); } catch { /* torn down */ } }
     if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
     frame = null;
     booting = null;
     gen++;
     libsInFrame = false;
-    // A caller waiting on a frame that is being torn down because it STOPPED ANSWERING must hear
-    // that, not a vaguer "it was restarted": from where the caller stands, its code never replied.
-    const stalledWhy = why === 'ping' || /timeout$/.test(why);
     const reason = stalledWhy ? t('sandbox.errTimeout') : t('sandbox.errGone');
     for (const id of Array.from(waiting.keys())) settle(id, { ok: false, timeout: stalledWhy, error: fail(reason) });
     setState(why === 'dropped' || why === 'blocked' ? 'disabled' : 'idle');
@@ -271,6 +276,7 @@ export function createSandbox(o = {}) {
     const url = new URL('./runner.html', import.meta.url);
     const fr = doc.createElement('iframe');
     fr.className = cls;
+    fr.name = `lol-guest-${++frames}`;
     fr.setAttribute('sandbox', SANDBOX_ATTR);
     fr.setAttribute('referrerpolicy', 'no-referrer');
     fr.setAttribute('allow', '');
@@ -554,10 +560,11 @@ export function createSandbox(o = {}) {
       if (ended) return;
       ended = true;
       if (lping) { clearInterval(lping); lping = 0; }
+      const stalledWhy = why === 'stalled' || /timeout$/.test(why);
+      if (stalledWhy && lframe) endGuest(lframe.name);
       if (win) { try { win.removeEventListener('message', onLiveMessage); } catch { /* torn down */ } }
       if (lframe && lframe.parentNode) lframe.parentNode.removeChild(lframe);
       lframe = null;
-      const stalledWhy = why === 'stalled' || /timeout$/.test(why);
       for (const id of Array.from(lwait.keys())) {
         lsettle(id, { ok: false, timeout: stalledWhy, aborted: !stalledWhy, error: fail(stalledWhy ? t('sandbox.errTimeout') : t('sandbox.errAborted')) });
       }

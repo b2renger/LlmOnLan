@@ -14,8 +14,9 @@ const V1_KEY = 'lol.chat.threads.v1';
 const fixture = (/** @type {string} */ name) => fs.readFileSync(path.join(FIXTURES, name), 'utf8');
 
 /** Seed the v1 history key exactly as v0.1.45 would have left it. */
+// The page's own import first: still running on a busy computer, it took the seed, and the reload found it "already" done (2026-12-30).
 const seedV1 = (/** @type {any} */ h, /** @type {string} */ raw) =>
-    h.eval((key, text) => { localStorage.setItem(key, text); return localStorage.getItem(key).length; }, V1_KEY, raw);
+    h.eval(async (key, text) => { await window.LolChat.migration; localStorage.setItem(key, text); return localStorage.getItem(key).length; }, V1_KEY, raw);
 
 /** Write a thread + messages through the repo and hand back what it returned. */
 const writeThread = (/** @type {any} */ h, /** @type {string} */ title, /** @type {string[]} */ texts) =>

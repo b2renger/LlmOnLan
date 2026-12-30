@@ -487,20 +487,24 @@ function createPanel(host, app) {
 
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
+    /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
+    const works = async () => { if (film && !busy) { const h = withHands(film, paths); if (h !== film) await save(h, false); } };
     const at = epoch; const id = projectId;
     const r = await app.projects.listFiles(id);
     if (at !== epoch) return false;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
     const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
     paths = next;
+    const wrote = writing; await wrote;
     const f = await app.projects.read(id, 'film.json');
     if (at !== epoch) return false;
+    if (writing !== wrote) { paintStates(); await works(); return moved; }      // changed by hand meanwhile: the list in memory is the newer one
     const got = f && f.ok ? readFilm(f.text) : { ok: false, why: String((f && f.message) || '') };
     const same = got.ok && film && filmText(/** @type {any} */ (got).film) === filmText(film);
     // A list half written, while the agent writes it: the last good one stays on screen.
     if (got.ok) film = /** @type {any} */ (got).film; else if (!busy) { film = null; filmWhy = t('film.badList', { why: /** @type {any} */ (got).why }); }
     if (!same) paint(); else paintStates();
-    if (film && !busy) { const h = withHands(film, paths); if (h !== film) await save(h, false); }
+    await works();
     return moved || !same;
   }
 

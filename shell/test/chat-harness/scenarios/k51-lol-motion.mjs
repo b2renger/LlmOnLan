@@ -85,6 +85,19 @@ export default [
             h.eq([file.style, file.palette, file.shots.map((/** @type {any} */ s) => [s.id, s.name, s.seconds])], ['neon', 'ville', [['02-bike', 'The red bike', 3.5], ['01-town', 'The town', 2]]], 'film.json');
             h.eq(await h.eval(() => document.querySelectorAll('#lolchat .chat-msg.user').length), said, 'and nothing was asked of the agent');
             await h.screenshot('k51-neon');
+            // A field changed while the folder is read again (the view opened again, a slow disk): the change stays, on screen and in the file.
+            await h.eval(() => {
+                const p = /** @type {any} */ (window.LolChat.app.projects); const read = p.read; const w = /** @type {any} */ (window);
+                p.read = async (/** @type {any[]} */ ...a) => { const r = await read.apply(p, a); if (a[1] === 'film.json') { w.__read = true; await new Promise((k) => setTimeout(k, 500)); w.__read = 'done'; } return r; };
+                w.__readBack = () => { p.read = read; };
+            });
+            await h.view('computer'); await h.view('motion');
+            await h.waitFor(() => /** @type {any} */ (window).__read || null);
+            await fill(h, '.film-edit .film-two input', 'The blue bike');
+            await h.waitFor(() => (/** @type {any} */ (window).__read === 'done' ? true : null));
+            await until(h, (s) => s.checked);
+            const blue = await h.eval(async (p) => { /** @type {any} */ (window).__readBack(); const r = await window.LolChat.app.projects.read(p, 'film.json'); return { file: JSON.parse(r.text).shots[0].name, panel: window.LolChat.debug.film.state().film.shots[0].name, field: /** @type {any} */ (document.querySelector('.film-edit .film-two input')).value }; }, first.projectId);
+            h.eq(blue, { file: 'The blue bike', panel: 'The blue bike', field: 'The blue bike' }, 'a name written while the folder was read');
 
             // 4. LOL Vibe keeps its own chat, LOL Motion its film.
             const film = await h.eval(() => window.LolChat.app.state.threadId);

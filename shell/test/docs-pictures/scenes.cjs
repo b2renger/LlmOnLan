@@ -68,6 +68,13 @@ const scenes = {
         await o.ev(() => { const v = [...document.querySelectorAll('.chat-assistant video')].pop(); v.scrollIntoView({ block: 'center' }); }); await c.sleep(700);
         await c.shoot([[1, await c.oat('#input-menu-button')], [4, await c.oat('.chat-assistant video')]], { all: true });
     },
+    async suggest(c) {
+        const o = await fresh(c); await send(c, o, c.words[0]); await answered(o);
+        const said = await o.ev(() => { const a = [...document.querySelectorAll('.chat-assistant')].pop(); const p = [...a.querySelectorAll('p, li')].find((e) => /LOL (Motion|Vibe|Computer)/.test(e.textContent)); if (p) p.scrollIntoView({ block: 'center' }); return p && p.textContent; });
+        if (!said) throw new Error('the answer offers no tab'); console.log('      it says: ' + said);
+        await o.ev(() => { const p = [...[...document.querySelectorAll('.chat-assistant')].pop().querySelectorAll('p, li')].find((e) => /LOL (Motion|Vibe|Computer)/.test(e.textContent)); p.id = 'lol-shot-offer'; }); await c.sleep(300);
+        await c.shoot([[1, await c.oat('#chat-input')], [2, await c.oat('#lol-shot-offer')]], { all: true });
+    },
     async apps(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.w.click('#pref-apps label', 'PhotoCraft'); await c.shoot([[1, await c.at('#pref-apps label', 'PhotoCraft')], [1, await c.at('#pref-apps button', 'Test connection')]]); await c.w.click('#pref-apps label', 'PhotoCraft'); await shut(c); },
     async blender(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.shoot([[1, await c.at('summary', 'Set up Blender')], [2, await c.at('label', 'Blender')], [2, await c.at('#pref-blender-test')]]); await shut(c); },
     async twinmotion(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.at('#pref-unreal-test'); await c.shoot([[2, await c.at('label', 'Twinmotion')], [2, await c.at('#pref-twinmotion-test')], [2, await c.at('label', 'Unreal Editor')], [2, await c.at('#pref-unreal-test')]]); await shut(c); },

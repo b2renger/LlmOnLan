@@ -42,8 +42,19 @@ const MAX_TEXT = 2000;
 // session per run kept alive in memory.
 const PARTITION = 'lol-pagecheck';
 /** What a cancelled data request leaves in the console. Dropped when the check cancelled one (they are the check's). */
-const NETWORK_NOISE = /Failed to fetch|NetworkError|ERR_BLOCKED_BY_CLIENT|ERR_FAILED|WebSocket connection to .* failed|Load failed/i;
+const NETWORK_NOISE = /violates the (document's|worker's|following) Content Security Policy|Failed to fetch|NetworkError|ERR_BLOCKED_BY_CLIENT|ERR_FAILED|WebSocket connection to .* failed|Load failed/i;
 const guarded = new WeakSet<Session>();
+/** WebTransport goes round onBeforeRequest as WebRTC does, from a worker too (RUN_SAFETY 2026-12-30: a page sent packets out
+ *  through it): this policy closes it in every worker, and a page has its name taken away besides (below). A page's own data
+ *  request is then refused by the policy before the cancelling sees it: the refusal is read instead. ("http:" in a policy
+ *  lets https through too, so nothing less than 'self' does it.) */
+const INSIDE = "connect-src 'self' data: blob:";
+/** PURE: the host our policy refused, from the console's line about it; null for any other line (a page's own policy too). */
+export function refusedHost(line: string): string | null {
+    if (!line.includes(INSIDE)) return null;
+    const at = /'((?:https?|wss?):[^']+)'/.exec(line);
+    try { return at ? new URL(at[1]).host : ''; } catch { return ''; }
+}
 
 /** Where a console line came from, as a path in the project ("sketch.js:12"), or '' for the page itself. */
 export function sourceOf(sourceId: string, origin: string, line: number): string {
@@ -124,6 +135,8 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
         }
         cb({ cancel: true });
     });
+    ses.webRequest.onHeadersReceived((d, cb) => cb({ responseHeaders: { ...d.responseHeaders, 'Content-Security-Policy': [
+        ...Object.entries(d.responseHeaders || {}).filter(([k]) => k.toLowerCase() === 'content-security-policy').flatMap(([, v]) => v), INSIDE] } }));
     ses.webRequest.onCompleted((d) => {
         if (d.statusCode !== 404) return;
         try {
@@ -160,7 +173,7 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     // a page here sent both). This window has no preload, so the same script takes RTCPeerConnection and its kin away in
     // every frame, a fresh iframe's too, as the preload does for every frame but the app's own (STRIP_WEBRTC); and the
     // main window's policy keeps UDP off besides. A page that uses WebRTC is then told so, as in its Preview.
-    const NO_PRINT_NO_RTC = 'window.print = function () {}; for (const n of Object.getOwnPropertyNames(window)) { if (/^(webkit)?RTC/.test(n)) delete window[n]; }';
+    const NO_PRINT_NO_RTC = 'window.print = function () {}; for (const n of Object.getOwnPropertyNames(window)) { if (/^(webkit)?RTC|^WebTransport/.test(n)) delete window[n]; }';
     const within = <T>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_r, no) => setTimeout(() => no(new Error('no answer')), ms))]);
     try {
         await within(wc.loadURL('about:blank'), 3000);
@@ -180,6 +193,8 @@ export async function checkPage(url: string, o: PageCheckOptions): Promise<PageC
     let done = false;
     wc.on('console-message', (e) => {
         if (done || e.level !== 'error') return;
+        const refused = refusedHost(e.message);
+        if (refused !== null) { reached = true; if (refused && !reachedHosts.includes(refused)) reachedHosts.push(refused); return; }
         // A shader's compile log names its own lines ("ERROR: 0:13:"); where the page printed it says nothing.
         const where = /^ERROR: \d+:\d+:/.test(e.message) ? '' : sourceOf(e.sourceId || '', origin, e.lineNumber || 0);
         consoleErrors.push(where ? `${where}: ${e.message}` : e.message);
