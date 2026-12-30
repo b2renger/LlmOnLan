@@ -887,6 +887,7 @@ function registerIpc(): void {
                 pageLibs: path.join(app.getAppPath(), 'assets', 'agent-page'),
                 pageAsks: pageRuns.handle,
                 threeLib: path.join(app.getAppPath(), 'assets', 'three-r187'),
+                scultaLib: path.join(app.getAppPath(), 'assets', 'sculta-0.6.0'),
                 // VIBE_PAGE_ERRORS_PLAN: the page runs once, hidden, reaching nothing outside the project; its errors go
                 // under the reply, and only the person's click sends them to the agent.
                 checkPage: (url, signal) => checkPage(url, { electron: { BrowserWindow, session }, signal }),

@@ -44,7 +44,7 @@ export default [
                 }));
                 return r.length >= 9 ? r : null;
             }, { timeout: 10000 });
-            for (const n of ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'ponytail', 'shader-art', 'slides', 'threejs']) {
+            for (const n of ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'ponytail', 'shader-art', 'slides', 'solid', 'threejs']) {
                 const r = rows.find((x) => x.name === n);
                 h.assert(r && r.on && r.kind === 'comes with LlmOnLan' && r.desc.length > 10, `${n}: ${JSON.stringify(r)}`);
             }

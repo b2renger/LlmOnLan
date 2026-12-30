@@ -279,6 +279,7 @@ function wireStudio() {
         seedSkills: path.join(__dirname, '..', '..', 'assets', 'skills'),
         // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).
         threeLib: path.join(__dirname, '..', '..', 'assets', 'three-r187'),
+        scultaLib: path.join(__dirname, '..', '..', 'assets', 'sculta-0.6.0'),
         pageLibs: path.join(__dirname, '..', '..', 'assets', 'agent-page'),
         pageAsks: pageRuns.handle,
         // The share listens on loopback in the harness (no firewall prompt) and answers to a TEST-NET name.
