@@ -135,8 +135,8 @@ answer, with its measures: [SCULTA](../research/SCULTA_2026-12-30.md). In short:
   Blender on the PRO 6000. *Not measured on a school laptop yet.* And the model's program runs in a
   page that can reach neither the disk nor the network, where Blender's can do all that the person can.
 - **What Blender keeps:** true light and glass, cloth and liquids, a scene the person can open and change by hand. So Blender becomes the *better picture* of a shot, never a condition to make one.
-- **sculta makes the objects these words can't:** a gear, a twisted vase, a part to print. It adds one file of 3.45 MB, starts in 40 ms in the same page, and its engine can reach nothing at all. But it makes still objects only, it is 28 days
-  old, and Qwen4 gets 3 objects of 10 right with it on a first answer. It isn't needed for the first version.
+- **sculta makes the objects these words can't:** a gear, a twisted vase, a part to print. It adds 3.1 MB, starts in 40 ms in the same page, and its engine can reach nothing at all. But it makes still objects only, it is 28 days
+  old, and Qwen4 gets 3 objects of 10 right with it on a first answer. You said yes to bundling it (17:39): step 7b.
 
 ### The two together
 
@@ -219,8 +219,10 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
 7. **Blender as a maker** (your yes: 2026-12-30 16:19). Size **M**: the library, the check and their test exist as an experiment ([lol3d.py](../spike/runs/motion/lol3d.py)). *Done when:* the farm's model makes 8 shots out of
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
-   **7a. The same shots in our own window first** (question 9), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
+   **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
    installed.
+   **7b. sculta comes with LlmOnLan** (your yes: 2026-12-30 17:39): its web version 0.6.0, unmodified, copied into a project's `vendor/sculta/` the first time a page asks for it, as three.js is; a guide that LOL Vibe's agent reads when it is asked for a solid object or a part to print;
+   later a word of 7a's library (`solid(…)`) so that a film's shot can hold one. Its programs for Windows and the Mac are never shipped. Size **S**. *Done when:* the farm's model, asked for ten objects in LOL Vibe, makes a page where each turns and can be saved for a 3D printer, and at least 6 of 10 are right to the eye.
 8. **The two together**, and EffectCraft and AniCraft as makers from a sentence. Size **M**. *Done when:* a film holds shots from four makers.
 9. **Sound:** a voice, music (ComfyQ has two music cards), cuts on the beat (beats found on this computer, see [the vision and sound
    plan](COMPUTER_SENSES_PLAN.md)).
@@ -246,7 +248,5 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.
 8. ~~May a film's shot be booked on ComfyQ?~~ **Yes** (2026-12-30 16:19), with this sentence for privacy.md, to write in with step 6: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts
    from and the name LlmOnLan go to a ComfyQ machine of this network, once you or the agent you asked books it."*
-9. **May the 3D shots be made in our own window first, so that nobody needs Blender?** Blender then serves for a better light, cloth and liquids, where it is installed. Nothing new to ship, nothing leaves the computer. I recommend
-   yes. *Default: yes, in step 7a, when LOL Motion's turn comes.*
-10. **May sculta come with LlmOnLan (3.45 MB)?** For LOL Motion's objects, and in LOL Vibe for parts to print. I recommend to wait for the first version of 7a, then to measure again with the look: the project is a month old and changes every few
-    days. *Default: not bundled.*
+9. ~~May the 3D shots be made in our own window first, so that nobody needs Blender?~~ **Yes** (2026-12-30 17:39): step 7a. Blender then serves for a better light, cloth and liquids, where it is installed.
+10. ~~May sculta come with LlmOnLan?~~ **Yes** (2026-12-30 17:39: *"we should bundle sculta"*): step 7b.

@@ -21,7 +21,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ## 2026-12-30 (16:19-17:20), by day: **a film's 3D shot without Blender**; sculta read and measured; a report at the end of each task
 
-- **The owner's question of 16:19, can sculta be bundled:** yes, it is one file of 3.45 MB that can reach nothing, but it makes still objects only and Qwen4 gets 3 of 10 right with it.
+- **The owner's question of 16:19, can sculta be bundled:** yes, it is an engine of 3.1 MB that can reach nothing, but it makes still objects only and Qwen4 gets 3 of 10 right with it.
   [SCULTA](research/SCULTA_2026-12-30.md). First written as "about 5": corrected after a stricter look at the pictures.
 - **three.js, already in the client, draws the shots Blender drew:** `lol3d.js`, ten new sentences, 7, 7 and 6 right of 10 against Blender's 4 and 6, 4 s of film drawn in 1 to 2 s on this fast computer, even without its graphics card.
   RESULTS ▸ *A film's 3D shot without Blender*. LOL_MOTION_PLAN has it as its own step, with questions 9 and 10.
