@@ -11,6 +11,17 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (17:40), by day; recorded the same hour.** The report on Pi quoted, its five ideas and its question: *"Yes to all"*. So:
+  - (1) **The safety review of VIBE_RUN_PLAN step 1 is a go:** how to close the network (and the links) for a program the agent runs, on Windows and on the Mac. It builds nothing in the app. The `run` tool itself (step 2) comes
+    back to the owner with what the review finds.
+  - (2) **The model told its real name in the agent's prompt:** measured first (started 17:20), applied if it is not worse.
+  - (3) **A long answer cut in the middle of a file:** say it to the agent, so that the work goes on.
+  - (4) **A word to the agent while it works:** a field that stays open. Its plan first, since it is a new thing on the screen.
+  - The fifth idea was listed as not worth it, and stays undone. Items 2 to 4 touch `shell/`, so they wait for v0.2.33 to be out.
+- **2026-12-30, the chat (17:39), by day; recorded the same hour.** On the report about 3D shots without Blender: *"Yes to all, we should bundle sculta"*, *"I will do the zip test and get back to you"*. So:
+  - (1) **LOL Motion makes its 3D shots in our own window first;** Blender draws the better picture where it is installed.
+  - (2) **sculta comes with LlmOnLan,** against my recommendation to wait. Its browser engine only (one WebAssembly file, MIT), pinned to a version, never its Windows or Mac programs.
+  - (3) **The two tests of the school laptop** (`LlmOnLan-vision-test.zip`) are the owner's, who comes back with the figures.
 - **2026-12-30, the chat (16:57), by day; recorded the same hour.** With the log of a chat where a picture never reached ComfyQ (3D asked, then a watercolour, eight turns): *"Make an agent analyse it and make the changes
   needed for the frictions we encountered"*. So the changes to the chat's ComfyQ tool are approved, within the prime directive and privacy.md as they stand. Built on the local branch `comfyq-chat-pictures`, because `shell/` on `main`
   waits for T17.
