@@ -986,7 +986,7 @@ async function run(args) {
     // Plugins started before the farm is public go down with a boot that gives up.
     // And a vLLM the boot started early (FARM_START step 1): stopped, its job let go (it returns, nothing else).
     // Strata (startStrata, below): here, for a boot that fails after it started.
-    const strataState = { starting: false, up: false };
+    const strataState = { starting: false, up: false, bootError: null };   // bootError: why the farm that starts serves with another engine
     const stopServices = async () => {
         for (const svc of services) { if (svc.pid) await killTree(svc.pid); }
         if (strataState.up) await stopStrata();
@@ -1492,13 +1492,14 @@ async function run(args) {
         const why = strataMod.whyNot(hw);
         if (why) return { ok: false, message: why };
         progress('starting Strata (its first start prepares the model: a few minutes)', null);
-        strataState.up = false;
-        strataState.starting = true;
+        Object.assign(strataState, { up: false, starting: true, bootError: null });
         // The plugins' share of the card, as for Basalt. Document reading's 9 GB only on a card that has them to give: on a
         // smaller one its model runs in ordinary memory, slowly, and Strata keeps the card.
-        const reserveGib = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
+        const plugins = (config.ocr && config.ocr.enabled && hw.vramGb >= 24 ? config.vllm.ocrReserveGib : 0)
             + embedReserveGib() + sttReserveGib() + svgReserveGib();
-        const r = await strataMod.start(ex, { reserveMib: reserveGib * 1024, onLine: (l) => progress(`Strata: ${l}`, null) });
+        // A number of ours takes the place of the 1.25 GB Strata keeps free by itself on Windows (its wddm_reserve_floor_mib;
+        // less on a card under 16 GB): so that too, or none at all.
+        const r = await strataMod.start(ex, { reserveMib: plugins ? plugins * 1024 + 1280 : 0, onLine: (l) => progress(`Strata: ${l}`, null) });
         strataState.starting = false;
         if (!r.ok) return r;
         strataState.up = true;
@@ -2159,6 +2160,7 @@ async function run(args) {
         if (r.ok) {
             if (config.llamacpp.enabled) { log.info('llama.cpp stands down — one engine at a time.'); config.llamacpp.enabled = false; }
         } else {
+            if (config.external.strata) strataState.bootError = r.message;   // its section says it
             externalBootError = `${r.message} Serving with the built-in engine instead.`;
             log.warn(externalBootError);
             logFallbackNames(engineFallback(config, 'external'));
@@ -3039,7 +3041,7 @@ async function run(args) {
             // card) or where another server has its place.
             strata: config.external.strata ? {
                 port: config.external.strata.port, dir: config.external.strata.root, forWhom: strataMod.FOR_WHOM,
-                starting: strataState.starting, running: strataState.up || strataState.starting, why: strataMod.whyNot(hw),
+                starting: strataState.starting, running: strataState.up || strataState.starting, why: strataMod.whyNot(hw), bootError: strataState.bootError,
                 contextLength: config.external.contextLength, parallel: config.external.parallel, maxSeats: strataMod.MAX_SEATS, vision: !!config.external.vision,
             } : null,
             strataSetup: (!config.external.basalt && !config.external.strata && !config.external.enabled

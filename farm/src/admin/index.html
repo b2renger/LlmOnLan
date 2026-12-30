@@ -289,7 +289,7 @@ function render(s) {
     + externalRow
     + vllmStatusLine(s)
     + `<div class="hero"><div class="hero-name">${esc(be.alias || '—')}</div>`
-    + `<div class="hero-meta">${esc(engineName)} · ${esc(be.model || '—')}</div>`
+    + `<div class="hero-meta">${esc(engineName)} · ${esc(String(be.model || '—').replace(/ · Strata$/, ''))}</div>`
     + `<div class="hero-meta">${esc(slotLine)}${cap.clients != null ? ` · <b>${cap.clients}</b> connected now` : ''}</div></div>`
     + `</div>`;
 
@@ -1078,6 +1078,7 @@ function secOpen(s, id) {
   if (typeof engOpen[id] === 'boolean') return engOpen[id];
   const be = s.backend || {}; const v = s.vllm || {}; const dl = s.download;
   if (sectionNow(s) === id) return true;
+  if (id === 'strata') return !!(s.strata && s.strata.bootError);
   return id === 'vllm' && !!(v.takeOver || v.takenOver || (v.bootError && be.engine === 'ollama') || (dl && !dl.done && dl.kind !== 'move'));
 }
 // The engine that serves changed (a switch, a fallback): its section opens, whatever was chosen for it before.
@@ -1209,7 +1210,7 @@ function basaltSetupBody(s) {
 let strataEdit = null;
 function strataSection(s, jobRunning, running) {
   const t = s.strata || s.strataSetup;
-  const what = `<div class="hint"><b>${esc(t.forWhom)}</b> It runs one model, Qwen4 35B, and keeps in the computer's memory what the graphics card cannot hold. In our tests, on a big card held to the size of a small one (8 to 24 GB), it answered 2.5 to 5 times faster than Ollama, and as well.</div>`;
+  const what = `<div class="hint"><b>${esc(t.forWhom)}</b> It runs one model, Qwen4 35B, and keeps in the computer's memory what the graphics card cannot hold. In our tests, on a big card held to the size of a small one (8 to 24 GB), it answered 2.5 to 5 times faster than Ollama, with answers as good.</div>`;
   if (!s.strata) {
     if (t.why) return what + `<div class="hint">${esc(t.why)}</div>`;
     const dlBusy = !!(s.download && !s.download.done);
@@ -1225,6 +1226,7 @@ function strataSection(s, jobRunning, running) {
   return what
     + `<div class="meta">Model: Qwen4 35B-A3B${t.starting ? ' · <b>loading…</b>' : ''}. The farm starts and stops Strata itself. Laptops never talk to Strata: they talk to the farm, and only this computer can reach it (port ${esc(String(t.port))}). `
     + `It keeps no conversation, and sends nothing out. Each person's window: ${esc(fmtK(t.contextLength))} tokens. Its files are in ${esc(t.dir)}.</div>`
+    + (!serves && t.bootError ? `<div class="warnline">When the farm started: ${esc(t.bootError)} The farm serves with another engine for now. Serve with Strata, below, tries again.</div>` : '')
     + (serves && !t.running ? `<div class="row"><span class="dot bad"></span><span><div class="mname">Strata is stopped</div><div class="meta">Nobody can chat until it is started, or until another engine serves. The farm log says when it stopped.</div></span><span class="badges"><button class="start" data-strata="start"${off}>Start</button></span></div>` : '')
     + `<h3 class="subh">Settings</h3><div class="row"><span></span><span><div class="meta">`
     + `<label>People at once <input id="stseats" type="number" min="1" max="${esc(String(t.maxSeats))}" value="${esc(String(v.parallel))}"></label> `
@@ -1311,7 +1313,7 @@ const SUMMARY = {
   strata(s, serving) {
     const t = s.strata; const who = 'for one person at home';
     if (!t) return s.strataSetup.why ? { state: 'cannot run on this computer', tone: '', fact: '' } : { state: 'not set up', tone: '', fact: who };
-    if (!serving) return { state: 'standby', tone: '', fact: who };
+    if (!serving) return t.bootError ? { state: 'could not start', tone: 'bad', fact: `the farm serves with ${engineLabel(s, (s.backend || {}).engine) || 'another engine'} for now` } : { state: 'standby', tone: '', fact: who };
     if (t.starting) return { state: 'starting', tone: 'busy', fact: '' };
     return t.running ? { state: 'serving', tone: 'served', fact: `${t.parallel} at ${fmtK(t.contextLength)}` } : { state: 'stopped', tone: 'bad', fact: '' };
   },

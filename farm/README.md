@@ -6,7 +6,8 @@ catalog, and the **default** — serving `gemma4:26b` out of the box: documents,
 24 GB and above),
 **[llama.cpp](https://github.com/ggml-org/llama.cpp)** (`llama-server`, one model, fastest for a few people)
 or **[vLLM](https://docs.vllm.ai)** (many people at once on a big NVIDIA GPU, installed and run by the farm), and on
-NVIDIA Blackwell cards also **[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)** —
+NVIDIA Blackwell cards also **[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only)**; for one person at home,
+**[Strata](#strata-run-by-the-farm-one-person-at-home)** (not released yet) —
 **generates** a [LiteLLM](https://docs.litellm.ai) proxy config that fronts it as one OpenAI‑compatible,
 load‑balanced endpoint, runs the proxy, and broadcasts a UDP discovery beacon so clients find it with
 no URL typed. The engine and the model are chosen in the admin panel, which writes them to the config;
@@ -101,7 +102,7 @@ npm link        # then just `lol <cmd>` anywhere
 | `lol install` / `setup` | One‑time bootstrap: install Ollama + LiteLLM, pull every `models` + `preinstall` entry, set up shared web search (SearXNG) + document OCR (both on by default), document search when it is on (the llama.cpp build + EmbeddingGemma 2, ~0.6 GB), and — only when `llamacpp.enabled` — fetch the llama.cpp engine's build + weights. Idempotent. |
 | `lol init [--force]` | Scaffold a `lol.config.json` in the current directory. |
 | `lol up` / `lol serve` | Ensure Ollama, **pick the Ollama model(s) to serve** (interactive, from what's installed; Enter = default), pull anything missing, start `llama-server` if enabled (fetching build + weights on first run), generate + run the LiteLLM proxy behind the seat gate, start SearXNG + OCR (if enabled) + the beacon + the admin panel, then (vLLM) start or keep vLLM as a job. Foreground; Ctrl‑C stops (vLLM too). |
-| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) + Basalt + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`): a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, since Farm app farm-v0.0.62). |
+| `lol down` | Stop the proxy + `llama-server` + every plugin (SearXNG, TTS, OCR, Classify, speech to text, the message bus, document search, the SVG tracer and its vLLM) + Basalt or Strata + beacon (and any Ollama this CLI started), and the vLLM the farm runs (from the runtime file, or the config when that file is gone). A process number from the runtime file is stopped only while its program was started from this farm's folder (its command line names the folder; the Ollama the farm started says `ollama … serve`): a restart or a logout skips `lol down`, Windows gives the numbers to other programs, and those are named in the log and left alone (`src/proc.js` `ownRuntime`; `lol up`'s clean-up of a run that died and the Farm app's follow the same rule; review n° 30, 2026-12-08, since Farm app farm-v0.0.62). |
 | `lol status` | Health of each Ollama host + the proxy + which models are loaded. Works from any shell. It does not report vLLM or llama.cpp: the panel does (its Serving card, and each engine's section). |
 | `lol fleet` | Every farm on the LAN (this box + peers): health, GPU load, VRAM, loaded models, roles, search URL. |
 | `lol bench` | Load‑test before a workshop: N concurrent chats → first‑token latency (p50/p95) + tokens/s, and how many the seat gate turned away. `--users N --rounds R --model id --url … --people --cancel F --out file.json` (see [Multiple users & capacity](#multiple-users--capacity)). |
@@ -119,7 +120,8 @@ voice toggle (off by default) · `--ocr` / `--no-ocr` override the document‑OC
 
 A farm knows **three** built-in engines — Ollama, llama.cpp (this section) and
 [vLLM](#vllm-run-by-the-farm), each switched to from the panel — plus, on NVIDIA Blackwell cards,
-[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only), and an [`external`](#config--lolconfigjson)
+[Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only), on a Windows computer with an NVIDIA card,
+[Strata](#strata-run-by-the-farm-one-person-at-home), and an [`external`](#config--lolconfigjson)
 server a developer configures (SGLang, TensorRT-LLM, another machine). It serves through **one at a time**.
 Knowing which one is serving is the thing to understand before changing models or sizing for a group.
 
@@ -185,7 +187,8 @@ folder holding `llama-server`; the farm says so rather than failing obscurely.
 (`http://<box>:41997/lol/admin`, and the Farm app's own window) opens on a **Serving** card that
 names the model users see, the engine behind it, the actual `.gguf` or Ollama tag, and how many
 people it serves at once. Under it, **one section per engine** (owner, 2026-10-12), always in this order: Ollama,
-llama.cpp, vLLM (and a fourth, **Basalt** on a Blackwell GPU, or External server while the file holds one). Each section's line opens and closes it and
+llama.cpp, vLLM (and **Basalt** on a Blackwell GPU, or External server while the file holds one; **Strata** stands
+between llama.cpp and vLLM on Windows with an NVIDIA card). Each section's line opens and closes it and
 says, closed, the engine's state (serving, standby, starting, stopped, not installed, cannot run on this computer)
 and its one key fact (the number of models and the default, the model chosen, the model and people at once). The
 serving one opens by itself, and again when the engine changes; the others stay as the person left them (kept in
@@ -334,7 +337,7 @@ a model of no known family gets prefix caching only, and the panel says tools an
 already in `<root>/hf` show as "Also on this computer", with **Add to the list**.
 
 **Switching engines.** Every engine section but the serving one ends with **Serve with …** (Ollama, llama.cpp,
-vLLM, Basalt once it is set up, and "External server" only while the file holds an
+vLLM, Basalt or Strata once it is set up, and "External server" only while the file holds an
 [`external`](#config--lolconfigjson) block), which asks
 first what the switch costs. Opening a section never switches: in the llama.cpp section the model it will serve is
 chosen and downloaded first, then **Serve with llama.cpp** switches ([Which model everyone
@@ -681,6 +684,45 @@ it serves on this GPU, then what it is good for and what to watch, from the meas
   128k and 16 seats, two stops, a switch to Glimmer and back to Qwen4, Start; each with a picture chat through the
   farm's gate.
 
+## Strata, run by the farm (one person at home)
+
+*Not released yet* ([STRATA_ENGINE_PLAN](../docs/plans/STRATA_ENGINE_PLAN.md), approved by the owner 2026-12-30). The
+farm's side is tested with a stand-in; **the real Strata has not run behind the farm on a graphics card yet.**
+
+[Strata](https://github.com/Niko1221/Strata) (MIT) runs one model, Qwen4 35B, on a small NVIDIA card: what the card cannot
+hold stays in the computer's ordinary memory. **For one person at home, not for a class:** its speed is shared, about 300
+tokens a second in all, whether one person asks or eight. Run by hand on a big card held to 8 GB, it gave one person 80
+tokens a second where Ollama gave 30, with answers as good (RESULTS, 2026-12-30).
+
+**Where it is offered.** The panel has a section **Strata** on a Windows computer with an NVIDIA card, unless Basalt or a
+developer's server has its place. **Set up Strata** shows where it can run: a card of 8 GB or more, 64 GB of memory, NVIDIA's
+driver 580.65 or newer. On a computer that lacks one of them, the section says which, with no button. A Mac, Linux and an AMD card were not tried.
+
+**Everything is in that section:**
+- **Set up Strata** downloads 36 GB (its program from GitHub, the model from Hugging Face), checks the size and the checksum
+  of every file against the ones written in the farm (`src/strata.js`), and keeps them in the farm's own folder: `strata/` in the
+  [Model storage](#where-the-models-are-on-disk-model-storage) folder, else `farm/.strata`. It takes 45 GB in all, and the farm asks for
+  10 more to stay free. The farm keeps serving meanwhile; an interrupted download starts that file over.
+- **Serve with Strata** starts it: about a minute, a few more the very first time (it prepares the model). A start that fails
+  puts the engine before it back, and says why.
+- **People at once** (1 to 8; two at first, four on a card of 24 GB) and **Pictures**, with one **Apply**, which restarts it once.
+  Settings that do not start are put back. Each person has 32,768 tokens: no other window was tried.
+- **Strata stopped by itself** is started again once; a second stop within 5 minutes leaves it down, with a **Start** button.
+- **Remove Strata**, while another engine serves, deletes what the setup made, and only that: a file of yours in the folder
+  stays, and the message says which folder.
+
+**What it sends and keeps.** It has no telemetry. The farm also starts it with its updater off and with no way out: the
+address its downloads would use leads nowhere. It listens on this computer only (port 8782), and the farm gives it none of
+its own settings or keys. It writes no conversation. A picture is written while it is read, in a folder the farm empties at
+each start and stop.
+
+**Good to know.**
+- Basalt and Strata use the same place in the farm's settings: a farm that has one is not offered the other.
+- *Move here* in Model storage does not move Strata: it stays where it is and goes on working from there. The review before
+  the move says so. To have it in the new folder, remove it and set it up again.
+- Beside it, scanned pages are read by `gemma4:12b` on Ollama, as beside vLLM and Basalt.
+- It outlives a farm that is killed, as vLLM does. The next start takes it back, or stops it when another engine serves.
+
 ## External: a vLLM you run yourself
 
 **For a developer, not an operator.** To serve vLLM on this computer, an operator uses the panel's **vLLM**
@@ -946,7 +988,7 @@ for the whole farm, and that folder is the source of truth: what is in it is wha
   `lol up`, `lol install`, the Farm app's first-run wizard), and on Linux `vllm/` (vLLM's root for a new install; an
   existing install keeps its root and its `hf/` becomes a link to `vllm/hf`). On Windows the vLLM section offers
   `<folder>\wsl\<distro>` for WSL's Linux disk (vLLM and its weights live in it). Basalt set up after the folder is
-  chosen goes into `basalt/`; **Move here** does not move an earlier `farm/.basalt`. Saved as `storage.dir` (null = the
+  chosen goes into `basalt/`; **Move here** does not move an earlier `farm/.basalt`, nor Strata wherever it is. Saved as `storage.dir` (null = the
   farm's own folders: nothing changes for a farm that never sets it). A **marker**, `<folder>\.lol-storage`, is written
   at the switch: a farm that finds `storage.dir` set and no marker says *The model folder … is missing (is its drive
   plugged in?)* in its log and on the card, and downloads nothing into it and starts nothing from it (no Ollama, no
@@ -1582,6 +1624,8 @@ get *"the farm is busy"*).
 | `POST /lol/admin/basalt-model` | `{ id, action: "download" \| "serve" }` — a model of Basalt's library: download it (checked), or serve it (a job: Basalt restarts on it). |
 | `POST /lol/admin/basalt-update` | Update Basalt to the release the farm pins, its signature checked, in the download slot; used from Basalt's next start (the state's `basalt.release.running` says what serves until then), the old folder kept. |
 | `POST /lol/admin/basalt-settings` | `{ contextLength?, parallel?, vision? }` — Basalt's window, people at once and pictures, one Apply (a job: Basalt restarts). |
+| `POST /lol/admin/strata-setup` | Set up Strata on this computer (Windows, an NVIDIA card of 8 GB or more, 64 GB of memory), in the download slot. *Not released yet.* |
+| `POST /lol/admin/strata` | `{ action: "start" }` after it stopped twice; `{ action: "settings", parallel, vision }` (1 to 8 people, pictures; restarts it once if it serves); `{ action: "remove" }` while another engine serves. *Not released yet.* |
 | `POST /lol/admin/comfyq/hosts` | `{ hosts: [...] }` — the whole list of ComfyQ machines added by their address (`host`, or `host:port` when not 3000): each checked, kept in `comfyq.hosts`, and asked at once by the running plugin, no restart. |
 
 ## Config — `lol.config.json`
@@ -1930,7 +1974,8 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   (a request's own wins): 1.5 for Qwen3.6, which otherwise loops ([Replies that never end](#replies-that-never-end)).
   The farm does everything **around** the model — discovery, the seat gate, the shared password, OWUI
   wiring, web search, the panel — and never installs, starts, restarts or configures the server (except with
-  `external.basalt`, where the farm runs Basalt itself: [Basalt, run by the farm](#basalt-run-by-the-farm-nvidia-blackwell-only)). It
+  `external.basalt` or `external.strata`, where the farm runs [Basalt](#basalt-run-by-the-farm-nvidia-blackwell-only) or
+  [Strata](#strata-run-by-the-farm-one-person-at-home) itself). It
   polls `GET {baseUrl}/models`: unreachable at boot → it falls back to the built-in engine with the
   reason in the panel; dying later → the farm goes unhealthy so clients fail over, exactly like a dead
   llama-server. `contextLength`/`parallel` are declarations, not measurements (no portable endpoint
@@ -1993,7 +2038,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
   `/health`) gets the gate's own 404, and a path with a decoded `..`, `?` or `#` a 400. **A picture, a sound,
   a video or a file must travel inside the request** (a `data:` URL, as Open WebUI and LlmOnLan send them): the gate
   reads a generation's body before seating it and answers a 400 `lol_remote_media` to one that names it by an
-  address, whatever the engine (llama.cpp fetched a public one, 2026-12-22). A body it cannot read as JSON (400), a
+  address, whatever the engine (llama.cpp fetched a public one, 2026-12-22), or by a path (Strata would open the file). A body it cannot read as JSON (400), a
   coded one (`Content-Encoding`, 415) or one over 128 MB (413) is refused the same way, and while the bodies being read
   at once reach 1 GiB a new one is told to wait (503 `lol_busy_reading`, `Retry-After: 5`); so does a computer that is
   already sending 256 MB, and a body that stops arriving for 10 s is dropped (408 `lol_body_stalled`). The panel is
@@ -2011,7 +2056,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
 
 ## What `lol up` does, in order
 
-1. (`external.enabled`, without `external.basalt`) Probe `GET {baseUrl}/models`: answering → the external server serves and
+1. (`external.enabled`, without `external.basalt` or `external.strata`) Probe `GET {baseUrl}/models`: answering → the external server serves and
    llama.cpp stands down (a vLLM's `/metrics` is read once: its KV pool, and a warning when the
    declared seats × window exceed it); not answering → fall back to the built-in engine for this run
    (panel says why).
@@ -2034,7 +2079,7 @@ its MTP head; offered, not the default until a 12 GB card is tried), and an NVFP
    weights + projector (**downloads several GB on a first run** — normally already done at
    `lol install`), spawn it, and health‑wait `/health`. A start failure here falls back to the Ollama
    engine (the panel shows why) and names the likely cause (see the quant ↔ `mtp` rule).
-5b. (`external.basalt`) Start Basalt and wait for it. If it cannot start, the built-in engine serves this run.
+5b. (`external.basalt`, `external.strata`) Start Basalt, or Strata, and wait for it. If it cannot start, the built-in engine serves this run.
 6. (Ollama engine — configured, or after a fallback) Size the context: the `"auto"` probe, cached per
    box after the first time.
 7. (`--coordinator`) discover LAN peer farms and fold them into the routing.

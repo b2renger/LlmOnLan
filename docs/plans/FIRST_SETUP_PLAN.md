@@ -56,7 +56,7 @@ You install the Farm app on a computer. Before any download, one screen:
 - **It says what we measured and nothing more:** *28 of 28 right on our quality check* for the two bigger models, *27 of 28* for the two smaller. The line *it makes more mistakes*
   of the first draft is not used: one question apart is not a difference people would see.
 - **The two small models, measured** (step 0, 2026-12-30, 23:30 and 23:45, on the RTX PRO 6000). The E4B, two people at 16k each: 5.7 GB of graphics memory, about 260 tokens a second for one
-  person. In French, 1.6 refused words in a thousand. The 12B, the card held to 12 GB, two people at 32k each: 11.0 GB, all on the card, about 180 tokens a second. Both read a picture. **The
+  person. In French, 1.6 refused words in a thousand. The 12B, the card held to 12 GB, two people at 32k each: 11.0 GB, all on the card, about 180 tokens a second; in French, 0.8. Both read a picture. **The
   table changed with it:** the 12B from 12 GB, not from 10. Not measured: their speed on a small card, on a Mac, or on a processor alone.
 - **An installed farm doesn't change.** A setup run again shows the farm's own model first, its settings kept. A first setup that stopped half-way can take another model: the first one is
   not downloaded any more.

@@ -10794,6 +10794,9 @@ test('panel: Strata has its own section beside Ollama. Who it is for first; set 
     const unfit = render(adminState({ strata: { ...strata, why: 'Update the driver.' }, externalConfigured: true }));
     assert.ok(/data-serve="strata" disabled/.test(unfit) && sec(unfit).includes('Update the driver.'), 'set up on a computer that cannot run it now: the switch is off and says why');
 
+    const failed = render(adminState({ strata: { ...strata, bootError: 'Strata did not start: the card is too full.' }, externalConfigured: true }));
+    assert.ok(engSummary(failed, 'strata').includes('could not start · the farm serves with Ollama for now') && engIsOpen(failed, 'strata') && sec(failed).includes('Strata did not start: the card is too full.'), engSummary(failed, 'strata'));
+
     const backend = { engine: 'external', alias: 'assistant', model: 'Qwen4 35B-A3B · Strata', contextLength: 32768, contextPerSlot: 32768, slots: 2, slotsVerified: false, baseUrl: 'http://127.0.0.1:8782/v1' };
     const on = render(adminState({ backend, strata: { ...strata, running: true }, externalConfigured: true }));
     assert.ok(engSummary(on, 'strata').includes('serving · 2 at 32k') && engIsOpen(on, 'strata'), engSummary(on, 'strata'));
