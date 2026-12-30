@@ -19,6 +19,8 @@ LlmOnLan/
                          #   pageCheck (a LOL Vibe page run once for its errors), pageGraphs (a page runs a graph)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
+      docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);
+                         #   main/docsWindow.ts opens the window
       chat/              #   LOL Vibe + the Computer — ES modules, no build; IndexedDB `lol-chat` (in DATA_DIR/lol-client)
         main.mjs         #     LOL Vibe entry (+ app/ core/ ctx/ net/ render/ state/ ui/ strings/ css/)
         computer/        #     the Computer surface: layout, library, run bar, drawer (+ code editor),
@@ -30,10 +32,12 @@ LlmOnLan/
         sandbox/         #     host.mjs (the ONLY iframe maker), runner.html (opaque-origin guest,
                          #     lol.orbit), protocol.mjs, lib/ (vendored three / p5 / matter / d3)
         projects/        #     the IDE: agent, bridge, models, schedule, memory, linediff,
-                         #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes
+                         #     annotate (draw on the Preview), handover (a pasted picture into the project), preview-sizes;
+                         #     film.mjs (LOL Motion's list of shots; its panel: ui/film-panel.mjs; its page: assets/agent-page/lol-film.mjs)
         design/          #     svg-sanitize.mjs
     test/                #   unit.js, chat-unit.js (+chat/unit), chat-lint.js, chat-scope.js (not a gate), asar-probe.js,
                          #   chat-harness/ (chat-only Electron over CDP; --real-farm against a scratch farm), mock-farm.js (+mock/), e2e.js (legacy),
+                         #   docs-pictures/ (walks each tutorial in the real client and takes its picture),
                          #   release-check/ (the packaged client before a tag), rehearsal/ (the class rehearsal),
                          #   on-electron.js (tests on Electron's Node), safe-storage.js, mock-dsh.mjs (the agent's stand-in)
     assets/              #   icon.png / icon.svg; skills/ (the coding agent's bundled skills: ponytail, agent-page,

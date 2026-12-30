@@ -277,8 +277,9 @@ the agent choose:** *affiche* (a flat poster), *papier découpé* (cut paper), *
   make on a strong computer: *néon* and *pâte à modeler* are the slow ones. Stay in LOL Vibe until it is done: leaving empties the Preview.
 
 It can use pictures, video clips (.mp4, .webm) and sounds that are **in the project's folder**: a clip made in Blender, a picture from
-ComfyQ, a voice you recorded, your logo in SVG (it is redrawn in the film's style). It does not make those itself. Not possible yet: redoing one
-shot from a button.
+ComfyQ, a voice you recorded, your logo in SVG (it is redrawn in the film's style). It does not make those itself.
+
+**The easier way, since v0.2.34: the tab LOL Motion.** The same films, as a list of shots: change a shot's sentence, its length, its place, or press **Redo this shot**, and the others stay as they are. See the tab **Docs**, tutorials 17 to 21.
 
 ### A page in the Computer (computer-box)
 

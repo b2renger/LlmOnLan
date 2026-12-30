@@ -158,22 +158,25 @@ export function createThreadView(app, el) {
   placeTail();
 
   const scrollToBottom = () => { el.scrollTop = el.scrollHeight; };
+  let releasedAt = 0;
 
   function updateJump() {
     if (!els.jump) return;
     els.jump.classList.toggle('hidden', follow || atBottom);
   }
+  /** The reader reads back: the reply no longer pulls the view. */
+  const release = () => { follow = false; releasedAt = performance.now(); updateJump(); };
 
   if (typeof IntersectionObserver === 'function') {
     new IntersectionObserver((entries) => {
-      for (const e of entries) atBottom = e.isIntersecting;
-      if (atBottom) follow = true;
+      // An entry seen before the reader let go and told after it must not catch them again (p1-stick-bottom, 2026-12-30).
+      for (const e of entries) { atBottom = e.isIntersecting; if (atBottom && e.time > releasedAt) follow = true; }
       updateJump();
     }, { root: el, threshold: 0 }).observe(sentinel);
   }
 
   el.addEventListener('wheel', (e) => {
-    if (e.deltaY < 0 && follow) { follow = false; updateJump(); }
+    if (e.deltaY < 0 && follow) release();
   }, { passive: true });
 
   // §3.8's key path. It used to listen on `el` — which has no tabindex, is never
@@ -188,15 +191,14 @@ export function createThreadView(app, el) {
     const typing = !!focused && focused !== document.body && !el.contains(focused)
       && (/** @type {any} */ (focused).value ? String(/** @type {any} */ (focused).value).length > 0 : false);
     if (typing && e.key !== 'PageUp') return;   // the caret is moving inside text the reader wrote
-    follow = false;
-    updateJump();
+    release();
   });
 
   document.addEventListener('selectionchange', () => {
     if (!follow) return;
     const sel = document.getSelection();
     if (!sel || sel.isCollapsed || !sel.anchorNode) return;
-    if (el.contains(sel.anchorNode)) { follow = false; updateJump(); }
+    if (el.contains(sel.anchorNode)) release();
   });
 
   if (els.jump) {
@@ -796,8 +798,7 @@ export function createThreadView(app, el) {
     scrollToMessage(id, opts) {
       const row = rows.get(id);
       if (!row) return;
-      follow = false;
-      updateJump();
+      release();
       row.node.scrollIntoView({ block: 'nearest' });
       if (opts && opts.flash) {
         row.node.classList.add('chat-flash');

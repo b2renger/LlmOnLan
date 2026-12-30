@@ -29,6 +29,10 @@ farm's `npm test` on the Farm app's Electron (`farm/test/on-electron.js`; this m
 mac/win/linux from **GitHub Releases**, no paid certificates (ad‑hoc mac signing).
 
 Release flow (in `shell/`):
+- **The Docs' pictures, when a screen they show has changed** (since v0.2.34): `node test/docs-pictures/run.cjs --farm <a scratch farm's /lol/self port> --sidecar <the released sidecar, unpacked>` starts the client from the sources on a profile of
+  its own, does what each tutorial says by real clicks and takes its picture, with a ring on what is pressed. `--only id,id` for some, `--keep` then `--attach` to go on in the same client. A button that is not there fails its
+  scene: this is also the test of the tutorials. The farm is a scratch one named *The school farm*, on a real model (the films, pages and graphs in the pictures are really made); nothing is booked on ComfyQ. Needs `LOL_DSH_DIR` (the coding agent's
+  runtime) and `ELECTRON_RUN_AS_NODE` unset. **Look at each picture:** addresses, machine names and paths of the test are replaced by the script, and a new one may not be.
 - **Before the tag, the release check** (TEST_AUTOMATION_PLAN step 3, since 2026-12-05): `npm run pack`, then
   `REH_SIDECAR=<the released sidecar, unpacked> node test/release-check/run.js --farm <a scratch farm's /lol/self port>`:
   the packaged client in a sealed scratch profile (its own `--user-data-dir`, no auto-update, beacons on a private

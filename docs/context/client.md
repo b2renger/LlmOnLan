@@ -19,8 +19,8 @@
   admin API; presence heartbeats to the farm (`POST
   /lol/client-ping` every 10 s: id, name (the hostname), platform, version, idleSec); Blender/mcpo assistant tools are
   **opt-in** (off by default since v0.1.24; a farm recommendation can enable them for non-explicit users).
-  **Three surfaces**, picked by the topbar's segmented control (Open WebUI · LOL Vibe · Computer; the last
-  choice is remembered in `localStorage['lol:view']`): OWUI; **LOL Vibe** (`renderer/chat/main.mjs` + modules
+  **Four surfaces and the Docs**, picked by the topbar's segmented control, in the owner's order (2026-12-30: **LOL Chat · LOL Motion · LOL Vibe · LOL Computer**, then **Docs**; the last
+  choice is remembered in `localStorage['lol:view']`, whose values are still `owui motion chat computer docs`): OWUI, whose tab reads *LOL Chat* and whose tooltip says it is Open WebUI (its page is unchanged); **LOL Motion** and the **Docs** (their own paragraphs below); **LOL Vibe** (`renderer/chat/main.mjs` + modules
   in `app/ core/ ctx/ net/ render/ state/ ui/ strings/ css/` — farm-direct, tok/s + TTFT per reply, a message
   tree, seat-aware sending, a context meter; an answer's code block gets **Preview / Code** tabs: an SVG is drawn, and
   since 2026-11-14 (owner) a web page (`html`, or an untagged block that starts like one) RUNS in the sandbox's live
@@ -304,7 +304,15 @@
   Mediabunny (`lol-mediabunny.mjs`), which also reads a clip picture by picture. The faults are the page's errors, so the page check says
   them after a reply; the agent never gets a picture of the film by itself. The project's server sends .mp4, .webm, .glb, .gltf and .bin
   since `76594944`: before, a page got a 404 for a video or a 3D model of its own project (the released `threejs` skill promised the models).
-  Leaving LOL Vibe empties the Preview, and ends a film being made. The Preview takes all the height its panel has left (since 2026-12-30; it stayed 300 px high before).
+  Leaving LOL Vibe empties the Preview, and ends a film being made there. The Preview takes all the height its panel has left (since 2026-12-30; it stayed 300 px high before).
+  **LOL Motion** (2026-12-30, v0.2.34; LOL_MOTION_PLAN steps 2, 3 and 5): a film as a **list of shots**. It is LOL Vibe's surface laid out otherwise (`css/film.css`, `body[data-view="motion"]`): the panel `ui/film-panel.mjs` on the
+  left, the chat with the agent on the right. A film is a project of kind `film` and the chat bound to it: `film.json` is the list (each shot its name, its seconds, one sentence), `look.mjs` what the shots share, `shots/NN-name/shot.mjs` one
+  file a shot, and a fixed `index.html` that `assets/agent-page/lol-film.mjs` plays (`projects/film.mjs` holds the list's rules, without a DOM). **Redo this shot** asks the agent for that file alone; what it changes beside it is put back when its turn
+  ends, and the panel says so. The page and the panel talk by messages (`servedTalk` in `sandbox/host.mjs`). Each of the two views keeps its own last chat; the Film panel exists in LOL Motion only, and a film opened from LOL Vibe shows its Project panel.
+  The usage report counts LOL Motion as `open.vibe` (no new name without the owner's yes). Harness `k51`, units `film.test.mjs`.
+  **The Docs** (2026-12-30, v0.2.34; DOCUMENTATION_PLAN): `renderer/docs/`: 47 numbered tutorials as data (`tutorials.mjs`), one picture each (`img/`), drawn by `docs.mjs` in the tab **and** in a window of its own (*Open in a window*: `window.html`,
+  `src/main/docsWindow.ts`), which stays in front so a tutorial can be followed beside the app. No farm, no Open WebUI and no network needed. In the texts `**Name**` is a button of ours and must be written in the app (`docs.test.mjs` looks for it),
+  `__Name__` a button of Open WebUI or another program. The pictures are taken by real clicks in the real client, never by hand: `shell/test/docs-pictures` (how, in [release.md](release.md)). The owner validates the tutorials by their number, so adding one in the middle renumbers the rest: say so.
   **Styles and subjects** (2026-12-30, step 1b), three more files of the same folder: `lol-styles.mjs` (seven styles of two palettes each: `affiche`,
   `papier`, `riso`, `carnet`, `argile`, `bd`, `neon`; a style decides how a shape is *made*, its letters, its ground, its passage from shot to shot, its pictures
   a second), `lol-subjects.mjs` (a subject is only its outlines: a person with joints, a crowd, 50 things; nine places with planes that

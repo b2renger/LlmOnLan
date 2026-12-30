@@ -13,11 +13,11 @@ everywhere. They hold together if we keep **one common set of tools, and give ea
 | Window | Its job |
 |---|---|
 | **LOL Chat** (Open WebUI, its page unchanged) | talk, and be offered the right tool |
-| **LOL Motion** (new, later) | assemble in time: a film as a list of shots |
+| **LOL Motion** (since v0.2.34) | assemble in time: a film as a list of shots |
 | **LOL Vibe** | write software: pages, XR, microcontrollers, and boxes for the Computer |
 | **LOL Computer** | do the same thing again and again: sense, decide, act |
 
-The order and the names of the tabs are the owner's (2026-12-30 15:27); today's client still reads *Open WebUI · LOL Vibe · Computer*.
+The order and the names of the tabs are the owner's (2026-12-30 15:27), and the client's since v0.2.34, with **Docs** after them.
 
 **Good news first:** the Computer already has a tool server that Open WebUI reaches, since September. What is missing is a
 way to use a whole graph as one tool, or behind a page.

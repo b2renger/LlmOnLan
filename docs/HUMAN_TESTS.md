@@ -6,7 +6,7 @@ Only what needs the owner's hands, eyes or machines: at most five open at a time
 the plans) is archived in [archive/HUMAN_TESTS_2026-12-04.md](archive/HUMAN_TESTS_2026-12-04.md). A test that is done
 leaves this page for one line under *Done*; its steps stay in git history and the DEVLOG.
 
-**Released (2026-12-30):** client **v0.2.33** (Open WebUI 0.14.3) and Farm app **farm-v0.0.72**. **T17 comes first: what is new, on your Mac.** T16 and T14 part F
+**Released (2026-12-30):** client **v0.2.34** (Open WebUI 0.14.3) and Farm app **farm-v0.0.72**. **T18 comes first: the tutorials, by their number; then T17, on your Mac.** T16 and T14 part F
 are still to run, on these releases; T12 is the client's test on your other machines. A computer whose chat engine was
 0.14.0 keeps it until you click *Check for chat-engine update*. A test here never needs a file of one computer: what it needs is published first (the owner, 2026-12-30).
 Write what you saw under a test. After a test, put back any farm
@@ -16,41 +16,50 @@ setting you changed.
 
 The open tests. What each needs is under its name; the header above says what is released.
 
+### T18 The tutorials, one by one (2 to 5 min each, in any order, a few a day)
+*Needs:* LlmOnLan v0.2.34 and a farm. On your Mac by VPN: `10.10.16.84` (T17, part A).
+1. Open the tab **Docs**. *Open in a window* puts it beside the app and keeps it in front.
+2. Do a tutorial as it is written, with its sentence (**Copy**).
+3. Tell me its number and *works*, or what you saw: *"8 works. 12: no such button."* Also when a sentence is not clear, or a picture is not the right one.
+
+*Expect:* each works as written. **Skip what your computer does not have:** 13 (Blender), 14 (Twinmotion or Unreal, Windows only), 15 (Home Assistant), and 8, 9, 11, 32 if no ComfyQ machine answers through your VPN.
+*Walked by the session on Windows, by real clicks, for the pictures* (DEVLOG 2026-12-30); on a Mac, by nobody yet. Not done to the end there: a picture, a video or a sound really made by ComfyQ (8, 9, 11, 32: no job was booked), a voice (10, 43: no microphone), a push to GitHub (34), and a phone that opens a shared page (28).
+- [ ] Done · Works: · Found:
+
 ### T17 The new release on your Mac, from home: apps, a film, an object, a page in front of a graph (20 min; each part stands alone)
 *Needs:* your Mac with LlmOnLan and the VPN connected. Nothing from the PRO 6000's disk. Any one of parts B to F can be done alone.
 
 **A. The update and the farm (3 min).**
-1. Open LlmOnLan. It fetches **v0.2.33** by itself, or press *Preferences ▸ Startup & updates ▸ **Check for app updates***, then **Restart & install update**.
-   *About* says 0.2.33. If it doesn't update: `LlmOnLan-0.2.33-mac-arm64.dmg` from the [release page](https://github.com/b2renger/LlmOnLan/releases/latest); your data stays. A Mac refuses it the first time, because the app is not signed:
+1. Open LlmOnLan. It fetches **v0.2.34** by itself, or press *Preferences ▸ Startup & updates ▸ **Check for app updates***, then **Restart & install update**.
+   *About* says 0.2.34. If it doesn't update: `LlmOnLan-0.2.34-mac-arm64.dmg` from the [release page](https://github.com/b2renger/LlmOnLan/releases/latest); your data stays. A Mac refuses it the first time, because the app is not signed:
    try to open it once, then *System Settings ▸ Privacy & Security ▸ **Open Anyway***.
 2. A farm doesn't announce itself through a VPN, so its address is typed once: *Preferences ▸ Connection ▸ Add by address*: **`10.10.16.84`** ▸ **Add**, then
    choose it. (It is the Spark that serves Qwen4. The PRO 6000's farm, `10.10.17.145`, answers once its Farm app is open.) The pill at the top turns green with its name, and a chat answers.
 
 **B. The creative apps (5 min).** With the ArtCraft Launcher on the Mac, install **VectorCraft**, open it once, close it.
 1. *Preferences ▸ Creative apps*: VectorCraft is listed among this computer's apps. Switch it on, **Test connection**: ✓.
-2. A new chat in Open WebUI: *"Dessine-moi une affiche A4 vectorielle pour les portes ouvertes de l'école, avec un grand titre et trois formes géométriques."* The picture
+2. A new chat in **LOL Chat** (Open WebUI): *"Dessine-moi une affiche A4 vectorielle pour les portes ouvertes de l'école, avec un grand titre et trois formes géométriques."* The picture
    shows in the answer, with a link to the file.
 3. If you install FilmCraft, GridCraft, SoundCraft or PDFCraft: their row says that their command-line tool is missing, with the line to paste in Terminal.
    *Each of the thirteen answered this test on a Mac rented from GitHub, on 2026-12-30, with no Launcher there. If yours does not, look in the Launcher's settings for a switch about AI agents:
    on Windows the apps answer without it, on a Mac I don't know. Tell me the words you see.*
 
-**C. A film (3 min).** LOL Vibe ▸ **New chat** ▸ **Project** (at the top) ▸ a name. If the panel offers to install the coding agent, accept (about 120 MB, once). Ask:
-*"Fais un film de 20 secondes, en papier découpé, qui raconte la première journée d'une étudiante dans notre école de design."* After a minute or two, in the Preview: **Lire**, then
-**Fabriquer le film (.mp4)** and **Enregistrer**.
+**C. A film (4 min).** The tab **LOL Motion**. If it offers to install the coding agent, accept (about 120 MB, once). Write *"Une étudiante arrive pour son premier jour dans notre école de design : elle hésite devant la porte, puis elle entre."*,
+choose *Cut paper* and 20 seconds, **Make the film**. After two to five minutes the shots are in the list: **Play**. Then open one shot, write *"En gros plan sur son visage, avec une écharpe jaune."* in *What to change*, **Redo this shot**: that shot alone changes. **Make the film (.mp4)**, then **Save**.
 
 **D. An object to print (2 min).** A new project chat: *"Un pot à crayons hexagonal de 10 cm de haut, avec trois compartiments, à imprimer en 3D."* It turns in the Preview when you
 drag it; its button saves an STL that your slicer opens.
 
 **E. A page in front of a graph (4 min).** Another project chat, then the panel's **⋯ ▸ Use the Computer** (on). Ask: *"Dans le Computer, fais un graphe qui reçoit le nom d'un lieu et propose
-trois ambiances sonores pour ce lieu, lance-le pour vérifier, puis fais une page où j'écris le lieu et qui montre les trois ambiances."* Then **Computer** ▸ **Publish** ▸ tick **Published**, and
+trois ambiances sonores pour ce lieu, lance-le pour vérifier, puis fais une page où j'écris le lieu et qui montre les trois ambiances."* Then **LOL Computer** ▸ **Publish** ▸ tick **Published**, and
 nothing else. Back in LOL Vibe, write a place in the page, press its button, **Allow**: three answers in under 10 s. In the Computer, open another graph, then this one again: each box
 still shows what it showed.
 
-**F. A picture changed by ComfyQ, in the chat (3 min; only if a ComfyQ machine answers through your VPN).** A new chat in Open WebUI, **+** ▸ switch on **Image** and **ComfyQ**. *"Une aquarelle d'un
+**F. A picture changed by ComfyQ, in the chat (3 min; only if a ComfyQ machine answers through your VPN).** A new chat in **LOL Chat**, **+** ▸ switch on **Image** and **ComfyQ**. *"Une aquarelle d'un
 phare au bord de la mer"*, then *"maintenant, le même phare de nuit"*: the second message changes the first picture by itself, with no question about how.
 
 *Expect:* each as written. **Tell me, for each part, *works* or what you saw**; an odd or English word in an answer is the model, not the app. And whether you would show the film to somebody. *Walked by the
-session on Windows with these kinds of sentences* (DEVLOG 2026-12-30): the film in 58 s and its .mp4 in 6 s; the graph and its page in 53 to 60 s; nine objects of ten right at the first answer, the tenth after one *Try to fix the errors*; the picture changed at once in 11 chats of 12.
+session on Windows with these kinds of sentences* (DEVLOG 2026-12-30): a film in LOL Motion in 97 s in the client, 75 s to 8 min 44 s on the bench; the graph and its page in 53 to 60 s; nine objects of ten right at the first answer, the tenth after one *Try to fix the errors*; the picture changed at once in 11 chats of 12.
 - [ ] Done · Found:
 
 ### T14 The PRO 6000's farm on farm-v0.0.72: the gate one computer cannot fill (3 min); an old document and your model's name, if you want them

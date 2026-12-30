@@ -226,11 +226,11 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   while its id is the name the operator chose in the farm panel (`gemma4:26b` by default on Ollama, `assistant` on
   llama.cpp and vLLM). That id is stable, so the operator can swap the checkpoint underneath without breaking your
   existing chats.
-- **Three surfaces** — the topbar switch picks **Open WebUI** (documents, RAG, web search, voice,
-  history), **LOL Vibe** (a fast chat straight to the farm; no documents — and its **IDE**, below) or the
-  **Computer** (boxes wired into small programs: data, pictures, the microphone and webcam, sound, boards and
-  lights — [the tutorial](LOLCHAT_COMPUTER_TUTORIAL.md), and the Learn shelf inside it); the app remembers your
-  last choice.
+- **The tabs** — the switch at the top picks **LOL Chat** (Open WebUI: documents, RAG, web search, voice,
+  history), **LOL Motion** (a film as a list of shots, since v0.2.34), **LOL Vibe** (a fast chat straight to the farm; no documents — and its **IDE**, below),
+  **LOL Computer** (boxes wired into small programs: data, pictures, the microphone and webcam, sound, boards and
+  lights — [the tutorial](LOLCHAT_COMPUTER_TUTORIAL.md), and the Learn shelf inside it) or the **Docs**: 47 short tutorials with a picture, one a feature, which *Open in a window* puts beside the app. The app remembers your
+  last choice. (Before v0.2.34 the first three read *Open WebUI · LOL Vibe · Computer*.)
 - **The connection pill** (top bar) shows the farm and its free seats (`· 2/3 free`), and how many messages
   are queued at the model when the farm reports it (`· 12 waiting`: a new message waits its turn, so its first
   word is slow). Amber means wait — connecting, every seat busy, messages queued, the farm not responding, or

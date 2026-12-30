@@ -28,8 +28,8 @@ your task touches before you act, and no others.
    vLLM or, on NVIDIA Blackwell cards, Basalt from the panel; an external server from the file) behind LiteLLM and the farm's seat gate, the shared plugins,
    the admin panel, and a UDP beacon so clients find it.
 2. **The client shell** (`shell/`, Electron + TypeScript): supervises the Open WebUI sidecar, finds the farm, keeps all
-   data in a folder the person chooses, and adds two surfaces of its own: **LOL Vibe** (chat and the coding agent) and
-   **the Computer** (the node graph).
+   data in a folder the person chooses, and adds the surfaces of its own: **LOL Motion** (films from code), **LOL Vibe** (chat and the coding agent),
+   **LOL Computer** (the node graph) and the **Docs** (a tutorial for each feature).
 3. **Open WebUI**: vendored, version-pinned, **unmodified**.
 4. **The Farm app** (`farm-app/`, Electron): the operator's installer and window on the farm.
 

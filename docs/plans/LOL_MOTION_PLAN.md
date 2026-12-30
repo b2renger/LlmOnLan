@@ -1,6 +1,6 @@
 # LOL_MOTION_PLAN: films made from code, shot by shot, with Blender, the Craft apps and ComfyQ
 
-**Status: steps 1, 1b and 7b are released in client v0.2.33 (2026-12-30), and the owner asked for the tab at once (19:21: *"the lol motion tab now aswell"*). Before that: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, every question below is answered but 6 (fonts and music). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
+**Status: steps 1, 1b and 7b are released in client v0.2.33 (2026-12-30); the owner asked for the tab at once (19:21: *"the lol motion tab now aswell"*), so steps 2 (the list, with *Redo*), 3 (the tabs' names and their order) and 5 (the window) are built the same evening for v0.2.34. Next: 4 (*Open in EffectCraft / AniCraft*), 1c (people who sit), the agent's own look at its film, then the ComfyQ and Blender makers. Before that: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, every question below is answered but 6 (fonts and music). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
 further and have subjects and styles , we need to have professional motion design films"*. Step 1b (subjects and styles) answers it: built on `main` the same night, not released, and shown to nobody yet (the owner, 13:40).**
 The order (*"1, yes"*, 19:46): **the skill and three test films first, the window after.** The ask (18:29): *"I am thinking about building
 a lol motion tab to build videos from code aswell"*, and (19:29) *"a lol motion window that could orchestrate code and mcps
@@ -25,7 +25,7 @@ project's folder.
 
 ## Where it stands among the tabs
 
-**LOL Chat · LOL Motion · LOL Vibe · LOL Computer** (the owner, 2026-12-30 15:27). Today the bar reads *Open WebUI · LOL Vibe · Computer*.
+**LOL Chat · LOL Motion · LOL Vibe · LOL Computer** (the owner, 2026-12-30 15:27), then **Docs**. The bar reads so since v0.2.34; before, *Open WebUI · LOL Vibe · Computer*.
 
 - *LOL Chat* is our tab's name, in our own bar. The page inside stays Open WebUI, with its name and its logo, and the tab's tooltip says it: *Chat, with Open WebUI*.
 - **The names and the order can come before the window:** *LOL Chat · LOL Vibe · LOL Computer* first, then LOL Motion takes the second place. In one piece, after v0.2.33.

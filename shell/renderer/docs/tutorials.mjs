@@ -79,7 +79,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     leaves: 'The file goes to the farm to be read. The farm keeps nothing; the document stays on this computer.' },
   { n: 6, id: 'knowledge', group: 'owui', tab: 'owui', title: 'Keep documents for every chat',
     what: 'A collection of documents (a course, a rulebook) you call in any chat, without giving the files again.',
-    steps: ['In the left bar, press __Workspace__ (the four squares), then __Knowledge__, then the **+** at the top right.', 'Give it a name and a sentence, and press __Create Knowledge__.', 'Drop your files in it, and wait until they are read.',
+    steps: ['In the left bar, press __Workspace__ (the four squares), then __Knowledge__, then the **+** at the top right.', 'Give it a name and a sentence, and press __Create Knowledge__.', 'Drop your files in it, or press its **+**, then __Upload files__. Wait until they are read.',
       ['In a chat, type `#`, pick the collection, and ask.', { fr: 'Quelles sont les dates de rendu de ce semestre ?', en: 'What are the hand-in dates of this term?' }]],
     fail: [['The answer misses something that is in a file', 'Ask with the words the document uses, or drop that one file in the chat (tutorial 5).']],
     leaves: 'The text goes to the farm once, to be made searchable, and comes back. The collection is on this computer.' },

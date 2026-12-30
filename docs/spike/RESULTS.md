@@ -3826,3 +3826,17 @@ whole during all its movement; and a check by code. **Ten new sentences, written
 - **Drawing:** a draft (grey light, true colours, 640 × 360, one picture in three) 2 s in all; the finished shot (EEVEE, 1280 × 720, 4 to 5 s of film) 10 to 16 s on the PRO 6000. *Not measured:* a school laptop.
 - **What this does not say:** the eye is one session's, not a teacher's; ten sentences, simple ones; nothing on people, animals or real places.
 - Files: `runs/motion/` (`blender-shots.mjs`, `shot.py`, `lol3d.py`, `sheet.mjs`, `shots.json`, `shots-new.json`).
+
+## LOL Motion: a film as a list of shots, one file a shot (2026-12-30, 19:50-21:10)
+
+LOL Vibe's real agent (`docs/spike/ide/run.js`), Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, thinking on, 32,768 tokens a step, with the guide `motion` as v0.2.34 ships it. Tasks `f01` to `f07`: a film from one sentence. Tasks `r01` to `r05`: one shot of a finished film, by a sentence, the other shots to be left alone. *Right* = the list and its files are what they must be, checked by program; *faults* = what the film's own check says when it plays.
+
+| | Right | Time s, median (min to max) | Tokens written, median (max) | Faults when it first plays |
+|---|---|---|---|---|
+| Five new films (15 to 20 s) | 5 of 5 | 234 (198 to 524) | 12,439 (27,974) | 2 films with none, 3 with one or two |
+| The three with faults, after one *Try to fix the errors* | - | 37 to 120 more | - | **one left in each: a text hard to read on its ground** |
+| A film asked in LOL Vibe, not in the tab | 1 of 1 | 216 | 11,664 | none |
+| An older film, made before the tab, changed where it is | 1 of 1 | 75 | 3,897 | none |
+| **One shot redone** (the guide before it was shortened to 10 KB) | **5 of 5, the other shots untouched** | 152 (57 to 226) | 8,702 (14,347) | none |
+
+In the real client, one film: the tutorial's sentence, five shots, 20 s of film, no fault, in 97 s, while another tab was in use. **Limits:** one draw a task; nobody but the check judged these films; the words that are hard to read are the fault that stays, and the agent does not see its film. Next for it: let the style itself put a ground behind a text that needs one.
