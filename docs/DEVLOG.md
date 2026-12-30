@@ -27,6 +27,9 @@ commit so the history records that a feature was tested + documented before it w
 - **Checks:** unit suites 2,208 passed on the client, 372 on the farm, the Farm app's 3; the whole harness on `b50dc514` (19:20) and again with the Mac's corrections and that wait (20:08 to 20:15), over four slots: 458 of 459 each time. The first miss was `k1-runbar-stop` (Stop's place, while the client was being packed; passes alone three times of three), the second `h0-bridge-extract` (a refusal it causes on purpose, heard in time on a busy computer: allowed now); the release check on the packed client (`0.2.32+n51a`, built from `b50dc514`, before the Mac's three corrections and the guide's last wording; Open WebUI 0.14.3, `--hostile`): **passed**,
   the scratch farms served by spark-59f9 because the graphics card was ComfyQ's that evening.
 - **Turned over on the way:** the pack failed on a locked `app.asar` in `shell/dist` (no client ran from there; the editor is the likely holder), so it went to the scratch folder with `-c.directories.output`.
+- **Published (read at 20:49):** both tags pushed at 20:33. *release-farm* green on the three systems. *release*: Windows and Apple chips up, the two Linux builds and the Intel sidecar still running (they go one after the
+  other); the Mac's installers for both chips, `latest-mac.yml`, the arm64 chat engine and the arm64 coding agent are there. The four sums present are the same as GitHub's own digests. The owner's page:
+  `docs/reports/2026-12-30-2049-v0-2-33-is-out.html`.
 
 ## 2026-12-30 (17:00-19:02), by day: **a picture and ComfyQ in one Open WebUI chat** (the owner's log of 16:57; branch `comfyq-chat-pictures`, never pushed)
 
