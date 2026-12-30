@@ -262,6 +262,7 @@ export default (test) => {
       ...('computer' in o ? { computer: () => o.computer } : {}),
       ...(o.pageLibs ? { pageLibs: o.pageLibs, pageAsks: o.pageAsks } : {}),
       ...(o.threeLib ? { threeLib: o.threeLib } : {}),
+      ...(o.scultaLib ? { scultaLib: o.scultaLib } : {}),
       ...(o.lan ? { lan: o.lan } : {}),
       ...(o.checkPage ? { checkPage: o.checkPage } : {}),
     });
@@ -490,6 +491,28 @@ export default (test) => {
       assert.equal(fs.readFileSync(orbit, 'utf8'), '// mine', 'never over an edit');
       assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/three.core.js', bundle), 0, 'a second request copies nothing');
       assert.equal(S.ensureVendorThree(r.dir, 'vendor/three/x.js', undefined), 0, 'no bundle (the bench, tests): nothing');
+    } finally { await r.studio.dispose(); }
+  });
+
+  test('studio: sculta lands in vendor/sculta/ the same way, beside three.js and not with it, and its engine is served as WebAssembly', async () => {
+    const assets = path.join(HERE, '..', '..', '..', 'assets');
+    const r = rig({ threeLib: path.join(assets, 'three-r187'), scultaLib: path.join(assets, 'sculta-0.6.0') });
+    fs.writeFileSync(path.join(r.dir, 'index.html'), '<h1>a page</h1>');
+    try {
+      const s = await r.studio.serve(PID);
+      const port = new URL(s.url).port;
+      const at = (/** @type {string} */ p) => get(s.url, { host: `127.0.0.1:${port}`, path: p });
+      assert.equal((await at('/vendor/three/three.module.js')).status, 200);
+      assert.equal(fs.existsSync(path.join(r.dir, 'vendor', 'sculta')), false, 'a page that draws with three.js alone gets three.js alone');
+      const own = await at('/vendor/sculta/solid.mjs');
+      assert.equal(own.status, 200);
+      assert.match(own.type, /javascript/, 'a module, or the page refuses it');
+      const wasm = await at('/vendor/sculta/wasm/sculta.wasm');
+      assert.equal(wasm.status, 200);
+      assert.equal(wasm.type, 'application/wasm', 'what a browser compiles while it arrives');
+      assert.ok(fs.readFileSync(path.join(r.dir, 'vendor', 'sculta', 'wasm', 'sculta.wasm')).equals(fs.readFileSync(path.join(assets, 'sculta-0.6.0', 'wasm', 'sculta.wasm'))));
+      assert.ok(fs.existsSync(path.join(r.dir, 'vendor', 'sculta', 'LICENSE')), 'its licence with it');
+      assert.equal((await at('/vendor/sculta/..%2f..%2fescape.js')).status, 404);
     } finally { await r.studio.dispose(); }
   });
 

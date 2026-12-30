@@ -137,7 +137,7 @@ export function view(objects, { parent = document.body, background = 0xe9e6df, t
   const fit = () => {
     const w = parent === document.body ? innerWidth : parent.clientWidth;
     const h = parent === document.body ? innerHeight : parent.clientHeight || innerHeight;
-    camera.aspect = w / h;
+    camera.aspect = w / h || 1;   // a Preview still opening is 0 px wide
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   };

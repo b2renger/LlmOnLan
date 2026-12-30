@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : un écrou hexagonal et son boulon, posés côte à côte.

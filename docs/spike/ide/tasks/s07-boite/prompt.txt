@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : une boîte ronde avec son couvercle qui s'emboîte, le couvercle posé à côté.

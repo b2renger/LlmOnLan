@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : un vase torsadé à six côtés, creux, ouvert en haut.

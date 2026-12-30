@@ -11,7 +11,7 @@ const http = require('http');
 const path = require('path');
 const { checkPage } = require(path.join(__dirname, '..', '..', '..', '..', 'shell', 'build', 'main', 'pageCheck.js'));
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.wasm': 'application/wasm' };
 function serve(dir) {
     return new Promise((resolve) => {
         const server = http.createServer((req, res) => {

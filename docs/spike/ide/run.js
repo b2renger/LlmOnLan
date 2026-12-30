@@ -17,6 +17,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const S = require(path.join(ROOT, 'shell', 'build', 'main', 'studio.js'));
 const TASKS = path.join(__dirname, 'tasks');
 const THREE_LIB = path.join(ROOT, 'shell', 'assets', 'three-r187');
+const SCULTA_LIB = path.join(ROOT, 'shell', 'assets', 'sculta-0.6.0');
 const [, , label, endpoint, ctxArg, model, maxTokArg, taskArg, repArg] = process.argv;
 if (!taskArg) { console.log('usage: node run.js <label> <farm /v1 URL> <context per person> <model id> <maxTokens> <task,...> [rep]'); process.exit(2); }
 const rep = repArg || '1';
@@ -112,6 +113,7 @@ async function runTask(task) {
     // checks, so a page written the threejs skill's way can draw (a page that asks a CDN gets nothing, as in the client).
     if (/vendor\/three\//.test((() => { try { return fs.readFileSync(path.join(dir, 'index.html'), 'utf8'); } catch { return ''; } })())) {
         S.ensureVendorThree(dir, 'vendor/three/three.module.js', THREE_LIB);
+        S.ensureVendor(dir, 'vendor/sculta/solid.mjs', S.VENDOR_SCULTA, SCULTA_LIB);
     }
     const check = runCheck();
     // IDE_PAGE_CHECK=1: the page runs once with the client's own check (errors, outside requests), recorded, no fix sent.

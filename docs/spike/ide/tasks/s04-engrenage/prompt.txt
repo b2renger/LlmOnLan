@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : un engrenage de 24 dents avec un trou au milieu et cinq trous d'allègement.

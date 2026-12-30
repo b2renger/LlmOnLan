@@ -14,7 +14,7 @@ const SKILLS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..
 export default (test) => {
   const names = fs.readdirSync(SKILLS).filter((n) => fs.statSync(path.join(SKILLS, n)).isDirectory());
 
-  test('the bundled ones are the ten the docs name', () => {
+  test('the bundled ones are the eleven the docs name', () => {
     assert.deepEqual(names.sort(), ['agent-page', 'computer-box', 'computer-page', 'devices', 'graphify', 'motion', 'ponytail', 'shader-art', 'slides', 'solid', 'threejs']);
   });
 

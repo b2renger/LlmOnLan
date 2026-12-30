@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : une tasse à café avec son anse et sa soucoupe.
