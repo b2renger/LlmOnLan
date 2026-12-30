@@ -3859,6 +3859,16 @@ calls); every miss and every name on an ordinary question read by eye.
 - **Weak:** without an architecture app, a filmed walk through a building is sent to LOL Motion, with an honest caveat (a drawing, not a photograph).
 - **Limits:** one draw a request; one model.
 
+**Does the list cost the ordinary answers anything?** (23:35-23:56, same farm and model, thinking on.) The 28 questions of `spike_bench.py quality`, three times each way, then its ten coding questions eight times each way; the longest list (16 apps and LlmOnLan's three tabs) against none.
+
+| | Without the list | With it |
+|---|---|---|
+| The 28 questions, three times | 28, 28, 28 | 27, 27, 26 |
+| The ten coding questions, eight times | 78 of 80 | 77 of 80 |
+| Every coding question together | 108 of 110 | 104 of 110 |
+
+Three of the four misses with the list in the first row were coding questions (the fourth, a calculation), so those were asked again: over all of them, no difference shown (p about 0.28). A loss of a few answers in a hundred can't be excluded. Not measured: the short list of a computer with no creative app (1,295 characters).
+
 ### LOL Vibe: a word to the agent while it works (2026-12-30, 23:10)
 
 `docs/spike/runs/tell_bench.js`, LOL Vibe's real agent on Qwen4 (NVFP4, Basalt 0.10, spark-59f9): ten jobs, one sentence said during each. Counted in the last request the model received, then in the files.
@@ -3870,3 +3880,29 @@ calls); every miss and every name on an ordinary question read by eye.
 | After its last words | 3 | 3 | 0 | 0 |
 
 **Limits:** one draw a job; the same ten with nothing said (the control) were not run; not checked on a Mac or on Linux, nor in LOL Motion's chat.
+
+## ComfyQ from the chat (2026-12-30, 22:25-23:49)
+
+`docs/spike/runs/owui_comfyq_picture_check.js` with the set `owui_comfyq_files_set.js`: the released Open WebUI and the client's own ComfyQ tool, a stand-in ComfyQ that gives real cards' guides and answers like it (nothing is booked on a real machine), the file window answered by the test. Qwen4 (NVFP4, Basalt 0.10) on spark-59f9.
+*Right* = the right card, one window for each file it wants, one booking and no more, the result in the answer.
+
+| | Right |
+|---|---|
+| Sixteen requests (a song, sea waves, a piano, a poster, a photo as a video, an object in 3D, a wrong file, a window closed, a file picked late…), four draws each | **56 of 64** |
+| Of these, the twelve kinds with no fault at all | 48 of 48 |
+| The four others: a photo as a video (English) 3 of 4 · a song 3 of 4 (once booked twice) · a song in another style 2 of 4 · a portrait that says a recording 0 of 4 | 8 of 16 |
+
+Then the words that say when a card starts from a file were moved up in the tool's text (**these are v0.2.35's**), and six requests asked again, four draws each:
+
+| | Before | After |
+|---|---|---|
+| A song in another style: the window for the person's song opens | 2 of 10 | **3 of 4** |
+| The same, right to the end | 2 of 10 | 1 of 4 |
+| A portrait that says a recording: both windows open | 10 of 10 | 3 of 4 |
+| The same, booked without a question | 2 of 10 | 0 of 4 |
+| A song, a photo as a video, two pictures, a wrong file | - | 16 of 16 |
+
+- **What is counted wrong there is mostly a question.** For the portrait, the model asks how long the recording is, or what the place looks like, before it books: the card's guide asks for both. The test answers nothing, so nothing is booked. *Not tried:* a person who answers.
+- **A song "of mine" in another style** sends the model looking for the words in the person's chats and notes first; it then makes a new song on the same line, and says so.
+- **One request is one job:** the double booking came once in 64, the model having corrected its own lyrics after the song was made; the tool's text now says to read them again before, and none came in the 24 that followed.
+- **Limits:** one model; no real job of each kind.
