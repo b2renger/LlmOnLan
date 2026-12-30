@@ -3,7 +3,16 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-30) — released: client `v0.2.33` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
+## Build status (2026-12-30) — released: client `v0.2.34` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
+
+> **Client v0.2.34, released 2026-12-30 (the owner's word of 19:21: "give me a release to test with new features").** What a person gets:
+> - **the tabs in the owner's order:** LOL Chat · LOL Motion · LOL Vibe · LOL Computer · Docs. *LOL Chat* is Open WebUI, unchanged, with its own name and logo inside;
+> - **LOL Motion** ([LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) steps 2, 3 and 5): a film made of code as a list of shots; each shot's sentence, length and place changed by hand, **Redo this shot** alone, the `.mp4` made on the computer;
+> - **the Docs** ([DOCUMENTATION_PLAN](../plans/DOCUMENTATION_PLAN.md)): 47 numbered tutorials with pictures of the real app, in the tab or in a window of their own, with no farm and no network;
+> - four faults corrected: LOL Computer's *Publish* panel lost the words typed after the name; a third box landed on the two others; a long path ran out of its card; a reply that streams pulled a reader who had scrolled up back down.
+>
+> **Checked:** on Windows, on `5e1abc01`: the whole harness 460 of 460, the lint 0; the unit suite 2,224/0/1 skipped on `4da8c7eb`; the release check (`--hostile --farm2`) passed on the packed `4da8c7eb`, whose code is the tag's (only pictures and tests changed after it): five tabs, 47 tutorials with 47 pictures, the Docs in their own window and back. On a hosted Mac, twice: unit 2,223/0/2 skipped, harness **444 of 459** (`52836009437`), then **453 of 460** (`52839079236`) on the same app code. The nine that failed only in the first run (a reply continued, the canvas's fit among them) passed in the second, as one did the other way round: the slow Mac. The six that failed in both failed on v0.2.33 too: `k27-converse`, `k9-fit`, `k11` twice, `c1-canvas-contract`, `p0-skeleton-dark`.
+> **Not checked:** the packed client on a Mac; the tutorials that need a ComfyQ job, a microphone, a GitHub account or a phone, to their end; all of these are HUMAN_TESTS T18. **Left out:** *Open in EffectCraft / AniCraft*, the agent's own look at its film, people who sit.
 
 > **Client v0.2.33 and farm-v0.0.72, released 2026-12-30 (the owner's word of 19:21: publish, then test on a Mac).** What a person gets:
 > - **the thirteen ArtCraft apps** behind one tool of the chat, each with its switch ([APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) steps 0 to 2; on Windows each did a job; on a Mac each answers *Test connection*, no job tried yet), and Preferences in a new order;

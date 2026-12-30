@@ -98,8 +98,8 @@ released. **Left for you:**
 - part B: the pill on your Mac;
 - part D: what still feels heavy in LOL Vibe, and whatever felt hidden (it was T11).
 
-*Needs:* the released client **v0.2.33** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
-*About* says 0.2.33. Your farm; a phone or a second computer on the same network for step 3.
+*Needs:* the released client **v0.2.34** on your laptop: LlmOnLan updates itself (or *Check for app updates*), and
+*About* says 0.2.34. Your farm; a phone or a second computer on the same network for step 3.
 1. LOL Vibe, a new project chat: *"une scène 3D : un système solaire qu'on fait tourner à la souris"*. Open the
    **Preview**: the scene draws and turns when you drag. three.js is now in the project, under `vendor/three/` (put
    there by LlmOnLan the first time the Preview opened the page): **Files ▾** lists it once the page has loaded.
@@ -124,7 +124,7 @@ computer's client (F fills the screen with the slide; your keyboard's Esc leaves
 the deck look, and the share on a phone.
 
 **Part B, the pill on your Mac (1 min):** the fix for *"the pill says No server orange, but
-I can talk with qwen4"* (2026-12-17), released in v0.2.30. The Mac updates itself; *About* says 0.2.33. Open it on the office Wi-Fi.
+I can talk with qwen4"* (2026-12-17), released in v0.2.30. The Mac updates itself; *About* says 0.2.34. Open it on the office Wi-Fi.
 1. The pill at the top names the PRO 6000's farm (not *No server*) within a few seconds.
 2. The farm's panel counts **1** client (or one more than before) and lists the Mac; *1 of 48 seats in use* while you chat (the PRO 6000's 48).
 *Expect:* both. Checked before the tag on this PC (the release check, `--endpoint-only`: the farm counted the client
@@ -139,7 +139,7 @@ seen by the session on 2026-12-23. Only you can say what still feels heavy, and 
 - [ ] Done · Found:
 
 ### T16 A photo of yours in an Open WebUI chat, edited by ComfyQ (3 min, this computer)
-*Needs:* the released client **v0.2.33** (2026-12-30). Since v0.2.31 it has the review of 2026-12-24: a picture job
+*Needs:* the released client **v0.2.34** (2026-12-30). Since v0.2.31 it has the review of 2026-12-24: a picture job
 the farm loses track of for a minute is cancelled and said (it locked the computer out of ComfyQ for an hour), no
 picture leaves for a job that is refused, LOL Vibe's Generate counts the jobs ahead and keeps nothing of a chat you
 delete, *Go ahead* and *Try to fix* stay the agent's with Generate on, an upload the farm turns away is tried again,
@@ -157,20 +157,20 @@ ComfyQ's AN-A6000 up. (Yours to delete, left by a failed engine download of 2026
 session on a drawn landscape through this page (2026-12-23 14:57–15:00: the sky orange, the sun and field kept).
 - [ ] Done · Found:
 
-### T12 v0.2.33 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
+### T12 v0.2.34 on your other machines: the app, then the chat engine 0.14.3 (10 min a machine)
 *Needs:* a computer whose chat engine is still v0.14.0 (installed as v0.2.30 or before), with chats you know (one with a
 regenerated answer, one with a file), and one computer with no LlmOnLan, both on the office network with the PRO 6000's
 farm. **One way:** once Open WebUI 0.14.3 has opened a data folder, 0.14.0 cannot open it again. The client keeps a copy
 of the old database beside it (`webui.db.before-owui-0.14.3`), but nothing puts it back by itself.
-1. **The update:** the app updates itself to v0.2.33 (or *Preferences ▸ Startup & updates ▸ Check for app updates*). After its
-   restart, *About* says v0.2.33 and the chat engine still says **v0.14.0**: the app never changes it by itself.
+1. **The update:** the app updates itself to v0.2.34 (or *Preferences ▸ Startup & updates ▸ Check for app updates*). After its
+   restart, *About* says v0.2.34 and the chat engine still says **v0.14.0**: the app never changes it by itself.
 2. *About ▸ **Check for chat-engine update***: *v0.14.3 available — downloading…*, then **Restart to apply**. Wait for
    Open WebUI (longer this once: it converts the folder). Open your three old chats and ask a new question.
 3. **The new things:**
    - T16 (a photo edited through **+ ▸ Image**);
    - on a computer with Twinmotion or Unreal 5.9, its switch in *Preferences ▸ Creative apps* and **Test
      connection**.
-4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.33-windows-x64.exe` (or the Mac
+4. **The fresh install:** on the computer with no LlmOnLan, install `LlmOnLan-Setup-0.2.34-windows-x64.exe` (or the Mac
    or Linux one). It downloads Open WebUI 0.14.3 by itself; then a chat answers.
 
 *Expect:* 1–4 as written; every old chat there with its branches and file. Say which machine, which system, and how
