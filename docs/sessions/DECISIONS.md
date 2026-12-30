@@ -11,6 +11,12 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (22:33), by day; recorded at 22:34.** To the list of the next ten features, the release dates and two questions: *"Yes to all but don't wait continue to build all 10 features until the end and test document commit and push. You can spawn a few more agents if you need to."* So:
+  - (1) **All ten are built now, one after the other or side by side, without waiting for an answer:** ComfyQ from the chat, the chat's suggestions, a word to the agent while it works, its own programs, LOL Motion's look at its film, *Open in EffectCraft / AniCraft*, the
+    farm's first setup, Strata beside Ollama, ComfyQ and Blender as makers of a film's shots, and LOL Computer that finds and follows. Each one tested, documented, committed and backed up.
+  - (2) **LOL Computer finds and follows objects, bodies and hands** in a picture or a camera: yes (COMPUTER_SENSES_PLAN steps 1 to 3), with that plan's sentence for privacy.md.
+  - (3) **Client v0.2.35 may be published by the session itself once every check passes.** The releases after it were not named: each still needs a go.
+  - (4) **A few more agents than the three explorers, for this work.**
 - **2026-12-30, the chat (19:40), by day; recorded at 19:40.** The two last open questions: *"ok yes to those two. You'll need to commit push and continue to document meticulously"*. So:
   - (1) **A word to the agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](../plans/SPEAK_WHILE_IT_WORKS_PLAN.md)): built after v0.2.33, words only at first, typed.
   - (2) **Sophon-Realtime v2, 4-bit, may be downloaded (22 GB) and tried for one evening** ([LOCAL_LIVE_PLAN](../plans/LOCAL_LIVE_PLAN.md)), once ComfyQ no longer needs the graphics card.

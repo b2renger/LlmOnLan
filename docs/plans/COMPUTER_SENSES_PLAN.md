@@ -1,7 +1,7 @@
 # COMPUTER_SENSES_PLAN: the Computer sees and hears, live
 
 **Status: step 0 approved by the owner, 2026-12-30 (*"Vision: a yes to measure it … => Yes"*), and measured on this computer;
-the school laptop is left. Steps 1 and later: proposed, 2026-12-29, nothing built.** The asks: *"object detections with bounding
+and on a MacBook M1. Steps 1 to 3 approved by the owner, 2026-12-30 (22:33, *"Yes to all"*: LOL Computer finds and follows objects, bodies and hands), being built. Steps 4 and later: proposed.** The asks: *"object detections with bounding
 boxes, 6DOF spatial tracking, media pipe, pose tracking and identification … and also audio algorithms"* (18:29); tracking
 in the sense of BundleSDF, and identification *"just for experiments but not only faces objects, poses"* (19:46). Part of
 [the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Teaching
