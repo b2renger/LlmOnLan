@@ -374,6 +374,8 @@ export default [
             const ids = await waitRows(h, 2);
             const victim = ids[0];                              // the newest is first
             const survivor = ids[1];
+            // Its title is written after its first message: on a slow Mac the row still said "New chat" (2026-12-30).
+            await h.waitFor((id) => /second chat/.test((document.querySelector(`.chat-thread-row[data-id="${id}"]`) || {}).textContent || ''), { args: [victim] });
 
             // 1. refused
             await h.eval((id) => {

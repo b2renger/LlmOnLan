@@ -1,6 +1,6 @@
 # LOCAL_LIVE_PLAN: a live conversation with the farm, in French, with nothing leaving the school
 
-**Status: proposed, 2026-12-29. Nothing is built.** The owner (20:22), on Gemini Live: *"ok but we need a local alternative do
+**Status: proposed, 2026-12-29; step 5's trial approved by the owner, 2026-12-30 19:40 (*"ok yes to those two"*): Sophon-Realtime v2, 4-bit, 22 GB, one evening, its built-in voice only. Nothing is built.** The owner (20:22), on Gemini Live: *"ok but we need a local alternative do
 some research in parallel to update and come with a plan on this"*. It takes the place of
 [the Gemini plan](GEMINI_LIVE_PLAN.md), which is not built. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in
 [LIVE_TEACH_EXPORT](../research/LIVE_TEACH_EXPORT_2026-12-29.md).
@@ -74,4 +74,4 @@ Today's rules stay: a person presses Start, never a model; no emotion reading, n
 ## Questions
 
 1. **Steps 0 and 1 first?** Recommended: yes. They are small, and Converse gets better for everyone.
-2. **May I download Sophon-Realtime v2 for step 5** (about 22 GB)? Recommended: yes, for one evening. Default: not downloaded.
+2. **May I download Sophon-Realtime v2 for step 5** (about 22 GB)? Recommended: yes, for one evening. **Answered: yes (2026-12-30 19:40).** Downloaded the same evening; the trial waits for a free graphics card.

@@ -11,7 +11,7 @@
   `grantRequest`); the take is kept like a dropped file — File, **Fetch**, **Open data**
   (a data.gouv.fr dataset from a pasted link: its description, the whole-file column profile data.gouv.fr computed,
   a sample of ≤ 1000 rows — `graph/parts/opendata.mjs`, data.gouv.fr's public API v2 + tabular API only, every GET
-  through `io.ts`; since 2026-12-30, not released yet: data.gouv.fr stopped counting text columns, so the box asks its table service for the
+  through `io.ts`; since 2026-12-30, released in v0.2.33: data.gouv.fr stopped counting text columns, so the box asks its table service for the
   counts of the columns that have few values, one GET a column, 40 at most, says nothing of a column nobody counted, and asks once more
   after a 429, 502, 503 or 504), **Receive**
   (a board's lines over USB serial — Web Serial in the page, the port picked by a person through main's
@@ -39,7 +39,7 @@
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
   (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, a result shown to the model whole under 4,000 characters, else shortened with what is
   missing (2026-12-30), the last step only an answer, one generation per step on
-  the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29, not released yet: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
+  the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29, released in v0.2.33: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
   every step and its result; no output tool, never arms), **Converse** (2026-10-12, `graph/parts/converse.mjs` + the pure
   `graph/voice.mjs`, [docs/archive/plans/COMPUTER_VOICE_PLAN.md](../../docs/archive/plans/COMPUTER_VOICE_PLAN.md): a spoken conversation with the farm's model, for
   designing voice interaction — a person's **● Start** on THAT box opens the microphone through `capture.mjs`
@@ -78,7 +78,7 @@
   `run_graph` refuses until a person said yes; shipped templates and examples pass `shipped: true` (owner 2026-11-06,
   v0.2.16). Thinking boxes ask the farm **directly** (never through OWUI) on the background lane: one
   request in flight, they yield to a person's chat (except to a LOL Vibe turn with *Use the Computer* on, which lends them its place, since its agent waits for the graph:
-  `net/governor.mjs` `lend`, 2026-12-30, not released yet), and a hidden window sends nothing; a run that yields pauses, and the
+  `net/governor.mjs` `lend`, 2026-12-30, released in v0.2.33), and a hidden window sends nothing; a run that yields pauses, and the
   run bar quotes the box that said why ("Paused: …", `runbar.mjs` `outcomeOf`, 2026-12-03, v0.2.25; review L3), else
   says the farm was busy. The toolbar's **Think all**
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
@@ -143,13 +143,13 @@
   face** p5 preset to ▶ Live, and an Instruction that reads the transcript),
   and since 2026-09-27 an **MCP server** (`src/main/mcp.ts`, 127.0.0.1:41995,
   a per-install bearer, JSON responses over Streamable HTTP; since 2026-10-05 the same listener, Host check and bearer
-  also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29, not released yet:
+  also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29, released in v0.2.33:
   `remove_box`, `remove_arrow`, `rename_graph`) and run graphs through `computer/mcp-tools.mjs` — the Computer's own debug doors; no tool arms the outputs, and while a person has
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
   link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
-  Since 2026-12-30 (not released yet) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
+  Since 2026-12-30 (released in v0.2.33) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
-  **A published graph is a tool of its own** (since 2026-12-29, not released yet; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
+  **A published graph is a tool of its own** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
   panel (`computer/published.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
   boxes whose text goes back; the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
   *Use the Computer* is on. The record is `doc.settings.publish`: no tool can write it, and a copy or an imported file arrives unpublished. A call runs a
@@ -162,7 +162,7 @@
   was not accepted, can't be published. Its Send and Home command boxes only do a dry run; a File box does write its file. For a chat it is text in, text out: a picture is only named.
   The panel proposes each name from the graph's own arrows, on both sides (`doorName`; with none, `text`, `picture` or `answer`), and `list_graphs` gives, for the open graph, the names it
   will have once published (`ifPublished`), so that an agent writes the page before a person publishes and guesses nothing (2026-12-30). An Image box that holds a picture is not proposed as a way in. Tests: `computer-publish`, `shell-main`, harness `k45`, `k49`.
-  **A page of LOL Vibe runs a published graph** (since 2026-12-29, not released yet; COMPUTER_BACKEND_PLAN step 3): it imports `/lol-computer.mjs`
+  **A page of LOL Vibe runs a published graph** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 3): it imports `/lol-computer.mjs`
   (`assets/agent-page/`), whose `run(name, inputs, {onStep, signal})` posts to `/lol-computer/run` on the project's own Preview server
   (`src/main/pageGraphs.ts`; never on the LAN share), answered line by line: the steps, then what comes out. An Image box is a way in too, for a page
   only: a graph that needs a picture is no tool of a chat. A page gets pictures back as data URLs, a Preview box giving the one it drew. **The person is asked once** per page and graph, with

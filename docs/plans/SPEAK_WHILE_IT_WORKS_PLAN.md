@@ -1,6 +1,6 @@
 # A word to the agent while it works
 
-**Status: the idea approved by the owner, 2026-12-30 17:40 (*"Yes to all"*, on Pi's ideas); this plan proposed the same evening, nothing built.** After client v0.2.33.
+**Status: approved by the owner, 2026-12-30 (17:40 the idea, 19:40 this plan: *"ok yes to those two"*).** Words only at first, no pictures. Nothing built yet: after client v0.2.33.
 
 ## What it is for
 
@@ -40,7 +40,7 @@ The client writes the sentence in a file beside the fence; the first hook that r
 - A hook on every tool starts a small program each time. Today only the file tools have one: to measure in step 1, and to keep only if a step gets less than 0.1 s longer.
 - During one long answer without any tool (the model writes a big file), the sentence waits for the end of that step. The mark says so.
 
-## Questions for the owner
+## Questions for the owner (answered, 2026-12-30 19:40: yes, and words only)
 
 1. **Shall I build it after v0.2.33?** I recommend yes: it is small, and it is the only thing in Pi that people would see. *Without an answer: it waits.*
 2. **Pictures too?** I recommend words only at first. *Without an answer: words only.*

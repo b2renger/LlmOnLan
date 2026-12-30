@@ -528,7 +528,7 @@ armed: only once you have allowed home commands, and only the devices you allowe
 
 ### Publish a graph: a tool for a chat, the back of a page
 
-*Not in a release yet (after v0.2.32).* A graph that works can be used without opening the Computer. Press **Publish** in the bar above the canvas: a panel opens on the right.
+*Since v0.2.33.* A graph that works can be used without opening the Computer. Press **Publish** in the bar above the canvas: a panel opens on the right.
 
 1. Write its **name**, and **what it does** in a sentence. A model reads that sentence to know when to use the graph.
 2. **What goes in:** tick the Text and Image boxes a chat or a page will fill in, and name them. The others keep what you put there.

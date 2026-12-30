@@ -3,7 +3,17 @@
 > Moved verbatim from CLAUDE.md on 2026-11-12 (the split into context modules). It describes `main` unless a line
 > names a release or says *not released yet*. Keep it true: a change to the code it describes changes this file in the same commit.
 
-## Build status (2026-12-29) — released: client `v0.2.32` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.71`
+## Build status (2026-12-30) — released: client `v0.2.33` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
+
+> **Client v0.2.33 and farm-v0.0.72, released 2026-12-30 (the owner's word of 19:21: publish, then test on a Mac).** What a person gets:
+> - **the thirteen ArtCraft apps** behind one tool of the chat, each with its switch ([APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) steps 0 to 2; on Windows each did a job, **on a Mac never tried**), and Preferences in a new order;
+> - **films made of code** in LOL Vibe, in seven styles ([LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) steps 1 and 1b), and **solid objects to print** (step 7b, sculta's engine in the client);
+> - **a picture changed by ComfyQ inside an Open WebUI chat** without the detours; Open WebUI's *ComfyQ* tool answered by ComfyQ's own server; LOL Vibe's Generate followed after a restart of the app;
+> - **a graph of the Computer published as a tool** in Open WebUI, and a LOL Vibe page in front of a graph ([COMPUTER_BACKEND_PLAN](../plans/COMPUTER_BACKEND_PLAN.md) steps 1 to 3);
+> - **the 26 findings of the review of 2026-12-30**, seventeen of them faults of v0.2.32 (a move of the data folder could delete files outside it); a project's Preview fills its panel; a long reply cut at its limit goes on by itself;
+> - farm: a chat is no longer told that the model server is not answering when it is (`23c18e5d`); *Plan capacity* says 32 people may start together on an RTX PRO 6000 (it said 16).
+>
+> **Checked:** the suites, the harness on Windows (459 scenarios) and on a hosted Mac (443 of 458; the 15 others by cause in the DEVLOG), the release check on the packed client (DEVLOG, that evening). **Not checked:** the creative apps on a Mac; the packed client on a Mac; HUMAN_TESTS T17, T16 and T14 part F, which wait for the owner.
 
 > **Client v0.2.32 and farm-v0.0.71, released 2026-12-29 (the owner's go of 18:29), tags on `0a076b15` and `3f2d0ff1`:**
 > the two reviews' fixes listed below as the candidates. The release check passed on both packed apps with Open WebUI
@@ -11,26 +21,6 @@
 > the archives: ten *same*. **Not checked:** the release check on 0.14.0 (last passed on the same code, night n° 46), and
 > HUMAN_TESTS T16 and T14 part F, which wait for the owner.
 >
-> **On `main` since, not released (2026-12-29):**
-> - client: Open WebUI's *ComfyQ* tool answered by ComfyQ's own server on a machine of the network, no longer through the
->   farm (`3065ccf5`, [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md)); LOL Vibe's Generate follows its job after
->   a restart (`40c56651`, [COMFYQ_FOLLOW_PLAN](../plans/COMFYQ_FOLLOW_PLAN.md)). Neither was run in a packed client with
->   a real job;
-> - client: one door for the creative apps (`0ce9217e`, [APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) steps 0 and 1); the
->   Computer's tools remove and rename what a model built (`8b4a16d0`); a graph published as a tool in Open WebUI
->   (`04cbd752`, `29f504ca`) and a LOL Vibe page in front of a graph (`851f05bb`, `435a9a41`;
->   [COMPUTER_BACKEND_PLAN](../plans/COMPUTER_BACKEND_PLAN.md) steps 1 to 3);
-> - client: films made of code in LOL Vibe (`cda22fac`, `76594944`; [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) steps 1 and 1b: seven styles, people, objects and places). The second one also
->   fixes a released fault: a project's page got nothing when it loaded a video or a 3D model of the project; and a project's **Preview fills its
->   panel** (it stayed 300 px high in any window);
-> - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
->   told that the model server was not answering when it was); *Plan capacity* says 32 people may start together on an RTX PRO 6000 (it said 16;
->   [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md) step 1);
-> - client: **the fixes of the review of 2026-12-30** (`7289599a`, `a904950f`, `0230c417`, `1961eebf`, `1ddc9d00`, `39507141`, `2d65c2a3`;
->   [SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)), seventeen of the 26 of faults people have in v0.2.32: a move of the
->   data folder could delete files outside it; a Preview box lost its drawing when its graph was opened again; LOL Vibe's agent could not run a graph that asks the model; a graph with a photo sent the whole photo to the model as text; *Ask a dataset*, *Open data*
->   and the charts a model reads.
-
 > **Client v0.2.31, released 2026-12-23 15:47 (the owner's word of 15:20), tag on `728178aa`:** every client change
 > below marked *on `main`, not released* up to `985b97d0` is in it. That includes Open WebUI 0.14.3 with no sign-in, the
 > ComfyQ steps in LOL Vibe and Open WebUI, the Twinmotion and Unreal switches, and the picture edits through Open WebUI's

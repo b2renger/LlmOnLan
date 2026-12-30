@@ -1,6 +1,6 @@
 # LOL_MOTION_PLAN: films made from code, shot by shot, with Blender, the Craft apps and ComfyQ
 
-**Status: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, step 6 waits for a sentence of privacy.md and step 7 for a yes (questions 7 and 8). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
+**Status: steps 1, 1b and 7b are released in client v0.2.33 (2026-12-30), and the owner asked for the tab at once (19:21: *"the lol motion tab now aswell"*). Before that: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, every question below is answered but 6 (fonts and music). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
 further and have subjects and styles , we need to have professional motion design films"*. Step 1b (subjects and styles) answers it: built on `main` the same night, not released, and shown to nobody yet (the owner, 13:40).**
 The order (*"1, yes"*, 19:46): **the skill and three test films first, the window after.** The ask (18:29): *"I am thinking about building
 a lol motion tab to build videos from code aswell"*, and (19:29) *"a lol motion window that could orchestrate code and mcps
@@ -136,7 +136,7 @@ answer, with its measures: [SCULTA](../research/SCULTA_2026-12-30.md). In short:
   page that can reach neither the disk nor the network, where Blender's can do all that the person can.
 - **What Blender keeps:** true light and glass, cloth and liquids, a scene the person can open and change by hand. So Blender becomes the *better picture* of a shot, never a condition to make one.
 - **sculta makes the objects these words can't:** a gear, a twisted vase, a part to print. It adds 3.1 MB, starts in 40 ms in the same page, and its engine can reach nothing at all. But it makes still objects only, and it is 28 days
-  old. In LOL Vibe, with our guide, Qwen4 got 9 of 10 new objects right at the first answer. You said yes to bundling it (17:39): step 7b.
+  old. In LOL Vibe, with our guide, Qwen4 got 9 of 10 objects right at the first answer. You said yes to bundling it (17:39): step 7b.
 
 ### The two together
 
@@ -223,7 +223,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    installed.
    **7b. sculta comes with LlmOnLan** (your yes: 2026-12-30 17:39): its web version 0.6.0, unmodified, copied into a project's `vendor/sculta/` the first time a page asks for it, as three.js is; a guide that LOL Vibe's agent reads when it is asked for a solid object or a part to print;
    later a word of 7a's library (`solid(…)`) so that a film's shot can hold one. Its programs for Windows and the Mac are never shipped. Size **S**. *Done when:* the farm's model, asked for ten objects in LOL Vibe, makes a page where each turns and can be saved for a 3D printer, and at least 6 of 10 are right to the eye.
-   **LOL Vibe's part is built and holds this** (2026-12-30: 9 of 10, the ten saved as closed files; [SCULTA](../research/SCULTA_2026-12-30.md), part 5), on a local branch, `sculta-bundle`: it goes on `main` after v0.2.33. The word for films comes with 7a.
+   **LOL Vibe's part is built and holds this** (2026-12-30: 9 of 10, the ten saved as closed files; [SCULTA](../research/SCULTA_2026-12-30.md), part 5), released in v0.2.33. The word for films comes with 7a.
 8. **The two together**, and EffectCraft and AniCraft as makers from a sentence. Size **M**. *Done when:* a film holds shots from four makers.
 9. **Sound:** a voice, music (ComfyQ has two music cards), cuts on the beat (beats found on this computer, see [the vision and sound
    plan](COMPUTER_SENSES_PLAN.md)).
@@ -243,7 +243,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. ~~A real brief for the third film.~~ The default was taken: a 30 s presentation of LlmOnLan for the school's teachers.
 3. ~~Would you show one of the three to a class?~~ Not these: *"pretty basic"* (2026-12-30). Step 1b.
 4. **Would you show one of the films of step 1b?** If not, what is missing: the drawing, the movement, the sound, the writing?
-5. **May the agent look at its own film, by itself?** Today it gets the check's words and no picture, unless a person sends one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
+5. ~~May the agent look at its own film, by itself?~~ **Yes, in LOL Motion only** (2026-12-30 19:21), with the sentence below. Today it gets the check's words and no picture, unless a person sends one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
    sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
 7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.

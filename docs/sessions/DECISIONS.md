@@ -11,6 +11,14 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (19:40), by day; recorded at 19:40.** The two last open questions: *"ok yes to those two. You'll need to commit push and continue to document meticulously"*. So:
+  - (1) **A word to the agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](../plans/SPEAK_WHILE_IT_WORKS_PLAN.md)): built after v0.2.33, words only at first, typed.
+  - (2) **Sophon-Realtime v2, 4-bit, may be downloaded (22 GB) and tried for one evening** ([LOCAL_LIVE_PLAN](../plans/LOCAL_LIVE_PLAN.md)), once ComfyQ no longer needs the graphics card.
+- **2026-12-30, the chat (19:37), by day; recorded at 19:38.** Three answers while v0.2.33 was being checked:
+  - (1) **Strata is an engine of the farm, beside Ollama:** *"we should have it as an alternative to ollama"*. For the farm release after v0.0.72, with its plan first (what it needs: 33 to 42 GB of ordinary memory; eight requests at once at most).
+  - (2) **sculta runs in the client, not on the farm:** *"I think it should be bundled in the client"*. It is: `shell/assets/sculta-0.6.0`, run in the Preview on the person's computer; the farm's model only writes the program's text.
+  - (3) **ComfyQ from the chat, for everything ComfyQ can make:** *"yes I also want to generate audio and basically anything comfyQ can generate"*. With this sentence in privacy.md, in the commit that builds it: *"When you ask Open WebUI's ComfyQ tool for a card that works from a file (3D from a picture, a video from a picture), a window of LlmOnLan asks
+    you to pick that file; the file you pick goes from this computer straight to the ComfyQ machine that has the card, which keeps it with the result until its operator clears it."*
 - **2026-12-30, the chat (19:21), by day; recorded the same hour.** The answers to the five questions of 19:13: *"Yes to all your recommendations except the first 1"*, and new asks. So:
   - (1) **The ComfyQ chat repair goes out now,** not after v0.2.33: *"I want the chat repair now"*.
   - (2) **The farm's first setup looks at the computer and chooses the model:** yes, in the farm release after v0.0.72 (FIRST_SETUP_PLAN).

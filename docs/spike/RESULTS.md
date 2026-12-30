@@ -3774,13 +3774,16 @@ Ten French sentences (`shots-third.json`) written before the runs. The whole rea
 
 ## Solid objects in LOL Vibe with sculta (2026-12-30, 18:05-19:10)
 
-LOL Vibe's real agent (`docs/spike/ide/run.js`, tasks `s01` to `s20` on the branch `sculta-bundle`), Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, 32,768 tokens a reply, thinking on; five at a time beside another test of ours. Right = seen from three sides by this session, and its program read.
+LOL Vibe's real agent (`docs/spike/ide/run.js`, tasks `s01` to `s20`), Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, 32,768 tokens a reply, thinking on; five at a time beside another test of ours. Right = seen from three sides by this session, and its program read.
 
 | | Right at once | After one fix | Time s, median (max) | Tokens written, median (max) |
 |---|---|---|---|---|
 | s01 to s10 (four near the guide's examples) | 8 of 10 | 9 of 10 | 113 (311) | 5,707 (17,304) |
 | **s11 to s20, written before any run, unknown to the guide** | **9 of 10** | - | 242 (586) | 9,116 (21,268) |
 | Three of them again, one after the other, alone | - | - | 91 (119) | 9,048 (11,910) |
+| s11 to s20 again, three lines more in the guide (lids, bores, hollows) | 5 of 10 | 9 of 10 | - | - |
+| The same, the page's object named `made` | 10 of 10 (3 pages not `index.html`) | - | 225 (340) | - |
+| **The same, with the guide of v0.2.33** (19:50-20:00) | **9 of 10** | **10 of 10** | 179 (367) | 7,952 (18,965) |
 
 *Save STL* pressed on the twenty pages: 19 files, each closed (no open edge) and of the size shown. The whole reading: [SCULTA](../research/SCULTA_2026-12-30.md), part 5. **Limits:** one judge; nothing printed.
 

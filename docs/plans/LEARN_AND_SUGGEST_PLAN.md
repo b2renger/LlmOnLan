@@ -1,6 +1,6 @@
 # LEARN_AND_SUGGEST_PLAN: lessons in the app, an example for each feature, a model that says what it can do
 
-**Status: proposed, 2026-12-30. Nothing is built.** The owner (13:56): *"I also want tutorials in app, examples and I want a model to be
+**Status: step 1 approved with its sentence by the owner, 2026-12-30 (19:21). The *Learn* panel of steps 2 to 5 becomes the Docs tab of [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). Nothing is built.** The owner (13:56): *"I also want tutorials in app, examples and I want a model to be
 proactive about telling its users what tools it can activate to create content (with blender, twin appcrafts, generating video with code
 etc.) I want an example for each feature we have."* It completes [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md) (approved the same day), which had
 set lessons aside, and takes the place of [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md)'s step 3. Everything that changes the client waits for v0.2.33.

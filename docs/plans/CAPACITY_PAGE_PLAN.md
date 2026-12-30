@@ -10,7 +10,7 @@ everything under it as it was in October.
 ## The short version
 
 - **The page's most important number was wrong, against us** (corrected on `main`, step 1). For this farm's card it said **16** people *when everyone
-  starts together*. Since then 32 people pressing Enter together passed the class rule in **19 runs of 20** (23 and 29
+  starts together*. Since then 32 people pressing Enter together passed the class rule in **19 runs of 20** (23 of 25 with the five of 30 December; 23 and 29
   December, Basalt v0.10.0, through the farm; the one miss was 5.10 s against 5 s, the first run after a start). So a
   class of 30 fits, and the page said it did not.
 - **Everything below *At a glance* describes a farm we no longer run**: vLLM in October. Its seven cards give 21 pieces of
