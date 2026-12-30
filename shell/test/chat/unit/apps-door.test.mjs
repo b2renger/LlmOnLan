@@ -131,6 +131,22 @@ export default async (/** @type {any} */ test) => {
     } finally { await d.close(); }
   });
 
+  test('apps door: a Mac: each app is looked for inside its .app, one without its tool says what to install, a path inside a text is seen', () => {
+    const row = (/** @type {string} */ id) => D.APPS.find((/** @type {any} */ r) => r.id === id);
+    for (const id of ['photocraft', 'vectorcraft', 'cadcraft', 'pdfcraft']) assert.ok(row(id).at.includes(`/Applications/${row(id).name}.app/Contents/MacOS/${id}-cli`), id);
+    const has = (/** @type {string[]} */ ...l) => (/** @type {string} */ p) => l.includes(p);
+    assert.match(D.macNeeds(row('soundcraft'), 'darwin', has('/Applications/SoundCraft.app')), /brew install soundcraft-cli$/);
+    assert.equal(D.macNeeds(row('soundcraft'), 'darwin', has('/Applications/SoundCraft.app', '/opt/homebrew/bin/soundcraft-cli')), '');
+    assert.equal(D.macNeeds(row('soundcraft'), 'darwin', has()), '', 'not here at all: its page'); assert.equal(D.macNeeds(row('soundcraft'), 'win32', has('/Applications/SoundCraft.app')), '');
+    // FilmCraft and GridCraft have no limit of their own: ours reads the whole text, with this computer's kind of path.
+    const f = path.join(os.tmpdir(), 'chat'); const own = JSON.stringify({ path: path.join(f, 'clip.mp4').replace(/\\/g, '/') });
+    if (path.sep === '/') {
+      for (const s of ['{"path":"/Users/me/.ssh/id_rsa"}', 'open /etc/passwd', '=IMPORT(/Volumes/x/a.csv)']) assert.ok(D.strays({ script: s }, f, true), s);
+      assert.equal(D.strays({ script: own }, f, true), null, 'the chat\'s own folder');
+    } else assert.ok(D.strays({ script: '{"path":"C:/Users/me/x"}' }, f, true));
+    for (const s of ['and/or', '1/2', '<b>x</b>', 'A1/B2', 'km/h']) assert.equal(D.strays({ script: s }, f, true), null, s);
+  });
+
   test('apps door: no path of this computer in what the model reads, and the app\'s folder tool is not offered', async () => {
     const d = await door();
     try {

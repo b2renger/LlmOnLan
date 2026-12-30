@@ -117,6 +117,10 @@ export default (test) => {
     assert.match(md, /_bore = tube\([^`]*`[^|]*its two ends 5 longer, then `\| add\(_spout\) \| cut\(_bore\)`/);
     const spout = 'units("mm")\n_spout = tube([(35, 0, 25), (60, 0, 35), (72, 0, 58)], r=7)\n_bore = tube([(30, 0, 23), (60, 0, 35), (74, 0, 63)], r=5)\n_body = cyl(40, 60, z0=0) | shell(3)\n';
     assert.equal(await waysThrough(`${spout}pot = _body | add(_spout)`), 0);
+    // A teapot of Qwen4's (2026-12-30): its spout began inside a wall of 2 mm, and the bore came out beside it. In the hollow, one way.
+    const round = (/** @type {string} */ from, /** @type {string} */ bore) => `units("mm")\n_spout = tube([${from}, (52, 0, 46), (57, 0, 62), (60, 0, 76)], r=5)\n_bore = tube([${bore}, ${from}, (52, 0, 46), (57, 0, 62), (60, 0, 76), (61, 0, 81)], r=2.5)\npot = revolve([(0, 0), (34, 0), (44, 12), (46, 26), (43, 42), (33, 56), (23, 66), (20, 72)], segs=64) | shell(2) | add(_spout) | cut(_bore)`;
+    assert.deepEqual([await waysThrough(round('(44, 0, 30)', '(41.8, 0, 25.5)')), await waysThrough(round('(34, 0, 26)', '(29.8, 0, 23.3)'))], [2, 1]);
+    assert.match(md, /Its first point is in the hollow, 8 or more before the wall/);
     assert.equal(await waysThrough(`${spout}pot = _body | add(_spout) | cut(_bore)`), 1);
     // A lid that touches its pot is one solid with it: four teapots of four could not be opened (2026-12-30).
     assert.match(md, /Any lid that comes off[^\n]*\{ pieces: 2 \}/);

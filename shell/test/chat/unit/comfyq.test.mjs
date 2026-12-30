@@ -266,7 +266,7 @@ export default (/** @type {any} */ test) => {
       assert.match(still.updates[still.updates.length - 1].content, /for a minute, and AN\\-ONE could not be asked to take it out of the queue: it may still run; look on ComfyQ’s own page \(192/);
       // L4: a job still waiting after an hour: the follow ends and says so, with where to look (L3).
       const hour = await run([{ status: 'scheduled', ahead: 9 }], true, 10 * 60_000);
-      assert.match(hour.updates[hour.updates.length - 1].content, /LOL Vibe stopped following this job after an hour: it may still wait or run on AN\\-ONE; look on ComfyQ’s own page \(192\\\.0\\\.2\\\.5:3000, in a browser\)\./);
+      assert.match(hour.updates[hour.updates.length - 1].content, /LOL Vibe stopped following this job after an hour: it may still wait or run on AN\\-ONE; look on ComfyQ’s own page \(192\\\.0\\\.2\\\.5:5173, in a browser\)\./);
       assert.ok(!hour.asked.includes('/lol/comfyq/cancel'), 'a job waiting an hour is not cancelled');
       // A result over 50 MB stays on ComfyQ (ComfyQ step 3 hardened, RESULT_MAX): LOL Vibe keeps a result with the chat,
       // in the person's data folder, and never fetches one that big (night n° 48: no test failed with the cap removed).
@@ -287,12 +287,12 @@ export default (/** @type {any} */ test) => {
   });
 
   test('comfyq (review 2026-12-24 L3): a sentence that sends a person to ComfyQ\'s own page says where it is, as text', () => {
-    assert.equal(pageOf('192.0.2.5:3000'), ' (192\\.0\\.2\\.5:3000, in a browser)');
+    assert.equal(pageOf('192.0.2.5:3000'), ' (192\\.0\\.2\\.5:5173, in a browser)');
     assert.deepEqual([pageOf('[x](http://evil)'), pageOf(''), pageOf(null), pageOf('a b:3000')], ['', '', '', ''], 'no address, no words of it');
     const video = { ...guide, key: '192.0.2.5:3000', inputs: [{ key: 'v', type: 'video', label: 'Clip', required: true }, { key: 'n', type: 'number', label: 'Steps', required: false, default: 8 }] };
     const md = guideMarkdown(video);
-    assert.ok(md.includes('which LOL Vibe cannot send yet: use it from ComfyQ’s own page (192\\.0\\.2\\.5:3000, in a browser).'), md);
-    assert.ok(md.includes('change them on ComfyQ’s own page (192\\.0\\.2\\.5:3000, in a browser))'), md);
+    assert.ok(md.includes('which LOL Vibe cannot send yet: use it from ComfyQ’s own page (192\\.0\\.2\\.5:5173, in a browser).'), md);
+    assert.ok(md.includes('change them on ComfyQ’s own page (192\\.0\\.2\\.5:5173, in a browser))'), md);
     assert.ok(linksIn(md).every((l) => /^https:/.test(String(l.href || l.url || ''))), 'the address is no link');
     assert.ok(!/\{page\}/.test(guideMarkdown(guide) + planFor(video, 'x', 0).error + stateText('H', { error: 'gone' })), 'no placeholder left, with or without a key');
   });

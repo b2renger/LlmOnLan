@@ -1,0 +1,54 @@
+# The client's own tests on a real Mac, on each push of the `night` backup that changes shell/ (2026-12-30).
+#
+# Why: the sessions work on Windows, and the owner tests on a Mac. This runs the unit suite and the client harness (the
+# real renderer and preload in Electron, a mock farm) on macos-latest, so that a Mac-only fault is seen before the tag.
+# It builds no installer and publishes nothing. The words of each failure, and the pictures, are in the run's artifact.
+
+name: mac-check
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['shell/**', '.github/workflows/mac-check.yml']
+    branches: [night]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-check
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: farm
+      - run: npm ci
+        working-directory: shell
+      - name: Unit suite
+        working-directory: shell
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          npm run test:chat 2>&1 | tee "$RUNNER_TEMP/out/unit.log" | tail -5
+      - name: The client harness, two at a time
+        if: always()
+        working-directory: shell
+        run: |
+          O="$RUNNER_TEMP/out"; npm run build
+          node test/chat-harness/run.js --list | awk '/^[a-z][a-z0-9]*-/{print $1}' | grep -v '^c3-sandbox-navigate$' > "$O/all.txt"
+          for s in 0 1; do
+            names=$(awk -v k=$s 'NR%2==k' "$O/all.txt" | paste -sd, -)
+            node test/chat-harness/run.js --slot $s --only "$names" --shots "$O/shots$s" > "$O/slot$s.log" 2>&1 &
+          done; wait
+          node test/chat-harness/run.js --only c3-sandbox-navigate > "$O/navigate.log" 2>&1 || true
+          grep -h '^\[run\].*passed' "$O"/*.log; grep -h '"ok":false' "$O"/*.log | cut -c1-600 | tee "$O/failed.txt"
+          test ! -s "$O/failed.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-check, path: "${{ runner.temp }}/out", retention-days: 7 }

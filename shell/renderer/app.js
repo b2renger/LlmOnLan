@@ -329,6 +329,7 @@ function renderApps(apps) {
         status.classList.toggle('err', !r.ok);
       });
     } else {
+      status.textContent = a.needs || '';
       button.textContent = 'Its page';
       button.addEventListener('click', () => window.lol.openExternal(a.page));
     }
@@ -343,9 +344,9 @@ function renderApps(apps) {
   });
   // The apps of this computer first; the others folded, each with its page.
   const missing = document.createElement('details'); missing.className = 'pref-more';
-  const title = document.createElement('summary'); title.textContent = `Not on this computer (${apps.filter((a) => !a.installed).length})`;
-  missing.append(title, ...rows.filter((_, i) => !apps[i].installed));
-  prefs.apps.replaceChildren(...rows.filter((_, i) => apps[i].installed), ...(missing.children.length > 1 ? [missing] : []));
+  const title = document.createElement('summary'); title.textContent = `Not on this computer (${apps.filter((a) => !a.installed && !a.needs).length})`;
+  missing.append(title, ...rows.filter((_, i) => !apps[i].installed && !apps[i].needs));
+  prefs.apps.replaceChildren(...rows.filter((_, i) => apps[i].installed || apps[i].needs), ...(missing.children.length > 1 ? [missing] : []));
 }
 prefs.suggestApps.addEventListener('change', async () => {
   prefs.suggestApps.checked = await window.lol.setSuggestApps(prefs.suggestApps.checked);

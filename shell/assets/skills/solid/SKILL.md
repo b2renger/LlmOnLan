@@ -85,7 +85,7 @@ write `cos(rad(72 * i))`.**
 | `extrude2d([(x, y), …], d0=0, d1=5, plane="xy")` | a flat outline made thick; `plane="xz"` for a profile seen from the front |
 | `revolve([(r, z), …], segs=64)` | a turned shape: a vase, a bottle, a knob |
 | `loft([(z, [(x, y), …]), …])` | from one outline to the next, as many points in each: `loft([(z, [(30*cos(rad(60*i + z)), 30*sin(rad(60*i + z))) for i in range(6)]) for z in range(0, 91, 10)])` twists. **A point has its own brackets, also in a list** |
-| `tube([(x, y, z), …], r=4)` | a round bar along points, **full**: a handle, a hook. A spout or a tap that must pour has a hole: `_bore = tube([…], r=2.5)` on the same points, its two ends 5 longer, then `| add(_spout) | cut(_bore)` on the body |
+| `tube([(x, y, z), …], r=4)` | a round bar along points, **full**: a handle, a hook. A spout or a tap that must pour has a hole: `_bore = tube([…], r=2.5)` on the same points, its two ends 5 longer, then `| add(_spout) | cut(_bore)` on the body. **Its first point is in the hollow, 8 or more before the wall:** a bar that starts inside the wall leaves a hole beside it |
 | `thread(r_minor, r_major, pitch, turns)` `text3d("WORD", height=8, depth=2)` | the word is centred, its bottom at z = 0 |
 
 | Operations, after a bar | |

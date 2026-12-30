@@ -63,9 +63,10 @@ export function escapeMd(s) {
 
 /** PURE: where a person opens a ComfyQ machine's own page, said as text after "ComfyQ's own page" (review 2026-12-24 L3:
  * six sentences sent a person there without saying where): its address, escaped, never a link (a machine's words never
- * become one), or nothing when the key is not an address and a port. */
+ * become one), or nothing when the key is not an address and a port. The key's own port (3000) is its service: a browser gets a 404
+ * there, the page for people is on 5173, as the client's own tool says (comfyqTools.ts pageOf; found 2026-12-30). */
 export function pageOf(key) {
-  return typeof key === 'string' && /^[\w.-]+:\d{1,5}$/.test(key) ? ` (${escapeMd(key)}, in a browser)` : '';
+  return typeof key === 'string' && /^[\w.-]+:\d{1,5}$/.test(key) ? ` (${escapeMd(key.replace(/:\d+$/, ':5173'))}, in a browser)` : '';
 }
 
 /** PURE: the farm's own server (its /lol/self port) for these caps, or null. */

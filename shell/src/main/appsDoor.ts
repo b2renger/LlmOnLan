@@ -55,11 +55,16 @@ export interface AppRow {
     opens?: string[];
 }
 const PF = process.env.ProgramFiles || 'C:\\Program Files';
+/** A Mac keeps its apps in one of two folders. An app of the suite carries its server inside (its packaging/macos/package.sh,
+ *  read at each version of 2026-12-30), except FilmCraft 0.21.1, GridCraft 0.20.0, SoundCraft 0.21.0 and PdfCraft 0.23.2:
+ *  for those it is a download of its own, which Homebrew puts in its bin folder. */
+const MAC_APPS = ['/Applications', path.join(os.homedir(), 'Applications')];
+const onMac = (name: string, id: string) => [...MAC_APPS.map((d) => `${d}/${name}.app/Contents/MacOS/${id}-cli`), `/opt/homebrew/bin/${id}-cli`, `/usr/local/bin/${id}-cli`];
 /** An app of the ArtCraft suite: its own MCP server, without a window, held to the chat's folder by its own two options.
  *  One that starts another way gives its own `args` (each read from its own --help, 2026-12-30). */
 const craft = (name: string, what: string, ask: string, more: Partial<AppRow> = {}): AppRow => {
     const id = name.toLowerCase();
-    return { id, name, what, ask, at: [`${PF}\\ArtCraft\\${name}\\${id}-cli.exe`], page: `https://getartcraft.com/apps/${id}`,
+    return { id, name, what, ask, at: [`${PF}\\ArtCraft\\${name}\\${id}-cli.exe`, ...onMac(name, id)], page: `https://getartcraft.com/apps/${id}`,
         args: (f) => ['mcp', '--headless', '--automation-read-root', f, '--automation-write-root', f], hide: ['agent_folders'], ...more };
 };
 const roots = (f: string) => ['--automation-read-root', f, '--automation-write-root', f];
@@ -97,6 +102,12 @@ export const APPS: AppRow[] = [
     // Not "computer": Qwen4 read that id as "this computer" and opened its tools for a poster (step 0, run 3).
     { id: 'lol-graphs', name: 'LlmOnLan Computer', what: 'LlmOnLan\'s node graph: a chain that runs again and again, with sensors, boards, lamps, the camera and the model', tool: 'LlmOnLan Computer', at: [] },
 ];
+
+/** PURE but for the look: on a Mac, an app that is here without the program we talk to: what to do, in one sentence. */
+export function macNeeds(row: AppRow, platform: string = process.platform, has: (p: string) => boolean = fs.existsSync): string {
+    if (platform !== 'darwin' || !row.args || row.at.some((p) => has(p)) || !MAC_APPS.some((d) => has(`${d}/${row.name}.app`))) return '';
+    return `${row.name} is here, without the command-line tool LlmOnLan talks to. In Terminal, with Homebrew: brew install ${row.id}-cli`;
+}
 
 /** Where an app is on this computer, or null. */
 export function findApp(row: AppRow): string | null {
@@ -163,7 +174,9 @@ export function strays(args: unknown, folder: string, deep = false, key = ''): s
     if (typeof args === 'string') {
         if (!deep && /^(text|name|title|label|content)$/i.test(key)) return null;
         const v = args.trim();
-        if (deep && /(?<![a-z])[a-z]:[\\/]|\\\\|file:|\.\.[\\/]|(?<!\w)~[\\/]/i.test(v.replace(folder, ''))) return args;
+        // On a Mac or Linux a whole path begins with a slash: anywhere but after a letter, a digit, a dot or a "<" (and/or, 1/2, </p>).
+        const rest = v.split(folder + path.sep).join('').split(folder).join('');
+        if (deep && (/(?<![a-z])[a-z]:[\\/]|\\\\|file:|\.\.[\\/]|(?<!\w)~[\\/]/i.test(rest) || (path.sep === '/' && /(?<![\w.<])\/\w/.test(rest)))) return args;
         if (!/^([a-z]:|file:|[\\/~])/i.test(v) && !/(^|[\\/])\.\.([\\/]|$)/.test(v)) return null;
         const to = path.resolve(folder, v); const rel = path.relative(folder, to);
         return !/^(~|file:)/i.test(v) && !rel.startsWith('..') && !path.isAbsolute(rel) ? null : args;
@@ -388,12 +401,12 @@ export function makeAppsDoor(deps: AppsDeps) {
             } catch { return null; }
         },
         /** Preferences' rows: the apps this server drives itself. */
-        list: () => rows.filter((r) => r.args).map((r) => ({ id: r.id, name: r.name, what: r.what, ask: r.ask || '', page: r.page || '', installed: !!find(r), on: deps.on(r.id) })),
+        list: () => rows.filter((r) => r.args).map((r) => ({ id: r.id, name: r.name, what: r.what, ask: r.ask || '', page: r.page || '', installed: !!find(r), needs: macNeeds(r), on: deps.on(r.id) })),
         /** In new chats' selection: with "let the chat suggest" on, on a computer that has at least one app. */
         select: () => deps.suggest() && known().some((r) => r.id !== 'comfyq' && r.id !== 'lol-graphs'),
         async test(id: string): Promise<{ ok: boolean; name?: string; version?: string; tools?: number; why?: string }> {
             const row = rows.find((r) => r.id === id && r.args); if (!row) return { ok: false, why: 'no such app' };
-            const exe = find(row); if (!exe) return { ok: false, why: 'it is not installed on this computer' };
+            const exe = find(row); if (!exe) return { ok: false, why: macNeeds(row) || 'it is not installed on this computer' };
             const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-app-test-')); const l = start(row, exe, dir);
             try { const r = await l.ready; return { ok: true, name: row.name, version: r.version, tools: r.tools.length }; } catch (e) { return { ok: false, why: scrub(String((e as Error)?.message || e), dir) }; } finally {
                 // The folder goes once the app has ended, with what it wrote there: a running app holds its files.

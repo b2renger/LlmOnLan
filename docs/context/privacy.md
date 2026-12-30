@@ -49,7 +49,7 @@
   assets, a screenshot of the editor) goes to the farm's model in the next request (Open WebUI keeps it with the chat;
   the farm keeps nothing); the editor's server is reached on this computer only — the owner's yes 2026-12-23 12:33
   (UNREAL_MCP_PLAN);
-  with a creative app's switch on (PhotoCraft; Preferences, off by default), what that app's tools answer (names, measures, a
+  with a creative app's switch on (Preferences, off by default), what that app's tools answer (names, measures, a
   picture of the document) goes to the farm's model with the next request; Open WebUI keeps it with the chat; the farm
   keeps nothing. While *Let the chat suggest this computer's apps* is on (it is, by default), the names of the creative apps
   **installed** on this computer, switched on or not, go to the farm's model with every message of a chat where the tool
