@@ -23,7 +23,7 @@ model*, one honest line for each. Too little disk is said there, with Install gr
 | 48 GB or more | Qwen4 35B (`qwen4:35b-a3b`) | 37 GB, and the reader's 8 |
 | 24 to 47 GB | Gemma 4 26B (`gemma4:26b`) | 19 GB, and the reader's 8 |
 | 10 to 23 GB | Gemma 4 12B (`gemma4:12b`) | 8 GB |
-| less, or no NVIDIA card | Gemma 4 E4B (`gemma4:e4b`), not measured by us yet | 6.6 GB |
+| less, or no NVIDIA card | Gemma 4 E4B (`gemma4:e4b`) | 6.6 GB |
 
 A Mac and a DGX Spark share one memory between everything: two thirds of it count. The memory of an AMD or Intel card is
 not read, so such a computer gets the last row, and can choose another. All four read pictures. The table and its

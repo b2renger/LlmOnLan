@@ -29,7 +29,7 @@ You install the Farm app on a computer. Before any download, one screen:
 | 48 GB or more | Qwen4 35B | 37 GB | the class's model today |
 | 24 to 47 GB | Gemma 4 26B | 19 GB | 28 of 28 on our quality check |
 | 10 to 23 GB | Gemma 4 12B | 8 GB | 26 of 28 |
-| less, or no graphics card | Gemma 4 E4B | 6.6 GB | **not measured by us** |
+| less, or no graphics card | Gemma 4 E4B | 6.6 GB | 27 of 28 (2026-12-30, on the farm's own card) |
 
 - All four read pictures. A model that can't is never picked.
 - **A Mac** shares one memory between everything: we count two thirds of it.
@@ -53,8 +53,10 @@ You install the Farm app on a computer. Before any download, one screen:
 - **The screen** (step 2): the computer in one line, the model and why, what there is to download in all (the model, the second one that reads scanned pages beside the two biggest, the farm's
   programs), and the time, measured on at most 3 seconds and 64 MB of a model file. *Install*, and *Choose another model*. Too little disk is said there and *Install* is off; the farm leaves
   10 GB free, as everywhere else. While the model downloads, its bar runs over the whole of it, with the time left.
-- **It says what we measured and nothing more:** *28 of 28 right on our quality check*, *26 of 28*, and for the E4B *We have not measured it yet*. The line *it makes more mistakes* of the
-  first draft is not used: Gemma 4 26B and Qwen4 have the same score, and the E4B has none.
+- **It says what we measured and nothing more:** *28 of 28 right on our quality check*, *26 of 28*, and, since the evening of 2026-12-30, *27 of 28* for the E4B. The line *it makes more mistakes*
+  of the first draft is not used: Gemma 4 26B and Qwen4 have the same score, and the E4B has one more than the 12B.
+- **The E4B, measured** (step 0, 2026-12-30, 23:30, on the RTX PRO 6000 with 2 places of 16,384 tokens): 5.7 GB of graphics memory, about 260 tokens a second for one person, it reads a
+  picture. In French, 1.6 refused words in a thousand. Not measured: its speed on a small card, and on a processor alone.
 - **An installed farm doesn't change.** A setup run again shows the farm's own model first, its settings kept. A first setup that stopped half-way can take another model: the first one is
   not downloaded any more.
 - **The panel's *Balanced* preset** would have downloaded the 26B on a 12 GB card. It now keeps the model the first setup picks for that card.
