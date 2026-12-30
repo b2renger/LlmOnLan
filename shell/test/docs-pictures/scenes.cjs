@@ -61,6 +61,13 @@ const scenes = {
     async image(c) { const o = await fresh(c); await write(o, c.words[0]); await plus(c, o); await turnOn(c, o, 'Image'); await c.shoot([[1, await c.oat('[role=menuitemcheckbox]', 'Image')], [2, await c.oat('#chat-input')]]); await esc(o); },
     async voice(c) { await fresh(c); await c.shoot([[1, await c.oat('#voice-input-button')], [2, await c.oat('[aria-label="Voice mode"]')]], { crop: [270, 180, 770, 330] }); },
     async comfyq(c) { const o = await fresh(c); await tool(c, o, 'ComfyQ'); await esc(o); await send(c, o, c.words[0]); await answered(o); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#input-menu-button')]], { all: true }); },
+    // Needs the stand-in ComfyQ (comfyq.cjs beside this file): never the school's, a booking there is a real job.
+    async 'from-file'(c) {
+        const o = await fresh(c); await tool(c, o, 'ComfyQ'); await esc(o); await c.pick(require('path').join(c.files, 'ponton.jpg')); await send(c, o, c.words[0]); await answered(o);
+        if (!await o.until(() => [...document.querySelectorAll('.chat-assistant video')].some((v) => v.readyState > 1) && 1, 20000)) throw new Error('no video plays in the answer');
+        await o.ev(() => { const v = [...document.querySelectorAll('.chat-assistant video')].pop(); v.scrollIntoView({ block: 'center' }); }); await c.sleep(700);
+        await c.shoot([[1, await c.oat('#input-menu-button')], [4, await c.oat('.chat-assistant video')]], { all: true });
+    },
     async apps(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.w.click('#pref-apps label', 'PhotoCraft'); await c.shoot([[1, await c.at('#pref-apps label', 'PhotoCraft')], [1, await c.at('#pref-apps button', 'Test connection')]]); await c.w.click('#pref-apps label', 'PhotoCraft'); await shut(c); },
     async blender(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.shoot([[1, await c.at('summary', 'Set up Blender')], [2, await c.at('label', 'Blender')], [2, await c.at('#pref-blender-test')]]); await shut(c); },
     async twinmotion(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.at('#pref-unreal-test'); await c.shoot([[2, await c.at('label', 'Twinmotion')], [2, await c.at('#pref-twinmotion-test')], [2, await c.at('label', 'Unreal Editor')], [2, await c.at('#pref-unreal-test')]]); await shut(c); },

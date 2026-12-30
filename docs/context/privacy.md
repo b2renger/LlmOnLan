@@ -104,7 +104,13 @@
   no longer through the farm, which only says where the machines are; that machine may pass the job to another ComfyQ
   machine that has the model. A picture is kept in the data folder and a sound in Open WebUI's data, as before; a video
   or a 3D file stays on the ComfyQ machine, and the answer links to it (anyone on this network who has the link can open
-  it, until that machine's operator clears it). *Generate* and *Image* still go through the farm. **From Open WebUI's own *Image* switch** (the owner's yes,
+  it, until that machine's operator clears it). **A file for a card, and the results kept** (the owner's yes to this
+  sentence, 2026-12-30 19:37, [COMFYQ_FROM_CHAT_PLAN](../plans/COMFYQ_FROM_CHAT_PLAN.md); after v0.2.34): when you ask Open WebUI's ComfyQ tool for a
+  card that works from a file (3D from a picture, a video from a picture), a window of LlmOnLan asks you to pick that file;
+  the file you pick goes from this computer straight to the ComfyQ machine that has the card, which keeps it with the
+  result until its operator clears it. Nothing goes without a pick, and never under the file's own name (it is sent as
+  `llmonlan.<extension>`). A sound or a video of up to 150 MB is fetched from the machine that made it and kept in
+  `comfyq-results`, like a picture; a 3D file and a larger one stay a link. *Generate* and *Image* still go through the farm. **From Open WebUI's own *Image* switch** (the owner's yes,
   2026-12-23 14:21, [OWUI_IMAGE_EDIT_PLAN](../plans/OWUI_IMAGE_EDIT_PLAN.md), since v0.2.31): when you switch on
   *Image* in a chat and ask to change a picture you attached or one it made, that picture and your request go the same
   way: from Open WebUI to LlmOnLan on this computer, then through the farm, which keeps nothing, to the ComfyQ machine

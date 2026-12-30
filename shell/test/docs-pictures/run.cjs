@@ -24,7 +24,7 @@ async function start() {
     // folder, so the command is that Python, and "serve" a file there that does what launcher.py does.
     const box = path.resolve(arg('sidecar')); fs.mkdirSync(path.join(ud, 'logs')); env.LOL_SIDECAR_CMD = path.join(box, 'python', process.platform === 'win32' ? 'python.exe' : 'bin/python3');
     fs.writeFileSync(path.join(ud, 'logs', 'serve'), 'import sys\nfrom open_webui import app\nsys.argv = ["open-webui", "serve"] + sys.argv[1:]\napp()\n');
-    const child = spawn(require('electron'), [SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, '--force-device-scale-factor=1.5', '--disable-features=CalculateNativeWinOcclusion', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'], { env, cwd: path.join(root, 'work'), stdio: 'ignore', detached: true });
+    const child = spawn(require('electron'), [SHELL, `--user-data-dir=${ud}`, `--remote-debugging-port=${CDP}`, `--inspect=127.0.0.1:${CDP + 1}`, '--force-device-scale-factor=1.5', '--disable-features=CalculateNativeWinOcclusion', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'], { env, cwd: path.join(root, 'work'), stdio: 'ignore', detached: true });
     child.unref(); const left = { pid: child.pid, root }; fs.writeFileSync(LEFT, JSON.stringify(left)); return left;
 }
 async function stop({ pid, root }) {
@@ -58,6 +58,15 @@ async function page(match, type = 'page') {
     const key = async (k, code = k, vk = 0) => { for (const type of ['rawKeyDown', 'keyUp']) await cdp.send('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk }); await sleep(150); };
     const files = async (sel, paths) => { const { root } = await cdp.send('DOM.getDocument', {}); const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: sel }); await cdp.send('DOM.setFileInputFiles', { nodeId, files: paths }); };
     return { cdp, ev, until, click, press, type: type_, key, files, sleep };
+}
+/** The system's file window cannot be pressed from here: the next one opened answers with this file. Only that window is
+ *  replaced, from the client's own debugger; what asks for it and what is done with the file are the client's. */
+async function pick(file) {
+    const ws = new WebSocket((await get(`http://127.0.0.1:${CDP + 1}/json`))[0].webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+    const said = new Promise((ok) => { ws.onmessage = (e) => { const m = JSON.parse(String(e.data)); if (m.id === 1) ok(m.result); }; });
+    const code = (f) => { const d = process.mainModule.require('electron').dialog; const own = d.showOpenDialog; d.showOpenDialog = async (...a) => { d.showOpenDialog = own; globalThis.lolPicked = a[a.length - 1].title; return { canceled: false, filePaths: [f] }; }; return 'set'; };
+    ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: `(${code})(${JSON.stringify(file)})`, returnByValue: true } }));
+    const r = await said; ws.close(); if (!r.result || r.result.value !== 'set') throw new Error(`the file window: ${JSON.stringify(r).slice(0, 300)}`);
 }
 /** cdp.js finds 'page' targets; Open WebUI's is a 'webview', a project's page an 'iframe'. */
 async function guest(match, type) {
@@ -104,7 +113,7 @@ async function guest(match, type) {
             const t = say.find((x) => x.id === id); const words = t.steps.filter(Array.isArray).map((s) => s[1].fr);
             // as a person who starts again: nothing left open by the tutorial before
             await w.ev(() => { for (const b of document.querySelectorAll("#prefs-close")) if (!document.querySelector("#prefs-backdrop").classList.contains("hidden")) b.click(); document.body.click(); });
-            try { await S.scenes[id]({ w, owui, page, shoot: (rings = [], how) => shoot(id, rings, how), words, sleep, view, at, oat, inFrame, files: path.join(__dirname, 'files') }); } catch (e) { bad += 1; console.log(`${id}  NOT TAKEN: ${String(e.message).slice(0, 500)}`); await w.cdp.send('Page.captureScreenshot', { format: 'png' }).then((r) => fs.writeFileSync(path.join(os.tmpdir(), `lol-docs-${id}.png`), Buffer.from(r.data, 'base64'))).catch(() => {}); }
+            try { await S.scenes[id]({ w, owui, page, shoot: (rings = [], how) => shoot(id, rings, how), words, sleep, view, at, oat, inFrame, pick, files: path.join(__dirname, 'files') }); } catch (e) { bad += 1; console.log(`${id}  NOT TAKEN: ${String(e.message).slice(0, 500)}`); await w.cdp.send('Page.captureScreenshot', { format: 'png' }).then((r) => fs.writeFileSync(path.join(os.tmpdir(), `lol-docs-${id}.png`), Buffer.from(r.data, 'base64'))).catch(() => {}); }
         }
     } finally { if (!has('keep') && !has('attach')) await stop(left); }
     if (process.argv.includes('--stop')) await stop(left);

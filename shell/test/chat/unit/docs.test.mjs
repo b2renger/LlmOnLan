@@ -13,7 +13,7 @@ const SHELL = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'
 const textOf = (/** @type {any} */ t) => [t.what, ...t.steps.map((/** @type {any} */ s) => (Array.isArray(s) ? s[0] : s)), ...(t.fail || []).flat(), t.leaves || ''].join('\n');
 
 export default (/** @type {any} */ test) => {
-  test('docs: forty-seven tutorials, numbered in order, each with what it is for and at most six steps', () => {
+  test('docs: the tutorials, numbered in order, each with what it is for and at most six steps', () => {
     assert.deepEqual(TUTORIALS.map((t) => t.n), TUTORIALS.map((_, i) => i + 1), 'a number is what the owner validates: never two, never a gap');
     assert.equal(new Set(TUTORIALS.map((t) => t.id)).size, TUTORIALS.length);
     for (const t of TUTORIALS) {

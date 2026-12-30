@@ -18,7 +18,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { McpTool } from './mcp';
 import type { AskFile } from './fileWindow';
-import type { Box } from './pictureFit';
+import type { Box, Fitted } from './pictureFit';
 import { FILES_PREFIX, IMAGE_SWITCH, NOT_CONNECTED, PLUGIN_OFF, WITH_IMAGE, mimeOf, pageOf, signOf, type ComfyqDeps, type Out } from './comfyqTools';
 
 export const BOOKED_AS = 'LlmOnLan';
@@ -43,7 +43,7 @@ export interface OwnDeps extends Pick<ComfyqDeps, 'farm' | 'resultsDir' | 'secre
     /** The system's file window (fileWindow.ts). */
     askFile: AskFile<Out>;
     /** A picture made to fit a card's box (pictureFit.ts); null when it cannot be read here. */
-    fit: (bytes: Buffer, ext: string, box: Box) => Promise<{ bytes: Buffer; ext: string } | null>;
+    fit: (bytes: Buffer, ext: string, box: Box) => Promise<Fitted | null>;
 }
 export interface Face { tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<Out> }
 
@@ -216,7 +216,9 @@ export function makeComfyqOwn(deps: OwnDeps) {
         return JSON.parse(words);
     };
     /** A refused booking of a card that needs a file: ComfyQ says to upload it. What does it from here. */
-    async function instead(m: Found, args: Record<string, unknown>): Promise<string | null> {
+    async function instead(m: Found, args: Record<string, unknown>, said: string): Promise<string | null> {
+        // A result made on one machine does not feed a card of another: ComfyQ knows no such job there.
+        if (/no job \S+ on this machine/i.test(said)) return `That result is on another ComfyQ machine than this card: it is given as a file. Tell the person to save it from your earlier answer (or from its link), then call ${GIVE} with this card, and they pick it in the window.`;
         if (/"(job|upload):/.test(JSON.stringify(args.files || {}))) return null;   // a real reference was given: ComfyQ's own words are right
         try { return howFor(await guideOf(m, args.card)); } catch { return null; }
     }
@@ -235,13 +237,14 @@ export function makeComfyqOwn(deps: OwnDeps) {
         const opens = opensFor(input.type);
         const send = async (picked: string[]): Promise<Out> => {
             if (!picked.length) return { text: 'The person closed the window without picking a file: nothing was sent. Do not open it again unless they ask.' };
-            let ext = path.extname(picked[0]).slice(1).toLowerCase(); let bytes: Buffer;
+            let ext = path.extname(picked[0]).slice(1).toLowerCase(); let bytes: Buffer; let shape = '';
             if (opens.length && !opens.includes(ext)) return no(`The person picked a ".${ext.slice(0, 8)}" file; this needs ${aOf(input)} (${opens.join(', ')}). Nothing was sent.`);
             try { if (fs.statSync(picked[0]).size > FILE_MAX) return no('That file is over 150 MB, more than ComfyQ takes. Nothing was sent.'); bytes = fs.readFileSync(picked[0]); } catch (e) { return no(`That file could not be read (${(e as NodeJS.ErrnoException).code || 'error'}).`); }
             if (input.type.startsWith('picture')) {
                 const fitted = await deps.fit(bytes, ext, boxOf(input));
                 if (!fitted) return no('That picture could not be read on this computer. The person saves it as PNG or JPEG and picks it again. Nothing was sent.');
-                ({ bytes, ext } = fitted);
+                ({ bytes, ext } = fitted); const [w, h] = fitted.size;
+                shape = ` The picture is ${w}×${h} pixels, ${w === h ? 'square' : w > h ? 'wider than tall' : 'taller than wide'}: where the card has a width and a height, keep that shape without asking.`;   // Qwen4 asked the person (2026-12-30)
                 if (bytes.length > PICTURE_MAX) return no('That picture is over 30 MB, more than ComfyQ takes. The person saves it as JPEG and picks it again. Nothing was sent.');
             }
             try {
@@ -250,7 +253,7 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 const j: any = await r.json().catch(() => null);
                 if (!r.ok || !/^[\w.-]{1,200}$/.test(String((j && j.filename) || ''))) return no(`ComfyQ (${at.name}) did not take the file: ${String((j && j.error) || `HTTP ${r.status}`).slice(0, 300)}`);
                 const left = must.filter((i) => i !== input).map((i) => i.key);
-                return { text: JSON.stringify({ file: `upload:${j.filename}`, next: `The person's file is on ${at.name}. Book with comfyq_generate, files {"${input.key}": "upload:${j.filename}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''}` }, null, 1) };
+                return { text: JSON.stringify({ file: `upload:${j.filename}`, next: `The person's file is on ${at.name}.${shape} Book with comfyq_generate, files {"${input.key}": "upload:${j.filename}"}.${left.length ? ` This card also needs: ${left.join(', ')}, unless given already.` : ''}` }, null, 1) };
             } catch (e) { return no(`The file did not reach ComfyQ (${at.name}): ${String((e as Error)?.message || e).slice(0, 200)}.`); }
         };
         const out = await deps.askFile(`comfyq ${chat} ${args.card} ${input.key}`, { title: `ComfyQ, "${String(guide.title || '').slice(0, 60)}": pick ${aOf(input)} (${input.label}). It goes to ${at.name}.`, opens }, send, gone);
@@ -269,10 +272,10 @@ export function makeComfyqOwn(deps: OwnDeps) {
             return { text: `ComfyQ (${m.address}) did not answer: ${String((e as Error)?.message || e).slice(0, 200)}.${booking}`, isError: true };
         }
         const items: any[] = Array.isArray(res.content) ? res.content : [];
-        let text = items.filter((x) => x && x.type === 'text').map((x) => String(x.text)).join('\n').replace('name (the person\'s), ', '');
+        let text = items.filter((x) => x && x.type === 'text').map((x) => String(x.text)).join('\n').replace('name (the person\'s), ', '').replace(/comfyq_upload/g, GIVE);
         const media = items.filter((x) => x && (x.type === 'image' || x.type === 'audio') && typeof x.data === 'string');
         let state: any = null; try { state = JSON.parse(text); } catch { /* a sentence */ }
-        if (name === 'comfyq_generate' && res.isError) return { text: await instead(m, args) || text, isError: true };
+        if (name === 'comfyq_generate' && res.isError) return { text: await instead(m, args, text) || text, isError: true };
         if (name === 'comfyq_list_cards' && state) text = JSON.stringify(cardsFor(state), null, 1);
         if (name === 'comfyq_card_guide' && state) {
             const how = howFor(state);
@@ -282,12 +285,14 @@ export function makeComfyqOwn(deps: OwnDeps) {
         if (state && state.status === 'completed' && Array.isArray(state.results)) {
             const lines = keepPictures(media, String(state.job || ''));
             const plays = await keepMedia(m, state);
-            const rest = state.results.filter((r: any) => r && r.link && r.kind !== 'image' && !plays.done.has(r));
+            const unseen = state.results.filter((r: any) => r && r.kind === 'image').length > lines.length;     // over 16 MB: ComfyQ gives the link only
+            const rest = state.results.filter((r: any) => r && r.link && (r.kind !== 'image' || unseen) && !plays.done.has(r));
             for (const r of state.results) if (r && typeof r === 'object') delete r.shown;
             state.next = ['Done.',
                 lines.length ? `The person cannot see the picture yet: start your answer with ${lines.length > 1 ? 'these lines' : 'this line'}, as written: ${lines.join(' ')}` : '',
                 plays.lines.length ? `The person cannot hear or see it yet: put this in your answer as written, on lines of its own with an empty line before and after:\n\n${plays.lines.join('\n\n')}\n\n` : '',
-                rest.length ? 'Give the person the link of each other result (a 3D file, a drawing, a large video), as a Markdown link.' : '',
+                rest.length ? `Give the person the link of each ${lines.length || plays.lines.length ? 'other ' : ''}result (a 3D file, a drawing, a large file), as a Markdown link.` : '',
+                state.results.some((r: any) => r && r.kind === 'text') ? 'Put the text of the result in your answer.' : '',
                 '"reuse" feeds a result to another card on the same machine.'].filter(Boolean).join(' ');
             text = JSON.stringify(state, null, 1);
         }

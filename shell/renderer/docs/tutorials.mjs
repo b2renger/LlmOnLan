@@ -22,9 +22,10 @@ export const GROUPS = Object.freeze([
 export const AIMS = Object.freeze([
   { want: 'Ask a question, a document, the web', ids: ['ask', 'document', 'knowledge', 'web', 'voice'] },
   { want: 'Make a picture, or change one', ids: ['image', 'edit-image', 'generate', 'apps'] },
+  { want: 'Make a video, a sound, a song', ids: ['comfyq', 'from-file', 'generate'] },
   { want: 'Make a film', ids: ['film', 'redo', 'film-list', 'film-files', 'film-save'] },
   { want: 'Build a web page or a small app', ids: ['page', 'annotate', 'versions', 'screens', 'front'] },
-  { want: 'Work in 3D', ids: ['solid', 'scene', 'blender', 'twinmotion'] },
+  { want: 'Work in 3D', ids: ['solid', 'scene', 'from-file', 'blender', 'twinmotion'] },
   { want: 'Prepare a lesson', ids: ['slides', 'document', 'template', 'opendata'] },
   { want: 'Make a machine that works by itself', ids: ['tour', 'graph', 'publish', 'voicebot', 'world', 'schedule'] },
 ]);
@@ -109,12 +110,12 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     steps: ['Press the microphone in the message box, speak, then press the tick: your words are written, and you can correct them.', 'For a conversation, empty the message box and press the round button on its right (__Voice mode__). Allow the microphone the first time.', 'To hear an answer, press the loudspeaker under it.'],
     fail: [['The microphone does nothing', 'Allow it: on a Mac, System Settings ▸ Privacy & Security ▸ Microphone ▸ LlmOnLan.'], ['The first time takes a minute', 'If the farm does not write speech down, a small model is downloaded on this computer, once.']],
     leaves: 'Your voice goes to the farm to be written down, when the farm does it; it keeps nothing. Otherwise it stays here.' },
-  { n: 11, id: 'comfyq', group: 'owui', tab: 'owui', title: 'A video, a sound, a 3D object',
+  { n: 11, id: 'comfyq', group: 'owui', tab: 'owui', title: 'A video, a sound, a song',
     what: 'ComfyQ has more than pictures. The chat reads what each model needs, writes the prompt for you, and books the job.',
     steps: ['Press **+** ▸ __Tools__ and switch on __ComfyQ__.', ['Ask what can be made.', { fr: 'Que peut-on faire avec ComfyQ en ce moment ?', en: 'What can ComfyQ make right now?' }],
       ['Ask for one, and say you want it made.', { fr: 'Fais une vidéo de 5 secondes : des vagues lentes sous la pluie, plan fixe. Lance-la.', en: 'Make a 5 second video: slow waves in the rain, a still camera. Book it.' }],
-      'It says your place in the queue, waits, then gives the result: a picture or a sound in the answer, a video as a link.'],
-    fail: [['It only writes a prompt', 'Say “book it”. And switch off the __LlmOnLan Computer__ tool in this chat: its ComfyQ tools only write.'], ['It says it needs a picture of yours', 'To change a picture, use tutorial 9. For a card that starts from a picture, it gives you the address of ComfyQ’s own page.']],
+      'It says your place in the queue, waits, then puts the result in the answer: press play. To keep it, right-click it and save it.'],
+    fail: [['It only writes a prompt', 'Say “book it”. And switch off the __LlmOnLan Computer__ tool in this chat: its ComfyQ tools only write.'], ['You have a picture or a sound to start from', 'That is tutorial 48. To change a picture, tutorial 9.']],
     leaves: 'The prompt and the name LlmOnLan go to the ComfyQ machine, which keeps them with the result until its operator clears it.' },
   { n: 12, id: 'apps', group: 'owui', tab: 'owui', title: 'The creative apps of this computer',
     what: 'The chat works in the ArtCraft apps you have installed: a cover, a logo, a leaflet, an animated title, a plan, a budget. No app opens: you see its work in the answer.',
@@ -301,4 +302,14 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
   { n: 47, id: 'share-graph', group: 'computer', tab: 'computer', title: 'Give a graph to somebody',
     what: 'A graph is one small file.',
     steps: ['Point at the graph in the library: **Export…**. Untick **Include results** for a small file without your answers.', 'The other person presses **Import…** and chooses it.', 'The first time it runs, LOL Computer lists the addresses and devices it uses. Read them, then **Run it**.'] },
+
+  // ---- After v0.2.34: a new tutorial takes the next number, and its group shows it in its place --------------------------------
+  { n: 48, id: 'from-file', group: 'owui', tab: 'owui', title: 'Your photo as a video, or in 3D',
+    what: 'ComfyQ can also start from a file of yours: a photo becomes a video or a 3D object, a portrait says your recording, a song changes style.',
+    steps: ['Press **+** ▸ __Tools__ and switch on __ComfyQ__.',
+      ['Say what you want made from your file. Do not attach it.', { fr: 'Anime une de mes photos : l’eau bouge doucement, les nuages passent, 5 secondes. Lance la vidéo.', en: 'Animate a photo of mine: the water moves gently, the clouds go by, 5 seconds. Book the video.' }],
+      'A window opens and says which file is wanted, and which machine it goes to. Pick the file.',
+      'It books the job and waits. A video or a sound plays in the answer; a 3D object is a link, to open in Blender.'],
+    fail: [['No window', 'Say “open the file window”. If it still asks you to attach the file, the __ComfyQ__ switch is off in this chat.'], ['You closed the window', 'Nothing was sent. Ask again, and it comes back.'], ['It starts from a picture that ComfyQ made', 'Save that picture first, then pick it in the window.']],
+    leaves: 'The file you pick goes straight to the ComfyQ machine that has the model, without its name. That machine keeps it with the result until its operator clears it.' },
 ]));

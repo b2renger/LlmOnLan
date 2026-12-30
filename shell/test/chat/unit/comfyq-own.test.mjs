@@ -69,7 +69,7 @@ export default async (/** @type {any} */ test) => {
     const state = { keys, kept, t: 1_800_000_000_000, asked: 0, picks: /** @type {any[]} */ ([]), windows: /** @type {any[]} */ ([]), fits: /** @type {any[]} */ ([]), fit: /** @type {any} */ (null) };
     const deps = { farm: () => ({ self: `http://127.0.0.1:${/** @type {any} */ (farm.address()).port}`, key: null }), resultsDir: () => dir, secret: 'install-token', base: 'http://127.0.0.1:PORT', now: () => state.t, kept: () => state.kept, keep: (/** @type {string} */ a) => { state.kept = a; },
       askFile: makeFileWindow(async (/** @type {any} */ w) => { state.windows.push(w); return state.picks.shift() || []; }, 40),
-      fit: async (/** @type {Buffer} */ bytes, /** @type {string} */ ext, /** @type {any} */ box) => { state.fits.push([bytes.toString(), ext, box]); return state.fit ? state.fit(bytes, ext) : { bytes, ext }; } };
+      fit: async (/** @type {Buffer} */ bytes, /** @type {string} */ ext, /** @type {any} */ box) => { state.fits.push([bytes.toString(), ext, box]); return state.fit ? state.fit(bytes, ext) : { bytes, ext, size: [768, 1024] }; } };
     const srv = await M.startMcpServer({ token: 'tk', version: '0', tools: () => M.TOOLS, call: async () => ({ text: 'page' }), comfyq: { ...T.makeComfyq(deps), ...O.makeComfyqOwn(deps) } }, 0);
     const port = srv.address().port;
     const ask = async (/** @type {string} */ method, /** @type {any} */ params = {}) => (await (await fetch(`http://127.0.0.1:${port}/comfyq`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer tk' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json()).result;
@@ -199,7 +199,7 @@ export default async (/** @type {any} */ test) => {
       const r = JSON.parse((await c.give()).text);
       assert.deepEqual(c.l.state.windows, [{ title: 'ComfyQ, "A picture into 3D": pick a picture (Source image). It goes to AN-RTX4090.', opens: ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif'] }], 'the window says what for and where to');
       assert.deepEqual(c.l.state.fits, [['PIXELS', 'png', { long: 1024, short: 1024 }]], 'made to fit the card\'s box');
-      assert.equal(r.file, 'upload:comfyq_session__1_2__llmonlan.png'); assert.match(r.next, /Book with comfyq_generate, files \{"img_1": "upload:comfyq_session__1_2__llmonlan\.png"\}\.$/);
+      assert.equal(r.file, 'upload:comfyq_session__1_2__llmonlan.png'); assert.match(r.next, /768×1024 pixels, taller than wide/); assert.match(r.next, /Book with comfyq_generate, files \{"img_1": "upload:comfyq_session__1_2__llmonlan\.png"\}\.$/);
       const [up] = c.own.calls; assert.ok(/name="file"; filename="llmonlan\.png"/.test(up.upload) && up.upload.includes('PIXELS'), up.upload);
       assert.ok(!/maman/.test(up.upload), 'the file\'s own name stays here');
       assert.ok(!c.first.calls.some((x) => x.upload), 'and the machine that only answers gets nothing');

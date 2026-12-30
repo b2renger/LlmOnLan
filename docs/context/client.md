@@ -101,7 +101,15 @@
   asked first, unless the farm lists others and not it any more; else the first of the list that answers; when none answers, that is kept 30 s, so a message does not wait for the search each time (2026-12-30); its words and
   tools are asked again every minute. Every booking goes as *LlmOnLan*,
   whatever the model writes, and ComfyQ's request to ask the person's name is taken out; a picture comes back as the
-  same Markdown line; a video or a 3D file is ComfyQ's own link. A failed booking is never sent twice. `comfyqTools.ts`
+  same Markdown line; a 3D file is ComfyQ's own link. **Everything ComfyQ makes, from the chat** (COMFYQ_FROM_CHAT_PLAN,
+  2026-12-30, after v0.2.34): a sound or a video is kept in `comfyq-results` too, fetched only from the machine that made it
+  (150 MB at most), and comes with the three lines that Open WebUI plays it from (`<audio>`, the address, `</audio>`: the tag
+  must be alone on its line, else its page shows it as text). A card that works from a file has `comfyq_give_file {card, input}`,
+  a tool of ours beside ComfyQ's: it reads the card's guide, opens the system's file window (`fileWindow.ts`, shared with the
+  creative apps: it waits 240 s, a later pick is kept 10 minutes for the same chat, card and input), checks the kind and the
+  size, makes a picture fit the card's box in the app's own page (`pictureFit.ts`), sends it to the card's own machine
+  (`POST /upload`) as `llmonlan.<ext>`, and gives the model the reference to book with. Open WebUI sends the chat's id with
+  each call (`x-lol-chat`), so one chat's pick never answers another's. A failed booking is never sent twice. `comfyqTools.ts`
   stays one release: `"comfyqThroughFarm": true` in `shell-settings.json` puts it back, and old chats' links
   (`/comfyq/files/…`) need its file route for good. **In Open WebUI, by its own *Image* switch** (OWUI_IMAGE_EDIT_PLAN,
   approved 2026-12-23, `src/main/comfyqImages.ts`). It is how a picture attached in an Open WebUI chat reaches ComfyQ,
@@ -126,8 +134,9 @@
     no such tool while it had it). With *Image* off Qwen4 does not call it, it asks the person for the switch; if a model does call
     it, Open WebUI answers *not found*. Each card that needs a file carries
     the one way that works, in the list (`how`), in its guide and in a refused booking (`comfyqOwn.ts` `cardsFor`, `howFor`): an
-    editing card is `generate_image`; any other (3D, a video from a picture) is ComfyQ's own page, `http://<machine>:5173`,
-    because the switch books editing models only. Port 3000, which our words gave until then, answers a browser with a 404.
+    editing card that takes one picture is `generate_image`; any other is `comfyq_give_file`, then `comfyq_generate` (until
+    COMFYQ_FROM_CHAT_PLAN: ComfyQ's own page, `http://<machine>:5173`; port 3000 answers a browser with a 404). A result of
+    one ComfyQ machine does not feed a card of another: the refusal says to save it and pick it in the window.
   - **Who made the picture:** Open WebUI gives the model the new picture's address and no word of ours, so the *ComfyQ*
     tool's words say that it is a ComfyQ job, on the editing card of the list (one of them if there are several: which one, only
     our log says, `[images] edits: …`). In a chat with *Image* on and the *ComfyQ* tool off, nothing tells the model.
