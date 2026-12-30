@@ -104,6 +104,9 @@ const aOf = (i: FileInput): string => `a ${i.type.split(' (')[0].slice(0, 60)}`;
 /** "1920×1080 (either way round)" → its two sides. */
 const boxOf = (i: FileInput): Box => { const m = /(\d+)\D+(\d+)/.exec(String(i.fitInside || '')) || ['', '1920', '1080']; return { long: Math.max(+m[1], +m[2]), short: Math.min(+m[1], +m[2]) }; };
 
+/** PURE: a result's own name, where one job made several ("…~2-drums_00001_.flac", ComfyQ since 2026-12-30): "2-drums". */
+export const partOf = (file: unknown): string => (/~([\w.-]{1,40}?)_\d+_?\.\w+$/.exec(String(file || '')) || ['', ''])[1];
+
 export function makeComfyqOwn(deps: OwnDeps) {
     const f = deps.fetch || fetch;
     const now = deps.now || Date.now;
@@ -192,8 +195,9 @@ export function makeComfyqOwn(deps: OwnDeps) {
                 if (new URL(r.link).host !== from) continue;     // only the machine that made it
                 const res = await f(r.link, { signal: AbortSignal.timeout(CALL_MS) });
                 if (!res.ok || Number(res.headers.get('content-length')) > FILE_MAX) { void res.body?.cancel(); continue; }
-                const link = kept(named(String(state.job || ''), `${r.kind}${r.n || lines.length + 1}`, ext), Buffer.from(await res.arrayBuffer()));
-                if (link) { lines.push(`<${r.kind}>\n${link}\n</${r.kind}>`); done.add(r); }
+                const part = partOf(r.file);
+                const link = kept(named(String(state.job || ''), part || `${r.kind}${r.n || lines.length + 1}`, ext), Buffer.from(await res.arrayBuffer()));
+                if (link) { lines.push(`${part ? `${part}\n\n` : ''}<${r.kind}>\n${link}\n</${r.kind}>`); done.add(r); }
             } catch { /* its link stays */ }
         }
         return { lines, done };

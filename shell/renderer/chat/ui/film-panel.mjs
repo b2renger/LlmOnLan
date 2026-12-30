@@ -377,8 +377,10 @@ function createPanel(host, app) {
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
     const moved = next.length !== paths.length || next.some((/** @type {string} */ p) => !paths.includes(p));
     paths = next;
+    const wrote = writing; await wrote;
     const f = await app.projects.read(id, 'film.json');
     if (at !== epoch) return false;
+    if (writing !== wrote) { paintStates(); return moved; }      // changed by hand meanwhile: the list in memory is the newer one
     const got = f && f.ok ? readFilm(f.text) : { ok: false, why: String((f && f.message) || '') };
     const same = got.ok && film && filmText(/** @type {any} */ (got).film) === filmText(film);
     // A list half written, while the agent writes it: the last good one stays on screen.

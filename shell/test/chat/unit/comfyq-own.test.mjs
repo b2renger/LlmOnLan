@@ -33,7 +33,7 @@ const TOOLS = [
 async function machine(/** @type {any} */ as = {}) {
   /** @type {any[]} */ const calls = [];
   const srv = http.createServer((req, res) => {
-    if (req.url === '/images/v.mp4' || req.url === '/images/s.mp3') { res.writeHead(200, { 'content-type': 'x/y' }); return res.end(`bytes of ${req.url}`); }
+    if (/^\/images\/(v\.mp4|s\.mp3|\S+\.flac)$/.test(String(req.url))) { res.writeHead(200, { 'content-type': 'x/y' }); return res.end(`bytes of ${req.url}`); }
     let s = ''; req.on('data', (d) => { s += d.toString('latin1'); }); req.on('end', () => {
       if (req.url === '/upload') { calls.push({ upload: s }); const no = as.upload; res.writeHead(no ? 413 : 200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(no ? { error: no } : { filename: 'comfyq_session__1_2__llmonlan.png' })); }
       const send = (/** @type {number} */ st, /** @type {any} */ b) => { res.writeHead(st, { 'content-type': 'application/json' }); res.end(JSON.stringify(b)); };
@@ -263,6 +263,19 @@ export default async (/** @type {any} */ test) => {
       const got = await fetch(lines[2].replace('PORT', String(l.port)));
       assert.deepEqual([got.status, got.headers.get('content-type'), await got.text()], [200, 'video/mp4', 'bytes of /images/v.mp4']);
       assert.equal(fs.readdirSync(path.join(l.dir, fs.readdirSync(l.dir)[0])).length, 2, 'nothing of another address, nothing that is not a sound or a video');
+    } finally { l.close(); m.close(); }
+  });
+
+  test('comfyq own: a job that made several sounds (a song split into its parts) gives a player for each, under its name', async () => {
+    const parts = ['1-vocals', '2-drums', '3-bass', '4-other'];
+    const m = await machine({ says: (/** @type {string} */ name) => (name === 'comfyq_job' ? { content: [{ type: 'text', text: JSON.stringify({ job: 'abc-123@aaaa', status: 'completed', results: parts.map((p, i) => ({ n: i + 1, kind: 'audio', file: `LlmOnLan_ab~${p}_00001_.flac`, link: `http://${m.at}/images/${encodeURIComponent(`LlmOnLan_ab~${p}_00001_.flac`)}` })) }) }] } : name === 'comfyq_list_cards' ? { content: [{ type: 'text', text: JSON.stringify({ machines: [{ machine: 'aaaa', name: 'A', address: `http://${m.at}` }], cards: [] }) }] } : null) });
+    const l = await listener([m.at]);
+    try {
+      const said = JSON.parse((await l.call('comfyq_job', { job: 'abc-123@aaaa' })).content[0].text);
+      const lines = [...said.next.matchAll(/\n\n(\S+)\n\n<audio>\n(http:\S+abc123aaaa-(\S+)\.flac\?sig=\w+)\n<\/audio>/g)];
+      assert.deepEqual(lines.map((x) => [x[1], x[3]]), parts.map((p) => [p, p]), said.next);
+      const got = await fetch(lines[1][2].replace('PORT', String(l.port)));
+      assert.deepEqual([got.status, got.headers.get('content-type'), await got.text()], [200, 'audio/flac', 'bytes of /images/LlmOnLan_ab~2-drums_00001_.flac']);
     } finally { l.close(); m.close(); }
   });
 
