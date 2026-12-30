@@ -5,6 +5,8 @@
 // shots/<id>/shot.mjs (one file a shot), and an index.html of one line that loads assets/agent-page/lol-film.mjs, which
 // nobody edits. ui/film-panel.mjs shows and changes the list; the coding agent writes the shots (skills/motion, part 8).
 
+import { hash } from '../core/ids.mjs';
+
 /** The styles of lol-styles.mjs and their palettes, the first one being the default (test/chat/unit/film.test.mjs holds them together). */
 export const STYLES = Object.freeze({
   affiche: ['rouge', 'nuit'], papier: ['terre', 'mer'], riso: ['rose', 'menthe'], carnet: ['encre', 'tableau'],
@@ -104,17 +106,45 @@ export function drawnBy(film, files) {
   return film.shots.map((/** @type {any} */ s) => s.id).filter((/** @type {string} */ id) => at.some((f) => f.includes(`shots/${id}/`)));
 }
 
+// ---- the work done by hand (LOL_MOTION_PLAN step 4) -------------------------------------------------------------------------
+// A person opens a shot in EffectCraft or AniCraft; src/main/handWork.ts keeps the files. The list says "effect": true, "over": true.
+
+/** @type {Readonly<Record<string, {key: 'effect'|'over', gives: string, work: string}>>} */
+export const HANDS = Object.freeze({ effectcraft: { key: 'effect', gives: 'effect.mp4', work: 'effect.ecproj' }, anicraft: { key: 'over', gives: 'over.webp', work: 'drawing.anicraft' } });
+
+/** The list with what the folder holds of a work done by hand: the agent may have written the list again without it. `false`, a person's own choice, stays. @param {any} film @param {string[]} paths */
+export function withHands(film, paths) {
+  let moved = false;
+  const shots = film.shots.map((/** @type {any} */ s) => { let n = s; for (const h of Object.values(HANDS)) if (typeof s[h.key] !== 'boolean' && paths.includes(`shots/${s.id}/${h.gives}`)) { n = { ...n, [h.key]: true }; moved = true; } return n; });
+  return moved ? { ...film, shots } : film;
+}
+
+/** What a shot's own pictures come from: when it changes, its film is made again for the program that holds it. @param {any} film @param {any} s @param {string[]} texts of its file and of look.mjs */
+export const baseKey = (film, s, texts) => hash(JSON.stringify([film.width, film.height, film.style, film.palette, film.lang, Number(s.seconds) || 0, s.file || '', ...texts]));
+
+/** A work that does not last as long as its shot. @param {any} s @param {any} said the page's line @returns {{app: string, is: number, shot: number} | null} */
+export function handLength(s, said) {
+  const lasts = (said && said.lasts) || {}; const shot = Number(said && said.seconds) || 0;
+  for (const [app, h] of Object.entries(HANDS)) if (s[h.key] === true && lasts[h.key] > 0 && shot && Math.abs(lasts[h.key] - shot) > 0.15) return { app, is: Math.round(lasts[h.key] * 10) / 10, shot: Math.round(shot * 10) / 10 };
+  return null;
+}
+
 // ---- what the page says of itself (lol-film.mjs, another origin: nothing of it is taken as it comes) ------------------------
 
-/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, at?: number, faults?: string[], checked?: boolean} | null} */
+/** @param {any} data a message's data @returns {{shots?: any[], seconds?: number, picture?: {id: string, url: string}, sheet?: {n: number, url: string}, shot?: {n: number, files: ArrayBuffer[], why: string}, at?: number, faults?: string[], checked?: boolean} | null} */
 export function heard(data) {
   const m = data && typeof data === 'object' && data.lolFilm;
   if (!m || typeof m !== 'object') return null;
   const text = (/** @type {any} */ v) => String(v == null ? '' : v).slice(0, 400);
   /** @type {any} */ const out = {};
-  if (Array.isArray(m.shots)) out.shots = m.shots.slice(0, MAX_SHOTS * 2).map((/** @type {any} */ s) => ({ id: text(s && s.id), name: text(s && s.name), start: Number(s && s.start) || 0, seconds: Number(s && s.seconds) || 0, state: ['made', 'broken'].includes(s && s.state) ? s.state : 'todo', why: text(s && s.why) }));
+  if (Array.isArray(m.shots)) out.shots = m.shots.slice(0, MAX_SHOTS * 2).map((/** @type {any} */ s) => ({ id: text(s && s.id), name: text(s && s.name), start: Number(s && s.start) || 0, seconds: Number(s && s.seconds) || 0, state: ['made', 'broken'].includes(s && s.state) ? s.state : 'todo', why: text(s && s.why), lasts: { effect: Number(s && s.lasts && s.lasts.effect) || 0, over: Number(s && s.lasts && s.lasts.over) || 0 } }));
   if (m.picture && ID.test(String(m.picture.id)) && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(String(m.picture.url)) && m.picture.url.length < 400000) out.picture = { id: String(m.picture.id), url: String(m.picture.url) };
   if (m.sheet && Number.isInteger(m.sheet.n) && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.sheet.url)) && m.sheet.url.length < 3000000) out.sheet = { n: m.sheet.n, url: String(m.sheet.url) };
+  // One shot as an .mp4, or as PNG pictures: files, by their first bytes.
+  if (m.shot && Number.isInteger(m.shot.n)) {
+    const files = Array.isArray(m.shot.files) ? m.shot.files.slice(0, 720) : []; const kind = (/** @type {any} */ b) => { if (!(b instanceof ArrayBuffer) || b.byteLength < 24) return ''; const d = new DataView(b); return d.getUint32(0) === 0x89504e47 ? 'png' : d.getUint32(4) === 0x66747970 ? 'mp4' : ''; };
+    out.shot = { n: m.shot.n, files: files.length && files.every(kind) ? files : [], why: text(m.shot.why) };
+  }
   if (Number.isFinite(m.at)) out.at = m.at;
   if (Array.isArray(m.faults)) out.faults = m.faults.slice(0, 40).map(text);
   if (m.checked === true) out.checked = true;

@@ -17,10 +17,17 @@ import { pickEditor } from '../projects/models.mjs';
 import { titleFrom } from '../app/controller.mjs';
 import { servedFrame, servedTalk } from '../sandbox/host.mjs';
 import { installRow } from './agent-install.mjs';
-import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf } from '../projects/film.mjs';
+import { STYLES, FORMATS, LENGTHS, indexHtml, filmText, readFilm, newFilm, setShot, moveShot, dropShot, addShot, askFilm, askShots, askMend, askLook, readLook, momentsOf, drawnBy, LOOKS, LOOK_SCHEMA, guarded, heard, stateOf, fileOf, HANDS, withHands, baseKey, handLength } from '../projects/film.mjs';
+import { handDoor } from '../projects/bridge.mjs';
 import '../strings/film.en.mjs';
 
 // t() takes a literal or a same-file literal map (lint rule 5).
+/** @type {Record<string, string>} */ const APP_NAME = { effectcraft: 'EffectCraft', anicraft: 'AniCraft' };
+/** @type {Record<string, string>} */ const OPEN_TIP = { effectcraft: 'film.tipEffect', anicraft: 'film.tipOver' };
+/** @type {Record<string, string>} */ const WITH = { effectcraft: 'film.withEffect', anicraft: 'film.withOver' };
+/** @type {Record<string, string>} */ const HAND_STATE = { opening: 'film.handOpening', open: 'film.handOpen', drawing: 'film.handDrawing' };
+// The ONE subscription to main's events about work done by hand (the preload's has no unsubscribe).
+/** @type {any} */ let hand = null; /** @type {Set<(m: any) => void>} */ const handHears = new Set();
 /** @type {Record<string, string>} */ const STYLE_NAME = { affiche: 'film.style_affiche', papier: 'film.style_papier', riso: 'film.style_riso', carnet: 'film.style_carnet', argile: 'film.style_argile', bd: 'film.style_bd', neon: 'film.style_neon' };
 /** @type {Record<string, string>} */ const PALETTE_NAME = { rouge: 'film.pal_rouge', nuit: 'film.pal_nuit', terre: 'film.pal_terre', mer: 'film.pal_mer', rose: 'film.pal_rose', menthe: 'film.pal_menthe', encre: 'film.pal_encre', tableau: 'film.pal_tableau', bonbon: 'film.pal_bonbon', pop: 'film.pal_pop', ville: 'film.pal_ville', foret: 'film.pal_foret' };
 /** @type {Record<string, string>} */ const FORMAT_NAME = { wide: 'film.format_wide', tall: 'film.format_tall', square: 'film.format_square' };
@@ -106,6 +113,7 @@ function createPanel(host, app) {
   const doc = host.ownerDocument || document;
   const win = /** @type {Window} */ (doc.defaultView);
   const door = getDoor();
+  if (!hand) { hand = handDoor(); if (hand) hand.onEvent((/** @type {any} */ m) => { for (const f of handHears) f(m); }); }
   /** @param {string} tag @param {string} [cls] @param {string} [text] @returns {any} */
   const make = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   /** @param {string} label @param {string} cls @param {() => void} fn @param {string} [tip] @returns {HTMLButtonElement} */
@@ -286,9 +294,69 @@ function createPanel(host, app) {
     const acts = make('div', 'film-acts'); acts.append(redo, early, late, drop);
     const changeField = field(t('film.change'), change); changeField.hidden = !there || brought;
     box.append(two, field(t('film.ask'), what), changeField, acts);
+    if (hand && there) box.append(byHand(s));
     if (busy) for (const el of box.querySelectorAll('input,textarea,button')) /** @type {any} */ (el).disabled = true;
     return box;
   }
+
+  // ---- a shot changed by hand, in EffectCraft or AniCraft (LOL_MOTION_PLAN step 4) ---------------------------------------------
+  /** The two programs, as main finds them on this computer. @type {any[]} */ let apps = [];
+  if (hand) void hand.apps().then((/** @type {any[]} */ l) => { apps = Array.isArray(l) ? l : []; paint(); }, () => {});
+  /** What goes on with a shot's work: opening, being drawn, or what went wrong. @type {Map<string, {app: string, state: string, why: string}>} */ const work = new Map();
+  /** The programs' buttons, and a switch for each work there is. @param {any} s */
+  function byHand(s) {
+    const box = make('div', 'film-hand'); const line = make('div', 'film-acts'); line.append(make('span', 'film-label', t('film.openIn')));
+    for (const a of apps) {
+      const b = button(a.name, `film-open-${a.id}`, () => { void openIn(s, a.id); }, a.here ? t(/** @type {any} */ (OPEN_TIP[a.id])) : a.needs || t('film.notHere', { app: a.name }));
+      b.disabled = !a.here || (work.get(s.id) || {}).state === 'opening'; line.append(b);
+      if (!a.here && a.page) { const get = make('a', 'film-get', t('film.getApp', { app: a.name })); get.href = a.page; get.target = '_blank'; get.rel = 'noreferrer'; line.append(get); }
+    }
+    box.append(line);
+    for (const a of apps) {
+      const h = HANDS[a.id]; if (!h || typeof s[h.key] !== 'boolean') continue;
+      const l = make('label', 'film-with'); const c = make('input', ''); c.type = 'checkbox'; c.checked = s[h.key]; c.dataset.app = a.id;
+      c.addEventListener('change', () => { void save(setShot(film, s.id, /** @type {any} */ ({ [h.key]: c.checked })), true); });
+      l.append(c, make('span', '', t(/** @type {any} */ (WITH[a.id])))); box.append(l);
+    }
+    return box;
+  }
+  /** The page draws one shot alone: a film of it, or its pictures. */
+  let asked = 0; /** @type {Map<number, (r: {files: ArrayBuffer[], why: string}) => void>} */ const drawn = new Map();
+  const shoot = (/** @type {string} */ id, /** @type {'film'|'pictures'} */ what) => new Promise((/** @type {(r: {files: ArrayBuffer[], why: string}) => void} */ done) => { if (!frame) { done({ files: [], why: t('film.handNoPage') }); return; } asked += 1; drawn.set(asked, done); servedTalk(frame).say({ lolMotion: { shoot: { n: asked, id, what } } }); });
+  /** The film of a shot, for the program that holds it: made again when what it is drawn from has changed. @param {any} s @returns {Promise<string>} what went wrong */
+  async function base(s) {
+    if (s.file === 'shot.mp4') return '';                  // its maker made a film already
+    const id = projectId; const texts = [];
+    for (const f of [...(s.file ? [] : [fileOf(s)]), 'look.mjs']) { const r = paths.includes(f) ? await app.projects.read(id, f) : null; texts.push(r && r.ok ? r.text : ''); }
+    const key = baseKey(film, s, texts); const kv = `film-base:${id}:${s.id}`;
+    if (paths.includes(`shots/${s.id}/shot.mp4`) && await app.repo.kvGet(kv, null) === key) return '';
+    const r = await shoot(s.id, 'film'); if (!r.files.length) return r.why || '?';
+    const w = await hand.base(id, s.id, r.files[0]); if (!w || !w.ok) return String((w && w.message) || '?');
+    await app.repo.kvSet(kv, key); return '';
+  }
+  /** @param {any} s @param {string} app_ */
+  async function openIn(s, app_) {
+    const id = projectId; const told = (/** @type {string} */ state, why = '') => { if (id !== projectId) return; if (state) work.set(s.id, { app: app_, state, why }); else work.delete(s.id); paint(); };
+    if (busy || !film) return;
+    told('opening');
+    const why = app_ === 'effectcraft' ? await base(s) : ''; const pictures = why || app_ !== 'anicraft' ? { files: [], why } : await shoot(s.id, 'pictures');
+    if (why || (app_ === 'anicraft' && !pictures.files.length)) { told('failed', why || pictures.why || '?'); return; }
+    const said1 = said.get(s.id); const r = await hand.open(id, s.id, app_, { width: film.width, height: film.height, seconds: (said1 && said1.seconds) || Number(s.seconds) || 3 }, pictures.files);
+    if (r && r.ok) told('open'); else told(r && r.code === 'E_OPEN' ? 'open' : 'failed', String((r && r.message) || '?'));
+  }
+  /** After the film has played: a shot that a program holds, and that was made again, is given to it again. */
+  async function rebase() {
+    if (!hand || busy || !film) return; const at = epoch; const page = frame;
+    for (const s of film.shots) if (paths.includes(`shots/${s.id}/${HANDS.effectcraft.work}`) && (said.get(s.id) || {}).state === 'made') { const why = await base(s); if (at !== epoch || frame !== page) return; if (why) { work.set(s.id, { app: 'effectcraft', state: 'failed', why }); paintStates(); } }
+  }
+  const onHand = (/** @type {any} */ m) => {
+    if (!m || m.projectId !== projectId || !film) return;
+    if (m.state === 'drawing') { work.set(m.shotId, { app: m.app, state: 'drawing', why: '' }); paintStates(); return; }
+    if (m.state === 'failed') { work.set(m.shotId, { app: m.app, state: 'failed', why: String(m.why || '') }); paintStates(); return; }
+    if (m.state === 'closed') { if ((work.get(m.shotId) || {}).state === 'open') { work.delete(m.shotId); paintStates(); } return; }
+    work.delete(m.shotId); void refresh().then(() => { if (!busy) { paint(); mount(); } });
+  };
+  handHears.add(onHand);
 
   function pick(/** @type {string} */ id) {
     picked = picked === id ? '' : id;
@@ -306,7 +374,10 @@ function createPanel(host, app) {
       if (state === 'todo') missing += 1;
       if (busy && ((g && g.ids.includes(s.id)) || (state === 'todo' && !(g && g.ids.length)))) { state = 'busy'; why = ''; }
       row.state.textContent = t(/** @type {any} */ (STATE_NAME[state])); row.state.dataset.state = state;
-      row.why.textContent = why; row.why.hidden = !why;
+      const w = work.get(s.id); const long = handLength(s, said.get(s.id)); const app_ = w ? APP_NAME[w.app] : '';
+      if (w) why = w.state === 'failed' ? t('film.handFailed', { app: app_, why: w.why }) : t(/** @type {any} */ (HAND_STATE[w.state]), { app: app_ });
+      else if (!why && long) why = t('film.handLength', { app: APP_NAME[long.app], is: long.is, shot: long.shot });
+      row.why.textContent = why; row.why.hidden = !why; row.why.classList.toggle('is-calm', !!w && w.state !== 'failed');
     }
     rest.hidden = !missing || busy; rest.textContent = missing === 1 ? t('film.makeRest1') : t('film.makeRest', { n: missing });
     stopLook.hidden = !looking;
@@ -352,7 +423,7 @@ function createPanel(host, app) {
   colourSel.addEventListener('change', () => { if (film) void save({ ...film, palette: colourSel.value }, true); });
 
   // ---- the film, playing --------------------------------------------------------------------------------------------------------
-  function unmount() { endLook(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
+  function unmount() { endLook(); for (const f of drawn.values()) f({ files: [], why: t('film.handNoPage') }); drawn.clear(); if (frame) { frame.remove(); frame = null; } said = new Map(); faults = []; checked = false; }
   function mount() {
     unmount();
     if (!visible || !serveUrl || !film || !film.shots.length || !paths.includes('index.html')) { paintStates(); return; }
@@ -371,7 +442,8 @@ function createPanel(host, app) {
       if (film && film.shots[0] && film.shots[0].id === m.picture.id) void app.repo.kvSet(cover(projectId), m.picture.url);
     }
     if (m.at != null) for (const [id, row] of rows) { const s = said.get(id); row.li.classList.toggle('is-now', !!s && m.at >= s.start && m.at < s.start + s.seconds); }
-    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); void look(); }
+    if (m.checked) { checked = true; faults = m.faults || []; paintStates(); void look(); void rebase(); }
+    if (m.shot) { const f = drawn.get(m.shot.n); drawn.delete(m.shot.n); if (f) f(m.shot); }
     if (m.sheet && looking) looking.sheet(m.sheet);
   };
   win.addEventListener('message', onMessage);
@@ -428,6 +500,7 @@ function createPanel(host, app) {
     // A list half written, while the agent writes it: the last good one stays on screen.
     if (got.ok) film = /** @type {any} */ (got).film; else if (!busy) { film = null; filmWhy = t('film.badList', { why: /** @type {any} */ (got).why }); }
     if (!same) paint(); else paintStates();
+    if (film && !busy) { const h = withHands(film, paths); if (h !== film) await save(h, false); }
     return moved || !same;
   }
 
@@ -436,13 +509,14 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); projectId = id; film = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; serveUrl = ''; pictures.clear(); rows = new Map(); }
+    if (id !== projectId) { unmount(); projectId = id; film = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); serveUrl = ''; pictures.clear(); rows = new Map(); }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
       projectName = meta && meta.ok ? meta.project.name : '';
       if (!meta || !meta.ok || meta.project.kind !== 'film') { projectId = ''; homeNote.textContent = meta && !meta.ok ? t('film.gone') : t('film.notFilm'); }
     }
+    if (hand) void hand.watch(visible ? projectId : '');
     if (!projectId) { unmount(); paint(); await paintHome(); return; }
     busy = app.controller.isStreaming() && (!!thread && guards.has(thread.id) || busy);
     if (door) { const s = await door.serve(projectId); if (at !== epoch) return; serveUrl = s && s.ok ? s.url : ''; }
@@ -473,9 +547,9 @@ function createPanel(host, app) {
 
   return {
     show(/** @type {any} */ ctx) { visible = true; void load(ctx); },
-    hide() { visible = false; unmount(); },
+    hide() { visible = false; unmount(); if (hand) void hand.watch(''); },
     onThread(/** @type {any} */ ctx) { void load(ctx); },
-    destroy() { visible = false; epoch += 1; busy = false; unmount(); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
-    debug: { state: () => ({ projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, owed: thread ? owed.get(thread.id) || null : null }) },
+    destroy() { visible = false; epoch += 1; busy = false; unmount(); handHears.delete(onHand); if (hand) void hand.watch(''); win.removeEventListener('message', onMessage); for (const off of offs) if (typeof off === 'function') off(); agent.off(); if (app.root) app.root.classList.remove('is-film-start'); host.replaceChildren(); },
+    debug: { state: () => ({ projectId, picked, busy, checked, faults: faults.slice(), paths: paths.slice(), film, states: [...rows].map(([id, r]) => [id, r.state.dataset.state]), pictures: [...pictures.keys()], reloads, back: backNote.get(projectId) || '', looking: !!looking, look: lookNote, work: [...work].map(([id, w]) => [id, w.app, w.state, w.why]), apps, owed: thread ? owed.get(thread.id) || null : null }) },
   };
 }

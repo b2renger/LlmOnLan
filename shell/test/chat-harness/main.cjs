@@ -259,6 +259,25 @@ function wireDebugLog() {
 // The IDE's coding agent (docs/plans/IDE_PLAN.md): the REAL createStudio from the compiled main output, over the
 // harness's projects root, with test/mock-dsh.mjs as the runtime (on the harness runner's own Node) — never a real
 // dsh or a real farm. The endpoint only lands in the patch file: the mock never calls it.
+// A film's shots changed by hand (LOL_MOTION_PLAN step 4): the REAL build/main/handWork.js, over stand-ins for EffectCraft's and
+// AniCraft's command lines, which write what the real ones do (test/fixtures/hand was made by them) and open no window.
+function wireHand() {
+    const { createHandWork, installHandWork } = require(path.join(__dirname, '..', '..', 'build', 'main', 'handWork.js')); const { EventEmitter } = require('events');
+    const made = path.join(__dirname, '..', 'fixtures', 'hand'); const after = (args, name) => args[args.indexOf(name) + 1];
+    const run = async (_cli, args) => {
+        if (args.includes('--save-as')) fs.writeFileSync(after(args, '--save-as'), JSON.stringify({ items: { 1: { id: 1, kind: { type: 'Footage', path: JSON.parse(args[2]).paths[0] } }, 2: { id: 2, kind: { type: 'Comp' } } } }));
+        else if (args[0] === 'render') fs.copyFileSync(path.join(made, 'effect.mp4'), after(args, '--out'));
+        else if (args[0] === 'webp') fs.copyFileSync(path.join(made, 'over.webp'), after(args, '--out'));
+        else if (args[0] === 'new') fs.writeFileSync(after(args, '--out'), 'new');
+        else if (args[0] === 'run') fs.writeFileSync(after(args, '--save'), `drawing on ${JSON.parse(fs.readFileSync(args[2], 'utf8')).filter((s) => s.cmd === 'file.import').length} pictures`);
+        else if (args[0] === 'info') return JSON.stringify({ layers: [] });
+        return '{}';
+    };
+    const hand = createHandWork({ folder: async (id) => path.join(tmpDir(), 'projects', path.basename(id)), everyMs: 200, find: () => 'stand-in', run, show: () => { const p = new EventEmitter(); setImmediate(() => p.emit('spawn')); return p; },
+        emit: (m) => { if (harnessWin && !harnessWin.isDestroyed()) harnessWin.webContents.send('lol:hand:event', m); } });
+    installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    app.on('will-quit', () => { hand.stop(); });
+}
 const STUDIO_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'studio.js');
 /** @type {any} */
 let studio = null;
@@ -319,6 +338,7 @@ function wireStudio() {
     ipcMain.handle('lol:studio:push', (_e, id) => studio.push(String(id)));
     ipcMain.handle('lol:studio:pull', (_e, id) => studio.pull(String(id)));
     app.on('will-quit', () => { void studio.dispose(); });
+    wireHand();
     console.log('[harness-main] studio wired (mock dsh)');
     return true;
 }

@@ -55,6 +55,15 @@ registerStrings('film', {
   notFilm: 'This chat’s project is not a film.',
   chatEmptyTitle: 'Talk to the agent about the film.',
   chatEmptyDetail: 'Ask for a change to the whole film here. For one shot, open it in the list and press Redo: the others then stay as they are.',
+  // ---- a shot changed by hand
+  openIn: 'Open in',
+  tipEffect: 'Effects, light, colour, titles, masks, speed, on this shot. Save there, and the film changes. A Redo keeps your work.',
+  tipOver: 'Draw over this shot, picture by picture. Save there, and the drawing is in the film. A Redo keeps it.',
+  notHere: '{app} is not on this computer. It is free.', getApp: 'Get {app}',
+  withEffect: 'With what was done in EffectCraft', withOver: 'With the drawing made in AniCraft',
+  handOpening: 'Preparing this shot for {app}…', handOpen: 'Open in {app}. Save there, and the film changes.', handDrawing: 'Drawing what was done in {app}…',
+  handFailed: '{app}: {why}', handNoPage: 'the film was not on the screen',
+  handLength: 'What was done in {app} lasts {is} s, the shot {shot} s. Open it there to change its length.',
   // ---- the look: the farm's model sees small pictures of the film
   looking: 'The farm’s model is looking at small pictures of the film, for mistakes to correct.',
   lookStop: 'Stop looking',

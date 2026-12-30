@@ -79,7 +79,11 @@ body:not([data-view="motion"]) #lolchat .chat-work-tab[data-panel="film"]:not(.i
 .film-why { margin: 0; padding: 0 8px 8px; font-size: 12px; line-height: 1.4; color: var(--amber); overflow-wrap: anywhere; }
 .film-edit { display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 8px; }
 .film-two { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
-.film-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.film-why.is-calm { color: var(--muted); }
+.film-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.film-hand { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.film-label { color: var(--muted); }
+.film-with { display: flex; align-items: center; gap: 6px; }
 .film-redo { flex: 1 1 100%; justify-content: center; padding: 6px 10px; }
 .film-foot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
 .film-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }

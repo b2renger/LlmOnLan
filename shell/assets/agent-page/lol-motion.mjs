@@ -16,7 +16,7 @@ import { clamp, mix, rand, path, circle, box, poly, morph } from './lol-shapes.m
 export { style, drawing, mix, rand, path, circle, box, poly, morph };
 
 /** @typedef {CanvasRenderingContext2D} G */
-/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function, grounds: Set<string>}} Shot: `grounds`, the texts of it that were hard to read, which the style now puts a ground behind */
+/** @typedef {{name: string, seconds: number, start: number, fade: number, still: boolean, draw: Function, hand: Function|null, grounds: Set<string>}} Shot: `grounds`, the texts of it that were hard to read, which the style now puts a ground behind; `hand`, what a person made of the shot in another program (lol-film.mjs) */
 
 const RATE = 48000;          // the sound's samples a second
 const SMALL = 160;           // a picture is compared at this width
@@ -151,7 +151,7 @@ export async function film(o) {
     if (!seconds) throw new Error(`${say.shot(name)}: seconds?`);
     if (voice) sounds.push({ file: String(s.sound), buffer: voice, at: total, volume: 1, loop: false });
     const enter = s.enter ?? (art && i ? art.enter : 'fade'); const lasts = s.fade ?? (art && i ? 0.8 : 0);
-    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, draw: s.draw, grounds: new Set() });
+    shots.push({ name, seconds, start: total, fade: enter === 'cut' ? 0 : clamp(Number(lasts) || 0, 0, seconds), enter, still: !!s.still, draw: s.draw, hand: /** @type {any} */ (s).hand || null, grounds: new Set() });
     total += seconds;
   }
   for (const x of o.sound ? [].concat(o.sound) : []) {
@@ -196,15 +196,20 @@ export async function film(o) {
   }
   const work = sheet(); const under = sheet(); const over = sheet();
   let bare = false;   // while the check looks: the ground still, no grain
+  /** How much of the work done by hand is drawn: 2 all of it (the film), 1 the effects without the drawing (what a drawing is made over), 0 none of it (what the agent drew). */ let hands = 2;
+  /** @type {Shot|null} */ let one = null;   // this shot alone, from its own start: no passage from the shot before, no grain
   async function paint(/** @type {{c: HTMLCanvasElement, g: G, s: Shot|null}} */ to, /** @type {Shot|null} */ s, /** @type {number} */ t) {
     to.g.reset(); to.s = s;
     const at = art && art.step ? Math.floor(t * art.step + 1e-6) / art.step : t;
     if (art) { art.begin(to.g, at, bare); to.g.save(); } else { to.g.fillStyle = ground; to.g.fillRect(0, 0, W, H); }
-    if (s) await s.draw(to.g, at, { seconds: s.seconds, width: W, height: H });
+    if (!s) return;
+    const o = { seconds: s.seconds, width: W, height: H };
+    if (s.hand && hands) await s.hand(to.g, t, o, () => s.draw(to.g, at, o), hands); else await s.draw(to.g, at, o);
   }
   /** One at a time: the check, the player and the .mp4 share the canvases and the clips. @type {Promise<any>} */ let line = Promise.resolve();
   const alone = (/** @type {() => Promise<any>} */ fn) => { const p = line.then(fn); line = p.catch(() => null); return p; };
   async function seek(/** @type {number} */ T, raw = bare) {
+    if (one) { await paint(work, one, Math.min(T, one.seconds - 1e-6)); return; }
     const now = clamp(T, 0, total - 1e-6);
     const i = shots.findLastIndex((s) => s.start <= now); const s = shots[i]; const t = now - s.start;
     if (t >= s.fade) { await paint(work, s, t); if (art && !raw) art.finish(work.g, now); return; }
@@ -228,7 +233,7 @@ export async function film(o) {
       if (j === 1 && same(first, look())) break;   // nothing moves: one moment is enough
       sum.globalAlpha = 1 / (j + 1); sum.drawImage(work.c, 0, 0);
     }
-    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (art) art.finish(work.g, T);
+    work.g.reset(); work.g.drawImage(sum.canvas, 0, 0); if (art && !one) art.finish(work.g, T);
   }
 
   const mix2 = async () => {
@@ -271,7 +276,7 @@ export async function film(o) {
       // A text hard to read gets a ground: the shot is then looked at again, with it.
       for (let more = true; more;) { const had = s.grounds.size; const first = all.length; await checkShot(s); more = s.grounds.size > had; if (more) all.length = first; }
     }
-    async function checkShot(/** @type {Shot} */ s) {
+    async function checkShot(/** @type {Shot} */ s) {      // what the agent drew: the work done by hand is not its to correct
       const n = Math.max(4, Math.min(10, Math.round(s.seconds * 2 / every)));
       const who = say.shot(s.name); const had = s.grounds.size;
       /** @type {Uint8ClampedArray|null} */ let first = null; /** @type {Uint8ClampedArray|null} */ let before = null; /** @type {any[]} */ let read = [];
@@ -281,8 +286,9 @@ export async function film(o) {
         const t = s.start + s.seconds * (k + 0.5) / n;
         await alone(async () => {
           texts = [];
+          hands = 0;
           try { await seek(t); } catch (e) { broke = true; fault(`${who} ${say.stops(secs(t), String((e && /** @type {any} */ (e).message) || e))}`); }
-          const seen = texts; texts = null;
+          hands = 2; const seen = texts; texts = null;
           if (broke) return;
           const px = look();
           if (art) { art.begin(over.g, 0, true); sg.drawImage(over.c, 0, 0, sw, sh); if (changed(sg.getImageData(0, 0, sw, sh).data, px) > 0.002) empty = false; } else if (!oneColour(px)) empty = false;
@@ -292,7 +298,7 @@ export async function film(o) {
           words(who, t, read, seen, told, s);
           /** @type {Record<string, number>} */ const nth = {};
           for (const b of seen) if (b.thing) { nth[b.s] = (nth[b.s] || 0) + 1; const id = `${b.s} ${nth[b.s]}`; const p = put.get(id) || { n: 0, in: false }; p.n += 1; p.in ||= b.x < W && b.y < H && b.x + b.w > 0 && b.y + b.h > 0; put.set(id, p); }
-          before = px; read = seen;
+          before = px; read = seen; if (s.hand) await seek(t);
           const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * H / W);
           /** @type {G} */ (c.getContext('2d')).drawImage(work.c, 0, 0, c.width, c.height);
           all.push({ T: t, shot: s.name, picture: c, moved });
@@ -300,7 +306,7 @@ export async function film(o) {
         await breathe();
       }
       if (broke || s.grounds.size > had) return;
-      await alone(async () => { await seek(firstT); if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
+      await alone(async () => { hands = 0; await seek(firstT); hands = 2; if (changed(/** @type {any} */ (first), look()) > 0.004) fault(`${who} ${say.twice}`); });
       for (const [id, p] of put) if (p.n > 1 && !p.in) fault(`${who}${FR ? ' : ' : ': '}${say.away(id.replace(/ \d+$/, ''))}`);
       if (empty) fault(`${who} ${say.blank}`);
       else if (most < 0.0005 && !s.still) fault(`${who} ${say.still}`);
@@ -332,14 +338,15 @@ export async function film(o) {
   /** Lets the page answer. Not a timer: a tab in the background gets one a second. */
   const breathe = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(null); }; c.port2.postMessage(0); });
 
-  /** The film as an .mp4. @param {{onStep?: (i: number, n: number) => void, signal?: AbortSignal}} [m] @returns {Promise<Blob>} */
+  /** The film as an .mp4; or one shot of it (`only`, its number from 0), as the agent drew it: no sound, no passage, for another program to work on. @param {{onStep?: (i: number, n: number) => void, signal?: AbortSignal, only?: number}} [m] @returns {Promise<Blob>} */
   async function make(m = {}) {
+    const alone1 = m.only === undefined ? null : shots[m.only];
     const M = await bunny();
     const quality = M.QUALITY_HIGH;
-    const codec = await M.getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: W, height: H, quality });
+    const codec = await M.getFirstEncodableVideoCodec(alone1 ? ['avc'] : ['avc', 'vp9', 'av1'], { width: W, height: H, quality });
     if (!codec) throw new Error(say.noCodec);
     await api.checked;   // a text the check still has to put a ground behind would get it in the middle of the film
-    const all = await sound();
+    const all = alone1 ? null : await sound();
     const voice = all && await M.getFirstEncodableAudioCodec(['aac', 'opus'], { numberOfChannels: 2, sampleRate: RATE, quality });
     if (all && !voice) throw new Error(say.noSound);
     const out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
@@ -351,7 +358,8 @@ export async function film(o) {
     return alone(async () => {
       try {
         if (heardIt) { await heardIt.add(all); heardIt.close(); }
-        const n = Math.max(1, Math.round(total * fps));
+        if (alone1) { one = alone1; hands = 0; }
+        const n = Math.max(1, Math.round((alone1 ? alone1.seconds : total) * fps));
         for (let i = 0; i < n; i += 1) {
           if (m.signal && m.signal.aborted) throw new DOMException('stopped', 'AbortError');
           await shoot(i / fps);
@@ -360,8 +368,18 @@ export async function film(o) {
         }
         await out.finalize();
         return new Blob([out.target.buffer], { type: 'video/mp4' });
-      } catch (e) { await out.cancel().catch(() => null); throw e; }
+      } catch (e) { await out.cancel().catch(() => null); throw e; } finally { one = null; hands = 2; }
     });
+  }
+  /** One shot's pictures, `rate` a second, without the drawing made over it: what that drawing is made on. @param {number} i @param {number} rate @returns {Promise<Blob[]>} */
+  async function pictures(i, rate) {
+    await api.checked; const s = shots[i]; const k = Math.min(1, 960 / Math.max(W, H)); const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = /** @type {G} */ (c.getContext('2d'));
+    /** @type {Blob[]} */ const out = [];
+    for (let j = 0; j < Math.max(1, Math.round(s.seconds * rate)); j += 1) {
+      await alone(async () => { one = s; hands = 1; bare = true; try { await seek(j / rate); } finally { one = null; hands = 2; bare = false; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, 0, 0, c.width, c.height); });
+      out.push(/** @type {Blob} */ (await new Promise((ok) => { c.toBlob(ok, 'image/png'); }))); await breathe();
+    }
+    return out;
   }
 
   /** Small pictures of those moments on one sheet, three in a row, each with its number: what LOL Motion shows the farm's model. @param {number[]} times @param {number} [first] the number of the first one @returns {Promise<HTMLCanvasElement>} */
@@ -371,7 +389,7 @@ export async function film(o) {
     g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height);
     for (const [i, t] of times.entries()) {
       const x = (i % 3) * (w + gap); const y = Math.floor(i / 3) * (h + gap);
-      await alone(async () => { await seek(t); g.imageSmoothingQuality = 'high'; g.drawImage(work.c, x, y, w, h); });
+      await alone(async () => { hands = 0; try { await seek(t); } finally { hands = 2; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, x, y, w, h); });
       g.fillStyle = '#000000'; g.fillRect(x, y, 26, 24); g.fillStyle = '#ffffff'; g.font = '700 17px "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(first + i), x + 13, y + 13);
       await breathe();
     }
@@ -379,7 +397,7 @@ export async function film(o) {
   }
 
   const api = { title: o.title || 'film', width: W, height: H, fps, seconds: total, shots: shots.map(({ name, seconds, start, grounds }) => ({ name, seconds, start, grounds })), faults, strip,
-    /** @param {number} t @returns {Promise<HTMLCanvasElement>} */ at: (t) => alone(async () => { await seek(t); return work.c; }), tiles, make, checked: /** @type {Promise<void>|null} */ (null) };
+    /** @param {number} t @returns {Promise<HTMLCanvasElement>} */ at: (t) => alone(async () => { await seek(t); return work.c; }), tiles, make, pictures, checked: /** @type {Promise<void>|null} */ (null) };
   const ui = player(api, sound, !!o.bare); /** @type {any} */ (api).go = ui.go;
   await api.at(shots[0].seconds * 0.7).then(ui.show, () => null);   // a cover: the first instant of a film is mostly empty
   api.checked = check().then(ui.done);

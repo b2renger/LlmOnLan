@@ -9,6 +9,9 @@
 //   4. LOL Vibe and back: each keeps its own chat, and the film opens again by itself.
 // What app.js does at a click on a tab (body[data-view], lol:view) is h.view's own copy here; the real tabs are a rig item.
 
+import fs from 'node:fs';
+import path from 'node:path';
+
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/, /^Shot “/, /^Plan « /];
 
 const st = (/** @type {any} */ h) => h.eval(() => { const d = window.LolChat.debug.film; return d ? d.state() : null; });
@@ -173,6 +176,68 @@ export default [
             await fill(h, '.film-style-now', 'neon');
             await until(h, (s) => s.checked && s.film.style === 'neon');
             h.eq((await asked()).length, n, 'nothing is sent for a change by hand');
+        },
+    },
+    {
+        // Step 4: a shot opened in EffectCraft, then in AniCraft (stand-ins for their command lines, main.cjs wireHand; the real
+        // handWork.js). Saving there is enough, a Redo keeps the work, and so does an agent that writes the list again.
+        name: 'k51-c-a-shot-changed-by-hand-is-in-the-film-and-a-redo-keeps-it',
+        needsMock: true,
+        timeoutMs: 110000,
+        allowConsoleErrors: FARM_ERRORS,
+        async run(/** @type {any} */ h) {
+            await h.fresh(); await h.view('motion');
+            await h.waitFor(() => (document.querySelector('#lolchat .film-home:not([hidden]) .film-about') ? true : null));
+            await fill(h, '.film-about', `write film.json: ${LIST}`); await press(h, '.film-make');
+            await until(h, (s) => s.projectId && !s.busy && s.checked && s.film && s.film.shots.length === 2);
+            await press(h, '.film-shot:nth-child(1) .film-shot-head');
+            h.eq(await h.eval(() => document.querySelectorAll('.film-hand').length), 0, 'a shot that is not made opens nowhere');
+            await fill(h, '.film-edit .film-field:nth-child(2) textarea', `write shots/01-town/shot.mjs: ${SHOT}`); await press(h, '.film-redo');
+            const made = await until(h, (s) => !s.busy && s.checked && s.states[0][1] === 'made');
+            const dir = await h.eval(async (p) => (await window.LolChat.app.projects.path(p)).path, made.projectId); const at = (/** @type {string} */ f) => path.join(dir, 'shots', '01-town', f);
+            /** The shot's picture in the list, as the film's own page drew it: the colour of its corner, and whether there is a red ball. */
+            const seen = () => h.eval(async () => { const i = new Image(); i.src = /** @type {any} */ (document.querySelector('.film-shot:nth-child(1) .film-thumb')).src; await i.decode(); const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = /** @type {any} */ (c.getContext('2d')); g.drawImage(i, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data; let red = 0; for (let p = 0; p < d.length; p += 4) if (d[p] > 225 && d[p + 1] < 90 && d[p + 2] < 50) red += 1; return [d[1] > 110 && d[0] < 60 && d[2] < 120 ? 'green' : 'other', red > 10]; });
+            const shows = async (/** @type {string} */ corner, /** @type {boolean} */ ball, /** @type {string} */ what) => { let got; for (let i = 0; i < 80; i += 1) { got = await seen(); if (got[0] === corner && got[1] === ball) return; await new Promise((r) => setTimeout(r, 100)); } h.eq(got, [corner, ball], what); };
+            const why = () => h.eval(() => document.querySelector('.film-shot:nth-child(1) .film-why')?.textContent || '');
+            await shows('other', false, 'the shot as it was drawn');
+
+            // EffectCraft: the page draws the shot alone, the project is made on it, its window opens.
+            await press(h, '.film-open-effectcraft'); await until(h, (s) => s.work.some((/** @type {any} */ w) => w[1] === 'effectcraft' && w[2] === 'open'));
+            const film = fs.readFileSync(at('shot.mp4')); h.assert(film.includes('avc1') && film.length > 20000, `shot.mp4 is H.264: ${film.length} bytes`);
+            h.assert(!fs.existsSync(at('effect.mp4')), 'nothing done there yet: nothing to draw');
+            h.assert(/Open in EffectCraft\. Save there/.test(await why()), 'and it says what to do');
+            const work = `${fs.readFileSync(at('effect.ecproj'), 'utf8')}\n`; fs.writeFileSync(at('effect.ecproj'), work);      // the person saves
+            await until(h, (s) => s.film.shots[0].effect === true && s.checked && !s.work.length);
+            h.eq(await h.waitFor(async () => /** @type {any} */ (document.querySelector('.film-with input[data-app="effectcraft"]'))?.checked || null), true);
+            await shows('green', false, 'the film shows what EffectCraft gave');
+
+            // AniCraft: over it, on a transparent ground.
+            await press(h, '.film-open-anicraft'); await until(h, (s) => s.work.some((/** @type {any} */ w) => w[1] === 'anicraft' && w[2] === 'open'));
+            h.eq(fs.readFileSync(at('drawing.anicraft'), 'utf8'), 'drawing on 24 pictures', 'two seconds, twelve pictures a second');
+            fs.appendFileSync(at('drawing.anicraft'), ', and a ball');
+            await until(h, (s) => s.film.shots[0].over === true && s.checked && !s.work.length);
+            await shows('green', true, 'the drawing over what EffectCraft gave');
+            h.eq(await h.eval(() => [...document.querySelectorAll('.film-with')].map((l) => l.textContent)), ['With what was done in EffectCraft', 'With the drawing made in AniCraft']);
+            // Each work lasts three seconds, the shot two.
+            h.assert(/What was done in EffectCraft lasts 3 s, the shot 2 s/.test(await why()), await why());
+            await h.screenshot('k51-c-by-hand');
+
+            // Redo: the shot is another one, and the work is on it, not touched by one byte.
+            await fill(h, '.film-edit .film-field:nth-child(3) textarea', `write shots/01-town/shot.mjs: ${SHOT.replace("'walk'", "'wave'")}`); await press(h, '.film-redo');
+            await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && !s.work.length);
+            for (let i = 0; i < 60 && fs.readFileSync(at('shot.mp4')).equals(film); i += 1) await new Promise((r) => setTimeout(r, 250));
+            h.assert(!fs.readFileSync(at('shot.mp4')).equals(film), 'the shot was given again');
+            await until(h, (s) => s.checked && !s.work.length && s.film.shots[0].effect === true);
+            h.eq([fs.readFileSync(at('effect.ecproj'), 'utf8') === work, fs.readFileSync(at('drawing.anicraft'), 'utf8')], [true, 'drawing on 24 pictures, and a ball']);
+            for (let i = 0; i < 40 && fs.statSync(at('effect.mp4')).mtimeMs + 2 < fs.statSync(at('shot.mp4')).mtimeMs; i += 1) await new Promise((r) => setTimeout(r, 250));
+            h.assert(fs.statSync(at('effect.mp4')).mtimeMs + 2 >= fs.statSync(at('shot.mp4')).mtimeMs, 'and drawn again on it');
+
+            // The agent writes the list again, without a word of the work: it is still there. Switched off, it stays off.
+            await h.eval((l) => { const a = window.LolChat.app; void a.controller.send({ threadId: a.state.threadId, text: `write film.json: ${l}` }); return true; }, LIST);
+            await until(h, (s) => s.busy); await until(h, (s) => !s.busy && s.checked && s.film.shots[0].effect === true && s.film.shots[0].over === true);
+            await press(h, '.film-with input[data-app="effectcraft"]'); await until(h, (s) => s.film.shots[0].effect === false && s.checked);
+            await shows('other', true, 'the shot itself, under the drawing');
+            h.assert(/^shots\/01-town\/shot\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')) && /^shots\/\*\/effect\.mp4$/m.test(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8')), 'the history keeps the work, not what is drawn from it');
         },
     },
 ];

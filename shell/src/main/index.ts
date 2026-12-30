@@ -33,6 +33,7 @@ import { createHome, withHome, armingText } from './homeAssistant';
 import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn } from './comfyqOwn';
+import { createHandWork, installHandWork } from './handWork';
 import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
 import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
@@ -884,6 +885,12 @@ function registerIpc(): void {
     ipcMain.handle('lol:projects:reveal', (_e, id: unknown) => (isStr(id) ? projects().reveal(id) : badArgs));
     ipcMain.handle('lol:projects:open', (_e, id: unknown) => (isStr(id) ? projects().open(id) : badArgs));
     ipcMain.handle('lol:projects:path', (_e, id: unknown) => (isStr(id) ? projects().path(id) : badArgs));
+    // A film's shots changed by hand in EffectCraft or AniCraft (handWork.ts).
+    const hand = createHandWork({
+        folder: async (id) => { const r = await projects().path(id); return r.ok ? r.path : null; },
+        emit: (m) => { if (win && !win.isDestroyed()) win.webContents.send('lol:hand:event', m); },
+    });
+    installHandWork(hand, (channel, fn) => { ipcMain.handle(channel, (_e, ...args: unknown[]) => fn(...args)); });
     // The IDE's coding agent (studio.ts, docs/plans/IDE_PLAN.md): a prompt runs in ONE project folder on the farm's model;
     // its records come back on 'lol:studio:event'. The farm, the password and the paths are main's, never the page's.
     function studio(): Studio {

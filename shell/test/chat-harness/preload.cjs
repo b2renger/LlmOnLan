@@ -65,6 +65,13 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     install: () => ipcRenderer.invoke('lol:studio:install'),
     onEvent: (fn) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
 };
+if (process.argv.includes('--lol-studio=1')) api.hand = {
+    apps: () => ipcRenderer.invoke('lol:hand:apps'),
+    watch: (projectId) => ipcRenderer.invoke('lol:hand:watch', projectId),
+    base: (projectId, shotId, film) => ipcRenderer.invoke('lol:hand:base', projectId, shotId, film),
+    open: (projectId, shotId, app, film, pictures) => ipcRenderer.invoke('lol:hand:open', projectId, shotId, app, film, pictures),
+    onEvent: (fn) => { ipcRenderer.on('lol:hand:event', (_e, msg) => fn(msg)); },
+};
 // The Computer's MCP door, the SAME shape as shell/src/preload/index.ts. No MCP server runs here (a scenario calls a tool
 // through LolComputer.debug.mcp), so onCall never fires; onPage and pageLine carry a project's page (main.cjs's pageRuns).
 if (process.argv.includes('--lol-studio=1')) api.mcp = {
