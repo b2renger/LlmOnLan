@@ -143,7 +143,7 @@ The 21 others print an error report or a list laid out differently, a last digit
 
 ## Two faults found in what already ships
 
-1. **The page check lets a page reach outside by WebTransport** (`shell/src/main/pageCheck.ts`): that road is not a request the window sees, as WebRTC was not. The packets arrived here, from a page and from a worker it starts. A content policy is the likely cure (it stopped both in our own window), **not tried in the check itself**: a policy refuses a request before the check sees it,
+1. **The page check lets a page reach outside by WebTransport** *(closed on 2026-12-30, in v0.2.35: `connect-src 'self' data: blob:` on every answer, measured from a page and a worker, 0 packets)* (`shell/src/main/pageCheck.ts`): that road is not a request the window sees, as WebRTC was not. The packets arrived here, from a page and from a worker it starts. A content policy is the likely cure (it stopped both in our own window), **not tried in the check itself**: a policy refuses a request before the check sees it,
    so the check could lose its line *"The check runs the page offline…"*, or take the refusal for the page's own fault. The repair must keep the one and avoid the other.
 2. **A page can have a name looked up**, in the page check and in the Computer's sandbox (`sandbox/runner.html`, tried as it ships), so in a chat's HTML page as well. It can carry a few words to someone who owns that name. No cure found: the policy, the header `x-dns-prefetch-control`, a proxy and the switch `dns-prefetch-disable` do nothing.
    A program with no page (a Code box) could move to a worker; a page can't.

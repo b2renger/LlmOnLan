@@ -38,7 +38,7 @@ import { makeFileWindow } from './fileWindow';
 import { fitPicture } from './pictureFit';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
-import { installPageWindow, frameAllowed } from './pageWindow';
+import { installPageWindow, frameAllowed, endGuest } from './pageWindow';
 import { installDocsWindow } from './docsWindow';
 import {
     ensureSidecar, applyPendingSidecar, isSidecarInstalled,
@@ -815,6 +815,9 @@ function registerIpc(): void {
         if (ok && process.platform === 'darwin') app.focus({ steal: true });
         return ok;
     });
+    // A sandbox guest that stopped answering: its process ends with it (pageWindow.ts endGuest). The page waits for the answer:
+    // the frame must still be in the page when its process is looked up.
+    ipcMain.on('window-end-guest', (e, name) => { e.returnValue = endGuest(e.sender.mainFrame, String(name || ''), runnerUrl()) > 0; });
 
     ipcMain.handle('set-theme', (_e, theme: ShellSettings['theme']) => {
         const s = updateSettings({ theme });

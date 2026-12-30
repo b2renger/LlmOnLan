@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { pageNote } from '../../../renderer/chat/projects/agent.mjs';
 
 const require = createRequire(import.meta.url);
-const { summarise, sourceOf } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
+const { summarise, sourceOf, refusedHost } = require(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'build', 'main', 'pageCheck.js'));
 const ORIGIN = 'http://127.0.0.1:41234';
 const seen = (/** @type {any} */ o) => ({ consoleErrors: [], notFound: [], failures: [], outsideCode: null, reached: false, stalled: false, ...o });
 
@@ -21,6 +21,15 @@ export default (/** @type {any} */ test) => {
     assert.equal(sourceOf(`${ORIGIN}/my%20page.html`, ORIGIN, 0), 'my page.html');
     assert.equal(sourceOf('http://127.0.0.1:4000/v1/x.js', ORIGIN, 9), '', 'the farm on the same machine is another origin');
     assert.equal(sourceOf('', ORIGIN, 1), '');
+  });
+
+  test('a host our own policy refused is read from the console\'s line; a page\'s own policy, or another line, is not ours', () => {
+    const line = (to, policy) => `Connecting to '${to}' violates the following Content Security Policy directive: "${policy}". The action has been blocked.`;
+    const ours = "connect-src 'self' data: blob:";
+    assert.equal(refusedHost(line('https://api.example.com/x?y=1', ours)), 'api.example.com');
+    assert.equal(refusedHost(line('wss://live.example.com:8443/', ours)), 'live.example.com:8443');
+    assert.equal(refusedHost(line('https://api.example.com/', "connect-src 'none'")), null, 'the page\'s own policy: its author reads that error');
+    assert.equal(refusedHost('Uncaught TypeError: x is not a function'), null);
   });
 
   test('a shader\'s compile log is one error per line, each with the code it points at', () => {

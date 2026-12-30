@@ -218,6 +218,13 @@ export function windowDoor() {
   return { forward: () => Promise.resolve().then(() => api.forward()).then((r) => r === true, () => false) };
 }
 
+/** A sandbox frame of this page stopped answering: main ends its process, now (src/main/pageWindow.ts endGuest). False
+ * outside the app, where the browser ends it in its own time. @param {string} name the frame's name @returns {boolean} */
+export function endGuest(name) {
+  const api = preloadProp('appWindow', ['endGuest']);
+  try { return !!api && api.endGuest(name) === true; } catch { return false; }
+}
+
 /**
  * The IDE's coding agent (src/main/studio.ts, docs/plans/IDE_PLAN.md): a prompt names a project id, a thread, a model and
  * the turn's own id — never a path, a URL or a password (the farm is main's). A turn's records arrive on onEvent,

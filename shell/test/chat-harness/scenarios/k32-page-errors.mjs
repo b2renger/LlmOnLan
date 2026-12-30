@@ -156,6 +156,17 @@ export default [
                 h.note(`webrtc page: ${JSON.stringify(rtc)}, ${packets.length} packets`);
                 h.eq(packets.length, 0, `the page check reached the network over WebRTC: ${packets.join(', ')}`);
                 h.assert(/RTCPeerConnection is not defined/.test(rtc), `the note names the missing RTCPeerConnection: ${JSON.stringify(rtc)}`);
+
+                // 7. WebTransport goes round them too, and a worker has it as well as a page (RUN_SAFETY, 2026-12-30).
+                const wt = `new WebTransport('https://127.0.0.1:${udp.address().port}/x').ready.catch(() => {})`;
+                await send(h, 'write index.html: <p>wt</p>'
+                    + `<script>if (!/native code/.test(String(window.print))) { new Worker(URL.createObjectURL(new Blob([${JSON.stringify(wt)}]))); ${wt}; }</script>`);
+                await row(h, 7);
+                await h.sleep(12000);
+                const transport = (await row(h, 7)).note;
+                h.note(`webtransport page: ${JSON.stringify(transport)}, ${packets.length} packets`);
+                h.eq(packets.length, 0, `the page check reached the network over WebTransport: ${packets.join(', ')}`);
+                h.assert(/WebTransport is not defined/.test(transport), `the note names the missing WebTransport: ${JSON.stringify(transport)}`);
             } finally { udp.close(); tcp.close(); }
         },
     },

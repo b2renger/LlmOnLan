@@ -50,9 +50,9 @@ export default [
             const code = await h.computer.place('code', 80, 80);
             await h.computer.set(code, { code: 'while (true) {}' });
 
-            // Press ▶ until the watchdog has torn the looping guest down three times. Usually three
-            // presses; sometimes more, because Chromium can put the rebuilt frame in the process that
-            // is still spinning, and that frame's boot times out (a boot timeout is not a stall).
+            // Press ▶ until the watchdog has torn the looping guest down three times: three presses, since main ends the
+            // stuck guest's process (2026-12-30). Before, Chromium could put the rebuilt frame into the process that was
+            // still spinning, and that frame's boot timed out (a boot timeout is not a stall).
             // `runFrom` is the door ▶ presses (host.start), and it resolves when the run is over.
             let presses = 0;
             for (; presses < 10; presses++) {
@@ -64,7 +64,7 @@ export default [
                     return sb.state !== 'booting' && sb.state !== 'stalled' ? true : null;
                 }, { timeout: 30000 });
             }
-            h.note(`${presses} presses of ▶ to reach three stalls`);
+            h.eq(presses, 3, 'each press of ▶ found a sandbox that starts, so three presses are three stalls');
             const after = await sandbox(h);
             h.eq(after.blocked, true, 'the third stall inside a minute pauses the sandbox');
             h.eq(after.state, 'disabled', 'and its state says so');
@@ -104,6 +104,33 @@ export default [
             const back = await sandbox(h);
             h.eq(back.blocked, false, 'Run all re-armed the sandbox');
             await h.eval(() => { const w = /** @type {any} */ (window); if (w.__k12mo) w.__k12mo.disconnect(); return true; });
+        },
+    },
+    {
+        // Found 2026-12-30: a sketch that tries to leave for a website (refused) and later one that loops, and no box could
+        // draw again, not even once the page was loaded again: the stuck process never ended and took every new guest in.
+        name: 'k12-sandbox-a-loop-after-a-refused-navigation-and-the-next-box-still-runs',
+        needsMock: true,
+        allowConsoleErrors: [...FARM_ERRORS, /Content Security Policy/i, /Refused to/i],
+        timeoutMs: 90000,
+        async run(/** @type {any} */ h) {
+            await open(h);
+            let code = await h.computer.place('code', 80, 80);
+            const state = () => h.eval((id) => window.LolComputer.debug.computer.doc().parts.find((/** @type {any} */ x) => x.id === id).state, code);
+            const run = async (/** @type {string} */ source) => {
+                await h.computer.set(code, { code: source });
+                await h.computer.runFrom(code);
+                await h.waitFor(() => (/** @type {any} */ (window).LolComputer.debug.computer.sandbox().state !== 'booting' ? true : null), { timeout: 30000 });
+                return state();
+            };
+            await run(`location.href = 'https://example.com/';
+const a = document.createElement('iframe'); a.src = 'https://example.com/'; document.body.appendChild(a);
+const f = document.createElement('form'); f.action = 'https://example.com/'; f.method = 'POST'; document.body.appendChild(f); f.submit();
+return 1;`);
+            await open(h);
+            code = await h.computer.place('code', 80, 80);
+            h.eq(await run('while (true) {}'), 'error', 'the loop is stopped');
+            for (const n of [7, 8, 9]) h.eq(await run(`return ${n};`), 'done', `the box after it runs (${n})`);
         },
     },
 ];
