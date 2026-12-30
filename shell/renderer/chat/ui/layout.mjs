@@ -23,6 +23,7 @@
 
 import { t } from '../core/i18n.mjs';
 import '../strings/core.en.mjs';
+import '../strings/composer.en.mjs';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** Lucide's arrow-up and a stop square (VIBE_REDESIGN_PLAN C1). */
@@ -93,7 +94,9 @@ export function buildLayout(root) {
     [icon(SEND_ICON), h('span', { cls: 'chat-send-label', text: t('core.send') })]);
   const stop = h('button', { cls: 'btn-ghost chat-stop hidden', id: 'chat-stop', attrs: { type: 'button', title: t('core.stopTitle') } },
     [icon(STOP_ICON), h('span', { cls: 'chat-send-label', text: t('core.stop') })]);
-  const row = h('div', { cls: 'chat-composer-row' }, [tools, meter, send, stop]);
+  // Beside Stop while LOL Vibe's coding agent works: what is written goes to it at its next step (composer.mjs).
+  const tell = h('button', { cls: 'btn-accent chat-tell hidden', id: 'chat-tell', attrs: { type: 'submit', title: t('composer.tellTitle') }, text: t('composer.tell') });
+  const row = h('div', { cls: 'chat-composer-row' }, [tools, meter, send, tell, stop]);
   const form = h('form', { cls: 'chat-form', id: 'chat-form', attrs: { autocomplete: 'off' } }, [above, tray, input, row]);
 
   const main = h('div', { cls: 'chat-main' }, [banner, topline, strip, messages, empty, form]);
@@ -112,7 +115,7 @@ export function buildLayout(root) {
 
   return {
     root, side, sideHead, newBtn, sideTools, list, sideFoot, main, banner, topline, header, model,
-    strip, messages, jump, empty, form, above, tray, tools, input, meter, send, stop, live,
+    strip, messages, jump, empty, form, above, tray, tools, input, meter, send, tell, stop, live,
     work, workRail, workHead, workBody,
   };
 }

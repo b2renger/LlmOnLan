@@ -624,8 +624,15 @@ export function createController(app) {
           })();
         };
 
+        // "Tell it": what the person said meanwhile, on the reply and under it (kept with it at the next checkpoint).
+        const showTold = (/** @type {any} */ state) => {
+          if (!agentMod || !state || !state.told || (!state.told.length && !target.told)) return;
+          target.told = state.told.length ? state.told.map((/** @type {any} */ x) => ({ ...x })) : undefined;
+          if (app.view && typeof app.view.told === 'function') app.view.told(target.id, target.told, true);
+        };
         const onTail = (/** @type {any} */ state) => {
           lastState = state;
+          showTold(state);
           const len = (state && state.content && state.content.length) || 0;
           if (len > seen) { deltas += 1; seen = len; }
           if (agentMod) {
@@ -655,9 +662,11 @@ export function createController(app) {
           // DROP_TO_MESSAGE_PLAN: the pictures sent with the message go to the agent as dsh's own picture blocks.
           const images = app.pictures && asked && asked.role === 'user' ? await app.pictures.forAgent(asked.parts, model || '') : [];
           if (agentMod.useComputer(projectId) && app.gov) app.gov.lend(holder);   // its agent waits for the graphs it runs
+          // "Tell it": a sentence the agent never read (it was stopped, or failed) goes before this message, once.
+          const missed = agentMod.unread([...path, ...(how.into ? [target] : [])]);
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
-            text: askedText || (images.length ? app.pictures.onlyText() : ''),
+            text: missed.text + (askedText || (images.length ? app.pictures.onlyText() : '')),
             images,
             recap: agentMod.buildRecap(path.slice(0, -1)),
             // The model behind a farm alias ("assistant" on llama.cpp) is what the profile knows; one it does not know
@@ -670,6 +679,16 @@ export function createController(app) {
             plan: planned,
             // PICTURE_TO_PAGE: the agent may read a picture (read_image) only when the farm says this model sees them.
             vision: agentMod.seesPictures(app.farm, model || ''),
+            told: how.into && Array.isArray(target.told) ? target.told : [],
+            onAccepted: () => {
+              for (const m of missed.messages) {
+                for (const x of m.told) x.heard = true;
+                if (m !== target) void repo().putMessage(m);
+                if (app.view && onScreen(threadId)) { if (m === target) app.view.told(m.id, m.told, true); else app.view.upsert(m); }
+              }
+              // Stop is there since the message left; Tell it, from now on.
+              if (app.composer) app.composer.setBusy(true);
+            },
             onTail, onCheckpoint,
           });
           // VIBE_REDESIGN_PLAN B: the page check's moment, from main's start to its end.
@@ -893,6 +912,16 @@ export function createController(app) {
         return true;
       }
       return false;
+    },
+
+    /** Can the person say something to the reply on screen while it is written? LOL Vibe's coding agent only ("Tell it"). */
+    canTell() {
+      return !!(active && !active.dead && active.threadId === app.state.threadId && typeof active.generation.canTell === 'function' && active.generation.canTell());
+    },
+
+    /** "Tell it": to the agent at work. Answers main's {ok}; refused, the words stay the caller's. @param {string} text */
+    async tell(text) {
+      return active && api.canTell() ? active.generation.tell(text) : { ok: false };
     },
 
     isStreaming() {

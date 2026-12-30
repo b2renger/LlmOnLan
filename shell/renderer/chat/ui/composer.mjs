@@ -248,6 +248,7 @@ export function createComposer(app, els) {
   /** @returns {Promise<boolean>} true when controller.send was reached */
   async function doSubmit() {
     if (locked) return false;
+    if (app.controller && app.controller.canTell && app.controller.canTell()) return tellAgent();
     if (app.gov && app.gov.state().foreground !== 'idle') {
       // Enter during a running reply used to do NOTHING visible: no toast, no shake, and the
       // textarea deliberately stays enabled, so the key just vanished. Say why (at most once
@@ -291,6 +292,30 @@ export function createComposer(app, els) {
       unlock();
     }
   }
+
+  /**
+   * "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): LOL Vibe's coding agent is at work, and reads this at its next step. Words only: a
+   * picture stays in the tray. Refused, for the agent has just finished: it is sent as a message as soon as the reply is saved.
+   * @returns {Promise<boolean>}
+   */
+  async function tellAgent() {
+    const { text, parts: kept } = api.getDraft();
+    if (!text) return false;
+    lock();
+    try {
+      const r = await app.controller.tell(text);
+      if (!r || r.ok !== true) { afterReply = text; if (r && r.code !== 'E_IDLE' && r.message && app.dialogs) app.dialogs.toast(r.message); return false; }
+      if (kept.length && app.dialogs) app.dialogs.toast(t('composer.tellWordsOnly'));
+      els.input.value = '';
+      autogrow();
+      draftChanged();
+      return true;
+    } finally {
+      unlock();
+    }
+  }
+  /** Words the agent finished too soon to hear: sent when the composer is free again, if they are still there. */
+  let afterReply = '';
 
   function clearDraft() {
     els.input.value = '';
@@ -338,7 +363,15 @@ export function createComposer(app, els) {
     api.focus();
   });
 
-  app.bus.on(EV.GOV_CHANGE, (/** @type {any} */ st) => api.setBusy(!!st && st.foreground !== 'idle'));
+  app.bus.on(EV.GOV_CHANGE, (/** @type {any} */ st) => {
+    api.setBusy(!!st && st.foreground !== 'idle');
+    if (!afterReply || !st || st.foreground !== 'idle') return;
+    const still = afterReply === api.getDraft().text;
+    afterReply = '';
+    if (still) setTimeout(() => { void doSubmit(); }, 0);
+  });
+  // Another chat opened while the agent works in this one: there is nobody to tell there.
+  app.bus.on(EV.THREAD_SELECTED, () => api.setBusy(!!app.gov && app.gov.state().foreground !== 'idle'));
   app.bus.on(EV.FARM_CHANGE, () => renderActions());
 
   // ---- the API ------------------------------------------------------------------------------
@@ -440,6 +473,7 @@ export function createComposer(app, els) {
       const held = busy && !!app.gov && app.gov.state().foreground === 'held';
       els.send.classList.toggle('hidden', busy && !held);
       els.stop.classList.toggle('hidden', !busy);
+      if (els.tell) els.tell.classList.toggle('hidden', !(busy && !held && app.controller && app.controller.canTell && app.controller.canTell()));
     },
 
     /** @param {{label?: string, disabled?: boolean, armed?: boolean}} state */

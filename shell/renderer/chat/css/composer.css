@@ -31,6 +31,9 @@
   border-color: var(--accent-hover);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-hover) 28%, transparent);
 }
+/* "Tell it", beside Stop while the coding agent works: its words are its label. */
+#lolchat #chat-tell { min-width: 0; height: 32px; padding: 0 14px; border-radius: 999px; flex: none; }
+#lolchat #chat-tell.hidden { display: none; }
 #lolchat #chat-stop { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
 /* ---- the tools row (COMPOSER_ACTIONS live here) -------------------------------------------- */

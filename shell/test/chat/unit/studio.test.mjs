@@ -1116,6 +1116,67 @@ export default (test) => {
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 90000 });
 
+  test('studio: "Tell it" — read at the next step and followed; after the last step the turn goes on; stopped unread it reaches nobody else; one said to another turn is refused', async () => {
+    const r = rig({ roundWaitMs: 2000 });
+    const box = path.join(r.data, 'lol-studio', 'dsh', S.TOLD_DIR);
+    const heard = (/** @type {string} */ turnId) => r.got.filter((m) => m.turnId === turnId && m.rec && m.rec.kind === 'heard').map((m) => m.rec.id);
+    const until = async (/** @type {() => any} */ ok, what = 'a wait') => { for (let i = 0; i < 400; i++) { if (ok()) return; await sleep(20); } throw new Error(`${what}: never`); };
+    const steps = (/** @type {string} */ turnId) => r.got.filter((m) => m.turnId === turnId && m.rec && m.rec.kind === 'call').length;
+    const ask = (/** @type {string} */ turnId, /** @type {string} */ text, more = {}) => r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text, turnId, ...more });
+    try {
+      // Two while it works: both read, in order, in the same reply and the same commit.
+      assert.equal((await ask('a', 'write index.html: hi there steps 4')).ok, true);
+      await until(() => steps('a') >= 2, 'the second step');
+      assert.deepEqual(r.studio.tell({ turnId: 'a', id: 's1', text: 'replace hi with hello in index.html' }), { ok: true });
+      assert.deepEqual(r.studio.tell({ turnId: 'a', id: 's1', text: 'replace hi with hello in index.html' }), { ok: true }, 'the same one again is not said twice');
+      assert.deepEqual(r.studio.tell({ turnId: 'a', id: 's2', text: 'replace hello with good-day in index.html' }), { ok: true });
+      assert.equal(r.studio.tell({ turnId: 'zz', id: 's3', text: 'x' }).code, 'E_IDLE', 'another turn');
+      assert.equal(r.studio.tell({ turnId: 'a', id: '../s', text: 'x' }).code, 'E_ARGS', 'an id is never a path');
+      assert.equal(r.studio.tell({ turnId: 'a', id: 's4', text: '  ' }).code, 'E_ARGS', 'nothing said');
+      assert.deepEqual(await r.done('a'), { reason: 'completed' });
+      assert.deepEqual(heard('a'), ['s1', 's2']);
+      assert.match(fs.readFileSync(path.join(r.dir, 'index.html'), 'utf8'), /^good-day there/, 'both were followed');
+      assert.equal((r.said('a').match(/The person wrote this while you were working/g) || []).length, 2, 'each once in what the agent read');
+      assert.equal((await r.studio.history(PID)).commits.length, 1, 'one reply, one commit');
+
+      // After its last step: the reply goes on instead of ending.
+      await ask('b', 'write b.txt: one late-end');
+      await until(() => /Done\. I saw/.test(r.said('b')), 'the last step');
+      assert.deepEqual(r.studio.tell({ turnId: 'b', id: 'late', text: 'replace one with two in b.txt' }), { ok: true });
+      assert.deepEqual(await r.done('b'), { reason: 'completed' });
+      assert.deepEqual(heard('b'), ['late']);
+      assert.match(fs.readFileSync(path.join(r.dir, 'b.txt'), 'utf8'), /^two/);
+      assert.equal(r.got.filter((m) => m.turnId === 'b' && m.done).length, 1, 'one end');
+
+      // Stopped with a sentence unread: nobody else ever gets it.
+      await ask('c', 'slow');
+      await until(() => r.got.length && r.studio.status().running);
+      assert.deepEqual(r.studio.tell({ turnId: 'c', id: 'lost', text: 'write wrong.txt: x' }), { ok: true });
+      assert.equal(fs.readdirSync(box).length, 1, 'it waits');
+      await r.studio.stop();
+      assert.deepEqual(await r.done('c'), { reason: 'stopped' });
+      assert.ok(!fs.existsSync(box), 'gone with the turn');
+      assert.equal(r.studio.tell({ turnId: 'c', id: 'x', text: 'x' }).code, 'E_IDLE');
+      fs.mkdirSync(box, { recursive: true });   // what a crash leaves
+      fs.writeFileSync(path.join(box, '0000-old.json'), JSON.stringify({ session: 'another', id: 'old', text: 'write wrong.txt: x' }));
+      const other = 'other-abcd1234';
+      fs.mkdirSync(path.join(r.root, other), { recursive: true });
+      await r.studio.prompt({ projectId: other, threadId: 't2', model: 'm', text: 'write o.txt: o steps 1', turnId: 'd' });
+      assert.deepEqual(await r.done('d'), { reason: 'completed' });
+      assert.deepEqual(heard('d'), []);
+      assert.ok(!fs.existsSync(path.join(r.root, other, 'wrong.txt')) && !fs.existsSync(path.join(r.dir, 'wrong.txt')), 'never said to another project');
+
+      // "Keep going until done": in a round, and the loop still completes.
+      await ask('g', 'rounds 3', { goal: true });
+      await until(() => r.got.some((m) => m.turnId === 'g' && m.rec && m.rec.kind === 'round'), 'a round');
+      assert.deepEqual(r.studio.tell({ turnId: 'g', id: 'loop', text: 'write said.txt: yes' }), { ok: true });
+      assert.deepEqual(await r.done('g'), { reason: 'completed' });
+      assert.deepEqual(heard('g'), ['loop']);
+      assert.equal(fs.readFileSync(path.join(r.dir, 'said.txt'), 'utf8'), 'yes');
+      assert.ok(fs.existsSync(path.join(r.dir, 'round-3.txt')), 'and its rounds went on');
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 60000 });
+
   test('studio: "Plan first" — the turn plans and changes nothing, its marker goes with the turn, and "Go ahead" carries it out', async () => {
     const r = rig();
     const marker = path.join(r.data, 'lol-studio', 'dsh', S.PLAN_MARKER);

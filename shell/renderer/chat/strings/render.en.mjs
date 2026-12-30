@@ -37,6 +37,12 @@ registerStrings('render', {
   liveChecking: 'Checking the page',
   liveFewSeconds: 'a few seconds',
 
+  // "Tell it": what the person wrote while the coding agent works, under the reply, and whether it has read it.
+  toldLabel: 'What you wrote while it worked',
+  toldNext: 'read at its next step',
+  toldRead: 'read',
+  toldLater: 'not read: it goes with your next message',
+
   // message notes (.chat-msg-note)
   noteAborted: 'You stopped this reply.',
   noteInterrupted: 'This reply was cut short — LOL Vibe closed while it was still streaming.',

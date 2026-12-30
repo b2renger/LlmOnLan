@@ -950,6 +950,11 @@ function registerIpc(): void {
         const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
         return captureSelf(e.sender, rect, { width, height });
     });
+    // "Tell it": a sentence for the turn that runs, said while the agent works (SPEAK_WHILE_IT_WORKS_PLAN).
+    ipcMain.handle('lol:studio:tell', (_e, o: unknown) => {
+        if (!isObj(o) || !isStr(o.turnId) || !isStr(o.id) || !isStr(o.text) || o.text.length > 100000) return badStudio;
+        return studio().tell({ turnId: o.turnId, id: o.id, text: o.text });
+    });
     ipcMain.handle('lol:studio:stop', () => studio().stop());
     // SKILL_SWITCH_PLAN: the skills, a switch by name (never a path: studio.ts moveSkill checks it), the folder opened.
     ipcMain.handle('lol:studio:skills', () => studio().skills());
