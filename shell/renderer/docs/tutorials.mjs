@@ -56,7 +56,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     steps: ['Press the gear at the top right: **Preferences** opens.',
       '**Data location** shows the folder. **Change folder…** moves it: pick an empty folder, then **Move my data**. The app restarts.',
       '**Startup & updates**: **Check for app updates**, then **Restart & install update** when there is one.',
-      'The moon beside the gear changes between dark and light.'],
+      'The sun or the moon, beside the gear, changes between light and dark.'],
     fail: [['“This folder already holds something”', 'Pick an empty folder: a move would write over what is there.']],
     leaves: 'Nothing. **Usage report** saves a file of counts for you to read; it is sent to nobody.' },
 
@@ -260,7 +260,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
   // ---- LOL Computer ---------------------------------------------------------------------------------------------------------
   { n: 38, id: 'tour', group: 'computer', tab: 'computer', title: 'Learn by doing',
     what: 'A tour and fourteen short lessons, inside LOL Computer. Each step is ticked when you have really done it.',
-    steps: ['Open **LOL Computer**. In the left column, open **Learn**.', 'Click **The tour**: five minutes, no farm needed.', 'Follow the card at the bottom left. **Show me** goes to the right box.', 'Then the lessons, in order. Each opens as your own copy: you cannot spoil it.'],
+    steps: ['Open **LOL Computer**. In the left column, open **Learn**.', 'Click **The tour**: two minutes, no farm needed.', 'Follow the card at the bottom left. **Show me** goes to the right box.', 'Then the lessons, in order. Each opens as your own copy: you cannot spoil it.'],
     fail: [['The farm does not answer', 'Press **Use the saved answer** and go on.']] },
   { n: 39, id: 'graph', group: 'computer', tab: 'computer', title: 'Your first graph',
     what: 'A text goes into an instruction, the answer comes out in another box.',

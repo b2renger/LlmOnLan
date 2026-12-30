@@ -110,7 +110,7 @@ webview.hidden { display: none !important; }
 .panel .big-dot svg { width: 24px; height: 24px; }
 .panel h1 { font-size: 18px; margin: 0 0 6px; font-weight: 700; }
 .panel p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 4px; }
-.panel .detail { color: var(--grey); font-size: 12px; margin-top: 10px; white-space: pre-line; }
+.panel .detail { color: var(--grey); font-size: 12px; margin-top: 10px; white-space: pre-line; overflow-wrap: anywhere; }
 
 .spinner {
   width: 26px; height: 26px;

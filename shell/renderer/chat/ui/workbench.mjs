@@ -200,7 +200,7 @@ export function install(app) {
 
   /** Rebuild the rail only when the SET of panels changed; always refresh selection state. */
   function syncRail() {
-    const list = items();
+    const list = items().filter((p) => p.available || p.reason);      // off with a reason: a tab that says why. Off without one: it is not for this view
     const signature = list.map((p) => `${p.id}:${p.label}:${p.available ? 1 : 0}`).join('|');
     if (signature !== railSignature) {
       railSignature = signature;
@@ -600,6 +600,9 @@ export function install(app) {
     const next = sanitizeStudio(row && row.studio, { panels: known });
     studio = next;
 
+    // A panel this view does not have (LOL Motion's Film, opened from LOL Vibe): its project is shown instead.
+    const has = (/** @type {string} */ p) => { const e = entry(p); return !!e && e.available; };
+    if (next.panel && known.has(next.panel) && !has(next.panel)) next.panel = next.projectId && has('project') ? 'project' : null;
     if (next.panel && known.has(next.panel)) {
       if (openId === next.panel) {
         // Rule 4: the panel is TOLD, never re-created.

@@ -19,14 +19,6 @@ async function open(/** @type {any} */ h) {
 }
 const tool = (/** @type {any} */ h, /** @type {string} */ name, /** @type {any} */ args) => h.eval((n, a) => window.LolComputer.debug.mcp(n, a), name, args || {});
 const tools = (/** @type {any} */ h) => h.eval(() => window.LolComputer.app.published.tools().map((x) => ({ name: x.name, inputs: Object.keys(x.inputSchema.properties) })));
-/** Change a field of the panel as a person does. */
-const fill = (/** @type {any} */ h, /** @type {string} */ sel, /** @type {string} */ v) => h.eval((s, x) => {
-    const el = /** @type {any} */ (document.querySelector(`#lolcomputer .comp-pub ${s}`));
-    if (!el) throw new Error(`no ${s} in the panel`);
-    el.value = x;
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-}, sel, v);
-
 /** Text -> Instruction -> Preview (Markdown), the shape of the templates, published from the panel. */
 async function publish(/** @type {any} */ h, /** @type {string} */ model) {
     const note = await h.computer.place('note', 40, 40);
@@ -39,9 +31,15 @@ async function publish(/** @type {any} */ h, /** @type {string} */ model) {
     h.eq((await h.computer.wire(ask, view, 'content')).ok, true, 'which feeds the preview');
     await h.click('#lolcomputer .comp-pub-open');
     await h.waitFor(() => (document.querySelector('#lolcomputer .comp-pub-on') ? true : null));
-    await fill(h, '.comp-pub-field input', 'Répète après moi');
-    await fill(h, '.comp-pub-field textarea', 'Says a text again.');
-    await h.click('#lolcomputer .comp-pub-on');
+    // As a person does it: each field is left by pressing on the next one (the words typed second were lost, 2026-12-30).
+    await h.input.click('#lolcomputer .comp-pub-field input');
+    await h.input.key('a', { ctrl: true });
+    await h.input.type('Répète après moi');
+    await h.input.click('#lolcomputer .comp-pub-field textarea');
+    await h.input.type('Says a text again.');
+    await h.input.click('#lolcomputer .comp-pub-on');
+    const kept = await h.eval(() => { const p = /** @type {any} */ (window).LolComputer.debug.computer.doc().settings.publish; return [p.name, p.what, p.on]; });
+    h.eq(JSON.stringify(kept), JSON.stringify(['Répète après moi', 'Says a text again.', true]), 'the name, the words typed right after it, and the switch pressed right after them');
     await h.waitFor(() => (document.querySelector('#lolcomputer .comp-pub-ok') ? true : null));
     return { note, ask, view };
 }

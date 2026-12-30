@@ -46,7 +46,7 @@ export function install(app) {
     label: t('film.label'),
     icon: 'M4 5h16v14H4z M8 5v14 M16 5v14 M4 9.7h4 M4 14.3h4 M16 9.7h4 M16 14.3h4',
     defaultWidth: 'split',
-    available: () => true,
+    available: () => inMotion(),      // in LOL Vibe a film is a project like another: its chat opens the Project panel
     create: (/** @type {HTMLElement} */ host, /** @type {any} */ a) => createPanel(host, a || app),
   });
 

@@ -316,6 +316,9 @@ export function install(app) {
     return n;
   };
   const panel = el('section', 'comp-pub');
+  /** The lines that say whether it is published, and as what. */
+  const facts = el('div', 'comp-pub-facts');
+  let typed = false;
   /** What the panel shows: the document's record, or a first proposal. */
   const draft = () => (session.doc().settings.publish ? publishOf(session.doc(), specs) : suggest(session.doc(), specs));
   /** @param {any} patch */
@@ -323,6 +326,15 @@ export function install(app) {
     const doc = session.doc();
     session.apply({ ...doc, settings: { ...doc.settings, publish: { ...draft(), ...patch } } }, { label: 'publish', undoable: false });
   };
+  /** Words typed in a field. The field is left by pressing on something else of the panel, so the panel is not built
+   *  again under that press: the click, or the field it goes to, would be lost. Only the lines that depend on the
+   *  words are. @param {any} input @param {(words: string) => any} patch @param {() => any} kept */
+  const onWords = (input, patch, kept) => input.addEventListener('change', () => {
+    typed = true;
+    try { save(patch(input.value.trim())); } finally { typed = false; }
+    input.value = kept();
+    paintFacts();
+  });
   /** A box's name in the list: its kind, and its first words. @param {any} p */
   const boxName = (p) => {
     const s = p.settings || {};
@@ -351,7 +363,8 @@ export function install(app) {
       name.setAttribute('aria-label', t('publish.doorName'));
       const others = () => draft()[side].filter((d) => d.part !== part.id);
       tick.addEventListener('change', () => save({ [side]: tick.checked ? [...others(), { part: part.id, name: doorName(session.doc(), part, side) }] : others() }));
-      name.addEventListener('change', () => save({ [side]: draft()[side].map((d) => (d.part === part.id ? { ...d, name: name.value.trim() } : d)) }));
+      onWords(name, (words) => ({ [side]: draft()[side].map((d) => (d.part === part.id ? { ...d, name: words } : d)) }),
+        () => (draft()[side].find((d) => d.part === part.id) || {}).name || '');
       label.addEventListener('mouseenter', () => session.select([part.id]));
       row.append(label, name);
       box.append(row);
@@ -369,14 +382,31 @@ export function install(app) {
     return row;
   });
 
+  /** Why a graph cannot be published, or ''. */
+  function whyNot() {
+    const doc = session.doc();
+    const stopper = blocked({ ...doc, settings: { ...doc.settings, publish: draft() } }, specs);
+    return stopper.why === 'waits' ? t('publish.whyWaits', { box: (specs.get(stopper.type) || {}).label || stopper.type })
+      : stopper.why === 'handed' ? t('publish.whyHanded') : stopper.why === 'no-output' ? t('publish.whyNoOutput') : '';
+  }
+
+  function paintFacts() {
+    const doc = session.doc();
+    const why = whyNot();
+    const tool = draft().on && !why ? tools().find((x) => x.id === doc.id) : null;
+    facts.replaceChildren(
+      ...(why ? [el('p', 'comp-pub-why', why)] : []),
+      ...(tool ? [el('p', 'comp-pub-ok', forChat(tool) ? t('publish.asTool', { name: tool.name }) : t('publish.pageOnly')),
+        el('p', 'comp-pub-ok', t('publish.asPage')), el('code', 'comp-pub-code', `run('${tool.name.replace(/^graph_/, '')}'${tool.inputs.length ? `, { ${tool.inputs.map((/** @type {any} */ x) => x.name).join(', ')} }` : ''})`)] : []),
+      ...pagesOf(doc.id));
+  }
+
   function paint() {
     const doc = session.doc();
     const p = draft();
     const ins = canGoIn(doc);
     const outs = canComeOut(doc, specs);
-    const stopper = blocked({ ...doc, settings: { ...doc.settings, publish: p } }, specs);
-    const why = stopper.why === 'waits' ? t('publish.whyWaits', { box: (specs.get(stopper.type) || {}).label || stopper.type })
-      : stopper.why === 'handed' ? t('publish.whyHanded') : stopper.why === 'no-output' ? t('publish.whyNoOutput') : '';
+    const why = whyNot();
     const title = el('h3', 'comp-pub-title', t('publish.title'));
     const lead = el('p', 'comp-pub-hint', t('publish.lead'));
 
@@ -393,19 +423,15 @@ export function install(app) {
       const l = el('label', 'comp-pub-field');
       input.maxLength = max;
       input.value = value;
-      input.addEventListener('change', () => save({ [key]: input.value.trim() }));
+      onWords(input, (words) => ({ [key]: words }), () => /** @type {any} */ (draft())[key]);
       l.append(el('span', '', words), input);
       return l;
     };
     const what = /** @type {HTMLTextAreaElement} */ (el('textarea', ''));
     what.rows = 3;
     what.placeholder = t('publish.whatExample');
-    const tool = on.checked ? tools().find((x) => x.id === doc.id) : null;
-    panel.replaceChildren(title, lead, sw,
-      ...(why ? [el('p', 'comp-pub-why', why)] : []),
-      ...(tool ? [el('p', 'comp-pub-ok', forChat(tool) ? t('publish.asTool', { name: tool.name }) : t('publish.pageOnly')),
-        el('p', 'comp-pub-ok', t('publish.asPage')), el('code', 'comp-pub-code', `run('${tool.name.replace(/^graph_/, '')}'${tool.inputs.length ? `, { ${tool.inputs.map((/** @type {any} */ x) => x.name).join(', ')} }` : ''})`)] : []),
-      ...pagesOf(doc.id),
+    paintFacts();
+    panel.replaceChildren(title, lead, sw, facts,
       field(t('publish.name'), el('input', ''), p.name, NAME_MAX, 'name'), field(t('publish.what'), what, p.what, WHAT_MAX, 'what'),
       doors('inputs', ins, p, t('publish.inputs'), ins.length ? t('publish.inputsHint') : t('publish.noInputs')),
       doors('outputs', outs, p, t('publish.outputs'), outs.length ? t('publish.outputsHint') : t('publish.noOutputs')),
@@ -432,7 +458,7 @@ export function install(app) {
     if (session.docId() === ev.doc.id) { note(ev.doc); push(); }
     btn.classList.toggle('is-on', known.has(ev.doc.id));
     // Not while a name is being typed there: the edit it ends with paints it.
-    if (shown() && !(ev.label !== 'publish' && !ev.loaded && panel.contains(document.activeElement))) paint();
+    if (shown() && !typed && !(ev.label !== 'publish' && !ev.loaded && panel.contains(document.activeElement))) paint();
   });
 
   // The library once, at the start; after that each change says itself.

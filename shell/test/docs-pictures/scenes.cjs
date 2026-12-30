@@ -1,0 +1,201 @@
+'use strict';
+// One scene a tutorial: real clicks up to what the tutorial shows, then the picture, with a ring and its step's number on
+// what is pressed. A button that is not there fails the scene: that is the check of the tutorial.
+
+/** Open WebUI as it opens: its release notes closed, a new chat. */
+async function fresh(c) {
+    await c.view('owui'); const o = await c.owui(); await o.until(() => document.querySelector('#chat-input') && 1, 30000);
+    await o.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => /Let's Go/.test(x.textContent)); if (b) b.click(); }); await c.sleep(300);
+    await o.key('Escape', 'Escape', 27); await o.ev(() => { for (const b of document.querySelectorAll('button[aria-label="Close"]')) if (b.getBoundingClientRect().width) b.click(); }); await c.sleep(300); await o.click('[aria-label="New Chat"]'); await o.until(() => !document.querySelector('.chat-assistant') && document.querySelector('#chat-input') && 1); await c.sleep(500);
+    await o.ev(() => { document.body.spellcheck = false; const e = document.querySelector('#chat-input'); e.spellcheck = false; e.focus(); if (e.textContent.trim()) { getSelection().selectAllChildren(e); document.execCommand('delete'); } }); await c.sleep(200); return o;
+}
+/** The + of the message box, open. */
+const plus = async (c, o) => { await o.click('#input-menu-button'); await o.until(() => [...document.querySelectorAll('[role=menuitem]')].some((e) => /Upload Files/.test(e.textContent)) && 1); await c.sleep(250); };
+/** A switch of that menu, on. */
+async function turnOn(c, o, name) {
+    const on = (n) => { const e = [...document.querySelectorAll('[role=menuitemcheckbox]')].find((x) => x.textContent.trim().startsWith(n)); return e ? e.getAttribute('aria-checked') : null; };
+    if (await o.until(on, 8000, name) !== 'true') { await o.click('[role=menuitemcheckbox]', name); await c.sleep(300); }
+    await o.until((n) => { const e = [...document.querySelectorAll('[role=menuitemcheckbox]')].find((x) => x.textContent.trim().startsWith(n)); return e && e.getAttribute('aria-checked') === 'true'; }, 5000, name);
+}
+const write = async (o, text) => { await o.click('#chat-input'); await o.type(text); };
+/** Preferences, on the page that has this heading. */
+async function prefs(c, page) { await c.w.click('#settings-btn'); await c.w.until(() => !document.querySelector('#prefs-backdrop').classList.contains('hidden') && 1); if (page) await c.w.click('#prefs-nav button, #prefs-nav a', page); await c.sleep(400); }
+const shut = async (c) => { await c.w.click('#prefs-close'); await c.sleep(200); };
+
+/** + ▸ Tools, with this tool on; the menu stays open. */
+async function tool(c, o, name) {
+    await plus(c, o); await o.click('[role=menuitem]', 'Tools'); await turnOn(c, o, name);
+}
+const esc = async (o) => { for (let i = 0; i < 3; i += 1) await o.key('Escape', 'Escape', 27); };
+const send = async (c, o, text) => { await write(o, text); await o.key('Enter', 'Enter', 13); await o.until(() => document.querySelector('.chat-assistant') && 1, 20000); };
+/** The answer has ended: its buttons are there. */
+const answered = async (o, n = 1, ms = 180000) => { await o.until((k) => { const b = document.querySelectorAll('[aria-label="Regenerate"], [aria-label="Read Aloud"]'); return b.length >= k && !document.querySelector('[aria-label="Stop"]') && 1; }, ms, n); await o.sleep(900); };
+const top = (o) => o.ev(() => { const m = document.querySelector('#messages-container'); if (m) m.scrollTop = 0; });
+
+const scenes = {
+    // ---- First steps
+    async connect(c) { await fresh(c); const pill = await c.at('#status'); await c.w.click('#status'); await c.sleep(700); await c.shoot([[1, pill], [2, await c.at('#farm-list .farm.active')], [3, await c.at('#add-host')], [5, await c.at('.farm-auto')]]); await c.w.click('#status'); },
+    async tabs(c) { await fresh(c); await c.shoot(await Promise.all(['owui', 'motion', 'chat', 'computer', 'docs'].map(async (v, i) => [i + 1, await c.at('#view-' + v)])), { crop: [508, 0, 760, 260] }); },
+    async settings(c) { await fresh(c); const gear = await c.at('#settings-btn'); const sun = await c.at('#theme-toggle'); await prefs(c, 'Data location'); await c.shoot([[1, gear], [2, await c.at('#change-folder')], [3, await c.at('#prefs-nav button', 'Startup')], [4, sun]], { all: true }); await shut(c); },
+    // ---- LOL Chat
+    async ask(c) { const o = await fresh(c); await send(c, o, c.words[0]); await answered(o); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#chat-input')], [5, await c.oat('[aria-label="New Chat"]')]], { all: true }); },
+    async document(c) {
+        const o = await fresh(c); 
+        await o.files('input[type=file][multiple], input[type=file]:not(#camera-input)', [require('path').join(c.files, 'cycle-de-l-eau.pdf')]); await o.until(() => /cycle-de-l-eau/.test(document.body.innerText) && !document.querySelector('#message-input-container .spinner, .animate-spin') && 1, 60000); await c.sleep(800);
+        await send(c, o, c.words[0]); await answered(o); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#input-menu-button')], [3, await c.oat('#chat-input')]], { all: true });
+    },
+    async knowledge(c) {
+        const o = await fresh(c); const work = await c.oat('[aria-label="Workspace"]'); await o.click('[aria-label="Workspace"]'); await o.click('a[href="/workspace/knowledge"]'); await c.sleep(600); await o.click('button[aria-label="Create"]');
+        await o.click('input[placeholder^="Name your"]'); await o.type('Règlement des études'); await o.click('textarea[placeholder^="Describe"]'); await o.type('Les règles, les dates de rendu et les notes de cette année.');
+        await c.shoot([[1, work], [2, await c.oat('input[placeholder^="Name your"]')], [2, await c.oat('button', 'Create Knowledge')]], { all: true }); await o.click('button', 'Create Knowledge'); await c.sleep(1500);
+        await o.files('input[type=file][multiple], input[type=file]:not(#camera-input)', [require('path').join(c.files, 'reglement-des-etudes.pdf')]); await o.until(() => /reglement-des-etudes/.test(document.body.innerText) && !document.querySelector('.animate-spin, .spinner_ajPY') && 1, 60000); await c.sleep(1500);
+        await fresh(c); await o.click('#chat-input'); await o.type('#'); await c.sleep(1200); await o.type('Règl'); await c.sleep(1200); await o.key('Enter', 'Enter', 13); await c.sleep(600); await o.type(c.words[0]); await o.key('Enter', 'Enter', 13); await answered(o);
+    },
+    async 'edit-image'(c) {
+        const o = await fresh(c); await plus(c, o); await turnOn(c, o, 'Image'); await esc(o); await o.files('input[type=file][multiple], input[type=file]:not(#camera-input)', [require('path').join(c.files, 'plage.png')]); await o.until(() => document.querySelector('#message-input-container img, form img') && 1, 20000); await write(o, c.words[0]); await c.sleep(600);
+        await c.shoot([[1, await c.oat('#input-menu-button')], [2, await c.oat('#message-input-container img, form img')], [3, await c.oat('#chat-input')]], { min: [860, 430] });
+    },
+    async web(c) { const o = await fresh(c); await plus(c, o); await turnOn(c, o, 'Web Search'); const r = await c.oat('[role=menuitemcheckbox]', 'Web Search'); await c.shoot([[1, r]]); await esc(o); },
+    async image(c) { const o = await fresh(c); await write(o, c.words[0]); await plus(c, o); await turnOn(c, o, 'Image'); await c.shoot([[1, await c.oat('[role=menuitemcheckbox]', 'Image')], [2, await c.oat('#chat-input')]]); await esc(o); },
+    async voice(c) { await fresh(c); await c.shoot([[1, await c.oat('#voice-input-button')], [2, await c.oat('[aria-label="Voice mode"]')]], { crop: [270, 180, 770, 330] }); },
+    async comfyq(c) { const o = await fresh(c); await tool(c, o, 'ComfyQ'); await esc(o); await send(c, o, c.words[0]); await answered(o); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#input-menu-button')]], { all: true }); },
+    async apps(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.w.click('#pref-apps label', 'PhotoCraft'); await c.shoot([[1, await c.at('#pref-apps label', 'PhotoCraft')], [1, await c.at('#pref-apps button', 'Test connection')]]); await c.w.click('#pref-apps label', 'PhotoCraft'); await shut(c); },
+    async blender(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.shoot([[1, await c.at('summary', 'Set up Blender')], [2, await c.at('label', 'Blender')], [2, await c.at('#pref-blender-test')]]); await shut(c); },
+    async twinmotion(c) { await fresh(c); await prefs(c, 'Creative apps'); await c.at('#pref-unreal-test'); await c.shoot([[2, await c.at('label', 'Twinmotion')], [2, await c.at('#pref-twinmotion-test')], [2, await c.at('label', 'Unreal Editor')], [2, await c.at('#pref-unreal-test')]]); await shut(c); },
+    async home(c) { await fresh(c); await prefs(c, 'Home Assistant'); await c.shoot([[1, await c.at('#pref-home-url')], [1, await c.at('#pref-home-token')], [1, await c.at('#pref-home-link')], [4, await c.at('#pref-home-arm')]]); await shut(c); },
+    async 'chat-computer'(c) { const o = await fresh(c); await tool(c, o, 'LlmOnLan Computer'); await esc(o); await send(c, o, c.words[0]); await answered(o, 1, 300000); await top(o); await c.sleep(300); await c.shoot([[1, await c.oat('#input-menu-button')], [3, await c.at('#view-computer')]], { all: true }); },
+
+    // ---- LOL Motion: one film, asked with the tutorial's sentence, made by the model, then changed
+    async film(c) {
+        await films(c); await c.w.click('.film-about'); await c.w.type(c.words[0]); await c.w.click('.film-styles [data-id="papier"]'); await c.sleep(300);
+        await c.shoot([[1, await c.at('.film-about')], [2, await c.at('.film-styles [data-id="papier"]')], [3, await c.at('.film-make')]], { all: true });
+        await c.w.click('.film-make'); await c.w.until(() => document.querySelector('.film-main:not([hidden]) .film-bar') && 1, 20000);
+    },
+    async 'film-list'(c) {
+        await madeFilm(c); await shot(c, 1);
+        await c.shoot([[1, await c.at('.film-style-now')], [1, await c.at('.film-colour-now')], [2, await c.at('.film-edit .film-two')], [2, await c.at('.film-up')], [2, await c.at('.film-down')], [2, await c.at('.film-drop')], [3, await c.at('.film-add')], [4, await c.at('.film-back')]], { all: true });
+    },
+    async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
+    async 'film-save'(c) {
+        await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
+        await c.shoot([[1, make], [3, save]], { crop: [290, 130, 665, 519] });
+    },
+    async redo(c) {
+        await madeFilm(c); await shot(c, 2); const change = '.film-edit .film-field:nth-child(3) textarea'; await c.w.click(change); await c.w.type(c.words[0]);
+        await c.shoot([[1, await c.at('.film-shot:nth-child(2) .film-shot-head')], [2, await c.at(change)], [3, await c.at('.film-redo')], [4, await c.at('#chat-input')]], { all: true }); await c.w.click('.film-redo');
+    },
+    // ---- LOL Vibe: projects made by the agent, with the tutorials' own words
+    async page(c) {
+        await newProject(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.w.key('Enter', 'Enter', 13); await replied(c);
+        await c.shoot([[1, await c.at('#view-chat')], [3, await c.at('#chat-input')], [4, await tab(c, 'preview')]], { all: true });
+    },
+    async annotate(c) {
+        await project(c, 'Exposition'); await tabOpen(c, 'preview'); await c.sleep(600); const pen = await c.at('.chat-proj-annotate'); await c.w.click('.chat-proj-annotate'); await c.sleep(1500);
+        await c.w.click('.chat-proj-annot-host button, .chat-annot button', 'Rectangle'); const [x, y, wd, ht] = await c.at('.chat-proj-annot-layer'); const m = (type, px, py) => c.w.cdp.send('Input.dispatchMouseEvent', { type, x: px, y: py, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+        await m('mousePressed', x + wd * 0.08, y + ht * 0.2); for (const k of [0.3, 0.5, 0.62]) await m('mouseMoved', x + wd * k, y + ht * (0.2 + k * 0.4)); await m('mouseReleased', x + wd * 0.62, y + ht * 0.45); await c.sleep(300);
+        await c.w.click('.chat-proj-annot-host textarea, .chat-proj-annot-host input, .chat-annot textarea, .chat-annot input'); await c.w.type(c.words[0]); await c.sleep(300);
+        await c.shoot([[1, pen], [2, await c.at('button', 'Rectangle')], [3, await c.at('.chat-proj-annot-host textarea, .chat-proj-annot-host input, .chat-annot textarea, .chat-annot input')], [4, await c.at('button', 'Send to the agent')]], { all: true }); await c.w.click('button', 'Cancel');
+    },
+    async versions(c) {
+        await project(c, 'Exposition'); if (await c.w.ev(() => document.querySelectorAll('.chat-msg.user').length) < 2) { await say(c, 'Mets le titre deux fois plus grand.'); await replied(c, 2); }
+        await tabOpen(c, 'history'); await c.sleep(500); await c.w.click('.chat-proj-commit:nth-child(2), .chat-proj-commit-row:nth-child(2)'); await c.sleep(700);
+        await c.shoot([[1, await tab(c, 'changes')], [2, await tab(c, 'history')], [3, await c.at('.chat-proj-go-back')], [4, await tab(c, 'code')]], { all: true });
+    },
+    async plan(c) { await project(c, 'Exposition'); await c.shoot([[1, await c.at('.chat-plan-first')], [2, await c.at('.chat-proj-keep')]], { min: [600, 330] }); },
+    async pictures(c) {
+        await project(c, 'Exposition'); await c.w.click('#chat-input'); await c.w.ev((b64) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), (x) => x.charCodeAt(0))], 'plage.png', { type: 'image/png' })); document.querySelector('#chat-input').dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, require('fs').readFileSync(require('path').join(c.files, 'plage.png')).toString('base64')); await c.w.until(() => document.querySelector('.chat-chip[data-type="image"]') && 1, 8000); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300);
+        await c.shoot([[1, await c.at('.chat-chip[data-type="image"]')], [3, await c.at('#chat-input')]], { min: [600, 330] }); await clear(c); await c.w.ev(() => { for (const b of document.querySelectorAll('.chat-chip[data-type="image"] button')) b.click(); });
+    },
+    async screens(c) {
+        await project(c, 'Exposition'); await tabOpen(c, 'preview'); await c.w.ev(() => { const e = document.querySelector('.chat-proj-size'); e.value = 'phone'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await c.sleep(1200);
+        await c.shoot([[1, await c.at('.chat-proj-size')], [2, await c.at('.chat-proj-browser')], [3, await c.at('.chat-proj-share')]], { all: true }); await c.w.ev(() => { const e = document.querySelector('.chat-proj-size'); e.value = 'fit'; e.dispatchEvent(new Event('change', { bubbles: true })); });
+    },
+    async schedule(c) {
+        await project(c, 'Exposition'); const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.sleep(200); await c.w.click('.chat-proj-more-menu button', 'Schedule'); await c.sleep(300); await c.w.ev(() => { const k = document.querySelector('.chat-proj-sched-kind'); k.value = [...k.options].find((o) => /day/.test(o.textContent)).value; k.dispatchEvent(new Event('change', { bubbles: true })); });
+        await c.w.click('.chat-proj-sched-text'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, more], [2, await c.at('.chat-proj-sched-kind')], [2, await c.at('.chat-proj-sched-text')], [3, await c.at('.chat-proj-sched-start')]]); await c.w.click('.chat-proj-more'); await c.w.click('.chat-proj-more-menu button', 'Schedule');
+    },
+    async github(c) {
+        await project(c, 'Exposition'); await tabOpen(c, 'history'); await c.w.ev(() => { document.querySelector('.chat-proj-git').open = true; }); await c.sleep(300);
+        await c.shoot([[2, await tab(c, 'history')], [2, await c.at('.chat-proj-remote-in')], [2, await c.at('.chat-proj-save-remote')], [3, await c.at('.chat-proj-token-in')], [3, await c.at('.chat-proj-save-token')], [4, await c.at('.chat-proj-push')], [4, await c.at('.chat-proj-pull')]]); await c.w.ev(() => { document.querySelector('.chat-proj-git').open = false; });
+    },
+    async skills(c) {
+        await project(c, 'Exposition'); const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.sleep(200); await c.w.click('.chat-proj-more-menu button', 'Skills'); await c.sleep(700);
+        await c.shoot([[1, more], [2, await c.at('.chat-proj-skill-row')], [3, await c.at('.chat-proj-skills-open')]]); await c.w.click('.chat-proj-more'); await c.w.click('.chat-proj-more-menu button', 'Skills');
+    },
+    async generate(c) {
+        await c.view('chat'); await c.w.click('#chat-new'); await c.sleep(400); const pill = await c.at('#lolchat .chat-composer-tools button', 'Generate'); await c.w.click('#lolchat .chat-composer-tools button', 'Generate'); await say(c, 'liste'); await replied(c, 1); await c.w.ev(() => { document.querySelector('#chat-messages').scrollTop = 0; }); await c.sleep(400);
+        await c.shoot([[1, pill], [2, await c.at('#chat-input')], [3, await c.at('.chat-msg.assistant li, .chat-msg.assistant .chat-body')]], { all: true }); if (await c.w.ev(() => [...document.querySelectorAll('#lolchat .chat-composer-tools button')].some((b) => /Generate/.test(b.textContent) && b.getAttribute('aria-pressed') === 'true'))) await c.w.click('#lolchat .chat-composer-tools button', 'Generate');
+    },
+    async solid(c) { await newProject(c, 'Support'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(2500); await c.shoot([[1, await c.at('#chat-input')], [3, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')]], { all: true }); },
+    async errors(c) {
+        await newProject(c, 'Compteur'); await say(c, 'Fais index.html : un titre « Compteur » et, au chargement, un appel à la fonction demarrer() d’un fichier compte.js que j’écrirai moi-même. N’écris pas compte.js.'); await replied(c); await c.sleep(9000);
+        await c.shoot([[1, await c.at('.chat-page-note, .chat-page-errors, .chat-msg.assistant [data-action]', '')], [2, await c.at('button', 'Try to fix the errors')]], { all: true });
+    },
+    async scene(c) { await newProject(c, 'Chambre'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.sleep(3000); await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-frame-wrap, .chat-proj-frame')]], { all: true }); },
+    async slides(c) { await newProject(c, 'Cycle de l’eau'); await say(c, c.words[0]); await replied(c); await tabOpen(c, 'preview'); await c.w.ev(() => { const e = document.querySelector('.chat-proj-size'); e.value = 'projector'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await c.sleep(2000); await c.shoot([[1, await c.at('#chat-input')], [2, await c.at('.chat-proj-size')], [4, await c.at('.chat-proj-browser')]], { all: true }); },
+    async chats(c) {
+        await c.view('chat'); await c.w.click('#chat-new'); await c.sleep(400); if (await c.w.ev(() => window.LolChat.debug.work.state().open)) await c.w.click('#lolchat .chat-header-work'); await say(c, 'Donne trois idées de titres pour une exposition sur la marée.'); await replied(c); await c.sleep(400);
+        const row = await c.at('#lolchat .chat-thread.active'); await c.w.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: row[0] + 60, y: row[1] + 12 }); await c.sleep(300);
+        await c.shoot([[1, await c.at('.chat-search-input')], [2, await c.at('.chat-thread-more')], [3, await c.at('.chat-new-menu')], [4, await c.at('.chat-header-system')]], { all: true });
+    },
+    async front(c) { await project(c, 'Exposition'); const more = await c.at('.chat-proj-more'); await c.w.click('.chat-proj-more'); await c.sleep(300); await c.shoot([[2, more], [2, await c.at('.chat-proj-more-menu button', 'Use the Computer')]]); await c.w.click('.chat-proj-more'); },
+    // ---- LOL Computer
+    async tour(c) { await computer(c); const learn = await c.at('.comp-learn'); await c.w.click('.comp-lesson', 'The tour'); await c.w.until(() => document.querySelector('.comp-rail-card, .comp-rail') && 1); await c.sleep(1200); await c.shoot([[1, learn], [2, await c.at('.comp-lesson', 'The tour')], [3, await c.at('.comp-rail-card')]], { all: true }); },
+    async graph(c) {
+        await computer(c); await newGraph(c); await add(c, 'Text'); await write1(c, 'Text', 'Un festival de musique au bord de la mer, en juillet, pour les étudiants.'); await add(c, 'Instruction'); await wire(c, 0, 1); await nameWire(c, 0, 'brief'); await write1(c, 'Instruction', c.words[0]); await c.w.click('.graph-tidy'); await c.sleep(500);
+        await run(c); await c.w.click('.graph-fit'); await c.sleep(600);
+        await c.shoot([[1, await c.at('.comp-side button', 'New')], [1, await c.at('.graph-add')], [3, await c.at('.graph-wire-pill, .graph-wire-chip')], [4, await c.at('.graph-ins-instruction')], [5, await c.at('.comp-run-all')]], { all: true });
+    },
+    async example(c) { await computer(c); await newGraph(c); await add(c, 'Timer'); const q = await c.at('.graph-part button', '?'); await c.w.press(q); await c.sleep(1500); await c.w.click('.graph-fit'); await c.sleep(600); await c.shoot([[1, await c.at('.graph-part:last-of-type button', '?')], [2, await c.at('.graph-sticky-text')], [3, await c.at('.comp-run-all')]], { all: true }); },
+    async template(c) { await computer(c); await c.w.click('.comp-template', 'Creative coding'); await c.sleep(1200); await run(c); await c.w.click('.graph-fit'); await c.sleep(1200); await c.shoot([[1, await c.at('.comp-learn')], [2, await c.at('.comp-template', 'Creative coding')], [3, await c.at('.comp-run-all')], [4, await c.at('.graph-preview-edit, button', 'Edit code')]], { all: true }); },
+    async publish(c) {
+        await computer(c); await c.w.click('.comp-card-open', 'Untitled').catch(() => {}); await c.sleep(600); const pub = await c.at('.comp-pub-open'); await c.w.click('.comp-pub-open'); await c.sleep(500); await c.w.click('.comp-pub-field input'); await c.w.type('Cinq couleurs'); await c.w.click('.comp-pub-field textarea'); await c.w.type('Propose cinq couleurs pour une affiche, à partir d’un brief.'); await c.sleep(300);
+        await c.shoot([[1, pub], [2, await c.at('.comp-pub-field input')], [2, await c.at('.comp-pub-field textarea')], [3, await c.at('.comp-pub-doors')], [4, await c.at('.comp-pub-switch, .comp-pub-on')]], { all: true });
+    },
+    async voicebot(c) { await computer(c); await c.w.click('.comp-template', 'Voice persona'); await c.sleep(1500); await c.w.click('.graph-fit'); await c.sleep(700); await c.shoot([[1, await c.at('.comp-template', 'Voice persona')], [2, await c.at('.graph-text-edit, .graph-text textarea, .graph-part textarea')], [3, await c.at('.graph-converse-host button, .graph-part button', 'Start')], [4, await c.at('.graph-part-field, label', 'End of turn after')]], { all: true }); },
+    async world(c) { await computer(c); await c.w.click('.comp-lesson', 'act on the world'); await c.sleep(1500); await run(c); await c.w.click('.graph-fit'); await c.sleep(700); await c.shoot([[1, await c.at('.comp-lesson', 'act on the world')], [2, await c.at('.graph-send')], [3, await c.at('.comp-run-outputs')]], { all: true }); },
+    async opendata(c) { await computer(c); await c.w.click('.comp-template', 'Analyse a dataset'); await c.sleep(1500); await run(c); await c.w.click('.graph-fit'); await c.sleep(1200); await c.shoot([[1, await c.at('.comp-template', 'Analyse a dataset')], [3, await c.at('.comp-run-all')]], { all: true }); },
+    async list(c) {
+        await computer(c); await newGraph(c); await add(c, 'Text'); await write1(c, 'Text', 'Le vent\nLa marée\nLe phare\nLe port'); await add(c, 'Split'); await wire(c, 0, 1); await add(c, 'Instruction'); await wire(c, 1, 2); await write1(c, 'Instruction', 'Écris une phrase d’accroche pour une affiche sur ce thème.'); await add(c, 'Collect'); await wire(c, 2, 3); await c.w.click('.graph-tidy'); await c.sleep(400); await c.w.click('.graph-fit'); await c.sleep(500); await run(c); await c.w.click('.graph-fit'); await c.sleep(700);
+        await c.shoot([[1, await c.at('.graph-part')], [2, await c.at('.graph-part:nth-of-type(2)')], [4, await c.at('.comp-run-all')]], { all: true });
+    },
+    async 'share-graph'(c) { await computer(c); const card = await c.at('.comp-card'); await c.w.cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: card[0] + 100, y: card[1] + 20 }); await c.sleep(300); const ex = await c.at('.comp-card button', 'Export…'); await c.w.click('.comp-card button', 'Export…'); await c.sleep(400); await c.shoot([[1, ex], [1, await c.at('.comp-export-opt')], [2, await c.at('.comp-side button', 'Import…')]], { crop: [0, 52, 760, 420] }); await c.w.key('Escape', 'Escape', 27); },
+};
+async function computer(c) { await c.view('computer'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.w.until(() => document.querySelector('.comp-learn') && 1, 20000); await c.sleep(300); if (!await c.w.ev(() => !!document.querySelector('.comp-lesson') && document.querySelector('.comp-lesson').getBoundingClientRect().width > 0)) await c.w.click('.comp-learn'); }
+const newGraph = async (c) => { await c.w.click('.comp-side button', 'New'); await c.sleep(600); };
+/** A box from the menu of the canvas. */
+const add = async (c, name) => { await c.w.click('.graph-add'); await c.sleep(300); await c.w.type(name); await c.sleep(300); await c.w.click('.graph-add-item .graph-add-name', name); await c.sleep(500); };
+/** Words in a box of this kind, the last added. */
+const write1 = async (c, kind, text) => { const sel = kind === 'Text' ? '.graph-text textarea, .graph-text-edit, .graph-part textarea' : '.graph-ins-instruction'; await c.w.click(sel); await c.w.type(text); await c.w.ev(() => /** @type {any} */ (document.activeElement).blur()); await c.sleep(300); };
+/** A wire, dragged from the n-th box's way out to the m-th's way in. */
+async function wire(c, n, m) {
+    await c.w.click('.graph-fit'); await c.sleep(400);
+    const [a, b] = await c.w.ev((i, j) => { const p = document.querySelectorAll('.graph-part'); const mid = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }; return [mid(p[i].querySelector('.graph-port[data-dir="out"]')), mid(p[j].querySelector('.graph-port[data-dir="in"]'))]; }, n, m);
+    const mv = (type, [x, y], buttons) => c.w.cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
+    await mv('mouseMoved', a, 0); await mv('mousePressed', a, 1); for (const k of [0.3, 0.6, 0.9, 1]) { await mv('mouseMoved', [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], 1); await c.sleep(60); } await mv('mouseReleased', b, 0); await c.sleep(400);
+}
+const nameWire = async (c, n, name) => { await c.w.click('.graph-wire-pill, .graph-wire-chip, .graph-wire-ph'); await c.sleep(200); await c.w.type(name); await c.w.key('Enter', 'Enter', 13); await c.sleep(300); };
+const run = async (c, ms = 180000) => { await c.w.click('.comp-run-all'); await c.sleep(1200); await c.w.until(() => { const b = document.querySelector('.comp-run-stop'); return !(b && b.getBoundingClientRect().width) && 1; }, ms); await c.sleep(700); };
+const say = async (c, text) => { await c.w.click('#chat-input'); await c.w.type(text); await c.w.key('Enter', 'Enter', 13); };
+/** The n-th answer of this chat has ended. */
+const replied = (c, n = 1, ms = 600000) => c.w.until((k) => { const a = document.querySelectorAll('#lolchat .chat-msg.assistant'); return a.length >= k && !document.querySelector('#lolchat .chat-msg.assistant[data-status="streaming"]') && 1; }, ms, n);
+const tab = (c, name) => c.at('.chat-proj-tab-' + name); const tabOpen = async (c, name) => { await c.w.click('.chat-proj-tab-' + name); await c.sleep(300); };
+/** A new chat with a new project of this name, by the panel's own buttons. */
+async function newProject(c, name) {
+    await c.view('chat'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.w.click('#chat-new'); await c.sleep(500);
+    if (!await c.w.ev(() => { const e = document.querySelector('.chat-proj-empty'); return !!e && e.getBoundingClientRect().width > 0; })) await c.w.click('#lolchat button', 'Project');
+    if (await c.w.ev(() => { const e = document.querySelector('.chat-proj-main'); return !!e && e.getBoundingClientRect().width > 0; })) { await c.w.click('.chat-proj-other'); await c.sleep(500); }      // a new chat stays in the project it comes from
+    await c.w.click('.chat-proj-empty .chat-proj-name-in'); await c.w.type(name); await c.w.click('.chat-proj-empty button', 'New project'); await c.w.until(() => { const e = document.querySelector('.chat-proj-main'); return e && e.getBoundingClientRect().width > 0 && 1; });
+}
+/** The chat of the project a scene before made. */
+async function project(c, name) {
+    await c.view('chat'); await c.w.ev(async (n) => { document.body.spellcheck = false; const a = window.LolChat.app; const p = (await a.projects.list()).projects.find((x) => x.name === n); const th = (await a.repo.listThreads()).find((x) => p && x.studio && x.studio.projectId === p.id); if (!th) throw new Error('no project ' + n + ': take the scene that makes it first'); await a.controller.selectThread(th.id); a.work.open('project'); }, name);
+    await c.w.until(() => { const e = document.querySelector('.chat-proj-main'); return e && e.getBoundingClientRect().width > 0 && 1; }); await c.sleep(700);
+}
+/** The film made by the scene "film", once its shots are all drawn. */
+async function madeFilm(c) { await c.view('motion'); await c.w.until(() => { const d = window.LolChat.debug.film; const s = d && d.state(); return s && !s.busy && s.checked && s.film && s.film.shots.length && s.states.every((x) => x[1] !== 'todo') && 1; }, 600000); await c.sleep(600); }
+const shot = async (c, n) => { if (!await c.w.ev((k) => !!document.querySelector(`.film-shot:nth-child(${k}) .film-edit`), n)) await c.w.click(`.film-shot:nth-child(${n}) .film-shot-head`); await c.sleep(700); };
+const clear = async (c) => { await c.w.ev(() => { const e = document.querySelector('#chat-input'); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); }); };
+/** LOL Motion on its first page. */
+async function films(c) { await c.view('motion'); await c.w.ev(() => { document.body.spellcheck = false; }); await c.sleep(500); if (await c.w.ev(() => { const m = document.querySelector('.film-main'); return !!m && !m.hidden; })) { await c.w.click('.film-back'); await c.sleep(500); } await c.w.until(() => document.querySelector('.film-home:not([hidden]) .film-about') && 1); }
+module.exports = { scenes, order: Object.keys(scenes) };

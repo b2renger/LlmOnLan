@@ -87,6 +87,17 @@ export default [
             await h.view('chat');
             await h.waitFor((id) => (window.LolChat.app.state.threadId !== id ? true : null), { args: [film] });
             h.assert(await h.eval(() => /** @type {HTMLElement} */ (document.querySelector('#lolchat .chat-side')).offsetWidth > 0), 'LOL Vibe has its list of chats');
+            const vibe = await h.waitFor(() => { const b = document.querySelector('#lolchat [data-workbench-toggle]'); return b && /Project/.test(b.textContent || '') ? [...document.querySelectorAll('#lolchat .chat-work-rail [role="tab"], #lolchat [role="tab"]')].map((x) => (x.textContent || '').trim()) : null; });
+            h.assert(!vibe.includes('Film'), `no Film panel in LOL Vibe: ${JSON.stringify(vibe)}`);
+            // The film's chat, opened from LOL Vibe's list: its project.
+            await h.eval((id) => window.LolChat.app.controller.selectThread(id), film);
+            await h.waitFor(() => (window.LolChat.debug.work.state().open === 'project' ? true : null));
+            // By another tab: LOL Vibe opens its own chat again, not the film's.
+            await h.eval(() => { document.querySelector('#chat-new').click(); });
+            const own = await h.waitFor((id) => (window.LolChat.app.state.threadId !== id ? { id: window.LolChat.app.state.threadId } : null), { args: [film] });
+            await h.view('motion'); await h.waitFor((id) => (window.LolChat.app.state.threadId === id ? true : null), { args: [film] });
+            await h.view('computer'); await h.view('chat');
+            await h.waitFor((id) => (window.LolChat.app.state.threadId === id ? true : null), { args: [own.id] });
             await h.view('motion');
             await h.waitFor((id) => (window.LolChat.app.state.threadId === id ? true : null), { args: [film] });
             const again = await until(h, (s) => s.projectId && s.checked);
