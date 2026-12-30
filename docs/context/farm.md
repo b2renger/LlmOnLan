@@ -258,9 +258,11 @@
       without it, the bench's conversations looped and LiteLLM cut them.
     - **Calmer settings without thinking** (2026-12-30, not released yet): the seat gate (`seats.js` `withSampling`) adds
       temperature 0.7, top_p 0.8 and a presence penalty of 1 to a chat request that says `enable_thinking: false` and names
-      no sampling. Only for Qwen4 on Basalt, the one place it was measured on enough texts (RESULTS ▸ *Qwen4's French*;
-      `capacity/basalt.json` `noThink`, `basaltSetup.js` `noThinkSampling`). Not for Qwen4 on Ollama (24 texts: too few to
-      say), nor Gemma (never measured), nor a request that thinks, which keeps the model's own temperature and the 1.5.
+      no sampling. Only for Qwen4 on Basalt, and Ollama's own `qwen4:35b-a3b` (216 texts a side, half of them
+      through a whole farm: 10.9 refused words in 1,000 before, 6.3 after; RESULTS ▸ *Qwen4's French*). By the name asked for,
+      so another model of the same Ollama keeps its settings (`litellm.js` `noThinkSampling`, the values in `capacity/basalt.json` `noThink`). LiteLLM's
+      `ollama_chat` drops `presence_penalty`: that route carries `allowed_openai_params`. Not for Gemma 4 (measured: few slips
+      either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
   - **Strata — in the external slot too, run by the farm, for ONE PERSON at home, never a class** (STRATA_ENGINE_PLAN, the
     owner 2026-12-30; not released yet; **not run behind the farm on a card yet**, tested with `test/fake-strata.js`).
     - `external.strata` `{root, port 8782}`, exclusive with `external.basalt` (`config.js` refuses both, a whole drive as

@@ -638,8 +638,10 @@ looped, and LiteLLM cut the replies (RESULTS ▸ *Basalt on the RTX PRO 6000*).
 
 **A chat without thinking gets calmer settings** (2026-12-30, not released yet): the seat gate adds `temperature` 0.7,
 `top_p` 0.8 and `presence_penalty` 1 to a `/v1/chat/completions` request that carries
-`chat_template_kwargs.enable_thinking: false` and names no sampling setting of its own. Only for Qwen4 on Basalt, where
-it was measured: its French has two to three times fewer words a spell checker refuses (RESULTS ▸ *Qwen4's French*). A
+`chat_template_kwargs.enable_thinking: false` and names no sampling setting of its own. Only for Qwen4 on Basalt and Ollama's
+`qwen4:35b-a3b`, where it was measured: a spell checker refuses a third to a half fewer of its French words on Ollama, two
+to three times fewer on Basalt (RESULTS ▸ *Qwen4's French*). LiteLLM drops `presence_penalty` on its way to Ollama, so that
+model's route lets it through (`allowed_openai_params`). A
 request that thinks, or that names a setting, goes on as it came. The values are the model's (`noThink` in
 `src/capacity/basalt.json`), not the config's: nothing to set, and an installed farm gets them with its update.
 

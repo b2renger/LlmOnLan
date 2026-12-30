@@ -2412,21 +2412,34 @@ test('lol up gives the seat gate it starts those names, read at each list (VIBE_
     assert.ok(/await startSeatGate\(\{[\s\S]{0,2000}?\n\s*names: \(\) => gateNames\(config\),/.test(up), 'started with gateNames: Open WebUI\'s picker shows each model by name');
 });
 
-test('seat gate: a chat without thinking on Qwen4 with Basalt gets calmer settings; no other request, model or engine does (RESULTS 2026-12-30)', async () => {
+test('seat gate: a chat without thinking on Qwen4 with Basalt or Ollama gets calmer settings; no other request, model or engine does (RESULTS 2026-12-30)', async () => {
     const { noThinkSampling } = require('../src/basaltSetup');
     const calm = { temperature: 0.7, top_p: 0.8, presence_penalty: 1 };
     // Where it was measured: both Qwen4 packs. Glimmer and Mistral on Basalt, and a server the farm does not run: not.
     for (const pack of ['/m/Qwen4-35B-A3B-MXFP8.basalt', 'F:\\m\\Qwen4-35B-A3B-NVFP4.basalt']) assert.deepEqual(noThinkSampling({ basalt: { pack } }), calm, pack);
     for (const m of require('../src/basaltSetup').LIBRARY.filter((x) => x.id !== 'qwen4-35b-a3b')) assert.equal(noThinkSampling({ basalt: { pack: `/m/${m.packs[0].file}` } }), null, m.id);
     assert.equal(noThinkSampling({ basalt: null, model: 'Qwen4-35B-A3B' }), null);
+    // By the name asked for: Ollama can serve several models at once, and only its own Qwen4 was measured.
+    const farmOf = (over) => ({ ...defaultConfig(), ...over });
+    const lit = require('../src/litellm');
+    const ollama = farmOf({ modelAlias: 'assistant', models: [{ id: 'qwen4:35b-a3b', default: true }, { id: 'gemma4:26b' }, { id: 'qwen4:35b-a3b-q8_0', alias: 'big' }, { id: 'someone/qwen4:35b-a3b' }] });
+    assert.deepEqual(lit.noThinkSampling(ollama), { assistant: calm, big: calm });
+    assert.equal(lit.noThinkSampling(farmOf({ models: [{ id: 'gemma4:26b', default: true }] })), null);
+    assert.equal(lit.noThinkSampling({ ...ollama, llamacpp: { ...ollama.llamacpp, enabled: true } }), null, 'llama.cpp: not measured');
+    const ext = (over) => farmOf({ external: { ...defaultConfig().external, enabled: true, alias: 'nemotron', ...over } });
+    assert.deepEqual(lit.noThinkSampling(ext({ basalt: { root: '/b', pack: '/m/Qwen4-35B-A3B-MXFP8.basalt' } })), { nemotron: calm }, 'Basalt, under the name it serves');
+    assert.equal(lit.noThinkSampling(ext({ basalt: null, model: 'Qwen4-35B-A3B' })), null, 'a server the farm does not run');
+    // LiteLLM drops the presence penalty on its way to Ollama unless the route lets it through.
+    const routes = lit.buildLitellmConfig(ollama).model_list.map((r) => [r.model_name, r.litellm_params.allowed_openai_params || null]);
+    assert.deepEqual(routes, [['assistant', ['presence_penalty']], ['gemma4:26b', null], ['big', ['presence_penalty']], ['someone/qwen4:35b-a3b', null]]);
     const up = fs.readFileSync(path.join(__dirname, '..', 'src', 'commands', 'up.js'), 'utf8');
-    assert.ok(/await startSeatGate\(\{[\s\S]{0,2500}?\n\s*sampling: \(\) => \(engineOf\(config\) === 'external' \? basaltSetupMod\.noThinkSampling\(config\.external\) : null\),/.test(up), 'lol up gives it to the gate, read at each request');
+    assert.ok(/await startSeatGate\(\{[\s\S]{0,2500}?\n\s*sampling: \(\) => noThinkSampling\(config\),/.test(up), 'lol up gives it to the gate, read at each request');
 
     const http = require('http');
     let got = null;
     const upstream = http.createServer((req, res) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => { got = { text: Buffer.concat(b).toString('utf8'), length: req.headers['content-length'] }; res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); }); });
     await new Promise((r) => upstream.listen(0, '127.0.0.1', r));
-    let sampling = calm;
+    let sampling = { assistant: calm };
     const seats = seatsMod.createSeats({ capacity: () => 1, idleReleaseSec: () => 900 });
     const gate = await seatsMod.startSeatGate({ host: '127.0.0.1', port: 0, upstreamPort: upstream.address().port, seats, idleReleaseSec: () => 900, sampling: () => sampling });
     const send = async (text, route = '/v1/chat/completions') => {
@@ -2448,6 +2461,7 @@ test('seat gate: a chat without thinking on Qwen4 with Basalt gets calmer settin
             assert.equal(await send(JSON.stringify(body)), JSON.stringify(body));
         }
         assert.equal(await send(JSON.stringify(off), '/v1/messages'), JSON.stringify(off), 'another API: not measured');
+        for (const model of ['gemma4:26b', 'constructor', undefined]) assert.equal(await send(JSON.stringify({ ...off, model })), JSON.stringify({ ...off, model }), 'another model of the same farm');
         sampling = null;
         assert.equal(await send(text), text, 'another engine or model: nothing');
     } finally { gate.close(); upstream.close(); }

@@ -161,13 +161,14 @@ function bodyRefusal(buf) {
 // A model that does not think writes with calmer settings than one that does (RESULTS 2026-12-30: Qwen4 on Basalt,
 // served at its checkpoint's temperature of 1.0 for both, had 11 to 16 French words in 1,000 refused by a spell checker,
 // and 4 to 7 with these). LiteLLM's route cannot tell the two apart, so the gate adds them: only to a chat that asks for
-// no thinking and names no sampling of its own, and only for a model it was measured on (`sampling`, basaltSetup.js
-// noThinkSampling). They go in as text at the object's end: a body can be 128 MB of pictures, and is not written again.
+// no thinking and names no sampling of its own, and only for a model it was measured on (`sampling`, by the name asked
+// for: litellm.js noThinkSampling). They go in as text at the object's end: a body can be 128 MB of pictures, and is not written again.
 const SAMPLING_KEYS = ['temperature', 'top_p', 'top_k', 'min_p', 'presence_penalty', 'frequency_penalty', 'repetition_penalty'];
-function withSampling(url, buf, sampling) {
-    if (!sampling || !/^\/(v1\/)?chat\/completions\/?(\?|$)/.test(String(url || '')) || !buf.includes('enable_thinking')) return buf;
+function withSampling(url, buf, byName) {
+    if (!byName || !/^\/(v1\/)?chat\/completions\/?(\?|$)/.test(String(url || '')) || !buf.includes('enable_thinking')) return buf;
     const j = JSON.parse(buf.toString('utf8'));   // bodyRefusal read it already
-    if (!j || !j.chat_template_kwargs || j.chat_template_kwargs.enable_thinking !== false || SAMPLING_KEYS.some((k) => j[k] != null)) return buf;
+    const sampling = j && Object.hasOwn(byName, j.model) ? byName[j.model] : null;
+    if (!sampling || !j.chat_template_kwargs || j.chat_template_kwargs.enable_thinking !== false || SAMPLING_KEYS.some((k) => j[k] != null)) return buf;
     const end = buf.lastIndexOf('}');
     return Buffer.concat([buf.subarray(0, end), Buffer.from(`,${JSON.stringify(sampling).slice(1)}`), buf.subarray(end + 1)]);
 }

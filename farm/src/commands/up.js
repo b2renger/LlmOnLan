@@ -22,7 +22,7 @@ const proxyApi = require('../proxy');
 const { loadConfig, ConfigSchema, VLLM_LIBRARY } = require('../config');
 const {
     writeLitellmConfig, buildLitellmConfig, servedEntries, ollamaServes, defaultModelEntry,
-    carryNameAcross, applyNamePlan, engineFallback, engineOf, noteCapabilities, modelSupportsVision,
+    carryNameAcross, applyNamePlan, engineFallback, engineOf, noThinkSampling, noteCapabilities, modelSupportsVision,
 } = require('../litellm');
 const { buildSnapshot, backendInfo, ggufName, externalLabel, gateNames } = require('../snapshot');
 const { patchSection, patchConfigFile, readRawConfig, takeOverFile, undoTakeOverFile } = require('../configFile');
@@ -2372,7 +2372,7 @@ async function run(args) {
                 // switch shows at once); a name the operator gave stays as given.
                 names: () => gateNames(config),
                 // Calmer settings for a chat without thinking, on a model they were measured on (seats.js withSampling).
-                sampling: () => (engineOf(config) === 'external' ? basaltSetupMod.noThinkSampling(config.external) : null),
+                sampling: () => noThinkSampling(config),
             });
         } catch (e) {
             log.err(`Seat gate could not bind ${config.proxy.host}:${config.proxy.port} (${e.code || e.message}). Is another farm running?`);
