@@ -654,6 +654,7 @@ export function createController(app) {
           planned = agentMod.planFirst(threadId) && !agentMod.isGoAhead(askedText);
           // DROP_TO_MESSAGE_PLAN: the pictures sent with the message go to the agent as dsh's own picture blocks.
           const images = app.pictures && asked && asked.role === 'user' ? await app.pictures.forAgent(asked.parts, model || '') : [];
+          if (agentMod.useComputer(projectId) && app.gov) app.gov.lend(holder);   // its agent waits for the graphs it runs
           generation = agentMod.startAgentTurn({
             projectId, threadId, model: model || '',
             text: askedText || (images.length ? app.pictures.onlyText() : ''),

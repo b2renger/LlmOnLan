@@ -37,6 +37,30 @@ export default (test) => {
     assert.equal(gov.acquire('foreground', { holder: 'send' }), null, 'not even the same holder twice');
   });
 
+  test('a turn that works with the Computer lends its place to the graphs it runs, for that turn only (review 2026-12-30, M12)', () => {
+    const { app, caps } = stubApp({ seats: { used: 1, slots: 4 } });
+    const gov = createGovernor(app);
+    gov.lend('send');
+    const turn = gov.acquire('foreground', { holder: 'send' });
+    assert.equal(gov.canStart('background'), false, 'a reply still comes first: a loan made before it is not one');
+    gov.lend('someone else');
+    assert.equal(gov.acquire('background'), null, 'only the turn itself lends');
+    gov.lend('send');
+    const graph = gov.acquire('background');
+    assert.equal(typeof graph, 'function');
+    assert.equal(gov.acquire('background'), null, 'one request at a time all the same');
+    graph();
+    caps.seats = { used: 4, slots: 4 };
+    assert.equal(gov.canStart('background'), false, 'and the farm\'s seats still count');
+    caps.seats = { used: 1, slots: 4 };
+    assert.deepEqual([gov.canStart('foreground'), gov.state().foreground], [false, 'streaming'], 'the turn keeps its place');
+    turn();
+    const next = gov.acquire('foreground', { holder: 'send' });
+    assert.equal(gov.canStart('background'), false, 'the next turn has lent nothing');
+    next();
+    assert.equal(gov.canStart('background'), true);
+  });
+
   test('release returns the slot, and is idempotent', () => {
     const { app, events } = stubApp();
     const gov = createGovernor(app);

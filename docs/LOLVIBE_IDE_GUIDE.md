@@ -166,7 +166,8 @@ the caption under it"*.
 1. In the Computer, open the graph and press **Publish**. Tick what goes in (a Text or an Image box nothing is wired into) and what comes out, give
    them names, turn **Published** on. The panel shows the line a page needs.
 2. In LOL Vibe, in a project, turn **Use the Computer** on (the panel's **⋯** menu) and ask for the page, naming the graph. The agent finds its exact names and writes the page. Without
-   that switch, copy the panel's line into your message.
+   that switch, copy the panel's line into your message. With it on you can also start from nothing: *"make a graph that takes a word and gives three poster ideas, run it to
+   check, then a page where I write the word"*. The agent builds the graph, runs it and writes the page; then press **Publish** and turn **Published** on, changing nothing else.
 3. In the **Preview**, press the page's button. The first time, LlmOnLan asks whether this page may run this graph: **Allow**, or **Cancel**. The Publish
    panel lists the pages you said yes to, each with **Take back**.
 

@@ -154,7 +154,7 @@
 
 /** net/governor.mjs — createGovernor(app)
  * @typedef {{ canStart(kind: string): boolean, acquire(kind: string, opts?: {holder?: string, abort?: Function}): (() => void)|null,
- *   hold(holder: string, opts?: {note?: string}): void, holdNote(): string|null, release(holder: string): void,
+ *   lend(holder: string): void, hold(holder: string, opts?: {note?: string}): void, holdNote(): string|null, release(holder: string): void,
  *   state(): {foreground: 'idle'|'streaming'|'held', holder: string|null}, onChange(fn: Function): () => void }} Governor
  */
 

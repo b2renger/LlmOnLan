@@ -23,6 +23,8 @@
 //     (K1, COMPUTER_PLAN §3.5): a farm with no seat gate would otherwise mean the Computer could
 //     never run at all. It stays politer than the foreground lane, which would block a colleague
 //     instead of yielding to them.
+//     A coding turn with "Use the Computer" on LENDS its place (`lend`): its agent called the graph and waits for it, so a
+//     graph that gave way to that turn never ran at all (review 2026-12-30, M12). Every other reply still comes first.
 //   - the user always wins: a successful `acquire('foreground')` ABORTS every in-flight background
 //     acquisition through the `abort` callback it registered, and forgets it.
 // A background acquisition never changes `state()` — the foreground slot is what the composer and
@@ -40,6 +42,7 @@ import { EV } from '../core/events.mjs';
 export function createGovernor(app) {
   /** @type {Foreground} */ let foreground = 'idle';
   /** @type {string|null} */ let holder = null;
+  let lent = false;                                    // lend(): the streaming turn waits for the Computer's runs
   /** @type {string|null} */ let heldNote = null;      // set by hold(): what to say when a send is refused
   /** @type {Function|null} */ let activeAbort = null;  // set by acquire(), used by abortActive()
   /** @type {Set<Function>} */ const subs = new Set();
@@ -89,6 +92,8 @@ export function createGovernor(app) {
     return stopped;
   }
 
+  const backgroundMay = () => (foreground === 'idle' || (foreground === 'streaming' && lent)) && backgroundRoom() && freeSeat();
+
   const state = () => ({ foreground, holder });
 
   /** @param {Foreground} nextForeground @param {string|null} nextHolder */
@@ -107,7 +112,7 @@ export function createGovernor(app) {
     /** @param {string} kind */
     canStart(kind) {
       if (kind === 'foreground') return foreground === 'idle';
-      if (kind === 'background') return foreground === 'idle' && backgroundRoom() && freeSeat();
+      if (kind === 'background') return backgroundMay();
       return false;
     },
 
@@ -118,8 +123,8 @@ export function createGovernor(app) {
      */
     acquire(kind, o) {
       if (kind === 'background') {
-        // Allowed only while the user is idle AND the farm says a seat is spare (§4 P2-U1).
-        if (foreground !== 'idle' || !backgroundRoom() || !freeSeat()) return null;
+        // Allowed only while the user is idle, or their turn lent its place, AND the farm says a seat is spare (§4 P2-U1).
+        if (!backgroundMay()) return null;
         /** @type {{abort: Function|null}} */
         const entry = { abort: o && typeof o.abort === 'function' ? o.abort : null };
         background.add(entry);
@@ -132,6 +137,7 @@ export function createGovernor(app) {
       if (foreground === 'held') heldNote = null;          // the hold BECAME the stream
       abortBackground('foreground');                      // the user always wins
       activeAbort = o && typeof o.abort === 'function' ? o.abort : null;
+      lent = false;
       set('streaming', want);
       let released = false;
       return () => {
@@ -144,6 +150,11 @@ export function createGovernor(app) {
           set('idle', null);
         }
       };
+    },
+
+    /** The streaming turn's agent works with the Computer: until that turn ends, a graph may ask the model beside it. @param {string} who */
+    lend(who) {
+      if (foreground === 'streaming' && holder === who) lent = true;
     },
 
     /**

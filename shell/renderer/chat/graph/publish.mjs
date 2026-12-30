@@ -76,16 +76,24 @@ export function publishOf(doc, specs) {
   };
 }
 
+/** PURE: the name a door is first given: its arrow's, which names what it carries. An arrow leaving the box, or the only one
+ * into a box that just shows or keeps what arrives (into any other, an arrow names what that box is given).
+ * @param {any} doc @param {any} p @param {'inputs'|'outputs'} side */
+export function doorName(doc, p, side) {
+  const into = doc.wires.filter((/** @type {any} */ w) => w.to === p.id);
+  const arrow = doc.wires.find((/** @type {any} */ w) => w.from === p.id && w.label) || (['preview', 'note'].includes(p.type) && into.length === 1 ? into[0] : null);
+  return (arrow && arrow.label) || (side === 'outputs' ? 'answer' : kindOf(p));
+}
+
 /** PURE: what the panel shows the first time: every text that comes in and every empty Image box (one that holds a picture
  * keeps it, unless a person ticks it: a graph that needs a picture is for a page only), every end that is not a voice or a device.
  * @param {any} doc @param {Map<string, any>} specs @returns {Publish} */
 export function suggest(doc, specs) {
   const feeds = new Set(doc.wires.map((/** @type {any} */ w) => w.from));
-  const labelled = (/** @type {any} */ p) => { const w = doc.wires.find((/** @type {any} */ x) => x.from === p.id && x.label); return w ? w.label : ''; };
   const ends = canComeOut(doc, specs).filter((p) => !feeds.has(p.id) && !['speak', 'send', 'home-command'].includes(p.type));
   const ins = canGoIn(doc).filter((p) => !(p.settings || {}).dataUrl);
-  const inNames = unique(ins.map((p) => labelled(p) || kindOf(p)), 'text');
-  const outNames = unique(ends.map(() => ''), 'answer');
+  const inNames = unique(ins.map((p) => doorName(doc, p, 'inputs')), 'text');
+  const outNames = unique(ends.map((p) => doorName(doc, p, 'outputs')), 'answer');
   return {
     on: false, name: String(doc.title || '').slice(0, NAME_MAX), what: '',
     inputs: ins.map((p, i) => ({ part: p.id, name: inNames[i] })), outputs: ends.map((p, i) => ({ part: p.id, name: outNames[i] })),

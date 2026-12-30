@@ -3447,3 +3447,45 @@ freely, it had none right.
   that is writing at the same time was not measured.
 - **Neutrino-2 was not run:** downloaded (4.8 GB), but its closed engine is a program to install, which the owner has not said yes to in so
   many words.
+
+## Thirteen creative apps through the client's own door (2026-12-30)
+
+[APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) step 2, written and tried on a scratch copy of the client; nothing of it is on `main`. One job an
+app, asked in one sentence. The model: Qwen4-35B-A3B on spark-59f9 (Basalt), thinking on, nobody else on it, one or two jobs at once.
+Each app runs on this computer, started by the client's own code, held to one folder. The result was opened and looked at.
+
+| App | The job | The door as step 1 left it | Step 2's | What came out |
+|---|---|---|---|---|
+| PhotoCraft | a book cover from a photo | works | 71 s, 31 calls | cover.png, cover.psd: right |
+| VectorCraft | a logo, three circles and a name | 186 s, 26 of 53 calls refused, **nothing saved** | **55 s**, 13 calls, 0 refused | logo.svg, logo.png: right |
+| EffectCraft | a 4 s animated title | 58 s, 12 of 28 refused, **nothing saved** | **52 s**, 21 calls, 4 refused | title.mp4: right |
+| DesignCraft | an A5 leaflet with a photo | **no answer** after 131 calls, 65 refused | 351 s; with its recipe **178 and 253 s** | leaflet.pdf: right, both |
+| FigCraft | a phone screen that books machines | 136 s, **nothing drawn** | 161 s, 49 calls, 10 refused | screen.png: right |
+| FilmCraft | a title and a photo, 9 s, a dissolve | not tried | 298 s and **13.5 s of film**; with a first recipe 71 and 490 s, the right length but **no zoom**; with the corrected one **83 and 108 s** | film.mp4, 9.00 s: right, one with a thin black line at the sides for a second |
+| AniCraft | a ball that bounces twice, 2 s | 595 s | 748 s, 41 frames for 48; with its recipe **159 and 105 s** | ball.gif, 48 frames: right, both |
+| CADCraft | the plan of a room, dimensioned | not tried | **no answer** in 442 s; with its recipe 473 and 507 s, then **185 and 249 s** | room.dxf, .pdf: **right in 2 plans of 4** |
+| DeckCraft | four slides | not tried | 48 s, 19 calls, 1 refused | portes.pptx, .pdf: right |
+| WordCraft | a letter to parents | not tried | 148 s, 25 calls, 4 refused | lettre.docx, .pdf: right |
+| GridCraft | a budget with formulas and a chart | not tried | 76 s, 16 calls, 0 refused | budget.xlsx, .pdf: the sums are right |
+| PdfCraft | two PDFs joined, a page turned | not tried | 87 s, 14 calls, 2 refused | dossier.pdf: right |
+| SoundCraft | silences cut, two fades | not tried | 101 s, 17 calls, 3 refused | clean.wav, 4.0 s: right |
+
+- **What stopped the first runs was the name of a file.** The door asks the model for a bare name (*logo.svg*), and the apps do not agree on what it
+  means: PhotoCraft reads it from its folder, VectorCraft from its program's folder and then refuses it, EffectCraft wants a whole path. The door
+  now completes the name itself. The commonest refusal left, one of the door's own tools asked for through `run_tool`, is now answered.
+- **FilmCraft and GridCraft have no folder limit of their own.** For them our check is the only one: it reads every text of a call for a path, and
+  FilmCraft loses the commands no path can hold back (the microphone, the media browser, downloads).
+- **An app's own advice can lead the model astray.** CADCraft's says *"Fastest path: command_line"*: the model typed two commands a line,
+  121 calls, no door in the wall and nothing saved. A *recipe* of ours (under 1,200 characters, given only when that app is opened) replaces it for four
+  apps: CADCraft, DesignCraft, FilmCraft, AniCraft.
+- **An app can ignore a call and say it went well.** FilmCraft takes a key's time in ticks only. Given *"4s"* or *{seconds: 4}* it answered *ok*, put both keys at the same place, and the
+  photo never moved. Both films came with a report that told of the zoom, one *"visibly zoomed in"*. Only the frames showed it; the recipe now gives the number, and the answer to expect (`keyframes: 2`).
+- **A plan to scale is not to be trusted yet.** Of the four, one had its door drawn over an uncut wall, under a report that said *"the door and window openings
+  leave clean gaps"*; one was 6.20 m wide inside with *6000* written on it. The recipe's last sentence (each piece of wall drawn alone) halved the time, not the errors. The guide says to
+  look at the result.
+- **In the real client** (the scratch copy, Open WebUI 0.14.3): the thirteen apps are listed in Preferences with their *Test connection*; a logo asked in a chat came
+  in under two minutes, its picture and its two links in the answer.
+- **The right app is offered:** in 51 requests of 51 for the thirteen apps, then 15 of 15 for the new ones after a change of words; an app was named in 4 of 34 plain requests, over the
+  limit of 1 in 20, then in 4 of 68, just over it. Median 11.2 and 13.3 s, eight at once.
+- **What this does not say:** one or two runs a job; nobody but this session on the Spark; the jobs were written by the session, not by a teacher.
+- Files: `runs/apps_door/`: `door-real.mjs` (the client's door as a server), `jobs13.json`, `requests13.json`, `suggest13.mjs`.
