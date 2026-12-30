@@ -228,6 +228,9 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    10 right on ten sentences written beforehand, twice in a row, with a first draft in under a minute. Today: 8, then 7.
    **7a. The same shots in our own window first** (your yes: 2026-12-30 17:39), for every computer: size **M**, the library and its test exist too ([lol3d.js](../spike/runs/motion/lol3d.js)). Blender then draws the same shot better, where it is
    installed.
+   - **7a as built** (2026-12-31, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot in 3D*): **Made with** in the shot's fields, the page's words in `assets/agent-page/lol-scene.mjs` (from `lol3d.js`), the skill `motion-3d`.
+     It is a shot like the others: the film's colours and title, the same check, the same look, the same .mp4. Harness `k51-d`, units `lol-scene.test.mjs`.
+   - *Left out:* `solid(…)`, a thing of sculta's in a film: sculta's web version asks for its parts by bare names, which the film's one-line page does not resolve. *Not checked:* a Mac, Linux; on Windows it draws without a graphics card too (slower).
    **7b. sculta comes with LlmOnLan** (your yes: 2026-12-30 17:39): its web version 0.6.0, unmodified, copied into a project's `vendor/sculta/` the first time a page asks for it, as three.js is; a guide that LOL Vibe's agent reads when it is asked for a solid object or a part to print;
    later a word of 7a's library (`solid(…)`) so that a film's shot can hold one. Its programs for Windows and the Mac are never shipped. Size **S**. *Done when:* the farm's model, asked for ten objects in LOL Vibe, makes a page where each turns and can be saved for a 3D printer, and at least 6 of 10 are right to the eye.
    **LOL Vibe's part is built and holds this** (2026-12-30: 9 of 10, the ten saved as closed files; [SCULTA](../research/SCULTA_2026-12-30.md), part 5), released in v0.2.33. The word for films comes with 7a.
@@ -252,6 +255,9 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
   A line under the film says that it looks, **Stop looking** ends it, and the film plays meanwhile.
 - **It thinks first, and that takes 45 to 105 s.** On eleven films already made, each remark judged by one pair of eyes that knew which way it came from: without thinking about 8.5 of 33 were true (2 to 7 s), and it found faults in good films; with
   thinking about 10 of 13.
+- **Does it make a film better? Mostly.** Five new films asked of the farm's model on 2026-12-31, each shot it corrected shown before and after in an order drawn at random, judged by one pair of eyes: of 7 shots corrected in four films, **5 better, 1 the same,
+  1 a little worse** (a table where there was none, trumpets in the hands and not on the ground, a robot seen whole; and a notebook that floats in front of the person who was to carry it). The fifth film was never made: the agent had written no shot when the
+  bench's 20 minutes ended, before any look. Seven shots are few: it is a sign, not a proof.
 - **What it misses, thinking too:** faces under a big word, two people one inside the other, a tiny person where a drop of water was asked. A film it finds nothing in can still have faults.
 - **It never judges movement**, nor what a person did by hand. A model that sees no pictures is not asked, and nothing is said.
 - **Words hard to read:** the film's style now puts a ground behind a text that stands on a colour too near its own (`ground()`, in every style), and the shot is looked at again. *Known gap:* in the two-ink print, a title in one ink on a ground of the same ink is not seen by the check.
