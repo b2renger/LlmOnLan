@@ -142,7 +142,9 @@ file stays the whole list.
 lol vibe and computer) our priority will be to test qwen4 and adapt our recipes to it."*; DECISIONS):
 1. **Qwen4: test it and adapt the recipes to it: [QWEN4_RECIPES_PLAN](QWEN4_RECIPES_PLAN.md)** (below, *2. Next* ▸ Qwen4;
    the first test on Ollama in [QWEN4_2026-12-04](../research/QWEN4_2026-12-04.md)). Step 1, the farm's rows and LOL
-   Vibe's row are done and released (v0.2.31). **Left: step 3 on vLLM** (item 5).
+   Vibe's row are done and released (v0.2.31). **Left: step 3 on vLLM** (item 5), and **its French** (night n° 50, [RESULTS](../spike/RESULTS.md) ▸ *Qwen4's French*):
+   three short texts in four hold a word that does not exist, or an English one; Mistral 5 Nano, one in ten. Next: the same 48 texts from Qwen4 on Ollama or llama.cpp, to tell the
+   model from Basalt; then the card's sampling by mode (0.7 and a penalty when it does not think, 1.0 and none when it does), against endless replies and the agent's 45 tasks.
 2. ~~**[MODEL_NAMES_PLAN](MODEL_NAMES_PLAN.md)**~~ released in farm-v0.0.64; superseded by the owner's real names
    (*2. Next*).
 3. ~~**Client v0.2.29**~~ released 2026-12-17. The five patches that followed it were released in v0.2.31

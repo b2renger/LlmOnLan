@@ -9,7 +9,7 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
-## 2026-12-30 (05:28-05:49), by night (session n° 50): **a page's photo was dropped, and the caption was about another picture** (finding M13, its third part)
+## 2026-12-30 (05:28-06:10), by night (session n° 50): **a page's photo was dropped, and the caption was about another picture** (finding M13, its third part)
 
 - **Found by asking for a photo in place of a word,** in the packed client of `39507141` on a blank profile. The agent made a graph that writes a photo's caption, tried it with a one-pixel red picture, and wrote the page. The page
   showed a blue photo and said *"L'image est entièrement constituée d'une couleur rouge uni"*. An Image box that holds a picture is not proposed as a way in, so the graph took nothing, and the page's door ran it without a word.
@@ -17,7 +17,10 @@ commit so the history records that a feature was tested + documented before it w
   names again before it writes the page.
 - **Walked again in the real client, with Qwen4 on spark-59f9:** the photo, 15 steps and 43 s, then the blue photo's own caption in 1.7 s; T17's sentence, 14 steps and 57 s, every name the same on both sides, and the page answered.
   T17's sentence had passed in the packed client of `39507141` too (16 steps, 53 s).
-- **Seen, not touched:** Qwen4's French slips in a graph's answers (a Chinese character in *casiers*, an English *easy*), and the agent's own replies mix French and English. The temperature of the Instruction boxes was not looked at.
+- **The packed client of that code** (`2d65c2a3`, version `0.2.32+n50c`): the release check passed (05:50 to 05:52: ready in 15.1 s, again 5.7 s after a quit, 1 s of a reply lost at a kill, the broken database repaired). Then T17's step 3 on a
+  blank profile: 19 steps, 60 s, names equal, the answer in 8 s; the photo: 17 steps, 57 s, the right caption.
+- **Seen, then measured:** Qwen4's French slips in a graph's answers (a Chinese character in *casiers*, an English *easy*), and the agent's own replies mix French and English. About 550 short texts on the three farms (05:58 to 06:09): as served, 10 words in
+  1,000 do not exist in French; Mistral 5 Nano, 1. The farm's sampling is only a part of it ([RESULTS](spike/RESULTS.md) ▸ *Qwen4's French*). Nothing was changed.
 - **Tests, on that code:** `k46` (it fails without the fix, on *an input the graph has no place for is refused, not dropped*); the whole client harness 458 passed, 0 failed (05:42 to 05:47); the unit tests 2,195 passed, 0 failed, 1 skipped; lint 310 files, 0.
 
 ## 2026-12-30 (04:46-05:28), by night (session n° 50): **LOL Vibe's agent can run the graph it builds, and its page finds that graph** (findings M12 and M13, fixed)

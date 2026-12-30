@@ -26,7 +26,7 @@
 > - farm: the five held patches (`6284877a`), and the gate's own connection for each request (`23c18e5d`: a chat could be
 >   told that the model server was not answering when it was); *Plan capacity* says 32 people may start together on an RTX PRO 6000 (it said 16;
 >   [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md) step 1);
-> - client: **the fixes of the review of 2026-12-30** (`7289599a`, `a904950f`, `0230c417`, `1961eebf`, `1ddc9d00` and the last one, M12 and M13;
+> - client: **the fixes of the review of 2026-12-30** (`7289599a`, `a904950f`, `0230c417`, `1961eebf`, `1ddc9d00`, `39507141`, `2d65c2a3`;
 >   [SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)), seventeen of the 26 of faults people have in v0.2.32: a move of the
 >   data folder could delete files outside it; a Preview box lost its drawing when its graph was opened again; LOL Vibe's agent could not run a graph that asks the model; a graph with a photo sent the whole photo to the model as text; *Ask a dataset*, *Open data*
 >   and the charts a model reads.

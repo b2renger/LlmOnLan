@@ -3489,3 +3489,29 @@ Each app runs on this computer, started by the client's own code, held to one fo
   limit of 1 in 20, then in 4 of 68, just over it. Median 11.2 and 13.3 s, eight at once.
 - **What this does not say:** one or two runs a job; nobody but this session on the Spark; the jobs were written by the session, not by a teacher.
 - Files: `runs/apps_door/`: `door-real.mjs` (the client's door as a server), `jobs13.json`, `requests13.json`, `suggest13.mjs`.
+
+## Qwen4's French, against Windows' own spell checker (2026-12-30, night n° 50)
+
+**Why:** two graphs of the night answered in French with a Chinese character inside a word, an English *small drum*, and words that do not exist. **How:** three short requests in French (three poster ideas, three sound moods, a text of
+120 words) on twelve places; every word that Windows' fr-FR spell checker refuses is counted, and every letter that is not Latin. Thinking off, as the Computer asks, unless the row says so. The checker also refuses a few right words
+(*marteau-piqueur*, *terrazzo*), so nothing reaches 0.
+
+| Model, engine, farm | Setting | Texts | Refused, per 1,000 words | Texts with at least one |
+|---|---|---|---|---|
+| Qwen4 35B-A3B, 8-bit, Basalt (this computer's farm) | **as served** (temperature 1.0, penalty 1.5) | 48 | **10.0** | **36** |
+| | the card's, thinking off (0.7, top_p 0.8, penalty 1.5) | 48 | 6.9 | 30 |
+| | the same, penalty 1.0 | 48 | 5.6 | 27 |
+| | the same, penalty 0 | 48 | 9.2 | 27 |
+| Qwen4 35B-A3B, 4-bit, Basalt (spark-59f9) | as served | 24 | 11.8 | 18 |
+| | the card's, thinking off | 24 | 6.5 | 14 |
+| | as served, **thinking on** | 24 | 8.2 | 14 |
+| | thinking on, penalty 0 (the card's, thinking on) | 24 | 8.3 | 14 |
+| **Mistral 5 Nano**, 4-bit, Basalt 0.9.0 (spark-2cb5) | as served | 48 | **1.0** | **5** |
+
+- **The farm's setting is half of each of the card's two:** Qwen asks for 0.7 with a penalty of 1.5 when it does not think, and 1.0 with no penalty when it does. We send the model's own 1.0 with 1.5 to both. The card adds that a high
+  penalty *"may occasionally result in language mixing"*.
+- **That is not the main cause.** The card's settings take away a third to a half, and about every second text keeps a slip.
+- **Nor is it the 4-bit file** (8-bit is no better), nor Basalt as such: Mistral on it writes ten times fewer. Left: Qwen4 itself, or Basalt's way of running Qwen4. The same texts from Qwen4 on Ollama or llama.cpp tell which.
+- **Small samples lied.** The first 16 texts a setting said 9.1 against 1.3, and 24 said 29.0 against 2.3 (two texts had gone on in English); 48 said 10.0 against 9.2. No setting was changed on them.
+- **What this does not say:** nothing about the quality of the ideas, nor about long texts or Open WebUI's own prompts. A lower penalty was not tested against replies that never end, which is why it is there.
+- Files: `runs/french/`: `texts.mjs`, `count.ps1`. Ordinary requests, 4 to 6 at once, nobody else on the three farms.

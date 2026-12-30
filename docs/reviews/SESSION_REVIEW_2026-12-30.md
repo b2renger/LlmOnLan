@@ -6,7 +6,7 @@ n° 49, the day and evening of 12-29 and the first hours of 12-30 (the client v0
 released inside it). The area in depth, in rotation after LOL Vibe and the IDE: **the Computer**, last read whole in
 [SESSION_REVIEW_2026-12-03](SESSION_REVIEW_2026-12-03.md).*
 
-**In numbers:** 5 high, 13 medium, 8 low, 8 questions. **All 26 fixed the same night**, each code fix with a test that
+**In numbers:** 5 high, 13 medium, 8 low, 9 questions. **All 26 fixed the same night**, each code fix with a test that
 failed before it. Every finding was proved by running the code, or on the real model: Qwen4-35B-A3B on spark-59f9's open
 farm, as one person, from a scratch client. **The advisor read the list** (02:39) and asked what each green *Done*
 really contained: that question found H4, M6 and M9, and doubled the reach of H3. Asked again at the end (03:02), it corrected
@@ -162,6 +162,10 @@ refuses a new recursive `rmSync` elsewhere in the main process. The farm's own m
    picture handed to the next box is the page without them: a chart a script draws reaches a model as an empty place. An SVG chart, and
    a p5 or three.js sketch, are not touched by this. Should a page's scripts run for its picture too? Written as a choice in the code, so not
    changed: filed.
+
+9. **Qwen4 writes about 10 words in 1,000 that do not exist in French,** on this computer's farm and on spark-59f9 alike; Mistral 5 Nano,
+   on the same engine, 1 ([RESULTS](../spike/RESULTS.md) ▸ *Qwen4's French*). The farm sends it half of each of the model card's two
+   settings, which explains a third to a half of them at most. The model, or Basalt's way of running it? Filed in the plans, with its next test.
 
 ## Checked and found sound
 

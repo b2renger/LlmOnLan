@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 50, 2026-12-30: 26 faults found and fixed, a release to try, thirteen creative apps ready</title>
+<meta name="session" content="50">
+<meta name="date" content="2026-12-30">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header>
+<p class="when">Session 50, by night. <time datetime="2026-12-30">Wednesday 30 December 2026</time>, 02:00 to 06:10</p>
+<h1>26 faults found and fixed, a release to try, thirteen creative apps ready</h1>
+<p>This was a review night: I looked for what is wrong instead of building. 17 of the 26 faults are in the client people have today, and one of them could delete files. All are fixed, and an installer is ready for you to try. The creative apps and the new Preferences are prepared, and wait for your yes.</p>
+<nav><a href="#done">Done</a> <a href="#questions">To answer (5)</a> <a href="#next">Next</a> <a href="#details">Details</a></nav>
+</header>
+<main>
+
+<section id="release">
+<h2>Release ready</h2>
+<article><h3>Client v0.2.33</h3>
+<p>The code of <code>2d65c2a3</code>: the 26 fixes below, films made in LOL Vibe, graphs that a chat or a page can use, PhotoCraft in a chat, and ComfyQ's own server behind Open WebUI. <strong>Test first: HUMAN_TESTS T17, 8 minutes,</strong> with this installer (it keeps your data, and the real release installs over it):<br>
+<code>C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-Setup-0.2.32+n50c-windows-x64.exe</code></p></article>
+<article><h3>Farm app farm-v0.0.72</h3>
+<p>A chat is no longer told that the model server is silent when it is not, and <em>Plan capacity</em> gives the measured number: 32 people may start together on an RTX PRO 6000, not 16. It also holds the five small changes kept back since the nights of 27 to 29 December: a corrected hint in <code>lol init</code>, and tests for eighteen behaviours that no test guarded. <strong>Test after installing it: HUMAN_TESTS T14 part F, 3 minutes</strong> (still open; this computer's farm runs 0.0.70). Its packed files passed the release check beside the client.</p></article>
+</section>
+
+<section id="done">
+<h2>Done</h2>
+
+<article id="done-review">
+<h3>The faults that mattered most</h3>
+<p>All five are in the client people have today, and fixed for the next one.</p>
+<ul>
+<li><strong>Moving the data folder could delete files outside it.</strong> If a project held a link to another folder, the move emptied that folder.</li>
+<li><strong>The assistant invented numbers.</strong> The <em>Ask a dataset</em> template was wrong half of the time, and twice made the answer up.</li>
+<li><strong>Open data showed "0 distinct values".</strong> data.gouv.fr had changed how it counts, so lesson 12 drew a notice instead of a chart, with every step ticked.</li>
+<li><strong>A chart reached the model as a tiny picture,</strong> so it described hours that were not there.</li>
+<li><strong>A graph holding one photo sent the whole photo as text,</strong> which filled the model's memory.</li>
+</ul>
+<div class="pair">
+<figure><img src="assets/2026-12-30-n50/lesson12-before.webp" alt="Lesson 12 before: every box says Done, and the picture box shows a notice instead of a chart" width="1004" height="528"><figcaption>Lesson 12 before: all green, and no chart.</figcaption></figure>
+<figure><img src="assets/2026-12-30-n50/lesson12-after.webp" alt="Lesson 12 after: the same graph draws a bar chart of the festivals" width="1004" height="528"><figcaption>After: the chart.</figcaption></figure>
+</div>
+<p class="proof">Checked by: 26 findings, each proved by a run and each code fix with a test that failed before it. Whole client harness 458 passed, 0 failed; unit tests 2,195 passed, 0 failed. The list: <a href="../reviews/SESSION_REVIEW_2026-12-30.md">SESSION_REVIEW_2026-12-30</a>.</p>
+</article>
+
+<article id="done-page-and-graph">
+<h3>One sentence in LOL Vibe now makes a small app that works</h3>
+<p>You ask for a graph and a page. The agent builds the graph, runs it to check it, and writes the page. You press <em>Publish</em>, and the page answers. Before tonight the agent could not run a graph that asks the model (it told people the farm had none), and its page could not find the graph's name, or described a test picture instead of yours without saying so.</p>
+<figure><img src="assets/2026-12-30-n50/a-page-and-its-graph.webp" alt="LOL Vibe: on the left the request in French, on the right the page the agent wrote, with a place typed in it and the first of three sound moods" width="1264" height="821"><figcaption>The page, answering for "un marché couvert". The answers come from the graph, on the farm's model.</figcaption></figure>
+<figure><img src="assets/2026-12-30-n50/publish-the-graph.webp" alt="The Computer: the graph the agent built, and the Publish panel with Published ticked and the names lieu and ambiances already filled in" width="1264" height="821"><figcaption>The only step left to a person: tick <em>Published</em>. The names are already right.</figcaption></figure>
+<p class="proof">Checked by: real clicks, with Qwen4, on blank profiles. The sentence of T17, three times: 53 to 60 s for the graph, its test and the page, then about 8 s for the answer. The same with a photo to describe: 43 and 57 s, and the right caption. Scenarios <code>k46</code> and <code>k49</code>.</p>
+</article>
+
+<article id="done-drawing">
+<h3>A chart stays on the screen</h3>
+<p>A Preview box forgot its drawing as soon as you opened another graph or restarted the client. It now draws it again, without asking the model.</p>
+<div class="pair">
+<figure><img src="assets/2026-12-30-n50/drawing-lost.webp" alt="Before: the box says Done and Nothing to show yet" width="960" height="560"><figcaption>Before: <em>Done</em>, and nothing to show.</figcaption></figure>
+<figure><img src="assets/2026-12-30-n50/drawing-kept.webp" alt="After: the same box shows its bar chart" width="960" height="560"><figcaption>After a restart, now.</figcaption></figure>
+</div>
+<p class="proof">Checked by: the same graph in the real client before and after; scenario <code>k48</code>.</p>
+</article>
+
+<article id="done-film">
+<h3>A 20-second film from one sentence</h3>
+<p>You said the first films were basic. This one has a subject and a style: <em>"Fais un film de 20 secondes, en papier découpé, qui raconte la première journée d'une étudiante dans notre école de design."</em></p>
+<figure><video src="assets/2026-12-30-n50/premier-jour.mp4" controls muted preload="metadata"></video><figcaption>Written by LOL Vibe in 58 s, turned into an .mp4 in 6 s (reduced here to 1280 × 720).</figcaption></figure>
+<p><strong>What works:</strong> one heroine from start to end, one palette, titles you can read. <strong>What does not:</strong> she walks past the school's door, her three classmates wear her clothes, in the workshop she sits with her back to the desk, and her raised hands touch the title. The film's own check says none of this. Question 3 is about it.</p>
+<p class="proof">Checked by: watched frame by frame, from the packed client.</p>
+</article>
+
+<article id="done-apps">
+<h3>All thirteen creative apps work from a chat (held for your yes)</h3>
+<p>You asked for all the apps, not only PhotoCraft. Each one got a real job, and I opened every file it made. Twelve came out right. CADCraft got two floor plans of four right, so its row says to check a plan line by line.</p>
+<div class="pair">
+<figure><img src="assets/2026-12-30-n50/app-logo-in-a-chat.webp" alt="An Open WebUI chat: a logo made by VectorCraft, shown in the answer with two links" width="920" height="768"><figcaption>A logo asked in an Open WebUI chat, made by VectorCraft.</figcaption></figure>
+<figure><img src="assets/2026-12-30-n50/app-designcraft.webp" alt="A poster made by DesignCraft" width="420" height="595"><figcaption>A poster by DesignCraft.</figcaption></figure>
+</div>
+<div class="pair">
+<figure><img src="assets/2026-12-30-n50/app-deckcraft.webp" alt="A slide made by DeckCraft" width="720" height="405"><figcaption>A slide by DeckCraft.</figcaption></figure>
+<figure><img src="assets/2026-12-30-n50/app-wordcraft.webp" alt="A page of text laid out by WordCraft" width="720" height="460"><figcaption>A document by WordCraft.</figcaption></figure>
+</div>
+<p class="proof">Checked by: one job an app on spark-59f9's Qwen4, 48 to 253 s each (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Thirteen creative apps</em>); unit tests 2,194 passed on that branch.</p>
+</article>
+
+<article id="done-preferences">
+<h3>Preferences in a new order (held for your yes)</h3>
+<p>What you change often comes first. Only one section changes its name: <em>Assistant tools</em> becomes <em>Creative apps</em>, with the thirteen in one list.</p>
+<div class="pair">
+<figure><img src="assets/2026-12-30-n50/preferences-now.webp" alt="Preferences today, one long column" width="560" height="708"><figcaption>Today.</figcaption></figure>
+<figure><img src="assets/2026-12-30-n50/apps-in-preferences.webp" alt="Preferences as proposed: the Creative apps section with thirteen rows" width="900" height="682"><figcaption>Proposed, on the <em>Creative apps</em> section.</figcaption></figure>
+</div>
+<p class="proof">Checked by: seen in the real client; the code is on this computer's branch <code>held-n50</code>, not pushed.</p>
+</article>
+</section>
+
+<section id="questions">
+<h2>To answer</h2>
+
+<article id="q1">
+<h3>1. Do I release client v0.2.33 and Farm app farm-v0.0.72, with the five sentences privacy.md needs first?</h3>
+<p>One of the fixes stops a move of the data folder from deleting files, so it should not wait long. The client also ships things that send or keep something new, and privacy.md must say so before they go out. The exact words, in bold what is added:</p>
+<ol>
+<li>Every address stays on the host the chat goes to, <strong>except the ComfyQ machines, whose addresses the farm gives</strong>.</li>
+<li>A file reaches an app only when the person picks it in the file window; <strong>it is copied under <code>DATA_DIR/apps</code>, beside what the app makes, and stays there until the person deletes it</strong>.</li>
+<li><strong>The names of the picked files, and which creative apps are switched on, go to the farm's model too.</strong></li>
+<li>New chats have the tool <em>Apps on this computer</em> <strong>on a computer that has a creative app</strong>.</li>
+<li>The name and the description of a graph a person published, <strong>and the names of what goes in and what comes out</strong>, go to the farm's model with each message of a chat where the Computer's tool is on, <strong>and to LOL Vibe's agent when <em>Use the Computer</em> is on</strong>.</li>
+</ol>
+<dl><dt>Recommended</dt><dd>Yes to the sentences now, and to the release once T17 passes for you (8 minutes).</dd><dt>If no answer</dt><dd>No release, and privacy.md stays as it is.</dd></dl>
+</article>
+
+<article id="q2">
+<h3>2. After that release, do the thirteen apps and the new Preferences go in?</h3>
+<p>Two of the apps, FilmCraft and GridCraft, have no folder limit of their own. Our own check is their only guard: it refuses paths outside the chat's folder, and a list of commands. privacy.md would say "with a creative app's switch on" where it says "PhotoCraft" today: the sentence you approved on 29 December.</p>
+<dl><dt>Recommended</dt><dd>Yes to all thirteen, the new order and the sentence.</dd><dt>If no answer</dt><dd>They stay out of <code>main</code>. The next session keeps the branch up to date and tests it there.</dd></dl>
+</article>
+
+<article id="q3">
+<h3>3. Would you show tonight's film to somebody?</h3>
+<p>The next step is a <em>Motion</em> window with a list of shots. It is only worth building if the films are good enough.</p>
+<dl><dt>Recommended</dt><dd>Not yet. First I correct how people sit, walk and differ from one another; then the window.</dd><dt>If no answer</dt><dd>The later steps wait.</dd></dl>
+</article>
+
+<article id="q4">
+<h3>4. Three more sentences of privacy.md, about what people already have. May I add them?</h3>
+<ol>
+<li>A Home box also reads the home's forecasts, its calendar's events and the past values of its devices.</li>
+<li>blender-mcp comes inside the app; PyPI gives only mcpo, and what the two need to run.</li>
+<li>Open WebUI's own <em>Share</em> button can open openwebui.com, where a person may publish a chat by their own choice.</li>
+</ol>
+<dl><dt>Recommended</dt><dd>Yes. They make the page true, and change nothing in the app.</dd><dt>If no answer</dt><dd>The file stays as it is.</dd></dl>
+</article>
+
+<article id="q5">
+<h3>5. The full documentation: inside the client and on the web, English first?</h3>
+<p>Today the guides hold 32,000 words and no picture, and nothing in the client leads to them. The <a href="../plans/DOCUMENTATION_PLAN.md">plan</a> proposes a <em>Help</em> button, one page a feature with a picture and a sentence to try, and the same pages on a public site.</p>
+<dl><dt>Recommended</dt><dd>Yes: both places, English first and French after, starting once v0.2.33 is out.</dd><dt>If no answer</dt><dd>The plan waits.</dd></dl>
+</article>
+</section>
+
+<section id="next">
+<h2>Next</h2>
+<article id="objective">
+<h3>Your release if you say go, then the thirteen creative apps and the new Preferences</h3>
+<dl><dt>Done when</dt><dd>With your go on question 1: the five sentences are in privacy.md, both releases are out and checked. With your yes on question 2: <code>held-n50</code> is on <code>main</code>, the whole harness, the unit tests and the release check pass, and three apps do a job from an Open WebUI chat. With no answer: the same checks pass on the branch, brought up to date, and <code>main</code> does not change.</dd><dt>Side task</dt><dd>Qwen4's French: the same 48 texts from Qwen4 on another engine, to tell the model from the way we run it.</dd></dl>
+</article>
+<h3>Then, in order</h3>
+<ol id="queue">
+<li>Your answers above, and what you find with T17.</li>
+<li>The documentation's first step, if you say yes to question 5.</li>
+<li>The film's people: seats, doors, clothes that differ, and a check that sees a hand over a title (after question 3).</li>
+<li>Electron 45.8.3, a security release, with its release check, right after the release.</li>
+</ol>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<h3>Not done, and why</h3>
+<ul id="not-done">
+<li>Still waiting from 01:50, each on its default: a picture of its own film sent to the agent (no); an evening with the farm closed for the missing capacity measures (no); LibreYOLO26's small models (not downloaded).</li>
+<li>Two small choices of the review, filed in the plans: a lesson's tick that looks at the result, not only at the run; a web page's own scripts in the picture a Preview box hands on.</li>
+<li>Unsloth remade its Qwen4 files on 28 December. The download is 37 GB: ask me if you want them measured.</li>
+<li>Not run: a real camera, a board, a voice, a Mac, two chats at once on one creative app, a full class.</li>
+</ul>
+<h3>Found</h3>
+<ul id="found">
+<li><strong>One of my own fixes of the night did nothing.</strong> A long graph was supposed to answer the chat before 300 s. The test passed because its stand-in ended at once, unlike the real app. Found two hours later by walking the real client; fixed, with a test on the real one.</li>
+<li>A box says <em>Done</em> when its code has ended, not when its answer is right. The next review reads the values.</li>
+<li>FilmCraft answers <em>ok</em> to a time it ignores: two films "with a slow zoom" had none. The app's note to the model now gives the right unit.</li>
+<li><strong>Qwen4's French has slips, and more than I thought.</strong> On 48 short texts from this computer's farm, 36 held at least one word that does not exist or is English (<em>"les verres old muffins de la toiture"</em>). Mistral 5 Nano, on the same engine: 5 of 48. Our settings explain only a part. The next session finds out whether it is the model or the way we run it (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Qwen4's French</em>).</li>
+<li>The farm people use on this computer runs farm-v0.0.70, not 0.0.71: the update is offered in its window (T14).</li>
+<li>The class rehearsal, two clients on two farms: no farm move, ready in 45.7 and 30.5 s, first chats in 35.3 and 31.2 s, 0 on the seal.</li>
+</ul>
+<h3>The run</h3>
+<p id="run">Model: Opus 5.6. Branch: main, <code>091bfd3e</code> to <code>2d65c2a3</code>, backed up to <code>night</code>. Held on this computer only: <code>held-n50</code>. Release check on the packed client of <code>2d65c2a3</code>: passed at 05:52 (Open WebUI ready in 15.1 s, again 5.7 s after a restart, 1 s of a reply lost at a kill, a broken database repaired). The live farm answers as it did at 02:00, with 0 people on it; its engine holds 54 GB of GPU memory where it held 50, since my 240 short French texts to it.</p>
+</section>
+
+</main>
+<footer>The long account: docs/DEVLOG.md. The decisions taken so far: DECISIONS.md.</footer>
+</body>
+</html>
