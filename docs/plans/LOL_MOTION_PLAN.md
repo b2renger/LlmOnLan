@@ -214,6 +214,11 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. **The shot list as a file**, the project's folders as above, and *Redo* on one shot, still inside LOL Vibe. Size **M**. *Done when:* changing one sentence remakes one shot, and the others are the same files as before.
 3. **The tabs' names and order**, in one piece with the help, the lessons and the tests. Size **S**. After v0.2.33.
 4. **Open in EffectCraft, draw over in AniCraft.** Size **M**. *Done when:* on a computer with both apps, a person opens a shot from the list, changes it, saves, and sees it changed in the film; then *Redo* keeps their work.
+   - **As built** (2026-12-30, on the branch `motion-looks-at-its-film`, not released; [client](../context/client.md), *A shot changed by hand*): the two buttons in each made shot, a switch for each work, and `src/main/handWork.ts`, which draws a work again
+     when it is newer than what it gives.
+   - **Tried with the two real command lines**, no window opened (EffectCraft 0.27.0, AniCraft 0.3.0, Windows): the project made in 0.4 s; a save in EffectCraft is in the film's folder 1.4 s later; a drawing 0.24 s later; the shot replaced: drawn again under the
+     same project, whose file did not move; AniCraft's guide replaced, the person's layer and its export the same to the byte. In the client's test (`k51-c`) the two command lines are stand-ins that give files the real ones made.
+   - *Not checked:* the two programs' own windows (a person must: HUMAN_TESTS), a Mac (EffectCraft's command line is a separate download there), Linux. *Not built:* the agent changing a work by words, Blender and LOL Vibe in *Open in* (steps 7 and 7a).
 5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
    make a film without touching a file.
 6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.

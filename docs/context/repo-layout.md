@@ -16,7 +16,8 @@ LlmOnLan/
                          #   webSearch + appsDoor (the MCP listener on 127.0.0.1:41995; the creative apps), io + outputs + serial (the Computer's doors),
                          #   pageWindow + capture (LOL Vibe's page window and the annotated page's picture),
                          #   comfyqTools + comfyqOwn (Open WebUI's ComfyQ tool), comfyqImages (its image making, on ComfyQ),
-                         #   pageCheck (a LOL Vibe page run once for its errors), pageGraphs (a page runs a graph)
+                         #   pageCheck (a LOL Vibe page run once for its errors), pageGraphs (a page runs a graph),
+                         #   handWork (a film's shot changed by hand in EffectCraft or AniCraft)
     src/preload/
     renderer/            #   index.html + app.js (topbar, webview host, prefs); tokens.css (ComfyQ palette)
       docs/              #   the Docs tab and its own window: tutorials.mjs (the texts), docs.mjs, window.html, img/ (its pictures);

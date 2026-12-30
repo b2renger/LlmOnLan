@@ -73,7 +73,7 @@ export default (k) => ({
 
 - **A new film:** `film.json` (already there? keep its `width`, `height`, `style`, `palette`), then `look.mjs`, then every shot.
 - **One shot to redo:** write that shot's file only. The list, `look.mjs` and the other shots are put back if you change them.
-- A shot with a `"file"` is a film or a picture made elsewhere: leave it. An older film with its shots in `index.html`: change it there.
+- A shot with a `"file"` is a film or a picture made elsewhere: leave it. So is a person's own work on a shot: `"effect"` and `"over"` in the list, `effect.*`, `drawing.anicraft`, `over.webp` and `shot.mp4` in its folder. An older film with its shots in `index.html`: change it there.
 
 `draw(g, t, s)` draws **the whole picture of the moment `t`** (seconds of the shot), from `t` alone; `s` is
 `{ seconds, width, height }`. Any moment may be asked, in any order: no `Math.random()` (use `rand(i)`), no `Date.now()`, no

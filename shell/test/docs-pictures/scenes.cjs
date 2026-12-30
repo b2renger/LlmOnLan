@@ -96,6 +96,8 @@ const scenes = {
         await madeFilm(c); await shot(c, 1);
         await c.shoot([[1, await c.at('.film-style-now')], [1, await c.at('.film-colour-now')], [2, await c.at('.film-edit .film-two')], [2, await c.at('.film-up')], [2, await c.at('.film-down')], [2, await c.at('.film-drop')], [3, await c.at('.film-add')], [4, await c.at('.film-back')]], { all: true });
     },
+    /** The two programs must be on this computer; neither is opened. */
+    async 'film-hand'(c) { await madeFilm(c); await shot(c, 1); await c.shoot([[1, await c.at('.film-open-effectcraft')], [1, await c.at('.film-open-anicraft')], [6, await c.at('.film-redo')]], { all: true }); },
     async 'film-files'(c) { await madeFilm(c); await c.w.click('#chat-input'); await c.w.type(c.words[0]); await c.sleep(300); await c.shoot([[1, await c.at('.film-folder')], [2, await c.at('#chat-input')]], { all: true }); await clear(c); },
     async 'film-save'(c) {
         await madeFilm(c); const f = await c.inFrame('.film-frame iframe'); const make = await f.at('button', 'Make the film'); await f.p.click('button', 'Make the film'); let save = null; for (let i = 0; i < 40 && !save; i += 1) save = await f.at('button, a', 'Save').catch(() => null); await c.sleep(400);
