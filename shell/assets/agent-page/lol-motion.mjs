@@ -373,11 +373,13 @@ export async function film(o) {
   }
   /** One shot's pictures, `rate` a second, without the drawing made over it: what that drawing is made on. @param {number} i @param {number} rate @returns {Promise<Blob[]>} */
   async function pictures(i, rate) {
-    await api.checked; const s = shots[i]; const k = Math.min(1, 960 / Math.max(W, H)); const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = /** @type {G} */ (c.getContext('2d'));
+    await api.checked; const s = shots[i]; const k = Math.min(1, 640 / Math.max(W, H)); const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = /** @type {G} */ (c.getContext('2d', { willReadFrequently: true }));
     /** @type {Blob[]} */ const out = [];
     for (let j = 0; j < Math.max(1, Math.round(s.seconds * rate)); j += 1) {
       await alone(async () => { one = s; hands = 1; bare = true; try { await seek(j / rate); } finally { one = null; hands = 2; bare = false; } g.imageSmoothingQuality = 'high'; g.drawImage(work.c, 0, 0, c.width, c.height); });
-      out.push(/** @type {Blob} */ (await new Promise((ok) => { c.toBlob(ok, 'image/png'); }))); await breathe();
+      // Sixteen tones a colour: a paper's grain made a second of shot weigh 10 MB, at 640 px so it is 2, and it is only there to be drawn over. Not toBlob: it waits for an idle page, a second a picture.
+      const d = g.getImageData(0, 0, c.width, c.height); for (let p = 0; p < d.data.length; p += 1) if (p % 4 !== 3) d.data[p] = (d.data[p] >> 4) * 17; g.putImageData(d, 0, 0);
+      out.push(new Blob([Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]), (x) => x.charCodeAt(0))], { type: 'image/png' })); await breathe();
     }
     return out;
   }

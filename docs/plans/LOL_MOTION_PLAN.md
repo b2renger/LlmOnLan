@@ -238,9 +238,21 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 - **A class of 30** making films at once has not been measured. The pictures are made on each person's computer; the
   model and ComfyQ are shared, and ComfyQ makes one job at a time per machine.
 - **Blender:** students run it themselves or borrow a school machine (your answer, 19:46).
-- **Privacy:** nothing of the film goes to the farm's model by itself. The page check sends words, and only when the person presses *Try to fix the
-  errors*; the contact sheet goes when they press *Annotate* and *Send to the agent*, which privacy.md already covers. (The first version of this plan
-  said the check already sent pictures: it does not.) Each new maker follows its own rules.
+- **Privacy:** in LOL Motion, small pictures of the film go to the farm's model by themselves after the agent has drawn shots (*The look*, below; the sentence is in
+  [privacy.md](../context/privacy.md)). In LOL Vibe nothing of a film does. The page check sends words, and only when the person presses *Try to fix the errors*; the contact sheet
+  goes when they press *Annotate* and *Send to the agent*, which privacy.md already covers. Each new maker follows its own rules.
+
+## The look, as built
+
+*(2026-12-30, on the branch `motion-looks-at-its-film`, not released; question 5's yes. How it works: [client](../context/client.md), *The look*.)*
+
+- **When the agent has drawn shots**, the farm's model gets small numbered pictures of those shots, two for each, on one sheet of twelve at most. What it finds goes to the agent as a message one can read in the chat, for those shots alone. Twice at most.
+  A line under the film says that it looks, **Stop looking** ends it, and the film plays meanwhile.
+- **It thinks first, and that takes 45 to 105 s.** On eleven films already made, each remark judged by one pair of eyes that knew which way it came from: without thinking about 8.5 of 33 were true (2 to 7 s), and it found faults in good films; with
+  thinking about 10 of 13.
+- **What it misses, thinking too:** faces under a big word, two people one inside the other, a tiny person where a drop of water was asked. A film it finds nothing in can still have faults.
+- **It never judges movement**, nor what a person did by hand. A model that sees no pictures is not asked, and nothing is said.
+- **Words hard to read:** the film's style now puts a ground behind a text that stands on a colour too near its own (`ground()`, in every style), and the shot is looked at again. *Known gap:* in the two-ink print, a title in one ink on a ground of the same ink is not seen by the check.
 
 ## Questions
 
@@ -248,7 +260,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 2. ~~A real brief for the third film.~~ The default was taken: a 30 s presentation of LlmOnLan for the school's teachers.
 3. ~~Would you show one of the three to a class?~~ Not these: *"pretty basic"* (2026-12-30). Step 1b.
 4. **Would you show one of the films of step 1b?** If not, what is missing: the drawing, the movement, the sound, the writing?
-5. ~~May the agent look at its own film, by itself?~~ **Yes, in LOL Motion only** (2026-12-30 19:21), with the sentence below. Today it gets the check's words and no picture, unless a person sends one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
+5. ~~May the agent look at its own film, by itself?~~ **Yes, in LOL Motion only** (2026-12-30 19:21), with the sentence below. Built 2026-12-30 (*The look, as built*). Before, it got the check's words and no picture, unless a person sent one. Measured on Blender's shots: 6 right of 10 without the look, 7 or 8 with it. It is a new automatic
    sending, so a sentence for privacy.md: *"While a film is made in LOL Motion, small pictures of the film go to the farm's model, which looks for faults in them. The farm keeps nothing of them."* *Recommended: yes, for LOL Motion only. Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
 7. ~~May Blender work in the background for a film's shot?~~ **Yes** (2026-12-30 16:19), only while Preferences ▸ Blender is on, with the program kept in the project.
