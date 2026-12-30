@@ -486,7 +486,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      our small library and a look at the draft, 4 without.
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
      followed in space, as an experiment. A sentence for privacy.md. Step 0 is measured here (2026-12-30: LibreYOLO26 for objects,
-     MediaPipe 0.10.35 for bodies); ten minutes on a school laptop are left.
+     MediaPipe 0.10.35 for bodies) and on a MacBook M1 (the owner, the same evening): body, face, hands and objects are live there.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4). Neutrino-2 was run on 2026-12-30, its network cut:
      as right as Qwen4 on the three jobs, so nothing changes for the farm.
   6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. **Done 2026-12-30:** ours 14 of 24, Pi 12, Pi running `node` 18. Our agent stays. From Pi's ideas (the owner, 17:40: *"Yes to all"*): the safety review

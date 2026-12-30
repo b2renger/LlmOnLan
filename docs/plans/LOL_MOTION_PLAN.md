@@ -132,7 +132,7 @@ answer, with its measures: [SCULTA](../research/SCULTA_2026-12-30.md). In short:
   **On ten new sentences, after the look at its draft: 7, 7 and 6 right of 10** in three draws, where Blender's path got 4 and 6 on the same
   ten. One pair of eyes counted, and knew which was which. So for simple shots three.js is about as good. A first draft takes 13 to 20 s, the look 45 to 95 s more.
 - **It is faster and safer.** 4 s of film (100 pictures of 1280 × 720) are drawn in 1.0 s on the PRO 6000, 1.2 s on the small graphics inside this computer's processor, 1.9 s with no graphics card at all, against 10 to 20 s for
-  Blender on the PRO 6000. *Not measured on a school laptop yet.* And the model's program runs in a
+  Blender on the PRO 6000. **On a student's laptop** (your test, 18:12 the same day, a MacBook M1): the 100 pictures take 1.6 to 1.7 s, and the shots play at the screen's full 60 a second. And the model's program runs in a
   page that can reach neither the disk nor the network, where Blender's can do all that the person can.
 - **What Blender keeps:** true light and glass, cloth and liquids, a scene the person can open and change by hand. So Blender becomes the *better picture* of a shot, never a condition to make one.
 - **sculta makes the objects these words can't:** a gear, a twisted vase, a part to print. It adds 3.1 MB, starts in 40 ms in the same page, and its engine can reach nothing at all. But it makes still objects only, it is 28 days

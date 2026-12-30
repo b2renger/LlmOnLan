@@ -11,6 +11,8 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (18:27), by day; recorded the same hour.** The laptop test, run by the owner on a *"typical m1 16go macbook"*: the figures are in [RESULTS](../spike/RESULTS.md) ▸ *Seeing in our own window*. So **a MacBook M1 with 16 GB is
+  the student's laptop to build for**. By COMPUTER_SENSES_PLAN step 0's own rule (15 pictures a second), a body, a face, hands and objects (the small model) are live on it; the bigger models are for one picture at a time.
 - **2026-12-30, the chat (17:40), by day; recorded the same hour.** The report on Pi quoted, its five ideas and its question: *"Yes to all"*. So:
   - (1) **The safety review of VIBE_RUN_PLAN step 1 is a go:** how to close the network (and the links) for a program the agent runs, on Windows and on the Mac. It builds nothing in the app. The `run` tool itself (step 2) comes
     back to the owner with what the review finds.

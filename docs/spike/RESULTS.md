@@ -3580,8 +3580,20 @@ First start 0.7 to 3.4 s. Microsoft Edge 159 gives the same figures.
   developer must ask consent). We saw the request because our page refuses the network. **Version 0.10.35 doesn't** (read in its code): pin it,
   and keep the page's own rule that refuses every outside request.
 - **A web page opened over the LAN can't use the graphics card** (browsers keep WebGPU for `https` and local pages). A window of our app can.
-- **A school laptop isn't measured yet**, and that is the figure that decides. The processor's 4.8 a second says a laptop with no usable
-  graphics chip won't reach 15.
+- **On a student's laptop** (the owner, 18:12 the same day: *"typical m1 16go macbook"*: MacBook M1, 8 cores, 16 GB, Chrome 157, the same page). The bar is 15 pictures a second:
+
+| Job | Model | On the M1's graphics | One picture (middle, 95 of 100) | First start | Live? |
+|---|---|---|---|---|---|
+| Body | MediaPipe | **104 a second** | 9.4 ms, 10.9 | 1.3 s | yes |
+| Face | MediaPipe | **67** | 14.9 ms, 16.2 | 3.1 s | yes |
+| Hands (two) | MediaPipe | **54** | 18.6 ms, 20.8 | 3.2 s | yes |
+| Objects | LibreYOLO26 n | **25** | 40.4 ms, 41.8 | 3.3 s | yes |
+| Several bodies | LibreYOLO26 n | 14 | 73.0 ms, 75.8 | 1.7 s | just under |
+| Objects | LibreYOLO26 s | 12 | 83.9 ms, 85.8 | 2.0 s | no |
+| Several bodies | LibreYOLO26 s | 8 | 123 ms, 127 | 2.5 s | no |
+| Objects, processor only | LibreYOLO26 n | 2 | 515 ms, 520 | 1.2 s | no |
+
+  So the boxes take the small models (n); on the same photo of a room n names 6 things and s 13, so s stays useful for one picture at a time, where 84 ms is nothing. One laptop, a Mac: a Windows laptop with Intel's graphics isn't measured.
 
 ## A chat that says what else it can make: LlmOnLan's own features (2026-12-30, 15:01 to 15:20)
 

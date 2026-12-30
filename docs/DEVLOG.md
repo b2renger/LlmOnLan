@@ -9,6 +9,12 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (18:12, the owner's test), by day: **a student's laptop measured**: vision and a film's 3D shots on a MacBook M1
+
+The two pages of `LlmOnLan-vision-test.zip` in Chrome 157 on a MacBook M1 with 16 GB. Vision: a body 104 pictures a second, a face 67, hands 54, objects 25 (LibreYOLO26 n), several bodies 14; the bigger models 12 and 8; the processor alone 2
+(RESULTS ▸ *Seeing in our own window*). A film's 3D shots by three.js: 100 pictures in 1.6 to 1.7 s, played at 60 a second, the screen's limit. Both plans' open point is closed (COMPUTER_SENSES_PLAN step 0, LOL_MOTION_PLAN step 7a);
+a Windows laptop with Intel's graphics isn't measured.
+
 ## 2026-12-30 (17:35-17:58), by day: **the safety review before LOL Vibe's agent runs its own programs**; the model's name in its prompt
 
 - **Asked and answered at 17:39 and 17:40:** 3D shots in our own window first, sculta bundled, Pi's ideas and the safety review: yes to all (DECISIONS).

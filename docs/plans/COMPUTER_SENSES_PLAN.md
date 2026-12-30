@@ -56,8 +56,9 @@ question 2 of the teaching plan.
    **Measured here 2026-12-30** ([RESULTS](../spike/RESULTS.md) ▸ *Seeing in our own window*): on this computer's graphics card a
    body at 340 pictures a second, hands at 200, a face at 280, objects at 50 to 55, several bodies at 35 to 41. **LibreYOLO26 takes
    *Objects***: RF-DETR doesn't run rightly on the graphics card in a browser. **MediaPipe stays at version 0.10.35**: from
-   1.0.0 it sends use figures to Google. On the processor alone, objects fall to 4.8 a second. **Left: the school laptop**, with a folder that is
-   ready (`shell/dist/LlmOnLan-vision-test.zip`, 146 MB, on this computer; its READ-ME has the steps).
+   1.0.0 it sends use figures to Google. On the processor alone, objects fall to 4.8 a second.
+   **Done, on a student's laptop** (the owner's test, 2026-12-30 18:12, a MacBook M1 with 16 GB): a body at 104 pictures a second, a face at 67, hands at 54, objects at 25 with the small model. **These four are live.** Several bodies reach 14, just under
+   the bar: offered, marked *slow on a laptop*. The bigger models (12 and 8) are for one picture at a time. Not measured: a Windows laptop with Intel's graphics; the same folder does it (`shell/dist/LlmOnLan-vision-test.zip`).
 1. **"Where is it?"** A preset of the Instruction box: a picture and a few words in, boxes out, drawn on the picture. It uses
    the farm's Qwen4, which does it already (0.2 to 0.6 s). No new model, no new privacy line. *You see:* the cups found on
    a photo. *Done when:* twenty of your photos are checked by eye.
