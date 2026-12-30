@@ -34,6 +34,8 @@ import { withComfyq } from './comfyqPrompts';
 import { makeComfyq } from './comfyqTools';
 import { makeComfyqOwn } from './comfyqOwn';
 import { makeAppsDoor, APPS_PATH, type AppsDoor } from './appsDoor';
+import { makeFileWindow } from './fileWindow';
+import { fitPicture } from './pictureFit';
 import { makeComfyqImages, imagesWaitMs, IMAGES_PATH } from './comfyqImages';
 import { setComputerMcp, setBlenderTools, setTwinmotionTools, twinmotionUrl, setUnrealTools, unrealUrl } from './configBridge';
 import { installPageWindow, frameAllowed } from './pageWindow';
@@ -1514,9 +1516,17 @@ app.whenReady().then(async () => {
         const kept = { farm: activeSelf, resultsDir: () => path.join(resolveDataDir(), 'comfyq-results'), secret: token, base: `http://127.0.0.1:${MCP_PORT}` };
         // Since COMFYQ_HANDOVER_PLAN (the owner, 2026-12-29) the tool's calls go to ComfyQ's own server on a machine of
         // the network. "comfyqThroughFarm": true in shell-settings.json puts the farm's relay back, for one release.
+        // A file of the person's for a tool of the chat: the system's file window, one for the apps and ComfyQ. `message`: a Mac shows no title.
+        const askFile = makeFileWindow<{ text: string; isError?: boolean }>(async ({ title, opens, many }) => {
+            if (!win || win.isDestroyed()) return [];
+            bringForward(win);
+            const r = await dialog.showOpenDialog(win, { title, message: title, properties: many ? ['openFile', 'multiSelections'] : ['openFile'],
+                ...(opens.length ? { filters: [{ name: 'Files it opens', extensions: opens }, { name: 'All files', extensions: ['*'] }] } : {}) });
+            return r.canceled ? [] : r.filePaths;
+        });
         const comfyq = {
             ...makeComfyq(kept),
-            ...(loadSettings().comfyqThroughFarm ? {} : makeComfyqOwn({ ...kept, kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } })),
+            ...(loadSettings().comfyqThroughFarm ? {} : makeComfyqOwn({ ...kept, askFile, fit: async (bytes, ext, box) => (win && !win.isDestroyed() ? fitPicture(win.webContents, bytes, ext, box) : null), kept: () => loadSettings().comfyqMachine, keep: (a) => { updateSettings({ comfyqMachine: a }); } })),
         };
         // The creative apps (APPS_DOOR_PLAN). For an app with a tool of its own, "on" is: that tool is offered to Open WebUI.
         const appOn = (id: string): boolean => {
@@ -1529,13 +1539,7 @@ app.whenReady().then(async () => {
         };
         appsDoor = makeAppsDoor({
             root: () => path.join(resolveDataDir(), 'apps'), on: appOn, suggest: () => loadSettings().suggestApps,
-            pick: async (title, opens) => {
-                if (!win || win.isDestroyed()) return [];
-                bringForward(win);
-                const r = await dialog.showOpenDialog(win, { title, properties: ['openFile', 'multiSelections'],
-                    ...(opens.length ? { filters: [{ name: 'Files it opens', extensions: opens }, { name: 'All files', extensions: ['*'] }] } : {}) });
-                return r.canceled ? [] : r.filePaths;
-            },
+            askFile,
             secret: token, base: `http://127.0.0.1:${MCP_PORT}`,
         });
         const srv = await startMcpServer({

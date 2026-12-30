@@ -41,6 +41,7 @@ process.stdin.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')
 export default async (/** @type {any} */ test) => {
   const M = require(path.join(BUILD, 'mcp.js'));
   const D = require(path.join(BUILD, 'appsDoor.js'));
+  const { makeFileWindow } = require(path.join(BUILD, 'fileWindow.js'));
 
   async function door(/** @type {any} */ over = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-apps-')); const script = path.join(dir, 'app.cjs'); fs.writeFileSync(script, APP);
@@ -54,8 +55,8 @@ export default async (/** @type {any} */ test) => {
       { id: 'other-off', name: 'Other Off', what: 'be off and not looked for', at: [], tool: 'Other Off' },
     ];
     const apps = D.makeAppsDoor({ root: () => path.join(dir, 'apps'), on: (/** @type {string} */ id) => st.on.has(id), suggest: () => st.suggest, secret: 'install-token', base: 'http://127.0.0.1:PORT',
-      find: (/** @type {any} */ r) => (st.installed.has(r.id) ? process.execPath : null), rows, pickMs: st.pickMs,
-      pick: (/** @type {string} */ title, /** @type {string[]} */ opens) => { st.titles.push(title); st.opens.push(opens); const p = st.picks.shift(); return typeof p === 'function' ? p() : Promise.resolve(p || []); } });
+      find: (/** @type {any} */ r) => (st.installed.has(r.id) ? process.execPath : null), rows,
+      askFile: makeFileWindow((/** @type {any} */ { title, opens }) => { st.titles.push(title); st.opens.push(opens); const p = st.picks.shift(); return typeof p === 'function' ? p() : Promise.resolve(p || []); }, st.pickMs) });
     const srv = await M.startMcpServer({ token: 'tk', version: '0', tools: () => M.TOOLS, call: async () => ({ text: 'page' }), apps }, 0);
     const port = srv.address().port;
     const ask = async (/** @type {string} */ method, /** @type {any} */ params = {}, chat = 'chat-1', token = 'tk', signal = /** @type {AbortSignal|undefined} */ (undefined)) => (await fetch(`http://127.0.0.1:${port}/apps`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'X-LOL-Chat': chat }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal })).json();

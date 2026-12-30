@@ -41,12 +41,12 @@ export interface McpDeps {
      * the videos it keeps, served under a signed link with no bearer (a link opened in a browser carries none). */
     comfyq?: {
         tools: () => McpTool[];
-        call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }>;
+        call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<{ text: string; isError?: boolean; content?: object[] }>;
         instructions: string;
         fileFor: (rel: string, sig: string) => { file: string; mime: string } | null;
         /** What /comfyq answers with now, asked at each message: ComfyQ's own server on a machine of the network
          * (comfyqOwn.ts, COMFYQ_HANDOVER_PLAN). None: the tools above, through the farm. */
-        open?: () => Promise<{ tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>) => Promise<{ text: string; isError?: boolean; content?: object[] }> }>;
+        open?: () => Promise<{ tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<{ text: string; isError?: boolean; content?: object[] }> }>;
     };
     /** Apps on this computer (appsDoor.ts, APPS_DOOR_PLAN): a third MCP server at /apps, a folder a chat, and its files
      * under signed links as ComfyQ's. */
@@ -212,7 +212,7 @@ export function startMcpServer(deps: McpDeps, port = MCP_PORT): Promise<http.Ser
             const answers = (await Promise.all(batch.map((m) => (door
                 ? handleRpc(m, { version: deps.version, tools: () => door.tools, call: door.call }, { name: 'llmonlan-apps', title: 'Apps on this computer', instructions: door.instructions }, gone.signal)
                 : comfyq
-                ? handleRpc(m, { version: deps.version, tools: cq!.tools, call: cq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: cq!.instructions })
+                ? handleRpc(m, { version: deps.version, tools: cq!.tools, call: cq!.call }, { name: 'llmonlan-comfyq', title: 'ComfyQ', instructions: cq!.instructions }, gone.signal)
                 : handleRpc(m, deps, COMPUTER_INFO, gone.signal))))).filter((a) => a !== null);
             if (!answers.length) return send(202, null);
             send(200, Array.isArray(msg) ? answers : answers[0]);

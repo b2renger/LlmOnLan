@@ -5,7 +5,7 @@ const fs = require('fs'); const os = require('os'); const path = require('path')
 const { makeAppsDoor, APPS } = require('../build/main/appsDoor.js');
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : APPS.filter((r) => r.args).map((r) => r.id);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-real-apps-'));
-const door = makeAppsDoor({ root: () => root, on: () => true, suggest: () => true, pick: async () => [], secret: 'x', base: 'http://127.0.0.1:1' });
+const door = makeAppsDoor({ root: () => root, on: () => true, suggest: () => true, askFile: async () => 'open', secret: 'x', base: 'http://127.0.0.1:1' });
 (async () => {
     let bad = 0;
     for (const id of ids) {

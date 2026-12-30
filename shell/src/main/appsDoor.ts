@@ -19,6 +19,7 @@ import * as os from 'os';
 import * as path from 'path';
 import type { McpTool } from './mcp';
 import { mimeOf } from './comfyqTools';
+import type { AskFile } from './fileWindow';
 import { removeTree } from './removeTree';
 
 export const APPS_PATH = '/apps';
@@ -30,7 +31,6 @@ const MAX_LIVE = 6;                  // apps' processes at once; the one unused 
 const IDLE_MS = 30 * 60_000;
 const START_MS = 30_000;
 const CALL_MS = 280_000;             // Open WebUI drops a tool call at 300 s (its AIOHTTP_CLIENT_TIMEOUT)
-export const PICK_MS = 240_000;      // the same limit, for a person in the file window
 const HOW_ON = 'in LlmOnLan: Preferences, Creative apps';
 
 export interface AppRow {
@@ -130,14 +130,13 @@ export interface AppsDeps {
     on: (id: string) => boolean;
     /** Preferences: let the chat suggest this computer's apps. */
     suggest: () => boolean;
-    /** The system's file window: the paths picked, [] for Cancel. */
-    pick: (title: string, opens: string[]) => Promise<string[]>;
+    /** The system's file window (fileWindow.ts), the one ComfyQ's tool opens too. */
+    askFile: AskFile<Out>;
     secret: string;
     base: string;
     rows?: AppRow[];
     find?: (row: AppRow) => string | null;
     now?: () => number;
-    pickMs?: number;
 }
 type Out = { text: string; isError?: boolean; content?: object[] };
 export interface AppsFace { tools: McpTool[]; instructions: string; call: (name: string, args: Record<string, unknown>, gone?: AbortSignal) => Promise<Out> }
@@ -299,8 +298,6 @@ export function makeAppsDoor(deps: AppsDeps) {
     }
 
     // --- a file of the person's ---------------------------------------------------------------------------------------
-    let asking: { folder: string; waiting: number; done: Promise<Out> } | null = null;
-    const picked = new Map<string, Out>();      // a pick made after its call had to answer: the next call has it
     function keep(files: string[], folder: string): Out {
         if (!files.length) return text('The person closed the file window without picking a file. Do not open it again unless they ask.');
         const names: string[] = [];
@@ -312,22 +309,9 @@ export function makeAppsDoor(deps: AppsDeps) {
         return text(`The person picked ${names.length > 1 ? `${names.length} files` : 'a file'}, now in this chat's folder: ${names.map((n) => JSON.stringify(n)).join(', ')}. Open ${names.length > 1 ? 'each' : 'it'} in the app by that name.`);
     }
     async function askFile(row: AppRow, folder: string, gone?: AbortSignal): Promise<Out> {
-        const late = picked.get(folder); if (late) { picked.delete(folder); return late; }
-        if (asking && asking.folder !== folder) return text('The file window is already open for another chat: the person answers that one first.', true);
-        if (!asking) {
-            const mine = { folder, waiting: 0, done: deps.pick(`Pick a file for ${row.name}`, row.opens || []).catch(() => [] as string[]).then((files) => keep(files, folder)) };
-            // A system window cannot be closed from here, and Open WebUI drops a call at 300 s: a pick nobody waits for any
-            // more is kept for the next call.
-            asking = mine; void mine.done.then((out) => { if (!mine.waiting) picked.set(folder, out); if (asking === mine) asking = null; });
-        }
-        const w = asking; let t: NodeJS.Timeout | undefined;
-        w.waiting++;
-        const out = await Promise.race([w.done, new Promise<null>((r) => {
-            t = setTimeout(() => r(null), deps.pickMs ?? PICK_MS);
-            if (gone?.aborted) r(null); else gone?.addEventListener('abort', () => r(null), { once: true });   // Stop in the chat: the file picked now is the next call's
-        })]);
-        w.waiting--; clearTimeout(t);
-        return out || text('The file window is still open and nothing is picked yet. Tell the person it waits for them, and to write to you once they have picked; then call ask_for_file again.');
+        const out = await deps.askFile(folder, { title: `Pick a file for ${row.name}`, opens: row.opens || [], many: true }, (files) => keep(files, folder), gone);
+        if (out === 'elsewhere') return text('The file window is already open for another chat: the person answers that one first.', true);
+        return out === 'open' ? text('The file window is still open and nothing is picked yet. Tell the person it waits for them, and to write to you once they have picked; then call ask_for_file again.') : out;
     }
 
     // --- the five tools -----------------------------------------------------------------------------------------------
