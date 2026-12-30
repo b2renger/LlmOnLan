@@ -315,7 +315,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
   { n: 49, id: 'suggest', group: 'owui', tab: 'owui', title: 'The chat says where to make it',
     what: 'You don’t need to know which tab or which app makes what. Ask for the thing: the chat helps you, then says in one sentence where it can be made.',
     steps: [['In a new chat, ask for something to be made.', { fr: 'Il me faut un teaser de 20 secondes pour la journée portes ouvertes de l’école.', en: 'I need a 20 second teaser for our school’s open day.' }],
-      'Read the end of the answer: it names a tab (LOL Motion, LOL Vibe, LOL Computer) or a creative app of this computer.',
+      'Read the answer: it names a tab (LOL Motion, LOL Vibe, LOL Computer) or a creative app of this computer.',
       'Open that tab, and write your request there. An app is switched on first: the gear ▸ **Creative apps**.',
       'Ask a question, or for a text: it answers, and offers nothing.'],
     fail: [['It never offers anything', 'Press **+** ▸ __Tools__: __Apps on this computer__ must be on in this chat.'], ['You don’t want it to', 'The gear ▸ **Creative apps** ▸ switch off **Let the chat suggest what this computer can do**.']],
