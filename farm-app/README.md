@@ -82,7 +82,7 @@ itself is run from the panel below.
 
 All of it lives in the window itself. The panel opens on **Presets** (one click sets the farm up for a kind of
 session: Balanced, the default; Documents; LOL Vibe; Computer; **Review…** shows why and every change first), then
-**Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM; Basalt on an NVIDIA Blackwell card).
+**Serving** (what serves, people at once, who is connected), then one section per engine (Ollama, llama.cpp, vLLM; Basalt on an NVIDIA Blackwell card; Strata on a Windows computer with an NVIDIA card, not released yet).
 Each section holds everything about its engine (its models, its part of Model storage); every section but the
 serving one ends with **Serve with …**, and the serving one holds **People and context** (people served at once,
 the context window; on vLLM context per person and GPU memory for conversations). **Access** holds **Name chats

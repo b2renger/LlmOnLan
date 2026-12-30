@@ -1,6 +1,6 @@
 # FIRST_SETUP_PLAN: the first setup looks at the computer and picks its model
 
-**Status: approved by the owner, 2026-12-30 (19:21, for the farm release after v0.0.72; 22:33, *"don't wait"*). Steps 1 and 2 built on 2026-12-30 (branch `first-setup`, 23:13), not released; step 0 waits for the graphics card.** The owner on [autobahn](https://github.com/tebjan/autobahn): *"yes keep this idea of scanning up and
+**Status: approved by the owner, 2026-12-30 (19:21, for the farm release after v0.0.72; 22:33, *"don't wait"*). Steps 0, 1 and 2 are done (2026-12-30), not released; step 3 is not started.** The owner on [autobahn](https://github.com/tebjan/autobahn): *"yes keep this idea of scanning up and
 seeing what's best"* (2026-12-29), then *"write the plan"* (2026-12-30 13:56). autobahn says it *"scans your machine, picks the best models it can run and
 downloads everything"*. We take the idea only: its engine is closed and has no licence.
 
