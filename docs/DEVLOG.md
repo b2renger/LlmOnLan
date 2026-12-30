@@ -9,6 +9,16 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (04:05-04:36), by night (session n° 50): **a Preview box lost its drawing when its graph was opened again** (finding M11, fixed)
+
+- **M11, found in a screenshot taken for something else:** lesson 12, its boxes *Done*, and in the picture box *"Nothing to show yet: write code below, or wire something in"*, with something wired in. The drawing was
+  only in memory (`SHOWN`), emptied as soon as the box left the screen: another graph opened, or the client restarted. In the released v0.2.32 too.
+- **Fixed** (`graph/parts/preview.mjs`): what a box draws from is one function now (`sourceOf`), used by its run and by `recalled`, which draws a *Done* box again from what the graph holds: the words wired in, its own when it is
+  locked, and for a sketch the picture it handed on, so that a graph of sketches does not queue in the sandbox. No model is asked. A wired box that never ran says to press ▶. The scenario `k48-…` failed on the old code at *back from another graph*;
+  it checks four boxes, after another graph and after a restart.
+- **Noted, not changed:** a Code box whose program came by a wire shows its result after a restart, and its program again only once it runs; a box that drew a whole list shows none until it runs.
+- **Tests, on that code:** the whole client harness 457 passed, 0 failed (04:31 to 04:36, in four parts at once on their own ports); the unit tests 2,192 passed, 0 failed, 1 skipped; lint 0. Nothing changed in `farm/` or `farm-app/`.
+
 ## 2026-12-30 (03:22-04:00), by night (session n° 50): **a move of the data folder could delete files outside it** (finding H5, fixed); the class rehearsal and the packed client
 
 - **Found from a small question:** why do six of our tests leave a folder in the temporary folder at each run (about 2,300 since the start of the month)? Because Electron's own `fs.rmSync` stops at a

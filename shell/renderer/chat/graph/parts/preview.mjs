@@ -303,6 +303,22 @@ export function contentOf(values) {
   };
 }
 
+/** What a box draws from (rules 1 and 2): what arrived, or its own code when nothing did, when it is locked, or while the
+ * person is typing in it. The person's own code is drawn exactly as typed (so its lines are the editor's lines); an arrival is
+ * unwrapped from the fence and the prose a model puts around markup.
+ * @param {any} settings @param {any} arrivals @param {boolean} [editing] */
+function sourceOf(settings, arrivals, editing) {
+  const s = settings || {};
+  const arrived = contentOf(arrivals);
+  const own = String(s.source || '');
+  const hasArrival = !!arrived.text.trim();
+  const keep = hasArrival && !!own.trim() && (s.locked === true || editing === true);
+  const useOwn = !!own.trim() && (keep || !hasArrival);
+  const mode = modeFor(readSettings(s).mode, useOwn ? null : arrived.value);
+  const raw = useOwn ? own : arrived.text;
+  return { keep, useOwn, mode, code: useOwn || mode === 'markdown' ? raw : codeFor(mode, raw) };
+}
+
 /** An SVG as a picture, encoded by us and never fetched. @param {string} svg @returns {string} */
 export function svgDataUrl(svg) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(String(svg || ''))}`;
@@ -543,11 +559,36 @@ function wiredIn(ctx, id) {
  * there is no document to ask (a unit test) — "unknown" must never read as "unwired" to the rule
  * that forgets an arrival. @param {any} ctx @param {string} id @returns {boolean|null} */
 function wiring(ctx, id) {
+  const doc = openDoc(ctx);
+  return doc ? doc.wires.some((/** @type {any} */ w) => w && w.to === id) : null;
+}
+
+/** The open document, or null (a unit test). @param {any} ctx @returns {any} */
+function openDoc(ctx) {
   try {
     const session = ctx && ctx.app && ctx.app.host && ctx.app.host.session;
     const doc = session && typeof session.doc === 'function' ? session.doc() : null;
-    if (!doc || !Array.isArray(doc.wires)) return null;
-    return doc.wires.some((/** @type {any} */ w) => w && w.to === id);
+    return doc && Array.isArray(doc.wires) && Array.isArray(doc.parts) ? doc : null;
+  } catch { return null; }
+}
+
+/** What a box that is DONE drew, for its graph opened again: a drawing lives in memory only, but the graph holds what it was
+ * drawn from and the picture it handed on. No run, no guest, no request (session review n° 50: such a box said "Done" and
+ * "Nothing to show yet"). ponytail: a box that drew a LIST of drawings shows none until it runs again.
+ * @param {any} ctx @param {any} part @returns {Shown|null} */
+function recalled(ctx, part) {
+  if (!part || part.state !== 'done') return null;
+  const doc = openDoc(ctx);
+  const arrivals = !doc ? [] : doc.wires.filter((/** @type {any} */ w) => w && w.to === part.id)
+    .map((/** @type {any} */ w) => (doc.parts.find((/** @type {any} */ p) => p.id === w.from) || {}).value).filter(isValue);
+  if (arrivals.some((/** @type {any} */ v) => v.kind !== 'text' && v.kind !== 'json')) return null;
+  const { useOwn, mode, code } = sourceOf(part.settings, arrivals);
+  if (!code.trim()) return null;
+  const from = useOwn ? 'own' : 'input';
+  const picture = isValue(part.value) && part.value.kind === 'image' ? part.value.data : null;
+  try {
+    if (FREE_MODES.indexOf(mode) >= 0) return { ...drawFree(mode, code), source: code, from, at: 0 };
+    return picture && picture.dataUrl ? { mode, dataUrl: picture.dataUrl, w: picture.w, h: picture.h, source: code, from, at: 0 } : null;
   } catch { return null; }
 }
 
@@ -1048,7 +1089,7 @@ export const preview = /** @type {any} */ ({
       if (liveStarting || (isLive && liveH.state() === 'booting')) said2 = t('parts.previewLiveStarting');
       else if (isLive) said2 = t('parts.previewLiveNote');
       else if (pending) said2 = t('parts.previewDrawing');
-      else if (!shot) said2 = hasCode ? t('parts.previewPress') : t('parts.previewEmpty');
+      else if (!shot) said2 = hasCode ? t('parts.previewPress') : wiredIn(ctx, id) ? t('parts.previewWired') : t('parts.previewEmpty');
       else if (shot.mode !== 'markdown' && shot.mode !== 'svg') said2 = t('parts.previewSnapshot');
       note.textContent = said2;
       note.hidden = !said2;
@@ -1444,6 +1485,8 @@ export const preview = /** @type {any} */ ({
     };
     DREW.set(id, onDrew);
 
+    const again = shownOf(id) ? null : recalled(ctx, part);
+    if (again) setShown(id, again);
     paint();
     if (readSettings(part.settings).live) armWatch();
 
@@ -1538,23 +1581,13 @@ export const preview = /** @type {any} */ ({
     const part = input.part || /** @type {any} */ ({});
     const id = key(part.id);
     const settings = part.settings || {};
-    const arrived = contentOf(arrivals);
-    const own = String(settings.source || '');
-    const hasArrival = !!arrived.text.trim();
-    // Rule 1 and rule 2: the box keeps its own code when locked, or while the person is typing.
-    const keep = hasArrival && !!own.trim() && (settings.locked === true || EDITING.has(id));
-    const useOwn = !!own.trim() && (keep || !hasArrival);
+    const { keep, useOwn, mode, code } = sourceOf(settings, arrivals, EDITING.has(id));
     if (keep) REFUSED.set(id, settings.locked === true ? 'locked' : 'unsaved');
     else REFUSED.delete(id);
     ERRORS.delete(id);
 
     const s = readSettings(settings);
-    const mode = modeFor(s.mode, useOwn ? null : arrived.value);
-    const raw = useOwn ? own : arrived.text;
-    if (!raw.trim()) throw partFail(t('parts.previewEmpty'), 'empty');
-    // The person's own code is drawn exactly as typed (so its lines are the editor's lines); an
-    // arrival is unwrapped from the fence and the prose a model puts around markup.
-    const code = useOwn || mode === 'markdown' ? raw : codeFor(mode, raw);
+    if (!code.trim()) throw partFail(t('parts.previewEmpty'), 'empty');
     const at = input.app && typeof input.app.now === 'function' ? input.app.now() : Date.now();
     const origin = useOwn ? 'own' : 'input';
 

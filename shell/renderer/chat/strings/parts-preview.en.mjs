@@ -24,6 +24,7 @@ registerStrings('parts', {
   previewHeight: 'Height',
   previewSizeHint: 'The size of the drawing area, in pixels.',
   previewEmpty: 'Nothing to show yet: write code below, or wire something in.',
+  previewWired: 'Press ▶ in the title bar to draw what is wired in.',
   previewAlt: 'What the sandbox drew',
   previewSnapshot: 'A picture, drawn in the sandbox. ▶ Live runs it for real.',
   // §6.5: a refusal names the port, what arrived, what the port takes, AND an action that exists.

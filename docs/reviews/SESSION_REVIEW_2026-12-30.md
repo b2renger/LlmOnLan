@@ -6,18 +6,18 @@ n° 49, the day and evening of 12-29 and the first hours of 12-30 (the client v0
 released inside it). The area in depth, in rotation after LOL Vibe and the IDE: **the Computer**, last read whole in
 [SESSION_REVIEW_2026-12-03](SESSION_REVIEW_2026-12-03.md).*
 
-**In numbers:** 5 high, 10 medium, 8 low, 8 questions. **All 23 fixed the same night**, each code fix with a test that
+**In numbers:** 5 high, 11 medium, 8 low, 8 questions. **All 24 fixed the same night**, each code fix with a test that
 failed before it. Every finding was proved by running the code, or on the real model: Qwen4-35B-A3B on spark-59f9's open
 farm, as one person, from a scratch client. **The advisor read the list** (02:39) and asked what each green *Done*
 really contained: that question found H4, M6 and M9, and doubled the reach of H3. Asked again at the end (03:02), it corrected
-four sentences of this page and led to M10. H5 came last, after the page was written, from asking why a test left
-folders in the temporary folder.
+four sentences of this page and led to M10. H5 came after the page was written, from asking why a test left
+folders in the temporary folder, and M11 last, from a picture of the client taken for something else.
 
 **What the night teaches:** a box says *Done* when its code ended, and a lesson ticks a step when its box ran. Neither
 says that the answer is about the question. Twelve green boxes stood over a chart of departments titled *Festival Types
 in France*. The next review reads the values, not the states.
 
-**In people's hands today:** 15 of the 23 are in the released v0.2.32, checked in its tag: H1 to H5, M4 to M7, M9, M10, L3 and L6 to
+**In people's hands today:** 16 of the 24 are in the released v0.2.32, checked in its tag: H1 to H5, M4 to M7, M9 to M11, L3 and L6 to
 L8. The other eight are in work not released yet.
 
 ## High
@@ -104,6 +104,12 @@ refuses a new recursive `rmSync` elsewhere in the main process. The farm's own m
 - **M10 · `sandbox/runner.html` · the picture of a web page that holds a `<canvas>` was that canvas alone.** The page's words were lost, for
   the person and for the next box: a red title and a canvas gave a 300 × 60 picture with no red in it. *Fix:* a page is drawn
   whole; a sketch is still its canvas. (Harness `k4-preview-a-page-with-a-canvas-keeps-its-words`.) See question 8.
+- **M11 · `graph/parts/preview.mjs` · a Preview box lost its drawing as soon as another graph was opened, or the client restarted.** It read *Done* and
+  *"Nothing to show yet: write code below, or wire something in"*, with something wired in: every chart of every finished lesson, until the graph
+  ran again. The drawing was only in memory. *Proof:* lesson 12 in the real client after a restart; then the harness, where a graph left for another and
+  opened again showed the same. *Fix:* the box draws again from what the graph holds (the words wired in, or its own when it is locked; for a sketch, the picture it
+  handed on), and asks no model. A wired box that never ran says *"Press ▶ in the title bar to draw what is wired in"*. A box that drew a whole list still waits for a run.
+  (Harness `k48-a-drawing-is-shown-again-when-its-graph-is-opened-again-or-the-client-restarts`.)
 
 ## Low
 
@@ -165,6 +171,7 @@ packed client (run after this page was written, 03:33: it passed), a Mac.
 
 ## The suites
 
-On the final code, the commit that also holds this line: the whole client harness 456 passed, 0 failed (03:11 to 03:19; two whole passes
+On the code of the first 22 findings (`0230c417`): the whole client harness 456 passed, 0 failed (03:11 to 03:19; two whole passes
 before it, on `7289599a` and on `a904950f`, had no failure either); the client's unit tests 2,189 passed, 0 failed, 1 skipped, lint 0
 violations; the farm 372 passed on both Nodes; the Farm app 19 passed (all by 03:21).
+After M11, the last one: the whole harness 457 passed, 0 failed (04:31 to 04:36); the unit tests 2,192 passed, 0 failed, 1 skipped; lint 0.

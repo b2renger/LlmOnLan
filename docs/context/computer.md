@@ -56,6 +56,7 @@
   the transcript with each turn's timings, never sound), Split, Filter, Collect,
   Repeat (*think*); Preview (+ p5.js/three.js/SVG/HTML/Markdown presets, and since 2026-09-28 **Graph**: node-link
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;
+  its drawing lives in memory, so a box that is *Done* draws again from what its graph holds when that graph is opened again: `recalled`, no model asked;
   since 2026-09-27 it hands on a
   **PNG** of what it drew — SVG rasterised in the renderer, 1,024 px on its longest side since 2026-12-30 (before, an SVG with no width came out at
   300 × 150, and a model read the hours of a chart wrong 20 times of 20) — so a vision model can see its own work; a web page is drawn whole, but its own scripts run only in ▶ Live, so what they draw is not in it) and
