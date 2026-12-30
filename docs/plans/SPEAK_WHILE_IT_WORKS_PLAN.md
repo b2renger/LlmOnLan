@@ -43,8 +43,8 @@ last one, as a message of the person's. The client writes each sentence as one f
 
 1. **Done 2026-12-30.** **The sentence reaches the agent.** *Done when:* on ten tasks where the sentence changes the request in the middle, the result follows it at least 9 times, and none is lost or said twice. **Measured on spark-59f9 (Qwen4 on Basalt), 23:10: 10 of 10
    followed, 0 lost, 0 said twice** ([tell_bench.js](../spike/runs/tell_bench.js), counted in the last request the model got). Three moments: as the agent starts (3 jobs), just after it wrote a file (4), and after its last words (3).
-2. **Done 2026-12-30.** **The button and the marks.** The harness scenario `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed` types with real keys, sees both marks and the changed page, then a restart, *Stop*, a sentence that came too late, and a picture that stays in the box. *Plan first*,
-   *Keep going*, the page check and *Annotate* pass their own scenarios as before.
+2. **Done 2026-12-30.** **The button and the marks.** The harness scenario `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed` types with real keys and sees both marks and the changed page; then a restart, *Stop*, LlmOnLan closed in the middle of a reply, a sentence that came too
+   late, another chat opened meanwhile, and a picture that stays in the box. *Plan first*, *Keep going*, *Annotate* (`k24-…`) and the page check (`k32-…`) pass their scenarios as before; a sentence said in a round of *Keep going* is in the studio's unit test.
 3. **Done 2026-12-30.** **Its words in the Docs:** the tutorial *Say something while the agent works*.
 
 ## What it costs, and its limits

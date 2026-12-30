@@ -312,4 +312,10 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'It books the job and waits. A video or a sound plays in the answer; a 3D object is a link, to open in Blender.'],
     fail: [['No window', 'Say “open the file window”. If it still asks you to attach the file, the __ComfyQ__ switch is off in this chat.'], ['You closed the window', 'Nothing was sent. Ask again, and it comes back.'], ['It starts from a picture that ComfyQ made', 'Save that picture first, then pick it in the window.']],
     leaves: 'The file you pick goes straight to the ComfyQ machine that has the model, without its name. That machine keeps it with the result until its operator clears it.' },
+  { n: 49, id: 'tell-it', group: 'chat', tab: 'chat', title: 'Say something while the agent works',
+    what: 'You see it take the wrong road: one sentence, and it changes what it is doing. No need to stop it, nor to wait for the end.',
+    steps: ['In a project, ask for something, and let the agent start.', ['Write your sentence in the message box while it works.', { fr: 'Pas de tableau : des cartes.', en: 'No table: cards.' }],
+      'Press **Tell it**, beside **Stop**, or the Enter key.', 'Your sentence goes under the reply, with the words “read at its next step”. Once the agent has it, they become “read”.'],
+    fail: [['It stays at “read at its next step”', 'The agent is writing a long file. It reads your sentence when that file is done.'], ['“not read: it goes with your next message”', 'The reply was stopped, or failed, before that. Send any message: your sentence goes with it, once.'], ['No **Tell it** button', 'It is there while the agent of a project works. An ordinary chat has only **Stop**.']],
+    leaves: 'Your sentence goes to the farm’s model, like any message.' },
 ]));

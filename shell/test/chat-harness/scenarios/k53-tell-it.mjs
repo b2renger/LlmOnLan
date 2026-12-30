@@ -7,8 +7,10 @@
 //      sent with Enter too. The page has changed, the reply is one reply, and nothing is a second message of the person's.
 //   2. LlmOnLan starts again: each sentence is there once, in its place.
 //   3. Said after the last step: the reply goes on, and follows it.
-//   4. Stop with a sentence unread: the mark says it goes with the next message; it does, once.
-//   5. The agent had just finished: the words stay in the box, and leave as a message by themselves.
+//   4. Stop with a sentence unread: the mark says it goes with the next message; it does, once. The same when LlmOnLan closes
+//      in the middle of the reply.
+//   5. The agent had just finished: the words stay in the box, and leave as a message by themselves, whether the reply is still
+//      being saved or not; not into another chat.
 //   6. A picture in the tray stays there: words only.
 const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
 
@@ -164,6 +166,23 @@ export default [
             await h.input.key('Enter');
             h.assert(!/not read then/.test((await settled(h, 5)).text), 'and it goes once');
 
+            // 4b. LlmOnLan closes in the middle of the reply, a sentence unread.
+            await type(h, 'slow');
+            await h.input.key('Enter');
+            await visible(h, '#chat-tell');
+            await type(h, 'write closed.txt: yes');
+            await h.input.key('Enter');
+            await h.waitFor(() => { const m = document.querySelectorAll('#lolchat .chat-msg.assistant')[5]; return m && m.querySelector('.chat-told-mark') ? true : null; });
+            h.eq(await h.eval(() => /** @type {any} */ (window).lolHarness.restartStudio()), true);
+            await h.reload();
+            await h.waitFor(() => (window.LolChat && window.LolChat.ready && document.querySelectorAll('#lolchat .chat-msg.assistant').length >= 6 ? true : null), { timeout: 15000 });
+            h.eq(JSON.stringify((await reply(h, 6)).told), JSON.stringify([['write closed.txt: yes', 'not read: it goes with your next message']]), 'kept through the restart');
+            await type(h, 'go on again');
+            await h.input.key('Enter');
+            h.assert(/not read then: write closed\.txt: yes\)[\s\S]*go on again/.test((await settled(h, 7)).text), 'it went with the next message');
+            h.assert((await page(h, 'closed.txt')).startsWith('yes'), 'followed');
+            h.eq((await reply(h, 6)).told[0][1], 'read');
+
             // 5. The agent has just finished as the person says it: main refuses, the words leave as a message.
             await type(h, 'steps 5');
             await h.input.key('Enter');
@@ -172,10 +191,33 @@ export default [
             await type(h, 'write after.txt: sent');
             await h.input.click('#chat-tell');
             h.eq(await box(h), 'write after.txt: sent', 'the words stay in the box');
-            h.eq((await settled(h, 6)).told.length, 0);
-            const seven = await settled(h, 7);
-            h.assert(/I saw: write after\.txt: sent/.test(seven.text), seven.text);
+            h.eq((await settled(h, 8)).told.length, 0);
+            const nine = await settled(h, 9);
+            h.assert(/I saw: write after\.txt: sent/.test(nine.text), nine.text);
             h.eq(await box(h), '', 'and they left it');
+            // The reply is already saved when the refusal comes.
+            await h.eval(() => {
+                const c = window.LolChat.app.controller; const can = c.canTell, tell = c.tell;
+                c.canTell = () => true; c.tell = async () => { c.canTell = can; c.tell = tell; return { ok: false, code: 'E_IDLE' }; };
+                return true;
+            });
+            await type(h, 'write idle.txt: sent');
+            await h.input.key('Enter');
+            h.assert(/I saw: write idle\.txt: sent/.test((await settled(h, 10)).text), 'sent at once');
+            // Another chat opened before the reply ends: the words wait in their own chat's box.
+            await type(h, 'steps 5');
+            await h.input.key('Enter');
+            await visible(h, '#chat-tell');
+            await h.eval(() => { const c = window.LolChat.app.controller; const real = c.tell; c.tell = async () => { c.tell = real; return { ok: false, code: 'E_IDLE' }; }; return true; });
+            await type(h, 'for this chat');
+            await h.input.click('#chat-tell');
+            await h.eval((id) => window.LolChat.app.controller.selectThread(id), plain);
+            await h.waitFor(() => (window.LolChat.app.gov.state().foreground === 'idle' ? true : null), { timeout: 15000 });
+            h.eq(await people(h), 1, 'nothing went into the other chat');
+            await h.eval((id) => window.LolChat.app.controller.selectThread(id), thread);
+            await settled(h, 11);
+            h.eq(await box(h), 'for this chat', 'the words are still in their box');
+            await h.eval(() => { const e = /** @type {HTMLTextAreaElement} */ (document.getElementById('chat-input')); e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })); return true; });
 
             // 6. A picture in the tray stays there.
             await type(h, 'steps 8');
@@ -194,7 +236,7 @@ export default [
             await h.waitFor(() => (Array.from(document.querySelectorAll('.chat-toast')).some((x) => /Only words can be told while it works/.test(x.textContent || '')) ? true : null));
             h.eq(await box(h), '');
             h.eq(await h.eval(() => document.querySelectorAll('#lolchat .chat-chip[data-type="image"]').length), 1, 'the picture is still there');
-            h.eq((await settled(h, 8)).told[0][0], 'like this one');
+            h.eq((await settled(h, 12)).told[0][0], 'like this one');
         },
     },
 ];

@@ -307,7 +307,7 @@ export function createComposer(app, els) {
     lock();
     try {
       const r = await app.controller.tell(text);
-      if (!r || r.ok !== true) { afterReply = text; if (r && r.code !== 'E_IDLE' && r.message && app.dialogs) app.dialogs.toast(r.message); return false; }
+      if (!r || r.ok !== true) { afterReply = { text, thread: app.state.threadId }; if (r && r.code !== 'E_IDLE' && r.message && app.dialogs) app.dialogs.toast(r.message); sendLeft(); return false; }
       if (kept.length && app.dialogs) app.dialogs.toast(t('composer.tellWordsOnly'));
       els.input.value = '';
       autogrow();
@@ -317,8 +317,14 @@ export function createComposer(app, els) {
       unlock();
     }
   }
-  /** Words the agent finished too soon to hear: sent when the composer is free again, if they are still there. */
-  let afterReply = '';
+  /** Words the agent finished too soon to hear: sent as soon as no reply is being written, if they are still there, in their chat. */
+  let afterReply = /** @type {{text: string, thread: string|null}|null} */ (null);
+  function sendLeft() {
+    if (!afterReply || (app.gov && app.gov.state().foreground !== 'idle')) return;
+    const left = afterReply;
+    afterReply = null;
+    if (left.thread === app.state.threadId && left.text === api.getDraft().text) setTimeout(() => { void doSubmit(); }, 0);
+  }
 
   function clearDraft() {
     els.input.value = '';
@@ -368,10 +374,7 @@ export function createComposer(app, els) {
 
   app.bus.on(EV.GOV_CHANGE, (/** @type {any} */ st) => {
     api.setBusy(!!st && st.foreground !== 'idle');
-    if (!afterReply || !st || st.foreground !== 'idle') return;
-    const still = afterReply === api.getDraft().text;
-    afterReply = '';
-    if (still) setTimeout(() => { void doSubmit(); }, 0);
+    sendLeft();
   });
   // Another chat opened while the agent works in this one: there is nobody to tell there.
   app.bus.on(EV.THREAD_SELECTED, () => api.setBusy(!!app.gov && app.gov.state().foreground !== 'idle'));
