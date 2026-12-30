@@ -23,7 +23,7 @@ const TOOLS = [
   { name: 'comfyq_list_cards', description: 'The cards.', inputSchema: obj({ kind: S }, []) },
   { name: 'comfyq_card_guide', description: 'A guide.', inputSchema: obj({ card: S }, ['card']) },
   { name: 'comfyq_upload', description: 'For a program.', inputSchema: obj({ card: S, filename: S, data_base64: S }, ['card', 'filename', 'data_base64']) },
-  { name: 'comfyq_generate', description: 'Books a job on a card, under the person\'s name, in the next free place.', inputSchema: obj({ card: S, name: S, prompt: S }, ['card', 'name']) },
+  { name: 'comfyq_generate', description: 'Books a job on a card, under the person\'s name, in the next free place.', inputSchema: obj({ card: S, name: S, prompt: S, files: { type: 'object', description: 'Input key → file reference ("upload:…" from comfyq_upload, or "job:<job>#<n>")' } }, ['card', 'name']) },
   { name: 'comfyq_job', description: 'Where a job is.', inputSchema: obj({ job: S }, ['job']) },
   { name: 'comfyq_cancel', description: 'Cancels a job.', inputSchema: obj({ job: S, name: S }, ['job', 'name']) },
 ];
@@ -39,6 +39,7 @@ async function machine(/** @type {any} */ as = {}) {
       if (m.method === 'initialize') return ok({ protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: as.name || 'comfyq', version: '1.0.0' }, instructions: WORDS });
       if (m.method === 'tools/list') return ok({ tools: TOOLS });
       const { name, arguments: a } = m.params; calls.push({ name, a });
+      if (as.says && as.says(name, a)) return ok(as.says(name, a));
       const text = (/** @type {any} */ o, /** @type {any[]} */ more = []) => ok({ content: [{ type: 'text', text: typeof o === 'string' ? o : JSON.stringify(o, null, 1) }, ...more] });
       if (name === 'comfyq_card_guide') return text({ title: 'Flux', howToBook: 'comfyq_generate with: card, name (the person\'s), prompt, files {input key: reference}.' });
       if (name === 'comfyq_generate') return text({ job: 'abc-123@f9097458', name: a.name, status: 'scheduled', ahead: 1, next: 'Waiting in line. Call comfyq_job with wait_seconds to follow it.' });
@@ -79,7 +80,8 @@ export default async (/** @type {any} */ test) => {
       const { tools } = await l.ask('tools/list');
       assert.deepEqual(tools.map((/** @type {any} */ x) => x.name), ['comfyq_list_cards', 'comfyq_card_guide', 'comfyq_generate', 'comfyq_job', 'comfyq_cancel']);
       const gen = tools.find((/** @type {any} */ x) => x.name === 'comfyq_generate');
-      assert.deepEqual([Object.keys(gen.inputSchema.properties), gen.inputSchema.required], [['card', 'prompt'], ['card']]);
+      assert.deepEqual([Object.keys(gen.inputSchema.properties), gen.inputSchema.required], [['card', 'prompt', 'files'], ['card']]);
+      assert.equal(gen.inputSchema.properties.files.description, 'Input key → file reference ("job:<job>#<n>")', 'no reference only comfyq_upload gives');
       assert.ok(!/person's name/.test(JSON.stringify(tools)), 'no word of a name to ask for');
       assert.ok(!(await l.call('comfyq_card_guide', { card: 'flux@f9097458' })).content[0].text.includes('the person\'s'), 'nor in a guide');
       await l.call('comfyq_generate', { card: 'flux@f9097458', name: 'Camille D.', prompt: 'a red boat' });
@@ -140,6 +142,44 @@ export default async (/** @type {any} */ test) => {
       await l.call('comfyq_list_cards');
       assert.deepEqual([gone.calls.length, here.calls.length, l.state.kept], [0, 1, here.at], 'the operator took it off the farm\'s list');
     } finally { l.close(); gone.close(); here.close(); }
+  });
+
+  // The owner's chat of 2026-12-30: 3D offered as any other card, its guide asking for "a picture", then two bookings refused
+  // with "upload it", which nothing in the chat can do. What the two machines said that day, passed through this module.
+  test('comfyq own: a card that needs a file says how it is made from the chat: in the list, in its guide, and in a refused booking', async () => {
+    const said = JSON.parse(fs.readFileSync(path.join(BUILD, '..', '..', '..', 'docs', 'spike', 'runs', 'comfyq_cards_2026-12-30.json'), 'utf8')).own;
+    const [D3, EDIT, STYLE] = ['3d_triposplat_image_to_gaussian_splat@d8e9b95c', 'image_edit_flux3_klein_image_edit@101270db', 'image_krea2_turbo_t2i_lora@101270db'];
+    const refusal = { isError: true, content: [{ type: 'text', text: 'Still missing: Source image (loadimage_image_99). Upload it and pass the reference in “files”.' }] };
+    const m = await machine({ says: (/** @type {string} */ name, /** @type {any} */ a) => (name === 'comfyq_list_cards' ? said.list : name === 'comfyq_card_guide' ? said.guides[a.card] : name === 'comfyq_generate' ? refusal : null) }); const l = await listener([m.at]);
+    try {
+      const list = JSON.parse((await l.call('comfyq_list_cards')).content[0].text);
+      assert.deepEqual(Object.fromEntries(list.cards.map((/** @type {any} */ c) => [c.card, c.how])), {
+        [D3]: 'not from this chat: on ComfyQ\'s own page, http://10.10.17.201:5173', [EDIT]: 'made by calling your own tool generate_image, which books it in ComfyQ',
+        [STYLE]: undefined, 'image_flux3_klein_t2i@101270db': undefined, 'audio_stable_audio_3_medium@101270db': undefined,
+      });
+      assert.deepEqual(list.machines.map((/** @type {any} */ x) => [x.name, x.page, x.address]), [['AN-RTX4090', 'http://10.10.17.201:5173', undefined], ['AN-A6000', 'http://10.10.17.79:5173', undefined]], 'the address people open');
+      assert.match(list.next, /A card with "how" is not booked with comfyq_generate/);
+      const g3 = JSON.parse((await l.call('comfyq_card_guide', { card: D3 })).content[0].text);
+      assert.match(g3.howToMakeIt, /^It needs a picture, which cannot be given to it from this chat, whatever is switched on\. .*they open http:\/\/10\.10\.17\.201:5173 in a browser, pick "Turn a picture into 3D, fast"/);
+      assert.ok(!/generate_image|Image switch/.test(g3.howToMakeIt), 'the Image switch only edits');
+      assert.deepEqual([g3.askFor, g3.howToBook], [undefined, undefined], 'nothing that asks the person for a picture here');
+      const ge = JSON.parse((await l.call('comfyq_card_guide', { card: EDIT })).content[0].text);
+      assert.match(ge.howToMakeIt, /^Not with comfyq_generate\. .*call your own tool generate_image/);
+      assert.match(JSON.parse((await l.call('comfyq_card_guide', { card: STYLE })).content[0].text).howToBook, /^comfyq_generate with: card, prompt/, 'a card that needs no file is booked as before');
+      const r = await l.call('comfyq_generate', { card: D3, files: { loadimage_image_99: '<ref_image_0>' } });
+      assert.deepEqual([r.isError, r.content[0].text], [true, g3.howToMakeIt], 'the refusal says what can be done');
+      assert.equal((await l.call('comfyq_generate', { card: EDIT, prompt: 'x' })).content[0].text, ge.howToMakeIt);
+      assert.match((await l.call('comfyq_generate', { card: D3, files: { loadimage_image_99: 'job:abc#1' } })).content[0].text, /^Still missing/, 'an earlier result can be given: ComfyQ\'s own words stay');
+    } finally { l.close(); m.close(); }
+  });
+
+  test('comfyq own: ComfyQ switched on in the farm\'s panel answers at the next message (the owner\'s "Retry now", 2026-12-30)', async () => {
+    const m = await machine(); const l = await listener(null);
+    try {
+      assert.match((await l.call('comfyq_list_cards')).content[0].text, /its ComfyQ plugin is off.*Whoever runs the farm switches that plugin on/);
+      l.state.keys = [m.at];
+      assert.ok(!(await l.call('comfyq_list_cards')).isError, 'not remembered as off for half a minute');
+    } finally { l.close(); m.close(); }
   });
 
   test('comfyq own: a farm whose ComfyQ plugin is off, or no machine answering: one tool that says so, never a silent list', async () => {

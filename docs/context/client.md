@@ -120,7 +120,19 @@
     pictures at a time, farm-wide) is tried again, `UPLOAD_TRIES` times a second or two apart, here and in LOL Vibe's
     Generate (review 2026-12-24 L13, since v0.2.32). What the model needs is checked before
     a picture is sent (M3, since v0.2.32). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
-  - The tool's refusal for a model that needs a picture now names the switch (`IMAGE_SWITCH`).
+  - **A picture and the *ComfyQ* tool in one chat** (the owner's chat of 2026-12-30: eight messages before a picture was made;
+    not released yet). The model learns that *Image* is on only by finding `generate_image` among its tools, so our words name
+    that tool and tell the model to call it without looking first (`comfyqTools.ts` `IMAGE_SWITCH`; asked to look, Qwen4 said it had
+    no such tool while it had it). With *Image* off Qwen4 does not call it, it asks the person for the switch; if a model does call
+    it, Open WebUI answers *not found*. Each card that needs a file carries
+    the one way that works, in the list (`how`), in its guide and in a refused booking (`comfyqOwn.ts` `cardsFor`, `howFor`): an
+    editing card is `generate_image`; any other (3D, a video from a picture) is ComfyQ's own page, `http://<machine>:5173`,
+    because the switch books editing models only. Port 3000, which our words gave until then, answers a browser with a 404.
+  - **Who made the picture:** Open WebUI gives the model the new picture's address and no word of ours, so the *ComfyQ*
+    tool's words say that it is a ComfyQ job, on the editing card of the list (one of them if there are several: which one, only
+    our log says, `[images] edits: …`). In a chat with *Image* on and the *ComfyQ* tool off, nothing tells the model.
+  - ComfyQ switched on in the farm's panel answers at the next message: "off" is asked again each time, only "no machine
+    answers" is kept 30 s.
   - Measured 2026-12-23, real ComfyQ through the check: FLUX.3 Klein edit on AN-A6000 kept the picture's sun and field
     and turned its sky orange in 145 s; Krea 2 Turbo made a picture from text in 42 s.
   - The model must see the picture to write the edit. A check that listed it only among the message's files, and not
