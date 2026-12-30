@@ -50,12 +50,17 @@ def ball(name, radius, foot=(0, 0, 0), color='#cccccc', **m):
 def rod(name, a, b, radius, color, end=None, **m):
     a, b = Vector(a), Vector(b); h = cylinder(name, radius, (b - a).length, (0, 0, 0), color, top=end, **m); o = h.children[0]
     o.data.transform((b - a).to_track_quat('Z', 'Y').to_matrix().to_4x4()); h.location = a; _up(); return h
+# The computer's own bold letters, as lol3d.js: the J of Blender's own font hangs under its line, so on the ground it reads as an I.
+_BOLD = next((p for p in ('C:/Windows/Fonts/segoeuib.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf') if os.path.exists(p)), None)
+def _letters_of(c):
+    if _BOLD: c.font = bpy.data.fonts.load(_BOLD, check_existing=True)
+    return c
 def _word(s):
-    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = 1; c.extrude = 0; t = _link(bpy.data.objects.new('t', c)); _up()
+    c = _letters_of(bpy.data.curves.new('t', 'FONT')); c.body = s; c.size = 1; c.extrude = 0; t = _link(bpy.data.objects.new('t', c)); _up()
     me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); xs = [v.co.x for v in me.vertices]; bpy.data.meshes.remove(me); bpy.data.objects.remove(t)
     return (min(xs), max(xs)) if xs else (0, 0)
 def text(name, word, height, foot=(0, 0, 0), color='#cccccc', depth=None, **m):
-    k = height / .7; depth = height * .25 if depth is None else depth; c = bpy.data.curves.new(name, 'FONT'); c.body = word; c.size = k; c.extrude = depth / 2; c.bevel_depth = height * .012
+    k = height / .7; depth = height * .25 if depth is None else depth; c = _letters_of(bpy.data.curves.new(name, 'FONT')); c.body = word; c.size = k; c.extrude = depth / 2; c.bevel_depth = height * .012
     t = _link(bpy.data.objects.new(name + ' text', c)); _up(); me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(t)
     xs = [v.co.x for v in me.vertices]; me.transform(Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Translation((-(min(xs) + max(xs)) / 2, 0, 0)))
     o = _link(bpy.data.objects.new(name + ' mesh', me)); _paint(o, color, **m); h = _handle(name, foot); o.parent = h; _up(); return h

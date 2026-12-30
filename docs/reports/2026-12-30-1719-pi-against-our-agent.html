@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi against LOL Vibe's agent</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2026-12-30 · 17:19 · <a href="index.html">all the reports</a></p>
+<h1>Pi against LOL Vibe's agent</h1>
+<p class="lead">Pi is not better than our agent, so I recommend keeping ours. What seems to help is letting the agent run the program it has just written.</p>
+</header>
+<main>
+<h2>What you asked</h2>
+<blockquote>Pi test we don't want to replace but we can always dive in the code and see if ideas would be interesting for us.</blockquote>
+
+<h2>The result</h2>
+<table>
+<tr><th>24 hard coding tasks each</th><th class="num">Right</th><th class="num">Middle time</th></tr>
+<tr><td>LOL Vibe's agent, as today</td><td class="num">14</td><td class="num">28 s</td></tr>
+<tr><td>Pi, reading and writing files only, like ours</td><td class="num">12</td><td class="num">17 s</td></tr>
+<tr><td>Pi, also allowed to run its own program</td><td class="num"><strong>18</strong></td><td class="num">29 s</td></tr>
+</table>
+<p>Same model (Qwen4), same farm, same tasks, checked by tests the agents never see. Between 14 and 12 there is no real difference. Between 18 and 14 there may be one: 24 tasks are too few to be sure.</p>
+
+<h2>Why running its program helps</h2>
+<p>Today our agent writes a program and can't try it. With the right to run it, the model tests its own work and corrects it. On the big spreadsheet task it was right 3 times of 3, against 1 of 3 for the two others.</p>
+<p>It ran <code>node</code> and nothing else, inside the project's folder. 39 calls were refused, nearly all because they put several commands in one. One would have written outside the folder, and it was stopped.</p>
+
+<h2>Five ideas from Pi's code</h2>
+<ol>
+<li><strong>Run its own program</strong>, held to the project's folder. The one to do first.</li>
+<li><strong>Tell the model its real name.</strong> Pi's authors saw Qwen4 think much less when nobody tells it its name, and we don't. With its name it may be right more often, and slower. To measure.</li>
+<li><strong>Say it when a long answer is cut</strong> in the middle of a file, so that the agent goes on. Ours stops.</li>
+<li><strong>Let the person speak while the agent works.</strong> Ours can already do it inside; there is no field for it.</li>
+<li>Several corrections in one go. Not worth it: it isn't what fails.</li>
+</ol>
+
+<h2>What I need from you</h2>
+<p><strong>Shall I write the plan for letting LOL Vibe's agent run the program it has written?</strong> The plan only, with its safety tests: <code>node</code> alone, inside the project's folder. I recommend yes. Without an answer, I write the plan and build nothing.</p>
+
+<h2>To read more</h2>
+<p><a href="../spike/RESULTS.md">All the figures</a> (Pi against LOL Vibe's agent) · <a href="../plans/PI_TRIAL_PLAN.md">the plan of the test</a> · <a href="../research/PI_IDEAS_2026-12-30.md">the ideas, with their place in the code</a></p>
+</main>
+</body>
+</html>

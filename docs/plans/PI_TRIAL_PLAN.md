@@ -1,7 +1,7 @@
 # PI_TRIAL_PLAN: the Pi agent against LOL Vibe's, on our own tasks
 
 **Status: approved by the owner, 2026-12-30** (*"tonight"*, 13:56; and *"we don't want to replace but we can always dive in the code and see if ideas
-would be interesting for us"*). Step 1 is done (`docs/spike/ide/pi-run.js`, `pi-fence.ts`, tried on the Spark farm); step 2 runs in the night of 30 December. What
+would be interesting for us"*). Steps 1 and 2 are done (2026-12-30, 17:17): our agent 14 of 24, Pi 12, Pi with `node` 18. Step 3 is your decision, below. What
 Pi's code taught us: [PI_IDEAS](../research/PI_IDEAS_2026-12-30.md). Using Pi in LlmOnLan would be a second decision. Part of
 [the overview](NEXT_CHAPTER_OVERVIEW.md). Size **S** for the runner, one or two nights for the runs.
 
@@ -48,6 +48,19 @@ a Pi extension (one can refuse a tool call), and tested as hard as today's.
 3. **The decision, yours,** with one of three ends: Pi for Motion and the Computer; a command line for LOL Vibe's own agent
    (a safety question, its own plan); or nothing.
 
+## The result, and what I recommend (2026-12-30)
+
+| 24 hard tasks each | Right | Middle time |
+|---|---|---|
+| LOL Vibe's agent | 14 | 28 s |
+| Pi, no command line | 12 | 17 s |
+| Pi, allowed to run `node` in the project's folder | **18** | 29 s |
+
+[RESULTS](../spike/RESULTS.md) ▸ *Pi against LOL Vibe's agent*. **Keep our agent:** Pi is not better. **What helps is to let the agent run the program it has just written.** 24 runs a side do not prove it, but it goes the way
+Claude Code pointed on 20 December. So of the three ends of step 3 I recommend the second: a plan for `node` in LOL Vibe, held to the project's folder by Node's own permission mode, with nothing else allowed. It is a question of
+safety first, so it gets its own plan and its own tests before any code.
+
 ## Question
 
-1. **A night (perhaps two) with the farm closed** for step 2? Default: the first night you name; until then only step 1.
+1. ~~A night with the farm closed for step 2?~~ Done on the afternoon of 2026-12-30.
+2. **Shall I write the plan for letting LOL Vibe's agent run the program it wrote, `node` only, inside the project's folder?** The plan only, no code. Recommended: yes. *Default: yes, the plan.*

@@ -3701,6 +3701,39 @@ object's 3D model known, one ordinary camera and no depth, 5 s at 1280 × 720 (1
 - **What this does not say:** a drawn film has no noise, no lens blur and no hand over the object, and the object never left the picture. The real test is the owner's ZED 2 and the printed objects.
 - **It cannot be shipped as it is:** its drawing part, `nvdiffrast`, is for non-commercial use. The whole note: [TRACKING_6DOF](../research/TRACKING_6DOF_2026-12-30.md). Files: `runs/tracking/`.
 
+## Pi against LOL Vibe's agent, on our hard coding tasks (2026-12-30, 15:53-17:17)
+
+**The question** ([PI_TRIAL_PLAN](../plans/PI_TRIAL_PLAN.md)): how much of the gap on hard tasks comes from the agent, and how much from having no command line? **How:** 72 runs, one after another, the sides alternated, on a scratch farm
+on the PRO 6000, the only engine on the card (Blender and a browser drew small pictures on it at times, so a time is good to a few seconds): Basalt 0.10, Qwen4-35B-A3B in 8-bit, at the farm's own settings, a context of 65,536 and 32,768 tokens an answer. The lab tier's six tasks and the project tier's two, three times each, judged by hidden tests.
+
+| Task | LOL Vibe's agent | Pi, no command line | Pi, with `node` |
+|---|---|---|---|
+| t27-svg-bounds | 1 of 3 (151, 161, 194 s) | 0 of 3 (247, 98, 137 s) | 1 of 3 (107, 188, 116 s) |
+| t28-oklch | 2 of 3 (14, 28, 12 s) | 2 of 3 (14, 17, 24 s) | 3 of 3 (7, 15, 9 s) |
+| t29-gcode | 3 of 3 (24, 27, 26 s) | 0 of 3 (9, 16, 15 s) | 2 of 3 (16, 29, 29 s) |
+| t30-midi | 0 of 3 (38, 24, 30 s) | 3 of 3 (13, 17, 32 s) | 3 of 3 (33, 32, 23 s) |
+| t31-tween-bugs | 3 of 3 (15, 15, 22 s) | 3 of 3 (14, 14, 9 s) | 3 of 3 (7, 11, 24 s) |
+| t32-split-sim | 3 of 3 (21, 26, 21 s) | 3 of 3 (10, 15, 8 s) | 3 of 3 (10, 15, 14 s) |
+| t33-turtle | 1 of 3 (203, 92, 172 s) | 0 of 3 (67, 127, 140 s) | 0 of 3 (58, 118, 190 s) |
+| t34-sheet | 1 of 3 (343, 238, 234 s) | 1 of 3 (114, 74, 127 s) | 3 of 3 (187, 109, 111 s) |
+| **All** | **14 of 24** | **12 of 24** | **18 of 24** |
+| lab (t27-t32) | 12 of 18 | 11 of 18 | 15 of 18 |
+| project (t33-t34) | 2 of 6 | 1 of 6 | 3 of 6 |
+| Time, median / total | 28 s / 36 min | 17 s / 23 min | 29 s / 24 min |
+| Tokens written, median | 11390 | 7833.5 | 11658 |
+| Steps, median | 6.5 | 7.5 | 13 |
+| Read again from the cache, share | 64 % | 86 % | 92 % |
+
+- **The two agents are level:** 14 of 24 against 12, no difference one can claim (Fisher, p = 0.77). Pi is quicker on the middle task, 17 s against 28 s, because it writes less.
+- **Being able to run its own program: 18 of 24.** It is the best of the three, but 24 runs don't prove it (p = 0.36 against our agent, 0.14 against Pi without it). It costs nothing in time overall: 24 minutes against 36 for ours.
+  The large sheet task went 3 of 3 against 1 of 3 for the two others.
+- **Three tasks point in opposite directions** (t29 and t30: 3 against 0, then 0 against 3). With three runs a task, read the totals only.
+- **The hardest tasks stay hard for all:** t27 (2 of 9) and t33 (1 of 9), often on one to four cases out of 26 or 56.
+- **The fence of the third side held.** `node` alone, inside the project's folder, under Node's own permission mode: 39 calls refused, 38 for their form (several commands in one, `rm`, `cat`), one because it wrote in `/tmp`.
+  The runs went on after each.
+- **Not measured:** the same tasks with thinking off, a class at once, tasks with pages to look at.
+- Every run: `results/pi-2026-12-30.json`. The runners: `ide/run.js`, `ide/pi-run.js`, `ide/pi-fence.ts`.
+
 ## A film's 3D shot without Blender: three.js in our own window (2026-12-30, 16:20-17:05)
 
 The words of `lol3d.py` written again for three.js r187 (`docs/spike/runs/motion/lol3d.js`), the same check and the same look at nine pictures; Qwen4 (NVFP4, Basalt 0.10) on spark-59f9, not thinking for the first draft.
@@ -3709,9 +3742,9 @@ Ten French sentences (`shots-third.json`) written before the runs. The whole rea
 | Path, draw | Right of 10 after the look | First draft s, median (max) | Look s, median (max) |
 |---|---|---|---|
 | three.js 1 / 2 / 3 | 7 / 7 / 6 | 13 (25) / 18 (36) / 20 (378) | 43 (171) / 95 (173) / 73 (208) |
-| Blender 1 / 2 | 4 / 5 (6 with a glass bell its draft doesn't draw) | 24 (38) / 24 (73) | 115 (252) / 107 (320) |
+| Blender 1 / 2 | 4 / 6 | 24 (38) / 24 (73) | 115 (252) / 107 (320) |
 
-100 pictures of 1280 × 720: 1.0 s (PRO 6000), 1.15 s (the processor's own AMD graphics), 1.9 s (no graphics card), Blender 10 to 20 s (PRO 6000). **Limits:** one judge, not blind; ten sentences; no school laptop yet.
+100 pictures of 1280 × 720: 1.0 s (PRO 6000), 1.15 s (the processor's own AMD graphics), 1.9 s (no graphics card), Blender 10 to 20 s (PRO 6000). Shot by shot, and how each was judged: the note above. **Limits:** one judge, not blind; ten sentences; the processor is a fast one (Ryzen 9 9950X3D), no school laptop yet.
 **Found on the way:** the library, not the model, had broken every train and car (`group` misread its foot), and turns named by what they do (*around*, *sideways*, *forward*) work where X, Y and Z didn't. An answer needs a cap: one ran to
 22,346 tokens.
 
