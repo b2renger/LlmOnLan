@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (02:00-03:02), by night (session n° 50): **the tenth review: 21 findings, all fixed**, four of them high
+
+- **The review** is [SESSION_REVIEW_2026-12-30](reviews/SESSION_REVIEW_2026-12-30.md): the work since 24 December, and the Computer in depth. Commits `7289599a` and `a904950f`.
+- **What people have today in v0.2.32:** a graph with one photo sent 487,180 characters to a model that read it (now 325); *Ask a dataset* right 7 times of 14 (now 10 of 10); lesson 12 with no chart
+  on live data, because data.gouv.fr stopped counting its text columns and answers 0 for all of them; a chart handed to a model as a 300 × 150 picture, on which it read the hours wrong 20 times of 20
+  (1,024 px: right 15 times of 20).
+- **The method that found the last ones:** the advisor asked what each green *Done* contained. The twelve templates and the lessons were run again on Qwen4 (spark-59f9, one person) and their **values** read. A box
+  is *Done* when its code ended: a chart of departments stood under *Festival Types in France*, all boxes green.
+- **Measured:** the profile of a 139,373-row file read in 2.3 s with its counts (17 GETs at most); the camera, ComfyQ's search and `run_graph`'s 270 s in the harness; PhotoCraft's *Test* on the real app (no folder left).
+- **The Qwen4 watch** ([TOOL_UPDATES_2026-12-30](research/TOOL_UPDATES_2026-12-30.md)): Unsloth remade its Qwen4 files on 28 December, and our watch, which sorted by creation date, had missed it. No vLLM release yet.
+- **Tests:** the client harness 455 passed, 0 failed; the unit tests 2,188 passed, 0 failed, 1 skipped; lint 0; the farm 372 passed, 0 failed; the Farm app 19 passed.
+- **Not checked:** a real camera, a board, a voice, a class at once on data.gouv.fr, the packed client, a Mac.
+
 ## 2026-12-30 (00:30-01:47), by night: **films with subjects and styles** (LOL_MOTION_PLAN step 1b); notes on *Plan capacity*, and its wrong figures corrected
 
 - **The owner, 00:22:** the first films are *"pretty basic"*, *"subjects and styles"*, *"professional motion design films"*. The cause was in the library: it gave the model an empty

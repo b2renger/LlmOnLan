@@ -8,7 +8,8 @@ archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the
 before 2026-12-29 17:30 has shipped since, in client **v0.2.32** (2026-12-29), Farm app **farm-v0.0.71** (the same day) or
 an earlier release. On `main` and not released: for the client, ComfyQ's own server behind Open WebUI's tool
 (`3065ccf5`), Generate following its job after a restart (`40c56651`), the Computer's new tools, the apps' door, a graph
-published as a tool, a page in front of one, and films made of code (`8b4a16d0` to `76594944`); for the farm, the first item after the next
+published as a tool, a page in front of one, films made of code (`8b4a16d0` to `7bf1de65`), and the fixes of the review of
+2026-12-30 (`7289599a`, `a904950f`), ten of them of faults in the released v0.2.32; for the farm, the first item after the next
 chapter's steps below ([status](../context/status.md)).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
@@ -90,6 +91,14 @@ file stays the whole list.
       Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
    4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): a plan to write after 1 and 2.
 
+- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 21 findings, all fixed the same night, not
+  released yet. Left from its questions:
+  - **a lesson's tick looks at what came out**, not only that the box ran (lesson 12 ticked every step over a notice instead of a chart). A new
+    kind of check: the owner's yes first. **S to M.**
+  - **a class behind one address and data.gouv.fr**: an Open data read is now up to about 17 GETs. To watch at the next class, never to load-test
+    on a public service.
+- **Qwen4's files by Unsloth, remade on 2026-12-28** ([TOOL_UPDATES_2026-12-30](../research/TOOL_UPDATES_2026-12-30.md)): less thinking at the same
+  size, its author says. To measure beside Ollama's own on the five coding tasks, a night with the GPU free. A 37 GB download: the owner's yes first. **S.**
 - **Found in the code while the documents were read against it (2026-12-29), nothing changed yet. S each**, read in the source, not reproduced:
   - the panel's list says a model fits a GPU while a start would refuse it: `farm/src/vllm.js` `gpuFit` keeps 1 GiB for conversations,
     `poolGib` asks for one whole person's;

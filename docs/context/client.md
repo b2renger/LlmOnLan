@@ -98,7 +98,8 @@
   it and tried to book a model no machine had). **Since COMFYQ_HANDOVER_PLAN (2026-12-29, not released yet)** those calls
   go to ComfyQ's own MCP server on a machine of the network (`src/main/comfyqOwn.ts`), not through the farm, which only
   lists the machines (its plugin off: the tool says so). The machine that answered last is kept (`comfyqMachine`), else
-  the first of the list that answers; its words and tools are asked again every minute. Every booking goes as *LlmOnLan*,
+  the first of the list that answers; when none answers, that is kept 30 s, so a message does not wait for the search each time (2026-12-30); its words and
+  tools are asked again every minute. Every booking goes as *LlmOnLan*,
   whatever the model writes, and ComfyQ's request to ask the person's name is taken out; a picture comes back as the
   same Markdown line; a video or a 3D file is ComfyQ's own link. A failed booking is never sent twice. `comfyqTools.ts`
   stays one release: `"comfyqThroughFarm": true` in `shell-settings.json` puts it back, and old chats' links
@@ -443,7 +444,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   - **What an app saves is linked in the answer** (`/apps/files/…?sig=…&v=…`, loopback, signed): a picture shows there.
   - **`ask_for_file`:** a chat's attached picture never reaches a tool, so the system's file window opens (the types the app
     opens first), and what the person picks is copied into the chat's folder, never over another file. 4 minutes a call; a
-    later pick is kept for the next one.
+    later pick is kept for the next one, and so is a pick made after *Stop* in the chat (2026-12-30).
   - Seen on Open WebUI 0.14.3 with Qwen4 (2026-12-29, DEVLOG): a book cover made from a picked photo in under 30 s, then changed on
     request in about 70 s; the sixty requests of the bench again, with the prompt Open WebUI really sends (RESULTS).
   **The listener's refusal says what to do** (2026-12-23, the owner's field note): without the key, `/mcp` and

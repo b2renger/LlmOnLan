@@ -11,7 +11,9 @@
   `grantRequest`); the take is kept like a dropped file — File, **Fetch**, **Open data**
   (a data.gouv.fr dataset from a pasted link: its description, the whole-file column profile data.gouv.fr computed,
   a sample of ≤ 1000 rows — `graph/parts/opendata.mjs`, data.gouv.fr's public API v2 + tabular API only, every GET
-  through `io.ts`), **Receive**
+  through `io.ts`; since 2026-12-30, not released yet: data.gouv.fr stopped counting text columns, so the box asks its table service for the
+  counts of the columns that have few values, one GET a column, 40 at most, says nothing of a column nobody counted, and asks once more
+  after a 502, 503 or 504), **Receive**
   (a board's lines over USB serial — Web Serial in the page, the port picked by a person through main's
   `select-serial-port`, `src/main/serial.ts` + `net/serial.mjs` — or a topic of the farm's message bus through
   its WebSocket hub, `net/bus.mjs`, the one file that opens a WebSocket; lint rule 11 lets twelve network doors use
@@ -35,7 +37,8 @@
   is rewritten by `design/svg-sanitize.mjs` before it leaves the box, as text with the `svg` format — a Preview draws it,
   a File saves it; busy and starting pause the run, as the Sound box's do, and Run all carries on), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
-  (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, one generation per step on
+  (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, a result shown to the model whole under 4,000 characters, else shortened with what is
+  missing (2026-12-30), the last step only an answer, one generation per step on
   the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29, not released yet: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
   every step and its result; no output tool, never arms), **Converse** (2026-10-12, `graph/parts/converse.mjs` + the pure
   `graph/voice.mjs`, [docs/archive/plans/COMPUTER_VOICE_PLAN.md](../../docs/archive/plans/COMPUTER_VOICE_PLAN.md): a spoken conversation with the farm's model, for
@@ -54,7 +57,8 @@
   Repeat (*think*); Preview (+ p5.js/three.js/SVG/HTML/Markdown presets, and since 2026-09-28 **Graph**: node-link
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;
   since 2026-09-27 it hands on a
-  **PNG** of what it drew — SVG rasterised in the renderer — so a vision model can see its own work) and
+  **PNG** of what it drew — SVG rasterised in the renderer, 1,024 px on its longest side since 2026-12-30 (before, an SVG with no width came out at
+  300 × 150, and a model read the hours of a chart wrong 20 times of 20) — so a vision model can see its own work) and
   Code (a plain-words **What it does** line, and a fold that hides the program behind it), **Speak** (says text with the farm's voice or this computer's) and **Send** (OSC, Art-Net DMX, MQTT,
   WebSocket, HTTP POST, USB serial to a device, or a topic of the farm's message bus — through ONE choke point in main (USB and the bus: main decides, the page writes), `src/main/outputs.ts`: DISARMED by default
   and after every reload so a run is a dry run, arming asks and lists every target, a target from the
@@ -95,7 +99,7 @@
   stops its request; one whose request went to main by IPC (Fetch, a Home read, a Send) is let go after that grace,
   its request ending in main and its late answer dropped; a box answering within the grace keeps its answer. Code/p5/three/HTML run in ONE opaque-origin sandbox iframe (`sandbox/runner.html`,
   `allow-scripts` only, no network, vendored three r160 / p5 / matter, and d3 7.9 (2026-09-27, loaded for code that names
-  `d3.`); `sandbox/host.mjs` is the only iframe maker; the main process lets a subframe load only the app's own
+  `d3.`, an HTML page's scripts too since 2026-12-30); `sandbox/host.mjs` is the only iframe maker; the main process lets a subframe load only the app's own
   `runner.html`, compared without regard to case on Windows, `util.ts sameFileUrl`: an app path spelt `c:\` refused it
   and no sandbox started, review 2026-11-15, v0.2.18). A guest that stops answering (a loop) is torn down and rebuilt,
   never re-run; three such stalls in a minute pause it until a person runs again. Since 2026-12-10 the rebuild's first
@@ -141,6 +145,8 @@
   `remove_box`, `remove_arrow`, `rename_graph`) and run graphs through `computer/mcp-tools.mjs` — the Computer's own debug doors; no tool arms the outputs, and while a person has
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
   link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
+  Since 2026-12-30 (not released yet) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
+  characters is cut with its length, and `run_graph` answers at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, not released yet; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
   panel (`computer/published.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
   boxes whose text goes back; the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
@@ -158,8 +164,8 @@
   only: a graph that needs a picture is no tool of a chat. A page gets pictures back as data URLs, a Preview box giving the one it drew. **The person is asked once** per page and graph, with
   what goes in; the question's focus is on *Cancel*; the yes is kept in the client's own store (`computer:pages`, by project and graph), out of the project's folder where the agent writes, is
   shown in the Publish panel with *Take back*, and goes with the graph. After a No, the same page is refused for 30 s without a question. Refused before the Computer hears of
-  it: another web site (the request's `Origin` is checked), a second request while one runs, more than 12 MB. Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
-  LlmOnLan's own camera window, since a page in the Preview cannot open the camera. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
+  it: another web site (the request's `Origin` is checked), a second request while one runs, more than 12 MB (answered 413 with its own sentence; the helper makes a photo smaller first). Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
+  LlmOnLan's own camera window, since a page in the Preview cannot open the camera: after the question of the turn, never behind it, and not for 1.5 s after a *Cancel*. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
   *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`. Since 2026-09-30 the MCP
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only
   while a home is linked in **Preferences ▸ Home Assistant** (a person-typed address + long-lived token, the token `safeStorage`-encrypted in
