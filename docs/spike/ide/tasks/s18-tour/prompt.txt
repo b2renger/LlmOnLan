@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : une tour de jeu d'échecs avec ses créneaux.

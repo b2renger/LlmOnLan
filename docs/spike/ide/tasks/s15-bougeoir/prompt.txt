@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : un bougeoir tourné, pour une bougie de 22 mm.

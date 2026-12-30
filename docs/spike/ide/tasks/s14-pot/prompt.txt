@@ -1,0 +1,1 @@
+Je voudrais imprimer cet objet en 3D : un pot à crayons hexagonal avec trois compartiments.
