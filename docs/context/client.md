@@ -76,7 +76,7 @@
   A video or a sound result plays from a `data:` URL of the kept copy (`comfyq-media`), which the page's
   `media-src 'self' data:` allows (missing until 2026-12-23: the player was refused; harness k44 step 5b).
   A followed job **outlives a
-  restart of the app** (COMFYQ_FOLLOW_PLAN, 2026-12-29, not released yet): kept in the store under `comfyq:jobs` without its
+  restart of the app** (COMFYQ_FOLLOW_PLAN, 2026-12-29, released in v0.2.33): kept in the store under `comfyq:jobs` without its
   prompt, followed again once the farm that booked it is the active one, looked at once however old it is.
   Walked by the harness scenario `k44-comfyq-generate`. A model's required settings (a choice or a number with ComfyQ's
   default: shape, size, duration, steps, seed) are sent with their defaults, the seed drawn afresh (2026-12-22). **In Open
@@ -95,7 +95,7 @@
   job's time is said as such (*a job takes about 58 s*: Qwen4 read *about 58 s* as the clip's length). `model_guide` ends
   with the exact `machine` and `model` to give `generate`; the Computer tool's `comfyq_models` says it is ComfyQ's whole
   catalog for prompts written by hand, not what is open (with both tools on, Qwen4 answered *what can ComfyQ make?* from
-  it and tried to book a model no machine had). **Since COMFYQ_HANDOVER_PLAN (2026-12-29, not released yet)** those calls
+  it and tried to book a model no machine had). **Since COMFYQ_HANDOVER_PLAN (2026-12-29, released in v0.2.33)** those calls
   go to ComfyQ's own MCP server on a machine of the network (`src/main/comfyqOwn.ts`), not through the farm, which only
   lists the machines (its plugin off: the tool says so). The machine that answered last is kept (`comfyqMachine`) and
   asked first, unless the farm lists others and not it any more; else the first of the list that answers; when none answers, that is kept 30 s, so a message does not wait for the search each time (2026-12-30); its words and
@@ -121,7 +121,7 @@
     Generate (review 2026-12-24 L13, since v0.2.32). What the model needs is checked before
     a picture is sent (M3, since v0.2.32). An updated client keeps its Open WebUI until About's *Check for chat-engine update*, so both cases meet people.
   - **A picture and the *ComfyQ* tool in one chat** (the owner's chat of 2026-12-30: eight messages before a picture was made;
-    not released yet). The model learns that *Image* is on only by finding `generate_image` among its tools, so our words name
+    released in v0.2.33). The model learns that *Image* is on only by finding `generate_image` among its tools, so our words name
     that tool and tell the model to call it without looking first (`comfyqTools.ts` `IMAGE_SWITCH`; asked to look, Qwen4 said it had
     no such tool while it had it). With *Image* off Qwen4 does not call it, it asks the person for the switch; if a model does call
     it, Open WebUI answers *not found*. Each card that needs a file carries
@@ -219,19 +219,19 @@
   Arduino stub, never compiled for a board here; *untested on a board*, the owner 2026-12-14), and **computer-page** (since 2026-12-29, not
   released yet; `assets/skills/computer-page`, LlmOnLan's own: a page in front of a published graph of the Computer, [computer.md](computer.md)), and **motion** (since 2026-12-29, not
   released yet; `assets/skills/motion`, LlmOnLan's own, some rules of movement learned from cinetic, MIT: a film made of code,
-  **Films** below; harness `k47`), and **solid** (since 2026-12-30, not released yet; `assets/skills/solid`, LlmOnLan's own, the
+  **Films** below; harness `k47`), and **solid** (since 2026-12-30, released in v0.2.33; `assets/skills/solid`, LlmOnLan's own, the
   language described from sculta's guide, MIT: a solid object to look at or to print in 3D, **Solid objects** below; harness `k50`). Every bundled `SKILL.md` is at most 10 KB, named
   and described, sends the agent to no file beside it (the fence refuses `DATA_DIR/skills`) and carries its `LICENSE`
   when adapted (`test/chat/unit/skills.test.mjs`). History = git per project
   (`src/main/projectGit.ts`, isomorphic-git); **Share on the LAN** and **GitHub push/pull** are a person's clicks.
-  **Solid objects** (owner 2026-12-30, [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 7b, not released yet): `assets/sculta-0.6.0` holds
+  **Solid objects** (owner 2026-12-30, [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) step 7b, released in v0.2.33): `assets/sculta-0.6.0` holds
   sculta's web engine, unmodified (WebAssembly whose list of imports is empty: it can reach neither the disk nor the network), and our
   `solid.mjs`. `solid(program, { pieces })` builds a program written in sculta's language, gives three.js the object and saves it as
   .stl, .3mf, .step, .obj or .glb; it takes the parts that only served to make others out (they would fill a hole again), counts the
   separate pieces, and writes an error when something floats or a word is wrong, so the page check says it under the reply and
   *Try to fix the errors* sends it to the model. `view()` shows it on the ground, lit. `test/chat/unit/sculta-vendor.test.mjs` keeps
   the files upstream's and builds every program of the guide.
-  **A reply cut at its limit** (owner 2026-12-30, not released yet): a reply longer than the model may write at once loses the file it was
+  **A reply cut at its limit** (owner 2026-12-30, released in v0.2.33): a reply longer than the model may write at once loses the file it was
   writing (dsh drops the call and ends the turn). `studio.ts` now says so to the agent in the same turn (`CUT_PROMPT`), at most twice, and
   the step log says it to the person; a *Keep going* loop still ends there, as before.
   **Plan first** (2026-11-20, [STUDENT_PLAN_MODE_PLAN](../plans/STUDENT_PLAN_MODE_PLAN.md)): a person's switch per
@@ -283,7 +283,7 @@
   pages whose own JavaScript runs a step loop with the farm's model and the page's tools. The patch also fits compaction to small windows (v0.2.5: with dsh's 65536-token
   default headroom a 32k window never compacted). dsh sessions die with the process (no resume): a new one gets a
   recap of the thread. Preview = a static server per project on 127.0.0.1 (main's frame veto lets exactly that
-  origin in; a page's own Download link opens Electron's Save window since 2026-12-29, not released yet, and did nothing before), on the same port as last time (`DATA_DIR/lol-studio/preview-ports.json`; a taken port moves and is
+  origin in; a page's own Download link opens Electron's Save window since 2026-12-29, released in v0.2.33, and did nothing before), on the same port as last time (`DATA_DIR/lol-studio/preview-ports.json`; a taken port moves and is
   remembered), so what a page keeps in the browser survives a restart (review 2026-11-15 M2, fixed 2026-11-21). A
   project's Preview and its LAN share start and stop one call at a time, in order (`studio.ts` `inTurn`; review
   2026-11-29 L7, night n° 23, in v0.2.23): two refreshes start one server, and a share turned off while it was starting
@@ -296,7 +296,7 @@
   reads changed; the code and the data keep the old name (`renderer/chat/`, `#lolchat`, the `lol-chat` IndexedDB,
   the `chat` view value, `.lolchat.json` exports), so no history moves and old exports still import. Whether OWUI ships is `src/main/clientMode.ts` `OWUI_ENABLED` + the
   renderer's `NO_OWUI` (flip both; a no-OWUI build hides the Open WebUI button).
-  **Films** (since 2026-12-29, not released yet; LOL_MOTION_PLAN steps 1 and 1b): `/lol-motion.mjs` (`assets/agent-page/`) turns a page's list of shots into a
+  **Films** (since 2026-12-29, released in v0.2.33; LOL_MOTION_PLAN steps 1 and 1b): `/lol-motion.mjs` (`assets/agent-page/`) turns a page's list of shots into a
   film. One rule: `draw(g, t, s)` draws the moment `t` from `t` alone, on a canvas, so any moment can be asked for in any order and a slow
   computer makes the same film as a fast one. It plays the film, shows a contact sheet (12 pictures at most, each with its time and how
   much changed), **checks the film by code** (a shot that throws, is empty, or does not move unless it says `still`; two different pictures for one
@@ -425,7 +425,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   refused before Open WebUI stops and offered only as it is, **Use this folder** (`dataMigration.ts` `NOT_EMPTY`;
   2026-11-05, v0.2.16). A folder link inside a project is carried over as a link, and what it points to is never touched:
   the old folder is removed by `removeTree.ts`, never by a recursive `fs.rmSync`, which in Electron goes through such a
-  link and deletes what is behind it (2026-12-30, not released yet; up to v0.2.32 a move could do that). Default: `<userData>/owui-data`.
+  link and deletes what is behind it (2026-12-30, released in v0.2.33; up to v0.2.32 a move could do that). Default: `<userData>/owui-data`.
 - **Connection** — "Auto-search the subnet", "Rescan now", the **Search range** (`a.b . c–d . e–f`), and
   "Add by address" + chips (ComfyQ pattern). The farm list and the choice of farm live in the topbar popover.
 - **Creative apps** — the opt‑in Blender/mcpo toggle (on or off restarts Open WebUI once: the server is in its env,
@@ -457,7 +457,7 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
   `describe_toolsets`, `describe_tools`, `call_tool`): its description says so. UE 5.9 or later; run against a real
   editor (unreal-mcp 5.9.0, the same test): the level's actors, a viewport screenshot the model saw (Open WebUI showed
   it only inside the collapsed *Explored* group), and a point light added.
-  **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, *not released yet*; `src/main/appsDoor.ts`): the
+  **The creative apps, behind one tool** (APPS_DOOR_PLAN steps 1 and 2, released in v0.2.33; `src/main/appsDoor.ts`): the
   switch *Let the chat suggest this computer's apps* (on by default) and a row for each app the client starts itself
   (the thirteen of the ArtCraft suite: its switch, off by default, *Test connection*; those not installed are folded below, each
   with its page). No restart.
@@ -466,6 +466,9 @@ tools** · **Home Assistant** · startup & updates · **usage report** · about)
     own tool (Blender, Twinmotion, Unreal, ComfyQ, the Computer) is listed too, and a call to it is answered with where to
     switch it on. A new app is one row of the `APPS` table; its `tips` are a recipe given with its tools, where the app's own words
     lead a model astray (CADCraft, DesignCraft, FilmCraft, AniCraft).
+  - **On a Mac** (2026-12-30, read in the makers' repositories at each released version, never run on a Mac): an app is looked for in `/Applications` and
+    `~/Applications`. Nine carry their command line inside the `.app` (`Contents/MacOS/<id>-cli`); FilmCraft, GridCraft, SoundCraft and PDFCraft don't, so theirs is looked for where Homebrew puts it
+    (`/opt/homebrew/bin`, `/usr/local/bin`), and a row whose app is there without it says so, with the line to paste in Terminal (`macNeeds`).
   - **Two apps have no folder limit of their own** (`loose`: FilmCraft, GridCraft): every text of a call is searched for a path, and
     FilmCraft's commands that browse folders, open the microphone, fetch models or delete media never pass (`never`).
   - A bare file name is completed by the chat's folder before the app sees it (`placed`): the apps do not agree on what one means.

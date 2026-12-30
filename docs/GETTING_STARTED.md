@@ -376,7 +376,7 @@ first.
 
 ## The ArtCraft apps (opt-in)
 
-*Not in a release yet (after v0.2.32).* The chat can work in the creative apps of the **ArtCraft** suite that are installed on your
+*Since v0.2.33.* The chat can work in the creative apps of the **ArtCraft** suite that are installed on your
 computer. No app opens on the screen: you see its work as pictures in the answer.
 
 | Ask for | App | You get |

@@ -197,7 +197,11 @@ function createHelpers(ctx) {
         if (ctx.hasMock) {
             try { await req('POST', services + '/mock/reset', {}); } catch (e) { /* mock optional */ }
         }
-        return reload(Object.assign({ farm: 'mock', flags: {}, refreshMs: 4000 }, opts));
+        const o = Object.assign({ farm: 'mock', flags: {}, refreshMs: 4000 }, opts), state = await reload(o);
+        // The farm answers a moment after the page is ready; a message sent before gets "No farm yet" (k50 and p1-crash-checkpoint,
+        // 2026-12-30). A page with no model list (a skipped module) goes on after 3 s.
+        if (ctx.hasMock && o.farm === 'mock') await waitFor(() => { const m = /** @type {any} */ (document.getElementById('chat-model')); return !m || m.value ? true : null; }, { timeout: 3000 }).catch(() => {});
+        return state;
     }
 
     // ---- input -------------------------------------------------------------------------------

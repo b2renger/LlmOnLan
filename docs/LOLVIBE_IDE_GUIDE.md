@@ -160,7 +160,7 @@ with **Open in browser** on this computer.
 
 ### A page in front of a graph
 
-*Not in a release yet (after v0.2.32).* The **Computer** can be the back of a small app, and a page the front: *"I take a photo or choose one, and my graph "Caption my photo" writes
+*Since v0.2.33.* The **Computer** can be the back of a small app, and a page the front: *"I take a photo or choose one, and my graph "Caption my photo" writes
 the caption under it"*.
 
 1. In the Computer, open the graph and press **Publish**. Tick what goes in (a Text or an Image box nothing is wired into) and what comes out, give
@@ -263,7 +263,7 @@ are hidden on screen. Pictures come only from files in the project.
 
 ### A film made of code (motion)
 
-*Not in a release yet (after v0.2.32).* Ask for a short film, 10 to 30 seconds: *"un titre animé de 10 secondes pour nos portes
+*Since v0.2.33.* Ask for a short film, 10 to 30 seconds: *"un titre animé de 10 secondes pour nos portes
 ouvertes"*, *"a 20 second film of these figures"*, *"une vidéo de 30 secondes qui présente le projet, avec les images de refs"*. The agent
 writes one page made of **shots**, with people, objects and places that LlmOnLan already knows how to draw. **Name a style in your message, or let
 the agent choose:** *affiche* (a flat poster), *papier découpé* (cut paper), *riso* (two printed inks), *carnet* (drawn by hand, or chalk on a blackboard),

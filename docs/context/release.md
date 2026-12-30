@@ -160,6 +160,11 @@ Checked so far:
 - `releaseSum` with its own getter against v0.2.31's two Windows archives: `null` (404) in 0.2–0.3 s;
 - all on 2026-12-25.
 
+**The client's tests on a real Mac** (since 2026-12-30; `.github/workflows/mac-check.yml`): each push of the `night` backup that changes `shell/` runs the unit
+suite and the whole client harness on `macos-latest`, and keeps the logs, the pictures and `failed.txt` for seven days (`gh run download <id> -R b2renger/LlmOnLan`). It builds no installer. The
+sessions work on Windows and the owner tests on a Mac: read it before a tag. `.github/workflows/mac-apps.yml` does the same for the creative apps: it installs the
+thirteen of ArtCraft from their makers' releases and runs our *Test connection* on each (`shell/test/real-apps.cjs`), at each backup that changes `appsDoor.ts` or that test.
+
 **A local test build for the owner** (Windows, before a release; the sessions' way since night n° 12): in `shell/` or
 `farm-app/`, with `ELECTRON_RUN_AS_NODE` cleared, `npm run build && npx electron-builder --win --publish never
 -c.extraMetadata.version=<the last release>+n<session>`, e.g. `0.2.20+n16`, `0.0.54+n16`. The `+…` is build metadata:

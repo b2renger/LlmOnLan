@@ -1,7 +1,7 @@
 # APPS_DOOR_PLAN: the ArtCraft suite, SketchUp and Rhino as tools, and a chat that knows them
 
-**Status: steps 0 and 1 approved by the owner, 2026-12-29 (20:22), with the sentence for privacy.md and the door selected in new
-chats. Steps 0 and 1 are done (the same evening, below; step 1 is not released yet); steps 2 to 6 wait for the owner's word.** The owner's asks: *"I want one for
+**Status: steps 0 to 2 are released in client v0.2.33 (approved by the owner, 2026-12-29 20:22 and 2026-12-30 13:40 and 19:21): PhotoCraft and the twelve other ArtCraft apps, on Windows and, written from the
+makers' files but never tried, on a Mac. Step 3 (the chat suggests) is approved with its sentence (LEARN_AND_SUGGEST_PLAN step 1). SketchUp waits for the owner's account, Rhino for a computer that has it.** The owner's asks: *"I want one for
 sketchup, one for rhino, one for the ArtCraft suite. They should all work the same way we established for unreal, twin
 motion, blender and comfyq"* (18:29), and *"the chat needs to be aware of all the available tools and should be able to
 suggest those to the user when it is pertinent"* (19:46). Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the evidence
@@ -103,8 +103,7 @@ person's computer; only the model is shared.
    change took 102 calls where a crop does it, so each app deserves a few lines of recipes.
 2. **The rest of the suite.** Each app: installed or not, its version, its switch. *Done when:* each of the eight jobs of
    today passes through the door; FilmCraft only with its folder check.
-   **Prepared 2026-12-30, held for you** (night n° 50 was a review, which builds nothing on `main`): all **thirteen** apps of the suite, not eight, on the local
-   branch `held-n50` of this computer. Each did its job once at least, its file opened and looked at ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*). A simple job takes
+   **Released in client v0.2.33** (the owner, 2026-12-30 19:21): all **thirteen** apps of the suite, not eight. Each did its job once at least, its file opened and looked at ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*). A simple job takes
    one to three minutes, a layout or a drawing to scale up to five. In the real client: the thirteen rows with *Test connection*, and a logo made from an Open WebUI chat. Three things to decide:
    - **All thirteen, or some?** Recommended: all, with CADCraft's plans said to be checked line by line: 2 of 4 were right.
    - **FilmCraft and GridCraft have no folder limit of their own.** Our check reads every text of a call, and FilmCraft loses the commands that no path can hold back
@@ -124,7 +123,7 @@ person's computer; only the model is shared.
    **Measured 2026-12-30** (physika 0.5.0 in Blender 5.1, installed with your yes): with the guide Qwen4 does a falling silk and
    a jelly cube 6 times out of 6, without it 1 time out of 6 ([RESULTS](../spike/RESULTS.md) ▸ *physika through Blender's
    tool*). [The guide](../spike/blender/physika-guide.txt) is written. *Left:* give it to the model only when Blender has the
-   add-on. That changes the client, which waits for your test T17.
+   add-on. That changes the client: after v0.2.33.
 
 Each step brings its help text, its tests, and its line of [owui-contract](../context/owui-contract.md).
 

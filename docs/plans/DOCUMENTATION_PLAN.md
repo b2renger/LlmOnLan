@@ -1,6 +1,6 @@
 # DOCUMENTATION_PLAN: one guide, with an example and a picture for every feature
 
-**Status: approved by the owner, 2026-12-30** (13:40, *"Yes to all your recomendation"*: inside the client and on the web, English first and French after, starting once v0.2.33 is out). Nothing is built. The owner's ask (2026-12-30, 00:57): *"At some point we
+**Status: approved by the owner, 2026-12-30** (13:40, *"Yes to all your recomendation"*: inside the client and on the web, English first and French after, starting once v0.2.33 is out). **Changed by the owner the same evening (19:21): *"I want tutorials for every features in a docs tab in app that is detachable, it needs screen shots and concise and clear explanations. I will validate them one by one as working."* So a Docs tab in place of *Help* in the browser.** Nothing is built. The owner's ask (2026-12-30, 00:57): *"At some point we
 also should have a full documentation with examples and tutorial for all the features we have"*. Size **M** for steps 1
 and 2, then **S** a chapter.
 

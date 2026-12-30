@@ -135,6 +135,8 @@ export default [
     {
         name: 'h0-bridge-extract',
         needsMock: true,
+        // Its farm=fallback-keyed asks a farm with a password without one, on purpose: on a busy computer the refusal lands in time.
+        allowConsoleErrors: [/Failed to load resource: the server responded with a status of 40[01]/],
         // window.__lolFarm is built by the REAL publishFarm sliced out of app.js — not by a copy.
         run: async (h) => {
             const farm = await h.waitFor(() => window.__lolFarm || null);
@@ -446,7 +448,7 @@ export default [
                 btn.addEventListener('dblclick', (e) => { t(e); seen.dbl++; });
                 box.addEventListener('pointermove', (e) => { if (e.buttons) seen.moves++; });
                 box.addEventListener('wheel', (e) => { t(e); seen.wheel = { dy: e.deltaY, ctrl: e.ctrlKey }; });
-                input.addEventListener('keydown', (e) => { t(e); seen.keys.push((e.ctrlKey ? 'Ctrl+' : '') + e.key); });
+                input.addEventListener('keydown', (e) => { t(e); seen.keys.push((e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + e.key); });
                 return true;
             });
             try {

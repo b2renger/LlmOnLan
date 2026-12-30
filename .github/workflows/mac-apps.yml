@@ -1,0 +1,50 @@
+# The creative apps on a real Mac (2026-12-30): each app of the ArtCraft suite is installed from its maker's release, then
+# LlmOnLan's own code looks for it and runs its "Test connection" (shell/test/real-apps.cjs), and VectorCraft exports a shape.
+# FilmCraft, GridCraft, SoundCraft and PDFCraft have no command line inside their .app: first our sentence must say so, then the
+# Homebrew line it gives must work. By hand, or when the door's code changes on the `night` backup. It publishes nothing.
+
+name: mac-apps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['shell/src/main/appsDoor.ts', 'shell/test/real-apps.cjs', '.github/workflows/mac-apps.yml']
+    branches: [night]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-apps
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: shell
+      - name: Install each app, look for it, test it, take it away again
+        working-directory: shell
+        run: |
+          bad=0; out="$RUNNER_TEMP/apps.txt"; : > "$out"
+          for id in photocraft vectorcraft designcraft figcraft effectcraft anicraft cadcraft deckcraft wordcraft filmcraft gridcraft soundcraft pdfcraft; do
+            d="$RUNNER_TEMP/$id"; mkdir -p "$d/mnt"
+            name=$(gh api "repos/storytold/$id/releases/latest" --jq '[.assets[].name | select(test("macos-(aarch64|universal)\\.dmg$"))] | sort | .[0]')
+            gh release download -R "storytold/$id" -p "$name" -D "$d"
+            hdiutil attach -nobrowse -readonly -quiet -mountpoint "$d/mnt" "$d/$name"
+            app=$(ls -d "$d"/mnt/*.app | head -1); cp -R "$app" /Applications/; hdiutil detach -quiet "$d/mnt"
+            echo "$name: $(basename "$app"), inside: $(ls "/Applications/$(basename "$app")/Contents/MacOS" | paste -sd' ' -)" | tee -a "$out"
+            case $id in filmcraft|gridcraft|soundcraft|pdfcraft)
+              if node test/real-apps.cjs $id | tee -a "$out" | grep -q "brew install $id-cli"; then brew install -q "$id-cli" > "$d/brew.log" 2>&1 || { tail -5 "$d/brew.log" | tee -a "$out"; }; else bad=1; fi ;;
+            esac
+            node test/real-apps.cjs $id | tee -a "$out" | grep -q '^ok' || bad=1
+            rm -rf "/Applications/$(basename "$app")" "$d"
+          done
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$out" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit $bad

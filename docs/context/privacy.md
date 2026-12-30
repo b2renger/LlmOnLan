@@ -57,11 +57,11 @@
   person picks it in the file window; it is copied under `DATA_DIR/apps`, beside what the app makes, and stays there until
   the person deletes it. The names of the picked files, and which creative apps are switched on, go to the farm's model too;
   this computer's paths, which hold the person's name, are taken out of what the model reads — the owner's yes
-  2026-12-29 20:22, and 2026-12-30 13:40 for the copies, the names and *which are switched on* (APPS_DOOR_PLAN; **not released
-  yet**). The name and the description of a graph a person published, and the names of what goes in and what comes out, go to
+  2026-12-29 20:22, and 2026-12-30 13:40 for the copies, the names and *which are switched on* (APPS_DOOR_PLAN; released
+  in v0.2.33). The name and the description of a graph a person published, and the names of what goes in and what comes out, go to
   the farm's model with each message of a chat where the Computer's tool is on, and to LOL Vibe's agent when *Use the
   Computer* is on — the owner's yes 2026-12-29 20:22, and 2026-12-30 13:40 for the names and the agent
-  (COMPUTER_BACKEND_PLAN step 2; **not released yet**);
+  (COMPUTER_BACKEND_PLAN step 2; released in v0.2.33);
   web‑search queries, only in a chat whose person turned web search on (off by default: the globe button), to the
   farm's SearXNG, which asks seven public engines from the farm's address (DuckDuckGo, Bing, Seznam, Mojeek, Qwant,
   Swisscows and Wikipedia: `farm/src/searxng.js` `keep_only`), so that chat's search words leave the LAN (the owner's
@@ -99,7 +99,7 @@
   LOL Vibe chat; from Open WebUI, a sound in Open WebUI's data, a video in `comfyq-results`, a picture in both: in
   `comfyq-results` too since 2026-12-23, the owner's *"fix the picture now"*, so the answer shows it through a link the
   client's own listener serves on this computer only). **Open WebUI's *ComfyQ* tool since
-  [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md)** (the owner's yes, 2026-12-29 18:29; not released yet): the
+  [COMFYQ_HANDOVER_PLAN](../plans/COMFYQ_HANDOVER_PLAN.md)** (the owner's yes, 2026-12-29 18:29; released in v0.2.33): the
   prompt, the job's choices and the name *LlmOnLan* go from this computer straight to a ComfyQ machine of this network,
   no longer through the farm, which only says where the machines are; that machine may pass the job to another ComfyQ
   machine that has the model. A picture is kept in the data folder and a sound in Open WebUI's data, as before; a video

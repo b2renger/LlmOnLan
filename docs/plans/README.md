@@ -4,13 +4,8 @@
 of the plans now in [../archive/plans/](../archive/plans/) are here, one line each, so nothing open hides in the
 archive. Released 2026-11-09: client v0.2.16 and Farm app farm-v0.0.52, with the review's fixes.*
 
-**What *unreleased* means below (checked in git, 2026-12-29):** an item marked *unreleased* or *not released yet* and built
-before 2026-12-29 17:30 has shipped since, in client **v0.2.32** (2026-12-29), Farm app **farm-v0.0.71** (the same day) or
-an earlier release. On `main` and not released: for the client, ComfyQ's own server behind Open WebUI's tool
-(`3065ccf5`), Generate following its job after a restart (`40c56651`), the Computer's new tools, the apps' door, a graph
-published as a tool, a page in front of one, films made of code (`8b4a16d0` to `7bf1de65`), and the fixes of the review of
-2026-12-30 (`7289599a`, `a904950f`, `0230c417`, `1961eebf`, `1ddc9d00` and the last one, M12 and M13), seventeen of them of faults in the released v0.2.32; for the farm, the first item after the next
-chapter's steps below ([status](../context/status.md)).
+**What *unreleased* means below (2026-12-30):** an item marked *unreleased* or *not released yet* and built before 2026-12-30 19:30 has shipped since,
+at the latest in client **v0.2.33** and Farm app **farm-v0.0.72** (both 2026-12-30). What each release holds: [status](../context/status.md).
 
 Sizes: **S** under a day, **M** a few days, **L** a week or more. The owner's direction behind the order: one big
 box serves the class (20–30 people, 50 at most) with vLLM; the operator does everything from the app; nothing is
@@ -54,9 +49,9 @@ processed in a cloud; the code follows the ponytail ladder.
   finding's fix, written 2026-12-21; released in farm-v0.0.68 and v0.2.31.
 - [COMFYQ_HANDOVER_PLAN.md](COMFYQ_HANDOVER_PLAN.md) — **ComfyQ in Open WebUI: from LlmOnLan's tool to ComfyQ's own MCP
   server** (the owner's decision of 2026-12-23 12:04 (2)). **Approved 2026-12-29 18:29, built the same day**
-  (`3065ccf5`); not released.
+  (`3065ccf5`); released in v0.2.33.
 - [COMFYQ_FOLLOW_PLAN.md](COMFYQ_FOLLOW_PLAN.md) — **LOL Vibe's Generate: a job still followed after the app restarts**
-  (review 2026-12-24 L4). **Approved 2026-12-29 18:29, built the same day** (`40c56651`); not released.
+  (review 2026-12-24 L4). **Approved 2026-12-29 18:29, built the same day** (`40c56651`); released in v0.2.33.
 - [NEXT_CHAPTER_OVERVIEW.md](NEXT_CHAPTER_OVERVIEW.md) — **the map of the plans of 2026-12-29** (apps as tools, the
   Computer as a backend, vision and sound, LOL Motion, helper models, Pi; and since 20:22 a local live conversation,
   teaching a model, exporting an app; Gemini Live is set aside). The first steps of four are
@@ -77,26 +72,30 @@ file stays the whole list.
 ## 1. Now
 
 **The next chapter's approved steps** (the owner, 2026-12-29 20:22: *"start with the apps and the computer"*), in this order:
-   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 and 1, the door with PhotoCraft: **done the same evening**, not released yet.
-   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **done the same evening**, not released yet.
-   3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 1, the skill and three test films: built the same night, not released yet. The owner: *"pretty basic"*, subjects and
-      styles are wanted (2026-12-30 00:22): **step 1b built the same night**; next, how people sit, walk and differ, before the window (the owner, 2026-12-30 13:40).
+   1. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) steps 0 to 2, the door with the thirteen ArtCraft apps: **released in v0.2.33**.
+   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md) steps 1 to 3, a chat's tools, a published graph, a page in front: **released in v0.2.33**.
+   3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) steps 1 and 1b, films in LOL Vibe, and 7b, solid objects to print: **released in v0.2.33**. **Next, now: the LOL Motion tab** (the owner,
+      2026-12-30 19:21): steps 2, 3 and 5, then 4, 7a, 6 and 7. People who sit and walk (1c) with it if time allows.
    4. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md) steps 1 to 3, the test of the small models: **done the same evening**, no helper earns its place on
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
-**Then, asked by the owner in the night of 2026-12-30:**
-   1. **Preferences, restructured and reordered** (00:57). No layout was given: the session shows the new order with screenshots. **Prepared, held** on the local branch
-      `held-n50` (night n° 50): its picture is in that night's report, and **it goes on `main` after v0.2.33 (the owner, 13:40)**. **S** from there.
-   2. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) **step 2**, every ArtCraft app behind the door (00:57: *"for now I only see photocraf, we need all the apps"*). **Prepared, held** on the same
-      branch: thirteen apps, each tried on a job ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*); **on `main` after v0.2.33, all thirteen (the owner, 13:40)**. **S** from there.
-      **Also held, on the local branch `sculta-bundle`** (2026-12-30, the owner's two yes of 17:39 and 17:40), for `main` after v0.2.33 and after `held-n50`: solid objects to print in LOL Vibe ([LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) step 7b), a reply cut at its limit that goes on by itself ([PI_IDEAS](../research/PI_IDEAS_2026-12-30.md), 2), and the harness's fixed page size. **Before it merges:** one more line in the guide `solid` (a spout starts inside the pot, not inside its wall: one teapot of three would leak), then the ten new objects asked again with the final guide, on a Spark.
-      **And on `comfyq-chat-pictures`** (2026-12-30, the owner's log of 16:57): a picture changed by ComfyQ inside the chat without the detours (one commit; it merges cleanly with `main` and the two branches above). In v0.2.33 or after it: asked on 2026-12-30.
+**The release after v0.2.33** (the owner, 2026-12-30 19:21 and 19:37), in this order:
+   1. **The LOL Motion tab** (above), with the tabs' new names and order: *LOL Chat · LOL Motion · LOL Vibe · LOL Computer*.
+   2. **A Docs tab inside the app, which can leave the window**, one tutorial a feature with pictures of the real app, each one validated by the owner: [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md).
+   3. **ComfyQ from the chat for everything it can make** (3D, video, sound): a window of ours asks for the file and sends it to the machine that has the card. The sentence for privacy.md is approved
+      ([DECISIONS](../sessions/DECISIONS.md), 2026-12-30 19:37). **M**.
+   4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1), its sentence approved. **S**.
+   5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **M**.
+   6. **The faults filed on 2026-12-30** (section 4 says how each is reproduced): the page check and WebTransport, the Computer's dead sandbox. **S** each.
+
+**The farm release after v0.0.72:** [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) (it looks at the computer and chooses the model), **Strata as an engine beside Ollama** (the owner, 19:37; its plan first), Qwen4's cooler settings.
+
+**Also from the night of 2026-12-30:**
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
       Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
-   4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md): **both places, English first then French: yes (13:40)**, starting once v0.2.33 is out.
 
-- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 26 findings, all fixed the same night, not
-  released yet. Left from its questions:
+- **Review 2026-12-30** ([SESSION_REVIEW_2026-12-30](../reviews/SESSION_REVIEW_2026-12-30.md)): 26 findings, all fixed the same night,
+  released in v0.2.33. Left from its questions:
   - **a lesson's tick looks at what came out**, not only that the box ran (lesson 12 ticked every step over a notice instead of a chart). A new
     kind of check: the owner's yes first. **S to M.**
   - **a class behind one address and data.gouv.fr**: an Open data read is 17 GETs for the festivals file, 48 at most, and the table service takes 100 a
@@ -110,11 +109,11 @@ file stays the whole list.
   asked the machine it used last even when the farm listed others and not it. Two are not: a card is called large enough while a start refuses it only between
   15.5 and 16.75 GB (25.5 and 26.5 with document reading) at 128k a person, and the refusal says to lower the context; and a wait after a wrong farm password on
   ComfyQ's routes protects nothing while the chat's own gate answers at once.
-- **On `main` since 2026-12-29, for the Farm app after farm-v0.0.71:** the five held patches of nights n° 47 to 49
+- **Released in farm-v0.0.72:** the five held patches of nights n° 47 to 49
   (`6284877a`: `lol init`'s hint, and tests for eighteen behaviours none guarded) and the gate's own connection for each
   request (`23c18e5d`: a chat could be told the model server was not answering when it was). 372 on both Nodes.
 - **Review 2026-12-24** ([SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md)): fixed; M4 released in
-  farm-v0.0.71. L4's rest is built ([COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md), 2026-12-29), not released. Waiting on
+  farm-v0.0.71. L4's rest is built ([COMFYQ_FOLLOW_PLAN](COMFYQ_FOLLOW_PLAN.md), 2026-12-29), released in v0.2.33. Waiting on
   the owner (section 4): the farm's half of M1's lockout.
 - **[OWUI_IMAGE_EDIT_PLAN](OWUI_IMAGE_EDIT_PLAN.md): a picture attached in an Open WebUI chat, edited by ComfyQ**
   (approved 2026-12-23): built the same day, released in v0.2.31. Left: the owner's run with a photo (HUMAN_TESTS T16).
@@ -492,9 +491,9 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4). Neutrino-2 was run on 2026-12-30, its network cut:
      as right as Qwen4 on the three jobs, so nothing changes for the farm.
   6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. **Done 2026-12-30:** ours 14 of 24, Pi 12, Pi running `node` 18. Our agent stays. From Pi's ideas (the owner, 17:40: *"Yes to all"*): the safety review
-     is done ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md), step 2 waits for the owner); a reply cut in the middle of a file is written, for after v0.2.33; a word to the agent while it works has [its plan](SPEAK_WHILE_IT_WORKS_PLAN.md).
+     is done ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md); step 2, the agent running its own programs, off until a person turns it on, has the owner's yes since 2026-12-30 19:21); a reply cut in the middle of a file goes on by itself since v0.2.33; a word to the agent while it works has [its plan](SPEAK_WHILE_IT_WORKS_PLAN.md), approved on 2026-12-30.
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
-     evening (22 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
+     evening (22 GB, the owner's yes of 2026-12-30 19:40). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
   9. [EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md): a page and its graphs as a folder that runs without LlmOnLan.
   10. [LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) (2026-12-30, the owner's ask of 13:56): lessons in the app, an example for each
@@ -526,17 +525,15 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 - **`privacy.md` still says *Not checked yet*** for Basalt's outward connections, looked at once on 2026-12-16
   (review 2026-12-21 L7). Proposed: *Looked at once (2026-12-16): one socket on 127.0.0.1, none outward; not watched
   over time.* The file is the owner's to reword.
-- **Two faults of the released client, found by the safety review of 2026-12-30** ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md), reproduced by `docs/spike/runs/run-limits/window.cjs leaks`), to fix after v0.2.33 (`shell/` is frozen until T17): (1) the page check lets a page reach outside by WebTransport: a content policy is the likely cure, not tried; it must keep the offline note and make no false error; with its test, **S**;
+- **Two faults of the released client, found by the safety review of 2026-12-30** ([RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md), reproduced by `docs/spike/runs/run-limits/window.cjs leaks`), to fix in the release after v0.2.33: (1) the page check lets a page reach outside by WebTransport: a content policy is the likely cure, not tried; it must keep the offline note and make no false error; with its test, **S**;
   (2) a page's `<link rel="dns-prefetch">` has a name looked up, in the page check and in the Computer's sandbox: no cure found yet, low.
-- **LOL Vibe gives a ComfyQ address that doesn't open** (found 2026-12-30, in the released client): `pageOf` in `shell/renderer/chat/app/comfyq.mjs:67` writes the machine's service port (3000: *Cannot GET /* in a browser) where the page for people is on 5173. Open WebUI's side is repaired on `comfyq-chat-pictures`; this one goes with it, or right after v0.2.33.
 - **The Computer's sandbox can stay dead** (found 2026-12-30 in the test client, the same on `main` and on the branch; likely in the released client, not tried there): a sketch that tries to leave for a website is refused, as it must be; if a later sketch then loops for ever, no box can draw again, even after the page is loaded again. Restarting the app should cure it (not tried). Reproduced each time by `node test/chat-harness/run.js --only c3-sandbox-navigate,k12-sandbox-paused-after-three-stalls-says-so-and-run-all-brings-it-back` (from `shell/`). The cause isn't found; rare for a person. To fix after v0.2.33, with that pair as its test, **S**.
-- **The client harness depended on the screen:** at 125 % (this computer since 2026-12-30) `k11-live-l1…`, `k30-page-error…`, `k5-lessons-every-lesson…` and `s0-projects-memory` fail on `main`. Repaired on `sculta-bundle` (the page's size and the scale are fixed by the harness); until it is on `main`, those four are no finding.
 - **[VIBE_RUN_PLAN](VIBE_RUN_PLAN.md): LOL Vibe's agent runs what it writes** (2026-12-20, default taken 2026-12-21: the plan waits; the owner, 2026-12-19
   20:48: *"maybe we should add this possibility"*). Measured in the coding lab: the same model through LOL Vibe's
   agent (which runs nothing) and through Claude Code (which may run `node`): Muse Glimmer 1.5 15/18 against 18/18 on
   the lab tier, Mistral 5 Nano 17/18 against 18/18, Qwen4 14/18 against 17/18, and on the two-file projects Qwen4
   1/6 against 5/6. On 2026-12-30, Pi with and without `node`: 18 and 12 of 24. **The safety review is done** (owner 17:40; [RUN_SAFETY](../research/RUN_SAFETY_2026-12-30.md)): a web worker in a closed window let nothing out by any of its 14 roads, and ran 130 of the 130 programs that Pi's agent had written. Proposed: a `run` tool on that,
-  off by default. **It waits for the owner's word on step 2**; the other question is whether the docs
+  off by default. **Step 2: yes, the owner, 2026-12-30 19:21**, after v0.2.33; the other question is whether the docs
   should say how to point a coding tool at a farm, which a farm as released already serves (measured through
   spark-59f9's gate, 2026-12-20). **S** then **M**. LOL Vibe.
 - **A looping sketch's guest process spins a core for about 12 s** (night n° 31, measured: the frame is torn down at

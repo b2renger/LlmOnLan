@@ -1,6 +1,6 @@
 # VIBE_RUN_PLAN: LOL Vibe's agent runs what it writes
 
-**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); steps 2 and 3 proposed, 2026-12-20, and they come back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
+**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), to be built after v0.2.33; step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
 Vibe's agent has no shell and never runs its code, unlike Claude Code"*): *"maybe we should add this possibility"*.
 This plan says what it would be, what it was measured to bring, and what it risks. Nothing is built.
 
