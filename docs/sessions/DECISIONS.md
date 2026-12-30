@@ -11,6 +11,9 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, defaults taken for the night n° 50 (02:00)**, the five questions asked in the chat at 01:50 having no answer yet: the films' later steps wait for the owner's eye;
+  the agent does not get a picture of its own film by itself; the farm stays open (no evening of capacity measurements); LibreYOLO26 is not downloaded; privacy.md stays as it is.
+  Two readings stated there, to correct if wrong: nothing of Google's is built (a local conversation instead), and nobody is named by their face.
 - **2026-12-30, the chat (01:16), at night; recorded 01:30.** On the farm's *Plan capacity* page: *"I see that the plan capacity is not really helpufull or thourough, there is a
   lot of outdated info, and it lacks some measurements you should take notes to fix that"*. The notes are [CAPACITY_PAGE_PLAN](../plans/CAPACITY_PAGE_PLAN.md). Read as: notes and a plan now;
   the figures that were simply wrong are corrected; the measurements and the new page wait for the owner's yes.
