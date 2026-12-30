@@ -355,7 +355,7 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
   const mods = {
     assert: assertLike, 'assert/strict': strictLike, test: testLike, fs: fsLike, 'fs/promises': fsPromises, path: pathLike, 'path/posix': pathLike, util: utilLike, events: EventEmitter, process: proc, console: consoleLike,
     timers: part('timers', { ...timers, promises: timersPromises }), 'timers/promises': timersPromises, perf_hooks: part('perf_hooks', { performance }), buffer: part('buffer', { Buffer, Blob, atob, btoa }),
-    os: part('os', { EOL: '\n', platform: () => 'linux', type: () => 'Linux', arch: () => 'x64', tmpdir: () => '/tmp', homedir: () => '/', cpus: () => [], hostname: () => 'run' }),
+    os: part('os', { EOL: '\n', platform: () => 'linux', type: () => 'Linux', arch: () => 'x64', tmpdir: () => '/tmp', homedir: () => '/home/run', cpus: () => [], hostname: () => 'run' }),
     url: part('url', { URL, URLSearchParams, fileURLToPath: (u) => full(u instanceof URL ? u : String(u)), pathToFileURL: (p) => new URL(`file://${encodeURI(full(p))}`) }),
     module: part('module', { createRequire: (from) => requireFrom(pathHas.dirname(full(from))), builtinModules: [] }),
   };

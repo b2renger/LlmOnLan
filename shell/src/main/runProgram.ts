@@ -12,7 +12,7 @@ export const RUN_SCHEME = { scheme: 'lolrun', privileges: { standard: true, secu
 const HOME = 'lolrun://program/';
 
 export const RUN_MS = 10_000;
-/** The most a program's window may hold. Its page and stand-in take about 60 MB before the program starts. */
+/** The most a program's window may hold. It holds about 110 MB before the program starts. */
 export const RUN_MEMORY_MB = 600;
 /** What it may print, for each of its two outputs; the rest is dropped where it is written. */
 export const RUN_WORDS = 64 * 1024;
