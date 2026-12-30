@@ -29,6 +29,20 @@ const writeFor = (key, title, mode, ask, extra) => ({
   wires: [{ from: 'e_write', to: 'e_draw', port: 'content' }],
 });
 
+/** A table with two cups, a plate and a book: something to look for. */
+const cup = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ c) => `  <g transform="translate(${x} ${y})"><path d="M48 14 h10 a14 14 0 0 1 0 30 h-10" fill="none" stroke="${c}" stroke-width="7"/><path d="M0 0 H50 L46 58 Q45 64 38 64 H12 Q5 64 4 58 Z" fill="${c}"/><ellipse cx="25" cy="1" rx="25" ry="6" fill="#4a2a18"/></g>`;
+const CUPS = [
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">',
+  '  <rect width="400" height="300" fill="#e9dfcd"/>',
+  '  <rect y="120" width="400" height="180" fill="#b98a5c"/>',
+  cup(60, 100, '#c8452b'),
+  cup(290, 150, '#2f5fa8'),
+  '  <ellipse cx="190" cy="230" rx="62" ry="24" fill="#f6f3ec"/>',
+  '  <ellipse cx="190" cy="228" rx="42" ry="15" fill="#e3ded2"/>',
+  '  <path d="M165 118 h84 l10 34 h-86 Z" fill="#3f7a58"/>',
+  '</svg>',
+].join('\n');
+
 export const THINK = [
   {
     key: 'ask',
@@ -95,6 +109,25 @@ export const THINK = [
       { from: 'e_write', to: 'e_code', port: 'code' },
       { from: 'e_code', to: 'e_view', port: 'content' },
     ],
+  },
+  {
+    key: 'where-is-it',
+    title: 'Where is it?',
+    needsFarm: 'one with a model that can see and say where (Qwen4 can; try another model on a picture you know first).',
+    what: 'Finds things in ONE picture. You write what to look for, "the cups" or "les tasses"; the model draws a box around each one and counts them.',
+    inputs: [['Inputs', 'one picture: an Image box, or a box that draws one (SVG, p5.js sketch…)']],
+    output: 'JSON: count, and found, a list with for each thing what it is and its box: x, y (top left corner), w and h, as parts of the picture from 0 to 1.',
+    howto: [
+      'Press Run all: the picture shows in the box with its boxes drawn on it. Then write "the plate", or "everything blue".',
+      'Look before you trust it: small, half hidden or very alike things are where it goes wrong.',
+      'In a p5.js sketch, a found thing f is drawn with rect(f.x * width, f.y * height, f.w * width, f.h * height).',
+      'Wire it into a Condition to act on the count. One picture = one generation.',
+    ],
+    parts: [
+      { id: 'e_svg', type: 'preview', x: 0, y: 0, w: 380, h: 460, settings: preset('svg', { source: CUPS }) },
+      { id: 'e_where', type: 'ask', x: 440, y: 0, w: 380, h: 480, settings: preset('where-is-it') },
+    ],
+    wires: [{ from: 'e_svg', to: 'e_where', port: 'in' }],
   },
   {
     key: 'write-laya',

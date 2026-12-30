@@ -58,7 +58,7 @@ export default (test) => {
   });
 
   test('what can not be published: a box that waits for a person, a file nobody has run, nothing that comes out', () => {
-    for (const type of ['button', 'confirm', 'dialog', 'converse', 'receive', 'trigger']) {
+    for (const type of ['button', 'confirm', 'dialog', 'converse', 'watch', 'receive', 'trigger']) {
       const g = graph(PUB);
       g.parts.push(part('w', type));
       assert.deepEqual(blocked(g, specs), { why: 'waits', type });

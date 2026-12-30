@@ -16,9 +16,13 @@ app.commandLine.appendSwitch('use-fake-ui-for-media-stream');
 // Converse (docs/archive/plans/COMPUTER_VOICE_PLAN.md §11): the fake microphone plays a WAV instead of its tone — run.js writes a
 // speech-like loop (chat-harness/mic-fixture.js) and names it here. Chromium loops the file.
 if (process.env.LOL_HARNESS_MIC_WAV) app.commandLine.appendSwitch('use-file-for-fake-audio-capture', process.env.LOL_HARNESS_MIC_WAV);
+// Watch (COMPUTER_SENSES_PLAN): the fake camera plays a film instead of its test pattern (chat-harness/camera-fixture.js).
+if (process.env.LOL_HARNESS_CAMERA) app.commandLine.appendSwitch('use-file-for-fake-video-capture', process.env.LOL_HARNESS_CAMERA);
 // Nothing a scenario plays reaches the box's speakers (a Converse answer is seconds of sound): the page still
 // decodes, plays and measures it, nobody near the machine hears it.
 if (process.env.LOL_HARNESS_MUTE === '1') app.commandLine.appendSwitch('mute-audio');
+// A run that must leave the graphics card alone (a farm is serving on it): everything on the processor.
+if (process.env.LOL_HARNESS_NO_GPU === '1') { app.disableHardwareAcceleration(); app.commandLine.appendSwitch('disable-gpu'); }
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -174,6 +178,26 @@ function wireIo() {
         ipcMain.handle('lol:io:armed', () => out.isArmed());
         ipcMain.handle('lol:io:panic', () => out.panic());
     }
+    return true;
+}
+
+// The Watch box's files (COMPUTER_SENSES_PLAN), the REAL senses.js in this run's own folder. It never asks our release:
+// a scenario names its file server and its files' sums in <userData>/senses.json {base, files}. Without that file every
+// name is unknown.
+function wireSenses() {
+    const SENSES_BUILD = path.join(__dirname, '..', '..', 'build', 'main', 'senses.js');
+    if (!fs.existsSync(SENSES_BUILD)) return false;
+    const { createSenses } = require(SENSES_BUILD);
+    let seen = '';
+    let api = null;
+    const now = () => {
+        let text = '{"base":"http://127.0.0.1:9/","files":{}}';
+        try { text = fs.readFileSync(path.join(tmpDir(), 'senses.json'), 'utf8'); } catch { /* no scenario asked */ }
+        if (text !== seen) { seen = text; api = createSenses({ dir: path.join(tmpDir(), 'senses'), fetch, ...JSON.parse(text) }); }
+        return api;
+    };
+    ipcMain.handle('lol:senses:missing', (_e, names) => now().missing(names));
+    ipcMain.handle('lol:senses:read', (e, name) => now().read(name, (got) => e.sender.send('lol:senses:progress', name, got)));
     return true;
 }
 
@@ -338,7 +362,7 @@ function wireWindow() {
     return true;
 }
 
-function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWindow) {
+function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWindow, hasSenses) {
     // The same session the shell gives its main window (see the client-session block above).
     const chatSession = clientDir ? session.fromPath(clientDir, { cache: false }) : session.defaultSession;
     clientFacts.sessionPath = chatSession.getStoragePath();
@@ -354,7 +378,7 @@ function createWindow(hasProjects, hasDebugLog, hasIo, hasStudio, hasHome, hasWi
             preload: path.join(__dirname, 'preload.cjs'),
             nodeIntegrationInSubFrames: true,   // as the app's window: the preload strips WebRTC from every other frame
             session: chatSession,
-            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1'].filter(Boolean),
+            additionalArguments: [hasProjects && '--lol-projects=1', hasDebugLog && '--lol-debuglog=1', hasIo && '--lol-io=1', hasStudio && '--lol-studio=1', hasHome && '--lol-home=1', hasWindow && '--lol-window=1', hasSenses && '--lol-senses=1'].filter(Boolean),
         },
     });
     // As the app's window (src/main/index.ts): no WebRTC route out of this page or any frame in it.
@@ -449,7 +473,7 @@ app.whenReady().then(() => {
     writeJson(path.join(tmpDir(), 'window-opens.json'), windowOpens);
     writeJson(path.join(tmpDir(), 'downloads.json'), downloads);
     writeJson(path.join(tmpDir(), 'shell-calls.json'), shellCalls);
-    createWindow(wireProjects(), wireDebugLog(), wireIo(), wireStudio(), wireHome(), wireWindow());
+    createWindow(wireProjects(), wireDebugLog(), wireIo(), wireStudio(), wireHome(), wireWindow(), wireSenses());
 });
 
 // Nothing here should ever reach the system browser.

@@ -1,0 +1,138 @@
+// @ts-check
+// Watch with the REAL models (docs/plans/COMPUTER_SENSES_PLAN.md): MediaPipe 0.10.35 and LibreYOLO26, on the processor, a few
+// seconds each. They are 60 MB and not in the repository: put them in a folder under the names of src/main/senses.ts and give
+// it as LOL_SENSES_DIR. Without it each scenario says so and checks nothing. The files go through the real senses.ts, so
+// a file that is not the pinned one fails here too. The camera is a drawing of ours that moves (no picture of a person is
+// used anywhere in these tests).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const FARM_ERRORS = [/Failed to load resource/, /net::ERR_/];
+const DIR = process.env.LOL_SENSES_DIR || '';
+const DRAWINGS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs-pictures', 'files');
+const at = (/** @type {string} */ id, /** @type {string} */ sel) => `#lolcomputer .graph-part[data-id="${id}"] ${sel}`;
+
+/** The folder over http, and the client told to ask there. @param {any} h */
+async function serveReal(h) {
+    const srv = http.createServer((q, r) => {
+        const f = path.join(DIR, path.basename(decodeURIComponent(String(q.url))));
+        if (!fs.existsSync(f)) { r.writeHead(404); r.end(); return; }
+        r.writeHead(200); fs.createReadStream(f).pipe(r);
+    });
+    await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(null)));
+    fs.writeFileSync(path.join(h.tmpDir, 'senses.json'), JSON.stringify({ base: `http://127.0.0.1:${/** @type {any} */ (srv.address()).port}/` }));
+    return srv;
+}
+
+/** The camera: a drawing on a canvas, that goes `dx` of its width to the right and back, 15 pictures a second. Several
+ * drawings: one after the other, 2.5 seconds each from the camera's opening, and the last one stays.
+ * @param {any} h @param {string[]} files @param {number} dx */
+const camera = (h, files, dx) => h.eval(async (urls, far) => {
+    const w = /** @type {any} */ (window);
+    const imgs = await Promise.all(urls.map(async (/** @type {string} */ u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
+    let opened = Infinity;
+    const c = document.createElement('canvas');
+    c.width = 640; c.height = 480;
+    const g = /** @type {any} */ (c.getContext('2d'));
+    let n = 0;
+    clearInterval(w.__film);
+    w.__film = setInterval(() => { g.fillStyle = '#90a3ab'; g.fillRect(0, 0, 640, 480); const i = Math.max(0, Math.min(imgs.length - 1, Math.floor((performance.now() - opened) / 2500))); g.drawImage(imgs[i], Math.sin(n++ / 12) * far * 640, 0, 640, 480); }, 66);
+    w.__cams = [];
+    navigator.mediaDevices.getUserMedia = async () => { opened = performance.now(); const s = c.captureStream(); w.__cams.push(s); return s; };
+    return true;
+}, files.map((f) => `data:image/jpeg;base64,${fs.readFileSync(path.join(DRAWINGS, f)).toString('base64')}`), dx);
+
+/** One job from ● Start to ■ Stop: five seconds of values, nine for several drawings. @param {any} h @param {string} job @param {string[]} files */
+async function look(h, job, files) {
+    await camera(h, files, files.length > 1 ? 0 : 0.06);
+    const id = await h.computer.place('watch', 40, 40);
+    await h.computer.set(id, { job });
+    await h.input.click(at(id, '.graph-converse-start'));
+    const words = () => h.eval((a, b) => `${/** @type {any} */ (document.querySelector(a)).textContent} | ${/** @type {any} */ (document.querySelector(b)).textContent}`, at(id, '.graph-converse-state'), at(id, '.graph-converse-note'));
+    await h.waitFor((s, n) => { const c = document.querySelector(s); return (c && !c.hidden) || document.querySelector(n).textContent ? true : null; }, { timeout: 60000, args: [at(id, '.graph-watch-picture'), at(id, '.graph-converse-note')] });
+    /** @type {any[]} */ const values = [];
+    const until = Date.now() + (files.length > 1 ? 9000 : 5000);
+    while (Date.now() < until) {
+        const p = (await h.computer.doc()).parts.find((/** @type {any} */ x) => x.id === id);
+        if (p.value && JSON.stringify(values.at(-1)) !== JSON.stringify(p.value.data)) values.push(p.value.data);
+        await new Promise((r) => setTimeout(r, 200));
+    }
+    const said = await words();
+    await h.screenshot(`k56-${job}`);
+    // Had anything in the closed page asked for the internet, by any door, the box would have stopped and said so (k55 has the control).
+    h.assert(/pictures a second/.test(said) && !/internet|stopped/i.test(said), `${job}: still watching, nothing asked for the internet: ${said}`);
+    await h.input.click(at(id, '.graph-converse-end'));
+    await new Promise((r) => setTimeout(r, 300));
+    h.eq(await h.eval(() => /** @type {any} */ (window).__cams.flatMap((/** @type {any} */ s) => s.getTracks().map((/** @type {any} */ t) => t.readyState)).join()), 'ended', `${job}: the camera is off`);
+    console.log(`k56 ${job}: ${said}; ${values.length} values`);
+    return values;
+}
+
+/** @param {string} job @param {string[]} files @param {(h: any, values: any[]) => void} check */
+const scenario = (job, files, check) => ({
+    name: `k56-watch-real-${job}`,
+    needsMock: true,
+    timeoutMs: 120000,
+    allowConsoleErrors: FARM_ERRORS,
+    async run(/** @type {any} */ h) {
+        if (!DIR) { console.log(`k56 ${job}: NOT CHECKED. Give the folder of the real files as LOL_SENSES_DIR.`); return; }
+        const srv = await serveReal(h);
+        try {
+            await h.fresh();
+            await h.view('computer');
+            await h.waitFor(() => (window.LolComputer && window.LolComputer.debug.computer.docId() ? true : null), { timeout: 20000 });
+            await h.eval(() => { /** @type {any} */ (window).__lolChatTestFlags = { .../** @type {any} */ (window).__lolChatTestFlags, eyeOnCpu: true }; return true; });
+            check(h, await look(h, job, files));
+        } finally { srv.close(); }
+    },
+});
+
+export default [
+    scenario('hands', ['drawn-hand.jpg'], (h, values) => {
+        const got = values.filter((v) => v.count === 1).map((v) => v.found[0]);
+        h.assert(got.length >= 4 && got.length > values.length * 0.8, `a hand in ${got.length} of ${values.length} values`);
+        console.log(`k56 hands: ${got.map((f) => f.side).join(' ')}`);
+        const { points: p, side } = got[0];
+        h.eq(Object.keys(p).length, 21);
+        h.assert(p.middle_finger_tip.y < p.index_finger_mcp.y && p.index_finger_mcp.y < p.wrist.y, 'the fingers are above the wrist');
+        // In the drawing the thumb is at the picture's left; as in a mirror, at the right.
+        h.assert(p.thumb_tip.x > p.pinky_tip.x, 'mirrored');
+        // Which hand it is, the model guesses, and it changes its mind on a drawing (right first, then left): only that it says one.
+        h.assert(side === 'left' || side === 'right', `a side: ${side}`);
+        h.assert(new Set(got.map((f) => f.points.wrist.x)).size >= 4, 'and it is followed as it moves');
+    }),
+    scenario('body', ['drawn-body.jpg'], (h, values) => {
+        const got = values.filter((v) => v.count === 1).map((v) => v.found[0].points);
+        h.assert(got.length >= 4 && got.length > values.length * 0.8, `a body in ${got.length} of ${values.length} values`);
+        const p = got[0];
+        // The drawing raises its left arm.
+        h.assert(p.left_wrist.y < p.nose.y && p.right_wrist.y > p.right_shoulder.y, `the left arm is the raised one: ${JSON.stringify([p.left_wrist, p.right_wrist])}`);
+        h.assert(p.left_shoulder.x < p.right_shoulder.x, 'mirrored');
+        h.assert(p.left_ankle.y > p.left_knee.y && p.left_knee.y > p.left_hip.y, 'and it stands');
+    }),
+    scenario('face', ['drawn-face.jpg'], (h, values) => {
+        const got = values.filter((v) => v.count === 1).map((v) => v.found[0]);
+        h.assert(got.length >= 4 && got.length > values.length * 0.8, `a face in ${got.length} of ${values.length} values`);
+        const p = got[0].points;
+        h.eq(Object.keys(got[0]).sort(), ['h', 'points', 'w', 'what', 'x', 'y'], 'a place and nine points: nothing about what the face looks like or feels');
+        h.eq(Object.keys(p).length, 9);
+        h.assert(p.left_eye.x < p.nose_tip.x && p.nose_tip.x < p.right_eye.x && p.chin.y > p.mouth_bottom.y, 'the points are where a face has them, mirrored');
+    }),
+    // A blue cup that stays, and a red one taken away, then put back somewhere else and turned.
+    scenario('objects', ['drawn-cups-1.jpg', 'drawn-cups-2.jpg', 'drawn-cups-3.jpg'], (h, values) => {
+        // As in a mirror: the blue cup is on the right in the drawing's left, so x is above 0.7 for it.
+        const cups = values.map((v) => v.found.filter((/** @type {any} */ f) => f.what === 'cup'));
+        const blue = (/** @type {any} */ f) => f.x > 0.7;
+        const red = cups.map((l) => l.filter((/** @type {any} */ f) => !blue(f))[0]);
+        h.eq([...new Set(cups.flat().filter(blue).map((/** @type {any} */ f) => f.number).filter(Boolean))].length, 1, 'the blue cup has one number from the first to the last');
+        const before = red.find((f) => f && f.number);
+        const gone = red.findIndex((f, i) => !f && red.slice(0, i).some((g) => g === before));
+        const after = red.slice(gone).filter((f) => f && f.number);
+        h.assert(before && gone > 0 && after.length >= 1, `the red cup was seen, left, and came back: ${JSON.stringify(red.map((f) => f && [f.x, f.number]))}`);
+        h.assert(Math.abs(after[0].x - before.x) > 0.03 || Math.abs(after[0].y - before.y) > 0.03, 'somewhere else');
+        h.assert(after.every((f) => f.number === before.number), `with the number it had: ${before.number} then ${after.map((f) => f.number).join(' ')}`);
+        h.assert(!JSON.stringify(values).includes('colours'), 'and its colours stay in the box');
+    }),
+];

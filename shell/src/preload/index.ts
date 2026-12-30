@@ -163,6 +163,12 @@ expose('lol', {
         armed: () => ipcRenderer.invoke('lol:io:armed'),
         panic: () => ipcRenderer.invoke('lol:io:panic'),
     },
+    // What a Watch box needs to see (src/main/senses.ts): how many bytes are still to download, and one file by name.
+    senses: {
+        missing: (names: string[]) => ipcRenderer.invoke('lol:senses:missing', names),
+        read: (name: string) => ipcRenderer.invoke('lol:senses:read', name),
+        onProgress: (fn: (name: string, got: number) => void) => { ipcRenderer.on('lol:senses:progress', (_e, name, got) => fn(name, got)); },
+    },
     // The Computer's MCP server (src/main/mcp.ts): main carries a tool call here, the page answers it.
     mcp: {
         onCall: (fn: (msg: unknown) => void) => { ipcRenderer.on('lol:mcp:call', (_e, msg) => fn(msg)); },

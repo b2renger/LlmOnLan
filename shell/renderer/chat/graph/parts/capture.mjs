@@ -176,20 +176,27 @@ export async function openListening(o = {}) {
 /**
  * Show the camera in `video` until `snap()` or `close()`. Throws like startRecording.
  * @param {any} video an HTMLVideoElement (fed by srcObject — no URL, so no CSP media-src question)
+ * @param {{signal?: AbortSignal, onEnded?: () => void}} [o] `signal`: aborted, the camera closes at once, even one that
+ *   arrives after (a Stop pressed while the system was still opening it); `onEnded`: it was unplugged
  * @returns {Promise<{snap(): Promise<File|null>, close(): void}>}
  */
-export async function openCamera(video) {
+export async function openCamera(video, o = {}) {
   const md = devices();
   if (!md) throw Object.assign(new Error('no camera here'), { code: 'no-device' });
   /** @type {any} */ let stream;
   try { stream = await md.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) {
     throw Object.assign(new Error(String((e && /** @type {any} */ (e).message) || e)), { code: (e && /** @type {any} */ (e).name) === 'NotAllowedError' ? 'refused' : 'no-device' });
   }
+  const close = () => { release(stream); video.srcObject = null; };
   video.muted = true;
   video.playsInline = true;
   video.srcObject = stream;
+  if (o.signal) {
+    if (o.signal.aborted) close();
+    else o.signal.addEventListener('abort', close, { once: true });
+  }
+  if (o.onEnded) for (const track of stream.getVideoTracks()) track.addEventListener('ended', o.onEnded);
   try { await video.play(); } catch { /* it shows once the stream starts */ }
-  const close = () => { release(stream); video.srcObject = null; };
   return {
     close,
     async snap() {

@@ -116,6 +116,21 @@ export function ioDoor() {
 }
 
 /**
+ * What a Watch box needs to see (src/main/senses.ts): its engines and models, by name, checked by main. null on a shell
+ * without it. @returns {null | {missing(names: string[]): Promise<number>, read(name: string): Promise<any>, onProgress(fn: (name: string, got: number) => void): void}}
+ */
+export function sensesDoor() {
+  const api = preloadProp('senses', ['missing', 'read', 'onProgress']);
+  if (!api) return null;
+  return {
+    missing: (names) => Promise.resolve().then(() => api.missing(names)).then((n) => Number(n) || 0, () => 0),
+    read: (name) => Promise.resolve().then(() => api.read(name))
+      .then((r) => (r && typeof r === 'object' ? r : { ok: false, code: 'E_NET' }), (e) => ({ ok: false, code: 'E_DISK', message: String(e && e.message ? e.message : e) })),
+    onProgress: (fn) => api.onProgress(fn),
+  };
+}
+
+/**
  * The outputs door (ecosystem plan v2 §3.5): the Send box and the run bar's arm/panic control reach
  * the ONE choke point in main (src/main/outputs.ts) through here. null on a shell without it.
  * @returns {null | {send(req: any): Promise<any>, arm(on: boolean): Promise<boolean>, armed(): Promise<boolean>, panic(): Promise<any>}}

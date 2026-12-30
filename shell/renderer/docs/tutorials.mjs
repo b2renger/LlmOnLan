@@ -312,4 +312,13 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'It books the job and waits. A video or a sound plays in the answer; a 3D object is a link, to open in Blender.'],
     fail: [['No window', 'Say “open the file window”. If it still asks you to attach the file, the __ComfyQ__ switch is off in this chat.'], ['You closed the window', 'Nothing was sent. Ask again, and it comes back.'], ['It starts from a picture that ComfyQ made', 'Save that picture first, then pick it in the window.']],
     leaves: 'The file you pick goes straight to the ComfyQ machine that has the model, without its name. That machine keeps it with the result until its operator clears it.' },
+  { n: 49, id: 'where', group: 'computer', tab: 'computer', title: 'Find and count things in a photo',
+    what: 'You name something, the farm’s model draws a box around each one it sees in your photo, and counts them.',
+    steps: ['Press **Add a box**, choose **Image**, and drop your photo in it.', 'Press **Add a box** again and choose **Where is it?**. Drag from the dot at the right of the photo to this box.',
+      ['Write what to look for: a word is enough.', { fr: 'les tasses', en: 'the cups' }],
+      'Press **Run all**. The photo shows in the box, with the boxes drawn on it and how many there are.',
+      'Count them yourself once before you trust it on many photos.',
+      'The answer also gives each box as numbers, for a **p5.js sketch** or a **Code** box: the small ? on the box shows how.'],
+    fail: [['One is missing, or the box is beside it', 'Things that are small, half hidden or all alike are the hard ones. Say it more precisely (“the red cup”), or take the photo closer.'], ['“Not in the picture.”', 'It saw none. Try another word for the same thing.'], ['The model cannot see pictures', 'Choose another one in the box, where it says **Model: automatic**.']],
+    leaves: 'The photo goes to the farm’s model, on your network. The farm keeps nothing.' },
 ]));

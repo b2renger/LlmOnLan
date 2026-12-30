@@ -175,6 +175,7 @@
   DATA_DIR.
 - **Open WebUI's own *Share* button** can open openwebui.com, where a person may publish a chat by their own choice (this line,
   the Home box's and blender-mcp's: the owner's yes 2026-12-30 13:40; they say what was already so).
+- A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph.
 - **Never sent anywhere:** a document's text for indexing to anyone but the farm in use (its document search, on the host the chat goes
   to: an advertised address cannot point elsewhere, `discovery.ts` `onHost`), a Computer Sound box's recording unless its Listen switch is on, and telemetry
   (off).

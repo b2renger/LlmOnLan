@@ -17,6 +17,8 @@ import { registerStrings } from '../core/i18n.mjs';
 registerStrings('parts', {
   creativeVoiceFaceLabel: 'Voice face (p5.js sketch)',
   creativeVoiceFaceDesc: 'A p5 sketch that is a Converse box’s face: press ▶ Live, then ● Start. It breathes while it listens, closes its eyes while it thinks, and moves its mouth with the voice — edit it to design your own.',
+  creativeFollowLabel: 'Follow my hand (p5.js sketch)',
+  creativeFollowDesc: 'A p5 sketch that listens to a Watch box: press ▶ Live here, then ● Start on Watch, and draw with your finger. Edit it to make it your own.',
   // the Show group: boxes with their own code editor
   creativeP5Label: 'p5.js sketch',
   creativeP5Desc: 'Draw and animate with p5.js code. Starts with a bouncing ball you can change; press ▶ Live and hold the mouse down: it follows the pointer.',
@@ -39,6 +41,9 @@ registerStrings('parts', {
   describeLabel: 'Describe a picture',
   describeDesc: 'A model that can see looks at a picture and says what it shows and what to change. Wire a Preview (an SVG, a p5.js sketch, a three.js scene) into it: the model sees what it drew.',
   describeAsk: 'Look at the picture. Describe what it shows: the shapes, colours, layout and any text. Then list, briefly, what does not match the brief and what to change.',
+  whereLabel: 'Where is it?',
+  whereDesc: 'Finds things in a picture: write what to look for, and the farm’s model draws a box around each one and counts them. Wire a picture into it.',
+  whereAsk: 'the cups',
   writeSvgDesc: 'Ask the model to draw an SVG picture. Wire it into an SVG box to see it.',
   writeHtmlLabel: 'Write an HTML page',
   writeHtmlDesc: 'Ask the model for a small web page. Wire it into an HTML page box to see it.',

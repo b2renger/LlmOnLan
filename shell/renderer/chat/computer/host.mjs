@@ -429,9 +429,22 @@ export function createHost(app, els) {
 
   const handedOk = createHandedGate(session, app);
 
+  /** The Watch box's run in hand, or null. @type {Promise<any>|null} */ let liveRun = null;
+
   /** The Run button, ctrl+enter, the run bar and the debug door all land here.
+   * `opts.live`: a Watch box hands on what it sees, up to twice a second. Such a run says nothing (no announcement, no run
+   * bar, no journal, no count), gives way to any other run, and any other run waits for it.
    * @param {any} [opts] */
   async function start(opts) {
+    const quiet = !!(opts && opts.live);
+    if (quiet) {
+      if (runner.running() || (app.published && app.published.running())) return { ran: 0, busy: true, merged: 0 };
+      if (!session.docId() || (handed(session.doc()) && !(await handedOk()))) return null;
+      if (runner.running()) return { ran: 0, busy: true, merged: 0 };
+      liveRun = runner.run(opts);
+      try { return await liveRun; } finally { liveRun = null; }
+    }
+    if (liveRun) await liveRun.catch(() => {});
     // §6.6: a Button press authorises ONE wave. If there is no document to run it on, no wave is
     // coming — and a press left in the registry would silently open that gate for some LATER run
     // the person never pressed anything for (K3 fix pass).
@@ -505,7 +518,8 @@ export function createHost(app, els) {
     return report;
   }
 
-  const offRunner = runner.on(() => {
+  const offRunner = runner.on((/** @type {any} */ ev) => {
+    if (ev.quiet) return;
     canvas.setRunning({ running: runner.running(), progress: runner.progress() });
   });
 

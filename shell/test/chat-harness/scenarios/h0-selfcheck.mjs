@@ -80,7 +80,7 @@ export default [
             // P5 (docs/plans/IDE_PLAN.md): ONE more additive property, `studio` (the IDE's coding agent) — a prompt names a
             // project, a thread and a model, never a path, a URL or a password.
             // D-C7 (2026-12-02): ONE more, `appWindow` — `forward()`, the asking window brought forward, nothing read back.
-            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'home', 'studio', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
+            h.eq(shape.keys, ['getBlenderConnection', 'projects', 'debugLog', 'io', 'senses', 'home', 'studio', 'mcp', 'appWindow'], 'window.lol exposes more than the real preload');
             // The Computer's MCP door (2026-12-29): a chat's or a page's call comes in, its answer goes out.
             h.eq(shape.mcp, ['onCall', 'answer', 'published', 'onPage', 'pageLine'], 'window.lol.mcp is not the real preload method set');
             h.eq(shape.appWindow, ['forward'], 'window.lol.appWindow is not the real preload method set');
