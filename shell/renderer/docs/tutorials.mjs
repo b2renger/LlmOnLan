@@ -313,7 +313,7 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
     fail: [['No window', 'Say “open the file window”. If it still asks you to attach the file, the __ComfyQ__ switch is off in this chat.'], ['You closed the window', 'Nothing was sent. Ask again, and it comes back.'], ['It starts from a picture that ComfyQ made', 'Save that picture first, then pick it in the window.']],
     leaves: 'The file you pick goes straight to the ComfyQ machine that has the model, without its name. That machine keeps it with the result until its operator clears it.' },
   { n: 49, id: 'suggest', group: 'owui', tab: 'owui', title: 'The chat says where to make it',
-    what: 'You don’t need to know which tab or which app makes what. Ask for the thing: the chat helps you, then says in one sentence where it can be made.',
+    what: 'You don’t need to know which tab or which app makes what. Ask for the thing: the chat first says in one sentence where it can be made, then helps you.',
     steps: [['In a new chat, ask for something to be made.', { fr: 'Il me faut un teaser de 20 secondes pour la journée portes ouvertes de l’école.', en: 'I need a 20 second teaser for our school’s open day.' }],
       'Read its first sentence: it names a tab (LOL Motion, LOL Vibe, LOL Computer) or a creative app of this computer. Then it helps you, as usual.',
       'Open that tab, and write your request there. An app is switched on first: the gear ▸ **Creative apps**.',

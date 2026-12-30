@@ -3858,3 +3858,15 @@ calls); every miss and every name on an ordinary question read by eye.
 - **The names on an ordinary question** are not offers: *a 3D printer's model is drawn in Blender*, *a shader is written in Blender, Unity…*
 - **Weak:** without an architecture app, a filmed walk through a building is sent to LOL Motion, with an honest caveat (a drawing, not a photograph).
 - **Limits:** one draw a request; one model.
+
+### LOL Vibe: a word to the agent while it works (2026-12-30, 23:10)
+
+`docs/spike/runs/tell_bench.js`, LOL Vibe's real agent on Qwen4 (NVFP4, Basalt 0.10, spark-59f9): ten jobs, one sentence said during each. Counted in the last request the model received, then in the files.
+
+| Said | Jobs | Followed | Lost | Said twice |
+|---|---|---|---|---|
+| As the agent starts | 3 | 3 | 0 | 0 |
+| Just after it wrote a file | 4 | 4 | 0 | 0 |
+| After its last words | 3 | 3 | 0 | 0 |
+
+**Limits:** one draw a job; the same ten with nothing said (the control) were not run; not checked on a Mac or on Linux, nor in LOL Motion's chat.
