@@ -28,6 +28,8 @@ commit so the history records that a feature was tested + documented before it w
   fills its panel (`projects.css`; `k47` measures it). In that short frame the sheet had two stable layouts, with a scroll bar and without, so `k47` passed once and then failed five times in a row: the
   sheet is now measured with the bar hidden.
 - **Tests:** the whole client harness on the final files (01:37 to 01:45), 451 passed, 0 failed. Unit tests 2,178 passed, 0 failed, 1 skipped; lint 0; the farm 372 passed, 0 failed.
+- **Left as it is:** in the chalk style the check still calls one title of the sample hard to read, and to the eye it is not. The model acts on what the check says, so a false alarm costs it one correction.
+  Qwen4's finished films use three of the seven styles (cut paper, comic strip, clay); in a fourth film, *Le voyage d'une goutte*, two titles are still hard to read.
 - **Not checked:** a Mac, Linux, a laptop, the packed client, a class making films at once; the corrected page on the live farm (it runs its released version).
 
 ## 2026-12-29 (23:20) to 2026-12-30 (00:30), by night: **films made of code in LOL Vibe, and three of them** (LOL_MOTION_PLAN step 1); every document read against the code
