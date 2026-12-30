@@ -174,6 +174,15 @@ Connection: `OPENAI_API_BASE_URL` + `OPENAI_API_KEY` (the farm is OpenAI‑compa
     `…/images/generations`. It reads back `data[].b64_json`.
   - The listener answers through the farm's ComfyQ relay (`comfyqImages.ts`): one job per request, the open model of
     the right kind.
+  - **What the model knows of it** (0.14.3, one request of each kind recorded 2026-12-30): with the switch on, a 33rd tool,
+    `generate_image`, whose description names no engine; with it off, nothing, and a call to it is answered *Error: Tool
+    "generate_image" not found.* (`utils/middleware.py` `execute_tool_call`), which our words tell the model how to read. The tool's result holds each picture's `id`,
+    `url`, `name` (always `generated-image`) and `content_type` (`routers/images.py` `upload_image`): no word of our answer
+    reaches the model, except an error's message (`raise_for_provider_status`). So who made the picture is said by the
+    *ComfyQ* tool's own words (`IMAGE_SWITCH`). An attached picture stays in `<attached_files>` beside its message for the
+    rest of the chat (`utils/middleware.py` `add_file_context`): it is not attached again when the switch comes on later.
+    **Re-run on every pin bump:** `docs/spike/runs/owui_comfyq_picture_check.js` (the owner's conversation on a farm's real
+    model, ComfyQ and the farm's relay stand-ins: no job is booked).
   - 0.14.0 waits 300 s at most, so there a job not done in 280 s is cancelled. 0.14.3 sets no limit, so there the answer
     follows ComfyQ's queue, up to 30 minutes (`imagesWaitMs`, from the installed sidecar's version).
 

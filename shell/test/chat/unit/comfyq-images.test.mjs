@@ -122,9 +122,9 @@ export default async (test) => {
     assert.deepEqual([follows.status, asked.filter((x) => x.path === '/lol/comfyq/cancel').length], [200, 0], 'eight minutes in the queue, then done: not cancelled on 0.14.3');
     const failed = await I.makeComfyqImages({ farm: FARM, fetch: relay([], [{ status: 'failed', error: 'out of memory' }]), sleep: async () => {} }).handle('edits', m.body, m.type);
     assert.deepEqual([failed.status, failed.json.error.message], [502, 'Flux edit on AN-A6000: It failed: out of memory.']);
-    assert.deepEqual((await I.makeComfyqImages({ farm: () => null }).handle('edits', m.body, m.type)).json, { error: { message: 'No farm is connected, so ComfyQ cannot be reached.', type: 'comfyq' } });
+    assert.deepEqual((await I.makeComfyqImages({ farm: () => null }).handle('edits', m.body, m.type)).json, { error: { message: 'No farm is connected, so ComfyQ cannot be reached: the person connects to a farm, then asks again.', type: 'comfyq' } });
     const off = async () => ({ status: 404, json: async () => ({ error: 'ComfyQ is off on this farm.' }) });
-    assert.equal((await I.makeComfyqImages({ farm: FARM, fetch: off }).handle('edits', m.body, m.type)).json.error.message, 'This farm\'s ComfyQ is off.');
+    assert.match((await I.makeComfyqImages({ farm: FARM, fetch: off }).handle('edits', m.body, m.type)).json.error.message, /its ComfyQ plugin is off.*Whoever runs the farm switches that plugin on/);
     const noEdit = async (/** @type {string} */ url) => ({ status: 200, json: async () => (new URL(url).pathname === '/lol/comfyq' ? { machines: [{ key: 'k:1', models: [{ id: 'krea', kind: 't2i' }] }] } : {}) });
     assert.deepEqual(Object.values(await I.makeComfyqImages({ farm: FARM, fetch: noEdit }).handle('edits', m.body, m.type)), [503, { error: { message: 'No ComfyQ machine on this network edits pictures right now.', type: 'comfyq' } }]);
   });

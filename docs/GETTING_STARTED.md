@@ -305,8 +305,10 @@ with `LOL_ENDPOINT=http://<box-ip>:4000/v1` if discovery isn't available.
   queue. It then waits for the result, 4 minutes at a time, and asks again while the job waits or runs. A picture or a
   sound appears in the chat; a video comes as a link that opens in your browser from this computer (kept in the data
   folder's `comfyq-results`). A picture you attach is not sent through this tool (Open WebUI gives a tool only what
-  the model writes). To change a picture you attach, use Open WebUI's own **Image** switch instead (below); for a
-  video's first frame, use LOL Vibe's **Generate**.
+  the model writes). To change a picture you attach, use Open WebUI's own **Image** switch instead (below; with both on, just ask: the
+  model uses the switch by itself). The switch only changes pictures: to turn a picture of yours into 3D, open the
+  ComfyQ machine's own page, `http://<machine>:5173` (the model gives you its address); for a video's first frame, that page or LOL
+  Vibe's **Generate**.
 - **A picture edited in Open WebUI** (since v0.2.31, on a farm whose **ComfyQ** plugin is on): the **+** beside the
   message box ▸ switch on **Image** (it stays on for that chat), attach a picture and ask for the change (*"make the
   sky a sunset, keep everything else"*). Open WebUI sends it to ComfyQ's picture-edit model through LlmOnLan, and the

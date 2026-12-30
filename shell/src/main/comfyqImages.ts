@@ -19,7 +19,7 @@
 //     machine at about 70 s each; longer if a class needs it.
 //     ponytail: `size` and `n` are left to the model's own settings; mapped to its width and height if people ask.
 
-import { paramsFor, stateLine } from './comfyqTools';
+import { NOT_CONNECTED, PLUGIN_OFF, paramsFor, stateLine } from './comfyqTools';
 
 export const IMAGES_PATH = '/images/v1';
 export const EDIT_MODEL = 'comfyq-edit';
@@ -128,12 +128,12 @@ export function makeComfyqImages(deps: ImagesDeps) {
         // again (UPLOAD_TRIES) come out of the same budget (review 2026-12-24, the advisor).
         const started = now();
         const farm = deps.farm();
-        if (!farm) return fail(503, 'No farm is connected, so ComfyQ cannot be reached.');
+        if (!farm) return fail(503, NOT_CONNECTED);
         const req = await readRequest(op, body, contentType);
         if (req.error) return fail(400, `Open WebUI's request could not be read: ${req.error}.`);
         if (!req.prompt) return fail(400, 'No prompt came with the request.');
         const l = await call(`${farm.self}/lol/comfyq`, null);
-        if (l.status === 404) return fail(503, 'This farm\'s ComfyQ is off.');
+        if (l.status === 404) return fail(503, PLUGIN_OFF);
         if (l.status !== 200 || !l.json || !Array.isArray(l.json.machines)) return fail(502, `The farm did not answer about ComfyQ (${why(l)}).`);
         const pick = pickModel(l.json.machines, KINDS[op]);
         if (!pick) return fail(503, `No ComfyQ machine on this network ${op === 'edits' ? 'edits pictures' : 'makes pictures from text'} right now.`);

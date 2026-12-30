@@ -44,17 +44,22 @@ export default async (test) => {
     assert.match(T.paramsFor(GUIDE, 'x', { loadimage_image_136: 'a.png' }).error, /No setting "loadimage_image_136"/, 'a file is never a setting');
     assert.match(T.paramsFor(GUIDE, '  ', null).error, /needs a prompt/);
     const edit = { ...GUIDE, machineKey: MACHINE, inputs: [...GUIDE.inputs, { key: 'clip', type: 'video', label: 'Clip', required: true, default: null }] };
-    assert.match(T.paramsFor(edit, 'x', null).error, /needs a video, which cannot be sent from Open WebUI: use it from LOL Vibe's Generate or from ComfyQ's own page \(http:\/\/10\.10\.17\.47:3000\)/);
-    // OWUI_IMAGE_EDIT_PLAN (2026-12-23): a model that needs a picture points to Open WebUI's own Image switch; with the
+    assert.match(T.paramsFor(edit, 'x', null).error, /needs a video, which cannot be given to it from this chat, whatever is switched on\..*they open http:\/\/10\.10\.17\.47:5173 in a browser, pick "Start or end on your picture"/, 'the page for people: ComfyQ answers a browser on :3000 with a 404');
+    // OWUI_IMAGE_EDIT_PLAN (2026-12-23): an EDITING model points to generate_image, Open WebUI's Image switch; with the
     // pictures the images endpoint uploaded, they fill its picture inputs, the required ones first (LOL Vibe's order).
-    const editImg = { ...GUIDE, machineKey: MACHINE, inputs: [{ key: 'ref', type: 'image', label: 'Reference', required: false }, { key: 'src', type: 'image', label: 'Picture', required: true }, { key: 'p', type: 'textarea', label: 'Prompt', required: true }] };
-    assert.match(T.paramsFor(editImg, 'x', null).error, /^This model needs a picture\. A picture reaches ComfyQ from Open WebUI through its own Image switch, not through this tool: the person switches on Image in this chat/);
+    const editImg = { ...GUIDE, kind: 'image-edit', machineKey: MACHINE, inputs: [{ key: 'ref', type: 'image', label: 'Reference', required: false }, { key: 'src', type: 'image', label: 'Picture', required: true }, { key: 'p', type: 'textarea', label: 'Prompt', required: true }] };
+    assert.match(T.paramsFor(editImg, 'x', null).error, /^Not booked with this tool\. To change a picture of this chat .*call your own tool generate_image: .*image_urls.*If it answers that the tool is not found, Image is off in this chat: ask the person, once, to switch on Image/);
+    // The owner, 2026-12-30: a picture for 3D sent to the switch, which only edits (comfyqImages.ts KINDS), eight messages long.
+    const to3d = T.paramsFor({ ...editImg, kind: '3d', title: 'Turn a picture into 3D, fast' }, 'x', null).error;
+    assert.match(to3d, /needs a picture, which cannot be given to it from this chat/); assert.ok(!/generate_image|switch on Image/.test(to3d), to3d);
     assert.deepEqual(T.paramsFor(editImg, ' orange sky ', null, () => 0, ['up/a.png']).params, { p: 'orange sky', src: 'up/a.png' });
     assert.deepEqual(T.paramsFor(editImg, 'x', null, () => 0, ['up/a.png', 'up/b.png']).params, { p: 'x', src: 'up/a.png', ref: 'up/b.png' });
     assert.match(T.paramsFor(editImg, 'x', null, () => 0, []).error, /needs 1 picture\(s\); 0 came/);
     assert.equal(T.paramsFor(GUIDE, 'x', null, () => 0, ['up/a.png']).params.loadimage_image_136, 'up/a.png', 'an optional picture input takes it too');
     assert.match(T.paramsFor({ inputs: [{ key: 'p', type: 'textarea', required: true }] }, 'x', null, () => 0, ['up/a.png']).error, /takes no picture/);
-    assert.match(T.INSTRUCTIONS, /This tool cannot receive a picture: to change a picture attached in this chat, or one made here, the person switches on Image in this chat/);
+    assert.ok(T.INSTRUCTIONS.includes(T.IMAGE_SWITCH) && T.INSTRUCTIONS.endsWith('for prompts written by hand.'));
+    assert.match(T.IMAGE_SWITCH, /once they have said what to change, .*for one ComfyQ made here the whole link that shows it, http:\/\/ included\. Call it without first looking whether you have it.*only its answer tells\..*at their next message call it again, whatever was said before/, 'asked to look, Qwen4 said it had none while it had it');
+    assert.match(T.IMAGE_SWITCH, /That is a ComfyQ job like the others.*asked what made it, say ComfyQ/, 'the model said it was not (the owner, 2026-12-30): its answer holds only an address');
   });
 
   test('comfyq tools: a machine named as the model wrote it: its key, or its name (case, spaces) when one open machine has it', () => {
@@ -76,6 +81,12 @@ export default async (test) => {
     assert.equal(T.modelId(null, 'video_fast'), null);
   });
 
+  test('comfyq tools: with no farm, or its ComfyQ plugin off, the answer says who does what next (the owner, 2026-12-30)', async () => {
+    const make = (/** @type {any} */ farm) => T.makeComfyq({ farm: () => farm, resultsDir: () => os.tmpdir(), secret: 's', base: 'http://b', fetch: async () => new Response('{}', { status: 404 }) });
+    const none = await make(null).call('list_models', {}); const off = await make({ self: 'http://farm', key: null }).call('list_models', {});
+    assert.ok(none.isError && /the person connects to a farm, then asks again/.test(none.text), none.text);
+    assert.ok(off.isError && /its ComfyQ plugin is off.*Whoever runs the farm switches that plugin on in the farm's panel; then the person asks again/.test(off.text), off.text);
+  });
   test('comfyq tools: one missed answer is not a lost job; a minute of them is, and an unknown job is said at once', async () => {
     let t = 0; /** @type {any[]} */ let says = [];
     const make = () => T.makeComfyq({ farm: () => ({ self: 'http://farm', key: null }), resultsDir: () => os.tmpdir(), secret: 's', base: 'http://b', now: () => t, sleep: async (/** @type {number} */ ms) => { t += ms; }, fetch: async () => { const s = says.length > 1 ? says.shift() : says[0]; return { status: s.error ? 404 : 200, json: async () => s, headers: new Headers() }; } });
@@ -132,6 +143,7 @@ export default async (test) => {
 
       const list = await call('list_models', {});
       assert.match(list.content[0].text, /machine "10\.10\.17\.47:3000" \(AN-4090-2\), model "video_i2v": Start or end on your picture\. It makes a video; a job takes about 58 s/);
+      assert.match(list.content[0].text, /A machine's id is for these tools, not a page to open: to the person, give its name\./, 'Qwen4 gave people the :3000 address (9 times in 8 chats, 2026-12-30)');
       const guide = (await call('model_guide', { machine: MACHINE, model: 'video_i2v' })).content[0].text;
       assert.ok(guide.includes('Bind each picture to its time. (https://docs.example/guide)') && !guide.includes('javascript:'), 'an https guide link only');
       assert.ok(guide.endsWith('generate books a real job on AN-4090-2, with machine "10.10.17.47:3000" and model "video_i2v": ComfyQ keeps the prompt with the result and shows its start to this network while it runs.'), 'the exact machine and model to pass, last');
