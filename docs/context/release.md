@@ -164,6 +164,19 @@ Checked so far:
 - `releaseSum` with its own getter against v0.2.31's two Windows archives: `null` (404) in 0.2–0.3 s;
 - all on 2026-12-25.
 
+**A release that holds files, not the app, is a prerelease, always.** This repository's releases also carry the Farm app (`farm-v*`) and the farm's own llama.cpp builds (`llamacpp-*`). The client's updater asks GitHub
+for `/releases/latest`, the newest release that is **not** a prerelease: if one of the others were it, every client would look for `latest.yml` there and find a 404 (it happened on 2026-08-28, with
+`llamacpp-b10670`). Both workflows therefore make theirs with `--prerelease` (`release-farm.yml`, `build-llamacpp-arm64.yml`). The Watch box's files (`senses-1`, not published: the owner's decision, COMPUTER_SENSES_PLAN) are to be
+made the same way, by hand, once, from a folder holding the nine files of `shell/src/main/senses.ts` under their names there, with their licences and notices:
+
+```sh
+gh release create senses-1 -R b2renger/LlmOnLan --prerelease --latest=false --title "What the Watch box needs (senses-1)" --notes "Models and engines the client downloads by itself. Not an app." <folder>/*
+gh api repos/b2renger/LlmOnLan/releases/latest --jq .tag_name     # must still be the client's own v…
+gh api repos/b2renger/LlmOnLan/releases/tags/senses-1 --jq '.assets[] | [.name, .size, .digest] | @tsv'     # sizes and sums: those of senses.ts
+```
+
+Its tag begins neither with `v` nor `farm-v`, so it starts no build. A file that changes is a new tag (`senses-2`) and a new client: a client that is out there asks for the old one, so a `senses-*` release is never edited or deleted.
+
 **The client's tests on a real Mac** (since 2026-12-30; `.github/workflows/mac-check.yml`): each push of the `night` backup that changes `shell/` runs the unit
 suite and the whole client harness on `macos-latest`, and keeps the logs, the pictures and `failed.txt` for seven days (`gh run download <id> -R b2renger/LlmOnLan`). It builds no installer. The
 sessions work on Windows and the owner tests on a Mac: read it before a tag. `.github/workflows/mac-apps.yml` does the same for the creative apps: it installs the

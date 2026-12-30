@@ -354,6 +354,27 @@ export default [
                     if (o.third) await isOff(h, id, name); else h.eq(t, [], `${name}: the camera was never opened`);
                 } finally { srv.close(); }
             }
+            // A version without the face's model (this server's list is the hands' alone): one sentence, no Start, nothing
+            // asked for, and the hands work.
+            const srv = await serve(h);
+            try {
+                await open(h);
+                const id = await h.computer.place('watch', 40, 40);
+                await h.computer.set(id, { job: 'face' });
+                const start = at(id, '.graph-converse-start');
+                await h.waitFor((s) => (document.querySelector(s).disabled ? true : null), { timeout: 10000, args: [start] });
+                h.eq((await face(h, id)).about, '“A face” is not available in this version of LlmOnLan. Choose something else to look for.', 'the face says it');
+                await h.screenshot('k55-not-available');
+                await h.input.click(start);
+                await sleep(500);
+                h.eq({ asked: srv.asked, cameras: await tracks(h), state: (await face(h, id)).state }, { asked: [], cameras: [], state: 'Camera off' }, 'a press on it does nothing');
+                await h.computer.set(id, { job: 'hands' });
+                await h.waitFor((s) => (document.querySelector(s).disabled ? null : true), { timeout: 10000, args: [start] });
+                await h.input.click(start);
+                await on(h, id);
+                await h.input.click(at(id, '.graph-converse-end'));
+                await isOff(h, id, 'the hands, in the same version');
+            } finally { srv.close(); }
         },
     },
     {

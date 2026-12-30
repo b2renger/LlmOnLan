@@ -19,8 +19,10 @@ const sum = (/** @type {Buffer} */ b) => crypto.createHash('sha256').update(b).d
 export default (test) => {
   // This list is a second copy ON PURPOSE. MediaPipe 1.0.0 and later send use figures to Google: a version that moves in
   // senses.ts must fail here, and be read about, before it is written here.
+  // Only the face's model may be left out of a version: its job then says it is not available (k55-watch-says-what-went-wrong).
+  const FACE = 'face_landmarker.task';
   test('MediaPipe is 0.10.35, byte for byte, and so is every other file', () => {
-    assert.deepEqual(Object.fromEntries(Object.entries(SENSES).map(([n, f]) => [n, `${f.bytes} ${f.sha256}`])), {
+    const pinned = /** @type {Record<string, string>} */ ({
       'mediapipe-0.10.35.cjs': '137566 7fba4f9807297e229371318df577e96fc9f1b3d93e79075e3798ade2fc790c9e',
       'mediapipe-0.10.35-wasm.js': '322044 e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c',
       'mediapipe-0.10.35.wasm': '11153617 6a5c64584c2ab61c763b6e204afbdbc7ce1caf7f5216187322bca8df94f646bc',
@@ -31,6 +33,8 @@ export default (test) => {
       'onnxruntime-web-1.31.1.wasm': '28747738 ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec',
       'LibreYOLO26n.onnx': '13712111 a2e0e72d6fe05326c1e897703a0a8e1fa2b21d052cc5434cef84924406db70c4',
     });
+    if (!SENSES[FACE]) delete pinned[FACE];
+    assert.deepEqual(Object.fromEntries(Object.entries(SENSES).map(([n, f]) => [n, `${f.bytes} ${f.sha256}`])), pinned);
   });
 
   test('one address, our own release, with a tag that starts no build', () => {
@@ -42,7 +46,8 @@ export default (test) => {
   });
 
   test('every file a job needs has a sum, and every file is some job\'s', () => {
-    assert.deepEqual([...new Set(Object.values(EYE_FILES).flat())].sort(), Object.keys(SENSES).sort());
+    assert.deepEqual([...new Set(Object.values(EYE_FILES).flat())].filter((n) => n !== FACE || SENSES[n]).sort(), Object.keys(SENSES).sort());
+    assert.deepEqual(Object.entries(EYE_FILES).filter(([, names]) => names.includes(FACE)).map(([job]) => job), ['face'], 'no other job needs the face\'s model');
   });
 
   test('no face "blendshapes" are asked for: they are what emotions are read from', () => {
@@ -74,7 +79,8 @@ export default (test) => {
     try {
       // downloads once, follows the link, says how far it is, then reads the disk
       {
-        assert.equal(senses.missing(['a.bin', 'b.bin', 'nobody', 3]), 600_000);
+        assert.equal(senses.missing(['a.bin', 'b.bin']), 600_000);
+        for (const names of [['a.bin', 'nobody'], [3], 'a.bin']) assert.equal(senses.missing(names), null, 'a file this version is without');
         /** @type {number[]} */ const got = [];
         const [one, two] = await Promise.all([senses.read('a.bin', (/** @type {number} */ n) => got.push(n)), senses.read('a.bin', (/** @type {number} */ n) => got.push(n))]);
         assert.ok(one.ok && two.ok && body.equals(one.bytes));

@@ -72,7 +72,8 @@
   each 10 s and 60 an hour at most. An object keeps its **number** (`graph/follow.mjs`: position first, then its colours, in memory until Stop): two
   things of one colour can swap, another light can lose one, and a person has no colours kept, so one who leaves is a new number. The engines and models (15 to 43 MB
   a job) are downloaded at the first Start from the project's own GitHub release, `src/main/senses.ts` (one address, a size and a sum for each file, checked at
-  each reading, kept in `<userData>/senses`); that release does not exist yet, and without it the box says so. Tests: unit `watch`, `follow`, `senses`; harness `k55-watch` (a stand-in model, a film
+  each reading, kept in `<userData>/senses`); that release does not exist yet, and without it the box says so. A model whose line is taken out of that
+  file is *not available*: its job says it in one sentence, Start stays grey, and the other jobs work (made for the face's, should it have to stay out). Tests: unit `watch`, `follow`, `senses`; harness `k55-watch` (a stand-in model, a film
   as the camera) and `k56-watch-real` (the real ones, from a folder given as `LOL_SENSES_DIR`), Split, Filter, Collect,
   Repeat (*think*); Preview (+ p5.js/three.js/SVG/HTML/Markdown presets, and since 2026-09-28 **Graph**: node-link
   JSON — graphify's `graph.json` — as a d3-force map by ONE viewer, `sandbox/graph-view.mjs`, which the IDE reuses;

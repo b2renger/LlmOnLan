@@ -155,6 +155,8 @@
 #lolcomputer .graph-converse-more-body[hidden] { display: none; }
 
 /* Watch (docs/plans/COMPUTER_SENSES_PLAN.md): what the camera sees, with what was found drawn on it. */
+#lolcomputer .graph-converse-start:disabled { opacity: 0.5; cursor: default; }
+
 #lolcomputer .graph-watch-picture {
   width: 100%;
   border-radius: 8px;

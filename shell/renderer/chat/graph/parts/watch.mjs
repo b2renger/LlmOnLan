@@ -138,6 +138,7 @@ async function filesFor(job, onPercent) {
   if (!door) throw bad(t('parts.errWatchNoDoor'));
   const names = /** @type {any} */ (EYE_FILES)[job];
   const all = await door.missing(names);
+  if (all === null) throw bad(t('parts.watchNotHere', { job: t(/** @type {any} */ (JOB_KEY)[job]) }));
   /** @type {Map<string, number>} */ const got = new Map();
   heard = (name, n) => { got.set(name, n); onPercent(Math.min(99, Math.floor(([...got.values()].reduce((a, b) => a + b, 0) / Math.max(1, all)) * 100))); };
   if (!listening) { listening = true; door.onProgress((name, n) => heard(name, n)); }
@@ -328,8 +329,8 @@ export const watchPart = /** @type {any} */ ({
     host.classList.add('graph-converse-host');
     host.replaceChildren(wrap);
 
-    /** What the first Start will download, said before it is pressed. */
-    let toGet = 0;
+    /** What the first Start will download, said before it is pressed; null: this version is without this job's model. */
+    let toGet = /** @type {number|null} */ (0);
     async function first() {
       const door = sensesDoor();
       toGet = door ? await door.missing(/** @type {any} */ (EYE_FILES)[read(live.settings).job]) : 0;
@@ -357,11 +358,12 @@ export const watchPart = /** @type {any} */ ({
       if (stateText.textContent !== line) stateText.textContent = line;
       camera.hidden = !s.camera;
       startBtn.hidden = going;
+      startBtn.disabled = toGet === null;
       stopBtn.hidden = !going;
       jobSelect.disabled = going;
       note.textContent = s.note || (s.state === 'on' && s.perSec < SLOW ? t('parts.watchSlow', { perSec: s.perSec }) : '');
       note.hidden = !note.textContent;
-      about.textContent = [!going && toGet ? t('parts.watchFirst', { mb: mbOf(toGet) }) : '',
+      about.textContent = toGet === null ? t('parts.watchNotHere', { job: t(/** @type {any} */ (JOB_KEY)[read(live.settings).job]) }) : [!going && toGet ? t('parts.watchFirst', { mb: mbOf(toGet) }) : '',
         session && asksAfter(session, id) ? t('parts.watchAsks', { gap: ASK_GAP_SEC, perHour: ASK_PER_HOUR }) : going ? '' : t('parts.watchLive')].filter(Boolean).join(' ');
     }
 
@@ -371,7 +373,9 @@ export const watchPart = /** @type {any} */ ({
     void first();
     return {
       update(next) {
+        const was = read(live.settings).job;
         live = next || live;
+        if (read(live.settings).job !== was) void first();
         setPicked(jobSelect, read(live.settings).job);
         mirror.update(read(live.settings).mirror);
         paint(snaps.get(id) || OFF);

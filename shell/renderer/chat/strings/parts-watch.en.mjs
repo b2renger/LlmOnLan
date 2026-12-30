@@ -28,6 +28,7 @@ registerStrings('parts', {
   watchStateOnOne: '1 found · {perSec} pictures a second',
   watchStateOnNone: 'Nothing found · {perSec} pictures a second',
   watchStateError: 'Stopped',
+  watchNotHere: '“{job}” is not available in this version of LlmOnLan. Choose something else to look for.',
   watchFirst: 'The first Start downloads {mb} MB, once.',
   watchLive: 'A Preview that is ▶ Live hears every picture, without a wire. The boxes wired after this one get a value about twice a second.',
   watchSlow: 'This computer is slow at this: {perSec} pictures a second. Hands, a body and a face are lighter than objects.',

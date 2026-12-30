@@ -4,6 +4,7 @@
 //
 // Pinned on purpose. MediaPipe stays at 0.10.35: from 1.0.0 it sends use figures to Google (its README, June 2026).
 // Moving a version means a new release tag, new names, new sums, and test/chat/unit/senses.test.mjs, which holds its own copy.
+// A model can be left out: without its line below, the box says its job is not available, and the other jobs work.
 
 import * as fs from 'fs';
 import * as path from 'path';
@@ -46,10 +47,10 @@ export function createSenses({ dir, fetch, base = SENSES_BASE, files = SENSES, s
     /** Two readers of one file wait for one download. */
     const going = new Map<string, Promise<SenseRead>>();
 
-    /** Bytes still to download before these files can be read. */
-    function missing(names: unknown): number {
-        const list = Array.isArray(names) ? names.filter(known) : [];
-        return list.filter((n) => { try { return fs.statSync(path.join(dir, n)).size !== files[n].bytes; } catch { return true; } })
+    /** Bytes still to download before these files can be read; null when one of them is not in this version. */
+    function missing(names: unknown): number | null {
+        if (!Array.isArray(names) || !names.every(known)) return null;
+        return names.filter((n) => { try { return fs.statSync(path.join(dir, n)).size !== files[n].bytes; } catch { return true; } })
             .reduce((sum, n) => sum + files[n].bytes, 0);
     }
 
