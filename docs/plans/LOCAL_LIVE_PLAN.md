@@ -31,10 +31,12 @@ with a small model (1.5 billion parameters, not Qwen4, which needs longer). So t
   it above GPT-Live and level with Gemini Live. It listens, sees, speaks and uses tools at the same time. But **its page
   names English and Chinese, not French**, and its simple engine holds **one conversation at a time**: a booth in an
   exhibition, not a class.
+- **B2. Sophon-Realtime v2** (read on 2026-12-30, [LIVE_OPEN_WEIGHTS](../research/LIVE_OPEN_WEIGHTS_2026-12-30.md)). Free (Apache-2.0), **it names French**, talks and listens at once, sees and uses
+  tools. In its 4-bit form it takes about 27 GB of the graphics card. How many people at once: its makers don't say for this version.
 - **C. Qwen3-Omni.** Speaks French and sees, one turn at a time. It would take the farm's graphics card from Qwen4, for no
   gain over A.
 
-**A for everybody, and B as an evening's experiment**, because if it speaks French one day, it becomes the exhibition booth.
+**A for everybody, and B2 as an evening's experiment** (it was B until 30 December): if its French is good, it becomes the exhibition booth.
 
 ## Steps
 
@@ -53,9 +55,9 @@ with a small model (1.5 billion parameters, not Qwen4, which needs longer). So t
    voice alone.
 4. **A better voice, a better ear (M, only if step 0 says so).** Two French voices against today's (Qwen3-TTS, Kyutai), and
    hearing word by word (Kyutai, Voxtral). *From you:* ten minutes to listen without knowing which is which.
-5. **The experiment: MiniCPM-o 5.5 (S, one evening, the farm closed).** French first, ten minutes. If it can't speak it, we stop
-   and write that down. If it can: the camera, cutting in, tools, against step 3. *From you:* a yes for about 25 GB and for
-   its engine, a program to compile from its authors' code. *Done when:* a page with the two compared, and a film.
+5. **The experiment: Sophon-Realtime v2, 4-bit (S, one evening, the farm closed).** French first, ten minutes, with its built-in voice only. If it can't speak it, we stop
+   and write that down. If it can: the camera, cutting in, tools, against step 3. *From you:* a yes for about 22 GB and for
+   its programs (vLLM and vllm-omni 0.30.0, in a folder of their own in Linux). *Done when:* a page with the two compared, and a film.
 
 ## Privacy: the sentence to add at step 2
 
@@ -72,4 +74,4 @@ Today's rules stay: a person presses Start, never a model; no emotion reading, n
 ## Questions
 
 1. **Steps 0 and 1 first?** Recommended: yes. They are small, and Converse gets better for everyone.
-2. **May I download MiniCPM-o 5.5 for step 5** (about 25 GB)? Recommended: yes, for one evening. Default: not downloaded.
+2. **May I download Sophon-Realtime v2 for step 5** (about 22 GB)? Recommended: yes, for one evening. Default: not downloaded.

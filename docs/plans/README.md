@@ -485,8 +485,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      followed in space, as an experiment. A sentence for privacy.md.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4); running Neutrino-2's closed engine.
   6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night or two with the farm closed.
-  7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; MiniCPM-o 5.5 for one
-     evening (25 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
+  7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
+     evening (22 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
   9. [EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md): a page and its graphs as a folder that runs without LlmOnLan.
 - **[EXTERNAL_PICTURES_PLAN](EXTERNAL_PICTURES_PLAN.md):** an external server that cannot read pictures: serve it with

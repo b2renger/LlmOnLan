@@ -1,18 +1,19 @@
 // HELPER_MODELS_PLAN steps 2 and 3: the three jobs asked of a model behind an OpenAI door, one after the other, thinking off.
-//   node llm.mjs <base /v1> <model> <label> [out.json]
+//   node llm.mjs <base /v1> <model> <label> [out.json]      HELPER_EXTRA='{"reasoning_effort":"none"}' adds to each request
 // Right = the exact label (job 1 also counts an app the request allows as "allowed"); a field is right when it is equal, a
 // null included.
 import fs from 'node:fs';
 import { job1, job2, job3 } from './examples.mjs';
 
 const [base, model, label, out] = process.argv.slice(2);
+const extra = JSON.parse(process.env.HELPER_EXTRA || '{}');
 const list = (o) => Object.entries(o).map(([k, v]) => `- ${k}: ${v}`).join('\n');
 async function ask(prompt, schema) {
   const t = performance.now();
   const r = await fetch(`${base}/chat/completions`, { method: 'POST', signal: AbortSignal.timeout(60000), headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.LOL_KEY || 'none'}` },
-    body: JSON.stringify({ model, temperature: 0, max_tokens: 200, chat_template_kwargs: { enable_thinking: false }, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } }, messages: [{ role: 'user', content: prompt }] }) });
+    body: JSON.stringify({ model, temperature: 0, max_tokens: 200, chat_template_kwargs: { enable_thinking: false }, response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } }, messages: [{ role: 'user', content: prompt }], ...extra }) });
   const j = await r.json(); const ms = performance.now() - t;
-  let v = null; try { v = JSON.parse(j.choices[0].message.content); } catch { /* not JSON: wrong */ }
+  let v = null; try { const c = j.choices[0].message.content; v = JSON.parse(/\{[\s\S]*\}/.exec(c)?.[0] ?? c); } catch { /* not JSON: wrong */ }
   return { v, ms, tokens: j.usage && [j.usage.prompt_tokens, j.usage.completion_tokens], raw: v ? undefined : JSON.stringify(j).slice(0, 300) };
 }
 const rows = [];
