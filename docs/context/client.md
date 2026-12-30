@@ -265,6 +265,19 @@
   in the accent); an older plan shows neither (`css/thread.css`, `:has()`; G14, the owner 2026-11-23). Tests: studio unit (the fence, the marker's life,
   the real dsh refusing in its sandbox, and the tools the real dsh offers: a new one fails the test),
   `k24-plan-first-changes-nothing-until-go-ahead`.
+  **Tell it** (2026-12-30, [SPEAK_WHILE_IT_WORKS_PLAN](../plans/SPEAK_WHILE_IT_WORKS_PLAN.md)): while the agent writes the reply on
+  screen, `#chat-tell` stands beside Stop (`controller.canTell()`: the coding agent only, once main has taken the message, in its
+  own chat), and the message box's words go to the agent instead of a new message, by the button, by Enter, or by *Send to the
+  agent* of an annotation; pictures in the tray stay there. Main (`studio.ts` `tell`) writes each sentence as one file in
+  `DATA_DIR/lol-studio/dsh/lol-told/`, named with its session; a dsh plugin of ours (`TELL_JS`, written as `lol-tell.mjs` at every
+  start and inserted by the profile patch) takes them at the agent's next step, and dsh's `user/message` event with our source
+  (`lol-tell`) is what says *read*. Not hooks: measured, they cost 0.4 s a tool and dsh's sandbox does not let one delete the file.
+  Unread when the agent ends: main sends it as a message and the reply goes on (`sayTheRest`). Unread when the turn is stopped or
+  fails: it stays on the reply (`told`, a message field: `[{id, text, heard}]`), and goes before the next message, once
+  (`projects/agent.mjs` `unread`). Said when the agent has just finished (`E_IDLE`): the words stay in the box and leave as a message
+  when the reply is saved. The recap gives the read ones in their place; an export has them. Tests: studio unit (the mock, which
+  loads our real plugin, and the real dsh), agent and transfer units, `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed`;
+  on the real model, `docs/spike/runs/tell_bench.js`.
   **Keep going until done** (2026-09-29, [IDE_PLAN §6](../../docs/plans/IDE_PLAN.md)): a person's per-project switch (off by
   default, forgotten at restart) that turns on dsh's own goal loop — the model sets a goal, dsh starts round after round
   until the model marks it complete — as ONE reply (`◎ Round n of 10`), ≤ 10 rounds (`GOAL_ROUNDS`), maxTokens 16384,

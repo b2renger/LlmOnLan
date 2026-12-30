@@ -46,6 +46,7 @@ if (process.argv.includes('--lol-home=1')) api.home = {
 // main.cjs wired the real runner over the mock dsh (build/main/studio.js exists).
 if (process.argv.includes('--lol-studio=1')) api.studio = {
     prompt: (o) => ipcRenderer.invoke('lol:studio:prompt', o),
+    tell: (o) => ipcRenderer.invoke('lol:studio:tell', o),
     stop: () => ipcRenderer.invoke('lol:studio:stop'),
     status: () => ipcRenderer.invoke('lol:studio:status'),
     serve: (projectId) => ipcRenderer.invoke('lol:studio:serve', projectId),

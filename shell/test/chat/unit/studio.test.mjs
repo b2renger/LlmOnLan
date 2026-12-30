@@ -23,6 +23,8 @@ const NODE = process.env.LOL_TEST_NODE || process.execPath;
 const MOCK = path.join(SHELL, 'test', 'mock-dsh.mjs');
 const FIXTURE = path.join(SHELL, 'test', 'chat', 'fixtures', 'dsh', 'write-edit-error.jsonl');
 const PID = 'demo-abcd1234';
+/** The real runtime, where it is built (a worktree without one names it: LOL_DSH_DIR). */
+const DSH = process.env.LOL_DSH_DIR || path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
 
 /** Every folder this file makes, removed by its last test (night n° 24: six runs had left hundreds in the temp folder). */
 const tmpMade = [];
@@ -111,7 +113,7 @@ export default (test) => {
   });
 
   test('studio: dsh itself composes the patch — compaction gets our headroom (when the runtime is built)', () => {
-    const rt = path.join(HERE, '..', '..', '..', 'dsh', 'build', 'dsh-runtime');
+    const rt = DSH;
     const node = path.join(rt, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
     const bin = path.join(rt, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
     if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
@@ -135,7 +137,7 @@ export default (test) => {
   });
 
   test('studio: the REAL dsh with our patch — one request on a 429, retries on a 502 (when the runtime is built)', async () => {
-    const rt = path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
+    const rt = DSH;
     const node = path.join(rt, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
     const bin = path.join(rt, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
     if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
@@ -1011,7 +1013,7 @@ export default (test) => {
   });
 
   test('studio: "Plan first" on the REAL dsh — its hook, in its sandbox, refuses the write while planning and not after (when the runtime is built)', async () => {
-    const rt = path.join(SHELL, 'dsh', 'build', 'dsh-runtime');
+    const rt = DSH;
     const node = path.join(rt, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
     const bin = path.join(rt, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
     if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
@@ -1067,6 +1069,113 @@ export default (test) => {
       assert.equal(fs.readFileSync(path.join(r.dir, 'plan.txt'), 'utf8'), 'x', 'after the plan, the same write goes through');
     } finally { await r.studio.dispose(); server.close(); }
   }, { timeoutMs: 150000 });
+
+  test('studio: "Tell it" on the REAL dsh — our plugin gives a sentence at the next step, two in their order, one after the last step at the end; each once (when the runtime is built)', async () => {
+    const rt = DSH;
+    const node = path.join(rt, 'node', process.platform === 'win32' ? 'node.exe' : path.join('bin', 'node'));
+    const bin = path.join(rt, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
+    if (!fs.existsSync(node) || !fs.existsSync(bin)) { console.log('     (no dsh runtime in shell/dsh/build: skipped)'); return; }
+    /** @type {any[][]} */ const asked = [];
+    /** @type {(n: number) => void} */ let during = () => {};
+    // The model: read a file, read it again, answer; then answer whatever comes. `during(n)` runs while it writes answer n.
+    const server = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        const n = asked.push(JSON.parse(raw).messages) - 1;
+        during(n);
+        const delta = n < 2
+          ? { role: 'assistant', tool_calls: [{ index: 0, id: `call_${n}`, type: 'function', function: { name: 'read', arguments: '{"file_path":"a.txt"}' } }] }
+          : { role: 'assistant', content: `Answer ${n}.` };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        for (const [d, end] of [[delta, null], [{}, n < 2 ? 'tool_calls' : 'stop']]) {
+          res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: d, finish_reason: end }], ...(end ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } } : {}) })}\n\n`);
+        }
+        res.end('data: [DONE]\n\n');
+      });
+    });
+    await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
+    const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 } });
+    fs.writeFileSync(path.join(r.dir, 'a.txt'), 'hello');
+    try {
+      const turnId = 'told';
+      const tell = (/** @type {string} */ id, /** @type {string} */ text) => assert.deepEqual(r.studio.tell({ turnId, id, text }), { ok: true });
+      // While the first answer is written, two at once; while the last one is, a third: no step is left to read it.
+      during = (n) => { if (n === 0) { tell('one', 'say ONE'); tell('two', 'say TWO'); } if (n === 2) tell('three', 'say THREE'); };
+      const a = await r.studio.prompt({ projectId: PID, threadId: 'real-tell', model: 'm', text: 'read a.txt', turnId });
+      assert.equal(a.ok, true, JSON.stringify(a));
+      assert.deepEqual(await r.done(a.turnId, 60000), { reason: 'completed' });
+      const words = (/** @type {any[]} */ msgs) => msgs.filter((m) => m.role === 'user').map((m) => (/say (ONE|TWO|THREE)/.exec(JSON.stringify(m.content)) || [])[1]).filter(Boolean);
+      assert.deepEqual(asked.map(words), [[], ['ONE', 'TWO'], ['ONE', 'TWO'], ['ONE', 'TWO', 'THREE']], 'at the next step, in order, each once; the last one instead of ending');
+      assert.equal(asked[1][asked[1].length - 3].role, 'tool', 'after the tool\'s result');
+      const heard = r.got.filter((m) => m.rec && m.rec.kind === 'heard').map((m) => m.rec.id);
+      assert.deepEqual(heard, ['one', 'two', 'three'], 'each is said to be read, once');
+      assert.equal(r.got.filter((m) => m.done).length, 1, 'one reply');
+      assert.ok(!fs.existsSync(path.join(r.data, 'lol-studio', 'dsh', S.TOLD_DIR)), 'nothing left behind');
+      assert.equal(r.studio.tell({ turnId, id: 'late', text: 'x' }).code, 'E_IDLE', 'once it is over, the page is told so');
+    } finally { await r.studio.dispose(); server.close(); }
+  }, { timeoutMs: 90000 });
+
+  test('studio: "Tell it" — read at the next step and followed; after the last step the turn goes on; stopped unread it reaches nobody else; one said to another turn is refused', async () => {
+    const r = rig({ roundWaitMs: 2000 });
+    const box = path.join(r.data, 'lol-studio', 'dsh', S.TOLD_DIR);
+    const heard = (/** @type {string} */ turnId) => r.got.filter((m) => m.turnId === turnId && m.rec && m.rec.kind === 'heard').map((m) => m.rec.id);
+    const until = async (/** @type {() => any} */ ok, what = 'a wait') => { for (let i = 0; i < 400; i++) { if (ok()) return; await sleep(20); } throw new Error(`${what}: never`); };
+    const steps = (/** @type {string} */ turnId) => r.got.filter((m) => m.turnId === turnId && m.rec && m.rec.kind === 'call').length;
+    const ask = (/** @type {string} */ turnId, /** @type {string} */ text, more = {}) => r.studio.prompt({ projectId: PID, threadId: 't1', model: 'm', text, turnId, ...more });
+    try {
+      // Two while it works: both read, in order, in the same reply and the same commit.
+      assert.equal((await ask('a', 'write index.html: hi there steps 4')).ok, true);
+      await until(() => steps('a') >= 2, 'the second step');
+      assert.deepEqual(r.studio.tell({ turnId: 'a', id: 's1', text: 'replace hi with hello in index.html' }), { ok: true });
+      assert.deepEqual(r.studio.tell({ turnId: 'a', id: 's1', text: 'replace hi with hello in index.html' }), { ok: true }, 'the same one again is not said twice');
+      assert.deepEqual(r.studio.tell({ turnId: 'a', id: 's2', text: 'replace hello with good-day in index.html' }), { ok: true });
+      assert.equal(r.studio.tell({ turnId: 'zz', id: 's3', text: 'x' }).code, 'E_IDLE', 'another turn');
+      assert.equal(r.studio.tell({ turnId: 'a', id: '../s', text: 'x' }).code, 'E_ARGS', 'an id is never a path');
+      assert.equal(r.studio.tell({ turnId: 'a', id: 's4', text: '  ' }).code, 'E_ARGS', 'nothing said');
+      assert.deepEqual(await r.done('a'), { reason: 'completed' });
+      assert.deepEqual(heard('a'), ['s1', 's2']);
+      assert.match(fs.readFileSync(path.join(r.dir, 'index.html'), 'utf8'), /^good-day there/, 'both were followed');
+      assert.equal((r.said('a').match(/The person wrote this while you were working/g) || []).length, 2, 'each once in what the agent read');
+      assert.equal((await r.studio.history(PID)).commits.length, 1, 'one reply, one commit');
+
+      // After its last step: the reply goes on instead of ending.
+      await ask('b', 'write b.txt: one late-end');
+      await until(() => /Done\. I saw/.test(r.said('b')), 'the last step');
+      assert.deepEqual(r.studio.tell({ turnId: 'b', id: 'late', text: 'replace one with two in b.txt' }), { ok: true });
+      assert.deepEqual(await r.done('b'), { reason: 'completed' });
+      assert.deepEqual(heard('b'), ['late']);
+      assert.match(fs.readFileSync(path.join(r.dir, 'b.txt'), 'utf8'), /^two/);
+      assert.equal(r.got.filter((m) => m.turnId === 'b' && m.done).length, 1, 'one end');
+
+      // Stopped with a sentence unread: nobody else ever gets it.
+      await ask('c', 'slow');
+      await until(() => r.got.length && r.studio.status().running);
+      assert.deepEqual(r.studio.tell({ turnId: 'c', id: 'lost', text: 'write wrong.txt: x' }), { ok: true });
+      assert.equal(fs.readdirSync(box).length, 1, 'it waits');
+      await r.studio.stop();
+      assert.deepEqual(await r.done('c'), { reason: 'stopped' });
+      assert.ok(!fs.existsSync(box), 'gone with the turn');
+      assert.equal(r.studio.tell({ turnId: 'c', id: 'x', text: 'x' }).code, 'E_IDLE');
+      fs.mkdirSync(box, { recursive: true });   // what a crash leaves
+      fs.writeFileSync(path.join(box, '0000-old.json'), JSON.stringify({ session: 'another', id: 'old', text: 'write wrong.txt: x' }));
+      const other = 'other-abcd1234';
+      fs.mkdirSync(path.join(r.root, other), { recursive: true });
+      await r.studio.prompt({ projectId: other, threadId: 't2', model: 'm', text: 'write o.txt: o steps 1', turnId: 'd' });
+      assert.deepEqual(await r.done('d'), { reason: 'completed' });
+      assert.deepEqual(heard('d'), []);
+      assert.ok(!fs.existsSync(path.join(r.root, other, 'wrong.txt')) && !fs.existsSync(path.join(r.dir, 'wrong.txt')), 'never said to another project');
+
+      // "Keep going until done": in a round, and the loop still completes.
+      await ask('g', 'rounds 3', { goal: true });
+      await until(() => r.got.some((m) => m.turnId === 'g' && m.rec && m.rec.kind === 'round'), 'a round');
+      assert.deepEqual(r.studio.tell({ turnId: 'g', id: 'loop', text: 'write said.txt: yes' }), { ok: true });
+      assert.deepEqual(await r.done('g'), { reason: 'completed' });
+      assert.deepEqual(heard('g'), ['loop']);
+      assert.equal(fs.readFileSync(path.join(r.dir, 'said.txt'), 'utf8'), 'yes');
+      assert.ok(fs.existsSync(path.join(r.dir, 'round-3.txt')), 'and its rounds went on');
+    } finally { await r.studio.dispose(); }
+  }, { timeoutMs: 60000 });
 
   test('studio: "Plan first" — the turn plans and changes nothing, its marker goes with the turn, and "Go ahead" carries it out', async () => {
     const r = rig();

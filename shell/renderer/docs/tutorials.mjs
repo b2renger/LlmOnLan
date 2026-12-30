@@ -320,4 +320,10 @@ export const TUTORIALS = Object.freeze(/** @type {Tutorial[]} */ ([
       'Ask a question, or for a text: it answers, and offers nothing.'],
     fail: [['It never offers anything', 'Press **+** ▸ __Tools__: __Apps on this computer__ must be on in this chat.'], ['You don’t want it to', 'The gear ▸ **Creative apps** ▸ switch off **Let the chat suggest what this computer can do**.']],
     leaves: 'The names of LlmOnLan’s tabs and of the creative apps installed here, and which are switched on, go to the farm’s model with your messages. Nothing else is added.' },
+  { n: 50, id: 'tell-it', group: 'chat', tab: 'chat', title: 'Say something while the agent works',
+    what: 'You see it take the wrong road: one sentence, and it changes what it is doing. No need to stop it, nor to wait for the end.',
+    steps: ['In a project, ask for something, and let the agent start.', ['Write your sentence in the message box while it works.', { fr: 'Pas de tableau : des cartes.', en: 'No table: cards.' }],
+      'Press **Tell it**, beside **Stop**, or the Enter key.', 'Your sentence goes under the reply, with the words “read at its next step”. Once the agent has it, they become “read”.'],
+    fail: [['It stays at “read at its next step”', 'The agent is writing a long file. It reads your sentence when that file is done.'], ['“not read: it goes with your next message”', 'The reply was stopped, or failed, before that. Send any message: your sentence goes with it, once.'], ['No **Tell it** button', 'It is there while the agent of a project works. An ordinary chat has only **Stop**.']],
+    leaves: 'Your sentence goes to the farm’s model, like any message.' },
 ]));

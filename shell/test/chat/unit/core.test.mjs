@@ -303,7 +303,7 @@ export default (test) => {
       const els = buildLayout(root);
       assert.equal(root.querySelector('.chat-fallback'), null);
       const keys = ['root', 'side', 'sideHead', 'newBtn', 'sideTools', 'list', 'sideFoot', 'main', 'banner', 'topline', 'header', 'model',
-        'strip', 'messages', 'jump', 'empty', 'form', 'above', 'tray', 'tools', 'input', 'meter', 'send', 'stop', 'live',
+        'strip', 'messages', 'jump', 'empty', 'form', 'above', 'tray', 'tools', 'input', 'meter', 'send', 'tell', 'stop', 'live',
         // S0 kickoff: the workbench column, built empty and hidden (studio plan 3.5.1).
         'work', 'workRail', 'workHead', 'workBody'];
       assert.deepEqual(Object.keys(els).sort(), keys.slice().sort());

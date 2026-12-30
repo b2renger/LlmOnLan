@@ -1,6 +1,6 @@
 # A word to the agent while it works
 
-**Status: approved by the owner, 2026-12-30 (17:40 the idea, 19:40 this plan: *"ok yes to those two"*).** Words only at first, no pictures. Nothing built yet: after client v0.2.33.
+**Status: approved by the owner, 2026-12-30 (17:40 the idea, 19:40 this plan: *"ok yes to those two"*).** Words only at first, no pictures. **Built 2026-12-30** on the branch `speak-while-it-works`; what was measured is under *Steps*.
 
 ## What it is for
 
@@ -14,31 +14,45 @@ write, and the agent reads it at its next step.
 - If the agent finishes first, it reads your sentence instead of ending, and goes on. So a sentence is never lost, and never needs to be sent twice.
 - Nothing changes in an ordinary chat of LOL Vibe (no project), nor in LOL Chat.
 
-## How (read in the runtime's code, 2026-12-30; not tried yet)
+## How (built 2026-12-30; the plan's first idea was tried on the real runtime and dropped)
 
-The runtime (dsh) has a `steer` inside, but the door our client uses knows one message only, `session/prompt`, and it is read when the whole turn is over (`dsh-sdk-jsonrpc-server` `prompt()` → `followup`). Two hooks do it without touching the
-runtime. We already write hooks at each start (the project's fence and the syntax check, `studio.ts` `fenceHooks`):
+The runtime (dsh) has a `steer` inside, but the door our client uses knows one message only, `session/prompt`, and it is read when the whole turn is over (`dsh-sdk-jsonrpc-server` `prompt()` → `followup`).
 
-| Moment | What the runtime does with a hook's answer | Used for |
-|---|---|---|
-| after each tool (`PostToolUse`) | its `additionalContext` is given to the model with the tool's result | the usual case: read at the next step |
-| at the end of the turn (`Stop`) | refused with a reason, the turn goes on with that reason as a message (`agent.steer`) | a sentence that came after the last tool |
-| before a tool (`PreToolUse`) | its `additionalContext` is **dropped** | not usable |
+**The first idea was two hooks** (after each tool, and at the end of the turn), like the project's fence. Measured on the real runtime with a scripted model, eight steps of small tools, on Windows:
 
-The client writes the sentence in a file beside the fence; the first hook that runs takes the file and gives its words. One file, taken by a rename, so two tools finishing together can't say it twice.
+| | a `read` | a `todo` | the sentence was said |
+|---|---|---|---|
+| nothing | 408 to 595 ms | 14 to 23 ms | |
+| a hook on every tool | 814 to 897 ms | 412 to 422 ms | five times |
+| **a small plugin of ours** | 401 to 458 ms | 14 to 21 ms | **once** |
+
+The hook costs 0.4 s a tool, over this plan's limit of 0.1 s. And dsh runs a hook in its sandbox, which refuses to rename or delete a file beside the fence (EPERM), so the hook could not take the sentence away once said.
+
+**So it is a plugin** (`TELL_JS` in `studio.ts`, written at each start as `lol-tell.mjs` and named in the profile patch, as our other settings of dsh are; nothing of the runtime is changed). dsh asks its plugins before each step (`agent/pre-step`); ours adds what was said since the
+last one, as a message of the person's. The client writes each sentence as one file in `DATA_DIR/lol-studio/dsh/lol-told/`, by a rename; the plugin takes it and deletes it. The runtime then reports that message, and that report is what turns the mark to *read*.
+
+- **Two sentences at once:** two files, read in the order they were written, in the same step.
+- **The agent ends without a next step:** the client sends what is unread as a message, and the reply goes on (`sayTheRest`).
+- **It had just finished:** the words stay in the message box, and leave as an ordinary message as soon as the reply is saved.
+- **Stop, a failure, a restart:** the sentence stays under its reply, marked *not read: it goes with your next message*. It goes with it, before it, once.
+- **Another project, another chat:** a file names its session; the plugin gives a session only its own. *Tell it* is only in the chat whose reply is being written.
+- **The history:** the sentences are kept on the reply (`told`), under it. A new session's summary gives those that were read, in their place.
+- **LOL Motion:** the same agent and the same message box, so *Tell it* is there too. While it makes *one* shot, the film panel puts back whatever else changed and says so, as before: a sentence about another shot is undone by that rule.
 
 ## Steps
 
-1. **The hooks and the file,** with the stand-in runtime, then on the real one with Qwen4. *Done when:* on ten tasks where the sentence changes the request in the middle (*"in blue"*, *"without a table"*, *"in French"*), the result follows it at least 9 times, and none is
-   lost or said twice.
-2. **The button and the marks** in LOL Vibe's message box. *Done when:* a harness scenario types a sentence during a reply, sees both marks, and the page has changed; *Stop*, *Plan first* and *Keep going* behave as before.
-3. **Its words in the help,** and one line in HUMAN_TESTS.
+1. **Done 2026-12-30.** **The sentence reaches the agent.** *Done when:* on ten tasks where the sentence changes the request in the middle, the result follows it at least 9 times, and none is lost or said twice. **Measured on spark-59f9 (Qwen4 on Basalt), 23:10: 10 of 10
+   followed, 0 lost, 0 said twice** ([tell_bench.js](../spike/runs/tell_bench.js), counted in the last request the model got). Three moments: as the agent starts (3 jobs), just after it wrote a file (4), and after its last words (3).
+2. **Done 2026-12-30.** **The button and the marks.** The harness scenario `k53-a-sentence-told-to-the-agent-while-it-works-is-read-once-and-followed` types with real keys and sees both marks and the changed page; then a restart, *Stop*, LlmOnLan closed in the middle of a reply, a sentence that came too
+   late, another chat opened meanwhile, and a picture that stays in the box. *Plan first*, *Keep going*, *Annotate* (`k24-…`) and the page check (`k32-…`) pass their scenarios as before; a sentence said in a round of *Keep going* is in the studio's unit test.
+3. **Done 2026-12-30.** **Its words in the Docs:** the tutorial *Say something while the agent works*.
 
 ## What it costs, and its limits
 
 - Each sentence is one more message for the model to read. Nothing goes anywhere new: the farm's model already gets what you write.
-- A hook on every tool starts a small program each time. Today only the file tools have one: to measure in step 1, and to keep only if a step gets less than 0.1 s longer.
 - During one long answer without any tool (the model writes a big file), the sentence waits for the end of that step. The mark says so.
+- Words only: a picture in the message box stays there for the next message, and the client says so.
+- Not checked: the plugin on a Mac.
 
 ## Questions for the owner (answered, 2026-12-30 19:40: yes, and words only)
 

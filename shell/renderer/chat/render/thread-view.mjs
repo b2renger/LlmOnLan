@@ -288,6 +288,24 @@ export function createThreadView(app, el) {
   }
 
   /**
+   * "Tell it" (SPEAK_WHILE_IT_WORKS_PLAN): what the person wrote while the coding agent was writing this reply, under it, each
+   * with its mark: read, or when it will be.
+   * @param {any} row @param {Array<{id: string, text: string, heard: boolean}>|null|undefined} told @param {boolean} live
+   */
+  function setTold(row, told, live) {
+    if (!told || !told.length) { if (row.toldEl) { row.toldEl.remove(); row.toldEl = null; } return; }
+    if (!row.toldEl) { row.toldEl = div('chat-told'); row.toldEl.setAttribute('role', 'group'); row.toldEl.setAttribute('aria-label', t('render.toldLabel')); }
+    row.toldEl.replaceChildren(...told.map((x) => {
+      const one = div('chat-told-one'); one.setAttribute('data-heard', x.heard ? '1' : '0');
+      const words = div('chat-told-text'); words.textContent = x.text;
+      const mark = div('chat-told-mark'); mark.textContent = x.heard ? t('render.toldRead') : live ? t('render.toldNext') : t('render.toldLater');
+      one.append(words, mark);
+      return one;
+    }));
+    if (row.body.nextSibling !== row.toldEl) row.node.insertBefore(row.toldEl, row.body.nextSibling);
+  }
+
+  /**
    * Open or close the reasoning block OURSELVES.
    *
    * `<details>` fires `toggle` for a programmatic `open` exactly as it does for a click, and the
@@ -476,6 +494,7 @@ export function createThreadView(app, el) {
     // VIBE_PAGE_ERRORS_PLAN: what the page did when it ran, after a LOL Vibe reply (projects/agent.mjs pageNote).
     if (!note && msg.status === 'done' && msg.pageErrors && msg.pageErrors.note) note = msg.pageErrors.note;
     setNote(row, note);
+    setTold(row, msg.told, msg.status === 'streaming');
 
     // stats (§3.4: only for a finished message that has them)
     const wantStats = (msg.status === 'done' || msg.status === 'aborted') && msg.stats && msg.stats.text;
@@ -508,6 +527,7 @@ export function createThreadView(app, el) {
       // the note text itself: a seat-wait row rewrites it ("2/2 in use") while status and length
       // stay put, and without this the cached row would keep the first sentence for ever.
       msg.error && msg.error.message ? msg.error.message : '',
+      (msg.told || []).map((/** @type {any} */ x) => `${x.id}${x.heard ? '+' : '-'}`).join(' '),
     ].join('|');
   };
 
@@ -840,6 +860,14 @@ export function createThreadView(app, el) {
       const row = rows.get(id);
       if (row) drawLive(row);
       armLiveTick();
+    },
+
+    /** What the person said while this reply was written ("Tell it"), as it changes. @param {string} id @param {any} told @param {boolean} live */
+    told(id, told, live) {
+      const row = rows.get(id);
+      if (!row) return;
+      setTold(row, told, live);
+      if (follow) scrollToBottom();
     },
 
     /** The live line's state for a message (the harness reads it), or null. @param {string} id */

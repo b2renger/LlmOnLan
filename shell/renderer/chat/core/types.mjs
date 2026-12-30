@@ -51,7 +51,7 @@
  *   stats: {promptTokens, completionTokens, ttftMs, tokPerSec, finishReason, text}|null,
  *   status: 'streaming'|'done'|'aborted'|'error'|'interrupted'|'waiting'|'local',
  *   error: {kind, code, message, retryAfter}|null, pinned: boolean, structuredState?: object,
- *   markdown?: boolean }} Message
+ *   markdown?: boolean, told?: {id: string, text: string, heard: boolean}[] }} Message
  */
 
 /** @typedef {{ id, threadId, name, mime, size, sha256, blob: Blob|null, width?, height?, thumbDataUrl?,
@@ -166,7 +166,7 @@
  *     params?: Params, recipeId?: string, extraBlocks?: RequestBlock[], extraTurns?: ExtraTurn[],
  *     holder?: string, noImages?: boolean}): Promise<GenerationResult|null>,
  *   preview(opts?: {draft?: Draft, threadId?: string, parentId?: string|null, mode?: 'new'|'continue'}): Promise<RequestDraft>,
- *   stop(): void, isStreaming(): boolean, abortThread(threadId: string|null): Promise<boolean>,
+ *   stop(): void, canTell(): boolean, tell(text: string): Promise<any>, isStreaming(): boolean, abortThread(threadId: string|null): Promise<boolean>,
  *   refreshView(): Promise<void>|void, saveStreaming(): Promise<void> }} Controller
  */
 
@@ -714,7 +714,7 @@ export const THINKING_TASKS = Object.freeze(['graph:condition', 'graph:filter'])
  *   banner: HTMLElement, topline: HTMLElement, header: HTMLElement, model: HTMLSelectElement,
  *   strip: HTMLElement, messages: HTMLElement, jump: HTMLButtonElement, empty: HTMLElement,
  *   form: HTMLFormElement, above: HTMLElement, tray: HTMLElement, tools: HTMLElement,
- *   input: HTMLTextAreaElement, meter: HTMLElement, send: HTMLButtonElement, stop: HTMLButtonElement,
+ *   input: HTMLTextAreaElement, meter: HTMLElement, send: HTMLButtonElement, tell: HTMLButtonElement, stop: HTMLButtonElement,
  *   live: HTMLElement,
  *   work: HTMLElement, workRail: HTMLElement, workHead: HTMLElement, workBody: HTMLElement }} Els
  */
@@ -868,7 +868,7 @@ export const API_KEYS = Object.freeze({
   repoDebug: Object.freeze(['journalLength', 'persistentIds']),
   farm: Object.freeze(['update', 'get', 'headers', 'fetchModels', 'modelInfo', 'setCapResolver', 'cap']),
   gov: Object.freeze(['canStart', 'acquire', 'hold', 'release', 'state', 'onChange']),
-  controller: Object.freeze(['newThread', 'selectThread', 'current', 'send', 'generate', 'preview', 'stop', 'isStreaming', 'abortThread', 'refreshView', 'saveStreaming']),
+  controller: Object.freeze(['newThread', 'selectThread', 'current', 'send', 'generate', 'preview', 'stop', 'canTell', 'tell', 'isStreaming', 'abortThread', 'refreshView', 'saveStreaming']),
   view: Object.freeze(['showPath', 'upsert', 'remove', 'beginStream', 'scrollToMessage', 'isStuck', 'setOutsideContext', 'rowOf', 'debug']),
   composer: Object.freeze(['getDraft', 'setText', 'insertText', 'clear', 'focus', 'addPart', 'updatePart', 'removePart', 'setBusy', 'setSendState', 'isLocked', 'region', 'on']),
   picker: Object.freeze(['value', 'set', 'refresh']),

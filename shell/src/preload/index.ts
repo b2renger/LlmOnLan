@@ -199,6 +199,7 @@ expose('lol', {
     // or a URL; the farm and the password stay in main. A turn's records arrive on onEvent.
     studio: {
         prompt: (o: unknown) => ipcRenderer.invoke('lol:studio:prompt', o),
+        tell: (o: unknown) => ipcRenderer.invoke('lol:studio:tell', o),
         stop: () => ipcRenderer.invoke('lol:studio:stop'),
         status: () => ipcRenderer.invoke('lol:studio:status'),
         serve: (projectId: string) => ipcRenderer.invoke('lol:studio:serve', projectId),

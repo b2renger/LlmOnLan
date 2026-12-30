@@ -302,6 +302,7 @@ function wireStudio() {
         const [width, height] = owner && !owner.isDestroyed() ? owner.getContentSize() : [0, 0];
         return captureSelf(e.sender, rect, { width, height });
     });
+    ipcMain.handle('lol:studio:tell', (_e, o) => (o && typeof o === 'object' ? studio.tell(o) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
     ipcMain.handle('lol:studio:stop', () => studio.stop());
     ipcMain.handle('lol:studio:skills', () => studio.skills());
     ipcMain.handle('lol:studio:skill-switch', (_e, name, on) => (typeof name === 'string' && typeof on === 'boolean' ? studio.switchSkill(name, on) : { ok: false, code: 'E_ARGS', message: 'bad arguments' }));
