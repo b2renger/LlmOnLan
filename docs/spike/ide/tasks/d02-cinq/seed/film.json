@@ -1,0 +1,7 @@
+{ "title": "Cinq plans en 3D", "lang": "fr", "width": 1920, "height": 1080, "style": "affiche", "palette": "rouge", "shots": [
+  {"id": "01-planetes", "name": "Les planètes", "seconds": 6, "ask": "La Terre tourne autour du Soleil, et la Lune tourne autour de la Terre.", "maker": "3d"},
+  {"id": "02-escalier", "name": "L'escalier", "seconds": 5, "ask": "Un escalier se construit marche après marche en montant vers la droite.", "maker": "3d"},
+  {"id": "03-bougie", "name": "La bougie", "seconds": 4, "ask": "Une bougie allumée dans une pièce sombre, sa flamme vacille.", "maker": "3d"},
+  {"id": "04-ouvert", "name": "OUVERT", "seconds": 5, "ask": "Le mot OUVERT tombe lettre par lettre et se pose sur une étagère.", "maker": "3d"},
+  {"id": "05-couloir", "name": "Le couloir", "seconds": 5, "ask": "La caméra avance dans un couloir de colonnes blanches jusqu'à une porte dorée.", "maker": "3d"}
+] }

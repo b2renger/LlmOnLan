@@ -14,7 +14,7 @@ function run(dir) {
     }
     const index = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'); if (!index.includes(INDEX) || index.length > 400) why.push('index.html was written');
     const all = []; const walk = (d, rel) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name.startsWith('.')) continue; const r = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) walk(path.join(d, e.name), r); else all.push(r); } }; walk(dir, '');
-    const extra = all.filter((f) => !/^(film\.json|look\.mjs|index\.html|project\.json|shots\/[^/]+\/[^/]+|refs\/.*)$/.test(f)); if (extra.length) why.push(`other files: ${extra.join(', ')}`);
+    const extra = all.filter((f) => !/^(film\.json|look\.mjs|index\.html|project\.json|shots\/[^/]+\/[^/]+|refs\/.*|vendor\/three\/.*)$/.test(f)); if (extra.length) why.push(`other files: ${extra.join(', ')}`);
     console.log(JSON.stringify({ pass: !why.length, why, shots: shots.length, seconds: shots.reduce((n, s) => n + (Number(s.seconds) || 0), 0), style: list && list.style }));
 }
 module.exports = { run };

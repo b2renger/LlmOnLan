@@ -1,0 +1,6 @@
+Make these 5 shots of the film, and write no other file:
+- shot 1 of 5, “Les planètes”, 6 seconds, in 3D (the motion-3d skill), in shots/01-planetes/shot.mjs: La Terre tourne autour du Soleil, et la Lune tourne autour de la Terre.
+- shot 2 of 5, “L'escalier”, 5 seconds, in 3D (the motion-3d skill), in shots/02-escalier/shot.mjs: Un escalier se construit marche après marche en montant vers la droite.
+- shot 3 of 5, “La bougie”, 4 seconds, in 3D (the motion-3d skill), in shots/03-bougie/shot.mjs: Une bougie allumée dans une pièce sombre, sa flamme vacille.
+- shot 4 of 5, “OUVERT”, 5 seconds, in 3D (the motion-3d skill), in shots/04-ouvert/shot.mjs: Le mot OUVERT tombe lettre par lettre et se pose sur une étagère.
+- shot 5 of 5, “Le couloir”, 5 seconds, in 3D (the motion-3d skill), in shots/05-couloir/shot.mjs: La caméra avance dans un couloir de colonnes blanches jusqu'à une porte dorée.

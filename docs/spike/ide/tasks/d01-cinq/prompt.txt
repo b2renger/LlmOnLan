@@ -1,0 +1,6 @@
+Make these 5 shots of the film, and write no other file:
+- shot 1 of 5, “La montgolfière”, 5 seconds, in 3D (the motion-3d skill), in shots/01-ballon/shot.mjs: Une montgolfière rayée monte doucement dans le ciel au-dessus d'une prairie.
+- shot 2 of 5, “Le plateau”, 5 seconds, in 3D (the motion-3d skill), in shots/02-plateau/shot.mjs: Un plateau rond tourne lentement et présente une lampe de bureau.
+- shot 3 of 5, “La boîte”, 5 seconds, in 3D (the motion-3d skill), in shots/03-boite/shot.mjs: Une boîte en carton s'ouvre et une balle jaune en sort en sautant.
+- shot 4 of 5, “Les panneaux”, 5 seconds, in 3D (the motion-3d skill), in shots/04-panneaux/shot.mjs: Dix panneaux blancs pivotent l'un après l'autre et découvrent un mur rouge.
+- shot 5 of 5, “La voiture”, 5 seconds, in 3D (the motion-3d skill), in shots/05-voiture/shot.mjs: Une voiture bleue passe devant trois immeubles, de droite à gauche.
