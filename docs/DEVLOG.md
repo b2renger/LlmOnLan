@@ -9,6 +9,18 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (04:37-04:44), by night (session n° 50): the packed client of the last code commit; **the thirteen creative apps, each on a job, looked at** (held, not on `main`)
+
+- **The release check on the packed client of `1ddc9d00`** (04:38 to 04:40, Open WebUI 0.14.3, two farms, `--hostile`): passed; ready on farm B at 15.1 s, again 5.4 s after the quit, about 0.1 s of a reply lost at a kill, the broken database
+  repaired. The same graph as in M11's picture, opened in the client of that commit: its chart is there.
+- **Held for the owner** (this session was a review, which builds nothing on `main`), on the local branch `held-n50` of this computer, never pushed: step 2 of [APPS_DOOR_PLAN](plans/APPS_DOOR_PLAN.md), all thirteen ArtCraft apps behind the
+  door, and Preferences in a new order. On top of `1ddc9d00`: unit tests 2,194 passed, 0 failed, lint 0. In the real client, on Open WebUI 0.14.3: the thirteen rows, *Test connection* on FilmCraft (0.21.1, 17 tools), and a logo asked in
+  a chat, its picture and two links in the answer. Preferences gave PhotoCraft's example under every app: each has its own now.
+- **The jobs, one by one:** [RESULTS](spike/RESULTS.md) ▸ *Thirteen creative apps*. Twelve of thirteen come out right; CADCraft's plans, two of four.
+- **What the night's rule, *read the values, not the states*, found again:** two films "with a slow zoom" where nothing moved (FilmCraft ignores a time that is not in ticks, and answers *ok*), and two plans with a wall or a door in the wrong place,
+  under reports that said all was checked. Each was marked *right* in a draft of the results before its pictures were opened.
+- **Mistakes of the session's own:** a first chat had no tool, because a click had switched it off just before the message; and a draft blamed our folder check for the refusals, when the log says it was the apps' different reading of a bare file name.
+
 ## 2026-12-30 (04:05-04:36), by night (session n° 50): **a Preview box lost its drawing when its graph was opened again** (finding M11, fixed)
 
 - **M11, found in a screenshot taken for something else:** lesson 12, its boxes *Done*, and in the picture box *"Nothing to show yet: write code below, or wire something in"*, with something wired in. The drawing was

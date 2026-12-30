@@ -85,8 +85,10 @@ file stays the whole list.
       the three jobs; Neutrino-2 not run (its closed engine needs the owner's yes).
 
 **Then, asked by the owner in the night of 2026-12-30:**
-   1. **Preferences, restructured and reordered** (00:57). No layout was given: the session shows the new order with screenshots. **M.**
-   2. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) **step 2**, every ArtCraft app behind the door (00:57: *"for now I only see photocraf, we need all the apps"*). **M.**
+   1. **Preferences, restructured and reordered** (00:57). No layout was given: the session shows the new order with screenshots. **Prepared, held** on the local branch
+      `held-n50` (night n° 50): its picture is in that night's report, and it goes on `main` with the owner's word. **S** from there.
+   2. [APPS_DOOR_PLAN](APPS_DOOR_PLAN.md) **step 2**, every ArtCraft app behind the door (00:57: *"for now I only see photocraf, we need all the apps"*). **Prepared, held** on the same
+      branch: thirteen apps, each tried on a job ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*); three things to decide in the plan's step 2. **S** from there.
    3. [CAPACITY_PAGE_PLAN](CAPACITY_PAGE_PLAN.md), *Plan capacity* made useful again (01:16). The notes are written, and step 1, the figures already measured, is on `main`.
       Steps 2 to 5 (ten measurements, a new page) need the owner's yes, and an evening with the farm closed.
    4. **A full documentation**, with examples and tutorials for every feature (00:57, *"at some point"*): [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md), written the same night; waits for the owner.

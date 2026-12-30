@@ -103,6 +103,14 @@ person's computer; only the model is shared.
    change took 102 calls where a crop does it, so each app deserves a few lines of recipes.
 2. **The rest of the suite.** Each app: installed or not, its version, its switch. *Done when:* each of the eight jobs of
    today passes through the door; FilmCraft only with its folder check.
+   **Prepared 2026-12-30, held for you** (night n° 50 was a review, which builds nothing on `main`): all **thirteen** apps of the suite, not eight, on the local
+   branch `held-n50` of this computer. Each did its job once at least, its file opened and looked at ([RESULTS](../spike/RESULTS.md) ▸ *Thirteen creative apps*). A simple job takes
+   one to three minutes, a layout or a drawing to scale up to five. In the real client: the thirteen rows with *Test connection*, and a logo made from an Open WebUI chat. Three things to decide:
+   - **All thirteen, or some?** Recommended: all, with CADCraft's plans said to be checked line by line: 2 of 4 were right.
+   - **FilmCraft and GridCraft have no folder limit of their own.** Our check reads every text of a call, and FilmCraft loses the commands that no path can hold back
+     (the microphone, the media browser, downloads). Recommended: yes, in; the plan above asked for exactly that check.
+   - **One word of [privacy.md](../context/privacy.md):** it says *"With a creative app's switch on (PhotoCraft; Preferences, off by default)"*. With more apps, *PhotoCraft;* goes, which
+     is your sentence of 29 December, below, as you approved it.
 3. **The suggestion.** The door selected in new chats, and the same list given to LOL Vibe's chat and agent. *You see:*
    the answer that offers PhotoCraft. *Done when:* step 0's sixty requests give the same scores in the real client.
    *Open WebUI's half came with step 1* (approved with it): with the real prompt, the right app in 99 requests of 108, a
