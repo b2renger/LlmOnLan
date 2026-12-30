@@ -83,7 +83,7 @@
 <figure><img src="assets/2026-12-30-n50/app-deckcraft.webp" alt="A slide made by DeckCraft" width="720" height="405"><figcaption>A slide by DeckCraft.</figcaption></figure>
 <figure><img src="assets/2026-12-30-n50/app-wordcraft.webp" alt="A page of text laid out by WordCraft" width="720" height="460"><figcaption>A document by WordCraft.</figcaption></figure>
 </div>
-<p class="proof">Checked by: one job an app on spark-59f9's Qwen4, 48 to 253 s each (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Thirteen creative apps</em>); unit tests 2,194 passed on that branch.</p>
+<p class="proof">Checked by: one job an app on spark-59f9's Qwen4, 48 to 253 s each (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Thirteen creative apps</em>); unit tests 2,197 passed on that branch, up to date with <code>main</code>.</p>
 </article>
 
 <article id="done-preferences">
@@ -146,7 +146,7 @@
 <h2>Next</h2>
 <article id="objective">
 <h3>Your release if you say go, then the thirteen creative apps and the new Preferences</h3>
-<dl><dt>Done when</dt><dd>With your go on question 1: the five sentences are in privacy.md, both releases are out and checked. With your yes on question 2: <code>held-n50</code> is on <code>main</code>, the whole harness, the unit tests and the release check pass, and three apps do a job from an Open WebUI chat. With no answer: the same checks pass on the branch, brought up to date, and <code>main</code> does not change.</dd><dt>Side task</dt><dd>Qwen4's French: the same 48 texts from Qwen4 on another engine, to tell the model from the way we run it.</dd></dl>
+<dl><dt>Done when</dt><dd>With your go on question 1: the five sentences are in privacy.md, both releases are out and checked. With your yes on question 2: <code>held-n50</code> is on <code>main</code>, the whole harness, the unit tests and the release check pass, and three apps do a job from an Open WebUI chat. With no answer: the same checks pass on the branch, brought up to date, and <code>main</code> does not change.</dd><dt>Side task</dt><dd>Qwen4's French: the cooler setting on 100 texts or more, then against replies that never end and on the quality set. It goes in only if it passes the three.</dd></dl>
 </article>
 <h3>Then, in order</h3>
 <ol id="queue">
@@ -154,6 +154,7 @@
 <li>The documentation's first step, if you say yes to question 5.</li>
 <li>The film's people: seats, doors, clothes that differ, and a check that sees a hand over a title (after question 3).</li>
 <li>Electron 45.8.3, a security release, with its release check, right after the release.</li>
+<li>The Qwen4 watch: read each file's last change, not only new files. It missed Unsloth's remade files.</li>
 </ol>
 </section>
 
@@ -171,12 +172,12 @@
 <li><strong>One of my own fixes of the night did nothing.</strong> A long graph was supposed to answer the chat before 300 s. The test passed because its stand-in ended at once, unlike the real app. Found two hours later by walking the real client; fixed, with a test on the real one.</li>
 <li>A box says <em>Done</em> when its code has ended, not when its answer is right. The next review reads the values.</li>
 <li>FilmCraft answers <em>ok</em> to a time it ignores: two films "with a slow zoom" had none. The app's note to the model now gives the right unit.</li>
-<li><strong>Qwen4's French has slips, and more than I thought.</strong> On 48 short texts from this computer's farm, 36 held at least one word that does not exist or is English (<em>"les verres old muffins de la toiture"</em>). Mistral 5 Nano, on the same engine: 5 of 48. Our settings explain only a part. The next session finds out whether it is the model or the way we run it (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Qwen4's French</em>).</li>
+<li><strong>Qwen4's French has slips, and our own setting makes more than half of them.</strong> A spell checker refuses about 15 words in 1,000 (<em>"les verres old muffins de la toiture"</em>), in three short texts out of four. Qwen asks for a cooler setting than the one we send; with it, about 5 to 7 in 1,000, and still one text in two. Mistral 5 Nano, on the same engine: 1 in 1,000. I changed nothing: the new setting must first pass the tests against replies that never end (<a href="../spike/RESULTS.md">RESULTS</a>, <em>Qwen4's French</em>).</li>
 <li>The farm people use on this computer runs farm-v0.0.70, not 0.0.71: the update is offered in its window (T14).</li>
 <li>The class rehearsal, two clients on two farms: no farm move, ready in 45.7 and 30.5 s, first chats in 35.3 and 31.2 s, 0 on the seal.</li>
 </ul>
 <h3>The run</h3>
-<p id="run">Model: Opus 5.6. Branch: main, <code>091bfd3e</code> to <code>2d65c2a3</code>, backed up to <code>night</code>. Held on this computer only: <code>held-n50</code>. Release check on the packed client of <code>2d65c2a3</code>: passed at 05:52 (Open WebUI ready in 15.1 s, again 5.7 s after a restart, 1 s of a reply lost at a kill, a broken database repaired). The live farm answers as it did at 02:00, with 0 people on it; its engine holds 54 GB of GPU memory where it held 50, since my 240 short French texts to it.</p>
+<p id="run">Model: Opus 5.6. Branch: main, <code>091bfd3e</code> to <code>2d65c2a3</code>, backed up to <code>night</code>. Held on this computer only: <code>held-n50</code>. Release check on the packed client of <code>2d65c2a3</code>: passed at 05:52 (Open WebUI ready in 15.1 s, again 5.7 s after a restart, 1 s of a reply lost at a kill, a broken database repaired). The live farm answers as it did at 02:00, with 0 people on it; its engine holds 54 GB of GPU memory where it held 50 before my 240 short French texts.</p>
 </section>
 
 </main>

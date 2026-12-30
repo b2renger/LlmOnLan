@@ -163,9 +163,10 @@ refuses a new recursive `rmSync` elsewhere in the main process. The farm's own m
    a p5 or three.js sketch, are not touched by this. Should a page's scripts run for its picture too? Written as a choice in the code, so not
    changed: filed.
 
-9. **Qwen4 writes about 10 words in 1,000 that do not exist in French,** on this computer's farm and on spark-59f9 alike; Mistral 5 Nano,
-   on the same engine, 1 ([RESULTS](../spike/RESULTS.md) ▸ *Qwen4's French*). The farm sends it half of each of the model card's two
-   settings, which explains a third to a half of them at most. The model, or Basalt's way of running it? Filed in the plans, with its next test.
+9. **In Qwen4's French, a spell checker refuses about 15 words in 1,000,** on this computer's farm and on spark-59f9 alike; in Mistral 5
+   Nano's, on the same engine, 1 ([RESULTS](../spike/RESULTS.md) ▸ *Qwen4's French*). The farm sends half of each of the model card's two
+   settings; a cooler temperature takes away more than half of them, and about half of the texts still keep one. What does it cost elsewhere,
+   and is the rest the model, or Basalt's way of running it? Filed in the plans, with its next test.
 
 ## Checked and found sound
 

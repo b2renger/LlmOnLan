@@ -31,7 +31,8 @@ client and keeps your data; the next release installs over it by itself.
    nothing else. Back in LOL Vibe, write a place in the page, press its button, **Allow**: three answers in under 10 s.
 4. In the Computer, open another graph, then this one again: each box still shows what it showed.
 *To go back:* install `LlmOnLan-Setup-0.2.32-windows-x64.exe` from the release page over it. Your data stays.
-*Expect:* each as written. Tell me whether you would show the film to somebody, and where step 3 made you hesitate. Walked by the session
+*Expect:* each as written. An odd or English word in step 3's answers is the model (measured that night), not this build. Tell me whether you
+would show the film to somebody, and where step 3 made you hesitate. Walked by the session
 on 2026-12-30 with these sentences (DEVLOG): the film in 58 s, its .mp4 in 6 s; the graph and its page in 53 to 60 s, the page's answer in 8 s, three times on blank profiles; and the same with a photo to describe.
 - [ ] Done · Found:
 
