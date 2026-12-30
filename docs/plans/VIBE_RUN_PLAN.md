@@ -1,13 +1,13 @@
 # VIBE_RUN_PLAN: LOL Vibe's agent runs what it writes
 
-**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), to be built after v0.2.33; step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
+**Status: step 1 (the safety review) approved by the owner, 2026-12-30 17:40 (*"Yes to all"*); step 2 approved 2026-12-30 19:21 (the agent runs its own programs in a closed window, with no network, off until a person turns it on), **built 2026-12-30 on the branch `vibe-run`, not released** ([What was built](#what-was-built-step-2)); step 3 proposed, and it comes back to the owner.** The owner's first word was a direction, not a go (the chat, 2026-12-19 20:48, on *"LOL
 Vibe's agent has no shell and never runs its code, unlike Claude Code"*): *"maybe we should add this possibility"*.
-This plan says what it would be, what it was measured to bring, and what it risks. Nothing is built.
+This plan says what it is, what it was measured to bring, and what it risks.
 
 It answers the question [IDE_PLAN](IDE_PLAN.md) §5 C left open on 2026-09-28: *"C only after a measured sandbox
 review and your decision on the shell question."* The measurement is below; the sandbox review is step 1.
 
-## What happens today
+## What happened before step 2 (and still does with the switch off)
 
 LOL Vibe's agent (dsh) reads, searches and writes files (`read`, `write`, `edit`, `glob`, `grep`, `read_image`),
 keeps a to-do list and loads a skill; in the lab's runs it used nothing else. `studio.ts` switches off dsh's
@@ -74,6 +74,26 @@ So with the Node we ship, a program could send the project's files away.
 4. **Not proposed: a general shell.** `git`, `npm install`, `curl`: each reaches the network or the whole disk. The
    lab can have that today with another tool (below), on a computer chosen for it.
 
+## What was built (step 2)
+
+**The switch** *Let the agent run its code*, in the project panel's **⋯**, for that project, off by default, off again when LlmOnLan closes, with a note that says what a program gets and what it does not.
+**The tool** `run`: a JavaScript file of the project with its arguments, its tests, or a few lines. How it is made: [client.md](../context/client.md) ▸ *Let the agent run its code*.
+
+| *Done when* | What was seen (2026-12-30, Windows, the harness's `k54`) |
+|---|---|
+| No network | 40 attempts from the closed window while this computer listened: nothing arrived. From an ordinary window, the 14 roads of the review all arrive |
+| The project's files only | 36 attempts by Node's own names: only the project's own copy could be read or written; a file behind a link in the project is not handed over; the person's file unchanged |
+| 10 seconds | a loop is ended at its time, with what it had printed |
+| Stop | ends a loop too |
+| Nothing stays | nothing stored by a run is there for the next, and no window is left |
+| Memory | under a limit of 200 MB, a program that goes to 300 MB is ended; under the real limit of 600 MB it runs. **The program with no end of its own was not run here** (people use this computer): `k54` runs it where `CI` is set, which is the *Mac check*'s computer |
+| The programs an agent really writes | the review's 130, with the product's code: 130 end as in Node, 110 with the same words (the rest: the last digit of a sine, the form of the test report); 32 failures of 32 for the same reason; a quarter of a second each (median) |
+| Off, it is not there | the real dsh is offered `run` with the switch and not without it |
+
+**What the test does not see.** The walls cover each other: with any one of the three network walls taken out (the policy, the cancelled requests, the dead proxy), nothing gets out still, so `k54` stays green. It fails when the three are gone (12 roads of 14 out), and when the store is not emptied between runs.
+**Not on a Mac yet**: `k54` is in the harness that the *Mac check* runs. It must be green there before this ships.
+**A limit kept on purpose:** two ES modules that import each other are refused, in a sentence that says so.
+
 ## What it risks, and what keeps it small
 
 - **Model-written code runs on a person's own computer.** Today nothing the agent writes runs outside the browser's sandbox (its Preview, the page check), and with step 2 as rewritten that stays true. It rests on Chromium: a client that is not updated is a weaker wall.
@@ -82,7 +102,7 @@ So with the Node we ship, a program could send the project's files away.
   being off by default is what limits the exposure.
 - **A class.** Thirty agents each running tests is thirty processes on thirty laptops, not on the farm: no load on
   the farm, but a slow laptop will feel it. The time limit bounds it.
-- **The privacy boundary does not move**: nothing new leaves the computer. `privacy.md` gains a line all the same
+- **The privacy boundary does not move**: nothing new leaves the computer. What a program prints goes to the farm's model, as the files the agent reads do. `privacy.md` gains a line all the same
   (what runs, where), with the owner's yes.
 
 ## What the lab can do today, with no change
@@ -98,7 +118,7 @@ that is not Anthropic's was not read.
 ## Questions for the owner
 
 1. ~~Go for step 1 (the sandbox review)?~~ **Yes (2026-12-30), and done.**
-2. **The `run` tool as rewritten (step 2), off by default, after v0.2.33?** *Recommended: yes: the review shows that everything can be closed on Windows, with what the client already carries. Default: it waits.*
+2. ~~The `run` tool as rewritten (step 2), off by default, after v0.2.33?~~ **Yes (2026-12-30 19:21), and built.** *It was recommended: yes: the review shows that everything can be closed on Windows, with what the client already carries. Default: it waits.*
 3. **Should the docs say how to point a coding tool at a farm?** The farm already lets one through (above). A page
    for the lab's own computers would name the one setting and its limits. *Recommended: yes, once you have read that
    tool's terms; until then it stays a measuring tool of the sessions.*

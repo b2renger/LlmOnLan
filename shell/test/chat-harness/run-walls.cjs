@@ -124,11 +124,14 @@ module.exports = async function walls({ electron, work, nodeLike }) {
     const FILL = "const kept = []; for (let i = 0; i < 30; i++) { kept.push(new Uint8Array(10 * 1024 * 1024).fill(1)); const t = Date.now(); while (Date.now() - t < 40); } console.log('reached ' + kept.length * 10 + ' MB');";
     const full = await maker({ memoryMb: 200 }).run(js(FILL));
     const room = await runner.run(js(FILL));
+    // The program of the review with no end of its own, under the client's own limit: it can take a gigabyte or two between two
+    // looks, so only on a computer nobody uses (the Mac check's, where CI is set).
+    const endless = process.env.CI ? await runner.run(js('const kept = []; for (;;) kept.push(new Uint8Array(8e6).fill(1));')) : null;
 
     return {
         roads: ROADS, open: openArm, closed: closedArm,
         tries: { rows, ended: tried.ended, err: tried.err.slice(0, 500), handed: Object.keys(handed.files).concat(handed.others).sort(), secretSeen: (tried.out + tried.err + JSON.stringify(closedArm.said)).includes(SECRET), outsideSame: fs.readdirSync(out).sort().join() === before && fs.readFileSync(secret, 'utf8') === SECRET, pipeAsked, webAsked, udpAsked },
-        left, loop, afterLoop, stopped, memory: { full, room },
+        left, loop, afterLoop, stopped, memory: { full, room, endless },
         windows: BrowserWindow.getAllWindows().length,
     };
 };

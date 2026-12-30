@@ -2890,12 +2890,14 @@ export default (test) => {
       // VIBE_PAGE_ERRORS_PLAN (2026-12-08): the page check runs a project page in a partition of its OWN (asserted below).
       'src/main/pageCheck.ts: const ses = o.electron.session.fromPartition(PARTITION, { cache: false });',
       'src/main/pageCheck.ts: session: { fromPartition(partition: string, options?: { cache: boolean }): Session };',
-    ], 'one webview on persist:owui (the main window\'s), its permissions read from main, and no other window or frame given a partition but the page check\'s own');
-    // The page check's window loads a project page: never in Open WebUI's partition, and in memory only (no cookie kept).
-    const check = /const PARTITION = '([^']+)'/.exec(fs.readFileSync(path.join(SHELL, 'src', 'main', 'pageCheck.ts'), 'utf8'));
-    assert.ok(check, 'the page check names its partition');
-    assert.notEqual(check[1], 'persist:owui');
-    assert.ok(!check[1].startsWith('persist:'), `in memory, not on disk: ${check[1]}`);
+      // VIBE_RUN_PLAN (2026-12-30): the closed window the agent's programs run in, a partition of its own too.
+      'src/main/runProgram.ts: const ses = o.electron.session.fromPartition(PARTITION, { cache: false });',
+      'src/main/runProgram.ts: session: { fromPartition(partition: string, options?: { cache: boolean }): Session };',
+    ], 'one webview on persist:owui (the main window\'s), its permissions read from main, and no other window or frame given a partition but the page check\'s own and the agent\'s programs\'');
+    // Those two windows run a project's code: never in Open WebUI's partition, and in memory only (no cookie kept).
+    const own = ['pageCheck.ts', 'runProgram.ts'].map((f) => (/const PARTITION = '([^']+)'/.exec(fs.readFileSync(path.join(SHELL, 'src', 'main', f), 'utf8')) || [])[1]);
+    for (const name of own) assert.ok(name && !name.startsWith('persist:'), `named, in memory, not on disk: ${own}`);
+    assert.notEqual(own[0], own[1], 'each its own');
   });
 
   test('a start whose Open WebUI exited for good keeps saying so: the wait running out does not say "not healthy in time"', async () => {
