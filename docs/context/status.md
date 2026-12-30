@@ -6,14 +6,14 @@
 ## Build status (2026-12-30) — released: client `v0.2.33` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
 
 > **Client v0.2.33 and farm-v0.0.72, released 2026-12-30 (the owner's word of 19:21: publish, then test on a Mac).** What a person gets:
-> - **the thirteen ArtCraft apps** behind one tool of the chat, each with its switch ([APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) steps 0 to 2; on Windows each did a job, **on a Mac never tried**), and Preferences in a new order;
+> - **the thirteen ArtCraft apps** behind one tool of the chat, each with its switch ([APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) steps 0 to 2; on Windows each did a job; on a Mac each answers *Test connection*, no job tried yet), and Preferences in a new order;
 > - **films made of code** in LOL Vibe, in seven styles ([LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) steps 1 and 1b), and **solid objects to print** (step 7b, sculta's engine in the client);
 > - **a picture changed by ComfyQ inside an Open WebUI chat** without the detours; Open WebUI's *ComfyQ* tool answered by ComfyQ's own server; LOL Vibe's Generate followed after a restart of the app;
 > - **a graph of the Computer published as a tool** in Open WebUI, and a LOL Vibe page in front of a graph ([COMPUTER_BACKEND_PLAN](../plans/COMPUTER_BACKEND_PLAN.md) steps 1 to 3);
 > - **the 26 findings of the review of 2026-12-30**, seventeen of them faults of v0.2.32 (a move of the data folder could delete files outside it); a project's Preview fills its panel; a long reply cut at its limit goes on by itself;
 > - farm: a chat is no longer told that the model server is not answering when it is (`23c18e5d`); *Plan capacity* says 32 people may start together on an RTX PRO 6000 (it said 16).
 >
-> **Checked:** the suites, the harness on Windows (459 scenarios) and on a hosted Mac (443 of 458; the 15 others by cause in the DEVLOG), the release check on the packed client (DEVLOG, that evening). **Not checked:** the creative apps on a Mac; the packed client on a Mac; HUMAN_TESTS T17, T16 and T14 part F, which wait for the owner.
+> **Checked:** the suites, the harness on Windows (459 scenarios) and on a hosted Mac (443 of 458; the 15 others by cause in the DEVLOG), the release check on the packed client (DEVLOG, that evening). **Not checked:** a job asked of a creative app on a Mac; the packed client on a Mac; HUMAN_TESTS T17, T16 and T14 part F, which wait for the owner.
 
 > **Client v0.2.32 and farm-v0.0.71, released 2026-12-29 (the owner's go of 18:29), tags on `0a076b15` and `3f2d0ff1`:**
 > the two reviews' fixes listed below as the candidates. The release check passed on both packed apps with Open WebUI

@@ -31,7 +31,7 @@ The open tests. What each needs is under its name; the header above says what is
 2. A new chat in Open WebUI: *"Dessine-moi une affiche A4 vectorielle pour les portes ouvertes de l'école, avec un grand titre et trois formes géométriques."* The picture
    shows in the answer, with a link to the file.
 3. If you install FilmCraft, GridCraft, SoundCraft or PDFCraft: their row says that their command-line tool is missing, with the line to paste in Terminal.
-   *Written from the makers' own files, never tried on a Mac: this is the part most likely to need a repair. If the test fails, look in the Launcher's settings for a switch about AI agents:
+   *Each of the thirteen answered this test on a Mac rented from GitHub, on 2026-12-30, with no Launcher there. If yours does not, look in the Launcher's settings for a switch about AI agents:
    on Windows the apps answer without it, on a Mac I don't know. Tell me the words you see.*
 
 **C. A film (3 min).** LOL Vibe ▸ **New chat** ▸ **Project** (at the top) ▸ a name. If the panel offers to install the coding agent, accept (about 120 MB, once). Ask:
