@@ -1,6 +1,6 @@
 # FIRST_SETUP_PLAN: the first setup looks at the computer and picks its model
 
-**Status: approved by the owner, 2026-12-30 (19:21, for the farm release after v0.0.72; 22:33, *"don't wait"*), being built.** The owner on [autobahn](https://github.com/tebjan/autobahn): *"yes keep this idea of scanning up and
+**Status: approved by the owner, 2026-12-30 (19:21, for the farm release after v0.0.72; 22:33, *"don't wait"*). Steps 1 and 2 built on 2026-12-30 (branch `first-setup`, 23:13), not released; step 0 waits for the graphics card.** The owner on [autobahn](https://github.com/tebjan/autobahn): *"yes keep this idea of scanning up and
 seeing what's best"* (2026-12-29), then *"write the plan"* (2026-12-30 13:56). autobahn says it *"scans your machine, picks the best models it can run and
 downloads everything"*. We take the idea only: its engine is closed and has no licence.
 
@@ -45,6 +45,21 @@ You install the Farm app on a computer. Before any download, one screen:
    a clean computer, one click gives a farm that answers with the model shown.
 3. **The same scan in the client,** for *LlmOnLan at home*: one person, one computer, no farm. Size **M**. [Strata's measures](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md)
    (2026-12-30) say: Strata with 64 GB of memory, Ollama below. It waits for the same measure on one real student's computer.
+
+## What was built (2026-12-30)
+
+- **The choice** (step 1): `farm/src/firstModel.js`, the table above and one function, with the screen's sentences. Tested at every edge of the table, for Macs of 8 to 96 GB, a DGX Spark (its
+  shared memory counts two thirds as well), a computer with no card, and an AMD or Intel card (nothing is read of it: the last row, and the screen says so).
+- **The screen** (step 2): the computer in one line, the model and why, what there is to download in all (the model, the second one that reads scanned pages beside the two biggest, the farm's
+  programs), and the time, measured on at most 3 seconds and 64 MB of a model file. *Install*, and *Choose another model*. Too little disk is said there and *Install* is off; the farm leaves
+  10 GB free, as everywhere else. While the model downloads, its bar runs over the whole of it, with the time left.
+- **It says what we measured and nothing more:** *28 of 28 right on our quality check*, *26 of 28*, and for the E4B *We have not measured it yet*. The line *it makes more mistakes* of the
+  first draft is not used: Gemma 4 26B and Qwen4 have the same score, and the E4B has none.
+- **An installed farm doesn't change.** A setup run again shows the farm's own model first, its settings kept. A first setup that stopped half-way can take another model: the first one is
+  not downloaded any more.
+- **The panel's *Balanced* preset** would have downloaded the 26B on a 12 GB card. It now keeps the model the first setup picks for that card.
+- **Proof without the card:** the app's own setup with a stand-in 12 GB card and a stand-in Ollama downloaded the model shown and wrote it; a real `lol up` on the farm it wrote then listed
+  that model and answered a chat. Not proved: a real clean computer, with the real downloads.
 
 ## Limits to know
 

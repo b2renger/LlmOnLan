@@ -12,7 +12,14 @@
     and also the OCR model, measured on Ollama 0.33.0 at 28/28 on the spike's check with thinking on and off, 14/15 with
     the coding agent, two people at about 48k each on a 24 GB card (20.6 GiB at 32k each, 22.0 at 64k, 24.8 at 128k);
     `gemma4:12b` until then, for 12 GB cards (22/28 with thinking on). `preinstall` holds `gemma4:12b`, never served: it
-    reads scanned pages beside vLLM (`OCR_BESIDE`). `ollama.contextLength:
+    reads scanned pages beside vLLM (`OCR_BESIDE`). **The Farm app's first setup picks by the computer** (2026-12-30, not
+    released yet; [FIRST_SETUP_PLAN](../plans/FIRST_SETUP_PLAN.md)): `src/firstModel.js` holds the one table (`qwen4:35b-a3b` from
+    48 GB of graphics memory, `gemma4:26b` from 24, `gemma4:12b` from 10, else `gemma4:e4b`, unmeasured; two thirds of a Mac's
+    or a Spark's shared memory; an AMD or Intel card counts as none) and the screen's sentences; `installer.ts` `scanSetup`
+    adds the disk, the download and the farm's own model on a wizard run again, `measureDownload` the time (at most 3 s and
+    64 MB of a model file from Ollama's registry, thrown away), `runSetup` refuses a disk too small before any download and
+    writes the chosen model, with `preinstall: []` beside the 12B and the E4B, which read the pages themselves. The CLI's
+    default is unchanged. `ollama.contextLength:
     'auto'` MEASURES the largest `num_ctx` that stays fully in VRAM: loads the default at 16k and 32k, takes
     the per-token slope from `/api/ps`, aims at min(model native max, VRAM − max(1 GB, 8%)) and verifies with one more
     load (one halving then 16k if that spills; 8k/4k if even 16k spills). A 32k that spills keeps 16k; an aim of exactly
@@ -389,7 +396,8 @@
     vLLM's shipped model and context (the card's best vLLM pick when that one is not in the list or does not fit) where
     vLLM is set up on a GPU the capacity page knows, else the model the farm ships for Ollama (`gemma4:26b`, made the
     default IN PLACE OF the old one and downloaded first when missing, its context measured inside the job; 2026-11-10,
-    farm-v0.0.53: until then Ollama's default, whatever it was), so a farm serving llama.cpp switches to Ollama; the
+    farm-v0.0.53: until then Ollama's default, whatever it was; since 2026-12-30, not released yet, a farm whose default is
+    the model the first setup picks for its card keeps it), so a farm serving llama.cpp switches to Ollama; the
     shipped plugins), **Documents** (`rag`: the MOST PEOPLE at 64k among models good enough for documents — `GATE_FLOOR`, 25/28
     or more on every run of the spike's check — document reading on), **LOL Vibe** (`vibe`: the most people at 64k among
     models PROVEN WITH THE IDE'S CODING AGENT — `AGENT_PROVEN`: Qwen3.6, 11/15 on the five tasks, and since 2026-11-09

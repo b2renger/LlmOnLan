@@ -45,15 +45,48 @@ function toast(msg) {
 
 // --- welcome ----------------------------------------------------------------
 
-function renderWelcome(prefs) {
-    // gemma4:26b takes ~20 GB of (unified) memory with its context. Warn on a low-memory Mac
-    // but never block — the admin panel can add a smaller model.
-    if (prefs.platform === 'darwin' && prefs.ramGb && prefs.ramGb < 32) {
-        const w = $('#ram-warning');
-        w.textContent = `This Mac reports ${prefs.ramGb} GB of memory. Gemma 4 26B, the farm's model, takes about 20 GB and runs best with 32 GB or more — setup will still proceed, and you can add a smaller model from the admin panel afterwards.`;
-        w.classList.remove('hidden');
-    }
+// The computer, the model that suits it and the others (installer.ts scanSetup, whose words come from
+// farm/src/firstModel.js), then the time each download takes, measured on the first seconds. Nothing is installed before
+// the button.
+let scan = null;
+let chosenModel = null;   // the id Install, and a Retry, set up
+let times = null;         // {id: "about 22 minutes"} once measured; false when it could not be
+
+function renderPick() {
+    const c = scan.choices.find((x) => x.id === chosenModel);
+    $('#pick-title').textContent = c !== scan.choices[0] ? 'The model you chose' : scan.kept ? "This farm's model" : 'The model that suits it';
+    $('#pick-name').textContent = `${c.name}.`;
+    $('#pick-line').textContent = c.line;
+    const time = !c.downloadGb ? '' : times ? `On this connection: ${times[c.id]}.`
+        : times === null ? 'Measuring this connection…' : 'The time could not be measured: is this computer online?';
+    $('#pick-size').textContent = `${c.download} ${time}`;
+    $('#pick-warning').textContent = c.short || '';
+    $('#pick-warning').classList.toggle('hidden', !c.short);
+    $('#btn-setup').disabled = !!c.short;
+}
+
+async function renderWelcome() {
     showScreen('welcome');
+    $('#btn-setup').disabled = true;
+    const r = await window.farm.scanSetup();
+    if (r.error) {
+        $('#pick-warning').textContent = r.error;
+        $('#pick-warning').classList.remove('hidden');
+        return;
+    }
+    scan = r.scan;
+    if (!scan.choices.some((c) => c.id === chosenModel)) chosenModel = scan.chosen;
+    $('#pick-computer').textContent = scan.computer;
+    $('#pick-list').innerHTML = scan.choices.map((c) => `<label class="pick-row">
+        <input type="radio" name="pick" value="${escapeAttr(c.id)}"${c.id === chosenModel ? ' checked' : ''} />
+        <span><strong>${escapeHtml(c.name)}</strong> <span class="muted">${escapeHtml(c.size)}</span><br /><span class="muted small">${escapeHtml(c.line)}</span></span>
+    </label>`).join('');
+    $('#pick-model').classList.remove('hidden');
+    $('#pick-more').classList.remove('hidden');
+    times = null;
+    renderPick();
+    times = await window.farm.measureDownload() || false;
+    renderPick();
 }
 
 // --- setup wizard -----------------------------------------------------------
@@ -98,7 +131,7 @@ async function beginSetup() {
     $('#setup-error').classList.add('hidden');
     $('#setup-log').textContent = '';
     showScreen('setup');
-    await window.farm.startSetup(); // progress arrives over onSetupProgress; installed:true flips the screen
+    await window.farm.startSetup(chosenModel); // progress arrives over onSetupProgress; installed:true flips the screen
 }
 
 // --- running ----------------------------------------------------------------
@@ -276,7 +309,7 @@ async function boot() {
         goRunning();
         if (init.farmState) renderFarmState(init.farmState);
     } else {
-        renderWelcome(prefs);
+        renderWelcome();
     }
 
     // Live pushes.
@@ -290,6 +323,8 @@ async function boot() {
     // Wiring.
     $('#btn-setup').addEventListener('click', beginSetup);
     $('#btn-retry').addEventListener('click', beginSetup);
+    $('#btn-rechoose').addEventListener('click', renderWelcome);
+    $('#pick-list').addEventListener('change', (e) => { chosenModel = e.target.value; renderPick(); });
     $('#btn-theme').addEventListener('click', () => {
         const dark = document.documentElement.classList.contains('dark');
         setTheme(dark ? 'light' : 'dark');

@@ -4547,7 +4547,7 @@ async function run(args) {
         const lcEntry = (config.llamacpp.library || []).find((e) => (e.url || e.path) === lcModel);
         const def = defaultModelEntry(config);
         return {
-            host: { gpu: hw.gpu, vramGb: hw.vramGb },
+            host: { gpu: hw.gpu, vramGb: hw.vramGb, ramGb: hw.ramGb, unified: hw.unified },
             vllm: {
                 supported: vllmSup.ok && !!hostGpu.name, checked: !!st, installed: inst && !tooSmall, current: config.vllm.model,
                 library: (config.vllm.library || []).map((e) => {

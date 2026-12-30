@@ -36,17 +36,25 @@
             <p class="lead">
                 This turns this computer into an LlmOnLan server. It starts private to this
                 machine; turn on Share compute to serve your network.
-                Everything installs itself — no terminal, no setup.
+                Everything installs itself: no terminal, no setup.
             </p>
-            <ul class="feature-list">
-                <li>Downloads its own AI engine (Ollama) and helpers</li>
-                <li>Fetches Gemma 4 26B, the model people use (19&nbsp;GB, for GPUs of 24&nbsp;GB and more), and Gemma 4 12B, which reads scanned pages beside vLLM (8&nbsp;GB) — about <strong>27&nbsp;GB</strong> (28 with an NVIDIA GPU, for document search), plus its own Python/Ollama runtime</li>
-                <li>Serves chat, web search &amp; document reading — to everyone on the LAN once you turn on Share compute</li>
-                <li>Managed from the built-in panel: model, capacity, plugins</li>
-            </ul>
-            <div id="ram-warning" class="warn hidden"></div>
-            <button id="btn-setup" class="btn btn-primary btn-lg">Set up this farm</button>
-            <p class="fineprint">First-time setup needs an internet connection and can take a while.</p>
+            <!-- What this computer is, the model that suits it, its size and time: installer.ts scanSetup, app.js renderWelcome. -->
+            <div class="setup-pick" aria-live="polite">
+                <h2>This computer</h2>
+                <p id="pick-computer">Looking at this computer…</p>
+                <div id="pick-model" class="hidden">
+                    <h2 id="pick-title"></h2>
+                    <p><strong id="pick-name"></strong> <span id="pick-line"></span></p>
+                    <p id="pick-size" class="muted"></p>
+                </div>
+            </div>
+            <div id="pick-warning" class="warn hidden"></div>
+            <button id="btn-setup" class="btn btn-primary btn-lg" disabled>Install</button>
+            <details id="pick-more" class="pick-more hidden">
+                <summary>Choose another model</summary>
+                <div id="pick-list" role="radiogroup" aria-label="The models to choose from"></div>
+            </details>
+            <p class="fineprint">The farm then serves chat, web search and document reading, and its panel changes everything later, the model too. What was read about this computer stays on it.</p>
         </div>
     </main>
 
@@ -58,6 +66,7 @@
             <ul id="phase-list" class="phase-list"></ul>
             <div id="setup-error" class="error-banner hidden">
                 <span id="setup-error-msg"></span>
+                <button id="btn-rechoose" class="btn btn-sm">Choose another model</button>
                 <button id="btn-retry" class="btn btn-sm">Retry</button>
             </div>
             <details class="log-details">

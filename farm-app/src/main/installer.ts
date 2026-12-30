@@ -3,12 +3,15 @@
 //
 //   1 runtime  download portable CPython + Ollama              (runtimeManager)
 //   2 farm     copy the bundled farm code → userData/farm (writable) + write config
-//   3 model    pull gemma4:26b (~19 GB) with a real % bar      (app-owned Ollama)
+//   3 model    pull the model chosen on the first screen, with a real % bar and the time left (app-owned Ollama)
 //   4 deps     `lol install` → LiteLLM / SearXNG / OCR venvs, document search on an NVIDIA GPU (reuses that Ollama)
 //   5 launch   handed back to index.ts (start the FarmSupervisor, health-wait)
 //
+// Which model: the first screen looks at the computer (scanSetup) and shows the one that suits it, its size and a
+// download time (measureDownload); the person presses Install, or chooses another (docs/plans/FIRST_SETUP_PLAN.md).
+//
 // Why model BEFORE deps: `lol install` also pulls the configured model, but if it's
-// already present install just skips it — so pulling first gives the 19 GB download
+// already present install just skips it — so pulling first gives the biggest download
 // its own clean progress bar and avoids a double pull. The app owns the Ollama used
 // for the pull and STOPS it before launch, so `lol up` starts Ollama itself with the
 // right concurrency + context-length env (a reused bare Ollama would default to a
@@ -17,25 +20,29 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as http from 'http';
+import * as os from 'os';
 import { spawn, ChildProcess } from 'child_process';
 import { randomBytes } from 'crypto';
 import {
     farmRoot, farmConfigFile, lolEntry, bundledFarmSource,
-    bundledPython, bundledOllamaBin, pythonDir, ollamaDir,
+    bundledPython, bundledOllamaBin, pythonDir, ollamaDir, runtimeInstalled,
 } from './paths';
 import { loadSettings, updateSettings } from './store';
 import { ensureRuntime, updateBundledPython, updateBundledOllama, ollamaUpdateDue } from './runtimeManager';
 import { killTree, findFreePort } from './util';
 import { appendFarmLog } from './farmLog';
 import { copyTree } from './copyTree';
-import { SetupPhase, SetupPhaseId, SetupProgress, DownloadProgress } from './types';
+import { SetupChoice, SetupPhase, SetupPhaseId, SetupProgress, SetupScan, DownloadProgress } from './types';
 
-// The farm's default model (farm/src/config.js `models`, owner 2026-11-10: GPUs of 24 GB and above). `lol install`
-// then pulls `preinstall` (gemma4:12b, which reads scanned pages beside vLLM).
-const MODEL_ID = 'gemma4:26b';
-const OLLAMA_HOST = '127.0.0.1';
-const OLLAMA_PORT = 11434;
-const OLLAMA_BASE = `http://${OLLAMA_HOST}:${OLLAMA_PORT}`;
+// The farm's Ollama: the first address of lol.config.json `ollama.hosts` (the farm's own default when it names none), so
+// the setup pulls into the Ollama that `lol up` will use, never into another one.
+export function ollamaBase(configText?: string | null): string {
+    try {
+        const h = JSON.parse(configText ?? fs.readFileSync(farmConfigFile(), 'utf8')).ollama?.hosts?.[0];
+        if (h) return new URL(h).origin;
+    } catch { /* no config yet, or not one we can read */ }
+    return 'http://127.0.0.1:11434';
+}
 
 // What a dev checkout's ../farm may carry at its top (its venvs and models, its runtime state, the Model storage move
 // journal) — never copied into the app's writable farm: it is rebuilt on THIS box by `lol install`, or is this box's
@@ -46,21 +53,22 @@ const FARM_COPY_SKIP = new Set(['.venv', '.searxng', '.extract', '.kokoro', '.cl
 
 type Emit = (p: SetupProgress) => void;
 
-const PHASE_LABELS: Record<SetupPhaseId, string> = {
+const phaseLabels = (model: SetupChoice): Record<SetupPhaseId, string> => ({
     runtime: 'Runtime — Python & Ollama',
     farm: 'Farm code',
-    model: `AI model — ${MODEL_ID}`,
-    deps: 'Services — proxy, search, OCR, document search + staged model (gemma4:12b, ~8 GB)',
+    model: `AI model — ${model.name}`,
+    deps: `Services — proxy, search, OCR, document search${model.reader ? ` + ${model.reader.name}, which reads scanned pages (${gbText(model.reader.gb)})` : ''}`,
     launch: 'Launch the farm',
-};
+});
 const PHASE_ORDER: SetupPhaseId[] = ['runtime', 'farm', 'model', 'deps', 'launch'];
 
 // A tiny phase-list state machine so every emit carries the full checklist.
 class Phases {
     private list: SetupPhase[];
     current: SetupPhaseId = 'runtime';   // the phase in flight (for error attribution)
-    constructor(private emit: Emit) {
-        this.list = PHASE_ORDER.map((id) => ({ id, label: PHASE_LABELS[id], status: 'pending' as const }));
+    constructor(private emit: Emit, model: SetupChoice) {
+        const labels = phaseLabels(model);
+        this.list = PHASE_ORDER.map((id) => ({ id, label: labels[id], status: 'pending' as const }));
     }
     private find(id: SetupPhaseId): SetupPhase { return this.list.find((p) => p.id === id)!; }
     private push(extra: Partial<SetupProgress> = {}): void { this.emit({ phases: this.list.map((p) => ({ ...p })), ...extra }); }
@@ -112,24 +120,36 @@ function copyFarm(): void {
 // the farm's zod defaults (SearXNG/OCR on, TTS off, ports, the llamacpp backend).
 // contextLength seeds ollama.contextLength on first run; after that the farm panel owns it. A wizard run again (its
 // runtime missing) keeps what the file already says: the panel's settings, and above all `storage` (where the models
-// are: dropping it would point the farm at its emptied old folders).
-export function farmConfigFor(existingText: string | null, adminToken: string, share: boolean, contextLength: number | 'auto'): Record<string, unknown> {
+// are: dropping it would point the farm at its emptied old folders). `model`: the one chosen on the first screen. The
+// file's own default chosen again changes nothing; another one takes its place, and `preinstall` (what `lol install`
+// downloads besides) follows it: nothing more on a computer whose model also reads the scanned pages.
+export function farmConfigFor(existingText: string | null, adminToken: string, share: boolean, contextLength: number | 'auto', model: Pick<SetupChoice, 'id' | 'reader'>): Record<string, unknown> {
     let old: Record<string, any> = {};
     try { old = existingText ? JSON.parse(existingText) || {} : {}; } catch { old = {}; }
+    const own = defaultModelOf(old);
+    const chosen = own === model.id ? {} : {
+        models: [{ id: model.id, default: true }, ...(old.models || []).filter((m: any) => m.id !== own && m.id !== model.id)],
+        preinstall: model.reader ? undefined : [],   // undefined: not written, the farm's own default (its reader)
+    };
     return {
-        name: `${require('os').hostname()} Farm`,
-        models: [{ id: MODEL_ID, default: true }],
+        name: `${os.hostname()} Farm`,
         ollama: { contextLength },
         ...old,
+        ...chosen,
         admin: { ...(old.admin || {}), token: adminToken },
         beacon: { ...(old.beacon || {}), enabled: share },
         proxy: { ...(old.proxy || {}), host: share ? '0.0.0.0' : '127.0.0.1' },
     };
 }
-function writeFarmConfig(adminToken: string, share: boolean, contextLength: number | 'auto'): void {
-    let existing: string | null = null;
-    try { existing = fs.readFileSync(farmConfigFile(), 'utf8'); } catch { /* first run */ }
-    fs.writeFileSync(farmConfigFile(), JSON.stringify(farmConfigFor(existing, adminToken, share, contextLength), null, 2) + '\n', 'utf8');
+function defaultModelOf(cfg: Record<string, any>): string | null {
+    const models: any[] = Array.isArray(cfg.models) ? cfg.models : [];
+    return (models.find((m) => m.default) || models[0] || {}).id || null;
+}
+function readFarmConfig(): string | null {
+    try { return fs.readFileSync(farmConfigFile(), 'utf8'); } catch { return null; /* first run */ }
+}
+function writeFarmConfig(adminToken: string, share: boolean, contextLength: number | 'auto', model: SetupChoice): void {
+    fs.writeFileSync(farmConfigFile(), JSON.stringify(farmConfigFor(readFarmConfig(), adminToken, share, contextLength, model), null, 2) + '\n', 'utf8');
 }
 
 // The model name and context window used to be written here too. They moved into the
@@ -277,14 +297,18 @@ function childEnv(): NodeJS.ProcessEnv {
     };
 }
 
-function ollamaVersion(timeoutMs = 3000): Promise<boolean> {
+function ollamaVersion(timeoutMs = 3000): Promise<string | null> {
     return new Promise((resolve) => {
-        const req = http.get(`${OLLAMA_BASE}/api/version`, { timeout: timeoutMs }, (res) => {
-            res.resume();
-            resolve((res.statusCode || 0) === 200);
+        const req = http.get(`${ollamaBase()}/api/version`, { timeout: timeoutMs }, (res) => {
+            let body = '';
+            res.on('data', (d) => { body += d; });
+            res.on('end', () => {
+                if (res.statusCode !== 200) return resolve(null);
+                try { resolve(String(JSON.parse(body).version || 'unknown')); } catch { resolve('unknown'); }
+            });
         });
         req.on('timeout', () => req.destroy());
-        req.on('error', () => resolve(false));
+        req.on('error', () => resolve(null));
     });
 }
 
@@ -307,7 +331,7 @@ async function startOllama(): Promise<ChildProcess | null> {
     if (await ollamaVersion()) return null; // one's already up (reuse it, don't own it)
     const child = spawn(bundledOllamaBin(), ['serve'], {
         // OLLAMA_NO_CLOUD: local only, as farm/src/commands/up.js spawnLocalOllama (Ollama's cloud is on by default).
-        env: { ...childEnv(), ...ollamaModelsEnv(), OLLAMA_HOST: `${OLLAMA_HOST}:${OLLAMA_PORT}`, OLLAMA_NO_CLOUD: '1' },
+        env: { ...childEnv(), ...ollamaModelsEnv(), OLLAMA_HOST: new URL(ollamaBase()).host, OLLAMA_NO_CLOUD: '1' },
         detached: process.platform !== 'win32',
         windowsHide: true,
         stdio: 'ignore',
@@ -320,13 +344,27 @@ async function startOllama(): Promise<ChildProcess | null> {
     throw new Error('Ollama did not become reachable after starting it.');
 }
 
-// Pull a model with a REAL percent bar (Ollama's /api/pull NDJSON carries
-// completed/total bytes; the farm's ollama.js only forwards the status text, so we
-// read the stream ourselves here).
-function pullModel(id: string, onPct: (pct: number | undefined, status: string) => void): Promise<void> {
+// Pull a model with a REAL percent bar and the time left (Ollama's /api/pull NDJSON carries completed/total bytes for
+// each file of the model; the farm's ollama.js only forwards the status text, so we read the stream ourselves here).
+// `gb`: the whole model, so that the bar runs once over it and not once for each file (null: over the files seen so far).
+function pullModel(id: string, gb: number | null, onPct: (pct: number | undefined, status: string) => void): Promise<void> {
+    const files = new Map<string, { done: number; total: number }>();
+    let t0 = 0; let done0 = 0;
+    const progress = (o: any): { pct: number; status: string } => {
+        files.set(o.digest || o.status, { done: o.completed || 0, total: o.total });
+        let done = 0; let seen = 0;
+        for (const f of files.values()) { done += f.done; seen += f.total; }
+        // The clock starts at the first bytes counted: a pull taken up again says at once what it already has.
+        if (!t0) { t0 = Date.now(); done0 = done; }
+        const total = Math.max(seen, (gb || 0) * 1e9);
+        const secs = (Date.now() - t0) / 1000;
+        const rate = secs >= 5 ? (done - done0) / secs : 0;
+        return { pct: Math.min(100, Math.round(done / total * 100)),
+            status: `${(done / 1e9).toFixed(1)} of ${(total / 1e9).toFixed(1)} GB${rate > 0 && done < total ? `, ${minutesText((total - done) / rate)} left` : ''}` };
+    };
     return new Promise((resolve, reject) => {
         const data = Buffer.from(JSON.stringify({ model: id, stream: true }));
-        const req = http.request(`${OLLAMA_BASE}/api/pull`, {
+        const req = http.request(`${ollamaBase()}/api/pull`, {
             method: 'POST',
             headers: { 'content-type': 'application/json', 'content-length': data.length },
             timeout: 60 * 60 * 1000,
@@ -343,8 +381,8 @@ function pullModel(id: string, onPct: (pct: number | undefined, status: string) 
                     try {
                         const o = JSON.parse(line);
                         if (o.error) { failed = o.error; continue; }
-                        const pct = o.total ? Math.round((o.completed || 0) / o.total * 100) : undefined;
-                        onPct(pct, String(o.status || ''));
+                        const p = o.total ? progress(o) : null;
+                        onPct(p?.pct, p ? p.status : String(o.status || ''));
                     } catch { /* ignore partial */ }
                 }
             });
@@ -379,15 +417,133 @@ function runLolInstall(onLine: (line: string) => void): Promise<void> {
     });
 }
 
+// --- the first screen: what suits this computer ------------------------------
+
+// The farm this app ships, read before it is copied: its scan of the computer, its table of models, its disk functions.
+const farmModule = (name: string): any => require(path.join(bundledFarmSource(), 'src', `${name}.js`));
+
+// What the farm's programs take besides the models, in GB: to download, and on the disk while they unpack. Read on
+// 2026-12-30: Ollama 1.7 zipped and 2.3 unpacked (0.2 on a Mac), Python, LiteLLM, web search and document reading 1.2 on
+// the disk; with an NVIDIA card, document search's llama.cpp and model 1.4 more. Nothing once they are there.
+function programsGb(nvidia: boolean): { down: number; disk: number } {
+    if (runtimeInstalled()) return { down: 0, disk: 0 };
+    const mac = process.platform === 'darwin';
+    return { down: (mac ? 0.7 : 2.2) + (nvidia ? 1.2 : 0), disk: (mac ? 2 : 5.5) + (nvidia ? 1.5 : 0) };
+}
+
+const gbText = (gb: number | null): string => gb == null ? '' : `${gb < 10 ? Number(gb.toFixed(1)) : Math.round(gb)} GB`;
+export function minutesText(secs: number): string {
+    const m = Math.max(1, Math.round(secs / 60));
+    if (m < 60) return `about ${m} minute${m === 1 ? '' : 's'}`;
+    const tens = Math.round(m / 10) * 10; const h = Math.floor(tens / 60);
+    return `about ${h} hour${h === 1 ? '' : 's'}${tens % 60 ? ` ${tens % 60} minutes` : ''}`;
+}
+
+// The disk a folder is (or will be) on.
+function diskOf(dir: string): number | null {
+    for (let at = path.resolve(dir); ; at = path.dirname(at)) {
+        try { return fs.statSync(at).dev; } catch { if (path.dirname(at) === at) return null; }
+    }
+}
+
+// The computer in one line, and the models to choose from: the one that suits it first (firstModel.js), or, for a setup
+// run again on a farm that has its config, that farm's own model, whose settings stay. Nothing leaves the computer.
+export async function scanSetup(): Promise<SetupScan> {
+    const first = farmModule('firstModel');
+    const storage = farmModule('storage');
+    const hw = { ...(await farmModule('systemInfo').detectHardware()), platform: process.platform, arch: process.arch };
+    let choices: Omit<SetupChoice, 'size' | 'downloadGb' | 'download' | 'short'>[] = first.firstChoices(hw).choices;
+
+    const text = readFarmConfig();
+    let cfg: Record<string, any> = {};
+    try { cfg = JSON.parse(text || '{}') || {}; } catch { /* not a config: written anew */ }
+    // The model of a setup that did not finish is not the farm's choice yet: the table's pick stays first.
+    const unfinished = loadSettings().setupModel;
+    const own = defaultModelOf(cfg);
+    const kept = own !== null && own !== unfinished;
+    if (kept) {
+        const known = (id: string) => first.MODELS.find((m: any) => m.id === id) || { id, name: id, gb: null };
+        const reader = (cfg.preinstall || [first.READER]).map((m: any) => m.id).find((id: string) => id !== own);
+        choices = [{ ...known(own), reader: reader ? known(reader) : null, line: 'The model this farm already has. Its settings stay as they are.' },
+            ...choices.filter((c) => c.id !== own)];
+    }
+
+    // The disk. The models go to Ollama's folder, the programs to the app's: one disk or two.
+    const store = ollamaModelsEnv(text || '{}').OLLAMA_MODELS || storage.ollamaDefaultStore();
+    const free = async (dir: string): Promise<number | null> => { const b = await storage.freeBytes(dir); return b == null ? null : b / 1e9; };
+    const [freeStore, freeApp] = [await free(store), await free(farmRoot())];
+    const programs = programsGb(hw.vramGb > 0);
+    const oneDisk = diskOf(store) === diskOf(farmRoot());
+    const keep = storage.KEEP_FREE / 1e9;
+    const there = (id: string): boolean => storage.storeHasModel(store, id);
+    const lacks = (need: number, has: number | null, dir: string): string | null => (need === 0 || has == null || need + keep <= has ? null
+        : `Not enough room on the disk (${process.platform === 'win32' ? path.parse(path.resolve(dir)).root : dir}): installing takes ${gbText(need)} there, ${gbText(has)} are free, and the farm leaves ${gbText(keep)} free. Free some space, or choose a smaller model.`);
+    const full = choices.map((c): SetupChoice => {
+        const model = there(c.id) ? 0 : c.gb || 0;
+        const reader = c.reader && !there(c.reader.id) ? c.reader.gb || 0 : 0;
+        const downloadGb = model + reader + programs.down;
+        const parts = [model && `${gbText(model)} for the model`, reader && `${gbText(reader)} for a second one that reads scanned pages (${c.reader!.name})`,
+            programs.down && `${gbText(programs.down)} for the farm's programs`].filter(Boolean);
+        return {
+            ...c, downloadGb, size: gbText(c.gb),
+            download: !parts.length ? (there(c.id) ? 'It is already on this computer: nothing more to download.' : 'The size of its download is not known.')
+                : `${gbText(downloadGb)} to download${parts.length > 1 ? ` in all: ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : ''}.`,
+            // Taken up again, a setup finds a part of its files already on the disk: its room was checked the first time.
+            short: c.id === unfinished ? null
+                : oneDisk ? lacks(model + reader + programs.disk, freeStore, store) : lacks(model + reader, freeStore, store) || lacks(programs.disk, freeApp, farmRoot()),
+        };
+    });
+    return {
+        computer: first.computerText(hw, { cpu: (os.cpus()[0] || {}).model, freeGb: freeStore }),
+        choices: full, kept, chosen: choices.some((c) => c.id === unfinished) ? unfinished! : choices[0].id,
+    };
+}
+
+// Bytes a second from where the models come from, measured on the first seconds of one of the model's own files (at
+// most 3 s and 64 MB, thrown away). null: no answer (offline, or a name Ollama's registry does not hold).
+export async function measureDownload(id: string, registry = 'https://registry.ollama.ai'): Promise<number | null> {
+    const m = /^([\w.-]+(?:\/[\w.-]+)?):([\w.-]+)$/.exec(id);
+    if (!m) return null;
+    const repo = `${registry}/v2/${m[1].includes('/') ? m[1] : `library/${m[1]}`}`;
+    const stop = new AbortController();
+    const patience = setTimeout(() => stop.abort(), 15000);
+    try {
+        const manifest: any = await (await fetch(`${repo}/manifests/${m[2]}`, { signal: stop.signal })).json();
+        const file = [...manifest.layers].sort((a: any, b: any) => b.size - a.size)[0];
+        const res = await fetch(`${repo}/blobs/${file.digest}`, { headers: { range: 'bytes=0-67108863' }, signal: stop.signal });
+        if (!res.ok || !res.body) return null;
+        let t0 = 0; let bytes = 0;
+        for await (const chunk of res.body as any) {
+            if (!t0) { t0 = Date.now(); continue; }   // from the first bytes on: the wait before them is not the speed
+            bytes += chunk.length;
+            if (Date.now() - t0 >= 3000) break;
+        }
+        const secs = (Date.now() - t0) / 1000;
+        return bytes > 0 && secs > 0 ? bytes / secs : null;
+    } catch { return null; } finally { clearTimeout(patience); stop.abort(); }
+}
+
 // --- orchestrate ------------------------------------------------------------
 
 // Run all five phases. `doLaunch` starts the FarmSupervisor + resolves once it's
 // healthy (throws otherwise) — passed in so index.ts owns the supervisor while the
 // wizard still drives the checklist's launch phase. Returns the pinned admin token
 // on success. Idempotent + resumable: every phase skips work already done, so a Retry
-// after a failure only redoes what's missing.
-export async function runSetup(emit: Emit, doLaunch: (onDetail?: (msg: string) => void) => Promise<void>): Promise<{ ok: boolean; adminToken?: string; error?: string }> {
-    const ph = new Phases(emit);
+// after a failure only redoes what's missing. `modelId`: the model chosen on the first screen, one of the scan's.
+export async function runSetup(emit: Emit, doLaunch: (onDetail?: (msg: string) => void) => Promise<void>, modelId?: string): Promise<{ ok: boolean; adminToken?: string; error?: string }> {
+    let model: SetupChoice;
+    try {
+        const scan = await scanSetup();
+        const found = scan.choices.find((c) => c.id === (modelId || scan.chosen));
+        if (!found) throw new Error(`${modelId} is not one of the models this setup offers.`);
+        if (found.short) throw new Error(found.short);   // before anything is downloaded
+        model = found;
+    } catch (e) {
+        emit({ phases: [], error: (e as Error).message });
+        return { ok: false, error: (e as Error).message };
+    }
+    updateSettings({ setupModel: model.id });
+    const ph = new Phases(emit, model);
     const adminToken = ensureAdminToken();
     let ownedOllama: ChildProcess | null = null;
 
@@ -413,18 +569,22 @@ export async function runSetup(emit: Emit, doLaunch: (onDetail?: (msg: string) =
         ph.log('[farm] copying farm code to a writable location…');
         copyFarm();
         const s0 = loadSettings();
-        writeFarmConfig(adminToken, s0.shareWithNetwork, s0.contextLength); // private by default
+        writeFarmConfig(adminToken, s0.shareWithNetwork, s0.contextLength, model); // private by default
         if (!fs.existsSync(lolEntry())) throw new Error('farm copy did not produce bin/lol.js');
         ph.done('farm');
 
-        // 3. Model — start an app-owned Ollama, pull the default model with a bar.
+        // 3. Model — start an app-owned Ollama, pull the chosen model with a bar.
         ph.start('model');
         ph.log('[model] starting Ollama…');
         ownedOllama = await startOllama();
         let lastStatus = '';
-        await pullModel(MODEL_ID, (pct, status) => {
-            ph.detail('model', status || `Pulling ${MODEL_ID}…`, pct);
-            if (status && status !== lastStatus) { lastStatus = status; ph.log(`[model] ${status}`); }
+        await pullModel(model.id, model.gb, (pct, status) => {
+            ph.detail('model', status || `Downloading ${model.name}…`, pct);
+            if (pct === undefined && status && status !== lastStatus) { lastStatus = status; ph.log(`[model] ${status}`); }
+        }).catch(async (e: Error) => {
+            // An Ollama this app did not start answered (Ollama's own app, most often): it may be too old for the model.
+            const v = ownedOllama ? null : await ollamaVersion();
+            throw v ? new Error(`${e.message} (The Ollama already running on this computer, version ${v}, was asked. If it is too old for ${model.name}, quit it and press Retry.)`) : e;
         });
         ph.done('model');
 
@@ -453,7 +613,7 @@ export async function runSetup(emit: Emit, doLaunch: (onDetail?: (msg: string) =
         return { ok: false, error: e.message || String(e) };
     } finally {
         // Release the Ollama we started so `lol up` owns it with the right env
-        // (concurrency, keep-alive, 16k context). Leave a pre-existing one alone.
+        // (concurrency, keep-alive, its context). Leave a pre-existing one alone.
         if (ownedOllama) await killTree(ownedOllama.pid);
     }
 }

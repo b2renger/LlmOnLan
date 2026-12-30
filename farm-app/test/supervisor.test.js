@@ -242,10 +242,10 @@ test('the wizard run again keeps the farm\'s config (its model folder above all)
     stub('copyTree', { copyTree: () => [] });
     const { farmConfigFor, ollamaModelsEnv } = fresh('installer');
     const before = JSON.stringify({ name: 'Studio', storage: { dir: 'F:\\LLM' }, models: [{ id: 'qwen3:8b', default: true }], proxy: { host: '0.0.0.0', port: 4100 }, admin: { token: 'old' } });
-    const c = farmConfigFor(before, 'tok', false, 'auto');
+    const c = farmConfigFor(before, 'tok', false, 'auto', { id: 'qwen3:8b', reader: null });
     assert.deepEqual(c.storage, { dir: 'F:\\LLM' }, 'the model folder stays');
     assert.deepEqual([c.name, c.models[0].id, c.proxy.port, c.proxy.host, c.admin.token, c.beacon.enabled], ['Studio', 'qwen3:8b', 4100, '127.0.0.1', 'tok', false], 'the panel\'s settings stay; only what the wizard sets changes');
-    assert.equal(farmConfigFor(null, 'tok', true, 8192).ollama.contextLength, 8192, 'a first run as before');
+    assert.equal(farmConfigFor(null, 'tok', true, 8192, { id: 'gemma4:26b', reader: null }).ollama.contextLength, 8192, 'a first run as before');
     // Ollama's folder: the farm's (with its marker), one lent (never pruned), one gone missing (refused, said).
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lol-farmapp-store-'));
     try {

@@ -32,6 +32,7 @@ const BASALT = require('./capacity/basalt.json');
 const { defaultConfig, VLLM_LIBRARY } = require('./config');
 const { draftOf } = require('./vllm');
 const { engineOf, defaultModelEntry } = require('./litellm');
+const { chooseFirstModel } = require('./firstModel');
 
 E.init(CATALOG, MEASURED);
 
@@ -279,8 +280,11 @@ function pickFor(id, box) {
         const llama = p.id === 'vibe' && !!lc.available && (!!provenOf(lc.label) || !provenOf(ol.model));
         const engine = llama ? 'llamacpp' : 'ollama';
         const ctx = SHIPPED[engine].contextLength;
-        // Balanced: the shipped model (downloaded first when it is not on this Ollama); the others: the farm's default.
-        const olModel = p.id === 'balanced' && SHIPPED_OLLAMA ? SHIPPED_OLLAMA : ol.model;
+        // Balanced: the shipped model (downloaded first when it is not on this Ollama), or the farm's default where that is
+        // the model the first setup picks for this computer (firstModel.js: a 12 GB card keeps its 12B); the others: the
+        // farm's default.
+        const suits = !!ol.model && sameTag(ol.model, chooseFirstModel(box.host).id);
+        const olModel = p.id === 'balanced' && SHIPPED_OLLAMA && !suits ? SHIPPED_OLLAMA : ol.model;
         const olInstalled = sameTag(olModel, ol.model) ? ol.installed : Array.isArray(ol.names) ? ol.names.some((n) => sameTag(n, olModel)) : null;
         Object.assign(out, {
             engine, model: llama ? lc.model : olModel, modelLabel: llama ? lc.label : olModel,
@@ -288,7 +292,7 @@ function pickFor(id, box) {
         });
         if (!llama && p.id === 'balanced' && ol.model && !sameTag(olModel, ol.model)) out.reasons.push(`The farm's Ollama default is ${ol.model}: Balanced makes ${olModel} the default, the model the farm ships for documents, pictures and a little code.`);
         const vram = box.host && box.host.vramGb;
-        if (!llama && p.id === 'balanced' && vram && vram < TARGET_GB) out.reasons.push(`This GPU has ${Math.round(vram)} GB: ${olModel} is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.`);
+        if (!llama && p.id === 'balanced' && !suits && vram && vram < TARGET_GB) out.reasons.push(`This GPU has ${Math.round(vram)} GB: ${olModel} is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.`);
         const cat = S.matchModel(CATALOG, out.modelLabel || '');
         // Whether Ollama's model reads pictures: the capacity catalog's answer, else the farm's own for its default
         // (`box.ollama.vision`); null when neither knows. Review 2026-12-04: a model outside the catalog (qwen3:0.6b) was

@@ -9933,6 +9933,59 @@ test('storage move (review m11): a vLLM move is refused while an install or a do
     assert.match(r.error, /being installed, or a model downloaded/);
 }));
 
+// ---- the first setup's model (FIRST_SETUP_PLAN; src/firstModel.js) -----------------------------------------------------
+test('first setup: each row of the table at its edges, a Mac and a shared memory at two thirds, no NVIDIA card (FIRST_SETUP_PLAN step 1)', () => {
+    const { chooseFirstModel } = require('../src/firstModel');
+    const pc = (vramGb, over = {}) => chooseFirstModel({ gpu: 'NVIDIA GeForce RTX 4070', vramGb, ramGb: 64, unified: false, platform: 'win32', arch: 'x64', ...over }).id;
+    assert.deepEqual([96, 48, 47, 24, 23, 12, 10, 9, 4].map((gb) => `${gb} ${pc(gb)}`), ['96 qwen4:35b-a3b', '48 qwen4:35b-a3b', '47 gemma4:26b', '24 gemma4:26b',
+        '23 gemma4:12b', '12 gemma4:12b', '10 gemma4:12b', '9 gemma4:e4b', '4 gemma4:e4b']);
+    // No card read: none in the computer, or an AMD or Intel one (systemInfo.js: 'Unknown GPU', 0), however much memory.
+    assert.equal(pc(0, { gpu: 'Unknown GPU', ramGb: 128 }), 'gemma4:e4b');
+    // A Mac says nothing to nvidia-smi: two thirds of its memory. An Intel Mac has no such memory.
+    const mac = (ramGb, arch = 'arm64') => pc(0, { gpu: 'Unknown GPU', ramGb, platform: 'darwin', arch });
+    assert.deepEqual([8, 16, 32, 36, 64, 72, 96].map((gb) => `${gb} ${mac(gb)}`), ['8 gemma4:e4b', '16 gemma4:12b', '32 gemma4:12b', '36 gemma4:26b', '64 gemma4:26b',
+        '72 qwen4:35b-a3b', '96 qwen4:35b-a3b']);
+    assert.equal(mac(64, 'x64'), 'gemma4:e4b');
+    // A DGX Spark: the graphics share its 119 GB (detectHardware's `unified`, vramGb the whole of it).
+    assert.equal(pc(119, { gpu: 'NVIDIA GB10', ramGb: 119, unified: true, platform: 'linux', arch: 'arm64' }), 'qwen4:35b-a3b');
+    assert.equal(pc(16, { gpu: 'NVIDIA Jetson', ramGb: 16, unified: true, platform: 'linux', arch: 'arm64' }), 'gemma4:12b', 'counted at two thirds, not whole');
+});
+
+test('first setup: every model reads pictures, a small computer downloads one model, and the screen claims nothing we have not measured (FIRST_SETUP_PLAN step 2)', () => {
+    const { MODELS, firstChoices, computerText } = require('../src/firstModel');
+    const { modelSupportsVision } = require('../src/litellm');
+    // By its name or by the capacity page's catalog; each one's `projector` layer was read in Ollama's registry (2026-12-30).
+    const S = require('../src/capacity/scenarios'); const seen = (id) => (S.matchModel(require('../src/capacity/catalog.json'), id) || {}).vision;
+    for (const m of MODELS) assert.ok(modelSupportsVision({ id: m.id }) || seen(m.id), `${m.id} reads pictures`);
+    // The farm that is not asked keeps its own default and its own reader: the two the table names.
+    assert.ok(MODELS.some((m) => m.id === defaultConfig().models[0].id));
+    const at = (vramGb, over = {}) => firstChoices({ vramGb, ramGb: 64, platform: 'win32', arch: 'x64', ...over });
+    const card12 = at(12);
+    assert.deepEqual(card12.memory, { kind: 'card', gb: 12 });
+    assert.deepEqual(card12.choices.map((c) => c.id), ['gemma4:12b', 'qwen4:35b-a3b', 'gemma4:26b', 'gemma4:e4b'], 'the pick first, then the others, biggest first');
+    assert.equal(card12.choices[0].line, "It reads pictures. It fits in this card's memory. 26 of 28 right on our quality check.");
+    assert.equal(card12.choices[2].line, 'Too big for this card: a part of it would run on the processor, and it would answer slowly. 28 of 28 right on our quality check.');
+    // The 12B reads the scanned pages itself; the bigger ones bring the farm's reader (config.js preinstall).
+    const reader = Object.fromEntries(card12.choices.map((c) => [c.id, c.reader && c.reader.id]));
+    assert.deepEqual(reader, { 'gemma4:12b': null, 'gemma4:e4b': null, 'gemma4:26b': 'gemma4:12b', 'qwen4:35b-a3b': 'gemma4:12b' });
+    assert.deepEqual(defaultConfig().preinstall.map((m) => m.id), ['gemma4:12b']);
+    // A model without a figure says so wherever it is shown, and is never called better or worse for it.
+    const all = [at(96), at(24), card12, at(8), at(0), at(0, { platform: 'darwin', arch: 'arm64' })];
+    for (const { choices } of all) for (const c of choices) {
+        const m = MODELS.find((x) => x.id === c.id);
+        assert.ok(c.line.endsWith(m.check == null ? 'We have not measured it yet.' : `${m.check} of 28 right on our quality check.`), c.line);
+        assert.ok(!/mistake|better|worse|tokens/.test(c.line), c.line);
+    }
+    assert.match(at(0).choices[0].line, /^It reads pictures\. The smallest of the four\. With no NVIDIA card found, expect it to run on the processor, slowly\./);
+    // The computer in one line: a card, a Mac, none.
+    assert.equal(computerText({ gpu: 'NVIDIA GeForce RTX 4070', vramGb: 12, ramGb: 64, platform: 'win32', arch: 'x64' }, { freeGb: 210.7 }),
+        'NVIDIA GeForce RTX 4070, 12 GB of graphics memory, 64 GB of memory, 210 GB free on disk.');
+    assert.equal(computerText({ gpu: 'Unknown GPU', vramGb: 0, ramGb: 36, platform: 'darwin', arch: 'arm64' }, { cpu: 'Apple M3 Pro', freeGb: 90 }),
+        'Apple M3 Pro, 36 GB of memory shared with the graphics (24 GB counted for the model), 90 GB free on disk.');
+    assert.equal(computerText({ gpu: 'Unknown GPU', vramGb: 0, ramGb: 16, platform: 'win32', arch: 'x64' }),
+        'No NVIDIA card found (the memory of an AMD or Intel card is not read), 16 GB of memory.');
+});
+
 // ---- presets (owner, 2026-10-27; src/presets.js, up.js makePresets) ----------------------------------------------------
 const PR = require('../src/presets');
 const { VLLM_LIBRARY: PR_LIB } = require('../src/config');
@@ -10061,11 +10114,12 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     const gguf = PR_LC.model;
     // A GeForce card is a one-person box for the capacity page: Ollama and llama.cpp, even with vLLM set up.
     for (const name of ['g24', 'g12']) {
-        // These boxes' Ollama default is still gemma4:12b (a farm set up before 2026-11-10): Balanced brings the shipped model.
+        // These boxes' Ollama default is gemma4:12b. On 24 GB (a farm set up before 2026-11-10) Balanced brings the shipped
+        // model; on 12 GB that is the model the first setup picked for the card, and Balanced keeps it (FIRST_SETUP_PLAN).
         assert.deepEqual(prShort(PR_BOX[name]()), {
-            balanced: 'ollama gemma4:26b auto 2', rag: 'ollama gemma4:12b auto 2', vibe: `llamacpp ${gguf} auto 1`, computer: 'ollama gemma4:12b auto 2',
+            balanced: `ollama ${name === 'g12' ? 'gemma4:12b' : 'gemma4:26b'} auto 2`, rag: 'ollama gemma4:12b auto 2', vibe: `llamacpp ${gguf} auto 1`, computer: 'ollama gemma4:12b auto 2',
         }, name);
-        assert.ok(PR.pickFor('balanced', PR_BOX[name]()).reasons.includes('The farm\'s Ollama default is gemma4:12b: Balanced makes gemma4:26b the default, the model the farm ships for documents, pictures and a little code.'), name);
+        assert.equal(PR.pickFor('balanced', PR_BOX[name]()).reasons.includes('The farm\'s Ollama default is gemma4:12b: Balanced makes gemma4:26b the default, the model the farm ships for documents, pictures and a little code.'), name === 'g24', name);
         // No model proven with the coding agent serves here: LOL Vibe keeps llama.cpp's model, and says so.
         assert.ok(PR.pickFor('vibe', PR_BOX[name]()).reasons.includes('No model proven with the IDE\'s coding agent is available here: so far only Qwen3.6-35B-A3B (11/15 on its five tasks, on vLLM), Gemma 4 26B-A4B (12/15 on its five tasks on vLLM 0.33.0, 14/15 on Ollama 0.33.0) and Qwen4-35B-A3B (43/45 on its five tasks with LOL Vibe\'s eight skills, on Ollama 0.40.21) are.'), name);
     }
@@ -10119,7 +10173,9 @@ test('presets: the picks for a DGX Spark, a 24 GB and a 12 GB card, and a box wi
     old.ollama.names = ['gemma4:12b', 'gemma4:26b:latest'];
     assert.deepEqual(PR.pickFor('balanced', old).needs, []);
     assert.ok(!PR.pickFor('balanced', old).reasons.some((r) => /This GPU has/.test(r)), '24 GB is the target');
-    assert.ok(PR.pickFor('balanced', PR_BOX.g12()).reasons.includes('This GPU has 12 GB: gemma4:26b is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.'));
+    assert.ok(!PR.pickFor('balanced', PR_BOX.g12()).reasons.some((r) => /This GPU has/.test(r)), 'the first setup\'s own model for 12 GB');
+    const big12 = PR_BOX.g12(); big12.ollama.model = 'gemma4:26b';
+    assert.ok(PR.pickFor('balanced', big12).reasons.includes('This GPU has 12 GB: gemma4:26b is measured for 24 GB and more, so here its context is smaller and part of it may run on the processor, slowly.'));
     const shipped = PR_BOX.g24(); shipped.ollama.model = 'gemma4:26b';
     assert.ok(!PR.pickFor('balanced', shipped).reasons.some((r) => /The farm's Ollama default is/.test(r)), 'a farm on the shipped model is not told to change');
     // An Ollama default the capacity catalog does not know (review 2026-12-04, qwen3:0.6b on a scratch farm): the
@@ -10294,11 +10350,11 @@ test('presets: the dry run lists exactly what changes, what restarts and how lon
     ]);
     // Ollama's people at once take a farm restart: said.
     const four = { ...shipped, people: 4 };
-    assert.deepEqual(PR.changesFor(four, PR.pickFor('balanced', PR_BOX.g12())).map((c) => c.text), ['People at once: 4 → 2 (applies when the farm restarts)']);
+    assert.deepEqual(PR.changesFor(four, PR.pickFor('balanced', PR_BOX.g24())).map((c) => c.text), ['People at once: 4 → 2 (applies when the farm restarts)']);
     // Nothing to change: an empty list.
-    assert.deepEqual(PR.changesFor(shipped, PR.pickFor('balanced', PR_BOX.g12())), []);
+    assert.deepEqual(PR.changesFor(shipped, PR.pickFor('balanced', PR_BOX.g24())), []);
     // A farm still on the old default: Balanced changes its model (owner 2026-11-10).
-    assert.deepEqual(PR.changesFor({ ...shipped, model: 'gemma4:12b' }, PR.pickFor('balanced', PR_BOX.g12())).map((c) => c.text), ['Model: gemma4:12b → gemma4:26b']);
+    assert.deepEqual(PR.changesFor({ ...shipped, model: 'gemma4:12b' }, PR.pickFor('balanced', PR_BOX.g24())).map((c) => c.text), ['Model: gemma4:12b → gemma4:26b']);
 });
 
 test('presets: a setting changed by hand after Apply marks the preset changed, and says what', () => {

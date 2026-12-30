@@ -17,9 +17,10 @@
    and two first-party surfaces beside OWUI: **LOL Vibe** and **the Computer**.
 3. **Open WebUI** — vendored, version‑pinned, **unmodified**. We inherit all its features.
 4. **The Farm app** (`farm-app/`, Electron) — the operator-facing sibling of the client: a first-run
-   wizard downloads its own Python + Ollama, copies the farm code to `userData/farm`, pulls `gemma4:26b` (19 GB; `gemma4:12b`
-   until 2026-11-10), runs `lol install` (venvs, document search on an NVIDIA GPU, `gemma4:12b` for reading documents beside
-   vLLM: about 27 GB in all), then supervises `lol up --no-pick` and shows
+   wizard looks at the computer and picks the model that suits it (`farm/src/firstModel.js`, FIRST_SETUP_PLAN; 2026-12-30, not
+   released yet: `gemma4:26b` for everyone until then), downloads its own Python + Ollama, copies the farm code to
+   `userData/farm`, pulls that model, runs `lol install` (venvs, document search on an NVIDIA GPU, and beside the two biggest
+   models `gemma4:12b` for reading documents beside vLLM), then supervises `lol up --no-pick` and shows
    the admin panel as its window (token auto-seeded) — which is where the model, its name and the capacity
    are run. **Private by default** (`proxy.host` 127.0.0.1, beacon off) until Settings ▸ Share compute.
    The panel's Browse… (Model storage) is the app's folder picker (`choose-folder`, `webviewPreload.js`), and its own
