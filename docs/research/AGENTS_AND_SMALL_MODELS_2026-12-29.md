@@ -58,6 +58,11 @@ second each on three older cards). Its Qwen4 starts on a 6 GB card, by keeping p
 - **Privacy, by its own page:** no telemetry; it listens on this computer only; another device needs a key. Its coding agent is the DeepSeek
   Harness, the one LOL Vibe uses.
 
+**Measured the same day against Ollama, on our own bench** ([RESULTS](../spike/RESULTS.md) ▸ *Strata against Ollama*). Its *Balanced* file answers as well as Ollama's Qwen4 (27 of 28 questions against 28, the same French) and
+writes 2.5 to 5 times faster on a card held to 8, 12 or 24 GB: 80 tokens a second on 8 GB where Ollama gives 30. The price is ordinary memory, 33 to 42 GB. Its *Compact* file is as fast but makes five times more French
+slips: not for our students. For a class it doesn't replace Basalt.
+**My opinion:** the right engine for *LlmOnLan at home* on a good PC (64 GB of memory, a card of 8 GB or more), and not for the farm. Before a plan: the same two runs on one real student's computer.
+
 ## autobahn: the idea, not the engine
 
 [tebjan/autobahn](https://github.com/tebjan/autobahn): alpha, a closed engine, no licence, speeds with no method. The idea the

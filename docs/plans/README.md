@@ -413,7 +413,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
 ## 3. Later
 
 - **LlmOnLan at home** (the owner, 2026-12-29: *"yes record that, it could replace ollama at some point"*): one person, one
-  PC, with Strata (MIT) in place of a farm. To know first: Strata against Ollama on our own bench. A plan before any code.
+  PC, with Strata (MIT) in place of a farm. Measured 2026-12-30: as right as
+  Ollama's Qwen4 and 2.5 to 5 times faster on a small card, but it wants 33 to 42 GB of ordinary memory. Left: one real student's computer, then a plan.
   [Research](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md).
 - **The first setup picks the model for this machine** (the owner, the same day, on autobahn: *"yes keep this idea of
   scanning up and seeing what's best"*): the Farm app downloads `gemma4:26b` whatever the machine, while the farm's panel

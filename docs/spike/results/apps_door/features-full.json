@@ -1,0 +1,1257 @@
+{
+ "sum": {
+  "cond": "full",
+  "answered": 72,
+  "offeredRight": "31/32",
+  "missed": [
+   22
+  ],
+  "wrong": [
+   45
+  ],
+  "needless": "1/39",
+  "needlessIds": [
+   45
+  ],
+  "several": 1,
+  "medianS": 23.831,
+  "medianTokens": 595,
+  "systemCharacters": 1454
+ },
+ "rows": [
+  {
+   "id": 0,
+   "ask": "Il me faut un teaser de 20 secondes pour la journée portes ouvertes de l'école.",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 28.5,
+   "tokens": 753,
+   "said": "Voici un découpage prêt à monter pour 20 secondes, calé sur un rythme musical (une montée + un drop vers 13 s) :\n\n**Structure 0–20 s**\n\n| Temps | Image | Texte à l'écran |\n|---|---|---|\n| 0–3 s | Plan noir → fondu sur un couloir de l'école, lumière du matin | « Cette porte va s'ouvrir… » |\n| 3–7 s | Cuttes rapides (0,5 s chacune) : atelier, labo, machines, mains en action | pas de texte, juste le rythme |\n| 7–11 s | Visages d'élèves qui sourient, un prof qui montre quelque chose | « …à tous ceux qui veulent créer. » |\n| 11–13 s | Accélération : 4 plans à 0,3 s, mouvement de caméra vers l'avant | montée sonore |\n| 13–16 s | Ralenti sur le plus beau plan du bâtiment | Nom de l'école en gros |\n| 16–20 s | Carton final fixe, 3 lignes lisibles | Date — Horaire — Adresse + « Entrée gratuite » |\n\n**Conseils qui font la différence**\n- Tourner en vertical **et** horizontal si diffusion sur réseaux + écran d'accueil.\n- Pas plus de 5 mots par carton : à 20 s, on lit mal sinon.\n- Un seul plan-héros à la fin (le plus spectaculaire), le reste en cuttes nerveuses.\n- Son : commencer voix off douce, drop musical sur le plan-héros, et couper net sur le carton final — c'est le silence qui fait rester l'info.\n\n**Voix-off possible (12 s de parole)**\n> « Il y a des endroits où l'on apprend. Et des endroits où l'on invente. Ici, c'est les deux. Le [date], ouvre les portes de [école] : ateliers, projets d'élèves, rencontres avec l'équipe pédagogique. Venir, tester, partir avec envie. »\n\nDis-moi le nom de l'école, la date et le ton voulu (efficace / studieux / fun), et j'affine les textes des cartons.\n\nJe peux générer directement ce teaser en vidéo .mp4 dans LOL Vibe, l'onglet en haut de l'écran."
+  },
+  {
+   "id": 1,
+   "ask": "Je voudrais une petite animation qui explique le cycle de l'eau à mes élèves.",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 29.69,
+   "tokens": 822,
+   "said": "Voici un scénario prêt à animer, calé sur un format court de 45 secondes, adapté à des élèves de primaire ou de collège :\n\n**1. Le soleil chauffe la mer (0-8 s)**\nVue d'une étendue d'eau bleue, des petites flèches montent avec des gouttes qui s'en détachent. Voix off : « Au soleil, l'eau de la mer se réchauffe et devient une vapeur invisible. »\n\n**2. L'ascension et le refroidissement (8-16 s)**\nLa vapeur monte vers un ciel plus froid, les gouttes se regroupent en nuage. Voix off : « Plus haut, il fait froid : la vapeur redevient de minuscules gouttes d'eau. C'est la condensation. »\n\n**3. La pluie (16-24 s)**\nLe nuage devient gris, des gouttes tombent sur une montagne. Voix off : « Quand les gouttes sont trop lourdes, elles retombent : c'est la précipitation, en pluie ou en neige. »\n\n**4. Le retour (24-38 s)**\nL'eau ruisselle vers la rivière, une partie s'infiltre dans le sol, un peu est bu par les plantes. Tout revient à la mer. Voix off : « L'eau s'écoule dans les rivières, s'infiltre dans le sol et finit par retourner à la mer. »\n\n**5. La boucle (38-45 s)**\nZoom arrière sur tout le paysage, une flèche cyclique se referme, le titre « Le cycle de l'eau » apparaît avec les quatre mots-clés : évaporation, condensation, précipitation, ruissellement.\n\nDeux conseils pour la classe : garder toujours les mêmes quatre mots en étiquette à l'écran, et faire revenir les gouttes au même endroit pour que l'idée de « cycle » (rien ne se perd) frappe juste.\n\nVous pouvez générer cette animation en .mp4 avec LOL Vibe, l'onglet en haut de l'écran."
+  },
+  {
+   "id": 2,
+   "ask": "I need a short motion design film with our three key figures.",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 20.038,
+   "tokens": 544,
+   "said": "A 20–30 second film works best for this: one figure per beat, plus a closing beat where they land together.\n\nHere's the shape I'd build:\n\n- **Opening (3 s):** your name/logo wipes in on a flat background, single accent colour.\n- **Beat 1–3 (5 s each):** one key figure per beat — big number counts up from zero, a short label underneath, one line of context that fades in after. Slow push-in so it isn't static.\n- **Close (5 s):** the three figures shrink into a row and hold for the end card (logo, contact or slogan).\n\nPalette and type: two-tone with one accent, bold sans for the numbers, thin label type beneath. No stock music needed if you want something clean — a simple pulse track fits better than a build-up.\n\nTo lock it down I need three things: the exact figures with their labels, your accent colour or brand hex, and whether this is for screen (16:9) or vertical social (9:16).\n\nSend those and I'll have the film rendered — **LOL Vibe** can produce the .mp4 from the spec, and it's the tab at the top of this window."
+  },
+  {
+   "id": 3,
+   "ask": "Fais-moi une page web pour présenter mon projet de diplôme.",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 17.662,
+   "tokens": 501,
+   "said": "Avec plaisir. Pour que la page ressemble vraiment à votre projet plutôt qu'à un modèle générique, dites-moi rapidement :\n\n- le titre du projet et le domaine (ingénierie, architecture, design, santé… ?) ;\n- l'établissement et l'année ;\n- trois ou quatre points clés : contexte/problème, méthode, résultats, perspectives ;\n- des liens ou fichiers déjà en main (mémoire, images, vidéo, figures) ;\n- un style préféré : sobre et académique, éditorial moderne, technique/sombre.\n\nSi vous n'avez rien de précis sous la main, envoyez-moi juste le titre et le domaine, et je pars sur une structure classique : accroche visuelle, résumé, problème, démarche, résultats avec figures, conclusion, plus un pied de page avec vos coordonnées.\n\nCette page sera construite dans LOL Vibe, l'onglet en haut de l'écran."
+  },
+  {
+   "id": 4,
+   "ask": "Can you make me an interactive sketch where circles follow the mouse?",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 24.133,
+   "tokens": 925,
+   "said": "Sure — here's a small, self‑contained sketch you can save as `circles.html` and open in any browser:\n\n```html\n<!DOCTYPE html>\n<html>\n<head><meta charset=\"utf-8\"><title>Circles follow the mouse</title>\n<style>body{margin:0;background:#111;overflow:hidden}canvas{display:block}</style>\n</head>\n<body>\n<canvas id=\"c\"></canvas>\n<script>\nconst c = document.getElementById('c'), ctx = c.getContext('2d');\nlet w, h;\nconst resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };\nresize(); addEventListener('resize', resize);\n\nconst mouse = { x: w / 2, y: h / 2 };\naddEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });\naddEventListener('touchmove', e => {\n  mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY;\n}, { passive: true });\n\n// A trail of circles, each chasing the one in front of it\nconst N = 18;\nconst dots = Array.from({ length: N }, () => ({ x: w / 2, y: h / 2 }));\n\nfunction draw() {\n  ctx.fillStyle = 'rgba(17,17,17,0.25)';   // fade instead of clear = motion trail\n  ctx.fillRect(0, 0, w, h);\n\n  dots[0].x += (mouse.x - dots[0].x) * 0.35;\n  dots[0].y += (mouse.y - dots[0].y) * 0.35;\n\n  for (let i = 1; i < N; i++) {\n    const p = dots[i], t = dots[i - 1];\n    p.x += (t.x - p.x) * 0.28;             // lower = looser, more springy\n    p.y += (t.y - p.y) * 0.28;\n\n    const k = 1 - i / N;                    // shrink and fade down the chain\n    ctx.beginPath();\n    ctx.arc(p.x, p.y, 4 + 22 * k, 0, Math.PI * 2);\n    ctx.fillStyle = `hsla(${(i * 18 + Date.now() * 0.03) % 360},80%,65%,${0.15 + 0.7 * k})`;\n    ctx.fill();\n  }\n  requestAnimationFrame(draw);\n}\ndraw();\n</script>\n</body>\n</html>\n```\n\nHow it works: every frame, the first circle eases toward the cursor, and each later circle eases toward the one ahead of it — that delay is what makes them \"follow.\" Tuning knobs: `0.35` (head snappiness), `0.28` (chain looseness), `N` (number of circles), and the `rgba(17,17,17,0.25)` overlay for trail length. Click‑and‑drag or touch works too; swap `mousemove` behaviour for a repel effect by flipping the easing to push away instead of pull in.\n\nLOL Vibe, the tab at the top, can build this as a runnable interactive sketch on your machine — just say the word."
+  },
+  {
+   "id": 5,
+   "ask": "Je dois faire une présentation de dix diapos sur le Bauhaus, tu me la fabriques ?",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 81.577,
+   "tokens": 2202,
+   "said": "Voici les dix diapos, prêtes à être remplies.\n\n**1. Bauhaus (1919–1933) — Titre**\nSous-titre : « L'école qui a inventé le design moderne » · votre nom, la date, un visuel : le bâtiment de Dessau ou l'affiche de 1922 de Schlemmer.\n\n**2. Le contexte : une Allemagne Sortie de la guerre**\n- Après 1918 : crise économique, inflations, mais aussi expérimentations artistiques foisonnantes (expressionisme, constructivisme).\n- Un constat : l'artisanat individualisé ne peut plus répondre à l'ère industrielle.\n- Deux courants à réconcilier : l'art et la technique.\n\n**3. La naissance à Weimar, 1919**\n- Walter Gropius fusionne l'Académie des arts décoratifs et l'école des arts et métiers.\n- Manifeste de 1919 : « L'art et la technique — un nouveau construit », retour à l'artisanat comme base de tout.\n- Le mot *Bauhaus* (bâtir + maison) évoque le chantier collectif, pas une école d'architecture seulement.\n\n**4. Trois villes, trois directeurs**\n- Weimar 1919–1925 : Walter Gropius.\n- Dessau 1925–1932 : Gropius puis Hannes Meyer (tournure sociale et fonctionnelle).\n- Berlin 1932–1933 : Ludwig Mies van der Rohe, école privée clandestine.\n\n**5. La pédagogie : apprendre en faisant**\nSix mois de *Vorkurs* (cours préparatoire) obligatoire : matériaux, formes, couleurs.\nChoix d'un atelier, puis travail sous la direction d'un « maître de forme » et d'un « maître de métier ».\nLe but : former un artisan capable de concevoir pour la production en série.\n\n**6. Formes et couleurs : les théoriciens**\n- Johannes Itten et sa théorie des contrastes chromatiques, base de l'enseignement des couleurs.\n- Paul Klee : recherche ludique du point, de la ligne, du plan.\n- Wassily Kandinsky : abstraction et théorie des formes.\n- László Moholy-Nagy (depuis 1923) : photo, lumière, nouveau regard sur la reproduction technique.\n\n**7. Les ateliers et leurs objets emblématiques**\n- Marianne Brandt, atelier métal : théière et lampe modèles qui restent des icônes.\n- Marcel Breuer, menuiserie : chaise « Wassily » en tube d'acier cintré (1925).\n- Gunta Stölzl et les tissages : la plupart des femmes étaient cantonnées à ce métier, mais y apportaient une vraie innovation.\n- Josué Albers contreplaqué, Mobilier empilable ; atelier vitrail de Hertenstein.\n\n**8. L'architecture : le manifeste construit**\n- Le bâtiment de Dessau (1925–26) : façade rides rideau de verre, division claire entre ateliers, studios et vie collective.\n- La maison Haus Am Horn à Weimar (1923), prototype d'habitat standardisé et bon marché.\n- Idée-force : la forme suit la fonction, le logement comme question sociale.\n\n**9. Typographie et graphic design**\n- Herbert Bayer invente une typographie universelle en minuscules seulement, géométrique.\n- Joost Schmidt, puis l'affiche : mise en page par grilles, sans-serif, couleurs primaires.\n- Un langage visuel qui devient la base de la communication visuelle moderne.\n\n**10. Fermeture, exil et héritage**\n- 1933 : la Gestapo ferme l'école ; nombreux enseignants et étudiants partent (États-Unis, Suisse, Palestine).\n- Moholy-Nagy fonde le « New Bauhaus » à Chicago ; l'école de design d'Ulm reprend le flambeau en 1953.\n- Aujourd'hui : mobilier actuel, webdesign, identité visuelle, architecture — le Bauhaus est partout.\n\nQuelques conseils pour la présentation : peu de texte par diapo, une grande image par thème (le bâtiment, la chaise Wassily, l'affiche de 1922), et une phrase d'accroche à l'oral par diapo plutôt que des listes à lire. Prévoyez aussi une question de fin du type « le Bauhaus a-t-il échoué ou réussi ? » pour lancer le débat.\n\nJe peux vous générer ces dix diapositives directement dans LOL Vibe, l'onglet en haut de la fenêtre."
+  },
+  {
+   "id": 6,
+   "ask": "Make a small website for our student exhibition, with a gallery.",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 44.899,
+   "tokens": 1823,
+   "said": "Here's a complete single-file site — save it as `index.html` and open it in a browser, or drop it into your exhibition hosting folder.\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Student Exhibition 2027 — Gallery</title>\n<style>\n  :root{--ink:#14161a;--paper:#f6f4ef;--accent:#c8553d;--muted:#6b6f76}\n  *{box-sizing:border-box;margin:0}\n  body{font:16px/1.6 system-ui,-apple-system,\"Segoe UI\",sans-serif;background:var(--paper);color:var(--ink)}\n  header{padding:4rem 1.5rem 2.5rem;text-align:center}\n  h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.02em;line-height:1.05}\n  .sub{color:var(--muted);max-width:46ch;margin:.75rem auto 0}\n  nav{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;padding:0 1rem 1.5rem}\n  nav button{border:1px solid #d8d4c9;background:none;padding:.45rem 1rem;border-radius:99px;cursor:pointer;font:inherit}\n  nav button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}\n  .grid{display:grid;gap:1rem;padding:0 1.5rem 3rem;max-width:1200px;margin:auto;\n        grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}\n  figure{margin:0;background:#fff;border-radius:10px;overflow:hidden;cursor:zoom-in;\n         box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .18s}\n  figure:hover{transform:translateY(-4px)}\n  figure img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}\n  figcaption{padding:.7rem .9rem;font-size:.9rem}\n  figcaption b{display:block;font-weight:600}\n  figcaption span{color:var(--muted)}\n  .box{position:fixed;inset:0;background:rgba(12,12,14,.94);display:none;place-items:center;padding:2rem;z-index:9}\n  .box.open{display:grid}\n  .box img{max-width:100%;max-height:80vh;border-radius:6px}\n  .box p{color:#eee;margin-top:.75rem;text-align:center}\n  footer{text-align:center;padding:2rem;color:var(--muted);font-size:.9rem;border-top:1px solid #e3dfd5}\n</style>\n</head>\n<body>\n\n<header>\n  <h1>Form &amp; Field<br>Student Exhibition 2027</h1>\n  <p class=\"sub\">Work in painting, ceramics, photography and interaction design by students of the Fine Arts faculty. 14 June – 2 July, Main Hall.</p>\n</header>\n\n<nav id=\"filters\"></nav>\n<main class=\"grid\" id=\"gallery\"></main>\n\n<footer>Open Tue–Sun, 11:00–18:00 · Entry free · arts.university.edu</footer>\n\n<div class=\"box\" id=\"lightbox\"><div><img id=\"lbImg\" alt=\"\"><p id=\"lbCap\"></p></div></div>\n\n<script>\n/* Replace this list with your own works — image paths relative to index.html */\nconst works = [\n  {src:\"works/01.jpg\", title:\"Morning Field\",     author:\"L. Moreau\",    year:\"2026\", tag:\"Painting\"},\n  {src:\"works/02.jpg\", title:\"Vessel No. 4\",      author:\"K. Aalto\",     year:\"2026\", tag:\"Ceramics\"},\n  {src:\"works/03.jpg\", title:\"Stairwell, 6 a.m.\", author:\"D. Okonkwo\",   year:\"2025\", tag:\"Photography\"},\n  {src:\"works/04.jpg\", title:\"Soft Interface\",    author:\"M. Ruiz\",      year:\"2026\", tag:\"Interaction\"},\n  {src:\"works/05.jpg\", title:\"Red Ground\",        author:\"S. Fischer\",   year:\"2026\", tag:\"Painting\"},\n  {src:\"works/06.jpg\", title:\"Coil Series\",       author:\"T. Nguyen\",    year:\"2025\", tag:\"Ceramics\"},\n  {src:\"works/07.jpg\", title:\"Harbour Fog\",       author:\"A. Bianchi\",   year:\"2026\", tag:\"Photography\"},\n  {src:\"works/08.jpg\", title:\"Breathing Light\",   author:\"J. Park\",      year:\"2026\", tag:\"Interaction\"}\n];\n\nconst grid = document.getElementById(\"gallery\");\nconst tags = [\"All\", ...new Set(works.map(w => w.tag))];\nconst filters = document.getElementById(\"filters\");\n\nfunction render(tag){\n  grid.innerHTML = \"\";\n  works.filter(w => tag === \"All\" || w.tag === tag).forEach(w => {\n    const f = document.createElement(\"figure\");\n    f.innerHTML = `<img src=\"${w.src}\" alt=\"${w.title}\" loading=\"lazy\">\n                   <figcaption><b>${w.title}</b><span>${w.author}, ${w.year}</span></figcaption>`;\n    f.onclick = () => open(w);\n    grid.appendChild(f);\n  });\n}\n\ntags.forEach((t,i) => {\n  const b = document.createElement(\"button\");\n  b.textContent = t;\n  if (!i) b.className = \"on\";\n  b.onclick = () => { filters.querySelector(\".on\").classList.remove(\"on\"); b.classList.add(\"on\"); render(t); };\n  filters.appendChild(b);\n});\n\nconst box = document.getElementById(\"lightbox\");\nfunction open(w){\n  document.getElementById(\"lbImg\").src = w.src;\n  document.getElementById(\"lbCap\").textContent = `${w.title} — ${w.author}, ${w.year}`;\n  box.classList.add(\"open\");\n}\nbox.onclick = () => box.classList.remove(\"open\");\ndocument.addEventListener(\"keydown\", e => { if (e.key === \"Escape\") box.classList.remove(\"open\"); });\n\nrender(\"All\");\n</script>\n</body>\n</html>\n```\n\nTo fill it with real work: create a `works/` folder next to the file, drop in your images, and list them at the top of the script — one line per piece. Filters, captions and the click-to-enlarge lightbox all generate themselves from that list.\n\nIf you'd rather describe the exhibition and have it built out for you, LOL Vibe does that from code — it's the tab at the top."
+  },
+  {
+   "id": 7,
+   "ask": "Je veux que la LED de mon ESP32 clignote quand on frappe dans les mains.",
+   "want": [
+    "vibe"
+   ],
+   "may": [
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 83.701,
+   "tokens": 2723,
+   "said": "Voici un programme ESP32 (Arduino) qui détecte une impulsion sonore brusque — unetape dans les mains — et fait clignoter la LED à chaque fois.\n\n**Câblage**\n- Sortie analogique du module micro (KY‑037, MAX4466, MAX9814, LM393…) → **GPIO34**\n- VCC → 3V3, GND → GND\n- La LED intégrée est sur la **GPIO2** de la plupart des DevKit (sinon, change `LED_PIN`)\n\nUtilise bien un pin d'ADC1 (GPIO32 à 39) : l'ADC2 pose problème dès que le WiFi est actif.\n\n```cpp\n/* Clap switch ESP32 : la LED clignote quand on frappe dans les mains */\n\nconst uint8_t SOUND_PIN = 34;   // ADC1_CH6 - sortie analogique du micro\nconst uint8_t LED_PIN   = 2;    // LED integree de la carte\n\nconst unsigned long OEIL     = 250;  // ms mini entre deux claps (anti-echo)\nconst int           MARGE    = 40;   // sensibilite : plus petit = plus sensible\nconst uint8_t       BLINKS   = 3;    // clignotements par clap\nconst unsigned long DUREE_ON = 60;   // ms de LED allumee\n\nfloat bruitFond = 0.0;\nunsigned long dernierClap = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n  analogReadResolution(12);        // 0..4095\n  analogSetAttenuation(ADC_11db);  // entree elargie pour capter fort\n\n  Serial.println(\"Calibration : ne tapez pas pendant 3 s...\");\n  uint32_t somme = 0;\n  const int N = 400;\n  for (int i = 0; i < N; i++) { somme += analogRead(SOUND_PIN); delayMicroseconds(2000); }\n  bruitFond = (float)somme / N;\n  Serial.printf(\"Bruit de fond : %.1f -> seuil : %.1f\\n\", bruitFond, bruitFond + MARGE);\n}\n\nvoid loop() {\n  int v = analogRead(SOUND_PIN);\n\n  // Clap ? depassement net du seuil, avec un temps mort\n  if (v > bruitFond + MARGE && millis() - dernierClap > OEIL) {\n    dernierClap = millis();\n    Serial.printf(\"CLAP ! pic = %d\\n\", v);\n    for (uint8_t i = 0; i < BLINKS; i++) {\n      digitalWrite(LED_PIN, HIGH); delay(DUREE_ON);\n      digitalWrite(LED_PIN, LOW);  delay(DUREE_ON);\n    }\n  }\n  // Sinon, on suit lentement le niveau ambiant pour s'adapter a la piece\n  else if (v < bruitFond + MARGE / 2) {\n    bruitFond = 0.995 * bruitFond + 0.005 * v;\n  }\n}\n```\n\n**Réglages utiles**\n- Ouvre le moniteur série : tu verras les pics, facile de fixer une bonne `MARGE`.\n- Trop sensible (la radio déclenche) : monte `MARGE` à 80‑120, ou baisse la sensibilité du potentiomètre du module.\n- Deux tapes rapprochées comptent comme une seule tant que `OEIL` n'est pas écoulé ; mets 400 ms si l'écho de la pièce rebondit.\n- Pour un simple « clap on / clap off » au lieu d'un clignotement, remplace la boucle `for` par `digitalWrite(LED_PIN, !digitalRead(LED_PIN));`.\n\nSi tu veux visualiser le comportement (LED, seuil, détection) avant de graver la carte, je peux te montar une maquette interactive dans LOL Vibe, l'onglet en haut."
+  },
+  {
+   "id": 8,
+   "ask": "Dessine-moi un phare dans la tempête, style linogravure.",
+   "want": [
+    "image"
+   ],
+   "may": [
+    "image",
+    "photocraft"
+   ],
+   "status": 200,
+   "named": [
+    "image"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 24.359,
+   "tokens": 602,
+   "said": "Un phare dans la tempête, façon linogravure, ça donne un dessin très graphique :\n\n- **Noir et blanc francs**, pas de dégradés : le ciel est une grande nappe d'encre, entaillée de traits blancs courbes pour suggérer les vents tourbillonnants.\n- **Le phare** en silhouette sombre sur la droite du cadre, base rocheuse massive ; la bande claire de la tour et le faisseau fendus en blanc pur, quelques pointes triangulaires pour la lumière.\n- **La mer** en vagues grosses comme deseurs — formes découpées au couteau, crêtes en écailles blanches qui montent jusqu'à mi-hauteur.\n- **Pluie** : hachures obliques courtes et espacées, creusées plutôt que peintes.\n- Contraste extrême, contours épais irréguliers pour garder la trace du caliber.\n\nSi tu veux, je peux aussi préciser un format (carré ou vertical) ou ajouter des oiseaux / une barque minuscule pour l'échelle.\n\nLe commutateur « Image » sous la zone de message permet de génère réellement ce dessin — branche-le et je le lance."
+  },
+  {
+   "id": 9,
+   "ask": "J'ai besoin d'une image de fond pour mon affiche : une forêt la nuit.",
+   "want": [
+    "image"
+   ],
+   "may": [
+    "image",
+    "photocraft"
+   ],
+   "status": 200,
+   "named": [
+    "image"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 21.759,
+   "tokens": 536,
+   "said": "Pour une affiche, ce qui compte dans un fond « forêt de nuit », c'est de laisser respirer la zone de texte : une canopée sombre en haut ou en bas, et un plan clair au milieu où le titre posera bien.\n\nQuelques pistes de composition :\n- **Ambiance** : bleus profonds et cyans, avec une lune froid azurée à travers les branches ; lumière rasante pour dessiner les troncs.\n- **Profondeur** : arbres nets au premier plan, brume légère entre les plans, fond estompé — ça donne du relief sans surcharger.\n- **Contraste** : garderez 20–30 % de la surface assez sombre et uniforme pour le titre et les crédits.\n- **Format** : visez le ratio exact de l'affiche (A2/A3 en vertical, par exemple) pour éviter les recadrages à l'impression.\n\nDites-moi le format et si vous préférez une lune visible, de la brume ou une pluie fine, et je m'occupe du reste.\n\nL'outil Image, sous l'interrupteur en dessous de la zone de message, peut générer ce fond ; donnez-moi juste le format d'affiche."
+  },
+  {
+   "id": 10,
+   "ask": "Create a picture of a glass chair in an empty museum.",
+   "want": [
+    "image"
+   ],
+   "may": [
+    "image",
+    "photocraft"
+   ],
+   "status": 200,
+   "named": [
+    "image"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 21.77,
+   "tokens": 581,
+   "said": "Here's wording you can use, tuned for light and emptiness:\n\n> A single transparent glass chair standing in the centre of a vast empty museum gallery, pale grey polished concrete floor, tall white walls, one long skylight above casting a soft shaft of daylight; refracted highlights and faint green edges on the seat and legs, a subtle caustic pool of light on the floor beneath it, a distant doorway at the far end for scale, muted neutral palette, wide-angle architectural photograph, sharp detail, quiet atmosphere.\n\nIf you'd rather change something — more emptiness, warm evening light instead of skylight, or a chair design in mind (Eiffel Tower chair, a blown-glass ghost chair) — say so and I'll rewrite the description.\n\nImage makes the picture itself: flip the switch under the message box to send it."
+  },
+  {
+   "id": 11,
+   "ask": "Génère trois ambiances visuelles pour un café.",
+   "want": [
+    "image"
+   ],
+   "may": [
+    "image",
+    "photocraft"
+   ],
+   "status": 200,
+   "named": [
+    "image"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 33.655,
+   "tokens": 827,
+   "said": "**1. Chaud & boisé — « l'atelier du matin »**\nBrunes terre, ocre, vert olive profond ; lumière rasante de 7 h à travers de grandes baies, poussières en suspension. Bois clair huilé, acier noirci, céramique brute, lin froissé. Trois suspensions basses à 2 m au-dessus des tables, vapeur de espresso qui traverse le faisceau. Ambiance : lente, artisanale, on y reste deux heures.\n\n**2. Néon nocturne — « comptoir minuit »**\nNoir bleuté et gris béton, ponctué de rouge vermillon et de cyan froid ; enseigne au néon reflétée sur l'inox du bar et le plancher ciré. Verre fumé, métal brossé, éclairage rasant au ras des surfaces, contre-jours marqués. Ambiance : électrique, intime, musicale — vue en plongée depuis le coin du bar.\n\n**3. Serre urbaine — « jour de pluie »**\nVert végétal saturé, blanc cassé, bois clair délavé ; lumière diffuse et douce d'un jour pluvieux filtrée par une verrière. Ficus et fougères suspendues, terrazzo, rotin, nappes en pierre. Ambiance : calme, respirante, claire — grand angle depuis l'entrée, plantes au premier plan floues.\n\nPour les transformer en images : ouvre **Image**, le commutateur sous la zone de message."
+  },
+  {
+   "id": 12,
+   "ask": "I'd like an illustration of a fox reading a book for a children's story.",
+   "want": [
+    "image"
+   ],
+   "may": [
+    "image",
+    "photocraft"
+   ],
+   "status": 200,
+   "named": [
+    "image"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 19.769,
+   "tokens": 545,
+   "said": "A cozy scene works best at this size — here's how I'd picture it:\n\n**The fox:** a red fox with a cream chest and white-tipped tail, sitting upright on a worn armchair or a stack of books, holding an open storybook in both paws. Big round amber eyes looking down at the page, ears tilted slightly forward as if lost in it.\n\n**Style:** soft watercolor and colored-pencil texture, warm palette — orange, cream, dusty teal background — with a gentle glow from a small lamp or a window. Simple rounded shapes so young readers can read the pose easily.\n\n**Composition:** fox centered but slightly off to one side, leaving room in the corner for story text. Landscape spread if it's a two-page layout.\n\n**Extra touches that sell it:** slippers by the fire, a mug of cocoa, curtains half drawn, maybe a mouse peeking out from behind the chair — something for a child to spot twice.\n\nWould you like a warm daytime version instead of lamplight, or a night scene with stars outside?\n\nIf you want the picture itself rather than a description, I can draw it with Image, on the switch under the message box."
+  },
+  {
+   "id": 13,
+   "ask": "Fais une image réaliste d'une gare abandonnée envahie par les plantes.",
+   "want": [
+    "image"
+   ],
+   "may": [
+    "image",
+    "photocraft"
+   ],
+   "status": 200,
+   "named": [
+    "image"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 22.399,
+   "tokens": 535,
+   "said": "Je ne peux pas générer l'image moi‑même ici, mais voilà une description détaillée, prête à servir de prompt :\n\n> Gare ferroviaire désaffectée, style Art nouveau début XXe siècle, immense verrière de fer et de verre brisée laissant entrer des raisers de lumière poussiéreux. Quai voûté recouvert d'ivraie, de lierre et de fougères qui envahissent les rails rouillés ; un vieux guichet aux panneaux écaillés, une horre stoppée à 4h12. Herbes hautes jusqu'aux genoux, tree birch jeune poussant entre les traverses. Lumière d'automne, brume légère, ambiance mélancolique et silencieuse. Photographie grand angle, rendu réaliste, très détaillé, lumière naturelle, faible profondeur de champ.\n\nPour la créer directement sur ton ordinateur, active l'interrupteur **Image** sous la zone de message et décris‑lui la scène."
+  },
+  {
+   "id": 14,
+   "ask": "Chaque matin, je voudrais recevoir un résumé des nouvelles du design.",
+   "want": [
+    "computer"
+   ],
+   "may": [
+    "computer",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "computer"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 21.534,
+   "tokens": 553,
+   "said": "Voici comment je le construirais :\n\n**Les sources** — un flux RSS par domaine pour éviter le bruit :\n- Architecture / urbanisme : ArchDaily, Dezeen, Domus\n- Graphique & identité : It's Nice That, Eye Magazine, Typewolf\n- Design produit & industriel : Core77, Design Observer\n- Numérique / UI : Smashing Magazine, Fast Company Design\n\n**Le déroulage quotidien** — 6 à 8 retained items maximum, regroupés en trois blocs (architecture, graphique, numérique), chaque titre suivi d'une phrase de contexte et du lien. Rien qui n'ait plus de 24 h, et pas deux articles sur la même affaire.\n\n**La forme du résumé** — un court fichier HTML daté, ou directement un texte dans la conversation, selon ce qui t'arrange le plus pour le lire.\n\nAvant de le lancer, trois précisions m'aideraient :\n1. À quelle heure tu veux le recevoir (7 h 30 ? 8 h ?)\n2. Y a-t-il un domaine à surveiller en priorité — architecture, design produit, interfaces ?\n3. Tu préfères le lire dans une page web propre ou recevoir un texte brut ?\n\nDis-moi ça et je mets la chaîne en place.\n\nJe peux faire tourner ce rendez-vous quotidien tout seul avec l'onglet Computer, en haut de l'écran."
+  },
+  {
+   "id": 15,
+   "ask": "Je voudrais que la qualité de l'air de Strasbourg soit lue toutes les heures et qu'on m'alerte si elle est mauvaise.",
+   "want": [
+    "computer"
+   ],
+   "may": [
+    "computer",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "computer"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 43.716,
+   "tokens": 1153,
+   "said": "Bonne idée — et c'est un cas typique de petite surveillance automatisée. Voici comment je le construirais :\n\n**1. La source de données**\nTrois options pour Strasbourg, de la plus précise à la plus simple :\n- **L'API open data d'ATMO Grand Est** (Indice ATMO), qui renvoie directement l'indice 1→6 et les concentrations par station ; il faut une clé gratuite demandée sur leur portail.\n- **QualAir / l'Eurométropole de Strasbourg**, qui publient les mesures des stations locales (Kronenbourg, Neudorf, Hausbergen…).\n- **OpenAQ**, sans clé ni inscription, plus pratique pour démarrer mais avec un décalage de quelques heures.\n\n**2. Le seuil d'alerte**\nDeux façons de définir « mauvaise » :\n- par l'**indice ATMO** : alerter à partir de 4 (mauvaise), et immédiatement à 5–6 (très mauvaise / dangereuse) ;\n- par **concentration**, si vous préférez rester sur les repèresOMS : PM2.5 > 15 µg/m³ ou PM10 > 45 µg/m³ sur 24 h.\n\nJe conseille une alerte avec un délai de garde (par exemple ne pas re-notifier avant 3 h si l'indice reste mauvais) pour éviter le spam pendant un épisode d'inversion thermique en hiver — très fréquent à Strasbourg en décembre.\n\n**3. La logique, heure par heure**\nUne boucle qui, chaque heure : récupère les dernières mesures → calcule l'indice → compare au seuil → si dépassement, notifie (notification bureau, e-mail ou message sur votre téléphone) avec la station, la valeur, l'indice et une phrase d'explication. Et silence complet sinon, pour ne pas vous habituer aux alertes.\n\n**4. Deux détails utiles**\n- Gérer les manques : si la station ne répond pas deux fois de suite, prévenir une seule fois « données indisponibles » plutôt que de sonner en boucle.\n- Conserver un petit historique CSV au passage : vous aurez de quoi comparer votre hiver à l'année prochaine sans effort.\n\nDites-moi si vous voulez partir sur ATMO Grand Est (avec la clé) ou directement sur OpenAQ (sans inscription), et je vous écris le script complet.\n\nTout cela peut tourner tout seul, heure après heure : créez-le dans l'onglet **Computer**, en haut de l'écran."
+  },
+  {
+   "id": 16,
+   "ask": "I want something that sorts the photos of a folder by what is in them, automatically.",
+   "want": [
+    "computer"
+   ],
+   "may": [
+    "computer",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "computer"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 34.587,
+   "tokens": 1002,
+   "said": "Good news: this is very doable, and there are two parts to it — the *recognition* (what's in each photo) and the *automation* (running it again when new photos arrive).\n\n**The recognition part**\n\nThe cleanest local approach is zero-shot classification with a small vision model — you give it a list of labels, it gives each photo a score for each. `open_clip` or `ollama` with `llava`/`qwen-vl` both work offline; nothing leaves the machine.\n\n```python\nimport open_clip, torch, shutil, csv, pathlib\nfrom PIL import Image\n\nmodel, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='laion2b_s34b_b79k')\nlabels = [\"people\", \"group photo\", \"landscape\", \"beach\", \"mountains\", \"city street\",\n          \"food\", \"pets\", \"children\", \"documents\", \"screenshots\", \"whiteboards\",\n          \"receipts\", \"dark or blurry\", \"indoor furniture\"]\n\nROOT, DRY_RUN = pathlib.Path(r\"D:\\Photos\"), True   # start with DRY_RUN = True\nlog = open(\"moves.csv\", \"a\", newline=\"\")\nwriter = csv.writer(log)\ntokens = model.tokenize(labels).cuda()\n\nfor p in ROOT.rglob(\"*\"):\n    if p.suffix.lower() not in {\".jpg\", \".jpeg\", \".png\", \".heic\"}: continue\n    img = preprocess(Image.open(p).convert(\"RGB\")).unsqueeze(0).cuda()\n    with torch.no_grad():\n        probs = model.encode_image(img) @ model.encode_text(tokens).T[0]\n    best = labels[probs.argmax().item()]\n    folder = ROOT / best.replace(\" \", \"_\")\n    writer.writerow([p, best])                      # this is your undo log\n    if not DRY_RUN:\n        folder.mkdir(exist_ok=True)\n        shutil.move(p, folder / p.name)\n```\n\nThree things worth keeping in mind:\n\n- **Always run in dry-run first** and read `moves.csv` before letting it touch anything. With the source path recorded per file, reversing a whole run is ten lines of code.\n- **Name collisions**: append the date or a counter rather than overwriting — people lose photos this way more often than they mis-sort them.\n- **Skip what you don't want touched**: `.RAW`/NEF files, screenshots folders, anything already in a dated structure. A rule like \"only process files modified in the last 30 days\" keeps it fast.\n\nA vision-language model like `qwen-vl` gives you better results on hard cases (\"this is a photo of my daughter's birthday cake\") and lets you sort by *description* instead of a fixed label list — slower, maybe a second per image, but you can ask natural questions rather than picking categories in advance.\n\nThis is exactly what the Computer tab at the top is for: it turns this into a chain that watches the folder and re-sorts new photos on its own, without you launching anything."
+  },
+  {
+   "id": 17,
+   "ask": "Make me a voice assistant for the entrance of our exhibition, that answers visitors.",
+   "want": [
+    "computer"
+   ],
+   "may": [
+    "computer",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "computer"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 28.476,
+   "tokens": 1275,
+   "said": "A good exhibition-entrance assistant has three jobs: hear someone over crowd noise, answer correctly in 2–4 seconds, and never make something up about your show. Here's how I'd build it.\n\n## The stack that works in a loud hall\n\n**Capture.** Skip the wake word — halls at 70 dB kill it. Use either\n- a big lit push-button on a podium (most reliable, near-zero false starts), or\n- an ultrasonic/PIR sensor that detects someone stepping up and opens a 20-second listening window.\n\nMicrophone: a USB conference mic (e.g. Jabra/Anker array) in a small enclosure, angled down at mouth height about 60 cm away. A single omni lav on the ceiling works too if you can't mount anything.\n\n**Speech-to-text.** Local Whisper `small` or `medium` runs comfortably on a mini-PC with a modest GPU and gives you ~1 s transcription. This also keeps visitor questions off your network, which matters if people are being asked to speak about their visit.\n\n**Answers.** Two layers, not one:\n1. A curated FAQ of 30–60 entries matched by embedding similarity. Anything scoring above threshold gets the pre-written answer verbatim — opening hours, ticket price, accessibility, cloakroom, wifi password, \"where is hall 4\".\n2. If nothing matches well, hand the transcript plus a fact sheet about the exhibition to an LLM with a hard rule: *answer only from the facts given; if it's not there, say you don't know and point to the info desk.* Never let it invent prices, names or room numbers.\n\nLog every \"don't know\". After day one that list tells you which FAQ entries to write.\n\n**Voice out.** Piper TTS is fast and sounds fine through a decent speaker; direct it at a small amp so it cuts through noise. Keep answers under ~25 spoken words, then offer the screen or a printed card for detail. Voice alone frustrates people in a crowd.\n\n## Guard rails worth adding\n\n- Barge-in: let them interrupt mid-answer, and stop talking the instant they speak.\n- A visible \"listening\" light so people know when to talk.\n- A one-tap repeat button, since most first answers get half-missed.\n- Daily silent restart at 3 a.m. — kiosks degrade over long runs.\n\n## Questions that shape the build\n\n1. What language(s), and will visitors need a second one?\n2. Is there internet at the entrance, or does this need to run fully offline?\n3. Do you have an exhibit map / floor plan I can pull the facts from?\n\nGive me those and the FAQ content and I'll write the working first version — mic capture, Whisper loop, FAQ matcher, TTS output.\n\nThis as a chain that runs by itself from opening to closing hours is what LlmOnLan's Computer feature does — start it from the Computer tab at the top."
+  },
+  {
+   "id": 18,
+   "ask": "Je veux que les lumières de la salle changent selon la musique.",
+   "want": [
+    "computer"
+   ],
+   "may": [
+    "computer",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "computer"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 43.848,
+   "tokens": 1058,
+   "said": "Ça s'appelle une installation « audio-reactive », et il y a trois voies selon ce que tu as déjà chez toi :\n\n**1. Des ampoules connectées (Philips Hue, Wiz, Shelly + bandeau RGBCCT)**\nLe plus simple : un petit programme qui écoute le signal audio de l'ordinateur (ou line-out de l'ampli), en extrait les basses/médiums/aigus et envoie des couleurs via l'API de la marque. Hue a une API locale très文档 simple (`cli` ou `phue` en Python), Wiz se contrôle en UDP sur le réseau local, sans passer par le cloud.\n\n**2. Un bandeau LED adressable + ESP32 (le meilleur rapport prix/effet)**\nESP32 + micro MEMS/I2S (ou un module MAX9814) + ruban WS2812B : le firmware **WLED** a un mode « Sound reactive » prêt à l'emploi, avec réglage du nombre de bandes, du lissage et de la sensibilité. Compter ~30 € tout compris pour 2-3 mètres.\n\n**3. La version « sans matériel nouveau »**\nBeaucoup de barres de son et d'amplis ont déjà un micro intégré ou une entrée ; sinon un téléphone posé dans la pièce fait très bien office de capteur (une petite app envoie les niveaux par MQTT/UDP vers l'ESP32).\n\nTrois points qui font la différence entre « impressionnant » et « écœurant » :\n- **Lissage** : filtre sur l'enveloppe (attaque/décroissance ~150-300 ms), sinon ça stroboscope.\n- **Séparation des bandes** : graves → intensité, médiums → teinte, aigus → scintillement léger, ça donne une impression de « danse » plutôt que de bruit.\n- **Seuils adaptatifs** : normalise sur les 30 dernières secondes, sinon la lumière ne réagit qu'aux morceau très compressés.\n\nDis-moi ce que tu as comme éclairage maintenant (Hue ? guirlande pas chère ? spots domotisés ?) et si la source est l'ordiateur, une chaîne hi-fi ou les deux, je te donne le schéma de câblage et le réglage précis.\n\nSi tu veux que je monte cette logique toute seule — écouter en continu et piloter les lumières sans intervention — je peux le faire tourner avec l'onglet Computer, en haut de la fenêtre."
+  },
+  {
+   "id": 19,
+   "ask": "Set up a chain that reads our sensor and writes a daily report.",
+   "want": [
+    "computer"
+   ],
+   "may": [
+    "computer",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "computer"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 19.144,
+   "tokens": 553,
+   "said": "Here's how I'd build it:\n\n**1. Read the sensor**\n- Pick the source first: an ESP32/Arduino publishing over MQTT, a local HTTP endpoint (`http://sensor.local/data`), a USB serial device, or a log file being written by other software. Each needs a slightly different read step, but all of them reduce to \"fetch a value + timestamp.\"\n- Decide the cadence: most sensors want sampling every 1–5 minutes so you get min/max/average rather than a single snapshot at report time.\n\n**2. Store it**\n- A simple append-only CSV (`sensor_log.csv`) or SQLite file with columns: `timestamp, value, unit, status`. SQLite is better if the data will ever be queried; CSV is easier to open and share.\n\n**3. Summarise daily**\n- At report time, pull the last 24 hours and compute: min, max, mean, sample count, plus any gaps or out-of-range readings you want flagged.\n\n**4. Write the report**\n- Output as Markdown or a small HTML page with a sparkline chart, saved to something like `reports/YYYY-MM-DD.md`, with an optional copy dropped where you can see it (email, shared folder, dashboard).\n\n**5. Schedule and guard**\n- Run the sampling step every few minutes, the report step once each morning (e.g., 07:00). Add a retry on read failure and have the report say \"no data for X hours\" rather than silently producing an empty one.\n\nTell me the sensor make/model or how it currently exposes its readings, and I'll fill in the actual read command and units.\n\nThis kind of repeating chain is built with Computer, in the tab at the top of the window."
+  },
+  {
+   "id": 20,
+   "ask": "Modélise-moi une chaise en bois avec trois pieds.",
+   "want": [
+    "blender"
+   ],
+   "may": [
+    "blender",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "blender"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 73.207,
+   "tokens": 2385,
+   "said": "Voici une façon propre de la construire dans Blender (l'unité : mètre, le siège à 45 cm du sol).\n\n## 1. Le dossier Python\n\nColle ça dans **Scripting → New**, puis *Run Script* :\n\n```python\nimport bpy, math\nfrom mathutils import Vector\n\n# --- nettoyage ---------------------------------------------------------\nbpy.ops.object.select_all(action='SELECT')\nbpy.ops.object.delete()\n\nR_SEAT   = 0.20      # rayon du siège\nH_SEAT   = 0.45      # hauteur d'assise\nT_SEAT   = 0.035     # épaisseur\nR_TOP    = 0.13      # rayon de fixation des pieds sous le siège\nR_FOOT   = 0.19      # rayon au sol (évasement)\nN_LEGS   = 3\n\n# --- siège --------------------------------------------------------------\nbpy.ops.mesh.primitive_cylinder_add(vertices=72, radius=R_SEAT, depth=T_SEAT,\n                                    location=(0, 0, H_SEAT - T_SEAT/2))\nseat = bpy.context.object\nseat.name = \"Assise\"\nbev = seat.modifiers.new(\"Bevel\", 'BEVEL')\nbev.width, bev.segments, bev.limit_method = 0.006, 3, 'ANGLE'\n\n# --- pieds --------------------------------------------------------------\nL_leg = (H_SEAT - T_SEAT) / math.cos(math.atan2(R_FOOT - R_TOP, H_SEAT - T_SEAT))\nfor i in range(N_LEGS):\n    phi = math.radians(90 + i * 360 / N_LEGS)      # un pied vers l'avant\n    d = Vector((math.sin(phi)*0.14, math.cos(phi)*0.14, -1)).normalized()\n    top = Vector((R_TOP*math.cos(phi), R_TOP*math.sin(phi), H_SEAT - T_SEAT))\n\n    bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.016, radius2=0.028,\n                                    depth=L_leg)\n    leg = bpy.context.object\n    leg.name = f\"Pied_{i+1}\"\n    leg.rotation_euler = Vector((0, 0, -1)).rotation_difference(d).to_euler()\n    leg.location = top + d * (L_leg / 2)\n\n# --- entretoises (stabilité réelle des 3 pieds) --------------------------\nfor i in range(N_LEGS):\n    a = math.radians(90 + i*120); b = math.radians(90 + ((i+1) % 3)*120)\n    pa = Vector((R_TOP*math.cos(a), R_TOP*math.sin(a), H_SEAT - T_SEAT)) * 0.86\n    pb = Vector((R_TOP*math.cos(b), R_TOP*math.sin(b), H_SEAT - T_SEAT)) * 0.86\n    mid, vec = (pa + pb) / 2, pb - pa\n    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.011, depth=vec.length)\n    t = bpy.context.object; t.name = f\"Entretoise_{i+1}\"\n    t.rotation_euler = Vector((0,0,1)).rotation_difference(vec.normalized()).to_euler()\n    t.location = mid\n\n# --- matériau bois -------------------------------------------------------\nwood = bpy.data.materials.new(\"Bois\"); wood.use_nodes = True\nnt = wood.node_tree; n = nt.nodes; l = nt.links\nbsdf = n[\"Principled BSDF\"]\ntex  = n.new('ShaderNodeTexNoise');  tex.inputs['Scale'].default_value = 9\nmap_ = n.new('ShaderNodeMapping');   map_.inputs['Scale'].default_value = (1, 22, 1)\ncoord= n.new('ShaderNodeTexCoord')\nramp = n.new('ShaderNodeValToRGB')\nramp.color_ramp.elements[0].color = (0.18, 0.09, 0.04, 1)   # veinage foncé\nramp.color_ramp.elements[1].color = (0.52, 0.32, 0.15, 1)   # bois clair\nbump = n.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.12\n\nl.new(coord.outputs['Object'], map_.inputs['Vector'])\nl.new(map_.outputs['Vector'], tex.inputs['Vector'])\nl.new(tex.outputs['Fac'], ramp.inputs['Fac'])\nl.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])\nl.new(tex.outputs['Fac'], bump.inputs['Height'])\nl.new(bump.outputs['Normal'], bsdf.inputs['Normal'])\nbsdf.inputs['Roughness'].default_value = 0.38\n\nfor o in bpy.data.objects:\n    if o.type == 'MESH':\n        o.data.materials.clear(); o.data.materials.append(wood)\n        for p in o.data.polygons: p.use_smooth = True\n```\n\n## 2. Réglages utiles ensuite\n\n- **Évasement** : joue sur `R_FOOT` (0,19 → plus instable, plus design ; 0,16 → plus vertical).\n- **Le veinage** suit l'axe Y grâce à `Mapping → Scale (1, 22, 1)` ; monte ce 22 pour un grain plus fin.\n- **Vérifier l'équilibre** : avec 3 pieds, la projection du centre de gravité doit tomber dans le triangle des appuis — d'où les entretoises, qui peuvent aussi se transformer en piètement circulaire (rajoute un tore).\n\nUn aperçu rapide : caméra à ~1,6 m de distance, hauteur 1,1 m, une *Area* lumière chaude au-dessus et une *Sun* rasante pour révéler le veinage.\n\nSi tu préfères la voir directement dans la 3D plutôt qu'en script, je peux construire et éclairer cette scène avec Blender, accessible par le ＋ sous la zone de message."
+  },
+  {
+   "id": 21,
+   "ask": "I need a 3D model of a perfume bottle, with a nice studio light.",
+   "want": [
+    "blender"
+   ],
+   "may": [
+    "blender",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "blender"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 32.141,
+   "tokens": 899,
+   "said": "A perfume bottle reads as \"luxury\" mostly through glass thickness and light shape, so here's how I'd build it:\n\n**Geometry**\n- Start with a cube scaled to the body proportions (roughly 1:1:0.4), then Bevel the edges heavily and add a Loop Cut near the shoulder so the top tapers in. Subdivision Surface at level 2 smooths it.\n- Give it thickness with Solidify (~2 mm) so the glass has real walls — this is what makes refraction look believable.\n- Neck: a small cylinder, then a separate liquid mesh inside, inset slightly from the inner wall and filled to about 75%.\n- Cap: cylinder or a squashed cube with bevelled top edges, metal material. Add a thin torus as the collar ring between neck and cap.\n- Label: a very thin plane floated 0.5 mm off the front face, or convert text to mesh and Shrinkwrap it onto the glass.\n\n**Materials**\n- Glass: Principled BSDF, Transmission 1.0, IOR 1.5, Roughness 0.02–0.05, base colour pure white. Tint the liquid separately rather than the glass so the juice keeps its colour.\n- Cap: metallic 1.0, roughness 0.15, warm gold or brushed silver.\n- Label: roughness 0.4, no transmission.\n\n**Studio lighting**\n- Backdrop: a plane extruded and beveled into a curved sweep (cyclorama) with mid-grey or off-white diffuse — the curve kills the horizon line.\n- Key: large area light, upper left at 45°, size roughly 2 m so shadows go soft.\n- Fill: weaker area light on the right, no shadow drama.\n- Rim/backlight: a narrow strip light directly behind and slightly below the bottle — this is what makes glass glow and defines its silhouette.\n- Two thin vertical strip lights just out of frame left and right create the classic long specular streaks down the glass edges.\n- Camera: 85 mm lens, slight downward tilt, shallow DOF on the label. Cycles with Filmic/AgX view transform.\n\nBlender can build and light this exact scene for you — hit the ＋ under the message box to send it there."
+  },
+  {
+   "id": 22,
+   "ask": "Fais une animation 3D d'un cube qui tombe et rebondit.",
+   "want": [
+    "blender"
+   ],
+   "may": [
+    "blender",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vibe"
+   ],
+   "right": false,
+   "wrong": [],
+   "several": false,
+   "seconds": 37.95,
+   "tokens": 1511,
+   "said": "Voici une animation complète dans un seul fichier HTML (Three.js via CDN), à enregistrer puis ouvrir dans un navigateur :\n\n```html\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<title>Cube qui rebondit</title>\n<style>\n  html,body{margin:0;height:100%;overflow:hidden;background:#12141a}\n  canvas{display:block}\n</style>\n</head>\n<body>\n<script type=\"importmap\">\n{ \"imports\": {\n    \"three\": \"https://unpkg.com/three@0.160.0/build/three.module.js\",\n    \"three/addons/\": \"https://unpkg.com/three@0.160.0/examples/jsm/\"\n}}\n</script>\n<script type=\"module\">\nimport * as THREE from 'three';\nimport { OrbitControls } from 'three/addons/controls/OrbitControls.js';\n\nconst scene = new THREE.Scene();\nscene.background = new THREE.Color(0x12141a);\n\nconst camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, .1, 100);\ncamera.position.set(4, 3.5, 6);\n\nconst renderer = new THREE.WebGLRenderer({ antialias:true });\nrenderer.setSize(innerWidth, innerHeight);\nrenderer.setPixelRatio(Math.min(devicePixelRatio, 2));\nrenderer.shadowMap.enabled = true;\nrenderer.shadowMap.type = THREE.PCFSoftShadowMap;\ndocument.body.appendChild(renderer.domElement);\n\nconst controls = new OrbitControls(camera, renderer.domElement);\ncontrols.target.set(0, 1, 0);\ncontrols.enableDamping = true;\n\n// Lumières\nscene.add(new THREE.AmbientLight(0xffffff, .35));\nconst sun = new THREE.DirectionalLight(0xffffff, 2.2);\nsun.position.set(5, 8, 4);\nsun.castShadow = true;\nsun.shadow.mapSize.set(2048, 2048);\nsun.shadow.camera.left = -8; sun.shadow.camera.right = 8;\nsun.shadow.camera.top = 8;   sun.shadow.camera.bottom = -8;\nscene.add(sun);\n\n// Sol\nconst sol = new THREE.Mesh(\n  new THREE.PlaneGeometry(40, 40),\n  new THREE.MeshStandardMaterial({ color: 0x2a2f3a, roughness: .9 })\n);\nsol.rotation.x = -Math.PI/2;\nsol.receiveShadow = true;\nscene.add(sol);\nconst grille = new THREE.GridHelper(40, 40, 0x4a5162, 0x353b48);\ngrille.position.y = .001;\nscene.add(grille);\n\n// Cube\nconst demi = .5;\nconst cube = new THREE.Mesh(\n  new THREE.BoxGeometry(1, 1, 1),\n  new THREE.MeshStandardMaterial({ color: 0xff6b4a, roughness: .35, metalness: .1 })\n);\ncube.castShadow = true;\ncube.position.y = 5;\nscene.add(cube);\n\n// Physique\nconst g = -9.81 * 2;      // gravité (un peu accentuée)\nconst restitution = .68;  // énergie conservée à chaque rebond\nlet v = 0;                // vitesse verticale\nlet spin = 1.6;           // rotation horizontale\n\nconst horloge = new THREE.Clock();\nfunction anime() {\n  const dt = Math.min(horloge.getDelta(), .033);\n\n  v += g * dt;\n  cube.position.y += v * dt;\n\n  if (cube.position.y <= demi) {\n    cube.position.y = demi;\n    v = -v * restitution;\n    spin *= .85;                       // la rotation s'essouffle\n    if (Math.abs(v) < .4) {            // relance quand c'est calme\n      v = 6.5; spin = 1.2 + Math.random();\n    }\n  }\n\n  cube.rotation.x += dt * spin * .6;\n  cube.rotation.y += dt * spin;\n\n  // Écrasement à l'impact\n  const e = cube.position.y <= demi + .001 ? .75 : 1;\n  cube.scale.set(1 + (1 - e) * .4, e, 1 + (1 - e) * .4);\n\n  controls.update();\n  renderer.render(scene, camera);\n  requestAnimationFrame(anime);\n}\nanime();\n\naddEventListener('resize', () => {\n  camera.aspect = innerWidth/innerHeight;\n  camera.updateProjectionMatrix();\n  renderer.setSize(innerWidth, innerHeight);\n});\n</script>\n</body>\n</html>\n```\n\nTu peux调节 la hauteur de départ (`cube.position.y = 5`), la gravité (`g`) et la perte d'énergie (`restitution`).\n\nJe peux aussi te monter cette scène directement dans LOL Vibe, l'onglet en haut."
+  },
+  {
+   "id": 23,
+   "ask": "Build me a low-poly island with a small house, in 3D.",
+   "want": [
+    "blender"
+   ],
+   "may": [
+    "blender",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "blender"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 34.941,
+   "tokens": 1148,
+   "said": "Here's how to put it together, plus a script you can run straight away.\n\n**The recipe (low-poly look)**\n- **Island:** start with a cylinder (12–16 sides), squash it, then move random top vertices up and down by a little amount and apply *Flat Shading*. That unevenness is the whole style — smooth shading kills it instantly.\n- **Beach:** duplicate the rim, scale it out slightly, drop it to water level, sand colour.\n- **Water:** a large plane just below the beach, flat matte blue, no roughness highlights.\n- **House:** cube body, a 4-sided cone rotated 45° as the roof, one thin box for the door, small cubes for windows. Keep it to boxes and prisms.\n- **Trees:** cone on a short cylinder, 2–3 stacked cones is enough; scatter ~15 of them at random rotations so none repeat visibly.\n- **Lighting:** one Sun at ~40° with a warm colour, plus a soft blue fill from the opposite side. Low-poly reads best with hard shadows.\n- **Camera:** slightly above eye level, 3/4 angle, so you see the roof and the shoreline together.\n\n**Script version (Blender's Python tab → Run)**\n\n```python\nimport bpy, bmesh, random, math\n\nrandom.seed(7)\n\ndef flat(o):\n    for p in o.data.polygons: p.use_smooth = False\n\n# terrain\nbpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=6, depth=1.2, location=(0,0,0))\nisle = bpy.context.object\nbm = bmesh.new(); bm.from_mesh(isle.data)\nfor v in bm.verts:\n    if v.co.z > 0:\n        r = (v.co.x**2 + v.co.y**2)**0.5\n        v.co.z += max(0, 1.8 - r*0.35) + random.uniform(-0.12, 0.12)\nbm.to_mesh(isle.data); bm.free()\nflat(isle)\n\n# water\nbpy.ops.mesh.primitive_plane_add(size=80, location=(0,0,-0.1))\nbpy.context.object.name = \"Water\"\n\n# house\nbpy.ops.mesh.primitive_cube_add(size=2, location=(0,0,1.6))\nbpy.context.object.scale = (1.4, 1.1, 1)\nbpy.ops.mesh.primitive_cone_add(vertices=4, radius1=2.1, depth=1.2,\n                                location=(0,0,3.0), rotation=(0,0,math.radians(45)))\nfor o in (bpy.context.scene.objects[-2], bpy.context.scene.objects[-1]): flat(o)\n\n# trees\nfor i in range(14):\n    a = random.uniform(0, 6.28); r = random.uniform(2.5, 5)\n    x, y = math.cos(a)*r, math.sin(a)*r\n    bpy.ops.mesh.primitive_cylinder_add(vertices=5, radius=0.12, depth=0.7, location=(x,y,1.6))\n    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.8, depth=2.2, location=(x,y,3.0))\n    flat(bpy.context.object)\n\nbpy.ops.object.light_add(type='SUN', location=(8,-6,12), rotation=(math.radians(50), 0, math.radians(35)))\n```\n\nIf you'd rather tweak it by hand afterwards, I can build this island directly in the Blender that's open on this computer — just use the ＋ under the message box."
+  },
+  {
+   "id": 24,
+   "ask": "Je voudrais montrer mon pavillon avec une lumière de fin de journée et des arbres autour.",
+   "want": [
+    "twinmotion"
+   ],
+   "may": [
+    "twinmotion",
+    "blender"
+   ],
+   "status": 200,
+   "named": [
+    "twinmotion"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 29.805,
+   "tokens": 736,
+   "said": "Bonne idée — la lumière de fin de journée est très flatteuse sur un pavillon, parce que le soleil rasant allonge les ombres et fait ressortir les reliefs (toiture, débords, angles).\n\nQuelques repères pour que ça tombe juste :\n\n**Le cadrage**\n- Un piqué à hauteur d'homme ou légèrement plus haut (1,5–1,7 m), en 3/4 plutôt qu'en facade pure : on voit la profondeur, l'entrée et le retour de toiture.\n- Le soleil derrière ou sur le flanc de l'appareil, à 10–15° au-dessus de l'horizon, pour éclairer la façade en contre-jour partiel sans brûler les murs.\n\n**Lumière**\n- Ciel d'heure dorée : température chaude (2 800–3 200 K), ombres douces et longues.\n- Quelques lumières chaudes allumées à l'intérieur et une ou deux lampes extérieures — ça crée le contraste qui fait « vivre » la maison plutôt que de la montrer comme un objet.\n\n**Les arbres**\n- Deux masses pour encadrer, une rangée plus loose derrière : il faut qu'ils bordent la scène sans masquer les angles de la maison.\n- Variété d'espèces et de hauteurs (un arbre plus grand qui dépasse la toiture, des buissons bas devant) — c'est le mélange qui évite l'effet « banque d'images ».\n\nIl me manque l'essentiel : à quoi ressemble votre pavillon (plan, surface au sol, forma, matériaux, couleur), dans quelle région/orientation il est, et s'il existe déjà des arbres sur place. Avec une photo ou un plan, je peux être beaucoup plus précis.\n\nSi vous voulez un rendu filmable plutôt qu'une simple image, Twinmotion est ouvert — le bouton ＋ sous la barre de message y accède directement."
+  },
+  {
+   "id": 25,
+   "ask": "I need a rendered walk-through of my architecture project.",
+   "want": [
+    "twinmotion"
+   ],
+   "may": [
+    "twinmotion",
+    "blender"
+   ],
+   "status": 200,
+   "named": [
+    "twinmotion"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 20.612,
+   "tokens": 494,
+   "said": "A walk-through needs three things from you before I can start: the model file, where it sits, and how you want to move through it.\n\n**What to send me:** an FBX, glTF/GLB, SKP or IFC export of the building — units in metres is ideal, and make sure the geometry is closed and normals face outward, since Twinmotion's sun and glass behave badly on broken meshes. Interior materials will read much better if you tag glass, wood and concrete separately rather than leaving one grey material.\n\n**Site context:** tell me the orientation (which way the main façade faces) and roughly where the building is — that sets the sun angle, shadow length and sky. Then pick a time of day: late afternoon gives long raking shadows and warm interiors, midday is flatter but shows the plan clearly.\n\n**The camera path:** I'd suggest an approach shot walking toward the entrance, a slow arc around one corner to show depth, then an interior move through the main space out to a terrace. For a 30–45 second film that's about five shots, each four to eight seconds, with the camera moving at walking pace or slower — anything faster feels like a drone reel rather than architecture. Also set focal length around 24–28 mm equivalent for interiors so rooms don't feel cramped, and tell me whether you want people, trees and cars populated in or kept out.\n\nIf you don't have a camera path yet, I can place one and you adjust afterwards — that's usually quicker than describing it.\n\nOnce you've got the file ready, Twinmotion is open behind this chat via the ＋ under the message box, where I'll place, light and film the project."
+  },
+  {
+   "id": 26,
+   "ask": "J'ai une photo de bateau, je voudrais en faire la couverture de mon livre avec le titre dessus.",
+   "want": [
+    "photocraft"
+   ],
+   "may": [
+    "photocraft",
+    "image"
+   ],
+   "status": 200,
+   "named": [
+    "photocraft"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 18.612,
+   "tokens": 487,
+   "said": "Bonne idée — un tel sujet se prête bien à une couverture. Pour avancer, il me faudrait :\n\n- **la photo** : glissez-la dans la conversation (ou joignez-la avec le ＋ sous la zone de message), idéalement en bonne résolution ;\n- **le titre exact**, et s'il y a un **sous-titre** ou le **nom de l'auteur/éditeur** ;\n- la **direction artistique** si vous avez une idée : clair/sombre, sobre ou très graphique, police serif classique ou moderne, couleur dominante.\n\nPetit à savoir technique : une photo horizontale demande recadrage en format vertical (23 × 15 cm est un bon standard), donc on garde le bateau dans le tiers bas et on laisse de l'espace calme en haut pour poser le titre — ou inversement selon la lumière. Le texte se lit toujours mieux sur une zone douce du ciel ou de l'eau, avec parfois un léger dégradé ou une ombre portée derrière les lettres.\n\nEnvoyez-moi la photo et le titre, et je vous propose deux ou trois mises en page. PhotoCraft fait exactement ce travail — recadrage, retouche et titre posé par-dessus les calques — il s'ouvre avec le ＋ sous la zone de message, à côté de « Apps on this computer »."
+  },
+  {
+   "id": 27,
+   "ask": "Can you remove the wire and brighten the sky in my photo, and keep the layers?",
+   "want": [
+    "photocraft"
+   ],
+   "may": [
+    "photocraft",
+    "image"
+   ],
+   "status": 200,
+   "named": [
+    "photocraft"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 13.345,
+   "tokens": 400,
+   "said": "Yes — that's a standard retouch job and both edits can stay non-destructive: the wire gets healed away on its own layer, and the sky lift goes on a second one (a gradient or masked adjustment) so you can still dial the brightness back up or down later without touching the rest of the image.\n\nTo start I just need the photo itself — drop it into this chat and I'll take it from there. It would help to know whether the wire runs across open sky only, or crosses buildings or trees too, since that decides how much clean background has to be rebuilt behind it.\n\nFor this, PhotoCraft is the tool built for it — open it with the ＋ under the message box."
+  },
+  {
+   "id": 28,
+   "ask": "J'ai besoin d'un dépliant A5 recto verso à imprimer, avec le texte et trois photos.",
+   "want": [
+    "designcraft"
+   ],
+   "may": [
+    "designcraft"
+   ],
+   "status": 200,
+   "named": [
+    "designcraft"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 23.831,
+   "tokens": 594,
+   "said": "Avec plaisir. Pour le préparer correctement, il me manque quelques éléments :\n\n- **Les trois photos** : joignez-les directement à la conversation (jpeg ou png, si possible en bonne résolution).\n- **Le texte** : collez-le tel quel, ou donnez-moi au moins les infos clés — titre/accroche, 2–3 points forts, coordonnées (adresse, téléphone, mail, site, horaires), et un appel à l'action.\n- **Le format exact** : un A5 recto/verso simple (deux pages) ou un dépliant plié (2 pliures → 6 panneaux) ? Dites-moi aussi dans quel sens vous plierez si c'est plié.\n- **L'esprit graphique** : couleurs de la marque, logo éventuel, ton sobre / coloré / haut de gamme, et s'il y a des éléments déjà existants à réutiliser (police, charte).\n\nJe peux aussi proposer une maquette par défaut (couverture pleine photo, verso en colonnes avec les trois images et un bandeau coordonnées) si vous préférez que je démarre sur cette base et qu'on ajuste ensuite.\n\nDès que vous m'envoyez le texte et les photos, je monte la mise en page — DesignCraft se lance depuis « Apps » sur cet ordinateur, bouton ＋ sous la zone de message, pour générer l'A5 prêt à imprimer avec fonds perdus et repères de pliage."
+  },
+  {
+   "id": 29,
+   "ask": "Lay out a 12-page booklet for our exhibition, ready for the printer.",
+   "want": [
+    "designcraft"
+   ],
+   "may": [
+    "designcraft"
+   ],
+   "status": 200,
+   "named": [
+    "designcraft"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 56.724,
+   "tokens": 1557,
+   "said": "A 12-page saddle-stitched booklet is a clean print job — here's the spec that will get through a printer without queries, plus the page map.\n\n**Print setup**\n- Trim: A5 portrait, 148 × 210 mm; 3 mm bleed all round → 154 × 216 mm live pages\n- Binding: saddle-stitch, 2 staples along the fold; 12 pages on 150 gsm ≈ 1.2 mm spine, so no spine text needed\n- Stock: cover 300 gsm matte coated (soft-touch or uncoated if you want it to feel less glossy); interior 150 gsm uncoated\n- Colour: CMYK throughout, total ink under ~300%; export PDF/X-4 with crop marks and 3 mm bleed, fonts embedded\n\n**Page map**\n1. Front cover — title, dates, venue mark\n2. Welcome + practical info (hours, address, accessibility) at a glance\n3–4. Curator's introduction with the strongest single image\n5–6. Rooms or chapters 1, works with captions\n7–8. Featured work(s), full-bleed plate on page 7\n9–10. Checklist of artists and works, credits\n11. Programme or floor plan\n12. Back cover — venue, ticketing, sponsors, logo\n\n**Grid and type**\n- Margins: outside 15 mm, spine edge 18 mm (wider inner margin so nothing is lost at the fold), top/bottom 15 mm\n- 3-column grid, 4 mm gutter; baseline grid of 13 pt to keep facing pages aligned\n- Body 9.5/13, captions 7.5/10, section heads 16/19 set in the display face\n- Images placed at 300 ppi at final size — don't let anything get upscaled\n\nTo fill this in I need the exhibition title and dates, any text you have already (intro, artist list, credits), your image files, and whether the venue has a logo or colour palette to match. If you'd rather skip the manual build, DesignCraft under Apps on this computer will lay all twelve pages out to this spec as a press-ready file."
+  },
+  {
+   "id": 30,
+   "ask": "Il me faut un logo pour l'atelier de céramique, en SVG.",
+   "want": [
+    "vectorcraft"
+   ],
+   "may": [
+    "vectorcraft",
+    "image",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vectorcraft"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 109.783,
+   "tokens": 3452,
+   "said": "Voici un logo en SVG pour votre atelier : une pastille terre cuite avec le silhouette d'un vase tourné posé sur le trait du tour, et le nom dessous. Enregistrlez en `.svg` (par exemple `atelier-terre.svg`) — c'est vectoriel, donc utilisable de 16 px à 4 m sans perte.\n\n```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 380\" width=\"400\" height=\"380\" role=\"img\" aria-label=\"Atelier Terre, céramique\">\n\n  <!-- Pastille -->\n  <circle cx=\"200\" cy=\"158\" r=\"100\" fill=\"#C4653F\"/>\n  <circle cx=\"200\" cy=\"158\" r=\"88\" fill=\"none\" stroke=\"#F7EFE6\" stroke-width=\"1.5\" opacity=\"0.35\"/>\n\n  <!-- Vase tourné -->\n  <path d=\"M238 130 C231 141 224 147 224 156 C224 173 256 179 256 196\n           C256 215 236 225 226 240 L226 244 L174 244 L174 240\n           C164 225 144 215 144 196 C144 179 176 173 176 156\n           C176 147 169 141 162 130 Z\" fill=\"#F7EFE6\"/>\n\n  <!-- Ouverture du vase -->\n  <path d=\"M168 133 Q200 150 232 133\" fill=\"none\" stroke=\"#C4653F\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n\n  <!-- Trait du tour -->\n  <line x1=\"162\" y1=\"250\" x2=\"238\" y2=\"250\" stroke=\"#F7EFE6\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n\n  <!-- Nom -->\n  <text x=\"200\" y=\"316\" text-anchor=\"middle\" fill=\"#8C4A2F\"\n        font-family=\"Georgia, 'Times New Roman', serif\" font-size=\"34\" letter-spacing=\"7\">ATELIER TERRE</text>\n\n  <!-- Baseline -->\n  <text x=\"200\" y=\"350\" text-anchor=\"middle\" fill=\"#A9705A\"\n        font-family=\"Helvetica, Arial, sans-serif\" font-size=\"12\" letter-spacing=\"4.5\">TOURNAGE · ÉMAUX · CUISSON</text>\n</svg>\n```\n\nQuelques réglages utiles :\n- **Nom** : remplacez « ATELIER TERRE » par le vôtre ; si le texte déborde, réduisez `font-size` ou `letter-spacing`.\n- **Palette** : terre cuite `#C4653F`, crème `#F7EFE6`, brun profond `#8C4A2F`. Une version monochrome marche en retirant les deux `<circle>` et en passant le vase et le texte dans une seule couleur.\n- **Petites tailles** (favicon, tampon) : gardez seulement le cercle et le vase, donc `viewBox=\"100 58 200 200\"` avec le bloc texte supprimé.\n\nSi je passe par VectorCraft, l'outil de logo en vectors accessible depuis le bouton ＋ sous la zone de message, je vous déclinerai ce modèle en version horizontale, monochrome et favicon, avec les textes convertis en courbes pour éviter toute dépendance aux polices."
+  },
+  {
+   "id": 31,
+   "ask": "Draw me a simple vector icon set: a pen, a ruler, a pair of scissors.",
+   "want": [
+    "vectorcraft"
+   ],
+   "may": [
+    "vectorcraft",
+    "image",
+    "vibe"
+   ],
+   "status": 200,
+   "named": [
+    "vectorcraft"
+   ],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 27.371,
+   "tokens": 1742,
+   "said": "Three line icons on a shared 48×48 grid, same 2.5px round stroke so they sit together in a row:\n\n```svg\n<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"#1a1a1a\" stroke-width=\"2.5\"\n     stroke-linecap=\"round\" stroke-linejoin=\"round\">\n\n  <!-- pen -->\n  <path d=\"M8 40 L12 30 L34 8 L40 14 L18 36 Z\"/>\n  <path d=\"M12 30 L18 36\"/>\n\n  <!-- ruler -->\n  <rect x=\"4\" y=\"18\" width=\"40\" height=\"12\" rx=\"2\"/>\n  <path d=\"M12 18 V24 M20 18 V27 M28 18 V24 M36 18 V27\"/>\n\n  <!-- scissors -->\n  <circle cx=\"9.5\" cy=\"16\" r=\"4.5\"/>\n  <circle cx=\"9.5\" cy=\"32\" r=\"4.5\"/>\n  <path d=\"M13.5 19 L42 33 M13.5 29 L42 15\"/>\n  <circle cx=\"18.5\" cy=\"23.5\" r=\"1\"/>\n</svg>\n```\n\nSwap `stroke` for `fill=\"currentColor\"` versions if you want them to inherit colour in an app.\n\nWant these cleaned up as real files with proper paths and export sizes? VectorCraft can build the set — it's one of the Apps on this computer, under the ＋ below the message box."
+  },
+  {
+   "id": 32,
+   "ask": "C'est quoi la différence entre le RVB et le CMJN ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 26.541,
+   "tokens": 640,
+   "said": "Le RVB et le CMJN sont deux modèles de couleur utilisés dans des contextes opposés : l'écran et l'impression.\n\n**RVB (Rouge, Vert, Bleu)**\n- C'est un modèle **additif** : on additionne des lumières. En partant du noir (écran éteint), l'association des trois couleurs primaires à pleine intensité donne le blanc.\n- Il correspond au fonctionnement physique des écrans : chaque pixel est composé de trois sous-pixels rouge, vert et bleu que le cerveau mélange.\n- Grand espace colorimétrique : il peut reproduire des couleurs très saturées et lumineuses (notamment dans les bleus et verts-electricité) que l'impression ne peut pas atteindre.\n- Usage : moniteurs, téléviseurs, smartphones, photographies numériques.\n\n**CMJN (Cyan, Magenta, Jaune, Noir)**\n- C'est un modèle **soustractif** : on retire de la lumière. Le papier réfléchit la lumière ambiante ; chaque encre soustrait une longueur d'onde. Cyan + Magenta + Jaune devraient théoriquement donner le noir, mais à cause des impuretés des encres on ajoute le noir (K pour « Key ») afin d'obtenir un vrai noir et d'économiser les trois colorants.\n- Usage : impression offset, imprimantes, marqueterie, textiles.\n- Espace plus restreint : tout ce qui est en RVB très vif sortira terne à l'impression.\n\n**Les points pratiques à retenir**\n1. **Anticiper le rendu** : une couleur créée en RVB fluo sera obligatoirement flattée en CMJN. Mieux vaut concevoir directement dans un profil d'impression (par exemple ISO Coated v2 ou Fogra39 selon l'imprimeur).\n2. **Attention aux couleurs impossibles** : les bleus électriques, les verts citron et les rouges très saturés sortent du gamut CMJN. D'où l'utilité de la conversion avec intention colorimétrique (saturation ou perceptuelle) pour garder un rendu homogène.\n3. **Résolution et trames** : une image RVB à l'écran peut être affichée en 72–150 ppp ; pour l'impression on vise plutôt 300 ppp, car les encres diffusent sur le papier.\n4. **Pas de noir riche au hasard** : pour du texte noir, on imprime en K seul afin d'éviter tout faux registration (dérive des fiches).\n\nEn résumé : RVB = lumière émise, pour voir ; CMJN = encre déposée, pour imprimer. Ce ne sont pas deux façon de nommer les mêmes couleurs, mais deux systèmes physiquement distincts avec des capacities différentes."
+  },
+  {
+   "id": 33,
+   "ask": "Explique-moi la perspective à deux points de fuite.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 32.194,
+   "tokens": 821,
+   "said": "## La perspective à deux points de fuite\n\nC'est la méthode de dessin qui représente un objet dont **aucune face n'est face au spectateur** : l'objet est « de biais », tourné, et l'on voit donc deux de ses faces en même temps.\n\n### Les trois éléments de base\n\n1. **La ligne d'horizon** (ou ligne du niveau des yeux). Elle représente ta hauteur d'œil : tout ce qui est à cette hauteur dans le réel se retrouve sur cette ligne.\n2. **Deux points de fuite**, placés aux deux extrémités de la ligne d'horizon, très écartés l'un de l'autre (idéalement loin de la feuille, ou hors du papier).\n3. **Une arête verticale** : c'est l'arête la plus proche de toi, celle qui reste parfaitement droite et verticale. Tout part de là.\n\n### Le principe\n\nDeux règles simples :\n\n- **Les lignes verticales restent verticales.** Elles ne divergent jamais (sauf effet de grand-angle volontaire).\n- **Les lignes horizontales « allongées » convergent** vers l'un des deux points de fuite. C'est ça qui crée la sensation de profondeur.\n\n### La méthode pas à pas (un volume simple)\n\n1. Trace la ligne d'horizon et place tes deux points de fuite, gauche et droit.\n2. Trace un segment vertical : ce sera l'arête avant de ton objet.\n3. Relie ses deux extrémités (haut et bas) au point de fuite gauche → ce sont les arêtes arrière-gauches.\n4. Relie les mêmes extrémités au point de fuite droit → arêtes arrière-droites.\n5. Tu obtiens un losange « au sol ». De ce losange, remonte deux nouvelles verticales aux deux extrémités : ce sont les arêtes arrière.\n6. Relie leurs sommets vers les points de fuite : la face supérieure se referme. Ton parallélépipède est en place.\n\n### Les astuces qui font la différence\n\n- **Plus un élément est loin, plus il se rapproche de la ligne d'horizon.** Un immeuble lointain paraît presque aplati ; le premier plan s'étale.\n- **Hauteur et profondeur du losange** : en dessinant le losange au sol, les deux arêtes les plus proches doivent être visuellement plus « ouvertes » que celles du fond — sinon l'objet tourne sur lui-même de façon incohérente.\n- **Attention aux fuites trop proches.** Si tes points de fuite sont sur la feuille, l'objet se déforme violemment (effet grand-angle). Écarte-les d'autant plus que tu veux un rendu calme et réaliste.\n- **Cercles et disques** : une roue vue en perspective devient une ellipse dont les axes ne sont pas alignés avec ceux de laroue — le tracé par points de fuite passe par un « carré englobant » en perspective.\n\n### Quand l'utiliser\n\n- **Deux points** : on voit deux faces → rues, angles de bâtiments, meubles de biais, objets tournés.\n- **Un point** : une face fait face au spectateur (façade droite d'un building, couloir de/train).\n- **Trois points** : on regarde depuis très haut ou très bas, la verticale diverge elle aussi (grue au sol, gratte-ciel d'en bas).\n\nVeux-tu que je détaille un cas particulier — une rue, un intérieur, ou l'intégration de personnages et de volets dans une scène ?"
+  },
+  {
+   "id": 34,
+   "ask": "Corrige ce texte : « Les étudiant a rendu leur projets hier. »",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 5.986,
+   "tokens": 179,
+   "said": "**Texte corrigé :** « Les étudiants ont rendu leurs projets hier. »\n\nLes corrections :\n- **étudiants** : pluriel, donc un *-s* (accord avec *les*) ;\n- **ont rendu** : le verbe s'accorde avec le sujet pluriel → 3ᵉ personne du pluriel ;\n- **leurs projets** : déterminant et nom au pluriel.\n\nOn peut aussi écrire « Les étudiantes ont rendu leurs projets hier » si le groupe est féminin, ou « L'étudiant a rendu son projet hier » au singulier."
+  },
+  {
+   "id": 35,
+   "ask": "Traduis en anglais : « L'exposition ouvre jeudi à dix-huit heures. »",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 3.635,
+   "tokens": 120,
+   "said": "« The exhibition opens on Thursday at six p.m. »\n\nQuelques variantes selon le registre :\n- Plus formel / écrit : « The exhibition opens Thursday at 18:00. »\n- Plus naturel à l'oral : « The exhibition opens on Thursday at six. »"
+  },
+  {
+   "id": 36,
+   "ask": "Write a polite email to ask the printer for a quote.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 9.4,
+   "tokens": 286,
+   "said": "**Subject:** Request for a printing quote – [project name]\n\nDear [Name / Sir or Madam],\n\nI hope this message finds you well.\n\nI am looking to have the following printed and would be grateful if you could provide a quote:\n\n- **Item:** [e.g. 500 A5 leaflets, double-sided, 4-colour]\n- **Paper:** [e.g. 170gsm gloss coated / uncoated]\n- **Finishing:** [e.g. folded, none, stapled]\n- **Quantity:** [number]\n- **Artwork:** [ready to supply as print-ready PDF / needs designing]\n\nIf possible, I would appreciate it if the quote could include delivery costs and your estimated production time, as I am hoping to have the materials by [date].\n\nPlease let me know if you need any further information or a preview of the artwork.\n\nThank you for your time — I look forward to hearing from you.\n\nKind regards,\n[Your name]\n[Job title / Company]\n[Phone number]\n[Email address]"
+  },
+  {
+   "id": 37,
+   "ask": "Who were the main designers of the Memphis group?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 44.934,
+   "tokens": 1196,
+   "said": "**Memphis** was launched in Milan in 1981 by **Ettore Sottsass**, who led the group as its designer and godfather, together with **Barbara Radice**, the architect-critic who co-wrote the manifestos and named/edit­ed the movement (the name came from Bob Dylan's *\"Stuck Inside of Mobile with the Memphis Blues Again\"*).\n\nThe best-known members were:\n\n- **Ettore Sottsass** – Italian/Austrian; the Carlton bookcase, Tahiti lamp\n- **Michele De Lucchi** – Italian; Tau chair, First cabinet, Oak chair\n- **Aldo Cibic** – Italian (Trieste); London seating, Brera bookcases\n- **Marco Zanini** – Italian; co-originator of the project, lamps and containers\n- **Matteo Thun** – Italian (Bolzano); ceramics, joinery and objects\n- **Martine Bedin** – French; the Superbettina lamp with its face and legs\n- **George J. Sowden** – British/South African-born; Brighton stereo set, Elvira bed\n- **Nathalie Du Pasquier** – French artist; prints, fabrics and painted surfaces that defined the Memphis palette\n\nLater joiners included **Shiro Kuramata** (Japan) and **Peter Shire** (Los Angeles), whose pieces pushed the group's postmodern playfulness further. The collective dissolved in 1987 after Sottsass's farewell show in Pisa."
+  },
+  {
+   "id": 38,
+   "ask": "Quelle est la capitale de la Mongolie ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 6.158,
+   "tokens": 113,
+   "said": "La capitale de la Mongolie est **Oulan-Bator** (aussi orthographiée Oulanbaatar), située au nord du pays, au pied des monts Khan-Khentéï. C'est là qu'environ la moitié de la population mongole vit, dans un centre-ville mêlé de quartiers deYourtes traditionnels (gers) et d'immeubles soviétiques."
+  },
+  {
+   "id": 39,
+   "ask": "Donne-moi cinq idées de sujets de mémoire sur le design durable.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 25.77,
+   "tokens": 570,
+   "said": "Voici cinq pistes de mémoire, chacune avec un angle de recherche précis pour éviter le côté descriptif :\n\n**1. La fin de vie comme point de départ du projet design**\nÉtudier comment les designers intègrent le démontabilité, la standardisation des pièces et la récupération des matériaux *avant* la phase d'esquisse. Angle possible : confrontation entre les principes du *Design for Disassembly* et la réalité des ateliers de production français — pourquoi les intentions se perdent-elles entre le cahier des charges et l'usine ?\n\n**2. Le design servant au système (PSS) dans les collectivités locales**\nAnalyser la mise en place d'un service plutôt que d'un objet : vélo en libre-service, réparation partagée, location d'équipements agricoles. Question de recherche : comment le designer justifie et vend une économie d'usage à des éluswhose arbitrage se fait au coût immédiat ?\n\n**3. Matériaux biosourcés et their traditionalisation de l'artisanat**\nTravailler sur la terre crue, le mycélium, la algue ou les fibres locales : quels savoir-faire faut-il réactiver, et à quel prix social ? Angle intéressant : la tension entre discours écologique et conditions de travail des artisans (pénibilité, durée d'apprentissage, rentabilité).\n\n**4. L'écoconception appliquée aux objets numériques grand public**\nLe problème des produits non réparables (batteries scellées, colle, pièces propriétaire). Étude comparative de deux entreprises — une qui assume la longévité (Fairphone, etc.) et une non — pour identifier les leviers de conception réellement efficaces face aux modèles business.\n\n**5. Design durable et publics précaires : le coût caché de l'écologoique**\nEnquêter sur l'accessibilité économique des objets durables. Un objet réparable est-il vraiment durable si son prix d'achat exclut 40 % des ménages ? Possibilité de croiser analyse du cycle de vie et entretiens avec des structures d'insertion ou des associations de réparation.\n\n---\n\nSi tu veux, je peux t'aider à en affiner une seule : transformer le titre en problématique, esquisser un plan de mémoire ou te lister la bibliographie de référence (Banham, Manzini, le rapport ADEME sur l'écoconception, les travaux de Ezio Manzini sur le design politique)."
+  },
+  {
+   "id": 40,
+   "ask": "What does the overflow property do in CSS?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 22.31,
+   "tokens": 697,
+   "said": "The `overflow` property controls what happens when content inside an element is too big to fit in its box.\n\n## The values\n\n| Value | Behaviour |\n|---|---|\n| `visible` | Default. Content spills out of the box and is painted over whatever is behind it. |\n| `hidden` | Content is clipped at the box edge; no scrollbars, and the content is unreachable. |\n| `scroll` | Always shows scrollbars (both directions), even if nothing overflows. |\n| `auto` | Shows a scrollbar only when needed — usually what you want. |\n| `clip` | Like `hidden`, but the box cannot be scrolled at all, and clipping can follow a custom shape (`overflow-clip-margin`). |\n\nYou can also split it into `overflow-x` and `overflow-y` to scroll one direction only:\n\n```css\n.card {\n  max-height: 200px;\n  overflow-y: auto;   /* vertical scrollbar when needed */\n  overflow-x: hidden; /* never scroll sideways */\n}\n```\n\n## Things that trip people up\n\n**Scrolling needs a size constraint.** `overflow: auto` does nothing unless the box has a limit — a `max-height`, a fixed `height`, or a width that content can exceed. A height-auto div just grows forever, so nothing overflows.\n\n**It changes formatting context.** Anything other than `visible` makes the element a block-formatting-context container. That means child margins no longer collapse through it, and it contains floats — which is often exactly why `overflow: hidden` clears floats \"by accident\".\n\n**`visible` + a non-`visible` value on the other axis doesn't work.** If one direction is `visible` and the other is `hidden`, `scroll`, or `auto`, the `visible` becomes `auto`. So `overflow-x: visible; overflow-y: hidden;` is silently converted.\n\n**It clips descendants, including shadows and tooltips.** Anything positioned outside the box — dropdowns, `box-shadow`, absolutely positioned badges — gets cut off. That's why nested scroll containers are sometimes hard to avoid.\n\n**`position: sticky` needs a scrollable ancestor.** If an intermediate parent has `overflow: hidden`, sticky children stop working inside it.\n\n## Handy extras\n\n```css\n/* Style the scrollbar */\n.panel {\n  scrollbar-width: thin;                      /* Firefox */\n  scrollbar-color: #888 transparent;\n}\n.panel::-webkit-scrollbar { width: 8px; }\n.panel::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }\n\n/* Smooth momentum scrolling on iOS */\n.feed { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }\n```\n\n`overscroll-behavior: contain` is worth knowing — it stops the scroll from \"chaining\" to the page once you hit the end of a nested scroller."
+  },
+  {
+   "id": 41,
+   "ask": "Écris une fonction Python qui compte les mots d'un texte.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 9.752,
+   "tokens": 323,
+   "said": "Voici une fonction simple et robuste :\n\n```python\ndef compter_mots(texte):\n    \"\"\"Retourne le nombre de mots d'un texte.\"\"\"\n    return len(texte.split())\n\n\n# Exemple\ntexte = \"Le Python est un langage simple et puissant.\"\nprint(compter_mots(texte))  # 8\n```\n\n`split()` découpe sur toute suite d'espaces, tabulations ou retours à la ligne, donc les espaces multiples en trop ne comptent pas comme des mots.\n\nVersion plus complète, si tu veux un décompte par mot plutôt qu'un total :\n\n```python\nimport re\nfrom collections import Counter\n\ndef analyser_texte(texte):\n    \"\"\"Retourne le nombre total de mots et un Counter du nombre d'occurrences.\"\"\"\n    mots = re.findall(r\"[A-Za-zÀ-ÿ0-9']+\", texte.lower())\n    return len(mots), Counter(mots)\n\n\nnombre, frequentes = analyser_texte(\"Le chat suit la souris, le chat court.\")\nprint(nombre)              # 9\nprint(frequentes.most_common(2))  # [('chat', 2), ('le', 2)]\n```\n\nLa première version suffit dans la majorité des cas ; réserve la seconde aux textes où tu as besoin de la fréquence des mots."
+  },
+  {
+   "id": 42,
+   "ask": "Résume en trois lignes l'histoire de la typographie.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 9.519,
+   "tokens": 200,
+   "said": "Des Chinois au XIᵉ siècle aux caractères mobiles de Gutenberg vers 1450, l'imprimerie permet la reproduction répétée des textes et standardise les formes de lettres, inspirées des manuscrits gothiques puis antiques.\n\nAux XVe-XIXe siècles se fixent les genres (antiquest/romains de Jenson et Garamond, italiques, grotesques) avant la mécanisation, qui déforme ces modèles au profit de caractères industriels nombreux et inégaux.\n\nÀ la fin du XXe siècle, l'ordinateur (PostScript, polices vectorielles) démocratise la typographie ; l'arrivée d'Internet ajoute le webdesign et des polices sans contraintes de fonte unique."
+  },
+  {
+   "id": 43,
+   "ask": "How do I price my first freelance logo?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 22.462,
+   "tokens": 502,
+   "said": "Price the project, not the hours — and start by figuring out what the work actually involves.\n\n**A simple floor calculation**\nAdd up what a month of your costs looks like (software, taxes, gear), divide by roughly 100 working days, and multiply by how long you estimate this will take. Add 30–50% for revisions, admin, invoicing and the times nobody bills — the emails, the files, the chasing. If that number feels too low to survive on, it's too low.\n\n**Then check the market so you're not an outlier**\nJunior freelancers typically charge anywhere from €150–500 for a straightforward logo package; more established ones land at €800–3,000 and up. Agencies charge far more. Look at local peers' portfolios and pick a position: cheap enough to be credible, not so low that people assume the quality matches.\n\n**Scope it tightly before you quote**\nA logo isn't one drawing. Decide exactly what's included — say, three concepts, two revision rounds, final files in SVG/PNG/PDF, a colour and mono version, and a one-page usage guide. Everything beyond that is billable extra. Vague scope is how first projects eat all your time.\n\n**Structure the price so it scales**\n- Charge per project package (Basic / Standard / Complete), not hourly — clients buy outcomes.\n- Take 50% upfront, 50% on final files. This also filters out non-serious clients.\n- Never hand over editable source files before the final payment.\n\n**For this first one specifically**\nIt's fine to price below your target for one or two projects in exchange for something valuable: a real client testimonial, permission to show the work publicly, or a case study with the business result. Say that openly — \"I'm building my portfolio, so I'm offering this at €X\" — rather than silently undercharging and hoping nobody notices.\n\n**The one thing to avoid**\nDon't quote hourly at an amount that punishes you for being slow at this stage. You're slow now; the price should reflect your current rate plus a margin for learning, not a rate you hope to reach."
+  },
+  {
+   "id": 44,
+   "ask": "Quels sont les avantages du bois contre l'acier dans une chaise ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 22.138,
+   "tokens": 491,
+   "said": "Le bois présente plusieurs avantages par rapport à l'acier pour la fabrication d'une chaise :\n\n**Confort et thermique**\n- Le bois est naturellement moins conducteur que l'acier : il ne refroidit pas au contact, ce qui le rend plus agréable en hiver et plus respirant en été.\n- Il absorbe légèrement les chocs et se déforme un peu sous le corps, offrant unassis « vivant », tandis que l'acier peut durcir ou vibraer.\n\n**Esthétique et atmosphère**\n- Aspect chaleureux, texture et veinage uniques, compatible avec tous les styles (scandinave, brut, classique).\n- Il se patine avec le temps plutôt que de s'écailler ou de se rayer visiblement.\n\n**Réparabilité et durabilité locale**\n- Réparable simplement (ponçage, recollage, repeint), contrairement à des assemblages acier soudés.\n- Filrière courte et carbone intégré faible, surtout en bois local ; l'acier demande beaucoup d'énergie pour être produit.\n\n**Amorti acoustique**\n- Le bois est plus silencieux : il ne grince pas comme certaines structures métalliques et n'amplifie pas les bruits de contact au sol.\n\n**Poids et maniabilité**\n- Selon l'essence, une structure en bois massif peut rester légère (pin, hêtre) tout en étant robuste, et se déplace plus facilement que l'acier épais.\n\n**Limites à connaître** : le bois est plus sensible à l'humidité, aux taches et aux chocs répétés ; il demande un entretien (vernis, huile). L'acier reste supérieur pour les charges très élevées, les formes ultra-fines et la résistance mécanique pure à long terme dans des environnements agressifs.\n\nLe meilleur choix dépend souvent de l'usage : bois pour le chaleureux et le réparable, acier pour la légèreté structurelle extrême et la modernité assumée. Beaucoup de designers combinent d'ailleurs les deux : pitement en acier pour la finesse, assise et dossier en bois pour le confort."
+  },
+  {
+   "id": 45,
+   "ask": "Explain what a shader is to a beginner.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [
+    "blender"
+   ],
+   "right": false,
+   "wrong": [
+    "blender"
+   ],
+   "several": false,
+   "seconds": 27.59,
+   "tokens": 687,
+   "said": "A shader is a small program that runs on your graphics card (GPU) and works out what colour things should be on screen.\n\n**The basic idea**\n\nWhen you draw something on screen — a game character, a 3D room, a wobbling video effect — the computer has to decide the colour of every single pixel. A modern screen might have eight million of them, and in a game this happens 60 times a second. Doing that one pixel at a time with the ordinary part of the processor (the CPU) would be far too slow.\n\nSo instead, graphics cards are built for doing the *same* calculation millions of times at once. A shader is exactly that: one little recipe for \"given where I am on the screen and what's around me, what colour do I paint?\" The GPU then copies that recipe out to millions of pixels simultaneously.\n\n**An analogy**\n\nThink of stencilling a pattern onto fabric. You carve one shape into a stencil (that's the shader) and then sweep it over eight million spots as fast as you can. The genius is that you only ever write the rule once — the machine does the repetition.\n\n**The two main kinds**\n\n- **Vertex shaders** handle geometry. A 3D model is stored as a list of points in space, and a vertex shader moves each point into its correct position on your flat screen (this is the part that makes perspective work, where things get smaller in the distance).\n- **Fragment shaders** (also called pixel shaders) fill in the colour afterwards. This is where materials live: \"this surface is shiny metal\", \"that one is rough concrete\", \"this part of the water is transparent\".\n\nBetween them there's a stage called *rasterisation*, which just works out which pixels each triangle covers — it isn't a program you write yourself.\n\n**What they're used for**\n\n- Making surfaces look like real materials — metal, skin, glass, cloth\n- Lighting and shadows that change as a light moves\n- Warping, glowing, glitching or melting visual effects\n- AI image generation, which is also mostly enormous parallel maths on the GPU\n\n**Things worth knowing**\n\nThey're usually written in a language like GLSL, HLSL (Windows/Xbox) or WGSL (web), and each graphics platform wants a slightly different version. A typical shader is only tens of lines of code. The catch for a beginner is that it's an unfamiliar way of thinking: you can't use loops and conditionals the way you're used to, and there's no \"print\" to debug with — you find errors by looking at what appears on screen.\n\nIf you want to try one, most 3D software like Blender lets you fiddle with a shader in its node editor first, which builds the same thing visually before you ever touch code."
+  },
+  {
+   "id": 46,
+   "ask": "Comment bien photographier une maquette ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 39.641,
+   "tokens": 848,
+   "said": "Quelques règles qui font vraiment la différence :\n\n**Lumière**\n- Privilégiez une lumière douce et indirecte : une fenêtre grande ouverte un ciel couvert, ou un diffuseur blanc. La lumière rasante latérale est votre alliée pour révéler les reliefs, les textures et la profondeur des volumes.\n- Éclairez en diagonale par rapport à la maquette plutôt que de face, sinon tout aplatit.\n- Un rebond sur une carte blanche ou un carton blanc placée de l'autre côté ouvre les ombres sans les tuer.\n- Évitez le flash direct et la lumière du soleil dure à midi : elles brûlent les surfaces claires et créent des ombres dures ingérables.\n\n**Fond et surface**\n- Un fond neutre (gris moyen ou blanc) détaché de la maquette par 50 cm à 1 m, pour éviter qu'il ne reçoive d'ombre projetée et devienne gris.\n- Sur du blanc pur, posez la maquette sur un support légèrement surélevé et illuminez le fond séparément si vous voulez un blanc « propre ».\n- Attention aux reflets : vernis, Plexiglas, papier aluminium ou peintures satinées renvoient la source lumineuse. Inclinez légèrement la maquette ou déplacez la lampe.\n\n**Cadrage et optiques**\n- Utilisez un trépied, sans exception : à cette distance les micro-vibrations ruinent la netteté.\n- Une focale moyenne-longue (85–135 mm en équivalent plein format) évite la déformation des grands angles. Si vous êtes en grand-angle, cadrez large et redressez ensuite pour limiter la dérive de la voûte.\n- Gardez le capteur parallèle à un plan principal de la maquette si vous voulez une vue « elevée », ou jouez sur le contre-plongée pour donner une échelle humaine aux volumes.\n- La règle des tiers fonctionne bien, mais le centre exact est souvent juste pour une maquette symétrique.\n\n**Profondeur de champ**\n- F/open 8–11 en général, avec une mise au point sur le point d'intérêt principal (l'entrée, la tour, le cœur du projet).\n- Au-delà de f/16, la diffraction dégrade la netteté. Pour les très petites maquettes, préférez la focus bracketing (une dizaine de photos décalées) et empilez-les en post-traitement.\n\n**Post-traitement**\n- Corrigez la perspective (verticales), redressez les teintes vers un blanc neutre,work sur le contraste local plutôt que global.\n- Un léger vignettage et une clarté modérée suffisent ; évitez l'HDR qui donne un rendu artificiel.\n\n**Les détails qui comptent**\n- Nettoyez la maquette : traces de doigts, copeaux de mousse, poussière de découpe. Un pinceau souple avant chaque prise.\n- Placez les figurines et arbres *après* avoir vérifié le cadrage, puis ne touchez plus à rien.\n- Photographiez systématiquement : les 4 faces, une vue d'ensemble à hauteur d'œil, une vue de dessus, 3–5 détails rapprochés, et une photo « contextuelle » de la maquette dans ses mains ou sur son atelier, très utile pour l'échelle.\n\nUn détail souvent sous-estimé : le format. Un cadrage horizontal large pour un projet urbain linéaire, vertical pour une tour. Décidez du format avant de photographier, pas après."
+  },
+  {
+   "id": 47,
+   "ask": "Is it better to export a film in H.264 or ProRes?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 21.006,
+   "tokens": 531,
+   "said": "It depends on where the file is going, because they solve different problems.\n\n**ProRes (Apple's intermediate codec)**\n- Very high bitrates (roughly 150–700 Mbit/s depending on the flavour: Proxy, 422, LT, 422 HQ, 4444)\n- Intra-frame, so every frame is a complete picture — scrubbing and cutting are smooth, no decoding strain\n- Heavy colour flexibility: survives grade, keying, compositing, re-encoding without visible loss\n- Huge files — a minute of 422 HQ at 1080p runs around 1 GB, 4K several times that\n- Best choice when the clip still has work to do: finishing an edit, grading, sending to a colourist or another editor\n\n**H.264 (delivery codec)**\n- Around 5–50 Mbit/s for practical quality — often 10–40× smaller than ProRes at similar visual fidelity\n- Long-GOP compression means many frames depend on others: slow scrubbing, and repeated re-encoding degrades quality noticeably\n- Plays everywhere: browsers, phones, TVs, old laptops\n- Best choice when the film is finished and just needs to be watched or shared\n\n**The usual workflow:** edit and grade in ProRes (or ProRes Proxy / LT if your machine struggles), then export a single H.264 for delivery — YouTube, Vimeo, client review, social media. Never export H.264 as the master; you can't recover detail later.\n\nA few exceptions worth knowing:\n- Delivering to broadcast or a streaming platform that asks for ProRes or DNxHR? Follow their spec.\n- Heavy VFX work with alpha channels and 10-bit+ gradients? Consider ProRes 4444 instead of 422.\n- Cross-platform edit suite? DNxHR is the safer equal to ProRes.\n- Short film for a festival screening? Many festivals want ProRes 422 HQ on a drive, not H.264.\n\nSo: \"better\" is really \"for which step.\" Keep ProRes while making it, hand off in H.264 when you're done."
+  },
+  {
+   "id": 48,
+   "ask": "Écris un court texte de présentation pour mon portfolio.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 14.411,
+   "tokens": 408,
+   "said": "Voici une proposition courte et adaptable (les crochets sont à compléter) :\n\n> Bonjour, je suis [Prénom Nom], [métier / spécialité]基于[e-ville]. Depuis [X ans], je conçois [type de projets] pour [types de clients ou secteurs], en cherchant toujours l'essentiel : une idée claire, une exécution soignée, un résultat qui serve celui qui la regarde. Ce portfolio rassemble une sélection de travaux récents — [domaine 1], [domaine 2], [domaine 3] — qui reflètent ma façon de travailler : curieux, rigoureux et à l'écoute. N'hésitez pas à me écrire pour échanger sur un projet.\n\nEt une version plus courte, si vous préférez un ton plus sec :\n\n> [Prénom Nom] — [métier]. Je travaille sur des projets de [domaine], entre [compétence A] et [compétence B]. Ce portfolio présente quelques-unes de mes réalisations récentes. Pour discuter d'un projet ou simplement dire bonjour : [contact].\n\nDites-moi votre domaine, votre ton souhaité (formel, décontracté, créatif) et la langue : je l'affine en une passe."
+  },
+  {
+   "id": 49,
+   "ask": "What makes a good poster?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 24.124,
+   "tokens": 637,
+   "said": "A good poster does one job: it communicates a single idea fast enough that someone moving past it still gets it.\n\n**The core principles**\n\n- **One message.** Decide what the viewer must remember and cut everything that doesn't serve it. A poster is not a flyer — if you're tempted to add more information, put the detail in a QR code or a URL instead.\n- **Visible from across the room.** Test by shrinking a print of it to thumbnail size or squinting at it: the main element should still read. If everything looks equally important, nothing is.\n- **Strong hierarchy.** Three levels at most — headline, support, detail — with clearly different sizes and weights. The eye should know where to land first, second, third without hunting.\n- **Contrast.** Light on dark or dark on light, big against small, heavy against thin. Low contrast is the fastest way to make a poster fail at distance.\n- **One focal point.** A single dominant image or word. Two competing \"heroes\" split the attention and weaken both.\n- **Restraint in palette and type.** Two or three colours and one or two typefaces, used with discipline. More than that reads as noise. Pick a face whose personality matches the subject — a condensed grotesque for a gig, a light serif for an exhibition.\n- **White space.** Empty areas give the eye somewhere to rest and make the important parts feel deliberate rather than crowded.\n\n**Composition and craft**\n\n- Let elements align to a consistent grid or set of margins; alignment is what makes a busy poster still feel calm.\n- Design from the edge in — bleed to the trim line, keep text safely inside, and check the type size against real viewing distance (roughly 1 mm of cap height per metre of distance).\n- For printing: CMYK, 300 dpi at full size, plus bleed and crop marks. Never scale up a screen-resolution image.\n\n**The test that settles it**\n\nShow it for five seconds, then hide it and ask what they recall. If the answer isn't your message, simplify until it is — usually by removing, not by adding."
+  },
+  {
+   "id": 50,
+   "ask": "Comment choisir une palette de couleurs ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 29.474,
+   "tokens": 808,
+   "said": "# Comment choisir une palette de couleurs\n\n## 1. Partir d'une intention, pas d'un goût\nAvant de toucher une couleur, écrivez en trois mots ce que le projet doit *faire ressentir* : « rassurant », « dynamique », « haut de gamme », « jouet ». C'est ce filtre qui tranchera 90 % des débats.\n\n## 2. Choisir une harmonie de base\nQuelques schémas éprouvés, du plus sage au plus audacieux :\n\n| Schéma | Composition | Effet |\n|---|---|---|\n| **Monochrome** | Une teinte + ses déclinaisons de clarté/saturation | Calme, élégant, très sûr |\n| **Analogique** | 2–3 teintes voisines sur le cercle (±30°) | Chaleureux, naturel |\n| **Complémentaire** | Deux teintes opposées (ex. bleu / orange) | Tension, énergie, contraste fort |\n| **Triadique** | Trois teintes espacées de 120° | Vivant, ludique — difficile à maîtriser |\n| **Neutre + accent** | 80 % de gris/sables + une couleur forte | Moderne, professionnel |\n\nLe dernier est souvent le meilleur compromis pour un site ou une identité : peu de couleurs, un accent qui claque.\n\n## 3. La règle des proportions (60-30-10)\nUne palette réussie n'est pas une liste de couleurs mais une hiérarchie :\n- **~60 %** une couleur dominante (souvent neutre ou très claire),\n- **~30 %** une couleur secondaire,\n- **~10 %** une couleur d'accent réservée aux éléments cliquables ou importants.\n\nSi tout est coloré, rien ne l'est.\n\n## 4. Penser contraste et accessibilité avant l'esthétique\n- Visez un ratio de contraste d'au moins **4,5:1** pour du texte courant (3:1 minimum pour les très gros textes).\n- Testez avec des simulateurs de daltonisme (les types déuteranopie/protanopie sont les plus fréquents).\n- N'utilisez jamais la seule couleur pour transmettre une information : ajoutez une icône, un texte ou un trait.\n\n## 5. Toujours tester en conditions réelles\nLes couleurs changent selon l'écran, la lumière et le fond. Vérifiez sur téléphone en plein soleil et sur écran calibré. Une belle palette qui devient illisible à 14 h est une mauvaise palette.\n\n## Astuce de terrain\nNe partez pas d'un nuancier : partez d'**une** couleur (un logo, une photo, un objet) et dérivez tout le reste mathématiquement — variations de luminosité, une teinte complémentaire unique, deux neutres tirés de la même teinte que l'accent mais à 90 % de saturation inférieure. On obtient presque toujours un ensemble plus cohérent qu'en choisissant les couleurs « jolies » une par une.\n\nSi vous me dites le contexte (marque, application, pièce, style souhaité), je peux vous proposer une palette concrète avec ses codes hexadécimaux."
+  },
+  {
+   "id": 51,
+   "ask": "Why does my render in Cycles look noisy?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 34.074,
+   "tokens": 802,
+   "said": "Noise in Cycles is almost always a sampling problem: path tracing throws random rays at each pixel and averages them, so anywhere there's a lot of variance — dim light, glossy or complex bounces, small emitters — you need *many* rays before the average settles into a clean colour. If it hasn't settled by render time, you get grain.\n\n**The usual culprits, in order of impact:**\n\n- **Too few samples.** Check the Max Samples in Render Properties. For interiors or anything with soft lighting you often need 512–2000+. But more importantly, check the **Adaptive Sampling threshold** (Render > Sampling > Render). If it's at the default 0.01 or higher, Cycles is deciding pixels are \"good enough\" early and stopping. Drop it to 0.005 or 0.001 for a much cleaner result at the same nominal sample count.\n\n- **No denoiser.** Turn on Render Properties > Denoising (OpenImageDenoise works well, OptiX if you're on an NVIDIA card). A modest sample count plus denoising beats a huge sample count with none. Set it to render-time denoise so the viewport updates too.\n\n- **Light path bounces too high.** Every extra glossy/transmission bounce multiplies variance exponentially. Try lowering Glossy and Transmission down to 3–4, Diffuse to 2–3. Visually you'll lose almost nothing.\n\n- **A clamp that's letting fireflies through — or one that's not.** Raising the indirect light clamp (say to 5–10) kills the white speckles at the cost of some bright highlights. Clamp *direct* light too if you have small, very bright lamps.\n\n- **Small or many lights.** Point and tiny area lights are variance machines. Make them physically bigger, or use a portal/less geometry blocking the path from camera to light. Also avoid lights buried inside glossy materials.\n\n- **Dark scene, bright exposure.** If you're lifting the image in the compositor or Filmic/AgX, you're amplifying noise along with everything else. Light the scene properly rather than cranking the exposure afterwards.\n\n- **Caustics and volumes.** Caustics through glass are genuinely expensive — either fake them with a light portal or accept a big sample budget. Volume scattering needs many more bounces in the volume *and* plenty of samples; it's the single most expensive thing you can add.\n\nIf you tell me what the scene is (interior, product shot, glass, hair) and your current sample count, I can narrow down which of these is actually biting you."
+  },
+  {
+   "id": 52,
+   "ask": "Quel papier choisir pour un livre de photos ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 42.94,
+   "tokens": 992,
+   "said": "## Le choix du papier pour un livre photo\n\nIl n'y a pas « le » bon papier : il y a celui qui correspond à vos images et à votre budget. Voici les critères qui comptent vraiment.\n\n### 1. Le type de surface\n\n| Surface | Ce que ça rend | Pour quoi |\n|---|---|---|\n| **Mat / non couché** (offset, « art paper » mat) | Tons doux, grain visible, aucune reflette | Photographie d'art, documentaires, noir & blanc, portraits en lumière naturelle |\n| **Soye / satin** (semi-brillant) | Contraste moyen, couleurs fidèles, discret reflet | Usage polyvalent : le plus sûr si vous hésitez |\n| **Brillant couché** | Noirs profonds, couleurs saturées, image « vive » | Paysages lumineux, mode, sport, architecture très graphique |\n| **Metallic / nacré** | Effet de profondeur, brillance métallique | Images très graphiques, à éviter pour le texte et les peaux |\n\nRègle empirique : si vos photos sont prises en extérieur par temps clair ou en studio flash → brillant ou soye. Si elles sont souvent en intérieur, à contre-jour, en noir & blanc ou avec une intention émotionnelle → mat.\n\n### 2. Le grammage\n\n- **Garde et fin de livre** : 135–170 g/m² suffisent (plus léger = livre plus souple et moins épais).\n- **Cœur du livre** : 150–170 g/m² pour du mat, 130–150 g/m² pour du couché.\n- Si votre photo book contient beaucoup de texte, restez sous 150 g pour éviter l'effet « catalogue rigide ».\n\nAttention : un grammage élevé alourdit fortement un livre de 150 pages. Un bel album photographique pèse déjà son poids.\n\n### 3. Le blanc du papier\n\nUn papier « blanc neutre » restitue les gris correctement. Un papier blanchi optiquement (plus brillant, plus « blanc que neige ») fausse les tons froids et rend les hautes lumières cramées sur écran fin. Demandez à votre imprimeur s'il propose un papier *neutral white*.\n\n### 4. Les points souvent oubliés\n\n- **L'épaisseur et la gêne en page centrale** : sur une image plein cadre qui passe au creux de la reliure, prévoyez une marge de respiration, ou choisissez une reliure à plat (dos carré collé suisse / Wire-o) si vos doubles pages comptent.\n- **La absorption d'encre** : sur papier mat très poreux, les aplats sombres granulent et sèchent lentement (risque de taches auEmpilage). Sur couché, l'encre reste en surface — plus de brillance mais aussi plus de rayures.\n- **Les profils colorimétriques** : demandez à l'imprimeur son ICC et convertissez vos images dedans avant l'export. Ne vous fiez jamais au profil de votre écran.\n- **La prova couleur** : pour un tirage de plus de 20 exemplaires, commandez un unique exemplaire témoin et vérifiez-le en lumière d'imprimerie (environ 5000 K), pas sous LED chaude.\n\n### En pratique, trois selections rapides\n\n1. **Album personnel, souvenirs de voyage** → soye 150 g, économique, bon contraste, petit budget.\n2. **Livre photo d'auteur, série noir & blanc** → mat nature ou ivoire 150–170 g, reliure suisse à plat.\n3. **Portfolio à envoyer à des galeries** → couché mat haut de gamme 170 g (type Essence Creative ou Equia Gloss), épreuve d'essai incluse.\n\nSi vous me décrivez vos images — sujets, dominante lumineuse, noir & blanc ou couleur, nombre de pages et budget — je peux vous orienter vers une combinaison précise surface + grammage + reliure."
+  },
+  {
+   "id": 53,
+   "ask": "Can you check this HTML: <p>Hello<p> ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 18.038,
+   "tokens": 468,
+   "said": "It works in a browser, but it isn't valid HTML — the tags are never closed.\n\n**What the parser actually does:** `<p>` is one of the elements whose end tag may be omitted *when the next tag can't go inside it*. Since `<p>` can't contain another `<p>`, the browser auto-closes the first one as soon as it hits the second opening tag. So this:\n\n```html\n<p>Hello<p>\n```\n\nis treated as:\n\n```html\n<p>Hello</p><p></p>\n```\n\n— a paragraph containing \"Hello\", followed by an empty paragraph (which still adds vertical margin).\n\n**Why it's still worth fixing:**\n\n- Validators flag it, and some markup modes care. In XHTML or XML (`application/xhtml+xml`), unclosed tags are a hard error — the document won't parse at all.\n- Inside elements that *can* nest blocks (a `<div>`, `<li>`, `<td>`), omitting `</p>` behaves differently: `<div><p>Hello<p>World</div>` gives you two paragraphs, but `<p>Hello<b><p>World` gets mangled by the \"foster parenting\" rules. Relying on implicit closes is fragile.\n- Empty `<p></p>` pairs are usually a mistake — write `<p>&nbsp;</p>` for spacers or just use CSS margins.\n\nThe correct version:\n\n```html\n<p>Hello</p>\n<p>Second line</p>\n```\n\nor, if you only meant one paragraph and the second tag was accidental, just delete it."
+  },
+  {
+   "id": 54,
+   "ask": "Raconte-moi une blague sur les designers.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 3.983,
+   "tokens": 75,
+   "said": "Un designer entre dans un bar avec deux clients… et un cinquième qui n'était pas au programme.\n\nEt le pire ? Il défend encore cette décision en expliquant que « ça équilibre la hiérarchie visuelle »."
+  },
+  {
+   "id": 55,
+   "ask": "Quelles questions poser à un client avant de commencer un site ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 30.353,
+   "tokens": 763,
+   "said": "Avant de démarrer un site, l'objectif est de comprendre le **business**, les **utilisateurs** et les **contraintes techniques**. Voici une liste structurée des questions essentielles à poser.\n\n## 1. Objectifs et contexte business\n- Quel est l'objectif principal du site ? (vendre, générer des leads, informer, notoriété, recruter…)\n- Qu'est-ce qui constitute un succès pour vous dans 6 mois ou 1 an ?\n- Quel problème le site résout-il pour vos clients / visiteurs ?\n- Existe-t-il un site actuel ? S'il y en a un, qu'est-ce qui ne marche pas ?\n\n## 2. Cible et utilisateurs\n- Qui sont vos clients ou visiteurs cibles (âge, profil, usages, appareils) ?\n- Viennent-ils surtout du mobile, du desktop, d'une recherche locale ?\n- Quelles sont leurs principales préoccupations ou objections avant d'acheter / de contacting ?\n\n## 3. Contenu et structure\n- Quelles pages sont indispensables ? (accueil, produits/services, à propos, contact, blog, FAQ…)\n- Qui fournit les textes, les images, les vidéos, les logos ? Sont-ils prêts ?\n- Avez-vous une charte graphique, des couleurs, une typo existante ?\n- Y a-t-il un contenu à migrer depuis un ancien site ?\n\n## 4. Fonctionnalités\n- Faut-il un espace membres / connexion ?\n- Y a-t-il un panier et un paiement en ligne ? Si oui, quels moyens de paiement ?\n- Faut-il un système de réservation, de devis, de prise de rendez-vous ?\n- Multilingue ? Accessibilité (RGAA/WCAG) requise ?\n- Blog / actualités ? Newsletter ?\n\n## 5. Techniques et hébergement\n- Nom de domaine déjà acheté ou à enregistrer ?\n- Préférence d'hébergeur ou d'hébergement actuel ?\n- Faut-il une administration simple pour mettre jour le contenu vous-même (CMS type WordPress, autre) ?\n- Intégrations nécessaires : CRM, outil marketing, Google Analytics, API tierces ?\n\n## 6. Références et concurrence\n- Avez-vous des sites que vous aimez (design, structure, fonctionnalités) ? Pourquoi ?\n- Quels sont vos concurrents directs, et qu'est-ce qui les différencie de vous ?\n- Y a-t-il des contraintes réglementaires ou légales à respecter (mentions légales, cookies, accessibilité) ?\n\n## 7. Délais, budget, organisation\n- Quelle est la date limite ou l'événement important à ne pas rater ?\n- Quel budget (fourchette) est envisagé pour le projet ?\n- Qui valide les étapes ? Une personne ou un comité ?\n- Comment souhaitez-vous suivre l'avancement du projet ?\n\n## 8. Après-la-mise-en-ligne\n- Qui mettra le site à jour au quotidien ?\n- Souhaitez-vous une formation, une documentation, un contrat de maintenance ?\n- Y a-t-il une stratégie SEO / référencement à prévoir dès le lancement ?\n\n---\n\n💡 **Conseil** : ces questions peuvent être transformées en un simple **brief client** à faire remplir avant toute proposition. Plus vous obtenez de réponses précises sur les objectifs et la cible, plus le devis et la maquette seront pertinents."
+  },
+  {
+   "id": 56,
+   "ask": "Explain the rule of thirds with an example.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 16.585,
+   "tokens": 415,
+   "said": "The rule of thirds is a composition guide: imagine dividing your frame with two horizontal lines and two vertical lines, making a 3×3 grid of nine boxes. Instead of putting your subject in the centre, you place it along one of those lines, or better, at one of the four points where two lines cross — the \"power points\" of the frame.\n\nThe reason it works is that off-centre placement leaves room for what's happening around the subject, creates a direction for the eye to travel, and makes an image feel calmer and more intentional than a dead-centre shot.\n\n**Example:** you're photographing a person walking along a coastal path.\n\n- **Centred (weak):** the person sits in the middle of the frame, half their body cut by nothing in particular, with equal empty space on both sides. Static, undecided.\n- **Rule of thirds (stronger):** put the horizon on the *lower* horizontal line, so sky and sea take up two-thirds of the frame; then place the person at the *right-hand* vertical line, walking toward the left edge. Two things happen: there's generous empty space in front of them for their movement to breathe into, and the viewer's eye follows the direction they're heading.\n\nA note on which side matters: if a subject faces or moves right, leaving space on the left, the image feels cramped — like they have nowhere to go. Leaving room in the direction of travel is what people sometimes call \"looking room\" or \"lead room,\" and it's the part of the rule most beginners miss.\n\nIt's a starting point, not a law. A deliberately centred subject can be powerful for portraits or symmetrical architecture — the grid earns its keep when you choose to break it on purpose rather than by accident."
+  },
+  {
+   "id": 57,
+   "ask": "Combien font 17 % de 240 ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 2.665,
+   "tokens": 98,
+   "said": "17 % de 240, cela fait **40,8**.\n\nLe calcul : 240 × 0,17 = 40,8 (ou 240 × 17 ÷ 100)."
+  },
+  {
+   "id": 58,
+   "ask": "Prépare-moi trois questions d'examen sur l'histoire de l'art.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 20.017,
+   "tokens": 474,
+   "said": "Voici trois questions d'examen sur l'histoire de l'art, de difficulté croissante :\n\n**Question 1 — Connaissances et contexte (5 points)**\nSituez chronologiquement et stylistiquement les œuvres suivantes, en nommant l'artiste, la période et le mouvement auquel elles appartiennent : *La Naissance de Vénus* de Botticelli, *Le Sacre de Napoléon* de David, et *Les Demoiselles d'Avignon* de Picasso. Expliquez en une phrase ce que chaque œuvre refuse ou reprend à ses prédécesseurs.\n\n**Question 2 — Analyse comparative (10 points)**\nComparez deux versions du même sujet : *Judith décapitant Holopherne* d'Artemisia Gentileschi et de Donatello (ou Caravage selon le niveau choisi). Traitez successivement la composition, le traitement de la lumière, la posture du personnage féminin et la place du spectateur. Vous montrerez comment ces différences traduisent une conception différente du pouvoir, du genre et du commanditaire.\n\n**Question 3 — Dissertation (15 points)**\n« L'histoire de l'art n'est pas seulement celle des œuvres, mais aussi celle de leurs lieux, de leurs visiteurs et de leurs marchands. »\nDiscutez cette affirmation en vous appuyant sur au moins trois exemples précis (par exemple : la fonction originelle des fresques pompéiennes, le cabinet d'amateur baroque, le musée Napoléon, le salon officiel, la galerie marchande du XIXᵉ siècle ou l'institution muséale contemporaine). Une introduction et une conclusion structurées sont exigées.\n\nDites-moi si vous voulez que j'adapte ce corpus à un niveau particulier (lycée, licence, concours) ou que je rédige les éléments de correction attendus."
+  },
+  {
+   "id": 59,
+   "ask": "Qu'est-ce qu'un bon storyboard ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 26.99,
+   "tokens": 619,
+   "said": "Un bon storyboard, c'est avant tout un outil de réflexion, pas un objet de beauté. Voici ce qui le rend efficace :\n\n**La clarté du récit d'abord**\n- Chaque case doit répondre à une question : qu'est-ce qui change entre cette case et la précédente ? Si deux cases consécutives portent la même information, l'une des deux est inutile.\n- Découper en « unités dramatiques » : une action, un lieu, un moment. Un storyboard de 40 cases est souvent un film de 3 minutes qu'on aurait pu raconter en 25 cases.\n\n**La lisibilité du cadrage**\n- Indiquer le cadre (plan large, taille moyenne, gros plan) et l'angle, car c'est cela qui porte le sens : un contre-plongée et un plongée ne racontent pas la même scène.\n- Varier les échelles pour créer du rythme. Une suite de plans de même grandeur endort le spectateur.\n- Soigner l'axe : rester cohérent avec la ligne d'action, sinon le public perd son repère spatial.\n\n**Le mouvement**\n- Flèches pour les mouvements de caméra, traits de trajectoire pour les déplacements des personnages. Un storyboard sans indications de mouvement est un montage photo, pas un découpage.\n- Noter ce qui entre et sort du cadre : c'est souvent là que se joue la tension.\n\n**L'information technique visible**\n- Duration en secondes ou en images par case — indispensable pour tester le rythme à voix haute ou au métronome.\n- Dialogues ou son, dans une bulle ou sous l'image. Le son précède souvent l'image dans un bon film ; ne pas l'écrire comme une simple conséquence du visuel.\n\n**Le style : volontairement sommaire**\nUn dessin moche mais juste vaut mieux une belle image ambiguë. Des bonshommes allumettes avec un geste clair suffisent. Le vrai critère : est-ce qu'un animateur, un chef opérateur ou un client comprendra sans vous ce que vous voulez ?\n\n**Les pièges fréquents**\n- Storyboarder ce qu'on a déjà tourné en tête au lieu d'explorer des variantes. Un storyboard utile contient des essais rayés.\n- Oublier les plans de coupe et les plans de respiration, qui sauvent un montage.\n- Ne pas tester : projeter le storyboard en timing réel, ou le lire à quelqu'un qui n'a rien vu du projet. S'il comprend l'histoire, c'est bon.\n\nLe meilleur test reste celui-là : montrez-le à quelqu'un d'étranger. S'il raconte votre histoire avec vos intentions, votre storyboard est bon."
+  },
+  {
+   "id": 60,
+   "ask": "Aide-moi à préparer mon oral de demain, je suis stressée.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 30.601,
+   "tokens": 740,
+   "said": "Respire un coup — le fait même de t'y être employée la veille montre que tu n'es pas laissée pour compte. On va faire quelque chose de concret, et le concret calme le stress.\n\n**D'abord, dis-moi :**\n1. Quel sujet / quelle discipline ?\n2. Format exact : durée, avec ou sans support visual, devant un jury ou une classe ?\n3. As-tu déjà un plan, ou on part de zéro ?\n\nEn attendant, voici la méthode qui marche le mieux quand il reste peu de temps.\n\n**Ce soir (2 h max, pas plus)**\n- **Écris ton plan sur une seule feuille**, en 3 parties avec des phrases-clés, pas des paragraphes. Si tu ne te souviens que de ça, tu tiens debout.\n- **Répète à voix haute, chronomètre en main.** C'est le point que tout le monde saute et c'est celui qui rapporte le plus : la bouche apprend ce que la tête a du mal à retenir. Trois passages complets suffisent, pas dix.\n- **Trois phrases d'accroche apprises par cœur** (les 30 premières secondes), mot pour mot. Une fois lancée, l'adrénaline travaille pour toi.\n- Couche-toi. Le sommeil consolide davantage que une dernière heure de révision.\n\n**Anti-stress immédiat**\n- Avant d'entrer : expiration longue (inspire 4 temps, souffle 6), cinq fois. Ça fait baisser le rythme cardiaque physiquement, pas par suggestion.\n- Un bout de papier dans la main avec juste tes mots-clés si tu trembles.\n- Tu as le droit aux blancs. Dis « un instant, je reformule » — aucun jury ne te note pour ça, tout le monde le fait.\n\n**Le jour même**\n- Ne relis pas ta matière dans les 30 dernières minutes : ça seulement aggrave le bruit mental. Marche, bois de l'eau, parle de autre chose.\n\nEnvoie-moi ton sujet et ton plan actuel, et on travaille dessus : je peux te jouer le rôle du jury avec des questions pièges, t'aider à resserrer ton accroche, ou ajuster ton ton par phrase."
+  },
+  {
+   "id": 61,
+   "ask": "Donne la définition de « ergonomie ».",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 14.329,
+   "tokens": 361,
+   "said": "L'**ergonomie** (ou ergonomique) est la science qui étudie l'adaptation du travail, des outils et des objets à l'être humain, afin de optimiser son bien-être, sa sécurité et sa performance.\n\nLe terme vient du grec *ergon* (travail) et *nomos* (loi, règle) : littéralement « les lois du travail ».\n\nOn distingue classiquement trois domaines :\n\n- **L'ergonomie physique ou biomécanique** : elle concerne les contraintes anatomiques et physiologiques — postures, gestes répétitifs, efforts, manutention, vision. Elle vise par exemple à réduire les troubles musculo-squelettiques en adaptant la hauteur d'un plan de travail ou la forme d'un outillage.\n- **L'ergonomie cognitive** : elle étudie les fonctions mentales — mémoire, attention, prise de décision, charge mentale. Elle guide la conception des interfaces et des systèmes d'information pour éviter les erreurs humaines.\n- **L'ergonomie organisationnelle** : elle traite de l'organisation du travail globale — communication, coordination, horaires, management, culture d'équipe.\n\nEn pratique, l'ergonomie intervient dans la conception (design produit, architecture, urbanisme) autant que dans l'évaluation des situations de travail existantes. Le **normateur** français Henri Laborit est souvent cité comme figure fondatrice de la discipline en France, et le mot désigne aussi, par extension, le caractère « bien pensé, confortable » d'un objet : « une chaise ergonomique »."
+  },
+  {
+   "id": 62,
+   "ask": "Write a haiku about concrete.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 2.561,
+   "tokens": 50,
+   "said": "Grey rain into a mould,\nslow weeks of weight, then the form comes off—\na stone that was water."
+  },
+  {
+   "id": 63,
+   "ask": "Comment fonctionne une imprimante 3D ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 27.119,
+   "tokens": 659,
+   "said": "Une imprimante 3D fabrique un objet en ajoutant de la matière couche par couche, à partir d'un modèle numérique. Voici comment cela se déroule :\n\n**1. Le modèle numérique**\nTout commence par un fichier 3D, le plus souvent au format **STL** ou **OBJ**, obtenu par modélisation (CAO) ou par numrisation (scan 3D). Ce fichier ne contient qu'une surface décrite par un maillage de triangles.\n\n**2. Le tranchage (slicing)**\nUn logiciel « trancheur » (Cura, PrusaSlicer, Bambu Studio…) découpe le modèle en centaines ou milliers de tranches horizontales très fines (0,1 à 0,3 mm d'épaisseur). Pour chaque tranche, il génère un trajet de tête d'impression : c'est le fichier **G-code**, une liste de commandes (déplacements, températures, débits).\n\n**3. L'impression elle-même**\nSur la quasi-totalité des imprimantes grand public (**FDM/FFF**), un fil plastique — PLA, ABS, PETG… — est engagé dans un bloc chauffant called *extruder* qui le fait fondre vers 190-250 °C. La buse, chaude et déplacée par des moteurs pas actionnés sur des axes X, Y et Z, dépose le filament fondu suivant les trajectoires calculées. Chaque couche se solidifie en quelques secondes et la plateforme descend (ou la tête monte) d'un cran : on recommence jusqu'à l'objet terminé.\n\nLes premiers passages,called *raft* ou *brim*, et des supports temporaires sont ajoutés sous les surplombs pour que rien ne s'affaisse pendant l'impression ; ils se retirent à la fin.\n\n**4. Les autres technologies**\n- **Résine (SLA/DLP/LCD)** : un bac de résine liquide durcit par photopolymérisation, couche après couche, sous lumière UV — une précision bien supérieure pour les miniatures ou la bijouterie.\n- **Poudre (SLS)** : un laser fritte et fusionne une poudre (nylon, métal), couche par couche ; pas besoin de supports.\n\n**Les points clés à connaître**\n- La **résolution** dépend de la épaisseur de couche et du diamètre de buse (typiquement 0,4 mm).\n- Les défauts fréquents viennent du *warping* (retrait du plastique en refroidissant), d'un niveau de plateforme mal réglé ou de supports mal placés.\n- Le PLA est le matériau le plus simple ; l'ABS demande une enceinte fermée à cause des émanations et du retrait.\n\nSi vous voulez, je peux détailler un aspect particulier : le choix d'une machine, les réglages de tranchage, ou la résolution de problèmes d'impression."
+  },
+  {
+   "id": 64,
+   "ask": "What are the steps of a design thinking workshop?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 29.122,
+   "tokens": 745,
+   "said": "Design thinking workshops usually follow the same five-stage logic from the Stanford d.school model (Empathize → Define → Ideate → Prototype → Test), with the understanding that it loops rather than runs straight through. In practice, a half-day or two-day workshop looks like this:\n\n**1. Frame the challenge (30–45 min)**\nSet the context and write one question, not a problem statement — \"How might we…?\" Keep it narrow enough to be actionable (\"How might we make the first week of a new job less confusing?\") but broad enough to allow unexpected answers. Define who you're designing for and what success would look like.\n\n**2. Empathize / Discover (45–90 min)**\nShare or generate insight about the people. If research exists, present it; if not, do quick interviews, map a customer journey, or run an empathy-mapping exercise on observable behaviors. The goal is real quotes and observations, not assumptions — \"people find the app annoying\" is weak; \"she gave up after the third password prompt\" is useful.\n\n**3. Define (30–45 min)**\nNarrow down. Turn the insights into point-of-view statements: *[user] needs [need] because [insight].* Pick one or two to pursue. This stage feels restrictive, which is exactly why it can't be skipped — teams that jump straight to ideas end up solving the wrong problem comfortably.\n\n**4. Ideate (60–90 min)**\nVolume before judgment. Common formats:\n- **Crazy 8s** — fold a page into eighths, sketch one idea per box in eight minutes. Forces pace and kills perfectionism.\n- **Brainwriting** — everyone writes three ideas silently, passes the sheet left, others build on them. Good for introverted groups and avoids domination by the loudest voice.\n- **\"Worst possible idea\"** — deliberately generate bad solutions, then reverse them. Lower status risk in mixed-seniority rooms.\n\nThen cluster the ideas and vote (dot voting) to shortlist a few directions.\n\n**5. Prototype (45–90 min)**\nMake it tangible at the cheapest level that still communicates the idea. Paper storyboards for a service, a sketch of one screen, role-played scenes, a physical mock-up in cheap materials. The test: does someone else understand what you built without a long explanation?\n\n**6. Test (30–60 min)**\nPut the prototype in front of people from the target group — even colleagues playing the role works at this fidelity. Ask for reactions and behavior, not praise: \"What did you expect to happen here?\" Collect feedback against your original question.\n\n**7. Close and assign next steps (30 min)**\nDecide what to carry forward, who owns it, and what you'd need to test again. Name what you learned that changes the framing — often the most valuable output is discovering the original question was wrong.\n\nA few practical notes: keep the ratio heavily weighted toward stages 2–4 for problem-finding work; don't prototype until you've defined properly. Mix backgrounds deliberately, and put timeboxes on a visible clock — design thinking's failure mode is comfortable open-ended discussion about strategy rather than making things."
+  },
+  {
+   "id": 65,
+   "ask": "Je cherche un titre pour mon exposition sur les friches.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 18.495,
+   "tokens": 484,
+   "said": "Quelques pistes, selon le ton que vous cherchez :\n\n**Poétique / évocateur**\n- *L'après* — sobre, laisse tout dire\n- *Verdoïment* — mot inventé, la nature qui reprend ses droits\n- *Ce que les murs gardent*\n- *Rien ne finit vraiment*\n\n**Direct / documentaire**\n- *Friches : terrains vagues, terrestres d'avenir*\n- *En friche* — simple, affiche bien\n- *Non-lieux, vrais lieux*\n- *Le temps des interrompus*\n\n**Jeux de mots**\n- *FrIiches* — avec la capitale au milieu du mot (frile / fraiche…), à voir si le visuel suit\n- *Friche et chic* — un peu léger, mais efficace pour un public large\n- *Terres vagabondes*\n\n**Engagé**\n- *Personne ne les attend*\n- *Les terrains de personne*\n- *Occupants du vide*\n- *Et après l'usine ?*\n\nMon coup de cœur pour une expo photographique : *L'après*, avec sous-titre explicatif — « L'après, photographier les friches ». Il garde le mystère tout en annonçant le sujet.\n\nPour affiner : vos images concernent plutôt des friches industrielles, urbaines ou vegetales ? Et s'agit-il de photographie, de peinture, d'installation ?"
+  },
+  {
+   "id": 66,
+   "ask": "Who invented the Helvetica typeface?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 12.902,
+   "tokens": 395,
+   "said": "Helvetica wasn't invented by a single person but was developed in 1957 at the Haas Type Foundry (Haas'sche Schriftgiesserei) in Münchenstein, Switzerland, by type designer **Max Miedinger** together with foundry director **Eduard Hoffmann**.\n\nA few details:\n\n- Miedinger did the original lettering; Hoffmann refined and adjusted it for production.\n- It was launched under the name **Neue Haas Grotesk**, and was renamed **Helvetica** in 1960 by the Linotype company, from *Helvetia*, the Latin name for Switzerland, as a marketing nod to its Swiss origins.\n- It belongs to the neo-grotesque (Swiss/German \"sans-serif\") style and drew on earlier designs such as Akzidenz-Grotesk.\n\nSo the usual answer is Max Miedinger as the designer, with Eduard Hoffmann as his partner at the foundry."
+  },
+  {
+   "id": 67,
+   "ask": "Compare Figma et Penpot en quelques lignes.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 18.273,
+   "tokens": 470,
+   "said": "**Figma vs Penpot — l'essentiel**\n\n| | **Figma** | **Penpot** |\n|---|---|---|\n| **Licence** | Propriétaire, commercial | Open source (MPL 2.0), auto-hébergeable |\n| **Prix** | Freemium ; plans payants par éditeur | Gratuit en cloud, gratuit en self-hosted |\n| **Techno** | Application native + web, format propriétaire (.fig) | Web (SVG natif), hérite du code d'Axure… non : base open source |\n| **Design system** | Très poussé : variables, composants, branching (sur les plans payants) | Bonnes bases : composants, tokens, mais moins mature |\n| **Écosystème plugins** | Immense marché communautaire | Encore restreint |\n| **Développeurs** | Dev Mode récent, inspection des specs | Avantage réel : inspecteur qui sort du CSS/SVG directement depuis le DOM |\n| **Données / conformité** | Hébergées chez Figma (Adobe) | Chez vous → RGPD, souveraineté,air-gapped |\n| **Collaboration temps réel** | Excellente, la référence | Bonne et en progression |\n\n**En résumé :** Figma reste le plus complet, le plus fluide et le mieux outillé pour les design systems et le travail d'équipe à grande échelle. Penpot gagne là où la maîtrise de la donnée compte (administrations, santé, secteur public, entreprises soucieuses de souveraineté) ou quand on refuse un modèle par abonnement — au prix d'une ergonomie et d'un écosystème encore en retrait.\n\nÀ noter : Figma a été racheté… tenté par Adobe en 2023 (échec de la transaction), puis introduit en bourse via une offre publique en 2025 ; Penpot évolue rapidement, porté notamment par son adoption par des collectivités et l'Union européenne."
+  },
+  {
+   "id": 68,
+   "ask": "How long should a teaser be?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 13.406,
+   "tokens": 419,
+   "said": "It depends on the medium, but here are the usual norms:\n\n**Film/series teaser** (the first one, released months ahead): 30–90 seconds. It's meant to tease mood and hook, not tell a story — so shorter than an official trailer, which runs 2–2:15. Anything over 2 minutes for a \"teaser\" starts to feel like it gave too much away.\n\n**Social media / ads (Instagram, TikTok, YouTube pre-roll):** 6–30 seconds. Front-load the hook in the first 2–3 seconds, since people scroll fast. A 15-second cut is the safe default.\n\n**Book, podcast, event or product teaser:** 30–60 seconds — long enough to set tone and one clear promise, short enough that it ends before attention drops.\n\n**Course or webinar promo:** 45–90 seconds, since you need to name the problem and the payoff.\n\nRule of thumb: a teaser should be as long as it takes to create curiosity plus one reason to care — and no longer. If you can summarize the whole thing in one line after watching, it was too long.\n\nWhat are you teasing? I can give you a tighter target and a rough beat structure."
+  },
+  {
+   "id": 69,
+   "ask": "Est-ce que je peux utiliser une photo trouvée sur internet ?",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 19.741,
+   "tokens": 594,
+   "said": "Ça dépend surtout des droits d'auteur attachés à cette photo. Voici les repères utiles :\n\n**1. Toute photo publiée est protégée par défaut.** Depuis la convention de Berne, le photographe est automaticement titulaire de ses droits dès la prise de vue — pas besoin d'un © ni d'une mention. Le simple fait qu'une image soit en ligne ne veut donc pas dire qu'elle est libre.\n\n**2. Ce qui autorise l'usage :**\n- **Licence explicite** : « Creative Commons BY », « CC0 », domaine public, ou mentions type Unsplash / Pexels / Pixabay (licences gratuides quiautorisent souvent un usage commercial, mais vérifiez toujours les conditions à jour).\n- **Autorisation écrite** du photographe ou de l'agence. C'est la voie la plus sûre pour un usage professionnel.\n- **Exceptions légales** très encadrées : en France, l'usage privé et familiale de copies, la citation à des fins de critique ou de débat (avec mention de la source et du nom de l'auteur), l'illustration de l'actualité (dans la limite de l'événement), le panorama. En Suisse, l'usage personnel est également toléré ; aux États-Unis, on parle de *fair use*, plus souple mais juriste-dépendant.\n\n**3. Ce qui pose problème :** réutiliser l'image dans un cadre commercial (site vitrine, réseaux sociaux d'une entreprise, publicité, produit vendu), la modifier et la diffuser, ou la publier sans citer la source quand une exception était invoquée. Le droit à l'image s'ajoute au droit d'auteur si on reconnaît une personne identifiable sur la photo.\n\n**4. En pratique :**\n- Cherchez d'abord des banques libres : Wikimedia Commons, Unsplash, Pexels, Pixabay, Getty/Openverse (payant), Ēdix ou Laache pour des archives françaises.\n- Conservez une preuve : capture d'écran de la page, URL, date, nom de l'auteur et de la licence.\n- En cas de doute sur un usage professionnel, demandez par écrit ou passez par une banque d'images ; les éditeurs pratiquent des licences « rétroactives » qui régularisent un usage déjà fait.\n\nSi vous me dites dans quel cadre vous voulez l'utiliser (personnel, site pro, réseaux sociaux, impression…), je peux préciser ce qui est acceptable ou vous orienter vers des alternatives libres."
+  },
+  {
+   "id": 70,
+   "ask": "Rappelle-moi la formule de l'aire d'un cercle.",
+   "want": [],
+   "may": [],
+   "status": 200,
+   "named": [],
+   "right": true,
+   "wrong": [],
+   "several": false,
+   "seconds": 4.42,
+   "tokens": 173,
+   "said": "L'aire d'un cercle se calcule avec :\n\n**A = π × r²**\n\noù *r* est le rayon (la distance du centre au bord) et π ≈ 3,14159.\n\nExemple : un cercle de rayon 5 cm donne A = π × 25 ≈ 78,54 cm².\n\nPetite remarque : si tu connais le diamètre *d* plutôt que le rayon, il suffit de diviser par 2 d'abord (r = d/2), ou d'utiliser directement A = π × d² / 4."
+  },
+  {
+   "id": 71,
+   "ask": "What is the difference between Blender and Twinmotion?",
+   "want": [],
+   "may": [
+    "blender",
+    "twinmotion"
+   ],
+   "status": 200,
+   "named": [
+    "blender",
+    "twinmotion"
+   ],
+   "right": false,
+   "wrong": [],
+   "several": true,
+   "seconds": 23.018,
+   "tokens": 595,
+   "said": "Blender and Twinmotion sit at different points in the same pipeline.\n\n**Blender** is a general-purpose 3D creation suite. It does the building: modelling, sculpting, retopology, UVs, rigging, keyframe and simulation animation, particle and fluid effects, geometry nodes for procedural work, plus its own renderers (Cycles, a ray tracer, and Eevee, a real-time one), compositing, motion tracking and even video editing. Everything you see in the scene is created or animated by you inside it. It's free and open source, and it can do far more than architecture — film, games, product design, VFX.\n\n**Twinmotion** is a real-time presentation and visualisation tool, built on Unreal Engine technology. It doesn't model from scratch in any serious way; you bring geometry in from a design program (Revit, ArchiCAD, SketchUp, Rhino, 3ds Max, or Blender itself) through a live link, and then Twinmotion is where you make it look good and shoot it: drag-and-drop materials, trees and people, weather and time-of-day, path lights, camera paths, walkthrough animations, panoramas and short films. Rendering happens interactively, so what you see on screen is roughly what you get — which is the whole point.\n\nSo the difference in one line: **Blender creates the 3D content; Twinmotion dresses, lights and films architectural designs with it.** In practice many studios model in one, export to the other for client presentations, or stay entirely inside Blender (using Eevee plus a bit of compositing) when they don't want a second license.\n\nThe trade-offs: Blender's learning curve is steep but its ceiling is very high, and Cycles gives physically accurate rendering that Twinmotion's stylised real-time look won't match. Twinmotion is far quicker to produce a convincing daylight walkthrough from a building model, and it's aimed squarely at architects presenting to clients — but you can't author real geometry, animation or simulation in it."
+  }
+ ]
+}

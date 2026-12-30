@@ -43,8 +43,8 @@ You install the Farm app on a computer. Before any download, one screen:
 1. **The choice, in one place:** a small table and one function, used by the setup, with a test for each row, for a Mac, and for a computer without a card. Size **S**.
 2. **The screen above,** with the free disk space and a real download time, measured on the first seconds. If the disk is too small, it says so before starting. Size **S**. *Done when:* on
    a clean computer, one click gives a farm that answers with the model shown.
-3. **The same scan in the client,** for *LlmOnLan at home*: one person, one computer, no farm. Size **M**. It waits for [Strata's measures](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md), which say
-   whether Strata or Ollama runs the model there.
+3. **The same scan in the client,** for *LlmOnLan at home*: one person, one computer, no farm. Size **M**. [Strata's measures](../research/AGENTS_AND_SMALL_MODELS_2026-12-29.md)
+   (2026-12-30) say: Strata with 64 GB of memory, Ollama below. It waits for the same measure on one real student's computer.
 
 ## Limits to know
 

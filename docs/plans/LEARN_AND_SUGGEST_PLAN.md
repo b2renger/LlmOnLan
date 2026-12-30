@@ -70,6 +70,10 @@ when you ask for a thing to be made; never on a question, an explanation or a te
 0. **Measure the suggestion before building it** (no change to the client; the open farm spark-59f9). Requests in French and English, half of them for things
    LlmOnLan makes, half ordinary questions, with the longer list. *Done when:* the right feature in 9 requests of 10 or more, a needless one in
    fewer than 1 answer in 20, and the time added is known.
+   **Done 2026-12-30, and it passes** ([RESULTS](../spike/RESULTS.md) ▸ *A chat that says what else it can make*): on a computer with everything the
+   right feature 31 times in 32, on a bare laptop 20 in 20, and no offer at all on 39 ordinary questions, both times. Left for step 1: three offers
+   promised what LOL Vibe was never seen doing (a print-ready leaflet), so the list must also say what each feature doesn't do. And the list makes the model
+   think less (491 tokens an answer, 1,334 without): no time added, but its answers' rightness is to be checked with the list on.
 1. **The suggestion in the real chat.** *From you:* question 1. *You see:* the teaser example above, on a laptop with no creative app.
 2. **The *Learn* panel with six features, whole:** film, web page, ComfyQ picture, documents, Annotate, the Computer. Each with its page, lesson
    and example. *Done when:* you follow two and say whether the length and the tone are right. **This is DOCUMENTATION_PLAN's step 1, made larger.**

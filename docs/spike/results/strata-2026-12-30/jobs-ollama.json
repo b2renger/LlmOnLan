@@ -1,0 +1,2752 @@
+{
+ "label": "ollama-qwen4",
+ "model": "qwen4:35b-a3b",
+ "rows": [
+  {
+   "job": 1,
+   "id": "tool-1",
+   "got": "photocraft",
+   "want": [
+    "photocraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 519.5298,
+   "tokens": [
+    285,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-2",
+   "got": "vectorcraft",
+   "want": [
+    "vectorcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 292.8126000000001,
+   "tokens": [
+    290,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-3",
+   "got": "designcraft",
+   "want": [
+    "designcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 289.6657,
+   "tokens": [
+    290,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-4",
+   "got": "figcraft",
+   "want": [
+    "figcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 269.41380000000004,
+   "tokens": [
+    290,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-5",
+   "got": "effectcraft",
+   "want": [
+    "effectcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 292.27369999999996,
+   "tokens": [
+    286,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-6",
+   "got": "filmcraft",
+   "want": [
+    "filmcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 224.53219999999988,
+   "tokens": [
+    286,
+    8
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-7",
+   "got": "anicraft",
+   "want": [
+    "anicraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 283.2465000000002,
+   "tokens": [
+    284,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-8",
+   "got": "cadcraft",
+   "want": [
+    "cadcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 297.7666999999997,
+   "tokens": [
+    286,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-9",
+   "got": "blender",
+   "want": [
+    "blender"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 257.80539999999974,
+   "tokens": [
+    286,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-10",
+   "got": "twinmotion",
+   "want": [
+    "twinmotion"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 309.4317000000001,
+   "tokens": [
+    288,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-11",
+   "got": "twinmotion",
+   "want": [
+    "unreal"
+   ],
+   "ok": false,
+   "allowed": true,
+   "ms": 282.86479999999983,
+   "tokens": [
+    277,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-12",
+   "got": "comfyq",
+   "want": [
+    "comfyq"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 280.4562000000001,
+   "tokens": [
+    284,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-13",
+   "got": "computer",
+   "want": [
+    "computer"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 249.38079999999945,
+   "tokens": [
+    291,
+    7
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-14",
+   "got": "photocraft",
+   "want": [
+    "photocraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 306.64750000000004,
+   "tokens": [
+    279,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-15",
+   "got": "cadcraft",
+   "want": [
+    "vectorcraft"
+   ],
+   "ok": false,
+   "allowed": true,
+   "ms": 287.8702999999996,
+   "tokens": [
+    286,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-16",
+   "got": "designcraft",
+   "want": [
+    "designcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 285.5740000000005,
+   "tokens": [
+    282,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-17",
+   "got": "effectcraft",
+   "want": [
+    "effectcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 260.3671999999997,
+   "tokens": [
+    281,
+    8
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-18",
+   "got": "comfyq",
+   "want": [
+    "comfyq"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 291.0780999999997,
+   "tokens": [
+    281,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-19",
+   "got": "photocraft",
+   "want": [
+    "photocraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 325.14130000000023,
+   "tokens": [
+    280,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-20",
+   "got": "vectorcraft",
+   "want": [
+    "vectorcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 308.5007999999998,
+   "tokens": [
+    283,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-21",
+   "got": "designcraft",
+   "want": [
+    "designcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 302.76810000000023,
+   "tokens": [
+    281,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-22",
+   "got": "figcraft",
+   "want": [
+    "figcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 288.8195999999998,
+   "tokens": [
+    278,
+    8
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-23",
+   "got": "effectcraft",
+   "want": [
+    "effectcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 299.4498000000003,
+   "tokens": [
+    280,
+    8
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-24",
+   "got": "filmcraft",
+   "want": [
+    "filmcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 301.4324000000006,
+   "tokens": [
+    283,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-25",
+   "got": "anicraft",
+   "want": [
+    "anicraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 279.08809999999994,
+   "tokens": [
+    277,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-26",
+   "got": "none",
+   "want": [
+    "cadcraft"
+   ],
+   "ok": false,
+   "allowed": false,
+   "ms": 313.6144999999997,
+   "tokens": [
+    280,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-27",
+   "got": "blender",
+   "want": [
+    "blender"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 290.76340000000073,
+   "tokens": [
+    283,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-28",
+   "got": "blender",
+   "want": [
+    "twinmotion"
+   ],
+   "ok": false,
+   "allowed": true,
+   "ms": 262.10119999999915,
+   "tokens": [
+    286,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-29",
+   "got": "unreal",
+   "want": [
+    "unreal"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 268.5766999999996,
+   "tokens": [
+    277,
+    7
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-30",
+   "got": "comfyq",
+   "want": [
+    "comfyq"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 300.6809999999987,
+   "tokens": [
+    277,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-31",
+   "got": "computer",
+   "want": [
+    "computer"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 295.27009999999973,
+   "tokens": [
+    286,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-32",
+   "got": "blender",
+   "want": [
+    "blender"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 252.36979999999858,
+   "tokens": [
+    278,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-33",
+   "got": "photocraft",
+   "want": [
+    "photocraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 304.08179999999993,
+   "tokens": [
+    280,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-34",
+   "got": "vectorcraft",
+   "want": [
+    "vectorcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 261.65560000000005,
+   "tokens": [
+    285,
+    8
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-35",
+   "got": "figcraft",
+   "want": [
+    "figcraft"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 297.15530000000035,
+   "tokens": [
+    278,
+    13
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-36",
+   "got": "comfyq",
+   "want": [
+    "comfyq"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 299.15469999999914,
+   "tokens": [
+    279,
+    14
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-37",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 277.10139999999956,
+   "tokens": [
+    278,
+    6
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-38",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 249.6931000000004,
+   "tokens": [
+    279,
+    7
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-39",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 273.09310000000005,
+   "tokens": [
+    279,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-40",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 250.11609999999928,
+   "tokens": [
+    281,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-41",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 259.8262999999988,
+   "tokens": [
+    281,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-42",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 291.1068000000014,
+   "tokens": [
+    296,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-43",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 289.1209999999992,
+   "tokens": [
+    277,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-44",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 223.04739999999947,
+   "tokens": [
+    273,
+    7
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-45",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 224.41229999999996,
+   "tokens": [
+    280,
+    7
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-46",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 243.8683000000001,
+   "tokens": [
+    276,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-47",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 301.46380000000136,
+   "tokens": [
+    281,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-48",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 299.3747999999996,
+   "tokens": [
+    277,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-49",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 278.3855000000003,
+   "tokens": [
+    274,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-50",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 271.35869999999886,
+   "tokens": [
+    273,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-51",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 301.66439999999966,
+   "tokens": [
+    277,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-52",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 285.34289999999964,
+   "tokens": [
+    277,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-53",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 293.5689000000002,
+   "tokens": [
+    272,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-54",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 287.23619999999937,
+   "tokens": [
+    276,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-55",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 270.1098000000002,
+   "tokens": [
+    276,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-56",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 295.96749999999884,
+   "tokens": [
+    280,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-57",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 289.760400000001,
+   "tokens": [
+    276,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-58",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 307.06730000000243,
+   "tokens": [
+    271,
+    12
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-59",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 242.25240000000122,
+   "tokens": [
+    271,
+    9
+   ]
+  },
+  {
+   "job": 1,
+   "id": "tool-60",
+   "got": "none",
+   "want": [
+    "none"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 301.5232999999971,
+   "tokens": [
+    272,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-1",
+   "got": "breakdown",
+   "want": [
+    "breakdown"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 373.41549999999916,
+   "tokens": [
+    82,
+    13
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-2",
+   "got": "question",
+   "want": [
+    "question"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 271.5018000000018,
+   "tokens": [
+    81,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-3",
+   "got": "booking",
+   "want": [
+    "booking"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 274.09180000000197,
+   "tokens": [
+    92,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-4",
+   "got": "other",
+   "want": [
+    "other"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 272.52189999999973,
+   "tokens": [
+    84,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-5",
+   "got": "breakdown",
+   "want": [
+    "breakdown"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 253.21809999999823,
+   "tokens": [
+    83,
+    13
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-6",
+   "got": "booking",
+   "want": [
+    "booking"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 245.91719999999987,
+   "tokens": [
+    80,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-7",
+   "got": "question",
+   "want": [
+    "question"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 259.73629999999685,
+   "tokens": [
+    77,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-8",
+   "got": "breakdown",
+   "want": [
+    "breakdown"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 325.9462999999996,
+   "tokens": [
+    80,
+    13
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-9",
+   "got": "other",
+   "want": [
+    "other"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 268.6165000000001,
+   "tokens": [
+    80,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "mail-10",
+   "got": "booking",
+   "want": [
+    "booking"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 262.86079999999856,
+   "tokens": [
+    84,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-1",
+   "got": "positive",
+   "want": [
+    "positive"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 303.4192000000003,
+   "tokens": [
+    75,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-2",
+   "got": "negative",
+   "want": [
+    "negative"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 278.9487999999983,
+   "tokens": [
+    77,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-3",
+   "got": "mixed",
+   "want": [
+    "mixed"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 280.98539999999775,
+   "tokens": [
+    81,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-4",
+   "got": "positive",
+   "want": [
+    "positive"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 254.9886000000006,
+   "tokens": [
+    77,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-5",
+   "got": "negative",
+   "want": [
+    "negative"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 235.70490000000063,
+   "tokens": [
+    73,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-6",
+   "got": "mixed",
+   "want": [
+    "mixed"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 250.4514999999992,
+   "tokens": [
+    76,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-7",
+   "got": "positive",
+   "want": [
+    "positive"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 263.29869999999937,
+   "tokens": [
+    79,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-8",
+   "got": "negative",
+   "want": [
+    "negative"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 276.7182999999968,
+   "tokens": [
+    82,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-9",
+   "got": "mixed",
+   "want": [
+    "mixed"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 263.6751000000004,
+   "tokens": [
+    77,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "visit-10",
+   "got": "negative",
+   "want": [
+    "negative"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 211.4939000000013,
+   "tokens": [
+    69,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-1",
+   "got": "yes",
+   "want": [
+    "yes"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 321.97759999999835,
+   "tokens": [
+    68,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-2",
+   "got": "no",
+   "want": [
+    "no"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 192.76480000000083,
+   "tokens": [
+    69,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-3",
+   "got": "yes",
+   "want": [
+    "yes"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 192.16589999999997,
+   "tokens": [
+    66,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-4",
+   "got": "no",
+   "want": [
+    "no"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 182.9499999999971,
+   "tokens": [
+    66,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-5",
+   "got": "no",
+   "want": [
+    "no"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 259.9235000000008,
+   "tokens": [
+    72,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-6",
+   "got": "yes",
+   "want": [
+    "yes"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 241.01200000000244,
+   "tokens": [
+    71,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-7",
+   "got": "no",
+   "want": [
+    "no"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 272.02180000000226,
+   "tokens": [
+    69,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-8",
+   "got": "yes",
+   "want": [
+    "yes"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 270.1872000000003,
+   "tokens": [
+    68,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-9",
+   "got": "yes",
+   "want": [
+    "yes"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 216.94000000000233,
+   "tokens": [
+    71,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "deadline-10",
+   "got": "no",
+   "want": [
+    "no"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 251.9887000000017,
+   "tokens": [
+    74,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-1",
+   "got": "on",
+   "want": [
+    "on"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 282.16110000000117,
+   "tokens": [
+    78,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-2",
+   "got": "colour",
+   "want": [
+    "colour"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 226.64870000000155,
+   "tokens": [
+    70,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-3",
+   "got": "off",
+   "want": [
+    "off"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 222.47989999999845,
+   "tokens": [
+    71,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-4",
+   "got": "nothing",
+   "want": [
+    "nothing"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 229.3002000000015,
+   "tokens": [
+    75,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-5",
+   "got": "on",
+   "want": [
+    "on"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 214.78849999999875,
+   "tokens": [
+    73,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-6",
+   "got": "colour",
+   "want": [
+    "colour"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 215.01859999999942,
+   "tokens": [
+    71,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-7",
+   "got": "nothing",
+   "want": [
+    "nothing"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 318.0766000000003,
+   "tokens": [
+    73,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-8",
+   "got": "off",
+   "want": [
+    "off"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 217.33699999999953,
+   "tokens": [
+    71,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-9",
+   "got": "on",
+   "want": [
+    "on"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 238.884399999999,
+   "tokens": [
+    71,
+    9
+   ]
+  },
+  {
+   "job": 2,
+   "id": "lamp-10",
+   "got": "nothing",
+   "want": [
+    "nothing"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 222.7002999999968,
+   "tokens": [
+    74,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-1",
+   "got": "now",
+   "want": [
+    "now"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 321.66159999999945,
+   "tokens": [
+    63,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-2",
+   "got": "later",
+   "want": [
+    "later"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 219.6056000000026,
+   "tokens": [
+    62,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-3",
+   "got": "now",
+   "want": [
+    "now"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 248.72330000000147,
+   "tokens": [
+    57,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-4",
+   "got": "later",
+   "want": [
+    "later"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 235.956299999998,
+   "tokens": [
+    59,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-5",
+   "got": "now",
+   "want": [
+    "now"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 225.14660000000003,
+   "tokens": [
+    62,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-6",
+   "got": "later",
+   "want": [
+    "later"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 213.18800000000192,
+   "tokens": [
+    62,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-7",
+   "got": "now",
+   "want": [
+    "now"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 224.22520000000077,
+   "tokens": [
+    63,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-8",
+   "got": "later",
+   "want": [
+    "later"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 237.11260000000038,
+   "tokens": [
+    59,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-9",
+   "got": "now",
+   "want": [
+    "now"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 242.07779999999912,
+   "tokens": [
+    61,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "urgent-10",
+   "got": "later",
+   "want": [
+    "later"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 202.04839999999967,
+   "tokens": [
+    59,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-1",
+   "got": "sound",
+   "want": [
+    "sound"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 274.8610000000008,
+   "tokens": [
+    87,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-2",
+   "got": "object",
+   "want": [
+    "object"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 233.92759999999907,
+   "tokens": [
+    86,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-3",
+   "got": "image",
+   "want": [
+    "image"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 221.81490000000122,
+   "tokens": [
+    87,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-4",
+   "got": "space",
+   "want": [
+    "space"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 262.72190000000046,
+   "tokens": [
+    81,
+    12
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-5",
+   "got": "sound",
+   "want": [
+    "sound"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 246.08450000000084,
+   "tokens": [
+    82,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-6",
+   "got": "image",
+   "want": [
+    "image"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 248.47090000000026,
+   "tokens": [
+    80,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-7",
+   "got": "object",
+   "want": [
+    "object"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 225.19980000000214,
+   "tokens": [
+    83,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-8",
+   "got": "space",
+   "want": [
+    "space"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 246.13980000000083,
+   "tokens": [
+    88,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-9",
+   "got": "object",
+   "want": [
+    "object"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 259.7911000000022,
+   "tokens": [
+    81,
+    7
+   ]
+  },
+  {
+   "job": 2,
+   "id": "subject-10",
+   "got": "sound",
+   "want": [
+    "sound"
+   ],
+   "ok": true,
+   "allowed": true,
+   "ms": 234.22539999999935,
+   "tokens": [
+    82,
+    7
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-1",
+   "got": {
+    "shape": "cube",
+    "size_cm": 20,
+    "colour": "red",
+    "count": 2
+   },
+   "want": {
+    "shape": "cube",
+    "size_cm": 20,
+    "colour": "red",
+    "count": 2
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 416.8660999999993,
+   "tokens": [
+    98,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-2",
+   "got": {
+    "shape": "sphere",
+    "size_cm": 5,
+    "colour": "blue",
+    "count": 3
+   },
+   "want": {
+    "shape": "sphere",
+    "size_cm": 5,
+    "colour": "blue",
+    "count": 3
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 325.71050000000105,
+   "tokens": [
+    97,
+    36
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-3",
+   "got": {
+    "shape": "cylinder",
+    "size_cm": null,
+    "colour": "green",
+    "count": null
+   },
+   "want": {
+    "shape": "cylinder",
+    "size_cm": null,
+    "colour": "green",
+    "count": 1
+   },
+   "wrong": [
+    "count"
+   ],
+   "invented": [],
+   "ok": false,
+   "ms": 302.616399999999,
+   "tokens": [
+    91,
+    35
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-4",
+   "got": {
+    "shape": "cone",
+    "size_cm": 50,
+    "colour": "white",
+    "count": 1
+   },
+   "want": {
+    "shape": "cone",
+    "size_cm": 50,
+    "colour": "white",
+    "count": 1
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 323.140999999996,
+   "tokens": [
+    95,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-5",
+   "got": {
+    "shape": "cube",
+    "size_cm": 12,
+    "colour": null,
+    "count": 4
+   },
+   "want": {
+    "shape": "cube",
+    "size_cm": 12,
+    "colour": null,
+    "count": 4
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 324.8660999999993,
+   "tokens": [
+    97,
+    36
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-6",
+   "got": {
+    "shape": "sphere",
+    "size_cm": 3,
+    "colour": "black",
+    "count": 12
+   },
+   "want": {
+    "shape": "sphere",
+    "size_cm": 3,
+    "colour": "black",
+    "count": 12
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 308.52509999999893,
+   "tokens": [
+    97,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-7",
+   "got": {
+    "shape": "sphere",
+    "size_cm": 100,
+    "colour": "yellow",
+    "count": null
+   },
+   "want": {
+    "shape": "sphere",
+    "size_cm": 100,
+    "colour": "yellow",
+    "count": 1
+   },
+   "wrong": [
+    "count"
+   ],
+   "invented": [],
+   "ok": false,
+   "ms": 334.19170000000304,
+   "tokens": [
+    95,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-8",
+   "got": {
+    "shape": "cylinder",
+    "size_cm": null,
+    "colour": "grey",
+    "count": 2
+   },
+   "want": {
+    "shape": "cylinder",
+    "size_cm": null,
+    "colour": "grey",
+    "count": 2
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 303.3199999999997,
+   "tokens": [
+    90,
+    36
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-9",
+   "got": {
+    "shape": "cone",
+    "size_cm": 8,
+    "colour": "orange",
+    "count": 5
+   },
+   "want": {
+    "shape": "cone",
+    "size_cm": 8,
+    "colour": "orange",
+    "count": 5
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 308.7711000000054,
+   "tokens": [
+    97,
+    36
+   ]
+  },
+  {
+   "job": 3,
+   "id": "object-10",
+   "got": {
+    "shape": "cube",
+    "size_cm": 1.5,
+    "colour": "pink",
+    "count": null
+   },
+   "want": {
+    "shape": "cube",
+    "size_cm": 1.5,
+    "colour": "pink",
+    "count": 1
+   },
+   "wrong": [
+    "count"
+   ],
+   "invented": [],
+   "ok": false,
+   "ms": 326.49260000000504,
+   "tokens": [
+    97,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-1",
+   "got": {
+    "what": "laser",
+    "day": "thursday",
+    "from": "14:00",
+    "to": "16:00"
+   },
+   "want": {
+    "what": "laser",
+    "day": "thursday",
+    "from": "14:00",
+    "to": "16:00"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 402.8767000000007,
+   "tokens": [
+    115,
+    46
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-2",
+   "got": {
+    "what": "studio",
+    "day": "monday",
+    "from": "09:00",
+    "to": "11:30"
+   },
+   "want": {
+    "what": "studio",
+    "day": "monday",
+    "from": "09:00",
+    "to": "11:30"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 365.2695999999996,
+   "tokens": [
+    113,
+    45
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-3",
+   "got": {
+    "what": "printer",
+    "day": "tuesday",
+    "from": "10:15",
+    "to": null
+   },
+   "want": {
+    "what": "printer",
+    "day": "tuesday",
+    "from": "10:15",
+    "to": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 336.1707999999999,
+   "tokens": [
+    113,
+    39
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-4",
+   "got": {
+    "what": "room",
+    "day": "friday",
+    "from": null,
+    "to": null
+   },
+   "want": {
+    "what": "room",
+    "day": "friday",
+    "from": null,
+    "to": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 307.619200000001,
+   "tokens": [
+    104,
+    34
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-5",
+   "got": {
+    "what": "studio",
+    "day": "wednesday",
+    "from": "13:30",
+    "to": "18:00"
+   },
+   "want": {
+    "what": "studio",
+    "day": "wednesday",
+    "from": "13:30",
+    "to": "18:00"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 325.7433000000019,
+   "tokens": [
+    113,
+    45
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-6",
+   "got": {
+    "what": "laser",
+    "day": "saturday",
+    "from": "14:00",
+    "to": "17:00"
+   },
+   "want": {
+    "what": "laser",
+    "day": "saturday",
+    "from": "14:00",
+    "to": "17:00"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 345.1826000000001,
+   "tokens": [
+    109,
+    46
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-7",
+   "got": {
+    "what": "room",
+    "day": "monday",
+    "from": null,
+    "to": "12:00"
+   },
+   "want": {
+    "what": "room",
+    "day": "monday",
+    "from": null,
+    "to": "12:00"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 326.73099999999977,
+   "tokens": [
+    103,
+    40
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-8",
+   "got": {
+    "what": "printer",
+    "day": "thursday",
+    "from": "08:45",
+    "to": "09:30"
+   },
+   "want": {
+    "what": "printer",
+    "day": "thursday",
+    "from": "08:45",
+    "to": "09:30"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 363.1418000000049,
+   "tokens": [
+    117,
+    45
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-9",
+   "got": {
+    "what": "laser",
+    "day": "friday",
+    "from": "09:00",
+    "to": "10:00"
+   },
+   "want": {
+    "what": "laser",
+    "day": "friday",
+    "from": "09:00",
+    "to": "10:00"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 334.09790000000066,
+   "tokens": [
+    112,
+    46
+   ]
+  },
+  {
+   "job": 3,
+   "id": "booking-10",
+   "got": {
+    "what": "studio",
+    "day": "tuesday",
+    "from": "18:00",
+    "to": "20:00"
+   },
+   "want": {
+    "what": "studio",
+    "day": "tuesday",
+    "from": "18:00",
+    "to": "20:00"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 358.03169999999955,
+   "tokens": [
+    110,
+    45
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-1",
+   "got": {
+    "format": "A4",
+    "copies": 50,
+    "sides": 2,
+    "ink": "black"
+   },
+   "want": {
+    "format": "A4",
+    "copies": 50,
+    "sides": 2,
+    "ink": "black"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 407.70790000000125,
+   "tokens": [
+    104,
+    39
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-2",
+   "got": {
+    "format": "A0",
+    "copies": 1,
+    "sides": null,
+    "ink": "colour"
+   },
+   "want": {
+    "format": "A0",
+    "copies": 1,
+    "sides": null,
+    "ink": "colour"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 339.7473000000027,
+   "tokens": [
+    98,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-3",
+   "got": {
+    "format": "A5",
+    "copies": 200,
+    "sides": 2,
+    "ink": "colour"
+   },
+   "want": {
+    "format": "A5",
+    "copies": 200,
+    "sides": 2,
+    "ink": "colour"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 347.9763000000021,
+   "tokens": [
+    106,
+    40
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-4",
+   "got": {
+    "format": "A3",
+    "copies": 10,
+    "sides": 1,
+    "ink": null
+   },
+   "want": {
+    "format": "A3",
+    "copies": 10,
+    "sides": 1,
+    "ink": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 309.24550000000454,
+   "tokens": [
+    99,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-5",
+   "got": {
+    "format": "A2",
+    "copies": 2,
+    "sides": null,
+    "ink": "colour"
+   },
+   "want": {
+    "format": "A2",
+    "copies": 2,
+    "sides": null,
+    "ink": "colour"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 326.30249999999796,
+   "tokens": [
+    100,
+    37
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-6",
+   "got": {
+    "format": "A3",
+    "copies": 30,
+    "sides": 2,
+    "ink": "black"
+   },
+   "want": {
+    "format": "A3",
+    "copies": 30,
+    "sides": 2,
+    "ink": "black"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 309.94680000000517,
+   "tokens": [
+    104,
+    39
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-7",
+   "got": {
+    "format": "A4",
+    "copies": 15,
+    "sides": null,
+    "ink": null
+   },
+   "want": {
+    "format": "A4",
+    "copies": 15,
+    "sides": null,
+    "ink": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 313.13990000000194,
+   "tokens": [
+    101,
+    36
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-8",
+   "got": {
+    "format": "A1",
+    "copies": 1,
+    "sides": null,
+    "ink": null
+   },
+   "want": {
+    "format": "A1",
+    "copies": 1,
+    "sides": null,
+    "ink": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 295.27939999999944,
+   "tokens": [
+    98,
+    26
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-9",
+   "got": {
+    "format": "A5",
+    "copies": 25,
+    "sides": 1,
+    "ink": "black"
+   },
+   "want": {
+    "format": "A5",
+    "copies": 25,
+    "sides": 1,
+    "ink": "black"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 319.44650000000547,
+   "tokens": [
+    103,
+    39
+   ]
+  },
+  {
+   "job": 3,
+   "id": "print-10",
+   "got": {
+    "format": "A4",
+    "copies": 100,
+    "sides": 1,
+    "ink": "colour"
+   },
+   "want": {
+    "format": "A4",
+    "copies": 100,
+    "sides": 1,
+    "ink": "colour"
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 328.2997000000032,
+   "tokens": [
+    102,
+    40
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-1",
+   "got": {
+    "room": "kitchen",
+    "action": "on",
+    "level": null
+   },
+   "want": {
+    "room": "kitchen",
+    "action": "on",
+    "level": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 342.4876000000004,
+   "tokens": [
+    91,
+    27
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-2",
+   "got": {
+    "room": "studio",
+    "action": "dim",
+    "level": 30
+   },
+   "want": {
+    "room": "studio",
+    "action": "dim",
+    "level": 30
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 275.46280000000115,
+   "tokens": [
+    95,
+    28
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-3",
+   "got": {
+    "room": "hall",
+    "action": "off",
+    "level": null
+   },
+   "want": {
+    "room": "hall",
+    "action": "off",
+    "level": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 277.9429000000018,
+   "tokens": [
+    97,
+    26
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-4",
+   "got": {
+    "room": "workshop",
+    "action": "off",
+    "level": null
+   },
+   "want": {
+    "room": "workshop",
+    "action": "off",
+    "level": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 271.56640000000334,
+   "tokens": [
+    91,
+    27
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-5",
+   "got": {
+    "room": "workshop",
+    "action": "dim",
+    "level": 15
+   },
+   "want": {
+    "room": "workshop",
+    "action": "dim",
+    "level": 15
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 305.57709999999497,
+   "tokens": [
+    100,
+    29
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-6",
+   "got": {
+    "room": "hall",
+    "action": "on",
+    "level": null
+   },
+   "want": {
+    "room": "hall",
+    "action": "on",
+    "level": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 270.90840000000026,
+   "tokens": [
+    91,
+    26
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-7",
+   "got": {
+    "room": "studio",
+    "action": "dim",
+    "level": 50
+   },
+   "want": {
+    "room": "studio",
+    "action": "dim",
+    "level": 50
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 273.7523000000001,
+   "tokens": [
+    94,
+    28
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-8",
+   "got": {
+    "room": "kitchen",
+    "action": "dim",
+    "level": 25
+   },
+   "want": {
+    "room": "kitchen",
+    "action": "dim",
+    "level": 25
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 273.9290999999939,
+   "tokens": [
+    92,
+    29
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-9",
+   "got": {
+    "room": "studio",
+    "action": "off",
+    "level": null
+   },
+   "want": {
+    "room": "studio",
+    "action": "off",
+    "level": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 272.07419999999547,
+   "tokens": [
+    93,
+    26
+   ]
+  },
+  {
+   "job": 3,
+   "id": "light-10",
+   "got": {
+    "room": "workshop",
+    "action": "on",
+    "level": null
+   },
+   "want": {
+    "room": "workshop",
+    "action": "on",
+    "level": null
+   },
+   "wrong": [],
+   "invented": [],
+   "ok": true,
+   "ms": 254.67220000000088,
+   "tokens": [
+    93,
+    27
+   ]
+  }
+ ]
+}

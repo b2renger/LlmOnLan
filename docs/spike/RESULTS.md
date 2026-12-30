@@ -3380,6 +3380,48 @@ settings as the section above, one farm a round, in this order: v0.12.0 LAZY, as
 - *Not checked:* the engine's own log line that names the reason (the farm does not keep the engine's output); the picture check still misreads Basalt's wording.
 - Files: `results/pro6000-farm071-basalt{0100,0120-asshipped,0120-lazy1,0120-lazy2}-qwen4mxfp8-524k-48seats-class-*-20261230.json`.
 
+# Strata against Ollama, both on Qwen4 35B-A3B (RTX PRO 6000, the farm closed, 2026-12-30 14:44 to 15:22, by day)
+
+**Why:** the owner, 2026-12-29 (*"it could replace ollama at some point"*) and 2026-12-30 (*"Lets test strata further as an inference engine"*). **What:** [Strata](https://github.com/Niko1221/Strata)
+engine 0.1.97 with two of its own Qwen4 files, **Compact** (11.5 GB) and **Balanced** (22.6 GB), and Ollama 0.40.21 with `qwen4:35b-a3b` (Q4_K_M, 22 GB of weights on the card). 32,768 tokens a person, thinking off, one engine at a time on
+the card, both drafting ahead with the model's own head. A smaller card is imitated by leaving the rest free (`--vram-reserve-mib`; `LLAMA_ARG_FIT_TARGET`, since Ollama ignored `OLLAMA_GPU_OVERHEAD`). Each figure
+twice: `class-bench.mjs`, a new text of about 4,000 tokens, then two follow-ups.
+
+**One person, tokens a second** (once under way; in brackets, the first word on a new text):
+
+| The card has | Strata Compact | Strata Balanced | Ollama |
+|---|---|---|---|
+| 8 GB | 111 / 113 (0.9 s) | 83 / 80 (1.0 s) | 27 / 31 (5.6 to 6.3 s) |
+| 12 GB | 264 / 253 (0.6 s) | 151 / 180 (1.3 s) | 36 / 31 (5.4 to 5.8 s) |
+| 24 GB | not run: it holds whole in 17 GB | 272 / 302 (0.4 s) | 120 / 107 (3.6 to 4.3 s) |
+| all of it | 310 / 321 (0.5 s) | 335 / 307 (0.4 s) | 103 / 125 (3.7 to 4.3 s) |
+
+**Several people on the whole card, 8 places,** tokens a second for each (in brackets, the last first word on a new text):
+
+| | Strata Compact | Strata Balanced | Ollama |
+|---|---|---|---|
+| 4 | 72 / 62 (2.2 s) | 79 / 74 (1.8 s) | 41 / 25 (9.6 to 12.0 s) |
+| 8 | 36 / 41 (4.0 s) | 48 / 56 (3.5 s) | 22 / 21 (14.9 to 17.3 s) |
+
+**Are the answers as good?**
+
+| | Strata Compact | Strata Balanced | Ollama |
+|---|---|---|---|
+| The 28 questions | **23** (code 7 of 10, exact 5 of 7) | **27** | **28** |
+| The 160 short jobs, right | 58, 59, 34 | 59, 60, 36 | 56, 60, 37 |
+| one short job, in the middle | 132 to 165 ms | 105 to 146 ms | 248 to 325 ms |
+| French words refused, per 1,000 (the card's setting; penalty 1; as served) | **38.9, 31.5, 25.3** | 6.9, 6.6, 5.6 | 6.5, 5.1, 7.3 |
+
+- **Balanced is worth Ollama's Qwen4, and 2.5 to 5 times faster on a small card.** Compact isn't worth it for our people: its French is five times worse.
+- **It needs a lot of ordinary memory:** Compact held 21 GB, Balanced 33 to 42 GB (Ollama, on 8 GB, 19). So Balanced on a computer with 32 GB isn't sure to work; not tried.
+- **It isn't an engine for a class.** Its total stays near 300 tokens a second whether one person or eight ask; and it takes 16 at most. Basalt answers 32 people together.
+- **On the disk:** Balanced and what goes with it 35 GB, Ollama's 36, Compact 24.
+- **Left alone, it behaves:** one command starts it with no question asked, `strata launch --stop` stops it and gives the card back. The first start takes 141 s (it checks its files), the next ones 36 to 55 s (Ollama: 8 to 16 s). It writes in
+  `%LOCALAPPDATA%\Strata` and `%APPDATA%\Strata` whatever folder it is given. No outside call was seen in its settings; its traffic wasn't watched.
+- **Works through the interface our apps use:** French, a picture, a tool and its answer, a fixed JSON form (tried on Compact), 11 tool questions of 11 (both).
+- **Not tried:** a real student's computer (this one has a strong processor, which counts when part of the model is outside the card), a Mac, AMD, more than 32,768 tokens, our client on it, a week of use.
+- Before each run the card was empty. Physika's baking ran beside Compact's 28 questions and French, which aren't timed.
+
 # One door in front of the creative apps, against each app's own tools (RTX PRO 6000, the farm closed, 2026-12-29 20:35-21:00)
 
 **Why:** APPS_DOOR_PLAN step 0, approved the same evening. Qwen4 35B on Basalt v0.10.0 behind a scratch farm, one job at a
@@ -3541,6 +3583,29 @@ First start 0.7 to 3.4 s. Microsoft Edge 159 gives the same figures.
 - **A school laptop isn't measured yet**, and that is the figure that decides. The processor's 4.8 a second says a laptop with no usable
   graphics chip won't reach 15.
 
+## A chat that says what else it can make: LlmOnLan's own features (2026-12-30, 15:01 to 15:20)
+
+LEARN_AND_SUGGEST_PLAN's step 0. Qwen4 on the open farm spark-59f9, thinking as served, words only, no tool. The system prompt gets one rule and
+a list: ComfyQ's *Image*, LOL Vibe, the Computer, then Blender, Twinmotion and three Craft apps (`docs/spike/runs/apps_door/suggest-all.mjs`). 72 requests, half French:
+32 for a thing to be made, 39 ordinary questions (an explanation, a text, a translation, advice), and one about the apps themselves. Every answer that was
+wrong or without an offer was read by eye.
+
+| | The right feature offered | Offered on an ordinary question |
+|---|---|---|
+| A computer with everything (list of 1,454 characters) | **31 of 32**; the other offered LOL Vibe in place of Blender, for a 3D animation: it can do that | **0 of 39** |
+| A bare laptop: *Image*, LOL Vibe, the Computer (931 characters) | **20 of 20**: 19 the expected one, once LOL Vibe for a voice assistant on a page | **0 of 39** |
+
+- On the bare laptop, 12 more requests asked for what no app there does (a booklet, a logo in SVG, a 3D bottle). In 11 the answer offered the nearest thing (LOL Vibe or *Image*); the
+  twelfth wrote the 3D code in the chat and offered nothing.
+- **The offers are short and say where**: *"Je peux te construire cette chaise sous forme de scène 3D interactive dans une page web : ouvre l'onglet LOL Vibe en haut de
+  l'écran."*
+- **To watch: three offers promised what we never checked** (LOL Vibe for a print-ready A5 leaflet, for a booklet of 12 pages, for a filmed walk through a building).
+  So the list must also say what a feature does *not* do, and that is to measure again before the release.
+- **It adds no time, and that is odd enough to check.** On the 39 ordinary questions an answer takes 491 tokens in the middle with the list (569 with the short one) and
+  1,334 without any: the model thinks much less, and its text is about 30 % shorter. Here the comparison had a prompt of 37 characters; Open WebUI's chat already
+  has a longer one, so the gap may be smaller there. **Before building:** the 28-question set with and without the list, thinking on, to see that less thinking isn't less right.
+- **Not measured:** a long conversation, a second request in the same chat, Open WebUI's own prompt around it, Mistral 5 Nano.
+
 ## Thirteen creative apps through the client's own door (2026-12-30)
 
 [APPS_DOOR_PLAN](../plans/APPS_DOOR_PLAN.md) step 2, written and tried on a scratch copy of the client; nothing of it is on `main`. One job an
@@ -3613,7 +3678,9 @@ Every text asked with the script below is in the table.
 - **The quality set does not move,** thinking off, twice each: 55 of 56 as served, 55 of 56 with 0.7 and a penalty of 1.0 (06:16 to 06:18).
 - **The farm sends half of each of the card's two settings.** Qwen asks for 0.7 with a penalty of 1.5 when it does not think, and 1.0 with no penalty when it does. Nothing on the way sets a temperature, so Basalt takes the checkpoint's 1.0 for both, and the
   farm's LiteLLM adds 1.5 to both. The card says a high penalty *"may occasionally result in language mixing"*.
-- **About half of the texts keep one at the best setting,** where Mistral keeps one in ten. It is not the 4-bit file (the 8-bit one is no better), nor Basalt as such. Left: Qwen4 itself, or Basalt's way of running it. The same texts from Qwen4 on Ollama tell which.
+- **About half of the texts keep one at the best setting,** where Mistral keeps one in ten. It is not the 4-bit file (the 8-bit one is no better), nor Basalt as such. **Answered the same day: it is Qwen4 itself.** The same texts, same setting, 24 each: 6.5 on Ollama, 6.9 on
+  Strata, against 6.5 and 6.9 on Basalt. **But as served, our farm does worse than they do:** 7.3 (Ollama) and 5.6 (Strata) with the checkpoint's temperature of 1.0 **and no penalty**, against 11.8 and 16.3 with our 1.5. So the penalty at that
+  temperature is the likely cause, a case not measured on Basalt yet.
 - **The size of the gap moves from run to run:** on the 8-bit copy, 29.0 against 2.3 with 24 texts a setting (two texts as served went on in English), then 10.0 against 9.2 with 48. Judge a change on a hundred texts or more.
 - **What this does not say:** nothing about the quality of the ideas, whether three ideas asked twice are still different, or Open WebUI's own prompts. The loops of 2026-12-16 came from a bench that forces
   each reply to a length; it was not run again. The agent's tasks were not run either: they think, and this setting is for replies that do not. No setting was changed.
