@@ -86,19 +86,25 @@ export function frameAllowed(url: string, isMainFrame: boolean, pageUrl: string,
 }
 
 /** What `endGuest` reads of Electron's WebFrameMain. */
-type Frame = { name: string; url: string; osProcessId: number; framesInSubtree: Frame[] };
+type Frame = { detached: boolean; name: string; url: string; osProcessId: number; framesInSubtree: Frame[] };
 
 /**
  * End the process of one sandbox guest that stopped answering, by its frame's name; the process id it ended, or 0. Taking
  * the frame out of the page is not enough: a loop keeps its process going for about 12 s, for ever after a sketch that
  * also tried to leave for a website, and Chromium puts the next guests into that same process, where nothing starts
  * (2026-12-30, harness k12-sandbox-a-loop-after-a-refused-navigation). Only the runner's own frame, never the page's process.
+ * The guests share one process, so the others' frames are dead with it, still in the page: all but `detached` throws on a
+ * dead frame. And it never throws itself: the page waits for the answer, so an error here stops the whole window
+ * (2026-12-31, harness k12-sandbox-a-loop-in-live-leaves-the-other-closed-page-in-order).
  */
 export function endGuest(main: Frame, name: string, runnerUrl: string, kill: (pid: number) => void = (pid) => { process.kill(pid, 'SIGKILL'); }): number {
-    const guest = name ? main.framesInSubtree.find((f) => f !== main && f.name === name && sameFileUrl(f.url, runnerUrl)) : undefined;
-    const pid = guest ? guest.osProcessId : 0;
-    if (!pid || pid === main.osProcessId || pid === process.pid) return 0;
-    try { kill(pid); return pid; } catch { return 0; }   // it ended by itself in between
+    try {
+        const guest = name ? main.framesInSubtree.find((f) => !f.detached && f !== main && f.name === name && sameFileUrl(f.url, runnerUrl)) : undefined;
+        const pid = guest ? guest.osProcessId : 0;
+        if (!pid || pid === main.osProcessId || pid === process.pid) return 0;
+        kill(pid);
+        return pid;
+    } catch { return 0; }   // it ended by itself in between
 }
 
 type Deps = {
