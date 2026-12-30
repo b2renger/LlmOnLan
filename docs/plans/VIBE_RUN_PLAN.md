@@ -39,7 +39,7 @@ to run code; the direction is the same for the three models and it is the one a 
 ## What was learned on 2026-12-30
 
 **Step 1, the safety review, is done** ([RUN_SAFETY_2026-12-30](../research/RUN_SAFETY_2026-12-30.md)). Two ways were tried on Windows. Node with its doors closed let nothing out on Node 26 (on the Node 24 we ship, the network stays open), but its makers say it *"does not protect against malicious code"*.
-**A web worker in a closed, hidden window of the client let nothing out in 40 attempts, needs nothing new to ship, and runs the agent's real programs: 130 of 130 end as in plain Node.** So step 2 below is now that.
+**A web worker in a closed, hidden window of the client let nothing out by any of its 14 roads (all 14 reach us from an open one), and 130 programs of 130 that Pi's agent had run on our tasks end there as in plain Node.** It needs no new program, but a stand-in for a part of Node to write and keep. So step 2 below is now that.
 
 **It helps Qwen4 again, a little less clearly.** The same eight tasks, three times each, with the open agent Pi in place of Claude Code: 12 right of 24 without running, **18 with `node`**, 14 for our own agent
 ([RESULTS](../spike/RESULTS.md) ▸ *Pi against LOL Vibe's agent*). Here the two columns differ by the right to run code and nothing else, which the December 19 table could not say. 24 runs don't prove it (p = 0.14).
