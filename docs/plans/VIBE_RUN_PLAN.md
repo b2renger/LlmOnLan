@@ -36,6 +36,25 @@ These are small numbers (18 or 6 runs a cell), and the two columns differ by the
 to run code; the direction is the same for the three models and it is the one a person would expect. (Updated
 2026-12-20 04:30 with Qwen4's rows and the projects.)
 
+## What was learned on 2026-12-30
+
+**It helps Qwen4 again, a little less clearly.** The same eight tasks, three times each, with the open agent Pi in place of Claude Code: 12 right of 24 without running, **18 with `node`**, 14 for our own agent
+([RESULTS](../spike/RESULTS.md) ▸ *Pi against LOL Vibe's agent*). Here the two columns differ by the right to run code and nothing else, which the December 19 table could not say. 24 runs don't prove it (p = 0.14).
+
+**Node's own limits (`--permission`, reading and writing allowed in the project's folder only) are close to what step 2 needs, and not enough.** Tried on Windows in a scratch folder, with a program that attempts each thing:
+
+| The program tries to | The agent's Node 24.24, and Electron 45.7's 24.23 | Node 26.13 |
+|---|---|---|
+| Read or write a file outside the project, list the home folder | refused | refused |
+| Start another program, or a Node without limits | refused | refused |
+| Make a link to a folder outside | refused | refused |
+| **Follow a link that is already in the project** | **allowed, reading and writing** (tried on 24.24) | **allowed** (writing) |
+| **Use the network** | **allowed** | refused, unless `--allow-net` |
+| Read the environment's variables | allowed: hand it an empty list | allowed: the same |
+
+So with the Node we ship, a program could send the project's files away. Before any `run` tool: a way to close the network (Node 26 beside the agent's 24, or the operating system's sandbox), a refusal when the project holds
+a link to outside, and an empty environment. Not tried: macOS, Linux, dsh's own sandbox.
+
 ## What to build, from the smallest
 
 1. **A sandbox review, measured** (IDE_PLAN's condition). On Windows, macOS and Linux: what dsh's own sandbox for
@@ -79,7 +98,7 @@ that is not Anthropic's was not read.
 
 ## Questions for the owner
 
-1. **Go for step 1 (the sandbox review)?** It builds nothing people see. *Recommended: yes.*
+1. **Go for step 1 (the sandbox review)?** It builds nothing people see. Part of it was done on 2026-12-30, above; what is left is how to close the network, on Windows and on the Mac. *Recommended: yes. Default: it waits.*
 2. **After it, the `run` tool as described (step 2), off by default?** *Recommended: yes if step 1 shows the folder
    and the network can be closed on Windows, the OS most of the school's laptops run; otherwise the tool waits.*
 3. **Should the docs say how to point a coding tool at a farm?** The farm already lets one through (above). A page

@@ -489,7 +489,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      MediaPipe 0.10.35 for bodies); ten minutes on a school laptop are left.
   5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4). Neutrino-2 was run on 2026-12-30, its network cut:
      as right as Qwen4 on the three jobs, so nothing changes for the farm.
-  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. Approved for the night of 2026-12-30 (*"tonight"*); its runner is ready.
+  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. **Done 2026-12-30:** ours 14 of 24, Pi 12, Pi running `node` 18. Our agent stays; the next step is [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md)'s safety review, the owner's to say.
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
      evening (22 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
@@ -527,7 +527,7 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
   20:48: *"maybe we should add this possibility"*). Measured in the coding lab: the same model through LOL Vibe's
   agent (which runs nothing) and through Claude Code (which may run `node`): Muse Glimmer 1.5 15/18 against 18/18 on
   the lab tier, Mistral 5 Nano 17/18 against 18/18, Qwen4 14/18 against 17/18, and on the two-file projects Qwen4
-  1/6 against 5/6. Proposed: a measured sandbox review first (IDE_PLAN §5 C's condition), then a `run` tool for one
+  1/6 against 5/6. On 2026-12-30, Pi with and without `node`: 18 and 12 of 24; and Node 24's own limits leave the network open. Proposed: a measured sandbox review first (IDE_PLAN §5 C's condition), then a `run` tool for one
   program in the project's folder, no network, off by default. Three questions; the third is now whether the docs
   should say how to point a coding tool at a farm, which a farm as released already serves (measured through
   spark-59f9's gate, 2026-12-20). **S** then **M**. LOL Vibe.

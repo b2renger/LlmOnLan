@@ -31,7 +31,7 @@ way to use a whole graph as one tool, or behind a page.
 | 3 | [**The Computer sees and hears**](COMPUTER_SENSES_PLAN.md) | the cups found on a photo; a sketch that follows your hand | S or M a step | a school laptop for ten minutes; a webcam |
 | 4 | [**LOL Motion**](LOL_MOTION_PLAN.md) | three short test films (**made**, *"pretty basic"*: now subjects and styles) | M, then L for the window | your eye on the films; a yes to Blender in the background; a sentence for privacy.md (ComfyQ) |
 | 5 | [**Helper models**](HELPER_MODELS_PLAN.md): Neutrino-2, Superintelligence-1 | a table: who picks the right tool, how fast | S | a yes to run Neutrino-2's closed engine (both downloads approved) |
-| 6 | [**Pi**](PI_TRIAL_PLAN.md) | a table: Pi against LOL Vibe's agent | S and a night or two | a night with the farm closed |
+| 6 | [**Pi**](PI_TRIAL_PLAN.md) | **done 2026-12-30:** 14, 12 and 18 of 24 | S | nothing: the next question is VIBE_RUN_PLAN's |
 | 7 | [Gemini Live](GEMINI_LIVE_PLAN.md) | set aside: plan 8 instead | | |
 | 8 | [**A live conversation, local**](LOCAL_LIVE_PLAN.md) | *Converse* answers in under a second | S a step at first | a yes to 25 GB for the experiment |
 | 9 | [**Teach a model**](TEACH_A_MODEL_PLAN.md) | your five objects recognised, with an honest *sure at 94 %* | S, then M a step | ten objects that look alike |

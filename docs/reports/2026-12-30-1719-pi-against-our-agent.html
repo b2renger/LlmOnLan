@@ -32,7 +32,7 @@
 
 <h2>Five ideas from Pi's code</h2>
 <ol>
-<li><strong>Run its own program</strong>, held to the project's folder. The one to do first.</li>
+<li><strong>Run its own program</strong>, held to the project's folder. The one to do first, once it is safe (below).</li>
 <li><strong>Tell the model its real name.</strong> Pi's authors saw Qwen4 think much less when nobody tells it its name, and we don't. With its name it may be right more often, and slower. To measure.</li>
 <li><strong>Say it when a long answer is cut</strong> in the middle of a file, so that the agent goes on. Ours stops.</li>
 <li><strong>Let the person speak while the agent works.</strong> Ours can already do it inside; there is no field for it.</li>
@@ -40,10 +40,11 @@
 </ol>
 
 <h2>What I need from you</h2>
-<p><strong>Shall I write the plan for letting LOL Vibe's agent run the program it has written?</strong> The plan only, with its safety tests: <code>node</code> alone, inside the project's folder. I recommend yes. Without an answer, I write the plan and build nothing.</p>
+<p><strong>Shall I do the safety review that must come before our agent runs its own programs?</strong> I tried the limits we would use. They stop a program from reading your other files and from starting anything else. But the version of Node we ship leaves the network open: a bad program could send the project away. The review finds how to close it, on Windows and on the Mac. It builds nothing in the app.</p>
+<p>I recommend yes. Without an answer, it waits, as since 21 December.</p>
 
 <h2>To read more</h2>
-<p><a href="../spike/RESULTS.md">All the figures</a> (Pi against LOL Vibe's agent) · <a href="../plans/PI_TRIAL_PLAN.md">the plan of the test</a> · <a href="../research/PI_IDEAS_2026-12-30.md">the ideas, with their place in the code</a></p>
+<p><a href="../spike/RESULTS.md">All the figures</a> (Pi against LOL Vibe's agent) · <a href="../plans/PI_TRIAL_PLAN.md">the plan of the test</a> · <a href="../plans/VIBE_RUN_PLAN.md">the plan for running programs</a> · <a href="../research/PI_IDEAS_2026-12-30.md">the ideas, with their place in the code</a></p>
 </main>
 </body>
 </html>

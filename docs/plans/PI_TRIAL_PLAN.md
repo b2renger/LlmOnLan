@@ -57,10 +57,10 @@ a Pi extension (one can refuse a tool call), and tested as hard as today's.
 | Pi, allowed to run `node` in the project's folder | **18** | 29 s |
 
 [RESULTS](../spike/RESULTS.md) ▸ *Pi against LOL Vibe's agent*. **Keep our agent:** Pi is not better. **What helps is to let the agent run the program it has just written.** 24 runs a side do not prove it, but it goes the way
-Claude Code pointed on 20 December. So of the three ends of step 3 I recommend the second: a plan for `node` in LOL Vibe, held to the project's folder by Node's own permission mode, with nothing else allowed. It is a question of
-safety first, so it gets its own plan and its own tests before any code.
+Claude Code pointed on 20 December. So of the three ends of step 3 I recommend the second, whose plan exists since 20 December: [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md). It is a question of safety first: Node's own limits
+hold the files, not the network (measured the same day, in that plan).
 
 ## Question
 
 1. ~~A night with the farm closed for step 2?~~ Done on the afternoon of 2026-12-30.
-2. **Shall I write the plan for letting LOL Vibe's agent run the program it wrote, `node` only, inside the project's folder?** The plan only, no code. Recommended: yes. *Default: yes, the plan.*
+2. **Shall LOL Vibe's agent run the program it wrote?** Asked in [VIBE_RUN_PLAN](VIBE_RUN_PLAN.md), question 1: its safety review first. Recommended: yes. *Default: it waits.*
