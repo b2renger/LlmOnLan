@@ -268,6 +268,14 @@ export default [
             await until(h, (s) => !s.busy && s.checked && s.film.shots[0].ask === 'Lina walks.' && s.film.shots[0].effect === true && s.film.shots[0].over === true);
             await press(h, '.film-with input[data-app="effectcraft"]'); await until(h, (s) => s.film.shots[0].effect === false && s.checked);
             await shows('other', true, 'the shot itself, under the drawing');
+            // And it stays off when the agent writes the list again: that is the person's choice, not the agent's.
+            await h.eval((l) => { const c = window.LolChat.app; void c.controller.send({ threadId: c.state.threadId, text: `write film.json: ${l}` }); return true; }, LIST.replace('She finds a bike.', 'She finds a red bike, and lingers.'));
+            // The panel reads the list in the middle of the turn too, at the farm's tick.
+            for (let i = 0; i < 100 && !fs.readFileSync(path.join(dir, 'film.json'), 'utf8').includes('red bike'); i += 1) await new Promise((r) => setTimeout(r, 50));
+            await h.eval(() => { window.LolChat.app.bus.emit('farm:tick', { caps: window.LolChat.app.farm.get(), now: Date.now() }); return true; });
+            await until(h, (s) => s.busy && /red bike/.test(s.film.shots[1].ask));
+            const again = await until(h, (s) => !s.busy && s.checked && /red bike/.test(s.film.shots[1].ask) && typeof s.film.shots[0].effect === 'boolean');
+            h.eq([again.film.shots[0].effect, again.film.shots[0].over], [false, true], 'switched off, it stays off');
             // A drawing that is no picture: the shot plays without it, and its line in the list says so.
             fs.writeFileSync(at('over.webp'), 'not a picture'); await press(h, '.film-with input[data-app="effectcraft"]');
             await shows('green', false, 'the shot without the drawing'); h.assert(/over\.webp (does not open|ne s'ouvre pas)/.test(await why()), await why());

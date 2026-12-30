@@ -6,6 +6,7 @@
 //   "replace <old> with <new> in <file>" → an `edit` tool call that really edits it, with meta.diffs
 //   "read <file>"                      → a `read` call (a missing file is an isError result)
 //   "slow"                             → the turn waits 60 s before it answers (for Stop)
+//   "linger"                           → the turn goes on 2 s after its files are written (what a view shows meanwhile)
 //   "crash"                            → the process dies mid-turn (for the runtime-died path)
 //   "farm-full"                        → the turn ends on the seat gate's 429, as dsh reports it (RATE_LIMIT, not retried)
 //   "think-only"                       → one step that only thinks, then `stop`: no text, no tool call
@@ -170,6 +171,7 @@ async function turn(sessionId, text) {
       return { text: fs.readFileSync(abs, 'utf8') };
     });
   }
+  if (/linger/.test(text)) await sleep(2000);
   event(sessionId, 'assistant/message', {
     turn: 1, step, usage: { inputTokens: 120, outputTokens: 30, totalTokens: 150 },
     message: { role: 'assistant', content: [{ type: 'reasoning', text: 'Done.' }, { type: 'text', text: `Done. I saw: ${text}${/mcp\?/.test(text) ? ` [the Computer's token: ${process.env.LOL_MCP_TOKEN ? 'set' : 'unset'}]` : ''}` }], source: { kind: 'model', replayState: { response: { stopReason: 'stop' } } } },

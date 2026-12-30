@@ -489,11 +489,12 @@ function createPanel(host, app) {
     await ask(ids.filter((/** @type {string} */ s) => found.some((f) => f.id === s)), '', { text: askMend(film, found), left: due.left - 1 });
   }
 
+  /** The list as it was when the agent's turn began: it is read again in the middle of the turn, without the person's choices on what was done by hand. @type {any} */ let before = null;
   /** The folder as it is now. @returns {Promise<boolean>} a file came or went */
   async function refresh() {
     /** A work done by hand that is new in the folder is written in the list in memory, whichever way this ends. */
-    const was = film; const works = async () => { if (film && !busy) { const h = withHands(film, paths, was); if (h !== film) await save(h, false); } };
-    const at = epoch; const id = projectId;
+    const works = async () => { if (film && !busy) { const h = withHands(film, paths, before || was); before = null; if (h !== film) await save(h, false); } };
+    const was = film; const at = epoch; const id = projectId;
     const r = await app.projects.listFiles(id);
     if (at !== epoch) return false;
     const next = r && r.ok ? r.files.map((/** @type {any} */ f) => f.path) : [];
@@ -517,7 +518,7 @@ function createPanel(host, app) {
     epoch += 1; const at = epoch;
     const own = ctx && ctx.thread; thread = own || (app.controller.current().thread) || null;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
-    if (id !== projectId) { unmount(); projectId = id; film = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); serveUrl = ''; pictures.clear(); rows = new Map(); }
+    if (id !== projectId) { unmount(); projectId = id; film = null; before = null; filmWhy = ''; paths = []; picked = ''; lookNote = ''; work.clear(); serveUrl = ''; pictures.clear(); rows = new Map(); }
     if (projectId) {
       const meta = await app.projects.meta(projectId);
       if (at !== epoch) return;
@@ -542,7 +543,7 @@ function createPanel(host, app) {
   }
   const mineNow = (/** @type {any} */ p) => !!(p && p.message && thread && p.message.threadId === thread.id && projectId);
   const offs = [
-    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; endLook(); lookNote = ''; busy = true; came = false; paint(); }),
+    app.bus.on(EV.STREAM_START, (/** @type {any} */ p) => { if (!mineNow(p)) return; endLook(); lookNote = ''; before = before || film; busy = true; came = false; paint(); }),
     app.bus.on(EV.FARM_TICK, () => { void watch(); void look(); }),
     app.bus.on(EV.STREAM_END, async (/** @type {any} */ p) => {
       if (!mineNow(p)) return;
