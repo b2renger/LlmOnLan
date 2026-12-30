@@ -1362,7 +1362,7 @@ export const run = {
     + 'Give one of these: tests: true (every test file, like node --test; add file for one of them); file (a .js, .mjs or .cjs file of the project, with its args); '
     + 'code (a few lines to try: require("./file.js") starts from the project folder). '
     + 'It sees the text files of the project, with assert, node:test, path, util, events, and fs on those files. There is no network, no package, no page (document, window) and no other program. '
-    + 'It is stopped after 10 seconds. What it writes is not kept: make the files of the project with write.',
+    + 'It is stopped after 10 seconds. What it writes or deletes there changes nothing in the project: make its files with write, and try things with code, not with a file you would then want to delete.',
   parameters: { type: 'object', additionalProperties: false, properties: {
     tests: { type: 'boolean', description: 'Run the tests of the project: every file named like colours.test.js, in any folder, and every .js file in a folder named test' },
     file: { type: 'string', description: 'A JavaScript file of the project, from its folder: tools/count.js' },

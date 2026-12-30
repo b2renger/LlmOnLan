@@ -34,8 +34,9 @@ export interface RunResult {
     code: number;
     out: string;
     err: string;
-    /** The files it wrote, which are not kept. */
+    /** The files it wrote, and those of the project it deleted, in its own copy: neither is kept. */
     wrote: string[];
+    gone: string[];
     tests: { pass: number; fail: number };
 }
 export interface RunElectron {
@@ -109,7 +110,8 @@ const WORDS_HEAD = 1500; const WORDS_TAIL = 2500;
 export function runWords(r: RunResult, o: { ms?: number; memoryMb?: number } = {}): { ok: boolean; text: string } {
     const cut = (s: string) => (s.length <= WORDS_HEAD + WORDS_TAIL ? s : `${s.slice(0, WORDS_HEAD)}\n… (${s.length - WORDS_HEAD - WORDS_TAIL} characters left out) …\n${s.slice(-WORDS_TAIL)}`);
     const said = cut([r.out.trimEnd(), r.err.trimEnd()].filter(Boolean).join('\n'));
-    const files = r.wrote.length ? `\n(It wrote ${r.wrote.join(', ')}. A run keeps no file: make with write what the project needs.)` : '';
+    const files = (r.wrote.length ? `\n(It wrote ${r.wrote.join(', ')}. A run keeps no file: make with write what the project needs.)` : '')
+        + (r.gone.length ? `\n(It deleted ${r.gone.join(', ')} in its own copy only: the project still has it, and a run cannot delete it. If it is there for nothing, say so to the person.)` : '');
     const printed = said ? `\n${said}` : '\n(It printed nothing.)';
     if (r.ended === 'done') return r.code === 0 ? { ok: true, text: (said || '(It ended well and printed nothing.)') + files } : { ok: false, text: `The program ended with code ${r.code}.${printed}${files}` };
     if (r.ended === 'time') return { ok: false, text: `The program was stopped after ${Math.round((o.ms ?? RUN_MS) / 1000)} seconds: a loop that does not end, or something it waits for that never comes. What it had printed:${printed}` };
@@ -167,12 +169,13 @@ export function readAnswer(raw: unknown): RunResult {
     const obj = (v: unknown): Record<string, unknown> => { try { const o = typeof v === 'string' && v.length < 4_000_000 ? JSON.parse(v) : null; return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
     const a = obj(raw); const e = obj(a.end);
     const words = (v: unknown) => (typeof v === 'string' ? v.slice(0, RUN_WORDS) : '');
+    const names = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 20).map((x) => (x as string).slice(0, 200)) : []);
     const count = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? Math.min(v as number, 1e6) : 0);
     const ended = a.ended === 'done' || a.ended === 'time' ? a.ended : 'broke';
     return {
         ended, out: words(a.out), err: words(a.err),
         code: ended === 'done' && Number.isInteger(e.code) ? Math.max(0, Math.min(255, e.code as number)) : 1,
-        wrote: Array.isArray(e.wrote) ? e.wrote.filter((x) => typeof x === 'string').slice(0, 20).map((x) => (x as string).slice(0, 200)) : [],
+        wrote: names(e.wrote), gone: names(e.gone),
         tests: { pass: count(e.pass), fail: count(e.fail) },
     };
 }
@@ -180,7 +183,7 @@ export function readAnswer(raw: unknown): RunResult {
 /** Runs programs one at a time, each in a window of its own that is destroyed with it. */
 export function createProgramRunner(o: RunOptions): { run(q: RunRequest, signal?: AbortSignal): Promise<RunResult> } {
     const ms = o.ms ?? RUN_MS; const memoryMb = o.memoryMb ?? RUN_MEMORY_MB;
-    const none = (ended: RunResult['ended'], err = ''): RunResult => ({ ended, code: 1, out: '', err, wrote: [], tests: { pass: 0, fail: 0 } });
+    const none = (ended: RunResult['ended'], err = ''): RunResult => ({ ended, code: 1, out: '', err, wrote: [], gone: [], tests: { pass: 0, fail: 0 } });
     let last: Promise<unknown> = Promise.resolve();
 
     async function runOne(q: RunRequest, signal?: AbortSignal): Promise<RunResult> {

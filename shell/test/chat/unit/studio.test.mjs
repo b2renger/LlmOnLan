@@ -1119,7 +1119,7 @@ export default (test) => {
 
   test('studio: "Let the agent run its code" — the tool is there only with the switch AND a window to run in; what it asks is checked here, a run that went wrong is an error of the tool, and the turn\'s end ends it', async () => {
     /** @type {{q: any, signal: AbortSignal}[]} */ const asked = [];
-    const well = { ended: 'done', code: 0, out: 'three\n', err: '', wrote: [], tests: { pass: 0, fail: 0 } };
+    const well = { ended: 'done', code: 0, out: 'three\n', err: '', wrote: [], gone: [], tests: { pass: 0, fail: 0 } };
     /** @type {any} */ let next = well;
     const r = rig({ runProgram: (/** @type {any} */ q, /** @type {AbortSignal} */ signal) => { asked.push({ q, signal }); return next === 'hang' ? new Promise((ok) => signal.addEventListener('abort', () => ok({ ...well, ended: 'stopped', code: 1, out: '' }))) : Promise.resolve(next); } });
     const patchFile = path.join(r.data, 'lol-studio', 'dsh', 'profiles', 'sdk', 'cordis.patch.yml');
@@ -1187,7 +1187,7 @@ export default (test) => {
     });
     await new Promise((r) => server.listen(0, '127.0.0.1', () => r(null)));
     let runs = 0;
-    const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 }, runProgram: async () => { runs++; return { ended: 'done', code: 0, out: 'it runs\n', err: '', wrote: [], tests: { pass: 0, fail: 0 } }; } });
+    const r = rig({ runtime: { node, bin }, farm: { endpoint: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/v1`, key: null, ctxPerSlot: 32768 }, runProgram: async () => { runs++; return { ended: 'done', code: 0, out: 'it runs\n', err: '', wrote: [], gone: [], tests: { pass: 0, fail: 0 } }; } });
     fs.writeFileSync(path.join(r.dir, 'a.js'), '');
     const tools = () => asked[asked.length - 1].tools.map((/** @type {any} */ x) => x.function.name);
     try {

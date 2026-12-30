@@ -439,8 +439,9 @@ globalThis.nodeLike = async ({ files: given, others, argv, most, cwd }) => {
 
   // ---- the end: nothing left to wait for, process.exit, or an error nobody caught
   const wrote = () => [...touched].filter((k) => k.startsWith(`${ROOT}/`) && files.has(k)).map(label);
+  const gone = () => [...touched].map(label).filter((k) => Object.hasOwn(given, k) && !files.has(`${ROOT}/${k}`));   // the project's, deleted or renamed
   let ended = false;
-  const end = () => { if (ended) return; ended = true; post({ end: JSON.stringify({ code, pass: results.pass, fail: results.fail, wrote: wrote() }) }); };
+  const end = () => { if (ended) return; ended = true; post({ end: JSON.stringify({ code, pass: results.pass, fail: results.fail, wrote: wrote(), gone: gone() }) }); };
   const settle = async () => {
     while (code === null) {
       if (alive()) { await new Promise((r) => { wake = r; }); continue; }

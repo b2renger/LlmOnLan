@@ -186,6 +186,10 @@ export default [
             const kept = await ask(h, "run code: require('fs').writeFileSync('made.txt', 'x'); console.log(require('fs').readdirSync('.').includes('made.txt'))");
             h.assert(/\[ran: true\s+\(It wrote made\.txt\. A run keeps no file/.test(kept.text), kept.text);
             h.assert(!(await files()).includes('made.txt'), 'the project does not have it');
+            // Nor is what it deletes: seen with the real model, which believed its own trial file gone.
+            const gone = await ask(h, "run code: require('fs').unlinkSync('count.js'); console.log(require('fs').existsSync('count.js'))");
+            h.assert(/\[ran: false\s+\(It deleted count\.js in its own copy only: the project still has it/.test(gone.text), gone.text);
+            h.assert((await files()).includes('count.js'), 'the project still has it');
             const out = await ask(h, 'run file ../../else.js');
             h.assert(/Only a file of this project can be run/.test(out.text), out.text);
             const net = await ask(h, "run code: fetch('http://127.0.0.1:9/').then(() => console.log('GOT OUT'))");

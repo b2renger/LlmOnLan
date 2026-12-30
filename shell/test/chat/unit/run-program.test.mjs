@@ -48,20 +48,22 @@ export default (/** @type {any} */ test) => {
   });
 
   test('run-program: the window\'s answer is words from a program nobody checked: every type and size is made here', () => {
-    const good = P.readAnswer(JSON.stringify({ ended: 'done', out: 'a', err: '', end: JSON.stringify({ code: 0, pass: 2, fail: 0, wrote: ['x.txt'] }) }));
-    assert.deepEqual(good, { ended: 'done', code: 0, out: 'a', err: '', wrote: ['x.txt'], tests: { pass: 2, fail: 0 } });
-    const none = { ended: 'broke', code: 1, out: '', err: '', wrote: [], tests: { pass: 0, fail: 0 } };
+    const good = P.readAnswer(JSON.stringify({ ended: 'done', out: 'a', err: '', end: JSON.stringify({ code: 0, pass: 2, fail: 0, wrote: ['x.txt'], gone: ['y.js'] }) }));
+    assert.deepEqual(good, { ended: 'done', code: 0, out: 'a', err: '', wrote: ['x.txt'], gone: ['y.js'], tests: { pass: 2, fail: 0 } });
+    const none = { ended: 'broke', code: 1, out: '', err: '', wrote: [], gone: [], tests: { pass: 0, fail: 0 } };
     for (const x of [undefined, null, 4, {}, 'not json', '[]', '"x"', 'null', 'x'.repeat(5_000_000)]) assert.deepEqual(P.readAnswer(x), none);
-    const odd = P.readAnswer(JSON.stringify({ ended: 'done', out: { a: 1 }, err: ['x'], end: JSON.stringify({ code: 'no', pass: -1, fail: '3', wrote: [1, 'y'.repeat(999), null] }) }));
-    assert.deepEqual(odd, { ended: 'done', code: 1, out: '', err: '', wrote: ['y'.repeat(200)], tests: { pass: 0, fail: 0 } }, 'no exit code is not a good end');
+    const odd = P.readAnswer(JSON.stringify({ ended: 'done', out: { a: 1 }, err: ['x'], end: JSON.stringify({ code: 'no', pass: -1, fail: '3', wrote: [1, 'y'.repeat(999), null], gone: 'all' }) }));
+    assert.deepEqual(odd, { ended: 'done', code: 1, out: '', err: '', wrote: ['y'.repeat(200)], gone: [], tests: { pass: 0, fail: 0 } }, 'no exit code is not a good end');
     assert.equal(P.readAnswer(JSON.stringify({ ended: 'done', out: 'x'.repeat(200000), end: '{"code":0}' })).out.length, P.RUN_WORDS);
   });
 
   test('run-program: what the agent is told, whatever the end', () => {
-    const r = { ended: 'done', code: 0, out: '', err: '', wrote: [], tests: { pass: 0, fail: 0 } };
+    const r = { ended: 'done', code: 0, out: '', err: '', wrote: [], gone: [], tests: { pass: 0, fail: 0 } };
     assert.deepEqual(P.runWords({ ...r, out: '4\n' }), { ok: true, text: '4' });
     assert.deepEqual(P.runWords(r), { ok: true, text: '(It ended well and printed nothing.)' });
     assert.match(P.runWords({ ...r, wrote: ['a.txt'] }).text, /It wrote a\.txt\. A run keeps no file/);
+    // Qwen4, 2026-12-31: it deleted its own trial file in a run, and believed the project rid of it.
+    assert.match(P.runWords({ ...r, gone: ['verify.js'] }).text, /It deleted verify\.js in its own copy only: the project still has it/);
     assert.deepEqual(P.runWords({ ...r, code: 1, out: 'a\n', err: 'Uncaught Error: b\n' }), { ok: false, text: 'The program ended with code 1.\na\nUncaught Error: b' });
     assert.match(P.runWords({ ...r, ended: 'time', code: 1, out: 'half' }).text, /stopped after 10 seconds[\s\S]*half/);
     assert.match(P.runWords({ ...r, ended: 'memory', code: 1 }).text, /more than 600 MB/);
