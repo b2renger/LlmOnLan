@@ -3,7 +3,8 @@
 **Status: the test (steps 1 to 3) and both downloads approved by the owner, 2026-12-29 (20:22).
 Measured the same evening ([RESULTS](../spike/RESULTS.md#helper-models-2026-12-29)): Qwen4 with thinking off is right 56, 60 and 35 times
 (of 60, 60, 40) in about 0.3 s; Laya 36 and 39; Superintelligence-1 4, 22 and 0. So no helper earns its place on these three
-jobs, and none is built. Neutrino-2 is downloaded and not run: its closed engine waits for the owner's yes.** The owner's words (19:46), on Neutrino-2 and
+jobs, and none is built. Neutrino-2, run on 30 December with its network cut (the owner's yes, 13:56), is as right as Qwen4: 56, 59 and 38.
+It changes nothing for the farm, which has Qwen4 already; it is the first candidate for a computer with no farm.** The owner's words (19:46), on Neutrino-2 and
 Superintelligence-1: *"don't be so sure, superintelligence and neutrino could be specialized side models that could run as
 agents for specific tasks (for instance superintelligence could only run on computer or as a specialized agent in lol
 vibe)"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the models are read in

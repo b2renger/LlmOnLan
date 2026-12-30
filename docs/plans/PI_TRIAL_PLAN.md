@@ -1,7 +1,8 @@
 # PI_TRIAL_PLAN: the Pi agent against LOL Vibe's, on our own tasks
 
-**Status: proposed, 2026-12-29.** Pi's download is approved and done (*"Yes you can download pi"*, 19:46); the comparison
-changes nothing in the product and waits for a free graphics card. Using Pi in LlmOnLan would be a second decision. Part of
+**Status: approved by the owner, 2026-12-30** (*"tonight"*, 13:56; and *"we don't want to replace but we can always dive in the code and see if ideas
+would be interesting for us"*). Step 1 is done (`docs/spike/ide/pi-run.js`, `pi-fence.ts`, tried on the Spark farm); step 2 runs in the night of 30 December. What
+Pi's code taught us: [PI_IDEAS](../research/PI_IDEAS_2026-12-30.md). Using Pi in LlmOnLan would be a second decision. Part of
 [the overview](NEXT_CHAPTER_OVERVIEW.md). Size **S** for the runner, one or two nights for the runs.
 
 ## What Pi is

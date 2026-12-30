@@ -3472,8 +3472,74 @@ freely, it had none right.
   sentence says no number and the example says 1, *mercredi* left in French, *studio* for *room*, no ink named for black.
 - **What this does not say:** no person has checked the examples; 60 of 60 cannot separate good models; what the job costs a class of 30
   that is writing at the same time was not measured.
-- **Neutrino-2 was not run:** downloaded (4.8 GB), but its closed engine is a program to install, which the owner has not said yes to in so
-  many words.
+- **Neutrino-2 was run the next day**, below.
+
+### Neutrino-2 on the same three jobs (2026-12-30, 14:20 to 14:32)
+
+Its closed engine (`fermion-research` 0.3.46) ran in WSL on the PRO 6000 **with the network cut**: a network of its own with nothing but
+loopback (`unshare -rn`), checked from inside before each run (pypi.org and 1.1.1.1 both unreachable). Same examples, same script, thinking
+off (`reasoning_effort: none`); asked with `low`, the answers were the same, probably because the script also switches thinking off in the template.
+
+| | **Neutrino-2** | Qwen4, thinking off (above) |
+|---|---|---|
+| 1. Which app fits this request, 60 | **56** (60 counting a second app that would do), 139 ms | 56 (59), 318 ms |
+| 2. Which way does this text go, 60 | **59**, 120 ms | 60, 248 ms |
+| 3. A sentence into fields, 40 | **38**, 232 ms | 35, 321 ms |
+
+- **As right as Qwen4 on these three jobs.** The times can't be compared: Qwen4's were taken on a Spark, over the network.
+- **It isn't small on the graphics card:** the file is 4.8 GB, but the engine took 23.4 GB there, 28.8 GB after the runs, with a context of
+  8,192 as with 131,072 tokens.
+- **A class at once:** 30 people, one short question each, 4 conversations at a time: 20 answered (all right, the last after 2.3 s) and 10
+  were not. Its default of 16 conversations was not tried with 30 people.
+- **Without the graphics card** (its processor mode, 8 threads): 5.7 GB of memory, and slow. The 160 questions had not finished after 400 s
+  (more than 2.5 s each), and of 30 people at once 14 were answered in three minutes. Enough for one person on a computer with no graphics
+  card, not for a class.
+- **Not checked:** what it is worth in a longer task or with tools; its speed on a student's 6 GB card, which its page promises.
+
+## physika through Blender's tool: with a guide and without (2026-12-30, 14:35 to 14:53)
+
+[physika](https://github.com/voyager-so/physika) 0.5.0 (the add-on, GPL, installed by hand in Blender 5.1) bakes cloth and jelly on the
+graphics card. **First by hand:** a silk of 6,561 points dropped on a ball, 250 frames baked in 34.9 s, no point inside the ball.
+
+**Then by the model.** Qwen4 on the open farm spark-59f9, the client's own Blender tool, a background Blender, two tasks three times each,
+checked in Blender (`docs/spike/blender/tasks/p01-silk`, `p02-gelee`): a silk that must hang over a ball, a jelly cube that must squash on
+the ground without going through it.
+
+| | Passed | Time a task | Calls |
+|---|---|---|---|
+| Blender's tool alone | **1 of 6** | 48 to 163 s, and one stopped after more than 5 min in one call | 13 to 34 |
+| with [the guide](blender/physika-guide.txt) (11 lines, given as the system prompt) | **6 of 6** | 29 to 97 s | 7 to 24 |
+
+Without the guide the model bakes with Blender's own solver and says it used Physika (2 of the 5 failures), or bakes nothing (2). So
+APPS_DOOR_PLAN's step 6 is the right shape: no new tool, only the guide, given when the add-on is there. Six runs a side: enough for a gap
+this wide, not for a finer one. Not tried: hair, liquids, destruction, a Blender with its window open.
+
+## Seeing in our own window: how many pictures a second (2026-12-30, by day)
+
+COMPUTER_SENSES_PLAN's step 0, on this computer (RTX PRO 6000), in Electron 45.7.0, pictures of 1280 × 720, from the picture to the numbers.
+Two runs. Tools: `docs/spike/vision/`. The drawn boxes and points were checked by eye.
+
+| Job | Model | Size | On the graphics card | On the processor |
+|---|---|---|---|---|
+| Body, 33 points | MediaPipe | 5.8 MB | 338 / 343 a second | not run |
+| Hands | MediaPipe | 7.8 MB | 196 / 221 | not run |
+| Face | MediaPipe | 3.8 MB | 271 / 302 | not run |
+| 80 everyday objects | LibreYOLO26 n | 13.7 MB | 54 / 55 | **4.9 / 4.8** |
+| 80 everyday objects | LibreYOLO26 s | 37 MB | 49 / 53 | not run |
+| Several bodies, 17 points | LibreYOLO26 n | 17.8 MB | 41 / 38 | not run |
+| Several bodies, 17 points | LibreYOLO26 s | 47.1 MB | 36 / 35 | not run |
+
+First start 0.7 to 3.4 s. Microsoft Edge 159 gives the same figures.
+
+- **For *Objects*, LibreYOLO26 wins** over RF-DETR Nano, for a plain reason: RF-DETR's half-precision file answers wrongly on the graphics
+  card with ONNX Runtime Web 1.31.1, its full file hangs the page, the older route fails on one operation (`GridSample`). On the processor
+  it is right, at 1.2 pictures a second. Which of the two finds more objects was not measured.
+- **MediaPipe 1.0.0 and later send use figures to Google** (its README, *Privacy Notice*, June 2026; the pictures stay on the device, the
+  developer must ask consent). We saw the request because our page refuses the network. **Version 0.10.35 doesn't** (read in its code): pin it,
+  and keep the page's own rule that refuses every outside request.
+- **A web page opened over the LAN can't use the graphics card** (browsers keep WebGPU for `https` and local pages). A window of our app can.
+- **A school laptop isn't measured yet**, and that is the figure that decides. The processor's 4.8 a second says a laptop with no usable
+  graphics chip won't reach 15.
 
 ## Thirteen creative apps through the client's own door (2026-12-30)
 

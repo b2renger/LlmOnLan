@@ -1,0 +1,1 @@
+Avec Physika, fais tomber l'objet Gelee sur l'objet Sol : c'est de la gelée, elle doit s'écraser un peu en touchant le sol, sans le traverser. L'animation dure 48 images.

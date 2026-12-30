@@ -197,6 +197,10 @@ chats after an engine update).
 
 ## Later: only with people or machines a session does not have
 
+- **How fast a school laptop sees** (10 min, any time; COMPUTER_SENSES_PLAN step 0). Copy
+  `C:\Users\ateliernum\Documents\code\LlmOnLan\shell\dist\LlmOnLan-vision-test.zip` (146 MB) to an ordinary student laptop, unzip it, double-click
+  `test.html` (Edge or Chrome), **Start the test**, wait about 2 minutes, **Copy**, and send me the text. It uses pictures of its own: no camera, nothing
+  installed, nothing sent.
 One line each, with the archive's ids; the steps are in the archive, and a session writes the test here, short, when
 its time comes. The rest of the archive is checked by the suites or goes to the sessions
 ([TEST_AUTOMATION_PLAN](plans/TEST_AUTOMATION_PLAN.md) ▸ *The triage*).

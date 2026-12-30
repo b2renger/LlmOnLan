@@ -158,7 +158,8 @@ async def run_task(mcp, tools, allowed, name, rep, a, key):
     task = TASKS / name
     reset(task)
     prompt = (task / "prompt.txt").read_text(encoding="utf-8").strip()
-    messages = [{"role": "user", "content": prompt}]
+    system = Path(a.system).read_text(encoding="utf-8").strip() if a.system else ""
+    messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     t0 = time.time()
     rec = {"label": a.label, "model": a.model, "task": name, "rep": rep, "end": "max-steps", "steps": 0, "calls": [],
            "failed_calls": 0, "completion_tokens": 0, "final": ""}
@@ -230,7 +231,7 @@ async def main():
     p.add_argument("--base-url", help="the model's OpenAI-compatible /v1")
     p.add_argument("--model")
     p.add_argument("--key-file", help="a file that holds the API key, if the server wants one")
-    p.add_argument("--tasks", default="", help="names under tasks/, comma-separated (default: all)")
+    p.add_argument("--tasks", default="", help="names under tasks/, comma-separated (default: the b tasks; the p ones need the Physika add-on)")
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--out", default="", help="results file, one JSON line a run (default: results/<label>__blender.jsonl beside the spike's results)")
     p.add_argument("--bridge-port", type=int, default=19876)
@@ -244,8 +245,9 @@ async def main():
     p.add_argument("--top-p", type=float)
     p.add_argument("--top-k", type=int)
     p.add_argument("--effort", default="", help="reasoning_effort to send (default: none, the model's own)")
+    p.add_argument("--system", default="", help="a text file given to the model as its system prompt (a guide, to measure what it changes)")
     a = p.parse_args()
-    names = [t for t in a.tasks.split(",") if t] or sorted(d.name for d in TASKS.iterdir() if d.is_dir())
+    names = [t for t in a.tasks.split(",") if t] or sorted(d.name for d in TASKS.iterdir() if d.is_dir() and d.name.startswith("b"))
     os.environ["BLENDER_MCP_HOST"], os.environ["BLENDER_MCP_PORT"] = "127.0.0.1", str(a.live_port or a.bridge_port)
     out = Path(a.out) if a.out else HERE.parent / "results" / ("%s__blender%s.jsonl" % (a.label, "-live" if a.live_port else ""))
     proc = None

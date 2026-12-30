@@ -1,0 +1,1 @@
+Use Physika to drop the object Silk, as a silk cloth, onto the object Ball. The animation lasts 48 frames, and at the end the silk must hang over the ball without going through it.

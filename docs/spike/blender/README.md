@@ -42,6 +42,11 @@ here; a pass with an open Blender is a separate measure.
 | `b15-driver` | one object's Z driven by twice another's X | drivers and their variables |
 | `b16-black-render` | "my render comes out black": find out why and fix it | three faults to find in the scene (hidden from the render, a light at 0, a camera turned away) |
 
+**With physika installed** (2026-12-30), two more, asked for by name with `--tasks p01-silk,p02-gelee` (the default list is the
+sixteen above): a silk that must hang over a ball, a jelly cube (French) that must squash on the ground. Both must be baked by
+Physika. `--system docs/spike/blender/physika-guide.txt` gives the model the guide. Results:
+[RESULTS](../RESULTS.md) ▸ *physika through Blender's tool*.
+
 `b01`–`b11` came first; Qwen4 passed 32 of 33 in about 2 s each, so `b12`–`b16` were added the same evening to go deeper into
 Blender's API.
 

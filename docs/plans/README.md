@@ -482,13 +482,17 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      Steps 4 to 7.
   3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, once a film of step 1b is one the owner would show.
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
-     followed in space, as an experiment. A sentence for privacy.md.
-  5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4); running Neutrino-2's closed engine.
-  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. A night or two with the farm closed.
+     followed in space, as an experiment. A sentence for privacy.md. Step 0 is measured here (2026-12-30: LibreYOLO26 for objects,
+     MediaPipe 0.10.35 for bodies); ten minutes on a school laptop are left.
+  5. [HELPER_MODELS_PLAN](HELPER_MODELS_PLAN.md): what follows the test (step 4). Neutrino-2 was run on 2026-12-30, its network cut:
+     as right as Qwen4 on the three jobs, so nothing changes for the farm.
+  6. [PI_TRIAL_PLAN](PI_TRIAL_PLAN.md): Pi against LOL Vibe's agent. Approved for the night of 2026-12-30 (*"tonight"*); its runner is ready.
   7. [LOCAL_LIVE_PLAN](LOCAL_LIVE_PLAN.md): *Converse* answers in under a second, sees, does things; first a trial of Sophon-Realtime v2 for one
      evening (22 GB to download). In place of [GEMINI_LIVE_PLAN](GEMINI_LIVE_PLAN.md), set aside.
   8. [TEACH_A_MODEL_PLAN](TEACH_A_MODEL_PLAN.md): things taught by example, a confidence that is checked, folders labelled.
   9. [EXPORT_PROJECT_PLAN](EXPORT_PROJECT_PLAN.md): a page and its graphs as a folder that runs without LlmOnLan.
+  10. [LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) (2026-12-30, the owner's ask of 13:56): lessons in the app, an example for each
+      feature, a chat that says what it can make. Three questions, one of them a sentence for privacy.md.
 - **[EXTERNAL_PICTURES_PLAN](EXTERNAL_PICTURES_PLAN.md):** an external server that cannot read pictures: serve it with
   a warning, or not at all.
 - **[FARM_KEY_FALLBACK_PLAN](FARM_KEY_FALLBACK_PLAN.md):** proposed 2026-12-02.

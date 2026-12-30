@@ -1,6 +1,7 @@
 # COMPUTER_SENSES_PLAN: the Computer sees and hears, live
 
-**Status: proposed, 2026-12-29. Nothing is built; waits for the owner's yes.** The asks: *"object detections with bounding
+**Status: step 0 approved by the owner, 2026-12-30 (*"Vision: a yes to measure it … => Yes"*), and measured on this computer;
+the school laptop is left. Steps 1 and later: proposed, 2026-12-29, nothing built.** The asks: *"object detections with bounding
 boxes, 6DOF spatial tracking, media pipe, pose tracking and identification … and also audio algorithms"* (18:29); tracking
 in the sense of BundleSDF, and identification *"just for experiments but not only faces objects, poses"* (19:46). Part of
 [the overview](NEXT_CHAPTER_OVERVIEW.md); the research is in [VISION_AUDIO](../research/VISION_AUDIO_2026-12-29.md). Teaching
@@ -21,7 +22,7 @@ it your own things has [its own plan](TEACH_A_MODEL_PLAN.md), and so has [a live
 | Job | With | Goes out |
 |---|---|---|
 | **Body, hands, face** | MediaPipe | points |
-| **Objects** | RF-DETR Nano or LibreYOLO26 (step 0 decides) | names of 80 everyday things, with boxes; with LibreYOLO26, their outlines too |
+| **Objects** | LibreYOLO26 (step 0 decided, 2026-12-30) | names of 80 everyday things, with boxes; their outlines later |
 | **Find…** (your words) | OWLv2, slower | boxes |
 | **The same one again** | position first, then likeness (DINOv2) | *person 1*, *object 2* |
 
@@ -52,6 +53,11 @@ question 2 of the teaching plan.
    **Added 2026-12-30:** [LibreYOLO26](../research/VISION_AUDIO_2026-12-29.md#added-2026-12-30-libreyolo26-the-owners-find), the owner's find, is in
    the table beside RF-DETR Nano (objects) and MediaPipe (bodies): its two smallest sizes, exported once to ONNX. It would let one small
    file do objects, outlines and bodies. Its figures are its authors' own, so ours decide.
+   **Measured here 2026-12-30** ([RESULTS](../spike/RESULTS.md) ▸ *Seeing in our own window*): on this computer's graphics card a
+   body at 340 pictures a second, hands at 200, a face at 280, objects at 50 to 55, several bodies at 35 to 41. **LibreYOLO26 takes
+   *Objects***: RF-DETR doesn't run rightly on the graphics card in a browser. **MediaPipe stays at version 0.10.35**: from
+   1.0.0 it sends use figures to Google. On the processor alone, objects fall to 4.8 a second. **Left: the school laptop**, with a folder that is
+   ready (`shell/dist/LlmOnLan-vision-test.zip`, 146 MB, on this computer; its READ-ME has the steps).
 1. **"Where is it?"** A preset of the Instruction box: a picture and a few words in, boxes out, drawn on the picture. It uses
    the farm's Qwen4, which does it already (0.2 to 0.6 s). No new model, no new privacy line. *You see:* the cups found on
    a photo. *Done when:* twenty of your photos are checked by eye.

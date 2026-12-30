@@ -120,6 +120,10 @@ person's computer; only the model is shared.
 5. **Rhino.** *From you:* a computer with Rhino 8.19 or later. *Done when:* the same three jobs on the real Rhino.
 6. **physika** as a guide beside Blender's tool. *From you:* the add-on installed in Blender 4.5 or later. *Done when:*
    a cloth falls on an object, checked on several frames, not one.
+   **Measured 2026-12-30** (physika 0.5.0 in Blender 5.1, installed with your yes): with the guide Qwen4 does a falling silk and
+   a jelly cube 6 times out of 6, without it 1 time out of 6 ([RESULTS](../spike/RESULTS.md) ▸ *physika through Blender's
+   tool*). [The guide](../spike/blender/physika-guide.txt) is written. *Left:* give it to the model only when Blender has the
+   add-on. That changes the client, which waits for your test T17.
 
 Each step brings its help text, its tests, and its line of [owui-contract](../context/owui-contract.md).
 

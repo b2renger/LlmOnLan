@@ -81,6 +81,10 @@ downloaded or run here.**
 - **For us:** the first candidate against RF-DETR Nano for *Objects*, against MediaPipe for bodies when several people are in the picture
   (hands and faces stay MediaPipe's), and for teaching one's own objects.
 
+**Tried the same day** ([RESULTS](../spike/RESULTS.md) ▸ *Seeing in our own window*): exported once to ONNX with the library, it runs in our
+window at 50 to 55 pictures a second (objects) and 35 to 41 (bodies) on this computer, and finds what is in the pictures. RF-DETR
+Nano's files don't work on the graphics card with ONNX Runtime Web 1.31.1. So LibreYOLO26 is the choice for *Objects*.
+
 ## 3. Bodies, hands, faces
 
 - **MediaPipe Tasks** (Google): body (33 points), hands, face mesh. Code Apache; the model cards say Apache. Made for the

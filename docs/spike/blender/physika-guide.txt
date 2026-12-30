@@ -1,0 +1,10 @@
+Physika is installed in this Blender: a physics add-on for cloth, soft bodies, hair, liquids and destruction. From Python:
+
+- `import physika as v`. Never import it any other way. `v.help("cloth")`, `v.help("soft")`, `v.help("fracture")` explain the rest.
+- Save the file first, or a bake is refused. A file never saved: `bpy.ops.wm.save_as_mainfile(filepath=os.path.join(tempfile.mkdtemp(), "scene.blend"))`, and tell the person where it is.
+- Set `scene.frame_end`, and the same `point_cache.frame_end` on the modifier, before baking.
+- What is hit needs a Collision modifier: `obj.modifiers.new("Collision", 'COLLISION')`.
+- Cloth: `m = obj.modifiers.new("Cloth", 'CLOTH')`, enough points in the mesh (about 60 × 60), then `v.bake_cloth(obj)`.
+- Jelly, rubber, flesh: `m = obj.modifiers.new("Softbody", 'SOFT_BODY')`, `m.settings.use_goal = False` for a thing that falls, then `v.bake_cloth(obj)` too. A cube needs to be subdivided.
+- The answer is a dictionary: check that `ok` is True and `unsolved` is 0. An error carries its remedy in `exc.report["fix"]`: read it and try again.
+- `v.clear(obj)` before baking the same object again. Then set the frame to the last one and check the result.

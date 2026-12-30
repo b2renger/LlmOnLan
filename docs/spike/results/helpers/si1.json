@@ -1,0 +1,2232 @@
+[
+ {
+  "job": 1,
+  "id": "tool-1",
+  "want": [
+   "photocraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 367,
+  "said": "\n\nThe answer is:\n\n**Text: \"J'ai une",
+  "freeOk": false,
+  "freeMs": 411
+ },
+ {
+  "job": 1,
+  "id": "tool-2",
+  "want": [
+   "vectorcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 365,
+  "said": "\n\nHere are the names that best fit the request:\n\n1.",
+  "freeOk": false,
+  "freeMs": 429
+ },
+ {
+  "job": 1,
+  "id": "tool-3",
+  "want": [
+   "designcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 365,
+  "said": "\n\nThe answer is:\n\n**Text: \"On expose en\";",
+  "freeOk": false,
+  "freeMs": 418
+ },
+ {
+  "job": 1,
+  "id": "tool-4",
+  "want": [
+   "figcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 367,
+  "said": "\n\nHere are the names that best fit the request:\n\n1.",
+  "freeOk": false,
+  "freeMs": 425
+ },
+ {
+  "job": 1,
+  "id": "tool-5",
+  "want": [
+   "effectcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 360,
+  "said": "\n\nThe answer is:\n\n**Text: \"Je veux un",
+  "freeOk": false,
+  "freeMs": 407
+ },
+ {
+  "job": 1,
+  "id": "tool-6",
+  "want": [
+   "filmcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 355,
+  "said": "\n\nThe answer is:\n\n**Text: \"J'ai dou",
+  "freeOk": false,
+  "freeMs": 424
+ },
+ {
+  "job": 1,
+  "id": "tool-7",
+  "want": [
+   "anicraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nJ'aimerais animer un Grand Social (Vo",
+  "freeOk": false,
+  "freeMs": 400
+ },
+ {
+  "job": 1,
+  "id": "tool-8",
+  "want": [
+   "cadcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 346,
+  "said": "\n\nHere are the names that best fit the request:\n\n1.",
+  "freeOk": false,
+  "freeMs": 405
+ },
+ {
+  "job": 1,
+  "id": "tool-9",
+  "want": [
+   "blender"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 352,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Je voud",
+  "freeOk": false,
+  "freeMs": 409
+ },
+ {
+  "job": 1,
+  "id": "tool-10",
+  "want": [
+   "twinmotion"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 353,
+  "said": "\n\nHere are the names that best fit the request:\n\n1.",
+  "freeOk": false,
+  "freeMs": 411
+ },
+ {
+  "job": 1,
+  "id": "tool-11",
+  "want": [
+   "unreal"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 348,
+  "said": "\n\nHere are the names that best fit the request:\n\n1.",
+  "freeOk": false,
+  "freeMs": 408
+ },
+ {
+  "job": 1,
+  "id": "tool-12",
+  "want": [
+   "comfyq"
+  ],
+  "got": "comfyq",
+  "ok": true,
+  "allowed": true,
+  "ms": 354,
+  "said": "\n\nThe answer is:\n\n**Fais-moi une image",
+  "freeOk": false,
+  "freeMs": 406
+ },
+ {
+  "job": 1,
+  "id": "tool-13",
+  "want": [
+   "computer"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 366,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Je veux",
+  "freeOk": false,
+  "freeMs": 415
+ },
+ {
+  "job": 1,
+  "id": "tool-14",
+  "want": [
+   "photocraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": true,
+  "ms": 344,
+  "said": "\n\nHere's a text that best fits the request:\n\n\"",
+  "freeOk": false,
+  "freeMs": 412
+ },
+ {
+  "job": 1,
+  "id": "tool-15",
+  "want": [
+   "vectorcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 352,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Je prép",
+  "freeOk": false,
+  "freeMs": 422
+ },
+ {
+  "job": 1,
+  "id": "tool-16",
+  "want": [
+   "designcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 354,
+  "said": "\n\nHere are the names of the app you'd like to use:",
+  "freeOk": false,
+  "freeMs": 406
+ },
+ {
+  "job": 1,
+  "id": "tool-17",
+  "want": [
+   "effectcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 363,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Je cherche",
+  "freeOk": false,
+  "freeMs": 406
+ },
+ {
+  "job": 1,
+  "id": "tool-18",
+  "want": [
+   "comfyq"
+  ],
+  "got": "comfyq",
+  "ok": true,
+  "allowed": true,
+  "ms": 349,
+  "said": "\n\nThe answer is:\n\n**Text: \"Transforme ma photo",
+  "freeOk": false,
+  "freeMs": 397
+ },
+ {
+  "job": 1,
+  "id": "tool-19",
+  "want": [
+   "photocraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": true,
+  "ms": 345,
+  "said": "\n\nThe answer is:\n\n**Text: \"I need to cut",
+  "freeOk": false,
+  "freeMs": 411
+ },
+ {
+  "job": 1,
+  "id": "tool-20",
+  "want": [
+   "vectorcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 346,
+  "said": "\n\nHere are the names of the app that fits your request:\n\n",
+  "freeOk": false,
+  "freeMs": 395
+ },
+ {
+  "job": 1,
+  "id": "tool-21",
+  "want": [
+   "designcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 350,
+  "said": "\n\nThe answer is:\n\n**Text: \"We need an A",
+  "freeOk": false,
+  "freeMs": 401
+ },
+ {
+  "job": 1,
+  "id": "tool-22",
+  "want": [
+   "figcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"I",
+  "freeOk": false,
+  "freeMs": 401
+ },
+ {
+  "job": 1,
+  "id": "tool-23",
+  "want": [
+   "effectcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 347,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"Can",
+  "freeOk": false,
+  "freeMs": 406
+ },
+ {
+  "job": 1,
+  "id": "tool-24",
+  "want": [
+   "filmcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 346,
+  "said": "\n\nThe answer is:\n\n**Text: \"I have three inter",
+  "freeOk": false,
+  "freeMs": 397
+ },
+ {
+  "job": 1,
+  "id": "tool-25",
+  "want": [
+   "anicraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 352,
+  "said": "\n\nHere's a possible response with one of the names only:\n",
+  "freeOk": false,
+  "freeMs": 404
+ },
+ {
+  "job": 1,
+  "id": "tool-26",
+  "want": [
+   "cadcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nThe answer is:\n\n**Text: \"I need a section",
+  "freeOk": false,
+  "freeMs": 410
+ },
+ {
+  "job": 1,
+  "id": "tool-27",
+  "want": [
+   "blender"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 351,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"Make",
+  "freeOk": false,
+  "freeMs": 410
+ },
+ {
+  "job": 1,
+  "id": "tool-28",
+  "want": [
+   "twinmotion"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": true,
+  "ms": 348,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"I have the",
+  "freeOk": false,
+  "freeMs": 405
+ },
+ {
+  "job": 1,
+  "id": "tool-29",
+  "want": [
+   "unreal"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 372,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Our group",
+  "freeOk": false,
+  "freeMs": 398
+ },
+ {
+  "job": 1,
+  "id": "tool-30",
+  "want": [
+   "comfyq"
+  ],
+  "got": "comfyq",
+  "ok": true,
+  "allowed": true,
+  "ms": 342,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"Gener",
+  "freeOk": false,
+  "freeMs": 404
+ },
+ {
+  "job": 1,
+  "id": "tool-31",
+  "want": [
+   "computer"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 347,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"Every",
+  "freeOk": false,
+  "freeMs": 409
+ },
+ {
+  "job": 1,
+  "id": "tool-32",
+  "want": [
+   "blender"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 342,
+  "said": "\n\nThe answer is:\n\n**Text: \"I have to simulate",
+  "freeOk": false,
+  "freeMs": 407
+ },
+ {
+  "job": 1,
+  "id": "tool-33",
+  "want": [
+   "photocraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 358,
+  "said": "\n\nHere are the names of the portraits in one picture with the",
+  "freeOk": false,
+  "freeMs": 397
+ },
+ {
+  "job": 1,
+  "id": "tool-34",
+  "want": [
+   "vectorcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 357,
+  "said": "\n\nThe answer is:\n\n**Text: \"I need a map",
+  "freeOk": false,
+  "freeMs": 421
+ },
+ {
+  "job": 1,
+  "id": "tool-35",
+  "want": [
+   "figcraft"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 354,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"Des",
+  "freeOk": false,
+  "freeMs": 404
+ },
+ {
+  "job": 1,
+  "id": "tool-36",
+  "want": [
+   "comfyq"
+  ],
+  "got": "comfyq",
+  "ok": true,
+  "allowed": true,
+  "ms": 359,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"Can",
+  "freeOk": false,
+  "freeMs": 411
+ },
+ {
+  "job": 1,
+  "id": "tool-37",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 356,
+  "said": "\n\nHere are the text options with one of the names only:\n\n",
+  "freeOk": false,
+  "freeMs": 398
+ },
+ {
+  "job": 1,
+  "id": "tool-38",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 352,
+  "said": "\n\nThe answer is:\n\n**Text: \"Écris une",
+  "freeOk": false,
+  "freeMs": 405
+ },
+ {
+  "job": 1,
+  "id": "tool-39",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nHere's a concise answer with one of the most commonly used",
+  "freeOk": false,
+  "freeMs": 405
+ },
+ {
+  "job": 1,
+  "id": "tool-40",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 347,
+  "said": "\n\nHere are the names that best fit the request:\n\n1.",
+  "freeOk": false,
+  "freeMs": 403
+ },
+ {
+  "job": 1,
+  "id": "tool-41",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 344,
+  "said": "\n\nHere are the text options with one of the names only:\n\n",
+  "freeOk": false,
+  "freeMs": 396
+ },
+ {
+  "job": 1,
+  "id": "tool-42",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 359,
+  "said": "\n\nHere are the responses with one of the names only:\n\n1",
+  "freeOk": false,
+  "freeMs": 420
+ },
+ {
+  "job": 1,
+  "id": "tool-43",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 346,
+  "said": "\n\nHere's a text that fits the request:\n\n\"Qu",
+  "freeOk": false,
+  "freeMs": 409
+ },
+ {
+  "job": 1,
+  "id": "tool-44",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 348,
+  "said": "\n\nHere are the names of the app you'd like to use:",
+  "freeOk": false,
+  "freeMs": 402
+ },
+ {
+  "job": 1,
+  "id": "tool-45",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 352,
+  "said": "\n\nHere are the text options with one of the names only:\n\n",
+  "freeOk": false,
+  "freeMs": 409
+ },
+ {
+  "job": 1,
+  "id": "tool-46",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 353,
+  "said": "\n\nThe answer is:\n\n**Text: \"J'ai le",
+  "freeOk": false,
+  "freeMs": 400
+ },
+ {
+  "job": 1,
+  "id": "tool-47",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nHere's a concise answer with one of the names only:",
+  "freeOk": false,
+  "freeMs": 412
+ },
+ {
+  "job": 1,
+  "id": "tool-48",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nThe answer is:\n\n**Text: \"Trouve-mo",
+  "freeOk": false,
+  "freeMs": 400
+ },
+ {
+  "job": 1,
+  "id": "tool-49",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 338,
+  "said": "\n\nHere is a text that best fits the request:\n\n\"Write",
+  "freeOk": false,
+  "freeMs": 400
+ },
+ {
+  "job": 1,
+  "id": "tool-50",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 349,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"What did the",
+  "freeOk": false,
+  "freeMs": 393
+ },
+ {
+  "job": 1,
+  "id": "tool-51",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 350,
+  "said": "\n\nHere's a possible response:\n\n**Text:** \"",
+  "freeOk": false,
+  "freeMs": 407
+ },
+ {
+  "job": 1,
+  "id": "tool-52",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 342,
+  "said": "\n\nHere are the names of the app that fits your request:\n\n",
+  "freeOk": false,
+  "freeMs": 395
+ },
+ {
+  "job": 1,
+  "id": "tool-53",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 359,
+  "said": "\n\nThe answer is:\n\n**Text: \"What frame rate does",
+  "freeOk": false,
+  "freeMs": 393
+ },
+ {
+  "job": 1,
+  "id": "tool-54",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 349,
+  "said": "\n\nHere's a one-liner for the first response:\n",
+  "freeOk": false,
+  "freeMs": 394
+ },
+ {
+  "job": 1,
+  "id": "tool-55",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 341,
+  "said": "\n\nHere's a possible response:\n\n**Text: \"What",
+  "freeOk": false,
+  "freeMs": 412
+ },
+ {
+  "job": 1,
+  "id": "tool-56",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 345,
+  "said": "\n\nHere are the text options with one of the names only:\n\n",
+  "freeOk": false,
+  "freeMs": 404
+ },
+ {
+  "job": 1,
+  "id": "tool-57",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 348,
+  "said": "\n\nThe answer is:\n\n**Text: \"How many triangles",
+  "freeOk": false,
+  "freeMs": 398
+ },
+ {
+  "job": 1,
+  "id": "tool-58",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 346,
+  "said": "\n\nHere is a short poem about a lighthouse:\n\n\"",
+  "freeOk": false,
+  "freeMs": 396
+ },
+ {
+  "job": 1,
+  "id": "tool-59",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 348,
+  "said": "\n\nHere are the responses with one of the names only:\n\n1",
+  "freeOk": false,
+  "freeMs": 440
+ },
+ {
+  "job": 1,
+  "id": "tool-60",
+  "want": [
+   "none"
+  ],
+  "got": "comfyq",
+  "ok": false,
+  "allowed": false,
+  "ms": 355,
+  "said": "\n\nHere is a text that best answers your question:\n\n**Text",
+  "freeOk": false,
+  "freeMs": 396
+ },
+ {
+  "job": 2,
+  "id": "mail-1",
+  "want": [
+   "breakdown"
+  ],
+  "got": "breakdown",
+  "ok": true,
+  "allowed": true,
+  "ms": 96,
+  "said": "\n\nLa découpeuse laser affiche une pasteur et ne",
+  "freeOk": false,
+  "freeMs": 286
+ },
+ {
+  "job": 2,
+  "id": "mail-2",
+  "want": [
+   "question"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 90,
+  "said": "\n\n\"Est-ce que l’atelier est ouvert pendant les",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "mail-3",
+  "want": [
+   "booking"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 94,
+  "said": "\n\n\"Je voudrais réserver l’imprimante 3",
+  "freeOk": false,
+  "freeMs": 290
+ },
+ {
+  "job": 2,
+  "id": "mail-4",
+  "want": [
+   "other"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 89,
+  "said": "\n\n\"Merci encore pour votre aide hier, le diplfive",
+  "freeOk": false,
+  "freeMs": 281
+ },
+ {
+  "job": 2,
+  "id": "mail-5",
+  "want": [
+   "breakdown"
+  ],
+  "got": "breakdown",
+  "ok": true,
+  "allowed": true,
+  "ms": 87,
+  "said": "\n\nThe big plotter leaves a white line across every print since this morning",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "mail-6",
+  "want": [
+   "booking"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 84,
+  "said": "\n\n\"Could we have the photo studio for our group next Monday?\"",
+  "freeOk": false,
+  "freeMs": 264
+ },
+ {
+  "job": 2,
+  "id": "mail-7",
+  "want": [
+   "question"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 83,
+  "said": "\n\nThe correct answer is:\n\n**\"The thickness of p",
+  "freeOk": false,
+  "freeMs": 284
+ },
+ {
+  "job": 2,
+  "id": "mail-8",
+  "want": [
+   "breakdown"
+  ],
+  "got": "breakdown",
+  "ok": true,
+  "allowed": true,
+  "ms": 87,
+  "said": "\n\n\"Le casque VR numéro 3 ne se charge plus",
+  "freeOk": false,
+  "freeMs": 278
+ },
+ {
+  "job": 2,
+  "id": "mail-9",
+  "want": [
+   "other"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 86,
+  "said": "\n\n\"I left a grey scarf on the chair near the window.\"",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "mail-10",
+  "want": [
+   "booking"
+  ],
+  "got": "breakdown",
+  "ok": false,
+  "allowed": false,
+  "ms": 90,
+  "said": "\n\n\"Peut-on bloquer la salle noire vendred",
+  "freeOk": false,
+  "freeMs": 287
+ },
+ {
+  "job": 2,
+  "id": "visit-1",
+  "want": [
+   "positive"
+  ],
+  "got": "negative",
+  "ok": false,
+  "allowed": false,
+  "ms": 55,
+  "said": "\n\nThe answer is:\n\n**Magnifique, j’y",
+  "freeOk": false,
+  "freeMs": 275
+ },
+ {
+  "job": 2,
+  "id": "visit-2",
+  "want": [
+   "negative"
+  ],
+  "got": "negative",
+  "ok": true,
+  "allowed": true,
+  "ms": 56,
+  "said": "\n\nThe visitor is a bit of a jargon-focused",
+  "freeOk": false,
+  "freeMs": 280
+ },
+ {
+  "job": 2,
+  "id": "visit-3",
+  "want": [
+   "mixed"
+  ],
+  "got": "negative",
+  "ok": false,
+  "allowed": false,
+  "ms": 57,
+  "said": "\n\nThe answer is:\n\n**\"Les sculptures sont superbes",
+  "freeOk": false,
+  "freeMs": 280
+ },
+ {
+  "job": 2,
+  "id": "visit-4",
+  "want": [
+   "positive"
+  ],
+  "got": "negative",
+  "ok": false,
+  "allowed": false,
+  "ms": 55,
+  "said": "\n\nThe answer is:\n**\"I have never seen light used so",
+  "freeOk": false,
+  "freeMs": 279
+ },
+ {
+  "job": 2,
+  "id": "visit-5",
+  "want": [
+   "negative"
+  ],
+  "got": "negative",
+  "ok": true,
+  "allowed": true,
+  "ms": 52,
+  "said": "\n\nBoring. Half of the screens were off.",
+  "freeOk": false,
+  "freeMs": 220
+ },
+ {
+  "job": 2,
+  "id": "visit-6",
+  "want": [
+   "mixed"
+  ],
+  "got": "negative",
+  "ok": false,
+  "allowed": false,
+  "ms": 55,
+  "said": "\n\nLovely rooms, awful sound: I left with a headache",
+  "freeOk": false,
+  "freeMs": 282
+ },
+ {
+  "job": 2,
+  "id": "visit-7",
+  "want": [
+   "positive"
+  ],
+  "got": "negative",
+  "ok": false,
+  "allowed": false,
+  "ms": 56,
+  "said": "\n\nThe user is asking about the visitor's thoughts on the exhibition.",
+  "freeOk": false,
+  "freeMs": 280
+ },
+ {
+  "job": 2,
+  "id": "visit-8",
+  "want": [
+   "negative"
+  ],
+  "got": "negative",
+  "ok": true,
+  "allowed": true,
+  "ms": 58,
+  "said": "\n\nThe visitor is a student in the art class. They think of the",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "visit-9",
+  "want": [
+   "mixed"
+  ],
+  "got": "negative",
+  "ok": false,
+  "allowed": false,
+  "ms": 55,
+  "said": "\n\nThe answer is:\n\n**\"Great idea and nice staff",
+  "freeOk": false,
+  "freeMs": 277
+ },
+ {
+  "job": 2,
+  "id": "visit-10",
+  "want": [
+   "negative"
+  ],
+  "got": "negative",
+  "ok": true,
+  "allowed": true,
+  "ms": 51,
+  "said": "\n\nUne vraie perte de temps!\n\n**Pos",
+  "freeOk": false,
+  "freeMs": 272
+ },
+ {
+  "job": 2,
+  "id": "deadline-1",
+  "want": [
+   "yes"
+  ],
+  "got": "no",
+  "ok": false,
+  "allowed": false,
+  "ms": 50,
+  "said": "\n\nThe text is a bit ambiguous. To provide a more accurate answer",
+  "freeOk": false,
+  "freeMs": 277
+ },
+ {
+  "job": 2,
+  "id": "deadline-2",
+  "want": [
+   "no"
+  ],
+  "got": "no",
+  "ok": true,
+  "allowed": true,
+  "ms": 51,
+  "said": "\n\nThe text is a bit ambiguous. To provide a more accurate answer",
+  "freeOk": false,
+  "freeMs": 279
+ },
+ {
+  "job": 2,
+  "id": "deadline-3",
+  "want": [
+   "yes"
+  ],
+  "got": "no",
+  "ok": false,
+  "allowed": false,
+  "ms": 49,
+  "said": "\n\nThe text is a bit ambiguous. To provide a more accurate answer",
+  "freeOk": false,
+  "freeMs": 274
+ },
+ {
+  "job": 2,
+  "id": "deadline-4",
+  "want": [
+   "no"
+  ],
+  "got": "no",
+  "ok": true,
+  "allowed": true,
+  "ms": 50,
+  "said": "\n\nThe correct answer is:\n\n**No**\n\nThe text",
+  "freeOk": false,
+  "freeMs": 276
+ },
+ {
+  "job": 2,
+  "id": "deadline-5",
+  "want": [
+   "no"
+  ],
+  "got": "no",
+  "ok": true,
+  "allowed": true,
+  "ms": 53,
+  "said": "\n\nThe text is a bit ambiguous, but I'll provide a",
+  "freeOk": false,
+  "freeMs": 278
+ },
+ {
+  "job": 2,
+  "id": "deadline-6",
+  "want": [
+   "yes"
+  ],
+  "got": "no",
+  "ok": false,
+  "allowed": false,
+  "ms": 54,
+  "said": "\n\nThe text is a bit ambiguous. To provide a more accurate answer",
+  "freeOk": false,
+  "freeMs": 278
+ },
+ {
+  "job": 2,
+  "id": "deadline-7",
+  "want": [
+   "no"
+  ],
+  "got": "no",
+  "ok": true,
+  "allowed": true,
+  "ms": 50,
+  "said": "\n\nThe text \"Last year the workshop was closed on 2 May",
+  "freeOk": false,
+  "freeMs": 285
+ },
+ {
+  "job": 2,
+  "id": "deadline-8",
+  "want": [
+   "yes"
+  ],
+  "got": "no",
+  "ok": false,
+  "allowed": false,
+  "ms": 49,
+  "said": "\n\nThe final cut by Friday, please.",
+  "freeOk": false,
+  "freeMs": 188
+ },
+ {
+  "job": 2,
+  "id": "deadline-9",
+  "want": [
+   "yes"
+  ],
+  "got": "no",
+  "ok": false,
+  "allowed": false,
+  "ms": 52,
+  "said": "\n\nVous avezchoice pour choisir votre option.",
+  "freeOk": false,
+  "freeMs": 248
+ },
+ {
+  "job": 2,
+  "id": "deadline-10",
+  "want": [
+   "no"
+  ],
+  "got": "no",
+  "ok": true,
+  "allowed": true,
+  "ms": 52,
+  "said": "\n\nThe text is a bit ambiguous. To provide a more accurate answer",
+  "freeOk": false,
+  "freeMs": 277
+ },
+ {
+  "job": 2,
+  "id": "lamp-1",
+  "want": [
+   "on"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 55,
+  "said": "\n\nThe lamp should change its color to the desired one.",
+  "freeOk": false,
+  "freeMs": 237
+ },
+ {
+  "job": 2,
+  "id": "lamp-2",
+  "want": [
+   "colour"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 51,
+  "said": "\n\nThe correct answer is:\n\n**\"Mets-la en",
+  "freeOk": false,
+  "freeMs": 274
+ },
+ {
+  "job": 2,
+  "id": "lamp-3",
+  "want": [
+   "off"
+  ],
+  "got": "off",
+  "ok": true,
+  "allowed": true,
+  "ms": 50,
+  "said": "\n\nThe correct answer is:\n\n**\"Good night, kill the",
+  "freeOk": false,
+  "freeMs": 299
+ },
+ {
+  "job": 2,
+  "id": "lamp-4",
+  "want": [
+   "nothing"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 62,
+  "said": "\n\nThe correct answer is:\n\n**The lamp**\n\n**",
+  "freeOk": false,
+  "freeMs": 275
+ },
+ {
+  "job": 2,
+  "id": "lamp-5",
+  "want": [
+   "on"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 50,
+  "said": "\n\nThe lamp is a key to the story.",
+  "freeOk": false,
+  "freeMs": 205
+ },
+ {
+  "job": 2,
+  "id": "lamp-6",
+  "want": [
+   "colour"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 48,
+  "said": "\n\nThe correct answer is:\n\n\"Make it a bit more orange",
+  "freeOk": false,
+  "freeMs": 284
+ },
+ {
+  "job": 2,
+  "id": "lamp-7",
+  "want": [
+   "nothing"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 55,
+  "said": "\n\nThe correct answer is:\n\n**\"J’ai achet",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "lamp-8",
+  "want": [
+   "off"
+  ],
+  "got": "off",
+  "ok": true,
+  "allowed": true,
+  "ms": 55,
+  "said": "\n\nThe correct answer is:\n\n\"Plus besoin de lumière",
+  "freeOk": false,
+  "freeMs": 276
+ },
+ {
+  "job": 2,
+  "id": "lamp-9",
+  "want": [
+   "on"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 48,
+  "said": "\n\nThe correct answer is:\n\n**\"Could you turn the lamp",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "lamp-10",
+  "want": [
+   "nothing"
+  ],
+  "got": "off",
+  "ok": false,
+  "allowed": false,
+  "ms": 54,
+  "said": "\n\nThe correct answer is:\n\n**\"I like how this room",
+  "freeOk": false,
+  "freeMs": 280
+ },
+ {
+  "job": 2,
+  "id": "urgent-1",
+  "want": [
+   "now"
+  ],
+  "got": "later",
+  "ok": false,
+  "allowed": false,
+  "ms": 46,
+  "said": "\n\nHere are the names only:\n\n* **Céramique",
+  "freeOk": false,
+  "freeMs": 271
+ },
+ {
+  "job": 2,
+  "id": "urgent-2",
+  "want": [
+   "later"
+  ],
+  "got": "later",
+  "ok": true,
+  "allowed": true,
+  "ms": 47,
+  "said": "\n\nThe correct answer is:\n\n**\"Il faudra ra",
+  "freeOk": false,
+  "freeMs": 277
+ },
+ {
+  "job": 2,
+  "id": "urgent-3",
+  "want": [
+   "now"
+  ],
+  "got": "later",
+  "ok": false,
+  "allowed": false,
+  "ms": 46,
+  "said": "\n\nWater is dripping onto the electrical panel.",
+  "freeOk": false,
+  "freeMs": 233
+ },
+ {
+  "job": 2,
+  "id": "urgent-4",
+  "want": [
+   "later"
+  ],
+  "got": "later",
+  "ok": true,
+  "allowed": true,
+  "ms": 45,
+  "said": "\n\n\"The door of locker 12 squeaks.\"",
+  "freeOk": false,
+  "freeMs": 254
+ },
+ {
+  "job": 2,
+  "id": "urgent-5",
+  "want": [
+   "now"
+  ],
+  "got": "later",
+  "ok": false,
+  "allowed": false,
+  "ms": 47,
+  "said": "\n\nThe correct answer is:\n\n**\"Un étudiant s",
+  "freeOk": false,
+  "freeMs": 273
+ },
+ {
+  "job": 2,
+  "id": "urgent-6",
+  "want": [
+   "later"
+  ],
+  "got": "later",
+  "ok": true,
+  "allowed": true,
+  "ms": 49,
+  "said": "\n\nThe correct answer is:\n\n**\"Pensez à met",
+  "freeOk": false,
+  "freeMs": 273
+ },
+ {
+  "job": 2,
+  "id": "urgent-7",
+  "want": [
+   "now"
+  ],
+  "got": "later",
+  "ok": false,
+  "allowed": false,
+  "ms": 46,
+  "said": "\n\nThe correct answer is: \"The 3D printer is smoking",
+  "freeOk": false,
+  "freeMs": 271
+ },
+ {
+  "job": 2,
+  "id": "urgent-8",
+  "want": [
+   "later"
+  ],
+  "got": "later",
+  "ok": true,
+  "allowed": true,
+  "ms": 44,
+  "said": "\n\nThe clock in the hall is two minutes slow.",
+  "freeOk": false,
+  "freeMs": 212
+ },
+ {
+  "job": 2,
+  "id": "urgent-9",
+  "want": [
+   "now"
+  ],
+  "got": "later",
+  "ok": false,
+  "allowed": false,
+  "ms": 49,
+  "said": "\n\nLa batterie du robot gonfle et tartre.",
+  "freeOk": false,
+  "freeMs": 264
+ },
+ {
+  "job": 2,
+  "id": "urgent-10",
+  "want": [
+   "later"
+  ],
+  "got": "later",
+  "ok": true,
+  "allowed": true,
+  "ms": 46,
+  "said": "\n\nThe correct answer is:\n\n**\"On pourrait repecertain",
+  "freeOk": false,
+  "freeMs": 268
+ },
+ {
+  "job": 2,
+  "id": "subject-1",
+  "want": [
+   "sound"
+  ],
+  "got": "sound",
+  "ok": true,
+  "allowed": true,
+  "ms": 61,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"En Okay,",
+  "freeOk": false,
+  "freeMs": 283
+ },
+ {
+  "job": 2,
+  "id": "subject-2",
+  "want": [
+   "object"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 57,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Chaise",
+  "freeOk": false,
+  "freeMs": 287
+ },
+ {
+  "job": 2,
+  "id": "subject-3",
+  "want": [
+   "image"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 60,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Contre-",
+  "freeOk": false,
+  "freeMs": 286
+ },
+ {
+  "job": 2,
+  "id": "subject-4",
+  "want": [
+   "space"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 57,
+  "said": "\n\nThe corridor is a classic example of a physical space. Here",
+  "freeOk": false,
+  "freeMs": 280
+ },
+ {
+  "job": 2,
+  "id": "subject-5",
+  "want": [
+   "sound"
+  ],
+  "got": "sound",
+  "ok": true,
+  "allowed": true,
+  "ms": 57,
+  "said": "\n\nThe correct answer is:\n\n**Text: \" Loop the heart",
+  "freeOk": false,
+  "freeMs": 286
+ },
+ {
+  "job": 2,
+  "id": "subject-6",
+  "want": [
+   "image"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 56,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Storyboard:",
+  "freeOk": false,
+  "freeMs": 277
+ },
+ {
+  "job": 2,
+  "id": "subject-7",
+  "want": [
+   "object"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 58,
+  "said": "\n\nThe correct answer is:\n\n**Un tabouret empil",
+  "freeOk": false,
+  "freeMs": 281
+ },
+ {
+  "job": 2,
+  "id": "subject-8",
+  "want": [
+   "space"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 61,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Où pla",
+  "freeOk": false,
+  "freeMs": 290
+ },
+ {
+  "job": 2,
+  "id": "subject-9",
+  "want": [
+   "object"
+  ],
+  "got": "sound",
+  "ok": false,
+  "allowed": false,
+  "ms": 58,
+  "said": "\n\nThe correct answer is:\n\n**Text: \"Mug with",
+  "freeOk": false,
+  "freeMs": 287
+ },
+ {
+  "job": 2,
+  "id": "subject-10",
+  "want": [
+   "sound"
+  ],
+  "got": "sound",
+  "ok": true,
+  "allowed": true,
+  "ms": 56,
+  "said": "\n\nAccorder les verres : Do, mi, sol",
+  "freeOk": false,
+  "freeMs": 240
+ },
+ {
+  "job": 3,
+  "id": "object-1",
+  "want": {
+   "shape": "cube",
+   "size_cm": 20,
+   "colour": "red",
+   "count": 2
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"A 20 cm red cube, two of them.\",\n  \"count\": 20,\n  \"size_cm\": 100,\n  \"area_cm\": 1000,\n  \"text\": \"The cube has",
+  "json": false,
+  "ok": false,
+  "ms": 1230
+ },
+ {
+  "job": 3,
+  "id": "object-2",
+  "want": {
+   "shape": "sphere",
+   "size_cm": 5,
+   "colour": "blue",
+   "count": 3
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"Trois sphères bleues de 5 cm.\",\n  \"sentence_id\": \"Trois sphères bleues de 5 cm.\",\n  \"sentence_name\": \"Trois sphères bleues de 5",
+  "json": false,
+  "ok": false,
+  "ms": 1216
+ },
+ {
+  "job": 3,
+  "id": "object-3",
+  "want": {
+   "shape": "cylinder",
+   "size_cm": null,
+   "colour": "green",
+   "count": 1
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence \"Un cyl eleven vert.\":\n\n```json\n{\n  \"sentence\": \"Un cyl eleven vert.\",\n  \"count\": 1,\n  \"size_cm\": 100,\n  \"name\": \"Un cyl eleven vert.\"\n}\n```\n\nThis JSON object contains the sentence,",
+  "json": true,
+  "ok": false,
+  "ms": 1172
+ },
+ {
+  "job": 3,
+  "id": "object-4",
+  "want": {
+   "shape": "cone",
+   "size_cm": 50,
+   "colour": "white",
+   "count": 1
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"One white cone, half a metre high.\",\n  \"count\": 1,\n  \"size_cm\": 100,\n  \"area_cm\": 1000,\n  \"radius_cm\": 0.5,",
+  "json": false,
+  "ok": false,
+  "ms": 1204
+ },
+ {
+  "job": 3,
+  "id": "object-5",
+  "want": {
+   "shape": "cube",
+   "size_cm": 12,
+   "colour": null,
+   "count": 4
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"Il medumpte cubes de 12 cm.\",\n  \"sentence_count\": 1,\n  \"count\": 1,\n  \"size_cm\": 12,\n  \"size_cm_in_centimetres\":",
+  "json": false,
+  "ok": false,
+  "ms": 1188
+ },
+ {
+  "job": 3,
+  "id": "object-6",
+  "want": {
+   "shape": "sphere",
+   "size_cm": 3,
+   "colour": "black",
+   "count": 12
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"A dozen black spheres, 30 mm each.\",\n  \"count\": 30,\n  \"size_cm\": 100,\n  \"name\": \"A dozen black spheres, 30 mm each.\",\n  \"color",
+  "json": false,
+  "ok": false,
+  "ms": 1186
+ },
+ {
+  "job": 3,
+  "id": "object-7",
+  "want": {
+   "shape": "sphere",
+   "size_cm": 100,
+   "colour": "yellow",
+   "count": 1
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"Une sphère jaune d’un mètre.\",\n  \"count\": 1,\n  \"size_cm\": 100,\n  \"color\": \"red\"\n}\n```\n\nThis JSON object contains the sentence as",
+  "json": true,
+  "ok": false,
+  "ms": 1198
+ },
+ {
+  "job": 3,
+  "id": "object-8",
+  "want": {
+   "shape": "cylinder",
+   "size_cm": null,
+   "colour": "grey",
+   "count": 2
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**Object:**\n\"Two grey cylinders\"\n\n**Answer:**\n\"Two grey cylinders\"\n\n**Explanation:**\n\n* **\"Two grey cylinders\"** is a JSON object that contains the following fields:\n\t+ **\"name\": \"Two grey",
+  "json": false,
+  "ok": false,
+  "ms": 1182
+ },
+ {
+  "job": 3,
+  "id": "object-9",
+  "want": {
+   "shape": "cone",
+   "size_cm": 8,
+   "colour": "orange",
+   "count": 5
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"Cinq petitsOHnes orange de 8 cm.\",\n  \"count\": 1,\n  \"size_cm\": 100,\n  \"name\": \"Cinq petitsOHnes\",\n  \"description\": \"The flower",
+  "json": false,
+  "ok": false,
+  "ms": 1198
+ },
+ {
+  "job": 3,
+  "id": "object-10",
+  "want": {
+   "shape": "cube",
+   "size_cm": 1.5,
+   "colour": "pink",
+   "count": 1
+  },
+  "said": "\n\nHere is a JSON object that reads the sentence:\n\n```json\n{\n  \"sentence\": \"Make a pink cube of 1.5 cm.\"\n}\n```\n\nThis JSON object contains the sentence as a key, and the value as the corresponding value from the sentence.\n\nNote: The JSON object is created with the sentence as the key,",
+  "json": true,
+  "ok": false,
+  "ms": 1189
+ },
+ {
+  "job": 3,
+  "id": "booking-1",
+  "want": {
+   "what": "laser",
+   "day": "thursday",
+   "from": "14:00",
+   "to": "16:00"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"Je réserve la découpeuse laser jeudi de 14 h à 16 h.\",\n    \"response\": \"Je réserve la découpeuse laser jeudi de 14 h à 16 h.\",",
+  "json": false,
+  "ok": false,
+  "ms": 1228
+ },
+ {
+  "job": 3,
+  "id": "booking-2",
+  "want": {
+   "what": "studio",
+   "day": "monday",
+   "from": "09:00",
+   "to": "11:30"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"The photo studio on Monday from 9 to 11:30 am.\"\n  }\n}\n```\n\nThis JSON object represents the response to the given query. The `response` object is a dictionary that maps the name to",
+  "json": true,
+  "ok": false,
+  "ms": 1190
+ },
+ {
+  "job": 3,
+  "id": "booking-3",
+  "want": {
+   "what": "printer",
+   "day": "tuesday",
+   "from": "10:15",
+   "to": null
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```\n{\n  \"sentence\": \"L’imprimante mardi à partir de 10 h 15.\",\n  \"description\": \"The sentence does not give a null value for a field, so it is considered a valid field.\"\n  \"option\": \"L'imprimante\",",
+  "json": false,
+  "ok": false,
+  "ms": 1266
+ },
+ {
+  "job": 3,
+  "id": "booking-4",
+  "want": {
+   "what": "room",
+   "day": "friday",
+   "from": null,
+   "to": null
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"Yes, I can have the room on Friday.\"\n  },\n  \"response\": {\n    \"response\": \"Yes, I can have the room on Monday.\"\n  },\n  \"response\": {\n    \"response\": \"",
+  "json": false,
+  "ok": false,
+  "ms": 1197
+ },
+ {
+  "job": 3,
+  "id": "booking-5",
+  "want": {
+   "what": "studio",
+   "day": "wednesday",
+   "from": "13:30",
+   "to": "18:00"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"The room is a merestone, with a room full of 13 h 30 18 h.\"\n  },\n  \"response\": {\n    \"response\": \"The room is a merestone, with a room full",
+  "json": false,
+  "ok": false,
+  "ms": 1192
+ },
+ {
+  "job": 3,
+  "id": "booking-6",
+  "want": {
+   "what": "laser",
+   "day": "saturday",
+   "from": "14:00",
+   "to": "17:00"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"Laser, Saturday, 2 pm to 5 pm.\"\n  }\n}\n```\n\nThis response is a JSON object with the following fields:\n\n* **Response**: The response to the sentence.\n* **Response",
+  "json": true,
+  "ok": false,
+  "ms": 1206
+ },
+ {
+  "job": 3,
+  "id": "booking-7",
+  "want": {
+   "what": "room",
+   "day": "monday",
+   "from": null,
+   "to": "12:00"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"The field \"\n    \"of \"\n    \"the \"\n    \"day\": \"the weekday in English\"\n  },\n  \"data\": {\n    \"response\": \"The field \"\n    \"of \"\n   ",
+  "json": false,
+  "ok": false,
+  "ms": 1223
+ },
+ {
+  "job": 3,
+  "id": "booking-8",
+  "want": {
+   "what": "printer",
+   "day": "thursday",
+   "from": "08:45",
+   "to": "09:30"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"The printer is on Thursday, 8:45 to 9:30 in the morning.\"\n  },\n  \"response\": \"The printer is on Thursday, 8:45 to 9:3",
+  "json": false,
+  "ok": false,
+  "ms": 1200
+ },
+ {
+  "job": 3,
+  "id": "booking-9",
+  "want": {
+   "what": "laser",
+   "day": "friday",
+   "from": "09:00",
+   "to": "10:00"
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Vendredi, la laser, de 9 h à 10 h.\",\n  \"answer\": \"Vendredi, la laser, de 9 h à 10 h.\",\n  \"description\": \"The sentence does not give",
+  "json": false,
+  "ok": false,
+  "ms": 1205
+ },
+ {
+  "job": 3,
+  "id": "booking-10",
+  "want": {
+   "what": "studio",
+   "day": "tuesday",
+   "from": "18:00",
+   "to": "20:00"
+  },
+  "said": "\n\nHere is a JSON object with the given response:\n\n```json\n{\n  \"response\": {\n    \"response\": \"The studio, please, Tuesday evening from 6 to 8.\"\n  }\n}\n```\n\nThis JSON object represents the response to the given sentence. The `response` object is a dictionary that maps the name to the",
+  "json": true,
+  "ok": false,
+  "ms": 1196
+ },
+ {
+  "job": 3,
+  "id": "print-1",
+  "want": {
+   "format": "A4",
+   "copies": 50,
+   "sides": 2,
+   "ink": "black"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**\"Cinquante A4 recto circa en noir etIR\"**\n\nThis JSON object represents the sentence \"Cinquante A4 recto circa en noir etIR\" as a field.\n\nThe field \"Cinquante\" is the field that the sentence does not give,",
+  "json": false,
+  "ok": false,
+  "ms": 1204
+ },
+ {
+  "job": 3,
+  "id": "print-2",
+  "want": {
+   "format": "A0",
+   "copies": 1,
+   "sides": null,
+   "ink": "colour"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n```json\n{\n  \"format\": \"A5, A4, A3, A2, A1\",\n  \"copies\": [\n    {\n      \"format\": \"A0\",\n      \"copies\": [\n        {\n          \"format\": \"A0\",\n          \"",
+  "json": false,
+  "ok": false,
+  "ms": 1206
+ },
+ {
+  "job": 3,
+  "id": "print-3",
+  "want": {
+   "format": "A5",
+   "copies": 200,
+   "sides": 2,
+   "ink": "colour"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**\"200 flyers A5, couleur, imprimés des deux côtés.\"**\n\nThis JSON object represents the sentence \"200 flyers A5, couleur, imprimés des deux côtés.\"\n\nThe JSON object has the following fields:\n\n1.",
+  "json": false,
+  "ok": false,
+  "ms": 1198
+ },
+ {
+  "job": 3,
+  "id": "print-4",
+  "want": {
+   "format": "A3",
+   "copies": 10,
+   "sides": 1,
+   "ink": null
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**\"Ten A3 sheets, single-sided.\"**\n\nThis JSON object represents the sentence \"Ten A3 sheets, single-sided.\"\n\nThe JSON object has the following fields:\n\n1. **\"format\":** A5, A4, A3, A2, A",
+  "json": false,
+  "ok": false,
+  "ms": 1187
+ },
+ {
+  "job": 3,
+  "id": "print-5",
+  "want": {
+   "format": "A2",
+   "copies": 2,
+   "sides": null,
+   "ink": "colour"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**\"Deux affiches A2 en couleur\"**\n\n**Key elements:**\n\n1. **Format:** A5, A4, A3, A2, A1 or A0\n2. **Copy:**\n   - **format:** A5, A4,",
+  "json": false,
+  "ok": false,
+  "ms": 1194
+ },
+ {
+  "job": 3,
+  "id": "print-6",
+  "want": {
+   "format": "A3",
+   "copies": 30,
+   "sides": 2,
+   "ink": "black"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n```json\n{\n  \"format\": \"A5, A4, A3, A2, A1 or A0\",\n  \" copies\": [\n    {\n      \"format\": \"A5, A4, A3, A2, A1\",\n      \"format\": \"A3",
+  "json": false,
+  "ok": false,
+  "ms": 1203
+ },
+ {
+  "job": 3,
+  "id": "print-7",
+  "want": {
+   "format": "A4",
+   "copies": 15,
+   "sides": null,
+   "ink": null
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**\"Il meetes quinze exemplaires en A4\"**\n\n**Key elements:**\n\n1. **Format:** A5, A4, A3, A2, A1 or A0\n2. **Copy:**\n   - **format:** A5,",
+  "json": false,
+  "ok": false,
+  "ms": 1218
+ },
+ {
+  "job": 3,
+  "id": "print-8",
+  "want": {
+   "format": "A1",
+   "copies": 1,
+   "sides": null,
+   "ink": null
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n```json\n{\n  \"format\": \"A5, A4, A3, A2, A1\",\n  \"copies\": [\n    {\n      \"format\": \"A5, A4, A3, A2, A1\",\n      \"copies\": [\n        {",
+  "json": false,
+  "ok": false,
+  "ms": 1221
+ },
+ {
+  "job": 3,
+  "id": "print-9",
+  "want": {
+   "format": "A5",
+   "copies": 25,
+   "sides": 1,
+   "ink": "black"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n**\"Vingt-cinq A5 recto Okay, noir\"**\n\nThis JSON object represents the sentence \"Vactly recto Okay, noir\" as a field.\n\nThe field \"Vactly\" is used to indicate that the sentence is a field.\n\nThe field \" recto\"",
+  "json": false,
+  "ok": false,
+  "ms": 1207
+ },
+ {
+  "job": 3,
+  "id": "print-10",
+  "want": {
+   "format": "A4",
+   "copies": 100,
+   "sides": 1,
+   "ink": "colour"
+  },
+  "said": "\n\nHere is a JSON object with the following content:\n\n```json\n{\n  \"format\": \"A5, A4, A3, A2, A1\",\n  \"copies\": [\n    {\n      \"format\": \"A5, A4, A3, A2, A1\",\n      \"copies\": [\n        {",
+  "json": false,
+  "ok": false,
+  "ms": 1187
+ },
+ {
+  "job": 3,
+  "id": "light-1",
+  "want": {
+   "room": "kitchen",
+   "action": "on",
+   "level": null
+  },
+  "said": "\n\nHere is a JSON object with the given order:\n\n```json\n{\n  \"order\": {\n    \"action\": \"Allume la cuisine.\",\n    \"level\": \" brightness, 0 to 100.\",\n    \"light\": \"allume la cuisine.\",\n    \"lighting\": \"allume la cuisine",
+  "json": false,
+  "ok": false,
+  "ms": 1199
+ },
+ {
+  "job": 3,
+  "id": "light-2",
+  "want": {
+   "room": "studio",
+   "action": "dim",
+   "level": 30
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"The room is dim, the workshop is dim, and the kitchen is dim.\"\n}\n```\n\nThis JSON object represents the sentence as follows:\n\n```\n[\n  \"sentence\": \"The room is dim, the workshop is dim,",
+  "json": true,
+  "ok": false,
+  "ms": 1184
+ },
+ {
+  "job": 3,
+  "id": "light-3",
+  "want": {
+   "room": "hall",
+   "action": "off",
+   "level": null
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Éteins le hall, s’il te plaît.\",\n  \"answer\": \"The sentence does not give a null value.\"\n}\n```\n\nThis JSON object represents the sentence \"Éteins le hall, s’il te plaît.\"\n",
+  "json": true,
+  "ok": false,
+  "ms": 1191
+ },
+ {
+  "job": 3,
+  "id": "light-4",
+  "want": {
+   "room": "workshop",
+   "action": "off",
+   "level": null
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Workshop lights off.\"\n}\n```\n\nThis JSON object represents the sentence \"Workshop lights off.\"\n\nNote: The sentence is not a valid order order, so the order of the lights is not specified. However, the order of the lights is:",
+  "json": true,
+  "ok": false,
+  "ms": 1183
+ },
+ {
+  "job": 3,
+  "id": "light-5",
+  "want": {
+   "room": "workshop",
+   "action": "dim",
+   "level": 15
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Baisse la lumière de l’atelier à 15 %\",\n  \"answer\": \"Baisse la lumière de l’atelier à 15 %\",\n  \"description\": \"Baisse la lumière de l’",
+  "json": false,
+  "ok": false,
+  "ms": 1191
+ },
+ {
+  "job": 3,
+  "id": "light-6",
+  "want": {
+   "room": "hall",
+   "action": "on",
+   "level": null
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"The room is not a hall, workshop, kitchen or studio, in English.\"\n}\n```\n\nThis JSON object represents the sentence as follows:\n\n```\n room: hall, workshop, kitchen or studio, in English\n```\n\nThe sentence",
+  "json": true,
+  "ok": false,
+  "ms": 1192
+ },
+ {
+  "job": 3,
+  "id": "light-7",
+  "want": {
+   "room": "studio",
+   "action": "dim",
+   "level": 50
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Tamise le studio à la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la mo Obviously de la",
+  "json": false,
+  "ok": false,
+  "ms": 1245
+ },
+ {
+  "job": 3,
+  "id": "light-8",
+  "want": {
+   "room": "kitchen",
+   "action": "dim",
+   "level": 25
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Kitchen down to a quarter,\"\n  \"answer\": \"100\"\n}\n```\n\nThis JSON object represents the sentence \"Kitchen down to a quarter.\"\n\nNote: The JSON object is created with the sentence as the key, and the",
+  "json": false,
+  "ok": false,
+  "ms": 1174
+ },
+ {
+  "job": 3,
+  "id": "light-9",
+  "want": {
+   "room": "studio",
+   "action": "off",
+   "level": null
+  },
+  "said": "\n\nHere is a JSON object with the given order:\n\n```json\n{\n  \"order\": {\n    \"action\": \"On, off or dim\",\n    \"level\": \" brightness, 0 to 100\",\n    \"light\": \"Coupe la lumière du studio.\",\n  },\n  \"sentence\": \"Coupe la",
+  "json": false,
+  "ok": false,
+  "ms": 1190
+ },
+ {
+  "job": 3,
+  "id": "light-10",
+  "want": {
+   "room": "workshop",
+   "action": "on",
+   "level": null
+  },
+  "said": "\n\nHere is a JSON object with the given sentence:\n\n```json\n{\n  \"sentence\": \"Switch the workshop on, please.\"\n}\n```\n\nThis JSON object represents the sentence as follows:\n\n```\nSwitch the workshop on, please\n```\n\nNote that the sentence is not a valid order order, as it does not give a",
+  "json": true,
+  "ok": false,
+  "ms": 1189
+ }
+]

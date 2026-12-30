@@ -35,7 +35,7 @@ So the Computer is well taught, from inside. The rest is described, in long page
   `docs/guide/`, turned into plain HTML by a small script. Works offline, in the version the person has; a teacher can
   send a link before the class. The web half publishes a site: it needs your yes.
 - **B. Markdown on GitHub only.** Nothing to build. But it needs internet, and it shows the newest version, not theirs.
-- **C. Everything as lessons inside the app.** The best way to learn a gesture, the worst place to look something up, and each
+- **C. Everything as lessons inside the app.** (*Changed 2026-12-30, 13:56: the owner wants lessons in the app too; see [LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md), which shares this guide's files.*) The best way to learn a gesture, the worst place to look something up, and each
   lesson is code with its test.
 
 **Pictures**
