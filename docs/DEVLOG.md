@@ -9,6 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-30 (14:14-15:23), by day: **the tests the owner said yes to at 13:56, the farm closed**: Strata, Neutrino-2, physika, seeing in our window, a chat that offers its tools
+
+- **Strata against Ollama** (14:44 to 15:22, Qwen4, one card held to 8, 12 and 24 GB, then whole): 2.5 to 5 times faster on a small card, as right in its *Balanced* pack, and 33 to 42 GB of the computer's memory. For
+  *LlmOnLan at home*, not for a class. RESULTS ▸ *Strata against Ollama*. **Two wrong runs, thrown away:** Ollama "held to 12 GB" used 24.8, because it ignores `OLLAMA_GPU_OVERHEAD`; `LLAMA_ARG_FIT_TARGET` works.
+- **Qwen4's French slips are Qwen4's own:** the same with Ollama, Strata and Basalt at the same settings. Our farm adds some: its repetition penalty at temperature 1.0 is the likely cause, to be measured.
+- **Neutrino-2's closed engine,** in WSL with the network cut: RESULTS ▸ *Neutrino-2 on the same three jobs*.
+- **physika** installed in Blender 5.1: Qwen4 succeeds 6 times out of 6 with its guide, 1 of 6 without. One run without the guide stayed over 5 minutes in one Blender call: stopped by hand, counted as a failure.
+- **Seeing in our own window** (LibreYOLO26, MediaPipe): a folder to open on a school laptop is ready, its steps in HUMAN_TESTS ▸ *Later*. MediaPipe stays at 0.10.35: from 1.0.0 it sends use figures to Google.
+- **A chat that offers what LlmOnLan can make:** 31 of 32 offers right, none needless in 39 ordinary questions; RESULTS ▸ *A chat that says what else it can make*. Its first count was wrong (*l'ordinateur* counted as an
+  offer, six requests out of time): corrected, asked again, every wrong answer read.
+- **Plans and notes:** the first setup, lessons and examples, what Pi's code teaches, following an object in space, live voice with open weights.
+- **SketchUp's extension** is in place (0.5.0, its fingerprint equal to GitHub's). SketchUp's first start asks to accept Trimble's terms: not accepted, that is the owner's to do.
+
 ## 2026-12-30 (13:57-14:14), by day: **why Basalt v0.12.0 makes a class wait** (found, and measured), and the owner's first sum-up page
 
 - **Basalt v0.12.0:** its change #3936 reads questions beside the replies being written; `CUDA_MODULE_LOADING=LAZY` brings the old order back. Four rounds on the empty card: as shipped 10.9 to 11.3 s,

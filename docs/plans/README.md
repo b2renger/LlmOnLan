@@ -481,7 +481,8 @@ Kolibri-1 and LFM2.5 do not beat Qwen3.6 either; Super VL waits on the owner (4 
      Steps 2 to 6 (the rest of the suite, then SketchUp, Rhino, physika).
   2. [COMPUTER_BACKEND_PLAN](COMPUTER_BACKEND_PLAN.md): a graph published as a tool, a page's backend, and boxes of one's own.
      Steps 4 to 7.
-  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md): steps 2 to 5, the window, once a film of step 1b is one the owner would show.
+  3. [LOL_MOTION_PLAN](LOL_MOTION_PLAN.md) (the owner, 2026-12-30 15:27: a list of shots, each one opened in EffectCraft or drawn over in AniCraft; ComfyQ and Blender as makers; the tabs
+     *LOL Chat · LOL Motion · LOL Vibe · LOL Computer*): steps 1c to 5, then 6 (ComfyQ, a sentence for privacy.md) and 7 (Blender, a yes to the background one).
   4. [COMPUTER_SENSES_PLAN](COMPUTER_SENSES_PLAN.md): live vision and sound on the person's computer; an unknown object
      followed in space, as an experiment. A sentence for privacy.md. Step 0 is measured here (2026-12-30: LibreYOLO26 for objects,
      MediaPipe 0.10.35 for bodies); ten minutes on a school laptop are left.

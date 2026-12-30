@@ -1,0 +1,12 @@
+[
+ {"id": "chaise", "seconds": 4, "say": "Une chaise en bois au milieu d'une pièce claire, la caméra tourne lentement autour d'elle."},
+ {"id": "dominos", "seconds": 5, "say": "Une rangée de quinze dominos de couleur qui tombent l'un après l'autre, vus de côté."},
+ {"id": "ville", "seconds": 5, "say": "Une petite ville de blocs blancs au lever du soleil, la caméra avance dans la rue principale."},
+ {"id": "lampe", "seconds": 4, "say": "Une lampe de bureau s'allume dans le noir et éclaire un livre ouvert."},
+ {"id": "engrenages", "seconds": 4, "say": "Trois engrenages de tailles différentes qui tournent ensemble, chacun dans le bon sens."},
+ {"id": "titre", "seconds": 4, "say": "Le mot ATELIER en lettres épaisses en relief, qui tombent une à une et rebondissent un peu."},
+ {"id": "bateau", "seconds": 5, "say": "Un bateau en papier flotte sur une eau bleue et avance de gauche à droite en se balançant."},
+ {"id": "escalier", "seconds": 5, "say": "Une balle rouge descend un escalier en rebondissant de marche en marche."},
+ {"id": "vase", "seconds": 4, "say": "Un vase en terre cuite se forme, tranche par tranche, du bas vers le haut, sur un plateau qui tourne."},
+ {"id": "planetes", "seconds": 5, "say": "Trois planètes tournent autour d'un soleil lumineux, vues de trois quarts au-dessus."}
+]

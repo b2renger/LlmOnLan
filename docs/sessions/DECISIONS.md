@@ -11,6 +11,11 @@ its date, before anything else, and commits it. An unanswered question's default
 
 ## How the sessions work
 
+- **2026-12-30, the chat (15:27), by day; recorded the same hour.** On the sum-up page's drawing of LOL Motion:
+  - (1) **The tabs' order and names:** *"In the order of the tabs we should have : lol Chat - lol Motion - lol Vibe - lol Computer"*. Today they read *Open WebUI*, *LOL Vibe*, *Computer*. Only our own
+    top bar changes: Open WebUI keeps its name and its logo inside its page, and the tab's tooltip says that the chat is Open WebUI (prime directive 2 stands as written).
+  - (2) **ComfyQ and Blender are makers of LOL Motion:** *"We need to plan comfyQ and blender in lol motion"*. Written: [LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) ▸ *ComfyQ and Blender as makers*.
+  - (3) **The list of shots, not a timeline, on one condition:** *"we would need to be able to edit each element of the list with effect craft and anicraft"*. Same plan ▸ *Changing a shot by hand*.
 - **2026-12-30, the chat (13:56), by day; recorded the same hour.** The owner's answers to the 13:42 sum-up, and new asks:
   - (1) **A sum-up like that one is a page, each session:** *"Record this sum up as a timestamped html file : docs/reports/summarry-xxx.html we will need this kind of
     reporting for each session."* Read as: `docs/reports/summary-<date>-<hhmm>.html`, beside the session's report, saying where each thing the owner asked for stands.

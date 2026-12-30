@@ -1,7 +1,7 @@
 # LOL_MOTION_PLAN: films made from code, shot by shot, with Blender, the Craft apps and ComfyQ
 
-**Status: step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
-further and have subjects and styles , we need to have professional motion design films"*. Step 1b (subjects and styles) answers it: built on `main` the same night, not released, and waiting for the owner's eye; steps 2 to 5 wait.**
+**Status: the list of shots and the order of the tabs decided by the owner, 2026-12-30 (15:27); steps 1c to 5 are the way to it, step 6 waits for a sentence of privacy.md and step 7 for a yes (questions 7 and 8). Step 1 approved by the owner, 2026-12-29 (20:22), and built the same night (`cda22fac`, `76594944`), not released. The owner's verdict on its three films (2026-12-30 00:22): *"pretty basic, can we go
+further and have subjects and styles , we need to have professional motion design films"*. Step 1b (subjects and styles) answers it: built on `main` the same night, not released, and shown to nobody yet (the owner, 13:40).**
 The order (*"1, yes"*, 19:46): **the skill and three test films first, the window after.** The ask (18:29): *"I am thinking about building
 a lol motion tab to build videos from code aswell"*, and (19:29) *"a lol motion window that could orchestrate code and mcps
 with blender and artcraft apps"*. Part of [the overview](NEXT_CHAPTER_OVERVIEW.md); the projects read are in
@@ -22,6 +22,91 @@ A film is a **list of shots**. Each shot has a few seconds, a sentence that desc
 
 If a shot is wrong, you redo that shot only. If you prefer your own editing software, each shot is a file in the
 project's folder.
+
+## Where it stands among the tabs
+
+**LOL Chat · LOL Motion · LOL Vibe · LOL Computer** (the owner, 2026-12-30 15:27). Today the bar reads *Open WebUI · LOL Vibe · Computer*.
+
+- *LOL Chat* is our tab's name, in our own bar. The page inside stays Open WebUI, with its name and its logo, and the tab's tooltip says it: *Chat, with Open WebUI*.
+- **The names and the order can come before the window:** *LOL Chat · LOL Vibe · LOL Computer* first, then LOL Motion takes the second place. In one piece, after v0.2.33.
+- **It is a small change** (read in the code, 2026-12-30): three labels in `shell/renderer/index.html`. The app and its tests choose a tab by its id, never by its text or its place, so nothing a person saved is touched
+  and the tab they left open opens again. The work is in the words: about 70 lines of help, lessons, skills and HUMAN_TESTS send a person to one of these tabs.
+- **One trap: *LOL Chat* was LOL Vibe's own name until 2026-09-27.** Two messages about old histories still say it (`clientData.ts`, *"export them from the version that wrote them (LOL Chat › Settings)"*). They
+  must say *LOL Vibe, named LOL Chat before October 2026*, or a person will look in the wrong tab.
+- *Use the Computer*, the *LlmOnLan Computer* tool and the names the model sees stay: Open WebUI and saved projects know them.
+
+## Changing a shot by hand
+
+The owner's condition for a list in place of a timeline (2026-12-30 15:27): *"we would need to be able to edit each element of the list with effect craft and anicraft"*. So each shot of the list has **Open in ▾**:
+
+| Open in | What the person can do | What comes back into the film | Which shots |
+|---|---|---|---|
+| **EffectCraft** | effects, light, colour, titles, masks, speed | the shot, remade | all: the shot is a video on a layer |
+| **AniCraft** | draw and animate over the shot, picture by picture | the drawing alone, on a transparent ground, laid over the shot | all: the shot shows under the drawing, as a guide |
+| **Blender** | the scene, the camera, the light | the shot, rendered again | those Blender made |
+| **LOL Vibe** | the shot's code | the shot, drawn again | those code made |
+
+- **Saving is enough.** The person presses *Save* in EffectCraft or AniCraft. LlmOnLan sees the file change, makes the pictures with the app's own command line, and the shot in the list is
+  new. Nobody exports anything.
+- **The work done by hand survives a *Redo*.** The maker writes `shot.mp4`; EffectCraft's file keeps the effects and points at it; AniCraft's file keeps the drawing. A shot remade by its maker goes under the
+  same effects and the same drawing. If its length changed, the list says so.
+- **The agent can do the same by words** (*"make the title glow"*), on the same file, through [the apps' door](APPS_DOOR_PLAN.md). One at a time: while the file is open in the app's window, the agent says so and waits.
+- **AniCraft cannot open a video by itself** without a program called FFmpeg, which most computers don't have. We give it the shot's pictures instead: our own page already reads them.
+- Both apps are free and run on Windows, Mac and Linux. On a computer without them, *Open in* shows them greyed, with where to get them.
+
+**Tried on 2026-12-30:** a picture of *Premier jour* put under an AniCraft drawing as a locked guide, a disc animated over it, exported alone on a transparent ground and laid over the shot in a browser: 25
+pictures of 1920 × 1080 in 0.13 s. *EffectCraft: read in its command list, not tried yet.*
+
+A shot is a folder of the project, so all of this is files a person can keep:
+
+```
+film.json                      the list: size, pictures a second, and for each shot its name, seconds, maker, sentence
+shots/02-la-rencontre/
+  shot.mp4                     what the maker made
+  effect.ecproj  effect.mp4    the work in EffectCraft, and its result
+  drawing.anicraft  over.webp  the drawing in AniCraft, and its result
+  scene.blend  scene.py        a Blender shot's own files
+```
+
+## ComfyQ and Blender as makers
+
+### ComfyQ: pictures and clips made by the school's machines
+
+What its cards give, timed by ComfyQ itself on an RTX 5090 (2026-12-11). The first job after another card adds 7 s for a picture, about 50 s for a clip. A clip lasts 5 s, 10 at most:
+
+| Card | Gives | One job |
+|---|---|---|
+| FLUX.3 Klein, *Make a picture in seconds* | a picture | 6 s |
+| LTX 2.5, *Bring a picture to life* | a clip that starts on that picture | 50 s |
+| LTX 2.5, *Make a video between two pictures* | a clip that starts on one and ends on the other | 67 s |
+| LTX 2.5, *Turn a 3D layout animation into a finished shot* | a rough Blender animation, made real, in 1920 × 1088 | 3 min |
+
+1. **A picture first, always.** The agent writes the picture's sentence from the shot's and from the film's look, and books it. The person sees it, keeps it or asks again. A wrong picture costs seconds, a wrong clip a minute.
+2. **Then the movement, the cheapest that does the job:** the film's own camera over the picture (nothing to book), or a clip that starts on it.
+3. **Shots that belong together:** the same reference pictures (a face, a place) go with each booking of the film, and *between two pictures* starts a shot where the one before ends.
+4. **Waiting is shown in the list:** *2 before you, about 4 min*. The job goes on if the app is closed; the client already follows jobs that way (COMFYQ_FOLLOW_PLAN).
+5. **A class:** one clip for each of 30 people on one RTX 5090 is 25 minutes, one picture for each is 3. So the agent proposes pictures by default, and says the wait before it books a clip.
+
+What exists already: the bookings from this computer to ComfyQ's own machines, the jobs followed across a restart, the results kept in the person's folder. What is new: a booking that belongs to a shot, and a
+picture of the film sent as a clip's first picture. privacy.md speaks today of *Generate* and of Open WebUI's tool: this third way in needs its own line there, and your yes, before the code.
+
+### Blender: scenes, cameras, light
+
+1. **The agent writes the shot's scene as a script** (`scene.py`: the objects, the camera's path, the light, the seconds, the film's size). **A Blender without a window** runs it, saves `scene.blend` and draws
+   the pictures; the client joins them. The person's own Blender, if it is open, is left alone.
+2. **A draft first:** the scene in grey, small, in a few seconds, to judge the camera. Then the real light.
+3. **The check is by code**, as for the other shots: a black picture, an empty one, nothing that moves. The model does not see its film.
+4. **Open in Blender** gives the person the scene to change; saving it draws the shot again.
+5. **physika** for cloth, jelly and liquids: with its guide in the instructions, Qwen4 succeeded 6 times out of 6 ([RESULTS](../spike/RESULTS.md)).
+
+**This one needs a decision.** The Blender tool of today works in the Blender the person has open, and its tools that start a Blender in the background have been off since 2026-11-28. A maker needs the
+background one: it doesn't disturb the person's work, and it can be stopped. The risk is the one the Blender tool has already: Blender runs a program written by the model, on the person's computer. So it
+would work only while Preferences ▸ Blender is on, and the project's folder would hold the program, to read.
+
+### The two together
+
+**Blender decides the movement, ComfyQ the look.** Blender draws the shot in grey, camera and places right, in seconds. A ComfyQ picture made from its first picture gives the look. The *layout* card makes the finished shot from
+both. ComfyQ's session ran that card once, on 2026-12-22, and looked at the result. It is the nearest thing here to a film of quality with a camera one decides.
 
 ## Two things I learned today that shape this
 
@@ -53,7 +138,7 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
      dependency, Mediabunny (MPL-2.0). *Checked on 2026-12-29:* a Preview page may encode video. In a real project's page, 300
      images of 1920 × 1080 in H.264 at 59 a second, on this computer while it was busy; AAC sound is offered too.
    - Its limit: shots drawn on a canvas (2D, p5, three.js, shaders). A shot made of ordinary page text needs the hidden
-     window: step 3.
+     window: step 5.
    - The skill: `seek(t)`, a rhythm, *look at the strip before you say it moves*.
    - The films: (1) a 10 s title in pure code; (2) a 20 s film of a data table; (3) a 30 s project presentation with a code
      title, a ComfyQ picture, and **two files made beforehand**: a Blender clip (through Open WebUI's Blender tool) and a
@@ -90,13 +175,16 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
    - **What it costs:** the .mp4 of 12 to 21 s of film takes 4 to 150 s to make on this computer (cut paper 4 s, comic strip 9 s, poster 22 s, clay 56 to 70 s, neon 150 s).
    - *Not checked:* a Mac, Linux, a laptop (the slow styles will be slower there), the packed client, a class at once. *Known limits:* no music, the computer's own
      fonts only, and the agent sees its film only when a person sends it the contact sheet.
-2. **The shot list as a file** in the project (`film.json`: size, shots, seconds, maker, brief, file), written and read by the
-   agent, with *Redo* on one shot. *Done when:* changing one sentence remakes one shot.
-3. **The window**, LOL Motion: the list on the left, the shot in the middle, a strip of frames under it, the agent on the
-   right. A mockup first, for your yes. *Done when:* you make a film without touching a file.
-4. **More makers** as their tools arrive: the Craft apps through [the apps' door](APPS_DOOR_PLAN.md), Blender through its
-   tool, physika's cloth and liquids. *Done when:* a film holds shots from three makers.
-5. **Sound:** a voice, music, cuts on the beat (beats found on this computer, see [the vision and sound
+1c. **People who really sit, walk and differ from one another** (the owner, 2026-12-30 13:40: this first). Size **M**.
+2. **The shot list as a file**, the project's folders as above, and *Redo* on one shot, still inside LOL Vibe. Size **M**. *Done when:* changing one sentence remakes one shot, and the others are the same files as before.
+3. **The tabs' names and order**, in one piece with the help, the lessons and the tests. Size **S**. After v0.2.33.
+4. **Open in EffectCraft, draw over in AniCraft.** Size **M**. *Done when:* on a computer with both apps, a person opens a shot from the list, changes it, saves, and sees it changed in the film; then *Redo* keeps their work.
+5. **The window**, LOL Motion, from the drawing of the sum-up page (2026-12-30): the list on the left, the shot in the middle with *Open in ▾*, a strip of pictures under it, the agent on the right. Size **L**. *Done when:* you
+   make a film without touching a file.
+6. **ComfyQ as a maker.** Size **M**: the bookings exist. *Done when:* a film holds a picture and a clip ComfyQ made, asked by a sentence in the list, with the wait shown.
+7. **Blender as a maker**, after your yes to the background Blender. Size **M**. *Done when:* the farm's model makes 8 shots out of 10 right on ten sentences written beforehand, with the draft in under 20 s.
+8. **The two together**, and EffectCraft and AniCraft as makers from a sentence. Size **M**. *Done when:* a film holds shots from four makers.
+9. **Sound:** a voice, music (ComfyQ has two music cards), cuts on the beat (beats found on this computer, see [the vision and sound
    plan](COMPUTER_SENSES_PLAN.md)).
 
 ## Limits to know
@@ -117,3 +205,6 @@ sessions, about $14,660 of model calls and 500 hours of graphics card. Ours will
 5. **May the agent look at its own contact sheet, once, by itself?** Today it gets the check's words and no picture, unless a person sends one. It is probably the largest gain left, and it
    is a new automatic sending (pictures of the page, to the farm's model): a sentence for privacy.md. *Default: no.*
 6. **Open fonts and music inside the app?** Each is a file to ship with its licence. *Default: no, the computer's fonts and the project's own sounds.*
+7. **May Blender work in the background for a film's shot?** Only while Preferences ▸ Blender is on, with the program kept in the project. *Recommended: yes. Default: no, and step 7 waits.*
+8. **May a film's shot be booked on ComfyQ?** The sentence for privacy.md: *"When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this
+   network, once you or the agent you asked books it."* *Recommended: yes. Default: no, and step 6 waits.*

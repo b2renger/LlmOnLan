@@ -117,6 +117,7 @@ person's computer; only the model is shared.
    wrong one in 5 answers of 180. LOL Vibe's half is left.
 4. **SketchUp.** *From you:* installing the extension in SketchUp 2026 (one file, one restart), or your yes for a session
    to do it. *Done when:* a table, a small house with a roof, and an export are done by Qwen4 on the real SketchUp.
+   **2026-12-30:** the extension 0.5.0 is installed (the owner's yes, 13:56). SketchUp's first start asks to accept Trimble's terms and to sign in: the owner's to do, then the trial.
 5. **Rhino.** *From you:* a computer with Rhino 8.19 or later. *Done when:* the same three jobs on the real Rhino.
 6. **physika** as a guide beside Blender's tool. *From you:* the add-on installed in Blender 4.5 or later. *Done when:*
    a cloth falls on an object, checked on several frames, not one.
