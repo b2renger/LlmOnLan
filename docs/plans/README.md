@@ -84,11 +84,11 @@ file stays the whole list.
    2. **A Docs tab inside the app, which can leave the window**, one tutorial a feature with pictures of the real app, each one validated by the owner: [DOCUMENTATION_PLAN](DOCUMENTATION_PLAN.md). **Released in v0.2.34**, 47 tutorials; the owner validates them by number (HUMAN_TESTS T18).
    3. **ComfyQ from the chat for everything it can make** (3D, video, sound): [COMFYQ_FROM_CHAT_PLAN](COMFYQ_FROM_CHAT_PLAN.md). **Built 2026-12-30, for v0.2.35.** Left: one real job of each kind, when the owner says so; its question (a result carried from one machine to another).
    4. **The chat suggests what LlmOnLan can do** ([LEARN_AND_SUGGEST_PLAN](LEARN_AND_SUGGEST_PLAN.md) step 1). **Built 2026-12-30, for v0.2.35.** And **a word to LOL Vibe's agent while it works** ([SPEAK_WHILE_IT_WORKS_PLAN](SPEAK_WHILE_IT_WORKS_PLAN.md)): **built 2026-12-30, for v0.2.35.**
-   5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **M**.
+   5. **LOL Vibe's agent runs its own programs** ([VIBE_RUN_PLAN](VIBE_RUN_PLAN.md) step 2): a closed window, no network, off until a person turns it on. **Built 2026-12-31, on `main` for v0.2.37.** Its bench proves no gain (10 of 15 right with and without): it stays off by default.
    6. ~~The faults filed on 2026-12-30: the page check and WebTransport, the Computer's dead sandbox~~ both cured on 2026-12-30, in v0.2.35.
 
 **The farm release after v0.0.72:**
-   1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. Step 1 for this release.
+   1. [STARTING_PRESETS_PLAN](STARTING_PRESETS_PLAN.md) (the owner, 2026-12-31 00:48): **General, Code, Fast**, and the computer chooses the engine. **Step 1 built 2026-12-31, on `main`**: next, one press of each button on a real card. The same merge repairs **Set up Basalt**, broken in farm-v0.0.68 to v0.0.72.
    2. [FIRST_SETUP_PLAN](FIRST_SETUP_PLAN.md) steps 0 to 2: built, on `main`. The preset's plan changes what the first screen installs on a computer that can run Basalt or Strata.
    3. [STRATA_ENGINE_PLAN](STRATA_ENGINE_PLAN.md) steps 1 and 2: built, on `main`. **Step 3, the real one behind the farm on a card, before the release:** it takes 33 to 42 GB of memory, so an evening with this computer's farm closed.
    4. Qwen4's calmer settings, on Basalt and on Ollama: built and measured, on `main`.

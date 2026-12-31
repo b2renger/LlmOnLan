@@ -5,6 +5,10 @@
 
 ## Build status (2026-12-30) — released: client `v0.2.34` (OWUI `0.14.3`, Electron 45.7.0) · Farm app `farm-v0.0.72`
 
+> **On `main`, not released (2026-12-31):**
+> - farm: **Get started**, three models (General, Code, Fast) and the engine picked for the computer; tested with stand-ins on seven kinds of computer, no real card and no real download. General and Code run only with Basalt until STARTING_PRESETS_PLAN step 2 measures them elsewhere. **Set up Basalt repaired:** in farm-v0.0.68 to v0.0.72 it stops on `say is not defined` at its last step, after the whole download (a farm that has Basalt already is not touched by it);
+> - client: Preferences with the servers first, and *About & updates* on one page; **Let the agent run its code** ([VIBE_RUN_PLAN](../plans/VIBE_RUN_PLAN.md)), a switch of each LOL Vibe project, off by default. Checked on Windows only.
+
 > **Client v0.2.34, released 2026-12-30 (the owner's word of 19:21: "give me a release to test with new features").** What a person gets:
 > - **the tabs in the owner's order:** LOL Chat · LOL Motion · LOL Vibe · LOL Computer · Docs. *LOL Chat* is Open WebUI, unchanged, with its own name and logo inside;
 > - **LOL Motion** ([LOL_MOTION_PLAN](../plans/LOL_MOTION_PLAN.md) steps 2, 3 and 5): a film made of code as a list of shots; each shot's sentence, length and place changed by hand, **Redo this shot** alone, the `.mp4` made on the computer;

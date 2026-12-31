@@ -9,6 +9,37 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2026-12-31 (00:55-01:44), by night: **on `main` for the next releases: three models to start a farm, and LOL Vibe's agent runs what it writes**
+
+**2026-12-31, 00:55 to 01:37: three models to get a farm started, and the computer picks the engine** (branch `first-setup`, STARTING_PRESETS_PLAN step 1, read and merged `e021ca04`; not released; stand-ins only, no graphics card, no model downloaded)
+
+- **Get started, at the top of the panel** (`4770f52c`, `5d707d60`, `d02e577b`): General (Mistral 5 Nano), Code (Muse Glimmer 1.5 30B), Fast (Qwen4 35B-A3B). Basalt on a Blackwell card the model fits in, else Strata, else Ollama. Each says for how many people (only what was measured on this very card), the download, or in one sentence why it is grey. The four presets are below, under **By use**.
+  - One path for Apply (`farm/src/starts.js`): Basalt's setup, its model switch, Strata's setup and Ollama's pull are the panel's own, called from there.
+  - The download runs while the farm serves. It switches by itself only with nobody connected; else **Ready** and **Switch now**.
+  - A model that does not start: the farm goes back to the one that served, and says why.
+- **What a pack needs is data now** (`basalt.json` `memory`, with its source): 64 and 32 GB for Qwen4's two packs, 19 for Glimmer, 59 for Nano; ordinary memory 32, none, 64.
+- **"Set up Basalt" was broken in every released farm from farm-v0.0.68 to v0.0.72** (`4caf6fc4`): its last step stopped on `say is not defined`, after the whole download. In the code since `81bf0a8e` (2026-12-21). Fixed, with a test that fails on the old line. Found because Get started uses that setup.
+- **The Farm app's first screen** (`4917d95e`): where Basalt or Strata can run one of the three, it proposes Gemma 4 E4B (about 10 GB in all), and says the panel offers a stronger one next. The other models stay under *Choose another model*.
+- **Qwen4 on Ollama had 27 of our 28 questions, not 28:** the first screen said 28. Corrected there and in FIRST_SETUP_PLAN.
+- **Strata is for a few people who share its speed** (the owner), no more *one person at home*, everywhere.
+- **Tests:** the farm 387 passed, 4 skipped, 0 failed (01:36); the Farm app 16 + 6 + 3 (01:34). A real `lol up` with stand-ins for Basalt, Strata and Ollama, the real gate and LiteLLM: 45 checks on eight farms, seven kinds of computer (PRO 6000 twice, once on Basalt v0.8.0; Spark, RTX 5090, RTX 4070, Macs of 96 and 32 GB, no card). The panel looked at in 11 pictures, the first screen in 2.
+  - On `main` after the merge: the farm 391 passed, the Farm app 16 + 6 + 3.
+
+**2026-12-30, 23:05, to 2026-12-31, 01:40: LOL Vibe's agent runs what it writes** (branch `vibe-run`, VIBE_RUN_PLAN step 2, read and merged `46cf3848`). A switch per project in the panel's **⋯**, *Let the agent run its code*, off by default. On, the agent has a tool `run`: a JavaScript file of the project, its tests, or a few lines, in a web worker of a closed hidden window, with a copy of the project's text files, no network, 10 seconds, 600 MB.
+- `src/main/runProgram.ts` (the window and its walls), `assets/agent-run/node-like.js` (what stands for Node), `RUN_JS` in `studio.ts` (the tool, a dsh plugin that asks main by the channel between the two processes: no port, no key).
+- **The review's attempts are now a test** (`k54-nothing-gets-out-of-the-window-a-program-runs-in`, `test/chat-harness/run-walls.cjs`): 40 from the closed window, nothing arrived; the same from an ordinary window, 14 roads of 14 arrive; 36 by Node's own names, only the project's own copy. Loop, Stop, memory, nothing left for the next program.
+- **The walls cover each other**, so the attempts alone cannot tell that one fell: one of the three network walls removed, nothing out; two, one road in one pair of three; the three, 12 of 14. So a unit test (`run-program`) asks for each wall by itself: 25 taken out one at a time, red 25 times.
+- **The review's 130 real programs with the product's code:** 130 the same end as in Node, 110 the same words, 32 failures of 32 for the same reason, 0.2 to 0.25 s each (median), 2.1 s the longest.
+- **Does it help? Not proven:** 10 of 15 right with the switch off, 10 of 15 with it on (spark-59f9, Qwen4; RESULTS). It repairs what it sees; twice it did not see a fault that was in its own output.
+- From that bench: a run that deletes a file of the project is told that the project still has it (the agent had believed its trial file gone).
+- H1's test (*one webview on persist:owui*) caught the new window, as it should: the window's partition is its own, in memory, and the test now asserts it.
+- The bench has the same window: `IDE_RUN=1 node docs/spike/ide/run.js ...` (`pictures/run-window.cjs`).
+- LOL Motion's film chat has *Tell it* too (the same box): `k53-a-word-to-the-agent-of-a-film-is-read-and-followed-too`.
+- **Seen on the real model** (spark-59f9, Qwen4, the real client, 31 December 00:08 to 00:12): it writes the file and its tests, runs them, ✓; the human test's six steps, word for word. With the switch off it says that it has no tool to run them, and does not pretend.
+- `test:chat` 2253 passed, 0 failed, 1 skipped (31 December 01:39, main 98e50a50 merged in, with the real dsh); 24 neighbouring harness scenarios passed before the merge (30 December 23:58).
+- The release check now turns the switch on and has the agent run one line. Those lines passed in the pictures' client on the real farm; they have never run in a packed client.
+- On `main` after both merges: 2,254 unit tests passed, 0 failed, 1 skipped, lint 0.
+
 ## 2026-12-30 (22:20-23:31), by day: **client v0.2.35's three features: ComfyQ from the chat, the chat names the tab, a word to the agent**
 
 - **The chat says what LlmOnLan can make** (LEARN_AND_SUGGEST_PLAN step 1): the three tabs are always in the list the chat reads, also on a computer with no creative app. The first wording was right and useless: the offer stood at the end, after a page of advice. Now the first sentence names the tab or the app.
